@@ -5,6 +5,7 @@ import { useSettings } from '../platform/settings';
 import { isDualCultivating } from '../engine/systems/companions';
 import { useGame } from './useGame';
 import { seatedPoint } from './seatedPoint';
+import { CultivationField } from './fx/CultivationField';
 import { cultivatorArt, sceneArt } from './art/gameArt';
 import { ART_SCALE, ART_VIEW, CHART, pointOnRoute, toArt, type Pt } from './bodyArt';
 import { dantianLook } from '../data/dantian';
@@ -153,7 +154,11 @@ export function BodyMap({ seated: wantSeated = false }: { seated?: boolean } = {
       {look.rings === 0 && <RisingHalo realm={s.player.realm} bodyRank={currentRank(s)} head={head} u={k} uid={`${uid}-rh`} />}
       <DantianAura look={look} head={head} body={body} u={k} uid={`${uid}-dt`} />
       {art ? (
-        <image href={art} x="0" y="0" width={seated ? 360 : CHART.width} height={seated ? 360 : CHART.height} className="bodymap-art" />
+        <CultivationField road="qi" enabled={seated && settings.visualEffects && !settings.reducedMotion}
+          active={meditating} light={settings.lightWalk} level={s.player.realm} surge={struck?.at}
+          accent={s.player.root.elements.map(e => ELEMENT_INFO[e.element].color)[0]}>
+          <image href={art} x="0" y="0" width={seated ? 360 : CHART.width} height={seated ? 360 : CHART.height} className="bodymap-art" />
+        </CultivationField>
       ) : (
         <>
           <g className="silhouette-aura" filter={`url(#${uid}-aura)`}>

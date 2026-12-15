@@ -1,0 +1,85 @@
+{
+ "counts": {
+  "azureFoothills": {
+   "pieces": 180,
+   "modelled": 74,
+   "places": 90
+  },
+  "blackwindMarsh": {
+   "pieces": 141,
+   "modelled": 87,
+   "places": 78
+  },
+  "emberWastes": {
+   "pieces": 138,
+   "modelled": 112,
+   "places": 87
+  },
+  "frostpeak": {
+   "pieces": 128,
+   "modelled": 92,
+   "places": 84
+  },
+  "leviathanCoast": {
+   "pieces": 91,
+   "modelled": 75,
+   "places": 68
+  },
+  "soulValley": {
+   "pieces": 87,
+   "modelled": 63,
+   "places": 65
+  },
+  "venomJungle": {
+   "pieces": 97,
+   "modelled": 71,
+   "places": 69
+  },
+  "fallenBattlefield": {
+   "pieces": 130,
+   "modelled": 48,
+   "places": 55
+  },
+  "willowmere": {
+   "pieces": 97,
+   "modelled": 83,
+   "places": 60
+  },
+  "redDust": {
+   "pieces": 230,
+   "modelled": 190,
+   "places": 79
+  },
+  "kunlun": {
+   "pieces": 76,
+   "modelled": 57,
+   "places": 63
+  },
+  "mirageSands": {
+   "pieces": 116,
+   "modelled": 80,
+   "places": 68
+  },
+  "thousandIsles": {
+   "pieces": 89,
+   "modelled": 76,
+   "places": 64
+  },
+  "ghostlightFens": {
+   "pieces": 63,
+   "modelled": 45,
+   "places": 58
+  },
+  "cloudpiercer": {
+   "pieces": 90,
+   "modelled": 72,
+   "places": 67
+  },
+  "southernWilds": {
+   "pieces": 73,
+   "modelled": 53,
+   "places": 57
+  }
+ },
+ "found": []
+}

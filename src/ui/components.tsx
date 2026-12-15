@@ -438,17 +438,20 @@ export function ModifierList({ modifiers, layered = false }: { modifiers: { key:
  * `emblem` keeps the page's icon beside the seal, for the pages whose icon says something the seal
  * cannot: the realm you are in, the sect you belong to.
  */
-export function PageHeader(props: { icon: ReactNode; title: string; subtitle?: ReactNode; children?: ReactNode; emblem?: boolean }) {
+export function PageHeader(props: { icon: ReactNode; title: string; subtitle?: ReactNode; children?: ReactNode; emblem?: boolean; fallbackArt?: string; fallbackFocus?: string }) {
   const key = usePageKey();
   const openGuide = useOpenGuide();
   // A page with a section in the Guide (src/wiki/byPage.tsx) offers a way to it.
   const guide = key && openGuide && GUIDE_PAGE_OF[key] ? () => openGuide(key) : null;
-  const art = key ? headerArt(key) : undefined;
+  const own = key ? headerArt(key) : undefined;
+  const art = key ? own ?? props.fallbackArt : undefined;
+  // A stand-in painting has its subject at its own height, not at the page's.
+  const focus = !own && props.fallbackFocus ? `60% ${props.fallbackFocus}` : headerFocus(key ?? '');
   const seal = key ? PAGE_SEAL[key] : undefined;
   return (
     // data-bleed: runs out through the page's padding to its edges, on purpose (e2e/overflow.spec.ts).
     <header className={`page-banner ${art ? 'has-art' : ''}`} data-bleed>
-      {art && <img className="page-banner-art" src={art} alt="" aria-hidden="true" style={{ objectPosition: headerFocus(key!) }} />}
+      {art && <img className="page-banner-art" src={art} alt="" aria-hidden="true" style={{ objectPosition: focus }} />}
       <div className="page-banner-body">
         {seal && (
           <span className="page-seal" aria-hidden="true">

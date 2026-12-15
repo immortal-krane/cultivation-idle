@@ -99,6 +99,14 @@ function entryKey(def: SecretRealmDef): string {
   return def.festival ? `festival:${def.festival}` : def.id;
 }
 
+/**
+ * The number an entry at this opening is recorded as: the opening's own, or its day's for a realm that
+ * takes one entry a day. The day's number is what a 24 hour opening's was, so an old save reads the same.
+ */
+function entryOpening(def: SecretRealmDef, openingId: number): number {
+  return def.oncePerDay ? Math.floor((openingId * def.periodHours) / 24) : openingId;
+}
+
 /** A secret realm by its id: one of the world's, a festival's, or the one you shaped. */
 export function realmDef(state: GameState, id: string): SecretRealmDef | null {
   return id === OWN_REALM_ID ? ownRealmDef(state) : (SECRET_REALM_BY_ID[id] ?? null);
@@ -117,7 +125,7 @@ export function entryRequirements(g: GameContext, def: SecretRealmDef, now: numb
   return [
     { label: `Realm: ${realmTitle(def.minRealm)} to ${realmTitle(def.maxRealm)}`, met: s.player.realm >= def.minRealm && s.player.realm <= def.maxRealm },
     { label: def.festival ? 'The festival is on' : 'The realm is open', met: sched.open },
-    { label: def.festival || def.own ? 'Not yet entered today' : 'Not yet entered this opening', met: s.secretRealms.entered[entryKey(def)] !== sched.openingId },
+    { label: def.festival || def.own || def.oncePerDay ? 'Not yet entered today' : 'Not yet entered this opening', met: s.secretRealms.entered[entryKey(def)] !== entryOpening(def, sched.openingId) },
     { label: 'Not inside another realm', met: !s.secretRealms.run },
     { label: 'At least 50% vitality', met: s.player.hp >= playerStats(s, g.mods()).maxHp * ENTRY_MIN_HP_PCT },
   ];
@@ -128,7 +136,7 @@ export function enterSecretRealm(g: GameContext, realmId: string, now: number): 
   const def = realmDef(s, realmId);
   if (!def || !entryRequirements(g, def, now).every((r) => r.met)) return false;
   const sched = realmSchedule(def, now);
-  s.secretRealms.entered[entryKey(def)] = sched.openingId;
+  s.secretRealms.entered[entryKey(def)] = entryOpening(def, sched.openingId);
   return beginRun(g, def, sched.openingId, sched.closesAt);
 }
 
@@ -530,7 +538,7 @@ function resolveTrial(g: GameContext, def: SecretRealmDef, run: SecretRealmRun):
     name = 'Trial of Talent';
     // The poorest root keeps a slim chance: a pseudo root's talent could never reach the mark at all.
     passed = luckyRoll(s.rng, luck) * Math.max(TRIAL_TALENT_FLOOR, talentMultiplier(s)) >= 0.85;
-    why = 'your root’s talent fell short. A purer root and better luck weigh most.';
+    why = 'your root’s grade and your luck fell short. Purity does not count here.';
   }
 
   if (!passed) {
@@ -794,12 +802,20 @@ export function nextRealmFor(state: GameState, now: number): { def: SecretRealmD
   const band = SECRET_REALMS.filter((d) => state.player.realm >= d.minRealm && state.player.realm <= d.maxRealm);
   const open = band
     .map((def) => ({ def, sched: realmSchedule(def, now) }))
-    .find(({ def, sched }) => sched.open && state.secretRealms.entered[def.id] !== sched.openingId);
+    .find(({ def, sched }) => sched.open && state.secretRealms.entered[def.id] !== entryOpening(def, sched.openingId));
   if (open) return { def: open.def, open: true, at: open.sched.closesAt };
   // A realm open now but already entered is next worth knowing about at its following opening.
   const nextOpening = (def: SecretRealmDef) => {
     const sched = realmSchedule(def, now);
-    return sched.open ? sched.opensAt + def.periodHours * 3_600_000 : sched.opensAt;
+    const period = def.periodHours * 3_600_000;
+    let at = sched.open ? sched.opensAt + period : sched.opensAt;
+    let id = sched.open ? sched.openingId + 1 : sched.openingId;
+    // Entered today already: the day's other opening is of no use.
+    while (state.secretRealms.entered[def.id] === entryOpening(def, id)) {
+      at += period;
+      id++;
+    }
+    return at;
   };
   const soonest = band.map((def) => ({ def, at: nextOpening(def) })).sort((a, b) => a.at - b.at)[0];
   return soonest ? { def: soonest.def, open: false, at: soonest.at } : null;

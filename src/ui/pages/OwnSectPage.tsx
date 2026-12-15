@@ -97,7 +97,7 @@ import { isHeld, sectKey } from '../../engine/systems/natures';
 const WalkMode = lazy(() => import('../../world3d/WalkMode'));
 
 /** `meet`: arrived from the raid warning, to go straight down to the gate (Roadmap stage 3). */
-export function OwnSectPage({ meet = false, onMet }: { meet?: boolean; onMet?: () => void } = {}) {
+export function OwnSectPage({ meet = false, onMet }: { meet?: boolean; onMet?: () => void }) {
   const game = useGame();
   return game.state.ownSect.founded ? <RunSect meet={meet} onMet={onMet} /> : <FoundSect />;
 }

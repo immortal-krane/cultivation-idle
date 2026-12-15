@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LOT_POOL } from '../data/auction';
 import { REGIONS } from '../data/combat';
+import { ESSENCE_ITEM } from '../data/lifespan';
 import { ITEMS } from '../data/items';
 import { SECT_GEAR_BANDS, sectGearId, sectGearShelf, SECT_STYLES } from '../data/sectGear';
 import { MISSION_SLOTS, SECT_INHERITANCE_CONTRIBUTION, SECT_INHERITANCE_RANK, SECT_RANKS, SECTS } from '../data/sects';
@@ -179,6 +180,19 @@ describe('pills made of years of life', () => {
 });
 
 describe('queueing a mission from the board (Kit, 2026-12-05)', () => {
+  it('asks for a gathering mission as Make: what is still short, not times', () => {
+    const g = member(SECTS[0].id, 1, 2);
+    g.state.activityQueue = [];
+    const action = Object.values(SKILL_ACTIONS).find((a) => a.skill === 'herbGathering' && a.level === 1)!;
+    const itemId = action.outputs[0].itemId;
+    const stat = `made_${itemId}`;
+    g.state.stats[stat] = 5;
+    g.state.sect.missions = [{ uid: 903, type: 'gather', target: itemId, qty: 30, stat, base: 0, contribution: 10, stones: 1 }];
+    expect(g.missionJob(903)).toMatchObject({ kind: 'craft', make: 25 });
+    expect(g.queueMission(903)).toBe(1);
+    expect(g.state.activityQueue[0]).toMatchObject({ kind: 'craft', make: 25, produced: 0 });
+  });
+
   it('queues the kills a hunt still owes, and nothing for a mission that cannot be queued', () => {
     const g = member(SECTS[0].id, 1, 2);
     g.state.activityQueue = [];
@@ -210,5 +224,20 @@ describe('the mission board (Kit, 2026-12-06)', () => {
       const m = generateMission(g);
       if (m.type === 'cultivate') expect(m.qty).toBeLessThanOrEqual(Math.round(hour) + 1);
     }
+  });
+});
+
+describe('delivery missions (players, 2026-12-10 and 14)', () => {
+  it('never ask for a pill brewed from your own life, or a recipe you have not found', () => {
+    const g = member(Object.keys(SECTS)[0], 1, 12);
+    for (const skill of Object.values(g.state.skills)) skill.xp = 1e12;
+    const asked = new Set<string>();
+    for (let i = 0; i < 3_000; i++) {
+      const m = generateMission(g);
+      if (m.type === 'deliver') asked.add(m.target);
+    }
+    const barred = Object.values(SKILL_ACTIONS).filter((a) => a.hidden || a.inputs.some((i) => i.itemId === ESSENCE_ITEM)).map((a) => a.outputs[0].itemId);
+    expect(asked.size).toBeGreaterThan(20);
+    expect(barred.filter((id) => asked.has(id))).toEqual([]);
   });
 });

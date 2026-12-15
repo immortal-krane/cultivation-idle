@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cameraAt } from './controller';
-import { inTheWay, TREE_BULK } from './clearView';
+import { inTheWay, shapeOf, TREE_BULK } from './clearView';
 
 /** A tree in the camera's way goes; one merely near the figure, or off to the side, stays. */
 describe('trees out of the camera’s way', () => {
@@ -37,6 +37,26 @@ describe('trees out of the camera’s way', () => {
   it('scales with the tree: a sapling to the side of the line stays where a giant would not', () => {
     expect(inTheWay(tree(2.5, cam.z / 2, 0.7), bulk, cam, look)).toBe(false);
     expect(inTheWay(tree(2.5, cam.z / 2, 1.6), bulk, cam, look)).toBe(true);
+  });
+
+  describe('by a model\'s own shape', () => {
+    // A willow: a thin trunk, and eight long strands hanging from 6 m to the knee, 2.5 m out.
+    const strand = (a: number) => [Math.sin(a) * 2.5, 6, Math.cos(a) * 2.5, Math.sin(a + 0.3) * 2.5, 6, Math.cos(a + 0.3) * 2.5, Math.sin(a) * 2.5, 0.5, Math.cos(a) * 2.5];
+    const willow = { crownY: 4.2, crownR: 1, trunkR: 0.4, shape: shapeOf([Array.from({ length: 8 }, (_, i) => strand((i * Math.PI) / 4)).flat()], 7) };
+
+    it('takes away a willow whose hanging curtains are in the way, crown or no crown', () => {
+      // Two metres beside the line: past its trunk and under its crown, through its strands.
+      expect(inTheWay(tree(2, cam.z / 2), willow, cam, look)).toBe(true);
+      expect(inTheWay(tree(2, cam.z / 2), { ...willow, shape: undefined }, cam, look)).toBe(false);
+      expect(inTheWay(tree(4, cam.z / 2), willow, cam, look)).toBe(false);
+    });
+
+    it('turns with the tree: a crown thrown to one side is in the way on that side', () => {
+      const leaning = { crownY: 4, crownR: 1, trunkR: 0.4, shape: shapeOf([[2, 0, -0.5, 3, 0, 0.5, 2.5, 6, 0]], 6) };
+      const at = (turn: number) => inTheWay({ ...tree(-2.5, cam.z / 2), turn }, leaning, cam, look);
+      expect(at(0)).toBe(true);
+      expect(at(Math.PI)).toBe(false);
+    });
   });
 
   it('never takes away a dead tree, which hides nothing', () => {

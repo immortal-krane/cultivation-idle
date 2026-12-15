@@ -19,7 +19,7 @@ import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
 import { ascentPreview, ascentProgressTarget, ascentTarget, bodyModifierSource, bornGenius, OUTGROWN_KEEPS, outgrownModifierSource, CORE_BODY, currentRank, fitsYou } from './systems/ascent';
-import { fusedModifierSource } from './systems/physique';
+import { fusedModifierSource, NEXT_IN_ORDER } from './systems/physique';
 import { playerStats } from './stats';
 import { tryRootAwakening } from './systems/tribulation';
 
@@ -157,6 +157,30 @@ describe('the body that climbs', () => {
     g.simulate(45, 1);
     expect(g.state.physique.focus).toBe('woodBody');
     expect(g.state.action?.type).toBe('temper');
+  });
+
+  it('goes through the bodies in order, coming round to your own, and stops when none is left', () => {
+    const g = game(2);
+    g.chooseAscent('ironSkin');
+    g.beginForging('woodBody');
+    g.state.bank.spirit_wood = 400;
+    g.state.bank.jade_ginseng = 100;
+    g.setNextBody(NEXT_IN_ORDER);
+    expect(g.state.physique.next).toBe(NEXT_IN_ORDER);
+    g.temper(CORE_BODY);
+    g.state.physique.ascent.progress = rankProgressNeeded(2) - 0.1;
+    g.simulate(45, 1);
+    expect(g.state.physique.focus).toBe('woodBody');
+    // Round the end of the list and back to your own body.
+    g.state.physique.ascent.progress = 0;
+    g.state.physique.bodies[0].progress = 1e9;
+    g.simulate(45, 1);
+    expect(g.state.physique.focus).toBe(CORE_BODY);
+    expect(g.state.action?.type).toBe('temper');
+    // Neither can go on: tempering stops.
+    g.state.physique.ascent.progress = rankProgressNeeded(2);
+    g.simulate(45, 1);
+    expect(g.state.action?.type).not.toBe('temper');
   });
 });
 

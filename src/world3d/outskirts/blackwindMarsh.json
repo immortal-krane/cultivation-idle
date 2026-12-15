@@ -1,6 +1,56 @@
 {
   "regionId": "blackwindMarsh",
   "note": "From its map sheet (docs/map-sheets, MORTAL-LANDS-SHEETS.md): what the sky view draws outside the town and the sect, placed clear of everything already there. Moved 2026-12-08 for the Moon Water and the Blood Moon Palace on its island: the Drowned Shrine and its offering jar to the lake’s south-east shore, the Oath Willow off the new bank, both hunting grounds to the lake’s south shore, seven gathering spots and the marsh cairn onto dry ground; two watchtowers in the new water taken away.",
+  "banks": [
+    {
+      "id": "blackwindMarsh.home24.way",
+      "points": [
+        [
+          42.4,
+          84.4
+        ],
+        [
+          39.4,
+          80.2
+        ]
+      ],
+      "width": 3,
+      "planks": true,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.home30.way",
+      "points": [
+        [
+          72.1,
+          72.6
+        ],
+        [
+          72,
+          65
+        ]
+      ],
+      "width": 3,
+      "planks": true,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.home32.way",
+      "points": [
+        [
+          90.2,
+          81.5
+        ],
+        [
+          78,
+          81
+        ]
+      ],
+      "width": 3,
+      "planks": true,
+      "edition": "all"
+    }
+  ],
   "pinned": {
     "spots": [
       [
@@ -836,6 +886,10 @@
         [
           56,
           18
+        ],
+        [
+          69,
+          22
         ],
         [
           76,

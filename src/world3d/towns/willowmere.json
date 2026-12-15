@@ -1405,7 +1405,7 @@
       "id": "willowmere.willow.north",
       "kind": "tree",
       "model": "willow",
-      "x": 4,
+      "x": 0,
       "z": -46,
       "rot": 0,
       "scale": 1.6,
@@ -1598,6 +1598,59 @@
         ]
       ],
       "rejoins": "willowmere.stop.willowBank"
+    }
+  ],
+  "banks": [
+    {
+      "id": "willowmere.fishers.hut2.way",
+      "points": [
+        [
+          65.7,
+          -76
+        ],
+        [
+          61,
+          -76
+        ]
+      ],
+      "width": 2.5,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.fishers.hut3.way",
+      "points": [
+        [
+          81.9,
+          -80.2
+        ],
+        [
+          77,
+          -78
+        ]
+      ],
+      "width": 2.5,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.paddiesEast.barn.way",
+      "points": [[101, 0], [112.5, -5]],
+      "width": 2.5,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.field.east1.way",
+      "points": [
+        [
+          107.3,
+          38.2
+        ],
+        [
+          112,
+          40
+        ]
+      ],
+      "width": 2.5,
+      "edition": "all"
     }
   ],
   "pinned": {

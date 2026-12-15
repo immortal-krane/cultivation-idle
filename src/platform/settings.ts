@@ -85,6 +85,10 @@ export interface DeviceSettings {
   duelPlayback: DuelPlayback;
   /** The Three Thousand as a list, the galaxy not drawn: kept once chosen (Atyi, 2026-11-18). */
   galaxyList: boolean;
+  /** A lit world's turning planet left unloaded on its card, for a slower computer. */
+  planetHidden: boolean;
+  /** Ranked Ascent's cards folded away on the menu and the roster, by a player not taking part. */
+  rankedHidden: boolean;
   /** Pins this device kept before they moved into the save (legacy.pinnedWorlds). Carried in once by The Three Thousand, then empty. */
   pinnedWorlds: string[];
   /** Items to watch for at auction, by id: the Overview says when one is on a board (a review, 2026-11-18). */
@@ -216,6 +220,8 @@ const DEFAULTS: DeviceSettings = {
   navFolded: [],
   duelPlayback: 'fast',
   galaxyList: false,
+  planetHidden: false,
+  rankedHidden: false,
   pinnedWorlds: [],
   auctionWatch: [],
   swordKey: 'KeyX',
@@ -260,6 +266,8 @@ export function reconcile(saved: Partial<DeviceSettings> | null): DeviceSettings
   if (!merged.ahead || typeof merged.ahead !== 'object') merged.ahead = {};
   if (!Array.isArray(merged.navOrder) || merged.navOrder.some((x) => typeof x !== 'string')) merged.navOrder = [];
   if (typeof merged.galaxyList !== 'boolean') merged.galaxyList = false;
+  if (typeof merged.planetHidden !== 'boolean') merged.planetHidden = false;
+  if (typeof merged.rankedHidden !== 'boolean') merged.rankedHidden = false;
   if (typeof merged.readyList !== 'boolean') merged.readyList = true;
   if (typeof merged.flashes !== 'boolean') merged.flashes = true;
   if (typeof merged.screenEdge !== 'boolean') merged.screenEdge = true;

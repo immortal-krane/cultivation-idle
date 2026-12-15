@@ -54,6 +54,8 @@ export interface SecretRealmDef {
   periodHours: number;
   openMinutes: number;
   offsetHours: number;
+  /** One entry a day however often it opens: at whichever of the day's openings suits you. */
+  oncePerDay?: boolean;
   floors: number;
   monsters: string[];
   guardian: string;
@@ -111,7 +113,8 @@ export const SECRET_REALMS: SecretRealmDef[] = [
   {
     id: 'immortalCave', name: 'Ancient Immortal’s Cave', icon: '🌌',
     description: 'The sealed abode of an immortal who ascended, or died trying.',
-    minRealm: 3, maxRealm: 4, periodHours: 24, openMinutes: 180, offsetHours: 9, floors: 18,
+    // Twice a day so every time zone has an opening it can make; the same three hours open and one entry a day.
+    minRealm: 3, maxRealm: 4, periodHours: 12, openMinutes: 90, offsetHours: 9, oncePerDay: true, floors: 18,
     monsters: ['tideSerpent', 'demonicElder', 'revenantSoldier', 'godbloodWraith'],
     guardian: 'fallenGeneral',
     herbs: [w('dragon_blood_grass', 2, 4, 3), w('soul_calming_orchid', 2, 3, 3), w('snow_lotus', 2, 3, 2), w('purple_lingzhi', 1, 2, 2)],

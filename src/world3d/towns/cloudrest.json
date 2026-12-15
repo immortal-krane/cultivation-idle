@@ -33,9 +33,9 @@
   ],
   "lanes": [
     { "id": "cloudrest.lane.main", "to": "main", "width": 4.5, "points": [[0, 37.5], [0, -36.5]] },
-    { "id": "cloudrest.lane.redDust", "to": "redDust", "width": 3, "points": [[3.5, 0.5], [12.5, 1.5], [17, 8], [23.5, 12.3], [30.5, 13.8]] },
+    { "id": "cloudrest.lane.redDust", "to": "redDust", "width": 3, "points": [[3.5, 0], [12.5, 0.8], [16, 9.3], [23.5, 13], [30.5, 13.8]] },
     { "id": "cloudrest.lane.blackwindMarsh", "to": "blackwindMarsh", "width": 3, "points": [[0, 30], [-6.5, 35]] },
-    { "id": "cloudrest.lane.willowmere", "to": "willowmere", "width": 3, "points": [[-3.5, 7], [-11.5, 13], [-26, 16.2], [-36.5, 16.4]] }
+    { "id": "cloudrest.lane.willowmere", "to": "willowmere", "width": 3, "points": [[-3.5, 9], [-11.5, 13], [-26, 16.2], [-36.5, 16.4]] }
   ],
   "square": { "x0": -16, "z0": -12, "x1": 16, "z1": 10, "gaps": [["n", 0, 6], ["s", 0, 6], ["s", -7.5, 4], ["e", 6.6, 4]] },
   "routes": [

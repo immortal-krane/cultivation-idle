@@ -1,10 +1,13 @@
-import { test } from 'node:test';
+import { test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { Matrix4, Quaternion, Ray, Vector3 } from 'three';
 import { prepareCharacter } from './character-rig.mjs';
+
+// Every model in the cast is read and posed: longer than a unit test's five seconds on a busy machine.
+vi.setConfig({ testTimeout: 120_000 });
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 

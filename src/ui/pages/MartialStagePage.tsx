@@ -11,7 +11,7 @@ import { upperBlocker, upperNames, upperOdds, upperPlace, upperPurse, upperRealm
 import { PATHS } from '../../data/combat';
 import { COMPANION_BY_ID, TASTES_REVEALED_AT } from '../../data/companions';
 import { ITEMS } from '../../data/items';
-import { compareItems, itemName } from '../../data/itemNames';
+import { itemName } from '../../data/itemNames';
 import { GENDER_INFO } from '../../data/pronouns';
 import { REALMS, realmStageName, realmTitle } from '../../data/realms';
 import { relationLabel, RIVAL_BY_ID, SURGE_DAYS } from '../../data/rivals';
@@ -21,7 +21,7 @@ import { WAR_BATTLES_PER_DAY, WAR_CHEST_THRESHOLD } from '../../data/sectWar';
 import { DUEL_COOLDOWN_DAYS, STAKES, steleTier, type StakeKind } from '../../data/stele';
 import { duelOdds, grudgeMult, livingRivals, playerDuelStats, rivalCultivation, rivalStats, surging } from '../../engine/systems/rivals';
 import { OPEN_ROUND_NAMES, openEntrants, openPrize, openTournamentBlocker, type OpenTournamentReport } from '../../engine/systems/openTournament';
-import { affinity, giftableQty, giftCheck, giftOnStage, giftTaste, isPeaceOffering } from '../../engine/systems/companions';
+import { affinity, giftCheck, giftOnStage, isPeaceOffering } from '../../engine/systems/companions';
 import { natalSpares } from '../../engine/systems/natal';
 import { duelPower, powerAgainst } from '../../engine/systems/power';
 import { DuelMatchup, PowerCompare, PowerTag } from '../Power';
@@ -36,6 +36,7 @@ import { GameIcon } from '../art/GameIcon';
 import { pathArt } from '../art/gameArt';
 import { Portrait } from '../art/Portrait';
 import { Bar, ConfirmButton, Modal, PageHeader, SteadySelect } from '../components';
+import { GiftChoices } from '../GiftChoices';
 import { fmt, pct, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { OpponentTag } from '../FoundationsOnline'; // the Foundations audit, 8 Dec 2026
@@ -881,42 +882,53 @@ function RivalRoster() {
   );
 }
 
-const TASTE_ICON = { loved: '❤️', liked: '👍', neutral: '·', disliked: '👎' } as const;
-
 /** A gift sent from the stage, once a day: a peace offering while they are cold, a gift between friends after. */
 function PeaceOffering({ rivalId }: { rivalId: string }) {
   const game = useGame();
   const s = game.state;
   const [itemId, setItemId] = useState('');
+  const [open, setOpen] = useState(false);
   const def = COMPANION_BY_ID[rivalId];
   const check = giftCheck(s, rivalId, Date.now());
   const revealed = affinity(s, rivalId) >= TASTES_REVEALED_AT;
-  // Never the copy a natal bond lives in; a spare of it is listed (systems/natal.ts).
-  const options = Object.keys(s.bank)
-    .filter((id) => ITEMS[id] && giftableQty(s, id) > 0)
-    .sort(compareItems);
+  const opening = isPeaceOffering(s, rivalId) ? 'Choose a peace offering…' : 'Choose a gift…';
   return (
-    <div className="row wrap">
-      <SteadySelect aria-label={`Peace offering for ${def.name}`} value={itemId} onChange={(e) => setItemId(e.target.value)} style={{ flex: 1, minWidth: 140 }}>
-        <option value="">{check.ok ? (isPeaceOffering(s, rivalId) ? 'Send a peace offering…' : 'Send a gift…') : check.reason}</option>
-        {options.map((id) => (
-          <option key={id} value={id}>
-            {revealed ? `${TASTE_ICON[giftTaste(def, id)]} ` : ''}
-            {itemName(id)} ({natalSpares(s, id)})
-          </option>
-        ))}
-      </SteadySelect>
-      <button
-        className="small"
-        disabled={!check.ok || !itemId}
-        title={check.reason}
-        onClick={() => {
-          game.giveCompanionGift(rivalId, itemId);
-          setItemId('');
-        }}
-      >
-        🎁 Send
-      </button>
+    <div className="col" style={{ gap: 6 }}>
+      <div className="row wrap">
+        <button
+          className="small"
+          aria-expanded={check.ok && open}
+          aria-label={`Peace offering for ${def.name}`}
+          disabled={!check.ok}
+          title={check.reason}
+          onClick={() => setOpen(!open)}
+          style={{ flex: 1, minWidth: 140, textAlign: 'left' }}
+        >
+          {check.ok ? (itemId ? `${itemName(itemId)} (${natalSpares(s, itemId)})` : opening) : check.reason}
+        </button>
+        <button
+          className="small"
+          disabled={!check.ok || !itemId}
+          title={check.reason}
+          onClick={() => {
+            game.giveCompanionGift(rivalId, itemId);
+            setItemId('');
+          }}
+        >
+          🎁 Send
+        </button>
+      </div>
+      {check.ok && open && (
+        <GiftChoices
+          def={def}
+          revealed={revealed}
+          chosen={itemId}
+          onChoose={(id) => {
+            setItemId(id);
+            setOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 }

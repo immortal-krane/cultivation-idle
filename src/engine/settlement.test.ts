@@ -4,7 +4,10 @@ import { REGION_MAP_BY_ID } from '../data/map';
 import { MONSTERS, REGIONS } from '../data/combat';
 import { marketStock, restaurantMenu, SETTLEMENTS, soldOnlyIn, TEAS, TIERS, teaList, type SettlementDef } from '../data/settlements';
 import { auctionBlocker } from './systems/auction';
-import { here, menuHere, stallsHere, teasHere, tradeBlocker } from './systems/settlement';
+import { here, menuHere, queueMarketBuys, stallsHere, teasHere, tradeBlocker } from './systems/settlement';
+import { SKILL_ACTIONS } from '../data/skills';
+import { queueCraft } from './systems/activityQueue';
+import { queueShortages } from './systems/queueProjection';
 import { itemCount, MEAL_BUFF_ID, sellBlocker } from './systems/inventory';
 import { Game } from './game';
 import { createInitialState } from './state';
@@ -123,6 +126,31 @@ describe('what a market will and will not sell', () => {
         }
       }
     }
+  });
+});
+
+describe('buying what a queued craft is missing', () => {
+  it('lists what is sold here with its whole price, and buying it feeds the job', () => {
+    const g = cultivator();
+    const prices = new Map(stallsHere(g.state).map((e) => [e.itemId, e.price]));
+    const recipe = Object.values(SKILL_ACTIONS).find((a) => a.level === 1 && a.realmReq === undefined && a.inputs.length > 0 && a.inputs.every((i) => prices.has(i.itemId)))!;
+    for (const i of recipe.inputs) delete g.state.bank[i.itemId];
+    // Two jobs short of the same: the second's purchase covers the first's share too.
+    queueCraft(g.state, recipe.id, 3);
+    queueCraft(g.state, recipe.id, 2);
+    const one = queueMarketBuys(g.state, 0);
+    expect(one.buys).toEqual(recipe.inputs.map((i) => ({ itemId: i.itemId, qty: i.qty * 3, cost: prices.get(i.itemId)! * i.qty * 3 })));
+    expect(one.cost).toBe(one.buys.reduce((n, b) => n + b.cost, 0));
+    const both = queueMarketBuys(g.state, 1);
+    expect(both.buys.map((b) => b.qty)).toEqual(recipe.inputs.map((i) => i.qty * 5));
+    const stones = g.state.spiritStones;
+    for (const b of both.buys) expect(g.buyGoods(b.itemId, b.qty)).toBe(true);
+    expect(g.state.spiritStones).toBe(stones - both.cost);
+    expect(queueShortages(g.state).flat()).toEqual([]);
+    // No town, no offer.
+    for (const i of recipe.inputs) delete g.state.bank[i.itemId];
+    g.state.map.regionId = Object.keys(REGION_MAP_BY_ID).find((id) => !SETTLEMENTS.some((t) => t.regionId === id))!;
+    expect(queueMarketBuys(g.state, 0).buys).toEqual([]);
   });
 });
 

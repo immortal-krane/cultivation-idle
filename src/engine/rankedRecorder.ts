@@ -9,7 +9,7 @@
 // replaces the page's.
 
 import { Game } from './game';
-import { commandBlocker, RANKED_MAX_COMMANDS, SEASON_CLOSED, type RankedCommand } from './rankedAscent';
+import { commandBlocker, RANKED_MAX_COMMANDS, SEASON_CLOSED, SEASON_HELD, type RankedCommand } from './rankedAscent';
 
 /** Methods the page calls only to read something: nothing to replay. */
 const READS = new Set(['roleStrength', 'getVersion', 'subscribe']);
@@ -30,6 +30,10 @@ export interface Recorder {
    * verdict instead of waiting minutes and then being undone.
    */
   rolledAt(): number | null;
+  /** Whether a waiting note is a gamble the page did not guess at (rankedAscent.ts, SEASON_HELD): never run here. */
+  isHeld(cmd: RankedCommand): boolean;
+  /** The server has answered what was sent: the gambles in it may be pressed again. */
+  answered(): void;
   /** Run `fn` without noting anything it calls: the page replaying what it already noted. */
   quietly<T>(fn: () => T): T;
   /** Give the game its own methods back. */
@@ -74,6 +78,9 @@ export function recordCommands(game: Game, clock: () => number, floor: () => num
   const proto = Game.prototype as unknown as Record<string, (...a: unknown[]) => unknown>;
   const wrapped: string[] = [];
   const rolled = new Set<RankedCommand>();
+  const held = new Set<RankedCommand>();
+  /** Gambles with the server, or on their way: a second press waits for the first one's answer. */
+  const asked = new Set<string>();
   let depth = 0;
   const seedOf = (g: unknown) => (g as { state?: { rng?: { seed?: number } } }).state?.rng?.seed;
   // Every method is wrapped, the blocked ones and reads too, so that whatever runs inside one (the
@@ -96,6 +103,8 @@ export function recordCommands(game: Game, clock: () => number, floor: () => num
         }
         return false;
       }
+      const hold = depth === 0 ? SEASON_HELD.get(op) : undefined;
+      if (hold && asked.has(op)) return hold();
       let cmd: RankedCommand | null = null;
       const sent = noted && depth === 0 ? asSent(args) : null;
       if (sent && plain(sent)) {
@@ -104,6 +113,19 @@ export function recordCommands(game: Game, clock: () => number, floor: () => num
         const at = Math.max(clock(), floor(), last?.at ?? -Infinity);
         cmd = { at, op, args: JSON.parse(JSON.stringify(sent)) };
         queue.push(cmd);
+      }
+      if (cmd && hold) {
+        rolled.add(cmd);
+        held.add(cmd);
+        asked.add(op);
+        depth++;
+        try {
+          (this as Game).log('🎲 The roll is with the server. Its answer comes in a moment.', 'info');
+          (this as Game).emit();
+        } finally {
+          depth--;
+        }
+        return hold();
       }
       const seed = cmd ? seedOf(this) : undefined;
       depth++;
@@ -126,6 +148,12 @@ export function recordCommands(game: Game, clock: () => number, floor: () => num
     },
     waiting: () => queue,
     full: () => queue.length >= RANKED_MAX_COMMANDS / 2,
+    isHeld: (cmd) => held.has(cmd),
+    answered() {
+      asked.clear();
+      for (const c of held) if (queue.includes(c)) asked.add(c.op);
+        else held.delete(c);
+    },
     rolledAt: () => queue.find((c) => rolled.has(c))?.at ?? null,
     quietly(fn) {
       depth++;

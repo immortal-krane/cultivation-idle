@@ -18,7 +18,8 @@
 // POST, signed in (the Authorization header the game's client sends), JSON body:
 //   { action: 'create',  season, name, gender, path }  -> { revision: 0, lastAt, state }
 //   { action: 'open',    season }                      -> { revision, lastAt, state }
-//   { action: 'segment', season, segment }             -> { revision, lastAt, state, matched, refused }
+//   { action: 'segment', season, segment }             -> { revision, lastAt, state, matched, refused, tribulation }
+//   { action: 'board',   season, on }                  -> { hidden }: leave the board, or come back to it
 // Every answer also has `now`, the server's clock. `state` is always the player's copy (seed taken out). A refused segment answers 409 with the
 // stored revision, so the page takes it and plays on from there.
 
@@ -107,6 +108,16 @@ Deno.serve(async (req) => {
     return json({ revision: char.revision, lastAt: Number(char.last_at), state: char.state });
   }
 
+  // Off the board, or back on it, by the player's own choice; the character is kept and checked as before.
+  // A blocked account stays off whatever it asks (migration 036, ranked_keep_blocked_hidden).
+  if (body.action === 'board') {
+    if (typeof body.on !== 'boolean') return json({ error: 'On the board, or off it?' }, 400);
+    const { data: row, error } = await db.from('ranked_ascent').update({ hidden: !body.on }).eq('user_id', userId).eq('season', seasonId).select('hidden').maybeSingle();
+    if (error) return json({ error: 'Could not change it.' }, 500);
+    if (!row) return json({ error: 'No character this season yet.' }, 404);
+    return json({ hidden: row.hidden });
+  }
+
   if (body.action === 'segment') {
     const seg = body.segment as Record<string, unknown> | undefined;
     // Not a segment at all: refused before anything stored is read (fair-play audit F9).
@@ -145,7 +156,7 @@ Deno.serve(async (req) => {
 
     const r = engine.replaySegment(secret.state, lastAt, seg);
     const player = engine.forPlayer(r.json);
-    const result = { revision: char.revision + 1, lastAt: seg!.endAt, matched: r.matched, refused: r.refused };
+    const result = { revision: char.revision + 1, lastAt: seg!.endAt, matched: r.matched, refused: r.refused, tribulation: r.tribulation };
     const { data: done, error } = await db.rpc('ranked_accept', {
       p_user: userId, p_season: seasonId, p_segment: seg!.id, p_base: char.revision, p_full: r.json, p_player: player,
       p_hash: r.hash, p_last_at: seg!.endAt, p_realm: r.realm, p_stage: r.stage, p_result: result,

@@ -203,6 +203,8 @@ function MergeAll({ onSaid }: { onSaid: (m: string) => void }) {
             confirm="Merge them all"
             onConfirm={() => {
               const r = game.mergeAllWeapons();
+              // In a ranked season the server rolls them, and the Chronicle tells it.
+              if (!r.tried) return;
               const made = Object.entries(r.made).map(([id, n]) => `${n}× ${itemName(id)}`).join(', ');
               onSaid(`${fmt(r.tried)} merges: ${fmt(r.held)} held${made ? ` (${made})` : ''}, ${fmt(r.tried - r.held)} failed.`);
             }}

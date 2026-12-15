@@ -77,7 +77,7 @@ import { ALL_DAO_ORDER, DAOS } from '../../data/daos';
 import { ambushAwareness, opportunityBonusPct, SENSE_PER_TREASURE_SLOT, SENSE_TIERS, senseTier, soulDefenceFromSense } from '../../data/sense';
 import { awareness, senseBreakdown, senseMargin, senseTreasureSlots, spiritualSense } from '../../engine/systems/sense';
 import { PageGlyph } from '../art/Art';
-import { SEA_PAINTINGS, seaArt } from '../art/gameArt';
+import { SEA_PAINTINGS, seaArt, seaFocus } from '../art/gameArt';
 import './world.css';
 import { Bar, ModifierList, PageHeader } from '../components';
 import { duration, fmt, fmtBar, fmtInt } from '../format';
@@ -97,6 +97,8 @@ export function SoulPage() {
       <PageHeader
         icon={<PageGlyph name="soul" size={32} />}
         title="Soul Cultivation"
+        fallbackArt={seaArt(s.soul.rank)}
+        fallbackFocus={seaFocus(s.soul.rank)}
         subtitle={`The third cultivation, beside qi and the body: ${SOUL_RANKS.length} soul realms, sat with in stillness for free or deeply with Soul Essence, each from Awakened Soul on ending in a trial of the self.`}
       />      <RoadLine outlook={soulOutlook(game)} />
       {!soulOpen(s) ? (

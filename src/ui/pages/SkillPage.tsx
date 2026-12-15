@@ -320,6 +320,9 @@ function savedKind(skill: SkillId, kinds: string[]): string | null {
  * The kind chosen is remembered for the profession, so a puppeteer who works on combat puppets
  * comes back to them rather than hunting for them again (a player, 2026-10-31).
  */
+/** Whether your realm is high enough for a recipe. */
+const realmOpen = (a: SkillActionDef, realm: number) => a.realmReq === undefined || realm >= a.realmReq;
+
 /** This profession's recipes, with a lost one only once a torn page has taught it (roadmap stage 46). */
 function recipesFor(s: GameState, skill: SkillId) {
   return actionsForSkill(skill).filter((a) => recipeKnown(s, a));
@@ -354,13 +357,16 @@ function RecipeList({ skill, level }: { skill: SkillId; level: number }) {
   };
   const asked = query.trim() !== '' || kind !== null || ready || oneShort || forGoal;
   const found = asked
-    ? all.filter(
-        (a) =>
-          recipeMatches(a, query) &&
-          (kind === null || recipeKind(a) === kind) &&
-          (!ready || canPerform(s, a).ok) &&
-          (!oneShort || isOneShort(a)) &&
-          (!forGoal || makesWanted(a)),
+    ? byUnlockLevel(
+        all.filter(
+          (a) =>
+            recipeMatches(a, query) &&
+            (kind === null || recipeKind(a) === kind) &&
+            (!ready || canPerform(s, a).ok) &&
+            (!oneShort || isOneShort(a)) &&
+            (!forGoal || makesWanted(a)),
+        ),
+        (a) => realmOpen(a, s.player.realm),
       )
     : [];
   if (all.length === 0) return null;
@@ -439,7 +445,10 @@ function RecipeList({ skill, level }: { skill: SkillId; level: number }) {
 /** The recipes of this profession you starred, kept above the bands (roadmap stage 40, Haru). */
 function FavouriteRecipes({ skill }: { skill: SkillId }) {
   const s = useGame().state;
-  const starred = recipesFor(s, skill).filter((a) => isFavourite(s, `recipe:${a.id}`));
+  const starred = byUnlockLevel(
+    recipesFor(s, skill).filter((a) => isFavourite(s, `recipe:${a.id}`)),
+    (a) => realmOpen(a, s.player.realm),
+  );
   if (!starred.length) return null;
   return (
     <section className="panel col mb-3" aria-label="Favourite recipes">
@@ -708,8 +717,8 @@ function LevelBonus({ skill }: { skill: SkillId }) {
 
 function bandsFor(actions: SkillActionDef[], level: number, realm: number): Band[] {
   // Recipes for a higher realm sit at lower levels than some for yours: forging 52 is Grade 7 and
-  // forging 56 is Grade 4. They go last in each band, and do not count as something you can do.
-  const open = (a: SkillActionDef) => a.realmReq === undefined || realm >= a.realmReq;
+  // forging 56 is Grade 4. Each keeps its place by level, and does not count as something you can do.
+  const open = (a: SkillActionDef) => realmOpen(a, realm);
   const byFloor = new Map<number, SkillActionDef[]>();
   for (const a of actions) {
     const floor = Math.floor((a.level - 1) / BAND_SIZE) * BAND_SIZE;
@@ -838,7 +847,7 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
             ➜ {ITEMS[o.itemId].icon} {o.qty}× <ItemName id={o.itemId} focusable={false} />
             {o.chance !== undefined && <span className="muted detail-2"> ({rarePct(rareOutputChance(game, a, o))})</span>}
             {/* How many you already hold, every grade of it, so the ring is not a trip away (☯ Fĕ̈r ☯). */}
-            {goalHave(s, o.itemId) > 0 && <span className="faint text-xs"> (hold {goalHave(s, o.itemId).toLocaleString()})</span>}
+            <HeldNote itemId={o.itemId} />
           </span>
         ))}
       </div>
@@ -897,6 +906,12 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
       </button>
     </div>
   );
+}
+
+/** How many of an item you hold, every grade of it, or nothing when you hold none. */
+function HeldNote({ itemId }: { itemId: string }) {
+  const held = goalHave(useGame().state, itemId);
+  return held > 0 ? <span className="faint text-xs"> (hold {held.toLocaleString()})</span> : null;
 }
 
 /**

@@ -10,6 +10,9 @@ import { Figure } from './BodyMap';
 import { seatedPoint } from './seatedPoint';
 import { useGame } from './useGame';
 import './cultivatorFigure.css';
+import { CultivationField } from './fx/CultivationField';
+import { CLARITY_MAX } from '../data/soul';
+import { sittingDeep } from '../engine/systems/soul';
 
 /**
  * The cultivator on the Body Road and Soul pages, as the Cultivation page shows them circulating qi
@@ -105,7 +108,10 @@ export function BodyFigure() {
           return (
             <>
               <ellipse {...aura} className={`body-aura ${has(8) ? 'golden' : has(1) ? 'skin' : ''} ${working === 'skin' || working === 'whole' ? 'working' : ''} ${tempering ? 'breath-body' : ''}`} filter={`url(#${uid}-soft)`} />
-              <Painted art={art} uid={uid} />
+              <CultivationField road="body" enabled={!!art && motion} active={!!working} light={settings.lightWalk}
+                level={r.realm} bath={!!r.bath} awakened={r.awakened}>
+                <Painted art={art} uid={uid} />
+              </CultivationField>
               {/* Flesh: the torso warms under the robe. It breathes only once it is tempered or being
                   tempered: the breath's own opacity would otherwise show it at Skin Tempering. */}
               <ellipse cx={chest.x} cy={chest.y} rx={34 * k} ry={52 * k} className={`${layer('flesh', 2)} ${tempering && (has(2) || working === 'flesh') ? 'breath-body' : ''}`} filter={`url(#${uid}-blur)`} />
@@ -175,7 +181,10 @@ export function SoulFigure() {
           const mat = P({ x: 100, y: 352 });
           return (
             <>
-              <Painted art={art} uid={uid} />
+              <CultivationField road="soul" enabled={!!art && motion} active={nurturing} light={settings.lightWalk}
+                level={rank} deep={nurturing && sittingDeep(s)} haze={1 - s.soul.clarity / CLARITY_MAX}>
+                <Painted art={art} uid={uid} />
+              </CultivationField>
               {/* Before the soul wakes, the painting's pale self is only a breath of mist. */}
               {rank < 1 && art && <ellipse {...ghost} className="soul-veil" filter={`url(#${uid}-blur)`} />}
               {/* The soul, glowing, swelling on a slow breath while it is nurtured. */}

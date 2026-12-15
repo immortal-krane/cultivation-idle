@@ -214,24 +214,26 @@ export function nextGoal(g: GameContext): Goal {
   }
 
   const eta = secondsToNextStage(g);
+  // The last stage of the last realm: no stage or breakthrough comes after it, only a full base.
+  const summit = isLastStage(s) && !nextRealmAvailable(s);
   // Stability only comes from meditation laps: anything else and the bar never moves.
   if (!meditating && (c.phase === 'stabilize' || c.phase === 'settle')) {
     return { ...base, kind: 'meditate', focus: MEDITATE_FOCUS, text: c.phase === 'settle' ? 'Meditate to settle your new realm' : 'Meditate to steady your base', etaSec: eta };
   }
   if (c.phase === 'settle') return { ...base, kind: 'settle', text: `Settle into ${realmTitle(s.player.realm)}`, etaSec: eta };
   if (c.phase === 'stabilize') {
-    return { ...base, kind: 'stabilize', text: isLastStage(s) ? 'Steady your base for the breakthrough' : `Steady your base for ${nextStageName(s)}`, etaSec: eta };
+    return { ...base, kind: 'stabilize', text: summit ? 'Steady your base at the peak of this world' : isLastStage(s) ? 'Steady your base for the breakthrough' : `Steady your base for ${nextStageName(s)}`, etaSec: eta };
   }
   // Qi still trickles in doing anything else, but slowly: the goal says to meditate, and how long
   // that would take.
-  if (!meditating) return { ...base, kind: 'meditate', focus: MEDITATE_FOCUS, text: `Meditate to reach ${nextStageName(s)}`, etaSec: eta };
+  if (!meditating) return { ...base, kind: 'meditate', focus: MEDITATE_FOCUS, text: summit ? 'Meditate to fill your base at the peak of this world' : `Meditate to reach ${nextStageName(s)}`, etaSec: eta };
   const nextRealm = REALMS[s.player.realm + 1];
   const prepare = isLastStage(s) ? firstPreparation(g, base) : null;
   if (prepare) return prepare;
   return {
     ...base,
     kind: 'stage',
-    text: isLastStage(s) && nextRealm ? `Prepare to break through to ${realmTitle(nextRealm.index)}` : `Reach ${nextStageName(s)}`,
+    text: summit ? 'Fill your base at the peak of this world' : isLastStage(s) && nextRealm ? `Prepare to break through to ${realmTitle(nextRealm.index)}` : `Reach ${nextStageName(s)}`,
     etaSec: eta,
   };
 }

@@ -1,4 +1,4 @@
-import { PageGlyph } from './art/Art';
+import type { ReactNode } from 'react';
 import { Modal, PageHeader } from './components';
 import { forgetTypedSearch, setTypedSearch, typedSearch } from './typedSearch';
 
@@ -10,10 +10,10 @@ import { forgetTypedSearch, setTypedSearch, typedSearch } from './typedSearch';
  * A page arriving: its own band and a quiet panel the size of the page's first screen, saying what is
  * opening. Nothing moves; a page already fetched never shows it.
  */
-export function LazyPageWait({ title, glyph }: { title: string; glyph: 'galaxy' | 'universe' }) {
+export function LazyPageWait({ title, icon }: { title: string; icon?: ReactNode }) {
   return (
     <div>
-      <PageHeader icon={<PageGlyph name={glyph} size={32} />} title={title} />
+      <PageHeader icon={icon} title={title} />
       <section className="panel lazy-wait" role="status">
         <span className="muted">Opening {title}…</span>
       </section>

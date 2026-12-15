@@ -18,7 +18,8 @@ import { useGo } from './go';
 import { setReturnTrip } from './returnTrip';
 import { IDLE_ACTIVITIES, idleBlocker, queueRoom, jobEstimate, jobName, jobProgress, QUEUE_MAX, queueRunning, queueWaiting, TIMED_ACTIVITIES, TIMED_JOB_MAX_HOURS, timedHoursProblem } from '../engine/systems/activityQueue';
 import { ITEMS } from '../data/items';
-import { about } from './format';
+import { queueMarketBuys } from '../engine/systems/settlement';
+import { about, fmt } from './format';
 import { contemplateBlocker, uniqueDaoDef } from '../engine/systems/dao';
 import { isUnlocked } from '../engine/systems/tutorial';
 import { roomFor } from '../engine/supporter';
@@ -81,7 +82,7 @@ export function ActivityQueue({ adder, startOpen = false }: { adder?: ReactNode;
             : `${q.length} of ${room} jobs · ${running ? 'running' : waiting ? 'waiting' : 'paused'}${known > 0 ? ` · ${about(known)}${unknown ? ' and more' : ''}` : ''}`}
         </span>
       </summary>
-      <div className="col stack-2" ref={list}>
+      <div className="col stack-2">
         <Outlook />
         <span className="faint text-xs">
           Up to {room} jobs, crafts, fights and activities alike, done in turn, away or not. When one is done, or can go no further, the next
@@ -90,26 +91,30 @@ export function ActivityQueue({ adder, startOpen = false }: { adder?: ReactNode;
         {q.length > 1 && (
           <span className="faint text-xs">Drag a job to move it, or use its arrows. Tick jobs to take several out at once.</span>
         )}
-        {q.map((job, i) => (
-          <JobRow
-            key={jobId(job)}
-            job={job}
-            index={i}
-            last={i === q.length - 1}
-            estimate={estimates[i]}
-            short={shortages[i] ?? []}
-            picked={picked.has(jobId(job))}
-            onPick={() => toggle(job)}
-            dragging={dragJob === job}
-            onDragStart={() => setDragJob(job)}
-            onDrop={() => {
-              const move = dropMove(q, dragJob, job);
-              if (move) game.moveQueued(move.from, move.to);
-              setDragJob(null);
-            }}
-            onDragEnd={() => setDragJob(null)}
-          />
-        ))}
+        {/* The rows alone are measured for the glide: the outlook above them names the next job, and a
+            longer name wrapping onto a second line on a phone sent every row gliding (2026-12-14). */}
+        <div className="col stack-2" ref={list}>
+          {q.map((job, i) => (
+            <JobRow
+              key={jobId(job)}
+              job={job}
+              index={i}
+              last={i === q.length - 1}
+              estimate={estimates[i]}
+              short={shortages[i] ?? []}
+              picked={picked.has(jobId(job))}
+              onPick={() => toggle(job)}
+              dragging={dragJob === job}
+              onDragStart={() => setDragJob(job)}
+              onDrop={() => {
+                const move = dropMove(q, dragJob, job);
+                if (move) game.moveQueued(move.from, move.to);
+                setDragJob(null);
+              }}
+              onDragEnd={() => setDragJob(null)}
+            />
+          ))}
+        </div>
         {pickedIdx.length > 0 && (
           <div className="row wrap" style={{ gap: 6 }}>
             <button
@@ -424,7 +429,9 @@ function StuckHelp({ job, index }: { job: QueueJob; index: number }) {
   const source = found ? usableSources(s, found.itemId).find((src) => src.ok && src.page) : undefined;
   const room = queueRoom(s);
   const waiting = queueWaiting(s);
-  if (!plan?.jobs.length && !source && !(waiting && job.waiting)) return null;
+  const market = job.kind === 'craft' ? queueMarketBuys(s, index) : null;
+  const canBuy = !!market && market.buys.length > 0;
+  if (!plan?.jobs.length && !source && !canBuy && !(waiting && job.waiting)) return null;
   return (
     <span className="row wrap text-xs" style={{ gap: 6 }}>
       {missing.length > 0 && (
@@ -451,6 +458,24 @@ function StuckHelp({ job, index }: { job: QueueJob; index: number }) {
         >
           Go: {source.hint}
         </button>
+      )}
+      {/* At this market's prices, the whole cost on the button before anything is spent. */}
+      {market && canBuy && (
+        <>
+          <button
+            className="small"
+            disabled={s.spiritStones < market.cost}
+            title="Bought at the market where you stand"
+            onClick={() => {
+              for (const b of market.buys) game.buyGoods(b.itemId, b.qty);
+              // As planning the missing does: a queue that was waiting goes on at once.
+              if (queueWaiting(game.state)) game.runQueue();
+            }}
+          >
+            Buy what&rsquo;s missing: {market.buys.map((b) => `${b.qty.toLocaleString()} ${ITEMS[b.itemId]?.name ?? b.itemId}`).join(', ')} for 💠 {fmt(market.cost)}
+          </button>
+          {s.spiritStones < market.cost && <span className="faint">You have 💠 {fmt(s.spiritStones)}.</span>}
+        </>
       )}
       {waiting && job.waiting && (
         <button className="small" onClick={() => game.runQueue()}>

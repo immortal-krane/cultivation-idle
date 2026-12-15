@@ -1,9 +1,9 @@
 import { MEND_PCT_PER_BEAST, SENT_STRIKES, TOGETHER_MULT } from '../engine/systems/combat';
-import { PATHS } from '../data/combat';
+import { MASTERY_TIERS, PATHS } from '../data/combat';
 import { ITEMS } from '../data/items';
 import type { TechniqueDef } from '../data/types';
-import { describeModifier } from './format';
-import { masteredBuff } from '../engine/systems/combat';
+import { describeModifier, duration } from './format';
+import { masteredBuff, masteryCooldownMult } from '../engine/systems/combat';
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 const seconds = (sec: number) => `${Number(sec.toFixed(1))}s`;
@@ -78,4 +78,20 @@ export function damagePerSecondLine(t: TechniqueDef, eff = 1, cooldownMult = 1):
   const now = Math.round(d.now);
   const before = Math.round(d.before);
   return `${now}% of your attack a second${now !== before ? ` (${before}% before mastery)` : ''}`;
+}
+
+/**
+ * How fast an art's mastery grows while it casts every cooldown: the share of the way to the next tier a
+ * second, the figure before mastery shortened the cooldown, and the least time left. "Up to", since qi,
+ * the path's resource and the slots above can all hold a cast back. Null once mastery is complete.
+ * @param step what one cast adds (systems/disciplines.ts, masteryStep)
+ */
+export function masteryRateLine(t: TechniqueDef, uses: number, tier: number, step: number): string | null {
+  const next = MASTERY_TIERS[tier + 1];
+  if (!next || t.cooldownSec <= 0) return null;
+  const span = next.uses - MASTERY_TIERS[tier].uses;
+  const cooldown = t.cooldownSec * masteryCooldownMult(tier);
+  const share = (sec: number) => `${Number(((step / sec / span) * 100).toPrecision(2))}%`;
+  const before = tier > 0 ? ` (${share(t.cooldownSec)} before mastery)` : '';
+  return `Mastery: up to ${share(cooldown)} a second toward ${next.name}${before}, at least ${duration(Math.ceil(((next.uses - uses) * cooldown) / step))} of casting left.`;
 }

@@ -49,6 +49,7 @@ import { changeRelation, duelRival, rivalsNearPlayer } from './rivals';
 import { anElderOf, duelElder } from './elders';
 import { ELDER_BY_ID, eldersOf, type ElderDef } from '../../data/sectElders';
 import { weekIndex } from '../../data/sectWar';
+import { ESSENCE_ITEM } from '../../data/lifespan';
 import { canPerform, skillLevel } from './skills';
 import { localDateKey } from './time';
 import { sectRemembers } from './finds';
@@ -363,7 +364,9 @@ function tryGenerate(g: GameContext, type: MissionType): Omit<MissionState, 'uid
       const pool = craftSkills
         .flatMap((sk) => actionsForSkill(sk))
         .filter((a) => SKILLS[a.skill] && a.level <= skillLevel(s, a.skill) && (a.realmReq ?? 0) <= realm)
-        .filter((a) => !ITEMS[a.outputs[0].itemId]?.teaches);
+        .filter((a) => !ITEMS[a.outputs[0].itemId]?.teaches)
+        // Nothing brewed with your own life, and nothing you have not found the recipe for.
+        .filter((a) => !a.inputs.some((i) => i.itemId === ESSENCE_ITEM) && (!a.hidden || (s.legacy.hiddenFound ?? []).includes(a.id)));
       if (!pool.length) return null;
       const a = pool[randInt(s.rng, 0, pool.length - 1)];
       const qty = randInt(s.rng, 3, 10);

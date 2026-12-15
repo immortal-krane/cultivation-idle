@@ -80,6 +80,9 @@ const migrations: Record<number, Migration> = {
     if (isObject(life)) delete (life as Record<string, unknown>).heaven;
     return raw;
   },
+  // 166 -> 167: a child's overseer duty, and caravans that go again (`again`, missing is no). Nothing to
+  // fill in; the version moves so an older page does not take a save with a duty it does not know.
+  166: (raw) => raw,
   // 69 -> 70: a rival left behind closes the gap at a pace, instead of at once.
   69: (raw) => {
     for (const r of Object.values((raw.rivals ?? {}) as Record<string, { chase?: number; chaseAt?: number }>)) {

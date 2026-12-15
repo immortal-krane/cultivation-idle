@@ -28,7 +28,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, CombatElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 166;
+export const SAVE_VERSION = 167;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus' | 'rod';
 
@@ -2091,7 +2091,7 @@ export interface PhysiqueState {
   fusedProgress?: number;
   /** Failed trials at the fused body's current grade, which steady the next. Absent is 0. */
   fusedFails?: number;
-  /** The body tempering moves on to when the one in focus is ready for its trial (`CORE_BODY` for your own). */
+  /** The body tempering moves on to when the one in focus is ready for its trial (`CORE_BODY` for your own, `NEXT_IN_ORDER` for each in turn). */
   next: string | null;
   /** Heaven awakened an innate body in you this life (systems/ascent.ts, awakenInnate): genius talent, as one born to it. */
   awakened?: boolean;
@@ -2615,6 +2615,8 @@ export interface CaravanState {
   back: number;
   /** The grown child riding with it, if any. */
   escort: number | null;
+  /** It sets out again when it comes home, while a child runs the trading house. Missing is no. */
+  again?: boolean;
 }
 
 export interface ClanState {

@@ -14,6 +14,7 @@
     "test": "vitest run",
     "abode-steam": "vitest run scripts/abode-steam.test.ts --mode steam",
     "abode-layout": "vitest run scripts/export-abode.test.ts --mode layout",
+    "lands": "vitest run scripts/lands-audit.test.ts --mode lands",
     "balance": "vitest run scripts/balance-report.test.ts --mode balance",
     "prompts": "vitest run scripts/art-prompts.test.ts scripts/design-prompts.test.ts --mode prompts && node scripts/join-prompts.mjs",
     "pacing": "vitest run scripts/pacing-report.test.ts --mode pacing",

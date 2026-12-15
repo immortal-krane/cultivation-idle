@@ -283,12 +283,15 @@ const soulRoad = import.meta.glob('../../assets/art/soul-road/*.webp', { eager: 
  * startled awake (Awakened Soul), the lamp lit over the water (Soul Lamp), the reflection walking
  * out in daylight (Yang Spirit). Each painting holds until the next; none before Awakened Soul.
  */
-export const SEA_PAINTINGS: { fromRank: number; name: string }[] = [
-  { fromRank: 9, name: 'sea-yang' },
-  { fromRank: 6, name: 'sea-lamp' },
-  { fromRank: 4, name: 'sea-awakened' },
+export const SEA_PAINTINGS: { fromRank: number; name: string; focus: string }[] = [
+  // focus: how high its subject sits, for the page header's shallow band (as HEADER_FOCUS): a
+  // centred crop cut the walker off at the neck.
+  { fromRank: 9, name: 'sea-yang', focus: '3%' },
+  { fromRank: 6, name: 'sea-lamp', focus: '16%' },
+  { fromRank: 4, name: 'sea-awakened', focus: '60%' },
 ];
 export const seaArt = (soulRank: number) => {
   const at = SEA_PAINTINGS.find((p) => soulRank >= p.fromRank);
   return at ? byName(soulRoad, at.name) : undefined;
 };
+export const seaFocus = (soulRank: number) => SEA_PAINTINGS.find((p) => soulRank >= p.fromRank)?.focus;

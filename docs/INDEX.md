@@ -75,7 +75,8 @@ hand), **report** (written by a command; never edit by hand).
 | [STEAM-UNITY-PLAN.md](STEAM-UNITY-PLAN.md), [UNITY-PROTOTYPE-REPORT.md](UNITY-PROTOTYPE-REPORT.md), [CROSSPLAY-DESIGN.md](CROSSPLAY-DESIGN.md), `unity-prototype/`, `steam-worlds/` | The Steam edition in Unity: the plan, the first route measured, and how one cultivator crosses editions. Being built. |
 | [MORTAL-WORLD-LARGER-PLAN.md](MORTAL-WORLD-LARGER-PLAN.md) | A Mortal World twice as wide. For Steam only. |
 | [STEAM-PLAN.md](STEAM-PLAN.md) | Parked: the website in an Electron window. Unity replaced it. |
-| [PERFORMANCE-PLAN.md](PERFORMANCE-PLAN.md), [LANDS-AUDIT-PLAN.md](LANDS-AUDIT-PLAN.md) | Proposals, 2026-12-11. Not started. |
+| [PERFORMANCE-PLAN.md](PERFORMANCE-PLAN.md), [LANDS-AUDIT-PLAN.md](LANDS-AUDIT-PLAN.md) | 2026-12-11, both begun 2026-12-14. |
+| [LANDS-FIX-PLAN.md](LANDS-FIX-PLAN.md) | The land faults still to fix, in order. Stages 1 to 7 are built, 2026-12-14; the owner's walk is left. |
 | [3D-WORLD-PLAN.md](3D-WORLD-PLAN.md), [UPPER-AND-BELOW-WALK-PLAN.md](UPPER-AND-BELOW-WALK-PLAN.md), [MORTAL-LANDS-FROM-THE-MAP-PLAN.md](MORTAL-LANDS-FROM-THE-MAP-PLAN.md), `map-sheets/` | All sixteen mortal lands are built. The Upper Lands and the World Below are for Steam. |
 | [MESHY-BUILDINGS-REMAKE.md](MESHY-BUILDINGS-REMAKE.md), [NEW-BUILDINGS-PLACEMENT.md](NEW-BUILDINGS-PLACEMENT.md), [PROPS-PLACEMENT.md](PROPS-PLACEMENT.md) | Next stage (3D). |
 

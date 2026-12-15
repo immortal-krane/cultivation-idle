@@ -304,6 +304,8 @@ export function dutyBlocker(state: GameState, uid: number, duty: ChildDuty, town
   if (!isGrown(state, c)) return `A child takes a duty when grown, at ${GROWN_AGE}.`;
   if (c.duty === 'escort') return 'Away with a caravan.';
   if (duty === 'escort') return 'Escorts are chosen when a caravan leaves.';
+  if (duty === 'overseer' && !state.clan.founded) return 'Found your clan first.';
+  if (duty === 'overseer' && state.clan.children.some((x) => x.uid !== uid && x.duty === 'overseer')) return 'One child runs the trading house already.';
   if (duty === 'guard' && !state.clan.towns.some((t) => t.id === townId)) return 'The clan does not hold that town.';
   return null;
 }
@@ -447,12 +449,26 @@ export function caravanBlocker(state: GameState, townId: string, size: CaravanSi
     const c = state.clan.children.find((x) => x.uid === escortUid);
     if (!c || !isGrown(state, c)) return 'Only a grown child can ride as escort.';
     if (c.duty === 'escort') return `${c.name} is already on the road.`;
+    if (c.duty === 'overseer') return `${c.name} is running the trading house.`;
   }
   return null;
 }
 
-/** Send a caravan of goods to a town's market. */
-export function sendCaravan(ctx: GameContext, townId: string, size: CaravanSize, escortUid: number | null): boolean {
+/** The grown child who runs the trading house, if one does: only then do caravans go again by themselves. */
+export function overseerOf(state: GameState): ChildState | null {
+  return state.clan.children.find((c) => c.duty === 'overseer' && isGrown(state, c)) ?? null;
+}
+
+/** Whether a caravan sets out again when it comes home. */
+export function setCaravanAgain(ctx: GameContext, id: number, on: boolean): boolean {
+  const cv = ctx.state.clan.caravans.find((x) => x.id === id);
+  if (!cv || (on && !overseerOf(ctx.state))) return false;
+  cv.again = on;
+  return true;
+}
+
+/** Send a caravan of goods to a town's market; with `again`, it goes back out each time it comes home. */
+export function sendCaravan(ctx: GameContext, townId: string, size: CaravanSize, escortUid: number | null, again = false, day = today(ctx.state)): boolean {
   const s = ctx.state;
   if (caravanBlocker(s, townId, size, escortUid)) return false;
   const stake = caravanStake(s, size);
@@ -463,7 +479,8 @@ export function sendCaravan(ctx: GameContext, townId: string, size: CaravanSize,
     c.duty = 'escort';
     c.guardTown = null;
   }
-  const caravan: CaravanState = { id: s.clan.nextCaravan++, to: townId, stake, size, back: today(s) + terms.days, escort: escortUid };
+  const caravan: CaravanState = { id: s.clan.nextCaravan++, to: townId, stake, size, back: day + terms.days, escort: escortUid };
+  if (again && overseerOf(s)) caravan.again = true;
   s.clan.caravans.push(caravan);
   ctx.log(`🐫 A caravan of the ${s.clan.name} sets out for ${townOf(townId).name}: back in ${terms.days} days.`, 'info');
   ctx.invalidate();
@@ -489,6 +506,18 @@ function caravanHome(ctx: GameContext, cv: CaravanState): void {
   earnStones(s, back, 'Clan');
   if (escort) escort.duty = 'cultivate';
   ctx.log(text, back >= cv.stake ? 'loot' : 'warning');
+}
+
+/** A caravan told to go again, just home: the overseer loads it for the same town, or says why not. */
+function goAgain(ctx: GameContext, cv: CaravanState, day: number): void {
+  const s = ctx.state;
+  const town = townOf(cv.to).name;
+  if (!overseerOf(s)) return ctx.log(`🐫 Nobody runs the trading house now, so the caravan to ${town} stays home.`, 'warning');
+  // An escort who died or left is not waited for.
+  const rider = cv.escort !== null && s.clan.children.some((c) => c.uid === cv.escort && isGrown(s, c) && c.duty === 'cultivate') ? cv.escort : null;
+  const why = caravanBlocker(s, cv.to, cv.size, rider);
+  if (why) return ctx.log(`🐫 The caravan to ${town} does not go again. ${why}`, 'warning');
+  sendCaravan(ctx, cv.to, cv.size, rider, true, day);
 }
 
 // ── Towns from the sects ─────────────────────────────────
@@ -659,8 +688,10 @@ function dayOf(ctx: GameContext, day: number): void {
     const pace = childPace(s, c);
     if (pace) grow(ctx, c, pace);
   }
-  for (const cv of s.clan.caravans.filter((x) => x.back <= day)) caravanHome(ctx, cv);
+  const home = s.clan.caravans.filter((x) => x.back <= day);
+  for (const cv of home) caravanHome(ctx, cv);
   s.clan.caravans = s.clan.caravans.filter((x) => x.back > day);
+  for (const cv of home) if (cv.again) goAgain(ctx, cv, day);
   for (const t of s.clan.towns) earnStones(s, townTribute(s, t.id), 'Clan');
   s.clan.leases ??= [];
   for (const l of s.clan.leases) earnStones(s, townTribute(s, l.id), 'Clan');

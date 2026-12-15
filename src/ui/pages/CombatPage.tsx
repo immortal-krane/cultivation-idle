@@ -95,7 +95,7 @@ function openingSection(s: ReturnType<typeof useGame>['state'], opening: string 
 }
 
 /** `region`: where to open, as a Go button names it (see openingSection). */
-export function CombatPage({ region: opening }: { region?: string } = {}) {
+export function CombatPage({ region: opening }: { region?: string }) {
   const game = useGame();
   const s = game.state;
   const start = openingSection(s, opening);
@@ -296,7 +296,7 @@ function FoeSearch({ regions, perJob, setPerJob, keepHeal, setKeepHeal }: { regi
           <span className="muted">Kills for each + on a card</span>
           <DraftNumber min={1} max={COMBAT_JOB_MAX} live style={{ width: 90 }} value={perJob} onCommit={setPerJob} />
         </label>
-        <label className="row text-sm" style={{ gap: 6 }}>
+        <label className="row wrap text-sm" style={{ gap: 6 }}>
           <span className="muted">Stop at my last</span>
           <DraftNumber min={0} max={9999} live style={{ width: 70 }} value={keepHeal} onCommit={setKeepHeal} />
           <span className="muted">healing items</span>
@@ -844,11 +844,11 @@ function DungeonList() {
     const boss = MONSTERS[d.monsters[d.monsters.length - 1]];
     return (
       <div key={d.id} className={`card ${running ? 'active' : ''}`} data-focus={`dungeon:${d.id}`}>
-        <div className="spread">
+        <div className="spread wrap">
           <strong>
             {d.icon} {d.name}
           </strong>
-          <span className="tag">{d.realmBand}</span>
+          <span className="tag" style={{ whiteSpace: 'normal' }}>{d.realmBand}</span>
         </div>
         <div className="faint text-sm">{d.description}</div>
         <div className="text-sm">
@@ -1203,7 +1203,7 @@ function WeaponBehind() {
   const behind = weaponBehind(s);
   if (!behind) return null;
   return (
-    <div className="card row wrap text-sm" role="status" style={{ gap: 6 }}>
+    <div className="card row wrap text-sm mb-3" role="status" style={{ gap: 6 }}>
       <span>
         Your {itemName(behind.itemId)} {behind.natal ? 'is tempered to' : 'was made for'} {realmTitle(behind.realm)}, and hits like a weapon of then.{' '}
         {behind.natal ? 'Temper your natal treasure to your realm.' : 'A weapon of your realm, forged or bought, hits far harder.'}
@@ -1556,13 +1556,14 @@ function DungeonControls({ dungeonId, running }: { dungeonId: string; running: b
       </button>
       <span role="status" className="faint text-xs">{queued}</span>
       <ChaosButton dungeonId={dungeonId} runs={runs} />
-      <details className="text-sm" style={{ flexBasis: '100%' }}>
+      {/* minWidth: the drop list's longest name held the fold wider than its card, over the next one. */}
+      <details className="text-sm" style={{ flexBasis: '100%', minWidth: 0 }}>
         <summary className="muted">Stop early when…</summary>
         <div className="col stack-1" style={{ marginTop: 4 }}>
           <label className="row wrap" style={{ gap: 4 }}>
             <span className="muted">I hold</span>
             <DraftNumber min={1} live aria-label="How many of the drop to hold" value={untilQty} disabled={!untilItem} onCommit={setUntilQty} style={{ width: '5em' }} />
-            <select aria-label="Drop to stop at" value={untilItem} onChange={(e) => setUntilItem(e.target.value)}>
+            <select aria-label="Drop to stop at" style={{ maxWidth: '100%' }} value={untilItem} onChange={(e) => setUntilItem(e.target.value)}>
               <option value="">(no drop)</option>
               {[...new Set([...d.chest.loot.map((l) => l.itemId), ...(MONSTERS[d.monsters[d.monsters.length - 1]]?.loot ?? []).map((l) => l.itemId)])].map((id) => (
                 <option key={id} value={id}>

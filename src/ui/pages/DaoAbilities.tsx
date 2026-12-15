@@ -6,6 +6,7 @@ import { realmTitle } from '../../data/realms';
 import { abilitiesOpen, abilityAwake, atUnity, abilitySlotBlocker, abilitySlotCount, abilityText, abilityStatus, abilityValue, groupSideJobs, sideJobs, stepAheadBlocker } from '../../engine/systems/daoAbilities';
 import { favouritesFirst, isFavourite } from '../../engine/systems/presets';
 import { useState } from 'react';
+import { SteadySelect } from '../components';
 import { useGame } from '../useGame';
 import { DaoFightPreview } from './DaoFightPreview'; // the Foundations audit, 8 Dec 2026
 
@@ -48,36 +49,51 @@ function SlotRow({ slot, index }: { slot: DaoAbilitySlot; index: number }) {
   );
 }
 
-/** No Master's picker: a search box over the gathering jobs, grouped by profession. */
+/**
+ * No Master's picker: the profession first, then the job, as a puppet's slot chooses it (one list of
+ * every gathering job was too long to read), with a search over both.
+ */
 function SideJobPicker({ jobs }: { jobs: ReturnType<typeof sideJobs> }) {
   const game = useGame();
   const side = game.state.daoPowers.side ?? '';
   const [query, setQuery] = useState('');
+  const [picked, setPicked] = useState<string | null>(null);
   const groups = groupSideJobs(jobs, query);
   const current = jobs.find((a) => a.id === side);
-  const shown = groups.some((g) => g.jobs.some((a) => a.id === side));
+  const group = groups.find((g) => g.skill === picked) ?? groups.find((g) => g.skill === current?.skill) ?? groups[0];
+  // The best first, as a puppet's tasks are.
+  const tasks = [...(group?.jobs ?? [])].sort((a, b) => b.level - a.level);
+  const shown = tasks.some((a) => a.id === side);
   return (
     <div className="col text-sm" style={{ gap: 4 }}>
       <label className="col" style={{ gap: 4 }}>
         <span className="muted">No Master: search the jobs</span>
         <input type="search" value={query} placeholder="Search jobs or professions" onChange={(e) => setQuery(e.target.value)} />
       </label>
+      {group && (
+        <label className="col" style={{ gap: 4 }}>
+          <span className="muted">No Master: the profession</span>
+          <SteadySelect value={group.skill} onChange={(e) => setPicked(e.target.value)}>
+            {groups.map((g) => (
+              <option key={g.skill} value={g.skill}>
+                {g.name}
+              </option>
+            ))}
+          </SteadySelect>
+        </label>
+      )}
       <label className="col" style={{ gap: 4 }}>
         <span className="muted">No Master: the job beside what you are doing</span>
-        <select value={side} onChange={(e) => game.setDaoSideJob(e.target.value || null)}>
+        <SteadySelect value={side} onChange={(e) => game.setDaoSideJob(e.target.value || null)}>
           <option value="">None</option>
-          {/* The chosen job stays listed while a search hides it, so the box never shows a wrong value. */}
-          {current && !shown && <option value={current.id}>{current.name}</option>}
-          {groups.map((g) => (
-            <optgroup key={g.skill} label={g.name}>
-              {g.jobs.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </optgroup>
+          {/* The chosen job stays listed under another profession or a search, so the box never shows a wrong value. */}
+          {current && !shown && <option value={current.id}>Now: {current.name}</option>}
+          {tasks.map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.name}
+            </option>
           ))}
-        </select>
+        </SteadySelect>
       </label>
       {query.trim() && !groups.length && <span className="faint">No gathering job matches that.</span>}
     </div>

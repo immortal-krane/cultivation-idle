@@ -1,8 +1,8 @@
-import { cameraAt, clampOrbit, inside, startAt, step, type Ground, type Held, type Mover, type Orbit } from './controller';
+import { cameraAt, clampOrbit, inside, startAt, step, type Ground, type Held, type Mover, type Orbit, roundTrunks, trunkGrid, type Round, type Solid } from './controller';
 import { COMBO_WINDOW, DODGE_COOLDOWN, DODGE_DIST, flinchable, FX_SEC, MOVE_SEC, type FxEvent, type Move, type MoveKind } from './moves';
 import { WALK_RADIUS } from './terrain';
 import { RIDE_PACE, seatHeight, type Ride } from './riding';
-import { deckHeight, type Site } from './site';
+import { deckHeight, type Deck, type Site } from './site';
 import { HALF, heightAt, type Shaped } from './terrain';
 import type { LandProfile } from './regions';
 import { inHand, SHEATHED, swordAway, swordFight, swordInterrupt, swordStep, swordToggle, type Sword } from './sword';
@@ -45,9 +45,9 @@ export interface Blow {
 }
 
 /** Where the figure stands at (x, z): on the ground, or on a deck above it (a pier over the water). */
-export function standHeight(site: Site, x: number, z: number): number {
+export function standHeight(site: Site, x: number, z: number, more: Deck[] = []): number {
   let h = heightAt(site.land, x, z);
-  for (const d of site.decks) {
+  for (const d of more.length ? [...site.decks, ...more] : site.decks) {
     const c = Math.cos(d.rot);
     const s = Math.sin(d.rot);
     const lx = (x - d.x) * c - (z - d.z) * s;
@@ -181,6 +181,18 @@ export class Walker {
     // You arrive outside the town's south gate, facing up its street.
     this.mover = { ...startAt(this.ground, site.spawn.x, site.spawn.z), facing: site.spawn.facing };
     this.orbit = { ...this.orbit, yaw: site.spawn.facing };
+  }
+
+  /** The trunks and big stones that stop you (forest.ts), as the scene has drawn them. */
+  setTrunks(rounds: Round[]) {
+    this.ground.trunks = rounds.length ? trunkGrid(rounds) : undefined;
+  }
+
+  /** The hidden places a map has marked (site.ts, hiddenLayout): once they are drawn, they stand there. */
+  setHidden(spots: { solids: Solid[]; decks: Deck[] }[]) {
+    const decks = spots.flatMap((h) => h.decks);
+    this.ground.solids = spots.length ? [...this.site.solids, ...spots.flatMap((h) => h.solids)] : this.site.solids;
+    this.ground.height = (x, z) => standHeight(this.site, x, z, decks);
   }
 
   /** Where the people stand this frame. */
@@ -440,9 +452,9 @@ export class Walker {
   /** One step of a roll: along its line, stopping at a wall, the region's edge or lava. */
   private roll(h: number) {
     const speed = DODGE_DIST / MOVE_SEC.dodge;
-    const x = this.mover.x + this.dodgeDir.x * speed * h;
-    const z = this.mover.z + this.dodgeDir.z * speed * h;
     const g = this.ground;
+    // Round a trunk, not into it.
+    const { x, z } = roundTrunks(this.mover.x + this.dodgeDir.x * speed * h, this.mover.z + this.dodgeDir.z * speed * h, g.trunks);
     const blocked = Math.hypot(x, z) > WALK_RADIUS || (g.solids && inside(x, z, g.solids, 0.4)) || (!!g.lava && g.height(x, z) < g.waterLevel);
     if (blocked) {
       this.mover = { ...this.mover, vx: 0, vz: 0 };
@@ -456,9 +468,8 @@ export class Walker {
     const l = this.lunge!;
     l.left -= h;
     if (l.left <= 1e-6) this.lunge = null;
-    const x = this.mover.x + l.x * l.speed * h;
-    const z = this.mover.z + l.z * l.speed * h;
     const g = this.ground;
+    const { x, z } = roundTrunks(this.mover.x + l.x * l.speed * h, this.mover.z + l.z * l.speed * h, g.trunks);
     const blocked = Math.hypot(x, z) > WALK_RADIUS || (g.solids && inside(x, z, g.solids, 0.4)) || g.height(x, z) < g.waterLevel;
     if (blocked) {
       this.lunge = null;

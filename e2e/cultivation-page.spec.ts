@@ -113,6 +113,32 @@ test.describe('the Cultivation page', () => {
     await expect(flaws).toHaveText('Foundation Flaws: 1');
   });
 
+  // The box scrolls sideways, which clips what rises past it: the diamond's point and the ring were cut flat.
+  test('shows the whole of the gate diamond and the ring round the stage', async ({ page }) => {
+    await open(page);
+    const gap = await page.locator('.cult-steps').evaluate((box) => Math.min(...[...box.querySelectorAll('.cult-dot')].map((d) => d.getBoundingClientRect().top)) - box.getBoundingClientRect().top);
+    // The ring is a 4px shadow outside the dot's own box.
+    expect(gap).toBeGreaterThanOrEqual(1);
+    const here = await page.locator('.cult-steps').evaluate((box) => box.querySelector('.here .cult-dot')!.getBoundingClientRect().top - box.getBoundingClientRect().top);
+    expect(here).toBeGreaterThanOrEqual(4);
+  });
+
+  // Each part's name and share sat inside a wrapper the grid could not see through, so every second row read backwards.
+  test('a gate under assault lists each part of its chance, names on the left and shares on the right', async ({ page }) => {
+    // The parts are for the fullest level of detail.
+    await page.addInitScript(() => localStorage.setItem('ascendant-dao:settings:v1', JSON.stringify({ detail: 3, detailChosen: true })));
+    await open(page, (s) => {
+      (s as unknown as { gates: { assault: unknown } }).gates.assault = { target: 'weilu', pressure: 10 };
+    });
+    await page.evaluate(() => (document.querySelector('.app.nav-open') ? null : (document.querySelector('[aria-label="Open menu"]') as HTMLElement | null)?.click()));
+    await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: /^Meridians/ }).click();
+    const list = page.locator('#main .kv').filter({ hasText: 'Luck (' }).first();
+    await expect(list).toBeVisible();
+    const aligns = await list.evaluate((el) => [...el.children].map((c) => getComputedStyle(c).textAlign));
+    expect(aligns.length).toBeGreaterThanOrEqual(4);
+    aligns.forEach((a, i) => expect(a, `cell ${i}`).toBe(i % 2 ? 'right' : 'start'));
+  });
+
   test('rings the acupoint a resonant press lands on', async ({ page }) => {
     await open(page);
     const point = await page.locator('.bodymap .acupoint.open[data-point]').first().getAttribute('data-point');

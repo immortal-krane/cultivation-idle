@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { FOOTBRIDGE_RISE } from './channels';
 import { GALLERY, STAIR_RUN, TERRACE_WALL, UNIT } from './sets';
 import { Kit, roofGeometry } from './kit';
-import { BUILD_SCALE, type Piece, type Site } from './site';
+import { BUILD_SCALE, ribReach, type Piece, type Site } from './site';
 
 /**
  * How each kind of piece is built, from boxes, cylinders and roofs (docs/SPEC.md (M19), M19.2).
@@ -168,11 +168,15 @@ function gate(out: Out, p: Piece) {
   if (p.label) plaque(out, p, [0, 5.05, 0.3], Math.min(p.w * 0.8, 5), 0.62, { text: p.label });
 }
 
+/** A village's arch, at its way in. */
 function arch(out: Out, p: Piece) {
   const { body } = out;
-  for (const x of [-2.2, 2.2]) body.box(0.3, 3.6, 0.3, p.style.pillar, x, 1.8, 0);
-  body.box(5.2, 0.28, 0.35, p.style.pillar, 0, 3.4, 0);
-  body.add(roofGeometry(5.4, 0.8, 0.6, 0.4, 0.1), p.style.roof, Kit.at(0, 3.6, 0));
+  // Laid out 5 m wide; drawn at whatever size the village gives it, its posts where the walk's are
+  // and its roof well over the camera's head as it follows you under.
+  const k = p.w / 5;
+  for (const x of [-2.2 * k, 2.2 * k]) body.box(0.3 * k, 3.6 * k, 0.3 * k, p.style.pillar, x, 1.8 * k, 0);
+  body.box(5.2 * k, 0.28 * k, 0.35 * k, p.style.pillar, 0, 3.4 * k, 0);
+  body.add(roofGeometry(5.4 * k, 0.8 * k, 0.6 * k, 0.4 * k, 0.1 * k), p.style.roof, Kit.at(0, 3.6 * k, 0));
 }
 
 function wall(out: Out, p: Piece) {
@@ -180,6 +184,16 @@ function wall(out: Out, p: Piece) {
   const low = p.storeys === 1;
   // As tall again as the buildings grew (site.ts, BUILD_SCALE), so a rampart still stands to its gatehouse.
   const h = (low ? 2.2 : 5) * BUILD_SCALE;
+  if (p.climb) {
+    const run = p.w / p.climb.length;
+    p.climb.forEach((up, i) => {
+      const x = -p.w / 2 + run * (i + 0.5);
+      body.box(run, h + up, p.d * (low ? 0.6 : 0.9), low ? p.style.wall : p.style.base, x, (h + up) / 2, 0);
+      if (low) body.box(run + 0.1, 0.25, p.d * 1.1, p.style.roof, x, h + up + 0.1, 0);
+      else body.box(0.9, 0.8, p.d * 0.9, p.style.base, x, h + up + 0.4, 0);
+    });
+    return;
+  }
   body.box(p.w, h, p.d * (low ? 0.6 : 0.9), low ? p.style.wall : p.style.base, 0, h / 2, 0);
   if (low) {
     body.box(p.w + 0.2, 0.25, p.d * 1.1, p.style.roof, 0, h + 0.1, 0);
@@ -616,7 +630,7 @@ function moon(out: Out) {
 
 function ribs(out: Out, p: Piece) {
   const i = p.storeys ?? 0;
-  const r = 7.5 - Math.abs(i - 2.5) * 0.9;
+  const r = ribReach(i);
   out.body.add(new THREE.TorusGeometry(r, 0.5, 6, 18, Math.PI * 0.95).rotateY(Math.PI / 2).rotateX(0.12), BONE, Kit.at(0, -0.4, 0));
   if (i === 0) out.body.add(new THREE.CylinderGeometry(0.9, 0.7, 30, 8).rotateZ(Math.PI / 2), BONE, Kit.at(15, 0.3, -r + 0.5));
 }
@@ -715,15 +729,15 @@ function ruin(out: Out, p: Piece) {
   const stone = '#8a857a';
   if (p.mark === 'cloudWashingSteps') {
     // Steps up to a platform with nothing on it.
-    for (let i = 0; i < 6; i++) body.box(5 - i * 0.2, 0.35, 1.1, stone, 0, 0.18 + i * 0.35, 3 - i * 0.9);
-    body.box(8, 2.1, 5, stone, 0, 1.05, -2.6);
+    for (let i = 0; i < 6; i++) body.box(5 - i * 0.2, 0.35, 1.1, stone, 0, 0.18 + i * 0.35, 3.95 - i * 0.7);
+    body.box(8, 2.14, 5, stone, 0, 1.07, -2.6);
   } else {
     body.box(9, 0.5, 7, stone, 0, 0.25, 0);
   }
   const top = p.mark === 'cloudWashingSteps' ? 2.1 : 0.5;
   const heights = [3.6, 1.4, 2.6, 0.9];
   [[-3.5, -2.5], [3.5, -2.5], [-3.5, 2.5], [3.5, 2.5]].forEach(([x, z], i) => body.cylinder(0.42, 0.48, heights[i], p.style.pillar, x, (p.mark === 'cloudWashingSteps' && z > 0 ? 0.5 : top) + heights[i] / 2, z, 10));
-  body.add(new THREE.CylinderGeometry(0.42, 0.42, 3.2, 10).rotateZ(Math.PI / 2), p.style.pillar, Kit.at(0.4, top + 0.42, 0.3, 0.5));
+  body.add(new THREE.CylinderGeometry(0.42, 0.42, 3.2, 10).rotateZ(Math.PI / 2), p.style.pillar, p.mark === 'cloudWashingSteps' ? Kit.at(0, top + 0.42, -3.9) : Kit.at(0.4, top + 0.42, 0.3, 0.5));
   if (p.mark === 'drownedShrine') {
     // Only its roof and its altar above the water.
     body.add(roofGeometry(8, 6, 1.6, 0.8, 0.4), p.style.roof, Kit.at(0, 3.2, 0));
@@ -860,7 +874,9 @@ function foundation(out: Out, p: Piece) {
   const walled = p.kind === 'wall' || p.kind === 'terraceWall' || p.kind === 'terraceCorner';
   const w = walled ? p.w : p.w * 0.94;
   const d = walled ? p.d * 1.1 : p.d * 0.94;
-  out.body.box(w, depth, d, p.style.base, 0, 0.05 - depth / 2, 0);
+  // A bridgehead is two pillars with the way between them: a footing under each.
+  if (p.model === 'bridgehead') for (const side of [-1, 1]) out.body.box(1.5, depth, d, p.style.base, (side * 2.9 * p.w) / 7.2, 0.05 - depth / 2, 0);
+  else out.body.box(w, depth, d, p.style.base, 0, 0.05 - depth / 2, 0);
 }
 
 /**

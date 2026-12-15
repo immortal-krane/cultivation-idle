@@ -532,7 +532,9 @@ button, input, select, textarea {
 :root[data-motion='reduced'] *::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
+  /* A nonzero duration starts transitions even on plain layout boxes (default
+     property: all), leaving the old padding in place for one resize frame. */
+  transition: none !important;
   scroll-behavior: auto !important;
 }
 
@@ -617,7 +619,7 @@ button, input, select, textarea {
 .dao-finder-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
 .dao-finder-row { display: flex; flex-direction: column; gap: 4px; padding: 8px; }
 .dao-finder-row .dao-finder-name { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; text-align: left; min-height: 32px; overflow-wrap: anywhere; }
-.dao-finder .segmented button { white-space: nowrap; }
+.dao-finder .segmented button { white-space: nowrap; flex: 1 0 auto; }
 .dao-finder-row .tag { margin-left: 6px; }
 @media (prefers-reduced-motion: reduce) { .galaxy-label { transition: none; } }
 /* A world up close (stage 42, release 3): the planet, its five steps, and its own rule. */

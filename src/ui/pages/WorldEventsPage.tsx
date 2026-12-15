@@ -249,7 +249,7 @@ function SecretRealms() {
       <details className="mb-3">
         <summary className="muted text-sm">How secret realms work</summary>
         <div className="muted text-sm mt-2">
-          Each realm admits you once per opening. Loot in your bag is only safe at every third floor or when you leave. Die, and the realm keeps what you
+          Each realm admits you once per opening (the Ancient Immortal’s Cave once a day, at either of its openings). Loot in your bag is only safe at every third floor or when you leave. Die, and the realm keeps what you
           hadn’t secured. A realm&rsquo;s seal, found now and then in a dungeon&rsquo;s chest, opens it once a day whenever you choose, even after you
           have outgrown it.
         </div>
@@ -291,7 +291,7 @@ function SecretRealms() {
                     ? 'Once a day while the festival lasts'
                     : def.own
                       ? `Once a day, ${duration(def.openMinutes * 60)} inside`
-                      : `${def.openMinutes} min every ${def.periodHours} h`}
+                      : `${def.openMinutes} min every ${def.periodHours} h${def.oncePerDay ? ', one entry a day' : ''}`}
                 </span>
                 <span>Deepest floor · clears</span>
                 <span>

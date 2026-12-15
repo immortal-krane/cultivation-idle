@@ -12,6 +12,7 @@ import { catchFish } from './fishing';
 import { fireLawLift } from './daoLaws';
 import { burstWords, callPillStorm, isOmen, MASTERPIECE_TIER, masterpieceChance, PUSH_BURST, recordMasterpiece, showOmen } from './fineCraft';
 import { REFINING_STONE } from '../../data/crafting';
+import { NAMED_ROOT_ACTIONS } from '../../data/namedRoots';
 import { abilityExtra, abilityValue, atUnity, fusedIs, waitSpeed } from './daoAbilities';
 import { MONSTERS } from '../../data/combat';
 import { MASTERED_COMPREHENSION, QUALITY_THRESHOLDS, RUINED_OUTPUT } from '../../data/crafting';
@@ -234,7 +235,7 @@ const SKILL_INSIGHT_PER_SEC = 0.15;
  */
 export function recipeUnknown(state: GameState, def: SkillActionDef): string | null {
   if (def.lost && !state.roads.recipes.includes(def.id)) return 'A lost recipe you have not found';
-  if (def.hidden && !(state.legacy.hiddenFound ?? []).includes(def.id)) return 'A hidden recipe you have not found';
+  if (def.hidden && !(state.legacy.hiddenFound ?? []).includes(def.id)) return NAMED_ROOT_ACTIONS.some((a) => a.id === def.id) ? 'A hidden recipe: the bark of a storm-charged field teaches it (Thunderwood Root)' : 'A hidden recipe you have not found';
   return null;
 }
 

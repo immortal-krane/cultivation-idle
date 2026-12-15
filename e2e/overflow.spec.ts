@@ -181,6 +181,8 @@ async function walk(page: Page, chronicle?: string): Promise<string[]> {
     const menu = page.getByRole('button', { name: 'Open menu' });
     if ((await page.locator('.app.nav-open').count()) === 0 && (await menu.isVisible())) await menu.click();
     await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: label, exact: false }).first().click();
+    // The page itself, not the words that hold its place while it is fetched (ui/LazyWait.tsx).
+    await expect(page.locator('#main .lazy-wait'), `${label} never arrived`).toHaveCount(0, { timeout: 15_000 });
     await page.locator('#main details').evaluateAll((els) => els.forEach((el) => ((el as HTMLDetailsElement).open = true)));
     await page.waitForTimeout(100);
     const { over, culprit } = await sideways(page, chronicle);
@@ -218,8 +220,9 @@ test.describe('nothing scrolls sideways beside the sidebar', () => {
 
   // The walks above are an idle cultivator, the bar at its emptiest. Each of these adds a button to
   // it, and in two rows each made the least width it could take wider: with all three a 1024px
-  // window slid sideways as well. 768 is the bar in four rows, 1024 in three (layout.css).
-  for (const width of [768, 1024]) {
+  // window slid sideways as well. 768 is the bar in four rows, 1024 in three (layout.css),
+  // 1280 and 1366 in two, where a fight's name once folded the queue and the save (2026-12-14).
+  for (const width of [768, 1024, 1280, 1366]) {
     test(`the top bar at its fullest fits a ${width}px window`, async ({ page }) => {
       await enter(page, { width, height: 1024 }, { chronicle: 'line', json: busySave() });
       const bar = page.locator('.topbar');
@@ -277,6 +280,19 @@ test.describe('nothing scrolls sideways beside the sidebar', () => {
       await expect(drawer).toBeHidden();
     });
   }
+
+  // "Stop early when…" was as wide as its longest drop's name and lay over the card beside it, and a
+  // long realm band stuck out of its own (2026-12-14).
+  test('every dungeon card holds what is in it, its folds open', async ({ page }) => {
+    await enter(page, { width: 1600, height: 900 });
+    await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: /^Combat/ }).click();
+    await page.getByRole('tab', { name: /Dungeons/ }).click();
+    const cards = page.locator('[data-focus^="dungeon:"]');
+    await expect(cards.first()).toBeVisible();
+    await page.locator('#main details').evaluateAll((els) => els.forEach((el) => ((el as HTMLDetailsElement).open = true)));
+    await expect(cards.first().getByLabel('Drop to stop at')).toBeVisible();
+    expect(await cards.evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.getAttribute('data-focus')))).toEqual([]);
+  });
 
   // The Chronicle's line again, in a full-size window: an entry longer than the window is cut
   // short there too. Most entries fit at this width, which is how it went unseen.

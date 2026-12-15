@@ -1,5 +1,5 @@
 import { chancePct } from '../oddsText';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Term } from '../Term';
 import { ACUPOINT_COST_ESCALATION, ACUPOINTS, ASSAULT_DIVERT, BREACH_MAX_CHANCE, HEAVENLY_GATES, IMMORTAL_GATES, MAJOR_ACUPOINTS, MINOR_BENEFITS, REFINE_MAX, REFINE_REALMS, ROUTES } from '../../data/cycles';
 import { ITEMS } from '../../data/items';
@@ -7,7 +7,7 @@ import { ROOT_GRADES } from '../../data/roots';
 import { bornGenius, currentBody } from '../../engine/systems/ascent';
 import { acupointCost, availableRoutes, firstBlockedIndex, lapSeconds, qiPerLap, routeDef } from '../../engine/systems/circulation';
 import { realmTitle } from '../../data/realms';
-import { assaultSwitchLoss, BREACH_PER_TRY, BREACH_TRY_CAP, breachChance, breachPills, gateCost, gateRequirements, isGateOpen, keptPressure, refineBlocker, refineCost, refinedRank, talentMultiplier } from '../../engine/systems/gates';
+import { assaultSwitchLoss, BREACH_PER_TRY, BREACH_TRY_CAP, breachChance, breachPills, breachReady, gateCost, gateRequirements, isGateOpen, keptPressure, refineBlocker, refineCost, refinedRank, talentMultiplier } from '../../engine/systems/gates';
 import { BodyMap } from '../BodyMap';
 import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { describeModifier, duration, fmt, pct } from '../format';
@@ -172,7 +172,7 @@ export function MeridiansPage() {
           <section className="panel col">
             <div className="spread">
               <h3>The Eight Heavenly Gates</h3>
-              <span className="gold">
+              <span className="gold" style={{ whiteSpace: 'nowrap' }}>
                 {HEAVENLY_GATES.filter((g) => s.gates.opened.includes(g.id)).length} / {HEAVENLY_GATES.length}
               </span>
             </div>
@@ -286,10 +286,10 @@ function GateCard({ gateId }: { gateId: string }) {
           )}
           <div className="kv detail-3">
             {preview.parts.map((p) => (
-              <span key={p.label} style={{ display: 'contents' }}>
+              <Fragment key={p.label}>
                 <span className="text-xs">{p.label}</span>
                 <span className={p.value < 0 ? 'danger-text' : ''}>{pct(p.value, 1)}</span>
-              </span>
+              </Fragment>
             ))}
           </div>
           {/* The cap, said plainly: past it a pill changes nothing, and is kept rather than spent. */}
@@ -307,15 +307,15 @@ function GateCard({ gateId }: { gateId: string }) {
             return (
               <label key={id} className="row text-sm" style={{ cursor: 'pointer' }}>
                 <input type="checkbox" checked={chosen.includes(id)} onChange={() => setPills(chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id])} />
-                {ITEMS[id].icon} {ITEMS[id].name} <span className="faint">×{s.bank[id]}</span>
+                {ITEMS[id].icon} {ITEMS[id].name} <span className="faint">×{fmt(s.bank[id])}</span>
                 {useless || adds <= 0 ? <span className="faint text-xs"> · would add nothing</span> : <span className="faint text-xs"> · +{pct(adds, 1)} to the breach</span>}
               </label>
             );
           })}
           <div className="row wrap">
             <button
-              className={(assault.pressure < cost) ? '' : 'primary'}
-              disabled={assault.pressure < cost}
+              className={breachReady(s) ? 'primary' : ''}
+              disabled={!breachReady(s)}
               onClick={() => {
                 game.attemptBreach(chosen);
                 setPills([]);

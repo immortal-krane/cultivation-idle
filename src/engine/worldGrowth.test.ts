@@ -9,7 +9,7 @@ import { upgradeRaw } from './save';
 import { createInitialState } from './state';
 import { addItem, itemCount } from './systems/inventory';
 import {
-  canStoreTide, currentPaces, monumentSwords, stewardLedger, stewardShare, offeringFor, smallWorldKey, stepBlocker, stepProgress, tendingPace, tickTending, tideLevel, worldDev, worldStage,
+  canStoreTide, currentPaces, monumentSwords, stewardLedger, stewardShare, offeringFor, smallWorldKey, stepBlocker, stepProgress, tendingPace, tickTending, tideLevel, worldDev, worldPassesGrowth, worldStage,
 } from './systems/worldGrowth';
 
 // The worlds up close (roadmap stage 42, release 3): a lit world grows seed to sanctuary by tending,
@@ -33,6 +33,16 @@ function pay(g: Game, key: string, region: string): void {
 }
 
 describe('growing a world', () => {
+  it('filters the list by stage and by whether an offering is still needed', () => {
+    const g = game();
+    const is = (stage: number | null, offering: 'any' | 'needed' | 'made') => worldPassesGrowth(g.state, 'fire', stage, offering);
+    expect([is(null, 'any'), is(0, 'any'), is(null, 'needed')]).toEqual([true, false, false]); // unlit
+    g.state.daos.fire.level = WORLD_LIT_LEVEL;
+    expect([is(0, 'any'), is(1, 'any'), is(null, 'needed'), is(null, 'made')]).toEqual([true, false, true, false]);
+    pay(g, 'fire', FIRE);
+    expect([is(0, 'needed'), is(0, 'made')]).toEqual([false, true]);
+  });
+
   it('an unlit world cannot be tended; a lit one asks its offering first', () => {
     const g = game();
     expect(stepBlocker(g.state, 'fire')).toMatch(/not lit/);

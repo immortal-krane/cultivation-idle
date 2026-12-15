@@ -1,4 +1,4 @@
-import type { TreeBulk } from './clearView';
+import type { TreeBulk, TreeShape } from './clearView';
 
 /**
  * Each region's own trees, as 3D models (art/models/trees/<kind>.glb, shipped by `npm run art`):
@@ -56,7 +56,9 @@ export const TREE_TINT: Partial<Record<TreeModel, string>> = {
   huangshanPine: '#c8f0a0',
 };
 
-/** Bare wood hides nothing worth taking out of the camera's way (clearView.ts). */
+/** About how thick a bare tree's trunk is, its stub branches with it. */
+const BARE_TRUNK = 0.7;
+/** Trees whose branches hide nothing worth taking out of the camera's way: only the trunk does (clearView.ts). */
 const BARE = new Set<TreeModel>(['deadTree', 'charredTrunk', 'bareTree', 'bareTreeTall']);
 
 /** Each region's mix: which models, and how much of the forest each is (summing to 1). */
@@ -194,12 +196,17 @@ export function sortGrove<T extends { x: number; z: number; model?: string }>(gr
 
 /**
  * What hides the figure (clearView.ts), from the model's fitted size: a crown about the upper part,
- * three quarters as wide as its widest reach, on a trunk. Bare trees hide nothing.
+ * three quarters as wide as its widest reach, on a trunk; or its own measured shape, where that is
+ * given. A bare tree's branches hide nothing, but its trunk is as wide as the figure behind it.
  */
-export function bulkOf(model: TreeModel, size: { width: number; depth: number; height: number }): TreeBulk | null {
-  if (BARE.has(model)) return null;
+export function bulkOf(model: TreeModel, size: { width: number; depth: number; height: number }, shape?: TreeShape): TreeBulk {
+  if (BARE.has(model)) {
+    // The trunk alone, as it twists: each band no wider than a trunk, about where its wood is.
+    const trunk = shape && { ...shape, bands: shape.bands.map((b) => ({ ...b, r: Math.min(b.r, BARE_TRUNK) })) };
+    return { crownY: size.height * 0.4, crownR: 0, trunkR: BARE_TRUNK, ...(trunk ? { shape: trunk } : {}) };
+  }
   const reach = Math.max(size.width, size.depth) / 2;
-  return { crownY: size.height * 0.62, crownR: Math.max(1, reach * 0.75), trunkR: 0.4 };
+  return { crownY: size.height * 0.62, crownR: Math.max(1, reach * 0.75), trunkR: 0.4, ...(shape ? { shape } : {}) };
 }
 
 /** The tree models `npm run art` has shipped, by name. */

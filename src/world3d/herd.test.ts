@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { AGGRO_RADIUS, FOE_REACH, FOE_WINDUP_SEC, GROUND_HERD, GROUND_RADIUS, HERD_RETURN_SEC, HUNTING_GROUND_BY_ID, KING_RETURN_SEC } from '../data/hunt';
 import { REGION_MAP } from '../data/map';
-import { calm, foeInReach, newHerd, tickHerd, wound, type Herd } from './herd';
+import { inside, inTrunk, trunkGrid } from './controller';
+import { growsWild, plantsOf, rocksOf, treesOf, trunksOf } from './forest';
+import { calm, foeInReach, foeSize, newHerd, tickHerd, wound, type Herd } from './herd';
 import { HuntField } from './hunting';
 import { siteFor } from './site';
+import { maskOf, strokesOf } from './streets';
+import { heightAt, WALK_RADIUS } from './terrain';
 
 /** The monsters of a ground, moving (herd.ts), run without a screen. */
 
@@ -113,6 +117,41 @@ describe('the land it walks on', () => {
       expect(Math.sign(f.x - AT.x), 'crossed the lava').toBe(side[i]);
     });
   });
+});
+
+describe('walls and trees', () => {
+  it('in every land it keeps its whole body out of them, and still reaches you round them', () => {
+    let chased = 0;
+    let met = 0;
+    for (const id of REGIONS) {
+      const site = siteFor(id);
+      const strokes = strokesOf(site);
+      const clear = growsWild(site, strokes.length ? maskOf(strokes) : null);
+      const trees = treesOf(site, clear, 1.6);
+      const trunks = trunkGrid(trunksOf(site, trees, rocksOf(site, clear, 1.6), plantsOf(site, clear, 1.6, trees)));
+      const blocked = (x: number, z: number, r = 0.6) => Math.hypot(x, z) > WALK_RADIUS - 2 || (!!site.land.lava && heightAt(site.land, x, z) < site.land.waterLevel + 0.1) || inside(x, z, site.solids, r) || inTrunk(x, z, trunks);
+      for (const g of site.grounds) {
+        const roaming = newHerd(HUNTING_GROUND_BY_ID[g.id], g, 7, blocked);
+        run(roaming, 30, null, 0.1);
+        for (let t = 0; t < 30; t += 0.1) {
+          tickHerd(roaming, 0.1, null);
+          for (const f of roaming.foes) expect(blocked(f.x, f.z, foeSize(f.monsterId, f.king).radius), `${g.id}: ${f.monsterId}`).toBe(false);
+        }
+        for (let k = 0; k < 6; k++) {
+          const me = { x: g.x + Math.sin(k * 1.047) * 9, z: g.z + Math.cos(k * 1.047) * 9 };
+          if (blocked(me.x, me.z, 0.4)) continue;
+          const h = newHerd(HUNTING_GROUND_BY_ID[g.id], g, 5 + k, blocked);
+          const f = h.foes[0];
+          wound(f, 1);
+          chased++;
+          for (let t = 0; t < 10; t += 1 / 30) if (tickHerd(h, 1 / 30, me).some((e) => e.uid === f.uid)) { met++; break; }
+        }
+      }
+    }
+    expect(chased).toBeGreaterThan(100);
+    // (A king too broad for the gap you stand behind may be kept from you.)
+    expect(met / chased).toBeGreaterThan(0.97);
+  }, 60_000);
 });
 
 describe('killing, and what comes back', () => {

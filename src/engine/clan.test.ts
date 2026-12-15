@@ -156,6 +156,32 @@ describe('the trading house', () => {
     expect(g.state.spiritStones).not.toBe(before);
   });
 
+  it('sends a caravan again when it comes home, only while a child runs the trading house', () => {
+    const g = withChild(GROWN_AGE + 1);
+    foundClan(g, 'cloudrest', 'House of Xiao');
+    const kid = g.state.clan.children[0];
+    const days = caravanTerms(g.state, 'kingsrest', false).days;
+    // With nobody in charge it goes once.
+    sendCaravan(g, 'kingsrest', 'small', null, true);
+    expect(g.state.clan.caravans[0].again).toBeUndefined();
+    live(g, days);
+    expect(g.state.clan.caravans).toHaveLength(0);
+
+    expect(setChildDuty(g, kid.uid, 'overseer')).toBe(true);
+    expect(caravanBlocker(g.state, 'kingsrest', 'small', kid.uid)).toMatch(/trading house/);
+    sendCaravan(g, 'kingsrest', 'small', null, true);
+    const first = g.state.clan.caravans[0];
+    live(g, days);
+    expect(g.state.clan.caravans).toHaveLength(1);
+    expect(g.state.clan.caravans[0].id).not.toBe(first.id);
+    expect(g.state.clan.caravans[0].back).toBe(first.back + days);
+    expect(deserialize(serialize(g.state)).clan.caravans[0].again).toBe(true);
+    // Taken off the duty, the next homecoming is the last.
+    setChildDuty(g, kid.uid, 'cultivate');
+    live(g, days);
+    expect(g.state.clan.caravans).toHaveLength(0);
+  });
+
   it('pays over many caravans, and an escort makes it pay better', () => {
     const run = (escort: boolean) => {
       let made = 0;

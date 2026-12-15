@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { deserialize, serialize } from './save';
 import { Game } from './game';
-import { newRankedCharacter, replaySegment } from './rankedAscent';
+import { commandBlocker, newRankedCharacter, replaySegment, SEASON_HELD } from './rankedAscent';
 import { recordCommands } from './rankedRecorder';
 
 // Ranked Ascent, step 3: the page writes down what the player does, and the server's replay of those
@@ -49,6 +49,10 @@ describe('the ranked recorder', () => {
     expect(deserialize(r.json).log.some((l) => /Something went wrong/.test(l.text))).toBe(false);
     rec.stop();
     game.dispose();
+  });
+
+  it('every gamble left to the server is one the server will replay', () => {
+    for (const op of SEASON_HELD.keys()) expect([op, commandBlocker({ at: 0, op, args: [] })]).toEqual([op, null]);
   });
 
   it('a call carrying a function is not noted; a setting left empty travels as left out', () => {

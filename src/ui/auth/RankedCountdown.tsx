@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { openSeason, upcomingSeason, type RankedSeason } from '../../platform/rankedAscent';
+import { updateSettings, useSettings } from '../../platform/settings';
 import { untilWords } from './RankedSeason';
 
 /**
@@ -13,6 +14,7 @@ export function RankedCountdown({ signedIn, onGo }: { signedIn: boolean; onGo: (
   const [now, setNow] = useState(() => Date.now());
   // Looked for again when the countdown reaches the start, so the strip turns to "open" by itself.
   const [look, setLook] = useState(0);
+  const { rankedHidden } = useSettings();
 
   useEffect(() => {
     let live = true;
@@ -37,6 +39,12 @@ export function RankedCountdown({ signedIn, onGo }: { signedIn: boolean; onGo: (
   }, [season]);
 
   if (!season || now >= season.endsAt) return null;
+  if (rankedHidden)
+    return (
+      <button type="button" className="small" onClick={() => updateSettings({ rankedHidden: false })}>
+        Show Ranked Ascent
+      </button>
+    );
   const waiting = now < season.startsAt;
   const opens = new Date(season.startsAt).toLocaleString([], { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   const ends = new Date(season.endsAt).toLocaleDateString([], { day: 'numeric', month: 'long' });
@@ -60,6 +68,10 @@ export function RankedCountdown({ signedIn, onGo }: { signedIn: boolean; onGo: (
               ? 'Your season cultivator is made on Your Cultivators.'
               : 'Sign in to begin your season cultivator.'}
         </span>
+        {/* Away from Continue's side of the strip, and undone by the button left in its place. */}
+        <button type="button" className="small" style={{ alignSelf: 'flex-start' }} onClick={() => updateSettings({ rankedHidden: true })}>
+          Hide<span className="sr-only"> Ranked Ascent</span>
+        </button>
       </div>
       <button className={waiting ? 'title-ranked-go' : 'primary title-ranked-go'} onClick={onGo}>
         {signedIn ? (waiting ? 'Get ready' : 'Begin the season') : 'Sign in'}

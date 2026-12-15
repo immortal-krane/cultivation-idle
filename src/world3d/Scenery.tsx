@@ -165,7 +165,18 @@ export function ReflectiveWater({ land }: { land: LandProfile }) {
   useFrame(({ clock }) => {
     (live.current.material as THREE.ShaderMaterial).uniforms.time.value = clock.elapsedTime;
   });
-  return <primitive object={water} />;
+  return (
+    <>
+      <primitive object={water} />
+      {/* The surface, for the ink alone: the mirror is out of the ink's depth, and without this the ink
+          drew round what stands under the water (your legs as you wade). It writes nothing in the
+          picture; the ink's pass draws it with a material of its own. */}
+      <mesh position={[0, land.waterLevel, 0]} rotation={[-Math.PI / 2, 0, 0]} name="water-ink">
+        <planeGeometry args={[HALF * 2, HALF * 2]} />
+        <meshBasicMaterial colorWrite={false} depthWrite={false} />
+      </mesh>
+    </>
+  );
 }
 
 // ── Clouds ───────────────────────────────────────────────────────

@@ -51,6 +51,7 @@ import {
   fusedModifierSource,
   fusedGradeOf,
   isFusedFocus,
+  NEXT_IN_ORDER,
   sessionCost,
   sessionsCovered,
   slotCount,
@@ -542,6 +543,7 @@ function NextBodyChoice() {
       <span className="faint text-xs">When the body you temper is ready for its trial, or runs out of materials</span>
       <select value={s.physique.next ?? ''} onChange={(e) => game.setNextBody(e.target.value || null)}>
         <option value="">Stop and wait for you</option>
+        <option value={NEXT_IN_ORDER}>Then temper: the next in order</option>
         {options.map((o) => (
           <option key={o.id} value={o.id}>
             Then temper: {o.label}

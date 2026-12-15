@@ -10,6 +10,7 @@ import type { Game } from '../engine/game';
 import type { GameState } from '../engine/state';
 import { auctionOpen } from '../engine/systems/auction';
 import { incubatorCount } from '../engine/systems/beasts';
+import { breachReady } from '../engine/systems/gates';
 import { chapterWaiting, guidanceReady } from '../engine/systems/lineage';
 import { entryRequirements, visibleRealms } from '../engine/systems/secretRealm';
 import { currentSect, missionProgress, tournamentsOpen } from '../engine/systems/sect';
@@ -40,6 +41,8 @@ export function activityLabel(s: GameState): string {
 export interface Attention {
   /** Each page with something waiting for you there. */
   wants: {
+    /** A Heavenly Gate ready to be breached. Never tried for you: a failure costs. */
+    meridians: boolean;
     sect: boolean;
     martial: boolean;
     gu: boolean;
@@ -77,6 +80,7 @@ export function attention(game: Game, nowMs: number): Attention {
     claimable,
     openRealms,
     wants: {
+      meridians: breachReady(s),
       sect: sect !== null && s.sect.missions.some((m) => missionProgress(s, m).done),
       // A challenge standing against your name, or a bout you are owed. Leaving one unanswered
       // costs karma, which is the only reason this is worth a mark at all.

@@ -129,6 +129,22 @@ export function stepBlocker(s: GameState, key: string): string | null {
   return null;
 }
 
+export type OfferingFilter = 'any' | 'needed' | 'made';
+
+/**
+ * The world list's two growth filters (The Three Thousand): by the stage a lit world stands at, and by
+ * whether its next step's offering can be made and has not been, or is made already. An unlit world has
+ * neither, so either filter leaves it out.
+ */
+export function worldPassesGrowth(s: GameState, key: string, stage: number | null, offering: OfferingFilter): boolean {
+  if (stage === null && offering === 'any') return true;
+  if (!worldKeyLit(s, key)) return false;
+  if (stage !== null && worldStage(s, key) !== stage) return false;
+  if (offering === 'any') return true;
+  const paid = !!worldDev(s, key)?.paid;
+  return offering === 'made' ? paid : !paid && !stepBlocker(s, key);
+}
+
 /** Make the next step's offering. */
 export function makeWorldOffering(g: GameContext, key: string, region: string): boolean {
   const s = g.state;

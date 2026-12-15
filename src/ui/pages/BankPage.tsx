@@ -16,7 +16,7 @@ import { RACE_NUMBERS, raceOf } from '../../data/races';
 import { REALMS, realmTitle, statGrowth } from '../../data/realms';
 import type { EquipSlot, ItemCategory, Modifier } from '../../data/types';
 import { MAX_REFINEMENT, REFINE_BONUS_PER_LEVEL, REFINE_DROP_FROM, refineCost } from '../../data/crafting';
-import { alreadyKnows, isBreakthroughOnly, pillPreview, splitBlocker, usesStack } from '../../engine/systems/inventory';
+import { alreadyKnows, isBreakthroughOnly, pillPreview, splitBlocker, unreadScrolls, usesStack } from '../../engine/systems/inventory';
 import { setBonus, setCounts, setOf } from '../../engine/systems/equipSets';
 import type { EquipSetDef } from '../../data/equipSets';
 import { describeModifier } from '../format';
@@ -649,6 +649,7 @@ export function BankPage() {
             <LostBonds />
             <JunkMarking on={marking} setOn={setMarking} />
             <JunkPedlar />
+            <UnreadScrolls />
           </div>
 
           {/* A phone keeps the chosen item in a sheet, so the better gear stands over the ring. */}
@@ -1355,6 +1356,23 @@ function EggPlace({ itemId }: { itemId: string }) {
   );
   // Busy incubators: a way to them and back (the Foundations audit, 8 Dec 2026).
   return <EggFacilityLink itemId={itemId} text={`Every incubator is busy; the first frees in ${duration(soonest)}.`} />;
+}
+
+/** Read every unread scroll at once, the same as "Comprehend" on each. */
+function UnreadScrolls() {
+  const game = useGame();
+  const unread = unreadScrolls(game.state);
+  if (unread.length === 0) return null;
+  return (
+    <div className="row wrap text-sm mb-3" style={{ gap: 6 }}>
+      <button className="small" onClick={() => game.comprehendAllScrolls()}>
+        Comprehend all scrolls
+      </button>
+      <span className="faint text-xs">
+        {unread.length} unread here. Reading uses a scroll up; any marked as junk is left.
+      </span>
+    </div>
+  );
 }
 
 /**

@@ -277,10 +277,10 @@ function SeatActivity({ perSec, meditating }: { perSec: number; meditating: bool
         type="button"
         className="link-button cult-rate"
         onClick={() => focusOnPage('speed')}
-        aria-label={`${fmt(perSec, 2)} qi a second, ${meditating ? 'meditating' : 'the passive trickle'}. Where it comes from`}
+        aria-label={`${fmt(perSec, 2)} qi/s ${meditating ? '' : 'passive trickle '}Breakdown`}
       >
-        <span className="num">{fmt(perSec, 2)}</span> qi/s {meditating ? 'meditating' : 'passive trickle'}
-        <span className="cult-rate-more">Where it comes from</span>
+        <span className="num">{fmt(perSec, 2)}</span> qi/s{!meditating && ' passive trickle'}
+        <span className="cult-rate-more">Breakdown</span>
       </button>
     </div>
   );
@@ -928,7 +928,10 @@ function TimeToNext() {
       {next.what === 'settled'
         ? `Your new realm settles in about ${when}.`
         : next.what === 'breakthrough'
-          ? `Ready to attempt the breakthrough in about ${when}.`
+          ? // At the last realm there is no breakthrough to be ready for.
+            nextRealmAvailable(s)
+            ? `Ready to attempt the breakthrough in about ${when}.`
+            : `The base is full in about ${when}.`
           : `${REALMS[s.player.realm].stageNames[s.player.stage + 1]} in about ${when}.`}
     </span>
   );

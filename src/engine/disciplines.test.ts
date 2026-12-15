@@ -141,6 +141,20 @@ describe('Self-Taught', () => {
     expect(g.state.bank[manual] ?? 0).toBe(0);
   });
 
+  it('comprehends every scroll it may at once, and leaves the rest in the ring', () => {
+    const g = reborn(made(), 'selfTaught');
+    const art = scroll('technique');
+    const [manual, junked] = ITEM_LIST.filter((i) => !i.baseId && i.teaches?.kind === 'manual' && !g.state.player.learnedManuals.includes(i.teaches.id)).map((i) => i.id);
+    addItem(g.state, art, 1);
+    addItem(g.state, manual, 2);
+    addItem(g.state, junked, 1);
+    g.state.junk.push(junked);
+    g.comprehendAllScrolls();
+    expect(g.state.bank[manual]).toBe(1); // one read, the second copy kept
+    expect(g.state.bank[art]).toBe(1); // Self-Taught refuses it, as one at a time
+    expect(g.state.bank[junked]).toBe(1);
+  });
+
   it('refuses a wheel sutra, which teaches an art like any scroll', () => {
     const g = reborn(made(), 'selfTaught');
     g.state.player.realm = SIX_PATHS_REALM;

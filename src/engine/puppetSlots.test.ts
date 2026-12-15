@@ -108,15 +108,47 @@ describe('worker layouts', () => {
     expect(filled.every((w) => w.actionId === 'gather_spirit_grass')).toBe(true);
     expect(itemCount(s, GATHERER)).toBe(0);
   });
+
+  it('recall every working puppet at once, each back to the ring', () => {
+    const g = game(20, 5);
+    const s = g.state;
+    addItem(s, GATHERER, 2);
+    addItem(s, MINER, 1);
+    g.installWorker(0, GATHERER);
+    g.setWorkerAction(0, 'gather_spirit_grass');
+    g.installWorker(1, GATHERER);
+    g.installWorker(2, MINER);
+    g.recallWorkers();
+    expect(s.puppets.workers.every((w) => w.puppet === null)).toBe(true);
+    expect(itemCount(s, GATHERER)).toBe(2);
+    expect(itemCount(s, MINER)).toBe(1);
+  });
 });
 
 describe('a gathering puppet set to Fishing', () => {
-  it('is offered the casts, which spend only bait, and none of the crafts', () => {
+  it('is offered the casts and the bait, and none of the other crafts', () => {
     const gatherer = PUPPET_BY_ITEM.puppet_woodenGatherer;
     const casts = workerTasks(gatherer, 'fishing');
-    expect(casts.length).toBeGreaterThan(0);
+    expect(casts.some((a) => a.fishing)).toBe(true);
+    expect(casts.some((a) => a.outputs[0]?.itemId === 'bait_worms')).toBe(true);
     expect(casts.every((a) => a.skill === 'fishing')).toBe(true);
     expect(workerTasks(gatherer, 'herbGathering').every((a) => a.inputs.length === 0)).toBe(true);
+  });
+});
+
+describe('a gathering puppet making bait', () => {
+  it('spends the herbs from the ring, and waits when they run out', () => {
+    const g = game(5, 5);
+    const s = g.state;
+    const def = Object.values(SKILL_ACTIONS).find((a) => a.outputs[0]?.itemId === 'bait_worms')!;
+    addItem(s, puppetItemId('woodenGatherer'), 1);
+    addItem(s, def.inputs[0].itemId, def.inputs[0].qty * 3);
+    g.installWorker(0, puppetItemId('woodenGatherer'));
+    g.setWorkerAction(0, def.id);
+    expect(s.puppets.workers[0].actionId).toBe(def.id);
+    tickPuppets(g, 1000);
+    expect(itemCount(s, 'bait_worms')).toBeGreaterThan(0);
+    expect(itemCount(s, def.inputs[0].itemId)).toBe(0);
   });
 });
 

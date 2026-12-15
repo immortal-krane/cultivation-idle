@@ -39,6 +39,16 @@ function meditateToNext(g: Game, limitSec: number): number {
 }
 
 describe('the next goal', () => {
+  it('at the last stage of the last realm, asks for a full base and names nothing to reach', () => {
+    const g = novice();
+    g.state.player.realm = REALMS.length - 1;
+    g.state.player.stage = REALMS[REALMS.length - 1].stageNames.length - 1;
+    expect(nextGoal(g).text).toBe('Meditate to fill your base at the peak of this world');
+    g.state.circulation.phase = 'stabilize';
+    g.meditate();
+    expect(nextGoal(g).text).toBe('Steady your base at the peak of this world');
+  });
+
   it('estimates the next stage close to how long meditation actually takes', () => {
     const g = novice();
     g.meditate();

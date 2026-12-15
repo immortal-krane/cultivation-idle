@@ -432,7 +432,7 @@ export function peopleFor(site: Site): People {
         const stall = site.pieces.find((p) => p.kind === 'stall')!;
         // Behind the stall in a town; in a village, where the huts crowd the stalls, beside it.
         at = town.tier === 'village'
-          ? { x: stall.x + Math.cos(stall.rot) * 2.3, z: stall.z - Math.sin(stall.rot) * 2.3 }
+          ? { x: stall.x + Math.cos(stall.rot) * 3.3, z: stall.z - Math.sin(stall.rot) * 3.3 }
           : { x: stall.x - Math.sin(stall.rot) * 1.6, z: stall.z - Math.cos(stall.rot) * 1.6 };
         facing = stall.rot;
       } else {
@@ -564,7 +564,7 @@ export function peopleFor(site: Site): People {
         break;
       }
       case 'shangYinniang': {
-        const deck = site.decks[0];
+        const deck = site.decks.find((d) => !d.stone);
         if (deck) place(id, { x: deck.x + Math.sin(deck.rot) * (deck.hd - 2.5), z: deck.z + Math.cos(deck.rot) * (deck.hd - 2.5) }, deck.rot + Math.PI);
         else place(id, wild(site, 1.5, 40));
         break;

@@ -49,6 +49,8 @@ export interface Ground {
   lava?: boolean;
   /** Walls, buildings and anything else the figure cannot walk through. */
   solids?: Solid[];
+  /** Tree trunks and big stones (forest.ts): hundreds of them, so only those beside you are looked at. */
+  trunks?: Trunks;
 }
 
 /** A solid footprint on the ground: a rectangle, centred at (x, z), turned by `rot` radians. */
@@ -59,6 +61,8 @@ export interface Solid {
   hw: number;
   hd: number;
   rot: number;
+  /** Too thin or too low to hide the figure (a post, a row of jars): it stops you, but the camera does not come in for it. */
+  slim?: boolean;
 }
 
 /** How wide the figure is, for bumping into things. */
@@ -99,6 +103,57 @@ export function pushOut(x: number, z: number, solids: Solid[], radius = BODY_RAD
 export function inside(x: number, z: number, solids: Solid[], radius = BODY_RADIUS): boolean {
   const p = pushOut(x, z, solids, radius);
   return Math.abs(p.x - x) > 1e-9 || Math.abs(p.z - z) > 1e-9;
+}
+
+/** Something round on the ground: a trunk, a stone. */
+export interface Round {
+  x: number;
+  z: number;
+  r: number;
+}
+
+/** Rounds sorted into squares of ground, so a step looks at the two or three beside it and not at a whole forest. */
+export interface Trunks {
+  cells: Map<number, Round[]>;
+}
+
+const CELL = 4;
+const cellOf = (x: number, z: number) => Math.floor(x / CELL) * 4096 + Math.floor(z / CELL);
+
+/** Each round is put in every square where the figure could touch it, so one square is all a step looks in. */
+export function trunkGrid(rounds: Round[]): Trunks {
+  const cells = new Map<number, Round[]>();
+  for (const t of rounds) {
+    const reach = t.r + BODY_RADIUS;
+    for (let i = Math.floor((t.x - reach) / CELL); i <= Math.floor((t.x + reach) / CELL); i++)
+      for (let j = Math.floor((t.z - reach) / CELL); j <= Math.floor((t.z + reach) / CELL); j++) {
+        const key = i * 4096 + j;
+        const held = cells.get(key);
+        if (held) held.push(t);
+        else cells.set(key, [t]);
+      }
+  }
+  return { cells };
+}
+
+/** Pushes the figure out of any trunk it has walked into, straight away from its middle, so it slides round. */
+export function roundTrunks(x: number, z: number, trunks: Trunks | undefined): { x: number; z: number } {
+  for (const t of trunks?.cells.get(cellOf(x, z)) ?? []) {
+    const dx = x - t.x;
+    const dz = z - t.z;
+    const reach = t.r + BODY_RADIUS;
+    const d = Math.hypot(dx, dz);
+    if (d >= reach) continue;
+    x = d < 1e-6 ? t.x + reach : t.x + (dx / d) * reach;
+    z = d < 1e-6 ? t.z : t.z + (dz / d) * reach;
+  }
+  return { x, z };
+}
+
+/** Whether somebody stands in a trunk or a stone. A beast of any size brushes between two trees as you do. */
+export function inTrunk(x: number, z: number, trunks: Trunks | undefined): boolean {
+  const p = roundTrunks(x, z, trunks);
+  return p.x !== x || p.z !== z;
 }
 
 export function startAt(ground: Ground, x = 0, z = 6): Mover {
@@ -151,6 +206,10 @@ export function step(m: Mover, held: Held, cameraYaw: number, dt: number, ground
     next.vx = 0;
     next.vz = 0;
   }
+  // Trunks and stones first, so a wall beside one has the last word.
+  const past = roundTrunks(nx, nz, ground.trunks);
+  nx = past.x;
+  nz = past.z;
   // Buildings and walls: slide along them rather than through them.
   if (ground.solids?.length) {
     const p = pushOut(nx, nz, ground.solids);
@@ -207,6 +266,9 @@ export const PITCH_MIN = -0.75;
 export const PITCH_MAX = 1.25;
 export const DIST_MIN = 3;
 export const DIST_MAX = 16;
+/** As near as a wall behind you can bring the camera; nearer than DIST_SEEN, the figure is not drawn. */
+export const DIST_WALL = 0.2;
+export const DIST_SEEN = 1.2;
 /**
  * How far above the shoulders the camera aims, as a share of its distance: the figure stands in the
  * lower part of the picture, with the land ahead and the sky above, at every zoom. 0.17 of the
@@ -236,12 +298,15 @@ export function cameraAt(target: { x: number; y: number; z: number }, o: Orbit, 
   let distance = o.pitch < 0 ? o.distance * (1 - LOOK_UP_CLOSER * Math.min(1, -o.pitch / -PITCH_MIN)) : o.distance;
   // A wall or a building between the figure and the camera: the camera comes in in front of it,
   // rather than showing the inside of a pillar.
-  if (solids.length) {
+  const walls = solids.filter((s) => !s.slim);
+  if (walls.length) {
     const fx = -Math.sin(o.yaw) * Math.cos(o.pitch);
     const fz = -Math.cos(o.yaw) * Math.cos(o.pitch);
-    for (let d = 0.8; d <= distance; d += 0.4) {
-      if (inside(target.x + fx * d, target.z + fz * d, solids, 0.25)) {
-        distance = Math.max(DIST_MIN * 0.6, d - 0.6);
+    for (let d = 0.2; d <= distance; d += 0.2) {
+      if (inside(target.x + fx * d, target.z + fz * d, walls, 0.25)) {
+        // However near the wall is: your back against it, the camera looks from over your eyes (and
+        // you are not drawn, WalkScene's PlayerFigure) rather than from inside the building.
+        distance = Math.max(DIST_WALL, d - 0.4);
         break;
       }
     }

@@ -1,5 +1,7 @@
+import './ui/styles'; // first: the order of the stylesheets
+import { Suspense, useEffect } from 'react';
 import { duration } from './ui/format';
-import App from './App';
+import { fetchAhead, lazyPart } from './ui/lazyPart';
 import { AccountChip } from './ui/auth/AccountChip';
 import { AuthScreen, ClaimScreen, ConflictScreen, ElsewhereScreen } from './ui/auth/AuthScreen';
 import { SessionSplash } from './ui/auth/Splash';
@@ -10,6 +12,9 @@ import { useSession } from './ui/auth/useSession';
 import { UpdateToast } from './ui/pwa/UpdateToast';
 import { GameContext } from './ui/useGame';
 import { useDetailAttribute } from './ui/useDetail';
+
+/** The game itself: the menu is drawn without it, and it is fetched while the menu is read. */
+const App = lazyPart(() => import('./App').then((m) => m.default));
 
 /**
  * One key per Game object, not per save: when another device's progress is loaded in place
@@ -49,7 +54,9 @@ function Screen() {
     case 'ready':
       return (
         <GameContext.Provider value={snap.game!}>
-          <App key={gameKey(snap.game!)} accountSlot={<AccountChip />} />
+          <Suspense fallback={<SessionSplash text="Sensing the flow of qi…" />}>
+            <App key={gameKey(snap.game!)} accountSlot={<AccountChip />} />
+          </Suspense>
         </GameContext.Provider>
       );
   }
@@ -59,6 +66,10 @@ export function Root() {
   const snap = useSession();
   // Before anything renders that could be hidden by it. See src/data/detail.ts.
   useDetailAttribute();
+  // The game behind the menu, then its pages behind the game. A failure is met when it is opened.
+  useEffect(() => {
+    App.fetch().then(fetchAhead, () => {});
+  }, []);
   // The main menu (roadmap stage 37) is a door, not a step in the session machine: the session goes
   // on resolving behind it, so whatever is on the other side is usually ready when it is opened. It
   // shows every time the game opens, and again after Return to main menu or signing out. A password

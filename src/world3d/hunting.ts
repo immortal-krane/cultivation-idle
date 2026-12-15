@@ -1,7 +1,6 @@
-import { MONSTERS } from '../data/combat';
 import { BURST, HUNTING_GROUND_BY_ID, STRIKE_REACH, STRIKE_SEC } from '../data/hunt';
 import type { HandArt, HandBlow } from '../engine/systems/hunt';
-import { calm, foeInReach, newHerd, tickHerd, wound, type Foe, type Herd, type HerdEvent } from './herd';
+import { calm, foeInReach, foeSize, newHerd, tickHerd, wound, type Foe, type Herd, type HerdEvent } from './herd';
 import { sendHome, tickRaid, type RaidParty } from './raiders';
 import type { Site } from './site';
 
@@ -26,12 +25,7 @@ export interface Float {
 /** How long a number hangs in the air. */
 export const FLOAT_SEC = 1.1;
 
-/** How tall a monster stands, in metres, and how much room it takes: by its realm, a king larger. */
-export function foeSize(monsterId: string, king: boolean): { height: number; radius: number } {
-  const realm = MONSTERS[monsterId]?.realm ?? 0;
-  const height = Math.min(4.2, 1.7 + realm * 0.5) * (king ? 1.6 : 1);
-  return { height, radius: height * 0.26 };
-}
+export { foeSize };
 
 /** A foe's height and room: its own if it has them (a raider), else its kind's. */
 export function sizeOf(f: Foe): { height: number; radius: number } {
@@ -48,7 +42,7 @@ export class HuntField {
   party: RaidParty | null = null;
   /** Asked every step while a party is here: is the raid over (in the engine)? Then they go. */
   raidOver: () => boolean = () => false;
-  private readonly blocked?: (x: number, z: number) => boolean;
+  private readonly blocked?: Herd['blocked'];
   floats: Float[] = [];
   clock = 0;
   private strikeAt = 0;
@@ -56,7 +50,7 @@ export class HuntField {
   private burstAt = 0;
   private nextFloat = 1;
 
-  constructor(site: Site, blocked?: (x: number, z: number) => boolean) {
+  constructor(site: Site, blocked?: Herd['blocked']) {
     // Each herd numbers its foes from its own million, so no two in the region share a number.
     this.herds = site.grounds.map((g, i) => newHerd(HUNTING_GROUND_BY_ID[g.id], g, seedOf(g.id), blocked, i * 1_000_000 + 1));
     this.blocked = blocked;

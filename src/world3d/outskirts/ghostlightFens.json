@@ -1,6 +1,40 @@
 {
   "regionId": "ghostlightFens",
   "note": "From its map sheet (docs/map-sheets, MORTAL-LANDS-SHEETS.md): what the sky view draws outside the town and the sect, placed clear of everything already there.",
+  "banks": [
+    {
+      "id": "ghostlightFens.home25.way",
+      "points": [
+        [
+          96.8,
+          99.7
+        ],
+        [
+          88,
+          101.2
+        ]
+      ],
+      "width": 3,
+      "planks": true,
+      "edition": "all"
+    },
+    {
+      "id": "ghostlightFens.home42.way",
+      "points": [
+        [
+          -106.8,
+          -76.5
+        ],
+        [
+          -99.3,
+          -69.3
+        ]
+      ],
+      "width": 3,
+      "planks": true,
+      "edition": "all"
+    }
+  ],
   "pinned": {
     "spots": [
       [

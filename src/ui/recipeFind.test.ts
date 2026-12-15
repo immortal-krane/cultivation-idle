@@ -52,10 +52,10 @@ describe('finding a recipe (XjoeCZ)', () => {
     gives('heal', (id) => !!ITEMS[id].pill?.heal);
   });
 
-  it('lists recipes lowest level first, open ones before locked, ties in data order', () => {
+  it('lists recipes lowest level first, open ones first at one level, ties in data order', () => {
     const mk = (id: string, level: number, realmReq?: number) => ({ id, level, realmReq }) as unknown as SkillActionDef;
-    const list = [mk('c', 9), mk('a', 3), mk('locked', 1, 5), mk('b', 3), mk('d', 5)];
+    const list = [mk('c', 9), mk('locked3', 3, 5), mk('a', 3), mk('locked', 1, 5), mk('b', 3), mk('d', 5)];
     const out = byUnlockLevel(list, (x) => x.realmReq === undefined).map((x) => x.id);
-    expect(out).toEqual(['a', 'b', 'd', 'c', 'locked']);
+    expect(out).toEqual(['locked', 'a', 'b', 'locked3', 'd', 'c']);
   });
 });

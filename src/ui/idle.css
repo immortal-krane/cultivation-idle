@@ -1,0 +1,299 @@
+/* Idle shell. Keep the world, title screen, dialogs and theme previews independent. */
+.app {
+  --rule: color-mix(in srgb, var(--gold-line) 27%, var(--panel));
+  --wash: color-mix(in srgb, var(--jade) 8%, var(--panel));
+}
+.app .sidebar { border-right-color: var(--rule); }
+.app .brand {
+  background: radial-gradient(ellipse at top, color-mix(in srgb, var(--gold-line) 10%, transparent), transparent 78%);
+}
+.app .nav-group {
+  color: var(--text-dim);
+  letter-spacing: .12em;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--gold-line) 7%, transparent), transparent);
+}
+.app .nav-item { color: var(--text-dim); }
+.app .nav-item .glyph { color: var(--text-faint); }
+.app .nav-item.active {
+  color: var(--text);
+  background: linear-gradient(90deg, var(--wash), transparent);
+}
+.app .nav-item.active .glyph { color: var(--jade); }
+:root .app .nav-item.active::before {
+  inset: 1px 8px;
+  clip-path: none;
+  background: linear-gradient(95deg, color-mix(in srgb, var(--jade) 14%, transparent), transparent);
+  border-block: 1px solid color-mix(in srgb, var(--jade) 16%, transparent);
+}
+.app .nav-item.active::after {
+  background: var(--jade);
+  inset-block: 6px;
+  box-shadow: 0 0 9px var(--jade-dim);
+}
+.app .nav-item .lvl { font-variant-numeric: tabular-nums; }
+.app .topbar {
+  background: linear-gradient(105deg, var(--panel), var(--bg-2) 66%);
+  border-color: var(--rule);
+  box-shadow: 0 3px 10px rgb(0 0 0 / 18%);
+}
+.app .topbar .name { color: var(--gold); }
+.app .topbar .who-realm { color: var(--text-dim); }
+.app .topbar .next-goal {
+  background: linear-gradient(100deg, color-mix(in srgb, var(--gold-line) 10%, var(--bg-2)), var(--bg-2));
+  border-inline-start: 3px solid var(--gold-line);
+}
+.app .bar {
+  border-radius: 4px;
+  background: var(--bg);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 40%);
+}
+.app .bar > .fill { box-shadow: inset 0 1px rgb(255 255 255 / 24%), inset 0 -2px rgb(0 0 0 / 18%); }
+.app .bar .label { font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #000, 0 0 4px #000; }
+@media (min-width: 761px) {
+  .app .topbar .vitals .bar:has(> .label) { height: 20px; }
+  .app .topbar .vitals .bar .label { font-size: max(13px, var(--text-xs)); }
+  .app .topbar .who-realm { font-size: var(--text-sm); }
+}
+.app .main .page-banner-sub { max-width: 68ch; line-height: 1.48; }
+.app .main .page-banner-title h1 { text-wrap: balance; }
+.app .main .panel:not(.active, .locked, .intro-card, .clickable) {
+  border-color: var(--rule);
+  box-shadow: inset 0 1px rgb(255 255 255 / 5%), 0 4px 12px rgb(0 0 0 / 18%);
+}
+.app .main :is(.panel, .card) { border-radius: 6px; }
+.app .main .panel > :is(h2, h3):first-child,
+.app .overview-h { color: var(--gold); letter-spacing: var(--title-track); }
+.app .overview-now { background: linear-gradient(120deg, var(--wash), var(--panel) 75%); }
+.app .overview-list > .overview-row + .overview-row {
+  padding-block-start: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+.app .main .tabs button { border-radius: 4px; background: var(--panel); }
+.app .main .tabs button.active {
+  background: linear-gradient(var(--panel-2), var(--wash));
+  border-color: var(--jade-dim);
+  color: var(--jade);
+  box-shadow: inset 0 -2px var(--jade);
+}
+.app .page-roads { background: linear-gradient(90deg, var(--bg-2), var(--panel)); }
+.app .road-tab { border-radius: 6px; padding-inline-start: 7px; }
+.app .road-tab:has(.road-qi) { --path: var(--jade); }
+.app .road-tab:has(.road-body) { --path: var(--gold); }
+.app .road-tab:has(.road-soul) { --path: var(--violet); }
+.app .road-tab .road-name { color: var(--path); }
+.app .road-tab.active {
+  background: linear-gradient(100deg, color-mix(in srgb, var(--path) 11%, var(--panel)), var(--bg-2));
+  border-color: var(--path);
+  box-shadow: inset 0 -2px var(--path);
+}
+.app .road-tab.active .road-where { color: var(--text); }
+@media (min-width: 761px) {
+  .app .road-tab { min-width: 10rem; }
+  .app .road-where { font-size: var(--text-sm); }
+}
+@media (max-width: 400px) {
+  .app .road-thumb { width: 26px; height: 26px; }
+  .app .road-tab { padding-inline: 5px; }
+}
+.app.page-soul .page-banner:not(.has-art) {
+  background: radial-gradient(ellipse at top right, color-mix(in srgb, var(--violet) 18%, var(--bg)), var(--bg-2) 78%);
+}
+.app .figure-beside > .panel:first-child { --aura: var(--violet); }
+.app .figure-above > .panel:first-child { --aura: var(--gold-line); }
+.app :is(.figure-beside, .figure-above) > .panel:first-child {
+  background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--aura) 13%, var(--bg)), var(--bg) 72%);
+  min-width: 0;
+}
+@media (min-width: 1100px) {
+  .app :is(.figure-above, .figure-beside) {
+    display: grid;
+    grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+@media (max-width: 760px) {
+  .app .cultivator-figure-wrap { max-width: min(270px, 32svh); }
+  .app .topbar .who-text .who-realm { white-space: normal; overflow-wrap: anywhere; text-wrap: balance; }
+}
+.app .ring-filters > button { border-radius: 5px; }
+.app .ring-filter-n { margin-inline-start: .35em; }
+.app .bank-slot {
+  border-radius: 6px;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--grade, var(--gold)) 10%, var(--panel)), var(--bg-2) 85%);
+  box-shadow: inset 0 1px rgb(255 255 255 / 6%);
+}
+.app .bank-slot.active {
+  background: radial-gradient(var(--wash), var(--panel));
+  box-shadow: inset 0 0 0 1px var(--jade);
+}
+.app .bank-qty { font-variant-numeric: tabular-nums; color: var(--text); }
+.app .ring-row-icon {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 5px;
+  background: radial-gradient(color-mix(in srgb, var(--grade, var(--gold)) 16%, var(--panel)), var(--bg-2));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--grade, var(--gold)) 34%, transparent);
+}
+.app .ring-row.active { background: linear-gradient(100deg, var(--wash), var(--panel)); }
+.app .ring-row.active .ring-row-name, .app .ring-row-qty { color: var(--text); font-weight: 600; }
+.app .ring-detail-head { border-bottom: 1px solid var(--rule); padding-bottom: var(--space-3); }
+.app .foe-card:not(.boss-card) {
+  background: radial-gradient(ellipse at 0 0, var(--panel-2), var(--bg-2) 82%);
+}
+.app .foe-card-head { padding-bottom: var(--space-2); border-bottom: 1px solid var(--rule); }
+.app .foe-card-head > .col { min-width: 0; overflow-wrap: anywhere; }
+.app .foe-name { color: var(--text); font-size: var(--text-md); }
+.app .foe-card.active { border-color: var(--crimson); }
+.app .battle-foe, .app .battle-self {
+  padding-block: var(--space-3);
+  background: radial-gradient(ellipse at 30% 50%, color-mix(in srgb, var(--side) 10%, transparent), transparent 76%);
+}
+.app .battle-foe { --side: var(--crimson); }
+.app .battle-self { --side: var(--jade); }
+.app .battle-tale li:first-child { border-inline-start: 2px solid var(--gold-line); padding-inline-start: var(--space-2); }
+@media (hover: hover) and (pointer: fine) {
+  .app .nav-item:hover:not(:disabled), .app .main .tabs button:hover:not(:disabled),
+  .app .ring-row:hover:not(:disabled) { color: var(--text); background-color: var(--panel-hover); }
+  .app .foe-card:not(.active):hover { border-color: var(--border-strong); }
+}
+
+/* Secondary idle pages share a quieter frame for repeated sections. Keep the
+   painted corners on the primary panel and preserve the player's theme. */
+.app .main .page-banner-title h1 { overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .app .page-banner-body { gap: 10px; }
+  .app .page-banner .page-banner-title { flex-basis: min(100%, 13rem); }
+  .app .page-banner-tools { padding: 4px 6px; margin-inline-start: auto; }
+  .app .page-banner .page-seal:has(+ .page-icon) { display: none; }
+  .app .page-banner .page-banner-sub { line-height: 1.38; }
+  .app .main .page-banner-title h1 { font-size: clamp(1.25rem, 6vw, 1.55rem); }
+  .app .main .tabs button { min-height: 40px; }
+  .app .main .card .spread { flex-wrap: wrap; row-gap: 6px; }
+}
+.app .main .panel.venue {
+  border-image-source: none;
+  background: linear-gradient(105deg, var(--panel), var(--bg-2));
+  padding: 0;
+  box-shadow: none;
+}
+.app .main details.panel.venue > summary {
+  padding: 12px 16px;
+  align-items: center;
+  min-height: 46px;
+}
+.app .main details.panel.venue[open], .app .main section.panel.venue {
+  padding: 14px 16px;
+  background: var(--panel);
+}
+.app .main details.panel.venue[open] > summary {
+  margin: -14px -16px 14px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--panel-2);
+}
+.app .main .panel.venue:has(> summary .fold-here) {
+  border-color: var(--jade-dim);
+  box-shadow: inset 3px 0 var(--jade);
+}
+.app.page-skill .venue:has(.fold-here) > summary { background: var(--wash); box-shadow: inset 3px 0 var(--jade); }
+.app.page-skill .venue .fold-here { color: var(--jade); font-size: var(--text-xs); }
+.app.page-skill .recipe-find-field input { min-height: 36px; background: var(--bg-2); }
+.app.page-skill .setup-summary, .app.page-skill .prof-now-line { line-height: 1.5; }
+.app.page-skill .prof-now .prof-now-line { border-inline-start: 3px solid var(--jade); padding-inline-start: 12px; }
+.app.page-skill .recipe-find .row.wrap { row-gap: 10px; }
+.app.page-skill .main .venue:not([open]) { margin-bottom: 8px; }
+
+/* The name and the state of a selectable item stay together above its costs. */
+.app .main .card[data-focus^="dao:"] > .spread:first-child,
+.app .main .card[data-focus^="room:"] > .spread:first-child,
+.app.page-clan .grid > .card > .spread:first-child {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule);
+  row-gap: 6px;
+}
+.app .main .card[data-focus^="dao:"].active,
+.app .main .card[data-focus^="room:"].active {
+  background: linear-gradient(150deg, var(--wash), var(--panel));
+  border-color: var(--jade-dim);
+  box-shadow: inset 0 2px var(--jade);
+}
+.app.page-dao #dao-settings > .spread:first-child { font-size: var(--text-md); line-height: 1.4; }
+.app.page-dao #dao-settings select { max-width: 100%; }
+.app .main .sect-card-head { border-bottom: 2px solid color-mix(in srgb, var(--banner) 62%, var(--panel)); }
+.app .main .sect-card .req-list { line-height: 1.55; }
+.app:is(.page-sect,.page-ownSect,.page-lineage,.page-daoists,.page-clan) .main .grid > .card {
+  gap: 9px;
+  line-height: 1.45;
+}
+.app:is(.page-lineage,.page-daoists,.page-clan) .main .card .kv {
+  padding: 8px 10px;
+  background: var(--bg-2);
+  border-radius: 4px;
+  row-gap: 5px;
+}
+/* The same on a companion's card, where there is room: on a phone the cards stack, and the extra air
+   made ten people a seventh longer to scroll past (e2e/companions.spec.ts). */
+@media (min-width: 761px) {
+  .app.page-companions .grid > .card > .row:first-child {
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+    row-gap: 6px;
+  }
+  .app.page-companions .main .grid > .card { gap: 9px; line-height: 1.45; }
+  .app.page-companions .main .card .kv {
+    padding: 8px 10px;
+    background: var(--bg-2);
+    border-radius: 4px;
+    row-gap: 5px;
+  }
+}
+.app:is(.page-seclusion,.page-lineage,.page-gu,.page-abode,.page-ownSect) .grid > .card > button:last-child:not(.fav-star) {
+  margin-block-start: auto;
+}
+.app:is(.page-martial,.page-techniques,.page-character,.page-physique,.page-meridians) .main .section-title,
+.app:is(.page-world,.page-treasures,.page-opportunities,.page-universe) .main .section-title {
+  margin-top: 18px;
+  padding-bottom: 9px;
+  text-wrap: balance;
+}
+
+/* Records, reincarnation and reference pages. */
+.app.page-legacy .panel[aria-labelledby="deeds-record-h"] .kv {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0;
+}
+.app.page-legacy #deeds-record-h ~ .kv > span {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.app.page-legacy #deeds-record-h ~ .kv > span:nth-child(even) { color: var(--gold); font-weight: 600; }
+.app.page-legacy .imprint-legend { gap: 8px; }
+.app.page-legacy .imprint-legend button[aria-pressed="true"] { box-shadow: inset 0 -2px var(--gold); }
+.app.page-legacy .imprint-inspector-title { color: var(--gold); overflow-wrap: anywhere; }
+.app.page-legacy .imprint-steps { line-height: 1.55; padding-inline-start: 1.5em; }
+.app.page-legacy .imprint-plan { background: var(--bg-2); padding: 10px 12px; }
+@media (min-width: 1100px) {
+  .app.page-legacy .panel[aria-labelledby="deeds-record-h"] .kv {
+    grid-template-columns: repeat(2, minmax(0, 1fr) auto);
+  }
+  .app.page-legacy #deeds-record-h ~ .kv > span:nth-child(4n + 2) { margin-right: 24px; }
+}
+.app.page-achievements [aria-labelledby="ach-closest"] > .col + .col,
+.app.page-settings .setting-row + .setting-row {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.app.page-settings .main .setting-row { row-gap: 8px; }
+.app.page-settings .main .setting-row select { max-width: 100%; }
+.app.page-guide .guide-body :is(p, li), .app.page-legal .legal-row, .app.page-codex .story-result {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.app.page-guide .guide-body :is(p, ul, ol) { max-width: 76ch; }
+.app.page-guide .guide-body :is(h2,h3) { text-wrap: balance; }
+.app.page-galaxy .galaxy-filters { row-gap: 8px; }
+.app.page-galaxy .galaxy-list { font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) {
+  .app .main details.venue > summary:hover { background-color: var(--panel-hover); }
+}

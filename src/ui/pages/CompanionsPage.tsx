@@ -18,7 +18,7 @@ import {
   type CompanionDef,
 } from '../../data/companions';
 import { ITEMS } from '../../data/items';
-import { compareItems, itemName } from '../../data/itemNames';
+import { itemName } from '../../data/itemNames';
 import { ALIGNMENT_INFO } from '../../data/sects';
 import { playerStats } from '../../engine/stats';
 import { CLOSE_FRIEND_AFFINITY, FRIEND_AFFINITY, FRIEND_GIFT, FRIEND_GIFT_FULL_AFFINITY, friendGiftScale, MAX_FRIEND_BONUSES, TRADE_EVERY_DAYS } from '../../data/friendship';
@@ -28,6 +28,7 @@ import type { ModifierKey } from '../../data/types';
 import { favourBlocker, favourOffer, favoursOwed, heartProgress, natureOf, towardNextFavour, type FavourKind } from '../../engine/systems/natures';
 import { DEED_WORDS, FAVOURS_MAX } from '../../data/natures';
 import { circle, comfortBlocker, isSworn, kinWord, loanLine, pastimeBlocker, swearBlocker } from '../../engine/systems/circle';
+import { GiftChoices } from '../GiftChoices';
 import { IdleHour } from '../IdleHour';
 import { natalSpares } from '../../engine/systems/natal';
 import {
@@ -40,7 +41,6 @@ import {
   elementHarmony,
   giftableQty,
   giftCheck,
-  giftTaste,
   isKnown,
   partnerAllyPower,
   partnerDef,
@@ -66,13 +66,6 @@ import { FavStar } from '../FavStar';
 import { favouritesFirst } from '../../engine/systems/presets';
 import { bondWord } from '../../data/bondWords';
 
-const TASTE_ICON = { loved: '❤️', liked: '👍', neutral: '·', disliked: '👎' } as const;
-const TASTE_GROUPS = [
-  ['loved', 'Loved'],
-  ['liked', 'Liked'],
-  ['neutral', 'Neither here nor there'],
-  ['disliked', 'Disliked'],
-] as const;
 const category = (c: string) => c.charAt(0).toUpperCase() + c.slice(1) + 's';
 
 export function CompanionsPage() {
@@ -695,25 +688,13 @@ function GiftAndTime({ def }: { def: CompanionDef }) {
   const [itemId, setItemId] = useState('');
   const [qty, setQty] = useState(1);
   const [open, setOpen] = useState(false);
-  const [search, setSearch] = useState('');
   const gift = giftCheck(s, def.id, now);
   const time = timeCheck(s, def.id, now);
   const revealed = affinity(s, def.id) >= TASTES_REVEALED_AT || s.companions.partner === def.id;
-  // Built only while the picker is open: the ring can hold thousands of items, and listing them all
-  // on every card made the page slow, most of all on a phone. What they love comes first, then the
-  // rest in name order. A spare of a natal treasure is counted without the copy that stays.
-  const options = open
-    ? Object.keys(s.bank)
-        .filter((id) => ITEMS[id] && giftableQty(s, id) > 0 && itemName(id).toLowerCase().includes(search.trim().toLowerCase()))
-        .map((id) => ({ id, taste: giftTaste(def, id) }))
-        .sort((a, b) => (revealed ? TASTE_GROUPS.findIndex((g) => g[0] === a.taste) - TASTE_GROUPS.findIndex((g) => g[0] === b.taste) : 0) || compareItems(a.id, b.id))
-    : [];
-  const SHOWN = 40;
   const choose = (id: string) => {
     setItemId(id);
     setQty(1);
     setOpen(false);
-    setSearch('');
   };
 
   return (
@@ -756,21 +737,7 @@ function GiftAndTime({ def }: { def: CompanionDef }) {
           🎁 Give {def.name}{qty > 1 ? ` ×${qty}` : ''}
         </button>
       </div>
-      {open && (
-        <div className="col" style={{ gap: 4 }}>
-          <input type="search" aria-label={`Search gifts for ${def.name}`} placeholder="Search your gifts" value={search} onChange={(e) => setSearch(e.target.value)} autoFocus />
-          <div className="col" style={{ gap: 2, maxHeight: 220, overflowY: 'auto' }} role="listbox" aria-label={`Gifts for ${def.name}`}>
-            {options.length === 0 && <span className="muted text-xs">Nothing matches.</span>}
-            {options.slice(0, SHOWN).map((o) => (
-              <button key={o.id} className="small" role="option" aria-selected={o.id === itemId} style={{ textAlign: 'left' }} onClick={() => choose(o.id)}>
-                {revealed ? `${TASTE_ICON[o.taste]} ` : ''}
-                {itemName(o.id)} ({natalSpares(s, o.id)})
-              </button>
-            ))}
-            {options.length > SHOWN && <span className="faint text-xs">{options.length - SHOWN} more: type to narrow the list.</span>}
-          </div>
-        </div>
-      )}
+      {open && <GiftChoices def={def} revealed={revealed} chosen={itemId} onChoose={choose} />}
       {itemId && (
         <span className="faint text-xs">
           Up to {Math.max(1, giftableQty(s, itemId))} at once. Giving more counts for more, but

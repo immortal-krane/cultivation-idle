@@ -523,7 +523,7 @@ export function tickTempering(g: GameContext, dt: number): void {
  */
 function moveOnToNext(g: GameContext): boolean {
   const s = g.state;
-  const next = s.physique.next;
+  const next = s.physique.next === NEXT_IN_ORDER ? nextInOrder(g) : s.physique.next;
   if (!next || next === s.physique.focus) return false;
   if (next !== CORE_BODY && next !== ROAD_BODY && !isFusedFocus(s, next) && !bodyOf(s, next)) return false;
   if (!canTemper(g, next).ok) return false;
@@ -532,10 +532,24 @@ function moveOnToNext(g: GameContext): boolean {
   return true;
 }
 
-/** Choose the body tempering moves on to (`CORE_BODY` for your own), or none. */
+/** `next` set to this: tempering goes on through your bodies in turn, as the meridians do. */
+export const NEXT_IN_ORDER = 'inOrder';
+
+/**
+ * The first body after the one in focus that can be tempered, in the order the "Then temper" list
+ * shows them (your own, the fused one, the forged ones), coming round to the top. Null for none.
+ */
+function nextInOrder(g: GameContext): string | null {
+  const p = g.state.physique;
+  const all = [CORE_BODY, ...(p.fused ? [p.fused] : []), ...p.bodies.map((b) => b.id)];
+  const at = p.focus ? all.indexOf(p.focus) : -1;
+  return [...all.slice(at + 1), ...all.slice(0, at + 1)].find((id) => id !== p.focus && canTemper(g, id).ok) ?? null;
+}
+
+/** Choose the body tempering moves on to (`CORE_BODY` for your own, `NEXT_IN_ORDER` for each in turn), or none. */
 export function setNextBody(g: GameContext, id: string | null): void {
   const s = g.state;
-  if (id !== null && id !== CORE_BODY && id !== ROAD_BODY && !isFusedFocus(s, id) && !bodyOf(s, id)) return;
+  if (id !== null && id !== NEXT_IN_ORDER && id !== CORE_BODY && id !== ROAD_BODY && !isFusedFocus(s, id) && !bodyOf(s, id)) return;
   s.physique.next = id;
 }
 

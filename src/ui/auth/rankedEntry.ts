@@ -21,3 +21,6 @@ export const RANKED_CONTINUE_LINE = 'Opens your season cultivator. Your cultivat
 export function practiceSeasonNote(seasonal: boolean): string | null {
   return seasonal ? 'In a season, practice stays on this device: the server never sees it, and it counts toward no board, first or deed.' : null;
 }
+
+/** Folded away only for someone not taking part: a season cultivator's card always shows. */
+export const rankedFolded = (hidden: boolean, mine: boolean): boolean => hidden && !mine;

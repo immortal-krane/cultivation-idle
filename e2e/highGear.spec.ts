@@ -39,6 +39,8 @@ async function open(page: Page, save: string, nav: string) {
 test.describe('the ranks above Core Formation have something to make', () => {
   test('the forge offers every band, and names what it eats', async ({ page }) => {
     await open(page, trueImmortal(), 'Artifact Forging');
+    // The page is a download of its own (ui/lazyPart.tsx): its bands must be here before they are opened.
+    await expect(page.locator('#main details').first()).toBeAttached({ timeout: 30_000 });
 
     // Recipes fold into level bands now, so open every one before looking: the claim is that the
     // forge OFFERS all eight tiers, not that all eight are on screen at once.

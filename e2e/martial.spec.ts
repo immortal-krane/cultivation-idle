@@ -109,12 +109,15 @@ test.describe('the Martial Stage', () => {
     await go(page, 'Martial Stage');
     await page.getByRole('tab', { name: 'Rivals' }).click();
 
-    const offer = page.getByRole('combobox', { name: /^Peace offering for / }).first();
+    const offer = page.getByRole('button', { name: /^Peace offering for / }).first();
+    // The ring's contents are listed only once one is opened: on every card at once they froze the page.
     await expect(offer).toBeVisible();
-    const item = await offer.locator('option').nth(1).getAttribute('value');
-    await offer.selectOption(item!);
+    await expect(page.getByRole('option')).toHaveCount(0);
+    await offer.click();
+    await page.getByRole('listbox', { name: /^Gifts for / }).getByRole('option').first().click();
+    await expect(page.getByRole('option')).toHaveCount(0);
     await offer.locator('xpath=..').getByRole('button', { name: /Send/ }).click();
-    await expect(offer.locator('option').first()).toHaveText('Already gave a gift today');
+    await expect(offer).toHaveText('Already gave a gift today');
   });
 
   test('a sectless cultivator is told why the bouts are closed rather than shown an empty tab', async ({ page }) => {

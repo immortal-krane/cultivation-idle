@@ -2,7 +2,7 @@ import { BugReportButton } from '../BugReport';
 import { SupporterSection } from '../SupporterSection';
 import { isSupporter } from '../../engine/supporter';
 import { DISCORD_INVITE } from '../../data/links';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { playSfx } from '../../audio/engine';
 import { AUTOSAVE_MS, CLOUD_SYNC_MS, session } from '../../platform/session';
 import { DeviceSettingsFields } from '../DeviceSettingsFields';
@@ -30,7 +30,7 @@ import { exportString } from '../../engine/save';
 import { UNLOCKS } from '../../data/unlocks';
 import { DETAIL_OPTIONS } from '../../data/detail';
 import { ACCENTS, THEMES } from '../../data/themes';
-import { markUpdatesRead, updateUnread, UPDATES } from '../updatesSeen';
+import { UpdatesSection } from '../UpdatesSection';
 import { CUE_SOUNDS, updateSettings, useSettings, type CueSound } from '../../platform/settings';
 import { SOUND_CUES } from '../fx/soundCues';
 
@@ -117,53 +117,6 @@ function AccountSection() {
           first.
         </div>
       )}
-    </section>
-  );
-}
-
-/**
- * The version, and what each update changed (the roadmap's version and update log), written from
- * the devlogs (npm run updates). The newest is open and marked when this device has not read it.
- */
-export function UpdatesSection() {
-  const [unread] = useState(updateUnread);
-  useEffect(() => {
-    markUpdatesRead();
-  }, []);
-  const day = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
-  return (
-    <section className="panel col">
-      <div className="spread wrap">
-        <h3>Version and updates</h3>
-        <span className="faint text-xs">
-          Version {__APP_VERSION__} · built {day(__BUILD_DATE__)}
-        </span>
-      </div>
-      {UPDATES.slice(0, 12).map((u, i) => (
-        <details key={`${u.date}-${u.title}`}>
-          <summary style={{ cursor: 'pointer' }}>
-            <strong>{u.title}</strong> <span className="faint text-xs">· {day(u.date)}</span>
-            {i === 0 && unread && <span className="tag gold"> New</span>}
-            {i === 0 && !unread && <span className="faint text-xs"> · the latest</span>}
-          </summary>
-          <div className="col stack-1 update-body">
-            {u.intro && <span className="muted text-sm">{u.intro}</span>}
-            {u.sections.map((sec) => (
-              <div key={sec.heading} className="col" style={{ gap: 2 }}>
-                <span className="text-sm gold">{sec.heading}</span>
-                <ul className="update-items">
-                  {sec.items.map((it, k) => (
-                    <li key={k} className="text-sm">
-                      {it}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-            {u.next && <span className="faint text-xs">Next up: {u.next}</span>}
-          </div>
-        </details>
-      ))}
     </section>
   );
 }
@@ -756,8 +709,10 @@ export function SettingsPage() {
             </section>
 
             <ExportTools state={s} onMessage={setMessage} />
-            <EarlierCopies target={target} onMessage={setMessage} />
-            <ImportTools target={target} onMessage={setMessage} />
+            {/* A season cultivator is the server's: what these did was undone at the next check, so a
+                deleted or restored one came straight back (mrityunjay, 2026-12-13). */}
+            {!snap.ranked && <EarlierCopies target={target} onMessage={setMessage} />}
+            {!snap.ranked && <ImportTools target={target} onMessage={setMessage} />}
 
             {s.edited && (
               <section className="panel col">
@@ -776,49 +731,58 @@ export function SettingsPage() {
 
             <ChronicleSection />
 
-            <section className="panel col">
-              <Head title="Hard reset" danger />
-              <div className="muted">Deletes your cultivator permanently. Export first if you may want it back.</div>
-              <button
-                className="danger"
-                onClick={() => {
-                  resetOf.current = s.createdAt;
-                  setConfirmReset(true);
-                }}
-              >
-                Reset game…
-              </button>
-              {/* Asked in a dialog, never in the button's own place: the erase used to appear exactly
-                  where Reset was, under the finger that had just pressed it (the interface review,
-                  2026-11-24, finding 1). Cancel comes first and holds the focus; erasing is on the far
-                  side, named for the cultivator it erases, and the two keep that order when they wrap. */}
-              {confirmReset && (
-                <Modal title="Erase this cultivator?" onClose={() => setConfirmReset(false)}>
-                  <div>
-                    {game.state.player.name || 'This cultivator'} and everything they have done is erased from this device now.
-                    {snap.mode === 'cloud' && ' The copy in your account is replaced when the next cultivator in this slot saves.'} Copies already under
-                    Earlier copies stay there. Save them as a file first if you might want them back.
-                  </div>
-                  <div className="row wrap confirm-row">
-                    <button data-autofocus onClick={() => setConfirmReset(false)}>
-                      Cancel
-                    </button>
-                    <button
-                      className="danger"
-                      onClick={() => {
-                        // Once, and only the cultivator the dialog named: one loaded in its place since
-                        // (a sync, a restore) is not erased by a question asked about another.
-                        if (resetOf.current === null || resetOf.current !== game.state.createdAt) return setConfirmReset(false);
-                        resetOf.current = null;
-                        game.hardReset();
-                      }}
-                    >
-                      Erase {game.state.player.name || 'this cultivator'}
-                    </button>
-                  </div>
-                </Modal>
-              )}
-            </section>
+            {snap.ranked ? (
+              <section className="panel col">
+                <h3>A season cultivator</h3>
+                <div className="muted text-sm">
+                  The server keeps this one, so it cannot be reset, deleted or replaced from a save here. Your other cultivators are yours to change as before.
+                </div>
+              </section>
+            ) : (
+              <section className="panel col">
+                <Head title="Hard reset" danger />
+                <div className="muted">Deletes your cultivator permanently. Export first if you may want it back.</div>
+                <button
+                  className="danger"
+                  onClick={() => {
+                    resetOf.current = s.createdAt;
+                    setConfirmReset(true);
+                  }}
+                >
+                  Reset game…
+                </button>
+                {/* Asked in a dialog, never in the button's own place: the erase used to appear exactly
+                    where Reset was, under the finger that had just pressed it (the interface review,
+                    2026-11-24, finding 1). Cancel comes first and holds the focus; erasing is on the far
+                    side, named for the cultivator it erases, and the two keep that order when they wrap. */}
+                {confirmReset && (
+                  <Modal title="Erase this cultivator?" onClose={() => setConfirmReset(false)}>
+                    <div>
+                      {game.state.player.name || 'This cultivator'} and everything they have done is erased from this device now.
+                      {snap.mode === 'cloud' && ' The copy in your account is replaced when the next cultivator in this slot saves.'} Copies already under
+                      Earlier copies stay there. Save them as a file first if you might want them back.
+                    </div>
+                    <div className="row wrap confirm-row">
+                      <button data-autofocus onClick={() => setConfirmReset(false)}>
+                        Cancel
+                      </button>
+                      <button
+                        className="danger"
+                        onClick={() => {
+                          // Once, and only the cultivator the dialog named: one loaded in its place since
+                          // (a sync, a restore) is not erased by a question asked about another.
+                          if (resetOf.current === null || resetOf.current !== game.state.createdAt) return setConfirmReset(false);
+                          resetOf.current = null;
+                          game.hardReset();
+                        }}
+                      >
+                        Erase {game.state.player.name || 'this cultivator'}
+                      </button>
+                    </div>
+                  </Modal>
+                )}
+              </section>
+            )}
           </>
         )}
         {tab === 'account' && (

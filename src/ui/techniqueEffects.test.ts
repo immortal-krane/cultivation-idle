@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TECHNIQUE_LIST, TECHNIQUES } from '../data/combat';
 import type { TechniqueDef } from '../data/types';
-import { damagePerSecond, damagePerSecondLine, techniqueEffects } from './techniqueEffects';
+import { damagePerSecond, damagePerSecondLine, masteryRateLine, techniqueEffects } from './techniqueEffects';
 
 describe('what a technique card says it does', () => {
   it('every technique says something, in numbers that read', () => {
@@ -40,5 +40,14 @@ describe('damage per second of cooldown on a card', () => {
     expect(damagePerSecond(art({ damageMult: 2, damagePerResource: 0.5, cooldownSec: 4 }))!.now).toBeCloseTo(50);
     expect(damagePerSecondLine(art({ damageMult: 2, cooldownSec: 4 }))).toBe('50% of your attack a second');
     expect(damagePerSecondLine(art({ damageMult: undefined }))).toBeNull();
+  });
+});
+
+describe('mastery a second on a card', () => {
+  it('gives the share of the next tier a second, the figure before mastery, and the time left', () => {
+    const t = { ...TECHNIQUES.art_mountain_splitting, cooldownSec: 5 } as TechniqueDef;
+    expect(masteryRateLine(t, 0, 0, 1)).toBe('Mastery: up to 0.5% a second toward Minor Success, at least 3m 20s of casting left.');
+    expect(masteryRateLine(t, 40, 1, 1)).toContain('(0.18% before mastery)');
+    expect(masteryRateLine(t, 1500, 4, 1)).toBeNull();
   });
 });

@@ -175,6 +175,16 @@ describe('merging weapons', () => {
     expect(mergeAllPlan(s).merges).toBe(1);
   });
 
+  it('plans a merge of billions of weapons at once, as far as the cores reach', () => {
+    const s = game().state;
+    s.bank[SWORD] = 4e12;
+    s.spiritStones = 1e300;
+    const one = mergePreview(s, SWORD)!;
+    s.bank[one.catalyst] = 1e12 * one.catalystQty;
+    // Counted off a pair at a time, this never came back.
+    expect(mergeAllPlan(s).merges).toBe(1e12);
+  });
+
   it('stops at two merges, and tier 2 asks for two tier-1 pieces', () => {
     const g = game();
     const s = g.state;

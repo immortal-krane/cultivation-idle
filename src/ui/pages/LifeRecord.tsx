@@ -52,10 +52,10 @@ export function RecordLines({ record }: { record: LifeRecord }) {
   return (
     <div className="kv text-sm">
       {lines.map(([k, v]) => (
-        <span key={k} style={{ display: 'contents' }}>
+        <Fragment key={k}>
           <span>{k}</span>
           <span>{v}</span>
-        </span>
+        </Fragment>
       ))}
     </div>
   );

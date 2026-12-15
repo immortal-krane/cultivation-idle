@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { reconcile } from './settings';
+import { rankedFolded } from '../ui/auth/rankedEntry';
 import { DETAIL_OPTIONS, detailId } from '../data/detail';
 
 /**
@@ -15,6 +16,18 @@ import { DETAIL_OPTIONS, detailId } from '../data/detail';
  */
 
 describe('device settings', () => {
+  it('folds Ranked Ascent away only for a player not taking part, and remembers it', () => {
+    expect(reconcile(null).rankedHidden).toBe(false);
+    const kept = reconcile({ rankedHidden: true }).rankedHidden;
+    expect(rankedFolded(kept, false)).toBe(true);
+    expect(rankedFolded(kept, true)).toBe(false);
+  });
+
+  it('draws the planet picture until a player switches it off', () => {
+    expect(reconcile({}).planetHidden).toBe(false);
+    expect(reconcile({ planetHidden: true }).planetHidden).toBe(true);
+  });
+
   it('walks the world by default, and keeps a player who turned walking off', () => {
     expect(reconcile(null).walking).toBe(true);
     // A file from before the setting existed walks, like a newcomer.

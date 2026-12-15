@@ -91,7 +91,8 @@ describe('hidden places in the walk', () => {
       expect(spots.length).toBe(HIDDEN_PLACES.filter((p) => p.regionId === regionId).length);
       for (const h of spots) {
         expect(Math.hypot(h.x, h.z)).toBeLessThan(WALK_RADIUS);
-        expect(h.pieces.every((p) => !p.solid)).toBe(true);
+        // What is built there stops you (site.test.ts walks into it), so every place has walls to its stones.
+        if (h.pieces.some((p) => p.solid)) expect(h.solids.length, h.id).toBeGreaterThan(0);
         for (const l of site.landmarks) expect(Math.hypot(h.x - l.x, h.z - l.z)).toBeGreaterThan(8);
       }
     }

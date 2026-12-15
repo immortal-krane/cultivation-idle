@@ -50,7 +50,7 @@ import { pressable } from '../ui/shortcuts';
 import { useGame } from '../ui/useGame';
 import { LoadingHold } from '../ui/LoadingScroll';
 import { EntryWatch } from './entry';
-import { inside as inWall, type Mover } from './controller';
+import { inside as inWall, inTrunk, type Mover } from './controller';
 import { LandmarkCard, MiniMap, RegionMapSheet, SecretSheet, WaystoneSheet } from './ExploreSheets';
 import { SEARCH_VERB } from './finds';
 import type { Foe, HerdEvent } from './herd';
@@ -226,6 +226,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   // Rebuilt only when a map marks another, not on every frame's render.
   const revealedKey = s.roads.revealed.join(',');
   const shownHidden = useMemo(() => hiddenLayout(site).filter((h) => revealedKey.split(',').includes(h.id)), [site, revealedKey]);
+  useEffect(() => walker.setHidden(shownHidden), [walker, shownHidden]);
   const [hiddenFound, setHiddenFound] = useState<string | null>(null);
   const [meeting, setMeeting] = useState<number | null>(null);
   const [wildsHint, setWildsHint] = useState<string | null>(null);
@@ -233,8 +234,8 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   // The hunt (M19.6): the region's herds, and what you would strike.
   const [field] = useState(
     () =>
-      new HuntField(site, (x, z) =>
-        Math.hypot(x, z) > WALK_RADIUS - 2 || (!!site.land.lava && heightAt(site.land, x, z) < site.land.waterLevel + 0.1) || inWall(x, z, site.solids, 0.6),
+      new HuntField(site, (x, z, r = 0.6) =>
+        Math.hypot(x, z) > WALK_RADIUS - 2 || (!!site.land.lava && heightAt(site.land, x, z) < site.land.waterLevel + 0.1) || inWall(x, z, walker.ground.solids!, r) || inTrunk(x, z, walker.ground.trunks),
       ),
   );
   // A raid on the road to your gate (Roadmap stage 3): walking out to your sect is going down to meet

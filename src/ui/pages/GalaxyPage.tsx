@@ -6,7 +6,7 @@ import { realmTitle } from '../../data/realms';
 import { WORLD_LIT_LEVEL, WORLD_REGIONS } from '../../data/worlds';
 import { myriadDaos, smallDaos } from '../../engine/systems/universe';
 import { bestDaoLevel, mainWorldLit } from '../../engine/systems/worlds';
-import { resumeBlocker, smallWorldKey, worldWork } from '../../engine/systems/worldGrowth';
+import { resumeBlocker, smallWorldKey, worldPassesGrowth, worldWork, type OfferingFilter } from '../../engine/systems/worldGrowth';
 import { SANCTUARY, WORLD_STAGES } from '../../data/worldGrowth';
 import { updateSettings, useSettings } from '../../platform/settings';
 import { WORLDS, type WorldEntry } from '../../world3d/galaxy/catalogue';
@@ -317,25 +317,32 @@ function Collection({ lit, onPick, chosen = null }: { lit: Uint8Array; onPick: (
   const [litFilter, setLit] = useKeptList<LitFilter>('lit', 'all');
   const [kind, setKind] = useKeptList<KindFilter>('kind', 'all');
   const [region, setRegion] = useKeptList('region', '');
+  const [stage, setStage] = useKeptList('stage', '');
+  const [offering, setOffering] = useKeptList<OfferingFilter>('offering', 'any');
   const [sort, setSort] = useKeptList<SortBy>('sort', 'galaxy');
   const [shown, setShown] = useKeptList('shown', PAGE_ROWS);
-  const narrowed = (litFilter !== 'all' ? 1 : 0) + (kind !== 'all' ? 1 : 0) + (region ? 1 : 0) + (sort !== 'galaxy' ? 1 : 0);
+  const narrowed = (litFilter !== 'all' ? 1 : 0) + (kind !== 'all' ? 1 : 0) + (region ? 1 : 0) + (stage ? 1 : 0) + (offering !== 'any' ? 1 : 0) + (sort !== 'galaxy' ? 1 : 0);
   const reset = () => {
     setQuery('');
     setLit('all');
     setKind('all');
     setRegion('');
+    setStage('');
+    setOffering('any');
     setSort('galaxy');
     setShown(PAGE_ROWS);
   };
   const q = useDeferredValue(query.trim().toLowerCase());
+  // Stage, offering and realm change under an open list: the two growth filters are reckoned again.
+  const growthKey = `${s.player.realm}${JSON.stringify(Object.entries(s.legacy.worlds ?? {}).map(([k, d]) => [k, d.stage, d.paid]))}`;
   const rows = useMemo(() => {
     const list = WORLDS.filter(
       (w) =>
         (!q || w.name.toLowerCase().includes(q) || w.region.toLowerCase().includes(q)) &&
         (litFilter === 'all' || (litFilter === 'worked' ? worked.has(w.index) : (litFilter === 'lit') === !!lit[w.index])) &&
         (kind === 'all' || (kind === 'main') === !!w.daoId) &&
-        (!region || w.region === region),
+        (!region || w.region === region) &&
+        worldPassesGrowth(s, keyOf(w), stage ? Number(stage) : null, offering),
     );
     if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
     if (sort === 'region') list.sort((a, b) => a.region.localeCompare(b.region) || a.index - b.index);
@@ -347,7 +354,7 @@ function Collection({ lit, onPick, chosen = null }: { lit: Uint8Array; onPick: (
     }
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, litFilter, kind, region, sort, lit, workedIds]);
+  }, [q, litFilter, kind, region, stage, offering, sort, lit, workedIds, growthKey]);
   return (
     <section className="panel col" style={{ gap: 8 }} aria-labelledby="collection-title">
       <h3 id="collection-title" style={{ margin: 0 }}>
@@ -389,6 +396,19 @@ function Collection({ lit, onPick, chosen = null }: { lit: Uint8Array; onPick: (
                 {r.name}
               </option>
             ))}
+          </select>
+          <select aria-label="Stage" value={stage} onChange={(e) => { setStage(e.target.value); setShown(PAGE_ROWS); }}>
+            <option value="">Every stage</option>
+            {WORLD_STAGES.map((name, i) => (
+              <option key={name} value={i}>
+                {name}
+              </option>
+            ))}
+          </select>
+          <select aria-label="Offering" value={offering} onChange={(e) => { setOffering(e.target.value as OfferingFilter); setShown(PAGE_ROWS); }}>
+            <option value="any">Any offering</option>
+            <option value="needed">Offering still needed</option>
+            <option value="made">Offering made</option>
           </select>
           <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as SortBy)}>
             <option value="galaxy">Galaxy order</option>

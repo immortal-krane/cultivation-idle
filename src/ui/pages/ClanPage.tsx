@@ -15,6 +15,7 @@ import {
   caravanSlots,
   caravanStake,
   caravanTerms,
+  overseerOf,
   childBlocker,
   childCeiling,
   clanPrestige,
@@ -222,7 +223,8 @@ function Duty({ c }: { c: ChildState }) {
   const game = useGame();
   const s = game.state;
   if (c.duty === 'escort') return <span className="text-sm">Riding with a caravan.</span>;
-  const value = c.duty === 'guard' ? `guard:${c.guardTown}` : 'cultivate';
+  const value = c.duty === 'guard' ? `guard:${c.guardTown}` : c.duty;
+  const overseer = overseerOf(s);
   return (
     <label className="row text-sm" style={{ gap: 6 }}>
       Duty
@@ -230,11 +232,12 @@ function Duty({ c }: { c: ChildState }) {
         value={value}
         onChange={(e) => {
           const v = e.target.value;
-          if (v === 'cultivate') game.setChildDuty(c.uid, 'cultivate');
+          if (v === 'cultivate' || v === 'overseer') game.setChildDuty(c.uid, v);
           else game.setChildDuty(c.uid, 'guard', v.slice('guard:'.length));
         }}
       >
         <option value="cultivate">Cultivating (half again as fast)</option>
+        {s.clan.founded && (!overseer || overseer.uid === c.uid) && <option value="overseer">Running the trading house</option>}
         {s.clan.towns.map((t) => (
           <option key={t.id} value={`guard:${t.id}`}>
             Guarding {townOf(t.id).name}
@@ -407,7 +410,9 @@ function TradingHouse() {
   const [to, setTo] = useState(others[0].id);
   const [size, setSize] = useState<CaravanSize>('train');
   const [escort, setEscort] = useState<number | null>(null);
-  const free = grownChildren(s).filter((c) => c.duty !== 'escort');
+  const free = grownChildren(s).filter((c) => c.duty !== 'escort' && c.duty !== 'overseer');
+  const overseer = overseerOf(s);
+  const [again, setAgain] = useState(false);
   const rider = escort !== null && free.some((c) => c.uid === escort) ? escort : null;
   const terms = caravanTerms(s, to, rider !== null);
   const blocked = caravanBlocker(s, to, size, rider);
@@ -419,7 +424,7 @@ function TradingHouse() {
         <span className="muted text-sm">
           Caravans carry goods from {townOf(s.clan.seat!).name} to another town’s market and come home with the takings: more for a longer road
           and for a city, less if bandits find them. A grown child riding along keeps most bandits off. The house runs {caravanSlots(s)} at once,
-          one more for each town the clan holds.
+          one more for each town the clan holds. A grown child whose duty is running the trading house can send a caravan out again each time it comes home.
         </span>
         {s.clan.caravans.length > 0 && (
           <ul className="col" style={{ gap: 4, margin: 0, padding: 0, listStyle: 'none' }}>
@@ -427,11 +432,19 @@ function TradingHouse() {
               const left = Math.max(0, cv.back - today);
               const rode = s.clan.children.find((c) => c.uid === cv.escort);
               return (
-                <li key={cv.id} className="spread text-sm">
+                <li key={cv.id} className="spread wrap text-sm">
                   <span>
                     🐫 To {townOf(cv.to).name}, {fmtInt(cv.stake)} stones of goods{rode ? `, with ${rode.name}` : ''}
                   </span>
-                  <span className="muted">back in {duration(left * DAY_REAL_SEC)}</span>
+                  <span className="row" style={{ gap: 8 }}>
+                    {overseer && (
+                      <label className="row" style={{ gap: 4 }}>
+                        <input type="checkbox" checked={!!cv.again} aria-label={`Send the caravan to ${townOf(cv.to).name} again when it is home`} onChange={(e) => game.setCaravanAgain(cv.id, e.target.checked)} />
+                        Again
+                      </label>
+                    )}
+                    <span className="muted">back in {duration(left * DAY_REAL_SEC)}</span>
+                  </span>
                 </li>
               );
             })}
@@ -466,8 +479,14 @@ function TradingHouse() {
         <span className="text-sm">
           Away {duration(terms.days * DAY_REAL_SEC)}, a profit of {pct(terms.profit)}, a {pct(terms.bandits)} chance of bandits.
         </span>
+        {overseer && (
+          <label className="row text-sm" style={{ gap: 6 }}>
+            <input type="checkbox" checked={again} onChange={(e) => setAgain(e.target.checked)} />
+            Send it again each time it comes home ({overseer.name} sees to it)
+          </label>
+        )}
         <div>
-          <button className={blocked ? '' : 'primary'} disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.sendCaravan(to, size, rider)}>
+          <button className={blocked ? '' : 'primary'} disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.sendCaravan(to, size, rider, again && !!overseer)}>
             Send the caravan
           </button>
         </div>

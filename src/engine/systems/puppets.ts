@@ -103,6 +103,18 @@ export function removeWorker(g: GameContext, slot: number): void {
   g.invalidate();
 }
 
+/** Every worker puppet back to the ring, as removing them one at a time. The number recalled. */
+export function recallWorkers(g: GameContext): number {
+  let n = 0;
+  g.state.puppets.workers.forEach((w, i) => {
+    if (!w.puppet) return;
+    removeWorker(g, i);
+    n++;
+  });
+  if (n) g.log(`You recall ${n} worker ${n === 1 ? 'puppet' : 'puppets'}.`, 'info');
+  return n;
+}
+
 /**
  * Whether a worker puppet can be set to this: an action its skills cover that you could do yourself.
  * A crafting puppet may take a recipe whose materials you are out of; it waits until they come.
@@ -113,8 +125,9 @@ export function workerCanTake(state: GameState, slot: number, actionId: string):
   const puppet = w?.puppet ? PUPPET_BY_ITEM[w.puppet] : undefined;
   if (!def || !puppet) return { ok: false, reason: 'No puppet' };
   if (!puppet.skills?.includes(def.skill)) return { ok: false, reason: `${puppet.name} cannot do that` };
-  // A cast spends only its bait, so a gathering puppet may fish (player reports 2026-12-03); bait it cannot make.
-  if (def.inputs.length && !puppet.crafts && !def.fishing) return { ok: false, reason: 'This puppet only gathers' };
+  // A cast spends only its bait, so a gathering puppet may fish (player reports 2026-12-03), and
+  // make the bait too, from what you hold, in a slot of its own (2026-12-14).
+  if (def.inputs.length && !puppet.crafts && def.skill !== 'fishing') return { ok: false, reason: 'This puppet only gathers' };
   const check = canPerform(state, def);
   if (!check.ok && check.reason?.startsWith('Missing')) return { ok: true };
   return check;
@@ -122,11 +135,11 @@ export function workerCanTake(state: GameState, slot: number, actionId: string):
 
 /**
  * The tasks a worker puppet is offered in one of its professions: every action of that skill a crafting
- * puppet, and for a gathering one the actions that take nothing, and the casts, which spend only bait.
+ * puppet, and for a gathering one the actions that take nothing, and all of fishing: the casts and the bait.
  * The casts were left out, and a Wooden Gatherer set to Fishing offered only Idle (ssuprema8888, 2026-12-05).
  */
 export function workerTasks(puppet: PuppetDef, skill: SkillId): SkillActionDef[] {
-  return Object.values(SKILL_ACTIONS).filter((a) => a.skill === skill && (puppet.crafts || a.inputs.length === 0 || !!a.fishing));
+  return Object.values(SKILL_ACTIONS).filter((a) => a.skill === skill && (puppet.crafts || a.inputs.length === 0 || skill === 'fishing'));
 }
 
 /** Whether a worker puppet can do its action right now: as above, and the materials to hand. */

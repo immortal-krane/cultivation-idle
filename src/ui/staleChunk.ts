@@ -10,6 +10,21 @@ export function isStaleChunk(error: unknown): boolean {
   return /dynamically imported module|Importing a module script failed|error loading dynamically imported module|Failed to fetch dynamically|MIME type|ChunkLoadError|Loading chunk/i.test(text);
 }
 
+let held = 0;
+
+/** Fetch a piece where a failure is nobody's concern yet: it is being fetched ahead, or will be tried again. */
+export async function withoutReload<T>(get: () => Promise<T>): Promise<T> {
+  held++;
+  try {
+    return await get();
+  } finally {
+    held--;
+  }
+}
+
+/** Whether a piece that fails to arrive now is no reason to reload (main.tsx). */
+export const reloadsHeld = () => held > 0;
+
 /** Reload to the new version, at most once a minute, so a real fault cannot loop. True if it did. */
 export function reloadForNewVersion(): boolean {
   try {

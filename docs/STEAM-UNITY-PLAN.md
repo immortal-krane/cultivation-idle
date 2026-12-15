@@ -335,6 +335,36 @@ Cosmetic DLC (see the table above): robes and outfits, sword skins, a cosmetic f
 spirit pet that follows you in the walk, abode furniture and decoration sets, town festival looks, the
 soundtrack.
 
+### Moved to Steam from the website's walk stage, now stage 67 (owner, 2026-12-11)
+
+The website's walk keeps the mortal lands as they are, mended and made faster
+(`docs/LANDS-AUDIT-PLAN.md`, `docs/PERFORMANCE-PLAN.md`). These were lines of that stage and are now Steam
+only:
+
+- **Inside the sect halls.** The six great sects' halls are entered only on Steam, and there will be
+  many kinds of hall, not one: the owner wants "a bunch of different halls" (for example a scripture
+  library, an alchemy hall, a sword pavilion, the elders' hall, a disciple dormitory, an ancestral
+  shrine). Each hall has its people at their duties. Which halls each sect has is to be drawn up and
+  approved per sect.
+- **Beasts and pets that move like animals.** Four-legged beasts walk, trot and run on four moving legs;
+  birds flap their wings, glide, take off and land; fish swim through the air with the body and tail
+  waving as a real fish does; serpents and dragons wind; insects and moths flutter. Beyond moving: idle,
+  look round, sit or lie down, sleep, eat, drink, groom, play, and follow you, with tamed pets reacting
+  to you. Every beast kind gets the motions its kind needs, and the model list says which each has.
+  The Croc King that swims and climbs onto the bank belongs here too.
+- **Your cultivator and the life around you** (the whole part of that stage): your cultivator seated for the
+  Body and Soul roads, breathing and changing visibly realm by realm; the saber, spear and staff carried
+  and drawn like the sword; a sect that lives by the bell, a different mountain for each alignment and an
+  instructor to practise with; furniture inside the buildings you enter; your children in the walk, at
+  home and in the streets; and looks that are earned, never bought (points from boss portraits and first
+  rare catches, spent on hair, robes or a title frame, changing no number).
+- **The arena, as a paid DLC.** The floating arena reached from the walk, with one boss to fight again
+  and again and one sword exchange polished from the boss's tell to both fighters' recovery, readable with
+  effects turned down; then fights there to watch, and friendly duels against a saved copy of another
+  player. Under the fairness rules above: the Gauntlet and the Ward stay free on every edition's Martial
+  Stage with the same rewards, so the DLC sells the place and the fights, never more progression. Betting
+  Spirit Stones and visiting a friend's Immortal Cave stay undecided.
+
 ## The cave abode in Unity (decided 2026-12-10)
 
 The owner wants the cave abode rebuilt in Unity for Steam, walkable and decorated with the furniture the
@@ -415,11 +445,11 @@ Steam-only thing and cosmetic DLC listed above. Then, adopting every recommendat
 
 Still open: only the owner can answer these.
 
-1. ⚑ Is "the Cloudrest market image" `art/towns/town.png`? The prototype was compared with it and with
-   the web walk; confirm or point to the right painting.
+1. Answered 2026-12-11: "the Cloudrest market image" is `art/towns/town.png`.
 2. ⚑ The terms held at generation: the Meshy plan (paid: the user owns the output) and the image
    tool's account for the 2D illustrations, for the "Assets" table's ownership evidence.
-3. ⚑ The Steam app: the owner creates it (Steam Direct) and its branches before phase 4.
+3. ⚑ The Steam app: the owner creates it (Steam Direct) and its branches before phase 4. Waiting on
+   Steam to approve the owner's account details (2026-12-11).
 4. ⚑ Ground textures for phase 6, from the owner's art.
 
 ## Expanding beyond the first route: recommendation

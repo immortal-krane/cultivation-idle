@@ -106,6 +106,11 @@ describe('goals', () => {
     expect(s.goals).toEqual([{ itemId: 'spirit_grass', qty: 80 }]);
     s.bank.spirit_grass = 30;
     expect(goalHave(s, 'spirit_grass')).toBe(30);
+    const graded = ITEM_LIST.find((i) => i.baseId)!;
+    s.bank[graded.id] = 4;
+    s.bank[graded.baseId!] = 3;
+    expect(goalHave(s, graded.baseId!)).toBe(7);
+    expect(goalHave(s, graded.id)).toBe(4);
     for (const id of ['dew_lotus', 'bloodvine', 'flame_lily', 'frost_orchid']) g.addGoal(id, 5);
     expect(s.goals).toHaveLength(GOALS_MAX);
     g.removeGoal(0);

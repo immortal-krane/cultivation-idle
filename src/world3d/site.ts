@@ -5,12 +5,12 @@ import { SETTLEMENT_BY_REGION, type SettlementDef, type VenueKind } from '../dat
 import { HALLS } from '../data/ownSect';
 import type { Solid } from './controller';
 import { landFor, type LandProfile, type Shelf } from './regions';
-import { alongSegment, baseHeight, CLEARING, clearingHeight, heightAt, onShelf, slopeAt, WALK_RADIUS, type Lake, type Pad, type River, type Road, type Shaped } from './terrain';
+import { alongSegment, baseHeight, CLEARING, clearingHeight, heightAt, onShelf, slopeAt, WALK_RADIUS, wetness, type Lake, type Pad, type River, type Road, type Shaped } from './terrain';
 import { bridgeRoads, layLake, layLavaFlow, layRiver, roadKeep } from './water';
 import { FOOTBRIDGE_RISE, fieldCrossings, footbridges, inChannel, layChannels } from './channels';
 import { courtyard, GALLERY, STAIR_RUN, UNIT, type PartKind } from './sets';
 import { GROUND_RADIUS } from '../data/hunt';
-import { anchorAt, laneTo, OUTSKIRTS, plotOf, rad, TOWN_PLANS, BUILT, type Edition, type TownPlan } from './townPlan';
+import { anchorAt, laneTo, OUTSKIRTS, plotOf, rad, TOWN_PLANS, BUILT, type DryWay, type Edition, type TownPlan } from './townPlan';
 import { HIDDEN_PLACES } from '../data/hiddenPlaces';
 import { fallFor, groundsOf, groundSpot, LANDMARK_SIZE, landmarksOf, landmarkSpot, placeSecrets, placeSpots, roadAlong, roadOut, WAYSTONE_RADIUS, wayBearings, type Fall, type GatherSpot, type GroundSpot, type Keep, type LandmarkSpot, type SecretSpot, type Waystone } from './wilds';
 
@@ -116,8 +116,12 @@ export interface Piece {
   steps?: { from: number; to: number };
   /** How far the ground falls away under it, at its lowest: a stone foundation is drawn that deep. */
   foot?: number;
+  /** A wall running up a hillside: how much higher each length of it stands than its middle, from its -x end. */
+  climb?: number[];
   /** Its id in its town's plan (townPlan.ts), where it has one: the same in the Steam game. */
   id?: string;
+  /** Too low or too thin to hide you: the camera does not come in for it (controller.ts, Solid). */
+  slim?: boolean;
   solid: boolean;
 }
 
@@ -165,6 +169,8 @@ export interface Deck {
   h: number;
   /** A humped deck (a footbridge, channels.ts): this much higher in the middle, easing to `h` at each end. */
   rise?: number;
+  /** Stone underfoot (a ruin's platform), where every other deck is planks. */
+  stone?: boolean;
 }
 
 /** A deck's height at `lz` along it (from its middle): its top, raised by its hump. */
@@ -1081,6 +1087,8 @@ const PROP_ORDER = ['noticeBoard', 'wineJars', 'crates', 'incenseBurner', 'grain
 /** What a region's map lays in the land as it is, not on ground levelled for it (Piece.sunk). */
 const LANDFORM = new Set(['leviathanSkull', 'leviathanRibsWide', 'leviathanRibsMid', 'leviathanRibsNarrow', 'leviathanTail', 'seaStack', 'seaStackTall', 'rockSpire', 'rockSpireTall', 'soulCrack',
   'canopyTree', 'ropeBridge', 'ropeBridgeLong', 'steppingStones', 'giantHelm', 'giantHand', 'banyan', 'cairn', 'rockOutcrop', 'sinkhole']);
+/** How deep a landform is set into the ground, in metres: a rock pillar is modelled from under the earth up, the boulders at its foot lying part buried (a sea stack's break the water instead). */
+const BEDDED: Record<string, number> = { rockSpire: 2.2, rockSpireTall: 2.2, seaStack: 1.2, seaStackTall: 1.2 };
 /**
  * Props you walk under or over, not into: a rib cage's arches, a tail's bones in the shallows, a
  * crack in the ground, a giant tree's crown and platforms (its trunk is `TRUNK`), a rope bridge
@@ -1285,7 +1293,7 @@ interface SeatPlan {
   /** Its walls, each from one end to the other, standing clear of the towers at their ends. */
   walls?: [number, number, number, number][];
   /** A bridge on posts from the shore by the seat (`a`) to the shore by the town, in place of the road and stairs up. */
-  bridge?: { a: [number, number]; b: [number, number]; width: number };
+  bridge?: { a: [number, number]; b: [number, number]; width: number; /** Where the lane from the square to its foot bends, round what stands in the straight way. */ lane?: [number, number][] };
   /** A stone quay along the foot of the seat's wall, from the bridge's foot (`a`) to the way in (`b`), a low kerb on its water side. */
   quay?: { a: [number, number]; b: [number, number]; width: number };
   /** Low rocky spits out into the water along the seat's shore, so it never runs straight: x, z and radius. */
@@ -1388,7 +1396,7 @@ const SEAT_PLAN: Record<string, SeatPlan> = {
     // The bridge lands beside the east tower, not in front of the moon gate, so the water before the
     // gate lies open for the moon; a stone quay runs from its foot along the wall to the gate
     // (docs/map-sheets/BUILT-REGIONS-FIXES.md, Blackwind 2 and 3).
-    bridge: { a: [-44, -36], b: [-30, -6], width: 3.2 },
+    bridge: { a: [-44, -36], b: [-30, -6], width: 3.2, lane: [[-4, 4], [-14, 3.2]] },
     quay: { a: [-46, -37.5], b: [-74, -37.5], width: 4 },
     // The shore west of the gate breaks into low rocky spits where the reeds grow (Blackwind 1).
     margin: [[-123, -31, 3], [-117, -29, 4.5], [-110, -31.5, 2.5], [-103, -28.5, 5], [-96, -31, 3], [-90, -29.5, 3.5]],
@@ -1624,10 +1632,132 @@ function placed(p: Piece, ox: number, oz: number): Piece {
   return { ...p, x: p.x + ox, z: p.z + oz };
 }
 
+type Block = [number, number, number, number, number?];
+/** Roots hanging to the ground, each under a metre thick. */
+const hanging = (...at: [number, number][]): Block[] => at.map(([x, z]) => [x, z, 0.38, 0.38]);
+/** A canopy tree's trunk, and its six roots out across the ground: which way, in degrees, and how far. */
+const GIANT_ROOTS: Block[] = [[0.7, 0, 3.2, 1.8], [0.7, 0, 1.8, 3], [0.7, 0, 2.6, 2.5],
+  ...([[355, 5.2], [50, 6], [105, 6.1], [165, 5.4], [224, 5.3], [286, 4.9]] as const).map(([a, r]): Block => [Math.sin(rad(a)) * (r / 2 + 1), Math.cos(rad(a)) * (r / 2 + 1), 0.6, r / 2 - 1, a])];
+/** The pillar lying across a ruin's floor. */
+const FALLEN: Block = [0.4, 0.3, 1.6, 0.42, 28.6];
+/** How far out a rib of the fallen god comes down either side of its spine (architecture.ts draws it there). */
+export const ribReach = (i: number) => 7.5 - Math.abs(i - 2.5) * 0.9;
+/** A climbing wall's lengths, about this long. */
+const WALL_STEP = 3;
+/** A ruin's floors, each as [x, z, half width, half depth, height] in its own frame: you stand on them. */
+const RUIN_FLOORS: Record<string, [number, number, number, number, number][]> = {
+  ruin: [[0, 0, 4.5, 3.5, 0.5]],
+  cloudWashingSteps: [[0, -2.6, 4, 2.5, 2.1], ...[...Array(6).keys()].map((i): [number, number, number, number, number] => [0, 3.95 - i * 0.7, 2.5 - i * 0.1, 0.55, 0.355 + i * 0.35])],
+};
+function ruinDecks(p: Piece): Deck[] {
+  return (RUIN_FLOORS[p.mark ?? ''] ?? RUIN_FLOORS.ruin).map(([x, z, hw, hd, h]) => ({ ...local(p.x, p.z, p.rot, x, z), hw, hd, rot: p.rot, h: p.y + h, stone: true }));
+}
+/**
+ * What stands on the ground of a model much wider above than at its foot, or with a way through it,
+ * as blocks in its own frame: [x, z, half width, half depth] in metres, for a piece `of` this wide. A
+ * rock spire is a leaning pillar and three boulders; round things are crossed blocks.
+ * A fifth number turns a block, in degrees (a tree's root); `deep` is the plot's depth, for a model that
+ * grows less in depth than in width; `open` is a piece you pass through or under, laid out as no obstacle.
+ * Blocks that nearly touch are made to: a slit narrower than you are would hold you fast.
+ * `npm run lands` holds these against the models.
+ */
+const FOOT: Record<string, { of: number; eaves?: number; deep?: number; open?: boolean; blocks: [number, number, number, number, number?][] }> = {
+  rockSpire: { of: 13.3, blocks: [[1.9, -0.2, 4.8, 2.4], [2, -0.7, 3.4, 4.2], [-4.65, -1.6, 1.85, 1.2], [5.2, -5.4, 1.4, 1.1], [2, 4.95, 1.5, 1.55]] },
+  rockSpireTall: { of: 14.72, blocks: [[1.5, -0.1, 5.1, 2.9], [1.5, -0.4, 3.6, 4.8], [-5.2, -1.9, 1.8, 1.1], [5.9, -6.2, 1.5, 1.5], [1.9, 5.85, 1.6, 1.65]] },
+  seaStack: { of: 13.11, blocks: [[1.3, -0.7, 4.8, 2.9], [1.4, -0.4, 3.2, 4.3], [-4.7, -1.5, 1.7, 1.2], [5.1, -5.4, 1.5, 1.1], [0.6, -4.6, 1.1, 1.1], [1.8, 5.4, 1.3, 1.2]] },
+  seaStackTall: { of: 11.5, blocks: [[1.3, -0.4, 3.9, 2], [1.4, -0.7, 2.9, 3.4], [-3.95, -1.4, 1.45, 1.1], [4.3, -4.6, 1.3, 1.1], [1.5, 4.1, 1.3, 1.5]] },
+  leviathanSkull: { of: 20.16, blocks: [[0.9, 2.2, 7, 11.8], [0.6, -2.8, 5.6, 9.6], [2, 10, 4.5, 8.3]] },
+  giantHand: { of: 21.11, blocks: [[-3.4, -14.2, 6.5, 6.2], [-3.2, -20.6, 3.6, 1.1], [-3.2, -2.4, 5.4, 5.6], [-2.9, 11.3, 6.1, 9.3], [-3.2, 20.6, 3.2, 1], [5, 6.2, 2.6, 2.2], [7.6, 9.4, 2.6, 2.6]] },
+  sinkhole: { of: 18.4, blocks: [[0, 0, 9, 2.6], [0, 0, 2.6, 9], [0, 0, 8.2, 4.8], [0, 0, 4.8, 8.2], [0, 0, 6.6, 6.6]] },
+  cauldron: { of: 6.9, blocks: [[0, 0, 2.8, 1.2], [0, 0, 1.2, 2.8], [0, 0, 2.1, 2.1]] },
+  palaceTower: { of: 7, blocks: [[0, 0, 1.6, 1.6]] },
+  // The common houses: walls, porch and steps, which reach past the plot. A house is drawn as wide as its
+  // plot and `eaves` more (buildingModels.ts, fitBuilding), so its foot grows by that too.
+  earthHouse: { of: 8.165, eaves: 2, blocks: [[0, -0.4, 4.8, 3.45]] },
+  apothecary: { of: 7.7, eaves: 2, blocks: [[0, -0.05, 4, 3.05]] },
+  fisherHut: { of: 7.4, eaves: 2, blocks: [[0.2, -0.05, 4.35, 2.05], [1.85, 0.25, 2.7, 2.45]] },
+  wineShop: { of: 7.5, eaves: 2, blocks: [[0, 0.1, 3.8, 3.15]] },
+  snowLodge: { of: 8.9, eaves: 2, blocks: [[0, -0.8, 5.25, 3.9], [0, 3.9, 1.65, 1.25]] },
+  // The rest of the buildings: the body to its base's edge, then the steps before it.
+  auction: { of: 13.8, eaves: 2, blocks: [[0, -0.15, 6.8, 4.95], [0, 5.3, 3.1, 0.7]] },
+  shophouse: { of: 4.02, eaves: 0.46, blocks: [[0, 0.3, 2.1, 4.65]] },
+  greatPagoda: { of: 12.6, eaves: 1.99, blocks: [[0, -0.2, 6.2, 6.35], [0, 6.75, 2.5, 0.8]] },
+  sectPavilion: { of: 10.2, eaves: 1.57, blocks: [[0, -0.2, 5, 3.95], [0, 4.3, 2.1, 0.75]] },
+  farmhouse: { of: 8.6, eaves: 2, blocks: [[-0.05, 0.05, 4.55, 3.8]] },
+  stall: { of: 3.45, eaves: 2, blocks: [[0, 0.1, 2.55, 0.9], [-2.55, -1.37, 0.1, 0.1], [2.55, -1.37, 0.1, 0.1]] },
+  stiltHut: { of: 6.9, eaves: 0.6, blocks: [[0, -0.25, 3.4, 3.3], [0, 3.35, 0.7, 0.4]] },
+  thunderBellTower: { of: 12, eaves: 1.56, blocks: [[0, -0.05, 5.9, 6], [0, 6.35, 2.1, 0.5]] },
+  thunderHall: { of: 16, eaves: 1.51, blocks: [[0, 0, 7.9, 4.9], [0, 5.2, 2.1, 0.4]] },
+  hall: { of: 11.5, eaves: 2, deep: 8.05, blocks: [[0, -0.5, 5.9, 4.15], [0, 4.2, 1.9, 0.75]] },
+  pagoda: { of: 6.9, eaves: 2, blocks: [[0, -0.2, 3.7, 3.55], [0, 3.8, 1.5, 0.6]] },
+  bambooHouse: { of: 7.8, eaves: 2, blocks: [[0, -0.2, 3.85, 3], [0, 3.35, 0.7, 0.75]] },
+  memorialTemple: { of: 26, eaves: 0.36, blocks: [[0, -0.5, 12.9, 8.85], [0, 8.8, 4, 0.55]] },
+  thatchCottage: { of: 6.9, eaves: 2, blocks: [[0, 0, 4.2, 3.2]] },
+  cityPagodaWest: { of: 14, eaves: 1.26, blocks: [[0, -0.3, 6.9, 7], [0, 7.3, 2.6, 0.65]] },
+  tollTower: { of: 9, eaves: 2.26, blocks: [[0, 0, 4.4, 4.4], [0, 4.9, 1.5, 0.55]] },
+  kunlunKeep: { of: 34, eaves: 0, blocks: [[0, -0.95, 16.85, 17.25], [0, 17.3, 4.3, 1]] },
+  oasisPagoda: { of: 10, eaves: 0.62, blocks: [[0, -0.3, 4.9, 4.95], [0, 5.05, 1.6, 0.5]] },
+  tidePagoda: { of: 10, eaves: 0.62, blocks: [[0, -0.3, 4.9, 4.95], [0, 5.05, 1.6, 0.5]] },
+  pearlHall: { of: 14, eaves: 2.06, blocks: [[0, 0, 6.9, 5.95], [0, 6.3, 3.1, 0.5]] },
+  redCordTower: { of: 8, eaves: 3.26, blocks: [[0, 0, 3.9, 3.9], [0, 4.5, 2.1, 0.8]] },
+  // A lantern's post, behind its arm; a gate's two pairs of pillars, the way between them clear; the pine's rocky knoll.
+  lantern: { of: 0.3, eaves: 0.3, open: true, blocks: [[0, -0.43, 0.14, 0.14]] },
+  gate: { of: 8.69, eaves: 1.4, open: true, blocks: [[-3.15, 0, 1.15, 0.4], [3.15, 0, 1.15, 0.4]] },
+  soulGate: { of: 8.69, eaves: 1.4, open: true, blocks: [[-3.15, 0, 1.15, 0.4], [3.15, 0, 1.15, 0.4]] },
+  pineKnoll: { of: 11, eaves: 2.08, open: true, blocks: [[0, 0, 5.4, 2.2], [0, 0, 2.2, 5.3], [0, 0, 4.1, 4.1], [0, 0, 5, 3.3], [0, 0, 3.3, 4.9]] },
+  // The giant trees: trunk and roots, under a crown you walk beneath.
+  canopyTree: { of: 21.94, open: true, blocks: GIANT_ROOTS },
+  motherTree: { of: 21.94, open: true, blocks: GIANT_ROOTS },
+  // A banyan's trunk, and the roots that hang from its crown to the ground all round it.
+  banyan: { of: 40.84, open: true, blocks: [[0, 0, 4, 2.4], [0, 0, 2.4, 4], ...hanging([7.1, -3.1], [11.9, -5.1], [3.4, -8.9], [5.75, -14.6], [-3.4, -7.4], [-5.4, -12.1], [-9.1, -3.6], [-14.9, -6], [-7.6, 3.1], [-12.4, 5.1], [-3.9, 8.9], [-6.25, 14.6], [2.9, 7.4], [4.9, 12.1], [8.75, 3.6], [14.4, 6])] },
+  elderBanyan: { of: 46.96, open: true, blocks: [...[30, 90, 150, 210, 270, 330].map((a): Block => [Math.sin(rad(a)) * 9, Math.cos(rad(a)) * 9, 1.25, 1.8, a]), ...hanging([8.25, -3.5], [13.6, -5.9], [4, -10.25], [6.5, -16.9], [-6.25, -13.9], [-10.5, -4.25], [-17.25, -6.9], [-8.75, 3.5], [-14.25, 5.9], [-4.5, 10.25], [-7.1, 16.9], [5.5, 13.9], [10, 4.25], [16.6, 6.9])] },
+  // Drawn by code (architecture.ts), each by its landmark's own name: a tortoise under its tablet, a
+  // colossus's knees, an idol's burner; and over a ruin's floor, its fallen pillar or its altar.
+  serpentStele: { of: 1.8, open: true, blocks: [[0, 0.2, 1.2, 1.75]] },
+  weepingStele: { of: 1.8, open: true, blocks: [[0, 0.2, 1.2, 1.75]] },
+  ashColossus: { of: 5, blocks: [[0, 0.1, 2.7, 2.45]] },
+  coiledIdol: { of: 5, blocks: [[0, 0, 2.5, 2.2], [0, 2.4, 0.5, 0.4]] },
+  serpent: { of: 6.9, blocks: [[0, 0, 1.8, 1.8]] },
+  ruin: { of: 9, open: true, blocks: [FALLEN] },
+  drownedShrine: { of: 9, open: true, blocks: [FALLEN, [0, 0, 0.7, 0.45]] },
+  // Its platform is taller than you can step: you go up by the steps, and the rest of its edge holds you.
+  cloudWashingSteps: { of: 9, open: true, blocks: [[0, -3.9, 1.6, 0.42], [0, -5.1, 4, 0.1], [-4, -2.6, 0.1, 2.5], [4, -2.6, 0.1, 2.5], [-3.25, -0.1, 0.75, 0.1], [3.25, -0.1, 0.75, 0.1], [-2.4, 1.4, 0.1, 1.5], [2.4, 1.4, 0.1, 1.5]] },
+  // Kunlun's rear gate: its two towers, and the way between them.
+  gatehouse: { of: 6, blocks: [[-3.5, 0, 2, 2.2], [3.5, 0, 2, 2.2]] },
+};
+
+/** Which foot a piece has: its model's, or a house on stilts' own. */
+const footOf = (p: Piece) => FOOT[p.mark ?? ''] ?? FOOT[p.stilts && !p.model ? 'stiltHut' : p.model ?? p.kind];
+/** Whether a piece stops you anywhere: a solid one, or one open to walk through that still has a post or a trunk. */
+const stands = (p: Piece) => p.solid || !!footOf(p)?.open;
+
+/** Models under about waist to chest height: the camera sees over them, so it does not come in for one. */
+const LOW = new Set(['fieldPlot', 'barrels', 'rubbleHeap', 'beehives', 'wheelbarrow', 'firewood', 'wineJars', 'grainSacks', 'crates', 'toppledBlock', 'cairn']);
+
+/** Everything that stops you at a piece: its foot where the model has one of its own, else its footprint. */
+export function standing(p: Piece): Solid[] {
+  // A rib is an arch you walk under: it stands at its two ends, and the first carries the spine.
+  if (p.kind === 'ribs') {
+    const r = ribReach(p.storeys ?? 0);
+    const ends: Solid[] = [-r, r].map((z) => ({ ...local(p.x, p.z, p.rot, 0, z), hw: 0.5, hd: 0.5, rot: p.rot, slim: true }));
+    return p.storeys ? ends : [...ends, { ...local(p.x, p.z, p.rot, 15, 0.5 - r), hw: 15, hd: 0.85, rot: p.rot, slim: true }];
+  }
+  const foot = footOf(p);
+  if (!foot) return [footprint(p)];
+  const eaves = foot.eaves ?? 0;
+  const k = (p.w + eaves) / (foot.of + eaves);
+  const kz = foot.deep ? Math.min(k, (p.d + eaves) / (foot.deep + eaves)) : k;
+  const c = Math.cos(p.rot);
+  const s = Math.sin(p.rot);
+  return foot.blocks.map(([x, z, hw, hd, turn]) => ({ x: p.x + x * c * k + z * s * kz, z: p.z + z * c * kz - x * s * k, hw: hw * k, hd: hd * kz, rot: p.rot + rad(turn ?? 0), ...(foot.open && Math.min(hw, hd) < 0.5 ? { slim: true } : {}) }));
+}
+
 /** The footprint a piece blocks. Walls and posts use their own size; buildings a little inside theirs. */
 function footprint(p: Piece): Solid {
   const inset = p.kind === 'wall' || p.kind === 'stall' || p.kind === 'post' || p.kind === 'terraceWall' || p.kind === 'terraceCorner' ? 0 : 0.3;
-  return { x: p.x, z: p.z, hw: p.w / 2 - inset, hd: p.d / 2 - inset, rot: p.rot };
+  const hw = p.w / 2 - inset;
+  const hd = p.d / 2 - inset;
+  return { x: p.x, z: p.z, hw, hd, rot: p.rot, ...(p.slim || LOW.has(p.model ?? '') || (p.kind === 'post' && Math.max(hw, hd) < 0.5) ? { slim: true } : {}) };
 }
 
 /**
@@ -1675,6 +1805,81 @@ const CLIFF_STAIR: Record<string, CliffStair> = {
  */
 const PINNED: Record<string, NonNullable<TownPlan['pinned']>> = {};
 /** A region's pinned places: its town's plan keeps them (townPlan.ts), or the table above. */
+/** How far over the water a building's own ground stands, where the land under it lies lower. */
+const DRY = 0.4;
+/** What must stand dry: every building, and the road stones, fields, wells and banners. */
+const DRY_KINDS = new Set<PieceKind>(['house', 'hut', 'hall', 'teahouse', 'restaurant', 'auction', 'stall', 'pagoda', 'shrine', 'well', 'tower', 'waystone']);
+const DRY_PROPS = new Set(['fieldPlot', 'warBanner', 'villageWell']);
+
+/**
+ * No building stands in the water, or the lava, unless the map means it to. The land's low ground lies
+ * under one flat sheet of water, so a house levelled on the land as it lies could stand a metre and a
+ * half deep. The ground under each is raised just clear of it, and a road at its foot with it. Done
+ * after everything else is laid, so nothing that is searched for moves.
+ */
+function raiseFromWater(land: LandProfile, pieces: Piece[], pads: Pad[], roads: Road[], rivers: River[], lakes: Lake[], meant: Set<string>): void {
+  const dry = land.waterLevel + DRY;
+  const shaped: LandProfile & Shaped = { ...land, rivers, lakes, pads, roads };
+  const wet = pieces.filter((p) => {
+    if (p.stilts || p.sunk || meant.has(p.id ?? '')) return false;
+    if (!DRY_KINDS.has(p.kind) && !DRY_PROPS.has(p.model ?? '')) return false;
+    const h = heightAt(shaped, p.x, p.z);
+    // A stilt hut's deck is 2.4 m up its posts: in less water than this it is dry already.
+    return p.model === 'stiltHut' ? h < land.waterLevel - 2 : Math.min(h, lowestUnder(shaped, p)) < land.waterLevel + 0.02;
+  });
+  for (const p of wet) {
+    const reach = Math.hypot(p.w, p.d) / 2;
+    const own = pads.find((q) => Math.hypot(q.x - p.x, q.z - p.z) < 0.05);
+    if (own) own.h = Math.max(own.h, dry);
+    else pads.push({ x: p.x, z: p.z, r: reach + 1, h: Math.max(dry, heightAt(shaped, p.x, p.z)), falloff: 5 });
+    for (const r of roads) for (const end of [r.a, r.b]) if (end.h < dry && alongSegment(p.x, p.z, r.a, r.b).d < reach + r.width / 2 + 4) end.h = dry;
+  }
+}
+
+/** How far a small thing's ground may fall away under it before it has to be levelled. */
+const HANGS = 0.45;
+/** What stands at the edge of a road's bank, which no levelling holds: it gets a stone footing down to the ground instead. */
+const FOOTED = new Set(['warBanner', 'bridgehead']);
+
+/**
+ * Nothing small stands half over a slope: the ground under a woodpile, a fallen block or a field is
+ * levelled, as a building's is. Last of all, so nothing that is laid out moves.
+ */
+function levelUnder(land: LandProfile, pieces: Piece[], pads: Pad[], roads: Road[], rivers: River[], lakes: Lake[]): void {
+  const shaped: LandProfile & Shaped = { ...land, rivers, lakes, pads, roads };
+  for (const p of pieces) {
+    if (p.kind !== 'prop' || p.sunk || FOOTED.has(p.model ?? '')) continue;
+    const h = heightAt(shaped, p.x, p.z);
+    if (h - lowestUnder(shaped, p) > HANGS) pads.push({ x: p.x, z: p.z, r: Math.hypot(p.w, p.d) / 2 + 0.3, h, falloff: 3 });
+  }
+}
+
+/** A dry way over the water to a house out in it: planks on posts, or an earth bank a little clear of it. */
+function layDryWay(way: DryWay, water: number, style: Style, pieces: Piece[], decks: Deck[], shape: Required<Shaped>): void {
+  for (let i = 0; i < way.points.length - 1; i++) {
+    const [ax, az] = way.points[i];
+    const [bx, bz] = way.points[i + 1];
+    if (!way.planks) {
+      shape.roads.push({ a: { x: ax, z: az, h: water + DRY }, b: { x: bx, z: bz, h: water + DRY }, width: way.width });
+      // A road does not dam a lake or a river (terrain.ts, heightAt), so the bank is built up where it
+      // crosses one. Only there: elsewhere it would steepen ground that players gather on.
+      const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 2);
+      for (let k = 0; k <= n; k++) {
+        const x = ax + ((bx - ax) * k) / n;
+        const z = az + ((bz - az) * k) / n;
+        if (wetness(shape, x, z).w > 0) shape.pads.push({ x, z, r: way.width / 2 + 0.5, h: water + DRY, falloff: 3 });
+      }
+      continue;
+    }
+    const at = { x: (ax + bx) / 2, z: (az + bz) / 2 };
+    const length = Math.hypot(bx - ax, bz - az);
+    const rot = Math.atan2(ax - bx, az - bz);
+    const top = water + 0.9;
+    decks.push({ ...at, hw: way.width / 2, hd: length / 2, rot, h: top });
+    pieces.push(piece('pier', at.x, at.z, rot, way.width, length, style, { solid: false, top, id: `${way.id}${i || ''}` }));
+  }
+}
+
 const pinnedOf = (regionId: string, plan?: TownPlan) => plan?.pinned ?? OUTSKIRTS[regionId]?.pinned ?? PINNED[regionId];
 /**
  * The small fields a region's map paints (docs/map-sheets): where each lies and which way its rows
@@ -2163,7 +2368,8 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
         pieces.push(piece('pier', x, z, rot, bridge.width, step, SECT_STYLE[heldBy] ?? style, { solid: false, model: 'lanternBridge', top: deckY }));
       }
       decks.push({ x: (ax + bx) / 2, z: (az + bz) / 2, hw: bridge.width / 2, hd: length / 2, rot, h: deckY });
-      roads.push({ a: { x: 0, z: 0, h: groundY }, b: { x: bx, z: bz, h: deckY }, width: 4 });
+      const bends = [[0, 0] as [number, number], ...(bridge.lane ?? []), bridge.b];
+      bends.slice(1).forEach(([x, z], i) => roads.push({ a: { x: bends[i][0], z: bends[i][1], h: groundY }, b: { x, z, h: i === bends.length - 2 ? deckY : groundY }, width: 4 }));
       route.push({ x: bx, z: bz }, { x: ax, z: az });
       if (plan.quay) {
         route.push({ x: plan.quay.b[0], z: plan.quay.b[1] });
@@ -2764,6 +2970,11 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
               pieces.push(piece('post', pc.x, pc.z, rot, 0.3, 0.3, style));
             }
           }
+          // And its rail, along the side away from the yard.
+          if (part.kind !== 'galleryCorner') {
+            const rail = world(part.x - g * Math.cos(part.rot), part.z + g * Math.sin(part.rot));
+            pieces.push(piece('post', rail.x, rail.z, rot, 0.1, UNIT, style, { slim: true }));
+          }
         }
       }
       // What the yard is for (docs/PROPS-PLACEMENT.md): three practice dummies down its west side and
@@ -2859,11 +3070,15 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
   if (town?.venues.includes('market')) doors.push({ x: 0, z: 0, r: town.tier === 'village' ? 3.5 : 3, venue: 'market', name: `${town.name} Market` });
   // (And any way laid since the roads out that runs onto a bridge.)
   carry();
+  for (const way of [...(plan?.banks ?? []), ...(outskirts?.banks ?? [])].filter(drawnHere)) layDryWay(way, land.waterLevel, style, pieces, decks, { rivers, lakes, pads, roads });
+  raiseFromWater(land, pieces, pads, roads, rivers, lakes, new Set((outskirts?.buildings ?? []).filter((b) => b.inWater).map((b) => b.id)));
+  levelUnder(land, pieces, pads, roads, rivers, lakes);
   const shaped: LandProfile & Shaped = { ...land, rivers, lakes, pads, roads };
   for (const p of pieces) p.y = p.kind === 'millWheel' ? p.top! - MILL_WHEEL.sunk : p.kind === 'pier' ? (p.top ?? decks[0].h) - 0.5 : p.kind === 'bridge' || p.kind === 'footbridge' ? p.top! - 0.35 : SET_KINDS.has(p.kind) ? p.top! : p.steps ? p.steps.from : heightAt(shaped, p.x, p.z);
   // A house on stilts keeps its deck (2.4 m up its posts) clear of the water, however deep the bed
   // under it: in the Thousand Isles' lagoon it stands over water three metres deep.
   for (const p of pieces) if (p.stilts) p.y = Math.max(p.y, land.waterLevel - 1.6);
+  for (const p of pieces) p.y -= BEDDED[p.model ?? ''] ?? 0;
   // A rope bridge hangs between its trees' platforms: it stands at the ground under its two ends, not
   // in the dip between them.
   for (const p of pieces) if (p.model?.startsWith('ropeBridge')) {
@@ -2873,12 +3088,23 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
   // Nothing stands over open air: where the ground falls away under a piece, its foundation goes
   // down to meet it (a wall along a slope showed a gap of five metres under it).
   for (const p of pieces) {
-    if (NO_FOUNDATION.has(p.kind) || p.stilts || p.sunk) continue;
+    if ((NO_FOUNDATION.has(p.kind) && !FOOTED.has(p.model ?? '')) || p.stilts || p.sunk) continue;
     const lowest = lowestUnder(shaped, p);
     if (p.y - lowest > 0.15) p.foot = p.y - lowest;
   }
+  // A wall that meets a hillside goes up it in lengths, or it ran into the hill and stopped you from inside.
+  for (const p of pieces) {
+    if (p.kind !== 'wall') continue;
+    const n = Math.max(1, Math.round(p.w / WALL_STEP));
+    const up = (t: number) => heightAt(shaped, p.x + Math.cos(p.rot) * p.w * t, p.z - Math.sin(p.rot) * p.w * t) - p.y;
+    const climb = [...Array(n).keys()].map((i) => Math.max(0, up(i / n - 0.5), up((i + 0.5) / n - 0.5), up((i + 1) / n - 0.5)));
+    if (Math.max(...climb) > 1) p.climb = climb;
+  }
+  for (const p of pieces) if (p.kind === 'ruin') decks.push(...ruinDecks(p));
+  // What is laid out below keeps off the whole footprint; you are stopped only by what stands (FOOT).
   const solids = pieces.filter((p) => p.solid).map(footprint);
-  for (const s of land.shelves ?? []) solids.push(...cliffSolids(s, shaped));
+  const cliffs = (land.shelves ?? []).flatMap((s) => cliffSolids(s, shaped));
+  solids.push(...cliffs);
   // Last, what is found out in the wilds, on the land as it now is.
   const around: Keep[] = [
     ...channelKeep,
@@ -2962,7 +3188,7 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
     town,
     sect,
     pieces,
-    solids,
+    solids: [...pieces.filter(stands).flatMap(standing), ...cliffs],
     places,
     spawn: { x: spawnX, z: spawnZ, facing: plan?.spawn ? rad(plan.spawn.facing) : cityPlan?.spawn?.facing ?? FACE_NORTH },
     route,
@@ -2983,7 +3209,7 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
 
 // ── Hidden places (roadmap stage 46) ─────────────────────────────────────────────────────────────
 
-/** A hidden place, laid out: where it stands and its pieces, which nothing collides with. */
+/** A hidden place, laid out: where it stands, its pieces, and what stops you or holds you up there once it is found. */
 export interface HiddenSpot {
   id: string;
   name: string;
@@ -2991,6 +3217,8 @@ export interface HiddenSpot {
   z: number;
   r: number;
   pieces: Piece[];
+  solids: Solid[];
+  decks: Deck[];
 }
 
 const hiddenCache = new WeakMap<Site, HiddenSpot[]>();
@@ -3019,8 +3247,10 @@ export function hiddenLayout(site: Site): HiddenSpot[] {
       ...out.map((o) => ({ x: o.x, z: o.z, r: o.r + 10 })),
     ]);
     const rot = Math.atan2(-at.x, -at.z);
-    const pieces = layLandmark(def.kind, def.id, at.x, at.z, rot, style).map((p) => ({ ...p, solid: false, y: heightAt(site.land, p.x, p.z) }));
-    out.push({ id: def.id, name: def.name, x: at.x, z: at.z, r: LANDMARK_SIZE[def.kind] + 4, pieces });
+    const pieces = layLandmark(def.kind, def.id, at.x, at.z, rot, style).map((p) => ({ ...p, y: heightAt(site.land, p.x, p.z) }));
+    const solids = pieces.filter(stands).flatMap(standing);
+    const decks = pieces.filter((p) => p.kind === 'ruin').flatMap(ruinDecks);
+    out.push({ id: def.id, name: def.name, x: at.x, z: at.z, r: LANDMARK_SIZE[def.kind] + 4, pieces, solids, decks });
   }
   hiddenCache.set(site, out);
   return out;
@@ -3131,7 +3361,7 @@ export function ownSectSite(state: { ownSect: { name: string; alignment: string;
     town: null,
     sect: null,
     pieces,
-    solids: pieces.filter((p) => p.solid).map(footprint),
+    solids: pieces.filter(stands).flatMap(standing),
     places,
     // With raiders on the road (Roadmap stage 3) you come out of the gate facing down it, to meet them.
     spawn: sect.raid ? { x: 0, z: RAID_GATE_Z + 3, facing: 0 } : { x: 0, z: spawnZ, facing: FACE_NORTH },

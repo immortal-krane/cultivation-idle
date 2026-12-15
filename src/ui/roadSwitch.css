@@ -38,14 +38,14 @@
 
 /* A band of its own at the head of each road's page, above its banner, in the same place on all three
    (the interface cleanup, 2026-11-25). Nothing is drawn while only Qi is open. */
-.page-roads { margin: 0 -28px; padding: 10px 28px; background: var(--bg-2); border-bottom: 1px solid rgba(201, 162, 74, 0.3); }
+.page-roads { margin: 0 calc(0px - var(--page-inset)); padding: 10px var(--page-inset); background: var(--bg-2); border-bottom: 1px solid rgba(201, 162, 74, 0.3); }
 .page-roads:empty { display: none; }
 
 /* A phone: the three side by side in one row, each a third of the width. The step it stands at wraps
    onto a second line rather than being cut to "Spirit Severi…" (2026-11-25); a word longer than the
    third (Establishment, on a 320px phone) breaks rather than widening it. */
 @media (max-width: 760px) {
-  .page-roads { margin: 0 -12px; padding: 8px 12px; }
+  .page-roads { padding-block: 8px; }
   .road-switch { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; min-width: 0; }
   /* overflow: hidden so a long step name ellipsizes inside its third instead of widening it (320px). */
   .road-tab { min-width: 0; min-height: 44px; gap: 6px; padding: 3px 8px 3px 3px; overflow: hidden; }

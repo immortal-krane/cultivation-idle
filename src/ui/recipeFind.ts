@@ -126,12 +126,13 @@ export function recipeMatches(a: SkillActionDef, query: string): boolean {
 }
 
 /**
- * A band's recipes in the order a player looks for them: what you can take on now first, then the
- * lowest level first, so a recipe a level just opened is the next one down. Ties keep data order.
+ * Recipes by the level that unlocks them, lowest first, in every list: bands, finds and favourites
+ * (players, 2026-12-14: Forge and Formations read as no order at all). At the same level, what you can
+ * take on now comes before what waits on a realm; ties keep data order.
  */
 export function byUnlockLevel(actions: SkillActionDef[], open: (a: SkillActionDef) => boolean = () => true): SkillActionDef[] {
   return actions
     .map((a, i) => ({ a, i }))
-    .sort((x, y) => Number(open(y.a)) - Number(open(x.a)) || x.a.level - y.a.level || x.i - y.i)
+    .sort((x, y) => x.a.level - y.a.level || Number(open(y.a)) - Number(open(x.a)) || x.i - y.i)
     .map((e) => e.a);
 }

@@ -13,7 +13,7 @@ import { ConfirmButton, Modal } from '../components';
 import { RealmEmblem, Wordmark } from '../art/Art';
 import { DeviceSettingsFields } from '../DeviceSettingsFields';
 import { LegalBody } from '../pages/LegalPage';
-import { UpdatesSection } from '../pages/SettingsPage';
+import { UpdatesSection } from '../UpdatesSection';
 import { updateUnread } from '../updatesSeen';
 import { InstallButton } from '../pwa/InstallButton';
 import { useSession } from './useSession';

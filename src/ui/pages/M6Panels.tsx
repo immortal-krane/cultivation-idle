@@ -933,6 +933,13 @@ export function PuppetPanel() {
         ))}
         <CombatPuppetSlots />
       </div>
+      {s.puppets.workers.some((w) => w.puppet) && (
+        <div className="row wrap">
+          <button className="small" onClick={() => game.recallWorkers()}>
+            Remove every worker puppet
+          </button>
+        </div>
+      )}
       <PuppetLayouts />
       <TreatiseShelf />
     </section>
@@ -1346,7 +1353,7 @@ export function DivinationPanel() {
         </div>
         <span className="faint text-sm">
           Once per day, cast the yarrow stalks again for a fresh roll. Your luck tilts the result, but it can come out worse.
-          {!reroll.ok && reroll.reason && <>, {reroll.reason}.</>}
+          {!reroll.ok && reroll.reason && <> {reroll.reason}.</>}
         </span>
       </section>
 

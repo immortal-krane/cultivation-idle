@@ -115,6 +115,14 @@ export interface TownReserve {
   /** The stop where its lanes join the route again. */
   rejoins?: string;
 }
+/** A dry way over the water to a house that stands out in it (site.ts, dryGround): a low earth bank, or planks on posts. */
+export interface DryWay {
+  id: string;
+  points: [number, number][];
+  width: number;
+  planks?: boolean;
+  edition: Edition;
+}
 export interface TownLane {
   id: string;
   /** 'main' for the lane through the square, or the region the road at its end leads to. */
@@ -154,6 +162,7 @@ export interface TownPlan {
   bridges?: TownBridge[];
   stops?: TownStop[];
   extras?: TownExtra[];
+  banks?: DryWay[];
   /** The props that dress it, each where it stands; without this a town is dressed by rule (site.ts, dress). */
   props?: (Stood & { model: string })[];
   reserved?: TownReserve[];
@@ -176,6 +185,7 @@ export interface Outskirts {
   pinned: NonNullable<TownPlan['pinned']>;
   buildings: TownBuilding[];
   extras?: TownExtra[];
+  banks?: DryWay[];
   /**
    * Tracks the map draws out here (a ramp up onto a plateau, a way through a breach): each runs
    * along the land as it lies at its points, so one from the meadow to a shelf climbs its cliff.

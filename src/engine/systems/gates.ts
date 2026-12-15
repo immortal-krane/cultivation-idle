@@ -53,6 +53,13 @@ export function gateUnlocked(state: GameState, def: MajorAcupointDef): boolean {
   return gateRequirements(state, def).every((r) => r.met);
 }
 
+/** Whether the gate under assault can be tried now: its pressure full, or a try that asks none (A Gate Worn Thin). */
+export function breachReady(state: GameState): boolean {
+  const a = state.gates.assault;
+  const def = a ? gateDef(a.target) : undefined;
+  return !!a && !!def && (a.pressure >= gateCost(def) || freeBreaches(state, def.id) > 0);
+}
+
 export function breachPills(state: GameState): string[] {
   return Object.keys(state.bank).filter((id) => ITEMS[id]?.pill?.breachBonus && itemCount(state, id) > 0);
 }

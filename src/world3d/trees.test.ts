@@ -59,11 +59,13 @@ describe('each region’s trees', () => {
     expect(2 * scale + offset[0]).toBeCloseTo(-0.1, 5);
   });
 
-  it('a crowned tree hides the figure, bare wood does not', () => {
+  it('a crowned tree hides the figure, and a bare one by its trunk alone', () => {
     const size = { width: 6, depth: 5, height: TREE_HEIGHT.banyan };
-    expect(bulkOf('banyan', size)!.crownR).toBeGreaterThan(1.5);
-    expect(bulkOf('deadTree', size)).toBeNull();
-    expect(bulkOf('charredTrunk', size)).toBeNull();
+    expect(bulkOf('banyan', size).crownR).toBeGreaterThan(1.5);
+    for (const bare of ['deadTree', 'charredTrunk'] as const) {
+      expect(bulkOf(bare, size).crownR).toBe(0);
+      expect(bulkOf(bare, size).trunkR).toBeGreaterThan(0.4);
+    }
   });
 });
 

@@ -19,8 +19,9 @@ import type { Gender } from '../data/pronouns';
 import { MARTIAL_PATHS, type MartialPathId } from '../data/types';
 import { onSeasonDays, withClock } from './clock';
 import { Game, MAX_OFFLINE_SEC } from './game';
+import type { TribulationReport } from './systems/tribulation';
 import { deserialize, serialize } from './save';
-import { createInitialState, type GameState } from './state';
+import { BIO_MAX, createInitialState, type GameState } from './state';
 import { manualCompatibility } from './systems/cultivation';
 import { seasonMarks } from './seasonMarks';
 
@@ -73,9 +74,9 @@ const BLOCKED = new Set([
   'constructor', 'emit', 'log', 'guard', 'mods', 'invalidate', 'dispose', 'update', 'step', 'simulate', 'tickRealTime',
   'catchUp', 'catchingUp', 'startCatchUp', 'settleAfterAway', 'createCharacter', 'reincarnate',
   'replaceState', 'hardReset', 'save', 'saveNow', 'exportSave', 'importSave', 'giftSent', 'receiveGift',
-  'tradeWithFriend', 'payReceipts', 'earnHallReward', 'payHallGift', 'sendSectGift', 'pickBonusFriend',
-  'setRanked', 'setProfileStatus', 'setBio', 'strikeCalamity', 'challengeCultivator',
-  'rewriteFateRoot', 'rewriteFatePhysique', 'rewriteFateRace', 'chooseEcho', 'chooseVow', 'letEchoRest', 'carryChoose', 'visitDisciple',
+  'payReceipts', 'earnHallReward', 'payHallGift',
+  'setRanked', 'strikeCalamity', 'challengeCultivator',
+  'rewriteFateRoot', 'rewriteFatePhysique', 'rewriteFateRace', 'chooseEcho', 'chooseVow', 'carryChoose', 'visitDisciple',
   // The Imprint Tree's nodes of stage 69, each good once a life.
   'holdBreath', 'resumeBreath', 'answerDemon', 'setAsideSeed', 'readLetter', 'startTruthTrial', 'retargetAlmanac', 'answerIncense',
   // The Imprint rework of 2026-12-06: marks and choices a season's server does not replay.
@@ -96,18 +97,50 @@ const BLOCKED_WORDS = /save|import|export|gift|receipt|friend|ranked|profile|sup
 const SEASON_WHEEL = new Set(['endLife', 'buyPerk', 'turnSeasonWheel']);
 /**
  * The player's own things whose names only look like the blocked words ("save", "reset" in "Preset",
- * "gift"): presets, layouts and gifts to people in the game's own world. Refused, they were undone at
- * the next check (a season player's report, 2026-12-12).
+ * "gift", "friend", "profile"): presets, layouts, gifts and trades with people in the game's own world,
+ * and what the profile says. Refused, they were undone at the next check (season players' reports,
+ * 2026-12-12 and 2026-12-14).
  */
-const SEASON_OWN = new Set(['saveRoutine', 'saveFormationPreset', 'deleteFormationPreset', 'applyFormationPreset', 'saveGearSet', 'saveRoomLayout', 'resetRoom', 'saveBeastLayout', 'savePuppetLayout', 'offerLordGift', 'giveCompanionGift']);
+const SEASON_OWN = new Set(['saveRoutine', 'saveFormationPreset', 'deleteFormationPreset', 'applyFormationPreset', 'saveGearSet', 'saveRoomLayout', 'resetRoom', 'saveBeastLayout', 'savePuppetLayout', 'offerLordGift', 'giveCompanionGift', 'tradeWithFriend', 'pickBonusFriend', 'sendSectGift', 'setProfileStatus']);
 /**
  * Choices the pages still offer that a season does not take. The page refuses them when pressed
  * (rankedRecorder.ts): done there and then undone by the server's replay, they looked like lost progress.
  */
 export const SEASON_CLOSED = new Set([
   'awakenNamedRoot', 'bindWorldseed', 'chooseStar', 'chooseOrigin',
+  'chooseEcho', 'chooseVow', 'carryChoose', 'visitDisciple', 'rewriteFateRoot', 'rewriteFatePhysique', 'rewriteFateRace',
+  'strikeCalamity', 'challengeCultivator', 'hardReset', 'importSave',
   'holdBreath', 'resumeBreath', 'answerDemon', 'setAsideSeed', 'readLetter', 'startTruthTrial', 'retargetAlmanac', 'answerIncense',
   'setHunt', 'setDaoPriority', 'chooseEnlightened', 'chooseBreath', 'chooseBones', 'pinChair', 'inheritOwnSect', 'setRiddleAuto', 'prepareAnswer', 'setMindAuto', 'chooseNotebook', 'setOrder', 'chooseSignature', 'makeMasterwork', 'bindRobe', 'keepBank', 'chooseFork', 'makeAppointment', 'recallRoad', 'chooseForNext', 'chooseMeridians', 'choosePrivilege', 'answerRetreat', 'useRestStop', 'setReplant', 'setDawn', 'armSpare', 'bindWorkshop', 'chooseShape', 'markSparPartner', 'spar', 'salvage', 'setApprentice', 'strikeBargain', 'chooseCustomer', 'holdListing', 'buyHeld', 'sealHeirloom',
+]);
+
+const WAITS = 'The roll is with the server. Its answer is in the Chronicle in a moment.';
+/**
+ * The gambles the page does not guess at in a season: it cannot know the server's dice, so a
+ * breakthrough it showed as won was undone seconds later (MMJ, 2026-12-14). Pressed, each is only noted
+ * and sent (rankedRecorder.ts); nothing changes until the server has rolled. Each with what the page is
+ * handed meanwhile, in the shape that method answers in.
+ */
+export const SEASON_HELD = new Map<string, () => unknown>([
+  ['attemptBreakthrough', () => null],
+  ['attemptBreach', () => null],
+  ['attemptDaoBreakthrough', () => null],
+  ['attemptUniqueBreakthrough', () => null],
+  ['attemptAscent', () => null],
+  ['attemptTrial', () => null],
+  ['attemptRefining', () => ({ ok: false, text: WAITS })],
+  ['attemptSoulTrial', () => ({ ok: false, text: WAITS })],
+  ['fuseBodies', () => false],
+  ['awakenBloodline', () => false],
+  ['refine', () => null],
+  ['refineGu', () => false],
+  ['refineGuUpward', () => false],
+  ['forgeAffix', () => null],
+  ['mergeWeapons', () => null],
+  ['mergeAllWeapons', () => ({ tried: 0, held: 0, made: {} })],
+  ['drawFortune', () => undefined],
+  ['rerollFortune', () => undefined],
+  ['rerollMissions', () => undefined],
 ]);
 
 /**
@@ -132,7 +165,9 @@ export function commandBlocker(cmd: RankedCommand): string | null {
   if (typeof (Game.prototype as unknown as Record<string, unknown>)[cmd.op] !== 'function') return `${cmd.op} is not a command`;
   if (!Array.isArray(cmd.args) || cmd.args.length > 8) return 'bad arguments';
   if (JSON.stringify(cmd.args).length > 4_000) return 'arguments too long';
-  if (!plainArgs(cmd.args, 0)) return 'bad arguments';
+  // A profile's own words are longer than any other argument (BIO_MAX).
+  const bio = cmd.op === 'setBio' && cmd.args.length === 1 && typeof cmd.args[0] === 'string' && cmd.args[0].length <= BIO_MAX;
+  if (!bio && !plainArgs(cmd.args, 0)) return 'bad arguments';
   if (!Number.isFinite(cmd.at)) return 'no time';
   return null;
 }
@@ -208,6 +243,8 @@ export interface SegmentResult {
   stage: number;
   /** The firsts this cultivator could claim and the deeds it has done, read from the replay (seasonMarks.ts). */
   marks: { firsts: string[]; deeds: string[] };
+  /** The storm of a breakthrough in this segment, for the page to show: it lives in memory, not in the state. */
+  tribulation: TribulationReport | null;
 }
 
 /**
@@ -269,7 +306,7 @@ export function replaySegment(revisionJson: string, lastAt: number, seg: RankedS
     const json = serialize(game.state);
     // Hashed as it will be read back, so the page and the server compare like with like.
     const hash = hashState(deserialize(json));
-    return { json, hash, matched: hash === seg.hash, refused, realm: game.state.player.realm, stage: game.state.player.stage, marks: seasonMarks(game.state) };
+    return { json, hash, matched: hash === seg.hash, refused, realm: game.state.player.realm, stage: game.state.player.stage, marks: seasonMarks(game.state), tribulation: game.tribulationReport };
   }));
 }
 

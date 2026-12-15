@@ -2,7 +2,7 @@ import { chancePct } from '../oddsText';
 import { useGo } from '../go';
 import { DAO_IDEAS, IDEA_LEVELS, IDEA_REALMS, WHOLE_DAO } from '../../data/daoIdeas';
 import { activeIdeas, isWhole, nextIdeaBlocker, understoodIdeas } from '../../engine/systems/daoIdeas';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { peekFocus, useFocusRequest } from '../focus';
 import { Term } from '../Term';
 import { GameIcon } from '../art/GameIcon';
@@ -356,13 +356,13 @@ function ChanceParts({ parts }: { parts: { label: string; value: number }[] }) {
   return (
     <div className="kv detail-3">
       {parts.map((p) => (
-        <span key={p.label} style={{ display: 'contents' }}>
+        <Fragment key={p.label}>
           <span className="text-xs">{p.label}</span>
           <span className={`${p.value < 0 ? 'danger-text' : ''} text-xs`}>
             {p.value >= 0 ? '+' : ''}
             {pct(p.value, 1)}
           </span>
-        </span>
+        </Fragment>
       ))}
     </div>
   );

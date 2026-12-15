@@ -4,9 +4,11 @@ import { GENDER_INFO, type Gender } from '../../data/pronouns';
 import { SEASON_FORTUNE, SEASON_PURITY, SEASON_REBIRTH_REALM } from '../../data/rankedStart';
 import { REALMS } from '../../data/realms';
 import { MARTIAL_PATHS, type MartialPathId } from '../../data/types';
-import { hasRankedCharacter, openSeason, upcomingSeason, type RankedSeason } from '../../platform/rankedAscent';
+import { hasRankedCharacter, onSeasonBoard, openSeason, setOnSeasonBoard, upcomingSeason, type RankedSeason } from '../../platform/rankedAscent';
+import { ConfirmButton } from '../components';
 import { session } from '../../platform/session';
-import { RANKED_CONTINUE_LINE, rankedEntryLine } from './rankedEntry'; // the Foundations audit, 8 Dec 2026
+import { updateSettings, useSettings } from '../../platform/settings';
+import { RANKED_CONTINUE_LINE, rankedEntryLine, rankedFolded } from './rankedEntry'; // the Foundations audit, 8 Dec 2026
 
 /**
  * Ranked Ascent on the roster (docs/VERIFIED-RANKING-PLAN.md, step 3): the season open now, and your
@@ -21,6 +23,7 @@ export function RankedSeasonCard({ busy, run }: { busy: boolean; run: (fn: () =>
   const [name, setName] = useState('');
   const [gender, setGender] = useState<Gender>('female');
   const [path, setPath] = useState<MartialPathId>('jian');
+  const { rankedHidden } = useSettings();
 
   // Which season, and whether it is open yet; looked for again when a countdown reaches the start.
   const [look, setLook] = useState(0);
@@ -51,11 +54,25 @@ export function RankedSeasonCard({ busy, run }: { busy: boolean; run: (fn: () =>
   }, [waiting, season]);
 
   if (!season || mine === null) return null;
+  // Folded to one button for a player not taking part: the form sat under their thumb on a phone.
+  if (rankedFolded(rankedHidden, mine))
+    return (
+      <button type="button" className="small" style={{ alignSelf: 'center' }} onClick={() => updateSettings({ rankedHidden: false })}>
+        Show Ranked Ascent
+      </button>
+    );
   const ends = new Date(season.endsAt).toLocaleDateString();
   const opens = new Date(season.startsAt).toLocaleString([], { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   return (
     <section className="panel col ranked-season backdrop-plate" aria-label="Ranked Ascent" style={{ gap: 8 }}>
-      <h2 className="slot-name">Ranked Ascent</h2>
+      <div className="spread">
+        <h2 className="slot-name">Ranked Ascent</h2>
+        {!mine && (
+          <button type="button" className="small" onClick={() => updateSettings({ rankedHidden: true })}>
+            Hide<span className="sr-only"> Ranked Ascent</span>
+          </button>
+        )}
+      </div>
       <span className="muted text-sm">
         A season to {ends}. A new first life, born like everyone else in the season: a Pseudo Root of all five elements at purity {SEASON_PURITY}, fortune {SEASON_FORTUNE} and an ordinary body, with no legacy, gifts or imports. Every few minutes the server replays what
         you did and keeps its own result, so the season board shows only what was earned. Be the first to a realm or to slay a boss, and do the season deeds, for
@@ -74,6 +91,7 @@ export function RankedSeasonCard({ busy, run }: { busy: boolean; run: (fn: () =>
       ) : null}
       {/* The Foundations audit, 8 Dec 2026: who, which mode, and what it touches, before entering. */}
       {mine && <span className="muted text-xs">{RANKED_CONTINUE_LINE}</span>}
+      {mine && <BoardPlace season={season.id} busy={busy} />}
       {mine ? null : (
         <form
           className="row wrap"
@@ -118,6 +136,57 @@ export function RankedSeasonCard({ busy, run }: { busy: boolean; run: (fn: () =>
         </form>
       )}
     </section>
+  );
+}
+
+/** Your place on the season board: leave it, or come back (a player's ask, 2026-12-14). The cultivator is kept either way. */
+function BoardPlace({ season, busy }: { season: string; busy: boolean }) {
+  const [on, setOn] = useState<boolean | null>(null);
+  const [working, setWorking] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    void onSeasonBoard(season).then((v) => live && setOn(v)).catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [season]);
+  if (on === null) return null;
+  const change = async (want: boolean) => {
+    setWorking(true);
+    setProblem(null);
+    try {
+      const now = await setOnSeasonBoard(season, want);
+      setOn(now);
+      if (now !== want) setProblem('This cultivator cannot be shown on the board.');
+    } catch {
+      setProblem('The server did not change it. Try again in a while.');
+    } finally {
+      setWorking(false);
+    }
+  };
+  return (
+    <div className="row wrap" style={{ gap: 8 }}>
+      {on ? (
+        <ConfirmButton
+          className="small"
+          disabled={busy || working}
+          question="Leave the season board? Your name, standing, firsts and deeds are no longer shown. Your cultivator is kept, and you can come back to the board whenever you like."
+          confirm="Leave the board"
+          onConfirm={() => void change(false)}
+        >
+          Leave the season board
+        </ConfirmButton>
+      ) : (
+        <>
+          <span className="muted text-sm">Your cultivator is not shown on the season board.</span>
+          <button type="button" className="small" disabled={busy || working} onClick={() => void change(true)}>
+            Return to the board
+          </button>
+        </>
+      )}
+      <span className="warning-text text-xs" role="status">{problem}</span>
+    </div>
   );
 }
 

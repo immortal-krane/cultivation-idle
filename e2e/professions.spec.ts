@@ -30,6 +30,8 @@ async function openSkill(page: Page, label: string) {
   const menu = page.getByRole('button', { name: 'Open menu' });
   if (await menu.isVisible()) await menu.click();
   await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: label, exact: false }).first().click();
+  // The page is a download of its own (ui/lazyPart.tsx): nothing on it can be counted until it is here.
+  await expect(page.locator('#main .skill-standing').first()).toBeVisible({ timeout: 30_000 });
 }
 
 test.describe('the profession pages', () => {

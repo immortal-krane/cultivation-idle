@@ -58,14 +58,17 @@ import { fmtInt, pctDown } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 import { CONTRIBUTORS } from '../../data/contributors';
+import { playerStats } from '../../engine/stats';
+import { mechanics } from '../mechanics';
 
-type Tab = 'items' | 'monsters' | 'techniques' | 'beasts' | 'story' | 'contributors';
+type Tab = 'items' | 'monsters' | 'techniques' | 'beasts' | 'mechanics' | 'story' | 'contributors';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'items', label: 'Items', icon: '🎒' },
   { id: 'monsters', label: 'Bestiary', icon: '🐺' },
   { id: 'techniques', label: 'Techniques', icon: '📜' },
   { id: 'beasts', label: 'Spirit Beasts', icon: '🐾' },
+  { id: 'mechanics', label: 'How it works', icon: '⚙️' },
   { id: 'story', label: 'Story', icon: '📜' },
   // The Contributor Tablet: shown once a player who agreed to be named is on it (data/contributors.ts).
   ...(CONTRIBUTORS.length ? [{ id: 'contributors' as const, label: 'Contributors', icon: '🏮' }] : []),
@@ -97,7 +100,7 @@ export function CodexPage() {
       <div className="tabs mb-4">
         {TABS.map((t) => {
           // The story is read, not collected, so it has no count toward completion.
-          const part = t.id === 'story' || t.id === 'contributors' ? null : completion[t.id];
+          const part = t.id === 'mechanics' || t.id === 'story' || t.id === 'contributors' ? null : completion[t.id];
           return (
             <button key={t.id} className={tab === t.id ? 'active' : ''} aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>
               {t.icon} {t.label}
@@ -116,8 +119,30 @@ export function CodexPage() {
       {tab === 'monsters' && <MonstersTab />}
       {tab === 'techniques' && <TechniquesTab />}
       {tab === 'beasts' && <BeastsTab />}
+      {tab === 'mechanics' && <MechanicsTab />}
       {tab === 'story' && <StoryTab />}
       {tab === 'contributors' && <ContributorsTab />}
+    </div>
+  );
+}
+
+/** How fights are reckoned, from the game's own numbers (ui/mechanics.ts): read, not collected. */
+function MechanicsTab() {
+  const game = useGame();
+  const s = game.state;
+  const stats = playerStats(s, game.mods());
+  return (
+    <div className="col stack-4">
+      {mechanics(s.player.realm, stats.defense, reactionsFound(s).map((x) => x.id)).map((part) => (
+        <section key={part.title} className="panel col" style={{ gap: 8 }}>
+          <h3 style={{ margin: 0 }}>{part.title}</h3>
+          <ul className="text-sm" style={{ margin: 0, paddingLeft: '1.1em' }}>
+            {part.lines.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }

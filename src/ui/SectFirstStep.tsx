@@ -3,6 +3,7 @@
  * and one button, the roster summed up a line a group, and what a dispatch leaves at the gate.
  * The figures come from engine/systems/sectFirstStep.ts.
  */
+import { Fragment } from 'react';
 import type { ErrandKind } from '../data/sectLife';
 import { dispatchLine, dispatchOutlook, fieldLine, rosterGroups, sectFirstStep } from '../engine/systems/sectFirstStep';
 import { useGame } from './useGame';
@@ -33,10 +34,10 @@ export function RosterSummary() {
   return (
     <div className="kv detail-2 text-sm" style={{ gridColumn: '1 / -1' }} aria-label="The roster at a glance">
       {groups.map((g) => (
-        <span key={g.label} style={{ display: 'contents' }}>
+        <Fragment key={g.label}>
           <span className="muted">{g.label}</span>
           <span className={g.warn ? 'warning-text' : undefined}>{g.line}</span>
-        </span>
+        </Fragment>
       ))}
     </div>
   );

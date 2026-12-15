@@ -17,7 +17,7 @@ import type { GameContext, GameState } from '../state';
 import { here, tradeBlocker as placeTradeBlocker, VENUE_NAMES } from './place';
 import { barredHere, fameOffHere, infamyMarkupHere } from './renown';
 import { addItem, alreadyKnows, haveAnyGrade, itemCount, MEAL_BUFF_ID, removeItem } from './inventory';
-import { readQueue, safeToRemove, type QueueReading } from './queueProjection';
+import { queueShortages, readQueue, runsAt, safeToRemove, type QueueReading } from './queueProjection';
 import { playerStats } from '../stats';
 import { inSeclusion } from './seclusion';
 import { festivalDish } from './festivals';
@@ -73,6 +73,42 @@ export function stallsHere(state: GameState) {
   const stock = cores.length ? [...shelf, ...cores] : shelf;
   const shifted = markup ? stock.map((e) => ({ ...e, price: Math.max(1, Math.round(e.price * (1 + markup))) })) : stock;
   return off ? shifted.map((e) => (ITEMS[e.itemId]?.equip ? e : { ...e, price: Math.max(1, Math.round(e.price * (1 - off))) })) : shifted;
+}
+
+/** What the market here would sell you to feed a queued craft, and the price of it all. */
+export interface QueueBuys {
+  buys: { itemId: string; qty: number; cost: number }[];
+  cost: number;
+}
+
+/**
+ * The materials a queued craft will be short of that are on the shelves where you stand (players,
+ * 2026-12-14: "buy what's missing"), at this market's prices. Counted as its row counts it; what the
+ * jobs ahead are short of too is bought along, since they take their share first. Empty when the
+ * market is shut to you or sells none of it.
+ */
+export function queueMarketBuys(state: GameState, index: number): QueueBuys {
+  const none: QueueBuys = { buys: [], cost: 0 };
+  const missing = runsAt(state, index)?.missing ?? [];
+  if (!missing.length || tradeBlocker(state, 'market')) return none;
+  const prices = new Map(stallsHere(state).map((e) => [e.itemId, e.price]));
+  const wanted = new Set(missing.map((m) => m.itemId).filter((id) => prices.has(id)));
+  if (!wanted.size) return none;
+  const bank = { ...state.bank };
+  const bought = new Map<string, number>();
+  // A few passes: what a job ahead leaves over after its own share can leave this one a little short.
+  for (let pass = 0; pass < 8; pass++) {
+    const after = { ...state, bank, activityQueue: state.activityQueue.slice(0, index + 1) } as GameState;
+    const short = queueShortages(after);
+    if (!short[index].some((m) => wanted.has(m.itemId))) break;
+    for (const m of short.flat()) {
+      if (!wanted.has(m.itemId)) continue;
+      bank[m.itemId] = (bank[m.itemId] ?? 0) + m.qty;
+      bought.set(m.itemId, (bought.get(m.itemId) ?? 0) + m.qty);
+    }
+  }
+  const buys = [...bought].map(([itemId, qty]) => ({ itemId, qty, cost: prices.get(itemId)! * qty }));
+  return { buys, cost: buys.reduce((n, b) => n + b.cost, 0) };
 }
 
 export function buyFromMarket(g: GameContext, itemId: string, qty = 1): boolean {

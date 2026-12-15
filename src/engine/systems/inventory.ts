@@ -640,6 +640,37 @@ export function readManual(g: GameContext, itemId: string): void {
   g.log(`You comprehend ${name}!`, 'success');
 }
 
+/**
+ * The scrolls in the ring that reading would teach something now: what "Comprehend all" reads. A
+ * scroll marked as junk is meant for sale and is left; jade slips come first, so their head start is
+ * not lost to a plain scroll of the same art.
+ */
+export function unreadScrolls(state: GameState): string[] {
+  const selfTaught = holds(state, 'selfTaught');
+  return Object.keys(state.bank)
+    .filter((id) => {
+      const t = ITEMS[id]?.teaches;
+      return !!t && itemCount(state, id) > 0 && !alreadyKnows(state, id) && !state.junk.includes(id) && !(selfTaught && t.kind === 'technique');
+    })
+    .sort((a, b) => Number(!!parseSlip(b)) - Number(!!parseSlip(a)));
+}
+
+/** Read every unread scroll, each as `readManual` would one at a time. The number read. */
+export function comprehendAllScrolls(g: GameContext): number {
+  const s = g.state;
+  let read = 0;
+  for (const id of unreadScrolls(s)) {
+    // A wheel sutra teaches one art a copy, while its ring has another to teach.
+    while (itemCount(s, id) > 0 && !alreadyKnows(s, id)) {
+      const had = itemCount(s, id);
+      readManual(g, id);
+      if (itemCount(s, id) === had) break;
+      read++;
+    }
+  }
+  return read;
+}
+
 // ── Gear remembered per path (the Storage Ring pass) ─────────────────────────────────────────────
 
 /** Remember what is worn as the active path's gear. */

@@ -35,12 +35,13 @@ export const CHILD_TIME_CLOSENESS = 6;
 export const ROOT_ORDER: RootGrade[] = ['pseudo', 'mixed', 'human', 'earth', 'variant', 'heavenly'];
 
 /** A child's duty once grown. */
-export type ChildDuty = 'cultivate' | 'guard' | 'escort';
+export type ChildDuty = 'cultivate' | 'guard' | 'escort' | 'overseer';
 
 export const DUTY_NAMES: Record<ChildDuty, string> = {
   cultivate: 'Cultivating',
   guard: 'Guarding a town',
   escort: 'Riding with a caravan',
+  overseer: 'Running the trading house',
 };
 
 // ── The clan ─────────────────────────────────────────────

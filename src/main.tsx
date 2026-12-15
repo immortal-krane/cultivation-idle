@@ -6,6 +6,7 @@ import { Root } from './Root';
 import './fonts.css';
 import './index.css';
 import './themes.css';
+import './ui/idle.css';
 // Imported for its side effect: captures the browser's install prompt as early as possible.
 import './ui/pwa/InstallButton';
 import { registerUpdates } from './ui/pwa/updates';
@@ -14,7 +15,7 @@ import { applyUiArt } from './ui/art/gameArt';
 import { refuseContextMenu } from './ui/noContextMenu';
 import { CrashScreen } from './ui/CrashScreen';
 import { applyEmojiFallback } from './ui/emojiFallback';
-import { reloadForNewVersion } from './ui/staleChunk';
+import { reloadForNewVersion, reloadsHeld } from './ui/staleChunk';
 
 /**
  * Each thing done before the first paint, on its own: none of them is the game, so none of them may
@@ -35,7 +36,7 @@ atStart('the update check', registerUpdates);
 atStart('the stylesheet mend', mendStylesAtStart);
 // A tab on the version before a release that asks for a piece the release replaced: reload into the new one.
 window.addEventListener('vite:preloadError', (e) => {
-  if (reloadForNewVersion()) e.preventDefault();
+  if (!reloadsHeld() && reloadForNewVersion()) e.preventDefault();
 });
 // The interface kit, handed to the stylesheet (src/ui/art/gameArt.ts), before the first paint.
 atStart('the interface art', applyUiArt);

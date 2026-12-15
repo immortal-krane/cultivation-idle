@@ -1,6 +1,31 @@
 {
   "regionId": "venomJungle",
   "note": "From its map sheet (docs/map-sheets, MORTAL-LANDS-SHEETS.md): what the sky view draws outside the town and the sect, placed clear of everything already there.",
+  "banks": [
+    {
+      "id": "venomJungle.work22.way",
+      "points": [
+        [
+          69.7,
+          101.6
+        ],
+        [
+          78,
+          99.8
+        ]
+      ],
+      "width": 3,
+      "planks": true,
+      "edition": "all"
+    },
+    {
+      "id": "venomJungle.home27.way",
+      "points": [[-119, 82.8], [-119, 95.5]],
+      "width": 3,
+      "planks": true,
+      "edition": "all"
+    }
+  ],
   "pinned": {
     "spots": [
       [

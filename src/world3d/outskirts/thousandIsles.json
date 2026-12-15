@@ -1,6 +1,23 @@
 {
   "regionId": "thousandIsles",
   "note": "From its map sheet (docs/map-sheets, MORTAL-LANDS-SHEETS.md): what the sky view draws outside the town and the sect, placed clear of everything already there.",
+  "banks": [
+    {
+      "id": "thousandIsles.shrine37.way",
+      "points": [
+        [
+          -140,
+          -14.4
+        ],
+        [
+          -123,
+          -5
+        ]
+      ],
+      "width": 2.5,
+      "edition": "all"
+    }
+  ],
   "pinned": {
     "spots": [
       [

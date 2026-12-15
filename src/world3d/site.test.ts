@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { REGION_MAP, REGION_MAP_BY_ID } from '../data/map';
 import { SETTLEMENT_BY_REGION } from '../data/settlements';
 import { angleDelta, inside, pushOut, step, type Ground, type Held, type Solid } from './controller';
-import { builtReach, meets, siteFor, type Piece, type Site } from './site';
+import { builtReach, hiddenLayout, lowestUnder, meets, siteFor, standing, type Piece, type Site } from './site';
 import { alongSegment, heightAt, slopeAt, WALK_RADIUS } from './terrain';
+import { OUTSKIRTS, TOWN_PLANS } from './townPlan';
 
 /** Within a deck's footprint: a pier, or a bridge (water.ts), where you stand above the ground. */
 function onDeck(site: Site, x: number, z: number, margin = 2): boolean {
@@ -103,6 +104,138 @@ describe.each(REGIONS)('%s', (id) => {
     // of its own; nor does a house on stilts over the water, whose posts reach the bed wherever it is.)
     for (const p of site.pieces.filter((q) => BUILT.includes(q.kind) && q.kind !== 'boat' && !q.sunk && !q.stilts)) {
       for (const c of corners(p)) expect(Math.abs(heightAt(site.land, c.x, c.z) - p.y), `${p.kind} at ${p.x}, ${p.z} hangs over a slope`).toBeLessThan(1.2);
+    }
+  });
+
+  it('stands no building, road stone, field or well in the water', () => {
+    // Meant to be wet: what the map stands in the water, a house on stilts, and a stilt hut whose
+    // deck (2.4 m up its posts) is clear of it.
+    const meant = new Set((OUTSKIRTS[id]?.buildings ?? []).filter((b) => b.inWater).map((b) => b.id));
+    const water = site.land.waterLevel;
+    for (const p of site.pieces) {
+      if (p.stilts || p.sunk || meant.has(p.id ?? '') || (p.model === 'stiltHut' && p.y > water - 2)) continue;
+      if (!['house', 'hut', 'hall', 'teahouse', 'restaurant', 'auction', 'stall', 'pagoda', 'shrine', 'well', 'tower', 'waystone'].includes(p.kind) && !['fieldPlot', 'warBanner', 'villageWell'].includes(p.model ?? '')) continue;
+      for (const c of [p, ...corners(p)]) expect(heightAt(site.land, c.x, c.z), `${p.id ?? p.kind} at ${p.x}, ${p.z} stands in the water`).toBeGreaterThan(water);
+    }
+    // And the ways out to the houses on the water are dry from end to end.
+    for (const way of [...(OUTSKIRTS[id]?.banks ?? []), ...(TOWN_PLANS[id]?.banks ?? [])]) {
+      const [a, b] = way.points;
+      for (let t = 0; t <= 1; t += 0.05) {
+        const x = a[0] + (b[0] - a[0]) * t;
+        const z = a[1] + (b[1] - a[1]) * t;
+        expect(onDeck(site, x, z, 0.1) || heightAt(site.land, x, z) > water + 0.2, `${way.id} is under water at ${x.toFixed(1)}, ${z.toFixed(1)}`).toBe(true);
+      }
+    }
+  });
+
+  it('leaves room to walk along every road', () => {
+    const roads = site.land.roads ?? [];
+    for (const r of roads) {
+      const len = Math.hypot(r.b.x - r.a.x, r.b.z - r.a.z) || 1;
+      const [ux, uz] = [(r.b.x - r.a.x) / len, (r.b.z - r.a.z) / len];
+      // A street may end at a building's foot (Ember Wastes' at its wall tower); where another road goes on from it, it may not.
+      const stops = [r.a, r.b].map((e) => !roads.some((q) => q !== r && alongSegment(e.x, e.z, q.a, q.b).d < 1));
+      for (let t = stops[0] ? r.width / 2 : 0; t <= len - (stops[1] ? r.width / 2 : 0); t += 0.5) {
+        let run = 0;
+        let best = 0;
+        for (let q = -r.width / 2; q <= r.width / 2; q += 0.1) {
+          const x = r.a.x + ux * t - uz * q;
+          const z = r.a.z + uz * t + ux * q;
+          run = Math.hypot(x, z) < WALK_RADIUS && site.solids.some((o) => Math.hypot(o.x - x, o.z - z) < 40 && Math.abs((x - o.x) * Math.cos(o.rot) - (z - o.z) * Math.sin(o.rot)) <= o.hw && Math.abs((x - o.x) * Math.sin(o.rot) + (z - o.z) * Math.cos(o.rot)) <= o.hd) ? 0 : run + 0.1;
+          best = Math.max(best, run);
+        }
+        expect(best, `the road is shut at ${(r.a.x + ux * t).toFixed(1)}, ${(r.a.z + uz * t).toFixed(1)}`).toBeGreaterThan(Math.min(1.5, r.width * 0.8) - 0.05);
+      }
+    }
+  });
+
+  it('stands nothing over open air, and beds its rock pillars so the boulders at their feet lie on the ground', () => {
+    for (const p of site.pieces) {
+      const what = `${p.id ?? p.model ?? p.kind} at ${p.x}, ${p.z}`;
+      if (p.kind === 'prop' && !p.sunk && !p.foot) expect(p.y - lowestUnder(site.land, p), `${what} hangs over the slope`).toBeLessThan(0.5);
+      if (/^(rockSpire|seaStack)/.test(p.model ?? '')) expect(heightAt(site.land, p.x, p.z) - p.y, `${what}: its boulders hang in the air`).toBeGreaterThan(p.model!.startsWith('rock') ? 2 : 1);
+    }
+  });
+
+  // A spire's crown is three times as wide as its foot: the block round the whole of it stopped you up to
+  // 9 m from the stone (docs/LANDS-FIX-PLAN.md, 1).
+  it('stops you at the foot of a rock, a tower or a ruin, not in the open ground beside it', () => {
+    for (const p of site.pieces.filter((q) => q.solid && /^(rockSpire|seaStack|leviathanSkull|sinkhole|giantHand|palaceTower|cauldron|gatehouse)/.test(q.model ?? q.kind))) {
+      const what = `${p.id ?? p.model ?? p.kind} at ${p.x}, ${p.z}`;
+      const at = (lx: number, lz: number) => inside(p.x + lx * Math.cos(p.rot) + lz * Math.sin(p.rot), p.z - lx * Math.sin(p.rot) + lz * Math.cos(p.rot), site.solids.filter((s) => Math.hypot(s.x - p.x, s.z - p.z) < Math.hypot(p.w, p.d) / 2));
+      const open = [[-1, -1], [1, -1], [1, 1], [-1, 1]].filter(([u, v]) => !at((u * p.w * 0.85) / 2, (v * p.d * 0.85) / 2));
+      expect(open.length, `${what}: its empty corners stop you`).toBeGreaterThanOrEqual(2);
+      if (p.model === 'gatehouse') {
+        for (let z = -p.d / 2; z <= p.d / 2; z += 0.5) expect(at(0, z), `${what}: the way through is shut`).toBe(false);
+        for (const side of [-3.5, 3.5]) expect(at(side, 0), `${what}: its stone lets you through`).toBe(true);
+      } else expect(at(0, 0), `${what}: its stone lets you through`).toBe(true);
+    }
+  });
+
+  // The common houses' walls, porches and steps reach up to 1.7 m past their plots, and you stood inside
+  // them (docs/LANDS-FIX-PLAN.md, 3). Where each is drawn on a plot `of` this wide: west, east, back, front.
+  it('keeps you out of the walls, porch and steps of its houses', () => {
+    const DRAWN: Record<string, { of: number; eaves?: number; at: [number, number, number, number]; steps?: [number, number] }> = {
+      earthHouse: { of: 8.165, at: [-4.91, 4.91, -3.96, 3.15] },
+      apothecary: { of: 7.7, at: [-4.13, 4.13, -3.2, 3.1] },
+      fisherHut: { of: 7.4, at: [-4.26, 4.7, -2.2, 2.1], steps: [2, 2.8] },
+      wineShop: { of: 7.5, at: [-3.92, 3.92, -3.18, 3.38] },
+      snowLodge: { of: 8.9, at: [-5.36, 5.36, -4.79, 3.2], steps: [0, 5.28] },
+      auction: { of: 13.8, at: [-6.93, 6.93, -5.2, 4.8], steps: [0, 6.17] },
+      shophouse: { of: 4.02, eaves: 0.46, at: [-2.22, 2.22, -4.48, 5.1] },
+      greatPagoda: { of: 12.6, eaves: 1.99, at: [-6.3, 6.3, -6.67, 6.2], steps: [0, 7.67] },
+      sectPavilion: { of: 10.2, eaves: 1.57, at: [-5.1, 5.1, -4.26, 3.8], steps: [0, 5.15] },
+      farmhouse: { of: 8.6, at: [-4.6, 4.5, -3.87, 4] },
+      stall: { of: 3.45, at: [-2.6, 2.6, -0.85, 1.07] },
+      stiltHut: { of: 6.9, eaves: 0.6, at: [-3.48, 3.48, -3.66, 3], steps: [0, 3.9] },
+      thunderBellTower: { of: 12, eaves: 1.56, at: [-6, 6, -6.15, 6], steps: [0, 6.92] },
+      thunderHall: { of: 16, eaves: 1.51, at: [-8, 8, -5, 5], steps: [0, 5.69] },
+      hall: { of: 11.5, at: [-5.99, 5.99, -4.73, 3.7], steps: [0, 5.03] },
+      pagoda: { of: 6.9, at: [-3.8, 3.8, -3.85, 3.3], steps: [0, 4.45] },
+      bambooHouse: { of: 7.8, at: [-3.95, 3.95, -3.29, 2.8], steps: [0, 4.19] },
+      memorialTemple: { of: 26, eaves: 0.36, at: [-13, 13, -9.42, 8.4], steps: [0, 9.42] },
+      thatchCottage: { of: 6.9, at: [-4.3, 4.3, -3.3, 3.3] },
+      cityPagodaWest: { of: 14, eaves: 1.26, at: [-7, 7, -7.39, 6.7], steps: [0, 8.02] },
+      tollTower: { of: 9, eaves: 2.26, at: [-4.48, 4.48, -4.48, 4.48], steps: [0, 5.51] },
+      kunlunKeep: { of: 34, eaves: 0, at: [-16.94, 16.94, -18.31, 16.4], steps: [0, 18.37] },
+      oasisPagoda: { of: 10, eaves: 0.62, at: [-5, 5, -5.32, 4.7], steps: [0, 5.63] },
+      tidePagoda: { of: 10, eaves: 0.62, at: [-5, 5, -5.32, 4.7], steps: [0, 5.63] },
+      pearlHall: { of: 14, eaves: 2.06, at: [-7, 7, -6.06, 6], steps: [0, 6.89] },
+      redCordTower: { of: 8, eaves: 3.26, at: [-4, 4, -4, 4], steps: [0, 5.41] },
+    };
+    for (const p of site.pieces) {
+      const drawn = DRAWN[p.stilts && !p.model ? 'stiltHut' : p.model ?? p.kind];
+      // (The great hall is as wide again but not as deep: the checker measures it.)
+      if (!drawn || !p.solid || (p.kind === 'hall' && p.w > 20)) continue;
+      const k = (p.w + (drawn.eaves ?? 2)) / (drawn.of + (drawn.eaves ?? 2));
+      const stops = (lx: number, lz: number) => inside(p.x + (lx * Math.cos(p.rot) + lz * Math.sin(p.rot)) * k, p.z + (lz * Math.cos(p.rot) - lx * Math.sin(p.rot)) * k, site.solids.filter((s) => Math.hypot(s.x - p.x, s.z - p.z) < Math.max(6, p.w)), 0);
+      const [west, east, back, front] = drawn.at;
+      for (const [x, z] of [[west + 0.4, back + 0.4], [east - 0.4, back + 0.4], [west + 0.4, front - 0.4], [east - 0.4, front - 0.4], ...(drawn.steps ? [[drawn.steps[0], drawn.steps[1] - 0.5]] : [])]) {
+        expect(stops(x, z), `${p.id ?? p.model} at ${p.x}, ${p.z}: you walk into it at ${x.toFixed(1)}, ${z.toFixed(1)}`).toBe(true);
+      }
+    }
+  });
+
+  it('does not pull the camera in for a lantern post, a gate pillar or a hanging root', async () => {
+    const { cameraAt } = await import('./controller');
+    for (const p of site.pieces.filter((q) => q.kind === 'lantern' || q.kind === 'gate' || q.model === 'banyan')) for (const s of standing(p).filter((b) => Math.min(b.hw, b.hd) < 0.5)) {
+      // The figure two strides in front of it, the camera behind it.
+      const c = cameraAt({ x: s.x, y: 0, z: s.z + 2 }, { yaw: 0, pitch: 0.2, distance: 10 }, () => 0, [s]);
+      expect(Math.hypot(c.x - s.x, c.z - (s.z + 2)), `${p.id ?? p.model ?? p.kind} at ${p.x}, ${p.z}`).toBeGreaterThan(9);
+    }
+  });
+
+  it('keeps you out of a lantern post, a gate pillar and a giant tree\'s trunk and roots, and lets you under the rest', () => {
+    const at = (p: Piece, x: number, z: number) => inside(p.x + x * Math.cos(p.rot) + z * Math.sin(p.rot), p.z + z * Math.cos(p.rot) - x * Math.sin(p.rot), site.solids.filter((s) => Math.hypot(s.x - p.x, s.z - p.z) < 25), 0);
+    for (const p of site.pieces) {
+      const what = `${p.id ?? p.model ?? p.kind} at ${p.x}, ${p.z}`;
+      if (p.kind === 'lantern') expect(at(p, 0, -0.43), `${what}: its post`).toBe(true);
+      if (p.kind === 'gate' && (p.model ?? 'soulGate') === 'soulGate') {
+        for (const x of [-2.4, 2.4]) expect(at(p, (x * (p.w + 1.4)) / 10.09, 0), `${what}: a pillar`).toBe(true);
+        expect(at(p, 0, 0), `${what}: the way through`).toBe(false);
+      }
+      if (p.model === 'canopyTree' || p.model === 'motherTree') for (const [a, r] of [[50, 5.5], [105, 5.5], [165, 4.8], [285, 4.4]]) expect(at(p, Math.sin((a * Math.PI) / 180) * r, Math.cos((a * Math.PI) / 180) * r), `${what}: its root at ${a} degrees`).toBe(true);
+      if (p.model === 'banyan') expect(at(p, 7.1, -3.1) && at(p, -7.6, 3.1), `${what}: its hanging roots`).toBe(true);
     }
   });
 
@@ -252,6 +385,110 @@ describe('the camera among buildings', () => {
   });
 });
 
+describe.each(REGIONS)('%s: your back to a wall', (id) => {
+  it('never puts the camera inside the building behind you', async () => {
+    const { cameraAt } = await import('./controller');
+    const { standHeight } = await import('./walker');
+    const site = siteFor(id);
+    const walls = site.solids.filter((s) => !s.slim);
+    let tried = 0;
+    for (const o of site.pieces.filter((p) => p.solid && p.kind !== 'post').flatMap(standing)) {
+      for (const side of [1, -1]) {
+        const x = o.x + Math.sin(o.rot) * (o.hd + 0.45) * side;
+        const z = o.z + Math.cos(o.rot) * (o.hd + 0.45) * side;
+        if (inside(x, z, site.solids)) continue;
+        tried++;
+        for (const turn of [0, 0.6, -0.6]) {
+          const c = cameraAt({ x, y: standHeight(site, x, z), z }, { yaw: o.rot + (side > 0 ? 0 : Math.PI) + turn, pitch: 0.16, distance: 8.5 }, (a, b) => standHeight(site, a, b), site.solids);
+          expect(inside(c.x, c.z, walls, 0.05), `${id} ${x.toFixed(1)}, ${z.toFixed(1)}`).toBe(false);
+        }
+      }
+    }
+    expect(tried).toBeGreaterThan(20);
+  });
+});
+
+describe('pieces drawn by code stop you where they stand', () => {
+  it('a rib of the fallen god is an arch: you walk under it and stop at its two ends', async () => {
+    const { buildSite } = await import('./architecture');
+    const site = siteFor('fallenBattlefield');
+    const ribs = site.pieces.filter((p) => p.kind === 'ribs');
+    expect(ribs).toHaveLength(6);
+    for (const rib of ribs) {
+      const at = buildSite({ ...site, pieces: [rib] }).body.getAttribute('position');
+      expect(inside(rib.x, rib.z, site.solids), 'something stops you in the middle of the arch').toBe(false);
+      const feet = Array.from({ length: at.count }, (_, i) => ({ x: at.getX(i), y: at.getY(i) - rib.y, z: at.getZ(i) })).filter((v) => v.y < 0.8 && Math.abs(v.x - rib.x) < 0.7);
+      for (const side of [-1, 1]) {
+        const ends = feet.filter((v) => Math.sign(v.z - rib.z) === side);
+        expect(ends.length).toBeGreaterThan(0);
+        expect(ends.some((v) => inside(v.x, v.z, site.solids, 0.05)), `end ${side} of rib ${rib.storeys}`).toBe(true);
+      }
+    }
+  });
+
+  it('a ruin\'s floor holds you up, and the Cloud-Washing Steps are climbed by their steps', async () => {
+    const { standHeight } = await import('./walker');
+    for (const id of REGIONS) {
+      const site = siteFor(id);
+      for (const ruin of site.pieces.filter((p) => p.kind === 'ruin')) {
+        const at = (lx: number, lz: number) => [ruin.x + lx * Math.cos(ruin.rot) + lz * Math.sin(ruin.rot), ruin.z - lx * Math.sin(ruin.rot) + lz * Math.cos(ruin.rot)] as const;
+        const steps = ruin.mark === 'cloudWashingSteps';
+        expect(standHeight(site, ...at(2, steps ? -2 : -2.2)) - ruin.y, `${id} ${ruin.mark}`).toBeCloseTo(steps ? 2.1 : 0.5, 1);
+        if (!steps) continue;
+        // Up the middle, never more than a step at a time, and nothing in the way.
+        let was = standHeight(site, ...at(0, 4.4));
+        for (let z = 4.4; z > -2.5; z -= 0.1) {
+          const now = standHeight(site, ...at(0, z));
+          expect(Math.abs(now - was)).toBeLessThan(0.45);
+          expect(inside(...at(0, z), site.solids), `blocked at ${z.toFixed(1)}`).toBe(false);
+          was = now;
+        }
+      }
+    }
+  });
+
+  it('a wall that meets a hillside goes up it, and never stops you from inside the hill', async () => {
+    const { buildSite } = await import('./architecture');
+    let climbing = 0;
+    for (const id of REGIONS) {
+      const site = siteFor(id);
+      for (const wall of site.pieces.filter((p) => p.kind === 'wall' && !p.model && p.solid)) {
+        const at = buildSite({ ...site, pieces: [wall] }).body.getAttribute('position');
+        const top = (t: number) => {
+          let y = -Infinity;
+          for (let i = 0; i < at.count; i++) {
+            const along = (at.getX(i) - wall.x) * Math.cos(wall.rot) - (at.getZ(i) - wall.z) * Math.sin(wall.rot);
+            if (!wall.climb || Math.abs(along - t) < 3.2) y = Math.max(y, at.getY(i));
+          }
+          return y;
+        };
+        if (wall.climb) climbing++;
+        for (let t = -wall.w / 2; t <= wall.w / 2; t += 1) {
+          const ground = heightAt(site.land, wall.x + Math.cos(wall.rot) * t, wall.z - Math.sin(wall.rot) * t);
+          if (wall.storeys === 1) expect(top(t) - ground, `${id} ${wall.id} at ${t}`).toBeGreaterThan(1);
+        }
+      }
+    }
+    expect(climbing).toBeGreaterThan(0);
+  });
+
+  it('a hidden place stops you once a map has marked it, and not before', async () => {
+    const { Walker } = await import('./walker');
+    for (const id of REGIONS) {
+      const site = siteFor(id);
+      for (const spot of hiddenLayout(site)) {
+        const w = new Walker(site);
+        const solid = spot.solids.filter((s) => !inside(s.x, s.z, site.solids));
+        for (const s of solid) expect(inside(s.x, s.z, w.ground.solids!)).toBe(false);
+        w.setHidden([spot]);
+        for (const s of solid) expect(inside(s.x, s.z, w.ground.solids!), spot.id).toBe(true);
+        w.setHidden([]);
+        expect(w.ground.solids).toBe(site.solids);
+      }
+    }
+  });
+});
+
 describe('the harbour', () => {
   it('has a pier you can walk out along, standing on its deck above the water', async () => {
     const { Walker } = await import('./walker');
@@ -276,5 +513,38 @@ describe('the harbour', () => {
     }
     expect(Math.hypot(w.mover.x - endX, w.mover.z - endZ), 'never reached the end of the pier').toBeLessThan(1.5);
     expect(w.mover.y, 'standing in the sea, not on the deck').toBeCloseTo(deck.h, 5);
+  });
+});
+
+describe('a village\'s arch', () => {
+  const ARCHED = REGIONS.filter((id) => siteFor(id).pieces.some((p) => p.kind === 'arch'));
+
+  it('is drawn where it stops you, its roof over the camera\'s head', async () => {
+    const { buildSite } = await import('./architecture');
+    const { cameraAt } = await import('./controller');
+    expect(ARCHED).toEqual(expect.arrayContaining(['blackwindMarsh', 'ghostlightFens', 'kunlun', 'southernWilds']));
+    for (const id of ARCHED) {
+      const site = siteFor(id);
+      const arch = site.pieces.find((p) => p.kind === 'arch')!;
+      const at = buildSite({ ...site, pieces: [arch] }).body.getAttribute('position');
+      const corners = Array.from({ length: at.count }, (_, i) => ({ x: at.getX(i) - arch.x, y: at.getY(i) - arch.y, z: at.getZ(i) }));
+      // What is drawn at the ground is its posts, and you stop at each.
+      const feet = corners.filter((v) => v.y < 0.1);
+      for (const side of [-1, 1]) {
+        const post = feet.filter((v) => Math.sign(v.x) === side);
+        const mid = post.reduce((sum, v) => sum + v.x, 0) / post.length;
+        const solid = site.solids.filter((s) => inside(arch.x + mid, arch.z, [s], 0));
+        expect(solid.length, `${id}: a post you walk through at ${mid.toFixed(1)}`).toBe(1);
+        // Too thin to hide you: the camera does not come in for it.
+        const c = cameraAt({ x: solid[0].x, y: 0, z: solid[0].z - 3 }, { yaw: Math.PI, pitch: 0.16, distance: 8.5 }, () => 0, solid);
+        expect(Math.hypot(c.x - solid[0].x, c.z - (solid[0].z - 3)), id).toBeGreaterThan(8);
+      }
+      // The camera following you in, at its usual height and a good deal higher, passes under the beam.
+      const under = Math.min(...corners.filter((v) => Math.abs(v.x) < 2 || v.y > 2.5).map((v) => v.y).filter((y) => y > 0.5));
+      for (const pitch of [0.16, 0.3]) {
+        const c = cameraAt({ x: 0, y: 0, z: 0 }, { yaw: Math.PI, pitch, distance: 8.5 }, () => 0);
+        expect(under, `${id}: the beam at pitch ${pitch}`).toBeGreaterThan(c.y + 0.5);
+      }
+    }
   });
 });

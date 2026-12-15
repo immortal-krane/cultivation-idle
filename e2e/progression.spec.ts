@@ -128,6 +128,8 @@ test.describe('the game opens as you do', () => {
   test('character creation has no tour of its own: the steps name themselves, and Begin waits for every choice', async ({ page }) => {
     // The tour was taken out (an audit, 2026-11-19): a new player met seven windows before their first press.
     await enter(page);
+    // On a slow machine the story comes up later than readStory waits, and then covers the steps.
+    await expect(page.locator('.story-stage')).toBeVisible({ timeout: 30_000 });
     await readStory(page);
     await expect(page.locator('.spotlight')).toHaveCount(0);
     const steps = page.getByRole('navigation', { name: 'Steps' });

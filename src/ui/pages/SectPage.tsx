@@ -10,6 +10,7 @@ import { FacingWall } from './FacingWall';
 import { MONSTERS, PATHS } from '../../data/combat';
 import { DUNGEON_BY_ID } from '../../data/dungeons';
 import { ITEMS } from '../../data/items';
+import { SKILL_ACTIONS } from '../../data/skills';
 import { PAVILION_FLOORS, pavilionRankRequired, pavilionUpgradeCost } from '../../data/pavilion';
 import { ALIGNMENT_INFO, alignmentOf, entranceRank, isUpperSect, MISSION_REROLL_COST, MISSION_SLOTS, MORTAL_SECTS, SECT_RANKS, UPPER_ENTRANCE_RANK, UPPER_SECTS, type SectDef, type ShopEntry } from '../../data/sects';
 import { UPPER_OPENS } from '../../data/upperMap';
@@ -711,7 +712,7 @@ function MissionQueue({ m }: { m: MissionState }) {
       ? `${job.qty.toLocaleString()} kills`
       : job.kind === 'dungeon'
         ? `${job.qty.toLocaleString()} ${job.qty === 1 ? 'run' : 'runs'} of the ${DUNGEON_BY_ID[job.dungeonId]?.name ?? 'dungeon'}`
-        : `${job.qty.toLocaleString()} rounds of the work`;
+        : `work to make ${job.make.toLocaleString()} ${ITEMS[SKILL_ACTIONS[job.actionId].outputs[0].itemId].name}`;
   return (
     <>
       <button

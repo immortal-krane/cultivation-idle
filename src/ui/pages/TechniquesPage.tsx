@@ -45,7 +45,9 @@ import { levelProgress } from '../../engine/xp';
 import { Bar, ElementTag, GradeTag, ModifierList, PageHeader, PageTabs } from '../components';
 import { usePageTab } from '../usePageTab';
 import { describeModifier, fmt, pct, pctDown } from '../format';
-import { damagePerSecondLine, techniqueEffects } from '../techniqueEffects';
+import { damagePerSecondLine, masteryRateLine, techniqueEffects } from '../techniqueEffects';
+import { atUnity } from '../../engine/systems/daoAbilities';
+import { masteryStep } from '../../engine/systems/disciplines';
 import { useGame } from '../useGame';
 import { DaoFightPreview } from './DaoFightPreview'; // the Foundations audit, 8 Dec 2026
 import { PageGlyph } from '../art/Art';
@@ -729,6 +731,8 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
   const fam = family && FAMILIES[family.family];
   const carried = learned ? carriedFrom(s.techniqueMastery, t.id) : null;
   const next = MASTERY_TIERS[tier + 1];
+  // The same step a cast adds in the fight (systems/combat.ts).
+  const rate = learned && techniqueReached(s, t) ? masteryRateLine(t, uses, tier, masteryStep(s, t.id, atUnity(s, 'calligraphy') ? 2 : 1)) : null;
   const onBelt = s.player.loadout.includes(t.id);
   const beltFull = !s.player.loadout.includes(null);
 
@@ -783,6 +787,7 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
             <span className="faint">{tier > 0 && `effect ${pct(masteryEffectMult(tier) - 1)} · `}{fmt(Math.floor(uses))} {Math.floor(uses) === 1 ? 'cast' : 'casts'}</span>
           </div>
           {next && <Bar kind="violet" value={uses - MASTERY_TIERS[tier].uses} max={next.uses - MASTERY_TIERS[tier].uses} />}
+          {rate && <div className="faint text-xs">{rate}</div>}
           <ArtMoments t={t} tier={tier} />
           <FormLine t={t} />
           <SlipButton t={t} />

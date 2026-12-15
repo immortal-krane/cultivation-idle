@@ -62,6 +62,8 @@ describe('Willowmere keeps everything it had (inventory taken before the rebuild
     expect(site.secrets.map((s) => s.id).sort()).toEqual(['willowCairn', 'willowChest', 'willowUrn']);
     expect(site.grounds.map((g) => g.id).sort()).toEqual(['floodedPaddies', 'willowWeir']);
     expect(site.spots).toHaveLength(24);
+    // The two beside the banks raised for the houses on the water (site.ts, layDryWay): a steeper bank pushed them aside.
+    for (const [i, x, z] of [[2, 115.44, 7.21], [11, 59.31, -70.72]]) expect(Math.hypot(site.spots[i].x - x, site.spots[i].z - z), `spot ${i}`).toBeLessThan(0.02);
   });
 
   it('keeps every keeper and villager', () => {

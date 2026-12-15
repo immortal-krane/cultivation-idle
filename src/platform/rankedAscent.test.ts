@@ -3,8 +3,9 @@ import { wallClock } from '../engine/clock';
 import { localDateKey } from '../engine/systems/time';
 import { Game } from '../engine/game';
 import { forPlayer, newRankedCharacter, replaySegment, segmentBlocker, type RankedSegment } from '../engine/rankedAscent';
-import { deserialize } from '../engine/save';
-import { RankedPlay, RETRY_FAILED_MS, SEGMENT_EVERY_MS, SEGMENT_MAX_MS, type RankedSend } from './rankedAscent';
+import { deserialize, serialize } from '../engine/save';
+import { mergePreview } from '../engine/systems/gearForge';
+import { RankedPlay, RETRY_FAILED_MS, SEGMENT_EVERY_MS, SEGMENT_MAX_MS, setOnSeasonBoard, type RankedSend } from './rankedAscent';
 
 // Ranked Ascent, step 3: the page plays a season character and the server's replay decides. The
 // "server" here is the same core the Edge Function runs (engine/rankedAscent.ts), with its own clock.
@@ -27,7 +28,7 @@ function fakeServer(seed: number, serverNow: () => number) {
     store.full = r.json;
     store.revision++;
     store.lastAt = seg.endAt;
-    const answer = { revision: store.revision, lastAt: seg.endAt, state: forPlayer(r.json), matched: r.matched, refused: r.refused };
+    const answer = { revision: store.revision, lastAt: seg.endAt, state: forPlayer(r.json), matched: r.matched, refused: r.refused, tribulation: r.tribulation };
     store.seen.set(seg.id, answer);
     return { status: 200, answer: { ...answer, now: serverNow() } };
   };
@@ -174,6 +175,71 @@ describe('playing a ranked season character', () => {
     expect(server - START).toBeLessThan(10_000);
     play.tick();
     expect(play.status.verdict).toBe(false);
+  });
+
+  it('a gamble shows nothing until the server has rolled it, and a second press waits for the first', async () => {
+    let server = START;
+    const s = fakeServer(8, () => server);
+    // A weapon pair to merge, the same on the page and the server.
+    const ready = (json: string) => {
+      const st = deserialize(json);
+      st.bank.iron_sword = 8;
+      st.spiritStones = 1e9;
+      const p = mergePreview(st, 'iron_sword')!;
+      st.bank[p.catalyst] = 100;
+      return serialize(st);
+    };
+    s.store.full = ready(s.store.full);
+    const game = new Game(deserialize(ready(s.player)), 'ranked-test');
+    play = new RankedPlay(game, 'season-1', { revision: 0, lastAt: START, now: server }, s.send, () => server);
+    server += 2_000;
+    expect(game.mergeWeapons('iron_sword')).toBeNull();
+    expect(game.mergeWeapons('iron_sword')).toBeNull();
+    // Nothing is spent or won on the page's own dice.
+    expect(game.state.bank.iron_sword).toBe(8);
+    play.tick();
+    expect(play.status.verdict).toBe(true);
+    for (let i = 0; i < 10 && s.store.revision === 0; i++) {
+      server += 250;
+      play.tick();
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    expect(s.store.revision).toBe(1);
+    // One merge, the server's, and its Chronicle line.
+    expect(game.state.bank.iron_sword).toBe(6);
+    expect(game.state.log.some((l) => /The merge (holds|fails)/.test(l.text))).toBe(true);
+    // Answered, it can be pressed again.
+    game.mergeWeapons('iron_sword');
+    server += 2_000;
+    await play.flush();
+    expect(game.state.bank.iron_sword).toBe(4);
+  });
+
+  it('shows the storm the server rolled', async () => {
+    let server = START;
+    const s = fakeServer(8, () => server);
+    const storm = { success: true } as unknown as NonNullable<Game['tribulationReport']>;
+    const game = new Game(deserialize(s.player), 'ranked-test');
+    const send: RankedSend = async (b) => {
+      const r = await s.send(b);
+      return { ...r, answer: { ...r.answer, tribulation: storm } };
+    };
+    play = new RankedPlay(game, 'season-1', { revision: 0, lastAt: START, now: server }, send, () => server);
+    server += 5_000;
+    await play.flush();
+    expect(game.tribulationReport).toBe(storm);
+  });
+
+  it('leaves the season board and comes back, as the server answers', async () => {
+    const asked: unknown[] = [];
+    const send: RankedSend = async (b) => {
+      asked.push(b);
+      return { status: 200, answer: { hidden: !b.on } };
+    };
+    expect(await setOnSeasonBoard('season-1', false, send)).toBe(false);
+    expect(await setOnSeasonBoard('season-1', true, send)).toBe(true);
+    expect(asked[0]).toEqual({ action: 'board', season: 'season-1', on: false });
+    await expect(setOnSeasonBoard('season-1', true, async () => ({ status: 400, answer: { error: 'No such action.' } }))).rejects.toThrow();
   });
 
   it('a segment a moment ahead of the server’s clock is sent again, not thrown away', async () => {

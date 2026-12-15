@@ -173,11 +173,22 @@ export function removeGoal(state: GameState, index: number): void {
   if (index >= 0 && index < state.goals.length) state.goals.splice(index, 1);
 }
 
-/** How many you hold toward a goal: every grade of the item counts. */
+/** What each item is a grade of, itself when it is plain. An id never changes what it is made from. */
+const BASE_OF = new Map<string, string>();
+function baseOf(id: string): string {
+  let base = BASE_OF.get(id);
+  if (base === undefined) BASE_OF.set(id, (base = ITEMS[id]?.baseId ?? id));
+  return base;
+}
+
+/**
+ * How many you hold toward a goal: every grade of the item counts. Every recipe card asks on every
+ * refresh, over a ring that can hold thousands of kinds, so it goes through the ring once and lightly.
+ */
 export function goalHave(state: GameState, itemId: string): number {
-  return Object.keys(state.bank)
-    .filter((id) => id === itemId || ITEMS[id]?.baseId === itemId)
-    .reduce((sum, id) => sum + itemCount(state, id), 0);
+  let sum = 0;
+  for (const id in state.bank) if (id === itemId || baseOf(id) === itemId) sum += itemCount(state, id);
+  return sum;
 }
 
 // ── Favourites (roadmap stage 40, Haru: "favoriting item so it stay on top") ─────────────────────

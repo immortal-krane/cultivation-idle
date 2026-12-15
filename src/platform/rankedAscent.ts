@@ -12,6 +12,7 @@ import { setClock, setSeasonDays } from '../engine/clock';
 import { hashState, RANKED_AWAY_MS, RANKED_MAX_COMMANDS, type RankedChoice, type RankedSegment } from '../engine/rankedAscent';
 import { recordCommands, type Recorder } from '../engine/rankedRecorder';
 import { deserialize } from '../engine/save';
+import type { TribulationReport } from '../engine/systems/tribulation';
 import { supabase } from './supabase';
 
 /** How often a segment goes while playing. Short, so each replay stays well inside the server's time limit. */
@@ -40,6 +41,10 @@ export interface RankedAnswer {
   state?: string;
   matched?: boolean;
   refused?: { index: number; why: string }[];
+  /** The storm of a breakthrough the server rolled, to be shown now. */
+  tribulation?: TribulationReport | null;
+  /** Whether this cultivator is off the season board by the player's own choice. */
+  hidden?: boolean;
   error?: string;
 }
 export type RankedSend = (body: Record<string, unknown>) => Promise<{ status: number; answer: RankedAnswer }>;
@@ -144,6 +149,27 @@ export async function hasRankedCharacter(season: string): Promise<boolean> {
   const { data, error } = await supabase.from('ranked_characters').select('revision').eq('season', season).maybeSingle();
   if (error) throw new Error(error.message);
   return Boolean(data);
+}
+
+/** Whether your cultivator stands on the season board: a row taken off it is not readable (RLS). */
+export async function onSeasonBoard(season: string): Promise<boolean> {
+  if (!supabase) return false;
+  const { data: who } = await supabase.auth.getSession();
+  const id = who.session?.user.id;
+  if (!id) return false;
+  const { data, error } = await supabase.from('ranked_ascent').select('revision').eq('season', season).eq('user_id', id).maybeSingle();
+  if (error) throw new Error(error.message);
+  return Boolean(data);
+}
+
+/**
+ * Leave the season board, or come back to it. The character and its play are kept either way, and the
+ * server goes on checking it. Answers whether the cultivator is on the board now.
+ */
+export async function setOnSeasonBoard(season: string, on: boolean, send: RankedSend = sendToServer): Promise<boolean> {
+  const { status, answer } = await send({ action: 'board', season, on });
+  if (status !== 200 || typeof answer.hidden !== 'boolean') throw new Error(answer.error ?? 'The server could not change it.');
+  return !answer.hidden;
 }
 
 /** A season character's start: its state as the server last stored it, and the server's now. */
@@ -339,11 +365,14 @@ export class RankedPlay {
   private adopt(answer: RankedAnswer): void {
     this.revision = answer.revision!;
     this.lastAt = answer.lastAt ?? this.lastAt;
+    this.recorder.answered();
     // Quietly: these are notes already waiting, played again on the server's state, not new ones.
     this.recorder.quietly(() => {
       this.game.replaceState(deserialize(answer.state!));
       const proto = Game.prototype as unknown as Record<string, (...a: unknown[]) => unknown>;
       for (const cmd of this.recorder.waiting()) {
+        // A gamble pressed since: still the server's to roll.
+        if (this.recorder.isHeld(cmd)) continue;
         try {
           proto[cmd.op].apply(this.game, cmd.args);
         } catch {
@@ -351,6 +380,10 @@ export class RankedPlay {
         }
       }
       this.game.update(this.clock());
+      if (answer.tribulation) {
+        this.game.tribulationReport = answer.tribulation;
+        this.game.emit();
+      }
     });
   }
 

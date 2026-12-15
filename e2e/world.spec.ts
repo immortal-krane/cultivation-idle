@@ -138,7 +138,11 @@ test.describe('the world', () => {
       });
       // 16 towns and 6 sects (a seal and a name each), the 3 great names of the land, the road up and
       // the Ghost Gate down.
-      await expect.poll(async () => (await measure()).marks, { message: 'the marks were not found, so this proves nothing' }).toBe(16 * 2 + 6 * 2 + 3 + 2);
+      // A phone's map can close in a moment after it was found whole, which adds the small names: press again.
+      await expect.poll(async () => {
+        if (await whole.count()) await whole.click({ timeout: 1000 }).catch(() => {});
+        return (await measure()).marks;
+      }, { message: 'the marks were not found, so this proves nothing' }).toBe(16 * 2 + 6 * 2 + 3 + 2);
       await expect.poll(async () => (await measure()).clash, { message: `marks covering each other at ${width}px`, timeout: 3000 }).toEqual([]);
       await expect.poll(async () => (await measure()).off, { message: `marks off the edge of the map, or under its corner buttons, at ${width}px`, timeout: 3000 }).toEqual([]);
     }
@@ -445,7 +449,12 @@ test.describe('the seal stamped when a tide begins', () => {
     await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1_500);
     await toWorld(page);
     const stamp = page.getByRole('button', { name: new RegExp(TIDE_TURN_LINE) });
-    await expect(stamp).toBeVisible();
+    // The World is a download of its own (ui/lazyPart.tsx), and React holds it back a moment by the clock
+    // stopped here: let time on in small steps until it is drawn. The six seconds start only then.
+    await expect(async () => {
+      await page.clock.runFor(100);
+      await expect(stamp).toBeVisible({ timeout: 250 });
+    }).toPass({ timeout: 15_000 });
     await expect(stamp.locator('.text-sm'), 'a line for each of the two tides').toHaveCount(2);
     return stamp;
   }

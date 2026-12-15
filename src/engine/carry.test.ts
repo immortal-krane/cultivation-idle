@@ -9,7 +9,7 @@ import { newSimGame } from './balance/sim';
 import type { Game } from './game';
 import { commandBlocker } from './rankedAscent';
 import { serialize, upgradeRaw } from './save';
-import type { PersonalDiscipleState } from './state';
+import { SAVE_VERSION, type PersonalDiscipleState } from './state';
 import { carryChoose, nextCarry } from './systems/carry';
 import { addItem, itemCount } from './systems/inventory';
 import { runTribulation, stormSetup, TALISMAN_ID } from './systems/tribulation';
@@ -101,7 +101,7 @@ describe('engraving the carried perks', () => {
     raw.version = 165;
     raw.legacy.carry = { life: { bosses: [], heaven: { realms: [1, 2] } }, picks: {}, active: {} };
     const up = upgradeRaw(raw);
-    expect(up.version).toBe(166);
+    expect(up.version).toBe(SAVE_VERSION);
     expect(up.legacy.carry?.life.heaven).toBeUndefined();
     expect(up.legacy.carry?.life.bosses).toEqual([]);
   });

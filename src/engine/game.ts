@@ -137,7 +137,7 @@ import { attemptTrial as attemptSupremeTrialStep, beltSupremeArt, type TrialResu
 import { chooseVessel, holdOre, hurryEmbers, inscribe, pullRoots, reforgeVessel, rehearse, sendSwarm, setDragonForBosses, setPackmate, setPearlsForStorms, takeRoot, type SwarmPart } from './systems/races';
 import { plotCount as racePlotCount } from './systems/farming';
 import { artFitsPath, comprehendSixPaths } from './systems/sixPaths';
-import { bulkStop, splitPill, eatUntilFull, equipItem, itemCount, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
+import { bulkStop, comprehendAllScrolls, splitPill, eatUntilFull, equipItem, itemCount, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
 import { ALL_PARTS, addGoal, deleteGearSet, removeGoal, saveGearSet, setGearSetPart, setMissing, setWorn, snapshotSet } from './systems/presets';
 import type { FireMode } from '../data/crafting';
 import type { ToolKind } from '../data/types';
@@ -224,7 +224,7 @@ import { chooseSupreme, forgeGear, quickenTime, raiseSupreme, rewritePhysique, r
 import type { RaceId } from '../data/races';
 import { borrowShape, drawFromWell, faceChaosStorm, receiveTribute, rewritePrinciples, type Tribute } from './systems/beyondOrigin';
 import type { GiftKind } from '../data/gifts';
-import { buyTown, contestTown, decideOnChild, rentTown, foundClan, giveToChild, moveSeat, nameChild, sendCaravan, setChildDuty, spendTimeWithChild, teachChild, tickClan } from './systems/clan';
+import { buyTown, contestTown, decideOnChild, rentTown, foundClan, giveToChild, moveSeat, nameChild, sendCaravan, setCaravanAgain, setChildDuty, spendTimeWithChild, teachChild, tickClan } from './systems/clan';
 import type { CaravanSize, ChildDuty } from '../data/clan';
 import { sendToGathering, type GatheringResult } from './systems/discipleGathering';
 import { bankFavour, callFavourOf, chooseOwnNature, setHeld, type FavourKind } from './systems/natures';
@@ -258,7 +258,7 @@ import {
   tickOwnSect,
   upgradeHall,
 } from './systems/ownSect';
-import { deletePuppetLayout, fillEmptyWorkers, installWorker, loadPuppetLayout, removeWorker, savePuppetLayout, setCombatPuppet, setApprentice as setApprenticeSys, setWorkerAction, tickPuppets } from './systems/puppets';
+import { deletePuppetLayout, fillEmptyWorkers, installWorker, loadPuppetLayout, recallWorkers, removeWorker, savePuppetLayout, setCombatPuppet, setApprentice as setApprenticeSys, setWorkerAction, tickPuppets } from './systems/puppets';
 import {
   attune,
   devour,
@@ -1976,7 +1976,7 @@ export class Game implements GameContext {
    * already done). A hunt is the kills still owed; a gathering or a delivery is the work that makes
    * what is still short (Kit, 2026-12-05); a dungeon is the clears still owed (Kit, 2026-12-06).
    */
-  missionJob(uid: number): { kind: 'fight'; regionId: string; monsterId: string; qty: number } | { kind: 'craft'; actionId: string; qty: number } | { kind: 'dungeon'; dungeonId: string; qty: number } | null {
+  missionJob(uid: number): { kind: 'fight'; regionId: string; monsterId: string; qty: number } | { kind: 'craft'; actionId: string; qty: number; make: number } | { kind: 'dungeon'; dungeonId: string; qty: number } | null {
     const s = this.state;
     const m = s.sect.missions.find((x) => x.uid === uid);
     if (!m || missionAwaitsAcceptance(m)) return null;
@@ -1989,7 +1989,9 @@ export class Game implements GameContext {
     if (m.type === 'gather' || m.type === 'deliver') {
       const action = Object.values(SKILL_ACTIONS).find((a) => a.outputs[0]?.itemId === m.target);
       if (!action) return null;
-      return { kind: 'craft', actionId: action.id, qty: Math.ceil(left / Math.max(1, action.outputs[0].qty ?? 1)) };
+      // Make what is still short (players, 2026-12-14): a double haul counts, a ruined batch is made up.
+      // `qty` is the runs that is expected to take.
+      return { kind: 'craft', actionId: action.id, qty: Math.ceil(left / Math.max(1, action.outputs[0].qty ?? 1)), make: left };
     }
     if (m.type === 'dungeon') return DUNGEON_BY_ID[m.target] ? { kind: 'dungeon', dungeonId: m.target, qty: left } : null;
     return null;
@@ -2001,7 +2003,7 @@ export class Game implements GameContext {
     if (!job) return 0;
     if (job.kind === 'fight') return this.queueFight(job.regionId, job.monsterId, job.qty) ? 1 : 0;
     if (job.kind === 'dungeon') return this.queueDungeon(job.dungeonId, job.qty) ? 1 : 0;
-    return this.queueBatchPlan(job.actionId, job.qty);
+    return this.queueBatchPlan(job.actionId, job.qty, { make: job.make });
   }
 
   abandonMission(uid: number): void {
@@ -4453,6 +4455,11 @@ export class Game implements GameContext {
     this.commit();
   }
 
+  /** Every worker puppet back to the ring. */
+  recallWorkers(): void {
+    if (recallWorkers(this)) this.commit();
+  }
+
   setWorkerAction(slot: number, actionId: string | null): void {
     setWorkerAction(this, slot, actionId);
     this.commit();
@@ -4841,8 +4848,13 @@ export class Game implements GameContext {
     return this.did(moveSeat(this, townId));
   }
 
-  sendCaravan(townId: string, size: CaravanSize, escortUid: number | null): boolean {
-    return this.did(sendCaravan(this, townId, size, escortUid));
+  sendCaravan(townId: string, size: CaravanSize, escortUid: number | null, again = false): boolean {
+    return this.did(sendCaravan(this, townId, size, escortUid, again === true));
+  }
+
+  /** Whether a caravan on the road sets out again when it comes home (systems/clan.ts). */
+  setCaravanAgain(id: number, on: boolean): boolean {
+    return this.did(setCaravanAgain(this, id, on));
   }
 
   marchOnLowerRealm(): CampaignResult | null {
@@ -5032,6 +5044,11 @@ export class Game implements GameContext {
   readManual(itemId: string): void {
     readManual(this, itemId);
     this.commit();
+  }
+
+  /** Every unread scroll in the ring, read at once. */
+  comprehendAllScrolls(): void {
+    if (comprehendAllScrolls(this)) this.commit();
   }
 
   /** Switching your main method costs a portion of current stage progress. */

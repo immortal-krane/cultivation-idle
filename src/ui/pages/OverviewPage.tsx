@@ -30,6 +30,7 @@ import { storyLeads } from '../../engine/systems/story';
 import { RealmEmblem } from '../art/Art';
 import { activityLabel, attention } from '../attention';
 import { Bar, PageHeader } from '../components';
+import { headerArt } from '../art/gameArt';
 import { duration, fmt } from '../format';
 // The Foundations audit, 8 Dec 2026: the starving Gu named, with the time it has.
 import { guWaitingText } from '../../engine/systems/foundationsClarity';
@@ -134,6 +135,7 @@ function waitingList(game: ReturnType<typeof useGame>): Waiting[] {
   add(wants.lineage, 'lineage', 'Your master or a disciple has something for you', 'lineage');
   add(wants.eggs, 'eggs', 'An egg waits, and an incubator stands empty', 'skill:beastTaming');
   add(wants.treasures, 'treasures', 'A treasure waits to be subdued', 'treasures');
+  add(wants.meridians, 'meridians', 'A Heavenly Gate is ready to be breached', 'meridians');
   add(wants.ownSect, 'ownSect', 'Your own sect has something waiting', 'ownSect');
   add(openRealms > 0, 'realms', `${openRealms} secret ${openRealms === 1 ? 'realm is' : 'realms are'} open to you now`, 'combat', 'events-realms');
   add(wants.sect, 'sect', 'A sect mission is done: claim its reward', 'sect');
@@ -185,6 +187,7 @@ export function OverviewPage({ onMeetRaid }: { onMeetRaid: () => void }) {
   return (
     <div className="overview-page">
       <PageHeader
+        fallbackArt={headerArt('cultivation')}
         icon={<RealmEmblem realm={p.realm} size={40} />}
         title="Overview"
         subtitle={

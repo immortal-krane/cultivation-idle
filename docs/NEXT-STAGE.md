@@ -17,7 +17,7 @@ larger Mortal World, the Upper Lands and the World Below walks. The website keep
 | --- | --- | --- |
 | The first seconds of the walk. The scroll now covers them until the town is drawn; short hitches remain | [PERFORMANCE-PLAN.md](PERFORMANCE-PLAN.md) (a proposal), [PERF_AUDIT.md](PERF_AUDIT.md) | Start with its part 1, measuring. |
 | Smoother 3D edges | [AUDIT_2026-12-03.md](AUDIT_2026-12-03.md) section 4 | A cheap pass after drawing. One attempt washed the colours out and was removed; try again with the colour space handled first. |
-| The sixteen lands checked for broken things: what you cannot walk through, what stands in the wrong place | [LANDS-AUDIT-PLAN.md](LANDS-AUDIT-PLAN.md) (a proposal) | The owner says when. |
+| The sixteen lands checked for broken things: what you cannot walk through, what stands in the wrong place | [LANDS-FIX-PLAN.md](LANDS-FIX-PLAN.md) (checked; flooded buildings, invisible walls, blocked ways, floating pieces and walk-through all fixed, trees and big rocks solid, the view at town gates clear, and what the audit missed; the owner's walk is left) | The owner says when. |
 | New buildings, props and people | [NEW-BUILDINGS-PLACEMENT.md](NEW-BUILDINGS-PLACEMENT.md), [PROPS-PLACEMENT.md](PROPS-PLACEMENT.md), `art/NEW-MODEL-PROMPTS.txt` (51 reference pictures) | Pictures first (the owner's), then models. |
 | Allies fighting beside you in the walk (players, 11-17) | none yet | Your beasts and disciples walk with you and count in every fight, but do not swing. Not asked for again since. |
 

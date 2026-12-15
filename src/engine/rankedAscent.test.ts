@@ -3,7 +3,7 @@ import { deserialize, serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
 import { SEASON_CLOSED_CARRY } from '../data/rankedStart';
 import { perkBuyCheck } from './systems/legacy';
-import { awayStep, commandBlocker, forPlayer, RANKED_AWAY_CHUNK_MS, newRankedCharacter, replaySegment, segmentBlocker, segmentShapeBlocker, type RankedSegment } from './rankedAscent';
+import { awayStep, commandBlocker, forPlayer, RANKED_AWAY_CHUNK_MS, newRankedCharacter, replaySegment, SEASON_CLOSED, segmentBlocker, segmentShapeBlocker, type RankedSegment } from './rankedAscent';
 
 // Ranked Ascent (docs/VERIFIED-RANKING-PLAN.md, step 2): the server makes the character from its own
 // seed and accepts play only by replaying it. These cases are what the Edge Function relies on.
@@ -208,5 +208,33 @@ describe('a long time away', () => {
     expect(week.state.lastUpdate).toBe(START + 7 * 24 * HOUR);
     expect(week.pieces).toBe(day.pieces);
     expect(week.state.playSec).toBeCloseTo(day.state.playSec, -2);
+  }, 30_000); // Two long absences replayed: about five seconds on the laptop, the usual limit.
+});
+
+describe('season choices the screens offer (players, 2026-12-14)', () => {
+  it('takes trades, sect gifts, profile words and letting a past weapon rest', () => {
+    for (const op of ['tradeWithFriend', 'letEchoRest', 'pickBonusFriend', 'sendSectGift', 'setProfileStatus']) expect(commandBlocker({ at: 0, op, args: ['x'] }), op).toBeNull();
+    expect(commandBlocker({ at: 0, op: 'setBio', args: ['a'.repeat(900)] })).toBeNull();
+    expect(commandBlocker({ at: 0, op: 'setBio', args: ['a'.repeat(1001)] })).toBe('bad arguments');
+    // Still not another player's gift.
+    expect(commandBlocker({ at: 0, op: 'receiveGift', args: [] })).toMatch(/not allowed/);
+  });
+
+  it('never does on screen what the server will undo: the page refuses it instead', () => {
+    const screens = import.meta.glob(['../ui/**/*.tsx', '../ui/**/*.ts', '!../ui/**/*.test.*'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+    // The game's own workings, the other players' things the server hands over, and lives the season ends another way.
+    const notChoices = new Set([
+      'createCharacter', 'emit', 'log', 'mods', 'update', 'save', 'saveNow', 'exportSave', 'startCatchUp', 'settleAfterAway', 'dispose', 'replaceState',
+      'giftSent', 'receiveGift', 'payReceipts', 'earnHallReward', 'payHallGift', 'setRanked', 'reincarnate',
+    ]);
+    const undone = new Set<string>();
+    for (const code of Object.values(screens)) {
+      for (const [, op] of code.matchAll(/\bgame\??\.([a-z]\w*)\(/g)) {
+        const why = commandBlocker({ at: 0, op, args: [] });
+        if (why?.includes('not allowed') && !SEASON_CLOSED.has(op) && !notChoices.has(op)) undone.add(op);
+      }
+    }
+    expect(Object.keys(screens).length).toBeGreaterThan(50);
+    expect([...undone]).toEqual([]);
   });
 });

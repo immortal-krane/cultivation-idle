@@ -12,7 +12,7 @@ import {
   canStoreTide, currentPaces, MONUMENT_SWORD_REALM, monumentSwords, stewardOf, stewardShare, offeringFor, smallWorldKey, stepBlocker, stepProgress, stewardLedger, tendingPace,
   heldWholePace, tideLevel, worldDev, worldName, worldRule, worldStage,
 } from '../../engine/systems/worldGrowth';
-import { useSettings } from '../../platform/settings';
+import { updateSettings, useSettings } from '../../platform/settings';
 import type { WorldEntry } from '../../world3d/galaxy/catalogue';
 import { worldKind } from '../../world3d/galaxy/planet';
 import { canDrawGalaxy } from '../../world3d/galaxy/view';
@@ -36,7 +36,7 @@ const WorldPlanet = lazy(() => import('../../world3d/galaxy/WorldPlanet'));
 export function WorldGrowthPanel({ world }: { world: WorldEntry }) {
   const game = useGame();
   const s = game.state;
-  const { lightWalk, reducedMotion } = useSettings();
+  const { lightWalk, reducedMotion, planetHidden } = useSettings();
   const key = world.daoId ?? smallWorldKey(world.small ?? 0);
   const region = world.region;
   const stage = worldStage(s, key);
@@ -53,10 +53,16 @@ export function WorldGrowthPanel({ world }: { world: WorldEntry }) {
 
   return (
     <div className="col" style={{ gap: 8 }}>
-      {canDrawGalaxy() && (
+      {canDrawGalaxy() && !planetHidden && (
         <Suspense fallback={<div className="galaxy-planet galaxy-waiting">The world turns toward you…</div>}>
           <WorldPlanet world={world} stage={stage} light={lightWalk} still={reducedMotion} />
         </Suspense>
+      )}
+      {/* Kept on this device, like the galaxy's "List only": a slower laptop need not draw it. */}
+      {canDrawGalaxy() && (
+        <button type="button" className="small" style={{ alignSelf: 'flex-start' }} onClick={() => updateSettings({ planetHidden: !planetHidden })}>
+          {planetHidden ? 'Show the planet' : 'Hide the planet'}
+        </button>
       )}
       <span className="text-sm muted">{WORLD_KIND_NAMES[worldKind(world)]}.</span>
 

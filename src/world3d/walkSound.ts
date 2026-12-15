@@ -26,7 +26,7 @@ export function surfaceAt(site: Site, x: number, z: number): Surface {
     const s = Math.sin(d.rot);
     const lx = (x - d.x) * c - (z - d.z) * s;
     const lz = (x - d.x) * s + (z - d.z) * c;
-    if (Math.abs(lx) <= d.hw && Math.abs(lz) <= d.hd) return 'wood';
+    if (Math.abs(lx) <= d.hw && Math.abs(lz) <= d.hd) return d.stone ? 'concrete' : 'wood';
   }
   if (site.town && Math.hypot(x, z) < TOWN_RADIUS[site.town.tier]) return 'concrete';
   if (site.regionId === OWN_SECT_REGION && Math.hypot(x, z) < HOME_RADIUS) return 'concrete';

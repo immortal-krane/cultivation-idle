@@ -90,6 +90,8 @@ test('each seclusion term has its own press, and its question names the same ter
   });
   await go(page, 'Seclusion');
   const presses = page.getByRole('button', { name: /^Enter seclusion for / });
+  // The page is a download of its own (ui/lazyPart.tsx): wait for it before counting.
+  await expect(presses.first()).toBeVisible({ timeout: 30_000 });
   const n = await presses.count();
   expect(n).toBeGreaterThan(0);
   const names = await presses.allInnerTexts();

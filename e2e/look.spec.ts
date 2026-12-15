@@ -33,6 +33,25 @@ test.describe('the look of a walk', () => {
   }
 });
 
+// The mirrored water is out of the ink's depth pass, so the ink drew black lines round legs under it
+// (lands audit, stage 7). Whichever water is drawn, something at its level is there for the ink.
+test('the ink sees the top of the water, and draws no outlines under it', async ({ page }) => {
+  await openWorld(page, 'azureFoothills');
+  await walk(page, /.+/);
+  type Mesh = { isMesh?: boolean; layers: { mask: number }; position: { y: number }; rotation: { x: number }; geometry: { type: string; parameters: { width: number } } };
+  const seen = () =>
+    page.evaluate(() => {
+      const w = window as unknown as { __three: { scene: { traverse: (f: (o: Mesh) => void) => void } }; __walker: { site: { land: { waterLevel: number } } } };
+      const level = w.__walker.site.land.waterLevel;
+      let sheets = 0;
+      w.__three.scene.traverse((o) => {
+        if (o.isMesh && o.layers.mask & 1 && o.geometry.type === 'PlaneGeometry' && o.geometry.parameters.width > 300 && Math.abs(o.position.y - level) < 0.01 && Math.abs(o.rotation.x + Math.PI / 2) < 0.01) sheets++;
+      });
+      return sheets;
+    });
+  await expect.poll(seen).toBeGreaterThan(0);
+});
+
 // The camera and the trees (docs/SPEC.md ("The redesign")): in the jungle's close forest the camera used to end
 // up inside a crown, or behind a trunk. A tree between the camera and the figure now dissolves, and
 // comes back when the way is clear. The rule is src/world3d/clearView.test.ts; this is the real thing.

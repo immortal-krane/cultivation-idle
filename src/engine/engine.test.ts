@@ -37,7 +37,9 @@ import { actionsForSkill, SKILL_ACTIONS, SKILL_ORDER, SKILLS } from '../data/ski
 import { acupointCost, canForceAdvance, firstBlockedIndex, guideQi } from './systems/circulation';
 import { daoBreakthroughPreview, daoRealmBlocker, gainInsight } from './systems/dao';
 import { BREACH_MAX_CHANCE } from '../data/cycles';
-import { assaultSwitchLoss, attemptBreach, BREACH_PER_TRY, BREACH_TRY_CAP, breachChance, gateCost, gateDef, startAssault } from './systems/gates';
+import { assaultSwitchLoss, attemptBreach, BREACH_PER_TRY, BREACH_TRY_CAP, breachChance, breachReady, cancelAssault, gateCost, gateDef, startAssault } from './systems/gates';
+import { noteBreachFailed } from './systems/imprintDao';
+import { attention } from '../ui/attention';
 import { checkDifficulty, discoverOpportunity, luckCheckOdds } from './systems/opportunities';
 import { breakthroughChance, cultivationRate, foundationGradeFor, isAtBottleneck } from './systems/cultivation';
 import { damageReduction, elementMultiplier, hitChance, realmSuppression } from './systems/combat';
@@ -393,6 +395,34 @@ describe('meridians, gates, dao bottlenecks, opportunities & physiques', () => {
     }
     expect(game.state.gates.opened).toContain('weilu');
     expect(game.mods().stabilityPct).toBeGreaterThanOrEqual(15);
+  });
+
+  it('marks Meridians once a Gate is ready to be breached, and never tries it for you', () => {
+    const game = newGame();
+    atPeak(game, 1);
+    startAssault(game, 'weilu');
+    const cost = gateCost(gateDef('weilu')!);
+    game.state.gates.assault!.pressure = cost - 1;
+    expect(attention(game, 0).wants.meridians).toBe(false);
+    game.state.gates.assault!.pressure = cost;
+    expect(attention(game, 0).wants.meridians).toBe(true);
+    game.simulate(60, 1);
+    expect(game.state.gates.assault).toEqual({ target: 'weilu', pressure: cost });
+    cancelAssault(game);
+    expect(attention(game, 0).wants.meridians).toBe(false);
+  });
+
+  it('opens the breach to a try that asks no pressure (A Gate Worn Thin)', () => {
+    const game = newGame();
+    atPeak(game, 1);
+    startAssault(game, 'weilu');
+    expect(breachReady(game.state)).toBe(false);
+    game.state.legacy.perks.acupointEcho = 1;
+    noteBreachFailed(game.state, 'weilu', false);
+    noteBreachFailed(game.state, 'weilu', false);
+    expect(breachReady(game.state)).toBe(true);
+    expect(attemptBreach(game, [])).not.toBeNull();
+    expect(breachReady(game.state)).toBe(false);
   });
 
   it('each failed breach steadies the next, to a ceiling, until the gate opens (hentaiko)', () => {
@@ -1151,6 +1181,21 @@ describe('secret realms & world events', () => {
     const closed = realmSchedule(def, offset + def.openMinutes * 60_000 + 1);
     expect(closed.open).toBe(false);
     expect(closed.opensAt).toBe(offset + def.periodHours * HOUR);
+  });
+
+  it('the Ancient Immortal’s Cave opens twice a day for half as long, and still takes one entry a day', () => {
+    const def = SECRET_REALM_BY_ID.immortalCave;
+    const first = def.offsetHours * HOUR;
+    const second = first + 12 * HOUR;
+    for (const at of [first, second]) expect(realmSchedule(def, at + 60_000).open).toBe(true);
+    expect(realmSchedule(def, first + 90 * 60_000 + 1).open).toBe(false);
+    const game = strongAt(def.minRealm);
+    expect(enterSecretRealm(game, def.id, first + 60_000)).toBe(true);
+    // The number a 24 hour opening recorded, so a save from before reads the same.
+    expect(game.state.secretRealms.entered[def.id]).toBe(0);
+    game.state.secretRealms.run = null;
+    expect(enterSecretRealm(game, def.id, second + 60_000)).toBe(false);
+    expect(enterSecretRealm(game, def.id, first + 24 * HOUR + 12 * HOUR + 60_000)).toBe(true);
   });
 
   it('enforces the realm cap and one entry per opening', () => {

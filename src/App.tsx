@@ -12,11 +12,11 @@ import { highestDaoLevel } from './engine/systems/dao';
 import { skillLevel } from './engine/systems/skills';
 import { Bar, Modal } from './ui/components';
 import { LazyPageWait, QuickSearchShell } from './ui/LazyWait';
+import { lazyPart } from './ui/lazyPart';
+import { SessionSplash } from './ui/auth/Splash';
 import { AwayHeadline, AwayNote } from './ui/AwayHeadline';
 import { forgetAwayOpened, useAwayOpened } from './ui/awayOpened';
 import { duration, fmt, fmtInt, fmtBar } from './ui/format';
-import './ui/layout.css';
-import { AbodePage } from './ui/pages/AbodePage';
 import { PathGlyph, SkillGlyph, PageGlyph, RealmEmblem } from './ui/art/Art';
 import { BRAND_HAN, CHRONICLE_HAN, NAV_GROUP_HAN } from './ui/han';
 import { OpenGuideContext, PageKeyContext } from './ui/pageKey';
@@ -29,31 +29,12 @@ import { duelPower } from './engine/systems/power';
 import { playerDuelStats } from './engine/systems/rivals';
 import { GameFeedback } from './ui/fx/GameFeedback';
 import { useReminderSchedule } from './ui/useReminderSchedule';
-import { AchievementsPage } from './ui/pages/AchievementsPage';
-import { CodexPage } from './ui/pages/CodexPage';
-import { LegacyPage } from './ui/pages/LegacyPage';
-import { LegalPage } from './ui/pages/LegalPage';
-import { GuidePage } from './ui/pages/GuidePage';
-import { RebirthScreen } from './ui/pages/RebirthScreen';
-import { BankPage } from './ui/pages/BankPage';
-import { CharacterCreation } from './ui/pages/CharacterCreation';
-import { CharacterPage } from './ui/pages/CharacterPage';
-import { CombatPage } from './ui/pages/CombatPage';
 import { CultivationPage } from './ui/pages/CultivationPage';
-import { DaoPage } from './ui/pages/DaoPage';
-import { MeridiansPage } from './ui/pages/MeridiansPage';
-import { OpportunitiesPage } from './ui/pages/OpportunitiesPage';
-import { PhysiquePage } from './ui/pages/PhysiquePage';
-import { CompanionsPage } from './ui/pages/CompanionsPage';
 import { bondLevel, isDualCultivating } from './engine/systems/companions';
 import { EffectsButton } from './ui/EffectsButton';
 import { MAX_BOND_LEVEL } from './data/companions';
-import { SectPage } from './ui/pages/SectPage';
 import { currentSect } from './engine/systems/sect';
-import { SettingsPage } from './ui/pages/SettingsPage';
 import { ScreenEdge } from './ui/ScreenEdge';
-import { SkillPage } from './ui/pages/SkillPage';
-import { TechniquesPage } from './ui/pages/TechniquesPage';
 import { TimeWidget } from './ui/TimeWidget';
 import { QueueButton } from './ui/ActivityQueue';
 import { queuePaused } from './engine/systems/activityQueue';
@@ -80,20 +61,9 @@ import { currentBeat } from './engine/systems/story';
 import { usePlayStats } from './ui/usePlayStats';
 import { TribulationScene } from './ui/TribulationScene';
 import { useGame } from './ui/useGame';
-import { OwnSectPage } from './ui/pages/OwnSectPage';
-import { TreasuresPage } from './ui/pages/TreasuresPage';
 import { currentTerm, inSeclusion, seclusionProgress } from './engine/systems/seclusion';
-import { SeclusionPage } from './ui/pages/SeclusionPage';
-import { SoulPage } from './ui/pages/SoulPage';
-import { LineagePage } from './ui/pages/LineagePage';
-import { ClanPage } from './ui/pages/ClanPage';
-import { GuPage } from './ui/pages/GuPage';
 import { isTravelling, travelDaysLeft } from './engine/systems/map';
-import { WorldPage } from './ui/pages/WorldPage';
-import { MartialStagePage } from './ui/pages/MartialStagePage';
 import { MaskShut } from './ui/Renown';
-import { DaoistsPage } from './ui/pages/DaoistsPage';
-import { OverviewPage } from './ui/pages/OverviewPage';
 import { sceneArt } from './ui/art/gameArt';
 import { isUnlocked } from './engine/systems/tutorial';
 import { OpeningSequence, PageIntro, RevealModal } from './ui/Guidance';
@@ -150,9 +120,41 @@ function pageKey(p: Page): string {
 
 // Fetched the first time it is opened, not with the game.
 const QuickSearch = lazy(() => import('./ui/QuickSearch').then((m) => ({ default: m.QuickSearch })));
-// Its own download: it carries the names of the Three Thousand Daos, and few players ever reach it.
-const GalaxyPage = lazy(() => import('./ui/pages/GalaxyPage').then((m) => ({ default: m.GalaxyPage })));
-const UniversePage = lazy(() => import('./ui/pages/UniversePage').then((m) => ({ default: m.UniversePage })));
+// Every page but the one the game opens on is a download of its own, fetched ahead in quiet moments
+// in this order (ui/lazyPart.tsx). Its stylesheet goes in ui/styles.ts.
+const CharacterCreation = lazyPart(() => import('./ui/pages/CharacterCreation').then((m) => m.CharacterCreation));
+const AbodePage = lazyPart(() => import('./ui/pages/AbodePage').then((m) => m.AbodePage));
+const AchievementsPage = lazyPart(() => import('./ui/pages/AchievementsPage').then((m) => m.AchievementsPage));
+const CodexPage = lazyPart(() => import('./ui/pages/CodexPage').then((m) => m.CodexPage));
+const LegacyPage = lazyPart(() => import('./ui/pages/LegacyPage').then((m) => m.LegacyPage));
+const LegalPage = lazyPart(() => import('./ui/pages/LegalPage').then((m) => m.LegalPage));
+const GuidePage = lazyPart(() => import('./ui/pages/GuidePage').then((m) => m.GuidePage));
+const RebirthScreen = lazyPart(() => import('./ui/pages/RebirthScreen').then((m) => m.RebirthScreen));
+const BankPage = lazyPart(() => import('./ui/pages/BankPage').then((m) => m.BankPage));
+const CharacterPage = lazyPart(() => import('./ui/pages/CharacterPage').then((m) => m.CharacterPage));
+const CombatPage = lazyPart(() => import('./ui/pages/CombatPage').then((m) => m.CombatPage));
+const DaoPage = lazyPart(() => import('./ui/pages/DaoPage').then((m) => m.DaoPage));
+const MeridiansPage = lazyPart(() => import('./ui/pages/MeridiansPage').then((m) => m.MeridiansPage));
+const OpportunitiesPage = lazyPart(() => import('./ui/pages/OpportunitiesPage').then((m) => m.OpportunitiesPage));
+const PhysiquePage = lazyPart(() => import('./ui/pages/PhysiquePage').then((m) => m.PhysiquePage));
+const CompanionsPage = lazyPart(() => import('./ui/pages/CompanionsPage').then((m) => m.CompanionsPage));
+const SectPage = lazyPart(() => import('./ui/pages/SectPage').then((m) => m.SectPage));
+const SettingsPage = lazyPart(() => import('./ui/pages/SettingsPage').then((m) => m.SettingsPage));
+const SkillPage = lazyPart(() => import('./ui/pages/SkillPage').then((m) => m.SkillPage));
+const TechniquesPage = lazyPart(() => import('./ui/pages/TechniquesPage').then((m) => m.TechniquesPage));
+const OwnSectPage = lazyPart(() => import('./ui/pages/OwnSectPage').then((m) => m.OwnSectPage));
+const TreasuresPage = lazyPart(() => import('./ui/pages/TreasuresPage').then((m) => m.TreasuresPage));
+const SeclusionPage = lazyPart(() => import('./ui/pages/SeclusionPage').then((m) => m.SeclusionPage));
+const SoulPage = lazyPart(() => import('./ui/pages/SoulPage').then((m) => m.SoulPage));
+const LineagePage = lazyPart(() => import('./ui/pages/LineagePage').then((m) => m.LineagePage));
+const ClanPage = lazyPart(() => import('./ui/pages/ClanPage').then((m) => m.ClanPage));
+const GuPage = lazyPart(() => import('./ui/pages/GuPage').then((m) => m.GuPage));
+const WorldPage = lazyPart(() => import('./ui/pages/WorldPage').then((m) => m.WorldPage));
+const MartialStagePage = lazyPart(() => import('./ui/pages/MartialStagePage').then((m) => m.MartialStagePage));
+const DaoistsPage = lazyPart(() => import('./ui/pages/DaoistsPage').then((m) => m.DaoistsPage));
+const OverviewPage = lazyPart(() => import('./ui/pages/OverviewPage').then((m) => m.OverviewPage));
+const UniversePage = lazyPart(() => import('./ui/pages/UniversePage').then((m) => m.UniversePage));
+const GalaxyPage = lazyPart(() => import('./ui/pages/GalaxyPage').then((m) => m.GalaxyPage));
 
 export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   const game = useGame();
@@ -229,8 +231,9 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
     setLogOpen(false);
   });
 
-  if (game.state.legacy.ending) return <RebirthScreen />;
-  if (!game.state.created) return <CharacterCreation />;
+  if (game.state.legacy.ending || !game.state.created) {
+    return <Suspense fallback={<SessionSplash text="Sensing the flow of qi…" />}>{game.state.legacy.ending ? <RebirthScreen /> : <CharacterCreation />}</Suspense>;
+  }
 
   return (
     <GoContext.Provider value={go}>
@@ -465,7 +468,7 @@ function sidebarGroups(game: ReturnType<typeof useGame>, page: Page): NavGroupDe
         { page: { id: 'cultivation' }, icon: <PageGlyph name="cultivation" />, label: 'Qi Cultivation', active: action?.type === 'meditate', road: true },
         { page: { id: 'physique' }, icon: <PageGlyph name="physique" />, label: 'Body · Physique', active: action?.type === 'temper', road: true },
         { page: { id: 'soul' }, icon: <PageGlyph name="soul" />, label: 'Soul Cultivation', active: action?.type === 'nurtureSoul', road: true },
-        { page: { id: 'meridians' }, icon: <PageGlyph name="meridians" />, label: 'Meridians' },
+        { page: { id: 'meridians' }, icon: <PageGlyph name="meridians" />, label: 'Meridians', extra: dot(wants.meridians) },
         { page: { id: 'dao' }, icon: <PageGlyph name="dao" />, label: 'Dao', extra: highestDaoLevel(s), active: action?.type === 'contemplate' || action?.type === 'comprehendUnique' },
         { page: { id: 'galaxy' }, icon: <PageGlyph name="galaxy" />, label: 'The Three Thousand', active: action?.type === 'tendWorld', extra: dot(wants.galaxy) },
         { page: { id: 'gu' }, icon: <PageGlyph name="gu" />, label: 'Gu Cultivation', extra: dot(wants.gu) },
@@ -867,16 +870,8 @@ const PAGE_BODIES: Record<Page['id'], PageRender> = {
   soul: () => <SoulPage />,
   lineage: () => <LineagePage />,
   clan: () => <ClanPage />,
-  galaxy: () => (
-    <Suspense fallback={<LazyPageWait title="The Three Thousand" glyph="galaxy" />}>
-      <GalaxyPage />
-    </Suspense>
-  ),
-  universe: () => (
-    <Suspense fallback={<LazyPageWait title="The Universe" glyph="universe" />}>
-      <UniversePage />
-    </Suspense>
-  ),
+  galaxy: () => <GalaxyPage />,
+  universe: () => <UniversePage />,
   gu: () => <GuPage />,
   ownSect: (p, setPage) => (
     <MaskShut what="ownSect">
@@ -901,7 +896,17 @@ const PAGE_BODIES: Record<Page['id'], PageRender> = {
 };
 
 function PageBody({ page, setPage }: { page: Page; setPage: (p: Page) => void }) {
-  return <>{PAGE_BODIES[page.id](page, setPage)}</>;
+  return <Suspense fallback={<PageWait page={page} />}>{PAGE_BODIES[page.id](page, setPage)}</Suspense>;
+}
+
+/** A page still on its way, under the name and picture the sidebar gives it. */
+function PageWait({ page }: { page: Page }) {
+  const game = useGame();
+  const key = pageKey(page);
+  const entry = sidebarGroups(game, page)
+    .flatMap((g) => g.entries)
+    .find((e) => pageKey(e.page) === key);
+  return <LazyPageWait title={entry?.label ?? 'Overview'} icon={entry?.icon} />;
 }
 
 // ── The Chronicle ───────────────────────────────────────────────────────────────────────────────

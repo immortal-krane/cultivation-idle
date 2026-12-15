@@ -276,12 +276,11 @@ export function mergeAllPlan(state: GameState): MergeAllPlan {
     }
     const pairs = Math.floor(natalSpares(state, id) / 2);
     cores[p.catalyst] ??= itemCount(state, p.catalyst);
-    let times = 0;
-    while (times < pairs && stonesLeft >= p.stones && cores[p.catalyst] >= p.catalystQty) {
-      stonesLeft -= p.stones;
-      cores[p.catalyst] -= p.catalystQty;
-      times++;
-    }
+    // Worked out, not counted off one pair at a time: the forge asks on every refresh, and a stack of
+    // millions froze the page (2026-12-14).
+    const times = Math.max(0, Math.min(pairs, Math.floor(stonesLeft / p.stones), Math.floor(cores[p.catalyst] / p.catalystQty)));
+    stonesLeft -= times * p.stones;
+    cores[p.catalyst] -= times * p.catalystQty;
     if (!times) continue;
     plan.lines.push({ input: id, output: p.output, times, chance: p.chance, stones: p.stones, catalyst: p.catalyst, catalystQty: p.catalystQty });
     plan.merges += times;

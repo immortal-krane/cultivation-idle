@@ -46,8 +46,15 @@ export interface Herd {
   foes: Foe[];
   seed: number;
   nextUid: number;
-  /** Ground nothing walks onto: lava, a wall. Set by whoever knows the land; nothing, if unset. */
-  blocked?: (x: number, z: number) => boolean;
+  /** Ground nothing `r` metres round walks onto: lava, a wall, a tree. Set by whoever knows the land; nothing, if unset. */
+  blocked?: (x: number, z: number, r?: number) => boolean;
+}
+
+/** How tall a monster stands, in metres, and how much room it takes: by its realm, a king larger. */
+export function foeSize(monsterId: string, king: boolean): { height: number; radius: number } {
+  const realm = MONSTERS[monsterId]?.realm ?? 0;
+  const height = Math.min(4.2, 1.7 + realm * 0.5) * (king ? 1.6 : 1);
+  return { height, radius: height * 0.26 };
 }
 
 /** What happened this step that somebody else must act on. */
@@ -65,6 +72,8 @@ const FLEE_SPEED = 4.6;
 /** Past this from its ground's centre, or this far behind you, it gives up. */
 const LEASH = GROUND_RADIUS + 18;
 const LOSE_SIGHT = 26;
+/** Longer than any walk across its ground: past this it is caught on something, and goes elsewhere. */
+const GIVE_UP_SEC = 25;
 /** A swing lands on anybody still this near when it comes down. */
 export const LANDS_WITHIN = FOE_REACH + 0.4;
 
@@ -77,13 +86,13 @@ function rand(h: Herd): number {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 
-/** A point inside the ground, on ground that is not blocked (the centre, failing that). */
-function pointIn(h: Herd, r: number): { x: number; z: number } {
-  for (let i = 0; i < 30; i++) {
+/** A point inside the ground with room for a body this wide: further out if there is none near (the centre, failing that). */
+function pointIn(h: Herd, r: number, body: number): { x: number; z: number } {
+  for (let i = 0; i < 60; i++) {
     const a = rand(h) * Math.PI * 2;
-    const d = Math.sqrt(rand(h)) * r;
+    const d = Math.sqrt(rand(h)) * (i < 30 ? r : GROUND_RADIUS);
     const p = { x: h.x + Math.sin(a) * d, z: h.z + Math.cos(a) * d };
-    if (!h.blocked?.(p.x, p.z)) return p;
+    if (!h.blocked?.(p.x, p.z, body)) return p;
   }
   return { x: h.x, z: h.z };
 }
@@ -97,7 +106,9 @@ function spawn(h: Herd, king: boolean): Foe {
     let pick = rand(h) * weights.reduce((a, b) => a + b, 0);
     monsterId = list.find((_, i) => (pick -= weights[i]) < 0) ?? list[0];
   }
-  const at = king ? { x: h.x, z: h.z } : pointIn(h, GROUND_RADIUS * 0.8);
+  const body = foeSize(monsterId, king).radius;
+  // A king keeps to the heart of its ground, unless something stands there.
+  const at = king && !h.blocked?.(h.x, h.z, body) ? { x: h.x, z: h.z } : pointIn(h, king ? 4 : GROUND_RADIUS * 0.8, body);
   const maxHp = MONSTERS[monsterId]?.hp ?? 1;
   return { uid: h.nextUid++, monsterId, king, ...at, facing: rand(h) * Math.PI * 2, hp: maxHp, maxHp, mode: 'roam', timer: rand(h) * 2, goal: at, provoked: false };
 }
@@ -114,20 +125,33 @@ export function newHerd(ground: HuntingGroundDef, at: { x: number; z: number }, 
   return h;
 }
 
-/** A step towards (x, z); returns how far there is still to go, or 0 if the way is blocked. */
+/** Turns a creature tries, either way, to get round what it has walked into. */
+const ROUND = [0, 0.6, -0.6, 1.2, -1.2];
+
+/**
+ * A step towards (x, z), round a wall or a tree in the way; returns how far there is still to go, or
+ * 0 if there is no way on. One already standing in something (it was drawn in after it) walks out.
+ */
 function moveTo(h: Herd, f: Foe, x: number, z: number, speed: number, dt: number): number {
   const dx = x - f.x;
   const dz = z - f.z;
   const d = Math.hypot(dx, dz);
   if (d < 1e-6) return 0;
   const step = Math.min(d, speed * dt);
-  const nx = f.x + (dx / d) * step;
-  const nz = f.z + (dz / d) * step;
-  f.facing = Math.atan2(dx, dz);
-  if (h.blocked?.(nx, nz)) return 0;
-  f.x = nx;
-  f.z = nz;
-  return d - step;
+  const facing = Math.atan2(dx, dz);
+  f.facing = facing;
+  const r = h.blocked && foeSize(f.monsterId, f.king).radius;
+  const caught = h.blocked?.(f.x, f.z, r);
+  for (const turn of ROUND) {
+    const nx = f.x + Math.sin(facing + turn) * step;
+    const nz = f.z + Math.cos(facing + turn) * step;
+    if (!caught && h.blocked?.(nx, nz, r)) continue;
+    f.x = nx;
+    f.z = nz;
+    f.facing = facing + turn;
+    return Math.hypot(x - nx, z - nz);
+  }
+  return 0;
 }
 
 /** Wounded by you: it knows where you are now. */
@@ -151,6 +175,7 @@ export function calm(h: Herd): void {
   for (const f of h.foes) {
     if (f.mode === 'dead') continue;
     f.mode = 'home';
+    f.timer = 0;
     f.provoked = false;
   }
 }
@@ -188,8 +213,9 @@ export function tickHerd(h: Herd, dt: number, me: { x: number; z: number } | nul
           break;
         }
         if (f.timer > 0) break;
-        if (moveTo(h, f, f.goal.x, f.goal.z, ROAM_SPEED * speedK, dt) < 0.2) {
-          f.goal = f.king ? pointIn(h, 4) : pointIn(h, reach * 0.85);
+        // There, or going round and round something on the way.
+        if (moveTo(h, f, f.goal.x, f.goal.z, ROAM_SPEED * speedK, dt) < 0.2 || f.timer < -GIVE_UP_SEC) {
+          f.goal = pointIn(h, f.king ? 4 : reach * 0.85, foeSize(f.monsterId, f.king).radius);
           f.timer = 1 + rand(h) * 3;
         }
         break;
@@ -210,6 +236,7 @@ export function tickHerd(h: Herd, dt: number, me: { x: number; z: number } | nul
       case 'chase': {
         if (!me || toMe > LOSE_SIGHT || fromHome > LEASH) {
           f.mode = 'home';
+          f.timer = 0;
           break;
         }
         // Standing its ground a moment, roaring, having just seen you.
@@ -241,7 +268,7 @@ export function tickHerd(h: Herd, dt: number, me: { x: number; z: number } | nul
         // Going home, it heals, and forgets you.
         f.hp = f.maxHp;
         f.provoked = false;
-        if (moveTo(h, f, h.x, h.z, CHASE_SPEED * speedK, dt) < 3) {
+        if (moveTo(h, f, h.x, h.z, CHASE_SPEED * speedK, dt) < 3 || f.timer < -GIVE_UP_SEC) {
           f.mode = 'roam';
           f.goal = { x: f.x, z: f.z };
           f.timer = 1;
