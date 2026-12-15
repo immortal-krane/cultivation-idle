@@ -275,10 +275,55 @@ namespace AscendantDao.EditorTools
                     var v = (i % 2 == 0) == s.red ? cream : red;
                     rs.AddRange(PropMeshes(go.transform, v, at(i / (float)(count + 1)) + Vector3.down * 0.02f));
                 }
+                // One model a string, a part a material: a dozen draws become three, and it looks the same.
+                var joined = Join(go.transform, rs, "Lantern string " + a + " " + b + " " + n);
                 var g = go.AddComponent<LODGroup>();
-                g.SetLODs(new[] { new LOD(0.012f, rs.ToArray()) });
+                g.SetLODs(new[] { new LOD(0.012f, new[] { joined }) });
                 g.RecalculateBounds();
             }
+        }
+
+        /// <summary>Joins `rs` (all under `parent`) into one renderer with a part for each material, and removes them.</summary>
+        static Renderer Join(Transform parent, List<Renderer> rs, string name)
+        {
+            var byMat = new List<Material>(); var parts = new List<List<CombineInstance>>();
+            var toLocal = parent.worldToLocalMatrix;
+            foreach (var r in rs)
+            {
+                var mesh = r.GetComponent<MeshFilter>().sharedMesh; var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length && i < mesh.subMeshCount; i++)
+                {
+                    int k = byMat.IndexOf(mats[i]);
+                    if (k < 0) { byMat.Add(mats[i]); parts.Add(new List<CombineInstance>()); k = byMat.Count - 1; }
+                    parts[k].Add(new CombineInstance { mesh = mesh, subMeshIndex = i, transform = toLocal * r.localToWorldMatrix });
+                }
+            }
+            var each = new List<CombineInstance>();
+            foreach (var list in parts)
+            {
+                var m = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                m.CombineMeshes(list.ToArray(), true, true);
+                each.Add(new CombineInstance { mesh = m, transform = Matrix4x4.identity });
+            }
+            int verts = 0; foreach (var c in each) verts += c.mesh.vertexCount;
+            // The index size is set before joining: setting it after would merge the parts into one.
+            var all = new Mesh { name = name, indexFormat = verts < 65000 ? UnityEngine.Rendering.IndexFormat.UInt16 : UnityEngine.Rendering.IndexFormat.UInt32 };
+            all.CombineMeshes(each.ToArray(), false, true);
+            all.RecalculateBounds();
+            foreach (var c in each) Object.DestroyImmediate(c.mesh);
+            // Meshes made for this tile alone (the rope) go with their renderers; the kit's own stay.
+            foreach (var r in rs)
+            {
+                var path = UnityEditor.AssetDatabase.GetAssetPath(r.GetComponent<MeshFilter>().sharedMesh);
+                Object.DestroyImmediate(r.gameObject);
+                if (path.StartsWith(Out + "Tiles/")) UnityEditor.AssetDatabase.DeleteAsset(path);
+            }
+            UnityEditor.AssetDatabase.CreateAsset(all, Out + "Tiles/" + name + ".asset");
+            var go = new GameObject("Lanterns and rope", typeof(MeshFilter), typeof(MeshRenderer)); go.isStatic = true;
+            go.transform.SetParent(parent, false);
+            go.GetComponent<MeshFilter>().sharedMesh = all;
+            var mr = go.GetComponent<MeshRenderer>(); mr.sharedMaterials = byMat.ToArray(); mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return mr;
         }
 
         /// <summary>A prop's near model as plain renderers under `parent` (no LOD group of its own: the string's covers them).</summary>

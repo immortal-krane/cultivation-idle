@@ -20,6 +20,7 @@ namespace AscendantDao.Game
             {
                 section = "wild: arriving"; yield return Land(v.at); yield return new WaitForSeconds(1f);
                 section = "wild: " + v.name; rig.follow.pitch = 8; rig.follow.yaw = v.yaw; yield return new WaitForSeconds(0.7f); yield return Shot("fh-wild-" + v.name);
+                if (Route.Flag("-census")) Census(v.name, w);
                 long most = 0, mostTris = 0; int real = 0;
                 System.Action look = () => { if (draws.Valid) most = System.Math.Max(most, draws.LastValue); if (tris.Valid) mostTris = System.Math.Max(mostTris, tris.LastValue); real = Mathf.Max(real, w.Drawn); };
                 for (float t = 0; t < 4f; t += Time.deltaTime) { rig.follow.yaw = v.yaw + t * 90f; look(); yield return null; }

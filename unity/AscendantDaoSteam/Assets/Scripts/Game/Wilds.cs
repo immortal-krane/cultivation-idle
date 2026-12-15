@@ -55,6 +55,8 @@ namespace AscendantDao.Game
         public int Count { get { return items == null ? 0 : items.Length; } }
         /// <summary>How many real models the last picture had.</summary>
         public int Drawn { get; private set; }
+        /// <summary>The bench's census: how many real models of each kind the last picture had.</summary>
+        public int DrawnOf(int k) { return count == null || k < 0 || k >= count.Length ? 0 : count[k]; }
         /// <summary>The bench's parade of models: which one now (-1: none).</summary>
         [NonSerialized] public int Show = -1;
 

@@ -325,6 +325,21 @@ and vats, the Teleportation Array. No plain box is left inside the city wall.
 - Barracks, long workshops and government wings became rows of houses. Halls may stretch a kit house 0.62 to 1.6 times.
 - Still plain: the government hall, three 15 m towers, four raised shrines, the city wall and its towers (all since built, see Landmarks), and the sect (built, see above).
 
+## What a view costs (`Assets/Scripts/Game/Bench.Try.cs`)
+
+- `-try noao,noink,msaa1,casc2,shadow60,scale80,lod10` changes the drawing for one run and saves nothing: no
+  contact shade, no ink, edge smoothing, shadow layers, shadow distance in metres, render scale in hundredths,
+  detail distance in tenths.
+- Every run reads the graphics chip's own time for each part (Frame Timing Stats is on), so a table says whether
+  a part waits on the chip or the processor.
+- `-census` (the wilds run): what each view draws by model, its draws, triangles and size on screen, in `census.txt`.
+- `unity/tools/try-woods.cmd` beside the game: the woods as High is, then with each extra off. About 20 minutes;
+  results in `measured/woods`.
+- Main PC (RX 9060 XT, 2026-12-15): the broadleaf woods take 2.6 ms of chip time, and no single High extra saves more
+  than 0.3 ms. Their cost is Cloudrest 300 to 600 m off behind the trees: about 4,000 draws and 4 million triangles,
+  1,650 of the draws for things under 16 px. Each lantern string is now one model with a part a material
+  (`FoothillsDress.Join`): 4,008 draws became 3,801, and it looks the same.
+
 ## Test street (`Assets/Editor/KitStreet.cs`)
 
 - Unity menu: Ascendant Dao > World > Build the kit test street. It builds its own scene, separate from

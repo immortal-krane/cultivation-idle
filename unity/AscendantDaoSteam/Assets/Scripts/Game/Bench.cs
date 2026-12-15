@@ -46,6 +46,7 @@ namespace AscendantDao.Game
             Active = true;
             AsPlayed = Route.Flag("-asplayed");
             Settings.PresetForTest(Route.Flag("-lighter") ? 1 : 0); // first: a quality level brings its own vsync
+            ApplyTry();
             QualitySettings.vSyncCount = AsPlayed ? 1 : 0;
             if (AsPlayed) Screen.SetResolution(Display.main.systemWidth, Display.main.systemHeight, FullScreenMode.FullScreenWindow);
             Application.targetFrameRate = -1;
@@ -90,6 +91,7 @@ namespace AscendantDao.Game
         void Update()
         {
             SlowFrame();
+            ReadGpu();
             float ms = Time.unscaledDeltaTime * 1000f;
             if (Time.frameCount < 3) return;
             frames.Add(ms);
@@ -336,6 +338,7 @@ namespace AscendantDao.Game
             sb.AppendLine("- CPU: " + SystemInfo.processorType + ", " + SystemInfo.systemMemorySize + " MB");
             sb.AppendLine("- Window: " + Screen.width + "x" + Screen.height + ", preset " + QualitySettings.names[QualitySettings.GetQualityLevel()] + ", " + Screen.fullScreenMode + (AsPlayed ? ", at the screen's own rate (" + Screen.currentResolution.refreshRateRatio.value.ToString("0", CultureInfo.InvariantCulture) + " Hz)" : ", vsync off, no frame cap"));
             sb.AppendLine("- First use of the combat effect: " + (firstEffectMs < 0 ? "not seen" : firstEffectMs.ToString("0.0") + " ms frame"));
+            WriteTry(sb);
             sb.AppendLine();
             sb.AppendLine("| Part | Frames |");
             sb.AppendLine("| --- | --- |");
