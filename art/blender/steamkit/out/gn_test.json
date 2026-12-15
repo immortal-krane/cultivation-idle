@@ -1,0 +1,13 @@
+{
+  "python": {
+    "seconds": 0.063,
+    "triangles": 2992
+  },
+  "geometryNodes": {
+    "seconds": 0.007,
+    "triangles": 9240
+  },
+  "geometryNodesRetune4x": 0.003,
+  "geometryNodesExportSeconds": 0.98,
+  "blender": "5.3.1"
+}
