@@ -84,11 +84,12 @@ namespace AscendantDao.Game
         }
 
         /// <summary>The same line for the streamed world: its one menu, once there is a cultivator to open it for.</summary>
-        public void HelpWorld(bool menu)
+        public void HelpWorld(bool menu, bool flying)
         {
             if (help == null || controls == null) return;
             var c = controls;
-            help.text = (menu ? c.Label(c.IdleMenu) + " cultivation   " : "") + c.Label(c.Interact) + " ride   " + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run";
+            if (flying) { help.text = "Space up   C down   " + c.Label(c.Run) + " faster   " + c.Label(c.Fly) + " land"; return; }
+            help.text = (menu ? c.Label(c.IdleMenu) + " cultivation   " : "") + c.Label(c.Interact) + " ride   " + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run" + (Controls.UsingGamepad ? "" : "   " + c.Label(c.Fly) + " fly");
         }
 
         public void SetCard(string title, string lines, string sync) { cardTitle.text = title; cardLines.text = lines; syncLine.text = sync; }

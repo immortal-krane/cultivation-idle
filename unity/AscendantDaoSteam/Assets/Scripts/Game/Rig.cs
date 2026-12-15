@@ -18,6 +18,7 @@ namespace AscendantDao.Game
         /// <summary>The last thing the rig did that a player would notice ("dismounted: a door").</summary>
         public string note = "";
         public bool Holding { get; private set; }
+        bool flew;
         readonly Collider[] near = new Collider[16];
 
         /// <summary>A place to stand: its own height counts, so a cave, a bridge or an upper floor is come back to.</summary>
@@ -103,6 +104,7 @@ namespace AscendantDao.Game
             if (streamer != null)
             {
                 streamer.focus = walker.transform;
+                walker.world = streamer;
                 Holding = true;
                 walker.enabled = false;
             }
@@ -141,6 +143,14 @@ namespace AscendantDao.Game
             {
                 if (!walker.figure.Once("SwordCut1")) walker.figure.Once("Attack");
             }
+            // The beast meets them where they come down: left behind, it would be a long walk back.
+            if (flew && !walker.Flying && mount != null && !mount.Ridden)
+            {
+                Vector3 side;
+                foreach (var s in new[] { 2.4f, -2.4f })
+                    if (Stand(walker.transform.position + walker.transform.rotation * new Vector3(s, 0, 0.5f), out side)) { mount.transform.SetPositionAndRotation(side, walker.transform.rotation); break; }
+            }
+            flew = walker.Flying;
             string why;
             if (walker.riding != null && NoRideNear(walker.transform.position + walker.transform.forward * 1.2f, 1.3f, out why))
             {
@@ -157,7 +167,7 @@ namespace AscendantDao.Game
         /// <summary>On or off the mount. Refused where no one rides, or when the beast is not close.</summary>
         public bool ToggleMount()
         {
-            if (mount == null) return false;
+            if (mount == null || walker.Flying) return false;
             if (walker.riding != null) { walker.riding.Leave(); note = "dismounted"; return true; }
             string why;
             // Refused where the rider would be set down again at once: here, or just ahead.

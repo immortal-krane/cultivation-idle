@@ -17,6 +17,14 @@ namespace AscendantDao.Game
         public float trotSpeed = 4.5f, rideSpeed = 11.16f;
         /// <summary>The mount being ridden, or null on foot (Mount.Ride and Mount.Leave set it).</summary>
         [HideInInspector] public Mount riding;
+        /// <summary>The looking-round flight: its ordinary and its fast speed, and how high over the ground it goes.</summary>
+        public float flySpeed = 12f, flyFast = 30f, flyCeiling = 500f;
+        /// <summary>The streamed world, for the ground's height and where it ends. Without it nobody flies.</summary>
+        [HideInInspector] public TileStreamer world;
+        public bool Flying { get; private set; }
+        /// <summary>On the way down to stand: flight ends when the feet touch.</summary>
+        public bool Landing { get; private set; }
+        Vector3 flight;
         public Transform cam;
         [HideInInspector] public Controls controls;
         [HideInInspector] public bool frozen;
@@ -140,12 +148,54 @@ namespace AscendantDao.Game
             transform.SetPositionAndRotation(at, Quaternion.Euler(0, facingDeg, 0));
             body.enabled = true;
             fallSpeed = 0;
+            Flying = Landing = false;
+        }
+
+        /// <summary>
+        /// Off the ground, or down again (the F key). A way to look round the world while it is built, kept apart from
+        /// the flight a player will earn: it costs nothing, asks no realm, and nothing is found or saved in the air.
+        /// </summary>
+        public bool Fly()
+        {
+            if (Flying) { Landing = !Landing; return true; }
+            if (world == null || riding != null) return false;
+            Flying = true; Landing = false;
+            flight = Vector3.up * 8f; // clear of the ground at once
+            return true;
+        }
+
+        void Fly(Vector2 input, bool fast, float rise)
+        {
+            float yaw = cam != null ? cam.eulerAngles.y : 0, most = fast ? flyFast : flySpeed;
+            var want = Quaternion.Euler(0, yaw, 0) * new Vector3(input.x, 0, input.y) * most + Vector3.up * (rise * most * 0.6f);
+            if (rise != 0) Landing = false;
+            var p = transform.position;
+            float over = p.y - world.CoarseHeight(p.x, p.z);
+            if (Landing)
+            {
+                // Fast while high, gentle at the last.
+                RaycastHit hit;
+                float left = Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out hit, 700f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) ? hit.distance : over;
+                want = new Vector3(want.x * 0.3f, -Mathf.Clamp(left * 1.2f, 3f, 40f), want.z * 0.3f);
+            }
+            flight = Vector3.Lerp(flight, want, 1 - Mathf.Exp(-4 * Time.deltaTime));
+            var step = flight * Time.deltaTime;
+            // The world ends where its tiles do; and where a tile is still on its way there is nothing to land on.
+            if (!world.Has(p + new Vector3(step.x, 0, step.z) * 8f)) step.x = step.z = 0;
+            if (over > flyCeiling && step.y > 0 || !world.Ready && over < 30f && step.y < 0) step.y = 0;
+            if (input.sqrMagnitude > 0.01f)
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, Mathf.Atan2(want.x, want.z) * Mathf.Rad2Deg, 0), 1 - Mathf.Exp(-6 * Time.deltaTime));
+            body.Move(step);
+            // Coming down onto something, on purpose or by holding the down key: standing again.
+            if (step.y < 0 && body.isGrounded) { Flying = Landing = false; fallSpeed = 0; }
+            if (figure != null) figure.Loop("Idle", 0.25f);
         }
 
         void Update()
         {
             Vector2 input = Vector2.zero;
             bool run = false;
+            float rise = 0;
             if (steerTo.HasValue)
             {
                 var d = steerTo.Value - transform.position;
@@ -161,9 +211,12 @@ namespace AscendantDao.Game
             {
                 input = controls.Move.ReadValue<Vector2>();
                 run = controls.Run.IsPressed();
+                rise = controls.Rise.ReadValue<float>();
+                if (controls.Fly.WasPressedThisFrame()) Fly();
                 if (controls.Draw.WasPressedThisFrame()) ToggleSword();
             }
             if (input.sqrMagnitude > 1) input.Normalize();
+            if (Flying) { Fly(input, run, rise); return; }
             float yaw = cam != null ? cam.eulerAngles.y : 0;
             var move = Quaternion.Euler(0, yaw, 0) * new Vector3(input.x, 0, input.y);
             float speed = move.magnitude * (riding != null ? (run ? rideSpeed : trotSpeed) : (run ? runSpeed : walkSpeed));

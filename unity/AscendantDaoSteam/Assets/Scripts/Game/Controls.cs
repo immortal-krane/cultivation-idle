@@ -14,7 +14,7 @@ namespace AscendantDao.Game
     {
         public readonly InputActionMap World = new InputActionMap("World");
         public readonly InputActionMap Menus = new InputActionMap("Menus");
-        public readonly InputAction Move, Look, Run, Interact, Draw, Strike, Zoom, ZoomHold;
+        public readonly InputAction Move, Look, Run, Interact, Draw, Strike, Zoom, ZoomHold, Fly, Rise;
         public readonly InputAction IdleMenu, Map, Settings, Back;
 
         public Controls()
@@ -49,6 +49,12 @@ namespace AscendantDao.Game
             // Held, on a controller: the right shoulder brings the camera in, the left takes it out.
             ZoomHold = World.AddAction("ZoomHold", InputActionType.Value);
             ZoomHold.AddCompositeBinding("1DAxis").With("Positive", "<Gamepad>/rightShoulder").With("Negative", "<Gamepad>/leftShoulder");
+
+            // For looking round the world while it is built (Walker.Fly), keyboard only: not the game's own flight.
+            Fly = World.AddAction("Fly", InputActionType.Button);
+            Fly.AddBinding("<Keyboard>/f");
+            Rise = World.AddAction("Rise", InputActionType.Value);
+            Rise.AddCompositeBinding("1DAxis").With("Positive", "<Keyboard>/space").With("Negative", "<Keyboard>/c");
 
             IdleMenu = Menus.AddAction("IdleMenu", InputActionType.Button);
             IdleMenu.AddBinding("<Keyboard>/tab");

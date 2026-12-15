@@ -147,6 +147,9 @@ A save is a folder on this PC until signing in is built (phase 3):
 save, `.bak` the one before, `.damaged` one that could not be read. Delete or move the folder to begin again;
 `-account <folder>` uses another, `-testcultivator` begins from the test cultivator.
 
+F flies, for looking round while the world is built (`Walker.Fly`): Space up, C down, Shift faster, F again to land.
+It is not the game's own flight: it asks no realm, and nothing is found or saved in the air. Take it out before release.
+
 ```
 node unity/tools/engine-check.mjs     the engine with no page and no Unity: seconds
 python unity/tools/save-check.py      the packaged game: creation, the loop, time away, saves (about ten minutes)

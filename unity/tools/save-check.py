@@ -47,3 +47,7 @@ def newer(r): r['data']['version']+=1
 b=put('newer','main',newer); g=run('newer','walk','newer','-58,-22,41.3'); print('PASS' if b==open(out+'/newer/slot0.json','rb').read() and g['state']=='UpdateRequired' and not os.path.exists(out+'/newer/slot0.json.bak') else 'FAIL','a newer save is read only, the file the same to the byte')
 shutil.copytree(out+'/main',out+'/cut'); s=open(out+'/cut/slot0.json','rb').read(); open(out+'/cut/slot0.json','wb').write(s[:len(s)//2])
 g=run('cut','look','cut'); print('PASS' if 'damaged' in g['told'] and os.path.exists(out+'/cut/slot0.json.damaged') else 'FAIL','a save cut short opens the one before')
+# The fly key, with no window (Unity's own drawing complaints in that log are only that).
+subprocess.run([exe,'-batchmode','-nographics','-testcultivator','-savecheck','fly','-account',out+'/fly','-out',out,'-logFile',out+'/fly.log'],timeout=240,stdout=subprocess.DEVNULL)
+f=dict(l.split(' ',1) for l in open(out+'/savecheck-fly.txt',encoding='utf8').read().strip().split('\n')); print('-- fly',f)
+print('PASS' if f['flew']=='True' and float(f['high'])>100 and abs(float(f['hovers']))<0.1 and f['menu'].startswith('True, moved 0.00') and float(f['far'])>300 and f['stands'].startswith('True') and float(f['beast'])<4 and float(f['saved'])<0.3 and f['rides']=='True' else 'FAIL','the fly key: up, over the town, down again, the beast beside them, the place saved')

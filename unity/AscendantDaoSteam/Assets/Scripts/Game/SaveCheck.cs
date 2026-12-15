@@ -15,6 +15,8 @@ using System.Collections;
 using System.Globalization;
 using System.IO;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 namespace AscendantDao.Game
 {
@@ -82,6 +84,50 @@ namespace AscendantDao.Game
             Application.Quit();
         }
 
+        static void Press(params Key[] keys) { InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(keys)); }
+
+        /// <summary>The fly key, by a keyboard of its own making (so it can run with no window): up, fast over the town, a menu opened in the air, and down.</summary>
+        IEnumerator Aloft(SaveKeeper k, string dir, string file)
+        {
+            k.Hud.CloseAll();
+            QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; // with no window it runs at thousands, and no player does
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            if (Keyboard.current == null) InputSystem.AddDevice<Keyboard>();
+            yield return new WaitForSeconds(2f);
+            var w = k.rig.walker; var from = w.transform.position;
+            System.Func<float> over = () => w.transform.position.y - k.rig.streamer.CoarseHeight(w.transform.position.x, w.transform.position.z);
+            Press(Key.F); yield return new WaitForSeconds(0.2f); Press(); yield return new WaitForSeconds(0.5f);
+            var text = "flew " + w.Flying + "\n";
+            Press(Key.Space, Key.LeftShift); yield return new WaitForSeconds(9f); Press(); yield return new WaitForSeconds(1.5f);
+            float high = over();
+            yield return new WaitForSeconds(2f);
+            text += "high " + high.ToString("0.0", CultureInfo.InvariantCulture) + "\nhovers " + (over() - high).ToString("0.00", CultureInfo.InvariantCulture) + "\n";
+            Press(Key.W, Key.LeftShift); yield return new WaitForSeconds(15f);
+            yield return Shot("aloft");
+            Press(Key.Tab); yield return new WaitForSeconds(0.2f); Press(Key.W); yield return new WaitForSeconds(1.5f);
+            var still = w.transform.position; bool open = k.Hud.MenuOpen; yield return new WaitForSeconds(1f);
+            text += "menu " + open + ", moved " + Vector3.Distance(still, w.transform.position).ToString("0.00", CultureInfo.InvariantCulture) + " behind it\n";
+            Press(); yield return null; Press(Key.Tab); yield return new WaitForSeconds(0.2f); Press(); yield return new WaitForSeconds(0.5f);
+            Press(Key.F); yield return new WaitForSeconds(0.2f); Press();
+            float until = Time.realtimeSinceStartup + 60f, began = Time.realtimeSinceStartup;
+            while (w.Flying && Time.realtimeSinceStartup < until) yield return null;
+            text += "down " + (Time.realtimeSinceStartup - began).ToString("0.0", CultureInfo.InvariantCulture) + "\n";
+            yield return new WaitForSeconds(2f);
+            yield return Shot("down");
+            var p = w.transform.position;
+            k.Save(); k.Session.Flush();
+            var at = k.Session.Data["steam"]["place"];
+            text += string.Format(CultureInfo.InvariantCulture, "far {0:0}\nstands {1}, {4:0.00} over the floor\nbeast {2:0.0}\nsaved {3:0.00}\n", Flat(p - from), !w.Flying && w.GetComponent<CharacterController>().isGrounded,
+                Vector3.Distance(p, k.rig.mount.transform.position), Vector3.Distance(p, new Vector3((float)-at["x"].Number, (float)at["y"].Number, (float)at["z"].Number)),
+                Physics.Raycast(p + Vector3.up * 0.4f, Vector3.down, out RaycastHit floor, 50f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) ? floor.distance - 0.4f : 99f);
+            Press(Key.E); yield return new WaitForSeconds(0.2f); Press(); yield return new WaitForSeconds(0.3f);
+            text += "rides " + (w.riding != null) + "\n";
+            File.WriteAllText(file, text);
+            Application.Quit();
+        }
+
+        static float Flat(Vector3 v) { v.y = 0; return v.magnitude; }
+
         IEnumerator Frames(SaveKeeper k, string file)
         {
             k.Hud.CloseAll();
@@ -124,6 +170,7 @@ namespace AscendantDao.Game
             until = Time.realtimeSinceStartup + 120f;
             while (k.Engine != null && k.Engine.State != EngineState.Ready && k.Engine.State != EngineState.Failed && Time.realtimeSinceStartup < until) yield return null;
             yield return new WaitForSeconds(0.5f);
+            if (mode == "fly") { yield return Aloft(k, dir, file); yield break; }
             if (mode == "frames") { yield return Frames(k, file); yield break; }
             var text = "engine " + (k.Engine == null ? "none" : k.Engine.State.ToString()) + "\nshowing " + (k.Cultivation == null ? "nothing" : k.Cultivation.Showing) + "\n" + Life(k);
             if (k.Hud.MenuOpen) { yield return Shot("away"); k.Engine.DismissAway(); k.Hud.CloseAll(); }

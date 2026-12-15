@@ -175,7 +175,7 @@ namespace AscendantDao.Game
             }
             if (Time.unscaledTime < nextLook) return;
             nextLook = Time.unscaledTime + 0.5f;
-            if (!rig.Holding && body.enabled && body.isGrounded)
+            if (!rig.Holding && body.enabled && body.isGrounded && !rig.walker.Flying)
             {
                 firm = rig.walker.transform.position; firmFacing = rig.walker.transform.eulerAngles.y;
                 if (!standing) { standing = true; saved = firm; nextSave = Time.unscaledTime + every; }
@@ -188,7 +188,7 @@ namespace AscendantDao.Game
             var note = Session.TakeNote();
             if (note != null) Hud.Toast(note, 10f);
             Card();
-            Hud.HelpWorld(Living);
+            Hud.HelpWorld(Living, rig.walker.Flying);
         }
 
         static bool Reaches(NamedPlace p, Vector3 at)
