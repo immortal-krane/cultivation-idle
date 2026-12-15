@@ -8,6 +8,7 @@
 //
 // Built into one script by scripts/build-steam-engine.mjs; global name `AscendantEngine`.
 import { said, STORAGE_KEY } from './shims';
+import { attempt, breakthroughPanel, breakthroughShort, pickPill } from './breakthrough';
 import { PATHS } from '../data/combat';
 import { ITEMS } from '../data/items';
 import { MANUALS, STARTER_MANUALS } from '../data/manuals';
@@ -126,6 +127,22 @@ export function gather(): void {
   wantsSave = true;
 }
 
+/** Tick a breakthrough pill, or set it down. */
+export const pick = (id: string): void => pickPill(need(), id);
+
+/** Try the breakthrough: what came of it (breakthrough.ts, attempt), or empty when it could not be tried. */
+export function breakThrough(): string {
+  const told = attempt(need());
+  if (told) wantsSave = true;
+  return told ? JSON.stringify(told) : '';
+}
+
+/** The breakthrough's whole panel, asked for while it is open. Empty past the last realm. */
+export function breakthroughView(): string {
+  const told = breakthroughPanel(need());
+  return told ? JSON.stringify(told) : '';
+}
+
 export function dismissAway(): void {
   need().dismissOfflineSummary();
 }
@@ -166,6 +183,7 @@ export function view(): string {
   const req = currentRequirement(s);
   const next = s.action?.type === 'meditate' ? timeToNext(g) : null;
   const ready = isAtBottleneck(s);
+  const through = breakthroughShort(g);
   const herbs = isUnlocked(s, 'skill:herbGathering');
   const act = SKILL_ACTIONS[GATHER];
   const level = skillLevel(s, 'herbGathering');
@@ -191,11 +209,16 @@ export function view(): string {
       text: `${amount(Math.floor(s.player.cultivation))} of ${amount(req)} qi`,
       steady: c.phase === 'accumulate' ? null : Math.round(c.stability),
       next: ready
-        ? 'Ready to break through to the next realm. That is done on the website for now.'
+        ? through
+          ? through.ready
+            ? `Ready to break through to ${through.to}`
+            : `Full. ${through.to} asks for more first`
+          : 'At the peak of the known road'
         : next
           ? { settled: 'Your new realm settles', level: 'Next level', breakthrough: 'Ready to break through' }[next.what] + ` in about ${span(next.sec)}`
           : '',
     },
+    breakthrough: through,
     cultivate: {
       gives: `About ${amount(qiPerLap(g))} qi a cycle, one every ${lapSeconds(s).toFixed(1)} s, towards the next level and the breakthrough past it.`,
     },

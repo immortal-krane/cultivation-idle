@@ -215,8 +215,14 @@ the question is whether it runs under Proton, not on Linux.
   and is now kept by ClearFoundry, whose signature the files carry.
 
 **Still open in 2B:** the physical Steam Deck test (Proton, controller, typing a name with no keyboard, suspend);
-a person playing it from the first screen; the laptop. A breakthrough to the next realm is not on the Steam
-screen yet, and it says so.
+a person playing it from the first screen; the laptop.
+
+**Breakthroughs, 2026-12-15:** `src/steam/breakthrough.ts` says the website's own panel in text (chance, what it
+asks, pills, grade, storm, what failing costs) and the client draws it: a button on the Cultivation menu at the peak, a
+question first if anything is not ready, then what came of it. A new cultivator reaches Qi Refining in about a quarter
+of an hour and Foundation in about seventy minutes (one simulated life that only cultivated). **The road stops at Core
+Formation:** it asks for a Dao at insight level 1, and Steam has no way to contemplate one; the page says so. Storms are
+sat through, not met by hand, and the breakthrough scene and deeds are the website's alone for now.
 
 ### Phase 3: real accounts, two journeys
 

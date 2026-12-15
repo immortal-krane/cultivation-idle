@@ -113,7 +113,7 @@ namespace AscendantDao.Game
             if (toast != null && toast.gameObject.activeSelf && Time.unscaledTime > toastUntil) toast.gameObject.SetActive(false);
             if (controls == null) return;
             if (controls.Back.WasPressedThisFrame() && MenuOpen && !mustAnswer) Close();
-            if (MenuOpen) ByLines(open.Peek().transform);
+            if (MenuOpen) { ByLines(open.Peek().transform); Fit((RectTransform)open.Peek().transform); }
             // Keep keyboard and controller focus inside the open menu.
             if (MenuOpen && EventSystem.current != null && (EventSystem.current.currentSelectedGameObject == null || !EventSystem.current.currentSelectedGameObject.activeInHierarchy))
             {
@@ -152,6 +152,18 @@ namespace AscendantDao.Game
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
         }
+
+        /// <summary>A menu taller than the screen (late in a long life, or large text) is drawn smaller, never cut off.</summary>
+        void Fit(RectTransform panel)
+        {
+            float room = ((RectTransform)canvas.transform).rect.height - 32, tall = panel.rect.height;
+            float s = tall > room && room > 0 ? room / tall : 1;
+            if (Mathf.Abs(panel.localScale.x - s) > 0.002f) panel.localScale = new Vector3(s, s, 1);
+            MenuSize = tall.ToString("0") + " of " + room.ToString("0") + (s < 1 ? ", drawn at " + (s * 100).ToString("0") + "%" : "");
+        }
+
+        /// <summary>The open menu's height against the screen's, for the checks.</summary>
+        public string MenuSize { get; private set; }
 
         static readonly List<Selectable> found = new List<Selectable>();
         static readonly List<List<Selectable>> lines = new List<List<Selectable>>();

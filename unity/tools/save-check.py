@@ -51,3 +51,10 @@ g=run('cut','look','cut'); print('PASS' if 'damaged' in g['told'] and os.path.ex
 subprocess.run([exe,'-batchmode','-nographics','-testcultivator','-savecheck','fly','-account',out+'/fly','-out',out,'-logFile',out+'/fly.log'],timeout=240,stdout=subprocess.DEVNULL)
 f=dict(l.split(' ',1) for l in open(out+'/savecheck-fly.txt',encoding='utf8').read().strip().split('\n')); print('-- fly',f)
 print('PASS' if f['flew']=='True' and float(f['high'])>100 and abs(float(f['hovers']))<0.1 and f['menu'].startswith('True, moved 0.00') and float(f['far'])>300 and f['stands'].startswith('True') and float(f['beast'])<4 and float(f['saved'])<0.3 and f['rides']=='True' else 'FAIL','the fly key: up, over the town, down again, the beast beside them, the place saved')
+# A breakthrough by key presses, with no window: the shared vector's mortal at the peak.
+peak=json.loads(next(v for v in json.load(open(here+'/../../shared/vectors/engine.json',encoding='utf8')) if v['name']=='breakthrough')['save'])
+def mortal(r): peak['lastUpdate']=int(__import__('time').time()*1000); peak.pop('sum',None); r['data']=peak
+put('peak','new',mortal)
+subprocess.run([exe,'-batchmode','-nographics','-savecheck','through','-account',out+'/peak','-out',out,'-logFile',out+'/through.log'],timeout=240,stdout=subprocess.DEVNULL)
+t=dict(l.split(' ',1) for l in open(out+'/savecheck-through.txt',encoding='utf8').read().strip().split('\n')); print('-- through',t)
+print('PASS' if t['menu']=='cultivation' and t['page']=='breakthrough' and t['then']=='nothing' and (t['came'],t['saved'])in(('through','realm 1'),('failed','realm 0')) else 'FAIL','a breakthrough: the menu, its page, the try, what came of it, and saved')

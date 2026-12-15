@@ -77,6 +77,87 @@ describe('the Steam client and the engine', () => {
     expect(view().away).toBeNull();
   }, 60_000); // a whole day is really played through: about six seconds here
 
+  interface Panel {
+    to: string;
+    chance: string;
+    ready: boolean;
+    fails: string;
+    later: string;
+    needs: { met: boolean }[];
+    pills: { id: string; in: boolean }[];
+  }
+  interface Came {
+    success: boolean;
+    title: string;
+    story: string[];
+    changes: unknown[];
+  }
+  const short = () => (view() as unknown as { breakthrough: { to: string; ready: boolean; chance: string } | null }).breakthrough;
+  const panel = () => JSON.parse(steam.breakthroughView()) as Panel;
+  /** A cultivator with a full, steady base at the peak of a realm. */
+  const atPeak = (realm: number, seed = 1) => {
+    newCultivator();
+    const s = JSON.parse(steam.stateJson()) as Record<string, unknown> & { player: Record<string, unknown>; circulation: Record<string, unknown>; bank: Record<string, number>; rng: unknown };
+    Object.assign(s.player, { realm, stage: 8, cultivation: 1000 });
+    Object.assign(s.circulation, { phase: 'stabilize', stability: 100 });
+    s.rng = { seed };
+    if (realm === 1) s.bank = { ...s.bank, foundation_establishment_pill: 2 };
+    steam.open(JSON.stringify(s));
+    settle();
+  };
+
+  it('breakthrough: not offered before the peak, then tried once, and the new realm is saved', () => {
+    newCultivator();
+    expect(short()).toBeNull();
+    expect(steam.breakThrough(), 'nothing to try yet').toBe('');
+    // Whatever the dice say, a try or a few gets a mortal through.
+    for (let seed = 1; ; seed++) {
+      atPeak(0, seed);
+      expect(short()).toMatchObject({ to: 'Qi Refining', ready: true });
+      expect(panel().chance).toBe(short()!.chance);
+      const came = JSON.parse(steam.breakThrough()) as Came;
+      if (!came.success) continue;
+      expect(came.title).toContain('Qi Refining');
+      expect(came.changes).toHaveLength(3);
+      // Pages Steam does not have are not promised.
+      expect(came.story.join(' ')).not.toContain('opens to you');
+      break;
+    }
+    expect(steam.takeWantsSave()).toBe(true);
+    expect((JSON.parse(steam.row('')) as { player: { realm: number } }).player.realm).toBe(1);
+    expect(short()).toBeNull();
+  });
+
+  it('breakthrough: a failure costs the base, uses the pill, and steadies the next try', () => {
+    for (let seed = 1; ; seed++) {
+      atPeak(1, seed);
+      const pill = panel().pills[0];
+      const bare = parseInt(panel().chance);
+      steam.pick(pill.id);
+      expect(panel().pills[0].in).toBe(true);
+      expect(parseInt(panel().chance)).toBeGreaterThan(bare);
+      expect(panel().fails).toContain('If it fails');
+      const came = JSON.parse(steam.breakThrough()) as Came;
+      if (came.success) continue;
+      expect(came.title).toBe('The breakthrough fails');
+      const after = JSON.parse(steam.stateJson()) as { player: { realm: number; breakthroughLog: unknown[] }; bank: Record<string, number>; breakthroughPicks: string[] };
+      expect(after.player.realm).toBe(1);
+      expect(after.bank[pill.id]).toBe(1);
+      expect(after.breakthroughPicks).toEqual([]);
+      expect(after.player.breakthroughLog).toHaveLength(1);
+      expect(short(), 'the base must be steadied again').toBeNull();
+      expect(JSON.stringify(panel())).toContain('Earlier attempts (1)');
+      break;
+    }
+  });
+
+  it('breakthrough: what Steam cannot meet yet is said, and cannot be tried', () => {
+    atPeak(2);
+    expect(panel()).toMatchObject({ to: 'Core Formation', ready: false });
+    expect(panel().later).toContain('no way to meet this yet');
+    expect(steam.breakThrough()).toBe('');
+  });
+
   it('what it saves is a save the website opens, unedited, with the place kept', () => {
     newCultivator();
     steam.row(JSON.stringify({ place: { spot: 'teahouse' }, found: ['a'] }));
@@ -107,7 +188,7 @@ describe('the Steam client and the engine', () => {
     steam.open(JSON.stringify(data));
     settle();
     expect((JSON.parse(steam.row('')) as { version: number }).version).toBe(steam.saveVersion());
-  });
+  }, 60_000); // a late cultivator's whole day away, played through
 
   it('answers the shared engine vectors', () => {
     const told = steam.selfCheck(readFileSync(join('shared', 'vectors', 'engine.json'), 'utf8')).split('\n');

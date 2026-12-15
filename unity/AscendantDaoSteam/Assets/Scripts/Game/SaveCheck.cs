@@ -14,6 +14,7 @@
 using System.Collections;
 using System.Globalization;
 using System.IO;
+using AscendantDao.Crossplay;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -126,6 +127,33 @@ namespace AscendantDao.Game
             Application.Quit();
         }
 
+        /// <summary>Tab, the breakthrough, Enter, by a keyboard of its own making: one attempt, whatever comes of it.</summary>
+        IEnumerator Through(SaveKeeper k, string file)
+        {
+            k.Hud.CloseAll();
+            QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            if (Keyboard.current == null) InputSystem.AddDevice<Keyboard>();
+            yield return new WaitForSeconds(1f);
+            var text = "from " + k.Engine.View["stage"].AsString() + "\n";
+            yield return Shot("card");
+            yield return Tap(Key.Tab); text += "menu " + k.Cultivation.Showing + "\n"; yield return Shot("menu");
+            yield return Tap(Key.Enter); text += "page " + k.Cultivation.Showing + "\n"; text += "tall" + "1" + " " + k.Hud.MenuSize + "\n"; yield return Shot("page");
+            yield return Tap(Key.Enter); text += "parts " + k.Cultivation.Showing + "\n"; text += "tall" + "2" + " " + k.Hud.MenuSize + "\n"; yield return Shot("parts"); yield return Tap(Key.UpArrow);
+            yield return Tap(Key.Enter);
+            if (k.Cultivation.Showing == "before") { text += "before asked\n"; yield return Shot("before"); yield return Tap(Key.DownArrow); yield return Tap(Key.Enter); }
+            text += "came " + k.Cultivation.Showing + "\n"; text += "tall" + "3" + " " + k.Hud.MenuSize + "\n"; yield return Shot("came");
+            yield return Tap(Key.Enter); text += "then " + k.Cultivation.Showing + "\n";
+            yield return new WaitForSeconds(2f);
+            k.Session.Flush();
+            var p = JsonValue.Parse(File.ReadAllText(Path.Combine(Route.Arg("-account"), "slot0.json")))["data"]["player"];
+            text += "to " + k.Engine.View["stage"].AsString() + "\nsaved realm " + p["realm"].Number + "\n";
+            File.WriteAllText(file, text);
+            Application.Quit();
+        }
+
+        static IEnumerator Tap(Key key) { Press(key); yield return new WaitForSeconds(0.1f); Press(); yield return new WaitForSeconds(0.7f); }
+
         static float Flat(Vector3 v) { v.y = 0; return v.magnitude; }
 
         IEnumerator Frames(SaveKeeper k, string file)
@@ -171,6 +199,7 @@ namespace AscendantDao.Game
             while (k.Engine != null && k.Engine.State != EngineState.Ready && k.Engine.State != EngineState.Failed && Time.realtimeSinceStartup < until) yield return null;
             yield return new WaitForSeconds(0.5f);
             if (mode == "fly") { yield return Aloft(k, dir, file); yield break; }
+            if (mode == "through") { yield return Through(k, file); yield break; }
             if (mode == "frames") { yield return Frames(k, file); yield break; }
             var text = "engine " + (k.Engine == null ? "none" : k.Engine.State.ToString()) + "\nshowing " + (k.Cultivation == null ? "nothing" : k.Cultivation.Showing) + "\n" + Life(k);
             if (k.Hud.MenuOpen) { yield return Shot("away"); k.Engine.DismissAway(); k.Hud.CloseAll(); }

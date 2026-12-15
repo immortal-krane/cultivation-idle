@@ -26,7 +26,8 @@ namespace AscendantDao.Game
         volatile EngineState state;
         volatile JsonValue view, birth;
         volatile string failure;
-        volatile bool stop, wantsSave;
+        volatile bool stop, wantsSave, panelOpen;
+        volatile JsonValue panel, outcome;
         float caughtUp;
         readonly ConcurrentQueue<Action> asked = new ConcurrentQueue<Action>();
         readonly AutoResetEvent wake = new AutoResetEvent(false);
@@ -41,6 +42,11 @@ namespace AscendantDao.Game
         public JsonValue View { get { return view; } }
         /// <summary>The creation screen's facts (birthView), while one is being made.</summary>
         public JsonValue Birth { get { return birth; } }
+        /// <summary>The breakthrough's panel (breakthroughView), kept fresh while <see cref="PanelOpen"/>; null when there is none.</summary>
+        public JsonValue Panel { get { return panel; } }
+        public bool PanelOpen { get { return panelOpen; } set { if (panelOpen == value) return; panelOpen = value; if (value) { panel = null; Ask(() => { }); } } }
+        /// <summary>What came of a breakthrough just tried, once.</summary>
+        public JsonValue TakeOutcome() { var o = outcome; if (o != null) outcome = null; return o; }
         public string Failure { get { return failure; } }
 
         /// <summary>Where V8's own library lies: beside the plugins in the editor, in the data folder once built. Main thread.</summary>
@@ -110,7 +116,7 @@ namespace AscendantDao.Game
                     {
                         api.InvokeMethod("tick");
                         if ((bool)api.InvokeMethod("takeWantsSave")) wantsSave = true;
-                        if (acted || clock.ElapsedMilliseconds - lastView >= ViewMs) { view = JsonValue.Parse(Text("view")); lastView = clock.ElapsedMilliseconds; }
+                        if (acted || clock.ElapsedMilliseconds - lastView >= ViewMs) { view = JsonValue.Parse(Text("view")); if (panelOpen) panel = Panelled(); lastView = clock.ElapsedMilliseconds; }
                     }
                     Complain();
                     wake.WaitOne(TickMs);
@@ -128,6 +134,8 @@ namespace AscendantDao.Game
             finally { if (v8 != null) v8.Dispose(); }
         }
 
+        JsonValue Panelled() { var s = Text("breakthroughView"); return s.Length > 0 ? JsonValue.Parse(s) : null; }
+
         void Complain()
         {
             var said = Text("takeSaid");
@@ -140,6 +148,17 @@ namespace AscendantDao.Game
 
         public void Cultivate() { Ask(() => api.InvokeMethod("cultivate")); }
         public void Gather() { Ask(() => api.InvokeMethod("gather")); }
+        public void Pick(string pill) { Ask(() => api.InvokeMethod("pick", pill)); }
+        /// <summary>Try the breakthrough. What came of it is left for <see cref="TakeOutcome"/>.</summary>
+        public void BreakThrough()
+        {
+            Ask(() =>
+            {
+                var told = Text("breakThrough");
+                view = JsonValue.Parse(Text("view")); // first, so what is shown with the outcome is after it
+                if (told.Length > 0) outcome = JsonValue.Parse(told);
+            });
+        }
         public void DismissAway() { Ask(() => api.InvokeMethod("dismissAway")); }
 
         /// <summary>Test the root again; <paramref name="keep"/> is given the roll to keep on this PC.</summary>

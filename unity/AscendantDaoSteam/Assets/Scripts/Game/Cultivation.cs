@@ -31,6 +31,11 @@ namespace AscendantDao.Game
         RectTransform qiBar, herbBar;
         Button cultivate, gather;
         Transform menu;
+        // The breakthrough's button on the menu, and its own page.
+        Button through;
+        Transform page;
+        string pageKind = "", pageKey;
+        bool partsShown, wasReady, trying;
 
         public Cultivation(Hud hud, EngineHost engine, Action<string> keepBirth, Action born)
         {
@@ -44,7 +49,7 @@ namespace AscendantDao.Game
         public string Gender { get { return gender; } }
 
         /// <summary>The menu that is open, for the checks.</summary>
-        public string Showing { get { return !hud.MenuOpen ? "nothing" : step >= 0 ? "creation " + (step + 1) : menu != null ? "cultivation" : "away"; } }
+        public string Showing { get { return !hud.MenuOpen ? "nothing" : step >= 0 ? "creation " + (step + 1) : menu != null ? "cultivation" : page != null ? pageKind : "away"; } }
 
         /// <summary>Once a frame.</summary>
         public void Tick()
@@ -62,8 +67,16 @@ namespace AscendantDao.Game
                 choiceShown = true;
                 Open("Three cycles turned, and Herb Gathering opens. Keep cultivating, or gather Spirit Grass: either goes on while you walk, and while you are away.");
             }
+            var came = engine.TakeOutcome();
+            if (came != null) { trying = false; lastLog = -1; Came(came); }
             Tell(v);
-            if (hud.controls.IdleMenu.WasPressedThisFrame()) { if (!hud.MenuOpen) Open(null); else if (menu != null) hud.Close(); }
+            var b = v["breakthrough"];
+            bool ready = B(b, "ready");
+            if (ready && !wasReady && lastLog >= 0 && page == null) hud.Toast("The breakthrough to " + S(b, "to") + " is open: " + hud.controls.Label(hud.controls.IdleMenu) + " when you are ready.", 10f);
+            wasReady = ready;
+            engine.PanelOpen = page != null && pageKind == "breakthrough";
+            if (engine.PanelOpen && engine.Panel != null && Key(engine.Panel) != pageKey) Breakthrough();
+            if (hud.controls.IdleMenu.WasPressedThisFrame()) { if (!hud.MenuOpen) Open(null); else if (menu != null || page != null) hud.CloseAll(); }
             if (menu != null) Refresh(v);
         }
 
@@ -94,11 +107,14 @@ namespace AscendantDao.Game
 
         public void Open(string note)
         {
+            hud.CloseAll();
+            page = null; trying = false;
             menu = hud.OpenMenu("Cultivation", note, 900);
             now = hud.Line(menu, "");
             qi = hud.Line(menu, "");
             qiBar = hud.Bar(menu, 0);
             next = hud.Line(menu, "");
+            through = hud.Button(menu, "Break through", Breakthrough);
             cultivate = hud.Button(menu, "Cultivate", () => engine.Cultivate());
             cultivateWhat = hud.Line(menu, "");
             gather = hud.Button(menu, "Gather Spirit Grass", () => engine.Gather());
@@ -126,6 +142,10 @@ namespace AscendantDao.Game
             Say(qi, S(q, "text") + (steady != null ? ", base " + steady.Value.ToString("0") + "% steady" : ""));
             Hud.Fill(qiBar, N(q, "part"));
             Say(next, S(q, "next"));
+            var b = v["breakthrough"];
+            bool at = b != null && b.IsObject;
+            if (through.gameObject.activeSelf != at) through.gameObject.SetActive(at);
+            if (at) Say(through.GetComponentInChildren<Text>(), (B(b, "ready") ? "Break through to " : "The road to ") + S(b, "to") + "   " + S(b, "chance"));
             Hud.Chosen(cultivate, B(v, "cultivating"));
             Say(cultivateWhat, S(v["cultivate"], "gives"));
             var blocked = S(h, "blocked");
@@ -154,15 +174,115 @@ namespace AscendantDao.Game
             if (engine.State != EngineState.Ready || v == null) return "";
             var d = Doing(v);
             var what = B(v, "gathering") ? S(v["herbs"], "next") : S(v["qi"], "next");
+            if (B(v, "gathering") && B(v["breakthrough"], "ready")) what = S(v["qi"], "next");
             if (!B(v["herbs"], "open") && B(v, "cultivating")) what = "Cycle " + Mathf.Min(3, (int)N(v, "cycles") + 1) + " of 3";
             return char.ToUpperInvariant(d[0]) + d.Substring(1) + (what.Length > 0 ? "\n" + what : "");
+        }
+
+        // ------------------------------------------------------------ the breakthrough
+
+        /// <summary>What the page is drawn from: drawn again when any of it changes. The warnings count down by the second, and are read only on being asked.</summary>
+        string Key(JsonValue p)
+        {
+            var k = new System.Text.StringBuilder(partsShown ? "+" : "-");
+            foreach (var key in p.Keys) if (key != "warnings") k.Append(p[key].Stringify());
+            return k.ToString();
+        }
+
+        Transform Page(string kind, string title, string note, float wide)
+        {
+            hud.CloseAll();
+            menu = null; pageKind = kind; pageKey = null;
+            return page = hud.OpenMenu(title, note, wide);
+        }
+
+        /// <summary>The panel, as the website lays it out: what it asks, what you would get, the storm, the pills, the press, and what failing costs.</summary>
+        void Breakthrough()
+        {
+            bool again = page != null && pageKind == "breakthrough";
+            var on = UnityEngine.EventSystems.EventSystem.current != null ? UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject : null;
+            string focus = again && pageKey != null && on != null ? on.name : null;
+            var d = again ? engine.Panel : null;
+            if (d == null)
+            {
+                // Asked for now: the next view brings it, and the page is drawn then.
+                Page("breakthrough", "Breakthrough", "Looking inward...", 1100);
+                hud.Button(page, "Back", () => Open(null));
+                return;
+            }
+            var p = Page("breakthrough", "Breakthrough to " + S(d, "to") + "   " + S(d, "chance"), S(d, "about"), 1100);
+            pageKey = Key(d);
+            foreach (var n in d["needs"].Items) hud.Line(p, (B(n, "met") ? "Met: " : "Still needed: ") + S(n, "text"));
+            Some(p, S(d, "later"));
+            Some(p, S(d, "grade"));
+            var storm = d["storm"];
+            if (storm != null && storm.IsObject)
+            {
+                hud.Line(p, S(storm, "bolts") + ". Coming through it: " + Lower(S(storm, "odds")) + ".");
+                Some(p, (S(storm, "advice") + " " + S(storm, "spends")).Trim());
+            }
+            Some(p, S(d, "mind"));
+            foreach (var x in d["pills"].Items)
+            {
+                var id = S(x, "id");
+                var b = hud.Button(p, (B(x, "in") ? "Taking " : "Take ") + S(x, "name") + "   " + S(x, "bonus") + "   (you hold " + S(x, "have") + ")", () => engine.Pick(id));
+                b.name = id;
+                Hud.Chosen(b, B(x, "in"));
+            }
+            var go = hud.Button(p, B(d, "ready") ? "Attempt it   " + S(d, "chance") : "Not yet", Attempt);
+            go.name = "go"; go.interactable = B(d, "ready");
+            Some(p, S(d, "fails"));
+            if (storm != null && storm.IsObject) Some(p, S(storm, "costs"));
+            var parts = hud.Button(p, partsShown ? "Hide where the " + S(d, "chance") + " comes from" : "Where the " + S(d, "chance") + " comes from", () => { partsShown = !partsShown; });
+            parts.name = "parts";
+            if (partsShown) hud.Line(p, string.Join("\n", d["parts"].Items.Select(x => S(x, "value") + "   " + S(x, "text"))) + (S(d, "held").Length > 0 ? "\n" + S(d, "held") : ""));
+            hud.Button(p, "Back", () => Open(null)).name = "back";
+            Focus(p, focus ?? "parts"); // not the try itself: two quick presses must not stake their qi
+        }
+
+        void Some(Transform p, string s) { if (s.Length > 0) hud.Line(p, s); }
+
+        static void Focus(Transform p, string name)
+        {
+            foreach (var b in p.GetComponentsInChildren<Button>()) if (b.name == name && b.interactable) { b.Select(); return; }
+        }
+
+        /// <summary>Straight to it when all is ready; otherwise what is not, and what going anyway costs.</summary>
+        void Attempt()
+        {
+            var d = engine.Panel;
+            if (d == null || trying) return;
+            var not = d["warnings"].Items;
+            if (not.Count == 0) { Go(); return; }
+            var p = Page("before", "Before you go", "Not everything is ready. You can wait, or go as you are.", 1000);
+            foreach (var w in not) hud.Line(p, S(w, "text") + "\nGoing anyway: " + S(w, "cost") + ".");
+            hud.Button(p, "Wait", Breakthrough);
+            hud.Button(p, "Attempt it anyway   " + S(d, "chance"), Go);
+        }
+
+        void Go()
+        {
+            if (trying) return; // one press, one attempt
+            trying = true;
+            engine.BreakThrough();
+        }
+
+        void Came(JsonValue o)
+        {
+            bool through = B(o, "success");
+            var p = Page(through ? "through" : "failed", S(o, "title"), "The chance was " + S(o, "chance") + ".", 1000);
+            Some(p, S(o, "storm"));
+            foreach (var l in o["story"].Items) hud.Line(p, Plain(l.AsString()));
+            Some(p, S(o, "lesson"));
+            foreach (var c in o["changes"].Items) hud.Line(p, S(c, "text") + ": " + S(c, "from") + " to " + S(c, "to"));
+            hud.Button(p, "Go on", () => hud.CloseAll());
         }
 
         // ------------------------------------------------------------ while you were away
 
         void Away(JsonValue a)
         {
-            menu = null;
+            menu = null; page = null;
             var counted = S(a, "counted");
             var p = hud.OpenMenu("While you were away", S(a, "time") + " passed" + (counted.Length > 0 ? ", of which " + counted + " counted" : "") + ".", 900);
             foreach (var line in a["story"].Items) hud.Line(p, Plain(line.AsString()));
@@ -186,7 +306,7 @@ namespace AscendantDao.Game
         public void Show(int to)
         {
             step = to;
-            menu = null;
+            menu = null; page = null;
             var b = birthShown = engine.Birth;
             hud.CloseAll();
             switch (to)
