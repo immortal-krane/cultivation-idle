@@ -128,6 +128,7 @@ namespace AscendantDao.EditorTools
             Pads();
             HousePaths();
             VillageGround();
+            ReserveSites(); // quiet seats, herbs and ore, hunting grounds, banks (FoothillsSites.cs)
             foreach (var kv in tally) report.Add("  " + kv.Key + ": " + kv.Value);
         }
 

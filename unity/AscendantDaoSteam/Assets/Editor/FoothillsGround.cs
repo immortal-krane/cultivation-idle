@@ -373,7 +373,7 @@ namespace AscendantDao.EditorTools
             var wd = JsonValue.Parse(File.ReadAllText(WaterData));
             float bank = Num(cfg, "bank", 10), lip = Num(cfg, "lip", 2.5f), minDepth = Num(cfg, "minDepth", 1.2f), maxDepth = Num(cfg, "maxDepth", 3.5f), fromBank = Num(cfg, "fromBank", 0.8f);
             float xMin = X0, xMax = (A1 + 1) * Size, zMin = Z0, zMax = (B1 + 1) * Size;
-            int falls = 0;
+            int falls = 0; fallsAt.Clear();
 
             foreach (var rv in wd["rivers"].Items)
             {
@@ -473,7 +473,7 @@ namespace AscendantDao.EditorTools
                     // A fall: the water dropping 3 m or more within 24 m.
                     int e = s; while (e < n - 1 && Vector2.Distance(pts[s], pts[e]) < 24f) e++;
                     float drop = level[s - 1] - level[e];
-                    if (drop >= 3f) { falls++; report.Add("    fall on " + id + ": " + drop.ToString("0.0") + " m at " + (-pts[s].x).ToString("0") + " east, " + (-pts[s].y).ToString("0") + " north"); s = e; }
+                    if (drop >= 3f) { falls++; fallsAt.Add(new Vector3(pts[s].x, pts[s].y, drop)); report.Add("    fall on " + id + ": " + drop.ToString("0.0") + " m at " + (-pts[s].x).ToString("0") + " east, " + (-pts[s].y).ToString("0") + " north"); s = e; }
                 }
 
                 // How fast the water falls at each sample (metres a metre), for a higher bank on steep reaches.

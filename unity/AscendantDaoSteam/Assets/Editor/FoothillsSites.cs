@@ -1,0 +1,323 @@
+// The places kept for something (docs/STEAM-MORTAL-BUILD-ORDER.md, 1.3): quiet seats with a view and nobody by, the
+// region's twenty-four gathering spots where each thing would grow, fishing banks, hunting grounds and their king's
+// clearing, caches, clearings for a chance meeting, and level ground for a home of the player's own.
+//
+// What the region holds comes from the website's own data (shared/world/world-sites.json, npm run sites). Each
+// site is the best of many places by its own rule, that can be walked to: the way there is found with the roads' own
+// search, checked for water, steps and walls, and kept clear of trees, but not drawn, so a place is come upon rather
+// than signposted. Layout() calls ReserveSites() last, so nothing already standing moves, and before the woods, so
+// they grow round what is kept. PlaceCheck walks every way there and back. How each is found: FoothillsSitesFind.cs.
+using System.Collections.Generic;
+using System.IO;
+using AscendantDao.Crossplay;
+using AscendantDao.Game;
+using UnityEngine;
+
+namespace AscendantDao.EditorTools
+{
+    public static partial class FoothillsBuilder
+    {
+        const string SiteData = "../../shared/world/world-sites.json", Region = "azureFoothills";
+
+        sealed class Reserved
+        {
+            public string id, kind, name, look, prop, tree;
+            public Vector2 at, front;
+            /// <summary>Metres that belong to it, how far out in front one stands, and how far a seat sees.</summary>
+            public float room, stand, sight, treeHeight;
+            public List<Vector2> way;
+            public bool Sat { get { return kind == "seat" || kind == "fish"; } }
+            /// <summary>The side one comes from: the front of a thing, the back of a seat.</summary>
+            public Vector2 Near { get { return Sat ? -front : front; } }
+            /// <summary>The height of the thing itself where it is not the ground's: a lotus on the water.</summary>
+            public float y = float.NaN;
+        }
+
+        static readonly List<Reserved> keptPlaces = new List<Reserved>();
+
+        static void ReserveSites()
+        {
+            keptPlaces.Clear(); kept = new bool[FW * FH];
+            if (!File.Exists(SiteData)) { report.Add("The kept places: no " + SiteData + " (npm run sites)"); return; }
+            JsonValue region = null; foreach (var r in JsonValue.Parse(File.ReadAllText(SiteData))["regions"].Items) if (r["id"].AsString() == Region) region = r;
+            var t0 = System.DateTime.Now; var rnd = new System.Random(5501);
+            fromRoad = Away(k => roadAt[k] > 0.15f); fromWater = Away(k => !float.IsNaN(waterAt[k])); var town = new Rect(cityBox.x - 22f, cityBox.y - 22f, cityBox.width + 44f, cityBox.height + 44f); // its wall, and the ground under it
+            fromBuilt = Away(k => used[k] != 0 || town.Contains(new Vector2(-(X0 + k % FW), -(Z0 + k / FW))));
+            Shun(); HighLand();
+            Known(region); Seats(rnd); Hunts(region, rnd); Gathering(region, rnd); Banks(rnd); Secrets(region, rnd); Meetings(rnd); Homesteads(rnd); Benches();
+            File.WriteAllLines("../out/place-ways.txt", placeWays); // what PlaceCheck walks, with the ways to these
+            shun = null; fromRoad = fromWater = fromBuilt = null;
+
+            var count = new SortedDictionary<string, int>(); foreach (var s in keptPlaces) { int n; count.TryGetValue(s.kind, out n); count[s.kind] = n + 1; }
+            var said = new List<string>(); foreach (var c in count) said.Add(c.Value + " " + c.Key);
+            report.Add("The kept places: " + string.Join(", ", said) + "; high land is over " + highLand.ToString("0") + " m, hill land over " + hills.ToString("0") + " m (found in " + (System.DateTime.Now - t0).TotalSeconds.ToString("0") + " s)");
+            foreach (var s in keptPlaces)
+                report.Add("  " + s.kind + ": " + s.name + " (" + s.id + ") at " + (-s.at.x).ToString("0") + " E, " + (-s.at.y).ToString("0") + " N, " + Hat(s.at.x, s.at.y).ToString("0") + " m" +
+                           (s.way != null ? ", " + (s.way.Count * 2) + " m from a road" : "") + (s.sight > 0 ? ", sees " + s.sight.ToString("0") + " m" : ""));
+        }
+
+        /// <summary>The website's landmarks, hidden place and lair, where the world already has them.</summary>
+        static void Known(JsonValue region)
+        {
+            var known = new Dictionary<string, Vector2[]>();
+            var stone = feet.Find(f => f.model == Drawn + "swordStone"); if (stone != null) known["swordTestingStone"] = new[] { stone.c, FrontOf(stone) };
+            foreach (var pair in new[] { new[] { "patriarchPine", "patriarchPine" }, new[] { "cloudSteps", "cloudWashingSteps" }, new[] { "hermitCave", "hpHermitsCave" }, new[] { "den", "terror_" + Region } })
+            { var p = places.Find(q => q.id == pair[0]); if (p != null) known[pair[1]] = new[] { p.c, p.front }; else report.Add("  no place called " + pair[0]); }
+            foreach (var part in new[] { new[] { "landmarks", "landmark" }, new[] { "hidden", "hidden" }, new[] { "terrors", "lair" } })
+                foreach (var l in region[part[0]].Items)
+                {
+                    Vector2[] w; string id = l["id"].AsString(); if (!known.TryGetValue(id, out w)) { report.Add("  " + l["name"].AsString() + " has no place in the world yet"); continue; }
+                    keptPlaces.Add(new Reserved { id = id, kind = part[1], name = l["name"].AsString(), look = "", at = w[0], front = w[1], room = 6f, stand = 6f });
+                }
+        }
+
+        // ------------------------------------------------------------------ quiet seats
+
+        static void Seats(System.Random rnd)
+        {
+            // Nobody's road, yard or field within hearing, level to sit on, and something worth looking at.
+            System.Func<Vector2, int, float, bool> quiet = (p, k, road) => fromRoad[k] > road && fromBuilt[k] > 24f && Rise(p, 1.6f) < 0.7f;
+            System.Action<Reserved, float> seat = (s, view) => { if (s == null) return; s.prop = "seatStone"; s.sight = Outlook(s.at, s.front); ClearView(s.at, s.front, view); };
+            const float W = 2.4f;
+
+            var knoll = places.Find(p => p.id == "knollPine");
+            if (knoll != null) { var s = new Reserved { id = "seatKnoll", kind = "seat", name = "the seat under the Pine on the Knoll", look = "", at = knoll.c + knoll.front * 8.2f, front = knoll.front, room = 2f }; keptPlaces.Add(s); seat(s, 46f); }
+            var old = places.Find(p => p.id == "patriarchPine");
+            if (old != null) { var s = new Reserved { id = "seatPatriarch", kind = "seat", name = "the First Patriarch's seat", look = "", at = old.c + old.front * 8.2f, front = old.front, room = 1.5f }; keptPlaces.Add(s); seat(s, 40f); }
+
+            // By Twin Falls: near enough to feel the spray, looking up at the great drop.
+            var fall = Vector3.zero; foreach (var f in fallsAt) if (f.z > fall.z && -f.x > 480f && -f.x < 800f && -f.y > 640f && -f.y < 760f) fall = f;
+            if (fall != Vector3.zero)
+            {
+                var at = new Vector2(fall.x, fall.y);
+                seat(Reserve(rnd, "seat", "seatTwinFalls", "the seat by Twin Falls", "", W, new Rule { near = at, within = 85f, front = p => at - p, score = (p, k) =>
+                {
+                    float d = Vector2.Distance(p, at); if (d < 16f || Rise(p, 1.6f) > 0.8f || fromRoad[k] < 9f || fromBuilt[k] < 10f || fromWater[k] < 2.5f) return 0f;
+                    return Hat(p.x, p.y) < Hat(at.x, at.y) && Sight(p, (at - p) / d) > d * 0.6f ? 2f - d / 90f + Step01(14f, 4f, fromWater[k]) * 0.5f : 0f;
+                } }), 34f);
+            }
+            var still = places.Find(p => p.id == "lakePavilion");
+            if (still != null)
+                seat(Reserve(rnd, "seat", "seatLake", "the overlook at Jade Mirror Lake", "", W, new Rule { near = still.c, within = 330f, front = p => still.c - p, score = (p, k) =>
+                {
+                    float d = Vector2.Distance(p, still.c), over = Hat(p.x, p.y) - stillLevel; if (d < 90f || over < 1.2f || over > 26f || !quiet(p, k, 45f) || fromWater[k] > 45f) return 0f;
+                    float see = Outlook(p, (still.c - p) / d); return see < 60f ? 0f : 1f + Mathf.Min(see, 250f) / 250f + Step01(1f, 9f, over);
+                } }), 60f);
+            seat(Reserve(rnd, "seat", "seatBamboo", "the seat in the bamboo", "", W, new Rule { tries = 16000, front = Down, score = (p, k) =>
+            {
+                if (Hat(p.x, p.y) > highLand || !quiet(p, k, 22f)) return 0f;
+                float g = 1f; for (int a = 0; a < 8; a++) g = Mathf.Min(g, Perlin(p + FwdOf(a * 45f) * 9f, 62f, 203f)); return g < Grove ? 0f : g + 1f;
+            } }), 9f);
+            seat(Reserve(rnd, "seat", "seatSummit", "the seat above the clouds", "", W, new Rule { tries = 14000, reach = 700f, front = BestOutlook, score = (p, k) =>
+            {
+                float y = Hat(p.x, p.y); if (y < highLand || SectBounds(p) || !quiet(p, k, 30f) || y - Around(p, 45f) < 1.5f) return 0f; return y / highLand + (y - Around(p, 90f)) / 40f;
+            } }), 60f);
+            seat(Reserve(rnd, "seat", "seatRiver", "the bend in the Azure River", "", W, new Rule { near = U(new Vector2(-600, 60)), within = 620f, tries = 9000, front = p => ToWater(p, 14f), score = (p, k) =>
+            {
+                if (fromWater[k] < 3f || fromWater[k] > 9f || Hat(p.x, p.y) > 40f || !quiet(p, k, 40f) || still != null && Vector2.Distance(p, still.c) < 420f) return 0f;
+                float see = Outlook(p, ToWater(p, 14f)); return see < 70f ? 0f : 1f + Mathf.Min(see, 260f) / 260f;
+            } }), 40f);
+            seat(Reserve(rnd, "seat", "seatSpires", "the seat among the stone needles", "", W, new Rule { near = U(new Vector2(-860, 760)), within = 340f, tries = 1600, front = BestOutlook, score = (p, k) =>
+                quiet(p, k, 34f) ? 0.6f + Outlook(p, BestOutlook(p)) / 300f + WoodNoise(p) * 0.5f : 0f }), 44f);
+            seat(Reserve(rnd, "seat", "seatSouth", "the hill over the southern fields", "", W, new Rule { near = U(new Vector2(-40, -835)), within = 90f, tries = 1500, front = BestOutlook, score = (p, k) =>
+            {
+                float over = Hat(p.x, p.y) - Around(p, 60f); if (!quiet(p, k, 34f) || over < 1.5f) return 0f; float see = Outlook(p, BestOutlook(p)); return see < 120f ? 0f : see / 200f + over / 12f;
+            } }), 60f);
+        }
+
+        // ------------------------------------------------------------------ hunting grounds
+
+        static void Hunts(JsonValue region, System.Random rnd)
+        {
+            foreach (var h in region["hunts"].Items)
+            {
+                string id = h["id"].AsString(), king = h["king"].AsString(); var list = new List<string>(); foreach (var m in h["monsters"].Items) list.Add(m.AsString());
+                // The near ground is under the rice terraces, the far one on the ridge between the city and the river.
+                var near = id == "lowerTerraces" ? U(new Vector2(-190, -700)) : U(new Vector2(-420, 60));
+                var s = Reserve(rnd, "hunt", id, h["name"].AsString(), string.Join(",", list), 1.5f, new Rule { near = near, within = 330f, front = p => -Down(p), score = (p, k) =>
+                {
+                    if (fromRoad[k] < 45f || fromBuilt[k] < 48f || fromWater[k] < 12f) return 0f; float rise = Rise(p, 20f); if (rise > 11f) return 0f;
+                    return 1.4f - Vector2.Distance(p, near) / 400f + WoodNoise(p) * 0.4f - rise * 0.03f;
+                } });
+                if (s == null) continue;
+                s.room = 24f; // its creatures roam inside this; nothing is cleared for them
+                if (king.Length == 0) continue;
+                var c = s.at; var den = Reserve(rnd, "king", id + "King", "the king's clearing on " + h["name"].AsString(), king, 10f, new Rule { near = c, within = 120f, front = p => c - p, score = (p, k) =>
+                    Vector2.Distance(p, c) < 46f || fromRoad[k] < 40f || fromBuilt[k] < 40f || Rise(p, 9f) > 5f ? 0f : 2f - Rise(p, 9f) * 0.2f + Uphill(p, 16f) });
+                if (den != null) { den.prop = "secretBones"; Level(den.at, 8f, 7f); }
+            }
+        }
+
+        // ------------------------------------------------------------------ what grows and lies in the ground
+
+        /// <summary>The tree that stands by the stump where a wood is cut, and its height.</summary>
+        static readonly Dictionary<string, KeyValuePair<string, float>> Marked = new Dictionary<string, KeyValuePair<string, float>>
+        {
+            { "cut_spirit_wood", new KeyValuePair<string, float>("twistedTall", 11f) }, { "cut_cloud_pine", new KeyValuePair<string, float>("huangshanPine", 11f) }, { "cut_peach_wood", new KeyValuePair<string, float>("blossom", 6.5f) },
+            { "cut_world_tree_heartwood", new KeyValuePair<string, float>("banyan", 19f) }, { "cut_primeval_jianmu_core", new KeyValuePair<string, float>("greenPineTall", 24f) }
+        };
+
+        static void Gathering(JsonValue region, System.Random rnd)
+        {
+            foreach (var g in region["spots"].Items)
+            {
+                string act = g["action"].AsString(), skill = act.Substring(0, act.IndexOf('_')), kind = skill == "mine" ? "ore" : skill == "cut" ? "wood" : "herb"; int i = (int)g["i"].Number;
+                var rule = new Rule { tries = 12000, reach = 700f, score = Grows(act), front = kind == "ore" ? (System.Func<Vector2, Vector2>)Down : act == "gather_dew_lotus" ? p => -ToWater(p, 6f) : (System.Func<Vector2, Vector2>)ToRoad };
+                var s = Reserve(rnd, kind, "spot_" + Region + "_" + i, g["name"].AsString(), act, 1.9f, rule); if (s == null) continue;
+                s.prop = "node_" + act; if (act == "gather_dew_lotus") Afloat(s);
+                KeyValuePair<string, float> tree; if (kind == "wood" && Marked.TryGetValue(act, out tree)) { s.tree = tree.Key; s.treeHeight = tree.Value; }
+            }
+        }
+
+        /// <summary>Moves a water plant off the bank into the shallows it faces, to float there.</summary>
+        static void Afloat(Reserved s)
+        {
+            for (float t = 0.5f; t < 7f; t += 0.5f)
+            {
+                var q = s.at - s.front * t; float w = waterAt[Cell(q.x, q.y)];
+                if (float.IsNaN(w) || w < Hat(q.x, q.y) + 0.3f) continue;
+                s.at = q; s.y = w - 0.02f; s.stand += t; return;
+            }
+            report.Add("  " + s.name + " (" + s.id + ") found no shallows to float in");
+        }
+
+        /// <summary>Where a thing is found: nothing where it would not be, more where it is most at home.</summary>
+        static System.Func<Vector2, int, float> Grows(string act)
+        {
+            System.Func<Vector2, int, float, float, float, bool> no = (p, k, near, far, rise) => fromRoad[k] < near || fromRoad[k] > far || fromBuilt[k] < 14f || Rise(p, 1.9f) > rise;
+            switch (act)
+            {
+                case "gather_spirit_grass": return (p, k) => no(p, k, 8f, 90f, 1.1f) || WoodNoise(p) > 0.3f ? 0f : 1f + 0.5f * Step01(90f, 10f, fromRoad[k]);
+                case "gather_dew_lotus": return (p, k) => fromWater[k] > 2.6f || fromWater[k] < 1.2f || no(p, k, 10f, 400f, 1.3f) ? 0f : 1f + (Mathf.Abs(Hat(p.x, p.y) - stillLevel) < 3f ? 1f : 0f);
+                case "gather_jade_ginseng": return (p, k) => no(p, k, 30f, 260f, 1.6f) ? 0f : WoodNoise(p) - 0.6f;
+                case "gather_immortal_peach_blossom": return (p, k) => no(p, k, 70f, 500f, 1.4f) || Hat(p.x, p.y) < 25f ? 0f : 0.4f + (Around(p, 50f) - Hat(p.x, p.y)) / 10f; // the bottom of a hidden dell
+                case "gather_heaven_dao_grass": return (p, k) => no(p, k, 40f, 900f, 1.6f) || SectBounds(p) || Hat(p.x, p.y) < highLand ? 0f : Hat(p.x, p.y) / highLand;
+                case "mine_copper": return (p, k) => no(p, k, 8f, 130f, 1.7f) ? 0f : Uphill(p, 9f) - 0.32f;
+                case "mine_iron": return (p, k) => no(p, k, 8f, 200f, 1.8f) ? 0f : Uphill(p, 9f) - 0.4f + 0.5f * Step01(600f, 150f, Vector2.Distance(p, U(new Vector2(1060, 320)))); // by the mining hamlet
+                case "mine_spirit_jade": return (p, k) => no(p, k, 14f, 400f, 1.8f) || fromWater[k] > 26f || fromWater[k] < 3f ? 0f : Uphill(p, 8f) - 0.25f;
+                case "mine_sky_mending_stone": return (p, k) => no(p, k, 60f, 900f, 2f) || SectBounds(p) || Hat(p.x, p.y) < highLand ? 0f : Uphill(p, 8f) + Hat(p.x, p.y) / highLand * 0.5f;
+                case "cut_spirit_wood": return (p, k) => { if (no(p, k, 10f, 120f, 1.5f)) return 0f; float w = WoodNoise(p); return w * (1f - w) * 4f - 0.3f; }; // the edge of a wood
+                case "cut_cloud_pine": return (p, k) => no(p, k, 14f, 400f, 1.7f) || Hat(p.x, p.y) < hills ? 0f : 0.3f + WoodNoise(p) * 0.4f + Hat(p.x, p.y) / highLand * 0.4f;
+                case "cut_peach_wood": return (p, k) => no(p, k, 10f, 160f, 1.3f) || Hat(p.x, p.y) > hills ? 0f : 1f - WoodNoise(p) * 0.6f + Step01(60f, 12f, fromWater[k]) * 0.6f;
+                default: return (p, k) => no(p, k, 90f, 900f, 2f) || SectBounds(p) ? 0f : WoodNoise(p) - 0.5f + fromRoad[k] / 120f; // the oldest trees stand deepest in
+            }
+        }
+
+        // ------------------------------------------------------------------ by the water
+
+        static void Banks(System.Random rnd)
+        {
+            System.Func<Vector2, int, float> bank = (p, k) =>
+            {
+                if (fromWater[k] < 1.1f || fromWater[k] > 2.6f || fromRoad[k] < 7f || fromRoad[k] > 220f || fromBuilt[k] < 12f || Rise(p, 1.2f) > 1f) return 0f;
+                var d = ToWater(p, 3.4f); float deep = 0, wide = 0;
+                for (float t = 3f; t < 22f; t += 1f) { var q = p + d * t; int c = Cell(q.x, q.y); if (float.IsNaN(waterAt[c])) break; wide = t; deep = Mathf.Max(deep, waterAt[c] - Hat(q.x, q.y)); }
+                var brim = p + d * 3f; float over = Hat(p.x, p.y) - waterAt[Cell(brim.x, brim.y)]; // a cast's width of deep water under a low bank
+                return wide < 7f || deep < 0.8f || !(over > 0.1f && over < 1.2f) ? 0f : 0.5f + wide / 40f + deep * 0.2f;
+            };
+            var names = new[] { "the lakeside bank", "the lower river bank", "the river bank below the bridges", "the stream bank", "the upper river bank" };
+            var where = new[] { new Vector2(-905, 1273), new Vector2(-620, -420), new Vector2(-420, 160), new Vector2(380, -420), new Vector2(-100, 1250) };
+            for (int i = 0; i < names.Length; i++)
+            {
+                var s = Reserve(rnd, "fish", "fish_" + Region + "_" + i, names[i], "stream", 0.9f, new Rule { near = U(where[i]), within = 420f, tries = 12000, front = p => ToWater(p, 5f), score = bank }); if (s == null) continue;
+                s.prop = "fisherBank"; ClearView(s.at, s.front, 14f);
+            }
+        }
+
+        // ------------------------------------------------------------------ caches
+
+        static void Secrets(JsonValue region, System.Random rnd)
+        {
+            foreach (var c in region["secrets"].Items)
+            {
+                string id = c["id"].AsString(), kind = c["kind"].AsString(), where = c["where"].AsString(), name = c["name"].AsString(); Reserved s;
+                if (where == "near")
+                {
+                    var by = keptPlaces.Find(r => r.id == c["near"].AsString()); if (by == null) { report.Add("  nothing to hide " + name + " behind"); continue; }
+                    var way = Vector2.zero; float least = float.MaxValue; // off to the side or behind, where nobody sits, on the levellest ground
+                    for (int a = 60; a <= 300; a += 20) { var d = FwdOf(YawOfDir(by.front) + a); var q = by.at + d * 7f; float y = Hat(by.at.x, by.at.y), off = Mathf.Abs(Hat(q.x, q.y) - y) + Rise(q, 1f); if (off < least) { least = off; way = d; } }
+                    s = new Reserved { id = id, kind = "secret", name = name, look = kind, at = by.at + way * 5.5f, front = way, room = 1.2f, stand = 1.5f }; keptPlaces.Add(s);
+                }
+                else
+                    s = Reserve(rnd, "secret", id, name, kind, 1.3f, new Rule { tries = 12000, reach = 700f, front = Down, score = (p, k) =>
+                    {
+                        if (fromRoad[k] < 40f || fromBuilt[k] < 40f || Rise(p, 1.4f) > 1.3f || SectBounds(p)) return 0f;
+                        if (where == "shore") return fromWater[k] < 1.5f || fromWater[k] > 4f ? 0f : 1f + Step01(40f, 120f, fromRoad[k]);
+                        if (where == "high") return Hat(p.x, p.y) < highLand ? 0f : Hat(p.x, p.y) / highLand + (Hat(p.x, p.y) - Around(p, 30f)) / 15f;
+                        return fromRoad[k] / 100f; // far
+                    } });
+                if (s != null) { s.prop = "secret" + char.ToUpperInvariant(kind[0]) + kind.Substring(1); }
+            }
+        }
+
+        // ------------------------------------------------------------------ meetings, land and benches
+
+        /// <summary>Open ground just off the country roads, out of sight of the villages, where something may happen to a traveller.</summary>
+        static void Meetings(System.Random rnd)
+        {
+            for (int i = 0; i < 7; i++)
+                Reserve(rnd, "meeting", "meeting_" + Region + "_" + i, "a clearing by the road", "", 5f, new Rule { front = ToRoad, score = (p, k) =>
+                    fromRoad[k] < 6.5f || fromRoad[k] > 15f || fromBuilt[k] < 55f || Rise(p, 4.5f) > 1.8f || SectBounds(p) || fromWater[k] < 7f ? 0f : 1f + WoodNoise(p) * 0.6f - Rise(p, 4.5f) * 0.2f });
+        }
+
+        /// <summary>Level ground for a house of the player's own one day: near a road, by water. Staked, and nothing built.</summary>
+        static void Homesteads(System.Random rnd)
+        {
+            var names = new[] { "the plot by the river", "the plot under the hills", "the plot in the pines" }; var where = new[] { new Vector2(-260, -330), new Vector2(760, -420), new Vector2(-420, 760) };
+            for (int i = 0; i < names.Length; i++)
+            {
+                var s = Reserve(rnd, "land", "land_" + Region + "_" + i, names[i], "", 17f, new Rule { near = U(where[i]), within = 420f, tries = 9000, front = ToRoad, score = (p, k) =>
+                {
+                    if (fromRoad[k] < 20f || fromRoad[k] > 70f || fromWater[k] < 20f) return 0f; float rise = Rise(p, 15f);
+                    return rise > 5f ? 0f : 1.5f - rise * 0.15f + Step01(140f, 30f, fromWater[k]) * 0.6f - WoodNoise(p) * 0.4f;
+                } });
+                if (s != null) { Level(s.at, 15f, 9f); }
+            }
+        }
+
+        /// <summary>The halls and yards that already have the bench for a craft.</summary>
+        static void Benches()
+        {
+            foreach (var b in new[] { new[] { "alchemyFurnace", "alchemy", "the furnace court" }, new[] { "artifactForge", "forging", "the artifact forge" }, new[] { "beastYard", "beastTaming", "the beast yard" }, new[] { "heavenAltar", "divination", "the Heaven-Worship Altar" } })
+            {
+                var f = feet.Find(o => o.model == Drawn + b[0]); if (f == null) { report.Add("  no " + b[0] + " for " + b[2]); continue; }
+                keptPlaces.Add(new Reserved { id = "bench_" + b[1], kind = "bench", name = b[2], look = b[1], at = f.c, front = FrontOf(f), room = Mathf.Max(f.w, f.d) * 0.5f, stand = f.d * 0.5f + 1.5f });
+            }
+        }
+
+        // ------------------------------------------------------------------ what stands there, and the list for the game
+
+        static void SiteDress()
+        {
+            var rnd = new System.Random(5502);
+            foreach (var s in keptPlaces)
+            {
+                var side = new Vector2(-s.front.y, s.front.x);
+                if (s.prop != null) Stand(s.prop, s.at, YawOfDir(s.front), s.y);
+                if (s.kind == "land") foreach (int x in new[] { -1, 1 }) foreach (int z in new[] { -1, 1 }) Stand("landStake", s.at + side * 13f * x + s.front * 11f * z, YawOfDir(s.front));
+                if (s.kind == "seat" && s.way != null && s.way.Count > 12) // who knows the stone knows the way
+                { var d = (s.way[6] - s.way[5]).normalized; var q = s.way[5] + new Vector2(-d.y, d.x) * 1.5f; if (Clear(q, 0.3f, null, false)) Stand("wayMark", q, YawOfDir(-d)); }
+                if (s.tree == null) continue;
+                var root = s.at + side * 2.7f - s.front * 0.6f; Grow("trees/" + s.tree, root, s.treeHeight, rnd, -0.1f);
+                Stand("markBand", root, 0f, Hat(root.x, root.y) + 1.35f); dress[dress.Count - 1].scale = wildKinds[WK(s.tree)].trunk * s.treeHeight * 0.95f;
+            }
+        }
+
+        static void PutSites(Transform root)
+        {
+            var crowd = root.GetComponentInChildren<Crowd>();
+            if (crowd != null) foreach (var s in keptPlaces)
+                {
+                    if (s.kind != "seat") continue; float near = float.MaxValue; // nobody may come by a quiet seat
+                    foreach (var p in crowd.people) foreach (var q in p.path) near = Mathf.Min(near, Vector2.Distance(new Vector2(q.x, q.z), s.at));
+                    if (near < 25f) report.Add("  " + s.name + " is not quiet: somebody comes within " + near.ToString("0") + " m");
+                }
+            var list = new List<Sites.Site>(); System.Converter<Vector2, Vector3> on = p => new Vector3(p.x, Hat(p.x, p.y), p.y);
+            foreach (var s in keptPlaces)
+            {
+                list.Add(new Sites.Site { id = s.id, kind = s.kind, name = s.name, look = s.look, at = float.IsNaN(s.y) ? on(s.at) : new Vector3(s.at.x, s.y, s.at.y), stand = on(s.Sat ? s.at : s.at + s.front * s.stand), yaw = YawOfDir(s.Sat ? s.front : -s.front), room = s.room, way = s.way == null ? new Vector3[0] : s.way.ConvertAll(on).ToArray() });
+            }
+            var go = new GameObject("Sites"); go.transform.SetParent(root, false); var c = go.AddComponent<Sites>(); c.region = Region; c.sites = list.ToArray();
+        }
+    }
+}

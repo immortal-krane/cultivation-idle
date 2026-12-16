@@ -187,6 +187,7 @@ namespace AscendantDao.EditorTools
             Keeper(rig, spawn);
             rig.streamer = streamer;
             PlaceWilds(root, rig.walker.transform);
+            PutSites(root);
             var crowd = root.GetComponentInChildren<Crowd>(); if (crowd != null) SetFeet(crowd);
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(main, Out + "Foothills.unity");

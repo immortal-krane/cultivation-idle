@@ -1,0 +1,169 @@
+// How a kept place is found (FoothillsSites.cs): many points are tried against its rule, the best few are tested for a
+// way on foot from the nearest road, and the first that has one is taken. The way and a seat's view are kept clear of
+// trunks and boulders (`kept`, which FoothillsWilds.cs asks before it plants).
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace AscendantDao.EditorTools
+{
+    public static partial class FoothillsBuilder
+    {
+        /// <summary>What a place must be like: higher is better, nothing or less is no good. Looked for round a point, or over the whole square.</summary>
+        sealed class Rule
+        {
+            public Vector2 near; public float within = 4000f, reach = 320f; public int tries = 5000;
+            public System.Func<Vector2, int, float> score; public System.Func<Vector2, Vector2> front;
+        }
+
+        static readonly List<Vector3> fallsAt = new List<Vector3>(); // x, z, how far the water falls (FoothillsGround.cs)
+        static bool[] kept;
+        static float steepest; // the most the ground may climb under a foot, over 80 cm (Steep)
+        static float[] fromRoad, fromWater, fromBuilt; // metres, while the places are being found
+        static float highLand, hills;                       // what counts as high here: the top twentieth of the ground one can stand on, and the top quarter
+
+        static void HighLand()
+        {
+            var all = new List<float>();
+            for (float x = X0 + 50; x < X0 + FW - 50; x += 9f) for (float z = Z0 + 50; z < Z0 + FH - 50; z += 9f) { var p = new Vector2(x, z); if (!InCity(p) && !SectBounds(p) && !WaterHere(x, z) && Rise(p, 2f) < 2f) all.Add(Hat(x, z)); }
+            all.Sort(); highLand = all[(int)(all.Count * 0.95f)]; hills = all[(int)(all.Count * 0.75f)];
+        }
+
+        /// <summary>Clear of every other place, further from its own kind, and nothing hostile near a quiet seat.</summary>
+        static bool Apart(Vector2 p, float room, string kind)
+        {
+            float own = kind == "seat" ? 180f : kind == "meeting" ? 260f : kind == "hunt" ? 200f : kind == "fish" ? 220f : 55f;
+            System.Func<string, bool> fierce = k => k == "hunt" || k == "king" || k == "lair";
+            foreach (var s in keptPlaces)
+            {
+                float d = Vector2.Distance(s.at, p), both = s.room + room;
+                if (d < both + 4f || s.kind == kind && d < own) return false;
+                if ((s.kind == "seat" && fierce(kind) || kind == "seat" && fierce(s.kind)) && d < both + 90f) return false;
+            }
+            return true;
+        }
+
+        static Reserved Reserve(System.Random rnd, string kind, string id, string name, string look, float room, Rule rule)
+        {
+            var got = new List<KeyValuePair<float, Vector2>>(); const float In = 50f;
+            for (int t = 0; t < rule.tries; t++)
+            {
+                Vector2 p;
+                if (rule.within < 3000f) { float a = Rand(rnd, 0, Mathf.PI * 2f), r = rule.within * Mathf.Sqrt((float)rnd.NextDouble()); p = rule.near + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r; }
+                else p = new Vector2(Rand(rnd, X0 + In, X0 + FW - In), Rand(rnd, Z0 + In, Z0 + FH - In));
+                if (p.x < X0 + In || p.y < Z0 + In || p.x > X0 + FW - In || p.y > Z0 + FH - In || InCity(p)) continue;
+                int k = Cell(p.x, p.y); if (!float.IsNaN(waterAt[k]) || fromBuilt[k] < room + 1.5f || fromRoad[k] < room + 1f || shun[k] && kind != "fish" && look != "gather_dew_lotus" || Kept(p, room + 0.8f)) continue; // nor on the way to another, nor in its view
+                float s = rule.score(p, k); if (s > 0f && Apart(p, room, kind)) got.Add(new KeyValuePair<float, Vector2>(s + Hash01(p, 91) * 0.15f, p));
+            }
+            got.Sort((a, b) => b.Key.CompareTo(a.Key));
+            var tried = new List<Vector2>();
+            foreach (float climb in new[] { 0.56f, 0.62f }) // an easy way to any of them first, then a stiffer one
+            {
+                steepest = climb; tried.Clear();
+                foreach (var g in got)
+                {
+                    if (tried.Count > 40) break;
+                    if (tried.Exists(q => Vector2.Distance(q, g.Value) < (rule.within < 150f ? 7f : 24f))) continue; // the same ground again
+                    tried.Add(g.Value);
+                    var site = new Reserved { id = id, kind = kind, name = name, look = look, room = room, at = g.Value, front = rule.front(g.Value).normalized, stand = StandOff(kind, room) };
+                    site.way = WayTo(site, rule.reach); if (site.way == null) continue;
+                    Keep(site); return site;
+                }
+            }
+            report.Add("  no room for " + name + " (" + id + "): " + got.Count + " places would do, " + tried.Count + " tried for a way there");
+            return null;
+        }
+
+        /// <summary>How far in front of a thing one stands to use it: an outcrop is broad, a seat is sat on.</summary>
+        static float StandOff(string kind, float room)
+        {
+            switch (kind) { case "ore": return 2.5f; case "wood": return 2.2f; case "herb": return 1.9f; case "secret": return 1.5f; case "seat": case "fish": return 1.2f; default: return room * 0.85f; }
+        }
+
+        static void Keep(Reserved s)
+        {
+            keptPlaces.Add(s); Open(s.at, s.room, s.kind == "hunt" ? 0f : 0.22f);
+            var c = s.at + s.Near * (s.stand + 3f); if (s.kind != "hunt" && s.room < 10f) for (float x = -6f; x <= 6f; x += 0.8f) for (float z = -6f; z <= 6f; z += 0.8f) if (x * x + z * z < 36f) kept[Cell(c.x + x, c.y + z)] = true; // no leaves in front of the camera
+            foreach (var p in s.way) for (float x = -1.6f; x <= 1.6f; x += 0.8f) for (float z = -1.6f; z <= 1.6f; z += 0.8f) kept[Cell(p.x + x, p.y + z)] = true;
+            if (s.way.Count > 2) Walked("the way to " + s.name, s.way.ToArray());
+        }
+
+        /// <summary>A way on foot from the nearest road or path: dry, nowhere steeper than a foot holds, round every wall and yard; or null.</summary>
+        static List<Vector2> WayTo(Reserved s, float within)
+        {
+            Vector2 stand = s.at + s.Near * s.stand, to = stand + s.Near * 3f; // not through the thing itself
+            var from = Vector2.zero; float best = within;
+            foreach (var r in roads)
+                for (int i = 0; i < r.pts.Count; i += 3)
+                {
+                    var p = r.pts[i]; float d = Vector2.Distance(p, to); if (d >= best || InCity(p) || fromWater[Cell(p.x, p.y)] < 8f) continue; // not from a bridge's end
+                    d += WetLine(p, to) * 6f; if (d < best) { best = d; from = p; }
+                }
+            if (from == Vector2.zero) return null;
+            var held = new List<int>(); // either end may be somebody's verge
+            foreach (var p in new[] { from, to }) for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) { int k = Cell(p.x + x, p.y + z); if (shun[k]) { shun[k] = false; held.Add(k); } }
+            var line = Route(from, to, 0.4f, false); line.Add(stand); var way = Resample(Chaikin(line, 2), 2f); float body = s.kind == "seat" || s.kind == "fish" || s.kind == "hunt" ? 0f : Mathf.Min(s.stand, 3f) - 0.35f;
+            foreach (int k in held) shun[k] = true;
+            for (int i = 0; i < way.Count; i++)
+            {
+                if (WaterHere(way[i].x, way[i].y) || Vector2.Distance(way[i], s.at) < body) return null;
+                for (int n = 0; i > 0 && n < 4; n++) if (Steep(Vector2.Lerp(way[i - 1], way[i], n / 4f), (way[i] - way[i - 1]).normalized)) return null;
+                if (i > 2 && i < way.Count - 3 && shun[Cell(way[i].x, way[i].y)]) return null;
+            }
+            return way;
+        }
+
+        /// <summary>Whether a foot would slip here: the ground under it, or just to either side, climbs too fast.</summary>
+        static bool Steep(Vector2 p, Vector2 along)
+        {
+            var side = new Vector2(-along.y, along.x);
+            for (int i = -1; i <= 1; i++) { var q = p + side * i * 0.4f; float x = Hat(q.x + 0.4f, q.y) - Hat(q.x - 0.4f, q.y), z = Hat(q.x, q.y + 0.4f) - Hat(q.x, q.y - 0.4f); if (x * x + z * z > steepest * steepest) return true; }
+            return false;
+        }
+
+        static Vector2 ToRoad(Vector2 p) { Vector2 at, dir; return NearRoad(p, 200f, out at, out dir) ? at - p : Down(p); }
+
+        // ------------------------------------------------------------------ what is seen from there
+
+        /// <summary>How far a seated eye sees one way before the land or a building closes it off.</summary>
+        static float Sight(Vector2 p, Vector2 d)
+        {
+            float eye = Hat(p.x, p.y) + 1f; const float Most = 420f;
+            for (float t = 5f; t < Most; t += t < 60f ? 3f : 10f)
+            {
+                var q = p + d * t; if (q.x < X0 || q.y < Z0 || q.x > X0 + FW - 1 || q.y > Z0 + FH - 1) return t;
+                float trees = t > 55f && WoodNoise(q) > 0.5f && !WaterHere(q.x, q.y) ? 11f : 0f; // beyond what a seat's view is kept clear of
+                if (Hat(q.x, q.y) + trees > eye + t * 0.05f || t < 80f && used[Cell(q.x, q.y)] != 0 && feet.Exists(f => (f.c - q).sqrMagnitude < 900f && InFoot(f, q, 0.5f))) return t;
+            }
+            return Most;
+        }
+
+        /// <summary>The mean of five looks across the way one faces.</summary>
+        static float Outlook(Vector2 p, Vector2 d) { float yaw = YawOfDir(d), s = 0; for (int i = -2; i <= 2; i++) s += Sight(p, FwdOf(yaw + i * 14f)); return s / 5f; }
+
+        static Vector2 BestOutlook(Vector2 p) { var best = Vector2.up; float most = -1; for (int a = 0; a < 12; a++) { var d = FwdOf(a * 30f); float s = Outlook(p, d); if (s > most) { most = s; best = d; } } return best; }
+
+        /// <summary>The way to the nearest water within r, or downhill where there is none.</summary>
+        static Vector2 ToWater(Vector2 p, float r)
+        {
+            for (float t = 1f; t <= r; t += 0.7f) for (int a = 0; a < 24; a++) { var d = FwdOf(a * 15f); if (WaterHere(p.x + d.x * t, p.y + d.y * t)) return d; }
+            return Down(p);
+        }
+
+        static float Uphill(Vector2 p, float r) { var u = -Down(p); return (Hat(p.x + u.x * r, p.y + u.y * r) - Hat(p.x, p.y)) / r; }
+
+        /// <summary>No trunks in what a seat looks out over: a wedge, wider as it goes.</summary>
+        static void ClearView(Vector2 p, Vector2 d, float length)
+        {
+            var side = new Vector2(-d.y, d.x);
+            for (float t = 1f; t < length; t += 0.8f) { float half = 2f + t * 0.36f; for (float a = -half; a <= half; a += 0.8f) { var q = p + d * t + side * a; kept[Cell(q.x, q.y)] = true; } }
+        }
+
+        /// <summary>Ground that a trunk or a boulder of this radius must leave alone.</summary>
+        static bool Kept(Vector2 p, float r = 0f)
+        {
+            if (kept == null) return false;
+            if (r >= 1f) for (int a = 0; a < 8; a++) if (kept[Cell(p.x + Mathf.Cos(a * 0.785f) * r, p.y + Mathf.Sin(a * 0.785f) * r)]) return true;
+            return kept[Cell(p.x, p.y)];
+        }
+    }
+}

@@ -30,6 +30,7 @@ import places  # noqa: E402
 import rooms  # noqa: E402
 import lodging  # noqa: E402
 import caverns  # noqa: E402
+import gathering  # noqa: E402
 
 kits.PROPS.update(market.PROPS)
 
@@ -96,6 +97,8 @@ VARIANTS = [
     # the lone places (places.py): the altar, caves, the sealed door, the pines' seats, stakes and the ferry
     *[('land', n, w, d, 1, 0, x) for n, w, d, x in places.BUILDINGS],
     *[('prop', n, w, d, 1, 0, x) for n, w, d, x, _ in places.YARD],
+    # what is gathered in every region, and the small things of a reserved place (gathering.py)
+    *[('prop', n, w, d, 1, 0, x) for n, w, d, x, _ in gathering.YARD],
     # the buildings one can go into, their rooms and their doors (rooms.py): last, for they wear the others' materials
     *rooms.variants(),
     # what lies under the ground (caverns.py): a shell of rock each, with what is in it

@@ -4,7 +4,9 @@ into those squares. A street of a hundred buildings then needs one material and 
 Unity world builder can merge a whole tile into one draw.
 
 Squares are 256 px (small parts and the door, window and sign pictures, a 1.5 m patch) or 512 px (the
-largest surfaces: walls, roofs, stone, a 3 m patch, about 170 px a metre), as many as fit. A face larger than its patch
+largest surfaces: walls, roofs, stone, a 3 m patch, about 170 px a metre), as many as fit. The plain colours of small
+things take less, so the sheet has room for every region: 128 px for a flat, a dye or a jar, 64 px for a `dot`
+(gathering.py). A face larger than its patch
 is squeezed into it, which stretches the brushwork a little on long walls and beams.
 
 Material Maker: a PNG at art/steam-materials/<material name>.png replaces that material's baked paint
@@ -20,7 +22,9 @@ import kit
 
 SIZE = 4096  # 16 x 16 squares of 256 px (2048 filled up at 64 materials, 2026-12-12)
 CELL = 256
-GRID = SIZE // CELL
+UNIT = 64  # the smallest square
+SMALL = {'flat': 128, 'dye': 128, 'jar': 128, 'sack': 128, 'vegLeaf': 128, 'goStone': 128, 'dot': 64}  # by a material's first letters
+KEEP = 0.6  # of a colour's share of the kits' faces (percent): one that covers this much is a wall, and keeps its square
 MARGIN = 6  # pixels kept clear inside each square, so mipmaps don't bleed between squares
 BIG_M, SMALL_M = 3.0, 1.5
 
@@ -50,29 +54,40 @@ def areas(objs):
 
 
 def allocate(area):
-    """Give each material a square: pictures and the 14 largest surfaces 512 px, the rest 256 px."""
+    """Give each material a square: as many of the largest surfaces as fit 512 px, small plain colours 128 or 64 px,
+    the rest 256 px."""
     mats = sorted(area, key=lambda m: -area[m])
+    whole = sum(area.values())
+
+    def small(m):
+        if area[m] > whole * KEEP / 100:
+            return CELL
+        return next((px for pre, px in SMALL.items() if m.name.startswith(pre)), CELL)
+
+    size = {m: CELL if is_decal(m) else small(m) for m in mats}
     print('ATLAS', len(mats), 'materials,', sum(1 for m in mats if is_decal(m)), 'pictures')
     surfaces = [m for m in mats if not is_decal(m)]
-    free = GRID * GRID - len(mats)
-    big = surfaces[:max(0, min(len(surfaces), free // 3))]
-    used = np.zeros((GRID, GRID), bool)
+    free = (SIZE * SIZE - sum(n * n for n in size.values())) // (CELL * CELL)
+    for m in surfaces[:max(0, min(len(surfaces), free // 3))]:
+        size[m] = 2 * CELL
+    grid = SIZE // UNIT
+    used = np.zeros((grid, grid), bool)
     slots = {}
 
-    def place(mat, n):
-        for j in range(GRID - n + 1):
-            for i in range(GRID - n + 1):
+    def place(mat):
+        n = size[mat] // UNIT
+        for j in range(0, grid, n):
+            for i in range(0, grid, n):
                 if not used[j:j + n, i:i + n].any():
                     used[j:j + n, i:i + n] = True
-                    slots[mat] = (i * CELL, j * CELL, n * CELL)
+                    slots[mat] = (i * UNIT, j * UNIT, n * UNIT)
                     return
         raise RuntimeError(f'the atlas is full: no room for {mat.name}')
 
-    for mat in big:
-        place(mat, 2)
-    for mat in mats:
-        if mat not in slots:
-            place(mat, 1)
+    for mat in sorted(mats, key=lambda m: -size[m]):  # largest first: the small fill what is left
+        place(mat)
+    count = {px: sum(1 for n in size.values() if n == px) for px in (512, 256, 128, 64)}
+    print('ATLAS squares', count, 'free', round(100 * (1 - used.mean()), 1), '%')
     return slots
 
 

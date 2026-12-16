@@ -22,6 +22,7 @@ import kit
 import kits
 import parts as P
 import country as C
+import gathering
 from furniture import Room, chest, mat, shift
 
 CELL = 0.6
@@ -463,7 +464,7 @@ def lotus(c, x, y, z):
         s = Vector((-t.y, t.x, 0))
         o = Vector((x, y, z + 0.36))
         tip = o + t * 0.13 + Vector((0, 0, 0.12))
-        c.m.add([tuple(o), tuple(o + t * 0.08 + s * 0.045 + Vector((0, 0, 0.05))), tuple(tip), tuple(o + t * 0.08 - s * 0.045 + Vector((0, 0, 0.05)))], [(0, 1, 2, 3), (3, 2, 1, 0)], mat('lanternPapere8d9b4'), smooth=False)
+        gathering.sheet(c.m, [o, o + t * 0.08 + s * 0.045 + Vector((0, 0, 0.05)), tip, o + t * 0.08 - s * 0.045 + Vector((0, 0, 0.05))], [(0, 1, 2, 3)], mat('lanternPapere8d9b4'))
 
 
 def den(c):

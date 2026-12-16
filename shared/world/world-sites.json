@@ -1,0 +1,4453 @@
+{
+ "regions": [
+  {
+   "id": "azureFoothills",
+   "name": "Azure Cloud Foothills",
+   "realmReq": 0,
+   "danger": 1,
+   "terrain": "Terraced green slopes and cloud",
+   "neighbours": [
+    "willowmere",
+    "soulValley",
+    "redDust",
+    "blackwindMarsh",
+    "frostpeak"
+   ],
+   "natives": [
+    "spirit_grass",
+    "dew_lotus"
+   ],
+   "towns": [
+    {
+     "id": "cloudrest",
+     "name": "Cloudrest Town",
+     "tier": "town",
+     "venues": [
+      "market",
+      "auction",
+      "restaurant",
+      "teahouse"
+     ]
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "swordTestingStone",
+     "name": "The Sword-Testing Stone",
+     "kind": "splitStone",
+     "seek": "",
+     "dao": "sword"
+    },
+    {
+     "id": "patriarchPine",
+     "name": "The First Patriarch’s Pine",
+     "kind": "oldTree",
+     "seek": "",
+     "dao": "wood"
+    },
+    {
+     "id": "cloudWashingSteps",
+     "name": "Cloud-Washing Steps",
+     "kind": "ruin",
+     "seek": "high",
+     "dao": "water"
+    }
+   ],
+   "secrets": [
+    {
+     "id": "azureCairn",
+     "name": "An outer disciple’s cairn",
+     "kind": "cairn",
+     "where": "high",
+     "near": ""
+    },
+    {
+     "id": "azureUrn",
+     "name": "An urn among the roots",
+     "kind": "urn",
+     "where": "near",
+     "near": "patriarchPine"
+    },
+    {
+     "id": "azureChest",
+     "name": "A fisherman’s box",
+     "kind": "chest",
+     "where": "shore",
+     "near": ""
+    }
+   ],
+   "hunts": [
+    {
+     "id": "lowerTerraces",
+     "name": "The Lower Terraces",
+     "monsters": [
+      "spiritRabbit",
+      "greyWolf",
+      "greenSerpent"
+     ],
+     "king": ""
+    },
+    {
+     "id": "moonshadowRidge",
+     "name": "Moonshadow Ridge",
+     "monsters": [
+      "ironbackBoar",
+      "rogueCultivator"
+     ],
+     "king": "moonshadowWolfKing"
+    }
+   ],
+   "hidden": [
+    {
+     "id": "hpHermitsCave",
+     "name": "The Hermit’s Empty Cave",
+     "kind": "ruin"
+    }
+   ],
+   "terrors": [
+    {
+     "id": "terror_azureFoothills",
+     "name": "Greymane, the Wolf Who Waits",
+     "lair": "a den behind the spray of Twin Falls"
+    }
+   ],
+   "spots": [
+    {
+     "i": 0,
+     "action": "gather_spirit_grass",
+     "skill": "herbGathering",
+     "name": "Spirit Grass",
+     "level": 1
+    },
+    {
+     "i": 1,
+     "action": "mine_copper",
+     "skill": "mining",
+     "name": "Spirit Copper",
+     "level": 1
+    },
+    {
+     "i": 2,
+     "action": "cut_spirit_wood",
+     "skill": "woodcutting",
+     "name": "Spirit Wood",
+     "level": 1
+    },
+    {
+     "i": 3,
+     "action": "gather_dew_lotus",
+     "skill": "herbGathering",
+     "name": "Morning Dew Lotus",
+     "level": 5
+    },
+    {
+     "i": 4,
+     "action": "gather_spirit_grass",
+     "skill": "herbGathering",
+     "name": "Spirit Grass",
+     "level": 1
+    },
+    {
+     "i": 5,
+     "action": "mine_iron",
+     "skill": "mining",
+     "name": "Cold Iron",
+     "level": 8
+    },
+    {
+     "i": 6,
+     "action": "cut_spirit_wood",
+     "skill": "woodcutting",
+     "name": "Spirit Wood",
+     "level": 1
+    },
+    {
+     "i": 7,
+     "action": "gather_jade_ginseng",
+     "skill": "herbGathering",
+     "name": "Jade Ginseng",
+     "level": 18
+    },
+    {
+     "i": 8,
+     "action": "gather_spirit_grass",
+     "skill": "herbGathering",
+     "name": "Spirit Grass",
+     "level": 1
+    },
+    {
+     "i": 9,
+     "action": "mine_spirit_jade",
+     "skill": "mining",
+     "name": "Spirit Jade",
+     "level": 16
+    },
+    {
+     "i": 10,
+     "action": "cut_spirit_wood",
+     "skill": "woodcutting",
+     "name": "Spirit Wood",
+     "level": 1
+    },
+    {
+     "i": 11,
+     "action": "cut_cloud_pine",
+     "skill": "woodcutting",
+     "name": "Cloud Pine",
+     "level": 22
+    },
+    {
+     "i": 12,
+     "action": "gather_spirit_grass",
+     "skill": "herbGathering",
+     "name": "Spirit Grass",
+     "level": 1
+    },
+    {
+     "i": 13,
+     "action": "gather_immortal_peach_blossom",
+     "skill": "herbGathering",
+     "name": "Immortal Peach Blossom",
+     "level": 99
+    },
+    {
+     "i": 14,
+     "action": "cut_spirit_wood",
+     "skill": "woodcutting",
+     "name": "Spirit Wood",
+     "level": 1
+    },
+    {
+     "i": 15,
+     "action": "mine_sky_mending_stone",
+     "skill": "mining",
+     "name": "Sky-Mending Stone",
+     "level": 98
+    },
+    {
+     "i": 16,
+     "action": "gather_spirit_grass",
+     "skill": "herbGathering",
+     "name": "Spirit Grass",
+     "level": 1
+    },
+    {
+     "i": 17,
+     "action": "cut_peach_wood",
+     "skill": "woodcutting",
+     "name": "Peachwood",
+     "level": 5
+    },
+    {
+     "i": 18,
+     "action": "cut_spirit_wood",
+     "skill": "woodcutting",
+     "name": "Spirit Wood",
+     "level": 1
+    },
+    {
+     "i": 19,
+     "action": "cut_world_tree_heartwood",
+     "skill": "woodcutting",
+     "name": "World Tree Heartwood",
+     "level": 98
+    },
+    {
+     "i": 20,
+     "action": "gather_spirit_grass",
+     "skill": "herbGathering",
+     "name": "Spirit Grass",
+     "level": 1
+    },
+    {
+     "i": 21,
+     "action": "gather_heaven_dao_grass",
+     "skill": "herbGathering",
+     "name": "Heavenly Dao Grass",
+     "level": 107
+    },
+    {
+     "i": 22,
+     "action": "cut_spirit_wood",
+     "skill": "woodcutting",
+     "name": "Spirit Wood",
+     "level": 1
+    },
+    {
+     "i": 23,
+     "action": "cut_primeval_jianmu_core",
+     "skill": "woodcutting",
+     "name": "Primeval Jianmu Core",
+     "level": 119
+    }
+   ]
+  },
+  {
+   "id": "blackwindMarsh",
+   "name": "Blackwind Marsh",
+   "realmReq": 1,
+   "danger": 2,
+   "terrain": "Standing black water and reed",
+   "neighbours": [
+    "azureFoothills",
+    "willowmere",
+    "redDust",
+    "fallenBattlefield",
+    "ghostlightFens"
+   ],
+   "natives": [
+    "bloodvine",
+    "serpent_gall"
+   ],
+   "towns": [
+    {
+     "id": "reedmoor",
+     "name": "Reedmoor Landing",
+     "tier": "village",
+     "venues": [
+      "market",
+      "teahouse"
+     ]
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "drownedShrine",
+     "name": "The Drowned Shrine",
+     "kind": "ruin",
+     "seek": "shore",
+     "dao": "water"
+    },
+    {
+     "id": "hangingWillow",
+     "name": "The Oath Willow",
+     "kind": "deadTree",
+     "seek": "",
+     "dao": "wood"
+    },
+    {
+     "id": "serpentStele",
+     "name": "Stele of the Nine Serpents",
+     "kind": "stele",
+     "seek": "",
+     "dao": "water"
+    }
+   ],
+   "secrets": [
+    {
+     "id": "marshBones",
+     "name": "Bones in the reeds",
+     "kind": "bones",
+     "where": "far",
+     "near": ""
+    },
+    {
+     "id": "marshUrn",
+     "name": "The shrine’s offering jar",
+     "kind": "urn",
+     "where": "near",
+     "near": "drownedShrine"
+    },
+    {
+     "id": "marshCairn",
+     "name": "A Blood Moon scout’s cache",
+     "kind": "cairn",
+     "where": "high",
+     "near": ""
+    }
+   ],
+   "hunts": [
+    {
+     "id": "toadShallows",
+     "name": "The Toad Shallows",
+     "monsters": [
+      "marshToad",
+      "blackwindPython"
+     ],
+     "king": ""
+    },
+    {
+     "id": "blackWater",
+     "name": "The Black Water",
+     "monsters": [
+      "corpseSpider",
+      "bloodMoonDisciple"
+     ],
+     "king": "blackwaterCrocKing"
+    }
+   ],
+   "hidden": [
+    {
+     "id": "hpReedShrine",
+     "name": "The Shrine in the Reeds",
+     "kind": "statue"
+    }
+   ],
+   "terrors": [
+    {
+     "id": "terror_blackwindMarsh",
+     "name": "Old Sunken-Eye",
+     "lair": "a drowned shrine in the tallest reeds"
+    }
+   ],
+   "spots": [
+    {
+     "i": 0,
+     "action": "gather_bloodvine",
+     "skill": "herbGathering",
+     "name": "Crimson Bloodvine",
+     "level": 10
+    },
+    {
+     "i": 1,
+     "action": "gather_spirit_grass",
+     "skill": "herbGathering",
+     "name": "Spirit Grass",
+     "level": 1
+    },
+    {
+     "i": 2,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 3,
+     "action": "mine_iron",
+     "skill": "mining",
+     "name": "Cold Iron",
+     "level": 8
+    },
+    {
+     "i": 4,
+     "action": "gather_bloodvine",
+     "skill": "herbGathering",
+     "name": "Crimson Bloodvine",
+     "level": 10
+    },
+    {
+     "i": 5,
+     "action": "gather_dew_lotus",
+     "skill": "herbGathering",
+     "name": "Morning Dew Lotus",
+     "level": 5
+    },
+    {
+     "i": 6,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 7,
+     "action": "mine_spirit_vein",
+     "skill": "mining",
+     "name": "Minor Spirit Vein",
+     "level": 12
+    },
+    {
+     "i": 8,
+     "action": "gather_bloodvine",
+     "skill": "herbGathering",
+     "name": "Crimson Bloodvine",
+     "level": 10
+    },
+    {
+     "i": 9,
+     "action": "cut_spirit_wood",
+     "skill": "woodcutting",
+     "name": "Spirit Wood",
+     "level": 1
+    },
+    {
+     "i": 10,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 11,
+     "action": "cut_blood_maple",
+     "skill": "woodcutting",
+     "name": "Blood Maple",
+     "level": 28
+    },
+    {
+     "i": 12,
+     "action": "gather_bloodvine",
+     "skill": "herbGathering",
+     "name": "Crimson Bloodvine",
+     "level": 10
+    },
+    {
+     "i": 13,
+     "action": "gather_spirit_grass",
+     "skill": "herbGathering",
+     "name": "Spirit Grass",
+     "level": 1
+    },
+    {
+     "i": 14,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 15,
+     "action": "mine_iron",
+     "skill": "mining",
+     "name": "Cold Iron",
+     "level": 8
+    },
+    {
+     "i": 16,
+     "action": "gather_bloodvine",
+     "skill": "herbGathering",
+     "name": "Crimson Bloodvine",
+     "level": 10
+    },
+    {
+     "i": 17,
+     "action": "gather_dew_lotus",
+     "skill": "herbGathering",
+     "name": "Morning Dew Lotus",
+     "level": 5
+    },
+    {
+     "i": 18,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 19,
+     "action": "mine_spirit_vein",
+     "skill": "mining",
+     "name": "Minor Spirit Vein",
+     "level": 12
+    },
+    {
+     "i": 20,
+     "action": "gather_bloodvine",
+     "skill": "herbGathering",
+     "name": "Crimson Bloodvine",
+     "level": 10
+    },
+    {
+     "i": 21,
+     "action": "cut_spirit_wood",
+     "skill": "woodcutting",
+     "name": "Spirit Wood",
+     "level": 1
+    },
+    {
+     "i": 22,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 23,
+     "action": "cut_blood_maple",
+     "skill": "woodcutting",
+     "name": "Blood Maple",
+     "level": 28
+    }
+   ]
+  },
+  {
+   "id": "emberWastes",
+   "name": "Scorched Ember Wastes",
+   "realmReq": 2,
+   "danger": 3,
+   "terrain": "Ash plain over a live earth fire",
+   "neighbours": [
+    "redDust",
+    "kunlun",
+    "mirageSands",
+    "leviathanCoast",
+    "thousandIsles"
+   ],
+   "natives": [
+    "flame_lily",
+    "scorch_iron",
+    "ember_ginseng"
+   ],
+   "towns": [
+    {
+     "id": "cinderforge",
+     "name": "Cinderforge City",
+     "tier": "city",
+     "venues": [
+      "market",
+      "auction",
+      "restaurant",
+      "teahouse"
+     ]
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "glassCrater",
+     "name": "The Glass Crater",
+     "kind": "crater",
+     "seek": "",
+     "dao": "fire"
+    },
+    {
+     "id": "ashColossus",
+     "name": "The Ash Colossus",
+     "kind": "statue",
+     "seek": "",
+     "dao": "earth"
+    },
+    {
+     "id": "firstFurnace",
+     "name": "Furnace of the First Pill",
+     "kind": "furnace",
+     "seek": "high",
+     "dao": "fire"
+    }
+   ],
+   "secrets": [
+    {
+     "id": "emberChest",
+     "name": "A stash under the furnace",
+     "kind": "chest",
+     "where": "near",
+     "near": "firstFurnace"
+    },
+    {
+     "id": "emberBones",
+     "name": "A prospector",
+     "kind": "bones",
+     "where": "far",
+     "near": ""
+    },
+    {
+     "id": "emberCairn",
+     "name": "A surveyor’s cairn",
+     "kind": "cairn",
+     "where": "high",
+     "near": ""
+    }
+   ],
+   "hunts": [
+    {
+     "id": "scorpionFlats",
+     "name": "The Scorpion Flats",
+     "monsters": [
+      "emberScorpion",
+      "flameWisp"
+     ],
+     "king": ""
+    },
+    {
+     "id": "salamanderVents",
+     "name": "The Salamander Vents",
+     "monsters": [
+      "scorchGolem",
+      "ashenCultivator"
+     ],
+     "king": "salamanderKing"
+    }
+   ],
+   "hidden": [
+    {
+     "id": "hpGlassField",
+     "name": "The Glass Field",
+     "kind": "crater"
+    }
+   ],
+   "terrors": [
+    {
+     "id": "terror_emberWastes",
+     "name": "The Cinder Widow",
+     "lair": "a crater where the earth-fire breaks the surface"
+    }
+   ],
+   "spots": [
+    {
+     "i": 0,
+     "action": "gather_flame_lily",
+     "skill": "herbGathering",
+     "name": "Flame Heart Lily",
+     "level": 24
+    },
+    {
+     "i": 1,
+     "action": "cut_ember_wood",
+     "skill": "woodcutting",
+     "name": "Ember Wood",
+     "level": 38
+    },
+    {
+     "i": 2,
+     "action": "mine_scorch_iron",
+     "skill": "mining",
+     "name": "Scorch Iron",
+     "level": 40
+    },
+    {
+     "i": 3,
+     "action": "mine_black_iron",
+     "skill": "mining",
+     "name": "Black Meteoric Iron",
+     "level": 25
+    },
+    {
+     "i": 4,
+     "action": "gather_flame_lily",
+     "skill": "herbGathering",
+     "name": "Flame Heart Lily",
+     "level": 24
+    },
+    {
+     "i": 5,
+     "action": "gather_earth_marrow",
+     "skill": "herbGathering",
+     "name": "Earth Marrow Root",
+     "level": 34
+    },
+    {
+     "i": 6,
+     "action": "mine_scorch_iron",
+     "skill": "mining",
+     "name": "Scorch Iron",
+     "level": 40
+    },
+    {
+     "i": 7,
+     "action": "mine_earth_marrow",
+     "skill": "mining",
+     "name": "Earth Marrow Crystal",
+     "level": 33
+    },
+    {
+     "i": 8,
+     "action": "gather_flame_lily",
+     "skill": "herbGathering",
+     "name": "Flame Heart Lily",
+     "level": 24
+    },
+    {
+     "i": 9,
+     "action": "gather_ember_ginseng",
+     "skill": "herbGathering",
+     "name": "Ember Root Ginseng",
+     "level": 44
+    },
+    {
+     "i": 10,
+     "action": "mine_scorch_iron",
+     "skill": "mining",
+     "name": "Scorch Iron",
+     "level": 40
+    },
+    {
+     "i": 11,
+     "action": "gather_sunfire_chrysanthemum",
+     "skill": "herbGathering",
+     "name": "Sunfire Chrysanthemum",
+     "level": 75
+    },
+    {
+     "i": 12,
+     "action": "gather_flame_lily",
+     "skill": "herbGathering",
+     "name": "Flame Heart Lily",
+     "level": 24
+    },
+    {
+     "i": 13,
+     "action": "mine_cinnabar",
+     "skill": "mining",
+     "name": "Spirit Cinnabar",
+     "level": 29
+    },
+    {
+     "i": 14,
+     "action": "mine_scorch_iron",
+     "skill": "mining",
+     "name": "Scorch Iron",
+     "level": 40
+    },
+    {
+     "i": 15,
+     "action": "mine_sun_gold",
+     "skill": "mining",
+     "name": "Divine Sun Gold",
+     "level": 82
+    },
+    {
+     "i": 16,
+     "action": "gather_flame_lily",
+     "skill": "herbGathering",
+     "name": "Flame Heart Lily",
+     "level": 24
+    },
+    {
+     "i": 17,
+     "action": "cut_phoenix_parasol",
+     "skill": "woodcutting",
+     "name": "Phoenix Parasol Wood",
+     "level": 48
+    },
+    {
+     "i": 18,
+     "action": "mine_scorch_iron",
+     "skill": "mining",
+     "name": "Scorch Iron",
+     "level": 40
+    },
+    {
+     "i": 19,
+     "action": "cut_wutong_heartwood",
+     "skill": "woodcutting",
+     "name": "Phoenix Wutong Heartwood",
+     "level": 107
+    },
+    {
+     "i": 20,
+     "action": "gather_flame_lily",
+     "skill": "herbGathering",
+     "name": "Flame Heart Lily",
+     "level": 24
+    },
+    {
+     "i": 21,
+     "action": "mine_star_core_ore",
+     "skill": "mining",
+     "name": "Star-Core Ore",
+     "level": 107
+    },
+    {
+     "i": 22,
+     "action": "mine_scorch_iron",
+     "skill": "mining",
+     "name": "Scorch Iron",
+     "level": 40
+    },
+    {
+     "i": 23,
+     "action": "cut_ember_wood",
+     "skill": "woodcutting",
+     "name": "Ember Wood",
+     "level": 38
+    }
+   ]
+  },
+  {
+   "id": "frostpeak",
+   "name": "Frostpeak Range",
+   "realmReq": 2,
+   "danger": 3,
+   "terrain": "Ice above the last line of trees",
+   "neighbours": [
+    "soulValley",
+    "redDust",
+    "kunlun",
+    "cloudpiercer",
+    "azureFoothills"
+   ],
+   "natives": [
+    "frost_orchid",
+    "frost_jade",
+    "snow_lotus"
+   ],
+   "towns": [
+    {
+     "id": "frostmarch",
+     "name": "Frostmarch Hold",
+     "tier": "town",
+     "venues": [
+      "market",
+      "restaurant",
+      "teahouse"
+     ]
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "frozenSage",
+     "name": "The Frozen Sage",
+     "kind": "statue",
+     "seek": "",
+     "dao": "water"
+    },
+    {
+     "id": "thunderSplitPine",
+     "name": "The Thunder-Split Pine",
+     "kind": "deadTree",
+     "seek": "",
+     "dao": "lightning"
+    },
+    {
+     "id": "skyStele",
+     "name": "The Blank Stele",
+     "kind": "stele",
+     "seek": "high",
+     "dao": "lightning"
+    }
+   ],
+   "secrets": [
+    {
+     "id": "frostHollow",
+     "name": "A talisman that did not fail",
+     "kind": "hollow",
+     "where": "near",
+     "near": "thunderSplitPine"
+    },
+    {
+     "id": "frostCairn",
+     "name": "An ice-walker’s cairn",
+     "kind": "cairn",
+     "where": "high",
+     "near": ""
+    },
+    {
+     "id": "frostUrn",
+     "name": "A jar in the snow",
+     "kind": "urn",
+     "where": "far",
+     "near": ""
+    }
+   ],
+   "hunts": [
+    {
+     "id": "wolfPass",
+     "name": "The Wolf Pass",
+     "monsters": [
+      "frostWolf",
+      "thunderEagle"
+     ],
+     "king": ""
+    },
+    {
+     "id": "wyrmShelf",
+     "name": "The Wyrm’s Shelf",
+     "monsters": [
+      "iceWraith",
+      "yetiElder"
+     ],
+     "king": "frostWyrm"
+    }
+   ],
+   "hidden": [
+    {
+     "id": "hpFrozenBell",
+     "name": "The Bell Under the Ice",
+     "kind": "tideBell"
+    }
+   ],
+   "terrors": [
+    {
+     "id": "terror_frostpeak",
+     "name": "Whitefang of the High Pass",
+     "lair": "an ice cave above the last cairn"
+    }
+   ],
+   "spots": [
+    {
+     "i": 0,
+     "action": "gather_frost_orchid",
+     "skill": "herbGathering",
+     "name": "Frost Soul Orchid",
+     "level": 30
+    },
+    {
+     "i": 1,
+     "action": "mine_frost_jade",
+     "skill": "mining",
+     "name": "Frost Jade",
+     "level": 54
+    },
+    {
+     "i": 2,
+     "action": "cut_frost_pine",
+     "skill": "woodcutting",
+     "name": "Frost Pine",
+     "level": 52
+    },
+    {
+     "i": 3,
+     "action": "cut_cloud_pine",
+     "skill": "woodcutting",
+     "name": "Cloud Pine",
+     "level": 22
+    },
+    {
+     "i": 4,
+     "action": "gather_frost_orchid",
+     "skill": "herbGathering",
+     "name": "Frost Soul Orchid",
+     "level": 30
+    },
+    {
+     "i": 5,
+     "action": "mine_thunder_crystal",
+     "skill": "mining",
+     "name": "Thunder Crystal",
+     "level": 47
+    },
+    {
+     "i": 6,
+     "action": "cut_frost_pine",
+     "skill": "woodcutting",
+     "name": "Frost Pine",
+     "level": 52
+    },
+    {
+     "i": 7,
+     "action": "gather_thunderwood",
+     "skill": "herbGathering",
+     "name": "Thunderstruck Wood Bark",
+     "level": 40
+    },
+    {
+     "i": 8,
+     "action": "gather_frost_orchid",
+     "skill": "herbGathering",
+     "name": "Frost Soul Orchid",
+     "level": 30
+    },
+    {
+     "i": 9,
+     "action": "gather_snow_lotus",
+     "skill": "herbGathering",
+     "name": "Thousand-Year Snow Lotus",
+     "level": 52
+    },
+    {
+     "i": 10,
+     "action": "cut_frost_pine",
+     "skill": "woodcutting",
+     "name": "Frost Pine",
+     "level": 52
+    },
+    {
+     "i": 11,
+     "action": "gather_starlight_dew_grass",
+     "skill": "herbGathering",
+     "name": "Starlight Dew Grass",
+     "level": 87
+    },
+    {
+     "i": 12,
+     "action": "gather_frost_orchid",
+     "skill": "herbGathering",
+     "name": "Frost Soul Orchid",
+     "level": 30
+    },
+    {
+     "i": 13,
+     "action": "mine_starsilver_ore",
+     "skill": "mining",
+     "name": "Starsilver Ore",
+     "level": 58
+    },
+    {
+     "i": 14,
+     "action": "cut_frost_pine",
+     "skill": "woodcutting",
+     "name": "Frost Pine",
+     "level": 52
+    },
+    {
+     "i": 15,
+     "action": "mine_moonsilver",
+     "skill": "mining",
+     "name": "Moonsilver",
+     "level": 74
+    },
+    {
+     "i": 16,
+     "action": "gather_frost_orchid",
+     "skill": "herbGathering",
+     "name": "Frost Soul Orchid",
+     "level": 30
+    },
+    {
+     "i": 17,
+     "action": "mine_eternal_frost_iron",
+     "skill": "mining",
+     "name": "Eternal Frost Iron",
+     "level": 90
+    },
+    {
+     "i": 18,
+     "action": "cut_frost_pine",
+     "skill": "woodcutting",
+     "name": "Frost Pine",
+     "level": 52
+    },
+    {
+     "i": 19,
+     "action": "cut_lightning_jujube",
+     "skill": "woodcutting",
+     "name": "Lightning-Struck Jujube",
+     "level": 33
+    },
+    {
+     "i": 20,
+     "action": "gather_frost_orchid",
+     "skill": "herbGathering",
+     "name": "Frost Soul Orchid",
+     "level": 30
+    },
+    {
+     "i": 21,
+     "action": "cut_heaven_reaching_pine",
+     "skill": "woodcutting",
+     "name": "Heaven-Reaching Pine",
+     "level": 73
+    },
+    {
+     "i": 22,
+     "action": "cut_frost_pine",
+     "skill": "woodcutting",
+     "name": "Frost Pine",
+     "level": 52
+    },
+    {
+     "i": 23,
+     "action": "cut_moon_laurel",
+     "skill": "woodcutting",
+     "name": "Moon Laurel",
+     "level": 93
+    }
+   ]
+  },
+  {
+   "id": "leviathanCoast",
+   "name": "Leviathan Coast",
+   "realmReq": 3,
+   "danger": 4,
+   "terrain": "Black sand under a sea that is too deep too fast",
+   "neighbours": [
+    "cloudpiercer",
+    "kunlun",
+    "thousandIsles",
+    "emberWastes"
+   ],
+   "natives": [
+    "spirit_spring_water",
+    "dragon_blood_grass"
+   ],
+   "towns": [
+    {
+     "id": "tidewatch",
+     "name": "Tidewatch Harbour",
+     "tier": "town",
+     "venues": [
+      "market",
+      "auction",
+      "restaurant"
+     ]
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "tidewatchPier",
+     "name": "Tidewatch Pier",
+     "kind": "pier",
+     "seek": "",
+     "dao": "water"
+    },
+    {
+     "id": "leviathanJaw",
+     "name": "The Great Jaw",
+     "kind": "jaw",
+     "seek": "shore",
+     "dao": "strength"
+    },
+    {
+     "id": "tideBell",
+     "name": "The Tide Bell",
+     "kind": "tideBell",
+     "seek": "",
+     "dao": "metal"
+    }
+   ],
+   "secrets": [
+    {
+     "id": "coastChest",
+     "name": "A sea chest",
+     "kind": "chest",
+     "where": "shore",
+     "near": ""
+    },
+    {
+     "id": "coastUrn",
+     "name": "What the jaw was guarding",
+     "kind": "urn",
+     "where": "near",
+     "near": "leviathanJaw"
+    },
+    {
+     "id": "coastBones",
+     "name": "A hunter who made it back",
+     "kind": "bones",
+     "where": "far",
+     "near": ""
+    }
+   ],
+   "hunts": [
+    {
+     "id": "tideFlats",
+     "name": "The Tide Flats",
+     "monsters": [
+      "tideSerpent"
+     ],
+     "king": ""
+    },
+    {
+     "id": "drowningReach",
+     "name": "The Drowning Reach",
+     "monsters": [
+      "demonicElder"
+     ],
+     "king": "abyssalLeviathan"
+    }
+   ],
+   "hidden": [
+    {
+     "id": "hpDrownedGate",
+     "name": "The Drowned Gate",
+     "kind": "ruin"
+    }
+   ],
+   "terrors": [
+    {
+     "id": "terror_leviathanCoast",
+     "name": "The Tide That Remembers",
+     "lair": "a trench a stone’s throw off the black sand"
+    }
+   ],
+   "spots": [
+    {
+     "i": 0,
+     "action": "gather_dew_lotus",
+     "skill": "herbGathering",
+     "name": "Morning Dew Lotus",
+     "level": 5
+    },
+    {
+     "i": 1,
+     "action": "mine_spirit_vein",
+     "skill": "mining",
+     "name": "Minor Spirit Vein",
+     "level": 12
+    },
+    {
+     "i": 2,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 3,
+     "action": "gather_dragon_blood",
+     "skill": "herbGathering",
+     "name": "Dragon Blood Grass",
+     "level": 58
+    },
+    {
+     "i": 4,
+     "action": "gather_dew_lotus",
+     "skill": "herbGathering",
+     "name": "Morning Dew Lotus",
+     "level": 5
+    },
+    {
+     "i": 5,
+     "action": "mine_golden_essence",
+     "skill": "mining",
+     "name": "Golden Essence Ore",
+     "level": 61
+    },
+    {
+     "i": 6,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 7,
+     "action": "mine_spirit_jade",
+     "skill": "mining",
+     "name": "Spirit Jade",
+     "level": 16
+    },
+    {
+     "i": 8,
+     "action": "gather_dew_lotus",
+     "skill": "herbGathering",
+     "name": "Morning Dew Lotus",
+     "level": 5
+    },
+    {
+     "i": 9,
+     "action": "gather_blood_jade_ginseng",
+     "skill": "herbGathering",
+     "name": "Blood Jade Ginseng",
+     "level": 91
+    },
+    {
+     "i": 10,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 11,
+     "action": "mine_dragonvein_jade",
+     "skill": "mining",
+     "name": "Dragonvein Jade",
+     "level": 70
+    },
+    {
+     "i": 12,
+     "action": "gather_dew_lotus",
+     "skill": "herbGathering",
+     "name": "Morning Dew Lotus",
+     "level": 5
+    },
+    {
+     "i": 13,
+     "action": "cut_dragon_blood_tree",
+     "skill": "woodcutting",
+     "name": "Dragon’s Blood Tree",
+     "level": 78
+    },
+    {
+     "i": 14,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 15,
+     "action": "cut_fusang_wood",
+     "skill": "woodcutting",
+     "name": "Fusang Wood",
+     "level": 88
+    },
+    {
+     "i": 16,
+     "action": "gather_dew_lotus",
+     "skill": "herbGathering",
+     "name": "Morning Dew Lotus",
+     "level": 5
+    },
+    {
+     "i": 17,
+     "action": "gather_primordial_ginseng",
+     "skill": "herbGathering",
+     "name": "Primordial Ginseng",
+     "level": 119
+    },
+    {
+     "i": 18,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 19,
+     "action": "mine_dao_pattern_ore",
+     "skill": "mining",
+     "name": "Dao-Pattern Ore",
+     "level": 113
+    },
+    {
+     "i": 20,
+     "action": "gather_dew_lotus",
+     "skill": "herbGathering",
+     "name": "Morning Dew Lotus",
+     "level": 5
+    },
+    {
+     "i": 21,
+     "action": "mine_spirit_vein",
+     "skill": "mining",
+     "name": "Minor Spirit Vein",
+     "level": 12
+    },
+    {
+     "i": 22,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 23,
+     "action": "gather_dragon_blood",
+     "skill": "herbGathering",
+     "name": "Dragon Blood Grass",
+     "level": 58
+    }
+   ]
+  },
+  {
+   "id": "soulValley",
+   "name": "Valley of Wailing Souls",
+   "realmReq": 3,
+   "danger": 4,
+   "terrain": "A valley where the qi runs the wrong way",
+   "neighbours": [
+    "willowmere",
+    "azureFoothills",
+    "frostpeak"
+   ],
+   "natives": [
+    "soul_calming_orchid",
+    "earth_marrow_root"
+   ],
+   "towns": [],
+   "landmarks": [
+    {
+     "id": "inwardCircle",
+     "name": "The Circle That Faces Inward",
+     "kind": "stones",
+     "seek": "",
+     "dao": "earth"
+    },
+    {
+     "id": "reflectionlessPool",
+     "name": "The Pool Without a Reflection",
+     "kind": "pool",
+     "seek": "",
+     "dao": "water"
+    },
+    {
+     "id": "weepingStele",
+     "name": "The Weeping Stele",
+     "kind": "stele",
+     "seek": "high",
+     "dao": "earth"
+    }
+   ],
+   "secrets": [
+    {
+     "id": "soulStones",
+     "name": "The thirteenth stone",
+     "kind": "hollow",
+     "where": "near",
+     "near": "inwardCircle"
+    },
+    {
+     "id": "soulCairn",
+     "name": "The quiet cairn",
+     "kind": "cairn",
+     "where": "high",
+     "near": ""
+    },
+    {
+     "id": "soulUrn",
+     "name": "A formation master’s kit",
+     "kind": "urn",
+     "where": "far",
+     "near": ""
+    }
+   ],
+   "hunts": [
+    {
+     "id": "weepingHollow",
+     "name": "The Weeping Hollow",
+     "monsters": [
+      "wailingGhost",
+      "soulMoth"
+     ],
+     "king": ""
+    },
+    {
+     "id": "emptyArmoury",
+     "name": "The Hall of Empty Armour",
+     "monsters": [
+      "hollowArmor"
+     ],
+     "king": "ghostKing"
+    }
+   ],
+   "hidden": [
+    {
+     "id": "hpLastWord",
+     "name": "The Stone of the Last Word",
+     "kind": "stele"
+    }
+   ],
+   "terrors": [
+    {
+     "id": "terror_soulValley",
+     "name": "The Weeping Magistrate",
+     "lair": "a ruined yamen where the qi runs backwards"
+    }
+   ],
+   "spots": [
+    {
+     "i": 0,
+     "action": "gather_soul_orchid",
+     "skill": "herbGathering",
+     "name": "Soul-Calming Orchid",
+     "level": 63
+    },
+    {
+     "i": 1,
+     "action": "gather_earth_marrow",
+     "skill": "herbGathering",
+     "name": "Earth Marrow Root",
+     "level": 34
+    },
+    {
+     "i": 2,
+     "action": "mine_spirit_jade",
+     "skill": "mining",
+     "name": "Spirit Jade",
+     "level": 16
+    },
+    {
+     "i": 3,
+     "action": "cut_cloud_pine",
+     "skill": "woodcutting",
+     "name": "Cloud Pine",
+     "level": 22
+    },
+    {
+     "i": 4,
+     "action": "gather_soul_orchid",
+     "skill": "herbGathering",
+     "name": "Soul-Calming Orchid",
+     "level": 63
+    },
+    {
+     "i": 5,
+     "action": "mine_earth_marrow",
+     "skill": "mining",
+     "name": "Earth Marrow Crystal",
+     "level": 33
+    },
+    {
+     "i": 6,
+     "action": "mine_spirit_jade",
+     "skill": "mining",
+     "name": "Spirit Jade",
+     "level": 16
+    },
+    {
+     "i": 7,
+     "action": "mine_spirit_vein",
+     "skill": "mining",
+     "name": "Minor Spirit Vein",
+     "level": 12
+    },
+    {
+     "i": 8,
+     "action": "gather_soul_orchid",
+     "skill": "herbGathering",
+     "name": "Soul-Calming Orchid",
+     "level": 63
+    },
+    {
+     "i": 9,
+     "action": "gather_moonshadow_grass",
+     "skill": "herbGathering",
+     "name": "Moonshadow Grass",
+     "level": 48
+    },
+    {
+     "i": 10,
+     "action": "mine_spirit_jade",
+     "skill": "mining",
+     "name": "Spirit Jade",
+     "level": 16
+    },
+    {
+     "i": 11,
+     "action": "gather_bodhi_leaf",
+     "skill": "herbGathering",
+     "name": "Bodhi Enlightenment Leaf",
+     "level": 83
+    },
+    {
+     "i": 12,
+     "action": "gather_soul_orchid",
+     "skill": "herbGathering",
+     "name": "Soul-Calming Orchid",
+     "level": 63
+    },
+    {
+     "i": 13,
+     "action": "mine_primordial_crystal",
+     "skill": "mining",
+     "name": "Primordial Earth Crystal",
+     "level": 78
+    },
+    {
+     "i": 14,
+     "action": "mine_spirit_jade",
+     "skill": "mining",
+     "name": "Spirit Jade",
+     "level": 16
+    },
+    {
+     "i": 15,
+     "action": "mine_chaos_crystal",
+     "skill": "mining",
+     "name": "Chaos Crystal",
+     "level": 94
+    },
+    {
+     "i": 16,
+     "action": "gather_soul_orchid",
+     "skill": "herbGathering",
+     "name": "Soul-Calming Orchid",
+     "level": 63
+    },
+    {
+     "i": 17,
+     "action": "cut_ghost_willow",
+     "skill": "woodcutting",
+     "name": "Ghost Willow",
+     "level": 44
+    },
+    {
+     "i": 18,
+     "action": "mine_spirit_jade",
+     "skill": "mining",
+     "name": "Spirit Jade",
+     "level": 16
+    },
+    {
+     "i": 19,
+     "action": "cut_soul_nurturing_wood",
+     "skill": "woodcutting",
+     "name": "Soul-Nurturing Wood",
+     "level": 57
+    },
+    {
+     "i": 20,
+     "action": "gather_soul_orchid",
+     "skill": "herbGathering",
+     "name": "Soul-Calming Orchid",
+     "level": 63
+    },
+    {
+     "i": 21,
+     "action": "cut_jianmu_branch",
+     "skill": "woodcutting",
+     "name": "Jianmu Branch",
+     "level": 83
+    },
+    {
+     "i": 22,
+     "action": "mine_spirit_jade",
+     "skill": "mining",
+     "name": "Spirit Jade",
+     "level": 16
+    },
+    {
+     "i": 23,
+     "action": "cut_immortal_bodhi_wood",
+     "skill": "woodcutting",
+     "name": "Immortal Bodhi Wood",
+     "level": 113
+    }
+   ]
+  },
+  {
+   "id": "venomJungle",
+   "name": "Myriad Venom Jungle",
+   "realmReq": 3,
+   "danger": 4,
+   "terrain": "Canopy thick enough to be its own weather",
+   "neighbours": [
+    "fallenBattlefield",
+    "mirageSands",
+    "southernWilds"
+   ],
+   "natives": [
+    "jade_ginseng",
+    "gu_venom"
+   ],
+   "towns": [
+    {
+     "id": "nineleaf",
+     "name": "Nineleaf Camp",
+     "tier": "village",
+     "venues": [
+      "market",
+      "restaurant"
+     ]
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "motherTree",
+     "name": "The Mother Tree",
+     "kind": "oldTree",
+     "seek": "",
+     "dao": "wood"
+    },
+    {
+     "id": "coiledIdol",
+     "name": "The Coiled Idol",
+     "kind": "statue",
+     "seek": "",
+     "dao": "wood"
+    },
+    {
+     "id": "vineEatenGate",
+     "name": "The Vine-Eaten Gate",
+     "kind": "ruin",
+     "seek": "",
+     "dao": "earth"
+    }
+   ],
+   "secrets": [
+    {
+     "id": "jungleUrn",
+     "name": "Where the venom goes",
+     "kind": "urn",
+     "where": "near",
+     "near": "coiledIdol"
+    },
+    {
+     "id": "jungleHollow",
+     "name": "The Mother Tree’s gift",
+     "kind": "hollow",
+     "where": "near",
+     "near": "motherTree"
+    },
+    {
+     "id": "jungleBones",
+     "name": "A body cultivator",
+     "kind": "bones",
+     "where": "far",
+     "near": ""
+    }
+   ],
+   "hunts": [
+    {
+     "id": "frogPools",
+     "name": "The Frog Pools",
+     "monsters": [
+      "venomFrog",
+      "guCentipede"
+     ],
+     "king": ""
+    },
+    {
+     "id": "mothersNest",
+     "name": "The Mother’s Nest",
+     "monsters": [
+      "jungleShaman"
+     ],
+     "king": "venomMother"
+    }
+   ],
+   "hidden": [
+    {
+     "id": "hpHangedGarden",
+     "name": "The Hanging Garden",
+     "kind": "oldTree"
+    }
+   ],
+   "terrors": [
+    {
+     "id": "terror_venomJungle",
+     "name": "Nine-Sting Grandmother",
+     "lair": "a hollow tree large enough to hold a village"
+    }
+   ],
+   "spots": [
+    {
+     "i": 0,
+     "action": "gather_jade_ginseng",
+     "skill": "herbGathering",
+     "name": "Jade Ginseng",
+     "level": 18
+    },
+    {
+     "i": 1,
+     "action": "gather_bloodvine",
+     "skill": "herbGathering",
+     "name": "Crimson Bloodvine",
+     "level": 10
+    },
+    {
+     "i": 2,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 3,
+     "action": "cut_spirit_wood",
+     "skill": "woodcutting",
+     "name": "Spirit Wood",
+     "level": 1
+    },
+    {
+     "i": 4,
+     "action": "gather_jade_ginseng",
+     "skill": "herbGathering",
+     "name": "Jade Ginseng",
+     "level": 18
+    },
+    {
+     "i": 5,
+     "action": "gather_thunderwood",
+     "skill": "herbGathering",
+     "name": "Thunderstruck Wood Bark",
+     "level": 40
+    },
+    {
+     "i": 6,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 7,
+     "action": "mine_spirit_jade",
+     "skill": "mining",
+     "name": "Spirit Jade",
+     "level": 16
+    },
+    {
+     "i": 8,
+     "action": "gather_jade_ginseng",
+     "skill": "herbGathering",
+     "name": "Jade Ginseng",
+     "level": 18
+    },
+    {
+     "i": 9,
+     "action": "gather_purple_lingzhi",
+     "skill": "herbGathering",
+     "name": "Purple Cloud Lingzhi",
+     "level": 67
+    },
+    {
+     "i": 10,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 11,
+     "action": "mine_violet_gold_ore",
+     "skill": "mining",
+     "name": "Violet Gold Ore",
+     "level": 44
+    },
+    {
+     "i": 12,
+     "action": "gather_jade_ginseng",
+     "skill": "herbGathering",
+     "name": "Jade Ginseng",
+     "level": 18
+    },
+    {
+     "i": 13,
+     "action": "cut_purple_bamboo",
+     "skill": "woodcutting",
+     "name": "Purple Bamboo",
+     "level": 15
+    },
+    {
+     "i": 14,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 15,
+     "action": "cut_golden_silk_nanmu",
+     "skill": "woodcutting",
+     "name": "Golden-Silk Nanmu",
+     "level": 63
+    },
+    {
+     "i": 16,
+     "action": "gather_jade_ginseng",
+     "skill": "herbGathering",
+     "name": "Jade Ginseng",
+     "level": 18
+    },
+    {
+     "i": 17,
+     "action": "gather_nine_leaf_clover",
+     "skill": "herbGathering",
+     "name": "Nine-Leaf Spirit Clover",
+     "level": 71
+    },
+    {
+     "i": 18,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 19,
+     "action": "gather_bloodvine",
+     "skill": "herbGathering",
+     "name": "Crimson Bloodvine",
+     "level": 10
+    },
+    {
+     "i": 20,
+     "action": "gather_jade_ginseng",
+     "skill": "herbGathering",
+     "name": "Jade Ginseng",
+     "level": 18
+    },
+    {
+     "i": 21,
+     "action": "cut_spirit_wood",
+     "skill": "woodcutting",
+     "name": "Spirit Wood",
+     "level": 1
+    },
+    {
+     "i": 22,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 23,
+     "action": "gather_thunderwood",
+     "skill": "herbGathering",
+     "name": "Thunderstruck Wood Bark",
+     "level": 40
+    }
+   ]
+  },
+  {
+   "id": "fallenBattlefield",
+   "name": "Battlefield of Fallen Gods",
+   "realmReq": 4,
+   "danger": 5,
+   "terrain": "Old ground that has not finished with what happened on it",
+   "neighbours": [
+    "blackwindMarsh",
+    "redDust",
+    "mirageSands",
+    "venomJungle",
+    "ghostlightFens"
+   ],
+   "natives": [
+    "black_iron",
+    "golden_essence_ore",
+    "thunder_crystal"
+   ],
+   "towns": [],
+   "landmarks": [
+    {
+     "id": "fallenGod",
+     "name": "The Fallen God",
+     "kind": "fallenGod",
+     "seek": "",
+     "dao": "strength"
+    },
+    {
+     "id": "swordGrave",
+     "name": "The Sword Grave",
+     "kind": "swords",
+     "seek": "",
+     "dao": "sword"
+    },
+    {
+     "id": "lastBanner",
+     "name": "The Last Banner",
+     "kind": "banner",
+     "seek": "high",
+     "dao": "metal"
+    }
+   ],
+   "secrets": [
+    {
+     "id": "fieldSword",
+     "name": "The sword that did not rust",
+     "kind": "hollow",
+     "where": "near",
+     "near": "swordGrave"
+    },
+    {
+     "id": "fieldChest",
+     "name": "A paymaster’s chest",
+     "kind": "chest",
+     "where": "far",
+     "near": ""
+    },
+    {
+     "id": "fieldCairn",
+     "name": "The standard-bearer’s cairn",
+     "kind": "cairn",
+     "where": "high",
+     "near": ""
+    }
+   ],
+   "hunts": [
+    {
+     "id": "revenantLines",
+     "name": "The Revenant Lines",
+     "monsters": [
+      "revenantSoldier",
+      "godbloodWraith"
+     ],
+     "king": ""
+    },
+    {
+     "id": "generalsMound",
+     "name": "The General’s Mound",
+     "monsters": [
+      "fallenGeneral"
+     ],
+     "king": "godCorpse"
+    }
+   ],
+   "hidden": [
+    {
+     "id": "hpBrokenBanner",
+     "name": "The Banner That Will Not Fall",
+     "kind": "banner"
+    }
+   ],
+   "terrors": [
+    {
+     "id": "terror_fallenBattlefield",
+     "name": "The General Who Would Not Lie Down",
+     "lair": "the hill where his banner still stands"
+    }
+   ],
+   "spots": [
+    {
+     "i": 0,
+     "action": "mine_black_iron",
+     "skill": "mining",
+     "name": "Black Meteoric Iron",
+     "level": 25
+    },
+    {
+     "i": 1,
+     "action": "gather_dragon_blood",
+     "skill": "herbGathering",
+     "name": "Dragon Blood Grass",
+     "level": 58
+    },
+    {
+     "i": 2,
+     "action": "mine_thunder_crystal",
+     "skill": "mining",
+     "name": "Thunder Crystal",
+     "level": 47
+    },
+    {
+     "i": 3,
+     "action": "mine_golden_essence",
+     "skill": "mining",
+     "name": "Golden Essence Ore",
+     "level": 61
+    },
+    {
+     "i": 4,
+     "action": "mine_black_iron",
+     "skill": "mining",
+     "name": "Black Meteoric Iron",
+     "level": 25
+    },
+    {
+     "i": 5,
+     "action": "cut_ember_wood",
+     "skill": "woodcutting",
+     "name": "Ember Wood",
+     "level": 38
+    },
+    {
+     "i": 6,
+     "action": "mine_thunder_crystal",
+     "skill": "mining",
+     "name": "Thunder Crystal",
+     "level": 47
+    },
+    {
+     "i": 7,
+     "action": "gather_soul_orchid",
+     "skill": "herbGathering",
+     "name": "Soul-Calming Orchid",
+     "level": 63
+    },
+    {
+     "i": 8,
+     "action": "mine_black_iron",
+     "skill": "mining",
+     "name": "Black Meteoric Iron",
+     "level": 25
+    },
+    {
+     "i": 9,
+     "action": "gather_coiling_dragon_root",
+     "skill": "herbGathering",
+     "name": "Coiling Dragon Root",
+     "level": 79
+    },
+    {
+     "i": 10,
+     "action": "mine_thunder_crystal",
+     "skill": "mining",
+     "name": "Thunder Crystal",
+     "level": 47
+    },
+    {
+     "i": 11,
+     "action": "gather_tribulation_lotus",
+     "skill": "herbGathering",
+     "name": "Heavenly Tribulation Lotus",
+     "level": 95
+    },
+    {
+     "i": 12,
+     "action": "mine_black_iron",
+     "skill": "mining",
+     "name": "Black Meteoric Iron",
+     "level": 25
+    },
+    {
+     "i": 13,
+     "action": "mine_nether_iron",
+     "skill": "mining",
+     "name": "Nether Iron",
+     "level": 66
+    },
+    {
+     "i": 14,
+     "action": "mine_thunder_crystal",
+     "skill": "mining",
+     "name": "Thunder Crystal",
+     "level": 47
+    },
+    {
+     "i": 15,
+     "action": "mine_starfall_iron",
+     "skill": "mining",
+     "name": "Starfall Core Iron",
+     "level": 86
+    },
+    {
+     "i": 16,
+     "action": "mine_black_iron",
+     "skill": "mining",
+     "name": "Black Meteoric Iron",
+     "level": 25
+    },
+    {
+     "i": 17,
+     "action": "cut_iron_blood_cypress",
+     "skill": "woodcutting",
+     "name": "Iron-Blood Cypress",
+     "level": 68
+    },
+    {
+     "i": 18,
+     "action": "mine_thunder_crystal",
+     "skill": "mining",
+     "name": "Thunder Crystal",
+     "level": 47
+    },
+    {
+     "i": 19,
+     "action": "mine_chaos_gold",
+     "skill": "mining",
+     "name": "Chaos Gold",
+     "level": 119
+    },
+    {
+     "i": 20,
+     "action": "mine_black_iron",
+     "skill": "mining",
+     "name": "Black Meteoric Iron",
+     "level": 25
+    },
+    {
+     "i": 21,
+     "action": "mine_dao_pattern_ore",
+     "skill": "mining",
+     "name": "Dao-Pattern Ore",
+     "level": 113
+    },
+    {
+     "i": 22,
+     "action": "mine_thunder_crystal",
+     "skill": "mining",
+     "name": "Thunder Crystal",
+     "level": 47
+    },
+    {
+     "i": 23,
+     "action": "gather_dragon_blood",
+     "skill": "herbGathering",
+     "name": "Dragon Blood Grass",
+     "level": 58
+    }
+   ]
+  },
+  {
+   "id": "willowmere",
+   "name": "Willowmere Plains",
+   "realmReq": 0,
+   "danger": 1,
+   "terrain": "River plains of willow and flooded rice",
+   "neighbours": [
+    "azureFoothills",
+    "soulValley",
+    "blackwindMarsh"
+   ],
+   "natives": [
+    "spirit_rice",
+    "dew_lotus",
+    "peach_wood"
+   ],
+   "towns": [
+    {
+     "id": "willowmereVillage",
+     "name": "Willowmere",
+     "tier": "village",
+     "venues": [
+      "market",
+      "restaurant"
+     ]
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "grandmotherWillow",
+     "name": "Grandmother Willow",
+     "kind": "oldTree",
+     "seek": "",
+     "dao": "wood"
+    },
+    {
+     "id": "rainCallingStele",
+     "name": "The Rain-Calling Stele",
+     "kind": "stele",
+     "seek": "",
+     "dao": "rain"
+    },
+    {
+     "id": "riceMother",
+     "name": "The Rice Mother",
+     "kind": "statue",
+     "seek": "shore",
+     "dao": "earth"
+    }
+   ],
+   "secrets": [
+    {
+     "id": "willowUrn",
+     "name": "The first bowl",
+     "kind": "urn",
+     "where": "near",
+     "near": "riceMother"
+    },
+    {
+     "id": "willowChest",
+     "name": "The miller’s strongbox",
+     "kind": "chest",
+     "where": "shore",
+     "near": ""
+    },
+    {
+     "id": "willowCairn",
+     "name": "The shepherd’s lookout",
+     "kind": "cairn",
+     "where": "high",
+     "near": ""
+    }
+   ],
+   "hunts": [
+    {
+     "id": "floodedPaddies",
+     "name": "The Flooded Paddies",
+     "monsters": [
+      "paddyCrab",
+      "willowGoose",
+      "waterBuffalo"
+     ],
+     "king": ""
+    },
+    {
+     "id": "willowWeir",
+     "name": "The Willow Weir",
+     "monsters": [
+      "walkingScarecrow"
+     ],
+     "king": "goldenCarpKing"
+    }
+   ],
+   "hidden": [
+    {
+     "id": "hpMillersWheel",
+     "name": "The Miller’s Silent Wheel",
+     "kind": "stones"
+    }
+   ],
+   "terrors": [
+    {
+     "id": "terror_willowmere",
+     "name": "Mud-Jaw, Eater of Ferries",
+     "lair": "a sunken ferry at the deepest bend of the river"
+    }
+   ],
+   "spots": [
+    {
+     "i": 0,
+     "action": "gather_spirit_grass",
+     "skill": "herbGathering",
+     "name": "Spirit Grass",
+     "level": 1
+    },
+    {
+     "i": 1,
+     "action": "gather_dew_lotus",
+     "skill": "herbGathering",
+     "name": "Morning Dew Lotus",
+     "level": 5
+    },
+    {
+     "i": 2,
+     "action": "cut_peach_wood",
+     "skill": "woodcutting",
+     "name": "Peachwood",
+     "level": 5
+    },
+    {
+     "i": 3,
+     "action": "cut_spirit_wood",
+     "skill": "woodcutting",
+     "name": "Spirit Wood",
+     "level": 1
+    },
+    {
+     "i": 4,
+     "action": "gather_spirit_grass",
+     "skill": "herbGathering",
+     "name": "Spirit Grass",
+     "level": 1
+    },
+    {
+     "i": 5,
+     "action": "mine_copper",
+     "skill": "mining",
+     "name": "Spirit Copper",
+     "level": 1
+    },
+    {
+     "i": 6,
+     "action": "cut_peach_wood",
+     "skill": "woodcutting",
+     "name": "Peachwood",
+     "level": 5
+    },
+    {
+     "i": 7,
+     "action": "gather_jade_ginseng",
+     "skill": "herbGathering",
+     "name": "Jade Ginseng",
+     "level": 18
+    },
+    {
+     "i": 8,
+     "action": "gather_spirit_grass",
+     "skill": "herbGathering",
+     "name": "Spirit Grass",
+     "level": 1
+    },
+    {
+     "i": 9,
+     "action": "cut_purple_bamboo",
+     "skill": "woodcutting",
+     "name": "Purple Bamboo",
+     "level": 15
+    },
+    {
+     "i": 10,
+     "action": "cut_peach_wood",
+     "skill": "woodcutting",
+     "name": "Peachwood",
+     "level": 5
+    },
+    {
+     "i": 11,
+     "action": "gather_bloodvine",
+     "skill": "herbGathering",
+     "name": "Crimson Bloodvine",
+     "level": 10
+    },
+    {
+     "i": 12,
+     "action": "gather_spirit_grass",
+     "skill": "herbGathering",
+     "name": "Spirit Grass",
+     "level": 1
+    },
+    {
+     "i": 13,
+     "action": "gather_dew_lotus",
+     "skill": "herbGathering",
+     "name": "Morning Dew Lotus",
+     "level": 5
+    },
+    {
+     "i": 14,
+     "action": "cut_peach_wood",
+     "skill": "woodcutting",
+     "name": "Peachwood",
+     "level": 5
+    },
+    {
+     "i": 15,
+     "action": "cut_spirit_wood",
+     "skill": "woodcutting",
+     "name": "Spirit Wood",
+     "level": 1
+    },
+    {
+     "i": 16,
+     "action": "gather_spirit_grass",
+     "skill": "herbGathering",
+     "name": "Spirit Grass",
+     "level": 1
+    },
+    {
+     "i": 17,
+     "action": "mine_copper",
+     "skill": "mining",
+     "name": "Spirit Copper",
+     "level": 1
+    },
+    {
+     "i": 18,
+     "action": "cut_peach_wood",
+     "skill": "woodcutting",
+     "name": "Peachwood",
+     "level": 5
+    },
+    {
+     "i": 19,
+     "action": "gather_jade_ginseng",
+     "skill": "herbGathering",
+     "name": "Jade Ginseng",
+     "level": 18
+    },
+    {
+     "i": 20,
+     "action": "gather_spirit_grass",
+     "skill": "herbGathering",
+     "name": "Spirit Grass",
+     "level": 1
+    },
+    {
+     "i": 21,
+     "action": "cut_purple_bamboo",
+     "skill": "woodcutting",
+     "name": "Purple Bamboo",
+     "level": 15
+    },
+    {
+     "i": 22,
+     "action": "cut_peach_wood",
+     "skill": "woodcutting",
+     "name": "Peachwood",
+     "level": 5
+    },
+    {
+     "i": 23,
+     "action": "gather_bloodvine",
+     "skill": "herbGathering",
+     "name": "Crimson Bloodvine",
+     "level": 10
+    }
+   ]
+  },
+  {
+   "id": "redDust",
+   "name": "Red Dust Crossroads",
+   "realmReq": 1,
+   "danger": 2,
+   "terrain": "Ochre roads to a walled city",
+   "neighbours": [
+    "azureFoothills",
+    "blackwindMarsh",
+    "frostpeak",
+    "kunlun",
+    "emberWastes",
+    "fallenBattlefield"
+   ],
+   "natives": [
+    "iron_ore",
+    "spirit_stone_shard",
+    "blood_maple"
+   ],
+   "towns": [
+    {
+     "id": "redDustCity",
+     "name": "Red Dust City",
+     "tier": "city",
+     "venues": [
+      "market",
+      "auction",
+      "restaurant",
+      "teahouse"
+     ]
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "milestoneOfRoads",
+     "name": "The Milestone of All Roads",
+     "kind": "stele",
+     "seek": "",
+     "dao": "earth"
+    },
+    {
+     "id": "caravanBanners",
+     "name": "The Caravan Banners",
+     "kind": "banner",
+     "seek": "",
+     "dao": "wind"
+    },
+    {
+     "id": "oldCustomsHouse",
+     "name": "The Old Customs House",
+     "kind": "ruin",
+     "seek": "",
+     "dao": "karma"
+    }
+   ],
+   "secrets": [
+    {
+     "id": "customsChest",
+     "name": "The customs strongroom",
+     "kind": "chest",
+     "where": "near",
+     "near": "oldCustomsHouse"
+    },
+    {
+     "id": "redDustBones",
+     "name": "A caravan master",
+     "kind": "bones",
+     "where": "far",
+     "near": ""
+    },
+    {
+     "id": "redDustUrn",
+     "name": "A smuggler’s jar",
+     "kind": "urn",
+     "where": "high",
+     "near": ""
+    }
+   ],
+   "hunts": [
+    {
+     "id": "caravanRoad",
+     "name": "The Caravan Road",
+     "monsters": [
+      "dustJackal",
+      "roadBandit",
+      "sandViper"
+     ],
+     "king": ""
+    },
+    {
+     "id": "tollFort",
+     "name": "The Toll Fort",
+     "monsters": [
+      "counterfeitImmortal",
+      "banditCaptain"
+     ],
+     "king": "tollKing"
+    }
+   ],
+   "hidden": [
+    {
+     "id": "hpDebtorsWell",
+     "name": "The Debtors’ Well",
+     "kind": "pool"
+    }
+   ],
+   "terrors": [
+    {
+     "id": "terror_redDust",
+     "name": "Red Ledger, the Bandit Lord",
+     "lair": "a gutted watchtower on the old salt road"
+    }
+   ],
+   "spots": [
+    {
+     "i": 0,
+     "action": "mine_iron",
+     "skill": "mining",
+     "name": "Cold Iron",
+     "level": 8
+    },
+    {
+     "i": 1,
+     "action": "mine_copper",
+     "skill": "mining",
+     "name": "Spirit Copper",
+     "level": 1
+    },
+    {
+     "i": 2,
+     "action": "cut_blood_maple",
+     "skill": "woodcutting",
+     "name": "Blood Maple",
+     "level": 28
+    },
+    {
+     "i": 3,
+     "action": "mine_spirit_vein",
+     "skill": "mining",
+     "name": "Minor Spirit Vein",
+     "level": 12
+    },
+    {
+     "i": 4,
+     "action": "mine_iron",
+     "skill": "mining",
+     "name": "Cold Iron",
+     "level": 8
+    },
+    {
+     "i": 5,
+     "action": "gather_spirit_grass",
+     "skill": "herbGathering",
+     "name": "Spirit Grass",
+     "level": 1
+    },
+    {
+     "i": 6,
+     "action": "cut_blood_maple",
+     "skill": "woodcutting",
+     "name": "Blood Maple",
+     "level": 28
+    },
+    {
+     "i": 7,
+     "action": "mine_cinnabar",
+     "skill": "mining",
+     "name": "Spirit Cinnabar",
+     "level": 29
+    },
+    {
+     "i": 8,
+     "action": "mine_iron",
+     "skill": "mining",
+     "name": "Cold Iron",
+     "level": 8
+    },
+    {
+     "i": 9,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 10,
+     "action": "cut_blood_maple",
+     "skill": "woodcutting",
+     "name": "Blood Maple",
+     "level": 28
+    },
+    {
+     "i": 11,
+     "action": "gather_earth_marrow",
+     "skill": "herbGathering",
+     "name": "Earth Marrow Root",
+     "level": 34
+    },
+    {
+     "i": 12,
+     "action": "mine_iron",
+     "skill": "mining",
+     "name": "Cold Iron",
+     "level": 8
+    },
+    {
+     "i": 13,
+     "action": "mine_spirit_jade",
+     "skill": "mining",
+     "name": "Spirit Jade",
+     "level": 16
+    },
+    {
+     "i": 14,
+     "action": "cut_blood_maple",
+     "skill": "woodcutting",
+     "name": "Blood Maple",
+     "level": 28
+    },
+    {
+     "i": 15,
+     "action": "mine_copper",
+     "skill": "mining",
+     "name": "Spirit Copper",
+     "level": 1
+    },
+    {
+     "i": 16,
+     "action": "mine_iron",
+     "skill": "mining",
+     "name": "Cold Iron",
+     "level": 8
+    },
+    {
+     "i": 17,
+     "action": "mine_spirit_vein",
+     "skill": "mining",
+     "name": "Minor Spirit Vein",
+     "level": 12
+    },
+    {
+     "i": 18,
+     "action": "cut_blood_maple",
+     "skill": "woodcutting",
+     "name": "Blood Maple",
+     "level": 28
+    },
+    {
+     "i": 19,
+     "action": "gather_spirit_grass",
+     "skill": "herbGathering",
+     "name": "Spirit Grass",
+     "level": 1
+    },
+    {
+     "i": 20,
+     "action": "mine_iron",
+     "skill": "mining",
+     "name": "Cold Iron",
+     "level": 8
+    },
+    {
+     "i": 21,
+     "action": "mine_cinnabar",
+     "skill": "mining",
+     "name": "Spirit Cinnabar",
+     "level": 29
+    },
+    {
+     "i": 22,
+     "action": "cut_blood_maple",
+     "skill": "woodcutting",
+     "name": "Blood Maple",
+     "level": 28
+    },
+    {
+     "i": 23,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    }
+   ]
+  },
+  {
+   "id": "kunlun",
+   "name": "Kunlun Highlands",
+   "realmReq": 2,
+   "danger": 3,
+   "terrain": "A windswept plateau of pale grass and broken halls",
+   "neighbours": [
+    "redDust",
+    "frostpeak",
+    "cloudpiercer",
+    "leviathanCoast",
+    "emberWastes"
+   ],
+   "natives": [
+    "black_iron",
+    "earth_marrow_crystal",
+    "violet_gold_ore"
+   ],
+   "towns": [
+    {
+     "id": "ramstone",
+     "name": "Ramstone Camp",
+     "tier": "village",
+     "venues": [
+      "market",
+      "teahouse"
+     ]
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "kunlunGate",
+     "name": "The Gate of the Fallen Sect",
+     "kind": "ruin",
+     "seek": "",
+     "dao": "metal"
+    },
+    {
+     "id": "swordCliff",
+     "name": "The Sword-Planted Cliff",
+     "kind": "swords",
+     "seek": "",
+     "dao": "sword"
+    },
+    {
+     "id": "westwindBell",
+     "name": "The Westwind Bell",
+     "kind": "tideBell",
+     "seek": "high",
+     "dao": "wind"
+    }
+   ],
+   "secrets": [
+    {
+     "id": "kunlunHollow",
+     "name": "The gatehouse cache",
+     "kind": "hollow",
+     "where": "near",
+     "near": "kunlunGate"
+    },
+    {
+     "id": "kunlunBones",
+     "name": "A disciple who went round",
+     "kind": "bones",
+     "where": "far",
+     "near": ""
+    },
+    {
+     "id": "kunlunCairn",
+     "name": "The miners’ cairn",
+     "kind": "cairn",
+     "where": "high",
+     "near": ""
+    }
+   ],
+   "hunts": [
+    {
+     "id": "ramPastures",
+     "name": "The Ram Pastures",
+     "monsters": [
+      "stonehornRam",
+      "ruinSentinel"
+     ],
+     "king": ""
+    },
+    {
+     "id": "brokenHalls",
+     "name": "The Broken Halls",
+     "monsters": [
+      "highlandVulture",
+      "unquietDisciple"
+     ],
+     "king": "brokenSwordPatriarch"
+    }
+   ],
+   "hidden": [
+    {
+     "id": "hpFirstStep",
+     "name": "The First Step",
+     "kind": "splitStone"
+    }
+   ],
+   "terrors": [
+    {
+     "id": "terror_kunlun",
+     "name": "The Hollow Swordsman",
+     "lair": "the broken hall where the sword sect fell"
+    }
+   ],
+   "spots": [
+    {
+     "i": 0,
+     "action": "mine_black_iron",
+     "skill": "mining",
+     "name": "Black Meteoric Iron",
+     "level": 25
+    },
+    {
+     "i": 1,
+     "action": "cut_cloud_pine",
+     "skill": "woodcutting",
+     "name": "Cloud Pine",
+     "level": 22
+    },
+    {
+     "i": 2,
+     "action": "mine_earth_marrow",
+     "skill": "mining",
+     "name": "Earth Marrow Crystal",
+     "level": 33
+    },
+    {
+     "i": 3,
+     "action": "mine_violet_gold_ore",
+     "skill": "mining",
+     "name": "Violet Gold Ore",
+     "level": 44
+    },
+    {
+     "i": 4,
+     "action": "mine_black_iron",
+     "skill": "mining",
+     "name": "Black Meteoric Iron",
+     "level": 25
+    },
+    {
+     "i": 5,
+     "action": "gather_frost_orchid",
+     "skill": "herbGathering",
+     "name": "Frost Soul Orchid",
+     "level": 30
+    },
+    {
+     "i": 6,
+     "action": "mine_earth_marrow",
+     "skill": "mining",
+     "name": "Earth Marrow Crystal",
+     "level": 33
+    },
+    {
+     "i": 7,
+     "action": "gather_earth_marrow",
+     "skill": "herbGathering",
+     "name": "Earth Marrow Root",
+     "level": 34
+    },
+    {
+     "i": 8,
+     "action": "mine_black_iron",
+     "skill": "mining",
+     "name": "Black Meteoric Iron",
+     "level": 25
+    },
+    {
+     "i": 9,
+     "action": "cut_lightning_jujube",
+     "skill": "woodcutting",
+     "name": "Lightning-Struck Jujube",
+     "level": 33
+    },
+    {
+     "i": 10,
+     "action": "mine_earth_marrow",
+     "skill": "mining",
+     "name": "Earth Marrow Crystal",
+     "level": 33
+    },
+    {
+     "i": 11,
+     "action": "mine_starsilver_ore",
+     "skill": "mining",
+     "name": "Starsilver Ore",
+     "level": 58
+    },
+    {
+     "i": 12,
+     "action": "mine_black_iron",
+     "skill": "mining",
+     "name": "Black Meteoric Iron",
+     "level": 25
+    },
+    {
+     "i": 13,
+     "action": "mine_golden_essence",
+     "skill": "mining",
+     "name": "Golden Essence Ore",
+     "level": 61
+    },
+    {
+     "i": 14,
+     "action": "mine_earth_marrow",
+     "skill": "mining",
+     "name": "Earth Marrow Crystal",
+     "level": 33
+    },
+    {
+     "i": 15,
+     "action": "mine_nether_iron",
+     "skill": "mining",
+     "name": "Nether Iron",
+     "level": 66
+    },
+    {
+     "i": 16,
+     "action": "mine_black_iron",
+     "skill": "mining",
+     "name": "Black Meteoric Iron",
+     "level": 25
+    },
+    {
+     "i": 17,
+     "action": "cut_iron_blood_cypress",
+     "skill": "woodcutting",
+     "name": "Iron-Blood Cypress",
+     "level": 68
+    },
+    {
+     "i": 18,
+     "action": "mine_earth_marrow",
+     "skill": "mining",
+     "name": "Earth Marrow Crystal",
+     "level": 33
+    },
+    {
+     "i": 19,
+     "action": "mine_star_core_ore",
+     "skill": "mining",
+     "name": "Star-Core Ore",
+     "level": 107
+    },
+    {
+     "i": 20,
+     "action": "mine_black_iron",
+     "skill": "mining",
+     "name": "Black Meteoric Iron",
+     "level": 25
+    },
+    {
+     "i": 21,
+     "action": "mine_dao_pattern_ore",
+     "skill": "mining",
+     "name": "Dao-Pattern Ore",
+     "level": 113
+    },
+    {
+     "i": 22,
+     "action": "mine_earth_marrow",
+     "skill": "mining",
+     "name": "Earth Marrow Crystal",
+     "level": 33
+    },
+    {
+     "i": 23,
+     "action": "gather_heaven_dao_grass",
+     "skill": "herbGathering",
+     "name": "Heavenly Dao Grass",
+     "level": 107
+    }
+   ]
+  },
+  {
+   "id": "mirageSands",
+   "name": "Mirage Sands",
+   "realmReq": 2,
+   "danger": 3,
+   "terrain": "Rolling dunes over buried tombs",
+   "neighbours": [
+    "emberWastes",
+    "fallenBattlefield",
+    "venomJungle",
+    "southernWilds",
+    "thousandIsles"
+   ],
+   "natives": [
+    "cinnabar",
+    "flame_lily",
+    "sunfire_chrysanthemum"
+   ],
+   "towns": [
+    {
+     "id": "ninewells",
+     "name": "Ninewells Oasis",
+     "tier": "town",
+     "venues": [
+      "market",
+      "restaurant",
+      "teahouse"
+     ]
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "halfBuriedGate",
+     "name": "The Half-Buried Gate",
+     "kind": "ruin",
+     "seek": "",
+     "dao": "sand"
+    },
+    {
+     "id": "sandQueenStatue",
+     "name": "The Queen’s Watcher",
+     "kind": "statue",
+     "seek": "",
+     "dao": "illusion"
+    },
+    {
+     "id": "deadKingsDial",
+     "name": "The Dead King’s Sundial",
+     "kind": "stones",
+     "seek": "",
+     "dao": "sun"
+    }
+   ],
+   "secrets": [
+    {
+     "id": "sandUrn",
+     "name": "The watcher’s offering",
+     "kind": "urn",
+     "where": "near",
+     "near": "sandQueenStatue"
+    },
+    {
+     "id": "sandBones",
+     "name": "A man who followed the second oasis",
+     "kind": "bones",
+     "where": "far",
+     "near": ""
+    },
+    {
+     "id": "sandChest",
+     "name": "A grave robber’s stash",
+     "kind": "chest",
+     "where": "shore",
+     "near": ""
+    }
+   ],
+   "hunts": [
+    {
+     "id": "glassDunes",
+     "name": "The Glass Dunes",
+     "monsters": [
+      "glassScorpion",
+      "mirageFox"
+     ],
+     "king": ""
+    },
+    {
+     "id": "buriedCourt",
+     "name": "The Buried Court",
+     "monsters": [
+      "duneWurm",
+      "tombGuardian"
+     ],
+     "king": "sandQueen"
+    }
+   ],
+   "hidden": [
+    {
+     "id": "hpBuriedCaravan",
+     "name": "The Caravan That Arrived",
+     "kind": "ruin"
+    }
+   ],
+   "terrors": [
+    {
+     "id": "terror_mirageSands",
+     "name": "The Thirst That Walks",
+     "lair": "a tomb mouth that only shows at noon"
+    }
+   ],
+   "spots": [
+    {
+     "i": 0,
+     "action": "mine_cinnabar",
+     "skill": "mining",
+     "name": "Spirit Cinnabar",
+     "level": 29
+    },
+    {
+     "i": 1,
+     "action": "mine_scorch_iron",
+     "skill": "mining",
+     "name": "Scorch Iron",
+     "level": 40
+    },
+    {
+     "i": 2,
+     "action": "gather_flame_lily",
+     "skill": "herbGathering",
+     "name": "Flame Heart Lily",
+     "level": 24
+    },
+    {
+     "i": 3,
+     "action": "gather_ember_ginseng",
+     "skill": "herbGathering",
+     "name": "Ember Root Ginseng",
+     "level": 44
+    },
+    {
+     "i": 4,
+     "action": "mine_cinnabar",
+     "skill": "mining",
+     "name": "Spirit Cinnabar",
+     "level": 29
+    },
+    {
+     "i": 5,
+     "action": "mine_golden_essence",
+     "skill": "mining",
+     "name": "Golden Essence Ore",
+     "level": 61
+    },
+    {
+     "i": 6,
+     "action": "gather_flame_lily",
+     "skill": "herbGathering",
+     "name": "Flame Heart Lily",
+     "level": 24
+    },
+    {
+     "i": 7,
+     "action": "gather_sunfire_chrysanthemum",
+     "skill": "herbGathering",
+     "name": "Sunfire Chrysanthemum",
+     "level": 75
+    },
+    {
+     "i": 8,
+     "action": "mine_cinnabar",
+     "skill": "mining",
+     "name": "Spirit Cinnabar",
+     "level": 29
+    },
+    {
+     "i": 9,
+     "action": "cut_phoenix_parasol",
+     "skill": "woodcutting",
+     "name": "Phoenix Parasol Wood",
+     "level": 48
+    },
+    {
+     "i": 10,
+     "action": "gather_flame_lily",
+     "skill": "herbGathering",
+     "name": "Flame Heart Lily",
+     "level": 24
+    },
+    {
+     "i": 11,
+     "action": "mine_sun_gold",
+     "skill": "mining",
+     "name": "Divine Sun Gold",
+     "level": 82
+    },
+    {
+     "i": 12,
+     "action": "mine_cinnabar",
+     "skill": "mining",
+     "name": "Spirit Cinnabar",
+     "level": 29
+    },
+    {
+     "i": 13,
+     "action": "cut_wutong_heartwood",
+     "skill": "woodcutting",
+     "name": "Phoenix Wutong Heartwood",
+     "level": 107
+    },
+    {
+     "i": 14,
+     "action": "gather_flame_lily",
+     "skill": "herbGathering",
+     "name": "Flame Heart Lily",
+     "level": 24
+    },
+    {
+     "i": 15,
+     "action": "mine_scorch_iron",
+     "skill": "mining",
+     "name": "Scorch Iron",
+     "level": 40
+    },
+    {
+     "i": 16,
+     "action": "mine_cinnabar",
+     "skill": "mining",
+     "name": "Spirit Cinnabar",
+     "level": 29
+    },
+    {
+     "i": 17,
+     "action": "gather_ember_ginseng",
+     "skill": "herbGathering",
+     "name": "Ember Root Ginseng",
+     "level": 44
+    },
+    {
+     "i": 18,
+     "action": "gather_flame_lily",
+     "skill": "herbGathering",
+     "name": "Flame Heart Lily",
+     "level": 24
+    },
+    {
+     "i": 19,
+     "action": "mine_golden_essence",
+     "skill": "mining",
+     "name": "Golden Essence Ore",
+     "level": 61
+    },
+    {
+     "i": 20,
+     "action": "mine_cinnabar",
+     "skill": "mining",
+     "name": "Spirit Cinnabar",
+     "level": 29
+    },
+    {
+     "i": 21,
+     "action": "gather_sunfire_chrysanthemum",
+     "skill": "herbGathering",
+     "name": "Sunfire Chrysanthemum",
+     "level": 75
+    },
+    {
+     "i": 22,
+     "action": "gather_flame_lily",
+     "skill": "herbGathering",
+     "name": "Flame Heart Lily",
+     "level": 24
+    },
+    {
+     "i": 23,
+     "action": "cut_phoenix_parasol",
+     "skill": "woodcutting",
+     "name": "Phoenix Parasol Wood",
+     "level": 48
+    }
+   ]
+  },
+  {
+   "id": "thousandIsles",
+   "name": "The Thousand Isles",
+   "realmReq": 3,
+   "danger": 4,
+   "terrain": "Green islands in a turquoise sea, reached by boat",
+   "neighbours": [
+    "leviathanCoast",
+    "southernWilds",
+    "emberWastes",
+    "mirageSands"
+   ],
+   "natives": [
+    "spirit_jade",
+    "dragonvein_jade",
+    "spirit_spring_water"
+   ],
+   "towns": [
+    {
+     "id": "pearlhaven",
+     "name": "Pearlhaven",
+     "tier": "town",
+     "venues": [
+      "market",
+      "auction",
+      "restaurant"
+     ]
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "pearlQuay",
+     "name": "Pearl Quay",
+     "kind": "pier",
+     "seek": "",
+     "dao": "water"
+    },
+    {
+     "id": "lighthouseStele",
+     "name": "The Lighthouse Stele",
+     "kind": "stele",
+     "seek": "high",
+     "dao": "freedom"
+    },
+    {
+     "id": "wreckPool",
+     "name": "The Wreck Pool",
+     "kind": "pool",
+     "seek": "shore",
+     "dao": "water"
+    }
+   ],
+   "secrets": [
+    {
+     "id": "isleChest",
+     "name": "A pirate’s sea chest",
+     "kind": "chest",
+     "where": "shore",
+     "near": ""
+    },
+    {
+     "id": "isleUrn",
+     "name": "The founders’ jar",
+     "kind": "urn",
+     "where": "near",
+     "near": "lighthouseStele"
+    },
+    {
+     "id": "isleBones",
+     "name": "A diver on the reef",
+     "kind": "bones",
+     "where": "far",
+     "near": ""
+    }
+   ],
+   "hunts": [
+    {
+     "id": "coralShallows",
+     "name": "The Coral Shallows",
+     "monsters": [
+      "coralCrab",
+      "reefShark"
+     ],
+     "king": ""
+    },
+    {
+     "id": "pirateCove",
+     "name": "The Pirate Cove",
+     "monsters": [
+      "pearlDiver",
+      "islePirate"
+     ],
+     "king": "isleTurtle"
+    }
+   ],
+   "hidden": [
+    {
+     "id": "hpTurtleIsle",
+     "name": "The Island That Breathes",
+     "kind": "stones"
+    }
+   ],
+   "terrors": [
+    {
+     "id": "terror_thousandIsles",
+     "name": "Grandfather Reef",
+     "lair": "the island that was not on last year’s chart"
+    }
+   ],
+   "spots": [
+    {
+     "i": 0,
+     "action": "mine_spirit_jade",
+     "skill": "mining",
+     "name": "Spirit Jade",
+     "level": 16
+    },
+    {
+     "i": 1,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 2,
+     "action": "gather_dew_lotus",
+     "skill": "herbGathering",
+     "name": "Morning Dew Lotus",
+     "level": 5
+    },
+    {
+     "i": 3,
+     "action": "mine_spirit_vein",
+     "skill": "mining",
+     "name": "Minor Spirit Vein",
+     "level": 12
+    },
+    {
+     "i": 4,
+     "action": "mine_spirit_jade",
+     "skill": "mining",
+     "name": "Spirit Jade",
+     "level": 16
+    },
+    {
+     "i": 5,
+     "action": "mine_dragonvein_jade",
+     "skill": "mining",
+     "name": "Dragonvein Jade",
+     "level": 70
+    },
+    {
+     "i": 6,
+     "action": "gather_dew_lotus",
+     "skill": "herbGathering",
+     "name": "Morning Dew Lotus",
+     "level": 5
+    },
+    {
+     "i": 7,
+     "action": "gather_dragon_blood",
+     "skill": "herbGathering",
+     "name": "Dragon Blood Grass",
+     "level": 58
+    },
+    {
+     "i": 8,
+     "action": "mine_spirit_jade",
+     "skill": "mining",
+     "name": "Spirit Jade",
+     "level": 16
+    },
+    {
+     "i": 9,
+     "action": "cut_dragon_blood_tree",
+     "skill": "woodcutting",
+     "name": "Dragon’s Blood Tree",
+     "level": 78
+    },
+    {
+     "i": 10,
+     "action": "gather_dew_lotus",
+     "skill": "herbGathering",
+     "name": "Morning Dew Lotus",
+     "level": 5
+    },
+    {
+     "i": 11,
+     "action": "gather_blood_jade_ginseng",
+     "skill": "herbGathering",
+     "name": "Blood Jade Ginseng",
+     "level": 91
+    },
+    {
+     "i": 12,
+     "action": "mine_spirit_jade",
+     "skill": "mining",
+     "name": "Spirit Jade",
+     "level": 16
+    },
+    {
+     "i": 13,
+     "action": "cut_fusang_wood",
+     "skill": "woodcutting",
+     "name": "Fusang Wood",
+     "level": 88
+    },
+    {
+     "i": 14,
+     "action": "gather_dew_lotus",
+     "skill": "herbGathering",
+     "name": "Morning Dew Lotus",
+     "level": 5
+    },
+    {
+     "i": 15,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 16,
+     "action": "mine_spirit_jade",
+     "skill": "mining",
+     "name": "Spirit Jade",
+     "level": 16
+    },
+    {
+     "i": 17,
+     "action": "mine_spirit_vein",
+     "skill": "mining",
+     "name": "Minor Spirit Vein",
+     "level": 12
+    },
+    {
+     "i": 18,
+     "action": "gather_dew_lotus",
+     "skill": "herbGathering",
+     "name": "Morning Dew Lotus",
+     "level": 5
+    },
+    {
+     "i": 19,
+     "action": "mine_dragonvein_jade",
+     "skill": "mining",
+     "name": "Dragonvein Jade",
+     "level": 70
+    },
+    {
+     "i": 20,
+     "action": "mine_spirit_jade",
+     "skill": "mining",
+     "name": "Spirit Jade",
+     "level": 16
+    },
+    {
+     "i": 21,
+     "action": "gather_dragon_blood",
+     "skill": "herbGathering",
+     "name": "Dragon Blood Grass",
+     "level": 58
+    },
+    {
+     "i": 22,
+     "action": "gather_dew_lotus",
+     "skill": "herbGathering",
+     "name": "Morning Dew Lotus",
+     "level": 5
+    },
+    {
+     "i": 23,
+     "action": "cut_dragon_blood_tree",
+     "skill": "woodcutting",
+     "name": "Dragon’s Blood Tree",
+     "level": 78
+    }
+   ]
+  },
+  {
+   "id": "ghostlightFens",
+   "name": "Ghostlight Fens",
+   "realmReq": 3,
+   "danger": 4,
+   "terrain": "A pale mire of sunken shrines",
+   "neighbours": [
+    "blackwindMarsh",
+    "fallenBattlefield"
+   ],
+   "natives": [
+    "moonshadow_grass",
+    "soul_calming_orchid",
+    "ghost_willow"
+   ],
+   "towns": [
+    {
+     "id": "lampwick",
+     "name": "Lampwick",
+     "tier": "village",
+     "venues": [
+      "market",
+      "teahouse"
+     ]
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "sunkenShrine",
+     "name": "The Sunken Shrine",
+     "kind": "ruin",
+     "seek": "shore",
+     "dao": "yin"
+    },
+    {
+     "id": "lanternTree",
+     "name": "The Lantern Tree",
+     "kind": "deadTree",
+     "seek": "",
+     "dao": "mist"
+    },
+    {
+     "id": "poolOfLights",
+     "name": "The Pool of Lights",
+     "kind": "pool",
+     "seek": "",
+     "dao": "illusion"
+    }
+   ],
+   "secrets": [
+    {
+     "id": "fenUrn",
+     "name": "The shrine’s reliquary",
+     "kind": "urn",
+     "where": "near",
+     "near": "sunkenShrine"
+    },
+    {
+     "id": "fenHollow",
+     "name": "The lamp-maker’s hollow",
+     "kind": "hollow",
+     "where": "near",
+     "near": "lanternTree"
+    },
+    {
+     "id": "fenBones",
+     "name": "A traveller who followed a light",
+     "kind": "bones",
+     "where": "far",
+     "near": ""
+    }
+   ],
+   "hunts": [
+    {
+     "id": "drownedShrines",
+     "name": "The Drowned Shrines",
+     "monsters": [
+      "fenLight",
+      "mireLeech",
+      "bogCorpse"
+     ],
+     "king": ""
+    },
+    {
+     "id": "bridesCauseway",
+     "name": "The Bride’s Causeway",
+     "monsters": [
+      "paleBride"
+     ],
+     "king": "lanternKeeper"
+    }
+   ],
+   "hidden": [
+    {
+     "id": "hpLanternBridge",
+     "name": "The Bridge of Lanterns",
+     "kind": "ruin"
+    }
+   ],
+   "terrors": [
+    {
+     "id": "terror_ghostlightFens",
+     "name": "The Bride of the Lanterns",
+     "lair": "a sunken bridal shrine among the lights"
+    }
+   ],
+   "spots": [
+    {
+     "i": 0,
+     "action": "gather_moonshadow_grass",
+     "skill": "herbGathering",
+     "name": "Moonshadow Grass",
+     "level": 48
+    },
+    {
+     "i": 1,
+     "action": "gather_soul_orchid",
+     "skill": "herbGathering",
+     "name": "Soul-Calming Orchid",
+     "level": 63
+    },
+    {
+     "i": 2,
+     "action": "cut_ghost_willow",
+     "skill": "woodcutting",
+     "name": "Ghost Willow",
+     "level": 44
+    },
+    {
+     "i": 3,
+     "action": "gather_bloodvine",
+     "skill": "herbGathering",
+     "name": "Crimson Bloodvine",
+     "level": 10
+    },
+    {
+     "i": 4,
+     "action": "gather_moonshadow_grass",
+     "skill": "herbGathering",
+     "name": "Moonshadow Grass",
+     "level": 48
+    },
+    {
+     "i": 5,
+     "action": "mine_spirit_vein",
+     "skill": "mining",
+     "name": "Minor Spirit Vein",
+     "level": 12
+    },
+    {
+     "i": 6,
+     "action": "cut_ghost_willow",
+     "skill": "woodcutting",
+     "name": "Ghost Willow",
+     "level": 44
+    },
+    {
+     "i": 7,
+     "action": "cut_soul_nurturing_wood",
+     "skill": "woodcutting",
+     "name": "Soul-Nurturing Wood",
+     "level": 57
+    },
+    {
+     "i": 8,
+     "action": "gather_moonshadow_grass",
+     "skill": "herbGathering",
+     "name": "Moonshadow Grass",
+     "level": 48
+    },
+    {
+     "i": 9,
+     "action": "gather_bodhi_leaf",
+     "skill": "herbGathering",
+     "name": "Bodhi Enlightenment Leaf",
+     "level": 83
+    },
+    {
+     "i": 10,
+     "action": "cut_ghost_willow",
+     "skill": "woodcutting",
+     "name": "Ghost Willow",
+     "level": 44
+    },
+    {
+     "i": 11,
+     "action": "mine_primordial_crystal",
+     "skill": "mining",
+     "name": "Primordial Earth Crystal",
+     "level": 78
+    },
+    {
+     "i": 12,
+     "action": "gather_moonshadow_grass",
+     "skill": "herbGathering",
+     "name": "Moonshadow Grass",
+     "level": 48
+    },
+    {
+     "i": 13,
+     "action": "cut_immortal_bodhi_wood",
+     "skill": "woodcutting",
+     "name": "Immortal Bodhi Wood",
+     "level": 113
+    },
+    {
+     "i": 14,
+     "action": "cut_ghost_willow",
+     "skill": "woodcutting",
+     "name": "Ghost Willow",
+     "level": 44
+    },
+    {
+     "i": 15,
+     "action": "gather_nine_turn_lotus",
+     "skill": "herbGathering",
+     "name": "Nine-Revolution Immortal Lotus",
+     "level": 113
+    },
+    {
+     "i": 16,
+     "action": "gather_moonshadow_grass",
+     "skill": "herbGathering",
+     "name": "Moonshadow Grass",
+     "level": 48
+    },
+    {
+     "i": 17,
+     "action": "gather_primordial_ginseng",
+     "skill": "herbGathering",
+     "name": "Primordial Ginseng",
+     "level": 119
+    },
+    {
+     "i": 18,
+     "action": "cut_ghost_willow",
+     "skill": "woodcutting",
+     "name": "Ghost Willow",
+     "level": 44
+    },
+    {
+     "i": 19,
+     "action": "gather_soul_orchid",
+     "skill": "herbGathering",
+     "name": "Soul-Calming Orchid",
+     "level": 63
+    },
+    {
+     "i": 20,
+     "action": "gather_moonshadow_grass",
+     "skill": "herbGathering",
+     "name": "Moonshadow Grass",
+     "level": 48
+    },
+    {
+     "i": 21,
+     "action": "gather_bloodvine",
+     "skill": "herbGathering",
+     "name": "Crimson Bloodvine",
+     "level": 10
+    },
+    {
+     "i": 22,
+     "action": "cut_ghost_willow",
+     "skill": "woodcutting",
+     "name": "Ghost Willow",
+     "level": 44
+    },
+    {
+     "i": 23,
+     "action": "mine_spirit_vein",
+     "skill": "mining",
+     "name": "Minor Spirit Vein",
+     "level": 12
+    }
+   ]
+  },
+  {
+   "id": "cloudpiercer",
+   "name": "Cloudpiercer Peaks",
+   "realmReq": 4,
+   "danger": 5,
+   "terrain": "Needle peaks above a sea of cloud",
+   "neighbours": [
+    "frostpeak",
+    "kunlun",
+    "leviathanCoast"
+   ],
+   "natives": [
+    "thunder_crystal",
+    "starsilver_ore",
+    "starlight_dew_grass"
+   ],
+   "towns": [
+    {
+     "id": "cloudsaddle",
+     "name": "Cloudsaddle Monastery",
+     "tier": "town",
+     "venues": [
+      "market",
+      "restaurant",
+      "teahouse"
+     ]
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "stairFoot",
+     "name": "The Foot of the Long Stair",
+     "kind": "stele",
+     "seek": "",
+     "dao": "heaven"
+    },
+    {
+     "id": "cloudSeaPine",
+     "name": "The Cloud-Sea Pine",
+     "kind": "oldTree",
+     "seek": "high",
+     "dao": "cloud"
+    },
+    {
+     "id": "upstruckStone",
+     "name": "The Upstruck Stone",
+     "kind": "splitStone",
+     "seek": "",
+     "dao": "lightning"
+    }
+   ],
+   "secrets": [
+    {
+     "id": "peakCairn",
+     "name": "The pilgrims’ cairn",
+     "kind": "cairn",
+     "where": "high",
+     "near": ""
+    },
+    {
+     "id": "peakBones",
+     "name": "A climber without the stair",
+     "kind": "bones",
+     "where": "far",
+     "near": ""
+    },
+    {
+     "id": "peakUrn",
+     "name": "The monks’ jar",
+     "kind": "urn",
+     "where": "near",
+     "near": "stairFoot"
+    }
+   ],
+   "hunts": [
+    {
+     "id": "cloudLedges",
+     "name": "The Cloud-Sea Ledges",
+     "monsters": [
+      "cloudCrane",
+      "snowLeopard"
+     ],
+     "king": ""
+    },
+    {
+     "id": "longStair",
+     "name": "The Long Stair",
+     "monsters": [
+      "failedAscendant",
+      "cliffApe"
+     ],
+     "king": "stairGatekeeper"
+    }
+   ],
+   "hidden": [
+    {
+     "id": "hpSkyWell",
+     "name": "The Well Into the Sky",
+     "kind": "pool"
+    }
+   ],
+   "terrors": [
+    {
+     "id": "terror_cloudpiercer",
+     "name": "The Stair-Breaker",
+     "lair": "the last landing below the summit"
+    }
+   ],
+   "spots": [
+    {
+     "i": 0,
+     "action": "mine_thunder_crystal",
+     "skill": "mining",
+     "name": "Thunder Crystal",
+     "level": 47
+    },
+    {
+     "i": 1,
+     "action": "mine_starsilver_ore",
+     "skill": "mining",
+     "name": "Starsilver Ore",
+     "level": 58
+    },
+    {
+     "i": 2,
+     "action": "cut_frost_pine",
+     "skill": "woodcutting",
+     "name": "Frost Pine",
+     "level": 52
+    },
+    {
+     "i": 3,
+     "action": "gather_snow_lotus",
+     "skill": "herbGathering",
+     "name": "Thousand-Year Snow Lotus",
+     "level": 52
+    },
+    {
+     "i": 4,
+     "action": "mine_thunder_crystal",
+     "skill": "mining",
+     "name": "Thunder Crystal",
+     "level": 47
+    },
+    {
+     "i": 5,
+     "action": "gather_starlight_dew_grass",
+     "skill": "herbGathering",
+     "name": "Starlight Dew Grass",
+     "level": 87
+    },
+    {
+     "i": 6,
+     "action": "cut_frost_pine",
+     "skill": "woodcutting",
+     "name": "Frost Pine",
+     "level": 52
+    },
+    {
+     "i": 7,
+     "action": "cut_heaven_reaching_pine",
+     "skill": "woodcutting",
+     "name": "Heaven-Reaching Pine",
+     "level": 73
+    },
+    {
+     "i": 8,
+     "action": "mine_thunder_crystal",
+     "skill": "mining",
+     "name": "Thunder Crystal",
+     "level": 47
+    },
+    {
+     "i": 9,
+     "action": "mine_moonsilver",
+     "skill": "mining",
+     "name": "Moonsilver",
+     "level": 74
+    },
+    {
+     "i": 10,
+     "action": "cut_frost_pine",
+     "skill": "woodcutting",
+     "name": "Frost Pine",
+     "level": 52
+    },
+    {
+     "i": 11,
+     "action": "gather_thunderwood",
+     "skill": "herbGathering",
+     "name": "Thunderstruck Wood Bark",
+     "level": 40
+    },
+    {
+     "i": 12,
+     "action": "mine_thunder_crystal",
+     "skill": "mining",
+     "name": "Thunder Crystal",
+     "level": 47
+    },
+    {
+     "i": 13,
+     "action": "cut_lightning_jujube",
+     "skill": "woodcutting",
+     "name": "Lightning-Struck Jujube",
+     "level": 33
+    },
+    {
+     "i": 14,
+     "action": "cut_frost_pine",
+     "skill": "woodcutting",
+     "name": "Frost Pine",
+     "level": 52
+    },
+    {
+     "i": 15,
+     "action": "mine_eternal_frost_iron",
+     "skill": "mining",
+     "name": "Eternal Frost Iron",
+     "level": 90
+    },
+    {
+     "i": 16,
+     "action": "mine_thunder_crystal",
+     "skill": "mining",
+     "name": "Thunder Crystal",
+     "level": 47
+    },
+    {
+     "i": 17,
+     "action": "cut_moon_laurel",
+     "skill": "woodcutting",
+     "name": "Moon Laurel",
+     "level": 93
+    },
+    {
+     "i": 18,
+     "action": "cut_frost_pine",
+     "skill": "woodcutting",
+     "name": "Frost Pine",
+     "level": 52
+    },
+    {
+     "i": 19,
+     "action": "gather_cloudsea_lingzhi",
+     "skill": "herbGathering",
+     "name": "Cloudsea Lingzhi",
+     "level": 101
+    },
+    {
+     "i": 20,
+     "action": "mine_thunder_crystal",
+     "skill": "mining",
+     "name": "Thunder Crystal",
+     "level": 47
+    },
+    {
+     "i": 21,
+     "action": "cut_cloudsea_pine_heart",
+     "skill": "woodcutting",
+     "name": "Cloudsea Pine Heartwood",
+     "level": 101
+    },
+    {
+     "i": 22,
+     "action": "cut_frost_pine",
+     "skill": "woodcutting",
+     "name": "Frost Pine",
+     "level": 52
+    },
+    {
+     "i": 23,
+     "action": "mine_cloud_silver",
+     "skill": "mining",
+     "name": "Cloudsea Silver",
+     "level": 101
+    }
+   ]
+  },
+  {
+   "id": "southernWilds",
+   "name": "The Southern Wilds",
+   "realmReq": 4,
+   "danger": 5,
+   "terrain": "An ancient forest of giant trees",
+   "neighbours": [
+    "venomJungle",
+    "mirageSands",
+    "thousandIsles"
+   ],
+   "natives": [
+    "jade_ginseng",
+    "purple_lingzhi",
+    "golden_silk_nanmu"
+   ],
+   "towns": [
+    {
+     "id": "redcord",
+     "name": "Redcord Watch",
+     "tier": "village",
+     "venues": [
+      "market",
+      "restaurant"
+     ]
+    }
+   ],
+   "landmarks": [
+    {
+     "id": "lastRedCord",
+     "name": "The Last Red Cord",
+     "kind": "banner",
+     "seek": "",
+     "dao": "beastTaming"
+    },
+    {
+     "id": "elderOfTrees",
+     "name": "The Elder of All Trees",
+     "kind": "oldTree",
+     "seek": "",
+     "dao": "wood"
+    },
+    {
+     "id": "beastAncestorIdol",
+     "name": "The Beast Ancestor’s Idol",
+     "kind": "statue",
+     "seek": "",
+     "dao": "beastTaming"
+    }
+   ],
+   "secrets": [
+    {
+     "id": "wildsHollow",
+     "name": "The hunters’ hoard",
+     "kind": "hollow",
+     "where": "near",
+     "near": "elderOfTrees"
+    },
+    {
+     "id": "wildsBones",
+     "name": "The hunter past the last cord",
+     "kind": "bones",
+     "where": "far",
+     "near": ""
+    },
+    {
+     "id": "wildsChest",
+     "name": "A tamer’s egg box",
+     "kind": "chest",
+     "where": "shore",
+     "near": ""
+    }
+   ],
+   "hunts": [
+    {
+     "id": "huntersTrails",
+     "name": "The Hunters’ Trails",
+     "monsters": [
+      "ancientTusker",
+      "canopyWeaver",
+      "shadowTiger"
+     ],
+     "king": ""
+    },
+    {
+     "id": "giantsHollow",
+     "name": "The Giants’ Hollow",
+     "monsters": [
+      "walkingElder"
+     ],
+     "king": "whiteStag"
+    }
+   ],
+   "hidden": [
+    {
+     "id": "hpWatchersPlatform",
+     "name": "The Watcher’s Platform",
+     "kind": "oldTree"
+    }
+   ],
+   "terrors": [
+    {
+     "id": "terror_southernWilds",
+     "name": "Antler-Crown, the Old Wood’s Anger",
+     "lair": "the stump of the eldest tree"
+    }
+   ],
+   "spots": [
+    {
+     "i": 0,
+     "action": "gather_jade_ginseng",
+     "skill": "herbGathering",
+     "name": "Jade Ginseng",
+     "level": 18
+    },
+    {
+     "i": 1,
+     "action": "gather_purple_lingzhi",
+     "skill": "herbGathering",
+     "name": "Purple Cloud Lingzhi",
+     "level": 67
+    },
+    {
+     "i": 2,
+     "action": "cut_golden_silk_nanmu",
+     "skill": "woodcutting",
+     "name": "Golden-Silk Nanmu",
+     "level": 63
+    },
+    {
+     "i": 3,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 4,
+     "action": "gather_jade_ginseng",
+     "skill": "herbGathering",
+     "name": "Jade Ginseng",
+     "level": 18
+    },
+    {
+     "i": 5,
+     "action": "gather_nine_leaf_clover",
+     "skill": "herbGathering",
+     "name": "Nine-Leaf Spirit Clover",
+     "level": 71
+    },
+    {
+     "i": 6,
+     "action": "cut_golden_silk_nanmu",
+     "skill": "woodcutting",
+     "name": "Golden-Silk Nanmu",
+     "level": 63
+    },
+    {
+     "i": 7,
+     "action": "gather_thunderwood",
+     "skill": "herbGathering",
+     "name": "Thunderstruck Wood Bark",
+     "level": 40
+    },
+    {
+     "i": 8,
+     "action": "gather_jade_ginseng",
+     "skill": "herbGathering",
+     "name": "Jade Ginseng",
+     "level": 18
+    },
+    {
+     "i": 9,
+     "action": "gather_coiling_dragon_root",
+     "skill": "herbGathering",
+     "name": "Coiling Dragon Root",
+     "level": 79
+    },
+    {
+     "i": 10,
+     "action": "cut_golden_silk_nanmu",
+     "skill": "woodcutting",
+     "name": "Golden-Silk Nanmu",
+     "level": 63
+    },
+    {
+     "i": 11,
+     "action": "cut_dragon_blood_tree",
+     "skill": "woodcutting",
+     "name": "Dragon’s Blood Tree",
+     "level": 78
+    },
+    {
+     "i": 12,
+     "action": "gather_jade_ginseng",
+     "skill": "herbGathering",
+     "name": "Jade Ginseng",
+     "level": 18
+    },
+    {
+     "i": 13,
+     "action": "cut_iron_blood_cypress",
+     "skill": "woodcutting",
+     "name": "Iron-Blood Cypress",
+     "level": 68
+    },
+    {
+     "i": 14,
+     "action": "cut_golden_silk_nanmu",
+     "skill": "woodcutting",
+     "name": "Golden-Silk Nanmu",
+     "level": 63
+    },
+    {
+     "i": 15,
+     "action": "gather_purple_lingzhi",
+     "skill": "herbGathering",
+     "name": "Purple Cloud Lingzhi",
+     "level": 67
+    },
+    {
+     "i": 16,
+     "action": "gather_jade_ginseng",
+     "skill": "herbGathering",
+     "name": "Jade Ginseng",
+     "level": 18
+    },
+    {
+     "i": 17,
+     "action": "cut_ironwood",
+     "skill": "woodcutting",
+     "name": "Ironwood",
+     "level": 10
+    },
+    {
+     "i": 18,
+     "action": "cut_golden_silk_nanmu",
+     "skill": "woodcutting",
+     "name": "Golden-Silk Nanmu",
+     "level": 63
+    },
+    {
+     "i": 19,
+     "action": "gather_nine_leaf_clover",
+     "skill": "herbGathering",
+     "name": "Nine-Leaf Spirit Clover",
+     "level": 71
+    },
+    {
+     "i": 20,
+     "action": "gather_jade_ginseng",
+     "skill": "herbGathering",
+     "name": "Jade Ginseng",
+     "level": 18
+    },
+    {
+     "i": 21,
+     "action": "gather_thunderwood",
+     "skill": "herbGathering",
+     "name": "Thunderstruck Wood Bark",
+     "level": 40
+    },
+    {
+     "i": 22,
+     "action": "cut_golden_silk_nanmu",
+     "skill": "woodcutting",
+     "name": "Golden-Silk Nanmu",
+     "level": 63
+    },
+    {
+     "i": 23,
+     "action": "gather_coiling_dragon_root",
+     "skill": "herbGathering",
+     "name": "Coiling Dragon Root",
+     "level": 79
+    }
+   ]
+  }
+ ]
+}

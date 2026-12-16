@@ -158,7 +158,7 @@ namespace AscendantDao.EditorTools
                     var p = new Vector2(x + Rand(rnd, 0, T * 0.8f), z + Rand(rnd, 0, T * 0.8f)); double r = rnd.NextDouble(); if (p.x > x1 || p.y > z1) continue;
                     int k = Cell(p.x, p.y); if (road[k] < 2.6f || built[k] < 3.6f || water[k] < 2f || city(p)) continue;
                     float w = woodAt[k]; if (r > Mathf.Max(w * 0.8f, built[k] > 9f ? 0.016f : 0.005f)) continue;
-                    float s = SlopeAt(p), y = Hat(p.x, p.y); if (s > 0.92f || ByWild(p, 0.8f)) continue;
+                    float s = SlopeAt(p), y = Hat(p.x, p.y); if (s > 0.92f || ByWild(p, 0.8f) || Kept(p)) continue;
                     if (y < 95f && Perlin(p, 62f, 203f) > Grove) continue; // a bamboo grove
                     int kind = TreeFor(p, y, rnd, out hgt);
                     if (y < 80f && Perlin(p, 48f, 411f) > (water[k] < 60f ? 0.6f : 0.73f) && rnd.NextDouble() < 0.7) { kind = WK("blossom"); hgt = Rand(rnd, 5f, 7.5f); }
@@ -173,7 +173,7 @@ namespace AscendantDao.EditorTools
                     var p = new Vector2(x + Rand(rnd, 0, 1.5f), z + Rand(rnd, 0, 1.5f)); double r = rnd.NextDouble(); if (p.x > x1 || p.y > z1) continue;
                     float g = Perlin(p, 62f, 203f); if (g < Grove || r > 0.3f + (g - Grove) * 7f) continue;
                     int k = Cell(p.x, p.y); if (road[k] < 2.8f || built[k] < 3f || water[k] < 5f || city(p) || Mathf.Abs(Perlin(p, 21f, 733f) - 0.5f) < 0.045f) continue;
-                    float s = SlopeAt(p), y = Hat(p.x, p.y); if (y > 95f || s > 0.6f || ByWild(p, 0.5f)) continue;
+                    float s = SlopeAt(p), y = Hat(p.x, p.y); if (y > 95f || s > 0.6f || ByWild(p, 0.5f) || Kept(p)) continue;
                     AddTree(bamboo, p, y - 0.1f, Rand(rnd, 6f, 10f), rnd); groves++;
                 }
             // The wood's floor, the meadows, the banks and the scree.
@@ -188,7 +188,7 @@ namespace AscendantDao.EditorTools
                     if (s > 1.1f) continue; // a sheer face holds nothing
                     if (r < rocky * (clump > 0.5f ? 1.7f : 0.4f))
                     {
-                        if (q < 0.3 && road[k] > 3.5f && built[k] > 4f && !ByWild(p, 0.9f)) { bool m = q < 0.1 && bank > 0.2f; float h = Rand(rnd, 0.8f, 2.1f); AddTree(m ? moss : r3, p, y - 0.16f * h - 0.3f * s * h, h, rnd); }
+                        if (q < 0.3 && road[k] > 3.5f && built[k] > 4f && !ByWild(p, 0.9f) && !Kept(p)) { bool m = q < 0.1 && bank > 0.2f; float h = Rand(rnd, 0.8f, 2.1f); AddTree(m ? moss : r3, p, y - 0.16f * h - 0.3f * s * h, h, rnd); }
                         else AddWild(q < 0.65 ? r1 : r2, p, y - 0.06f, Rand(rnd, 0.25f, 0.7f), rnd);
                         stones++; continue;
                     }
@@ -258,16 +258,18 @@ namespace AscendantDao.EditorTools
             System.Func<Vector2, float, float, float, bool> put = (en, r, h, gap) =>
             {
                 var p = U(en); if (p.x < X0 + 20 || p.y < Z0 + 20 || p.x > X0 + FW - 20 || p.y > Z0 + FH - 20) return false;
-                int k = Cell(p.x, p.y); if (road[k] < r + 5f || built[k] < r + 7f || water[k] < r + 3f || city(p)) return false;
+                int k = Cell(p.x, p.y); if (road[k] < r + 5f || built[k] < r + 7f || water[k] < r + 3f || city(p) || Kept(p, r + 1f)) return false;
                 foreach (var s in spires) if (Vector2.Distance(new Vector2(s.at.x, s.at.z), p) < (s.r + r) * gap) return false;
                 float y = float.MaxValue; for (int a = 0; a < 8; a++) y = Mathf.Min(y, Hat(p.x + Mathf.Cos(a * 0.785f) * r * 0.8f, p.y + Mathf.Sin(a * 0.785f) * r * 0.8f));
                 var sp = new Spire { at = new Vector3(p.x, y - 1.5f, p.y), r = r, h = h + 1.5f, yaw = Rand(rnd, 0, 360), kind = rnd.Next(5) }; spires.Add(sp);
                 wildBy.Add(new Vector3(p.x, p.y, r * 1.1f), p, r * 1.1f + 1.5f);
                 return true;
             };
+            var seat = keptPlaces.Find(s => s.id == "seatSpires"); // the first group stands where its seat looks
             for (int t = 0; t < 4000 && hearts.Count < 9; t++)
             {
                 float a = Rand(rnd, Mathf.PI * 0.3f, Mathf.PI * 1.25f), m = Rand(rnd, 130f, 430f); var c = home + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * m; // east is 0, north a quarter turn
+                if (seat != null && hearts.Count == 0 && t < 14) c = -(seat.at + seat.front * (64f + t * 6f));
                 bool apart = true; foreach (var h in hearts) apart &= Vector2.Distance(h, c) > 85f;
                 if (!apart || !put(c, Rand(rnd, 9f, 13f), Rand(rnd, 46f, 68f), 1f)) continue;
                 hearts.Add(c); int want = rnd.Next(6, 11);

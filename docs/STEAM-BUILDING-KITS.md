@@ -466,6 +466,19 @@ under` (`CavernTour.cs`, with `-shots`) goes in and out of each in the packaged 
 reached, four of four in and out, about 1 ms a frame below (RX 9060 XT, High). "Make the rooms again" in the same menu
 remakes only rooms and caverns, in under a minute.
 
+## Kept places (`art/blender/steamkit/gathering.py`, `Assets/Editor/FoothillsSites.cs`, `FoothillsSitesFind.cs`, `Assets/Scripts/Game/Sites.cs`)
+
+Places reserved for what comes later: quiet seats, the region's 24 gathering spots, fishing banks, hunting grounds and their king's clearing, caches, clearings by the road, plots for a home of the player's own, and the workbenches that already stand. Nothing can be done at them yet.
+
+- What a region holds is the website's own data, written to `shared/world/world-sites.json` by `npm run sites` for all 16 regions. The builder reads it. It names the secrets, so it must never be copied into the game: `sync-shared.mjs` copies only `content`, `fixtures` and `layout`.
+- Each kind has a rule (`Grows`, `Seats`, `Banks`...): ginseng in the deep wood, lotus afloat by the shore, ore where the ground climbs, the oldest trees furthest from a road. "High" is the top twentieth of the ground one can stand on in that region, not a fixed height. Thousands of points are scored, and the best one that can be walked to is taken.
+- The way there is found on the roads' own search and checked for water, slope, walls and the thing itself. It is kept clear of trees but not painted. A seat's way has one `wayMark` stone where it leaves the road.
+- A seat has no road, yard or field within hearing (nobody's round comes within 25 m, the report says so otherwise), nothing hostile within 90 m, and is faced by what a seated eye sees furthest, over the trees. The first group of stone needles is stood in front of the seat that looks for them.
+- `gathering.py` models all 76 gathering actions of the 16 regions (`node_<action>`), the five kinds of cache, the seat, the fisher's stone, the rope on a marked tree and the stakes of a plot.
+- `Sites` in the main scene is the list for the game: id, kind, what is done there, where the thing is, where one stands and which way one faces. Ids are the website's where it has one and never change.
+
+Checks: "Check the lone places" walks every way there and back. `AscendantDao.exe -savecheck sites [-shots] [-only <part of an id>]` stands at every one in the packaged game.
+
 ## Test street (`Assets/Editor/KitStreet.cs`)
 
 - Unity menu: Ascendant Dao > World > Build the kit test street. It builds its own scene, separate from

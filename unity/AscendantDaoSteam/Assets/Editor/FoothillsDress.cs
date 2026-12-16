@@ -10,7 +10,7 @@ namespace AscendantDao.EditorTools
 {
     public static partial class FoothillsBuilder
     {
-        sealed class DressPick { public KitStreet.Variant v; public Vector3 at; public float yaw; }
+        sealed class DressPick { public KitStreet.Variant v; public Vector3 at; public float yaw, scale = 1f; }
         sealed class LanternString { public Vector3 a, b; public bool red; }
 
         static readonly List<DressPick> dress = new List<DressPick>();
@@ -253,7 +253,7 @@ namespace AscendantDao.EditorTools
             {
                 if (!InTile(new Vector2(d.at.x, d.at.z), a, b)) continue;
                 if (root == null) { root = new GameObject("Street props"); root.isStatic = true; }
-                var go = KitStreet.Place(root.transform, d.v, kitMat, d.at, d.yaw, false);
+                var go = KitStreet.Place(root.transform, d.v, kitMat, d.at, d.yaw, false); if (d.scale != 1f) go.transform.localScale *= d.scale;
                 if (!d.v.name.StartsWith("goods")) continue;
                 // Crates, barrels and jars: solid to everyone.
                 var mf = go.GetComponentInChildren<MeshFilter>(); if (mf == null) continue;
