@@ -422,6 +422,23 @@ Runs of the same thing differ by up to 0.5 ms, so the evening difference is nois
 
 Not done: the named places above; people don't use the stairs while you watch.
 
+### The city's great buildings (`cityhalls.py`, `cityrooms.py`)
+
+| Building | What is inside |
+| --- | --- |
+| Auction house (the market square) | benches before the rostrum, the lots on their pedestals, the clerk's counter; up the stair a gallery with eight boxes behind screens |
+| Cloud pagoda (Pagoda Ward) | five storeys, three to climb: incense and cushions, a ring for meditation with the monks' books, and at the top a tea table and a map |
+| Drum tower (over the market crossing) | a door in one pier's passage side, four flights round an open well, and the deck: the great drum, four lesser ones, the watch, and the whole market below |
+| The governor's great hall | the governor at the desk of office, officers in two lines, the records, the country on a table |
+| The outer and rear halls | the registry (petitioners, notices, clerks) and the archive |
+| Wayside shrines | open on every side, as the ward shrines are |
+
+They are shapes the kit already had: `great_hall` takes a `gallery`, `sect.library` takes a `tower` (storeys, wells, spire), and
+the kit's `Hall` furnishes them. A place that wants somebody says who by its `look` (`Looks` in `Household.cs`).
+
+Still shut in the city: five houses with no room for a way to their door.
+Checked 2026-12-16 in the packaged game: each in, up its stair and out, 0 wrong; the drum tower's stair up and down (`PlaceCheck`).
+
 ## Underground (`art/blender/steamkit/caverns.py`, `Assets/Scripts/Game/Underground.cs`)
 
 Four places in the Foothills go down into the hill. You walk into the dark, the screen fades for a third of a second, and you

@@ -231,7 +231,7 @@ namespace AscendantDao.EditorTools
             foreach (var k in kitPicks)
             {
                 if (!InKitArea(k.f.c) || k.model == null || k.f.model == null) continue;
-                string m = k.f.model, who = m.Contains("auction") ? "auctioneer" : m.Contains("tea") ? (OpenOf(k) != null ? "host" : "teaMaster") : m.Contains("inn") || m.Contains("restaurant") || m.Contains("wine") ? "host" : null;
+                string m = k.f.model, who = m.Contains("tea") ? (OpenOf(k) != null ? "host" : "teaMaster") : m.Contains("inn") || m.Contains("restaurant") || m.Contains("wine") ? "host" : null;
                 if (who == null) continue;
                 var n = FwdOf(k.yaw); var side = new Vector2(n.y, -n.x);
                 float reach = Mathf.Max(k.f.d, k.local.size.z * k.sx) * 0.5f + 0.9f;
@@ -249,6 +249,7 @@ namespace AscendantDao.EditorTools
                 foreach (var d in new[] { new Vector2(1, 0), new Vector2(-1, 0), new Vector2(0, 1), new Vector2(0, -1) })
                     foreach (float s in new[] { -1f, 1f })
                         AddPerson("guard", Crowd.Act.Guard, rnd, YawOfDir(d), 0, 0, false, OnGround(f.c + d * (f.w * 0.5f + 0.9f) + new Vector2(-d.y, d.x) * s * 3.8f));
+                foreach (float s in new[] { -1f, 1f }) AddPerson("guard", Crowd.Act.Guard, rnd, YawOfDir(new Vector2(0, s)), 0, 0, false, new Vector3(f.c.x + s * 2.4f, f.y + f.height, f.c.y + s * 8.2f)); // and the watch by the drum
             }
             // Two inside and two outside each city gate, at the road's edge.
             foreach (var r in roads)

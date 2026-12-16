@@ -561,10 +561,59 @@ def shop(spec, lod=0):
 
 # -- the drum tower's gateway -----------------------------------------------------------------------
 
+SHAFT = (4.0, 9.4)  # the stair's room in the gateway's far right pier, along x and y alike
+FLIGHT = 1.3  # how wide its four flights are
+HATCH = (5.3, 7.4, 9.4, 9.4)  # where it comes out on the deck: x, y to x, y
+WAY_UP = (8.05, 9.25, 2.4)  # its doorway off the passage: along y, and its head over the floor
+
+
+def without(lo, hi, hole):
+    """A box less an upright shaft through it (x0, y0, x1, y1): what is left, in up to four boxes."""
+    (x0, y0, z0), (x1, y1, z1) = lo, hi
+    a, b, c, d = hole
+    parts = (((x0, y0), (x1, b)), ((x0, d), (x1, y1)), ((x0, b), (a, d)), ((c, b), (x1, d)))
+    return [((*p, z0), (*q, z1)) for p, q in parts if q[0] - p[0] > 0.01 and q[1] - p[1] > 0.01]
+
+
+def pier_stair(m, wood, stone, z0, z1, lod):
+    """Four flights round an open well, from the doorway's corner back to the corner over it. Returns what stops you:
+    a slope to each flight, its landings and the rails round the well."""
+    a, b = SHAFT
+    c, d, rise, n = a + FLIGHT, b - FLIGHT, (z1 - z0) / 4, 12
+    #        the flight's floor (x0, x1, y0, y1), which way it climbs, and the landing it ends at
+    flights = (((a, c, c, d), 'ramp-', (a, a)), ((c, d, a, c), 'rampx', (d, a)), ((d, b, c, d), 'ramp', (d, d)), ((c, d, d, b), 'rampx-', None))
+    cols = []
+    for k, ((x0, x1, y0, y1), way, end) in enumerate(flights):
+        lo, hi, along_x, back = z0 + k * rise, z0 + (k + 1) * rise, way.startswith('rampx'), way[-1] == '-'
+        cols.append(((x0, y0, lo), (x1, y1, hi), way))
+        p0, p1 = (x0, x1) if along_x else (y0, y1)
+        run = (p1 - p0) / n
+        for i in range(n if lod == 0 else 0):
+            at = p1 - (i + 1) * run if back else p0 + i * run
+            z = lo + (i + 1) * rise / n
+            m.box(*(((at, y0, z - 0.2), (at + run + 0.005, y1, z)) if along_x else ((x0, at, z - 0.2), (x1, at + run + 0.005, z))), stone)
+        if end:
+            lo_, hi_ = (*end, hi - 0.22), (end[0] + FLIGHT, end[1] + FLIGHT, hi)
+            cols.append((lo_, hi_))
+            m.box(lo_, hi_, stone)
+        # The rail on the well's side: a post at either end and a hand rail up the slope between.
+        edge = {'ramp-': c, 'ramp': d, 'rampx': c, 'rampx-': d}[way]
+        low, high = (p1, p0) if back else (p0, p1)
+        P_, Q = ((low, edge), (high, edge)) if along_x else ((edge, low), (edge, high))
+        if lod == 0:
+            for (x, y), z in ((P_, lo), (Q, hi)):
+                m.box((x - 0.05, y - 0.05, z - 0.2), (x + 0.05, y + 0.05, z + 1.0), wood['Z'])
+            for up in (0.5, 0.92):
+                m.strut((*P_, lo + up), (*Q, hi + up), 0.07, 0.07, wood['X'])
+        cols.append(((min(P_[0], Q[0]) - 0.05, min(P_[1], Q[1]) - 0.05, lo), (max(P_[0], Q[0]) + 0.05, max(P_[1], Q[1]) + 0.05, hi + 0.95)))
+    return cols
+
+
 def gate_base(spec, lod=0):
     """The stone gateway the market's drum tower stands on: four piers on a plinth, arched passages crossing
     under it both ways, a deck at 8.6 m (where Unity stands the tower), a cornice and a crenellated parapet.
-    `w` is its square side; the arches are 6 m wide, springing at 2.4 m, 5.4 m at the crown."""
+    `w` is its square side; the arches are 6 m wide, springing at 2.4 m, 5.4 m at the crown. One pier is hollow: a stair
+    climbs round it from a doorway off the passage to the deck."""
     w = spec['w']
     look = Look(1)
     stone = P.stone(0.9, 0.34, hexcol='#8f8b80')
@@ -577,13 +626,14 @@ def gate_base(spec, lod=0):
     slab0 = crown + 0.2
     # The plinth, a step proud of the walls, and the four piers.
     m.box((-h - 0.3, -h - 0.3, 0), (h + 0.3, h + 0.3, 0.45), dark, skip=('bottom',))
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            xa, xb = sorted((sx * span, sx * h))
-            ya, yb = sorted((sy * span, sy * h))
-            m.box((xa, ya, 0.45), (xb, yb, slab0), stone, skip=('bottom',))
-    # The mass over the passages, to the deck.
-    m.box((-h, -h, slab0), (h, h, deck - 0.25), stone)
+    (ya_, yb_, head), shaft = WAY_UP, (SHAFT[0], SHAFT[0], SHAFT[1], SHAFT[1])
+    solid = [((min(sx * span, sx * h), min(sy * span, sy * h), 0.45), (max(sx * span, sx * h), max(sy * span, sy * h), slab0)) for sx, sy in ((-1, -1), (-1, 1), (1, -1))]
+    solid += without((SHAFT[0], span, 0.45), (h, h, slab0), shaft)
+    solid += [((span, span, 0.45), (SHAFT[0], ya_, slab0)), ((span, yb_, 0.45), (SHAFT[0], h, slab0)), ((span, ya_, 0.45 + head), (SHAFT[0], yb_, slab0))]
+    solid += without((-h, -h, slab0), (h, h, deck - 0.25), shaft)  # the mass over the passages, to the deck
+    for lo, hi in solid:
+        m.box(lo, hi, stone, skip=('bottom',) if lo[2] < 0.5 else ())
+    cols = [((-h - 0.3, -h - 0.3, 0), (h + 0.3, h + 0.3, 0.45)), *solid]
     if lod < 2:
         # An arch through each way: the stone between the arch and the mass above, and the vault's underside.
         n = 10 if lod == 0 else 5
@@ -617,8 +667,15 @@ def gate_base(spec, lod=0):
                         R = kit.rot_z(turn) @ Matrix.Translation((cx, y, cz)) @ Matrix.Rotation(-ang, 4, 'Y')
                         m.box((-ln / 2 - 0.02, -0.1, -0.45), (ln / 2 + 0.02, 0.1, 0), dark, M=R)  # local -z is outward from the opening
     # The cornice, then the parapet with its crenels round the deck.
-    m.box((-h - 0.3, -h - 0.3, deck - 0.25), (h + 0.3, h + 0.3, deck), dark)
+    top = without((-h - 0.3, -h - 0.3, deck - 0.25), (h + 0.3, h + 0.3, deck), HATCH)
+    for lo, hi in top:
+        m.box(lo, hi, dark)
+    for lo, hi in without((-h + 0.2, -h + 0.2, deck), (h - 0.2, h - 0.2, deck + 0.012), HATCH):  # its paving
+        m.box(lo, hi, P.stone(1.0, 0.5, hexcol='#8e877a'), skip=('bottom',))
+    cols += top + pier_stair(m, look.frame, dark, 0.45, deck, lod)
     t = 0.5
+    for lo, hi in (((-h - 0.3, -h - 0.3), (h + 0.3, -h + 0.2)), ((-h - 0.3, h - 0.2), (h + 0.3, h + 0.3)), ((-h - 0.3, -h), (-h + 0.2, h)), ((h - 0.2, -h), (h + 0.3, h))):
+        cols.append(((*lo, deck), (*hi, deck + 1.25)))
     for turn in (0, 90, 180, 270):
         M = kit.rot_z(turn)
         m.box((-h - 0.3, -h - 0.3, deck), (h + 0.3, -h - 0.3 + t, deck + 0.6), stone, M=M)
@@ -630,7 +687,22 @@ def gate_base(spec, lod=0):
     if lod == 0:
         # A name board over the south arch, the side the avenue comes from.
         P.panel(m, look.sign, (0, -h - 0.12, slab0 + 1.2), 3.4, 1.0)
-    sockets = {'doors': [], 'storeys': [0], 'bays': [1, 1], 'roofTop': deck, 'deck': deck}
+        # The doorway's frame, its leaf folded back against the passage wall, a lantern by it and one down the well.
+        for y in (ya_, yb_):
+            m.box((span - 0.06, y - 0.09, 0.45), (span + 0.3, y + 0.09, 0.45 + head), look.frame['Z'], skip=('bottom',))
+        m.box((span - 0.08, ya_ - 0.2, 0.45 + head), (span + 0.3, yb_ + 0.2, 0.65 + head), look.frame['Y'])
+        m.box((span - 0.07, ya_ - 1.25, 0.5), (span - 0.01, ya_ - 0.12, 0.4 + head), look.wood['Z'])
+        P.lantern(m, (span - 0.3, yb_ + 0.35, 0.45 + head), r=0.2, paper=LANTERN_RED)
+        mid = (SHAFT[0] + SHAFT[1]) / 2
+        P.pole(m, (mid, mid, 4.4), (mid, mid, deck - 0.2), 0.015, look.frame['Z'], n=5)
+        m.box((SHAFT[0], mid - 0.08, deck - 0.45), (SHAFT[1], mid + 0.08, deck - 0.25), look.frame['X'])
+        P.lantern(m, (mid, mid, 4.4), r=0.34, paper=LANTERN_RED)
+        # The rail round the hatch, open where the last flight comes up.
+        (xa, ya, xb, yb) = HATCH
+        for p, q in (((xa, ya), (xb, ya)), ((xa, ya), (xa, SHAFT[1] - FLIGHT))):
+            P.railing(m, p, q, deck, look.frame, height=0.95, posts=2)
+            cols.append(((p[0] - 0.06, p[1] - 0.06, deck), (q[0] + 0.06, q[1] + 0.06, deck + 1.0)))
+    sockets = {'doors': [], 'storeys': [0], 'bays': [1, 1], 'roofTop': deck, 'deck': deck, 'cols': cols}
     return m, sockets
 
 

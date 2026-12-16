@@ -23,6 +23,8 @@ namespace AscendantDao.EditorTools
             placeWays.Add(name + "|" + string.Join(";", System.Array.ConvertAll(pts, p => p.x.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + "," + p.y.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))));
         }
 
+        static Vector2 V2(float x, float z) { return new Vector2(x, z); }
+
         static Place Put(string id, string name, Foot f, Vector2 front)
         {
             if (f == null) { report.Add("    no room for " + name); return null; }
@@ -152,6 +154,9 @@ namespace AscendantDao.EditorTools
             foreach (var id in new[] { "soulValley", "blackwind" }) Bandits(id, rnd);
             Ferry(rnd);
             Banks(); ClearDecks();
+            // And up the drum tower: in at the door off its passage, round the four flights, and out by the drum.
+            var drum = feet.Find(o => o.model == "kit:drumTowerBase");
+            if (drum != null) Walked("the drum tower's stair", System.Array.ConvertAll(new[] { V2(0, 0), V2(-2, -8.6f), V2(-4.65f, -8.65f), V2(-4.65f, -4.65f), V2(-8.75f, -4.65f), V2(-8.75f, -8.75f), V2(-4.65f, -8.75f), V2(-4.6f, -7), V2(0, -7.6f), V2(0, -4) }, p => drum.c + p));
             System.IO.File.WriteAllLines("../out/place-ways.txt", placeWays);
         }
 

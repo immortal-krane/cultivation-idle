@@ -15,6 +15,7 @@ import math
 
 from mathutils import Matrix
 
+import cityrooms
 import country
 import halls
 import kit
@@ -499,7 +500,7 @@ def leaf(spec, lod=0):
 
 
 def inside(spec, lod=0):
-    r = {'tea': tea_room, 'inn': lodging.inn_room, 'sect': sectrooms.room}.get(spec['room'], room)(spec)
+    r = {'tea': tea_room, 'inn': lodging.inn_room, 'sect': sectrooms.room, 'city': lambda s: sectrooms.room(s, cityrooms.PLANS)}.get(spec['room'], room)(spec)
     boxes = [dict(zip(('x0', 'y0', 'z0', 'x1', 'y1', 'z1'), c)) for c in r.cols]
     use = spec.get('plan') or (spec.get('household') if spec.get('household') in ('guard', 'hall', 'office') else '')  # what the building is for, where that is not a home or a shop
     return r.m, {'boxes': boxes, 'spots': r.spots, 'lights': r.lights, 'use': use}
@@ -544,7 +545,7 @@ def variants():
         of = dict(stairs, open=True, roof=roof)
         out.append((kind, name + 'Open', w, d, storeys, wealth, dict(of, base=name)))
         out += [('room', f'{name}Room{i}', w, d, storeys, wealth, dict(h, kind=kind, room='kit', base=name, of=of)) for i, h in enumerate(inside_)]
-    return out + sectrooms.variants() + [
+    return out + sectrooms.variants() + sectrooms.variants(cityrooms.OPEN, 'city') + [
         ('tea', 'teahouseOpen', 14.0, 12.0, 2, 1, {'open': True}),
         ('room', 'teahouseRoom0', 14.0, 12.0, 2, 1, {'room': 'tea'}),
         ('tea', 'innOpen', 11.9, 5.2, 2, 1, {'open': True, 'house': 'inn'}),

@@ -110,7 +110,7 @@ namespace AscendantDao.EditorTools
                 int c; kept[at].TryGetValue(name, out c); kept[at][name] = c + 1;
             }
             foreach (var kv in towns) { var not = new System.Text.StringBuilder(); foreach (var o in kept[kv.Key]) not.Append(" " + o.Key + " " + o.Value); report.Add("  insides: " + kv.Key + ": " + kv.Value[0] + " of " + kv.Value[1] + " buildings can be gone into" + (not.Length > 0 ? "; scenery:" + not : "")); }
-            int halls = 0, open = 0; foreach (var p in kitPicks) if (p.f.use != null) { halls++; if (OpenOf(p) != null) open++; }
+            int halls = 0, open = 0; foreach (var p in kitPicks) if (p.f.use != null && InSect(p.f.c)) { halls++; if (OpenOf(p) != null) open++; }
             report.Add("  insides: the sect: " + open + " of " + halls + " halls, dormitories and towers can be gone into");
             report.Add("  insides: " + roomsOf.Count + " kinds of building have rooms; in Cloudrest " + will + " of " + all + " buildings can be gone into");
         }

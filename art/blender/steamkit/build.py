@@ -59,7 +59,7 @@ VARIANTS = [
     *[('stall', n, w, d, 1, wl, x) for n, w, d, wl, x in market.STALLS],  # one trade each (market.py)
     # the gatehouses of courtyard homes, in the gap of the compound wall
     ('gate', 'compoundGate', 4.4, 4.0, 1, 1, None), ('gate', 'compoundGateRich', 4.4, 4.0, 1, 2, None),
-    # the drum tower's stone gateway (Unity stands the market tower on its deck)
+    # the drum tower's stone gateway (Unity stands the drum tower on its deck)
     ('base', 'drumTowerBase', 20.0, 20.0, 1, 1, None),
     # street props (kits.PROPS), one near model each: Unity places them along the streets (FoothillsDress.cs)
     ('prop', 'postLanternRed', 0.3, 0.9, 1, 1, {'prop': 'postLantern'}),
@@ -244,14 +244,16 @@ for o in near_objs:
 
 
 def col_box(name, lo, hi, ramp=None):
-    """A box to bump into; `ramp`: a slope instead, up from its low y (`rampx`: x) to its high (Unity makes it its own shape by the name)."""
+    """A box to bump into; `ramp`: a slope instead, up from its low y (`rampx`: x) to its high, with a `-` the other way (Unity makes it its own shape by the name)."""
     name += '_RAMP' if ramp else ''
     me = bpy.data.meshes.new(name)
     x0, y0, z0 = lo
     x1, y1, z1 = hi
     v = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
     if ramp:
-        me.from_pydata([v[0], v[3], v[2], v[1], v[5], v[6]] if ramp == 'rampx' else [*v[:4], v[7], v[6]], [], [(0, 3, 2, 1), (0, 1, 5, 4), (2, 3, 4, 5), (0, 4, 3), (1, 2, 5)])
+        if ramp[-1] == '-':
+            v = [(x, y0 + y1 - y, z) if ramp == 'ramp-' else (x0 + x1 - x, y, z) for x, y, z in v]
+        me.from_pydata([v[0], v[3], v[2], v[1], v[5], v[6]] if ramp.startswith('rampx') else [*v[:4], v[7], v[6]], [], [(0, 3, 2, 1), (0, 1, 5, 4), (2, 3, 4, 5), (0, 4, 3), (1, 2, 5)])
     else:
         me.from_pydata(v, [], [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
     o = bpy.data.objects.new(name, me)
@@ -289,7 +291,7 @@ for kind, spec, objs, sockets, tris in built:
                 [col_box('COL_0', (-w * 0.46, -d * 0.36, 0), (w * 0.46, d * 0.36, 0.6))] if p == 'pond' else
                 [col_box('COL_0', (-0.5, -0.5, 0), (0.5, 0.5, 0.8))] if p == 'stoneTable' else
                 [col_box('COL_0', (-0.85, -0.22, 0), (0.85, 0.22, 0.5))] if p == 'stoneBench' else [])
-    elif kind == 'land':  # each recipe lists its own boxes
+    elif kind in ('land', 'base'):  # each recipe lists its own boxes
         cols = [col_box(f'COL_{i}', *c) for i, c in enumerate(sockets.pop('cols'))]
     elif kind == 'tea':
         cols = [col_box(f'COL_{i}', *c) for i, c in enumerate(sockets.pop('cols'))]
@@ -306,15 +308,6 @@ for kind, spec, objs, sockets, tris in built:
         cols = [col_box(f'COL_{i}', (min(sx * w / 2, sx * (w / 2 - 0.3)), -d / 2, 0), (max(sx * w / 2, sx * (w / 2 - 0.3)), d / 2, top))
                 for i, sx in enumerate((-1, 1))]
         cols += [col_box(f'COL_{2 + i}', (min(sx * 0.9, sx * w / 2), -0.25, 0), (max(sx * 0.9, sx * w / 2), 0.05, top)) for i, sx in enumerate((-1, 1))]
-    elif kind == 'base':  # the passages stay open: four piers, the mass over them and the parapet
-        h, top = w / 2, sockets['deck']
-        cols = [col_box(f'COL_{i}', (min(sx * 3, sx * h), min(sy * 3, sy * h), 0), (max(sx * 3, sx * h), max(sy * 3, sy * h), 5.6))
-                for i, (sx, sy) in enumerate(((-1, -1), (-1, 1), (1, -1), (1, 1)))]
-        cols.append(col_box('COL_4', (-h, -h, 5.6), (h, h, top)))
-        cols += [col_box(f'COL_{5 + i}', lo, hi) for i, (lo, hi) in enumerate((((-h - 0.3, -h - 0.3, top), (h + 0.3, -h + 0.2, top + 1.25)),
-                                                                            ((-h - 0.3, h - 0.2, top), (h + 0.3, h + 0.3, top + 1.25)),
-                                                                            ((-h - 0.3, -h, top), (-h + 0.2, h, top + 1.25)),
-                                                                            ((h - 0.2, -h, top), (h + 0.3, h, top + 1.25))))]
     else:
         ph = kits.PLINTH[spec['wealth']] * (0.7 if kind == 'shop' else 1)
         top = ph + spec['storeys'] * kits.STOREY

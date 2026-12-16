@@ -61,15 +61,14 @@ namespace AscendantDao.EditorTools
                     if (mp != null) { kitPicks.Add(mp); kitted.Add(f); int u0; used.TryGetValue(f.model, out u0); used[f.model] = u0 + 1; }
                     continue;
                 }
-                // The city's landmarks that have a model of their own: gateway arches, wayside shrines, and the pagoda (one model for all its storeys).
+                // The city's landmarks that have a model of their own: gateway arches and wayside shrines.
                 if (all && InCity(f.c) && (f.cat == "cultivation" || f.cat == "shrine"))
                 {
                     float thin = Mathf.Min(f.w, f.d), wide = Mathf.Max(f.w, f.d); string own = null;
                     if (thin <= 2.5f && wide >= 4.5f && f.height > 4f) own = "memorialArch";
-                    else if (f.cat == "shrine" && f.lift <= 0.01f && f.height > 3f) own = "shrine";
-                    else if (f.cat == "cultivation" && f.lift > 0.01f && Mathf.Abs(f.w - f.d) < 0.1f && f.height < 4f) own = wide > 9.5f ? "greatPagoda" : "";
-                    if (own == "") { kitted.Add(f); continue; } // an upper storey
-                    var lm = own != null ? ModelFit(f, own) : null;
+                    else if (f.cat == "shrine" && f.lift <= 0.01f && f.height > 3f) own = "waysideShrine";
+                    float along, back; var small = vars.Find(v => v.name == own);
+                    var lm = own == null ? null : small != null ? NamedPick(Named(f, own, U(Front(f, out along, out back))), small) : ModelFit(f, own);
                     if (lm != null) { seen++; kitPicks.Add(lm); kitted.Add(f); int ul; used.TryGetValue(own, out ul); used[own] = ul + 1; continue; }
                 }
                 bool hall = f.cat == "cultivation" && f.height >= 4f && Mathf.Min(f.w, f.d) >= 4f || f.cat == "government" && terraced.Contains(f) || f.cat == "government" && f.height >= 5f && f.height <= 7f;
@@ -348,8 +347,7 @@ namespace AscendantDao.EditorTools
             if (rs.Length == 0) return null;
             var bb = rs[0].bounds; foreach (var r in rs) bb.Encapsulate(r.bounds);
             float W, D; Vector2 n;
-            if (name == "marketTower") { W = f.w; D = f.d; n = new Vector2(Mathf.Sin(f.yaw * Mathf.Deg2Rad), Mathf.Cos(f.yaw * Mathf.Deg2Rad)); } // astride the crossing: any side will do
-            else if (name == "memorialArch")
+            if (name == "memorialArch")
             {
                 float yr = f.yaw * Mathf.Deg2Rad; bool byW = f.w >= f.d; W = byW ? f.w : f.d; D = 99f; // it spans the long side
                 n = byW ? new Vector2(Mathf.Cos(yr), -Mathf.Sin(yr)) : new Vector2(Mathf.Sin(yr), Mathf.Cos(yr));

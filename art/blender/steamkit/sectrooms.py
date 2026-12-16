@@ -44,6 +44,26 @@ class Hall:
         for x, y in spots:
             lamp(self.r, x, y, self.top - 0.2, reach=reach, paper=paper)
 
+    def climb(self, wells):
+        """A tower's floors (sect.library) with its stairs between them: `wells` as the building has them."""
+        r, frames = self.r, self.sockets['frames']
+        wells = [sect.well_frame(w) for w in wells]
+        for k, (z, hx, hy, top) in enumerate(frames):
+            x, y = hx - 0.26, hy - 0.26
+            if k == 0:
+                R.floor(r, -x, x, -y, y, z)
+            else:
+                for lo, hi in lodging.along_x(R.floor_cols(-y, y, -x, x, z, z, wells[k - 1])):
+                    if hi[0] - lo[0] > 0.1 and hi[1] - lo[1] > 0.1:
+                        R.floor(r, lo[0], hi[0], lo[1], hi[1], z)
+            if k == len(wells):
+                R.ceiling(r, -x, x, -y, y, top - 0.34)
+            else:
+                with lodging.Turned(r.m):
+                    R.stair(r, wells[k], z, frames[k + 1][0])
+                for lo, hi in lodging.along_x(R.floor_cols(-y, y, -x, x, top - 0.33, top - 0.3, wells[k])):  # boards under the timbers overhead
+                    r.m.box(lo, hi, mat('planked7d6145_0.34'), skip=('top',))
+
     def who(self, look):
         """Who takes the place just made ('' nobody: it is there for you)."""
         if look:
@@ -389,23 +409,7 @@ def dorm(h):
 def scriptures(h):
     """Three floors of books: the librarian and the copyists below, the manuals above, and at the top one quiet table."""
     r, frames = h.r, h.sockets['frames']
-    wells = [sect.well_frame(w) for w in sect.TOWER_WELLS]
-    for k, (z, hx, hy, top) in enumerate(frames):
-        x, y = hx - 0.26, hy - 0.26
-        if k == 0:
-            R.floor(r, -x, x, -y, y, z)
-        else:
-            for lo, hi in lodging.along_x(R.floor_cols(-y, y, -x, x, z, z, wells[k - 1])):
-                if hi[0] - lo[0] > 0.1 and hi[1] - lo[1] > 0.1:
-                    R.floor(r, lo[0], hi[0], lo[1], hi[1], z)
-        if k == 2:
-            R.ceiling(r, -x, x, -y, y, top - 0.34)
-        else:
-            with lodging.Turned(r.m):
-                R.stair(r, wells[k], z, frames[k + 1][0])
-            for lo, hi in lodging.along_x(R.floor_cols(-y, y, -x, x, top - 0.33, top - 0.3, wells[k])):  # boards under the timbers overhead
-                r.m.box(lo, hi, mat('planked7d6145_0.34'), skip=('top',))
-
+    h.climb(sect.TOWER_WELLS)
     z, hx, hy, top = frames[0]
     x, y = hx - 0.26, hy - 0.26
     for s in (-1, 1):
@@ -471,18 +475,18 @@ OPEN = [
 ]
 
 
-def variants():
+def variants(open_=OPEN, room='sect'):
     sizes, out = {n: (w, d, x) for n, w, d, x in L.LANDMARKS}, []
-    for name, plans in OPEN:
+    for name, plans in open_:
         w, d, x = sizes[name]
-        floors = 3 if name.startswith('scripture') else 1
+        floors = x.get('floors', 1)
         out.append(('land', name + 'Open', w, d, floors, 2, dict(x, open=True, base=name)))
-        out += [('room', f'{name}Room{i}', w, d, floors, 2, {'room': 'sect', 'plan': p, 'base': name}) for i, p in enumerate(plans)]
+        out += [('room', f'{name}Room{i}', w, d, floors, 2, {'room': room, 'plan': p, 'base': name}) for i, p in enumerate(plans)]
     return out
 
 
-def room(spec):
+def room(spec, plans=PLANS):
     h = Hall(spec)
-    PLANS[spec['plan']](h)
+    plans[spec['plan']](h)
     spec['levels'] = [(z, z + 3.2) for z in h.sockets['storeys']]  # build.py's pictures cut it open at these
     return h.r

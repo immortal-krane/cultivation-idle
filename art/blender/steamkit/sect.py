@@ -103,6 +103,7 @@ def dorm(spec, lod=0):
     return L._out(m, cols, ridge, **(dict(L._inside((hx, (y1 - y0) / 2), z, top, way_in, [z], m.windows, cy), bays=[n, 1]) if opens else {}))
 
 
+SCRIPTURE = {'inset': (1.9, 1.7), 'heights': (4.0, 3.2, 3.0), 'shrink': (0.9, 0.8), 'bays': (5, 4), 'stair': 4.0}
 TOWER_WELLS = ((3.04, 4.24, -3.7, 1.8), (-3.44, -2.24, -1.9, 2.8))  # its two stairs, climbing to +x along the back and then the front: y0, y1, x0, x1
 
 
@@ -112,31 +113,46 @@ def well_frame(well):
     return -y1, -y0, x0, x1
 
 
+def _spire(m, z, lod):
+    """A pagoda's gilt mast and its nine rings."""
+    gilt, n, step = P.flat(P.BRASS, name='kitGilt'), 9 if lod == 0 else 5, 0.3 if lod == 0 else 0.6
+    m.lathe([(0, z - 0.2), (0.42, z - 0.2), (0.36, z + 0.15), (0.12, z + 0.4), (0.09, z + 3.4), (0.2, z + 3.6), (0, z + 4.0)], gilt, n=10)
+    for k in range(n):
+        zr, r = z + 0.6 + k * step, 0.42 - 0.1 * k * step
+        m.lathe([(0.08, zr), (r, zr), (r, zr + 0.09), (0.08, zr + 0.09)], gilt, n=12)
+
+
 def library(spec, lod=0):
-    """The scripture tower: three storeys of lattice, each under its own eaves and behind its own balcony. `open`: a real
-    doorway, and the stairs' openings in its two upper floors."""
+    """A tower of lattice storeys, each under its own eaves and behind its own balcony: the scripture tower, or the one
+    `tower` describes (how far its walls stand in from the terrace, each storey's height, how much smaller the next is).
+    `open`: a real doorway, and an opening in the floor over each of its stairs; storeys past the last stair stay shut."""
+    shape = spec.get('tower') or dict(SCRIPTURE, wells=TOWER_WELLS)
+    wells, heights, last = shape['wells'], shape['heights'], len(shape['heights']) - 1
     S, look, m, cols = L.Stones(), L._look(TILES[spec['tile']]), kit.Model(L._name(spec, lod)), []
     w, d, z = spec['w'], spec['d'], 1.1
     L._terrace(m, S, w, d, z, cols, lod)
-    L._stair(m, S, 0, -d / 2, 4.0, z, lod, cols)
-    hx, hy, base = w / 2 - 1.9, d / 2 - 1.7, z
+    L._stair(m, S, 0, -d / 2, shape['stair'], z, lod, cols)
+    hx, hy, base = w / 2 - shape['inset'][0], d / 2 - shape['inset'][1], z
     foot = (hx, hy)
     opens, storeys, walls = spec.get('open') and lod < 2, [], []
     m.windows = [] if opens else None
-    for s, h in enumerate((4.0, 3.2, 3.0)):
-        storeys.append((z, hx, hy, z + h))
+    for s, h in enumerate(heights):
+        climb = opens and s < len(wells)
+        if s <= len(wells):
+            storeys.append((z, hx, hy, z + h))
         if lod == 2:
             m.box((-hx, -hy, z), (hx, hy, z + h), look.wall, skip=('bottom',))
         else:
-            xs, ys = L._storey(m, look, S, (0, 0), (hx, hy), 5, 4 - s, z, h, lod, door='F' if s == 0 else None, r=0.2 - 0.02 * s, win=(0.76, 0.52), hollow=walls if opens else None)
+            xs, ys = L._storey(m, look, S, (0, 0), (hx, hy), shape['bays'][0], max(2, shape['bays'][1] - (s if last == 2 else 0)), z, h, lod, door='F' if s == 0 else None,
+                               r=0.2 - 0.02 * s, win=(0.76, 0.52), hollow=walls if opens and s <= len(wells) else None)
             L._eaves(m, look, xs, ys, z + h - 0.3, lod, n=2, reach=0.55)
-        if s == 2:
-            top = L._hip(m, look, (0, 0), (hx, hy), z + h, 1.4, 3.0, lod, lift=0.55, horn=1.6, pearl=True)
+        if s == last:
+            top = L._hip(m, look, (0, 0), (hx, hy), z + h, 1.4, 3.0, lod, lift=0.55, horn=1.6, pearl=not shape.get('spire'))
         else:
-            bx, by = hx - 0.9, hy - 0.8
-            zz = L._hip(m, look, (0, 0), (hx, hy), z + h, 1.2, 1.0, lod, top=(bx + 0.25, by + 0.25), lift=0.4, horn=1.2, plate=not opens)
-            if opens:  # the timbers between two storeys, with the stair's opening through them
-                well = well_frame(TOWER_WELLS[s])
+            bx, by = hx - shape['shrink'][0], hy - shape['shrink'][1]
+            zz = L._hip(m, look, (0, 0), (hx, hy), z + h, 1.2, 1.0, lod, top=(bx + 0.25, by + 0.25), lift=0.4, horn=1.2, plate=not climb)
+            if climb:  # the timbers between two storeys, with the stair's opening through them
+                well = well_frame(wells[s])
                 for e, (gx, gy, za, zb) in enumerate(((hx + 0.06, hy + 0.06, z + h - 0.3, z + h + 0.02), (bx, by, z + h + 0.02, zz + 0.16))):
                     part = lodging.along_x(rooms.floor_cols(-gy, gy, -gx, gx, za, zb, well))
                     walls += part
@@ -146,16 +162,18 @@ def library(spec, lod=0):
             else:
                 m.box((-bx, -by, zz - 0.7), (bx, by, zz + 0.1), look.frame['X'], skip=('bottom',))
             if lod < 2:
-                L._balcony(m, look, (0, 0), (bx, by), zz + 0.16, lod, out=0.65, deck=not opens)
+                L._balcony(m, look, (0, 0), (bx, by), zz + 0.16, lod, out=0.65, deck=not climb)
             z, hx, hy = zz + 0.16, bx, by
+    if shape.get('spire') and lod < 2:
+        _spire(m, top, lod)
     if lod == 0:
         P.panel(m, look.sign, (0, -foot[1] - 0.22, base + 3.3), 2.6, 0.8, depth=0.12)
         for x in (-2.7, 2.7):
             P.lantern(m, (x, -foot[1] - 0.6, base + 3.5), r=0.32, paper=kits.LANTERN_RED)
-        cols += [*walls, ((-hx, -hy, storeys[2][3] - 0.3), (hx, hy, storeys[2][3]))] if opens else [((-foot[0], -foot[1], base), (foot[0], foot[1], top - 3))]
+        cols += [*walls, ((-hx, -hy, storeys[-1][3] - 0.3), (hx, hy, top - 3))] if opens else [((-foot[0], -foot[1], base), (foot[0], foot[1], top - 3))]
     if not opens:
         return L._out(m, cols, top)
-    inside = L._inside((foot[0] - 0.06, foot[1] - 0.06), base, storeys[2][3], (0.0, 1.9, 2.5), [s[0] for s in storeys], m.windows)
+    inside = L._inside((foot[0] - 0.06, foot[1] - 0.06), base, storeys[-1][3], (0.0, 1.9, 2.5), [s[0] for s in storeys], m.windows)
     return L._out(m, cols, top, frames=[[round(v, 3) for v in s] for s in storeys], **inside)
 
 
@@ -456,8 +474,8 @@ MODELS = [
     ('sectPavilionGreen', 6.0, 6.0, {'land': 'shrine', 'body': 4.4, 'rise': 0.5, 'double': False, 'green': True}),
     ('sectDorm', 22.0, 8.4, {'land': 'dorm', 'tile': 'grey', 'bays': 7}),
     ('sectDormGreen', 19.0, 8.4, {'land': 'dorm', 'tile': 'green', 'bays': 6}),
-    ('scriptureTower', 16.0, 14.0, {'land': 'library', 'tile': 'grey'}),
-    ('scriptureTowerGreen', 16.0, 14.0, {'land': 'library', 'tile': 'green'}),
+    ('scriptureTower', 16.0, 14.0, {'land': 'library', 'tile': 'grey', 'floors': 3}),
+    ('scriptureTowerGreen', 16.0, 14.0, {'land': 'library', 'tile': 'green', 'floors': 3}),
     ('mountainGate', 17.0, 3.0, {'land': 'gateway', 'tile': 'grey', 'mid': 8.6}),
     ('innerGate', 17.0, 3.0, {'land': 'gateway', 'tile': 'green', 'mid': 8.6}),
     ('spanGate', 5.6, 5.6, {'land': 'spanGate', 'tile': 'green'}),

@@ -592,10 +592,10 @@ namespace AscendantDao.EditorTools
             float W = govRect.width, D = govRect.height;
             var lot = NewLot(fc, al, inw, W, D); lots.Add(lot);
             Named(Part(lot, fc, al, inw, 0, 5f, 24f, 8f, 7f, "government", true), "govGate", -inw);
-            Named(Part(lot, fc, al, inw, 0, 26f, 32f, 12f, 8f, "government", true), "govOuterHall", -inw);
-            Named(Part(lot, fc, al, inw, 0, D * 0.6f, 50f, 26f, 1.8f, "podium", true), "govGreatHall", -inw).roof = 0;
+            Named(Part(lot, fc, al, inw, 0, 26f, 32f, 12f, 8f, "government", true), "govOuterHall", -inw).use = "registry";
+            var great = Named(Part(lot, fc, al, inw, 0, D * 0.6f, 50f, 26f, 1.8f, "podium", true), "govGreatHall", -inw); great.roof = 0; great.use = "audience";
             Part(lot, fc, al, inw, 0, D * 0.6f, 42f, 18f, 11f, "government", true, 1.8f).model = Drawn; // the great hall stands on its podium in one model
-            Named(Part(lot, fc, al, inw, 0, D - 7f, 30f, 10f, 7f, "government", true), "govOuterHall", -inw);
+            Named(Part(lot, fc, al, inw, 0, D - 7f, 30f, 10f, 7f, "government", true), "govOuterHall", -inw).use = "archive";
             foreach (int s in new[] { -1, 1 })
             {
                 Part(lot, fc, al, inw, s * (W * 0.5f - 7f), D * 0.55f, D * 0.62f, 8f, 5f, "government", false);
@@ -631,7 +631,7 @@ namespace AscendantDao.EditorTools
             var c0 = r.center; float y0 = plane(c0); var uc = U(c0);
             // Its stone gateway (the kit's drumTowerBase: piers, arched passages both ways, deck at 8.6 m, parapet).
             feet.Add(new Foot { c = uc, yaw = 0, w = 20f, d = 20f, y = y0, height = 8.6f, roof = 0f, cat = "stone", fixedY = true, model = "kit:drumTowerBase" });
-            feet.Add(new Foot { c = uc, yaw = 0, w = 12f, d = 12f, y = y0 + 8.6f, height = 6f, roof = 4.5f, cat = "government", fixedY = true, model = "marketTower" });
+            feet.Add(new Foot { c = uc, yaw = 0, w = 12f, d = 12f, y = y0 + 8.6f, height = 6f, roof = 4.5f, cat = "government", fixedY = true, model = Drawn + "drumTower" });
             Tally("city: drum tower");
 
             // Stalls in rows, back to back in pairs, each row facing out onto its own aisle: narrow, middling and wide ones,
@@ -671,7 +671,7 @@ namespace AscendantDao.EditorTools
             Tally("city: market stalls", stalls);
 
             // The named places on the square, then shops all round it.
-            Landmark(new Vector2(c0.x - 30f, r.yMax), new Vector2(0, 1), 26f, 16f, 9f, "noble", "city: the auction house", "auction");
+            Landmark(new Vector2(c0.x - 30f, r.yMax), new Vector2(0, 1), 26f, 16f, 9f, "noble", "city: the auction house", Drawn + "auctionHouse", "auction");
             Landmark(new Vector2(r.xMax, c0.y + 22f), new Vector2(1, 0), 18f, 14f, 9.6f, "inn", "city: the restaurant", "restaurant");
             Landmark(new Vector2(r.xMin, c0.y - 22f), new Vector2(-1, 0), 14f, 12f, 6.4f, "inn", "city: the teahouse", "teahouse");
             StripAlong(new Vector2(r.xMin, r.yMax), new Vector2(1, 0), new Vector2(0, 1), r.width, "merchant", rnd);
@@ -680,10 +680,11 @@ namespace AscendantDao.EditorTools
             StripAlong(new Vector2(r.xMin, r.yMin), new Vector2(0, 1), new Vector2(-1, 0), r.height, "merchant", rnd);
         }
 
-        static void Landmark(Vector2 edge, Vector2 outward, float W, float D, float h, string cat, string name, string model = null)
+        static void Landmark(Vector2 edge, Vector2 outward, float W, float D, float h, string cat, string name, string model = null, string use = null)
         {
             var al = new Vector2(-outward.y, outward.x);
-            var f = new Foot { c = U(edge + outward * (0.9f + D * 0.5f)), yaw = YawOf(al), w = W, d = D, height = h, roof = D * 0.4f, cat = cat, model = model };
+            var f = new Foot { c = U(edge + outward * (0.9f + D * 0.5f)), yaw = YawOf(al), w = W, d = D, height = h, roof = D * 0.4f, cat = cat, model = model, use = use };
+            if (model != null && model.StartsWith(Drawn)) Named(f, model.Substring(Drawn.Length), -outward);
             if (Fits(f, 3f, 0.25f)) { feet.Add(f); Tally(name); }
         }
 
@@ -701,9 +702,9 @@ namespace AscendantDao.EditorTools
             {
                 var fc = pagodaAt - new Vector2(0, 9f); var al = new Vector2(1, 0); var inw = new Vector2(0, 1);
                 var lot = NewLot(fc, al, inw, 18f, 18f); lots.Add(lot);
-                Named(Part(lot, fc, al, inw, 0, 9f, 14f, 14f, 1.2f, "podium", true), "terraceSquare", -inw).roof = 0;
+                var foot = Named(Part(lot, fc, al, inw, 0, 9f, 14f, 14f, 1.2f, "podium", true), "cloudPagoda", -inw); foot.roof = 0; foot.use = "pagoda";
                 float lift = 1.2f;
-                for (int s = 0; s < 5; s++) { float size = 10f - s; Part(lot, fc, al, inw, 0, 9f, size, size, 3.2f, "cultivation", true, lift).roof = 1.8f; lift += 4.3f; }
+                for (int s = 0; s < 5; s++) { float size = 10f - s; var storey = Part(lot, fc, al, inw, 0, 9f, size, size, 3.2f, "cultivation", true, lift); storey.roof = 1.8f; storey.model = Drawn; lift += 4.3f; } // one model for the whole of it
                 Tally("city: pagoda");
             }
             // The Teleportation Array: a round platform with four pillars on a paved square.

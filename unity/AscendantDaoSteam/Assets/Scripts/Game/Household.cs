@@ -39,6 +39,13 @@ namespace AscendantDao.Game
         static readonly string[] Lodgers = { "merchant", "porter", "scholar", "townsman", "monk", "youthMale", "oldMan", "townswoman" };
         static readonly string[] Disciples = { "discipleMale", "discipleFemale", "discipleMale", "discipleFemale", "monk" };
         static readonly string[] OfTheSword = { "swordMale", "swordFemale" }, OfTheSect = { "discipleMale", "discipleFemale" };
+        /// <summary>Who may take a place that asks for somebody by its `look` (the plans of art/blender/steamkit/sectrooms.py, cityrooms.py and caverns.py).</summary>
+        static readonly Dictionary<string, string[]> Looks = new Dictionary<string, string[]>
+        {
+            { "elder", new[] { "sectElder" } }, { "sword", OfTheSword }, { "disciple", OfTheSect }, { "miner", new[] { "porter" } }, { "monk", new[] { "monk" } }, { "guard", new[] { "guard" } },
+            { "auctioneer", new[] { "auctioneer" } }, { "buyer", new[] { "merchant", "scholar", "townsman", "townswoman", "sectElder", "discipleMale" } }, { "clerk", new[] { "scholar" } },
+            { "governor", new[] { "merchant" } }, { "petitioner", new[] { "townsman", "farmer", "oldMan", "oldWoman", "townswoman" } }, { "pilgrim", new[] { "townswoman", "oldMan", "discipleFemale", "scholar" } }
+        };
         const int MostAtOnce = 12;
         static int made;
 
@@ -94,14 +101,14 @@ namespace AscendantDao.Game
             }
         }
 
-        /// <summary>One person to each place that asks for somebody: elders, disciples or swordsmen, each with hours of their own.</summary>
+        /// <summary>One person to each place that asks for somebody (Looks), each with hours of their own.</summary>
         void Appoint(System.Random rnd)
         {
             var places = new List<int>(); for (int i = 0; i < plan.places.Length; i++) if (!string.IsNullOrEmpty(plan.places[i].look) && (door.use != "cavern" || plan.places[i].act == "stand")) places.Add(i); // not at the ore, nor in a lair
             while (places.Count > MostAtOnce) { int k = rnd.Next(places.Count); if (plan.places[places[k]].act == "sit") places.RemoveAt(k); } // not every bench of the refectory
             foreach (int i in places)
             {
-                var place = plan.places[i]; string look = place.look == "elder" ? "sectElder" : place.look == "miner" ? "porter" : (place.look == "sword" ? OfTheSword : OfTheSect)[rnd.Next(2)];
+                var place = plan.places[i]; string[] may; if (!Looks.TryGetValue(place.look, out may)) may = OfTheSect; string look = may[rnd.Next(may.Length)];
                 bool always = place.act == "sleep" || door.use == "quarters"; // a patient; an elder at home
                 var p = Add(rnd, look, always ? 0f : place.act == "keep" ? door.from : 6f + (float)rnd.NextDouble() * 2.5f, always ? 0f : place.act == "keep" ? door.until : 18f + (float)rnd.NextDouble() * 3f);
                 p.own = i;

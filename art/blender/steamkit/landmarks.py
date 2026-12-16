@@ -536,7 +536,7 @@ def city_gate(spec, lod=0):
 def great_hall(spec, lod=0):
     """A hall of state. `body` its posts' rectangle, on a terrace `w` by `d`: a pillared veranda all round, doors across
     the middle bays, lattices beside them, under one roof or ('double') two, green glazed unless `tile` says otherwise.
-    `open`: the middle doors are a real doorway, into a hall with walls of its own (sectrooms.py furnishes it)."""
+    `gallery`: a floor round three sides of it (cityhalls.gallery). `open`: the middle doors are a real doorway, into a hall with walls of its own (sectrooms.py furnishes it)."""
     S, look, m, cols = Stones(spec.get('white')), _look(spec.get('tile') or kits.GLAZE_GREEN), kit.Model(_name(spec, lod)), []
     w, d, (bw, bd), tiers, H, nx, ny = spec['w'], spec['d'], spec['body'], spec['tiers'], spec['post'], *spec['bays']
     tier, z = 0.9, 0.0
@@ -567,6 +567,8 @@ def great_hall(spec, lod=0):
         _eaves(m, look, xs, ys, top - 0.1, lod, reach=0.95)
         if opens:
             walls = _walls(m, look, (ix, iy), z, top + 0.3, way_in)
+            if spec.get('gallery'):
+                walls += cityhalls.gallery_cols(ix - WALL, -iy + WALL, iy - WALL, z)
         else:
             m.box((-ix, -iy, z), (ix, iy, top + 0.3), look.wall, skip=('bottom', 'top'))
         m.box((-hx, -hy, top - 0.08), (hx, hy, top), look.wood['X'])  # the veranda's ceiling
@@ -623,7 +625,7 @@ def great_hall(spec, lod=0):
                 cols.append(((at[0] - 0.5, at[1] - 0.5, z), (at[0] + 0.5, at[1] + 0.5, z + 1.3)))
         cols += [*walls, ((-ix, -iy, top - 0.3), (ix, iy, top))] if opens else [((-ix, -iy, z), (ix, iy, top))]
         cols += [((x - 0.26, y - 0.26, z), (x + 0.26, y + 0.26, top)) for x in [-hx + 2 * hx * i / nx for i in range(nx + 1)] for y in (-hy, hy)]
-    return _out(m, cols, ridge, **(_inside((ix, iy), z, top, way_in, [z], m.windows) if opens else {}))
+    return _out(m, cols, ridge, **(_inside((ix, iy), z, top, way_in, [z, z + cityhalls.UP] if spec.get('gallery') else [z], m.windows) if opens else {}))
 
 
 def hall_gate(spec, lod=0):
@@ -921,9 +923,10 @@ LANDMARKS = [
     *bridges.load(),
 ]
 
-import sect  # noqa: E402  (the sect is built from the shapes above)
-RECIPES.update(sect.RECIPES)
-LANDMARKS += sect.MODELS
+import sect  # noqa: E402  (the sect and the city's great buildings are built from the shapes above)
+import cityhalls  # noqa: E402
+RECIPES.update(sect.RECIPES, **cityhalls.RECIPES)
+LANDMARKS += sect.MODELS + cityhalls.MODELS
 
 
 def landmark(spec, lod=0):
