@@ -1,0 +1,184 @@
+// Goes through every open building in the packaged game, as a player would (docs/STEAM-BUILDING-KITS.md, "Insides"):
+//
+//   AscendantDao.exe -savecheck rooms -account <dir> -out <dir> [-shots]
+//     up to each door, in, to a seat or the counter, up the stair where there is one, and out again; then a ride at a
+//     door, one door at night from both sides, and last it saves upstairs in the teahouse and quits
+//
+// savecheck-rooms.txt has a PASS or FAIL for each; `-savecheck look` afterwards says where the save opens.
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using UnityEngine;
+
+namespace AscendantDao.Game
+{
+    public sealed class RoomTour : MonoBehaviour
+    {
+        SaveKeeper k; Walker w; readonly List<string> said = new List<string>(); string dir; bool shots, there; float nearest, blocked, looked, hid; int bad; readonly List<string> against = new List<string>();
+
+        void Say(bool ok, string what) { if (!ok) bad++; said.Add((ok ? "PASS " : "FAIL ") + what); File.WriteAllText(Path.Combine(dir, "savecheck-rooms-sofar.txt"), string.Join("\n", said)); }
+        static string N(float v) { return v.ToString("0.0", CultureInfo.InvariantCulture); }
+        static float Flat(Vector3 v) { v.y = 0; return v.magnitude; }
+
+        /// <summary>How close the camera came to the cultivator, and how long something solid stood between them.</summary>
+        void LateUpdate()
+        {
+            if (w == null || Camera.main == null) return;
+            var eye = Camera.main.transform.position; var head = w.transform.position + Vector3.up * 1.5f;
+            nearest = Mathf.Min(nearest, Vector3.Distance(eye, head)); if (Vector3.Distance(eye, head) < 0.9f)
+            {
+                hid += Time.deltaTime;
+                foreach (var c in Physics.OverlapSphere(eye, 0.45f, ~(1 << 2), QueryTriggerInteraction.Ignore)) if (!c.transform.IsChildOf(w.transform)) { string by = (c.transform.parent ? c.transform.parent.name + "/" : "") + c.name; if (!against.Contains(by)) against.Add(by); }
+            } looked += Time.deltaTime;
+            RaycastHit h; if (Physics.Linecast(head, eye, out h, FollowCamera.Solid, QueryTriggerInteraction.Ignore) && h.collider.gameObject != w.gameObject) blocked += Time.deltaTime;
+        }
+
+        IEnumerator Go(Vector3 to, float wait = 12f)
+        {
+            // The steering stops 0.4 m short, so it is given a point that much further on; the view turns the way one walks.
+            float until = Time.time + wait; var from = w.transform.position; var way = to - from; way.y = 0; way.Normalize(); w.steerRun = false;
+            while (Time.time < until && Flat(w.transform.position - to) > 0.15f)
+            {
+                var d = to - w.transform.position; d.y = 0; if (Vector3.Dot(d, way) < 0f && d.magnitude < 0.3f) break;
+                w.steerTo = w.transform.position + d.normalized * (d.magnitude + 0.45f);
+                if (d.magnitude > 0.5f) k.rig.follow.yaw = Mathf.MoveTowardsAngle(k.rig.follow.yaw, Quaternion.LookRotation(d).eulerAngles.y, 160f * Time.deltaTime);
+                yield return null;
+            }
+            there = Flat(w.transform.position - to) <= 0.35f; w.steerTo = null; yield return null;
+        }
+
+        string Near()
+        {
+            var names = new List<string>();
+            foreach (var c in Physics.OverlapCapsule(w.transform.position + Vector3.up * 0.5f, w.transform.position + Vector3.up * 1.4f, 0.45f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) if (c.gameObject != w.gameObject) names.Add((c.transform.parent ? c.transform.parent.name + "/" : "") + c.name);
+            return string.Join(", ", names);
+        }
+
+        IEnumerator Shot(string name) { if (shots) { yield return new WaitForSeconds(0.8f); ScreenCapture.CaptureScreenshot(Path.Combine(dir, "room-" + name + ".png")); yield return new WaitForSeconds(0.4f); } }
+
+        Vector3 Street(Doorway d, float out_)
+        {
+            var p = d.DoorAt + d.transform.forward * out_; RaycastHit h;
+            return Physics.Raycast(p + Vector3.up * 1.6f, Vector3.down, out h, 5f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) ? h.point + Vector3.up * 0.06f : p;
+        }
+
+        float Out(Doorway d) { return d.kind == Doorway.Kind.Shop ? 2.2f : d.kind == Doorway.Kind.Teahouse ? 3.2f : 1.9f; }
+
+        IEnumerator Up(Doorway d)
+        {
+            k.rig.follow.yaw = Quaternion.LookRotation(-d.transform.forward).eulerAngles.y; w.Teleport(Street(d, Out(d)), k.rig.follow.yaw);
+            float until = Time.time + 15f; while (!d.Loaded && Time.time < until) yield return null;
+            yield return new WaitForSeconds(1.2f);
+        }
+
+        /// <summary>Up and down the row of homes at a walk, looking along it and in at the doors: without rooms, as played, and with every door open.</summary>
+        IEnumerator Speed(List<Doorway> all)
+        {
+            Application.targetFrameRate = -1; var row = all.FindAll(d => d.DoorAt.z > 55f); row.Sort((a, b) => a.DoorAt.x.CompareTo(b.DoorAt.x));
+            var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count"); var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
+            float evening = Route.Arg("-hour") != null ? float.Parse(Route.Arg("-hour"), CultureInfo.InvariantCulture) : 10f; k.clock.hour = evening;
+            foreach (int force in new[] { -1, 0, 1, -1, 0, 1 })
+            {
+                Doorway.Force = force;
+                w.Teleport(Street(row[0], 4f), 0f); yield return new WaitForSeconds(6f);
+                var ms = new List<float>(); long most = 0, mostTris = 0; int open = 0, rooms = 0;
+                for (int leg = 0; leg < 2; leg++)
+                {
+                    var to = Street(leg == 0 ? row[row.Count - 1] : row[0], 4f); float until = Time.time + 25f;
+                    while (Time.time < until && Flat(w.transform.position - to) > 0.6f)
+                    {
+                        w.steerTo = to; k.rig.follow.yaw = Quaternion.LookRotation(to - w.transform.position).eulerAngles.y + (leg == 0 ? -1 : 1) * 40f;
+                        yield return null; ms.Add(Time.unscaledDeltaTime * 1000f);
+                        if (draws.Valid) most = System.Math.Max(most, draws.LastValue); if (tris.Valid) mostTris = System.Math.Max(mostTris, tris.LastValue);
+                        int o = 0, n = 0; foreach (var d in Doorway.All) { if (d.Loaded) n++; if (d.Ajar > 0.5f) o++; } open = Mathf.Max(open, o); rooms = Mathf.Max(rooms, n);
+                    }
+                }
+                w.steerTo = null; ms.Sort(); float sum = 0; foreach (var m in ms) sum += m;
+                said.Add((force < 0 ? "no rooms    " : force == 0 ? "as played   " : "all open    ") + string.Format(CultureInfo.InvariantCulture, "{0} frames, average {1:0.00} ms, middle {2:0.00}, 99th {3:0.0}, longest {4:0.0} {5:0.0} ms; most {6} draws, {7:0.00} M triangles; {8} rooms in, {9} doors open", ms.Count, sum / ms.Count, ms[ms.Count / 2], ms[ms.Count * 99 / 100], ms[ms.Count - 1], ms[ms.Count - 2], most, mostTris / 1e6, rooms, open));
+            }
+            Doorway.Force = 0;
+        }
+
+        public IEnumerator Run(SaveKeeper keeper, string file)
+        {
+            k = keeper; dir = Path.GetDirectoryName(file); shots = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shots") >= 0;
+            k.Hud.CloseAll(); QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; k.clock.running = false; k.clock.hour = 10f;
+            k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = new Vector3(60f, k.rig.streamer.CoarseHeight(60f, 30f) + 1f, 30f), facing = 180f } });
+            yield return null; float give = Time.realtimeSinceStartup + 60f; while (k.rig.Holding && Time.realtimeSinceStartup < give) yield return null;
+            yield return new WaitForSeconds(3f);
+            w = k.rig.walker; w.enabled = true;
+            var all = new List<Doorway>(Doorway.All); all.Sort((a, b) => string.CompareOrdinal(a.title, b.title));
+            said.Add(all.Count + " doors in"); var only = Route.Arg("-only"); if (only != null) all.RemoveAll(d => !d.title.StartsWith(only));
+            if (Route.Arg("-speed") != null)
+            {
+                yield return Speed(all);
+                File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(); yield break;
+            }
+            Doorway tea = null, home = null;
+            foreach (var d in all)
+            {
+                if (d.kind == Doorway.Kind.Teahouse) tea = d; else if (d.kind == Doorway.Kind.Home && home == null) home = d;
+                k.clock.hour = 10f; float asked = Time.time; yield return Up(d);
+                if (!d.Loaded) { Say(false, d.title + ": its room never came"); continue; }
+                string people = d.People.ToString(); k.clock.hour = 18f; yield return new WaitForSeconds(1.2f); people += ", " + d.People; k.clock.hour = 22.5f; yield return new WaitForSeconds(1.2f); people += ", " + d.People; k.clock.hour = 10f; yield return new WaitForSeconds(1.5f);
+                var to = default(RoomPlan.Place); foreach (var p in d.Plan.places) if (p.at.y < d.door.y + 1f && p.way.Length > 1 && p.act != "sleep" && (to.way == null || p.way.Length > to.way.Length)) to = p;
+                nearest = 99f; blocked = looked = hid = 0f; against.Clear(); string fault = null;
+                foreach (var q in to.way) if (fault == null) { yield return Go(d.transform.TransformPoint(q)); if (!there) fault = "stopped on the way in, " + N(Flat(w.transform.position - d.transform.TransformPoint(q))) + " m short"; }
+                yield return new WaitForSeconds(0.6f);
+                if (fault == null && !d.Occupied) fault = "not counted as inside";
+                if (fault == null && !k.rig.follow.indoors) fault = "the camera does not know it is indoors";
+                string eye = "camera nearest " + N(nearest) + " m (too near to show the cultivator for " + N(hid) + " s" + (against.Count > 0 ? ", against " + string.Join(", ", against) : "") + "), something between for " + N(blocked) + " of " + N(looked) + " s";
+                yield return Shot(d.title.Split(' ')[0] + "-" + all.IndexOf(d) + "-in");
+                if (shots) { k.clock.hour = 20f; yield return new WaitForSeconds(1.5f); yield return Shot(d.title.Split(' ')[0] + "-" + all.IndexOf(d) + "-in-dusk"); k.clock.hour = 10f; yield return new WaitForSeconds(0.5f); }
+                Collider ramp = null; foreach (var c in d.GetComponentsInChildren<MeshCollider>()) if (c.name.Contains("_RAMP")) ramp = c;
+                string up = "";
+                if (fault == null && ramp != null)
+                {
+                    foreach (var p in d.Plan.places) if (p.at.y > d.door.y + 2f) { to = p; break; } // its way leads to the stair's foot
+                    var b = ((MeshCollider)ramp).sharedMesh.bounds; // the model's front is +z, and stairs climb away from it
+                    Vector3 foot = d.transform.TransformPoint(new Vector3(b.center.x, b.min.y, b.max.z)), head = d.transform.TransformPoint(new Vector3(b.center.x, b.max.y, b.min.z - 0.35f));
+                    for (int i = 0; i < to.way.Length; i++) yield return Go(d.transform.TransformPoint(to.way[i]), 8f);
+                    yield return Go(foot, 8f); yield return Go(head, 14f);
+                    bool high = w.transform.position.y > d.DoorAt.y + 2.6f; up = high ? ", up the stair" : "";
+                    if (!high) fault = "did not get up the stair (" + N(w.transform.position.y - d.DoorAt.y) + " m up)";
+                    yield return Shot(d.title.Split(' ')[0] + "-" + all.IndexOf(d) + "-up");
+                    if (shots) { k.clock.hour = 22.5f; yield return new WaitForSeconds(0.5f); k.rig.follow.yaw += 180f; yield return new WaitForSeconds(1.5f); yield return Shot(d.title.Split(' ')[0] + "-" + all.IndexOf(d) + "-up-night"); k.clock.hour = 10f; yield return new WaitForSeconds(0.5f); }
+                    if (fault == null) { yield return Go(foot, 14f); if (w.transform.position.y > d.DoorAt.y + 0.6f) fault = "did not get down again"; }
+                    for (int i = to.way.Length - 1; i >= 0; i--) yield return Go(d.transform.TransformPoint(to.way[i]), 8f);
+                }
+                else for (int i = to.way.Length - 1; i >= 0; i--) yield return Go(d.transform.TransformPoint(to.way[i]));
+                yield return Go(Street(d, Out(d)));
+                yield return new WaitForSeconds(0.4f);
+                if (fault == null && d.Occupied) fault = "could not get out again, at " + d.transform.InverseTransformPoint(w.transform.position).ToString("0.00") + ", the door " + N(d.Ajar) + " open, against " + Near();
+                Say(fault == null, d.title + ": " + (fault ?? "in" + up + " and out") + "; at home at 10, 18 and 22:30: " + people + "; " + eye);
+            }
+            if (home != null)
+            {
+                yield return Up(home);
+                var m = k.rig.mount; m.transform.position = Street(home, 5.5f); w.Teleport(m.transform.position + home.transform.right * 1.5f, Quaternion.LookRotation(-home.transform.forward).eulerAngles.y);
+                yield return new WaitForSeconds(0.5f); bool on = k.rig.ToggleMount(); w.steerTo = home.DoorAt - home.transform.forward * 2f; var rode = w.transform.position;
+                float until = Time.time + 12f; while (Time.time < until && w.riding != null) yield return null; w.steerTo = null;
+                Say(on && w.riding == null && !home.Inside(m.transform.position), "riding at " + home.title + ": " + (on ? w.riding == null ? "set down before the door" : "still riding, " + N(Flat(w.transform.position - home.DoorAt)) + " m from the door, came " + N(Flat(w.transform.position - rode)) + " m" : "could not mount (" + k.rig.note + ")"));
+
+                yield return Up(home); yield return Go(home.DoorAt - home.transform.forward * 1.6f); bool went = home.Occupied;
+                k.clock.hour = 23f; yield return Go(home.DoorAt - home.transform.forward * 1.2f); yield return new WaitForSeconds(1f);
+                yield return Go(Street(home, 1.9f)); bool left = there && !home.Occupied;
+                yield return new WaitForSeconds(2.5f); bool closed = home.shut.enabled;
+                yield return Go(home.DoorAt - home.transform.forward * 1.6f, 4f);
+                Say(went && left && closed && !there, "at 23:00 at " + home.title + ": out from inside " + left + ", shut behind " + closed + ", kept out " + !there);
+                k.clock.hour = 10f;
+            }
+            if (tea != null)
+            {
+                yield return Up(tea);
+                Vector3 up = default(Vector3); foreach (var p in tea.Plan.places) if (p.at.y > tea.door.y + 2f) up = tea.transform.TransformPoint(p.at + p.facing * -0.9f);
+                w.Teleport(up + Vector3.up * 0.1f, 180f); yield return new WaitForSeconds(2f);
+                k.Save(); k.Session.Flush(); yield return new WaitForSeconds(1f);
+                said.Add("left " + SaveCheck.At(w.transform.position) + ", inside the teahouse " + tea.Occupied);
+            }
+            File.WriteAllText(file, bad + " wrong\n" + string.Join("\n", said) + "\n");
+            Application.Quit();
+        }
+    }
+}

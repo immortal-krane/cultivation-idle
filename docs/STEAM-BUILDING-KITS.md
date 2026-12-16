@@ -356,6 +356,54 @@ and vats, the Teleportation Array. No plain box is left inside the city wall.
   1,650 of the draws for things under 16 px. Each lantern string is now one model with a part a material
   (`FoothillsDress.Join`): 4,008 draws became 3,801, and it looks the same.
 
+## Insides (`art/blender/steamkit/rooms.py`, `furniture.py`, `Assets/Editor/FoothillsRooms.cs`, `Assets/Scripts/Game/Doorway.cs`)
+
+The trial (2026-12-15): the Cloudrest teahouse and one ordinary street, nine buildings of 647 in Cloudrest. No loading
+screen: you walk in.
+
+| Building | At (E, N) | Inside |
+| --- | --- | --- |
+| Teahouse | -67, -22 | counter and shelves of tea, tables on two floors |
+| Cloth shop (shopCommonB) | -67, -10 | shop, back room, bedroom upstairs |
+| Two small shops (shopPoorC) | -68, -40 and -67, -46 | shop and a room behind |
+| Pottery shop (shopPoorB) | -67, -70 | shop, back room, bedroom upstairs |
+| Four homes (resCommonG, F, I, I) | -94 to -73, -70 | hall, kitchen, bedroom; G has a study and an upper floor |
+
+Every other building is still closed, and its door is drawn on. `OpenAreas` in `FoothillsRooms.cs` says where doors open;
+a building there opens when its model has an open version and at least one room.
+
+- **Open version** (`<name>Open`): the same building with the doorway cut, the upper floor laid and the stair's opening
+  left. Its walls, floors, stairs and top always stop you, so nobody waits for a room to be able to stand upstairs.
+  A stair is one slope to the body (steps that steep stop it). Upper floors end 0.6 m past the stair's foot, for headroom.
+- **Room** (`<name>Room0`, `Room1`...): furniture, inner walls, what stops you, where people may be, lamps. It is fitted to
+  that model's own doors and windows. A building's position picks its room, so it is the same on every visit.
+- Rooms use only materials the kits already had. The atlas holds 244 of 256 squares, so new ones need a second atlas.
+- `Doorway.cs` brings a room in 18 m from a home and 34 m from a shop (its front is open), and drops it 10 m further on.
+  It is drawn only while you are inside or the door is ajar. Homes take visitors 6:30 to 20:30, shops keep their trading
+  hours, the teahouse 7 to 23. Whoever is inside at closing can always get out.
+- `Household.cs` puts people in: those of the crowd whose door this is, once home, and one or two who stay in, never more
+  than there are beds. They cook, sit and sleep by the hour. A shop has its keeper at the counter.
+- Houses in a row overlap their neighbours' eaves. What lies inside an open building is cut out of the neighbour at build.
+- Nobody rides in: the mount stops at the door.
+
+Checks:
+- Ascendant Dao > World > Check the insides (`RoomCheck.cs`): walks the player's body from the street to every seat, bed,
+  stove and counter and back. `unity/out/room-check.txt`; with pictures in `unity/out/rooms/`.
+- `AscendantDao.exe -savecheck rooms -account <empty dir> -out <dir>` (`RoomTour.cs`): the same in the packaged game, with
+  people, camera, mount, closing time and a save upstairs. Add `-batchmode -nographics` to run it with no window.
+
+Measured 2026-12-15 (RX 9060 XT, High, 1600x900), up and down the row of homes (`-savecheck rooms -speed`, `-hour 20`):
+
+| | No rooms | As played (3 doors open) | 7 doors open |
+| --- | --- | --- | --- |
+| By day | 3.2 ms | 3.3 ms | 3.3 ms |
+| In the evening | 3.4 ms | 3.5 ms | 3.5 ms |
+
+The longest frame was 8 to 9 ms in all three. The laptop (Radeon 780M) is not measured yet.
+
+Not done: rooms for the other 47 models; stands, inns and sect halls; unloading room models (they stay in memory once
+seen, fine for nine); the corners upstairs in the shops are dark at night; people don't use the stairs while you watch.
+
 ## Test street (`Assets/Editor/KitStreet.cs`)
 
 - Unity menu: Ascendant Dao > World > Build the kit test street. It builds its own scene, separate from

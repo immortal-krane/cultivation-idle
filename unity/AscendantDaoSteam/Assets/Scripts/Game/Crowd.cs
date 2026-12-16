@@ -52,6 +52,17 @@ namespace AscendantDao.Game
         public Vector3 Where(int i) { return Place(i); }
         public int Count(string stage) { int n = 0; for (int i = 0; i < way.Length; i++) if (Doing(i) == stage) n++; return n; }
 
+        /// <summary>Those to be seen inside their own house just now (Household.cs): they go out to work only when they have walked to its door.</summary>
+        [NonSerialized] public readonly HashSet<int> kept = new HashSet<int>();
+        /// <summary>It is time for somebody at home to set out.</summary>
+        public bool Called(int i) { return way[i].stage == Stage.Home && Due(i); }
+        /// <summary>Whether anybody drawn is walking by within `r` of a place: their door opens for them.</summary>
+        public bool AnyoneAt(Vector3 at, float r)
+        {
+            foreach (var l in live) if (way[l.id].stage == Stage.Out || way[l.id].stage == Stage.Back) if ((l.body.go.transform.position - at).sqrMagnitude < r * r) return true;
+            return false;
+        }
+
         sealed class Body { public GameObject go; public Figure figure; public Renderer[] skins, all; public CapsuleCollider solid; }
         sealed class Live { public int id, turn = -1; public Body body; public float yaw, side, until; public bool paused, talking, unseen; public string clip; }
         struct Way { public int leg; public float along; public Stage stage; }
@@ -132,7 +143,7 @@ namespace AscendantDao.Game
             switch (way[i].stage)
             {
                 case Stage.Home:
-                    if (Due(i) && (p.home.Length > 1 || loose)) way[i] = new Way { stage = p.home.Length > 1 ? Stage.Out : Stage.Work };
+                    if (Due(i) && !kept.Contains(i) && (p.home.Length > 1 || loose)) way[i] = new Way { stage = p.home.Length > 1 ? Stage.Out : Stage.Work };
                     break;
                 case Stage.Work:
                     if (Due(i)) break;

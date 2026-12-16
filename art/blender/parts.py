@@ -434,14 +434,20 @@ def _ridge(m, M, half, z, rad, mat, horns, horn=1.0):
 # -- walls and openings ------------------------------------------------------------------------------
 
 def shell(m, x0, x1, y0, y1, z0, z1, wall, wood, open_sides='', post=0.13, round_posts=True, beam=0.22, thick=0.12,
-          rail=None, sill=True, posts_x=(), posts_y=()):
+          rail=None, sill=True, posts_x=(), posts_y=(), doorway=None):
     """Walls in a timber frame: a post at each corner (and at `posts_x` along the front and back,
     `posts_y` along the sides), a beam round the top, a sill round the foot and a rail at `rail`.
     `open_sides` ('F', 'B', 'L', 'R') leaves a side with no wall, only its posts and beam.
-    `wood` is a timber() set; `wall` a material, or None for a frame alone."""
+    `wood` is a timber() set; `wall` a material, or None for a frame alone. `doorway` (middle, width, height)
+    leaves a real opening in the front wall."""
     inset = post * 0.4
     if wall:
-        if 'F' not in open_sides:
+        if 'F' not in open_sides and doorway:
+            dx, dw, dh = doorway
+            m.box((x0, y0 + inset, z0), (dx - dw / 2, y0 + inset + thick, z1), wall, skip=('bottom',))
+            m.box((dx + dw / 2, y0 + inset, z0), (x1, y0 + inset + thick, z1), wall, skip=('bottom',))
+            m.box((dx - dw / 2, y0 + inset, z0 + dh), (dx + dw / 2, y0 + inset + thick, z1), wall)
+        elif 'F' not in open_sides:
             m.box((x0, y0 + inset, z0), (x1, y0 + inset + thick, z1), wall, skip=('bottom',))
         if 'B' not in open_sides:
             m.box((x0, y1 - inset - thick, z0), (x1, y1 - inset, z1), wall, skip=('bottom',))
@@ -460,10 +466,13 @@ def shell(m, x0, x1, y0, y1, z0, z1, wall, wood, open_sides='', post=0.13, round
     for y, side in ((y0, 'F'), (y1, 'B')):
         m.box((x0 - 0.12, y - b, z1 - beam), (x1 + 0.12, y + b, z1), wood['X'])
         if side not in open_sides:
+            gaps = ((x0, doorway[0] - doorway[1] / 2), (doorway[0] + doorway[1] / 2, x1)) if doorway and side == 'F' else ((x0, x1),)
             if sill:
-                m.box((x0, y - b * 0.8, z0), (x1, y + b * 0.8, z0 + 0.14), wood['X'], skip=('bottom',))
+                for a, c in gaps:
+                    m.box((a, y - b * 0.8, z0), (c, y + b * 0.8, z0 + 0.14), wood['X'], skip=('bottom',))
             if rail:
-                m.box((x0, y - b * 0.7, rail - 0.07), (x1, y + b * 0.7, rail + 0.07), wood['X'])
+                for a, c in gaps:
+                    m.box((a, y - b * 0.7, rail - 0.07), (c, y + b * 0.7, rail + 0.07), wood['X'])
     for x, side in ((x0, 'L'), (x1, 'R')):
         m.box((x - b, y0 - 0.12, z1 - beam - 0.015), (x + b, y1 + 0.12, z1 - 0.015), wood['Y'])
         if side not in open_sides:

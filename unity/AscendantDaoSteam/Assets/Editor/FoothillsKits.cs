@@ -195,7 +195,7 @@ namespace AscendantDao.EditorTools
             for (int pi = 0; pi < pools.Length; pi++)
                 foreach (var v in vars)
                 {
-                    if (v.kit != pools[pi] || Rural(v.name)) continue; // the country's houses are placed by name
+                    if (v.kit != pools[pi] || Rural(v.name) || KitStreet.Opens(v)) continue; // the country's houses are placed by name
                     float sx = W / v.w, sz = D / v.d;
                     if (sx < least || sx > most || sz < least || sz > most) continue;
                     float score = Mathf.Abs(Mathf.Log(sx)) + Mathf.Abs(Mathf.Log(sz)) + pi * 0.3f;
@@ -460,8 +460,9 @@ namespace AscendantDao.EditorTools
                     }
                 return;
             }
-            if (v.kit == "gate") { if (gate != null) ForCamera(gate.transform, gate.sharedMesh); return; }
-            if (far != null) ForCamera(far.transform, far.sharedMesh);
+            if (v.kit == "gate" || KitStreet.Opens(v) && v.kit != "shop") { if (gate != null) ForCamera(gate.transform, gate.sharedMesh); return; }
+            if (KitStreet.Opens(v)) { if (gate != null) ForCamera(gate.transform, gate.sharedMesh); }
+            else if (far != null) ForCamera(far.transform, far.sharedMesh);
             if (v.kit == "shop")
             {
                 var awning = ForCamera(go, null).AddComponent<BoxCollider>();
@@ -471,6 +472,7 @@ namespace AscendantDao.EditorTools
                 // The shutters folded back at both sides, and the hanging sign of the better-off (the side away from the way in).
                 foreach (float s in new[] { -1f, 1f })
                 {
+                    if (KitStreet.Opens(v) && s * -v.sockets.doors[0].x > 0f) continue; // nothing stands in an open shop's way in
                     var shutter = ForCamera(go, null).AddComponent<BoxCollider>();
                     shutter.center = new Vector3(s * (v.w * 0.5f - 0.35f), v.floor + 1.3f, v.d * 0.5f + 0.3f); shutter.size = new Vector3(0.56f, 2.6f, 0.66f);
                 }
@@ -490,6 +492,7 @@ namespace AscendantDao.EditorTools
             {
                 if (!InTile(p.f.c, a, b)) continue;
                 if (root == null) { root = new GameObject("Kit buildings"); root.isStatic = true; }
+                if (OpenBuilding(root.transform, p)) continue;
                 if (p.model != null)
                 {
                     var m = (GameObject)UnityEditor.PrefabUtility.InstantiatePrefab(p.model, root.transform);
@@ -514,6 +517,7 @@ namespace AscendantDao.EditorTools
                 if (g != null) g.RecalculateBounds();
                 CameraShape(go.transform, p.v);
             }
+            if (root != null) CutNeighbours(root.transform, a, b);
         }
     }
 }
