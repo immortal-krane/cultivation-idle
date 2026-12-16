@@ -278,7 +278,7 @@ for kind, spec, objs, sockets, tris in built:
                 [col_box('COL_0', (-0.5, -0.5, 0), (0.5, 0.5, 0.8))] if p == 'stoneTable' else
                 [col_box('COL_0', (-0.85, -0.22, 0), (0.85, 0.22, 0.5))] if p == 'stoneBench' else [])
     elif kind == 'land':  # each recipe lists its own boxes
-        cols = [col_box(f'COL_{i}', lo, hi) for i, (lo, hi) in enumerate(sockets.pop('cols'))]
+        cols = [col_box(f'COL_{i}', *c) for i, c in enumerate(sockets.pop('cols'))]
     elif kind == 'tea':
         cols = [col_box(f'COL_{i}', *c) for i, c in enumerate(sockets.pop('cols'))]
     elif kind in ('room', 'leaf'):  # a room's boxes are in kit.json; a leaf stops nobody (the doorway does)
@@ -356,7 +356,9 @@ if '--rooms' in sys.argv:  # the open buildings, and each storey of every room f
             continue
         ph = kits.PLINTH[spec['wealth']] * (0.7 if spec.get('kind') == 'shop' else 1)
         levels = [(0.738, 5.06)] if spec['room'] == 'tea' else [(0.536, 4.165)] if spec['room'] == 'inn' else [(ph, ph + kits.STOREY)]
-        if spec['storeys'] > 1:
+        if 'levels' in spec:
+            levels = spec['levels']
+        elif spec['storeys'] > 1:
             levels.append((levels[0][1], 99))
         for n, (lo, hi) in enumerate(levels):
             cut = o.copy()

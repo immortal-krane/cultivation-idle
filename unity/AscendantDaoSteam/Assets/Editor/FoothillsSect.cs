@@ -44,13 +44,40 @@ namespace AscendantDao.EditorTools
             { "inner", new[] { Down("sectHallGreen", 28, 22), Down("scriptureTowerGreen", -30, 22), Side("sectHallSideGreen", 24, -8), Side("sectHallSideGreen", -24, -14), Side("sectHallSideGreen", 46, -4), Side("sectHallSideGreen", -48, 4), Side("sectHallSideGreen", 20, -34), Side("sectDormGreen", 62, 10), Side("sectDormGreen", 56, 28), Side("sectDormGreen", -56, 26), Side("sectDormGreen", -62, -12), Side("sectDormGreen", -40, -34), Side("sectDormGreen", 44, -30), Side("sectPavilion", 12, 40), Side("sectPavilion", -14, 40) } },
             { "innerHigh", new[] { Down("sectHallGreen", 0, 18), Side("sectHallSideGreen", 26, 0), Side("sectHallSideGreen", -26, 2), Side("sectHallSideGreen", 34, 18), Side("sectHallSideGreen", -36, 18), Side("sectDormGreen", -44, -4), Side("sectDormGreen", -28, -20), Side("sectDormGreen", 22, -20), Side("sectPavilion", 14, 34), Side("sectPavilion", -16, 34) } },
             { "supreme", new[] { Down("supremeHall", 0, 8), Side("summitHall", 34, -18), Side("summitHall", -32, -14), Down("summitHall", 0, 38), Side("summitPavilion", 36, 12), Side("summitPavilion", -38, 12), Side("summitPavilion", 15, -36), Side("summitPavilion", -15, -36), Side("summitPavilion", 24, 36), Side("summitPavilion", -24, 36), Side("summitPavilion", 44, -2), Side("summitPavilion", -44, -2), Side("summitPavilion", 24, -30), Side("summitPavilion", -24, -30) } },
-            { "sword", new[] { Down("swordStone", 0, -4), Down("sectHallSideGreen", -18, 14), Side("sectHallSideGreen", 24, -6), Side("sectHallSideGreen", -24, -10), Side("sectDormGreen", 0, -28), Side("sectPavilion", -36, -16), Side("sectPavilion", -30, 6) } },
-            { "alchemy", new[] { Down("alchemyFurnace", -8, 0), Side("sectHallSideGreen", 24, 8), Side("sectHallSideGreen", -30, 8), Side("sectHallSideGreen", 22, -12), Side("sectDormGreen", -24, -20), Side("sectPavilion", 12, 24), Side("sectPavilion", 34, -6) } },
-            { "beast", new[] { Down("beastYard", -8, 2), Down("beastYard", -20, 18), Side("sectHallSideGreen", 22, -4), Side("sectHallSideGreen", -12, -20), Side("sectDormGreen", -30, -2), Side("sectPavilion", 12, -18) } },
-            { "trial", new[] { Down("trialRing", -4, -6), Side("sectHallSideGreen", 22, -10), Side("sectDormGreen", -26, 8), Side("sectPavilion", -12, 20), Side("sectPavilion", 20, 8), Side("sectPavilion", -28, -14) } },
-            { "artifact", new[] { Down("artifactForge", 0, -6), Down("artifactForge", -20, 2), Side("sectHallSideGreen", 20, 4), Side("sectHallSideGreen", -24, -18), Side("sectDormGreen", 4, -26), Side("sectPavilion", -8, 12) } },
+            { "sword", new[] { Down("swordStone", 0, -4), Down("sectHallSideGreen", -18, 14), Side("sectHallSideGreen", 24, -6), Side("sectHallSideGreen", -24, -10), Side("sectDormGreen", 0, -28), Side("sectPavilion", -36, -16), Side("sectPavilion", -30, 6), Side("sectDormGreen", 28, 16) } },
+            { "alchemy", new[] { Down("alchemyFurnace", -8, 0), Side("sectHallSideGreen", 24, 8), Side("sectHallSideGreen", -30, 8), Side("sectHallSideGreen", 22, -12), Side("sectDormGreen", -24, -20), Side("sectPavilion", 12, 24), Side("sectPavilion", 34, -6), Side("sectDormGreen", 6, -26) } },
+            { "beast", new[] { Down("beastYard", -8, 2), Down("beastYard", -20, 18), Side("sectHallSideGreen", 22, -4), Side("sectHallSideGreen", -12, -20), Side("sectDormGreen", -30, -2), Side("sectPavilion", 12, -18), Side("sectDormGreen", 20, 16) } },
+            { "trial", new[] { Down("trialRing", -4, -6), Side("sectHallSideGreen", 22, -10), Side("sectDormGreen", -26, 8), Side("sectPavilion", -12, 20), Side("sectPavilion", 20, 8), Side("sectPavilion", -28, -14), Side("sectDormGreen", 4, 28) } },
+            { "artifact", new[] { Down("artifactForge", 0, -6), Down("artifactForge", -20, 2), Side("sectHallSideGreen", 20, 4), Side("sectHallSideGreen", -24, -18), Side("sectDormGreen", 4, -26), Side("sectPavilion", -8, 12), Side("sectDormGreen", 26, -14) } },
             { "abandoned", new[] { Down("ruinHall", 12, 4), Side("ruinHall", 0, -16), Side("ruinHut", -16, -6), Side("ruinHut", 20, -12), Side("ruinHut", 14, 18) } }
         };
+
+        /// <summary>What each hall of a place is for, in the order SectPlan names them (the plans of art/blender/steamkit/sectrooms.py).</summary>
+        static readonly Dictionary<string, string[]> SectUses = new Dictionary<string, string[]>
+        {
+            { "entrance", new[] { "mission", "study", "infirmary" } },
+            { "outerLow", new[] { "refectory", "talismans", "armoury", "meditation" } },
+            { "outerMid", new[] { "lecture", "study", "meditation", "talismans" } },
+            { "outerHigh", new[] { "treasury", "armoury", "meditation", "infirmary", "study" } },
+            { "inner", new[] { "lecture", "study", "pills", "quarters", "meditation", "quarters" } },
+            { "innerHigh", new[] { "council", "quarters", "meditation", "talismans", "quarters" } },
+            { "supreme", new[] { "throne", "quarters", "meditation", "quarters" } },
+            { "sword", new[] { "armoury", "meditation", "quarters" } },
+            { "alchemy", new[] { "pills", "pills", "quarters" } },
+            { "beast", new[] { "infirmary", "quarters" } },
+            { "trial", new[] { "armoury" } },
+            { "artifact", new[] { "study", "quarters" } }
+        };
+
+        /// <summary>What the i-th building of a place is for; null where one cannot go in.</summary>
+        static string SectUse(string id, Want[] wants, int i)
+        {
+            System.Predicate<string> hall = m => m.StartsWith("sectHall") || m == "supremeHall" || m == "summitHall";
+            string model = wants[i].model; if (model.StartsWith("sectDorm")) return "dorm"; if (model.StartsWith("scriptureTower")) return "scriptures";
+            string[] uses; if (!hall(model) || !SectUses.TryGetValue(id, out uses)) return null;
+            int at = 0; for (int k = 0; k < i; k++) if (hall(wants[k].model)) at++;
+            return uses[at];
+        }
 
         // ------------------------------------------------------------------ the grand stair
 
@@ -151,7 +178,7 @@ namespace AscendantDao.EditorTools
                     if (cat == "sectInner" && wants[i].model == "sectPavilion") wants[i].model = "sectPavilionGreen";
                     var f = SectBuilding(wants[i], c, up, west, level, cat);
                     if (f == null) { missed += " " + wants[i].model; continue; }
-                    feet.Add(f); got++; Tally("sect: " + wants[i].model);
+                    f.use = SectUse(id, wants, i); feet.Add(f); got++; Tally("sect: " + wants[i].model);
                     if (i != 0) continue;
                     heart = f;
                     PeakWays(id, peak, c, heart, level, ends);

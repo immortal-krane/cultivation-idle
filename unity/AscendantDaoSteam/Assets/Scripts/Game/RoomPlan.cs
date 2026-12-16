@@ -7,7 +7,6 @@ namespace AscendantDao.Game
 {
     public sealed class RoomPlan : MonoBehaviour
     {
-        /// <summary>A place somebody may be, in the building's own frame: "sit", "sleep" (at: the pillow), "stand" or "keep".</summary>
         /// <summary>What of the furniture stops you.</summary>
         public GameObject solid;
 
@@ -22,6 +21,7 @@ namespace AscendantDao.Game
             solid.SetActive(true);
         }
 
+        /// <summary>A place somebody may be, in the building's own frame: "sit", "meditate", "sleep" (at: the pillow), "stand" or "keep". `look`: whose it is, where it is kept for one kind of person ("elder", "disciple", "sword").</summary>
         [Serializable] public struct Place { public string act, look; public Vector3 at, facing; /* from the door to it */ public Vector3[] way; }
 
         public Place[] places = new Place[0];

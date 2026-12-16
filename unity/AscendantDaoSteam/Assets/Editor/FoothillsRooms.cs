@@ -14,6 +14,8 @@ namespace AscendantDao.EditorTools
         const string RoomDir = Out + "Resources/Rooms/";
         /// <summary>The rooms there are for each building, by what each room is for ("": a home or a shop).</summary>
         static readonly Dictionary<string, List<string>> roomsOf = new Dictionary<string, List<string>>();
+        /// <summary>The same building under another roof has the same rooms.</summary>
+        static readonly Dictionary<string, string> SameInside = new Dictionary<string, string> { { "sectHallSideGreen", "sectHallSide" }, { "scriptureTowerGreen", "scriptureTower" } };
         static int opened;
 
         static Vector3 ToUnity(float x, float y, float z) { return new Vector3(-x, z, -y); }
@@ -96,6 +98,8 @@ namespace AscendantDao.EditorTools
                 int c; kept[at].TryGetValue(name, out c); kept[at][name] = c + 1;
             }
             foreach (var kv in towns) { var not = new System.Text.StringBuilder(); foreach (var o in kept[kv.Key]) not.Append(" " + o.Key + " " + o.Value); report.Add("  insides: " + kv.Key + ": " + kv.Value[0] + " of " + kv.Value[1] + " buildings can be gone into" + (not.Length > 0 ? "; scenery:" + not : "")); }
+            int halls = 0, open = 0; foreach (var p in kitPicks) if (p.f.use != null) { halls++; if (OpenOf(p) != null) open++; }
+            report.Add("  insides: the sect: " + open + " of " + halls + " halls, dormitories and towers can be gone into");
             report.Add("  insides: " + roomsOf.Count + " kinds of building have rooms; in Cloudrest " + will + " of " + all + " buildings can be gone into");
         }
 
@@ -103,12 +107,13 @@ namespace AscendantDao.EditorTools
         static float FloorOf(KitStreet.Variant room) { var v = kitVars.Find(o => o.name == room.name.Substring(0, room.name.IndexOf("Room")) + "Open"); return v != null ? v.floor : 0f; }
 
         /// <summary>The room a building keeps: one made for what it is (a barracks, a hall, an office), otherwise one of the ordinary ones.</summary>
-        static int RoomOf(string of, string cat, int seed)
+        static int RoomOf(string of, Foot f, int seed)
         {
-            string use = cat == "guard" ? "guard" : cat == "cultivation" ? "hall" : cat == "government" ? "office" : "";
+            string cat = f.cat, use = f.use != null ? f.use : cat == "guard" ? "guard" : cat == "cultivation" ? "hall" : cat == "government" ? "office" : "";
             var rooms = roomsOf[of]; var fit = new List<int>();
             for (int i = 0; i < rooms.Count; i++) if (rooms[i] == use) fit.Add(i);
             if (fit.Count == 0) for (int i = 0; i < rooms.Count; i++) if (rooms[i] == "") fit.Add(i);
+            if (fit.Count == 0) { report.Add("    insides: no room for " + of + " as " + use); fit.Add(0); }
             return fit[seed % fit.Count];
         }
 
@@ -117,7 +122,7 @@ namespace AscendantDao.EditorTools
         {
             var v = OpenOf(p); if (v == null) return false;
             string of = v.name.Substring(0, v.name.Length - 4);
-            bool tea = of == "teahouse", inn = of == "inn", shop = v.kit == "shop";
+            bool tea = of == "teahouse", inn = of == "inn", shop = v.kit == "shop", great = v.kit == "land"; string same; if (SameInside.TryGetValue(of, out same)) of = same;
             var go = KitStreet.Place(root, v, kitMat, p.at, p.yaw, false);
             if (inn) go.transform.localScale = Vector3.one * (p.sx / 1.19f); // lodging.py K
             else if (!tea) go.transform.localScale = new Vector3(p.mirror ? -p.sx : p.sx, HeightOf(p), p.sz);
@@ -127,9 +132,9 @@ namespace AscendantDao.EditorTools
             var d = v.sockets.doors[0]; float half = -d.y; // the front wall, in front of the middle
             var door = go.AddComponent<Doorway>();
             door.seed = Mathf.Abs(Mathf.RoundToInt(p.f.c.x * 10f) * 31 + Mathf.RoundToInt(p.f.c.y * 10f) * 17);
-            int room = RoomOf(of, p.f.cat, door.seed); door.room = "Rooms/" + of + "Room" + room; door.use = roomsOf[of][room];
+            int room = RoomOf(of, p.f, door.seed); door.room = "Rooms/" + of + "Room" + room; door.use = roomsOf[of][room];
             door.kind = tea ? Doorway.Kind.Teahouse : inn ? Doorway.Kind.Inn : shop ? Doorway.Kind.Shop : Doorway.Kind.Home;
-            door.title = of + " at " + (-p.f.c.x).ToString("0") + " E, " + (-p.f.c.y).ToString("0") + " N";
+            door.title = v.name.Substring(0, v.name.Length - 4) + (great ? " (" + door.use + ")" : "") + " at " + (-p.f.c.x).ToString("0") + " E, " + (-p.f.c.y).ToString("0") + " N";
             door.door = new Vector3(-d.x, d.z, half);
             float w = tea ? 9.84f : v.w, depth = half * 2f, top = v.sockets.roofTop > 0f ? v.sockets.roofTop : 3.6f * v.storeys + d.z;
             door.within = new Bounds(new Vector3(0, d.z + top * 0.5f, 0), new Vector3(w - 0.2f, top, depth - 0.3f));
@@ -138,7 +143,7 @@ namespace AscendantDao.EditorTools
                 var b = v.sockets.within[0]; Vector3 lo = ToUnity(b.x0, b.y0, b.z0), hi = ToUnity(b.x1, b.y1, b.z1);
                 door.within = new Bounds((lo + hi) * 0.5f, new Vector3(Mathf.Abs(hi.x - lo.x) - 0.2f, hi.y - lo.y, Mathf.Abs(hi.z - lo.z) - 0.3f));
             }
-            if (tea) { door.from = 7f; door.until = 23f; } else if (inn) { door.from = 5f; door.until = 23.95f; } else if (shop) { door.from = Hours(p).x; door.until = Hours(p).y; }
+            if (tea) { door.from = 7f; door.until = 23f; } else if (inn) { door.from = 5f; door.until = 23.95f; } else if (shop) { door.from = Hours(p).x; door.until = Hours(p).y; } else if (great) { door.from = 5f; door.until = 22f; } // the sect rises early
 
             // What keeps you out while it is shut.
             var stop = new GameObject("Shut").AddComponent<BoxCollider>(); stop.transform.SetParent(go.transform, false);
@@ -148,9 +153,10 @@ namespace AscendantDao.EditorTools
             if (shop) door.boards = Boards(go.transform, v, half);
             else
             {
-                string leaf = tea ? "leafTea" : inn ? "leafInn" : d.w < 1.4f ? "leafSingle" : "leafDouble";
+                string leaf = great ? "leafHall" : tea ? "leafTea" : inn ? "leafInn" : d.w < 1.4f ? "leafSingle" : "leafDouble";
                 var leaves = new List<Transform> { Leaf(go.transform, leaf, new Vector3(-d.x + d.w * 0.5f, d.z, half - 0.1f), 0f) };
                 if (leaf != "leafSingle") leaves.Add(Leaf(go.transform, leaf, new Vector3(-d.x - d.w * 0.5f, d.z, half - 0.1f), 180f));
+                if (great) foreach (var l in leaves) l.localScale = new Vector3(d.w * 0.5f, d.h / 3f, 1f); // one pattern of leaf, made to each doorway
                 door.leaves = leaves.ToArray();
                 // Far off, where the plain model has no doorway, the leaves go with the rest of the near one.
                 var group = go.GetComponent<LODGroup>(); var lods = group.GetLODs(); var hung = new List<Renderer>(); foreach (var l in leaves) hung.AddRange(l.GetComponentsInChildren<Renderer>());
@@ -190,7 +196,7 @@ namespace AscendantDao.EditorTools
             foreach (Transform home in root)
             {
                 var door = home.GetComponent<Doorway>(); if (door == null) continue;
-                var v = kitVars.Find(o => o.name == home.name); bool whole = door.kind == Doorway.Kind.Teahouse || door.kind == Doorway.Kind.Inn;
+                var v = kitVars.Find(o => o.name == home.name); bool whole = door.kind == Doorway.Kind.Teahouse || door.kind == Doorway.Kind.Inn || v.kit == "land";
                 // To the walls' inner faces; a shop's front is open.
                 var box = new Bounds(); Vector3 lo = door.within.min, hi = door.within.max;
                 box.SetMinMax(new Vector3(lo.x + 0.09f, door.door.y, lo.z + 0.04f), new Vector3(hi.x - 0.09f, whole ? hi.y - 0.1f : v.floor + v.storeys * 3.2f - 0.05f, hi.z + (door.kind == Doorway.Kind.Shop ? 0.1f : -0.04f)));

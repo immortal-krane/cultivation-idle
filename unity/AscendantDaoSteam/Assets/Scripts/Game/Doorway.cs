@@ -23,7 +23,7 @@ namespace AscendantDao.Game
         public string room;
         public enum Kind { Home, Shop, Teahouse, Inn }
         public Kind kind;
-        /// <summary>"guard", "hall" or "office" where the building is not a home: who is in it.</summary>
+        /// <summary>"guard", "hall" or "office" where the building is not a home, and a sect hall's purpose ("refectory", "dorm"...): who is in it.</summary>
         public string use = "";
         /// <summary>The hours it is open.</summary>
         public float from = 6.5f, until = 20.5f;

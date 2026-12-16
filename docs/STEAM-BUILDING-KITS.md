@@ -360,7 +360,7 @@ and vats, the Teleportation Array. No plain box is left inside the city wall.
 
 Since 2026-12-16 nearly all of Cloudrest is open: 637 of its 647 buildings (homes, shops, workshops, barracks, halls,
 offices, inns, the teahouse). So are the houses and shops outside it: every home in the villages, on the farms, along the
-roads and in the gate suburbs, 298 of 308 buildings. No loading screen: you walk in. `foothills-report.txt` ("insides:")
+roads and in the gate suburbs, 298 of 308 buildings, and all 85 of the sect's halls, dormitories and towers. No loading screen: you walk in. `foothills-report.txt` ("insides:")
 counts them place by place at every build.
 
 | Kept as scenery | Why |
@@ -370,10 +370,14 @@ counts them place by place at every build.
 | resPoorC (151, 49) | houses on every side; found at the build |
 | Ten raised granaries in the villages | nobody goes into one |
 
-The sect's halls are still closed, and their doors are drawn on.
+**The sect** (`sectrooms.py`, `sectpieces.py`, `FoothillsSect.cs`): each hall is furnished for its work. Great halls:
+missions, refectory, lectures, the treasury, the council. Side halls: study, infirmary, armoury, meditation, talismans,
+pills, an elder's quarters. Then the dormitories, the scripture towers (three floors of shelves, joined by stairs) and the
+throne hall on Supreme Peak. The halls keep the sect's hours, 5 to 22. Who is in a hall goes by its work (elders teach and
+keep the treasury, disciples study and eat), and the refectory fills at mealtimes.
 
 - `FoothillsRooms.OpenOf` gives a building its open version; the room comes from its model, its use (home, barracks, hall,
-  office, shop) and its position. 35 models, 61 rooms. Wide houses are in `halls.py`, the inn in `lodging.py`. The country's
+  office, shop) and its position. 43 models. Wide houses are in `halls.py`, the inn in `lodging.py`. The country's
   eleven houses are furnished for what their village lives by: farmers, hunters, miners (`LIVING`).
 - The layout makes way for doors (`FoothillsKits.cs`): overlapping houses of one compound are cut short (`Apart`), doors
   face open ground (`Front`), ground is levelled and steps added (`Doorsteps`), gateways are opened in yard walls until
@@ -402,7 +406,7 @@ Checks:
 
 Add `-each` for one door of each kind of room, `-shots` for pictures, `-speed` (`-hour 20`) for the time a frame takes.
 
-Checked 2026-12-16: 935 open buildings, 5,942 places, 16 of them not reached, in 12 buildings that can all be entered
+Checked 2026-12-16: 1,020 open buildings, 6,566 places, 16 of them not reached, in 12 buildings that can all be entered
 (a bed or seat just out of reach). Every door leads out into the open. The camera is blocked in 0.1% of looks in the city.
 
 Measured 2026-12-16 (RX 9060 XT, High, 1600x900), along the 12 doors that stand closest together, average of two runs:
@@ -416,7 +420,7 @@ Runs of the same thing differ by up to 0.5 ms, so the evening difference is nois
 12.3 ms with no rooms. All 42 room models together are 16.5 MB, so they stay in memory once seen. The laptop (Radeon
 780M) is not measured yet.
 
-Not done: the named places above; the sect's halls; people don't use the stairs while you watch.
+Not done: the named places above; people don't use the stairs while you watch.
 
 ## Test street (`Assets/Editor/KitStreet.cs`)
 

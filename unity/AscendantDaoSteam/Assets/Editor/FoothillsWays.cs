@@ -17,7 +17,7 @@ namespace AscendantDao.EditorTools
         static int TradeGroup(KitPick k) { return (int)(Hash01(k.f.c, 21) * 3.999f); }
         static Vector2 Hours(KitPick k) { return Trading[TradeGroup(k)]; }
 
-        static float HeightOf(KitPick k) { return k.v.kit == "stall" ? 1f : 0.95f + 0.13f * Mathf.Abs(Mathf.Sin(k.f.c.x * 3.17f + k.f.c.y * 1.91f)); } // as KitTile scales it
+        static float HeightOf(KitPick k) { return k.v.kit == "stall" || k.v.kit == "land" || k.v.kit == "base" ? 1f : 0.95f + 0.13f * Mathf.Abs(Mathf.Sin(k.f.c.x * 3.17f + k.f.c.y * 1.91f)); } // so a row's eaves and ridges do not line up as one
 
         /// <summary>Cloths over the wares of shut stalls and boards across shut shops, one mesh a tile for each set of hours.</summary>
         static void ClosingTile(int a, int b)

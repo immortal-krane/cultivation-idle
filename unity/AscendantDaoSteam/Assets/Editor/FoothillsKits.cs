@@ -217,7 +217,7 @@ namespace AscendantDao.EditorTools
             int eased = 0, raised = 0, stepped = 0, gates = 0;
             foreach (var k in kitPicks)
             {
-                if (OpenOf(k) == null) continue;
+                if (OpenOf(k) == null || k.v != null && k.v.kit == "land") continue; // a great hall stands on a terrace and steps of its own
                 float street = InCity(k.f.c) ? 0.5f : 0.75f; // outside the wall a trodden path to a door (HousePaths) is levelled with the rest
                 float hw, hd, walk; PickSize(k, out hw, out hd, out walk);
                 var n = FwdOf(k.yaw); var side = new Vector2(n.y, -n.x); float x = DoorX(k), was = k.at.y; bool did = false;
@@ -688,9 +688,7 @@ namespace AscendantDao.EditorTools
                     continue;
                 }
                 var go = KitStreet.Place(root.transform, p.v, kitMat, p.at, p.yaw, false);
-                // Heights vary a little from house to house (0.95-1.08), so a row's eaves and ridges do not line up as one.
-                float sy = p.v.kit == "stall" || p.v.kit == "land" || p.v.kit == "base" ? 1f : 0.95f + 0.13f * Mathf.Abs(Mathf.Sin(p.f.c.x * 3.17f + p.f.c.y * 1.91f));
-                go.transform.localScale = new Vector3(p.mirror ? -p.sx : p.sx, sy, p.sz);
+                go.transform.localScale = new Vector3(p.mirror ? -p.sx : p.sx, HeightOf(p), p.sz);
                 var g = go.GetComponent<LODGroup>();
                 if (g != null) g.RecalculateBounds();
                 CameraShape(go.transform, p.v);

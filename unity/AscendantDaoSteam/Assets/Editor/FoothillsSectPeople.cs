@@ -43,7 +43,7 @@ namespace AscendantDao.EditorTools
         {
             { "sectPavilion", 0.5f }, { "sectPavilionGreen", 0.5f }, { "summitPavilion", 0.6f }, { "scriptureTower", 1.1f }, { "scriptureTowerGreen", 1.1f }, { "supremeHall", 2.7f },
             { "alchemyFurnace", 0.9f }, { "trialRing", 1.03f }, { "artifactForge", 0.4f }, { "beastYard", 0f }, { "mountainGate", 0f }, { "innerGate", 0f },
-            { "sectDorm", 0.45f }, { "sectDormGreen", 0.45f }, { "sectHallSide", 0.9f }, { "sectHallSideGreen", 0.9f }
+            { "sectDorm", 0.45f }, { "sectDormGreen", 0.45f }
         };
 
         static bool SectBounds(Vector2 p) { float e = -p.x, n = -p.y; return e > 420f && e < 1240f && n > 620f && n < 1420f; }
@@ -69,17 +69,19 @@ namespace AscendantDao.EditorTools
             return new Vector3(p.x, floor > 0f ? k.at.y + floor : Hat(p.x, p.y), p.y);
         }
 
-        /// <summary>The dormitories' and smaller halls' doors, for the way home.</summary>
+        /// <summary>The dormitories' doors, for the way home: in to the common room, where Household.cs finds each a bed.</summary>
         static void SectDoors()
         {
             foreach (var k in kitPicks)
             {
                 string m = SectModel(k); if (m == null) continue;
-                bool dorm = m.StartsWith("sectDorm"), hall = m.StartsWith("sectHallSide"); if (!dorm && !hall) continue;
+                if (!m.StartsWith("sectDorm")) continue;
+                var within = OpenOf(k); var room = within != null ? kitVars.Find(v => v.name == m + "Room0") : null; if (room == null) continue;
+                int beds = 0; foreach (var s in room.sockets.spots) if (s.act == "sleep") beds++;
+                float x = -within.sockets.doors[0].x * k.sx * (k.mirror ? -1f : 1f), foot = Mathf.Clamp(x, -1.1f, 1.1f); // its stair is in the middle, 3 m wide
                 float hd = k.v.d * 0.5f * k.sz, z = SectFloor[m], run = (Mathf.Ceil(z / 0.16f) - 1f) * 0.32f;
-                var d = new Door { foot = k.f, room = dorm ? 10 : 5, step = OnFloor(k, 0, hd + run + 0.7f, 0) };
-                d.inside = dorm ? new[] { OnFloor(k, 0, hd + run, 0), OnFloor(k, 0, hd, z), OnFloor(k, 0, hd - 2.35f, z) }
-                    : new[] { OnFloor(k, 0, hd + run, 0), OnFloor(k, 0, hd, z), OnFloor(k, 0, hd - 2f, z), OnFloor(k, 0, hd - 4.05f, z) };
+                var d = new Door { foot = k.f, room = beds - 1, step = OnFloor(k, foot, hd + run + 0.7f, 0) }; // one bed for whoever minds the house
+                d.inside = new[] { OnFloor(k, foot, hd + run, 0), OnFloor(k, foot, hd, z), OnFloor(k, x, hd - 1.2f, z), OnFloor(k, x, hd - 3.2f, z) };
                 int cell; if (!NearestOpen(new Vector2(d.step.x, d.step.z), 3f, out cell) || doorAt.ContainsKey(cell)) continue;
                 doorAt[cell] = d; doors.Add(d);
             }

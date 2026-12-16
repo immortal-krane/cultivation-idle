@@ -1,6 +1,7 @@
 // The people inside one building while its room is in (Doorway.cs): those of the crowd whose own door this is, once they
 // have come home, and a few who keep the house. They eat and sit by day, cook before meals, and at night lie in the beds:
-// never more of them than there are beds. In a shop somebody keeps the counter; in the teahouse guests come and go.
+// never more of them than there are beds. In a shop somebody keeps the counter; in the teahouse guests come and go. The
+// sect's halls have a place for each of those who work or study there (a place's `look`), and its refectory has mealtimes.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -13,6 +14,7 @@ namespace AscendantDao.Game
             public int look, coat, id = -1; // id: their number in the crowd, or -1 for somebody who stays in
             public float scale = 1f, from, until; public bool keeps;
             public GameObject go; public Figure figure; public CapsuleCollider solid; public Renderer[] all;
+            public int own = -1; // the one place in here that is theirs
             public int at = -1, going = -1, leg; public bool leaving; public float phase;
         }
 
@@ -26,6 +28,8 @@ namespace AscendantDao.Game
 
         static readonly string[] Lodgers = { "merchant", "porter", "scholar", "townsman", "monk", "youthMale", "oldMan", "townswoman" };
         static readonly string[] Disciples = { "discipleMale", "discipleFemale", "discipleMale", "discipleFemale", "monk" };
+        static readonly string[] OfTheSword = { "swordMale", "swordFemale" }, OfTheSect = { "discipleMale", "discipleFemale" };
+        const int MostAtOnce = 12;
         static int made;
 
         public int Count { get { int n = 0; foreach (var p in people) if (p.go != null && p.go.activeSelf) n++; return n; } }
@@ -57,6 +61,7 @@ namespace AscendantDao.Game
                 for (int i = 0; i < beds.Count; i++) Add(rnd, Lodgers[rnd.Next(Lodgers.Length)], 16f + (float)rnd.NextDouble() * 3f, 8f + (float)rnd.NextDouble() * 4f);
                 return;
             }
+            if (System.Array.Exists(plan.places, p => !string.IsNullOrEmpty(p.look))) { Appoint(rnd); return; }
             if (door.use == "hall" || door.use == "office")
             {
                 int most = Mathf.Min(seats.Count, door.use == "hall" ? 5 : 3);
@@ -68,14 +73,28 @@ namespace AscendantDao.Game
                 int off = Mathf.Min(beds.Count, 2 + rnd.Next(2)); for (int i = 0; i < off; i++) Add(rnd, "guard", 0f, 0f); // the watch that is off duty
             }
             // Those who stay in, then everybody in the crowd with this door of their own, while there are beds.
-            int staying = door.use == "guard" ? 0 : Mathf.Min(beds.Count, 1 + rnd.Next(2));
-            for (int i = 0; i < staying; i++) Add(rnd, Stay[rnd.Next(Stay.Length)], 0f, 0f);
+            bool dorm = door.use == "dorm"; int staying = door.use == "guard" ? 0 : dorm ? 1 : Mathf.Min(beds.Count, 1 + rnd.Next(2));
+            for (int i = 0; i < staying; i++) Add(rnd, dorm ? OfTheSect[rnd.Next(2)] : Stay[rnd.Next(Stay.Length)], 0f, 0f);
             if (door.kind == Doorway.Kind.Shop) people[0].keeps = true;
             for (int i = 0; i < crowd.people.Length && people.Count < beds.Count; i++)
             {
                 var p = crowd.people[i];
                 if (p.home.Length < 2 || !door.Inside(p.home[p.home.Length - 1])) continue;
                 people.Add(new Person { look = p.look, coat = p.coat, scale = p.scale, id = i, phase = p.phase });
+            }
+        }
+
+        /// <summary>One person to each place that asks for somebody: elders, disciples or swordsmen, each with hours of their own.</summary>
+        void Appoint(System.Random rnd)
+        {
+            var places = new List<int>(); for (int i = 0; i < plan.places.Length; i++) if (!string.IsNullOrEmpty(plan.places[i].look)) places.Add(i);
+            while (places.Count > MostAtOnce) { int k = rnd.Next(places.Count); if (plan.places[places[k]].act == "sit") places.RemoveAt(k); } // not every bench of the refectory
+            foreach (int i in places)
+            {
+                var place = plan.places[i]; string look = place.look == "elder" ? "sectElder" : (place.look == "sword" ? OfTheSword : OfTheSect)[rnd.Next(2)];
+                bool always = place.act == "sleep" || door.use == "quarters"; // a patient; an elder at home
+                var p = Add(rnd, look, always ? 0f : place.act == "keep" ? door.from : 6f + (float)rnd.NextDouble() * 2.5f, always ? 0f : place.act == "keep" ? door.until : 18f + (float)rnd.NextDouble() * 3f);
+                p.own = i;
             }
         }
 
@@ -92,13 +111,17 @@ namespace AscendantDao.Game
         bool Home(Person p)
         {
             if (p.id >= 0) return crowd.Doing(p.id) == "Home" && !crowd.Called(p.id);
-            return DayClock.Now == null || DayClock.Within(DayClock.Now.hour, p.from, p.until);
+            if (DayClock.Now == null) return true;
+            float h = DayClock.Now.hour, late = p.phase * 0.5f; // in ones and twos to a meal, not all at the stroke of the bell
+            if (p.own >= 0 && door.use == "refectory" && plan.places[p.own].act == "sit") return DayClock.Within(h, 6f + late, 8f + late) || DayClock.Within(h, 11.5f + late, 13.3f + late) || DayClock.Within(h, 17.5f + late, 19.3f + late);
+            return DayClock.Within(h, p.from, p.until);
         }
 
         /// <summary>Where each should be at this hour; -1: nowhere (there is no more room).</summary>
         int Wanted(int k)
         {
             var p = people[k]; float h = DayClock.Now != null ? DayClock.Now.hour : 10f;
+            if (p.own >= 0) return door.use == "quarters" && beds.Count > 0 && DayClock.Within(h, 21.75f, 5.5f) ? beds[0] : p.own;
             if (door.kind == Doorway.Kind.Teahouse) return p.keeps ? counter : k - 1 < seats.Count ? seats[k - 1] : -1;
             if (door.kind == Doorway.Kind.Inn) { if (p.keeps) return counter; return DayClock.Within(h, 21.75f, 6.5f) ? beds[k - 1] : k - 1 < seats.Count ? seats[k - 1] : -1; }
             if (p.keeps && counter >= 0 && DayClock.Within(h, door.from, door.until)) return counter;
@@ -188,7 +211,7 @@ namespace AscendantDao.Game
             }
             else t.SetPositionAndRotation(at, Quaternion.LookRotation(fwd));
             if (p.solid != null) p.solid.enabled = place.act == "keep" || place.act == "stand";
-            string clip = place.act == "sleep" ? "Stand" : place.act == "sit" ? "Sit" : "Wait";
+            string clip = place.act == "sleep" ? "Stand" : place.act == "sit" ? "Sit" : place.act == "meditate" ? "Meditate" : "Wait";
             p.figure.BeginLoop(p.figure.Has(clip) ? clip : "Stand", p.phase);
         }
 

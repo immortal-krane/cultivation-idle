@@ -11,7 +11,9 @@ from mathutils import Matrix, Vector
 import kit
 import kits
 import landmarks as L
+import lodging
 import parts as P
+import rooms
 import sectspans
 
 GOLD = '#a08748'
@@ -57,7 +59,13 @@ def dorm(spec, lod=0):
     L._stair(m, S, 0, -d / 2, 3.0, z, lod, cols)
     hx, y0, y1, yv = w / 2 - 0.8, -d / 2 + 2.2, d / 2 - 0.7, -d / 2 + 0.6
     top, bx = z + H, 2 * (w / 2 - 0.8) / n
-    m.box((-hx, y0, z), (hx, y1, top), look.wall, skip=('bottom',))
+    opens, cy, walls = spec.get('open') and lod < 2, (y0 + y1) / 2, []
+    m.windows = [] if opens else None
+    way_in = (-hx + bx * (3 + 0.5), 1.7, 2.4)  # the middle one of its three doors
+    if opens:
+        walls = L._walls(m, look, (hx, (y1 - y0) / 2), z, top, way_in, cy)
+    else:
+        m.box((-hx, y0, z), (hx, y1, top), look.wall, skip=('bottom',))
     if lod < 2:
         for i in range(n + 1):
             x = -hx + bx * i
@@ -73,12 +81,13 @@ def dorm(spec, lod=0):
         for i in range(n):
             x = -hx + bx * (i + 0.5)
             if i % 2:
-                P.panel(m, look.door, (x, y0, z + 1.3), min(1.7, bx * 0.6), 2.45, depth=0.08)
+                if not (opens and i == 3):
+                    P.panel(m, look.door, (x, y0, z + 1.3), min(1.7, bx * 0.6), 2.45, depth=0.08)
             else:
-                P.panel(m, look.window, (x, y0, z + 1.65), bx * 0.66, 1.4, depth=0.07)
+                L._pane(m, look, (x, y0, z + 1.65), bx * 0.66, 1.4, depth=0.07)
                 if lod == 0:
                     m.box((x - bx * 0.36, y0 - 0.12, z + 0.82), (x + bx * 0.36, y0, z + 0.93), look.frame['X'])
-            P.panel(m, look.window, (x, y1, z + 1.8), bx * 0.5, 1.0, face=180, depth=0.06)
+            L._pane(m, look, (x, y1, z + 1.8), bx * 0.5, 1.0, face=180, depth=0.06)
         if lod == 0:
             rnd = random.Random(spec['seed'])
             for s in (-1, 1):
@@ -90,39 +99,64 @@ def dorm(spec, lod=0):
             for k in range(3):
                 P.jar(m, (x + 0.5 * k, y0 - 0.42, z), scale=0.6, body='#5a4636')
     ridge = L._hip(m, look, (0, (yv + y1) / 2), (hx, (y1 - yv) / 2), top, 1.0, 2.5, lod, lift=0.3, horn=0.9)
-    cols.append(((-hx, y0, z), (hx, y1, top)))
-    return L._out(m, cols, ridge)
+    cols += [*walls, ((-hx, y0, top - 0.3), (hx, y1, top))] if opens else [((-hx, y0, z), (hx, y1, top))]
+    return L._out(m, cols, ridge, **(dict(L._inside((hx, (y1 - y0) / 2), z, top, way_in, [z], m.windows, cy), bays=[n, 1]) if opens else {}))
+
+
+TOWER_WELLS = ((3.04, 4.24, -3.7, 1.8), (-3.44, -2.24, -1.9, 2.8))  # its two stairs, climbing to +x along the back and then the front: y0, y1, x0, x1
+
+
+def well_frame(well):
+    """A stair climbing to +x, in the frame lodging.Turned and lodging.along_x turn from."""
+    y0, y1, x0, x1 = well
+    return -y1, -y0, x0, x1
 
 
 def library(spec, lod=0):
-    """The scripture tower: three storeys of lattice, each under its own eaves and behind its own balcony."""
+    """The scripture tower: three storeys of lattice, each under its own eaves and behind its own balcony. `open`: a real
+    doorway, and the stairs' openings in its two upper floors."""
     S, look, m, cols = L.Stones(), L._look(TILES[spec['tile']]), kit.Model(L._name(spec, lod)), []
     w, d, z = spec['w'], spec['d'], 1.1
     L._terrace(m, S, w, d, z, cols, lod)
     L._stair(m, S, 0, -d / 2, 4.0, z, lod, cols)
     hx, hy, base = w / 2 - 1.9, d / 2 - 1.7, z
     foot = (hx, hy)
+    opens, storeys, walls = spec.get('open') and lod < 2, [], []
+    m.windows = [] if opens else None
     for s, h in enumerate((4.0, 3.2, 3.0)):
+        storeys.append((z, hx, hy, z + h))
         if lod == 2:
             m.box((-hx, -hy, z), (hx, hy, z + h), look.wall, skip=('bottom',))
         else:
-            xs, ys = L._storey(m, look, S, (0, 0), (hx, hy), 5, 4 - s, z, h, lod, door='F' if s == 0 else None, r=0.2 - 0.02 * s, win=(0.76, 0.52))
+            xs, ys = L._storey(m, look, S, (0, 0), (hx, hy), 5, 4 - s, z, h, lod, door='F' if s == 0 else None, r=0.2 - 0.02 * s, win=(0.76, 0.52), hollow=walls if opens else None)
             L._eaves(m, look, xs, ys, z + h - 0.3, lod, n=2, reach=0.55)
         if s == 2:
             top = L._hip(m, look, (0, 0), (hx, hy), z + h, 1.4, 3.0, lod, lift=0.55, horn=1.6, pearl=True)
         else:
             bx, by = hx - 0.9, hy - 0.8
-            zz = L._hip(m, look, (0, 0), (hx, hy), z + h, 1.2, 1.0, lod, top=(bx + 0.25, by + 0.25), lift=0.4, horn=1.2)
-            m.box((-bx, -by, zz - 0.7), (bx, by, zz + 0.1), look.frame['X'], skip=('bottom',))
+            zz = L._hip(m, look, (0, 0), (hx, hy), z + h, 1.2, 1.0, lod, top=(bx + 0.25, by + 0.25), lift=0.4, horn=1.2, plate=not opens)
+            if opens:  # the timbers between two storeys, with the stair's opening through them
+                well = well_frame(TOWER_WELLS[s])
+                for e, (gx, gy, za, zb) in enumerate(((hx + 0.06, hy + 0.06, z + h - 0.3, z + h + 0.02), (bx, by, z + h + 0.02, zz + 0.16))):
+                    part = lodging.along_x(rooms.floor_cols(-gy, gy, -gx, gx, za, zb, well))
+                    walls += part
+                    for lo, hi in part:
+                        m.box(lo, hi, look.frame['X'])
+                walls += lodging.along_x(rooms.stair_cols(*well, z, zz + 0.16) + rooms.rail_cols(well, zz + 0.16))
+            else:
+                m.box((-bx, -by, zz - 0.7), (bx, by, zz + 0.1), look.frame['X'], skip=('bottom',))
             if lod < 2:
-                L._balcony(m, look, (0, 0), (bx, by), zz + 0.16, lod, out=0.65)
+                L._balcony(m, look, (0, 0), (bx, by), zz + 0.16, lod, out=0.65, deck=not opens)
             z, hx, hy = zz + 0.16, bx, by
     if lod == 0:
         P.panel(m, look.sign, (0, -foot[1] - 0.22, base + 3.3), 2.6, 0.8, depth=0.12)
         for x in (-2.7, 2.7):
             P.lantern(m, (x, -foot[1] - 0.6, base + 3.5), r=0.32, paper=kits.LANTERN_RED)
-        cols.append(((-foot[0], -foot[1], base), (foot[0], foot[1], top - 3)))
-    return L._out(m, cols, top)
+        cols += [*walls, ((-hx, -hy, storeys[2][3] - 0.3), (hx, hy, storeys[2][3]))] if opens else [((-foot[0], -foot[1], base), (foot[0], foot[1], top - 3))]
+    if not opens:
+        return L._out(m, cols, top)
+    inside = L._inside((foot[0] - 0.06, foot[1] - 0.06), base, storeys[2][3], (0.0, 1.9, 2.5), [s[0] for s in storeys], m.windows)
+    return L._out(m, cols, top, frames=[[round(v, 3) for v in s] for s in storeys], **inside)
 
 
 # -- gateways -------------------------------------------------------------------------------------------

@@ -19,7 +19,7 @@ namespace AscendantDao.EditorTools
     public static partial class FoothillsBuilder
     {
         sealed class Road { public string id, name, kind; public float width, grade; public List<Vector2> pts = new List<Vector2>(); public float[] prof; public bool[] bank; }
-        sealed class Foot { public Vector2 c; public float yaw, w, d, y, height, roof, lift; public string cat; public Foot lot; public bool fixedY, round, path; public Vector2 door, doorTo; public string model; public int face; }
+        sealed class Foot { public Vector2 c; public float yaw, w, d, y, height, roof, lift; public string cat; public Foot lot; public bool fixedY, round, path; public Vector2 door, doorTo; public string model; public int face; /* what its inside is for, where the plan says */ public string use; }
 
         static readonly List<Road> roads = new List<Road>();
         static readonly List<Foot> feet = new List<Foot>();

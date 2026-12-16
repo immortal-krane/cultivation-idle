@@ -21,6 +21,7 @@ import kit
 import kits
 import lodging
 import parts as P
+import sectrooms
 from furniture import (Room, altar, bed, books, cabinet, chest, desk, display, lamp, lamp_stand, loom, mat, pot, rack,
                        rug, screen, shift, stores, stove, table, tea_things, vat, wares, wood)
 
@@ -498,10 +499,10 @@ def leaf(spec, lod=0):
 
 
 def inside(spec, lod=0):
-    r = {'tea': tea_room, 'inn': lodging.inn_room}.get(spec['room'], room)(spec)
+    r = {'tea': tea_room, 'inn': lodging.inn_room, 'sect': sectrooms.room}.get(spec['room'], room)(spec)
     boxes = [dict(zip(('x0', 'y0', 'z0', 'x1', 'y1', 'z1'), c)) for c in r.cols]
-    use = spec.get('household')  # what the building is for, where that is not a home or a shop
-    return r.m, {'boxes': boxes, 'spots': r.spots, 'lights': r.lights, 'use': use if use in ('guard', 'hall', 'office') else ''}
+    use = spec.get('plan') or (spec.get('household') if spec.get('household') in ('guard', 'hall', 'office') else '')  # what the building is for, where that is not a home or a shop
+    return r.m, {'boxes': boxes, 'spots': r.spots, 'lights': r.lights, 'use': use}
 
 
 # -- what is built (build.py's VARIANTS; last, so that every material is there) -------------------------------
@@ -543,7 +544,7 @@ def variants():
         of = dict(stairs, open=True, roof=roof)
         out.append((kind, name + 'Open', w, d, storeys, wealth, dict(of, base=name)))
         out += [('room', f'{name}Room{i}', w, d, storeys, wealth, dict(h, kind=kind, room='kit', base=name, of=of)) for i, h in enumerate(inside_)]
-    return out + [
+    return out + sectrooms.variants() + [
         ('tea', 'teahouseOpen', 14.0, 12.0, 2, 1, {'open': True}),
         ('room', 'teahouseRoom0', 14.0, 12.0, 2, 1, {'room': 'tea'}),
         ('tea', 'innOpen', 11.9, 5.2, 2, 1, {'open': True, 'house': 'inn'}),
@@ -551,5 +552,6 @@ def variants():
         ('leaf', 'leafInn', 1.25, 0.1, 1, 1, {'leaf': 'lattice', 'h': 2.975}),
         ('leaf', 'leafSingle', 1.1, 0.1, 1, 1, {'leaf': 'plank', 'h': 2.3}),
         ('leaf', 'leafDouble', 0.9, 0.1, 1, 1, {'leaf': 'lattice', 'h': 2.5}),
+        ('leaf', 'leafHall', 1.0, 0.1, 1, 2, {'leaf': 'lattice', 'h': 3.0}),  # a great hall's: Unity fits it to each doorway
         ('leaf', 'leafTea', 1.476, 0.1, 1, 1, {'leaf': 'lattice', 'h': 3.075}),
     ]

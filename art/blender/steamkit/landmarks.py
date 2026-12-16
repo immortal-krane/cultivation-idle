@@ -98,14 +98,16 @@ def _arch(m, S, span, spring, slab, y0, y1, lod, cx=0.0):
             m.box((-ln / 2 - 0.02, -0.14, -0.6), (ln / 2 + 0.02, 0.14, 0), S.dressed if i % 2 else S.dark, M=R)
 
 
-def _hip(m, look, at, half, z, reach, rise, lod, top=None, lift=0.4, horn=1.2, pearl=False, ball=False):
+def _hip(m, look, at, half, z, reach, rise, lod, top=None, lift=0.4, horn=1.2, pearl=False, ball=False, plate=True):
     """A hip roof on walls `half` (half width, half depth) whose top is at z. `top`: where the slopes end (half
-    sizes): None for a full roof; a size for a skirt roof round an upper storey. Returns the height it ends at."""
+    sizes): None for a full roof; a size for a skirt roof round an upper storey. `plate`: the timbers it lies on (a tower
+    with a stair in it draws its own, with the stair's opening). Returns the height it ends at."""
     hx, hy = half
     rx, ry = hx + reach, hy + reach
     if top is None:
         top = (max(0.25, rx - ry * 0.92), 0.0) if rx - ry > 0.4 else (0.2, 0.2)
-    m.box((at[0] - hx - 0.06, at[1] - hy - 0.06, z - 0.3), (at[0] + hx + 0.06, at[1] + hy + 0.06, z + 0.02), look.frame['X'])
+    if plate:
+        m.box((at[0] - hx - 0.06, at[1] - hy - 0.06, z - 0.3), (at[0] + hx + 0.06, at[1] + hy + 0.06, z + 0.02), look.frame['X'])
     eave = P.eave_for(z, hy, ry, rise, top=top[1])
     P.roof(m, (rx, ry), top, eave, eave + rise, look.roof(1), sides='FBLR', at=at, lift=lift, cover='courses', courses=1,
            horns=True, lapped=False, horn=horn, ornate=lod < 2)
@@ -153,12 +155,51 @@ def _eaves(m, look, xs, ys, z, lod, n=3, reach=0.75):
             P.brackets(m, x, y, z, look.frame, [(o, 0), (0, 1), (0, -1)], n=n, reach=reach)
 
 
-def _storey(m, look, S, at, half, nx, ny, z, h, lod, door=None, r=0.16, win=(0.72, 0.5), solid=True):
+WALL = 0.2  # how thick the walls of a hall one can go into are
+
+
+def _pane(m, look, centre, w, h, face=0, depth=0.04):
+    """A lattice on a wall; a building one can go into keeps a list of them, for the paper inside (rooms.windows)."""
+    P.panel(m, look.window, centre, w, h, face=face, depth=depth)
+    if getattr(m, 'windows', None) is not None:
+        m.windows.append([round(v, 3) for v in (*centre, w, h, face)])
+
+
+def _walls(m, look, half, z0, z1, door=None, cy=0.0):
+    """Four real walls, with a doorway (middle, width, height) in the front one; the boxes that stop you."""
+    (x, y), t = half, WALL
+    a, b = cy - y, cy + y
+    out = [((-x, b - t, z0), (x, b, z1)), ((-x, a + t, z0), (-x + t, b - t, z1)), ((x - t, a + t, z0), (x, b - t, z1))]
+    if door:
+        dx, dw, dh = door
+        out += [((-x, a, z0), (dx - dw / 2, a + t, z1)), ((dx + dw / 2, a, z0), (x, a + t, z1)), ((dx - dw / 2, a, z0 + dh), (dx + dw / 2, a + t, z1))]
+        for s in (-1, 1):  # the frame it hangs in
+            m.box((dx + s * dw / 2 - 0.07, a - 0.08, z0), (dx + s * dw / 2 + 0.07, a + t + 0.02, z0 + dh), look.frame['Z'])
+        m.box((dx - dw / 2 - 0.12, a - 0.09, z0 + dh), (dx + dw / 2 + 0.12, a + t + 0.03, z0 + dh + 0.16), look.frame['X'])
+    else:
+        out.append(((-x, a, z0), (x, a + t, z1)))
+    for lo, hi in out:
+        m.box(lo, hi, look.wall)
+    return out
+
+
+def _inside(half, z0, z1, door, storeys, windows, cy=0.0):
+    """What Unity needs of a hall one can go into: its doorway, its floors, its windows and how far its walls reach."""
+    (x, y), (dx, dw, dh) = half, door
+    box = dict(zip(('x0', 'y0', 'z0', 'x1', 'y1', 'z1'), (round(v, 3) for v in (-x, cy - y, z0, x, cy + y, z1))))
+    return {'doors': [{'x': round(dx, 3), 'y': round(cy - y, 3), 'z': round(z0, 3), 'w': round(dw, 3), 'h': round(dh, 3)}],
+            'storeys': [round(v, 3) for v in storeys], 'windows': windows, 'within': [box]}
+
+
+def _storey(m, look, S, at, half, nx, ny, z, h, lod, door=None, r=0.16, win=(0.72, 0.5), solid=True, hollow=None):
     """One storey of a timber tower or gate hall: plaster between lacquered posts, a wide lattice in every bay.
-    `door`: 'F' or 'B' puts a pair of doors in that side's middle bay."""
+    `door`: 'F' or 'B' puts a pair of doors in that side's middle bay. `hollow`: a list that takes its real walls' boxes,
+    in place of one solid block (for a tower one can climb, at the origin)."""
     cx, cy = at
     hx, hy = half
-    if solid:
+    if hollow is not None:
+        hollow += _walls(m, look, (hx - 0.06, hy - 0.06), z, z + h, (0.0, min(1.9, 2 * hx / nx * 0.8), min(2.5, h - 0.6)) if door else None)
+    elif solid:
         m.box((cx - hx + 0.06, cy - hy + 0.06, z), (cx + hx - 0.06, cy + hy - 0.06, z + h), look.wall, skip=('bottom',))
     xs, ys = _posts(m, look, S, at, half, nx, ny, z, z + h, r, lod, feet=False)
     if not solid:
@@ -170,13 +211,14 @@ def _storey(m, look, S, at, half, nx, ny, z, h, lod, door=None, r=0.16, win=(0.7
         for side, y, face in (('F', cy - hy + 0.05, 0), ('B', cy + hy - 0.05, 180)):
             if door == side and i == nx // 2:
                 dh = min(2.5, h - 0.6)
-                P.panel(m, look.door, (x, y, z + dh / 2 + 0.05), min(1.9, bx * 0.8), dh, face=face, depth=0.08)
+                if hollow is None:
+                    P.panel(m, look.door, (x, y, z + dh / 2 + 0.05), min(1.9, bx * 0.8), dh, face=face, depth=0.08)
             else:
-                P.panel(m, look.window, (x, y, zc), ww, wh, face=face, depth=0.06)
+                _pane(m, look, (x, y, zc), ww, wh, face=face, depth=0.06)
     for j in range(ny):
         y = ys[j] + by / 2
         for x, face in ((cx + hx - 0.05, 90), (cx - hx + 0.05, -90)):
-            P.panel(m, look.window, (x, y, zc), by * win[0], wh, face=face, depth=0.06)
+            _pane(m, look, (x, y, zc), by * win[0], wh, face=face, depth=0.06)
     if lod == 0:  # rails under and over the lattices
         for zz in (zc - wh / 2 - 0.1, zc + wh / 2 + 0.1):
             for side, y in (('F', ys[0]), ('B', ys[-1])):
@@ -189,11 +231,15 @@ def _storey(m, look, S, at, half, nx, ny, z, h, lod, door=None, r=0.16, win=(0.7
     return xs, ys
 
 
-def _balcony(m, look, at, half, z, lod, out=0.7):
+def _balcony(m, look, at, half, z, lod, out=0.7, deck=True):
     """A walk with a rail round an upper storey."""
     hx, hy = half[0] + out, half[1] + out
     x0, x1, y0, y1 = at[0] - hx, at[0] + hx, at[1] - hy, at[1] + hy
-    m.box((x0, y0, z - 0.16), (x1, y1, z), look.wood['X'])
+    if deck:
+        m.box((x0, y0, z - 0.16), (x1, y1, z), look.wood['X'])
+    else:  # only outside the walls: the floor within has a stair's opening
+        for lo, hi in (((x0, y0), (x1, y0 + out)), ((x0, y1 - out), (x1, y1)), ((x0, y0 + out), (x0 + out, y1 - out)), ((x1 - out, y0 + out), (x1, y1 - out))):
+            m.box((*lo, z - 0.16), (*hi, z), look.wood['X'])
     if lod == 0:
         for a, b in (((x0, y0), (x1, y0)), ((x0, y1), (x1, y1)), ((x0, y0), (x0, y1)), ((x1, y0), (x1, y1))):
             P.railing(m, a, b, z, look.frame, height=0.8, posts=max(2, round((abs(a[0] - b[0]) + abs(a[1] - b[1])) / 2.2)))
@@ -489,7 +535,8 @@ def city_gate(spec, lod=0):
 
 def great_hall(spec, lod=0):
     """A hall of state. `body` its posts' rectangle, on a terrace `w` by `d`: a pillared veranda all round, doors across
-    the middle bays, lattices beside them, under one roof or ('double') two, green glazed unless `tile` says otherwise."""
+    the middle bays, lattices beside them, under one roof or ('double') two, green glazed unless `tile` says otherwise.
+    `open`: the middle doors are a real doorway, into a hall with walls of its own (sectrooms.py furnishes it)."""
     S, look, m, cols = Stones(spec.get('white')), _look(spec.get('tile') or kits.GLAZE_GREEN), kit.Model(_name(spec, lod)), []
     w, d, (bw, bd), tiers, H, nx, ny = spec['w'], spec['d'], spec['body'], spec['tiers'], spec['post'], *spec['bays']
     tier, z = 0.9, 0.0
@@ -511,10 +558,17 @@ def great_hall(spec, lod=0):
     hx, hy, v = bw / 2, bd / 2, 1.9
     ix, iy = hx - v, hy - v
     top = z + H
+    opens = spec.get('open') and lod < 2
+    m.windows = [] if opens else None
+    way_in = (0.0, 2 * ix / nx * 0.82, min(3.3, H - 0.75))
+    walls = []
     if lod < 2:
         xs, ys = _posts(m, look, S, (0, 0), (hx, hy), nx, ny, z, top, 0.24, lod)
         _eaves(m, look, xs, ys, top - 0.1, lod, reach=0.95)
-        m.box((-ix, -iy, z), (ix, iy, top + 0.3), look.wall, skip=('bottom', 'top'))
+        if opens:
+            walls = _walls(m, look, (ix, iy), z, top + 0.3, way_in)
+        else:
+            m.box((-ix, -iy, z), (ix, iy, top + 0.3), look.wall, skip=('bottom', 'top'))
         m.box((-hx, -hy, top - 0.08), (hx, hy, top), look.wood['X'])  # the veranda's ceiling
         bx = 2 * ix / nx
         doors = {i for i in range(nx) if abs(i - (nx - 1) / 2) <= 1.1}
@@ -524,20 +578,22 @@ def great_hall(spec, lod=0):
         for i in range(nx):
             x = -ix + bx * (i + 0.5)
             if i in doors:
-                P.panel(m, look.door, (x, -iy, z + 1.75), bx * 0.82, 3.3, depth=0.1)
-                P.panel(m, look.window, (x, -iy, z + 3.4 + (H - 3.7) / 2), bx * 0.82, H - 4.0, depth=0.06) if H > 4.6 else None
+                if not (opens and i == nx // 2):
+                    P.panel(m, look.door, (x, -iy, z + 1.75), bx * 0.82, 3.3, depth=0.1)
+                if H > 4.6:
+                    _pane(m, look, (x, -iy, z + 3.4 + (H - 3.7) / 2), bx * 0.82, H - 4.0, depth=0.06)
             else:
-                P.panel(m, look.window, (x, -iy, z + H * 0.5), bx * 0.78, H * 0.52, depth=0.08)
+                _pane(m, look, (x, -iy, z + H * 0.5), bx * 0.78, H * 0.52, depth=0.08)
                 if lod == 0:  # the dado under the lattice
                     m.box((x - bx * 0.39, -iy - 0.1, z + 0.15), (x + bx * 0.39, -iy, z + H * 0.21), look.wood['X'])
             if i == nx // 2:
                 P.panel(m, look.door, (x, iy, z + 1.5), min(bx * 0.82, 2.6), 2.8, face=180, depth=0.1)
             else:
-                P.panel(m, look.window, (x, iy, z + H * 0.5), bx * 0.7, H * 0.45, face=180, depth=0.08)
+                _pane(m, look, (x, iy, z + H * 0.5), bx * 0.7, H * 0.45, face=180, depth=0.08)
         by = 2 * iy / ny
         for j in range(ny):
             for s in (-1, 1):
-                P.panel(m, look.window, (s * ix, -iy + by * (j + 0.5), z + H * 0.5), by * 0.7, H * 0.45, face=s * 90, depth=0.08)
+                _pane(m, look, (s * ix, -iy + by * (j + 0.5), z + H * 0.5), by * 0.7, H * 0.45, face=s * 90, depth=0.08)
         if lod == 0:
             for x in (xs[nx // 2 - 1], xs[(nx + 1) // 2 + 1] if nx % 2 else xs[nx // 2 + 1]):
                 P.lantern(m, (x, -hy - 0.55, top - 0.5), r=0.42, paper=kits.LANTERN_RED)
@@ -565,9 +621,9 @@ def great_hall(spec, lod=0):
             if tiers > 1:
                 _censer(m, at, 1.25)
                 cols.append(((at[0] - 0.5, at[1] - 0.5, z), (at[0] + 0.5, at[1] + 0.5, z + 1.3)))
-        cols.append(((-ix, -iy, z), (ix, iy, top)))
+        cols += [*walls, ((-ix, -iy, top - 0.3), (ix, iy, top))] if opens else [((-ix, -iy, z), (ix, iy, top))]
         cols += [((x - 0.26, y - 0.26, z), (x + 0.26, y + 0.26, top)) for x in [-hx + 2 * hx * i / nx for i in range(nx + 1)] for y in (-hy, hy)]
-    return _out(m, cols, ridge)
+    return _out(m, cols, ridge, **(_inside((ix, iy), z, top, way_in, [z], m.windows) if opens else {}))
 
 
 def hall_gate(spec, lod=0):
