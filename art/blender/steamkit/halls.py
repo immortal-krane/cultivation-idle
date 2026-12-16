@@ -11,6 +11,7 @@ from furniture import (altar, bed, books, cabinet, chest, desk, lamp, lamp_stand
                        stores, stove, table, tea_things, vat)
 
 IN, WAY = 0.2, 1.0  # the walls' inner face; how far from the front the doorways between rooms are
+LIVING = {'farmer': 'mixed', 'hunter': 'herbs', 'miner': 'box'}  # what a country household has on its shelves
 WOOL = ('kitCloth8f6a4a', 'kitCloth5d6b55', 'kitCloth5f6e7a')
 
 
@@ -50,18 +51,25 @@ def bunks(r, p):
     lamp(r, (p.xi + p.xo) / 2, p.yf + 1.6, p.top - 0.2, reach=5.0)
 
 
-def kitchen(r, p):
+def kitchen(r, p, who=None):
     stove(r, r.at(p.o(0.75), p.yb - 0.45, p.z), w=1.2, way=p.way, logs=-p.out)
     vat(r, r.at(p.i(0.4), p.yb - 0.4, p.z), 0.9)
-    rack(r, r.at(p.o(0.24), p.yf + 1.35, p.z, -90 * p.out), 1.3, 'pottery', h=1.0, levels=2)
-    if p.yb - p.yf > 4.9:
+    rack(r, r.at(p.o(0.24), p.yf + 1.35, p.z, -90 * p.out), 1.3, LIVING.get(who, 'pottery'), h=1.0, levels=2)
+    if who in LIVING and p.yb - p.yf > 4.9:
+        stores(r, r.at(p.i(0.3), p.yf + 2.5, p.z, 90 * p.out), w=1.5)
+    elif p.yb - p.yf > 4.9:
         rack(r, r.at(p.i(0.24), p.yf + 2.5, p.z, 90 * p.out), 1.3, 'mixed', h=1.7, levels=3)
     lamp(r, (p.xi + p.xo) / 2, p.yf + 1.8, p.top - 0.2, reach=5.0)
 
 
 def work(r, p, who):
     """The household's own work: a loom, or somebody's desk and books."""
-    if who == 'weaver' and p.yb - p.yf > 3.6:
+    if who in LIVING:
+        stores(r, r.at(p.o(0.3), p.yf + 1.9, p.z, -90 * p.out), w=1.9)
+        for x in (0.75, 2.05):
+            if x + 0.7 < p.w:
+                rack(r, r.at(p.o(x), p.yb - 0.24, p.z), 1.2, LIVING[who], h=1.7, levels=3)
+    elif who == 'weaver' and p.yb - p.yf > 3.6:
         loom(r, r.at(p.o(1.0), p.yb - 1.0, p.z), way=p.way)
         rack(r, r.at(p.i(0.24), p.yf + 2.5, p.z, 90 * p.out), 1.2, 'cloth', h=1.7)
     else:
@@ -237,7 +245,7 @@ def hall_rooms(spec, sockets, r, plaster):
                 work(r, front, 'scholar')
             p = Part(p.xi, p.xo, ym + 0.05, y1, z, top, p.way + [(xg, ym - 0.5), (xg, ym + 0.6)])
         if use == 'kitchen':
-            kitchen(r, p)
+            kitchen(r, p, who)
         elif use == 'bedroom':
             bedroom(r, p, spec)
         elif use == 'bunks':

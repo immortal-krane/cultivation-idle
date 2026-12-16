@@ -15,6 +15,7 @@ import math
 
 from mathutils import Matrix
 
+import country
 import halls
 import kit
 import kits
@@ -522,6 +523,9 @@ OPEN = [
     ('resCommonC', 'res', 12.0, 6.5, 1, 1, 'gable', {}, [{'household': 'weaver'}, {'household': 'guard'}]),
     ('resRichA', 'res', 13.0, 7.5, 1, 2, 'hip', {}, [{'household': 'scholar'}, {'household': 'hall'}, {'household': 'office'}]),
     ('resRichC', 'res', 16.0, 8.0, 1, 2, 'hip', {}, [{'household': 'scholar'}, {'household': 'hall'}]),
+    # the country's (country.py HOUSES), by what each village lives by
+    *[(n, 'res', w, d, st, wl, roof, x, [{'household': h} for h in {'farmH': ('farmer', 'weaver'), 'cabin': ('hunter', 'family'), 'miner': ('miner', 'family')}[n[:5]]][:1 if w < 8 else 2])
+      for n, w, d, st, wl, roof, x in country.HOUSES],
     ('shopPoorA', 'shop', 5.0, 10.0, 1, 0, None, {}, [{'trade': 'mixed'}, {'trade': 'pottery'}]),
     ('shopCommonA', 'shop', 6.0, 11.0, 1, 1, None, {}, [{'trade': 'cloth'}, {'trade': 'herbs'}, {'trade': 'mixed'}]),
     ('shopCommonC', 'shop', 4.9, 14.0, 2, 1, None, {'stair': 1, 'stairFrom': 7.6}, [{'trade': 'herbs'}, {'trade': 'mixed'}]),

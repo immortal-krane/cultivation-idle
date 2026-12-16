@@ -18,11 +18,11 @@ namespace AscendantDao.EditorTools
 
         static Vector3 ToUnity(float x, float y, float z) { return new Vector3(-x, z, -y); }
 
-        /// <summary>The open version of a building in the city (or of an inn anywhere), or null.</summary>
+        /// <summary>The open version of a building, or null.</summary>
         static KitStreet.Variant OpenOf(KitPick p)
         {
             string name = p.v != null ? p.v.name : p.model != null ? p.model.name : p.f.model;
-            if (p.closed || !InCity(p.f.c) && name != "inn") return null;
+            if (p.closed) return null;
             return name != null ? kitVars.Find(v => v.name == name + "Open") : null;
         }
 
@@ -84,6 +84,18 @@ namespace AscendantDao.EditorTools
             var uses = new SortedDictionary<string, int>();
             foreach (var p in kitPicks) if (InCity(p.f.c) && (p.v == null || p.v.kit == "res" || p.v.kit == "shop")) { string k = p.f.cat + ": " + (p.v != null ? p.v.name : p.model.name); int n; uses.TryGetValue(k, out n); uses[k] = n + 1; }
             var line = new System.Text.StringBuilder("  what stands on which plots:"); foreach (var kv in uses) line.Append(" " + kv.Key + " " + kv.Value + ";"); report.Add(line.ToString());
+            // And outside the wall, place by place.
+            var towns = new SortedDictionary<string, int[]>(); var kept = new SortedDictionary<string, SortedDictionary<string, int>>();
+            foreach (var p in kitPicks)
+            {
+                string name = p.v != null ? p.v.name : p.model != null ? p.model.name : null;
+                if (InCity(p.f.c) || InSect(p.f.c) || name == null || p.v != null && p.v.kit != "res" && p.v.kit != "shop" && name != "countryStore" || p.v == null && name == "memorialArch") continue;
+                string at = "farms, roads and gate suburbs"; foreach (var v in villages) if (Vector2.Distance(v.c, p.f.c) < v.rad * 1.5f + 20f) at = v.name;
+                int[] n; if (!towns.TryGetValue(at, out n)) { towns[at] = n = new int[2]; kept[at] = new SortedDictionary<string, int>(); }
+                n[1]++; if (OpenOf(p) != null) { n[0]++; continue; }
+                int c; kept[at].TryGetValue(name, out c); kept[at][name] = c + 1;
+            }
+            foreach (var kv in towns) { var not = new System.Text.StringBuilder(); foreach (var o in kept[kv.Key]) not.Append(" " + o.Key + " " + o.Value); report.Add("  insides: " + kv.Key + ": " + kv.Value[0] + " of " + kv.Value[1] + " buildings can be gone into" + (not.Length > 0 ? "; scenery:" + not : "")); }
             report.Add("  insides: " + roomsOf.Count + " kinds of building have rooms; in Cloudrest " + will + " of " + all + " buildings can be gone into");
         }
 

@@ -31,7 +31,7 @@ namespace AscendantDao.EditorTools
             var report = new List<string>(); int bad = 0, seats = 0, doors = 0;
             EditorSceneManager.OpenScene("Assets/World/Built/Foothills/Foothills.unity");
             var st = Object.FindAnyObjectByType<TileStreamer>();
-            foreach (var q in st.tiles) if (File.ReadAllText(q.scene).Contains("Rooms/")) EditorSceneManager.OpenScene(q.scene, OpenSceneMode.Additive);
+            foreach (var q in st.tiles) if (File.ReadAllText(q.scene).Contains("Rooms/")) EditorSceneManager.OpenScene(q.scene, OpenSceneMode.Additive); foreach (var q in st.tiles) if (q.far != null) q.far.enabled = false; // as the game does once a tile is in
             var all = Object.FindObjectsByType<Doorway>(FindObjectsSortMode.None).OrderBy(d => d.title).ToArray();
             foreach (var d in all)
             {
@@ -70,6 +70,10 @@ namespace AscendantDao.EditorTools
                     }
                     if (fault != null) { bad++; faults.Add(name + ": " + fault); } else got++;
                 }
+                // And from the door a body gets away into the open, or the house is shut in by what stands round it.
+                float away = 0f; foreach (var p in at.Values) if (!d.Inside(p)) away = Mathf.Max(away, Flat(p - d.transform.position));
+                if (away < 11.5f) { var f3 = new Dictionary<Vector3Int, Vector3Int>(); var a3 = new Dictionary<Vector3Int, Vector3>(); Flood(d, false, start, f3, a3, 0.36f); foreach (var p in a3.Values) if (!d.Inside(p)) away = Mathf.Max(away, Flat(p - d.transform.position)); } // a narrow lane: just the player's own width
+                if (away < 11.5f) { var ends = at.Values.Where(p => !d.Inside(p)).OrderByDescending(p => Flat(p - d.transform.position)).ToList(); var l = new List<string>(); foreach (int s in new[] { 1, -1 }) { var e = ends.OrderByDescending(p => s * Vector3.Dot(p - d.DoorAt, d.transform.right)).First(); var g = e + d.transform.right * s * 0.45f; RaycastHit h; l.Add((s > 0 ? "right" : "left") + " end " + Flat(e - d.DoorAt).ToString("0.0") + " m from the door at " + e.ToString("0.0") + ", against " + Near(e, d.transform.right * s) + ", the ground on from it " + (Physics.Raycast(g + Vector3.up * 1.6f, Vector3.down, out h, 4f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) ? (h.point.y - e.y).ToString("0.00") + " " + h.collider.name : "none")); } faults.Add("from the door one gets only " + away.ToString("0.0") + " m away: " + string.Join("; ", l)); }
                 foreach (float fx in new[] { -0.85f, -0.5f, 0f, 0.5f, 0.85f })
                     foreach (float fz in new[] { -0.9f, -0.5f, 0f, 0.5f, 0.9f })
                     {
@@ -91,7 +95,7 @@ namespace AscendantDao.EditorTools
         static float Flat(Vector3 v) { v.y = 0; return v.magnitude; }
 
         /// <summary>Every spot a body can get to from `start`, a step of 0.3 m up or down at a time, in and just before the building.</summary>
-        static void Flood(Doorway d, bool clear, Vector3 start, Dictionary<Vector3Int, Vector3Int> from, Dictionary<Vector3Int, Vector3> at)
+        static void Flood(Doorway d, bool clear, Vector3 start, Dictionary<Vector3Int, Vector3Int> from, Dictionary<Vector3Int, Vector3> at, float wide = 0.4f)
         {
             var axis = d.transform.rotation; var queue = new Queue<Vector3Int>(); var first = new Vector3Int(0, 0, 0);
             from[first] = first; at[first] = start; queue.Enqueue(first);
@@ -104,7 +108,7 @@ namespace AscendantDao.EditorTools
                     if (Flat(q - d.transform.position) > 12f) continue;
                     if (!Physics.SphereCast(q + Vector3.up * 0.75f, 0.12f, Vector3.down, out h, 1.2f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) || Mathf.Abs(h.point.y - p.y) > (h.collider.name.Contains("_RAMP") ? 0.2f : 0.31f)) continue; // up a stair from its foot, not over its side
                     q.y = h.point.y;
-                    if (Physics.CheckCapsule(q + Vector3.up * (h.collider.name.Contains("_RAMP") ? 0.75f : 0.69f), q + Vector3.up * (h.collider.name.Contains("_RAMP") ? 1.58f : 1.45f), d.Inside(q) ? 0.37f : 0.4f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) continue; // on a slope a body stands a little higher
+                    if (Physics.CheckCapsule(q + Vector3.up * (h.collider.name.Contains("_RAMP") ? 0.75f : 0.69f), q + Vector3.up * (h.collider.name.Contains("_RAMP") ? 1.58f : 1.45f), d.Inside(q) ? 0.37f : wide, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) continue; // on a slope a body stands a little higher
                     if (clear && !h.collider.name.Contains("_RAMP") && Physics.OverlapCapsule(q + Vector3.up * 0.47f, q + Vector3.up * 1.45f, 0.37f, FollowCamera.Solid, QueryTriggerInteraction.Ignore).Any(o => o.name.Contains("_RAMP"))) continue; // beside a stair, against it
                     var key = new Vector3Int(c.x + s.x, Mathf.RoundToInt((q.y - start.y) / 1.5f), c.z + s.y); if (from.ContainsKey(key)) continue;
                     from[key] = c; at[key] = q; queue.Enqueue(key);

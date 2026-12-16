@@ -359,22 +359,26 @@ and vats, the Teleportation Array. No plain box is left inside the city wall.
 ## Insides (`art/blender/steamkit/rooms.py`, `furniture.py`, `Assets/Editor/FoothillsRooms.cs`, `Assets/Scripts/Game/Doorway.cs`)
 
 Since 2026-12-16 nearly all of Cloudrest is open: 637 of its 647 buildings (homes, shops, workshops, barracks, halls,
-offices, inns, the teahouse), and two inns outside it. No loading screen: you walk in. `foothills-report.txt` ("insides:")
-counts them at every build.
+offices, inns, the teahouse). So are the houses and shops outside it: every home in the villages, on the farms, along the
+roads and in the gate suburbs, 298 of 308 buildings. No loading screen: you walk in. `foothills-report.txt` ("insides:")
+counts them place by place at every build.
 
 | Kept as scenery | Why |
 | --- | --- |
 | Auction house, great pagoda, market tower, two shrines | named places: what fills them is the owner's choice |
 | resCommonI (238, -149), resRichC (73, 179), shopCommonA (-238, -30), shopPoorB (215, 138) | no room before the door for a body (`TooTight` in `FoothillsKits.cs`) |
 | resPoorC (151, 49) | houses on every side; found at the build |
+| Ten raised granaries in the villages | nobody goes into one |
 
-Villages, farms and the sect's halls are still closed, and their doors are drawn on.
+The sect's halls are still closed, and their doors are drawn on.
 
 - `FoothillsRooms.OpenOf` gives a building its open version; the room comes from its model, its use (home, barracks, hall,
-  office, shop) and its position. 24 models, 42 rooms. Wide houses are in `halls.py`, the inn in `lodging.py`.
+  office, shop) and its position. 35 models, 61 rooms. Wide houses are in `halls.py`, the inn in `lodging.py`. The country's
+  eleven houses are furnished for what their village lives by: farmers, hunters, miners (`LIVING`).
 - The layout makes way for doors (`FoothillsKits.cs`): overlapping houses of one compound are cut short (`Apart`), doors
   face open ground (`Front`), ground is levelled and steps added (`Doorsteps`), gateways are opened in yard walls until
-  every door can be walked to (`FromTheStreets`), and no ground comes up through a floor.
+  every door can be walked to (`FromTheStreets`), and no ground comes up through a floor. Outside the wall a house below
+  its road's bank is lifted to it on a stone base, and hillsides are dug away from doors.
 - Nothing that stands still is put before a door (`AtDoor`, `NoRoom`). People still walk past.
 - **Open version** (`<name>Open`): the same building with the doorway cut, the upper floor laid and the stair's opening
   left. Its walls, floors, stairs and top always stop you, so nobody waits for a room to be able to stand upstairs.
@@ -398,8 +402,8 @@ Checks:
 
 Add `-each` for one door of each kind of room, `-shots` for pictures, `-speed` (`-hour 20`) for the time a frame takes.
 
-Checked 2026-12-16: 639 open buildings, 4,107 places, 12 of them not reached, in 8 buildings that can all be entered
-(a bed or seat just out of reach). The camera is blocked in 0.1% of looks in the city, as before.
+Checked 2026-12-16: 935 open buildings, 5,942 places, 16 of them not reached, in 12 buildings that can all be entered
+(a bed or seat just out of reach). Every door leads out into the open. The camera is blocked in 0.1% of looks in the city.
 
 Measured 2026-12-16 (RX 9060 XT, High, 1600x900), along the 12 doors that stand closest together, average of two runs:
 
@@ -412,7 +416,7 @@ Runs of the same thing differ by up to 0.5 ms, so the evening difference is nois
 12.3 ms with no rooms. All 42 room models together are 16.5 MB, so they stay in memory once seen. The laptop (Radeon
 780M) is not measured yet.
 
-Not done: the named places above; villages, farms, sect halls; people don't use the stairs while you watch.
+Not done: the named places above; the sect's halls; people don't use the stairs while you watch.
 
 ## Test street (`Assets/Editor/KitStreet.cs`)
 

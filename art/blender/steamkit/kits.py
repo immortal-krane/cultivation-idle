@@ -255,15 +255,26 @@ def _porch(m, look, w, d, top_z, posts_x, lod):
     m.box((-w / 2 - 0.2, -out - 0.07, z - 0.16), (w / 2 + 0.2, -out + 0.07, z), look.frame['X'])
 
 
-def _logs(m, x0, x1, y0, y1, z0, z1):
-    """Round logs laid up the walls and crossing at the corners."""
+def _logs(m, x0, x1, y0, y1, z0, z1, holes=()):
+    """Round logs laid up the walls and crossing at the corners, cut at each hole: (side, from, to, foot, head), the side
+    being F, B, L or R."""
+    def runs(side, a, b, z):
+        for lo, hi in sorted((h[1], h[2]) for h in holes if h[0] == side and h[3] - 0.1 < z < h[4] + 0.1):
+            if lo - a > 0.05:
+                yield a, lo
+            a = max(a, hi)
+        if b - a > 0.05:
+            yield a, b
+
     wood, r = P.timber(LOG), 0.15
     z = z0 + r
     while z < z1 - 0.1:
-        for y in (y0 + 0.07, y1 - 0.07):
-            P.pole(m, (x0 - 0.3, y, z), (x1 + 0.3, y, z), r, wood['X'], n=6)
-        for x in (x0 + 0.07, x1 - 0.07):
-            P.pole(m, (x, y0 - 0.3, z + r), (x, y1 + 0.3, z + r), r, wood['Y'], n=6)
+        for side, y in (('F', y0 + 0.07), ('B', y1 - 0.07)):
+            for a, b in runs(side, x0 - 0.3, x1 + 0.3, z):
+                P.pole(m, (a, y, z), (b, y, z), r, wood['X'], n=6)
+        for side, x in (('L', x0 + 0.07), ('R', x1 - 0.07)):
+            for a, b in runs(side, y0 - 0.3, y1 + 0.3, z + r):
+                P.pole(m, (x, a, z + r), (x, b, z + r), r, wood['Y'], n=6)
         z += 2 * r * 0.96
 
 
@@ -363,7 +374,11 @@ def residence(spec, lod=0):
         _eave_details(m, look, x0, x1, y0, y1, posts_x, posts_y, top_z - 0.22, wealth, sides=wealth > 0)
     kind = spec.get('roof') or ('hip' if wealth > 0 and rnd.random() < 0.6 else 'gable')
     if walls == 'log' and lod == 0:
-        _logs(m, x0, x1, y0, y1, ph, top_z)
+        holes = [('F', door_x - door_w / 2 - 0.11, door_x + door_w / 2 + 0.11, ph, ph + door_h + 0.2)]
+        for wx, wy, wz, ww, wh, face in m.windows or ():  # an open house's windows are seen from inside as well
+            at = wx if face in (0, 180) else wy
+            holes.append(({0: 'F', 180: 'B', 90: 'R', -90: 'L'}[face], at - ww / 2 - 0.08, at + ww / 2 + 0.08, wz - wh / 2 - 0.08, wz + wh / 2 + 0.08))
+        _logs(m, x0, x1, y0, y1, ph, top_z, holes)
     if spec.get('porch'):
         _porch(m, look, w, d, top_z, posts_x, lod)
     roof_top = _roof(m, look, w, d, top_z, kind, 0 if thatch and walls and lod == 0 else roof_lod, thatch=thatch, eave_reach=PORCH if spec.get('porch') else None)

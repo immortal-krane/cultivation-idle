@@ -158,7 +158,7 @@ namespace AscendantDao.EditorTools
                 }
                 road /= Mathf.Max(1, k);
                 if (!acrossX) road -= 0.05f; // ties keep the layout's own frontage
-                if (InCity(f.c)) road -= 3f * Shut(f, n, halfDepth); // a house in a walled court turns its door to the court, not to the wall
+                road -= 3f * Shut(f, n, halfDepth); // a house in a walled court turns its door to the court, not to the wall
                 if (road > bestRoad) { bestRoad = road; bestN = n; W = acrossX ? f.w : f.d; D = acrossX ? f.d : f.w; }
             }
 
@@ -217,7 +217,8 @@ namespace AscendantDao.EditorTools
             int eased = 0, raised = 0, stepped = 0, gates = 0;
             foreach (var k in kitPicks)
             {
-                if (OpenOf(k) == null || !InCity(k.f.c)) continue;
+                if (OpenOf(k) == null) continue;
+                float street = InCity(k.f.c) ? 0.5f : 0.75f; // outside the wall a trodden path to a door (HousePaths) is levelled with the rest
                 float hw, hd, walk; PickSize(k, out hw, out hd, out walk);
                 var n = FwdOf(k.yaw); var side = new Vector2(n.y, -n.x); float x = DoorX(k), was = k.at.y; bool did = false;
                 var front = k.f.c + n * hd + side * x;
@@ -229,7 +230,7 @@ namespace AscendantDao.EditorTools
                     Gateway(i, at); gates++;
                 }
                 // A street in front that runs higher than the house lifts it.
-                float g = float.MinValue; foreach (float o in new[] { 0.3f, 0.9f, 1.5f }) { var q = front + n * (walk + o); if (roadAt[Cell(q.x, q.y)] > 0.5f) g = Mathf.Max(g, Hat(q.x, q.y)); }
+                float g = float.MinValue; foreach (float o in new[] { 0.3f, 0.9f, 1.5f }) { var q = front + n * (walk + o); if (roadAt[Cell(q.x, q.y)] > street) g = Mathf.Max(g, Hat(q.x, q.y)); } if (!InCity(k.f.c)) foreach (float o in new[] { 2.1f, 2.7f }) { var q = front + n * (walk + o); if (roadAt[Cell(q.x, q.y)] > street && Hat(q.x, q.y) - was > 0.7f) g = Mathf.Max(g, Hat(q.x, q.y)); } // below a country road's bank
                 float y = k.at.y = g - was > 0.1f ? g : was;
                 if (y > was)
                 {
@@ -237,13 +238,13 @@ namespace AscendantDao.EditorTools
                     beams.Add(new Beam { c = new Vector3(k.f.c.x, (was - 0.4f + y) * 0.5f + 0.01f, k.f.c.y), rot = Quaternion.Euler(0, k.yaw, 0), size = new Vector3(hw * 2f + 0.1f, y - was + 0.4f, hd * 2f + 0.1f), mat = "stone" });
                 }
                 var mid = front + n * (walk * 0.5f + 1.1f); float deep = walk * 0.5f + 1.5f;
-                for (int gz = Mathf.FloorToInt(mid.y - Z0) - 6; gz <= Mathf.CeilToInt(mid.y - Z0) + 6; gz++)
-                    for (int gx = Mathf.FloorToInt(mid.x - X0) - 6; gx <= Mathf.CeilToInt(mid.x - X0) + 6; gx++)
+                for (int gz = Mathf.FloorToInt(mid.y - Z0) - 8; gz <= Mathf.CeilToInt(mid.y - Z0) + 8; gz++)
+                    for (int gx = Mathf.FloorToInt(mid.x - X0) - 8; gx <= Mathf.CeilToInt(mid.x - X0) + 8; gx++)
                     {
-                        int c = gz * FW + gx; if (roadAt[c] > 0.5f || !float.IsNaN(waterAt[c])) continue;
+                        int c = gz * FW + gx; if (roadAt[c] > street || !float.IsNaN(waterAt[c])) continue;
                         var q = new Vector2(X0 + gx, Z0 + gz) - mid;
-                        float off = Mathf.Max(Mathf.Abs(Vector2.Dot(q, side)) - 1.6f, Mathf.Abs(Vector2.Dot(q, n)) - deep); if (off > 1.5f) continue;
-                        float to = off <= 0f ? y : Mathf.Lerp(y, field[c], off / 1.5f); if (Mathf.Abs(to - field[c]) > 0.03f) did = true; field[c] = to;
+                        float off = Mathf.Max(Mathf.Abs(Vector2.Dot(q, side)) - 1.6f, Mathf.Abs(Vector2.Dot(q, n)) - deep), ease = InCity(k.f.c) ? 1.5f : Mathf.Clamp(Mathf.Abs(field[c] - y) * 3f, 1.5f, 4.5f); if (off > ease) continue; // a hillside is dug away further out
+                        float to = off <= 0f ? y : Mathf.Lerp(y, field[c], off / ease); if (Mathf.Abs(to - field[c]) > 0.03f) did = true; field[c] = to;
                     }
                 if (did) eased++;
                 // And where the street runs lower, more steps go down to it from the house's own.
@@ -260,7 +261,7 @@ namespace AscendantDao.EditorTools
             int lowered = 0;
             foreach (var k in kitPicks)
             {
-                if (OpenOf(k) == null || !InCity(k.f.c)) continue;
+                if (OpenOf(k) == null) continue;
                 float hw, hd, walk; PickSize(k, out hw, out hd, out walk); bool did = false; int reach = Mathf.CeilToInt(hw + hd) + 2;
                 int cx = Mathf.RoundToInt(k.f.c.x - X0), cz = Mathf.RoundToInt(k.f.c.y - Z0);
                 for (int gz = cz - reach; gz <= cz + reach; gz++)
@@ -291,12 +292,13 @@ namespace AscendantDao.EditorTools
                         if (Mathf.Abs(Vector2.Dot(q, ex)) < hx && Mathf.Abs(Vector2.Dot(q, ez)) < hz && (gate == null || gate == YardWall || !Through(gate, p, 0.3f))) (gate == YardWall ? yard : shut)[iz * w + ix] = true;
                     }
             };
-            for (int round = 0; round < 60; round++)
+            bool narrow = false; // first gateways enough to come by every house's base with room to spare; then who is still shut in, where a body may just squeeze by (RoomCheck.cs walks it)
+            for (int round = 0; round < 90; round++)
             {
                 shut = new bool[w * h]; yard = new bool[w * h]; var from = new int[w * h]; var cost = new int[w * h]; queue.Clear();
                 foreach (var f in fences) stamp(f.c, f.yaw, f.d * 0.5f + 0.35f, f.w * 0.5f + 0.35f, YardWall);
                 foreach (var f in walls) stamp(f.c, f.yaw, f.d * 0.5f + 0.35f, f.w * 0.5f + 0.35f, f);
-                foreach (var k in kitPicks) { if (k.v != null && k.v.kit == "gate" || k.v == null && (k.model == null || k.model.name == "memorialArch")) continue; float hw, hd, walk; PickSize(k, out hw, out hd, out walk); stamp(k.f.c, k.yaw, hw + 0.35f, hd + 0.35f, null); }
+                foreach (var k in kitPicks) { if (k.v != null && k.v.kit == "gate" || k.v == null && (k.model == null || k.model.name == "memorialArch")) continue; float hw, hd, walk; PickSize(k, out hw, out hd, out walk); float foot = !narrow && k.v != null && (k.v.kit == "res" || k.v.kit == "shop") ? 0.65f : 0.35f; stamp(k.f.c, k.yaw, hw + foot, hd + foot, null); } // a house's stone base stands out 0.35 m past its walls
                 for (int i = 0; i < shut.Length; i++)
                 {
                     cost[i] = int.MaxValue; int c = Cell(-cityBox.xMin - i % w * C, -cityBox.yMin - i / w * C);
@@ -322,7 +324,7 @@ namespace AscendantDao.EditorTools
                     if (best < 0) { k.closed = true; cut.Add((k.v != null ? k.v.name : k.f.model) + " " + (-k.f.c.x).ToString("0") + " E " + (-k.f.c.y).ToString("0") + " N"); }
                     else if (cost[best] > 0 && walled < 0) walled = best;
                 }
-                if (walled < 0) break;
+                if (walled < 0) { if (narrow) break; narrow = true; continue; }
                 // Through the first wall on the way to that door; then look again, as one gateway often opens a whole court.
                 var crossed = new List<int>(); for (int i = walled; from[i] != i; i = from[i]) if (yard[i]) crossed.Add(i);
                 int last = crossed.Count - 1, first = last; while (first > 0 && cost[crossed[first - 1]] == cost[crossed[first]] + 1) first--;
@@ -370,11 +372,11 @@ namespace AscendantDao.EditorTools
                 foreach (var v in vars)
                 {
                     if (v.kit != pools[pi] || Rural(v.name) || KitStreet.Opens(v)) continue; // the country's houses are placed by name
-                    if (!stall && InCity(f.c) && (v.kit == "res" || v.kit == "shop") && !vars.Exists(o => o.name == v.name + "Open")) continue; // in the city one can go into every house
+                    if (!stall && (v.kit == "res" || v.kit == "shop") && !vars.Exists(o => o.name == v.name + "Open")) continue; // one can go into every house
                     float sx = W / v.w, sz = D / v.d;
                     if (sx < least || sx > most || sz < least || sz > most) continue;
                     float score = Mathf.Abs(Mathf.Log(sx)) + Mathf.Abs(Mathf.Log(sz)) + pi * 0.3f;
-                    if (!stall && InCity(f.c)) score += 2f * Mathf.Max(0f, 0.9f - Mathf.Min(sx, sz)); // a squeezed house has squeezed rooms
+                    if (!stall) score += 2f * Mathf.Max(0f, 0.9f - Mathf.Min(sx, sz)); // a squeezed house has squeezed rooms
                     if (!stall) score += Mathf.Abs(v.wealth - wealth) * 0.12f + (v.storeys != storeys ? 0.15f : 0f);
                     // A little variety between neighbours of the same size.
                     float jitter = Mathf.Abs(Mathf.Sin(f.c.x * 12.9898f + f.c.y * 78.233f + NameSeed(v.name)));
