@@ -66,11 +66,11 @@ namespace AscendantDao.EditorTools
             return false;
         }
 
-        static void People(Transform root, DayLight light, Transform player)
+        static Crowd People(Transform root)
         {
             folk.Clear(); wallAt.Clear(); propFeet.Clear(); ForgetSquares(); standing.Clear(); leaving.Clear(); livesIn.Clear(); lookNames = new List<string>(PersonHeight.Keys);
             var looks = PersonLooks();
-            if (looks == null) { report.Add("People: no models (run node unity/tools/sync-models.mjs)"); return; }
+            if (looks == null) { report.Add("People: no models (run node unity/tools/sync-models.mjs)"); return null; }
             var rnd = new System.Random(4243);
             var parts = new List<string>(); int was = 0;
             System.Action<string> count = n => { parts.Add(folk.Count - was + " " + n); was = folk.Count; };
@@ -90,16 +90,16 @@ namespace AscendantDao.EditorTools
 
             var crowd = new GameObject("People").AddComponent<Crowd>();
             crowd.transform.SetParent(root, false);
-            crowd.looks = looks; crowd.people = folk.ToArray(); crowd.focus = player;
-            var clock = new GameObject("Day clock").AddComponent<DayClock>(); clock.transform.SetParent(root, false); clock.light = light; crowd.clock = clock;
+            crowd.looks = looks; crowd.people = folk.ToArray();
             report.Add("People: " + town + " in Cloudrest (" + string.Join(", ", parts.ToArray()) + ")");
+            return crowd;
         }
 
         // ------------------------------------------------------------------ the models
 
         static Crowd.Look[] PersonLooks()
         {
-            System.IO.Directory.CreateDirectory(Out + "People");
+            System.IO.Directory.CreateDirectory(SharedDir + "People");
             var list = new List<Crowd.Look>();
             foreach (var name in lookNames)
             {
@@ -166,12 +166,11 @@ namespace AscendantDao.EditorTools
                 {
                     var m = new Material(near.sharedMaterial) { name = name + " " + n };
                     if (m.HasProperty("baseColorFactor")) m.SetColor("baseColorFactor", tint);
-                    AssetDatabase.CreateAsset(m, Out + "People/" + name + " " + n++ + ".mat");
-                    coats.Add(m);
+                    coats.Add(Keep(m, SharedDir + "People/" + name + " " + n++ + ".mat"));
                 }
                 var cloth = near.sharedMaterial;
                 foreach (var r in inst.GetComponentsInChildren<SkinnedMeshRenderer>()) { if (r.sharedMaterial == cloth) r.sharedMaterial = coats[0]; r.updateWhenOffscreen = false; r.skinnedMotionVectors = false; }
-                var prefab = PrefabUtility.SaveAsPrefabAsset(top, Out + "People/" + name + ".prefab");
+                var prefab = PrefabUtility.SaveAsPrefabAsset(top, SharedDir + "People/" + name + ".prefab");
                 Object.DestroyImmediate(top);
                 list.Add(new Crowd.Look { name = name, prefab = prefab, coats = coats.ToArray(), lift = lift, strollLift = strollLift });
             }

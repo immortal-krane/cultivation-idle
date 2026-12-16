@@ -121,7 +121,7 @@ namespace AscendantDao.EditorTools
             foreach (var g in plants) own[Cell(g.at.x, g.at.z)] = true;
             foreach (var s in sectSpans) Under(own, s.a, s.b, s.width * 0.5f + 1.5f);
             foreach (var b in bridgeLog) Under(own, b.a, b.b, b.width * 0.5f + 1.5f);
-            foreach (var kind in new[] { "peaks", "tiers" })
+            if (sectData != null) foreach (var kind in new[] { "peaks", "tiers" })
                 foreach (var t in sectData[kind].Items)
                 {
                     var c = U(EN(t["at"])); float r = kind == "peaks" ? Num(t, "radius", 40) - 2f : Mathf.Max(Num(t, "across", 80), Num(t, "along", 44)) * 0.5f;
@@ -254,7 +254,8 @@ namespace AscendantDao.EditorTools
         /// <summary>Stone needles in groups west and north of the hunter village, with crags among the steep woods elsewhere.</summary>
         static void Spires(System.Random rnd, float[] road, float[] water, float[] built, System.Func<Vector2, bool> city)
         {
-            var hearts = new List<Vector2>(); var home = new Vector2(-760, 640); // metres east and north
+            var forest = land.plan["spires"]; // metres east and north
+            var hearts = new List<Vector2>(); var home = forest == null ? Vector2.zero : EN(forest["at"]); int groups = forest == null ? 0 : (int)Num(forest, "groups", 9);
             System.Func<Vector2, float, float, float, bool> put = (en, r, h, gap) =>
             {
                 var p = U(en); if (p.x < X0 + 20 || p.y < Z0 + 20 || p.x > X0 + FW - 20 || p.y > Z0 + FH - 20) return false;
@@ -266,7 +267,7 @@ namespace AscendantDao.EditorTools
                 return true;
             };
             var seat = keptPlaces.Find(s => s.id == "seatSpires"); // the first group stands where its seat looks
-            for (int t = 0; t < 4000 && hearts.Count < 9; t++)
+            for (int t = 0; t < 4000 && hearts.Count < groups; t++)
             {
                 float a = Rand(rnd, Mathf.PI * 0.3f, Mathf.PI * 1.25f), m = Rand(rnd, 130f, 430f); var c = home + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * m; // east is 0, north a quarter turn
                 if (seat != null && hearts.Count == 0 && t < 14) c = -(seat.at + seat.front * (64f + t * 6f));
@@ -279,13 +280,13 @@ namespace AscendantDao.EditorTools
                     if (put(c + new Vector2(Mathf.Cos(b), Mathf.Sin(b)) * o, Rand(rnd, 3.5f, 5f) + 4.5f * near, Rand(rnd, 12f, 24f) + 26f * near, 0.82f)) n++;
                 }
             }
-            int needles = spires.Count, crags = 0;
-            for (int t = 0; t < 6000 && crags < 70; t++)
+            int needles = spires.Count, crags = 0; var cragArea = land.plan["crags"]; int mostCrags = Mathf.RoundToInt(70f * land.own.Count / 100f);
+            for (int t = 0; t < 60 * 100 * Mathf.Max(1, land.own.Count / 100) && crags < mostCrags; t++)
             {
-                var en = new Vector2(Rand(rnd, -1240, 1240), Rand(rnd, -980, 1500)); var p = U(en);
+                var en = cragArea == null ? new Vector2(Rand(rnd, -X0 - FW + 50, -X0 - 50), Rand(rnd, -Z0 - FH + 50, -Z0 - 50)) : new Vector2(Rand(rnd, (float)cragArea.Items[0].Number, (float)cragArea.Items[2].Number), Rand(rnd, (float)cragArea.Items[1].Number, (float)cragArea.Items[3].Number)); var p = U(en);
                 if (SlopeAt(p) > 0.38f && Perlin(p, 90f, 19f) > 0.48f && put(en, Rand(rnd, 3f, 6.5f), Rand(rnd, 3.5f, 9f), 1.1f)) crags++;
             }
-            report.Add("The spire forest: " + needles + " needles in " + hearts.Count + " groups by the hunter village; " + crags + " crags on the steep slopes elsewhere");
+            report.Add("The spire forest: " + needles + " needles in " + hearts.Count + " groups; " + crags + " crags on the steep slopes elsewhere");
         }
 
         // ------------------------------------------------------------------ places to look at

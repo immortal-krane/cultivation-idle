@@ -11,7 +11,7 @@ namespace AscendantDao.EditorTools
 {
     public static partial class FoothillsBuilder
     {
-        internal const string RoomDir = Out + "Resources/Rooms/";
+        internal const string RoomDir = SharedDir + "Resources/Rooms/";
         /// <summary>The rooms there are for each building, by what each room is for ("": a home or a shop).</summary>
         static readonly Dictionary<string, List<string>> roomsOf = new Dictionary<string, List<string>>();
         /// <summary>The same building under another roof has the same rooms.</summary>
@@ -302,7 +302,7 @@ namespace AscendantDao.EditorTools
 
         static Renderer Boards(Transform on, KitStreet.Variant v, float half)
         {
-            string path = Out + "Boards " + v.name + ".asset"; var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            string path = SharedDir + "Boards " + v.name + ".asset"; var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (mesh == null)
             {
                 var verts = new List<Vector3>(); var uvs = new List<Vector2>(); var tris = new List<int>();

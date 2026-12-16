@@ -29,10 +29,8 @@ namespace AscendantDao.Game
         public string region;
         public Site[] sites = new Site[0];
 
-        public static Sites Here { get; private set; }
-
-        void OnEnable() { Here = this; }
-        void OnDisable() { if (Here == this) Here = null; }
+        /// <summary>The kept places of the land the player is in.</summary>
+        public static Sites Here { get { var l = Land.Now; return l != null ? l.sites : null; } }
 
         public Site Find(string id) { foreach (var s in sites) if (s.id == id) return s; return null; }
 

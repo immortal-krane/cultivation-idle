@@ -32,7 +32,7 @@ namespace AscendantDao.Game
                 destination = Route.Arg("-out") ?? Path.Combine(Application.persistentDataPath, "combat-check");
                 Directory.CreateDirectory(destination);
             }
-            yield return SceneManager.LoadSceneAsync("Foothills");
+            yield return SceneManager.LoadSceneAsync("World");
             yield return null;
             live = FindAnyObjectByType<Rig>();
             while (live.Holding) yield return null;

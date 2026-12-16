@@ -491,6 +491,18 @@ Checks: "Check the lone places" walks every way there and back. `AscendantDao.ex
 
 Checks: `AscendantDao.exe -savecheck weather [-shots] [-only <kind>]`. To look at one kind: `-weather rain`, `-weather violent:rain`.
 
+## One builder for every region (`Assets/Editor/LandBuild.cs`, `Lands.cs`, `LandPlaces.cs`)
+
+- The Mortal World is cut into 2,340 tiles of 256 m and each belongs to exactly one region (`Lands.cs`; the list is at the end of `unity/out/world-map-report.txt`).
+- `FoothillsBuilder.BuildLand(id)` builds one region from its plan in `Assets/World/Regions/`: its tiles, and its *heart*, the scene with its people, woods and kept places. It writes `Assets/World/Built/<id>/` and `unity/out/<id>-report.txt` and touches no other region.
+- `BuildWorld()` joins whatever has been built into `Built/World/World.unity`, the one scene that is always loaded: the player, sky, weather, sea, far land and every region's places for the save. About a minute. Regions not built yet stay on the horizon in their rough shape.
+- What regions share (townspeople, rooms, sky) is in `Built/Common` and is changed in place, so a region built earlier still points at it.
+- In play, `TileStreamer` brings tiles in round the cultivator and a region's heart from 1,150 m away; `Land.Now` is the region stood in.
+- Borders: within 96 m of one the ground keeps the rough world's shape, so two regions built apart meet. Roads start at the point where the neighbour's plan ends them. Each build writes down how high its rivers stand where they cross (`edges.json`), and the next region brings its water to that height.
+- A plan needs `land`, `town`, `sites`, `roads` and `layout`. A walled city, a sect, canals, planned streets, stone needles and lone `places` are there only if the plan has them.
+
+Check (2026-12-16): the Foothills built this way have the same heights and ground paint on all 100 tiles, the same trees and the same report as before. 72 kept places and 4 caverns pass in the built game. Median frame 2.5 ms (RX 9060 XT, 1600x900, High), slowest tile load 0.54 s. A short speed run: `-bench foothills -brief`.
+
 ## Test street (`Assets/Editor/KitStreet.cs`)
 
 - Unity menu: Ascendant Dao > World > Build the kit test street. It builds its own scene, separate from

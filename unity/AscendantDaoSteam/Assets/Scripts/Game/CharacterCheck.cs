@@ -51,7 +51,7 @@ namespace AscendantDao.Game
                 yield break;
             }
             if (includeWorld && Route.Flag("-gameplay-check")) { yield return Gameplay(); yield break; }
-            if (includeWorld && !Route.Flag("-character-check")) { SceneManager.LoadScene("Foothills"); yield break; }
+            if (includeWorld && !Route.Flag("-character-check")) { SceneManager.LoadScene("World"); yield break; }
             baked = new Mesh(); Application.logMessageReceived += Record;
             destination = Route.Arg("-out") ?? Path.Combine(Application.persistentDataPath, "character-check");
             Directory.CreateDirectory(destination);

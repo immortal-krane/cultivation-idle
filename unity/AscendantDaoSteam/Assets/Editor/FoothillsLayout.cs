@@ -40,7 +40,7 @@ namespace AscendantDao.EditorTools
         static int Cell(float x, float z) { return Mathf.Clamp(Mathf.RoundToInt(z - Z0), 0, FH - 1) * FW + Mathf.Clamp(Mathf.RoundToInt(x - X0), 0, FW - 1); }
         static bool WaterHere(float x, float z) { return !float.IsNaN(waterAt[Cell(x, z)]); }
 
-        static Rect cityBox;
+        static Rect cityBox; static bool hasCity; // a walled city on a grid, as Cloudrest is; other lands' towns are sites
         static bool InCity(Vector2 p) { return cityBox.Contains(new Vector2(-p.x, -p.y)); }
 
         // ------------------------------------------------------------------ the whole layout
@@ -54,8 +54,9 @@ namespace AscendantDao.EditorTools
             JsonValue citySite = null;
             var sites = new Dictionary<string, JsonValue>();
             foreach (var st in fh["sites"].Items) { sites[st["id"].AsString()] = st; if (st["box"] != null) citySite = st; }
-            var cb = citySite["box"].Items;
-            cityBox = Rect.MinMaxRect((float)cb[0].Number, (float)cb[1].Number, (float)cb[2].Number, (float)cb[3].Number);
+            hasCity = citySite != null;
+            if (hasCity) { var cb = citySite["box"].Items; cityBox = Rect.MinMaxRect((float)cb[0].Number, (float)cb[1].Number, (float)cb[2].Number, (float)cb[3].Number); }
+            else NoCity();
 
             // The roads between places.
             foreach (var rj in fh["roads"]["list"].Items)
@@ -75,7 +76,7 @@ namespace AscendantDao.EditorTools
             }
             // The city's streets, lanes and alleys (FoothillsCity.cs).
             var lay = fh["layout"]; var city = lay["city"];
-            CityStreets(city, rnd);
+            if (hasCity) CityStreets(city, rnd);
             // Each town's own streets, shaped by its form (FoothillsSettle.cs).
             foreach (var tj in lay["towns"].Items) TownStreets(tj, sites[tj["site"].AsString()], rnd);
 
@@ -95,21 +96,25 @@ namespace AscendantDao.EditorTools
                 Cut(r);
                 roadLength += (r.pts.Count - 1) * 2f;
             }
-            GrandStair(lay["stair"], fh["sect"]);
+            GrandStair(lay["stair"], sectData);
             report.Add("Roads: " + roads.Count + " (" + (roadLength / 1000f).ToString("0.0") + " km), " + bridgeCount + " bridges");
             foreach (var r in roads)
                 if (!r.id.StartsWith("city") && !r.id.Contains("Street"))
                     report.Add("  " + r.name + ": " + ((r.pts.Count - 1) * 2f).ToString("0") + " m, " + r.width + " m wide, steepest " + (Steepest(r) * 100f).ToString("0") + "% (limit " + (r.grade * 100f).ToString("0") + "%)");
 
             // The footprints.
-            Walls(city);
             int before = feet.Count;
+            if (hasCity)
+            {
+            Walls(city);
+            before = feet.Count;
             CityPlan(city, rnd);
             report.Add("Footprints: Cloudrest City " + (feet.Count - before) + " buildings (market stalls among them) in " + lots.Count + " walled compounds and along the streets, " + fences.Count + " pieces of yard wall (the masterplan's count: about " + (int)Num(city, "count", 227) + ")");
             before = feet.Count;
             GateSuburbs(city, sites, rnd);
             BridgeSuburb(sites, rnd);
             report.Add("  outside the wall: " + (feet.Count - before) + " buildings in the gate and bridge suburbs");
+            }
             foreach (var tj in lay["towns"].Items)
             {
                 var st = sites[tj["site"].AsString()];
@@ -119,7 +124,7 @@ namespace AscendantDao.EditorTools
                 report.Add("  " + st["name"].AsString() + ": " + got + " of " + want);
             }
             Shrines();
-            SectFeet(fh, lay["sect"]);
+            if (sectData != null) SectFeet(fh, lay["sect"]);
             int countryFrom = feet.Count, country = Countryside((int)Num(lay, "countryside", 32), sites, rnd);
             report.Add("  countryside: " + country + " of " + (int)Num(lay, "countryside", 32));
             report.Add("  in all: " + feet.Count + " footprints, " + walls.Count + " pieces of city wall and towers");

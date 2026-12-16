@@ -93,6 +93,13 @@ namespace AscendantDao.EditorTools
 
         // ------------------------------------------------------------------ the city's streets (before the roads are cut)
 
+        /// <summary>Clears away what a city left behind, for a land that has none.</summary>
+        static void NoCity()
+        {
+            wards.Clear(); reserved.Clear(); reservedRound.Clear(); cityE = cityN = new float[0]; arenaR = 0;
+            var nowhere = new Rect(1e6f, 1e6f, 0, 0); cityBox = squareRect = govRect = nowhere; arenaAt = pagodaAt = arrayAt = nowhere.position;
+        }
+
         static void CityStreets(JsonValue city, System.Random rnd)
         {
             wards.Clear(); reserved.Clear(); reservedRound.Clear();

@@ -24,7 +24,7 @@ namespace AscendantDao.Game
             var female = System.Array.Find(figures, f => f.name == "player-female");
             female.transform.SetParent(transform);
             Bench.Active = true;
-            yield return SceneManager.LoadSceneAsync("Foothills");
+            yield return SceneManager.LoadSceneAsync("World");
             yield return null;
             live = FindAnyObjectByType<Rig>();
             while (live.Holding) yield return null;

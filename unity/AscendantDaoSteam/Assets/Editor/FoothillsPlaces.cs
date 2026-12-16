@@ -4,6 +4,7 @@
 // art/blender/steamkit/places.py. Layout() calls Places() last, with a random stream of its own, so nothing already in
 // the world moves; what stands about them goes out in PlaceDress(), after the villages' things.
 using System.Collections.Generic;
+using System.IO;
 using AscendantDao.Game;
 using UnityEngine;
 
@@ -114,6 +115,7 @@ namespace AscendantDao.EditorTools
         static void Places()
         {
             places.Clear(); slabs.Clear(); placeWays.Clear(); stillLevel = float.NaN; var rnd = new System.Random(9341); report.Add("The lone places:");
+            if (land.id != "azureFoothills") { PlannedPlaces(rnd); Banks(); ClearDecks(); File.WriteAllLines("../out/place-ways.txt", placeWays); return; }
 
             CloudSteps();
             CliffStair();
@@ -157,7 +159,7 @@ namespace AscendantDao.EditorTools
             // And up the drum tower: in at the door off its passage, round the four flights, and out by the drum.
             var drum = feet.Find(o => o.model == "kit:drumTowerBase");
             if (drum != null) Walked("the drum tower's stair", System.Array.ConvertAll(new[] { V2(0, 0), V2(-2, -8.6f), V2(-4.65f, -8.65f), V2(-4.65f, -4.65f), V2(-8.75f, -4.65f), V2(-8.75f, -8.75f), V2(-4.65f, -8.75f), V2(-4.6f, -7), V2(0, -7.6f), V2(0, -4) }, p => drum.c + p));
-            System.IO.File.WriteAllLines("../out/place-ways.txt", placeWays);
+            File.WriteAllLines("../out/place-ways.txt", placeWays);
         }
 
         /// <summary>What lies behind each mouth: the cavern, and how far in (from the model's middle) the dark takes you and puts you out again.</summary>
@@ -452,10 +454,11 @@ namespace AscendantDao.EditorTools
                         foreach (int s in new[] { -1, 1 }) { var q = p.c + p.front * s * (p.r + 4.5f) + side * 3f; if (Clear(q, 0.6f, null, false)) Stand("waystone", q, YawOfDir(-side)); q = p.c + p.front * s * (p.r + 3.5f) - side * 2.4f; if (Clear(q, 0.4f, null, false)) Stand("postLanternRed", q, ArmYaw(side)); }
                         break;
                     case "bandits": Robbers(p, side, rnd); break;
+                    default: DressPlanned(p, side, rnd); break;
                 }
             }
             // Caravans that have stopped for the night short of the bridge, and by the desert road.
-            foreach (var id in new[] { "willowmere", "redDust" }) { var r = RoadBy(id); if (r != null) Camp(new Village { id = "merchant", c = r.pts[Mathf.RoundToInt(r.pts.Count * 0.55f)], rad = 45f }, rnd); }
+            var halts = land.plan["caravans"]; if (halts != null) foreach (var id in halts.Items) { var r = RoadBy(id.AsString()); if (r != null) Camp(new Village { id = "merchant", kind = "merchant", c = r.pts[Mathf.RoundToInt(r.pts.Count * 0.55f)], rad = 45f }, rnd); }
         }
 
         static void Robbers(Place p, Vector2 side, System.Random rnd)

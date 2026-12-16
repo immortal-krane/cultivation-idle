@@ -101,7 +101,11 @@ namespace AscendantDao.EditorTools
         /// <summary>Finds an even hillside near the farming village and lays a path to it, before the roads are cut.</summary>
         static void PickTerraces(Dictionary<string, AscendantDao.Crossplay.JsonValue> sites)
         {
-            AscendantDao.Crossplay.JsonValue st; if (!sites.TryGetValue("farming", out st)) return;
+            foreach (var st in sites.Values) if (st["at"] != null && KindOf(st) == "farming") PickTerraces(st);
+        }
+
+        static void PickTerraces(AscendantDao.Crossplay.JsonValue st)
+        {
             var home = U(EN(st["at"])); Terraced best = null; float bestS = float.MinValue; Vector2 bestRoad = Vector2.zero;
             foreach (var size in new[] { new Vector2(38f, 25f), new Vector2(31f, 20f), new Vector2(25f, 16f) })
             {
@@ -136,10 +140,10 @@ namespace AscendantDao.EditorTools
                     }
                 if (best != null) break;
             }
-            if (best == null) { report.Add("  rice terraces: no even hillside near the farming village"); return; }
+            if (best == null) { report.Add("  rice terraces: no even hillside near " + st["name"].AsString()); return; }
             terraces.Add(best);
             float end = Vector2.Dot(bestRoad - best.c, best.side) > 0 ? 1f : -1f; var foot = best.c + best.side * end * (best.rx * 1.12f + 3f);
-            roads.Add(new Road { id = "terraceTrail", name = "the path to the rice terraces", kind = "trail", width = 1.8f, grade = 0.25f, pts = Route(bestRoad, foot, 0.25f, false) });
+            roads.Add(new Road { id = terraces.Count == 1 ? "terraceTrail" : "terraceTrail" + terraces.Count, name = "the path to the rice terraces", kind = "trail", width = 1.8f, grade = 0.25f, pts = Route(bestRoad, foot, 0.25f, false) });
             report.Add("  rice terraces at (" + (-best.c.x).ToString("0") + " E, " + (-best.c.y).ToString("0") + " N), " + (best.rx * 2).ToString("0") + " by " + (best.ry * 2).ToString("0") + " m, steps of " + best.step.ToString("0.00") + " m");
         }
 

@@ -31,14 +31,7 @@ namespace AscendantDao.EditorTools
 {
     public static partial class FoothillsBuilder
     {
-        const string Out = "Assets/World/Built/Foothills/";
-        const string Heights = "Assets/World/Built/Rough/heights.bytes";
-        const string Tint = "Assets/World/Built/Rough/tint.png";
-        const int Size = 256, Res = 257, Splat = 256;
-        // The square, in tiles: x -1280..1280 (east and west), z -1536..1024 (north 1,536 m, south 1,024 m).
-        const int A0 = -5, A1 = 4, B0 = -6, B1 = 3;
-        const float X0 = A0 * Size, Z0 = B0 * Size;
-        const int FW = (A1 - A0 + 1) * Size + 1, FH = (B1 - B0 + 1) * Size + 1; // the 1 m field, samples a side
+        const int Size = Lands.Size, Res = 257, Splat = 256;
 
         static int W, H; static float step, ox, oy;
         static float[] rough; static byte[] flags, rockCover;
@@ -46,40 +39,20 @@ namespace AscendantDao.EditorTools
         static float lo, hi;
         static readonly List<string> report = new List<string>();
 
-        public static string TileScene(int a, int b) { return Out + "Tiles/T" + a + "_" + b + ".unity"; }
-
-        /// <summary>Every scene the Foothills need in a build, the always-loaded one first.</summary>
-        public static List<string> Scenes()
-        {
-            var list = new List<string> { Out + "Foothills.unity", Out + "TestTile.unity" };
-            for (int b = B0; b <= B1; b++) for (int a = A0; a <= A1; a++) list.Add(TileScene(a, b));
-            return list;
-        }
-
         [MenuItem("Ascendant Dao/World/Build the Foothills and the test tile")]
         public static void BuildAll()
         {
-            Pipeline();
-            BuildTiles();
+            BuildLand("azureFoothills");
+            BuildWorld();
             BuildTestTile();
         }
 
         // ------------------------------------------------------------------ the rough ground
 
-        static bool LoadRough()
+        static void LoadRough()
         {
-            if (!File.Exists(Heights)) MortalWorld.Build();
-            if (!File.Exists(Heights)) { Debug.LogError("[Foothills] no rough heights at " + Heights); return false; }
-            using (var r = new BinaryReader(File.OpenRead(Heights)))
-            {
-                W = r.ReadInt32(); H = r.ReadInt32(); step = r.ReadSingle(); ox = r.ReadSingle(); oy = r.ReadSingle();
-                int n = W * H;
-                rough = new float[n]; flags = new byte[n]; rockCover = new byte[n];
-                for (int k = 0; k < n; k++) rough[k] = r.ReadSingle();
-                for (int k = 0; k < n; k++) flags[k] = r.ReadByte();
-                for (int k = 0; k < n; k++) rockCover[k] = r.ReadByte();
-            }
-            return true;
+            var w = Lands.World;
+            W = w.W; H = w.H; step = w.step; ox = w.ox; oy = w.oy; rough = w.height; flags = w.flags; rockCover = w.rock;
         }
 
         static float R(int i, int j) { i = Mathf.Clamp(i, 0, W - 1); j = Mathf.Clamp(j, 0, H - 1); return rough[j * W + i]; }
@@ -117,88 +90,6 @@ namespace AscendantDao.EditorTools
         static float F(int gx, int gz) { gx = Mathf.Clamp(gx, 0, FW - 1); gz = Mathf.Clamp(gz, 0, FH - 1); return field[gz * FW + gx]; }
 
         // ------------------------------------------------------------------ the tiles
-
-        [MenuItem("Ascendant Dao/World/Build the Foothills tiles")]
-        public static void BuildTiles()
-        {
-            var t0 = System.DateTime.Now;
-            report.Clear();
-            if (!LoadRough()) return;
-            if (Directory.Exists(Out)) AssetDatabase.DeleteAsset(Out.TrimEnd('/'));
-            Directory.CreateDirectory(Out + "Tiles");
-            Directory.CreateDirectory(Out + "Far");
-            AssetDatabase.Refresh();
-            Field();
-            float groundBase = Mathf.Floor(lo) - 10f, groundRange = Mathf.Ceil(hi - groundBase) + 20f;
-            report.Add("Foothills: " + (A1 - A0 + 1) + " x " + (B1 - B0 + 1) + " tiles of " + Size + " m; ground " + lo.ToString("0.0") + " to " + hi.ToString("0.0") + " m (heights kept from " + groundBase + " m over " + groundRange + " m, " + (groundRange / 65535f * 100f).ToString("0.00") + " cm a step)");
-
-            var layers = Layers();
-            waterMat = new Material(Shader.Find("AscendantDao/Water")) { name = "Foothills water" };
-            AssetDatabase.CreateAsset(waterMat, Out + "Water.mat");
-            LayoutAssets();
-            GrassKinds();
-            Rooms();
-            var mat = new Material(Shader.Find("AscendantDao/GroundTerrain")) { name = "Foothills ground" }; mat.EnableKeyword("_TERRAIN_INSTANCED_PERPIXEL_NORMAL");
-            AssetDatabase.CreateAsset(mat, Out + "Ground.mat");
-
-            // The always-loaded scene opens first, so each tile can be made beside it and moved into its own scene.
-            var main = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            EditorSceneManager.SaveScene(main, Out + "Foothills.unity"); // an untitled scene cannot have others opened beside it
-            float biggest = 0; string biggestName = "";
-            for (int b = B0; b <= B1; b++)
-                for (int a = A0; a <= A1; a++)
-                {
-                    var s = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
-                    SceneManager.SetActiveScene(s);
-                    var terrain = Tile(a, b, groundBase, groundRange, layers, mat, out float rise);
-                    GrassTile(terrain, a, b);
-                    WaterTile(a, b);
-                    LayoutTile(a, b);
-                    LanternTile(s);
-                    if (rise > biggest) { biggest = rise; biggestName = "T" + a + "_" + b; }
-                    EditorSceneManager.SaveScene(s, TileScene(a, b));
-                    EditorSceneManager.CloseScene(s, true);
-                }
-            SceneManager.SetActiveScene(main);
-            report.Add("Steepest-rising tile: " + biggestName + ", " + biggest.ToString("0") + " m from its lowest to its highest point");
-
-            var root = new GameObject("Foothills").transform;
-            var streamer = new GameObject("Tile streamer").AddComponent<TileStreamer>();
-            streamer.transform.SetParent(root, false);
-            Far(root, streamer);
-            var light = Sky(root, 180f, 4600f);
-            var cam = SceneBuilder.MainCamera(root);
-            cam.farClipPlane = 8000f;
-            // On the east-west avenue just east of the plaza's middle (a building stands at the middle itself), facing east.
-            var spawnEn = new Vector2(12f, 0f);
-            for (int k = 0; k < 40; k++)
-            {
-                bool clear = true;
-                foreach (var o in feet) if (Vector2.Distance(o.c, U(spawnEn)) < Mathf.Max(o.w, o.d) * 0.5f + 3f) { clear = false; break; }
-                if (clear) break;
-                spawnEn.x += 2f;
-            }
-            var su = U(spawnEn);
-            var spawn = new Vector3(su.x, F(Mathf.RoundToInt(su.x - X0), Mathf.RoundToInt(su.y - Z0)) + 0.5f, su.y);
-            report.Add("Spawn: the plaza avenue at (" + spawnEn.x.ToString("0") + " E, " + spawnEn.y.ToString("0") + " N), facing east");
-            var rig = Cultivator(root, cam, spawn, 270f, true);
-            light.focus = cam.transform;
-            People(root, light, rig.walker.transform);
-            Keeper(rig, spawn);
-            rig.streamer = streamer;
-            PlaceWilds(root, rig.walker.transform);
-            PutSites(root);
-            PutWeather(root, light, rig);
-            var crowd = root.GetComponentInChildren<Crowd>(); if (crowd != null) SetFeet(crowd);
-            AssetDatabase.SaveAssets();
-            EditorSceneManager.SaveScene(main, Out + "Foothills.unity");
-
-            Directory.CreateDirectory("../out");
-            report.Add("Lanterns: " + lanternPapers + " hang in the town, at " + lanternSpots + " places DayLight can light");
-            report.Add("Built in " + (System.DateTime.Now - t0).TotalSeconds.ToString("0") + " s");
-            File.WriteAllLines("../out/foothills-report.txt", report);
-            Debug.Log("[Foothills] built " + ((A1 - A0 + 1) * (B1 - B0 + 1)) + " tiles; report in unity/out/foothills-report.txt");
-        }
 
         static Terrain Tile(int a, int b, float groundBase, float groundRange, TerrainLayer[] layers, Material mat, out float rise)
         {
@@ -279,7 +170,7 @@ namespace AscendantDao.EditorTools
             for (int k = 0; k < LayerNames.Length; k++)
             {
                 ColorUtility.TryParseHtmlString(LayerColours[k], out var c);
-                var tex = new Texture2D(64, 64, TextureFormat.RGBA32, true) { name = "Foothills " + LayerNames[k], wrapMode = TextureWrapMode.Repeat };
+                var tex = new Texture2D(64, 64, TextureFormat.RGBA32, true) { name = land.title + " " + LayerNames[k], wrapMode = TextureWrapMode.Repeat };
                 var px = new Color[64 * 64];
                 for (int p = 0; p < px.Length; p++)
                 {
@@ -288,7 +179,7 @@ namespace AscendantDao.EditorTools
                 }
                 tex.SetPixels(px); tex.Apply(true);
                 AssetDatabase.CreateAsset(tex, Out + "Layer " + LayerNames[k] + ".asset");
-                var layer = new TerrainLayer { name = "Foothills " + LayerNames[k], diffuseTexture = tex, tileSize = new Vector2(5, 5), smoothness = 0, metallic = 0 };
+                var layer = new TerrainLayer { name = land.title + " " + LayerNames[k], diffuseTexture = tex, tileSize = new Vector2(5, 5), smoothness = 0, metallic = 0 };
                 // The earth (roads, the market square, banks) wears the Material Maker packed dirt and gravel, 4 m square.
                 const string dirt = "Assets/World/Materials/MaterialMaker/dirtRoad/dirtRoad_";
                 var dirtTex = LayerNames[k] == "earth" ? AssetDatabase.LoadAssetAtPath<Texture2D>(dirt + "albedo.png") : null;
@@ -299,7 +190,7 @@ namespace AscendantDao.EditorTools
                     layer.normalScale = 1f;
                     // Terrain reads smoothness from the colour map's alpha unless the layer has a mask map, and the
                     // Material Maker albedo's alpha is 1 (glassy, mirroring the sky): a flat mask, matt and unoccluded.
-                    var mask = new Texture2D(4, 4, TextureFormat.RGBA32, false, true) { name = "Foothills earth mask", wrapMode = TextureWrapMode.Repeat };
+                    var mask = new Texture2D(4, 4, TextureFormat.RGBA32, false, true) { name = "earth mask", wrapMode = TextureWrapMode.Repeat };
                     var mp = new Color[16]; for (int q = 0; q < 16; q++) mp[q] = new Color(0f, 1f, 0.5f, 0.06f);
                     mask.SetPixels(mp); mask.Apply(false);
                     AssetDatabase.CreateAsset(mask, Out + "Layer earth mask.asset");
@@ -378,7 +269,7 @@ namespace AscendantDao.EditorTools
             ColorUtility.TryParseHtmlString(hex, out var c);
             var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = name };
             m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", smooth);
-            AssetDatabase.CreateAsset(m, Out + "Test " + name + ".mat");
+            AssetDatabase.CreateAsset(m, SharedDir + "Test " + name + ".mat");
             return m;
         }
 
@@ -471,7 +362,7 @@ namespace AscendantDao.EditorTools
         {
             bool fresh = report.Count == 0;
             if (fresh) report.Clear();
-            Directory.CreateDirectory(Out);
+            Directory.CreateDirectory(SharedDir);
             AssetDatabase.Refresh();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var root = new GameObject("Test tile").transform;
@@ -479,7 +370,7 @@ namespace AscendantDao.EditorTools
             grassMat = new Material(Shader.Find("AscendantDao/Ground")) { name = "Test ground" };
             ColorUtility.TryParseHtmlString("#66843f", out var g1); ColorUtility.TryParseHtmlString("#7d9448", out var g2);
             grassMat.SetColor("_BaseColor", g1); grassMat.SetColor("_Second", g2); grassMat.SetFloat("_Broad", 18); grassMat.SetFloat("_Grain", 0.12f);
-            AssetDatabase.CreateAsset(grassMat, Out + "Test ground.mat");
+            AssetDatabase.CreateAsset(grassMat, SharedDir + "Test ground.mat");
             var water = Mat("water", "#5fa7b8", 0.8f);
             report.Add("Test tile (one 256 m tile), laid out on the 0.5 m grid:");
 
@@ -539,13 +430,13 @@ namespace AscendantDao.EditorTools
                 cap.center = new Vector3(0, 0.88f, 0); cap.height = 1.75f; cap.radius = 0.3f;
             }
 
-            Sky(root, 120f, 900f);
+            Sky(root, 120f, 900f, new DayLight.Swatch[0]);
             var cam = SceneBuilder.MainCamera(root);
             Cultivator(root, cam, new Vector3(0, 0.05f, -20f), 0f, true);
             AssetDatabase.SaveAssets();
-            EditorSceneManager.SaveScene(scene, Out + "TestTile.unity");
+            EditorSceneManager.SaveScene(scene, TestTileScene);
             Directory.CreateDirectory("../out");
-            File.WriteAllLines("../out/" + (fresh ? "testtile-report.txt" : "foothills-report.txt"), report);
+            WriteReport(fresh ? "testtile" : "mortal-world");
             Debug.Log("[Foothills] built the test tile");
         }
     }

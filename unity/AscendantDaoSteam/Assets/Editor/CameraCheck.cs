@@ -16,9 +16,8 @@ namespace AscendantDao.EditorTools
         [MenuItem("Ascendant Dao/World/Check the camera in Cloudrest")]
         public static void Run()
         {
-            EditorSceneManager.OpenScene("Assets/World/Built/Foothills/Foothills.unity");
-            var st = Object.FindAnyObjectByType<TileStreamer>();
-            foreach (var q in st.tiles) if (q.a >= -2 && q.a <= 1 && q.b >= -2 && q.b <= 1) EditorSceneManager.OpenScene(q.scene, OpenSceneMode.Additive);
+            var tiles = FoothillsBuilder.OpenWorld();
+            foreach (var q in tiles) if (q.a >= -2 && q.a <= 1 && q.b >= -2 && q.b <= 1) EditorSceneManager.OpenScene(q.scene, OpenSceneMode.Additive);
             int shapes = 0;
             foreach (var f in Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Exclude))
             {

@@ -1,4 +1,16 @@
 {
+  "land": "azureFoothills",
+  "town": { "name": "Cloudrest City", "at": [0, 0], "reach": 290, "arrive": [12, 0], "facing": 270 },
+  "spires": { "at": [-760, 640], "groups": 9, "why": "the spire forest, west and north of the hunter village" },
+  "crags": [-1240, -980, 1240, 1500],
+  "caravans": ["willowmere", "redDust"],
+  "mines": [[1060, 320]],
+  "hunts": { "lowerTerraces": [-190, -700], "moonshadowRidge": [-420, 60], "why": "the near ground under the rice terraces, the far one on the ridge between the city and the river" },
+  "banks": [
+    { "name": "the lakeside bank", "at": [-905, 1273] }, { "name": "the lower river bank", "at": [-620, -420] }, { "name": "the river bank below the bridges", "at": [-420, 160] },
+    { "name": "the stream bank", "at": [380, -420] }, { "name": "the upper river bank", "at": [-100, 1250] }
+  ],
+  "plots": [{ "name": "the plot by the river", "at": [-260, -330] }, { "name": "the plot under the hills", "at": [760, -420] }, { "name": "the plot in the pines", "at": [-420, 760] }],
   "about": "The Azure Foothills at full detail (docs/STEAM-WORLD-MASTERPLAN.md, section 3, build step 3). Read by Editor/FoothillsBuilder.cs. Positions are metres east and north of Cloudrest's plaza; heights in metres. Each site is levelled to its height (the city graded from its south to its north) and eased into the land over 'ease' metres. The sect's tiers come from the rough world (mortal.json shelves).",
   "edgeKeep": 96,
   "hills": {

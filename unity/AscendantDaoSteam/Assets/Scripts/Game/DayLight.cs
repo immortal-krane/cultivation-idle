@@ -77,6 +77,17 @@ namespace AscendantDao.Game
             Light(1f - Mathf.Exp(-5f * Time.deltaTime));
         }
 
+        /// <summary>A land has come in with colours of its own, or goes: they follow the day like the rest.</summary>
+        public void Take(Swatch[] more) { if (more.Length == 0) return; Drop(more); var l = new List<Swatch>(swatches); l.AddRange(more); swatches = l.ToArray(); shown = -1f; }
+        public void Drop(Swatch[] gone)
+        {
+            if (gone.Length == 0) return;
+#if UNITY_EDITOR
+            foreach (var g in gone) if (g.material != null) g.material.SetColor(g.property, g.day); // the project's own material, as it was
+#endif
+            var l = new List<Swatch>(swatches); l.RemoveAll(s => Array.Exists(gone, g => g.material == s.material && g.property == s.property)); swatches = l.ToArray();
+        }
+
         /// <summary>Enough of a change to see, or the last of one.</summary>
         static bool Moved(float now, float shown) { return Mathf.Abs(now - shown) > 0.004f || now != shown && (now == 0f || now == 1f); }
 

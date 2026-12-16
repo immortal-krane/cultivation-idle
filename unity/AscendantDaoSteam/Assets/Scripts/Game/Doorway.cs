@@ -73,7 +73,7 @@ namespace AscendantDao.Game
         {
             if (asleep && Time.time < next) return; // a town has hundreds of doors: one far off looks round once a second
             if (rig == null) { rig = FindAnyObjectByType<Rig>(); if (rig == null) return; }
-            if (crowd == null) crowd = FindAnyObjectByType<Crowd>();
+            if (crowd == null) { var l = Land.At(transform.position); if (l != null) crowd = l.crowd; }
             var you = rig.walker.transform.position;
             if (Time.time >= next)
             {

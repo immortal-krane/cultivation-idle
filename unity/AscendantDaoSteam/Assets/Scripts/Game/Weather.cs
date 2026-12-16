@@ -35,7 +35,7 @@ namespace AscendantDao.Game
         public Rig rig;
         public Material fall;
         /// <summary>The land this is, by the website's name for it.</summary>
-        public string region;
+        public string region = "azureFoothills";
 
         public static Weather Here { get; private set; }
 
@@ -98,7 +98,7 @@ namespace AscendantDao.Game
         /// <summary>Asks the engine what it is now, for the hour here.</summary>
         void Ask()
         {
-            if (held != null || string.IsNullOrEmpty(region)) return;
+            if (held != null) return; if (TileStreamer.HereId != null) region = TileStreamer.HereId;
             if (keeper == null) { keeper = FindAnyObjectByType<SaveKeeper>(); if (keeper == null) return; }
             var engine = keeper.Engine; if (engine == null) return;
             engine.Under(region, DayClock.Now != null ? DayClock.Now.hour : 12f);

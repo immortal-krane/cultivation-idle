@@ -18,6 +18,7 @@ namespace AscendantDao.EditorTools
         static readonly HashSet<Foot> kitted = new HashSet<Foot>();
         static Material kitMat;
 
+        /// <param name="city">what has the "kitDistrict": the city, or the layout of a land without one</param>
         static void AssignKits(JsonValue city)
         {
             kitPicks.Clear(); kitted.Clear(); dress.Clear(); lanternStrings.Clear();
@@ -279,6 +280,7 @@ namespace AscendantDao.EditorTools
         /// wall is in the way it gets a gateway; a house that others stand round on every side stays scenery.</summary>
         static void FromTheStreets()
         {
+            if (!hasCity) return;
             const float C = 0.5f; int w = Mathf.CeilToInt(cityBox.width / C), h = Mathf.CeilToInt(cityBox.height / C);
             bool[] shut = null, yard = null; var queue = new LinkedList<int>(); int made = 0, total = 0; var cut = new List<string>();
             System.Action<Vector2, float, float, float, Foot> stamp = (c, yaw, hx, hz, gate) => // hx along the local x

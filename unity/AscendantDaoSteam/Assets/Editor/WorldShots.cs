@@ -14,7 +14,7 @@ namespace AscendantDao.EditorTools
 {
     public static class WorldShots
     {
-        const string Main = "Assets/World/Built/Foothills/Foothills.unity";
+        const string Main = FoothillsBuilder.WorldScene;
 
         /// <summary>
         /// Each shot is "name:east,north,height,yaw,pitch[,fov]" (metres from the plaza, height over the ground,

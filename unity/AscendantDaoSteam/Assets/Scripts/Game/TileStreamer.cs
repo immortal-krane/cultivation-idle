@@ -3,6 +3,8 @@
 // nearest first, one at a time; tiles past the ring and a margin unload. In fast travel (flight) the ring
 // is also drawn round where the cultivator will be in a few seconds, so the ground ahead is ready.
 // Beyond the loaded tiles a coarse ground (one mesh a tile, shown until its tile is in) stands in.
+// Every region also has a heart (Land.cs): its people, woods and kept places, in one scene. It comes in before the
+// player gets near any of the region's ground, and goes when they are far from all of it.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -18,10 +20,22 @@ namespace AscendantDao.Game
             public int a, b;          // Unity x from a * size, z from b * size
             public string scene;      // the tile's scene, by its asset path
             public Renderer far;      // the coarse ground shown while the tile is not in
+            public int land;          // which of `lands` it belongs to
             [NonSerialized] public int state; // 0 out, 1 loading, 2 in, 3 unloading
         }
 
+        [Serializable]
+        public sealed class Heart
+        {
+            public string id, title, scene;
+            [NonSerialized] public int state; // as a tile's
+            [NonSerialized] public AsyncOperation coming;
+        }
+
         public Tile[] tiles;
+        public Heart[] lands = new Heart[0];
+        /// <summary>How near a region's ground has to be for its heart to come in, and how far past that it stays.</summary>
+        public float heartRadius = 1150f, heartKeep = 350f;
         public float size = 256f;
         /// <summary>The full-detail ring (the masterplan's 770 m test target) and how far past it a tile stays.</summary>
         public float radius = 770f, keep = 160f;
@@ -34,7 +48,12 @@ namespace AscendantDao.Game
         public int coarseW, coarseH;
         public float coarseX0, coarseZ0, coarseStep;
 
-        /// <summary>The tile under the focus is in: the ground there can be stood on.</summary>
+        public static TileStreamer World { get; private set; }
+        /// <summary>The region underfoot, or the last one at sea.</summary>
+        public static string HereId { get; private set; }
+        public Heart Here { get; private set; }
+
+        /// <summary>The tile under the focus is in, and the heart of its region: the ground there can be stood on.</summary>
         public bool Ready { get; private set; }
         public int InCount { get; private set; }
         public int MostIn { get; private set; }
@@ -48,6 +67,66 @@ namespace AscendantDao.Game
         float busySince;
         Vector3 last, velocity;
         bool started;
+        // The tiles by their place, and those near enough to think about: the whole world has too many to ask each frame.
+        Dictionary<long, Tile> at;
+        readonly List<Tile> near = new List<Tile>(256);
+        Vector3 gathered = new Vector3(0, -9999, 0);
+        const float Regather = 96f;
+
+        static long Key(int a, int b) { return ((long)a << 32) ^ (uint)b; }
+
+        void Awake()
+        {
+            World = this;
+            at = new Dictionary<long, Tile>(tiles.Length);
+            foreach (var t in tiles) at[Key(t.a, t.b)] = t;
+            if (string.IsNullOrEmpty(HereId) && lands.Length > 0) HereId = lands[0].id;
+        }
+
+        void OnDestroy() { if (World == this) { World = null; HereId = null; } }
+
+        /// <summary>The tiles that could come in or go out before the player has moved on by `Regather` metres.</summary>
+        void Gather(Vector3 p)
+        {
+            var d = p - gathered; d.y = 0;
+            if (gathered.y > -9000f && d.sqrMagnitude < Regather * Regather) return;
+            gathered = p; near.Clear();
+            float reach = radius + keep + Regather + velocity.magnitude * lookAhead + size;
+            foreach (var t in tiles) if (t.state != 0 || Distance(t, p) < reach) near.Add(t);
+            Hearts(p);
+        }
+
+        void Hearts(Vector3 p)
+        {
+            for (int i = 0; i < lands.Length; i++)
+            {
+                var l = lands[i]; float d = float.MaxValue;
+                foreach (var t in tiles) if (t.land == i) d = Mathf.Min(d, Distance(t, p));
+                if (l.state == 0 && d < heartRadius)
+                {
+                    l.state = 1; l.coming = Open(l.scene);
+                    if (l.coming == null) { l.state = 0; Debug.LogError("[TileStreamer] cannot load " + l.scene); continue; }
+                    var mine = l; l.coming.completed += _ => { mine.state = 2; mine.coming = null; };
+                }
+                else if (l.state == 2 && d > heartRadius + heartKeep)
+                {
+                    var s = SceneManager.GetSceneByPath(l.scene); if (!s.IsValid() || !s.isLoaded) { l.state = 0; continue; }
+                    l.state = 3; var mine = l; var op = SceneManager.UnloadSceneAsync(s);
+                    if (op == null) l.state = 0; else op.completed += _ => { mine.state = 0; gathered.y = -9999f; };
+                }
+            }
+        }
+
+        bool HeartIn(Tile t) { return t == null || lands.Length == 0 || lands[t.land].state == 2; }
+
+        static AsyncOperation Open(string scene)
+        {
+#if UNITY_EDITOR
+            return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(scene, new LoadSceneParameters(LoadSceneMode.Additive));
+#else
+            return SceneManager.LoadSceneAsync(scene, LoadSceneMode.Additive);
+#endif
+        }
 
         void Update()
         {
@@ -59,14 +138,16 @@ namespace AscendantDao.Game
             var flat = new Vector3(velocity.x, 0, velocity.z);
             var ahead = flat.magnitude > fastAbove ? p + flat * lookAhead : p;
 
-            foreach (var t in tiles)
+            Gather(p);
+            foreach (var t in near)
             {
                 if (t.state != 2) continue;
                 if (Mathf.Min(Distance(t, p), Distance(t, ahead)) > radius + keep) Unload(t);
             }
 
             var under = At(p);
-            Ready = under == null || under.state == 2;
+            if (under != null && lands.Length > 0 && Here != lands[under.land]) { Here = lands[under.land]; HereId = Here.id; }
+            Ready = under == null || under.state == 2 && HeartIn(under);
             if (busy != null)
             {
                 if (!busy.isDone) return;
@@ -79,7 +160,7 @@ namespace AscendantDao.Game
 
             Tile next = null;
             float best = radius;
-            foreach (var t in tiles)
+            foreach (var t in near)
             {
                 if (t.state != 0) continue;
                 // Ahead counts a little less, so the ground underfoot always comes first.
@@ -87,7 +168,7 @@ namespace AscendantDao.Game
                 if (d <= best) { best = d; next = t; }
             }
             if (next != null) Load(next);
-            Ready = under == null || under.state == 2;
+            Ready = under == null || under.state == 2 && HeartIn(under);
         }
 
         /// <summary>Whether a point is on the streamed square at all.</summary>
@@ -96,15 +177,18 @@ namespace AscendantDao.Game
         /// <summary>Every tile within r of a point is in (the focus has to be there for them to come).</summary>
         public bool ReadyRound(Vector3 p, float r)
         {
-            foreach (var t in tiles) if (t.state != 2 && Distance(t, p) < r) return false;
+            foreach (var t in tiles) if (Distance(t, p) < r && (t.state != 2 || !HeartIn(t))) return false;
             return true;
         }
+
+        /// <summary>The id of the region a place lies in, or null at sea.</summary>
+        public string LandAt(Vector3 p) { var t = At(p); return t == null || lands.Length == 0 ? null : lands[t.land].id; }
 
         Tile At(Vector3 p)
         {
             int a = Mathf.FloorToInt(p.x / size), b = Mathf.FloorToInt(p.z / size);
-            foreach (var t in tiles) if (t.a == a && t.b == b) return t;
-            return null;
+            if (at == null) { foreach (var t in tiles) if (t.a == a && t.b == b) return t; return null; } // in the editor
+            Tile found; return at.TryGetValue(Key(a, b), out found) ? found : null;
         }
 
         float Distance(Tile t, Vector3 p)
@@ -120,11 +204,7 @@ namespace AscendantDao.Game
             t.state = 1;
             busyTile = t;
             busySince = Time.realtimeSinceStartup;
-#if UNITY_EDITOR
-            busy = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(t.scene, new LoadSceneParameters(LoadSceneMode.Additive));
-#else
-            busy = SceneManager.LoadSceneAsync(t.scene, LoadSceneMode.Additive);
-#endif
+            busy = Open(t.scene);
             if (busy == null) { t.state = 0; busyTile = null; Debug.LogError("[TileStreamer] cannot load " + t.scene); }
         }
 

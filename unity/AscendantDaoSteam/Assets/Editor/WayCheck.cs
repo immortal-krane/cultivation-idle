@@ -15,9 +15,8 @@ namespace AscendantDao.EditorTools
         [MenuItem("Ascendant Dao/World/Check the walks in Cloudrest")]
         public static void Run()
         {
-            EditorSceneManager.OpenScene("Assets/World/Built/Foothills/Foothills.unity");
-            var st = Object.FindAnyObjectByType<TileStreamer>();
-            foreach (var q in st.tiles) if (q.a >= -3 && q.a <= 2 && q.b >= -3 && q.b <= 2) EditorSceneManager.OpenScene(q.scene, OpenSceneMode.Additive);
+            var tiles = FoothillsBuilder.OpenWorld();
+            foreach (var q in tiles) if (q.a >= -3 && q.a <= 2 && q.b >= -3 && q.b <= 2) EditorSceneManager.OpenScene(q.scene, OpenSceneMode.Additive);
             var things = new List<MeshFilter>();
             foreach (var f in Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Exclude))
             {

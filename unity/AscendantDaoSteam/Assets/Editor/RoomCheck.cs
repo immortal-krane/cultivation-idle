@@ -29,9 +29,8 @@ namespace AscendantDao.EditorTools
         static void Check(bool look, HashSet<string> only = null)
         {
             var report = new List<string>(); int bad = 0, seats = 0, doors = 0;
-            EditorSceneManager.OpenScene("Assets/World/Built/Foothills/Foothills.unity");
-            var st = Object.FindAnyObjectByType<TileStreamer>();
-            foreach (var q in st.tiles) if (File.ReadAllText(q.scene).Contains("Rooms/")) EditorSceneManager.OpenScene(q.scene, OpenSceneMode.Additive); foreach (var q in st.tiles) if (q.far != null) q.far.enabled = false; // as the game does once a tile is in
+            var tiles = FoothillsBuilder.OpenWorld();
+            foreach (var q in tiles) if (File.ReadAllText(q.scene).Contains("Rooms/")) EditorSceneManager.OpenScene(q.scene, OpenSceneMode.Additive); foreach (var q in tiles) if (q.far != null) q.far.enabled = false; // as the game does once a tile is in
             var all = Object.FindObjectsByType<Doorway>(FindObjectsSortMode.None).OrderBy(d => d.title).ToArray();
             foreach (var d in all)
             {

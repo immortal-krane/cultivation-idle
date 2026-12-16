@@ -20,8 +20,7 @@ namespace AscendantDao.EditorTools
 {
     public static partial class FoothillsBuilder
     {
-        const string Sites = "Assets/World/Regions/foothills.json";
-        const string WaterData = "Assets/World/Built/Rough/water.json";
+        const string WaterData = Lands.Rough + "water.json";
         const int G = 4; // metres a sample in the shaping grid
 
         static JsonValue sectData;
@@ -37,9 +36,19 @@ namespace AscendantDao.EditorTools
             return v / norm;
         }
 
+        /// <summary>0 on the land's border and past it, 1 from `keep` metres inside: nothing changes the ground at 0.</summary>
         static float EdgeFade(float x, float z, float keep)
         {
-            float e = Mathf.Min(Mathf.Min(x - X0, (A1 + 1) * Size - x), Mathf.Min(z - Z0, (B1 + 1) * Size - z));
+            int a = Mathf.FloorToInt(x / Size), b = Mathf.FloorToInt(z / Size);
+            if (!Owns(a, b)) return 0;
+            float e = keep, u = x - a * Size, v = z - b * Size;
+            for (int q = -1; q <= 1; q++)
+                for (int p = -1; p <= 1; p++)
+                {
+                    if (p == 0 && q == 0 || Owns(a + p, b + q)) continue;
+                    float dx = p < 0 ? u : p > 0 ? Size - u : 0, dz = q < 0 ? v : q > 0 ? Size - v : 0;
+                    e = Mathf.Min(e, Mathf.Sqrt(dx * dx + dz * dz));
+                }
             return Mathf.SmoothStep(0, 1, Mathf.Clamp01(e / keep));
         }
 
@@ -47,7 +56,7 @@ namespace AscendantDao.EditorTools
 
         static void Field()
         {
-            var fh = JsonValue.Parse(File.ReadAllText(Sites));
+            var fh = land.plan;
             float keep = Num(fh, "edgeKeep", 96);
             int gw = (FW - 1) / G + 1, gh = (FH - 1) / G + 1;
             var g = new float[gw * gh];
@@ -161,7 +170,7 @@ namespace AscendantDao.EditorTools
 
             // 7. Roads, bridges, the city's streets and walls, and the temporary buildings on their pads.
             Layout(fh);
-            AssignKits(fh["layout"]["city"]);
+            AssignKits(hasCity ? fh["layout"]["city"] : fh["layout"]);
 
             lo = float.MaxValue; hi = float.MinValue;
             foreach (var y in field) { lo = Mathf.Min(lo, y); hi = Mathf.Max(hi, y); }
@@ -375,7 +384,7 @@ namespace AscendantDao.EditorTools
             float xMin = X0, xMax = (A1 + 1) * Size, zMin = Z0, zMax = (B1 + 1) * Size;
             int falls = 0; fallsAt.Clear();
 
-            foreach (var rv in wd["rivers"].Items)
+            foreach (var rv in WithCanals(wd["rivers"].Items))
             {
                 string id = rv["id"].AsString();
                 var raw = rv["points"].Items;
@@ -399,7 +408,8 @@ namespace AscendantDao.EditorTools
                 var rough = new float[n];
                 for (int s = 0; s < n; s++) { int a0 = Mathf.Max(0, s - 3), a1 = Mathf.Min(n - 1, s + 3); rough[s] = Mathf.Abs(lvl[a0] - lvl[a1]) / Mathf.Max(1f, arc[a1] - arc[a0]); }
                 // Irregular widths: a river swells and narrows along its course.
-                for (int s = 0; s < n; s++) hw[s] *= 1f + 0.24f * (Mathf.PerlinNoise(arc[s] / 95f + seed, 3.3f) * 2f - 1f);
+                bool dug = id.EndsWith("Canal");
+                if (!dug) for (int s = 0; s < n; s++) hw[s] *= 1f + 0.24f * (Mathf.PerlinNoise(arc[s] / 95f + seed, 3.3f) * 2f - 1f);
                 // Bends: a meander worked into the course where it runs gently, none at the square's edge.
                 {
                     var moved = new List<Vector2>(pts);
@@ -408,7 +418,7 @@ namespace AscendantDao.EditorTools
                     {
                         if (s > 0) phase += 2f * Mathf.PI * (arc[s] - arc[s - 1]) / Mathf.Clamp(hw[s] * 16f, 140f, 460f);
                         var dir = (pts[Mathf.Min(n - 1, s + 1)] - pts[Mathf.Max(0, s - 1)]).normalized;
-                        float amp = Mathf.Clamp(hw[s] * 0.9f, 3f, 20f) * (1f - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.015f, 0.05f, rough[s]))) * EdgeFade(pts[s].x, pts[s].y, keep);
+                        float amp = dug ? 0f : Mathf.Clamp(hw[s] * 0.9f, 3f, 20f) * (1f - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.015f, 0.05f, rough[s]))) * EdgeFade(pts[s].x, pts[s].y, keep);
                         moved[s] = pts[s] + new Vector2(-dir.y, dir.x) * amp * Mathf.Sin(phase);
                     }
                     pts = moved;
@@ -420,6 +430,7 @@ namespace AscendantDao.EditorTools
                     {
                         if (st["at"] == null) continue;
                         var c = EN(st["at"]); var cu = new Vector2(-c.x, -c.y);
+                        if (dug) break; // a canal goes where it was cut
                         float rmin = Num(st, "radius", 60) * keepOut;
                         int m = 0; float best = float.MaxValue;
                         for (int s = 0; s < n; s++) { float dd = Vector2.Distance(pts[s], cu); if (dd < best) { best = dd; m = s; } }
@@ -467,6 +478,7 @@ namespace AscendantDao.EditorTools
                 for (int pass = 0; pass < 30; pass++)
                     for (int s = 1; s < n - 1; s++)
                         if (level[s - 1] - level[s + 1] < 2f) level[s] = Mathf.Max(level[s + 1], Mathf.Min(level[s - 1], (level[s - 1] + level[s] + level[s + 1]) / 3f));
+                MeetNeighbours(id, pts, level);
                 for (int s = 1; s < n; s++)
                 {
                     if (!InSquare(pts[s])) continue;
@@ -692,7 +704,7 @@ namespace AscendantDao.EditorTools
             return a;
         }
 
-        static bool InSquare(Vector2 p) { return p.x >= X0 && p.x <= (A1 + 1) * Size && p.y >= Z0 && p.y <= (B1 + 1) * Size; }
+        static bool InSquare(Vector2 p) { return p.x >= X0 && p.x <= (A1 + 1) * Size && p.y >= Z0 && p.y <= (B1 + 1) * Size && (whole || Owns(Mathf.FloorToInt(Mathf.Min(p.x, (A1 + 1) * Size - 0.01f) / Size), Mathf.FloorToInt(Mathf.Min(p.y, (B1 + 1) * Size - 0.01f) / Size))); }
         static int FirstIn(List<Vector2> p) { for (int s = 0; s < p.Count; s++) if (InSquare(p[s])) return s; return 0; }
         static int LastIn(List<Vector2> p) { for (int s = p.Count - 1; s >= 0; s--) if (InSquare(p[s])) return s; return p.Count - 1; }
 

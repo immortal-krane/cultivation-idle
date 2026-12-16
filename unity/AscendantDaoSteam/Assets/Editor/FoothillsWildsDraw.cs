@@ -11,12 +11,12 @@ namespace AscendantDao.EditorTools
 {
     public static partial class FoothillsBuilder
     {
-        static void PlaceWilds(Transform root, Transform focus)
+        static Wilds PlaceWilds(Transform root)
         {
-            if (woodAt == null) return;
+            if (woodAt == null) return null;
             string dir = Out + "Wilds/"; Directory.CreateDirectory(dir); AssetDatabase.Refresh();
             var go = new GameObject("Wilds"); go.SetActive(false); go.transform.SetParent(root, false);
-            var w = go.AddComponent<Wilds>(); w.focus = focus; w.views = wildViews.ToArray();
+            var w = go.AddComponent<Wilds>(); w.views = wildViews.ToArray();
             w.kinds = WildModels();
             var far = BakeWilds(w.kinds, dir);
 
@@ -71,6 +71,7 @@ namespace AscendantDao.EditorTools
                 o.GetComponent<MeshFilter>().sharedMesh = shapes[s.kind]; o.GetComponent<MeshCollider>().sharedMesh = shapes[s.kind]; o.GetComponent<MeshRenderer>().sharedMaterial = stone;
             }
             go.SetActive(true);
+            return w;
         }
 
         /// <summary>The models as the game draws them: 1 m tall, standing on their own foot, ready to be drawn many at a time.</summary>

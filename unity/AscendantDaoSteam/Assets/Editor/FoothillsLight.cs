@@ -40,7 +40,7 @@ namespace AscendantDao.EditorTools
             };
         }
 
-        static DayLight Sky(Transform root, float hazeFrom, float hazeTo)
+        static DayLight Sky(Transform root, float hazeFrom, float hazeTo, DayLight.Swatch[] glows)
         {
             var sun = new GameObject("Sun", typeof(Light)).GetComponent<Light>();
             sun.transform.SetParent(root, false);
@@ -51,15 +51,15 @@ namespace AscendantDao.EditorTools
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
 
-            var sky = AssetDatabase.LoadAssetAtPath<Material>(Out + "Sky.mat");
-            if (sky == null) { sky = new Material(Shader.Find("AscendantDao/Sky")) { name = "Sky" }; AssetDatabase.CreateAsset(sky, Out + "Sky.mat"); }
+            var sky = AssetDatabase.LoadAssetAtPath<Material>(SharedDir + "Sky.mat");
+            if (sky == null) { sky = new Material(Shader.Find("AscendantDao/Sky")) { name = "Sky" }; AssetDatabase.CreateAsset(sky, SharedDir + "Sky.mat"); }
             RenderSettings.skybox = sky;
 
-            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(Out + "Grade.asset");
+            var profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(SharedDir + "Grade.asset");
             if (profile == null)
             {
                 profile = ScriptableObject.CreateInstance<VolumeProfile>();
-                AssetDatabase.CreateAsset(profile, Out + "Grade.asset");
+                AssetDatabase.CreateAsset(profile, SharedDir + "Grade.asset");
                 var tone = profile.Add<Tonemapping>(); tone.mode.Override(TonemappingMode.Neutral);
                 var bloom = profile.Add<Bloom>(); bloom.intensity.Override(0.4f); bloom.threshold.Override(1.05f); bloom.scatter.Override(0.62f);
                 var col = profile.Add<ColorAdjustments>(); col.postExposure.Override(0f); col.contrast.Override(8f); col.saturation.Override(-4f);
@@ -74,7 +74,7 @@ namespace AscendantDao.EditorTools
             light.transform.SetParent(root, false);
             light.sun = sun; light.sky = sky; light.grade = v;
             light.day = DayLook(hazeFrom, hazeTo); light.dusk = DuskLook(hazeFrom, hazeTo);
-            light.swatches = Swatches();
+            light.swatches = glows;
             light.Apply(0f);
             EditorUtility.SetDirty(sky);
             return light;
@@ -91,12 +91,16 @@ namespace AscendantDao.EditorTools
                     list.Add(new DayLight.Swatch { material = kv.Value, property = "_EmissionColor", day = c, evening = new Color(c.r * 5.6f, c.g * 4f, c.b * 3.2f) });
                 }
             if (kitMat != null) list.Add(new DayLight.Swatch { material = kitMat, property = "_EmissionColor", day = new Color(0.01f, 0.01f, 0.01f), evening = new Color(1.5f, 0.82f, 0.36f) });
-            if (waterMat != null)
-            {
-                foreach (var p in new[] { "_Shallow", "_Deep" }) { var c = waterMat.GetColor(p); list.Add(new DayLight.Swatch { material = waterMat, property = p, day = c, evening = new Color(c.r * 0.28f, c.g * 0.3f, c.b * 0.42f, c.a) }); }
-                list.Add(new DayLight.Swatch { material = waterMat, property = "_Sky", day = waterMat.GetColor("_Sky"), evening = new Color(0.34f, 0.33f, 0.44f) });
-            }
             Material sky; if (mmMats.TryGetValue("own_caveSky", out sky) && sky != null) list.Add(new DayLight.Swatch { material = sky, property = "_BaseColor", day = DayOutside, evening = new Color(0.07f, 0.09f, 0.18f), sky = true });
+            return list.ToArray();
+        }
+
+        /// <summary>The land's own water, which follows the day with it (Land.cs).</summary>
+        static DayLight.Swatch[] WaterSwatches()
+        {
+            var list = new List<DayLight.Swatch>(); if (waterMat == null) return list.ToArray();
+            foreach (var p in new[] { "_Shallow", "_Deep" }) { var c = waterMat.GetColor(p); list.Add(new DayLight.Swatch { material = waterMat, property = p, day = c, evening = new Color(c.r * 0.28f, c.g * 0.3f, c.b * 0.42f, c.a) }); }
+            list.Add(new DayLight.Swatch { material = waterMat, property = "_Sky", day = waterMat.GetColor("_Sky"), evening = new Color(0.34f, 0.33f, 0.44f) });
             return list.ToArray();
         }
 

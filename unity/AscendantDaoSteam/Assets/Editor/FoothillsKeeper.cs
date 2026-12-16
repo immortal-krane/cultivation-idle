@@ -8,16 +8,17 @@ namespace AscendantDao.EditorTools
 {
     public static partial class FoothillsBuilder
     {
-        static void Keeper(Rig rig, Vector3 spawn)
+        /// <summary>The save's keeper, knowing every built region's places.</summary>
+        static void Keeper(Rig rig, DayClock clock, List<NamedPlace> all)
         {
             var keep = rig.gameObject.AddComponent<SaveKeeper>();
             keep.rig = rig;
-            keep.clock = Object.FindAnyObjectByType<DayClock>();
+            keep.clock = clock;
             foreach (Transform t in rig.walker.transform) { if (t.name == "Male") keep.male = t.gameObject; if (t.name == "Female") keep.female = t.gameObject; }
-            keep.places = NamedPlaces(spawn).ToArray();
+            keep.places = all.ToArray();
             report.Add("The save's named places: " + keep.places.Length + (keep.male == null || keep.female == null ? " (a player figure is missing)" : ""));
             var ids = new HashSet<string>();
-            foreach (var p in keep.places) if (!ids.Add(p.id)) Debug.LogError("[Foothills] two places share the save id " + p.id);
+            foreach (var p in keep.places) if (!ids.Add(p.id == SaveKeeper.Arrival ? p.region + ":" + p.id : p.id)) Debug.LogError("[World] two places share the save id " + p.id);
         }
 
         static List<NamedPlace> NamedPlaces(Vector3 spawn)
@@ -26,10 +27,11 @@ namespace AscendantDao.EditorTools
             System.Action<string, string, Vector2, float, float, Vector2, float> add = (id, title, centre, y, reach, stand, standY) =>
             {
                 var look = centre - stand; float facing = look.sqrMagnitude < 0.01f ? 0 : Mathf.Atan2(look.x, look.y) * Mathf.Rad2Deg;
-                list.Add(new NamedPlace { id = id, title = char.ToUpperInvariant(title[0]) + title.Substring(1), centre = new Vector3(centre.x, y, centre.y), reach = reach, at = new Vector3(stand.x, standY, stand.y), facing = facing });
+                list.Add(new NamedPlace { region = land.id, id = id, title = char.ToUpperInvariant(title[0]) + title.Substring(1), centre = new Vector3(centre.x, y, centre.y), reach = reach, at = new Vector3(stand.x, standY, stand.y), facing = facing });
             };
             // The whole city within its walls is where every cultivator starts, so it is never "found".
-            add(SaveKeeper.Arrival, "Cloudrest City", Vector2.zero, Hat(0, 0), 290f, new Vector2(spawn.x, spawn.z), spawn.y - 0.45f);
+            var town = U(land.town);
+            add(SaveKeeper.Arrival, land.townName, town, Hat(town.x, town.y), land.townReach, new Vector2(spawn.x, spawn.z), spawn.y - 0.45f);
             // The website's own ids for the two houses on the square.
             foreach (var f in feet)
                 if (f.model == "restaurant" || f.model == "teahouse")
@@ -39,7 +41,7 @@ namespace AscendantDao.EditorTools
                     add(f.model + ":door", "Cloudrest's " + f.model, f.c, f.y, Mathf.Max(f.w, f.d) * 0.5f + 5f, best, Hat(best.x, best.y));
                 }
             foreach (var v in villages) { var s = OnWay(roads, v.c); add("town:" + v.id, v.name, v.c, Hat(v.c.x, v.c.y), v.rad, s, Hat(s.x, s.y)); }
-            foreach (var kind in new[] { "tiers", "peaks" })
+            if (sectData != null) foreach (var kind in new[] { "tiers", "peaks" })
                 foreach (var t in sectData[kind].Items)
                 {
                     var c = U(EN(t["at"])); bool peak = kind == "peaks"; var s = OnWay(sectWays, c); if (Vector2.Distance(s, c) > 40f) s = c; // the abandoned spur has no paved way of its own

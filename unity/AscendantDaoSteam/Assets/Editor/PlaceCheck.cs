@@ -20,9 +20,8 @@ namespace AscendantDao.EditorTools
             {
                 var halves = line.Split('|'); if (halves.Length < 2) continue; var way = new List<Vector2>();
                 foreach (var p in halves[1].Split(';')) { var n = p.Split(','); way.Add(new Vector2(float.Parse(n[0], CultureInfo.InvariantCulture), float.Parse(n[1], CultureInfo.InvariantCulture))); }
-                EditorSceneManager.OpenScene("Assets/World/Built/Foothills/Foothills.unity");
-                var st = Object.FindAnyObjectByType<TileStreamer>(); var open = new HashSet<string>();
-                foreach (var p in way) foreach (var q in st.tiles)
+                var tiles = FoothillsBuilder.OpenWorld(); var open = new HashSet<string>();
+                foreach (var p in way) foreach (var q in tiles)
                         if (q.a * 256f < p.x + 20f && q.a * 256f + 256f > p.x - 20f && q.b * 256f < p.y + 20f && q.b * 256f + 256f > p.y - 20f && open.Add(q.scene)) EditorSceneManager.OpenScene(q.scene, OpenSceneMode.Additive);
                 foreach (var c in Object.FindObjectsByType<Collider>(FindObjectsSortMode.None)) if (!(c is TerrainCollider) && !VillageCheck.Solid(c)) c.enabled = false; // the camera's shapes: nobody walks into them
                 Physics.SyncTransforms();

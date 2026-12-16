@@ -46,7 +46,7 @@ namespace AscendantDao.EditorTools
             { "sectDorm", 0.45f }, { "sectDormGreen", 0.45f }
         };
 
-        static bool SectBounds(Vector2 p) { float e = -p.x, n = -p.y; return e > 420f && e < 1240f && n > 620f && n < 1420f; }
+        static bool SectBounds(Vector2 p) { if (sectData == null) return false; float e = -p.x, n = -p.y; return e > 420f && e < 1240f && n > 620f && n < 1420f; }
 
         static bool InSect(Vector2 p)
         {

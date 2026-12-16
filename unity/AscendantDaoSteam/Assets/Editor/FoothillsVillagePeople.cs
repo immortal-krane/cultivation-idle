@@ -31,7 +31,7 @@ namespace AscendantDao.EditorTools
         static string FolkNear(Vector2 p, System.Random rnd)
         {
             Village best = null; float d = float.MaxValue; foreach (var v in villages) { float m = (v.c - p).magnitude - v.rad * 1.5f; if (m < d) { d = m; best = v; } }
-            return Pick(rnd, d < 0 && best != null ? VillageLooks[best.id] : VillageLooks["farming"]);
+            return Pick(rnd, d < 0 && best != null ? VillageLooks[best.kind] : VillageLooks["farming"]);
         }
 
         static bool Stand2(Vector2 p) { return !ByBuilding(p, 0.35f) && !ByPlant(p, 0.35f) && !ByRail(p, 0.1f) && !ByPerson(p, 0.8f) && !WaterHere(p.x, p.y) && Rise(p, 0.4f) < 0.6f; }
@@ -51,7 +51,7 @@ namespace AscendantDao.EditorTools
                 foreach (var r in roads)
                 {
                     if (r.kind == "trail" || r.kind == "avenue" || r.id.StartsWith("city")) continue;
-                    foreach (var run in VillageRuns(v, r)) if (run.Count >= 8) WalkersOn(run, true, 0f, rnd, VillageLooks[v.id], 46f);
+                    foreach (var run in VillageRuns(v, r)) if (run.Count >= 8) WalkersOn(run, true, 0f, rnd, VillageLooks[v.kind], 46f);
                 }
             count("walking the roads");
             report.Add("The villages' people: " + (folk.Count - before) + " (" + string.Join(", ", parts.ToArray()) + ")");
@@ -140,7 +140,7 @@ namespace AscendantDao.EditorTools
                 c = q + (c - q).normalized * 0.9f; var p0 = c - dir * 0.5f; var p1 = c + dir * 0.5f;
                 if (!Stand2(p0) || !Stand2(p1) || Blocked(c, 0.7f)) continue;
                 float came = Rand(rnd, 7f, 14f), gone = came + Rand(rnd, 3f, 6f);
-                AddPerson(Pick(rnd, VillageLooks[v.id]), Crowd.Act.Chat, rnd, YawOfDir(dir), came, gone, false, OnGround(p0)); AddPerson(Pick(rnd, VillageLooks[v.id]), Crowd.Act.Chat, rnd, YawOfDir(-dir), came, gone, false, OnGround(p1)); Pair(); got++;
+                AddPerson(Pick(rnd, VillageLooks[v.kind]), Crowd.Act.Chat, rnd, YawOfDir(dir), came, gone, false, OnGround(p0)); AddPerson(Pick(rnd, VillageLooks[v.kind]), Crowd.Act.Chat, rnd, YawOfDir(-dir), came, gone, false, OnGround(p1)); Pair(); got++;
             }
         }
 

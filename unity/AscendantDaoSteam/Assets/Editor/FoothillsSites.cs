@@ -17,7 +17,7 @@ namespace AscendantDao.EditorTools
 {
     public static partial class FoothillsBuilder
     {
-        const string SiteData = "../../shared/world/world-sites.json", Region = "azureFoothills";
+        const string SiteData = "../../shared/world/world-sites.json";
 
         sealed class Reserved
         {
@@ -59,10 +59,13 @@ namespace AscendantDao.EditorTools
         /// <summary>The website's landmarks, hidden place and lair, where the world already has them.</summary>
         static void Known(JsonValue region)
         {
-            var known = new Dictionary<string, Vector2[]>();
+            var known = new Dictionary<string, Vector2[]>(); KnownPlanned(known);
+            if (land.id == "azureFoothills")
+            {
             var stone = feet.Find(f => f.model == Drawn + "swordStone"); if (stone != null) known["swordTestingStone"] = new[] { stone.c, FrontOf(stone) };
             foreach (var pair in new[] { new[] { "patriarchPine", "patriarchPine" }, new[] { "cloudSteps", "cloudWashingSteps" }, new[] { "hermitCave", "hpHermitsCave" }, new[] { "den", "terror_" + Region } })
             { var p = places.Find(q => q.id == pair[0]); if (p != null) known[pair[1]] = new[] { p.c, p.front }; else report.Add("  no place called " + pair[0]); }
+            }
             foreach (var part in new[] { new[] { "landmarks", "landmark" }, new[] { "hidden", "hidden" }, new[] { "terrors", "lair" } })
                 foreach (var l in region[part[0]].Items)
                 {
@@ -79,6 +82,7 @@ namespace AscendantDao.EditorTools
             System.Func<Vector2, int, float, bool> quiet = (p, k, road) => fromRoad[k] > road && fromBuilt[k] > 24f && Rise(p, 1.6f) < 0.7f;
             System.Action<Reserved, float> seat = (s, view) => { if (s == null) return; s.prop = "seatStone"; s.sight = Outlook(s.at, s.front); ClearView(s.at, s.front, view); };
             const float W = 2.4f;
+            if (land.id != "azureFoothills") { SeatsPlanned(rnd, quiet, seat, W); return; }
 
             var knoll = places.Find(p => p.id == "knollPine");
             if (knoll != null) { var s = new Reserved { id = "seatKnoll", kind = "seat", name = "the seat under the Pine on the Knoll", look = "", at = knoll.c + knoll.front * 8.2f, front = knoll.front, room = 2f }; keptPlaces.Add(s); seat(s, 46f); }
@@ -133,7 +137,7 @@ namespace AscendantDao.EditorTools
             {
                 string id = h["id"].AsString(), king = h["king"].AsString(); var list = new List<string>(); foreach (var m in h["monsters"].Items) list.Add(m.AsString());
                 // The near ground is under the rice terraces, the far one on the ridge between the city and the river.
-                var near = id == "lowerTerraces" ? U(new Vector2(-190, -700)) : U(new Vector2(-420, 60));
+                var near = U(EN(land.plan["hunts"][id]));
                 var s = Reserve(rnd, "hunt", id, h["name"].AsString(), string.Join(",", list), 1.5f, new Rule { near = near, within = 330f, front = p => -Down(p), score = (p, k) =>
                 {
                     if (fromRoad[k] < 45f || fromBuilt[k] < 48f || fromWater[k] < 12f) return 0f; float rise = Rise(p, 20f); if (rise > 11f) return 0f;
@@ -193,7 +197,7 @@ namespace AscendantDao.EditorTools
                 case "gather_immortal_peach_blossom": return (p, k) => no(p, k, 70f, 500f, 1.4f) || Hat(p.x, p.y) < 25f ? 0f : 0.4f + (Around(p, 50f) - Hat(p.x, p.y)) / 10f; // the bottom of a hidden dell
                 case "gather_heaven_dao_grass": return (p, k) => no(p, k, 40f, 900f, 1.6f) || SectBounds(p) || Hat(p.x, p.y) < highLand ? 0f : Hat(p.x, p.y) / highLand;
                 case "mine_copper": return (p, k) => no(p, k, 8f, 130f, 1.7f) ? 0f : Uphill(p, 9f) - 0.32f;
-                case "mine_iron": return (p, k) => no(p, k, 8f, 200f, 1.8f) ? 0f : Uphill(p, 9f) - 0.4f + 0.5f * Step01(600f, 150f, Vector2.Distance(p, U(new Vector2(1060, 320)))); // by the mining hamlet
+                case "mine_iron": return (p, k) => no(p, k, 8f, 200f, 1.8f) ? 0f : Uphill(p, 9f) - 0.4f + 0.5f * Step01(600f, 150f, FromMines(p)); // by the mining hamlet
                 case "mine_spirit_jade": return (p, k) => no(p, k, 14f, 400f, 1.8f) || fromWater[k] > 26f || fromWater[k] < 3f ? 0f : Uphill(p, 8f) - 0.25f;
                 case "mine_sky_mending_stone": return (p, k) => no(p, k, 60f, 900f, 2f) || SectBounds(p) || Hat(p.x, p.y) < highLand ? 0f : Uphill(p, 8f) + Hat(p.x, p.y) / highLand * 0.5f;
                 case "cut_spirit_wood": return (p, k) => { if (no(p, k, 10f, 120f, 1.5f)) return 0f; float w = WoodNoise(p); return w * (1f - w) * 4f - 0.3f; }; // the edge of a wood
@@ -215,8 +219,7 @@ namespace AscendantDao.EditorTools
                 var brim = p + d * 3f; float over = Hat(p.x, p.y) - waterAt[Cell(brim.x, brim.y)]; // a cast's width of deep water under a low bank
                 return wide < 7f || deep < 0.8f || !(over > 0.1f && over < 1.2f) ? 0f : 0.5f + wide / 40f + deep * 0.2f;
             };
-            var names = new[] { "the lakeside bank", "the lower river bank", "the river bank below the bridges", "the stream bank", "the upper river bank" };
-            var where = new[] { new Vector2(-905, 1273), new Vector2(-620, -420), new Vector2(-420, 160), new Vector2(380, -420), new Vector2(-100, 1250) };
+            string[] names; Vector2[] where; Planned("banks", out names, out where);
             for (int i = 0; i < names.Length; i++)
             {
                 var s = Reserve(rnd, "fish", "fish_" + Region + "_" + i, names[i], "stream", 0.9f, new Rule { near = U(where[i]), within = 420f, tries = 12000, front = p => ToWater(p, 5f), score = bank }); if (s == null) continue;
@@ -255,7 +258,7 @@ namespace AscendantDao.EditorTools
         /// <summary>Open ground just off the country roads, out of sight of the villages, where something may happen to a traveller.</summary>
         static void Meetings(System.Random rnd)
         {
-            for (int i = 0; i < 7; i++)
+            for (int i = 0; i < Mathf.RoundToInt(7f * Mathf.Max(1f, land.own.Count / 100f)); i++)
                 Reserve(rnd, "meeting", "meeting_" + Region + "_" + i, "a clearing by the road", "", 5f, new Rule { front = ToRoad, score = (p, k) =>
                     fromRoad[k] < 6.5f || fromRoad[k] > 15f || fromBuilt[k] < 55f || Rise(p, 4.5f) > 1.8f || SectBounds(p) || fromWater[k] < 7f ? 0f : 1f + WoodNoise(p) * 0.6f - Rise(p, 4.5f) * 0.2f });
         }
@@ -263,7 +266,7 @@ namespace AscendantDao.EditorTools
         /// <summary>Level ground for a house of the player's own one day: near a road, by water. Staked, and nothing built.</summary>
         static void Homesteads(System.Random rnd)
         {
-            var names = new[] { "the plot by the river", "the plot under the hills", "the plot in the pines" }; var where = new[] { new Vector2(-260, -330), new Vector2(760, -420), new Vector2(-420, 760) };
+            string[] names; Vector2[] where; Planned("plots", out names, out where);
             for (int i = 0; i < names.Length; i++)
             {
                 var s = Reserve(rnd, "land", "land_" + Region + "_" + i, names[i], "", 17f, new Rule { near = U(where[i]), within = 420f, tries = 9000, front = ToRoad, score = (p, k) =>
@@ -278,7 +281,7 @@ namespace AscendantDao.EditorTools
         /// <summary>The halls and yards that already have the bench for a craft.</summary>
         static void Benches()
         {
-            foreach (var b in new[] { new[] { "alchemyFurnace", "alchemy", "the furnace court" }, new[] { "artifactForge", "forging", "the artifact forge" }, new[] { "beastYard", "beastTaming", "the beast yard" }, new[] { "heavenAltar", "divination", "the Heaven-Worship Altar" } })
+            if (land.id == "azureFoothills") foreach (var b in new[] { new[] { "alchemyFurnace", "alchemy", "the furnace court" }, new[] { "artifactForge", "forging", "the artifact forge" }, new[] { "beastYard", "beastTaming", "the beast yard" }, new[] { "heavenAltar", "divination", "the Heaven-Worship Altar" } })
             {
                 var f = feet.Find(o => o.model == Drawn + b[0]); if (f == null) { report.Add("  no " + b[0] + " for " + b[2]); continue; }
                 keptPlaces.Add(new Reserved { id = "bench_" + b[1], kind = "bench", name = b[2], look = b[1], at = f.c, front = FrontOf(f), room = Mathf.Max(f.w, f.d) * 0.5f, stand = f.d * 0.5f + 1.5f });
@@ -320,7 +323,7 @@ namespace AscendantDao.EditorTools
             }
         }
 
-        static void PutSites(Transform root)
+        static Sites PutSites(Transform root)
         {
             var crowd = root.GetComponentInChildren<Crowd>();
             if (crowd != null) foreach (var s in keptPlaces)
@@ -335,6 +338,7 @@ namespace AscendantDao.EditorTools
                 list.Add(new Sites.Site { id = s.id, kind = s.kind, name = s.name, look = s.look, at = float.IsNaN(s.y) ? on(s.at) : new Vector3(s.at.x, s.y, s.at.y), stand = on(s.Sat ? s.at : s.at + s.front * s.stand), yaw = YawOfDir(s.Sat ? s.front : -s.front), room = s.room, way = s.way == null ? new Vector3[0] : s.way.ConvertAll(on).ToArray() });
             }
             var go = new GameObject("Sites"); go.transform.SetParent(root, false); var c = go.AddComponent<Sites>(); c.region = Region; c.sites = list.ToArray();
+            return c;
         }
     }
 }

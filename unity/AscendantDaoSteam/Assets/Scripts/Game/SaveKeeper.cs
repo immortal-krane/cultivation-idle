@@ -22,6 +22,8 @@ namespace AscendantDao.Game
     public sealed class NamedPlace
     {
         public string id, title;
+        /// <summary>The region it lies in.</summary>
+        public string region;
         /// <summary>Where one can stand, for coming back when the exact spot is gone.</summary>
         public Vector3 at;
         public Vector3 centre;
@@ -37,7 +39,11 @@ namespace AscendantDao.Game
         public Rig rig;
         public DayClock clock;
         public GameObject male, female;
-        public string regionId = "azureFoothills", regionName = "Azure Foothills";
+        /// <summary>The region underfoot: each has its own places, and the save says which one it was left in.</summary>
+        string regionId { get { return TileStreamer.HereId ?? Sect; } }
+        string regionName { get { var h = rig.streamer != null ? rig.streamer.Here : null; return h != null ? h.title : "Azure Cloud Foothills"; } }
+        /// <summary>Where every cultivator begins.</summary>
+        const string Sect = "azureFoothills";
         public NamedPlace[] places = new NamedPlace[0];
         public float every = 60f;
 
@@ -103,9 +109,15 @@ namespace AscendantDao.Game
 
             var back = Session.ReturnSpot(content.RealmReq);
             Told = Session.Note ?? back.Said;
-            if (back.Reason != "kept" || back.RegionId != regionId) return;
+            var near = Array.Find(places, p => p.region == back.RegionId && p.id == back.Spot);
+            if (back.Reason != "kept")
+            {
+                // The map took them to another region since: they arrive at its town.
+                if (near != null && near.region != Sect) rig.Return(new List<Rig.Footing> { new Rig.Footing { at = near.at, facing = near.facing } });
+                return;
+            }
+            if (!Array.Exists(places, p => p.region == back.RegionId)) return;
             var left = SteamPlace.From(Session.Data);
-            var near = Array.Find(places, p => p.id == back.Spot);
             float facing = (float)(left.Facing ?? (near != null ? near.facing : 0));
             var again = new List<Rig.Footing>();
             if (left.Y != null && Sane(left.X) && Sane(left.Z) && Sane(left.Y.Value) && Inside(left.X, left.Z))
@@ -184,7 +196,7 @@ namespace AscendantDao.Game
                 if (!standing) { standing = true; saved = firm; nextSave = Time.unscaledTime + every; }
                 bool anew = false;
                 foreach (var p in places)
-                    if (Reaches(p, firm) && found.Add(p.id)) { anew = true; if (Session.Data != null || Living) Hud.Toast(p.title + " found."); }
+                    if (Reaches(p, firm) && found.Add(Known(p))) { anew = true; if (Session.Data != null || Living) Hud.Toast(p.title + " found."); }
                 if (anew || Time.unscaledTime >= nextSave && (Living || (firm - saved).sqrMagnitude > 4f || Session.State == SyncState.Offline)) Save();
             }
             if (Living && Engine.TakeWantsSave()) Save();
@@ -193,6 +205,9 @@ namespace AscendantDao.Game
             Card();
             Hud.HelpWorld(Living, rig.walker.Flying);
         }
+
+        /// <summary>What a place is called among those found. Every region has an arrival; the rest have ids of their own.</summary>
+        static string Known(NamedPlace p) { return p.id == Arrival && p.region != Sect ? p.region + ":" + Arrival : p.id; }
 
         static bool Reaches(NamedPlace p, Vector3 at)
         {
@@ -211,7 +226,8 @@ namespace AscendantDao.Game
         NamedPlace Nearest(Vector3 at)
         {
             NamedPlace best = null; float d = float.MaxValue;
-            foreach (var p in places) { float e = (p.at - at).sqrMagnitude; if (e < d) { d = e; best = p; } }
+            var here = regionId;
+            foreach (var p in places) if (p.region == here) { float e = (p.at - at).sqrMagnitude; if (e < d) { d = e; best = p; } }
             return best;
         }
 

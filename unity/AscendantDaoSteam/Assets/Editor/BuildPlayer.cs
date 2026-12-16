@@ -53,7 +53,7 @@ namespace AscendantDao.EditorTools
         public static void World()
         {
             Shared();
-            if (!File.Exists("Assets/World/Built/Foothills/Foothills.unity")) FoothillsBuilder.BuildAll();
+            if (!File.Exists(FoothillsBuilder.WorldScene)) FoothillsBuilder.BuildAll();
             var dir = Path.GetFullPath("../Builds/World");
             Directory.CreateDirectory(dir);
             var options = new BuildPlayerOptions

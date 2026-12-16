@@ -489,6 +489,7 @@ namespace AscendantDao.EditorTools
                 }
             };
             float a0r = (float)rnd.NextDouble() * 6.283f;
+            PlannedStreets(tj, st);
             switch (form)
             {
                 case "bank":

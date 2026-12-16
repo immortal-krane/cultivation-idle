@@ -57,7 +57,7 @@ namespace AscendantDao.Game
         void Update()
         {
             if (rig == null) { rig = FindAnyObjectByType<Rig>(); if (rig == null) return; }
-            if (crowd == null) crowd = FindAnyObjectByType<Crowd>();
+            if (crowd == null) { var l = Land.At(transform.position); if (l != null) crowd = l.crowd; }
             if (coming != null && coming.isDone) Arrive();
             if (plan != null && Now == this) { if (people != null) people.Tick(true, true); Lamps(); }
             if (moving || Time.time < next) return;

@@ -67,7 +67,7 @@ namespace AscendantDao.Game
         {
             float bootMs = Time.realtimeSinceStartup * 1000f;
             var bench = Route.Arg("-bench");
-            string want = bench == "marsh" ? "BlackwindBench" : bench == "testtile" ? "TestTile" : bench == "foothills" || bench == "soak" || bench == "wilds" || bench == "horizon" ? "Foothills" : bench == "kitstreet" ? "KitStreet" : null;
+            string want = bench == "marsh" ? "BlackwindBench" : bench == "testtile" ? "TestTile" : bench == "foothills" || bench == "soak" || bench == "wilds" || bench == "horizon" ? "World" : bench == "kitstreet" ? "KitStreet" : null;
             if (want != null && SceneManager.GetActiveScene().name != want)
             {
                 var load = SceneManager.LoadSceneAsync(want);

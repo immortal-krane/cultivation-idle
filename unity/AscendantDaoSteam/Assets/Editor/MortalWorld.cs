@@ -28,7 +28,7 @@ namespace AscendantDao.EditorTools
 {
     public static class MortalWorld
     {
-        const string Data = "Assets/World/mortal.json";
+        internal const string Data = "Assets/World/mortal.json";
         const string Built = "Assets/World/Built/Rough/";
         const string Out = "../out/";
         const float WalkLimit = 0.84f; // tan 40 degrees: steeper than this, a road needs a stair
@@ -88,6 +88,8 @@ namespace AscendantDao.EditorTools
             Mesh3D(tint);
             SaveHeights();
             SaveWater(d);
+            SaveRoads(roads);
+            log.AppendLine().Append(Lands.World.Report());
             File.WriteAllText(Out + "world-map-report.txt", log.ToString());
             Debug.Log("Rough Mortal World built in " + (DateTime.Now - t0).TotalSeconds.ToString("0.0") + " s. See unity/out/world-map-report.txt");
         }
@@ -952,7 +954,8 @@ namespace AscendantDao.EditorTools
         /// <summary>
         /// The rough ground for the detailed builds (FoothillsBuilder): Built/Rough/heights.bytes holds the
         /// grid's size, metres per step and origin, then every sample's height (float), then a byte of flags
-        /// each (1 river, 2 lake, 4 ford, 8 pass, 16 lava) and a byte of rock cover (0 to 255).
+        /// each (1 river, 2 lake, 4 ford, 8 pass, 16 lava), a byte of rock cover (0 to 255) and a byte for the
+        /// region (its place in mortal.json). Read by Lands.cs.
         /// </summary>
         static void SaveHeights()
         {
@@ -962,6 +965,7 @@ namespace AscendantDao.EditorTools
                 for (int k = 0; k < N; k++) w.Write(h[k]);
                 for (int k = 0; k < N; k++) w.Write((byte)((river[k] ? 1 : 0) | (water[k] ? 2 : 0) | (ford[k] ? 4 : 0) | (pass[k] ? 8 : 0) | (lava[k] ? 16 : 0)));
                 for (int k = 0; k < N; k++) w.Write((byte)Mathf.Clamp(Mathf.RoundToInt(wRock[k] * 255f), 0, 255));
+                w.Write(region);
             }
         }
 
@@ -1000,6 +1004,24 @@ namespace AscendantDao.EditorTools
             for (int k = 0; k < falls.Count; k++) sb.Append((k > 0 ? ", " : "") + "{\"river\": \"" + falls[k].river + "\", \"at\": [" + f(falls[k].at.x) + "," + f(falls[k].at.y) + "], \"drop\": " + f(falls[k].drop) + "}");
             sb.Append("]\n}\n");
             File.WriteAllText(Built + "water.json", sb.ToString());
+        }
+
+        /// <summary>
+        /// Every road between two regions, for the detailed builds: Built/Rough/roads.json. Each point is metres
+        /// east and north of the plaza, the ground there, and 1 where it crosses open sea by ferry.
+        /// </summary>
+        static void SaveRoads(List<Road> roads)
+        {
+            var ci = System.Globalization.CultureInfo.InvariantCulture;
+            var sb = new StringBuilder("{\n  \"roads\": [\n");
+            for (int r = 0; r < roads.Count; r++)
+            {
+                sb.Append("    {\"a\": \"" + roads[r].a + "\", \"b\": \"" + roads[r].b + "\", \"points\": [");
+                sb.Append(string.Join(",", roads[r].path.Select(k => "[" + ((k % W - origin.x) * step).ToString("0", ci) + "," + (-(k / W - origin.y) * step).ToString("0", ci) + "," + h[k].ToString("0.0", ci) + "," + (h[k] < 0.3f && !river[k] && !water[k] ? 1 : 0) + "]")));
+                sb.Append("]}" + (r < roads.Count - 1 ? "," : "") + "\n");
+            }
+            sb.Append("  ]\n}\n");
+            File.WriteAllText(Built + "roads.json", sb.ToString());
         }
 
         static Vector3 MapToUnity(float mx, float my, float y) { return new Vector3(-(mx - origin.x) * step, y, (my - origin.y) * step); }

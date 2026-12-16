@@ -59,9 +59,8 @@ namespace AscendantDao.EditorTools
 
         static void One(string name, Vector2 c, float rad, List<string> report, List<string> details)
         {
-            EditorSceneManager.OpenScene("Assets/World/Built/Foothills/Foothills.unity");
-            var st = Object.FindAnyObjectByType<TileStreamer>();
-            foreach (var q in st.tiles) if (q.a * 256f < c.x + rad && q.a * 256f + 256f > c.x - rad && q.b * 256f < c.y + rad && q.b * 256f + 256f > c.y - rad) EditorSceneManager.OpenScene(q.scene, OpenSceneMode.Additive);
+            var tiles = FoothillsBuilder.OpenWorld();
+            foreach (var q in tiles) if (q.a * 256f < c.x + rad && q.a * 256f + 256f > c.x - rad && q.b * 256f < c.y + rad && q.b * 256f + 256f > c.y - rad) EditorSceneManager.OpenScene(q.scene, OpenSceneMode.Additive);
             Physics.SyncTransforms(); details.Add("== " + name);
             System.Func<Vector3, bool> here = p => (new Vector2(p.x, p.z) - c).magnitude < rad;
 

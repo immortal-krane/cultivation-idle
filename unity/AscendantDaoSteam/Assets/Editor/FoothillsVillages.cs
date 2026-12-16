@@ -13,7 +13,7 @@ namespace AscendantDao.EditorTools
 {
     public static partial class FoothillsBuilder
     {
-        sealed class Village { public string id, name; public Vector2 c; public float rad; public List<Foot> homes = new List<Foot>(); }
+        sealed class Village { public string id, kind, name; public Vector2 c; public float rad; public List<Foot> homes = new List<Foot>(); }
         sealed class Plot { public Foot house; public string kind; public Vector2 c, al, inw; public float w, d; }
 
         static readonly List<Village> villages = new List<Village>();
@@ -36,6 +36,9 @@ namespace AscendantDao.EditorTools
         static bool Rural(string kitName) { return RuralSize.ContainsKey(kitName); }
         static float Porch(KitStreet.Variant v) { Vector3 s; return RuralSize.TryGetValue(v.name, out s) && s.z > 0 ? 1.35f : 0.45f; }
 
+        /// <summary>What a town lives by: "farming", "hunter", "mining", "riverside", "merchant" or "mountainVillage". The Foothills' are called by it.</summary>
+        static string KindOf(JsonValue st) { return (st["kind"] ?? st["id"]).AsString(); }
+
         static void ForgetVillages()
         {
             villages.Clear(); steads.Clear(); plots.Clear(); boatAt.Clear(); fields.Clear(); rails.Clear(); terraces.Clear(); mineFoot = null;
@@ -45,7 +48,7 @@ namespace AscendantDao.EditorTools
         /// <summary>A town's houses as the layout left them, kept for Villages().</summary>
         static void Settled(JsonValue st, int firstFoot)
         {
-            var v = new Village { id = st["id"].AsString(), name = st["name"].AsString(), c = U(EN(st["at"])), rad = Num(st, "radius", 60) };
+            var v = new Village { id = st["id"].AsString(), kind = KindOf(st), name = st["name"].AsString(), c = U(EN(st["at"])), rad = Num(st, "radius", 60) };
             for (int i = firstFoot; i < feet.Count; i++) if (feet[i].cat == "home") v.homes.Add(feet[i]);
             villages.Add(v);
         }
@@ -159,7 +162,7 @@ namespace AscendantDao.EditorTools
             foreach (var v in villages)
             {
                 float poor; string[] kinds;
-                switch (v.id)
+                switch (v.kind)
                 {
                     case "farming": poor = 0.95f; kinds = FarmHouses; break;
                     case "hunter": poor = 1f; kinds = Cabins; break;
@@ -186,10 +189,10 @@ namespace AscendantDao.EditorTools
 
             // Yards behind the houses, then the fields in what is left.
             int yards = 0;
-            foreach (var v in villages) foreach (var f in v.homes) if (Yarded(f, v.id, rnd)) yards++;
+            foreach (var v in villages) foreach (var f in v.homes) if (Yarded(f, v.kind, rnd)) yards++;
             foreach (var f in steads) if (Yarded(f, "stead", rnd)) yards++;
             foreach (var v in villages)
-                switch (v.id)
+                switch (v.kind)
                 {
                     case "farming": Fields(v.c, 25f, 150f, 15, rnd); Orchard(v.c, 30f, 150f, rnd); Orchard(v.c, 30f, 170f, rnd); break;
                     case "hunter": Fields(v.c, 30f, 105f, 3, rnd); break;
@@ -207,7 +210,7 @@ namespace AscendantDao.EditorTools
         {
             System.Action<string, float, float, float, float, int> many = (m, w, d, from, to, n) => { for (int i = 0; i < n; i++) Raise(m, "farm", w, d, 3.4f, v.c, from, to, 2.4f, rnd); };
             System.Action<int, float, float> stalls = (n, from, to) => { for (int i = 0; i < n; i++) Raise(null, "shop", 3.2f, 2.4f, 2.5f, v.c, from, to, 0.9f, rnd, (p, q) => -Rise(p, 2f) * 2f, null, false); };
-            switch (v.id)
+            switch (v.kind)
             {
                 case "farming":
                     many("countryBarn", 9f, 6.2f, 15f, v.rad * 1.2f, 3); many("countryStore", 4f, 4f, 10f, v.rad, 4); many("countryShed", 4.6f, 3f, 10f, v.rad, 3); stalls(2, 8f, 50f); break;
@@ -239,7 +242,7 @@ namespace AscendantDao.EditorTools
             foreach (var p in cand)
             {
                 if (at.Count >= 12) break;
-                bool near = InCity(p) || EdgeFade(p.x, p.y, 96f) < 0.99f || Vector2.Distance(p, U(cityBox.center)) < 330f; foreach (var q in at) if (Vector2.Distance(p, q) < 260f) near = true;
+                bool near = InCity(p) || EdgeFade(p.x, p.y, 96f) < 0.99f || hasCity && Vector2.Distance(p, U(cityBox.center)) < 330f; foreach (var q in at) if (Vector2.Distance(p, q) < 260f) near = true;
                 if (near) continue;
                 if (Raise("roadShrine", "shrine", 2.2f, 2.2f, 2.8f, p, 4.5f, 9f, 1.2f, rnd, null, null, false) != null) at.Add(p);
             }
@@ -371,10 +374,10 @@ namespace AscendantDao.EditorTools
             // A well, a notice board, and one great old tree near the middle.
             if (Roadside(v.c, 0f, R * 0.5f, 1.7f, rnd, out p, out n)) Stand("villageWell", p, YawOfDir(n));
             if (Roadside(v.c, 0f, R * 0.45f, 1.3f, rnd, out p, out n)) Stand("noticeBoard", p, YawOfDir(n));
-            if (Roadside(v.c, 0f, R * 0.6f, 2.2f, rnd, out p, out n, 1.5f)) Grow(v.id == "hunter" || v.id == "mountainVillage" ? "trees/huangshanPine" : "trees/banyan", p, 9.5f, rnd);
+            if (Roadside(v.c, 0f, R * 0.6f, 2.2f, rnd, out p, out n, 1.5f)) Grow(v.kind == "hunter" || v.kind == "mountainVillage" ? "trees/huangshanPine" : "trees/banyan", p, 9.5f, rnd);
             if (Roadside(v.c, R * 0.85f, R * 1.3f, 1.2f, rnd, out p, out n)) Stand("waystone", p, YawOfDir(n));
             string[] about; int some;
-            switch (v.id)
+            switch (v.kind)
             {
                 case "farming": about = new[] { "handCart", "goodsCartMelons", "sheaves", "grainSacks", "hayStack", "goodsBaskets", "waterTrough" }; some = 12; break;
                 case "hunter": about = new[] { "hideRack", "woodPile", "firewood", "fishRack", "campFire", "outdoorWeaponRack", "hideRack" }; some = 13; break;
@@ -389,9 +392,9 @@ namespace AscendantDao.EditorTools
                 if (Roadside(v.c, 6f, R * 0.95f, r, rnd, out p, out n, 0.5f)) Stand(w, p, YawOfDir(n) + Rand(rnd, -8f, 8f));
             }
             // Lanterns on posts where the village's own streets meet the road.
-            for (int i = 0; i < (v.id == "merchant" || v.id == "riverside" ? 12 : 6); i++) if (Roadside(v.c, 4f, R * 0.85f, 0.35f, rnd, out p, out n, 0.4f)) Stand(rnd.NextDouble() < 0.5 ? "postLanternRed" : "postLanternCream", p, ArmYaw(n));
-            if (v.id == "merchant" || v.id == "hunter") Camp(v, rnd);
-            switch (v.id)
+            for (int i = 0; i < (v.kind == "merchant" || v.kind == "riverside" ? 12 : 6); i++) if (Roadside(v.c, 4f, R * 0.85f, 0.35f, rnd, out p, out n, 0.4f)) Stand(rnd.NextDouble() < 0.5 ? "postLanternRed" : "postLanternCream", p, ArmYaw(n));
+            if (v.kind == "merchant" || v.kind == "hunter") Camp(v, rnd);
+            switch (v.kind)
             {
                 case "hunter": Trees(v.c, 14f, R * 1.6f, 95, new[] { "trees/greenPine", "trees/greenPineTall", "trees/tallPine", "trees/greenPineTall" }, 7f, 13f, rnd); break;
                 case "mountainVillage": Trees(v.c, 12f, R * 1.5f, 50, new[] { "trees/huangshanPine", "trees/greenPine", "trees/bamboo", "trees/redTwisted" }, 5.5f, 9.5f, rnd); break;
@@ -411,9 +414,9 @@ namespace AscendantDao.EditorTools
                 bool ok = Rise(c, 5f) < 1.3f; for (int k = 0; k < 12 && ok; k++) { var q = c + FwdOf(k * 30f) * 6.5f; ok = Clear(q, 0.8f) && Clear(c + FwdOf(k * 30f) * 3f, 0.8f) && !Blocked(q, 0.6f) && !ByPlant(q, 0.6f); }
                 if (!ok) continue;
                 Stand("campFire", c, Rand(rnd, 0, 360));
-                int n = v.id == "merchant" ? 4 : 3;
+                int n = v.kind == "merchant" ? 4 : 3;
                 for (int k = 0; k < n; k++) { var d = FwdOf(k * 360f / (n + 1) + 20f); Stand(k % 2 == 0 ? "campTentA" : "campTentB", c + d * 4.9f, YawAlong(d)); }
-                var e = FwdOf(n * 360f / (n + 1) + 20f); Stand(v.id == "merchant" ? "goodsCartSacks" : "woodPile", c + e * 4.4f, YawOfDir(-e));
+                var e = FwdOf(n * 360f / (n + 1) + 20f); Stand(v.kind == "merchant" ? "goodsCartSacks" : "woodPile", c + e * 4.4f, YawOfDir(-e));
                 for (int x = -7; x <= 7; x++) for (int z = -7; z <= 7; z++) { float m = new Vector2(x, z).magnitude; if (m < 7f) { int k = Cell(c.x + x, c.y + z); soilAt[k] = Mathf.Max(soilAt[k], 0.8f * (1f - Mathf.SmoothStep(0, 1, (m - 2.5f) / 4.5f))); used[k] = 1; } }
                 Tally("country: camps"); return;
             }
@@ -443,7 +446,7 @@ namespace AscendantDao.EditorTools
         {
             foreach (var v in villages)
             {
-                if (v.id != "riverside") continue;
+                if (v.kind != "riverside") continue;
                 var arc = BankArc(v.c, v.rad, 12f);
                 for (int i = 1; i < arc.Count - 1 && boatAt.Count < 5; i += 2)
                 {
