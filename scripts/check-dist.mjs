@@ -81,8 +81,8 @@ if (!read('index.html')) problems.push('index.html did not build');
     // No assets folder: index.html above has already said the build is not whole.
   }
   // Folders of art/ the game never reads: the logo and promo pictures, the map's working files,
-  // fonts, models and references.
-  const NOT_SHIPPED = ['archive', 'blender', 'fonts', 'logo', 'model-refs', 'models', 'new-map', 'promo'];
+  // fonts, models and references, and the Steam game's region maps.
+  const NOT_SHIPPED = ['archive', 'blender', 'fonts', 'logo', 'model-refs', 'models', 'new-map', 'promo', 'steam-world'];
   let masterFolders = [];
   try {
     masterFolders = readdirSync('art', { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);

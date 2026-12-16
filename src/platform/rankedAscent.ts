@@ -15,16 +15,22 @@ import { deserialize } from '../engine/save';
 import type { TribulationReport } from '../engine/systems/tribulation';
 import { supabase } from './supabase';
 
-/** How often a segment goes while playing. Short, so each replay stays well inside the server's time limit. */
-export const SEGMENT_EVERY_MS = 3 * 60_000;
+/**
+ * How often a segment goes while playing. Short, so each replay stays well inside the server's time limit:
+ * at three minutes a strong cultivator's was already close to it (2026-12-15).
+ */
+export const SEGMENT_EVERY_MS = 90_000;
 /** The most play one segment carries: a little over the usual, so an ordinary one is never cut in two. */
-export const SEGMENT_MAX_MS = SEGMENT_EVERY_MS + 60_000;
+export const SEGMENT_MAX_MS = SEGMENT_EVERY_MS + 30_000;
 /** A segment ends this far before the page's estimate of the server's now, so a small clock error is never refused. */
 const SAFETY_MS = 1_000;
 /** How soon a segment the server found ahead of its clock goes again. */
 const RETRY_MS = 1_500;
 /** How long a segment the server could not take waits before it goes again. */
 export const RETRY_FAILED_MS = 30_000;
+
+/** Said while the server works through a long time away. */
+export const CATCHING_UP = 'The server is catching up on your time away. Keep the game open: what you do now is kept, and rolls are answered once it is done.';
 
 export interface RankedSeason {
   id: string;
@@ -333,7 +339,11 @@ export class RankedPlay {
       // again shortly. Taking the server's state here would throw away the play in it.
       this.retrySoon = status === 409 && /after the server/.test(answer.error ?? '');
       this.failed = false;
-      if (this.retrySoon) return;
+      if (this.retrySoon) {
+        // A long absence takes the server several requests (engine, awayStep): say so, not the last failure.
+        if (/^Catching up/.test(answer.error ?? '')) this.status = { ...this.status, problem: CATCHING_UP };
+        return;
+      }
       if (answer.state && typeof answer.revision === 'number') {
         // Taken (200), or refused with the server's own revision (409): either way the server's state is the one.
         this.outstanding = null;

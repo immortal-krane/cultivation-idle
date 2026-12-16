@@ -119,7 +119,7 @@ Deno.serve(async (req) => {
   }
 
   if (body.action === 'segment') {
-    const seg = body.segment as Record<string, unknown> | undefined;
+    let seg = body.segment as Record<string, unknown> | undefined;
     // Not a segment at all: refused before anything stored is read (fair-play audit F9).
     const shape = engine.segmentShapeBlocker(seg);
     if (shape) return json({ error: shape }, 400);
@@ -136,17 +136,23 @@ Deno.serve(async (req) => {
       const { data: seen } = await db.from('ranked_segments').select('result').eq('user_id', userId).eq('season', seasonId).eq('segment_id', seg.id).maybeSingle();
       if (seen) return json({ ...stored, ...seen.result, repeat: true });
     }
-    // A long time away is caught up over several requests (rankedAscent.ts, awayStep). Each piece is stored
-    // under the same revision, and the page is told the segment is early, so it sends it again as it is.
+    // Too much for one request is done over several. Each piece is stored under the same revision, and the
+    // page is told the segment is early, so it sends it again as it is.
+    const storePiece = async (piece: { json: string; hash: string }, reached: number) => {
+      const at = { user_id: userId, season: seasonId };
+      const { data: moved } = await db.from('ranked_characters')
+        .update({ state: engine.forPlayer(piece.json), state_hash: piece.hash, last_at: reached, updated_at: new Date().toISOString() })
+        .match({ ...at, revision: char.revision, last_at: char.last_at })
+        .select('revision');
+      if (moved?.length) await db.from('ranked_secrets').update({ state: piece.json }).match(at);
+    };
     if (seg!.base === char.revision && (seg!.endAt as number) <= now) {
+      // Less what an earlier request already replayed of it.
+      seg = engine.segmentLeft(seg, lastAt) as Record<string, unknown>;
+      // A long time away first (rankedAscent.ts, awayStep).
       const step = engine.awayStep(secret.state, lastAt, seg);
       if (step) {
-        const at = { user_id: userId, season: seasonId };
-        const { data: moved } = await db.from('ranked_characters')
-          .update({ state: engine.forPlayer(step.json), state_hash: step.hash, last_at: step.lastAt, updated_at: new Date().toISOString() })
-          .match({ ...at, revision: char.revision, last_at: char.last_at })
-          .select('revision');
-        if (moved?.length) await db.from('ranked_secrets').update({ state: step.json }).match(at);
+        await storePiece(step, step.lastAt);
         // "after the server" is what the page looks for (platform/rankedAscent.ts).
         return json({ error: 'Catching up on time away: this ends after the server has reached, so it goes again.' }, 409);
       }
@@ -154,7 +160,11 @@ Deno.serve(async (req) => {
     const why = engine.segmentBlocker(seg, char.revision, lastAt, now);
     if (why) return json({ error: why, ...stored }, 409);
 
-    const r = engine.replaySegment(secret.state, lastAt, seg);
+    const r = engine.replaySegment(secret.state, lastAt, seg, engine.RANKED_PLAY_BUDGET_MS);
+    if (r.stoppedAt !== null) {
+      await storePiece(r, r.stoppedAt);
+      return json({ error: 'Part of the way through: this ends after the server has reached, so it goes again.' }, 409);
+    }
     const player = engine.forPlayer(r.json);
     const result = { revision: char.revision + 1, lastAt: seg!.endAt, matched: r.matched, refused: r.refused, tribulation: r.tribulation };
     const { data: done, error } = await db.rpc('ranked_accept', {

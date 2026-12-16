@@ -215,8 +215,11 @@ export function newRankedCharacter(seed: number, now: number, choice: RankedChoi
   }));
 }
 
-/** Tick a game from `now` to `target` as the page's loop does: frames while present, one catch-up when away. */
-function stepTo(game: Game, now: number, target: number): number {
+/**
+ * Tick a game from `now` to `target` as the page's loop does: frames while present, one catch-up when away.
+ * `stop` is asked after each frame, and may end it early.
+ */
+function stepTo(game: Game, now: number, target: number, stop: (at: number) => boolean = () => false): number {
   if (target - now > RANKED_AWAY_MS) {
     game.update(target);
     return target;
@@ -224,6 +227,7 @@ function stepTo(game: Game, now: number, target: number): number {
   while (now < target) {
     now = Math.min(target, now + RANKED_FRAME_MS);
     game.update(now);
+    if (stop(now)) return now;
   }
   return now;
 }
@@ -243,6 +247,11 @@ export interface SegmentResult {
   stage: number;
   /** The firsts this cultivator could claim and the deeds it has done, read from the replay (seasonMarks.ts). */
   marks: { firsts: string[]; deeds: string[] };
+  /**
+   * Where the replay stopped because the request's time was up, or null when the whole segment was replayed.
+   * Every command before it has been done and none from it on, so `segmentLeft` finds the rest.
+   */
+  stoppedAt: number | null;
   /** The storm of a breakthrough in this segment, for the page to show: it lives in memory, not in the state. */
   tribulation: TribulationReport | null;
 }
@@ -285,54 +294,93 @@ export function segmentBlocker(seg: RankedSegment, revision: number, lastAt: num
 /**
  * Replay a segment on the stored revision: from `lastAt`, each command at its time, then on to
  * `endAt`. The server calls it after `segmentBlocker`; the page calls it to know the hash it will send.
+ *
+ * With a `budgetMs`, a segment too heavy for one request stops part of the way (`stoppedAt`): the server
+ * stores that and the page sends the same segment again. Four minutes of a strong cultivator's play was
+ * past the CPU limit by itself, so it could never be taken (2026-12-15).
  */
-export function replaySegment(revisionJson: string, lastAt: number, seg: RankedSegment): SegmentResult {
+export function replaySegment(revisionJson: string, lastAt: number, seg: RankedSegment, budgetMs = Infinity, elapsed: () => number = () => performance.now()): SegmentResult {
+  const started = elapsed();
   let now = lastAt;
+  let doneTo = lastAt;
+  // Only strictly after the last command done, so none is done twice, and on a whole millisecond, as it is stored.
+  const spent = (at: number) => budgetMs !== Infinity && at > doneTo && at < seg.endAt && Number.isInteger(at) && elapsed() - started >= budgetMs;
   return onSeasonDays(() => withClock(() => now, () => {
     const game = new Game(deserialize(revisionJson), 'ranked');
     const refused: SegmentResult['refused'] = [];
-    seg.commands.forEach((cmd, index) => {
-      now = stepTo(game, now, cmd.at);
+    let stopped = false;
+    for (const [index, cmd] of seg.commands.entries()) {
+      now = stepTo(game, now, cmd.at, spent);
+      if (spent(now)) {
+        stopped = true;
+        break;
+      }
+      doneTo = cmd.at;
       const why = commandBlocker(cmd);
-      if (why) return void refused.push({ index, why });
+      if (why) {
+        refused.push({ index, why });
+        continue;
+      }
       try {
         (game as unknown as Record<string, (...a: unknown[]) => unknown>)[cmd.op](...cmd.args);
       } catch (e) {
         refused.push({ index, why: e instanceof Error ? e.message : 'failed' });
       }
       game.update(now);
-    });
-    now = stepTo(game, now, seg.endAt);
+    }
+    if (!stopped) now = stepTo(game, now, seg.endAt, spent);
     const json = serialize(game.state);
     // Hashed as it will be read back, so the page and the server compare like with like.
     const hash = hashState(deserialize(json));
-    return { json, hash, matched: hash === seg.hash, refused, realm: game.state.player.realm, stage: game.state.player.stage, marks: seasonMarks(game.state), tribulation: game.tribulationReport };
+    return { json, hash, matched: hash === seg.hash, refused, realm: game.state.player.realm, stage: game.state.player.stage, marks: seasonMarks(game.state), stoppedAt: now < seg.endAt ? now : null, tribulation: game.tribulationReport };
   }));
 }
 
-/** The most time away one request catches up; a longer absence is caught up over several. */
-export const RANKED_AWAY_CHUNK_MS = 3 * 3600_000;
+/** How long one request goes on replaying play before it stores what it has and asks for the rest. */
+export const RANKED_PLAY_BUDGET_MS = 400;
+
+/**
+ * What is left of a segment the server has already replayed up to `lastAt` (`replaySegment`, `stoppedAt`).
+ * A page never sends a command from before the last revision, so any there are were done already.
+ */
+export function segmentLeft(seg: RankedSegment, lastAt: number): RankedSegment {
+  return { ...seg, commands: seg.commands.filter((c) => c.at >= lastAt) };
+}
+
+/** Time away is caught up a piece this long at a time, as many as one request has the time for. */
+export const RANKED_AWAY_CHUNK_MS = 5 * 60_000;
+/**
+ * How long one request goes on starting pieces. A fixed three hours was nothing for a new cultivator and
+ * past the server's CPU limit for a strong one, who then never synced again (2026-12-15). Well under that
+ * limit (two seconds), which also pays for starting up, reading the state and storing it.
+ */
+export const RANKED_AWAY_BUDGET_MS = 300;
 
 /**
  * The first piece of a long time away before a segment's first action, or null when the segment can be
  * replayed as it is. In one request, ten hours away was past the server's CPU limit, and a character
  * left overnight could never sync again (2026-12-12). The server stores each piece and asks for the
  * same segment again. Time past the most the game counts is passed over, not gathered piece by piece.
+ * At least one piece is always done, so every request moves the character on. `elapsed` is for tests.
  */
-export function awayStep(full: string, lastAt: number, seg: RankedSegment): { json: string; hash: string; lastAt: number } | null {
+export function awayStep(full: string, lastAt: number, seg: RankedSegment, elapsed: () => number = () => performance.now()): { json: string; hash: string; lastAt: number } | null {
   const until = seg.commands[0]?.at ?? seg.endAt;
   if (!(until - lastAt > RANKED_AWAY_CHUNK_MS)) return null;
   const from = Math.max(lastAt, until - MAX_OFFLINE_SEC * 1000);
-  const to = Math.min(until, from + RANKED_AWAY_CHUNK_MS);
+  const started = elapsed();
   let now = from;
   return onSeasonDays(() => withClock(() => now, () => {
     const state = deserialize(full);
     state.lastUpdate = Math.max(state.lastUpdate, from);
     const game = new Game(state, 'ranked');
-    now = to;
-    game.update(now);
+    do {
+      const left = until - now;
+      // A last scrap too short to count as time away goes with the piece before it.
+      now = left < RANKED_AWAY_CHUNK_MS + RANKED_AWAY_MS ? until : now + RANKED_AWAY_CHUNK_MS;
+      game.update(now);
+    } while (now < until && elapsed() - started < RANKED_AWAY_BUDGET_MS);
     const json = serialize(game.state);
-    return { json, hash: hashState(deserialize(json)), lastAt: to };
+    return { json, hash: hashState(deserialize(json)), lastAt: now };
   }));
 }
 

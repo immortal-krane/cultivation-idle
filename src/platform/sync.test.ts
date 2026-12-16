@@ -164,6 +164,18 @@ function playOn(s: Awaited<ReturnType<typeof device>>, sec: number) {
   g.save();
 }
 
+describe('the account being played', () => {
+  it('is the same object from one look to the next, so a page that waits on it asks the server once (2026-12-15)', async () => {
+    const s = await open(await newCharacter());
+    const first = s.account;
+    expect(first).toEqual({ userId: 'u1', slot: 0 });
+    await s.syncNow();
+    expect(s.account).toBe(first);
+    await s.returnToMenu();
+    expect(s.account).toBeNull();
+  }, 20_000);
+});
+
 describe('one character, two devices', () => {
   it('a phone left open loads the desktop’s play instead of writing its own over it', async () => {
     const phoneStore = await newCharacter();

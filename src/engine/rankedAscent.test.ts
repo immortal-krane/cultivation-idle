@@ -3,7 +3,7 @@ import { deserialize, serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
 import { SEASON_CLOSED_CARRY } from '../data/rankedStart';
 import { perkBuyCheck } from './systems/legacy';
-import { awayStep, commandBlocker, forPlayer, RANKED_AWAY_CHUNK_MS, newRankedCharacter, replaySegment, SEASON_CLOSED, segmentBlocker, segmentShapeBlocker, type RankedSegment } from './rankedAscent';
+import { awayStep, commandBlocker, forPlayer, RANKED_AWAY_BUDGET_MS, RANKED_AWAY_CHUNK_MS, newRankedCharacter, replaySegment, SEASON_CLOSED, segmentBlocker, segmentLeft, segmentShapeBlocker, type RankedSegment } from './rankedAscent';
 
 // Ranked Ascent (docs/VERIFIED-RANKING-PLAN.md, step 2): the server makes the character from its own
 // seed and accepts play only by replaying it. These cases are what the Edge Function relies on.
@@ -193,12 +193,68 @@ describe('a long time away', () => {
 
   it('is taken in pieces one request can manage, and counted (CPU limit, 2026-12-12)', () => {
     const full = meditating();
-    expect(awayStep(full, START + 1_000, seg(START + HOUR))).toBeNull();
+    expect(awayStep(full, START + 1_000, seg(START + RANKED_AWAY_CHUNK_MS))).toBeNull();
     const whole = caughtUp(full, START + 10 * HOUR);
-    expect(whole.pieces).toBe(3);
-    expect(10 * HOUR + START - whole.at).toBeLessThanOrEqual(RANKED_AWAY_CHUNK_MS);
+    // All of it, so the play after it is replayed in a request of its own.
+    expect(whole.at).toBe(START + 10 * HOUR);
     expect(whole.state.lastUpdate).toBe(START + 10 * HOUR);
     expect(whole.state.stats.qiCultivated).toBeGreaterThan(deserialize(full).stats.qiCultivated ?? 0);
+  });
+
+  it('stops when the request has used its time, however slow the character, and still moves on (2026-12-15)', () => {
+    const full = meditating();
+    const at = START + 1_000;
+    // A server so slow that one piece is all the time there is.
+    let ms = 0;
+    const slow = () => (ms += RANKED_AWAY_BUDGET_MS);
+    expect(awayStep(full, at, seg(START + 10 * HOUR), slow)!.lastAt).toBe(at + RANKED_AWAY_CHUNK_MS);
+    // Four pieces' worth of time, four pieces.
+    ms = 0;
+    const steady = () => (ms += RANKED_AWAY_BUDGET_MS / 4);
+    expect(awayStep(full, at, seg(START + 10 * HOUR), steady)!.lastAt).toBe(at + 4 * RANKED_AWAY_CHUNK_MS);
+  });
+
+  it('play too heavy for one request is done over several, each command once, and ends where one request would (2026-12-15)', () => {
+    const born = newRankedCharacter(11, START, choice);
+    const guides = Array.from({ length: 12 }, (_, i) => ({ at: START + 5_000 + i * 15_000, op: 'guide', args: [] }));
+    const play: RankedSegment = { ...seg(START + 4 * 60_000), commands: [{ at: START, op: 'meditate', args: [] }, ...guides] };
+    const whole = replaySegment(born.json, START, play);
+    expect(whole.stoppedAt).toBeNull();
+    let full = born.json;
+    let at = START;
+    let pieces = 0;
+    const done: number[] = [];
+    for (;;) {
+      // A clock that moves a little each time it is asked: the time is up after some two hundred frames.
+      let ms = 0;
+      const left = segmentLeft(play, at);
+      expect(segmentBlocker(left, 0, at, play.endAt)).toBeNull();
+      const r = replaySegment(full, at, left, 200, () => ms++);
+      done.push(...left.commands.filter((c) => c.at < (r.stoppedAt ?? Infinity)).map((c) => c.at));
+      full = r.json;
+      pieces++;
+      if (r.stoppedAt === null) break;
+      expect(r.stoppedAt).toBeGreaterThan(at);
+      at = r.stoppedAt;
+    }
+    expect(pieces).toBeGreaterThan(3);
+    expect(done).toEqual(play.commands.map((c) => c.at));
+    const [a, b] = [deserialize(full), deserialize(whole.json)];
+    expect(a.lastUpdate).toBe(b.lastUpdate);
+    expect(a.playSec).toBeCloseTo(b.playSec, 3);
+    expect(a.action?.type).toBe('meditate');
+    expect(a.stats.qiCultivated / b.stats.qiCultivated).toBeCloseTo(1, 1);
+  });
+
+  it('commands at the same moment are never parted, whatever the time left', () => {
+    const born = newRankedCharacter(11, START, choice);
+    const burst: RankedSegment = { ...seg(START + 10_000), commands: ['meditate', 'guide', 'guide'].map((op) => ({ at: START + 1_000, op, args: [] })) };
+    const r = replaySegment(born.json, START, burst, 0);
+    // Stopped before them, with none done, or after them, with all done.
+    const rest = segmentLeft(burst, r.stoppedAt!).commands.length;
+    expect([0, 3]).toContain(rest);
+    const on = replaySegment(r.json, r.stoppedAt!, segmentLeft(burst, r.stoppedAt!));
+    expect(deserialize(on.json).action?.type).toBe('meditate');
   });
 
   it('never counts more of it than the game does, however it is cut', () => {
@@ -206,7 +262,6 @@ describe('a long time away', () => {
     const day = caughtUp(full, START + 24 * HOUR);
     const week = caughtUp(full, START + 7 * 24 * HOUR);
     expect(week.state.lastUpdate).toBe(START + 7 * 24 * HOUR);
-    expect(week.pieces).toBe(day.pieces);
     expect(week.state.playSec).toBeCloseTo(day.state.playSec, -2);
   }, 30_000); // Two long absences replayed: about five seconds on the laptop, the usual limit.
 });

@@ -193,8 +193,13 @@ export class SessionController {
 
   /** The signed-in account and the character being played, for the Heavenly Ranking; null when playing on the device alone. */
   get account(): { userId: string; slot: number } | null {
-    return this.user && this.snap.mode === 'cloud' && this.snap.slot !== null ? { userId: this.user.id, slot: this.snap.slot } : null;
+    if (!this.user || this.snap.mode !== 'cloud' || this.snap.slot === null) return null;
+    // The same object while it is the same account and character: pages wait on it changing, and a new one
+    // each time made two of them ask the server again on every answer (11.6 million asks in a day, 2026-12-15).
+    if (this.lastAccount?.userId !== this.user.id || this.lastAccount.slot !== this.snap.slot) this.lastAccount = { userId: this.user.id, slot: this.snap.slot };
+    return this.lastAccount;
   }
+  private lastAccount: { userId: string; slot: number } | null = null;
   private timers: ReturnType<typeof setInterval>[] = [];
   /** The season character being played, if one is: its clock, notes and segments. */
   private rankedPlay: RankedPlay | null = null;

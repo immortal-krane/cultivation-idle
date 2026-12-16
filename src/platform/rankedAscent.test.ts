@@ -2,10 +2,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { wallClock } from '../engine/clock';
 import { localDateKey } from '../engine/systems/time';
 import { Game } from '../engine/game';
-import { forPlayer, newRankedCharacter, replaySegment, segmentBlocker, type RankedSegment } from '../engine/rankedAscent';
+import { awayStep, forPlayer, newRankedCharacter, replaySegment, segmentBlocker, type RankedSegment } from '../engine/rankedAscent';
 import { deserialize, serialize } from '../engine/save';
 import { mergePreview } from '../engine/systems/gearForge';
-import { RankedPlay, RETRY_FAILED_MS, SEGMENT_EVERY_MS, SEGMENT_MAX_MS, setOnSeasonBoard, type RankedSend } from './rankedAscent';
+import { CATCHING_UP, RankedPlay, RETRY_FAILED_MS, SEGMENT_EVERY_MS, SEGMENT_MAX_MS, setOnSeasonBoard, type RankedSend } from './rankedAscent';
 
 // Ranked Ascent, step 3: the page plays a season character and the server's replay decides. The
 // "server" here is the same core the Edge Function runs (engine/rankedAscent.ts), with its own clock.
@@ -271,6 +271,40 @@ describe('playing a ranked season character', () => {
     expect(localDateKey(late)).toBe('2026-12-13');
     play.stop();
     expect(localDateKey(late)).toBe(local);
+  });
+
+  it('a long time away is caught up over several requests, and what was done since is kept (2026-12-15)', async () => {
+    let server = START;
+    const s = fakeServer(13, () => server);
+    let pieces = 0;
+    const said: (string | null)[] = [];
+    // The Edge Function's own first step, on a server with time for one piece a request.
+    const send: RankedSend = async (body) => {
+      const seg = body.segment as RankedSegment;
+      let ms = 0;
+      const step = awayStep(s.store.full, s.store.lastAt, seg, () => (ms += 1_000));
+      if (!step) return s.send(body);
+      pieces++;
+      s.store.full = step.json;
+      s.store.lastAt = step.lastAt;
+      return { status: 409, answer: { error: 'Catching up on time away: this ends after the server has reached, so it goes again.', now: server } };
+    };
+    server += 60 * 60_000;
+    const game = new Game(deserialize(s.player), 'ranked-test');
+    play = new RankedPlay(game, 'season-1', { revision: 0, lastAt: START, now: server }, send, () => server);
+    server += 1_000;
+    game.meditate();
+    server += 2_000;
+    for (let i = 0; i < 40 && s.store.revision === 0; i++) {
+      await play.flush();
+      said.push(play.status.problem);
+      server += 2_000;
+    }
+    expect(pieces).toBeGreaterThan(5);
+    expect(said[0]).toBe(CATCHING_UP);
+    expect(s.store.revision).toBe(1);
+    expect(play.status.problem).toBeNull();
+    expect(deserialize(s.store.full).action?.type).toBe('meditate');
   });
 
   it('a backlog goes in pieces the server can replay, and a failed one waits (CPU limit, 2026-12-12)', async () => {
