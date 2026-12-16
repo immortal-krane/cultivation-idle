@@ -102,6 +102,7 @@ Shader "AscendantDao/GroundTerrain"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl"
             #include "Rock.hlsl"
+            float _Wet; // Weather.cs
 
             half4 GroundFragment(Varyings IN) : SV_Target
             {
@@ -127,6 +128,7 @@ Shader "AscendantDao/GroundTerrain"
                     albedo = lerp(albedo, stone, rock); smoothness *= 1 - rock; occlusion *= lerp(1, 0.6 + 0.4 * open, rock);
                     input.normalWS = normalize(lerp(input.normalWS, bumped, rock));
                 }
+                albedo *= lerp(1, 0.72, _Wet); smoothness = lerp(smoothness, max(smoothness, 0.55 * (splat.a + splat.b * 0.6)), _Wet * saturate(input.normalWS.y)); // wet earth and rock darken and shine, wet grass darkens
                 InitializeBakedGIData(IN, input);
                 half4 color = UniversalFragmentPBR(input, albedo, 0, half3(0, 0, 0), smoothness, occlusion, half3(0, 0, 0), 1);
                 SplatmapFinalColor(color, input.fogCoord);

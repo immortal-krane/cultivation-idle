@@ -28,7 +28,8 @@ namespace AscendantDao.Game
         volatile string failure;
         volatile bool stop, wantsSave;
         volatile string wanted = "";
-        volatile JsonValue panel, outcome;
+        volatile JsonValue panel, outcome, sky;
+        volatile string land = ""; volatile float hour = 12f;
         float caughtUp;
         readonly ConcurrentQueue<Action> asked = new ConcurrentQueue<Action>();
         readonly AutoResetEvent wake = new AutoResetEvent(false);
@@ -49,6 +50,10 @@ namespace AscendantDao.Game
         /// <summary>What came of a breakthrough just tried, once.</summary>
         public JsonValue TakeOutcome() { var o = outcome; if (o != null) outcome = null; return o; }
         public string Failure { get { return failure; } }
+        /// <summary>The weather over the land asked about (engine.ts, sky); null until it has been asked.</summary>
+        public JsonValue Sky { get { return sky; } }
+        /// <summary>Which land to tell the weather of, and the walk's hour there.</summary>
+        public void Under(string region, float at) { land = region; hour = at; }
 
         /// <summary>Where V8's own library lies: beside the plugins in the editor, in the data folder once built. Main thread.</summary>
         public static void FindV8()
@@ -117,7 +122,7 @@ namespace AscendantDao.Game
                     {
                         api.InvokeMethod("tick");
                         if ((bool)api.InvokeMethod("takeWantsSave")) wantsSave = true;
-                        if (acted || clock.ElapsedMilliseconds - lastView >= ViewMs) { view = JsonValue.Parse(Text("view")); if (wanted.Length > 0) panel = Panelled(); lastView = clock.ElapsedMilliseconds; }
+                        if (acted || clock.ElapsedMilliseconds - lastView >= ViewMs) { view = JsonValue.Parse(Text("view")); if (wanted.Length > 0) panel = Panelled(); if (land.Length > 0) sky = JsonValue.Parse(Text("sky", land, (double)hour)); lastView = clock.ElapsedMilliseconds; }
                     }
                     Complain();
                     wake.WaitOne(TickMs);

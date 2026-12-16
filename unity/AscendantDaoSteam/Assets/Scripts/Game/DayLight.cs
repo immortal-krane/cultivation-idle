@@ -37,13 +37,17 @@ namespace AscendantDao.Game
         [Range(0, 1)] public float evening;
         /// <summary>1 underground: no sun, dark haze close by, and every lantern bright (Underground.cs).</summary>
         [Range(0, 1), NonSerialized] public float deep;
+        /// <summary>How closed the sky is and how thick the air (Weather.cs).</summary>
+        [Range(0, 1), NonSerialized] public float cloud, mist;
+        /// <summary>What colour the thick air is at noon: blown sand, ash. Clear (no alpha) for mist, which takes the sky's.</summary>
+        [NonSerialized] public Color air;
         public static readonly Color DeepShade = new Color(0.075f, 0.08f, 0.095f), DeepHaze = new Color(0.016f, 0.017f, 0.021f);
         [Header("Lanterns")]
         public int most = 28;
         public int mostLighter = 8;
         public float reach = 60f, range = 5.6f, strength = 5f;
 
-        float shown = -1f, shownDeep, nextLook;
+        float shown = -1f, shownDeep, shownCloud, shownMist, nextLook;
         ColorAdjustments exposure;
         Light[] pool;
         readonly List<Vector4> chosen = new List<Vector4>(16); // place and weight
@@ -66,38 +70,45 @@ namespace AscendantDao.Game
 
         void Update()
         {
-            if (!Mathf.Approximately(evening, shown) || !Mathf.Approximately(deep, shownDeep)) Apply(evening);
+            if (!Mathf.Approximately(evening, shown) || !Mathf.Approximately(deep, shownDeep) || Moved(cloud, shownCloud) || Moved(mist, shownMist)) Apply(evening);
             if (focus == null) { var c = Camera.main; if (c != null) focus = c.transform; else return; }
             if (evening <= 0.02f || deep > 0.5f) { if (pool != null && pool[0].enabled) foreach (var l in pool) l.enabled = false; return; }
             if (Time.time >= nextLook) { nextLook = Time.time + 0.2f; Choose(focus.position + focus.forward * 8f); }
             Light(1f - Mathf.Exp(-5f * Time.deltaTime));
         }
 
+        /// <summary>Enough of a change to see, or the last of one.</summary>
+        static bool Moved(float now, float shown) { return Mathf.Abs(now - shown) > 0.004f || now != shown && (now == 0f || now == 1f); }
+
+        /// <summary>A colour as it is with no sun on it: greyer, and a little darker.</summary>
+        static Color Dull(Color c, float cloud) { float g = c.r * 0.3f + c.g * 0.55f + c.b * 0.15f; var d = new Color(g * 0.86f, g * 0.9f, g * 0.96f, c.a); return Color.Lerp(c, d, cloud * 0.75f); }
+
         /// <summary>Put the whole scene's light at a point between day (0) and evening (1).</summary>
         public void Apply(float t)
         {
-            evening = shown = t; shownDeep = deep;
+            evening = shown = t; shownDeep = deep; shownCloud = cloud; shownMist = mist;
             var a = day; var b = dusk;
             if (sun != null)
             {
                 sun.transform.rotation = Quaternion.Slerp(Quaternion.Euler(a.sunAngles), Quaternion.Euler(b.sunAngles), t);
                 sun.color = Color.Lerp(a.sun, b.sun, t);
-                sun.intensity = Mathf.Lerp(a.strength, b.strength, t) * (1f - deep); sun.enabled = deep < 1f;
-                sun.shadowStrength = Mathf.Lerp(a.shadow, b.shadow, t);
+                sun.intensity = Mathf.Lerp(a.strength, b.strength, t) * (1f - deep) * Mathf.Lerp(1f, 0.3f, cloud) * Mathf.Lerp(1f, 0.6f, mist); sun.enabled = deep < 1f;
+                sun.shadowStrength = Mathf.Lerp(a.shadow, b.shadow, t) * Mathf.Lerp(1f, 0.45f, cloud);
             }
-            var haze = Color.Lerp(a.haze, b.haze, t);
-            RenderSettings.ambientSkyColor = Color.Lerp(Color.Lerp(a.skyShade, b.skyShade, t), DeepShade, deep);
-            RenderSettings.ambientEquatorColor = Color.Lerp(Color.Lerp(a.wallShade, b.wallShade, t), DeepShade, deep);
+            var haze = Dull(Color.Lerp(a.haze, b.haze, t), Mathf.Max(cloud, mist)); haze = Color.Lerp(haze, new Color(air.r, air.g, air.b, haze.a) * Mathf.Clamp01(haze.g * 1.35f), air.a * Mathf.Sqrt(mist));
+            RenderSettings.ambientSkyColor = Color.Lerp(Dull(Color.Lerp(a.skyShade, b.skyShade, t), cloud) * Mathf.Lerp(1f, 1.18f, cloud), /* the light comes from all over instead */ DeepShade, deep);
+            RenderSettings.ambientEquatorColor = Color.Lerp(Dull(Color.Lerp(a.wallShade, b.wallShade, t), cloud) * Mathf.Lerp(1f, 1.1f, cloud), DeepShade, deep);
             RenderSettings.ambientGroundColor = Color.Lerp(Color.Lerp(a.groundShade, b.groundShade, t), DeepShade * 0.8f, deep);
             RenderSettings.fogColor = Color.Lerp(haze, DeepHaze, deep);
-            RenderSettings.fogStartDistance = Mathf.Lerp(Mathf.Lerp(a.hazeFrom, b.hazeFrom, t), 8f, deep);
-            RenderSettings.fogEndDistance = Mathf.Lerp(Mathf.Lerp(a.hazeTo, b.hazeTo, t), 75f, deep);
+            RenderSettings.fogStartDistance = Mathf.Lerp(Mathf.Lerp(a.hazeFrom, b.hazeFrom, t) * Mathf.Lerp(1f, 0.45f, cloud) * Mathf.Lerp(1f, 0.04f, Mathf.Sqrt(mist)), 8f, deep);
+            RenderSettings.fogEndDistance = Mathf.Lerp(1f / Mathf.Lerp(1f / (Mathf.Lerp(a.hazeTo, b.hazeTo, t) * Mathf.Lerp(1f, 0.6f, cloud)), 1f / 170f, mist), 75f, deep);
             if (sky != null)
             {
                 sky.SetColor("_Horizon", haze);
-                sky.SetColor("_Zenith", Color.Lerp(a.zenith, b.zenith, t));
-                sky.SetColor("_Glow", Color.Lerp(a.glow, b.glow, t));
-                sky.SetColor("_Cloud", Color.Lerp(a.cloud, b.cloud, t));
+                sky.SetColor("_Zenith", Color.Lerp(Dull(Color.Lerp(a.zenith, b.zenith, t), cloud), haze, mist * 0.8f));
+                sky.SetColor("_Glow", Color.Lerp(a.glow, b.glow, t) * (1f - 0.9f * Mathf.Max(cloud, mist)));
+                sky.SetFloat("_CloudCover", Mathf.Lerp(0.45f, 0.95f, cloud));
+                sky.SetColor("_Cloud", Color.Lerp(Color.Lerp(a.cloud, b.cloud, t), haze * 0.86f, cloud));
                 sky.SetFloat("_Disc", Mathf.Lerp(a.disc, b.disc, t));
                 sky.SetVector("_SunAt", Quaternion.Slerp(Quaternion.Euler(a.sunInSky), Quaternion.Euler(b.sunInSky), t) * Vector3.back);
             }

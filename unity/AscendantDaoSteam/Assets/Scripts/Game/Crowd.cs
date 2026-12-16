@@ -121,7 +121,21 @@ namespace AscendantDao.Game
         bool Moving(int i) { var s = way[i].stage; return s == Stage.Out || s == Stage.Back || s == Stage.Work && Rounds(people[i]); }
         static float Pace(Person p, Stage s) { return s == Stage.Work && p.act == Act.Play ? 2.7f : p.slow ? 0.75f : 1.25f; }
         /// <summary>Time to be at it, counting the walk there.</summary>
-        bool Due(int i) { var p = people[i]; return DayClock.Within(Hour, p.from, p.until) || DayClock.Within(Mathf.Repeat(Hour + lead[i], 24f), p.from, p.until); }
+        bool Due(int i) { return !RainedOff(i) && OnHours(i); }
+
+        /// <summary>Those out for pleasure with a home to go to leave off when it pours, each at their own moment. Work, guards and drill go on.</summary>
+        bool RainedOff(int i)
+        {
+            if (Weather.Here == null || Weather.Here.Soaking < 0.25f) return false;
+            var p = people[i]; if (p.home.Length < 2 || p.path.Length > 150) return false;
+            bool idle = p.act == Act.Stroll || p.act == Act.Play || p.act == Act.Chat || p.act == Act.SitTalk || p.act == Act.Sit;
+            return idle && Weather.Here.Soaking > 0.25f + 0.3f * Chance(i, 811);
+        }
+
+        /// <summary>How many are out and about anywhere now, for the checks.</summary>
+        public int Abroad { get { int n = 0; foreach (var w in way) if (w.stage != Stage.Home) n++; return n; } }
+
+        bool OnHours(int i) { var p = people[i]; return DayClock.Within(Hour, p.from, p.until) || DayClock.Within(Mathf.Repeat(Hour + lead[i], 24f), p.from, p.until); }
 
         void Update()
         {

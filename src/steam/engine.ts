@@ -34,7 +34,10 @@ import { raceChoices } from '../engine/systems/races';
 import { canPerform, effectiveInterval, isSkillCapped, nextLevelEta, skillLevel } from '../engine/systems/skills';
 import { isUnlocked } from '../engine/systems/tutorial';
 import { xpForLevel } from '../engine/xp';
+import { calendar } from '../engine/systems/time';
 import { fateSummary, wandererWords } from '../ui/fate';
+import { LAND } from '../world3d/regions';
+import { weatherAt } from '../world3d/sky';
 
 /** The first work the Steam client offers beside cultivating: Spirit Grass, the first pill's herb. */
 const GATHER = 'gather_spirit_grass';
@@ -267,6 +270,20 @@ export function view(): string {
     // Each tenth of a Dao is good news on the website's Chronicle; told across the screen it would be one every few seconds.
     log: s.log.slice(-6).map((e) => ({ id: e.id, text: e.text, kind: e.text.endsWith('% comprehended.') ? 'info' : e.kind })),
   });
+}
+
+/** Real seconds in one day of the Steam walk (DayClock.cs): six of the game's own, so people have time to walk home in it. */
+const WALK_DAY_SEC = 1440;
+
+/**
+ * The weather over a land at an hour of the Steam walk's day, by the website's own rule (world3d/sky.ts): the same
+ * land, season and turns for the worse. Only the day is the walk's, which is longer than the game's.
+ */
+export function sky(regionId: string, hour: number): string {
+  const s = need().state;
+  const day = Math.floor(s.time.worldSec / WALK_DAY_SEC);
+  const { season } = calendar(s);
+  return JSON.stringify({ ...weatherAt(regionId, day, hour, season, LAND[regionId]?.seed ?? 1), day, season });
 }
 
 // ---- A new cultivator: the creation screen's own rolls and tests (ui/pages/CharacterCreation.tsx).

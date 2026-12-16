@@ -479,6 +479,18 @@ Places reserved for what comes later: quiet seats, the region's 24 gathering spo
 
 Checks: "Check the lone places" walks every way there and back. `AscendantDao.exe -savecheck sites [-shots] [-only <part of an id>]` stands at every one in the packaged game.
 
+## Weather (`Assets/Scripts/Game/Weather.cs`, `Assets/Shaders/Fall.shader`, `Assets/Editor/FoothillsWeather.cs`)
+
+- Which weather it is comes from the website's own rule for the land, the season and the hour (`src/world3d/sky.ts`, through `sky` in `src/steam/engine.ts`), so a region needs nothing but its id. All of the rule's kinds have their looks: clear, mist, rain, storm, snow, ash, dust and the valley's motes, each with its violent turn. The one difference: the Steam walk's day is 24 minutes and the game's is 4, so the day is counted by the walk's. What weather does to a cultivator's numbers is still the engine's alone, on its own hours, so the sky seen and the bonus counted are not always the same; joining the two clocks is for when the world's systems are connected.
+- `DayLight` takes `cloud`, `mist` and the `air`'s colour on top of the hour: weaker sun and shadow, greyer shade, a closed sky, nearer haze, sand-coloured air. Forty seconds from one weather to another, and the sky closes before anything falls.
+- What falls is one mesh, moved by its shader round the camera. No measurable cost here (0.3 ms at the most, within the noise).
+- Shelter is a map 64 m square of how high the nearest thing overhead is, kept up by 96 rays a frame. It counts the camera's own shapes, so roofs, awnings and stalls' cloths all keep the rain off without being told to. `Weather.Here.Sheltered(point)` asks it.
+- Rain darkens and shines the ground, paving and roofs, rings the water, and is heard (noise made in code, duller under a roof). Stones dry slowly. Snow does not lie yet: that belongs to the ground of the cold regions.
+- Idle people with a home go in when it pours, each at their own moment; work, guards and drill go on.
+- Where the nearest roof is more than 150 m from a road, the builder puts a `roadShelter` (`Shelters` in `FoothillsSites.cs`): nine in the Foothills, which leaves 2% of the roads over 250 m from a roof, 370 m at the most.
+
+Checks: `AscendantDao.exe -savecheck weather [-shots] [-only <kind>]`. To look at one kind: `-weather rain`, `-weather violent:rain`.
+
 ## Test street (`Assets/Editor/KitStreet.cs`)
 
 - Unity menu: Ascendant Dao > World > Build the kit test street. It builds its own scene, separate from

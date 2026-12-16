@@ -60,6 +60,17 @@ describe('the Steam client and the engine', () => {
     expect(view().ring[0].have).toBeGreaterThan(5);
   });
 
+  it('the sky over a land is the website\'s: mist on the foothills until noon, and the same when asked again', () => {
+    newCultivator();
+    const sky = (region: string, hour: number) => JSON.parse(steam.sky(region, hour)) as { kind: string; season: string; day: number };
+    expect(sky('azureFoothills', 9).kind).toBe('mist');
+    expect(['clear', 'rain']).toContain(sky('azureFoothills', 14).kind);
+    expect(sky('soulValley', 14).kind).toBe('motes');
+    const now = sky('frostpeak', 14);
+    pass(60);
+    expect(sky('frostpeak', 14)).toEqual(now);
+  });
+
   it('closing and coming back goes on with the same work, at most a day of it', () => {
     newCultivator();
     steam.cultivate();

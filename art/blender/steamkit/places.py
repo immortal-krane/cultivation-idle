@@ -368,8 +368,57 @@ def _slab_rest(m, spec):
     m.taper((0, 0), -6, -0.6, (1.2, 1.2), (1.0, 1.0), S.base, skip=('bottom',))
 
 
-kits.PROPS.update({'palisade': _palisade, 'ferry': _ferry, 'stage': _stage, 'slab': _slab, 'slabRest': _slab_rest})
+def _rest(m, spec):
+    """A rain shelter by the road: a thatched roof on four posts over a stone floor, a bench round three sides, open to the
+    road, a lantern, a jar of water, and the straw hats whoever came last left for whoever comes next."""
+    S, wood, dark, look = L.Stones(), P.timber(P.WOOD), P.timber(P.WOOD_DARK), kits.Look(0)
+    X, Y, floor, top = 2.0, 1.45, 0.16, 2.55
+    m.box((-X - 0.35, -Y - 0.35, -0.7), (X + 0.35, Y + 0.35, floor - 0.04), S.base)
+    m.box((-X - 0.4, -Y - 0.4, floor - 0.04), (X + 0.4, Y + 0.4, floor), S.dressed)
+    for x in (-X, X):
+        for y in (-Y, Y):
+            m.box((x - 0.17, y - 0.17, floor), (x + 0.17, y + 0.17, floor + 0.16), S.dark)
+            m.box((x - 0.09, y - 0.09, floor + 0.16), (x + 0.09, y + 0.09, top), dark['Z'])
+    for z in (top - 0.4,):  # ties under the plate
+        for y in (-Y, Y):
+            m.box((-X, y - 0.05, z), (X, y + 0.05, z + 0.12), dark['X'])
+        for x in (-X, X):
+            m.box((x - 0.05, -Y, z), (x + 0.05, Y, z + 0.12), dark['Y'])
+    kits._roof(m, look, 2 * X + 0.2, 2 * Y + 0.2, top, 'hip', 0, thatch=True, eave_reach=0.75)
+    # The bench and its back rail, behind and at both sides.
+    seat, deep = floor + 0.45, 0.42
+    m.box((-X, Y - deep, seat - 0.06), (X, Y + 0.02, seat), wood['X'])
+    for s in (-1, 1):
+        a, b = sorted((s * (X + 0.02), s * (X - deep)))
+        m.box((a, -Y + 0.15, seat - 0.06), (b, Y - deep, seat), wood['Y'])
+        m.box((s * X - 0.035, -Y, seat + 0.36), (s * X + 0.035, Y, seat + 0.43), dark['Y'])
+        for y in (-0.75, 0.0, 0.75):
+            m.box((s * X - 0.03, y - 0.03, seat), (s * X + 0.03, y + 0.03, seat + 0.36), dark['Z'])
+            m.box((s * (X - deep / 2) - 0.05, y - 0.05, floor), (s * (X - deep / 2) + 0.05, y + 0.05, seat - 0.06), dark['Z'])
+    m.box((-X, Y - 0.035, seat + 0.36), (X, Y + 0.035, seat + 0.43), dark['X'])
+    for k in range(-3, 4):
+        m.box((k * 0.5 - 0.03, Y - 0.03, seat), (k * 0.5 + 0.03, Y + 0.03, seat + 0.36), dark['Z'])
+        if k % 3 == 0:
+            m.box((k * 0.5 - 0.05, Y - 0.26, floor), (k * 0.5 + 0.05, Y - 0.16, seat - 0.06), dark['Z'])
+    P.lantern(m, (0, -Y + 0.02, top - 0.62), r=0.17, paper='#c2442f')
+    # Straw hats on the posts' pegs, and the jar with its dipper.
+    straw = P.flat('#b59a5e')
+    for x, y, z in ((-X + 0.14, Y - 0.2, 1.72), (X - 0.14, Y - 0.2, 1.72), (X - 0.14, Y - 0.2, 1.3)):
+        s = -1 if x > 0 else 1
+        rim = [(x, y + 0.25 * math.cos(math.tau * i / 12), z + 0.25 * math.sin(math.tau * i / 12)) for i in range(12)]
+        m.add(rim + [(x + s * 0.13, y, z)], [(i, (i + 1) % 12, 12) for i in range(12)], straw, smooth=False, hint=(s, 0, 0))
+    jar = P.flat('#6d5140')
+    rings, at = [(0.15, 0.0), (0.25, 0.2), (0.26, 0.38), (0.18, 0.54), (0.2, 0.6)], (-X + 0.45, -Y - 0.05)
+    for (r0, z0), (r1, z1) in zip(rings, rings[1:]):
+        ring = [(at[0] + r * math.cos(math.tau * i / 12), at[1] + r * math.sin(math.tau * i / 12), floor + z) for r, z in ((r0, z0), (r1, z1)) for i in range(12)]
+        m.add(ring, [(i, (i + 1) % 12, 12 + (i + 1) % 12, 12 + i) for i in range(12)], jar, smooth=True, hint=lambda c: Vector((c.x - at[0], c.y - at[1], 0.01)))
+    m.box((at[0] - 0.22, at[1] - 0.03, floor + 0.6), (at[0] + 0.2, at[1] + 0.03, floor + 0.63), wood['X'])
+
+
+kits.PROPS.update({'rest': _rest, 'palisade': _palisade, 'ferry': _ferry, 'stage': _stage, 'slab': _slab, 'slabRest': _slab_rest})
 YARD = [
+    ('roadShelter', 4.8, 3.7, {'prop': 'rest'}, [((-2.4, -1.85, -.7), (2.4, 1.85, .16)), ((-2.05, 1.0, .16), (2.05, 1.5, 1.05)), ((-2.05, -1.3, .16), (-1.58, 1.0, 1.05)), ((1.58, -1.3, .16), (2.05, 1.0, 1.05)),
+                                                ((-2.1, -1.55, .16), (-1.9, -1.35, 2.5)), ((1.9, -1.55, .16), (2.1, -1.35, 2.5)), ((-2.9, -2.35, 2.5), (2.9, 2.35, 3.0)), ((-1.5, -1.1, 3.0), (1.5, 1.1, 3.6))]),
     ('palisade', 4.0, 0.4, {'prop': 'palisade'}, [((-2.0, -.2, -1), (2.0, .25, 2.5))]),
     ('ferryBoat', 9.0, 3.4, {'prop': 'ferry'}, [((-4.2, -1.6, -.2), (4.2, 1.6, .5)), ((-3.6, -1.65, .4), (3.6, -1.45, 1.0)), ((-3.6, 1.45, .4), (3.6, 1.65, 1.0))]),
     ('landingStage', 11.0, 3.0, {'prop': 'stage'}, [((-5.5, -1.5, -.35), (5.5, 1.5, 0)), ((-5.4, -1.5, 0), (5.4, -1.35, 1.05)), ((-5.4, 1.35, 0), (5.4, 1.5, 1.05))]),

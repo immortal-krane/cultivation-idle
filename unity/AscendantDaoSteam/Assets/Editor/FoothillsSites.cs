@@ -44,7 +44,7 @@ namespace AscendantDao.EditorTools
             fromRoad = Away(k => roadAt[k] > 0.15f); fromWater = Away(k => !float.IsNaN(waterAt[k])); var town = new Rect(cityBox.x - 22f, cityBox.y - 22f, cityBox.width + 44f, cityBox.height + 44f); // its wall, and the ground under it
             fromBuilt = Away(k => used[k] != 0 || town.Contains(new Vector2(-(X0 + k % FW), -(Z0 + k / FW))));
             Shun(); HighLand();
-            Known(region); Seats(rnd); Hunts(region, rnd); Gathering(region, rnd); Banks(rnd); Secrets(region, rnd); Meetings(rnd); Homesteads(rnd); Benches();
+            Known(region); Seats(rnd); Hunts(region, rnd); Gathering(region, rnd); Banks(rnd); Secrets(region, rnd); Meetings(rnd); Homesteads(rnd); Benches(); Shelters();
             File.WriteAllLines("../out/place-ways.txt", placeWays); // what PlaceCheck walks, with the ways to these
             shun = null; fromRoad = fromWater = fromBuilt = null;
 
@@ -283,6 +283,23 @@ namespace AscendantDao.EditorTools
                 var f = feet.Find(o => o.model == Drawn + b[0]); if (f == null) { report.Add("  no " + b[0] + " for " + b[2]); continue; }
                 keptPlaces.Add(new Reserved { id = "bench_" + b[1], kind = "bench", name = b[2], look = b[1], at = f.c, front = FrontOf(f), room = Mathf.Max(f.w, f.d) * 0.5f, stand = f.d * 0.5f + 1.5f });
             }
+        }
+
+        /// <summary>Out on the roads, a roof to wait under while it pours: wherever the nearest door, pavilion or other shelter is a long run away.</summary>
+        static void Shelters()
+        {
+            var rnd = new System.Random(5503); int n = 0; var roofs = feet.FindAll(f => f.roof > 0f && Mathf.Min(f.w, f.d) > 2.5f && f.cat != "wall" && f.cat != "yardwall" && f.cat != "stone" && f.cat != "lot");
+            System.Func<Vector2, float> lonely = p => { float near = 600f; foreach (var f in roofs) near = Mathf.Min(near, Vector2.Distance(f.c, p) - Mathf.Min(f.w, f.d) * 0.5f); foreach (var s in keptPlaces) if (s.kind == "shelter") near = Mathf.Min(near, Vector2.Distance(s.at, p)); return near; };
+            for (; n < 12; n++)
+            {
+                var s = Reserve(rnd, "shelter", "shelter_" + Region + "_" + n, "a rain shelter", "", 3.2f, new Rule { tries = 14000, front = ToRoad, score = (p, k) =>
+                {
+                    if (fromRoad[k] < 5f || fromRoad[k] > 8.5f || fromWater[k] < 8f || SectBounds(p) || Rise(p, 3.2f) > 1.1f) return 0f; float far = lonely(p); return far < 150f ? 0f : far / 100f - Rise(p, 3.2f) * 0.3f;
+                } });
+                if (s == null) break; s.prop = "roadShelter"; Level(s.at, 3f, 3f);
+            }
+            float worst = 0f, sum = 0f; int at = 0, far250 = 0; foreach (var r in roads) for (int i = 0; i < r.pts.Count; i += 3) { var p = r.pts[i]; if (InCity(p)) continue; float d = lonely(p); worst = Mathf.Max(worst, d); sum += d; at++; if (d > 250f) far250++; }
+            report.Add("  rain shelters: " + n + "; out on the roads a roof is " + (sum / Mathf.Max(1, at)).ToString("0") + " m away on the whole, " + worst.ToString("0") + " m at the most, over 250 m along " + (100f * far250 / Mathf.Max(1, at)).ToString("0") + "% of them");
         }
 
         // ------------------------------------------------------------------ what stands there, and the list for the game

@@ -34,6 +34,7 @@ Shader "AscendantDao/Water"
                 half4 _Shallow, _Deep, _Sky;
                 float _Clear, _Ripple, _Flow;
             CBUFFER_END
+            float _RainOnWater; // Weather.cs
 
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings
@@ -76,6 +77,11 @@ Shader "AscendantDao/Water"
                 const float e = 0.15;
                 float h = Waves(p, t), hx = Waves(p + float2(e, 0), t), hz = Waves(p + float2(0, e), t);
                 float3 n = normalize(float3(-(hx - h) / e * _Ripple, 1, -(hz - h) / e * _Ripple));
+                if (_RainOnWater > 0.01) // drops: a jitter of small rings close by
+                {
+                    float near = _RainOnWater * saturate(1 - v.screen.w / 45); float2 q = p * 7; float s = floor(_Time.y * 12);
+                    n = normalize(n + float3(Noise(q + s * 3.7) - 0.5, 0, Noise(q - s * 5.1) - 0.5) * 0.5 * near);
+                }
                 float3 view = GetWorldSpaceNormalizeViewDir(v.positionWS);
 
                 // How much water is under this point, along the look, then roughly straight down.
