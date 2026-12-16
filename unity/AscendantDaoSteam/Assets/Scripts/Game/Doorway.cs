@@ -21,8 +21,10 @@ namespace AscendantDao.Game
         public string title;
         /// <summary>The room's prefab, under a Resources folder.</summary>
         public string room;
-        public enum Kind { Home, Shop, Teahouse }
+        public enum Kind { Home, Shop, Teahouse, Inn }
         public Kind kind;
+        /// <summary>"guard", "hall" or "office" where the building is not a home: who is in it.</summary>
+        public string use = "";
         /// <summary>The hours it is open.</summary>
         public float from = 6.5f, until = 20.5f;
         /// <summary>In the building's own frame: the middle of the opening at the floor, and the inside of the walls.</summary>
@@ -48,8 +50,9 @@ namespace AscendantDao.Game
         static Crowd crowd;
         static Rig rig;
         static float hills;
-        float next, holdOpen;
-        bool near;
+        float next, holdOpen, away = 1000f;
+        bool near, asleep;
+        static int lastIn;
 
         void OnEnable() { All.Add(this); }
         void OnDisable() { All.Remove(this); if (family != null) family.Gone(); }
@@ -68,6 +71,7 @@ namespace AscendantDao.Game
 
         void Update()
         {
+            if (asleep && Time.time < next) return; // a town has hundreds of doors: one far off looks round once a second
             if (rig == null) { rig = FindAnyObjectByType<Rig>(); if (rig == null) return; }
             if (crowd == null) crowd = FindAnyObjectByType<Crowd>();
             var you = rig.walker.transform.position;
@@ -79,14 +83,16 @@ namespace AscendantDao.Game
                 if (was != Occupied) { var body = rig.walker.GetComponent<CharacterController>(); if (body != null) { if (hills <= 0f) hills = body.slopeLimit; body.slopeLimit = Occupied ? 50f : hills; } }
                 float far = Occupied ? 0f : Vector3.Distance(you, DoorAt), reach = kind == Kind.Home ? 18f : 34f; // a shop's front is open: its room must be there before you can look in
                 if (Force < 0) far = 1000f;
+                away = far;
                 if (plan == null && coming == null && far < reach) coming = Resources.LoadAsync<GameObject>(room);
                 else if (plan != null && far > reach + 10f) Leave();
                 // Somebody going in or out: one of the household, or of the crowd, at the sill.
                 near = Trading && far < 3.2f || Occupied && far < 4f && (you - DoorAt).sqrMagnitude < 9f || Force > 0;
+                asleep = plan == null && coming == null && far > 60f && Ajar <= 0f; if (asleep) next = Time.time + 1f + seed % 10 * 0.03f;
                 if (leaves.Length > 0 && far < 40f && crowd != null && crowd.AnyoneAt(DoorAt, 1.5f)) holdOpen = Time.time + 1f;
                 if (plan != null) plan.Shine(DayClock.Now != null ? DayClock.Evening(DayClock.Now.hour) : 0f);
             }
-            if (coming != null && coming.isDone) Arrive();
+            if (coming != null && coming.isDone && Time.frameCount > lastIn + 2) { lastIn = Time.frameCount; Arrive(); } // one at a time, down a street of them
 
             bool open = plan != null && (kind == Kind.Shop ? Trading || Occupied : near || Time.time < holdOpen);
             Ajar = Mathf.MoveTowards(Ajar, open ? 1f : 0f, Time.deltaTime * 1.6f);
@@ -95,8 +101,13 @@ namespace AscendantDao.Game
             if (boards != null) boards.enabled = !(Trading || Occupied);
             // Nobody walks through a leaf that is still shut, and the door never closes on anybody in it.
             if (shut != null) shut.enabled = kind == Kind.Shop ? !open : Ajar < 0.45f;
-            if (plan != null) plan.Show(Occupied || Ajar > 0f);
-            if (family != null) family.Tick(Occupied, plan.Shown);
+            if (plan != null)
+            {
+                // Seen from in there, or from before the front: from behind or beside, the walls hide it.
+                var eye = Camera.main; bool before = eye == null || transform.InverseTransformPoint(eye.transform.position).z > door.z - 0.6f;
+                plan.Show(Occupied || Ajar > 0f && before, Occupied || away < 14f);
+            }
+            if (family != null && (kind == Kind.Shop || away < 12f || family.Count > 0)) family.Tick(Occupied, plan.Shown); // nobody is called up behind a door you pass by
         }
 
         void Arrive()
@@ -106,7 +117,7 @@ namespace AscendantDao.Game
             var go = Instantiate(prefab, transform, false);
             go.name = "Room";
             plan = go.GetComponent<RoomPlan>(); plan.Solidify();
-            plan.Show(false);
+            plan.Show(false, false);
             if (crowd != null) family = new Household(this, plan, crowd);
         }
 

@@ -90,6 +90,9 @@ namespace AscendantDao.EditorTools
             return false;
         }
 
+        /// <summary>Nothing may be put here: something stands there already, or it is the way in at a door.</summary>
+        static bool NoRoom(Vector2 p, float r, Foot except = null) { return Blocked(p, r, except) || AtDoor(p, r); }
+
         static void Dress(string name, Vector2 p, float y, float yaw)
         {
             var v = PropVariant(name);
@@ -115,7 +118,7 @@ namespace AscendantDao.EditorTools
                 {
                     var pa = k.f.c + n * (hd + 0.75f) + side * (hw * 0.5f + 0.9f); var pb = k.f.c + n * (hd + 0.75f) - side * (hw * 0.5f + 0.9f);
                     if (k.v.kit == "gate") { pa = k.f.c + n * (hd + 0.6f) + side * (hw + 0.5f); pb = k.f.c + n * (hd + 0.6f) - side * (hw + 0.5f); }
-                    if (!Blocked(pa, 0.3f, k.f) && !Blocked(pb, 0.3f, k.f) && !OnRoad(pa, 0.1f) && !OnRoad(pb, 0.1f))
+                    if (!NoRoom(pa, 0.3f, k.f) && !NoRoom(pb, 0.3f, k.f) && !OnRoad(pa, 0.1f) && !OnRoad(pb, 0.1f))
                     {
                         Dress("stoneLantern", pa, Hat(pa.x, pa.y), k.yaw); Dress("stoneLantern", pb, Hat(pb.x, pb.y), k.yaw); stoneLanterns += 2;
                     }
@@ -124,7 +127,7 @@ namespace AscendantDao.EditorTools
                 {
                     float s = Hash01(k.f.c, 2) < 0.5f ? 1f : -1f;
                     var p = k.f.c + n * (hd + 0.9f) + side * s * (hw + 0.9f);
-                    if (!Blocked(p, 0.6f, k.f) && !OnRoad(p, 0.1f)) { Dress("waterVat", p, Hat(p.x, p.y), k.yaw); vats++; }
+                    if (!NoRoom(p, 0.6f, k.f) && !OnRoad(p, 0.1f)) { Dress("waterVat", p, Hat(p.x, p.y), k.yaw); vats++; }
                 }
             }
 
@@ -140,7 +143,8 @@ namespace AscendantDao.EditorTools
                 if (Hash01(k.f.c, 4) < 0.45f)
                 {
                     var p = k.f.c + n * (hd + walk + 0.35f) + side * s * (hw - 0.3f);
-                    if (!Blocked(p, 0.15f, k.f))
+                    if (NoRoom(p, 0.15f, k.f)) p = k.f.c + n * (hd + walk + 0.35f) - side * s * (hw - 0.3f);
+                    if (!NoRoom(p, 0.15f, k.f))
                     { Dress(bannerNames[(int)(Hash01(k.f.c, 5) * 4) % 4], p, Hat(p.x, p.y), ArmYaw(n)); banners++; }
                 }
                 // Goods stacked on the walk by the other front corner.
@@ -172,7 +176,7 @@ namespace AscendantDao.EditorTools
                         if (!InKitArea(c)) continue;
                         float sgn = i % 2 == 0 ? 1f : -1f;
                         var p = c + left * sgn * (hw + 0.55f);
-                        if (OnRoad(p, 0.3f, r) || Blocked(p, 0.35f)) continue;
+                        if (OnRoad(p, 0.3f, r) || NoRoom(p, 0.35f)) continue;
                         string nm = Hash01(p, 9) < 0.7f ? "postLanternRed" : "postLanternCream";
                         Dress(nm, p, Hat(p.x, p.y), ArmYaw(-left * sgn)); posts++;
                     }
@@ -201,7 +205,7 @@ namespace AscendantDao.EditorTools
                             // A front on one side only: the rope's other end goes to the top of a lantern post at that edge.
                             var sideDir = fa ? -left : left;
                             var p = c + sideDir * (hw + 0.5f);
-                            if (OnRoad(p, 0.3f, r) || Blocked(p, 0.35f)) continue;
+                            if (OnRoad(p, 0.3f, r) || NoRoom(p, 0.35f)) continue;
                             oneSide++;
                             Dress(Hash01(p, 9) < 0.7f ? "postLanternRed" : "postLanternCream", p, Hat(p.x, p.y), ArmYaw(-sideDir)); posts++;
                             var top = new Vector3(p.x, Hat(p.x, p.y) + 2.88f, p.y);

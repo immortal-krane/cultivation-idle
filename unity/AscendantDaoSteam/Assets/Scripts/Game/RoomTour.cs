@@ -63,7 +63,7 @@ namespace AscendantDao.Game
             return Physics.Raycast(p + Vector3.up * 1.6f, Vector3.down, out h, 5f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) ? h.point + Vector3.up * 0.06f : p;
         }
 
-        float Out(Doorway d) { return d.kind == Doorway.Kind.Shop ? 2.2f : d.kind == Doorway.Kind.Teahouse ? 3.2f : 1.9f; }
+        float Out(Doorway d) { return d.kind == Doorway.Kind.Shop ? 2.2f : d.kind == Doorway.Kind.Teahouse || d.kind == Doorway.Kind.Inn ? (d.kind == Doorway.Kind.Inn ? 5.6f : 3.2f) * d.transform.localScale.z : 1.9f; }
 
         IEnumerator Up(Doorway d)
         {
@@ -75,7 +75,14 @@ namespace AscendantDao.Game
         /// <summary>Up and down the row of homes at a walk, looking along it and in at the doors: without rooms, as played, and with every door open.</summary>
         IEnumerator Speed(List<Doorway> all)
         {
-            Application.targetFrameRate = -1; var row = all.FindAll(d => d.DoorAt.z > 55f); row.Sort((a, b) => a.DoorAt.x.CompareTo(b.DoorAt.x));
+            Application.targetFrameRate = -1; var row = new List<Doorway>(); // the side of a street with the most doors along 80 m of it
+            foreach (var d in all)
+            {
+                var beside = all.FindAll(o => Vector3.Dot(o.transform.forward, d.transform.forward) > 0.99f && Mathf.Abs(Vector3.Dot(o.DoorAt - d.DoorAt, d.transform.forward)) < 1.5f && Flat(o.DoorAt - d.DoorAt) < 40f);
+                if (beside.Count > row.Count) row = beside;
+            }
+            var along = row[0].transform.right; row.Sort((a, b) => Vector3.Dot(a.DoorAt, along).CompareTo(Vector3.Dot(b.DoorAt, along)));
+            said.Add("along " + row.Count + " doors from " + row[0].title + " to " + row[row.Count - 1].title);
             var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count"); var tris = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
             float evening = Route.Arg("-hour") != null ? float.Parse(Route.Arg("-hour"), CultureInfo.InvariantCulture) : 10f; k.clock.hour = evening;
             foreach (int force in new[] { -1, 0, 1, -1, 0, 1 })
@@ -110,6 +117,7 @@ namespace AscendantDao.Game
             w = k.rig.walker; w.enabled = true;
             var all = new List<Doorway>(Doorway.All); all.Sort((a, b) => string.CompareOrdinal(a.title, b.title));
             said.Add(all.Count + " doors in"); var only = Route.Arg("-only"); if (only != null) all.RemoveAll(d => !d.title.StartsWith(only));
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-each") >= 0) { var had = new HashSet<string>(); all.RemoveAll(d => !had.Add(d.room)); said.Add(all.Count + " kinds of room, one door of each"); }
             if (Route.Arg("-speed") != null)
             {
                 yield return Speed(all);
@@ -138,6 +146,7 @@ namespace AscendantDao.Game
                     foreach (var p in d.Plan.places) if (p.at.y > d.door.y + 2f) { to = p; break; } // its way leads to the stair's foot
                     var b = ((MeshCollider)ramp).sharedMesh.bounds; // the model's front is +z, and stairs climb away from it
                     Vector3 foot = d.transform.TransformPoint(new Vector3(b.center.x, b.min.y, b.max.z)), head = d.transform.TransformPoint(new Vector3(b.center.x, b.max.y, b.min.z - 0.35f));
+                    if (b.size.x > b.size.z) { foot = d.transform.TransformPoint(new Vector3(b.max.x + 0.3f, b.min.y, b.center.z)); head = d.transform.TransformPoint(new Vector3(b.min.x - 0.45f, b.max.y, b.center.z)); } // the inn's runs along its back wall
                     for (int i = 0; i < to.way.Length; i++) yield return Go(d.transform.TransformPoint(to.way[i]), 8f);
                     yield return Go(foot, 8f); yield return Go(head, 14f);
                     bool high = w.transform.position.y > d.DoorAt.y + 2.6f; up = high ? ", up the stair" : "";

@@ -56,14 +56,15 @@ namespace AscendantDao.EditorTools
 
         static void AddPlant(string model, Vector2 p, float height, System.Random rnd, float lift = 0f)
         {
-            plants.Add(new Plant { model = model, at = new Vector3(p.x, Hat(p.x, p.y) + lift, p.y), yaw = Rand(rnd, 0, 360), height = height });
+            float yaw = Rand(rnd, 0, 360); if (AtDoor(p, 0.5f)) return;
+            plants.Add(new Plant { model = model, at = new Vector3(p.x, Hat(p.x, p.y) + lift, p.y), yaw = yaw, height = height });
             Tally(model.StartsWith("trees/") ? "city: trees" : model.EndsWith("Well") ? "city: wells" : "city: shrubs, flowers and rocks");
         }
 
         static void AddProp(string name, Vector2 p, float yaw, float lift = 0f)
         {
             var v = PropVariant(name);
-            if (v == null) return;
+            if (v == null || AtDoor(p, 0.6f)) return;
             dress.Add(new DressPick { v = v, at = new Vector3(p.x, Hat(p.x, p.y) + lift, p.y), yaw = yaw });
             Tally("city: garden pieces");
         }
@@ -83,7 +84,7 @@ namespace AscendantDao.EditorTools
             {
                 if (y.room[i] < room) continue;
                 float s = score(y.free[i], y.room[i]);
-                if (s <= best || !YardClear(y, y.free[i], r)) continue;
+                if (s <= best || !YardClear(y, y.free[i], r) || AtDoor(y.free[i], r + 0.5f)) continue;
                 best = s; at = y.free[i];
             }
             if (best == float.MinValue) return false;

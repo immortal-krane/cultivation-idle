@@ -11,22 +11,19 @@ namespace AscendantDao.EditorTools
 {
     public static partial class FoothillsBuilder
     {
-        /// <summary>The trial street: the plaza's west side from the cloth shop by the teahouse down to the row of houses (metres E, N).</summary>
-        static readonly Rect[] OpenAreas = { Rect.MinMaxRect(-98f, -80f, -60f, -5f) };
         const string RoomDir = Out + "Resources/Rooms/";
-        static readonly Dictionary<string, int> roomsOf = new Dictionary<string, int>();
+        /// <summary>The rooms there are for each building, by what each room is for ("": a home or a shop).</summary>
+        static readonly Dictionary<string, List<string>> roomsOf = new Dictionary<string, List<string>>();
         static int opened;
 
         static Vector3 ToUnity(float x, float y, float z) { return new Vector3(-x, z, -y); }
 
-        /// <summary>The open version of a building that stands in an open area, or null.</summary>
+        /// <summary>The open version of a building in the city (or of an inn anywhere), or null.</summary>
         static KitStreet.Variant OpenOf(KitPick p)
         {
-            var en = new Vector2(-p.f.c.x, -p.f.c.y); bool here = false;
-            foreach (var r in OpenAreas) if (r.Contains(en)) here = true;
-            if (!here) return null;
-            string name = p.v != null ? p.v.name : p.f.model;
-            return name != null && roomsOf.ContainsKey(name) ? kitVars.Find(v => v.name == name + "Open") : null;
+            string name = p.v != null ? p.v.name : p.model != null ? p.model.name : p.f.model;
+            if (p.closed || !InCity(p.f.c) && name != "inn") return null;
+            return name != null ? kitVars.Find(v => v.name == name + "Open") : null;
         }
 
         /// <summary>Every room model as a prefab: its furniture, what stops you, where its people may be and its lamps.</summary>
@@ -72,41 +69,64 @@ namespace AscendantDao.EditorTools
                 plan.places = places.ToArray(); plan.lamps = lamps.ToArray();
                 PrefabUtility.SaveAsPrefabAsset(go, RoomDir + v.name + ".prefab");
                 Object.DestroyImmediate(go);
-                string of = v.name.Substring(0, at); int n; roomsOf.TryGetValue(of, out n); roomsOf[of] = n + 1;
+                string of = v.name.Substring(0, at); List<string> rooms; if (!roomsOf.TryGetValue(of, out rooms)) roomsOf[of] = rooms = new List<string>();
+                int which = int.Parse(v.name.Substring(at + 4)); while (rooms.Count <= which) rooms.Add("");
+                rooms[which] = v.sockets.use ?? "";
             }
-            int all = 0, will = 0;
+            int all = 0, will = 0; var shut = new SortedDictionary<string, int>();
             foreach (var p in kitPicks)
             {
-                if (!InCity(p.f.c) || p.v != null && p.v.kit != "res" && p.v.kit != "shop" || p.v == null && p.f.model == null) continue;
-                all++; if (OpenOf(p) != null) will++;
+                if (!InCity(p.f.c) || p.v != null && p.v.kit != "res" && p.v.kit != "shop" || p.v == null && (p.model == null || p.model.name == "memorialArch")) continue;
+                all++; if (OpenOf(p) != null) { will++; continue; }
+                string name = p.v != null ? p.v.name : p.model.name; int n; shut.TryGetValue(name, out n); shut[name] = n + 1;
             }
-            report.Add("  insides: " + roomsOf.Count + " kinds of building have rooms; in Cloudrest " + will + " of " + all + " buildings can be gone into (the trial street)");
+            var closed = new System.Text.StringBuilder("  insides: still scenery in the city:"); foreach (var kv in shut) closed.Append(" " + kv.Key + " " + kv.Value); report.Add(closed.ToString());
+            var uses = new SortedDictionary<string, int>();
+            foreach (var p in kitPicks) if (InCity(p.f.c) && (p.v == null || p.v.kit == "res" || p.v.kit == "shop")) { string k = p.f.cat + ": " + (p.v != null ? p.v.name : p.model.name); int n; uses.TryGetValue(k, out n); uses[k] = n + 1; }
+            var line = new System.Text.StringBuilder("  what stands on which plots:"); foreach (var kv in uses) line.Append(" " + kv.Key + " " + kv.Value + ";"); report.Add(line.ToString());
+            report.Add("  insides: " + roomsOf.Count + " kinds of building have rooms; in Cloudrest " + will + " of " + all + " buildings can be gone into");
         }
 
         /// <summary>The ground floor of the building a room belongs to.</summary>
         static float FloorOf(KitStreet.Variant room) { var v = kitVars.Find(o => o.name == room.name.Substring(0, room.name.IndexOf("Room")) + "Open"); return v != null ? v.floor : 0f; }
 
+        /// <summary>The room a building keeps: one made for what it is (a barracks, a hall, an office), otherwise one of the ordinary ones.</summary>
+        static int RoomOf(string of, string cat, int seed)
+        {
+            string use = cat == "guard" ? "guard" : cat == "cultivation" ? "hall" : cat == "government" ? "office" : "";
+            var rooms = roomsOf[of]; var fit = new List<int>();
+            for (int i = 0; i < rooms.Count; i++) if (rooms[i] == use) fit.Add(i);
+            if (fit.Count == 0) for (int i = 0; i < rooms.Count; i++) if (rooms[i] == "") fit.Add(i);
+            return fit[seed % fit.Count];
+        }
+
         /// <summary>A building with its door, where it is one of the open ones; false: draw it closed.</summary>
         static bool OpenBuilding(Transform root, KitPick p)
         {
             var v = OpenOf(p); if (v == null) return false;
-            bool tea = p.v == null, shop = v.kit == "shop";
+            string of = v.name.Substring(0, v.name.Length - 4);
+            bool tea = of == "teahouse", inn = of == "inn", shop = v.kit == "shop";
             var go = KitStreet.Place(root, v, kitMat, p.at, p.yaw, false);
-            if (!tea) go.transform.localScale = new Vector3(p.mirror ? -p.sx : p.sx, HeightOf(p), p.sz);
+            if (inn) go.transform.localScale = Vector3.one * (p.sx / 1.19f); // lodging.py K
+            else if (!tea) go.transform.localScale = new Vector3(p.mirror ? -p.sx : p.sx, HeightOf(p), p.sz);
             go.GetComponent<LODGroup>().RecalculateBounds();
             CameraShape(go.transform, v);
 
             var d = v.sockets.doors[0]; float half = -d.y; // the front wall, in front of the middle
             var door = go.AddComponent<Doorway>();
-            string of = v.name.Substring(0, v.name.Length - 4);
             door.seed = Mathf.Abs(Mathf.RoundToInt(p.f.c.x * 10f) * 31 + Mathf.RoundToInt(p.f.c.y * 10f) * 17);
-            door.room = "Rooms/" + of + "Room" + door.seed % roomsOf[of];
-            door.kind = tea ? Doorway.Kind.Teahouse : shop ? Doorway.Kind.Shop : Doorway.Kind.Home;
+            int room = RoomOf(of, p.f.cat, door.seed); door.room = "Rooms/" + of + "Room" + room; door.use = roomsOf[of][room];
+            door.kind = tea ? Doorway.Kind.Teahouse : inn ? Doorway.Kind.Inn : shop ? Doorway.Kind.Shop : Doorway.Kind.Home;
             door.title = of + " at " + (-p.f.c.x).ToString("0") + " E, " + (-p.f.c.y).ToString("0") + " N";
             door.door = new Vector3(-d.x, d.z, half);
             float w = tea ? 9.84f : v.w, depth = half * 2f, top = v.sockets.roofTop > 0f ? v.sockets.roofTop : 3.6f * v.storeys + d.z;
             door.within = new Bounds(new Vector3(0, d.z + top * 0.5f, 0), new Vector3(w - 0.2f, top, depth - 0.3f));
-            if (tea) { door.from = 7f; door.until = 23f; } else if (shop) { door.from = Hours(p).x; door.until = Hours(p).y; }
+            if (v.sockets.within != null && v.sockets.within.Length > 0)
+            {
+                var b = v.sockets.within[0]; Vector3 lo = ToUnity(b.x0, b.y0, b.z0), hi = ToUnity(b.x1, b.y1, b.z1);
+                door.within = new Bounds((lo + hi) * 0.5f, new Vector3(Mathf.Abs(hi.x - lo.x) - 0.2f, hi.y - lo.y, Mathf.Abs(hi.z - lo.z) - 0.3f));
+            }
+            if (tea) { door.from = 7f; door.until = 23f; } else if (inn) { door.from = 5f; door.until = 23.95f; } else if (shop) { door.from = Hours(p).x; door.until = Hours(p).y; }
 
             // What keeps you out while it is shut.
             var stop = new GameObject("Shut").AddComponent<BoxCollider>(); stop.transform.SetParent(go.transform, false);
@@ -116,45 +136,73 @@ namespace AscendantDao.EditorTools
             if (shop) door.boards = Boards(go.transform, v, half);
             else
             {
-                string leaf = tea ? "leafTea" : d.w < 1.4f ? "leafSingle" : "leafDouble";
+                string leaf = tea ? "leafTea" : inn ? "leafInn" : d.w < 1.4f ? "leafSingle" : "leafDouble";
                 var leaves = new List<Transform> { Leaf(go.transform, leaf, new Vector3(-d.x + d.w * 0.5f, d.z, half - 0.1f), 0f) };
                 if (leaf != "leafSingle") leaves.Add(Leaf(go.transform, leaf, new Vector3(-d.x - d.w * 0.5f, d.z, half - 0.1f), 180f));
                 door.leaves = leaves.ToArray();
+                // Far off, where the plain model has no doorway, the leaves go with the rest of the near one.
+                var group = go.GetComponent<LODGroup>(); var lods = group.GetLODs(); var hung = new List<Renderer>(); foreach (var l in leaves) hung.AddRange(l.GetComponentsInChildren<Renderer>());
+                for (int i = 0; i < 2 && i < lods.Length; i++) { var rs = new List<Renderer>(lods[i].renderers); rs.AddRange(hung); lods[i].renderers = rs.ToArray(); }
+                group.SetLODs(lods);
             }
             // Nobody rides in.
             var no = new GameObject("Off the beast here"); no.transform.SetParent(go.transform, false);
-            var zone = no.AddComponent<BoxCollider>(); zone.isTrigger = true; zone.center = new Vector3(0, d.z + 1.6f, 0.2f); zone.size = new Vector3(w - 0.4f, 3.2f, depth + 0.4f);
+            var zone = no.AddComponent<BoxCollider>(); zone.isTrigger = true; zone.center = new Vector3(0, d.z + 1.6f, door.within.center.z + 0.2f); zone.size = new Vector3(door.within.size.x - 0.2f, 3.2f, door.within.size.z + 0.7f);
             no.AddComponent<NoRide>().why = shop ? "a shop" : "a door";
             opened++;
             return true;
         }
 
+        /// <summary>A mirrored house's boxes are turned to the same place by hand: a box cannot be mirrored, and the game would say so of each as it loads.</summary>
+        static void Unmirror(Transform root)
+        {
+            foreach (var c in root.GetComponentsInChildren<BoxCollider>(true))
+            {
+                var t = c.transform; if (t.lossyScale.x >= 0f || t.childCount > 0 || t.GetComponent<Renderer>() != null) continue;
+                var all = t.GetComponents<BoxCollider>(); if (all[0] != c || t.GetComponents<Collider>().Length != all.Length) continue;
+                var s = t.localScale; s.x = -s.x; t.localScale = s;
+                foreach (var o in all) { var at = o.center; at.x = -at.x; o.center = at; }
+            }
+        }
+
         /// <summary>
         /// The houses of a row stand so close that one's eaves run into the next one's wall. Nobody saw that while they were
-        /// solid; whatever of a neighbour is inside an open building is cut out of it, from what is drawn and from what the camera minds.
+        /// solid; whatever of a neighbour comes through into an open building's rooms is cut out of it: from its near model (from
+        /// in there one never sees another), and from its outline for the camera, which after that is the middle model's.
         /// </summary>
         static void CutNeighbours(Transform root, int a, int b)
         {
-            int cut = 0;
+            Unmirror(root);
+            int cut = 0; var near = new Dictionary<Transform, MeshFilter>(); var plain = new Dictionary<Transform, MeshFilter>();
+            foreach (Transform t in root) foreach (var f in t.GetComponentsInChildren<MeshFilter>()) if (f.name.EndsWith("_LOD0")) near[t] = f; else if (f.name.EndsWith("_LOD1")) plain[t] = f;
             foreach (Transform home in root)
             {
                 var door = home.GetComponent<Doorway>(); if (door == null) continue;
-                var v = kitVars.Find(o => o.name == home.name); float half = door.door.z, top = v.name == "teahouseOpen" ? 7.75f : v.floor + v.storeys * 3.2f, w = v.name == "teahouseOpen" ? 9.84f : v.w;
-                var box = new Bounds(); box.SetMinMax(new Vector3(-w * 0.5f + 0.04f, v.floor, -half + 0.04f), new Vector3(w * 0.5f - 0.04f, top, half - 0.04f));
+                var v = kitVars.Find(o => o.name == home.name); bool whole = door.kind == Doorway.Kind.Teahouse || door.kind == Doorway.Kind.Inn;
+                // To the walls' inner faces; a shop's front is open.
+                var box = new Bounds(); Vector3 lo = door.within.min, hi = door.within.max;
+                box.SetMinMax(new Vector3(lo.x + 0.09f, door.door.y, lo.z + 0.04f), new Vector3(hi.x - 0.09f, whole ? hi.y - 0.1f : v.floor + v.storeys * 3.2f - 0.05f, hi.z + (door.kind == Doorway.Kind.Shop ? 0.1f : -0.04f)));
+                var about = new Bounds(home.TransformPoint(box.center), Vector3.zero);
+                for (int k = 0; k < 8; k++) about.Encapsulate(home.TransformPoint(box.center + Vector3.Scale(box.extents, new Vector3((k & 1) * 2 - 1, (k & 2) - 1, (k & 4) / 2 - 1))));
                 foreach (Transform other in root)
                 {
-                    if (other == home || (other.position - home.position).sqrMagnitude > 900f) continue;
-                    var made = new Dictionary<Mesh, Mesh>();
+                    MeshFilter f; if (other == home || !near.TryGetValue(other, out f) || !f.GetComponent<Renderer>().bounds.Intersects(about)) continue;
                     System.Func<Mesh, Transform, Mesh> trim = (mesh, t) =>
                     {
-                        if (mesh == null) return null;
-                        Mesh m; if (made.TryGetValue(mesh, out m)) return m;
-                        m = Without(mesh, home.worldToLocalMatrix * t.localToWorldMatrix, box);
-                        if (m != null) { m.name = "Cut " + a + "_" + b + "_" + cut++; AssetDatabase.CreateAsset(m, Out + "Tiles/" + m.name + ".asset"); }
-                        return made[mesh] = m;
+                        var m = Without(mesh, home.worldToLocalMatrix * t.localToWorldMatrix, box); if (m == null) return null;
+                        m.name = "Cut " + a + "_" + b + "_" + cut++; AssetDatabase.CreateAsset(m, Out + "Tiles/" + m.name + ".asset"); return m;
                     };
-                    foreach (var f in other.GetComponentsInChildren<MeshFilter>(true)) { var m = trim(f.sharedMesh, f.transform); if (m != null) f.sharedMesh = m; }
-                    foreach (var c in other.GetComponentsInChildren<MeshCollider>(true)) { var m = trim(c.sharedMesh, c.transform); if (m != null) c.sharedMesh = m; }
+                    var kept = trim(f.sharedMesh, f.transform); if (kept == null) continue;
+                    if (AssetDatabase.GetAssetPath(f.sharedMesh).Contains("/Cut ")) AssetDatabase.DeleteAsset(AssetDatabase.GetAssetPath(f.sharedMesh)); // cut once already, for the house on its other side
+                    f.sharedMesh = kept;
+                    MeshFilter far; if (!plain.TryGetValue(other, out far)) continue;
+                    foreach (var c in other.GetComponentsInChildren<MeshCollider>(true))
+                    {
+                        if (c.convex) continue; // a stair
+                        var was = c.sharedMesh; bool again = was != null && AssetDatabase.GetAssetPath(was).Contains("/Cut ");
+                        c.sharedMesh = trim(again ? was : far.sharedMesh, c.transform) ?? (again ? was : far.sharedMesh);
+                        if (again && c.sharedMesh != was) AssetDatabase.DeleteAsset(AssetDatabase.GetAssetPath(was));
+                    }
                 }
             }
             if (cut > 0) report.Add("    tile " + a + "," + b + ": " + cut + " shapes of neighbouring houses cut back from inside open ones");

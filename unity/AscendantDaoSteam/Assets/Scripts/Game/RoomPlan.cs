@@ -27,16 +27,16 @@ namespace AscendantDao.Game
         public Place[] places = new Place[0];
         public Light[] lamps = new Light[0];
         Renderer[] parts;
-        bool shown = true;
+        bool shown = true, lit = true;
 
-        /// <summary>Drawn only while somebody could see it: behind a shut door it costs nothing and its lamps light nothing.</summary>
-        public void Show(bool on)
+        /// <summary>Drawn only while somebody could see it: behind a shut door it costs nothing. Its lamps are lit only when you are near.</summary>
+        public void Show(bool on, bool lamplit)
         {
+            lamplit &= on; if (lit != lamplit) { lit = lamplit; foreach (var l in lamps) l.enabled = lit; }
             if (parts == null) parts = GetComponentsInChildren<Renderer>(true);
             if (shown == on) return;
             shown = on;
             foreach (var r in parts) r.enabled = on;
-            foreach (var l in lamps) l.enabled = on;
         }
 
         public bool Shown { get { return shown; } }

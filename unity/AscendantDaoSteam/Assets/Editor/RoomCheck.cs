@@ -22,7 +22,11 @@ namespace AscendantDao.EditorTools
         [MenuItem("Ascendant Dao/World/Check the insides and take pictures")]
         public static void Look() { Check(true); }
 
-        static void Check(bool look)
+        /// <summary>Only those the last report found wrong; writes unity/out/room-check-again.txt.</summary>
+        [MenuItem("Ascendant Dao/World/Check again the insides found wrong")]
+        public static void Again() { Check(false, new HashSet<string>(File.ReadAllLines("../out/room-check.txt").Where(l => l.StartsWith("WRONG")).Select(l => l.Substring(7, l.IndexOf(" (") - 7)))); }
+
+        static void Check(bool look, HashSet<string> only = null)
         {
             var report = new List<string>(); int bad = 0, seats = 0, doors = 0;
             EditorSceneManager.OpenScene("Assets/World/Built/Foothills/Foothills.unity");
@@ -38,12 +42,14 @@ namespace AscendantDao.EditorTools
             }
             foreach (var c in Object.FindObjectsByType<Collider>(FindObjectsSortMode.None)) if (!(c is TerrainCollider) && !VillageCheck.Solid(c)) c.enabled = false; // the camera's own shapes
             Physics.SyncTransforms();
+            var pictured = new HashSet<string>(); // one house of each room
             if (look) { Directory.CreateDirectory(Out); foreach (var f in Directory.GetFiles(Out, "*.png")) File.Delete(f); }
             foreach (var d in all)
             {
+                if (only != null && !only.Contains(d.title)) continue;
                 doors++;
                 var plan = d.GetComponentInChildren<RoomPlan>(); var fwd = d.transform.forward;
-                float sill = d.DoorAt.y; var start = d.DoorAt + fwd * (d.kind == Doorway.Kind.Shop ? 2.4f : d.kind == Doorway.Kind.Teahouse ? 3f : 1.8f);
+                float sill = d.DoorAt.y; var start = d.DoorAt + fwd * (d.kind == Doorway.Kind.Shop ? 2.4f : d.kind == Doorway.Kind.Teahouse ? 3f : d.kind == Doorway.Kind.Inn ? 5.6f * d.transform.localScale.z : 1.8f);
                 RaycastHit hit; if (Physics.Raycast(start + Vector3.up * 1.6f, Vector3.down, out hit, 5f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) start.y = hit.point.y;
                 var from = new Dictionary<Vector3Int, Vector3Int>(); var at = new Dictionary<Vector3Int, Vector3>(); Flood(d, false, start, from, at);
                 var from2 = new Dictionary<Vector3Int, Vector3Int>(); var at2 = new Dictionary<Vector3Int, Vector3>(); Flood(d, true, start, from2, at2);
@@ -64,12 +70,19 @@ namespace AscendantDao.EditorTools
                     }
                     if (fault != null) { bad++; faults.Add(name + ": " + fault); } else got++;
                 }
+                foreach (float fx in new[] { -0.85f, -0.5f, 0f, 0.5f, 0.85f })
+                    foreach (float fz in new[] { -0.9f, -0.5f, 0f, 0.5f, 0.9f })
+                    {
+                        var p = d.transform.TransformPoint(new Vector3(d.within.center.x + fx * d.within.extents.x, d.door.y, d.within.center.z + fz * d.within.extents.z));
+                        foreach (var t in Terrain.activeTerrains) { var l = p - t.transform.position; if (l.x < 0 || l.z < 0 || l.x > t.terrainData.size.x || l.z > t.terrainData.size.z) continue; float over = t.SampleHeight(p) + t.transform.position.y - p.y; if (over > -0.02f) faults.Add("the ground comes " + over.ToString("0.00") + " m up through the floor at " + fx + ", " + fz); }
+                    }
                 report.Add((faults.Count == 0 ? "ok     " : "WRONG  ") + d.title + " (" + d.room.Substring(6) + "): sill " + (sill - start.y).ToString("0.00") + " m over the street, " + got + " of " + plan.places.Length + " places walked to and back, " + (inside * Cell * Cell).ToString("0") + " sq m of floor to walk on" + (up > 0 ? ", " + (up * Cell * Cell).ToString("0") + " of it upstairs" : ""));
                 foreach (var f in faults) report.Add("         " + f);
-                if (look) Pictures(d, plan, report);
+                if (faults.Count > 0) { var before = new List<string>(); foreach (float m in new[] { 0.6f, 1.2f, 1.8f }) { var p = d.DoorAt + fwd * m; RaycastHit g; string ground = Physics.Raycast(p + Vector3.up * 1.6f, Vector3.down, out g, 5f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) ? (g.point.y - sill).ToString("0.00") + " " + g.collider.name : "none"; p.y = g.point.y; before.Add(m + " m out: ground " + ground + ", against " + Near(p + Vector3.up * 0.1f, fwd)); } report.Add("         before the door: " + string.Join("; ", before)); }
+                if (look && pictured.Add(d.room)) Pictures(d, plan, report);
             }
             report.Insert(0, "Insides: " + doors + " open buildings, " + seats + " places, " + bad + " not reached");
-            File.WriteAllLines("../out/room-check.txt", report);
+            File.WriteAllLines(only != null ? "../out/room-check-again.txt" : "../out/room-check.txt", report);
             Debug.Log("[RoomCheck] done: " + report[0]);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
         }
@@ -91,7 +104,7 @@ namespace AscendantDao.EditorTools
                     if (Flat(q - d.transform.position) > 12f) continue;
                     if (!Physics.SphereCast(q + Vector3.up * 0.75f, 0.12f, Vector3.down, out h, 1.2f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) || Mathf.Abs(h.point.y - p.y) > (h.collider.name.Contains("_RAMP") ? 0.2f : 0.31f)) continue; // up a stair from its foot, not over its side
                     q.y = h.point.y;
-                    if (Physics.CheckCapsule(q + Vector3.up * 0.75f, q + Vector3.up * 1.45f, 0.37f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) continue;
+                    if (Physics.CheckCapsule(q + Vector3.up * (h.collider.name.Contains("_RAMP") ? 0.75f : 0.69f), q + Vector3.up * (h.collider.name.Contains("_RAMP") ? 1.58f : 1.45f), d.Inside(q) ? 0.37f : 0.4f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) continue; // on a slope a body stands a little higher
                     if (clear && !h.collider.name.Contains("_RAMP") && Physics.OverlapCapsule(q + Vector3.up * 0.47f, q + Vector3.up * 1.45f, 0.37f, FollowCamera.Solid, QueryTriggerInteraction.Ignore).Any(o => o.name.Contains("_RAMP"))) continue; // beside a stair, against it
                     var key = new Vector3Int(c.x + s.x, Mathf.RoundToInt((q.y - start.y) / 1.5f), c.z + s.y); if (from.ContainsKey(key)) continue;
                     from[key] = c; at[key] = q; queue.Enqueue(key);

@@ -142,7 +142,7 @@ namespace AscendantDao.EditorTools
         /// <summary>The version of a building with a real doorway: FoothillsRooms.cs puts it in its closed one's place.</summary>
         internal static bool Opens(Variant v) { return v.name.EndsWith("Open"); }
 
-        [System.Serializable] internal sealed class KitSockets { public KitDoor[] doors; public string form; public float eave, roofTop; public KitBox[] boxes; public KitSpot[] spots; public KitLight[] lights; }
+        [System.Serializable] internal sealed class KitSockets { public KitDoor[] doors; public string form; public float eave, roofTop; public KitBox[] boxes; public KitSpot[] spots; public KitLight[] lights; /* a room: what its building is for, where that is no home or shop */ public string use; /* an open building whose inside is not centred */ public KitBox[] within; }
         [System.Serializable] internal sealed class KitBox { public float x0, y0, z0, x1, y1, z1; }
         [System.Serializable] internal sealed class KitSpot { public string act, look; public float x, y, z, face; public float[] way; }
         [System.Serializable] internal sealed class KitLight { public float x, y, z, reach; }

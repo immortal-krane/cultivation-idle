@@ -358,20 +358,24 @@ and vats, the Teleportation Array. No plain box is left inside the city wall.
 
 ## Insides (`art/blender/steamkit/rooms.py`, `furniture.py`, `Assets/Editor/FoothillsRooms.cs`, `Assets/Scripts/Game/Doorway.cs`)
 
-The trial (2026-12-15): the Cloudrest teahouse and one ordinary street, nine buildings of 647 in Cloudrest. No loading
-screen: you walk in.
+Since 2026-12-16 nearly all of Cloudrest is open: 637 of its 647 buildings (homes, shops, workshops, barracks, halls,
+offices, inns, the teahouse), and two inns outside it. No loading screen: you walk in. `foothills-report.txt` ("insides:")
+counts them at every build.
 
-| Building | At (E, N) | Inside |
-| --- | --- | --- |
-| Teahouse | -67, -22 | counter and shelves of tea, tables on two floors |
-| Cloth shop (shopCommonB) | -67, -10 | shop, back room, bedroom upstairs |
-| Two small shops (shopPoorC) | -68, -40 and -67, -46 | shop and a room behind |
-| Pottery shop (shopPoorB) | -67, -70 | shop, back room, bedroom upstairs |
-| Four homes (resCommonG, F, I, I) | -94 to -73, -70 | hall, kitchen, bedroom; G has a study and an upper floor |
+| Kept as scenery | Why |
+| --- | --- |
+| Auction house, great pagoda, market tower, two shrines | named places: what fills them is the owner's choice |
+| resCommonI (238, -149), resRichC (73, 179), shopCommonA (-238, -30), shopPoorB (215, 138) | no room before the door for a body (`TooTight` in `FoothillsKits.cs`) |
+| resPoorC (151, 49) | houses on every side; found at the build |
 
-Every other building is still closed, and its door is drawn on. `OpenAreas` in `FoothillsRooms.cs` says where doors open;
-a building there opens when its model has an open version and at least one room.
+Villages, farms and the sect's halls are still closed, and their doors are drawn on.
 
+- `FoothillsRooms.OpenOf` gives a building its open version; the room comes from its model, its use (home, barracks, hall,
+  office, shop) and its position. 24 models, 42 rooms. Wide houses are in `halls.py`, the inn in `lodging.py`.
+- The layout makes way for doors (`FoothillsKits.cs`): overlapping houses of one compound are cut short (`Apart`), doors
+  face open ground (`Front`), ground is levelled and steps added (`Doorsteps`), gateways are opened in yard walls until
+  every door can be walked to (`FromTheStreets`), and no ground comes up through a floor.
+- Nothing that stands still is put before a door (`AtDoor`, `NoRoom`). People still walk past.
 - **Open version** (`<name>Open`): the same building with the doorway cut, the upper floor laid and the stair's opening
   left. Its walls, floors, stairs and top always stop you, so nobody waits for a room to be able to stand upstairs.
   A stair is one slope to the body (steps that steep stop it). Upper floors end 0.6 m past the stair's foot, for headroom.
@@ -392,17 +396,23 @@ Checks:
 - `AscendantDao.exe -savecheck rooms -account <empty dir> -out <dir>` (`RoomTour.cs`): the same in the packaged game, with
   people, camera, mount, closing time and a save upstairs. Add `-batchmode -nographics` to run it with no window.
 
-Measured 2026-12-15 (RX 9060 XT, High, 1600x900), up and down the row of homes (`-savecheck rooms -speed`, `-hour 20`):
+Add `-each` for one door of each kind of room, `-shots` for pictures, `-speed` (`-hour 20`) for the time a frame takes.
 
-| | No rooms | As played (3 doors open) | 7 doors open |
+Checked 2026-12-16: 639 open buildings, 4,107 places, 12 of them not reached, in 8 buildings that can all be entered
+(a bed or seat just out of reach). The camera is blocked in 0.1% of looks in the city, as before.
+
+Measured 2026-12-16 (RX 9060 XT, High, 1600x900), along the 12 doors that stand closest together, average of two runs:
+
+| | No rooms | As played (20 rooms in) | Every door open |
 | --- | --- | --- | --- |
-| By day | 3.2 ms | 3.3 ms | 3.3 ms |
-| In the evening | 3.4 ms | 3.5 ms | 3.5 ms |
+| By day | 4.1 ms | 4.3 ms | 4.3 ms |
+| In the evening | 4.2 ms | 4.1 ms | 4.1 ms |
 
-The longest frame was 8 to 9 ms in all three. The laptop (Radeon 780M) is not measured yet.
+Runs of the same thing differ by up to 0.5 ms, so the evening difference is noise. Longest frame 13.4 ms as played,
+12.3 ms with no rooms. All 42 room models together are 16.5 MB, so they stay in memory once seen. The laptop (Radeon
+780M) is not measured yet.
 
-Not done: rooms for the other 47 models; stands, inns and sect halls; unloading room models (they stay in memory once
-seen, fine for nine); the corners upstairs in the shops are dark at night; people don't use the stairs while you watch.
+Not done: the named places above; villages, farms, sect halls; people don't use the stairs while you watch.
 
 ## Test street (`Assets/Editor/KitStreet.cs`)
 

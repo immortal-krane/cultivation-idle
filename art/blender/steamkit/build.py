@@ -28,6 +28,7 @@ import landmarks  # noqa: E402
 import country  # noqa: E402
 import places  # noqa: E402
 import rooms  # noqa: E402
+import lodging  # noqa: E402
 
 kits.PROPS.update(market.PROPS)
 
@@ -98,7 +99,7 @@ VARIANTS = [
     *rooms.variants(),
 ]
 RECIPES = {'prop': kits.prop, 'res': kits.residence, 'shop': kits.shop, 'stall': market.stall, 'base': kits.gate_base, 'gate': kits.gatehouse, 'land': landmarks.landmark,
-           'tea': rooms.teahouse, 'room': rooms.inside, 'leaf': rooms.leaf}
+           'tea': lambda spec, lod=0: (lodging.inn if spec.get('house') == 'inn' else rooms.teahouse)(spec, lod), 'room': rooms.inside, 'leaf': rooms.leaf}
 
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o, do_unlink=True)
@@ -240,14 +241,14 @@ for o in near_objs:
 
 
 def col_box(name, lo, hi, ramp=None):
-    """A box to bump into; `ramp`: a slope instead, up from its low y to its high (Unity makes it its own shape by the name)."""
+    """A box to bump into; `ramp`: a slope instead, up from its low y (`rampx`: x) to its high (Unity makes it its own shape by the name)."""
     name += '_RAMP' if ramp else ''
     me = bpy.data.meshes.new(name)
     x0, y0, z0 = lo
     x1, y1, z1 = hi
     v = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
     if ramp:
-        me.from_pydata([*v[:4], v[7], v[6]], [], [(0, 3, 2, 1), (0, 1, 5, 4), (2, 3, 4, 5), (0, 4, 3), (1, 2, 5)])
+        me.from_pydata([v[0], v[3], v[2], v[1], v[5], v[6]] if ramp == 'rampx' else [*v[:4], v[7], v[6]], [], [(0, 3, 2, 1), (0, 1, 5, 4), (2, 3, 4, 5), (0, 4, 3), (1, 2, 5)])
     else:
         me.from_pydata(v, [], [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
     o = bpy.data.objects.new(name, me)
@@ -354,7 +355,7 @@ if '--rooms' in sys.argv:  # the open buildings, and each storey of every room f
             kit.preview(os.path.join(PREVIEW, spec['name'] + '.png'), o, az=-35, el=14, res=720)
             continue
         ph = kits.PLINTH[spec['wealth']] * (0.7 if spec.get('kind') == 'shop' else 1)
-        levels = [(0.738, 5.06)] if spec['room'] == 'tea' else [(ph, ph + kits.STOREY)]
+        levels = [(0.738, 5.06)] if spec['room'] == 'tea' else [(0.536, 4.165)] if spec['room'] == 'inn' else [(ph, ph + kits.STOREY)]
         if spec['storeys'] > 1:
             levels.append((levels[0][1], 99))
         for n, (lo, hi) in enumerate(levels):

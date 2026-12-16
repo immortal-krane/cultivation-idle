@@ -24,6 +24,10 @@ namespace AscendantDao.Game
         static readonly string[] Stay = { "oldWoman", "townswoman", "oldMan", "townsman", "washerwoman" };
         static readonly string[] Guests = { "scholar", "townsman", "merchant", "oldMan", "townswoman", "monk", "discipleMale", "discipleFemale" };
 
+        static readonly string[] Lodgers = { "merchant", "porter", "scholar", "townsman", "monk", "youthMale", "oldMan", "townswoman" };
+        static readonly string[] Disciples = { "discipleMale", "discipleFemale", "discipleMale", "discipleFemale", "monk" };
+        static int made;
+
         public int Count { get { int n = 0; foreach (var p in people) if (p.go != null && p.go.activeSelf) n++; return n; } }
 
         public Household(Doorway door, RoomPlan plan, Crowd crowd)
@@ -46,8 +50,25 @@ namespace AscendantDao.Game
                 }
                 return;
             }
+            if (door.kind == Doorway.Kind.Inn)
+            {
+                // The keeper is always up for a late knock; each guest has a bed here, and by day comes and goes.
+                Add(rnd, "merchant", 0f, 0f).keeps = true;
+                for (int i = 0; i < beds.Count; i++) Add(rnd, Lodgers[rnd.Next(Lodgers.Length)], 16f + (float)rnd.NextDouble() * 3f, 8f + (float)rnd.NextDouble() * 4f);
+                return;
+            }
+            if (door.use == "hall" || door.use == "office")
+            {
+                int most = Mathf.Min(seats.Count, door.use == "hall" ? 5 : 3);
+                for (int i = 0; i < most; i++) Add(rnd, door.use == "office" ? "scholar" : i == 0 ? "sectElder" : Disciples[rnd.Next(Disciples.Length)], 7.5f + (float)rnd.NextDouble(), 17f + (float)rnd.NextDouble() * 2f);
+                return;
+            }
+            if (door.use == "guard")
+            {
+                int off = Mathf.Min(beds.Count, 2 + rnd.Next(2)); for (int i = 0; i < off; i++) Add(rnd, "guard", 0f, 0f); // the watch that is off duty
+            }
             // Those who stay in, then everybody in the crowd with this door of their own, while there are beds.
-            int staying = Mathf.Min(beds.Count, 1 + rnd.Next(2));
+            int staying = door.use == "guard" ? 0 : Mathf.Min(beds.Count, 1 + rnd.Next(2));
             for (int i = 0; i < staying; i++) Add(rnd, Stay[rnd.Next(Stay.Length)], 0f, 0f);
             if (door.kind == Doorway.Kind.Shop) people[0].keeps = true;
             for (int i = 0; i < crowd.people.Length && people.Count < beds.Count; i++)
@@ -79,6 +100,7 @@ namespace AscendantDao.Game
         {
             var p = people[k]; float h = DayClock.Now != null ? DayClock.Now.hour : 10f;
             if (door.kind == Doorway.Kind.Teahouse) return p.keeps ? counter : k - 1 < seats.Count ? seats[k - 1] : -1;
+            if (door.kind == Doorway.Kind.Inn) { if (p.keeps) return counter; return DayClock.Within(h, 21.75f, 6.5f) ? beds[k - 1] : k - 1 < seats.Count ? seats[k - 1] : -1; }
             if (p.keeps && counter >= 0 && DayClock.Within(h, door.from, door.until)) return counter;
             if (DayClock.Within(h, 21.75f, 6f)) return k < beds.Count ? beds[k] : -1;
             bool cooking = DayClock.Within(h, 6f, 7.5f) || DayClock.Within(h, 11f, 12.5f) || DayClock.Within(h, 17f, 18.5f);
@@ -111,6 +133,7 @@ namespace AscendantDao.Game
         /// <summary>To another place: on foot by the door while you are in there and it is on the ground floor, otherwise unseen.</summary>
         void Change(Person p, int want, bool youAreIn)
         {
+            if (want >= 0 && p.go == null) { if (made == Time.frameCount) { next = 0f; return; } made = Time.frameCount; } // one body a frame, in the whole street
             p.leaving = false; p.going = -1;
             if (want < 0)
             {

@@ -236,6 +236,51 @@ namespace AscendantDao.EditorTools
             foreach (var w in wards) Fill(w, rnd);
             occ = null;
             foreach (var w in wards) Infill(w, rnd);
+            Apart();
+        }
+
+        /// <summary>
+        /// No house stands partly inside another (the compounds' wings ran into their halls): of every two that do, the one
+        /// that loses least by it ends short of the other, and what would be left too small to live in goes.
+        /// </summary>
+        static void Apart()
+        {
+            const float Gap = 1.3f, Least = 4.6f; int cuts = 0, gone = 0;
+            for (int i = 0; i < feet.Count; i++)
+            {
+                var f = feet[i]; if (f.round || f.lift > 0.01f || !InCity(f.c)) continue;
+                for (int j = 0; j < i; j++)
+                {
+                    var o = feet[j]; if (o.round || o.lift > 0.01f || !Overlap(f, o, -0.5f)) continue;
+                    Foot cut = null; float least = float.MaxValue; Vector2 to = default(Vector2); bool alongW = false;
+                    foreach (var one in new[] { f, o })
+                    {
+                        if (one.model != null || one.fixedY || one.cat == "gate" || Mathf.Min(one.w, one.d) < 3.9f) continue; // a landmark, a gate or a stall stays as it is
+                        var two = one == f ? o : f;
+                        foreach (bool w in new[] { true, false })
+                        {
+                            var axis = w ? Az(one.yaw) : Ax(one.yaw); float half = (w ? one.w : one.d) * 0.5f, lo = float.MaxValue, hi = float.MinValue;
+                            foreach (var c in Corners(two, 0f)) { float t = Vector2.Dot(c - one.c, axis); lo = Mathf.Min(lo, t); hi = Mathf.Max(hi, t); }
+                            foreach (var keep in new[] { new Vector2(-half, lo - Gap), new Vector2(hi + Gap, half) })
+                            {
+                                if (keep.y - keep.x < Least) continue;
+                                float lost = (2f * half - (keep.y - keep.x)) * (w ? one.d : one.w);
+                                if (lost < least) { least = lost; cut = one; to = keep; alongW = w; }
+                            }
+                        }
+                    }
+                    if (cut == null)
+                    {
+                        bool mine = f.w * f.d <= o.w * o.d; var small = mine ? f : o;
+                        if (small.model != null || small.fixedY || small.cat == "gate" || Mathf.Min(small.w, small.d) < 3.9f) continue;
+                        feet.RemoveAt(mine ? i : j); gone++; i--; if (mine) break; j--; continue;
+                    }
+                    cut.c += (alongW ? Az(cut.yaw) : Ax(cut.yaw)) * ((to.x + to.y) * 0.5f);
+                    if (alongW) cut.w = to.y - to.x; else cut.d = to.y - to.x;
+                    cuts++;
+                }
+            }
+            report.Add("  houses of one compound that ran into each other: " + cuts + " ended short, " + gone + " left out");
         }
 
         static void LotSizes(string district, out float wMin, out float wMax, out float dMin, out float dMax)

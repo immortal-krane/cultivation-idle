@@ -64,9 +64,9 @@ def stool(r, M, t):
     r.solid(M, (-0.17, -0.17, 0), (0.17, 0.17, 0.5))
 
 
-def table(r, M, w=1.1, d=1.1, h=0.76, seats=4, woods=None, sitters=()):
-    """A table with up to four stools round it: front, back, left, right. `sitters` are the seats somebody may
-    take, each with the way to it."""
+def table(r, M, w=1.1, d=1.1, h=0.76, seats=4, woods=None, sitters=(), only=None):
+    """A table with up to four stools round it: front, back, left, right (or just those in `only`). `sitters` are the
+    seats somebody may take, each with the way to it."""
     t, m = woods or r.brown, r.m
     m.box((-w / 2, -d / 2, h - 0.06), (w / 2, d / 2, h), t['X'], M=M)
     m.box((-w / 2 + 0.06, -d / 2 + 0.06, h - 0.16), (w / 2 - 0.06, d / 2 - 0.06, h - 0.06), t['X'], M=M)
@@ -77,6 +77,8 @@ def table(r, M, w=1.1, d=1.1, h=0.76, seats=4, woods=None, sitters=()):
     r.solid(M, (-w / 2, -d / 2, 0), (w / 2, d / 2, h))
     ring = [(0, -d / 2 - 0.42, 180), (0, d / 2 + 0.42, 0), (-w / 2 - 0.42, 0, 90), (w / 2 + 0.42, 0, -90)]
     for i, (x, y, f) in enumerate(ring[:seats]):
+        if only is not None and i not in only:
+            continue
         stool(r, shift(M, x, y), t)
         for k, way in sitters:
             if k == i:
@@ -225,8 +227,8 @@ def stores(r, M, w=1.4):
 
 # -- the kitchen ---------------------------------------------------------------------------------------------
 
-def stove(r, M, w=1.5, way=()):
-    """A brick range with two pans, its fire mouth in front, firewood beside it."""
+def stove(r, M, w=1.5, way=(), logs=1):
+    """A brick range with two pans, its fire mouth in front, firewood beside it (`logs`: on which side)."""
     m, brick = r.m, mat('stone8a6a58_0.5_0.2_0')
     m.box((-w / 2, -0.4, 0), (w / 2, 0.4, 0.78), brick, M=M, skip=('bottom',))
     m.box((-w / 2 - 0.03, -0.43, 0.78), (w / 2 + 0.03, 0.42, 0.84), mat('flat7b786f'), M=M)
@@ -237,9 +239,9 @@ def stove(r, M, w=1.5, way=()):
     m.box((-w / 2, 0.3, 0.84), (w / 2, 0.4, 1.15), brick, M=M)
     for k in range(7):
         x, z = w / 2 + 0.14 + 0.11 * (k % 4) + (0.05 if k > 3 else 0), 0.06 + 0.1 * (k // 4)
-        P.pole(m, M @ Vector((x, -0.3, z)), M @ Vector((x, 0.25, z)), 0.05, r.dark['Y'], n=6)
+        P.pole(m, M @ Vector((logs * x, -0.3, z)), M @ Vector((logs * x, 0.25, z)), 0.05, r.dark['Y'], n=6)
     r.solid(M, (-w / 2, -0.43, 0), (w / 2, 0.42, 0.9))
-    r.solid(M, (w / 2, -0.32, 0), (w / 2 + 0.55, 0.28, 0.25))
+    r.solid(M, (min(logs * w / 2, logs * (w / 2 + 0.55)), -0.32, 0), (max(logs * w / 2, logs * (w / 2 + 0.55)), 0.28, 0.25))
     r.spot('stand', M, -w / 4, -0.82, 180, way=way)
 
 

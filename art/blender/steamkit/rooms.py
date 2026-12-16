@@ -15,8 +15,10 @@ import math
 
 from mathutils import Matrix
 
+import halls
 import kit
 import kits
+import lodging
 import parts as P
 from furniture import (Room, altar, bed, books, cabinet, chest, desk, display, lamp, lamp_stand, loom, mat, pot, rack,
                        rug, screen, shift, stores, stove, table, tea_things, vat, wares, wood)
@@ -213,7 +215,7 @@ def home(spec, sockets, r, plaster):
 
     # The kitchen.
     sx = xs + s * 0.95
-    stove(r, r.at(sx, y1 - 0.45, z), w=1.2, way=way + [(kd, yp - 0.75), (kd, yp + 0.8), (sx, y1 - 1.5)])
+    stove(r, r.at(sx, y1 - 0.45, z), w=1.2, logs=s, way=way + [(kd, yp - 0.75), (kd, yp + 0.8), (sx, y1 - 1.5)])
     rack(r, r.at(s * (X - 0.24), (yp + y1) / 2 + 0.1, z, -90 * s), 1.3, 'pottery', h=1.7, levels=3)
     vat(r, r.at(s * (X - 0.38), y1 - 0.38, z), 0.9)
     lamp(r, (xs + s * X) / 2, yp + 1.5, top - 0.2, drop=0.45, reach=4.5)
@@ -303,8 +305,12 @@ def shop(spec, sockets, r, plaster):
     if not well:
         bed(r, r.at(-s * (X - 1.06), yp + 0.75, z, 90 * s), w=1.2, way=bw, both=True)
         bed(r, r.at(-s * (X - 1.06), yp + 2.1, z, 90 * s), w=0.9, cloth='kitCloth8f6a4a', way=bw)
-        table(r, r.at(-s * (X - 1.35), yp + 3.95, z), w=0.8, d=0.8, seats=3, sitters=[(0, bw)])
-        stove(r, r.at(s * (X - 0.45), yp + 3.3, z, -90 * s), w=1.2, way=bw)
+        if d > 12:
+            table(r, r.at(-s * (X - 1.35), yp + 3.95, z), w=0.8, d=0.8, seats=3, sitters=[(0, bw)])
+        else:  # a shorter house: a small table against the wall
+            side = 3 if s > 0 else 2
+            table(r, r.at(-s * (X - 0.42), yp + 3.15, z), w=0.7, d=0.7, only=(side,), sitters=[(side, bw)])
+        stove(r, r.at(s * (X - 0.45), yp + (3.3 if d > 12 else 2.6), z, -90 * s), w=1.2, way=bw)
         vat(r, r.at(s * (X - 0.38), far - 0.5, z), 0.9)
         lamp(r, s * 0.2, yp + 2.6, top - 0.2, drop=0.4, reach=6.0)
         return
@@ -339,7 +345,8 @@ def room(spec):
     _, sockets = {'res': kits.residence, 'shop': kits.shop}[spec['kind']](full, 0)  # the near model: only it has every window
     r = Room(spec['name'], spec['seed'])
     windows(r, sockets, kits.Look(spec['wealth']))
-    (home if spec['kind'] == 'res' else shop)(full, sockets, r, mat('flate6dfcd' if spec['wealth'] else 'flatb39268b'))
+    plan = shop if spec['kind'] == 'shop' else home if spec['d'] >= spec['w'] else halls.home  # halls.py: wider than deep
+    plan(full, sockets, r, mat('flate6dfcd' if spec['wealth'] else 'flatb39268b'))
     return r
 
 
@@ -490,9 +497,10 @@ def leaf(spec, lod=0):
 
 
 def inside(spec, lod=0):
-    r = tea_room(spec) if spec['room'] == 'tea' else room(spec)
+    r = {'tea': tea_room, 'inn': lodging.inn_room}.get(spec['room'], room)(spec)
     boxes = [dict(zip(('x0', 'y0', 'z0', 'x1', 'y1', 'z1'), c)) for c in r.cols]
-    return r.m, {'boxes': boxes, 'spots': r.spots, 'lights': r.lights}
+    use = spec.get('household')  # what the building is for, where that is not a home or a shop
+    return r.m, {'boxes': boxes, 'spots': r.spots, 'lights': r.lights, 'use': use if use in ('guard', 'hall', 'office') else ''}
 
 
 # -- what is built (build.py's VARIANTS; last, so that every material is there) -------------------------------
@@ -502,10 +510,26 @@ def inside(spec, lod=0):
 OPEN = [
     ('resCommonI', 'res', 6.5, 8.2, 1, 1, 'hip', {}, [{'household': 'weaver'}, {'household': 'scholar'}]),
     ('resCommonF', 'res', 8.4, 9.0, 1, 1, 'hip', {}, [{'household': 'weaver'}]),
-    ('resCommonG', 'res', 8.2, 9.0, 2, 1, 'gable', {'stair': 1, 'stairFrom': 0.95}, [{'household': 'scholar'}]),
-    ('shopPoorB', 'shop', 5.5, 10.5, 2, 0, None, {'stair': 1, 'stairFrom': 4.9}, [{'trade': 'pottery'}]),
+    ('resCommonG', 'res', 8.2, 9.0, 2, 1, 'gable', {'stair': 1, 'stairFrom': 0.95}, [{'household': 'scholar'}, {'household': 'weaver'}]),
+    ('resCommonE', 'res', 4.4, 4.3, 1, 1, 'gable', {}, [{'household': 'family'}]),
+    ('resPoorC', 'res', 6.0, 4.6, 1, 0, None, {}, [{'household': 'family'}]),
+    ('resPoorA', 'res', 7.0, 5.0, 1, 0, None, {}, [{'household': 'family'}]),
+    ('resCommonD', 'res', 7.0, 5.0, 1, 1, 'hip', {}, [{'household': 'family'}]),
+    ('resPoorB', 'res', 8.5, 5.5, 1, 0, 'gable', {}, [{'household': 'family'}]),
+    ('resCommonH', 'res', 11.2, 4.6, 1, 1, 'gable', {}, [{'household': 'scholar'}]),
+    ('resCommonA', 'res', 10.0, 6.0, 1, 1, 'hip', {}, [{'household': 'weaver'}, {'household': 'scholar'}, {'household': 'guard'}, {'household': 'hall'}]),
+    ('resCommonB', 'res', 9.0, 6.0, 2, 1, 'gable', {'stair': 1, 'stairFrom': 0.8}, [{'household': 'family'}]),
+    ('resCommonC', 'res', 12.0, 6.5, 1, 1, 'gable', {}, [{'household': 'weaver'}, {'household': 'guard'}]),
+    ('resRichA', 'res', 13.0, 7.5, 1, 2, 'hip', {}, [{'household': 'scholar'}, {'household': 'hall'}, {'household': 'office'}]),
+    ('resRichC', 'res', 16.0, 8.0, 1, 2, 'hip', {}, [{'household': 'scholar'}, {'household': 'hall'}]),
+    ('shopPoorA', 'shop', 5.0, 10.0, 1, 0, None, {}, [{'trade': 'mixed'}, {'trade': 'pottery'}]),
+    ('shopCommonA', 'shop', 6.0, 11.0, 1, 1, None, {}, [{'trade': 'cloth'}, {'trade': 'herbs'}, {'trade': 'mixed'}]),
+    ('shopCommonC', 'shop', 4.9, 14.0, 2, 1, None, {'stair': 1, 'stairFrom': 7.6}, [{'trade': 'herbs'}, {'trade': 'mixed'}]),
+    ('shopRichA', 'shop', 7.5, 13.0, 2, 2, None, {'stair': 1, 'stairFrom': 6.8}, [{'trade': 'cloth'}, {'trade': 'pottery'}]),
+    ('shopRichB', 'shop', 8.0, 14.0, 2, 2, None, {'stair': -1, 'stairFrom': 7.6}, [{'trade': 'mixed'}]),
+    ('shopPoorB', 'shop', 5.5, 10.5, 2, 0, None, {'stair': 1, 'stairFrom': 4.9}, [{'trade': 'pottery'}, {'trade': 'herbs'}]),
     ('shopPoorC', 'shop', 5.0, 13.8, 1, 0, None, {}, [{'trade': 'herbs'}, {'trade': 'mixed'}]),
-    ('shopCommonB', 'shop', 6.5, 12.0, 2, 1, None, {'stair': 1, 'stairFrom': 6.1}, [{'trade': 'cloth'}]),
+    ('shopCommonB', 'shop', 6.5, 12.0, 2, 1, None, {'stair': 1, 'stairFrom': 6.1}, [{'trade': 'cloth'}, {'trade': 'pottery'}, {'trade': 'herbs'}]),
 ]
 
 
@@ -518,6 +542,9 @@ def variants():
     return out + [
         ('tea', 'teahouseOpen', 14.0, 12.0, 2, 1, {'open': True}),
         ('room', 'teahouseRoom0', 14.0, 12.0, 2, 1, {'room': 'tea'}),
+        ('tea', 'innOpen', 11.9, 5.2, 2, 1, {'open': True, 'house': 'inn'}),
+        ('room', 'innRoom0', 11.9, 5.2, 2, 1, {'room': 'inn'}),
+        ('leaf', 'leafInn', 1.25, 0.1, 1, 1, {'leaf': 'lattice', 'h': 2.975}),
         ('leaf', 'leafSingle', 1.1, 0.1, 1, 1, {'leaf': 'plank', 'h': 2.3}),
         ('leaf', 'leafDouble', 0.9, 0.1, 1, 1, {'leaf': 'lattice', 'h': 2.5}),
         ('leaf', 'leafTea', 1.476, 0.1, 1, 1, {'leaf': 'lattice', 'h': 3.075}),
