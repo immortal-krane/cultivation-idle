@@ -18,7 +18,17 @@ namespace AscendantDao.Game
             public int at = -1, going = -1, leg; public bool leaving; public float phase;
         }
 
-        readonly Doorway door; readonly RoomPlan plan; readonly Crowd crowd;
+        /// <summary>What the household goes by: the building's frame, what it is for, its hours and its door.</summary>
+        public sealed class House
+        {
+            public Transform frame; public Doorway.Kind kind; public string use = ""; public float from, until; public int seed;
+            /// <summary>In the frame: the middle of the door's sill.</summary>
+            public Vector3 door;
+            /// <summary>Whether a place in the world is inside it; null: nobody of the crowd lives here.</summary>
+            public System.Func<Vector3, bool> inside;
+        }
+
+        readonly House door; readonly RoomPlan plan; readonly Crowd crowd;
         readonly List<Person> people = new List<Person>();
         readonly List<int> beds = new List<int>(), seats = new List<int>(), stoves = new List<int>();
         int counter = -1;
@@ -34,7 +44,7 @@ namespace AscendantDao.Game
 
         public int Count { get { int n = 0; foreach (var p in people) if (p.go != null && p.go.activeSelf) n++; return n; } }
 
-        public Household(Doorway door, RoomPlan plan, Crowd crowd)
+        public Household(House door, RoomPlan plan, Crowd crowd)
         {
             this.door = door; this.plan = plan; this.crowd = crowd;
             for (int i = 0; i < plan.places.Length; i++)
@@ -79,7 +89,7 @@ namespace AscendantDao.Game
             for (int i = 0; i < crowd.people.Length && people.Count < beds.Count; i++)
             {
                 var p = crowd.people[i];
-                if (p.home.Length < 2 || !door.Inside(p.home[p.home.Length - 1])) continue;
+                if (door.inside == null || p.home.Length < 2 || !door.inside(p.home[p.home.Length - 1])) continue;
                 people.Add(new Person { look = p.look, coat = p.coat, scale = p.scale, id = i, phase = p.phase });
             }
         }
@@ -87,11 +97,11 @@ namespace AscendantDao.Game
         /// <summary>One person to each place that asks for somebody: elders, disciples or swordsmen, each with hours of their own.</summary>
         void Appoint(System.Random rnd)
         {
-            var places = new List<int>(); for (int i = 0; i < plan.places.Length; i++) if (!string.IsNullOrEmpty(plan.places[i].look)) places.Add(i);
+            var places = new List<int>(); for (int i = 0; i < plan.places.Length; i++) if (!string.IsNullOrEmpty(plan.places[i].look) && (door.use != "cavern" || plan.places[i].act == "stand")) places.Add(i); // not at the ore, nor in a lair
             while (places.Count > MostAtOnce) { int k = rnd.Next(places.Count); if (plan.places[places[k]].act == "sit") places.RemoveAt(k); } // not every bench of the refectory
             foreach (int i in places)
             {
-                var place = plan.places[i]; string look = place.look == "elder" ? "sectElder" : (place.look == "sword" ? OfTheSword : OfTheSect)[rnd.Next(2)];
+                var place = plan.places[i]; string look = place.look == "elder" ? "sectElder" : place.look == "miner" ? "porter" : (place.look == "sword" ? OfTheSword : OfTheSect)[rnd.Next(2)];
                 bool always = place.act == "sleep" || door.use == "quarters"; // a patient; an elder at home
                 var p = Add(rnd, look, always ? 0f : place.act == "keep" ? door.from : 6f + (float)rnd.NextDouble() * 2.5f, always ? 0f : place.act == "keep" ? door.until : 18f + (float)rnd.NextDouble() * 3f);
                 p.own = i;
@@ -161,6 +171,7 @@ namespace AscendantDao.Game
             if (want < 0)
             {
                 if (youAreIn && p.at >= 0 && Ground(p.at) && p.go != null) { p.leaving = true; p.leg = plan.places[p.at].way.Length; Stand(p); return; }
+                if (youAreIn && p.at >= 0 && InView(p.at)) return; // not in front of you
                 Away(p); return;
             }
             if (youAreIn && p.at < 0 && Ground(want)) { Body(p); p.going = want; p.leg = 0; p.go.transform.position = World(plan.places[want].way[0]); Stand(p); return; }
@@ -175,14 +186,14 @@ namespace AscendantDao.Game
             return v.z > 0f && v.x > -0.1f && v.x < 1.1f && v.y > -0.1f && v.y < 1.1f && Vector3.Distance(eye.transform.position, World(plan.places[i].at)) < 14f;
         }
 
-        Vector3 World(Vector3 local) { return door.transform.TransformPoint(local); }
-        Vector3 Facing(int i) { var d = door.transform.TransformDirection(Vector3.Scale(plan.places[i].facing, new Vector3(Mathf.Sign(door.transform.localScale.x), 1, 1))); d.y = 0; return d.normalized; }
+        Vector3 World(Vector3 local) { return door.frame.TransformPoint(local); }
+        Vector3 Facing(int i) { var d = door.frame.TransformDirection(Vector3.Scale(plan.places[i].facing, new Vector3(Mathf.Sign(door.frame.localScale.x), 1, 1))); d.y = 0; return d.normalized; }
 
         void Body(Person p)
         {
             if (p.go != null) { p.go.SetActive(true); return; }
             var look = crowd.looks[p.look];
-            p.go = Object.Instantiate(look.prefab, door.transform.parent);
+            p.go = Object.Instantiate(look.prefab, door.frame.parent);
             p.go.name = "Inside: " + look.name;
             p.go.transform.localScale = Vector3.one * p.scale;
             p.figure = p.go.GetComponentInChildren<Figure>(); p.solid = p.go.GetComponent<CapsuleCollider>();

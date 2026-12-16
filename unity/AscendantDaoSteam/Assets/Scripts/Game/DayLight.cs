@@ -26,7 +26,7 @@ namespace AscendantDao.Game
 
         /// <summary>A material's colour by day and by evening (glowing paper, lit windows, water).</summary>
         [Serializable]
-        public struct Swatch { public Material material; public string property; [ColorUsage(true, true)] public Color day, evening; }
+        public struct Swatch { public Material material; public string property; [ColorUsage(true, true)] public Color day, evening; /* the sky's own: not darker for being seen from a cave */ public bool sky; }
 
         public Look day, dusk;
         public Swatch[] swatches = new Swatch[0];
@@ -35,12 +35,15 @@ namespace AscendantDao.Game
         public Volume grade;
         public Transform focus;
         [Range(0, 1)] public float evening;
+        /// <summary>1 underground: no sun, dark haze close by, and every lantern bright (Underground.cs).</summary>
+        [Range(0, 1), NonSerialized] public float deep;
+        public static readonly Color DeepShade = new Color(0.075f, 0.08f, 0.095f), DeepHaze = new Color(0.016f, 0.017f, 0.021f);
         [Header("Lanterns")]
         public int most = 28;
         public int mostLighter = 8;
         public float reach = 60f, range = 5.6f, strength = 5f;
 
-        float shown = -1f, nextLook;
+        float shown = -1f, shownDeep, nextLook;
         ColorAdjustments exposure;
         Light[] pool;
         readonly List<Vector4> chosen = new List<Vector4>(16); // place and weight
@@ -63,9 +66,9 @@ namespace AscendantDao.Game
 
         void Update()
         {
-            if (!Mathf.Approximately(evening, shown)) Apply(evening);
+            if (!Mathf.Approximately(evening, shown) || !Mathf.Approximately(deep, shownDeep)) Apply(evening);
             if (focus == null) { var c = Camera.main; if (c != null) focus = c.transform; else return; }
-            if (evening <= 0.02f) { if (pool != null && pool[0].enabled) foreach (var l in pool) l.enabled = false; return; }
+            if (evening <= 0.02f || deep > 0.5f) { if (pool != null && pool[0].enabled) foreach (var l in pool) l.enabled = false; return; }
             if (Time.time >= nextLook) { nextLook = Time.time + 0.2f; Choose(focus.position + focus.forward * 8f); }
             Light(1f - Mathf.Exp(-5f * Time.deltaTime));
         }
@@ -73,22 +76,22 @@ namespace AscendantDao.Game
         /// <summary>Put the whole scene's light at a point between day (0) and evening (1).</summary>
         public void Apply(float t)
         {
-            evening = shown = t;
+            evening = shown = t; shownDeep = deep;
             var a = day; var b = dusk;
             if (sun != null)
             {
                 sun.transform.rotation = Quaternion.Slerp(Quaternion.Euler(a.sunAngles), Quaternion.Euler(b.sunAngles), t);
                 sun.color = Color.Lerp(a.sun, b.sun, t);
-                sun.intensity = Mathf.Lerp(a.strength, b.strength, t);
+                sun.intensity = Mathf.Lerp(a.strength, b.strength, t) * (1f - deep); sun.enabled = deep < 1f;
                 sun.shadowStrength = Mathf.Lerp(a.shadow, b.shadow, t);
             }
             var haze = Color.Lerp(a.haze, b.haze, t);
-            RenderSettings.ambientSkyColor = Color.Lerp(a.skyShade, b.skyShade, t);
-            RenderSettings.ambientEquatorColor = Color.Lerp(a.wallShade, b.wallShade, t);
-            RenderSettings.ambientGroundColor = Color.Lerp(a.groundShade, b.groundShade, t);
-            RenderSettings.fogColor = haze;
-            RenderSettings.fogStartDistance = Mathf.Lerp(a.hazeFrom, b.hazeFrom, t);
-            RenderSettings.fogEndDistance = Mathf.Lerp(a.hazeTo, b.hazeTo, t);
+            RenderSettings.ambientSkyColor = Color.Lerp(Color.Lerp(a.skyShade, b.skyShade, t), DeepShade, deep);
+            RenderSettings.ambientEquatorColor = Color.Lerp(Color.Lerp(a.wallShade, b.wallShade, t), DeepShade, deep);
+            RenderSettings.ambientGroundColor = Color.Lerp(Color.Lerp(a.groundShade, b.groundShade, t), DeepShade * 0.8f, deep);
+            RenderSettings.fogColor = Color.Lerp(haze, DeepHaze, deep);
+            RenderSettings.fogStartDistance = Mathf.Lerp(Mathf.Lerp(a.hazeFrom, b.hazeFrom, t), 8f, deep);
+            RenderSettings.fogEndDistance = Mathf.Lerp(Mathf.Lerp(a.hazeTo, b.hazeTo, t), 75f, deep);
             if (sky != null)
             {
                 sky.SetColor("_Horizon", haze);
@@ -98,11 +101,11 @@ namespace AscendantDao.Game
                 sky.SetFloat("_Disc", Mathf.Lerp(a.disc, b.disc, t));
                 sky.SetVector("_SunAt", Quaternion.Slerp(Quaternion.Euler(a.sunInSky), Quaternion.Euler(b.sunInSky), t) * Vector3.back);
             }
-            foreach (var s in swatches) if (s.material != null) s.material.SetColor(s.property, Color.Lerp(s.day, s.evening, t));
+            foreach (var s in swatches) if (s.material != null) s.material.SetColor(s.property, Color.Lerp(s.day, s.evening, s.sky ? t : Mathf.Max(t, deep)));
             if (grade != null)
             {
                 if (exposure == null) { var p = Application.isPlaying ? grade.profile : grade.sharedProfile; if (p != null) p.TryGet(out exposure); }
-                if (exposure != null) exposure.postExposure.value = Mathf.Lerp(a.exposure, b.exposure, t);
+                if (exposure != null) exposure.postExposure.value = Mathf.Lerp(Mathf.Lerp(a.exposure, b.exposure, t), 0.35f, deep);
             }
         }
 

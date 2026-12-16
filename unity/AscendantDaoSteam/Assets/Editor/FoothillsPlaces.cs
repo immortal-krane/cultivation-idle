@@ -4,6 +4,7 @@
 // art/blender/steamkit/places.py. Layout() calls Places() last, with a random stream of its own, so nothing already in
 // the world moves; what stands about them goes out in PlaceDress(), after the villages' things.
 using System.Collections.Generic;
+using AscendantDao.Game;
 using UnityEngine;
 
 namespace AscendantDao.EditorTools
@@ -152,6 +153,24 @@ namespace AscendantDao.EditorTools
             Ferry(rnd);
             Banks(); ClearDecks();
             System.IO.File.WriteAllLines("../out/place-ways.txt", placeWays);
+        }
+
+        /// <summary>What lies behind each mouth: the cavern, and how far in (from the model's middle) the dark takes you and puts you out again.</summary>
+        static readonly Dictionary<string, KeyValuePair<string, Vector2>> Behind = new Dictionary<string, KeyValuePair<string, Vector2>>
+        {
+            { "mineMouth", new KeyValuePair<string, Vector2>("cavernMine", new Vector2(-1.7f, 1.6f)) }, { "caveSpring", new KeyValuePair<string, Vector2>("cavernSpring", new Vector2(-4.9f, -2.2f)) },
+            { "caveDen", new KeyValuePair<string, Vector2>("cavernDen", new Vector2(-4.9f, -2.2f)) }, { "caveHermit", new KeyValuePair<string, Vector2>("cavernHermit", new Vector2(-4.9f, -2.2f)) }
+        };
+
+        /// <summary>A mouth opens on its cavern, which lies clear below the lowest ground and water there is (Underground.cs).</summary>
+        static void Cavern(Transform mouth, KitPick p)
+        {
+            KeyValuePair<string, Vector2> to; if (!Behind.TryGetValue(p.v.name, out to)) return;
+            if (!caverns.Contains(to.Key)) { report.Add("    no cavern " + to.Key + " behind " + p.v.name + " (run art/blender/steamkit/build.py)"); return; }
+            var u = mouth.gameObject.AddComponent<Underground>(); u.room = "Rooms/" + to.Key; u.seed = Mathf.Abs(Mathf.RoundToInt(p.at.x * 13f + p.at.z * 7f));
+            u.title = p.f == mineFoot ? "the Foothills mine" : p.v.name; foreach (var o in places) if (o.foot == p.f) u.title = o.name;
+            u.entry = new Bounds(new Vector3(0, 1.5f, to.Value.x), new Vector3(3.4f, 3f, 1.3f)); u.outside = new Vector3(0, 0.1f, to.Value.y); u.below = new Vector3(0, lo - p.at.y - 30f, to.Value.x);
+            report.Add("  " + to.Key + " lies behind " + u.title + ", " + (-u.below.y).ToString("0") + " m down");
         }
 
         static Place Crag(string model, string name, string id, Vector2 near, float to, System.Random rnd, System.Func<Vector2, float> also)

@@ -145,7 +145,7 @@ namespace AscendantDao.EditorTools
         [System.Serializable] internal sealed class KitSockets { public KitDoor[] doors; public string form; public float eave, roofTop; public KitBox[] boxes; public KitSpot[] spots; public KitLight[] lights; /* a room: what its building is for, where that is no home or shop */ public string use; /* an open building whose inside is not centred */ public KitBox[] within; }
         [System.Serializable] internal sealed class KitBox { public float x0, y0, z0, x1, y1, z1; }
         [System.Serializable] internal sealed class KitSpot { public string act, look; public float x, y, z, face; public float[] way; }
-        [System.Serializable] internal sealed class KitLight { public float x, y, z, reach; }
+        [System.Serializable] internal sealed class KitLight { public float x, y, z, reach; /* not a lamp: the sky's own light */ public bool day; }
         [System.Serializable] internal sealed class KitDoor { public float x, y, z, w, h; }
 
         internal static Material SharedMaterial()

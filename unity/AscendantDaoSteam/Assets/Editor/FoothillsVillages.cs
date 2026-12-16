@@ -467,7 +467,7 @@ namespace AscendantDao.EditorTools
         {
             var f = mineFoot; var o = Ax(f.yaw) * f.face; var s = new Vector2(-o.y, o.x);
             System.Action<string, float, float, float> put = (w, across, along, yaw) => { var p = f.c + s * across + o * along; if (!Blocked(p, 0.2f) && !WaterHere(p.x, p.y) && Rise(p, 1f) < 1.2f) Stand(w, p, YawOfDir(o) + yaw); };
-            put("oreCart", 0f, 6.2f, 90f); put("oreCart", -3.4f, 8f, 60f); put("oreHeap", 4.6f, 7.4f, 20f); put("oreHeap", 5.6f, 10.4f, 130f); put("oreHeap", -5.6f, 6.6f, 70f);
+            put("oreCart", -2.9f, 4.4f, 90f); put("oreCart", -3.4f, 8f, 60f); put("oreHeap", 4.6f, 7.4f, 20f); put("oreHeap", 5.6f, 10.4f, 130f); put("oreHeap", -5.6f, 6.6f, 70f);
             put("barrels", -6.4f, 10f, 0f); put("crates", 7.4f, 5.6f, 30f); put("woodPile", -8.4f, 6f, 10f); put("postLanternCream", 2.9f, 5f, 180f);
             for (int i = 0; i < 16; i++)
             {

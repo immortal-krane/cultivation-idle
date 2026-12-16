@@ -158,7 +158,7 @@ namespace AscendantDao.Game
         public bool Fly()
         {
             if (Flying) { Landing = !Landing; return true; }
-            if (world == null || riding != null) return false;
+            if (world == null || riding != null || Underground.Now != null) return false;
             Flying = true; Landing = false;
             flight = Vector3.up * 8f; // clear of the ground at once
             return true;

@@ -1,0 +1,63 @@
+// Goes down every mine and cave in the packaged game and comes up again (docs/STEAM-BUILDING-KITS.md, "Underground"):
+//
+//   AscendantDao.exe -savecheck under -account <dir> -out <dir> [-shots]
+//
+// savecheck-under.txt has a PASS or FAIL for each: walked in at the mouth, stood by every place below, the light and the
+// people there, a save made below kept at the mouth, and walked out again.
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using UnityEngine;
+
+namespace AscendantDao.Game
+{
+    public sealed class CavernTour : MonoBehaviour
+    {
+        static string N(float v) { return v.ToString("0.0", CultureInfo.InvariantCulture); }
+
+        IEnumerator Until(System.Func<bool> so, float seconds) { float end = Time.realtimeSinceStartup + seconds; while (!so() && Time.realtimeSinceStartup < end) yield return null; }
+
+        public IEnumerator Run(SaveKeeper k, string file)
+        {
+            string dir = Path.GetDirectoryName(file); bool shots = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shots") >= 0; var said = new List<string>(); int bad = 0;
+            k.Hud.CloseAll(); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; k.clock.running = false; k.clock.hour = 10f; var w = k.rig.walker;
+            foreach (var p in k.places)
+            {
+                if (!p.underground) continue;
+                k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = p.at, facing = p.facing } }); yield return null;
+                yield return Until(() => !k.rig.Holding, 60f); yield return new WaitForSeconds(1f); w.enabled = true;
+                Underground u = null; foreach (var o in Underground.All) if (u == null || Vector3.Distance(o.transform.position, p.centre) < Vector3.Distance(u.transform.position, p.centre)) u = o;
+                if (u == null || Vector3.Distance(u.transform.position, p.centre) > 40f) { bad++; said.Add("FAIL " + p.title + ": no way in"); continue; }
+                yield return Until(() => u.Loaded, 20f);
+                w.Teleport(u.transform.TransformPoint(new Vector3(0, 0.3f, 7f)), u.transform.eulerAngles.y + 180f); k.rig.follow.yaw = u.transform.eulerAngles.y + 180f; yield return new WaitForSeconds(1.5f);
+                if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "under-" + p.id + "-mouth.png")); yield return new WaitForSeconds(0.5f); }
+                w.steerTo = u.transform.TransformPoint(new Vector3(0, 0, -9f)); yield return Until(() => Underground.Now == u, 60f); w.steerTo = null; yield return new WaitForSeconds(1.5f);
+                if (Underground.Now != u) { bad++; said.Add("FAIL " + p.title + ": walked to " + u.transform.InverseTransformPoint(w.transform.position).ToString("0.0") + " of its mouth and was not taken in"); continue; }
+                var fault = ""; if (!k.rig.follow.indoors) fault += " the camera does not know it is underground;"; if (w.Fly()) { fault += " could fly;"; w.Teleport(w.transform.position, 0f); }
+                int n = 0; var ms = new List<float>();
+                foreach (var place in u.Plan.places)
+                {
+                    if (place.act == "leave") continue;
+                    var at = u.Plan.transform.TransformPoint(place.at); var face = Quaternion.LookRotation(u.Plan.transform.TransformDirection(place.facing)).eulerAngles.y;
+                    if (place.look == "miner") at += u.Plan.transform.TransformDirection(place.facing) * -2.4f; // not on top of somebody
+                    w.Teleport(at + Vector3.up * 0.2f, face); k.rig.follow.yaw = face; yield return new WaitForSeconds(1.2f);
+                    if (Mathf.Abs(w.transform.position.y - at.y) > 0.7f) fault += " no floor at " + place.act + " " + place.look + " (" + N(w.transform.position.y - at.y) + " m);";
+                    float end = Time.realtimeSinceStartup + 1f; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); }
+                    if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "under-" + p.id + "-" + n + "-" + place.act + ".png")); yield return new WaitForSeconds(0.4f); }
+                    n++;
+                }
+                yield return new WaitForSeconds(0.6f); var line = k.Where; if (Vector3.Distance(line, u.Mouth) > 1f) fault += " a save here would stand " + N(Vector3.Distance(line, u.Mouth)) + " m from the mouth;";
+                RoomPlan.Place inn = default(RoomPlan.Place), outt = default(RoomPlan.Place); foreach (var place in u.Plan.places) { if (place.act == "arrive") inn = place; if (place.act == "leave") outt = place; }
+                w.Teleport(u.Plan.transform.TransformPoint(inn.at) + Vector3.up * 0.2f, 0f); yield return new WaitForSeconds(0.6f);
+                w.steerTo = u.Plan.transform.TransformPoint(outt.at + Vector3.forward * 1.2f); yield return Until(() => Underground.Now == null, 40f); w.steerTo = null; yield return new WaitForSeconds(1.2f);
+                if (Underground.Now != null) fault += " could not walk out;"; else if (Vector3.Distance(w.transform.position, u.Mouth) > 2.5f) fault += " came out " + N(Vector3.Distance(w.transform.position, u.Mouth)) + " m from the mouth;";
+                yield return new WaitForSeconds(0.6f); if (Underground.Now != null) fault += " was taken in again;";
+                ms.Sort(); if (fault != "") bad++;
+                said.Add((fault == "" ? "PASS " : "FAIL ") + p.title + ":" + (fault == "" ? " in, past " + n + " places, and out" : fault) + "; a frame below " + N(ms[ms.Count / 2]) + " ms, longest " + N(ms[ms.Count - 1]));
+                File.WriteAllLines(Path.Combine(dir, "savecheck-under-sofar.txt"), said);
+            }
+            File.WriteAllText(file, bad + " wrong\n" + string.Join("\n", said) + "\n"); Application.Quit();
+        }
+    }
+}

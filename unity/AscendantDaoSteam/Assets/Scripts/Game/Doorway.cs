@@ -118,7 +118,7 @@ namespace AscendantDao.Game
             go.name = "Room";
             plan = go.GetComponent<RoomPlan>(); plan.Solidify();
             plan.Show(false, false);
-            if (crowd != null) family = new Household(this, plan, crowd);
+            if (crowd != null) family = new Household(new Household.House { frame = transform, kind = kind, use = use, from = from, until = until, door = door, seed = seed, inside = Inside }, plan, crowd);
         }
 
         void Leave()

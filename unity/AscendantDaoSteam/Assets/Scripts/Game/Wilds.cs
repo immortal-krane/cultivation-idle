@@ -112,7 +112,7 @@ namespace AscendantDao.Game
         void LateUpdate()
         {
             Reach();
-            if (items == null) return;
+            if (items == null || !SystemInfo.supportsInstancing) return; // nothing is drawn in a run with no graphics
             var cam = Camera.main;
             if (cam == null) return;
             var eye = cam.transform.position;

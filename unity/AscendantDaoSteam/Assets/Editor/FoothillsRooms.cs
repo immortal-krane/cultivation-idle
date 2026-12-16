@@ -11,11 +11,12 @@ namespace AscendantDao.EditorTools
 {
     public static partial class FoothillsBuilder
     {
-        const string RoomDir = Out + "Resources/Rooms/";
+        internal const string RoomDir = Out + "Resources/Rooms/";
         /// <summary>The rooms there are for each building, by what each room is for ("": a home or a shop).</summary>
         static readonly Dictionary<string, List<string>> roomsOf = new Dictionary<string, List<string>>();
         /// <summary>The same building under another roof has the same rooms.</summary>
         static readonly Dictionary<string, string> SameInside = new Dictionary<string, string> { { "sectHallSideGreen", "sectHallSide" }, { "scriptureTowerGreen", "scriptureTower" } };
+        static readonly HashSet<string> caverns = new HashSet<string>();
         static int opened;
 
         static Vector3 ToUnity(float x, float y, float z) { return new Vector3(-x, z, -y); }
@@ -28,19 +29,29 @@ namespace AscendantDao.EditorTools
             return name != null ? kitVars.Find(v => v.name == name + "Open") : null;
         }
 
+        /// <summary>Only the rooms and caverns, from the kit as it is now: to look at one again without building the world.
+        /// The world must still be built after a change to a door or to where a room stands.</summary>
+        [MenuItem("Ascendant Dao/World/Make the rooms again")]
+        public static void RoomsAgain()
+        {
+            var log = new List<string>(); KitStreet.CopyKit(log); kitVars = KitStreet.LoadVariants(log); kitMat = KitStreet.SharedMaterial(); LoadMaterials(); Rooms(); AssetDatabase.SaveAssets();
+        }
+
         /// <summary>Every room model as a prefab: its furniture, what stops you, where its people may be and its lamps.</summary>
         static void Rooms()
         {
-            roomsOf.Clear(); opened = 0;
+            roomsOf.Clear(); caverns.Clear(); opened = 0;
             System.IO.Directory.CreateDirectory(RoomDir);
             AssetDatabase.Refresh();
             foreach (var v in kitVars)
             {
                 int at = v.name.IndexOf("Room");
-                if (v.kit != "room" || at < 0) continue;
+                bool cavern = v.kit == "cavern"; if (!cavern && (v.kit != "room" || at < 0)) continue;
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(v.asset);
                 PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
                 go.name = v.name;
+                Mesh shell = null; // a cavern is stood on as it is drawn
+                if (cavern) foreach (var f in go.GetComponentsInChildren<MeshFilter>()) if (f.name.StartsWith("COL_")) { shell = f.sharedMesh; Object.DestroyImmediate(f.gameObject); break; }
                 foreach (var r in go.GetComponentsInChildren<MeshRenderer>())
                 {
                     var own = r.sharedMaterials;
@@ -54,23 +65,24 @@ namespace AscendantDao.EditorTools
                     var c = solid.AddComponent<BoxCollider>(); Vector3 lo = ToUnity(b.x0, b.y0, b.z0), hi = ToUnity(b.x1, b.y1, b.z1);
                     c.center = (lo + hi) * 0.5f; var s = hi - lo; c.size = new Vector3(Mathf.Abs(s.x), Mathf.Abs(s.y), Mathf.Abs(s.z));
                 }
+                if (shell != null) solid.AddComponent<MeshCollider>().sharedMesh = shell;
                 solid.SetActive(false); // Doorway.cs turns it the right way round for a mirrored house, then on
-                var plan = go.AddComponent<RoomPlan>(); plan.solid = solid; var places = new List<RoomPlan.Place>(); var lamps = new List<Light>();
+                var plan = go.AddComponent<RoomPlan>(); plan.solid = solid; var places = new List<RoomPlan.Place>(); var lamps = new List<Light>(); var sky = new List<Light>();
                 foreach (var s in v.sockets.spots)
                 {
                     float f = s.face * Mathf.Deg2Rad; var way = new Vector3[s.way != null ? s.way.Length / 2 : 0];
-                    for (int i = 0; i < way.Length; i++) way[i] = ToUnity(s.way[i * 2], s.way[i * 2 + 1], v.floor > 0f ? v.floor : FloorOf(v));
+                    for (int i = 0; i < way.Length; i++) way[i] = ToUnity(s.way[i * 2], s.way[i * 2 + 1], v.floor > 0f ? v.floor : cavern ? 0f : FloorOf(v));
                     places.Add(new RoomPlan.Place { act = s.act, look = s.look, at = ToUnity(s.x, s.y, s.z), facing = new Vector3(-Mathf.Sin(f), 0, Mathf.Cos(f)), way = way });
                 }
                 foreach (var l in v.sockets.lights)
                 {
                     var lamp = new GameObject("Lamp").AddComponent<Light>(); lamp.transform.SetParent(go.transform, false);
                     lamp.transform.localPosition = ToUnity(l.x, l.y, l.z);
-                    lamp.type = LightType.Point; lamp.range = l.reach; lamp.color = new Color(1f, 0.8f, 0.55f); lamp.shadows = LightShadows.None; lamps.Add(lamp);
+                    lamp.type = LightType.Point; lamp.range = l.reach; lamp.color = new Color(1f, 0.8f, 0.55f); lamp.shadows = LightShadows.None; (l.day ? sky : lamps).Add(lamp);
                 }
-                plan.places = places.ToArray(); plan.lamps = lamps.ToArray();
+                plan.places = places.ToArray(); plan.lamps = lamps.ToArray(); plan.skylights = sky.ToArray();
                 PrefabUtility.SaveAsPrefabAsset(go, RoomDir + v.name + ".prefab");
-                Object.DestroyImmediate(go);
+                Object.DestroyImmediate(go); if (cavern) { caverns.Add(v.name); continue; }
                 string of = v.name.Substring(0, at); List<string> rooms; if (!roomsOf.TryGetValue(of, out rooms)) roomsOf[of] = rooms = new List<string>();
                 int which = int.Parse(v.name.Substring(at + 4)); while (rooms.Count <= which) rooms.Add("");
                 rooms[which] = v.sockets.use ?? "";

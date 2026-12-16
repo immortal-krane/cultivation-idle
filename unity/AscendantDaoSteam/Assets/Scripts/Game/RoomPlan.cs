@@ -26,13 +26,15 @@ namespace AscendantDao.Game
 
         public Place[] places = new Place[0];
         public Light[] lamps = new Light[0];
+        /// <summary>Daylight at a cavern's mouth or down a shaft: it goes with the hour.</summary>
+        public Light[] skylights = new Light[0];
         Renderer[] parts;
         bool shown = true, lit = true;
 
         /// <summary>Drawn only while somebody could see it: behind a shut door it costs nothing. Its lamps are lit only when you are near.</summary>
         public void Show(bool on, bool lamplit)
         {
-            lamplit &= on; if (lit != lamplit) { lit = lamplit; foreach (var l in lamps) l.enabled = lit; }
+            lamplit &= on; if (lit != lamplit) { lit = lamplit; foreach (var l in lamps) l.enabled = lit; foreach (var l in skylights) l.enabled = lit; }
             if (parts == null) parts = GetComponentsInChildren<Renderer>(true);
             if (shown == on) return;
             shown = on;
@@ -42,6 +44,10 @@ namespace AscendantDao.Game
         public bool Shown { get { return shown; } }
 
         /// <summary>Daylight comes through the paper too: the lamps do less by day.</summary>
-        public void Shine(float evening) { foreach (var l in lamps) l.intensity = Mathf.Lerp(1.4f, 4.5f, evening); }
+        public void Shine(float evening, bool underground = false)
+        {
+            foreach (var l in lamps) l.intensity = underground ? 3.4f : Mathf.Lerp(1.4f, 4.5f, evening);
+            foreach (var l in skylights) { l.intensity = Mathf.Lerp(7f, 1.1f, evening); l.color = Color.Lerp(new Color(0.80f, 0.90f, 1f), new Color(0.42f, 0.52f, 0.86f), evening); }
+        }
     }
 }

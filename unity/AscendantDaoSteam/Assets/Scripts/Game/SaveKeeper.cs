@@ -26,6 +26,8 @@ namespace AscendantDao.Game
         public Vector3 at;
         public Vector3 centre;
         public float reach = 10f, facing;
+        /// <summary>The mouth of a mine or a cave (Underground.cs).</summary>
+        public bool underground;
     }
 
     [DefaultExecutionOrder(-60)] // after Walker (-100) is awake, before Rig (-50) and the clock (-40)
@@ -178,6 +180,7 @@ namespace AscendantDao.Game
             if (!rig.Holding && body.enabled && body.isGrounded && !rig.walker.Flying)
             {
                 firm = rig.walker.transform.position; firmFacing = rig.walker.transform.eulerAngles.y;
+                var under = Underground.Now; if (under != null) { firm = under.Mouth; firmFacing = under.MouthFacing; } // the rock may not be in when the save opens
                 if (!standing) { standing = true; saved = firm; nextSave = Time.unscaledTime + every; }
                 bool anew = false;
                 foreach (var p in places)
@@ -211,6 +214,9 @@ namespace AscendantDao.Game
             foreach (var p in places) { float e = (p.at - at).sqrMagnitude; if (e < d) { d = e; best = p; } }
             return best;
         }
+
+        /// <summary>Where a save made now would stand.</summary>
+        public Vector3 Where { get { return firm; } }
 
         /// <summary>The engine is running their life.</summary>
         public bool Living { get { return Engine != null && Engine.State == EngineState.Ready && !making; } }

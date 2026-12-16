@@ -692,6 +692,7 @@ namespace AscendantDao.EditorTools
                 var g = go.GetComponent<LODGroup>();
                 if (g != null) g.RecalculateBounds();
                 CameraShape(go.transform, p.v);
+                Cavern(go.transform, p);
             }
             if (root != null) CutNeighbours(root.transform, a, b);
         }

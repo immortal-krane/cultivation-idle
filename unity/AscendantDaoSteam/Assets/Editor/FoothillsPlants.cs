@@ -209,9 +209,20 @@ namespace AscendantDao.EditorTools
             EditorUtility.SetDirty(data);
         }
 
+        /// <summary>The day, seen from inside a cave: no light falls on it, the hour gives it its colour (FoothillsLight.Swatches).</summary>
+        static Material CaveSky(string name)
+        {
+            System.IO.Directory.CreateDirectory(MMDir + "own"); string path = MMDir + "own/" + name + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Unlit")); AssetDatabase.CreateAsset(m, path); }
+            m.SetColor("_BaseColor", DayOutside); EditorUtility.SetDirty(m); mmMats[name] = m; return m;
+        }
+
+        static readonly Color DayOutside = new Color(1.15f, 1.3f, 1.42f);
+
         /// <summary>The kit materials Unity makes itself: a pond's still water (and the grass, if a tuft is ever placed as a prop).</summary>
         static Material OwnMaterial(string name)
         {
+            if (name == "own_caveSky") return CaveSky(name);
             System.IO.Directory.CreateDirectory(MMDir + "own");
             string path = MMDir + "own/" + name + ".mat"; bool crop = name.StartsWith("own_crop_"), paddy = name == "own_paddyWater", water = paddy || name == "own_pondWater";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);

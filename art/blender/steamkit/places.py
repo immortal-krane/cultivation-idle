@@ -134,14 +134,14 @@ def _crag(m, rnd, lod, wide, high, deep, gap, rows=3):
 
 
 def cave(spec, lod=0):
-    """A cave in a crag: a rough vault going back into the dark, with what its dweller left in it."""
+    """A cave in a crag: a rough vault with what its dweller left in it, its back the dark way on into the hill (caverns.py)."""
     m, rnd = kit.Model(L._name(spec, lod)), random.Random(spec['seed'])
     g, H, deep, wide = 1.95, 3.2, 5.6, spec['w'] / 2
     _crag(m, rnd, lod, wide, H, deep, g)
     ys, n = (-1.1, 0.4, 2.0, 3.6, 5.0, 6.1), 9
     rings = []
     for j, y in enumerate(ys):
-        k = (1.06, 1.0, 1.02, 0.96, 0.84, 0.5)[j]
+        k = (1.06, 1.0, 1.02, 0.96, 0.86, 0.74)[j]
         ring = []
         for i in range(n + 1):
             a = math.pi * i / n
@@ -157,7 +157,7 @@ def cave(spec, lod=0):
     if lod == 0:
         _left(m, rnd, spec['left'])
     cols = [((-wide + 0.5, -1.4, 0), (-g, deep + 3, H + 1)), ((g, -1.4, 0), (wide - 0.5, deep + 3, H + 1)), ((-g, 5.3, 0), (g, deep + 3, H + 1)), ((-g - 0.5, -0.6, H), (g + 0.5, deep + 3, H + 3))]
-    cols += {'hermit': [((-1.85, 2.4, 0), (-0.85, 4.5, 0.5)), ((0.55, 2.6, 0), (1.35, 3.4, 0.55))], 'den': [], 'spring': [((-0.7, 4.2, 0), (0.7, 5.2, 0.9))]}[spec['left']]
+    cols += {'hermit': [((-1.85, 2.4, 0), (-0.85, 4.5, 0.5)), ((0.55, 2.6, 0), (1.35, 3.4, 0.55))], 'den': [], 'spring': [((-1.9, 2.3, 0), (-1.2, 3.5, 0.9))]}[spec['left']]
     return L._out(m, cols, H + 4)
 
 
@@ -176,9 +176,8 @@ def _left(m, rnd, what):
         P.lantern(m, (-0.9, 1.7, 2.55), r=0.2, paper=kits.LANTERN_CREAM)
         for k in range(3):  # scrolls on the bed's end
             P.pole(m, (-1.7 + 0.17 * k, 2.6, 0.53), (-1.7 + 0.17 * k, 3.0, 0.53), 0.06, P.flat('#d8cdb2', name='scroll'), n=7)
-    elif what == 'den':  # a great wolf's den: old bones, a nest of torn grass, scored rock
+    elif what == 'den':  # before a great wolf's den: old bones and scored rock
         bone = P.flat('#d6cdb4', name='bone')
-        m.lathe([(1.35, 0.04), (1.25, 0.3), (0.75, 0.22), (0, 0.12)], kit.painted('strawOld', '#97825a', scale=9, depth=0.2, grain='Z'), n=12, M=Matrix.Translation((0, 4.2, 0)))
         for k in range(16):
             a, r, ln = rnd.uniform(0, 6.28), rnd.uniform(0.3, 1.5), rnd.uniform(0.25, 0.6)
             x, y = r * math.cos(a) * 0.95, 1.4 + r * math.sin(a)
@@ -190,13 +189,11 @@ def _left(m, rnd, what):
                 P.pole(m, (x + s * 0.08, y, 0.26), (x + s * 0.34, y + 0.12, 0.55), 0.022, bone, n=5)
         for k in range(4):  # claw marks by the mouth
             m.strut((-1.82, -0.6 + 0.16 * k, 1.1), (-1.72, -0.4 + 0.16 * k, 1.9), 0.04, 0.04, P.flat('#b9bab0', name='clawMark'))
-    else:  # a small shrine somebody keeps by the falling water
-        m.box((-0.7, 4.2, 0), (0.7, 5.2, 0.55), S.dressed, skip=('bottom',))
-        m.box((-0.28, 4.6, 0.55), (0.28, 4.85, 1.25), S.dark)
-        for s in (-1, 1):
-            P.jar(m, (s * 0.5, 4.5, 0.55), scale=0.3, body='#3f4a52')
-            m.lathe([(0, 0), (0.07, 0), (0.06, 0.16), (0, 0.16)], P.flat('#a83a2a', name='candle'), n=7, M=Matrix.Translation((s * 0.3, 4.35, 0.55)))
-        m.lathe([(0.45, 0.04), (0.45, 0.16), (0, 0.18)], kit.painted('straw', C.STRAW, scale=9, depth=0.2, grain='Z'), n=14, M=Matrix.Translation((0, 3.2, 0)))
+    else:  # candles and a mat for whoever comes to sit by the falling water; the shrine is further in
+        m.box((-1.9, 2.3, 0), (-1.25, 3.5, 0.5), S.dressed, skip=('bottom',))
+        for k, h in enumerate((0.16, 0.1, 0.2)):
+            m.lathe([(0, 0), (0.07, 0), (0.06, h), (0, h)], P.flat('#a83a2a', name='candle'), n=7, M=Matrix.Translation((-1.5, 2.55 + 0.32 * k, 0.5)))
+        m.lathe([(0.45, 0.04), (0.45, 0.16), (0, 0.18)], kit.painted('straw', C.STRAW, scale=9, depth=0.2, grain='Z'), n=14, M=Matrix.Translation((0.9, 1.6, 0)))
         P.lantern(m, (1.0, 3.0, 2.5), r=0.2, paper=kits.LANTERN_CREAM)
     if what != 'den':
         P.pole(m, (-0.9 if what == 'hermit' else 1.0, 1.7 if what == 'hermit' else 3.0, 2.5), (-0.9 if what == 'hermit' else 1.0, 1.7 if what == 'hermit' else 3.0, 3.1), 0.012, wood['Z'], n=4)

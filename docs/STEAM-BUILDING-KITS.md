@@ -422,6 +422,33 @@ Runs of the same thing differ by up to 0.5 ms, so the evening difference is nois
 
 Not done: the named places above; people don't use the stairs while you watch.
 
+## Underground (`art/blender/steamkit/caverns.py`, `Assets/Scripts/Game/Underground.cs`)
+
+Four places in the Foothills go down into the hill. You walk into the dark, the screen fades for a third of a second, and you
+are below; walk back to the daylight and you are out before the mouth.
+
+| Place | What is below |
+| --- | --- |
+| The Foothills mine | an adit to a hall with a hoist, copper to the west, iron down the incline, and round by a flooded drift the old level where jade shows; miners by day |
+| The Spring Cave (the lake's outlet) | a pool under a chimney of daylight, stepping stones, dew lotus in an alcove, a small shrine |
+| The Wolf's Den (Twin Falls) | a low run, two side hollows and the great nest. No wolves yet: their places are marked |
+| The Hermit's Empty Cave | a round cell under an opening in the hill: a mat, a bowl, a cup of tea |
+
+The sealed realm stays shut until the story is ready.
+
+- A cavern is a plan in `caverns.py` (tunnels, chambers, bowls, shafts, pillars): the rock is carved out of a distance field, so
+  ways join without seams, and a body always has room down the middle of a tunnel. Other regions' caves are further plans.
+- Each is a model of its own with one place marked for every thing to do there (`ore`, `herb`, `pool`, `meditate`, `lair`).
+  The actions themselves come with the interaction pass.
+- It stands under its mouth, 30 m below the lowest ground in the world, and is loaded within 45 m of the mouth.
+- Down there the sun, the far view and the sky's light are off and only near lamps are lit. Shafts and mouths follow the hour.
+- No flying and no riding below. A save made below opens at the mouth.
+
+Checks: Ascendant Dao > World > Check the caverns (`CavernCheck.cs`) walks a body to every place; `AscendantDao.exe -savecheck
+under` (`CavernTour.cs`, with `-shots`) goes in and out of each in the packaged game. Checked 2026-12-16: 25 of 25 places
+reached, four of four in and out, about 1 ms a frame below (RX 9060 XT, High). "Make the rooms again" in the same menu
+remakes only rooms and caverns, in under a minute.
+
 ## Test street (`Assets/Editor/KitStreet.cs`)
 
 - Unity menu: Ascendant Dao > World > Build the kit test street. It builds its own scene, separate from

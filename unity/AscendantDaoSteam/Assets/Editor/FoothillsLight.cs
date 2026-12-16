@@ -96,6 +96,7 @@ namespace AscendantDao.EditorTools
                 foreach (var p in new[] { "_Shallow", "_Deep" }) { var c = waterMat.GetColor(p); list.Add(new DayLight.Swatch { material = waterMat, property = p, day = c, evening = new Color(c.r * 0.28f, c.g * 0.3f, c.b * 0.42f, c.a) }); }
                 list.Add(new DayLight.Swatch { material = waterMat, property = "_Sky", day = waterMat.GetColor("_Sky"), evening = new Color(0.34f, 0.33f, 0.44f) });
             }
+            Material sky; if (mmMats.TryGetValue("own_caveSky", out sky) && sky != null) list.Add(new DayLight.Swatch { material = sky, property = "_BaseColor", day = DayOutside, evening = new Color(0.07f, 0.09f, 0.18f), sky = true });
             return list.ToArray();
         }
 

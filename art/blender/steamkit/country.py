@@ -10,6 +10,7 @@ Front to -Y, heights from the ground, as everywhere in the kits.
 import math
 import random
 
+import bmesh
 from mathutils import Matrix, Vector
 
 import kit
@@ -299,12 +300,21 @@ BOULDERS = ((-3.9, 0.6, 1.2, 2.5, 2.4, 2.9), (3.9, 0.8, 1.0, 2.5, 2.6, 3.1), (-2
 LOOSE = ((-5.2, -1.5, 0.1, 0.8, 0.7, 0.7), (5.3, -1.3, 0.1, 0.9, 0.8, 0.8), (-2.9, -1.4, 0.0, 0.5, 0.45, 0.45), (3.3, -1.9, 0.0, 0.4, 0.4, 0.35))
 
 
+def _hollow(m, g, H, back):
+    """Cuts whatever rock reaches into a passage `g` to each side, `H` high and `back` deep clean off at its walls."""
+    for co, no in (((g, 0, 0), (1, 0, 0)), ((-g, 0, 0), (1, 0, 0)), ((0, 0, H), (0, 0, 1)), ((0, back, 0), (0, 1, 0))):
+        bmesh.ops.bisect_plane(m.bm, geom=[*m.bm.verts, *m.bm.edges, *m.bm.faces], dist=1e-4, plane_co=co, plane_no=no)
+    inside = [f for f in m.bm.faces for c in (f.calc_center_median(),) if abs(c.x) < g and c.y < back and -0.2 < c.z < H]
+    bmesh.ops.delete(m.bm, geom=inside, context='FACES')
+
+
 def mine(spec, lod=0):
     """The mouth of a mine in the foot of a crag: boulders round a timbered adit going back into the dark, a track out of it."""
     look, m, rnd = _look(0), kit.Model(L._name(spec, lod)), random.Random(spec['seed'])
     rock, dark, g, H, back = _rockmat(), P.flat('#231f1c', name='mineDark'), 1.45, 2.75, 3.4
     for x, y, z, sx, sy, sz in BOULDERS + (LOOSE if lod < 2 else ()):
         _rock(m, rnd, (x, y, z), (sx, sy, sz), rock)
+    _hollow(m, g, H, back)
     front = -1.7  # the passage, inside faces only, its first metre out in front of the boulders
     for s in (-1, 1):
         m.add([(s * g, front, 0), (s * g, back, 0), (s * g, back, H), (s * g, front, H)], [(0, 1, 2, 3)], dark, smooth=False, hint=(-s, 0, 0))

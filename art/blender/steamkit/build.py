@@ -29,6 +29,7 @@ import country  # noqa: E402
 import places  # noqa: E402
 import rooms  # noqa: E402
 import lodging  # noqa: E402
+import caverns  # noqa: E402
 
 kits.PROPS.update(market.PROPS)
 
@@ -97,9 +98,11 @@ VARIANTS = [
     *[('prop', n, w, d, 1, 0, x) for n, w, d, x, _ in places.YARD],
     # the buildings one can go into, their rooms and their doors (rooms.py): last, for they wear the others' materials
     *rooms.variants(),
+    # what lies under the ground (caverns.py): a shell of rock each, with what is in it
+    *caverns.variants(),
 ]
 RECIPES = {'prop': kits.prop, 'res': kits.residence, 'shop': kits.shop, 'stall': market.stall, 'base': kits.gate_base, 'gate': kits.gatehouse, 'land': landmarks.landmark,
-           'tea': lambda spec, lod=0: (lodging.inn if spec.get('house') == 'inn' else rooms.teahouse)(spec, lod), 'room': rooms.inside, 'leaf': rooms.leaf}
+           'tea': lambda spec, lod=0: (lodging.inn if spec.get('house') == 'inn' else rooms.teahouse)(spec, lod), 'room': rooms.inside, 'leaf': rooms.leaf, 'cavern': caverns.cavern}
 
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o, do_unlink=True)
@@ -112,7 +115,7 @@ for kind, name, w, d, storeys, wealth, roof in VARIANTS:
     spec = dict({'name': name, 'w': w, 'd': d, 'storeys': storeys, 'wealth': wealth, 'roof': roof, 'seed': hash(name) & 0xffff}, **extra)
     spec['seed'] = sum(ord(c) * (i + 1) for i, c in enumerate(spec.get('base', name)))  # an open building is its closed one
     objs, tris, sockets = {}, {}, None
-    for lod in ((0,) if kind in ('prop', 'room', 'leaf') else (0, 1) if kind == 'stall' else (0, 1, 2)):
+    for lod in ((0,) if kind in ('prop', 'room', 'leaf', 'cavern') else (0, 1) if kind == 'stall' else (0, 1, 2)):
         res = RECIPES[kind](spec, lod)
         if isinstance(res, tuple):
             m, sk = res
@@ -159,7 +162,7 @@ def material_target(name):
     for pre in ('tilePan', 'tile'):
         if name.startswith(pre) and not name.startswith('tileCap'):
             return _tinted('roofTiles', name[len(pre):len(pre) + 6], 2.0)
-    if name == 'pondWater' or name == 'grassBlade':  # Unity's own: still water, and grass in the ground's colour
+    if name in ('pondWater', 'grassBlade', 'caveSky'):  # Unity's own: still water, and grass in the ground's colour
         return ('own_' + name, 1.0, None)
     if name.startswith('lanternPaper'):  # paper lit from inside: Unity makes it glow
         return ('glow_' + name[12:18], 1.0, None)
@@ -256,6 +259,15 @@ def col_box(name, lo, hi, ramp=None):
     return o
 
 
+def col_mesh(name, verts, faces):
+    """A shape to stand on as it is (Unity makes it a mesh collider by the name)."""
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    o = bpy.data.objects.new(name, me)
+    bpy.data.collections['kit'].objects.link(o)
+    return o
+
+
 # The atlas stays out of the files: Unity puts its own atlas material on every atlas face, so the export carries
 # the material's name only (an embedded copy of the 4096 sheet in each file would be dead weight).
 atlas_link = tex.outputs['Color'].links[0]
@@ -283,6 +295,8 @@ for kind, spec, objs, sockets, tris in built:
         cols = [col_box(f'COL_{i}', *c) for i, c in enumerate(sockets.pop('cols'))]
     elif kind in ('room', 'leaf'):  # a room's boxes are in kit.json; a leaf stops nobody (the doorway does)
         cols = []
+    elif kind == 'cavern':  # what is stood on is the rock itself; the boxes of what is in it are in kit.json
+        cols = [col_mesh('COL_SHELL', *spec['shell'])]
     elif spec.get('open'):
         cols = [col_box(f'COL_{i}', *c) for i, c in enumerate(rooms.structure(spec, sockets, kind))]
     elif kind == 'stall':
