@@ -40,8 +40,12 @@ namespace AscendantDao.EditorTools
         static int FW, FH;      // the 1 m field over that square, samples a side
         static bool whole;      // it owns every tile of the square
         static string Region { get { return land.id; } }
+        static bool Foothills { get { return land.id == "azureFoothills"; } }
 
         static bool Owns(int a, int b) { return whole ? a >= A0 && a <= A1 && b >= B0 && b <= B1 : land.own.Contains(new Vector2Int(a, b)); }
+
+        /// <summary>Whether a place is on this region's own ground. Past it, whatever is put down belongs to somebody else.</summary>
+        static bool Owns(Vector2 p) { return Owns(Mathf.FloorToInt(p.x / Size), Mathf.FloorToInt(p.y / Size)); }
 
         static string TileScene(int a, int b) { return Out + "Tiles/T" + a + "_" + b + ".unity"; }
         internal static string HeartScene(string id) { return Built + id + "/Heart.unity"; }
@@ -85,7 +89,7 @@ namespace AscendantDao.EditorTools
             Directory.CreateDirectory(Out + "Tiles"); Directory.CreateDirectory(SharedDir);
             AssetDatabase.Refresh();
             ReadEdges(); Field(); WriteEdges();
-            float groundBase = Mathf.Floor(lo) - 10f, groundRange = Mathf.Ceil(hi - groundBase) + 20f;
+            float groundBase = GroundBase, groundRange = Mathf.Ceil(hi - groundBase) + 20f;
             report.Add(land.title + ": " + land.own.Count + " tiles of " + Size + " m; ground " + lo.ToString("0.0") + " to " + hi.ToString("0.0") + " m (heights kept from " + groundBase + " over " + groundRange + " m)");
 
             var layers = Layers();
@@ -93,7 +97,8 @@ namespace AscendantDao.EditorTools
             AssetDatabase.CreateAsset(waterMat, Out + "Water.mat");
             LayoutAssets();
             GrassKinds();
-            Rooms();
+            Rooms(); // shared by every region: before the region's own colours
+            RegionalColours();
             var mat = new Material(Shader.Find("AscendantDao/GroundTerrain")) { name = land.title + " ground" }; mat.EnableKeyword("_TERRAIN_INSTANCED_PERPIXEL_NORMAL");
             AssetDatabase.CreateAsset(mat, Out + "Ground.mat");
 
@@ -139,7 +144,18 @@ namespace AscendantDao.EditorTools
             report.Add("Lanterns: " + lanternPapers + " hang here, at " + lanternSpots + " places DayLight can light");
             report.Add("Built in " + (System.DateTime.Now - t0).TotalSeconds.ToString("0") + " s");
             WriteReport(id);
+            WriteRoads();
             Debug.Log("[Land] built " + land.title + ", " + tiles.Count + " tiles; report in unity/out/" + id + "-report.txt");
+        }
+
+        /// <summary>Where a region's written-out ways go (unity/out), by the region's name outside the Foothills.</summary>
+        static string OutFile(string name) { return "../out/" + (Foothills ? "" : Region + "-") + name; }
+
+        /// <summary>The roads as they were laid, for the built game to walk (-savecheck walk -route): name|east,north;...</summary>
+        static void WriteRoads()
+        {
+            var c = System.Globalization.CultureInfo.InvariantCulture;
+            File.WriteAllLines(OutFile("roads.txt"), roads.ConvertAll(r => r.id + "|" + string.Join(";", r.pts.ConvertAll(p => (-p.x).ToString("0.0", c) + "," + (-p.y).ToString("0.0", c)).ToArray())).ToArray());
         }
 
         static void WriteReport(string name) { Directory.CreateDirectory("../out"); File.WriteAllLines("../out/" + name + "-report.txt", report); }
@@ -196,6 +212,15 @@ namespace AscendantDao.EditorTools
             Debug.Log("[World] joined " + lands.Count + " regions; report in unity/out/mortal-world-report.txt");
         }
 
+        /// <summary>Builds regions one after another; whatever goes wrong is written down, and the rest still go on. For unattended runs.</summary>
+        public static void BuildLands(string done, params string[] ids)
+        {
+            foreach (var id in ids)
+                try { BuildLand(id); }
+                catch (System.Exception e) { report.Add("STOPPED: " + e); WriteReport(id); Debug.LogError("[Land] " + id + " stopped: " + e); }
+            Debug.Log("[Mark] " + done);
+        }
+
         /// <summary>Every scene the world needs in a build, the always-loaded one first.</summary>
         public static List<string> Scenes()
         {
@@ -205,8 +230,9 @@ namespace AscendantDao.EditorTools
         }
 
         /// <summary>Opens the world with one region's heart in it, for a check in the editor. Gives back that region's tiles.</summary>
-        internal static List<TileStreamer.Tile> OpenWorld(string id = "azureFoothills")
+        internal static List<TileStreamer.Tile> OpenWorld(string id = null)
         {
+            id = id ?? LandCheck.Id;
             EditorSceneManager.OpenScene(WorldScene);
             EditorSceneManager.OpenScene(HeartScene(id), OpenSceneMode.Additive);
             var st = Object.FindAnyObjectByType<TileStreamer>(); int which = System.Array.FindIndex(st.lands, l => l.id == id);

@@ -53,6 +53,7 @@ namespace AscendantDao.EditorTools
                 m.SetTexture("baseColorTexture", LeafShape(src.GetTexture("baseColorTexture")));
             }
             if (model == "trees/huangshanPine") m.SetColor("baseColorFactor", new Color(0.93f, 0.97f, 0.68f)); // its painted needles are blue-green
+            if (model == "trees/willow") m.SetColor("baseColorFactor", new Color(1.3f, 1.5f, 0.85f)); // painted all in one, and too dark a brown for a willow in leaf
             EditorUtility.SetDirty(m);
             return m;
         }

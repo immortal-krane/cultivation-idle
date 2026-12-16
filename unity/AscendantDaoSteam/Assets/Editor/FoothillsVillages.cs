@@ -58,7 +58,7 @@ namespace AscendantDao.EditorTools
         /// <summary>Open ground at p: dry, off the roads and their paths, clear of buildings, walls, yards and fields.</summary>
         static bool Clear(Vector2 p, float r, Foot but = null, bool paths = true)
         {
-            if (p.x < X0 + 8 || p.y < Z0 + 8 || p.x > X0 + FW - 9 || p.y > Z0 + FH - 9) return false;
+            if (p.x < X0 + 8 || p.y < Z0 + 8 || p.x > X0 + FW - 9 || p.y > Z0 + FH - 9 || !Owns(p)) return false;
             for (int i = 0; i < 5; i++)
             {
                 var q = p + (i == 0 ? Vector2.zero : new Vector2(i < 3 ? (i * 2 - 3) * r : 0, i > 2 ? (i * 2 - 7) * r : 0)); int k = Cell(q.x, q.y);
@@ -111,7 +111,7 @@ namespace AscendantDao.EditorTools
             for (int t = 0; t < 260; t++)
             {
                 float a = Rand(rnd, 0, Mathf.PI * 2f), r = Rand(rnd, from, to), lucky = (float)rnd.NextDouble(); var p = near + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
-                if (used[Cell(p.x, p.y)] != 0 || roadAt[Cell(p.x, p.y)] > 0.2f || WaterHere(p.x, p.y)) continue;
+                if (used[Cell(p.x, p.y)] != 0 || roadAt[Cell(p.x, p.y)] > 0.2f || WaterHere(p.x, p.y) || !Owns(p)) continue;
                 Vector2 road, dir; bool by = NearRoad(p, 55f, out road, out dir);
                 var front = looks != null ? looks(p) : by ? (road - p).normalized : (near - p).normalized;
                 var f = new Foot { c = p, yaw = Mathf.Atan2(-front.y, front.x) * Mathf.Rad2Deg, w = w, d = d, height = h, roof = d * 0.35f, cat = cat, face = 1, model = model == null ? null : Drawn + model };

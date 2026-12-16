@@ -42,8 +42,12 @@ def style_of(b):
     """A bridge's row from STYLE, or one worked out for a country crossing."""
     if b['name'] in STYLE:
         return STYLE[b['name']]
-    half, kind = b['span'] / 2, COUNTRY.get(b['name'], 'timber')
+    half, kind = b['span'] / 2, COUNTRY.get(b['name'], b.get('style', 'timber'))
     lamps = () if b['width'] < 3.5 else (-half + 0.8, half - 0.8)
+    under = (b['ya'] + b['yb']) / 2 - b['water']  # how far down the water lies
+    if kind == 'stone' and under > 14 and b['span'] > 16:  # over a gorge: one great arch from rim to rim
+        r = min(half * 0.84, under * 0.9)
+        return {'kind': 'stone', 'r': r, 'arches': [0.0], 'lamps': lamps}
     if kind == 'stone':
         crown = b['rise'] - 0.9 - (b['water'] - (b['ya'] + b['yb']) / 2)  # over the water, at the middle
         r = min(4.4, max(1.7, crown + 0.5), b['span'] * 0.2)
@@ -148,7 +152,7 @@ def _stone(m, S, spec, b, st, lod, line, deep, cols):
     h, r = b['width'] / 2, st['r']
     half = b['span'] / 2
     x0, x1 = st.get('body', (-half, half))
-    n = 14 if lod == 0 else 8 if lod == 1 else 5
+    n = (14 if lod == 0 else 8 if lod == 1 else 5) + (8 if r > 8 else 0)
     arches = []
     for c in st['arches']:
         crown = min(line(c - r), line(c), line(c + r)) - 0.8

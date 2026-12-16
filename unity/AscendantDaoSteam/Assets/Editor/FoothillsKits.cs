@@ -436,6 +436,7 @@ namespace AscendantDao.EditorTools
             if (name.StartsWith("glow_")) return mmMats.TryGetValue(name, out m) ? m : GlowMaterial(name);
             if (name.StartsWith("own_")) return mmMats.TryGetValue(name, out m) ? m : OwnMaterial(name);
             if (!name.StartsWith("mm_")) return null;
+            string own; if (regional.TryGetValue(name, out own)) name = own;
             if (mmMats.TryGetValue(name, out m)) return m;
             int cut = name.LastIndexOf('_');
             if (cut <= 3) return null;

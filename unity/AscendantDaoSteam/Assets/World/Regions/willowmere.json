@@ -1,0 +1,94 @@
+{
+  "land": "willowmere",
+  "town": { "name": "Willowmere", "at": [-1840, -1232], "reach": 230, "arrive": [-1846, -1176], "facing": 180 },
+  "about": "Willowmere Plains (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a market town on an island between the Azure River and its own canals, villages on the river, the lake and the dykes, flooded rice on every side. Low country: nothing here stands much over ten metres above the lake. Read by Editor/LandBuild.cs. Positions are metres east and north of Cloudrest's plaza; heights in metres.",
+  "edgeKeep": 96,
+  "hills": { "ridge": 3, "from": 7, "full": 60, "scale": 210 },
+  "erosion": { "drops": 120000, "steps": 60, "erode": 0.16, "deposit": 0.3, "capacity": 3, "inertia": 0.06, "evaporate": 0.015, "gravity": 4, "maxCut": 1.6, "maxFill": 1.2 },
+  "grain": { "broad": 0.9, "fine": 0.18, "rock": 1.5 },
+  "sites": [
+    { "id": "willowmereTown", "name": "Willowmere", "kind": "merchant", "at": [-1840, -1232], "radius": 170, "height": 7, "ease": 120, "why": "the island: two metres over the canals, so every quay is a short stair down to the water" },
+    { "id": "reedLanding", "name": "Reed Landing", "kind": "riverside", "at": [-2690, -1400], "radius": 85, "height": 2.4, "ease": 110, "why": "the fishing village on the lake shore (water at 0 m)" },
+    { "id": "paddyford", "name": "Paddyford", "kind": "farming", "at": [-1060, -1780], "radius": 85, "height": 7.5, "ease": 130, "why": "rice country, by the ford of the Blackwind River" },
+    { "id": "dykeEnd", "name": "Dyke End", "kind": "farming", "at": [-2000, -240], "radius": 70, "height": 8, "ease": 110, "why": "where the Soul Valley road comes down to the paddies" },
+    { "id": "millrace", "name": "Millrace", "kind": "riverside", "at": [-1440, -950], "radius": 70, "height": 8, "ease": 90, "why": "the mill village, where the Azure River drops seven metres onto the plain" },
+    { "id": "goosewater", "name": "Goosewater", "kind": "farming", "at": [-2050, -2050], "radius": 65, "height": 7.5, "ease": 110, "why": "goose and duck country, south of the town" }
+  ],
+  "water": { "bank": 10, "lip": 2.5, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8 },
+  "canals": [
+    { "id": "ringCanal", "half": 6.5, "level": 4.9, "points": [[-1600, -930], [-1645, -1030], [-1648, -1170], [-1660, -1290], [-1710, -1382], [-1800, -1424], [-1900, -1422], [-1985, -1367], [-2025, -1272], [-2030, -1172], [-2045, -1082], [-2100, -1020]], "why": "cut round the town to make it an island; boats come in from the river at either end" },
+    { "id": "townCanal", "half": 4, "level": 4.9, "points": [[-1648, -1202], [-1740, -1200], [-1840, -1203], [-1940, -1199], [-2028, -1202]], "why": "through the middle of the town, houses and quays along both sides" }
+  ],
+  "rivers": { "keepOut": 0.5 },
+  "roads": {
+    "kinds": { "imperial": { "width": 8, "grade": 0.083 }, "avenue": { "width": 10, "grade": 0.083 }, "street": { "width": 6, "grade": 0.125 }, "country": { "width": 4, "grade": 0.125 }, "mountain": { "width": 5, "grade": 0.167 }, "lane": { "width": 2.5, "grade": 0.2 } },
+    "list": [
+      { "id": "azure", "name": "the Azure Foothills road", "kind": "imperial", "points": [[-1280, -470], [-1560, -640], [-1846, -880], [-1846, -1070]], "why": "starts where the Foothills' Willowmere road ends" },
+      { "id": "soulValley", "name": "the Soul Valley road", "kind": "country", "points": [[-2192, 256], [-2000, -240], [-1846, -880]] },
+      { "id": "blackwindTown", "name": "the Blackwind road", "kind": "country", "points": [[-1846, -1396], [-1700, -1760], [-1200, -2304]] },
+      { "id": "blackwindFoothills", "name": "the road from Cloudrest to Blackwind Marsh", "kind": "country", "points": [[-240, -1024], [-660, -1420], [-1060, -1780], [-1200, -2304]], "why": "starts where the Foothills' Blackwind road ends, and crosses this corner of the plains" },
+      { "id": "lakeRoad", "name": "the lake road", "kind": "country", "points": [[-1990, -1262], [-2300, -1330], [-2690, -1400]] },
+      { "id": "paddyRoad", "name": "the Paddyford road", "kind": "country", "points": [[-1694, -1290], [-1400, -1560], [-1060, -1780]] },
+      { "id": "gooseRoad", "name": "the goose road", "kind": "country", "points": [[-2690, -1400], [-2400, -1800], [-2050, -2050], [-1700, -1760]] },
+      { "id": "millRoad", "name": "the mill road", "kind": "country", "points": [[-1694, -1150], [-1440, -950], [-1180, -1180], [-660, -1420]] }
+    ]
+  },
+  "layout": {
+    "kitDistrict": { "from": [-2010, -1400], "to": [-1670, -1050], "buildings": "everywhere", "why": "the island: strung lanterns, stalls and goods" },
+    "towns": [
+      { "site": "willowmereTown", "count": 320, "streets": 0, "form": "canals", "lanes": [
+        { "name": "Bridge Street", "width": 7, "points": [[-1846, -1066], [-1838, -1140], [-1840, -1200], [-1845, -1300], [-1846, -1392]] },
+        { "name": "North Quay", "width": 4.5, "points": [[-1674, -1184], [-1760, -1184], [-1840, -1186], [-1930, -1183], [-2006, -1185]] },
+        { "name": "South Quay", "width": 4.5, "points": [[-1676, -1219], [-1760, -1217], [-1840, -1220], [-1930, -1216], [-2004, -1219]] },
+        { "name": "Weavers' Street", "width": 5, "points": [[-1688, -1262], [-1770, -1268], [-1845, -1264], [-1920, -1268], [-1996, -1262]] },
+        { "name": "Reed Street", "width": 4.5, "points": [[-1712, -1318], [-1780, -1322], [-1846, -1318], [-1910, -1322], [-1968, -1318]] },
+        { "name": "Ferrymen's Street", "width": 5, "points": [[-1684, -1120], [-1760, -1126], [-1838, -1122], [-1920, -1126], [-2012, -1120]] },
+        { "name": "Duck Lane", "width": 3.2, "points": [[-1762, -1366], [-1768, -1268], [-1762, -1217]] },
+        { "name": "Loom Lane", "width": 3.2, "points": [[-1926, -1366], [-1922, -1268], [-1928, -1216]] },
+        { "name": "Carp Lane", "width": 3.2, "points": [[-1760, -1184], [-1762, -1126], [-1756, -1072]] },
+        { "name": "Lotus Lane", "width": 3.2, "points": [[-1928, -1183], [-1922, -1126], [-1930, -1072]] }
+      ] },
+      { "site": "reedLanding", "count": 34, "streets": 3, "form": "bank" },
+      { "site": "paddyford", "count": 26, "streets": 3, "form": "cluster" },
+      { "site": "dykeEnd", "count": 18, "streets": 2, "form": "line" },
+      { "site": "millrace", "count": 20, "streets": 3, "form": "bank" },
+      { "site": "goosewater", "count": 16, "streets": 3, "form": "cluster" }
+    ],
+    "countryside": 46
+  },
+  "colours": { "5a4c41": "3d434b", "4a443d": "3d434b", "3d6352": "3a4046", "9c3027": "5d4a3a", "80271f": "4a3b2f", "e6dfcd": "f1ede2" },
+  "bridges": "stone",
+  "woods": {
+    "thin": 0.075,
+    "mix": [{ "kind": "willow", "share": 3, "height": [7, 11] }, { "kind": "roundLeaf", "share": 2, "height": [7, 10.5] }, { "kind": "roundLeafTall", "share": 2, "height": [8, 12] }, { "kind": "plumBlossom", "share": 1.2, "height": [5, 7] }, { "kind": "twisted", "share": 1, "height": [7, 10] }],
+    "shore": [{ "kind": "willow", "share": 8, "height": [7.5, 12.5] }, { "kind": "plumBlossom", "share": 1.5, "height": [5, 7] }, { "kind": "roundLeaf", "share": 0.8, "height": [6, 9] }]
+  },
+  "paddies": [
+    { "at": [-1180, -1660], "reach": 120, "turn": 24 }, { "at": [-930, -1880], "reach": 95, "turn": -12 }, { "at": [-2120, -330], "reach": 110, "turn": 8 }, { "at": [-1890, -150], "reach": 85, "turn": -20 },
+    { "at": [-2180, -2010], "reach": 105, "turn": 35 }, { "at": [-1960, -2180], "reach": 85, "turn": 12 }, { "at": [-2330, -1440], "reach": 100, "turn": -8 }, { "at": [-1480, -1420], "reach": 100, "turn": 40 }, { "at": [-1700, -620], "reach": 90, "turn": 30 }
+  ],
+  "caravans": ["azure"],
+  "mines": [[-1300, -700]],
+  "places": [
+    { "id": "grandmotherWillow", "name": "Grandmother Willow", "keeps": "grandmotherWillow", "model": "willowBough", "size": [9, 9, 2], "near": [-2230, -900], "to": 150, "rise": 2, "on": "shore", "clear": 14, "path": 500, "tree": { "kind": "willow", "height": 21 } },
+    { "id": "rainStele", "name": "the Rain-Calling Stele", "keeps": "rainCallingStele", "model": "rainStele", "size": [7.4, 7.4, 6], "near": [-1560, -1960], "to": 260, "rise": 2, "on": "hill", "clear": 8, "path": 500 },
+    { "id": "riceMother", "name": "the Rice Mother", "keeps": "riceMother", "model": "riceMother", "size": [4, 4, 4], "near": [-880, -1640], "to": 220, "rise": 2, "on": "shore", "clear": 8, "path": 500 },
+    { "id": "silentWheel", "name": "the Miller's Silent Wheel", "keeps": "hpMillersWheel", "model": "silentMill", "size": [8.6, 9, 7], "near": [-1620, -800], "to": 220, "rise": 3, "on": "shore" },
+    { "id": "sunkenFerry", "name": "the sunken ferry", "keeps": "terror_willowmere", "model": "sunkenFerry", "size": [10, 5, 2], "near": [-2380, -1060], "to": 180, "rise": 2.5, "on": "shore" }
+  ],
+  "isles": [{ "id": "lakePagoda", "name": "the pagoda on the lake", "model": "lakePagoda", "size": 13, "near": [-2868, -1330], "radius": 10 }],
+  "waterside": [
+    { "models": ["stiltHouseA", "stiltHouseB", "stiltHouseA"], "near": [-2740, -1270], "to": 260, "count": 16, "apart": 13, "over": 7.5 },
+    { "models": ["waterMill"], "near": [-1900, -930], "to": 220, "count": 2, "apart": 60, "over": -2.2, "rides": 0.5 }
+  ],
+  "hunts": { "floodedPaddies": [-1300, -1700], "willowWeir": [-1640, -660] },
+  "banks": [{ "name": "the willow bank", "at": [-2230, -940] }, { "name": "the lake shore", "at": [-2720, -1480] }, { "name": "the bank below the weir", "at": [-1680, -840] }, { "name": "the ford bank", "at": [-900, -1860] }, { "name": "the reed bank", "at": [-2480, -1080] }],
+  "plots": [{ "name": "the plot by the willows", "at": [-2260, -760] }, { "name": "the plot among the paddies", "at": [-1400, -1860] }, { "name": "the plot by the lake", "at": [-2560, -1640] }],
+  "seats": [
+    { "id": "seatWillowBank", "name": "the seat on the willow bank", "at": [-2230, -900], "within": 320, "on": "shore" },
+    { "id": "seatLakeShore", "name": "the seat by the great lake", "at": [-2700, -1650], "within": 320, "on": "shore" },
+    { "id": "seatDyke", "name": "the seat on the old dyke", "at": [-1700, -1900], "within": 420, "on": "field" },
+    { "id": "seatRiverWood", "name": "the seat in the river wood", "at": [-1650, -350], "within": 420, "on": "wood" },
+    { "id": "seatPaddies", "name": "the seat above the paddies", "at": [-1180, -1560], "within": 380, "on": "field" }
+  ]
+}

@@ -50,7 +50,7 @@ namespace AscendantDao.EditorTools
                 Vector2 p;
                 if (rule.within < 3000f) { float a = Rand(rnd, 0, Mathf.PI * 2f), r = rule.within * Mathf.Sqrt((float)rnd.NextDouble()); p = rule.near + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r; }
                 else p = new Vector2(Rand(rnd, X0 + In, X0 + FW - In), Rand(rnd, Z0 + In, Z0 + FH - In));
-                if (p.x < X0 + In || p.y < Z0 + In || p.x > X0 + FW - In || p.y > Z0 + FH - In || InCity(p)) continue;
+                if (p.x < X0 + In || p.y < Z0 + In || p.x > X0 + FW - In || p.y > Z0 + FH - In || InCity(p) || !Owns(p)) continue;
                 int k = Cell(p.x, p.y); if (!float.IsNaN(waterAt[k]) || fromBuilt[k] < room + 1.5f || fromRoad[k] < room + 1f || shun[k] && kind != "fish" && look != "gather_dew_lotus" || Kept(p, room + 0.8f)) continue; // nor on the way to another, nor in its view
                 float s = rule.score(p, k); if (s > 0f && Apart(p, room, kind)) got.Add(new KeyValuePair<float, Vector2>(s + Hash01(p, 91) * 0.15f, p));
             }

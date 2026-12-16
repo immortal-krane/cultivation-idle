@@ -486,8 +486,7 @@ namespace AscendantDao.EditorTools
                 beams.RemoveAll(x => x.bridge == s.name && !x.deck);
                 foreach (var x in beams) if (x.bridge == s.name) x.drawn = false;
             }
-            string path = Path.GetFullPath(Path.Combine(Application.dataPath, "../../../art/blender/steamkit/sectspans.json")), json = "{\"spans\": [\n" + string.Join(",\n", rows.ToArray()) + "\n]}\n";
-            if (Directory.Exists(Path.GetDirectoryName(path)) && (!File.Exists(path) || File.ReadAllText(path) != json)) File.WriteAllText(path, json);
+            KitList("sectspans.json", "spans", rows);
             report.Add("  the sect's stairs and sky bridges from the kit: " + drawn + " lengths" + (plain > 0 ? ", " + plain + " still plain (run art/blender/steamkit/build.py, then build the world again)" : ""));
         }
 

@@ -129,6 +129,7 @@ namespace AscendantDao.EditorTools
             report.Add("  countryside: " + country + " of " + (int)Num(lay, "countryside", 32));
             report.Add("  in all: " + feet.Count + " footprints, " + walls.Count + " pieces of city wall and towers");
             Villages(countryFrom); // what each village and farm lives by (FoothillsVillages.cs)
+            PickFlats(); // flooded rice on level ground (LandWater.cs)
             Places(); // the altar, the caves, the camps, the ferry: the lone places between them (FoothillsPlaces.cs)
             Pads();
             HousePaths();

@@ -65,7 +65,7 @@ namespace AscendantDao.EditorTools
         static void Shun()
         {
             shun = new bool[FW * FH];
-            for (int k = 0; k < shun.Length; k++) if (used[k] != 0 || railAt[k]) shun[k] = true;
+            for (int k = 0; k < shun.Length; k++) if (used[k] != 0 || railAt[k] || !Owns(new Vector2(X0 + k % FW, Z0 + k / FW))) shun[k] = true;
             for (int k = 0; k < shun.Length; k++)
                 if (Mathf.Abs(waterAt[k] - stillLevel) < 0.02f) { int x = k % FW, z = k / FW; for (int a = -7; a <= 7; a += 2) for (int b = -7; b <= 7; b += 2) shun[Mathf.Clamp(z + b, 0, FH - 1) * FW + Mathf.Clamp(x + a, 0, FW - 1)] = true; }
             var solid = new List<Foot>(feet); solid.AddRange(walls);
@@ -81,7 +81,7 @@ namespace AscendantDao.EditorTools
             foreach (var r in roads)
             {
                 if (r.id.StartsWith("place") || from.Length > 0 && System.Array.IndexOf(from, r.id) < 0) continue;
-                foreach (var p in r.pts) { if (InCity(p)) continue; float d = Vector2.Distance(p, to); if (d >= best) continue; d += WetLine(p, to) * 8f + (Walled(p, to) ? 2000f : 0f); if (d < best && !feet.Exists(f => InFoot(f, p, 5f))) { best = d; at = p; } }
+                foreach (var p in r.pts) { if (InCity(p)) continue; float d = Vector2.Distance(p, to); if (d >= best) continue; d += WetLine(p, to) * 8f + (Walled(p, to) ? 2000f : 0f); if (d < best && !NearBridge(p, 7f) && !feet.Exists(f => InFoot(f, p, 5f))) { best = d; at = p; } }
             }
             if (at == Vector2.zero) { report.Add("    no road within " + within + " m of " + name); return; }
             Shun();
@@ -115,7 +115,7 @@ namespace AscendantDao.EditorTools
         static void Places()
         {
             places.Clear(); slabs.Clear(); placeWays.Clear(); stillLevel = float.NaN; var rnd = new System.Random(9341); report.Add("The lone places:");
-            if (land.id != "azureFoothills") { PlannedPlaces(rnd); Banks(); ClearDecks(); File.WriteAllLines("../out/place-ways.txt", placeWays); return; }
+            if (land.id != "azureFoothills") { PlannedPlaces(rnd); Banks(); ClearDecks(); File.WriteAllLines(OutFile("place-ways.txt"), placeWays); return; }
 
             CloudSteps();
             CliffStair();
@@ -159,7 +159,7 @@ namespace AscendantDao.EditorTools
             // And up the drum tower: in at the door off its passage, round the four flights, and out by the drum.
             var drum = feet.Find(o => o.model == "kit:drumTowerBase");
             if (drum != null) Walked("the drum tower's stair", System.Array.ConvertAll(new[] { V2(0, 0), V2(-2, -8.6f), V2(-4.65f, -8.65f), V2(-4.65f, -4.65f), V2(-8.75f, -4.65f), V2(-8.75f, -8.75f), V2(-4.65f, -8.75f), V2(-4.6f, -7), V2(0, -7.6f), V2(0, -4) }, p => drum.c + p));
-            File.WriteAllLines("../out/place-ways.txt", placeWays);
+            File.WriteAllLines(OutFile("place-ways.txt"), placeWays);
         }
 
         /// <summary>What lies behind each mouth: the cavern, and how far in (from the model's middle) the dark takes you and puts you out again.</summary>
@@ -322,17 +322,26 @@ namespace AscendantDao.EditorTools
             var near = U(new Vector2(-905, 1273)); var c = Vector2.zero; int n = 0;
             for (float x = -32; x <= 32; x++) for (float z = -32; z <= 32; z++) { var q = near + new Vector2(x, z); if (!WaterHere(q.x, q.y) && Surrounded(q)) { c += q; n++; } }
             if (n < 150) { report.Add("    no island on Jade Mirror Lake"); return; }
-            stillLevel = float.NaN; c /= n; float wl = float.NaN, best = float.MaxValue; Vector2 to = Vector2.up, shore = c, edge = c;
+            OverTheWater("lakePavilion", "the Jade Mirror Pavilion", "sectPavilionGreen", 6f, c / n);
+        }
+
+        /// <summary>A landing or a walk over the water already there.</summary>
+        static bool OnStage(Vector2 p, float within) { return beams.Exists(b => b.deck && Vector2.Distance(new Vector2(b.c.x, b.c.z), p) < within); }
+
+        /// <summary>A building on an island in a lake, and the stone walk of many bends that goes out to it from the nearest shore.</summary>
+        static void OverTheWater(string id, string name, string model, float size, Vector2 c)
+        {
+            stillLevel = float.NaN; float wl = float.NaN, best = float.MaxValue; Vector2 to = Vector2.up, shore = c, edge = c;
             for (int a = 0; a < 72; a++)
             {
                 var d = FwdOf(a * 5f); float out_ = 0, over = 0; while (out_ < 34f && !Standing(c.x + d.x * out_, c.y + d.y * out_)) out_ += 0.5f;
                 over = out_; while (over < 120f && Standing(c.x + d.x * over, c.y + d.y * over)) over += 0.5f;
-                var s = c + d * (over + 2f); if (over - out_ < 8f || over >= 120f || Rise(s, 3f) > 2f) continue;
+                var s = c + d * (over + 2f); if (over - out_ < 8f || over >= 120f || Rise(s, 3f) > 2f || OnStage(s, 12f)) continue;
                 float wide = over - out_ + Mathf.Abs(Hat(s.x, s.y) - Hat(c.x, c.y)) * 3f; if (wide < best) { best = wide; to = d; shore = c + d * (over + 0.8f); edge = c + d * (out_ - 0.8f); var w = c + d * (out_ + 4f); wl = waterAt[Cell(w.x, w.y)]; }
             }
             if (float.IsNaN(wl)) { report.Add("    no shore to reach the island from"); return; }
-            var foot = new Foot { c = c, yaw = Mathf.Atan2(-to.y, to.x) * Mathf.Rad2Deg, w = 6f, d = 6f, height = 3.2f, roof = 2.2f, cat = "shrine", face = 1, model = Drawn + "sectPavilionGreen" };
-            feet.Add(foot); Put("lakePavilion", "the Jade Mirror Pavilion", foot, to);
+            var foot = new Foot { c = c, yaw = Mathf.Atan2(-to.y, to.x) * Mathf.Rad2Deg, w = size, d = size, height = 3.2f, roof = 2.2f, cat = "shrine", face = 1, model = Drawn + model };
+            feet.Add(foot); Put(id, name, foot, to);
             float len = Vector2.Distance(edge, shore), y = wl + 0.55f; int bends = Mathf.Max(3, Mathf.CeilToInt(len / 8.6f)); var across = new Vector2(-to.y, to.x); var pts = new List<Vector2> { edge }; float turn = Mathf.Sqrt(Mathf.Max(0f, 100f - (len / bends) * (len / bends))) * 0.5f; // legs of ten metres, four slabs each
             for (int i = 0; i < bends; i++) { float side = i % 2 == 0 ? turn : -turn; pts.Add(edge + to * (len * (i + 0.5f) / bends) + across * side); }
             pts.Add(shore);
@@ -355,8 +364,8 @@ namespace AscendantDao.EditorTools
                 float bed = Hat(p.x, p.y) - 0.4f; beams.Add(new Beam { c = new Vector3(p.x, (bed + y - 0.2f) * 0.5f, p.y), rot = Quaternion.identity, size = new Vector3(0.9f, Mathf.Max(0.3f, y - 0.2f - bed), 0.9f), mat = "stone" });
             }
             for (int i = first; i < beams.Count; i++) beams[i].bridge = "placeWalk";
-            Pave(U(foot.c + to * 3f), U(edge), 2f, 0.7f); Open(foot.c, 6f, 0.2f); Tally("stone walks over the water");
-            var walk = new List<Vector2>(pts); walk.Insert(0, foot.c + to * 5f); walk.Add(shore + to * 3f); Walked("the lake walk", walk.ToArray());
+            Pave(U(foot.c + to * size * 0.5f), U(edge), 2f, 0.7f); Open(foot.c, size * 0.5f + 3f, 0.2f); Tally("stone walks over the water");
+            var walk = new List<Vector2>(pts); walk.Insert(0, foot.c + to * (size * 0.5f + 2f)); walk.Add(shore + to * 3f); Walked("the lake walk", walk.ToArray());
             report.Add("    a stone walk of " + bends + " bends, " + len.ToString("0") + " m, from " + (-shore.x).ToString("0") + " E, " + (-shore.y).ToString("0") + " N");
             stillLevel = wl; PathTo("lake", "the lake walk", shore + to * 3f, 1200f, 2f);
         }

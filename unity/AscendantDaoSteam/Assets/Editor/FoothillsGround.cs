@@ -171,6 +171,7 @@ namespace AscendantDao.EditorTools
             // 7. Roads, bridges, the city's streets and walls, and the temporary buildings on their pads.
             Layout(fh);
             AssignKits(hasCity ? fh["layout"]["city"] : fh["layout"]);
+            MeetGround(); // the neighbours' edges (LandPlaces.cs)
 
             lo = float.MaxValue; hi = float.MinValue;
             foreach (var y in field) { lo = Mathf.Min(lo, y); hi = Mathf.Max(hi, y); }
@@ -375,6 +376,21 @@ namespace AscendantDao.EditorTools
 
         static Vector3 MapToU(float mi, float mj) { return new Vector3(-(mi - ox) * step, 0, (mj - oy) * step); }
 
+        const float SeaLevel = 0.05f; // the world's one sea lies just under this (MortalWorld.cs), so no water may stand lower
+
+        /// <summary>Ground below the sea that no river or lake has claimed: water too, as deep as it lies, its edge a beach.</summary>
+        static void SeaWater()
+        {
+            int wet = 0;
+            for (int k = 0; k < field.Length; k++)
+            {
+                if (!float.IsNaN(waterAt[k])) continue;
+                if (field[k] < SeaLevel) { waterAt[k] = SeaLevel; field[k] = Mathf.Min(field[k], SeaLevel - 0.25f); wet++; }
+                if (field[k] < SeaLevel + 2.2f) gravelAt[k] = Mathf.Max(gravelAt[k], 0.75f * (1f - Mathf.InverseLerp(0.4f, 2.2f, field[k] - SeaLevel)));
+            }
+            if (wet > 0) report.Add("  the sea: " + (wet / 10000f).ToString("0.0") + " ha in the square");
+        }
+
         /// <summary>Rivers and lakes carved into the 1 m ground, each with its water's surface.</summary>
         static void Water(JsonValue cfg, float keep, JsonValue sitesCfg)
         {
@@ -382,7 +398,7 @@ namespace AscendantDao.EditorTools
             var wd = JsonValue.Parse(File.ReadAllText(WaterData));
             float bank = Num(cfg, "bank", 10), lip = Num(cfg, "lip", 2.5f), minDepth = Num(cfg, "minDepth", 1.2f), maxDepth = Num(cfg, "maxDepth", 3.5f), fromBank = Num(cfg, "fromBank", 0.8f);
             float xMin = X0, xMax = (A1 + 1) * Size, zMin = Z0, zMax = (B1 + 1) * Size;
-            int falls = 0; fallsAt.Clear();
+            int falls = 0; fallsAt.Clear(); canals.Clear();
 
             foreach (var rv in WithCanals(wd["rivers"].Items))
             {
@@ -479,6 +495,7 @@ namespace AscendantDao.EditorTools
                     for (int s = 1; s < n - 1; s++)
                         if (level[s - 1] - level[s + 1] < 2f) level[s] = Mathf.Max(level[s + 1], Mathf.Min(level[s - 1], (level[s - 1] + level[s] + level[s + 1]) / 3f));
                 MeetNeighbours(id, pts, level);
+                for (int s = 0; s < n; s++) level[s] = Mathf.Max(level[s], SeaLevel); // a river ends at the sea, it never goes under it
                 for (int s = 1; s < n; s++)
                 {
                     if (!InSquare(pts[s])) continue;
@@ -518,6 +535,7 @@ namespace AscendantDao.EditorTools
                 var near = new Dictionary<int, RiverHit>();
                 for (int s = 0; s < n - 1; s++)
                 {
+                    if (bankLow[s] < SeaLevel - 1.5f && bankLow[s + 1] < SeaLevel - 1.5f && level[s] <= SeaLevel + 0.5f) continue; // out in the sea or a lake at its height
                     Vector2 a = pts[s], b = pts[s + 1];
                     float reach = Mathf.Max(hw[s], hw[s + 1]) * 1.15f + bank + 40f;
                     int x0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.x, b.x) - reach - X0)), x1 = Mathf.Min(FW - 1, Mathf.CeilToInt(Mathf.Max(a.x, b.x) + reach - X0));
@@ -545,6 +563,7 @@ namespace AscendantDao.EditorTools
                         }
                 }
                 int beachCells = 0, islandCells = 0;
+                if (dug) { DigCanal(id, pts, hw, level, near); continue; }
                 foreach (var kv in near)
                 {
                     int k = kv.Key; var h = kv.Value;
@@ -634,7 +653,7 @@ namespace AscendantDao.EditorTools
                 shore.Sort();
                 float was = level;
                 // A lake on a slope sits on a shelf at the middle of its shore: cut into the ground above, built up below.
-                level = Mathf.Min(level, shore[shore.Count / 2] - 0.5f);
+                level = Mathf.Max(SeaLevel, Mathf.Min(level, shore[shore.Count / 2] - 0.5f));
                 const float wide = 70f; // the farthest a shore may reach back, out of a deep basin
                 int x0 = Mathf.Max(0, (int)(bx0 - wide - X0)), x1 = Mathf.Min(FW - 1, (int)(bx1 + wide - X0) + 1);
                 int z0 = Mathf.Max(0, (int)(bz0 - wide - Z0)), z1 = Mathf.Min(FH - 1, (int)(bz1 + wide - Z0) + 1);
@@ -692,6 +711,7 @@ namespace AscendantDao.EditorTools
                     }
                 if (cells > 0) report.Add("  lake " + lk["id"].AsString() + ": water at " + level.ToString("0.0") + " m (rough world " + was.ToString("0.0") + " m), " + (cells / 10000f).ToString("0.00") + " ha in the square" + (sill > 0 ? ", its outlet over a sill of rock" : ""));
             }
+            SeaWater();
             report.Add("Falls of more than 3 m in the square: " + falls);
         }
 

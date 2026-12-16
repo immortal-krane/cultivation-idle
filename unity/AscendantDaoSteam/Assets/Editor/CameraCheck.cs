@@ -17,7 +17,7 @@ namespace AscendantDao.EditorTools
         public static void Run()
         {
             var tiles = FoothillsBuilder.OpenWorld();
-            foreach (var q in tiles) if (q.a >= -2 && q.a <= 1 && q.b >= -2 && q.b <= 1) EditorSceneManager.OpenScene(q.scene, OpenSceneMode.Additive);
+            foreach (var q in tiles) if (LandCheck.InTown(q, 2)) EditorSceneManager.OpenScene(q.scene, OpenSceneMode.Additive);
             int shapes = 0;
             foreach (var f in Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Exclude))
             {
@@ -34,7 +34,7 @@ namespace AscendantDao.EditorTools
             var crowd = Object.FindAnyObjectByType<Crowd>();
             var spots = new List<Vector3>(); var had = new HashSet<Vector2Int>();
             // Every place somebody walks, once for each square metre and a half, so two builds are asked the same question.
-            foreach (var p in crowd.people) if (p.act <= Crowd.Act.Play) foreach (var q in p.path) if (Mathf.Abs(q.x) < 135 && Mathf.Abs(q.z) < 115 && had.Add(new Vector2Int(Mathf.FloorToInt(q.x / 1.5f), Mathf.FloorToInt(q.z / 1.5f)))) spots.Add(q);
+            foreach (var p in crowd.people) if (p.act <= Crowd.Act.Play) foreach (var q in p.path) if (LandCheck.AmongHouses(q) && had.Add(new Vector2Int(Mathf.FloorToInt(q.x / 1.5f), Mathf.FloorToInt(q.z / 1.5f)))) spots.Add(q);
             Physics.queriesHitBackfaces = true;
             int looks = 0, oldBad = 0, newBad = 0, tight = 0, used = 0; float sum = 0; var worst = new List<string>(); var blame = new Dictionary<string, int>();
             foreach (var s in spots)
@@ -65,7 +65,7 @@ namespace AscendantDao.EditorTools
             Physics.queriesHitBackfaces = false;
             var line = "Camera: " + used + " places, " + looks + " looks, " + shapes + " shapes. Blocked before " + oldBad + " (" + (100f * oldBad / looks).ToString("0.0") + "%), now " + newBad + " (" + (100f * newBad / looks).ToString("0.0") + "%). Nearer than 1.2 m " + (100f * tight / looks).ToString("0.0") + "%, on average " + (sum / looks).ToString("0.0") + " m back of 5.5.";
             var most = new List<string>(); foreach (var kv in blame) most.Add(kv.Value.ToString("000") + " " + kv.Key); most.Sort(); most.Reverse();
-            System.IO.File.WriteAllText("../out/camera-check.txt", line + "\n" + string.Join("\n", most.ToArray()) + "\n\n" + string.Join("\n", worst.ToArray()) + "\n");
+            System.IO.File.WriteAllText(LandCheck.Out("camera-check.txt"), line + "\n" + string.Join("\n", most.ToArray()) + "\n\n" + string.Join("\n", worst.ToArray()) + "\n");
             Debug.Log("[CameraCheck] " + line);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
         }

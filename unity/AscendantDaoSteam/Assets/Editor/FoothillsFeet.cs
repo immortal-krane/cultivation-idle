@@ -100,7 +100,7 @@ namespace AscendantDao.EditorTools
         static void SetFeet(Crowd crowd)
         {
             var t0 = System.DateTime.Now; lifted = steered = 0; unsettled = new List<string>(); var open = new List<UnityEngine.SceneManagement.Scene>();
-            for (int b = B0; b <= B1; b++) for (int a = A0; a <= A1; a++) open.Add(EditorSceneManager.OpenScene(TileScene(a, b), OpenSceneMode.Additive));
+            for (int b = B0; b <= B1; b++) for (int a = A0; a <= A1; a++) if (Owns(a, b)) open.Add(EditorSceneManager.OpenScene(TileScene(a, b), OpenSceneMode.Additive));
             Physics.SyncTransforms(); double opened = (System.DateTime.Now - t0).TotalSeconds;
             var lost = new List<int>();
             for (int i = 0; i < crowd.people.Length; i++)

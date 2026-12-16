@@ -499,6 +499,16 @@ Checks: `AscendantDao.exe -savecheck weather [-shots] [-only <kind>]`. To look a
 - What regions share (townspeople, rooms, sky) is in `Built/Common` and is changed in place, so a region built earlier still points at it.
 - In play, `TileStreamer` brings tiles in round the cultivator and a region's heart from 1,150 m away; `Land.Now` is the region stood in.
 - Borders: within 96 m of one the ground keeps the rough world's shape, so two regions built apart meet. Roads start at the point where the neighbour's plan ends them. Each build writes down how high its rivers stand where they cross (`edges.json`), and the next region brings its water to that height.
+  A region built after its neighbour also takes the neighbour's exact ground along the shared edge, eased over 22 m, and puts nothing on ground it doesn't own.
+
+A region's plan (`willowmere.json` is the fullest) can set, beside its sites, roads and towns: the roofs' and walls' `colours`, the style of its `bridges`, the trees of its `woods` and shores, `canals` with stone quays, flooded `paddies`, special `places` with their own models and trees, `isles`, buildings at the `waterside`, `mines`, `caravans`, and where its `hunts`, `banks`, `plots` and `seats` go. A town's `lanes` can be drawn street by street.
+
+### Willowmere Plains (150 tiles, the first region with a neighbour)
+
+- A market town of grey roofs and white walls on an island between the river and its canals, five villages, rice under water, a pagoda out on the lake with a crooked walk to it, houses on stilts, mills with turning wheels, and its landmarks: Grandmother Willow, the Rain-Calling Stele, the Rice Mother, the Silent Wheel, the sunken ferry (`willow.py`).
+- `LandCheck.All("<id>", "<mark>")` runs the village, way, place and camera checks on one region; `LandCheck.Borders()` measures every shared tile edge. In the built game `-savecheck sites` tours every region's kept places and `-savecheck road -route <file>` walks a road both ways.
+
+Check (2026-12-16): 10 shared edges, the worst step 0.2 cm (it was 70). 132 kept places of 132 in the built game. The road over the border, 268 m each way: never stuck, never waited for ground, every frame at 60 a second. 116 ways to Willowmere's lone places, all walkable. Known: a thin broken line shows on the ground where two regions' tiles meet; closed in the next build.
 - A plan needs `land`, `town`, `sites`, `roads` and `layout`. A walled city, a sect, canals, planned streets, stone needles and lone `places` are there only if the plan has them.
 
 Check (2026-12-16): the Foothills built this way have the same heights and ground paint on all 100 tiles, the same trees and the same report as before. 72 kept places and 4 caverns pass in the built game. Median frame 2.5 ms (RX 9060 XT, 1600x900, High), slowest tile load 0.54 s. A short speed run: `-bench foothills -brief`.

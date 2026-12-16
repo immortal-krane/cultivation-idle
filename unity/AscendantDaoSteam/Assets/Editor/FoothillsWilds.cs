@@ -28,7 +28,8 @@ namespace AscendantDao.EditorTools
             new WildKind("nature/rock3", 60, 900, 0.5f, true), new WildKind("nature/mossyBoulder", 35, 900, 0.5f, true),
             new WildKind("nature/rock1", 40, 130, 0, true, true), new WildKind("nature/rock2", 40, 130, 0, true, true),
             new WildKind("nature/bushGreen", 34, 140, 0, false, true), new WildKind("nature/bushWild", 34, 140, 0, false, true), new WildKind("nature/fern", 26, 75, 0, false, true), new WildKind("nature/plant", 26, 75, 0, false, true),
-            new WildKind("nature/flowers", 28, 90, 0, false, true), new WildKind("nature/flowersTall", 28, 90, 0, false, true), new WildKind("nature/reedClump", 20, 150, 0, false, true), new WildKind("nature/lotusPatch", 24, 150, 0, false, true)
+            new WildKind("nature/flowers", 28, 90, 0, false, true), new WildKind("nature/flowersTall", 28, 90, 0, false, true), new WildKind("nature/reedClump", 20, 150, 0, false, true), new WildKind("nature/lotusPatch", 24, 150, 0, false, true),
+            new WildKind("trees/willow", 62, 9000, 0.06f), new WildKind("trees/plumBlossom", 62, 9000, 0.06f), new WildKind("trees/redTwisted", 60, 9000, 0.07f)
         };
         const float Grove = 0.77f; // where bamboo takes over
         const int WildRing = 896; // metres of wood past the square, so its edge is not a line
@@ -41,7 +42,7 @@ namespace AscendantDao.EditorTools
 
         static int WK(string model) { for (int i = 0; i < wildKinds.Length; i++) if (wildKinds[i].model.EndsWith("/" + model)) return i; throw new System.Exception("no wild kind " + model); }
 
-        static void ForgetWilds() { wilds.Clear(); spires.Clear(); wildViews.Clear(); wildBy = null; woodAt = null; }
+        static void ForgetWilds() { Mixes(); wilds.Clear(); spires.Clear(); wildViews.Clear(); wildBy = null; woodAt = null; }
 
         /// <summary>A trunk, a stone or a needle of the wild land within `r` of here (up to about a metre).</summary>
         static bool ByWild(Vector2 p, float r)
@@ -85,6 +86,7 @@ namespace AscendantDao.EditorTools
             float e = -p.x, n = -p.y, v = Perlin(p, 230f, 31f) * 0.62f + Perlin(p, 74f, 57f) * 0.38f;
             v += 0.16f * Step01(-250f, -700f, e) * Step01(250f, 600f, n); // the Soul Valley side
             v += 0.06f * Step01(150f, 700f, n) - 0.04f * Step01(-250f, -600f, n) * Step01(600f, 250f, Mathf.Abs(e));
+            v -= woodThin;
             return Step01(0.44f, 0.56f, v);
         }
 
@@ -99,6 +101,7 @@ namespace AscendantDao.EditorTools
 
         static int TreeFor(Vector2 p, float y, System.Random rnd, out float height)
         {
+            if (woodMix.Count > 0) return FromMix(woodMix, p, rnd, out height);
             float e = -p.x, n = -p.y; double r = rnd.NextDouble();
             float pine = Perlin(p, 120f, 77f) + 0.3f * Step01(45f, 100f, y) + 0.25f * Step01(-350f, -700f, e) * Step01(250f, 550f, n) + 0.06f * Step01(0f, 400f, n);
             if (y > 115f && r < 0.45) { height = Rand(rnd, 6f, 10f); return WK("huangshanPine"); }
@@ -157,10 +160,10 @@ namespace AscendantDao.EditorTools
                 {
                     var p = new Vector2(x + Rand(rnd, 0, T * 0.8f), z + Rand(rnd, 0, T * 0.8f)); double r = rnd.NextDouble(); if (p.x > x1 || p.y > z1) continue;
                     int k = Cell(p.x, p.y); if (road[k] < 2.6f || built[k] < 3.6f || water[k] < 2f || city(p)) continue;
-                    float w = woodAt[k]; if (r > Mathf.Max(w * 0.8f, built[k] > 9f ? 0.016f : 0.005f)) continue;
+                    float w = woodAt[k]; if (r > Mathf.Max(w * 0.8f, built[k] > 9f ? 0.016f : 0.005f, shoreMix.Count > 0 && water[k] < 12f && built[k] > 6f ? 0.13f : 0f)) continue;
                     float s = SlopeAt(p), y = Hat(p.x, p.y); if (s > 0.92f || ByWild(p, 0.8f) || Kept(p)) continue;
                     if (y < 95f && Perlin(p, 62f, 203f) > Grove) continue; // a bamboo grove
-                    int kind = TreeFor(p, y, rnd, out hgt);
+                    int kind = shoreMix.Count > 0 && water[k] < 34f && rnd.NextDouble() < 0.8 ? FromMix(shoreMix, p, rnd, out hgt) : TreeFor(p, y, rnd, out hgt);
                     if (y < 80f && Perlin(p, 48f, 411f) > (water[k] < 60f ? 0.6f : 0.73f) && rnd.NextDouble() < 0.7) { kind = WK("blossom"); hgt = Rand(rnd, 5f, 7.5f); }
                     if (w < 0.15f && y < 70f && rnd.NextDouble() < 0.12) { kind = WK("banyan"); hgt = Rand(rnd, 8f, 11f); }
                     AddTree(kind, p, y - 0.1f - 0.25f * s, hgt * (w > 0.15f && w < 0.5f ? 0.8f : 1f), rnd); trees++;

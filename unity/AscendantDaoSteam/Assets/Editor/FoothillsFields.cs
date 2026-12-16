@@ -176,7 +176,7 @@ namespace AscendantDao.EditorTools
         /// <summary>After the pads are levelled: the mine's floor, the terraces, and trodden earth round the country houses.</summary>
         static void VillageGround()
         {
-            CarveTerraces();
+            CarveTerraces(); CarveFlats();
             if (mineFoot != null)
             {
                 var f = mineFoot; var o = Ax(f.yaw) * f.face; var s = new Vector2(-o.y, o.x); float y = 0; for (int i = -1; i <= 1; i++) { var p = f.c + o * 4.5f + s * i * 2f; y += Hat(p.x, p.y) / 3f; }
@@ -260,6 +260,7 @@ namespace AscendantDao.EditorTools
             for (int i = 0; i < fields.Count; i++) if (InTile(fields[i].c, a, b) && fields[i].crop != "orchard") GrowField(under("Field " + i + " " + fields[i].crop), fields[i], i);
             for (int i = 0; i < rails.Count; i++) if (InTile(rails[i].Middle, a, b)) FenceMesh(under("Fence " + i), rails[i], i);
             foreach (var t in terraces) Paddies(under, t, a, b);
+            FlatTile(under, a, b);
         }
 
         /// <summary>A field: ridges of earth with the crop in rows on them; far off, a strip of colour to each row.</summary>

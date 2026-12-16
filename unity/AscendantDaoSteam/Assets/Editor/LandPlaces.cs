@@ -4,6 +4,9 @@
 //   "places"   landmarks and other things out in the country: { id, name, model, size [width, depth, height], near [east,
 //              north], from, to, rise, on, clear, path, wide, keeps, tree }. `on` is "hill", "shore" or "level"; `keeps` is the
 //              website's landmark, hidden place or lair that it is; `tree` grows a tree there instead of setting a model.
+//   "waterside" what stands at the water's edge with its front to the land: { models, near, to, count, apart, over, rides }:
+//              `over` is how far its middle is out from the shore, `rides` how high its foot is over the water
+//   "isles"    { id, name, model, size, near, radius }: an island made in a lake, a building on it and a stone walk out to it
 //   "seats"    quiet places to sit: { id, name, at, within, on }, where `on` is "shore", "hill", "wood" or "field"
 //   "hunts"    the website's hunting grounds, by id; "banks" and "plots" { name, at }; "mines" where the ore is thickest
 //
@@ -13,6 +16,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using AscendantDao.Crossplay;
+using UnityEditor;
 using UnityEngine;
 
 namespace AscendantDao.EditorTools
@@ -29,7 +33,7 @@ namespace AscendantDao.EditorTools
 
         static void PlannedPlaces(System.Random rnd)
         {
-            var list = land.plan["places"]; if (list == null) return;
+            Isles(); Waterside(rnd); var list = land.plan["places"]; if (list == null) return;
             foreach (var j in list.Items)
             {
                 string id = j["id"].AsString(), name = j["name"].AsString(), on = j["on"] != null ? j["on"].AsString() : "level";
@@ -47,6 +51,65 @@ namespace AscendantDao.EditorTools
                 if (j["clear"] != null) Open(pl.c, big * 0.5f + Num(j, "clear", 6), 0.2f);
                 float out_ = d * 0.5f + 2.5f; if (on == "shore") out_ = -out_; // one comes to the waterside from the land
                 if (j["path"] != null) PathTo(id, name, pl.c + pl.front * out_, Num(j, "path", 400), Num(j, "wide", 1.8f));
+            }
+        }
+
+        static void Isles()
+        {
+            var list = land.plan["isles"]; if (list == null) return;
+            foreach (var j in list.Items)
+            {
+                var c = U(EN(j["near"])); float r = Num(j, "radius", 9), wl = waterAt[Cell(c.x, c.y)]; if (float.IsNaN(wl)) { report.Add("    no water for an island at " + j["name"].AsString()); continue; }
+                for (float x = -r - 9f; x <= r + 9f; x++)
+                    for (float z = -r - 9f; z <= r + 9f; z++)
+                    {
+                        var p = c + new Vector2(x, z); float d = new Vector2(x, z).magnitude + (Mathf.PerlinNoise(p.x / 6f, p.y / 6f) - 0.5f) * 2.4f; if (d > r + 9f) continue;
+                        int k = Cell(p.x, p.y); field[k] = Mathf.Lerp(wl + 0.9f, field[k], Mathf.SmoothStep(0, 1, (d - r) / 9f)); if (field[k] > wl + 0.02f) waterAt[k] = float.NaN;
+                    }
+                OverTheWater(j["id"].AsString(), j["name"].AsString(), j["model"].AsString(), Num(j, "size", 8), c);
+            }
+        }
+
+        static void Waterside(System.Random rnd)
+        {
+            var list = land.plan["waterside"]; if (list == null) return;
+            if (kitVars == null) { var log = new List<string>(); KitStreet.CopyKit(log); kitVars = KitStreet.LoadVariants(log); }
+            foreach (var j in list.Items)
+            {
+                var models = j["models"].Items; var near = U(EN(j["near"])); float to = Num(j, "to", 120), over = Num(j, "over", 7), rides = Num(j, "rides", 0), apart = Num(j, "apart", 12); int count = (int)Num(j, "count", 1); var mine = new List<Foot>();
+                for (int t = 0; t < 6000 && mine.Count < count; t++)
+                {
+                    var p = near + FwdOf(Rand(rnd, 0, 360)) * Mathf.Sqrt((float)rnd.NextDouble()) * to; if (WaterHere(p.x, p.y)) continue;
+                    var o = ToWater(p, 30f); float s = 0; while (s < 30f && !WaterHere(p.x + o.x * s, p.y + o.y * s)) s += 0.5f; if (s >= 30f) continue;
+                    var edge = p + o * s; var kv = kitVars.Find(v => v.name == models[mine.Count % models.Count].AsString()); if (kv == null) { report.Add("    no model for the waterside"); return; }
+                    var f = new Foot { c = edge + o * over, yaw = Mathf.Atan2(o.y, -o.x) * Mathf.Rad2Deg, w = kv.w, d = kv.d, height = 4f, roof = 2f, cat = "shrine", face = 1, fixedY = true, model = Drawn + kv.name };
+                    float wl = waterAt[Cell(edge.x + o.x, edge.y + o.y)]; if (float.IsNaN(wl)) continue; f.y = wl + rides;
+                    if (mine.Exists(m => Vector2.Distance(m.c, f.c) < apart) || places.Exists(q => Vector2.Distance(q.c, f.c) < q.r + 30f) || feet.Exists(q => Overlap(f, q, 2f)) || OnStage(f.c, 12f) || boatAt.Exists(b => Vector2.Distance(b.Key, f.c) < 9f) || NearBridge(f.c, 14f)) continue;
+                    // Water under all of it that should have water, ground in front to come up from.
+                    bool good = true; var side = new Vector2(-o.y, o.x);
+                    for (float a = -0.5f; a <= 0.5f && good; a += 0.25f)
+                    {
+                        for (float b = 1.5f; b <= over + f.d * 0.5f && good; b += 1f) { var q = edge + o * b + side * a * f.w; good = WaterHere(q.x, q.y) && Mathf.Abs(waterAt[Cell(q.x, q.y)] - wl) < 0.3f; }
+                        for (float b = 2f; b <= Mathf.Max(5f, f.d * 0.5f - over + 3f) && good; b += 1f) { var q = edge - o * b + side * a * Mathf.Min(f.w, 5f); int k = Cell(q.x, q.y); good = !WaterHere(q.x, q.y) && roadAt[k] < 0.1f && Mathf.Abs(field[k] - f.y) < 1.5f; }
+                    }
+                    if (!good) continue;
+                    feet.Add(f); mine.Add(f);
+                }
+                report.Add("  at the waterside: " + mine.Count + " of " + count + " (" + models[0].AsString() + ")" + (mine.Count > 0 ? ", the first at " + (-mine[0].c.x).ToString("0") + " E, " + (-mine[0].c.y).ToString("0") + " N" : ""));
+            }
+        }
+
+        /// <summary>The mills' wheels, hung on their axles (art/blender/steamkit/willow.py) and turning; the silent one has no water to turn it, and turns.</summary>
+        static void WheelTile(int a, int b)
+        {
+            GameObject root = null; var wheel = kitVars.Find(v => v.name == "millWheel"); if (wheel == null) return;
+            foreach (var f in feet)
+            {
+                if (f.model == null || !f.model.EndsWith("Mill") || !InTile(f.c, a, b)) continue; bool silent = f.model.EndsWith("silentMill");
+                if (root == null) root = new GameObject("Mill wheels"); var front = FrontOf(f); var at = f.c - front * 3.2f;
+                var go = KitStreet.Place(root.transform, wheel, kitMat, new Vector3(at.x, f.y + (silent ? 2f : 1f), at.y), YawOfDir(front), false);
+                foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
+                var turn = go.AddComponent<AscendantDao.Game.Turning>(); turn.degreesASecond = silent ? 6f : 16f;
             }
         }
 
@@ -128,7 +191,7 @@ namespace AscendantDao.EditorTools
             foreach (var j in list.Items)
             {
                 var pts = new List<Vector2>(); foreach (var p in j["points"].Items) pts.Add(U(EN(p)));
-                roads.Add(new Road { id = site["id"].AsString() + "Street" + n++, name = j["name"].AsString(), kind = "street", width = Num(j, "width", 5), grade = 0.125f, pts = pts });
+                roads.Add(new Road { id = "cityTown" + n++, name = j["name"].AsString(), kind = "street", width = Num(j, "width", 5), grade = 0.125f, pts = pts });
             }
         }
 
@@ -153,7 +216,63 @@ namespace AscendantDao.EditorTools
         static void WriteEdges()
         {
             var c = CultureInfo.InvariantCulture;
-            File.WriteAllText(EdgeFile(land.id), "{\"rivers\":[" + string.Join(",", crossings.ConvertAll(k => "{\"id\":\"" + k.river + "\",\"at\":[" + k.at.x.ToString("0.0", c) + "," + k.at.y.ToString("0.0", c) + "],\"level\":" + k.level.ToString("0.000", c) + "}").ToArray()) + "]}");
+            File.WriteAllText(EdgeFile(land.id), "{\"base\":" + GroundBase.ToString("0.0", c) + ",\"rivers\":[" + string.Join(",", crossings.ConvertAll(k => "{\"id\":\"" + k.river + "\",\"at\":[" + k.at.x.ToString("0.0", c) + "," + k.at.y.ToString("0.0", c) + "],\"level\":" + k.level.ToString("0.000", c) + "}").ToArray()) + "]}");
+        }
+
+        /// <summary>How low this region's ground can go: its terrains' heights count from here.</summary>
+        static float GroundBase { get { return Mathf.Floor(lo) - 10f; } }
+
+        /// <summary>
+        /// The ground along every edge shared with a region already built takes that region's heights exactly, and eases
+        /// back into its own over the next strides: no step or crack to see or trip on. Rivers have met already.
+        /// </summary>
+        static void MeetGround()
+        {
+            const float Reach = 22f; int edges = 0, cells = 0; float most = 0; var was = (float[])field.Clone(); var bases = new Dictionary<string, float>(); var ground = new Dictionary<Vector2Int, float[,]>();
+            foreach (var id in Lands.World.ids)
+            {
+                if (id == land.id || !File.Exists(EdgeFile(id))) continue;
+                var low = JsonValue.Parse(File.ReadAllText(EdgeFile(id)))["base"]; if (low != null) bases[id] = (float)low.Number;
+            }
+            System.Func<Vector2Int, float[,]> Theirs = t =>
+            {
+                float[,] got; if (ground.TryGetValue(t, out got)) return got;
+                foreach (var b in bases)
+                {
+                    var data = AssetDatabase.LoadAssetAtPath<TerrainData>(Built + b.Key + "/Tiles/Ground " + t.x + "_" + t.y + ".asset"); if (data == null) continue;
+                    got = data.GetHeights(0, 0, Res, Res); for (int z = 0; z < Res; z++) for (int x = 0; x < Res; x++) got[z, x] = got[z, x] * data.size.y + b.Value;
+                    break;
+                }
+                return ground[t] = got;
+            };
+            foreach (var t in land.own)
+            {
+                var near = new List<KeyValuePair<Vector2Int, float[,]>>();
+                for (int q = -1; q <= 1; q++) for (int p = -1; p <= 1; p++)
+                    {
+                        if (p == 0 && q == 0 || Owns(t.x + p, t.y + q)) continue;
+                        var h = Theirs(t + new Vector2Int(p, q)); if (h == null) continue;
+                        near.Add(new KeyValuePair<Vector2Int, float[,]>(new Vector2Int(p, q), h)); if (p == 0 || q == 0) edges++;
+                    }
+                if (near.Count == 0) continue;
+                int x0 = t.x * Size - (int)X0, z0 = t.y * Size - (int)Z0;
+                for (int z = 0; z <= Size; z++)
+                    for (int x = 0; x <= Size; x++)
+                    {
+                        float sum = 0, weight = 0, hold = 0;
+                        foreach (var n in near)
+                        {
+                            // The nearest point of this tile's edge (or its corner) that the neighbour's tile shares.
+                            int ex = n.Key.x < 0 ? 0 : n.Key.x > 0 ? Size : x, ez = n.Key.y < 0 ? 0 : n.Key.y > 0 ? Size : z; float d = Mathf.Sqrt((x - ex) * (x - ex) + (z - ez) * (z - ez)); if (d >= Reach) continue;
+                            float off = n.Value[ez - n.Key.y * Size, ex - n.Key.x * Size] - was[(z0 + ez) * FW + x0 + ex], f = 1f - Mathf.SmoothStep(0, 1, d / Reach), w = f / (d + 0.0001f);
+                            sum += off * w; weight += w; hold = Mathf.Max(hold, f);
+                        }
+                        if (weight <= 0f) continue;
+                        float by = sum / weight * hold; if (Mathf.Abs(by) < 0.002f && hold < 0.999f) continue;
+                        int k = (z0 + z) * FW + x0 + x; field[k] = was[k] + by; cells++; most = Mathf.Max(most, Mathf.Abs(by));
+                    }
+            }
+            if (edges > 0) report.Add("Borders: " + edges + " tile edges brought to their neighbours' ground, " + (cells / 10000f).ToString("0.0") + " ha moved, the most by " + (most * 100f).ToString("0") + " cm");
         }
 
         /// <summary>Brings a river to the height its neighbour left it at, over the reach next to the border; it still never runs uphill.</summary>

@@ -16,7 +16,7 @@ namespace AscendantDao.EditorTools
         public static void Run()
         {
             var report = new List<string>(); int bad = 0, all = 0;
-            foreach (var line in System.IO.File.ReadAllLines("../out/place-ways.txt"))
+            foreach (var line in System.IO.File.ReadAllLines(LandCheck.Out("place-ways.txt")))
             {
                 var halves = line.Split('|'); if (halves.Length < 2) continue; var way = new List<Vector2>();
                 foreach (var p in halves[1].Split(';')) { var n = p.Split(','); way.Add(new Vector2(float.Parse(n[0], CultureInfo.InvariantCulture), float.Parse(n[1], CultureInfo.InvariantCulture))); }
@@ -28,7 +28,7 @@ namespace AscendantDao.EditorTools
                 foreach (bool back in new[] { false, true }) { if (!back) ended = float.NaN; all++; if (back) way.Reverse(); string at = Walk(way); if (at != null) bad++; report.Add((at == null ? "ok     " : "STUCK  ") + halves[0] + (back ? ", back" : ", there") + (at == null ? "" : ": " + at)); }
             }
             report.Insert(0, "Lone places: " + all + " ways walked, " + bad + " cut short");
-            System.IO.File.WriteAllText("../out/place-check.txt", string.Join("\n", report.ToArray()) + "\n");
+            System.IO.File.WriteAllText(LandCheck.Out("place-check.txt"), string.Join("\n", report.ToArray()) + "\n");
             Debug.Log("[PlaceCheck] done: " + report[0]);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
         }

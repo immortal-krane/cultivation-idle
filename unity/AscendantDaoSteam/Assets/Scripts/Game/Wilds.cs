@@ -62,7 +62,7 @@ namespace AscendantDao.Game
 
         void OnEnable()
         {
-            preset = -1; Reach();
+            preset = -1; Reach(); LeaveNeighbours();
             if (!Application.isPlaying || data == null) return;
             using (var r = new BinaryReader(new MemoryStream(data.bytes)))
             {
@@ -71,12 +71,42 @@ namespace AscendantDao.Game
                 for (int i = 0; i < starts.Length; i++) starts[i] = r.ReadInt32();
                 for (int i = 0; i < items.Length; i++) items[i] = new Item { at = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()), height = r.ReadSingle(), yaw = r.ReadSingle(), kind = r.ReadByte() };
             }
+            if (theirs.Count > 0)
+            {
+                var mine = new List<Item>(items.Length); int from = 0;
+                for (int c = 0; c < starts.Length - 1; c++)
+                {
+                    int to = starts[c + 1]; var t = new Vector2Int(Mathf.FloorToInt((x0 + (c % cols + 0.5f) * cell) / TileSize), Mathf.FloorToInt((z0 + (c / cols + 0.5f) * cell) / TileSize));
+                    if (!theirs.Contains(t)) for (int i = from; i < to; i++) mine.Add(items[i]);
+                    from = to; starts[c + 1] = mine.Count;
+                }
+                items = mine.ToArray();
+            }
             batch = new Matrix4x4[kinds.Length][]; count = new int[kinds.Length]; maxNear = 0;
             for (int k = 0; k < kinds.Length; k++) { batch[k] = new Matrix4x4[256]; maxNear = Mathf.Max(maxNear, kinds[k].near); }
             trunks = new CapsuleCollider[48];
             for (int i = 0; i < trunks.Length; i++)
             {
                 var g = new GameObject("Trunk"); g.transform.SetParent(transform, false); trunks[i] = g.AddComponent<CapsuleCollider>(); g.SetActive(false);
+            }
+        }
+
+        const float TileSize = 256f;
+        readonly HashSet<Vector2Int> theirs = new HashSet<Vector2Int>();
+
+        /// <summary>A region's woods go on past its border for as long as nothing is built there. Where a neighbour now stands, it grows its own.</summary>
+        void LeaveNeighbours()
+        {
+            theirs.Clear();
+            var world = TileStreamer.World != null ? TileStreamer.World : FindAnyObjectByType<TileStreamer>(); var land = GetComponentInParent<Land>(true);
+            if (world == null || land == null) return;
+            foreach (var t in world.tiles) if (world.lands[t.land].id != land.id) theirs.Add(new Vector2Int(t.a, t.b));
+            foreach (var r in GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var part = r.name.Split(' '); if (part.Length != 2) continue; // "Trees a_b", "Small a_b"
+                var ab = part[1].Split('_'); int a, b;
+                if (ab.Length != 2 || !int.TryParse(ab[0], out a) || !int.TryParse(ab[1], out b) || !theirs.Contains(new Vector2Int(a, b))) continue;
+                r.gameObject.SetActive(false);
             }
         }
 

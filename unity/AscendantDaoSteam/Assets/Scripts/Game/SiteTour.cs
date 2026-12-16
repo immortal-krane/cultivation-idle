@@ -1,6 +1,7 @@
 // Stands at every kept place in the packaged game (docs/STEAM-BUILDING-KITS.md, "Kept places"):
 //
-//   AscendantDao.exe -savecheck sites -account <dir> -out <dir> [-only <part of an id>] [-shots]
+//   AscendantDao.exe -savecheck sites -account <dir> -out <dir> [-land <region>] [-only <part of an id>] [-shots]
+// Every built region in turn, or the one asked for.
 //
 // savecheck-sites.txt has a PASS or FAIL for each: firm ground where the list says one stands, dry, with room for the
 // body, and the list itself finding it again from there.
@@ -19,8 +20,26 @@ namespace AscendantDao.Game
         public IEnumerator Run(SaveKeeper k, string file)
         {
             string dir = Path.GetDirectoryName(file), only = Route.Arg("-only"); bool shots = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shots") >= 0; var said = new List<string>(); int bad = 0;
-            k.Hud.CloseAll(); k.clock.running = false; k.clock.hour = 10f; var w = k.rig.walker; var here = Sites.Here;
-            if (here == null) { File.WriteAllText(file, "1 wrong\nFAIL no kept places in this world\n"); Application.Quit(); yield break; }
+            k.Hud.CloseAll(); k.clock.running = false; k.clock.hour = 10f; var w = k.rig.walker; var world = TileStreamer.World; string asked = Route.Arg("-land");
+            foreach (var l in world.lands)
+            {
+                if (asked != null && l.id != asked) continue;
+                if (Land.Now == null || Land.Now.id != l.id)
+                {
+                    int mine = System.Array.IndexOf(world.lands, l); var t = System.Array.Find(world.tiles, q => q.land == mine); var to = new Vector3(t.a * world.size + world.size * 0.5f, 0, t.b * world.size + world.size * 0.5f); to.y = world.CoarseHeight(to.x, to.z);
+                    k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = to } }); yield return null;
+                    float late = Time.realtimeSinceStartup + 90f; while ((k.rig.Holding || Land.Of(l.id) == null) && Time.realtimeSinceStartup < late) yield return null;
+                }
+                var land = Land.Of(l.id); if (land == null || land.sites == null) { said.Add("FAIL no kept places in " + l.id); continue; }
+                yield return Round(k, land.sites, dir, only, shots, said);
+            }
+            foreach (var line in said) if (line.StartsWith("FAIL")) bad++;
+            File.WriteAllText(file, bad + " wrong of " + said.Count + "\n" + string.Join("\n", said) + "\n"); Application.Quit();
+        }
+
+        static IEnumerator Round(SaveKeeper k, Sites here, string dir, string only, bool shots, List<string> said)
+        {
+            var w = k.rig.walker;
             foreach (var s in here.sites)
             {
                 if (only != null && !s.id.Contains(only)) continue;
@@ -33,9 +52,8 @@ namespace AscendantDao.Game
                 if (off > 1.5f) fault += " moved " + N(off) + " m aside;"; if (Mathf.Abs(p.y - at.y) > 1.2f) fault += " stands " + N(p.y - at.y) + " m from the ground written down;";
                 if (here.Nearest(s.kind, s.stand, 2f) != s) fault += " another of its kind is nearer;";
                 if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "site-" + s.id + ".png")); yield return new WaitForSeconds(0.4f); }
-                if (fault != "") bad++; said.Add((fault == "" ? "PASS " : "FAIL ") + s.kind + " " + s.id + fault);
+                said.Add((fault == "" ? "PASS " : "FAIL ") + s.kind + " " + s.id + fault);
             }
-            File.WriteAllText(file, bad + " wrong of " + said.Count + "\n" + string.Join("\n", said) + "\n"); Application.Quit();
         }
     }
 }

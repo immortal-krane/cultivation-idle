@@ -19,8 +19,9 @@ namespace AscendantDao.EditorTools
         public static void Run()
         {
             var report = new List<string>(); var details = new List<string>();
-            for (int v = 0; v < Places.Length; v++) One(Names[v], new Vector2(-Places[v].x, -Places[v].y), Places[v].z, report, details);
-            System.IO.File.WriteAllText("../out/village-check.txt", string.Join("\n", report.ToArray()) + "\n\n" + string.Join("\n", details.ToArray()) + "\n");
+            if (LandCheck.Id != LandCheck.First) foreach (var s in LandCheck.Settlements()) One(s.Key, new Vector2(-s.Value.x, -s.Value.y), s.Value.z, report, details);
+            else for (int v = 0; v < Places.Length; v++) One(Names[v], new Vector2(-Places[v].x, -Places[v].y), Places[v].z, report, details);
+            System.IO.File.WriteAllText(LandCheck.Out("village-check.txt"), string.Join("\n", report.ToArray()) + "\n\n" + string.Join("\n", details.ToArray()) + "\n");
             Debug.Log("[VillageCheck] done");
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
         }

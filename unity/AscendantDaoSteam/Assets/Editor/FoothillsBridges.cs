@@ -14,6 +14,8 @@ namespace AscendantDao.EditorTools
         static readonly List<BridgePick> bridgePicks = new List<BridgePick>();
 
         static float ArchOf(float span) { return Mathf.Min(1.6f, span * 0.05f); }
+        /// <summary>A bridge's model goes by its road, and by its region outside the Foothills (two regions may both have a "lakeRoad").</summary>
+        static string BridgeName(Road r) { return Foothills ? "bridge_" + r.id : "bridge_" + Region + "_" + r.id; }
         static bool CityBridge(string road) { return road != null && (road.StartsWith("city") || road == "avenueEW" || road == "avenueNS"); }
 
         /// <summary>Records a crossing and lays its deck. A street that meets an avenue's bridge over the water climbs to it and stops at either side, so the two cross on one level.</summary>
@@ -35,12 +37,12 @@ namespace AscendantDao.EditorTools
                     var f = o.a - pa; float t = (f.x * e.y - f.y * e.x) / den, s = (f.x * d.y - f.y * d.x) / den;
                     if (t <= 0.1f || t >= 0.9f || s <= 0.1f || s >= 0.9f) continue;
                     float yc = o.Deck(s), half = (o.width * 0.5f - 0.1f) / d.magnitude;
-                    Lay(new BridgeRec { road = r.id, name = "bridge_" + r.id + "a", a = pa, b = pa + d * (t - half), ia = ia, ib = ib, width = w, ya = ya, yb = yc });
-                    Lay(new BridgeRec { road = r.id, name = "bridge_" + r.id + "b", a = pa + d * (t + half), b = pb, ia = ia, ib = ib, width = w, ya = yc, yb = yb });
+                    Lay(new BridgeRec { road = r.id, name = BridgeName(r) + "a", a = pa, b = pa + d * (t - half), ia = ia, ib = ib, width = w, ya = ya, yb = yc });
+                    Lay(new BridgeRec { road = r.id, name = BridgeName(r) + "b", a = pa + d * (t + half), b = pb, ia = ia, ib = ib, width = w, ya = yc, yb = yb });
                     report.Add("  " + r.id + " meets the bridge on " + o.road + " at (" + (-(pa + d * t).x).ToString("0") + " E, " + (-(pa + d * t).y).ToString("0") + " N), height " + yc.ToString("0.0"));
                     return 2;
                 }
-            Lay(new BridgeRec { road = r.id, name = "bridge_" + r.id, a = pa, b = pb, ia = ia, ib = ib, width = w, ya = ya, yb = yb, rise = ArchOf(Vector2.Distance(pa, pb)) });
+            Lay(new BridgeRec { road = r.id, name = BridgeName(r), a = pa, b = pb, ia = ia, ib = ib, width = w, ya = ya, yb = yb, rise = ArchOf(Vector2.Distance(pa, pb)) });
             return 1;
         }
 
@@ -87,8 +89,10 @@ namespace AscendantDao.EditorTools
         {
             bridgePicks.Clear();
             var ci = CultureInfo.InvariantCulture; var rows = new List<string>(); int plain = 0;
+            string built = land.plan["bridges"] != null ? ", \"style\": \"" + land.plan["bridges"].AsString() + "\"" : "";
             foreach (var b in bridgeLog)
             {
+                string style = b.width > 3f ? built : "";
                 float span = Vector2.Distance(b.a, b.b), bed = float.MaxValue, water = float.MinValue;
                 for (float s = 0; s <= span; s += 1f)
                 {
@@ -96,7 +100,7 @@ namespace AscendantDao.EditorTools
                     bed = Mathf.Min(bed, Hat(p.x, p.y)); if (!float.IsNaN(wy)) water = Mathf.Max(water, wy);
                 }
                 if (water == float.MinValue) water = bed;
-                rows.Add(string.Format(ci, " {{\"name\": \"{0}\", \"span\": {1:0.###}, \"width\": {2:0.###}, \"ya\": {3:0.###}, \"yb\": {4:0.###}, \"rise\": {5:0.###}, \"bed\": {6:0.#}, \"water\": {7:0.#}}}", b.name, span, b.width, b.ya, b.yb, b.rise, bed, water));
+                rows.Add(string.Format(ci, " {{\"name\": \"{0}\", \"span\": {1:0.###}, \"width\": {2:0.###}, \"ya\": {3:0.###}, \"yb\": {4:0.###}, \"rise\": {5:0.###}, \"bed\": {6:0.#}, \"water\": {7:0.#}{8}}}", b.name, span, b.width, b.ya, b.yb, b.rise, bed, water, style));
                 var v = kitVars.Find(x => x.name == b.name);
                 bool fits = v != null && Mathf.Abs(v.w - span) < 0.1f && Mathf.Abs(v.d - b.width) < 0.05f && Mathf.Abs(v.eave - (b.yb - b.ya)) < 0.06f; // a bridge's eave: how much higher its second end is
                 if (!fits) { plain++; report.Add("    " + b.name + (v == null ? ": no model" : ": its model no longer fits") + " (run art/blender/steamkit/build.py, then build the world again)"); continue; }
@@ -104,10 +108,19 @@ namespace AscendantDao.EditorTools
                 beams.RemoveAll(x => x.bridge == b.name && !x.deck);
                 foreach (var x in beams) if (x.bridge == b.name) x.drawn = false;
             }
-            string path = Path.GetFullPath(Path.Combine(Application.dataPath, "../../../art/blender/steamkit/bridges.json"));
-            string json = "{\"bridges\": [\n" + string.Join(",\n", rows.ToArray()) + "\n]}\n";
-            if (Directory.Exists(Path.GetDirectoryName(path)) && (!File.Exists(path) || File.ReadAllText(path) != json)) File.WriteAllText(path, json);
+            KitList("bridges.json", "bridges", rows);
             report.Add("  bridges from the kit: " + bridgePicks.Count + (plain > 0 ? ", " + plain + " still plain" : ""));
+        }
+
+        /// <summary>Writes this region's long pieces for the kit build, and leaves every other region's as they were.</summary>
+        static void KitList(string file, string key, List<string> rows)
+        {
+            string path = Path.GetFullPath(Path.Combine(Application.dataPath, "../../../art/blender/steamkit/" + file)); if (!Directory.Exists(Path.GetDirectoryName(path))) return;
+            var all = new List<string>(); string mine = "\"region\": \"" + Region + "\"", was = File.Exists(path) ? File.ReadAllText(path) : "";
+            foreach (var line in was.Split('\n')) { var l = line.Trim().TrimEnd(','); if (l.StartsWith("{\"name\"") && !l.Contains(mine)) all.Add(" " + l); }
+            foreach (var r in rows) all.Add(r.TrimEnd('}') + ", " + mine + "}");
+            string json = "{\"" + key + "\": [\n" + string.Join(",\n", all.ToArray()) + "\n]}\n";
+            if (was != json) File.WriteAllText(path, json);
         }
 
         static void BridgeTile(int a, int b)

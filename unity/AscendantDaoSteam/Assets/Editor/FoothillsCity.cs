@@ -1017,6 +1017,7 @@ namespace AscendantDao.EditorTools
             DressTile(a, b);
             GardenTile(a, b);
             VillageTile(a, b);
+            QuayTile(a, b); WheelTile(a, b);
             foreach (var f in walls) if (InTile(f.c, a, b) && !kitted.Contains(f)) AddFoot(pieces, solids, f);
             foreach (var f in fences)
                 if (InTile(f.c, a, b))

@@ -45,7 +45,7 @@ namespace AscendantDao.EditorTools
             fromBuilt = Away(k => used[k] != 0 || town.Contains(new Vector2(-(X0 + k % FW), -(Z0 + k / FW))));
             Shun(); HighLand();
             Known(region); Seats(rnd); Hunts(region, rnd); Gathering(region, rnd); Banks(rnd); Secrets(region, rnd); Meetings(rnd); Homesteads(rnd); Benches(); Shelters();
-            File.WriteAllLines("../out/place-ways.txt", placeWays); // what PlaceCheck walks, with the ways to these
+            File.WriteAllLines(OutFile("place-ways.txt"), placeWays); // what PlaceCheck walks, with the ways to these
             shun = null; fromRoad = fromWater = fromBuilt = null;
 
             var count = new SortedDictionary<string, int>(); foreach (var s in keptPlaces) { int n; count.TryGetValue(s.kind, out n); count[s.kind] = n + 1; }

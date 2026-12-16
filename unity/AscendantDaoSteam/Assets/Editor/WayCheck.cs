@@ -16,7 +16,7 @@ namespace AscendantDao.EditorTools
         public static void Run()
         {
             var tiles = FoothillsBuilder.OpenWorld();
-            foreach (var q in tiles) if (q.a >= -3 && q.a <= 2 && q.b >= -3 && q.b <= 2) EditorSceneManager.OpenScene(q.scene, OpenSceneMode.Additive);
+            foreach (var q in tiles) if (LandCheck.InTown(q, 3)) EditorSceneManager.OpenScene(q.scene, OpenSceneMode.Additive);
             var things = new List<MeshFilter>();
             foreach (var f in Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Exclude))
             {
@@ -68,7 +68,7 @@ namespace AscendantDao.EditorTools
                 }
             }
             var line = "Walks: " + walks + " of " + crowd.people.Length + " people past " + things.Count + " things; " + who.Count + " people's walks touch one.";
-            System.IO.File.WriteAllText("../out/way-check.txt", line + "\n" + string.Join("\n", found.ToArray()) + "\n");
+            System.IO.File.WriteAllText(LandCheck.Out("way-check.txt"), line + "\n" + string.Join("\n", found.ToArray()) + "\n");
             Debug.Log("[WayCheck] " + line);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
         }
