@@ -88,7 +88,7 @@ namespace AscendantDao.Game
                 d = Doorway.All.FirstOrDefault(o => o.use == use); if (d != null) break;
             }
             if (d == null) { said.Add("FAIL " + use + ": no such hall found in the sect"); yield break; }
-            yield return Put(d.DoorAt, 0f); yield return Until(() => d.Plan != null, 20f);
+            yield return Before(d); yield return Until(() => d.Plan != null, 20f);
             var at = d.Plan != null ? Acts.Workplace(d) : null; if (at == null) { said.Add("FAIL " + use + ": no place to work in " + d.title); yield break; }
             yield return Once(at, recipe);
         }
@@ -116,16 +116,28 @@ namespace AscendantDao.Game
             }
         }
 
+        /// <summary>Set down before a door: nobody fits in the doorway itself, and a step or a lantern may be in the way.</summary>
+        IEnumerator Before(Doorway d)
+        {
+            foreach (var out_ in new[] { 3f, 4f, 1.6f, 5.5f })
+            {
+                var p = d.DoorAt + d.transform.forward * out_; RaycastHit hit;
+                if (Physics.Raycast(p + Vector3.up * 1.5f, Vector3.down, out hit, 6f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) p.y = hit.point.y + 0.05f;
+                yield return Put(p, Quaternion.LookRotation(-d.transform.forward).eulerAngles.y);
+                var off = w.transform.position - d.DoorAt; off.y = 0f; if (off.magnitude < 12f) yield break;
+            }
+        }
+
         IEnumerator Stove()
         {
-            var d = Doorway.All.Where(o => o.kind == Doorway.Kind.Teahouse || o.kind == Doorway.Kind.Inn).OrderBy(o => (o.DoorAt - w.transform.position).sqrMagnitude).FirstOrDefault();
+            var d = Doorway.All.Where(o => o.kind == Doorway.Kind.Teahouse).OrderBy(o => (o.DoorAt - w.transform.position).sqrMagnitude).FirstOrDefault();
             foreach (var p in k.places)
             {
                 if (d != null) break; if (p.region != "azureFoothills") continue;
-                yield return Put(p.at, p.facing); d = Doorway.All.FirstOrDefault(o => o.kind == Doorway.Kind.Teahouse || o.kind == Doorway.Kind.Inn);
+                yield return Put(p.at, p.facing); d = Doorway.All.FirstOrDefault(o => o.kind == Doorway.Kind.Teahouse);
             }
-            if (d == null) { said.Add("FAIL stove: no teahouse or inn found in the Foothills"); yield break; }
-            yield return Put(d.DoorAt, 0f); yield return Until(() => d.Plan != null, 20f);
+            if (d == null) { said.Add("FAIL stove: no teahouse found in the Foothills"); yield break; }
+            yield return Before(d); yield return Until(() => d.Plan != null, 20f);
             var q = d.Plan != null ? d.Plan.places.FirstOrDefault(o => o.act == "stand" && string.IsNullOrEmpty(o.look)) : default(RoomPlan.Place);
             if (q.act == null) { said.Add("FAIL stove: no range in " + d.title); yield break; }
             var at = d.transform.TransformPoint(q.at);

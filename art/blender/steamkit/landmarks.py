@@ -355,6 +355,8 @@ def city_wall(spec, lod=0):
     w, d, rnd, dk = spec['w'], spec['d'], random.Random(spec['seed']), WALL_DECK
     if lod == 2:
         m.taper((0, 0), -SKIRT, dk, (w, d + 1.4), (w, d + 0.2), S.face, skip=('bottom',))
+        if spec.get('red'):  # a red wall stands on a pale foot, and keeps it however far off
+            m.taper((0, 0), -SKIRT, 2.1, (w, d + 2.2), (w, d + 1.15), S.base, skip=('bottom',))
         for y0, y1, h in ((-d / 2, -d / 2 + 0.45, 1.3), (d / 2 - 0.3, d / 2, 0.8)):
             m.box((-w / 2, y0, dk), (w / 2, y1, dk + h), S.face, skip=('bottom',))
         return _out(m, None, dk)
@@ -417,6 +419,8 @@ def wall_tower(spec, lod=0):
     h = w / 2
     if lod == 2:
         m.taper((0, 0), -SKIRT, dk, (w + 1.4, w + 1.4), (w, w), S.face, skip=('bottom',))
+        if spec.get('red'):  # a red wall stands on a pale foot, and keeps it however far off
+            m.taper((0, 0), -SKIRT, 2.5, (w + 2.2, w + 2.2), (w + 1.2, w + 1.2), S.base, skip=('bottom',))
         m.box((-h, -h, dk), (h, h, dk + 1.0), S.face, skip=('bottom',))
     else:
         m.taper((0, 0), -SKIRT, 2.4, (w + 2.2, w + 2.2), (w + 1.2, w + 1.2), S.base, skip=('bottom',))
@@ -465,6 +469,8 @@ def city_gate(spec, lod=0):
         cx, bw = s * (side + hw) / 2, hw - side
         if lod == 2:
             m.box((min(s * span, s * hw), -hd, -3), (max(s * span, s * hw), hd, dk), S.face, skip=('bottom',))
+            if spec.get('red'):
+                m.taper((cx, 0), -3, 2.5, (bw + 1.6, 2 * hd + 1.6), (bw + 0.9, 2 * hd + 0.9), S.base, skip=('bottom',))
             continue
         m.taper((cx, 0), -3, 2.4, (bw + 1.6, 2 * hd + 1.6), (bw + 0.9, 2 * hd + 0.9), S.base, skip=('bottom',))
         m.taper((cx, 0), 2.4, 2.6, (bw + 1.05, 2 * hd + 1.05), (bw + 0.8, 2 * hd + 0.8), S.dressed, skip=('bottom',))

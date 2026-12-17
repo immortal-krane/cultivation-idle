@@ -74,6 +74,7 @@ namespace AscendantDao.EditorTools
                     Keep(site); return site;
                 }
             }
+            if (again == 2 && kind == "hunt") { rule.reach *= 1.7f; if (rule.within < 1000f) rule.within *= 1.5f; } // a hunting ground must be somewhere: a longer way to it, or one further off
             if (again > 0) return Reserve(rnd, kind, id, name, look, room, rule, again - 1); // an unlucky draw: what one build has, the next must have too
             report.Add("  no room for " + name + " (" + id + "): " + got.Count + " places would do, " + tried.Count + " tried for a way there");
             return null;

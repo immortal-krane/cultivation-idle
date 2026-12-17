@@ -17,6 +17,7 @@ import landmarks as L
 import gathering as G
 import highland as H
 import market
+import memorial
 import redland as R
 from mire import _deck, _pads, DECK, POST
 from soul import _begin as _start
@@ -24,7 +25,7 @@ from soul import _begin as _start
 WHITE, WHITE_WORN, WHITE_DARK = '#dfe3df', '#b9c2c0', '#8e9c9e'  # limewashed stone, and how the water has left it
 SLATE = '#46565f'      # the shrine's roofs
 GHOST = '#8ff0d2'      # the lights
-BLOSSOM = ('#c3b4e0', '#dccff0', '#a592cc')
+BLOSSOM = ('#b09ad6', '#cbbbe8', '#e6dbf6')
 BARK = '#3f3a3c'
 
 
@@ -62,13 +63,17 @@ def _stone_lantern(m, at, tall, lod, lit=True):
     """A stone lantern, its foot in the water, and what burns in it."""
     x, y, z = at
     T, n, stone = Matrix.Translation((x, y, 0)), 8 if lod == 0 else 5, _worn()
-    m.lathe([(0.34, z - 1.6), (0.3, z + 0.15), (0.16, z + 0.3), (0.14, z + tall * 0.6), (0.4, z + tall * 0.66), (0.4, z + tall * 0.7), (0, z + tall * 0.7)], stone, n=n, smooth=False, M=T)
-    for k in range(4):
+    h, n = tall, 8 if lod < 2 else 4
+    m.lathe([(0.36, z - 1.6), (0.36, z - 0.05), (0.44, z + 0.02), (0.44, z + 0.14), (0.24, z + 0.26), (0.15, z + 0.34), (0.14, z + h * 0.52), (0.24, z + h * 0.58), (0.42, z + h * 0.65), (0.42, z + h * 0.69), (0, z + h * 0.69)], stone, n=n, smooth=False, M=T)
+    for k in range(4):  # the lamp's house: four little posts, and a pointed opening between each two
         a = math.pi * (k / 2 + 0.25)
-        m.box((x + 0.26 * math.cos(a) - 0.06, y + 0.26 * math.sin(a) - 0.06, z + tall * 0.7), (x + 0.26 * math.cos(a) + 0.06, y + 0.26 * math.sin(a) + 0.06, z + tall * 0.86), stone)
-    m.lathe([(0.62, z + tall * 0.85), (0.5, z + tall * 0.9), (0.14, z + tall * 0.98), (0.1, z + tall * 1.05), (0, z + tall * 1.08)], P.flat(SLATE, name='fenSlate', bands=True), n=n, smooth=False, M=T)
+        m.box((x + 0.29 * math.cos(a) - 0.06, y + 0.29 * math.sin(a) - 0.06, z + h * 0.69), (x + 0.29 * math.cos(a) + 0.06, y + 0.29 * math.sin(a) + 0.06, z + h * 0.87), stone)
+    if lod == 0:
+        m.box((x - 0.27, y - 0.27, z + h * 0.83), (x + 0.27, y + 0.27, z + h * 0.87), stone)
+    top = memorial.stone_roof(m, (x, y, z + h * 0.87), 0.1, 0.74, h * 0.15, P.flat(SLATE, name='fenSlate', bands=True), n=6, turn=30, lift=0.2, thick=0.07, lod=lod)
+    memorial.gourd(m, (x, y, top - 0.02), 0.36, stone, lod)
     if lit:
-        _light(m, (x, y, z + tall * 0.75), 0.13, lod)
+        _light(m, (x, y, z + tall * 0.745), 0.13, lod)
 
 
 # -- the shrine, and what is left round it --------------------------------------------------------------------------
@@ -283,8 +288,8 @@ def pool_of_lights(spec, lod=0):
         _bare(m, rnd, Vector((0, 0.2, 3.1)), Vector((math.cos(a), math.sin(a), 0.6)).normalized(), 2.4, 0.26, max(lod, 1), bark, 1 if lod < 2 else 0, ends)
     flower = [P.flat(c, name=f'fenBlossom{i}') for i, c in enumerate(BLOSSOM)]
     for k, p in enumerate(ends):
-        P.ball(m, tuple(p), rnd.uniform(0.9, 1.35), flower[k % 3], n=7 if lod == 0 else 5, rings=4 if lod == 0 else 3, squash=(1, 1, 0.62))
-    P.ball(m, (0, 0.2, 5.6), 1.9, flower[1], n=8 if lod == 0 else 5, rings=5 if lod == 0 else 3, squash=(1.15, 1.15, 0.6))
+        memorial.ragged(m, rnd, tuple(p), rnd.uniform(1.0, 1.45), flower, lod, 0.55, count=26)
+    memorial.ragged(m, rnd, (0, 0.2, 5.7), 2.1, flower, lod, 0.55, count=34)
     for k in range((15, 9, 5)[lod]):
         a, r = k * 2.399, 4.4 + 5.2 * ((k * 0.618) % 1)
         _light(m, (r * math.cos(a), r * math.sin(a), rnd.uniform(0.3, 3.0)), rnd.uniform(0.1, 0.24), lod)

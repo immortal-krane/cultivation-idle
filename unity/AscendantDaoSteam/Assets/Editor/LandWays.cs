@@ -113,6 +113,32 @@ namespace AscendantDao.EditorTools
             report.Add("    trees felled for the ways: " + felled);
         }
 
+        /// <summary>Nothing solid stands in a path: a crate, a rack or a wood pile set down where one passes is taken away. What a path leads to stays.</summary>
+        static void ClearWays()
+        {
+            var ways = new List<Vector2[]>(); foreach (var w in walkedWays) if (Trodden(w.Key)) ways.Add(w.Value);
+            var gone = new SortedDictionary<string, int>();
+            dress.RemoveAll(d =>
+            {
+                var p = new Vector2(d.at.x, d.at.z); float half = Mathf.Min(d.v.w, d.v.d) * 0.5f * d.scale; if (d.v.name.StartsWith("node_") || half > 2f || InCity(p)) return false;
+                if (!ways.Exists(w => Vector2.Distance(p, w[0]) > 3.5f && Vector2.Distance(p, w[w.Length - 1]) > 3.5f && OnLine(w, p, half + 0.45f))) return false;
+                int n; gone.TryGetValue(d.v.name, out n); gone[d.v.name] = n + 1; return true;
+            });
+            var said = ""; foreach (var kv in gone) said += " " + kv.Key + " " + kv.Value; report.Add("    things taken out of the ways:" + (said.Length == 0 ? " none" : said));
+        }
+
+        /// <summary>A trail that would set off from under a house sets off from beside it.</summary>
+        static void TrailHeads()
+        {
+            foreach (var r in roads)
+            {
+                if (r.kind != "trail") continue; int cut = 0;
+                while (cut < r.pts.Count - 6 && cut < 12 && feet.Exists(f => f.cat != "wall" && InFoot(f, r.pts[cut], 1.2f))) cut++;
+                if (cut == 0) continue; r.pts.RemoveRange(0, cut); if (r.prof != null && r.prof.Length > cut) { var left = new float[r.prof.Length - cut]; System.Array.Copy(r.prof, cut, left, 0, left.Length); r.prof = left; }
+                report.Add("    " + r.name + " sets off " + cut * 2 + " m on, clear of a house");
+            }
+        }
+
         static bool OnLine(Vector2[] line, Vector2 p, float within)
         {
             for (int i = 0; i + 1 < line.Length; i++) if (SegDist(p, line[i], line[i + 1]) < within) return true;

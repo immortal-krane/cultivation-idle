@@ -57,7 +57,7 @@ namespace AscendantDao.Game
 
         void Update()
         {
-            if (rig == null) { rig = keeper.rig; walker = rig.walker; ran = walker.runSpeed; hud = gameObject.AddComponent<HuntHud>(); hud.Build(rig.controls); }
+            if (rig == null) { rig = keeper.rig; walker = rig.walker; ran = walker.runSpeed; hud = gameObject.AddComponent<HuntHud>(); hud.Build(rig.controls); hud.head = keeper.Hud; }
             if (!keeper.Living || !Engine.Hunts) { waking = null; Sleep(); Hush(); return; } // an answer asked of an engine that has gone never comes
             Engine.Answer();
             var you = walker.transform.position;
@@ -312,6 +312,11 @@ namespace AscendantDao.Game
 
         internal static string Capital(string s) { return s.Length > 0 ? char.ToUpperInvariant(s[0]) + s.Substring(1) : s; }
 
-        void Hush() { if (!said) return; said = false; keeper.Hud.Say(null, null, false); }
+        void Hush()
+        {
+            if (!said) return; said = false;
+            if (Acts.Here != null && Acts.Here.Says) return; // the line is theirs now
+            keeper.Hud.Say(null, null, false);
+        }
     }
 }

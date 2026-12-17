@@ -149,7 +149,7 @@ def _curl(x, o, r, way, turns=1.3, k=16):
 
 def _face(m, at, half, mat, dark, lod, k=1.0):
     """A great stone face, looking at the sky: X runs from its crown to its chin. k: how deep its features are cut."""
-    n, rows = (64, 44) if lod == 0 else (32, 22) if lod == 1 else (16, 10)
+    n, rows = (56, 40) if lod == 0 else (32, 22) if lod == 1 else (16, 10)
 
     def hill(u, v, cu, cv, su, sv):
         return math.exp(-((u - cu) / su) ** 2 - ((v - cv) / sv) ** 2)
@@ -201,7 +201,7 @@ def fallen_god(spec, lod=0):
     m, rnd = _begin(spec, lod)
     stone, dark, gilt = P.flat(GOD, name='godStone', bands=True), P.flat(GOD_DARK, name='godDark', bands=True), P.flat(GILT, name='godGilt')
     plate = P.flat('#857f75', name='godPlate', bands=True)
-    n = (44, 22, 12)[lod]
+    n = (34, 20, 12)[lod]
 
     def breast(x, off):
         return 2.1 * math.exp(-((x + 21) / 8.5) ** 2 - ((abs(off) - 8.5) / 6.0) ** 2) - 0.8 * math.exp(-((x + 15) / 16) ** 2 - (off / 1.6) ** 2)
@@ -215,8 +215,8 @@ def fallen_god(spec, lod=0):
         st = [(x, 2.9, 1.7), (x + 4.4 * far, 3.8, 2.1), (x + 8.4 * far, 3.0, 1.75), (x + 12.4 * far, 1.9, 1.75), (x + 15.6 * far, 0.5, 1.4), (x + 17.8 * far, -0.8, 1.0)]
         fingers.append(Limb(*((a, -25.5 + o * (1 + 0.012 * (a - x)), z, r * 1.02, r, 2.2) for a, z, r in st)))
     thumb = Limb((45, -17.6, 2.2, 1.9, 2.2, 2.2), (50, -14.6, 2.3, 2.2, 2.2, 2.2), (55, -12.0, 1.6, 2.0, 1.9, 2.2), (59, -11.4, 0.8, 1.7, 1.6, 2.2), (62, -11.6, -0.8, 1.1, 1.0, 2.2))
-    _skin(m, trunk, [(x, 0) for x in _spread(-48, 44, (2.6, 6, 11)[lod])], stone, n)
-    _skin(m, arm, [(-37, -3.3)] + [(x, 0) for x in _spread(-37, 62.5, (1.9, 5, 11)[lod])], stone, n)
+    _skin(m, trunk, [(x, 0) for x in _spread(-48, 44, (3.0, 6, 11)[lod])], stone, n)
+    _skin(m, arm, [(-37, -3.3)] + [(x, 0) for x in _spread(-37, 62.5, (2.6, 5, 11)[lod])], stone, n)
     for f in fingers + [thumb]:
         a, b = f.at_[0][0], f.at_[-1][0]
         _skin(m, f, [(x, 0) for x in _spread(a, b, (1.1, 2.4, 5)[lod])] + [(b + 0.4, -0.8)], stone, (16, 10, 6)[lod])
@@ -396,15 +396,20 @@ def sword_grave(spec, lod=0):
     blade = [(-0.62, 0, -1), (0, -0.2, -1), (0.62, 0, -1), (0, 0.2, -1), (-0.74, 0, 8.6), (0, -0.24, 8.6), (0.74, 0, 8.6), (0, 0.24, 8.6)]
     m.add(blade, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], bright, smooth=False, M=M, hint=lambda c: Vector((c.x, c.y, 0)))
     gilt = G.dot(GILT)
-    m.box((-2.0, -0.42, 8.6), (2.0, 0.42, 9.2), gilt, M=M)
+    # its guard: two short wings folded down the blade, as a jian's are
+    wing = [(0, 9.2), (0.95, 9.12), (1.42, 8.75), (1.5, 8.2), (1.2, 7.85), (1.05, 8.2), (0.78, 8.42), (0, 8.1)]
     for s in (-1, 1):
-        m.lathe([(0.2, -0.5), (0.55, 0), (0.2, 0.5)], gilt, n=8, smooth=False, M=M @ Matrix.Translation((s * 2.05, 0, 8.9)))
+        v = [(s * x, y, z) for y in (-0.4, 0.4) for x, z in wing]
+        k = len(wing)
+        m.add(v, [tuple(range(k)), tuple(range(k, 2 * k)), *((i, (i + 1) % k, k + (i + 1) % k, k + i) for i in range(k - 1))], gilt, smooth=False, M=M)
     m.lathe([(0.3, 9.1), (0.36, 10.5), (0.3, 11.9)], G.dot('#4a2f26'), n=8, smooth=False, M=M)
-    m.lathe([(0.3, 11.8), (0.66, 12.2), (0.5, 12.9), (0, 13.1)], gilt, n=8, smooth=False, M=M)
+    m.lathe([(0.3, 11.8), (0.62, 12.0), (0.74, 12.3), (0.42, 12.62), (0.2, 12.7), (0, 12.75)], gilt, n=8, smooth=False, M=M)
     if lod < 2:
         for k in range(5):
             m.lathe([(0.41, 9.4 + 0.5 * k), (0.41, 9.56 + 0.5 * k)], G.dot(RED), n=8, smooth=False, M=M)
-        _torn(m, M @ Vector((-0.9, -0.4, 8.7)), 0.9, 3.4, RED, lod, 0.6)
+        for x, z0, z1, thick in ((0.95, 12.5, 11.2, 0.06), (1.05, 11.2, 10.9, 0.2), (1.1, 10.9, 8.6, 0.3)):  # the tassel from its pommel
+            a, b = M @ Vector((x - 0.5 if thick < 0.1 else x, -0.1, z0)), M @ Vector((x, -0.15, z1))
+            m.tube([(tuple(a), thick * 0.6), (tuple(b), thick)], gilt if thick == 0.2 else G.dot(RED), n=7 if lod == 0 else 4, smooth=False, cap_end=True, cap_start=True)
     cols.append(((-1.0, -0.6, 0), (1.0, 0.6, 12)))
     count = (110, 60, 26)[lod]
     for k in range(count):
@@ -655,15 +660,14 @@ def _canvas(m, at, r, wall, peak, cloths, lod, n=10, trim='#b98d3c', door=True, 
     """A round tent: panels of cloth from its wall to its peak, their hem scalloped, a way in at the front."""
     n = n if lod < 2 else 6
     o = Vector(at)
-    can = [market.cloth(c) for c in cloths]
+    can = [market.cloth(cloths[0]), market.cloth(cloths[-1])]  # the walls, and the roof
     for i in range(n):
         a0, a1 = 2 * math.pi * (i - 0.5) / n - math.pi / 2, 2 * math.pi * (i + 0.5) / n - math.pi / 2
         p = [o + Vector((q * math.cos(a), q * math.sin(a), z)) for a in (a0, a1) for q, z in ((r, 0), (r, wall), (r * 1.14, wall - 0.12), (r * 0.46, wall + (peak - wall) * 0.42), (0.12, peak))]
         way = Vector((math.cos((a0 + a1) / 2), math.sin((a0 + a1) / 2), 0))
-        mat = can[i % len(can)]
         if not (door and i == 0):
-            m.add([p[0], p[5], p[6], p[1]], [(0, 1, 2, 3)], mat, smooth=False, hint=tuple(way))
-        m.add([p[2], p[7], p[8], p[3], p[9], p[4]], [(0, 1, 2, 3), (3, 2, 4, 5)], mat, smooth=False, hint=tuple(way + Vector((0, 0, 0.6))))
+            m.add([p[0], p[5], p[6], p[1]], [(0, 1, 2, 3)], can[0], smooth=False, hint=tuple(way))
+        m.add([p[2], p[7], p[8], p[3], p[9], p[4]], [(0, 1, 2, 3), (3, 2, 4, 5)], can[1], smooth=False, hint=tuple(way + Vector((0, 0, 0.6))))
         if lod < 2:
             m.strut(tuple(p[2]), tuple(p[3] + Vector((0, 0, 0.02))), 0.06, 0.06, G.dot(trim))
             mid = (p[2] + p[7]) / 2 - Vector((0, 0, 0.42))
@@ -675,7 +679,7 @@ def _canvas(m, at, r, wall, peak, cloths, lod, n=10, trim='#b98d3c', door=True, 
         y = o.y - r * math.cos(math.pi / n) + 0.35
         m.add([(o.x - w, y, o.z), (o.x + w, y, o.z), (o.x + w, y, o.z + wall), (o.x - w, y, o.z + wall)], [(0, 1, 2, 3)], G.dot('#2b211d'), smooth=False, hint=(0, -1, 0))
         for s in (-1, 1):  # its flaps, tied back
-            m.add([(o.x + s * w, y - 0.3, o.z), (o.x + s * w * 0.55, y - 0.36, o.z + 0.1), (o.x + s * w * 0.86, y - 0.4, o.z + wall * 0.5), (o.x + s * w * 0.1, y - 0.32, o.z + wall), (o.x + s * w, y - 0.3, o.z + wall)], [(0, 1, 2, 3, 4)], can[-1], smooth=False, hint=(0, -1, 0))
+            m.add([(o.x + s * w, y - 0.3, o.z), (o.x + s * w * 0.55, y - 0.36, o.z + 0.1), (o.x + s * w * 0.86, y - 0.4, o.z + wall * 0.5), (o.x + s * w * 0.1, y - 0.32, o.z + wall), (o.x + s * w, y - 0.3, o.z + wall)], [(0, 1, 2, 3, 4)], can[0], smooth=False, hint=(0, -1, 0))
     if post:
         m.lathe([(0.07, peak - 0.3), (0.06, peak + 0.7), (0.15, peak + 0.8), (0, peak + 1.2)], G.dot(GILT), n=6, smooth=False, M=Matrix.Translation(o))
 
@@ -698,9 +702,9 @@ def camp_pavilion(spec, lod=0):
     m, rnd = _begin(spec, lod)
     cols = []
     _canvas(m, (0, 1.2, 0), 4.6, 2.7, 5.4, spec['cloths'], lod, n=14, post=False)
-    _canvas(m, (0, 1.2, 4.5), 1.9, 0.9, 3.2, (spec['cloths'][-1], spec['cloths'][0]), lod, n=10, door=False)
+    _canvas(m, (0, 1.2, 4.5), 1.9, 0.9, 3.2, spec['cloths'], lod, n=10, door=False)
     for s in (-1, 1):
-        _canvas(m, (s * 6.4, 1.8, 0), 2.3, 1.9, 3.7, spec['cloths'][::-1], lod, n=8)
+        _canvas(m, (s * 6.4, 1.8, 0), 2.3, 1.9, 3.7, spec['cloths'][:1], lod, n=8)
         cols.append(((s * 6.4 - 1.9, 0.0, 0), (s * 6.4 + 1.9, 3.6, 2.4)))
     cols += [((-3.4, -2.2, 0), (3.4, 4.6, 3.2)), ((-4.4, -0.6, 0), (4.4, 3.0, 2.8)), ((-1.6, -3.1, 0), (1.6, 5.5, 2.8))]
     if lod < 2:
@@ -817,7 +821,7 @@ BUILDINGS = [
     ('godCourt', 38.0, 38.0, {'land': 'godCourt'}),
     ('generalsMound', 26.0, 28.0, {'land': 'generalsMound'}),
     ('campTentRed', 6.4, 6.4, {'land': 'roundTent', 'cloths': ('#d8c7a3', '#a8473a')}),
-    ('campTentPlain', 6.0, 6.0, {'land': 'roundTent', 'cloths': ('#d8c7a3', '#c7b28a')}),
+    ('campTentPlain', 6.0, 6.0, {'land': 'roundTent', 'cloths': ('#d8c7a3',)}),
     ('campPavilion', 19.0, 13.0, {'land': 'campPavilion', 'cloths': ('#d8c7a3', '#9c382c')}),
     ('siegeBow', 7.0, 9.0, {'land': 'siegeBow'}),
     ('spearLine', 10.0, 3.0, {'land': 'spearLine'}),

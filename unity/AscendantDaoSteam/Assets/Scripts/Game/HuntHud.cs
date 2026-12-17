@@ -11,7 +11,9 @@ namespace AscendantDao.Game
     {
         Controls controls; CanvasScaler scaler; CanvasGroup foe, own; Text name_, kind, blow, word, hp, qi, keys; RectTransform life, vital, qiBar; Image vitalFill;
         float blowAt = -9f, wordAt = -9f, hurtAt = -9f, shown = 1f, mine = 1f, mineTo = 1f, qiTo = 1f, qiNow = 1f, nextKeys, nextKind; Quarry last; bool want;
-        const float Wide = 460f, Own = 300f;
+        const float Wide = 460f, Own = 300f, Head = -150f;
+        /// <summary>Whose words stand at the head of the screen.</summary>
+        public Hud head;
 
         public void Build(Controls c)
         {
@@ -59,6 +61,8 @@ namespace AscendantDao.Game
         {
             if (foe == null) return; float dt = Time.unscaledDeltaTime, now = Time.unscaledTime; scaler.referenceResolution = new Vector2(1920, 1080) / Settings.TextScale;
             want = fight && q != null && herd != null; foe.alpha = Mathf.MoveTowards(foe.alpha, want ? 1f : 0f, dt * 4f);
+            var plate = (RectTransform)foe.transform; float down = head != null && head.ToastFoot > 0f ? Mathf.Min(Head, -(head.ToastFoot + 62f)) : Head, stands = plate.anchoredPosition.y;
+            if (stands != down) plate.anchoredPosition = new Vector2(0, foe.alpha <= 0f ? down : Mathf.MoveTowards(stands, down, dt * 700f)); // below what is told there
             if (want)
             {
                 if (last != q) { last = q; nextKind = 0f; shown = q.part; name_.text = "<b>" + q.breed.name + "</b>"; blow.text = ""; }

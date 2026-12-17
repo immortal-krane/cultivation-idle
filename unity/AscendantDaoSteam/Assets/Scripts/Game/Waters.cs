@@ -46,7 +46,7 @@ namespace AscendantDao.Game
         public static bool TooDeep(Vector3 from, Vector3 to, float most)
         {
             if (here.Count == 0) return false;
-            float level = Over(to, out bool hot), deep = level - to.y; if (hot) return deep > -0.05f;
+            float level = Over(to, out bool hot), deep = level - to.y; if (hot) return deep > -0.05f && !(Over(from, out bool was) - from.y > -0.05f && was && deep <= Over(from, out _) - from.y + 0.002f); // whoever fell in can wade out
             return deep > most && deep > Over(from, out _) - from.y - 0.002f;
         }
     }

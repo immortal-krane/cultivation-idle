@@ -124,6 +124,7 @@ namespace AscendantDao.Game
             yield return Put(gate.at, gate.facing); yield return Until(() => h.Herd == null || h.Herd.ground.id != "lowerTerraces", 10f); Say(h.Herd == null || h.Herd.ground.id != "lowerTerraces", "the ground sleeps when they have gone");
 
             // The king in its lair, and being driven off by it.
+            yield return Put(far.stand, far.yaw); yield return Until(() => h.Herd != null && h.Herd.all.Exists(q => q.breed.king), 20f); // it comes while they are still far off, as for one who walks there
             yield return Put(lair.stand, lair.yaw); yield return Until(() => h.Herd != null && h.Herd.all.Exists(q => q.breed.king), 30f);
             var king = h.Herd != null ? h.Herd.all.Find(q => q.breed.king) : null; Say(king != null, "the king is in its lair"); yield return Shot("king");
             if (king != null)

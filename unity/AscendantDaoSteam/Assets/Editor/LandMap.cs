@@ -42,8 +42,8 @@ namespace AscendantDao.EditorTools
             for (int r = 0; r < n; r++)
             {
                 string id = regions[r]["id"].AsString(); var land = lands.Find(l => l.id == id); JsonValue plan; plans.TryGetValue(id, out plan);
-                names[r] = new MapLand { id = id, name = regions[r]["name"].AsString(), built = land != null };
-                if (land == null)
+                names[r] = new MapLand { id = id, name = regions[r]["name"].AsString(), built = !ReferenceEquals(land, null) };
+                if (ReferenceEquals(land, null)) // Unity may have let go of the asset by now, and then `land == null` is true of a land that is there
                 {
                     // Its town is on every map; the rest of it has not been told yet.
                     if (plan != null && plan["town"] != null) { var at = EN(plan["town"]["at"]); marks.Add(new MapMark { id = SaveKeeper.Arrival, region = id, title = plan["town"]["name"].AsString(), kind = MarkKind.Town, east = at.x, north = at.y }); }

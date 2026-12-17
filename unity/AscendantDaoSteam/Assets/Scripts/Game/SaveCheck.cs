@@ -219,6 +219,7 @@ namespace AscendantDao.Game
             Directory.CreateDirectory(dir);
             var file = Path.Combine(dir, "savecheck-" + (Route.Arg("-name") ?? mode) + ".txt");
             var k = FindAnyObjectByType<SaveKeeper>();
+            if (mode == "proof" && !ProofTour.Fresh()) { if (k != null) k.enabled = false; File.WriteAllText(file, "failed  it runs only on a new folder made by proof/proof-check.py\n"); Application.Quit(1); yield break; }
             if (k == null || k.Session == null) { File.WriteAllText(file, "no save keeper in this scene\n"); Application.Quit(1); yield break; }
             var w = k.rig.walker;
             float until = Time.realtimeSinceStartup + 60f;
@@ -236,6 +237,7 @@ namespace AscendantDao.Game
             if (mode == "folk") { yield return gameObject.AddComponent<FolkTour>().Run(k, file); yield break; }
             if (mode == "hunts") { yield return gameObject.AddComponent<HuntsTour>().Run(k, file); yield break; }
             if (mode == "acts") { yield return gameObject.AddComponent<ActsTour>().Run(k, file); yield break; }
+            if (mode == "proof") { yield return gameObject.AddComponent<ProofTour>().Run(k, file); yield break; }
             if (mode == "map") { yield return gameObject.AddComponent<MapTour>().Run(k, file); yield break; }
             if (mode == "sites") { yield return gameObject.AddComponent<SiteTour>().Run(k, file); yield break; }
             if (mode == "road") { yield return gameObject.AddComponent<RoadTour>().Run(k, file); yield break; }

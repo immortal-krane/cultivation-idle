@@ -124,10 +124,11 @@ Shader "AscendantDao/Water"
                 float sea = step(v.positionWS.y, 0.12); float2 stream = v.streamFog.xy * (1 - sea); float speed = length(stream), steep = 1 - saturate(normalize(v.normalWS).y); float2 along = stream / max(0.001, speed);
                 float calm = saturate(1 - far / 420), fine = saturate(1 - far / 70);
 
-                // Two drawings of the ripples, each carried down the stream and let go before it is pulled out of shape.
-                float turn = _Time.y * 0.45 + BreezeNoise(p * 0.08) * 1.0, f0 = frac(turn), f1 = frac(turn + 0.5), w1 = abs(1 - 2 * f0); float2 carried = min(speed, 3.0) * along / 0.45;
+                // Two drawings of the ripples, each carried down the stream and let go before it is pulled out of shape: where neighbouring
+                // water goes another way or at another time the drawing stretches, so it is never carried far.
+                float turn = _Time.y * 0.8 + BreezeNoise(p * 0.03) * 0.8, f0 = frac(turn), f1 = frac(turn + 0.5), w1 = abs(1 - 2 * f0); float2 carried = min(speed, 2.4) * along / 0.8;
                 float3 wave = speed > 0.05 ? lerp(Waves(p - carried * f0, t, fine), Waves(p - carried * f1 + 37.3, t, fine), w1) : Waves(p, t + _Breeze.w * 0.02, fine);
-                float rough = _Ripple * (0.75 + 0.5 * _Breeze.z + 0.5 * saturate(speed * 0.4)) * (0.25 + 0.75 * calm);
+                float rough = _Ripple * (0.75 + 0.5 * _Breeze.z + 0.25 * saturate(speed * 0.4)) * (0.25 + 0.75 * calm);
                 float2 slope = wave.yz * rough; float swell = 0;
                 if (sea > 0.5)
                 {
@@ -163,8 +164,14 @@ Shader "AscendantDao/Water"
                 float hurry = smoothstep(1.4, 4.5, speed), fall = smoothstep(0.12, 0.45, steep), white = 0;
                 if (hurry + fall > 0.01)
                 {
-                    float down = dot(p, along) - v.positionWS.y * 1.2, across = dot(p, float2(-along.y, along.x)), run = _Time.y * (1.5 + 3.5 * fall + speed * 0.5);
-                    float s = BreezeNoise(float2(across * 2.6, (down - run) * 0.55)) * 0.6 + BreezeNoise(float2(across * 6.5 + 9, (down - run * 1.25) * 1.1)) * 0.4;
+                    // Streaks: noise smeared along the stream. Never noise measured along and across it, for a hair's turn of the
+                    // stream would move such a measure by metres this far from the world's middle.
+                    float2 q = p - along * v.positionWS.y * 1.2 * fall, run = along * min(1.2 + 2.5 * fall + speed * 0.4, 4.5) / 0.8; float s0 = 0, s1 = 0;
+                    [unroll] for (int k = -2; k <= 2; k++)
+                    {
+                        float2 at = along * k * 0.42; s0 += BreezeNoise((q + at - run * f0) * 2.6); s1 += BreezeNoise((q + at - run * f1) * 2.6 + 41.7);
+                    }
+                    float s = lerp(s0, s1, w1) * 0.2; s = saturate(0.5 + (s - 0.5) * 2.1); // smeared noise is pale: its strength again
                     white = smoothstep(0.66 - 0.4 * max(hurry * 0.6, fall), 0.95 - 0.35 * fall, s) * max(hurry * 0.7, fall);
                 }
                 // Along the shore: a broken edge, and a thinner line that comes in after it.

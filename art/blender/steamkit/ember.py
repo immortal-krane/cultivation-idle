@@ -182,6 +182,17 @@ def smelter(spec, lod=0):
         cols.append(((x - 0.9, y - 0.9, -1), (x + 0.9, y + 0.9, h)))
         if lod < 2:
             m.strut((x * 0.95, y * 0.95, 3.2), (x * 0.55, y * 0.55, 4.2), 0.8, 0.8, P.flat(IRON, name='emberIron'))
+    # the still: two copper vessels on their fires, the steam of one led down a long neck into the other
+    copper, band = P.flat('#b0703a', name='emberCopper', bands=True), P.flat('#d09a3c', name='emberBrass')
+    for x, y, s in ((-7.6, -5.6, 1.0), (-4.2, -6.3, 0.68)):
+        M = Matrix.Translation((x, y, 0))
+        m.lathe([(1.75 * s, -0.6), (1.6 * s, 1.0 * s), (0, 1.0 * s)], S.dark, n=(10, 8, 6)[lod], smooth=False, M=M)
+        m.lathe([(0.9 * s, 0.95 * s), (1.6 * s, 1.7 * s), (1.7 * s, 2.5 * s), (1.25 * s, 3.4 * s), (0.55 * s, 3.9 * s), (0.42 * s, 4.6 * s), (0.62 * s, 4.9 * s), (0, 5.3 * s)], copper, n=(14, 9, 6)[lod], smooth=lod == 0, M=M)
+        if lod < 2:
+            m.lathe([(1.68 * s, 2.2 * s), (1.8 * s, 2.25 * s), (1.8 * s, 2.45 * s), (1.66 * s, 2.5 * s)], band, n=(14, 9)[lod], smooth=False, M=M)
+            m.box((x - 0.45 * s, y - 1.72 * s, 0.1), (x + 0.45 * s, y - 1.4 * s, 0.75 * s), G.lit(FIRE))
+        cols.append(((x - 1.4 * s, y - 1.4 * s, -0.6), (x + 1.4 * s, y + 1.4 * s, 3.8 * s)))
+    m.tube([((-7.6, -5.6, 4.9), 0.34), ((-6.9, -5.75, 5.5), 0.3), ((-5.6, -6.0, 4.9), 0.2), ((-4.2, -6.3, 3.3), 0.14)], copper, n=(7, 5, 3)[lod], smooth=lod == 0)
     # the shed over the hammers, and the ore heaps
     for x in (7.4, 12.0):
         for y in (-3.0, 2.4):

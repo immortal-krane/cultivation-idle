@@ -81,7 +81,7 @@ namespace AscendantDao.Game
             public GameObject go; internal Figure figure; internal ResourceRequest coming; internal float turned, talks, tryAgain; internal bool leaving; internal Renderer[] skins; internal bool unseen;
         }
 
-        sealed class Thing { public string kind, id; public Person who; public int one = -1; public string Key { get { return kind + "|" + id; } } }
+        sealed class Thing { public string kind, id; public Person who; public int one = -1; string key; public string Key { get { return key ?? (key = kind + "|" + id); } } }
 
         public SaveKeeper keeper;
         Rig rig; Walker walker; string land = ""; readonly List<Person> people = new List<Person>(); Person traveller; string due = "";
@@ -259,10 +259,10 @@ namespace AscendantDao.Game
                 best = 1f;
                 foreach (var q in sites.sites)
                 {
-                    if (q.kind != "landmark" && q.kind != "hidden" && q.kind != "lair" || Mathf.Abs(q.at.y - you.y) > 8f || Quiet(q.kind, q.id)) continue;
+                    if (q.kind != "landmark" && q.kind != "hidden" && q.kind != "lair" || Mathf.Abs(q.at.y - you.y) > 8f) continue;
                     // Before its face: the place in front of it, or close by on any side of a small one.
                     float wide = Wide(q); var front = q.stand - q.at; front.y = 0f; front = front.sqrMagnitude > 0.01f ? front.normalized : Quaternion.Euler(0, q.yaw + 180f, 0) * Vector3.forward;
-                    float d = Flat(q.at + front * (wide + 1.5f), you) / 6f; if (wide < 9f) d = Mathf.Min(d, Flat(q.at, you) / (wide + 2f)); if (d < best) { best = d; s = q; }
+                    float d = Flat(q.at + front * (wide + 1.5f), you) / 6f; if (wide < 9f) d = Mathf.Min(d, Flat(q.at, you) / (wide + 2f)); if (d < best && !Quiet(q.kind, q.id)) { best = d; s = q; }
                 }
                 if (s != null) return new Thing { kind = s.kind, id = s.id };
             }
@@ -288,8 +288,7 @@ namespace AscendantDao.Game
             string key = near.Key;
             if (Time.unscaledTime >= ask || toldOf != key && askedOf != key)
             {
-                ask = Time.unscaledTime + 0.6f; askedOf = key;
-                Engine.Beside(near.kind, near.id, v => { if (v == null) return; if (S(v, "line").Length == 0) { quiet[key] = Time.unscaledTime + 3f; if (toldOf == key) told = null; return; } told = v; toldOf = key; });
+                ask = Time.unscaledTime + 0.6f; askedOf = key; Ask(near.kind, near.id, key);
             }
             if (told == null || toldOf != key) { Hush(); return; }
             said = true;
@@ -298,7 +297,17 @@ namespace AscendantDao.Game
         }
         string askedOf = "";
 
-        static string Named(string line) { return line.StartsWith("Speak with ") ? Hunts.Capital(line.Substring(11)) : line; }
+        void Ask(string kind, string id, string key)
+        {
+            Engine.Beside(kind, id, v => { if (v == null) return; if (S(v, "line").Length == 0) { quiet[key] = Time.unscaledTime + 3f; if (toldOf == key) told = null; return; } told = v; toldOf = key; });
+        }
+
+        static string namedFrom, namedAs;
+        static string Named(string line)
+        {
+            if (line == namedFrom) return namedAs; namedFrom = line;
+            return namedAs = line.StartsWith("Speak with ", StringComparison.Ordinal) ? Hunts.Capital(line.Substring(11)) : line;
+        }
 
         void Hush()
         {

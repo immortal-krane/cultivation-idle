@@ -179,16 +179,25 @@ namespace AscendantDao.Game
         /// <summary>What to press for this action on the device last used: "E", "A", "Left mouse".</summary>
         public string Label(InputAction a)
         {
-            foreach (var b in a.bindings)
+            var all = a.bindings;
+            for (int i = 0; i < all.Count; i++)
             {
-                var p = b.effectivePath ?? "";
+                var b = all[i]; var p = b.effectivePath ?? "";
                 if (b.isComposite || b.isPartOfComposite) continue;
-                bool pad = p.StartsWith("<Gamepad>");
+                bool pad = p.StartsWith("<Gamepad>", StringComparison.Ordinal);
                 if (pad != UsingGamepad) continue;
-                if (pad) return PadName(p);
-                return InputControlPath.ToHumanReadableString(p, InputControlPath.HumanReadableStringOptions.OmitDevice).Replace("Left Button", "Left mouse").Replace("Right Button", "Right mouse").Replace("Left Shift", "Shift");
+                string name; if (!named.TryGetValue(p, out name)) named[p] = name = pad ? PadName(p) : KeyName(p);
+                return name;
             }
             return "";
+        }
+
+        /// <summary>Each path's name, made once: the prompt asks on every picture.</summary>
+        static readonly Dictionary<string, string> named = new Dictionary<string, string>();
+
+        static string KeyName(string p)
+        {
+            return InputControlPath.ToHumanReadableString(p, InputControlPath.HumanReadableStringOptions.OmitDevice).Replace("Left Button", "Left mouse").Replace("Right Button", "Right mouse").Replace("Left Shift", "Shift");
         }
 
         static string PadName(string p)

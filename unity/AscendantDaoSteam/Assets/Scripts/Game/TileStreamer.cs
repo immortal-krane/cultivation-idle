@@ -62,6 +62,19 @@ namespace AscendantDao.Game
         public int Unloads { get; private set; }
         public bool Busy { get { return busy != null; } }
 
+        /// <summary>Tiles gone since what nobody uses was last let go, and how many are let gather: while nothing is seen, and on the road.</summary>
+        int gone; const int GoneUnseen = 12, GoneMost = 120;
+        AsyncOperation tidying;
+        /// <summary>How often it has been let go (for the checks).</summary>
+        public int Tidied { get; private set; }
+
+        void Tidy()
+        {
+            if (tidying != null) { if (!tidying.isDone) return; tidying = null; }
+            if (gone < (MapScreen.Carried ? GoneUnseen : GoneMost)) return;
+            gone = 0; Tidied++; tidying = Resources.UnloadUnusedAssets();
+        }
+
         AsyncOperation busy;
         Tile busyTile;
         float busySince;
@@ -158,6 +171,7 @@ namespace AscendantDao.Game
                 Count();
             }
 
+            Tidy();
             Tile next = null;
             float best = radius;
             foreach (var t in near)
@@ -217,7 +231,7 @@ namespace AscendantDao.Game
             var op = SceneManager.UnloadSceneAsync(s);
             Unloads++;
             if (op == null) { t.state = 0; return; }
-            op.completed += _ => { t.state = 0; Count(); };
+            op.completed += _ => { t.state = 0; gone++; Count(); };
         }
 
         void Count()

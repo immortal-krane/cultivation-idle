@@ -113,8 +113,11 @@ def great_jaw(spec, lod=0):
 
     def skull(y):  # half the width and the height of the crown at y, from the snout (-13) to the back (11)
         t = (y + 13) / 24
-        return 1.6 + 5.2 * math.sin(math.pi * min(0.62, t * 0.74 + 0.02)) ** 0.9, 5.4 + 4.6 * math.sin(math.pi * (0.1 + 0.62 * t)) ** 1.4
-    rows = [-13 + 24 * j / (10 if lod < 2 else 5) for j in range((10 if lod < 2 else 5) + 1)]
+        wide, high = (min(1, max(0, (t - q) / 0.36)) for q in (0.36, 0.3))
+        wide, high = wide * wide * (3 - 2 * wide), high * high * (3 - 2 * high)
+        end = 0.45 * max(0, 1 - t / 0.07) ** 2  # the snout is round at its end
+        return 2.0 + 0.9 * t + 4.0 * wide - 2.6 * max(0, t - 0.8) - 1.4 * end, 4.6 - 0.1 * y + 1.5 + 0.7 * t + 3.1 * high - 4.0 * max(0, t - 0.82) - end
+    rows = [-13 + 24 * q for q in ((0, 0.04, 0.1, 0.2, 0.32, 0.42, 0.52, 0.62, 0.72, 0.84, 1) if lod < 2 else (0, 0.1, 0.35, 0.55, 0.72, 1))]
     v, f = [], []
     for y in rows:
         w, h = skull(y)
@@ -130,11 +133,19 @@ def great_jaw(spec, lod=0):
     last = (len(rows) - 1) * (n + 1)
     m.add([v[last + i] for i in range(n + 1)], [tuple(range(n + 1))], bone, smooth=False, hint=(0, 1, 0))
     for s in (-1, 1):
+        if lod < 2:  # a nostril, the brow over the eye, and a ridge down the snout
+            w, h = skull(-11.0)
+            P.ball(m, (s * 0.85, -11.0, h - 0.22), 0.42, G.dot('#241f1a'), n=7, rings=4, squash=(0.8, 1.7, 0.5))
+            def on(k, y, sink):  # a place on the bone: k of the way out to its side
+                w, h = skull(y)
+                low = 4.6 - 0.1 * y
+                return s * w * k, y, low + (h - low) * (1 - k * k) ** 0.4 - sink
+            m.tube([(on(0.5, 6.2, 0.35), 0.35), (on(0.7, 3.4, 0.15), 0.7), (on(0.68, 0.4, 0.15), 0.6), (on(0.6, -4.4, 0.12), 0.34), (on(0.5, -8.6, 0.1), 0.16)], bone, n=7 if lod == 0 else 5, cap_start=True, cap_end=True)
         # an eye a man could stand in, the cheek, and the long lower jaw out along the sand
         M = Matrix.Translation((s * 5.75, 3.0, 7.0)) @ Matrix.Rotation(s * math.radians(62), 4, 'Y')
         m.lathe([(1.75, 0), (1.5, 0.35), (1.2, 0.35)], bone, n=n, smooth=lod == 0, M=M)
         m.lathe([(1.35, 0.32), (0, 0.3)], G.dot('#241f1a'), n=n, smooth=False, M=M, hint=tuple(M.to_3x3() @ Vector((0, 0, 1))))
-        m.tube([((s * 5.6, 8.6, 4.6), 1.2), ((s * 6.5, 9.4, 2.2), 1.3), ((s * 6.2, 7.0, 0.7), 1.05), ((s * 5.0, 0, 0.35), 0.85), ((s * 3.2, -8.0, 0.35), 0.75), ((s * 0.6, -13.6, 0.5), 0.6)], bone, n=8 if lod == 0 else 5, cap_start=True, cap_end=True)
+        m.tube([((s * 5.6, 8.6, 4.6), 1.2), ((s * 6.5, 9.4, 2.2), 1.3), ((s * 6.2, 7.0, 0.7), 1.05), ((s * 5.0, 0, 0.35), 0.85), ((s * 2.6, -8.0, 0.35), 0.8), ((s * 1.5, -12.0, 0.45), 0.85), ((s * 0.3, -13.4, 0.5), 0.8)], bone, n=8 if lod == 0 else 5, cap_start=True, cap_end=True)
         cols += [((min(s * 5.2, s * 7.4), 5.5, -1), (max(s * 5.2, s * 7.4), 10.4, 5.5)), ((min(s * 4.4, s * 6.2), 0, -1), (max(s * 4.4, s * 6.2), 5.5, 1.3)),
                  ((min(s * 3.2, s * 5.2), -5.0, -1), (max(s * 3.2, s * 5.2), 0, 1.2)), ((min(s * 1.6, s * 4.2), -10.0, -1), (max(s * 1.6, s * 4.2), -5.0, 1.1))]
         for k in range(9 if lod < 2 else 5):  # teeth: down from above, up from below
@@ -196,7 +207,13 @@ def tide_tower(spec, lod=0):
     look, m, rnd = _begin(spec, lod)
     cols, stone, trim, a, top = [], _block(), _trim(), 3.1, 9.4
     m.taper((0, 0), -3.0, 1.2, (2 * a + 2.0, 2 * a + 2.0), (2 * a + 1.2, 2 * a + 1.2), trim, skip=('bottom',))
-    m.taper((0, 0), 1.2, top, (2 * a, 2 * a), (2 * a - 1.0, 2 * a - 1.0), stone, skip=('bottom',))
+    white, red = P.flat('#e2dacb', name='coastLime', bands=True), P.flat('#a23a2c', name='coastRed', bands=True)
+    size = lambda z: 2 * a - (z - 1.2) / (top - 1.2)  # whitewashed, with a red foot and a red collar: what a ship looks for
+    for z0, z1, what, out in ((1.2, 2.2, stone, 0), (2.2, 3.5, red, 0.04), (3.5, 8.2, white, 0), (8.2, top, red, 0.06)):
+        m.taper((0, 0), z0, z1, (size(z0) + out,) * 2, (size(z1) + out,) * 2, what, skip=('bottom', 'top'))
+    if lod < 2:
+        for z in (3.5, 8.14):
+            m.box((-size(z) / 2 - 0.08, -size(z) / 2 - 0.08, z - 0.07), (size(z) / 2 + 0.08, size(z) / 2 + 0.08, z + 0.07), trim)
     cols += [((-a - 0.8, -a - 0.8, -3), (a + 0.8, a + 0.8, 1.2)), ((-a, -a, 1.2), (a, a, top))]
     m.box((-a - 0.2, -a - 0.2, top), (a + 0.2, a + 0.2, top + 0.4), trim)
     for z in (4.0, 6.8):
@@ -242,7 +259,7 @@ def sea_gate(spec, lod=0):
             L._merlons(m, L.Stones(), p, q, 12.9, lod, out)
     z, a, b = 12.9, 6.6, 3.5
     cols.append(((-a, -b, z), (a, b, z + 3.6)))
-    m.box((-a, -b, z), (a, b, z + 3.6), P.flat('#c9b892', name='coastPlaster', bands=True), skip=('bottom',))
+    m.box((-a, -b, z), (a, b, z + 3.6), P.flat('#e2dacb', name='coastLime', bands=True), skip=('bottom',))
     for x in (-a, -a / 3, a / 3, a):
         for y in (-b, b):
             m.box((x - 0.2, y - 0.2, z), (x + 0.2, y + 0.2, z + 3.6), look.frame['Z'])
@@ -250,7 +267,18 @@ def sea_gate(spec, lod=0):
         for s in (-1, 1):
             for x in (-4.4, 0, 4.4):
                 P.panel(m, look.window, (x, s * (b + 0.03), z + 2.0), 3.4, 1.7, face=0 if s < 0 else 180)
-    end = L._hip(m, look, (0, 0), (a, b), z + 3.6, 1.6, 2.2, lod, lift=0.5, horn=1.3, plate=False)
+    e, f = a - 1.5, b - 1.0
+    up = L._hip(m, look, (0, 0), (a, b), z + 3.6, 1.6, 1.2, lod, top=(e, f), lift=0.45, horn=1.1, plate=False)
+    red = P.flat('#a23a2c', name='coastRed', bands=True)
+    m.box((-e, -f, up - 0.6), (e, f, up + 2.0), red, skip=('bottom',))
+    for x in (-e, -e / 3, e / 3, e):
+        for y in (-f, f):
+            m.box((x - 0.16, y - 0.16, up - 0.2), (x + 0.16, y + 0.16, up + 2.0), look.frame['Z'])
+    if lod < 2:
+        for s in (-1, 1):
+            for x in (-3.4, 0, 3.4):
+                P.panel(m, look.window, (x, s * (f + 0.03), up + 1.15), 2.5, 1.0, face=0 if s < 0 else 180)
+    end = L._hip(m, look, (0, 0), (e, f), up + 2.0, 1.5, 2.0, lod, lift=0.5, horn=1.3, plate=False)
     for s in (-1, 1):  # the two small watch roofs over the bastions
         for x in (-2.2, 2.2):
             for y in (-1.8, 1.8):

@@ -36,7 +36,7 @@ float3 LandStone(float3 stone, float3 p, float usual = 0.17)
 }
 
 // Snow lying: thicker the higher, only where a face looks up, its edge ragged and its patches as broad as a yard.
-static const float3 SnowWhite = float3(0.76, 0.82, 0.90);
+static const float3 SnowWhite = float3(0.60, 0.66, 0.76);
 float SnowHash(float2 p) { float3 q = frac(p.xyx * 0.1031); q += dot(q, q.yzx + 33.33); return frac((q.x + q.y) * q.z); }
 float SnowNoise(float2 p)
 {

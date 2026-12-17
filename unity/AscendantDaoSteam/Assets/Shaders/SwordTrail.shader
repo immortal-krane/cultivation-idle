@@ -17,13 +17,13 @@ Shader "AscendantDao/SwordTrail"
                 half4 _Colour;
             CBUFFER_END
             struct Attributes { float4 positionOS : POSITION; half4 color : COLOR; float2 uv : TEXCOORD0; };
-            struct Varyings { float4 positionCS : SV_POSITION; half4 color : COLOR; float2 uv : TEXCOORD0; };
-            Varyings Vert(Attributes v) { Varyings o; o.positionCS = TransformObjectToHClip(v.positionOS.xyz); o.color = v.color; o.uv = v.uv; return o; }
+            struct Varyings { float4 positionCS : SV_POSITION; half4 color : COLOR; float2 uv : TEXCOORD0; float off : TEXCOORD1; };
+            Varyings Vert(Attributes v) { Varyings o; o.positionCS = TransformObjectToHClip(v.positionOS.xyz); o.color = v.color; o.uv = v.uv; o.off = distance(TransformObjectToWorld(v.positionOS.xyz), _WorldSpaceCameraPos); return o; }
             half4 Frag(Varyings i) : SV_Target
             {
                 float across = abs(i.uv.y * 2 - 1);
                 half soft = pow(saturate(1 - across), 1.6), core = pow(saturate(1 - across * 2.6), 2);
-                half a = i.color.a * (soft * 0.35 + core * 0.5);
+                half a = i.color.a * (soft * 0.35 + core * 0.4) * smoothstep(2.5, 7.5, i.off); // it thins towards the eye, or it stands in the picture as a beam
                 return half4((_Colour.rgb * i.color.rgb + core * 0.35) * a, a * 0.35); // half light, half mist: it neither burns nor hides
             }
             ENDHLSL

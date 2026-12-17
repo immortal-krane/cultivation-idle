@@ -88,9 +88,7 @@ namespace AscendantDao.Game
 
         public void Prompt(string text)
         {
-            bool show = !string.IsNullOrEmpty(text) && !MenuOpen;
-            prompt.gameObject.SetActive(show);
-            if (show) Write((controls != null ? controls.Label(controls.Interact) : "E") + "   " + text, null);
+            Say(text, null, true);
         }
 
         /// <summary>What is here, and under it in smaller words what it asks or what has come of it. `key`: the use key does it.</summary>
@@ -98,10 +96,13 @@ namespace AscendantDao.Game
         {
             bool show = !string.IsNullOrEmpty(line) && !MenuOpen;
             if (prompt.gameObject.activeSelf != show) prompt.gameObject.SetActive(show);
-            if (show) Write((key ? (controls != null ? controls.Label(controls.Interact) : "E") + "   " : "") + line, under);
+            if (!show) return;
+            var press = !key ? "" : controls != null ? controls.Label(controls.Interact) : "E";
+            if (written != null && line == saidLine && under == saidUnder && press == saidKey) return; // asked on every picture: put together only when something in it is new
+            saidLine = line; saidUnder = under; saidKey = press; Write((key ? press + "   " : "") + line, under);
         }
 
-        string written;
+        string written, saidLine, saidUnder, saidKey;
         void Write(string line, string under)
         {
             var all = "<b>" + line + "</b>" + (string.IsNullOrEmpty(under) ? "" : "\n<size=19>" + under + "</size>");
@@ -111,6 +112,9 @@ namespace AscendantDao.Game
             var size = new Vector2(900, Mathf.Max(50f, prompt.preferredHeight + 4f)); prompt.rectTransform.sizeDelta = size;
             ((RectTransform)prompt.GetComponent<BackdropFollow>().backdrop.transform).sizeDelta = size + new Vector2(90, 56);
         }
+
+        /// <summary>How far down from the top the words there reach, with the wash behind them; 0 when there are none.</summary>
+        public float ToastFoot { get { return toast != null && toast.gameObject.activeSelf ? 64f + toast.rectTransform.sizeDelta.y : 0f; } }
 
         public void Toast(string text, float seconds = 5f)
         {

@@ -16,6 +16,7 @@ import kits
 import parts as P
 import landmarks as L
 import gathering as G
+import memorial
 from soul import _begin as _start
 
 JUNGLE = ('#3f6f35', '#4f813a', '#659445')
@@ -131,8 +132,10 @@ def _bole(m, cols, spine, radii, bark, lod):
         cols.append(((min(p[0], q[0]) - w, min(p[1], q[1]) - w, p[2]), (max(p[0], q[0]) + w, max(p[1], q[1]) + w, q[2])))
 
 
-def _boughs(m, rnd, spine, radii, count, start, reach, rise, size, bark, leaf, lod, vines=2, drapes=0):
-    """Boughs out of the upper bole, each carrying a heap of leaves; the last heap sits on the head."""
+def _boughs(m, rnd, spine, radii, count, start, reach, rise, size, bark, leaf, lod, vines=2, drapes=0, lesser=False):
+    """Boughs out of the upper bole, each carrying a heap of leaves; the last heap sits on the head. `lesser`:
+    a tree beside a greater one, its leaves drawn with fewer sprays."""
+    near = max(lod, 1) if lesser else lod
     top = len(spine) - 1
     for k in range(count):
         a, t = k * 2.399 + 0.4, start + (0.97 - start) * k / max(1, count - 1)
@@ -143,13 +146,13 @@ def _boughs(m, rnd, spine, radii, count, start, reach, rise, size, bark, leaf, l
         thick = radii[i] * 0.42
         m.tube([(tuple(p), thick), (tuple(p.lerp(end, 0.5) + UP * rise * 0.18), thick * 0.62), (tuple(end), thick * 0.25)], bark, n=(7, 5, 3)[lod], smooth=True, side_ref=(0, 0, 1))
         r, c = size * (1 - 0.18 * k / count) * rnd.uniform(0.9, 1.1), end + UP * size * 0.15
-        _crown(m, rnd, c, r, leaf, lod)
+        _crown(m, rnd, c, r, leaf, near)
         if lod < 2:  # a second heap half way out, or the bough shows bare
-            _crown(m, rnd, p.lerp(end, 0.58) + UP * (rise * 0.2 + size * 0.3), r * 0.66, leaf, 1 if lod == 0 else 2)
+            _crown(m, rnd, p.lerp(end, 0.58) + UP * (rise * 0.2 + size * 0.3), r * 0.66, leaf, 1 if near == 0 else 2)
         _vines(m, rnd, c, r, vines, lod)
         if drapes:
             _drapes(m, rnd, c, r, drapes, lod)
-    _crown(m, rnd, Vector(spine[-1]) + UP * size * 0.5, size * 1.08, leaf, lod)
+    _crown(m, rnd, Vector(spine[-1]) + UP * size * 0.5, size * 1.08, leaf, near)
 
 
 # -- what is built in them ------------------------------------------------------------------------------------------------
@@ -230,17 +233,36 @@ def _rope_bridge(m, cols, x0, x1, y, z0, z1, lod, sag=0.7, wide=1.8):
             m.tube([((x0 + (x1 - x0) * k / 8, y + s * (wide / 2 + 0.06), low(k / 8) + 1.0), 0.05) for k in range(9)], rope, n=4)
 
 
-def _hall(m, look, cols, at, half, z, tall, lod, nx=3, ny=2, rise=2.2, storeys=1, lamps=True):
-    """A green-roofed hall on a deck."""
+def _lamp(m, at, r, lod):
+    """A paper lamp for where there are many: round as the others are, with half the faces."""
+    if lod:
+        return P.lantern(m, at, r=r, paper=kits.LANTERN_CREAM)
+    M, glow, dark = Matrix.Translation(at), G.lit(kits.LANTERN_CREAM), kit.painted('lanternCap' + P.WOOD_DARK.lstrip('#'), P.WOOD_DARK, scale=5, depth=0.1)
+    m.lathe([(r * 0.45, -0.25), (r * 0.94, -0.26 - r * 0.5), (r * 0.94, -0.26 - r * 1.3), (r * 0.45, -0.27 - r * 1.8)], glow, n=9, M=M, hint=lambda c, o=M.translation: Vector((c.x - o.x, c.y - o.y, 0)))
+    for z in (-0.23, -0.29 - r * 1.8):
+        m.lathe([(0, z + 0.04), (r * 0.48, z + 0.03), (r * 0.48, z - 0.03), (0, z - 0.04)], dark, n=6, smooth=False, M=M)
+
+
+def _hall(m, look, cols, at, half, z, tall, lod, nx=3, ny=2, rise=2.2, storeys=1, lamps=True, lesser=False):
+    """A green-roofed hall on a deck. `lesser`: one of several about a greater one, with simpler brackets, and far off only its shape."""
+    if lesser and lod == 2:
+        (x, y), (a, b), e = at, half, 1.25
+        m.box((x - a, y - b, z), (x + a, y + b, z + tall), P.flat(P.PLASTER), skip=('top', 'bottom'))
+        v = [(x - a - e, y - b - e, z + tall - 0.1), (x + a + e, y - b - e, z + tall - 0.1), (x + a + e, y + b + e, z + tall - 0.1), (x - a - e, y + b + e, z + tall - 0.1)]
+        in_ = [(x + sx * (a + e) * 0.4, y + sy * (b + e) * 0.4, z + tall + rise * 0.36) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]  # the sweep of the roof
+        m.add(v + in_ + [(x, y, z + tall + rise)], [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 8), (5, 6, 8), (6, 7, 8), (7, 4, 8)], look.roof(1)['tile'], smooth=False, hint=(0, 0, 1))
+        m.add(v, [(0, 1, 2, 3)], look.roof(1)['under'], smooth=False, hint=(0, 0, -1))
+        cols.append(((x - a, y - b, z), (x + a, y + b, z + tall)))
+        return z + tall + rise
     S, end = L.Stones(), z
     for k in range(storeys):
         a = (half[0] - 1.1 * k, half[1] - 0.8 * k)
         h = tall if k == 0 else tall * 0.8
         xs, ys = L._storey(m, look, S, at, a, nx, ny, end, h, lod, door=k == 0, r=0.14, solid=True)
-        L._eaves(m, look, xs, ys, end + h - 0.3, lod, n=2, reach=0.5)
+        L._eaves(m, look, xs, ys, end + h - 0.3, lod, n=1 if lesser else 2, reach=0.5)
         cols.append(((at[0] - a[0], at[1] - a[1], end), (at[0] + a[0], at[1] + a[1], end + h)))
         last = k == storeys - 1
-        end = L._hip(m, look, at, a, end + h, 1.3, rise if last else 1.1, lod, top=None if last else (a[0] - 1.0, a[1] - 0.7), lift=0.6, horn=0.9, ball=False)
+        end = L._hip(m, look, at, a, end + h, 1.3, rise if last else 1.1, 2 if lesser and lod else lod, top=None if last else (a[0] - 1.0, a[1] - 0.7), lift=0.6, horn=0.9, ball=False)
     if lamps and lod < 2:
         for s in (-1, 1):
             P.lantern(m, (at[0] + s * (half[0] + 0.8), at[1] - half[1] - 0.8, z + tall - 0.55), r=0.28, paper=kits.LANTERN_CREAM)
@@ -264,7 +286,7 @@ def mother_tree(spec, lod=0):
         m.tube([((3.2 * math.cos(a), 3.2 * math.sin(a), Z - 5.4), 0.5), ((10.6 * math.cos(a), -1 + 10.6 * math.sin(a), Z - 0.25), 0.28)], bark, n=(7, 5, 3)[lod], smooth=True, side_ref=(0, 0, 1))
     _hall(m, look, cols, (0, -8.2), (4.6, 2.7), Z, 3.0, lod, nx=5, ny=3, storeys=2)
     for s in (-1, 1):
-        _hall(m, look, cols, (s * 7.6, 3.4), (1.7, 1.7), Z, 2.5, lod, nx=1, ny=1, rise=1.7, lamps=False)
+        _hall(m, look, cols, (s * 7.6, 3.4), (1.7, 1.7), Z, 2.5, lod, nx=1, ny=1, rise=1.7, lamps=False, lesser=True)
     _flight(m, cols, 0, 11.2, Z, 2.8, lod)
     for s in (-1, 1):  # the daughters
         x, z = s * 28.0, Z - 0.9
@@ -274,16 +296,16 @@ def mother_tree(spec, lod=0):
         for k in range(5):
             a = 2 * math.pi * k / 5
             m.tube([((x + 1.4 * math.cos(a), 1.4 * math.sin(a), z - 3.0), 0.28), ((x + 5.2 * math.cos(a), 5.2 * math.sin(a), z - 0.25), 0.16)], bark, n=(6, 4, 3)[lod], smooth=True, side_ref=(0, 0, 1))
-        _hall(m, look, cols, (x + s * 0.4, -3.8), (1.9, 1.5), z, 2.4, lod, nx=1, ny=1, rise=1.6)
+        _hall(m, look, cols, (x + s * 0.4, -3.8), (1.9, 1.5), z, 2.4, lod, nx=1, ny=1, rise=1.6, lesser=True)
         a, b = sorted((s * 12.0, s * 22.2))
         _rope_bridge(m, cols, a, b, 0, Z if s > 0 else z, z if s > 0 else Z, lod)
-        _boughs(m, rnd, [(x, 0, 2), (x + s * 0.5, 0.3, 8), (x + s * 0.2, 0.4, 14), (x - s * 0.3, 0.2, 18.5)], [1.8, 1.5, 1.2, 0.8], 5, 0.68, 6.5, 2.2, 3.4, bark, leaf, lod, vines=1, drapes=12)
+        _boughs(m, rnd, [(x, 0, 2), (x + s * 0.5, 0.3, 8), (x + s * 0.2, 0.4, 14), (x - s * 0.3, 0.2, 18.5)], [1.8, 1.5, 1.2, 0.8], 5, 0.68, 6.5, 2.2, 3.4, bark, leaf, lod, vines=1, drapes=12, lesser=True)
     _boughs(m, rnd, spine[1:], radii[1:], 10, 0.45, 15.0, 4.2, 6.2, bark, leaf, lod, vines=3, drapes=26)
     if lod < 2:
         for k in range(10):  # lamps hung from the boughs over the deck
             a = 2 * math.pi * k / 10
             x, y = 10.8 * math.cos(a), -1 + 10.8 * math.sin(a)
-            P.lantern(m, (x, y, Z + 2.9 + 0.5 * (k % 3)), r=0.3, paper=kits.LANTERN_CREAM)
+            _lamp(m, (x, y, Z + 2.9 + 0.5 * (k % 3)), 0.3, lod)
             m.strut((x, y, Z + 3.2 + 0.5 * (k % 3)), (x, y, Z + 8), 0.03, 0.03, G.dot('#5f452d'))
     return L._out(m, cols, 38)
 
@@ -452,7 +474,7 @@ def hanging_garden(spec, lod=0):
             for i in range(n):
                 q = (j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i)
                 c = [sum(v[w][b] for w in q) / 4 for b in range(3)]
-                if not mouth(c) and (0 if j < rows * 0.45 else 1 + (i + j) % 2) == k:
+                if not mouth(c) and (0 if j < rows * 0.45 else 1 + ((i * 5 + j * 11) % 7 < 2)) == k:
                     f.append(q)
         if f:
             m.add(v, f, mat, smooth=False, hint=lambda c: Vector((c.x, c.y - 3, c.z)))
@@ -663,37 +685,33 @@ def last_red_cord(spec, lod=0):
     nothing anybody has put a name to."""
     look, m, rnd = _begin(spec, lod)
     look.tile = '#5b5148'
-    cols, wood, red, gilt = [], _bark('#7b5a3a'), P.flat('#8f3527', name='woodRedPost'), G.dot('#c8962f')
+    cols, wood, gilt = [], _bark('#7b5a3a'), G.dot('#c8962f')
     xs = (-14.0, -8.6, -3.2, 3.2, 8.6, 14.0)
     for k, x in enumerate(xs):
-        mid = k in (2, 3)
-        h, r = (5.4, 0.5) if mid else (3.4 + 0.3 * (k % 2), 0.36)
-        y = 0 if mid else 0.5 * (k % 3) - 0.4
-        m.lathe([(r * 1.15, -1.2), (r, 0.4), (r * 0.9, h), (r * 0.5, h + 0.35), (0, h + 0.4)], red if mid else wood, n=(10, 7, 5)[lod], smooth=lod == 0, M=Matrix.Translation((x, y, 0)))
+        if k in (2, 3):
+            continue  # the gate's own
+        h, r, y = 3.4 + 0.3 * (k % 2), 0.36, 0.5 * (k % 3) - 0.4
+        m.lathe([(r * 1.15, -1.2), (r, 0.4), (r * 0.9, h), (r * 0.5, h + 0.35), (0, h + 0.4)], wood, n=(10, 7, 5)[lod], smooth=lod == 0, M=Matrix.Translation((x, y, 0)))
         cols.append(((x - r, y - r, -1), (x + r, y + r, h)))
         if lod < 2:
             for z in (h - 0.5, h - 0.75):
                 m.lathe([(r * 1.1, z - 0.1), (r * 1.2, z), (r * 1.1, z + 0.1)], P.flat(RED, name='woodCord'), n=9, smooth=True, M=Matrix.Translation((x, y, 0)))
     ys = [0 if k in (2, 3) else 0.5 * (k % 3) - 0.4 for k in range(6)]
-    hs = [2.8, 2.9, 4.5, 4.5, 2.9, 2.8]
+    hs = [2.8, 2.9, 4.3, 4.3, 2.9, 2.8]
     pts = [(x, y, h) for x, y, h in zip(xs, ys, hs)]
     _cord(m, pts[:3], lod, sag=0.5)
     _cord(m, pts[2:4], lod, sag=0.45)
     _cord(m, pts[3:], lod, sag=0.5)
-    m.box((-3.9, -0.25, 4.75), (3.9, 0.25, 5.15), red)  # two beams, the name between them, and a little roof over all
-    m.box((-3.9, -0.28, 5.75), (3.9, 0.28, 6.05), red)
-    m.box((-1.5, -0.12, 5.15), (1.5, 0.12, 5.75), look.frame['Z'])
-    P.panel(m, look.sign, (0, -0.14, 5.45), 2.0, 0.5, face=0, depth=0.06)
-    L._hip(m, look, (0, 0), (3.9, 0.45), 6.05, 0.8, 0.9, lod, lift=0.4, horn=0.6, ball=False)
-    cols.append(((-3.9, -0.4, 4.7), (3.9, 0.4, 6.9)))
+    post = P.flat('#8f3527', name='woodRedPost')
+    end = memorial.paifang(m, look, cols, 3.2, 6.2, lod, stone=P.flat(STONE, name='woodStone', bands=True), post={a: post for a in 'XYZ'}, board=(2.2, 0.85))
     if lod < 2:
         for k in range(7):
             x = -2.4 + 0.8 * k
-            m.lathe([(0.16, 0), (0.12, 0.2), (0.05, 0.28), (0, 0.3)], gilt, n=7, smooth=True, M=Matrix.Translation((x, -0.1, 3.75 + 0.1 * abs(k - 3))))
+            m.lathe([(0.16, 0), (0.12, 0.2), (0.05, 0.28), (0, 0.3)], gilt, n=7, smooth=True, M=Matrix.Translation((x, -0.1, 3.55 + 0.1 * abs(k - 3))))
         for k in range(8):  # what hunters leave before they go past it
             x = rnd.uniform(-3, 3)
             P.jar(m, (x, -1.4 - rnd.uniform(0, 0.8), 0), rnd.uniform(0.4, 0.7))
-    return L._out(m, cols, 7)
+    return L._out(m, cols, end + 0.4)
 
 
 def beast_idol(spec, lod=0):

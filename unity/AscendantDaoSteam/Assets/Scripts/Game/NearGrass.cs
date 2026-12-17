@@ -24,7 +24,7 @@ namespace AscendantDao.Game
         readonly Mesh[] mesh = new Mesh[2]; readonly Material[] coat = new Material[2]; readonly Matrix4x4[] own = new Matrix4x4[2];
         Camera cam;
         float next;
-        int known;
+        int known; float again;
         bool was;
 
         void LateUpdate()
@@ -36,7 +36,8 @@ namespace AscendantDao.Game
                 foreach (var t in lands) if (!Mathf.Approximately(t.detailObjectDensity, want)) t.detailObjectDensity = want;
                 Shader.SetGlobalFloat(WideId, on ? Wider : 0f); if (!on) Clear();
                 // Ground has come in or gone: look again where there was none.
-                if (known != lands.Count) { known = lands.Count; gone.Clear(); foreach (var s in near) if (s.Value.bare) gone.Add(s.Key); foreach (var k in gone) { spare.Push(near[k]); near.Remove(k); } }
+                int which = 17; foreach (var t in lands) which = which * 31 ^ t.GetHashCode(); // one may come as another goes
+                if (known != which || Time.unscaledTime > again) { again = Time.unscaledTime + 3f; known = which; gone.Clear(); foreach (var s in near) if (s.Value.bare) gone.Add(s.Key); foreach (var k in gone) { spare.Push(near[k]); near.Remove(k); } }
                 if (on) Kinds();
             }
             if (cam == null) cam = Camera.main;

@@ -10,6 +10,8 @@ namespace AscendantDao.Game
         public Vector3 offset = new Vector3(1.6f, 0, -1.4f);
         public float groundProbe = 30f;
 
+        Walker walker;
+
         void OnEnable() { Breeze.Walks(transform, 1.5f); }
         void OnDisable() { Breeze.Leaves(transform); }
 
@@ -17,6 +19,13 @@ namespace AscendantDao.Game
         {
             if (owner == null) return;
             var want = owner.TransformPoint(offset);
+            if (walker == null) walker = owner.GetComponentInParent<Walker>();
+            var eye = Camera.main;
+            if (walker != null && walker.handsFull && eye != null)
+            {
+                // While they work it keeps out of the picture's middle: off to whichever side it already is.
+                var right = eye.transform.right; right.y = 0f; right.Normalize(); want = owner.position + right * (Vector3.Dot(transform.position - owner.position, right) < 0f ? -2.9f : 2.9f);
+            }
             var pos = transform.position;
             var to = want - pos;
             to.y = 0;

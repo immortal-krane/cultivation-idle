@@ -61,7 +61,7 @@ namespace AscendantDao.Game
         void Update()
         {
             if (rig == null) { rig = keeper.rig; walker = rig.walker; }
-            if (!keeper.Living) { Hush(); return; }
+            if (!keeper.Living) { if (at != null) Rise(); Hush(); return; }
             Bares(); fields.Tell(Engine.View?["place"]?["fields"], walker.transform.position, at, hands);
             var word = Engine.TakeWord(); if (word != null) keeper.Hud.Toast(word, 8f); // what was laid down, or why it would not begin
             bool able = Able;
@@ -146,7 +146,7 @@ namespace AscendantDao.Game
             return new Sites.Site { id = (craft == "cuisine" ? "stove_" : "desk_" + craft + "_") + Mathf.RoundToInt(stand.x) + "_" + Mathf.RoundToInt(stand.z), kind = "bench", look = craft, name = name, stand = stand, at = stand, yaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg, room = 1f, way = new Vector3[0] };
         }
 
-        Sites.Site Indoors(Doorway d) { Sites.Site s; return rooms.TryGetValue(d, out s) ? s : rooms[d] = Workplace(d); }
+        Sites.Site Indoors(Doorway d) { Sites.Site s; if (rooms.TryGetValue(d, out s)) return s; foreach (var k in new List<Doorway>(rooms.Keys)) if (k == null) rooms.Remove(k); return rooms[d] = Workplace(d); }
 
         // ------------------------------------------------------------ the use key
 

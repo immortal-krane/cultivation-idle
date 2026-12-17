@@ -71,7 +71,7 @@ namespace AscendantDao.Game
                 yield return Put(t.at + Quaternion.Euler(0, t.yaw, 0) * Vector3.forward * 5f, t.yaw + 180f); yield return Until(() => t.go != null, 30f); Say(t.go != null, "a traveller waits by the road (" + t.id + ")"); yield return Up(() => t.at, 1.7f, 10f);
                 Say(f.Line == "Speak with the traveller", "the foot of the screen says so: " + f.Line); yield return Shot("traveller"); yield return Tap(Key.E, 1.5f); Say(f.PageOpen, "the use key puts their matter before you"); yield return Shot("traveller-page");
                 yield return Press("leave"); yield return new WaitForSeconds(1f); Say(!f.PageOpen && t.go != null && !t.leaving, "walk on, and they wait"); yield return Tap(Key.E, 1.5f); var free = FindObjectsByType<Button>(FindObjectsSortMode.None).LastOrDefault(b => b.name != "leave" && b.interactable && k.Hud.MenuOpen);
-                if (free != null) { free.onClick.Invoke(); yield return new WaitForSeconds(1.5f); } Say(free != null && !f.PageOpen && f.Line.Length == 0, "answered, they have no more to say"); yield return Shot("traveller-answered"); k.Hud.CloseAll();
+                if (free != null) { free.onClick.Invoke(); yield return Until(() => !f.PageOpen && f.Line.Length == 0, 6f); } Say(free != null && !f.PageOpen && f.Line.Length == 0, "answered, they have no more to say" + (f.Line.Length > 0 ? ": " + f.Line : "") + (f.PageOpen ? " (the page is still open)" : "")); yield return Shot("traveller-answered"); k.Hud.CloseAll();
             }
 
             // A landmark: found by walking up to it, then read again.
@@ -101,10 +101,12 @@ namespace AscendantDao.Game
             }
 
             // Everybody, in every land: there, on the ground, with room round them and facing whoever comes.
-            foreach (var l in Folk.Lands)
+            foreach (var l in Folk.Lands.Where(l => k.Spot(l, SaveKeeper.Arrival) != null)) // the lands in this build
                 foreach (var p in Folk.Places(l).ToArray())
                 {
-                    yield return Put(p.Value + new Vector3(2.2f, 0.3f, 2.2f), 225f); yield return Until(() => f.Land_ == l && f.People.Any(q => q.id == p.Key && q.go != null), 45f);
+                    for (int side = 0; side < 4; side++) // one side of them may be a wall
+                    { var off0 = Quaternion.Euler(0, side * 90f, 0) * new Vector3(2.2f, 0.3f, 2.2f); yield return Put(p.Value + off0, 225f + side * 90f); if (Flat(w.transform.position - p.Value).magnitude < 12f) break; }
+                    yield return Until(() => f.Land_ == l && f.People.Any(q => q.id == p.Key && q.go != null), 45f);
                     var who = f.People.FirstOrDefault(q => q.id == p.Key); if (who == null || who.go == null) { Say(false, p.Key + " is not at their place in " + l + " (underfoot: " + f.Land_ + ")"); yield return Shot(p.Key); continue; }
                     RaycastHit hit; bool on = Physics.Raycast(who.at + Vector3.up * 1.2f, Vector3.down, out hit, 3f, FollowCamera.Solid & ~(1 << 2)) && Mathf.Abs(hit.point.y - who.at.y) < 0.15f; float off = Flat(who.at - p.Value).magnitude;
                     yield return new WaitForSeconds(1f); Say(on && off < 6f, p.Key + " in " + l + ", " + off.ToString("0.0") + " m from the place worked out" + (on ? "" : ", not on the ground") + "; told: " + f.Line); yield return Shot(p.Key);

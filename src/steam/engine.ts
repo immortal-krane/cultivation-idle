@@ -10,6 +10,10 @@
 import { said, STORAGE_KEY } from './shims';
 import { attempt, breakthroughPanel, breakthroughShort, pickPill } from './breakthrough';
 import { attemptDao, contemplate as sitWith, daoList, daoOne, daoShort, pickCatalyst } from './dao';
+import { actionWhenClosed, craftPage, forgetPlaces, heat as setHeat, leavePlace, placeShort, placeView, useMade, workAt } from './places';
+import { byArray, byRoad, landPage, mapShort } from './travel';
+import { calmFoe, castAt, foeStrikes, forgetHunt, huntGround, huntShort, leaveGround, strikeFoe } from './hunts';
+import { folkIn, folkNear, folkPress, folkReach, folkUse, forgetFolk } from './folk';
 import type { DaoId } from '../data/daos';
 import { PATHS } from '../data/combat';
 import { ITEMS } from '../data/items';
@@ -55,6 +59,9 @@ function need(): Game {
 }
 
 function begin(state: GameState): void {
+  forgetFolk();
+  forgetHunt();
+  forgetPlaces();
   game = Game.fromState(state, STORAGE_KEY, Date.now(), { deferCatchUp: true });
   // Every save the engine asks for (a breakthrough, a new life) is the host's to write.
   game.onSaved = () => {
@@ -112,7 +119,8 @@ export const takeSaid = (): string => said.splice(0).join('\n');
 export function row(steam: string): string {
   const s = need().state as GameState & { steam?: Raw };
   if (steam) s.steam = { ...(s.steam && typeof s.steam === 'object' ? s.steam : {}), ...(JSON.parse(steam) as Raw) };
-  return JSON.stringify(withCloudSum(s));
+  const closed = actionWhenClosed(need());
+  return JSON.stringify(withCloudSum(closed ? { ...s, action: closed } : s));
 }
 
 /** The running state as it is, for the checks. */
@@ -163,13 +171,45 @@ export function breakDao(id: string): string {
   return told ? JSON.stringify(told) : '';
 }
 
+// ---- What is done at a place of the world (places.ts). A place is told by its id, its kind and what is done there.
+
+/** The place they stand by, for the prompt. */
+export const place = (id: string, kind: string, look: string): string => JSON.stringify(placeView(need(), { id, kind, look }));
+
+/** Begin there, or go on with what was laid down. `choice`: a recipe from the place's page, or empty. Why not, or empty when at work there. */
+export function work(id: string, kind: string, look: string, choice: string): string {
+  const why = workAt(need(), { id, kind, look }, choice);
+  if (!why) wantsSave = true;
+  return why;
+}
+
+/** Walk away: the work there waits for them. What to tell them, or empty. */
+export function leave(): string {
+  const told = leavePlace(need());
+  if (told) wantsSave = true;
+  return told;
+}
+
+/** Take, eat, set up or put on one thing made. */
+export function use(item: string): void {
+  useMade(need(), item);
+  wantsSave = true;
+}
+
+/** How hot the fire is kept. */
+export function heat(mode: string): void {
+  setHeat(need(), mode);
+  wantsSave = true;
+}
+
 /**
- * The page that is open, by name: "breakthrough", "dao" or "dao/<kind>" (the list), "dao:<id>" (one Dao).
+ * The page that is open, by name: "breakthrough", "dao" or "dao/<kind>" (the list), "dao:<id>" (one Dao),
+ * "craft|..." (a furnace, a forge, a stove or a bank: places.ts, craftPage).
  * It says which it is, so the host never lays one out as another. Empty when there is none.
  */
 export function panel(which: string): string {
   const g = need();
-  const told = which === 'breakthrough' ? breakthroughPanel(g) : which.startsWith('dao:') ? daoOne(g, which.slice(4) as DaoId) : /^dao(\/|$)/.test(which) ? daoList(g, which.slice(4)) : null;
+  const told = which === 'breakthrough' ? breakthroughPanel(g) : which.startsWith('dao:') ? daoOne(g, which.slice(4) as DaoId) : /^dao(\/|$)/.test(which) ? daoList(g, which.slice(4)) : which.startsWith('craft|') ? craftPage(g, which) : null;
   return told ? JSON.stringify({ which, ...told }) : '';
 }
 
@@ -250,6 +290,9 @@ export function view(): string {
     },
     breakthrough: through,
     dao: daoShort(g),
+    hunt: huntShort(g),
+    map: mapShort(g),
+    place: placeShort(g),
     cultivate: {
       gives: `About ${amount(qiPerLap(g))} qi a cycle, one every ${lapSeconds(s).toFixed(1)} s, towards the next level and the breakthrough past it.`,
     },
@@ -284,6 +327,92 @@ export function sky(regionId: string, hour: number): string {
   const day = Math.floor(s.time.worldSec / WALK_DAY_SEC);
   const { season } = calendar(s);
   return JSON.stringify({ ...weatherAt(regionId, day, hour, season, LAND[regionId]?.seed ?? 1), day, season });
+}
+
+// ---- The map (travel.ts).
+
+/** What the map says of a land. Empty when there is no such land. */
+export function region(id: string): string {
+  const told = landPage(need(), id);
+  return told ? JSON.stringify(told) : '';
+}
+
+/** Through the teleportation array. Why not, or empty when they stand there. */
+export function array(id: string): string {
+  const why = byArray(need(), id);
+  if (!why) wantsSave = true;
+  return why;
+}
+
+/** Out onto the road. Why not, or empty when they have set out. */
+export function road(id: string): string {
+  const why = byRoad(need(), id);
+  if (!why) wantsSave = true;
+  return why;
+}
+
+// ---- Hunting by hand (hunts.ts). `uid`: the client's own number for one animal; `monster`: what it is.
+
+/** A hunting ground come near. Empty when there is no such ground. */
+export function ground(id: string): string {
+  const told = huntGround(need(), id);
+  return told ? JSON.stringify(told) : '';
+}
+
+/** Away from it: whatever was wounded there is whole when they come back. */
+export const ungrounded = (): void => leaveGround();
+
+/** The blade meets an animal. What came of it. */
+export function strike(uid: string, monster: string, burst: boolean): string {
+  const told = strikeFoe(need(), uid, monster, burst);
+  if (told.fell) wantsSave = true;
+  return JSON.stringify(told);
+}
+
+/** An art from the belt, by its place there (0 to 3). What came of it. */
+export function cast(slot: number, uid: string, monster: string): string {
+  const told = castAt(need(), slot, uid, monster);
+  if (told.fell) wantsSave = true;
+  return JSON.stringify(told);
+}
+
+/** An animal's blow comes down on them. Empty when it could not. */
+export function struck(uid: string, monster: string): string {
+  const told = foeStrikes(need(), uid, monster);
+  if (told?.fell) wantsSave = true;
+  return told ? JSON.stringify(told) : '';
+}
+
+/** An animal has gone home whole, or all of them have (empty). */
+export const calm = (uid: string): void => calmFoe(uid);
+
+// ---- Its people, landmarks and secrets (folk.ts). `kind` and `id`: what stands near.
+
+/** Who with a name is in a land today. */
+export const folk = (land: string): string => JSON.stringify(folkIn(need(), land));
+
+/** What is told beside one of them. */
+export const beside = (kind: string, id: string): string => JSON.stringify(folkNear(need(), kind, id));
+
+/** Right up to a landmark: the first time finds it. Empty when nothing came of it. */
+export function reach(kind: string, id: string): string {
+  const told = folkReach(need(), kind, id);
+  if (told) wantsSave = true;
+  return told ? JSON.stringify(told) : '';
+}
+
+/** The use key beside one of them. */
+export function speak(kind: string, id: string): string {
+  const told = folkUse(need(), kind, id);
+  if (kind === 'secret' || kind === 'traveller') wantsSave = true;
+  return JSON.stringify(told);
+}
+
+/** A button of the page that came of it. */
+export function answer(kind: string, id: string, button: string): string {
+  const told = folkPress(need(), kind, id, button);
+  wantsSave = true;
+  return JSON.stringify(told);
 }
 
 // ---- A new cultivator: the creation screen's own rolls and tests (ui/pages/CharacterCreation.tsx).

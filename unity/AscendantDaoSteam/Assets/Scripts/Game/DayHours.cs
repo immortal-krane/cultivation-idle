@@ -64,9 +64,9 @@ namespace AscendantDao.Game
             var gold = day; gold.sunAngles = gold.sunInSky = new Vector3(15f, 262f, 0f); gold.sun = C(1f, 0.72f, 0.44f); gold.strength = 1.95f; gold.shadow = 0.88f;
             gold.skyShade = C(0.47f, 0.51f, 0.65f); gold.wallShade = C(0.54f, 0.45f, 0.42f); gold.groundShade = C(0.35f, 0.28f, 0.24f); gold.haze = C(0.92f, 0.76f, 0.60f); gold.zenith = C(0.32f, 0.44f, 0.66f);
             gold.glow = C(1f, 0.64f, 0.32f); gold.cloud = C(1f, 0.83f, 0.68f); gold.mist = 0.4f;
-            var set = gold; set.sunAngles = set.sunInSky = new Vector3(3f, 278f, 0f); set.sun = C(1f, 0.50f, 0.28f); set.strength = 0.8f; set.shadow = 0.7f;
-            set.skyShade = C(0.36f, 0.36f, 0.50f); set.wallShade = C(0.40f, 0.32f, 0.36f); set.groundShade = C(0.23f, 0.19f, 0.20f); set.haze = C(0.80f, 0.53f, 0.46f); set.zenith = C(0.20f, 0.27f, 0.48f);
-            set.glow = C(1f, 0.46f, 0.20f); set.cloud = C(0.95f, 0.55f, 0.46f); set.exposure = 0.28f; set.mist = 0.55f; set.hazeFrom = near * 0.75f; set.hazeTo = far * 0.9f;
+            var set = gold; set.sunAngles = set.sunInSky = new Vector3(3f, 278f, 0f); set.sun = C(1f, 0.58f, 0.36f); set.strength = 0.9f; set.shadow = 0.7f;
+            set.skyShade = C(0.37f, 0.39f, 0.53f); set.wallShade = C(0.39f, 0.34f, 0.38f); set.groundShade = C(0.23f, 0.19f, 0.20f); set.haze = C(0.78f, 0.62f, 0.58f); set.zenith = C(0.20f, 0.27f, 0.48f);
+            set.glow = C(1f, 0.46f, 0.20f); set.cloud = C(0.95f, 0.55f, 0.46f); set.exposure = 0.28f; set.mist = 0.4f; set.hazeFrom = near; set.hazeTo = far * 1.1f;
             // The sun is just down behind the western hills: a weak cool light from high up, blue shade, a warm band in the sky.
             var dusk = day; dusk.sunAngles = new Vector3(52f, 120f, 0f); dusk.sunInSky = new Vector3(-3f, 284f, 0f); dusk.sun = C(0.60f, 0.68f, 1f); dusk.strength = 0.42f; dusk.shadow = 0.7f;
             dusk.skyShade = C(0.25f, 0.29f, 0.43f); dusk.wallShade = C(0.23f, 0.22f, 0.30f); dusk.groundShade = C(0.14f, 0.12f, 0.15f); dusk.haze = C(0.40f, 0.37f, 0.46f); dusk.hazeFrom = near * 0.6f; dusk.hazeTo = far * 0.8f;

@@ -36,11 +36,23 @@ namespace AscendantDao.EditorTools
             tex.SetPixels(px); tex.Apply(false, true); AssetDatabase.CreateAsset(tex, WorldDir + "Land floor.asset"); return tex;
         }
 
-        /// <summary>The air drawn over the picture in both drawing levels, under the ink lines.</summary>
+        /// <summary>The ink lines drawn on the solid world before the water goes over it; the paper stays last (Shaders/Ink.shader).</summary>
+        static void InkPass(UniversalRendererData data)
+        {
+            var mat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Settings/Ink.mat"); if (mat == null) return;
+            foreach (var f in data.rendererFeatures) if (f != null && f.name == "Ink lines") return;
+            foreach (var f in data.rendererFeatures) { var p = f as FullScreenPassRendererFeature; if (p != null && p.name == "Ink") { p.requirements = ScriptableRenderPassInput.None; EditorUtility.SetDirty(p); } }
+            var ink = ScriptableObject.CreateInstance<FullScreenPassRendererFeature>(); ink.name = "Ink lines"; ink.passMaterial = mat; ink.passIndex = 1;
+            ink.injectionPoint = FullScreenPassRendererFeature.InjectionPoint.BeforeRenderingTransparents; ink.requirements = ScriptableRenderPassInput.Depth; ink.fetchColorBuffer = false;
+            Feature(data, ink);
+        }
+
+        /// <summary>The air drawn over the picture in both drawing levels, under the paper.</summary>
         static void AirPass(UniversalRendererData data)
         {
             const string At = "Assets/Settings/Air.mat"; var mat = AssetDatabase.LoadAssetAtPath<Material>(At);
             if (mat == null) { mat = new Material(Shader.Find("AscendantDao/Air")) { name = "Air" }; AssetDatabase.CreateAsset(mat, At); }
+            InkPass(data);
             foreach (var f in data.rendererFeatures) if (f != null && f.name == "Air") return;
             var air = ScriptableObject.CreateInstance<FullScreenPassRendererFeature>(); air.name = "Air"; air.passMaterial = mat;
             air.injectionPoint = FullScreenPassRendererFeature.InjectionPoint.BeforeRenderingPostProcessing; air.requirements = ScriptableRenderPassInput.Depth; air.fetchColorBuffer = false;

@@ -257,6 +257,8 @@ namespace AscendantDao.EditorTools
         static void VillageTile(int a, int b)
         {
             GameObject root = null; System.Func<string, GameObject> under = n => { if (root == null) root = new GameObject("Fields and fences") { isStatic = true }; var g = new GameObject(n) { isStatic = true }; g.transform.SetParent(root.transform, false); return g; };
+            var look = land.plan == null ? null : land.plan["look"]; float snow = look == null || look["snow"] == null ? float.MaxValue : (float)look["snow"].Number; // nothing green stands in a field under snow
+            for (int i = 0; i < fields.Count; i++) if (Hat(fields[i].c.x, fields[i].c.y) > snow) fields[i].crop = fields[i].crop == "orchard" ? "orchard" : "fallow";
             for (int i = 0; i < fields.Count; i++) if (InTile(fields[i].c, a, b) && fields[i].crop != "orchard") GrowField(under("Field " + i + " " + fields[i].crop), fields[i], i);
             for (int i = 0; i < rails.Count; i++) if (InTile(rails[i].Middle, a, b)) FenceMesh(under("Fence " + i), rails[i], i);
             foreach (var t in terraces) Paddies(under, t, a, b);
