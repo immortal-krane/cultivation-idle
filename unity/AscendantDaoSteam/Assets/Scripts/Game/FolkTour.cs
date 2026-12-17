@@ -1,0 +1,124 @@
+// The people, landmarks and secrets in the packaged game, by key presses:
+//
+//   AscendantDao.exe -savecheck folk -account <dir> -out <dir> [-shots]
+//
+// unity/out/handover/folk/folk-check.py makes the save (a young cultivator in the Foothills) and reads the file this writes.
+// savecheck-folk.txt: PASS or FAIL for each thing a walker would notice; LOOK where only a picture can say.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.UI;
+
+namespace AscendantDao.Game
+{
+    public sealed class FolkTour : MonoBehaviour
+    {
+        SaveKeeper k; Walker w; Folk f; string dir; bool shots; readonly List<string> said = new List<string>();
+
+        static IEnumerator Tap(Key key, float after = 0.5f)
+        {
+            InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(key)); yield return new WaitForSeconds(0.08f);
+            InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState()); yield return new WaitForSeconds(after);
+        }
+
+        IEnumerator Until(Func<bool> so, float seconds) { float end = Time.realtimeSinceStartup + seconds; while (!so() && Time.realtimeSinceStartup < end) yield return null; }
+        IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "folk-" + what + ".png")); yield return new WaitForSeconds(0.5f); }
+        void Say(bool good, string what) { said.Add((good ? "PASS " : "FAIL ") + what); }
+        static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
+        static float Yaw(Vector3 d) { return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
+
+        IEnumerator Put(Vector3 at, float yaw)
+        {
+            k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = at, facing = yaw } }); yield return null;
+            yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; k.rig.follow.yaw = yaw; yield return new WaitForSeconds(0.6f);
+        }
+
+        /// <summary>On their own feet up to a point.</summary>
+        IEnumerator Up(Func<Vector3> to, float gap, float seconds)
+        {
+            float end = Time.realtimeSinceStartup + seconds;
+            while (Flat(to() - w.transform.position).magnitude > gap && Time.realtimeSinceStartup < end) { w.steerTo = to(); k.rig.follow.yaw = Yaw(Flat(to() - w.transform.position)); yield return null; }
+            w.steerTo = null; yield return new WaitForSeconds(1.2f);
+        }
+
+        Button Find(string name) { return FindObjectsByType<Button>(FindObjectsSortMode.None).FirstOrDefault(b => b.name == name); }
+        IEnumerator Press(string name) { var b = Find(name); if (b != null && b.interactable) b.onClick.Invoke(); else Say(false, "there is a button " + name); yield return new WaitForSeconds(1.2f); }
+
+        public IEnumerator Run(SaveKeeper keeper, string file)
+        {
+            k = keeper; w = k.rig.walker; dir = Path.GetDirectoryName(file); shots = Array.IndexOf(Environment.GetCommandLineArgs(), "-shots") >= 0;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            if (Keyboard.current == null) InputSystem.AddDevice<Keyboard>(); if (Mouse.current == null) InputSystem.AddDevice<Mouse>();
+            yield return Until(() => k.Living && !k.rig.Holding, 120f);
+            if (!k.Living) { Done(file, "FAIL the engine is not running: " + (k.Engine != null ? k.Engine.Failure : "none")); yield break; }
+            yield return new WaitForSeconds(1.5f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false; k.clock.hour = 10f; f = Folk.Here;
+            if (f == null || !k.Engine.Folk) { Done(file, "FAIL this build's engine does not know the folk: applyfolkengine.py was not run before it was packed"); yield break; }
+            var gate = Array.Find(k.places, q => q.region == "azureFoothills" && q.id == SaveKeeper.Arrival);
+            yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of("azureFoothills") != null && f.Land_ == "azureFoothills" && f.People.Count > 0, 90f);
+            var land = Land.Of("azureFoothills"); if (land == null || land.sites == null) { Done(file, "FAIL the Foothills are not in this build"); yield break; }
+            Say(f.People.Count == 8, "eight with a name in the Foothills: " + string.Join(", ", f.People.Select(p => p.id)));
+
+            // The day's traveller first: their day is four minutes long.
+            yield return Until(() => f.Traveller != null && !f.Traveller.leaving, 260f); var t = f.Traveller;
+            if (t == null) said.Add("LOOK no traveller came by in four minutes");
+            else
+            {
+                yield return Put(t.at + Quaternion.Euler(0, t.yaw, 0) * Vector3.forward * 5f, t.yaw + 180f); yield return Until(() => t.go != null, 30f); Say(t.go != null, "a traveller waits by the road (" + t.id + ")"); yield return Up(() => t.at, 1.7f, 10f);
+                Say(f.Line == "Speak with the traveller", "the foot of the screen says so: " + f.Line); yield return Shot("traveller"); yield return Tap(Key.E, 1.5f); Say(f.PageOpen, "the use key puts their matter before you"); yield return Shot("traveller-page");
+                yield return Press("leave"); yield return new WaitForSeconds(1f); Say(!f.PageOpen && t.go != null && !t.leaving, "walk on, and they wait"); yield return Tap(Key.E, 1.5f); var free = FindObjectsByType<Button>(FindObjectsSortMode.None).LastOrDefault(b => b.name != "leave" && b.interactable && k.Hud.MenuOpen);
+                if (free != null) { free.onClick.Invoke(); yield return new WaitForSeconds(1.5f); } Say(free != null && !f.PageOpen && f.Line.Length == 0, "answered, they have no more to say"); yield return Shot("traveller-answered"); k.Hud.CloseAll();
+            }
+
+            // A landmark: found by walking up to it, then read again.
+            var mark = land.sites.Find("swordTestingStone"); if (mark == null) Say(false, "the Sword-Testing Stone has its place");
+            else { yield return Put(mark.stand, mark.yaw); yield return Until(() => f.Found == mark.id, 15f); Say(f.Found == mark.id, "walking up to the Sword-Testing Stone finds it"); yield return Shot("landmark"); yield return new WaitForSeconds(1f); Say(f.Near_ == "landmark|" + mark.id, "and it can be read again: " + f.Near_); yield return Tap(Key.E, 1.2f); Say(f.PageOpen, "the use key opens what is known of it"); yield return Shot("landmark-page"); k.Hud.CloseAll(); }
+
+            // A secret: searched once.
+            var cairn = land.sites.Find("azureCairn"); if (cairn == null) Say(false, "the first secret has its place");
+            else { yield return Put(cairn.stand, cairn.yaw); yield return new WaitForSeconds(1.5f); Say(f.Line == "Search the cairn", "beside the cairn: " + f.Line); yield return Shot("secret"); yield return Tap(Key.E, 1.5f); Say(f.Found == cairn.id, "the use key searches it"); yield return Shot("secret-found"); yield return new WaitForSeconds(1.5f); Say(!f.Near_.StartsWith("secret|"), "and there is nothing more to find in it"); }
+
+            // The lair.
+            var den = land.sites.Find("terror_azureFoothills"); if (den == null) Say(false, "the terror's lair has its place");
+            else { yield return Put(den.stand, den.yaw); yield return new WaitForSeconds(1.5f); Say(f.Near_ == "lair|" + den.id, "at the lair: " + f.Line); yield return Tap(Key.E, 1.2f); Say(f.PageOpen, "the use key tells of its terror"); yield return Shot("lair"); k.Hud.CloseAll(); }
+
+            // Somebody of the town, with a word about the land.
+            yield return Put(gate.at, gate.facing); yield return new WaitForSeconds(3f); var crowd = land.crowd; int by = -1; float most = 400f;
+            for (int i = 0; i < crowd.people.Length; i++) { if (crowd.Shown(i) == null || crowd.Beside(crowd.Where(i), 0.5f) != i) continue; float d = Flat(crowd.Where(i) - w.transform.position).magnitude; if (d < most) { most = d; by = i; } }
+            if (by < 0) said.Add("LOOK nobody of the crowd stood still by the gate");
+            else { yield return Up(() => crowd.Where(by), 1.6f, 60f); bool near = f.Near_.StartsWith("towns|"); yield return Tap(Key.E, 1f); if (near) { Say(f.Spoke.Length > 4, "a word from somebody of the town: " + f.Spoke); yield return Shot("town"); } else said.Add("LOOK could not walk up to somebody of the crowd (" + f.Near_ + ")"); }
+
+            // A wanderer: met, then a line of their own.
+            var hua = f.People.FirstOrDefault(p => p.id == "huaLian");
+            if (hua != null)
+            {
+                yield return Put(hua.at + Quaternion.Euler(0, hua.yaw, 0) * Vector3.forward * 4f, hua.yaw + 180f); yield return Until(() => hua.go != null, 30f); yield return Up(() => hua.at, 1.7f, 10f);
+                Say(f.Near_ == "cast|huaLian" && !f.Line.Contains("Hua"), "a stranger first: " + f.Line); yield return Tap(Key.E, 1.5f); yield return Shot("meet"); yield return Press("introduce"); yield return Shot("met"); Say(f.PageOpen && Find("introduce") == null, "introduced, and they have something to say"); k.Hud.CloseAll(); yield return new WaitForSeconds(1.2f); Say(f.Line.Contains("Hua Lian"), "and a name after that: " + f.Line);
+            }
+
+            // Everybody, in every land: there, on the ground, with room round them and facing whoever comes.
+            foreach (var l in Folk.Lands)
+                foreach (var p in Folk.Places(l).ToArray())
+                {
+                    yield return Put(p.Value + new Vector3(2.2f, 0.3f, 2.2f), 225f); yield return Until(() => f.Land_ == l && f.People.Any(q => q.id == p.Key && q.go != null), 45f);
+                    var who = f.People.FirstOrDefault(q => q.id == p.Key); if (who == null || who.go == null) { Say(false, p.Key + " is not at their place in " + l + " (underfoot: " + f.Land_ + ")"); yield return Shot(p.Key); continue; }
+                    RaycastHit hit; bool on = Physics.Raycast(who.at + Vector3.up * 1.2f, Vector3.down, out hit, 3f, FollowCamera.Solid & ~(1 << 2)) && Mathf.Abs(hit.point.y - who.at.y) < 0.15f; float off = Flat(who.at - p.Value).magnitude;
+                    yield return new WaitForSeconds(1f); Say(on && off < 6f, p.Key + " in " + l + ", " + off.ToString("0.0") + " m from the place worked out" + (on ? "" : ", not on the ground") + "; told: " + f.Line); yield return Shot(p.Key);
+                }
+            yield return Put(gate.at, gate.facing); yield return Frames("in the town afterwards");
+            k.Save(); yield return new WaitForSeconds(1f); k.Session.Flush(); Done(file, null);
+        }
+
+        IEnumerator Frames(string where)
+        {
+            var t = new List<float>(); float end = Time.realtimeSinceStartup + 6f; while (Time.realtimeSinceStartup < end) { t.Add(Time.unscaledDeltaTime * 1000f); yield return null; }
+            t.Sort(); said.Add("TIME " + where + ": middle " + t[t.Count / 2].ToString("0.0") + " ms, 99th " + t[(int)(t.Count * 0.99f)].ToString("0.0") + " ms, longest " + t[t.Count - 1].ToString("0.0") + " ms");
+        }
+
+        void Done(string file, string instead) { if (instead != null) said.Add(instead); File.WriteAllLines(file, said); Debug.Log("[Folk] " + string.Join("\n", said)); Application.Quit(); }
+    }
+}

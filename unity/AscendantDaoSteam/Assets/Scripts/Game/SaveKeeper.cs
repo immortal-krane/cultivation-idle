@@ -173,7 +173,7 @@ namespace AscendantDao.Game
         {
             Hud = gameObject.AddComponent<Hud>();
             Hud.Build();
-            if (Engine != null) { Cultivation = new Cultivation(Hud, Engine, roll => Session.Account.KeepBirth(Session.Slot, roll), Born); acts = gameObject.AddComponent<Acts>(); acts.keeper = this; hunts = gameObject.AddComponent<Hunts>(); hunts.keeper = this; }
+            if (Engine != null) { Cultivation = new Cultivation(Hud, Engine, roll => Session.Account.KeepBirth(Session.Slot, roll), Born); acts = gameObject.AddComponent<Acts>(); acts.keeper = this; hunts = gameObject.AddComponent<Hunts>(); hunts.keeper = this; folk = gameObject.AddComponent<Folk>(); folk.keeper = this; }
             gameObject.AddComponent<MapScreen>().keeper = this;
             if (Told != null) Hud.Toast(Told, 12f);
             Card();
@@ -209,7 +209,7 @@ namespace AscendantDao.Game
             if (note != null) Hud.Toast(note, 10f);
             Card();
             Hud.HelpWorld(Living, rig.walker.Flying);
-            if ((acts == null || !acts.Says) && (hunts == null || !hunts.Says)) Hud.Prompt(Ferry.Near != null ? "Take the boat to " + Ferry.Near.where : null);
+            if ((acts == null || !acts.Says) && (hunts == null || !hunts.Says) && (folk == null || !folk.Says)) Hud.Prompt(Ferry.Near != null ? "Take the boat to " + Ferry.Near.where : null);
             if (rig.walker.Flying && air == null) { air = rig.walker.GetComponent<SwordFlight>(); if (air != null && Session.Data != null) air.realm = (int)Session.Data["player"]["realm"].Number; }
             else if (!rig.walker.Flying) air = null; // asked again at each flight: they may have broken through
         }
@@ -280,7 +280,7 @@ namespace AscendantDao.Game
             }, list);
         }
 
-        SwordFlight air; bool menuWas; Acts acts; Hunts hunts;
+        SwordFlight air; bool menuWas; Acts acts; Hunts hunts; Folk folk;
 
         void Card()
         {

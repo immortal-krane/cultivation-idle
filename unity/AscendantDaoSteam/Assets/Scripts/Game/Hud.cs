@@ -115,6 +115,8 @@ namespace AscendantDao.Game
         public void Toast(string text, float seconds = 5f)
         {
             toast.text = text;
+            var room = new Vector2(760, Mathf.Max(72f, toast.preferredHeight + 8f)); toast.rectTransform.sizeDelta = room;
+            ((RectTransform)toast.GetComponent<BackdropFollow>().backdrop.transform).sizeDelta = room + new Vector2(90, 56);
             toast.gameObject.SetActive(true);
             toastUntil = Time.unscaledTime + seconds;
         }

@@ -52,6 +52,18 @@ namespace AscendantDao.Game
         public Vector3 Where(int i) { return Place(i); }
         public int Count(string stage) { int n = 0; for (int i = 0; i < way.Length; i++) if (Doing(i) == stage) n++; return n; }
 
+        /// <summary>Whoever stands or sits nearest to a point and has time for a word (Folk.cs), or -1: not a child, nor anybody walking, at drill or in meditation.</summary>
+        public int Beside(Vector3 at, float within)
+        {
+            int best = -1; float most = within * within;
+            foreach (var l in live)
+            {
+                var p = people[l.id]; if (Moving(l.id) || p.act >= Act.Drill || looks[p.look].name.StartsWith("child")) continue;
+                var d = l.body.go.transform.position - at; if (Mathf.Abs(d.y) > 1.5f) continue; d.y = 0f; if (d.sqrMagnitude < most) { most = d.sqrMagnitude; best = l.id; }
+            }
+            return best;
+        }
+
         /// <summary>Those to be seen inside their own house just now (Household.cs): they go out to work only when they have walked to its door.</summary>
         [NonSerialized] public readonly HashSet<int> kept = new HashSet<int>();
         /// <summary>It is time for somebody at home to set out.</summary>

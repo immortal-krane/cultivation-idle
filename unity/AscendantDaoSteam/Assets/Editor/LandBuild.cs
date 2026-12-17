@@ -210,6 +210,7 @@ namespace AscendantDao.EditorTools
             Keeper(rig, clock, Worth(lands)); PutMap(lands);
             PutWeather(root, light, rig, lands);
             Monsters.Build(report);
+            Cast.Build(report);
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(main, WorldScene);
             report.Add("Regions joined: " + string.Join(", ", lands.Select(l => l.title + " (" + l.tiles.Length + " tiles)")));

@@ -112,6 +112,18 @@ namespace AscendantDao.Game
         public void Struck(string uid, string monster, Action<JsonValue> then) { AskThen(() => Text("struck", uid, monster), then); }
         public void Calm(string uid) { if (hunts) Ask(() => api.InvokeMethod("calm", uid)); }
 
+        // ---- The people, landmarks and secrets of a land (folk.ts, Folk.cs). Answered on the main thread by Answer, as the hunts are.
+
+        volatile bool folk;
+        /// <summary>This engine knows them. One packed before cannot, and the world stays as quiet as it was.</summary>
+        public bool Folk { get { return folk; } }
+        void FolkThen(Func<string> ask, Action<JsonValue> then) { if (folk) Ask(() => { var s = ask(); var v = s.Length > 0 ? JsonValue.Parse(s) : null; answers.Enqueue(() => then(v)); }); }
+        public void FolkIn(string land, Action<JsonValue> then) { FolkThen(() => Text("folk", land), then); }
+        public void Beside(string kind, string id, Action<JsonValue> then) { FolkThen(() => Text("beside", kind, id), then); }
+        public void Reach(string kind, string id, Action<JsonValue> then) { FolkThen(() => Text("reach", kind, id), then); }
+        public void Speak(string kind, string id, Action<JsonValue> then) { FolkThen(() => Text("speak", kind, id), then); }
+        public void Reply(string kind, string id, string button, Action<JsonValue> then) { FolkThen(() => Text("answer", kind, id, button), then); }
+
         /// <summary>Where V8's own library lies: beside the plugins in the editor, in the data folder once built. Main thread.</summary>
         public static void FindV8()
         {
@@ -151,6 +163,7 @@ namespace AscendantDao.Game
             try
             {
                 v8 = Load(script, out api);
+                folk = !(api.GetProperty("beside") is Undefined); if (!folk) Debug.LogWarning("[Engine] this engine does not know the folk: run H/folk/engine/applyfolkengine.py, then node unity/tools/sync-shared.mjs");
                 hunts = !(api.GetProperty("struck") is Undefined); if (!hunts) Debug.LogWarning("[Engine] this engine does not know the hunts: run H/hunts/applyhuntsengine.py, then node unity/tools/sync-shared.mjs");
                 maps = !(api.GetProperty("region") is Undefined); if (!maps) Debug.LogWarning("[Engine] this engine does not know the map: run H/map/applymapengine.py, then node unity/tools/sync-shared.mjs");
                 places = !(api.GetProperty("place") is Undefined);

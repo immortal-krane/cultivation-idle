@@ -230,6 +230,9 @@ namespace AscendantDao.EditorTools
 
         // ------------------------------------------------------------------ caches
 
+        /// <summary>Where the search by chance finds no room, a place worked out beforehand, east and north (unity/out/handover/folk/extra.py).</summary>
+        static readonly Dictionary<string, Vector2> Found = new Dictionary<string, Vector2> { { "azureChest", new Vector2(-1020, 1324) }, { "willowCairn", new Vector2(-1340, 180) } };
+
         static void Secrets(JsonValue region, System.Random rnd)
         {
             float climb = land.plan == null ? float.MaxValue : Num(land.plan, "climb", float.MaxValue);
@@ -251,6 +254,7 @@ namespace AscendantDao.EditorTools
                         if (where == "high") return Hat(p.x, p.y) < highLand || fromRoad[k] > climb ? 0f : Hat(p.x, p.y) / highLand + (Hat(p.x, p.y) - Around(p, 30f)) / 15f;
                         return fromRoad[k] / 100f; // far
                     } });
+                Vector2 kept; if (s == null && Found.TryGetValue(id, out kept)) { var p = U(kept); s = new Reserved { id = id, kind = "secret", name = name, look = kind, at = p, front = Down(p), room = 1.3f, stand = 1.5f }; keptPlaces.Add(s); }
                 if (s != null) { s.prop = "secret" + char.ToUpperInvariant(kind[0]) + kind.Substring(1); }
             }
         }
