@@ -1,74 +1,89 @@
 {
  "atlas": "steamKit_isles.png",
- "atlasSlots": 111,
+ "atlasSlots": 126,
  "materialMakerOverrides": [],
  "materials": {
   "isleLime0": [
    0,
    0,
-   512
+   256
   ],
   "isleLeaf0": [
-   512,
+   256,
    0,
    256
   ],
   "isleLime1": [
-   768,
+   512,
    0,
    256
   ],
   "isleLime2": [
-   1024,
+   768,
    0,
    256
   ],
   "isleGrand2": [
-   1280,
+   1024,
    0,
    256
   ],
   "isleTurf": [
-   1536,
+   1280,
    0,
    256
   ],
   "isleLeaf1": [
-   1792,
+   1536,
    0,
    256
   ],
   "planked74614c_0.32": [
-   512,
-   256,
+   1792,
+   0,
    256
   ],
   "isleGrand1": [
-   768,
+   0,
    256,
    256
   ],
   "isleHide": [
-   1024,
+   256,
    256,
    256
   ],
   "isleShellBack": [
-   1280,
+   512,
    256,
    256
   ],
   "isleGrand0": [
-   1536,
+   768,
    256,
    256
   ],
   "planked5b4433_0.36": [
-   1792,
+   1024,
    256,
    256
   ],
   "planked94754f_0.3": [
+   1280,
+   256,
+   256
+  ],
+  "kitTread1": [
+   1536,
+   256,
+   256
+  ],
+  "kitTread0": [
+   1792,
+   256,
+   256
+  ],
+  "kitTread2": [
    0,
    512,
    256
@@ -78,437 +93,497 @@
    512,
    256
   ],
-  "isleLeaf2": [
+  "kitTreadSlab": [
    512,
+   512,
+   256
+  ],
+  "isleLeaf2": [
+   768,
    512,
    256
   ],
   "thatcha38a55": [
-   768,
+   1024,
    512,
    256
   ],
   "flata9a69c": [
-   1024,
+   1280,
    512,
    256
   ],
   "planked5c4c3d_0.32": [
-   1280,
+   1536,
    512,
    256
   ],
   "isleLimewash": [
-   1536,
+   1792,
    512,
    256
   ],
   "kitLatticeRich": [
-   1792,
-   512,
+   0,
+   768,
    256
   ],
   "isleReef": [
-   0,
+   256,
    768,
    256
   ],
   "isleLightRed": [
-   256,
+   512,
+   768,
+   256
+  ],
+  "flat7b786f": [
+   768,
    768,
    256
   ],
   "isleWhiteStone": [
-   512,
+   1024,
    768,
    256
   ],
   "isleCoralc98563": [
-   768,
+   1280,
    768,
    256
   ],
   "isleCoralb9584c": [
-   1024,
+   1536,
    768,
    256
   ],
   "isleCoral8d5f7a": [
-   1280,
+   1792,
    768,
    256
   ],
   "kitDoorRich": [
-   1536,
-   768,
+   0,
+   1024,
    256
   ],
   "isleNames": [
-   1792,
-   768,
+   256,
+   1024,
    256
   ],
   "isleCorald9788a": [
-   0,
+   512,
    1024,
    256
   ],
   "isleCoral6fa3b5": [
-   256,
+   768,
    1024,
    256
   ],
   "isleCorale0a08a": [
-   512,
+   1024,
    1024,
    256
   ],
   "isleCorald9b36a": [
-   768,
-   1024,
-   256
-  ],
-  "isleGlass": [
-   1024,
-   1024,
-   256
-  ],
-  "isleCoralc65f6a": [
    1280,
-   1024,
-   256
-  ],
-  "isleCoral9a74b5": [
-   1536,
-   1024,
-   256
-  ],
-  "isleCoralc77fae": [
-   1792,
    1024,
    256
   ],
   "kitLattice": [
-   0,
-   1280,
-   256
-  ],
-  "isleCorald98a6a": [
-   256,
-   1280,
-   256
-  ],
-  "isleOyster": [
-   512,
-   1280,
+   1536,
+   1024,
    256
   ],
   "kitSign": [
-   768,
-   1280,
+   1792,
+   1024,
    256
   ],
   "mireDoor": [
-   1024,
+   0,
    1280,
    256
   ],
   "isleShutter": [
-   1280,
+   256,
    1280,
    256
   ],
   "isleDoor": [
-   1536,
+   512,
    1280,
    256
   ],
   "stonededbd1_1.6_0.6_0": [
-   1792,
+   768,
+   1280,
+   128
+  ],
+  "stone97938a_0.9_0.34_0": [
+   896,
    1280,
    128
   ],
   "stonea6a196_1.2_0.45_0": [
-   1920,
+   1024,
    1280,
    128
   ],
   "timber9c3027X": [
+   1152,
+   1280,
+   128
+  ],
+  "stonecbc8be_0.9_0.34_0": [
+   1280,
+   1280,
+   128
+  ],
+  "stonea6a196_1.6_0.6_0": [
+   1408,
+   1280,
+   128
+  ],
+  "tilec8963a": [
+   1536,
+   1280,
+   128
+  ],
+  "roofUnder80271f": [
+   1664,
+   1280,
+   128
+  ],
+  "flate6dfcd": [
+   1792,
+   1280,
+   128
+  ],
+  "timber96673aX": [
+   1920,
+   1280,
+   128
+  ],
+  "planked7d6145_0.34": [
+   768,
+   1408,
+   128
+  ],
+  "timber6f4827X": [
+   896,
+   1408,
+   128
+  ],
+  "timber5b4433Y": [
+   1024,
+   1408,
+   128
+  ],
+  "kitCloth5d5349": [
+   1152,
+   1408,
+   128
+  ],
+  "timber7d6145Y": [
+   1280,
+   1408,
+   128
+  ],
+  "timber9c3027Z": [
+   1408,
+   1408,
+   128
+  ],
+  "timbera8382cX": [
+   1536,
+   1408,
+   128
+  ],
+  "stonea5a596_1.2_0.55_0": [
+   1664,
+   1408,
+   128
+  ],
+  "roofUnder574737": [
    1792,
    1408,
    128
   ],
-  "stonecbc8be_0.9_0.34_0": [
+  "tiled0a043": [
    1920,
    1408,
    128
   ],
-  "tilec8963a": [
-   0,
-   1536,
-   128
-  ],
-  "roofUnder80271f": [
-   128,
-   1536,
-   128
-  ],
-  "flate6dfcd": [
-   256,
-   1536,
-   128
-  ],
-  "timber96673aX": [
-   384,
-   1536,
-   128
-  ],
-  "timber5b4433Y": [
-   512,
-   1536,
-   128
-  ],
-  "kitCloth5d5349": [
-   640,
-   1536,
-   128
-  ],
-  "timber9c3027Z": [
-   768,
-   1536,
-   128
-  ],
-  "timbera8382cX": [
-   896,
-   1536,
-   128
-  ],
-  "stonea5a596_1.2_0.55_0": [
-   1024,
-   1536,
-   128
-  ],
-  "roofUnder574737": [
-   1152,
-   1536,
-   128
-  ],
-  "tiled0a043": [
-   1280,
-   1536,
-   128
-  ],
   "roofUnder6f4827": [
-   1408,
+   0,
    1536,
    128
   ],
   "timber4f4236Z": [
-   1536,
+   128,
    1536,
    128
   ],
   "timbera8382cZ": [
-   1664,
+   256,
    1536,
    128
   ],
   "timber3d3730Z": [
-   1792,
+   384,
    1536,
    128
   ],
   "timber9c3027Y": [
-   1920,
+   512,
    1536,
    128
   ],
   "timbera89560X": [
-   0,
-   1664,
+   640,
+   1536,
    128
   ],
   "timbera8382cY": [
-   128,
-   1664,
+   768,
+   1536,
    128
   ],
   "kitBronze": [
-   256,
-   1664,
+   896,
+   1536,
+   128
+  ],
+  "stone716d65_1.2_0.45_0": [
+   1024,
+   1536,
    128
   ],
   "thatchXa38a55": [
-   384,
-   1664,
+   1152,
+   1536,
    128
   ],
   "timber5b4433Z": [
-   512,
-   1664,
+   1280,
+   1536,
    128
   ],
   "timber74614cX": [
-   640,
-   1664,
+   1408,
+   1536,
    128
   ],
   "isleGrandEye": [
-   768,
-   1664,
+   1536,
+   1536,
    128
   ],
   "timber4f4236Y": [
-   896,
    1664,
+   1536,
    128
   ],
   "isleTrim": [
-   1024,
-   1664,
+   1792,
+   1536,
    128
   ],
   "timbera89560Y": [
-   1152,
-   1664,
+   1920,
+   1536,
    128
   ],
   "coastPine": [
-   1280,
+   0,
    1664,
    128
   ],
   "timber574737Z": [
-   1408,
+   128,
    1664,
    128
   ],
   "roofFascia9c3027": [
-   1536,
+   256,
+   1664,
+   128
+  ],
+  "timber6f4827Y": [
+   384,
    1664,
    128
   ],
   "kitCloth201d1f": [
+   512,
    1664,
+   128
+  ],
+  "timber6f4827Z": [
+   640,
    1664,
    128
   ],
   "timber4f4236X": [
-   1792,
+   768,
    1664,
    128
   ],
   "isleRust": [
-   1920,
+   896,
    1664,
    128
   ],
   "thatchEdgea38a55": [
-   0,
-   1792,
+   1024,
+   1664,
    128
   ],
   "isleShellOut": [
-   128,
-   1792,
+   1152,
+   1664,
    128
   ],
   "isleShellIn": [
-   256,
-   1792,
+   1280,
+   1664,
+   128
+  ],
+  "isleGlass": [
+   1408,
+   1664,
+   128
+  ],
+  "isleCoralc65f6a": [
+   1536,
+   1664,
    128
   ],
   "timber5c4c3dZ": [
-   384,
+   1664,
+   1664,
+   128
+  ],
+  "isleCoral9a74b5": [
    1792,
+   1664,
+   128
+  ],
+  "isleCoralc77fae": [
+   1920,
+   1664,
    128
   ],
   "timber8e2f27Z": [
-   512,
+   0,
    1792,
    128
   ],
   "roofFascia6f4827": [
-   640,
+   128,
    1792,
    128
   ],
   "kitClothb7ab8f": [
-   768,
+   256,
    1792,
    128
   ],
   "timber94754fZ": [
-   896,
+   384,
    1792,
    128
   ],
   "isleBronze": [
-   1024,
+   512,
+   1792,
+   128
+  ],
+  "isleCorald98a6a": [
+   640,
    1792,
    128
   ],
   "lanternPaperf0a14a": [
-   1152,
+   768,
    1792,
    128
   ],
   "islePearl": [
-   1280,
+   896,
+   1792,
+   128
+  ],
+  "isleOyster": [
+   1024,
    1792,
    128
   ],
   "coastBark": [
-   1408,
+   1152,
+   1792,
+   128
+  ],
+  "lanternPaperc2442f": [
+   1280,
    1792,
    128
   ],
   "lanternPaperffe0a0": [
-   1536,
+   1408,
    1792,
    128
   ],
   "lanternPaperffd27a": [
-   1664,
+   1536,
    1792,
    128
   ],
   "timber8e2f27X": [
-   1792,
+   1664,
    1792,
    128
   ],
   "isleShellHeap": [
-   1920,
+   1792,
    1792,
    128
   ],
   "timbera89560Z": [
+   1920,
+   1792,
+   128
+  ],
+  "isleWeed": [
    0,
    1920,
    128
   ],
-  "isleWeed": [
+  "lanternPapere8d9b4": [
    128,
    1920,
    128
   ],
-  "lanternPapere8d9b4": [
+  "timber8e2f27Y": [
    256,
    1920,
    128
   ],
-  "timber8e2f27Y": [
+  "lanternPaperb8402e": [
    384,
    1920,
    128
   ],
-  "lanternPaperb8402e": [
+  "isleShell": [
    512,
    1920,
    128
   ],
-  "isleShell": [
+  "lanternCap6f4827": [
    640,
    1920,
    128
@@ -518,27 +593,27 @@
    1920,
    128
   ],
-  "isleBarnacle": [
+  "lanternPaperffcf7a": [
    896,
    1920,
    128
   ],
-  "timber574737Y": [
+  "isleBarnacle": [
    1024,
    1920,
    128
   ],
-  "timber5c4c3dX": [
+  "timber574737Y": [
    1152,
    1920,
    128
   ],
-  "isleCloth": [
+  "timber5c4c3dX": [
    1280,
    1920,
    128
   ],
-  "lanternCap6f4827": [
+  "isleCloth": [
    1408,
    1920,
    128
@@ -601,7 +676,7 @@
     "roofTop": 24.0
    },
    "materials": {},
-   "bytes": 402288
+   "bytes": 404080
   },
   {
    "name": "karstB",
@@ -627,7 +702,7 @@
     "roofTop": 19.0
    },
    "materials": {},
-   "bytes": 1031800
+   "bytes": 1036600
   },
   {
    "name": "karstC",
@@ -653,7 +728,7 @@
     "roofTop": 10.0
    },
    "materials": {},
-   "bytes": 611708
+   "bytes": 614716
   },
   {
    "name": "karstArch",
@@ -679,7 +754,7 @@
     "roofTop": 15
    },
    "materials": {},
-   "bytes": 914028
+   "bytes": 919084
   },
   {
    "name": "coralPink",
@@ -705,7 +780,7 @@
     "roofTop": 0.1
    },
    "materials": {},
-   "bytes": 223848
+   "bytes": 223336
   },
   {
    "name": "coralViolet",
@@ -731,7 +806,7 @@
     "roofTop": 0.1
    },
    "materials": {},
-   "bytes": 224088
+   "bytes": 223896
   },
   {
    "name": "reefLight",
@@ -855,7 +930,7 @@
     "mm_stoneFoundation_cbc8be": 4,
     "mm_stoneFoundation_dedbd1": 266
    },
-   "bytes": 957364
+   "bytes": 957268
   },
   {
    "name": "pearlQuay",
@@ -886,7 +961,7 @@
     "mm_stoneFoundation_cbc8be": 5,
     "mm_stoneFoundation_dedbd1": 84
    },
-   "bytes": 262500
+   "bytes": 262436
   },
   {
    "name": "pearlPalace",
@@ -1071,7 +1146,7 @@
     "roofTop": 11
    },
    "materials": {},
-   "bytes": 313376
+   "bytes": 314656
   },
   {
    "name": "grandfatherReef",
@@ -1099,13 +1174,188 @@
    "materials": {
     "mm_darkTimber_5c4c3d": 24
    },
-   "bytes": 320660
+   "bytes": 320276
+  },
+  {
+   "name": "bridge_thousandIsles_west",
+   "kit": "land",
+   "w": 11.938,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2392,
+    "LOD1": 920,
+    "LOD2": 380
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.797,
+    "form": "bridge",
+    "eave": -0.25
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 158,
+    "mm_darkTimber_7d6145": 210,
+    "mm_redLacquer": 404,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 265244
+  },
+  {
+   "name": "bridge_thousandIsles_west2",
+   "kit": "land",
+   "w": 19.472,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 3280,
+    "LOD1": 1248,
+    "LOD2": 572
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.174,
+    "form": "bridge",
+    "eave": 0.0
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 198,
+    "mm_darkTimber_7d6145": 342,
+    "mm_redLacquer": 632,
+    "mm_stoneFoundation_97938a": 20,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 366320
+  },
+  {
+   "name": "bridge_thousandIsles_west3",
+   "kit": "land",
+   "w": 11.948,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2392,
+    "LOD1": 920,
+    "LOD2": 380
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.797,
+    "form": "bridge",
+    "eave": 0.5
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 158,
+    "mm_darkTimber_7d6145": 210,
+    "mm_redLacquer": 404,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 265244
+  },
+  {
+   "name": "bridge_thousandIsles_west4",
+   "kit": "land",
+   "w": 30.056,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 4880,
+    "LOD1": 1972,
+    "LOD2": 1012
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.703,
+    "form": "bridge",
+    "eave": -0.75
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 434,
+    "mm_darkTimber_7d6145": 528,
+    "mm_redLacquer": 936,
+    "mm_stoneFoundation_716d65": 7,
+    "mm_stoneFoundation_97938a": 27,
+    "mm_stoneFoundation_a6a196": 20
+   },
+   "bytes": 562696
+  },
+  {
+   "name": "thousandIslesStair_palaceStair_0",
+   "kit": "land",
+   "w": 57.4,
+   "d": 9,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 24540,
+    "LOD1": 4532,
+    "LOD2": 824
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 13.4,
+    "form": "bridge",
+    "eave": 22.4
+   },
+   "materials": {
+    "glow_ffcf7a": 48,
+    "mm_stoneFoundation_97938a": 788,
+    "mm_stoneFoundation_a6a196": 1780
+   },
+   "bytes": 1802168
   }
  ],
  "mmMaterials": [
   "glow_b8402e",
+  "glow_c2442f",
   "glow_e8d9b4",
   "glow_f0a14a",
+  "glow_ffcf7a",
   "glow_ffd27a",
   "glow_ffe0a0",
   "mm_canopyFabric_201d1f",
@@ -1118,6 +1368,7 @@
   "mm_darkTimber_5b4433",
   "mm_darkTimber_5c4c3d",
   "mm_darkTimber_74614c",
+  "mm_darkTimber_7d6145",
   "mm_darkTimber_8e2f27",
   "mm_darkTimber_94754f",
   "mm_darkTimber_96673a",
@@ -1128,15 +1379,17 @@
   "mm_redLacquer_80271f",
   "mm_roofTiles_c8963a",
   "mm_roofTiles_d0a043",
+  "mm_stoneFoundation_716d65",
+  "mm_stoneFoundation_97938a",
   "mm_stoneFoundation_a5a596",
   "mm_stoneFoundation_a6a196",
   "mm_stoneFoundation_cbc8be",
   "mm_stoneFoundation_dedbd1"
  ],
  "seconds": {
-  "build": 5.3,
-  "atlasBake": 2.6,
-  "export": 1.1
+  "build": 7.2,
+  "atlasBake": 2.4,
+  "export": 1.6
  },
  "sheet": "steamKit_isles",
  "size": 2048

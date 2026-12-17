@@ -4,7 +4,12 @@
   "about": "The Thousand Isles (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): green limestone islands in a turquoise sea. Pearlhaven lies round its horseshoe harbour under a golden palace, its bell on a rock at the mouth. No road comes here: boats cross from the Leviathan Coast and the Mirage Sands, and smaller ones go between the islands.",
   "edgeKeep": 96,
   "afoot": 1,
-  "look": {"grass": "6fa548", "earth": "a08a62", "rock": "8d8e83", "water": "2fb3ad", "sand": "e2d3ac", "blades": 0.9, "haze": "cfe6e4", "hazeBy": 0.3, "near": 1.0, "far": 1.1},
+  "look": {"grass": "6fa548", "earth": "a08a62", "rock": "8d8e83", "water": "2fb3ad", "sand": "e2d3ac", "blades": 0.9, "haze": "cfe6e4", "hazeBy": 0.3, "near": 1.0, "far": 1.1,
+    "patches": [
+      {"at": [9655, -2105], "half": [170, 150], "grass": "c2b44a", "earth": "a8905a", "blades": 0.8, "thin": 0.1, "why": "the gold rice steps over Goldsteps"},
+      {"at": [9200, -1790], "half": [280, 150], "grass": "4f8a40", "thin": -0.05, "why": "the dark wooded hill behind the palace"},
+      {"at": [9600, -3110], "half": [200, 170], "grass": "8ab24e", "earth": "b89e6c", "why": "the ring island, lighter and sandier"}
+    ]},
   "hills": {"jag": 10, "ridge": 8, "from": 14, "full": 70, "scale": 120},
   "erosion": {"drops": 200000, "steps": 64, "erode": 0.28, "deposit": 0.28, "capacity": 4.5, "inertia": 0.06, "evaporate": 0.015, "gravity": 4, "maxCut": 4, "maxFill": 2},
   "grain": {"broad": 1.2, "fine": 0.2, "rock": 2.8},
