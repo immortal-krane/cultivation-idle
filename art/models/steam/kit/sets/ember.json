@@ -1,6 +1,6 @@
 {
  "atlas": "steamKit_ember.png",
- "atlasSlots": 38,
+ "atlasSlots": 50,
  "materialMakerOverrides": [],
  "materials": {
   "emberTrim": [
@@ -68,99 +68,159 @@
    1536,
    512
   ],
-  "emberSalt": [
-   512,
-   1536,
-   512
-  ],
   "kitLattice": [
-   1024,
+   512,
    1536,
    256
   ],
   "kitDoor": [
-   1280,
+   768,
    1536,
    256
   ],
-  "stone4c474a_1.3_0.6_0": [
+  "emberSalt": [
+   1024,
    1536,
+   256
+  ],
+  "stone97938a_0.9_0.34_0": [
+   1280,
+   1536,
+   128
+  ],
+  "stone4c474a_1.3_0.6_0": [
+   1408,
    1536,
    128
   ],
   "timber8f2f26X": [
+   1536,
+   1536,
+   128
+  ],
+  "planked7d6145_0.34": [
    1664,
+   1536,
+   128
+  ],
+  "timber6f4827X": [
+   1792,
    1536,
    128
   ],
   "tile37343a": [
-   1792,
+   1920,
    1536,
    128
   ],
   "roofUnder6f4827": [
-   1920,
-   1536,
+   1280,
+   1664,
    128
   ],
   "stone7d4034_0.8_0.3_0": [
+   1408,
+   1664,
+   128
+  ],
+  "stone716d65_1.2_0.45_0": [
    1536,
+   1664,
+   128
+  ],
+  "timber7d6145Y": [
+   1664,
+   1664,
+   128
+  ],
+  "stonea6a196_1.6_0.6_0": [
+   1792,
    1664,
    128
   ],
   "timber8f2f26Z": [
-   1664,
-   1664,
-   128
-  ],
-  "lanternPaperff8a2a": [
-   1792,
-   1664,
-   128
-  ],
-  "timber8f2f26Y": [
    1920,
    1664,
    128
   ],
-  "lanternPaperffc25a": [
+  "timber9c3027X": [
+   512,
+   1792,
+   128
+  ],
+  "lanternPaperff8a2a": [
+   640,
+   1792,
+   128
+  ],
+  "timber6f4827Y": [
+   768,
+   1792,
+   128
+  ],
+  "timber8f2f26Y": [
+   896,
+   1792,
+   128
+  ],
+  "timber9c3027Z": [
    1024,
    1792,
    128
   ],
-  "roofFascia6f4827": [
+  "lanternPaperffc25a": [
    1152,
    1792,
    128
   ],
-  "emberGilt": [
+  "roofFascia6f4827": [
    1280,
    1792,
    128
   ],
-  "kitCloth7a1f1a": [
+  "emberGilt": [
    1408,
    1792,
    128
   ],
-  "emberBronze": [
+  "kitCloth7a1f1a": [
    1536,
    1792,
    128
   ],
-  "emberWrapped": [
+  "emberBronze": [
    1664,
    1792,
    128
   ],
-  "emberOre5b4338": [
+  "timber6f4827Z": [
    1792,
    1792,
    128
   ],
-  "emberOre3d3a3c": [
+  "emberWrapped": [
    1920,
    1792,
+   128
+  ],
+  "emberOre5b4338": [
+   512,
+   1920,
+   128
+  ],
+  "flat7b786f": [
+   640,
+   1920,
+   128
+  ],
+  "emberOre3d3a3c": [
+   768,
+   1920,
+   128
+  ],
+  "lanternPaperc2442f": [
+   896,
+   1920,
    128
   ],
   "emberBrass": [
@@ -183,7 +243,7 @@
    1920,
    128
   ],
-  "timber6f4827X": [
+  "lanternCap6f4827": [
    1536,
    1920,
    128
@@ -247,7 +307,7 @@
     "mm_stoneFoundation_4c474a": 8,
     "mm_stoneFoundation_7d4034": 1180
    },
-   "bytes": 2525380
+   "bytes": 2525252
   },
   {
    "name": "cinderGate",
@@ -596,25 +656,139 @@
     "glow_ffc25a": 1
    },
    "bytes": 20416
+  },
+  {
+   "name": "bridge_emberWastes_redDust",
+   "kit": "land",
+   "w": 58.594,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 9492,
+    "LOD1": 4048,
+    "LOD2": 2252
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": 5.149
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 1102,
+    "mm_darkTimber_7d6145": 1032,
+    "mm_redLacquer": 1848,
+    "mm_stoneFoundation_716d65": 28,
+    "mm_stoneFoundation_97938a": 48,
+    "mm_stoneFoundation_a6a196": 44
+   },
+   "bytes": 1125124
+  },
+  {
+   "name": "bridge_emberWastes_kunlun",
+   "kit": "land",
+   "w": 60.32,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 9728,
+    "LOD1": 4120,
+    "LOD2": 2284
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": 5.904
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 1102,
+    "mm_darkTimber_7d6145": 1062,
+    "mm_redLacquer": 1924,
+    "mm_stoneFoundation_716d65": 28,
+    "mm_stoneFoundation_97938a": 48,
+    "mm_stoneFoundation_a6a196": 44
+   },
+   "bytes": 1150284
+  },
+  {
+   "name": "bridge_emberWastes_mirage",
+   "kit": "land",
+   "w": 57.023,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 9040,
+    "LOD1": 3756,
+    "LOD2": 2060
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": -3.518
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 926,
+    "mm_darkTimber_7d6145": 1008,
+    "mm_redLacquer": 1848,
+    "mm_stoneFoundation_716d65": 21,
+    "mm_stoneFoundation_97938a": 41,
+    "mm_stoneFoundation_a6a196": 36
+   },
+   "bytes": 1061320
   }
  ],
  "mmMaterials": [
+  "glow_c2442f",
   "glow_ff8a2a",
   "glow_ffc25a",
   "mm_canopyFabric_491310",
   "mm_canopyFabric_7a1f1a",
   "mm_darkTimber",
   "mm_darkTimber_5a4636",
+  "mm_darkTimber_7d6145",
   "mm_darkTimber_8f2f26",
   "mm_doorsShutters",
+  "mm_redLacquer",
   "mm_roofTiles_37343a",
   "mm_stoneFoundation_4c474a",
-  "mm_stoneFoundation_7d4034"
+  "mm_stoneFoundation_716d65",
+  "mm_stoneFoundation_7d4034",
+  "mm_stoneFoundation_97938a",
+  "mm_stoneFoundation_a6a196"
  ],
  "seconds": {
-  "build": 2.8,
-  "atlasBake": 2.5,
-  "export": 1.0
+  "build": 3.6,
+  "atlasBake": 2.1,
+  "export": 1.2
  },
  "sheet": "steamKit_ember",
  "size": 2048
