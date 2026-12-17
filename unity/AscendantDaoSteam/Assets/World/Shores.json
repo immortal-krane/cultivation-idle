@@ -1,0 +1,15 @@
+{
+  "about": "Where the world's coast is wanted one way or another (LandCoast.cs). Everywhere else its bays, beaches and cliffs fall as the land lies.",
+  "harbours": [
+    {"at": [10035, 190], "mouth": [10270, -80], "radius": 128, "gap": 16, "why": "Tidewatch Harbour: the painting's sheltered basin, the sea gate across its mouth"},
+    {"at": [9205, -2215], "mouth": [9215, -2340], "radius": 102, "gap": 40, "why": "Pearlhaven's horseshoe"}
+  ],
+  "cliffs": [
+    {"at": [10260, 130], "radius": 170, "why": "the north point of Tidewatch's mouth"},
+    {"at": [10080, -60], "radius": 160, "why": "the south point"}
+  ],
+  "beaches": [
+    {"at": [10700, 900], "radius": 420, "why": "the long black beach the leviathan lies on"},
+    {"at": [9160, -720], "radius": 200, "why": "where the road meets the ferry to the Isles"}
+  ]
+}
