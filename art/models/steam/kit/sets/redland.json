@@ -1054,9 +1054,9 @@
   "mm_stoneFoundation_b99c74"
  ],
  "seconds": {
-  "build": 7.2,
+  "build": 7.0,
   "atlasBake": 2.4,
-  "export": 1.7
+  "export": 1.6
  },
  "sheet": "steamKit_redland",
  "size": 2048
