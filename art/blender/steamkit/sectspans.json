@@ -1,4 +1,15 @@
 {"spans": [
+ {"name": "cloudpiercerStair_longStair_0", "kind": "grand", "span": 76.36, "width": 6, "ya": 110, "yb": 140, "rise": 0, "steps": 188, "land": 1.8, "region": "cloudpiercer"},
+ {"name": "cloudpiercerStair_longStair_1", "kind": "grand", "span": 76.36, "width": 6, "ya": 140, "yb": 170, "rise": 0, "steps": 188, "land": 1.8, "region": "cloudpiercer"},
+ {"name": "cloudpiercerStair_longStair_2", "kind": "grand", "span": 76.361, "width": 6, "ya": 170, "yb": 200, "rise": 0, "steps": 188, "land": 1.8, "region": "cloudpiercer"},
+ {"name": "cloudpiercerStair_longStair_3", "kind": "grand", "span": 76.36, "width": 6, "ya": 200, "yb": 230, "rise": 0, "steps": 188, "land": 1.8, "region": "cloudpiercer"},
+ {"name": "cloudpiercerStair_longStair_4", "kind": "grand", "span": 74.876, "width": 6, "ya": 230, "yb": 260, "rise": 0, "steps": 188, "land": 1.8, "region": "cloudpiercer"},
+ {"name": "cloudpiercerSpan_west_0", "kind": "chain", "span": 77.006, "width": 3, "ya": 252, "yb": 260, "rise": -1.9252, "steps": 0, "land": 0, "region": "cloudpiercer"},
+ {"name": "cloudpiercerSpan_farwest_0", "kind": "chain", "span": 78.746, "width": 3, "ya": 252, "yb": 262, "rise": -1.9687, "steps": 0, "land": 0, "region": "cloudpiercer"},
+ {"name": "cloudpiercerSpan_east_0", "kind": "chain", "span": 83.024, "width": 3, "ya": 254, "yb": 260, "rise": -2.0756, "steps": 0, "land": 0, "region": "cloudpiercer"},
+ {"name": "cloudpiercerSpan_farEast_0", "kind": "chain", "span": 80.777, "width": 3, "ya": 254, "yb": 266, "rise": -2.0194, "steps": 0, "land": 0, "region": "cloudpiercer"},
+ {"name": "cloudpiercerSpan_well_0", "kind": "chain", "span": 92.195, "width": 3, "ya": 258, "yb": 266, "rise": -2.3049, "steps": 0, "land": 0, "region": "cloudpiercer"},
+ {"name": "thousandIslesStair_palaceStair_0", "kind": "grand", "span": 57.4, "width": 9, "ya": 3.6, "yb": 26, "rise": 0, "steps": 140, "land": 1.8, "region": "thousandIsles"},
  {"name": "sectStair_0", "kind": "grand", "span": 35.36, "width": 8, "ya": 50, "yb": 64, "rise": 0, "steps": 88, "land": 1.8, "region": "azureFoothills"},
  {"name": "sectStair_1", "kind": "grand", "span": 29.4, "width": 8, "ya": 64, "yb": 76, "rise": 0, "steps": 75, "land": 1.8, "region": "azureFoothills"},
  {"name": "sectStair_2", "kind": "grand", "span": 29.4, "width": 8, "ya": 76, "yb": 88, "rise": 0, "steps": 75, "land": 1.8, "region": "azureFoothills"},
@@ -25,16 +36,5 @@
  {"name": "placeStair_cloud_2", "kind": "stair", "span": 38.723, "width": 3, "ya": 118.005, "yb": 136.218, "rise": 0, "steps": 114, "land": 1.6, "region": "azureFoothills"},
  {"name": "placeStair_cliff_0", "kind": "cliff", "span": 37.947, "width": 3, "ya": 40.724, "yb": 56.711, "rise": 0, "steps": 100, "land": 1.8, "region": "azureFoothills"},
  {"name": "placeStair_cliff_1", "kind": "cliff", "span": 45.826, "width": 3, "ya": 56.711, "yb": 76.056, "rise": 0, "steps": 121, "land": 1.8, "region": "azureFoothills"},
- {"name": "kunlunStair_sectStair_0", "kind": "grand", "span": 62.84, "width": 11, "ya": 178, "yb": 203, "rise": 0, "steps": 157, "land": 1.8, "region": "kunlun"},
- {"name": "cloudpiercerStair_longStair_0", "kind": "grand", "span": 76.36, "width": 6, "ya": 110, "yb": 140, "rise": 0, "steps": 188, "land": 1.8, "region": "cloudpiercer"},
- {"name": "cloudpiercerStair_longStair_1", "kind": "grand", "span": 76.36, "width": 6, "ya": 140, "yb": 170, "rise": 0, "steps": 188, "land": 1.8, "region": "cloudpiercer"},
- {"name": "cloudpiercerStair_longStair_2", "kind": "grand", "span": 76.361, "width": 6, "ya": 170, "yb": 200, "rise": 0, "steps": 188, "land": 1.8, "region": "cloudpiercer"},
- {"name": "cloudpiercerStair_longStair_3", "kind": "grand", "span": 76.36, "width": 6, "ya": 200, "yb": 230, "rise": 0, "steps": 188, "land": 1.8, "region": "cloudpiercer"},
- {"name": "cloudpiercerStair_longStair_4", "kind": "grand", "span": 74.876, "width": 6, "ya": 230, "yb": 260, "rise": 0, "steps": 188, "land": 1.8, "region": "cloudpiercer"},
- {"name": "cloudpiercerSpan_west_0", "kind": "chain", "span": 77.006, "width": 3, "ya": 252, "yb": 260, "rise": -1.9252, "steps": 0, "land": 0, "region": "cloudpiercer"},
- {"name": "cloudpiercerSpan_farwest_0", "kind": "chain", "span": 78.746, "width": 3, "ya": 252, "yb": 262, "rise": -1.9687, "steps": 0, "land": 0, "region": "cloudpiercer"},
- {"name": "cloudpiercerSpan_east_0", "kind": "chain", "span": 83.024, "width": 3, "ya": 254, "yb": 260, "rise": -2.0756, "steps": 0, "land": 0, "region": "cloudpiercer"},
- {"name": "cloudpiercerSpan_farEast_0", "kind": "chain", "span": 80.777, "width": 3, "ya": 254, "yb": 266, "rise": -2.0194, "steps": 0, "land": 0, "region": "cloudpiercer"},
- {"name": "cloudpiercerSpan_well_0", "kind": "chain", "span": 92.195, "width": 3, "ya": 258, "yb": 266, "rise": -2.3049, "steps": 0, "land": 0, "region": "cloudpiercer"},
- {"name": "thousandIslesStair_palaceStair_0", "kind": "grand", "span": 57.4, "width": 9, "ya": 3.6, "yb": 26, "rise": 0, "steps": 140, "land": 1.8, "region": "thousandIsles"}
+ {"name": "kunlunStair_sectStair_0", "kind": "grand", "span": 62.84, "width": 11, "ya": 178, "yb": 203, "rise": 0, "steps": 157, "land": 1.8, "region": "kunlun"}
 ]}
