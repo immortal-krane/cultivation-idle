@@ -44,7 +44,7 @@ namespace AscendantDao.EditorTools
         public static void All(string id, string done)
         {
             Id = id; camera = null;
-            foreach (var one in new Dictionary<string, System.Action> { { "village", VillageCheck.Run }, { "way", WayCheck.Run }, { "place", PlaceCheck.Run }, { "camera", CameraCheck.Run } })
+            foreach (var one in new Dictionary<string, System.Action> { { "village", VillageCheck.Run }, { "way", WayCheck.Run }, { "place", PlaceCheck.Run }, { "road", PlaceCheck.Roads }, { "camera", CameraCheck.Run } })
                 try { one.Value(); } catch (System.Exception e) { File.WriteAllText(Out(one.Key + "-check.txt"), "STOPPED: " + e); }
             Id = First; Debug.Log("[Mark] " + done);
         }

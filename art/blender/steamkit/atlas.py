@@ -25,6 +25,7 @@ CELL = 256
 UNIT = 64  # the smallest square
 SMALL = {'flat': 128, 'dye': 128, 'jar': 128, 'sack': 128, 'vegLeaf': 128, 'goStone': 128, 'dot': 64}  # by a material's first letters
 KEEP = 0.6  # of a colour's share of the kits' faces (percent): one that covers this much is a wall, and keeps its square
+BROAD = 12  # the largest surfaces keep 512 px however full the sheet gets
 MARGIN = 6  # pixels kept clear inside each square, so mipmaps don't bleed between squares
 BIG_M, SMALL_M = 3.0, 1.5
 
@@ -53,6 +54,25 @@ def areas(objs):
     return out
 
 
+def make_room(surfaces, size):
+    """Halve the squares of the surfaces least seen until everything fits: all the 256 px ones that need it, then the
+    128 px ones. Pictures and the broadest surfaces are never touched."""
+    over = sum(n * n for n in size.values()) - SIZE * SIZE
+    halved = 0
+    for px in (CELL, CELL // 2):
+        for m in reversed(surfaces):
+            if over <= 0:
+                break
+            if size[m] == px:
+                size[m] = px // 2
+                over -= px * px * 3 // 4
+                halved += 1
+    if over > 0:
+        raise RuntimeError('the atlas is full: even the smallest squares do not fit')
+    if halved:
+        print('ATLAS no room for all at full size:', halved, 'of the least seen colours halved')
+
+
 def allocate(area):
     """Give each material a square: as many of the largest surfaces as fit 512 px, small plain colours 128 or 64 px,
     the rest 256 px."""
@@ -68,8 +88,9 @@ def allocate(area):
     print('ATLAS', len(mats), 'materials,', sum(1 for m in mats if is_decal(m)), 'pictures')
     surfaces = [m for m in mats if not is_decal(m)]
     free = (SIZE * SIZE - sum(n * n for n in size.values())) // (CELL * CELL)
-    for m in surfaces[:max(0, min(len(surfaces), free // 3))]:
+    for m in surfaces[:max(BROAD, free // 3)]:
         size[m] = 2 * CELL
+    make_room(surfaces, size)
     grid = SIZE // UNIT
     used = np.zeros((grid, grid), bool)
     slots = {}

@@ -26,8 +26,8 @@ namespace AscendantDao.Game
                 if (asked != null && l.id != asked) continue;
                 if (Land.Now == null || Land.Now.id != l.id)
                 {
-                    int mine = System.Array.IndexOf(world.lands, l); var t = System.Array.Find(world.tiles, q => q.land == mine); var to = new Vector3(t.a * world.size + world.size * 0.5f, 0, t.b * world.size + world.size * 0.5f); to.y = world.CoarseHeight(to.x, to.z);
-                    k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = to } }); yield return null;
+                    var gate = System.Array.Find(k.places, q => q.region == l.id && q.id == SaveKeeper.Arrival); if (gate == null) { said.Add("FAIL nowhere to arrive in " + l.id); continue; }
+                    k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = gate.at, facing = gate.facing } }); yield return null;
                     float late = Time.realtimeSinceStartup + 90f; while ((k.rig.Holding || Land.Of(l.id) == null) && Time.realtimeSinceStartup < late) yield return null;
                 }
                 var land = Land.Of(l.id); if (land == null || land.sites == null) { said.Add("FAIL no kept places in " + l.id); continue; }

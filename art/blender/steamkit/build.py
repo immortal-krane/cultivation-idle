@@ -33,6 +33,7 @@ import caverns  # noqa: E402
 import gathering  # noqa: E402
 import willow  # noqa: E402
 import soul  # noqa: E402
+import frost  # noqa: E402
 
 kits.PROPS.update(market.PROPS)
 
@@ -101,8 +102,9 @@ VARIANTS = [
     *[('prop', n, w, d, 1, 0, x) for n, w, d, x, _ in places.YARD],
     # what is gathered in every region, and the small things of a reserved place (gathering.py)
     *[('prop', n, w, d, 1, 0, x) for n, w, d, x, _ in gathering.YARD],
-    # what each other region has of its own: Willowmere (willow.py), the Valley of Wailing Souls (soul.py)
-    *[('land', n, w, d, 1, 0, x) for n, w, d, x in willow.BUILDINGS + soul.BUILDINGS],
+    # what each other region has of its own: Willowmere (willow.py), the Valley of Wailing Souls (soul.py), Frostpeak (frost.py).
+    # A region's module joins this list when the region is built: every colour here takes room on the one atlas.
+    *[('land', n, w, d, 1, 0, x) for n, w, d, x in willow.BUILDINGS + soul.BUILDINGS + frost.BUILDINGS],
     # the buildings one can go into, their rooms and their doors (rooms.py): last, for they wear the others' materials
     *rooms.variants(),
     # what lies under the ground (caverns.py): a shell of rock each, with what is in it
@@ -300,6 +302,9 @@ for kind, spec, objs, sockets, tris in built:
                 [col_box('COL_0', (-0.85, -0.22, 0), (0.85, 0.22, 0.5))] if p == 'stoneBench' else [])
     elif kind in ('land', 'base'):  # each recipe lists its own boxes
         cols = [col_box(f'COL_{i}', *c) for i, c in enumerate(sockets.pop('cols'))]
+        walked = sockets.pop('mesh', None)  # a shape no boxes could give: it is stood on as it is
+        if walked and walked[0]:
+            cols.append(col_mesh('COL_MESH', *walked))
     elif kind == 'tea':
         cols = [col_box(f'COL_{i}', *c) for i, c in enumerate(sockets.pop('cols'))]
     elif kind in ('room', 'leaf'):  # a room's boxes are in kit.json; a leaf stops nobody (the doorway does)

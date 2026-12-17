@@ -122,8 +122,8 @@ namespace AscendantDao.Game
             int p = Application.isPlaying ? Settings.Preset : 2;
             if (p == preset || kinds == null) return;
             preset = p;
-            var v = new Vector4[32];
-            for (int k = 0; k < kinds.Length && k < 32; k++) v[k] = new Vector4(kinds[k].reach, kinds[k].near, kinds[k].far, 0);
+            var v = new Vector4[64];
+            for (int k = 0; k < kinds.Length && k < 64; k++) v[k] = new Vector4(kinds[k].reach, kinds[k].near, kinds[k].far, 0);
             Shader.SetGlobalVectorArray("_WildKinds", v);
             nearScale = p == 2 ? 0f : p == 1 ? 0.6f : 1f;
             Shader.SetGlobalVector("_WildSight", new Vector4(nearScale, p == 1 ? 0.65f : 1.1f, 0, 0));

@@ -71,6 +71,7 @@ namespace AscendantDao.EditorTools
             int ti = Mathf.Clamp(Mathf.RoundToInt(mi), 0, W - 1), tj = Mathf.Clamp(Mathf.RoundToInt(mj), 0, H - 1);
             var t = farTint[(H - 1 - tj) * W + ti];
             ColorUtility.TryParseHtmlString(LayerColours[0], out var grass); ColorUtility.TryParseHtmlString(LayerColours[1], out var meadow); ColorUtility.TryParseHtmlString(LayerColours[3], out var earth);
+            grass = Lent(0, grass, x, z); meadow = Lent(0, meadow, x, z, 1.12f); earth = Lent(1, earth, x, z);
             if (o <= 0 && field != null)
             {
                 // In the square: what the tile itself is painted, but not its roads, which are narrower than these steps.

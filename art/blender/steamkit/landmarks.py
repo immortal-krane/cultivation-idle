@@ -22,12 +22,15 @@ FACING, BASE, DRESSED = '#97938a', '#716d65', '#a6a196'   # wall face, its dark 
 WHITE, WHITE_FACE = '#dedbd1', '#cbc8be'
 
 
+RED_FACE, RED_BASE, RED_DRESSED = '#93432f', '#a08a6c', '#b99c74'
+
+
 class Stones:
-    def __init__(self, white=False):  # white: the sect's summit
-        self.face = P.stone(0.9, 0.34, hexcol=WHITE_FACE if white else FACING)
-        self.base = P.stone(1.2, 0.45, hexcol=DRESSED if white else BASE)
-        self.dressed = P.stone(1.6, 0.6, hexcol=WHITE if white else DRESSED)
-        self.dark = P.flat('#a9a69c' if white else P.STONE_DARK)
+    def __init__(self, white=False, red=False):  # white: the sect's summit; red: the walls of Red Dust City
+        self.face = P.stone(0.9, 0.34, hexcol=RED_FACE if red else WHITE_FACE if white else FACING)
+        self.base = P.stone(1.2, 0.45, hexcol=RED_BASE if red else DRESSED if white else BASE)
+        self.dressed = P.stone(1.6, 0.6, hexcol=RED_DRESSED if red else WHITE if white else DRESSED)
+        self.dark = P.flat(RED_DRESSED if red else '#a9a69c' if white else P.STONE_DARK)
 
 
 def _look(tile=None):
@@ -348,7 +351,7 @@ def _out(m, cols, top, **more):
 def city_wall(spec, lod=0):
     """One piece of the city wall: a dark battered foot, a lighter face leaning in, a dressed band, a walk behind a
     crenellated parapet (outside) and a low one (inside)."""
-    S, m = Stones(), kit.Model(_name(spec, lod))
+    S, m = Stones(red=spec.get('red', False)), kit.Model(_name(spec, lod))
     w, d, rnd, dk = spec['w'], spec['d'], random.Random(spec['seed']), WALL_DECK
     if lod == 2:
         m.taper((0, 0), -SKIRT, dk, (w, d + 1.4), (w, d + 0.2), S.face, skip=('bottom',))
@@ -408,7 +411,7 @@ def water_gate(spec, lod=0):
 def wall_tower(spec, lod=0):
     """A tower on the wall: a battered stone body standing over the walk, a crenellated deck, and a timber watch house.
     'grand' (the corners) is taller, its house of two storeys."""
-    S, look, m = Stones(), _look(), kit.Model(_name(spec, lod))
+    S, look, m = Stones(red=spec.get('red', False)), _look(spec.get('tile')), kit.Model(_name(spec, lod))
     w, grand, rnd = spec['w'], spec['grand'], random.Random(spec['seed'])
     dk = WALL_DECK + (2.4 if grand else 1.5)
     h = w / 2
@@ -455,7 +458,7 @@ def wall_tower(spec, lod=0):
 def city_gate(spec, lod=0):
     """A gate of the city: one wide arched way through a mass of stone between two flanking bastions, a gate hall of
     two storeys over it and a watch house on each bastion. `w` 36 along the wall, the way 10 m wide and 7.4 m high."""
-    S, look, m = Stones(), _look(), kit.Model(_name(spec, lod))
+    S, look, m = Stones(red=spec.get('red', False)), _look(spec.get('tile')), kit.Model(_name(spec, lod))
     hw, hd, cd, side, span, spring, dk = spec['w'] / 2, spec['d'] / 2, 4.5, 7.0, 5.0, 2.4, 10.0
     slab, rnd = spring + span + 0.2, random.Random(spec['seed'])
     for s in (-1, 1):

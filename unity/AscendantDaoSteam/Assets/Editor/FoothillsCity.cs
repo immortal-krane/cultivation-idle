@@ -1012,6 +1012,7 @@ namespace AscendantDao.EditorTools
             foreach (var f in feet) if (InTile(f.c, a, b) && !kitted.Contains(f)) AddFoot(pieces, solids, f);
             KitTile(a, b);
             BridgeTile(a, b);
+            GateTile(a, b);
             ClosingTile(a, b);
             if (mmMats.Count > 0) PavingTile(a, b);
             DressTile(a, b);

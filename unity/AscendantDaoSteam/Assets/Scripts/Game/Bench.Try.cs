@@ -2,7 +2,7 @@
 //
 //   AscendantDao.exe -bench wilds -try noao,msaa1 -out <dir>
 //
-// noao (no contact shade), noink, msaa1 / msaa2 (edge smoothing), casc1 / casc2 (shadow layers),
+// noao (no contact shade), noink, noair (no mist or sunlit air), msaa1 / msaa2 (edge smoothing), casc1 / casc2 (shadow layers),
 // shadowNN (shadow distance in metres), scaleNN (render scale in hundredths), lodNN (detail distance in tenths).
 // Changes only this run: nothing is saved. Also reads the graphics chip's own time for each frame, so the
 // table can say which part waits on the chip and which on the processor.
@@ -31,12 +31,12 @@ namespace AscendantDao.Game
             {
                 var t = raw.Trim().ToLowerInvariant();
                 int n;
-                if (t == "noao" || t == "noink")
+                if (t == "noao" || t == "noink" || t == "noair")
                 {
                     foreach (var data in urp.rendererDataList)
                         if (data != null)
                             foreach (var f in data.rendererFeatures)
-                                if (f != null && (t == "noao" ? f is ScreenSpaceAmbientOcclusion : f is FullScreenPassRendererFeature)) f.SetActive(false);
+                                if (f != null && (t == "noao" ? f is ScreenSpaceAmbientOcclusion : f is FullScreenPassRendererFeature && f.name.Contains("Air") == (t == "noair"))) f.SetActive(false);
                 }
                 else if (t.StartsWith("msaa") && int.TryParse(t.Substring(4), out n)) urp.msaaSampleCount = n;
                 else if (t.StartsWith("casc") && int.TryParse(t.Substring(4), out n)) urp.shadowCascadeCount = n;

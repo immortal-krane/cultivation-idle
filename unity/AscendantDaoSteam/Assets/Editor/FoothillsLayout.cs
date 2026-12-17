@@ -96,6 +96,7 @@ namespace AscendantDao.EditorTools
                 Cut(r);
                 roadLength += (r.pts.Count - 1) * 2f;
             }
+            MeetRoads(); // the neighbours' halves of them (LandPlaces.cs)
             GrandStair(lay["stair"], sectData);
             report.Add("Roads: " + roads.Count + " (" + (roadLength / 1000f).ToString("0.0") + " km), " + bridgeCount + " bridges");
             foreach (var r in roads)
@@ -129,6 +130,7 @@ namespace AscendantDao.EditorTools
             report.Add("  countryside: " + country + " of " + (int)Num(lay, "countryside", 32));
             report.Add("  in all: " + feet.Count + " footprints, " + walls.Count + " pieces of city wall and towers");
             Villages(countryFrom); // what each village and farm lives by (FoothillsVillages.cs)
+            Gateways(); // over the roads (LandGorge.cs)
             PickFlats(); // flooded rice on level ground (LandWater.cs)
             Places(); // the altar, the caves, the camps, the ferry: the lone places between them (FoothillsPlaces.cs)
             Pads();
@@ -155,8 +157,8 @@ namespace AscendantDao.EditorTools
             System.Func<int, Vector2> pos = id => new Vector2(xa + (id % nx) * C, za + (id / nx) * C);
             int start = Mathf.Clamp(Mathf.RoundToInt((a.y - za) / C), 0, nz - 1) * nx + Mathf.Clamp(Mathf.RoundToInt((a.x - xa) / C), 0, nx - 1);
             int goal = Mathf.Clamp(Mathf.RoundToInt((b.y - za) / C), 0, nz - 1) * nx + Mathf.Clamp(Mathf.RoundToInt((b.x - xa) / C), 0, nx - 1);
-            var hgt = new float[nx * nz]; var wet = new bool[nx * nz]; var city = new bool[nx * nz];
-            for (int id = 0; id < hgt.Length; id++) { var p = pos(id); hgt[id] = Hat(p.x, p.y); wet[id] = WaterHere(p.x, p.y); city[id] = InCity(p); }
+            var hgt = new float[nx * nz]; var wet = new bool[nx * nz]; var deep = new bool[nx * nz]; var city = new bool[nx * nz];
+            for (int id = 0; id < hgt.Length; id++) { var p = pos(id); hgt[id] = Hat(p.x, p.y); wet[id] = WaterHere(p.x, p.y); deep[id] = Gorge(p.x, p.y); city[id] = InCity(p); }
             var g = new float[nx * nz]; var came = new int[nx * nz]; var done = new bool[nx * nz];
             for (int i = 0; i < g.Length; i++) { g[i] = float.MaxValue; came[i] = -1; }
             var heap = new MinHeap();
@@ -175,12 +177,12 @@ namespace AscendantDao.EditorTools
                     int nb = z2 * nx + x2;
                     if (done[nb]) continue;
                     float len = C * Mathf.Sqrt(Moves[m, 0] * Moves[m, 0] + Moves[m, 1] * Moves[m, 1]);
-                    float slope = Mathf.Abs(hgt[nb] - hgt[cur]) / len;
+                    float slope = deep[nb] || deep[cur] ? 0f : Mathf.Abs(hgt[nb] - hgt[cur]) / len; // a bridge goes over, whatever lies under it
                     float c = len * (1f + 2f * slope / grade);
                     if (slope > grade) c += len * 30f * (slope / grade - 1f);
                     if (slope > 1f) c += len * 200f;
                     if (shun != null) { var q = pos(nb); var h = (q + pos(cur)) * 0.5f; if (shun[Cell(q.x, q.y)] || shun[Cell(h.x, h.y)]) c += len * 150f; }
-                    if (wet[nb]) c += 120f;
+                    if (deep[nb]) c += 70f; else if (wet[nb]) c += 120f;
                     if (city[nb] && !mayEnterCity) c += len * 8f;
                     float ng = g[cur] + c;
                     if (ng < g[nb]) { g[nb] = ng; came[nb] = cur; heap.Push(nb, ng + Vector2.Distance(pos(nb), pos(goal))); }
@@ -271,6 +273,13 @@ namespace AscendantDao.EditorTools
                     if (!float.IsNaN(w)) clear[i] = Mathf.Max(clear[i], w + 2.4f);
                 }
             }
+            for (int i = 0; i < n; i++) // over a gorge: from the one rim to the other
+            {
+                if (!Gorge(r.pts[i].x, r.pts[i].y)) continue;
+                int e = i; while (e < n && Gorge(r.pts[e].x, r.pts[e].y)) e++;
+                float from = h[Mathf.Max(0, i - 1)], to = e < n ? h[e] : from; if (i == 0) from = to;
+                for (int q = i; q < e; q++) h[q] = Mathf.Lerp(from, to, (q - i + 1f) / (e - i + 1f)); i = e;
+            }
             int win = Mathf.Max(3, Mathf.RoundToInt(r.width * 1.5f / ds));
             var sm = new float[n];
             for (int i = 0; i < n; i++) { float s = 0; int c = 0; for (int q = Mathf.Max(0, i - win); q <= Mathf.Min(n - 1, i + win); q++) { s += h[q]; c++; } sm[i] = Mathf.Max(s / c, clear[i]); }
@@ -293,7 +302,28 @@ namespace AscendantDao.EditorTools
                 float keep = 1f - Mathf.SmoothStep(0f, 1f, (d - 10f) / 25f);
                 prof[i] = Mathf.Max(Mathf.Lerp(sm[i], prof[i], keep), cl[i]);
             }
+            if (Footpath(r)) Meet(r, h, clear, prof);
             return prof;
+        }
+
+        /// <summary>A path trodden to a place, after the roads are laid.</summary>
+        static bool Footpath(Road r) { return r.id.StartsWith("place"); }
+
+        /// <summary>A footpath keeps to the ground at both ends and wherever it is on a road already laid, easing to its own line between: no step to climb where they meet.</summary>
+        static void Meet(Road r, float[] h, float[] clear, float[] prof)
+        {
+            int n = r.pts.Count; var sum = new float[n]; var share = new float[n]; var hold = new float[n];
+            for (int j = 0; j < n; j++)
+            {
+                if (clear[j] > float.MinValue || j > 0 && j < n - 1 && roadAt[Cell(r.pts[j].x, r.pts[j].y)] < 0.8f) continue;
+                float off = h[j] - prof[j], reach = Mathf.Max(10f, Mathf.Abs(off) / 0.2f); int far = Mathf.CeilToInt(reach / 2f);
+                for (int i = Mathf.Max(0, j - far); i <= Mathf.Min(n - 1, j + far); i++)
+                {
+                    float d = Mathf.Abs(i - j) * 2f, f = 1f - d / reach; if (f <= 0f || clear[i] > float.MinValue) continue;
+                    float w = f / (d + 0.01f); sum[i] += off * w; share[i] += w; hold[i] = Mathf.Max(hold[i], f);
+                }
+            }
+            for (int i = 0; i < n; i++) if (share[i] > 0f) prof[i] += sum[i] / share[i] * hold[i];
         }
 
         static float Steepest(Road r)
@@ -306,7 +336,7 @@ namespace AscendantDao.EditorTools
         /// <summary>Cuts the road's bed: level across, embankments of about 1 in 1.5; never into water.</summary>
         static void Cut(Road r)
         {
-            int n = r.pts.Count; float hw = r.width * 0.5f;
+            int n = r.pts.Count; float hw = r.width * 0.5f; bool laid = Footpath(r);
             var best = new Dictionary<int, Vector2>(); // cell -> (distance, height)
             var onBank = new HashSet<int>(); // cells whose nearest stretch runs along the water's edge
             for (int i = 0; i < n - 1; i++)
@@ -333,6 +363,8 @@ namespace AscendantDao.EditorTools
             foreach (var kv in best)
             {
                 int k = kv.Key; float d = kv.Value.x, y = kv.Value.y;
+                if (gorgeAt != null && gorgeAt[k]) continue; // a bridge's, not a bank's
+                if (laid && roadAt[k] > 0.8f) continue; // the road it meets keeps its bed
                 if (!float.IsNaN(waterAt[k]))
                 {
                     // Along the water's edge the road is built up as a bank; elsewhere water is never filled.
@@ -358,13 +390,13 @@ namespace AscendantDao.EditorTools
             r.bank = new bool[n];
             for (int i = 0; i < n; i++)
             {
-                if (!WaterHere(r.pts[i].x, r.pts[i].y)) continue;
-                int i1 = i; while (i1 < n - 1 && WaterHere(r.pts[i1 + 1].x, r.pts[i1 + 1].y)) i1++;
+                if (!Gap(r.pts[i].x, r.pts[i].y)) continue;
+                int i1 = i; while (i1 < n - 1 && Gap(r.pts[i1 + 1].x, r.pts[i1 + 1].y)) i1++;
                 int m = (i + i1) / 2;
                 var dir = (r.pts[Mathf.Min(n - 1, m + 1)] - r.pts[Mathf.Max(0, m - 1)]).normalized; var nrm = new Vector2(-dir.y, dir.x);
                 bool across = true;
                 foreach (int side in new[] { -1, 1 })
-                    for (float o = 1f; o <= 5f; o += 1f) { var q = r.pts[m] + nrm * side * o; if (!WaterHere(q.x, q.y)) across = false; }
+                    for (float o = 1f; o <= 5f; o += 1f) { var q = r.pts[m] + nrm * side * o; if (!Gap(q.x, q.y)) across = false; }
                 // A short wet stretch is a crossing whatever its angle: building it up would dam a stream.
                 if (!across && (i1 - i + 1) * 2f > 14f)
                 {

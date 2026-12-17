@@ -84,7 +84,7 @@ namespace AscendantDao.EditorTools
         public static void BuildLand(string id)
         {
             var t0 = System.DateTime.Now;
-            report.Clear(); Pipeline(); Take(id); LoadRough();
+            report.Clear(); Pipeline(); Take(id); LoadRough(); tints = null;
             if (Directory.Exists(Out)) AssetDatabase.DeleteAsset(Out.TrimEnd('/'));
             Directory.CreateDirectory(Out + "Tiles"); Directory.CreateDirectory(SharedDir);
             AssetDatabase.Refresh();
@@ -95,6 +95,7 @@ namespace AscendantDao.EditorTools
             var layers = Layers();
             waterMat = new Material(Shader.Find("AscendantDao/Water")) { name = land.title + " water" };
             AssetDatabase.CreateAsset(waterMat, Out + "Water.mat");
+            iceMat = Keep(new Material(Shader.Find("AscendantDao/Ice")) { name = "Ice" }, SharedDir + "Ice.mat");
             LayoutAssets();
             GrassKinds();
             Rooms(); // shared by every region: before the region's own colours
@@ -116,6 +117,7 @@ namespace AscendantDao.EditorTools
                 var terrain = Tile(a, b, groundBase, groundRange, layers, mat, out float rise);
                 GrassTile(terrain, a, b);
                 WaterTile(a, b);
+                SeamTile(a, b);
                 LayoutTile(a, b);
                 LanternTile(s);
                 if (rise > biggest) { biggest = rise; biggestName = "T" + a + "_" + b; }
@@ -128,7 +130,7 @@ namespace AscendantDao.EditorTools
             LandFar(file);
 
             var root = new GameObject(land.title).transform; root.gameObject.SetActive(false); // nothing wakes until it is all there
-            var me = root.gameObject.AddComponent<Land>(); me.id = id; me.title = land.title; me.swatches = WaterSwatches();
+            var me = root.gameObject.AddComponent<Land>(); me.id = id; me.title = land.title; me.swatches = WaterSwatches(); me.air = AirOf();
             me.crowd = People(root);
             file.arrival = Arrival(); file.arrivalFacing = land.facing;
             file.places = NamedPlaces(file.arrival).ToArray();
@@ -142,6 +144,8 @@ namespace AscendantDao.EditorTools
             EditorSceneManager.SaveScene(heart, HeartScene(id));
 
             report.Add("Lanterns: " + lanternPapers + " hang here, at " + lanternSpots + " places DayLight can light");
+            // The roads as they were laid, for walking them in the built game (Scripts/Game/RoadTour.cs).
+            File.WriteAllLines("../out/" + id + "-roads.txt", roads.ConvertAll(r => r.id + "|" + string.Join(";", r.pts.Where((p, n) => n % 6 == 0 || n == r.pts.Count - 1).Select(p => (-p.x).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "," + (-p.y).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).ToArray())).ToArray());
             report.Add("Built in " + (System.DateTime.Now - t0).TotalSeconds.ToString("0") + " s");
             WriteReport(id);
             WriteRoads();
@@ -156,6 +160,7 @@ namespace AscendantDao.EditorTools
         {
             var c = System.Globalization.CultureInfo.InvariantCulture;
             File.WriteAllLines(OutFile("roads.txt"), roads.ConvertAll(r => r.id + "|" + string.Join(";", r.pts.ConvertAll(p => (-p.x).ToString("0.0", c) + "," + (-p.y).ToString("0.0", c)).ToArray())).ToArray());
+            File.WriteAllLines(OutFile("road-ways.txt"), RoadWays()); // what PlaceCheck walks (LandWays.cs)
         }
 
         static void WriteReport(string name) { Directory.CreateDirectory("../out"); File.WriteAllLines("../out/" + name + "-report.txt", report); }
@@ -187,7 +192,7 @@ namespace AscendantDao.EditorTools
         [MenuItem("Ascendant Dao/World/Join the built regions into the world")]
         public static void BuildWorld()
         {
-            var t0 = System.DateTime.Now; report.Clear();
+            var t0 = System.DateTime.Now; report.Clear(); tints = null;
             var lands = BuiltLands(); if (lands.Count == 0 || lands[0].id != "azureFoothills") throw new System.Exception("the Foothills have to be built first: every cultivator begins there");
             if (Directory.Exists(WorldDir)) AssetDatabase.DeleteAsset(WorldDir.TrimEnd('/'));
             Directory.CreateDirectory(WorldDir); AssetDatabase.Refresh();
@@ -195,6 +200,7 @@ namespace AscendantDao.EditorTools
             var root = new GameObject("World").transform;
             var streamer = new GameObject("Tile streamer").AddComponent<TileStreamer>(); streamer.transform.SetParent(root, false);
             WorldFar(root, streamer, lands);
+            PutTints(root);
             var glows = new List<DayLight.Swatch>(); foreach (var l in lands) foreach (var g in l.glows) if (g.material != null && !glows.Exists(o => o.material == g.material && o.property == g.property)) glows.Add(g);
             var light = Sky(root, 180f, 4600f, glows.ToArray());
             var clock = new GameObject("Day clock").AddComponent<DayClock>(); clock.transform.SetParent(root, false); clock.light = light;
@@ -235,6 +241,8 @@ namespace AscendantDao.EditorTools
             id = id ?? LandCheck.Id;
             EditorSceneManager.OpenScene(WorldScene);
             EditorSceneManager.OpenScene(HeartScene(id), OpenSceneMode.Additive);
+            var light = Object.FindAnyObjectByType<DayLight>(); var here = Object.FindObjectsByType<Land>(FindObjectsSortMode.None).FirstOrDefault(l => l.id == id);
+            if (light != null && here != null && here.air.far > 0f) { light.land = here.air; light.Apply(light.evening); }
             var st = Object.FindAnyObjectByType<TileStreamer>(); int which = System.Array.FindIndex(st.lands, l => l.id == id);
             return st.tiles.Where(t => t.land == which).ToList();
         }

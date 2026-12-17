@@ -2,12 +2,15 @@
 // whose lone places were each built by hand (FoothillsPlaces.cs):
 //
 //   "places"   landmarks and other things out in the country: { id, name, model, size [width, depth, height], near [east,
-//              north], from, to, rise, on, clear, path, wide, keeps, tree }. `on` is "hill", "shore" or "level"; `keeps` is the
+//              north], from, to, rise, on, facing (a compass bearing),
+//              use (the room inside, by its name in the kit), clear, path, wide, keeps, tree }. `on` is "hill", "shore" or "level"; `keeps` is the
 //              website's landmark, hidden place or lair that it is; `tree` grows a tree there instead of setting a model.
 //   "waterside" what stands at the water's edge with its front to the land: { models, near, to, count, apart, over, rides }:
 //              `over` is how far its middle is out from the shore, `rides` how high its foot is over the water
-//   "isles"    { id, name, model, size, near, radius }: an island made in a lake, a building on it and a stone walk out to it
+//   "isles"    { id, name, model, size, near, radius, keeps, walk }: an island made in a lake, a building on it and a stone walk
+//              out to it; with walk false, a thing frozen into the lake's own ice
 //   "seats"    quiet places to sit: { id, name, at, within, on }, where `on` is "shore", "hill", "wood" or "field"
+//   "climb"    how far from a road a secret of the heights may lie, in metres
 //   "hunts"    the website's hunting grounds, by id; "banks" and "plots" { name, at }; "mines" where the ore is thickest
 //
 // Also here: rivers that cross from one region into the next. The first built writes down how high each river stands where
@@ -46,7 +49,8 @@ namespace AscendantDao.EditorTools
                     return flat * 1.6f;
                 };
                 System.Func<Vector2, Vector2> faces = null; if (on == "hill") faces = Down; else if (on == "shore") faces = p => ToWater(p, big);
-                var f = Raise(j["model"] != null ? j["model"].AsString() : "pineSeat", "shrine", w, d, h, U(EN(j["near"])), Num(j, "from", 0), Num(j, "to", 120), Num(j, "rise", 2f), rnd, score, faces, false);
+                if (j["facing"] != null) { float to = Num(j, "facing", 180) * Mathf.Deg2Rad; var look = (U(new Vector2(Mathf.Sin(to), Mathf.Cos(to))) - U(Vector2.zero)).normalized; faces = p => look; }
+                var f = Raise(j["model"] != null ? j["model"].AsString() : "pineSeat", "shrine", w, d, h, U(EN(j["near"])), Num(j, "from", 0), Num(j, "to", 120), Num(j, "rise", 2f), rnd, score, faces, false); if (f != null && j["use"] != null) f.use = j["use"].AsString();
                 var pl = Put(id, name, f, f == null ? Vector2.up : FrontOf(f)); if (pl == null) continue;
                 if (j["clear"] != null) Open(pl.c, big * 0.5f + Num(j, "clear", 6), 0.2f);
                 float out_ = d * 0.5f + 2.5f; if (on == "shore") out_ = -out_; // one comes to the waterside from the land
@@ -60,6 +64,13 @@ namespace AscendantDao.EditorTools
             foreach (var j in list.Items)
             {
                 var c = U(EN(j["near"])); float r = Num(j, "radius", 9), wl = waterAt[Cell(c.x, c.y)]; if (float.IsNaN(wl)) { report.Add("    no water for an island at " + j["name"].AsString()); continue; }
+                if (j["walk"] != null && !j["walk"].Bool)
+                {
+                    // It stands in the ice itself: no island, and no stones to get to it by.
+                    var to = (-land.town - c).normalized; float s = Num(j, "size", 8);
+                    var stuck = new Foot { c = c, yaw = Mathf.Atan2(-to.y, to.x) * Mathf.Rad2Deg, w = s, d = s, height = 2f, roof = 1f, cat = "shrine", face = 1, fixedY = true, y = wl, model = Drawn + j["model"].AsString() };
+                    feet.Add(stuck); Put(j["id"].AsString(), j["name"].AsString(), stuck, to); continue;
+                }
                 for (float x = -r - 9f; x <= r + 9f; x++)
                     for (float z = -r - 9f; z <= r + 9f; z++)
                     {
@@ -134,7 +145,8 @@ namespace AscendantDao.EditorTools
         static void KnownPlanned(Dictionary<string, Vector2[]> known)
         {
             var list = land.plan["places"]; if (list == null) return;
-            foreach (var j in list.Items) { if (j["keeps"] == null) continue; var p = places.Find(q => q.id == j["id"].AsString()); if (p != null) known[j["keeps"].AsString()] = new[] { p.c, p.front }; }
+            var kept = new List<JsonValue>(list.Items); if (land.plan["isles"] != null) kept.AddRange(land.plan["isles"].Items);
+            foreach (var j in kept) { if (j["keeps"] == null) continue; var p = places.Find(q => q.id == j["id"].AsString()); if (p != null) known[j["keeps"].AsString()] = new[] { p.c, p.front }; }
         }
 
         /// <summary>A named list of points in the plan ("banks", "plots"); empty where it has none.</summary>
@@ -173,7 +185,7 @@ namespace AscendantDao.EditorTools
         /// <summary>The world's rivers, and the canals people have dug in this region ("canals" in its plan), written the same way: map column and row, half width, bed and level, every 8 m.</summary>
         static List<JsonValue> WithCanals(IEnumerable<JsonValue> rivers)
         {
-            var all = new List<JsonValue>(rivers); var list = land.plan["canals"]; if (list == null) return all;
+            var all = new List<JsonValue>(rivers); Courses(all); var list = land.plan["canals"]; if (list == null) return all;
             var c = CultureInfo.InvariantCulture;
             foreach (var j in list.Items)
             {
@@ -211,6 +223,37 @@ namespace AscendantDao.EditorTools
                 if (id == land.id || !File.Exists(EdgeFile(id))) continue;
                 foreach (var j in JsonValue.Parse(File.ReadAllText(EdgeFile(id)))["rivers"].Items) theirs.Add(new RiverEdge { river = j["id"].AsString(), at = EN(j["at"]), level = Num(j, "level", 0) });
             }
+        }
+
+        /// <summary>
+        /// A road that crosses a border at a slant lies partly on the wrong side of it at the join. The first strides of the
+        /// neighbour's road are painted on this side too, so its edge runs on without a notch. The ground is not touched.
+        /// </summary>
+        static void MeetRoads()
+        {
+            const float Near = 4f, Reach = 14f; int met = 0;
+            foreach (var file in Directory.GetFiles(Plans, "*.json"))
+            {
+                var plan = JsonValue.Parse(File.ReadAllText(file)); if (plan["land"] == null || plan["land"].AsString() == land.id || plan["roads"] == null) continue;
+                foreach (var j in plan["roads"]["list"].Items)
+                {
+                    var pts = j["points"].Items; if (pts.Count < 2) continue;
+                    float hw = Num(plan["roads"]["kinds"][j["kind"].AsString()], "width", 4f) * 0.5f;
+                    foreach (bool last in new[] { false, true })
+                    {
+                        Vector2 a = U(EN(last ? pts[pts.Count - 1] : pts[0])), on = U(EN(last ? pts[pts.Count - 2] : pts[1]));
+                        if (!roads.Exists(r => r.pts.Count > 1 && (Vector2.Distance(r.pts[0], a) < Near || Vector2.Distance(r.pts[r.pts.Count - 1], a) < Near))) continue;
+                        Vector2 b = a + (on - a).normalized * Reach; met++; float all = Reach + hw + 2f;
+                        for (float x = a.x - all; x <= a.x + all; x += 1f)
+                            for (float z = a.y - all; z <= a.y + all; z += 1f)
+                            {
+                                int k = Cell(x, z); var q = new Vector2(X0 + k % FW, Z0 + k / FW); float d = SegDist(q, a, b);
+                                if (d < hw + 1f && float.IsNaN(waterAt[k])) roadAt[k] = Mathf.Max(roadAt[k], 1f - Mathf.SmoothStep(0, 1, (d - hw + 0.5f) / 1.5f));
+                            }
+                    }
+                }
+            }
+            if (met > 0) report.Add("Borders: " + met + " roads run on into their neighbours' own");
         }
 
         static void WriteEdges()

@@ -17,6 +17,8 @@ namespace AscendantDao.Game
         public Sites sites;
         /// <summary>What shines by its own colour here and nowhere else (its water), for DayLight.</summary>
         public DayLight.Swatch[] swatches = new DayLight.Swatch[0];
+        /// <summary>How the air looks here.</summary>
+        public DayLight.Air air;
 
         /// <summary>Every land that is in.</summary>
         public static readonly List<Land> All = new List<Land>();

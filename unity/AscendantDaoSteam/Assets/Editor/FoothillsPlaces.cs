@@ -21,6 +21,7 @@ namespace AscendantDao.EditorTools
 
         static void Walked(string name, params Vector2[] pts)
         {
+            walkedWays.Add(new KeyValuePair<string, Vector2[]>(name, pts));
             placeWays.Add(name + "|" + string.Join(";", System.Array.ConvertAll(pts, p => p.x.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + "," + p.y.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))));
         }
 
@@ -72,6 +73,7 @@ namespace AscendantDao.EditorTools
             foreach (var f in solid)
                 for (float a = -f.w * 0.5f - 2f; a <= f.w * 0.5f + 2f; a += 1f) for (float b = -f.d * 0.5f - 2f; b <= f.d * 0.5f + 2f; b += 1f) { var q = f.c + Az(f.yaw) * a + Ax(f.yaw) * b; if (!Through(f, q, 0.6f)) shun[Cell(q.x, q.y)] = true; }
             foreach (var s in sectSpans) Under(shun, s.a, s.b, s.width * 0.5f + 2f);
+            ShunRails(); // LandWays.cs
         }
 
         /// <summary>A footpath from the nearest road (of those named, or any) to here, worn round yards and fields.</summary>
@@ -92,9 +94,7 @@ namespace AscendantDao.EditorTools
             while (t.pts.Count > 2 && WaterHere(t.pts[t.pts.Count - 1].x, t.pts[t.pts.Count - 1].y)) t.pts.RemoveAt(t.pts.Count - 1);
             if (t.pts.Count < 3) return;
             t.prof = Profile(t); int over = Bridges(t);
-            foreach (var b in bridgeLog)
-                if (b.road == t.id) // over a bridge the path runs straight down its middle
-                    for (int i = 0; i < t.pts.Count; i++) { var d = b.b - b.a; float u = Vector2.Dot(t.pts[i] - b.a, d) / d.sqrMagnitude; if (u > 0f && u < 1f && SegDist(t.pts[i], b.a, b.b) < 6f) t.pts[i] = b.a + d * u; } Cut(t); roads.Add(t); Walked(t.name, t.pts.ToArray());
+            Cut(t); roads.Add(t); Walked(t.name, t.pts.ToArray());
             int hit = 0; foreach (var p in t.pts) foreach (var f in feet) if (InFoot(f, p, 0.4f)) { hit++; break; }
             report.Add("    " + t.name + ", from " + (-at.x).ToString("0") + " E, " + (-at.y).ToString("0") + " N: " + ((t.pts.Count - 1) * 2) + " m, steepest " + (Steepest(t) * 100f).ToString("0") + "%, " + over + " bridges" + (hit > 0 ? ", " + hit + " of its points under a building" : ""));
         }
@@ -114,7 +114,7 @@ namespace AscendantDao.EditorTools
 
         static void Places()
         {
-            places.Clear(); slabs.Clear(); placeWays.Clear(); stillLevel = float.NaN; var rnd = new System.Random(9341); report.Add("The lone places:");
+            places.Clear(); slabs.Clear(); placeWays.Clear(); walkedWays.Clear(); stillLevel = float.NaN; var rnd = new System.Random(9341); report.Add("The lone places:");
             if (land.id != "azureFoothills") { PlannedPlaces(rnd); Banks(); ClearDecks(); File.WriteAllLines(OutFile("place-ways.txt"), placeWays); return; }
 
             CloudSteps();
@@ -175,7 +175,7 @@ namespace AscendantDao.EditorTools
             KeyValuePair<string, Vector2> to; if (!Behind.TryGetValue(p.v.name, out to)) return;
             if (!caverns.Contains(to.Key)) { report.Add("    no cavern " + to.Key + " behind " + p.v.name + " (run art/blender/steamkit/build.py)"); return; }
             var u = mouth.gameObject.AddComponent<Underground>(); u.room = "Rooms/" + to.Key; u.seed = Mathf.Abs(Mathf.RoundToInt(p.at.x * 13f + p.at.z * 7f));
-            u.title = p.f == mineFoot ? "the Foothills mine" : p.v.name; foreach (var o in places) if (o.foot == p.f) u.title = o.name;
+            u.title = p.f == mineFoot ? MineTitle : p.v.name; foreach (var o in places) if (o.foot == p.f) u.title = o.name;
             u.entry = new Bounds(new Vector3(0, 1.5f, to.Value.x), new Vector3(3.4f, 3f, 1.3f)); u.outside = new Vector3(0, 0.1f, to.Value.y); u.below = new Vector3(0, lo - p.at.y - 30f, to.Value.x);
             report.Add("  " + to.Key + " lies behind " + u.title + ", " + (-u.below.y).ToString("0") + " m down");
         }

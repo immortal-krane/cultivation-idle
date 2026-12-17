@@ -30,7 +30,7 @@ namespace AscendantDao.EditorTools
                 if (first) { m.box = r.bounds; first = false; } else m.box.Encapsulate(r.bounds);
                 m.meshes.Add(mf.sharedMesh); m.places.Add(mf.transform);
                 var own = r.sharedMaterials; var mats = new Material[own.Length];
-                for (int i = 0; i < own.Length; i++) mats[i] = PlantMaterial(name, own[i]);
+                for (int i = 0; i < own.Length; i++) mats[i] = PlantMaterial(name, own[i], mf.sharedMesh.colors32.Length > 0);
                 m.mats.Add(mats);
             }
             plantModels[name] = m;
@@ -38,7 +38,7 @@ namespace AscendantDao.EditorTools
         }
 
         /// <summary>A plant's own material, its leaves' bright green brought down to the city's quieter colours.</summary>
-        static Material PlantMaterial(string model, Material src)
+        static Material PlantMaterial(string model, Material src, bool painted)
         {
             if (src == null || !src.HasProperty("baseColorFactor") || model.StartsWith("buildings/")) return src;
             string path = PlantMats + model.Substring(model.LastIndexOf('/') + 1) + " " + src.name + ".mat";
@@ -54,8 +54,19 @@ namespace AscendantDao.EditorTools
             }
             if (model == "trees/huangshanPine") m.SetColor("baseColorFactor", new Color(0.93f, 0.97f, 0.68f)); // its painted needles are blue-green
             if (model == "trees/willow") m.SetColor("baseColorFactor", new Color(1.3f, 1.5f, 0.85f)); // painted all in one, and too dark a brown for a willow in leaf
+            Snowy(m); m.SetFloat("_DetailAlbedoMapScale", painted ? 2f : 1f); // a plant coloured corner by corner: the shader reads those colours
             EditorUtility.SetDirty(m);
             return m;
+        }
+
+        /// <summary>The same plant in the shader that lets snow lie on it.</summary>
+        static void Snowy(Material m)
+        {
+            var pic = m.GetTexture("baseColorTexture"); Vector2 scale = m.GetTextureScale("baseColorTexture"), off = m.GetTextureOffset("baseColorTexture"); var colour = m.GetColor("baseColorFactor");
+            float rough = m.GetFloat("roughnessFactor"), cut = m.GetFloat("alphaCutoff"); bool leaf = m.IsKeywordEnabled("_ALPHATEST_ON"); int queue = m.renderQueue;
+            m.shader = Shader.Find("AscendantDao/Snowy");
+            m.SetTexture("_BaseMap", pic); m.SetTextureScale("_BaseMap", scale); m.SetTextureOffset("_BaseMap", off); m.SetColor("_BaseColor", colour); m.SetFloat("_Metallic", 0f); m.SetFloat("_Smoothness", 1f - rough);
+            m.SetFloat("_Cull", 0f); m.SetFloat("_ClearCoatMask", 1f); m.SetFloat("_AlphaClip", leaf ? 1f : 0f); m.SetFloat("_Cutoff", cut); if (leaf) m.EnableKeyword("_ALPHATEST_ON"); else m.DisableKeyword("_ALPHATEST_ON"); m.renderQueue = queue;
         }
 
         static readonly Dictionary<string, string> LeafColours = new Dictionary<string, string>
@@ -168,7 +179,7 @@ namespace AscendantDao.EditorTools
                 for (int i = 0; i < v.Length; i++) { nrm[i] = Vector3.up; uv[i] = new Vector2(0.5f, Mathf.Clamp01(v[i].y / src.bounds.max.y)); }
                 var mesh = new Mesh { name = names[k], vertices = v, normals = nrm, uv = uv, triangles = src.triangles }; mesh.RecalculateBounds();
                 AssetDatabase.CreateAsset(mesh, Out + names[k] + " mesh.asset");
-                Color c; ColorUtility.TryParseHtmlString(LayerColours[k], out c);
+                Color c; ColorUtility.TryParseHtmlString(LayerColours[k], out c); c = Lent(0, c, U(land.town).x, U(land.town).y, k == 0 ? 1f : 1.12f);
                 var mat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = names[k], enableInstancing = true };
                 mat.SetTexture("_BaseMap", ramp); mat.SetColor("_BaseColor", c); mat.SetFloat("_Smoothness", 0f); mat.SetFloat("_Cull", 0f);
                 mat.SetFloat("_SpecularHighlights", 0f); mat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); mat.SetFloat("_EnvironmentReflections", 0f); mat.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
@@ -191,7 +202,7 @@ namespace AscendantDao.EditorTools
             data.SetDetailResolution(n, 32);
             data.SetDetailScatterMode(DetailScatterMode.InstanceCountMode);
             data.detailPrototypes = grassKinds;
-            var lush = new int[n, n]; var dry = new int[n, n];
+            var lush = new int[n, n]; var dry = new int[n, n]; float blades = land.plan["look"] != null ? Num(land.plan["look"], "blades", 1f) : 1f;
             for (int z = 0; z < n; z++)
                 for (int x = 0; x < n; x++)
                 {
@@ -202,7 +213,7 @@ namespace AscendantDao.EditorTools
                     var w = Paint(gx, gz); float green = w[0] + w[1];
                     if (green < 0.55f) continue;
                     var p = new Vector2(X0 + gx, Z0 + gz);
-                    int count = Mathf.Clamp(Mathf.RoundToInt(Mathf.PerlinNoise(p.x / 7f + 103f, p.y / 7f + 108f) * 3.4f * green + Hash01(p, 21) * 0.9f - 0.55f), 0, 3);
+                    int count = Mathf.Clamp(Mathf.RoundToInt(Mathf.PerlinNoise(p.x / 7f + 103f, p.y / 7f + 108f) * 3.4f * green * blades + Hash01(p, 21) * 0.9f - 0.55f - 0.6f * (1f - blades)), 0, 3);
                     if (Hash01(p, 22) < w[1] * 0.9f) dry[z, x] = count; else lush[z, x] = count;
                 }
             data.SetDetailLayer(0, 0, 0, lush); data.SetDetailLayer(0, 0, 1, dry);

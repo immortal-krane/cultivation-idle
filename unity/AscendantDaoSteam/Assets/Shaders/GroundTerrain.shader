@@ -102,6 +102,7 @@ Shader "AscendantDao/GroundTerrain"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl"
             #include "Rock.hlsl"
+            #include "LandTint.hlsl"
             float _Wet; // Weather.cs
 
             half4 GroundFragment(Varyings IN) : SV_Target
@@ -115,7 +116,7 @@ Shader "AscendantDao/GroundTerrain"
                 float2 splatUV = (IN.uvMainAndLM.xy * (_Control_TexelSize.zw - 1) + 0.5) * _Control_TexelSize.xy;
                 half4 splat = SAMPLE_TEXTURE2D(_Control, sampler_Control, splatUV), diffuse, shine; half weight;
                 SplatmapMix(IN.uvMainAndLM, IN.uvSplat01, IN.uvSplat23, splat, weight, diffuse, shine, normalTS);
-                half3 albedo = diffuse.rgb;
+                half3 albedo = LandGround(diffuse.rgb, splat, IN.positionWS);
                 half smoothness = dot(splat, lerp(shine, half4(masks[0].a, masks[1].a, masks[2].a, masks[3].a), hasMask));
                 half4 open4 = half4(_MaskMapRemapScale0.g + _MaskMapRemapOffset0.g, _MaskMapRemapScale1.g + _MaskMapRemapOffset1.g, _MaskMapRemapScale2.g + _MaskMapRemapOffset2.g, _MaskMapRemapScale3.g + _MaskMapRemapOffset3.g);
                 half occlusion = dot(splat, lerp(open4, half4(masks[0].g, masks[1].g, masks[2].g, masks[3].g), hasMask));
@@ -124,11 +125,14 @@ Shader "AscendantDao/GroundTerrain"
                 {
                     float3 p = IN.positionWS, bumped; float open, away = distance(p, _WorldSpaceCameraPos);
                     float rock = smoothstep(0.22, 0.72, splat.b + (RockNoise(p * 0.5) - 0.5) * 0.7 * saturate(splat.b * (1 - splat.b) * 5)); // a ragged edge
-                    float3 stone = RockLook(p, input.normalWS, away, 0, bumped, open);
+                    float3 stone = LandStone(RockLook(p, input.normalWS, away, 0, bumped, open), p);
                     albedo = lerp(albedo, stone, rock); smoothness *= 1 - rock; occlusion *= lerp(1, 0.6 + 0.4 * open, rock);
                     input.normalWS = normalize(lerp(input.normalWS, bumped, rock));
                 }
-                albedo *= lerp(1, 0.72, _Wet); smoothness = lerp(smoothness, max(smoothness, 0.55 * (splat.a + splat.b * 0.6)), _Wet * saturate(input.normalWS.y)); // wet earth and rock darken and shine, wet grass darkens
+                // Snow: trodden thin on the roads, and only on the ledges of a cliff.
+                float white = LandSnow(IN.positionWS, input.normalWS, 0.72) * (1 - 0.72 * smoothstep(0.35, 0.9, splat.a));
+                albedo = lerp(albedo, SnowWhite, white); occlusion = lerp(occlusion, 1, white * 0.7);
+                albedo *= lerp(1, 0.72, _Wet * (1 - white)); smoothness = lerp(smoothness, max(smoothness, 0.55 * (splat.a + splat.b * 0.6)), _Wet * saturate(input.normalWS.y)); // wet earth and rock darken and shine, wet grass darkens
                 InitializeBakedGIData(IN, input);
                 half4 color = UniversalFragmentPBR(input, albedo, 0, half3(0, 0, 0), smoothness, occlusion, half3(0, 0, 0), 1);
                 SplatmapFinalColor(color, input.fogCoord);

@@ -42,7 +42,10 @@ namespace AscendantDao.EditorTools
             return true;
         }
 
-        static Reserved Reserve(System.Random rnd, string kind, string id, string name, string look, float room, Rule rule)
+        /// <summary>The land's own ground all round it: whoever stands before a thing must not be standing over the border.</summary>
+        static bool OwnsRound(Vector2 p, float r) { return Owns(p + new Vector2(r, r)) && Owns(p + new Vector2(r, -r)) && Owns(p + new Vector2(-r, r)) && Owns(p + new Vector2(-r, -r)); }
+
+        static Reserved Reserve(System.Random rnd, string kind, string id, string name, string look, float room, Rule rule, int again = 3)
         {
             var got = new List<KeyValuePair<float, Vector2>>(); const float In = 50f;
             for (int t = 0; t < rule.tries; t++)
@@ -50,15 +53,16 @@ namespace AscendantDao.EditorTools
                 Vector2 p;
                 if (rule.within < 3000f) { float a = Rand(rnd, 0, Mathf.PI * 2f), r = rule.within * Mathf.Sqrt((float)rnd.NextDouble()); p = rule.near + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r; }
                 else p = new Vector2(Rand(rnd, X0 + In, X0 + FW - In), Rand(rnd, Z0 + In, Z0 + FH - In));
-                if (p.x < X0 + In || p.y < Z0 + In || p.x > X0 + FW - In || p.y > Z0 + FH - In || InCity(p) || !Owns(p)) continue;
+                if (p.x < X0 + In || p.y < Z0 + In || p.x > X0 + FW - In || p.y > Z0 + FH - In || InCity(p) || !OwnsRound(p, room + 5f)) continue;
                 int k = Cell(p.x, p.y); if (!float.IsNaN(waterAt[k]) || fromBuilt[k] < room + 1.5f || fromRoad[k] < room + 1f || shun[k] && kind != "fish" && look != "gather_dew_lotus" || Kept(p, room + 0.8f)) continue; // nor on the way to another, nor in its view
                 float s = rule.score(p, k); if (s > 0f && Apart(p, room, kind)) got.Add(new KeyValuePair<float, Vector2>(s + Hash01(p, 91) * 0.15f, p));
             }
             got.Sort((a, b) => b.Key.CompareTo(a.Key));
             var tried = new List<Vector2>();
-            foreach (float climb in new[] { 0.56f, 0.62f }) // an easy way to any of them first, then a stiffer one
+            for (int pass = 0; pass < 3; pass++) // an easy way to any of them first, then a stiffer one, then whichever lie nearest a road
             {
-                steepest = climb; tried.Clear();
+                steepest = pass == 0 ? 0.56f : 0.62f; tried.Clear();
+                if (pass == 2) got.Sort((a, b) => fromRoad[Cell(a.Value.x, a.Value.y)].CompareTo(fromRoad[Cell(b.Value.x, b.Value.y)]));
                 foreach (var g in got)
                 {
                     if (tried.Count > 40) break;
@@ -69,6 +73,7 @@ namespace AscendantDao.EditorTools
                     Keep(site); return site;
                 }
             }
+            if (again > 0) return Reserve(rnd, kind, id, name, look, room, rule, again - 1); // an unlucky draw: what one build has, the next must have too
             report.Add("  no room for " + name + " (" + id + "): " + got.Count + " places would do, " + tried.Count + " tried for a way there");
             return null;
         }

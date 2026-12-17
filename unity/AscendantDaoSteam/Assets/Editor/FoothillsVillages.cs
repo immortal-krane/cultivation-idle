@@ -522,6 +522,9 @@ namespace AscendantDao.EditorTools
                     walls.Add(Named(f, "villageWall", U((m - c).normalized))); pieces++;
                 }
             }
+            foreach (var r in roads) // a street that comes to the wall stops inside it, so no path sets off from under it
+                if (r.kind == "street" && Mathf.Abs(Vector2.Distance(r.pts[r.pts.Count - 1], c) - rr) < 3f)
+                    while (r.pts.Count > 4 && Vector2.Distance(r.pts[r.pts.Count - 1], c) > rr - 2f) r.pts.RemoveAt(r.pts.Count - 1);
             report.Add("  " + nm + ": an earth wall in " + pieces + " pieces, " + gates + " gatehouses over its roads, " + (cuts.Count - gates) + " openings for paths");
             Tally("towns: village wall pieces", pieces);
         }

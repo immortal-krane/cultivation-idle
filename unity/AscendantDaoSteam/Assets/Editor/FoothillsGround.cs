@@ -27,7 +27,7 @@ namespace AscendantDao.EditorTools
         static float[] waterAt; // the water's surface over each 1 m sample, or NaN
         static float[] bankAt;  // 0 to 1: how close to water (riverbanks and lake shores), for the paint
         static float[] gravelAt; // 0 to 1: beaches and islands, for the paint
-        static Material waterMat;
+        static Material waterMat, iceMat;
 
         static float Ridged(float x, float z, int oct)
         {
@@ -64,13 +64,14 @@ namespace AscendantDao.EditorTools
 
             // 1. The rough shape, with ridges worked into the hills.
             var hl = fh["hills"];
-            float ridge = Num(hl, "ridge", 16), from = Num(hl, "from", 22), full = Num(hl, "full", 90), scale = Num(hl, "scale", 230);
+            float ridge = Num(hl, "ridge", 16), from = Num(hl, "from", 22), full = Num(hl, "full", 90), scale = Num(hl, "scale", 230), jag = Num(hl, "jag", 0); // jag: metres the rough shape is pulled about, which tears smooth cones into ribs and broken tops
             for (int j = 0; j < gh; j++)
                 for (int i = 0; i < gw; i++)
                 {
                     float x = X0 + i * G, z = Z0 + j * G;
-                    float y = RoughAt(x, z);
-                    float f = EdgeFade(x, z, keep);
+                    float f = EdgeFade(x, z, keep), pull = jag * f * (1 - Wet(x, z));
+                    float y = pull <= 0 ? RoughAt(x, z) : RoughAt(x + pull * (Mathf.PerlinNoise(x / 34f + 11.3f, z / 34f + 4.7f) - 0.5f) * 2f + pull * 0.45f * (Mathf.PerlinNoise(x / 13f + 1.9f, z / 13f + 31.1f) - 0.5f) * 2f,
+                                                                   z + pull * (Mathf.PerlinNoise(x / 34f + 57.1f, z / 34f + 23.9f) - 0.5f) * 2f + pull * 0.45f * (Mathf.PerlinNoise(x / 13f + 71.3f, z / 13f + 8.3f) - 0.5f) * 2f);
                     float hill = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(from, full, y)) * (1 - Wet(x, z)) * f;
                     y += ridge * hill * (Ridged(x / scale + 3.3f, z / scale - 1.9f, 4) - 0.5f) * 2f;
                     g[j * gw + i] = y;
@@ -166,11 +167,13 @@ namespace AscendantDao.EditorTools
             bankAt = new float[FW * FH];
             gravelAt = new float[FW * FH];
             for (int k = 0; k < waterAt.Length; k++) waterAt[k] = float.NaN;
+            Mounds();
             Water(fh["water"], keep, fh);
 
             // 7. Roads, bridges, the city's streets and walls, and the temporary buildings on their pads.
             Layout(fh);
             AssignKits(hasCity ? fh["layout"]["city"] : fh["layout"]);
+            EvenWays(); // once more: the ground before each door has been levelled since, and a path may pass it (LandWays.cs)
             MeetGround(); // the neighbours' edges (LandPlaces.cs)
 
             lo = float.MaxValue; hi = float.MinValue;
@@ -424,7 +427,7 @@ namespace AscendantDao.EditorTools
                 var rough = new float[n];
                 for (int s = 0; s < n; s++) { int a0 = Mathf.Max(0, s - 3), a1 = Mathf.Min(n - 1, s + 3); rough[s] = Mathf.Abs(lvl[a0] - lvl[a1]) / Mathf.Max(1f, arc[a1] - arc[a0]); }
                 // Irregular widths: a river swells and narrows along its course.
-                bool dug = id.EndsWith("Canal");
+                bool dug = id.EndsWith("Canal"); float lean; bool gorge = walled.TryGetValue(id, out lean); if (gorge && gorgeAt == null) gorgeAt = new bool[FW * FH];
                 if (!dug) for (int s = 0; s < n; s++) hw[s] *= 1f + 0.24f * (Mathf.PerlinNoise(arc[s] / 95f + seed, 3.3f) * 2f - 1f);
                 // Bends: a meander worked into the course where it runs gently, none at the square's edge.
                 {
@@ -434,7 +437,7 @@ namespace AscendantDao.EditorTools
                     {
                         if (s > 0) phase += 2f * Mathf.PI * (arc[s] - arc[s - 1]) / Mathf.Clamp(hw[s] * 16f, 140f, 460f);
                         var dir = (pts[Mathf.Min(n - 1, s + 1)] - pts[Mathf.Max(0, s - 1)]).normalized;
-                        float amp = dug ? 0f : Mathf.Clamp(hw[s] * 0.9f, 3f, 20f) * (1f - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.015f, 0.05f, rough[s]))) * EdgeFade(pts[s].x, pts[s].y, keep);
+                        float amp = dug ? 0f : (gorge ? 0.5f : 1f) * Mathf.Clamp(hw[s] * 0.9f, 3f, 20f) * (1f - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.015f, 0.05f, rough[s]))) * EdgeFade(pts[s].x, pts[s].y, keep);
                         moved[s] = pts[s] + new Vector2(-dir.y, dir.x) * amp * Mathf.Sin(phase);
                     }
                     pts = moved;
@@ -577,8 +580,13 @@ namespace AscendantDao.EditorTools
                     float beachW = inner && hwt > 4f && h.steep < 0.01f ? 3f + 16f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.0015f, 0.008f, Mathf.Abs(h.curv))) : 0f;
                     // The bank widens with the height it climbs: about 1 in 3 out of a deep cut.
                     float bw = Mathf.Min(bank + 0.15f * hwt + 2.2f * Mathf.Max(0, ground - wl), bank + 40f);
+                    bool sheer = gorge && ground - wl > 7f; // a gorge's side, where the land stands high enough over the water to have one
+                    if (sheer) { beachW = Mathf.Min(beachW, 3f); bw = Mathf.Min(2.5f + lean * (ground - wl), bank + 40f); }
+                    // Beside low ground the bank goes on until it has come down to it: it never ends in a step.
+                    float damp = bw; bw = Mathf.Clamp(8f + (wl + 0.6f + 1.6f * h.steep - ground) / 0.16f, bw, bank + 40f);
                     float x = de - hwt;
                     if (x > beachW + bw) continue;
+                    if (gorge) gorgeAt[k] = sheer;
                     float y;
                     if (x < 0)
                     {
@@ -589,7 +597,7 @@ namespace AscendantDao.EditorTools
                     }
                     else
                     {
-                        float land = Mathf.Min(ground, Mathf.Lerp(wl - 0.3f, ground, Mathf.SmoothStep(0, 1, (x - beachW) / Mathf.Max(1f, bw))));
+                        float land = Mathf.Min(ground, Mathf.Lerp(wl - 0.3f, ground, sheer ? Ledges((x - beachW) / bw, wx, wz) : Mathf.SmoothStep(0, 1, (x - beachW) / Mathf.Max(1f, bw))));
                         float levee;
                         if (x < beachW) { levee = wl + 0.25f + 0.04f * x; land = Mathf.Min(ground, levee); beachCells++; }
                         else
@@ -601,6 +609,7 @@ namespace AscendantDao.EditorTools
                             float top = wl + 0.6f + 1.6f * h.steep - 0.16f * Mathf.Max(0, x - beachW - 8f);
                             levee = Mathf.Min(rise, top);
                         }
+                        if (levee > land) levee = Mathf.Lerp(levee, land, Mathf.SmoothStep(0, 1, (x - beachW - bw + 10f) / 10f)); // too low to reach: let down over its last strides
                         y = Mathf.Max(land, levee);
                     }
                     // An island.
@@ -618,7 +627,7 @@ namespace AscendantDao.EditorTools
                     field[k] = y;
                     if (x < 3f && !dry) waterAt[k] = float.IsNaN(waterAt[k]) ? wl : Mathf.Max(waterAt[k], wl);
                     if (x >= 0 && x < beachW) gravelAt[k] = Mathf.Max(gravelAt[k], 1f - Mathf.SmoothStep(0, 1, x / Mathf.Max(1f, beachW)) * 0.4f);
-                    bankAt[k] = Mathf.Max(bankAt[k], 1f - Mathf.SmoothStep(0, 1, Mathf.Max(0, x - beachW) / (bw * 0.7f)));
+                    if (!sheer) bankAt[k] = Mathf.Max(bankAt[k], 1f - Mathf.SmoothStep(0, 1, Mathf.Max(0, x - beachW) / (damp * 0.7f)));
                 }
                 report.Add("  river " + id + ": " + islands.Count + " islands, " + (beachCells / 10000f).ToString("0.00") + " ha of beach on the bends");
                 report.Add("  river " + id + ": water from " + level[FirstIn(pts)].ToString("0.0") + " m to " + level[LastIn(pts)].ToString("0.0") + " m across the square, " + (hw[FirstIn(pts)] * 2).ToString("0") + " to " + (hw[LastIn(pts)] * 2).ToString("0") + " m wide");
@@ -771,8 +780,16 @@ namespace AscendantDao.EditorTools
             return inside ? best : -best;
         }
 
-        /// <summary>A tile's water: a 1 m grid at the water's surface wherever all four corners are water. In the tile's own scene.</summary>
+        /// <summary>A tile's water: a 1 m grid at the water's surface wherever all four corners are water. In the tile's own scene. What lies above the plan's "ice" height is frozen, and can be walked on.</summary>
         static void WaterTile(int a, int b)
+        {
+            float frozen = land.plan["ice"] != null ? Num(land.plan, "ice", 9999f) : 9999f;
+            WaterSheet(a, b, "Water", waterMat, lv => lv < frozen);
+            if (frozen > 9000f) return;
+            var ice = WaterSheet(a, b, "Ice", iceMat, lv => lv >= frozen); if (ice != null) ice.AddComponent<MeshCollider>().sharedMesh = ice.GetComponent<MeshFilter>().sharedMesh;
+        }
+
+        static GameObject WaterSheet(int a, int b, string what, Material look, System.Func<float, bool> takes)
         {
             const int C = 1, N = Size / C + 1;
             int gx0 = a * Size - (int)X0, gz0 = b * Size - (int)Z0;
@@ -783,7 +800,7 @@ namespace AscendantDao.EditorTools
             for (int q = 0; q < N - 1; q++)
                 for (int p = 0; p < N - 1; p++)
                 {
-                    if (float.IsNaN(L(p, q)) || float.IsNaN(L(p + 1, q)) || float.IsNaN(L(p, q + 1)) || float.IsNaN(L(p + 1, q + 1))) continue;
+                    if (float.IsNaN(L(p, q)) || float.IsNaN(L(p + 1, q)) || float.IsNaN(L(p, q + 1)) || float.IsNaN(L(p + 1, q + 1)) || !takes(L(p, q))) continue;
                     int[] c = new int[4];
                     int[,] at = { { p, q }, { p + 1, q }, { p, q + 1 }, { p + 1, q + 1 } };
                     for (int v = 0; v < 4; v++)
@@ -794,20 +811,20 @@ namespace AscendantDao.EditorTools
                     }
                     tris.Add(c[0]); tris.Add(c[2]); tris.Add(c[1]); tris.Add(c[1]); tris.Add(c[2]); tris.Add(c[3]);
                 }
-            if (tris.Count == 0) return;
-            var mesh = new Mesh { name = "Water T" + a + "_" + b, indexFormat = IndexFormat.UInt32 };
+            if (tris.Count == 0) return null;
+            var mesh = new Mesh { name = what + " T" + a + "_" + b, indexFormat = IndexFormat.UInt32 };
             mesh.SetVertices(verts); mesh.SetTriangles(tris, 0);
             mesh.RecalculateNormals();
             float up = 0; foreach (var nrm in mesh.normals) up += nrm.y;
             if (up < 0) { tris.Reverse(); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); }
             mesh.RecalculateBounds();
-            AssetDatabase.CreateAsset(mesh, Out + "Tiles/Water " + a + "_" + b + ".asset");
-            var go = new GameObject("Water", typeof(MeshFilter), typeof(MeshRenderer));
+            AssetDatabase.CreateAsset(mesh, Out + "Tiles/" + what + " " + a + "_" + b + ".asset");
+            var go = new GameObject(what, typeof(MeshFilter), typeof(MeshRenderer));
             go.GetComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.GetComponent<MeshRenderer>();
-            r.sharedMaterial = waterMat;
+            r.sharedMaterial = look;
             r.shadowCastingMode = ShadowCastingMode.Off;
-            go.isStatic = true;
+            go.isStatic = true; return go;
         }
     }
 }

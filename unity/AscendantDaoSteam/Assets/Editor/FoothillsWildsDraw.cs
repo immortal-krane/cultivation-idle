@@ -136,7 +136,7 @@ namespace AscendantDao.EditorTools
             Vector2 sc = tex != null ? src.GetTextureScale(tn) : Vector2.one, of = tex != null ? src.GetTextureOffset(tn) : Vector2.zero;
             b.SetTexture("_Tex", tex != null ? tex : Texture2D.whiteTexture); b.SetVector("_Tex_ST", new Vector4(sc.x, sc.y, of.x, of.y)); b.SetColor("_Tint", src.HasProperty(cn) ? src.GetColor(cn) : Color.white);
             bool cut = src.IsKeywordEnabled("_ALPHATEST_ON") || src.renderQueue >= 2450;
-            b.SetFloat("_Cut", !cut ? -1f : src.HasProperty("alphaCutoff") ? src.GetFloat("alphaCutoff") : 0.5f);
+            b.SetFloat("_Cut", !cut ? -1f : src.HasProperty("alphaCutoff") ? src.GetFloat("alphaCutoff") : src.HasProperty("_Cutoff") ? src.GetFloat("_Cutoff") : 0.5f);
             return b;
         }
 

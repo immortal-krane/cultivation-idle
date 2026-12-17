@@ -3,8 +3,8 @@
 //   "colours"  { from: to }, both hex without '#'. Every kit model wears the shared texture far off and Material Maker
 //              materials near by; a region gets its own copy of the texture with those colours changed, and the same change
 //              in the near materials, so a roof keeps its colour as you walk up to it. Insides keep the shared colours.
-//   "woods"    { thin, mix, shore }: how much thinner the woods are than the Foothills' (0.06 is a lot), what grows in them,
-//              and what grows within 34 m of water: lists of { kind, share, height [low, high] }
+//   "woods"    { thin, bamboo, mix, shore }: how much thinner the woods are than the Foothills' (0.06 is a lot), what grows in them,
+//              what grows within 34 m of water, and where bamboo begins (0.77 is the Foothills', 2 is none): lists of { kind, share, height [low, high] }
 using System.Collections.Generic;
 using System.Globalization;
 using AscendantDao.Crossplay;
@@ -24,7 +24,7 @@ namespace AscendantDao.EditorTools
 
         static void RegionalColours()
         {
-            regional.Clear(); var list = land.plan["colours"]; if (list == null || kitVars == null) return;
+            regional.Clear(); var list = land.plan["colours"]; if (list == null || kitVars == null) return; bool snow = land.plan["look"] != null && land.plan["look"]["snow"] != null;
             var to = new Dictionary<string, string>(); foreach (var key in list.Keys) to[key] = list[key].AsString();
 
             // Near by: the same material in the other colour. Lacquer turned to bare wood is wood.
@@ -49,10 +49,20 @@ namespace AscendantDao.EditorTools
                     var px = tex.GetPixels(x, y, n, n); for (int i = 0; i < px.Length; i++) px[i] = new Color(Mathf.Clamp01(px[i].r * by.r), Mathf.Clamp01(px[i].g * by.g), Mathf.Clamp01(px[i].b * by.b), px[i].a);
                     tex.SetPixels(x, y, n, n, px); changed++; break;
                 }
+            if (snow) // alpha: where snow may lie, on roofs and thatch
+            {
+                var all = tex.GetPixels(); for (int i = 0; i < all.Length; i++) all[i].a = 0f; tex.SetPixels(all);
+                foreach (var slot in slots.Keys)
+                {
+                    if (!slot.StartsWith("tile") && !slot.StartsWith("kitThatch") && !slot.StartsWith("crag") && !slot.StartsWith("old")) continue;
+                    var at = slots[slot].Items; int x = (int)at[0].Number, y = (int)at[1].Number, n = (int)at[2].Number; var px = tex.GetPixels(x, y, n, n); for (int i = 0; i < px.Length; i++) px[i].a = 1f; tex.SetPixels(x, y, n, n, px);
+                }
+            }
             System.IO.File.WriteAllBytes(path, tex.EncodeToPNG()); Object.DestroyImmediate(tex);
             AssetDatabase.ImportAsset(path); var was = (TextureImporter)AssetImporter.GetAtPath(src); var im = (TextureImporter)AssetImporter.GetAtPath(path);
             var set = new TextureImporterSettings(); was.ReadTextureSettings(set); im.SetTextureSettings(set); im.maxTextureSize = was.maxTextureSize; im.textureCompression = was.textureCompression; im.SaveAndReimport();
             kitMat = new Material(kitMat) { name = land.title + " kit" }; kitMat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(path));
+            if (snow) { kitMat.shader = Shader.Find("AscendantDao/Snowy"); kitMat.SetFloat("_Parallax", 1f); }
             AssetDatabase.CreateAsset(kitMat, Out + "Kit.mat");
             report.Add("  its own colours: " + to.Count + ", on " + changed + " squares of the shared texture");
         }
@@ -67,8 +77,21 @@ namespace AscendantDao.EditorTools
 
         static void Mixes()
         {
-            woodMix.Clear(); shoreMix.Clear(); var w = land.plan["woods"]; woodThin = w == null ? 0f : Num(w, "thin", 0); if (w == null) return;
+            lentMix.Clear();
+            woodMix.Clear(); shoreMix.Clear(); var w = land.plan["woods"]; woodThin = w == null ? 0f : Num(w, "thin", 0); Grove = w == null ? 0.77f : Num(w, "bamboo", 0.77f); if (w == null) return;
             ReadMix(w["mix"], woodMix); ReadMix(w["shore"], shoreMix);
+        }
+
+        static readonly Dictionary<int, List<Growth>> lentMix = new Dictionary<int, List<Growth>>(); // the neighbours' woods, by region; empty for the Foothills' own rule
+
+        /// <summary>The neighbour's woods, near a border and now and then, the nearer the oftener; otherwise null, and the region's own grow.</summary>
+        static List<Growth> BorderMix(Vector2 p)
+        {
+            const float Reach = 110f; float a = Hash01(p, 611) * Mathf.PI * 2f, r = Hash01(p, 612) * Reach; var q = p + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+            var w = Lands.World; int o = w.Owner(Mathf.FloorToInt(q.x / Size), Mathf.FloorToInt(q.y / Size)); if (o < 0 || w.ids[o] == land.id) return null;
+            List<Growth> mix; if (lentMix.TryGetValue(o, out mix)) return mix;
+            string file = "Assets/World/Regions/" + w.ids[o] + ".json"; if (!System.IO.File.Exists(file)) { lentMix[o] = null; return null; } // not planned yet
+            lentMix[o] = mix = new List<Growth>(); var plan = JsonValue.Parse(System.IO.File.ReadAllText(file)); if (plan["woods"] != null) ReadMix(plan["woods"]["mix"], mix); return mix;
         }
 
         static void ReadMix(JsonValue list, List<Growth> into)

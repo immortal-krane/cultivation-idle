@@ -508,7 +508,27 @@ A region's plan (`willowmere.json` is the fullest) can set, beside its sites, ro
 - A market town of grey roofs and white walls on an island between the river and its canals, five villages, rice under water, a pagoda out on the lake with a crooked walk to it, houses on stilts, mills with turning wheels, and its landmarks: Grandmother Willow, the Rain-Calling Stele, the Rice Mother, the Silent Wheel, the sunken ferry (`willow.py`).
 - `LandCheck.All("<id>", "<mark>")` runs the village, way, place and camera checks on one region; `LandCheck.Borders()` measures every shared tile edge. In the built game `-savecheck sites` tours every region's kept places and `-savecheck road -route <file>` walks a road both ways.
 
-Check (2026-12-16): 10 shared edges, the worst step 0.2 cm (it was 70). 132 kept places of 132 in the built game. The road over the border, 268 m each way: never stuck, never waited for ground, every frame at 60 a second. 116 ways to Willowmere's lone places, all walkable. Known: a thin broken line shows on the ground where two regions' tiles meet; closed in the next build.
+Check (2026-12-16): 10 shared edges, the worst step 0.2 cm (it was 70). 132 kept places of 132 in the built game. The road over the border, 268 m each way: never stuck, never waited for ground, every frame at 60 a second. 116 ways to Willowmere's lone places, all walkable. The thin broken line that showed where two regions' tiles meet is closed.
+
+### Valley of Wailing Souls
+
+- Three kilometres of grey hills and bare woods. Lantern Rest is the town, with Gorgehead above the gorge, Plumbank and Lampfold. Nine lone places, among them the Inward Circle, the Still Pool, the Weeping Stele, the Last Word and the ruined yamen (`soul.py`).
+- The Soul River runs in a gorge cut by the plan's `courses`, with two falls; roads cross it from rim to rim.
+
+Check (2026-12-17, build "roads c"): every kept place passes in the built game. All 136 walks to its lone places and all 90 along its roads go through. Walked both ways in the built game and never stuck: to Willowmere (923 m), to the Foothills (1,134 m) and under the great arch (758 m). One picture took 66.7 ms on the way back from the Foothills; every other stayed at 16.7.
+
+### Frostpeak Range
+
+- Snow that lies by height, on ground, trees and roofs alike; frozen water; the Bell Falls dropping some 200 m. Frostmarch Hold is the town, with Pinewatch, Coldforge, Warmwater and Snowmelt. Fourteen lone places: the Bell Temple, the Ice Pagoda, the Frozen Sage, the Thunder Pine, the Blank Stele, the ice den and three hot springs among them (`frost.py`).
+
+Check (2026-12-17, build "roads c"): every kept place passes in the built game. All 150 walks to its lone places and all 164 along its roads go through. Walked both ways in the built game and never stuck: to the Foothills (1,179 m) and through the mountain town (663 m, which had snagged nine times). That build has only 4 rain shelters here and lacks one quiet seat in the Foothills, because an unlucky draw ended the search for places; the search now tries again (`Reserve`), which shows from the next build (12 shelters, 9 seats on the ground alone). Green crops still grow in the snow at Coldforge and Warmwater.
+
+Where a plan's newer keys are written down: the head of each file in `Assets/Editor/`. `LandGorge.cs` (courses, gorges, mounds), `LandTint.cs` (colours, snow, haze), `LandLook.cs` (roof colours, woods), `LandWater.cs` (canals, paddies), `LandPlaces.cs` (places, waterside). `LandWays.cs` takes no key: after the ground is laid, and again after every door has its level ground, it goes over each path and road and eases any step too high to walk, fells trees in the way and builds up the bank where a way runs along water. A road runs straight down the middle of its bridge.
+
+`LandCheck.All` also walks every road and path ("Check the roads", `PlaceCheck.Roads`). All four lands, 2026-12-17: 49 shared tile edges, worst step 0.8 cm; 538 walks along roads, 1 cut short; 568 to lone places, 2 cut short. The three are in the Foothills: the seat among the stone needles (both ways, 1.4 m short of it, at a prop) and the Mountain village's lookout trail, which starts against a house. 269 kept places of 269 in the built game. Near trees carry snow where it lies, and the woods of two regions mingle at their border.
+
+The shared atlas has room for the regions that are built and little more, so `build.py` lists only those. Add a region's module there when the region is built.
+
 - A plan needs `land`, `town`, `sites`, `roads` and `layout`. A walled city, a sect, canals, planned streets, stone needles and lone `places` are there only if the plan has them.
 
 Check (2026-12-16): the Foothills built this way have the same heights and ground paint on all 100 tiles, the same trees and the same report as before. 72 kept places and 4 caverns pass in the built game. Median frame 2.5 ms (RX 9060 XT, 1600x900, High), slowest tile load 0.54 s. A short speed run: `-bench foothills -brief`.

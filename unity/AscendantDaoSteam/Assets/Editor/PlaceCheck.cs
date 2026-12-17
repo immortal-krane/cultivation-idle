@@ -1,6 +1,7 @@
 // Walks the player's body along every way to a lone place and back: the footpaths, the two stairs in the rock, the lake's
 // stone walk, the ferry's stages, up the altar and into each cave (FoothillsPlaces.cs writes the ways out at every world
-// build). Says where it sticks, falls or wets its feet. Writes unity/out/place-check.txt.
+// build), and every road outside a city's wall (LandWays.cs). Says where it sticks, falls or wets its feet. Writes
+// unity/out/place-check.txt and road-check.txt.
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEditor;
@@ -13,22 +14,27 @@ namespace AscendantDao.EditorTools
     public static class PlaceCheck
     {
         [MenuItem("Ascendant Dao/World/Check the lone places")]
-        public static void Run()
+        public static void Run() { Check("place", "Lone places"); }
+
+        [MenuItem("Ascendant Dao/World/Check the roads")]
+        public static void Roads() { Check("road", "Roads"); }
+
+        static void Check(string kind, string title)
         {
             var report = new List<string>(); int bad = 0, all = 0;
-            foreach (var line in System.IO.File.ReadAllLines(LandCheck.Out("place-ways.txt")))
+            foreach (var line in System.IO.File.ReadAllLines(LandCheck.Out(kind + "-ways.txt")))
             {
                 var halves = line.Split('|'); if (halves.Length < 2) continue; var way = new List<Vector2>();
                 foreach (var p in halves[1].Split(';')) { var n = p.Split(','); way.Add(new Vector2(float.Parse(n[0], CultureInfo.InvariantCulture), float.Parse(n[1], CultureInfo.InvariantCulture))); }
-                var tiles = FoothillsBuilder.OpenWorld(); var open = new HashSet<string>();
+                FoothillsBuilder.OpenWorld(); var tiles = Object.FindAnyObjectByType<TileStreamer>().tiles; var open = new HashSet<string>();
                 foreach (var p in way) foreach (var q in tiles)
                         if (q.a * 256f < p.x + 20f && q.a * 256f + 256f > p.x - 20f && q.b * 256f < p.y + 20f && q.b * 256f + 256f > p.y - 20f && open.Add(q.scene)) EditorSceneManager.OpenScene(q.scene, OpenSceneMode.Additive);
                 foreach (var c in Object.FindObjectsByType<Collider>(FindObjectsSortMode.None)) if (!(c is TerrainCollider) && !VillageCheck.Solid(c)) c.enabled = false; // the camera's shapes: nobody walks into them
                 Physics.SyncTransforms();
                 foreach (bool back in new[] { false, true }) { if (!back) ended = float.NaN; all++; if (back) way.Reverse(); string at = Walk(way); if (at != null) bad++; report.Add((at == null ? "ok     " : "STUCK  ") + halves[0] + (back ? ", back" : ", there") + (at == null ? "" : ": " + at)); }
             }
-            report.Insert(0, "Lone places: " + all + " ways walked, " + bad + " cut short");
-            System.IO.File.WriteAllText(LandCheck.Out("place-check.txt"), string.Join("\n", report.ToArray()) + "\n");
+            report.Insert(0, title + ": " + all + " ways walked, " + bad + " cut short");
+            System.IO.File.WriteAllText(LandCheck.Out(kind + "-check.txt"), string.Join("\n", report.ToArray()) + "\n");
             Debug.Log("[PlaceCheck] done: " + report[0]);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
         }

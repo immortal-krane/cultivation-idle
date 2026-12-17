@@ -23,6 +23,6 @@
  {"name": "placeStair_cloud_0", "kind": "stair", "span": 34.95, "width": 3, "ya": 86.052, "yb": 102.028, "rise": 0, "steps": 100, "land": 1.6, "region": "azureFoothills"},
  {"name": "placeStair_cloud_1", "kind": "stair", "span": 34.95, "width": 3, "ya": 102.028, "yb": 118.005, "rise": 0, "steps": 100, "land": 1.6, "region": "azureFoothills"},
  {"name": "placeStair_cloud_2", "kind": "stair", "span": 38.723, "width": 3, "ya": 118.005, "yb": 136.218, "rise": 0, "steps": 114, "land": 1.6, "region": "azureFoothills"},
- {"name": "placeStair_cliff_0", "kind": "cliff", "span": 37.947, "width": 3, "ya": 40.768, "yb": 56.736, "rise": 0, "steps": 100, "land": 1.8, "region": "azureFoothills"},
- {"name": "placeStair_cliff_1", "kind": "cliff", "span": 45.826, "width": 3, "ya": 56.736, "yb": 76.056, "rise": 0, "steps": 121, "land": 1.8, "region": "azureFoothills"}
+ {"name": "placeStair_cliff_0", "kind": "cliff", "span": 37.947, "width": 3, "ya": 40.724, "yb": 56.711, "rise": 0, "steps": 100, "land": 1.8, "region": "azureFoothills"},
+ {"name": "placeStair_cliff_1", "kind": "cliff", "span": 45.826, "width": 3, "ya": 56.711, "yb": 76.056, "rise": 0, "steps": 121, "land": 1.8, "region": "azureFoothills"}
 ]}

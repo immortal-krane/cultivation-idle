@@ -23,7 +23,7 @@ namespace AscendantDao.EditorTools
         {
             kitPicks.Clear(); kitted.Clear(); dress.Clear(); lanternStrings.Clear();
             var kd = city != null ? city["kitDistrict"] : null;
-            if (kd == null) return;
+            if (kd == null) throw new System.Exception("the plan's layout has no kitDistrict: where the street dressing goes");
             Vector2 a = EN(kd["from"]), b = EN(kd["to"]);
             var area = Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
             var log = new List<string>();
@@ -62,8 +62,8 @@ namespace AscendantDao.EditorTools
                     if (mp != null) { kitPicks.Add(mp); kitted.Add(f); int u0; used.TryGetValue(f.model, out u0); used[f.model] = u0 + 1; }
                     continue;
                 }
-                // The city's landmarks that have a model of their own: gateway arches and wayside shrines.
-                if (all && InCity(f.c) && (f.cat == "cultivation" || f.cat == "shrine"))
+                // Landmarks that have a model of their own: gateway arches in the city, wayside shrines anywhere.
+                if (all && (f.cat == "shrine" || f.cat == "cultivation" && InCity(f.c)))
                 {
                     float thin = Mathf.Min(f.w, f.d), wide = Mathf.Max(f.w, f.d); string own = null;
                     if (thin <= 2.5f && wide >= 4.5f && f.height > 4f) own = "memorialArch";
@@ -459,7 +459,7 @@ namespace AscendantDao.EditorTools
             string path = MMDir + material + "/" + material + "_" + hex + ".mat";
             m = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m == null) { m = new Material(baseMat); UnityEditor.AssetDatabase.CreateAsset(m, path); }
-            else m.CopyPropertiesFromMaterial(baseMat);
+            else { m.shader = baseMat.shader; m.CopyPropertiesFromMaterial(baseMat); }
             m.SetColor("_BaseColor", tint);
             UnityEditor.EditorUtility.SetDirty(m);
             mmMats[name] = m;
@@ -494,6 +494,7 @@ namespace AscendantDao.EditorTools
             string matPath = dst + name + ".mat";
             var mat = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>(matPath);
             if (mat == null) { mat = new Material(Shader.Find("Universal Render Pipeline/Lit")); UnityEditor.AssetDatabase.CreateAsset(mat, matPath); }
+            mat.shader = Shader.Find(name == "roofTiles" ? "AscendantDao/Snowy" : "Universal Render Pipeline/Lit");
             Texture2D t;
             mat.SetColor("_BaseColor", maps.ContainsKey("albedo") ? Color.white : plain);
             mat.SetTexture("_BaseMap", maps.TryGetValue("albedo", out t) ? t : null);

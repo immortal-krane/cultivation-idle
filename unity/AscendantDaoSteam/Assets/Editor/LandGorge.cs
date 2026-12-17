@@ -1,0 +1,118 @@
+// Deep water and rock, out of a region's own plan (Assets/World/Regions/<region>.json):
+//
+//   "courses"  { id, points [east, north, half width, water level], join [east, north], walls }: a river where the painting
+//              has one and the rough world has not. With a `join` it takes the place of that river's own course above there;
+//              without one, the place of the whole river of that name, if the world has it.
+//              `walls` makes it a gorge: how far back its sides lean, metres for each metre they climb (0.4 is a cliff).
+//              Roads go over a gorge from rim to rim.
+//   "mounds"   { at, radius, height or level, ease }: a level floor, that much above the ground there or at that height
+//   "gates"    { road, at, model }: a gate standing over a road, square across it
+using System.Collections.Generic;
+using System.Globalization;
+using AscendantDao.Crossplay;
+using AscendantDao.Game;
+using UnityEngine;
+
+namespace AscendantDao.EditorTools
+{
+    public static partial class FoothillsBuilder
+    {
+        static readonly Dictionary<string, float> walled = new Dictionary<string, float>(); // a river that runs in a gorge, and its lean
+        static bool[] gorgeAt; // between a gorge's rims
+
+        static bool Gorge(float x, float z) { return gorgeAt != null && gorgeAt[Cell(x, z)]; }
+        /// <summary>What a road has to bridge: water, or a gorge from rim to rim.</summary>
+        static bool Gap(float x, float z) { return WaterHere(x, z) || Gorge(x, z); }
+
+        static string River(string id, List<Vector4> pts)
+        {
+            var c = CultureInfo.InvariantCulture;
+            return "{\"id\":\"" + id + "\",\"points\":[" + string.Join(",", pts.ConvertAll(p => "[" + (ox + p.x / step).ToString("0.0000", c) + "," + (oy - p.y / step).ToString("0.0000", c) + "," + (p.z / step).ToString("0.0000", c) + ",0," + p.w.ToString("0.00", c) + "]").ToArray()) + "]}";
+        }
+
+        /// <summary>The plan's own rivers among the world's.</summary>
+        static void Courses(List<JsonValue> all)
+        {
+            walled.Clear(); gorgeAt = null; var list = land.plan["courses"]; if (list == null) return;
+            foreach (var j in list.Items)
+            {
+                string id = j["id"].AsString(); if (j["walls"] != null) walled[id] = Num(j, "walls", 0.45f);
+                // Every 8 m along a smooth line through the plan's points; width and level go evenly from one to the next.
+                var given = new List<Vector4>(); foreach (var p in j["points"].Items) { var q = p.Items; given.Add(new Vector4((float)q[0].Number, (float)q[1].Number, (float)q[2].Number, (float)q[3].Number)); }
+                for (int t = 0; t < 2; t++) { var r = new List<Vector4> { given[0] }; for (int i = 0; i < given.Count - 1; i++) { r.Add(Vector4.Lerp(given[i], given[i + 1], 0.25f)); r.Add(Vector4.Lerp(given[i], given[i + 1], 0.75f)); } r.Add(given[given.Count - 1]); given = r; }
+                var pts = new List<Vector4>(); float carry = 0;
+                for (int i = 0; i < given.Count - 1; i++) { float len = Vector2.Distance(given[i], given[i + 1]); for (; carry < len; carry += 8f) pts.Add(Vector4.Lerp(given[i], given[i + 1], carry / len)); carry -= len; }
+                pts.Add(given[given.Count - 1]);
+                if (j["join"] != null)
+                {
+                    int at = all.FindIndex(r => r["id"].AsString() == id); if (at < 0) throw new System.Exception("no river " + id + " to join");
+                    var join = EN(j["join"]); var own = new List<Vector4>(); foreach (var p in all[at]["points"].Items) { var q = p.Items; own.Add(new Vector4(((float)q[0].Number - ox) * step, (oy - (float)q[1].Number) * step, (float)q[2].Number * step, (float)q[4].Number)); }
+                    int near = 0; for (int i = 1; i < own.Count; i++) if (Vector2.Distance(own[i], join) < Vector2.Distance(own[near], join)) near = i;
+                    pts.AddRange(own.GetRange(near, own.Count - near)); all[at] = JsonValue.Parse(River(id, pts));
+                }
+                else { int at = all.FindIndex(r => r["id"].AsString() == id); if (at >= 0) all[at] = JsonValue.Parse(River(id, pts)); else all.Add(JsonValue.Parse(River(id, pts))); }
+            }
+        }
+
+        /// <summary>How far up a gorge's side one is, 0 at the water and 1 at the rim: beds of rock, each with a steep face and a ledge.</summary>
+        static float Ledges(float t, float x, float z)
+        {
+            t = Mathf.Clamp01(t + 0.2f * (Mathf.PerlinNoise(x / 13f + 4.1f, z / 13f + 8.7f) - 0.5f) * Mathf.Clamp01(t * 4f) * Mathf.Clamp01((1f - t) * 4f)) * 4f; int bed = Mathf.Min(3, (int)t);
+            return (bed + Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.1f, 0.72f, t - bed))) / 4f;
+        }
+
+        static void Mounds()
+        {
+            var list = land.plan["mounds"]; if (list == null) return;
+            foreach (var m in list.Items)
+            {
+                var c = U(EN(m["at"])); float r = Num(m, "radius", 20), ease = Num(m, "ease", 20), top = m["level"] != null ? Num(m, "level", 0) : Hat(c.x, c.y) + Num(m, "height", 5), far = r + ease;
+                for (float x = -far; x <= far; x++)
+                    for (float z = -far; z <= far; z++)
+                    {
+                        float d = new Vector2(x, z).magnitude - r; if (d >= ease) continue; int k = Cell(c.x + x, c.y + z);
+                        field[k] = Mathf.Lerp(top, field[k], d <= 0 ? 0 : Mathf.SmoothStep(0, 1, d / ease));
+                    }
+            }
+        }
+
+        // ------------------------------------------------------------------ gates
+
+        struct RoadGate { public Vector3 at; public float yaw; public string model; }
+        static readonly List<RoadGate> gateways = new List<RoadGate>();
+
+        /// <summary>The road comes back past here on another leg, close enough to run into a gate's post.</summary>
+        static bool Doubles(Road r, int at) { for (int i = 0; i < r.pts.Count; i++) if (Mathf.Abs(i - at) > 6 && Vector2.Distance(r.pts[i], r.pts[at]) < 9f) return true; return false; }
+
+        static void Gateways()
+        {
+            gateways.Clear(); var list = land.plan["gates"]; if (list == null) return;
+            foreach (var j in list.Items)
+            {
+                var r = RoadBy(j["road"].AsString()); if (r == null) { report.Add("    no road for a gate: " + j["road"].AsString()); continue; }
+                var near = U(EN(j["at"])); int at = 6; for (int i = 6; i < r.pts.Count - 6; i++) if (Vector2.Distance(r.pts[i], near) < Vector2.Distance(r.pts[at], near)) at = i;
+                for (int t = 0; t < 60 && at > 8 && (NearBridge(r.pts[at], 12f) || Vector2.Angle(r.pts[at] - r.pts[at - 5], r.pts[at + 5] - r.pts[at]) > 25f || Doubles(r, at) || Gap(r.pts[at].x, r.pts[at].y) || feet.Exists(f => Vector2.Distance(f.c, r.pts[at]) < Mathf.Max(f.w, f.d) * 0.5f + 10f)); t++) at--; // clear of a bridge's end, of a bend, of the road's next leg up a slope and of any house
+                var d = (r.pts[at + 4] - r.pts[at - 4]).normalized; var p = r.pts[at]; var g = new RoadGate { at = new Vector3(p.x, r.prof[at], p.y), yaw = YawOfDir(d), model = j["model"].AsString() }; gateways.Add(g);
+                // Its feet stand on level ground at the road's height, and nothing else is put there.
+                var side = new Vector2(-d.y, d.x);
+                for (float a = -9.5f; a <= 9.5f; a += 0.5f)
+                    for (float b = -3f; b <= 3f; b += 0.5f)
+                    {
+                        var q = p + side * a + d * b; int k = Cell(q.x, q.y); if (!float.IsNaN(waterAt[k]) || roadAt[k] > 0.5f) continue;
+                        field[k] = Mathf.Lerp(g.at.y, field[k], Mathf.SmoothStep(0, 1, Mathf.Max(Mathf.Abs(a) - 7.5f, Mathf.Abs(b) * 0.8f - 1f) / 2f)); used[k] = 1;
+                    }
+                report.Add("  a gate over " + r.name + " at " + (-p.x).ToString("0") + " E, " + (-p.y).ToString("0") + " N");
+            }
+        }
+
+        static void GateTile(int a, int b)
+        {
+            GameObject root = null;
+            foreach (var g in gateways)
+            {
+                if (!InTile(new Vector2(g.at.x, g.at.z), a, b)) continue; var v = kitVars.Find(o => o.name == g.model); if (v == null) { report.Add("    no model for a gate: " + g.model); continue; }
+                if (root == null) root = new GameObject("Gates over the roads"); var go = KitStreet.Place(root.transform, v, kitMat, g.at, g.yaw, false); CameraShape(go.transform, v);
+            }
+        }
+    }
+}

@@ -29,6 +29,7 @@ Shader "AscendantDao/Water"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #include "LandTint.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Shallow, _Deep, _Sky;
@@ -90,7 +91,8 @@ Shader "AscendantDao/Water"
                 float depth = max(0, scene - v.screen.w) * saturate(abs(view.y) + 0.15);
 
                 Light sun = GetMainLight();
-                half3 water = lerp(_Shallow.rgb, _Deep.rgb, saturate(depth / _Clear)) * (0.55 + 0.45 * saturate(sun.direction.y));
+                float4 lent = LandColour(TEXTURE2D_ARGS(_LandWater, sampler_LinearClamp), v.positionWS); lent.rgb *= LandLight(_Shallow.rgb) / 0.376; // the region's water, as bright as the hour leaves it
+                half3 water = lerp(lerp(_Shallow.rgb, lent.rgb, lent.a), lerp(_Deep.rgb, lent.rgb * 0.35, lent.a), saturate(depth / _Clear)) * (0.55 + 0.45 * saturate(sun.direction.y));
                 float fresnel = pow(1 - saturate(dot(n, view)), 4);
                 float glint = pow(saturate(dot(n, normalize(sun.direction + view))), 180) * 1.4;
                 half3 colour = lerp(water, _Sky.rgb, fresnel * 0.85) + glint * sun.color;

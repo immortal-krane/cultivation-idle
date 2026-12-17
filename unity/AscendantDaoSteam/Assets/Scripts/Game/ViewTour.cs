@@ -1,0 +1,68 @@
+// The same views again and again in the packaged game, to set two builds side by side:
+//
+//   AscendantDao.exe -savecheck views -views <file> -account <dir> -out <dir> [-only <part of a name>]
+//
+// A line of the file is one view:  name how east north up yaw pitch far [hour=10] [weather=clear] [burst=1] [every=0.25] [fov=0]
+//   how   stand: the cultivator there (up is above the ground, 0), the follow camera behind them at that yaw, pitch and distance
+//         eye:   the camera itself there, that far above the ground; the cultivator waits below it
+//         walk / run: from there on, along the yaw, `far` the camera's distance
+//         fly:   in the air there, up metres over the ground, flying fast along the yaw
+// burst takes so many pictures, `every` seconds apart, to see what moves. Compass: yaw 0 looks north, 90 east.
+// savecheck-views.txt lists each picture and the frame times of the three seconds before it.
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using UnityEngine;
+
+namespace AscendantDao.Game
+{
+    public sealed class ViewTour : MonoBehaviour
+    {
+        static float Number(string s) { return float.Parse(s, CultureInfo.InvariantCulture); }
+
+        public IEnumerator Run(SaveKeeper k, string file)
+        {
+            string dir = Path.GetDirectoryName(file), only = Route.Arg("-only"), list = Route.Arg("-views"); var said = new List<string>();
+            if (list == null || !File.Exists(list)) { File.WriteAllText(file, "no -views file\n"); Application.Quit(1); yield break; }
+            k.Hud.CloseAll(); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; k.clock.running = false; var w = k.rig.walker; var follow = k.rig.follow; float usual = follow.distance; var lens = follow.GetComponent<Camera>(); float wide = lens.fieldOfView;
+            said.Add("screen " + Screen.width + "x" + Screen.height + ", preset " + QualitySettings.names[QualitySettings.GetQualityLevel()] + ", " + SystemInfo.graphicsDeviceName);
+            foreach (var line in File.ReadAllLines(list))
+            {
+                var t = line.Split(new[] { ' ', '\t' }, System.StringSplitOptions.RemoveEmptyEntries); if (t.Length < 8 || line.StartsWith("#") || only != null && !t[0].Contains(only)) continue;
+                var more = new Dictionary<string, string>(); for (int i = 8; i < t.Length; i++) { int e = t[i].IndexOf('='); if (e > 0) more[t[i].Substring(0, e)] = t[i].Substring(e + 1); }
+                string how = t[1], s; float east = Number(t[2]), north = Number(t[3]), up = Number(t[4]), compass = Number(t[5]), pitch = Number(t[6]), far = Number(t[7]), yaw = compass + 180f; // Unity's z runs south
+                k.clock.hour = more.TryGetValue("hour", out s) ? Number(s) : 10f; if (Weather.Here != null) Weather.Here.Hold(more.TryGetValue("weather", out s) ? s : "clear");
+                int burst = more.TryGetValue("burst", out s) ? (int)Number(s) : 1; float every = more.TryGetValue("every", out s) ? Number(s) : 0.25f;
+
+                // The ground there first: its tiles must be in before anyone can stand on them.
+                w.steerTo = null; follow.enabled = true; follow.distance = usual; lens.fieldOfView = wide;
+                var at = new Vector3(-east, w.world.CoarseHeight(-east, -north) + 3f, -north); k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = at, facing = yaw } }); yield return null;
+                float end = Time.realtimeSinceStartup + 60f; while (k.rig.Holding && Time.realtimeSinceStartup < end) yield return null;
+                RaycastHit h; if (Physics.Raycast(new Vector3(-east, at.y + 300f, -north), Vector3.down, out h, 700f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) at = h.point;
+                var ahead = Quaternion.Euler(0, yaw, 0) * Vector3.forward; w.enabled = true;
+                if (how == "eye")
+                {
+                    w.Teleport(at + Vector3.up * 0.05f, yaw); follow.enabled = false; follow.transform.SetPositionAndRotation(at + Vector3.up * up, Quaternion.Euler(pitch, yaw, 0));
+                    if (more.TryGetValue("fov", out s)) lens.fieldOfView = Number(s);
+                }
+                else
+                {
+                    w.Teleport(at + Vector3.up * (0.05f + up), yaw); follow.yaw = yaw; follow.pitch = pitch; follow.distance = far;
+                    if (how == "fly") { w.Fly(); w.steerRun = true; w.steerTo = at + ahead * 5000f; }
+                    else if (how == "walk" || how == "run") { w.steerRun = how == "run"; w.steerTo = at + ahead * 5000f; }
+                }
+                float settle = how == "stand" || how == "eye" ? 2.5f : 1.2f; yield return new WaitForSeconds(settle); float until = Time.realtimeSinceStartup + 10f; while (how == "eye" && !w.world.ReadyRound(at, 300f) && Time.realtimeSinceStartup < until) yield return null;
+                var ms = new List<float>(); float over = Time.realtimeSinceStartup + 3f; while (Time.realtimeSinceStartup < over) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); }
+                for (int i = 0; i < burst; i++)
+                {
+                    string shot = t[0] + (burst > 1 ? "-" + i.ToString("00") : "") + ".png"; float next = Time.realtimeSinceStartup + every; ScreenCapture.CaptureScreenshot(Path.Combine(dir, shot)); yield return null; yield return null;
+                    while (Time.realtimeSinceStartup < next) yield return null;
+                }
+                yield return new WaitForSeconds(0.4f); w.steerTo = null; ms.Sort(); var eye = follow.transform.position;
+                said.Add(t[0] + ": " + string.Format(CultureInfo.InvariantCulture, "median {0:0.0} ms, 99% under {1:0.0}, worst {2:0.0}; eye {3:0.0} E {4:0.0} N {5:0.0} m up", ms[ms.Count / 2], ms[(int)(ms.Count * 0.99f)], ms[ms.Count - 1], -eye.x, -eye.z, eye.y));
+            }
+            File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit();
+        }
+    }
+}

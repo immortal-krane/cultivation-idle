@@ -45,6 +45,7 @@ namespace AscendantDao.EditorTools
             fromBuilt = Away(k => used[k] != 0 || town.Contains(new Vector2(-(X0 + k % FW), -(Z0 + k / FW))));
             Shun(); HighLand();
             Known(region); Seats(rnd); Hunts(region, rnd); Gathering(region, rnd); Banks(rnd); Secrets(region, rnd); Meetings(rnd); Homesteads(rnd); Benches(); Shelters();
+            EvenWays(); // LandWays.cs
             File.WriteAllLines(OutFile("place-ways.txt"), placeWays); // what PlaceCheck walks, with the ways to these
             shun = null; fromRoad = fromWater = fromBuilt = null;
 
@@ -231,6 +232,7 @@ namespace AscendantDao.EditorTools
 
         static void Secrets(JsonValue region, System.Random rnd)
         {
+            float climb = land.plan == null ? float.MaxValue : Num(land.plan, "climb", float.MaxValue);
             foreach (var c in region["secrets"].Items)
             {
                 string id = c["id"].AsString(), kind = c["kind"].AsString(), where = c["where"].AsString(), name = c["name"].AsString(); Reserved s;
@@ -246,7 +248,7 @@ namespace AscendantDao.EditorTools
                     {
                         if (fromRoad[k] < 40f || fromBuilt[k] < 40f || Rise(p, 1.4f) > 1.3f || SectBounds(p)) return 0f;
                         if (where == "shore") return fromWater[k] < 1.5f || fromWater[k] > 4f ? 0f : 1f + Step01(40f, 120f, fromRoad[k]);
-                        if (where == "high") return Hat(p.x, p.y) < highLand ? 0f : Hat(p.x, p.y) / highLand + (Hat(p.x, p.y) - Around(p, 30f)) / 15f;
+                        if (where == "high") return Hat(p.x, p.y) < highLand || fromRoad[k] > climb ? 0f : Hat(p.x, p.y) / highLand + (Hat(p.x, p.y) - Around(p, 30f)) / 15f;
                         return fromRoad[k] / 100f; // far
                     } });
                 if (s != null) { s.prop = "secret" + char.ToUpperInvariant(kind[0]) + kind.Substring(1); }

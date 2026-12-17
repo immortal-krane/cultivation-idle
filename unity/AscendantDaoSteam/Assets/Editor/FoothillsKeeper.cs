@@ -8,6 +8,12 @@ namespace AscendantDao.EditorTools
 {
     public static partial class FoothillsBuilder
     {
+        /// <summary>What the mine of the land being built is called.</summary>
+        static string MineTitle { get { return land.plan["mineName"] != null ? land.plan["mineName"].AsString() : "the Foothills mine"; } }
+
+        /// <summary>A place's id in the save. The Foothills' came first and stand as they are; what other lands have as well takes the land's name.</summary>
+        static string SaveId(string id) { return land.id == "azureFoothills" ? id : land.id + ":" + id; }
+
         /// <summary>The save's keeper, knowing every built region's places.</summary>
         static void Keeper(Rig rig, DayClock clock, List<NamedPlace> all)
         {
@@ -38,7 +44,7 @@ namespace AscendantDao.EditorTools
                 {
                     Vector2 best = f.c; float d = float.MaxValue;
                     foreach (var s in new[] { Ax(f.yaw), -Ax(f.yaw) }) { var q = f.c + s * (f.d * 0.5f + 3f); if (q.sqrMagnitude < d) { d = q.sqrMagnitude; best = q; } } // the side towards the square
-                    add(f.model + ":door", "Cloudrest's " + f.model, f.c, f.y, Mathf.Max(f.w, f.d) * 0.5f + 5f, best, Hat(best.x, best.y));
+                    add(SaveId(f.model + ":door"), (land.id == "azureFoothills" ? "Cloudrest" : land.townName) + "'s " + f.model, f.c, f.y, Mathf.Max(f.w, f.d) * 0.5f + 5f, best, Hat(best.x, best.y));
                 }
             foreach (var v in villages) { var s = OnWay(roads, v.c); add("town:" + v.id, v.name, v.c, Hat(v.c.x, v.c.y), v.rad, s, Hat(s.x, s.y)); }
             if (sectData != null) foreach (var kind in new[] { "tiers", "peaks" })
@@ -57,7 +63,7 @@ namespace AscendantDao.EditorTools
             }
             if (mineFoot != null)
             {
-                var s = mineFoot.c + FrontOf(mineFoot) * 9f; add("mine", "the Foothills mine", mineFoot.c, Hat(mineFoot.c.x, mineFoot.c.y), 11f, s, Hat(s.x, s.y)); list[list.Count - 1].underground = true;
+                var s = mineFoot.c + FrontOf(mineFoot) * 9f; add(SaveId("mine"), MineTitle, mineFoot.c, Hat(mineFoot.c.x, mineFoot.c.y), 11f, s, Hat(s.x, s.y)); list[list.Count - 1].underground = true;
             }
             return list;
         }

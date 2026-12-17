@@ -39,6 +39,7 @@ Shader "AscendantDao/FarLand"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fog
             #include "Rock.hlsl"
+            #include "LandTint.hlsl"
             float N(float3 p) { return RockNoise(p); }
             half4 Frag(V i) : SV_Target
             {
@@ -49,7 +50,7 @@ Shader "AscendantDao/FarLand"
                 float slope = sqrt(saturate(1 - n.y * n.y)) / max(n.y, 0.05);
                 float rock = smoothstep(0.6, 0.92, slope + (mid - 0.5) * 0.45 + (fine - 0.5) * 0.3);
                 float3 bumped = n; float crack = 0.5; float3 stone = 0;
-                if (rock > 0.01) { stone = RockLook(p, n, away, i.land.y, bumped, crack) * (0.9 + 0.2 * fine); n = normalize(lerp(n, bumped, rock)); }
+                if (rock > 0.01) { stone = LandStone(RockLook(p, n, away, i.land.y, bumped, crack), p) * (0.9 + 0.2 * fine); n = normalize(lerp(n, bumped, rock)); }
                 float3 c = i.c.rgb * (0.9 + 0.2 * mid) * (0.95 + 0.1 * fine);
                 // Woods: dark between the crowns, thinning with the slope and toward the snow.
                 float snowAt = i.land.x + (broad - 0.5) * 110 + (mid - 0.5) * 70;
@@ -60,6 +61,7 @@ Shader "AscendantDao/FarLand"
                 // Snow: above its line, where it can lie; the steep ribs stay bare.
                 float lies = smoothstep(1.5, 0.85, slope + (0.5 - crack) * -0.5 + (fine - 0.5) * 0.3);
                 float snow = smoothstep(-25, 60, p.y - snowAt) * lerp(lies, 1, smoothstep(250, 600, p.y - snowAt) * 0.35);
+                snow = max(snow, LandSnow(p, normalize(i.n), 0.7) * (1 - 0.6 * rock * (1 - crack)));
                 c = lerp(c, _Snow.rgb * (0.94 + 0.08 * fine), snow);
                 Light sun = GetMainLight(TransformWorldToShadowCoord(p));
                 float shade = away < 110 ? sun.shadowAttenuation : 1;

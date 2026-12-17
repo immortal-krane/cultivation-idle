@@ -4,6 +4,7 @@
 // Planned at the end of Gardens(), so everybody's way is found round the trunks, and the same every build.
 // It is a list, not objects: FoothillsWildsDraw.cs bakes it into the world, Scripts/Game/Wilds.cs draws it.
 using System.Collections.Generic;
+using AscendantDao.Crossplay;
 using AscendantDao.Game;
 using UnityEngine;
 
@@ -31,7 +32,7 @@ namespace AscendantDao.EditorTools
             new WildKind("nature/flowers", 28, 90, 0, false, true), new WildKind("nature/flowersTall", 28, 90, 0, false, true), new WildKind("nature/reedClump", 20, 150, 0, false, true), new WildKind("nature/lotusPatch", 24, 150, 0, false, true),
             new WildKind("trees/willow", 62, 9000, 0.06f), new WildKind("trees/plumBlossom", 62, 9000, 0.06f), new WildKind("trees/redTwisted", 60, 9000, 0.07f)
         };
-        const float Grove = 0.77f; // where bamboo takes over
+        static float Grove = 0.77f; // where bamboo takes over: higher is less of it
         const int WildRing = 896; // metres of wood past the square, so its edge is not a line
 
         static readonly List<Wild> wilds = new List<Wild>();
@@ -101,7 +102,8 @@ namespace AscendantDao.EditorTools
 
         static int TreeFor(Vector2 p, float y, System.Random rnd, out float height)
         {
-            if (woodMix.Count > 0) return FromMix(woodMix, p, rnd, out height);
+            var lent = BorderMix(p); if (lent != null && lent.Count > 0) return FromMix(lent, p, rnd, out height); // LandLook.cs
+            if (lent == null) if (woodMix.Count > 0) return FromMix(woodMix, p, rnd, out height);
             float e = -p.x, n = -p.y; double r = rnd.NextDouble();
             float pine = Perlin(p, 120f, 77f) + 0.3f * Step01(45f, 100f, y) + 0.25f * Step01(-350f, -700f, e) * Step01(250f, 550f, n) + 0.06f * Step01(0f, 400f, n);
             if (y > 115f && r < 0.45) { height = Rand(rnd, 6f, 10f); return WK("huangshanPine"); }
@@ -154,11 +156,14 @@ namespace AscendantDao.EditorTools
             int trees = 0, groves = 0, floor = 0, reeds = 0, lotuses = 0, stones = 0, flowers = 0;
 
             // Trees: one to a square of 4.7 m in a wood, a few alone in the open.
-            const float T = 4.7f; float hgt;
-            for (float z = Z0 + 10; z < z1; z += T)
-                for (float x = X0 + 10; x < x1; x += T)
+            const float T = 4.7f; float hgt; var inner = rnd; var rim = new System.Random(7708);
+            foreach (float off in new[] { 10f, 1f }) // then the last strides before the edge, where the neighbour's woods go on
+            for (float z = Z0 + off; z < Z0 + FH - off; z += T)
+                for (float x = X0 + off; x < X0 + FW - off; x += T)
                 {
-                    var p = new Vector2(x + Rand(rnd, 0, T * 0.8f), z + Rand(rnd, 0, T * 0.8f)); double r = rnd.NextDouble(); if (p.x > x1 || p.y > z1) continue;
+                    rnd = off < 10f ? rim : inner; if (off < 10f && x > X0 + 10 && x < x1 - T && z > Z0 + 10 && z < z1 - T) continue;
+                    var p = new Vector2(x + Rand(rnd, 0, T * 0.8f), z + Rand(rnd, 0, T * 0.8f)); double r = rnd.NextDouble(); if (p.x > X0 + FW - off || p.y > Z0 + FH - off) continue;
+                    if (off < 10f && p.x > X0 + 10 && p.x < x1 && p.y > Z0 + 10 && p.y < z1) continue;
                     int k = Cell(p.x, p.y); if (road[k] < 2.6f || built[k] < 3.6f || water[k] < 2f || city(p)) continue;
                     float w = woodAt[k]; if (r > Mathf.Max(w * 0.8f, built[k] > 9f ? 0.016f : 0.005f, shoreMix.Count > 0 && water[k] < 12f && built[k] > 6f ? 0.13f : 0f)) continue;
                     float s = SlopeAt(p), y = Hat(p.x, p.y); if (s > 0.92f || ByWild(p, 0.8f) || Kept(p)) continue;
@@ -168,6 +173,7 @@ namespace AscendantDao.EditorTools
                     if (w < 0.15f && y < 70f && rnd.NextDouble() < 0.12) { kind = WK("banyan"); hgt = Rand(rnd, 8f, 11f); }
                     AddTree(kind, p, y - 0.1f - 0.25f * s, hgt * (w > 0.15f && w < 0.5f ? 0.8f : 1f), rnd); trees++;
                 }
+            rnd = inner;
             // Bamboo: stands with room to walk and for the camera, and winding gaps through them.
             const float B = 2.7f; int bamboo = WK("bamboo");
             for (float z = Z0 + 10; z < z1; z += B)
@@ -257,8 +263,9 @@ namespace AscendantDao.EditorTools
         /// <summary>Stone needles in groups west and north of the hunter village, with crags among the steep woods elsewhere.</summary>
         static void Spires(System.Random rnd, float[] road, float[] water, float[] built, System.Func<Vector2, bool> city)
         {
-            var forest = land.plan["spires"]; // metres east and north
-            var hearts = new List<Vector2>(); var home = forest == null ? Vector2.zero : EN(forest["at"]); int groups = forest == null ? 0 : (int)Num(forest, "groups", 9);
+            // One forest of needles, or a list of them: { at [metres east and north], groups, from, to (how far from there), tall (1 for the Foothills) }
+            var plan = land.plan["spires"]; var forests = plan == null ? new List<JsonValue>() : plan.Kind == JsonKind.Array ? new List<JsonValue>(plan.Items) : new List<JsonValue> { plan };
+            var hearts = new List<Vector2>();
             System.Func<Vector2, float, float, float, bool> put = (en, r, h, gap) =>
             {
                 var p = U(en); if (p.x < X0 + 20 || p.y < Z0 + 20 || p.x > X0 + FW - 20 || p.y > Z0 + FH - 20) return false;
@@ -270,18 +277,22 @@ namespace AscendantDao.EditorTools
                 return true;
             };
             var seat = keptPlaces.Find(s => s.id == "seatSpires"); // the first group stands where its seat looks
+            foreach (var forest in forests)
+            {
+            var home = EN(forest["at"]); int groups = hearts.Count + (int)Num(forest, "groups", 9); bool round = forest["from"] != null; float from = Num(forest, "from", 130), to = Num(forest, "to", 430), tall = Num(forest, "tall", 1);
             for (int t = 0; t < 4000 && hearts.Count < groups; t++)
             {
-                float a = Rand(rnd, Mathf.PI * 0.3f, Mathf.PI * 1.25f), m = Rand(rnd, 130f, 430f); var c = home + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * m; // east is 0, north a quarter turn
+                float a = round ? Rand(rnd, 0, Mathf.PI * 2f) : Rand(rnd, Mathf.PI * 0.3f, Mathf.PI * 1.25f), m = Rand(rnd, from, to); var c = home + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * m; // east is 0, north a quarter turn
                 if (seat != null && hearts.Count == 0 && t < 14) c = -(seat.at + seat.front * (64f + t * 6f));
                 bool apart = true; foreach (var h in hearts) apart &= Vector2.Distance(h, c) > 85f;
-                if (!apart || !put(c, Rand(rnd, 9f, 13f), Rand(rnd, 46f, 68f), 1f)) continue;
+                if (!apart || !put(c, Rand(rnd, 9f, 13f), Rand(rnd, 46f, 68f) * tall, 1f)) continue;
                 hearts.Add(c); int want = rnd.Next(6, 11);
                 for (int q = 0, n = 0; q < 160 && n < want; q++)
                 {
                     float b = Rand(rnd, 0, Mathf.PI * 2f), o = Rand(rnd, 12f, 44f), near = 1f - o / 60f;
-                    if (put(c + new Vector2(Mathf.Cos(b), Mathf.Sin(b)) * o, Rand(rnd, 3.5f, 5f) + 4.5f * near, Rand(rnd, 12f, 24f) + 26f * near, 0.82f)) n++;
+                    if (put(c + new Vector2(Mathf.Cos(b), Mathf.Sin(b)) * o, Rand(rnd, 3.5f, 5f) + 4.5f * near, (Rand(rnd, 12f, 24f) + 26f * near) * tall, 0.82f)) n++;
                 }
+            }
             }
             int needles = spires.Count, crags = 0; var cragArea = land.plan["crags"]; int mostCrags = Mathf.RoundToInt(70f * land.own.Count / 100f);
             for (int t = 0; t < 60 * 100 * Mathf.Max(1, land.own.Count / 100) && crags < mostCrags; t++)

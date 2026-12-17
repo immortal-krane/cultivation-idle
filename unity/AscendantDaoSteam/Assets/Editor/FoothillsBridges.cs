@@ -40,11 +40,14 @@ namespace AscendantDao.EditorTools
                     Lay(new BridgeRec { road = r.id, name = BridgeName(r) + "a", a = pa, b = pa + d * (t - half), ia = ia, ib = ib, width = w, ya = ya, yb = yc });
                     Lay(new BridgeRec { road = r.id, name = BridgeName(r) + "b", a = pa + d * (t + half), b = pb, ia = ia, ib = ib, width = w, ya = yc, yb = yb });
                     report.Add("  " + r.id + " meets the bridge on " + o.road + " at (" + (-(pa + d * t).x).ToString("0") + " E, " + (-(pa + d * t).y).ToString("0") + " N), height " + yc.ToString("0.0"));
-                    return 2;
+                    DownTheMiddle(r, a, b); return 2;
                 }
             Lay(new BridgeRec { road = r.id, name = BridgeName(r), a = pa, b = pb, ia = ia, ib = ib, width = w, ya = ya, yb = yb, rise = ArchOf(Vector2.Distance(pa, pb)) });
-            return 1;
+            DownTheMiddle(r, a, b); return 1;
         }
+
+        /// <summary>Over a bridge the road runs straight down its middle, however it bent on its way to the water: its bed, and whoever follows it, stay between the rails.</summary>
+        static void DownTheMiddle(Road r, int a, int b) { Vector2 pa = r.pts[a], pb = r.pts[b]; for (int i = a + 1; i < b; i++) r.pts[i] = Vector2.Lerp(pa, pb, (i - a) / (float)(b - a)); }
 
         static bool WetCorner(Road r, int i)
         {
