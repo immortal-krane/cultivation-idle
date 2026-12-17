@@ -533,6 +533,21 @@ The shared atlas has room for the regions that are built and little more, so `bu
 
 Check (2026-12-16): the Foothills built this way have the same heights and ground paint on all 100 tiles, the same trees and the same report as before. 72 kept places and 4 caverns pass in the built game. Median frame 2.5 ms (RX 9060 XT, 1600x900, High), slowest tile load 0.54 s. A short speed run: `-bench foothills -brief`.
 
+### The twelve later regions, in batches (2026-12-17)
+
+Cloudpiercer, Red Dust, Kunlun, then Leviathan Coast, Ember Wastes, Blackwind Marsh, and so on, three or four at a time. One build of a region takes 5 to 8 minutes, joining the world and its checks about 20, packing the player about 11.
+
+- **Bridges are worked out before Unity builds.** The builder's own code runs outside Unity on each plan, lists every span, and Blender models them, so one Unity build is enough. Any change to the builder's code or to a plan makes the list out of date; a change of colour only does not move a bridge.
+- **What the checks prove for each region:** the edges where two regions meet (none over 2 cm), every road, walk and border walked both ways, every kept place stood at, and pictures from fixed points beside the owner's paintings.
+- **Still water** (`"marsh": {"still": true}` in a plan) is drawn without surf. The coast's shallows keep theirs.
+
+### Land coming in while one moves (`TileStreamer.cs`, `Wilds.cs`, `Assets/Editor/WildSheets.cs`, `Bench.Stream.cs`)
+
+- A region's plants are read where they lie in the file, its tree pictures are packed to a third of the memory, and the ground's solid shape is made with the build (`bakeCollisionMeshes`), so flying over a border does not stop the picture.
+- Memory is handed back when a region has gone, not one tile at a time. A tree picture must never be let go by name while a material still points at it: the trees then draw as solid squares.
+- Far ground: `terrainQualityOverrides` sets the distance for the simple ground picture to 1200 m. At Unity's own 300 m every region had a ring of another region's green around the player.
+- `AscendantDao.exe -bench stream` flies over every border at the sword's top speed and fails on any picture over 50 ms or any hole in the ground.
+
 ## Test street (`Assets/Editor/KitStreet.cs`)
 
 - Unity menu: Ascendant Dao > World > Build the kit test street. It builds its own scene, separate from
