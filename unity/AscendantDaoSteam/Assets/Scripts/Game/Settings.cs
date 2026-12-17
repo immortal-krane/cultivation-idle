@@ -13,6 +13,8 @@ namespace AscendantDao.Game
         public static bool InvertY { get { return PlayerPrefs.GetInt("invertY", 0) == 1; } set { PlayerPrefs.SetInt("invertY", value ? 1 : 0); } }
         /// <summary>The camera keeps its width and its place in flight, for those whom a moving view makes ill.</summary>
         public static bool CalmCamera { get { return PlayerPrefs.GetInt("calmCamera", 0) == 1; } set { PlayerPrefs.SetInt("calmCamera", value ? 1 : 0); } }
+        /// <summary>The work at a forge, a seam or a bank goes on without a key being pressed. It comes to the same either way.</summary>
+        public static bool WorkByItself { get { return PlayerPrefs.GetInt("workByItself", 0) == 1; } set { PlayerPrefs.SetInt("workByItself", value ? 1 : 0); } }
         public static float Music { get { return PlayerPrefs.GetFloat("music", 0.7f); } set { PlayerPrefs.SetFloat("music", Mathf.Clamp01(value)); } }
         public static float Effects { get { return PlayerPrefs.GetFloat("effects", 0.8f); } set { PlayerPrefs.SetFloat("effects", Mathf.Clamp01(value)); } }
         public static bool Fullscreen { get { return PlayerPrefs.GetInt("fullscreen", 0) == 1; } set { PlayerPrefs.SetInt("fullscreen", value ? 1 : 0); } }

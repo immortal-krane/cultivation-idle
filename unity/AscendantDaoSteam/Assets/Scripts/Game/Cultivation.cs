@@ -40,6 +40,7 @@ namespace AscendantDao.Game
         Button dao;
         Text daoWhat;
         bool partsShown, wasReady, trying;
+        float opening; // a page asked for from the world is on its way: no menu is open yet
 
         public Cultivation(Hud hud, EngineHost engine, Action<string> keepBirth, Action born)
         {
@@ -80,7 +81,7 @@ namespace AscendantDao.Game
             wasReady = ready;
             DaoReady(v["dao"]);
             // A page asked for is drawn when the engine has told it, and what was open stays until then.
-            if (!hud.MenuOpen) wanted = "";
+            if (!hud.MenuOpen && Time.unscaledTime > opening) wanted = "";
             engine.Wanted = wanted;
             var told = engine.Panel;
             if (wanted.Length > 0 && told != null && S(told, "which") == wanted)
@@ -184,6 +185,8 @@ namespace AscendantDao.Game
         static string Doing(JsonValue v)
         {
             if (S(v["dao"], "id").Length > 0) return "contemplating the " + S(v["dao"], "name");
+            var work = S(v["place"], "doing"); if (work.Length > 0) return Lower(work);
+            if (S(v["place"], "paused").Length > 0) return "resting. " + S(v["place"], "paused") + " is paused. Close the game and you go back to cultivating";
             return B(v, "cultivating") ? "cultivating" : B(v, "gathering") ? "gathering Spirit Grass" : S(v, "doing") == "Idle" ? "resting" : Lower(S(v, "doing"));
         }
 
@@ -196,6 +199,7 @@ namespace AscendantDao.Game
             var d = Doing(v);
             var what = S(v["dao"], "id").Length > 0 ? S(v["dao"], "next") : B(v, "gathering") ? S(v["herbs"], "next") : S(v["qi"], "next");
             if (B(v, "gathering") && B(v["breakthrough"], "ready")) what = S(v["qi"], "next");
+            if (S(v["place"], "got").Length > 0) what = S(v["place"], "got");
             if (!B(v["herbs"], "open") && B(v, "cultivating")) what = "Cycle " + Mathf.Min(3, (int)N(v, "cycles") + 1) + " of 3";
             return char.ToUpperInvariant(d[0]) + d.Substring(1) + (what.Length > 0 ? "\n" + what : "");
         }
@@ -215,6 +219,7 @@ namespace AscendantDao.Game
             hud.CloseAll();
             menu = null; pageKind = kind; pageKey = null; daoBar = null; live.Clear();
             if (kind != wanted) wanted = "";
+            opening = 0f;
             return page = hud.OpenMenu(title, note, wide);
         }
 
@@ -254,11 +259,15 @@ namespace AscendantDao.Game
         /// <summary>Open a page the engine tells (engine.ts, panel).</summary>
         void Want(string which) { partsShown = false; wanted = which; }
 
+        /// <summary>The page of a place they stand at (Acts.cs), from the world: shown as soon as the engine has told it.</summary>
+        public void OpenPage(string which) { if (hud.MenuOpen) return; opening = Time.unscaledTime + 3f; Want(which); }
+
         void Draw(JsonValue d)
         {
             var on = UnityEngine.EventSystems.EventSystem.current != null ? UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject : null;
             string focus = page != null && pageKind == wanted && on != null ? on.name : null;
             if (wanted == "breakthrough") Breakthrough(d, focus);
+            else if (wanted.StartsWith("craft|")) { if (d["recipes"] != null && d["recipes"].IsArray) Recipes(d, focus); else Recipe(d, focus); }
             else if (wanted.StartsWith("dao:")) OneDao(d, focus);
             else Daos(d, focus);
             pageKey = Key(d);
@@ -362,6 +371,84 @@ namespace AscendantDao.Game
             hud.Button(p, "Back to the world", () => hud.CloseAll());
             // Not the try itself: two quick presses must not stake a quarter of the level.
             Focus(p, focus, "sit", "back");
+        }
+
+        // ------------------------------------------------------------ a furnace, a forge, a stove, a bank
+
+        /// <summary>What can be made or cast here: one kind at a time, two to a line, each with what it lacks.</summary>
+        void Recipes(JsonValue d, string focus)
+        {
+            var p = Page(wanted, S(d, "title"), null, 1300);
+            live["level"] = hud.Line(p, ""); daoBar = hud.Bar(p, N(d, "part"));
+            live["now"] = hud.Line(p, "");
+            Transform row = null; string on = null; var kinds = d["kinds"].Items;
+            for (int i = 0; i < kinds.Count; i++)
+            {
+                if (i % 5 == 0) row = hud.Row(p);
+                var id = S(kinds[i], "id"); var b = hud.Button(row, S(kinds[i], "name"), () => Want(id));
+                b.name = id; Hud.Chosen(b, B(kinds[i], "on")); if (B(kinds[i], "on")) on = id;
+                b.GetComponentInChildren<Text>().fontSize = 19;
+            }
+            for (int i = kinds.Count; i % 5 != 0; i++) Gap(row);
+            Some(p, S(d, "empty"));
+            var all = d["recipes"].Items;
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (i % 2 == 0) row = hud.Row(p);
+                var to = S(all[i], "to"); var id = S(all[i], "id");
+                var b = hud.Button(row, S(all[i], "name"), () => Want(to));
+                b.name = id; Hud.Chosen(b, B(all[i], "on")); b.GetComponent<LayoutElement>().preferredHeight = 64;
+                var t = b.GetComponentInChildren<Text>(); t.alignment = TextAnchor.UpperCenter;
+                var lacks = UnityEngine.Object.Instantiate(t, t.transform.parent);
+                lacks.fontSize = 17; lacks.alignment = TextAnchor.LowerCenter; lacks.text = ""; live[id] = lacks;
+                t.rectTransform.offsetMax = new Vector2(0, -5); lacks.rectTransform.offsetMin = new Vector2(0, 7);
+            }
+            if (all.Count % 2 != 0) Gap(row);
+            if (S(d, "page").Length > 0)
+            {
+                string before = S(d, "before"), after = S(d, "after"); row = hud.Row(p);
+                var b = hud.Button(row, "Nearer", () => Want(before)); b.name = "before"; b.interactable = before.Length > 0;
+                b = hud.Button(row, S(d, "page"), () => { }); b.interactable = false;
+                b = hud.Button(row, "Further on", () => Want(after)); b.name = "after"; b.interactable = after.Length > 0;
+            }
+            hud.Button(p, "Back to the world", () => hud.CloseAll()).name = "back";
+            Focus(p, focus, on);
+        }
+
+        static void Gap(Transform row) { new GameObject("Empty", typeof(RectTransform), typeof(LayoutElement)).transform.SetParent(row, false); }
+
+        /// <summary>One recipe: what it takes and gives, the fire, the start, and what of it is in the ring to be used.</summary>
+        void Recipe(JsonValue d, string focus)
+        {
+            var p = Page(wanted, S(d, "title"), S(d, "about"), 1000);
+            live["now"] = hud.Line(p, "");
+            hud.Line(p, (S(d, "makes") + " " + S(d, "grades")).Trim());
+            foreach (var n in d["needs"].Items) live[S(n, "key")] = hud.Line(p, "");
+            Some(p, S(d, "risk"));
+            var fires = d["fires"].Items; Transform row = null;
+            foreach (var f in fires)
+            {
+                row = row ?? hud.Row(p); var id = S(f, "id");
+                var b = hud.Button(row, S(f, "name"), () => engine.Heat(id)); b.name = id; Hud.Chosen(b, B(f, "on"));
+            }
+            var recipe = wanted.Substring(wanted.LastIndexOf('|') + 1);
+            bool work = S(d, "start").Length > 0; // a reading, a mansion, an egg or a beast has only its own buttons
+            if (work)
+            {
+                var go = hud.Button(p, S(d, "start"), () => { hud.CloseAll(); Acts.Choose(recipe); });
+                go.name = "go"; go.interactable = B(d, "can") && !B(d, "on"); Hud.Chosen(go, B(d, "on"));
+            }
+            Some(p, S(d, "why"));
+            foreach (var u in d["use"].Items)
+            {
+                var id = S(u, "id"); var b = hud.Button(p, "", () => engine.Use(id)); b.name = id; b.interactable = B(u, "can");
+                live["use" + id] = b.GetComponentInChildren<Text>();
+                if (S(u, "text").Length > 0) hud.Aside(p, S(u, "text"));
+            }
+            live["level"] = hud.Line(p, ""); daoBar = hud.Bar(p, N(d, "part"));
+            hud.Button(p, work ? "Every recipe" : "Back to the list", () => Want(S(d, "back"))).name = "back";
+            hud.Button(p, "Back to the world", () => hud.CloseAll()).name = "world";
+            Focus(p, focus, "go", d["use"].Items.Count > 0 ? S(d["use"].Items[0], "id") : "back", "back");
         }
 
         void Some(Transform p, string s) { if (s.Length > 0) hud.Line(p, s); }

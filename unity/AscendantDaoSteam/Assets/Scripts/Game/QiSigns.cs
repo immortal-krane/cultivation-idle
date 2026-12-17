@@ -27,7 +27,7 @@ namespace AscendantDao.Game
         {
             if (qi == null || walker == null) return; float dt = Time.deltaTime;
             still = walker.Speed > 0.3f || walker.Flying || walker.riding != null || walker.Drawn ? 0f : still + dt;
-            var v = keeper != null && keeper.Living ? keeper.Engine.View : null; var g = v != null ? v["gathering"] : null;
+            var v = keeper != null && keeper.Living ? keeper.Engine.View : null; var g = v != null ? v["cultivating"] : null;
             float want = still > 2.5f && g != null && g.Bool ? 0.3f : 0f, ring = -1f, bright = 1f;
             if (tried >= 0f)
             {

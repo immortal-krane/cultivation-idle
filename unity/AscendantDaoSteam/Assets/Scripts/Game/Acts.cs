@@ -1,0 +1,286 @@
+// What the player does where they stand: settle at a quiet seat, gather, mine, cut wood, fish, work at a furnace, a forge, a
+// stove or a writing desk, read the stars and see to the beasts. Come near, read what it is, press the use key, and the website's own activity starts; walk away and it waits.
+//
+// This finds the place, walks the body to it and shows what came of it; the work itself, stroke by stroke, is HandWork.cs. What opens it, how long it takes, what it gives and
+// when it fails is the engine's (src/steam/places.ts, asked through EngineHost); nothing here knows a rule of the game.
+// The prompt at the foot of the screen is the only sign of a place: nothing floats over the world.
+using System;
+using System.Collections.Generic;
+using AscendantDao.Crossplay;
+using UnityEngine;
+
+namespace AscendantDao.Game
+{
+    [DefaultExecutionOrder(-55)] // before Rig (-50), which asks it first what the use key is for
+    public sealed class Acts : MonoBehaviour
+    {
+        public static Acts Here { get; private set; }
+
+        /// <summary>How far one may wander from the spot before the work is laid down, and how near one must be to be asked.</summary>
+        const float Away = 1.1f, Near = 2.2f, BenchNear = 3.2f, Level = 2.6f;
+        /// <summary>The last steps to the spot: how fast, and how far at the most (into the forge from its door). From further off they work where they are.</summary>
+        const float Stepping = 2.4f, Furthest = 9f, Turning = 0.3f;
+
+        public SaveKeeper keeper;
+        Rig rig;
+        Walker walker;
+        Sites.Site near, at;
+        HandWork hands; Fields fields; float over;
+        Vector3 anchor, from, corner;
+        float look, settle = -1f, fromYaw, toYaw;
+        bool said;
+        readonly Dictionary<Doorway, Sites.Site> rooms = new Dictionary<Doorway, Sites.Site>();
+        static readonly HashSet<string> bare = new HashSet<string>();
+
+        /// <summary>The place they are at work in, or null (for the checks).</summary>
+        public Sites.Site At { get { return at; } }
+        /// <summary>Where they stand to work.</summary>
+        public Vector3 Spot { get { return anchor; } }
+        public Sites.Site Beside { get { return near; } }
+        /// <summary>The foot of the screen is this one's to write.</summary>
+        public bool Says { get { return said; } }
+
+        /// <summary>A gathering spot picked by hand and not yet grown back: spot_region_number.</summary>
+        public static bool Bare(string spot) { return Here != null && Here.at != null && Here.at.id == spot ? Here.wasBare : bare.Contains(spot); } // while they work there it stays as it was: it looks picked when they go
+        bool wasBare;
+
+        /// <summary>They are at work somewhere, or on the last step to it: the keys are the work's.</summary>
+        public static bool Working { get { return Here != null && Here.at != null; } }
+        public HandWork Hands { get { return hands; } }
+
+        void Awake() { Here = this; hands = gameObject.AddComponent<HandWork>(); fields = gameObject.AddComponent<Fields>(); }
+        void OnDestroy() { if (Here == this) Here = null; bare.Clear(); }
+
+        static string S(JsonValue v, string key) { return v?[key]?.AsString() ?? ""; }
+        static bool B(JsonValue v, string key) { var x = v?[key]; return x != null && x.Kind == JsonKind.Bool && x.Bool; }
+
+        EngineHost Engine { get { return keeper.Engine; } }
+
+        bool Able { get { return keeper.Living && Engine.Places && !rig.Holding && !Ferry.Sailing && walker.enabled && !walker.Flying && walker.riding == null; } }
+
+        void Update()
+        {
+            if (rig == null) { rig = keeper.rig; walker = rig.walker; }
+            if (!keeper.Living) { Hush(); return; }
+            Bares(); fields.Tell(Engine.View?["place"]?["fields"], walker.transform.position, at, hands);
+            var word = Engine.TakeWord(); if (word != null) keeper.Hud.Toast(word, 8f); // what was laid down, or why it would not begin
+            bool able = Able;
+            if (!able) { if (at != null) Leave(); near = null; Engine.By(null, null, null); Hush(); return; }
+            if (settle >= 0f) Settle();
+            else if (at != null) Stay();
+            if (at != null && rig.controls.World.enabled && rig.controls.Draw.WasPressedThisFrame()) Other();
+            if (at == null && Time.unscaledTime >= look) { look = Time.unscaledTime + 0.15f; near = Find(walker.transform.position); }
+            var by = at ?? near;
+            if (by != null) Engine.By(by.id, by.kind, by.look); else Engine.By(null, null, null);
+            Tell(by);
+        }
+
+        // ------------------------------------------------------------ finding it
+
+        static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
+
+        /// <summary>The crafts that have a page (places.ts, BENCHES). Farming is done at the player's own beds (Fields.cs).</summary>
+        static readonly string[] Crafts = { "alchemy", "forging", "cuisine", "talismans", "formations", "enchanting", "puppetry", "beastTaming", "divination" };
+
+        static bool Known(Sites.Site s)
+        {
+            switch (s.kind)
+            {
+                case "seat": case "herb": case "ore": case "wood": case "fish": return true;
+                case "bench": return Array.IndexOf(Crafts, s.look) >= 0;
+            }
+            return false;
+        }
+
+        /// <summary>How near they are to using it, under 1 when near enough: from where one stands for it, or from the thing itself on its other sides.</summary>
+        static float Reach(Sites.Site s, Vector3 p)
+        {
+            if (Mathf.Abs(s.stand.y - p.y) > Level && Mathf.Abs(s.at.y - p.y) > Level) return 9f;
+            float to = Flat(s.stand, p) / (s.kind == "bench" && s.room > 2f ? BenchNear : Near);
+            if (s.kind == "herb" || s.kind == "ore" || s.kind == "wood") to = Mathf.Min(to, Flat(s.at, p) / (Mathf.Min(s.room, 1.6f) + 1.1f));
+            return to;
+        }
+
+        Sites.Site Find(Vector3 p)
+        {
+            Sites.Site best = null; float most = 1f;
+            var here = Sites.Here;
+            if (here != null) foreach (var s in here.sites)
+                {
+                    if (!Known(s)) continue;
+                    float r = Reach(s, p); if (r < most) { most = r; best = s; }
+                }
+            var beds = Fields.Sites; for (int i = 0; i < beds.Count; i++) { float r = Reach(beds[i], p); if (r < most) { most = r; best = beds[i]; } }
+            // Indoors: the stove of a teahouse or an inn, and in the sect's halls what nobody sits at.
+            foreach (var d in Doorway.All)
+            {
+                if (!d.Occupied || d.Plan == null) continue;
+                var s = Indoors(d); if (s == null) continue;
+                float r = Reach(s, p); if (r < most) { most = r; best = s; }
+            }
+            return best;
+        }
+
+        /// <summary>The place to work in a room, or null. Its people keep theirs, so it is worked out from where they are (sectrooms.py): a desk
+        /// is written at from its other side, where no stool is in the way.</summary>
+        public static Sites.Site Workplace(Doorway d)
+        {
+            string craft = null, name = ""; var at = Vector3.zero; var facing = Vector3.forward;
+            foreach (var q in d.Plan.places)
+            {
+                if (d.kind == Doorway.Kind.Teahouse || d.kind == Doorway.Kind.Inn)
+                { if (q.act == "stand" && string.IsNullOrEmpty(q.look)) { craft = "cuisine"; name = "the stove"; at = q.at; facing = q.facing; } } // only a range is stood at by nobody in particular (furniture.py)
+                else if (d.use == "refectory") // of the two ranges at the end, the one its cook leaves free, 2.5 m nearer the door
+                { if (q.act == "stand" && q.look == "disciple") { craft = "cuisine"; name = "the dining hall's stove"; at = q.at + Vector3.forward * 2.5f; facing = q.facing; } }
+                else if (d.use == "talismans") // four desks: the one across the room from the elder's is nobody's
+                { if (q.act == "sit" && q.look == "elder") { craft = "talismans"; name = "the talisman desk"; at = new Vector3(-q.at.x, q.at.y, q.at.z) + q.facing * 1.3f; facing = -q.facing; } }
+                else if (d.use == "study") // across the desk from the elder who knows arrays
+                { if (q.act == "sit" && q.look == "elder") { craft = "formations"; name = "the array desk"; at = q.at + q.facing * 1.3f; facing = -q.facing; } }
+                else if (d.use == "armoury") // across the table the blades are laid out on
+                { if (q.act == "stand" && q.look == "sword") { craft = "enchanting"; name = "the glyph table"; at = q.at + q.facing * 1.5f; facing = -q.facing; } }
+                if (craft != null) break;
+            }
+            if (craft == null) return null;
+            var stand = d.transform.TransformPoint(at); // a mirrored house mirrors this with it
+            var face = d.transform.TransformDirection(Vector3.Scale(facing, new Vector3(Mathf.Sign(d.transform.localScale.x), 1, 1)));
+            return new Sites.Site { id = (craft == "cuisine" ? "stove_" : "desk_" + craft + "_") + Mathf.RoundToInt(stand.x) + "_" + Mathf.RoundToInt(stand.z), kind = "bench", look = craft, name = name, stand = stand, at = stand, yaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg, room = 1f, way = new Vector3[0] };
+        }
+
+        Sites.Site Indoors(Doorway d) { Sites.Site s; return rooms.TryGetValue(d, out s) ? s : rooms[d] = Workplace(d); }
+
+        // ------------------------------------------------------------ the use key
+
+        /// <summary>The use key, pressed in the world. True when a place here took it.</summary>
+        public static bool Press() { return Here != null && Here.Use(); }
+
+        /// <summary>What the engine says of this place, or null until it has.</summary>
+        JsonValue Told(Sites.Site s) { var p = Engine.Place; return s != null && p != null && S(p, "id") == s.id ? p : null; }
+
+        bool Use()
+        {
+            if (!Able || settle >= 0f || Engine.Waiting) return at != null || near != null && settle >= 0f;
+            var by = at ?? near; var t = Told(by);
+            if (t == null || !B(t, "open")) return at != null;
+            if (at != null) return true; // the key is the hands' (HandWork.cs)
+            if (S(t, "page").Length > 0) { keeper.Cultivation.OpenPage(S(t, "page")); return true; }
+            Begin("");
+            return true;
+        }
+
+        /// <summary>At work, the sword's key opens the place's page instead: something else to make, or another bait.</summary>
+        void Other() { var t = Told(at); if (t != null && S(t, "page").Length > 0) keeper.Cultivation.OpenPage(S(t, "page")); }
+
+        /// <summary>The recipe or the cast chosen on the place's page.</summary>
+        public static void Choose(string recipe) { if (Here != null && Here.Able && (Here.at ?? Here.near) != null) Here.Begin(recipe); }
+
+        void Begin(string choice)
+        {
+            bool fresh = at == null; if (fresh) wasBare = bare.Contains(near.id);
+            at = at ?? near;
+            Engine.Work(at.id, at.kind, at.look, choice);
+            if (!fresh) return;
+            from = walker.transform.position; fromYaw = walker.transform.eulerAngles.y;
+            if (at.kind == "seat") { anchor = Ground(at.stand); toYaw = at.yaw; } else HandSpots.Plan(at, from, out anchor, out toYaw);
+            if (Flat(anchor, from) > Furthest) { anchor = from; var d = at.at - from; toYaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
+            corner = at.kind == "ore" || at.kind == "wood" ? HandSpots.Corner(from, anchor, at.at, 0.9f) : anchor;
+            settle = 0f; over = 0f; walker.handsFull = true;
+            if (walker.Drawn) walker.ToggleSword();
+        }
+
+        static Vector3 Ground(Vector3 p)
+        {
+            RaycastHit hit;
+            return Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out hit, 3f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) ? hit.point + Vector3.up * 0.03f : p;
+        }
+
+        bool Moves { get { return walker.steerTo.HasValue || rig.controls != null && rig.controls.World.enabled && rig.controls.Move.ReadValue<Vector2>().sqrMagnitude > 0.1f; } }
+
+        /// <summary>The last steps to the spot, at a walk, and round to face it.</summary>
+        void Settle()
+        {
+            settle += Time.deltaTime; float first = Flat(from, corner), all = first + Flat(corner, anchor), gone = settle * Stepping; bool walks = gone < all && all > 0.25f;
+            if (walks)
+            {
+                bool one = gone < first; Vector3 a = one ? from : corner, b = one ? corner : anchor; var p = Vector3.Lerp(a, b, one ? gone / Mathf.Max(0.01f, first) : (gone - first) / Mathf.Max(0.01f, all - first));
+                Vector3 floor; if (HandWork.Floor(p, out floor)) p.y = floor.y + 0.03f;
+                float way = Mathf.Atan2(b.x - a.x, b.z - a.z) * Mathf.Rad2Deg; walker.Teleport(p, Mathf.MoveTowardsAngle(walker.transform.eulerAngles.y, way, 540f * Time.deltaTime)); walker.pose = "Walk"; fromYaw = walker.transform.eulerAngles.y; return;
+            }
+            float since = settle - (all > 0.25f ? all / Stepping : 0f), t = Mathf.SmoothStep(0f, 1f, since / Turning); walker.pose = at.kind == "seat" ? "Kneel" : null;
+            walker.Teleport(anchor + Vector3.up * 0.02f, Mathf.LerpAngle(fromYaw, toYaw, t));
+            if (walker.Drawn) walker.ToggleSword(); // it could not be while a blow was still being dealt
+            if (since < Turning || walker.Drawn && since < 3f) return;
+            settle = -1f; if (at.kind != "seat") hands.Begin(rig, at);
+        }
+
+        // ------------------------------------------------------------ being at work there
+
+        void Stay()
+        {
+            var t = Told(at);
+            if (Flat(walker.transform.position, anchor) > (at.look == "forging" ? Away + 0.9f : Away) || // the smith steps between the fire and the anvil
+                 Mathf.Abs(walker.transform.position.y - anchor.y) > 1.5f) { Leave(); return; }
+            if (at.look == "farming" && hands.LetGo > 0 && (over += Time.deltaTime) > 2f) { Leave(); return; } // a bed is done once, and they get up
+            // Up at once when they mean to go, not after a step on the knees.
+            bool moves = Moves; if (moves) walker.pose = null; else if (at.kind == "seat") walker.pose = "Kneel";
+            if (at.kind != "seat") { if (t != null && B(t, "busy")) hands.Told(t); hands.Work(moves); }
+            if (t == null || Engine.Waiting) return;
+            if (!B(t, "busy"))
+            {
+                // It ended by itself (run out), would not begin, or other work was chosen in the menu.
+                var why = S(Engine.View?["place"], "ended");
+                if (why.Length > 0) keeper.Hud.Toast("The work here has stopped. " + why, 8f);
+                Rise(); Engine.Leave();
+            }
+        }
+
+        void Rise() { at = null; settle = -1f; walker.pose = null; walker.handsFull = false; look = 0f; hands.End(); }
+
+        void Leave() { Rise(); Engine.Leave(); }
+
+        // ------------------------------------------------------------ what is read
+
+        string wasGot, wasNote, wasKey, below = ""; bool wasHeld;
+
+        void Tell(Sites.Site by)
+        {
+            var t = Told(by);
+            if (t == null || Ferry.Near != null && at == null || keeper.Hud.MenuOpen) { Hush(); return; }
+            var title = S(t, "title"); string line, under; bool key = false;
+            if (!B(t, "open"))
+            {
+                if (S(t, "needs").Length == 0) { Hush(); return; } // nothing is done here yet
+                line = title; under = "Not yet. " + S(t, "needs");
+            }
+            else if (at != null)
+            {
+                // What the next press does; what has come of it, as far as the hands have let it fall.
+                bool own = hands.On && !Settings.WorkByItself; key = own && hands.Asks; line = own && hands.Word.Length > 0 ? hands.Word : title; under = hands.On ? hands.Got : S(t, "got"); var lv = S(t, "note");
+                // Put together again only when something in it is new, not every frame.
+                var other = S(t, "page").Length > 0 ? rig.controls.Label(rig.controls.Draw) : "";
+                bool holds = key && hands.Line == null;
+                if (under != wasGot || lv != wasNote || other != wasKey || holds != wasHeld)
+                {
+                    wasGot = under; wasNote = lv; wasKey = other; wasHeld = holds; below = under.Length > 0 && lv.Length > 0 ? under + "\n" + lv : under + lv;
+                    if (holds || other.Length > 0) below += "\n" + (holds ? "Hold " + rig.controls.Label(rig.controls.Interact) + " to keep going" : "") + (holds && other.Length > 0 ? "      " : "") + (other.Length > 0 ? other + "   Choose something else" : "");
+                }
+                under = at.kind == "seat" ? "Walk away and it pauses" : below;
+            }
+            else { key = true; line = S(t, "press"); under = S(t, "note"); }
+            said = true;
+            keeper.Hud.Say(line, under, key);
+        }
+
+        void Hush() { if (!said) return; said = false; keeper.Hud.Say(null, null, false); }
+
+        // ------------------------------------------------------------ what is picked looks picked
+
+        float counted;
+        void Bares()
+        {
+            if (Time.unscaledTime < counted) return; counted = Time.unscaledTime + 0.5f;
+            var list = Engine.View?["place"]?["bare"]; bare.Clear();
+            if (list == null || !list.IsArray) return;
+            foreach (var x in list.Items) bare.Add("spot_" + x.AsString().Replace(':', '_'));
+        }
+    }
+}

@@ -28,7 +28,8 @@ namespace AscendantDao.Game
         volatile string failure;
         volatile bool stop, wantsSave;
         volatile string wanted = "";
-        volatile JsonValue panel, outcome, sky;
+        volatile JsonValue panel, outcome, sky, place;
+        volatile string[] by; volatile string word; volatile bool places; int begun, done;
         volatile string land = ""; volatile float hour = 12f;
         float caughtUp;
         readonly ConcurrentQueue<Action> asked = new ConcurrentQueue<Action>();
@@ -54,6 +55,34 @@ namespace AscendantDao.Game
         public JsonValue Sky { get { return sky; } }
         /// <summary>Which land to tell the weather of, and the walk's hour there.</summary>
         public void Under(string region, float at) { land = region; hour = at; }
+
+        // ---- What is done at a place of the world (places.ts, Acts.cs).
+
+        /// <summary>This engine knows the places. An engine packed before them does not, and the places stay quiet.</summary>
+        public bool Places { get { return places; } }
+        /// <summary>What can be done at the place they stand by (engine.ts, place). Its "id" says which: it may still be the last one.</summary>
+        public JsonValue Place { get { return place; } }
+        /// <summary>Which place to tell of, or nulls for none. Only a change costs anything.</summary>
+        public void By(string id, string kind, string look)
+        {
+            var b = by; if (id == null ? b == null : b != null && b[0] == id) return;
+            by = id == null ? null : new[] { id, kind, look }; if (id != null) Ask(() => { });
+        }
+        /// <summary>Work was asked for and has not been answered yet.</summary>
+        public bool Waiting { get { return Volatile.Read(ref begun) != Volatile.Read(ref done); } }
+        /// <summary>What the last work or leaving had to say, once.</summary>
+        public string TakeWord() { var w = word; if (w != null) word = null; return w; }
+
+        public void Work(string id, string kind, string look, string choice)
+        {
+            if (!places) return;
+            Interlocked.Increment(ref begun);
+            Ask(() => { var why = Text("work", id, kind, look, choice ?? ""); if (why.Length > 0) word = why; Beside(); Interlocked.Increment(ref done); });
+        }
+        public void Leave() { if (places) Ask(() => { var told = Text("leave"); if (told.Length > 0) word = told; Beside(); }); }
+        public void Use(string item) { if (places) Ask(() => api.InvokeMethod("use", item)); }
+        public void Heat(string mode) { if (places) Ask(() => api.InvokeMethod("heat", mode)); }
+        void Beside() { var b = by; place = places && b != null ? JsonValue.Parse(Text("place", b[0], b[1], b[2])) : null; }
 
         /// <summary>Where V8's own library lies: beside the plugins in the editor, in the data folder once built. Main thread.</summary>
         public static void FindV8()
@@ -94,6 +123,8 @@ namespace AscendantDao.Game
             try
             {
                 v8 = Load(script, out api);
+                places = !(api.GetProperty("place") is Undefined);
+                if (!places) Debug.LogWarning("[Engine] this engine does not know the places of the world: run H/acts/applyengine.py, then node unity/tools/sync-shared.mjs");
                 if (data != null)
                 {
                     if (Num(api.InvokeMethod("open", data)) > 0) state = EngineState.CatchingUp;
@@ -122,7 +153,7 @@ namespace AscendantDao.Game
                     {
                         api.InvokeMethod("tick");
                         if ((bool)api.InvokeMethod("takeWantsSave")) wantsSave = true;
-                        if (acted || clock.ElapsedMilliseconds - lastView >= ViewMs) { view = JsonValue.Parse(Text("view")); if (wanted.Length > 0) panel = Panelled(); if (land.Length > 0) sky = JsonValue.Parse(Text("sky", land, (double)hour)); lastView = clock.ElapsedMilliseconds; }
+                        if (acted || clock.ElapsedMilliseconds - lastView >= ViewMs) { view = JsonValue.Parse(Text("view")); Beside(); if (wanted.Length > 0) panel = Panelled(); if (land.Length > 0) sky = JsonValue.Parse(Text("sky", land, (double)hour)); lastView = clock.ElapsedMilliseconds; }
                     }
                     Complain();
                     wake.WaitOne(TickMs);

@@ -288,6 +288,12 @@ namespace AscendantDao.EditorTools
                 var f = feet.Find(o => o.model == Drawn + b[0]); if (f == null) { report.Add("  no " + b[0] + " for " + b[2]); continue; }
                 keptPlaces.Add(new Reserved { id = "bench_" + b[1], kind = "bench", name = b[2], look = b[1], at = f.c, front = FrontOf(f), room = Mathf.Max(f.w, f.d) * 0.5f, stand = f.d * 0.5f + 1.5f });
             }
+            if (land.id == "azureFoothills")
+            {
+                var f = feet.FindLast(o => o.model == Drawn + "artifactForge"); // the benches above take the first
+                if (f == null || f == feet.Find(o => o.model == Drawn + "artifactForge")) report.Add("  no second forge for the puppet workshop");
+                else keptPlaces.Add(new Reserved { id = "bench_puppetry", kind = "bench", name = "the puppet workshop", look = "puppetry", at = f.c, front = FrontOf(f), room = Mathf.Max(f.w, f.d) * 0.5f, stand = f.d * 0.5f + 1.5f });
+            }
         }
 
         /// <summary>Out on the roads, a roof to wait under while it pours: wherever the nearest door, pavilion or other shelter is a long run away.</summary>

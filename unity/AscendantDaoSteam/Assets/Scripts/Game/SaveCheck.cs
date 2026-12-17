@@ -233,6 +233,7 @@ namespace AscendantDao.Game
             if (mode == "fly") { yield return Aloft(k, dir, file); yield break; }
             if (mode == "rooms") { yield return gameObject.AddComponent<RoomTour>().Run(k, file); yield break; }
             if (mode == "weather") { yield return gameObject.AddComponent<WeatherTour>().Run(k, file); yield break; }
+            if (mode == "acts") { yield return gameObject.AddComponent<ActsTour>().Run(k, file); yield break; }
             if (mode == "sites") { yield return gameObject.AddComponent<SiteTour>().Run(k, file); yield break; }
             if (mode == "road") { yield return gameObject.AddComponent<RoadTour>().Run(k, file); yield break; }
             if (mode == "views") { yield return gameObject.AddComponent<ViewTour>().Run(k, file); yield break; }

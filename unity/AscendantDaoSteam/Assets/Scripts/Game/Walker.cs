@@ -36,6 +36,10 @@ namespace AscendantDao.Game
         [HideInInspector] public Vector3? steerTo;
         [HideInInspector] public bool steerRun;
         public bool Drawn { get; private set; }
+        /// <summary>What the body does while it stands still at some work (Acts.cs): a looping clip's name, or null to rest.</summary>
+        [System.NonSerialized] public string pose;
+        /// <summary>At work with their hands: the sword stays where it is.</summary>
+        [System.NonSerialized] public bool handsFull;
         CharacterController body;
         Transform hand, hip;
         Transform leftBoot, rightBoot, leftToe, rightToe, visual;
@@ -98,7 +102,7 @@ namespace AscendantDao.Game
 
         public void ToggleSword()
         {
-            if (figure != null && figure.Busy) return;
+            if (figure != null && figure.Busy || handsFull && !Drawn) return; // put away for the work, and not drawn till it is laid down
             if (figure == null || hand == null || hip == null || sword == null) return;
             string clip = Drawn ? "SwordSheathe" : "SwordDraw";
             if (figure.Once(clip)) transfer = clip;
@@ -218,7 +222,7 @@ namespace AscendantDao.Game
                 run = controls.Run.IsPressed();
                 rise = controls.Rise.ReadValue<float>();
                 if (controls.Fly.WasPressedThisFrame()) Fly();
-                if (controls.Draw.WasPressedThisFrame()) ToggleSword();
+                if (controls.Draw.WasPressedThisFrame() && !handsFull) ToggleSword();
             }
             if (input.sqrMagnitude > 1) input.Normalize();
             if (Flying) { Fly(input, run, rise); return; }
@@ -243,7 +247,7 @@ namespace AscendantDao.Game
             {
                 if (speed > 3.5f) figure.Loop("Run", 0.18f, 1f);
                 else if (speed > 0.1f) figure.Loop("Walk", 0.18f, Mathf.Clamp(speed / walkSpeed, 0.6f, 1.4f));
-                else figure.Loop("Idle", 0.25f);
+                else figure.Loop(pose != null && !Drawn && figure.Has(pose) ? pose : "Idle", 0.25f);
             }
         }
 

@@ -1,0 +1,221 @@
+// Uses each kind of place once in the packaged game, by key presses:
+//
+//   AscendantDao.exe -savecheck acts -account <dir> -out <dir> [-only <part of an id>] [-shots]
+//
+// The save must have the crafts open and something to make (unity/out/handover/acts/acts-check.py makes one, and reads the
+// file this writes). savecheck-acts.txt: PASS or FAIL for each place: asked for, begun, something came of it, laid down on
+// walking away, taken up again on coming back.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using AscendantDao.Crossplay;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.UI;
+
+namespace AscendantDao.Game
+{
+    public sealed class ActsTour : MonoBehaviour
+    {
+        SaveKeeper k; Walker w; string dir; bool shots; readonly List<string> said = new List<string>();
+
+        static IEnumerator Tap(Key key)
+        {
+            InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(key)); yield return new WaitForSeconds(0.1f);
+            InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState()); yield return new WaitForSeconds(0.5f);
+        }
+
+        IEnumerator Until(Func<bool> so, float seconds) { float end = Time.realtimeSinceStartup + seconds; while (!so() && Time.realtimeSinceStartup < end) yield return null; }
+
+        IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "acts-" + what + ".png")); yield return new WaitForSeconds(0.5f); }
+
+        string Place(string key) { var v = k.Engine.View?["place"]?[key]; return v?.AsString() ?? ""; }
+
+        IEnumerator Put(Vector3 at, float yaw)
+        {
+            k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = at, facing = yaw } }); yield return null;
+            yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; k.rig.follow.yaw = yaw; yield return new WaitForSeconds(1f);
+        }
+
+        public IEnumerator Run(SaveKeeper keeper, string file)
+        {
+            k = keeper; w = k.rig.walker; dir = Path.GetDirectoryName(file); var only = Route.Arg("-only"); shots = Array.IndexOf(Environment.GetCommandLineArgs(), "-shots") >= 0;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            if (Keyboard.current == null) InputSystem.AddDevice<Keyboard>();
+            yield return Until(() => k.Living && !k.rig.Holding, 120f);
+            if (!k.Living) { Done(file, "FAIL the engine is not running: " + (k.Engine != null ? k.Engine.Failure : "none")); yield break; }
+            yield return new WaitForSeconds(1.5f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false; k.clock.hour = 10f;
+            if (!k.Engine.Places) { Done(file, "FAIL this build's engine does not know the places: applyengine.py was not run before it was packed"); yield break; }
+            var gate = Array.Find(k.places, q => q.region == "azureFoothills" && q.id == SaveKeeper.Arrival);
+            yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of("azureFoothills") != null, 90f);
+            var land = Land.Of("azureFoothills"); if (land == null || land.sites == null) { Done(file, "FAIL the Foothills are not in"); yield break; }
+
+            var each = new[] { new[] { "seatKnoll", "" }, new[] { "spot_azureFoothills_0", "" }, new[] { "spot_azureFoothills_1", "" }, new[] { "spot_azureFoothills_2", "" },
+                new[] { "fish_azureFoothills_3", "fish_stream_bait_worms" }, new[] { "bench_alchemy", "brew_minor_healing" }, new[] { "bench_forging", "forge_refining_stone" },
+                new[] { "bench_puppetry", "pup_joint" }, new[] { "bench_beastTaming", "mix_beast_feed" }, new[] { "bench_divination", "div_azure_dragon" } };
+            foreach (var e in each)
+            {
+                if (only != null && !e[0].Contains(only)) continue;
+                var s = land.sites.Find(e[0]); if (s == null) { said.Add("FAIL " + e[0] + " is not in this build"); continue; }
+                yield return Once(s, e[1]);
+            }
+            if (only == null || "stove".Contains(only)) yield return Stove();
+            foreach (var e in new[] { new[] { "talismans", "ins_paper" }, new[] { "study", "arr_flag" }, new[] { "armoury", "ench_keen_1" }, new[] { "refectory", "cook_rice" } })
+                if (only == null || e[0].Contains(only)) yield return Hall(land, e[0], e[1]);
+            if (only == null || "field".Contains(only)) yield return Field(land);
+            k.Hud.CloseAll(); yield return Tap(Key.Tab); said.Add((k.Cultivation.Showing == "cultivation" ? "PASS" : "FAIL") + " the cultivation menu still opens: " + k.Cultivation.Showing); k.Hud.CloseAll();
+            k.Save(); yield return new WaitForSeconds(1f); k.Session.Flush();
+            Done(file, null);
+        }
+
+        /// <summary>The work place of one of the sect's halls, found by what the hall is for.</summary>
+        IEnumerator Hall(Land land, string use, string recipe)
+        {
+            // The halls come in with their tiles: go up by the sect's own benches until one is near.
+            Doorway d = null;
+            foreach (var by in new[] { null, "bench_forging", "bench_alchemy", "bench_beastTaming" })
+            {
+                if (by != null) { var s = land.sites.Find(by); if (s == null) continue; yield return Put(s.stand, s.yaw); }
+                d = Doorway.All.Where(o => o.use == use).OrderBy(o => (o.DoorAt - w.transform.position).sqrMagnitude).FirstOrDefault(); if (d != null) break;
+            }
+            if (d == null) foreach (var p in k.places)
+            {
+                if (p.region != "azureFoothills") continue; yield return Put(p.at, p.facing);
+                d = Doorway.All.FirstOrDefault(o => o.use == use); if (d != null) break;
+            }
+            if (d == null) { said.Add("FAIL " + use + ": no such hall found in the sect"); yield break; }
+            yield return Put(d.DoorAt, 0f); yield return Until(() => d.Plan != null, 20f);
+            var at = d.Plan != null ? Acts.Workplace(d) : null; if (at == null) { said.Add("FAIL " + use + ": no place to work in " + d.title); yield break; }
+            yield return Once(at, recipe);
+        }
+
+        /// <summary>The player's own field: the first bed is ripe and is brought in, the second is empty and is sown.</summary>
+        IEnumerator Field(Land land)
+        {
+            var plot = land.sites.Find("land_azureFoothills_0"); if (plot == null) { said.Add("FAIL field: no land kept for a home in this build"); yield break; }
+            yield return Put(plot.stand, plot.yaw); yield return Until(() => Fields.Sites.Count >= 2, 10f); if (Fields.Sites.Count < 2) { said.Add("FAIL field: no beds on " + plot.name); yield break; }
+            yield return Shot("field"); var acts = Acts.Here;
+            for (int i = 0; i < 2; i++)
+            {
+                var s = Fields.Sites[i]; var bad = ""; var was = k.Engine.View["cultivating"].Bool; yield return Put(s.stand, s.yaw); yield return Until(() => acts.Says && acts.Beside != null && acts.Beside.id == s.id, 5f);
+                if (acts.Beside == null || acts.Beside.id != s.id) { said.Add("FAIL field: bed " + i + " is not offered"); continue; }
+                yield return Shot("field-" + i + "-asked"); yield return Tap(Key.E);
+                if (i == 1) { yield return Until(() => k.Hud.MenuOpen, 4f); yield return Shot("field-page"); yield return Choose("spiritRice"); yield return Choose("go"); if (k.Hud.MenuOpen) { bad += " could not be begun from its page;"; k.Hud.CloseAll(); } }
+                yield return Until(() => Place("at") == s.id && acts.Hands.On, 12f); var doing = Place("doing"); var hands = acts.Hands; if (!hands.On) { said.Add("FAIL field: bed " + i + " did not begin"); continue; }
+                // Held down, one stroke follows another.
+                InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.E)); int shown = -1, shot = 0; float end = Time.realtimeSinceStartup + 40f;
+                while (hands.On && hands.LetGo == 0 && Time.realtimeSinceStartup < end) { if (hands.Landed != shown && shot < 4) { shown = hands.Landed; yield return Shot("field-" + i + "-hand" + shot++); } yield return null; }
+                InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState()); if (hands.LetGo == 0) bad += " nothing came of holding the key;"; var got = Place("got");
+                yield return Until(() => acts.At == null, 6f); if (acts.At != null) bad += " does not get up when it is done;"; yield return new WaitForSeconds(1f); yield return Shot("field-" + i + "-done");
+                if (k.Engine.View["cultivating"].Bool != was) bad += " took the place of what they were doing;"; if ((i == 0) != (got.Length > 0)) bad += " tells of " + got + ";";
+                said.Add((bad == "" ? "PASS " : "FAIL ") + "field bed " + i + ": " + doing + (got.Length > 0 ? ", " + got : "") + bad);
+            }
+        }
+
+        IEnumerator Stove()
+        {
+            var d = Doorway.All.Where(o => o.kind == Doorway.Kind.Teahouse || o.kind == Doorway.Kind.Inn).OrderBy(o => (o.DoorAt - w.transform.position).sqrMagnitude).FirstOrDefault();
+            foreach (var p in k.places)
+            {
+                if (d != null) break; if (p.region != "azureFoothills") continue;
+                yield return Put(p.at, p.facing); d = Doorway.All.FirstOrDefault(o => o.kind == Doorway.Kind.Teahouse || o.kind == Doorway.Kind.Inn);
+            }
+            if (d == null) { said.Add("FAIL stove: no teahouse or inn found in the Foothills"); yield break; }
+            yield return Put(d.DoorAt, 0f); yield return Until(() => d.Plan != null, 20f);
+            var q = d.Plan != null ? d.Plan.places.FirstOrDefault(o => o.act == "stand" && string.IsNullOrEmpty(o.look)) : default(RoomPlan.Place);
+            if (q.act == null) { said.Add("FAIL stove: no range in " + d.title); yield break; }
+            var at = d.transform.TransformPoint(q.at);
+            yield return Once(new Sites.Site { id = "stove_", kind = "bench", look = "cuisine", stand = at, at = at, yaw = w.transform.eulerAngles.y }, "cook_rice");
+        }
+
+        /// <summary>Come to it, begin, see what comes, walk off, come back and go on.</summary>
+        IEnumerator Once(Sites.Site s, string recipe)
+        {
+            var acts = Acts.Here; var bad = ""; var kind = s.kind + " " + s.id; var face = Quaternion.Euler(0, s.yaw, 0) * Vector3.forward;
+            bool sits = s.kind == "seat" || s.kind == "fish"; var stand = sits ? s.stand - face * 1.2f : s.stand;
+            yield return Put(stand, s.yaw);
+            yield return Until(() => acts.Says && acts.Beside != null && acts.Beside.id.StartsWith(s.id), 5f);
+            if (!acts.Says || acts.Beside == null || !acts.Beside.id.StartsWith(s.id)) { said.Add("FAIL " + kind + " is not offered" + (acts.Beside != null ? ", but " + acts.Beside.id : "")); yield break; }
+            yield return Shot(s.id + "-asked");
+            yield return Tap(Key.E);
+            if (recipe.Length > 0)
+            {
+                yield return Until(() => k.Hud.MenuOpen, 4f); if (!k.Hud.MenuOpen) { said.Add("FAIL " + kind + " opens no page"); yield break; }
+                yield return Shot(s.id + "-page");
+                yield return Choose(recipe); if (!Find("go")) { said.Add("FAIL " + kind + " has no " + recipe + " on its first page"); k.Hud.CloseAll(); yield break; }
+                yield return Shot(s.id + "-recipe");
+                yield return Choose("go");
+                if (k.Hud.MenuOpen) { bad += " could not be begun from its page;"; k.Hud.CloseAll(); }
+            }
+            yield return Until(() => Place("at").StartsWith(s.id), 4f);
+            if (!Place("at").StartsWith(s.id)) { said.Add("FAIL " + kind + " did not begin"); yield break; }
+            var doing = Place("doing");
+            var hands = acts.Hands; var how = "";
+            if (s.kind == "seat") yield return new WaitForSeconds(4f);
+            else
+            {
+                yield return Until(() => hands.On, 9f); if (!hands.On) bad += " no work for the hands;";
+                else
+                {
+                    // By hand: press whenever a press is asked for, until a batch has been let fall.
+                    float end = Time.realtimeSinceStartup + 60f; int shot = 0, shown = -1;
+                    while (hands.On && hands.LetGo == 0 && Time.realtimeSinceStartup < end)
+                    {
+                        if (hands.Landed != shown && shot < 5 && hands.stroke.live) { shown = hands.Landed; yield return Shot(s.id + "-hand" + shot++); }
+                        if (hands.Asks) { bool aims = hands.Line != null && hands.Line.Now == HandLine.Stage.Aim; InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(Key.E)); yield return new WaitForSeconds(aims ? 0.7f : 0.08f); if (aims) yield return Shot(s.id + "-aim"); InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState()); yield return new WaitForSeconds(0.25f); }
+                        else yield return null;
+                        if (hands.ByItself) { bad += " took no notice of the key;"; break; }
+                    }
+                    if (hands.LetGo == 0) bad += " nothing came of it by hand;"; how = ", " + hands.Landed + " strokes by hand";
+                    // Left alone: it goes on and comes to as much.
+                    int gone = hands.LetGo, struck = hands.Landed; yield return Until(() => hands.LetGo > gone, 75f);
+                    if (hands.LetGo <= gone) bad += " does not go on by itself;"; else if (!hands.ByItself) bad += " went on before it was left alone;"; how += ", " + (hands.Landed - struck) + " by itself";
+                    if (hands.Owed > 3) bad += " falls behind (" + hands.Owed + " owed);";
+                }
+                if (Place("got").Length == 0) bad += " nothing came of it;";
+            }
+            var got = Place("got") + how; yield return Shot(s.id + "-work");
+            if (Flat(w.transform.position, acts.Spot) > 2f) bad += " stands " + Flat(w.transform.position, acts.Spot).ToString("0.0") + " m off;"; bool wild = s.id.StartsWith("spot_");
+
+            var back = w.transform.position; w.steerTo = Off(back); yield return Until(() => Place("at").Length == 0, 5f); yield return new WaitForSeconds(0.5f); w.steerTo = null;
+            if (Place("at").Length > 0) bad += " goes on after they walk away;";
+            if (wild) { yield return new WaitForSeconds(0.7f); if (!Acts.Bare(s.id)) bad += " does not look picked;"; }
+            if (shots && s.id == "bench_alchemy") { yield return Tap(Key.Tab); yield return Shot("paused-card"); k.Hud.CloseAll(); }
+            if (Place("paused") != doing) bad += " is not laid down (" + Place("paused") + ");";
+            if (k.Engine.View["cultivating"].Bool || k.Engine.View["gathering"].Bool) bad += " other work began by itself;";
+            yield return Put(stand, s.yaw); yield return Until(() => acts.Says, 4f); yield return Tap(Key.E);
+            yield return Until(() => Place("at").StartsWith(s.id), 4f);
+            if (Place("doing") != doing) bad += " is not taken up again (" + Place("doing") + ");";
+            w.steerTo = Off(w.transform.position); yield return Until(() => Place("at").Length == 0, 5f); w.steerTo = null; k.Hud.CloseAll();
+            said.Add((bad == "" ? "PASS " : "FAIL ") + kind + ": " + doing + (got.Length > 0 ? ", " + got : "") + bad);
+        }
+
+        static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
+
+        /// <summary>Three metres off, whichever way is open.</summary>
+        static Vector3 Off(Vector3 p)
+        {
+            for (int a = 0; a < 360; a += 30) { var d = Quaternion.Euler(0, a, 0) * Vector3.back; if (!Physics.SphereCast(p + Vector3.up * 0.9f, 0.3f, d, out _, 3.2f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) && Physics.Raycast(p + d * 3f + Vector3.up * 1.5f, Vector3.down, 3f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) return p + d * 3f; }
+            return p + Vector3.back * 3f;
+        }
+
+        static Button Find(string named) { return FindObjectsByType<Button>(FindObjectsSortMode.None).FirstOrDefault(b => b.name == named); }
+
+        /// <summary>Go to a control of the open page and press it by the keyboard.</summary>
+        IEnumerator Choose(string named)
+        {
+            yield return Until(() => Find(named) != null, 3f); var b = Find(named); if (b == null) yield break;
+            EventSystem.current.SetSelectedGameObject(b.gameObject); yield return null; yield return Tap(Key.Enter); yield return new WaitForSeconds(0.5f);
+        }
+
+        void Done(string file, string fault)
+        {
+            if (fault != null) said.Add(fault);
+            File.WriteAllText(file, said.Count(x => x.StartsWith("FAIL")) + " wrong of " + said.Count + "\n" + string.Join("\n", said) + "\n"); Application.Quit();
+        }
+    }
+}

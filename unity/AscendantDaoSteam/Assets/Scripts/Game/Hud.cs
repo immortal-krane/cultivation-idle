@@ -48,7 +48,7 @@ namespace AscendantDao.Game
             cardTitle = Label(card, "", 34, Paper.Gold, FontStyle.Bold);
             cardLines = Label(card, "", 22, Paper.Pale);
             syncLine = Label(card, "", 19, Paper.Dim);
-            prompt = Label(go.transform, "", 26, Paper.Pale, FontStyle.Bold, TextAnchor.MiddleCenter);
+            prompt = Label(go.transform, "", 26, Paper.Pale, FontStyle.Normal, TextAnchor.MiddleCenter);
             Place(prompt.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 120), new Vector2(900, 50));
             Backdrop(prompt.gameObject);
             toast = Label(go.transform, "", 24, Paper.Pale, FontStyle.Normal, TextAnchor.MiddleCenter);
@@ -90,7 +90,26 @@ namespace AscendantDao.Game
         {
             bool show = !string.IsNullOrEmpty(text) && !MenuOpen;
             prompt.gameObject.SetActive(show);
-            if (show) prompt.text = (controls != null ? controls.Label(controls.Interact) : "E") + "   " + text;
+            if (show) Write((controls != null ? controls.Label(controls.Interact) : "E") + "   " + text, null);
+        }
+
+        /// <summary>What is here, and under it in smaller words what it asks or what has come of it. `key`: the use key does it.</summary>
+        public void Say(string line, string under, bool key)
+        {
+            bool show = !string.IsNullOrEmpty(line) && !MenuOpen;
+            if (prompt.gameObject.activeSelf != show) prompt.gameObject.SetActive(show);
+            if (show) Write((key ? (controls != null ? controls.Label(controls.Interact) : "E") + "   " : "") + line, under);
+        }
+
+        string written;
+        void Write(string line, string under)
+        {
+            var all = "<b>" + line + "</b>" + (string.IsNullOrEmpty(under) ? "" : "\n<size=19>" + under + "</size>");
+            if (written == all) return;
+            prompt.text = written = all;
+            // The wash behind it grows with the words, upwards: its foot stays where it is.
+            var size = new Vector2(900, Mathf.Max(50f, prompt.preferredHeight + 4f)); prompt.rectTransform.sizeDelta = size;
+            ((RectTransform)prompt.GetComponent<BackdropFollow>().backdrop.transform).sizeDelta = size + new Vector2(90, 56);
         }
 
         public void Toast(string text, float seconds = 5f)
