@@ -25,7 +25,10 @@ namespace AscendantDao.Game
         public static void Walks(Transform who, float wide) { Leaves(who); feet.Add(new Foot { at = who, wide = wide }); }
         public static void Leaves(Transform who) { feet.RemoveAll(f => f.at == null || f.at == who); }
 
-        void OnEnable() { strength = least; Send(); }
+        internal static int Feet { get { return feet.Count; } }
+        internal static Transform FootAt(int i, out float wide) { wide = feet[i].wide; return feet[i].at; }
+
+        void OnEnable() { strength = least; Send(); if (Application.isPlaying && GetComponent<NearGrass>() == null) gameObject.AddComponent<NearGrass>(); if (Application.isPlaying && GetComponent<Trail>() == null) gameObject.AddComponent<Trail>(); }
         void OnDisable() { Shader.SetGlobalVector(WindId, Vector4.zero); Shader.SetGlobalFloat(CountId, 0f); }
 
         void LateUpdate() { Send(); }

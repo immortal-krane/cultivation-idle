@@ -44,6 +44,7 @@ namespace AscendantDao.Game
 
         public static void ApplyPreset()
         {
+            Shade.Apply();
             var names = QualitySettings.names;
             for (int i = 0; i < names.Length; i++)
                 if (names[i] == (Preset == 0 ? "High" : "Lighter")) { QualitySettings.SetQualityLevel(i, true); break; }

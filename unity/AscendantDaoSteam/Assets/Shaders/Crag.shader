@@ -33,6 +33,7 @@ Shader "AscendantDao/Crag"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fog
             #include "LandTint.hlsl"
+            #include "Shade.hlsl"
             float H(float3 p) { return frac(sin(dot(p, float3(127.1, 311.7, 74.7))) * 43758.5453); }
             float N(float3 p)
             {
@@ -50,7 +51,9 @@ Shader "AscendantDao/Crag"
                 c = lerp(c, _Moss.rgb * (0.85 + 0.3 * grain), smoothstep(0.35, 0.75, n.y + (broad - 0.5) * 0.7 + (grain - 0.5) * 0.3));
                 c = LandStone(c, p, 0.26); c = lerp(c, SnowWhite, LandSnow(p, n, 0.5));
                 Light sun = GetMainLight(TransformWorldToShadowCoord(p));
-                return half4(MixFog(c * (sun.color * saturate(dot(n, sun.direction)) * sun.shadowAttenuation + SampleSH(n)), i.fog), 1);
+                float far = distance(p, _WorldSpaceCameraPos), steps = _Shade.x * (1 - smoothstep(160, 250, far)); half3 day = sun.color * sun.shadowAttenuation, sky = SampleSH(n);
+                half3 lit = c * (day * StepLight(dot(n, sun.direction), steps) + sky) + c * 0.5 * SoftRim(n, GetWorldSpaceNormalizeViewDir(p), sun.direction, day, sky, far);
+                return half4(MixFog(lit, i.fog), 1);
             }
             ENDHLSL
         }

@@ -101,6 +101,7 @@ namespace AscendantDao.Game
                 if (follow != null) { follow.controls = controls; follow.sensitivity = Settings.LookSensitivity; follow.invertY = Settings.InvertY; follow.calm = Settings.CalmCamera; }
                 if (!Bench.Active) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
             }
+            if (mount != null) Breeze.Walks(mount.transform, 1.5f);
             if (streamer != null)
             {
                 streamer.focus = walker.transform;

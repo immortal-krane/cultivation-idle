@@ -32,7 +32,9 @@ Shader "AscendantDao/Grass"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "LandTint.hlsl"
             #include "Breeze.hlsl"
+            #include "Trail.hlsl"
 
+            float _GrassWide; // how much wider the far tufts are, where fewer stand (NearGrass.cs)
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
                 float _Bright, _Far;
@@ -56,17 +58,19 @@ Shader "AscendantDao/Grass"
 
                 // Each tuft sinks away at a distance of its own, so no edge is seen to travel with you.
                 float far = distance(root, _WorldSpaceCameraPos), stand = 1 - smoothstep(0.55, 1, far / (_Far * (0.72 + 0.28 * own)));
-                p.y -= tall * (1 - stand);
+                p.y -= tall * (1 - stand); p.xz += (p.xz - root.xz) * _GrassWide * smoothstep(12, 45, far);
 
                 float gust = Gust(root.xz), sway = sin(_Time.y * (2.2 + own * 1.6) + own * 40) * 0.25 + 0.75;
                 float2 lean = _Breeze.xy * (0.08 + _Breeze.z * 1.15) * gust * sway + float2(own - 0.5, frac(own * 17) - 0.5) * 0.12 * sin(_Time.y * 1.7 + own * 60);
+                float here = 0;
                 for (int k = 0; k < (int)_FeetCount; k++)
                 {
                     float3 away = root - _Feet[k].xyz; float d = length(away.xz), near = saturate(1 - d / _Feet[k].w) * step(abs(away.y), 1.2);
-                    lean += away.xz / max(d, 0.05) * near * near * 1.7;
+                    lean += away.xz / max(d, 0.05) * near * near * 1.7; here = max(here, near);
                 }
+                if (far < 26) lean += TrailLean(root.xz, own) * (1 - here); // and where they have been
                 float bent = min(1.35, length(lean)); lean *= bent / max(0.0001, length(lean));
-                p.xz += lean * tall * up * stand; p.y -= tall * up * bent * bent * 0.36 * stand; // a blade keeps its length
+                p.xz += lean / max(0.0001, bent) * sin(bent) * tall * up * stand; p.y -= tall * up * (1 - cos(bent)) * stand; // a blade keeps its length
 
                 float4 lent = LandColour(TEXTURE2D_ARGS(_LandGrass, sampler_LinearClamp), root);
                 float broad = BreezeNoise(root.xz * 0.11 + 7) - 0.5;

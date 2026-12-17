@@ -235,6 +235,9 @@ namespace AscendantDao.EditorTools
             follow.height = 1.35f; follow.distance = 5.5f; follow.yaw = facing;
             FramePlayer(follow);
             walker.cam = cam.transform;
+            string marked = "Assets/Settings/Marks.mat"; var ink = AssetDatabase.LoadAssetAtPath<Material>(marked);
+            if (ink == null) { ink = new Material(Shader.Find("AscendantDao/Marks")) { renderQueue = 2505 }; AssetDatabase.CreateAsset(ink, marked); }
+            player.AddComponent<Marks>().ink = ink;
             var rig = new GameObject("Rig").AddComponent<Rig>();
             rig.transform.SetParent(root, false);
             rig.walker = walker; rig.follow = follow;

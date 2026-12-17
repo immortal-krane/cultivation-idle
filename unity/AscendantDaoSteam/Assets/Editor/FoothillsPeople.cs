@@ -167,6 +167,7 @@ namespace AscendantDao.EditorTools
                 {
                     var m = new Material(near.sharedMaterial) { name = name + " " + n };
                     if (m.HasProperty("baseColorFactor")) m.SetColor("baseColorFactor", tint);
+                    m = FigureLook.Take(m);
                     coats.Add(Keep(m, SharedDir + "People/" + name + " " + n++ + ".mat"));
                 }
                 var cloth = near.sharedMaterial;

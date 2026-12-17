@@ -301,6 +301,7 @@ namespace AscendantDao.EditorTools
             inst.transform.SetParent(root.transform, false);
             inst.transform.localScale = Vector3.one * s;
             inst.transform.localPosition = new Vector3(-box.center.x * s, -box.min.y * s, -box.center.z * s);
+            FigureLook.Dress(inst, path);
             var fig = inst.AddComponent<Figure>();
             var clips = new List<AnimationClip>();
             foreach (var o in AssetDatabase.LoadAllAssetsAtPath(Models + path + ".gltf")) if (o is AnimationClip c && !c.name.StartsWith("__preview")) clips.Add(c);

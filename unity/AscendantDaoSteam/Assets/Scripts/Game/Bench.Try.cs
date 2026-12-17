@@ -4,6 +4,10 @@
 //
 // noao (no contact shade), noink, noair (no mist or sunlit air), msaa1 / msaa2 (edge smoothing), casc1 / casc2 (shadow layers),
 // shadowNN (shadow distance in metres), scaleNN (render scale in hundredths), lodNN (detail distance in tenths).
+// notrail (no pressed grass behind you).
+// nodense (the grass as it was, evenly thick).
+// noshade (people, beasts and rock lit evenly, no light along the edge).
+// nomarks (no prints, char or circles on the ground).
 // Changes only this run: nothing is saved. Also reads the graphics chip's own time for each frame, so the
 // table can say which part waits on the chip and which on the processor.
 using System.Collections.Generic;
@@ -38,6 +42,10 @@ namespace AscendantDao.Game
                             foreach (var f in data.rendererFeatures)
                                 if (f != null && (t == "noao" ? f is ScreenSpaceAmbientOcclusion : f is FullScreenPassRendererFeature && f.name.Contains("Air") == (t == "noair"))) f.SetActive(false);
                 }
+                else if (t == "notrail") Trail.Off = true;
+                else if (t == "nodense") NearGrass.Off = true;
+                else if (t == "noshade") { Shade.Off = true; Shade.Apply(); }
+                else if (t == "nomarks") Marks.Off = true;
                 else if (t.StartsWith("msaa") && int.TryParse(t.Substring(4), out n)) urp.msaaSampleCount = n;
                 else if (t.StartsWith("casc") && int.TryParse(t.Substring(4), out n)) urp.shadowCascadeCount = n;
                 else if (t.StartsWith("shadow") && int.TryParse(t.Substring(6), out n)) urp.shadowDistance = n;

@@ -133,6 +133,11 @@ namespace AscendantDao.EditorTools
                 if (data == null) { report.Add("  no renderer " + name); continue; }
                 if (data.postProcessData == null) data.postProcessData = post;
                 data.renderingMode = RenderingMode.ForwardPlus;
+                // Distances are kept straight after the solid world: later, the water would read the frame before its banks, and the ink would
+                // draw a line round every blade of grass.
+                data.copyDepthMode = CopyDepthMode.AfterOpaques;
+                var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/" + name + ".asset");
+                if (asset != null) { asset.supportsCameraDepthTexture = true; EditorUtility.SetDirty(asset); }
                 if (name == "URP-High") ContactShade(data);
                 AirPass(data); // the mist and the far hills (LandMist.cs)
                 data.SetDirty();
