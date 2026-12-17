@@ -276,8 +276,8 @@ namespace AscendantDao.Game
             yield return Until(() => Land.Of(Home) != null, 60f); var seat = Land.Of(Home).sites.Find("seatKnoll"); if (seat != null) { yield return Put(seat.stand - Ahead(seat.yaw) * 1.2f, seat.yaw); yield return Until(() => Acts.Here.Says, 6f); yield return Tap(Key.E); yield return Until(() => Place("at").Length > 0, 5f); }
             bool sat = Acts.Working; yield return Tap(Key.M); yield return Until(() => map.Showing, 15f); mark = map.Find(other, SaveKeeper.Arrival); if (mark == null) { Say(false, other + " is not on the map"); k.Hud.CloseAll(); yield break; }
             map.To(mark); yield return Until(() => map.Offers, 6f); if (!map.Offers) { Say(false, "no way by the map to " + other + ": " + map.Words); for (int i = 0; i < 3 && map.Showing; i++) yield return Tap(Key.Escape); yield break; }
-            yield return Tap(Key.Enter); yield return Until(() => !map.Showing && !MapScreen.Carried && !k.rig.Holding, 120f); yield return Until(() => Land.Now != null, 30f); yield return new WaitForSecondsRealtime(2f);
-            var bad = Held(); if (TileStreamer.HereId != other) bad += " stands in " + TileStreamer.HereId + ";"; yield return Moves(); bad += stuck; Say(bad == "", "by the map from " + (sat ? "a seat" : "the road") + " to " + other + (bad == "" ? "" : ":" + bad)); yield return Shot("arrived");
+            yield return new WaitForSecondsRealtime(0.5f); /* the card takes no key in its first moment */ string offered = map.Words; yield return Tap(Key.Enter); yield return Until(() => !map.Showing && !MapScreen.Carried && !k.rig.Holding, 120f); yield return Until(() => Land.Now != null, 30f); yield return new WaitForSecondsRealtime(2f);
+            var bad = Held(); if (TileStreamer.HereId != other) bad += " stands in " + TileStreamer.HereId + " (offered: " + offered + ");"; yield return Moves(); bad += stuck; Say(bad == "", "by the map from " + (sat ? "a seat" : "the road") + " to " + other + (bad == "" ? "" : ":" + bad)); yield return Shot("arrived");
         }
 
         // ------------------------------------------------------------ what is only measured

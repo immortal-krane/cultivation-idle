@@ -55,6 +55,28 @@
   }
  },
  {
+  "save": "{\"map\":{\"regionId\":\"azureFoothills\",\"travellingTo\":null,\"arrivesOnDay\":-1,\"visited\":[\"azureFoothills\"],\"journeys\":0,\"ambushed\":0,\"ambushesAvoided\":0},\"legacy\":{\"lives\":0},\"player\":{\"realm\":4},\"steam\":{\"place\":{\"regionId\":\"willowmere\",\"spot\":\"teahouse:door\",\"x\":12.5,\"z\":-4.25,\"life\":0,\"realmReq\":0,\"at\":1764842400000,\"counts\":\"azureFoothills\"}}}",
+  "expect": {
+   "regionId": "willowmere",
+   "spot": "teahouse:door",
+   "x": 12.5,
+   "z": -4.25,
+   "reason": "kept",
+   "said": null
+  }
+ },
+ {
+  "save": "{\"map\":{\"regionId\":\"redDust\",\"travellingTo\":null,\"arrivesOnDay\":-1,\"visited\":[\"azureFoothills\"],\"journeys\":0,\"ambushed\":0,\"ambushesAvoided\":0},\"legacy\":{\"lives\":0},\"player\":{\"realm\":4},\"steam\":{\"place\":{\"regionId\":\"willowmere\",\"spot\":\"teahouse:door\",\"x\":12.5,\"z\":-4.25,\"life\":0,\"realmReq\":0,\"at\":1764842400000,\"counts\":\"azureFoothills\"}}}",
+  "expect": {
+   "regionId": "redDust",
+   "spot": "arrival",
+   "x": 0,
+   "z": 0,
+   "reason": "moved",
+   "said": "You travelled by the map since you were last here, so you arrive where the map left you."
+  }
+ },
+ {
   "save": "{\"map\":{\"regionId\":\"azureFoothills\",\"travellingTo\":null,\"arrivesOnDay\":-1,\"visited\":[\"azureFoothills\"],\"journeys\":0,\"ambushed\":0,\"ambushesAvoided\":0},\"legacy\":{\"lives\":0},\"player\":{\"realm\":4}}",
   "expect": {
    "regionId": "azureFoothills",

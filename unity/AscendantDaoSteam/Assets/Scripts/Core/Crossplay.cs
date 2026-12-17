@@ -143,6 +143,8 @@ namespace AscendantDao.Crossplay
         public double X, Z, Life, RealmReq, At;
         /// <summary>The exact footing: metres up, the way they faced, the world's hour. Null in older records.</summary>
         public double? Y, Facing, Hour;
+        /// <summary>The region the save counted them in, if they had walked into another one. Null otherwise.</summary>
+        public string Counts;
 
         public JsonValue ToJson()
         {
@@ -157,6 +159,7 @@ namespace AscendantDao.Crossplay
             if (Y != null) o["y"] = JsonValue.Of(Y.Value);
             if (Facing != null) o["facing"] = JsonValue.Of(Facing.Value);
             if (Hour != null) o["hour"] = JsonValue.Of(Hour.Value);
+            if (Counts != null) o["counts"] = JsonValue.Of(Counts);
             return o;
         }
 
@@ -177,6 +180,7 @@ namespace AscendantDao.Crossplay
                 Y = p["y"]?.AsNumber(),
                 Facing = p["facing"]?.AsNumber(),
                 Hour = p["hour"]?.AsNumber(),
+                Counts = p["counts"]?.AsString(),
             };
         }
     }
@@ -212,7 +216,7 @@ namespace AscendantDao.Crossplay
             if (place == null) return arrival("none", null);
             if (place.Life != h.Lives) return arrival("reborn", "A new life begins where this one was born, not where the last one stood.");
             if (!string.IsNullOrEmpty(travelling)) return arrival("travelling", "You are on the road: you set out from here.");
-            if (place.RegionId != h.RegionId) return arrival("moved", "You travelled by the map since you were last here, so you arrive where the map left you.");
+            if (place.RegionId != h.RegionId && place.Counts != h.RegionId) return arrival("moved", "You travelled by the map since you were last here, so you arrive where the map left you.");
             double req;
             regionRealmReq.TryGetValue(place.RegionId, out req);
             if (h.Realm < Math.Max(place.RealmReq, req)) return arrival("sealed", "Your realm no longer opens the place you left, so you stand at its edge.");

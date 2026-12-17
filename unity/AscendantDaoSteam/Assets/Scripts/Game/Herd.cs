@@ -182,6 +182,8 @@ namespace AscendantDao.Game
         // ------------------------------------------------------------ a moment of it
 
         /// <param name="you">Where you stand, or null when you are not there to be hunted: in a menu, in the air, or not let hunt here.</param>
+        /// <summary>A page is open over the fight: what fights stands and waits, neither struck wide nor gone home.</summary>
+        public bool held;
         public void Tick(float dt, Vector3? you, Vector3 eye)
         {
             if (Time.time >= look)
@@ -196,6 +198,11 @@ namespace AscendantDao.Game
             {
                 var q = all[i];
                 if (q.mode == Quarry.Mode.Dead) { if (q.beast.Gone) { UnityEngine.Object.Destroy(q.beast.gameObject); all.RemoveAt(i); } continue; }
+                if (held && (q.mode == Quarry.Mode.Chase || q.mode == Quarry.Mode.Wind || q.mode == Quarry.Mode.Recover))
+                {
+                    if (q.mode == Quarry.Mode.Wind) { q.mode = Quarry.Mode.Chase; q.timer = 0.4f; q.beast.Still(); } // its blow is drawn back anew, to be seen coming
+                    q.beast.Travel(0f, false); continue;
+                }
                 One(q, dt, you);
             }
         }

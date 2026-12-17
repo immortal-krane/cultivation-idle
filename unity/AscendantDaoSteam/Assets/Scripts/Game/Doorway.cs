@@ -47,7 +47,7 @@ namespace AscendantDao.Game
         RoomPlan plan;
         Household family;
         Quaternion[] closed;
-        static Crowd crowd;
+        Crowd crowd; // of its own land: two can be there at once at a border
         static Rig rig;
         static float hills;
         float next, holdOpen, away = 1000f;

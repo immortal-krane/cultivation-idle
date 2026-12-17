@@ -65,6 +65,7 @@ namespace AscendantDao.Game
             if (herd == null) { Hush(); hud.Show(null, null, null, false); return; }
             Refused = S(Engine.View?["hunt"], "ground") == ground.id ? S(Engine.View["hunt"], "refused") : Refused;
             bool there = Afoot && !keeper.Hud.MenuOpen && Refused.Length == 0;
+            herd.held = keeper.Hud.MenuOpen && Afoot && Refused.Length == 0;
             herd.Tick(Mathf.Min(Time.deltaTime, 0.1f), there ? (Vector3?)you : null, you);
             if (there) Hand(you); else if (dodging >= 0f || swing != null) Loose();
             Greet(you); Tell(you);
@@ -236,7 +237,7 @@ namespace AscendantDao.Game
             }
             if (q == null) { if (Soundscape.Here != null) Soundscape.Here.Play("slice", 0.15f, 0.8f); return; }
             if (s.burst) nextBurst = Time.time + herd.rules.burst;
-            Engine.StrikeFoe(q.uid, q.breed.id, s.burst, v => Came(q, v, s.burst ? 0.8f : 0.5f));
+            Engine.StrikeFoe(q.uid, q.breed.id, s.burst, v => { if (s.burst && v != null && S(v, "refused").Length > 0) nextBurst = Mathf.Min(nextBurst, Time.time + 0.9f); Came(q, v, s.burst ? 0.8f : 0.5f); });
         }
 
         /// <summary>What the engine says came of a blow or an art.</summary>

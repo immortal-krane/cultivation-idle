@@ -35,6 +35,11 @@ export interface SteamPlace {
   y?: number;
   facing?: number;
   hour?: number;
+  /**
+   * The region the save counted them in when it was written, if they had walked over a border into another one. While
+   * the save still says the same, nobody has travelled since. Absent in older records: then the region itself must agree.
+   */
+  counts?: string;
 }
 
 export type ReturnReason = 'kept' | 'reborn' | 'moved' | 'sealed' | 'travelling' | 'none';
@@ -77,7 +82,7 @@ export function returnSpot(save: GameState | Record<string, unknown>): ReturnSpo
   if (!place) return arrivalOf(h.regionId, 'none', null);
   if (place.life !== h.lives) return arrivalOf(h.regionId, 'reborn', 'A new life begins where this one was born, not where the last one stood.');
   if (map.travellingTo) return arrivalOf(h.regionId, 'travelling', 'You are on the road: you set out from here.');
-  if (place.regionId !== h.regionId) return arrivalOf(h.regionId, 'moved', 'You travelled by the map since you were last here, so you arrive where the map left you.');
+  if (place.regionId !== h.regionId && place.counts !== h.regionId) return arrivalOf(h.regionId, 'moved', 'You travelled by the map since you were last here, so you arrive where the map left you.');
   const req = Math.max(place.realmReq, REGION_MAP_BY_ID[place.regionId]?.realmReq ?? 0);
   if (h.realm < req) return arrivalOf(h.regionId, 'sealed', 'Your realm no longer opens the place you left, so you stand at its edge.');
   return { regionId: place.regionId, spot: place.spot, x: place.x, z: place.z, reason: 'kept', said: null };

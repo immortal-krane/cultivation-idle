@@ -185,7 +185,7 @@ namespace AscendantDao.Game
             // The settings: their own key, or Esc with nothing open. The same press that closed a menu does not open them.
             var keys = UnityEngine.InputSystem.Keyboard.current; bool asked = rig.controls.Settings.WasPressedThisFrame() || keys != null && keys.escapeKey.wasPressedThisFrame && !menuWas;
             if (asked && !Hud.MenuOpen && !rig.Holding) Menus.SettingsMenu(Hud, rig.controls, rig.follow, () => { Hud.CloseAll(); Application.Quit(); });
-            menuWas = Hud.MenuOpen;
+            menuWas = Hud.MenuOpen; if (rig.streamer != null) rig.streamer.Page = menuWas;
             if (Engine != null && !engineStopped)
             {
                 Cultivation.Tick();
@@ -268,9 +268,12 @@ namespace AscendantDao.Game
             var list = new List<string>(found);
             list.Sort(StringComparer.Ordinal);
             saved = firm; nextSave = Time.unscaledTime + every;
+            var stands = firmIn ?? regionId; string counts = null;
+            if (Living && Engine.View != null && Engine.View["map"] != null && Engine.View["map"].IsObject) counts = Engine.View["map"]["here"]?.AsString();
+            else if (Session.Data != null) counts = Handoff.Of(Session.Data).RegionId;
             return Session.LeaveAt(new SteamPlace
             {
-                RegionId = firmIn ?? regionId,
+                RegionId = stands, Counts = string.IsNullOrEmpty(counts) || counts == stands ? null : counts,
                 Spot = near != null ? near.id : Arrival,
                 X = Round(-firm.x), Y = Round(firm.y), Z = Round(firm.z),
                 Facing = Round(firmFacing),

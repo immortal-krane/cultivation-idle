@@ -36,7 +36,7 @@ namespace AscendantDao.Game
         float next, sight;
         bool moving;
         static Rig rig;
-        static Crowd crowd;
+        Crowd crowd; // of its own land: two can be there at once at a border
 
         public bool Loaded { get { return plan != null; } }
         public RoomPlan Plan { get { return plan; } }

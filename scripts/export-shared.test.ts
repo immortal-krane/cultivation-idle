@@ -141,6 +141,12 @@ describe.skipIf(!RUN)('shared content and vectors', () => {
         s.map.regionId = 'ghostGateHollow';
         s.steam = { place: { ...place, regionId: 'ghostGateHollow', realmReq: 9 } };
       }),
+      // Walked over a border: kept while the save counts them where it did, and not once the map has taken them on.
+      spot((s) => (s.steam = { place: { ...place, regionId: 'willowmere', counts: s.map.regionId } })),
+      spot((s) => {
+        s.steam = { place: { ...place, regionId: 'willowmere', counts: s.map.regionId } };
+        s.map.regionId = 'redDust';
+      }),
       spot((s) => delete s.steam),
     ]);
 

@@ -381,7 +381,9 @@ namespace AscendantDao.Game
             if (aloft) { hud.Line(card, "Come down to the ground to travel."); return; }
             if (roadTo != "") { hud.Line(card, "You are on the road, and it has to be walked to its end."); return; }
             var town = keeper.Spot(l.id, SaveKeeper.Arrival); var spot = chosen != null ? keeper.Spot(chosen.region, chosen.id) : town; bool found = spot != null && keeper.Found(spot);
-            if (l.id == here || l.id == counts)
+            // Walked into, but the cultivation still counts them elsewhere: the land's own card offers the journey, its marks the way on foot.
+            bool walkedIn = l.id == here && here != counts;
+            if ((l.id == here || l.id == counts) && !(walkedIn && chosen == null))
             {
                 if (spot != null && l.id == here && Flat(spot.at, Standing(rig)) < Mathf.Max(30f, spot.reach * 0.5f)) { hud.Line(card, "You are here."); return; }
                 if (spot != null && (found || spot == town && l.id == counts)) { var to = spot; first = () => StartCoroutine(Carry(to, null)); Button(go, chosen != null ? "Go there" : "Go to " + town.title, first); return; }
@@ -389,6 +391,7 @@ namespace AscendantDao.Game
             }
             if (!keeper.Living || !keeper.Engine.Maps) { hud.Line(card, "Cultivation is not running, so no way leads to another land."); return; }
             if (page == null) { hud.Aside(card, "Asking the way…"); return; }
+            if (walkedIn) { var c = Array.Find(sheet.names, q => q.id == counts); hud.Aside(card, "You walked here, and your cultivation still counts you in " + (c != null ? c.name : "the land you left") + ". Make the journey, and you can hunt and gather here."); }
             var land = found ? spot : town; var id = l.id; var name = l.name;
             if (B(a, "can"))
             {
