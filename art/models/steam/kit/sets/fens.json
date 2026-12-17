@@ -1,0 +1,789 @@
+{
+ "atlas": "steamKit_fens.png",
+ "atlasSlots": 48,
+ "materialMakerOverrides": [],
+ "materials": {
+  "fenWhite": [
+   0,
+   0,
+   512
+  ],
+  "fenWorn": [
+   512,
+   0,
+   512
+  ],
+  "fenBark": [
+   1024,
+   0,
+   512
+  ],
+  "planked74614c_0.32": [
+   1536,
+   0,
+   512
+  ],
+  "fenBlossom0": [
+   0,
+   512,
+   512
+  ],
+  "fenBlossom1": [
+   512,
+   512,
+   512
+  ],
+  "fenBlossom2": [
+   1024,
+   512,
+   512
+  ],
+  "mirePad": [
+   1536,
+   512,
+   512
+  ],
+  "fenSlate": [
+   0,
+   1024,
+   512
+  ],
+  "stonedfe3df_0.9_0.42_0": [
+   512,
+   1024,
+   256
+  ],
+  "timber6f4827X": [
+   768,
+   1024,
+   256
+  ],
+  "tile46565f": [
+   1024,
+   1024,
+   256
+  ],
+  "roofUnder6f4827": [
+   1280,
+   1024,
+   256
+  ],
+  "flate6dfcd": [
+   1536,
+   1024,
+   256
+  ],
+  "timber8f2f2bX": [
+   1792,
+   1024,
+   256
+  ],
+  "timber96673aX": [
+   512,
+   1280,
+   256
+  ],
+  "timber3d3730Z": [
+   768,
+   1280,
+   256
+  ],
+  "timber6f4827Z": [
+   1024,
+   1280,
+   256
+  ],
+  "roofFascia6f4827": [
+   1280,
+   1280,
+   256
+  ],
+  "kitLattice": [
+   1536,
+   1280,
+   256
+  ],
+  "timber74614cX": [
+   1792,
+   1280,
+   256
+  ],
+  "timber6f4827Y": [
+   0,
+   1536,
+   256
+  ],
+  "fenDark": [
+   256,
+   1536,
+   256
+  ],
+  "timber8f2f2bZ": [
+   512,
+   1536,
+   256
+  ],
+  "fenPaleBark": [
+   768,
+   1536,
+   256
+  ],
+  "fenCarved": [
+   1024,
+   1536,
+   256
+  ],
+  "lanternPaper8ff0d2": [
+   1280,
+   1536,
+   256
+  ],
+  "fenMoss": [
+   1536,
+   1536,
+   256
+  ],
+  "kitClotha3342f": [
+   1792,
+   1536,
+   256
+  ],
+  "lanternPapere8d9b4": [
+   0,
+   1792,
+   256
+  ],
+  "kitDoor": [
+   256,
+   1792,
+   256
+  ],
+  "kitSign": [
+   512,
+   1792,
+   256
+  ],
+  "fenVeil": [
+   768,
+   1792,
+   256
+  ],
+  "kitClothc8b7b4": [
+   1024,
+   1792,
+   128
+  ],
+  "timber8e2f27Z": [
+   1152,
+   1792,
+   128
+  ],
+  "fenChair": [
+   1280,
+   1792,
+   128
+  ],
+  "lanternPaperb8402e": [
+   1408,
+   1792,
+   128
+  ],
+  "lanternCap6f4827": [
+   1536,
+   1792,
+   128
+  ],
+  "timber8e2f27X": [
+   1664,
+   1792,
+   128
+  ],
+  "fenChairRoof": [
+   1792,
+   1792,
+   128
+  ],
+  "timber8e2f27Y": [
+   1920,
+   1792,
+   128
+  ],
+  "kitGilt": [
+   1024,
+   1920,
+   128
+  ],
+  "wickerb88f4f": [
+   1152,
+   1920,
+   128
+  ],
+  "timber8f2f2bY": [
+   1280,
+   1920,
+   128
+  ],
+  "jar5a2f24": [
+   1408,
+   1920,
+   128
+  ],
+  "jarLida83a2a": [
+   1536,
+   1920,
+   128
+  ],
+  "fenGilt": [
+   1664,
+   1920,
+   128
+  ],
+  "dote3a4b4": [
+   1792,
+   1920,
+   64
+  ]
+ },
+ "dimensions": {
+  "bay": 3.3,
+  "storey": 3.2,
+  "plinth": [
+   0.3,
+   0.45,
+   0.7
+  ],
+  "doorSingle": [
+   1.1,
+   2.3
+  ],
+  "doorDouble": [
+   1.8,
+   2.5
+  ]
+ },
+ "variants": [
+  {
+   "name": "fenShrine",
+   "kit": "land",
+   "w": 32.0,
+   "d": 16.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 9662,
+    "LOD1": 8342,
+    "LOD2": 5556
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 15.368
+   },
+   "materials": {
+    "glow_8ff0d2": 56,
+    "mm_darkTimber": 1424,
+    "mm_roofTiles_46565f": 2254,
+    "mm_stoneFoundation_dfe3df": 151
+   },
+   "bytes": 1410180
+  },
+  {
+   "name": "fenArch",
+   "kit": "land",
+   "w": 11.0,
+   "d": 5.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 656,
+    "LOD1": 206,
+    "LOD2": 158
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 9.4
+   },
+   "materials": {
+    "mm_stoneFoundation_dfe3df": 132
+   },
+   "bytes": 83104
+  },
+  {
+   "name": "fenArches",
+   "kit": "land",
+   "w": 18.0,
+   "d": 5.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 708,
+    "LOD1": 258,
+    "LOD2": 210
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 10.4
+   },
+   "materials": {
+    "mm_stoneFoundation_dfe3df": 147
+   },
+   "bytes": 98092
+  },
+  {
+   "name": "fenRing",
+   "kit": "land",
+   "w": 23.0,
+   "d": 11.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 452,
+    "LOD1": 380,
+    "LOD2": 332
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 7
+   },
+   "materials": {},
+   "bytes": 99244
+  },
+  {
+   "name": "fenColumns",
+   "kit": "land",
+   "w": 15.0,
+   "d": 7.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1962,
+    "LOD1": 612,
+    "LOD2": 504
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 6
+   },
+   "materials": {},
+   "bytes": 242440
+  },
+  {
+   "name": "drownedPagoda",
+   "kit": "land",
+   "w": 9.0,
+   "d": 9.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 5916,
+    "LOD1": 5916,
+    "LOD2": 4120
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 11.98
+   },
+   "materials": {
+    "mm_darkTimber": 1228,
+    "mm_roofTiles_46565f": 1548
+   },
+   "bytes": 949620
+  },
+  {
+   "name": "drownedPagodaLeaning",
+   "kit": "land",
+   "w": 11.0,
+   "d": 10.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 5916,
+    "LOD1": 5916,
+    "LOD2": 4120
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 11.98
+   },
+   "materials": {
+    "mm_darkTimber": 1228,
+    "mm_roofTiles_46565f": 1548
+   },
+   "bytes": 956864
+  },
+  {
+   "name": "lanternTree",
+   "kit": "land",
+   "w": 30.0,
+   "d": 30.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 14654,
+    "LOD1": 2733,
+    "LOD2": 817
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 17
+   },
+   "materials": {
+    "glow_8ff0d2": 640,
+    "glow_b8402e": 640,
+    "glow_e8d9b4": 640
+   },
+   "bytes": 1011580
+  },
+  {
+   "name": "poolOfLights",
+   "kit": "land",
+   "w": 24.0,
+   "d": 24.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 5802,
+    "LOD1": 3166,
+    "LOD2": 620
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 7
+   },
+   "materials": {
+    "glow_8ff0d2": 532
+   },
+   "bytes": 663712
+  },
+  {
+   "name": "fenLantern",
+   "kit": "land",
+   "w": 3.0,
+   "d": 3.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 829,
+    "LOD1": 412,
+    "LOD2": 261
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 3
+   },
+   "materials": {
+    "glow_8ff0d2": 56
+   },
+   "bytes": 111004
+  },
+  {
+   "name": "lanternBridge",
+   "kit": "land",
+   "w": 31.0,
+   "d": 5.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 4440,
+    "LOD1": 1712,
+    "LOD2": 328
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 7
+   },
+   "materials": {
+    "glow_8ff0d2": 400,
+    "glow_e8d9b4": 480,
+    "mm_stoneFoundation_dfe3df": 48
+   },
+   "bytes": 418392
+  },
+  {
+   "name": "brideShrine",
+   "kit": "land",
+   "w": 18.0,
+   "d": 17.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 5308,
+    "LOD1": 4238,
+    "LOD2": 2052
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 6.535
+   },
+   "materials": {
+    "glow_8ff0d2": 528,
+    "glow_b8402e": 80,
+    "mm_canopyFabric_a3342f": 96,
+    "mm_canopyFabric_c8b7b4": 96,
+    "mm_darkTimber": 434,
+    "mm_darkTimber_8f2f2b": 94,
+    "mm_plaster": 15,
+    "mm_roofTiles_46565f": 930,
+    "mm_stoneFoundation_dfe3df": 5
+   },
+   "bytes": 738224
+  },
+  {
+   "name": "lampHall",
+   "kit": "land",
+   "w": 22.0,
+   "d": 16.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 13852,
+    "LOD1": 6976,
+    "LOD2": 3910
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 10.458
+   },
+   "materials": {
+    "glow_8ff0d2": 120,
+    "glow_b8402e": 120,
+    "glow_e8d9b4": 240,
+    "mm_darkTimber": 2765,
+    "mm_darkTimber_3d3730": 294,
+    "mm_darkTimber_74614c": 36,
+    "mm_darkTimber_8e2f27": 1132,
+    "mm_darkTimber_96673a": 6,
+    "mm_doorsShutters": 5,
+    "mm_plaster": 10,
+    "mm_roofTiles_46565f": 1580
+   },
+   "bytes": 1506088
+  },
+  {
+   "name": "seawardGate",
+   "kit": "land",
+   "w": 13.0,
+   "d": 15.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 5948,
+    "LOD1": 4842,
+    "LOD2": 3040
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 12.883
+   },
+   "materials": {
+    "glow_e8d9b4": 80,
+    "mm_darkTimber": 1242,
+    "mm_plaster": 5,
+    "mm_roofTiles_46565f": 1234,
+    "mm_stoneFoundation_dfe3df": 56
+   },
+   "bytes": 834636
+  },
+  {
+   "name": "causeway",
+   "kit": "land",
+   "w": 2.8,
+   "d": 4.1,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 72,
+    "LOD1": 48,
+    "LOD2": 48
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.0
+   },
+   "materials": {},
+   "bytes": 17592
+  },
+  {
+   "name": "causewayLamp",
+   "kit": "land",
+   "w": 2.8,
+   "d": 4.1,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 490,
+    "LOD1": 409,
+    "LOD2": 48
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.0
+   },
+   "materials": {
+    "glow_8ff0d2": 28
+   },
+   "bytes": 70492
+  },
+  {
+   "name": "causewayOpen",
+   "kit": "land",
+   "w": 2.8,
+   "d": 4.1,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 48,
+    "LOD1": 24,
+    "LOD2": 24
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.0
+   },
+   "materials": {},
+   "bytes": 10536
+  }
+ ],
+ "mmMaterials": [
+  "glow_8ff0d2",
+  "glow_b8402e",
+  "glow_e8d9b4",
+  "mm_canopyFabric_a3342f",
+  "mm_canopyFabric_c8b7b4",
+  "mm_darkTimber",
+  "mm_darkTimber_3d3730",
+  "mm_darkTimber_74614c",
+  "mm_darkTimber_8e2f27",
+  "mm_darkTimber_8f2f2b",
+  "mm_darkTimber_96673a",
+  "mm_doorsShutters",
+  "mm_plaster",
+  "mm_roofTiles_46565f",
+  "mm_stoneFoundation_dfe3df"
+ ],
+ "seconds": {
+  "build": 4.2,
+  "atlasBake": 2.5,
+  "export": 1.1
+ },
+ "sheet": "steamKit_fens",
+ "size": 2048
+}

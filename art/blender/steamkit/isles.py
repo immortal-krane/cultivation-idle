@@ -14,6 +14,7 @@ import kit
 import kits
 import parts as P
 import landmarks as L
+import memorial
 import gathering as G
 import market
 import coast
@@ -55,11 +56,7 @@ def _turn(a):
 def _bush(m, rnd, at, r, lod, flat=0.62):
     """A clump of wood on a rock's head."""
     leaf = _leaves()
-    P.ball(m, at, r, leaf[0], n=8 if lod == 0 else 5, rings=4 if lod == 0 else 3, squash=(1, 1, flat))
-    if lod < 2:
-        for k in range(4 if lod == 0 else 2):
-            p = Vector(at) + _turn(rnd.uniform(0, 6.28)) * 0.5 * r + Vector((0, 0, r * flat * 0.5))
-            P.ball(m, tuple(p), r * rnd.uniform(0.45, 0.62), leaf[1 + k % 2], n=7 if lod == 0 else 5, rings=3, squash=(1, 1, 0.75))
+    memorial.ragged(m, rnd, at, r * 1.1, leaf, lod, flat, count=16)
 
 
 def _karst(m, cols, rnd, at, r, tall, lod, foot=-5.0):
@@ -103,10 +100,10 @@ def _karst(m, cols, rnd, at, r, tall, lod, foot=-5.0):
         _bush(m, rnd, (at[0] + (p.x - at[0]) * q, at[1] + (p.y - at[1]) * q, tall * 0.97 + (p.z - tall * 0.97) * q + 0.2), r * rnd.uniform(0.2, 0.36) * (1.1 - 0.4 * q), max(lod, int(r < 3)), flat=0.75)
     if lod < 2:
         for k, q in enumerate(ledges):
-            for j in range(4):
-                a = 2.1 * k + seed.x + rnd.uniform(-0.8, 0.8)
+            for j in range(6):
+                a = 2.1 * k + seed.x + rnd.uniform(-1.1, 1.1)
                 p = side(a, ((q + 0.045) * tall - foot) / (head(a) - foot))
-                _bush(m, rnd, (at[0] + (p.x - at[0]) * 0.97, at[1] + (p.y - at[1]) * 0.97, p.z), r * rnd.uniform(0.13, 0.22), 1, flat=0.7)
+                _bush(m, rnd, (at[0] + (p.x - at[0]) * 0.97, at[1] + (p.y - at[1]) * 0.97, p.z), r * rnd.uniform(0.16, 0.27), 1, flat=0.7)
 
 
 def karst(spec, lod=0):

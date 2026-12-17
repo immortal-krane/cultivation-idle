@@ -1,0 +1,621 @@
+{
+ "atlas": "steamKit_ember.png",
+ "atlasSlots": 38,
+ "materialMakerOverrides": [],
+ "materials": {
+  "emberTrim": [
+   0,
+   0,
+   512
+  ],
+  "emberObsidian": [
+   512,
+   0,
+   512
+  ],
+  "emberGlass": [
+   1024,
+   0,
+   512
+  ],
+  "emberPlaster": [
+   1536,
+   0,
+   512
+  ],
+  "emberAsh": [
+   0,
+   512,
+   512
+  ],
+  "emberGlassPale": [
+   512,
+   512,
+   512
+  ],
+  "emberBronzeOld": [
+   1024,
+   512,
+   512
+  ],
+  "emberAshDark": [
+   1536,
+   512,
+   512
+  ],
+  "emberCopper": [
+   0,
+   1024,
+   512
+  ],
+  "emberIron": [
+   512,
+   1024,
+   512
+  ],
+  "emberBasalt": [
+   1024,
+   1024,
+   512
+  ],
+  "emberThread": [
+   1536,
+   1024,
+   512
+  ],
+  "emberCrust": [
+   0,
+   1536,
+   512
+  ],
+  "emberSalt": [
+   512,
+   1536,
+   512
+  ],
+  "kitLattice": [
+   1024,
+   1536,
+   256
+  ],
+  "kitDoor": [
+   1280,
+   1536,
+   256
+  ],
+  "stone4c474a_1.3_0.6_0": [
+   1536,
+   1536,
+   128
+  ],
+  "timber8f2f26X": [
+   1664,
+   1536,
+   128
+  ],
+  "tile37343a": [
+   1792,
+   1536,
+   128
+  ],
+  "roofUnder6f4827": [
+   1920,
+   1536,
+   128
+  ],
+  "stone7d4034_0.8_0.3_0": [
+   1536,
+   1664,
+   128
+  ],
+  "timber8f2f26Z": [
+   1664,
+   1664,
+   128
+  ],
+  "lanternPaperff8a2a": [
+   1792,
+   1664,
+   128
+  ],
+  "timber8f2f26Y": [
+   1920,
+   1664,
+   128
+  ],
+  "lanternPaperffc25a": [
+   1024,
+   1792,
+   128
+  ],
+  "roofFascia6f4827": [
+   1152,
+   1792,
+   128
+  ],
+  "emberGilt": [
+   1280,
+   1792,
+   128
+  ],
+  "kitCloth7a1f1a": [
+   1408,
+   1792,
+   128
+  ],
+  "emberBronze": [
+   1536,
+   1792,
+   128
+  ],
+  "emberWrapped": [
+   1664,
+   1792,
+   128
+  ],
+  "emberOre5b4338": [
+   1792,
+   1792,
+   128
+  ],
+  "emberOre3d3a3c": [
+   1920,
+   1792,
+   128
+  ],
+  "emberBrass": [
+   1024,
+   1920,
+   128
+  ],
+  "kitClothEdge491310": [
+   1152,
+   1920,
+   128
+  ],
+  "timber5a4636X": [
+   1280,
+   1920,
+   128
+  ],
+  "emberOre2d2a2c": [
+   1408,
+   1920,
+   128
+  ],
+  "timber6f4827X": [
+   1536,
+   1920,
+   128
+  ],
+  "kitGilt": [
+   1664,
+   1920,
+   128
+  ]
+ },
+ "dimensions": {
+  "bay": 3.3,
+  "storey": 3.2,
+  "plinth": [
+   0.3,
+   0.45,
+   0.7
+  ],
+  "doorSingle": [
+   1.1,
+   2.3
+  ],
+  "doorDouble": [
+   1.8,
+   2.5
+  ]
+ },
+ "variants": [
+  {
+   "name": "furnacePalace",
+   "kit": "land",
+   "w": 46.0,
+   "d": 44.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 20602,
+    "LOD1": 11446,
+    "LOD2": 7418
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 28.071
+   },
+   "materials": {
+    "glow_ff8a2a": 112,
+    "glow_ffc25a": 84,
+    "mm_canopyFabric_491310": 24,
+    "mm_canopyFabric_7a1f1a": 12,
+    "mm_darkTimber": 1356,
+    "mm_darkTimber_8f2f26": 3750,
+    "mm_doorsShutters": 5,
+    "mm_roofTiles_37343a": 2756,
+    "mm_stoneFoundation_4c474a": 8,
+    "mm_stoneFoundation_7d4034": 1180
+   },
+   "bytes": 2525380
+  },
+  {
+   "name": "cinderGate",
+   "kit": "land",
+   "w": 18.0,
+   "d": 7.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 6288,
+    "LOD1": 5936,
+    "LOD2": 4112
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 14.0
+   },
+   "materials": {
+    "glow_ff8a2a": 12,
+    "glow_ffc25a": 28,
+    "mm_canopyFabric_491310": 24,
+    "mm_canopyFabric_7a1f1a": 12,
+    "mm_darkTimber": 908,
+    "mm_darkTimber_8f2f26": 372,
+    "mm_roofTiles_37343a": 1732,
+    "mm_stoneFoundation_4c474a": 10
+   },
+   "bytes": 960176
+  },
+  {
+   "name": "smelter",
+   "kit": "land",
+   "w": 24.0,
+   "d": 16.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 3741,
+    "LOD1": 3071,
+    "LOD2": 1964
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 12.6
+   },
+   "materials": {
+    "glow_ff8a2a": 26,
+    "glow_ffc25a": 6,
+    "mm_darkTimber": 322,
+    "mm_darkTimber_5a4636": 6,
+    "mm_darkTimber_8f2f26": 24,
+    "mm_roofTiles_37343a": 630,
+    "mm_stoneFoundation_4c474a": 24,
+    "mm_stoneFoundation_7d4034": 400
+   },
+   "bytes": 561536
+  },
+  {
+   "name": "needlesA",
+   "kit": "land",
+   "w": 20.0,
+   "d": 20.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1002,
+    "LOD1": 849,
+    "LOD2": 204
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 30.0
+   },
+   "materials": {
+    "glow_ff8a2a": 42
+   },
+   "bytes": 174032
+  },
+  {
+   "name": "needlesB",
+   "kit": "land",
+   "w": 14.0,
+   "d": 14.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 594,
+    "LOD1": 495,
+    "LOD2": 132
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 19.0
+   },
+   "materials": {},
+   "bytes": 105468
+  },
+  {
+   "name": "needlesC",
+   "kit": "land",
+   "w": 7.0,
+   "d": 7.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 378,
+    "LOD1": 315,
+    "LOD2": 84
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 9.0
+   },
+   "materials": {},
+   "bytes": 68204
+  },
+  {
+   "name": "ashColossus",
+   "kit": "land",
+   "w": 24.0,
+   "d": 20.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1542,
+    "LOD1": 1033,
+    "LOD2": 574
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 23.6
+   },
+   "materials": {
+    "glow_ff8a2a": 18
+   },
+   "bytes": 244180
+  },
+  {
+   "name": "firstFurnace",
+   "kit": "land",
+   "w": 24.0,
+   "d": 27.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1875,
+    "LOD1": 1287,
+    "LOD2": 905
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 16.0
+   },
+   "materials": {
+    "glow_ff8a2a": 48,
+    "glow_ffc25a": 27,
+    "mm_stoneFoundation_4c474a": 224
+   },
+   "bytes": 309800
+  },
+  {
+   "name": "glassCrater",
+   "kit": "land",
+   "w": 46.0,
+   "d": 46.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2266,
+    "LOD1": 1869,
+    "LOD2": 540
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 13.2
+   },
+   "materials": {
+    "glow_ff8a2a": 74
+   },
+   "bytes": 390284
+  },
+  {
+   "name": "glassField",
+   "kit": "land",
+   "w": 24.0,
+   "d": 24.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1598,
+    "LOD1": 1299,
+    "LOD2": 420
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 5.06
+   },
+   "materials": {},
+   "bytes": 277744
+  },
+  {
+   "name": "widowCrater",
+   "kit": "land",
+   "w": 25.0,
+   "d": 25.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1446,
+    "LOD1": 1311,
+    "LOD2": 180
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 13.6
+   },
+   "materials": {
+    "glow_ff8a2a": 14
+   },
+   "bytes": 221036
+  },
+  {
+   "name": "ventCone",
+   "kit": "land",
+   "w": 7.5,
+   "d": 7.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 97,
+    "LOD1": 61,
+    "LOD2": 61
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 3.2
+   },
+   "materials": {
+    "glow_ff8a2a": 11,
+    "glow_ffc25a": 1
+   },
+   "bytes": 20372
+  },
+  {
+   "name": "ventConeSmall",
+   "kit": "land",
+   "w": 4.5,
+   "d": 4.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 97,
+    "LOD1": 61,
+    "LOD2": 61
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.76
+   },
+   "materials": {
+    "glow_ff8a2a": 11,
+    "glow_ffc25a": 1
+   },
+   "bytes": 20416
+  }
+ ],
+ "mmMaterials": [
+  "glow_ff8a2a",
+  "glow_ffc25a",
+  "mm_canopyFabric_491310",
+  "mm_canopyFabric_7a1f1a",
+  "mm_darkTimber",
+  "mm_darkTimber_5a4636",
+  "mm_darkTimber_8f2f26",
+  "mm_doorsShutters",
+  "mm_roofTiles_37343a",
+  "mm_stoneFoundation_4c474a",
+  "mm_stoneFoundation_7d4034"
+ ],
+ "seconds": {
+  "build": 2.8,
+  "atlasBake": 2.5,
+  "export": 1.0
+ },
+ "sheet": "steamKit_ember",
+ "size": 2048
+}

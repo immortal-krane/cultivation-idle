@@ -8,7 +8,7 @@ import kit
 import kits
 import parts as P
 import rooms as R  # it imports this file in turn: nothing of it is used until a room is built
-from furniture import (Room, bed, chest, lamp, mat, pot, rack, shift, stores, table, tea_things, wares, wood)
+from furniture import (Room, bed, chest, lamp, mat, pot, rack, shift, stores, stove, table, tea_things, wares, wood)
 
 IN = 0.2
 K = 1.19  # the size it mostly stands at in the city
@@ -138,6 +138,7 @@ def inn_room(spec):
         lamp(r, lx, 0.3, mid - 0.2, reach=7.0, paper='#b8402e' if lx == 0 else '#efe2c0')
     pot(r, r.at(X - 0.35, Yf + 0.35, fl), 1.2)
     stores(r, r.at(3.6, Yb - 0.45, fl), w=1.6)
+    stove(r, r.at(X - 0.45, 1.55, fl, -90), w=1.0, logs=-1, way=way + [(0, 1.35), (3.4, 1.35)])  # its kitchen: whoever stands at it may cook
 
     # Upstairs: the stair comes up along the back, and a gallery runs past three rooms.
     with Turned(r.m):

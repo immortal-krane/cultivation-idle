@@ -21,7 +21,7 @@ from soul import _begin as _start
 from soul import _broken_post, _ring_at
 
 HEWN, DRESSED, LINE = '#98958c', '#bdb7a8', '#57544e'  # the sect's pale stone, its mouldings, what is cut into it
-SLATE, LACQUER, BRONZE = '#3d4a52', '#8f3328', '#5d6a52'  # roofs; posts; a bell nobody has polished
+SLATE, LACQUER, BRONZE = '#3d4a52', '#8f3328', '#8a6b3a'  # roofs; posts; a bell nobody has polished
 OLD = '#7a6148'  # quarry timber
 
 
