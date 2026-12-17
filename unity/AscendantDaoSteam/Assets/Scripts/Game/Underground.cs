@@ -91,7 +91,7 @@ namespace AscendantDao.Game
         /// <summary>Into the dark, or out of it.</summary>
         IEnumerator Go(bool down)
         {
-            moving = true; var w = rig.walker; bool held = w.frozen; w.frozen = true;
+            moving = true; Hunts.LetGo(); var w = rig.walker; bool held = w.frozen; w.frozen = true;
             yield return Curtain.Draw(1f, Fade);
             if (plan != null)
             {

@@ -1,0 +1,81 @@
+// What a fight shows: the animal you are at, its strength and how much is left of it, at the head of the screen; your own
+// vitality and qi and the arts on your belt at its foot. It comes with the fight and goes with it. Nothing floats over the
+// world, and only the last blow's number is told, beside the bar it moved.
+using AscendantDao.Crossplay;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace AscendantDao.Game
+{
+    public sealed class HuntHud : MonoBehaviour
+    {
+        Controls controls; CanvasScaler scaler; CanvasGroup foe, own; Text name_, kind, blow, word, hp, qi, keys; RectTransform life, vital, qiBar; Image vitalFill;
+        float blowAt = -9f, wordAt = -9f, hurtAt = -9f, shown = 1f, mine = 1f, mineTo = 1f, qiTo = 1f, qiNow = 1f, nextKeys, nextKind; Quarry last; bool want;
+        const float Wide = 460f, Own = 300f;
+
+        public void Build(Controls c)
+        {
+            controls = c; var go = new GameObject("Hunt", typeof(Canvas), typeof(CanvasScaler)); go.transform.SetParent(transform, false); var canvas = go.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = -1;
+            scaler = go.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.matchWidthOrHeight = 0.5f;
+            foe = Plate(go.transform, new Vector2(0.5f, 1f), new Vector2(0, -150), new Vector2(620, 140));
+            name_ = Label(foe.transform, 26, Paper.Pale, new Vector2(0, 34), 560, TextAnchor.MiddleCenter); kind = Label(foe.transform, 19, Paper.Dim, new Vector2(0, 6), 560, TextAnchor.MiddleCenter);
+            life = Bar(foe.transform, new Vector2(0, -20), Wide, 9f, Paper.Cinnabar * 1.25f, out _); blow = Label(foe.transform, 20, Paper.Pale, new Vector2(0, -42), 560, TextAnchor.MiddleCenter);
+            own = Plate(go.transform, new Vector2(0f, 0f), new Vector2(250, 150), new Vector2(470, 190));
+            hp = Label(own.transform, 19, Paper.Pale, new Vector2(0, 52), 400, TextAnchor.MiddleLeft); vital = Bar(own.transform, new Vector2(-50, 34), Own, 8f, Paper.Cinnabar * 1.25f, out vitalFill);
+            qi = Label(own.transform, 19, Paper.Pale, new Vector2(0, 12), 400, TextAnchor.MiddleLeft); qiBar = Bar(own.transform, new Vector2(-50, -6), Own, 8f, Paper.Jade * 1.5f, out _);
+            keys = Label(own.transform, 18, Paper.Dim, new Vector2(0, -44), 400, TextAnchor.UpperLeft); keys.rectTransform.sizeDelta = new Vector2(400, 60);
+            word = Label(go.transform, 22, Paper.Pale, Vector2.zero, 700, TextAnchor.MiddleCenter); var r = word.rectTransform; r.anchorMin = r.anchorMax = new Vector2(0.5f, 0); r.anchoredPosition = new Vector2(0, 230);
+            var edge = word.gameObject.AddComponent<Outline>(); edge.effectColor = new Color(0, 0, 0, 0.9f); edge.effectDistance = new Vector2(1.5f, -1.5f);
+            foe.alpha = own.alpha = 0f; word.text = "";
+        }
+
+        static CanvasGroup Plate(Transform p, Vector2 anchor, Vector2 at, Vector2 size)
+        {
+            var g = new GameObject("Plate", typeof(RectTransform), typeof(Image), typeof(CanvasGroup)); g.transform.SetParent(p, false); Paper.AsWash(g.GetComponent<Image>());
+            var r = (RectTransform)g.transform; r.anchorMin = r.anchorMax = anchor; r.pivot = new Vector2(0.5f, 0.5f); r.anchoredPosition = at; r.sizeDelta = size; var c = g.GetComponent<CanvasGroup>(); c.blocksRaycasts = c.interactable = false; return c;
+        }
+
+        static Text Label(Transform p, int size, Color colour, Vector2 at, float wide, TextAnchor align)
+        {
+            var g = new GameObject("Text", typeof(RectTransform), typeof(Text)); g.transform.SetParent(p, false); var t = g.GetComponent<Text>(); t.font = Paper.Hand; t.fontSize = size; t.color = colour; t.alignment = align; t.raycastTarget = false;
+            t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow; t.rectTransform.anchoredPosition = at; t.rectTransform.sizeDelta = new Vector2(wide, size + 8); return t;
+        }
+
+        static RectTransform Bar(Transform p, Vector2 at, float wide, float high, Color colour, out Image fill)
+        {
+            var back = new GameObject("Trough", typeof(RectTransform), typeof(Image)); back.transform.SetParent(p, false); var b = back.GetComponent<Image>(); b.color = new Color(0.30f, 0.28f, 0.25f, 0.9f); b.raycastTarget = false; b.rectTransform.anchoredPosition = at; b.rectTransform.sizeDelta = new Vector2(wide, high);
+            var f = new GameObject("Fill", typeof(RectTransform), typeof(Image)); f.transform.SetParent(back.transform, false); fill = f.GetComponent<Image>(); colour.a = 1f; fill.color = colour; fill.raycastTarget = false;
+            var r = fill.rectTransform; r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; return r;
+        }
+
+        public void Word(string line) { word.text = line; wordAt = Time.unscaledTime; }
+        public void Blow(string amount, bool crit) { blow.text = crit ? "<b>" + amount + "</b>, a telling blow" : amount; blowAt = Time.unscaledTime; }
+        /// <summary>A wound taken: told at once, before the next full look comes from the engine.</summary>
+        public void Hurt(float part, string amount) { mineTo = part; hurtAt = Time.unscaledTime; Word("−" + amount); }
+
+        static string Part(string t, float left) { return left > 0.5f ? t + " (" + Mathf.CeilToInt(left) + " s)" : t; }
+
+        public void Show(JsonValue v, Quarry q, Herd herd, bool fight)
+        {
+            if (foe == null) return; float dt = Time.unscaledDeltaTime, now = Time.unscaledTime; scaler.referenceResolution = new Vector2(1920, 1080) / Settings.TextScale;
+            want = fight && q != null && herd != null; foe.alpha = Mathf.MoveTowards(foe.alpha, want ? 1f : 0f, dt * 4f);
+            if (want)
+            {
+                if (last != q) { last = q; nextKind = 0f; shown = q.part; name_.text = "<b>" + q.breed.name + "</b>"; blow.text = ""; }
+                if (now >= nextKind) { nextKind = now + 0.5f; kind.text = q.breed.rank + ". " + Hunts.Capital(q.breed.strength) + "."; } shown = Mathf.MoveTowards(shown, q.part, dt * Mathf.Max(0.4f, Mathf.Abs(shown - q.part) * 5f)); life.anchorMax = new Vector2(Mathf.Clamp01(shown), 1f);
+                if (now > blowAt + 1.6f) blow.text = "";
+            }
+            if (now > wordAt + 1.6f && word.text.Length > 0) word.text = "";
+            var h = v != null && v.IsObject ? v["hp"] : null; float part = h != null ? Hunts.F(h, "part") : 1f; bool low = h != null && part < 0.995f && herd != null;
+            own.alpha = Mathf.MoveTowards(own.alpha, h != null && (fight || low) ? 1f : 0f, dt * 3f);
+            if (h == null) return;
+            if (now > hurtAt + 0.6f) mineTo = part; mine = Mathf.MoveTowards(mine, mineTo, dt * Mathf.Max(0.4f, Mathf.Abs(mine - mineTo) * 5f)); vital.anchorMax = new Vector2(Mathf.Clamp01(mine), 1f);
+            qiTo = Hunts.F(v["qi"], "part"); qiNow = Mathf.MoveTowards(qiNow, qiTo, dt * 1.5f); qiBar.anchorMax = new Vector2(Mathf.Clamp01(qiNow), 1f);
+            if (now < nextKeys) return; nextKeys = now + 0.2f;
+            hp.text = "Vitality  " + Hunts.S(h, "text"); qi.text = "Qi  " + Hunts.S(v["qi"], "text");
+            var b = v["burst"]; string line = controls.Label(controls.Burst) + " " + Part("burst", Hunts.F(b, "wait")) + "   " + controls.Label(controls.Dodge) + " step aside\n";
+            foreach (var a in v["arts"].Items) { int i = (int)Hunts.F(a, "slot"); if (i < controls.Arts.Length) line += controls.Label(controls.Arts[i]) + " " + Part(Hunts.S(a, "name"), Hunts.F(a, "wait")) + "   "; }
+            if (keys.text != line) keys.text = line;
+        }
+    }
+}

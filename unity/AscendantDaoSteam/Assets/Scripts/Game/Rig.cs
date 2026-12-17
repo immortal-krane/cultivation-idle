@@ -137,8 +137,8 @@ namespace AscendantDao.Game
                 walker.enabled = true;
                 Holding = false;
             }
-            if (controls != null && controls.World.enabled && controls.Interact.WasPressedThisFrame()) { if (Ferry.Near != null && !Acts.Working) Ferry.Board(); else if (!Ferry.Sailing && !Acts.Press()) ToggleMount(); }
-            if (controls != null && controls.World.enabled && controls.Strike.WasPressedThisFrame()
+            if (controls != null && controls.World.enabled && controls.Interact.WasPressedThisFrame()) { if (Ferry.Near != null && !Acts.Working) Ferry.Board(); else if (!Ferry.Sailing && !Hunts.Press() && !Acts.Press()) ToggleMount(); }
+            if (controls != null && controls.World.enabled && controls.Strike.WasPressedThisFrame() && !Hunts.Strike()
                 && walker.enabled && !walker.frozen && walker.Drawn && walker.figure && !walker.figure.Busy)
             {
                 if (!walker.figure.Once("SwordCut1")) walker.figure.Once("Attack");

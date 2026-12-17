@@ -97,6 +97,21 @@ namespace AscendantDao.Game
         /// <summary>Why they could not go, empty when they did; null until it is known. Once.</summary>
         public string TakeTravelled() { var t = travelled; if (t != null) travelled = null; return t; }
 
+        // ---- Hunting by hand (hunts.ts, Hunts.cs). What comes back is given to the main thread, in order, by Answer.
+
+        volatile bool hunts; readonly ConcurrentQueue<Action> answers = new ConcurrentQueue<Action>();
+        /// <summary>This engine can be hunted with. One packed before the hunts cannot, and the grounds stay empty.</summary>
+        public bool Hunts { get { return hunts; } }
+        /// <summary>Hands out what the engine has answered since last time. Main thread.</summary>
+        public void Answer() { Action a; while (answers.TryDequeue(out a)) a(); }
+        void AskThen(Func<string> ask, Action<JsonValue> then) { if (hunts) Ask(() => { var s = ask(); var v = s.Length > 0 ? JsonValue.Parse(s) : null; answers.Enqueue(() => then(v)); }); }
+        public void Ground(string id, Action<JsonValue> then) { AskThen(() => Text("ground", id), then); }
+        public void LeaveGround() { if (hunts) Ask(() => api.InvokeMethod("ungrounded")); }
+        public void StrikeFoe(string uid, string monster, bool burst, Action<JsonValue> then) { AskThen(() => Text("strike", uid, monster, burst), then); }
+        public void Cast(int slot, string uid, string monster, Action<JsonValue> then) { AskThen(() => Text("cast", slot, uid, monster), then); }
+        public void Struck(string uid, string monster, Action<JsonValue> then) { AskThen(() => Text("struck", uid, monster), then); }
+        public void Calm(string uid) { if (hunts) Ask(() => api.InvokeMethod("calm", uid)); }
+
         /// <summary>Where V8's own library lies: beside the plugins in the editor, in the data folder once built. Main thread.</summary>
         public static void FindV8()
         {
@@ -136,6 +151,7 @@ namespace AscendantDao.Game
             try
             {
                 v8 = Load(script, out api);
+                hunts = !(api.GetProperty("struck") is Undefined); if (!hunts) Debug.LogWarning("[Engine] this engine does not know the hunts: run H/hunts/applyhuntsengine.py, then node unity/tools/sync-shared.mjs");
                 maps = !(api.GetProperty("region") is Undefined); if (!maps) Debug.LogWarning("[Engine] this engine does not know the map: run H/map/applymapengine.py, then node unity/tools/sync-shared.mjs");
                 places = !(api.GetProperty("place") is Undefined);
                 if (!places) Debug.LogWarning("[Engine] this engine does not know the places of the world: run H/acts/applyengine.py, then node unity/tools/sync-shared.mjs");

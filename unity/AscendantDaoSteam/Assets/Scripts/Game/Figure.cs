@@ -22,6 +22,7 @@ namespace AscendantDao.Game
         float fade = 0.2f;
         /// <summary>A one-shot (draw, sheathe, a strike) plays to its end, then the loop it interrupted returns.</summary>
         int once = -1;
+        bool hold;
         int resume = -1;
 
         public bool Has(string name) { return index.ContainsKey(name); }
@@ -112,7 +113,7 @@ namespace AscendantDao.Game
             if (once < 0) resume = target >= 0 ? target :
                 index.TryGetValue("Idle", out int idle) ? idle :
                 index.TryGetValue("Stand", out int stand) ? stand : i;
-            once = i;
+            once = i; hold = false;
             target = i;
             fade = Mathf.Min(blend, clips[i].length * .45f);
             var p = mixer.GetInput(i);
@@ -120,6 +121,9 @@ namespace AscendantDao.Game
             p.SetSpeed(speed);
             return true;
         }
+
+        /// <summary>The clip just begun stays at its end: one who has fallen does not get up again.</summary>
+        public void Hold() { hold = once >= 0; }
 
         // A pooled body can still be midway through its last owner's gesture or blend.
         public void BeginLoop(string name, float phase)
@@ -158,7 +162,8 @@ namespace AscendantDao.Game
 
         void Blend(float seconds)
         {
-            if (once >= 0 && mixer.GetInput(once).GetTime() >= clips[once].length - fade)
+            if (hold && once >= 0) { var last = mixer.GetInput(once); if (last.GetTime() >= clips[once].length - 0.06f) last.SetSpeed(0); }
+            else if (once >= 0 && mixer.GetInput(once).GetTime() >= clips[once].length - fade)
             {
                 once = -1;
                 target = resume;

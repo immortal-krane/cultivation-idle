@@ -16,6 +16,9 @@ namespace AscendantDao.Game
         public readonly InputActionMap Menus = new InputActionMap("Menus");
         public readonly InputAction Move, Look, Run, Interact, Draw, Strike, Zoom, ZoomHold, Fly, Rise;
         public readonly InputAction IdleMenu, Map, Settings, Back;
+        /// <summary>For a fight (Hunts.cs): the heavy blow, a step aside, and the four arts on the belt.</summary>
+        public readonly InputAction Burst, Dodge;
+        public readonly InputAction[] Arts = new InputAction[4];
 
         public Controls()
         {
@@ -43,6 +46,20 @@ namespace AscendantDao.Game
             Strike = World.AddAction("Strike", InputActionType.Button);
             Strike.AddBinding("<Mouse>/leftButton");
             Strike.AddBinding("<Gamepad>/rightTrigger");
+
+            Burst = World.AddAction("Burst", InputActionType.Button);
+            Burst.AddBinding("<Mouse>/rightButton");
+            Burst.AddBinding("<Gamepad>/leftTrigger");
+            Dodge = World.AddAction("Dodge", InputActionType.Button);
+            Dodge.AddBinding("<Keyboard>/space");
+            Dodge.AddBinding("<Gamepad>/buttonWest");
+            var pad = new[] { "dpad/left", "dpad/down", "dpad/right", "rightStickPress" };
+            for (int i = 0; i < Arts.Length; i++)
+            {
+                Arts[i] = World.AddAction("Art" + (i + 1), InputActionType.Button);
+                Arts[i].AddBinding("<Keyboard>/" + (i + 1));
+                Arts[i].AddBinding("<Gamepad>/" + pad[i]);
+            }
 
             Zoom = World.AddAction("Zoom", InputActionType.Value);
             Zoom.AddBinding("<Mouse>/scroll/y").WithProcessor("scale(factor=0.01)");
@@ -100,6 +117,8 @@ namespace AscendantDao.Game
             yield return new KeyValuePair<string, InputAction>("Use, go in, talk", Interact);
             yield return new KeyValuePair<string, InputAction>("Draw or sheathe the sword", Draw);
             yield return new KeyValuePair<string, InputAction>("Strike", Strike);
+            yield return new KeyValuePair<string, InputAction>("Heavy blow", Burst);
+            yield return new KeyValuePair<string, InputAction>("Step aside in a fight", Dodge);
             yield return new KeyValuePair<string, InputAction>("Run", Run);
             yield return new KeyValuePair<string, InputAction>("Cultivation card", IdleMenu);
             yield return new KeyValuePair<string, InputAction>("Map", Map);
@@ -167,7 +186,7 @@ namespace AscendantDao.Game
                 bool pad = p.StartsWith("<Gamepad>");
                 if (pad != UsingGamepad) continue;
                 if (pad) return PadName(p);
-                return InputControlPath.ToHumanReadableString(p, InputControlPath.HumanReadableStringOptions.OmitDevice).Replace("Left Button", "Left mouse").Replace("Left Shift", "Shift");
+                return InputControlPath.ToHumanReadableString(p, InputControlPath.HumanReadableStringOptions.OmitDevice).Replace("Left Button", "Left mouse").Replace("Right Button", "Right mouse").Replace("Left Shift", "Shift");
             }
             return "";
         }
@@ -189,6 +208,9 @@ namespace AscendantDao.Game
                 case "leftStickPress": return "LS";
                 case "rightStickPress": return "RS";
                 case "dpad/up": return "D-pad up";
+                case "dpad/left": return "D-pad left";
+                case "dpad/right": return "D-pad right";
+                case "dpad/down": return "D-pad down";
                 default: return p;
             }
         }
