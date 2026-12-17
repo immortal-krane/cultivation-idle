@@ -174,6 +174,7 @@ namespace AscendantDao.Game
             Hud = gameObject.AddComponent<Hud>();
             Hud.Build();
             if (Engine != null) { Cultivation = new Cultivation(Hud, Engine, roll => Session.Account.KeepBirth(Session.Slot, roll), Born); acts = gameObject.AddComponent<Acts>(); acts.keeper = this; }
+            gameObject.AddComponent<MapScreen>().keeper = this;
             if (Told != null) Hud.Toast(Told, 12f);
             Card();
         }
@@ -195,7 +196,7 @@ namespace AscendantDao.Game
             nextLook = Time.unscaledTime + 0.5f;
             if (!rig.Holding && !Ferry.Sailing && body.enabled && body.isGrounded && !rig.walker.Flying)
             {
-                firm = rig.walker.transform.position; firmFacing = rig.walker.transform.eulerAngles.y;
+                firm = rig.walker.transform.position; firmFacing = rig.walker.transform.eulerAngles.y; firmIn = regionId;
                 var under = Underground.Now; if (under != null) { firm = under.Mouth; firmFacing = under.MouthFacing; } // the rock may not be in when the save opens
                 if (!standing) { standing = true; saved = firm; nextSave = Time.unscaledTime + every; }
                 bool anew = false;
@@ -222,6 +223,12 @@ namespace AscendantDao.Game
             return x * x + z * z < p.reach * p.reach && Mathf.Abs(at.y - p.centre.y) < Mathf.Max(14f, p.reach * 0.3f);
         }
 
+        // ---- For the map (MapScreen.cs).
+        public bool Found(NamedPlace p) { return found.Contains(Known(p)); }
+        public NamedPlace Spot(string region, string id) { foreach (var p in places) if (p.id == id && p.region == region) return p; return null; }
+        /// <summary>The names and locks the website and this game share.</summary>
+        public Content Shared { get { return content; } }
+
         /// <summary>The smallest named place they are in, or null on the open road.</summary>
         NamedPlace In(Vector3 at)
         {
@@ -233,7 +240,7 @@ namespace AscendantDao.Game
         NamedPlace Nearest(Vector3 at)
         {
             NamedPlace best = null; float d = float.MaxValue;
-            var here = regionId;
+            var here = firmIn ?? regionId;
             foreach (var p in places) if (p.region == here) { float e = (p.at - at).sqrMagnitude; if (e < d) { d = e; best = p; } }
             return best;
         }
@@ -243,6 +250,8 @@ namespace AscendantDao.Game
 
         /// <summary>The engine is running their life.</summary>
         public bool Living { get { return Engine != null && Engine.State == EngineState.Ready && !making; } }
+
+        string firmIn; // the land they last stood firmly in
 
         static double Round(double v) { return Math.Round(v * 100) / 100; }
 
@@ -261,7 +270,7 @@ namespace AscendantDao.Game
             saved = firm; nextSave = Time.unscaledTime + every;
             return Session.LeaveAt(new SteamPlace
             {
-                RegionId = regionId,
+                RegionId = firmIn ?? regionId,
                 Spot = near != null ? near.id : Arrival,
                 X = Round(-firm.x), Y = Round(firm.y), Z = Round(firm.z),
                 Facing = Round(firmFacing),

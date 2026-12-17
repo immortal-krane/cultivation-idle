@@ -84,6 +84,19 @@ namespace AscendantDao.Game
         public void Heat(string mode) { if (places) Ask(() => api.InvokeMethod("heat", mode)); }
         void Beside() { var b = by; place = places && b != null ? JsonValue.Parse(Text("place", b[0], b[1], b[2])) : null; }
 
+        // ---- The map (travel.ts, MapScreen.cs).
+
+        volatile bool maps; volatile JsonValue landPage; volatile string travelled;
+        /// <summary>This engine can tell of a land and take them there. One packed before the map cannot.</summary>
+        public bool Maps { get { return maps; } }
+        /// <summary>What was last told of a land (engine.ts, region). Its "id" says which: it may still be the one before.</summary>
+        public JsonValue LandPage { get { return landPage; } }
+        public void AskLand(string id) { if (maps) Ask(() => { var s = Text("region", id); landPage = s.Length > 0 ? JsonValue.Parse(s) : null; }); }
+        /// <summary>Go there, by the road or by the array. What came of it is left for <see cref="TakeTravelled"/>.</summary>
+        public void Travel(string id, bool road) { travelled = null; if (maps) Ask(() => { var why = Text(road ? "road" : "array", id); view = JsonValue.Parse(Text("view")); travelled = why; }); }
+        /// <summary>Why they could not go, empty when they did; null until it is known. Once.</summary>
+        public string TakeTravelled() { var t = travelled; if (t != null) travelled = null; return t; }
+
         /// <summary>Where V8's own library lies: beside the plugins in the editor, in the data folder once built. Main thread.</summary>
         public static void FindV8()
         {
@@ -123,6 +136,7 @@ namespace AscendantDao.Game
             try
             {
                 v8 = Load(script, out api);
+                maps = !(api.GetProperty("region") is Undefined); if (!maps) Debug.LogWarning("[Engine] this engine does not know the map: run H/map/applymapengine.py, then node unity/tools/sync-shared.mjs");
                 places = !(api.GetProperty("place") is Undefined);
                 if (!places) Debug.LogWarning("[Engine] this engine does not know the places of the world: run H/acts/applyengine.py, then node unity/tools/sync-shared.mjs");
                 if (data != null)

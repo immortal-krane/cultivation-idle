@@ -55,7 +55,12 @@ namespace AscendantDao.Game
         static int lastIn;
 
         void OnEnable() { All.Add(this); }
-        void OnDisable() { All.Remove(this); if (family != null) family.Gone(); }
+        void OnDisable()
+        {
+            All.Remove(this); if (family != null) family.Gone();
+            if (Occupied && hills > 0f && rig != null && rig.walker != null) { var body = rig.walker.GetComponent<CharacterController>(); if (body != null) body.slopeLimit = hills; }
+            Occupied = false;
+        }
 
         void Awake()
         {

@@ -50,6 +50,7 @@ namespace AscendantDao.Game
             hud.Button(m, "Invert look up and down: " + (Settings.InvertY ? "on" : "off"), () => { Settings.InvertY = !Settings.InvertY; cam.invertY = Settings.InvertY; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
             hud.Button(m, "Calm camera in flight: " + (Settings.CalmCamera ? "on" : "off"), () => { Settings.CalmCamera = !Settings.CalmCamera; cam.calm = Settings.CalmCamera; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
             hud.Button(m, "Work at places: " + (Settings.WorkByItself ? "by itself" : "by hand"), () => { Settings.WorkByItself = !Settings.WorkByItself; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
+            hud.Button(m, "Compass in the corner: " + (Settings.Compass ? "on" : "off"), () => { Settings.Compass = !Settings.Compass; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
             hud.Slider(m, "Music volume", 0, 1, Settings.Music, v => Settings.Music = v);
             hud.Slider(m, "Effects volume", 0, 1, Settings.Effects, v => { Settings.Effects = v; AudioListener.volume = v; });
             hud.Button(m, Settings.Fullscreen ? "Window: fullscreen (switch to windowed)" : "Window: windowed (switch to fullscreen)", () => { Settings.Fullscreen = !Settings.Fullscreen; Settings.ApplyWindow(); hud.Close(); SettingsMenu(hud, controls, cam, leave); });

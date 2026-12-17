@@ -13,7 +13,7 @@ using UnityEngine.UI;
 
 namespace AscendantDao.Game
 {
-    public sealed class Hud : MonoBehaviour
+    public sealed partial class Hud : MonoBehaviour
     {
         Font font;
         Canvas canvas;
@@ -81,7 +81,7 @@ namespace AscendantDao.Game
             if (help == null || controls == null) return;
             var c = controls;
             if (flying) { help.text = "Space up   C down   " + c.Label(c.Run) + " faster   " + c.Label(c.Fly) + " land"; return; }
-            help.text = (menu ? c.Label(c.IdleMenu) + " cultivation   " : "") + c.Label(c.Interact) + " ride   " + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run   " + c.Label(c.Settings) + " settings" + (Controls.UsingGamepad ? "" : "   " + c.Label(c.Fly) + " fly");
+            help.text = (menu ? c.Label(c.IdleMenu) + " cultivation   " : "") + c.Label(c.Interact) + " ride   " + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run   " + c.Label(c.Map) + " map   " + c.Label(c.Settings) + " settings" + (Controls.UsingGamepad ? "" : "   " + c.Label(c.Fly) + " fly");
         }
 
         public void SetCard(string title, string lines, string sync) { cardTitle.text = title; cardLines.text = lines; syncLine.text = sync; }
@@ -123,7 +123,8 @@ namespace AscendantDao.Game
         {
             if (toast != null && toast.gameObject.activeSelf && Time.unscaledTime > toastUntil) toast.gameObject.SetActive(false);
             if (controls == null) return;
-            if (controls.Back.WasPressedThisFrame() && MenuOpen && !mustAnswer) Close();
+            if (controls.Back.WasPressedThisFrame() && MenuOpen && !mustAnswer && !Inside()) Close();
+            if (WholeOpen) return; // it has keys of its own (Hud.Map.cs)
             if (MenuOpen) { ByLines(open.Peek().transform); Fit((RectTransform)open.Peek().transform); }
             // Keep keyboard and controller focus inside the open menu.
             if (MenuOpen && EventSystem.current != null && (EventSystem.current.currentSelectedGameObject == null || !EventSystem.current.currentSelectedGameObject.activeInHierarchy))
@@ -155,7 +156,7 @@ namespace AscendantDao.Game
         public void Close()
         {
             if (!MenuOpen) return;
-            Destroy(open.Pop());
+            var top = open.Pop(); Gone(top); Destroy(top);
             if (MenuOpen) return;
             controls.MenuOpen(false);
             if (onMenu != null) onMenu(false);

@@ -207,7 +207,7 @@ namespace AscendantDao.EditorTools
             cam.farClipPlane = 8000f;
             var rig = Cultivator(root, cam, lands[0].arrival, lands[0].arrivalFacing, true);
             rig.streamer = streamer; light.focus = cam.transform;
-            Keeper(rig, clock, lands.SelectMany(l => l.places).ToList());
+            Keeper(rig, clock, Worth(lands)); PutMap(lands);
             PutWeather(root, light, rig, lands);
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(main, WorldScene);

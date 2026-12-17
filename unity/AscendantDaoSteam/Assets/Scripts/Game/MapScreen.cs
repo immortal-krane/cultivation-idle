@@ -1,0 +1,478 @@
+// The map of the Mortal World, and going somewhere by it.
+//
+// The sheet itself (land, water, roads) is one picture worked out by a shader from three small textures; over it lie the marks
+// and names MapPlan.cs finds room for. Closed, it holds nothing but a key to wait for. Open, the world behind is not drawn,
+// and the map is laid out again only when the view has moved.
+//
+// What may be travelled to is the website's rule, asked of its engine (src/steam/travel.ts): the array and the road, with its
+// prices and locks. Within the land they stand in, and the land their save counts them in, a place they have found can be gone
+// back to freely. Nothing here knows a rule of the game.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using AscendantDao.Crossplay;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace AscendantDao.Game
+{
+    [DefaultExecutionOrder(-40)] // after Rig, before the menus look at the same keys
+    public sealed class MapScreen : MonoBehaviour
+    {
+        const float Nearest = 1.1f, Open0 = 4.2f, Fade = 0.5f;
+
+        public SaveKeeper keeper;
+        public Compass compass;
+        /// <summary>On the way somewhere behind the curtain.</summary>
+        public static bool Carried { get; private set; }
+
+        Rig rig; Hud hud;
+        InputActionMap keys; InputAction pan, zoom, wheel, next, before, me, go, second, mark, press;
+
+        // Only while it is open.
+        ResourceRequest coming; MapSheet sheet; Material paint; RectTransform root; CanvasGroup group; Transform layer;
+        readonly MapPlan plan = new MapPlan(); readonly Dictionary<MapMark, View> views = new Dictionary<MapMark, View>(); Text[] names, unders;
+        RectTransform arrow, middle, round; Text heading, foot; Camera eye; int eyeMask; bool blind;
+        float want = Open0, aimX, aimY, glideE, glideN, shownAt, nextYou, cardAt; bool gliding, dirty, byKeys, dragging, pads; float dragged; Vector2 dragFrom;
+        MapMark chosen; int land = -1; Transform card; string cardSays; Action first, other, third; float nextAsk;
+        MapMark[] order; int step = -1; string here, counts, roadTo; float youE, youN, youTurn; int realm;
+        // For the whole visit.
+        float kept = Open0; string lastHere; float nextWatch; bool busy;
+
+        sealed class View { public Image sign; public Text name; }
+
+        /// <summary>Where they stand, as the map sees it: underground, the mouth they went in by.</summary>
+        public static Vector3 Standing(Rig rig) { return Underground.Now != null ? Underground.Now.Mouth : rig.walker.transform.position; }
+
+        static string S(JsonValue v, string key) { return v?[key]?.AsString() ?? ""; }
+        static bool B(JsonValue v, string key) { var x = v?[key]; return x != null && x.Kind == JsonKind.Bool && x.Bool; }
+
+        void Start()
+        {
+            rig = keeper.rig; Carried = false;
+            compass = gameObject.AddComponent<Compass>(); compass.keeper = keeper;
+            // The region the save was opened with: if a road ended while they were away, they are carried to its end.
+            lastHere = keeper.Session != null && keeper.Session.Data != null ? S(keeper.Session.Data["map"], "regionId") : null; if (lastHere == "") lastHere = null;
+            keys = new InputActionMap("Map of the world");
+            pan = keys.AddAction("Pan", InputActionType.Value);
+            pan.AddCompositeBinding("2DVector").With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s").With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
+            pan.AddCompositeBinding("2DVector").With("Up", "<Keyboard>/upArrow").With("Down", "<Keyboard>/downArrow").With("Left", "<Keyboard>/leftArrow").With("Right", "<Keyboard>/rightArrow");
+            pan.AddBinding("<Gamepad>/leftStick"); pan.AddBinding("<Gamepad>/rightStick");
+            zoom = keys.AddAction("Zoom", InputActionType.Value);
+            zoom.AddCompositeBinding("1DAxis").With("Positive", "<Keyboard>/equals").With("Negative", "<Keyboard>/minus");
+            zoom.AddCompositeBinding("1DAxis").With("Positive", "<Keyboard>/numpadPlus").With("Negative", "<Keyboard>/numpadMinus");
+            zoom.AddCompositeBinding("1DAxis").With("Positive", "<Gamepad>/rightTrigger").With("Negative", "<Gamepad>/leftTrigger");
+            wheel = keys.AddAction("Wheel", InputActionType.Value, "<Mouse>/scroll/y");
+            next = Key("Next", "<Keyboard>/e", "<Gamepad>/rightShoulder"); before = Key("Before", "<Keyboard>/q", "<Gamepad>/leftShoulder");
+            me = Key("Me", "<Keyboard>/c", "<Gamepad>/buttonNorth"); go = Key("Go", "<Keyboard>/enter", "<Gamepad>/buttonSouth"); go.AddBinding("<Keyboard>/numpadEnter");
+            second = Key("Second", "<Keyboard>/r", "<Gamepad>/buttonWest"); mark = Key("Mark", "<Keyboard>/f", "<Gamepad>/rightStickPress");
+            press = keys.AddAction("Press", InputActionType.Button, "<Mouse>/leftButton");
+        }
+
+        InputAction Key(string name, string key, string pad) { var a = keys.AddAction(name, InputActionType.Button); a.AddBinding(key); a.AddBinding(pad); return a; }
+
+        void OnDestroy() { if (root != null || blind) Shut(); if (keys != null) keys.Dispose(); }
+
+        // ------------------------------------------------------------ open and close
+
+        /// <summary>The map is up and drawn.</summary>
+        public bool Showing { get { return root != null && sheet != null && !Carried; } }
+
+        /// <summary>Nothing has hold of them: a cave's dark, a boat, a blow being struck.</summary>
+        bool Idle { get { return !hud.MenuOpen && !rig.Holding && !Ferry.Sailing && !rig.walker.frozen && !Carried && !busy; } }
+
+        void Update()
+        {
+            hud = keeper.Hud; if (hud == null || hud.controls == null) return;
+            if (root == null)
+            {
+                if (blind || sheet != null || coming != null) Shut(); // closed by Back, or by something that closes every menu
+                Watch();
+                if (hud.controls.Map.WasPressedThisFrame() && Idle && rig.walker.enabled) Open();
+                return;
+            }
+            if (!hud.WholeOpen) return; // something lies over it
+            if (hud.controls.Map.WasPressedThisFrame()) { hud.Close(); return; }
+            if (sheet == null) { Arrived(); return; }
+            if (group.alpha < 1f) { group.alpha = Mathf.Clamp01((Time.unscaledTime - shownAt) / 0.12f); if (group.alpha >= 1f) Blind(true); }
+            if (busy || Carried) return;
+            Steer(); Press(); Look();
+            if (dirty) Draw();
+        }
+
+        public void Open()
+        {
+            root = hud.OpenWhole("Map", Back); group = root.GetComponent<CanvasGroup>(); group.alpha = 0f; shownAt = Time.unscaledTime;
+            coming = Resources.LoadAsync<MapSheet>(MapSheet.Path); keys.Enable();
+        }
+
+        /// <summary>Back closes the card first.</summary>
+        bool Back() { if (card == null) return false; Choose(null, -1); return true; }
+
+        /// <summary>The world is not drawn behind a sheet that covers it.</summary>
+        void Blind(bool on)
+        {
+            if (on == blind) return; blind = on;
+            if (eye == null) eye = rig.walker.cam != null ? rig.walker.cam.GetComponentInChildren<Camera>() : Camera.main; if (eye == null) return;
+            if (on) { eyeMask = eye.cullingMask; eye.cullingMask = 0; } else eye.cullingMask = eyeMask;
+        }
+
+        void Shut()
+        {
+            Blind(false); keys.Disable(); kept = want; root = null; card = null; chosen = null; land = -1; views.Clear(); names = unders = null; order = null; first = other = third = null; cardSays = null; dragging = gliding = false;
+            if (paint != null) { Destroy(paint); paint = null; }
+            if (sheet == null && coming != null && coming.isDone) sheet = coming.asset as MapSheet;
+            if (sheet != null) { Resources.UnloadAsset(sheet.lines); Resources.UnloadAsset(sheet.ground); Resources.UnloadAsset(sheet.lands); Resources.UnloadAsset(sheet); sheet = null; }
+            else if (coming != null && !coming.isDone) return; // let go when it has come
+            coming = null;
+        }
+
+        void Arrived()
+        {
+            if (coming == null || !coming.isDone) return;
+            sheet = coming.asset as MapSheet; coming = null;
+            if (sheet == null) { Debug.LogWarning("[Map] there is no map in this build: join the built regions again (BuildWorld)"); hud.Close(); hud.Toast("There is no map in this build."); return; }
+            Build();
+        }
+
+        void Build()
+        {
+            paint = new Material(sheet.shader) { hideFlags = HideFlags.HideAndDontSave };
+            paint.SetTexture("_Lines", sheet.lines); paint.SetTexture("_Ground", sheet.ground); paint.SetTexture("_Lands", sheet.lands);
+            paint.SetVector("_World", new Vector4(sheet.world.x, sheet.world.y, 1f / sheet.world.z, 1f / sheet.world.w));
+            var faint = new float[16]; for (int i = 0; i < faint.Length; i++) faint[i] = i < sheet.names.Length && sheet.names[i].built ? 0f : 1f; paint.SetFloatArray("_Faint", faint);
+            var pic = Piece("Land", root, null, 0); pic.material = paint; Fill(pic.rectTransform);
+            // The marks are many and small: a canvas of their own, so the words of the card are not laid out again with them.
+            var l = new GameObject("Marks", typeof(RectTransform), typeof(Canvas)); l.transform.SetParent(root, false); layer = l.transform; Fill((RectTransform)layer);
+            round = Piece("Chosen", layer, MapInk.Ring, 44).rectTransform; arrow = Piece("You", layer, MapInk.Arrow, 46).rectTransform;
+            middle = Piece("Middle", layer, MapInk.Ring, 26).rectTransform; middle.GetComponent<Image>().color = new Color(1, 1, 1, 0.8f);
+            names = new Text[sheet.names.Length]; unders = new Text[sheet.names.Length];
+            heading = hud.Written(root, 30, Paper.Ink, FontStyle.Bold, TextAnchor.UpperLeft); Corner(heading.rectTransform, new Vector2(0, 1), new Vector2(40, -32));
+            foot = hud.Written(root, 18, Paper.Ink, FontStyle.Normal, TextAnchor.LowerLeft); Corner(foot.rectTransform, Vector2.zero, new Vector2(40, 26));
+            Know(); You(); want = kept; plan.scale = want; plan.east = youE; plan.north = youN; aimX = aimY = 0f; byKeys = pads = Controls.UsingGamepad; Foot(); step = -1; dirty = true;
+        }
+
+        static Image Piece(string name, Transform on, Sprite s, float size)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image)); go.transform.SetParent(on, false); var i = go.GetComponent<Image>(); i.sprite = s; i.raycastTarget = false; i.rectTransform.sizeDelta = Vector2.one * size; return i;
+        }
+        static void Fill(RectTransform r) { r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; }
+        static void Corner(RectTransform r, Vector2 at, Vector2 off) { r.anchorMin = r.anchorMax = r.pivot = at; r.anchoredPosition = off; r.sizeDelta = new Vector2(900, 60); }
+
+        // ------------------------------------------------------------ what they know
+
+        /// <summary>The save's own word on where they are and how far up they have come; without an engine, the save as it was opened.</summary>
+        void Place()
+        {
+            here = TileStreamer.HereId; var v = keeper.Living ? keeper.Engine.View : null; var m = v != null ? v["map"] : null;
+            if (m != null && m.IsObject) { realm = (int)m["realm"].Number; counts = S(m, "here"); roadTo = S(m, "to"); }
+            else { realm = keeper.Session != null && keeper.Session.Hero != null ? (int)keeper.Session.Hero.Realm : 0; counts = here; roadTo = ""; }
+        }
+
+        /// <summary>What opens a land, or null when it is open to them.</summary>
+        string Lock(string region)
+        {
+            double req; if (keeper.Shared == null || !keeper.Shared.RealmReq.TryGetValue(region, out req) || realm >= req) return null;
+            var all = keeper.Shared.RealmNames; return "Opens at " + (req < all.Count ? all[(int)req] : "a higher realm");
+        }
+
+        /// <summary>Found: they have stood there. Heard of: every land's town, and the open places of a land they have set foot in.</summary>
+        void Know()
+        {
+            Place(); var trodden = new HashSet<string> { here, counts };
+            foreach (var p in keeper.places) if (keeper.Found(p)) trodden.Add(p.region);
+            var list = new List<MapMark>();
+            foreach (var m in sheet.marks)
+            {
+                var p = keeper.Spot(m.region, m.id); bool found = p != null && keeper.Found(p);
+                m.state = found ? MarkState.Found : m.secret ? MarkState.Unknown : m.kind == MarkKind.Town || trodden.Contains(m.region) ? MarkState.Heard : MarkState.Unknown;
+                m.chosen = false; m.wide = m.title.Length * 10.5f; // until it is written
+                if (m.state != MarkState.Unknown && p != null) list.Add(m);
+            }
+            var at = Standing(rig); float e = -at.x, n = -at.z; order = list.ToArray(); Array.Sort(order, (a, b) => Far(a, e, n).CompareTo(Far(b, e, n)));
+            foreach (var l in sheet.names) { l.under = l.built ? Lock(l.id) : null; l.wide = l.name.Length * 15.5f; }
+        }
+
+        static float Far(MapMark m, float e, float n) { return (m.east - e) * (m.east - e) + (m.north - n) * (m.north - n); }
+
+        void You()
+        {
+            var p = Standing(rig); youE = -p.x; youN = -p.z; youTurn = rig.walker.transform.eulerAngles.y + 180f; // Unity's z runs south here
+            Place(); MapLand l = Array.Find(sheet.names, q => q.id == here), c = Array.Find(sheet.names, q => q.id == counts);
+            var say = (l != null ? l.name : "The Mortal World");
+            if (roadTo != "") { var m = keeper.Engine.View["map"]; say += "\n<size=20>On the road to " + S(m, "toName") + ": " + S(m, "left") + " left</size>"; }
+            else if (counts != here && c != null) say += "\n<size=20>You walked here. Your cultivation still counts you in " + c.name + ".</size>";
+            if (heading.text != say) heading.text = say;
+        }
+
+        void Foot()
+        {
+            var c = hud.controls; pads = Controls.UsingGamepad;
+            foot.text = (pads ? "Left stick  move     RT, LT  closer, further     " + c.Label(go) + "  choose     " + c.Label(before) + ", " + c.Label(next) + "  the next place     " + c.Label(me) + "  where you are     " + c.Label(c.Back) + "  close"
+                : "Drag or WASD  move     Wheel or + -  closer, further     Click or Enter  choose     Q, E  the next place     C  where you are     " + c.Label(c.Map) + "  close")
+                + "\nFull marks are places you have found, hollow ones places you have heard of. Pale lands are not in this version yet.";
+        }
+
+        // ------------------------------------------------------------ the keys, the stick and the mouse
+
+        float Furthest { get { var z = hud.Size; return Mathf.Max(sheet.world.z / z.x, sheet.world.w / z.y) * 1.14f; } } // room above and below for the words
+
+        void Steer()
+        {
+            // Nothing on this screen is walked to by the arrows, so nothing may hold the focus and answer Enter as well.
+            if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject != null) EventSystem.current.SetSelectedGameObject(null);
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f); var z = hud.Size; if (plan.width != z.x || plan.height != z.y) { plan.width = z.x; plan.height = z.y; dirty = true; }
+            var by = pan.ReadValue<Vector2>();
+            if (by.sqrMagnitude > 0.02f) { byKeys = true; gliding = false; aimX = aimY = 0f; plan.east += by.x * plan.scale * 900f * dt; plan.north += by.y * plan.scale * 900f * dt; dirty = true; }
+            float turn = wheel.ReadValue<float>(), hold = zoom.ReadValue<float>();
+            if (turn != 0f && !Over()) { Aim(); want *= Mathf.Pow(0.82f, Mathf.Clamp(Mathf.Abs(turn) > 20f ? turn / 120f : turn, -3f, 3f)); byKeys = false; gliding = false; }
+            if (Mathf.Abs(hold) > 0.1f) { aimX = aimY = 0f; want *= Mathf.Pow(0.25f, hold * dt); byKeys = true; }
+            want = Mathf.Clamp(want, Nearest, Furthest);
+            if (Mathf.Abs(plan.scale - want) > want * 0.001f)
+            {
+                // What is under the pointer stays under it.
+                float e = plan.East(aimX), n = plan.North(aimY); plan.scale = Mathf.Lerp(plan.scale, want, 1 - Mathf.Exp(-14f * dt)); if (Mathf.Abs(plan.scale - want) < want * 0.002f) plan.scale = want;
+                if (!gliding) { plan.east = e - aimX * plan.scale; plan.north = n - aimY * plan.scale; }
+                dirty = true;
+            }
+            if (gliding)
+            {
+                float k = 1 - Mathf.Exp(-9f * dt); plan.east = Mathf.Lerp(plan.east, glideE, k); plan.north = Mathf.Lerp(plan.north, glideN, k); dirty = true;
+                if (Mathf.Abs(plan.east - glideE) + Mathf.Abs(plan.north - glideN) < plan.scale * 0.5f) gliding = false;
+            }
+            if (dirty) { plan.east = Mathf.Clamp(plan.east, sheet.world.x, sheet.world.x + sheet.world.z); plan.north = Mathf.Clamp(plan.north, sheet.world.y, sheet.world.y + sheet.world.w); }
+        }
+
+        Vector2 Pointer() { var m = Mouse.current; if (m == null) return Vector2.zero; var p = m.position.ReadValue(); return new Vector2(p.x - Screen.width * 0.5f, p.y - Screen.height * 0.5f) / hud.Dots; }
+        void Aim() { var p = Pointer(); aimX = p.x; aimY = p.y; }
+        static bool Over() { return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(); }
+
+        void Press()
+        {
+            if (press.WasPressedThisFrame() && !Over()) { dragging = true; dragged = 0f; dragFrom = Pointer(); gliding = false; }
+            if (dragging)
+            {
+                var p = Pointer(); var d = p - dragFrom; dragFrom = p; dragged += d.magnitude;
+                if (dragged > 5f && d != Vector2.zero) { plan.east -= d.x * plan.scale; plan.north -= d.y * plan.scale; byKeys = false; dirty = true; }
+                if (!press.IsPressed()) { dragging = false; if (dragged <= 5f) { byKeys = false; Pick(p.x, p.y); } }
+            }
+            if (me.WasPressedThisFrame()) { Glide(youE, youN); Choose(null, -1); byKeys = true; }
+            int way = next.WasPressedThisFrame() ? 1 : before.WasPressedThisFrame() ? -1 : 0;
+            if (way != 0 && order.Length > 0)
+            {
+                step = step < 0 ? (way > 0 ? 0 : order.Length - 1) : (step + way + order.Length) % order.Length; To(order[step]);
+            }
+            // With the keys the middle of the screen is the pointer: moved off what was chosen, the card goes.
+            if (byKeys && !gliding && card != null && (chosen != null ? Mathf.Abs(plan.X(chosen.east)) + Mathf.Abs(plan.Y(chosen.north)) > 70f : sheet.LandAt(plan.east, plan.north) != land)) Choose(null, -1);
+            if (go.WasPressedThisFrame()) { if (card == null || byKeys && chosen == null && plan.At(sheet.marks, 0f, 0f, 26f) != null) Pick(0f, 0f); else if (Time.unscaledTime > cardAt + 0.2f && first != null) first(); }
+            else if (second.WasPressedThisFrame() && other != null) other();
+            else if (mark.WasPressedThisFrame() && third != null) third();
+        }
+
+        /// <summary>Over to a place, as the keys go, and its card.</summary>
+        public void To(MapMark m)
+        {
+            byKeys = true; want = Mathf.Min(want, m.kind == MarkKind.Town || m.kind == MarkKind.Village ? 4.2f : 2.2f); Glide(m.east, m.north); Choose(m, -1);
+        }
+
+        void Glide(float e, float n) { glideE = e; glideN = n; gliding = true; dirty = true; }
+
+        void Pick(float x, float y)
+        {
+            var m = plan.At(sheet.marks, x, y, 26f); if (m != null) { Choose(m, -1); return; }
+            int l = sheet.LandAt(plan.East(x), plan.North(y)); Choose(null, l == land && chosen == null ? -1 : l); // the same land again puts its card away
+        }
+
+        /// <summary>A place, or a land, or neither.</summary>
+        public void Choose(MapMark m, int l)
+        {
+            if (chosen != null) chosen.chosen = false; chosen = m; if (m != null) { m.chosen = true; l = Array.FindIndex(sheet.names, q => q.id == m.region); }
+            land = l; paint.SetFloat("_Chosen", m == null ? l : -1f); dirty = true; cardSays = null; cardAt = Time.unscaledTime; nextAsk = Time.unscaledTime + 3f;
+            if (l >= 0 && keeper.Living) keeper.Engine.AskLand(sheet.names[l].id);
+            Card();
+        }
+
+        /// <summary>The slow things: where they stand, a land's page come from the engine, the device in hand.</summary>
+        void Look()
+        {
+            if (pads != Controls.UsingGamepad) { Foot(); cardSays = null; }
+            if (Time.unscaledTime >= nextYou) { nextYou = Time.unscaledTime + 0.5f; float e = youE, n = youN, t = youTurn; You(); if (e != youE || n != youN || t != youTurn) dirty = true; }
+            if (land < 0) return;
+            if (keeper.Living && Time.unscaledTime > nextAsk) { nextAsk = Time.unscaledTime + 3f; keeper.Engine.AskLand(sheet.names[land].id); } // stones come and go while one looks
+            Card();
+        }
+
+        // ------------------------------------------------------------ drawing
+
+        void Draw()
+        {
+            dirty = false; float dots = plan.scale / hud.Dots;
+            paint.SetVector("_View", new Vector4(plan.east, plan.north, plan.width * 0.5f * plan.scale, plan.height * 0.5f * plan.scale)); paint.SetFloat("_Scale", dots);
+            float x = plan.X(youE), y = plan.Y(youN); plan.Lay(sheet.names, sheet.marks, x, y);
+            arrow.anchoredPosition = new Vector2(x, y); arrow.localEulerAngles = new Vector3(0, 0, -youTurn);
+            foreach (var m in sheet.marks)
+            {
+                View v; bool known = views.TryGetValue(m, out v);
+                if (!m.shown) { if (known && v.sign.enabled) v.sign.enabled = v.name.enabled = false; continue; }
+                if (!known)
+                {
+                    bool found = m.state == MarkState.Found; v = new View { sign = Piece(m.id, layer, MapInk.Of(m.kind, found), m.kind == MarkKind.Town ? 25 : 22), name = hud.Written(layer, 21, found ? Paper.Ink : Paper.Faded, FontStyle.Normal, TextAnchor.MiddleCenter) };
+                    v.name.text = m.title; m.wide = v.name.preferredWidth; v.name.rectTransform.sizeDelta = new Vector2(m.wide, MapPlan.NameTall); views[m] = v; dirty = true; // its true width is known now: laid out once more
+                }
+                v.sign.enabled = true; v.sign.rectTransform.anchoredPosition = new Vector2(m.x, m.y); v.name.enabled = m.named;
+                if (m.named) { var r = v.name.rectTransform; r.pivot = new Vector2(m.align < 0 ? 0f : m.align > 0 ? 1f : 0.5f, 0.5f); r.anchoredPosition = new Vector2(m.nameX, m.nameY); }
+            }
+            for (int i = 0; i < names.Length; i++)
+            {
+                var l = sheet.names[i];
+                if (names[i] == null)
+                {
+                    if (!l.shown) continue;
+                    names[i] = hud.Written(layer, 30, Paper.Ink, FontStyle.Normal, TextAnchor.MiddleCenter); names[i].text = l.name; names[i].rectTransform.sizeDelta = new Vector2(400, MapPlan.LandTall); l.wide = names[i].preferredWidth; dirty = true;
+                    if (l.under != null) { unders[i] = hud.Written(layer, 19, Paper.Faded, FontStyle.Italic, TextAnchor.MiddleCenter); unders[i].text = l.under; unders[i].rectTransform.sizeDelta = new Vector2(400, 26); l.wide = Mathf.Max(l.wide, unders[i].preferredWidth); }
+                }
+                names[i].enabled = l.shown; if (unders[i] != null) unders[i].enabled = l.shown; if (!l.shown) continue;
+                names[i].rectTransform.anchoredPosition = new Vector2(l.x, l.y); if (unders[i] != null) unders[i].rectTransform.anchoredPosition = new Vector2(l.x, l.y - 29f);
+            }
+            round.gameObject.SetActive(chosen != null); if (chosen != null) round.anchoredPosition = new Vector2(chosen.x, chosen.y);
+            middle.gameObject.SetActive(byKeys && chosen == null);
+        }
+
+        // ------------------------------------------------------------ the card
+
+        /// <summary>The chosen place is the one on the compass. Told by name: the marks are read afresh each time the map is opened.</summary>
+        bool Pinned { get { return chosen != null && compass.Goal != null && compass.Goal.id == chosen.id && compass.Goal.region == chosen.region; } }
+
+        static readonly string[] Kinds = { "Town", "Village", "The sect", "Of the sect", "Place", "Way underground" };
+
+        /// <summary>The card of what is chosen. Made again only when something on it would read differently.</summary>
+        void Card()
+        {
+            if (land < 0) { if (card != null) Destroy(card.gameObject); card = null; first = other = third = null; cardSays = null; return; }
+            var l = sheet.names[land]; var page = keeper.Living ? keeper.Engine.LandPage : null; if (page != null && S(page, "id") != l.id) page = null;
+            var a = page?["array"]; var r = page?["road"]; bool aloft = rig.walker.Flying;
+            var says = l.id + "|" + (chosen != null ? chosen.id : "") + "|" + here + "|" + counts + "|" + roadTo + "|" + aloft + "|" + realm + "|" + pads + "|" + Pinned + "|" + (page == null ? "" : S(a, "why") + B(a, "can") + S(a, "cost") + S(r, "why") + B(r, "can") + S(r, "time"));
+            if (says == cardSays) return;
+            cardSays = says; if (card != null) Destroy(card.gameObject); first = other = third = null;
+            card = hud.Side(root, chosen != null ? chosen.title : l.name, 520);
+            if (chosen != null) hud.Aside(card, Kinds[(int)chosen.kind] + ", " + l.name + (chosen.state == MarkState.Found ? "" : ". You have heard of it, and not been there."));
+            else if (page != null)
+            {
+                hud.Line(card, S(page, "terrain") + ". " + S(page, "weather") + ".");
+                hud.Line(card, S(page, "danger") + (S(page, "held") != "" ? ". Held by " + S(page, "held") : "") + ".");
+                hud.Aside(card, S(page, "about"));
+            }
+            Ways(l, page, a, r, aloft);
+            if (chosen != null && l.built && Settings.Compass)
+            {
+                var m = chosen; bool on = Pinned; third = () => { compass.Mark(on ? null : m); cardSays = null; };
+                Button(mark, on ? "Take it off the compass" : "Show it on the compass", third);
+            }
+        }
+
+        void Button(InputAction key, string text, Action does) { hud.Button(card, hud.controls.Label(key) + "   " + text, () => { if (!busy && !Carried) does(); }); }
+
+        void Ways(MapLand l, JsonValue page, JsonValue a, JsonValue r, bool aloft)
+        {
+            if (!l.built) { hud.Line(card, "Not in this version yet. It can be seen, but not travelled to."); return; }
+            var shut = Lock(l.id); if (shut != null) { hud.Line(card, shut + "."); return; }
+            if (aloft) { hud.Line(card, "Come down to the ground to travel."); return; }
+            if (roadTo != "") { hud.Line(card, "You are on the road, and it has to be walked to its end."); return; }
+            var town = keeper.Spot(l.id, SaveKeeper.Arrival); var spot = chosen != null ? keeper.Spot(chosen.region, chosen.id) : town; bool found = spot != null && keeper.Found(spot);
+            if (l.id == here || l.id == counts)
+            {
+                if (spot != null && l.id == here && Flat(spot.at, Standing(rig)) < Mathf.Max(30f, spot.reach * 0.5f)) { hud.Line(card, "You are here."); return; }
+                if (spot != null && (found || spot == town && l.id == counts)) { var to = spot; first = () => StartCoroutine(Carry(to, null)); Button(go, chosen != null ? "Go there" : "Go to " + town.title, first); return; }
+                hud.Line(card, "Walk there once, and you can come back to it by the map."); return;
+            }
+            if (!keeper.Living || !keeper.Engine.Maps) { hud.Line(card, "Cultivation is not running, so no way leads to another land."); return; }
+            if (page == null) { hud.Aside(card, "Asking the way…"); return; }
+            var land = found ? spot : town; var id = l.id; var name = l.name;
+            if (B(a, "can"))
+            {
+                first = () => StartCoroutine(Array_(id, land));
+                Button(go, "By the array: " + S(a, "cost") + " spirit stones", first);
+                hud.Aside(card, "At once, to " + land.title + "." + (B(a, "first") ? " Dearer the first time, while the array has yet to find the way." : ""));
+            }
+            else hud.Line(card, S(a, "why"));
+            if (B(r, "can"))
+            {
+                var told = "You set out for " + name + ": " + S(r, "time") + ", about " + S(r, "real") + ". Walk where you like until then; you circulate qi as on the road."; other = () => StartCoroutine(Road(id, told));
+                Button(second, "By road: " + S(r, "supplies") + " spirit stones", other); hud.Aside(card, S(r, "time") + ", about " + S(r, "real") + ", circulating qi as you go. It ends in " + town.title + ".");
+            }
+            else if (S(r, "way") != "") hud.Aside(card, S(r, "way"));
+            else if (S(r, "why") != S(a, "why")) hud.Aside(card, "By road: " + S(r, "why"));
+        }
+
+        static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
+
+        // ------------------------------------------------------------ for the checks (MapTour.cs)
+
+        public float Scale { get { return plan.scale; } }
+        public float East { get { return plan.east; } }
+        public float North { get { return plan.north; } }
+        public MapMark Chosen { get { return chosen; } }
+        public bool CardUp { get { return card != null; } }
+        /// <summary>The card offers a way there.</summary>
+        public bool Offers { get { return first != null; } }
+        public bool Loaded { get { return sheet != null || coming != null; } }
+        public int Shown { get { int n = 0; if (sheet != null) foreach (var m in sheet.marks) if (m.shown) n++; return n; } }
+        public MapMark Find(string region, string id) { return sheet == null ? null : Array.Find(sheet.marks, m => m.region == region && m.id == id); }
+        public string Words { get { var s = ""; if (card != null) foreach (var t in card.GetComponentsInChildren<Text>()) s += (s == "" ? "" : " / ") + t.text; return s; } }
+
+        // ------------------------------------------------------------ going
+
+        IEnumerator Ask(string region, bool road)
+        {
+            busy = true; var e = keeper.Engine; e.Travel(region, road); float late = Time.unscaledTime + 10f; refused = null;
+            while ((refused = e.TakeTravelled()) == null && e.State == EngineState.Ready && Time.unscaledTime < late) yield return null;
+            if (refused == null) refused = "The way did not open. Try again in a moment.";
+            busy = false; if (refused != "") { hud.Toast(refused); cardSays = null; if (land >= 0) e.AskLand(sheet.names[land].id); }
+        }
+        string refused;
+
+        IEnumerator Array_(string region, NamedPlace to)
+        {
+            yield return Ask(region, false); if (refused != "") yield break;
+            lastHere = region; yield return Carry(to, null);
+        }
+
+        IEnumerator Road(string region, string told)
+        {
+            yield return Ask(region, true); if (refused != "") yield break;
+            hud.CloseAll(); hud.Toast(told, 9f);
+        }
+
+        /// <summary>Behind the curtain to a place, and stood there as a save is come back to.</summary>
+        IEnumerator Carry(NamedPlace to, string said)
+        {
+            Carried = true; var w = rig.walker;
+            if (w.riding != null) w.riding.Leave();
+            w.frozen = true;
+            yield return Curtain.Draw(1f, Fade);
+            hud.CloseAll();
+            var at = new List<Rig.Footing> { new Rig.Footing { at = to.at, facing = to.facing } }; var town = keeper.Spot(to.region, SaveKeeper.Arrival); if (town != null && town != to) at.Add(new Rig.Footing { at = town.at, facing = town.facing });
+            rig.Return(at);
+            while (rig.Holding) yield return null;
+            w.frozen = false;
+            yield return null; yield return null; // the camera has come round behind them
+            yield return Curtain.Draw(0f, Fade);
+            Carried = false; hud.Toast(said ?? (rig.Landed == "at the start" ? "The way to " + to.title + " is blocked. You stand where you began." : "You arrive at " + to.title + "."));
+            yield return new WaitForSecondsRealtime(0.8f); keeper.Save(); // once they have stood there
+        }
+
+        /// <summary>A road walked by the engine ends by itself, here or while they were away: then the body follows.</summary>
+        void Watch()
+        {
+            if (Time.unscaledTime < nextWatch) return; nextWatch = Time.unscaledTime + 0.5f;
+            if (!keeper.Living || keeper.Engine.View == null || !Idle || rig.walker.Flying || !rig.walker.enabled) return;
+            var now = S(keeper.Engine.View["map"], "here"); if (now == "" || now == lastHere) return;
+            bool began = lastHere == null; lastHere = now; if (began || now == TileStreamer.HereId) return;
+            var town = keeper.Spot(now, SaveKeeper.Arrival); string name; if (keeper.Shared == null || !keeper.Shared.RegionName.TryGetValue(now, out name)) name = "a land";
+            if (town != null) StartCoroutine(Carry(town, "Your road ends in " + name + "."));
+            else hud.Toast("Your road has ended in " + name + ", which is not in this version yet. You stay here until you go on by the map.", 10f);
+        }
+    }
+}

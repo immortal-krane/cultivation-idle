@@ -7,7 +7,7 @@ namespace AscendantDao.Game
 {
     public static class Curtain
     {
-        static CanvasGroup cloth;
+        static CanvasGroup cloth; static int hand;
 
         static CanvasGroup Cloth()
         {
@@ -22,8 +22,8 @@ namespace AscendantDao.Game
 
         public static IEnumerator Draw(float to, float seconds)
         {
-            var c = Cloth();
-            while (!Mathf.Approximately(c.alpha, to)) { c.alpha = Mathf.MoveTowards(c.alpha, to, Time.unscaledDeltaTime / seconds); yield return null; }
+            var c = Cloth(); int mine = ++hand;
+            while (mine == hand && !Mathf.Approximately(c.alpha, to)) { c.alpha = Mathf.MoveTowards(c.alpha, to, Time.unscaledDeltaTime / seconds); yield return null; }
         }
     }
 }
