@@ -1,11 +1,11 @@
 {
   "land": "blackwindMarsh",
-  "town": {"name": "Reedmoor Landing", "at": [-1436, -3392], "reach": 90, "arrive": [-1412, -3350], "facing": 200},
+  "town": {"name": "Reedmoor Landing", "at": [-1436, -3392], "reach": 90, "arrive": [-1416, -3322], "facing": 160},
   "about": "Blackwind Marsh (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): black water to the sky's edge, islets of reed, and everything that matters standing on posts. Reedmoor's pavilion is out over its lagoon; the Blood Moon's halls are out among the mangroves, at the far end of a kilometre of boardwalk. Roads go dry-shod on banks; everything else goes by boat or by plank.",
   "edgeKeep": 96,
   "afoot": 1,
   "look": {
-    "grass": "6f7f45",
+    "grass": "567838",
     "earth": "4c4436",
     "rock": "59605a",
     "water": "2c4642",
@@ -31,13 +31,16 @@
     {"id": "eelmarket", "name": "Eelgrass", "kind": "riverside", "at": [-1500, -3880], "radius": 44, "height": 1.6, "ease": 18, "why": "eel smokers, on the way to the Fens"}
   ],
   "mounds": [
+    { "at": [-1190, -3450], "radius": 17, "level": 1.5, "ease": 9, "why": "firm ground where the Red Dust road turns, or a railing lies across it" },
+    { "at": [-1040, -3437], "radius": 20, "level": 1.5, "ease": 9, "why": "firm ground at the fork, so that each road has its own bridge" },
+    { "at": [-1382, -3491], "radius": 16, "level": 1.5, "ease": 9, "why": "a causeway out of Reedmoor for the Fens road" },
     {"at": [-430, -3419], "radius": 14, "level": 1.3, "ease": 9, "why": "dry ground for the lamp-lighters' rest"},
     {"at": [-2752, -3440], "radius": 30, "level": 0.95, "ease": 14, "why": "the one firm place out in the Black Water"},
     {"at": [-1010, -3566], "radius": 30, "level": 0.95, "ease": 14, "why": "the toads' own island"}
   ],
   "water": {"bank": 9, "lip": 1.6, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8},
   "rivers": {"keepOut": 0.5},
-  "marsh": {
+  "marsh": {"still": true, 
     "areas": [
       {"at": [-1800, -3480], "half": [1500, 880], "wet": 0.57, "broad": 92},
       {"at": [-560, -3400], "half": [760, 470], "wet": 0.45, "broad": 80},
@@ -88,13 +91,13 @@
     {"road": "fens", "at": [-1940, -4250], "model": "reedGate"}
   ],
   "woods": {
-    "thin": 0.1,
+    "thin": 0.05,
     "bamboo": 1,
     "mix": [
       {"kind": "willow", "share": 5, "height": [7, 12]},
       {"kind": "twisted", "share": 2, "height": [5, 9]},
       {"kind": "roundLeaf", "share": 2, "height": [6, 9]},
-      {"kind": "deadTree", "share": 0.6, "height": [5, 8]}
+      {"kind": "deadTree", "share": 2.0, "height": [5, 8]}
     ],
     "shore": [
       {"kind": "willow", "share": 8, "height": [7, 12.5]},
