@@ -3,7 +3,7 @@
 // Focus rules (the brief, part 6): opening a menu disables the World controls and selects the menu's
 // first control, so keyboard and controller land somewhere; closing it gives the World controls back
 // and locks the mouse to the camera again. Back (Esc, East button) closes the top menu. Text scales
-// with the text size setting. Colours follow the web game's dark card (ink on paper is a later pass).
+// with the text size setting. How it all looks is in Paper.cs: menus on rice paper, a wash of ink over the world.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -27,17 +27,9 @@ namespace AscendantDao.Game
         /// <summary>The open menu asks for something that cannot be left unanswered: Back does not close it.</summary>
         public bool mustAnswer;
 
-        static readonly Color Card = new Color(0.07f, 0.06f, 0.06f, 0.86f);
-        static readonly Color MenuCard = new Color(0.07f, 0.06f, 0.06f, 0.97f); // read at length, over anything
-        static readonly Color Ink = new Color(0.95f, 0.92f, 0.85f, 1f);
-        static readonly Color Muted = new Color(0.80f, 0.76f, 0.68f, 1f);
-        static readonly Color Gold = new Color(0.86f, 0.70f, 0.38f, 1f);
-        static readonly Color ButtonBg = new Color(0.20f, 0.16f, 0.13f, 0.95f);
-        static readonly Color ButtonHi = new Color(0.55f, 0.20f, 0.14f, 1f);
-
         public void Build()
         {
-            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            font = Paper.Hand;
             var go = new GameObject("Hud", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             go.transform.SetParent(transform, false);
             canvas = go.GetComponent<Canvas>();
@@ -51,23 +43,23 @@ namespace AscendantDao.Game
                 var es = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
                 es.GetComponent<InputSystemUIInputModule>().AssignDefaultActions();
             }
-            var card = Panel(go.transform, "Card", new Vector2(0, 1), new Vector2(24, -24), new Vector2(520, 200));
-            cardTitle = Label(card, "", 34, Gold, FontStyle.Bold);
-            cardLines = Label(card, "", 22, Ink);
-            syncLine = Label(card, "", 19, Muted);
-            prompt = Label(go.transform, "", 26, Ink, FontStyle.Bold, TextAnchor.MiddleCenter);
+            var card = Panel(go.transform, "Card", new Vector2(0, 1), new Vector2(2, -2), new Vector2(560, 200));
+            Paper.AsWash(card.GetComponent<Image>()); Inset(card, 40, 34);
+            cardTitle = Label(card, "", 34, Paper.Gold, FontStyle.Bold);
+            cardLines = Label(card, "", 22, Paper.Pale);
+            syncLine = Label(card, "", 19, Paper.Dim);
+            prompt = Label(go.transform, "", 26, Paper.Pale, FontStyle.Bold, TextAnchor.MiddleCenter);
             Place(prompt.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 120), new Vector2(900, 50));
             Backdrop(prompt.gameObject);
-            toast = Label(go.transform, "", 24, Ink, FontStyle.Normal, TextAnchor.MiddleCenter);
-            Place(toast.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -24), new Vector2(760, 96));
+            toast = Label(go.transform, "", 24, Paper.Pale, FontStyle.Normal, TextAnchor.MiddleCenter);
+            Place(toast.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -36), new Vector2(760, 72));
             Backdrop(toast.gameObject);
             prompt.gameObject.SetActive(false);
             toast.gameObject.SetActive(false);
-            help = Label(go.transform, "", 18, Muted, FontStyle.Normal, TextAnchor.MiddleLeft);
+            help = Label(go.transform, "", 18, Paper.Pale, FontStyle.Normal, TextAnchor.MiddleLeft);
             Place(help.rectTransform, new Vector2(0, 0), new Vector2(24, 24), new Vector2(900, 30));
             var edge = help.gameObject.AddComponent<Outline>(); // no panel behind it: readable on pale stone too
             edge.effectColor = new Color(0, 0, 0, 0.9f); edge.effectDistance = new Vector2(1.5f, -1.5f);
-            help.color = Ink;
             ApplyTextScale();
         }
 
@@ -89,7 +81,7 @@ namespace AscendantDao.Game
             if (help == null || controls == null) return;
             var c = controls;
             if (flying) { help.text = "Space up   C down   " + c.Label(c.Run) + " faster   " + c.Label(c.Fly) + " land"; return; }
-            help.text = (menu ? c.Label(c.IdleMenu) + " cultivation   " : "") + c.Label(c.Interact) + " ride   " + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run" + (Controls.UsingGamepad ? "" : "   " + c.Label(c.Fly) + " fly");
+            help.text = (menu ? c.Label(c.IdleMenu) + " cultivation   " : "") + c.Label(c.Interact) + " ride   " + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run   " + c.Label(c.Settings) + " settings" + (Controls.UsingGamepad ? "" : "   " + c.Label(c.Fly) + " fly");
         }
 
         public void SetCard(string title, string lines, string sync) { cardTitle.text = title; cardLines.text = lines; syncLine.text = sync; }
@@ -129,9 +121,9 @@ namespace AscendantDao.Game
         {
             var panel = Panel(canvas.transform, title, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(wide, 0));
             panel.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 0.5f);
-            panel.GetComponent<Image>().color = MenuCard;
-            Label(panel, title, 32, Gold, FontStyle.Bold);
-            if (note != null) Label(panel, note, 21, Muted);
+            Paper.AsSheet(panel.GetComponent<Image>()); Inset(panel, 48, 40);
+            Label(panel, title, 36, Paper.Cinnabar, FontStyle.Bold);
+            if (note != null) Label(panel, note, 21, Paper.Faded, FontStyle.Italic);
             open.Push(panel.gameObject);
             prompt.gameObject.SetActive(false);
             controls.MenuOpen(true);
@@ -213,25 +205,23 @@ namespace AscendantDao.Game
 
         public void CloseAll() { while (MenuOpen) Close(); }
 
-        public Text Line(Transform panel, string text, Color? colour = null) { return Label(panel, text, 22, colour ?? Ink); }
+        public Text Line(Transform panel, string text, Color? colour = null) { return Label(panel, text, 22, colour ?? Paper.Ink); }
+
+        /// <summary>What a button above it does, or why not: fainter than the rest.</summary>
+        public Text Aside(Transform panel, string text) { return Label(panel, text, 20, Paper.Faded); }
 
         public Button Button(Transform panel, string text, Action onClick)
         {
-            var go = new GameObject(text, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
+            var go = new GameObject(text, typeof(RectTransform), typeof(Image), typeof(PaperButton), typeof(LayoutElement));
             go.transform.SetParent(panel, false);
             go.GetComponent<LayoutElement>().preferredHeight = 54;
-            // White, so the colours below are the colours seen: they are multiplied by the picture's own.
-            go.GetComponent<Image>().color = Color.white;
+            Paper.AsPlate(go.GetComponent<Image>()); // white, so the colours below are the colours seen
             var b = go.GetComponent<Button>();
             var colours = b.colors;
-            colours.normalColor = ButtonBg;
-            colours.highlightedColor = ButtonHi;
-            colours.selectedColor = ButtonHi;
-            colours.pressedColor = new Color(0.40f, 0.14f, 0.10f, 1f);
-            colours.disabledColor = new Color(0.13f, 0.11f, 0.10f, 0.95f);
+            colours.normalColor = Paper.Field; colours.highlightedColor = colours.selectedColor = Paper.Cinnabar; colours.pressedColor = new Color(0.42f, 0.10f, 0.07f); colours.disabledColor = Paper.Sheet; colours.fadeDuration = 0.06f;
             b.colors = colours;
             b.onClick.AddListener(() => onClick());
-            var t = Label(go.transform, text, 24, Ink, FontStyle.Normal, TextAnchor.MiddleCenter);
+            var t = Label(go.transform, text, 24, Paper.Ink, FontStyle.Normal, TextAnchor.MiddleCenter);
             Stretch(t.rectTransform);
             if (open.Count > 0 && open.Peek().transform == panel && EventSystem.current != null && panel.GetComponentsInChildren<Selectable>().Length == 1)
                 EventSystem.current.SetSelectedGameObject(go);
@@ -243,9 +233,9 @@ namespace AscendantDao.Game
         {
             var go = new GameObject("Field", typeof(RectTransform), typeof(Image), typeof(InputField), typeof(LayoutElement));
             go.transform.SetParent(panel, false);
-            go.GetComponent<LayoutElement>().preferredHeight = 54;
-            var text = Label(go.transform, "", 24, Ink, FontStyle.Normal, TextAnchor.MiddleLeft);
-            var hint = Label(go.transform, empty, 24, Muted, FontStyle.Italic, TextAnchor.MiddleLeft);
+            go.GetComponent<LayoutElement>().preferredHeight = 54; Paper.AsPlate(go.GetComponent<Image>());
+            var text = Label(go.transform, "", 24, Paper.Ink, FontStyle.Normal, TextAnchor.MiddleLeft);
+            var hint = Label(go.transform, empty, 24, Paper.Faded, FontStyle.Italic, TextAnchor.MiddleLeft);
             foreach (var t in new[] { text, hint })
             {
                 Stretch(t.rectTransform);
@@ -255,17 +245,17 @@ namespace AscendantDao.Game
             text.supportRichText = false;
             var f = go.GetComponent<InputField>();
             f.textComponent = text; f.placeholder = hint; f.characterLimit = max; f.text = value;
-            f.customCaretColor = true; f.caretColor = Gold; f.caretWidth = 2;
+            f.customCaretColor = true; f.caretColor = Paper.Cinnabar; f.caretWidth = 2;
             var colours = f.colors;
-            colours.normalColor = colours.highlightedColor = colours.pressedColor = ButtonBg;
-            colours.selectedColor = new Color(0.30f, 0.24f, 0.19f, 1f);
+            colours.normalColor = colours.highlightedColor = colours.pressedColor = Paper.Field;
+            colours.selectedColor = new Color(0.965f, 0.935f, 0.865f);
             f.colors = colours;
             f.onValueChanged.AddListener(v => onChange(v));
             if (EventSystem.current != null && panel.GetComponentsInChildren<Selectable>().Length == 1) EventSystem.current.SetSelectedGameObject(go);
             return f;
         }
 
-        /// <summary>Show a button as the one chosen (a gold strip at its side), or not.</summary>
+        /// <summary>Show a button as the one chosen (a jade strip at its side), or not.</summary>
         public static void Chosen(Button b, bool chosen)
         {
             // A strip of its own: an edge on the button itself is tinted by the button's colour, and goes dark with it.
@@ -275,7 +265,7 @@ namespace AscendantDao.Game
                 if (!chosen) return;
                 mark = new GameObject("Chosen", typeof(RectTransform), typeof(Image)).transform;
                 mark.SetParent(b.transform, false);
-                mark.GetComponent<Image>().color = Gold;
+                mark.GetComponent<Image>().color = Paper.Jade;
                 var r = (RectTransform)mark;
                 r.anchorMin = Vector2.zero; r.anchorMax = new Vector2(0, 1); r.pivot = new Vector2(0, 0.5f);
                 r.offsetMin = Vector2.zero; r.offsetMax = new Vector2(10, 0);
@@ -299,10 +289,10 @@ namespace AscendantDao.Game
             var back = new GameObject("Bar", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
             back.transform.SetParent(panel, false);
             back.GetComponent<LayoutElement>().preferredHeight = 14;
-            back.GetComponent<Image>().color = ButtonBg;
+            back.GetComponent<Image>().color = Paper.Trough;
             var fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
             fill.transform.SetParent(back.transform, false);
-            fill.GetComponent<Image>().color = Gold;
+            fill.GetComponent<Image>().color = Paper.Jade;
             var r = fill.GetComponent<RectTransform>();
             Stretch(r);
             Fill(r, part);
@@ -317,32 +307,28 @@ namespace AscendantDao.Game
 
         public Slider Slider(Transform panel, string text, float min, float max, float value, Action<float> onChange)
         {
-            Label(panel, text, 20, Muted);
+            var named = Label(panel, "", 21, Paper.Ink); Action<float> say = v => named.text = text + ":  " + Mathf.RoundToInt(v * 100f) + "%"; say(value);
             var go = new GameObject(text + " slider", typeof(RectTransform), typeof(Slider), typeof(LayoutElement));
             go.transform.SetParent(panel, false);
             go.GetComponent<LayoutElement>().preferredHeight = 34;
             var bg = new GameObject("Background", typeof(RectTransform), typeof(Image));
             bg.transform.SetParent(go.transform, false);
-            bg.GetComponent<Image>().color = ButtonBg;
+            bg.GetComponent<Image>().color = Paper.Trough;
             Stretch(bg.GetComponent<RectTransform>());
             var area = new GameObject("Fill Area", typeof(RectTransform));
             area.transform.SetParent(go.transform, false);
             Stretch(area.GetComponent<RectTransform>());
             var fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
             fill.transform.SetParent(area.transform, false);
-            fill.GetComponent<Image>().color = ButtonHi;
+            fill.GetComponent<Image>().color = Paper.Jade;
             Stretch(fill.GetComponent<RectTransform>());
             var s = go.GetComponent<Slider>();
             s.fillRect = fill.GetComponent<RectTransform>();
-            s.targetGraphic = bg.GetComponent<Image>();
+            s.transition = Selectable.Transition.None; go.AddComponent<FocusRing>().Round(bg);
             s.minValue = min;
             s.maxValue = max;
             s.value = value;
-            s.onValueChanged.AddListener(v => onChange(v));
-            var colours = s.colors;
-            colours.selectedColor = Gold;
-            colours.highlightedColor = Gold;
-            s.colors = colours;
+            s.onValueChanged.AddListener(v => { say(v); onChange(v); });
             return s;
         }
 
@@ -352,7 +338,6 @@ namespace AscendantDao.Game
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
             go.transform.SetParent(parent, false);
-            go.GetComponent<Image>().color = Card;
             var layout = go.GetComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(26, 26, 20, 22);
             layout.spacing = 8;
@@ -364,6 +349,8 @@ namespace AscendantDao.Game
             Place(go.GetComponent<RectTransform>(), anchor, pos, size);
             return go.transform;
         }
+
+        static void Inset(Transform panel, int side, int top) { panel.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(side, side, top, top); }
 
         Text Label(Transform parent, string text, int size, Color colour, FontStyle style = FontStyle.Normal, TextAnchor align = TextAnchor.UpperLeft)
         {
@@ -386,10 +373,10 @@ namespace AscendantDao.Game
             var bg = new GameObject("Backdrop", typeof(RectTransform), typeof(Image));
             bg.transform.SetParent(label.transform.parent, false);
             bg.transform.SetSiblingIndex(label.transform.GetSiblingIndex());
-            bg.GetComponent<Image>().color = Card;
+            Paper.AsWash(bg.GetComponent<Image>());
             var r = bg.GetComponent<RectTransform>();
             var l = label.GetComponent<RectTransform>();
-            r.anchorMin = l.anchorMin; r.anchorMax = l.anchorMax; r.pivot = l.pivot; r.anchoredPosition = l.anchoredPosition; r.sizeDelta = l.sizeDelta + new Vector2(24, 12);
+            r.anchorMin = l.anchorMin; r.anchorMax = l.anchorMax; r.pivot = l.pivot; r.anchoredPosition = l.anchoredPosition; r.sizeDelta = l.sizeDelta + new Vector2(90, 56); r.anchoredPosition += new Vector2(0, 28f * (2f * l.pivot.y - 1f));
             label.AddComponent<BackdropFollow>().backdrop = bg;
         }
 
@@ -401,6 +388,15 @@ namespace AscendantDao.Game
         }
 
         static void Stretch(RectTransform r) { r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; }
+    }
+
+    /// <summary>A cinnabar line round a slider while the keys or the pointer are on it.</summary>
+    public sealed class FocusRing : MonoBehaviour, ISelectHandler, IDeselectHandler
+    {
+        Outline ring;
+        public void Round(GameObject what) { ring = what.AddComponent<Outline>(); ring.effectColor = Paper.Cinnabar; ring.effectDistance = new Vector2(3, -3); ring.enabled = false; }
+        public void OnSelect(BaseEventData e) { ring.enabled = true; }
+        public void OnDeselect(BaseEventData e) { ring.enabled = false; }
     }
 
     /// <summary>A label's dark backdrop shows and hides with it.</summary>

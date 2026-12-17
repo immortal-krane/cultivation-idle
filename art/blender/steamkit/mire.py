@@ -15,14 +15,13 @@ import parts as P
 import landmarks as L
 import gathering as G
 import market
-import memorial
 import redland as R
 from soul import _begin as _start
 
 TILE, LACQUER, GILT = '#363b40', '#8e2f27', '#b98d3c'  # near-black tiles, red posts that the damp has dulled
 DECK, POST = '#74614c', '#3d3730'
 STONE, MOSS, SLIME = '#6f776f', '#5d6b45', '#39463a'
-LEAF, LEAF_LIT, LEAF_PALE, HANG, BARK = '#4a6637', '#648141', '#7f9a4f', '#7f8f5c', '#5a4d42'
+LEAF, LEAF_LIT, HANG, BARK = '#4f6b3a', '#6c8646', '#7f8f5c', '#5a4d42'
 BLOOD = '#8c2420'
 LOW = -3.6  # how far down a post goes: the marsh is never deeper where anything stands
 
@@ -93,8 +92,13 @@ def _hanging(m, rnd, at, long_, mat, lod, wide=0.5):
 
 
 def _crown(m, rnd, at, r, lod, mats, flat=0.5):
-    """Leaves as the painting has them: ragged clumps, dark under and lighter on top."""
-    memorial.ragged(m, rnd, at, r * 1.06, mats, lod, flat, count=24)
+    """Leaves as the painting has them: a few soft, flattened clumps, lighter on top."""
+    x, y, z = at
+    P.ball(m, (x, y, z), r, mats[0], n=9 if lod == 0 else 6, squash=(1, 1, flat), rings=5 if lod == 0 else 3)
+    if lod < 2:
+        for k in range(4 if lod == 0 else 2):
+            a, d = rnd.uniform(0, 6.28), r * rnd.uniform(0.45, 0.75)
+            P.ball(m, (x + d * math.cos(a), y + d * math.sin(a), z + r * flat * 0.35), r * rnd.uniform(0.42, 0.6), mats[1], n=7 if lod == 0 else 5, squash=(1, 1, flat * 1.1), rings=4 if lod == 0 else 3)
 
 
 def _banner(m, x, y, z, long_, face, lod, w=0.8):
@@ -284,11 +288,21 @@ def fish_pens(spec, lod=0):
 
 
 def reed_gate(spec, lod=0):
-    """The gate where the road leaves dry land: a red memorial gate under black tiles, two lamps, and a board with how deep it is today."""
+    """The gate where the road leaves dry land: two posts, a black-tiled roof, a lamp, and a board with how deep it is today."""
     look, m, rnd = _begin(spec, lod)
     cols, half = [], 3.6
-    e = memorial.paifang(m, look, cols, half, 5.4, lod, stone=_old_stone(), lamps=kits.LANTERN_RED, board=(2.0, 0.8))
+    for s in (-1, 1):
+        m.lathe([(0.3, -1.4), (0.26, 4.9)], look.frame['Z'], n=10 if lod == 0 else 6, smooth=lod == 0, M=Matrix.Translation((s * half, 0, 0)))
+        m.box((s * half - 0.45, -0.45, -0.8), (s * half + 0.45, 0.45, 0.5), _old_stone())
+        cols.append(((s * half - 0.45, -0.45, -0.8), (s * half + 0.45, 0.45, 5.0)))
+        if lod < 2:
+            m.strut((s * half, 0, 3.5), (s * (half - 1.1), 0, 4.45), 0.18, 0.18, look.frame['X'])
+            P.lantern(m, (s * (half - 0.9), -0.3, 3.2), r=0.28, paper=kits.LANTERN_RED)
+    m.box((-half - 0.9, -0.2, 4.4), (half + 0.9, 0.2, 4.75), look.frame['X'])
+    m.box((-half - 0.3, -0.13, 3.75), (half + 0.3, 0.13, 4.0), look.frame['X'])
+    e = L._hip(m, look, (0, 0), (half + 0.3, 0.35), 5.1, 1.0, 1.2, lod, lift=0.5, horn=1.1)
     if lod < 2:
+        P.panel(m, look.sign, (0, -0.22, 4.2), 1.9, 0.75, face=0, depth=0.12)
         m.box((half + 0.7, -0.12, 0.5), (half + 0.86, 0.12, 2.4), G.dot('#c9c2ae'))  # the depth board
         for k in range(6):
             m.box((half + 0.68, -0.14, 0.7 + 0.28 * k), (half + 0.88, 0.14, 0.76 + 0.28 * k), G.dot(BLOOD if k % 2 else '#2f2c28'))
@@ -486,7 +500,7 @@ def oath_willow(spec, lod=0):
     _, m, rnd = _begin(spec, lod)
     cols = [((-2.0, -1.8, -2), (2.0, 1.8, 7))]
     bark, hang = P.flat(BARK, name='mireBark', bands=True), P.flat(HANG, name='mireHang')
-    leaf = (P.flat(LEAF, name='mireLeaf'), P.flat(LEAF_LIT, name='mireLeafLit'), P.flat(LEAF_PALE, name='mireLeafPale'))
+    leaf = (P.flat(LEAF, name='mireLeaf'), P.flat(LEAF_LIT, name='mireLeafLit'))
     n = 10 if lod == 0 else 6
     m.tube([((0, 0, -2.0), 2.6), ((0.1, 0, 0.6), 1.95), ((0.3, 0.1, 3.2), 1.5), ((0.1, 0.2, 5.6), 1.45), ((0.2, 0, 7.6), 1.0)], bark, n=n, smooth=lod == 0, cap_end=True, side_ref=(1, 0, 0))
     m.add([(-0.5, -2.02, 0.5), (0.45, -2.05, 0.5), (0.3, -1.72, 3.1), (-0.15, -1.62, 3.7), (-0.5, -1.75, 2.6)], [(0, 1, 2, 3, 4)], G.dot('#1f1b18'), smooth=False, hint=(0, -1, 0))
@@ -522,11 +536,10 @@ def mangrove(spec, lod=0):
     s_ = spec.get('size', 1.0)
     cols = [((-0.9 * s_, -0.9 * s_, 1.5 * s_), (0.9 * s_, 0.9 * s_, 8 * s_))]
     bark, hang = P.flat(BARK, name='mireBark', bands=True), P.flat(HANG, name='mireHang')
-    leaf = (P.flat(LEAF, name='mireLeaf'), P.flat(LEAF_LIT, name='mireLeafLit'), P.flat(LEAF_PALE, name='mireLeafPale'))
+    leaf = (P.flat(LEAF, name='mireLeaf'), P.flat(LEAF_LIT, name='mireLeafLit'))
     S = lambda *v: tuple(s_ * c for c in v)
     bend = rnd.uniform(-0.8, 0.8)
     m.tube([(S(0, 0, 2.2), 0.75 * s_), (S(0.1, 0, 3.2), 0.95 * s_), (S(bend, 0.2, 5.6), 0.72 * s_), (S(bend * 0.4, 0, 8.0), 0.5 * s_)], bark, n=9 if lod == 0 else 5, smooth=lod == 0, cap_start=True, cap_end=True, side_ref=(1, 0, 0))
-    m.lathe([(2.0 * s_, LOW), (1.75 * s_, -0.4 * s_), (1.25 * s_, 1.2 * s_), (0.9 * s_, 2.9 * s_), (0.82 * s_, 3.6 * s_)], bark, n=(9, 7, 5)[lod], smooth=False)
     roots = 10 if lod < 2 else 6
     for k in range(roots):
         a = 2 * math.pi * (k + rnd.uniform(-0.2, 0.2)) / roots

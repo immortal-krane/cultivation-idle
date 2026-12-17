@@ -48,7 +48,7 @@ namespace AscendantDao.EditorTools
 
         /// <summary>An avenue's lift: its paving's thickness, but nothing in the market square, where it is packed earth.</summary>
         const float AvenueLift = -1f;
-        static Vector3 OnGround(Vector2 p, float lift = 0f) { if (lift == AvenueLift) lift = squareRect.Contains(new Vector2(-p.x, -p.y)) ? 0f : 0.045f; return new Vector3(p.x, Hat(p.x, p.y) + lift, p.y); }
+        static Vector3 OnGround(Vector2 p, float lift = 0f) { if (lift == AvenueLift) lift = squareRect.Contains(new Vector2(-p.x, -p.y)) && Mathf.Min(Mathf.Abs(-p.x - squareRect.center.x), Mathf.Abs(-p.y - squareRect.center.y)) > MarketWay ? 0f : 0.045f; return new Vector3(p.x, Hat(p.x, p.y) + lift, p.y); }
         static float YawOfDir(Vector2 d) { return Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg; }
         static bool ByPerson(Vector2 p, float r) { foreach (var s in standing) if ((s - p).sqrMagnitude < r * r) return true; return false; }
         static bool ByProp(Vector2 p, float r) { foreach (var d in dress) if ((new Vector2(d.at.x, d.at.z) - p).sqrMagnitude < r * r) return true; return false; }
@@ -78,6 +78,7 @@ namespace AscendantDao.EditorTools
             Doors(rnd); count("at doors");
             Guards(rnd); count("guards");
             Seated(rnd); count("on benches");
+            TeaCompany(new System.Random(611)); count("at the tea seller's and the herb trays");
             Working(rnd); count("at wells, beds and goods");
             Talkers(rnd); count("talking");
             Children(rnd); count("children");
@@ -286,6 +287,44 @@ namespace AscendantDao.EditorTools
                     leaving[folk.Count - 1] = new[] { OnGround(p + n * 0.7f) };
                 }
                 if (two) Pair();
+            }
+        }
+
+        /// <summary>Where a point of a prop's own model (Blender's x and y, front to -y) stands on the ground.</summary>
+        static Vector2 PropPoint(DressPick d, float x, float y) { var n = FwdOf(d.yaw); return new Vector2(d.at.x, d.at.z) - n * y - new Vector2(n.y, -n.x) * x; }
+
+        /// <summary>The tea seller and whoever has stopped for a cup, and the gatherer among the drying trays.</summary>
+        static void TeaCompany(System.Random rnd)
+        {
+            foreach (var d in dress)
+            {
+                var n = FwdOf(d.yaw);
+                if (d.v.name == "teaAwning")
+                {
+                    var p = PropPoint(d, -0.5f, 1.48f);
+                    AddPerson("teaMaster", Crowd.Act.Keep, rnd, YawOfDir(n), 6f, 21.5f, false, OnGround(p)); leaving[folk.Count - 1] = new[] { OnGround(PropPoint(d, -2.75f, 1.4f)), OnGround(PropPoint(d, -2.9f, -0.6f)) };
+                    p = PropPoint(d, -1.3f, -0.05f); AddPerson(Pick(rnd, Passers), Crowd.Act.Chat, rnd, YawOfDir(-n), 7.5f, 12.5f, false, OnGround(p)); Pair();
+                }
+                else if (d.v.name == "herbTrays")
+                {
+                    var p = PropPoint(d, -2.0f, -0.42f); AddPerson("oldWoman", Crowd.Act.Sit, rnd, YawOfDir(n), 6.5f, 18.5f, false, OnGround(p)); leaving[folk.Count - 1] = new[] { OnGround(PropPoint(d, -2f, -1.2f)) };
+                    p = PropPoint(d, 0.4f, -1.25f); AddPerson(Pick(rnd, "scholar", "townswoman", "merchant"), Crowd.Act.Wait, rnd, YawOfDir(-n), 8f, 16f, false, OnGround(p));
+                }
+                else if (d.v.name == "noticeBoard")
+                    foreach (float x in new[] { -0.55f, 0.45f })
+                        AddPerson(Pick(rnd, Passers), Crowd.Act.Wait, rnd, YawOfDir(-n) + x * 14f, x < 0 ? 7f : 9.5f, x < 0 ? 12f : 17f, false, OnGround(PropPoint(d, x, -1.05f)));
+                else if (d.v.name == "teaTable")
+                {
+                    // Two who came together sit across from each other; a third by themselves, at some tables.
+                    float came = Rand(rnd, 6.5f, 9f), gone = came + Rand(rnd, 7f, 11f); int turn = rnd.Next(4), many = rnd.NextDouble() < 0.45 ? 3 : 2;
+                    for (int i = 0; i < many; i++)
+                    {
+                        float a = (turn + (i == 1 ? 2 : i == 2 ? 1 : 0)) * 90f; var out_ = FwdOf(d.yaw + a); var p = new Vector2(d.at.x, d.at.z) + out_ * 0.66f;
+                        AddPerson(Pick(rnd, "oldMan", "townsman", "townswoman", "scholar", "merchant", "farmer"), i < 2 ? Crowd.Act.SitTalk : Crowd.Act.Sit, rnd, YawOfDir(-out_), came, gone, false, new Vector3(p.x, d.at.y, p.y));
+                        leaving[folk.Count - 1] = new[] { OnGround(new Vector2(d.at.x, d.at.z) + out_ * 1.5f) };
+                        if (i == 1) Pair();
+                    }
+                }
             }
         }
 

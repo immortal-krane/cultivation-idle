@@ -181,6 +181,10 @@ namespace AscendantDao.Game
         void Update()
         {
             if (Hud.controls == null) Hud.controls = rig.controls;
+            // The settings: their own key, or Esc with nothing open. The same press that closed a menu does not open them.
+            var keys = UnityEngine.InputSystem.Keyboard.current; bool asked = rig.controls.Settings.WasPressedThisFrame() || keys != null && keys.escapeKey.wasPressedThisFrame && !menuWas;
+            if (asked && !Hud.MenuOpen && !rig.Holding) Menus.SettingsMenu(Hud, rig.controls, rig.follow, () => { Hud.CloseAll(); Application.Quit(); });
+            menuWas = Hud.MenuOpen;
             if (Engine != null && !engineStopped)
             {
                 Cultivation.Tick();
@@ -204,6 +208,8 @@ namespace AscendantDao.Game
             if (note != null) Hud.Toast(note, 10f);
             Card();
             Hud.HelpWorld(Living, rig.walker.Flying);
+            if (rig.walker.Flying && air == null) { air = rig.walker.GetComponent<SwordFlight>(); if (air != null && Session.Data != null) air.realm = (int)Session.Data["player"]["realm"].Number; }
+            else if (!rig.walker.Flying) air = null; // asked again at each flight: they may have broken through
         }
 
         /// <summary>What a place is called among those found. Every region has an arrival; the rest have ids of their own.</summary>
@@ -263,6 +269,8 @@ namespace AscendantDao.Game
                 At = Math.Floor((DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds),
             }, list);
         }
+
+        SwordFlight air; bool menuWas;
 
         void Card()
         {

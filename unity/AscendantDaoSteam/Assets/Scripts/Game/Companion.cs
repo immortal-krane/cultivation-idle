@@ -10,6 +10,9 @@ namespace AscendantDao.Game
         public Vector3 offset = new Vector3(1.6f, 0, -1.4f);
         public float groundProbe = 30f;
 
+        void OnEnable() { Breeze.Walks(transform, 1.5f); }
+        void OnDisable() { Breeze.Leaves(transform); }
+
         void LateUpdate()
         {
             if (owner == null) return;

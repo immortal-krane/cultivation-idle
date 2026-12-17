@@ -22,7 +22,7 @@ namespace AscendantDao.Game
                 foreach (var a in h.Arts) if (a != null) arts += (arts.Length > 0 ? ", " : "") + r.content.Name(r.content.ArtName, a);
                 r.hud.Line(m, "Arts: " + (arts.Length > 0 ? arts : "none set"));
                 r.hud.Line(m, "Life " + ((int)h.Lives + 1) + ". Last played " + When(h.LastUpdate) + ".");
-                r.hud.Line(m, "Changing what you do is on the full idle pages: on the website today, in the Steam client later. Walking never pauses it.", new Color(0.8f, 0.76f, 0.68f));
+                r.hud.Line(m, "Changing what you do is on the full idle pages: on the website today, in the Steam client later. Walking never pauses it.", Paper.Faded);
             }
             r.hud.Button(m, "Back to walking", () => r.hud.Close());
         }
@@ -34,46 +34,51 @@ namespace AscendantDao.Game
             {
                 var spot = s;
                 if (r.Found(spot)) r.hud.Button(m, spot.title + (spot.steamOnly ? "  (Steam)" : ""), () => r.Travel(spot));
-                else r.hud.Line(m, spot.title + ": not found yet", new Color(0.6f, 0.58f, 0.52f));
+                else r.hud.Line(m, spot.title + ": not found yet", Paper.Faded);
             }
             r.hud.Button(m, "Close", () => r.hud.Close());
         }
 
-        public static void SettingsMenu(Route r)
+        public static void SettingsMenu(Route r) { SettingsMenu(r.hud, r.controls, r.followCamera); }
+
+        /// <summary>The settings. With `leave`, also the way out of the game.</summary>
+        public static void SettingsMenu(Hud hud, Controls controls, FollowCamera cam, Action leave = null)
         {
-            var m = r.hud.OpenMenu("Settings");
-            r.hud.Slider(m, "Text size", 0.8f, 1.6f, Settings.TextScale, v => { Settings.TextScale = v; r.hud.ApplyTextScale(); });
-            r.hud.Slider(m, "Look sensitivity", 0.2f, 3f, Settings.LookSensitivity, v => { Settings.LookSensitivity = v; r.followCamera.sensitivity = v; });
-            r.hud.Button(m, "Invert look up and down: " + (Settings.InvertY ? "on" : "off"), () => { Settings.InvertY = !Settings.InvertY; r.followCamera.invertY = Settings.InvertY; r.hud.Close(); SettingsMenu(r); });
-            r.hud.Slider(m, "Music volume", 0, 1, Settings.Music, v => Settings.Music = v);
-            r.hud.Slider(m, "Effects volume", 0, 1, Settings.Effects, v => { Settings.Effects = v; AudioListener.volume = v; });
-            r.hud.Button(m, Settings.Fullscreen ? "Window: fullscreen (switch to windowed)" : "Window: windowed (switch to fullscreen)", () => { Settings.Fullscreen = !Settings.Fullscreen; Settings.ApplyWindow(); r.hud.Close(); SettingsMenu(r); });
-            r.hud.Button(m, Settings.Preset == 0 ? "Drawing: fuller (switch to lighter)" : "Drawing: lighter (switch to fuller)", () => { Settings.Preset = 1 - Settings.Preset; Settings.ApplyPreset(); r.hud.Close(); SettingsMenu(r); });
-            r.hud.Button(m, "Keys", () => { r.hud.Close(); Keys(r); });
-            r.hud.Button(m, "Close", () => r.hud.Close());
+            var m = hud.OpenMenu("Settings");
+            hud.Slider(m, "Text size", 0.8f, 1.6f, Settings.TextScale, v => { Settings.TextScale = v; hud.ApplyTextScale(); });
+            hud.Slider(m, "Look sensitivity", 0.2f, 3f, Settings.LookSensitivity, v => { Settings.LookSensitivity = v; cam.sensitivity = v; });
+            hud.Button(m, "Invert look up and down: " + (Settings.InvertY ? "on" : "off"), () => { Settings.InvertY = !Settings.InvertY; cam.invertY = Settings.InvertY; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
+            hud.Button(m, "Calm camera in flight: " + (Settings.CalmCamera ? "on" : "off"), () => { Settings.CalmCamera = !Settings.CalmCamera; cam.calm = Settings.CalmCamera; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
+            hud.Slider(m, "Music volume", 0, 1, Settings.Music, v => Settings.Music = v);
+            hud.Slider(m, "Effects volume", 0, 1, Settings.Effects, v => { Settings.Effects = v; AudioListener.volume = v; });
+            hud.Button(m, Settings.Fullscreen ? "Window: fullscreen (switch to windowed)" : "Window: windowed (switch to fullscreen)", () => { Settings.Fullscreen = !Settings.Fullscreen; Settings.ApplyWindow(); hud.Close(); SettingsMenu(hud, controls, cam, leave); });
+            hud.Button(m, Settings.Preset == 0 ? "Drawing: fuller (switch to lighter)" : "Drawing: lighter (switch to fuller)", () => { Settings.Preset = 1 - Settings.Preset; Settings.ApplyPreset(); hud.Close(); SettingsMenu(hud, controls, cam, leave); });
+            hud.Button(m, "Keys", () => { hud.Close(); Keys(hud, controls, cam, leave); });
+            if (leave != null) hud.Button(m, "Save and leave the game", () => leave());
+            hud.Button(m, "Close", () => hud.Close());
         }
 
         /// <summary>Change a key: choose what it does, then press the new key (Esc to keep the old one).</summary>
-        public static void Keys(Route r)
+        static void Keys(Hud hud, Controls controls, FollowCamera cam, Action leave)
         {
-            var m = r.hud.OpenMenu("Keys", "Choose one, then press the key or mouse button you want for it. Esc keeps the old one. The controller's buttons stay as they are.");
-            foreach (var kv in r.controls.Changeable())
+            var m = hud.OpenMenu("Keys", "Choose one, then press the key or mouse button you want for it. Esc keeps the old one. The controller's buttons stay as they are.");
+            foreach (var kv in controls.Changeable())
             {
                 var action = kv.Value;
                 var name = kv.Key;
-                var label = KeyName(r, action);
-                r.hud.Button(m, name + ":  " + label, () =>
+                var label = KeyName(action);
+                hud.Button(m, name + ":  " + label, () =>
                 {
-                    r.hud.Close();
-                    r.hud.OpenMenu("Press a key for: " + name, "Esc keeps " + label + ".");
-                    r.controls.Rebind(action, () => { r.hud.Close(); Keys(r); });
+                    hud.Close();
+                    hud.OpenMenu("Press a key for: " + name, "Esc keeps " + label + ".");
+                    controls.Rebind(action, () => { hud.Close(); Keys(hud, controls, cam, leave); });
                 });
             }
-            r.hud.Button(m, "Put every key back as it was", () => { r.controls.ResetKeys(); r.hud.Close(); Keys(r); });
-            r.hud.Button(m, "Back to settings", () => { r.hud.Close(); SettingsMenu(r); });
+            hud.Button(m, "Put every key back as it was", () => { controls.ResetKeys(); hud.Close(); Keys(hud, controls, cam, leave); });
+            hud.Button(m, "Back to settings", () => { hud.Close(); SettingsMenu(hud, controls, cam, leave); });
         }
 
-        static string KeyName(Route r, UnityEngine.InputSystem.InputAction a)
+        static string KeyName(UnityEngine.InputSystem.InputAction a)
         {
             foreach (var b in a.bindings)
             {

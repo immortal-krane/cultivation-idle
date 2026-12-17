@@ -17,7 +17,6 @@ import sect
 import country as C
 import gathering as G
 import market
-import memorial
 from soul import _begin as _start
 from soul import _broken_post, _ring_at, _standing
 
@@ -164,7 +163,7 @@ def all_roads(spec, lod=0):
     z = 0.9
     for w, h in ((1.7, 3.6), (1.36, 2.6), (1.06, 1.9)):  # as first cut, and the two lengths set on it since
         m.taper((0, 0), z, z + h, (w, w), (w * 0.9, w * 0.9), stone, skip=('bottom',))
-        memorial.stone_roof(m, (0, 0, z + h - 0.02), w * 0.5, w * 1.28, 0.46, worn, lod=lod)
+        m.box((-w * 0.52, -w * 0.52, z + h - 0.12), (w * 0.52, w * 0.52, z + h + 0.1), worn)
         cols.append(((-w / 2, -w / 2, z), (w / 2, w / 2, z + h)))
         if lod == 0:
             for face in range(4):
@@ -176,9 +175,8 @@ def all_roads(spec, lod=0):
                         a, b = rnd.uniform(0.045, 0.07) * w, rnd.uniform(-0.02, 0.02)
                         m.box((x - a, y, zz + b - 0.014), (x + a, y + 0.04, zz + b + 0.014), dark, M=kit.rot_z(90 * face))
                         m.box((x - 0.013 + b, y, zz - 0.075), (x + 0.013 + b, y + 0.04, zz + 0.075), dark, M=kit.rot_z(90 * face))
-        z += h + 0.4
-    z = memorial.stone_roof(m, (0, 0, z - 0.42), 0.16, 1.36, 0.95, worn, lod=lod) - 0.1
-    memorial.gourd(m, (0, 0, z), 0.9, worn, lod)
+        z += h
+    m.lathe([(0.75, z + 0.1), (0.62, z + 0.3), (0.2, z + 0.75), (0, z + 0.85)], worn, n=4, smooth=False, M=kit.rot_z(45))
     for k in range(6):
         a = math.pi / 6 + math.pi * k / 3
         x, y = 3.95 * math.cos(a), 3.95 * math.sin(a)

@@ -71,10 +71,10 @@ namespace AscendantDao.EditorTools
                 // Unity's x runs west, the map's columns east: each row is written backwards.
                 var tex = new Texture2D(w.W, w.H, TextureFormat.RGBA32, false, t == 4) { name = "Land " + TintNames[t], wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear }; var px = new Color[w.W * w.H];
                 for (int j = 0; j < w.H; j++) for (int i = 0; i < w.W; i++) { var v = tints[t][j * w.W + (w.W - 1 - i)]; var c = t == 4 ? new Color(v.x, 0, 0) : new Color(v.x, v.y, v.z).gamma; c.a = v.w; px[j * w.W + i] = c; }
-                tex.SetPixels(px); tex.Apply(false, true); AssetDatabase.CreateAsset(tex, WorldDir + "Land " + TintNames[t] + ".asset"); made[t] = tex;
+                tex.SetPixels(px); tex.Apply(false, t != 4); AssetDatabase.CreateAsset(tex, WorldDir + "Land " + TintNames[t] + ".asset"); made[t] = tex;
             }
             var go = new GameObject("Land colours"); go.transform.SetParent(root, false); go.SetActive(false); var lc = go.AddComponent<LandColours>();
-            lc.grass = made[0]; lc.earth = made[1]; lc.rock = made[2]; lc.water = made[3]; lc.snow = made[4];
+            lc.grass = made[0]; lc.earth = made[1]; lc.rock = made[2]; lc.water = made[3]; lc.snow = made[4]; lc.low = MistFloor();
             float wide = w.W * w.step, deep = w.H * w.step; // a point's colour lies at the middle of its square
             lc.map = new Vector4((w.ox - (w.W - 1) - 0.5f) * w.step, (-w.oy - 0.5f) * w.step, 1f / wide, 1f / deep); go.SetActive(true);
         }

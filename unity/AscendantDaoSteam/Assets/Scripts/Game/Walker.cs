@@ -25,6 +25,10 @@ namespace AscendantDao.Game
         /// <summary>On the way down to stand: flight ends when the feet touch.</summary>
         public bool Landing { get; private set; }
         Vector3 flight;
+        /// <summary>How they are moving through the air, metres a second; nothing on the ground.</summary>
+        public Vector3 Flight { get { return Flying ? flight : Vector3.zero; } }
+        /// <summary>The figure's own frame, which leans and turns without moving the body.</summary>
+        internal Transform Visual { get { return visual; } }
         public Transform cam;
         [HideInInspector] public Controls controls;
         [HideInInspector] public bool frozen;
@@ -46,7 +50,7 @@ namespace AscendantDao.Game
         void Awake()
         {
             body = GetComponent<CharacterController>();
-            SetFigure(figure);
+            SetFigure(figure); Breeze.Walks(transform, 0.95f);
         }
 
         /// <summary>Wear this figure (male or female): the sword and scabbard move to its sockets.</summary>

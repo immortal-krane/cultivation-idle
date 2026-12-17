@@ -152,7 +152,7 @@ Material:
     - _BumpScale: 1
     - _CastShadows: 1
     - _ClearCoatMask: 1
-    - _ClearCoatSmoothness: 0.05
+    - _ClearCoatSmoothness: 0
     - _Cull: 0
     - _Cutoff: 0.2
     - _DetailAlbedoMapScale: 2

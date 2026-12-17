@@ -53,8 +53,8 @@ namespace AscendantDao.EditorTools
                 m.SetTexture("baseColorTexture", LeafShape(src.GetTexture("baseColorTexture")));
             }
             if (model == "trees/huangshanPine") m.SetColor("baseColorFactor", new Color(0.93f, 0.97f, 0.68f)); // its painted needles are blue-green
-            if (model == "trees/willow") m.SetColor("baseColorFactor", new Color(1.3f, 1.5f, 0.85f)); // painted all in one, and too dark a brown for a willow in leaf
-            Snowy(m); m.SetFloat("_DetailAlbedoMapScale", painted ? 2f : 1f); // a plant coloured corner by corner: the shader reads those colours
+            Snowy(m); if (model == "trees/willow") m.SetFloat("_ClearCoatSmoothness", 0.16f); // its streamers swing, its trunk does not (Snowy.shader)
+            m.SetFloat("_DetailAlbedoMapScale", painted ? 2f : 1f); // a plant coloured corner by corner: the shader reads those colours
             EditorUtility.SetDirty(m);
             return m;
         }
@@ -66,7 +66,8 @@ namespace AscendantDao.EditorTools
             float rough = m.GetFloat("roughnessFactor"), cut = m.GetFloat("alphaCutoff"); bool leaf = m.IsKeywordEnabled("_ALPHATEST_ON"); int queue = m.renderQueue;
             m.shader = Shader.Find("AscendantDao/Snowy");
             m.SetTexture("_BaseMap", pic); m.SetTextureScale("_BaseMap", scale); m.SetTextureOffset("_BaseMap", off); m.SetColor("_BaseColor", colour); m.SetFloat("_Metallic", 0f); m.SetFloat("_Smoothness", 1f - rough);
-            m.SetFloat("_Cull", 0f); m.SetFloat("_ClearCoatMask", 1f); m.SetFloat("_AlphaClip", leaf ? 1f : 0f); m.SetFloat("_Cutoff", cut); if (leaf) m.EnableKeyword("_ALPHATEST_ON"); else m.DisableKeyword("_ALPHATEST_ON"); m.renderQueue = queue;
+            m.SetFloat("_Cull", 0f); m.SetFloat("_ClearCoatMask", 1f); m.SetFloat("_ClearCoatSmoothness", leaf ? 0.05f : 0f); // leaves stir
+             m.SetFloat("_AlphaClip", leaf ? 1f : 0f); m.SetFloat("_Cutoff", cut); if (leaf) m.EnableKeyword("_ALPHATEST_ON"); else m.DisableKeyword("_ALPHATEST_ON"); m.renderQueue = queue;
         }
 
         static readonly Dictionary<string, string> LeafColours = new Dictionary<string, string>
@@ -162,7 +163,7 @@ namespace AscendantDao.EditorTools
             for (float x = -halfAcross; x <= halfAcross + 0.01f; x += 0.5f) for (float z = from; z <= to + 0.01f; z += 0.5f) { var p = c + side * x + fwd * z; grassOff[Cell(p.x, p.y)] = true; }
         }
 
-        /// <summary>The grass tufts as terrain details: their blades lit as the ground is (normals up), darker at the root.</summary>
+        /// <summary>The grass tufts as terrain details (Shaders/Grass.shader): their blades lit as the ground is (normals up), darker at the root.</summary>
         static void GrassKinds()
         {
             grassKinds = null;
@@ -180,19 +181,18 @@ namespace AscendantDao.EditorTools
                 var mesh = new Mesh { name = names[k], vertices = v, normals = nrm, uv = uv, triangles = src.triangles }; mesh.RecalculateBounds();
                 AssetDatabase.CreateAsset(mesh, Out + names[k] + " mesh.asset");
                 Color c; ColorUtility.TryParseHtmlString(LayerColours[k], out c); c = Lent(0, c, U(land.town).x, U(land.town).y, k == 0 ? 1f : 1.12f);
-                var mat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = names[k], enableInstancing = true };
-                mat.SetTexture("_BaseMap", ramp); mat.SetColor("_BaseColor", c); mat.SetFloat("_Smoothness", 0f); mat.SetFloat("_Cull", 0f);
-                mat.SetFloat("_SpecularHighlights", 0f); mat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); mat.SetFloat("_EnvironmentReflections", 0f); mat.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
-                // Drawn after the solid world and left out of its depth, so the ink pass draws no line round every blade.
-                mat.SetFloat("_ZWrite", 0f); mat.renderQueue = 2510;
+                var mat = new Material(Shader.Find("AscendantDao/Grass")) { name = names[k], enableInstancing = true, renderQueue = 2510 };
+                mat.SetColor("_BaseColor", c); mat.SetFloat("_Bright", k == 0 ? 1f : 1.12f); mat.SetFloat("_Far", GrassFar);
                 AssetDatabase.CreateAsset(mat, Out + names[k] + ".mat");
                 var go = new GameObject(names[k], typeof(MeshFilter), typeof(MeshRenderer)); go.GetComponent<MeshFilter>().sharedMesh = mesh;
                 var r = go.GetComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off;
                 var prefab = PrefabUtility.SaveAsPrefabAsset(go, Out + names[k] + ".prefab"); Object.DestroyImmediate(go);
-                list.Add(new DetailPrototype { prototype = prefab, usePrototypeMesh = true, renderMode = DetailRenderMode.VertexLit, useInstancing = true, minWidth = 0.8f, maxWidth = 1.5f, minHeight = 0.7f, maxHeight = 1.3f, noiseSpread = 0.2f, healthyColor = Color.white, dryColor = Color.white, density = 1f, alignToGround = 0.6f });
+                list.Add(new DetailPrototype { prototype = prefab, usePrototypeMesh = true, renderMode = DetailRenderMode.VertexLit, useInstancing = true, minWidth = 0.85f, maxWidth = 1.7f, minHeight = 0.75f, maxHeight = 1.75f, noiseSpread = 0.35f, healthyColor = Color.white, dryColor = Color.white, density = 1f, alignToGround = 0.6f });
             }
             grassKinds = list.ToArray();
         }
+
+        const float GrassFar = 72f; // metres at which the last tufts are gone
 
         static void GrassTile(Terrain t, int a, int b)
         {
@@ -213,11 +213,11 @@ namespace AscendantDao.EditorTools
                     var w = Paint(gx, gz); float green = w[0] + w[1];
                     if (green < 0.55f) continue;
                     var p = new Vector2(X0 + gx, Z0 + gz);
-                    int count = Mathf.Clamp(Mathf.RoundToInt(Mathf.PerlinNoise(p.x / 7f + 103f, p.y / 7f + 108f) * 3.4f * green * blades + Hash01(p, 21) * 0.9f - 0.55f - 0.6f * (1f - blades)), 0, 3);
+                    int count = Mathf.Clamp(Mathf.RoundToInt((Mathf.PerlinNoise(p.x / 7f + 103f, p.y / 7f + 108f) * 4.6f + Mathf.PerlinNoise(p.x / 31f + 57f, p.y / 31f + 12f) * 2.4f) * green * blades + Hash01(p, 21) * 0.9f - 0.75f - 0.8f * (1f - blades)), 0, 6);
                     if (Hash01(p, 22) < w[1] * 0.9f) dry[z, x] = count; else lush[z, x] = count;
                 }
             data.SetDetailLayer(0, 0, 0, lush); data.SetDetailLayer(0, 0, 1, dry);
-            t.detailObjectDistance = 55f; t.detailObjectDensity = 1f;
+            t.detailObjectDistance = GrassFar; t.detailObjectDensity = 1f;
             EditorUtility.SetDirty(data);
         }
 

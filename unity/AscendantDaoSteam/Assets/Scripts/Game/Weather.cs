@@ -58,7 +58,7 @@ namespace AscendantDao.Game
         static readonly int FallId = Shader.PropertyToID("_Fall"), WetId = Shader.PropertyToID("_Wet"), WindId = Shader.PropertyToID("_Wind"), BlownId = Shader.PropertyToID("_Blown"), CeilId = Shader.PropertyToID("_Ceil"),
             LookId = Shader.PropertyToID("_Look"), TintId = Shader.PropertyToID("_Tint"), RainId = Shader.PropertyToID("_RainOnWater"), SmoothId = Shader.PropertyToID("_Smoothness"), BaseId = Shader.PropertyToID("_BaseColor");
 
-        Texture2D ceiling; float[] high; int next; Vector3 blown; Mesh mesh; Falls falling; float shownWet = -1f; string held; SaveKeeper keeper; JsonValue told; AudioSource sound; AudioLowPassFilter muffled;
+        Texture2D ceiling; float[] high; int next; Vector3 blown; Mesh mesh; Falls falling; float shownWet = -1f; string held; SaveKeeper keeper; JsonValue told;
 
         void Awake() { Here = this; Hold(Route.Arg("-weather") ?? "clear"); held = Route.Arg("-weather"); }
 
@@ -138,7 +138,7 @@ namespace AscendantDao.Game
             if (light != null) { light.cloud = Cloud; light.mist = Mist; light.air = falling == Falls.Dust ? new Color(0.95f, 0.76f, 0.5f, 1f) : falling == Falls.Ash ? new Color(0.62f, 0.56f, 0.54f, 1f) : Color.clear; }
             if (Mathf.Abs(Wet - shownWet) > 0.01f || Wet == 0f && shownWet != 0f) Wetten(Wet);
             Shader.SetGlobalFloat(RainId, falling == Falls.Rain ? Falling : 0f);
-            bool below = Underground.Now != null; Hear(below, dt);
+            bool below = Underground.Now != null;
             var eye = Camera.main; if (Falling < 0.01f || below || eye == null || fall == null) return;
             Survey(eye.transform.position);
             if (mesh == null) mesh = Build(Settings.Preset == 0 ? 24000 : 9000);
@@ -204,33 +204,6 @@ namespace AscendantDao.Game
                 int v = i * 4, t = i * 6; tri[t] = v; tri[t + 1] = v + 2; tri[t + 2] = v + 1; tri[t + 3] = v + 1; tri[t + 4] = v + 2; tri[t + 5] = v + 3;
             }
             var m = new Mesh { name = "Fall", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; m.SetVertices(at); m.SetUVs(0, uv); m.SetTriangles(tri, 0); m.bounds = new Bounds(Vector3.zero, Vector3.one * 1e5f); m.UploadMeshData(true); return m;
-        }
-
-        /// <summary>Rain on the leaves and roofs, or the wind: made from noise here, with no recording. Duller under a roof.</summary>
-        void Hear(bool below, float dt)
-        {
-            float loud = below ? 0f : falling == Falls.Rain ? Falling * 0.55f : Wind * 0.3f;
-            if (sound == null)
-            {
-                if (loud < 0.01f || Application.isBatchMode) return;
-                sound = gameObject.AddComponent<AudioSource>(); sound.clip = Patter(); sound.loop = true; sound.spatialBlend = 0f; sound.volume = 0f; muffled = gameObject.AddComponent<AudioLowPassFilter>(); sound.Play();
-            }
-            bool under = rig != null && Sheltered(rig.walker.transform.position); // Effects volume is the listener's own (Menus.cs)
-            sound.volume = Mathf.MoveTowards(sound.volume, loud * (under ? 0.6f : 1f), dt * 0.5f);
-            muffled.cutoffFrequency = Mathf.Lerp(muffled.cutoffFrequency, (under ? 900f : 7000f) * (falling == Falls.Rain ? 1f : 0.12f), 1f - Mathf.Exp(-3f * dt));
-            if (sound.volume <= 0f && sound.isPlaying) sound.Pause(); else if (sound.volume > 0f && !sound.isPlaying) sound.UnPause();
-        }
-
-        static AudioClip Patter()
-        {
-            const int Rate = 32000, Long = Rate * 6, Over = Rate / 2; var rnd = new System.Random(3); var s = new float[Long + Over]; float low = 0, body = 0;
-            for (int i = 0; i < s.Length; i++)
-            {
-                float w = (float)rnd.NextDouble() * 2f - 1f; low += (w - low) * 0.45f; body += (w - body) * 0.03f; s[i] += low * 0.16f + body * 0.5f;
-                if (rnd.NextDouble() < 0.004) { float f = 900f + 2600f * (float)rnd.NextDouble(), v = 0.05f + 0.1f * (float)rnd.NextDouble(); for (int k = 0; k < 500 && i + k < s.Length; k++) s[i + k] += v * Mathf.Sin(k * f * 6.2832f / Rate) * Mathf.Exp(-k / 90f); } // a drop
-            }
-            for (int i = 0; i < Over; i++) { float t = i / (float)Over; s[i] = s[i] * Mathf.Sqrt(t) + s[Long + i] * Mathf.Sqrt(1f - t); } // the end runs into the start
-            var data = new float[Long]; Array.Copy(s, data, Long); var c = AudioClip.Create("Rain", Long, 1, Rate, false); c.SetData(data, 0); return c;
         }
     }
 }

@@ -16,7 +16,6 @@ import sect
 import country as C
 import gathering as G
 import frost
-import memorial
 from soul import _ring, _ring_at
 
 
@@ -228,20 +227,11 @@ def cliff_hermitage(spec, lod=0):
     return L._out(m, cols, end + 0.5)
 
 
-def cloud_gate(spec, lod=0):
-    """The memorial gate over the Long Stair's road: red posts, beams painted blue and gold, gold roofs. A road of six metres goes
-    through; without its wings it stands across a stair."""
-    look, m, _ = frost._begin(spec, lod)
-    cols, wings = [], spec.get('wings', True)
-    end = memorial.paifang(m, look, cols, 3.8, 7.0, lod, side=6.2 if wings else None, low=5.2, lamps=kits.LANTERN_CREAM)
-    return L._out(m, cols, end + 0.6)
-
-
 GOLD = {'tile': sect.GOLD, 'ice': False}
 BUILDINGS = [
     ('peakPagoda', 11.0, 13.0, {'land': 'peakPagoda', **GOLD}),
-    ('cloudGate', 15.0, 3.0, {'land': 'cloudGate', **GOLD}),
-    ('stairGate', 10.0, 3.0, {'land': 'cloudGate', 'wings': False, **GOLD}),
+    ('cloudGate', 15.0, 3.0, {'land': 'frostGate', **GOLD}),
+    ('stairGate', 10.0, 3.0, {'land': 'frostGate', 'wings': False, **GOLD}),
     ('cloudPavilion', 11.0, 13.0, {'land': 'icePavilion', **GOLD}),
     ('stairStele', 7.0, 7.0, {'land': 'stairStele', **GOLD}),
     ('upstruckStone', 13.0, 13.0, {'land': 'upstruckStone'}),
@@ -249,4 +239,4 @@ BUILDINGS = [
     ('brokenLanding', 11.0, 11.0, {'land': 'brokenLanding'}),
     ('cliffHermitage', 8.0, 10.0, {'land': 'cliffHermitage'}),
 ]
-L.RECIPES.update({'peakPagoda': peak_pagoda, 'stairStele': stair_stele, 'upstruckStone': upstruck_stone, 'skyWell': sky_well, 'brokenLanding': broken_landing, 'cliffHermitage': cliff_hermitage, 'cloudGate': cloud_gate})
+L.RECIPES.update({'peakPagoda': peak_pagoda, 'stairStele': stair_stele, 'upstruckStone': upstruck_stone, 'skyWell': sky_well, 'brokenLanding': broken_landing, 'cliffHermitage': cliff_hermitage})

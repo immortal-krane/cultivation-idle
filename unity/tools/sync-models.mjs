@@ -50,10 +50,6 @@ for (const m of [
   // The marsh benchmark's foe.
   'monsters/marshToad',
 ]) want.add(m);
-// Every monster of the hunting grounds (Editor/Monsters.cs).
-for (const f of readdirSync(join(SRC, 'monsters'))) if (f.endsWith('.glb')) want.add(`monsters/${f.slice(0, -4)}`);
-// The people with a name (Editor/Cast.cs).
-for (const n of 'muChengfeng anQiyue luoQingtian gengWuyou tuobaYe duZhanhun shenYue fengXiao linTian guWenshu xueWuhen yunQingxuan huaLian heiYao baiLuoxue shangYinniang lanRuoxi weiZhaoyan qiaoWanqing meiQingshan qinMuyao yanHongluan'.split(' ')) want.add(`cast/${n}`);
 // Steam only: art/models/steam/ holds models the web never uses (scripts/build-art.mjs does not walk that
 // folder), such as the world's bridges. The Steam world names what it places in its region files.
 if (existsSync(join(SRC, 'steam'))) for (const f of readdirSync(join(SRC, 'steam'))) if (f.endsWith('.glb')) want.add(`steam/${f.slice(0, -4)}`);
@@ -88,7 +84,7 @@ for (const name of [...want].sort()) {
   rmSync(join(DEST, `${name}.glb`), { force: true });
   rmSync(join(DEST, `${name}.glb.meta`), { force: true });
   const tool = player ? 'player-surface.mjs' : PEOPLE[name] ? 'person-far.mjs' : null;
-  const character = player || PEOPLE[name] || /^(townsfolk|cast|monsters|beasts)\//.test(name);
+  const character = player || PEOPLE[name] || /^(townsfolk|monsters|beasts)\//.test(name);
   const changed = Math.max(statSync(from).mtimeMs, character ? statSync(join(here, '../../scripts/character-rig.mjs')).mtimeMs : 0, tool ? statSync(join(here, tool)).mtimeMs : 0);
   if (existsSync(to) && statSync(to).mtimeMs >= changed) {
     kept++;

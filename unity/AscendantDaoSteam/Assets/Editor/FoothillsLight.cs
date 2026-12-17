@@ -12,34 +12,6 @@ namespace AscendantDao.EditorTools
 {
     public static partial class FoothillsBuilder
     {
-        static DayLight.Look DayLook(float hazeFrom, float hazeTo)
-        {
-            return new DayLight.Look
-            {
-                // A warm mid-morning sun, and shade that is a soft neutral: cool from the sky, warm from the streets.
-                sunAngles = new Vector3(40f, 150f, 0f), sunInSky = new Vector3(40f, 150f, 0f),
-                sun = new Color(1f, 0.925f, 0.80f), strength = 1.75f, shadow = 0.92f,
-                skyShade = new Color(0.56f, 0.64f, 0.75f), wallShade = new Color(0.56f, 0.545f, 0.53f), groundShade = new Color(0.40f, 0.36f, 0.31f),
-                haze = new Color(0.77f, 0.82f, 0.86f), hazeFrom = hazeFrom, hazeTo = hazeTo,
-                zenith = new Color(0.30f, 0.49f, 0.73f), glow = new Color(1f, 0.88f, 0.66f), cloud = new Color(0.97f, 0.96f, 0.95f), disc = 3f,
-                exposure = 0.2f
-            };
-        }
-
-        static DayLight.Look DuskLook(float hazeFrom, float hazeTo)
-        {
-            return new DayLight.Look
-            {
-                // The sun is just down behind the western hills: a weak cool light from high up, blue shade, a warm band in the sky.
-                sunAngles = new Vector3(52f, 120f, 0f), sunInSky = new Vector3(1f, 75f, 0f),
-                sun = new Color(0.60f, 0.68f, 1f), strength = 0.42f, shadow = 0.7f,
-                skyShade = new Color(0.25f, 0.29f, 0.43f), wallShade = new Color(0.23f, 0.22f, 0.30f), groundShade = new Color(0.14f, 0.12f, 0.15f),
-                haze = new Color(0.40f, 0.37f, 0.46f), hazeFrom = hazeFrom * 0.6f, hazeTo = hazeTo * 0.8f,
-                zenith = new Color(0.10f, 0.15f, 0.32f), glow = new Color(1f, 0.46f, 0.20f), cloud = new Color(0.44f, 0.34f, 0.42f), disc = 0f,
-                exposure = 0.35f
-            };
-        }
-
         static DayLight Sky(Transform root, float hazeFrom, float hazeTo, DayLight.Swatch[] glows)
         {
             var sun = new GameObject("Sun", typeof(Light)).GetComponent<Light>();
@@ -70,10 +42,11 @@ namespace AscendantDao.EditorTools
             v.transform.SetParent(root, false);
             v.isGlobal = true; v.sharedProfile = profile;
 
+            new GameObject("Breeze").AddComponent<Breeze>().transform.SetParent(root, false);
             var light = new GameObject("Day light").AddComponent<DayLight>();
             light.transform.SetParent(root, false);
             light.sun = sun; light.sky = sky; light.grade = v;
-            light.day = DayLook(hazeFrom, hazeTo); light.dusk = DuskLook(hazeFrom, hazeTo);
+            light.hazeFrom = hazeFrom; light.hazeTo = hazeTo; // the hours themselves are in DayHours.cs
             light.swatches = glows;
             light.Apply(0f);
             EditorUtility.SetDirty(sky);
@@ -160,11 +133,12 @@ namespace AscendantDao.EditorTools
                 if (data.postProcessData == null) data.postProcessData = post;
                 data.renderingMode = RenderingMode.ForwardPlus;
                 if (name == "URP-High") ContactShade(data);
+                AirPass(data); // the mist and the far hills (LandMist.cs)
                 data.SetDirty();
                 EditorUtility.SetDirty(data);
             }
             var high = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/URP-High.asset");
-            if (high != null) { high.shadowDistance = 120f; EditorUtility.SetDirty(high); }
+            if (high != null) { high.shadowDistance = 120f; high.supportsCameraOpaqueTexture = true; EditorUtility.SetDirty(high); } // the solid world's picture, for the water to show the banks
             AssetDatabase.SaveAssets();
         }
 
@@ -176,15 +150,7 @@ namespace AscendantDao.EditorTools
             if (fresh)
             {
                 ao = (ScriptableRendererFeature)ScriptableObject.CreateInstance(typeof(UniversalRendererData).Assembly.GetType("UnityEngine.Rendering.Universal.ScreenSpaceAmbientOcclusion"));
-                ao.name = "Contact shade";
-                AssetDatabase.AddObjectToAsset(ao, data);
-                data.rendererFeatures.Add(ao);
-                var so = new SerializedObject(data); so.Update();
-                var map = so.FindProperty("m_RendererFeatureMap");
-                string guid; long id; AssetDatabase.TryGetGUIDAndLocalFileIdentifier(ao, out guid, out id);
-                map.InsertArrayElementAtIndex(map.arraySize);
-                map.GetArrayElementAtIndex(map.arraySize - 1).longValue = id;
-                so.ApplyModifiedPropertiesWithoutUndo();
+                ao.name = "Contact shade"; Feature(data, ao);
             }
             // From the depth already drawn, after the solid things: no second drawing of the town. Half size.
             var s = new SerializedObject(ao);

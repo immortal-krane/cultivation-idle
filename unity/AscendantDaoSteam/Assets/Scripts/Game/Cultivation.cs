@@ -72,7 +72,7 @@ namespace AscendantDao.Game
                 Open("Three cycles turned, and Herb Gathering opens. Keep cultivating, or gather Spirit Grass: either goes on while you walk, and while you are away.");
             }
             var came = engine.TakeOutcome();
-            if (came != null) { trying = false; lastLog = -1; Came(came); }
+            if (came != null) { trying = false; lastLog = -1; Came(came); var signs = UnityEngine.Object.FindAnyObjectByType<QiSigns>(); if (signs != null) signs.Tried(B(came, "success")); }
             Tell(v);
             var b = v["breakthrough"];
             bool ready = B(b, "ready");
@@ -125,17 +125,17 @@ namespace AscendantDao.Game
             now = hud.Line(menu, "");
             qi = hud.Line(menu, "");
             qiBar = hud.Bar(menu, 0);
-            next = hud.Line(menu, "");
+            next = hud.Aside(menu, "");
             through = hud.Button(menu, "Break through", () => Want("breakthrough"));
             cultivate = hud.Button(menu, "Cultivate", () => engine.Cultivate());
-            cultivateWhat = hud.Line(menu, "");
+            cultivateWhat = hud.Aside(menu, "");
             dao = hud.Button(menu, "Contemplate a Dao", () => Want("dao"));
-            daoWhat = hud.Line(menu, "");
+            daoWhat = hud.Aside(menu, "");
             gather = hud.Button(menu, "Gather Spirit Grass", () => engine.Gather());
-            gatherWhat = hud.Line(menu, "");
+            gatherWhat = hud.Aside(menu, "");
             herb = hud.Line(menu, "");
             herbBar = hud.Bar(menu, 0);
-            herbNext = hud.Line(menu, "");
+            herbNext = hud.Aside(menu, "");
             ring = hud.Line(menu, "");
             hud.Button(menu, "Back to the world", () => hud.Close());
             Refresh(engine.View);

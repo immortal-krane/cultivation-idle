@@ -2,7 +2,8 @@
 // Away from snow it draws as Lit does. The properties and the other passes are Lit's; the forward pass is made from
 // URP's Lit.shader without what this game never uses (parallax, detail maps, lightmaps, decals). If URP is upgraded, compare the two.
 // Two of Lit's own numbers that nothing else here uses: _Parallax 1 says that the picture's alpha marks where snow may lie,
-// _ClearCoatMask 1 that this is a plant, whose leaves have two sides.
+// _ClearCoatMask 1 that this is a plant, whose leaves have two sides. _ClearCoatSmoothness: how far they stir in the wind, metres;
+// over 0.1 for a tree of one piece, where only what is away from the trunk moves.
 // _DetailAlbedoMapScale 2 that its model's corners have colours of their own.
 Shader "AscendantDao/Snowy"
 {
@@ -162,9 +163,25 @@ Shader "AscendantDao/Snowy"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "LandTint.hlsl"
+            #include "Breeze.hlsl"
+
+            // URP's own LitPassVertex, with a leaf moved by the wind first: the whole bough a little, each leaf a little more.
+            Varyings StirVertex(Attributes input)
+            {
+                if (_ClearCoatMask > 0.5 && _ClearCoatSmoothness > 0.0001)
+                {
+                    UNITY_SETUP_INSTANCE_ID(input);
+                    float3 p = TransformObjectToWorld(input.positionOS.xyz); float gust = Gust(p.xz), t = _Time.y;
+                    if (_ClearCoatSmoothness > 0.1) gust *= smoothstep(0.7, 3.0, distance(p.xz, TransformObjectToWorld(float3(0, 0, 0)).xz));
+                    float bough = gust * (0.55 + 0.45 * sin(t * 1.3 + dot(p.xz, float2(0.31, 0.27)))), flutter = sin(t * 5.1 + dot(p, float3(2.3, 3.1, 1.9))) * gust;
+                    p += float3(_Breeze.x, -0.18, _Breeze.y) * (bough * 2.2 + flutter * 0.45) * _ClearCoatSmoothness * (0.35 + 2 * _Breeze.z);
+                    input.positionOS.xyz = TransformWorldToObject(p);
+                }
+                return LitPassVertex(input);
+            }
 
             struct SnowVaryings { Varyings lit; half3 tint : COLOR0; };
-            SnowVaryings SnowVertex(Attributes input, half4 colour : COLOR) { SnowVaryings o; o.lit = LitPassVertex(input); o.tint = _DetailAlbedoMapScale > 1.5 ? colour.rgb : half3(1, 1, 1); return o; }
+            SnowVaryings SnowVertex(Attributes input, half4 colour : COLOR) { SnowVaryings o; o.lit = StirVertex(input); o.tint = _DetailAlbedoMapScale > 1.5 ? colour.rgb : half3(1, 1, 1); return o; }
 
             // URP's own LitPassFragment, with snow laid on the surface before it is lit.
             half4 SnowFragment(SnowVaryings i, bool front : SV_IsFrontFace) : SV_Target

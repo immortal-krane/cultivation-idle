@@ -7,16 +7,6 @@ Writes, for every variant in VARIANTS, art/models/steam/kit/<name>.glb holding <
 and art/models/steam/kit/kit.json (sizes, triangles per LOD, doors and storeys for interiors).
 The GLBs carry the material by name only (steamKit): Unity gives every kit building the one material
 that wears the shared texture.
-
-That sheet is full, and it stays as it is. Each later region's own pieces are a set of their own, with a small sheet
-of their own (steamKit_<set>.png, material steamKit_<set>), so a region can join or change without touching another
-model, and a model still wears one sheet:
-
-    blender ... --python art/blender/steamkit/build.py -- --set coast      (about half a minute each)
-
-builds that set's pieces and the bridges and stairs measured in its region (bridges.json, sectspans.json), and puts
-them into kit.json beside the rest. Building without --set builds today's kit and keeps the joined sets in kit.json.
-This file run from anywhere but art/blender/steamkit writes to ../out beside its folder, never to art/models.
 """
 import json
 import math
@@ -28,10 +18,7 @@ import time
 import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = HERE
-while not os.path.exists(os.path.join(ROOT, 'art', 'blender', 'kit.py')):
-    ROOT = os.path.dirname(ROOT)
-sys.path.insert(0, os.path.join(ROOT, 'art', 'blender'))
+sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import kit  # noqa: E402
 import atlas  # noqa: E402
@@ -47,25 +34,11 @@ import gathering  # noqa: E402
 import willow  # noqa: E402
 import soul  # noqa: E402
 import frost  # noqa: E402
-import streetlife  # noqa: E402
 
 kits.PROPS.update(market.PROPS)
 
-# A later region's set: the region it is for, and the module that holds its pieces.
-SETS = {'cloudland': ('cloudpiercer',), 'redland': ('redDust',), 'highland': ('kunlun',), 'coast': ('leviathanCoast',), 'ember': ('emberWastes',),
-        'mire': ('blackwindMarsh',), 'fallen': ('fallenBattlefield',), 'isles': ('thousandIsles',), 'fens': ('ghostlightFens',), 'dunes': ('mirageSands',),
-        'wildwood': ('venomJungle', 'southernWilds')}
-SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
-LATER = {r: s for s, regions in SETS.items() for r in regions}
-
-
-def set_of(row):
-    """The set a measured bridge or stair belongs to: its region's, or None for the first four."""
-    return LATER.get(row[3].get('line', {}).get('region')) if isinstance(row[3], dict) else None
-
-
-HOME = os.path.join(ROOT, 'art', 'blender', 'steamkit')
-OUT = os.path.join(ROOT, 'art', 'models', 'steam', 'kit') if os.path.normcase(os.path.realpath(HERE)) == os.path.normcase(os.path.realpath(HOME)) else os.path.join(os.path.dirname(HERE), 'out')
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+OUT = os.path.join(ROOT, 'art', 'models', 'steam', 'kit')
 PREVIEW = os.path.join(HERE, 'out')
 os.makedirs(OUT, exist_ok=True)
 os.makedirs(PREVIEW, exist_ok=True)
@@ -119,7 +92,7 @@ VARIANTS = [
     ('prop', 'grassA', 0.6, 0.6, 1, 1, {'prop': 'grass', 'blades': 16}),
     ('prop', 'grassB', 0.6, 0.6, 1, 1, {'prop': 'grass', 'blades': 11}),
     # the city's landmarks (landmarks.py): its wall, gates and towers, the governor's halls, shrines, wells, dye yards
-    *[('land', n, w, d, 1, 2, x) for n, w, d, x in landmarks.LANDMARKS if set_of((n, w, d, x)) is None],
+    *[('land', n, w, d, 1, 2, x) for n, w, d, x in landmarks.LANDMARKS],
     # the country outside the wall (country.py): farmhouses, cabins, cottages, barns, a village's wall, what stands in a yard
     *[('res', n, w, d, st, wl, dict(x, roof=r)) for n, w, d, st, wl, r, x in country.HOUSES],
     *[('land', n, w, d, 1, 0, x) for n, w, d, x in country.BUILDINGS],
@@ -136,32 +109,13 @@ VARIANTS = [
     *rooms.variants(),
     # what lies under the ground (caverns.py): a shell of rock each, with what is in it
     *caverns.variants(),
-    # what fills the market's open middle (streetlife.py): last, and only in colours the sheet already has
-    *[('prop', n, w, d, 1, 0, x) for n, w, d, x, _ in streetlife.YARD],
 ]
-country.YARD_COLS.update({row[0]: row[4] for row in streetlife.YARD})
-GUESTS = {row[0] for row in streetlife.YARD}  # they take no part in sharing out the sheet
-if SET:
-    import importlib
-    own = importlib.import_module(SET)
-    VARIANTS = [('land', n, w, d, 1, 0, x) for n, w, d, x in own.BUILDINGS + [r for r in landmarks.LANDMARKS if set_of(r) == SET]]
-    GUESTS = set()
 RECIPES = {'prop': kits.prop, 'res': kits.residence, 'shop': kits.shop, 'stall': market.stall, 'base': kits.gate_base, 'gate': kits.gatehouse, 'land': landmarks.landmark,
            'tea': lambda spec, lod=0: (lodging.inn if spec.get('house') == 'inn' else rooms.teahouse)(spec, lod), 'room': rooms.inside, 'leaf': rooms.leaf, 'cavern': caverns.cavern}
 
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o, do_unlink=True)
 
-
-def far_lantern(m, at, r=0.26, paper='#efe2c0', wood=kits.P.WOOD_DARK):
-    """A lantern seen from further off: the paper and its caps in one six-sided turn (parts.lantern has three times the faces)."""
-    M = kits.Matrix.Translation(at)
-    glow, dark = kit.painted('lanternPaper' + paper.lstrip('#'), paper, scale=7, depth=0.05), kit.painted('lanternCap' + wood.lstrip('#'), wood, scale=5, depth=0.1)
-    m.lathe([(r * 0.45, -0.22), (r, -0.26 - r * 0.6), (r, -0.26 - r * 1.2), (r * 0.45, -0.3 - r * 1.8)], glow, n=6, M=M, hint=lambda c, o=M.translation: kits.Vector((c.x - o.x, c.y - o.y, 0)))
-    m.lathe([(0, -0.02), (r * 0.5, -0.24)], dark, n=4, smooth=False, M=M, hint=(0, 0, 1))
-
-
-near_lantern = kits.P.lantern
 t0 = time.perf_counter()
 built = []  # (spec, {lod: obj}, sockets, tris per lod)
 for kind, name, w, d, storeys, wealth, roof in VARIANTS:
@@ -171,7 +125,6 @@ for kind, name, w, d, storeys, wealth, roof in VARIANTS:
     spec['seed'] = sum(ord(c) * (i + 1) for i, c in enumerate(spec.get('base', name)))  # an open building is its closed one
     objs, tris, sockets = {}, {}, None
     for lod in ((0,) if kind in ('prop', 'room', 'leaf', 'cavern') else (0, 1) if kind == 'stall' else (0, 1, 2)):
-        kits.P.lantern = far_lantern if SET and lod else near_lantern  # today's models keep theirs
         res = RECIPES[kind](spec, lod)
         if isinstance(res, tuple):
             m, sk = res
@@ -226,9 +179,6 @@ def material_target(name):
         return ('mm_avenuePaving', 4.0, None)
     if name[5:11] in LAND_STONE and name.startswith('stone'):  # the landmarks' own stones, in larger blocks
         return ('mm_stoneFoundation_' + name[5:11], LAND_STONE[name[5:11]], None)
-    if SET and name.startswith('stone') and name[5:11] != kits.P.STONE.lstrip('#'):  # a later region's own stone keeps its colour near by, in blocks of about its own size
-        wide = float(name.split('_')[1])
-        return ('mm_stoneFoundation_' + name[5:11], 2.0 if wide < 0.85 else 2.4 if wide < 1.1 else 3.0, None)
     if name.startswith('stone'):
         return ('mm_stoneFoundation', 2.0, None)
     if name in ('kitDoor', 'kitDoorPoor', 'kitShutter'):
@@ -242,28 +192,13 @@ def material_target(name):
 # One sheet for all of them.
 all_objs = [o for _, _, objs, _, _ in built for o in objs.values()]
 near_objs = [objs[0] for _, _, objs, _, _ in built]
-share = {}
-for o in near_objs if SET else []:
-    cover = atlas.areas([o])
-    for m, v in cover.items():
-        share[m] = max(share.get(m, 0), v / sum(cover.values()))
-slots = atlas.allocate(atlas.areas([o for _, spec, objs, _, _ in built if spec['name'] not in GUESTS for o in objs.values()]), small_sheet=bool(SET),
-                       far={m for o in all_objs for m in o.data.materials if material_target(m.name)} if SET else (), share={m: share.get(m, 0) for o in all_objs for m in o.data.materials})
-# A guest's colour that is not on the sheet takes the square of the same colour under another name.
-stand_in = {}
-for m in {m for _, spec, objs, _, _ in built if spec['name'] in GUESTS for o in objs.values() for m in o.data.materials} - set(slots):
-    same = [q for q in slots if m.name[-6:] in q.name and not atlas.is_decal(q)]
-    if not same:
-        raise RuntimeError(f'the sheet has no square of the colour of {m.name}')
-    stand_in[m] = min(same, key=lambda q: q.name)
-    print('GUEST', m.name, 'wears', stand_in[m].name)
+slots = atlas.allocate(atlas.areas(all_objs))
 t1 = time.perf_counter()
-SHEET = 'steamKit_' + SET if SET else 'steamKit'
-atlas_png = os.path.join(OUT, SHEET + '.png' if SET else 'steamKitAtlas.png')
+atlas_png = os.path.join(OUT, 'steamKitAtlas.png')
 replaced = atlas.bake(slots, atlas_png)
 t_bake = time.perf_counter() - t1
 
-shared, nt, bsdf = kit._tree(SHEET, '#888888')
+shared, nt, bsdf = kit._tree('steamKit', '#888888')
 tex = kit._node(nt, 'ShaderNodeTexImage', image=bpy.data.images.load(atlas_png))
 nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
 
@@ -299,9 +234,8 @@ def metric_uvs(obj):
 
 
 mm_faces = {o.name: metric_uvs(o) for o in near_objs}
-places_on = {**slots, **{m: slots[q] for m, q in stand_in.items()}}
 for o in all_objs:
-    atlas.remap(o, places_on, shared)
+    atlas.remap(o, slots, shared)
 # The textured faces leave the atlas for their own materials, at their own size.
 mm_mats = {}
 for o in near_objs:
@@ -350,7 +284,7 @@ def col_mesh(name, verts, faces):
 atlas_link = tex.outputs['Color'].links[0]
 nt.links.remove(atlas_link)
 
-manifest = {'atlas': os.path.basename(atlas_png), 'atlasSlots': len(slots), 'materialMakerOverrides': replaced,
+manifest = {'atlas': 'steamKitAtlas.png', 'atlasSlots': len(slots), 'materialMakerOverrides': replaced,
             'materials': {m.name: list(v) for m, v in slots.items()},
             'dimensions': {'bay': kits.BAY, 'storey': kits.STOREY, 'plinth': kits.PLINTH, 'doorSingle': [1.1, 2.3], 'doorDouble': [1.8, 2.5]},
             'variants': []}
@@ -420,45 +354,13 @@ for kind, spec, objs, sockets, tris in built:
 t_export = time.perf_counter() - t2
 manifest['mmMaterials'] = sorted(mm_mats)
 manifest['seconds'] = {'build': round(t_build, 1), 'atlasBake': round(t_bake, 1), 'export': round(t_export, 1)}
-
-
-# kit.json holds today's kit and every joined set: `sheets` names the sets' own textures; where each colour
-# lies on one is in sets/<set>.json, which is the set's own part of this file.
-def joined(base, parts):
-    base['variants'] = [v for v in base['variants'] if 'sheet' not in v]
-    base['sheets'] = []
-    for p in parts:
-        base['sheets'].append({'name': p['sheet'], 'file': p['atlas'], 'size': p['size']})
-        base['variants'] += [dict(v, sheet=p['sheet']) for v in p['variants']]
-        base['mmMaterials'] = sorted(set(base['mmMaterials']) | set(p['mmMaterials']))
-    return base
-
-
-SHARE = os.path.join(OUT, 'sets')
-os.makedirs(SHARE, exist_ok=True)
-kit_json = os.path.join(OUT, 'kit.json')
-if SET:
-    manifest.update(sheet=SHEET, size=atlas.SIZE)
-    with open(os.path.join(SHARE, SET + '.json'), 'w') as f:
-        json.dump(manifest, f, indent=1)
-if SET and os.path.exists(kit_json):
-    with open(kit_json) as f:
-        whole = json.load(f)
-else:
-    whole = None if SET else dict(manifest)
-if whole:
-    parts = []
-    for s in SETS:
-        if os.path.exists(os.path.join(SHARE, s + '.json')):
-            with open(os.path.join(SHARE, s + '.json')) as f:
-                parts.append(json.load(f))
-    with open(kit_json, 'w') as f:
-        json.dump(joined(whole, parts), f, indent=1)
+with open(os.path.join(OUT, 'kit.json'), 'w') as f:
+    json.dump(manifest, f, indent=1)
 
 nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
 # Two previews with the shared texture, to check the squares line up before Unity sees them.
 for nm in ('pondSmall_LOD0', 'stoneTable_LOD0', 'potBlue_LOD0', 'vegBed_LOD0', 'grassA_LOD0', 'treePit_LOD0', 'postLanternRed_LOD0', 'stoneLantern_LOD0', 'bannerBlue_LOD0', 'waterVat_LOD0', 'goodsCrates_LOD0', 'goodsBarrels_LOD0', 'resRichB_LOD0', 'shopRichA_LOD0', 'resPoorA_LOD0', 'drumTowerBase_LOD0', 'compoundGate_LOD0', 'compoundGateRich_LOD0', *[v[0] + '_LOD0' for v in market.STALLS], *[v[0] + '_LOD0' for v in market.MARKET_PROPS], 'shopCommonB_LOD0'):
-    if SET or '--no-preview' in sys.argv or '--rooms' in sys.argv:
+    if '--no-preview' in sys.argv or '--rooms' in sys.argv:
         break
     o = bpy.data.objects[nm]
     kit.preview(os.path.join(PREVIEW, nm + '.png'), o, az=-35, el=14, res=720)
@@ -487,4 +389,4 @@ if '--rooms' in sys.argv:  # the open buildings, and each storey of every room f
             bm.to_mesh(cut.data)
             kit.preview(os.path.join(PREVIEW, f"{spec['name']}_{n}.png"), cut, az=-20, el=58, res=900)
             bpy.data.objects.remove(cut, do_unlink=True)
-print('KITBUILD', SET or 'today', json.dumps(manifest['seconds']), len(slots), 'slots')
+print('KITBUILD', json.dumps(manifest['seconds']), len(slots), 'slots')

@@ -224,6 +224,12 @@ namespace AscendantDao.EditorTools
             var scab = SceneBuilder.Model("gear/scabbard");
             if (jian != null) { walker.sword = ((GameObject)PrefabUtility.InstantiatePrefab(jian)).transform; walker.sword.SetParent(player.transform, false); }
             if (scab != null) { walker.scabbard = ((GameObject)PrefabUtility.InstantiatePrefab(scab)).transform; walker.scabbard.SetParent(player.transform, false); }
+            string trail = "Assets/Settings/Sword trail.mat"; var light = AssetDatabase.LoadAssetAtPath<Material>(trail);
+            if (light == null) { light = new Material(Shader.Find("AscendantDao/SwordTrail")); AssetDatabase.CreateAsset(light, trail); }
+            player.AddComponent<SwordFlight>().light = light;
+            string signs = "Assets/Settings/Qi.mat"; var qi = AssetDatabase.LoadAssetAtPath<Material>(signs);
+            if (qi == null) { qi = new Material(Shader.Find("AscendantDao/Qi")); AssetDatabase.CreateAsset(qi, signs); }
+            player.AddComponent<QiSigns>().qi = qi;
             var follow = cam.gameObject.AddComponent<FollowCamera>();
             follow.target = player.transform;
             follow.height = 1.35f; follow.distance = 5.5f; follow.yaw = facing;

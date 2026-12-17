@@ -9,8 +9,6 @@ things take less, so the sheet has room for every region: 128 px for a flat, a d
 (gathering.py). A face larger than its patch
 is squeezed into it, which stretches the brushwork a little on long walls and beams.
 
-A later region's own sheet (build.py --set) holds that region's pieces alone and is as small as they allow: 1024, 2048 or 4096.
-
 Material Maker: a PNG at art/steam-materials/<material name>.png replaces that material's baked paint
 (exported from Material Maker's own window; its command-line export crashes on this machine, 1.8).
 """
@@ -27,8 +25,6 @@ CELL = 256
 UNIT = 64  # the smallest square
 SMALL = {'flat': 128, 'dye': 128, 'jar': 128, 'sack': 128, 'vegLeaf': 128, 'goStone': 128, 'dot': 64}  # by a material's first letters
 KEEP = 0.6  # of a colour's share of the kits' faces (percent): one that covers this much is a wall, and keeps its square
-SHEETS = (1024, 2048, 4096)  # a set's own sheet: the smallest that holds it
-SET_KEEP = 0.04  # of a piece: less is a small thing, and takes 128 px
 BROAD = 12  # the largest surfaces keep 512 px however full the sheet gets
 MARGIN = 6  # pixels kept clear inside each square, so mipmaps don't bleed between squares
 BIG_M, SMALL_M = 3.0, 1.5
@@ -77,37 +73,23 @@ def make_room(surfaces, size):
         print('ATLAS no room for all at full size:', halved, 'of the least seen colours halved')
 
 
-def allocate(area, small_sheet=False, far=(), share=None):
+def allocate(area):
     """Give each material a square: as many of the largest surfaces as fit 512 px, small plain colours 128 or 64 px,
-    the rest 256 px. On a set's own sheet, the colours in `far` (near by, Material Maker covers them) take 128 px,
-    and so does one that is no large part of any piece (`share`: the most of one piece that each covers)."""
+    the rest 256 px."""
     mats = sorted(area, key=lambda m: -area[m])
     whole = sum(area.values())
 
     def small(m):
-        if small_sheet:
-            return UNIT if m.name.startswith('dot') else CELL // 2 if m in far or share[m] < SET_KEEP else CELL
         if area[m] > whole * KEEP / 100:
             return CELL
         return next((px for pre, px in SMALL.items() if m.name.startswith(pre)), CELL)
 
     size = {m: CELL if is_decal(m) else small(m) for m in mats}
     print('ATLAS', len(mats), 'materials,', sum(1 for m in mats if is_decal(m)), 'pictures')
-    global SIZE
-    if small_sheet:
-        need = sum(n * n for n in size.values())
-        SIZE = next(s for s in SHEETS if s * s * 1.1 >= need + (12 * CELL * CELL if s < 2048 else 0))  # 1024 only with room for four broad ones; a little over, and the colours least seen give way (make_room)
-    surfaces = [m for m in mats if not is_decal(m) and not (small_sheet and m in far)]
+    surfaces = [m for m in mats if not is_decal(m)]
     free = (SIZE * SIZE - sum(n * n for n in size.values())) // (CELL * CELL)
-    if small_sheet:  # what room is left goes to the surfaces most seen, then to what is only seen far off
-        left = SIZE * SIZE - sum(n * n for n in size.values())
-        for px in (CELL, CELL // 2):
-            for m in mats:
-                if size[m] == px and not is_decal(m) and left >= 3 * px * px:
-                    size[m], left = 2 * px, left - 3 * px * px
-    else:
-        for m in surfaces[:max(BROAD, free // 3)]:
-            size[m] = 2 * CELL
+    for m in surfaces[:max(BROAD, free // 3)]:
+        size[m] = 2 * CELL
     make_room(surfaces, size)
     grid = SIZE // UNIT
     used = np.zeros((grid, grid), bool)
@@ -194,7 +176,7 @@ def bake(slots, path):
     out = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.clip(lin, 0.0031308, None) ** (1 / 2.4) - 0.055)
 
     # Material Maker overrides: a PNG named after the material replaces its square.
-    own = os.path.join(os.path.dirname(os.path.dirname(kit.__file__)), 'steam-materials')
+    own = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'steam-materials')
     replaced = []
     if os.path.isdir(own):
         for mat, (sx, sy, n) in slots.items():

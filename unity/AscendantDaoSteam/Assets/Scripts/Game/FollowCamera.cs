@@ -32,7 +32,12 @@ namespace AscendantDao.Game
         [System.NonSerialized] public bool handsOff;
         /// <summary>In a room: the camera comes in close and looks down a little, so it stays inside the walls.</summary>
         [HideInInspector] public bool indoors;
-        float inside, held = -1f;
+        /// <summary>For those whom a moving view makes ill: in flight the picture keeps its width and does not lead.</summary>
+        [HideInInspector] public bool calm;
+        float inside, held = -1f, aloft, raised, wide;
+        Vector3 ahead;
+        Walker flier;
+        Camera lens;
         bool hidden;
         readonly List<Renderer> skins = new List<Renderer>();
         static readonly RaycastHit[] hits = new RaycastHit[32];
@@ -101,14 +106,37 @@ namespace AscendantDao.Game
             yaw += autoTurn * Time.deltaTime;
             inside = Mathf.MoveTowards(inside, indoors ? 1f : 0f, Time.deltaTime * 3f);
             float dist = Mathf.Lerp(distance, Mathf.Min(distance, 3.4f), inside);
-            var rot = Quaternion.Euler(Mathf.Lerp(pitch, Mathf.Max(pitch, 24f), inside), yaw, 0);
-            var focus = target.position + Vector3.up * height;
+            var focus = target.position + Vector3.up * height; float tilt = Mathf.Lerp(pitch, Mathf.Max(pitch, 24f), inside);
+            InFlight(ref focus, ref dist, ref tilt);
+            var rot = Quaternion.Euler(tilt, yaw, 0);
             var back = rot * Vector3.back;
             float free = Clear(focus, back, dist, target);
             // In at once, so nothing is ever seen from inside; back out gently, so a row of stalls does not pump the view.
             held = held < 0f || free < held ? free : Mathf.Lerp(held, free, 1f - Mathf.Exp(-3.5f * Time.deltaTime));
             transform.SetPositionAndRotation(focus + back * held, rot);
             Hide(held < (hidden ? 1.05f : 0.9f));
+        }
+
+        /// <summary>
+        /// In the air: further back and wider as they go faster, a little ahead of them, and lifted over ground that rises
+        /// behind. The horizon stays level, and every change takes its time.
+        /// </summary>
+        void InFlight(ref Vector3 focus, ref float dist, ref float tilt)
+        {
+            if (flier == null) { flier = target.GetComponent<Walker>(); lens = GetComponent<Camera>(); if (flier == null) return; if (lens != null) wide = lens.fieldOfView; }
+            float dt = Time.deltaTime; bool up = flier.Flying; if (!up && aloft <= 0f) return;
+            var v = flier.Flight; float fast = Mathf.Clamp01(v.magnitude / Mathf.Max(1f, flier.flyFast));
+            aloft = Mathf.MoveTowards(aloft, up ? 1f : 0f, dt * 0.9f); float ease = aloft * aloft * (3f - 2f * aloft);
+            ahead = Vector3.Lerp(ahead, calm ? Vector3.zero : Vector3.ClampMagnitude(v * 0.07f, 2.1f), 1f - Mathf.Exp(-1.6f * dt));
+            focus += ahead * ease; dist += (0.8f + (calm ? 0f : 2.4f * fast)) * ease;
+            if (flier.world != null)
+            {
+                var at = focus + Quaternion.Euler(tilt, yaw, 0) * Vector3.back * dist; float need = flier.world.CoarseHeight(at.x, at.z) + 2f - focus.y;
+                float want = need > dist * Mathf.Sin(tilt * Mathf.Deg2Rad) ? Mathf.Min(60f, Mathf.Asin(Mathf.Clamp01(need / dist)) * Mathf.Rad2Deg) - tilt : 0f;
+                raised = Mathf.MoveTowards(Mathf.Lerp(raised, Mathf.Max(0f, want), 1f - Mathf.Exp(-4f * dt)), Mathf.Max(0f, want), dt * 2f); tilt += raised * ease;
+            }
+            if (lens != null) lens.fieldOfView = Mathf.Lerp(lens.fieldOfView, wide + (calm || !up ? 0f : 9f * fast), 1f - Mathf.Exp(-2f * dt));
+            if (aloft <= 0f) { ahead = Vector3.zero; raised = 0f; if (lens != null) lens.fieldOfView = wide; }
         }
 
         void Hide(bool on)

@@ -1,0 +1,75 @@
+// The air between the eye and the world, laid over the finished picture before its grade: mist that lies in the low ground
+// and spills round whatever stands in it, and the far hills turning cool and pale. DayLight.cs says how much at this hour,
+// Editor/LandMist.cs where the low ground is. The near field stays clear.
+Shader "AscendantDao/Air"
+{
+    SubShader
+    {
+        Tags { "RenderPipeline" = "UniversalPipeline" }
+        ZWrite Off Cull Off ZTest Always
+        Blend One OneMinusSrcAlpha
+        Pass
+        {
+            Name "Air"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #include "LandTint.hlsl"
+
+            TEXTURE2D(_LandFloor);  // red: the height of the low ground round about, metres; green: how much of a hollow it is
+            float4 _AirMist;        // colour; alpha: how much lies now
+            float4 _AirSun;         // what the sun adds to it, looking that way
+            float4 _AirFar;         // the far hills' colour; alpha: how far they turn to it
+            float4 _AirTowards;     // towards the sun
+
+            static const int Steps = 10;
+            static const float Nearest = 35, Farthest = 2600, Deep = 13; // metres; Deep: how quickly it thins with height
+
+            half4 Frag(Varyings i) : SV_Target
+            {
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+                float raw = SampleSceneDepth(i.texcoord);
+                #if UNITY_REVERSED_Z
+                    bool sky = raw <= 0.0000001; float clip = max(raw, 0.0000001);
+                #else
+                    bool sky = raw >= 0.9999999; float clip = min(lerp(UNITY_NEAR_CLIP_VALUE, 1, raw), 0.9999999);
+                #endif
+                float3 eye = _WorldSpaceCameraPos, to = ComputeWorldSpacePosition(i.texcoord, clip, UNITY_MATRIX_I_VP) - eye;
+                float far = length(to); float3 dir = to / far; if (sky) far = Farthest;
+
+                // Cooler and paler with distance, before the haze proper closes in.
+                float fade = sky ? 0 : _AirFar.a * (1 - exp(-max(0, far - 220) / 1500));
+
+                // The mist: from sample to sample the height above the low ground is taken to change evenly, so its flat top stays smooth.
+                float thick = 0, end = min(far, Farthest);
+                if (_AirMist.a > 0.002 && end > Nearest && _LandMap.z != 0)
+                {
+                    float was = Nearest, wasUp = 0, wasMuch = 0;
+                    for (int k = 0; k <= Steps; k++)
+                    {
+                        float s = (float)k / Steps, at = lerp(Nearest, end, s * s); float3 p = eye + dir * at;
+                        float4 low = LandColour(TEXTURE2D_ARGS(_LandFloor, sampler_LinearClamp), p);
+                        float2 drift = p.xz * 0.006 + _Time.y * float2(0.006, 0.0025);
+                        float patch = SnowNoise(drift) * 0.65 + SnowNoise(drift * 2.7 + 9.1) * 0.35;
+                        float up = (p.y - low.r) / Deep - patch * 1.1, much = low.a * (0.16 + low.g) * smoothstep(0.12, 0.75, patch + low.g * 0.35) * smoothstep(Nearest, 190, at);
+                        if (k > 0)
+                        {
+                            float a = max(0, wasUp), b = max(0, up), d = b - a;
+                            thick += (at - was) * (wasMuch + much) * 0.5 * (abs(d) < 0.02 ? exp(-a) : (exp(-a) - exp(-b)) / d);
+                        }
+                        was = at; wasUp = up; wasMuch = much;
+                    }
+                }
+                float lies = 0.82 * (1 - exp(-thick * _AirMist.a * 0.011));
+                float sunward = pow(saturate(dot(dir, _AirTowards.xyz) * 0.5 + 0.5), 6);
+                float3 mist = _AirMist.rgb + _AirSun.rgb * sunward;
+                // Premultiplied: the mist over the far tint.
+                return half4(mist * lies + _AirFar.rgb * fade * (1 - lies), 1 - (1 - lies) * (1 - fade));
+            }
+            ENDHLSL
+        }
+    }
+}

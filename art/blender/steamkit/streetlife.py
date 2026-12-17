@@ -169,99 +169,9 @@ def notice_board(m, rnd):
             m.box((-w * 0.75, -0.008, -h * 0.85), (-w * 0.35, -0.004, -h * 0.55), P.flat('#a83a2a'), M=T)  # a seal
 
 
-def _limb(m, at, turn, wood, brass, leg=False, s=1.0):
-    """A puppet's arm or leg, off the puppet: two turned lengths with a brass ball between, and a hand or a foot."""
-    M = Matrix.Translation(at) @ Matrix.Rotation(turn, 4, 'Y') @ Matrix.Scale(s, 4)
-    for z in (0.0, -0.31):
-        m.lathe([(0, z - 0.02), (0.035, z - 0.03), (0.052, z - 0.1), (0.04, z - 0.25), (0.028, z - 0.27), (0, z - 0.27)], wood['Z'], n=7, M=M)
-    for z in (0.0, -0.29):
-        P.ball(m, (0, 0, z), 0.04, brass, n=7, rings=4, M=M)
-    if leg:
-        m.box((-0.04, -0.15, -0.64), (0.04, 0.05, -0.57), wood['X'], M=M)
-    else:
-        m.box((-0.035, -0.018, -0.68), (0.035, 0.018, -0.58), wood['X'], M=M)
-        for k in range(3):
-            m.box((-0.033 + 0.024 * k, -0.01, -0.75), (-0.015 + 0.024 * k, 0.01, -0.68), wood['Z'], M=M)
-
-
-def puppet_bench(m, rnd):
-    """A puppet maker's bench: a body half built lying on it, arms and legs hung up along the rail, a head on its post
-    with the face not yet cut. Whoever works here stands at the front."""
-    cut = P.flat('#c2a366')  # fresh wood, not yet oiled: it shows against the bench
-    dark, pale, brass, iron = P.timber(P.WOOD_DARK), {'X': cut, 'Y': cut, 'Z': cut}, P.flat('#b8954e'), P.flat('#3f4a52')
-    m.box((-1.1, -0.38, 0.8), (1.1, 0.38, 0.88), dark['X'])
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            m.box((sx * 1.0 - 0.05, sy * 0.3 - 0.05, 0), (sx * 1.0 + 0.05, sy * 0.3 + 0.05, 0.8), dark['Z'], skip=('bottom', 'top'))
-        m.box((sx * 1.0 - 0.03, -0.3, 0.2), (sx * 1.0 + 0.03, 0.3, 0.26), dark['Y'])
-        m.box((sx * 1.04 - 0.04, 0.3, 0.88), (sx * 1.04 + 0.04, 0.38, 1.95), dark['Z'])
-    m.box((-0.95, 0.24, 0.26), (0.95, 0.3, 0.3), dark['X'])
-    m.box((-1.18, 0.3, 1.9), (1.18, 0.38, 1.98), dark['X'])
-    for k, x in enumerate((-0.86, -0.6, -0.34, 0.2, 0.5, 0.82)):  # limbs, each by a loop from its peg
-        m.tube([((x, 0.28, 1.94), 0.008), ((x, 0.25, 1.82), 0.008)], iron, n=3)
-        _limb(m, (x, 0.25, 1.79), 0.06 * (-1) ** k, pale, brass, leg=k % 2 == 1, s=1.0 + 0.04 * (k % 3))
-    T = Matrix.Translation((-0.1, -0.08, 1.02)) @ Matrix.Rotation(math.pi / 2, 4, 'Y') @ Matrix.Diagonal((0.72, 1, 1, 1))  # the body, on its back
-    m.lathe([(0, -0.3), (0.13, -0.3), (0.15, -0.22), (0.1, -0.02), (0.17, 0.2), (0.13, 0.28), (0.05, 0.31), (0, 0.31)], pale['X'], n=10, M=T)
-    for z in (-0.02, 0.22):
-        m.lathe([(0.12 if z < 0 else 0.172, z - 0.018), (0.135 if z < 0 else 0.18, z), (0.12 if z < 0 else 0.172, z + 0.018)], brass, n=10, M=T)
-    for y in (-0.22, 0.06):
-        P.ball(m, (0.09, y, 1.02), 0.035, brass, n=6, rings=4)
-    m.lathe([(0, 0.88), (0.1, 0.88), (0.1, 0.91), (0.02, 0.92), (0.02, 1.08), (0, 1.08)], dark['Z'], n=8, M=Matrix.Translation((0.72, 0.02, 0)))  # the head
-    P.ball(m, (0.72, 0.02, 1.2), 0.11, pale['Z'], n=10, rings=7, squash=(0.88, 1, 1.18))
-    m.box((0.70, -0.11, 1.17), (0.74, -0.085, 1.22), pale['Z'])
-    P.ball(m, (0.72, 0.04, 1.36), 0.04, dark['Z'], n=7, rings=4)
-    for k, (x, y) in enumerate(((-0.78, -0.22), (-0.66, -0.18), (-0.54, -0.24))):  # a chisel, a file, an awl
-        m.box((x - 0.012, y - 0.02, 0.88), (x + 0.012, y + 0.1, 0.9), iron)
-        P.pole(m, (x, y - 0.13, 0.895), (x, y - 0.02, 0.895), 0.015, pale['Y'])
-    _limb(m, (0.36, -0.24, 0.93), math.pi / 2, pale, brass, s=0.8)
-    P.basket(m, (-0.5, 0.02, 0), r=0.2, h=0.26)
-    for k in range(5):  # blanks to be turned, standing in it
-        a = k * 1.3
-        P.pole(m, (-0.5 + 0.06 * math.cos(a), 0.02 + 0.06 * math.sin(a), 0.05), (-0.5 + 0.14 * math.cos(a), 0.02 + 0.14 * math.sin(a), rnd.uniform(0.44, 0.6)), 0.025, pale['Z'])
-
-
-def planting_bed(m, rnd):
-    """A bed of one's own, edged with boards: three ridges of dark earth, what is coming up in them, a bamboo frame for what
-    climbs, a pail with its dipper and a tally stuck in the corner."""
-    wood, bamboo, earth = P.timber('#6f4827'), P.flat(M.BAMBOO, name='bambooRing'), P.flat('#5a4030')
-    w, d = 1.6, 1.1
-    for s in (-1, 1):
-        m.box((-w - 0.05, s * d - 0.04, -0.15), (w + 0.05, s * d + 0.04, 0.26), wood['X'])
-        m.box((s * w - 0.04, -d, -0.15), (s * w + 0.04, d, 0.26), wood['Y'])
-        for t in (-1, 1):
-            m.box((s * w - 0.06, t * d - 0.06, -0.2), (s * w + 0.06, t * d + 0.06, 0.34), wood['Z'])
-    n, ridge = 12, []
-    for j in range(13):  # the earth, raked up in three ridges
-        y = -d + 2 * d * j / 12
-        for i in range(n + 1):
-            ridge.append((-w + 2 * w * i / n, y, 0.17 + 0.07 * math.cos(2 * math.pi * 1.5 * (y / d)) * -1 + (rnd.uniform(-0.012, 0.012) if 0 < j < 12 else 0)))
-    m.add(ridge, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(12) for i in range(n)], earth, smooth=False, hint=(0, 0, 1))
-    greens = [P.flat(c) for c in ('#6b7a4a', '#5a6b42', '#8a7a4a')]
-    for row, y in enumerate((-d * 2 / 3, 0.0, d * 2 / 3)):
-        for k in range(7):
-            x, s = -w + 0.28 + 0.44 * k + rnd.uniform(-0.04, 0.04), (0.2, 0.28, 0.16)[row] * rnd.uniform(0.8, 1.2)
-            for q in range(5 if row < 2 else 4):
-                a = q * 1.257 + k
-                o, f = Vector((x, y, 0.22)), Vector((math.cos(a), math.sin(a), 0))
-                p = Vector((-f.y, f.x, 0)) * s * 0.28
-                mid, tip = o + f * s * 0.5 + Vector((0, 0, s * 0.75)), o + f * s + Vector((0, 0, s * 0.62))
-                for hint in (1, -1):
-                    m.add([tuple(o), tuple(mid - p), tuple(tip), tuple(mid + p)], [(0, 1, 2, 3)], greens[(row + (k + q) % 5 // 4) % 3], smooth=False, hint=(0, 0, hint))
-    for x in (-1.3, -0.45, 0.4, 1.25):  # the frame at the back
-        P.pole(m, (x - 0.14, d * 0.5, 0.1), (x + 0.04, d * 0.72, 1.35), 0.016, bamboo)
-        P.pole(m, (x - 0.14, d * 0.92, 0.1), (x + 0.04, d * 0.7, 1.35), 0.016, bamboo)
-    P.pole(m, (-1.45, d * 0.71, 1.3), (1.45, d * 0.71, 1.3), 0.018, bamboo)
-    m.box((-w + 0.16, -d + 0.12, 0.15), (-w + 0.24, -d + 0.14, 0.62), P.timber('#96673a')['Z'])
-    P.basket(m, (w + 0.35, -0.5, 0), r=0.2, h=0.32)
-    m.lathe([(0.17, 0.27), (0, 0.27)], P.flat('#3f5563'), n=10, M=Matrix.Translation((w + 0.35, -0.5, 0)), hint=(0, 0, 1))
-    P.pole(m, (w + 0.3, -0.5, 0.2), (w + 0.62, -0.62, 0.62), 0.015, bamboo)
-
-
 YARD = [
     ('teaAwning', 5.4, 4.6, {'prop': 'gather', 'make': (tea_awning, {})}, [((-2.25, .5, 0), (1.15, 1.2, .9)), ((1.3, .35, 0), (2.3, 1.2, .8)), ((-2.46, -1.76, 0), (-2.34, -1.64, 2.5)), ((2.34, -1.76, 0), (2.46, -1.64, 2.5))]),
     ('teaTable', 2.0, 2.0, {'prop': 'gather', 'make': (tea_table, {})}, [((-.42, -.42, 0), (.42, .42, .71))]),
     ('herbTrays', 4.6, 1.5, {'prop': 'gather', 'make': (herb_trays, {})}, [((-1.6, -.5, 0), (1.6, .65, 1.8))]),
-    ('puppetBench', 2.4, 0.9, {'prop': 'gather', 'make': (puppet_bench, {})}, [((-1.1, -.38, 0), (1.1, .38, .9)), ((-1.1, .28, .9), (1.1, .4, 2.0))]),
-    ('plantingBed', 4.0, 2.4, {'prop': 'gather', 'make': (planting_bed, {})}, [((-1.66, -1.16, -.2), (1.66, 1.16, .24)), ((1.76, -.7, 0), (2.14, -.3, .34))]),
     ('noticeBoard', 2.9, 0.9, {'prop': 'gather', 'make': (notice_board, {})}, [((-1.2, -.1, 0), (1.2, .1, 2.2))]),
 ]

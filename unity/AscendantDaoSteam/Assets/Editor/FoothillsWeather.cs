@@ -28,6 +28,15 @@ namespace AscendantDao.EditorTools
             string path = SharedDir + "Fall.mat"; var fall = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (fall == null) { fall = new Material(Shader.Find("AscendantDao/Fall")); AssetDatabase.CreateAsset(fall, path); }
             w.fall = fall;
+            var heard = new GameObject("Sounds").AddComponent<Soundscape>(); heard.transform.SetParent(root, false); heard.rig = rig; var clips = new List<AudioClip>();
+            foreach (var id in AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/Models/sounds" }))
+            {
+                // The long loops stay packed in memory; a footstep must be there at once.
+                var file = AssetDatabase.GUIDToAssetPath(id); var how = (AudioImporter)AssetImporter.GetAtPath(file); var set = how.defaultSampleSettings; var want = file.Contains("/amb-") ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
+                if (set.loadType != want) { set.loadType = want; how.defaultSampleSettings = set; how.SaveAndReimport(); }
+                clips.Add(AssetDatabase.LoadAssetAtPath<AudioClip>(file));
+            }
+            heard.clips = clips.ToArray(); if (clips.Count == 0) report.Add("Sounds: none (run node unity/tools/sync-models.mjs)");
             report.Add("Weather: " + wet.Count + " materials get wet");
         }
 

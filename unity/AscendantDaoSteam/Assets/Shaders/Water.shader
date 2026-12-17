@@ -1,6 +1,9 @@
-// The Steam world's rivers and lakes: rippled (no texture: value noise in world space, moving), coloured
-// by how deep the water is over the ground (from the camera's depth), pale foam where it laps the shore,
-// the sky in it at a glancing look, and the sun's glint. Transparent, so the shallows show their bed.
+// The Steam world's rivers and lakes. No picture is used: the ripples are noise in the world, carried along by the stream
+// (its way and its speed are in the mesh's uv, FoothillsGround.cs WaterSheet), faster and whiter where it runs steep, and
+// streaming down where it falls. Coloured by how deep it is over the ground (from the camera's depth), with foam that comes
+// and goes along the shore. At a low look the sky is in it, and on High the banks and trees too, found in the picture
+// already drawn (_WaterMirror, Settings.cs). Water at the sea's own height has no stream but a swell, and waves that come in
+// over the shallows and break. Transparent, so the shallows show their bed.
 Shader "AscendantDao/Water"
 {
     Properties
@@ -23,27 +26,34 @@ Shader "AscendantDao/Water"
             ZWrite Off
             Cull Back
             HLSLPROGRAM
+            #pragma target 3.5
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_fog
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
             #include "LandTint.hlsl"
+            #include "Breeze.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Shallow, _Deep, _Sky;
                 float _Clear, _Ripple, _Flow;
             CBUFFER_END
             float _RainOnWater; // Weather.cs
+            float _WaterMirror; // 1: the banks are seen in it (Settings.cs)
+            float4 _AirFar;     // the sky higher up, at this hour (DayLight.cs)
 
-            struct Attributes { float4 positionOS : POSITION; };
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 stream : TEXCOORD0; };
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 float4 screen : TEXCOORD1;
-                float fog : TEXCOORD2;
+                float3 streamFog : TEXCOORD2; // the stream, metres a second, and the fog
+                float3 normalWS : TEXCOORD3;
             };
 
             Varyings Vert(Attributes a)
@@ -53,53 +63,125 @@ Shader "AscendantDao/Water"
                 v.positionCS = p.positionCS;
                 v.positionWS = p.positionWS;
                 v.screen = ComputeScreenPos(p.positionCS);
-                v.fog = ComputeFogFactor(p.positionCS.z);
+                v.streamFog = float3(a.stream, ComputeFogFactor(p.positionCS.z));
+                v.normalWS = TransformObjectToWorldNormal(a.normalOS);
                 return v;
             }
 
-            float Hash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
-            float Noise(float2 p)
+            // Noise with its slope: (height, dh/dx, dh/dz), so one look at it gives both.
+            float3 Swell(float2 p)
             {
-                float2 i = floor(p), f = frac(p);
-                float2 u = f * f * (3 - 2 * f);
-                return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), u.x), lerp(Hash(i + float2(0, 1)), Hash(i + float2(1, 1)), u.x), u.y);
+                float2 i = floor(p), f = frac(p), u = f * f * (3 - 2 * f), du = 6 * f * (1 - f);
+                float a = BreezeHash(i), b = BreezeHash(i + float2(1, 0)), c = BreezeHash(i + float2(0, 1)), d = BreezeHash(i + float2(1, 1));
+                float k = a - b - c + d;
+                return float3(a + (b - a) * u.x + (c - a) * u.y + k * u.x * u.y, du * float2(b - a + k * u.y, c - a + k * u.x));
             }
-            float Waves(float2 p, float t)
+            float3 Waves(float2 p, float t, float fine)
             {
-                return Noise(p * 0.45 + float2(t * 0.6, t * 0.35)) * 0.6
-                     + Noise(p * 1.3 - float2(t * 0.4, -t * 0.7)) * 0.3
-                     + Noise(p * 3.1 + float2(-t, t * 0.8)) * 0.1;
+                float3 a = Swell(p * 0.45 + float2(t * 0.6, t * 0.35)), b = Swell(p * 1.3 - float2(t * 0.4, -t * 0.7));
+                float3 w = float3(a.x * 0.6 + b.x * 0.3, a.yz * 0.27 + b.yz * 0.39);
+                if (fine > 0.01) { float3 c = Swell(p * 3.1 + float2(-t, t * 0.8)); w += float3(c.x * 0.1, c.yz * 0.31) * fine; }
+                return w;
+            }
+
+            // The sea's long waves: crests running two ways across each other.
+            float SeaSwell(float2 p, float t)
+            {
+                float2 bend = float2(BreezeNoise(p / 47), BreezeNoise(p / 47 + 19.7)) * 14;
+                float a = sin((dot(p + bend, float2(0.94, 0.34)) / 11 + t * 0.55)), b = sin((dot(p - bend, float2(-0.42, 0.91)) / 17 - t * 0.4));
+                return pow(a * 0.5 + 0.5, 2) * 0.62 + pow(b * 0.5 + 0.5, 2) * 0.38;
+            }
+
+            // What the water shows of the bank: along the mirrored look, the first thing already drawn in the way. w: how sure.
+            half4 Mirror(float3 from, float3 dir, float jitter)
+            {
+                float3 p = from; float stride = 0.35;
+                [loop] for (int i = 0; i < 18; i++)
+                {
+                    p += dir * stride * (i == 0 ? 0.4 + jitter : 1); stride *= 1.24;
+                    float4 c = TransformWorldToHClip(p); if (c.w < 0.1) break;
+                    float4 s = ComputeScreenPos(c); float2 uv = s.xy / s.w; if (any(uv < 0.002) || any(uv > 0.998)) break;
+                    float scene = LinearEyeDepth(SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, uv, 0).r, _ZBufferParams), behind = c.w - scene;
+                    if (behind > 0 && behind < stride * 1.6 + 0.4)
+                    {
+                        // Back by halves to where it was met.
+                        float3 lo = p - dir * stride / 1.24, hi = p;
+                        for (int k = 0; k < 4; k++)
+                        {
+                            float3 m = (lo + hi) * 0.5; c = TransformWorldToHClip(m); s = ComputeScreenPos(c); uv = s.xy / s.w;
+                            if (c.w > LinearEyeDepth(SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, uv, 0).r, _ZBufferParams)) hi = m; else lo = m;
+                        }
+                        float2 edge = smoothstep(0, 0.12, uv) * smoothstep(0, 0.12, 1 - uv);
+                        return half4(SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, uv, 0).rgb, edge.x * edge.y * saturate(2.2 - i / 9.0));
+                    }
+                }
+                return 0;
             }
 
             half4 Frag(Varyings v) : SV_Target
             {
-                float t = _Time.y * _Flow;
-                float2 p = v.positionWS.xz;
-                const float e = 0.15;
-                float h = Waves(p, t), hx = Waves(p + float2(e, 0), t), hz = Waves(p + float2(0, e), t);
-                float3 n = normalize(float3(-(hx - h) / e * _Ripple, 1, -(hz - h) / e * _Ripple));
+                float3 view = GetWorldSpaceNormalizeViewDir(v.positionWS); float far = v.screen.w, t = _Time.y * _Flow; float2 p = v.positionWS.xz;
+                float sea = step(v.positionWS.y, 0.12); float2 stream = v.streamFog.xy * (1 - sea); float speed = length(stream), steep = 1 - saturate(normalize(v.normalWS).y); float2 along = stream / max(0.001, speed);
+                float calm = saturate(1 - far / 420), fine = saturate(1 - far / 70);
+
+                // Two drawings of the ripples, each carried down the stream and let go before it is pulled out of shape.
+                float turn = _Time.y * 0.45 + BreezeNoise(p * 0.08) * 1.0, f0 = frac(turn), f1 = frac(turn + 0.5), w1 = abs(1 - 2 * f0); float2 carried = min(speed, 3.0) * along / 0.45;
+                float3 wave = speed > 0.05 ? lerp(Waves(p - carried * f0, t, fine), Waves(p - carried * f1 + 37.3, t, fine), w1) : Waves(p, t + _Breeze.w * 0.02, fine);
+                float rough = _Ripple * (0.75 + 0.5 * _Breeze.z + 0.5 * saturate(speed * 0.4)) * (0.25 + 0.75 * calm);
+                float2 slope = wave.yz * rough; float swell = 0;
+                if (sea > 0.5)
+                {
+                    swell = SeaSwell(p, _Time.y); slope += float2(SeaSwell(p + float2(0.8, 0), _Time.y) - swell, SeaSwell(p + float2(0, 0.8), _Time.y) - swell) / 0.8 * 1.5 * saturate(1 - far / 1600);
+                }
+                float3 n = normalize(normalize(v.normalWS) + float3(-slope.x, 0, -slope.y));
                 if (_RainOnWater > 0.01) // drops: a jitter of small rings close by
                 {
-                    float near = _RainOnWater * saturate(1 - v.screen.w / 45); float2 q = p * 7; float s = floor(_Time.y * 12);
-                    n = normalize(n + float3(Noise(q + s * 3.7) - 0.5, 0, Noise(q - s * 5.1) - 0.5) * 0.5 * near);
+                    float near = _RainOnWater * saturate(1 - far / 45); float2 q = p * 7; float s = floor(_Time.y * 12);
+                    n = normalize(n + float3(BreezeNoise(q + s * 3.7) - 0.5, 0, BreezeNoise(q - s * 5.1) - 0.5) * 0.5 * near);
                 }
-                float3 view = GetWorldSpaceNormalizeViewDir(v.positionWS);
 
                 // How much water is under this point, along the look, then roughly straight down.
-                float2 uv = v.screen.xy / v.screen.w;
-                float scene = LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
-                float depth = max(0, scene - v.screen.w) * saturate(abs(view.y) + 0.15);
+                float2 uv = v.screen.xy / far; float scene = LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
+                float depth = max(0, scene - far) * saturate(abs(view.y) + 0.15);
 
-                Light sun = GetMainLight();
+                Light sun = GetMainLight(TransformWorldToShadowCoord(v.positionWS), v.positionWS, 1); half shade = lerp(0.72, 1, sun.shadowAttenuation);
                 float4 lent = LandColour(TEXTURE2D_ARGS(_LandWater, sampler_LinearClamp), v.positionWS); lent.rgb *= LandLight(_Shallow.rgb) / 0.376; // the region's water, as bright as the hour leaves it
-                half3 water = lerp(lerp(_Shallow.rgb, lent.rgb, lent.a), lerp(_Deep.rgb, lent.rgb * 0.35, lent.a), saturate(depth / _Clear)) * (0.55 + 0.45 * saturate(sun.direction.y));
-                float fresnel = pow(1 - saturate(dot(n, view)), 4);
-                float glint = pow(saturate(dot(n, normalize(sun.direction + view))), 180) * 1.4;
-                half3 colour = lerp(water, _Sky.rgb, fresnel * 0.85) + glint * sun.color;
-                float foam = (1 - smoothstep(0.0, 0.35, depth)) * (0.5 + 0.5 * Noise(p * 2.3 + t));
-                colour = lerp(colour, half3(0.92, 0.95, 0.95), foam * 0.45);
-                float alpha = max(saturate(0.35 + depth / (_Clear * 0.6)), fresnel * 0.9);
-                return half4(MixFog(colour, v.fog), saturate(alpha * 0.95 + 0.05));
+                half3 water = lerp(lerp(_Shallow.rgb, lent.rgb, lent.a), lerp(_Deep.rgb, lent.rgb * 0.35, lent.a), saturate(depth / _Clear)) * (0.55 + 0.45 * saturate(sun.direction.y)) * shade;
+                water *= 1 + (wave.x - 0.45) * 0.35 * calm + (swell - 0.4) * 0.22 * sea; // light through the backs of the waves
+
+                float fresnel = 0.03 + 0.97 * pow(1 - saturate(dot(n, view)), 4.5); float3 back = reflect(-view, normalize(float3(n.x * 0.6, n.y, n.z * 0.6))); back.y = abs(back.y);
+                half3 sky = lerp(unity_FogColor.rgb, _AirFar.a > 0 ? _AirFar.rgb : _Sky.rgb, saturate(back.y * 1.7));
+                if (_WaterMirror > 0.5 && far < 160 && steep < 0.2)
+                {
+                    half4 bank = Mirror(v.positionWS, back, BreezeHash(v.positionCS.xy) * 0.5); sky = lerp(sky, bank.rgb, bank.a * saturate(2 - far / 80));
+                }
+                float glint = pow(saturate(dot(n, normalize(sun.direction + view))), 220) * 1.6 * sun.shadowAttenuation;
+                half3 colour = lerp(water, sky, fresnel * 0.9) + glint * sun.color;
+
+                // White water: long streaks where it hurries, more of them the steeper it goes, all of it where it falls.
+                half3 pale = half3(0.9, 0.95, 0.96) * (SampleSH(float3(0, 1, 0)) + sun.color * (0.25 + 0.5 * saturate(sun.direction.y)) * sun.shadowAttenuation) * 0.8;
+                float hurry = smoothstep(1.4, 4.5, speed), fall = smoothstep(0.12, 0.45, steep), white = 0;
+                if (hurry + fall > 0.01)
+                {
+                    float down = dot(p, along) - v.positionWS.y * 1.2, across = dot(p, float2(-along.y, along.x)), run = _Time.y * (1.5 + 3.5 * fall + speed * 0.5);
+                    float s = BreezeNoise(float2(across * 2.6, (down - run) * 0.55)) * 0.6 + BreezeNoise(float2(across * 6.5 + 9, (down - run * 1.25) * 1.1)) * 0.4;
+                    white = smoothstep(0.66 - 0.4 * max(hurry * 0.6, fall), 0.95 - 0.35 * fall, s) * max(hurry * 0.7, fall);
+                }
+                // Along the shore: a broken edge, and a thinner line that comes in after it.
+                float lace = BreezeNoise(p * 2.1 + t * 0.6) * 0.6 + BreezeNoise(p * 5.3 - t) * 0.4, lap = 0.16 + 0.07 * sin(_Time.y * 0.8 + BreezeNoise(p * 0.3) * 9);
+                float shore = (1 - smoothstep(lap * 0.4, lap, depth)) * smoothstep(0.25, 0.6, lace) + (1 - smoothstep(0.02, 0.05, abs(depth - lap * 1.9))) * smoothstep(0.5, 0.75, lace) * 0.6;
+                float foam = saturate(shore * 0.75 * (0.4 + 0.6 * calm) + white);
+                if (sea > 0.5)
+                {
+                    // Lines of surf: each is born where the bed comes up to it, and runs in and thins out on the sand.
+                    float still = max(0, scene - far) * max(0.02, abs(view.y)), run = frac(still * 0.72 + _Time.y * 0.085 + BreezeNoise(p / 23) * 0.9);
+                    float surf = smoothstep(0.80, 0.97, run) * (1 - smoothstep(0.97, 1.0, run)) * smoothstep(2.6, 0.9, still) * smoothstep(0.25, 0.6, lace + 0.15);
+                    foam = max(surf * 1.35, (1 - smoothstep(0.0, 0.16, still)) * (0.55 + 0.4 * lace));
+                    foam = saturate(max(foam, smoothstep(0.80, 0.95, swell) * smoothstep(0.62, 0.8, lace) * 0.4 * saturate(1 - far / 500))); // a few white tops
+                }
+                colour = lerp(colour, pale, foam);
+                float alpha = max(max(saturate(0.3 + depth / (_Clear * 0.6)), fresnel * 0.92), foam);
+                return half4(MixFog(colour, v.streamFog.z), saturate(alpha * 0.95 + 0.05) * smoothstep(0, 0.035, depth + steep));
             }
             ENDHLSL
         }

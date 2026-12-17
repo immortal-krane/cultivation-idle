@@ -98,7 +98,7 @@ namespace AscendantDao.Game
                 controls = new Controls();
                 controls.Enable();
                 walker.controls = controls;
-                if (follow != null) follow.controls = controls;
+                if (follow != null) { follow.controls = controls; follow.sensitivity = Settings.LookSensitivity; follow.invertY = Settings.InvertY; follow.calm = Settings.CalmCamera; }
                 if (!Bench.Active) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
             }
             if (streamer != null)

@@ -784,9 +784,44 @@ namespace AscendantDao.EditorTools
         static void WaterTile(int a, int b)
         {
             float frozen = land.plan["ice"] != null ? Num(land.plan, "ice", 9999f) : 9999f;
-            WaterSheet(a, b, "Water", waterMat, lv => lv < frozen);
+            var sheet = WaterSheet(a, b, "Water", waterMat, lv => lv < frozen);
+            if (sheet != null) HearWater(sheet, a, b);
+            if (sheet != null) Spray(sheet.transform, (p, q) => waterAt[(b * Size - (int)Z0 + q) * FW + a * Size - (int)X0 + p], Size + 1, new Vector2(a * Size, b * Size));
             if (frozen > 9000f) return;
             var ice = WaterSheet(a, b, "Ice", iceMat, lv => lv >= frozen); if (ice != null) ice.AddComponent<MeshCollider>().sharedMesh = ice.GetComponent<MeshFilter>().sharedMesh;
+        }
+
+        /// <summary>Which way the water runs and how fast, metres a second: down its own slope, felt over a few strides. A lake lies still.</summary>
+        static Vector2 Stream(int gx, int gz)
+        {
+            System.Func<int, int, float> at = (x, z) => x < 0 || z < 0 || x >= FW || z >= FH ? float.NaN : waterAt[z * FW + x];
+            float here = at(gx, gz); var slope = Vector2.zero; float weight = 0; if (float.IsNaN(here)) return slope;
+            for (int k = 0; k < 16; k++)
+            {
+                float a = k * Mathf.PI / 8f; var d = new Vector2(Mathf.Cos(a), Mathf.Sin(a)); int r = k % 2 == 0 ? 6 : 3;
+                float there = at(gx + Mathf.RoundToInt(d.x * r), gz + Mathf.RoundToInt(d.y * r)), over = at(gx - Mathf.RoundToInt(d.x * r), gz - Mathf.RoundToInt(d.y * r));
+                if (float.IsNaN(there)) continue; float drop = float.IsNaN(over) ? (here - there) / r : (over - there) / (2f * r); slope += d * drop; weight += 0.5f;
+            }
+            if (weight < 1f) return Vector2.zero; slope /= weight; float steep = slope.magnitude; if (steep < 0.0002f) return Vector2.zero;
+            return slope / steep * Mathf.Min(7f, 0.35f + 11f * Mathf.Sqrt(steep)); // a river of 1 in 1000 goes at a walk, one in a hundred runs
+        }
+
+        /// <summary>Where this tile's water is heard from (Soundscape.cs): every 24 m or so along what runs, louder the faster; loudest where it falls.</summary>
+        static void HearWater(GameObject sheet, int a, int b)
+        {
+            const int Apart = 24; var at = new List<Vector4>(); int gx0 = a * Size - (int)X0, gz0 = b * Size - (int)Z0;
+            for (int z = 0; z < Size; z += Apart)
+                for (int x = 0; x < Size; x += Apart)
+                {
+                    Vector4 best = Vector4.zero;
+                    for (int dz = 0; dz < Apart; dz += 3) for (int dx = 0; dx < Apart; dx += 3)
+                    {
+                        int gx = gx0 + x + dx, gz = gz0 + z + dz; if (gx >= FW || gz >= FH) continue; float y = waterAt[gz * FW + gx]; if (float.IsNaN(y)) continue;
+                        float loud = Mathf.InverseLerp(0.4f, 7f, Stream(gx, gz).magnitude); if (loud > best.w) best = new Vector4(X0 + gx, y, Z0 + gz, loud);
+                    }
+                    if (best.w > 0.01f) at.Add(best);
+                }
+            if (at.Count > 0) sheet.AddComponent<Game.WaterSound>().at = at.ToArray();
         }
 
         static GameObject WaterSheet(int a, int b, string what, Material look, System.Func<float, bool> takes)
@@ -814,6 +849,7 @@ namespace AscendantDao.EditorTools
             if (tris.Count == 0) return null;
             var mesh = new Mesh { name = what + " T" + a + "_" + b, indexFormat = IndexFormat.UInt32 };
             mesh.SetVertices(verts); mesh.SetTriangles(tris, 0);
+            if (look == waterMat) { var ways = new List<Vector2>(verts.Count); foreach (var v in verts) ways.Add(Stream(Mathf.RoundToInt(v.x - X0), Mathf.RoundToInt(v.z - Z0))); mesh.SetUVs(0, ways); }
             mesh.RecalculateNormals();
             float up = 0; foreach (var nrm in mesh.normals) up += nrm.y;
             if (up < 0) { tris.Reverse(); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); }

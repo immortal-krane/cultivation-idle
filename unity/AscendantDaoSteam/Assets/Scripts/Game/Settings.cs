@@ -11,6 +11,8 @@ namespace AscendantDao.Game
         public static float TextScale { get { return PlayerPrefs.GetFloat("textScale", 1f); } set { PlayerPrefs.SetFloat("textScale", Mathf.Clamp(value, 0.8f, 1.6f)); } }
         public static float LookSensitivity { get { return PlayerPrefs.GetFloat("look", 1f); } set { PlayerPrefs.SetFloat("look", Mathf.Clamp(value, 0.2f, 3f)); } }
         public static bool InvertY { get { return PlayerPrefs.GetInt("invertY", 0) == 1; } set { PlayerPrefs.SetInt("invertY", value ? 1 : 0); } }
+        /// <summary>The camera keeps its width and its place in flight, for those whom a moving view makes ill.</summary>
+        public static bool CalmCamera { get { return PlayerPrefs.GetInt("calmCamera", 0) == 1; } set { PlayerPrefs.SetInt("calmCamera", value ? 1 : 0); } }
         public static float Music { get { return PlayerPrefs.GetFloat("music", 0.7f); } set { PlayerPrefs.SetFloat("music", Mathf.Clamp01(value)); } }
         public static float Effects { get { return PlayerPrefs.GetFloat("effects", 0.8f); } set { PlayerPrefs.SetFloat("effects", Mathf.Clamp01(value)); } }
         public static bool Fullscreen { get { return PlayerPrefs.GetInt("fullscreen", 0) == 1; } set { PlayerPrefs.SetInt("fullscreen", value ? 1 : 0); } }
@@ -32,7 +34,7 @@ namespace AscendantDao.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
         static void AtStart()
         {
-            ApplyPreset();
+            ApplyPreset(); AudioListener.volume = Effects;
             Debug.Log("[Settings] drawing " + QualitySettings.names[QualitySettings.GetQualityLevel()] + (PlayerPrefs.HasKey("preset") ? ", the player's choice" : ", first start") + ", on " + SystemInfo.graphicsDeviceName);
         }
 
@@ -41,6 +43,7 @@ namespace AscendantDao.Game
             var names = QualitySettings.names;
             for (int i = 0; i < names.Length; i++)
                 if (names[i] == (Preset == 0 ? "High" : "Lighter")) { QualitySettings.SetQualityLevel(i, true); break; }
+            Shader.SetGlobalFloat("_WaterMirror", Preset == 0 ? 1f : 0f); // the banks are seen in the water (Water.shader)
         }
     }
 }

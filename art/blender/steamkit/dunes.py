@@ -16,7 +16,6 @@ import landmarks as L
 import sect
 import gathering as G
 import market
-import memorial
 import frost
 from cloudland import GOLD
 import fallen as F
@@ -71,12 +70,9 @@ def _drift(m, at, r, tall, lod, wobble=0.0, squash=0.7):
     m.add(v, f, P.flat(SAND, name='duneSand'), smooth=True, hint=(0, 0, 1))
 
 
-CLIFF = ('#bd9a62', '#ab8752', '#cdae78')  # the cliff the court is cut into: the sand's own stone
-
-
-def _crag(m, cols, rnd, at, half, tall, lod, foot=-2.0, tones=('#b27650', '#a1674a', '#c08a5e')):
+def _crag(m, cols, rnd, at, half, tall, lod, foot=-2.0):
     """A red sandstone outcrop: beds of rock one on another, some standing out and some cut back, its top nearly flat."""
-    mats = _beds(tones)
+    mats = _beds()
     n, beds = (22, 13, 8)[lod], (8, 5, 3)[lod]
     seed = Vector((rnd.uniform(-40, 40), rnd.uniform(-40, 40), 0))
 
@@ -97,54 +93,37 @@ def _crag(m, cols, rnd, at, half, tall, lod, foot=-2.0, tones=('#b27650', '#a167
         cols.append(((at[0] - half[0] * wx, at[1] - half[1] * wy, foot), (at[0] + half[0] * wx, at[1] + half[1] * wy, tall * up)))
 
 
-def _beds(tones=('#b27650', '#a1674a', '#c08a5e')):
-    return [P.flat(c, name='duneRock' + c[1:], bands=True) for c in tones]
+def _beds():
+    return [P.flat(c, name='duneRock' + c[1:], bands=True) for c in ('#b27650', '#a1674a', '#c08a5e')]
 
 
 def _pillar(m, cols, rnd, x, y, h, r, lod, whole=True, lean=0.0):
-    """A column of the old kingdom: round, on a lotus foot, and on its head the square block that carries a bracket's two arms."""
-    n, stone = (12, 8, 5)[lod], _pale()
-    M = Matrix.Translation((x, y, 0)) @ kit.rot_z(rnd.uniform(0, 360) if not whole else 0) @ Matrix.Rotation(lean, 4, 'X')
-    m.box((-r * 1.6, -r * 1.6, -1.5), (r * 1.6, r * 1.6, 0.2), stone, M=M, skip=('bottom',))
-    m.lathe([(r * 1.5, 0.2), (r * 1.55, 0.32), (r * 1.25, 0.6), (r * 1.02, 0.66)], stone, n=n, smooth=False, M=M)
-    m.lathe([(r * 1.02, 0.6), (r * 0.9, h)], _block(), n=n, smooth=lod == 0, M=M)
+    """A column of the old kingdom: round, banded in worn paint, its head spread like a palm's."""
+    n = (12, 8, 5)[lod]
+    M = Matrix.Translation((x, y, 0)) @ kit.rot_z(rnd.uniform(0, 360)) @ Matrix.Rotation(lean, 4, 'X')
+    m.lathe([(r * 1.35, -1.5), (r * 1.35, 0.35), (r * 1.02, 0.4), (r * 0.9, h)], _block(), n=n, smooth=lod == 0, M=M)
+    if lod < 2:
+        for k, c in ((0.2, TEAL), (0.82, RED)):
+            m.lathe([(r * 1.06, h * k), (r * 1.06, h * k + 0.32)], _paint(c), n=n, smooth=True, M=M)
     if whole:
-        m.taper((0, 0), h, h + 0.5, (r * 1.7, r * 1.7), (r * 2.4, r * 2.4), stone, M=M)
-        m.box((-r * 2.3, -r * 0.55, h + 0.5), (r * 2.3, r * 0.55, h + 0.85), stone, M=M)
-        for s in (-1, 1) if lod < 2 else ():
-            m.box((s * r * 1.75 - r * 0.5, -r * 0.7, h + 0.85), (s * r * 1.75 + r * 0.5, r * 0.7, h + 1.15), stone, M=M)
-        m.box((-r * 0.6, -r * 0.7, h + 0.85), (r * 0.6, r * 0.7, h + 1.15), stone, M=M)
+        m.lathe([(r * 0.9, h), (r * 1.05, h + 0.3), (r * 1.55, h + 1.0), (r * 1.5, h + 1.15), (0, h + 1.15)], _pale(), n=n, smooth=False, M=M)
     else:
-        m.lathe([(r * 0.9, h), (r * 0.5, h + 0.35), (0, h + 0.2)], stone, n=n, smooth=False, M=M)
+        m.lathe([(r * 0.9, h), (r * 0.5, h + 0.35), (0, h + 0.2)], _pale(), n=n, smooth=False, M=M)
     cols.append(((x - r, y - r, -1.5), (x + r, y + r, h + (1.1 if whole else 0))))
 
 
 def _sign(m, at, wide, lod):
-    """The kingdom's sign, over its doors: a framed stone, and cut in it the sun with a cloud curling on either hand."""
+    """The kingdom's sign, over its doors: the sun with a cloud curling away on either hand."""
     if lod == 2:
         return
     x, y, z = at
-    gilt, red, tall = P.flat(GILT, name='duneGilt'), _paint(RED), wide * 0.3
-    m.box((x - wide / 2, y - 0.16, z - tall / 2), (x + wide / 2, y + 0.1, z + tall / 2), _pale())
-    m.box((x - wide / 2 + 0.16, y - 0.2, z - tall / 2 + 0.16), (x + wide / 2 - 0.16, y, z + tall / 2 - 0.16), red)
-    m.lathe([(0, 0), (1, 0), (1, 0.1), (0, 0.1)], gilt, n=16 if lod == 0 else 9, smooth=False, M=Matrix.Translation((x, y - 0.2, z)) @ Matrix.Rotation(math.pi / 2, 4, 'X') @ Matrix.Diagonal((tall * 0.3, tall * 0.3, 1, 1)))
-    for s in (-1, 1) if lod == 0 else ():
-        curl = [(x + s * (wide * 0.31 + tall * 0.26 * (1 - 0.8 * t) * math.cos(6.6 * t + 2.6)), y - 0.24, z + tall * 0.26 * (1 - 0.8 * t) * math.sin(6.6 * t + 2.6)) for t in (i / 13 for i in range(14))]
-        m.tube([(p, 0.06) for p in curl], gilt, n=4)
-
-
-def _que(m, at, half, z, lod, reach=1.0, rise=1.5):
-    """A gate tower's roof, cut from the same stone as its walls: rows of brackets, then tiles, its corners turned up."""
-    look = L._look('#b08a58')
-    look.frame = {a: _pale() for a in 'XYZ'}
-    x, y = at
-    if lod < 2:
-        k = max(2, round(half[0] * 2 / 1.5))
-        for i in range(k + 1):
-            px = x - half[0] + 2 * half[0] * i / k
-            for s in (-1, 1):
-                m.taper((px, y + s * (half[1] + reach * 0.3)), z - 0.75, z - 0.1, (0.3, reach * 0.5), (0.8, reach * 1.1), _pale())
-    return L._hip(m, look, at, half, z, reach, rise, lod, lift=0.5, horn=1.1)
+    gilt, teal = P.flat(GILT, name='duneGilt'), _paint(TEAL)
+    m.lathe([(0, -0.16), (0.6, -0.16), (0.6, 0.1), (0, 0.1)], gilt, n=16, smooth=False, M=Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.pi / 2, 4, 'X') @ Matrix.Diagonal((wide * 0.14, wide * 0.14, 1, 1)))
+    for s in (-1, 1):
+        for far, r, up, c in ((0.19, 0.075, -0.02, teal), (0.33, 0.06, 0.015, gilt), (0.44, 0.042, -0.015, teal)):
+            curl = [(x + s * wide * (far + r * (1 - 0.75 * t) * math.cos(5.6 * t + 0.6)), y - 0.1, z + wide * (up + r * (1 - 0.75 * t) * math.sin(5.6 * t + 0.6))) for t in (i / 12 for i in range(13))]
+            m.tube([(p, 0.12 - 0.05 * i / 12) for i, p in enumerate(curl)], c, n=4)
+        m.tube([((x + s * wide * 0.1, y - 0.1, z - wide * 0.085), 0.1), ((x + s * wide * 0.3, y - 0.1, z - wide * 0.07), 0.1), ((x + s * wide * 0.5, y - 0.1, z - wide * 0.045), 0.04)], gilt, n=4)
 
 
 def _battered(m, cols, x0, x1, y0, y1, z0, z1, slope, mat):
@@ -159,88 +138,55 @@ def _battered(m, cols, x0, x1, y0, y1, z0, z1, slope, mat):
 # -- the old kingdom ------------------------------------------------------------------------------------------------
 
 def _lion(m, cols, at, lod, way):
-    """A guardian lion as tall as a house, sitting up at a door as stone lions do: a crown of curls, a forepaw on its ball. The
-    wind has had most of its face."""
+    """A guardian lion lying with its paws before it, as long as a house: a crown of curls, a face the wind has had."""
     stone, dark = P.flat(PALE, name='duneLion', bands=True), _dark()
     x, y = at
-    n = (16, 10, 6)[lod]
-    few = max(5, n - 5)
-    for a, z0, z1 in ((3.0, -1.5, 0.5), (2.5, 0.5, 1.5), (2.8, 1.5, 1.9)):
-        m.box((x - a, y - a * 1.35, z0), (x + a, y + a * 1.35, z1), _block() if a == 2.5 else _pale(), skip=('bottom',))
-    z = 1.9
-    m.tube([((x, y + 2.6, z + 0.9), 1.3), ((x, y + 1.7, z + 1.9), 2.0), ((x, y + 0.6, z + 3.4), 2.0), ((x, y - 0.6, z + 5.0), 1.85), ((x, y - 1.1, z + 6.3), 1.5)], stone, n=n, smooth=True, cap_start=True, cap_end=True, side_ref=(1, 0, 0))
+    n = (14, 9, 6)[lod]
+    few = max(5, n - 4)
+    m.box((x - 2.5, y - 5.2, -1.5), (x + 2.5, y + 5.4, 0.8), _block())
+    m.tube([((x, y + 4.8, 1.9), 1.2), ((x, y + 3.6, 2.4), 1.75), ((x, y + 1.0, 2.5), 1.7), ((x, y - 1.6, 3.2), 1.75), ((x, y - 2.5, 4.4), 1.5)], stone, n=n, smooth=True, cap_start=True, cap_end=True, side_ref=(1, 0, 0))
     for s in (-1, 1):
-        on = s == way  # the paw on the ball
-        foot = (x + s * 1.5, y - 3.0, z + (1.9 if on else 0.45))
-        m.tube([((x + s * 1.25, y - 1.3, z + 4.6), 1.0), ((x + s * 1.5, y - 2.1, z + (3.2 if on else 2.6)), 0.75), (foot, 0.66), ((foot[0], foot[1] - 0.7, foot[2] - 0.05), 0.62)], stone, n=few, smooth=True, cap_end=True, side_ref=(1, 0, 0))
-        m.tube([((x + s * 1.5, y + 1.9, z + 1.9), 1.35), ((x + s * 1.95, y + 0.7, z + 1.5), 1.2), ((x + s * 1.95, y - 0.3, z + 0.5), 0.6), ((x + s * 1.95, y - 1.2, z + 0.4), 0.5)], stone, n=few, smooth=True, cap_start=True, cap_end=True, side_ref=(0, 0, 1))
-        if on:
-            P.ball(m, (x + s * 1.5, y - 3.2, z + 0.85), 0.9, stone, n=n, rings=6 if lod == 0 else 4)
-    h = z + 7.3
-    P.ball(m, (x, y - 1.7, h), 1.9, stone, n=n, rings=8 if lod == 0 else 4, squash=(1.05, 0.95, 0.95))
-    m.box((x - 1.0, y - 4.0, h - 0.75), (x + 1.0, y - 2.4, h + 0.15), stone)  # a broad square muzzle, the mouth open under it
-    m.box((x - 0.85, y - 3.75, h - 1.6), (x + 0.85, y - 2.2, h - 1.2), stone)
+        m.tube([((x + s * 1.35, y - 1.6, 2.4), 0.8), ((x + s * 1.35, y - 2.8, 1.4), 0.66), ((x + s * 1.35, y - 4.4, 1.22), 0.6), ((x + s * 1.35, y - 5.2, 1.2), 0.68)], stone, n=few, smooth=True, cap_end=True, side_ref=(1, 0, 0))
+        m.tube([((x + s * 1.6, y + 3.4, 2.1), 1.2), ((x + s * 1.9, y + 2.2, 1.5), 0.95), ((x + s * 1.75, y + 1.0, 1.2), 0.55)], stone, n=few, smooth=True, cap_end=True, side_ref=(0, 0, 1))
+    P.ball(m, (x, y - 3.0, 6.0), 1.75, stone, n=n, rings=7 if lod == 0 else 4)
+    P.ball(m, (x, y - 4.35, 5.6), 0.95, stone, n=few, rings=5, squash=(1.05, 0.8, 0.72))
     if lod < 2:
-        m.box((x - 0.8, y - 3.5, h - 1.22), (x + 0.8, y - 2.3, h - 0.72), dark)
-        P.ball(m, (x, y - 4.0, h + 0.1), 0.45, stone, n=8, rings=4, squash=(1.5, 0.7, 0.8))
-        rows = ((2.0, -1.9, 13), (2.05, -0.9, 12), (1.7, 0.0, 9)) if lod == 0 else ((2.0, -1.4, 8), (1.8, -0.2, 6))
-        for r, dy, many in rows:  # the mane: close rows of snail curls
-            for k in range(many):
-                a = math.radians(-50 + 280 * k / (many - 1))
-                P.ball(m, (x + r * math.cos(a), y + dy, h + 0.15 + r * math.sin(a)), 0.5, stone, n=6, rings=4)
+        curls = 14 if lod == 0 else 8
+        for k in range(curls):  # the mane's curls, round the face
+            a = math.radians(-35 + 250 * k / (curls - 1))
+            P.ball(m, (x + 1.75 * math.cos(a), y - 3.35, 6.0 + 1.75 * math.sin(a)), 0.5, stone, n=7, rings=4)
+            P.ball(m, (x + 1.55 * math.cos(a + 0.2), y - 2.1, 6.1 + 1.65 * math.sin(a + 0.2)), 0.62, stone, n=6, rings=4)
         for s in (-1, 1):
-            P.ball(m, (x + s * 0.78, y - 3.25, h + 0.62), 0.36, stone, n=8, rings=4)
-            P.ball(m, (x + s * 0.78, y - 3.5, h + 0.62), 0.2, dark, n=6, rings=4)
-            m.box((-0.6, -0.25, -0.14), (0.6, 0.35, 0.2), stone, M=Matrix.Translation((x + s * 0.85, y - 3.2, h + 1.05)) @ Matrix.Rotation(s * -0.35, 4, 'Y'))
-        m.tube([((x - 1.5, y - 1.2, h - 2.0), 0.16), ((x - 0.8, y - 2.4, h - 2.5), 0.16), ((x + 0.8, y - 2.4, h - 2.5), 0.16), ((x + 1.5, y - 1.2, h - 2.0), 0.16)], dark, n=5)
-        P.ball(m, (x, y - 2.65, h - 2.75), 0.36, _paint(GILT), n=8, rings=5)  # the bell on its collar
-    cols += [((x - 3.0, y - 4.0, -1.5), (x + 3.0, y + 4.0, 1.9)), ((x - 2.7, y - 3.9, 1.9), (x + 2.7, y + 3.4, 5.4)), ((x - 2.1, y - 4.2, 5.4), (x + 2.1, y + 0.6, 11.4))]
-
-
-def _official(m, at, tall, lod):
-    """One of the stone courtiers who stand along a tomb's way: long robe, hands in his sleeves, a winged cap."""
-    x, y, z = at
-    s, stone, n = tall / 6.6, _pale(), 10 if lod == 0 else 6
-    M = Matrix.Translation((x, y, z)) @ Matrix.Diagonal((s, s * 0.72, s, 1))
-    m.lathe([(1.15, 0), (0.9, 1.4), (0.82, 3.2), (1.05, 4.5), (0.8, 5.0), (0.34, 5.15), (0, 5.2)], stone, n=n, smooth=lod == 0, M=M)
-    P.ball(m, (0, 0, 5.6), 0.55, stone, n=n, rings=6, squash=(0.9, 1.1, 1.1), M=M)
-    m.box((-0.62, -0.7, 5.95), (0.62, 0.7, 6.25), stone, M=M)
-    m.box((-0.45, -0.2, 6.25), (0.45, 0.7, 6.75), stone, M=M)
-    if lod == 0:
-        for q in (-1, 1):
-            m.box((q * 1.0 - 0.5, -0.05, 6.1), (q * 1.0 + 0.5, 0.1, 6.25), stone, M=M)
-            m.strut(tuple(M @ Vector((q * 1.0, -0.2, 4.2))), tuple(M @ Vector((q * 0.2, -1.15, 3.3))), 0.6 * s, 0.6 * s, stone)
-        m.box((-0.6, -1.5, 1.7), (0.6, -0.95, 3.4), stone, M=M)  # the sleeves, hanging together
+            P.ball(m, (x + s * 0.66, y - 4.5, 6.45), 0.24, dark, n=7, rings=4, squash=(1.2, 0.6, 0.7))
+            m.box((-0.5, -0.2, -0.12), (0.5, 0.3, 0.16), stone, M=Matrix.Translation((x + s * 0.7, y - 4.5, 6.8)) @ Matrix.Rotation(s * 0.25, 4, 'Y'))
+        P.ball(m, (x, y - 5.1, 5.85), 0.3, dark, n=6, rings=4, squash=(1.3, 0.6, 0.8))
+        m.box((x - 0.62, y - 5.08, 5.22), (x + 0.62, y - 4.7, 5.32), dark)
+        m.tube([((x + 1.0 * way, y + 5.2, 2.0), 0.28), ((x + 2.4 * way, y + 4.9, 1.3), 0.26), ((x + 2.7 * way, y + 3.2, 1.1), 0.3), ((x + 2.6 * way, y + 2.4, 1.15), 0.5)], stone, n=6, smooth=True, cap_end=True)
+    cols += [((x - 2.5, y - 5.6, -1.5), (x + 2.5, y + 5.4, 0.8)), ((x - 2.2, y - 2.6, 0.8), (x + 2.2, y + 5.0, 4.0)), ((x - 2.0, y - 4.9, 0.8), (x + 2.0, y - 1.5, 7.8))]
 
 
 def buried_court(spec, lod=0):
-    """The Buried Court: a temple's whole face, cut into the red rock and half given back to it. Two leaning gate towers
-    under roofs of cut stone, an arched way a cart would be lost in, stone courtiers in their niches, and a lion on either hand."""
+    """The Buried Court: a temple's whole face, cut into the red rock and half given back to it. Two leaning towers, a doorway a
+    cart would be lost in, a hall behind it as far as the light goes, and a lion on either hand."""
     m, rnd = _begin(spec, lod)
     cols, block, pale, dark = [], _block(), _pale(), _dark()
     for s in (-1, 1):
         a, b = (3.6, 16.0) if s > 0 else (-16.0, -3.6)
         _battered(m, cols, a, b, -4.5, 5.0, -2.0, 15.5, 0.09, block)
-        _que(m, ((a + b) / 2, 0.25), ((b - a) / 2 - 1.6, 3.2), 15.5, lod, reach=1.7, rise=2.6)
+        m.box((a + 1.2, -3.4, 15.5), (b - 1.2, 3.9, 16.2), pale)
         if lod == 2:
             continue
-        for k in range(2):  # courtiers in their niches, worn to the knees
+        for k in range(2):  # kings in their niches, worn to the knees
             x = s * (7.1 + 5.0 * k)
-            m.box((x - 1.35, -4.35, 2.2), (x + 1.35, -3.6, 8.3), dark)
-            m.lathe([(0, 0), (1.35, 0), (1.35, 0.5), (0, 0.5)], dark, n=14 if lod == 0 else 8, smooth=False, M=Matrix.Translation((x, -3.75, 8.3)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
-            _official(m, (x, -4.35, 2.2), 6.6, lod)
+            m.box((x - 1.35, -4.35, 2.2), (x + 1.35, -3.6, 9.4), dark)
             m.lathe([(0.95, 2.4), (0.8, 5.2), (0.95, 6.4), (0.4, 7.2), (0.5, 7.6), (0.52, 8.2), (0.25, 8.8), (0, 8.9)], pale, n=10 if lod == 0 else 6, smooth=lod == 0, M=Matrix.Translation((x, -4.15, 0)) @ Matrix.Diagonal((1, 0.6, 1, 1)))
-        for z, c in ((10.9, RED), (11.6, GILT)):
+        for z, c in ((10.6, RED), (13.6, TEAL)):
             lean = 0.09 * (z + 2)
-            m.box((a + lean - 0.1, -4.5 + lean - 0.14, z), (b - lean + 0.1, -4.0 + lean, z + (0.5 if c == RED else 0.16)), _paint(c))
+            m.box((a + lean - 0.1, -4.5 + lean - 0.14, z), (b - lean + 0.1, -4.0 + lean, z + 0.5), _paint(c))
     # The doorway: jambs, lintel, the sign over it, and a hall going back into the rock.
-    A = type('Cut', (), {'face': block, 'dressed': pale, 'dark': dark})
-    L._arch(m, A, 3.0, 5.2, 12.6, -3.6, 4.6, lod)
-    cols.append(((-3.9, -3.6, 8.2), (3.9, 4.6, 12.6)))
-    for s in (-1, 1):
-        m.box((min(s * 3.0, s * 3.9), -3.6, 8.2), (max(s * 3.0, s * 3.9), 4.6, 12.6), block)
-    _que(m, (0, 0.4), (3.5, 3.8), 12.6, lod, reach=1.5, rise=2.2)
-    _sign(m, (0, -3.66, 10.2), 5.4, lod)
+    _solid(m, cols, (-3.9, -3.6, 8.2), (3.9, 4.6, 12.6), block)
+    m.box((-4.4, -4.4, 12.6), (4.4, 4.6, 13.5), pale)
+    _sign(m, (0, -3.66, 10.4), 6.4, lod)
     for s in (-1, 1):
         _solid(m, cols, (min(s * 3.0, s * 3.9), -4.0, -2.0), (max(s * 3.0, s * 3.9), 12.0, 8.2), pale)
     _solid(m, cols, (-3.4, 4.6, 7.2), (3.4, 12.2, 8.6), block)
@@ -252,11 +198,11 @@ def buried_court(spec, lod=0):
     for k in range(3):  # the steps up to it, under sand
         _solid(m, cols, (-5.2 + 0.5 * k, -8.2 + 1.2 * k, -2.0), (5.2 - 0.5 * k, 12.0, -0.34 + 0.17 * k), pale)
     # The rock it was cut from.
-    _crag(m, cols, rnd, (-23.0, 5.5), (10.5, 9.0), 17.5, lod, tones=CLIFF)
-    _crag(m, cols, rnd, (23.5, 6.0), (10.5, 9.5), 15.0, lod, tones=CLIFF)
-    _crag(m, cols, rnd, (0.0, 18.0), (24.0, 7.5), 19.5, lod, tones=CLIFF)
+    _crag(m, cols, rnd, (-23.0, 5.5), (10.5, 9.0), 17.5, lod)
+    _crag(m, cols, rnd, (23.5, 6.0), (10.5, 9.5), 15.0, lod)
+    _crag(m, cols, rnd, (0.0, 18.0), (24.0, 7.5), 19.5, lod)
     for s in (-1, 1):
-        _lion(m, cols, (s * 9.6, -11.6), lod, s)
+        _lion(m, cols, (s * 10.6, -11.6), lod, s)
         _drift(m, (s * 17.5, -5.5, 0), 8.5, 3.2 if s > 0 else 2.0, lod, s)
     for x, y, h in ((-7.4, -17.5, 5.6), (7.4, -17.5, 2.6), (-7.4, -23.0, 1.8), (7.4, -23.0, 5.2)):
         _pillar(m, cols, rnd, x, y, h, 0.85, lod, whole=h > 5)
@@ -274,16 +220,16 @@ def half_buried_gate(spec, lod=0):
         tall = 6.4 if s > 0 else 5.0
         _battered(m, cols, a, b, -2.6, 2.6, -2.5, tall, 0.06, block)
         if s > 0:
-            _que(m, ((a + b) / 2, 0), ((b - a) / 2 - 0.9, 1.7), tall, lod, reach=1.1, rise=1.6)
+            m.box((a + 0.5, -2.3, tall), (b - 0.5, 2.3, tall + 0.7), pale)
         else:  # the one that has lost its head
             R._jagged(m, cols, rnd, (a + 0.7, 0), (b - 0.6, 0), tall, (1.1, 0.5, 1.5, 0.7), block, t=1.7)
     _solid(m, cols, (-3.4, -2.2, 2.9), (3.4, 2.2, 4.9), block)
-    m.box((-3.7, -2.5, 4.9), (3.7, 2.5, 5.3), pale)
-    _sign(m, (0, -2.26, 3.95), 4.4, lod)
+    m.box((-3.7, -2.5, 4.9), (3.7, 2.5, 5.6), pale)
+    _sign(m, (0, -2.26, 3.95), 5.6, lod)
     if lod < 2:
-        for k in range(6):  # the ends of rafters that were stone too
-            for y in (-2.6, 2.6):
-                m.box((-3.3 + 1.2 * k, y - 0.35, 5.3), (-2.85 + 1.2 * k, y + 0.35, 5.6), pale)
+        for x in (-5.9, 5.7):
+            m.box((x - 1.5, -2.62, 1.2), (x + 1.5, -2.2, 1.6), _paint(TEAL))
+            m.box((x - 1.5, -2.52, 2.3), (x + 1.5, -2.1, 2.6), _paint(RED))
     _drift(m, (-7.6, -2.0, 0), 6.2, 2.5, lod, 1.0)
     _drift(m, (8.4, 2.6, 0), 6.5, 3.0, lod, 2.0)
     _drift(m, (-5.5, 3.6, 0), 5.0, 1.6, lod, 4.0)
@@ -294,8 +240,8 @@ def half_buried_gate(spec, lod=0):
 
 
 def queens_watcher(spec, lod=0):
-    """The Queen's Watcher: a colossus on her back in the sand, her hands folded in her wide sleeves, looking where the queen
-    told her to. Her robe falls in folds one can walk up, and she wears a phoenix crown."""
+    """The Queen's Watcher: a colossus on her back in the sand, hands folded on her breast, looking where the queen told her to.
+    Her robe falls in folds one can walk up, and her crown is the kingdom's sun."""
     m, rnd = _begin(spec, lod)
     stone, dark, gilt, teal = P.flat('#cfae74', name='duneQueen', bands=True), _dark(), P.flat(GILT, name='duneGilt'), _paint(TEAL)
     n = (48, 24, 12)[lod]
@@ -313,19 +259,15 @@ def queens_watcher(spec, lod=0):
         band(0.4, 2.0, 0.2, gilt)  # her girdle, and the hem
         band(27.4, 28.2, 0.2, gilt)
         band(29.2, 30.6, 0.14, teal)
-        for s, lift in ((-1, 0.3), (1, 0.14)):  # the two edges of her robe, crossed over her breast and gone under the girdle
-            edge = [(tuple(body.top(-14.6 + 14.8 * t, s * (3.9 * (1 - t) ** 0.8 - 2.4 * t), lift)), 0.42) for t in (i / 12 for i in range(13))]
-            m.tube(edge, gilt if s < 0 else teal, n=5)
-        for s in (-1, 1):  # the ends of her sash, down the front of it
-            for x0, x1, o in ((2.0, 24.0 if s > 0 else 19.0, 0.9),):
-                at = [body.top(x0 + (x1 - x0) * t, s * o + 0.35 * math.sin(5 * t + s), 0.22) for t in (i / 10 for i in range(11))]
-                v = [tuple(p + Vector((0, q, 0))) for p in at for q in (-0.62, 0.62)]
-                m.add(v, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(10)], _paint(RED), smooth=False, hint=(0, 0, 1))
-    for s in (-1, 1):  # the arms, and the wide sleeves that meet over her girdle with her hands in them
-        sleeve = [((-11.6, s * 7.4, 3.2), 1.9), ((-7.5, s * 8.9, 3.5), 2.05), ((-3.2, s * 8.6, 4.4), 2.1), ((-0.6, s * 6.2, 5.8), 2.15), ((0.6, s * 3.4, 7.0), 2.1), ((0.8, s * 0.5, 7.5), 1.95)]
-        m.tube(sleeve, stone, n=(14, 9, 6)[lod], smooth=True, cap_start=True, cap_end=True, side_ref=(1, 0, 0))
+        for r, c in ((4.6, gilt), (3.5, teal)):  # her collar
+            m.tube([(tuple(body.top(-14.2 + r * math.sin(a) * 0.95, 1.4 * r * math.cos(a), 0.12)), 0.34) for a in (math.pi * i / 16 for i in range(17))], c, n=4)
+    for s in (-1, 1):  # the arms: down from the shoulder, and the forearm laid across
+        arm = [((-11.6, s * 7.6, 3.4), 2.0), ((-7, s * 8.9, 3.4), 2.0), ((-2.6, s * 9.0, 3.8), 1.8), ((-0.8, s * 8.2, 5.0), 1.7), ((-2.2, s * 5.4, 6.5), 1.45), ((-4.2, s * 2.6, 7.6 + 0.4 * s), 1.2), ((-5.0, s * 0.6, 7.9 + 0.5 * s), 1.05), ((-5.6, s * -1.6, 7.9 + 0.5 * s), 0.7)]
+        m.tube(arm, stone, n=(14, 9, 6)[lod], smooth=True, cap_start=True, cap_end=True, side_ref=(1, 0, 0))
         if lod < 2:
-            m.tube([((0.8, s * 1.05, 7.42), 2.16), ((0.8, s * 0.45, 7.5), 2.12)], gilt, n=14 if lod == 0 else 9, smooth=False, cap_start=True, cap_end=True, side_ref=(1, 0, 0))
+            d = (Vector(arm[4][0]) - Vector(arm[5][0])).normalized()
+            for at, r in (((-3.9, s * 3.0, 7.4 + 0.4 * s), 1.42), ((-2.6, s * 4.8, 6.8 + 0.2 * s), 1.6)):
+                m.tube([(tuple(Vector(at) - d * 0.3), r), (tuple(Vector(at) + d * 0.3), r)], gilt, n=12, smooth=False, cap_start=True, cap_end=True, side_ref=(1, 0, 0))
         # her feet, out of the hem
         m.tube([((35.5, s * 3.0, 0.6), 1.9), ((38.0, s * 3.1, 1.8), 1.7), ((39.2, s * 3.2, 3.6), 1.25), ((39.4, s * 3.2, 4.8), 0.8)], stone, n=(12, 8, 5)[lod], smooth=True, cap_end=True, side_ref=(0, 1, 0))
     head = (-21.0, 0, 3.5)
@@ -334,26 +276,22 @@ def queens_watcher(spec, lod=0):
     back, k = Matrix.Translation(H) @ Matrix.Rotation(-math.pi / 2, 4, 'Y'), (30, 16, 9)[lod]
     m.lathe([(0.0, 7.0), (3.0, 6.7), (4.6, 5.4), (5.0, 3.4), (5.1, 2.2)], dark, n=k, smooth=True, M=back)
     m.lathe([(4.7, 2.0), (5.35, 2.0), (5.5, 2.9), (5.2, 3.6), (4.5, 3.6)], gilt, n=k, smooth=False, M=back)
-    for s in (-1, 1):  # her hair, let down past her shoulders on either side
-        strips = 4 if lod < 2 else 2
+    strips = 7 if lod < 2 else 3
+    for s in (-1, 1):  # her veil, down past her shoulders on either side, in folds
         for q in range(strips):
-            o0, o1 = 4.2 + 2.6 * q / strips, 4.2 + 2.6 * (q + 1) / strips
-            v = [(x, s * (o + 0.05 * (x + 24)), max(0.3, 3.4 - 1.1 * (o - 4.2)) + 0.16 * math.sin((x + 25) * 0.4 + o)) for x in (-24.0, -20.5, -17.0, -13.6, -10.5 - 0.5 * q) for o in (o0, o1)]
-            m.add(v, [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(4)], dark, smooth=True, hint=(0, s * 0.6, 1))
+            o0, o1 = 4.3 + 3.4 * q / strips, 4.3 + 3.4 * (q + 1) / strips
+            v = [(x, s * (o + 0.06 * (x + 24)), max(0.3, 3.6 - 0.9 * (o - 4.3)) + 0.25 * math.sin((x + 25) * 0.4) + (0.22 if (o == o0) == (q % 2 == 0) else 0)) for x in (-24.0, -20.5, -17.0, -13.6) for o in (o0, o1)]
+            m.add(v, [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(3)], dark if q % 2 else stone, smooth=False, hint=(0, s * 0.6, 1))
     if lod < 2:  # the seven leaves of her crown
         for i in range(7):
             a = math.radians(-20 + 220 * i / 6)
             out, over = Vector((0, math.cos(a), math.sin(a))), Vector((0, -math.sin(a), math.cos(a)))
             o, tall = H + Vector((-2.7, 0, 0)) + out * 4.9, 2.6 if i % 2 else 3.4
             m.add([tuple(o - over * 0.85), tuple(o + out * tall * 0.55 - over), tuple(o + out * tall), tuple(o + out * tall * 0.55 + over), tuple(o + over * 0.85), tuple(o + Vector((0.5, 0, 0)) + out * tall * 0.4)], [(0, 1, 5), (1, 2, 5), (2, 3, 5), (3, 4, 5), (0, 1, 2, 3, 4)], gilt, smooth=False)
-    P.ball(m, tuple(H + Vector((-7.6, 0, 1.2))), 2.5, dark, n=k, rings=(10, 7, 5)[lod], squash=(0.9, 1.25, 1))  # her hair, coiled up behind the crown
+    sun = Matrix.Translation(H + Vector((-8.6, 0, 0.4))) @ Matrix.Rotation(-math.pi / 2, 4, 'Y')  # the kingdom's sun, stood up behind her crown
+    m.lathe([(0, -0.35), (3.9, -0.35), (4.1, 0), (3.9, 0.35), (0, 0.35)], gilt, n=k, smooth=False, M=sun)
     if lod < 2:
-        for s in (-1, 1):  # pins through it, a string of beads from each
-            a, b = H + Vector((-7.4, s * 1.2, 2.2)), H + Vector((-6.6, s * 6.6, 2.4))
-            m.tube([(tuple(a), 0.2), (tuple(b), 0.2)], gilt, n=6, cap_end=True)
-            P.ball(m, tuple(b), 0.62, gilt, n=10, rings=6)
-            for j in range(3):
-                P.ball(m, (b.x + 0.9 + 0.9 * j, b.y + s * 0.1 * j, max(1.2, b.z - 0.9 * (j + 1))), 0.34, teal if j % 2 else gilt, n=7, rings=4)
+        m.lathe([(2.6, -0.5), (3.0, -0.5), (3.0, 0.5), (2.6, 0.5)], teal, n=k, smooth=False, loop=True, M=sun)
         for x, y, r in ((6, 11, 8.5), (22, -11.5, 9.5), (-9, -12.5, 6.5), (-24, 8, 6)):
             _drift(m, (x, y, 0), r, 2.4, lod, x)
     R._rubble(m, rnd, [(rnd.uniform(-28, 40), rnd.choice((-1, 1)) * rnd.uniform(11, 15.5), rnd.uniform(0.5, 1.5)) for _ in range(16)], stone, lod)
@@ -361,15 +299,15 @@ def queens_watcher(spec, lod=0):
     if lod == 0:
         v, f = F._rings(body, [(x, 0.0) for x in F._spread(-16.5, 37.5, 1.8)], 28)
         verts, faces = [tuple(p) for p in v], [tuple(reversed(q)) for q in f]
-    cols = [((-27.5, -4.4, -1), (-15.5, 4.4, 8.2)), ((-31.2, -3.2, -1), (-27.4, 3.2, 7.0)), ((-2.6, -6.0, 4), (2.6, 6.0, 9.3)), ((35.5, -5.2, -1), (40.0, 5.2, 5.2)), ((-12, 6.4, -1), (-0.5, 10.4, 5.2)), ((-12, -10.4, -1), (-0.5, -6.4, 5.2))]
+    cols = [((-27.5, -4.4, -1), (-15.5, 4.4, 8.2)), ((-30.6, -4.0, -1), (-28.8, 4.0, 7.9)), ((-6.6, -6.0, 4), (-1.2, 6.0, 8.6)), ((35.5, -5.2, -1), (40.0, 5.2, 5.2)), ((-12, 6.4, -1), (-0.5, 10.4, 5.2)), ((-12, -10.4, -1), (-0.5, -6.4, 5.2))]
     model, sockets = L._out(m, cols, 12)
     sockets['mesh'] = (verts, faces)
     return model, sockets
 
 
 def kings_dial(spec, lod=0):
-    """The Dead King's Sundial: a floor of pale stone with the hours cut round it, twelve standing stones, and in the middle
-    a great stone dial tipped to the sky with a bronze needle through it. At noon it points at nothing."""
+    """The Dead King's Sundial: a floor of pale stone with the hours cut round it, twelve standing stones, and a leaning blade of
+    rock to throw the shadow. At noon it points at nothing."""
     m, rnd = _begin(spec, lod)
     cols, block, pale, dark, gilt = [], _block(), _pale(), _dark(), P.flat(GILT, name='duneGilt')
     n = (40, 20, 12)[lod]
@@ -392,27 +330,14 @@ def kings_dial(spec, lod=0):
         if lod < 2:
             m.box((-0.3, 0.3, h * 0.6), (0.3, 0.4, h * 0.6 + 0.6), gilt, M=M)
         cols.append(((x - 0.6, y - 0.6, -0.5), (x + 0.6, y + 0.6, h)))
-    # The dial: a stepped stone stand, the round plate leaning back on it, hours cut on both its faces, the needle square through it.
-    for a, z0, z1 in ((2.9, 0.3, 0.8), (2.3, 0.8, 1.2)):
-        _solid(m, cols, (-a, -a * 0.8, z0), (a, a * 0.8, z1), pale, skip=('bottom',))
-    m.taper((0, 0), 1.2, 4.6, (2.6, 2.0), (1.7, 1.2), block)
-    m.box((-1.25, -0.95, 4.4), (1.25, 0.95, 4.8), pale)
-    cols.append(((-1.3, -1.0, 1.2), (1.3, 1.0, 4.8)))
-    T, r = Matrix.Translation((0, 0.3, 7.4)) @ Matrix.Rotation(math.radians(52), 4, 'X'), 3.7
-    m.lathe([(0, -0.28), (r - 0.12, -0.28), (r, -0.16), (r, 0.16), (r - 0.12, 0.28), (0, 0.28)], pale, n=(36, 20, 12)[lod], smooth=False, M=T)
-    m.lathe([(0, -3.6), (0.17, -2.4), (0.2, 0), (0.17, 2.4), (0, 3.6)], gilt, n=8 if lod == 0 else 5, smooth=False, M=T)
+    # The blade: a wedge leaning out over the floor.
+    v = [(-0.8, 3.6, -1.5), (0.8, 3.6, -1.5), (0.8, -0.6, -1.5), (-0.8, -0.6, -1.5), (-0.28, -3.6, 11.0), (0.28, -3.6, 11.0), (0.28, -4.3, 10.8), (-0.28, -4.3, 10.8)]
+    m.add(v, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)], pale, smooth=False, hint=lambda c: Vector((c.x, c.y - (1.5 - 0.42 * c.z), 0.02)))
     if lod < 2:
-        for s in (-1, 1):
-            for r0, r1, c in ((3.1, 3.22, dark), (2.1, 2.2, dark), (0.5, 0.75, gilt)):
-                m.lathe([(r0, s * 0.28), (r0, s * 0.31), (r1, s * 0.31), (r1, s * 0.28)], c, n=36 if lod == 0 else 18, smooth=False, M=T)
-            for k in range(24 if lod == 0 else 12):
-                m.box((-0.04, 2.2, min(s * 0.28, s * 0.305)), (0.04, 3.1 if k % 2 == 0 else 2.65, max(s * 0.28, s * 0.305)), dark, M=T @ Matrix.Rotation(2 * math.pi * k / (24 if lod == 0 else 12), 4, 'Z'))
-        for s in (-1, 1):  # clouds cut either side, which it rests on
-            m.add([(s * x, y, z) for y in (-0.3, 0.9) for x, z in ((0.8, 4.8), (2.5, 4.8), (2.9, 5.5), (2.3, 5.9), (1.7, 5.5), (0.9, 5.9))], [(0, 1, 2, 3, 4, 5), (6, 7, 8, 9, 10, 11), *((i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i) for i in range(6))], block, smooth=False)
-    c, q = math.cos(math.radians(52)), math.sin(math.radians(52))
-    for k in range(5):
-        e = -0.8 + 0.4 * k
-        cols.append(((-r * (1 - 0.35 * abs(e)), 0.3 + r * c * (e - 0.22) - 0.3, 7.4 + r * q * (e - 0.2)), (r * (1 - 0.35 * abs(e)), 0.3 + r * c * (e + 0.22) + 0.3, 7.4 + r * q * (e + 0.2))))
+        m.add([(-0.3, -3.55, 11.02), (0.3, -3.55, 11.02), (0.3, -4.35, 10.82), (-0.3, -4.35, 10.82), (0, -4.3, 12.4)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], gilt, smooth=False, hint=lambda c: c - Vector((0, -4, 11)))
+    for k in range(4):
+        y = 1.5 - 0.42 * (2.5 * k + 1)
+        cols.append(((-0.8, y - 1.9 + 0.3 * k, -1 + 2.8 * k), (0.8, y + 1.9 - 0.3 * k, 1.8 + 2.8 * k)))
     _drift(m, (8.8, 7.2, 0), 6.5, 1.5, lod, 2.0)
     return L._out(m, cols, 12)
 
@@ -458,7 +383,7 @@ def buried_caravan(spec, lod=0):
 
 
 def tomb_mouth(spec, lod=0):
-    """A tomb mouth that only shows at noon: a black doorway in a hump of sand, three red studs on its lintel and a stone roof over them."""
+    """A tomb mouth that only shows at noon: a black doorway in a hump of sand, three studs of old paint on its lintel."""
     m, rnd = _begin(spec, lod)
     cols, block, pale, black = [], _block(), _pale(), P.flat('#171312', name='duneBlack')
     _battered(m, cols, -5.5, 5.5, 0.5, 8.5, -2.0, 4.6, 0.12, block)
@@ -466,19 +391,19 @@ def tomb_mouth(spec, lod=0):
         _solid(m, cols, (min(s * 1.7, s * 2.9), -1.6, -2), (max(s * 1.7, s * 2.9), 1.6, 3.5), pale)
         _solid(m, cols, (min(s * 2.9, s * 3.7), -6.6, -2), (max(s * 2.9, s * 3.7), 0.6, 1.3), block)
     _solid(m, cols, (-3.2, -1.8, 3.5), (3.2, 1.6, 4.7), pale)
-    _que(m, (0, -0.1), (2.9, 1.5), 4.7, lod, reach=0.9, rise=1.2)
     m.box((-1.7, 0.9, -0.5), (1.7, 1.2, 3.5), black)
     cols.append(((-1.7, 0.8, -0.5), (1.7, 1.4, 3.5)))
     if lod < 2:
         for k in range(3):
             x = -1.9 + 1.9 * k
-            m.lathe([(0, 0), (0.4, 0), (0.4, 0.16), (0.28, 0.26), (0, 0.26)], _paint(GILT if k == 1 else RED), n=6, smooth=False, M=Matrix.Translation((x, -1.8, 4.1)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
+            P.ball(m, (x, -1.84, 4.1), 0.42, _paint(TEAL if k == 1 else RED), n=10, rings=5, squash=(1, 0.3, 1))
+            P.ball(m, (x, -1.95, 4.1), 0.2, black, n=8, rings=4, squash=(1, 0.35, 1))
         for k in range(5):  # what people have left, hoping
             P.jar(m, (-2.2 + 1.1 * k + rnd.uniform(-0.2, 0.2), -7.4 + rnd.uniform(-0.4, 0.4), 0), rnd.uniform(0.5, 0.8))
     _drift(m, (-5.5, 4.5, 0), 7.0, 4.2, lod, 1.0, 0.95)
     _drift(m, (5.8, 5.0, 0), 7.2, 4.4, lod, 3.0, 0.95)
     _drift(m, (0, 9.5, 0), 8.5, 4.9, lod, 5.0, 0.7)
-    return L._out(m, cols, 7)
+    return L._out(m, cols, 6)
 
 
 def sand_columns(spec, lod=0):
@@ -534,8 +459,7 @@ def rock_window(spec, lod=0):
 def sun_pagoda(spec, lod=0):
     """The Sun Pagoda of Ninewells: four broad gold roofs, on a round of pale stone. Caravans steer for it."""
     look, m, _ = frost._begin(spec, lod)
-    S, cols, z = L.Stones(), [], 1.5
-    S.face, S.dressed, S.dark, S.base = _block(), _pale(), _dark(), _block()
+    S, cols, z = L.Stones(True), [], 1.5
     sect._round(m, 8.2, -3.0, z, _block(), lod, _pale())
     cols += sect._round_cols(8.2, -3.0, z)
     frost._flight(m, S, cols, -8.0, 0, z, 3.4)

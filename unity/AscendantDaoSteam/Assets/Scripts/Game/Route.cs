@@ -64,7 +64,7 @@ namespace AscendantDao.Game
             walker.controls = controls;
             followCamera.controls = controls;
             followCamera.sensitivity = Settings.LookSensitivity;
-            followCamera.invertY = Settings.InvertY;
+            followCamera.invertY = Settings.InvertY; followCamera.calm = Settings.CalmCamera;
             hud = gameObject.AddComponent<Hud>();
             hud.controls = controls;
             hud.Build();

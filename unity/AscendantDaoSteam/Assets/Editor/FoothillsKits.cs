@@ -530,7 +530,7 @@ namespace AscendantDao.EditorTools
             foreach (var r in paved)
             {
                 if (r.id == null || !r.id.StartsWith("city") && !r.id.StartsWith("sectWay") && r.kind != "avenue") continue;
-                bool street = r.kind == "street" || r.kind == "avenue"; // the avenues from the gates to the market square, which keeps its packed earth
+                bool street = r.kind == "street" || r.kind == "avenue"; // the avenues from gate to gate; through the market square they are narrower, with packed earth either side
                 var mat = street ? avenue : alley; float size = street ? 4f : 2f, lift = street ? 0.045f : 0.035f;
                 // The road resampled every 2 m, in runs that start inside this tile.
                 var pts = new List<Vector2>();
@@ -540,25 +540,30 @@ namespace AscendantDao.EditorTools
                     for (int k = 0; k < n; k++) pts.Add(Vector2.Lerp(r.pts[i], r.pts[i + 1], k / (float)n));
                 }
                 pts.Add(r.pts[r.pts.Count - 1]);
-                var run = new List<Vector2>();
+                var run = new List<Vector2>(); bool narrow = false;
                 System.Action flush = () =>
                 {
                     if (run.Count >= 2)
                     {
                         if (root == null) { root = new GameObject("Paving"); root.isStatic = true; }
-                        Ribbon(root.transform, r.id + " " + a + "," + b + " " + pieces, run, r.width * 0.5f, lift, size, mat); pieces++;
+                        Ribbon(root.transform, r.id + " " + a + "," + b + " " + pieces, run, narrow ? MarketWay : r.width * 0.5f, lift, size, mat); pieces++;
                     }
                     run = new List<Vector2>();
                 };
                 for (int i = 0; i < pts.Count; i++)
                 {
-                    bool inside = InTile(pts[i], a, b) && !OnBridge(pts[i]) && !(r.kind == "avenue" && squareRect.Contains(new Vector2(-pts[i].x, -pts[i].y)));
+                    bool inside = InTile(pts[i], a, b) && !OnBridge(pts[i]), market = r.kind == "avenue" && squareRect.Contains(new Vector2(-pts[i].x, -pts[i].y));
+                    if (run.Count > 0 && market != narrow) { run.Add(pts[i]); flush(); }
+                    if (run.Count == 0) narrow = market;
                     if (inside || (run.Count > 0)) run.Add(pts[i]);
                     if (!inside && run.Count > 0) flush();
                 }
                 flush();
             }
         }
+
+        /// <summary>Half the width of the avenues' paving where they cross the market.</summary>
+        const float MarketWay = 3.4f;
 
         static void Ribbon(Transform root, string name, List<Vector2> pts, float hw, float lift, float size, Material mat)
         {

@@ -254,6 +254,7 @@ namespace AscendantDao.EditorTools
                 if (!InTile(new Vector2(d.at.x, d.at.z), a, b)) continue;
                 if (root == null) { root = new GameObject("Street props"); root.isStatic = true; }
                 var go = KitStreet.Place(root.transform, d.v, kitMat, d.at, d.yaw, false); if (d.scale != 1f) go.transform.localScale *= d.scale;
+                Steam(root.transform, d);
                 if (!d.v.name.StartsWith("goods")) continue;
                 // Crates, barrels and jars: solid to everyone.
                 var mf = go.GetComponentInChildren<MeshFilter>(); if (mf == null) continue;

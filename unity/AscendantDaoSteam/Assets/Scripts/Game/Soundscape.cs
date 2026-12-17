@@ -1,0 +1,167 @@
+// What is heard where one stands: birds and fields by day, crickets by night, a street's voices as full as the street is,
+// the river when one is near it, rain and wind from the weather, air rushing past in flight, and the cultivator's own feet
+// on grass, earth, stone, timber and snow. The recordings are the website's (src/assets/sfx, all CC0), brought in by
+// unity/tools/sync-models.mjs. The Effects volume is the listener's own (Menus.cs).
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace AscendantDao.Game
+{
+    [DefaultExecutionOrder(100)]
+    public sealed class Soundscape : MonoBehaviour
+    {
+        /// <summary>Every recording, by its own name: amb-river, step-grass-0.</summary>
+        public AudioClip[] clips = new AudioClip[0];
+        public Rig rig;
+
+        sealed class Loop { public AudioSource source; public AudioLowPassFilter dull; public float want, pitch = 1f, cut = 22000f, pace = 0.45f; }
+        readonly Dictionary<string, AudioClip> named = new Dictionary<string, AudioClip>();
+        readonly Dictionary<string, AudioClip[]> takes = new Dictionary<string, AudioClip[]>();
+        readonly Dictionary<string, Loop> loops = new Dictionary<string, Loop>();
+        readonly Loop[] rivers = new Loop[2]; readonly Vector4[] riverAt = new Vector4[2];
+        AudioSource once; float nextLook, near; int lastTake = -1;
+        bool wasDrawn, wasFlying; float strideLeft, strideRight, quiet; Transform leftFoot, rightFoot; Figure shod; bool leftUp, rightUp;
+
+        /// <summary>Waters that are heard, put here by the tiles that hold them: place, and how loud (0 to 1).</summary>
+        static readonly List<WaterSound> waters = new List<WaterSound>();
+        public static void Add(WaterSound w) { waters.Add(w); }
+        public static void Remove(WaterSound w) { waters.Remove(w); }
+        public static Soundscape Here { get; private set; }
+
+        void Awake()
+        {
+            Here = this; if (Application.isBatchMode) { enabled = false; return; }
+            foreach (var c in clips) if (c != null) named[c.name] = c;
+            once = gameObject.AddComponent<AudioSource>(); once.playOnAwake = false; once.spatialBlend = 0f;
+            for (int i = 0; i < rivers.Length; i++)
+            {
+                rivers[i] = Make("amb-river", "River " + i, 1f); if (rivers[i] == null) continue; var s = rivers[i].source;
+                s.rolloffMode = AudioRolloffMode.Linear; s.minDistance = 5f; s.maxDistance = 70f; s.dopplerLevel = 0f; s.spread = 120f; if (i == 1) s.time = s.clip.length * 0.43f;
+            }
+        }
+
+        void OnDestroy() { if (Here == this) Here = null; }
+
+        Loop Make(string clip, string name, float space)
+        {
+            AudioClip c; if (!named.TryGetValue(clip, out c)) return null;
+            var go = new GameObject(name); go.transform.SetParent(transform, false); var s = go.AddComponent<AudioSource>();
+            s.clip = c; s.loop = true; s.volume = 0f; s.spatialBlend = space; s.playOnAwake = false; return new Loop { source = s, dull = go.AddComponent<AudioLowPassFilter>() };
+        }
+
+        /// <summary>How loud one of the loops round the listener should be; it gets there in its own time.</summary>
+        void Want(string clip, float loud, float cut = 22000f, float pitch = 1f, float pace = 0.45f)
+        {
+            Loop l; if (!loops.TryGetValue(clip, out l)) { if (loud < 0.01f) return; l = loops[clip] = Make(clip, clip, 0f); if (l != null) l.source.time = UnityEngine.Random.value * l.source.clip.length * 0.9f; }
+            if (l == null) return; l.want = loud; l.cut = cut; l.pitch = pitch; l.pace = pace;
+        }
+
+        static void Run(Loop l, float dt)
+        {
+            if (l == null) return; var s = l.source;
+            s.volume = Mathf.MoveTowards(s.volume, l.want, dt * l.pace); s.pitch = Mathf.Lerp(s.pitch, l.pitch, 1f - Mathf.Exp(-3f * dt)); l.dull.cutoffFrequency = Mathf.Lerp(l.dull.cutoffFrequency, l.cut, 1f - Mathf.Exp(-3f * dt));
+            if (s.volume <= 0.001f && l.want <= 0f) { if (s.isPlaying) s.Pause(); } else if (!s.isPlaying) s.Play();
+        }
+
+        static float Over(float from, float to, float x) { return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, x)); }
+
+        void LateUpdate()
+        {
+            if (rig == null || rig.walker == null) return; float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f); var w = rig.walker; var at = w.transform.position;
+            if (Time.unscaledTime >= nextLook) { nextLook = Time.unscaledTime + 0.25f; Look(w, at); }
+            foreach (var l in loops.Values) Run(l, dt);
+            foreach (var l in rivers) Run(l, dt);
+            Feet(w, dt);
+            if (w.Drawn != wasDrawn) { wasDrawn = w.Drawn; Play("slice", 0.35f, 1.15f); Play("cloth", 0.3f); }
+            if (w.Flying != wasFlying) { wasFlying = w.Flying; Play("cloth", 0.5f, 0.9f); if (w.Flying) Play("slice", 0.4f, 0.8f); else Play("body", 0.25f, 0.8f); }
+        }
+
+        /// <summary>What there is to hear, looked at a few times a second.</summary>
+        void Look(Walker w, Vector3 at)
+        {
+            var sky = Weather.Here; float hour = DayClock.Now != null ? DayClock.Now.hour : 10f, day = Over(5f, 6.6f, hour) * (1f - Over(18.4f, 20f, hour)), dawn = Over(4.8f, 6f, hour) * (1f - Over(9f, 11.5f, hour));
+            bool below = Underground.Now != null, roofed = !below && sky != null && sky.Sheltered(at); float wall = roofed ? 0.35f : 1f, open = below ? 0f : 1f; float cut = roofed ? 1400f : 22000f;
+            float rain = sky != null && sky.Soaking > 0f && sky.Now.falls == Weather.Falls.Rain ? sky.Falling : 0f, wind = sky != null ? sky.Wind : 0f;
+            float over = w.world != null && w.Flying ? Mathf.Max(0f, at.y - w.world.CoarseHeight(at.x, at.z)) : 0f, low = 1f - Over(30f, 130f, over);
+            var crowd = Land.Now != null ? Land.Now.crowd : null; float street = crowd != null && crowd.isActiveAndEnabled ? Over(3f, 34f, crowd.LiveCount) * low : 0f;
+            float wild = (1f - 0.75f * street) * low * open * (1f - 0.8f * rain) * (1f - 0.6f * wind);
+            string land = TileStreamer.HereId; bool bare = land == "frostpeak" || land == "soulValley"; // few birds sing there
+            Want("amb-birds", 0.34f * wild * Mathf.Max(dawn, day * 0.45f) * wall * (bare ? 0.15f : 1f), cut);
+            Want("amb-country", 0.3f * wild * day * wall * (bare ? 0.35f : 1f), cut);
+            Want("amb-night", 0.28f * wild * (1f - day) * wall * (land == "frostpeak" ? 0f : 1f), cut);
+            Want("amb-town", 0.3f * street * open * wall * (1f - 0.5f * rain), roofed ? 900f : 9000f);
+            Want("amb-rain", 0.6f * rain * open * (roofed ? 0.6f : 1f), roofed ? 1500f : 22000f, 1f, 0.3f);
+            float rush = w.Flying ? Mathf.Clamp01(w.Flight.magnitude / Mathf.Max(1f, w.flyFast)) : 0f, high = Over(60f, 260f, w.world != null ? over : 0f);
+            Want("amb-wind", below ? 0.05f : Mathf.Max(Mathf.Max(wind * 0.5f * wall, bare ? 0.12f * wall : 0.03f), Mathf.Max(rush * 0.55f, high * 0.22f)), below ? 400f : roofed ? 900f : 6000f + 14000f * rush, 0.85f + 0.5f * rush, 0.8f);
+
+            // The two nearest waters, each from its own side. A source keeps its water until a much nearer one comes.
+            Vector4 a = Vector4.zero, b = Vector4.zero; float da = float.MaxValue, db = float.MaxValue;
+            foreach (var t in waters)
+            {
+                if (t == null || (t.middle - at).sqrMagnitude > 260f * 260f) continue;
+                foreach (var s in t.at)
+                {
+                    float d = ((Vector3)s - at).magnitude / (0.5f + s.w); if (d >= db) continue;
+                    if (d < da) { if (((Vector3)a - (Vector3)s).sqrMagnitude > 400f || da == float.MaxValue) { b = a; db = da; } a = s; da = d; } else if (((Vector3)a - (Vector3)s).sqrMagnitude > 400f) { b = s; db = d; }
+                }
+            }
+            River(0, a, da, below, wall, cut); River(1, b, db, below, wall, cut);
+        }
+
+        void River(int i, Vector4 s, float d, bool below, float wall, float cut)
+        {
+            var l = rivers[i]; if (l == null) return; bool hear = d < 120f && !below;
+            if (hear && ((Vector3)riverAt[i] - (Vector3)s).sqrMagnitude > 1f)
+            {
+                // Slides along the bank beside you; a water somewhere else is faded to first.
+                if (l.source.volume > 0.02f && ((Vector3)riverAt[i] - (Vector3)s).sqrMagnitude > 60f * 60f) { l.want = 0f; return; }
+                riverAt[i] = Vector3.Lerp(riverAt[i], s, l.source.volume > 0.02f ? 0.35f : 1f); riverAt[i].w = s.w;
+            }
+            if (hear) { l.source.transform.position = riverAt[i]; l.source.maxDistance = 45f + 130f * s.w; l.pitch = Mathf.Lerp(1.05f, 0.72f, s.w); }
+            l.want = hear ? (0.3f + 0.6f * s.w) * wall : 0f; l.cut = cut;
+        }
+
+        // ------------------------------------------------------------------ the cultivator's own sounds
+
+        /// <summary>A foot that was up comes down: heard once, as what it lands on.</summary>
+        void Feet(Walker w, float dt)
+        {
+            if (w.figure != shod) { shod = w.figure; leftFoot = rightFoot = null; if (shod != null) { leftFoot = Figure.Find(shod.transform, "LeftToeBase") ?? Figure.Find(shod.transform, "LeftFoot"); rightFoot = Figure.Find(shod.transform, "RightToeBase") ?? Figure.Find(shod.transform, "RightFoot"); } }
+            quiet -= dt; if (leftFoot == null || rightFoot == null || w.Flying || !w.enabled) return;
+            float speed = w.Speed; float l = leftFoot.position.y - w.transform.position.y, r = rightFoot.position.y - w.transform.position.y;
+            if (w.riding != null) { if (speed > 1f && quiet <= 0f) { Step(w, 0.5f, 0.75f); quiet = speed > 7f ? 0.21f : 0.34f; } return; }
+            Fall(w, l, ref leftUp, ref strideLeft, speed); Fall(w, r, ref rightUp, ref strideRight, speed);
+        }
+
+        void Fall(Walker w, float h, ref bool up, ref float most, float speed)
+        {
+            if (speed < 0.6f) { up = false; most = 0; return; }
+            if (h > 0.13f) { up = true; most = Mathf.Max(most, h); }
+            else if (up && h < 0.085f) { up = false; most = 0; if (quiet > 0f) return; quiet = 0.16f; Step(w, speed > 3.5f ? 0.42f : 0.24f, 1f); }
+        }
+
+        void Step(Walker w, float loud, float pitch) { Play("step-" + Under(w), loud, pitch); if (w.riding != null) Play("body", loud * 0.5f, 0.6f); }
+
+        /// <summary>What is underfoot: grass, concrete (earth and stone), wood or snow.</summary>
+        static string Under(Walker w)
+        {
+            RaycastHit hit; if (!Physics.Raycast(w.transform.position + Vector3.up * 0.4f, Vector3.down, out hit, 1.2f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) return "grass";
+            var t = hit.collider as TerrainCollider; if (t == null) { for (var p = hit.collider.transform; p != null; p = p.parent) { var n = p.name; if (Has(n, "bridge") || Has(n, "stilt") || Has(n, "landing") || Has(n, "ferry") || Has(n, "Room") || Has(n, "pier")) return "wood"; } return "concrete"; }
+            var data = t.terrainData; var local = hit.point - t.transform.position; int x = Mathf.Clamp((int)(local.x / data.size.x * data.alphamapWidth), 0, data.alphamapWidth - 1), z = Mathf.Clamp((int)(local.z / data.size.z * data.alphamapHeight), 0, data.alphamapHeight - 1);
+            if (LandColours.Snowy(hit.point)) return "snow";
+            var mix = data.GetAlphamaps(x, z, 1, 1); int n_ = mix.GetLength(2); return n_ > 2 && mix[0, 0, 0] + mix[0, 0, 1] < 0.5f ? "concrete" : "grass";
+        }
+
+        static bool Has(string s, string part) { return s.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0; }
+
+        /// <summary>One of a sound's takes, never the same twice running, each a little different.</summary>
+        public void Play(string name, float loud, float pitch = 1f)
+        {
+            if (once == null) return; AudioClip[] all;
+            if (!takes.TryGetValue(name, out all)) { var list = new List<AudioClip>(); AudioClip c; for (int i = 0; named.TryGetValue(name + "-" + i, out c); i++) list.Add(c); takes[name] = all = list.ToArray(); }
+            if (all.Length == 0) return; int k = UnityEngine.Random.Range(0, all.Length); if (k == lastTake && all.Length > 1) k = (k + 1) % all.Length; lastTake = k;
+            once.pitch = pitch * UnityEngine.Random.Range(0.93f, 1.07f); once.PlayOneShot(all[k], loud * UnityEngine.Random.Range(0.8f, 1f));
+        }
+    }
+}

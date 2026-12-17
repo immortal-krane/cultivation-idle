@@ -5,7 +5,8 @@ namespace AscendantDao.Game
     /// <summary>
     /// A beast whose model has no bones moves as the web walk moves it (src/world3d/beastMotion.ts,
     /// the "roam" pose): it breathes, and its stride bobs and rocks it, faster for quicker feet and
-    /// slower for a bigger beast. Put on the model under the beast's root; the root is what travels.
+    /// slower for a bigger beast. The one you ride also trails its tail through a turn, settles its wings and looks about
+    /// (Follow). Put on the model under the beast's root; the root is what travels.
     /// </summary>
     public sealed class BeastMotion : MonoBehaviour
     {
@@ -21,6 +22,8 @@ namespace AscendantDao.Game
         int[] limb;
         readonly Vector3[] paw = new Vector3[4];
         float travel;
+        int[] loose; Vector3[] give; // the points of tail, wings and head, and how far each goes with its part (x tail, y wings, z head)
+        Renderer skin; float facing, turn, glance, look, unit;
         internal bool HasStride => gait != null;
         internal float Rise(float seat)
         {
@@ -88,6 +91,47 @@ namespace AscendantDao.Game
                 limb[i] = (p.z > .4f ? 2 : 0) + (p.x > 0 ? 1 : 0);
                 bend[i] /= scale;
             }
+            // Tail, wings and head, by where they are in the animal, measured in its own heights.
+            skin = filter.GetComponent<Renderer>(); unit = box.size.y; var l = new System.Collections.Generic.List<int>(); var w = new System.Collections.Generic.List<Vector3>(); var root = new Vector3(0.1f, 0.65f, 0.05f);
+            for (int i = 0; i < bind.Length; i++)
+            {
+                var u = (bind[i] - box.center) / unit; u.y += 0.5f; float tail = 0, wing = 0, head = 0;
+                if (bend[i] <= 0) tail = Ease(0.36f, 0.80f, -u.z) * (1 - Ease(0.35f, 0.50f, u.y));
+                if (u.z < 0.1f && u.y > 0.58f) wing = Ease(0.10f, 0.70f, Vector3.Distance(new Vector3(Mathf.Abs(u.x), u.y, u.z), root));
+                head = Ease(0.35f, 0.62f, u.z) * Ease(0.50f, 0.66f, u.y);
+                if (tail + wing + head > 0.001f) { l.Add(i); w.Add(new Vector3(tail, wing, head)); }
+            }
+            loose = l.ToArray(); give = w.ToArray(); facing = transform.eulerAngles.y;
+        }
+
+        static float Ease(float from, float to, float x) { return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, x)); }
+
+        /// <summary>What hangs or looks for itself: the tail swings wide of a turn, the wings lift and fold with speed, the head leads, and at rest looks about.</summary>
+        void Follow()
+        {
+            float dt = Time.deltaTime, yaw = transform.eulerAngles.y, run = Mathf.SmoothStep(0f, 1f, speed / 7f);
+            turn = Mathf.Lerp(turn, Mathf.Clamp(Mathf.DeltaAngle(facing, yaw) / dt / 120f, -1f, 1f), 1 - Mathf.Exp(-5f * dt)); facing = yaw;
+            float want = speed > 0.3f ? 0f : (Mathf.PerlinNoise(t * 0.16f, height * 7f) - 0.5f) * 2.2f; glance = Mathf.Lerp(glance, want, 1 - Mathf.Exp(-2.2f * dt));
+            look = Mathf.Lerp(look, Mathf.Clamp(glance * 0.55f + turn * 0.5f, -0.6f, 0.6f), 1 - Mathf.Exp(-6f * dt));
+            for (int j = 0; j < loose.Length; j++)
+            {
+                int i = loose[j]; var g = give[j]; var p = bend[i] > 0 ? moved[i] : bind[i];
+                if (g.x > 0)
+                {
+                    float k = g.x * g.x; p.x += k * unit * (Mathf.Sin(t * (1.1f + 3f * run) - 2.4f * g.x) * (0.10f - 0.03f * run) + turn * 0.34f); p.y += k * unit * (0.04f * Mathf.Sin(t * 0.7f - 1.5f * g.x) + 0.20f * run);
+                }
+                if (g.y > 0)
+                {
+                    p.y += g.y * unit * (0.022f * Mathf.Sin(t * 1.5f) + run * (0.05f * Mathf.Sin(phase * 2f) - 0.03f)); p.z -= g.y * unit * 0.12f * run; p.x *= 1f - 0.16f * run * g.y;
+                }
+                if (g.z > 0)
+                {
+                    float a = look * g.z, c = Mathf.Cos(a), s = Mathf.Sin(a), neck = gait.bounds.center.z + 0.38f * unit, x = p.x, z = p.z - neck;
+                    p.x = x * c + z * s; p.z = neck - x * s + z * c; p.y += g.z * unit * 0.012f * Mathf.Sin(t * 2.2f);
+                }
+                moved[i] = p;
+            }
+            gait.vertices = moved;
         }
 
         void OnDestroy() { if (gait) Destroy(gait); }
@@ -148,6 +192,7 @@ namespace AscendantDao.Game
                 Stride(bob - basePos.y * (squash - 1));
                 if (speed <= .001f) travel = 0;
             }
+            if (gait && loose.Length > 0 && skin.isVisible) Follow();
         }
     }
 }
