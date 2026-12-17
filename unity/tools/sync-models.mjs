@@ -50,9 +50,18 @@ for (const m of [
   // The marsh benchmark's foe.
   'monsters/marshToad',
 ]) want.add(m);
+// Every monster of the hunting grounds (Editor/Monsters.cs).
+for (const f of readdirSync(join(SRC, 'monsters'))) if (f.endsWith('.glb')) want.add(`monsters/${f.slice(0, -4)}`);
+// The people with a name (Editor/Cast.cs).
+for (const n of 'muChengfeng anQiyue luoQingtian gengWuyou tuobaYe duZhanhun shenYue fengXiao linTian guWenshu xueWuhen yunQingxuan huaLian heiYao baiLuoxue shangYinniang lanRuoxi weiZhaoyan qiaoWanqing meiQingshan qinMuyao yanHongluan'.split(' ')) want.add(`cast/${n}`);
 // Steam only: art/models/steam/ holds models the web never uses (scripts/build-art.mjs does not walk that
 // folder), such as the world's bridges. The Steam world names what it places in its region files.
 if (existsSync(join(SRC, 'steam'))) for (const f of readdirSync(join(SRC, 'steam'))) if (f.endsWith('.glb')) want.add(`steam/${f.slice(0, -4)}`);
+
+// Where a model's master lies when it is not under its own name: the Steam world's own trees go in among the others.
+const MASTER = {};
+if (existsSync(join(SRC, 'steam/trees'))) for (const f of readdirSync(join(SRC, 'steam/trees'))) if (f.endsWith('.glb')) MASTER[`trees/${f.slice(0, -4)}`] = `steam/trees/${f.slice(0, -4)}`;
+for (const n of Object.keys(MASTER)) want.add(n);
 
 // The Steam crowd (people/<name>): the same townsfolk with a lighter second mesh (person-far.mjs).
 const PEOPLE = {};
@@ -68,7 +77,7 @@ const missing = [];
 for (const name of [...want].sort()) {
   const player = name === 'player-male' || name === 'player-female';
   if (process.argv.includes('--players-only') && !player) continue;
-  const from = join(SRC, `${PEOPLE[name] ?? name}.glb`);
+  const from = join(SRC, `${PEOPLE[name] ?? MASTER[name] ?? name}.glb`);
   if (!existsSync(from)) {
     missing.push(name);
     continue;
@@ -79,7 +88,7 @@ for (const name of [...want].sort()) {
   rmSync(join(DEST, `${name}.glb`), { force: true });
   rmSync(join(DEST, `${name}.glb.meta`), { force: true });
   const tool = player ? 'player-surface.mjs' : PEOPLE[name] ? 'person-far.mjs' : null;
-  const character = player || PEOPLE[name] || /^(townsfolk|monsters|beasts)\//.test(name);
+  const character = player || PEOPLE[name] || /^(townsfolk|cast|monsters|beasts)\//.test(name);
   const changed = Math.max(statSync(from).mtimeMs, character ? statSync(join(here, '../../scripts/character-rig.mjs')).mtimeMs : 0, tool ? statSync(join(here, tool)).mtimeMs : 0);
   if (existsSync(to) && statSync(to).mtimeMs >= changed) {
     kept++;
@@ -97,6 +106,10 @@ for (const name of [...want].sort()) {
   await io.write(to, doc);
   copied++;
 }
+// The website's recorded sounds (src/assets/sfx, all CC0), for Scripts/Game/Soundscape.cs.
+const SFX = resolve(here, '../../src/assets/sfx');
+mkdirSync(join(DEST, 'sounds'), { recursive: true });
+for (const f of readdirSync(SFX)) if (/\.ogg$|^LICENSE/.test(f) && !(existsSync(join(DEST, 'sounds', f)) && statSync(join(DEST, 'sounds', f)).mtimeMs >= statSync(join(SFX, f)).mtimeMs)) copyFileSync(join(SFX, f), join(DEST, 'sounds', f));
 // The licence of the third-party models travels with them.
 if (!process.argv.includes('--players-only') && existsSync(join(SRC, 'nature/LICENSE.txt'))) copyFileSync(join(SRC, 'nature/LICENSE.txt'), join(DEST, 'nature/LICENSE.txt'));
 console.log(`sync-models: ${copied} copied, ${kept} already there, from ${SRC}`);
