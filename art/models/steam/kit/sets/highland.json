@@ -759,9 +759,9 @@
   "mm_stoneFoundation_dedbd1"
  ],
  "seconds": {
-  "build": 4.2,
-  "atlasBake": 2.3,
-  "export": 1.1
+  "build": 3.6,
+  "atlasBake": 2.1,
+  "export": 1.0
  },
  "sheet": "steamKit_highland",
  "size": 2048
