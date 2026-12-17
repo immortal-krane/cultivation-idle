@@ -4,7 +4,13 @@
   "about": "Cloudpiercer Peaks (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): needle peaks standing out of a sea of cloud. A farming town on the saddle between the basins, and from its north gate the Long Stair, in five flights, to a gold-roofed monastery on its own mountain, with chain bridges on to the pillars round it. What lies under the cloud can be walked to, down the gentler sides.",
   "edgeKeep": 96,
   "afoot": 1,
-  "look": {"grass": "6f9a52", "earth": "8f7f63", "rock": "7d7f78", "water": "4fa3a8", "haze": "d3e2ee", "hazeBy": 0.35, "near": 0.8, "far": 0.95},
+  "look": {"grass": "6f9a52", "earth": "8f7f63", "rock": "7d7f78", "water": "4fa3a8", "haze": "d3e2ee", "hazeBy": 0.35, "near": 0.8, "far": 0.95,
+    "patches": [
+      {"at": [8520, 2610], "half": [300, 170], "grass": "ada04c", "earth": "a08a5c", "blades": 0.9, "thin": 0.1, "why": "the monastery's yellow fields south of the town"},
+      {"at": [8560, 3270], "half": [520, 170], "grass": "55803f", "rock": "6f746c", "thin": -0.04, "why": "dark pine green on the monastery's mountain and its pillars"},
+      {"at": [7100, 3120], "half": [560, 260], "grass": "55803f", "rock": "6f746c", "thin": -0.04, "why": "the western needles"},
+      {"at": [9600, 2760], "half": [560, 300], "grass": "5a8544", "rock": "6f746c", "thin": -0.03, "why": "the eastern needles, toward the sea"}
+    ]},
   "clouds": {"level": 92, "depth": 62, "basins": [{"at": [7095, 3175], "half": [980, 170]}, {"at": [7285, 2225], "half": [660, 215]}, {"at": [9500, 2780], "half": [470, 300]}, {"at": [10150, 2760], "half": [250, 300], "depth": 36}, {"at": [8580, 3205], "half": [470, 135], "depth": 52}]},
   "hills": {"jag": 22, "ridge": 20, "from": 125, "full": 280, "scale": 210},
   "erosion": {"drops": 200000, "steps": 64, "erode": 0.28, "deposit": 0.28, "capacity": 4.5, "inertia": 0.06, "evaporate": 0.015, "gravity": 4, "maxCut": 4, "maxFill": 2},

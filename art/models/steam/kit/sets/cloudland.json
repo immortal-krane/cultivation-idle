@@ -871,9 +871,9 @@
   "mm_stoneFoundation_dedbd1"
  ],
  "seconds": {
-  "build": 16.3,
-  "atlasBake": 2.4,
-  "export": 2.3
+  "build": 16.2,
+  "atlasBake": 2.5,
+  "export": 3.2
  },
  "sheet": "steamKit_cloudland",
  "size": 2048
