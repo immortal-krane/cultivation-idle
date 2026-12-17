@@ -40,8 +40,8 @@ namespace AscendantDao.EditorTools
         static int Cell(float x, float z) { return Mathf.Clamp(Mathf.RoundToInt(z - Z0), 0, FH - 1) * FW + Mathf.Clamp(Mathf.RoundToInt(x - X0), 0, FW - 1); }
         static bool WaterHere(float x, float z) { return !float.IsNaN(waterAt[Cell(x, z)]); }
 
-        static Rect cityBox; static bool hasCity; // a walled city on a grid, as Cloudrest is; other lands' towns are sites
-        static bool InCity(Vector2 p) { return cityBox.Contains(new Vector2(-p.x, -p.y)); }
+        static Rect cityBox; static bool hasCity; // a walled city (LandCity.cs); other lands' towns are sites
+        static bool InCity(Vector2 p) { return cityBox.Contains(new Vector2(-p.x, -p.y)) && (!wheel || InWheel(p)); }
 
         // ------------------------------------------------------------------ the whole layout
 
@@ -54,9 +54,7 @@ namespace AscendantDao.EditorTools
             JsonValue citySite = null;
             var sites = new Dictionary<string, JsonValue>();
             foreach (var st in fh["sites"].Items) { sites[st["id"].AsString()] = st; if (st["box"] != null) citySite = st; }
-            hasCity = citySite != null;
-            if (hasCity) { var cb = citySite["box"].Items; cityBox = Rect.MinMaxRect((float)cb[0].Number, (float)cb[1].Number, (float)cb[2].Number, (float)cb[3].Number); }
-            else NoCity();
+            hasCity = ShapeCity(fh["layout"]["city"], citySite);
 
             // The roads between places.
             foreach (var rj in fh["roads"]["list"].Items)
@@ -85,9 +83,11 @@ namespace AscendantDao.EditorTools
 
             // Smooth, profile and cut each road; then find its bridges.
             int bridgeCount = 0; float roadLength = 0;
+            float flow = Num(fh["roads"], "flow", 0); var nodes = new List<Vector2>(); if (flow > 0) foreach (var r in roads) if (!r.id.StartsWith("city")) { nodes.Add(r.pts[0]); nodes.Add(r.pts[r.pts.Count - 1]); }
             foreach (var r in roads)
             {
                 r.pts = Resample(Chaikin(r.pts, r.kind == "avenue" || r.kind == "street" && r.id.StartsWith("city") ? 0 : 3), 2f);
+                if (flow > 0 && r.kind != "avenue" && !r.id.StartsWith("city")) for (int turn = 0; turn < 2; turn++) r.pts = Resample(Flow(r.pts, flow, nodes), 2f);
                 // A road never ends in water: it stops at the edge.
                 while (r.pts.Count > 2 && WaterHere(r.pts[r.pts.Count - 1].x, r.pts[r.pts.Count - 1].y)) r.pts.RemoveAt(r.pts.Count - 1);
                 while (r.pts.Count > 2 && WaterHere(r.pts[0].x, r.pts[0].y)) r.pts.RemoveAt(0);
@@ -98,6 +98,7 @@ namespace AscendantDao.EditorTools
             }
             MeetRoads(); // the neighbours' halves of them (LandPlaces.cs)
             GrandStair(lay["stair"], sectData);
+            Climbs(); // stairs and bridges up among the peaks (LandClimb.cs)
             report.Add("Roads: " + roads.Count + " (" + (roadLength / 1000f).ToString("0.0") + " km), " + bridgeCount + " bridges");
             foreach (var r in roads)
                 if (!r.id.StartsWith("city") && !r.id.Contains("Street"))
@@ -110,7 +111,7 @@ namespace AscendantDao.EditorTools
             Walls(city);
             before = feet.Count;
             CityPlan(city, rnd);
-            report.Add("Footprints: Cloudrest City " + (feet.Count - before) + " buildings (market stalls among them) in " + lots.Count + " walled compounds and along the streets, " + fences.Count + " pieces of yard wall (the masterplan's count: about " + (int)Num(city, "count", 227) + ")");
+            report.Add("Footprints: the city, " + (feet.Count - before) + " buildings (market stalls among them) in " + lots.Count + " walled compounds and along the streets, " + fences.Count + " pieces of yard wall (the masterplan's count: about " + (int)Num(city, "count", 227) + ")");
             before = feet.Count;
             GateSuburbs(city, sites, rnd);
             BridgeSuburb(sites, rnd);
@@ -130,7 +131,7 @@ namespace AscendantDao.EditorTools
             report.Add("  countryside: " + country + " of " + (int)Num(lay, "countryside", 32));
             report.Add("  in all: " + feet.Count + " footprints, " + walls.Count + " pieces of city wall and towers");
             Villages(countryFrom); // what each village and farm lives by (FoothillsVillages.cs)
-            Gateways(); // over the roads (LandGorge.cs)
+            Gateways(); gateways.AddRange(stairGates); // over the roads (LandGorge.cs) and the long stairs
             PickFlats(); // flooded rice on level ground (LandWater.cs)
             Places(); // the altar, the caves, the camps, the ferry: the lone places between them (FoothillsPlaces.cs)
             Pads();
@@ -222,6 +223,23 @@ namespace AscendantDao.EditorTools
                 return top;
             }
             void Swap(int a, int b) { int t = ids[a]; ids[a] = ids[b]; ids[b] = t; float k = keys[a]; keys[a] = keys[b]; keys[b] = k; }
+        }
+
+        /// <summary>A line drawn smooth over so many metres; its ends, and the nodes it passes through, stay where they are.</summary>
+        static List<Vector2> Flow(List<Vector2> p, float over, List<Vector2> nodes)
+        {
+            int n = p.Count, wide = Mathf.Max(1, Mathf.RoundToInt(over / 12f)); var reach = new int[n]; for (int i = 0; i < n; i++) reach[i] = Mathf.Min(wide, Mathf.Min(i, n - 1 - i));
+            foreach (var at in nodes)
+            {
+                int best = -1; float d = 4f; for (int i = 0; i < n; i++) { float e = Vector2.Distance(p[i], at); if (e < d) { d = e; best = i; } }
+                if (best >= 0) for (int i = Mathf.Max(0, best - wide); i <= Mathf.Min(n - 1, best + wide); i++) reach[i] = Mathf.Min(reach[i], Mathf.Abs(i - best));
+            }
+            for (int pass = 0; pass < 3; pass++)
+            {
+                var q = new List<Vector2>(n); for (int i = 0; i < n; i++) { var sum = Vector2.zero; for (int k = -reach[i]; k <= reach[i]; k++) sum += p[i + k]; q.Add(sum / (2 * reach[i] + 1)); }
+                p = q;
+            }
+            return p;
         }
 
         static List<Vector2> Chaikin(List<Vector2> p, int times)
@@ -509,11 +527,7 @@ namespace AscendantDao.EditorTools
         static void Walls(JsonValue city)
         {
             var wj = city["wall"]; float hgt = Num(wj, "height", 9), thick = Num(wj, "thick", 5), gate = Num(wj, "gate", 14), tower = Num(wj, "tower", 11);
-            float c = 40f;
-            var ring = new[] {
-                new Vector2(cityBox.xMin + c, cityBox.yMin), new Vector2(cityBox.xMax - c, cityBox.yMin), new Vector2(cityBox.xMax, cityBox.yMin + c), new Vector2(cityBox.xMax, cityBox.yMax - c),
-                new Vector2(cityBox.xMax - c, cityBox.yMax), new Vector2(cityBox.xMin + c, cityBox.yMax), new Vector2(cityBox.xMin, cityBox.yMax - c), new Vector2(cityBox.xMin, cityBox.yMin + c) };
-            var gates = new[] { new Vector2(0, cityBox.yMin), new Vector2(0, cityBox.yMax), new Vector2(cityBox.xMin, 0), new Vector2(cityBox.xMax, 0) };
+            Vector2[] ring = cityRing, gates = cityGates;
             for (int s = 0; s < ring.Length; s++)
             {
                 Vector2 a = ring[s], b = ring[(s + 1) % ring.Length];
@@ -533,7 +547,7 @@ namespace AscendantDao.EditorTools
                 var corner = (ring[s] - cityBox.center).normalized; var before = (ring[s] - ring[(s + ring.Length - 1) % ring.Length]).normalized;
                 var bisect = (before - along).normalized; if (Vector2.Dot(bisect, corner) < 0) bisect = -bisect;
                 var front = U(bisect); var ut = U(ring[s]);
-                walls.Add(Named(new Foot { c = ut, yaw = Mathf.Atan2(-front.y, front.x) * Mathf.Rad2Deg, w = tower, d = tower, y = Hat(ut.x, ut.y), height = hgt + 5f, roof = 3f, cat = "wall" }, "cityCornerTower", bisect));
+                walls.Add(Named(new Foot { c = ut, yaw = Mathf.Atan2(-front.y, front.x) * Mathf.Rad2Deg, w = tower, d = tower, y = Hat(ut.x, ut.y), height = hgt + 5f, roof = 3f, cat = "wall" }, WallModel("CornerTower"), bisect));
             }
             Bastions(ring, gates, Num(city, "bastionEvery", 90), hgt, thick, tower, gate);
             foreach (var g in gates)
@@ -541,9 +555,9 @@ namespace AscendantDao.EditorTools
                 var ug = U(g); float gy = Hat(ug.x, ug.y);
                 foreach (int side in new[] { -1, 1 })
                 {
-                    var off = (Mathf.Abs(g.y) < 1f ? new Vector2(0, 1) : new Vector2(1, 0)) * side * (gate * 0.5f + tower * 0.5f);
+                    var off = AlongGate(g) * side * (gate * 0.5f + tower * 0.5f);
                     var ut = U(g + off);
-                    walls.Add(new Foot { c = ut, yaw = 0, w = tower, d = tower, y = gy - 1f, height = hgt + 4f, roof = 3f, cat = "wall", model = Drawn }); // the gate's model has its bastions
+                    walls.Add(new Foot { c = ut, yaw = YawOf(AlongGate(g)), w = tower, d = tower, y = gy - 1f, height = hgt + 4f, roof = 3f, cat = "wall", model = Drawn }); // the gate's model has its bastions
                 }
             }
         }

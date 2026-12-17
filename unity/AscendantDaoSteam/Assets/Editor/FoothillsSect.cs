@@ -398,48 +398,54 @@ namespace AscendantDao.EditorTools
                     report.Add("  sky bridge " + ia + " to " + ib + ": left out (" + (found ? "slope " + (slope * 100).ToString("0") + "%" : "no clear line between the terraces") + ")");
                     continue;
                 }
-                string name = "sectSpan_" + ia + "_" + ib + "_";
-                if (slope > 0.32f)
-                {
-                    // Too steep to sag on chains: a stair bridge, steps 16 cm high, a landing every twentieth; in lengths of five flights.
-                    int steps = Mathf.CeilToInt((yb - ya) / StepUp); const float land = 1.6f;
-                    float tread = (span - steps / Flight * land) / steps, x = 0, y = ya, each = (yb - ya) / steps;
-                    for (int k = 0, part = 0; k < steps; part++)
-                    {
-                        int n = Mathf.Min(Flight * 5, steps - k); if (steps - k - n < Flight * 2) n = steps - k;
-                        float len = n * tread + n / Flight * land;
-                        var s = new SectSpan { name = name + part, kind = "stair", a = U(ra + dir * x), b = U(ra + dir * (x + len)), width = 3f, ya = y, yb = y + each * n, steps = n, land = land };
-                        sectSpans.Add(s); StairBeams(s); RailBeams(s);
-                        x += len; y += each * n; k += n;
-                    }
-                    Tally("sect: stair bridges");
-                    report.Add("  sky bridge " + ia + " to " + ib + ": a stair bridge, " + span.ToString("0") + " m, " + (slope * 100).ToString("0") + "%, " + steps + " steps");
-                }
-                else
-                {
-                    // A chain bridge sagging a little, in lengths of about 80 m that share one curve.
-                    float sag = span * 0.025f, clear = float.MaxValue; int parts = Mathf.Max(1, Mathf.RoundToInt(span / 80f));
-                    System.Func<float, float> curve = t => Mathf.Lerp(ya, yb, t) - sag * 4f * t * (1 - t);
-                    for (int p = 0; p < parts; p++)
-                    {
-                        float t0 = p / (float)parts, t1 = (p + 1f) / parts;
-                        var s = new SectSpan { name = name + p, kind = "chain", a = U(ra + dir * (span * t0)), b = U(ra + dir * (span * t1)), width = 3f, ya = curve(t0), yb = curve(t1), rise = -sag / (parts * parts) };
-                        sectSpans.Add(s); int from = beams.Count, n = Mathf.CeilToInt(span / parts / 3f);
-                        for (int q = 0; q < n; q++)
-                        {
-                            float q0 = Mathf.Lerp(t0, t1, q / (float)n), q1 = Mathf.Lerp(t0, t1, (q + 1f) / n); Vector2 e0 = U(ra + dir * (span * q0)), e1 = U(ra + dir * (span * q1));
-                            Deck(new Vector3(e0.x, curve(q0), e0.y), new Vector3(e1.x, curve(q1), e1.y), 3f, 0.3f, "bridge");
-                            if (q0 > 0.08f && q1 < 0.92f) clear = Mathf.Min(clear, curve(q0) - Hat(e0.x, e0.y));
-                        }
-                        for (int i = from; i < beams.Count; i++) beams[i].bridge = s.name;
-                    }
-                    Tally("sect: sky bridges");
-                    report.Add("  sky bridge " + ia + " to " + ib + ": " + span.ToString("0") + " m, " + (slope * 100).ToString("0") + "%, at least " + clear.ToString("0") + " m over the ground");
-                }
+                SkySpan(ia + " to " + ib, "sectSpan_" + ia + "_" + ib + "_", ra, rb, ya, yb);
                 float bow = slope > 0.32f ? 0f : 0.1f; // a sagging deck leaves each end a little steeper
                 Landing(ia, ra, dir, ya, slope - bow, ends); Landing(ib, rb, -dir, yb, -slope - bow, ends);
             }
             return ends;
+        }
+
+        /// <summary>One bridge through the air from ra up to rb (east, north): on chains, or as a stair where it is too steep to hang. Its lengths are named `name` and a number.</summary>
+        static void SkySpan(string label, string name, Vector2 ra, Vector2 rb, float ya, float yb)
+        {
+            float span = Vector2.Distance(ra, rb), slope = Mathf.Abs(yb - ya) / span; var dir = (rb - ra) / span;
+            if (slope > 0.32f)
+            {
+                // Too steep to sag on chains: a stair bridge, steps 16 cm high, a landing every twentieth; in lengths of five flights.
+                int steps = Mathf.CeilToInt((yb - ya) / StepUp); const float land = 1.6f;
+                float tread = (span - steps / Flight * land) / steps, x = 0, y = ya, each = (yb - ya) / steps;
+                for (int k = 0, part = 0; k < steps; part++)
+                {
+                    int n = Mathf.Min(Flight * 5, steps - k); if (steps - k - n < Flight * 2) n = steps - k;
+                    float len = n * tread + n / Flight * land;
+                    var s = new SectSpan { name = name + part, kind = "stair", a = U(ra + dir * x), b = U(ra + dir * (x + len)), width = 3f, ya = y, yb = y + each * n, steps = n, land = land };
+                    sectSpans.Add(s); StairBeams(s); RailBeams(s);
+                    x += len; y += each * n; k += n;
+                }
+                Tally("sect: stair bridges");
+                report.Add("  sky bridge " + label + ": a stair bridge, " + span.ToString("0") + " m, " + (slope * 100).ToString("0") + "%, " + steps + " steps");
+            }
+            else
+            {
+                // A chain bridge sagging a little, in lengths of about 80 m that share one curve.
+                float sag = span * 0.025f, clear = float.MaxValue; int parts = Mathf.Max(1, Mathf.RoundToInt(span / 80f));
+                System.Func<float, float> curve = t => Mathf.Lerp(ya, yb, t) - sag * 4f * t * (1 - t);
+                for (int p = 0; p < parts; p++)
+                {
+                    float t0 = p / (float)parts, t1 = (p + 1f) / parts;
+                    var s = new SectSpan { name = name + p, kind = "chain", a = U(ra + dir * (span * t0)), b = U(ra + dir * (span * t1)), width = 3f, ya = curve(t0), yb = curve(t1), rise = -sag / (parts * parts) };
+                    sectSpans.Add(s); int from = beams.Count, n = Mathf.CeilToInt(span / parts / 3f);
+                    for (int q = 0; q < n; q++)
+                    {
+                        float q0 = Mathf.Lerp(t0, t1, q / (float)n), q1 = Mathf.Lerp(t0, t1, (q + 1f) / n); Vector2 e0 = U(ra + dir * (span * q0)), e1 = U(ra + dir * (span * q1));
+                        Deck(new Vector3(e0.x, curve(q0), e0.y), new Vector3(e1.x, curve(q1), e1.y), 3f, 0.3f, "bridge");
+                        if (q0 > 0.08f && q1 < 0.92f) clear = Mathf.Min(clear, curve(q0) - Hat(e0.x, e0.y));
+                    }
+                    for (int i = from; i < beams.Count; i++) beams[i].bridge = s.name;
+                }
+                Tally("sect: sky bridges");
+                report.Add("  sky bridge " + label + ": " + span.ToString("0") + " m, " + (slope * 100).ToString("0") + "%, at least " + clear.ToString("0") + " m over the ground");
+            }
         }
 
         static bool LevelLanding(Vector2 at, Vector2 on, float y)

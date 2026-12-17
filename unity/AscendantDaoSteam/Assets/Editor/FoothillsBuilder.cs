@@ -52,17 +52,17 @@ namespace AscendantDao.EditorTools
         static void LoadRough()
         {
             var w = Lands.World;
-            W = w.W; H = w.H; step = w.step; ox = w.ox; oy = w.oy; rough = w.height; flags = w.flags; rockCover = w.rock;
+            W = w.W; H = w.H; step = w.step; ox = w.ox; oy = w.oy; rough = w.height; flags = w.flags; rockCover = w.rock; PrepareCoast();
         }
 
-        static float R(int i, int j) { i = Mathf.Clamp(i, 0, W - 1); j = Mathf.Clamp(j, 0, H - 1); return rough[j * W + i]; }
+        static float R(int i, int j) { i = Mathf.Clamp(i, 0, W - 1); j = Mathf.Clamp(j, 0, H - 1); return landRough[j * W + i]; }
 
         static float CatmullRom(float p0, float p1, float p2, float p3, float t)
         {
             return 0.5f * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);
         }
 
-        /// <summary>The rough ground at a Unity point, smooth between the 16 m samples.</summary>
+        /// <summary>The rough ground at a Unity point, smooth between the 16 m samples, with the sea's edge drawn properly (LandCoast.cs).</summary>
         static float RoughAt(float x, float z)
         {
             float mi = ox - x / step, mj = oy + z / step;
@@ -72,7 +72,7 @@ namespace AscendantDao.EditorTools
             float r1 = CatmullRom(R(i - 1, j), R(i, j), R(i + 1, j), R(i + 2, j), tx);
             float r2 = CatmullRom(R(i - 1, j + 1), R(i, j + 1), R(i + 1, j + 1), R(i + 2, j + 1), tx);
             float r3 = CatmullRom(R(i - 1, j + 2), R(i, j + 2), R(i + 1, j + 2), R(i + 2, j + 2), tx);
-            return CatmullRom(r0, r1, r2, r3, tz);
+            float d = Shore(x, z, out float cliff); return ByTheSea(CatmullRom(r0, r1, r2, r3, tz), d, cliff);
         }
 
         /// <summary>A map cell's flag or cover, blended between cells (0 to 1).</summary>

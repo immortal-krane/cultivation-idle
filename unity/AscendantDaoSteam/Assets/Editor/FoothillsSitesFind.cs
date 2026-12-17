@@ -24,7 +24,7 @@ namespace AscendantDao.EditorTools
         static void HighLand()
         {
             var all = new List<float>();
-            for (float x = X0 + 50; x < X0 + FW - 50; x += 9f) for (float z = Z0 + 50; z < Z0 + FH - 50; z += 9f) { var p = new Vector2(x, z); if (!InCity(p) && !SectBounds(p) && !WaterHere(x, z) && Rise(p, 2f) < 2f) all.Add(Hat(x, z)); }
+            for (float x = X0 + 50; x < X0 + FW - 50; x += 9f) for (float z = Z0 + 50; z < Z0 + FH - 50; z += 9f) { var p = new Vector2(x, z); if (!InCity(p) && !SectBounds(p) && !WaterHere(x, z) && Rise(p, 2f) < 2f && (land.plan == null || Num(land.plan, "afoot", 0) <= 0 || Owns(p))) all.Add(Hat(x, z)); }
             all.Sort(); highLand = all[(int)(all.Count * 0.95f)]; hills = all[(int)(all.Count * 0.75f)];
         }
 
@@ -54,7 +54,8 @@ namespace AscendantDao.EditorTools
                 if (rule.within < 3000f) { float a = Rand(rnd, 0, Mathf.PI * 2f), r = rule.within * Mathf.Sqrt((float)rnd.NextDouble()); p = rule.near + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r; }
                 else p = new Vector2(Rand(rnd, X0 + In, X0 + FW - In), Rand(rnd, Z0 + In, Z0 + FH - In));
                 if (p.x < X0 + In || p.y < Z0 + In || p.x > X0 + FW - In || p.y > Z0 + FH - In || InCity(p) || !OwnsRound(p, room + 5f)) continue;
-                int k = Cell(p.x, p.y); if (!float.IsNaN(waterAt[k]) || fromBuilt[k] < room + 1.5f || fromRoad[k] < room + 1f || shun[k] && kind != "fish" && look != "gather_dew_lotus" || Kept(p, room + 0.8f)) continue; // nor on the way to another, nor in its view
+                int k = Cell(p.x, p.y); if (!float.IsNaN(waterAt[k]) || fromBuilt[k] < room + 1.5f || fromRoad[k] < room + 1f || shun[k] && kind != "fish" && look != "gather_dew_lotus" && !(afoot != null && kind == "secret") || Kept(p, room + 0.8f)) continue; // nor on the way to another, nor in its view
+                if (afoot != null && FootNear(p, room + 4f) > rule.reach * 1.6f) continue;
                 float s = rule.score(p, k); if (s > 0f && Apart(p, room, kind)) got.Add(new KeyValuePair<float, Vector2>(s + Hash01(p, 91) * 0.15f, p));
             }
             got.Sort((a, b) => b.Key.CompareTo(a.Key));
@@ -103,18 +104,26 @@ namespace AscendantDao.EditorTools
                     var p = r.pts[i]; float d = Vector2.Distance(p, to); if (d >= best || InCity(p) || fromWater[Cell(p.x, p.y)] < 8f) continue; // not from a bridge's end
                     d += WetLine(p, to) * 6f; if (d < best) { best = d; from = p; }
                 }
-            if (from == Vector2.zero) return null;
+            if (from == Vector2.zero && afoot == null) return null;
+            if (from == Vector2.zero) from = to;
             var held = new List<int>(); // either end may be somebody's verge
             foreach (var p in new[] { from, to }) for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) { int k = Cell(p.x + x, p.y + z); if (shun[k]) { shun[k] = false; held.Add(k); } }
             var line = Route(from, to, 0.4f, false); line.Add(stand); var way = Resample(Chaikin(line, 2), 2f); float body = s.kind == "seat" || s.kind == "fish" || s.kind == "hunt" ? 0f : Mathf.Min(s.stand, 3f) - 0.35f;
             foreach (int k in held) shun[k] = true;
+            if (Holds(way, s, body) && (afoot == null || from != to)) return way; if (afoot == null) return null;
+            way = Walk(to, within * 1.6f); if (way == null) return null; way.Add(stand); way = Resample(Chaikin(way, 1), 2f); return Holds(way, s, body) ? way : null;
+        }
+
+        /// <summary>Whether a foot holds all along a way: dry, not too steep, through nobody's yard.</summary>
+        static bool Holds(List<Vector2> way, Reserved s, float body)
+        {
             for (int i = 0; i < way.Count; i++)
             {
-                if (WaterHere(way[i].x, way[i].y) || Vector2.Distance(way[i], s.at) < body) return null;
-                for (int n = 0; i > 0 && n < 4; n++) if (Steep(Vector2.Lerp(way[i - 1], way[i], n / 4f), (way[i] - way[i - 1]).normalized)) return null;
-                if (i > 2 && i < way.Count - 3 && shun[Cell(way[i].x, way[i].y)]) return null;
+                if (WaterHere(way[i].x, way[i].y) || Vector2.Distance(way[i], s.at) < body) return false;
+                for (int n = 0; i > 0 && n < 4; n++) if (Steep(Vector2.Lerp(way[i - 1], way[i], n / 4f), (way[i] - way[i - 1]).normalized)) return false;
+                if (i > 2 && i < way.Count - 3 && shun[Cell(way[i].x, way[i].y)]) return false;
             }
-            return way;
+            return true;
         }
 
         /// <summary>Whether a foot would slip here: the ground under it, or just to either side, climbs too fast.</summary>

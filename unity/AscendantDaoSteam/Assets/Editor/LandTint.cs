@@ -23,21 +23,22 @@ namespace AscendantDao.EditorTools
         static void PaintTints()
         {
             var w = Lands.World; int n = w.W * w.H; tints = new Vector4[TintNames.Length][]; for (int t = 0; t < tints.Length; t++) tints[t] = new Vector4[n];
-            var looks = new Vector4[w.ids.Length][];
+            var looks = new Vector4[w.ids.Length][]; var over = new List<Patch>[w.ids.Length];
             for (int i = 0; i < w.ids.Length; i++)
             {
                 string file = "Assets/World/Regions/" + w.ids[i] + ".json"; if (!System.IO.File.Exists(file)) continue;
                 var look = JsonValue.Parse(System.IO.File.ReadAllText(file))["look"]; if (look == null || look["grass"] == null) continue;
-                looks[i] = new Vector4[TintNames.Length];
+                looks[i] = new Vector4[TintNames.Length]; over[i] = ReadPatches(look); // LandPatches.cs
                 for (int t = 0; t < TintNames.Length; t++) { var h = look[TintNames[t]]; if (h == null) continue; if (t == 4) { looks[i][t] = new Vector4((float)h.Number / 512f, 0, 0, 1); continue; } var c = Hex(h.AsString()).linear; looks[i][t] = new Vector4(c.r, c.g, c.b, 1); }
             }
             for (int j = 0; j < w.H; j++)
                 for (int i = 0; i < w.W; i++)
                 {
                     int k = j * w.W + i, land = w.Owner(Mathf.FloorToInt((w.ox - i) * w.step / Size), Mathf.FloorToInt((j - w.oy) * w.step / Size)); if (land < 0) land = w.region[k];
-                    if (land < looks.Length && looks[land] != null) for (int t = 0; t < tints.Length; t++) tints[t][k] = looks[land][t];
+                    if (land < looks.Length && looks[land] != null) for (int t = 0; t < tints.Length; t++) tints[t][k] = Patched(looks[land][t], over[land], t, new Vector2((i - w.ox) * w.step, (w.oy - j) * w.step));
                 }
             foreach (var t in tints) for (int pass = 0; pass < 2; pass++) { Soften(t, w.W, w.H, 1, w.W, 2); Soften(t, w.H, w.W, w.W, 1, 2); }
+            PaintSands(looks);
             for (int t = 0; t < tints.Length; t++) for (int k = 0; k < n; k++) { var v = tints[t][k]; if (v.w > 0.0001f) tints[t][k] = new Vector4(v.x / v.w, v.y / v.w, v.z / v.w, v.w); }
         }
 

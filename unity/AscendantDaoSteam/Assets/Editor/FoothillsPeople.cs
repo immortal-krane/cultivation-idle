@@ -491,6 +491,7 @@ namespace AscendantDao.EditorTools
         /// <summary>Up and down the aisles of the market, stopping at the stalls.</summary>
         static void Browsers(System.Random rnd)
         {
+            if (wheel) { WheelBrowsers(rnd); return; } // LandCity.cs
             var c0 = squareRect.center;
             foreach (int qe in new[] { -1, 1 })
                 foreach (int qn in new[] { -1, 1 })

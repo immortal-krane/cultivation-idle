@@ -102,6 +102,7 @@ namespace AscendantDao.EditorTools
 
         static void CityStreets(JsonValue city, System.Random rnd)
         {
+            if (wheel) { WheelStreets(city, rnd); return; } // LandCity.cs
             wards.Clear(); reserved.Clear(); reservedRound.Clear();
             cityE = Floats(city["lines"]["e"]); cityN = Floats(city["lines"]["n"]);
             squareRect = RectOf(city["square"]); govRect = RectOf(city["government"]);
@@ -233,6 +234,7 @@ namespace AscendantDao.EditorTools
 
         static void CityPlan(JsonValue city, System.Random rnd)
         {
+            if (wheel) { WheelPlan(city, rnd); return; }
             Gatehouses(city);
             Government();
             Market(rnd);
@@ -581,13 +583,12 @@ namespace AscendantDao.EditorTools
         static void Gatehouses(JsonValue city)
         {
             var wj = city["wall"]; float gate = Num(wj, "gate", 14), tower = Num(wj, "tower", 11);
-            var gates = new[] { new Vector2(0, cityBox.yMin), new Vector2(0, cityBox.yMax), new Vector2(cityBox.xMin, 0), new Vector2(cityBox.xMax, 0) };
-            foreach (var g in gates)
+            foreach (var g in cityGates)
             {
-                var along = Mathf.Abs(g.x) < 1f ? new Vector2(1, 0) : new Vector2(0, 1); // the way the wall runs
+                var along = AlongGate(g);
                 var u = U(g); float y = Mathf.Max(Hat(u.x, u.y), DeckAt(u)); // the east gate stands at the foot of its bridge
                 // One model: the arched way (10 m wide), its bastions and the gate hall over it.
-                feet.Add(Named(new Foot { c = u, yaw = YawOf(along), w = gate + tower * 2f, d = tower, y = y, height = 10f, cat = "guard", fixedY = true }, "cityGateGrand", g - cityBox.center));
+                feet.Add(Named(new Foot { c = u, yaw = YawOf(along), w = gate + tower * 2f, d = tower, y = y, height = 10f, cat = "guard", fixedY = true }, WallModel("Gate"), g - cityBox.center));
                 Tally("city: gatehouses");
             }
         }
@@ -761,7 +762,7 @@ namespace AscendantDao.EditorTools
         /// <summary>A trail from each town up to the highest gentle ground near it, where a shrine stands.</summary>
         static void Trails(JsonValue towns, Dictionary<string, JsonValue> sites)
         {
-            lookouts.Clear();
+            lookouts.Clear(); float far = land.plan == null || land.plan["layout"] == null ? 99f : Num(land.plan["layout"], "lookout", 99f);
             foreach (var tj in towns.Items)
             {
                 var st = sites[tj["site"].AsString()];
@@ -778,7 +779,7 @@ namespace AscendantDao.EditorTools
                         if (inSite) continue;
                         float slope = Mathf.Abs(Hat(p.x + 3, p.y) - Hat(p.x - 3, p.y)) / 6f + Mathf.Abs(Hat(p.x, p.y + 3) - Hat(p.x, p.y - 3)) / 6f;
                         if (slope > 0.3f) continue;
-                        float y = Hat(p.x, p.y);
+                        float y = Hat(p.x, p.y); if (far < 99f && !OwnsRound(p, 12f) || y - Hat(c.x, c.y) > far * (r - rad * 0.8f)) continue;
                         if (y > bestY) { bestY = y; best = p; }
                     }
                 if (bestY == float.MinValue) continue;
@@ -1013,6 +1014,8 @@ namespace AscendantDao.EditorTools
             KitTile(a, b);
             BridgeTile(a, b);
             GateTile(a, b);
+            BoardTile(a, b); // LandMarsh.cs
+            FerryTile(a, b); // LandFerry.cs
             ClosingTile(a, b);
             if (mmMats.Count > 0) PavingTile(a, b);
             DressTile(a, b);

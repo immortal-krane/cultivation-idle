@@ -167,6 +167,9 @@ namespace AscendantDao.EditorTools
             bankAt = new float[FW * FH];
             gravelAt = new float[FW * FH];
             for (int k = 0; k < waterAt.Length; k++) waterAt[k] = float.NaN;
+            DigHollows(); // LandClouds.cs
+            Dunes(); // LandPatches.cs
+            Marsh(); // LandMarsh.cs
             Mounds();
             Water(fh["water"], keep, fh);
 
@@ -401,7 +404,7 @@ namespace AscendantDao.EditorTools
             var wd = JsonValue.Parse(File.ReadAllText(WaterData));
             float bank = Num(cfg, "bank", 10), lip = Num(cfg, "lip", 2.5f), minDepth = Num(cfg, "minDepth", 1.2f), maxDepth = Num(cfg, "maxDepth", 3.5f), fromBank = Num(cfg, "fromBank", 0.8f);
             float xMin = X0, xMax = (A1 + 1) * Size, zMin = Z0, zMax = (B1 + 1) * Size;
-            int falls = 0; fallsAt.Clear(); canals.Clear();
+            int falls = 0; fallsAt.Clear(); canals.Clear(); ReadMolten(); // LandLava.cs
 
             foreach (var rv in WithCanals(wd["rivers"].Items))
             {
@@ -625,7 +628,7 @@ namespace AscendantDao.EditorTools
                         gravelAt[k] = Mathf.Max(gravelAt[k], 1f - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.35f, 0.75f, r2)) * 0.6f);
                     }
                     field[k] = y;
-                    if (x < 3f && !dry) waterAt[k] = float.IsNaN(waterAt[k]) ? wl : Mathf.Max(waterAt[k], wl);
+                    if (x < 3f && !dry) { waterAt[k] = float.IsNaN(waterAt[k]) ? wl : Mathf.Max(waterAt[k], wl); if (moltenAt != null) moltenAt[k] = moltenCourses.Contains(id); }
                     if (x >= 0 && x < beachW) gravelAt[k] = Mathf.Max(gravelAt[k], 1f - Mathf.SmoothStep(0, 1, x / Mathf.Max(1f, beachW)) * 0.4f);
                     if (!sheer) bankAt[k] = Mathf.Max(bankAt[k], 1f - Mathf.SmoothStep(0, 1, Mathf.Max(0, x - beachW) / (damp * 0.7f)));
                 }
@@ -784,7 +787,7 @@ namespace AscendantDao.EditorTools
         static void WaterTile(int a, int b)
         {
             float frozen = land.plan["ice"] != null ? Num(land.plan, "ice", 9999f) : 9999f;
-            var sheet = WaterSheet(a, b, "Water", waterMat, lv => lv < frozen);
+            var sheet = WaterSheet(a, b, "Water", waterMat, lv => lv < frozen); if (sheet != null) Depths(sheet, a, b, false); LavaTile(a, b);
             if (sheet != null) HearWater(sheet, a, b);
             if (sheet != null) Spray(sheet.transform, (p, q) => waterAt[(b * Size - (int)Z0 + q) * FW + a * Size - (int)X0 + p], Size + 1, new Vector2(a * Size, b * Size));
             if (frozen > 9000f) return;
@@ -824,7 +827,7 @@ namespace AscendantDao.EditorTools
             if (at.Count > 0) sheet.AddComponent<Game.WaterSound>().at = at.ToArray();
         }
 
-        static GameObject WaterSheet(int a, int b, string what, Material look, System.Func<float, bool> takes)
+        static GameObject WaterSheet(int a, int b, string what, Material look, System.Func<float, bool> takes, bool molten = false)
         {
             const int C = 1, N = Size / C + 1;
             int gx0 = a * Size - (int)X0, gz0 = b * Size - (int)Z0;
@@ -835,7 +838,7 @@ namespace AscendantDao.EditorTools
             for (int q = 0; q < N - 1; q++)
                 for (int p = 0; p < N - 1; p++)
                 {
-                    if (float.IsNaN(L(p, q)) || float.IsNaN(L(p + 1, q)) || float.IsNaN(L(p, q + 1)) || float.IsNaN(L(p + 1, q + 1)) || !takes(L(p, q))) continue;
+                    if (float.IsNaN(L(p, q)) || float.IsNaN(L(p + 1, q)) || float.IsNaN(L(p, q + 1)) || float.IsNaN(L(p + 1, q + 1)) || !takes(L(p, q)) || Molten((gz0 + q * C) * FW + gx0 + p * C) != molten) continue;
                     int[] c = new int[4];
                     int[,] at = { { p, q }, { p + 1, q }, { p, q + 1 }, { p + 1, q + 1 } };
                     for (int v = 0; v < 4; v++)

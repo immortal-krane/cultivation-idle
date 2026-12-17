@@ -58,7 +58,7 @@ namespace AscendantDao.EditorTools
             float o = Outside(x, z);
             if (o <= 0) return field == null ? BuiltAt(x, z) : F(Mathf.RoundToInt(x - X0), Mathf.RoundToInt(z - Z0));
             float y = RoughAt(x, z), way = Soft(x, z, k => (flags[k] & 15) != 0 ? 1f : 0f); // rivers, lakes, fords and passes keep their shape
-            float steep = Step01(0.15f, 0.7f, FarSlope(x, z)) * Step01(0f, 220f, o) * (1 - way);
+            float steep = Step01(0.15f, 0.7f, FarSlope(x, z)) * Step01(0f, 220f, o) * (1 - way) * Step01(20f, 150f, Shore(x, z, out _));
             if (steep > 0) y += steep * ((20f + 62f * Step01(60f, 300f, y)) * (Ridged(x / 190f + 7.7f, z / 190f + 2.3f, 4) - 0.62f) * 2f + (5f + 11f * Step01(60f, 300f, y)) * (Ridged(x / 47f + 1.9f, z / 47f - 4.1f, 2) - 0.6f) * 2f);
             return Mathf.Max(y, -40f);
         }
@@ -131,7 +131,7 @@ namespace AscendantDao.EditorTools
 
             // The whole world's coarse heights, every 16 m, for flight and arrivals: the rough world, with each built land laid over it.
             worldCoarseW = W; worldCoarseH = H; worldCoarseX = (ox - (W - 1)) * step; worldCoarseZ = -oy * step; worldCoarse = new float[W * H];
-            for (int j = 0; j < H; j++) for (int i = 0; i < W; i++) worldCoarse[j * W + i] = rough[j * W + (W - 1 - i)];
+            for (int j = 0; j < H; j++) for (int i = 0; i < W; i++) { int k = j * W + (W - 1 - i); worldCoarse[j * W + i] = Mathf.Abs(seaAway[k]) < ShoreReach ? RoughAt(worldCoarseX + i * step, worldCoarseZ + j * step) : rough[k]; }
             builtTiles = new HashSet<Vector2Int>(); var tiles = new List<TileStreamer.Tile>(); var hearts = new List<TileStreamer.Heart>();
             for (int l = 0; l < lands.Count; l++)
             {
@@ -174,15 +174,7 @@ namespace AscendantDao.EditorTools
             for (float z = Mathf.Floor(wz0 / P) * P; z < wz1; z += P) for (float x = Mathf.Floor(wx0 / P) * P; x < wx1; x += P) put(x, z, P);
             report.Add("Far land: " + tiles.Count + " built tiles, " + pieces + " pieces for the rest of the world, " + tris.ToString("N0") + " triangles in all (" + (System.DateTime.Now - t0).TotalSeconds.ToString("0") + " s)");
 
-            var sea = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            sea.name = "Sea"; sea.transform.SetParent(root, false);
-            sea.transform.position = new Vector3(-((W - 1) / 2f - ox) * step, -0.2f, ((H - 1) / 2f - oy) * step);
-            sea.transform.localScale = new Vector3((W - 1) * step / 10f * 1.2f, 1, (H - 1) * step / 10f * 1.2f);
-            var seaMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Sea" };
-            ColorUtility.TryParseHtmlString("#2f6f96", out var seaC);
-            seaMat.SetColor("_BaseColor", seaC); seaMat.SetFloat("_Smoothness", 0.7f);
-            sea.GetComponent<MeshRenderer>().sharedMaterial = Keep(seaMat, SharedDir + "Sea.mat");
-            Object.DestroyImmediate(sea.GetComponent<Collider>());
+            PutSea(root);
             farSteep = null; farTint = null; builtTiles = null; worldCoarse = null;
         }
 

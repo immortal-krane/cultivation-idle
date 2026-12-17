@@ -59,6 +59,8 @@ namespace AscendantDao.Game
         float shown = -1f, shownHour = -1f, shownDeep, shownCloud, shownMist, nextLook;
         ColorAdjustments exposure;
         Light[] pool;
+        float under; // how far down in a sea of cloud the eye is (CloudSea.cs)
+        float Thick { get { return Mathf.Max(mist, under * 0.9f); } }
         readonly List<Vector4> chosen = new List<Vector4>(16); // place and weight
         Vector4[] held;
         bool[] used;
@@ -80,8 +82,9 @@ namespace AscendantDao.Game
         void Update()
         {
             Breathe(1f - Mathf.Exp(-0.35f * Time.deltaTime));
-            if (!Same(land, shownLand) || !Mathf.Approximately(evening, shown) || hour != shownHour || !Mathf.Approximately(deep, shownDeep) || Moved(cloud, shownCloud) || Moved(mist, shownMist)) Apply(evening);
+            if (!Same(land, shownLand) || !Mathf.Approximately(evening, shown) || hour != shownHour || !Mathf.Approximately(deep, shownDeep) || Moved(cloud, shownCloud) || Moved(Thick, shownMist)) Apply(evening);
             if (focus == null) { var c = Camera.main; if (c != null) focus = c.transform; else return; }
+            under = Mathf.Lerp(under, CloudSea.Depth(focus.position), 1f - Mathf.Exp(-3f * Time.deltaTime));
             if (evening <= 0.02f || deep > 0.5f) { if (pool != null && pool[0].enabled) foreach (var l in pool) l.enabled = false; return; }
             if (Time.time >= nextLook) { nextLook = Time.time + 0.2f; Choose(focus.position + focus.forward * 8f); }
             Light(1f - Mathf.Exp(-5f * Time.deltaTime));
@@ -121,8 +124,8 @@ namespace AscendantDao.Game
         /// <summary>Put the whole scene's light at a point between day (0) and evening (1).</summary>
         public void Apply(float t)
         {
-            evening = shown = t; shownHour = hour; shownDeep = deep; shownCloud = cloud; shownMist = mist; shownLand = land;
-            var now = DayHours.At(hour >= 0f ? hour : t <= 0f ? 10f : Mathf.Lerp(15.2f, 19.5f, t), hazeFrom, hazeTo); float noon = Bright(DayHours.At(12f, hazeFrom, hazeTo).haze);
+            evening = shown = t; shownHour = hour; shownDeep = deep; shownCloud = cloud; shownMist = Thick; shownLand = land;
+            float mist = Thick; var now = DayHours.At(hour >= 0f ? hour : t <= 0f ? 10f : Mathf.Lerp(15.2f, 19.5f, t), hazeFrom, hazeTo); float noon = Bright(DayHours.At(12f, hazeFrom, hazeTo).haze);
             if (sun != null)
             {
                 sun.transform.rotation = Quaternion.Euler(now.sunAngles);

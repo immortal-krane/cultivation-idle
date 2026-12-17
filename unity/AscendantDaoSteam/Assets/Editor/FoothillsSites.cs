@@ -41,13 +41,13 @@ namespace AscendantDao.EditorTools
             if (!File.Exists(SiteData)) { report.Add("The kept places: no " + SiteData + " (npm run sites)"); return; }
             JsonValue region = null; foreach (var r in JsonValue.Parse(File.ReadAllText(SiteData))["regions"].Items) if (r["id"].AsString() == Region) region = r;
             var t0 = System.DateTime.Now; var rnd = new System.Random(5501);
-            fromRoad = Away(k => roadAt[k] > 0.15f); fromWater = Away(k => !float.IsNaN(waterAt[k])); var town = new Rect(cityBox.x - 22f, cityBox.y - 22f, cityBox.width + 44f, cityBox.height + 44f); // its wall, and the ground under it
+            fromRoad = Away(k => roadAt[k] > 0.15f); fromWater = Away(IsWater); var town = new Rect(cityBox.x - 22f, cityBox.y - 22f, cityBox.width + 44f, cityBox.height + 44f); // its wall, and the ground under it
             fromBuilt = Away(k => used[k] != 0 || town.Contains(new Vector2(-(X0 + k % FW), -(Z0 + k / FW))));
-            Shun(); HighLand();
+            Shun(); HighLand(); Afoot(); // LandAfoot.cs
             Known(region); Seats(rnd); Hunts(region, rnd); Gathering(region, rnd); Banks(rnd); Secrets(region, rnd); Meetings(rnd); Homesteads(rnd); Benches(); Shelters();
             EvenWays(); // LandWays.cs
             File.WriteAllLines(OutFile("place-ways.txt"), placeWays); // what PlaceCheck walks, with the ways to these
-            shun = null; fromRoad = fromWater = fromBuilt = null;
+            shun = null; fromRoad = fromWater = fromBuilt = null; afoot = null; afootBy = null;
 
             var count = new SortedDictionary<string, int>(); foreach (var s in keptPlaces) { int n; count.TryGetValue(s.kind, out n); count[s.kind] = n + 1; }
             var said = new List<string>(); foreach (var c in count) said.Add(c.Value + " " + c.Key);
@@ -244,7 +244,7 @@ namespace AscendantDao.EditorTools
                     s = new Reserved { id = id, kind = "secret", name = name, look = kind, at = by.at + way * 5.5f, front = way, room = 1.2f, stand = 1.5f }; keptPlaces.Add(s);
                 }
                 else
-                    s = Reserve(rnd, "secret", id, name, kind, 1.3f, new Rule { tries = 12000, reach = 700f, front = Down, score = (p, k) =>
+                    s = Reserve(rnd, "secret", id, name, kind, 1.3f, new Rule { tries = (int)Num(land.plan, "search", 12000), reach = 700f, front = afoot != null && where == "shore" ? (System.Func<Vector2, Vector2>)(p => -ToWater(p, 6f)) : Down, score = (p, k) =>
                     {
                         if (fromRoad[k] < 40f || fromBuilt[k] < 40f || Rise(p, 1.4f) > 1.3f || SectBounds(p)) return 0f;
                         if (where == "shore") return fromWater[k] < 1.5f || fromWater[k] > 4f ? 0f : 1f + Step01(40f, 120f, fromRoad[k]);

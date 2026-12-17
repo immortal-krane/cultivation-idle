@@ -1,0 +1,53 @@
+// How high the water stands over the ground of one tile, for whoever walks there (Walker.cs): they wade as deep as the chest and no
+// deeper, and never set foot on molten rock. Written by the region builder beside the water it draws.
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace AscendantDao.Game
+{
+    public sealed class Waters : MonoBehaviour
+    {
+        public const int Step = 4, N = 65;      // a height every 4 m, over a tile of 256
+        public const float Wade = 1.15f, Ride = 1.5f;
+        const ushort Dry = 0;
+
+        public Vector2 corner;                  // the tile's least x and z
+        [HideInInspector] public ushort[] level; // N by N, in 2 cm from 100 m under the sea; 0 is dry
+        public bool molten;
+
+        static readonly List<Waters> here = new List<Waters>();
+        void OnEnable() { here.Add(this); }
+        void OnDisable() { here.Remove(this); }
+
+        public static ushort Code(float y) { return (ushort)Mathf.Clamp(Mathf.RoundToInt((y + 100f) * 50f), 1, 65535); }
+
+        /// <summary>The water's height at a place, or less than any ground where there is none. Its edge is where the ground comes up through it.</summary>
+        public static float Over(Vector3 p, out bool molten)
+        {
+            molten = false; float best = float.MinValue;
+            foreach (var w in here)
+            {
+                float u = (p.x - w.corner.x) / Step, v = (p.z - w.corner.y) / Step; if (u < 0f || v < 0f || u > N - 1 || v > N - 1) continue;
+                int i = Mathf.Min((int)u, N - 2), j = Mathf.Min((int)v, N - 2); u -= i; v -= j;
+                // Between its wet corners only: a dry one has no height to give.
+                float sum = 0f, share = 0f;
+                for (int c = 0; c < 4; c++)
+                {
+                    ushort h = w.level[(j + (c >> 1)) * N + i + (c & 1)]; if (h == Dry) continue;
+                    float by = ((c & 1) == 1 ? u : 1f - u) * (c >> 1 == 1 ? v : 1f - v) + 0.0001f; sum += (h / 50f - 100f) * by; share += by;
+                }
+                if (share <= 0f || sum / share < best) continue;
+                best = sum / share; molten = w.molten;
+            }
+            return best;
+        }
+
+        /// <summary>Whether a step from one place to another, both on the ground, goes in too deep. Stepping out always may.</summary>
+        public static bool TooDeep(Vector3 from, Vector3 to, float most)
+        {
+            if (here.Count == 0) return false;
+            float level = Over(to, out bool hot), deep = level - to.y; if (hot) return deep > -0.05f;
+            return deep > most && deep > Over(from, out _) - from.y - 0.002f;
+        }
+    }
+}

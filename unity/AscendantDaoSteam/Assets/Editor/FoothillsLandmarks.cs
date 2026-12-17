@@ -108,7 +108,7 @@ namespace AscendantDao.EditorTools
                 bool wet = false; for (int k = 0; k <= 8; k++) { var q = U(Vector2.Lerp(a, b, (p + k / 8f) / n)); if (k > 1 && k < 7 && WaterHere(q.x, q.y)) wet = true; }
                 float lo, hi; GroundUnder(f, out lo, out hi); f.y = hi;
                 if (hi - lo > 10.5f) report.Add("    the wall's foot hangs at (" + (-c.x).ToString("0") + " E, " + (-c.y).ToString("0") + " N): the ground falls " + (hi - lo).ToString("0.0") + " m under one piece");
-                walls.Add(Named(f, wet ? "cityWaterGate" : "cityWall", outward));
+                walls.Add(Named(f, WallModel(wet ? "WaterGate" : "Wall"), outward));
                 Tally(wet ? "city: water gates" : "city: wall pieces");
             }
         }

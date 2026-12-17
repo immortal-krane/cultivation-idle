@@ -87,8 +87,9 @@ namespace AscendantDao.EditorTools
 
         static void MarketDress()
         {
-            dress.Clear(); lanternStrings.Clear();
+            dress.Clear(); lanternStrings.Clear(); if (!hasCity || wheel) marketGaps.Clear();
             if (PropVariant("marketPoleRed") == null) { report.Add("    market: no market props in the kit (run art/blender/steamkit/build.py)"); return; }
+            if (wheel) WheelDress(); // LandCity.cs
             int things = 0, poles = 0, strings = 0, small = 0;
             string[] big = { "goodsCartSacks", "goodsRackWarm", "goodsCartMelons", "goodsMat", "goodsStove", "goodsCartPots", "goodsRackCool" };
             System.Action<string, Vector2, float> put = (name, en, yaw) => { var p = U(en); Dress(name, p, Hat(p.x, p.y), yaw); };

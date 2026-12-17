@@ -30,7 +30,8 @@ namespace AscendantDao.EditorTools
             new WildKind("nature/rock1", 40, 130, 0, true, true), new WildKind("nature/rock2", 40, 130, 0, true, true),
             new WildKind("nature/bushGreen", 34, 140, 0, false, true), new WildKind("nature/bushWild", 34, 140, 0, false, true), new WildKind("nature/fern", 26, 75, 0, false, true), new WildKind("nature/plant", 26, 75, 0, false, true),
             new WildKind("nature/flowers", 28, 90, 0, false, true), new WildKind("nature/flowersTall", 28, 90, 0, false, true), new WildKind("nature/reedClump", 20, 150, 0, false, true), new WildKind("nature/lotusPatch", 24, 150, 0, false, true),
-            new WildKind("trees/willow", 62, 9000, 0.06f), new WildKind("trees/plumBlossom", 62, 9000, 0.06f), new WildKind("trees/redTwisted", 60, 9000, 0.07f)
+            new WildKind("trees/willow", 62, 9000, 0.06f), new WildKind("trees/plumBlossom", 62, 9000, 0.06f), new WildKind("trees/redTwisted", 60, 9000, 0.07f),
+            new WildKind("trees/seaPalm", 62, 9000, 0.04f), new WildKind("trees/datePalm", 62, 9000, 0.045f), new WildKind("trees/fanPalm", 55, 9000, 0.035f), new WildKind("trees/jungleGiant", 90, 9000, 0.07f)
         };
         static float Grove = 0.77f; // where bamboo takes over: higher is less of it
         const int WildRing = 896; // metres of wood past the square, so its edge is not a line
@@ -87,7 +88,7 @@ namespace AscendantDao.EditorTools
             float e = -p.x, n = -p.y, v = Perlin(p, 230f, 31f) * 0.62f + Perlin(p, 74f, 57f) * 0.38f;
             v += 0.16f * Step01(-250f, -700f, e) * Step01(250f, 600f, n); // the Soul Valley side
             v += 0.06f * Step01(150f, 700f, n) - 0.04f * Step01(-250f, -600f, n) * Step01(600f, 250f, Mathf.Abs(e));
-            v -= woodThin;
+            v -= ThinAt(p);
             return Step01(0.44f, 0.56f, v);
         }
 
@@ -103,7 +104,7 @@ namespace AscendantDao.EditorTools
         static int TreeFor(Vector2 p, float y, System.Random rnd, out float height)
         {
             var lent = BorderMix(p); if (lent != null && lent.Count > 0) return FromMix(lent, p, rnd, out height); // LandLook.cs
-            if (lent == null) if (woodMix.Count > 0) return FromMix(woodMix, p, rnd, out height);
+            if (lent == null) if (woodMix.Count > 0) return FromMix(MixAt(p, woodMix), p, rnd, out height);
             float e = -p.x, n = -p.y; double r = rnd.NextDouble();
             float pine = Perlin(p, 120f, 77f) + 0.3f * Step01(45f, 100f, y) + 0.25f * Step01(-350f, -700f, e) * Step01(250f, 550f, n) + 0.06f * Step01(0f, 400f, n);
             if (y > 115f && r < 0.45) { height = Rand(rnd, 6f, 10f); return WK("huangshanPine"); }
@@ -120,7 +121,7 @@ namespace AscendantDao.EditorTools
         {
             var t0 = System.DateTime.Now; var rnd = new System.Random(7707);
             var road = Away(k => roadAt[k] > 0.15f);
-            var water = Away(k => !float.IsNaN(waterAt[k]));
+            var water = Away(IsWater); // the rest of it burns
             var land = Away(k => float.IsNaN(waterAt[k]));
             var own = new bool[FW * FH]; // what belongs to somebody, or has something over it
             foreach (var g in plants) own[Cell(g.at.x, g.at.z)] = true;
@@ -215,7 +216,7 @@ namespace AscendantDao.EditorTools
             for (float z = Z0 + 10; z < z1; z += E)
                 for (float x = X0 + 10; x < x1; x += E)
                 {
-                    int k = Cell(x, z); bool wet = !float.IsNaN(waterAt[k]); if (wet ? land[k] > 22f : water[k] > 1.4f) continue;
+                    int k = Cell(x, z); bool wet = !float.IsNaN(waterAt[k]); if (Molten(k) || wet && waterAt[k] < SeaLevel + 0.02f) continue; if (wet ? land[k] > 22f : water[k] > 1.4f) continue;
                     var p = new Vector2(x + Rand(rnd, 0, E), z + Rand(rnd, 0, E)); double r = rnd.NextDouble(); if (p.x > x1 || p.y > z1) continue;
                     k = Cell(p.x, p.y); wet = !float.IsNaN(waterAt[k]); if (road[k] < 2f || built[k] < 3.5f || city(p)) continue;
                     float y = Hat(p.x, p.y); if (y > 90f) continue;

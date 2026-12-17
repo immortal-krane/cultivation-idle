@@ -45,7 +45,7 @@ namespace AscendantDao.EditorTools
                     float lo = float.MaxValue, hi = float.MinValue;
                     foreach (var o in new[] { new Vector2(1, 1), new Vector2(1, -1), new Vector2(-1, 1), new Vector2(-1, -1) })
                     { float y = Hat(uc.x + o.x * tower * 0.45f, uc.y + o.y * tower * 0.45f); lo = Mathf.Min(lo, y); hi = Mathf.Max(hi, y); }
-                    walls.Add(Named(new Foot { c = uc, yaw = YawOf(dir), w = tower * 0.9f, d = tower * 0.9f, y = hi, height = hgt + 2f, roof = 2.5f, cat = "wall" }, "cityWallTower", outward));
+                    walls.Add(Named(new Foot { c = uc, yaw = YawOf(dir), w = tower * 0.9f, d = tower * 0.9f, y = hi, height = hgt + 2f, roof = 2.5f, cat = "wall" }, WallModel("WallTower"), outward));
                     n++;
                 }
             }
@@ -331,12 +331,10 @@ namespace AscendantDao.EditorTools
             var sj = city["suburbs"];
             if (sj == null) return;
             float s0 = Num(sj, "from", 22), s1 = Num(sj, "to", 230);
-            var gates = new[] { new Vector2(0, cityBox.yMin), new Vector2(0, cityBox.yMax), new Vector2(cityBox.xMin, 0), new Vector2(cityBox.xMax, 0) };
-            string[] names = { "south", "north", "west", "east" };
             int total = 0;
-            for (int g = 0; g < 4; g++)
+            for (int g = 0; g < cityGates.Length; g++)
             {
-                var ug = U(gates[g]);
+                var ug = U(cityGates[g]);
                 foreach (var r in roads)
                 {
                     if (r.kind == "avenue" || r.kind == "street" || r.kind == "lane" || r.kind == "alley" || r.kind == "trail" || r.pts.Count < 10) continue;
@@ -345,7 +343,7 @@ namespace AscendantDao.EditorTools
                     else if (Vector2.Distance(r.pts[r.pts.Count - 1], ug) < 30f) { i0 = r.pts.Count - 2; step = -1; }
                     if (i0 < 0) continue;
                     int got = Roadside(r, i0, step, s0, s1, "gate", sites, rnd);
-                    report.Add("  suburb outside the " + names[g] + " gate along " + r.name + ": " + got + " buildings");
+                    report.Add("  suburb outside the " + Compass(cityGates[g] - cityBox.center) + " gate along " + r.name + ": " + got + " buildings");
                     total += got;
                 }
             }

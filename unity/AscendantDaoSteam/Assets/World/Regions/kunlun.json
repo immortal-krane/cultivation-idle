@@ -1,0 +1,141 @@
+{
+  "land": "kunlun",
+  "town": {"name": "Ramstone Camp", "at": [7110, 890], "reach": 150, "arrive": [7110, 868], "facing": 0},
+  "about": "Kunlun Highlands (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a windswept plateau of pale grass over grey cliffs. A mining town where five roads meet, a quarry cut in steps into the mesa beside it, and on the eastern top, up a great stair, what is left of a sword sect: its gate, its court, its bell and the hall it fell in.",
+  "edgeKeep": 96,
+  "afoot": 1,
+  "look": {
+    "grass": "b3a253",
+    "earth": "a38e66",
+    "rock": "8c8982",
+    "water": "4f9ea6",
+    "blades": 1.0,
+    "haze": "dfe3dc",
+    "hazeBy": 0.25,
+    "near": 1.0,
+    "far": 1.05,
+    "patches": [
+      {"at": [5700, 1150], "half": [1500, 1000], "grass": "7f9350", "earth": "8f7d5c", "rock": "82807a", "blades": 0.9, "thin": -0.08, "mix": [{"kind": "greenPine", "share": 3, "height": [8, 13]}, {"kind": "greenPineTall", "share": 2, "height": [10, 15]}, {"kind": "blossom", "share": 1.3, "height": [5, 7]}, {"kind": "roundLeaf", "share": 1, "height": [6, 9]}], "why": "the greener west, where the rain falls"},
+      {"at": [7900, 1520], "half": [900, 230], "grass": "6f8f4c", "earth": "8a7a58", "rock": "7f7e79", "blades": 0.9, "thin": -0.1, "mix": [{"kind": "greenPine", "share": 3, "height": [8, 13]}, {"kind": "huangshanPine", "share": 1.5, "height": [7, 11]}, {"kind": "blossom", "share": 1, "height": [5, 7]}], "why": "the sheltered foot of the north cliffs"}
+    ]
+  },
+  "hills": {"jag": 8, "ridge": 8, "from": 40, "full": 200, "scale": 210},
+  "erosion": {"drops": 200000, "steps": 64, "erode": 0.28, "deposit": 0.28, "capacity": 4.5, "inertia": 0.06, "evaporate": 0.015, "gravity": 4, "maxCut": 4, "maxFill": 2},
+  "grain": {"broad": 1.5, "fine": 0.24, "rock": 2.6},
+  "sites": [
+    {"id": "ramstone", "name": "Ramstone Camp", "kind": "mining", "at": [7110, 890], "radius": 92, "height": 168, "ease": 70, "why": "where five roads meet under the quarry"},
+    {"id": "hornfold", "name": "Hornfold", "kind": "farming", "at": [5870, 770], "radius": 56, "height": 158, "ease": 75, "why": "ram herders on the western grass, on the Red Dust road"},
+    {"id": "underfall", "name": "Underfall", "kind": "hunter", "at": [5650, 1705], "radius": 50, "height": 17, "ease": 70, "why": "hunters at the foot of the long falls, on the Frostpeak road"},
+    {"id": "seafoot", "name": "Seafoot", "kind": "merchant", "at": [9050, 632], "radius": 46, "height": 30, "ease": 70, "why": "where the stone carts change oxen on the way down to the coast"}
+  ],
+  "mounds": [
+    {"at": [7985, 1035], "radius": 104, "level": 203, "ease": 46, "why": "the sect's ground"},
+    {"at": [7985, 862], "radius": 16, "level": 178, "ease": 26, "why": "the foot of its great stair"},
+    {"at": [7400, 688], "radius": 98, "level": 194, "ease": 7, "rough": 0.5, "why": "the quarry's first bench"},
+    {"at": [7400, 706], "radius": 80, "level": 185, "ease": 6, "rough": 0.5},
+    {"at": [7400, 724], "radius": 62, "level": 176, "ease": 6, "rough": 0.5},
+    {"at": [7400, 744], "radius": 45, "level": 166, "ease": 6, "rough": 0.3, "why": "its floor"}
+  ],
+  "courses": [
+    {"id": "longFalls", "points": [[5790, 1290, 9, 196], [5795, 1350, 9, 186], [5800, 1410, 9, 160], [5805, 1470, 9, 86], [5810, 1530, 10, 34], [5815, 1570, 13, 17]], "why": "the painting's falls, off the north cliff beside the Frostpeak road"},
+    {"id": "goldFall", "points": [[9385, 1232, 5, 188], [9432, 1228, 6, 182], [9462, 1236, 8, 60], [9486, 1262, 12, 4.2], [9540, 1330, 11, 3.4], [9620, 1392, 10, 2.8]], "why": "the falls at the plateau's east end; the foot of them is Leviathan Coast's (its plan has the same line)"}
+  ],
+  "water": {"bank": 10, "lip": 2.5, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8},
+  "rivers": {"keepOut": 0.5},
+  "roads": {
+    "flow": 30,
+    "kinds": {"imperial": {"width": 8, "grade": 0.083}, "avenue": {"width": 10, "grade": 0.083}, "street": {"width": 6, "grade": 0.125}, "country": {"width": 5, "grade": 0.125}, "mountain": {"width": 5, "grade": 0.167}, "lane": {"width": 2.5, "grade": 0.22}},
+    "list": [
+      {"id": "redDust", "name": "the Red Dust road", "kind": "mountain", "points": [[7050, 893], [6992, 896], [6880, 850], [6752, 832], [6640, 816], [6512, 830], [6384, 786], [6256, 812], [6128, 768], [6000, 752], [5872, 752], [5744, 736], [5616, 720], [5504, 718], [5392, 672], [5280, 628], [5160, 618], [5088, 530], [4976, 480], [4848, 462], [4752, 400], [4688, 322], [4608, 256]]},
+      {"id": "ember", "name": "the Ember road", "kind": "mountain", "points": [[7060, 868], [6992, 805], [6896, 768], [6800, 690], [6736, 606], [6624, 572], [6512, 512], [6400, 464]]},
+      {"id": "frostpeak", "name": "the Frostpeak road", "kind": "mountain", "points": [[7062, 912], [6960, 1008], [6880, 1088], [6784, 1136], [6672, 1184], [6560, 1232], [6480, 1296], [6384, 1360], [6288, 1408], [6208, 1472], [6080, 1506], [6000, 1600], [5950, 1652], [5860, 1668], [5740, 1695], [5640, 1710], [5540, 1745], [5440, 1792]]},
+      {"id": "cloudpiercer", "name": "the Cloudpiercer road", "kind": "mountain", "points": [[7160, 915], [7216, 930], [7312, 976], [7424, 1056], [7536, 1090], [7616, 1168], [7712, 1232], [7808, 1296], [7904, 1344], [7984, 1408], [8064, 1472], [8181, 1536]]},
+      {"id": "leviathan", "name": "the sea road", "kind": "mountain", "points": [[7170, 885], [7264, 888], [7376, 842], [7504, 836], [7632, 848], [7760, 848], [7890, 848], [7960, 851], [8030, 850], [8080, 838], [8144, 806], [8272, 792], [8390, 745], [8500, 714], [8630, 696], [8752, 664], [8880, 634], [9010, 634], [9120, 612], [9216, 576]]},
+      {"id": "underCliffs", "name": "the road under the cliffs", "kind": "country", "points": [[7620, -256], [7680, -150], [7780, -60], [7890, -20], [7970, -60], [8010, -150], [8000, -256]]},
+      {"id": "oldWay", "name": "the old way round to the halls", "kind": "lane", "points": [[8030, 850], [8062, 874], [8112, 889], [8160, 894], [8208, 906], [8262, 935], [8275, 985], [8250, 1030]]},
+      {"id": "quarry", "name": "the quarry track", "kind": "lane", "points": [[7320, 862], [7345, 820], [7385, 790], [7400, 765]]}
+    ]
+  },
+  "stairs": [
+    {"id": "sectStair", "name": "the stair of the fallen sect", "width": 11, "points": [[7985, 872, 178], [7985, 950, 203]]}
+  ],
+  "layout": {
+    "lookout": 0.2,
+    "kitDistrict": {"from": [6990, 770], "to": [7230, 1010], "buildings": "everywhere", "why": "Ramstone Camp: miners' roofs under the quarry"},
+    "towns": [
+      {"site": "ramstone", "count": 74, "streets": 4, "form": "cluster"},
+      {"site": "hornfold", "count": 18, "streets": 2, "form": "cluster"},
+      {"site": "underfall", "count": 14, "streets": 2, "form": "line"},
+      {"site": "seafoot", "count": 14, "streets": 2, "form": "line"}
+    ],
+    "countryside": 16
+  },
+  "gates": [
+    {"road": "redDust", "at": [5200, 622], "model": "hornGate", "why": "where the plateau begins"},
+    {"road": "ember", "at": [6620, 570], "model": "hornGate"},
+    {"road": "frostpeak", "at": [6480, 1296], "model": "hornGate"},
+    {"road": "cloudpiercer", "at": [7616, 1168], "model": "hornGate"},
+    {"road": "leviathan", "at": [8390, 745], "model": "hornGate", "why": "the last of the grass before the sea"}
+  ],
+  "spires": [
+    {"at": [8500, 1480], "groups": 5, "tall": 0.8, "from": 40, "to": 380},
+    {"at": [6900, 1640], "groups": 4, "tall": 0.7, "from": 40, "to": 360}
+  ],
+  "woods": {
+    "thin": 0.1,
+    "bamboo": 2,
+    "mix": [
+      {"kind": "huangshanPine", "share": 3, "height": [6, 10]},
+      {"kind": "blossom", "share": 2, "height": [4.5, 7]},
+      {"kind": "greenPine", "share": 1.2, "height": [7, 11]}
+    ],
+    "shore": [
+      {"kind": "blossom", "share": 2, "height": [5, 7]},
+      {"kind": "greenPine", "share": 2, "height": [7, 11]}
+    ]
+  },
+  "caravans": ["redDust", "leviathan"],
+  "climb": 320,
+  "mines": [[7360, 650], [7030, 960]],
+  "mineName": "the Ramstone diggings",
+  "places": [
+    {"id": "fallenGate", "name": "the Gate of the Fallen Sect", "model": "fallenGate", "size": [29, 14, 19], "near": [7985, 966], "to": 30, "rise": 5, "on": "level", "facing": 180, "keeps": "kunlunGate"},
+    {"id": "swordCourt", "name": "the sword court", "model": "swordCourt", "size": [34, 34, 7], "near": [7985, 1010], "to": 24, "rise": 4, "on": "level", "facing": 180},
+    {"id": "brokenHall", "name": "the hall where the sword sect fell", "model": "brokenHall", "size": [47, 33, 18], "near": [7985, 1072], "to": 30, "rise": 5, "on": "level", "facing": 180, "keeps": "terror_kunlun", "clear": 6},
+    {"id": "westwindBell", "name": "the Westwind Bell", "model": "westwindBell", "size": [25, 9, 20], "near": [7850, 1075], "to": 90, "rise": 4, "on": "hill", "facing": 270, "keeps": "westwindBell", "clear": 8, "path": 300},
+    {"id": "swordCliff", "name": "the Sword-Planted Cliff", "model": "swordCliff", "size": [27, 12, 11], "near": [7690, 905], "to": 170, "rise": 7, "on": "hill", "facing": 180, "keeps": "swordCliff", "clear": 8, "path": 400},
+    {"id": "firstStep", "name": "the First Step", "model": "firstStep", "size": [11, 6, 3], "near": [8235, 950], "to": 220, "rise": 2.5, "on": "level", "facing": 200, "keeps": "hpFirstStep", "clear": 8, "path": 700},
+    {"id": "colonnadeWest", "name": "what is left of the west gallery", "model": "colonnade", "size": [22, 8, 7], "near": [7944, 1012], "to": 30, "rise": 4, "on": "level", "facing": 90},
+    {"id": "colonnadeEast", "name": "what is left of the east gallery", "model": "colonnade", "size": [22, 8, 7], "near": [8026, 1012], "to": 30, "rise": 4, "on": "level", "facing": 270},
+    {"id": "lesserHallA", "name": "the hall of the first vows", "model": "lesserHall", "size": [18, 14, 8], "near": [7910, 1030], "to": 60, "rise": 4, "on": "level", "facing": 90, "path": 200},
+    {"id": "lesserHallB", "name": "the hall of the third lesson", "model": "lesserHall", "size": [18, 14, 8], "near": [8075, 1040], "to": 60, "rise": 4, "on": "level", "facing": 270, "path": 200},
+    {"id": "archNorth", "name": "an arch of the covered ways", "model": "paleArches", "size": [18, 5, 11], "near": [8060, 1105], "to": 70, "rise": 4, "on": "level", "facing": 210, "clear": 3},
+    {"id": "archFar", "name": "an arch on the grass", "model": "paleArch", "size": [11, 5, 10], "near": [8200, 1060], "to": 140, "rise": 4, "on": "level", "facing": 240, "clear": 3},
+    {"id": "archEdge", "name": "the last arch before the drop", "model": "paleArches", "size": [18, 5, 11], "near": [8330, 1010], "to": 140, "rise": 4, "on": "level", "facing": 250, "clear": 3},
+    {"id": "cliffPavilion", "name": "the pavilion under the south cliffs", "model": "sectPavilion", "size": [6, 6, 5], "near": [7800, 60], "to": 170, "rise": 4, "on": "level", "facing": 180, "clear": 3, "path": 260},
+    {"id": "archFallen", "name": "an arch that came down with the cliff", "model": "paleArch", "size": [11, 5, 10], "near": [7560, 40], "to": 150, "rise": 4, "on": "level", "facing": 140, "clear": 3},
+    {"id": "archWest", "name": "an arch on the western grass", "model": "paleArch", "size": [11, 5, 10], "near": [6560, 660], "to": 160, "rise": 4, "on": "level", "facing": 60, "clear": 3},
+    {"id": "archRoad", "name": "the arch the Ember road goes round", "model": "paleArches", "size": [18, 5, 11], "near": [6840, 620], "to": 160, "rise": 4, "on": "level", "facing": 20, "clear": 3},
+    {"id": "craneFloor", "name": "the quarry crane", "model": "quarryCrane", "size": [8, 12, 11], "near": [7418, 736], "to": 26, "rise": 4, "on": "level", "facing": 200},
+    {"id": "craneBench", "name": "the crane on the second bench", "model": "quarryCrane", "size": [8, 12, 11], "near": [7345, 690], "to": 36, "rise": 5, "on": "level", "facing": 60},
+    {"id": "blocksA", "name": "stone waiting for a cart", "model": "cutBlocks", "size": [8.5, 5.5, 3], "near": [7380, 756], "to": 26, "rise": 3, "on": "level", "facing": 10},
+    {"id": "blocksB", "name": "stone waiting for a cart", "model": "cutBlocks", "size": [8.5, 5.5, 3], "near": [7432, 704], "to": 36, "rise": 5, "on": "level", "facing": 330},
+    {"id": "masons", "name": "the masons' shed", "model": "masonsShed", "size": [12, 8, 4], "near": [7300, 838], "to": 60, "rise": 3, "on": "level", "facing": 30, "path": 200}
+  ],
+  "hunts": {"ramPastures": [6470, 590], "brokenHalls": [8140, 1060]},
+  "banks": [
+    {"name": "the pool under the long falls", "at": [5815, 1570]}
+  ],
+  "plots": [
+    {"name": "the plot at Hornfold", "at": [5790, 820]},
+    {"name": "the plot above Ramstone", "at": [7200, 980]},
+    {"name": "the plot by Underfall", "at": [5560, 1690]}
+  ],
+  "seats": [
+    {"id": "seatBell", "name": "the seat where the bell can be heard", "at": [7820, 1040], "within": 420, "on": "hill"},
+    {"id": "seatStep", "name": "the seat at the eastern edge", "at": [8420, 1000], "within": 420, "on": "hill"},
+    {"id": "seatFalls", "name": "the seat under the long falls", "at": [5860, 1570], "within": 420, "on": "shore"},
+    {"id": "seatGrass", "name": "the seat in the western grass", "at": [5600, 850], "within": 420, "on": "field"},
+    {"id": "seatQuarry", "name": "the seat over the quarry", "at": [7520, 700], "within": 420, "on": "hill"}
+  ]
+}

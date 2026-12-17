@@ -42,7 +42,7 @@ namespace AscendantDao.EditorTools
         static void ForgetVillages()
         {
             villages.Clear(); steads.Clear(); plots.Clear(); boatAt.Clear(); fields.Clear(); rails.Clear(); terraces.Clear(); mineFoot = null;
-            used = new byte[FW * FH]; soilAt = new float[FW * FH]; greenAt = new bool[FW * FH]; railAt = new bool[FW * FH];
+            used = new byte[FW * FH]; soilAt = new float[FW * FH]; greenAt = new bool[FW * FH]; railAt = new bool[FW * FH]; Sands(); // LandCoast.cs
         }
 
         /// <summary>A town's houses as the layout left them, kept for Villages().</summary>

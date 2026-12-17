@@ -186,6 +186,7 @@ namespace AscendantDao.Game
             var step = flight * Time.deltaTime;
             // The world ends where its tiles do; and where a tile is still on its way there is nothing to land on.
             if (!world.Has(p + new Vector3(step.x, 0, step.z) * 8f)) step.x = step.z = 0;
+            if (step.y < 0 && p.y + step.y < Waters.Over(p, out _) + 1.4f) { step.y = 0; Landing = false; } // nobody comes down on water
             if (over > flyCeiling && step.y > 0 || !world.Ready && over < 30f && step.y < 0) step.y = 0;
             if (input.sqrMagnitude > 0.01f)
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, Mathf.Atan2(want.x, want.z) * Mathf.Rad2Deg, 0), 1 - Mathf.Exp(-6 * Time.deltaTime));
@@ -230,7 +231,9 @@ namespace AscendantDao.Game
                 transform.rotation = Quaternion.Slerp(transform.rotation, face, 1 - Mathf.Exp(-12 * Time.deltaTime));
             }
             fallSpeed = body.isGrounded ? -2f : fallSpeed - 20f * Time.deltaTime;
-            body.Move((move.normalized * speed + Vector3.up * fallSpeed) * Time.deltaTime);
+            var step = move.normalized * speed * Time.deltaTime;
+            if (speed > 0f) step = Ashore(step);
+            body.Move(step + Vector3.up * (fallSpeed * Time.deltaTime));
             if (figure != null && riding != null)
             {
                 // Mount fits the lower body to the moving saddle after animation.
@@ -242,6 +245,22 @@ namespace AscendantDao.Game
                 else if (speed > 0.1f) figure.Loop("Walk", 0.18f, Mathf.Clamp(speed / walkSpeed, 0.6f, 1.4f));
                 else figure.Loop("Idle", 0.25f);
             }
+        }
+
+        /// <summary>A step, or what is left of it along the bank where the whole of it would go in over the chest (Waters.cs).</summary>
+        Vector3 Ashore(Vector3 step)
+        {
+            if (Dry(step)) return step;
+            var along = new Vector3(step.x, 0, 0); if (Dry(along)) return along;
+            along = new Vector3(0, 0, step.z); return Dry(along) ? along : Vector3.zero;
+        }
+
+        bool Dry(Vector3 step)
+        {
+            if (step.sqrMagnitude < 1e-10f) return true;
+            var from = transform.position; var to = from + step.normalized * 0.45f; RaycastHit hit;
+            if (Physics.Raycast(to + Vector3.up * 0.9f, Vector3.down, out hit, 6f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) to.y = hit.point.y; else to.y -= 5f;
+            return !Waters.TooDeep(from, to, riding != null ? Waters.Ride : Waters.Wade);
         }
 
         public float Speed { get { return body.velocity.magnitude; } }

@@ -213,7 +213,7 @@ namespace AscendantDao.EditorTools
                     var w = Paint(gx, gz); float green = w[0] + w[1];
                     if (green < 0.55f) continue;
                     var p = new Vector2(X0 + gx, Z0 + gz);
-                    int count = Mathf.Clamp(Mathf.RoundToInt((Mathf.PerlinNoise(p.x / 7f + 103f, p.y / 7f + 108f) * 4.6f + Mathf.PerlinNoise(p.x / 31f + 57f, p.y / 31f + 12f) * 2.4f) * green * blades + Hash01(p, 21) * 0.9f - 0.75f - 0.8f * (1f - blades)), 0, 6);
+                    float stand = BladesAt(p, blades); int count = Mathf.Clamp(Mathf.RoundToInt((Mathf.PerlinNoise(p.x / 7f + 103f, p.y / 7f + 108f) * 4.6f + Mathf.PerlinNoise(p.x / 31f + 57f, p.y / 31f + 12f) * 2.4f) * green * stand + Hash01(p, 21) * 0.9f - 0.75f - 0.8f * (1f - stand)), 0, 6);
                     if (Hash01(p, 22) < w[1] * 0.9f) dry[z, x] = count; else lush[z, x] = count;
                 }
             data.SetDetailLayer(0, 0, 0, lush); data.SetDetailLayer(0, 0, 1, dry);

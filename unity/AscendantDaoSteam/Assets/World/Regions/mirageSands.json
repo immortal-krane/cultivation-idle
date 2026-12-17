@@ -1,0 +1,202 @@
+{
+  "land": "mirageSands",
+  "town": {"name": "Ninewells Oasis", "at": [6518.0, -3836.0], "reach": 175, "arrive": [6518.0, -3766.0], "facing": 0},
+  "about": "Mirage Sands (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): long dunes with a lost kingdom under them, and in the middle a green bowl with a lake, a gold pagoda on its island and a bazaar round its south shore. Roads keep to the edges; only one goes straight across.",
+  "edgeKeep": 96,
+  "afoot": 1,
+  "look": {
+    "grass": "dcb66e",
+    "earth": "d8ad63",
+    "rock": "b27650",
+    "water": "2fa39b",
+    "sand": "e6cf9c",
+    "blades": 0.02,
+    "haze": "ecd2a4",
+    "hazeBy": 0.45,
+    "near": 0.75,
+    "far": 0.85,
+    "patches": [
+      {"at": [5000, -2900], "half": [1050, 760], "grass": "dcb66e", "earth": "d8ad63", "rock": "b27650", "blades": 0.0, "thin": 0.35, "dunes": 2.4, "wave": 34, "wind": 95, "mix": [{"kind": "twisted", "share": 2, "height": [4, 6]}, {"kind": "deadTree", "share": 2, "height": [3, 6]}, {"kind": "datePalm", "share": 1, "height": [6, 9]}], "why": "the western dunes, wind-ribbed"},
+      {"at": [7150, -2900], "half": [1050, 700], "grass": "dcb66e", "earth": "d8ad63", "rock": "b27650", "blades": 0.0, "thin": 0.35, "dunes": 2.4, "wave": 34, "wind": 95, "mix": [{"kind": "twisted", "share": 2, "height": [4, 6]}, {"kind": "deadTree", "share": 2, "height": [3, 6]}, {"kind": "datePalm", "share": 1, "height": [6, 9]}], "why": "the eastern dunes"},
+      {"at": [6518, -3610], "half": [330, 300], "grass": "84a24a", "earth": "b08f58", "rock": "a8764e", "blades": 0.8, "thin": -0.12, "mix": [{"kind": "datePalm", "share": 6, "height": [7, 12]}, {"kind": "fanPalm", "share": 1.5, "height": [2, 3.6]}, {"kind": "blossom", "share": 1.2, "height": [5, 7]}, {"kind": "willow", "share": 0.8, "height": [6, 9]}], "why": "the oasis: what nine wells will keep green"},
+      {"at": [6300, -4060], "half": [2300, 190], "grass": "7fa046", "earth": "94764a", "rock": "7f7258", "blades": 0.85, "thin": -0.08, "mix": [{"kind": "roundLeaf", "share": 3, "height": [6, 10]}, {"kind": "datePalm", "share": 1.6, "height": [7, 11]}, {"kind": "willow", "share": 1.4, "height": [6, 9]}, {"kind": "blossom", "share": 1.4, "height": [5, 7]}, {"kind": "fanPalm", "share": 1, "height": [2, 3.5]}], "why": "the jungle's rain reaches this far"},
+      {"at": [6400, -2070], "half": [1500, 190], "grass": "a08c5c", "earth": "84634a", "rock": "66534a", "blades": 0.25, "thin": 0.1, "mix": [{"kind": "twisted", "share": 2, "height": [4, 6]}, {"kind": "deadTree", "share": 2, "height": [3, 6]}, {"kind": "datePalm", "share": 1, "height": [6, 9]}], "why": "ash off the Ember Wastes over the sand"},
+      {"at": [8080, -3000], "half": [190, 800], "grass": "a3a65a", "earth": "c4a468", "rock": "8d7a62", "blades": 0.5, "thin": 0.0, "mix": [{"kind": "datePalm", "share": 6, "height": [7, 12]}, {"kind": "fanPalm", "share": 1.5, "height": [2, 3.6]}, {"kind": "blossom", "share": 1.2, "height": [5, 7]}, {"kind": "willow", "share": 0.8, "height": [6, 9]}], "why": "sea air, and something to hold the sand"}
+    ]
+  },
+  "hills": {"jag": 2, "ridge": 3, "from": 60, "full": 200, "scale": 200},
+  "erosion": {"drops": 60000, "steps": 64, "erode": 0.08, "deposit": 0.28, "capacity": 4.5, "inertia": 0.06, "evaporate": 0.015, "gravity": 4, "maxCut": 1.0, "maxFill": 1.0},
+  "grain": {"broad": 0.9, "fine": 0.1, "rock": 2.2},
+  "sites": [
+    {"id": "ninewells", "name": "Ninewells Oasis", "kind": "merchant", "at": [6518.0, -3836.0], "radius": 112, "height": 4.4, "ease": 60, "why": "the south shore of the lake, the only ground for a day's walk that a palm will stand in"},
+    {"id": "palmgate", "name": "Palm Gate", "kind": "merchant", "at": [6286.9, -3579.8], "radius": 50, "height": 5, "ease": 55, "why": "where the Ember road comes down to the water: camels are seen to here"},
+    {"id": "pottersShade", "name": "Potters' Shade", "kind": "farming", "at": [6739.1, -3553.0], "radius": 46, "height": 5, "ease": 50, "why": "clay from the lake's edge, gardens behind it"},
+    {"id": "glasswind", "name": "Glasswind", "kind": "mining", "at": [5990, -2230], "radius": 44, "height": 12, "ease": 60, "why": "diggers for sun-gold, on the edge of the ash"},
+    {"id": "saltferry", "name": "Saltferry", "kind": "merchant", "at": [7985, -2830], "radius": 46, "height": 14, "ease": 60, "why": "over the island boat's landing"},
+    {"id": "greenEdge", "name": "Green Edge", "kind": "farming", "at": [6180, -4000], "radius": 50, "height": 9, "ease": 60, "why": "the first fields on the jungle's side, with rain enough for rice"}
+  ],
+  "mounds": [
+    {"at": [6060, -2960], "radius": 46, "level": 26, "ease": 46, "why": "level ground among the dunes, before the Buried Court"},
+    {"at": [7480, -3120], "radius": 48, "level": 27, "ease": 44, "why": "a floor between the dunes, where the watcher lies"},
+    {"at": [6560, -3503], "radius": 13, "level": 0.8, "ease": 14, "why": "a low beach on the far shore"},
+    {"at": [6484.3, -3441.5], "radius": 26, "level": 3.4, "ease": 24, "why": "level ground on the lake's far shore"},
+    {"at": [7060, -2560], "radius": 26, "level": 25, "ease": 34, "why": "the sundial's own level"},
+    {"at": [5060, -2660], "radius": 26, "level": 27, "ease": 34, "why": "where the caravan stopped"}
+  ],
+  "marsh": {"areas": [], "cuts": []},
+  "water": {"bank": 10, "lip": 2.5, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8},
+  "rivers": {"keepOut": 0.5},
+  "roads": {
+    "flow": 30,
+    "kinds": {"imperial": {"width": 8, "grade": 0.083}, "avenue": {"width": 10, "grade": 0.083}, "street": {"width": 6, "grade": 0.125}, "country": {"width": 5, "grade": 0.125}, "mountain": {"width": 5, "grade": 0.167}, "lane": {"width": 2.5, "grade": 0.22}},
+    "list": [
+      {"id": "lakeRoad", "name": "the Lake Walk", "kind": "street", "points": [[6379.4, -3680.0], [6401.6, -3709.8], [6430.1, -3733.7], [6463.3, -3750.4], [6499.4, -3758.9], [6536.6, -3758.9], [6572.7, -3750.4], [6605.9, -3733.7], [6634.4, -3709.8], [6656.6, -3680.0]]},
+      {"id": "lakeWest", "name": "the west shore", "kind": "country", "points": [[6518.0, -3440.0], [6476.6, -3445.5], [6438.0, -3461.4], [6404.9, -3486.9], [6379.4, -3520.0], [6363.5, -3558.6], [6358.0, -3600.0], [6363.5, -3641.4], [6379.4, -3680.0]]},
+      {"id": "lakeEast", "name": "the east shore", "kind": "country", "points": [[6656.6, -3680.0], [6672.5, -3641.4], [6678.0, -3600.0], [6672.5, -3558.6], [6656.6, -3520.0], [6631.1, -3486.9], [6598.0, -3461.4], [6559.4, -3445.5], [6518.0, -3440.0]]},
+      {"id": "ember", "name": "the Ember road", "kind": "country", "points": [[6363.5, -3558.6], [6259.1, -3530.6], [6215, -3440], [6228, -3340], [6222, -3220], [6216, -3080], [6216, -2940], [6196, -2810], [6172, -2690], [6164, -2560], [6154, -2420], [6140, -2290], [6120, -2170], [6112, -2048]]},
+      {"id": "battlefield", "name": "the old war road", "kind": "country", "points": [[6391.9, -3698.5], [6295.8, -3786.4], [6230, -3850], [6120, -3910], [5990, -3960], [5860, -4000], [5700, -4010], [5540, -3995], [5400, -3985], [5260, -3990], [5120, -3998]]},
+      {"id": "jungle", "name": "the jungle road", "kind": "country", "points": [[5860, -4000], [5770, -4050], [5653, -4096]]},
+      {"id": "wilds", "name": "the road to the Southern Wilds", "kind": "country", "points": [[6644.1, -3698.5], [6746.5, -3778.5], [6830, -3830], [6940, -3880], [7080, -3920], [7240, -3950], [7400, -3965], [7560, -3975], [7680, -3965]]},
+      {"id": "port", "name": "the Saltferry road", "kind": "country", "points": [[7400, -3965], [7500, -3890], [7620, -3840], [7740, -3760], [7850, -3640], [7930, -3510], [7980, -3380], [8010, -3240], [8020, -3100], [8012, -2960], [7998, -2876]]},
+      {"id": "coast", "name": "the coast road", "kind": "country", "points": [[7373, -2048], [7450, -2090], [7560, -2170], [7660, -2280], [7750, -2400], [7830, -2530], [7900, -2650], [7950, -2750], [7976, -2800]]},
+      {"id": "quayRoad", "name": "the ferry lane", "kind": "lane", "points": [[8000, -2850], [8050, -2848], [8100, -2850], [8140, -2856]]},
+      {"id": "court", "name": "the robbers' track", "kind": "lane", "points": [[6216, -3010], [6160, -3014], [6110, -3010], [6066, -2996]]}
+    ]
+  },
+  "isles": [
+    {"id": "sunPagoda", "name": "the Sun Pagoda", "model": "sunPagoda", "size": 18, "near": [6530, -3586], "radius": 14}
+  ],
+  "layout": {
+    "lookout": 0.2,
+    "kitDistrict": {"from": [6400, -3960], "to": [6640, -3740], "buildings": "everywhere", "why": "the bazaar of Ninewells"},
+    "towns": [
+      {"site": "ninewells", "count": 140, "streets": 0, "form": "canals", "lanes": [{"name": "Bazaar Street", "width": 7, "points": [[6400.4, -3761.8], [6424.1, -3776.6], [6449.6, -3787.9], [6476.4, -3795.6], [6504.0, -3799.5], [6532.0, -3799.5], [6559.6, -3795.6], [6586.4, -3787.9], [6611.9, -3776.6], [6635.6, -3761.8]]}, {"name": "Lamp Street", "width": 5, "points": [[6388.7, -3806.9], [6415.3, -3821.3], [6443.5, -3832.3], [6472.8, -3839.8], [6502.9, -3843.5], [6533.1, -3843.5], [6563.2, -3839.8], [6592.5, -3832.3], [6620.7, -3821.3], [6647.3, -3806.9]]}, {"name": "Dyers' Street", "width": 4.5, "points": [[6390.9, -3860.7], [6417.8, -3872.1], [6445.7, -3880.8], [6474.3, -3886.7], [6503.4, -3889.6], [6532.6, -3889.6], [6561.7, -3886.7], [6590.3, -3880.8], [6618.2, -3872.1], [6645.1, -3860.7]]}, {"name": "Pagoda Street", "width": 6, "points": [[6518.0, -3760.0], [6518.0, -3930.0]]}, {"name": "Spice Lane", "width": 3.4, "points": [[6463.3, -3750.4], [6415.4, -3881.9]]}, {"name": "Tea Lane", "width": 3.4, "points": [[6572.7, -3750.4], [6620.6, -3881.9]]}]},
+      {"site": "palmgate", "count": 26, "streets": 3, "form": "cluster"},
+      {"site": "pottersShade", "count": 20, "streets": 2, "form": "cluster"},
+      {"site": "glasswind", "count": 14, "streets": 2, "form": "line"},
+      {"site": "saltferry", "count": 18, "streets": 2, "form": "line"},
+      {"site": "greenEdge", "count": 18, "streets": 2, "form": "line"}
+    ],
+    "countryside": 10
+  },
+  "gates": [
+    {"road": "ember", "at": [6222, -3300], "model": "tollFort", "why": "the old toll house on the dune road"}
+  ],
+  "woods": {
+    "thin": 0.2,
+    "bamboo": 1,
+    "mix": [
+      {"kind": "twisted", "share": 2, "height": [4, 6]},
+      {"kind": "deadTree", "share": 2, "height": [3, 6]},
+      {"kind": "datePalm", "share": 1, "height": [6, 9]}
+    ],
+    "shore": [
+      {"kind": "datePalm", "share": 5, "height": [7, 12]},
+      {"kind": "fanPalm", "share": 2, "height": [2, 3.6]},
+      {"kind": "blossom", "share": 1, "height": [5, 7]}
+    ]
+  },
+  "posts": [
+    {"id": "mirageFerry", "name": "the Pearlhaven boat's pier", "model": "pier", "at": [8170, -2862], "facing": 285, "pool": 10}
+  ],
+  "ferries": [
+    {"id": "mirageIsles", "at": [8163, -2860], "facing": 100, "to": "isleEast", "where": "Pearlhaven, in the Thousand Isles", "over": [9262, -2156]}
+  ],
+  "afloat": [
+    {"model": "junkReefed", "at": [8200, -2890], "facing": 20},
+    {"model": "junkRed", "at": [8250, -2850], "facing": 70}
+  ],
+  "caravans": ["ember", "battlefield", "wilds", "port"],
+  "climb": 300,
+  "search": 60000,
+  "mines": [[5920, -2300], [7600, -2420]],
+  "mineName": "the sun-gold cuttings",
+  "places": [
+    {"id": "courtFace", "name": "the Buried Court", "model": "buriedCourt", "size": [68, 50, 20], "near": [6052, -2944], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 160, "clear": 8},
+    {"id": "queensWatcher", "name": "the Queen's Watcher", "model": "queensWatcher", "size": [74, 34, 12], "near": [7480, -3120], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 200, "keeps": "sandQueenStatue", "clear": 6, "path": 700},
+    {"id": "kingsDial", "name": "the Dead King's Sundial", "model": "kingsDial", "size": [25, 25, 12], "near": [7060, -2560], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 180, "keeps": "deadKingsDial", "clear": 4, "path": 950},
+    {"id": "buriedCaravan", "name": "the Caravan That Arrived", "model": "buriedCaravan", "size": [27, 14, 6], "near": [5060, -2660], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 120, "keeps": "hpBuriedCaravan", "clear": 4, "path": 1300},
+    {"id": "halfBuriedGate", "name": "the Half-Buried Gate", "model": "halfBuriedGate", "size": [24, 22, 8], "near": [5620, -3560], "to": 180, "rise": 4, "on": "level", "facing": 140, "keeps": "halfBuriedGate", "clear": 6, "path": 700},
+    {"id": "tombMouth", "name": "the tomb that shows at noon", "model": "tombMouth", "size": [24, 22, 6], "near": [5320, -3300], "to": 180, "rise": 5, "on": "level", "facing": 170, "keeps": "terror_mirageSands", "clear": 10, "path": 900},
+    {"id": "windowRock", "name": "the window in the rock", "model": "rockWindow", "size": [38, 14, 15], "near": [5560, -2400], "to": 200, "rise": 6, "on": "any", "facing": 30, "clear": 4, "path": 800},
+    {"id": "columnsA", "name": "columns in the sand", "model": "sandColumns", "size": [20, 9, 10], "near": [6420, -3010], "to": 120, "rise": 4, "on": "level", "facing": 100, "clear": 3},
+    {"id": "columnsB", "name": "columns in the sand", "model": "sandColumns", "size": [20, 9, 10], "near": [7270, -3260], "to": 130, "rise": 4, "on": "level", "facing": 20, "clear": 3},
+    {"id": "columnsC", "name": "columns in the sand", "model": "sandColumns", "size": [20, 9, 10], "near": [5760, -3010], "to": 150, "rise": 4, "on": "level", "facing": 60, "clear": 3},
+    {"id": "columnsD", "name": "columns in the sand", "model": "sandColumns", "size": [20, 9, 10], "near": [7700, -3560], "to": 150, "rise": 4, "on": "level", "facing": 330, "clear": 3},
+    {"id": "palmYard", "name": "the caravan yard at Palm Gate", "model": "caravanserai", "size": [30, 26, 7], "near": [6221.3, -3480.1], "to": 110, "rise": 3, "on": "level", "facing": 120, "clear": 4, "path": 260},
+    {"id": "ferryYard", "name": "the caravan yard at Saltferry", "model": "caravanserai", "size": [30, 26, 7], "near": [7920, -2930], "to": 120, "rise": 3, "on": "level", "facing": 60, "clear": 4, "path": 260},
+    {"id": "shadeA", "name": "the carriers' shade", "model": "awningRow", "size": [14, 5, 4], "near": [6220.9, -3641.8], "to": 90, "rise": 2, "on": "level", "facing": 90, "clear": 3, "path": 160},
+    {"id": "shadeB", "name": "the ferry passengers' shade", "model": "awningRow", "size": [14, 5, 4], "near": [8060, -2900], "to": 90, "rise": 2, "on": "level", "facing": 20, "clear": 3, "path": 160},
+    {"id": "ridgePagoda", "name": "the pagoda above the coast", "model": "peakPagoda", "size": [11, 13, 19], "near": [7930, -3300], "to": 150, "rise": 5, "on": "hill", "clear": 4, "path": 300},
+    {"id": "well1", "name": "the first well", "model": "nineWell", "size": [7, 7, 5], "near": [6459.8, -3730.6], "to": 44, "rise": 1.8, "on": "level", "clear": 1.5},
+    {"id": "well2", "name": "the second well", "model": "nineWell", "size": [7, 7, 5], "near": [6607.0, -3754.2], "to": 44, "rise": 1.8, "on": "level", "clear": 1.5},
+    {"id": "well3", "name": "the third well", "model": "nineWell", "size": [7, 7, 5], "near": [6342.6, -3757.9], "to": 44, "rise": 1.8, "on": "level", "clear": 1.5},
+    {"id": "well4", "name": "the fourth well", "model": "nineWell", "size": [7, 7, 5], "near": [6553.3, -3741.7], "to": 44, "rise": 1.8, "on": "level", "clear": 1.5},
+    {"id": "well5", "name": "the fifth well", "model": "nineWell", "size": [7, 7, 5], "near": [6686.4, -3800.7], "to": 44, "rise": 1.8, "on": "level", "clear": 1.5},
+    {"id": "well6", "name": "the sixth well", "model": "nineWell", "size": [7, 7, 5], "near": [6305.2, -3622.4], "to": 44, "rise": 1.8, "on": "level", "clear": 1.5},
+    {"id": "well7", "name": "the seventh well", "model": "nineWell", "size": [7, 7, 5], "near": [6336.3, -3526.6], "to": 44, "rise": 1.8, "on": "level", "clear": 1.5},
+    {"id": "well8", "name": "the eighth well", "model": "nineWell", "size": [7, 7, 5], "near": [6711.6, -3529.5], "to": 44, "rise": 1.8, "on": "level", "clear": 1.5},
+    {"id": "well9", "name": "the ninth well", "model": "nineWell", "size": [7, 7, 5], "near": [6752.7, -3624.7], "to": 44, "rise": 1.8, "on": "level", "clear": 1.5},
+    {"id": "crag1", "name": "red rock", "model": "redCragB", "size": [34, 24, 13], "near": [4503, -2657], "to": 40, "rise": 14, "on": "any", "facing": 170, "clear": 1},
+    {"id": "crag2", "name": "red rock", "model": "redCragA", "size": [26, 20, 16], "near": [4993, -3151], "to": 40, "rise": 14, "on": "any", "facing": 280, "clear": 1},
+    {"id": "crag3", "name": "red rock", "model": "redCragC", "size": [14, 12, 7], "near": [4656, -2679], "to": 40, "rise": 14, "on": "any", "facing": 250, "clear": 1},
+    {"id": "crag4", "name": "red rock", "model": "redCragB", "size": [34, 24, 13], "near": [5026, -3358], "to": 40, "rise": 14, "on": "any", "facing": 200, "clear": 1},
+    {"id": "crag5", "name": "red rock", "model": "redCragB", "size": [34, 24, 13], "near": [4699, -3188], "to": 40, "rise": 14, "on": "any", "facing": 100, "clear": 1},
+    {"id": "crag6", "name": "red rock", "model": "redCragB", "size": [34, 24, 13], "near": [4850, -2703], "to": 40, "rise": 14, "on": "any", "facing": 0, "clear": 1},
+    {"id": "crag7", "name": "red rock", "model": "redCragB", "size": [34, 24, 13], "near": [4683, -3400], "to": 40, "rise": 14, "on": "any", "facing": 240, "clear": 1},
+    {"id": "crag8", "name": "red rock", "model": "redCragC", "size": [14, 12, 7], "near": [4735, -2311], "to": 40, "rise": 14, "on": "any", "facing": 60, "clear": 1},
+    {"id": "crag9", "name": "red rock", "model": "redCragB", "size": [34, 24, 13], "near": [4507, -2793], "to": 40, "rise": 14, "on": "any", "facing": 110, "clear": 1},
+    {"id": "crag10", "name": "red rock", "model": "redCragA", "size": [26, 20, 16], "near": [5199, -3166], "to": 40, "rise": 14, "on": "any", "facing": 10, "clear": 1},
+    {"id": "crag11", "name": "red rock", "model": "redCragA", "size": [26, 20, 16], "near": [4546, -3006], "to": 40, "rise": 14, "on": "any", "facing": 270, "clear": 1},
+    {"id": "crag12", "name": "red rock", "model": "redCragC", "size": [14, 12, 7], "near": [4837, -2954], "to": 40, "rise": 14, "on": "any", "facing": 290, "clear": 1},
+    {"id": "crag13", "name": "red rock", "model": "redCragC", "size": [14, 12, 7], "near": [4604, -2461], "to": 40, "rise": 14, "on": "any", "facing": 40, "clear": 1},
+    {"id": "crag14", "name": "red rock", "model": "redCragB", "size": [34, 24, 13], "near": [5670, -2295], "to": 40, "rise": 14, "on": "any", "facing": 280, "clear": 1},
+    {"id": "crag15", "name": "red rock", "model": "redCragC", "size": [14, 12, 7], "near": [5312, -2204], "to": 40, "rise": 14, "on": "any", "facing": 10, "clear": 1},
+    {"id": "crag16", "name": "red rock", "model": "redCragC", "size": [14, 12, 7], "near": [5526, -2261], "to": 40, "rise": 14, "on": "any", "facing": 160, "clear": 1},
+    {"id": "crag17", "name": "red rock", "model": "redCragA", "size": [26, 20, 16], "near": [5819, -2460], "to": 40, "rise": 14, "on": "any", "facing": 20, "clear": 1},
+    {"id": "crag18", "name": "red rock", "model": "redCragA", "size": [26, 20, 16], "near": [5425, -2489], "to": 40, "rise": 14, "on": "any", "facing": 320, "clear": 1},
+    {"id": "crag19", "name": "red rock", "model": "redCragB", "size": [34, 24, 13], "near": [5484, -2107], "to": 40, "rise": 14, "on": "any", "facing": 160, "clear": 1},
+    {"id": "crag20", "name": "red rock", "model": "redCragA", "size": [26, 20, 16], "near": [5769, -2124], "to": 40, "rise": 14, "on": "any", "facing": 350, "clear": 1},
+    {"id": "crag21", "name": "red rock", "model": "redCragB", "size": [34, 24, 13], "near": [7775, -2292], "to": 40, "rise": 14, "on": "any", "facing": 320, "clear": 1},
+    {"id": "crag22", "name": "red rock", "model": "redCragC", "size": [14, 12, 7], "near": [7331, -2591], "to": 40, "rise": 14, "on": "any", "facing": 240, "clear": 1},
+    {"id": "crag23", "name": "red rock", "model": "redCragB", "size": [34, 24, 13], "near": [6692, -2487], "to": 40, "rise": 14, "on": "any", "facing": 310, "clear": 1},
+    {"id": "crag24", "name": "red rock", "model": "redCragC", "size": [14, 12, 7], "near": [6696, -2186], "to": 40, "rise": 14, "on": "any", "facing": 210, "clear": 1},
+    {"id": "crag25", "name": "red rock", "model": "redCragB", "size": [34, 24, 13], "near": [6443, -2256], "to": 40, "rise": 14, "on": "any", "facing": 120, "clear": 1},
+    {"id": "crag26", "name": "red rock", "model": "redCragB", "size": [34, 24, 13], "near": [6381, -2641], "to": 40, "rise": 14, "on": "any", "facing": 340, "clear": 1},
+    {"id": "crag27", "name": "red rock", "model": "redCragB", "size": [34, 24, 13], "near": [6656, -2619], "to": 40, "rise": 14, "on": "any", "facing": 90, "clear": 1},
+    {"id": "crag28", "name": "red rock", "model": "redCragA", "size": [26, 20, 16], "near": [7612, -2153], "to": 40, "rise": 14, "on": "any", "facing": 260, "clear": 1},
+    {"id": "crag29", "name": "red rock", "model": "redCragB", "size": [34, 24, 13], "near": [7049, -2172], "to": 40, "rise": 14, "on": "any", "facing": 40, "clear": 1},
+    {"id": "crag30", "name": "red rock", "model": "redCragA", "size": [26, 20, 16], "near": [7682, -2666], "to": 40, "rise": 14, "on": "any", "facing": 40, "clear": 1},
+    {"id": "crag31", "name": "red rock", "model": "redCragA", "size": [26, 20, 16], "near": [7326, -2765], "to": 40, "rise": 14, "on": "any", "facing": 100, "clear": 1},
+    {"id": "crag32", "name": "red rock", "model": "redCragB", "size": [34, 24, 13], "near": [6968, -2905], "to": 40, "rise": 14, "on": "any", "facing": 20, "clear": 1},
+    {"id": "crag33", "name": "red rock", "model": "redCragB", "size": [34, 24, 13], "near": [7035, -3216], "to": 40, "rise": 14, "on": "any", "facing": 0, "clear": 1},
+    {"id": "crag34", "name": "red rock", "model": "redCragC", "size": [14, 12, 7], "near": [7784, -3148], "to": 40, "rise": 14, "on": "any", "facing": 330, "clear": 1},
+    {"id": "crag35", "name": "red rock", "model": "redCragB", "size": [34, 24, 13], "near": [6920, -3439], "to": 40, "rise": 14, "on": "any", "facing": 150, "clear": 1},
+    {"id": "crag36", "name": "red rock", "model": "redCragA", "size": [26, 20, 16], "near": [7182, -3055], "to": 40, "rise": 14, "on": "any", "facing": 350, "clear": 1},
+    {"id": "crag37", "name": "red rock", "model": "redCragC", "size": [14, 12, 7], "near": [7801, -2859], "to": 40, "rise": 14, "on": "any", "facing": 240, "clear": 1},
+    {"id": "crag38", "name": "red rock", "model": "redCragB", "size": [34, 24, 13], "near": [7836, -3478], "to": 40, "rise": 14, "on": "any", "facing": 180, "clear": 1},
+    {"id": "crag39", "name": "red rock", "model": "redCragB", "size": [34, 24, 13], "near": [5076, -3518], "to": 40, "rise": 14, "on": "any", "facing": 130, "clear": 1},
+    {"id": "crag40", "name": "red rock", "model": "redCragC", "size": [14, 12, 7], "near": [4843, -3508], "to": 40, "rise": 14, "on": "any", "facing": 10, "clear": 1},
+    {"id": "crag41", "name": "red rock", "model": "redCragC", "size": [14, 12, 7], "near": [5046, -3776], "to": 40, "rise": 14, "on": "any", "facing": 210, "clear": 1},
+    {"id": "crag42", "name": "red rock", "model": "redCragC", "size": [14, 12, 7], "near": [4668, -3789], "to": 40, "rise": 14, "on": "any", "facing": 150, "clear": 1},
+    {"id": "crag43", "name": "red rock", "model": "redCragA", "size": [26, 20, 16], "near": [4770, -3618], "to": 40, "rise": 14, "on": "any", "facing": 140, "clear": 1}
+  ],
+  "hunts": {"glassDunes": [6700, -2900], "buriedCourt": [6090, -3040]},
+  "banks": [
+    {"name": "the bank under the palms", "at": [6459.7, -3725.1]},
+    {"name": "the beach at Saltferry", "at": [8150, -2950]}
+  ],
+  "plots": [
+    {"name": "the plot at Potters' Shade", "at": [6797.3, -3580.5]},
+    {"name": "the plot at Green Edge", "at": [6120, -3940]},
+    {"name": "the plot by Palm Gate", "at": [6258.5, -3636.5]}
+  ],
+  "seats": [
+    {"id": "seatPagoda", "name": "the seat facing the gold pagoda", "at": [6459.9, -3440.3], "within": 160, "on": "shore"},
+    {"id": "seatDune", "name": "the seat on the high dune", "at": [6380, -3180], "within": 240, "on": "hill"},
+    {"id": "seatWatcher", "name": "the seat at the watcher's shoulder", "at": [7420, -3060], "within": 220, "on": "hill"},
+    {"id": "seatPalms", "name": "the seat under the date palms", "at": [6717.2, -3485.0], "within": 240, "on": "wood"},
+    {"id": "seatCoast", "name": "the seat above the island boats", "at": [8060, -2700], "within": 260, "on": "hill"},
+    {"id": "seatGreen", "name": "the seat where the green begins", "at": [5900, -3930], "within": 300, "on": "wood"}
+  ]
+}

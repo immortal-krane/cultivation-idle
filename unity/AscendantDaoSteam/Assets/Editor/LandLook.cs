@@ -84,7 +84,7 @@ namespace AscendantDao.EditorTools
         static void Mixes()
         {
             lentMix.Clear();
-            woodMix.Clear(); shoreMix.Clear(); var w = land.plan["woods"]; woodThin = w == null ? 0f : Num(w, "thin", 0); Grove = w == null ? 0.77f : Num(w, "bamboo", 0.77f); if (w == null) return;
+            woodMix.Clear(); shoreMix.Clear(); patches.Clear(); patches.AddRange(ReadPatches(land.plan["look"])); var w = land.plan["woods"]; woodThin = w == null ? 0f : Num(w, "thin", 0); Grove = w == null ? 0.77f : Num(w, "bamboo", 0.77f); if (w == null) return;
             ReadMix(w["mix"], woodMix); ReadMix(w["shore"], shoreMix);
         }
 

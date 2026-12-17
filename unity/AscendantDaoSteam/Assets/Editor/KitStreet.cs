@@ -252,6 +252,7 @@ namespace AscendantDao.EditorTools
                     if (f && f.sharedMesh)
                     {
                         if (c.name.Contains("_RAMP")) { var mc = c.gameObject.AddComponent<MeshCollider>(); mc.convex = true; mc.sharedMesh = f.sharedMesh; } // a stair's slope
+                        else if (c.name.Contains("_MESH")) c.gameObject.AddComponent<MeshCollider>().sharedMesh = f.sharedMesh; // a shape no boxes could give, stood on as it is
                         else { var b = f.sharedMesh.bounds; var bc = c.gameObject.AddComponent<BoxCollider>(); bc.center = b.center; bc.size = b.size; }
                         Object.DestroyImmediate(c.GetComponent<MeshRenderer>());
                         Object.DestroyImmediate(f);

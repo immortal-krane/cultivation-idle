@@ -3,7 +3,7 @@
 //
 //   "places"   landmarks and other things out in the country: { id, name, model, size [width, depth, height], near [east,
 //              north], from, to, rise, on, facing (a compass bearing),
-//              use (the room inside, by its name in the kit), clear, path, wide, keeps, tree }. `on` is "hill", "shore" or "level"; `keeps` is the
+//              use (the room inside, by its name in the kit), exact (just there, on ground already levelled), clear, path, wide, keeps, tree }. `on` is "hill", "shore" or "level"; `keeps` is the
 //              website's landmark, hidden place or lair that it is; `tree` grows a tree there instead of setting a model.
 //   "waterside" what stands at the water's edge with its front to the land: { models, near, to, count, apart, over, rides }:
 //              `over` is how far its middle is out from the shore, `rides` how high its foot is over the water
@@ -36,9 +36,10 @@ namespace AscendantDao.EditorTools
 
         static void PlannedPlaces(System.Random rnd)
         {
-            Isles(); Waterside(rnd); var list = land.plan["places"]; if (list == null) return;
+            foreach (var w in climbed) Walked(w.Key, w.Value); Isles(); OnPosts(); Boardwalks(); Waterside(rnd); var list = land.plan["places"]; if (list == null) return;
             foreach (var j in list.Items)
             {
+                if (j["exact"] != null) { Exactly(j); continue; }
                 string id = j["id"].AsString(), name = j["name"].AsString(), on = j["on"] != null ? j["on"].AsString() : "level";
                 var size = j["size"].Items; float w = (float)size[0].Number, d = (float)size[1].Number, h = (float)size[2].Number, big = Mathf.Max(w, d);
                 System.Func<Vector2, Vector2, float> score = (p, o) =>
@@ -56,6 +57,14 @@ namespace AscendantDao.EditorTools
                 float out_ = d * 0.5f + 2.5f; if (on == "shore") out_ = -out_; // one comes to the waterside from the land
                 if (j["path"] != null) PathTo(id, name, pl.c + pl.front * out_, Num(j, "path", 400), Num(j, "wide", 1.8f));
             }
+        }
+
+        /// <summary>A place put down where the plan says and nowhere else: in a city's square, on a landing.</summary>
+        static void Exactly(JsonValue j)
+        {
+            var c = U(EN(j["near"])); var size = Floats(j["size"]); var front = (U(Bearing(Num(j, "facing", 180))) - U(Vector2.zero)).normalized;
+            var f = new Foot { c = c, yaw = Mathf.Atan2(-front.y, front.x) * Mathf.Rad2Deg, w = size[0], d = size[1], height = size[2], roof = 1f, cat = "shrine", face = 1, fixedY = true, y = Hat(c.x, c.y), model = Drawn + j["model"].AsString() };
+            if (j["use"] != null) f.use = j["use"].AsString(); feet.Add(f); Put(j["id"].AsString(), j["name"].AsString(), f, front);
         }
 
         static void Isles()
@@ -145,7 +154,7 @@ namespace AscendantDao.EditorTools
         static void KnownPlanned(Dictionary<string, Vector2[]> known)
         {
             var list = land.plan["places"]; if (list == null) return;
-            var kept = new List<JsonValue>(list.Items); if (land.plan["isles"] != null) kept.AddRange(land.plan["isles"].Items);
+            var kept = new List<JsonValue>(list.Items); if (land.plan["isles"] != null) kept.AddRange(land.plan["isles"].Items); if (land.plan["posts"] != null) kept.AddRange(land.plan["posts"].Items);
             foreach (var j in kept) { if (j["keeps"] == null) continue; var p = places.Find(q => q.id == j["id"].AsString()); if (p != null) known[j["keeps"].AsString()] = new[] { p.c, p.front }; }
         }
 

@@ -1,0 +1,187 @@
+// Marsh: still water at the sea's own height, broken up by low islets of mud and reed, with the roads on banks between; and what
+// stands on posts in it. A region's plan (Assets/World/Regions/<region>.json) says where:
+//
+//   "marsh"   { "areas" [{ at, half ([east, north]), wet (how much of it is water, 0 to 1), broad (how big its islets are, in metres), high }],
+//               "cuts"  [{ points, half (its width), deep }]   open water kept clear through it: a channel, a lagoon, a river's broad reach }
+//   "posts"   [{ id, name, model, at, facing (a compass bearing), keeps, over, pool }]   a building standing in the water: its model's heights are
+//               from the water; `over` lifts it, `pool` is how far round it is water
+//   "walks"   [{ id, name, points, deck (metres over the water), wide, red, of }]   a boardwalk, winding as it likes; it comes down to the ground where
+//               an end of it is on land, and meets a building's deck where it is not: "ends" [from, to] gives their heights if they differ; `of` is what it is laid
+//               of ("causeway" for white stone), if not boards
+//   "afloat"  [{ model, at, facing }]   a boat at its mooring
+using System.Collections.Generic;
+using AscendantDao.Crossplay;
+using UnityEngine;
+
+namespace AscendantDao.EditorTools
+{
+    public static partial class FoothillsBuilder
+    {
+        struct MarshArea { public Vector2 at, half; public float wet, broad, high; }
+
+        /// <summary>Islets and pools, worked into the ground before the water is let in.</summary>
+        static void Marsh()
+        {
+            var plan = land.plan["marsh"]; if (plan == null) return;
+            var areas = new List<MarshArea>();
+            foreach (var j in plan["areas"].Items) areas.Add(new MarshArea { at = U(EN(j["at"])), half = EN(j["half"]), wet = Num(j, "wet", 0.5f), broad = Num(j, "broad", 95), high = Num(j, "high", 1.5f) });
+            float keep = Num(land.plan, "edgeKeep", 96);
+
+            // How far every point is from a road's line and from a cut's edge, where that is near enough to matter.
+            const float Bank = 13f, Lip = 10f; var road = new float[FW * FH]; var cut = new float[FW * FH]; var deep = new float[FW * FH];
+            for (int k = 0; k < road.Length; k++) { road[k] = Bank; cut[k] = Lip; }
+            if (land.plan["roads"] != null) foreach (var r in land.plan["roads"]["list"].Items) Along(r["points"], Bank, (k, d) => road[k] = Mathf.Min(road[k], d));
+            if (plan["cuts"] != null)
+                foreach (var c in plan["cuts"].Items)
+                {
+                    float half = Num(c, "half", 10), down = Num(c, "deep", 2f);
+                    Along(c["points"], half * 1.25f + Lip, (k, d) =>
+                    {
+                        float x = X0 + k % FW, z = Z0 + k / FW, edge = d - half * (1f + 0.5f * (Mathf.PerlinNoise(x / 31f + 5.5f, z / 31f + 9.1f) - 0.5f));
+                        if (edge < cut[k]) { cut[k] = edge; deep[k] = down; }
+                    });
+                }
+
+            if (land.plan["posts"] != null) // water under whatever stands on posts
+                foreach (var j in land.plan["posts"].Items)
+                {
+                    var c = U(EN(j["at"])); float r = Num(j, "pool", 10); int reach = Mathf.CeilToInt(r + Lip);
+                    for (int dz = -reach; dz <= reach; dz++)
+                        for (int dx = -reach; dx <= reach; dx++)
+                        {
+                            float edge = Mathf.Sqrt(dx * dx + dz * dz) - r; if (edge >= Lip) continue; int k = Cell(c.x + dx, c.y + dz);
+                            if (edge < cut[k]) { cut[k] = edge; deep[k] = 1.5f; }
+                        }
+                }
+
+            int pools = 0, isles = 0;
+            for (int gz = 0; gz < FH; gz++)
+                for (int gx = 0; gx < FW; gx++)
+                {
+                    int k = gz * FW + gx; float x = X0 + gx, z = Z0 + gz, much = 0, wet = 0, broad = 95, high = 1.5f;
+                    foreach (var a in areas)
+                    {
+                        float u = (x - a.at.x) / a.half.x, v = (z - a.at.y) / a.half.y, far = Mathf.Sqrt(u * u + v * v) + 0.22f * (Mathf.PerlinNoise(x / 150f + 3.3f, z / 150f + 71f) - 0.5f);
+                        float w = 1f - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.74f, 1f, far)); if (w > much) { much = w; wet = a.wet; broad = a.broad; high = a.high; }
+                    }
+                    bool open = cut[k] < Lip; if (much <= 0f && !open) continue;
+                    much *= EdgeFade(x, z, keep); float made = field[k];
+                    if (much > 0f)
+                    {
+                        float n = 0.62f * Mathf.PerlinNoise(x / broad + 17.1f, z / broad + 43.7f) + 0.28f * Mathf.PerlinNoise(x / (broad * 0.37f) + 8.9f, z / (broad * 0.37f) + 2.3f) + 0.10f * Mathf.PerlinNoise(x / 9f + 1.1f, z / 9f + 6.2f);
+                        n = Mathf.InverseLerp(0.26f, 0.74f, n); // spread over the whole of 0 to 1, near enough
+                        float y = n < wet ? -Mathf.Lerp(0.12f, 2.3f, Mathf.SmoothStep(0, 1, (wet - n) / 0.22f)) : Mathf.Lerp(0.1f, high, Mathf.SmoothStep(0, 1, (n - wet) / 0.24f));
+                        y = Mathf.Lerp(Mathf.Max(y, 1.2f), y, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(4.5f, Bank, road[k]))); // a road keeps its feet dry
+                        made = Mathf.Lerp(field[k], y, much * OffSites(x, z));
+                        if (y < SeaLevel) pools++; else isles++;
+                    }
+                    if (open) made = Mathf.Lerp(Mathf.Min(made, -deep[k]), made, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-3f, Lip, cut[k])));
+                    field[k] = made;
+                }
+            report.Add("The marsh: " + (pools / 10000f).ToString("0") + " ha of pools and " + (isles / 10000f).ToString("0") + " ha of islets");
+        }
+
+        /// <summary>0 on a village's own ground, 1 clear of it.</summary>
+        static float OffSites(float x, float z)
+        {
+            float off = 1f;
+            foreach (var st in land.plan["sites"].Items)
+            {
+                var at = st["at"]; if (at == null) continue; float r = Num(st, "radius", 60), ease = Mathf.Max(8f, Num(st, "ease", 120));
+                off = Mathf.Min(off, Mathf.SmoothStep(0, 1, (Vector2.Distance(new Vector2(x, z), U(EN(at))) - r) / ease));
+            }
+            return off;
+        }
+
+        /// <summary>Every field point within `far` of a line, with its distance from it.</summary>
+        static void Along(JsonValue points, float far, System.Action<int, float> take)
+        {
+            var p = new List<Vector2>(); foreach (var q in points.Items) p.Add(U(EN(q))); if (p.Count == 1) p.Add(p[0]); if (p.Count > 2) p = CutCorners(p, 2);
+            for (int s = 0; s < p.Count - 1; s++)
+            {
+                Vector2 a = p[s], b = p[s + 1];
+                int x0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.x, b.x) - far - X0)), x1 = Mathf.Min(FW - 1, Mathf.CeilToInt(Mathf.Max(a.x, b.x) + far - X0));
+                int z0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.y, b.y) - far - Z0)), z1 = Mathf.Min(FH - 1, Mathf.CeilToInt(Mathf.Max(a.y, b.y) + far - Z0));
+                for (int gz = z0; gz <= z1; gz++) for (int gx = x0; gx <= x1; gx++) { float d = SegDist(new Vector2(X0 + gx, Z0 + gz), a, b); if (d < far) take(gz * FW + gx, d); }
+            }
+        }
+
+        // ------------------------------------------------------------------ on posts
+
+        static readonly List<Foot> onPosts = new List<Foot>();
+
+        static void OnPosts()
+        {
+            onPosts.Clear(); var list = land.plan["posts"]; if (list == null) return;
+            if (kitVars == null) { var log = new List<string>(); KitStreet.CopyKit(log); kitVars = KitStreet.LoadVariants(log); }
+            foreach (var j in list.Items)
+            {
+                string model = j["model"].AsString(); var v = kitVars.Find(o => o.name == model); if (v == null) { report.Add("    no model on posts: " + model); continue; }
+                var c = U(EN(j["at"])); float to = Num(j, "facing", 180) * Mathf.Deg2Rad, level = waterAt[Cell(c.x, c.y)]; if (float.IsNaN(level)) level = SeaLevel;
+                var front = new Vector2(-Mathf.Sin(to), -Mathf.Cos(to)); // a bearing, turned into Unity's way round
+                var f = new Foot { c = c, yaw = Mathf.Atan2(-front.y, front.x) * Mathf.Rad2Deg, w = v.w, d = v.d, height = 4f, roof = 2f, cat = "shrine", face = 1, fixedY = true, model = Drawn + model, y = level + Num(j, "over", 0) };
+                var hit = feet.Find(q => Overlap(f, q, 1f)); if (hit != null) { report.Add("    no room on the water for " + model + " at " + (-c.x).ToString("0") + " E, " + (-c.y).ToString("0") + " N"); continue; }
+                feet.Add(f); onPosts.Add(f); if (j["id"] != null) Put(j["id"].AsString(), j["name"].AsString(), f, front);
+            }
+        }
+
+        // ------------------------------------------------------------------ boardwalks
+
+        struct Board { public Vector3 at, way; public float stretch, wide; public string model; }
+        static readonly List<Board> boards = new List<Board>();
+        const float BoardLong = 4f, BoardGrade = 0.2f;
+
+        static void Boardwalks()
+        {
+            boards.Clear(); var list = land.plan["walks"]; if (list == null) return;
+            var lines = new List<List<Vector3>>(); var open = new List<Vector2>(); var plans = new List<JsonValue>(); float total = 0;
+            foreach (var j in list.Items)
+            {
+                var p = new List<Vector2>(); foreach (var q in j["points"].Items) p.Add(U(EN(q))); if (p.Count > 2) p = Chaikin(p, 3);
+                float len = 0; for (int i = 1; i < p.Count; i++) len += Vector2.Distance(p[i - 1], p[i]); int n = Mathf.Max(2, Mathf.RoundToInt(len / BoardLong)); p = Resample(p, len / n);
+                // Its height: level over the water, up over any ground higher than that, and down (or up) to what its ends meet.
+                n = p.Count; float deck = Num(j, "deck", 1.6f) + SeaLevel; var ends = j["ends"]; var y = new float[n];
+                for (int i = 0; i < n; i++) { float low = Hat(p[i].x, p[i].y) + 0.12f; y[i] = WaterHere(p[i].x, p[i].y) ? deck : Mathf.Max(deck, low); }
+                for (int e = 0; e < 2; e++)
+                {
+                    int at = e == 0 ? 0 : n - 1; float want = WaterHere(p[at].x, p[at].y) ? (ends != null ? (float)ends.Items[e].Number + SeaLevel : deck) : Hat(p[at].x, p[at].y) + 0.04f;
+                    for (int i = 0; i < n; i++) { float room = Mathf.Abs(i - at) * BoardLong * BoardGrade; y[i] = Mathf.Clamp(y[i], want - room, want + room); }
+                }
+                var line = new List<Vector3>(); for (int i = 0; i < n; i++) line.Add(new Vector3(p[i].x, y[i], p[i].y));
+                lines.Add(line); plans.Add(j); open.Add(p[0]); open.Add(p[n - 1]); total += len;
+            }
+            for (int l = 0; l < lines.Count; l++)
+            {
+                var line = lines[l]; bool red = plans[l]["red"] != null; string of = plans[l]["of"] != null ? plans[l]["of"].AsString() : "boardwalk"; var flat = new List<Vector2>();
+                for (int i = 0; i < line.Count; i++)
+                {
+                    flat.Add(new Vector2(line[i].x, line[i].z)); if (i == 0) continue;
+                    Vector3 a = line[i - 1], b = line[i]; var m = new Vector2((a.x + b.x) / 2, (a.z + b.z) / 2); bool last = i == 1 || i == line.Count - 1;
+                    bool meets = last || open.Exists(q => Vector2.Distance(q, m) < 3.6f) || onPosts.Exists(f => InFoot(f, m, 2.4f)); // no rail where another walk comes in, or at a door
+                    boards.Add(new Board { at = (a + b) / 2, way = b - a, stretch = (b - a).magnitude / BoardLong, wide = Num(plans[l], "wide", 2.6f) / 2.6f, model = meets ? of + "Open" : of + (red ? "Red" : "") + (i % 6 == 3 ? "Lamp" : "") });
+                    for (float u = -1.6f; u <= 1.6f; u += 0.8f) for (float t = 0; t <= 1f; t += 0.2f) { var q = Vector3.Lerp(a, b, t); var s = new Vector2(-(b - a).z, (b - a).x).normalized * u; int k = Cell(q.x + s.x, q.z + s.y); used[k] = 1; roadAt[k] = 1f; }
+                }
+                Walked(plans[l]["name"].AsString(), flat.ToArray());
+            }
+            report.Add("  boardwalks: " + lines.Count + ", " + total.ToString("0") + " m in all");
+        }
+
+        static void BoardTile(int a, int b)
+        {
+            GameObject root = null;
+            System.Action<string, Vector3, Quaternion, float, float> set = (model, at, turn, wide, stretch) =>
+            {
+                var v = kitVars.Find(o => o.name == model); if (v == null) { report.Add("    no model for " + model); return; }
+                if (root == null) root = new GameObject("On the water"); var go = KitStreet.Place(root.transform, v, kitMat, at, 0f, false);
+                go.transform.rotation = turn; go.transform.localScale = new Vector3(wide, 1, stretch);
+            };
+            foreach (var p in boards) if (InTile(new Vector2(p.at.x, p.at.z), a, b)) set(p.model, p.at, Quaternion.LookRotation(p.way), p.wide, p.stretch);
+            var boats = land.plan["afloat"]; if (boats == null) return;
+            foreach (var j in boats.Items)
+            {
+                var c = U(EN(j["at"])); if (!InTile(c, a, b)) continue; float level = waterAt[Cell(c.x, c.y)], to = Num(j, "facing", 0) * Mathf.Deg2Rad; if (float.IsNaN(level)) { report.Add("    a boat with no water under it at " + (-c.x).ToString("0") + " E, " + (-c.y).ToString("0") + " N"); continue; }
+                set(j["model"].AsString(), new Vector3(c.x, level, c.y), Quaternion.Euler(0, YawOfDir(new Vector2(-Mathf.Sin(to), -Mathf.Cos(to))), 0), 1f, 1f);
+            }
+        }
+    }
+}

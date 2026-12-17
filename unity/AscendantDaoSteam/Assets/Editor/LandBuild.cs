@@ -144,8 +144,6 @@ namespace AscendantDao.EditorTools
             EditorSceneManager.SaveScene(heart, HeartScene(id));
 
             report.Add("Lanterns: " + lanternPapers + " hang here, at " + lanternSpots + " places DayLight can light");
-            // The roads as they were laid, for walking them in the built game (Scripts/Game/RoadTour.cs).
-            File.WriteAllLines("../out/" + id + "-roads.txt", roads.ConvertAll(r => r.id + "|" + string.Join(";", r.pts.Where((p, n) => n % 6 == 0 || n == r.pts.Count - 1).Select(p => (-p.x).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "," + (-p.y).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).ToArray())).ToArray());
             report.Add("Built in " + (System.DateTime.Now - t0).TotalSeconds.ToString("0") + " s");
             WriteReport(id);
             WriteRoads();
@@ -201,6 +199,7 @@ namespace AscendantDao.EditorTools
             var streamer = new GameObject("Tile streamer").AddComponent<TileStreamer>(); streamer.transform.SetParent(root, false);
             WorldFar(root, streamer, lands);
             PutTints(root);
+            PutClouds(root, lands);
             var glows = new List<DayLight.Swatch>(); foreach (var l in lands) foreach (var g in l.glows) if (g.material != null && !glows.Exists(o => o.material == g.material && o.property == g.property)) glows.Add(g);
             var light = Sky(root, 180f, 4600f, glows.ToArray());
             var clock = new GameObject("Day clock").AddComponent<DayClock>(); clock.transform.SetParent(root, false); clock.light = light;

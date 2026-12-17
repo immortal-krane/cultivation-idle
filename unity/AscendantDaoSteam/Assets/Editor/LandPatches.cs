@@ -1,0 +1,80 @@
+// Country that changes inside one region: a stretch of dunes in red earth, a green corner, a burnt one. Out of the region's
+// plan, under "look":
+//
+//   "patches" [{ at [east, north], half [along, across], turn (degrees from east), grass, earth, rock, water (hex: what the land's own colours turn into there),
+//                blades (how much grass stands), thin (how much fewer trees, as "woods"), mix (the trees that grow there, as "woods"),
+//                dunes (how high sand is blown up, in metres), wave (from crest to crest), wind (the bearing it blows toward) }]
+//
+// A patch is whole in its middle and gone at its edge, with a ragged border between.
+using System.Collections.Generic;
+using AscendantDao.Crossplay;
+using UnityEngine;
+
+namespace AscendantDao.EditorTools
+{
+    public static partial class FoothillsBuilder
+    {
+        sealed class Patch
+        {
+            public Vector2 at, half, along; public Vector4[] tints; public float blades, thin, dunes, wave; public Vector2 wind;
+            public readonly List<Growth> mix = new List<Growth>();
+
+            /// <summary>How much of the patch lies here (east, north): 1 in its middle, 0 outside.</summary>
+            public float Here(Vector2 en)
+            {
+                var d = en - at; float u = Vector2.Dot(d, along) / half.x, v = (d.y * along.x - d.x * along.y) / half.y, far = Mathf.Sqrt(u * u + v * v); if (far > 1.25f) return 0f;
+                far += (Mathf.PerlinNoise(en.x / 130f + 211.3f, en.y / 130f + 97.1f) - 0.5f) * 0.36f + (Mathf.PerlinNoise(en.x / 37f + 41.9f, en.y / 37f + 13.7f) - 0.5f) * 0.12f;
+                return 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.66f, 1f, far));
+            }
+        }
+
+        static readonly List<Patch> patches = new List<Patch>(); // this land's
+
+        static List<Patch> ReadPatches(JsonValue look)
+        {
+            var list = new List<Patch>(); if (look == null || look["patches"] == null) return list; float blades = Num(look, "blades", 1f);
+            foreach (var j in look["patches"].Items)
+            {
+                float turn = Num(j, "turn", 0) * Mathf.Deg2Rad; var p = new Patch { at = EN(j["at"]), half = EN(j["half"]), along = new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)), blades = Num(j, "blades", blades), thin = Num(j, "thin", 0), dunes = Num(j, "dunes", 0), wave = Num(j, "wave", 50), wind = Bearing(Num(j, "wind", 90)) };
+                p.tints = new Vector4[TintNames.Length];
+                for (int t = 0; t < TintNames.Length; t++) { var h = t == 4 ? null : j[TintNames[t]]; if (h != null) { var c = Hex(h.AsString()).linear; p.tints[t] = new Vector4(c.r, c.g, c.b, 1); } }
+                ReadMix(j["mix"], p.mix); list.Add(p);
+            }
+            return list;
+        }
+
+        /// <summary>A region's colours with its patches laid over them, at a place (east, north).</summary>
+        static Vector4 Patched(Vector4 own, List<Patch> over, int tint, Vector2 en)
+        {
+            foreach (var p in over) if (p.tints[tint].w > 0f) own = Vector4.Lerp(own, p.tints[tint], p.Here(en));
+            return own;
+        }
+
+        static float BladesAt(Vector2 u, float own) { foreach (var p in patches) own = Mathf.Lerp(own, p.blades, p.Here(new Vector2(-u.x, -u.y))); return own; }
+        static float ThinAt(Vector2 u) { float t = woodThin; foreach (var p in patches) t += p.thin * p.Here(new Vector2(-u.x, -u.y)); return t; }
+
+        /// <summary>What grows at a place: the land's own mix, or its patch's.</summary>
+        static List<Growth> MixAt(Vector2 u, List<Growth> own)
+        {
+            foreach (var p in patches) if (p.mix.Count > 0 && p.Here(new Vector2(-u.x, -u.y)) > 0.5f) own = p.mix;
+            return own;
+        }
+
+        /// <summary>Sand blown into dunes: long backs to windward, short steep faces to lee, crests that bend and die out.</summary>
+        static void Dunes()
+        {
+            patches.Clear(); patches.AddRange(ReadPatches(land.plan["look"]));
+            foreach (var p in patches)
+            {
+                if (p.dunes <= 0f) continue; float reach = Mathf.Max(p.half.x, p.half.y) * 1.25f; var across = new Vector2(-p.wind.y, p.wind.x);
+                ForCells(RectAround(p.at, reach, reach), (k, u) =>
+                {
+                    var en = new Vector2(-u.x, -u.y); float here = p.Here(en); if (here <= 0f) return; float a = Vector2.Dot(en, p.wind), b = Vector2.Dot(en, across);
+                    float bend = (Mathf.PerlinNoise(b / 120f + 9.1f, a / 260f + 3.3f) - 0.5f) * 1.5f, t = Mathf.Repeat(a / p.wave + bend, 1f);
+                    float rise = t < 0.7f ? Mathf.SmoothStep(0, 1, t / 0.7f) : Mathf.SmoothStep(1, 0, (t - 0.7f) / 0.3f), tall = 0.25f + 1.1f * Mathf.PerlinNoise(en.x / 95f + 51f, en.y / 95f + 77f);
+                    field[k] += here * p.dunes * (rise * tall - 0.35f) + here * 0.09f * Mathf.Sin((a + bend * 14f) * 2.1f); // and ripples a foot apart on them
+                });
+            }
+        }
+    }
+}

@@ -193,7 +193,7 @@ namespace AscendantDao.Game
             }
             if (Time.unscaledTime < nextLook) return;
             nextLook = Time.unscaledTime + 0.5f;
-            if (!rig.Holding && body.enabled && body.isGrounded && !rig.walker.Flying)
+            if (!rig.Holding && !Ferry.Sailing && body.enabled && body.isGrounded && !rig.walker.Flying)
             {
                 firm = rig.walker.transform.position; firmFacing = rig.walker.transform.eulerAngles.y;
                 var under = Underground.Now; if (under != null) { firm = under.Mouth; firmFacing = under.MouthFacing; } // the rock may not be in when the save opens
@@ -208,6 +208,7 @@ namespace AscendantDao.Game
             if (note != null) Hud.Toast(note, 10f);
             Card();
             Hud.HelpWorld(Living, rig.walker.Flying);
+            Hud.Prompt(Ferry.Near != null ? "Take the boat to " + Ferry.Near.where : null);
             if (rig.walker.Flying && air == null) { air = rig.walker.GetComponent<SwordFlight>(); if (air != null && Session.Data != null) air.realm = (int)Session.Data["player"]["realm"].Number; }
             else if (!rig.walker.Flying) air = null; // asked again at each flight: they may have broken through
         }

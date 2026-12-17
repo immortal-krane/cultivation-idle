@@ -6,6 +6,7 @@
 
 TEXTURE2D(_LandGrass); TEXTURE2D(_LandEarth); TEXTURE2D(_LandRock); TEXTURE2D(_LandWater);
 TEXTURE2D(_LandSnow); // red: the height snow begins to lie at, over 512 m; alpha: how much of it
+TEXTURE2D(_LandClouds); // the seas of cloud (CloudSea.cs); red: how high one stands, over 512 m; alpha: how far into one a place is
 float4 _LandMap; // the world's corner, and one over its size; all 0 until set
 
 float4 LandColour(TEXTURE2D_PARAM(map, s), float3 p)
@@ -13,6 +14,7 @@ float4 LandColour(TEXTURE2D_PARAM(map, s), float3 p)
     if (_LandMap.z == 0) return 0;
     return SAMPLE_TEXTURE2D_LOD(map, s, (p.xz - _LandMap.xy) * _LandMap.zw, 0);
 }
+float2 LandClouds(float3 p) { return LandColour(TEXTURE2D_ARGS(_LandClouds, sampler_LinearClamp), p).ra * float2(512, 1); } // its height, and its cover
 float LandLight(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }
 
 // The ground's painted layers (grass, meadow, rock, earth): their own light and dark kept, the colour the land's.
