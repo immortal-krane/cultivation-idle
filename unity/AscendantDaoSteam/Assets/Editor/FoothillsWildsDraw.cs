@@ -123,7 +123,7 @@ namespace AscendantDao.EditorTools
                     }
             RenderTexture.active = was; foreach (var r in rts) { r.Release(); Object.DestroyImmediate(r); }
             Object.DestroyImmediate(read); Object.DestroyImmediate(bake);
-            var m = new Material(Shader.Find("AscendantDao/WildFar")) { name = "Wild far" }; m.SetFloat("_Rows", rows);
+            var m = new Material(Shader.Find("AscendantDao/WildFar")) { name = "Wild far" }; m.SetFloat("_Rows", SheetRows(rows));
             m.SetTexture("_BaseMap", Sheet(sheets[0], wide, high, true, dir + "Pictures.asset")); m.SetTexture("_Normals", Sheet(sheets[1], wide, high, false, dir + "Directions.asset"));
             AssetDatabase.CreateAsset(m, dir + "Wild far.mat"); return m;
         }
@@ -160,12 +160,13 @@ namespace AscendantDao.EditorTools
 
         static Texture2D Sheet(Color[] px, int w, int h, bool colour, string path)
         {
-            const int Mips = 5; var t = new Texture2D(w, h, TextureFormat.RGBA32, Mips, !colour) { name = Path.GetFileNameWithoutExtension(path), wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 1 };
+            const int Mips = 5; var t = new Texture2D(w, SheetRows(h / PictureSide) * PictureSide, TextureFormat.RGBA32, Mips, !colour) { name = Path.GetFileNameWithoutExtension(path), wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 1 };
+            Blank(t);
             for (int m = 0; m < Mips; m++)
             {
                 // Smaller copies keep as much leaf as the large one: their cover is raised a little each time.
-                var up = new Color[px.Length]; float k = 1f + 0.14f * m; for (int i = 0; i < px.Length; i++) { up[i] = px[i]; up[i].a = Mathf.Min(1f, px[i].a * k); }
-                t.SetPixels(up, m); if (m == Mips - 1) break;
+                var up = new Color[px.Length]; float k = 1f + 0.14f * m; for (int i = 0; i < px.Length; i++) { up[i] = px[i]; up[i].a = colour ? Mathf.Min(1f, px[i].a * k) : 1f; }
+                t.SetPixels(0, 0, w, h, up, m); if (m == Mips - 1) break;
                 int w2 = w / 2, h2 = h / 2; var next = new Color[w2 * h2];
                 for (int y = 0; y < h2; y++)
                     for (int x = 0; x < w2; x++)
@@ -176,7 +177,7 @@ namespace AscendantDao.EditorTools
                 px = next; w = w2; h = h2;
             }
             t.Apply(false); if (colour) File.WriteAllBytes("../out/wild-pictures.png", t.EncodeToPNG());
-            EditorUtility.CompressTexture(t, TextureFormat.DXT5, UnityEditor.TextureCompressionQuality.Normal); t.Apply(false, true);
+            Press(t); t.Apply(false, true);
             AssetDatabase.CreateAsset(t, path); return t;
         }
 

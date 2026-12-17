@@ -36,8 +36,8 @@ Shader "AscendantDao/Qi"
                 float3 p = mid + float3(cos(turn) * far, high, sin(turn) * far), to = normalize(_WorldSpaceCameraPos - p), side = normalize(cross(float3(0, 1, 0), to)), up = cross(to, side);
                 // Drawn out a little along its way as it hurries in.
                 float3 way = float3(-sin(turn), 0, cos(turn)); float size = 0.016 + 0.016 * v.seed.y; float2 run = float2(dot(way, side), dot(way, up));
-                float2 q = c * size; q += run * dot(c, normalize(run + 1e-4)) * size * 2.4 * in_;
-                o.cs = TransformWorldToHClip(p + side * q.x + up * q.y); o.uv = float3(c, 0); o.a = smoothstep(0, 0.18, life) * smoothstep(1, 0.86, life) * saturate(distance(p, _WorldSpaceCameraPos) - 0.8);
+                float2 q = c * size; q += run * dot(c, normalize(run + 1e-4)) * size * 1.4 * in_;
+                o.cs = TransformWorldToHClip(p + side * q.x + up * q.y); o.uv = float3(c, 0); o.a = smoothstep(0, 0.18, life) * smoothstep(0.92, 0.62, life) * saturate(distance(p, _WorldSpaceCameraPos) - 0.8);
                 return o;
             }
             half4 Frag(Varyings i) : SV_Target

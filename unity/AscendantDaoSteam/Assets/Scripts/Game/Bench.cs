@@ -67,7 +67,7 @@ namespace AscendantDao.Game
         {
             float bootMs = Time.realtimeSinceStartup * 1000f;
             var bench = Route.Arg("-bench");
-            string want = bench == "marsh" ? "BlackwindBench" : bench == "testtile" ? "TestTile" : bench == "foothills" || bench == "soak" || bench == "wilds" || bench == "horizon" ? "World" : bench == "kitstreet" ? "KitStreet" : null;
+            string want = bench == "marsh" ? "BlackwindBench" : bench == "testtile" ? "TestTile" : bench == "foothills" || bench == "stream" || bench == "soak" || bench == "wilds" || bench == "horizon" ? "World" : bench == "kitstreet" ? "KitStreet" : null;
             if (want != null && SceneManager.GetActiveScene().name != want)
             {
                 var load = SceneManager.LoadSceneAsync(want);
@@ -79,13 +79,14 @@ namespace AscendantDao.Game
             if (bench == "marsh") yield return Marsh();
             else if (bench == "testtile") yield return TestTileRun();
             else if (bench == "foothills") yield return FoothillsRun();
+            else if (bench == "stream") yield return StreamRun();
             else if (bench == "soak") yield return Soak();
             else if (bench == "wilds") { yield return FindRig(); if (rig != null) yield return WildsRun(); }
             else if (bench == "horizon") { yield return FindRig(); if (rig != null) yield return HorizonRun(); }
             else if (bench == "kitstreet") yield return KitStreetRun();
             else yield return Walk();
             Write();
-            Application.Quit();
+            Application.Quit(streamFailed ? 1 : 0);
         }
 
         void Update()

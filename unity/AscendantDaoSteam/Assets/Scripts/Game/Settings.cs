@@ -48,6 +48,8 @@ namespace AscendantDao.Game
             var names = QualitySettings.names;
             for (int i = 0; i < names.Length; i++)
                 if (names[i] == (Preset == 0 ? "High" : "Lighter")) { QualitySettings.SetQualityLevel(i, true); break; }
+            // The small picture Unity draws far ground from knows nothing of a land's own colours.
+            QualitySettings.terrainQualityOverrides = TerrainQualityOverrides.BasemapDistance; QualitySettings.terrainBasemapDistance = 1200f;
             Shader.SetGlobalFloat("_WaterMirror", Preset == 0 ? 1f : 0f); // the banks are seen in the water (Water.shader)
         }
     }

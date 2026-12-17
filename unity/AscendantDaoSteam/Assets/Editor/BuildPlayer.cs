@@ -56,6 +56,7 @@ namespace AscendantDao.EditorTools
             if (!File.Exists(FoothillsBuilder.WorldScene)) FoothillsBuilder.BuildAll();
             var dir = Path.GetFullPath("../Builds/World");
             Directory.CreateDirectory(dir);
+            PlayerSettings.bakeCollisionMeshes = true; // the shapes one stands on are worked out here, not while walking
             var options = new BuildPlayerOptions
             {
                 // The kits' test street rides along when it has been built (KitStreet.Build).

@@ -62,8 +62,11 @@ namespace AscendantDao.Game
         public int Unloads { get; private set; }
         public bool Busy { get { return busy != null; } }
 
-        /// <summary>Tiles gone since what nobody uses was last let go, and how many are let gather: while nothing is seen, and on the road.</summary>
-        int gone; const int GoneUnseen = 12, GoneMost = 120;
+        /// <summary>Tiles gone since what nobody uses was last let go, and how many are let gather: while nothing is seen, behind an open page, and on the road. It holds one picture up, so on the road it is the last resort.</summary>
+        int gone; const int GoneUnseen = 12, GoneBehind = 40, GoneMost = 400;
+        float pageSince = -1f;
+        /// <summary>Whether a page lies over the world (SaveKeeper says so on every picture).</summary>
+        public bool Page { set { if (!value) pageSince = -1f; else if (pageSince < 0f) pageSince = Time.unscaledTime; } }
         AsyncOperation tidying;
         /// <summary>How often it has been let go (for the checks).</summary>
         public int Tidied { get; private set; }
@@ -71,7 +74,7 @@ namespace AscendantDao.Game
         void Tidy()
         {
             if (tidying != null) { if (!tidying.isDone) return; tidying = null; }
-            if (gone < (MapScreen.Carried ? GoneUnseen : GoneMost)) return;
+            if (gone < (MapScreen.Carried ? GoneUnseen : pageSince >= 0f && Time.unscaledTime - pageSince > 1.5f ? GoneBehind : GoneMost)) return;
             gone = 0; Tidied++; tidying = Resources.UnloadUnusedAssets();
         }
 
@@ -124,8 +127,9 @@ namespace AscendantDao.Game
                 else if (l.state == 2 && d > heartRadius + heartKeep)
                 {
                     var s = SceneManager.GetSceneByPath(l.scene); if (!s.IsValid() || !s.isLoaded) { l.state = 0; continue; }
+                    var own = new List<UnityEngine.Object>(); var land = Land.Of(l.id); if (land != null && land.wilds != null) land.wilds.Own(own);
                     l.state = 3; var mine = l; var op = SceneManager.UnloadSceneAsync(s);
-                    if (op == null) l.state = 0; else op.completed += _ => { mine.state = 0; gathered.y = -9999f; };
+                    if (op == null) l.state = 0; else op.completed += _ => { foreach (var o in own) if (o != null) Resources.UnloadAsset(o); gone += 40; mine.state = 0; gathered.y = -9999f; };
                 }
             }
         }

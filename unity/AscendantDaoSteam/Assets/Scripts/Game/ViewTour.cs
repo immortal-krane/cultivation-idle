@@ -39,6 +39,7 @@ namespace AscendantDao.Game
                 w.steerTo = null; follow.enabled = true; follow.distance = usual; lens.fieldOfView = wide;
                 var at = new Vector3(-east, w.world.CoarseHeight(-east, -north) + 3f, -north); k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = at, facing = yaw } }); yield return null;
                 float end = Time.realtimeSinceStartup + 60f; while (k.rig.Holding && Time.realtimeSinceStartup < end) yield return null;
+                w.enabled = false; w.Teleport(at, yaw); yield return null; end = Time.realtimeSinceStartup + 40f; while (!w.world.ReadyRound(at, 120f) && Time.realtimeSinceStartup < end) yield return null; yield return null;
                 RaycastHit h; if (Physics.Raycast(new Vector3(-east, at.y + 300f, -north), Vector3.down, out h, 700f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) at = h.point;
                 var ahead = Quaternion.Euler(0, yaw, 0) * Vector3.forward; w.enabled = true;
                 if (how == "eye")

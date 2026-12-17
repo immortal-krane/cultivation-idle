@@ -47,11 +47,13 @@ Shader "AscendantDao/CloudSea"
                 float wisp = SnowNoise(q * 0.13 + _Time.y * 0.03) * 0.6 + SnowNoise(q * 0.34 - _Time.y * 0.04) * 0.4, high = saturate(h / 30 + 0.55);
                 float thick = lerp(1, smoothstep(0.42, 0.78, high * 0.62 + wisp * 0.45 - i.skin * 0.07), saturate(i.skin));
                 float2 uv = GetNormalizedScreenSpaceUV(i.cs); float behind = LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams) - i.cs.w;
-                float alpha = smoothstep(0.02, 0.4, cover) * thick * saturate(behind / 11) * smoothstep(3, 22, away);
+                float3 under = _WorldSpaceCameraPos + (i.ws - _WorldSpaceCameraPos) * ((behind + i.cs.w) / i.cs.w); float deep = abs(i.ws.y - under.y); // how thick it lies over the ground there
+                float shore = saturate(deep / 9 - (1 - wisp) * 0.45);
+                float alpha = smoothstep(0.02, 0.4, cover) * thick * saturate(behind / 11) * shore * smoothstep(3, 22, away);
                 clip(alpha - 0.004);
                 Light sun = GetMainLight(); if (!front) n = -n;
                 float wrap = saturate(dot(n, sun.direction) * 0.6 + 0.4), edge = pow(1 - saturate(abs(dot(n, GetWorldSpaceNormalizeViewDir(i.ws)))), 3) * 0.25;
-                float3 c = _White.rgb * lerp(0.74, 1.06, smoothstep(0.2, 0.85, high + (wisp - 0.5) * 0.2));
+                float3 c = _White.rgb * lerp(0.46, 0.92, smoothstep(0.2, 0.9, high + (wisp - 0.5) * 0.25));
                 c *= sun.color * (wrap * 0.8 + edge) + SampleSH(n) * 0.75;
                 return half4(MixFog(c, i.fog), alpha);
             }

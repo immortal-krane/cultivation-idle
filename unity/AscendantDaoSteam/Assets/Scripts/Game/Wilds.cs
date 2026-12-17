@@ -4,7 +4,8 @@
 // Made by Editor/FoothillsWilds.cs.
 using System;
 using System.Collections.Generic;
-using System.IO;
+using System.Runtime.InteropServices;
+using Unity.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -38,9 +39,16 @@ namespace AscendantDao.Game
         public View[] views;
         public Transform focus;
 
-        struct Item { public Vector3 at; public float height, yaw; public int kind; }
-        Item[] items;
-        int[] starts;
+        /// <summary>One plant or stone, byte for byte as Editor/FoothillsWildsDraw.cs writes it.</summary>
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        struct Item { public Vector3 at; public float height, yaw; public byte kind; }
+        const int ItemBytes = 21, HeadBytes = 24;
+        /// <summary>The list and where each square's run begins, looked at where the file lies in memory: copying half a million held the game up for a tenth of a second.</summary>
+        NativeArray<Item> items;
+        NativeArray<int> starts;
+        /// <summary>The squares on a neighbour's ground, which grows its own.</summary>
+        bool[] apart;
+        int held;
         int cols, rows;
         float x0, z0, cell, maxNear, nearScale = 1f;
         Matrix4x4[][] batch;
@@ -52,7 +60,13 @@ namespace AscendantDao.Game
         int preset = -1;
         readonly List<KeyValuePair<float, int>> around = new List<KeyValuePair<float, int>>();
 
-        public int Count { get { return items == null ? 0 : items.Length; } }
+        public int Count { get { return held; } }
+
+        /// <summary>What nobody but this region uses, for letting go once it has gone (TileStreamer): its list. Never its pictures: a material goes on pointing at the memory they lay in, and its trees would wear whatever comes there next. They go with Unity's own clean-up.</summary>
+        public void Own(List<UnityEngine.Object> into)
+        {
+            if (data != null) into.Add(data);
+        }
         /// <summary>How many real models the last picture had.</summary>
         public int Drawn { get; private set; }
         /// <summary>The bench's census: how many real models of each kind the last picture had.</summary>
@@ -64,23 +78,20 @@ namespace AscendantDao.Game
         {
             preset = -1; Reach(); LeaveNeighbours();
             if (!Application.isPlaying || data == null) return;
-            using (var r = new BinaryReader(new MemoryStream(data.bytes)))
+            var raw = data.GetData<byte>();
+            cols = raw.ReinterpretLoad<int>(0); rows = raw.ReinterpretLoad<int>(4); x0 = raw.ReinterpretLoad<float>(8); z0 = raw.ReinterpretLoad<float>(12); cell = raw.ReinterpretLoad<float>(16);
+            int all = raw.ReinterpretLoad<int>(20), index = (cols * rows + 1) * 4;
+            if (UnsafeSize() != ItemBytes || raw.Length < HeadBytes + index + all * ItemBytes) { Debug.LogError("[Wilds] " + data.name + " is not written as it is read"); return; }
+            starts = raw.GetSubArray(HeadBytes, index).Reinterpret<int>(1); items = raw.GetSubArray(HeadBytes + index, all * ItemBytes).Reinterpret<Item>(1);
+            apart = new bool[cols * rows]; held = 0;
+            for (int b = 0; b < rows; b++)
             {
-                cols = r.ReadInt32(); rows = r.ReadInt32(); x0 = r.ReadSingle(); z0 = r.ReadSingle(); cell = r.ReadSingle(); items = new Item[r.ReadInt32()];
-                starts = new int[cols * rows + 1];
-                for (int i = 0; i < starts.Length; i++) starts[i] = r.ReadInt32();
-                for (int i = 0; i < items.Length; i++) items[i] = new Item { at = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()), height = r.ReadSingle(), yaw = r.ReadSingle(), kind = r.ReadByte() };
-            }
-            if (theirs.Count > 0)
-            {
-                var mine = new List<Item>(items.Length); int from = 0;
-                for (int c = 0; c < starts.Length - 1; c++)
+                int tb = Mathf.FloorToInt((z0 + (b + 0.5f) * cell) / TileSize), ta = int.MinValue; bool skip = false;
+                for (int a = 0; a < cols; a++)
                 {
-                    int to = starts[c + 1]; var t = new Vector2Int(Mathf.FloorToInt((x0 + (c % cols + 0.5f) * cell) / TileSize), Mathf.FloorToInt((z0 + (c / cols + 0.5f) * cell) / TileSize));
-                    if (!theirs.Contains(t)) for (int i = from; i < to; i++) mine.Add(items[i]);
-                    from = to; starts[c + 1] = mine.Count;
+                    int now = Mathf.FloorToInt((x0 + (a + 0.5f) * cell) / TileSize); if (now != ta) { ta = now; skip = theirs.Contains(new Vector2Int(ta, tb)); }
+                    int c = b * cols + a; apart[c] = skip; if (!skip) held += starts[c + 1] - starts[c];
                 }
-                items = mine.ToArray();
             }
             batch = new Matrix4x4[kinds.Length][]; count = new int[kinds.Length]; maxNear = 0;
             for (int k = 0; k < kinds.Length; k++) { batch[k] = new Matrix4x4[256]; maxNear = Mathf.Max(maxNear, kinds[k].near); }
@@ -90,6 +101,8 @@ namespace AscendantDao.Game
                 var g = new GameObject("Trunk"); g.transform.SetParent(transform, false); trunks[i] = g.AddComponent<CapsuleCollider>(); g.SetActive(false);
             }
         }
+
+        static int UnsafeSize() { return Unity.Collections.LowLevel.Unsafe.UnsafeUtility.SizeOf<Item>(); }
 
         const float TileSize = 256f;
         readonly HashSet<Vector2Int> theirs = new HashSet<Vector2Int>();
@@ -114,6 +127,7 @@ namespace AscendantDao.Game
         {
             if (trunks != null) foreach (var t in trunks) if (t != null) Destroy(t.gameObject);
             trunks = null; trunksAt = new Vector3(0, -9999, 0);
+            items = default; starts = default; held = 0; // the file may go from under them now
         }
 
         /// <summary>Tells the pictures where the real models begin. Out of play there are only pictures.</summary>
@@ -129,20 +143,18 @@ namespace AscendantDao.Game
             Shader.SetGlobalVector("_WildSight", new Vector4(nearScale, p == 1 ? 0.65f : 1.1f, 0, 0));
         }
 
-        /// <summary>The run of the list that covers one row of squares round a point.</summary>
+        /// <summary>The squares of one row that lie round a point, first and last.</summary>
         bool Row(int b, float x, float r, out int from, out int to)
         {
             int a0 = Mathf.Max(0, Mathf.FloorToInt((x - r - x0) / cell)), a1 = Mathf.Min(cols - 1, Mathf.FloorToInt((x + r - x0) / cell));
-            from = to = 0;
-            if (a0 > a1 || b < 0 || b >= rows) return false;
-            from = starts[b * cols + a0]; to = starts[b * cols + a1 + 1];
-            return true;
+            from = b * cols + a0; to = b * cols + a1;
+            return a0 <= a1 && b >= 0 && b < rows;
         }
 
         void LateUpdate()
         {
             Reach();
-            if (items == null || !SystemInfo.supportsInstancing) return; // nothing is drawn in a run with no graphics
+            if (!items.IsCreated || trunks == null || !SystemInfo.supportsInstancing) return; // nothing is drawn in a run with no graphics
             var cam = Camera.main;
             if (cam == null) return;
             var eye = cam.transform.position;
@@ -157,9 +169,9 @@ namespace AscendantDao.Game
             float far = maxNear * nearScale; Drawn = 0;
             for (int b = Mathf.FloorToInt((eye.z - far - z0) / cell); b <= Mathf.FloorToInt((eye.z + far - z0) / cell); b++)
             {
-                int i, end;
-                if (!Row(b, eye.x, far, out i, out end)) continue;
-                for (; i < end; i++)
+                int c, last;
+                if (!Row(b, eye.x, far, out c, out last)) continue;
+                for (; c <= last; c++) for (int i = starts[c], end = apart[c] ? i : starts[c + 1]; i < end; i++)
                 {
                     var it = items[i]; var kd = kinds[it.kind];
                     float dx = it.at.x - eye.x, dy = it.at.y - eye.y, dz = it.at.z - eye.z, near = kd.near * nearScale;
@@ -204,9 +216,9 @@ namespace AscendantDao.Game
             const float R = 14f;
             for (int b = Mathf.FloorToInt((p.z - R - z0) / cell); b <= Mathf.FloorToInt((p.z + R - z0) / cell); b++)
             {
-                int i, end;
-                if (!Row(b, p.x, R, out i, out end)) continue;
-                for (; i < end; i++)
+                int s, last;
+                if (!Row(b, p.x, R, out s, out last)) continue;
+                for (; s <= last; s++) for (int i = starts[s], end = apart[s] ? i : starts[s + 1]; i < end; i++)
                 {
                     if (kinds[items[i].kind].trunk <= 0f) continue;
                     float d = (items[i].at - p).sqrMagnitude;
