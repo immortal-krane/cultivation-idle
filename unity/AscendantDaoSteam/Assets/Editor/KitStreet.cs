@@ -21,7 +21,7 @@ namespace AscendantDao.EditorTools
     {
         public const string ScenePath = "Assets/World/Built/KitStreet/KitStreet.unity";
         const string Models = "Assets/Models/steam/kit/";
-        const string Built = "Assets/World/Built/KitStreet/";
+        internal const string Built = "Assets/World/Built/KitStreet/";
         const float Street = 7f;
 
         internal sealed class Variant { public string name, kit; public float w, d; public int wealth, storeys; public GameObject asset; /* the way in, across the front (Blender x) and the floor there */ public float doorX, floor; /* a stall's cover, and the height of its edge */ public string form; public float eave; /* a building one can go into, and its room (FoothillsRooms.cs) */ public KitSockets sockets; }
@@ -108,9 +108,10 @@ namespace AscendantDao.EditorTools
                 if (!File.Exists(to) || File.GetLastWriteTimeUtc(to) < File.GetLastWriteTimeUtc(f)) { File.Copy(f, to, true); n++; }
             }
             AssetDatabase.Refresh();
-            var ti = AssetImporter.GetAtPath(Models + "steamKitAtlas.png") as TextureImporter;
-            if (ti != null && (ti.anisoLevel != 4 || !ti.mipmapEnabled || ti.maxTextureSize != 4096))
+            foreach (var sheet in Directory.GetFiles(Models, "steamKit*.png")) // the shared sheet, and each later region's own (KitSheets.cs)
             {
+                var ti = AssetImporter.GetAtPath(Models + Path.GetFileName(sheet)) as TextureImporter;
+                if (ti == null || ti.anisoLevel == 4 && ti.mipmapEnabled && ti.maxTextureSize == 4096) continue;
                 ti.sRGBTexture = true; ti.mipmapEnabled = true; ti.anisoLevel = 4; ti.maxTextureSize = 4096;
                 ti.textureCompression = TextureImporterCompression.CompressedHQ;
                 ti.SaveAndReimport();
@@ -159,7 +160,7 @@ namespace AscendantDao.EditorTools
             m.SetFloat("_Smoothness", 0.08f);
             m.SetFloat("_Metallic", 0f);
             // The paper of every lattice window, lit from inside at evening (DayLight raises the colour from black).
-            var lit = WindowGlow();
+            var lit = WindowGlow(Models + "steamKitAtlas.png", Models + "kit.json", Built + "steamKitGlow.png");
             if (lit != null) { m.SetTexture("_EmissionMap", lit); m.SetColor("_EmissionColor", new Color(0.01f, 0.01f, 0.01f)); m.EnableKeyword("_EMISSION"); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; }
             m.enableInstancing = true;
             EditorUtility.SetDirty(m);
@@ -167,9 +168,8 @@ namespace AscendantDao.EditorTools
         }
 
         /// <summary>The atlas again at a quarter size, black but for the paper in its window and lantern pictures.</summary>
-        static Texture2D WindowGlow()
+        internal static Texture2D WindowGlow(string atlas, string list, string path)
         {
-            string atlas = Models + "steamKitAtlas.png", list = Models + "kit.json", path = Built + "steamKitGlow.png";
             if (!File.Exists(atlas) || !File.Exists(list)) return null;
             if (!File.Exists(path) || File.GetLastWriteTimeUtc(path) < File.GetLastWriteTimeUtc(atlas))
             {

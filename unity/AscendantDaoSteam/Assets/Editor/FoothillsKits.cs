@@ -435,6 +435,7 @@ namespace AscendantDao.EditorTools
             Material m;
             if (name.StartsWith("glow_")) return mmMats.TryGetValue(name, out m) ? m : GlowMaterial(name);
             if (name.StartsWith("own_")) return mmMats.TryGetValue(name, out m) ? m : OwnMaterial(name);
+            if (name.StartsWith(SheetPrefix)) return mmMats.TryGetValue(name, out m) ? m : SheetMaterial(name); // a later region's own sheet (KitSheets.cs)
             if (!name.StartsWith("mm_")) return null;
             string own; if (regional.TryGetValue(name, out own)) name = own;
             if (mmMats.TryGetValue(name, out m)) return m;

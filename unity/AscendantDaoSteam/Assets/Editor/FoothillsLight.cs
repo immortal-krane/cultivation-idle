@@ -58,7 +58,8 @@ namespace AscendantDao.EditorTools
         {
             var list = new List<DayLight.Swatch>();
             foreach (var kv in mmMats)
-                if (kv.Key.StartsWith("glow_") && kv.Value != null)
+                if (kv.Key.StartsWith(SheetPrefix) && kv.Value != null) list.Add(new DayLight.Swatch { material = kv.Value, property = "_EmissionColor", day = new Color(0.01f, 0.01f, 0.01f), evening = new Color(1.5f, 0.82f, 0.36f) });
+                else if (kv.Key.StartsWith("glow_") && kv.Value != null)
                 {
                     var c = kv.Value.GetColor("_EmissionColor");
                     list.Add(new DayLight.Swatch { material = kv.Value, property = "_EmissionColor", day = c, evening = new Color(c.r * 5.6f, c.g * 4f, c.b * 3.2f) });

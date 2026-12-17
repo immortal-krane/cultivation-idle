@@ -37,9 +37,18 @@ namespace AscendantDao.EditorTools
                 }
 
             // Far off: the shared texture's squares of those colours, each with its grain kept.
-            string src = AssetDatabase.GetAssetPath(kitMat.GetTexture("_BaseMap")), path = Out + "Kit colours.png";
+            string path = Out + "Kit colours.png"; int changed = RecolourSheet(AssetDatabase.GetAssetPath(kitMat.GetTexture("_BaseMap")), JsonValue.Parse(System.IO.File.ReadAllText("../../art/models/steam/kit/kit.json"))["materials"], path);
+            kitMat = new Material(kitMat) { name = land.title + " kit" }; kitMat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(path));
+            if (snow) { kitMat.shader = Shader.Find("AscendantDao/Snowy"); kitMat.SetFloat("_Parallax", 1f); }
+            AssetDatabase.CreateAsset(kitMat, Out + "Kit.mat");
+            report.Add("  its own colours: " + to.Count + ", on " + changed + " squares of the shared texture");
+        }
+
+        /// <summary>This region's copy of a sheet of the kits: the plan's colours changed on it, and where snow may lie in its alpha.</summary>
+        static int RecolourSheet(string src, JsonValue slots, string path)
+        {
+            bool snow = land.plan["look"] != null && land.plan["look"]["snow"] != null; var list = land.plan["colours"]; var to = new Dictionary<string, string>(); foreach (var key in list.Keys) to[key] = list[key].AsString();
             var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false); tex.LoadImage(System.IO.File.ReadAllBytes(src)); int changed = 0;
-            var slots = JsonValue.Parse(System.IO.File.ReadAllText("../../art/models/steam/kit/kit.json"))["materials"];
             foreach (var slot in slots.Keys)
                 foreach (var c in to)
                 {
@@ -61,10 +70,7 @@ namespace AscendantDao.EditorTools
             System.IO.File.WriteAllBytes(path, tex.EncodeToPNG()); Object.DestroyImmediate(tex);
             AssetDatabase.ImportAsset(path); var was = (TextureImporter)AssetImporter.GetAtPath(src); var im = (TextureImporter)AssetImporter.GetAtPath(path);
             var set = new TextureImporterSettings(); was.ReadTextureSettings(set); im.SetTextureSettings(set); im.maxTextureSize = was.maxTextureSize; im.textureCompression = was.textureCompression; im.SaveAndReimport();
-            kitMat = new Material(kitMat) { name = land.title + " kit" }; kitMat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(path));
-            if (snow) { kitMat.shader = Shader.Find("AscendantDao/Snowy"); kitMat.SetFloat("_Parallax", 1f); }
-            AssetDatabase.CreateAsset(kitMat, Out + "Kit.mat");
-            report.Add("  its own colours: " + to.Count + ", on " + changed + " squares of the shared texture");
+            return changed;
         }
 
         static bool Reddish(string hex) { Color c; ColorUtility.TryParseHtmlString("#" + hex, out c); return c.r > c.g * 1.7f; }
