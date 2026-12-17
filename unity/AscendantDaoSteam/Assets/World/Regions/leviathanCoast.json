@@ -1,6 +1,6 @@
 {
   "land": "leviathanCoast",
-  "town": {"name": "Tidewatch Harbour", "at": [9867.9, 320.5], "reach": 170, "arrive": [9927.8, 273.7], "facing": 128},
+  "town": {"name": "Tidewatch Harbour", "at": [9867.9, 320.5], "reach": 170, "arrive": [9928, 267], "facing": 108},
   "about": "Leviathan Coast (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): black cliffs and black sand, a deep blue sea that breaks white on stacks of basalt, and on the beach the bones of something that came out of it. Tidewatch lies round a sheltered basin with a gate across its mouth.",
   "edgeKeep": 96,
   "afoot": 1,
@@ -16,6 +16,7 @@
     "near": 0.95,
     "far": 1.0,
     "patches": [
+      {"at": [10736, 850], "half": [60, 95], "grass": "45423f", "earth": "3b393d", "rock": "4b4c52", "blades": 0.0, "thin": 0.3, "why": "black sand under the leviathan's bones"},
       {"at": [9330, 1100], "half": [230, 330], "grass": "b59a4e", "earth": "97794b", "rock": "7a7066", "blades": 0.6, "thin": 0.06, "why": "the last of Kunlun's gold plateau, over the falls"},
       {"at": [10150, 1480], "half": [520, 260], "grass": "79a34b", "earth": "84704f", "rock": "66645f", "blades": 0.95, "thin": 0.02, "mix": [{"kind": "roundLeaf", "share": 3, "height": [7, 11]}, {"kind": "blossom", "share": 2.2, "height": [5, 8]}, {"kind": "greenPine", "share": 1.6, "height": [8, 12]}, {"kind": "plumBlossom", "share": 1.2, "height": [5, 7]}], "why": "the farms behind the north shore"}
     ]
