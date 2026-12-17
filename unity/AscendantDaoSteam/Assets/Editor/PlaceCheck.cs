@@ -46,7 +46,7 @@ namespace AscendantDao.EditorTools
             float y = float.MinValue; // from above, but not from a roof: the lowest floor with room to stand on it
             var hits = Physics.RaycastAll(new Vector3(way[0].x, 400f, way[0].y), Vector3.down, 500f, ~0, QueryTriggerInteraction.Ignore);
             System.Array.Sort(hits, (a, b) => a.point.y.CompareTo(b.point.y));
-            foreach (var h in hits) if (VillageCheck.Solid(h.collider) || h.collider is TerrainCollider) { if (y > float.MinValue && h.point.y > y + 1.9f) break; y = h.point.y; }
+            foreach (var h in hits) if (VillageCheck.Solid(h.collider) || h.collider is TerrainCollider) { if (y > -0.3f && h.point.y > y + 1.9f) break; y = h.point.y; } // under the sea's level it is a bed, not a floor
             if (!float.IsNaN(ended)) y = ended;
             var go = new GameObject("walker"); go.transform.position = new Vector3(way[0].x, y + 0.1f, way[0].y);
             var body = go.AddComponent<CharacterController>(); body.height = 1.8f; body.radius = 0.35f; body.center = Vector3.up * 0.9f; body.skinWidth = 0.04f; body.slopeLimit = 40f; body.stepOffset = 0.3f;

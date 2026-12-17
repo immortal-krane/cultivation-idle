@@ -118,8 +118,9 @@ namespace AscendantDao.EditorTools
         static bool further;      // the later looks: closer past things, over bridges and stairs, and along the roads between places
         static float furthest = 220f;
 
-        static int WayCell(Vector2 p) { return (Mathf.RoundToInt(p.y * perMetre) + 4000) * 8000 + Mathf.RoundToInt(p.x * perMetre) + 4000; }
-        static Vector2 WayAt(int c) { return new Vector2(c % 8000 - 4000, c / 8000 - 4000) / perMetre; }
+        const int WaySide = 32000, WayOff = 4000; // counted from the region's own corner: the world is wider than one grid
+        static int WayCell(Vector2 p) { return (Mathf.RoundToInt((p.y - Z0) * perMetre) + WayOff) * WaySide + Mathf.RoundToInt((p.x - X0) * perMetre) + WayOff; }
+        static Vector2 WayAt(int c) { return new Vector2(c % WaySide - WayOff, c / WaySide - WayOff) / perMetre + new Vector2(X0, Z0); }
 
         /// <summary>The height of a bridge's deck or of one of the sect's stairs at `p`, clear of its rails; NaN where there is neither.</summary>
         static float SpanY(Vector2 p)

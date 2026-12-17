@@ -116,9 +116,9 @@ namespace AscendantDao.EditorTools
                 stand("teaAwning", 25f, 7.6f, toSouth);
                 stand("teaTable", 20.2f, 5.6f, 12f); stand("teaTable", 23.4f, 4.75f, -8f); stand("teaTable", 29.6f, 5.5f, 24f); stand("teaTable", 31.2f, 8.2f, 5f);
                 stand("herbTrays", 18.5f, -6.9f, toNorth + 8f); stand("goodsMat", 29f, -6.2f, toNorth - 6f); stand("goodsBaskets", 23.3f, -7.4f, 30f);
-                stand("goodsCartMelons", 38.5f, -6.4f, 78f);
+                if (!wheel) stand("goodsCartMelons", 38.5f, -6.4f, 78f); // there people go round just here
                 stand("noticeBoard", -15.5f, 5.6f, toSouth - 10f); stand("goodsCartSacks", -24f, -6.3f, 102f); stand("goodsJars", -27f, -7.3f, 15f);
-                stand("goodsStove", -31f, 6.6f, toSouth + 14f); stand("teaTable", -33.6f, 5.6f, 30f); stand("teaTable", -28.2f, 7.4f, 4f); stand("goodsRackWarm", -40f, -6.8f, toNorth - 4f);
+                stand("goodsStove", -31f, 6.6f, toSouth + 14f); stand("teaTable", -33.6f, 5.6f, 30f); stand("teaTable", -28.2f, 7.4f, 4f); if (!wheel) stand("goodsRackWarm", -40f, -6.8f, toNorth - 4f);
             }
 
             // Baskets, crates, jars and barrels by the front corner of some stalls, where the buyer is not.

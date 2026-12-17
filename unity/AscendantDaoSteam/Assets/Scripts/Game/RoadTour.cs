@@ -31,7 +31,7 @@ namespace AscendantDao.Game
             for (int way = 0; way < 2; way++)
             {
                 if (way == 1) pts.Reverse();
-                var first = pts[0]; first.y = world.CoarseHeight(first.x, first.z); k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = first, facing = Quaternion.LookRotation(pts[1] - pts[0]).eulerAngles.y } }); yield return null;
+                var first = pts[0]; first.y = world.CoarseHeight(first.x, first.z); k.rig.ReturnNear(first, Quaternion.LookRotation(pts[1] - pts[0]).eulerAngles.y); yield return null;
                 float end = Time.realtimeSinceStartup + 90f; while ((k.rig.Holding || Land.Now == null) && Time.realtimeSinceStartup < end) yield return null;
                 yield return new WaitForSeconds(3f); w.enabled = true; w.steerRun = true;
                 string land = null; float run = 0, held = 0, slow = 0, began = Time.realtimeSinceStartup; int stuck = 0; var frames = new List<float>(); var last = w.transform.position;
@@ -51,7 +51,7 @@ namespace AscendantDao.Game
                     }
                     var q = w.transform.position; if (new Vector2(q.x - pts[i].x, q.z - pts[i].z).magnitude < 2.5f) continue;
                     stuck++; said.Add("FAIL stuck at " + N(-q.x) + " E, " + N(-q.z) + " N, " + N(q.y) + " m, " + N(new Vector2(q.x - pts[i].x, q.z - pts[i].z).magnitude) + " m from where it was going");
-                    var on = pts[i]; on.y = world.CoarseHeight(on.x, on.z); k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = on } }); yield return null; while (k.rig.Holding) yield return null; w.enabled = true; last = w.transform.position;
+                    var on = pts[i]; on.y = world.CoarseHeight(on.x, on.z); k.rig.ReturnNear(on, 0); yield return null; while (k.rig.Holding) yield return null; w.enabled = true; last = w.transform.position;
                 }
                 w.steerTo = null; frames.Sort(); float seconds = Time.realtimeSinceStartup - began;
                 said.Add((stuck == 0 && held < 0.5f ? "PASS " : "FAIL ") + (way == 0 ? "there" : "back") + ": " + N(run) + " m in " + N(seconds) + " s, stuck " + stuck + " times, waited " + N(held) + " s for the ground; pictures: middle " + N(frames[frames.Count / 2] * 1000f) + " ms, 99 in 100 under "

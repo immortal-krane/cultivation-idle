@@ -240,7 +240,7 @@ namespace AscendantDao.EditorTools
             }
             for (int k = 0; k < 24; k++)
             {
-                float at = k * 15f + 4f; var p = U(heart + Bearing(at) * (k % 2 == 0 ? 53.5f : 23.5f)); if (Blocked(p, 1.2f) || System.Array.Exists(cityGates, g => Vector2.Angle(g - heart, Bearing(at)) < 12f)) continue;
+                float at = k * 15f + 4f; var p = U(heart + Bearing(at) * (k % 2 == 0 ? 53.5f : 23.5f)); if (Blocked(p, 1.2f) || k % 2 == 1 && (Vector2.Angle(Bearing(at), Bearing(90)) < 20f || Vector2.Angle(Bearing(at), Bearing(270)) < 20f) || System.Array.Exists(cityGates, g => Vector2.Angle(g - heart, Bearing(at)) < 12f)) continue; // the tea tables are there
                 Dress(big[k % big.Length], p, Hat(p.x, p.y), at * 1.7f); things++;
             }
             report.Add("    market: " + shade + " awnings over the walk between the stalls, " + things + " carts, racks and stoves");

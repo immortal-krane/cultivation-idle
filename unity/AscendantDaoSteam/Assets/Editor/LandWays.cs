@@ -133,7 +133,7 @@ namespace AscendantDao.EditorTools
             foreach (var r in roads)
             {
                 if (r.kind != "trail") continue; int cut = 0;
-                while (cut < r.pts.Count - 6 && cut < 12 && feet.Exists(f => f.cat != "wall" && InFoot(f, r.pts[cut], 1.2f))) cut++;
+                for (int i = 0; i < r.pts.Count - 6 && i < 22; i++) if (feet.Exists(f => f.cat != "wall" && InFoot(f, r.pts[i], 1.2f))) cut = i + 1;
                 if (cut == 0) continue; r.pts.RemoveRange(0, cut); if (r.prof != null && r.prof.Length > cut) { var left = new float[r.prof.Length - cut]; System.Array.Copy(r.prof, cut, left, 0, left.Length); r.prof = left; }
                 report.Add("    " + r.name + " sets off " + cut * 2 + " m on, clear of a house");
             }

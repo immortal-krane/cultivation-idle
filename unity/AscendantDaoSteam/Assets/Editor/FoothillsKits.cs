@@ -570,6 +570,7 @@ namespace AscendantDao.EditorTools
         {
             const int across = 5;
             var verts = new List<Vector3>(); var uvs = new List<Vector2>(); var tris = new List<int>();
+            var mid = pts[pts.Count / 2]; float nx = Mathf.Round(mid.x / size), nz = Mathf.Round(mid.y / size); // whole slabs from the middle of the world, so pieces still meet: the packed build keeps few bits of a large number, and far out the slabs tore
             for (int i = 0; i < pts.Count; i++)
             {
                 var dir = (pts[Mathf.Min(i + 1, pts.Count - 1)] - pts[Mathf.Max(i - 1, 0)]).normalized;
@@ -578,7 +579,7 @@ namespace AscendantDao.EditorTools
                 {
                     var q = pts[i] + side * hw * (2f * k / (across - 1) - 1f);
                     verts.Add(new Vector3(q.x, Hat(q.x, q.y) + lift, q.y));
-                    uvs.Add(new Vector2(q.x / size, q.y / size));
+                    uvs.Add(new Vector2(q.x / size - nx, q.y / size - nz));
                 }
                 if (i == 0) continue;
                 int b0 = (i - 1) * across, b1 = i * across;

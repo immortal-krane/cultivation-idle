@@ -33,6 +33,13 @@ namespace AscendantDao.Game
         // People are on layer 2: somebody standing there is no reason to send the cultivator elsewhere.
         const int Ground = FollowCamera.Solid & ~(1 << 2);
 
+        /// <summary>As Return, for somewhere whose height is only roughly known (the checks).</summary>
+        public void ReturnNear(Vector3 at, float facing)
+        {
+            var to = new List<Footing>(); for (int k = 0; k <= 14; k++) to.Add(new Footing { at = at + Vector3.up * ((k % 2 == 0 ? 1 : -1) * ((k + 1) / 2) * 1.8f), facing = facing });
+            Return(to);
+        }
+
         /// <summary>
         /// Stand at the first of these that can be stood on; if the world has changed and none can, where
         /// the scene starts. Held until the ground there and all round it is in.
@@ -77,6 +84,11 @@ namespace AscendantDao.Game
             if (beast != null) beast.SetActive(false);
             Vector3 floor;
             bool good = Stand(f.at, out floor);
+            for (int k = 0; k < 16 && !good; k++)
+            {
+                var beside = f.at + Quaternion.Euler(0, f.facing + k * 45f, 0) * Vector3.back * (k < 8 ? 1.2f : 2.4f);
+                good = !Physics.Linecast(f.at + Vector3.up * 1.1f, beside + Vector3.up * 1.1f, Ground, QueryTriggerInteraction.Ignore) && Stand(beside, out floor);
+            }
             if (good && beast != null)
             {
                 Vector3 side;
