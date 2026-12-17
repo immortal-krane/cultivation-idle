@@ -8,7 +8,7 @@
     "grass": "8aa074",
     "earth": "605c4e",
     "rock": "8f9690",
-    "water": "2f8f88",
+    "water": "3ab0b8",
     "blades": 0.85,
     "haze": "b7d0cd",
     "hazeBy": 0.5,
@@ -38,7 +38,7 @@
   ],
   "water": {"bank": 9, "lip": 1.6, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8},
   "rivers": {"keepOut": 0.5},
-  "marsh": {
+  "marsh": {"still": true, 
     "areas": [
       {"at": [-2500, -5250], "half": [1500, 680], "wet": 0.62, "broad": 105},
       {"at": [-1250, -5450], "half": [900, 560], "wet": 0.55, "broad": 95},
