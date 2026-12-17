@@ -170,6 +170,7 @@ namespace AscendantDao.EditorTools
             DigHollows(); // LandClouds.cs
             Dunes(); // LandPatches.cs
             Marsh(); // LandMarsh.cs
+            Cliffs(); // LandCliffs.cs
             Mounds();
             Water(fh["water"], keep, fh);
 
@@ -834,11 +835,19 @@ namespace AscendantDao.EditorTools
             var verts = new List<Vector3>(); var tris = new List<int>();
             var index = new int[N * N];
             for (int k = 0; k < index.Length; k++) index[k] = -1;
-            System.Func<int, int, float> L = (p, q) => waterAt[(gz0 + q * C) * FW + gx0 + p * C];
+            // Where the bank stands over the water, the water goes on under it to the next point: the ground itself draws its edge.
+            System.Func<int, int, float> L = (p, q) =>
+            {
+                int gx = gx0 + p * C, gz = gz0 + q * C; float own = waterAt[gz * FW + gx]; if (!float.IsNaN(own)) return own; float near = float.NaN;
+                for (int z = Mathf.Max(0, gz - 1); z <= Mathf.Min(FH - 1, gz + 1); z++) for (int x = Mathf.Max(0, gx - 1); x <= Mathf.Min(FW - 1, gx + 1); x++) { float y = waterAt[z * FW + x]; if (!float.IsNaN(y) && (float.IsNaN(near) || y < near)) near = y; }
+                return field[gz * FW + gx] >= near - 0.02f ? near : float.NaN;
+            };
             for (int q = 0; q < N - 1; q++)
                 for (int p = 0; p < N - 1; p++)
                 {
-                    if (float.IsNaN(L(p, q)) || float.IsNaN(L(p + 1, q)) || float.IsNaN(L(p, q + 1)) || float.IsNaN(L(p + 1, q + 1)) || !takes(L(p, q)) || Molten((gz0 + q * C) * FW + gx0 + p * C) != molten) continue;
+                    if (float.IsNaN(L(p, q)) || float.IsNaN(L(p + 1, q)) || float.IsNaN(L(p, q + 1)) || float.IsNaN(L(p + 1, q + 1))) continue;
+                    int wet = -1; for (int v = 0; v < 4 && wet < 0; v++) { int at0 = (gz0 + (q + v / 2) * C) * FW + gx0 + (p + v % 2) * C; if (!float.IsNaN(waterAt[at0])) wet = at0; }
+                    if (wet < 0 || !takes(waterAt[wet]) || Molten(wet) != molten) continue;
                     int[] c = new int[4];
                     int[,] at = { { p, q }, { p + 1, q }, { p, q + 1 }, { p + 1, q + 1 } };
                     for (int v = 0; v < 4; v++)
@@ -852,7 +861,7 @@ namespace AscendantDao.EditorTools
             if (tris.Count == 0) return null;
             var mesh = new Mesh { name = what + " T" + a + "_" + b, indexFormat = IndexFormat.UInt32 };
             mesh.SetVertices(verts); mesh.SetTriangles(tris, 0);
-            if (look == waterMat) { var ways = new List<Vector2>(verts.Count); foreach (var v in verts) ways.Add(Stream(Mathf.RoundToInt(v.x - X0), Mathf.RoundToInt(v.z - Z0))); mesh.SetUVs(0, ways); }
+            if (look == waterMat) { var ways = new List<Vector2>(verts.Count); bool marsh = land.plan["marsh"] != null && land.plan["marsh"]["still"] != null; /* still water is marked for Water.shader */ foreach (var v in verts) ways.Add(marsh && v.y < 0.12f ? new Vector2(0.0005f, 0) : Stream(Mathf.RoundToInt(v.x - X0), Mathf.RoundToInt(v.z - Z0))); mesh.SetUVs(0, ways); }
             mesh.RecalculateNormals();
             float up = 0; foreach (var nrm in mesh.normals) up += nrm.y;
             if (up < 0) { tris.Reverse(); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); }

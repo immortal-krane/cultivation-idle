@@ -121,7 +121,7 @@ namespace AscendantDao.EditorTools
             dress.RemoveAll(d =>
             {
                 var p = new Vector2(d.at.x, d.at.z); float half = Mathf.Min(d.v.w, d.v.d) * 0.5f * d.scale; if (d.v.name.StartsWith("node_") || half > 2f || InCity(p)) return false;
-                if (!ways.Exists(w => Vector2.Distance(p, w[0]) > 3.5f && Vector2.Distance(p, w[w.Length - 1]) > 3.5f && OnLine(w, p, half + 0.45f))) return false;
+                if (!ways.Exists(w => Vector2.Distance(p, w[0]) > 3.5f && Vector2.Distance(p, w[w.Length - 1]) > 3.5f && OnLine(w, p, Mathf.Max(half + 0.45f, Mathf.Min(1.1f, Mathf.Max(d.v.w, d.v.d) * 0.5f * d.scale) + 0.4f)))) return false;
                 int n; gone.TryGetValue(d.v.name, out n); gone[d.v.name] = n + 1; return true;
             });
             var said = ""; foreach (var kv in gone) said += " " + kv.Key + " " + kv.Value; report.Add("    things taken out of the ways:" + (said.Length == 0 ? " none" : said));
@@ -133,7 +133,7 @@ namespace AscendantDao.EditorTools
             foreach (var r in roads)
             {
                 if (r.kind != "trail") continue; int cut = 0;
-                for (int i = 0; i < r.pts.Count - 6 && i < 22; i++) if (feet.Exists(f => f.cat != "wall" && InFoot(f, r.pts[i], 1.2f))) cut = i + 1;
+                for (int i = 0; i < r.pts.Count - 6 && i < 22; i++) if (feet.Exists(f => f.cat != "wall" && InFoot(f, r.pts[i], 1.9f)) || gateways.Exists(g => Vector2.Distance(new Vector2(g.at.x, g.at.z), r.pts[i]) < 8.5f)) cut = i + 1;
                 if (cut == 0) continue; r.pts.RemoveRange(0, cut); if (r.prof != null && r.prof.Length > cut) { var left = new float[r.prof.Length - cut]; System.Array.Copy(r.prof, cut, left, 0, left.Length); r.prof = left; }
                 report.Add("    " + r.name + " sets off " + cut * 2 + " m on, clear of a house");
             }
