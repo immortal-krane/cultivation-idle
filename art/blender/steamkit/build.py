@@ -249,6 +249,16 @@ for o in near_objs if SET else []:
         share[m] = max(share.get(m, 0), v / sum(cover.values()))
 slots = atlas.allocate(atlas.areas([o for _, spec, objs, _, _ in built if spec['name'] not in GUESTS for o in objs.values()]), small_sheet=bool(SET),
                        far={m for o in all_objs for m in o.data.materials if material_target(m.name)} if SET else (), share={m: share.get(m, 0) for o in all_objs for m in o.data.materials})
+# Today's sheet stays as it was laid out last for as long as it has every colour asked for: a land that is not built again would
+# otherwise wear the old places on the new sheet. `--relay` lays it out afresh.
+if not SET and '--relay' not in sys.argv and os.path.exists(os.path.join(OUT, 'kit.json')):
+    with open(os.path.join(OUT, 'kit.json')) as f:
+        last = json.load(f)['materials']
+    if {m.name for m in slots} <= set(last):
+        here = {m.name: m for m in slots}
+        moved = [n for n, m in here.items() if list(slots[m]) != last[n]]
+        slots = {here[n]: tuple(v) for n, v in last.items() if n in here}
+        print('SHEET kept as it was;', len(moved), 'colours would have moved,', len(last) - len(slots), 'no longer used')
 # A guest's colour that is not on the sheet takes the square of the same colour under another name.
 stand_in = {}
 for m in {m for _, spec, objs, _, _ in built if spec['name'] in GUESTS for o in objs.values() for m in o.data.materials} - set(slots):

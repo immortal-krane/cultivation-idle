@@ -4095,9 +4095,9 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 2912,
-    "LOD1": 382,
-    "LOD2": 322
+    "LOD0": 7580,
+    "LOD1": 1816,
+    "LOD2": 616
    },
    "sockets": {
     "doors": [],
@@ -4112,13 +4112,19 @@
     "deck": 8.6
    },
    "materials": {
-    "glow_b8402e": 80,
-    "mm_avenuePaving": 20,
-    "mm_darkTimber": 243,
+    "glow_b8402e": 400,
+    "mm_avenuePaving": 35,
+    "mm_canopyFabric_56231c": 96,
+    "mm_canopyFabric_8f3a2e": 48,
+    "mm_darkTimber": 347,
     "mm_darkTimber_96673a": 6,
-    "mm_stoneFoundation": 442
+    "mm_redLacquer": 240,
+    "mm_stoneFoundation": 56,
+    "mm_stoneFoundation_716d65": 645,
+    "mm_stoneFoundation_97938a": 578,
+    "mm_stoneFoundation_a6a196": 272
    },
-   "bytes": 292156
+   "bytes": 731228
   },
   {
    "name": "postLanternRed",
@@ -5290,121 +5296,16 @@
    "bytes": 270744
   },
   {
-   "name": "bridge_frostpeak_azure",
+   "name": "bridge_willowmere_azure",
    "kit": "land",
-   "w": 30.497,
-   "d": 6,
+   "w": 55.581,
+   "d": 9,
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 6782,
-    "LOD1": 2014,
-    "LOD2": 666
-   },
-   "sockets": {
-    "doors": [],
-    "storeys": [
-     0
-    ],
-    "bays": [
-     1,
-     1
-    ],
-    "roofTop": 2.725,
-    "form": "bridge",
-    "eave": 0.338
-   },
-   "materials": {
-    "glow_c2442f": 160,
-    "mm_avenuePaving": 15,
-    "mm_darkTimber": 68,
-    "mm_stoneFoundation_716d65": 22,
-    "mm_stoneFoundation_97938a": 460,
-    "mm_stoneFoundation_a6a196": 704
-   },
-   "bytes": 567312
-  },
-  {
-   "name": "bridge_frostpeak_redDust",
-   "kit": "land",
-   "w": 30.768,
-   "d": 6,
-   "storeys": 1,
-   "wealth": 2,
-   "triangles": {
-    "LOD0": 6782,
-    "LOD1": 2014,
-    "LOD2": 666
-   },
-   "sockets": {
-    "doors": [],
-    "storeys": [
-     0
-    ],
-    "bays": [
-     1,
-     1
-    ],
-    "roofTop": 2.738,
-    "form": "bridge",
-    "eave": 0.257
-   },
-   "materials": {
-    "glow_c2442f": 160,
-    "mm_avenuePaving": 15,
-    "mm_darkTimber": 68,
-    "mm_stoneFoundation_716d65": 22,
-    "mm_stoneFoundation_97938a": 460,
-    "mm_stoneFoundation_a6a196": 704
-   },
-   "bytes": 567348
-  },
-  {
-   "name": "bridge_frostpeak_cloudpiercer",
-   "kit": "land",
-   "w": 31.829,
-   "d": 6,
-   "storeys": 1,
-   "wealth": 2,
-   "triangles": {
-    "LOD0": 7228,
-    "LOD1": 2088,
-    "LOD2": 722
-   },
-   "sockets": {
-    "doors": [],
-    "storeys": [
-     0
-    ],
-    "bays": [
-     1,
-     1
-    ],
-    "roofTop": 2.791,
-    "form": "bridge",
-    "eave": -0.584
-   },
-   "materials": {
-    "glow_c2442f": 160,
-    "mm_avenuePaving": 16,
-    "mm_darkTimber": 68,
-    "mm_stoneFoundation_716d65": 26,
-    "mm_stoneFoundation_97938a": 500,
-    "mm_stoneFoundation_a6a196": 800
-   },
-   "bytes": 607760
-  },
-  {
-   "name": "bridge_frostpeak_river",
-   "kit": "land",
-   "w": 42.068,
-   "d": 3.5,
-   "storeys": 1,
-   "wealth": 2,
-   "triangles": {
-    "LOD0": 9158,
-    "LOD1": 2526,
-    "LOD2": 962
+    "LOD0": 11400,
+    "LOD1": 3052,
+    "LOD2": 1254
    },
    "sockets": {
     "doors": [],
@@ -5417,58 +5318,163 @@
     ],
     "roofTop": 2.8,
     "form": "bridge",
-    "eave": 0.843
+    "eave": -0.166
    },
    "materials": {
     "glow_c2442f": 160,
-    "mm_avenuePaving": 21,
-    "mm_darkTimber": 68,
-    "mm_stoneFoundation_716d65": 38,
-    "mm_stoneFoundation_97938a": 668,
-    "mm_stoneFoundation_a6a196": 1058
-   },
-   "bytes": 767516
-  },
-  {
-   "name": "bridge_frostpeak_river2",
-   "kit": "land",
-   "w": 38.772,
-   "d": 3.5,
-   "storeys": 1,
-   "wealth": 2,
-   "triangles": {
-    "LOD0": 9442,
-    "LOD1": 2514,
-    "LOD2": 986
-   },
-   "sockets": {
-    "doors": [],
-    "storeys": [
-     0
-    ],
-    "bays": [
-     1,
-     1
-    ],
-    "roofTop": 2.8,
-    "form": "bridge",
-    "eave": 0.878
-   },
-   "materials": {
-    "glow_c2442f": 160,
-    "mm_avenuePaving": 19,
+    "mm_avenuePaving": 28,
     "mm_darkTimber": 68,
     "mm_stoneFoundation_716d65": 50,
-    "mm_stoneFoundation_97938a": 704,
-    "mm_stoneFoundation_a6a196": 1166
+    "mm_stoneFoundation_97938a": 860,
+    "mm_stoneFoundation_a6a196": 1358
    },
-   "bytes": 796380
+   "bytes": 954140
   },
   {
-   "name": "bridge_frostpeak_river3",
+   "name": "bridge_willowmere_blackwindTown",
    "kit": "land",
-   "w": 12,
-   "d": 3.5,
+   "w": 25.646,
+   "d": 5,
+   "storeys": 1,
+   "wealth": 2,
+   "triangles": {
+    "LOD0": 5918,
+    "LOD1": 1822,
+    "LOD2": 582
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.482,
+    "form": "bridge",
+    "eave": -0.25
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_avenuePaving": 13,
+    "mm_darkTimber": 68,
+    "mm_stoneFoundation_716d65": 22,
+    "mm_stoneFoundation_97938a": 388,
+    "mm_stoneFoundation_a6a196": 610
+   },
+   "bytes": 500588
+  },
+  {
+   "name": "bridge_willowmere_blackwindFoothills",
+   "kit": "land",
+   "w": 28.189,
+   "d": 5,
+   "storeys": 1,
+   "wealth": 2,
+   "triangles": {
+    "LOD0": 6212,
+    "LOD1": 1892,
+    "LOD2": 616
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.609,
+    "form": "bridge",
+    "eave": 0.0
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_avenuePaving": 14,
+    "mm_darkTimber": 68,
+    "mm_stoneFoundation_716d65": 22,
+    "mm_stoneFoundation_97938a": 412,
+    "mm_stoneFoundation_a6a196": 644
+   },
+   "bytes": 524136
+  },
+  {
+   "name": "bridge_willowmere_lakeRoad",
+   "kit": "land",
+   "w": 21.504,
+   "d": 5,
+   "storeys": 1,
+   "wealth": 2,
+   "triangles": {
+    "LOD0": 5314,
+    "LOD1": 1666,
+    "LOD2": 498
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.275,
+    "form": "bridge",
+    "eave": -0.25
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_avenuePaving": 11,
+    "mm_darkTimber": 68,
+    "mm_stoneFoundation_716d65": 18,
+    "mm_stoneFoundation_97938a": 336,
+    "mm_stoneFoundation_a6a196": 542
+   },
+   "bytes": 450800
+  },
+  {
+   "name": "bridge_willowmere_paddyRoad",
+   "kit": "land",
+   "w": 24.134,
+   "d": 5,
+   "storeys": 1,
+   "wealth": 2,
+   "triangles": {
+    "LOD0": 5624,
+    "LOD1": 1752,
+    "LOD2": 548
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.407,
+    "form": "bridge",
+    "eave": 0.0
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_avenuePaving": 12,
+    "mm_darkTimber": 68,
+    "mm_stoneFoundation_716d65": 22,
+    "mm_stoneFoundation_97938a": 364,
+    "mm_stoneFoundation_a6a196": 576
+   },
+   "bytes": 477164
+  },
+  {
+   "name": "bridge_willowmere_millRoad",
+   "kit": "land",
+   "w": 11.63,
+   "d": 5,
    "storeys": 1,
    "wealth": 2,
    "triangles": {
@@ -5485,7 +5491,7 @@
      1,
      1
     ],
-    "roofTop": 1.8,
+    "roofTop": 1.781,
     "form": "bridge",
     "eave": 0.0
    },
@@ -5497,19 +5503,19 @@
     "mm_stoneFoundation_97938a": 196,
     "mm_stoneFoundation_a6a196": 310
    },
-   "bytes": 313320
+   "bytes": 313804
   },
   {
-   "name": "bridge_frostpeak_river4",
+   "name": "bridge_willowmere_millRoad2",
    "kit": "land",
-   "w": 38.821,
-   "d": 3.5,
+   "w": 33.702,
+   "d": 5,
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 8142,
-    "LOD1": 2330,
-    "LOD2": 856
+    "LOD0": 7538,
+    "LOD1": 2174,
+    "LOD2": 772
    },
    "sockets": {
     "doors": [],
@@ -5522,17 +5528,192 @@
     ],
     "roofTop": 2.8,
     "form": "bridge",
-    "eave": 0.44
+    "eave": 0.0
    },
    "materials": {
     "glow_c2442f": 160,
-    "mm_avenuePaving": 19,
+    "mm_avenuePaving": 17,
+    "mm_darkTimber": 68,
+    "mm_stoneFoundation_716d65": 30,
+    "mm_stoneFoundation_97938a": 528,
+    "mm_stoneFoundation_a6a196": 834
+   },
+   "bytes": 633700
+  },
+  {
+   "name": "bridge_willowmere_cityTown0",
+   "kit": "land",
+   "w": 19.999,
+   "d": 8,
+   "storeys": 1,
+   "wealth": 2,
+   "triangles": {
+    "LOD0": 5296,
+    "LOD1": 1648,
+    "LOD2": 480
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.2,
+    "form": "bridge",
+    "eave": 0.25
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_avenuePaving": 10,
+    "mm_darkTimber": 68,
+    "mm_stoneFoundation_716d65": 18,
+    "mm_stoneFoundation_97938a": 336,
+    "mm_stoneFoundation_a6a196": 534
+   },
+   "bytes": 447164
+  },
+  {
+   "name": "bridge_willowmere_willowmereTownTrail",
+   "kit": "land",
+   "w": 24.615,
+   "d": 2.6,
+   "storeys": 1,
+   "wealth": 2,
+   "triangles": {
+    "LOD0": 3464,
+    "LOD1": 1484,
+    "LOD2": 868
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.431,
+    "form": "bridge",
+    "eave": -0.601
+   },
+   "materials": {
+    "mm_darkTimber": 326,
+    "mm_darkTimber_7d6145": 432,
+    "mm_redLacquer": 784,
+    "mm_stoneFoundation_716d65": 7,
+    "mm_stoneFoundation_97938a": 27,
+    "mm_stoneFoundation_a6a196": 20
+   },
+   "bytes": 426128
+  },
+  {
+   "name": "bridge_soulValley_willowmere",
+   "kit": "land",
+   "w": 40.127,
+   "d": 5,
+   "storeys": 1,
+   "wealth": 2,
+   "triangles": {
+    "LOD0": 8436,
+    "LOD1": 2400,
+    "LOD2": 890
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": 0.06
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_avenuePaving": 20,
     "mm_darkTimber": 68,
     "mm_stoneFoundation_716d65": 34,
-    "mm_stoneFoundation_97938a": 580,
-    "mm_stoneFoundation_a6a196": 902
+    "mm_stoneFoundation_97938a": 604,
+    "mm_stoneFoundation_a6a196": 936
    },
-   "bytes": 683696
+   "bytes": 707276
+  },
+  {
+   "name": "bridge_soulValley_azure",
+   "kit": "land",
+   "w": 69.93,
+   "d": 5,
+   "storeys": 1,
+   "wealth": 2,
+   "triangles": {
+    "LOD0": 11906,
+    "LOD1": 3286,
+    "LOD2": 1308
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": 0.429
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_avenuePaving": 35,
+    "mm_darkTimber": 68,
+    "mm_stoneFoundation_716d65": 14,
+    "mm_stoneFoundation_97938a": 872,
+    "mm_stoneFoundation_a6a196": 1292
+   },
+   "bytes": 979320
+  },
+  {
+   "name": "bridge_soulValley_frostpeak",
+   "kit": "land",
+   "w": 64.232,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 2,
+   "triangles": {
+    "LOD0": 11300,
+    "LOD1": 3128,
+    "LOD2": 1222
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": 10.622
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_avenuePaving": 32,
+    "mm_darkTimber": 68,
+    "mm_stoneFoundation_716d65": 14,
+    "mm_stoneFoundation_97938a": 824,
+    "mm_stoneFoundation_a6a196": 1216
+   },
+   "bytes": 928932
   },
   {
    "name": "bridge_willowmere",
@@ -5567,7 +5748,7 @@
     "mm_stoneFoundation_97938a": 908,
     "mm_stoneFoundation_a6a196": 1426
    },
-   "bytes": 1000944
+   "bytes": 1000988
   },
   {
    "name": "bridge_blackwind",
@@ -5994,7 +6175,7 @@
     "mm_stoneFoundation_97938a": 88,
     "mm_stoneFoundation_a6a196": 86
    },
-   "bytes": 1351008
+   "bytes": 1351032
   },
   {
    "name": "bridge_cityNS4b",
@@ -6169,16 +6350,121 @@
    "bytes": 201456
   },
   {
-   "name": "bridge_willowmere_azure",
+   "name": "bridge_frostpeak_azure",
    "kit": "land",
-   "w": 55.581,
-   "d": 9,
+   "w": 30.497,
+   "d": 6,
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 11400,
-    "LOD1": 3052,
-    "LOD2": 1254
+    "LOD0": 6782,
+    "LOD1": 2014,
+    "LOD2": 666
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.725,
+    "form": "bridge",
+    "eave": 0.338
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_avenuePaving": 15,
+    "mm_darkTimber": 68,
+    "mm_stoneFoundation_716d65": 22,
+    "mm_stoneFoundation_97938a": 460,
+    "mm_stoneFoundation_a6a196": 704
+   },
+   "bytes": 567312
+  },
+  {
+   "name": "bridge_frostpeak_redDust",
+   "kit": "land",
+   "w": 30.768,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 2,
+   "triangles": {
+    "LOD0": 6782,
+    "LOD1": 2014,
+    "LOD2": 666
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.738,
+    "form": "bridge",
+    "eave": 0.257
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_avenuePaving": 15,
+    "mm_darkTimber": 68,
+    "mm_stoneFoundation_716d65": 22,
+    "mm_stoneFoundation_97938a": 460,
+    "mm_stoneFoundation_a6a196": 704
+   },
+   "bytes": 567348
+  },
+  {
+   "name": "bridge_frostpeak_cloudpiercer",
+   "kit": "land",
+   "w": 31.829,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 2,
+   "triangles": {
+    "LOD0": 7228,
+    "LOD1": 2088,
+    "LOD2": 722
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.791,
+    "form": "bridge",
+    "eave": -0.584
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_avenuePaving": 16,
+    "mm_darkTimber": 68,
+    "mm_stoneFoundation_716d65": 26,
+    "mm_stoneFoundation_97938a": 500,
+    "mm_stoneFoundation_a6a196": 800
+   },
+   "bytes": 607760
+  },
+  {
+   "name": "bridge_frostpeak_river",
+   "kit": "land",
+   "w": 42.068,
+   "d": 3.5,
+   "storeys": 1,
+   "wealth": 2,
+   "triangles": {
+    "LOD0": 9158,
+    "LOD1": 2526,
+    "LOD2": 962
    },
    "sockets": {
     "doors": [],
@@ -6191,163 +6477,58 @@
     ],
     "roofTop": 2.8,
     "form": "bridge",
-    "eave": -0.166
+    "eave": 0.843
    },
    "materials": {
     "glow_c2442f": 160,
-    "mm_avenuePaving": 28,
+    "mm_avenuePaving": 21,
+    "mm_darkTimber": 68,
+    "mm_stoneFoundation_716d65": 38,
+    "mm_stoneFoundation_97938a": 668,
+    "mm_stoneFoundation_a6a196": 1058
+   },
+   "bytes": 767516
+  },
+  {
+   "name": "bridge_frostpeak_river2",
+   "kit": "land",
+   "w": 38.772,
+   "d": 3.5,
+   "storeys": 1,
+   "wealth": 2,
+   "triangles": {
+    "LOD0": 9442,
+    "LOD1": 2514,
+    "LOD2": 986
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": 0.878
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_avenuePaving": 19,
     "mm_darkTimber": 68,
     "mm_stoneFoundation_716d65": 50,
-    "mm_stoneFoundation_97938a": 860,
-    "mm_stoneFoundation_a6a196": 1358
+    "mm_stoneFoundation_97938a": 704,
+    "mm_stoneFoundation_a6a196": 1166
    },
-   "bytes": 954168
+   "bytes": 796380
   },
   {
-   "name": "bridge_willowmere_blackwindTown",
+   "name": "bridge_frostpeak_river3",
    "kit": "land",
-   "w": 25.646,
-   "d": 5,
-   "storeys": 1,
-   "wealth": 2,
-   "triangles": {
-    "LOD0": 5918,
-    "LOD1": 1822,
-    "LOD2": 582
-   },
-   "sockets": {
-    "doors": [],
-    "storeys": [
-     0
-    ],
-    "bays": [
-     1,
-     1
-    ],
-    "roofTop": 2.482,
-    "form": "bridge",
-    "eave": -0.25
-   },
-   "materials": {
-    "glow_c2442f": 160,
-    "mm_avenuePaving": 13,
-    "mm_darkTimber": 68,
-    "mm_stoneFoundation_716d65": 22,
-    "mm_stoneFoundation_97938a": 388,
-    "mm_stoneFoundation_a6a196": 610
-   },
-   "bytes": 500588
-  },
-  {
-   "name": "bridge_willowmere_blackwindFoothills",
-   "kit": "land",
-   "w": 28.189,
-   "d": 5,
-   "storeys": 1,
-   "wealth": 2,
-   "triangles": {
-    "LOD0": 6212,
-    "LOD1": 1892,
-    "LOD2": 616
-   },
-   "sockets": {
-    "doors": [],
-    "storeys": [
-     0
-    ],
-    "bays": [
-     1,
-     1
-    ],
-    "roofTop": 2.609,
-    "form": "bridge",
-    "eave": 0.0
-   },
-   "materials": {
-    "glow_c2442f": 160,
-    "mm_avenuePaving": 14,
-    "mm_darkTimber": 68,
-    "mm_stoneFoundation_716d65": 22,
-    "mm_stoneFoundation_97938a": 412,
-    "mm_stoneFoundation_a6a196": 644
-   },
-   "bytes": 524136
-  },
-  {
-   "name": "bridge_willowmere_lakeRoad",
-   "kit": "land",
-   "w": 21.504,
-   "d": 5,
-   "storeys": 1,
-   "wealth": 2,
-   "triangles": {
-    "LOD0": 5314,
-    "LOD1": 1666,
-    "LOD2": 498
-   },
-   "sockets": {
-    "doors": [],
-    "storeys": [
-     0
-    ],
-    "bays": [
-     1,
-     1
-    ],
-    "roofTop": 2.275,
-    "form": "bridge",
-    "eave": -0.25
-   },
-   "materials": {
-    "glow_c2442f": 160,
-    "mm_avenuePaving": 11,
-    "mm_darkTimber": 68,
-    "mm_stoneFoundation_716d65": 18,
-    "mm_stoneFoundation_97938a": 336,
-    "mm_stoneFoundation_a6a196": 542
-   },
-   "bytes": 450800
-  },
-  {
-   "name": "bridge_willowmere_paddyRoad",
-   "kit": "land",
-   "w": 24.134,
-   "d": 5,
-   "storeys": 1,
-   "wealth": 2,
-   "triangles": {
-    "LOD0": 5624,
-    "LOD1": 1752,
-    "LOD2": 548
-   },
-   "sockets": {
-    "doors": [],
-    "storeys": [
-     0
-    ],
-    "bays": [
-     1,
-     1
-    ],
-    "roofTop": 2.407,
-    "form": "bridge",
-    "eave": 0.0
-   },
-   "materials": {
-    "glow_c2442f": 160,
-    "mm_avenuePaving": 12,
-    "mm_darkTimber": 68,
-    "mm_stoneFoundation_716d65": 22,
-    "mm_stoneFoundation_97938a": 364,
-    "mm_stoneFoundation_a6a196": 576
-   },
-   "bytes": 477164
-  },
-  {
-   "name": "bridge_willowmere_millRoad",
-   "kit": "land",
-   "w": 11.63,
-   "d": 5,
+   "w": 12,
+   "d": 3.5,
    "storeys": 1,
    "wealth": 2,
    "triangles": {
@@ -6364,7 +6545,7 @@
      1,
      1
     ],
-    "roofTop": 1.781,
+    "roofTop": 1.8,
     "form": "bridge",
     "eave": 0.0
    },
@@ -6376,19 +6557,19 @@
     "mm_stoneFoundation_97938a": 196,
     "mm_stoneFoundation_a6a196": 310
    },
-   "bytes": 313804
+   "bytes": 313320
   },
   {
-   "name": "bridge_willowmere_millRoad2",
+   "name": "bridge_frostpeak_river4",
    "kit": "land",
-   "w": 33.702,
-   "d": 5,
+   "w": 38.821,
+   "d": 3.5,
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 7538,
-    "LOD1": 2174,
-    "LOD2": 772
+    "LOD0": 8142,
+    "LOD1": 2330,
+    "LOD2": 856
    },
    "sockets": {
     "doors": [],
@@ -6401,192 +6582,17 @@
     ],
     "roofTop": 2.8,
     "form": "bridge",
-    "eave": 0.0
+    "eave": 0.44
    },
    "materials": {
     "glow_c2442f": 160,
-    "mm_avenuePaving": 17,
-    "mm_darkTimber": 68,
-    "mm_stoneFoundation_716d65": 30,
-    "mm_stoneFoundation_97938a": 528,
-    "mm_stoneFoundation_a6a196": 834
-   },
-   "bytes": 633700
-  },
-  {
-   "name": "bridge_willowmere_cityTown0",
-   "kit": "land",
-   "w": 19.999,
-   "d": 8,
-   "storeys": 1,
-   "wealth": 2,
-   "triangles": {
-    "LOD0": 5296,
-    "LOD1": 1648,
-    "LOD2": 480
-   },
-   "sockets": {
-    "doors": [],
-    "storeys": [
-     0
-    ],
-    "bays": [
-     1,
-     1
-    ],
-    "roofTop": 2.2,
-    "form": "bridge",
-    "eave": 0.25
-   },
-   "materials": {
-    "glow_c2442f": 160,
-    "mm_avenuePaving": 10,
-    "mm_darkTimber": 68,
-    "mm_stoneFoundation_716d65": 18,
-    "mm_stoneFoundation_97938a": 336,
-    "mm_stoneFoundation_a6a196": 534
-   },
-   "bytes": 447164
-  },
-  {
-   "name": "bridge_willowmere_willowmereTownTrail",
-   "kit": "land",
-   "w": 24.615,
-   "d": 2.6,
-   "storeys": 1,
-   "wealth": 2,
-   "triangles": {
-    "LOD0": 3464,
-    "LOD1": 1484,
-    "LOD2": 868
-   },
-   "sockets": {
-    "doors": [],
-    "storeys": [
-     0
-    ],
-    "bays": [
-     1,
-     1
-    ],
-    "roofTop": 2.431,
-    "form": "bridge",
-    "eave": -0.601
-   },
-   "materials": {
-    "mm_darkTimber": 326,
-    "mm_darkTimber_7d6145": 432,
-    "mm_redLacquer": 784,
-    "mm_stoneFoundation_716d65": 7,
-    "mm_stoneFoundation_97938a": 27,
-    "mm_stoneFoundation_a6a196": 20
-   },
-   "bytes": 426128
-  },
-  {
-   "name": "bridge_soulValley_willowmere",
-   "kit": "land",
-   "w": 40.127,
-   "d": 5,
-   "storeys": 1,
-   "wealth": 2,
-   "triangles": {
-    "LOD0": 8436,
-    "LOD1": 2400,
-    "LOD2": 890
-   },
-   "sockets": {
-    "doors": [],
-    "storeys": [
-     0
-    ],
-    "bays": [
-     1,
-     1
-    ],
-    "roofTop": 2.8,
-    "form": "bridge",
-    "eave": 0.06
-   },
-   "materials": {
-    "glow_c2442f": 160,
-    "mm_avenuePaving": 20,
+    "mm_avenuePaving": 19,
     "mm_darkTimber": 68,
     "mm_stoneFoundation_716d65": 34,
-    "mm_stoneFoundation_97938a": 604,
-    "mm_stoneFoundation_a6a196": 936
+    "mm_stoneFoundation_97938a": 580,
+    "mm_stoneFoundation_a6a196": 902
    },
-   "bytes": 707276
-  },
-  {
-   "name": "bridge_soulValley_azure",
-   "kit": "land",
-   "w": 69.93,
-   "d": 5,
-   "storeys": 1,
-   "wealth": 2,
-   "triangles": {
-    "LOD0": 11906,
-    "LOD1": 3286,
-    "LOD2": 1308
-   },
-   "sockets": {
-    "doors": [],
-    "storeys": [
-     0
-    ],
-    "bays": [
-     1,
-     1
-    ],
-    "roofTop": 2.8,
-    "form": "bridge",
-    "eave": 0.429
-   },
-   "materials": {
-    "glow_c2442f": 160,
-    "mm_avenuePaving": 35,
-    "mm_darkTimber": 68,
-    "mm_stoneFoundation_716d65": 14,
-    "mm_stoneFoundation_97938a": 872,
-    "mm_stoneFoundation_a6a196": 1292
-   },
-   "bytes": 979360
-  },
-  {
-   "name": "bridge_soulValley_frostpeak",
-   "kit": "land",
-   "w": 64.232,
-   "d": 6,
-   "storeys": 1,
-   "wealth": 2,
-   "triangles": {
-    "LOD0": 11300,
-    "LOD1": 3128,
-    "LOD2": 1222
-   },
-   "sockets": {
-    "doors": [],
-    "storeys": [
-     0
-    ],
-    "bays": [
-     1,
-     1
-    ],
-    "roofTop": 2.8,
-    "form": "bridge",
-    "eave": 10.622
-   },
-   "materials": {
-    "glow_c2442f": 160,
-    "mm_avenuePaving": 32,
-    "mm_darkTimber": 68,
-    "mm_stoneFoundation_716d65": 14,
-    "mm_stoneFoundation_97938a": 824,
-    "mm_stoneFoundation_a6a196": 1216
-   },
-   "bytes": 928932
+   "bytes": 683696
   },
   {
    "name": "sectHall",
@@ -51073,7 +51079,7 @@
     "mm_canopyFabric_d8c79c": 30,
     "mm_darkTimber": 90
    },
-   "bytes": 661916,
+   "bytes": 668312,
    "sheet": "steamKit_coast"
   },
   {
@@ -51127,7 +51133,7 @@
     "roofTop": 4.2
    },
    "materials": {},
-   "bytes": 233520,
+   "bytes": 238896,
    "sheet": "steamKit_coast"
   },
   {
@@ -51449,7 +51455,7 @@
    "materials": {
     "mm_darkTimber_86694a": 6
    },
-   "bytes": 90380,
+   "bytes": 89900,
    "sheet": "steamKit_coast"
   },
   {
@@ -51593,6 +51599,183 @@
    "sheet": "steamKit_coast"
   },
   {
+   "name": "bridge_leviathanCoast_cloudpiercer",
+   "kit": "land",
+   "w": 32.761,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 5368,
+    "LOD1": 2164,
+    "LOD2": 1116
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": 0.036
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 454,
+    "mm_darkTimber_7d6145": 576,
+    "mm_redLacquer": 1088,
+    "mm_stoneFoundation_716d65": 7,
+    "mm_stoneFoundation_97938a": 27,
+    "mm_stoneFoundation_a6a196": 20
+   },
+   "bytes": 619744,
+   "sheet": "steamKit_coast"
+  },
+  {
+   "name": "bridge_leviathanCoast_saltgrassTrail",
+   "kit": "land",
+   "w": 13.981,
+   "d": 2.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1888,
+    "LOD1": 792,
+    "LOD2": 452
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.899,
+    "form": "bridge",
+    "eave": 0.0
+   },
+   "materials": {
+    "mm_darkTimber": 110,
+    "mm_darkTimber_7d6145": 246,
+    "mm_redLacquer": 480,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 235668,
+   "sheet": "steamKit_coast"
+  },
+  {
+   "name": "bridge_leviathanCoast_saltgrassTrail2",
+   "kit": "land",
+   "w": 15.711,
+   "d": 2.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1948,
+    "LOD1": 792,
+    "LOD2": 452
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.986,
+    "form": "bridge",
+    "eave": 0.0
+   },
+   "materials": {
+    "mm_darkTimber": 110,
+    "mm_darkTimber_7d6145": 276,
+    "mm_redLacquer": 480,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 239972,
+   "sheet": "steamKit_coast"
+  },
+  {
+   "name": "bridge_leviathanCoast_saltgrassTrail3",
+   "kit": "land",
+   "w": 15.573,
+   "d": 2.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1948,
+    "LOD1": 792,
+    "LOD2": 452
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.979,
+    "form": "bridge",
+    "eave": 0.0
+   },
+   "materials": {
+    "mm_darkTimber": 110,
+    "mm_darkTimber_7d6145": 276,
+    "mm_redLacquer": 480,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 239852,
+   "sheet": "steamKit_coast"
+  },
+  {
+   "name": "bridge_leviathanCoast_saltgrassTrail4",
+   "kit": "land",
+   "w": 11.709,
+   "d": 2.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1588,
+    "LOD1": 672,
+    "LOD2": 380
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.785,
+    "form": "bridge",
+    "eave": 0.0
+   },
+   "materials": {
+    "mm_darkTimber": 90,
+    "mm_darkTimber_7d6145": 204,
+    "mm_redLacquer": 404,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 200472,
+   "sheet": "steamKit_coast"
+  },
+  {
    "name": "furnacePalace",
    "kit": "land",
    "w": 46.0,
@@ -51627,7 +51810,7 @@
     "mm_stoneFoundation_4c474a": 8,
     "mm_stoneFoundation_7d4034": 1180
    },
-   "bytes": 2525380,
+   "bytes": 2525252,
    "sheet": "steamKit_ember"
   },
   {
@@ -51991,6 +52174,117 @@
    "sheet": "steamKit_ember"
   },
   {
+   "name": "bridge_emberWastes_redDust",
+   "kit": "land",
+   "w": 58.594,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 9492,
+    "LOD1": 4048,
+    "LOD2": 2252
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": 5.149
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 1102,
+    "mm_darkTimber_7d6145": 1032,
+    "mm_redLacquer": 1848,
+    "mm_stoneFoundation_716d65": 28,
+    "mm_stoneFoundation_97938a": 48,
+    "mm_stoneFoundation_a6a196": 44
+   },
+   "bytes": 1125124,
+   "sheet": "steamKit_ember"
+  },
+  {
+   "name": "bridge_emberWastes_kunlun",
+   "kit": "land",
+   "w": 60.32,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 9728,
+    "LOD1": 4120,
+    "LOD2": 2284
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": 5.904
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 1102,
+    "mm_darkTimber_7d6145": 1062,
+    "mm_redLacquer": 1924,
+    "mm_stoneFoundation_716d65": 28,
+    "mm_stoneFoundation_97938a": 48,
+    "mm_stoneFoundation_a6a196": 44
+   },
+   "bytes": 1150284,
+   "sheet": "steamKit_ember"
+  },
+  {
+   "name": "bridge_emberWastes_mirage",
+   "kit": "land",
+   "w": 57.023,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 9040,
+    "LOD1": 3756,
+    "LOD2": 2060
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": -3.518
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 926,
+    "mm_darkTimber_7d6145": 1008,
+    "mm_redLacquer": 1848,
+    "mm_stoneFoundation_716d65": 21,
+    "mm_stoneFoundation_97938a": 41,
+    "mm_stoneFoundation_a6a196": 36
+   },
+   "bytes": 1061320,
+   "sheet": "steamKit_ember"
+  },
+  {
    "name": "reedmoorPavilion",
    "kit": "land",
    "w": 26.0,
@@ -52024,7 +52318,7 @@
     "mm_plaster": 15,
     "mm_roofTiles_363b40": 2220
    },
-   "bytes": 2078956,
+   "bytes": 2078700,
    "sheet": "steamKit_mire"
   },
   {
@@ -52318,7 +52612,7 @@
     "roofTop": 12.5
    },
    "materials": {},
-   "bytes": 557320,
+   "bytes": 563784,
    "sheet": "steamKit_mire"
   },
   {
@@ -52345,7 +52639,7 @@
     "roofTop": 13.75
    },
    "materials": {},
-   "bytes": 270820,
+   "bytes": 273092,
    "sheet": "steamKit_mire"
   },
   {
@@ -52372,7 +52666,7 @@
     "roofTop": 9.9
    },
    "materials": {},
-   "bytes": 260148,
+   "bytes": 265172,
    "sheet": "steamKit_mire"
   },
   {
@@ -52614,6 +52908,662 @@
     "mm_darkTimber_74614c": 102
    },
    "bytes": 30480,
+   "sheet": "steamKit_mire"
+  },
+  {
+   "name": "bridge_blackwindMarsh_willowmere",
+   "kit": "land",
+   "w": 34.71,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 5480,
+    "LOD1": 2212,
+    "LOD2": 1156
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": -0.001
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 474,
+    "mm_darkTimber_7d6145": 612,
+    "mm_redLacquer": 1088,
+    "mm_stoneFoundation_716d65": 7,
+    "mm_stoneFoundation_97938a": 27,
+    "mm_stoneFoundation_a6a196": 20
+   },
+   "bytes": 633112,
+   "sheet": "steamKit_mire"
+  },
+  {
+   "name": "bridge_blackwindMarsh_willowmere2",
+   "kit": "land",
+   "w": 15.821,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2752,
+    "LOD1": 1040,
+    "LOD2": 452
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.991,
+    "form": "bridge",
+    "eave": 0.0
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 178,
+    "mm_darkTimber_7d6145": 282,
+    "mm_redLacquer": 480,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 304740,
+   "sheet": "steamKit_mire"
+  },
+  {
+   "name": "bridge_blackwindMarsh_willowmere3",
+   "kit": "land",
+   "w": 15.586,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2740,
+    "LOD1": 1040,
+    "LOD2": 452
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.979,
+    "form": "bridge",
+    "eave": 0.0
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 178,
+    "mm_darkTimber_7d6145": 276,
+    "mm_redLacquer": 480,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 303804,
+   "sheet": "steamKit_mire"
+  },
+  {
+   "name": "bridge_blackwindMarsh_willowmere4",
+   "kit": "land",
+   "w": 15.142,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2728,
+    "LOD1": 1040,
+    "LOD2": 452
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.957,
+    "form": "bridge",
+    "eave": 0.0
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 178,
+    "mm_darkTimber_7d6145": 270,
+    "mm_redLacquer": 480,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 302980,
+   "sheet": "steamKit_mire"
+  },
+  {
+   "name": "bridge_blackwindMarsh_redDustCut",
+   "kit": "land",
+   "w": 30,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 4880,
+    "LOD1": 1972,
+    "LOD2": 1012
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.7,
+    "form": "bridge",
+    "eave": 0.25
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 434,
+    "mm_darkTimber_7d6145": 528,
+    "mm_redLacquer": 936,
+    "mm_stoneFoundation_716d65": 7,
+    "mm_stoneFoundation_97938a": 27,
+    "mm_stoneFoundation_a6a196": 20
+   },
+   "bytes": 562544,
+   "sheet": "steamKit_mire"
+  },
+  {
+   "name": "bridge_blackwindMarsh_redDustCut2",
+   "kit": "land",
+   "w": 36,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 5704,
+    "LOD1": 2284,
+    "LOD2": 1188
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": -0.5
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 474,
+    "mm_darkTimber_7d6145": 636,
+    "mm_redLacquer": 1164,
+    "mm_stoneFoundation_716d65": 7,
+    "mm_stoneFoundation_97938a": 27,
+    "mm_stoneFoundation_a6a196": 20
+   },
+   "bytes": 657452,
+   "sheet": "steamKit_mire"
+  },
+  {
+   "name": "bridge_blackwindMarsh_redDust",
+   "kit": "land",
+   "w": 15.577,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2740,
+    "LOD1": 1040,
+    "LOD2": 452
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.979,
+    "form": "bridge",
+    "eave": 0.75
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 178,
+    "mm_darkTimber_7d6145": 276,
+    "mm_redLacquer": 480,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 303844,
+   "sheet": "steamKit_mire"
+  },
+  {
+   "name": "bridge_blackwindMarsh_redDust2",
+   "kit": "land",
+   "w": 13.527,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2668,
+    "LOD1": 1040,
+    "LOD2": 452
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.876,
+    "form": "bridge",
+    "eave": 0.25
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 178,
+    "mm_darkTimber_7d6145": 240,
+    "mm_redLacquer": 480,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 298756,
+   "sheet": "steamKit_mire"
+  },
+  {
+   "name": "bridge_blackwindMarsh_redDust3",
+   "kit": "land",
+   "w": 11.879,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2392,
+    "LOD1": 920,
+    "LOD2": 380
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.794,
+    "form": "bridge",
+    "eave": 0.0
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 158,
+    "mm_darkTimber_7d6145": 210,
+    "mm_redLacquer": 404,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 265284,
+   "sheet": "steamKit_mire"
+  },
+  {
+   "name": "bridge_blackwindMarsh_redDust4",
+   "kit": "land",
+   "w": 11.993,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2392,
+    "LOD1": 920,
+    "LOD2": 380
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.8,
+    "form": "bridge",
+    "eave": 0.0
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 158,
+    "mm_darkTimber_7d6145": 210,
+    "mm_redLacquer": 404,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 265284,
+   "sheet": "steamKit_mire"
+  },
+  {
+   "name": "bridge_blackwindMarsh_redDust5",
+   "kit": "land",
+   "w": 38.126,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 6356,
+    "LOD1": 2648,
+    "LOD2": 1412
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": -0.5
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 650,
+    "mm_darkTimber_7d6145": 672,
+    "mm_redLacquer": 1240,
+    "mm_stoneFoundation_716d65": 14,
+    "mm_stoneFoundation_97938a": 34,
+    "mm_stoneFoundation_a6a196": 28
+   },
+   "bytes": 743856,
+   "sheet": "steamKit_mire"
+  },
+  {
+   "name": "bridge_blackwindMarsh_redDust6",
+   "kit": "land",
+   "w": 36.014,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 5704,
+    "LOD1": 2284,
+    "LOD2": 1188
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": 0.0
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 474,
+    "mm_darkTimber_7d6145": 636,
+    "mm_redLacquer": 1164,
+    "mm_stoneFoundation_716d65": 7,
+    "mm_stoneFoundation_97938a": 27,
+    "mm_stoneFoundation_a6a196": 20
+   },
+   "bytes": 657516,
+   "sheet": "steamKit_mire"
+  },
+  {
+   "name": "bridge_blackwindMarsh_battlefield",
+   "kit": "land",
+   "w": 13.993,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2680,
+    "LOD1": 1040,
+    "LOD2": 452
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.9,
+    "form": "bridge",
+    "eave": 0.0
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 178,
+    "mm_darkTimber_7d6145": 246,
+    "mm_redLacquer": 480,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 299604,
+   "sheet": "steamKit_mire"
+  },
+  {
+   "name": "bridge_blackwindMarsh_battlefield2",
+   "kit": "land",
+   "w": 37.664,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 6344,
+    "LOD1": 2648,
+    "LOD2": 1412
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": 0.0
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 650,
+    "mm_darkTimber_7d6145": 666,
+    "mm_redLacquer": 1240,
+    "mm_stoneFoundation_716d65": 14,
+    "mm_stoneFoundation_97938a": 34,
+    "mm_stoneFoundation_a6a196": 28
+   },
+   "bytes": 743064,
+   "sheet": "steamKit_mire"
+  },
+  {
+   "name": "bridge_blackwindMarsh_battlefield3",
+   "kit": "land",
+   "w": 49.27,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 7940,
+    "LOD1": 3324,
+    "LOD2": 1812
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": 0.25
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 866,
+    "mm_darkTimber_7d6145": 870,
+    "mm_redLacquer": 1544,
+    "mm_stoneFoundation_716d65": 21,
+    "mm_stoneFoundation_97938a": 41,
+    "mm_stoneFoundation_a6a196": 36
+   },
+   "bytes": 932728,
+   "sheet": "steamKit_mire"
+  },
+  {
+   "name": "bridge_blackwindMarsh_fens",
+   "kit": "land",
+   "w": 47.363,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 7868,
+    "LOD1": 3324,
+    "LOD2": 1812
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": -0.75
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 866,
+    "mm_darkTimber_7d6145": 834,
+    "mm_redLacquer": 1544,
+    "mm_stoneFoundation_716d65": 21,
+    "mm_stoneFoundation_97938a": 41,
+    "mm_stoneFoundation_a6a196": 36
+   },
+   "bytes": 927648,
+   "sheet": "steamKit_mire"
+  },
+  {
+   "name": "bridge_blackwindMarsh_fens2",
+   "kit": "land",
+   "w": 61.534,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 9992,
+    "LOD1": 4240,
+    "LOD2": 2356
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": 0.0
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 1122,
+    "mm_darkTimber_7d6145": 1086,
+    "mm_redLacquer": 2000,
+    "mm_stoneFoundation_716d65": 28,
+    "mm_stoneFoundation_97938a": 48,
+    "mm_stoneFoundation_a6a196": 44
+   },
+   "bytes": 1182788,
+   "sheet": "steamKit_mire"
+  },
+  {
+   "name": "bridge_blackwindMarsh_reedmoorTrail",
+   "kit": "land",
+   "w": 13.645,
+   "d": 2.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1876,
+    "LOD1": 792,
+    "LOD2": 452
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.882,
+    "form": "bridge",
+    "eave": 0.0
+   },
+   "materials": {
+    "mm_darkTimber": 110,
+    "mm_darkTimber_7d6145": 240,
+    "mm_redLacquer": 480,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 234824,
    "sheet": "steamKit_mire"
   },
   {
@@ -53117,6 +54067,154 @@
    "sheet": "steamKit_fallen"
   },
   {
+   "name": "bridge_fallenBattlefield_redDust",
+   "kit": "land",
+   "w": 32.957,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 5380,
+    "LOD1": 2164,
+    "LOD2": 1116
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": -0.148
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 454,
+    "mm_darkTimber_7d6145": 582,
+    "mm_redLacquer": 1088,
+    "mm_stoneFoundation_716d65": 7,
+    "mm_stoneFoundation_97938a": 27,
+    "mm_stoneFoundation_a6a196": 20
+   },
+   "bytes": 620612,
+   "sheet": "steamKit_fallen"
+  },
+  {
+   "name": "bridge_fallenBattlefield_jungle",
+   "kit": "land",
+   "w": 58.981,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 9504,
+    "LOD1": 4048,
+    "LOD2": 2252
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": 0.334
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 1102,
+    "mm_darkTimber_7d6145": 1038,
+    "mm_redLacquer": 1848,
+    "mm_stoneFoundation_716d65": 28,
+    "mm_stoneFoundation_97938a": 48,
+    "mm_stoneFoundation_a6a196": 44
+   },
+   "bytes": 1125956,
+   "sheet": "steamKit_fallen"
+  },
+  {
+   "name": "bridge_fallenBattlefield_mirage",
+   "kit": "land",
+   "w": 55.137,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 8752,
+    "LOD1": 3636,
+    "LOD2": 1988
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": -1.208
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 906,
+    "mm_darkTimber_7d6145": 972,
+    "mm_redLacquer": 1772,
+    "mm_stoneFoundation_716d65": 21,
+    "mm_stoneFoundation_97938a": 41,
+    "mm_stoneFoundation_a6a196": 36
+   },
+   "bytes": 1026872,
+   "sheet": "steamKit_fallen"
+  },
+  {
+   "name": "bridge_fallenBattlefield_mirage2",
+   "kit": "land",
+   "w": 67.579,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 10640,
+    "LOD1": 4480,
+    "LOD2": 2500
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": 4.248
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 1162,
+    "mm_darkTimber_7d6145": 1194,
+    "mm_redLacquer": 2152,
+    "mm_stoneFoundation_716d65": 28,
+    "mm_stoneFoundation_97938a": 48,
+    "mm_stoneFoundation_a6a196": 44
+   },
+   "bytes": 1256760,
+   "sheet": "steamKit_fallen"
+  },
+  {
    "name": "karstA",
    "kit": "land",
    "w": 14.0,
@@ -53140,7 +54238,7 @@
     "roofTop": 24.0
    },
    "materials": {},
-   "bytes": 402288,
+   "bytes": 404080,
    "sheet": "steamKit_isles"
   },
   {
@@ -53167,7 +54265,7 @@
     "roofTop": 19.0
    },
    "materials": {},
-   "bytes": 1031800,
+   "bytes": 1036600,
    "sheet": "steamKit_isles"
   },
   {
@@ -53194,7 +54292,7 @@
     "roofTop": 10.0
    },
    "materials": {},
-   "bytes": 611708,
+   "bytes": 614716,
    "sheet": "steamKit_isles"
   },
   {
@@ -53221,7 +54319,7 @@
     "roofTop": 15
    },
    "materials": {},
-   "bytes": 914028,
+   "bytes": 919084,
    "sheet": "steamKit_isles"
   },
   {
@@ -53248,7 +54346,7 @@
     "roofTop": 0.1
    },
    "materials": {},
-   "bytes": 223848,
+   "bytes": 223336,
    "sheet": "steamKit_isles"
   },
   {
@@ -53275,7 +54373,7 @@
     "roofTop": 0.1
    },
    "materials": {},
-   "bytes": 224088,
+   "bytes": 223896,
    "sheet": "steamKit_isles"
   },
   {
@@ -53403,7 +54501,7 @@
     "mm_stoneFoundation_cbc8be": 4,
     "mm_stoneFoundation_dedbd1": 266
    },
-   "bytes": 957364,
+   "bytes": 957268,
    "sheet": "steamKit_isles"
   },
   {
@@ -53435,7 +54533,7 @@
     "mm_stoneFoundation_cbc8be": 5,
     "mm_stoneFoundation_dedbd1": 84
    },
-   "bytes": 262500,
+   "bytes": 262436,
    "sheet": "steamKit_isles"
   },
   {
@@ -53626,7 +54724,7 @@
     "roofTop": 11
    },
    "materials": {},
-   "bytes": 313376,
+   "bytes": 314656,
    "sheet": "steamKit_isles"
   },
   {
@@ -53655,7 +54753,185 @@
    "materials": {
     "mm_darkTimber_5c4c3d": 24
    },
-   "bytes": 320660,
+   "bytes": 320276,
+   "sheet": "steamKit_isles"
+  },
+  {
+   "name": "bridge_thousandIsles_west",
+   "kit": "land",
+   "w": 11.938,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2392,
+    "LOD1": 920,
+    "LOD2": 380
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.797,
+    "form": "bridge",
+    "eave": -0.25
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 158,
+    "mm_darkTimber_7d6145": 210,
+    "mm_redLacquer": 404,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 265244,
+   "sheet": "steamKit_isles"
+  },
+  {
+   "name": "bridge_thousandIsles_west2",
+   "kit": "land",
+   "w": 19.472,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 3280,
+    "LOD1": 1248,
+    "LOD2": 572
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.174,
+    "form": "bridge",
+    "eave": 0.0
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 198,
+    "mm_darkTimber_7d6145": 342,
+    "mm_redLacquer": 632,
+    "mm_stoneFoundation_97938a": 20,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 366320,
+   "sheet": "steamKit_isles"
+  },
+  {
+   "name": "bridge_thousandIsles_west3",
+   "kit": "land",
+   "w": 11.948,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2392,
+    "LOD1": 920,
+    "LOD2": 380
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.797,
+    "form": "bridge",
+    "eave": 0.5
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 158,
+    "mm_darkTimber_7d6145": 210,
+    "mm_redLacquer": 404,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 265244,
+   "sheet": "steamKit_isles"
+  },
+  {
+   "name": "bridge_thousandIsles_west4",
+   "kit": "land",
+   "w": 30.056,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 4880,
+    "LOD1": 1972,
+    "LOD2": 1012
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.703,
+    "form": "bridge",
+    "eave": -0.75
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 434,
+    "mm_darkTimber_7d6145": 528,
+    "mm_redLacquer": 936,
+    "mm_stoneFoundation_716d65": 7,
+    "mm_stoneFoundation_97938a": 27,
+    "mm_stoneFoundation_a6a196": 20
+   },
+   "bytes": 562696,
+   "sheet": "steamKit_isles"
+  },
+  {
+   "name": "thousandIslesStair_palaceStair_0",
+   "kit": "land",
+   "w": 57.4,
+   "d": 9,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 24540,
+    "LOD1": 4532,
+    "LOD2": 824
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 13.4,
+    "form": "bridge",
+    "eave": 22.4
+   },
+   "materials": {
+    "glow_ffcf7a": 48,
+    "mm_stoneFoundation_97938a": 788,
+    "mm_stoneFoundation_a6a196": 1780
+   },
+   "bytes": 1802168,
    "sheet": "steamKit_isles"
   },
   {
@@ -53890,7 +55166,7 @@
     "glow_b8402e": 640,
     "glow_e8d9b4": 640
    },
-   "bytes": 1011580,
+   "bytes": 1011324,
    "sheet": "steamKit_fens"
   },
   {
@@ -54172,6 +55448,335 @@
    },
    "materials": {},
    "bytes": 10536,
+   "sheet": "steamKit_fens"
+  },
+  {
+   "name": "bridge_ghostlightFens_marsh",
+   "kit": "land",
+   "w": 11.995,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2392,
+    "LOD1": 920,
+    "LOD2": 380
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.8,
+    "form": "bridge",
+    "eave": -0.5
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 158,
+    "mm_darkTimber_7d6145": 210,
+    "mm_redLacquer": 404,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 265268,
+   "sheet": "steamKit_fens"
+  },
+  {
+   "name": "bridge_ghostlightFens_tallow",
+   "kit": "land",
+   "w": 24.297,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 4228,
+    "LOD1": 1716,
+    "LOD2": 852
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.415,
+    "form": "bridge",
+    "eave": 0.0
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 394,
+    "mm_darkTimber_7d6145": 426,
+    "mm_redLacquer": 784,
+    "mm_stoneFoundation_716d65": 7,
+    "mm_stoneFoundation_97938a": 20,
+    "mm_stoneFoundation_a6a196": 20
+   },
+   "bytes": 486604,
+   "sheet": "steamKit_fens"
+  },
+  {
+   "name": "bridge_ghostlightFens_tallow2",
+   "kit": "land",
+   "w": 15.969,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2928,
+    "LOD1": 1112,
+    "LOD2": 484
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.998,
+    "form": "bridge",
+    "eave": 0.5
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 178,
+    "mm_darkTimber_7d6145": 282,
+    "mm_redLacquer": 556,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 325684,
+   "sheet": "steamKit_fens"
+  },
+  {
+   "name": "bridge_ghostlightFens_causeway",
+   "kit": "land",
+   "w": 13.83,
+   "d": 3.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2680,
+    "LOD1": 1040,
+    "LOD2": 452
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.892,
+    "form": "bridge",
+    "eave": 0.88
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 178,
+    "mm_darkTimber_7d6145": 246,
+    "mm_redLacquer": 480,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 299660,
+   "sheet": "steamKit_fens"
+  },
+  {
+   "name": "bridge_ghostlightFens_causeway2",
+   "kit": "land",
+   "w": 25.63,
+   "d": 3.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 4508,
+    "LOD1": 1852,
+    "LOD2": 940
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.481,
+    "form": "bridge",
+    "eave": -0.44
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 414,
+    "mm_darkTimber_7d6145": 450,
+    "mm_redLacquer": 860,
+    "mm_stoneFoundation_716d65": 7,
+    "mm_stoneFoundation_97938a": 27,
+    "mm_stoneFoundation_a6a196": 20
+   },
+   "bytes": 522584,
+   "sheet": "steamKit_fens"
+  },
+  {
+   "name": "bridge_ghostlightFens_causeway3",
+   "kit": "land",
+   "w": 43.709,
+   "d": 3.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 6992,
+    "LOD1": 2888,
+    "LOD2": 1556
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": -0.44
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 690,
+    "mm_darkTimber_7d6145": 774,
+    "mm_redLacquer": 1392,
+    "mm_stoneFoundation_716d65": 14,
+    "mm_stoneFoundation_97938a": 34,
+    "mm_stoneFoundation_a6a196": 28
+   },
+   "bytes": 816944,
+   "sheet": "steamKit_fens"
+  },
+  {
+   "name": "bridge_ghostlightFens_causeway4",
+   "kit": "land",
+   "w": 63.972,
+   "d": 3.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 10252,
+    "LOD1": 4312,
+    "LOD2": 2388
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": -0.44
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 1122,
+    "mm_darkTimber_7d6145": 1128,
+    "mm_redLacquer": 2076,
+    "mm_stoneFoundation_716d65": 28,
+    "mm_stoneFoundation_97938a": 48,
+    "mm_stoneFoundation_a6a196": 44
+   },
+   "bytes": 1209992,
+   "sheet": "steamKit_fens"
+  },
+  {
+   "name": "bridge_ghostlightFens_causeway5",
+   "kit": "land",
+   "w": 15.982,
+   "d": 3.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2928,
+    "LOD1": 1112,
+    "LOD2": 484
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.999,
+    "form": "bridge",
+    "eave": 0.88
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 178,
+    "mm_darkTimber_7d6145": 282,
+    "mm_redLacquer": 556,
+    "mm_stoneFoundation_97938a": 12,
+    "mm_stoneFoundation_a6a196": 12
+   },
+   "bytes": 325708,
+   "sheet": "steamKit_fens"
+  },
+  {
+   "name": "bridge_ghostlightFens_causeway6",
+   "kit": "land",
+   "w": 156.536,
+   "d": 3.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 24720,
+    "LOD1": 10732,
+    "LOD2": 6212
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": -0.88
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 3146,
+    "mm_darkTimber_7d6145": 2760,
+    "mm_redLacquer": 4964,
+    "mm_stoneFoundation_716d65": 91,
+    "mm_stoneFoundation_97938a": 111,
+    "mm_stoneFoundation_a6a196": 116
+   },
+   "bytes": 2963804,
    "sheet": "steamKit_fens"
   },
   {
@@ -55352,9 +56957,9 @@
   "own_pondWater"
  ],
  "seconds": {
-  "build": 131.0,
-  "atlasBake": 13.1,
-  "export": 81.9
+  "build": 116.1,
+  "atlasBake": 10.9,
+  "export": 63.4
  },
  "sheets": [
   {

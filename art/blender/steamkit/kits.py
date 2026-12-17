@@ -609,84 +609,161 @@ def pier_stair(m, wood, stone, z0, z1, lod):
     return cols
 
 
+def _wall_side(m, S, look, h, spans, deck, lod):
+    """What dresses one side of the gateway (the one looking to -Y; `gate_base` turns it four ways): the battered foot, the corner
+    buttresses, the arch's dark jambs and ring with its red rim, the pale bands and the row of brackets that carry the parapet,
+    two long banners, the board. Nothing stands further out than the plinth's edge (0.3 m) where one could walk into it."""
+    span, spring, slab0 = spans
+    red, n = look.frame, (14, 7, 5)[lod]
+    out = lambda z: 0.28 - 0.14 * (z - 0.45) / (deck - 1.0)  # how far a buttress stands out at each height: it leans in
+    jamb = span + 0.62
+    for s in (-1, 1):
+        # the foot: dark courses leaning in under a pale lip, from the arch's jamb to the corner
+        for z0, z1, o0, o1, mat in ((0.45, 1.45, 0.25, 0.17, S.base), (1.45, 1.62, 0.23, 0.18, S.dressed)):
+            a, b = s * jamb, s * (h - 1.5)
+            v = [(a, -h - o0, z0), (b, -h - o0, z0), (b, -h - o1, z1), (a, -h - o1, z1), (a, -h, z0), (b, -h, z0), (b, -h, z1), (a, -h, z1)]
+            m.add(v, [(0, 1, 2, 3)], mat, smooth=False, hint=(0, -1, 0))
+            m.add(v, [(3, 2, 6, 7)], mat, smooth=False, hint=(0, 0, 1))
+            if lod == 0:
+                m.add(v, [(0, 3, 7, 4)], mat, smooth=False, hint=(-s, 0, 0))
+        # the corner buttress's half on this side: its own foot, its shaft, its pale cap (the next side's half meets it at the corner)
+        for z0, z1, more, mat in ((0.45, 1.75, 0.02, S.base), (1.75, 1.92, 0.015, S.dressed), (1.92, deck - 0.85, 0, S.face)):
+            a, o0, o1 = s * (h - 1.5), min(0.3, out(z0) + more), min(0.3, out(z1) + more)
+            v = [(a, -h - o0, z0), (s * (h + o0), -h - o0, z0), (s * (h + o1), -h - o1, z1), (a, -h - o1, z1), (a, -h, z0), (a, -h, z1), (s * (h + o1), -h, z1)]
+            m.add(v, [(0, 1, 2, 3)], mat, smooth=False, hint=(0, -1, 0))
+            m.add(v, [(0, 3, 5, 4)], mat, smooth=False, hint=(-s, 0, 0))
+            if lod < 2 and mat is not S.face:
+                m.add(v, [(3, 2, 6, 5)], mat, smooth=False, hint=(0, 0, 1))
+        if lod < 2:  # the arch's jamb and the stone its ring springs from
+            a, b = sorted((s * (span + 0.02), s * jamb))
+            m.box((a, -h - 0.18, 0.45), (b, -h, spring - 0.2), S.base, skip=('bottom',))
+            m.box((min(a, b) - (0.07 if s > 0 else 0.05), -h - 0.23, spring - 0.2), (max(a, b) + (0.05 if s > 0 else 0.07), -h, spring), S.dressed)
+    # the bands under the parapet, and the brackets between them
+    for z0, z1, o, mat in ((deck - 1.2, deck - 1.02, 0.1, S.dressed), (deck - 0.85, deck - 0.68, 0.2, S.dressed), (deck - 0.42, deck - 0.25, 0.26, S.dressed)):
+        if lod == 2 and z0 < deck - 1:
+            continue
+        m.box((-h - o, -h - o, z0), (h + o, -h, z1), mat)
+    if lod == 0:
+        k = 22
+        for i in range(k):
+            x = -h + (i + 0.5) * 2 * h / k
+            m.box((x - 0.17, -h - 0.23, deck - 0.68), (x + 0.17, -h, deck - 0.42), S.base if i % 2 else S.face, skip=('top', 'bottom'))
+        # stones put in over the years, of another shade
+        odd = random.Random(90)
+        for i in range(16):
+            x, z = (-1) ** i * (4.4 + 0.46 * (i // 2) + odd.uniform(-0.15, 0.15)), 1.85 + 0.34 * ((i * 5 + i // 2) % 15)
+            w = odd.uniform(0.32, 0.55)
+            m.box((x - w, -h - 0.025, z), (x + w, -h, z + 0.32), S.base, skip=('bottom',))
+        for x in (-7.9, 7.9):  # spouts that drain the deck
+            m.taper((x, -h - 0.55), deck - 0.2, deck - 0.02, (0.2, 1.0), (0.3, 1.1), S.dressed)
+    if lod < 2:
+        # the ring: long dark stones and short pale ones by turns, and round it the red rim
+        for i in range(n):
+            t0, t1 = math.pi * i / n, math.pi * (i + 1) / n
+            long_ = lod == 0 and i % 2 == 0
+            for r0, r1, o, mat in ((span, span + (0.62 if long_ or lod else 0.5), 0.16 if long_ else 0.13, S.base if long_ or lod else S.dressed), (span + 0.62, span + 0.84, 0.22, red['X'])):
+                p = [(r * math.cos(t), y, spring + r * math.sin(t)) for y in (-h - o, -h) for r, t in ((r0, t0), (r1, t0), (r1, t1), (r0, t1))]
+                m.add(p, [(0, 1, 2, 3)], mat, smooth=False, hint=(0, -1, 0))
+                mid = ((t0 + t1) / 2)
+                m.add(p, [(1, 5, 6, 2)], mat, smooth=False, hint=(math.cos(mid), 0, math.sin(mid)))
+                if r0 > span:
+                    m.add(p, [(0, 3, 7, 4)], mat, smooth=False, hint=(-math.cos(mid), 0, -math.sin(mid)))
+        for s in (-1, 1):  # the rim's two feet
+            a, b = sorted((s * (span + 0.6), s * (span + 0.9)))
+            m.box((a, -h - 0.26, spring - 0.2), (b, -h, spring + 0.04), red['Z'])
+    elif lod == 2:
+        for s in (-1, 1):
+            a, b = sorted((s * span, s * (span + 0.75)))
+            m.add([(a, -h - 0.1, 0.45), (b, -h - 0.1, 0.45), (b, -h - 0.1, spring + 1.4), (a, -h - 0.1, spring + 1.4)], [(0, 1, 2, 3)], S.base, smooth=False, hint=(0, -1, 0))
+
+
 def gate_base(spec, lod=0):
-    """The stone gateway the market's drum tower stands on: four piers on a plinth, arched passages crossing
-    under it both ways, a deck at 8.6 m (where Unity stands the tower), a cornice and a crenellated parapet.
-    `w` is its square side; the arches are 6 m wide, springing at 2.4 m, 5.4 m at the crown. One pier is hollow: a stair
+    """The stone gateway the market's drum tower stands on, in the stones of the city's own wall: four piers on a plinth, arched
+    passages crossing under it both ways, a deck at 8.6 m (where Unity stands the tower), bands, brackets and a crenellated
+    parapet. `w` is its square side; the arches are 6 m wide, springing at 2.4 m, 5.4 m at the crown. One pier is hollow: a stair
     climbs round it from a doorway off the passage to the deck."""
+    import landmarks as L  # it imports this file
     w = spec['w']
-    look = Look(1)
-    stone = P.stone(0.9, 0.34, hexcol='#8f8b80')
-    dark = P.flat(P.STONE_DARK)
+    look, S = Look(1), L.Stones()
+    red = P.timber(P.RED)
+    stone, dark = P.stone(0.9, 0.34, hexcol='#8f8b80'), S.dark
+    paving = P.stone(1.0, 0.5, hexcol='#8e877a')
     name = spec['name'] + ('' if lod == 0 else f'_LOD{lod}')
     m = kit.Model(name)
     h = w / 2
     span, spring, deck = 3.0, 2.4, 8.6
     crown = spring + span
     slab0 = crown + 0.2
-    # The plinth, a step proud of the walls, and the four piers.
-    m.box((-h - 0.3, -h - 0.3, 0), (h + 0.3, h + 0.3, 0.45), dark, skip=('bottom',))
+    # The plinth, a step proud of the walls, the paving of the ways over it, and the four piers.
+    m.box((-h - 0.3, -h - 0.3, 0), (h + 0.3, h + 0.3, 0.45), S.base, skip=('bottom',))
+    for lo, hi in (((-span, -h - 0.28, 0.45), (span, h + 0.28, 0.462)), ((-h - 0.28, -span, 0.45), (-span, span, 0.462)), ((span, -span, 0.45), (h + 0.28, span, 0.462))):
+        m.box(lo, hi, paving, skip=('bottom',))
     (ya_, yb_, head), shaft = WAY_UP, (SHAFT[0], SHAFT[0], SHAFT[1], SHAFT[1])
     solid = [((min(sx * span, sx * h), min(sy * span, sy * h), 0.45), (max(sx * span, sx * h), max(sy * span, sy * h), slab0)) for sx, sy in ((-1, -1), (-1, 1), (1, -1))]
     solid += without((SHAFT[0], span, 0.45), (h, h, slab0), shaft)
     solid += [((span, span, 0.45), (SHAFT[0], ya_, slab0)), ((span, yb_, 0.45), (SHAFT[0], h, slab0)), ((span, ya_, 0.45 + head), (SHAFT[0], yb_, slab0))]
     solid += without((-h, -h, slab0), (h, h, deck - 0.25), shaft)  # the mass over the passages, to the deck
     for lo, hi in solid:
-        m.box(lo, hi, stone, skip=('bottom',) if lo[2] < 0.5 else ())
+        m.box(lo, hi, S.face, skip=('bottom',) if lo[2] < 0.5 else ())
     cols = [((-h - 0.3, -h - 0.3, 0), (h + 0.3, h + 0.3, 0.45)), *solid]
+    dress = type('Dress', (), {'frame': red})()
+
+    class Side:
+        """The model, with whatever is added turned to one side."""
+        def __init__(self, M):
+            self.M = M
+
+        def add(self, v, f, mat, M=None, hint=None, **k):
+            T = self.M @ M if M else self.M
+            m.add(v, f, mat, M=T, hint=hint, **k)  # `hint` is turned with the rest
+
+        box, taper, _boxed = kit.Model.box, kit.Model.taper, kit.Model._boxed
+    for turn in (0, 90, 180, 270):
+        _wall_side(Side(kit.rot_z(turn)), S, dress, h, (span, spring, slab0), deck, lod)
     if lod < 2:
         # An arch through each way: the stone between the arch and the mass above, and the vault's underside.
-        n = 10 if lod == 0 else 5
+        n = 14 if lod == 0 else 7
         arc = [(span * math.cos(math.pi * i / n), spring + span * math.sin(math.pi * i / n)) for i in range(n + 1)]
         for turn in (0, 90):
             M = kit.rot_z(turn)
-            verts, faces = [], []
-            for y in (-h, h):
-                base = len(verts)
-                for x, z in arc:
-                    verts += [(x, y, z), (x, y, slab0)]
-                for i in range(n):
-                    a, b = base + 2 * i, base + 2 * (i + 1)
-                    faces.append((a, b, b + 1, a + 1) if y < 0 else (a + 1, b + 1, b, a))
-            m.add(verts, faces, stone, smooth=False, M=M)
-            vv, vf = [], []
-            for x, z in arc:
-                vv += [(x, -h, z), (x, h, z)]
-            for i in range(n):
-                a, b = 2 * i, 2 * (i + 1)
-                vf.append((a, a + 1, b + 1, b))
-            m.add(vv, vf, stone, smooth=True, M=M)
-            # A dressed band round each arch's mouth.
-            if lod == 0:
-                for y in (-h - 0.08, h + 0.08):
-                    for i in range(n):
-                        (xa, za), (xb, zb) = arc[i], arc[i + 1]
-                        cx, cz = (xa + xb) / 2, (za + zb) / 2
-                        ln = math.hypot(xb - xa, zb - za)
-                        ang = math.atan2(zb - za, xb - xa)
-                        R = kit.rot_z(turn) @ Matrix.Translation((cx, y, cz)) @ Matrix.Rotation(-ang, 4, 'Y')
-                        m.box((-ln / 2 - 0.02, -0.1, -0.45), (ln / 2 + 0.02, 0.1, 0), dark, M=R)  # local -z is outward from the opening
+            for y, way in ((-h, -1), (h, 1)):
+                m.add([p for x, z in arc for p in ((x, y, z), (x, y, slab0))], [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n)], S.face, smooth=False, M=M,
+                      hint=(0, way, 0))
+            for way in (-1, 1):  # the vault stops where it meets the other way's, so the crossing is open to its full height
+                m.add([p for x, z in arc for p in ((x, way * abs(x), z), (x, way * h, z))], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n)], stone, smooth=True, M=M,
+                      hint=lambda c, M=M: M.to_3x3() @ Vector((-(M.inverted() @ c).x, 0, spring - c.z - 0.01)))
     # The cornice, then the parapet with its crenels round the deck.
     top = without((-h - 0.3, -h - 0.3, deck - 0.25), (h + 0.3, h + 0.3, deck), HATCH)
     for lo, hi in top:
         m.box(lo, hi, dark)
     for lo, hi in without((-h + 0.2, -h + 0.2, deck), (h - 0.2, h - 0.2, deck + 0.012), HATCH):  # its paving
-        m.box(lo, hi, P.stone(1.0, 0.5, hexcol='#8e877a'), skip=('bottom',))
+        m.box(lo, hi, paving, skip=('bottom',))
     cols += top + pier_stair(m, look.frame, dark, 0.45, deck, lod)
     t = 0.5
     for lo, hi in (((-h - 0.3, -h - 0.3), (h + 0.3, -h + 0.2)), ((-h - 0.3, h - 0.2), (h + 0.3, h + 0.3)), ((-h - 0.3, -h), (-h + 0.2, h)), ((h - 0.2, -h), (h + 0.3, h))):
         cols.append(((*lo, deck), (*hi, deck + 1.25)))
     for turn in (0, 90, 180, 270):
         M = kit.rot_z(turn)
-        m.box((-h - 0.3, -h - 0.3, deck), (h + 0.3, -h - 0.3 + t, deck + 0.6), stone, M=M)
+        m.box((-h - 0.3, -h - 0.3, deck), (h + 0.3, -h - 0.3 + t, deck + 0.6 if lod == 0 else deck + 1.0), S.face, M=M, skip=('bottom',))
         if lod == 0:
             k = int((w + 0.6) / 1.6)
             for i in range(k):
                 x = -h - 0.3 + (i + 0.5) * (w + 0.6) / k
-                m.box((x - 0.45, -h - 0.3, deck + 0.6), (x + 0.45, -h - 0.3 + t, deck + 1.25), stone, M=M)
+                m.box((x - 0.45, -h - 0.3, deck + 0.6), (x + 0.45, -h - 0.3 + t, deck + 1.16), S.face, M=M, skip=('bottom',))
+                m.box((x - 0.5, -h - 0.35, deck + 1.16), (x + 0.5, -h - 0.25 + t, deck + 1.25), dark, M=M)
+        if lod < 2:
+            # The name board over the arch in its red frame, and two long banners, as by the city's own gates.
+            z = slab0 + 1.24
+            m.box((-1.95, -h - 0.16, z - 0.5), (1.95, -h, z + 0.5), red['X'], M=M)
+            P.panel(m, look.sign, tuple(M @ Vector((0, -h - 0.16, z))), 3.5, 0.76, face=turn)
+            for s in (-1, 1):
+                L._cloth(m, *(M @ Vector((s * 6.1, -h + 0.06, 7.2))), 1.35, 4.5, turn)
+        if lod == 0:  # a lantern either side of the arch, on an iron arm
+            for s in (-1, 1):
+                p, q = M @ Vector((s * 4.45, -h, 4.15)), M @ Vector((s * 4.45, -h - 0.62, 4.15))
+                P.pole(m, p, q, 0.03, look.frame['Z'], n=5)
+                P.lantern(m, tuple(q), r=0.26, paper=LANTERN_RED)
     if lod == 0:
-        # A name board over the south arch, the side the avenue comes from.
-        P.panel(m, look.sign, (0, -h - 0.12, slab0 + 1.2), 3.4, 1.0)
         # The doorway's frame, its leaf folded back against the passage wall, a lantern by it and one down the well.
         for y in (ya_, yb_):
             m.box((span - 0.06, y - 0.09, 0.45), (span + 0.3, y + 0.09, 0.45 + head), look.frame['Z'], skip=('bottom',))

@@ -57,8 +57,12 @@ def _vertebra(m, at, along, r, lod, spine=1.0):
     m.tube([(tuple(a), r * 0.98), (tuple(Vector(at)), r * 0.78), (tuple(b), r * 0.98)], bone, n=n, cap_start=True, cap_end=True, smooth=lod == 0)
     if lod == 2:
         return
-    side = along.cross(Vector((0, 0, 1))).normalized()
-    m.strut(tuple(Vector(at) + Vector((0, 0, r * 0.6))), tuple(Vector(at) - along * r * 0.5 + Vector((0, 0, r * (1.2 + 1.5 * spine)))), r * 0.28, r * 0.75, bone)
+
+    up, high = Vector((0, 0, 1)), r * (1.3 + 1.7 * spine)  # the spine: a blade that leans back and ends in a point
+    side, root, tip = along.cross(up).normalized(), Vector(at) + up * r * 0.55, Vector(at) - along * r * 0.85 + up * high
+    mid = root.lerp(tip, 0.5) + along * r * 0.12
+    v = [tuple(p) for p in (root + along * r * 0.52, root + side * r * 0.2, root - along * r * 0.52, root - side * r * 0.2, mid + along * r * 0.34, mid + side * r * 0.13, mid - along * r * 0.34, mid - side * r * 0.13, tip)]
+    m.add(v, [(i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i) for i in range(4)] + [(4 + i, 4 + (i + 1) % 4, 8) for i in range(4)], bone, smooth=False, hint=lambda c, o=mid: c - o - up * (c - o).dot(up))
     for s in (-1, 1):
         m.strut(tuple(Vector(at) + side * s * r * 0.6), tuple(Vector(at) + side * s * r * 1.75 + Vector((0, 0, r * 0.35))), r * 0.5, r * 0.26, bone)
 
