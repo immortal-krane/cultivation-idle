@@ -43,7 +43,7 @@ Shader "AscendantDao/CloudSea"
             half4 Frag(V i, bool front : SV_IsFrontFace) : SV_Target
             {
                 float2 q = i.ws.xz; float cover = LandClouds(i.ws).y, away = distance(i.ws, _WorldSpaceCameraPos);
-                const float e = 5; float h = Top(q); float3 n = normalize(float3(h - Top(q + float2(e, 0)), e, h - Top(q + float2(0, e))));
+                const float e = 5; float h = Top(q); float3 n = normalize(float3((h - Top(q + float2(e, 0))) * 1.7, e, (h - Top(q + float2(0, e))) * 1.7));
                 float wisp = SnowNoise(q * 0.13 + _Time.y * 0.03) * 0.6 + SnowNoise(q * 0.34 - _Time.y * 0.04) * 0.4, high = saturate(h / 30 + 0.55);
                 float thick = lerp(1, smoothstep(0.42, 0.78, high * 0.62 + wisp * 0.45 - i.skin * 0.07), saturate(i.skin));
                 float2 uv = GetNormalizedScreenSpaceUV(i.cs); float behind = LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams) - i.cs.w;
@@ -53,7 +53,7 @@ Shader "AscendantDao/CloudSea"
                 clip(alpha - 0.004);
                 Light sun = GetMainLight(); if (!front) n = -n;
                 float wrap = saturate(dot(n, sun.direction) * 0.6 + 0.4), edge = pow(1 - saturate(abs(dot(n, GetWorldSpaceNormalizeViewDir(i.ws)))), 3) * 0.25;
-                float3 c = _White.rgb * lerp(0.46, 0.92, smoothstep(0.2, 0.9, high + (wisp - 0.5) * 0.25));
+                float3 c = lerp(half3(0.33, 0.40, 0.53), _White.rgb * 0.84, smoothstep(0.22, 0.88, high + (wisp - 0.5) * 0.35));
                 c *= sun.color * (wrap * 0.8 + edge) + SampleSH(n) * 0.75;
                 return half4(MixFog(c, i.fog), alpha);
             }

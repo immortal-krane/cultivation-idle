@@ -121,7 +121,8 @@ Shader "AscendantDao/Water"
             half4 Frag(Varyings v) : SV_Target
             {
                 float3 view = GetWorldSpaceNormalizeViewDir(v.positionWS); float far = v.screen.w, t = _Time.y * _Flow; float2 p = v.positionWS.xz;
-                float sea = step(v.positionWS.y, 0.12); float2 stream = v.streamFog.xy * (1 - sea); float speed = length(stream), steep = 1 - saturate(normalize(v.normalWS).y); float2 along = stream / max(0.001, speed);
+                float sea = step(v.positionWS.y, 0.12) * step(0.0002, abs(length(v.streamFog.xy) - 0.0005)); // a marsh at the sea's height is marked, and lies still
+                float2 stream = v.streamFog.xy * (1 - sea); float speed = length(stream), steep = 1 - saturate(normalize(v.normalWS).y); float2 along = stream / max(0.001, speed);
                 float calm = saturate(1 - far / 420), fine = saturate(1 - far / 70);
 
                 // Two drawings of the ripples, each carried down the stream and let go before it is pulled out of shape: where neighbouring

@@ -208,7 +208,7 @@ namespace AscendantDao.EditorTools
                     if (wet) quad(Mathf.Max(wx0, a * Size), Mathf.Max(wz0, b * Size), Mathf.Min(wx1, (a + 1) * Size), Mathf.Min(wz1, (b + 1) * Size));
                 }
             quad(wx0 - Past, wz0 - Past, wx0, wz1 + Past); quad(wx1, wz0 - Past, wx1 + Past, wz1 + Past); quad(wx0, wz0 - Past, wx1, wz0); quad(wx0, wz1, wx1, wz1 + Past);
-            var mesh = new Mesh { name = "Sea", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; mesh.SetVertices(v); mesh.SetTriangles(tris, 0); mesh.RecalculateBounds(); AssetDatabase.CreateAsset(mesh, WorldDir + "Far/Sea.asset");
+            var mesh = new Mesh { name = "Sea", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; mesh.SetVertices(v); mesh.SetNormals(v.ConvertAll(_ => Vector3.up)); mesh.SetUVs(0, v.ConvertAll(_ => Vector2.zero)); mesh.SetTriangles(tris, 0); mesh.RecalculateBounds(); AssetDatabase.CreateAsset(mesh, WorldDir + "Far/Sea.asset");
             var go = new GameObject("Sea", typeof(MeshFilter), typeof(MeshRenderer)) { isStatic = true }; go.transform.SetParent(root, false); go.GetComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.GetComponent<MeshRenderer>(); r.sharedMaterial = Keep(new Material(Shader.Find("AscendantDao/Water")) { name = "Sea" }, SharedDir + "Sea.mat"); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
