@@ -93,7 +93,7 @@ namespace AscendantDao.Game
             if (shy != null)
             {
                 yield return Put(Beside(shy.At, w.transform.position, 12f), Yaw(shy.At - w.transform.position)); bool ranOff = false; float end = Time.realtimeSinceStartup + 12f;
-                while (Time.realtimeSinceStartup < end && !ranOff) { w.steerTo = shy.At; w.steerRun = false; ranOff = shy.mode == Quarry.Mode.Flee; yield return null; }
+                while (Time.realtimeSinceStartup < end && !ranOff) { if (shy.beast == null) { ranOff = true; break; } w.steerTo = shy.At; w.steerRun = false; ranOff = shy.mode == Quarry.Mode.Flee; yield return null; }
                 w.steerTo = null; Say(ranOff, shy.breed.name + " keeps its distance");
             }
             else said.Add("LOOK no shy one came this time");

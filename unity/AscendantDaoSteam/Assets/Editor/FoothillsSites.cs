@@ -110,8 +110,8 @@ namespace AscendantDao.EditorTools
                 } }), 60f);
             seat(Reserve(rnd, "seat", "seatBamboo", "the seat in the bamboo", "", W, new Rule { tries = 16000, front = Down, score = (p, k) =>
             {
-                if (Hat(p.x, p.y) > highLand || !quiet(p, k, 22f)) return 0f;
-                float g = 1f; for (int a = 0; a < 8; a++) g = Mathf.Min(g, Perlin(p + FwdOf(a * 45f) * 9f, 62f, 203f)); return g < Grove ? 0f : g + 1f;
+                if (Hat(p.x, p.y) > highLand || !quiet(p, k, 14f)) return 0f;
+                float g = 1f; for (int a = 0; a < 8; a++) g = Mathf.Min(g, Perlin(p + FwdOf(a * 45f) * 5f, 62f, 203f)); return g < Grove ? 0f : g + 1f;
             } }), 9f);
             seat(Reserve(rnd, "seat", "seatSummit", "the seat above the clouds", "", W, new Rule { tries = 14000, reach = 700f, front = BestOutlook, score = (p, k) =>
             {

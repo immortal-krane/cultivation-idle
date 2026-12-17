@@ -128,7 +128,7 @@ namespace AscendantDao.EditorTools
                 var f = flats[i]; if (!InTile(f.c, a, b)) continue; var rnd = new System.Random(f.seed); var near = new Soup(); var far = new Soup(); var pool = new Soup(); string name = " level " + i; var go = under("Rice" + name);
                 System.Func<float, float, float, Vector3> at = (x, z, up) => { var p = f.c + f.al * x + f.inw * z; return new Vector3(p.x, f.y + up, p.y); };
                 float hw = f.w * 0.5f + 0.5f, hd = f.d * 0.5f + 0.5f; pool.Face(water, Vector3.up, 4f, at(-hw, -hd, 0f), at(hw, -hd, 0f), at(hw, hd, 0f), at(-hw, hd, 0f));
-                bool ripe = f.rice == "ripe", young = f.rice == "new"; var leaf = Crop(ripe ? "b3a066" : "7fa04a"); var ear = Crop("b08a3e"); float tall = young ? 0.3f : ripe ? 0.78f : 0.62f;
+                bool ripe = f.rice == "ripe", young = f.rice == "new"; var leaf = Crop(ripe ? "d6bd4c" : "7fa04a"); var ear = Crop("e0b03a"); float tall = young ? 0.3f : ripe ? 0.78f : 0.62f;
                 const float Row = 0.68f; int row = 0;
                 for (float z = -f.d * 0.5f + 0.35f; z < f.d * 0.5f - 0.2f; z += Row, row++)
                 {

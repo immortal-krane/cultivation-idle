@@ -1,4 +1,11 @@
 {"bridges": [
+ {"name": "bridge_frostpeak_azure", "span": 30.497, "width": 6, "ya": 166.798, "yb": 167.136, "rise": 1.525, "bed": 161.8, "water": 163.8, "style": "stone", "region": "frostpeak"},
+ {"name": "bridge_frostpeak_redDust", "span": 30.768, "width": 6, "ya": 151.053, "yb": 151.31, "rise": 1.538, "bed": 146, "water": 147.6, "style": "stone", "region": "frostpeak"},
+ {"name": "bridge_frostpeak_cloudpiercer", "span": 31.829, "width": 6, "ya": 176.962, "yb": 176.378, "rise": 1.591, "bed": 172.7, "water": 174.5, "style": "stone", "region": "frostpeak"},
+ {"name": "bridge_frostpeak_river", "span": 42.068, "width": 3.5, "ya": 101.148, "yb": 101.991, "rise": 1.6, "bed": 98.2, "water": 99.6, "style": "stone", "region": "frostpeak"},
+ {"name": "bridge_frostpeak_river2", "span": 38.772, "width": 3.5, "ya": 101.089, "yb": 101.967, "rise": 1.6, "bed": 101, "water": 101, "style": "stone", "region": "frostpeak"},
+ {"name": "bridge_frostpeak_river3", "span": 12, "width": 3.5, "ya": 101.967, "yb": 101.967, "rise": 0.6, "bed": 100.8, "water": 99.6, "style": "stone", "region": "frostpeak"},
+ {"name": "bridge_frostpeak_river4", "span": 38.821, "width": 3.5, "ya": 101.527, "yb": 101.967, "rise": 1.6, "bed": 98, "water": 99.6, "style": "stone", "region": "frostpeak"},
  {"name": "bridge_willowmere", "span": 59.477, "width": 9, "ya": 11.785, "yb": 11.785, "rise": 1.6, "bed": 7.3, "water": 9.4, "region": "azureFoothills"},
  {"name": "bridge_blackwind", "span": 37.959, "width": 5, "ya": 24.458, "yb": 24.453, "rise": 1.6, "bed": 20.5, "water": 22.1, "region": "azureFoothills"},
  {"name": "bridge_soulValley", "span": 38.299, "width": 5, "ya": 11.285, "yb": 11.785, "rise": 1.6, "bed": 7.8, "water": 9.4, "region": "azureFoothills"},
@@ -29,11 +36,8 @@
  {"name": "bridge_soulValley_willowmere", "span": 40.127, "width": 5, "ya": 7.085, "yb": 7.145, "rise": 1.6, "bed": 3.1, "water": 4.7, "style": "stone", "region": "soulValley"},
  {"name": "bridge_soulValley_azure", "span": 69.93, "width": 5, "ya": 59.459, "yb": 59.888, "rise": 1.6, "bed": 15.6, "water": 17, "style": "stone", "region": "soulValley"},
  {"name": "bridge_soulValley_frostpeak", "span": 64.232, "width": 6, "ya": 57.409, "yb": 68.031, "rise": 1.6, "bed": 17.4, "water": 18.8, "style": "stone", "region": "soulValley"},
- {"name": "bridge_frostpeak_azure", "span": 30.497, "width": 6, "ya": 166.798, "yb": 167.136, "rise": 1.525, "bed": 161.8, "water": 163.8, "style": "stone", "region": "frostpeak"},
- {"name": "bridge_frostpeak_redDust", "span": 30.768, "width": 6, "ya": 151.053, "yb": 151.31, "rise": 1.538, "bed": 146, "water": 147.6, "style": "stone", "region": "frostpeak"},
- {"name": "bridge_frostpeak_cloudpiercer", "span": 31.829, "width": 6, "ya": 176.962, "yb": 176.378, "rise": 1.591, "bed": 172.7, "water": 174.5, "style": "stone", "region": "frostpeak"},
- {"name": "bridge_frostpeak_river", "span": 42.068, "width": 3.5, "ya": 101.148, "yb": 101.991, "rise": 1.6, "bed": 98.2, "water": 99.6, "style": "stone", "region": "frostpeak"},
- {"name": "bridge_frostpeak_river2", "span": 38.772, "width": 3.5, "ya": 101.089, "yb": 101.967, "rise": 1.6, "bed": 101, "water": 101, "style": "stone", "region": "frostpeak"},
- {"name": "bridge_frostpeak_river3", "span": 12, "width": 3.5, "ya": 101.967, "yb": 101.967, "rise": 0.6, "bed": 100.8, "water": 99.6, "style": "stone", "region": "frostpeak"},
- {"name": "bridge_frostpeak_river4", "span": 38.821, "width": 3.5, "ya": 101.527, "yb": 101.967, "rise": 1.6, "bed": 98, "water": 99.6, "style": "stone", "region": "frostpeak"}
+ {"name": "bridge_redDust_frostpeakUp", "span": 48.105, "width": 6, "ya": 3.559, "yb": 4.246, "rise": 1.6, "bed": -0.4, "water": 1.7, "region": "redDust"},
+ {"name": "bridge_redDust_kunlunUp", "span": 49.927, "width": 6, "ya": 4.33, "yb": 2.541, "rise": 1.6, "bed": -1.7, "water": 0.3, "region": "redDust"},
+ {"name": "bridge_redDust_emberUp", "span": 29.354, "width": 6, "ya": 3.124, "yb": 2.725, "rise": 1.468, "bed": -1.8, "water": 0.3, "region": "redDust"},
+ {"name": "bridge_redDust_emberUp2", "span": 40.299, "width": 6, "ya": 2.725, "yb": 4.389, "rise": 1.6, "bed": -2, "water": 0.3, "region": "redDust"}
 ]}

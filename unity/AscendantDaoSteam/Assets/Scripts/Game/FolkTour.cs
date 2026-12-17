@@ -71,7 +71,7 @@ namespace AscendantDao.Game
                 yield return Put(t.at + Quaternion.Euler(0, t.yaw, 0) * Vector3.forward * 5f, t.yaw + 180f); yield return Until(() => t.go != null, 30f); Say(t.go != null, "a traveller waits by the road (" + t.id + ")"); yield return Up(() => t.at, 1.7f, 10f);
                 Say(f.Line == "Speak with the traveller", "the foot of the screen says so: " + f.Line); yield return Shot("traveller"); yield return Tap(Key.E, 1.5f); Say(f.PageOpen, "the use key puts their matter before you"); yield return Shot("traveller-page");
                 yield return Press("leave"); yield return new WaitForSeconds(1f); Say(!f.PageOpen && t.go != null && !t.leaving, "walk on, and they wait"); yield return Tap(Key.E, 1.5f); var free = FindObjectsByType<Button>(FindObjectsSortMode.None).LastOrDefault(b => b.name != "leave" && b.interactable && k.Hud.MenuOpen);
-                if (free != null) { free.onClick.Invoke(); yield return Until(() => !f.PageOpen && f.Line.Length == 0, 6f); } Say(free != null && !f.PageOpen && f.Line.Length == 0, "answered, they have no more to say" + (f.Line.Length > 0 ? ": " + f.Line : "") + (f.PageOpen ? " (the page is still open)" : "")); yield return Shot("traveller-answered"); k.Hud.CloseAll();
+                bool could = free != null; if (could) { free.onClick.Invoke(); yield return Until(() => !f.PageOpen && f.Line.Length == 0, 6f); } Say(could && !f.PageOpen && f.Line.Length == 0, "answered, they have no more to say" + (f.Line.Length > 0 ? ": " + f.Line : "") + (f.PageOpen ? " (the page is still open)" : "")); yield return Shot("traveller-answered"); k.Hud.CloseAll();
             }
 
             // A landmark: found by walking up to it, then read again.

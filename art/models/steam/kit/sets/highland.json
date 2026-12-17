@@ -1,6 +1,6 @@
 {
  "atlas": "steamKit_highland.png",
- "atlasSlots": 47,
+ "atlasSlots": 55,
  "materialMakerOverrides": [],
  "materials": {
   "highDressed": [
@@ -13,52 +13,52 @@
    0,
    512
   ],
-  "planked8a7257_0.3": [
+  "kitTread1": [
    1024,
    0,
+   512
+  ],
+  "kitTread0": [
+   1536,
+   0,
+   512
+  ],
+  "kitTread2": [
+   0,
+   512,
+   512
+  ],
+  "kitTreadSlab": [
+   512,
+   512,
+   512
+  ],
+  "planked8a7257_0.3": [
+   1024,
+   512,
+   512
+  ],
+  "flat7b786f": [
+   1536,
+   512,
    512
   ],
   "highBlockA": [
-   1536,
    0,
+   1024,
    512
   ],
   "highLine": [
-   0,
    512,
+   1024,
    512
   ],
   "highStep": [
-   512,
-   512,
+   1024,
+   1024,
    512
   ],
   "highBlockB": [
-   1024,
-   512,
-   512
-  ],
-  "highSteel": [
-   1536,
-   512,
-   512
-  ],
-  "highIron": [
-   0,
-   1024,
-   512
-  ],
-  "highHorn": [
-   512,
-   1024,
-   512
-  ],
-  "highRope": [
-   1024,
-   1024,
-   512
-  ],
-  "highWorn": [
    1536,
    1024,
    512
@@ -68,174 +68,214 @@
    1536,
    256
   ],
-  "tile3d4a52": [
+  "stone97938a_0.9_0.34_0": [
    256,
-   1536,
-   256
-  ],
-  "stone98958c_1.1_0.5_0": [
-   512,
-   1536,
-   256
-  ],
-  "stonededbd1_1.6_0.6_0": [
-   768,
-   1536,
-   256
-  ],
-  "stonea9a497_1.4_1.4_0": [
-   1024,
-   1536,
-   256
-  ],
-  "roofUnder6f4827": [
-   1280,
-   1536,
-   256
-  ],
-  "timber8f3328Z": [
-   1536,
    1536,
    256
   ],
   "tileCap3d4a52": [
+   512,
+   1536,
+   256
+  ],
+  "highSteel": [
+   768,
+   1536,
+   256
+  ],
+  "highIron": [
+   1024,
+   1536,
+   256
+  ],
+  "highHorn": [
+   1280,
+   1536,
+   256
+  ],
+  "highRope": [
+   1536,
+   1536,
+   256
+  ],
+  "highWorn": [
    1792,
    1536,
    256
   ],
-  "timber7a6148X": [
+  "stonea6a196_1.6_0.6_0": [
    0,
    1792,
-   256
+   128
   ],
-  "timber8f3328Y": [
+  "tile3d4a52": [
+   128,
+   1792,
+   128
+  ],
+  "stone98958c_1.1_0.5_0": [
    256,
    1792,
-   256
+   128
   ],
-  "timber8f3328X": [
+  "stonededbd1_1.6_0.6_0": [
+   384,
+   1792,
+   128
+  ],
+  "stonea9a497_1.4_1.4_0": [
    512,
    1792,
-   256
+   128
+  ],
+  "roofUnder6f4827": [
+   640,
+   1792,
+   128
+  ],
+  "timber8f3328Z": [
+   768,
+   1792,
+   128
+  ],
+  "timber7a6148X": [
+   896,
+   1792,
+   128
+  ],
+  "timber8f3328Y": [
+   1024,
+   1792,
+   128
+  ],
+  "timber8f3328X": [
+   1152,
+   1792,
+   128
   ],
   "timber7a6148Z": [
-   768,
+   1280,
    1792,
    128
   ],
   "highBronze": [
-   896,
+   1408,
    1792,
    128
   ],
   "highDark": [
-   1024,
+   1536,
    1792,
    128
   ],
   "timber7a6148Y": [
-   1152,
+   1664,
    1792,
    128
   ],
   "flata9a69c": [
-   1280,
+   1792,
    1792,
    128
   ],
   "roofFascia6f4827": [
-   1408,
+   1920,
    1792,
    128
   ],
   "highHilt": [
-   1536,
-   1792,
+   0,
+   1920,
    128
   ],
   "kitCloth8f3328": [
-   1664,
-   1792,
+   128,
+   1920,
    128
   ],
   "highGrip": [
-   1792,
-   1792,
+   256,
+   1920,
+   128
+  ],
+  "lanternPaperffcf7a": [
+   384,
+   1920,
    128
   ],
   "timber6f4827X": [
+   512,
    1920,
-   1792,
    128
   ],
   "kitClothd6c49a": [
-   768,
+   640,
    1920,
    128
   ],
   "kitClothEdge561f18": [
-   896,
+   768,
    1920,
    128
   ],
   "kitCloth3d5f6b": [
-   1024,
+   896,
    1920,
    128
   ],
   "kitClothEdge80765c": [
-   1152,
+   1024,
    1920,
    128
   ],
   "kitClothEdge253940": [
-   1280,
+   1152,
    1920,
    128
   ],
   "highMoss": [
-   1408,
+   1280,
    1920,
    128
   ],
   "flat3a2a22": [
-   1536,
+   1408,
    1920,
    128
   ],
   "kitSteel": [
-   1664,
+   1536,
    1920,
    128
   ],
   "dot2c322a": [
-   1792,
+   1664,
    1920,
    64
   ],
   "dot8c8a5e": [
-   1856,
+   1728,
    1920,
    64
   ],
   "dot34434b": [
-   1920,
+   1792,
    1920,
    64
   ],
   "dot8d7442": [
-   1984,
+   1856,
    1920,
    64
   ],
   "dot77736a": [
-   1792,
-   1984,
+   1920,
+   1920,
    64
   ],
   "dot26241f": [
-   1856,
    1984,
+   1920,
    64
   ]
  },
@@ -317,7 +357,7 @@
     "mm_stoneFoundation_98958c": 151,
     "mm_stoneFoundation_dedbd1": 10
    },
-   "bytes": 208180
+   "bytes": 208116
   },
   {
    "name": "swordCourt",
@@ -461,7 +501,7 @@
    "materials": {
     "mm_stoneFoundation_98958c": 96
    },
-   "bytes": 63492
+   "bytes": 64004
   },
   {
    "name": "colonnade",
@@ -609,7 +649,7 @@
    "materials": {
     "mm_darkTimber_7a6148": 517
    },
-   "bytes": 216876
+   "bytes": 217068
   },
   {
    "name": "cutBlocks",
@@ -666,9 +706,42 @@
     "mm_darkTimber_7a6148": 114
    },
    "bytes": 101712
+  },
+  {
+   "name": "kunlunStair_sectStair_0",
+   "kit": "land",
+   "w": 62.84,
+   "d": 11,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 26752,
+    "LOD1": 4990,
+    "LOD2": 900
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 14.7,
+    "form": "bridge",
+    "eave": 25
+   },
+   "materials": {
+    "glow_ffcf7a": 56,
+    "mm_stoneFoundation_97938a": 844,
+    "mm_stoneFoundation_a6a196": 1972
+   },
+   "bytes": 1950164
   }
  ],
  "mmMaterials": [
+  "glow_ffcf7a",
   "mm_canopyFabric_253940",
   "mm_canopyFabric_3d5f6b",
   "mm_canopyFabric_561f18",
@@ -679,14 +752,16 @@
   "mm_darkTimber_7a6148",
   "mm_darkTimber_8f3328",
   "mm_roofTiles_3d4a52",
+  "mm_stoneFoundation_97938a",
   "mm_stoneFoundation_98958c",
+  "mm_stoneFoundation_a6a196",
   "mm_stoneFoundation_a9a497",
   "mm_stoneFoundation_dedbd1"
  ],
  "seconds": {
-  "build": 2.6,
-  "atlasBake": 2.4,
-  "export": 0.9
+  "build": 4.2,
+  "atlasBake": 2.3,
+  "export": 1.1
  },
  "sheet": "steamKit_highland",
  "size": 2048

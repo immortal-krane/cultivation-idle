@@ -3,7 +3,8 @@
   "town": { "name": "Lantern Rest", "at": [-2608, 1960], "reach": 170, "arrive": [-2600, 1936], "facing": 0 },
   "about": "The Valley of Wailing Souls (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): violet water falling through a gorge between stone needles, a circle of standing stones on its own terrace, gates of three roofs over the roads, plum blossom among dead trees, and green country only at its south edge. Few people live here: one small town that keeps the lamps on the road, and three hamlets. Read by Editor/LandBuild.cs. Positions are metres east and north of Cloudrest's plaza; heights in metres.",
   "edgeKeep": 96,
-  "look": { "grass": "706673", "earth": "85756f", "rock": "5b5664", "water": "a98be6", "blades": 0.55, "haze": "b9a8d8", "hazeBy": 0.7, "near": 0.25, "far": 0.5 },
+  "look": { "grass": "5d5568", "earth": "a8967a", "rock": "464252", "water": "9a63f0", "blades": 0.55, "haze": "b9a8d8", "hazeBy": 0.55, "near": 0.35, "far": 0.5,
+    "patches": [{ "at": [-2390, 600], "half": [900, 380], "grass": "5f7f45", "earth": "9a8660", "rock": "5b5a56", "blades": 0.9, "thin": 0, "why": "the green country at the valley's foot, as the painting has it" }] },
   "hills": { "jag": 26, "ridge": 14, "from": 12, "full": 90, "scale": 180 },
   "erosion": { "drops": 170000, "steps": 60, "erode": 0.22, "deposit": 0.28, "capacity": 3.5, "inertia": 0.06, "evaporate": 0.015, "gravity": 4, "maxCut": 3, "maxFill": 1.6 },
   "grain": { "broad": 1.4, "fine": 0.26, "rock": 2.2 },
@@ -53,9 +54,9 @@
     { "at": [-2900, 2250], "groups": 7, "from": 110, "to": 330 }, { "at": [-2260, 1400], "groups": 6, "from": 60, "to": 300, "tall": 0.8 }, { "at": [-1400, 2350], "groups": 7, "from": 80, "to": 420 }, { "at": [-3300, 1500], "groups": 8, "from": 40, "to": 480 }
   ],
   "woods": {
-    "thin": 0.04,
+    "thin": 0.1,
     "bamboo": 2,
-    "mix": [{ "kind": "deadTree", "share": 4, "height": [5, 9] }, { "kind": "plumBlossom", "share": 3, "height": [4.5, 7] }, { "kind": "huangshanPine", "share": 0.35, "height": [7, 11] }],
+    "mix": [{ "kind": "deadTree", "share": 4, "height": [5, 9] }, { "kind": "plumBlossom", "share": 1.8, "height": [4.5, 7] }, { "kind": "huangshanPine", "share": 0.35, "height": [7, 11] }],
     "shore": [{ "kind": "plumBlossom", "share": 4, "height": [4.5, 7] }, { "kind": "willow", "share": 2, "height": [7, 10] }, { "kind": "deadTree", "share": 2, "height": [5, 8] }]
   },
   "caravans": ["azure"],

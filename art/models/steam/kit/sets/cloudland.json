@@ -1,161 +1,231 @@
 {
  "atlas": "steamKit_cloudland.png",
- "atlasSlots": 31,
+ "atlasSlots": 45,
  "materialMakerOverrides": [],
  "materials": {
+  "kitTread0": [
+   0,
+   0,
+   512
+  ],
+  "kitTread1": [
+   512,
+   0,
+   512
+  ],
+  "kitTread2": [
+   1024,
+   0,
+   512
+  ],
+  "kitTreadSlab": [
+   1536,
+   0,
+   512
+  ],
+  "hoopIron": [
+   0,
+   512,
+   512
+  ],
+  "flat7b786f": [
+   512,
+   512,
+   512
+  ],
   "crag868b82": [
-   0,
-   0,
+   1024,
+   512,
    512
   ],
   "strikeGlass": [
+   1536,
    512,
-   0,
    512
   ],
   "stairStone": [
-   1024,
    0,
+   1024,
    512
   ],
   "strikeVein": [
-   1536,
-   0,
+   512,
+   1024,
    512
   ],
-  "timber9c3027X": [
-   0,
-   512,
+  "stone97938a_0.9_0.34_0": [
+   1024,
+   1024,
    256
   ],
   "stonea6a196_1.6_0.6_0": [
-   256,
-   512,
+   1280,
+   1024,
+   256
+  ],
+  "planked7d6145_0.36": [
+   1536,
+   1024,
+   256
+  ],
+  "timber7d6145Y": [
+   1792,
+   1024,
+   256
+  ],
+  "timber9c3027X": [
+   1024,
+   1280,
    256
   ],
   "tilea08748": [
-   512,
-   512,
+   1280,
+   1280,
    256
   ],
   "flate6dfcd": [
-   768,
-   512,
+   1536,
+   1280,
    256
   ],
   "stonecbc8be_0.9_0.34_0": [
-   1024,
-   512,
+   1792,
+   1280,
    256
   ],
   "roofUnder6f4827": [
-   1280,
-   512,
+   0,
+   1536,
    256
   ],
   "timber9c3027Z": [
+   256,
    1536,
+   256
+  ],
+  "timber6f4827X": [
    512,
+   1536,
+   256
+  ],
+  "timber6f4827Y": [
+   768,
+   1536,
    256
   ],
   "timber96673aX": [
-   1792,
-   512,
+   1024,
+   1536,
    256
   ],
   "stonededbd1_1.6_0.6_0": [
-   0,
-   768,
+   1280,
+   1536,
    256
   ],
   "tile48525e": [
-   256,
-   768,
+   1536,
+   1536,
    256
   ],
   "kitLattice": [
-   512,
-   768,
+   1792,
+   1536,
    256
   ],
   "timber9c3027Y": [
-   768,
-   768,
+   0,
+   1792,
    256
   ],
   "roofFascia6f4827": [
-   1024,
-   768,
+   256,
+   1792,
+   256
+  ],
+  "lanternPaperffcf7a": [
+   512,
+   1792,
    256
   ],
   "skyWell": [
-   1280,
    768,
+   1792,
    256
   ],
   "lanternPapere8d9b4": [
-   1536,
-   768,
+   1024,
+   1792,
+   256
+  ],
+  "timber6f4827Z": [
+   1280,
+   1792,
    256
   ],
   "timber96673aZ": [
+   1536,
    1792,
-   768,
-   256
+   128
   ],
-  "kitGilt": [
-   0,
-   1024,
-   256
+  "lanternPaperc2442f": [
+   1664,
+   1792,
+   128
   ],
   "lanternCap6f4827": [
-   256,
-   1024,
-   256
+   1792,
+   1792,
+   128
+  ],
+  "kitGilt": [
+   1920,
+   1792,
+   128
   ],
   "skyWellCloud": [
-   512,
-   1024,
-   256
+   1536,
+   1920,
+   128
   ],
   "kitBronze": [
-   768,
-   1024,
-   256
+   1664,
+   1920,
+   128
   ],
   "dot7a3028": [
-   1024,
-   1024,
+   1792,
+   1920,
    64
   ],
   "dot3c7370": [
-   1088,
-   1024,
+   1856,
+   1920,
    64
   ],
   "dotd0a03a": [
-   1152,
-   1024,
+   1920,
+   1920,
    64
   ],
   "dot2f3238": [
-   1216,
-   1024,
+   1984,
+   1920,
    64
   ],
   "dot1d1a1c": [
-   1280,
-   1024,
+   1792,
+   1984,
    64
   ],
   "dot2e2b29": [
-   1344,
-   1024,
+   1856,
+   1984,
    64
   ],
   "dot3c3a36": [
-   1408,
-   1024,
+   1920,
+   1984,
    64
   ]
  },
@@ -241,7 +311,7 @@
     "mm_roofTiles_a08748": 1112,
     "mm_stoneFoundation_a6a196": 620
    },
-   "bytes": 903088
+   "bytes": 902512
   },
   {
    "name": "stairGate",
@@ -273,7 +343,7 @@
     "mm_roofTiles_a08748": 456,
     "mm_stoneFoundation_a6a196": 310
    },
-   "bytes": 446820
+   "bytes": 446500
   },
   {
    "name": "cloudPavilion",
@@ -308,7 +378,7 @@
     "mm_stoneFoundation_cbc8be": 64,
     "mm_stoneFoundation_dedbd1": 139
    },
-   "bytes": 752420
+   "bytes": 752292
   },
   {
    "name": "stairStele",
@@ -339,7 +409,7 @@
     "mm_roofTiles_a08748": 584,
     "mm_stoneFoundation_a6a196": 10
    },
-   "bytes": 372824
+   "bytes": 372856
   },
   {
    "name": "upstruckStone",
@@ -457,24 +527,353 @@
     "mm_stoneFoundation_a6a196": 28
    },
    "bytes": 471944
+  },
+  {
+   "name": "cloudpiercerStair_longStair_0",
+   "kit": "land",
+   "w": 76.36,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 33204,
+    "LOD1": 6168,
+    "LOD2": 1116
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 17.2,
+    "form": "bridge",
+    "eave": 30
+   },
+   "materials": {
+    "glow_ffcf7a": 72,
+    "mm_stoneFoundation_97938a": 1044,
+    "mm_stoneFoundation_a6a196": 2486
+   },
+   "bytes": 2414256
+  },
+  {
+   "name": "cloudpiercerStair_longStair_1",
+   "kit": "land",
+   "w": 76.36,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 33204,
+    "LOD1": 6168,
+    "LOD2": 1116
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 17.2,
+    "form": "bridge",
+    "eave": 30
+   },
+   "materials": {
+    "glow_ffcf7a": 72,
+    "mm_stoneFoundation_97938a": 1044,
+    "mm_stoneFoundation_a6a196": 2486
+   },
+   "bytes": 2414516
+  },
+  {
+   "name": "cloudpiercerStair_longStair_2",
+   "kit": "land",
+   "w": 76.361,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 33204,
+    "LOD1": 6168,
+    "LOD2": 1116
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 17.2,
+    "form": "bridge",
+    "eave": 30
+   },
+   "materials": {
+    "glow_ffcf7a": 72,
+    "mm_stoneFoundation_97938a": 1044,
+    "mm_stoneFoundation_a6a196": 2486
+   },
+   "bytes": 2417228
+  },
+  {
+   "name": "cloudpiercerStair_longStair_3",
+   "kit": "land",
+   "w": 76.36,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 33204,
+    "LOD1": 6168,
+    "LOD2": 1116
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 17.2,
+    "form": "bridge",
+    "eave": 30
+   },
+   "materials": {
+    "glow_ffcf7a": 72,
+    "mm_stoneFoundation_97938a": 1044,
+    "mm_stoneFoundation_a6a196": 2486
+   },
+   "bytes": 2414516
+  },
+  {
+   "name": "cloudpiercerStair_longStair_4",
+   "kit": "land",
+   "w": 74.876,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 33204,
+    "LOD1": 6168,
+    "LOD2": 1116
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 17.2,
+    "form": "bridge",
+    "eave": 30
+   },
+   "materials": {
+    "glow_ffcf7a": 72,
+    "mm_stoneFoundation_97938a": 1044,
+    "mm_stoneFoundation_a6a196": 2486
+   },
+   "bytes": 2414400
+  },
+  {
+   "name": "cloudpiercerSpan_west_0",
+   "kit": "land",
+   "w": 77.006,
+   "d": 3,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 15424,
+    "LOD1": 3144,
+    "LOD2": 644
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 6.2,
+    "form": "bridge",
+    "eave": 8
+   },
+   "materials": {
+    "glow_c2442f": 200,
+    "mm_darkTimber": 434,
+    "mm_darkTimber_7d6145": 1284,
+    "mm_redLacquer": 324
+   },
+   "bytes": 1346232
+  },
+  {
+   "name": "cloudpiercerSpan_farwest_0",
+   "kit": "land",
+   "w": 78.746,
+   "d": 3,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 15804,
+    "LOD1": 4104,
+    "LOD2": 644
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 7.2,
+    "form": "bridge",
+    "eave": 10
+   },
+   "materials": {
+    "glow_c2442f": 200,
+    "mm_darkTimber": 434,
+    "mm_darkTimber_7d6145": 1314,
+    "mm_redLacquer": 324
+   },
+   "bytes": 1409316
+  },
+  {
+   "name": "cloudpiercerSpan_east_0",
+   "kit": "land",
+   "w": 83.024,
+   "d": 3,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 16672,
+    "LOD1": 3216,
+    "LOD2": 708
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 5.2,
+    "form": "bridge",
+    "eave": 6
+   },
+   "materials": {
+    "glow_c2442f": 240,
+    "mm_darkTimber": 474,
+    "mm_darkTimber_7d6145": 1386,
+    "mm_redLacquer": 348
+   },
+   "bytes": 1447180
+  },
+  {
+   "name": "cloudpiercerSpan_farEast_0",
+   "kit": "land",
+   "w": 80.777,
+   "d": 3,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 16472,
+    "LOD1": 4116,
+    "LOD2": 652
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 8.2,
+    "form": "bridge",
+    "eave": 12
+   },
+   "materials": {
+    "glow_c2442f": 240,
+    "mm_darkTimber": 460,
+    "mm_darkTimber_7d6145": 1344,
+    "mm_redLacquer": 336
+   },
+   "bytes": 1459628
+  },
+  {
+   "name": "cloudpiercerSpan_well_0",
+   "kit": "land",
+   "w": 92.195,
+   "d": 3,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 18408,
+    "LOD1": 3780,
+    "LOD2": 780
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 6.2,
+    "form": "bridge",
+    "eave": 8
+   },
+   "materials": {
+    "glow_c2442f": 240,
+    "mm_darkTimber": 516,
+    "mm_darkTimber_7d6145": 1536,
+    "mm_redLacquer": 384
+   },
+   "bytes": 1606788
   }
  ],
  "mmMaterials": [
+  "glow_c2442f",
   "glow_e8d9b4",
+  "glow_ffcf7a",
   "mm_darkTimber",
+  "mm_darkTimber_7d6145",
   "mm_darkTimber_96673a",
   "mm_plaster",
   "mm_redLacquer",
   "mm_roofTiles",
   "mm_roofTiles_a08748",
+  "mm_stoneFoundation_97938a",
   "mm_stoneFoundation_a6a196",
   "mm_stoneFoundation_cbc8be",
   "mm_stoneFoundation_dedbd1"
  ],
  "seconds": {
-  "build": 2.4,
-  "atlasBake": 2.0,
-  "export": 0.8
+  "build": 16.3,
+  "atlasBake": 2.4,
+  "export": 2.3
  },
  "sheet": "steamKit_cloudland",
  "size": 2048

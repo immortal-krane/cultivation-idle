@@ -153,6 +153,7 @@ namespace AscendantDao.EditorTools
             float rock = Mathf.Max(Mathf.Max(Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.62f, 0.95f, slope)), 0.35f * RockCover(x, z) * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.4f, 0.75f, slope))), 0.42f * gravel);
             const float snow = 0;
             float soil = soilAt != null ? soilAt[gz * FW + gx] : 0f;
+            if (hasCity && InCity(new Vector2(x, z))) soil = Mathf.Max(soil, 0.3f + 0.4f * Mathf.PerlinNoise(x / 11f + 3.7f, z / 11f + 8.1f)); // look lane: a city's ground is trodden
             rock *= (1f - road) * (1f - soil); bool green = greenAt != null && greenAt[gz * FW + gx]; if (green) rock = 0f; // the rice terraces' banks are earth and grass
             float earth = Mathf.Max(Mathf.Max(Mathf.Max(0.9f * bankAt[gz * FW + gx], 0.58f * gravel), Mathf.Max(0.97f * road, soil)), 0.5f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.3f, 0.6f, slope)) * (1 - RockCover(x, z))) * (1 - rock - snow);
             if (green) earth = Mathf.Max(0.97f * road, soil); // their steep faces are grown over
