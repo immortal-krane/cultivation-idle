@@ -6,7 +6,7 @@
   "afoot": 1,
   "look": {"grass": "6fa548", "earth": "a08a62", "rock": "8d8e83", "water": "2fb3ad", "sand": "e2d3ac", "blades": 0.9, "haze": "cfe6e4", "hazeBy": 0.3, "near": 1.0, "far": 1.1,
     "patches": [
-      {"at": [9655, -2105], "half": [170, 150], "grass": "c2b44a", "earth": "a8905a", "blades": 0.8, "thin": 0.1, "why": "the gold rice steps over Goldsteps"},
+      {"at": [9655, -2105], "half": [170, 150], "grass": "a3a650", "earth": "a8905a", "blades": 0.8, "thin": 0.1, "why": "the gold rice steps over Goldsteps"},
       {"at": [9200, -1790], "half": [280, 150], "grass": "4f8a40", "thin": -0.05, "why": "the dark wooded hill behind the palace"},
       {"at": [9600, -3110], "half": [200, 170], "grass": "8ab24e", "earth": "b89e6c", "why": "the ring island, lighter and sandier"}
     ]},

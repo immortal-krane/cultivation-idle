@@ -1387,9 +1387,9 @@
   "mm_stoneFoundation_dedbd1"
  ],
  "seconds": {
-  "build": 7.2,
-  "atlasBake": 2.4,
-  "export": 1.6
+  "build": 6.9,
+  "atlasBake": 2.5,
+  "export": 1.5
  },
  "sheet": "steamKit_isles",
  "size": 2048
