@@ -75,9 +75,10 @@ namespace AscendantDao.Game
             float ease = under * under * (3f - 2f * under);
             if (blade != null)
             {
+                // The light trails forward flight only: rising or sinking in place leaves no column under the feet.
                 blade.localPosition = new Vector3(0, Mathf.Lerp(0.5f, 0.015f, ease), 0); blade.localRotation = Quaternion.Euler(lean * 0.8f, (1f - ease) * 200f, bank) * sway;
                 blade.localScale = Vector3.one * Mathf.Lerp(0.3f, 1f, ease);
-                tail.emitting = up && speed > 5f && light != null; float grown = Mathf.Clamp01(realm / 9f);
+                tail.emitting = up && new Vector2(v.x, v.z).magnitude > 5f && light != null; float grown = Mathf.Clamp01(realm / 9f);
                 tail.time = Mathf.Lerp(0.25f, 0.75f + 0.75f * grown, fast); tail.widthMultiplier = Mathf.Lerp(0.1f, 0.34f + 0.3f * grown, fast);
             }
             if (pose == null) return;
