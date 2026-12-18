@@ -69,6 +69,16 @@ namespace AscendantDao.EditorTools
             { "walkingElder", Legs(Beast.Way.Keeps, 4f) }, { "whiteStag", Legs(Beast.Way.Grazes, 4f) },
         };
 
+        /// <summary>Each land's terror (data/terrors.ts): grown from its lord, whose model it wears, this much larger.</summary>
+        static readonly Dictionary<string, string> Terrors = new Dictionary<string, string>
+        {
+            { "azureFoothills", "moonshadowWolfKing" }, { "willowmere", "goldenCarpKing" }, { "blackwindMarsh", "blackwaterCrocKing" }, { "redDust", "tollKing" },
+            { "emberWastes", "salamanderKing" }, { "frostpeak", "frostWyrm" }, { "kunlun", "brokenSwordPatriarch" }, { "mirageSands", "sandQueen" },
+            { "leviathanCoast", "abyssalLeviathan" }, { "soulValley", "ghostKing" }, { "venomJungle", "venomMother" }, { "thousandIsles", "isleTurtle" },
+            { "ghostlightFens", "lanternKeeper" }, { "fallenBattlefield", "fallenGeneral" }, { "cloudpiercer", "stairGatekeeper" }, { "southernWilds", "whiteStag" },
+        };
+        const float Older = 1.3f;
+
         /// <summary>The great ones, whose picture is kept at its full size (ModelTextures.cs): the rest are never that large on the screen.</summary>
         internal static bool Great(string texture)
         {
@@ -92,7 +102,19 @@ namespace AscendantDao.EditorTools
                 if (root == null) { none.Add(kv.Key); continue; }
                 PrefabUtility.SaveAsPrefabAsset(root, Dir + kv.Key + ".prefab"); Object.DestroyImmediate(root); made++;
             }
-            log.Add("Beasts of the hunting grounds: " + made + " of " + All.Count + (none.Count > 0 ? "; no model for " + string.Join(", ", none) + " (tools/sync-models.mjs)" : ""));
+            // The terrors, each under its own name (terror_<land>), the lord's model older and larger.
+            int grown = 0;
+            foreach (var t in Terrors)
+            {
+                Make lord; string name = "terror_" + t.Key; if (!All.TryGetValue(t.Value, out lord)) { none.Add(name); continue; }
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/monsters/" + t.Value + ".gltf");
+                if (model == null) { none.Add(name); continue; }
+                var m = new Make { tall = lord.tall * Older, deep = lord.deep * Older, plan = lord.plan, way = lord.way, hover = lord.hover, glow = lord.glow };
+                var root = m.plan == Beast.Plan.Bones ? WithBones(t.Value, m, name) : Boneless(name, m, model);
+                if (root == null) { none.Add(name); continue; }
+                PrefabUtility.SaveAsPrefabAsset(root, Dir + name + ".prefab"); Object.DestroyImmediate(root); grown++;
+            }
+            log.Add("Beasts of the hunting grounds: " + made + " of " + All.Count + "; terrors: " + grown + " of " + Terrors.Count + (none.Count > 0 ? "; no model for " + string.Join(", ", none) + " (tools/sync-models.mjs)" : ""));
         }
 
         static void Fill(Beast b, Make m, Bounds box)
@@ -102,9 +124,9 @@ namespace AscendantDao.EditorTools
             if (m.plan == Beast.Plan.Wings) { b.half = b.tall * 0.3f; b.deep = Mathf.Max(b.half * 2f, box.size.z * 0.7f); }
         }
 
-        static GameObject WithBones(string id, Make m)
+        static GameObject WithBones(string id, Make m, string name = null)
         {
-            var root = new GameObject(id); var fig = SceneBuilder.Animated("monsters/" + id, root.transform, m.tall, "Body");
+            var root = new GameObject(name ?? id); var fig = SceneBuilder.Animated("monsters/" + id, root.transform, m.tall, "Body");
             if (fig == null) { Object.DestroyImmediate(root); return null; }
             var beast = root.AddComponent<Beast>(); beast.figure = fig; beast.body = fig.transform.parent;
             Fill(beast, m, SceneBuilder.BoundsOf(root)); Quiet(root); return root;

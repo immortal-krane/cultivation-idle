@@ -20,6 +20,8 @@ namespace AscendantDao.Game
 
         /// <summary>A ground wakes when one comes this near it, and is let go when one is this far off.</summary>
         const float Wakes = 170f, Sleeps = 215f;
+        /// <summary>A terror's lair wakes only this near: close by, and never taking a ground's herd from round them.</summary>
+        const float DenWakes = 70f;
         /// <summary>walker.ts, moves.ts: a step aside, its length, and how long before the next.</summary>
         const float DodgeSec = 0.55f, DodgeFar = 4.5f, DodgeWait = 1.1f;
         /// <summary>Where in each clip the blade is through them: measured on both bodies, where the point of the sword goes fastest.</summary>
@@ -85,8 +87,9 @@ namespace AscendantDao.Game
             if (here != null && Underground.Now == null)
                 foreach (var s in here.sites)
                 {
-                    if (s.kind != "hunt") continue; var k = here.Find(s.id + "King");
+                    bool den = s.kind == "lair"; if (s.kind != "hunt" && !den) continue; var k = den ? null : here.Find(s.id + "King");
                     float d = Mathf.Min(Flat(s.at, you), k != null ? Flat(k.at, you) : 9999f); if (ground != null && s.id != ground.id) d += Sleeps - Wakes; // it does not go back and forth between two
+                    if (den) d += Wakes - DenWakes;
                     if (d < near) { near = d; best = s; lair = k; }
                 }
             if (ground != null && best != null && best.id == ground.id) { if (Time.unscaledTime > again) { again = Time.unscaledTime + 15f; Ask(ground, null); } return; }
@@ -106,11 +109,24 @@ namespace AscendantDao.Game
                 waking = null; ground = s; told = v; again = Time.unscaledTime + 15f; Refused = S(v, "refused");
                 var rules = new Rules { strike = F(v, "strike"), burst = F(v, "burst"), reach = F(v, "reach"), foeReach = F(v, "foeReach"), windup = F(v, "windup"), aggro = F(v, "aggro"), radius = F(v, "radius"), herdBack = F(v, "herdBack"), kingBack = F(v, "kingBack"), herd = (int)F(v, "herd") };
                 var breeds = new List<Breed>(); foreach (var a in v["animals"].Items) breeds.Add(Read(a, new Breed()));
-                herd = new Herd(s, lair, rules, breeds, F(v, "kingIn")) { Blow = Blow, Healed = q => Engine.Calm(q.uid) };
+                var at = s.kind == "lair" ? Den(s) : s;
+                herd = new Herd(at, s.kind == "lair" ? at : lair, rules, breeds, F(v, "kingIn")) { Blow = Blow, Healed = q => Engine.Calm(q.uid) };
             });
         }
 
-        void Learn(JsonValue v) { told = v; foreach (var a in v["animals"].Items) { var b = herd.breeds.Find(o => o.id == S(a, "id")); if (b != null) Read(a, b); } }
+        void Learn(JsonValue v)
+        {
+            told = v;
+            foreach (var a in v["animals"].Items)
+            {
+                var b = herd.breeds.Find(o => o.id == S(a, "id")); if (b != null) { Read(a, b); continue; }
+                // One that was not there when they came: a terror whose lair has just been found.
+                b = Read(a, new Breed()); b.coming = Resources.LoadAsync<GameObject>("Monsters/" + b.id); herd.breeds.Add(b);
+            }
+        }
+
+        /// <summary>A lair as a ground with its terror alone (src/steam/terror.ts): it waits where one stands before the lair.</summary>
+        static Sites.Site Den(Sites.Site s) { return new Sites.Site { id = s.id, kind = s.kind, name = s.name, at = s.stand, stand = s.stand, yaw = s.yaw, room = Mathf.Max(s.room, 10f), way = s.way }; }
 
         static Breed Read(JsonValue a, Breed b)
         {
@@ -297,7 +313,7 @@ namespace AscendantDao.Game
         /// <summary>On coming into a ground: its name and what lives there, or why it is not for them yet. Once a visit.</summary>
         void Greet(Vector3 you)
         {
-            if (greeted == ground.id || !Afoot || keeper.Hud.MenuOpen || Flat(you, ground.at) > herd.rules.radius + 8f) return;
+            if (greeted == ground.id || ground.kind == "lair" || !Afoot || keeper.Hud.MenuOpen || Flat(you, ground.at) > herd.rules.radius + 8f) return;
             greeted = ground.id; var names = new List<string>(); foreach (var b in herd.breeds) if (!b.king) names.Add(b.name);
             keeper.Hud.Toast("<b>" + S(told, "name") + "</b>\n" + (Refused.Length > 0 ? Refused : string.Join(", ", names)), 6f);
         }
