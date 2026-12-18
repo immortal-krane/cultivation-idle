@@ -16,7 +16,7 @@
     { "id": "snowmelt", "name": "Snowmelt", "kind": "farming", "at": [3720, 1450], "radius": 56, "height": 48, "ease": 90, "why": "the last green fields below the snow, on the Red Dust road" }
   ],
   "mounds": [
-    { "at": [4200, 3020], "radius": 34, "level": 216, "ease": 26, "why": "the shoulder the bell stands on" },
+    { "at": [4150, 2962], "radius": 30, "level": 172, "ease": 22, "why": "the knoll north of the town the bell stands on (owner, 2026-12-18: brought forward from the shoulder at 4200, 3020)" },
     { "at": [3900, 2985], "radius": 18, "level": 222, "ease": 20, "why": "the west terrace" },
     { "at": [4560, 2965], "radius": 18, "level": 224, "ease": 20, "why": "the east terrace, across the icefall" },
     { "at": [5300, 2862], "radius": 24, "level": 228, "ease": 26, "why": "the Wyrm's Shelf, over the Cloudpiercer road" },
@@ -36,7 +36,7 @@
       { "id": "redDust", "name": "the Red Dust road", "kind": "mountain", "points": [[4170, 2820], [4325, 2700], [4330, 2610], [4208, 2450], [4030, 2350], [3920, 2144], [3824, 1968], [3760, 1760], [3690, 1560], [3600, 1440], [3424, 1270], [3264, 1024]] },
       { "id": "kunlun", "name": "the Kunlun road", "kind": "mountain", "points": [[4335, 2650], [4450, 2700], [4608, 2592], [4768, 2432], [4896, 2272], [5056, 2160], [5200, 2032], [5344, 1888], [5440, 1792]] },
       { "id": "cloudpiercer", "name": "the Cloudpiercer road", "kind": "mountain", "points": [[4130, 2860], [4300, 2870], [4496, 2862], [4720, 2845], [4944, 2820], [5152, 2772], [5376, 2768], [5600, 2768], [5888, 2768]] },
-      { "id": "bell", "name": "the way up to the bell", "kind": "lane", "points": [[4000, 2850], [3880, 2868], [3838, 2906], [4080, 2990], [4185, 2985]] },
+      { "id": "bell", "name": "the way up to the bell", "kind": "lane", "points": [[4060, 2880], [4120, 2898], [4228, 2918], [4185, 2948]] },
       { "id": "river", "name": "the river lane", "kind": "lane", "points": [[3815, 1950], [3740, 1975], [3665, 2000], [3600, 1990], [3555, 1920], [3500, 1840], [3440, 1735]], "why": "down to the fishing banks of the long valley" },
       { "id": "east", "name": "the way to the east terrace", "kind": "lane", "points": [[4500, 2864], [4640, 2890], [4650, 2930], [4575, 2950]] }
     ]
@@ -78,7 +78,7 @@
     { "id": "frozenBell", "name": "the Bell Under the Ice", "keeps": "hpFrozenBell", "model": "frozenBell", "size": 8, "near": [4215, 2640], "walk": false }
   ],
   "places": [
-    { "id": "bellTemple", "name": "the Bell of Frostpeak", "model": "bellTemple", "size": [34, 46, 33], "near": [4200, 3020], "to": 5, "rise": 4, "on": "level", "facing": 185, "clear": 12, "path": 200 },
+    { "id": "bellTemple", "name": "the Bell of Frostpeak", "model": "bellTemple", "size": [34, 46, 33], "near": [4150, 2962], "to": 5, "rise": 4, "on": "level", "facing": 205, "clear": 12, "path": 200 },
     { "id": "westTerrace", "name": "the west star terrace", "model": "starTerrace", "size": [24, 25, 5], "near": [3900, 2985], "to": 5, "rise": 3, "on": "level", "facing": 170, "clear": 5, "path": 200 },
     { "id": "eastTerrace", "name": "the east star terrace", "model": "starTerrace", "size": [24, 25, 5], "near": [4560, 2965], "to": 5, "rise": 3, "on": "level", "facing": 190, "clear": 5, "path": 200 },
     { "id": "bellHall", "name": "the bell keepers' hall", "model": "sectHall", "use": "lecture", "size": [28, 17, 9], "near": [3990, 2960], "to": 95, "rise": 6, "on": "level", "facing": 180, "path": 300 },
@@ -97,7 +97,7 @@
   "banks": [{ "name": "the bank below the lake", "at": [3850, 2290] }, { "name": "the long valley bank", "at": [3640, 2060] }, { "name": "the pine bank", "at": [400, 1600] }, { "name": "the gorge bank", "at": [3720, 2190] }, { "name": "the bank under the falls", "at": [3220, 1110] }],
   "plots": [{ "name": "the plot by Snowmelt", "at": [3560, 1320] }, { "name": "the plot in the long valley", "at": [3700, 1980] }, { "name": "the plot by Pinewatch", "at": [1950, 2440] }],
   "seats": [
-    { "id": "seatBell", "name": "the seat under the bell", "at": [3980, 2960], "within": 420, "on": "field" },
+    { "id": "seatBell", "name": "the seat under the bell", "at": [4245, 2935], "within": 90, "on": "field" },
     { "id": "seatLakeIce", "name": "the seat by the frozen lake", "at": [4000, 2600], "within": 300, "on": "shore" },
     { "id": "seatPines", "name": "the seat among the snow pines", "at": [2100, 2500], "within": 420, "on": "wood" },
     { "id": "seatIcefall", "name": "the seat by the long falls", "at": [3250, 1300], "within": 420, "on": "hill" },
