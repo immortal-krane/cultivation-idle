@@ -61,6 +61,7 @@
       {"id": "ford", "name": "the lane to Cooling Ford", "kind": "lane", "points": [[4512, 150], [4550, 136], [4592, 124]]}
     ]
   },
+  "colours": {"99948a": "5f5a54", "7d786e": "4b4641", "48525e": "37343a", "5a4c41": "4c4138", "4a443d": "37343a", "3d6352": "363b40", "e6dfcd": "b39268"},
   "layout": {
     "lookout": 0.2,
     "city": {"form": "wheel", "at": [6075, -505], "across": 160, "sides": 12, "gates": [0, 180, 270], "square": 52, "rings": [82, 118, 151], "middle": "furnacePalace", "middleSize": [46, 44, 34], "stalls": [38, 40.6], "style": "red", "venues": [{"what": "auction", "at": 60}, {"what": "restaurant", "at": 120}, {"what": "teahouse", "at": 225}, {"what": "inn", "at": 315}], "yards": [{"at": 90, "ring": 1}], "wall": {"height": 9, "thick": 5, "gate": 14, "tower": 11}, "kitDistrict": {"from": [5920, -660], "to": [6230, -350], "buildings": "everywhere", "why": "the whole rock"}, "suburbs": {"from": 120, "to": 190, "why": "there is no room outside but the crater's edge"}},
