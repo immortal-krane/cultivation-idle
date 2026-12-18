@@ -34,7 +34,10 @@ namespace AscendantDao.EditorTools
             for (int j = 0; j < w.H; j++)
                 for (int i = 0; i < w.W; i++)
                 {
-                    int k = j * w.W + i, land = w.Owner(Mathf.FloorToInt((w.ox - i) * w.step / Size), Mathf.FloorToInt((j - w.oy) * w.step / Size)); if (land < 0) land = w.region[k];
+                    // Where two lands meet along a whole row of tiles, the line between their colours wanders up to about 100 m
+                    // either side of it, so from the air it is not drawn with a ruler.
+                    float wi = i + (Mathf.PerlinNoise(i * 0.04f + 17.3f, j * 0.04f) - 0.5f) * 12f, wj = j + (Mathf.PerlinNoise(i * 0.04f, j * 0.04f + 41.7f) - 0.5f) * 12f;
+                    int k = j * w.W + i, land = w.Owner(Mathf.FloorToInt((w.ox - wi) * w.step / Size), Mathf.FloorToInt((wj - w.oy) * w.step / Size)); if (land < 0) land = w.Owner(Mathf.FloorToInt((w.ox - i) * w.step / Size), Mathf.FloorToInt((j - w.oy) * w.step / Size)); if (land < 0) land = w.region[k];
                     if (land < looks.Length && looks[land] != null) for (int t = 0; t < tints.Length; t++) tints[t][k] = Patched(looks[land][t], over[land], t, new Vector2((i - w.ox) * w.step, (w.oy - j) * w.step));
                 }
             foreach (var t in tints) for (int pass = 0; pass < 2; pass++) { Soften(t, w.W, w.H, 1, w.W, 2); Soften(t, w.H, w.W, w.W, 1, 2); }
