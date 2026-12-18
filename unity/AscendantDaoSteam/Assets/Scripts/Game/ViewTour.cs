@@ -54,6 +54,14 @@ namespace AscendantDao.Game
                     else if (how == "walk" || how == "run") { w.steerRun = how == "run"; w.steerTo = at + ahead * 5000f; }
                 }
                 float settle = how == "stand" || how == "eye" ? 2.5f : 1.2f; yield return new WaitForSeconds(settle); float until = Time.realtimeSinceStartup + 10f; while (how == "eye" && !w.world.ReadyRound(at, 300f) && Time.realtimeSinceStartup < until) yield return null;
+                if (how == "eye") // an eye in a tree's crown sees only leaves: step it back along the view until it stands clear
+                {
+                    var woods = Object.FindObjectsByType<Wilds>(FindObjectsSortMode.None); var cam = follow.transform; float back = 0f;
+                    var planted = new List<Bounds>(); foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) { var holder = r.transform.parent; while (holder != null && holder.name != "Plants") holder = holder.parent; if (holder != null && r.bounds.size.y > 3f) planted.Add(r.bounds); }
+                    System.Func<Vector3, bool> inside = p => { foreach (var x in woods) if (x.InCrown(p)) return true; foreach (var b in planted) if (b.Contains(p)) return true; return false; };
+                    while (back < 40f && inside(cam.position)) { back += 2f; var p = cam.position - ahead * 2f; float g = w.world.CoarseHeight(p.x, p.z); if (p.y < g + up) p.y = g + up; cam.position = p; }
+                    if (back > 0f) said.Add(t[0] + ": the eye stood in something; stepped back " + back.ToString("0") + " m");
+                }
                 var ms = new List<float>(); float over = Time.realtimeSinceStartup + 3f; while (Time.realtimeSinceStartup < over) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); }
                 for (int i = 0; i < burst; i++)
                 {

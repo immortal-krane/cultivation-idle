@@ -143,6 +143,23 @@ namespace AscendantDao.Game
             Shader.SetGlobalVector("_WildSight", new Vector4(nearScale, p == 1 ? 0.65f : 1.1f, 0, 0));
         }
 
+        /// <summary>Whether a point lies in the crown of one of these trees (for the view tour: an eye there sees only leaves).</summary>
+        public bool InCrown(Vector3 p)
+        {
+            if (!items.IsCreated || !starts.IsCreated || apart == null) return false; const float R = 20f;
+            for (int b = Mathf.FloorToInt((p.z - R - z0) / cell); b <= Mathf.FloorToInt((p.z + R - z0) / cell); b++)
+            {
+                int s, last; if (!Row(b, p.x, R, out s, out last)) continue;
+                for (; s <= last; s++) for (int i = starts[s], end = apart[s] ? i : starts[s + 1]; i < end; i++)
+                {
+                    var it = items[i]; var kd = kinds[it.kind]; if (kd.stone || it.height < 3f) continue;
+                    float r = kd.reach * it.height, dx = p.x - it.at.x, dz = p.z - it.at.z;
+                    if (dx * dx + dz * dz < r * r && p.y > it.at.y + it.height * 0.25f && p.y < it.at.y + it.height * 1.05f) return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>The squares of one row that lie round a point, first and last.</summary>
         bool Row(int b, float x, float r, out int from, out int to)
         {
