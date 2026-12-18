@@ -46,6 +46,8 @@ namespace AscendantDao.Game
         public float Falling { get; private set; }
         public float Wind { get; private set; }
         public float Wet { get; private set; }
+        /// <summary>0 as it is, 1 nothing falls: only what is seen falling, the weather itself goes on.</summary>
+        [NonSerialized] public float stilled;
 
         /// <summary>What the engine last said it is, by the website's name; null before it has.</summary>
         public string Told { get { return told != null ? told["kind"].AsString() : null; } }
@@ -139,10 +141,11 @@ namespace AscendantDao.Game
             if (Mathf.Abs(Wet - shownWet) > 0.01f || Wet == 0f && shownWet != 0f) Wetten(Wet);
             Shader.SetGlobalFloat(RainId, falling == Falls.Rain ? Falling : 0f);
             bool below = Underground.Now != null;
-            var eye = Camera.main; if (Falling < 0.01f || below || eye == null || fall == null) return;
+            float falls = Falling * (1f - Mathf.Clamp01(stilled)); // a wonder may hold the fall back for a moment (Wonders.cs)
+            var eye = Camera.main; if (falls < 0.01f || below || eye == null || fall == null) return;
             Survey(eye.transform.position);
             if (mesh == null) mesh = Build(Settings.Preset == 0 ? 24000 : 9000);
-            fall.SetFloat(FallId, Falling); var gust = new Vector3(4f, 0, 3f) * Wind; blown += gust * dt; blown.x = Mathf.Repeat(blown.x, Box); blown.z = Mathf.Repeat(blown.z, Box);
+            fall.SetFloat(FallId, falls); var gust = new Vector3(4f, 0, 3f) * Wind; blown += gust * dt; blown.x = Mathf.Repeat(blown.x, Box); blown.z = Mathf.Repeat(blown.z, Box);
             fall.SetVector(WindId, gust); fall.SetVector(BlownId, blown); // how far it has been carried: the wind changes, and nothing may jump
             var p = new RenderParams(fall) { worldBounds = new Bounds(eye.transform.position, Vector3.one * 60f), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
             Graphics.RenderMesh(p, mesh, 0, Matrix4x4.identity);
