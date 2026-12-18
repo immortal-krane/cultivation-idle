@@ -415,7 +415,7 @@ namespace AscendantDao.EditorTools
         static readonly Dictionary<string, Material> mmMats = new Dictionary<string, Material>();
         // The colour each texture was made in: a tinted copy multiplies the texture by (its colour / this).
         static readonly Dictionary<string, string> TintRef = new Dictionary<string, string> {
-            { "plaster", "e6dfcd" }, { "darkTimber", "6f4827" }, { "redLacquer", "9c3027" }, { "roofTiles", "48525e" }, { "stoneFoundation", "8d8a80" } };
+            { "plaster", "e6dfcd" }, { "darkTimber", "6f4827" }, { "redLacquer", "9c3027" }, { "roofTiles", "48525e" }, { "stoneFoundation", "8d8a80" }, { "avenuePaving", "99948a" }, { "alleyPaving", "7d786e" } };
 
         static void LoadMaterials()
         {
@@ -526,13 +526,14 @@ namespace AscendantDao.EditorTools
         {
             Material avenue, alley;
             if (!mmMats.TryGetValue("mm_avenuePaving", out avenue) || !mmMats.TryGetValue("mm_alleyPaving", out alley)) return;
+            avenue = KitMaterial("mm_avenuePaving") ?? avenue; alley = KitMaterial("mm_alleyPaving") ?? alley; // this land's own, if its plan names them (LandLook.cs)
             GameObject root = null; int pieces = 0;
             var paved = new List<Road>(roads); paved.AddRange(sectWays); // and the sect's ways (FoothillsSect.cs)
             foreach (var r in paved)
             {
                 if (r.id == null || !r.id.StartsWith("city") && !r.id.StartsWith("sectWay") && r.kind != "avenue") continue;
                 bool street = r.kind == "street" || r.kind == "avenue"; // the avenues from gate to gate; through the market square they are narrower, with packed earth either side
-                var mat = street ? avenue : alley; float size = street ? 4f : 2f, lift = street ? 0.045f : 0.035f;
+                var mat = street ? avenue : alley; float size = street ? 2f : 2f, lift = street ? 0.045f : 0.035f;
                 // The road resampled every 2 m, in runs that start inside this tile.
                 var pts = new List<Vector2>();
                 for (int i = 0; i < r.pts.Count - 1; i++)
