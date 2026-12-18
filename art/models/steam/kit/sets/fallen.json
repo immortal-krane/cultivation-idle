@@ -1,6 +1,6 @@
 {
  "atlas": "steamKit_fallen.png",
- "atlasSlots": 59,
+ "atlasSlots": 68,
  "materialMakerOverrides": [],
  "materials": {
   "godStone": [
@@ -38,264 +38,309 @@
    512,
    256
   ],
-  "godDark": [
+  "stone97938a_0.9_0.34_0": [
    1280,
    512,
    256
   ],
-  "kitClothd8c7a3": [
+  "planked7d6145_0.34": [
    1536,
    512,
    256
   ],
-  "kitCloth96291f": [
+  "timber6f4827X": [
    1792,
    512,
    256
   ],
-  "kitCloth9c382c": [
+  "stone716d65_1.2_0.45_0": [
    1024,
+   768,
+   256
+  ],
+  "timber7d6145Y": [
+   1280,
    768,
    256
   ],
   "stonea6a196_1.6_0.6_0": [
-   1280,
+   1536,
    768,
+   256
+  ],
+  "godDark": [
+   1792,
+   768,
+   256
+  ],
+  "timber9c3027X": [
+   0,
+   1024,
+   256
+  ],
+  "kitClothd8c7a3": [
+   256,
+   1024,
+   256
+  ],
+  "timber6f4827Y": [
+   512,
+   1024,
+   256
+  ],
+  "timber9c3027Z": [
+   768,
+   1024,
+   256
+  ],
+  "kitCloth96291f": [
+   1024,
+   1024,
+   256
+  ],
+  "kitCloth9c382c": [
+   1280,
+   1024,
    256
   ],
   "godCrack": [
    1536,
-   768,
+   1024,
    256
   ],
   "timber5f4835Z": [
    1792,
-   768,
+   1024,
    256
   ],
   "kitBronze": [
    0,
-   1024,
-   256
-  ],
-  "kitCloth2c2a2e": [
-   256,
-   1024,
-   256
-  ],
-  "timber5f4835X": [
-   512,
-   1024,
+   1280,
    256
   ],
   "flat7b786f": [
+   256,
+   1280,
+   256
+  ],
+  "kitCloth2c2a2e": [
+   512,
+   1280,
+   256
+  ],
+  "timber5f4835X": [
    768,
-   1024,
+   1280,
    256
   ],
   "timber2d2724X": [
    1024,
-   1024,
+   1280,
    256
   ],
   "kitClotha8473a": [
    1280,
-   1024,
+   1280,
    256
   ],
   "timber42332aX": [
    1536,
-   1024,
+   1280,
    256
   ],
-  "stone97938a_0.9_0.34_0": [
+  "timber6f4827Z": [
    1792,
-   1024,
+   1280,
    256
   ],
   "kitClotha5322a": [
    0,
-   1280,
+   1536,
    256
   ],
   "kitCloth7a221b": [
    256,
-   1280,
+   1536,
    256
   ],
   "timber8e2f27Z": [
    512,
-   1280,
+   1536,
    256
   ],
   "fallenSteel": [
    768,
-   1280,
+   1536,
    256
   ],
   "timber4a2a24Z": [
    1024,
-   1280,
+   1536,
    256
   ],
   "godNail": [
    1280,
-   1280,
+   1536,
+   256
+  ],
+  "lanternPaperc2442f": [
+   1536,
+   1536,
    256
   ],
   "kitClothc79a45": [
+   1792,
    1536,
-   1280,
    256
   ],
   "kitClothEdge5a1913": [
-   1792,
-   1280,
-   256
-  ],
-  "timber6f4827X": [
    0,
-   1536,
+   1792,
    256
   ],
   "kitClothc08a35": [
    256,
-   1536,
+   1792,
    256
   ],
   "timber8a7a58X": [
    512,
-   1536,
+   1792,
    256
   ],
   "timber8a6b49X": [
    768,
-   1536,
+   1792,
+   256
+  ],
+  "lanternCap6f4827": [
+   1024,
+   1792,
    256
   ],
   "timber8e2f27X": [
-   1024,
-   1536,
-   256
+   1280,
+   1792,
+   128
   ],
   "kitClothd9b565": [
-   1280,
-   1536,
-   256
+   1408,
+   1792,
+   128
   ],
   "kitClothe3d3a8": [
    1536,
-   1536,
-   256
+   1792,
+   128
   ],
   "timber4a2a24X": [
+   1664,
    1792,
-   1536,
-   256
+   128
   ],
   "lanternPapere8783a": [
-   0,
    1792,
-   256
+   1792,
+   128
   ],
   "dotb98d3c": [
-   256,
+   1920,
    1792,
    64
   ],
   "dot231f1d": [
-   320,
+   1984,
    1792,
    64
   ],
   "dot171416": [
-   384,
-   1792,
+   1920,
+   1856,
    64
   ],
   "dotb48a3c": [
-   448,
-   1792,
+   1984,
+   1856,
    64
   ],
   "dot565a60": [
-   512,
-   1792,
+   1280,
+   1920,
    64
   ],
   "dot2b211d": [
-   576,
-   1792,
+   1344,
+   1920,
    64
   ],
   "dot7d2a24": [
-   640,
-   1792,
+   1408,
+   1920,
    64
   ],
   "dot7a4b35": [
-   704,
-   1792,
+   1472,
+   1920,
    64
   ],
   "dota69c8e": [
-   768,
-   1792,
+   1536,
+   1920,
    64
   ],
   "dot7a5a34": [
-   832,
-   1792,
+   1600,
+   1920,
    64
   ],
   "dot96291f": [
-   896,
-   1792,
+   1664,
+   1920,
    64
   ],
   "dot4a2f26": [
-   960,
-   1792,
+   1728,
+   1920,
    64
   ],
   "dotc8963a": [
-   1024,
    1792,
+   1920,
    64
   ],
   "dot8b3a2a": [
-   1088,
-   1792,
+   1856,
+   1920,
    64
   ],
   "dotc98b3a": [
-   1152,
-   1792,
+   1920,
+   1920,
    64
   ],
   "dotd8cbb0": [
-   1216,
-   1792,
+   1984,
+   1920,
    64
   ],
   "dota8442f": [
    1280,
-   1792,
+   1984,
    64
   ],
   "dot2f3b46": [
    1344,
-   1792,
+   1984,
    64
   ],
   "dot5d2420": [
    1408,
-   1792,
+   1984,
    64
   ],
   "dot8d9398": [
    1472,
-   1792,
+   1984,
    64
   ]
  },
@@ -800,9 +845,154 @@
     "mm_darkTimber_5f4835": 77
    },
    "bytes": 199272
+  },
+  {
+   "name": "bridge_fallenBattlefield_redDust",
+   "kit": "land",
+   "w": 32.957,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 5380,
+    "LOD1": 2164,
+    "LOD2": 1116
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": -0.148
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 454,
+    "mm_darkTimber_7d6145": 582,
+    "mm_redLacquer": 1088,
+    "mm_stoneFoundation_716d65": 7,
+    "mm_stoneFoundation_97938a": 27,
+    "mm_stoneFoundation_a6a196": 20
+   },
+   "bytes": 620612
+  },
+  {
+   "name": "bridge_fallenBattlefield_jungle",
+   "kit": "land",
+   "w": 58.981,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 9504,
+    "LOD1": 4048,
+    "LOD2": 2252
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": 0.334
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 1102,
+    "mm_darkTimber_7d6145": 1038,
+    "mm_redLacquer": 1848,
+    "mm_stoneFoundation_716d65": 28,
+    "mm_stoneFoundation_97938a": 48,
+    "mm_stoneFoundation_a6a196": 44
+   },
+   "bytes": 1125956
+  },
+  {
+   "name": "bridge_fallenBattlefield_mirage",
+   "kit": "land",
+   "w": 55.137,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 8752,
+    "LOD1": 3636,
+    "LOD2": 1988
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": -1.208
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 906,
+    "mm_darkTimber_7d6145": 972,
+    "mm_redLacquer": 1772,
+    "mm_stoneFoundation_716d65": 21,
+    "mm_stoneFoundation_97938a": 41,
+    "mm_stoneFoundation_a6a196": 36
+   },
+   "bytes": 1026872
+  },
+  {
+   "name": "bridge_fallenBattlefield_mirage2",
+   "kit": "land",
+   "w": 67.579,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 10640,
+    "LOD1": 4480,
+    "LOD2": 2500
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": 4.248
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 1162,
+    "mm_darkTimber_7d6145": 1194,
+    "mm_redLacquer": 2152,
+    "mm_stoneFoundation_716d65": 28,
+    "mm_stoneFoundation_97938a": 48,
+    "mm_stoneFoundation_a6a196": 44
+   },
+   "bytes": 1256760
   }
  ],
  "mmMaterials": [
+  "glow_c2442f",
   "glow_e8783a",
   "mm_canopyFabric_2c2a2e",
   "mm_canopyFabric_5a1913",
@@ -821,17 +1011,20 @@
   "mm_darkTimber_42332a",
   "mm_darkTimber_4a2a24",
   "mm_darkTimber_5f4835",
+  "mm_darkTimber_7d6145",
   "mm_darkTimber_8a6b49",
   "mm_darkTimber_8a7a58",
   "mm_darkTimber_8e2f27",
+  "mm_redLacquer",
+  "mm_stoneFoundation_716d65",
   "mm_stoneFoundation_83776a",
   "mm_stoneFoundation_97938a",
   "mm_stoneFoundation_a6a196"
  ],
  "seconds": {
-  "build": 4.1,
-  "atlasBake": 2.7,
-  "export": 1.0
+  "build": 5.4,
+  "atlasBake": 2.4,
+  "export": 1.5
  },
  "sheet": "steamKit_fallen",
  "size": 2048

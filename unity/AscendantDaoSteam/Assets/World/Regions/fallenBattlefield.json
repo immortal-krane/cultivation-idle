@@ -6,7 +6,7 @@
   "afoot": 1,
   "look": {
     "grass": "9c4a34",
-    "earth": "80563f",
+    "earth": "a88a68",
     "rock": "75695f",
     "water": "5e857f",
     "blades": 0.7,
@@ -79,7 +79,7 @@
   ],
   "woods": {
     "thin": 0.16,
-    "bamboo": 0,
+    "bamboo": 1,
     "mix": [
       {"kind": "redTwisted", "share": 5, "height": [3.5, 6.5]},
       {"kind": "deadTree", "share": 1.6, "height": [4, 8]},
