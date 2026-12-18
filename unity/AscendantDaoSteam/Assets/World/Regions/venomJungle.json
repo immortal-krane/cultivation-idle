@@ -30,6 +30,7 @@
     {"id": "saltvine", "name": "Saltvine", "kind": "farming", "at": [4560, -6590], "radius": 50, "height": 9, "ease": 60, "why": "gardens on the shelf between the jungle's edge and the sea"}
   ],
   "mounds": [
+    {"at": [4630, -5178], "radius": 46, "level": 61, "ease": 18, "why": "the Myriad Beast hall's yard (owner, 2026-12-18)"},
     {"at": [4400, -5650], "radius": 54, "level": 73, "ease": 46, "why": "the Mother Tree's own ground"},
     {"at": [3720, -5640], "radius": 86, "level": 62, "ease": 50, "why": "the hollow where the venom pools lie"},
     {"at": [7150, -5060], "radius": 34, "level": 66, "ease": 44, "why": "where nothing else has grown"},
@@ -175,7 +176,10 @@
     {"id": "perch9", "name": "a house in the trees", "model": "perchA", "size": [14, 24, 16], "near": [6250, -5160], "to": 46, "rise": 4, "on": "level", "facing": 240, "clear": 2},
     {"id": "perch10", "name": "a house in the trees", "model": "perchB", "size": [14, 22, 16], "near": [3720, -6500], "to": 46, "rise": 4, "on": "level", "facing": 180, "clear": 2},
     {"id": "perch11", "name": "a house in the trees", "model": "perchA", "size": [14, 24, 16], "near": [3250, -6470], "to": 46, "rise": 4, "on": "level", "facing": 170, "clear": 2},
-    {"id": "perch12", "name": "a house in the trees", "model": "perchB", "size": [14, 22, 16], "near": [6700, -5900], "to": 46, "rise": 4, "on": "level", "facing": 200, "clear": 2}
+    {"id": "perch12", "name": "a house in the trees", "model": "perchB", "size": [14, 22, 16], "near": [6700, -5900], "to": 46, "rise": 4, "on": "level", "facing": 200, "clear": 2},
+    {"id": "mbHall", "name": "the hall of Myriad Beast Mountain", "model": "sectHallGreen", "size": [30, 19, 13], "near": [4630, -5168], "to": 18, "rise": 3, "on": "level", "facing": 170, "clear": 6, "path": 260},
+    {"id": "mbYard", "name": "the Myriad Beast kennels", "model": "beastYard", "size": [18, 13, 4.3], "near": [4582, -5180], "to": 14, "rise": 3, "on": "level", "facing": 90, "clear": 3},
+    {"id": "mbDorm", "name": "the Myriad Beast dormitory", "model": "sectDormGreen", "size": [19, 8.4, 6], "near": [4682, -5180], "to": 14, "rise": 3, "on": "level", "facing": 270, "clear": 3}
   ],
   "hunts": {"frogPools": [3800, -5580], "mothersNest": [4710, -6190]},
   "banks": [

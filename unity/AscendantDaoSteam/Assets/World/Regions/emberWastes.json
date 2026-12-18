@@ -34,6 +34,7 @@
     {"id": "saltash", "name": "Saltash", "kind": "merchant", "at": [6610, -1880], "radius": 46, "height": 11, "ease": 70, "why": "carriers on the way to the islands"}
   ],
   "mounds": [
+    {"at": [6330, -1622], "radius": 46, "level": 27, "ease": 22, "why": "the Hundred Pills' ground below the crater (owner, 2026-12-18)"},
     {"at": [5975, -735], "radius": 54, "level": 108, "ease": 32, "rough": 0.5, "why": "the crater's broken lip, where the lava gets out"},
     {"at": [6088, -752], "radius": 40, "level": 114, "ease": 36, "why": "the far end of the south bridge"}
   ],
@@ -138,7 +139,10 @@
     {"id": "ventC", "name": "a small vent", "model": "ventConeSmall", "size": [4.5, 4.5, 3], "near": [5660, -1530], "to": 120, "rise": 4, "on": "level", "clear": 3},
     {"id": "ventD", "name": "a small vent", "model": "ventConeSmall", "size": [4.5, 4.5, 3], "near": [5480, -1540], "to": 120, "rise": 4, "on": "level", "clear": 3},
     {"id": "ventE", "name": "a vent", "model": "ventCone", "size": [7.5, 7.5, 5], "near": [5240, -1290], "to": 140, "rise": 4, "on": "level", "clear": 3},
-    {"id": "ventF", "name": "a small vent", "model": "ventConeSmall", "size": [4.5, 4.5, 3], "near": [5200, -1440], "to": 140, "rise": 4, "on": "level", "clear": 3}
+    {"id": "ventF", "name": "a small vent", "model": "ventConeSmall", "size": [4.5, 4.5, 3], "near": [5200, -1440], "to": 140, "rise": 4, "on": "level", "clear": 3},
+    {"id": "hpHall", "name": "the hall of Hundred Pills Valley", "model": "sectHall", "size": [28, 17, 9], "near": [6330, -1600], "to": 18, "rise": 3, "on": "level", "facing": 180, "clear": 6, "path": 320},
+    {"id": "hpFurnace", "name": "the Hundred Pills' furnace", "model": "alchemyFurnace", "size": [13, 13, 8], "near": [6292, -1638], "to": 12, "rise": 3, "on": "level", "facing": 90, "clear": 3},
+    {"id": "hpHerbs", "name": "the Hundred Pills' herb hall", "model": "sectHallSide", "size": [17, 12, 8], "near": [6370, -1640], "to": 12, "rise": 3, "on": "level", "facing": 270, "clear": 3, "about": [{"what": "herbTrays", "at": [-6, 9]}, {"what": "herbTrays", "at": [0, 9]}, {"what": "herbTrays", "at": [6, 9]}]}
   ],
   "hunts": {"scorpionFlats": [5230, -1330], "salamanderVents": [5560, -1640]},
   "banks": [

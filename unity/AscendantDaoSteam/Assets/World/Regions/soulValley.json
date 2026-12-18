@@ -14,7 +14,7 @@
     { "id": "plumbank", "name": "Plumbank", "kind": "farming", "at": [-2390, 800], "radius": 62, "height": 12, "ease": 90, "why": "the green country at the foot of the valley, on the Willowmere road" },
     { "id": "lampfold", "name": "Lampfold", "kind": "hunter", "at": [-1560, 1170], "radius": 52, "height": 42, "ease": 80, "why": "a herb gatherers' hamlet on the Foothills road" }
   ],
-  "mounds": [{ "at": [-2790, 2190], "radius": 34, "level": 65, "ease": 14, "why": "the terrace the Circle stands on" }],
+  "mounds": [{"at": [-2728, 2312], "radius": 46, "level": 60, "ease": 16, "why": "the Nine Star Pavilion's terrace (owner, 2026-12-18)"}, { "at": [-2790, 2190], "radius": 34, "level": 65, "ease": 14, "why": "the terrace the Circle stands on" }],
   "courses": [
     { "id": "soulRiver", "walls": 0.42, "join": [-2160, 1680], "points": [
       [-2010, 3420, 4, 42], [-1965, 3150, 4.5, 41.5], [-1900, 2900, 5, 41], [-1915, 2640, 5, 40.5], [-1916, 2634, 5, 31], [-1985, 2420, 6, 30], [-1962, 2330, 6, 29.5], [-1961, 2324, 6, 19.5],
@@ -71,7 +71,10 @@
     { "id": "emptyArmoury", "name": "the Hall of Empty Armour", "model": "emptyArmoury", "size": [16.6, 11, 4.2], "near": [-1080, 2520], "to": 260, "rise": 2.5, "on": "level", "clear": 8, "path": 600 },
     { "id": "gorgePavilion", "name": "the pavilion over the gorge", "model": "soulPavilion", "size": [6, 7, 8], "near": [-2060, 2180], "to": 110, "rise": 2, "on": "level", "clear": 3, "path": 200 },
     { "id": "circleEast", "name": "the Circle's east pavilion", "model": "soulPavilion", "size": [6, 7, 8], "near": [-2715, 2235], "to": 45, "rise": 2.5, "on": "level", "clear": 3, "path": 160 },
-    { "id": "circleWest", "name": "the Circle's west pavilion", "model": "soulPavilion", "size": [6, 7, 8], "near": [-2870, 2225], "to": 45, "rise": 2.5, "on": "level", "clear": 3, "path": 220 }
+    { "id": "circleWest", "name": "the Circle's west pavilion", "model": "soulPavilion", "size": [6, 7, 8], "near": [-2870, 2225], "to": 45, "rise": 2.5, "on": "level", "clear": 3, "path": 220 },
+    {"id": "nsPavilion", "name": "the Nine Star Formation Pavilion", "model": "scriptureTower", "size": [16, 14, 15], "near": [-2712, 2330], "to": 14, "rise": 3, "on": "level", "facing": 180, "clear": 6, "path": 260},
+    {"id": "nsTerrace", "name": "the Nine Star star-chart terrace", "model": "starTerrace", "size": [24, 25, 5], "near": [-2770, 2300], "to": 12, "rise": 3, "on": "level", "facing": 160, "clear": 3},
+    {"id": "nsHall", "name": "the Nine Star hall", "model": "sectHallSide", "size": [17, 12, 8], "near": [-2672, 2296], "to": 12, "rise": 3, "on": "level", "facing": 240, "clear": 3}
   ],
   "hunts": { "weepingHollow": [-2480, 2680], "emptyArmoury": [-1080, 2600] },
   "banks": [{ "name": "the bank under the falls", "at": [-2210, 1080] }, { "name": "the violet bank", "at": [-2190, 860] }, { "name": "the plum bank", "at": [-2180, 620] }, { "name": "the long bank", "at": [-2290, 760] }],

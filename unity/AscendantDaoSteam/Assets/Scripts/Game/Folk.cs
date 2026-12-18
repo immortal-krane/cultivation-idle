@@ -53,6 +53,15 @@ namespace AscendantDao.Game
             { "zhaoYin", new Stand("blackwindMarsh", 2490.5f, 2.65f, 3297.2f, 0) },
             { "xueWuhen", new Stand("blackwindMarsh", 2504.3f, 2.65f, 3340.7f, 315) },
             { "qinMuyao", new Stand("blackwindMarsh", 2495.7f, 2.65f, 3340.7f, 45) },
+            { "wenShuyi", new Stand("emberWastes", -6333.5f, 27.0f, 1630.5f, 0) },
+            { "gaoBai", new Stand("emberWastes", -6304.4f, 27.0f, 1627.2f, 90) },
+            { "peiRuolan", new Stand("emberWastes", -6349.3f, 27.0f, 1635.6f, 90) },
+            { "xuanJi", new Stand("soulValley", 2709.9f, 60.0f, -2302.6f, 0) },
+            { "linShou", new Stand("soulValley", 2757.4f, 60.0f, -2292.7f, 162) },
+            { "huaMian", new Stand("soulValley", 2670.9f, 57.69f, -2290.6f, 60) },
+            { "baTieshan", new Stand("venomJungle", -4631.7f, 61.0f, 5172.8f, 350) },
+            { "ningXiu", new Stand("venomJungle", -4660.0f, 61.0f, 5176.2f, 90) },
+            { "shanHu", new Stand("venomJungle", -4606.4f, 61.0f, 5175.8f, 90) },
             { "yanHongluan", new Stand("blackwindMarsh", 2504.3f, 2.65f, 3349.3f, 225) },
         };
 
