@@ -5296,6 +5296,111 @@
    "bytes": 270744
   },
   {
+   "name": "bridge_soulValley_willowmere",
+   "kit": "land",
+   "w": 40.127,
+   "d": 5,
+   "storeys": 1,
+   "wealth": 2,
+   "triangles": {
+    "LOD0": 8436,
+    "LOD1": 2400,
+    "LOD2": 890
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": 0.06
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_avenuePaving": 20,
+    "mm_darkTimber": 68,
+    "mm_stoneFoundation_716d65": 34,
+    "mm_stoneFoundation_97938a": 604,
+    "mm_stoneFoundation_a6a196": 936
+   },
+   "bytes": 707276
+  },
+  {
+   "name": "bridge_soulValley_azure",
+   "kit": "land",
+   "w": 69.93,
+   "d": 5,
+   "storeys": 1,
+   "wealth": 2,
+   "triangles": {
+    "LOD0": 11906,
+    "LOD1": 3286,
+    "LOD2": 1308
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": 0.429
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_avenuePaving": 35,
+    "mm_darkTimber": 68,
+    "mm_stoneFoundation_716d65": 14,
+    "mm_stoneFoundation_97938a": 872,
+    "mm_stoneFoundation_a6a196": 1292
+   },
+   "bytes": 979292
+  },
+  {
+   "name": "bridge_soulValley_frostpeak",
+   "kit": "land",
+   "w": 64.232,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 2,
+   "triangles": {
+    "LOD0": 11300,
+    "LOD1": 3128,
+    "LOD2": 1222
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": 10.622
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_avenuePaving": 32,
+    "mm_darkTimber": 68,
+    "mm_stoneFoundation_716d65": 14,
+    "mm_stoneFoundation_97938a": 824,
+    "mm_stoneFoundation_a6a196": 1216
+   },
+   "bytes": 928932
+  },
+  {
    "name": "bridge_willowmere",
    "kit": "land",
    "w": 59.477,
@@ -5328,7 +5433,7 @@
     "mm_stoneFoundation_97938a": 908,
     "mm_stoneFoundation_a6a196": 1426
    },
-   "bytes": 1000944
+   "bytes": 1000988
   },
   {
    "name": "bridge_blackwind",
@@ -5755,7 +5860,7 @@
     "mm_stoneFoundation_97938a": 88,
     "mm_stoneFoundation_a6a196": 86
    },
-   "bytes": 1351008
+   "bytes": 1351032
   },
   {
    "name": "bridge_cityNS4b",
@@ -6243,111 +6348,6 @@
     "mm_stoneFoundation_a6a196": 20
    },
    "bytes": 426128
-  },
-  {
-   "name": "bridge_soulValley_willowmere",
-   "kit": "land",
-   "w": 40.127,
-   "d": 5,
-   "storeys": 1,
-   "wealth": 2,
-   "triangles": {
-    "LOD0": 8436,
-    "LOD1": 2400,
-    "LOD2": 890
-   },
-   "sockets": {
-    "doors": [],
-    "storeys": [
-     0
-    ],
-    "bays": [
-     1,
-     1
-    ],
-    "roofTop": 2.8,
-    "form": "bridge",
-    "eave": 0.06
-   },
-   "materials": {
-    "glow_c2442f": 160,
-    "mm_avenuePaving": 20,
-    "mm_darkTimber": 68,
-    "mm_stoneFoundation_716d65": 34,
-    "mm_stoneFoundation_97938a": 604,
-    "mm_stoneFoundation_a6a196": 936
-   },
-   "bytes": 707276
-  },
-  {
-   "name": "bridge_soulValley_azure",
-   "kit": "land",
-   "w": 69.93,
-   "d": 5,
-   "storeys": 1,
-   "wealth": 2,
-   "triangles": {
-    "LOD0": 11906,
-    "LOD1": 3286,
-    "LOD2": 1308
-   },
-   "sockets": {
-    "doors": [],
-    "storeys": [
-     0
-    ],
-    "bays": [
-     1,
-     1
-    ],
-    "roofTop": 2.8,
-    "form": "bridge",
-    "eave": 0.429
-   },
-   "materials": {
-    "glow_c2442f": 160,
-    "mm_avenuePaving": 35,
-    "mm_darkTimber": 68,
-    "mm_stoneFoundation_716d65": 14,
-    "mm_stoneFoundation_97938a": 872,
-    "mm_stoneFoundation_a6a196": 1292
-   },
-   "bytes": 979360
-  },
-  {
-   "name": "bridge_soulValley_frostpeak",
-   "kit": "land",
-   "w": 64.232,
-   "d": 6,
-   "storeys": 1,
-   "wealth": 2,
-   "triangles": {
-    "LOD0": 11300,
-    "LOD1": 3128,
-    "LOD2": 1222
-   },
-   "sockets": {
-    "doors": [],
-    "storeys": [
-     0
-    ],
-    "bays": [
-     1,
-     1
-    ],
-    "roofTop": 2.8,
-    "form": "bridge",
-    "eave": 10.622
-   },
-   "materials": {
-    "glow_c2442f": 160,
-    "mm_avenuePaving": 32,
-    "mm_darkTimber": 68,
-    "mm_stoneFoundation_716d65": 14,
-    "mm_stoneFoundation_97938a": 824,
-    "mm_stoneFoundation_a6a196": 1216
-   },
-   "bytes": 928932
   },
   {
    "name": "bridge_frostpeak_azure",
@@ -57105,9 +57105,9 @@
   "own_pondWater"
  ],
  "seconds": {
-  "build": 131.0,
-  "atlasBake": 12.8,
-  "export": 79.1
+  "build": 161.8,
+  "atlasBake": 12.3,
+  "export": 89.0
  },
  "sheets": [
   {
