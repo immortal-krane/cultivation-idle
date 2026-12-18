@@ -301,7 +301,7 @@ namespace AscendantDao.EditorTools
             var go = new HashSet<int>(); int n = 0;
             foreach (int i in these)
             {
-                var p = folk[i]; var at = new Vector2(p.path[0].x, p.path[0].z); if (p.act <= Crowd.Act.Play || !InCity(at) && !InCountry(at)) continue;
+                var p = folk[i]; var at = new Vector2(p.path[0].x, p.path[0].z); if (p.act < Crowd.Act.Play || p.act > Crowd.Act.Play && !InCity(at) && !InCountry(at)) continue; // children at play with no way home go too, wherever they play
                 n++; go.Add(i); if (p.with >= 0) go.Add(p.with);
             }
             var to = new int[folk.Count]; int kept = 0; for (int i = 0; i < folk.Count; i++) to[i] = go.Contains(i) ? -1 : kept++;
