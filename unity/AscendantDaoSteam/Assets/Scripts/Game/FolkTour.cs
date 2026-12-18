@@ -85,7 +85,14 @@ namespace AscendantDao.Game
 
             // The lair.
             var den = land.sites.Find("terror_azureFoothills"); if (den == null) Say(false, "the terror's lair has its place");
-            else { yield return Put(den.stand, den.yaw); yield return new WaitForSeconds(1.5f); Say(f.Near_ == "lair|" + den.id, "at the lair: " + f.Line); yield return Tap(Key.E, 1.2f); Say(f.PageOpen, "the use key tells of its terror"); yield return Shot("lair"); k.Hud.CloseAll(); }
+            else { yield return Put(den.stand, den.yaw); yield return new WaitForSeconds(1.5f); Say(f.Near_ == "lair|" + den.id, "at the lair: " + f.Line); yield return Tap(Key.E, 1.2f); Say(f.PageOpen, "the use key tells of its terror"); yield return Shot("lair"); k.Hud.CloseAll();
+                // Its terror is never seen to appear: with them standing in the lair it comes home on its own feet from out of sight.
+                var hunts = Hunts.Here; Quarry terror = null; float end = Time.realtimeSinceStartup + 40f;
+                while (terror == null && Time.realtimeSinceStartup < end) { if (hunts != null && hunts.Herd != null) terror = hunts.Herd.all.Find(q => q.breed.king); yield return null; }
+                if (terror == null && hunts != null && hunts.Refused.Length > 0) Say(true, "no terror at the lair, as the rules have it on this save: " + hunts.Refused);
+                else if (terror == null) said.Add("LOOK no terror came to the lair in forty seconds (" + (hunts != null && hunts.Herd != null ? "its ground is awake" : "its ground did not wake") + ")");
+                else { float from = Flat(terror.At - w.transform.position).magnitude; var v = Camera.main.WorldToViewportPoint(terror.At + Vector3.up); bool before = v.z > 0f && v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f && !Physics.Linecast(Camera.main.transform.position, terror.At + Vector3.up * 1.5f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore);
+                    Say(from >= 28f && !before, "the terror comes home from out of sight: " + terror.breed.name + " first stood " + from.ToString("0") + " m off" + (before ? ", in plain view" : "")); yield return Shot("terror-comes"); } }
 
             // Somebody of the town, with a word about the land.
             yield return Put(gate.at, gate.facing); yield return new WaitForSeconds(3f); var crowd = land.crowd; int by = -1; float most = 400f;
@@ -110,7 +117,11 @@ namespace AscendantDao.Game
                     yield return Until(() => f.Land_ == l && f.People.Any(q => q.id == p.Key && q.go != null), 45f);
                     var who = f.People.FirstOrDefault(q => q.id == p.Key); if (who == null || who.go == null) { Say(false, p.Key + " is not at their place in " + l + " (underfoot: " + f.Land_ + ")"); yield return Shot(p.Key); continue; }
                     RaycastHit hit; bool on = Physics.Raycast(who.at + Vector3.up * 1.2f, Vector3.down, out hit, 3f, FollowCamera.Solid & ~(1 << 2)) && Mathf.Abs(hit.point.y - who.at.y) < 0.15f; float off = Flat(who.at - p.Value).magnitude;
-                    yield return new WaitForSeconds(1f); Say(on && off < 6f, p.Key + " in " + l + ", " + off.ToString("0.0") + " m from the place worked out" + (on ? "" : ", not on the ground") + "; told: " + f.Line); yield return Shot(p.Key);
+                    // Up to them on their own feet, as a player would: Folk speaks only to somebody within 2.7 m, and the check used to stand 3.1 m off and hear nothing.
+                    yield return Up(() => who.at, 1.7f, 8f); float gap = Flat(who.at - w.transform.position).magnitude; string line = f.Line, word = "";
+                    if (gap > 2.5f) said.Add("LOOK could not walk up to " + p.Key + " in " + l + ": " + gap.ToString("0.0") + " m off");
+                    else if (who.kind == "elder" && line.Length > 0) { yield return Tap(Key.E, 1.2f); word = f.Spoke; Say(word.Length > 4, p.Key + " has a word to say: " + word); }
+                    Say(on && off < 6f && (gap > 2.5f || line.Length > 0), p.Key + " in " + l + ", " + off.ToString("0.0") + " m from the place worked out" + (on ? "" : ", not on the ground") + "; told: " + line); yield return Shot(p.Key);
                 }
             yield return Put(gate.at, gate.facing); yield return Frames("in the town afterwards");
             k.Save(); yield return new WaitForSeconds(1f); k.Session.Flush(); Done(file, null);
