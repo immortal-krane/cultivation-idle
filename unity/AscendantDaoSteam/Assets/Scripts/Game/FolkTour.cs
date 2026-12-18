@@ -80,7 +80,8 @@ namespace AscendantDao.Game
 
             // A secret: searched once.
             var cairn = land.sites.Find("azureCairn"); if (cairn == null) Say(false, "the first secret has its place");
-            else { yield return Put(cairn.stand, cairn.yaw); yield return new WaitForSeconds(1.5f); Say(f.Line == "Search the cairn", "beside the cairn: " + f.Line); yield return Shot("secret"); yield return Tap(Key.E, 1.5f); Say(f.Found == cairn.id, "the use key searches it"); yield return Shot("secret-found"); yield return new WaitForSeconds(1.5f); Say(!f.Near_.StartsWith("secret|"), "and there is nothing more to find in it"); }
+            else { yield return Put(cairn.stand, cairn.yaw); yield return new WaitForSeconds(1.5f); Say(f.Line == "Search the cairn", "beside the cairn: " + f.Line); yield return Shot("secret"); yield return Tap(Key.E, 1.5f); Say(f.Found == cairn.id, "the use key searches it"); yield return Shot("secret-found"); yield return new WaitForSeconds(1.5f); string shown = ""; float till = Time.realtimeSinceStartup + 4f; while (Time.realtimeSinceStartup < till) { if (f.Line.Length > 0) shown = f.Line; yield return null; } // what the player sees, over longer than Folk keeps quiet about a thing done
+                Say(shown == "", "and there is nothing more to find in it" + (shown != "" ? ": it still says " + shown + " (" + f.Near_ + ")" : "")); }
 
             // The lair.
             var den = land.sites.Find("terror_azureFoothills"); if (den == null) Say(false, "the terror's lair has its place");
