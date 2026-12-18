@@ -8,13 +8,14 @@
     "grass": "8aa074",
     "earth": "605c4e",
     "rock": "8f9690",
-    "water": "3ab0b8",
+    "water": "35a0a6",
     "blades": 0.85,
     "haze": "b7d0cd",
-    "hazeBy": 0.5,
-    "near": 0.5,
-    "far": 0.62,
+    "hazeBy": 0.45,
+    "near": 0.65,
+    "far": 0.75,
     "patches": [
+      {"at": [-1330, -4655], "half": [150, 150], "grass": "7d9462", "earth": "6b7352", "blades": 0.9, "thin": 0.0, "reeds": 0.6, "why": "moss and turf on Paleford's island, not bare mud, with reeds standing in it"},
       {"at": [-3100, -5250], "half": [900, 600], "grass": "7f9c83", "earth": "55564c", "rock": "a2aaa6", "blades": 0.75, "thin": 0.06, "mix": [{"kind": "willow", "share": 5, "height": [7, 12]}, {"kind": "plumBlossom", "share": 2.6, "height": [5, 8]}, {"kind": "twisted", "share": 1.6, "height": [5, 9]}, {"kind": "deadTree", "share": 1.4, "height": [5, 9]}, {"kind": "blossom", "share": 1.2, "height": [5, 7]}], "why": "round the shrine, under mist"},
       {"at": [300, -5500], "half": [620, 900], "grass": "8fa050", "earth": "84694a", "rock": "7c766c", "blades": 0.85, "thin": 0.0, "mix": [{"kind": "roundLeaf", "share": 3, "height": [6, 10]}, {"kind": "willow", "share": 2, "height": [7, 10]}, {"kind": "greenPine", "share": 1.5, "height": [8, 12]}, {"kind": "plumBlossom", "share": 1.2, "height": [5, 7]}], "why": "the dry country on the jungle's side"},
       {"at": [-1200, -6200], "half": [1500, 170], "grass": "86a05a", "earth": "8c7f62", "rock": "7f837d", "blades": 0.8, "thin": 0.03, "mix": [{"kind": "roundLeaf", "share": 3, "height": [6, 10]}, {"kind": "willow", "share": 2, "height": [7, 10]}, {"kind": "greenPine", "share": 1.5, "height": [8, 12]}, {"kind": "plumBlossom", "share": 1.2, "height": [5, 7]}], "why": "the bank between the fens and the sea"}
