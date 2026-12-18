@@ -80,18 +80,37 @@ namespace AscendantDao.Game
 
         static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
 
+        /// <summary>
+        /// How far a ground is, for waking it: across the flat, and further for every metre it lies above or below them
+        /// past a hillside's worth. From a cliff top or a gorge floor it is a long way round, however near on the map.
+        /// </summary>
+        static float Far(Sites.Site s, Sites.Site king, Vector3 you)
+        {
+            float d = Flat(s.at, you) + Mathf.Max(0f, Mathf.Abs(s.at.y - you.y) - Hillside) * Climb;
+            return king != null ? Mathf.Min(d, Flat(king.at, you) + Mathf.Max(0f, Mathf.Abs(king.at.y - you.y) - Hillside) * Climb) : d;
+        }
+        const float Hillside = 12f, Climb = 2.5f;
+
         void Choose(Vector3 you)
         {
             Sites.Site best = null, lair = null; float near = herd != null ? Sleeps : Wakes;
             var here = Sites.Here;
+            if (herd == null && walker.Flying) return; // nothing wakes for somebody passing overhead
             if (here != null && Underground.Now == null)
+            {
+                // A lair keeps to itself (DenWakes) while a hunting ground is near enough to have its herd out: there is one herd at a
+                // time, and the terror never takes a ground's from round them. Alone, it wakes as far off as a ground does, so its
+                // terror is there long before the lair can be seen into.
+                bool groundBy = false;
+                foreach (var s in here.sites) { if (s.kind != "hunt") continue; var k = here.Find(s.id + "King"); if (Far(s, k, you) < Sleeps) { groundBy = true; break; } }
                 foreach (var s in here.sites)
                 {
                     bool den = s.kind == "lair"; if (s.kind != "hunt" && !den) continue; var k = den ? null : here.Find(s.id + "King");
-                    float d = Mathf.Min(Flat(s.at, you), k != null ? Flat(k.at, you) : 9999f); if (ground != null && s.id != ground.id) d += Sleeps - Wakes; // it does not go back and forth between two
-                    if (den) d += Wakes - DenWakes;
+                    float d = Far(s, k, you); if (ground != null && s.id != ground.id) d += Sleeps - Wakes; // it does not go back and forth between two
+                    if (den && groundBy) d += Wakes - DenWakes;
                     if (d < near) { near = d; best = s; lair = k; }
                 }
+            }
             if (ground != null && best != null && best.id == ground.id) { if (Time.unscaledTime > again) { again = Time.unscaledTime + 15f; Ask(ground, null); } return; }
             if (herd != null) { if (Threatened && best == null) herd.Calm(); Sleep(); }
             if (best == null || waking != null && waking.id == best.id) return;
@@ -111,6 +130,7 @@ namespace AscendantDao.Game
                 var breeds = new List<Breed>(); foreach (var a in v["animals"].Items) breeds.Add(Read(a, new Breed()));
                 var at = s.kind == "lair" ? Den(s) : s;
                 herd = new Herd(at, s.kind == "lair" ? at : lair, rules, breeds, F(v, "kingIn")) { Blow = Blow, Healed = q => Engine.Calm(q.uid) };
+                Debug.Log("[Hunts] " + s.id + " wakes, " + Flat(s.at, walker.transform.position).ToString("0") + " m off: " + breeds.Count + " kinds" + (breeds.Exists(b => b.king) ? ", its lord in " + F(v, "kingIn").ToString("0") + " s" : ", no lord") + (Refused.Length > 0 ? ", refused: " + Refused : ""));
             });
         }
 
@@ -223,6 +243,19 @@ namespace AscendantDao.Game
         /// <summary>Something else takes them in hand (a cave, Underground.Go): whatever the hunt was holding is let go first.</summary>
         public static void LetGo() { if (Here != null && Here.rig != null) Here.Loose(); }
 
+        /// <summary>
+        /// Whether something is on them now, so that they may not take to the air or duck into a cave: either was a free
+        /// way out of any fight, a terror's too, and left the beast whole again. Says why, when it is so. A beast is
+        /// still outrun on foot, as on the website.
+        /// </summary>
+        public static bool Pinned()
+        {
+            var h = Here; if (h == null || h.herd == null || !h.Threatened) return false;
+            if (Time.unscaledTime >= h.pinnedSaid) { h.pinnedSaid = Time.unscaledTime + 4f; h.keeper.Hud.Toast("Not with a beast at your heels. Drive it off, or outrun it on foot.", 3.5f); }
+            return true;
+        }
+        float pinnedSaid;
+
         void Dodge()
         {
             Done(); if (walker.frozen) return;
@@ -299,7 +332,7 @@ namespace AscendantDao.Game
             yield return Curtain.Draw(1f, 0.9f);
             walker.frozen = false; string land = TileStreamer.HereId; var to = new List<Rig.Footing>();
             foreach (var p in keeper.places) if (p.region == land && p.id == SaveKeeper.Arrival) to.Add(new Rig.Footing { at = p.at, facing = p.facing });
-            if (to.Count > 0) rig.Return(to);
+            if (to.Count > 0) rig.Return(to, 80f); // if the arrival cannot be stood on, not back into the fight
             if (walker.Drawn) walker.Sheath(true);
             float until = Time.unscaledTime + 20f; while (rig.Holding && Time.unscaledTime < until) yield return null;
             keeper.Hud.Toast(line, 8f); driven = false;

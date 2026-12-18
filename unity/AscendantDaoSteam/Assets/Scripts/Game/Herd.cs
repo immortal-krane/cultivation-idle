@@ -48,12 +48,14 @@ namespace AscendantDao.Game
         static int next = 1;
         /// <summary>When the next comes in place of one that fell; the king's is the engine's to say.</summary>
         readonly List<float> due = new List<float>();
-        float kingAt; float look; Transform root; Camera cam;
+        float kingAt, kingTried, kingSaid; float look; Transform root; Camera cam;
 
         // herd.ts: its own, which the data file does not hold.
         const float Alert = 0.8f, Roam = 1.4f, Chase = 3.9f, Flee = 4.6f, KingPace = 0.85f, LoseSight = 26f, GiveUp = 25f, Beyond = 18f;
         /// <summary>The website measures from middle to middle, between two bodies of about half a metre. Here it is from side to skin.</summary>
         public const float Bodies = 1f;
+        /// <summary>Further off than this a beast is too small to be seen arriving; nearer than Close, it does not appear even behind their back.</summary>
+        const float Notice = 140f, Close = 20f;
 
         public Herd(Sites.Site ground, Sites.Site lair, Rules rules, List<Breed> breeds, float kingIn)
         {
@@ -151,6 +153,44 @@ namespace AscendantDao.Game
             all.Add(q); return q;
         }
 
+        /// <summary>Whether something that size at a place would be seen by them now: before the lens, near enough to notice, and nothing solid between.</summary>
+        bool Seen(Vector3 at, float tall)
+        {
+            if (cam == null) cam = Camera.main; if (cam == null) return false;
+            var from = cam.transform.position; var p = at + Vector3.up * Mathf.Max(0.6f, tall * 0.6f); if (Flat(p, from) > Notice) return false;
+            var v = cam.WorldToViewportPoint(p); if (v.z <= 0f || v.x < -0.1f || v.x > 1.1f || v.y < -0.1f || v.y > 1.1f) return false;
+            return !Physics.Linecast(from, p, Solid, QueryTriggerInteraction.Ignore);
+        }
+
+        /// <summary>
+        /// The king, or a lair's terror, is never seen to appear. It is at its place when that cannot be seen from where
+        /// they stand: behind a ridge, behind them, or too far off to make out. If they are watching the place, or standing
+        /// in it, it comes home to it on its own feet from somewhere out of their sight.
+        /// </summary>
+        void King(Breed k, Vector3 you)
+        {
+            var made = k.Made; if (kingTried == 0f) kingTried = Time.time;
+            if (made == null) { if (Time.time - kingTried > 20f && Time.time > kingSaid) { kingSaid = Time.time + 30f; Debug.Log("[Hunts] " + k.name + " has no body to come in (Monsters/" + k.id + ")"); } return; }
+            float room = Mathf.Clamp(lair.room, 8f, rules.radius);
+            if (Flat(lair.at, you) >= Close && !Seen(lair.at, made.tall))
+            {
+                if (Come(k, lair.at, room, null) != null) { kingTried = 0f; Debug.Log("[Hunts] " + k.name + " is at its place, " + Flat(lair.at, you).ToString("0") + " m from them and not in their sight"); }
+                else if (Time.time - kingTried > 20f && Time.time > kingSaid) { kingSaid = Time.time + 30f; Debug.Log("[Hunts] no ground at its place for " + k.name + " to stand on, at " + lair.at.ToString("0")); }
+                return;
+            }
+            float out_ = Time.time - kingTried > 8f ? 95f : 60f; // nowhere near to come from: from further off
+            for (int i = 0; i < 8; i++)
+            {
+                var from = lair.at + Quaternion.Euler(0, UnityEngine.Random.value * 360f, 0) * Vector3.forward * UnityEngine.Random.Range(28f, out_); RaycastHit hit;
+                if (!Physics.Raycast(from + Vector3.up * 30f, Vector3.down, out hit, 70f, Solid, QueryTriggerInteraction.Ignore)) continue;
+                from.y = hit.point.y; if (Flat(from, you) < 30f || Seen(from, made.tall)) continue;
+                var q = Come(k, from, room, null); if (q == null) continue;
+                q.home = lair.at; q.mode = Quarry.Mode.Home; q.timer = 0f; kingTried = 0f;
+                Debug.Log("[Hunts] " + k.name + " comes home to its place from out of their sight, " + Flat(q.At, you).ToString("0") + " m from them"); return;
+            }
+            if (Time.time - kingTried > 20f && Time.time > kingSaid) { kingSaid = Time.time + 30f; Debug.Log("[Hunts] nowhere out of sight yet for " + k.name + " to come from: they are " + Flat(lair.at, you).ToString("0") + " m from its place"); }
+        }
+
         /// <summary>The first of a ground's creatures are the commonest, the king apart: 3, 2, 1.</summary>
         Breed Pick()
         {
@@ -192,7 +232,7 @@ namespace AscendantDao.Game
                 int live = 0; foreach (var q in all) if (!q.breed.king && q.mode != Quarry.Mode.Dead) live++;
                 for (int i = 0; i < due.Count && live < rules.herd; i++) if (Time.time >= due[i]) { if (Come(Pick(), ground.at, ground.room > 4f ? Mathf.Min(ground.room, rules.radius) : rules.radius, due[i] > 0f ? (Vector3?)eye : null) != null) due.RemoveAt(i); break; }
                 if (lair != null && Time.time >= kingAt && !all.Exists(q => q.breed.king))
-                { var k = breeds.Find(b => b.king); if (k != null) Come(k, lair.at, Mathf.Clamp(lair.room, 8f, rules.radius), Time.time > kingAt + 5f || kingAt > 0f && Flat(eye, lair.at) < 45f ? (Vector3?)eye : null); }
+                { var k = breeds.Find(b => b.king); if (k != null) King(k, eye); }
             }
             for (int i = all.Count - 1; i >= 0; i--)
             {
@@ -200,7 +240,9 @@ namespace AscendantDao.Game
                 if (q.mode == Quarry.Mode.Dead) { if (q.beast.Gone) { UnityEngine.Object.Destroy(q.beast.gameObject); all.RemoveAt(i); } continue; }
                 if (held && (q.mode == Quarry.Mode.Chase || q.mode == Quarry.Mode.Wind || q.mode == Quarry.Mode.Recover))
                 {
-                    if (q.mode == Quarry.Mode.Wind) { q.mode = Quarry.Mode.Chase; q.timer = 0.4f; q.beast.Still(); } // its blow is drawn back anew, to be seen coming
+                    // Its blow waits where it was, drawn back, and is not begun again: opening a page at every blow would keep it from ever landing.
+                    // What is left of it is long enough to be seen coming when the page shuts.
+                    if (q.mode == Quarry.Mode.Wind) q.timer = Mathf.Max(q.timer, 0.3f);
                     q.beast.Travel(0f, false); continue;
                 }
                 One(q, dt, you);

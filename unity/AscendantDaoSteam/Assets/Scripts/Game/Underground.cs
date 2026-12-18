@@ -73,7 +73,7 @@ namespace AscendantDao.Game
             float far = Vector3.Distance(you, transform.position);
             if (plan == null && coming == null && far < Reach) coming = Resources.LoadAsync<GameObject>(room);
             else if (plan != null && far > Reach + 20f) { if (people != null) people.Gone(); people = null; Destroy(plan.gameObject); plan = null; }
-            if (plan != null && Now == null && !rig.Holding && rig.walker.riding == null && !rig.walker.Flying && entry.Contains(InFrame(transform, you))) StartCoroutine(Go(true));
+            if (plan != null && Now == null && !rig.Holding && rig.walker.riding == null && !rig.walker.Flying && entry.Contains(InFrame(transform, you)) && !Hunts.Pinned()) StartCoroutine(Go(true));
         }
 
         static Vector3 InFrame(Transform t, Vector3 at) { return t.InverseTransformPoint(at + Vector3.up * 0.5f); }

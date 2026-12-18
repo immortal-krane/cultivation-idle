@@ -145,6 +145,8 @@ namespace AscendantDao.Game
             if (king != null)
             {
                 Say(king.beast.tall > 1.8f, king.breed.name + " stands " + king.beast.tall.ToString("0.0") + " m high"); int off = h.DrivenOff; yield return Up(king, 1.2f, 10f); float end = Time.realtimeSinceStartup + 180f; bool struck = false;
+                // With it on them there is no way out by air: the F key was a free escape from any fight.
+                yield return Until(() => h.Threatened || h.DrivenOff > off, 8f); if (h.Threatened) { yield return Tap(Key.F, 0.4f); Say(!w.Flying, "with " + king.breed.name + " on them, the fly key does not lift them out of the fight"); if (w.Flying) w.Fly(); }
                 while (h.DrivenOff == off && Time.realtimeSinceStartup < end) { if (king.Alive && king.Edge(w.transform.position) > 1.4f && !k.rig.Holding) yield return Up(king, 1f, 3f); if (!struck && king.mode == Quarry.Mode.Wind) { struck = true; yield return Shot("wind"); } yield return null; }
                 Say(h.DrivenOff > off, king.breed.name + " drives them off"); yield return new WaitForSeconds(2.5f); yield return Until(() => !k.rig.Holding, 60f); yield return new WaitForSeconds(1.5f);
                 var d = Flat(w.transform.position - gate.at).magnitude; Say(d < 12f, "and they come to where they arrived: " + d.ToString("0.0") + " m from it"); Say(w.enabled && !w.frozen, "on their own feet"); yield return Shot("driven");

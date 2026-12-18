@@ -221,7 +221,7 @@ namespace AscendantDao.Game
                 input = controls.Move.ReadValue<Vector2>();
                 run = controls.Run.IsPressed();
                 rise = controls.Rise.ReadValue<float>();
-                if (controls.Fly.WasPressedThisFrame()) Fly();
+                if (controls.Fly.WasPressedThisFrame() && (Flying || !Hunts.Pinned())) Fly();
                 if (controls.Draw.WasPressedThisFrame() && !handsFull) ToggleSword();
             }
             if (input.sqrMagnitude > 1) input.Normalize();
