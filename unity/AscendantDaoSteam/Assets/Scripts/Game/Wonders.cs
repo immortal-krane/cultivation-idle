@@ -22,6 +22,8 @@ namespace AscendantDao.Game
             public float top;
             /// <summary>How far off it wakes, metres.</summary>
             public virtual float Reach { get { return 260f; } }
+            /// <summary>It lies in ice thick enough to walk on: what one sees is the ice, which is no water (Waters.cs knows nothing of it).</summary>
+            public virtual bool Iced { get { return false; } }
             public abstract void Begin();
             /// <summary>Every frame while awake: `near` is how far the player's eye is.</summary>
             public abstract void Tick(float dt, float near, float hour);
@@ -116,11 +118,11 @@ namespace AscendantDao.Game
         void Keep(string key, string id, Vector3 at, Vector3 stand, Func<Wonder> make, Vector3 eye)
         {
             Wonder w; bool has = awake.TryGetValue(key, out w); float d = Vector3.Distance(eye, at);
-            if (has) { if ((WakeAll || d < w.Reach * 1.2f) && Mathf.Abs(Top(at) - w.top) < 0.05f) seen.Add(key); return; }
+            if (has) { if ((WakeAll || d < w.Reach * 1.2f) && Mathf.Abs(Top(at, w.Iced) - w.top) < 0.05f) seen.Add(key); return; }
             w = make(); if (!WakeAll && d > w.Reach) return;
             if (bits == null) bits = new HandBits();
-            w.id = id; w.top = Top(at); w.at = at; w.stand = stand; w.all = this; w.root = new GameObject("Wonder " + key).transform; w.root.SetParent(transform, false); w.root.position = at;
-            if (WakeAll) Debug.Log("[Wonders] " + key + " at " + at.ToString("0.0") + " stand " + stand.ToString("0.0") + " top " + Top(at).ToString("0.0"));
+            w.id = id; w.top = Top(at, w.Iced); w.at = at; w.stand = stand; w.all = this; w.root = new GameObject("Wonder " + key).transform; w.root.SetParent(transform, false); w.root.position = at;
+            if (WakeAll) Debug.Log("[Wonders] " + key + " at " + at.ToString("0.0") + " stand " + stand.ToString("0.0") + " top " + w.top.ToString("0.0"));
             try { w.Begin(); } catch (Exception e) { Debug.LogWarning("[Wonders] " + key + " would not begin: " + e.Message); Destroy(w.root.gameObject); return; }
             awake[key] = w; seen.Add(key);
         }
@@ -129,6 +131,17 @@ namespace AscendantDao.Game
 
         /// <summary>The height one sees at a place: the water's where it lies over the ground.</summary>
         static float Top(Vector3 p) { bool hot; return Mathf.Max(p.y, Waters.Over(p, out hot)); }
+        /// <summary>As Top, where ice may lie over it: the lowest thing one could stand on round the place and above it (the thing itself and the floes heaped by it stand higher than the ice).</summary>
+        static float Top(Vector3 p, bool iced)
+        {
+            float top = Top(p); if (!iced) return top; float ice = float.MaxValue; RaycastHit hit;
+            for (int k = 0; k < 6; k++)
+            {
+                var from = p + Quaternion.Euler(0, k * 60f, 0) * Vector3.forward * 7f + Vector3.up * 40f;
+                if (Physics.Raycast(from, Vector3.down, out hit, 39.7f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) && hit.point.y < ice) ice = hit.point.y;
+            }
+            return ice < float.MaxValue ? Mathf.Max(top, ice) : top;
+        }
         static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
         /// <summary>0 by day, 1 in the dark.</summary>
         static float Dark(float hour) { return DayClock.Evening(hour); }
@@ -141,19 +154,21 @@ namespace AscendantDao.Game
             const float Note = 9f;
             AudioSource voice; Light under; float next, rung = -100f; bool stilling;
             public override float Reach { get { return 900f; } }
+            public override bool Iced { get { return true; } }
 
             public override void Begin()
             {
                 voice = Voice(Tone.Bell("ice-bell", Note, 98f, 0.9f), 30f, 900f, false);
-                under = Lamp(new Vector3(at.x, Top(at) + 0.7f, at.z), new Color(0.45f, 0.85f, 0.95f), 13f); // over the ice, not under it: the ice is lit from above or not at all
+                under = Lamp(new Vector3(at.x, top + 0.7f, at.z), new Color(0.45f, 0.85f, 0.95f), 13f); // over the ice, not under it: the ice is lit from above or not at all
                 next = Time.time + (WakeAll ? 2f : UnityEngine.Random.Range(35f, 70f)); // soon after they come within hearing, so it is not missed
             }
 
             public override void Tick(float dt, float near, float hour)
             {
-                float since = Time.time - rung; var weather = Weather.Here;
+                var weather = Weather.Here;
                 // The wind is right when it blows at all: a still day keeps the bell quiet a while longer.
                 if (Time.time >= next) { bool wind = WakeAll || weather == null || weather.Wind > 0.12f; if (wind) Ring(); else next = Time.time + 20f; }
+                float since = Time.time - rung; // after the ring: the frame it is struck in is the note's first
                 if (stilling)
                 {
                     float hold = since < 0.5f ? since / 0.5f : since < Note - 1.5f ? 1f : Mathf.Clamp01((Note - since) / 1.5f);
@@ -165,8 +180,11 @@ namespace AscendantDao.Game
             void Ring()
             {
                 rung = Time.time; next = Time.time + (WakeAll ? 16f : UnityEngine.Random.Range(240f, 420f)); stilling = true; voice.Play();
-                float ice = Top(at); all.bits.Throw(HandBits.Sort.Rings, new Vector3(at.x, ice + 0.06f, at.z), Vector3.zero, 0f, 1f, 9f, 5f, new Color(0.8f, 0.97f, 1f, 0.7f), new Color(0.6f, 0.9f, 1f, 0.5f), ice);
-                all.bits.Throw(HandBits.Sort.Embers, new Vector3(at.x, ice + 1.2f, at.z), Vector3.up * 0.5f, 1f, 1f, 0.05f, 6f, new Color(0.85f, 0.97f, 1f, 0.9f), new Color(0.6f, 0.85f, 1f, 0.8f), ice);
+                if (WakeAll) Debug.Log("[Wonders] the ice bell rings at " + Time.time.ToString("0.0") + ": weather " + (Weather.Here == null ? "none" : Weather.Here.Now.kind + " falling " + Weather.Here.Falling.ToString("0.00")) + ", the ice at " + top.ToString("0.0"));
+                // A shiver runs out through the ice: dark, so it is seen on white ice by day, with a pale edge after it for the night.
+                all.bits.Throw(HandBits.Sort.Rings, new Vector3(at.x, top + 0.06f, at.z), Vector3.zero, 0f, 1f, 16f, 6f, new Color(0.08f, 0.36f, 0.5f, 0.85f), new Color(0.05f, 0.25f, 0.4f, 0.7f), top);
+                all.bits.Throw(HandBits.Sort.Rings, new Vector3(at.x, top + 0.08f, at.z), Vector3.zero, 0f, 1f, 11f, 4f, new Color(0.8f, 0.97f, 1f, 0.7f), new Color(0.6f, 0.9f, 1f, 0.5f), top);
+                all.bits.Throw(HandBits.Sort.Embers, new Vector3(at.x, top + 1.6f, at.z), Vector3.up * 0.5f, 1f, 1f, 0.05f, 6f, new Color(0.85f, 0.97f, 1f, 0.9f), new Color(0.6f, 0.85f, 1f, 0.8f), top);
             }
 
             public override void End() { if (Weather.Here != null) Weather.Here.stilled = 0f; }
