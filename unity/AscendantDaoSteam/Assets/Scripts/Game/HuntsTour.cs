@@ -58,7 +58,7 @@ namespace AscendantDao.Game
         IEnumerator Up(Quarry q, float gap, float seconds)
         {
             float end = Time.realtimeSinceStartup + seconds;
-            while (q.Alive && q.Edge(w.transform.position) > gap && Time.realtimeSinceStartup < end) { w.steerTo = q.At; w.steerRun = q.Edge(w.transform.position) > 6f; yield return null; }
+            while (q.Alive && q.Edge(w.transform.position) > gap && Time.realtimeSinceStartup < end) { w.steerTo = q.At; w.steerRun = q.Edge(w.transform.position) > 6f || q.mode == Quarry.Mode.Flee; yield return null; } // a runner is run after, as a player would
             w.steerTo = null; w.steerRun = false;
         }
 
@@ -118,6 +118,10 @@ namespace AscendantDao.Game
 
             // The heavy blow and an art, at whatever comes next.
             Say(h.Herd != null, "the ground stays awake while they stand in it, after the first is down");
+            // A newborn cultivator comes out of a long first fight nearly spent; the next one would only drive them off. Stand back
+            // at the edge of the ground and let the vitality come back, as a hunter would, before the heavy blow.
+            System.Func<float> hp = () => { var v = k.Engine.View?["hunt"]?["hp"]; return v != null ? Hunts.F(v, "part") : 1f; };
+            if (hp() < 0.6f) { float low = hp(), began2 = Time.realtimeSinceStartup; yield return Put(near.stand, near.yaw); yield return Until(() => hp() > 0.6f, 240f); said.Add("LOOK vitality " + low.ToString("0.00") + " after the first, " + hp().ToString("0.00") + " after " + (Time.realtimeSinceStartup - began2).ToString("0") + " s standing back"); }
             var next = h.Herd == null ? null : h.Herd.all.Where(q => q.Alive && !q.breed.shy).OrderBy(q => h.Herd.breeds.IndexOf(q.breed)).FirstOrDefault();
             if (next != null)
             {
