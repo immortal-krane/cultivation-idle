@@ -56,7 +56,7 @@
     ],
     "countryside": 46
   },
-  "colours": { "5a4c41": "3d434b", "4a443d": "3d434b", "3d6352": "3a4046", "9c3027": "5d4a3a", "80271f": "4a3b2f", "e6dfcd": "f1ede2" },
+  "colours": { "5a4c41": "3d434b", "4a443d": "3d434b", "9c3027": "5d4a3a", "80271f": "4a3b2f", "e6dfcd": "f1ede2" },
   "bridges": "stone",
   "woods": {
     "thin": 0.075,
