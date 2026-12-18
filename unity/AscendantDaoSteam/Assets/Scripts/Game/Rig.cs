@@ -22,12 +22,26 @@ namespace AscendantDao.Game
         readonly Collider[] near = new Collider[16];
 
         /// <summary>A place to stand: its own height counts, so a cave, a bridge or an upper floor is come back to.</summary>
-        public struct Footing { public Vector3 at; public float facing; }
+        public struct Footing
+        {
+            public Vector3 at; public float facing;
+            /// <summary>The rig's own, for what it tries when nothing it was given can be stood on: 1 round the place they were going, 2 where they last stood firm, 3 where the scene starts.</summary>
+            public int loose;
+        }
         readonly Queue<Footing> returning = new Queue<Footing>();
         Vector3 spawn;
         float spawnFacing;
         bool spawnKept;
-        int tries;
+        int tries, given;
+        /// <summary>When the footing now tried was turned to, and when the ground round it was first in (0: not yet).</summary>
+        float since, ready;
+        /// <summary>The last few places they stood on firm ground, a walk apart, oldest first.</summary>
+        readonly List<Footing> firm = new List<Footing>();
+        float firmNext;
+        CharacterController body;
+        const float GroundWait = 45f, Again = 0.5f, Walk = 25f;
+        /// <summary>They were not set down where they were going, nor near it: back where they last stood, or at the start.</summary>
+        public bool Astray { get; private set; }
         /// <summary>How the cultivator was last set down, in words (SaveCheck).</summary>
         public string Landed { get; private set; }
         // People are on layer 2: somebody standing there is no reason to send the cultivator elsewhere.
@@ -44,17 +58,32 @@ namespace AscendantDao.Game
         /// Stand at the first of these that can be stood on; if the world has changed and none can, where
         /// the scene starts. Held until the ground there and all round it is in.
         /// </summary>
-        public void Return(List<Footing> to)
+        /// <param name="away">Places they stood nearer than this to where they are now are not gone back to (driven off, they do not wake in the fight).</param>
+        public void Return(List<Footing> to, float away = 0f)
         {
-            if (!spawnKept) { spawnKept = true; spawn = walker.transform.position; spawnFacing = walker.transform.eulerAngles.y; }
+            KeepSpawn();
             if (walker.riding != null) walker.riding.Leave();
-            returning.Clear(); tries = 0;
-            foreach (var f in to) returning.Enqueue(f);
+            returning.Clear(); tries = 0; given = to.Count;
+            foreach (var f in to) returning.Enqueue(new Footing { at = f.at, facing = f.facing });
             if (returning.Count == 0) return;
+            // What is tried if none of those can be stood on, each on ground that has been looked at: round the first of
+            // them, then back where they last stood firm, and only then where the scene starts.
+            returning.Enqueue(new Footing { at = to[0].at, facing = to[0].facing, loose = 1 });
+            var from = walker.transform.position;
+            for (int i = firm.Count - 1; i >= 0; i--) if (away <= 0f || Flat(firm[i].at, from) >= away) returning.Enqueue(new Footing { at = firm[i].at, facing = firm[i].facing, loose = 2 });
+            returning.Enqueue(new Footing { at = spawn, facing = spawnFacing, loose = 3 });
             Holding = true;
             walker.enabled = false;
-            Face(returning.Peek().at, returning.Peek().facing);
+            Turn();
         }
+
+        /// <summary>Where the scene starts: kept before anything has moved them, never where a journey happened to begin.</summary>
+        void KeepSpawn() { if (!spawnKept) { spawnKept = true; spawn = walker.transform.position; spawnFacing = walker.transform.eulerAngles.y; } }
+
+        static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
+
+        /// <summary>To the footing now first in the line.</summary>
+        void Turn() { since = Time.unscaledTime; ready = 0f; Face(returning.Peek().at, returning.Peek().facing); }
 
         void Face(Vector3 at, float facing)
         {
@@ -72,19 +101,45 @@ namespace AscendantDao.Game
             return !Physics.CheckCapsule(floor + Vector3.up * 0.6f, floor + Vector3.up * 1.4f, 0.28f, Ground, QueryTriggerInteraction.Ignore);
         }
 
+        /// <summary>Firm ground near a place whose own spot cannot be stood on: rings out to 40 m, each spot found from just above and stood on as any other, and not under deep water.</summary>
+        bool Round(Footing f, out Vector3 floor)
+        {
+            floor = f.at; RaycastHit hit; bool hot;
+            // First at about its own height (a floor, a cave, a bridge deck); then whatever lies under it, however far
+            // (a floor that is gone); then the top of whatever now lies over it (ground that has risen).
+            for (int pass = 0; pass < 3; pass++)
+                for (int ring = 0; ring <= 8; ring++)
+                    for (int k = 0; k < (ring == 0 ? 1 : 8); k++)
+                    {
+                        var p = f.at + Quaternion.Euler(0, f.facing + k * 45f + (ring % 2) * 22.5f, 0) * Vector3.back * (ring * 5f);
+                        if (!Physics.Raycast(p + Vector3.up * (pass == 2 ? 60f : 2.5f), Vector3.down, out hit, pass == 0 ? 9f : pass == 1 ? 120f : 57f, Ground, QueryTriggerInteraction.Ignore) || !Stand(hit.point, out floor)) continue;
+                        if (Waters.Over(floor, out hot) > floor.y + 0.6f) continue;
+                        return true;
+                    }
+            return false;
+        }
+
         /// <summary>One try a frame. True once the cultivator stands.</summary>
         bool SetDown()
         {
             var f = returning.Peek();
-            // A bridge or a hall can belong to the next tile along: wait for those too.
-            if (!streamer.ReadyRound(f.at, 120f)) return false;
+            // A bridge or a hall can belong to the next tile along: wait for those too. Ground that never comes in is given up on.
+            if (!streamer.ReadyRound(f.at, 120f))
+            {
+                if (Time.unscaledTime - since < GroundWait) return false;
+                Debug.LogWarning("[Rig] the ground at " + f.at.ToString("0") + " did not come in: trying the next place");
+                returning.Dequeue(); if (f.loose == 0) tries++;
+                if (returning.Count > 0) Turn(); else Face(spawn, spawnFacing);
+                return false;
+            }
+            if (ready == 0f) ready = Time.unscaledTime;
             var capsule = walker.GetComponent<CharacterController>();
             capsule.enabled = false;
             var beast = mount != null ? mount.gameObject : null;
             if (beast != null) beast.SetActive(false);
             Vector3 floor;
-            bool good = Stand(f.at, out floor);
-            for (int k = 0; k < 16 && !good; k++)
+            bool good = f.loose == 0 ? Stand(f.at, out floor) : Round(f, out floor);
+            for (int k = 0; k < 16 && !good && f.loose == 0; k++)
             {
                 var beside = f.at + Quaternion.Euler(0, f.facing + k * 45f, 0) * Vector3.back * (k < 8 ? 1.2f : 2.4f);
                 good = !Physics.Linecast(f.at + Vector3.up * 1.1f, beside + Vector3.up * 1.1f, Ground, QueryTriggerInteraction.Ignore) && Stand(beside, out floor);
@@ -96,9 +151,17 @@ namespace AscendantDao.Game
             }
             if (beast != null) beast.SetActive(true);
             capsule.enabled = true;
-            returning.Dequeue(); tries++;
-            if (good) { returning.Clear(); Face(floor, f.facing); Landed = tries == 1 ? "where they left off" : "at the nearest named place"; return true; }
-            if (returning.Count > 0) Face(returning.Peek().at, returning.Peek().facing);
+            // A place they were sent to is tried again for a moment: a floor can come in a frame after its tile says it is ready. (A sweep of heights is many places: once each.)
+            if (!good && f.loose == 0 && given <= 3 && Time.unscaledTime - ready < Again) return false;
+            returning.Dequeue(); if (f.loose == 0) tries++;
+            if (good)
+            {
+                returning.Clear(); Face(floor, f.facing); Astray = f.loose >= 2;
+                Landed = f.loose == 1 ? "near where they were going" : f.loose == 2 ? "where they last stood firm" : f.loose == 3 ? "at the start" : tries == 1 ? "where they left off" : "at the nearest named place";
+                if (f.loose > 0) Debug.Log("[Rig] no place given could be stood on: set down " + Landed + ", " + Flat(floor, f.at).ToString("0.0") + " m off");
+                return true;
+            }
+            if (returning.Count > 0) Turn();
             else Face(spawn, spawnFacing); // the plain landing below takes it from here
             return false;
         }
@@ -114,6 +177,8 @@ namespace AscendantDao.Game
                 if (!Bench.Active) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
             }
             if (mount != null) Breeze.Walks(mount.transform, 1.5f);
+            body = walker.GetComponent<CharacterController>();
+            KeepSpawn();
             if (streamer != null)
             {
                 streamer.focus = walker.transform;
@@ -132,7 +197,7 @@ namespace AscendantDao.Game
             else if (Holding && streamer.Ready)
             {
                 // The ground is in: stand the cultivator on it.
-                Landed = "at the start";
+                Landed = "at the start"; Astray = spawnKept && given > 0;
                 var p = walker.transform.position;
                 RaycastHit hit;
                 // The vertical ray used to land on the top of our own capsule.
@@ -149,6 +214,15 @@ namespace AscendantDao.Game
                 }
                 walker.enabled = true;
                 Holding = false;
+            }
+            // Where they stand firm is kept, a walk apart: somewhere real to go back to if a journey's end cannot be stood on.
+            if (!Holding && walker.enabled && Time.unscaledTime >= firmNext && body != null && body.isGrounded && !walker.Flying && walker.riding == null && Underground.Now == null)
+            {
+                firmNext = Time.unscaledTime + 1f; var p = walker.transform.position; RaycastHit under; bool hot;
+                if ((firm.Count == 0 || Flat(firm[firm.Count - 1].at, p) > Walk) && Physics.Raycast(p + Vector3.up * 1f, Vector3.down, out under, 2.2f, Ground, QueryTriggerInteraction.Ignore) && under.normal.y >= 0.7f && Waters.Over(p, out hot) < p.y + 0.6f)
+                {
+                    firm.Add(new Footing { at = under.point + Vector3.up * 0.05f, facing = walker.transform.eulerAngles.y }); if (firm.Count > 4) firm.RemoveAt(0);
+                }
             }
             if (controls != null && controls.World.enabled && controls.Interact.WasPressedThisFrame()) { if (Ferry.Near != null && !Acts.Working) Ferry.Board(); else if (!Ferry.Sailing && !Hunts.Press() && !Acts.Press() && !Folk.Press()) ToggleMount(); }
             if (controls != null && controls.World.enabled && controls.Strike.WasPressedThisFrame() && !Hunts.Strike()

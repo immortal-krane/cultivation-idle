@@ -465,7 +465,7 @@ namespace AscendantDao.Game
             w.frozen = false;
             yield return null; yield return null; // the camera has come round behind them
             yield return Curtain.Draw(0f, Fade);
-            Carried = false; hud.Toast(said ?? (rig.Landed == "at the start" ? "The way to " + to.title + " is blocked. You stand where you began." : "You arrive at " + to.title + "."));
+            Carried = false; hud.Toast(rig.Astray ? "The way to " + to.title + " is blocked. " + (rig.Landed == "at the start" ? "You are set down where your road first began." : "You stand where you last stood.") : said ?? "You arrive at " + to.title + ".");
             yield return new WaitForSecondsRealtime(0.8f); keeper.Save(); // once they have stood there
         }
 
