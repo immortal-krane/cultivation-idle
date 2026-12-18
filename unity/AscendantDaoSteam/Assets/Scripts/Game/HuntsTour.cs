@@ -35,10 +35,17 @@ namespace AscendantDao.Game
         IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "hunts-" + what + ".png")); yield return new WaitForSeconds(0.5f); }
         void Say(bool good, string what) { said.Add((good ? "PASS " : "FAIL ") + what); }
 
+        /// <summary>Where Put last stood them, when it could not stand them where it was asked; null when it could.</summary>
+        string strayed;
+
+        // The spot is tried up and down (ReturnNear): a point beside a beast on a slope is seldom at the beast's own height,
+        // and a lone footing that cannot be stood on sends them back to where the game began.
         IEnumerator Put(Vector3 at, float yaw)
         {
-            k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = at, facing = yaw } }); yield return null;
+            k.rig.ReturnNear(at, yaw); yield return null;
             yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; k.rig.follow.yaw = yaw; yield return new WaitForSeconds(0.6f);
+            float off = Flat(w.transform.position - at).magnitude;
+            strayed = off > 8f ? "FAIL the check could not stand them where it meant to: " + off.ToString("0") + " m from it, at " + w.transform.position.ToString("0") + " (" + k.rig.Landed + ")" : null;
         }
 
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
@@ -92,14 +99,17 @@ namespace AscendantDao.Game
             var shy = h.Herd.all.Find(q => q.breed.shy); // the rabbit: it runs
             if (shy != null)
             {
-                yield return Put(Beside(shy.At, w.transform.position, 12f), Yaw(shy.At - w.transform.position)); bool ranOff = false; float end = Time.realtimeSinceStartup + 12f;
-                while (Time.realtimeSinceStartup < end && !ranOff) { if (shy.beast == null) { ranOff = true; break; } w.steerTo = shy.At; w.steerRun = false; ranOff = shy.mode == Quarry.Mode.Flee; yield return null; }
+                yield return Put(Beside(shy.At, w.transform.position, 12f), Yaw(shy.At - w.transform.position)); if (strayed != null) { Done(file, strayed); yield break; }
+                bool ranOff = false; float end = Time.realtimeSinceStartup + 12f;
+                while (Time.realtimeSinceStartup < end && !ranOff) { if (shy.beast == null) { ranOff = h.Herd != null; break; } w.steerTo = shy.At; w.steerRun = false; ranOff = shy.mode == Quarry.Mode.Flee; yield return null; }
                 w.steerTo = null; Say(ranOff, shy.breed.name + " keeps its distance");
             }
             else said.Add("LOOK no shy one came this time");
 
             var prey = h.Herd.all.Where(q => q.Alive && !q.breed.shy).OrderBy(q => h.Herd.breeds.IndexOf(q.breed)).FirstOrDefault() ?? h.Herd.all.First(q => q.Alive);
-            yield return Put(Beside(prey.At, w.transform.position, 14f), Yaw(prey.At - w.transform.position)); yield return Up(prey, 8.2f, 10f); yield return new WaitForSeconds(0.25f);
+            yield return Put(Beside(prey.At, w.transform.position, 14f), Yaw(prey.At - w.transform.position)); if (strayed != null) { Done(file, strayed); yield break; }
+            if (h.Herd == null) { Done(file, "FAIL the ground went to sleep with them " + Flat(w.transform.position - near.at).magnitude.ToString("0") + " m from it"); yield break; }
+            yield return Up(prey, 8.2f, 10f); yield return new WaitForSeconds(0.25f);
             bool told = h.Says; yield return Shot("prompt"); Say(told, "the foot of the screen says what it is: " + prey.breed.name + ", " + prey.breed.rank + ", " + prey.breed.strength);
             if (!w.Drawn) yield return Tap(Key.E, 1.6f); Say(w.Drawn, "the use key draws the sword beside an animal");
             yield return Until(() => prey.Fights || !prey.Alive, 6f); Say(prey.Fights || prey.breed.shy, prey.breed.name + " stands up to them");
@@ -107,7 +117,8 @@ namespace AscendantDao.Game
             Say(h.Felled > felled, prey.breed.name + " falls after " + presses[0] + " strikes and " + (Time.realtimeSinceStartup - began).ToString("0") + " s: " + h.LastGot); yield return Shot("fallen");
 
             // The heavy blow and an art, at whatever comes next.
-            var next = h.Herd.all.Where(q => q.Alive && !q.breed.shy).OrderBy(q => h.Herd.breeds.IndexOf(q.breed)).FirstOrDefault();
+            Say(h.Herd != null, "the ground stays awake while they stand in it, after the first is down");
+            var next = h.Herd == null ? null : h.Herd.all.Where(q => q.Alive && !q.breed.shy).OrderBy(q => h.Herd.breeds.IndexOf(q.breed)).FirstOrDefault();
             if (next != null)
             {
                 if (!w.Drawn) yield return Tap(Key.Q, 1.6f); yield return Up(next, 1.1f, 15f); float had = next.part; yield return Click(MouseButton.Right); yield return new WaitForSeconds(0.2f); yield return Shot("burst"); yield return new WaitForSeconds(1.4f);
@@ -118,7 +129,7 @@ namespace AscendantDao.Game
 
             // A step aside: gone by the time the blow comes down.
             var v0 = w.transform.position; yield return Tap(Key.Space, 0.75f); float moved = Flat(w.transform.position - v0).magnitude; Say(moved > 2.5f && moved < 6f, "a step aside goes " + moved.ToString("0.0") + " m"); Say(!w.frozen && w.steerTo == null, "and they have their own feet again");
-            int before = h.Herd.all.Count(q => q.Alive); yield return Until(() => h.Herd != null && h.Herd.all.Count(q => q.Alive) >= 4, 60f); Say(h.Herd != null && h.Herd.all.Count(q => q.Alive) == 4, "another comes in its place: " + before + " then " + (h.Herd != null ? h.Herd.all.Count(q => q.Alive) : 0));
+            int before = h.Herd != null ? h.Herd.all.Count(q => q.Alive) : 0; yield return Until(() => h.Herd != null && h.Herd.all.Count(q => q.Alive) >= 4, 60f); Say(h.Herd != null && h.Herd.all.Count(q => q.Alive) == 4, "another comes in its place: " + before + " then " + (h.Herd != null ? h.Herd.all.Count(q => q.Alive) : 0));
 
             // Away from it, and it sleeps.
             yield return Put(gate.at, gate.facing); yield return Until(() => h.Herd == null || h.Herd.ground.id != "lowerTerraces", 10f); Say(h.Herd == null || h.Herd.ground.id != "lowerTerraces", "the ground sleeps when they have gone");
