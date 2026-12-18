@@ -75,12 +75,15 @@ namespace AscendantDao.Game
             }
 
             // A landmark: found by walking up to it, then read again.
+            int named = k.Hud.Discoveries;
             var mark = land.sites.Find("swordTestingStone"); if (mark == null) Say(false, "the Sword-Testing Stone has its place");
-            else { yield return Put(mark.stand, mark.yaw); yield return Until(() => f.Found == mark.id, 15f); Say(f.Found == mark.id, "walking up to the Sword-Testing Stone finds it"); yield return Shot("landmark"); yield return new WaitForSeconds(1f); Say(f.Near_ == "landmark|" + mark.id, "and it can be read again: " + f.Near_); yield return Tap(Key.E, 1.2f); Say(f.PageOpen, "the use key opens what is known of it"); yield return Shot("landmark-page"); k.Hud.CloseAll(); }
+            else { yield return Put(mark.stand, mark.yaw); yield return Until(() => f.Found == mark.id, 15f); Say(f.Found == mark.id, "walking up to the Sword-Testing Stone finds it"); yield return Until(() => k.Hud.DiscoveryUp, 2f); Say(k.Hud.Discoveries == named + 1 && k.Hud.DiscoveryUp && k.Hud.Discovery == mark.name, "and its name is shown across the screen, once: " + k.Hud.Discovery + " (" + (k.Hud.Discoveries - named) + ")"); named = k.Hud.Discoveries; yield return new WaitForSeconds(1.2f); yield return Shot("landmark"); yield return new WaitForSeconds(1f); Say(f.Near_ == "landmark|" + mark.id, "and it can be read again: " + f.Near_); yield return Tap(Key.E, 1.2f); Say(f.PageOpen, "the use key opens what is known of it"); yield return Shot("landmark-page"); k.Hud.CloseAll();
+                // Away and back again: a place is discovered once.
+                yield return Put(gate.at, gate.facing); yield return new WaitForSeconds(6f); yield return Put(mark.stand, mark.yaw); yield return new WaitForSeconds(14f); Say(k.Hud.Discoveries == named && !k.Hud.DiscoveryUp, "come back to, it is not discovered again: " + (k.Hud.Discoveries - named) + " more named"); named = k.Hud.Discoveries; }
 
             // A secret: searched once.
             var cairn = land.sites.Find("azureCairn"); if (cairn == null) Say(false, "the first secret has its place");
-            else { yield return Put(cairn.stand, cairn.yaw); yield return new WaitForSeconds(1.5f); Say(f.Line == "Search the cairn", "beside the cairn: " + f.Line); yield return Shot("secret"); yield return Tap(Key.E, 1.5f); Say(f.Found == cairn.id, "the use key searches it"); yield return Shot("secret-found"); yield return new WaitForSeconds(1.5f); string shown = ""; float till = Time.realtimeSinceStartup + 4f; while (Time.realtimeSinceStartup < till) { if (f.Line.Length > 0) shown = f.Line; yield return null; } // what the player sees, over longer than Folk keeps quiet about a thing done
+            else { yield return Put(cairn.stand, cairn.yaw); yield return new WaitForSeconds(1.5f); Say(f.Line == "Search the cairn", "beside the cairn: " + f.Line); yield return Shot("secret"); yield return Tap(Key.E, 1.5f); Say(f.Found == cairn.id, "the use key searches it"); Say(k.Hud.Discoveries == named + 1 && k.Hud.Discovery == cairn.name, "and what was found is named across the screen: " + k.Hud.Discovery); yield return new WaitForSeconds(0.8f); yield return Shot("secret-found"); yield return new WaitForSeconds(1.5f); string shown = ""; float till = Time.realtimeSinceStartup + 4f; while (Time.realtimeSinceStartup < till) { if (f.Line.Length > 0) shown = f.Line; yield return null; } // what the player sees, over longer than Folk keeps quiet about a thing done
                 Say(shown == "", "and there is nothing more to find in it" + (shown != "" ? ": it still says " + shown + " (" + f.Near_ + ")" : "")); }
 
             // The lair.
@@ -119,6 +122,9 @@ namespace AscendantDao.Game
                     RaycastHit hit; bool on = Physics.Raycast(who.at + Vector3.up * 1.2f, Vector3.down, out hit, 3f, FollowCamera.Solid & ~(1 << 2)) && Mathf.Abs(hit.point.y - who.at.y) < 0.15f; float off = Flat(who.at - p.Value).magnitude;
                     // Up to them on their own feet, as a player would: Folk speaks only to somebody within 2.7 m, and the check used to stand 3.1 m off and hear nothing.
                     yield return Up(() => who.at, 1.7f, 8f); float gap = Flat(who.at - w.transform.position).magnitude; string line = f.Line, word = "";
+                    // A rail or a tree may stand between: come at them from the other sides, as a player walks round, before saying they cannot be reached.
+                    for (int side = 1; side < 8 && gap > 2.5f; side++)
+                    { var from = Quaternion.Euler(0, side * 45f, 0) * new Vector3(2.2f, 0.3f, 2.2f); yield return Put(who.at + from, Yaw(-from)); if (Flat(w.transform.position - who.at).magnitude > 12f) continue; yield return Up(() => who.at, 1.7f, 8f); gap = Flat(who.at - w.transform.position).magnitude; line = f.Line; }
                     if (gap > 2.5f) said.Add("LOOK could not walk up to " + p.Key + " in " + l + ": " + gap.ToString("0.0") + " m off");
                     else if (who.kind == "elder" && line.Length > 0) { yield return Tap(Key.E, 1.2f); word = f.Spoke; Say(word.Length > 4, p.Key + " has a word to say: " + word); }
                     Say(on && off < 6f && (gap > 2.5f || line.Length > 0), p.Key + " in " + l + ", " + off.ToString("0.0") + " m from the place worked out" + (on ? "" : ", not on the ground") + "; told: " + line); yield return Shot(p.Key);

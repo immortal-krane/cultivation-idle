@@ -248,7 +248,7 @@ namespace AscendantDao.Game
                 float wide = Wide(s), until; if (Flat(s.at, you) > Mathf.Max(13f, wide + 5f) || Mathf.Abs(s.at.y - you.y) > 14f + wide) continue;
                 if (reached.TryGetValue(s.id, out until) && Time.unscaledTime < until) continue;
                 reached[s.id] = Time.unscaledTime + 12f; string kind = s.kind, id = s.id;
-                Engine.Reach(kind, id, v => { if (v == null) return; Found = id; Show(v, null); });
+                var site = s; Engine.Reach(kind, id, v => { if (v == null) return; Found = id; Show(v, null); if (S(v, "toast").Length > 0) Discovered(site); });
             }
         }
 
@@ -336,8 +336,19 @@ namespace AscendantDao.Game
             if (busy || Time.unscaledTime < spokeUntil && spokeOf == near.Key) return true;
             if (!B(told, "key")) return false;
             var t = near; busy = true; busySince = Time.unscaledTime;
-            Engine.Speak(t.kind, t.id, v => { busy = false; if (v == null) return; if (t.kind == "secret" && S(v, "toast").Length > 0) Found = t.id; Show(v, t); });
+            Engine.Speak(t.kind, t.id, v => { busy = false; if (v == null) return; if (t.kind == "secret" && S(v, "toast").Length > 0) { Found = t.id; var sites = Sites.Here; var site = sites != null ? sites.Find(t.id) : null; if (site != null) Discovered(site); } Show(v, t); });
             return true;
+        }
+
+        /// <summary>
+        /// The first time, and only then (the engine answers a find once in a life): the place's name across the screen,
+        /// a note, and a ring of light going out from the place itself. Nothing is paid and nothing kept by this.
+        /// </summary>
+        void Discovered(Sites.Site s)
+        {
+            string over = s.kind == "hidden" ? "A hidden place" : s.kind == "secret" ? "Found" : "Discovered";
+            keeper.Hud.Discovered(over, s.name); Wonders.Found(s, Wide(s));
+            Debug.Log("[Folk] discovered " + s.kind + " " + s.id + " (" + s.name + ")");
         }
 
         /// <summary>What came of it: words across the screen, words somebody said, or a page.</summary>

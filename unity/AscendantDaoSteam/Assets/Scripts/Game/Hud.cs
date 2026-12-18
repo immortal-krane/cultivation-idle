@@ -128,6 +128,7 @@ namespace AscendantDao.Game
         void Update()
         {
             if (toast != null && toast.gameObject.activeSelf && Time.unscaledTime > toastUntil) toast.gameObject.SetActive(false);
+            DiscoveryTick();
             if (controls == null) return;
             if (controls.Back.WasPressedThisFrame() && MenuOpen && !mustAnswer && !Inside()) Close();
             if (WholeOpen) return; // it has keys of its own (Hud.Map.cs)
