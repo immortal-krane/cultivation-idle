@@ -98,7 +98,10 @@ def _crag(m, cols, rnd, at, half, tall, lod, foot=-2.0, tones=('#b27650', '#a167
 
 
 def _beds(tones=('#b27650', '#a1674a', '#c08a5e')):
-    return [P.flat(c, name='duneRock' + c[1:], bands=True) for c in tones]
+    # Bedded sandstone: each bed split into big rough blocks, its cracks a shade darker, so the rock reads as stone and not as
+    # painted slabs. The last tone, the beds' flat tops, stays weathered plain with a deeper grain.
+    return [P.stone(w, r, hexcol=c, joint=P.shade(c, 0.72)) for c, w, r in ((tones[0], 3.4, 1.5), (tones[1], 2.6, 1.1))] + \
+        [P.flat(tones[2], name='duneRockTop' + tones[2][1:], scale=2.0, depth=0.3)]
 
 
 def _pillar(m, cols, rnd, x, y, h, r, lod, whole=True, lean=0.0):
