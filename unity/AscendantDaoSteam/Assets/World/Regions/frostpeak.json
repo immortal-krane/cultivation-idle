@@ -3,7 +3,7 @@
   "town": { "name": "Frostmarch Hold", "at": [4070, 2825], "reach": 165, "arrive": [4080, 2800], "facing": 180 },
   "about": "Frostpeak Range (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a town of warm timber on the shore of a frozen lake, a great bell and round terraces for reading the sky on the shoulders above it, falls that have stopped in the air, hot springs by the roads, red gates against the snow. Four roads climb to it. Snow lies from about 70 m up, so the feet of the range are still green.",
   "edgeKeep": 96,
-  "look": { "grass": "77846a", "earth": "8d8177", "rock": "63666a", "water": "5fb4c6", "snow": 72, "blades": 0.35, "haze": "c9d9ea", "hazeBy": 0.45, "near": 0.6, "far": 0.75 },
+  "look": { "grass": "77846a", "earth": "8d8177", "rock": "63666a", "water": "5fb4c6", "snow": 72, "blades": 0.35, "haze": "c9d9ea", "hazeBy": 0.45, "near": 0.8, "far": 0.9 },
   "ice": 120,
   "hills": { "jag": 24, "ridge": 34, "from": 110, "full": 330, "scale": 250 },
   "erosion": { "drops": 240000, "steps": 70, "erode": 0.28, "deposit": 0.28, "capacity": 4.5, "inertia": 0.06, "evaporate": 0.015, "gravity": 4, "maxCut": 5, "maxFill": 2 },
