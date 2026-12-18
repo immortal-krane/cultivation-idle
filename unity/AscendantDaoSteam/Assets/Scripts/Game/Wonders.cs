@@ -57,9 +57,28 @@ namespace AscendantDao.Game
             /// <summary>Level, from the thing towards where one stands before it.</summary>
             protected Vector3 Fore() { var f = stand - at; f.y = 0f; return f.sqrMagnitude > 0.01f ? f.normalized : Vector3.forward; }
 
+            /// <summary>How the thing that stands at `probe` is turned: whatever solid is nearest there, about the upright.</summary>
+            protected Quaternion Frame(Vector3 probe, float within)
+            {
+                Collider best = null; float d = float.MaxValue;
+                foreach (var c in Physics.OverlapSphere(probe, within, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) { if (c is TerrainCollider) continue; float dd = (c.bounds.ClosestPoint(probe) - probe).sqrMagnitude; if (dd < d) { d = dd; best = c; } }
+                if (WakeAll) Debug.Log("[Wonders] " + id + " frame: " + (best == null ? "nothing solid there yet" : best.name + " under " + (best.transform.parent != null ? best.transform.parent.name : "nothing") + ", turned " + best.transform.eulerAngles.y.ToString("0") + ", at " + best.transform.position.ToString("0.0")) + "; the place at " + at.ToString("0.0"));
+                if (best == null) throw new NotYet(); // the land has not brought it in yet: looked for again in a moment
+                return Quaternion.Euler(0f, best.transform.eulerAngles.y, 0f);
+            }
+
+            /// <summary>A point of the thing as its maker wrote it (art/blender/steamkit: x to the right seen from behind, y back, z up), with its foot at `foot`.</summary>
+            protected Vector3 Kit(Quaternion frame, float x, float y, float z, float foot) { return new Vector3(at.x, foot, at.z) + frame * new Vector3(-x, z, -y); }
+
+            /// <summary>Where the player stands (the eye, where nobody is followed).</summary>
+            protected static Vector3 Feet() { var cam = Camera.main; if (cam == null) return Vector3.one * 1e6f; var f = cam.GetComponent<FollowCamera>(); return f != null && f.target != null ? f.target.position : cam.transform.position; }
+
             static MaterialPropertyBlock block;
             protected static void Shine(Transform t, Color glow) { if (block == null) block = new MaterialPropertyBlock(); block.SetColor(HandMesh.Glow, glow); t.GetComponent<MeshRenderer>().SetPropertyBlock(block); }
         }
+
+        /// <summary>What a place stands on is not in the world yet.</summary>
+        sealed class NotYet : Exception { }
 
         struct Fixed { public string land; public Vector3 at; public Func<Wonder> make; }
 
@@ -68,6 +87,8 @@ namespace AscendantDao.Game
         {
             { "hpFrozenBell", () => new FrozenBell() }, { "hpMillersWheel", () => new SilentMill() }, { "hpTurtleIsle", () => new BreathingIsle() }, { "hpDebtorsWell", () => new DebtorsWell() },
             { "hpSkyWell", () => new SkyWell() }, { "hpLanternBridge", () => new LanternBridge() }, { "hpReedShrine", () => new ReedShrine() },
+            { "hpHermitsCave", () => new HermitsTea() },
+            { "hpBrokenBanner", () => new BrokenBanner() }, { "hpGlassField", () => new GlassField() }, { "hpDrownedGate", () => new DrownedGate() }, { "hpBuriedCaravan", () => new BuriedCaravan() }, { "hpWatchersPlatform", () => new WatchersPlatform() },
             { "hpLastWord", () => new LastWord() }, { "hpFirstStep", () => new FirstStep() }, { "hpHangedGarden", () => new HangingGarden() },
         };
 
@@ -128,13 +149,38 @@ namespace AscendantDao.Game
         void Keep(string key, string id, Vector3 at, Vector3 stand, Func<Wonder> make, Vector3 eye)
         {
             Wonder w; bool has = awake.TryGetValue(key, out w); float d = Vector3.Distance(eye, at);
-            if (has) { if ((WakeAll || d < w.Reach * 1.2f) && Mathf.Abs(Top(at, w.Iced) - w.top) < 0.05f) seen.Add(key); return; }
+            if (has)
+            {
+                if (!WakeAll && d >= w.Reach * 1.2f) return;
+                if (Mathf.Abs(Top(at, w.Iced) - w.top) < 0.05f) { seen.Add(key); return; }
+                Let(w); awake.Remove(key); // its water came in after it: made again at the right height now, with no dark moment between
+            }
             w = make(); if (!WakeAll && d > w.Reach) return;
             if (bits == null) bits = new HandBits();
             w.id = id; w.top = Top(at, w.Iced); w.at = at; w.stand = stand; w.all = this; w.root = new GameObject("Wonder " + key).transform; w.root.SetParent(transform, false); w.root.position = at;
             if (WakeAll) Debug.Log("[Wonders] " + key + " at " + at.ToString("0.0") + " stand " + stand.ToString("0.0") + " top " + w.top.ToString("0.0"));
-            try { w.Begin(); } catch (Exception e) { Debug.LogWarning("[Wonders] " + key + " would not begin: " + e.Message); Destroy(w.root.gameObject); return; }
+            try { w.Begin(); } catch (NotYet) { Destroy(w.root.gameObject); return; } catch (Exception e) { Debug.LogWarning("[Wonders] " + key + " would not begin: " + e.Message); Destroy(w.root.gameObject); return; }
             awake[key] = w; seen.Add(key);
+        }
+
+        // ================================================================ the moment a place is found (Folk.cs)
+
+        AudioSource found;
+
+        /// <summary>A place has just been found for the first time: a low note, and light going out from it over the ground and up from the thing itself.</summary>
+        public static void Found(Sites.Site s, float wide)
+        {
+            var w = Here; if (w == null) return; if (w.bits == null) w.bits = new HandBits();
+            bool hidden = s.kind == "hidden", small = s.kind == "secret";
+            if (w.found == null) { w.found = w.gameObject.AddComponent<AudioSource>(); w.found.playOnAwake = false; w.found.spatialBlend = 0f; }
+            w.found.pitch = 1f; w.found.PlayOneShot(small ? Tone.Chime("found-small", 3f) : Tone.Found(hidden ? "found-hidden" : "found-place", hidden), small ? 0.25f : 0.5f);
+            Color gold = hidden ? new Color(0.78f, 0.9f, 1f, 0.55f) : new Color(1f, 0.9f, 0.62f, 0.55f), pale = hidden ? new Color(0.9f, 0.96f, 1f, 0.4f) : new Color(1f, 0.96f, 0.82f, 0.4f);
+            RaycastHit hit; var foot = s.stand; if (Physics.Raycast(foot + Vector3.up * 2f, Vector3.down, out hit, 6f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) foot = hit.point; foot.y = Mathf.Max(foot.y, Top(foot));
+            float reach = small ? 2.5f : Mathf.Clamp(wide + 6f, 9f, 30f);
+            w.bits.Throw(HandBits.Sort.Rings, foot + Vector3.up * 0.07f, Vector3.zero, 0f, 1f, reach, small ? 2.5f : 5f, gold, pale, foot.y);
+            if (small) return;
+            w.bits.Throw(HandBits.Sort.Rings, foot + Vector3.up * 0.09f, Vector3.zero, 0f, 1f, reach * 0.55f, 6f, pale, gold, foot.y);
+            w.bits.Throw(HandBits.Sort.Embers, new Vector3(s.at.x, Mathf.Max(s.at.y, foot.y) + 1.2f, s.at.z), Vector3.up * 1.1f, Mathf.Min(wide, 5f), 1f, 0.09f, 6f, gold, pale, foot.y);
         }
 
         static void Let(Wonder w) { try { w.End(); } catch (Exception) { } if (w.root != null) Destroy(w.root.gameObject); }
@@ -224,16 +270,30 @@ namespace AscendantDao.Game
         /// <summary>The wheel turns with no water (Editor/LandPlaces.cs hangs it). Inside, the stones grind: heard from the lane, and a little flour drifts from the door.</summary>
         sealed class SilentMill : Wonder
         {
-            AudioSource grind; float puff;
+            AudioSource grind; float puff; Vector3 door, out_;
             public override float Reach { get { return 140f; } }
-            public override void Begin() { grind = Voice(Tone.Grind("mill-grind", 6f), 4f, 70f, true); }
+            public override void Begin()
+            {
+                grind = Voice(Tone.Grind("mill-grind", 6f), 4f, 70f, true);
+                out_ = Fore(); door = Vector3.Lerp(at, stand, 0.55f); door.y = Floor(door, 3f);
+                // What has drifted out over the years lies on the step: a pale dusting, thickest at the sill.
+                var dust = HandMesh.Get("wonder-flour", h =>
+                {
+                    var rnd = new System.Random(77); Color pale = HandMesh.Ink("#b9b19c"), paler = HandMesh.Ink("#cbc4b0");
+                    for (int i = 0; i < 30; i++)
+                    {
+                        float far = Mathf.Pow((float)rnd.NextDouble(), 1.6f) * 1.8f, side = ((float)rnd.NextDouble() - 0.5f) * (1f + far * 0.7f), r = 0.3f - far * 0.1f + (float)rnd.NextDouble() * 0.08f;
+                        h.Turned(new Vector3(side, 0.012f + i * 0.0004f, far), i % 3 == 0 ? paler : pale, 7, new Vector2(r, 0f), new Vector2(r * 0.7f, 0.006f), new Vector2(0.001f, 0.008f));
+                    }
+                });
+                Thing("flour", dust, door, Color.black).rotation = Quaternion.LookRotation(out_);
+            }
 
             public override void Tick(float dt, float near, float hour)
             {
                 grind.volume = Mathf.MoveTowards(grind.volume, 0.85f, dt * 0.5f);
                 if (near > 60f || Time.time < puff) return; puff = Time.time + UnityEngine.Random.Range(2.2f, 4f);
-                Vector3 door = Vector3.Lerp(at, stand, 0.55f) + Vector3.up * 1.1f, out_ = stand - at; out_.y = 0f; out_ = out_.sqrMagnitude > 0.01f ? out_.normalized : Vector3.forward;
-                all.bits.Throw(HandBits.Sort.Steam, door, out_ * 0.35f + Vector3.up * 0.12f, 0.5f, 0.6f, 0.5f, 6f, new Color(0.96f, 0.94f, 0.88f, 0.22f), new Color(1f, 0.98f, 0.93f, 0.16f), at.y);
+                all.bits.Throw(HandBits.Sort.Steam, door + Vector3.up * 1.1f, out_ * 0.4f + Vector3.up * 0.1f, 0.5f, 0.28f, 0.4f, 6f, new Color(0.66f, 0.63f, 0.57f, 0.1f), new Color(0.72f, 0.7f, 0.64f, 0.06f), door.y);
             }
         }
 
@@ -396,7 +456,7 @@ namespace AscendantDao.Game
             public override void Begin()
             {
                 on = -Fore(); tread = new Vector3(at.x, Floor(at, 8f), at.z); // onward: the way one faces, coming to it
-                print = Lamp(tread + Vector3.up * 0.4f, new Color(1f, 0.9f, 0.62f), 5f); note = Voice(Tone.Chime("step-chime", 5f), 4f, 60f, false); note.pitch = 0.5f; note.volume = 0.6f;
+                print = Lamp(tread + Vector3.up * 0.4f, new Color(1f, 0.9f, 0.62f), 7f); note = Voice(Tone.Chime("step-chime", 5f), 4f, 60f, false); note.pitch = 0.5f; note.volume = 0.6f;
                 next = Time.time + (WakeAll ? 2f : 5f);
             }
 
@@ -404,12 +464,12 @@ namespace AscendantDao.Game
             {
                 print.intensity = Dark(hour) * (1.1f + 0.25f * Mathf.Sin(Time.time * 0.8f)); float since = Time.time - began;
                 Color gold = new Color(1f, 0.93f, 0.7f, 0.85f), pale = new Color(1f, 0.86f, 0.55f, 0.7f);
-                if (stage == 0 && (near < 14f || WakeAll) && Time.time >= next) { stage = 1; began = Time.time; all.bits.Throw(HandBits.Sort.Rings, tread + Vector3.up * 0.05f, Vector3.zero, 0f, 1f, 0.6f, 2.6f, gold, pale, tread.y); }
-                else if (stage == 1 && since > 1.1f) { stage = 2; var air = tread + on * 0.85f + Vector3.up * 0.8f; all.bits.Throw(HandBits.Sort.Rings, air, Vector3.zero, 0f, 1f, 0.5f, 2.4f, gold, pale, air.y); note.Play(); }
+                if (stage == 0 && (near < 14f || WakeAll) && Time.time >= next) { stage = 1; began = Time.time; all.bits.Throw(HandBits.Sort.Rings, tread + Vector3.up * 0.05f, Vector3.zero, 0f, 1f, 1.5f, 2.8f, gold, pale, tread.y); }
+                else if (stage == 1 && since > 1.1f) { stage = 2; var air = tread + on * 0.85f + Vector3.up * 0.8f; all.bits.Throw(HandBits.Sort.Rings, air, Vector3.zero, 0f, 1f, 1.1f, 2.6f, gold, pale, air.y); all.bits.Throw(HandBits.Sort.Light, air, Vector3.up * 0.2f, 0.4f, 0.5f, 0.11f, 2.2f, gold, pale, tread.y); note.Play(); }
                 else if (stage == 2 && since > 2.1f)
                 {
                     stage = 0; next = Time.time + (WakeAll ? 7f : UnityEngine.Random.Range(14f, 26f)); // and where the third would be, only a little light going up
-                    all.bits.Throw(HandBits.Sort.Embers, tread + on * 1.7f + Vector3.up * 1.6f, Vector3.up * 0.8f, 0.3f, 0.4f, 0.035f, 3.5f, gold, pale, tread.y);
+                    all.bits.Throw(HandBits.Sort.Embers, tread + on * 1.7f + Vector3.up * 1.6f, Vector3.up * 0.9f, 0.45f, 0.8f, 0.1f, 4f, gold, pale, tread.y);
                 }
             }
         }
@@ -419,17 +479,83 @@ namespace AscendantDao.Game
         /// <summary>A garden grown in the branches, by one who would not set foot on the poisoned ground. The tree has kept it for her: it is still in flower, and lets its petals down; after dark there is a little light up among them.</summary>
         sealed class HangingGarden : Wonder
         {
-            Light among; float next;
-            public override float Reach { get { return 180f; } }
+            Light among; Transform tree; Vector3 foot; float next;
+            public override float Reach { get { return 220f; } }
 
-            public override void Begin() { among = Lamp(at + Vector3.up * 6f, new Color(0.8f, 0.66f, 1f), 16f); }
+            public override void Begin()
+            {
+                // The mound is what is left of where she would not walk; her tree stands on it, with the garden still up in its boughs.
+                foot = new Vector3(at.x, Floor(at, 40f) - 0.3f, at.z);
+                tree = Thing("garden tree", HandMesh.Get("wonder-garden-tree", Tree), foot, Color.black); tree.rotation = Quaternion.LookRotation(Fore());
+                among = Lamp(foot + Vector3.up * 8.5f, new Color(0.8f, 0.66f, 1f), 20f);
+            }
+
+            static void Tree(HandMesh h)
+            {
+                var rnd = new System.Random(4127); System.Func<float> r = () => (float)rnd.NextDouble();
+                Color bark = HandMesh.Ink("#4f3d30"), bark2 = HandMesh.Ink("#6a5442"), leaf = HandMesh.Ink("#3f6b42"), leaf2 = HandMesh.Ink("#5f8f4e"), plank = HandMesh.Ink("#7a5c3e"), cord = HandMesh.Ink("#3a2f25");
+                Color[] bloom = { HandMesh.Ink("#c9a2ea", 0.5f), HandMesh.Ink("#e6d0f8", 0.6f), HandMesh.Ink("#b487dc", 0.45f), HandMesh.Ink("#f3e6ff", 0.7f) };
+                // Roots gripping the mound, and a trunk that leans a little and forks.
+                for (int k = 0; k < 6; k++) { float a = k * 60f + r() * 25f; var d = Quaternion.Euler(0, a, 0) * Vector3.forward; h.Rod(new Vector3(0, 1.1f, 0) + d * 0.3f, d * (2.2f + r()) + Vector3.down * 0.5f, 0.34f, 0.1f, bark, bark2, 6); }
+                var fork = new Vector3(0.5f, 5.4f, 0.3f); h.Rod(new Vector3(0, -0.6f, 0), new Vector3(0.2f, 2.6f, 0.1f), 0.95f, 0.72f, bark, bark, 9); h.Rod(new Vector3(0.2f, 2.6f, 0.1f), fork, 0.72f, 0.56f, bark, bark2, 9);
+                // Seven boughs, each carrying its bed of flowers and the leaves over it.
+                for (int k = 0; k < 7; k++)
+                {
+                    float a = k * (360f / 7f) + r() * 20f, reach = 4.2f + r() * 2.6f, rise = 1.4f + r() * 3.2f; var d = Quaternion.Euler(0, a, 0) * Vector3.forward;
+                    Vector3 from = fork + Vector3.down * (r() * 1.2f), mid = from + d * reach * 0.55f + Vector3.up * rise * 0.7f, end = from + d * reach + Vector3.up * rise;
+                    h.Rod(from, mid, 0.34f, 0.22f, bark, bark2, 7); h.Rod(mid, end, 0.22f, 0.09f, bark2, bark2, 6);
+                    // leaves over the bough, flowers under and among them
+                    for (int n = 0; n < 4; n++) { var p = Vector3.Lerp(mid, end, 0.25f + n * 0.3f) + new Vector3(r() - 0.5f, 0.7f + r() * 0.9f, r() - 0.5f) * 1.6f; h.Lump(p, new Vector3(2.6f + r(), 1.1f + r() * 0.5f, 2.6f + r()), n % 2 == 0 ? leaf : leaf2, rnd.Next(1000)); }
+                    for (int n = 0; n < 6; n++) { var p = Vector3.Lerp(mid, end, 0.1f + r() * 1.05f) + new Vector3(r() - 0.5f, r() * 0.9f - 0.1f, r() - 0.5f) * 2.2f; h.Lump(p, new Vector3(0.9f + r() * 0.9f, 0.55f + r() * 0.4f, 0.9f + r() * 0.9f), bloom[rnd.Next(bloom.Length)], rnd.Next(1000)); }
+                    // a trough of earth slung under the bough on two cords, its flowers trailing over the side
+                    var hang = Vector3.Lerp(mid, end, 0.45f); float drop = 1.3f + r() * 1.1f; var bed = hang + Vector3.down * drop; var along = Vector3.Cross(Vector3.up, d).normalized; var turn = Quaternion.LookRotation(d);
+                    h.Rod(hang + along * 0.5f, bed + along * 0.5f, 0.02f, 0.02f, cord); h.Rod(hang - along * 0.5f, bed - along * 0.5f, 0.02f, 0.02f, cord);
+                    h.Box(bed, new Vector3(1.35f, 0.3f, 0.45f), plank, turn, 1.08f, 1.15f);
+                    for (int n = 0; n < 7; n++)
+                    {
+                        var at = bed + along * ((n - 3) * 0.19f) + Vector3.up * 0.15f; var lean = (d * (n % 2 == 0 ? 1f : -1f) + along * (r() - 0.5f)).normalized;
+                        h.Leaf(at, Vector3.down, lean * 0.6f, 0.7f + r() * 0.9f, 0.09f, leaf2, bloom[rnd.Next(bloom.Length)], 4);
+                        if (n % 2 == 1) h.Lump(at + Vector3.up * 0.14f, new Vector3(0.3f, 0.22f, 0.3f), bloom[rnd.Next(bloom.Length)], rnd.Next(1000));
+                    }
+                }
+                // Where she lived: a deck in the fork, a rail, the ladder she drew up after her still lashed to it.
+                h.Box(fork + new Vector3(0.9f, -0.2f, 0.4f), new Vector3(3f, 0.1f, 2.2f), plank, Quaternion.Euler(0, 20f, 0));
+                for (int k = 0; k < 4; k++) { var c = fork + new Vector3(0.9f, -0.15f, 0.4f) + Quaternion.Euler(0, 20f, 0) * new Vector3(k < 2 ? -1.45f : 1.45f, 0, k % 2 == 0 ? -1.05f : 1.05f); h.Rod(c, c + Vector3.up * 0.9f, 0.04f, 0.04f, plank); }
+                var l0 = fork + new Vector3(2.3f, -0.2f, 1.1f); h.Rod(l0, l0 + new Vector3(0.1f, 2.4f, 0.05f), 0.035f, 0.035f, plank); h.Rod(l0 + Vector3.forward * 0.4f, l0 + new Vector3(0.1f, 2.4f, 0.45f), 0.035f, 0.035f, plank);
+                for (int k = 0; k < 6; k++) { var a = l0 + new Vector3(0.1f, 2.4f, 0.05f) * ((k + 0.5f) / 6f); h.Rod(a, a + Vector3.forward * 0.4f, 0.025f, 0.025f, plank); }
+                // the crown
+                for (int n = 0; n < 9; n++) { var p = fork + new Vector3((r() - 0.5f) * 5f, 3.6f + r() * 2.2f, (r() - 0.5f) * 5f); h.Lump(p, new Vector3(3f + r() * 1.4f, 1.3f + r() * 0.6f, 3f + r() * 1.4f), n % 3 == 0 ? bloom[n % bloom.Length] : n % 2 == 0 ? leaf : leaf2, rnd.Next(1000)); }
+            }
 
             public override void Tick(float dt, float near, float hour)
             {
-                among.intensity = Dark(hour) * (1.3f + 0.2f * Mathf.Sin(Time.time * 0.5f));
-                if (near > 90f && !WakeAll || Time.time < next) return; next = Time.time + 3.2f;
-                var c = UnityEngine.Random.insideUnitCircle * 4f; var wind = Weather.Here != null ? new Vector3(4f, 0, 3f) * Weather.Here.Wind * 0.12f : Vector3.zero;
-                all.bits.Throw(HandBits.Sort.Petals, at + new Vector3(c.x, UnityEngine.Random.Range(7f, 10f), c.y), Vector3.down * 0.75f + wind, 7f, 0.45f, 0.13f, 10f, new Color(0.8f, 0.64f, 0.95f, 0.85f), new Color(0.96f, 0.88f, 1f, 0.85f), at.y);
+                float dark = Dark(hour);
+                among.intensity = dark * (3.2f + 0.4f * Mathf.Sin(Time.time * 0.5f)); Shine(tree, new Color(0.74f, 0.56f, 1f) * (0.6f * dark)); // after dark the flowers keep a little light of their own
+                if (near > 110f && !WakeAll || Time.time < next) return; next = Time.time + 3.2f;
+                var c = UnityEngine.Random.insideUnitCircle * 5f; var wind = Weather.Here != null ? new Vector3(4f, 0, 3f) * Weather.Here.Wind * 0.12f : Vector3.zero;
+                all.bits.Throw(HandBits.Sort.Petals, foot + new Vector3(c.x, UnityEngine.Random.Range(6f, 9f), c.y), Vector3.down * 0.75f + wind, 8f, 0.45f, 0.13f, 10f, new Color(0.8f, 0.64f, 0.95f, 0.85f), new Color(0.96f, 0.88f, 1f, 0.85f), foot.y);
+            }
+        }
+
+        // ================================================================ the Hermit's Empty Cave (Azure Foothills)
+
+        /// <summary>A bowl, a mat, a cup still half full of tea that has not gone cold. Down in the cell the cup steams, as it has for three hundred years: whoever sat here left a moment ago.</summary>
+        sealed class HermitsTea : Wonder
+        {
+            /// <summary>The cup on the flat stone before the mat, in the cavern's own frame (art/blender/steamkit/caverns.py, hermit: x and y turned about, as every cavern is).</summary>
+            static readonly Vector3 Cup = new Vector3(0.08f, 1.86f, -20.52f);
+            Underground cave; Light warm; float next;
+            public override float Reach { get { return 150f; } }
+
+            public override void Begin() { warm = Lamp(at, new Color(1f, 0.82f, 0.6f), 1.6f); }
+
+            public override void Tick(float dt, float near, float hour)
+            {
+                if (cave == null) foreach (var u in Underground.All) if (u.room != null && u.room.EndsWith("cavernHermit") && Flat(u.transform.position, at) < 60f) cave = u;
+                bool down = cave != null && cave.Loaded && Underground.Now == cave; warm.intensity = down ? 0.5f : 0f; if (!down) return;
+                var cup = cave.Plan.transform.TransformPoint(Cup); warm.transform.position = cup + Vector3.up * 0.12f;
+                if (Time.time < next) return; next = Time.time + 1.1f;
+                all.bits.Throw(HandBits.Sort.Steam, cup + Vector3.up * 0.02f, Vector3.up * 0.16f, 0.04f, 0.35f, 0.07f, 3.4f, new Color(1f, 1f, 1f, 0.34f), new Color(0.95f, 0.97f, 1f, 0.22f), cup.y);
             }
         }
 
@@ -460,6 +586,245 @@ namespace AscendantDao.Game
                 float flick = 0.86f + 0.1f * Mathf.PerlinNoise(Time.time * 5.3f, 2.1f) + 0.04f * Mathf.Sin(Time.time * 17f);
                 lamp.intensity = Mathf.Lerp(1.6f, 6f, Dark(hour)) * flick * out_;
                 flame.gameObject.SetActive(out_ > 0.02f); flame.localScale = new Vector3(1f, 0.8f + 0.5f * flick, 1f) * out_; Shine(flame, new Color(1f, 0.72f, 0.3f) * (5f * flick));
+            }
+        }
+
+        // ================================================================ the Banner That Will Not Fall (Battlefield of Fallen Gods)
+
+        /// <summary>Its pole was cut through a thousand years ago and it has not lain down. From off, its rags stir and the old wood creaks in the wind; come and stand before it and it is still, as a banner is before the one it answers to.</summary>
+        sealed class BrokenBanner : Wonder
+        {
+            readonly Transform[] rag = new Transform[4]; readonly Quaternion[] hung = new Quaternion[4]; AudioSource creak; Light gap; float ease = 1f;
+            public override float Reach { get { return 200f; } }
+
+            public override void Begin()
+            {
+                var frame = Frame(at + Vector3.up * 3f, 1.2f);
+                var mesh = HandMesh.Get("wonder-rag", h =>
+                {
+                    Color red = HandMesh.Ink("#8f2c25"), dark = HandMesh.Ink("#5e1f1b"), gold = HandMesh.Ink("#b99a55");
+                    float[] x = { -0.3f, -0.1f, 0.12f, 0.32f }; float[] len = { 2.1f, 1.3f, 2.7f, 1.7f };
+                    for (int k = 0; k < 4; k++)
+                        for (int i = 0; i < 4; i++)
+                        {
+                            float y0 = -len[k] * i / 4f, y1 = -len[k] * (i + 1) / 4f, w0 = 0.1f * (1f - i / 5f), w1 = i == 3 ? 0.006f : 0.1f * (1f - (i + 1) / 5f), z0 = 0.03f * Mathf.Sin(i * 1.3f + k), z1 = 0.03f * Mathf.Sin((i + 1) * 1.3f + k);
+                            Vector3 a = new Vector3(x[k] - w0, y0, z0), b = new Vector3(x[k] + w0, y0, z0), c = new Vector3(x[k] + w1, y1, z1), d = new Vector3(x[k] - w1, y1, z1); var col = k == 1 ? gold : i % 2 == 0 ? red : dark;
+                            h.Quad(a, b, c, d, col); h.Quad(d, c, b, a, col);
+                        }
+                });
+                // Where the cloth has come away from its bar: at both ends of it, and two from under the finial.
+                Vector3[] where = { Kit(frame, 2.3f, 0f, 6.24f, at.y), Kit(frame, -0.2f, 0f, 6.24f, at.y), Kit(frame, 0.05f, 0.1f, 6.6f, at.y), Kit(frame, 1.2f, 0f, 6.22f, at.y) };
+                for (int i = 0; i < rag.Length; i++) { rag[i] = Thing("rag " + i, mesh, where[i], Color.black); hung[i] = frame * Quaternion.Euler(0, i * 67f, 0); rag[i].rotation = hung[i]; rag[i].localScale = Vector3.one * (i == 2 ? 0.8f : 1f); }
+                creak = Voice(Tone.Creak("banner-creak", 7f), 3f, 60f, true);
+                gap = Lamp(Kit(frame, 0f, 0f, 1.2f, at.y), new Color(1f, 0.86f, 0.6f), 3.5f); // the hand's breadth of nothing it stands on
+            }
+
+            public override void Tick(float dt, float near, float hour)
+            {
+                float by = Flat(Feet(), at), want = WakeAll ? 0.5f + 0.5f * Mathf.Sin(Time.time * 0.35f) : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(7f, 16f, by)); // still before whoever stands to it
+                ease = Mathf.MoveTowards(ease, want, dt * 0.6f);
+                float wind = Weather.Here != null ? Weather.Here.Wind : 0.3f, gust = Mathf.Clamp01(0.35f + 0.65f * wind) * (0.55f + 0.45f * Mathf.Sin(Time.time * 0.43f) * Mathf.Sin(Time.time * 0.171f + 1f));
+                for (int i = 0; i < rag.Length; i++)
+                {
+                    float a = ease * gust * (16f + 26f * Mathf.Sin(Time.time * (1.1f + 0.23f * i) + i * 2f) + 9f * Mathf.Sin(Time.time * (3.7f + 0.4f * i))), b = ease * gust * 14f * Mathf.Sin(Time.time * (0.8f + 0.17f * i) + i);
+                    rag[i].rotation = hung[i] * Quaternion.Euler(a, 0f, b);
+                }
+                creak.volume = Mathf.MoveTowards(creak.volume, ease * Mathf.Clamp01(gust * 1.3f) * 0.8f, dt * 0.8f); creak.pitch = 0.9f + 0.2f * gust;
+                gap.intensity = Dark(hour) * (0.5f + 0.9f * (1f - ease));
+            }
+        }
+
+        // ================================================================ the Glass Field (Ember Wastes)
+
+        /// <summary>Two fire cultivators duelled here until the sand ran. Stand where one of them stood, and the glass shows the last thing they saw: the other, across it, and the fire coming.</summary>
+        sealed class GlassField : Wonder
+        {
+            AudioSource roar; Light fire, ember; Vector3 here, there; float next, began = -100f; int stage;
+            public override float Reach { get { return 220f; } }
+
+            public override void Begin()
+            {
+                var fore = Fore(); float y = Floor(at, 6f); here = new Vector3(stand.x, Floor(stand, 4f), stand.z);
+                there = new Vector3(at.x, y, at.z) - fore * Mathf.Max(6f, Flat(stand, at) * 0.8f); there.y = Floor(there, 6f); // where the other stood, across the glass
+                fire = Lamp(there + Vector3.up * 1.6f, new Color(1f, 0.55f, 0.2f), 26f); ember = Lamp(new Vector3(at.x, y + 0.6f, at.z), new Color(1f, 0.45f, 0.18f), 12f);
+                roar = Voice(Tone.Flare("glass-flare", 5f), 6f, 90f, false); roar.transform.position = at;
+                next = Time.time + (WakeAll ? 2f : 3f);
+            }
+
+            public override void Tick(float dt, float near, float hour)
+            {
+                float since = Time.time - began; Color hot = new Color(1f, 0.4f, 0.08f, 0.95f), white = new Color(1f, 0.72f, 0.3f, 0.95f);
+                ember.intensity = Dark(hour) * (0.9f + 0.3f * Mathf.Sin(Time.time * 0.7f)); // what is left in the glass after dark
+                if (stage == 0 && Time.time >= next && (WakeAll || Flat(Feet(), here) < 3.2f))
+                {
+                    // The other one, across the glass: a height of fire where they stood.
+                    stage = 1; began = Time.time; all.bits.Throw(HandBits.Sort.Steam, there + Vector3.up * 0.5f, Vector3.up * 1.1f, 0.12f, 1f, 0.55f, 2.4f, new Color(1f, 0.38f, 0.06f, 1f), new Color(1f, 0.62f, 0.16f, 1f), there.y);
+                    all.bits.Throw(HandBits.Sort.Embers, there + Vector3.up * 1.2f, Vector3.up * 0.9f, 0.4f, 1f, 0.12f, 3.6f, hot, white, there.y);
+                    all.bits.Throw(HandBits.Sort.Rings, there + Vector3.up * 0.05f, Vector3.zero, 0f, 1f, 2.2f, 2.4f, hot, white, there.y);
+                }
+                else if (stage == 1 && since > 1.5f)
+                {
+                    // And the fire coming: the last thing seen.
+                    stage = 2; var way = here + Vector3.up * 1.3f - (there + Vector3.up * 1.5f); roar.pitch = UnityEngine.Random.Range(0.92f, 1.06f); roar.Play();
+                    all.bits.Throw(HandBits.Sort.Sparks, there + Vector3.up * 1.5f, way.normalized * (way.magnitude / 0.9f), 0.12f, 1f, 0.16f, 1.2f, white, hot, there.y);
+                    all.bits.Throw(HandBits.Sort.Steam, there + Vector3.up * 1.5f, way.normalized * (way.magnitude / 1.1f), 0.1f, 0.8f, 0.9f, 1.3f, new Color(1f, 0.4f, 0.07f, 1f), new Color(1f, 0.64f, 0.18f, 1f), there.y);
+                }
+                else if (stage == 2 && since > 2.4f)
+                {
+                    stage = 3; all.bits.Throw(HandBits.Sort.Rings, new Vector3(at.x, Floor(at, 6f) + 0.08f, at.z), Vector3.zero, 0f, 1f, 11f, 3.2f, white, hot, at.y); // it runs out over the glass and is gone
+                }
+                else if (stage == 3 && since > 6f) { stage = 0; next = Time.time + (WakeAll ? 5f : UnityEngine.Random.Range(24f, 40f)); }
+                float flash = stage == 0 ? 0f : since < 1.5f ? since / 1.5f * 2.5f : since < 2.5f ? 2.5f + (since - 1.5f) * 9f : 11.5f * Mathf.Exp(-(since - 2.5f) * 1.4f);
+                fire.intensity = flash; fire.transform.position = Vector3.Lerp(there, here, stage >= 2 ? Mathf.Clamp01((since - 1.5f) / 0.9f) : 0f) + Vector3.up * 1.6f;
+            }
+        }
+
+        // ================================================================ the Drowned Gate (Leviathan Coast)
+
+        /// <summary>A city gate standing in the surf, with no city. The sea breaks white round its piers, and on them the barnacles have grown in the shape of what was carved there.</summary>
+        sealed class DrownedGate : Wonder
+        {
+            AudioSource surf; Quaternion frame; float sea, wave; int n;
+            public override float Reach { get { return 320f; } }
+
+            public override void Begin()
+            {
+                sea = Top(at); frame = Frame(new Vector3(at.x, sea + 7.4f, at.z), 2f);
+                surf = Voice(Tone.Surf("gate-surf", 9f), 8f, 110f, true);
+                var mesh = HandMesh.Get("wonder-barnacles", h =>
+                {
+                    // The character for a gate, as barnacles keep it: every stroke a crust of small shells.
+                    var rnd = new System.Random(606); Color pale = HandMesh.Ink("#cfd2c4"), grey = HandMesh.Ink("#9da596"), dark = HandMesh.Ink("#737d70");
+                    float[,] strokes = { { -0.62f, 0.78f, -0.62f, -0.8f }, { -0.62f, 0.78f, -0.12f, 0.78f }, { -0.12f, 0.78f, -0.12f, 0.3f }, { -0.62f, 0.54f, -0.12f, 0.54f }, { -0.62f, 0.3f, -0.12f, 0.3f },
+                                         { 0.62f, 0.78f, 0.62f, -0.8f }, { 0.62f, 0.78f, 0.12f, 0.78f }, { 0.12f, 0.78f, 0.12f, 0.3f }, { 0.62f, 0.54f, 0.12f, 0.54f }, { 0.62f, 0.3f, 0.12f, 0.3f }, { 0.62f, -0.8f, 0.46f, -0.7f } };
+                    for (int s = 0; s < strokes.GetLength(0); s++)
+                    {
+                        Vector2 a = new Vector2(strokes[s, 0], strokes[s, 1]), b = new Vector2(strokes[s, 2], strokes[s, 3]); int count = Mathf.Max(3, Mathf.RoundToInt(Vector2.Distance(a, b) / 0.055f));
+                        for (int i = 0; i <= count; i++)
+                        {
+                            var p = Vector2.Lerp(a, b, i / (float)count) + new Vector2((float)rnd.NextDouble() - 0.5f, (float)rnd.NextDouble() - 0.5f) * 0.05f; float r = 0.028f + (float)rnd.NextDouble() * 0.03f; int k = rnd.Next(5);
+                            h.Turned(new Vector3(p.x, 0f, p.y), k == 0 ? dark : k < 3 ? grey : pale, 6, new Vector2(r, 0f), new Vector2(r * 0.6f, r * 0.9f), new Vector2(r * 0.25f, r * 1.1f), new Vector2(0.001f, r * 0.7f));
+                        }
+                    }
+                });
+                // On the two great piers, on the face that is come to, a little over the weed.
+                var cam = FollowCamera.Solid & ~(1 << 2); var out_ = frame * Vector3.forward;
+                foreach (float x in new[] { -4.4f, 4.4f })
+                {
+                    var from = Kit(frame, x, -4.2f, 2.3f, sea); RaycastHit hit;
+                    if (!Physics.Raycast(from, -out_, out hit, 4.5f, cam, QueryTriggerInteraction.Ignore) || hit.collider is TerrainCollider) { if (WakeAll) Debug.Log("[Wonders] the gate's pier at " + x + " was not found for its barnacles"); continue; }
+                    var t = Thing("barnacles", mesh, hit.point + hit.normal * 0.012f, Color.black); t.rotation = Quaternion.LookRotation(Vector3.up, hit.normal);
+                    if (WakeAll) Debug.Log("[Wonders] barnacles on the gate's pier at " + hit.point.ToString("0.0") + ", " + (hit.point.y - sea).ToString("0.0") + " m over the sea");
+                }
+            }
+
+            public override void Tick(float dt, float near, float hour)
+            {
+                surf.volume = Mathf.MoveTowards(surf.volume, 0.85f, dt * 0.4f);
+                if (near > 200f && !WakeAll || Time.time < wave) return; wave = Time.time + 2.25f; n++;
+                // The swell breaks on one pier after another, the seaward ones first.
+                float[] xs = { -8.6f, -4.4f, 4.4f, 8.6f }; float x = xs[n % 4]; var p = Kit(frame, x, 0f, 0.07f, sea);
+                all.bits.Throw(HandBits.Sort.Rings, p, Vector3.zero, 0f, 1f, 3.4f, 3.6f, new Color(0.96f, 0.99f, 1f, 0.7f), new Color(0.85f, 0.95f, 1f, 0.5f), sea);
+                if ((n & 1) == 0) all.bits.Throw(HandBits.Sort.Drops, p + Vector3.up * 0.3f, Vector3.up * 3.2f, 0.7f, 0.7f, 0.07f, 1.3f, new Color(0.95f, 0.98f, 1f, 0.8f), new Color(0.8f, 0.92f, 1f, 0.7f), sea);
+            }
+        }
+
+        // ================================================================ the Caravan That Arrived (Mirage Sands)
+
+        /// <summary>Twelve camels and their drivers, buried standing, every face to the oasis. All that shows of them is twelve bell-staves in two files, leaning the way they were going; when the wind comes over the dune the bells under the sand are heard.</summary>
+        sealed class BuriedCaravan : Wonder
+        {
+            /// <summary>Ninewells Oasis, where they were going (Regions/mirageSands.json), as Unity has it.</summary>
+            static readonly Vector3 Oasis = new Vector3(-6518f, 0f, 3836f);
+            readonly List<Vector3> bell = new List<Vector3>(); AudioSource ring; float next, look; Mesh mesh; Vector3 to;
+            public override float Reach { get { return 200f; } }
+
+            public override void Begin()
+            {
+                to = Oasis - at; to.y = 0f; to.Normalize();
+                mesh = HandMesh.Get("wonder-bellstave", h =>
+                {
+                    Color sand = HandMesh.Ink("#d9bb6c"), sand2 = HandMesh.Ink("#c9a95c"), wood = HandMesh.Ink("#6a4a30"), brass = HandMesh.Ink("#b08a3c", 0.12f), cord = HandMesh.Ink("#8f2c25");
+                    h.Turned(new Vector3(0, -0.12f, 0), sand, 9, new Vector2(1.5f, 0f), new Vector2(1.15f, 0.2f), new Vector2(0.6f, 0.38f), new Vector2(0.001f, 0.44f)); // the sand over a head
+                    h.Turned(new Vector3(0.5f, -0.1f, -0.9f), sand2, 8, new Vector2(1.1f, 0f), new Vector2(0.7f, 0.2f), new Vector2(0.001f, 0.28f)); // and drifted behind it
+                    Vector3 foot = new Vector3(0f, 0.2f, 0.1f), head = new Vector3(0f, 1.25f, 0.62f); h.Rod(foot, head, 0.035f, 0.03f, wood); // the stave, leaning the way they were going
+                    h.Rod(head, head + new Vector3(0f, 0.02f, 0.2f), 0.03f, 0.02f, wood); var hang = head + new Vector3(0f, 0f, 0.17f);
+                    h.Rod(hang, hang + Vector3.down * 0.16f, 0.008f, 0.008f, cord); h.Turned(hang + Vector3.down * 0.36f, brass, 8, new Vector2(0.085f, 0f), new Vector2(0.08f, 0.1f), new Vector2(0.05f, 0.18f), new Vector2(0.001f, 0.2f)); // its bell
+                    h.Leaf(head + Vector3.down * 0.1f, Vector3.down, new Vector3(0.2f, 0f, -0.2f), 0.5f, 0.07f, cord, cord, 3);
+                });
+                ring = Voice(Tone.CamelBell("camel-bell", 3f), 2.5f, 55f, false); Stand();
+            }
+
+            /// <summary>Two files of six, drawn up past the wagons on the side the oasis lies. Nothing is stood until the sand is there to stand it on.</summary>
+            void Stand()
+            {
+                var side = new Vector3(-to.z, 0f, to.x); RaycastHit under;
+                if (!Physics.Raycast(at + to * 20f + Vector3.up * 30f, Vector3.down, out under, 60f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) return;
+                for (int row = 0; row < 6; row++)
+                    foreach (int file in new[] { -1, 1 })
+                    {
+                        var p = at + to * (13f + row * 3.6f + (file > 0 ? 0.9f : 0f)) + side * (file * 1.7f + 0.4f * Mathf.Sin(row * 2.1f + file)); RaycastHit hit;
+                        if (!Physics.Raycast(p + Vector3.up * 30f, Vector3.down, out hit, 60f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider) || hit.normal.y < 0.8f) continue;
+                        var t = Thing("bell stave", mesh, hit.point, Color.black); t.rotation = Quaternion.LookRotation(to) * Quaternion.Euler(0f, 9f * Mathf.Sin(row * 3.3f + file), 0f); t.localScale = Vector3.one * (0.9f + 0.2f * Mathf.Abs(Mathf.Sin(row * 1.7f + file * 0.6f)));
+                        bell.Add(t.TransformPoint(new Vector3(0f, 0.9f, 0.8f)));
+                    }
+                if (WakeAll) Debug.Log("[Wonders] the caravan's bell-staves: " + bell.Count + " of 12 found ground, towards " + to.ToString("0.00"));
+            }
+
+            public override void Tick(float dt, float near, float hour)
+            {
+                if (bell.Count == 0) { if (Time.time >= look) { look = Time.time + 2f; Stand(); } return; }
+                if (Time.time < next || near > 70f && !WakeAll) return;
+                float wind = Weather.Here != null ? Weather.Here.Wind : 0.3f; next = Time.time + (WakeAll ? 2.5f : Mathf.Lerp(9f, 2.2f, Mathf.Clamp01(wind * 1.6f)) * UnityEngine.Random.Range(0.6f, 1.5f));
+                if (wind < 0.06f && !WakeAll) return; // a still day: they keep quiet
+                var p = bell[UnityEngine.Random.Range(0, bell.Count)]; ring.transform.position = p; ring.pitch = UnityEngine.Random.Range(0.8f, 1.2f); ring.PlayOneShot(ring.clip, UnityEngine.Random.Range(0.35f, 0.8f));
+                all.bits.Throw(HandBits.Sort.Steam, p + Vector3.down * 0.75f, new Vector3(0.5f, 0.25f, 0.4f), 0.3f, 0.5f, 0.3f, 2.6f, new Color(0.88f, 0.76f, 0.48f, 0.5f), new Color(0.95f, 0.86f, 0.6f, 0.35f), p.y - 0.9f);
+            }
+        }
+
+        // ================================================================ the Watcher's Platform (Southern Wilds)
+
+        /// <summary>Sixty years of every beast that passed below, written in one hand. Pass below and it is done once more: one slow beat of the drum up on the deck, a page turned, and a few gold leaves let down. The stool, the bow and the book are where they were left.</summary>
+        sealed class WatchersPlatform : Wonder
+        {
+            const float Deck = 8.6f;
+            AudioSource drum, page; Light lantern; Vector3 seat, crown; float leaf, beat = -100f; bool under, turned = true;
+            public override float Reach { get { return 260f; } }
+
+            public override void Begin()
+            {
+                var frame = Frame(at + Vector3.up * 2f, 5f); seat = Kit(frame, 0f, -4.6f, Deck + 1.15f, at.y); crown = Kit(frame, 0f, 0f, 15f, at.y);
+                drum = Voice(Tone.Drum("watch-drum", 4f), 8f, 140f, false); drum.transform.position = seat; page = Voice(Tone.Page("watch-page", 1.2f), 3f, 40f, false);
+                lantern = Lamp(Kit(frame, 2.0f, -6.3f, Deck + 1.9f, at.y), new Color(1f, 0.7f, 0.42f), 9f);
+                var mesh = HandMesh.Get("wonder-watchers-things", h =>
+                {
+                    Color wood = HandMesh.Ink("#6f5236"), dark = HandMesh.Ink("#46331f"), paper = HandMesh.Ink("#e9dfc4"), ink = HandMesh.Ink("#3a332b"), string_ = HandMesh.Ink("#c9bd9a");
+                    // the stool
+                    h.Box(new Vector3(0f, 0.42f, 0f), new Vector3(0.42f, 0.05f, 0.32f), wood); foreach (int sx in new[] { -1, 1 }) foreach (int sz in new[] { -1, 1 }) h.Rod(new Vector3(sx * 0.2f, 0f, sz * 0.15f), new Vector3(sx * 0.16f, 0.42f, sz * 0.11f), 0.022f, 0.02f, dark);
+                    // the book, open on a low stand: sixty years in one hand
+                    h.Box(new Vector3(0f, 0.3f, 0.7f), new Vector3(0.6f, 0.04f, 0.42f), wood, Quaternion.Euler(-14f, 0f, 0f)); foreach (int sx in new[] { -1, 1 }) h.Rod(new Vector3(sx * 0.24f, 0f, 0.7f), new Vector3(sx * 0.24f, 0.3f, 0.7f), 0.025f, 0.025f, dark);
+                    foreach (int sx in new[] { -1, 1 })
+                    {
+                        h.Box(new Vector3(sx * 0.13f, 0.345f, 0.7f), new Vector3(0.25f, 0.035f, 0.34f), paper, Quaternion.Euler(-14f, 0f, sx * -5f));
+                        for (int l = 0; l < 6; l++) h.Box(new Vector3(sx * 0.13f, 0.368f + (l - 2.5f) * 0.0135f, 0.7f + (l - 2.5f) * 0.05f), new Vector3(0.17f - 0.02f * (l % 3), 0.003f, 0.012f), ink, Quaternion.Euler(-14f, 0f, 0f));
+                    }
+                    // the bow, unstrung at one end, leaning on the post
+                    Vector3 b0 = new Vector3(0.5f, 0f, -0.9f), b1 = new Vector3(0.64f, 0.75f, -1f), b2 = new Vector3(0.7f, 1.45f, -1.06f); h.Rod(b0, b1, 0.016f, 0.024f, dark); h.Rod(b1, b2, 0.024f, 0.015f, dark); h.Rod(b0, b0 + new Vector3(-0.05f, 0.5f, -0.02f), 0.004f, 0.004f, string_);
+                });
+                var floor = Kit(frame, -1.25f, -4.3f, Deck + 1.2f, at.y); RaycastHit hit; // to the left of the drum, under the roof, looking out
+                if (Physics.Raycast(floor, Vector3.down, out hit, 2.5f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) && !(hit.collider is TerrainCollider)) { Thing("the watcher's things", mesh, hit.point, Color.black).rotation = frame; if (WakeAll) Debug.Log("[Wonders] the watcher's stool, book and bow stand on the deck " + (hit.point.y - at.y).ToString("0.0") + " m up"); }
+                else if (WakeAll) Debug.Log("[Wonders] the watcher's deck was not found under " + floor.ToString("0.0"));
+            }
+
+            public override void Tick(float dt, float near, float hour)
+            {
+                lantern.intensity = Dark(hour) * (1.6f + 0.25f * Mathf.Sin(Time.time * 2.3f) * Mathf.Sin(Time.time * 0.7f));
+                float by = Flat(Feet(), at); bool now = WakeAll ? Mathf.Repeat(Time.time, 11f) < 5f : by < 17f; Color gold = new Color(0.93f, 0.74f, 0.22f, 0.9f), pale = new Color(0.98f, 0.86f, 0.42f, 0.9f);
+                if (now && !under) { beat = Time.time; turned = false; drum.pitch = UnityEngine.Random.Range(0.96f, 1.04f); drum.Play(); all.bits.Throw(HandBits.Sort.Petals, crown + Vector3.down * 4f, Vector3.down * 1.1f, 6f, 0.5f, 0.16f, 11f, gold, pale, at.y); }
+                if (!now && by > 24f || WakeAll && !now) under = false; else if (now) under = true;
+                if (!turned && Time.time - beat > 1.6f) { turned = true; page.transform.position = seat; page.Play(); }
+                if (near > 120f && !WakeAll || Time.time < leaf) return; leaf = Time.time + 6f;
+                all.bits.Throw(HandBits.Sort.Petals, crown, Vector3.down * 0.9f, 9f, 0.22f, 0.15f, 14f, gold, pale, at.y); // it sheds a little all year, as the old ones do
             }
         }
     }
@@ -565,6 +930,116 @@ namespace AscendantDao.Game
                     float t = i / (float)Rate, far = Mathf.Exp(-t * 1.5f), flip = 0.5f + 0.5f * Mathf.Sin(t * (38f + 30f * t)); // turning faster as it goes
                     a += 2 * Math.PI * (4300f - 500f * t) / Rate; b += 2 * Math.PI * (6900f - 800f * t) / Rate;
                     d[i] = far * flip * (float)(Math.Sin(a) + 0.6 * Math.Sin(b)) + (t < 0.012f ? (1f - t / 0.012f) * 0.8f * Mathf.Sin(i * 0.9f) : 0f);
+                }
+                return d;
+            });
+        }
+
+        /// <summary>A place found: a soft struck bowl and two notes rising over it; a fourth lower and with a third note for a place that was hidden.</summary>
+        public static AudioClip Found(string name, bool hidden)
+        {
+            return Keep(name, () =>
+            {
+                const float seconds = 6f; var d = new float[(int)(seconds * Rate)]; float root = hidden ? 146.8f : 196f;
+                float[] notes = hidden ? new[] { root, root * 1.5f, root * 2f, root * 3f } : new[] { root, root * 1.5f, root * 2f }; float[] when = { 0f, 0.5f, 1.05f, 1.7f };
+                for (int k = 0; k < notes.Length; k++)
+                    for (int i = (int)(when[k] * Rate); i < d.Length; i++)
+                    {
+                        float t = i / (float)Rate - when[k], rise = Mathf.Min(1f, t / 0.02f), env = rise * Mathf.Exp(-t * (0.7f + 0.25f * k));
+                        d[i] += (1f - 0.18f * k) * env * (Mathf.Sin(2f * Mathf.PI * notes[k] * t) + 0.35f * Mathf.Sin(2f * Mathf.PI * notes[k] * 2.01f * t) * Mathf.Exp(-t * 2.5f) + 0.12f * Mathf.Sin(2f * Mathf.PI * notes[k] * 3.02f * t) * Mathf.Exp(-t * 5f));
+                    }
+                int fade = (int)(0.5f * Rate); for (int i = 0; i < fade; i++) d[d.Length - 1 - i] *= i / (float)fade;
+                return d;
+            });
+        }
+
+        /// <summary>Old timber working in the wind: a low groan that catches and lets go, and is quiet between.</summary>
+        public static AudioClip Creak(string name, float seconds)
+        {
+            return Keep(name, () =>
+            {
+                float[] grit = Rumble(seconds, 900f, 41); var d = new float[grit.Length]; double ph = 0;
+                for (int i = 0; i < d.Length; i++)
+                {
+                    float t = i / (float)d.Length, a = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(t * Mathf.PI * 2f)), 3f) + 0.7f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(t * Mathf.PI * 2f * 2f + 2.2f)), 5f);
+                    float f = 92f + 30f * Mathf.Sin(t * Mathf.PI * 2f) + 14f * Mathf.Sin(t * Mathf.PI * 2f * 5f); ph += 2 * Math.PI * f / Rate;
+                    float saw = (float)(ph / (2 * Math.PI) % 1.0) * 2f - 1f, stick = Mathf.Pow(Mathf.Abs(saw), 3f) * Mathf.Sign(saw);
+                    d[i] = a * (stick * 0.6f + grit[i] * 5f * Mathf.Abs(saw));
+                }
+                return d;
+            });
+        }
+
+        /// <summary>Fire let go all at once: a rush that swells in under a second and blows itself out.</summary>
+        public static AudioClip Flare(string name, float seconds)
+        {
+            return Keep(name, () =>
+            {
+                float[] low = Rumble(seconds, 180f, 51), air = Rumble(seconds, 1400f, 52), hiss = Rumble(seconds, 4200f, 53); var d = new float[low.Length];
+                for (int i = 0; i < d.Length; i++) { float t = i / (float)Rate, env = t < 0.7f ? Mathf.Pow(t / 0.7f, 2f) : Mathf.Exp(-(t - 0.7f) * 1.5f), end = Mathf.Clamp01((seconds - t) / 0.6f); d[i] = end * env * (low[i] * 8f + air[i] * 1.6f * (0.6f + 0.4f * Mathf.Sin(t * 31f)) + hiss[i] * 0.5f * env); }
+                return d;
+            });
+        }
+
+        /// <summary>The sea on standing stone: each swell gathers, breaks and runs back, no two quite alike.</summary>
+        public static AudioClip Surf(string name, float seconds)
+        {
+            return Keep(name, () =>
+            {
+                float[] low = Rumble(seconds, 220f, 61), wash = Rumble(seconds, 1800f, 62), hiss = Rumble(seconds, 5200f, 63); var d = new float[low.Length];
+                for (int i = 0; i < d.Length; i++)
+                {
+                    float t = i / (float)d.Length, w = Mathf.Repeat(t * 2f, 1f), swell = w < 0.3f ? Mathf.Pow(w / 0.3f, 2.2f) : Mathf.Exp(-(w - 0.3f) * 3.2f), second = 0.8f + 0.2f * Mathf.Sin(t * Mathf.PI * 2f);
+                    d[i] = low[i] * 5f * (0.35f + swell * second) + wash[i] * 1.5f * swell * second + hiss[i] * 0.7f * Mathf.Pow(swell, 0.6f) * (w > 0.3f ? 1f : 0.4f);
+                }
+                return d;
+            });
+        }
+
+        /// <summary>A camel bell with sand over it: a dull clank, its clapper falling back once, soon gone.</summary>
+        public static AudioClip CamelBell(string name, float seconds)
+        {
+            return Keep(name, () =>
+            {
+                var d = new float[(int)(seconds * Rate)]; float[] part = { 612f, 987f, 1433f, 2110f }; float[] when = { 0f, 0.31f };
+                for (int k = 0; k < when.Length; k++)
+                    for (int i = (int)(when[k] * Rate); i < d.Length; i++)
+                    {
+                        float t = i / (float)Rate - when[k], loud = k == 0 ? 1f : 0.45f;
+                        for (int p = 0; p < part.Length; p++) d[i] += loud * (1f - 0.2f * p) * Mathf.Exp(-t * (3.2f + 2.6f * p)) * Mathf.Sin(2f * Mathf.PI * part[p] * t);
+                    }
+                float keep = 0f; for (int i = 0; i < d.Length; i++) { keep += 0.22f * (d[i] - keep); d[i] = keep; } // heard through the sand
+                return d;
+            });
+        }
+
+        /// <summary>One beat on a hide drum as wide as a man's arm: the stroke, and the deep note falling under it.</summary>
+        public static AudioClip Drum(string name, float seconds)
+        {
+            return Keep(name, () =>
+            {
+                var d = new float[(int)(seconds * Rate)]; var rnd = new System.Random(71); double ph = 0, ph2 = 0; float low = 0f;
+                for (int i = 0; i < d.Length; i++)
+                {
+                    float t = i / (float)Rate, f = 58f + 46f * Mathf.Exp(-t * 16f); ph += 2 * Math.PI * f / Rate; ph2 += 2 * Math.PI * f * 1.59f / Rate;
+                    low += 0.3f * ((float)rnd.NextDouble() * 2f - 1f - low);
+                    d[i] = Mathf.Exp(-t * 1.9f) * (float)Math.Sin(ph) + 0.45f * Mathf.Exp(-t * 4.5f) * (float)Math.Sin(ph2) + low * 1.3f * Mathf.Exp(-t * 55f);
+                }
+                int fade = (int)(0.3f * Rate); for (int i = 0; i < fade; i++) d[d.Length - 1 - i] *= i / (float)fade;
+                return d;
+            });
+        }
+
+        /// <summary>A page turned: stiff paper lifted, drawn over and laid down.</summary>
+        public static AudioClip Page(string name, float seconds)
+        {
+            return Keep(name, () =>
+            {
+                float[] hiss = Rumble(seconds, 5200f, 81), mid = Rumble(seconds, 1700f, 82); var d = new float[hiss.Length];
+                for (int i = 0; i < d.Length; i++)
+                {
+                    float t = i / (float)d.Length, lift = Mathf.Exp(-Mathf.Pow((t - 0.12f) / 0.05f, 2f)), over = Mathf.Exp(-Mathf.Pow((t - 0.42f) / 0.16f, 2f)) * (0.6f + 0.4f * Mathf.Sin(t * 190f)), lay = Mathf.Exp(-Mathf.Pow((t - 0.74f) / 0.035f, 2f));
+                    d[i] = hiss[i] * (lift * 0.7f + over) + mid[i] * (over * 0.8f + lay * 2.2f);
                 }
                 return d;
             });
