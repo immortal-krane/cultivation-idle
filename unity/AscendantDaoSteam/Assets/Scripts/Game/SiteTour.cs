@@ -1,6 +1,6 @@
 // Stands at every kept place in the packaged game (docs/STEAM-BUILDING-KITS.md, "Kept places"):
 //
-//   AscendantDao.exe -savecheck sites -account <dir> -out <dir> [-land <region>] [-only <part of an id>] [-shots]
+//   AscendantDao.exe -savecheck sites -account <dir> -out <dir> [-land <region>] [-only <part of an id>] [-shots] [-from <m>: walk in from that far back first]
 // Every built region in turn, or the one asked for.
 //
 // savecheck-sites.txt has a PASS or FAIL for each: firm ground where the list says one stands, dry, with room for the
@@ -37,6 +37,25 @@ namespace AscendantDao.Game
             File.WriteAllText(file, bad + " wrong of " + said.Count + "\n" + string.Join("\n", said) + "\n"); Application.Quit();
         }
 
+        /// <summary>-from N: come to a place as a player does, from N m back along its facing, on foot, looking ahead; says when a beast came up
+        /// within 20 m of it (a lair's terror never appears close by or in sight: Herd.Come) and how far off the walker was then.</summary>
+        static IEnumerator WalkIn(SaveKeeper k, Sites.Site s, Vector3 at, Vector3 face, float from, string dir, bool shots, List<string> said)
+        {
+            var w = k.rig.walker; k.rig.ReturnNear(at - face * from, s.yaw); yield return null;
+            float end = Time.realtimeSinceStartup + 60f; while (k.rig.Holding && Time.realtimeSinceStartup < end) yield return null;
+            w.enabled = true; System.Func<Vector3, float> flat = p => Vector2.Distance(new Vector2(p.x, p.z), new Vector2(at.x, at.z));
+            float start = flat(w.transform.position), cameAt = -1f; string what = ""; end = Time.realtimeSinceStartup + 120f;
+            while (flat(w.transform.position) > 2.5f && Time.realtimeSinceStartup < end)
+            {
+                w.steerTo = at; w.steerRun = false; k.rig.follow.yaw = s.yaw;
+                var h = Hunts.Here; if (cameAt < 0f && h != null && h.Herd != null) foreach (var q in h.Herd.all) if (q.Alive && flat(q.At) < 20f) { cameAt = flat(w.transform.position); what = q.breed.name; if (shots) ScreenCapture.CaptureScreenshot(Path.Combine(dir, "site-" + s.id + "-came.png")); break; }
+                yield return null;
+            }
+            w.steerTo = null; yield return new WaitForSeconds(1f);
+            if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "site-" + s.id + "-walked.png")); yield return new WaitForSeconds(0.4f); }
+            said.Add("LOOK " + s.id + ": walked in from " + N(start) + " m, ended " + N(flat(w.transform.position)) + " m off; " + (cameAt < 0f ? "nothing came up within 20 m of it" : what + " came up when the walker was " + N(cameAt) + " m off"));
+        }
+
         static IEnumerator Round(SaveKeeper k, Sites here, string dir, string only, bool shots, List<string> said)
         {
             var w = k.rig.walker;
@@ -45,6 +64,7 @@ namespace AscendantDao.Game
                 if (only != null && !s.id.Contains(only)) continue;
                 var face = Quaternion.Euler(0, s.yaw, 0) * Vector3.forward; bool sits = s.kind == "seat" || s.kind == "fish";
                 var at = sits ? s.stand - face * 1.4f : s.stand; // behind the seat, not on it
+                float from; if (float.TryParse(Route.Arg("-from"), NumberStyles.Float, CultureInfo.InvariantCulture, out from) && from > 0f) yield return WalkIn(k, s, at, face, from, dir, shots, said);
                 k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = at, facing = s.yaw } }); yield return null;
                 float end = Time.realtimeSinceStartup + 60f; while (k.rig.Holding && Time.realtimeSinceStartup < end) yield return null;
                 w.enabled = true; k.rig.follow.yaw = s.yaw; yield return new WaitForSeconds(shots ? 2.5f : 1f);
