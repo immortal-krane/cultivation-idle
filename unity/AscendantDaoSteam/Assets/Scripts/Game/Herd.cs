@@ -111,6 +111,25 @@ namespace AscendantDao.Game
             q.beast.Travel(0f, false); return 0f;
         }
 
+        /// <summary>Whether it could get from one place to within `within` of another on its own feet, by the steps it takes (Step), as the ground lies now.</summary>
+        static bool Way(Beast b, Vector3 from, Vector3 to, float within)
+        {
+            var at = from;
+            for (int i = 0; i < 200; i++)
+            {
+                var d = to - at; d.y = 0f; if (d.magnitude < within) return true;
+                float facing = Yaw(d); bool went = false;
+                foreach (var turn in Round)
+                {
+                    var way = Quaternion.Euler(0, facing + turn, 0) * Vector3.forward; var p = at + way; Vector3 up;
+                    if (!Stand(b, ref p, out up) || Wall(b, at, way, 1f)) continue;
+                    at = p; went = true; break;
+                }
+                if (!went) return false;
+            }
+            return false;
+        }
+
         static void Put(Quarry q, Vector3 p, float yaw, Vector3 up, float dt)
         {
             float quick = 420f / q.beast.Weight; q.yaw = Mathf.MoveTowardsAngle(q.yaw, yaw, quick * dt);
@@ -184,7 +203,9 @@ namespace AscendantDao.Game
                 var from = lair.at + Quaternion.Euler(0, UnityEngine.Random.value * 360f, 0) * Vector3.forward * UnityEngine.Random.Range(28f, out_); RaycastHit hit;
                 if (!Physics.Raycast(from + Vector3.up * 30f, Vector3.down, out hit, 70f, Solid, QueryTriggerInteraction.Ignore)) continue;
                 from.y = hit.point.y; if (Flat(from, you) < 30f || Seen(from, made.tall)) continue;
-                var q = Come(k, from, room, null); if (q == null) continue;
+                // Only from where it can walk the whole way: one set down behind a cliff stood there for good, 36 m short of its lair.
+                Vector3 foot = from, slope; if (!Stand(made, ref foot, out slope) || !Way(made, foot, lair.at, 2f + room * 0.4f)) continue;
+                var q = Come(k, foot, 0.5f, null); if (q == null) continue; q.room = room;
                 q.home = lair.at; q.mode = Quarry.Mode.Home; q.timer = 0f; kingTried = 0f;
                 Debug.Log("[Hunts] " + k.name + " comes home to its place from out of their sight, " + Flat(q.At, you).ToString("0") + " m from them"); return;
             }
@@ -293,7 +314,14 @@ namespace AscendantDao.Game
                     if (q.timer <= 0f) q.mode = Quarry.Mode.Chase;
                     break;
                 case Quarry.Mode.Home:
-                    if (Step(q, q.home, Chase * pace, dt) < 3f + q.room * 0.4f || q.timer < -GiveUp) { q.mode = Quarry.Mode.Roam; q.goal = q.At; q.timer = 1f; q.feeds = false; }
+                    float left = Step(q, q.home, Chase * pace, dt), there = 3f + q.room * 0.4f;
+                    if (left <= 0f && Flat(q.At, q.home) > there && q.timer >= -GiveUp)
+                    {
+                        // No way on from here. It waits; and once neither it nor its place can be seen, it is at its place.
+                        Vector3 at, up; if (q.timer < -6f && !Seen(q.At, q.beast.tall) && !Seen(q.home, q.beast.tall) && Within(q.beast, q.home, Mathf.Min(3f, q.room), out at, out up)) { q.beast.transform.position = at; left = 0f; }
+                        else break;
+                    }
+                    if (left < there || q.timer < -GiveUp) { q.mode = Quarry.Mode.Roam; q.goal = q.At; q.timer = 1f; q.feeds = false; }
                     break;
             }
         }

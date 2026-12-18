@@ -84,7 +84,7 @@ namespace AscendantDao.Game
         /// How far a ground is, for waking it: across the flat, and further for every metre it lies above or below them
         /// past a hillside's worth. From a cliff top or a gorge floor it is a long way round, however near on the map.
         /// </summary>
-        static float Far(Sites.Site s, Sites.Site king, Vector3 you)
+        internal static float Far(Sites.Site s, Sites.Site king, Vector3 you)
         {
             float d = Flat(s.at, you) + Mathf.Max(0f, Mathf.Abs(s.at.y - you.y) - Hillside) * Climb;
             return king != null ? Mathf.Min(d, Flat(king.at, you) + Mathf.Max(0f, Mathf.Abs(king.at.y - you.y) - Hillside) * Climb) : d;
