@@ -157,6 +157,7 @@ namespace AscendantDao.Game
             if (only == null || only == "hunt") yield return Hunt();
             if (only == null || only == "folk") yield return Talk(gate);
             if (only == null || only == "map") yield return Map();
+            if (only == "journey") yield return Journey();
             Memory("at the end"); Note("note    what nobody used was let go " + TileStreamer.World.Tidied + " times, after " + TileStreamer.World.Unloads + " tiles had gone");
             k.Save(); yield return new WaitForSecondsRealtime(1f); k.Session.Flush(); End();
         }
@@ -278,6 +279,35 @@ namespace AscendantDao.Game
             map.To(mark); yield return Until(() => map.Offers, 6f); if (!map.Offers) { Say(false, "no way by the map to " + other + ": " + map.Words); for (int i = 0; i < 3 && map.Showing; i++) yield return Tap(Key.Escape); yield break; }
             yield return new WaitForSecondsRealtime(0.5f); /* the card takes no key in its first moment */ string offered = map.Words; yield return Tap(Key.Enter); yield return Until(() => !map.Showing && !MapScreen.Carried && !k.rig.Holding, 120f); yield return Until(() => Land.Now != null, 30f); yield return new WaitForSecondsRealtime(2f);
             var bad = Held(); if (TileStreamer.HereId != other) bad += " stands in " + TileStreamer.HereId + " (offered: " + offered + ");"; yield return Moves(); bad += stuck; Say(bad == "", "by the map from " + (sat ? "a seat" : "the road") + " to " + other + (bad == "" ? "" : ":" + bad)); yield return Shot("arrived");
+        }
+
+        // ------------------------------------------------------------ a land walked into (-only journey)
+
+        /// <summary>Walked over the border, the next land's hunting ground names the map; at its town the map offers the journey, at a found
+        /// place elsewhere it says how; made by the map, the ground there is theirs to hunt.</summary>
+        IEnumerator Journey()
+        {
+            var map = k.GetComponent<MapScreen>(); if (other == null) { Say(false, "no border was crossed, so no land walked into"); yield break; }
+            var town = k.Spot(other, SaveKeeper.Arrival); yield return Put(near, Yaw(far - near)); yield return Walk(far, 16f);
+            yield return Until(() => Land.Of(other) != null, 60f); var there = Land.Of(other);
+            var ground = there != null && there.sites != null ? there.sites.sites.FirstOrDefault(s => s.kind == "hunt") : null;
+            if (town == null || ground == null) { Say(false, other + " has no town or no hunting ground in this build"); yield break; }
+            yield return Put(ground.stand, ground.yaw); yield return Until(() => Hunts.Here != null && Hunts.Here.Refused.Length > 0, 20f);
+            string refused = Hunts.Here != null ? Hunts.Here.Refused : ""; Say(refused.Contains("map"), "walked into " + other + ", its hunting ground names the map: " + refused); yield return Shot("journey-refused");
+
+            yield return Put(town.at, town.facing); yield return Tap(Key.M); yield return Until(() => map.Showing, 15f); if (!map.Showing) { Say(false, "the map did not open at " + other + "'s town"); yield break; }
+            var mark = map.Find(other, SaveKeeper.Arrival); if (mark == null) { Say(false, other + "'s town is not on the map"); k.Hud.CloseAll(); yield break; }
+            map.To(mark); yield return new WaitForSecondsRealtime(1.2f); string at = map.Words; yield return Shot("journey-town");
+            Say(at.Contains("You are here.") && map.Offers, "standing at " + other + "'s town, its mark says so and offers the journey: " + at);
+            var found = map.Find(other, ground.id);
+            if (found != null) { map.To(found); yield return new WaitForSecondsRealtime(1.2f); string g = map.Words; Say(g.Contains("To make the journey here"), "a found place elsewhere in it keeps its walk and says how the journey is made: " + g); }
+            else Note("note    " + ground.id + " has no mark of its own on the map");
+
+            map.To(mark); yield return Until(() => map.Offers, 6f); yield return new WaitForSecondsRealtime(0.5f); string offered = map.Words; yield return Tap(Key.Enter);
+            yield return Until(() => !map.Showing && !MapScreen.Carried && !k.rig.Holding, 120f); for (int i = 0; i < 3 && map.Showing; i++) yield return Tap(Key.Escape); yield return new WaitForSecondsRealtime(2f);
+            yield return Put(ground.stand, ground.yaw); yield return Until(() => Hunts.Here != null && Hunts.Here.Herd != null && Hunts.Here.Refused.Length == 0, 30f);
+            string now = Hunts.Here != null ? Hunts.Here.Refused : "no hunt"; Say(now.Length == 0 && Hunts.Here != null && Hunts.Here.Herd != null, "after the journey by the map, " + other + "'s ground wakes for them: " + (now.Length == 0 ? "it does" : now) + " (the card offered: " + offered + ")"); yield return Shot("journey-hunt");
+            Note("note    not done here (by hand): a save and reopen in the walked-in land, settings during a windup, a burst with too little qi");
         }
 
         // ------------------------------------------------------------ what is only measured
