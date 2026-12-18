@@ -112,10 +112,24 @@ namespace AscendantDao.Game
                     for (int k = 0; k < (ring == 0 ? 1 : 8); k++)
                     {
                         var p = f.at + Quaternion.Euler(0, f.facing + k * 45f + (ring % 2) * 22.5f, 0) * Vector3.back * (ring * 5f);
-                        if (!Physics.Raycast(p + Vector3.up * (pass == 2 ? 60f : 2.5f), Vector3.down, out hit, pass == 0 ? 9f : pass == 1 ? 120f : 57f, Ground, QueryTriggerInteraction.Ignore) || !Stand(hit.point, out floor)) continue;
+                        if (!Physics.Raycast(p + Vector3.up * (pass == 2 ? 60f : 2.5f), Vector3.down, out hit, pass == 0 ? 9f : pass == 1 ? 120f : 57f, Ground, QueryTriggerInteraction.Ignore)) continue;
+                        // Never a roof: something built and well clear of the ground is stood on only at about the height they
+                        // were going to, and only where it is level (an upper floor, a bridge's deck).
+                        if ((pass > 0 || hit.normal.y < 0.97f) && Aloft(hit)) continue;
+                        if (!Stand(hit.point, out floor)) continue;
                         if (Waters.Over(floor, out hot) > floor.y + 0.6f) continue;
                         return true;
                     }
+            return false;
+        }
+
+        static readonly RaycastHit[] under = new RaycastHit[12];
+        /// <summary>Built, and more than a storey over the ground beneath it: a roof, a wall's top, a tower's deck. Not a cavern's floor, which has no ground under it.</summary>
+        static bool Aloft(RaycastHit hit)
+        {
+            if (hit.collider is TerrainCollider) return false;
+            int n = Physics.RaycastNonAlloc(hit.point + Vector3.up * 0.1f, Vector3.down, under, 300f, Ground, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) if (under[i].collider is TerrainCollider) return hit.point.y - under[i].point.y > 2.5f;
             return false;
         }
 
