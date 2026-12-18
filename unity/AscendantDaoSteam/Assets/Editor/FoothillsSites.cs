@@ -346,14 +346,22 @@ namespace AscendantDao.EditorTools
                         var d = FwdOf(YawOfDir(s.front) + a * side).normalized; var p = s.at + d * r; if (Mathf.Abs(Hat(p.x, p.y) - y) > 2.5f || !room(p)) continue;
                         report.Add("  " + s.name + " is come to from " + r.ToString("0.0") + " m off, " + a + " degrees round: there is no room nearer"); s.front = d; s.stand = r; return;
                     }
-            // Out in the water (a quay, a wreck, an urn in the reeds): come to it from the nearest dry shore, whatever its height.
-            if (WaterHere(s.at.x, s.at.y))
+            // Out in the water or ringed by it (a quay, a wreck): come to it from the nearest dry shore, whatever its height.
+            if (WaterHere(s.at.x, s.at.y) || WaterHere(was.x, was.y))
                 for (float r = 4f; r <= 80f; r += 1f)
                     for (int a = 0; a < 360; a += 10)
                     {
                         var d = FwdOf(YawOfDir(s.front) + a).normalized; var p = s.at + d * r; if (!room(p)) continue;
                         report.Add("  " + s.name + " stands in the water: come to from the shore " + r.ToString("0") + " m off"); s.front = d; s.stand = r; return;
                     }
+            // A secret inside a landmark out in the water (the urn in the Sunken Shrine): come to it from where the landmark is come to, its platform.
+            if (s.kind == "secret")
+                foreach (var o in keptPlaces)
+                {
+                    if (o == s || o.kind != "landmark" || Vector2.Distance(o.at, s.at) > 12f) continue;
+                    var q = o.Sat ? o.at : o.at + o.front * o.stand; var d = q - s.at; if (d.magnitude < 1f) continue;
+                    report.Add("  " + s.name + " is come to from where " + o.name + " is, " + d.magnitude.ToString("0.0") + " m off"); s.front = d.normalized; s.stand = d.magnitude; return;
+                }
             report.Add("  " + s.name + ": NOWHERE TO STAND at it");
         }
 
