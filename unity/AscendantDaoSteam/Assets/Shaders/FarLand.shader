@@ -65,7 +65,16 @@ Shader "AscendantDao/FarLand"
                 c = lerp(c, _Snow.rgb * (0.94 + 0.08 * fine), snow);
                 Light sun = GetMainLight(TransformWorldToShadowCoord(p));
                 float shade = away < 110 ? sun.shadowAttenuation : 1;
-                return half4(MixFog(c * (sun.color * saturate(dot(n, sun.direction)) * shade + SampleSH(n)), i.land.z), 1);
+                float3 lit = c * (sun.color * saturate(dot(n, sun.direction)) * shade + SampleSH(n));
+                // Under the waterline: the sea's and the marsh's own water is only drawn near by, so here the ground itself is it.
+                float wet = smoothstep(0.02, -0.18, p.y);
+                if (wet > 0)
+                {
+                    float4 w = LandColour(TEXTURE2D_ARGS(_LandWater, sampler_LinearClamp), p); float3 deep = lerp(float3(0.05, 0.16, 0.2), w.rgb * 0.45, w.a);
+                    float low = 1 - saturate((_WorldSpaceCameraPos.y - p.y) / max(away, 1)); float3 sky = SampleSH(float3(0, 1, 0));
+                    lit = lerp(lit, lerp(deep * (sun.color * saturate(sun.direction.y) * 0.8 + sky), sky * 0.9, 0.08 + 0.7 * low * low * low * low), wet);
+                }
+                return half4(MixFog(lit, i.land.z), 1);
             }
             ENDHLSL
         }
