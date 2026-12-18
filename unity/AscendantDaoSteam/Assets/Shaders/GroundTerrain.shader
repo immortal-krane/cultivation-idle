@@ -117,6 +117,18 @@ Shader "AscendantDao/GroundTerrain"
                 float2 splatUV = (IN.uvMainAndLM.xy * (_Control_TexelSize.zw - 1) + 0.5) * _Control_TexelSize.xy;
                 half4 splat = SAMPLE_TEXTURE2D(_Control, sampler_Control, splatUV), diffuse, shine; half weight;
                 SplatmapMix(IN.uvMainAndLM, IN.uvSplat01, IN.uvSplat23, splat, weight, diffuse, shine, normalTS);
+                // Earth and sand: the picture's half-metre blotches are what repeat as a grid from afar, so past a few metres
+                // they are evened out, and the land's own broad patches take their place. Near, the picture is as it was.
+                if (splat.a > 0.02)
+                {
+                    float level = log2(max(_Splat3_TexelSize.z, 1)), even = smoothstep(4, 16, distance(IN.positionWS, _WorldSpaceCameraPos));
+                    half3 fine = SAMPLE_TEXTURE2D(_Splat3, sampler_Splat0, IN.uvSplat23.zw).rgb;
+                    half blot = dot(SAMPLE_TEXTURE2D_LOD(_Splat3, sampler_Splat0, IN.uvSplat23.zw, level - 3).rgb, half3(0.299, 0.587, 0.114));
+                    half3 average = SAMPLE_TEXTURE2D_LOD(_Splat3, sampler_Splat0, IN.uvSplat23.zw, level).rgb; half whole = dot(average, half3(0.299, 0.587, 0.114));
+                    float far = smoothstep(25, 70, distance(IN.positionWS, _WorldSpaceCameraPos)); // from the air even the grain repeats: only its average is kept
+                    half broad = 0.93 + 0.14 * (SnowNoise(IN.positionWS.xz * 0.05) * 0.65 + SnowNoise(IN.positionWS.xz * 0.013 + 7) * 0.35);
+                    diffuse.rgb += splat.a * _DiffuseRemapScale3.rgb * (lerp(fine, lerp(fine * (whole / max(blot, 0.02)), average, far) * broad, even) - fine);
+                }
                 half3 albedo = LandGround(diffuse.rgb, splat, IN.positionWS);
                 half smoothness = dot(splat, lerp(shine, half4(masks[0].a, masks[1].a, masks[2].a, masks[3].a), hasMask));
                 half4 open4 = half4(_MaskMapRemapScale0.g + _MaskMapRemapOffset0.g, _MaskMapRemapScale1.g + _MaskMapRemapOffset1.g, _MaskMapRemapScale2.g + _MaskMapRemapOffset2.g, _MaskMapRemapScale3.g + _MaskMapRemapOffset3.g);

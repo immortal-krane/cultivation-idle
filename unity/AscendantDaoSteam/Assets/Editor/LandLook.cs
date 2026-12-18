@@ -20,7 +20,7 @@ namespace AscendantDao.EditorTools
         static readonly Dictionary<string, string> regional = new Dictionary<string, string>(); // a near material, and the one worn here instead
 
         // The colour a Material Maker material stands for when its name has none.
-        static readonly Dictionary<string, string> PlainHex = new Dictionary<string, string> { { "roofTiles", "48525e" }, { "redLacquer", "9c3027" }, { "plaster", "e6dfcd" }, { "darkTimber", "6f4827" } };
+        static readonly Dictionary<string, string> PlainHex = new Dictionary<string, string> { { "roofTiles", "48525e" }, { "redLacquer", "9c3027" }, { "plaster", "e6dfcd" }, { "darkTimber", "6f4827" }, { "avenuePaving", "99948a" }, { "alleyPaving", "7d786e" } };
 
         static void RegionalColours()
         {
@@ -28,7 +28,7 @@ namespace AscendantDao.EditorTools
             var to = new Dictionary<string, string>(); foreach (var key in list.Keys) to[key] = list[key].AsString();
 
             // Near by: the same material in the other colour. Lacquer turned to bare wood is wood.
-            foreach (var material in new[] { "roofTiles", "redLacquer", "plaster", "darkTimber", "stoneFoundation", "canopyFabric" })
+            foreach (var material in new[] { "roofTiles", "redLacquer", "plaster", "darkTimber", "stoneFoundation", "canopyFabric", "avenuePaving", "alleyPaving" })
                 foreach (var c in to)
                 {
                     string name = "mm_" + (material == "redLacquer" && !Reddish(c.Value) ? "darkTimber" : material) + "_" + c.Value, plain;

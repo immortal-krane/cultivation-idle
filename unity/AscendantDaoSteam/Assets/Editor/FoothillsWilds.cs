@@ -212,14 +212,21 @@ namespace AscendantDao.EditorTools
                     if (w < 0.3f && s < 0.5f && Perlin(p, 34f, 149f) > 0.62f && r < 0.4) { AddWild(q < 0.6 ? fl : flT, p, y - 0.03f, Rand(rnd, 0.35f, 0.7f), rnd); flowers++; }
                 }
             // Reeds in the shallows and at the brim, in stands; lotus on still water.
-            const float E = 1.35f; int reed = WK("reedClump"), lotus = WK("lotusPatch");
+            const float E = 1.35f; int reed = WK("reedClump"), lotus = WK("lotusPatch"), low = WK("plant"), sown = 0;
             for (float z = Z0 + 10; z < z1; z += E)
                 for (float x = X0 + 10; x < x1; x += E)
                 {
-                    int k = Cell(x, z); bool wet = !float.IsNaN(waterAt[k]); if (Molten(k) || wet && waterAt[k] < SeaLevel + 0.02f) continue; if (wet ? land[k] > 22f : water[k] > 1.4f) continue;
+                    int k = Cell(x, z); bool wet = !float.IsNaN(waterAt[k]); if (Molten(k) || wet && waterAt[k] < SeaLevel + 0.02f) continue; float asked = wet ? 0f : ReedsAt(new Vector2(x, z)); if (wet ? land[k] > 22f : water[k] > 1.4f && asked <= 0.02f) continue;
                     var p = new Vector2(x + Rand(rnd, 0, E), z + Rand(rnd, 0, E)); double r = rnd.NextDouble(); if (p.x > x1 || p.y > z1) continue;
                     k = Cell(p.x, p.y); wet = !float.IsNaN(waterAt[k]); if (road[k] < 2f || built[k] < 3.5f || city(p)) continue;
                     float y = Hat(p.x, p.y); if (y > 90f) continue;
+                    if (asked > 0.02f && water[k] > 1.4f) // a patch that asks for them (LandPatches.cs): stands of reeds, low plants between
+                    {
+                        if (r > asked * 0.3f || SlopeAt(p) > 0.8f || road[k] < 2.6f || ByWild(p, 0.7f) || Kept(p)) continue;
+                        bool stand = Perlin(p, 17f, 517f) > 0.5f; if (!stand && r > asked * 0.12f) continue;
+                        if (stand) { AddWild(reed, p, y - 0.05f, Rand(rnd, 0.9f, 1.8f), rnd); reeds++; } else AddWild(low, p, y - 0.03f, Rand(rnd, 0.35f, 0.6f), rnd);
+                        sown++; continue;
+                    }
                     if (land[k] < 2.4f && water[k] < 1.5f)
                     {
                         if (Perlin(p, 26f, 301f) < 0.52f || r > 0.6 || SlopeAt(p) > 1.2f) continue;
@@ -232,7 +239,7 @@ namespace AscendantDao.EditorTools
                 }
             int ring = RingTrees(rnd);
             Views(road, water, built);
-            report.Add("The wild land: " + trees + " trees, " + groves + " bamboos, " + floor + " ferns and bushes, " + flowers + " flowers, " + reeds + " reeds, " + lotuses + " lotus patches, " + stones + " stones and " +
+            report.Add("The wild land: " + trees + " trees, " + groves + " bamboos, " + floor + " ferns and bushes, " + flowers + " flowers, " + reeds + " reeds (" + sown + " asked for by patches), " + lotuses + " lotus patches, " + stones + " stones and " +
                        spires.Count + " stone needles and crags in the square; " + ring + " trees past its edge (planned in " + (System.DateTime.Now - t0).TotalSeconds.ToString("0.0") + " s)");
         }
 

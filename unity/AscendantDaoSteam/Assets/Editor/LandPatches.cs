@@ -3,7 +3,7 @@
 //
 //   "patches" [{ at [east, north], half [along, across], turn (degrees from east), grass, earth, rock, water (hex: what the land's own colours turn into there),
 //                blades (how much grass stands), thin (how much fewer trees, as "woods"), mix (the trees that grow there, as "woods"),
-//                dunes (how high sand is blown up, in metres), wave (from crest to crest), wind (the bearing it blows toward) }]
+//                reeds (0 to 1: stands of reeds and low plants on dry ground, as by water), dunes (how high sand is blown up, in metres), wave (from crest to crest), wind (the bearing it blows toward) }]
 //
 // A patch is whole in its middle and gone at its edge, with a ragged border between.
 using System.Collections.Generic;
@@ -16,7 +16,7 @@ namespace AscendantDao.EditorTools
     {
         sealed class Patch
         {
-            public Vector2 at, half, along; public Vector4[] tints; public float blades, thin, dunes, wave; public Vector2 wind;
+            public Vector2 at, half, along; public Vector4[] tints; public float blades, thin, dunes, wave, reeds; public Vector2 wind;
             public readonly List<Growth> mix = new List<Growth>();
 
             /// <summary>How much of the patch lies here (east, north): 1 in its middle, 0 outside.</summary>
@@ -35,7 +35,7 @@ namespace AscendantDao.EditorTools
             var list = new List<Patch>(); if (look == null || look["patches"] == null) return list; float blades = Num(look, "blades", 1f);
             foreach (var j in look["patches"].Items)
             {
-                float turn = Num(j, "turn", 0) * Mathf.Deg2Rad; var p = new Patch { at = EN(j["at"]), half = EN(j["half"]), along = new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)), blades = Num(j, "blades", blades), thin = Num(j, "thin", 0), dunes = Num(j, "dunes", 0), wave = Num(j, "wave", 50), wind = Bearing(Num(j, "wind", 90)) };
+                float turn = Num(j, "turn", 0) * Mathf.Deg2Rad; var p = new Patch { at = EN(j["at"]), half = EN(j["half"]), along = new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)), blades = Num(j, "blades", blades), thin = Num(j, "thin", 0), reeds = Num(j, "reeds", 0), dunes = Num(j, "dunes", 0), wave = Num(j, "wave", 50), wind = Bearing(Num(j, "wind", 90)) };
                 p.tints = new Vector4[TintNames.Length];
                 for (int t = 0; t < TintNames.Length; t++) { var h = t == 4 ? null : j[TintNames[t]]; if (h != null) { var c = Hex(h.AsString()).linear; p.tints[t] = new Vector4(c.r, c.g, c.b, 1); } }
                 ReadMix(j["mix"], p.mix); list.Add(p);
@@ -51,6 +51,7 @@ namespace AscendantDao.EditorTools
         }
 
         static float BladesAt(Vector2 u, float own) { foreach (var p in patches) own = Mathf.Lerp(own, p.blades, p.Here(new Vector2(-u.x, -u.y))); return own; }
+        static float ReedsAt(Vector2 u) { float t = 0f; foreach (var p in patches) if (p.reeds > 0f) t = Mathf.Max(t, p.reeds * p.Here(new Vector2(-u.x, -u.y))); return t; }
         static float ThinAt(Vector2 u) { float t = woodThin; foreach (var p in patches) t += p.thin * p.Here(new Vector2(-u.x, -u.y)); return t; }
 
         /// <summary>What grows at a place: the land's own mix, or its patch's.</summary>
