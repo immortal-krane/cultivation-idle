@@ -63,7 +63,7 @@ namespace AscendantDao.EditorTools
                 scenes = FoothillsBuilder.Scenes().Concat(File.Exists(KitStreet.ScenePath) ? new[] { KitStreet.ScenePath } : new string[0]).ToArray(),
                 locationPathName = Path.Combine(dir, "AscendantDao.exe"),
                 target = BuildTarget.StandaloneWindows64,
-                options = BuildOptions.None,
+                options = BuildOptions.CompressWithLz4HC, // packed in pieces, unpacked as a land comes in: half the size on disk
             };
             var report = BuildPipeline.BuildPlayer(options);
             var s = report.summary;
