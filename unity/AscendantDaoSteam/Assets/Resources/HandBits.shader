@@ -42,10 +42,17 @@ Shader "AscendantDao/HandBits"
                     float g = kind < 0.5 || kind > 2.5 && kind < 3.5 ? 9.8 : kind < 1.5 ? 6 : 0;
                     if (kind > 1.5 && kind < 2.5) { p += vel * t * (1 - 0.35 * age) + float3(sin(t * 1.7 + own * 30), 0, cos(t * 1.3 + own * 20)) * 0.05 * age; size *= 0.5 + 2.2 * age; a = smoothstep(0, 0.2, age) * (1 - age); }
                     else if (kind > 4.5 && kind < 5.5) { p += round * 0.1 + vel * t + float3(sin(t * 5 + own * 40), 0, cos(t * 4 + own * 30)) * 0.04; a = 1 - age; }
+                    else if (kind > 6.5)
+                    {
+                        // Petals: let go anywhere in a wide crown (_Way.w across), falling slowly and swaying, to lie where they land.
+                        p += round * float3(1, 0.3, 1) * _Way.w + _Way.xyz * t * (0.6 + 0.8 * own) + float3(sin(t * 1.3 + own * 40), 0, cos(t * 1.1 + own * 30)) * 0.3;
+                        if (p.y < _Low.x) p.y = _Low.x + 0.02; a = smoothstep(0, 0.1, age) * smoothstep(1, 0.8, age);
+                    }
                     else if (kind > 5.5) { float in_ = 1 - age; p += round * float3(1, 0.7, 1) * length(_Way.xyz) * in_ * in_; a = smoothstep(0, 0.25, age) * smoothstep(1, 0.8, age); }
                     else { p += vel * t - float3(0, 0.5 * g * t * t, 0); vel.y -= g * t; if (p.y < _Low.x) { p.y = _Low.x + 0.004; vel = 0; if (kind > 2.5) return o; } a = kind < 0.5 ? smoothstep(1, 0.85, age) : 1 - age * age; }
                     side = normalize(cross(float3(0, 1, 0), to)); up = cross(to, side); float2 q = c * size;
                     if (kind < 0.5) { float turn = (own * 6.3 + t * (6 + 9 * s.z) * step(0.0001, dot(vel, vel))); float2 k = float2(cos(turn), sin(turn)); q = float2(q.x * k.x - q.y * k.y * 0.5, q.x * k.y + q.y * k.x * 0.5); }
+                    else if (kind > 6.5) { float turn = own * 6.3 + t * (1.2 + 2 * s.z); float2 k = float2(cos(turn), sin(turn)); q = float2(q.x * k.x - q.y * k.y * 0.45, q.x * k.y + q.y * k.x * 0.45); }
                     else if (kind < 1.5 || kind > 2.5 && kind < 3.5) { float2 run = float2(dot(vel, side), dot(vel, up)); float fast = length(run); run = fast > 0.01 ? run / fast : float2(0, 1); q = run * c.y * size * (1 + fast * (kind < 1.5 ? 1.6 : 0.5)) + float2(-run.y, run.x) * c.x * size * 0.5; }
                     p += side * q.x + up * q.y;
                 }
@@ -58,7 +65,7 @@ Shader "AscendantDao/HandBits"
             half4 Frag(Varyings i) : SV_Target
             {
                 float r = length(i.uv), kind = i.sort.x; half a = i.colour.a, own = 0;
-                if (kind < 0.5) { a *= step(abs(i.uv.x) * 0.8 + abs(i.uv.y), 0.95); }
+                if (kind < 0.5 || kind > 6.5) { a *= step(abs(i.uv.x) * 0.8 + abs(i.uv.y), 0.95); }
                 else if (kind < 1.5) { a *= saturate(1 - abs(i.uv.x)) * smoothstep(1, 0.4, abs(i.uv.y)); own = 1; }
                 else if (kind < 2.5) { half soft = saturate(1 - r); a *= soft * soft * 0.5; }
                 else if (kind < 3.5) { a *= smoothstep(1, 0.5, r) * 0.75; }

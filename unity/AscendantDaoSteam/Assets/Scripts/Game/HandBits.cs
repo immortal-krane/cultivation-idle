@@ -6,7 +6,7 @@ namespace AscendantDao.Game
 {
     public sealed class HandBits
     {
-        public enum Sort { Chips, Sparks, Steam, Drops, Rings, Embers, Light }
+        public enum Sort { Chips, Sparks, Steam, Drops, Rings, Embers, Light, Petals }
         struct Burst { public Vector4 from, way, sort, tint, tint2; public float low, born; }
 
         const int Most = 12, Seeds = 64;
@@ -29,7 +29,7 @@ namespace AscendantDao.Game
                 for (int c = 0; c < 4; c++) { at[i * 4 + c] = p; uv[i * 4 + c] = new Vector2(c & 1, c >> 1); }
                 int v = i * 4, t = i * 6; tri[t] = v; tri[t + 1] = v + 2; tri[t + 2] = v + 1; tri[t + 3] = v + 1; tri[t + 4] = v + 2; tri[t + 5] = v + 3;
             }
-            mesh = new Mesh { name = "Hand bits" }; mesh.SetVertices(at); mesh.SetUVs(0, uv); mesh.SetTriangles(tri, 0); mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 8f); mesh.UploadMeshData(true);
+            mesh = new Mesh { name = "Hand bits" }; mesh.SetVertices(at); mesh.SetUVs(0, uv); mesh.SetTriangles(tri, 0); mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 40f); // rings and petals reach well out from where they begin mesh.UploadMeshData(true);
         }
 
         public void Forget() { Object.Destroy(paint); Object.Destroy(mesh); }

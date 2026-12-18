@@ -48,6 +48,15 @@ namespace AscendantDao.Game
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; Shine(go.transform, glow); return go.transform;
             }
 
+            /// <summary>The top of whatever stands at a place (a tread, a slab), looked for from `above` it; the place's own height where nothing does.</summary>
+            protected static float Floor(Vector3 p, float above)
+            {
+                RaycastHit hit; return Physics.Raycast(p + Vector3.up * above, Vector3.down, out hit, above + 3f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) ? hit.point.y : p.y;
+            }
+
+            /// <summary>Level, from the thing towards where one stands before it.</summary>
+            protected Vector3 Fore() { var f = stand - at; f.y = 0f; return f.sqrMagnitude > 0.01f ? f.normalized : Vector3.forward; }
+
             static MaterialPropertyBlock block;
             protected static void Shine(Transform t, Color glow) { if (block == null) block = new MaterialPropertyBlock(); block.SetColor(HandMesh.Glow, glow); t.GetComponent<MeshRenderer>().SetPropertyBlock(block); }
         }
@@ -59,6 +68,7 @@ namespace AscendantDao.Game
         {
             { "hpFrozenBell", () => new FrozenBell() }, { "hpMillersWheel", () => new SilentMill() }, { "hpTurtleIsle", () => new BreathingIsle() }, { "hpDebtorsWell", () => new DebtorsWell() },
             { "hpSkyWell", () => new SkyWell() }, { "hpLanternBridge", () => new LanternBridge() }, { "hpReedShrine", () => new ReedShrine() },
+            { "hpLastWord", () => new LastWord() }, { "hpFirstStep", () => new FirstStep() }, { "hpHangedGarden", () => new HangingGarden() },
         };
 
         /// <summary>Things that are not kept places: the land they stand in and where (east and north as the plans write them, metres up).</summary>
@@ -345,6 +355,84 @@ namespace AscendantDao.Game
             }
         }
 
+        // ================================================================ the Stone of the Last Word (Soul Valley)
+
+        /// <summary>Everyone who dies in the valley leaves their last word on this stone. Now and then one comes: a few pale lights drawn down out of the air into its face, a breath, and the stone a little brighter for a moment. It still has room.</summary>
+        sealed class LastWord : Wonder
+        {
+            const float Comes = 5.5f;
+            AudioSource sigh; Light lit; Vector3 face; float next, came = -100f; bool said;
+            public override float Reach { get { return 160f; } }
+
+            public override void Begin()
+            {
+                var fore = Fore(); face = new Vector3(at.x, Floor(at + fore * 3f, 6f) + 1.4f, at.z) + fore * 2.2f; // before the stone's face, breast high
+                lit = Lamp(face + fore * 0.5f, new Color(0.72f, 0.84f, 1f), 7f); sigh = Voice(Tone.Sigh("last-word", 3.5f), 3f, 45f, false); sigh.volume = 0.5f;
+                next = Time.time + (WakeAll ? 2f : UnityEngine.Random.Range(5f, 10f));
+            }
+
+            public override void Tick(float dt, float near, float hour)
+            {
+                if ((near < 70f || WakeAll) && Time.time >= next)
+                {
+                    next = Time.time + (WakeAll ? 9f : UnityEngine.Random.Range(12f, 26f)); came = Time.time; said = false;
+                    all.bits.Throw(HandBits.Sort.Light, face, Vector3.up * UnityEngine.Random.Range(5f, 8f), 0f, 0.09f, 0.075f, Comes, new Color(0.86f, 0.93f, 1f, 0.95f), new Color(0.7f, 0.82f, 1f, 0.9f), at.y);
+                }
+                float since = Time.time - came, there = Comes * 0.8f; // the last of them is at the stone
+                if (!said && since >= there) { said = true; sigh.pitch = UnityEngine.Random.Range(0.85f, 1.15f); sigh.Play(); }
+                float glow = since > there - 1f && since < there + 4f ? Mathf.Exp(-(since - there) * (since - there) / 1.6f) : 0f;
+                lit.intensity = 0.5f * Dark(hour) + (1.2f + 2.6f * Dark(hour)) * glow;
+            }
+        }
+
+        // ================================================================ the First Step (Kunlun)
+
+        /// <summary>A footprint in the rock. Whoever made it took the next step somewhere else entirely: stand by it, and the print answers, a second step shows a pace on in the empty air, and there is no third.</summary>
+        sealed class FirstStep : Wonder
+        {
+            AudioSource note; Light print; Vector3 tread, on; float next, began = -100f; int stage;
+            public override float Reach { get { return 140f; } }
+
+            public override void Begin()
+            {
+                on = -Fore(); tread = new Vector3(at.x, Floor(at, 8f), at.z); // onward: the way one faces, coming to it
+                print = Lamp(tread + Vector3.up * 0.4f, new Color(1f, 0.9f, 0.62f), 5f); note = Voice(Tone.Chime("step-chime", 5f), 4f, 60f, false); note.pitch = 0.5f; note.volume = 0.6f;
+                next = Time.time + (WakeAll ? 2f : 5f);
+            }
+
+            public override void Tick(float dt, float near, float hour)
+            {
+                print.intensity = Dark(hour) * (1.1f + 0.25f * Mathf.Sin(Time.time * 0.8f)); float since = Time.time - began;
+                Color gold = new Color(1f, 0.93f, 0.7f, 0.85f), pale = new Color(1f, 0.86f, 0.55f, 0.7f);
+                if (stage == 0 && (near < 14f || WakeAll) && Time.time >= next) { stage = 1; began = Time.time; all.bits.Throw(HandBits.Sort.Rings, tread + Vector3.up * 0.05f, Vector3.zero, 0f, 1f, 0.6f, 2.6f, gold, pale, tread.y); }
+                else if (stage == 1 && since > 1.1f) { stage = 2; var air = tread + on * 0.85f + Vector3.up * 0.8f; all.bits.Throw(HandBits.Sort.Rings, air, Vector3.zero, 0f, 1f, 0.5f, 2.4f, gold, pale, air.y); note.Play(); }
+                else if (stage == 2 && since > 2.1f)
+                {
+                    stage = 0; next = Time.time + (WakeAll ? 7f : UnityEngine.Random.Range(14f, 26f)); // and where the third would be, only a little light going up
+                    all.bits.Throw(HandBits.Sort.Embers, tread + on * 1.7f + Vector3.up * 1.6f, Vector3.up * 0.8f, 0.3f, 0.4f, 0.035f, 3.5f, gold, pale, tread.y);
+                }
+            }
+        }
+
+        // ================================================================ the Hanging Garden (Venom Jungle)
+
+        /// <summary>A garden grown in the branches, by one who would not set foot on the poisoned ground. The tree has kept it for her: it is still in flower, and lets its petals down; after dark there is a little light up among them.</summary>
+        sealed class HangingGarden : Wonder
+        {
+            Light among; float next;
+            public override float Reach { get { return 180f; } }
+
+            public override void Begin() { among = Lamp(at + Vector3.up * 6f, new Color(0.8f, 0.66f, 1f), 16f); }
+
+            public override void Tick(float dt, float near, float hour)
+            {
+                among.intensity = Dark(hour) * (1.3f + 0.2f * Mathf.Sin(Time.time * 0.5f));
+                if (near > 90f && !WakeAll || Time.time < next) return; next = Time.time + 3.2f;
+                var c = UnityEngine.Random.insideUnitCircle * 4f; var wind = Weather.Here != null ? new Vector3(4f, 0, 3f) * Weather.Here.Wind * 0.12f : Vector3.zero;
+                all.bits.Throw(HandBits.Sort.Petals, at + new Vector3(c.x, UnityEngine.Random.Range(7f, 10f), c.y), Vector3.down * 0.75f + wind, 7f, 0.45f, 0.13f, 10f, new Color(0.8f, 0.64f, 0.95f, 0.85f), new Color(0.96f, 0.88f, 1f, 0.85f), at.y);
+            }
+        }
+
         // ================================================================ the Shrine in the Reeds (Blackwind Marsh)
 
         /// <summary>Somebody keeps its lamp lit. It burns day and night; in the small hours it goes out for as long as it takes to fill, and is burning again.</summary>
@@ -451,6 +539,17 @@ namespace AscendantDao.Game
             {
                 float[] air = Rumble(seconds, 600f, 21), high = Rumble(seconds, 2600f, 22); var d = new float[air.Length];
                 for (int i = 0; i < d.Length; i++) { float t = i / (float)d.Length, gust = 0.6f + 0.4f * Mathf.Sin(t * Mathf.PI * 2f) * Mathf.Sin(t * Mathf.PI * 6f); d[i] = air[i] * 3f * gust + high[i] * 0.5f * gust + 0.05f * gust * Mathf.Sin(t * seconds * 2f * Mathf.PI * 173f); }
+                return d;
+            });
+        }
+
+        /// <summary>One breath let go: air through a narrow place, rising and gone.</summary>
+        public static AudioClip Sigh(string name, float seconds)
+        {
+            return Keep(name, () =>
+            {
+                float[] air = Rumble(seconds, 900f, 31), low = Rumble(seconds, 260f, 32); var d = new float[air.Length];
+                for (int i = 0; i < d.Length; i++) { float t = i / (float)d.Length, swell = Mathf.Pow(Mathf.Sin(t * Mathf.PI), 2f) * (1f - 0.5f * t); d[i] = (air[i] + low[i] * 2.5f) * swell; }
                 return d;
             });
         }
