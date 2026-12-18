@@ -346,6 +346,14 @@ namespace AscendantDao.EditorTools
                         var d = FwdOf(YawOfDir(s.front) + a * side).normalized; var p = s.at + d * r; if (Mathf.Abs(Hat(p.x, p.y) - y) > 2.5f || !room(p)) continue;
                         report.Add("  " + s.name + " is come to from " + r.ToString("0.0") + " m off, " + a + " degrees round: there is no room nearer"); s.front = d; s.stand = r; return;
                     }
+            // Out in the water (a quay, a wreck, an urn in the reeds): come to it from the nearest dry shore, whatever its height.
+            if (WaterHere(s.at.x, s.at.y))
+                for (float r = 4f; r <= 80f; r += 1f)
+                    for (int a = 0; a < 360; a += 10)
+                    {
+                        var d = FwdOf(YawOfDir(s.front) + a).normalized; var p = s.at + d * r; if (!room(p)) continue;
+                        report.Add("  " + s.name + " stands in the water: come to from the shore " + r.ToString("0") + " m off"); s.front = d; s.stand = r; return;
+                    }
             report.Add("  " + s.name + ": NOWHERE TO STAND at it");
         }
 
