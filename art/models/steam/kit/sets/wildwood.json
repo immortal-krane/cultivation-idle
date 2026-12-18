@@ -1,6 +1,6 @@
 {
  "atlas": "steamKit_wildwood.png",
- "atlasSlots": 82,
+ "atlasSlots": 94,
  "materialMakerOverrides": [],
  "materials": {
   "woodBark8b7a5a": [
@@ -26,189 +26,219 @@
   "woodLeaf3f6f35": [
    0,
    512,
-   512
+   256
   ],
   "woodBark7c6a4e": [
-   512,
+   256,
    512,
    256
   ],
   "woodBark6a5d48": [
-   768,
+   512,
    512,
    256
   ],
   "woodLeaf4f813a": [
-   1024,
+   768,
    512,
    256
   ],
   "woodLeafc4b13c": [
-   1280,
+   1024,
    512,
    256
   ],
   "woodDeck": [
-   1536,
+   1280,
    512,
    256
   ],
   "woodLeaf659445": [
+   1536,
+   512,
+   256
+  ],
+  "stone97938a_0.9_0.34_0": [
    1792,
    512,
    256
   ],
   "woodStone": [
-   512,
+   0,
+   768,
+   256
+  ],
+  "planked7d6145_0.34": [
+   256,
    768,
    256
   ],
   "woodBark4a3f31": [
-   768,
-   768,
-   256
-  ],
-  "timber8a5a34X": [
-   1024,
-   768,
-   256
-  ],
-  "roofUnder6f4827": [
-   1280,
+   512,
    768,
    256
   ],
   "woodBark80603c": [
-   1536,
+   768,
    768,
    256
   ],
   "woodCave": [
-   1792,
+   1024,
    768,
    256
   ],
   "woodIdol": [
-   0,
-   1024,
+   1280,
+   768,
    256
   ],
   "woodSerpent": [
-   256,
-   1024,
+   1536,
+   768,
    256
   ],
   "woodBark5b5143": [
-   512,
-   1024,
+   1792,
+   768,
    256
   ],
   "woodDarkStone": [
-   768,
+   0,
    1024,
    256
   ],
   "woodMoss": [
-   1024,
+   256,
    1024,
    256
   ],
   "woodCord": [
-   1280,
+   512,
    1024,
    256
   ],
   "woodVenom": [
-   1536,
+   768,
    1024,
    256
   ],
   "woodStake": [
-   1792,
+   1024,
    1024,
    256
   ],
   "kitLattice": [
-   0,
    1280,
+   1024,
    256
   ],
   "woodCrust74804a": [
-   256,
-   1280,
+   1536,
+   1024,
    256
   ],
   "woodCrusta3a04c": [
-   512,
-   1280,
+   1792,
+   1024,
    256
   ],
   "woodSilk": [
-   768,
+   0,
    1280,
    256
   ],
   "woodRedPost": [
-   1024,
+   256,
    1280,
    256
   ],
   "woodBark7b5a3a": [
-   1280,
+   512,
    1280,
    256
   ],
   "woodGate": [
-   1536,
+   768,
    1280,
    256
   ],
   "woodCrustd8cf5a": [
-   1792,
+   1024,
    1280,
    256
   ],
   "woodWeb": [
+   1280,
+   1280,
+   256
+  ],
+  "woodStalk": [
+   1536,
+   1280,
+   256
+  ],
+  "woodCapb0503c": [
+   1792,
+   1280,
+   256
+  ],
+  "woodCapc9a24a": [
    0,
    1536,
    256
   ],
-  "woodStalk": [
+  "woodCarved": [
    256,
    1536,
    256
   ],
-  "woodCapb0503c": [
+  "kitSign": [
    512,
    1536,
    256
   ],
-  "woodCapc9a24a": [
+  "timber6f4827X": [
    768,
    1536,
-   256
+   128
   ],
-  "woodCarved": [
+  "timber8a5a34X": [
+   896,
+   1536,
+   128
+  ],
+  "roofUnder6f4827": [
    1024,
    1536,
-   256
-  ],
-  "kitSign": [
-   1280,
-   1536,
-   256
+   128
   ],
   "tile3f7d68": [
-   1536,
+   1152,
    1536,
    128
   ],
   "stone8b8f80_1.4_0.7_0": [
-   1664,
+   1280,
    1536,
    128
   ],
   "flate6dfcd": [
+   1408,
+   1536,
+   128
+  ],
+  "timber7d6145Y": [
+   1536,
+   1536,
+   128
+  ],
+  "stonea6a196_1.6_0.6_0": [
+   1664,
+   1536,
+   128
+  ],
+  "stone716d65_1.2_0.45_0": [
    1792,
    1536,
    128
@@ -219,111 +249,141 @@
    128
   ],
   "stone8b8f80_1.8_1.2_0": [
-   1536,
+   768,
    1664,
    128
   ],
   "stone8b8f80_1.3_0.6_0": [
+   896,
    1664,
+   128
+  ],
+  "timber9c3027X": [
+   1024,
    1664,
    128
   ],
   "woodLeaf8a63ad": [
-   1792,
+   1152,
    1664,
    128
   ],
   "woodLeafa27cc4": [
-   1920,
+   1280,
    1664,
    128
   ],
   "woodLeafbb9ad6": [
-   0,
-   1792,
+   1408,
+   1664,
    128
   ],
   "timber8a5a34Z": [
-   128,
-   1792,
+   1536,
+   1664,
    128
   ],
   "tile5b5148": [
-   256,
-   1792,
+   1664,
+   1664,
    128
   ],
   "woodFloor": [
-   384,
    1792,
+   1664,
    128
   ],
   "woodBone": [
-   512,
-   1792,
+   1920,
+   1664,
    128
   ],
   "woodBark9c7a4e": [
-   640,
+   0,
    1792,
    128
   ],
   "woodNight": [
-   768,
+   128,
    1792,
    128
   ],
   "timber8a5a34Y": [
-   896,
+   256,
+   1792,
+   128
+  ],
+  "timber9c3027Z": [
+   384,
    1792,
    128
   ],
   "woodBark8d7c5e": [
-   1024,
+   512,
+   1792,
+   128
+  ],
+  "timber6f4827Y": [
+   640,
    1792,
    128
   ],
   "roofFascia6f4827": [
-   1152,
+   768,
    1792,
    128
   ],
   "woodVine": [
-   1280,
+   896,
    1792,
    128
   ],
   "woodGilt": [
-   1408,
+   1024,
    1792,
    128
   ],
   "tile6b5b48": [
-   1536,
+   1152,
    1792,
    128
   ],
   "woodBark8a6a42": [
-   1664,
+   1280,
+   1792,
+   128
+  ],
+  "timber6f4827Z": [
+   1408,
    1792,
    128
   ],
   "lanternPapere8d9b4": [
-   1792,
+   1536,
    1792,
    128
   ],
   "woodBelly": [
-   1920,
+   1664,
    1792,
    128
   ],
   "woodHay": [
+   1792,
+   1792,
+   128
+  ],
+  "woodCap8a63ad": [
+   1920,
+   1792,
+   128
+  ],
+  "lanternPaperc2442f": [
    0,
    1920,
    128
   ],
-  "woodCap8a63ad": [
+  "flat7b786f": [
    128,
    1920,
    128
@@ -462,7 +522,7 @@
     "mm_plaster": 30,
     "mm_roofTiles_3f7d68": 3320
    },
-   "bytes": 4526396
+   "bytes": 4532060
   },
   {
    "name": "perchA",
@@ -494,7 +554,7 @@
     "mm_plaster": 5,
     "mm_roofTiles_3f7d68": 638
    },
-   "bytes": 1217716
+   "bytes": 1221716
   },
   {
    "name": "perchB",
@@ -526,7 +586,7 @@
     "mm_plaster": 5,
     "mm_roofTiles_3f7d68": 638
    },
-   "bytes": 1173472
+   "bytes": 1178240
   },
   {
    "name": "coiledIdol",
@@ -552,7 +612,7 @@
     "roofTop": 14
    },
    "materials": {},
-   "bytes": 253896
+   "bytes": 258024
   },
   {
    "name": "vineGate",
@@ -580,7 +640,7 @@
    "materials": {
     "mm_stoneFoundation_8b8f80": 42
    },
-   "bytes": 473296
+   "bytes": 486000
   },
   {
    "name": "beastPen",
@@ -610,7 +670,7 @@
     "mm_darkTimber_8a5a34": 12,
     "mm_roofTiles_3f7d68": 1008
    },
-   "bytes": 846340
+   "bytes": 845572
   },
   {
    "name": "venomPoolA",
@@ -662,7 +722,7 @@
     "roofTop": 3
    },
    "materials": {},
-   "bytes": 104192
+   "bytes": 104224
   },
   {
    "name": "hangingGarden",
@@ -693,7 +753,7 @@
     "mm_darkTimber_8a5a34": 18,
     "mm_roofTiles_3f7d68": 720
    },
-   "bytes": 741488
+   "bytes": 755568
   },
   {
    "name": "mothersNest",
@@ -719,7 +779,7 @@
     "roofTop": 14
    },
    "materials": {},
-   "bytes": 300976
+   "bytes": 303472
   },
   {
    "name": "hollowTree",
@@ -747,7 +807,7 @@
    "materials": {
     "glow_b9d66a": 40
    },
-   "bytes": 559076
+   "bytes": 586500
   },
   {
    "name": "elderOfTrees",
@@ -834,7 +894,7 @@
     "mm_darkTimber_8a5a34": 180,
     "mm_roofTiles_5b5148": 442
    },
-   "bytes": 626048
+   "bytes": 626816
   },
   {
    "name": "beastIdol",
@@ -862,7 +922,7 @@
    "materials": {
     "mm_stoneFoundation_8b8f80": 12
    },
-   "bytes": 264332
+   "bytes": 272652
   },
   {
    "name": "stockadeWall",
@@ -979,7 +1039,7 @@
    "materials": {
     "mm_stoneFoundation_8b8f80": 56
    },
-   "bytes": 142876
+   "bytes": 149020
   },
   {
    "name": "eldestStump",
@@ -1006,24 +1066,174 @@
    },
    "materials": {},
    "bytes": 502408
+  },
+  {
+   "name": "bridge_venomJungle_mirage",
+   "kit": "land",
+   "w": 35.47,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 5680,
+    "LOD1": 2284,
+    "LOD2": 1188
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": 0.002
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 474,
+    "mm_darkTimber_7d6145": 624,
+    "mm_redLacquer": 1164,
+    "mm_stoneFoundation_716d65": 7,
+    "mm_stoneFoundation_97938a": 27,
+    "mm_stoneFoundation_a6a196": 20
+   },
+   "bytes": 655872
+  },
+  {
+   "name": "bridge_venomJungle_shelf",
+   "kit": "land",
+   "w": 28.214,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 4780,
+    "LOD1": 1924,
+    "LOD2": 972
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.611,
+    "form": "bridge",
+    "eave": -0.793
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 414,
+    "mm_darkTimber_7d6145": 498,
+    "mm_redLacquer": 936,
+    "mm_stoneFoundation_716d65": 7,
+    "mm_stoneFoundation_97938a": 27,
+    "mm_stoneFoundation_a6a196": 20
+   },
+   "bytes": 550172
+  },
+  {
+   "name": "bridge_venomJungle_garden",
+   "kit": "land",
+   "w": 25.753,
+   "d": 6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 4520,
+    "LOD1": 1852,
+    "LOD2": 940
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.488,
+    "form": "bridge",
+    "eave": 0.701
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 414,
+    "mm_darkTimber_7d6145": 456,
+    "mm_redLacquer": 860,
+    "mm_stoneFoundation_716d65": 7,
+    "mm_stoneFoundation_97938a": 27,
+    "mm_stoneFoundation_a6a196": 20
+   },
+   "bytes": 523356
+  },
+  {
+   "name": "bridge_southernWilds_capePath",
+   "kit": "land",
+   "w": 44.754,
+   "d": 3.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 7204,
+    "LOD1": 2960,
+    "LOD2": 1588
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": -0.463
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 690,
+    "mm_darkTimber_7d6145": 792,
+    "mm_redLacquer": 1468,
+    "mm_stoneFoundation_716d65": 14,
+    "mm_stoneFoundation_97938a": 34,
+    "mm_stoneFoundation_a6a196": 28
+   },
+   "bytes": 840572
   }
  ],
  "mmMaterials": [
   "glow_b8402e",
   "glow_b9d66a",
+  "glow_c2442f",
   "glow_e8d9b4",
   "mm_darkTimber",
+  "mm_darkTimber_7d6145",
   "mm_darkTimber_8a5a34",
   "mm_plaster",
+  "mm_redLacquer",
   "mm_roofTiles_3f7d68",
   "mm_roofTiles_5b5148",
   "mm_roofTiles_6b5b48",
-  "mm_stoneFoundation_8b8f80"
+  "mm_stoneFoundation_716d65",
+  "mm_stoneFoundation_8b8f80",
+  "mm_stoneFoundation_97938a",
+  "mm_stoneFoundation_a6a196"
  ],
  "seconds": {
-  "build": 6.8,
-  "atlasBake": 2.4,
-  "export": 2.1
+  "build": 7.9,
+  "atlasBake": 2.3,
+  "export": 2.6
  },
  "sheet": "steamKit_wildwood",
  "size": 2048
