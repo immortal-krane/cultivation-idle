@@ -108,7 +108,7 @@ namespace AscendantDao.EditorTools
                 lanternStrings.Add(new LanternString { a = new Vector3(a.x, Hat(a.x, a.y) + 3.7f, a.y), b = new Vector3(b.x, Hat(b.x, b.y) + 3.7f, b.y), red = Hash01(g.en, 36) < 0.6f }); strings++;
             }
 
-            if (PropVariant("teaAwning") != null)
+            if (hasCity && PropVariant("teaAwning") != null) // a land with no city has no square: its rect is parked off the map (NoCity)
             {
                 // The open ground either side of the paved way, east and west of the drum tower (e along, n across, from the middle).
                 var c0 = squareRect.center; System.Action<string, float, float, float> stand = (name, e, n, yaw) => put(name, c0 + new Vector2(e, n), yaw);

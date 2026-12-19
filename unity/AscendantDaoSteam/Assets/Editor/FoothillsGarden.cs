@@ -320,7 +320,7 @@ namespace AscendantDao.EditorTools
 
         static int StreetTrees()
         {
-            int n = 0; var rnd = new System.Random(5081); var sq = squareRect;
+            int n = 0; var rnd = new System.Random(5081); var sq = squareRect; if (!hasCity) return 0; // no square and no city streets: nothing to plant, and no benches to sit people on off the map
             // Round the market square, inside its edge: a great old tree by each corner with benches, shade trees between.
             for (int side = 0; side < 4; side++)
             {
