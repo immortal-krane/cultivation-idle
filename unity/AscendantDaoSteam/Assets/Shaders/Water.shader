@@ -92,6 +92,14 @@ Shader "AscendantDao/Water"
                 return pow(a * 0.5 + 0.5, 2) * 0.62 + pow(b * 0.5 + 0.5, 2) * 0.38;
             }
 
+            // A sheet of falling water seen face on: long threads, fine across and long down, each layer dropping at its own speed.
+            // h is the world's x or z, whichever runs across the face: never a measure along the stream (see the streaks below).
+            float Veil(float h, float y, float t)
+            {
+                float a = BreezeNoise(float2(h * 3.1, (y + t * 7.0) * 0.22)), b = BreezeNoise(float2(h * 7.3 + 11.7, (y + t * 10.0) * 0.35)), c = BreezeNoise(float2(h * 1.1 + 5.3, (y + t * 4.5) * 0.12));
+                return a * 0.45 + b * 0.3 + c * 0.25;
+            }
+
             // What the water shows of the bank: along the mirrored look, the first thing already drawn in the way. w: how sure.
             half4 Mirror(float3 from, float3 dir, float jitter)
             {
@@ -174,6 +182,13 @@ Shader "AscendantDao/Water"
                     }
                     float s = lerp(s0, s1, w1) * 0.2; s = saturate(0.5 + (s - 0.5) * 2.1); // smeared noise is pale: its strength again
                     white = smoothstep(0.66 - 0.4 * max(hurry * 0.6, fall), 0.95 - 0.35 * fall, s) * max(hurry * 0.7, fall);
+                }
+                float sheet = smoothstep(0.55, 0.8, steep); // a true fall: the sheet stands near upright
+                if (sheet > 0.01)
+                {
+                    float3 nn = normalize(v.normalWS); float2 face = abs(nn.xz) / max(0.001, abs(nn.x) + abs(nn.z));
+                    float veil = Veil(p.x, v.positionWS.y, _Time.y) * face.y + Veil(p.y, v.positionWS.y, _Time.y) * face.x;
+                    white = lerp(white, 0.22 + 0.78 * smoothstep(0.34, 0.66, veil), sheet); // threads of white with the water's own colour between them
                 }
                 // Along the shore: a broken edge, and a thinner line that comes in after it.
                 float lace = BreezeNoise(p * 2.1 + t * 0.6) * 0.6 + BreezeNoise(p * 5.3 - t) * 0.4, lap = 0.16 + 0.07 * sin(_Time.y * 0.8 + BreezeNoise(p * 0.3) * 9);

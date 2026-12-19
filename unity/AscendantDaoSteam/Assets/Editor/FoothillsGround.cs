@@ -594,7 +594,7 @@ namespace AscendantDao.EditorTools
                             };
                         }
                 }
-                int beachCells = 0, islandCells = 0;
+                int beachCells = 0, islandCells = 0; var fallBank = new List<int>(); // a named fall's banks, mended after they are carved
                 if (dug) { DigCanal(id, pts, hw, level, near); continue; }
                 foreach (var kv in near)
                 {
@@ -656,11 +656,12 @@ namespace AscendantDao.EditorTools
                         if (r2 < 0.8f) dry = true;
                         gravelAt[k] = Mathf.Max(gravelAt[k], 1f - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.35f, 0.75f, r2)) * 0.6f);
                     }
-                    field[k] = y;
+                    field[k] = y; if (h.fall && !gorge && x >= 1.5f) fallBank.Add(k);
                     if (x < 3f && !dry) { waterAt[k] = float.IsNaN(waterAt[k]) ? wl : Mathf.Max(waterAt[k], wl); if (moltenAt != null) moltenAt[k] = moltenCourses.Contains(id); }
                     if (x >= 0 && x < beachW) gravelAt[k] = Mathf.Max(gravelAt[k], 1f - Mathf.SmoothStep(0, 1, x / Mathf.Max(1f, beachW)) * 0.4f);
                     if (!sheer) bankAt[k] = Mathf.Max(bankAt[k], 1f - Mathf.SmoothStep(0, 1, Mathf.Max(0, x - beachW) / (damp * 0.7f)));
                 }
+                if (fallBank.Count > 0) report.Add("    the fall on " + id + ": " + MendFall(fallBank) + " of " + fallBank.Count + " bank cells mended (teeth, slots and steps taken out)");
                 report.Add("  river " + id + ": " + islands.Count + " islands, " + (beachCells / 10000f).ToString("0.00") + " ha of beach on the bends");
                 report.Add("  river " + id + ": water from " + level[FirstIn(pts)].ToString("0.0") + " m to " + level[LastIn(pts)].ToString("0.0") + " m across the square, " + (hw[FirstIn(pts)] * 2).ToString("0") + " to " + (hw[LastIn(pts)] * 2).ToString("0") + " m wide");
             }
@@ -756,6 +757,42 @@ namespace AscendantDao.EditorTools
             report.Add("Falls of more than 3 m in the square: " + falls);
         }
 
+        /// <summary>A named fall's banks are carved a cell at a time from the nearest stretch of its river, and across the lip that stretch's
+        /// water is 8 m lower at a stride: where neighbours answer to different stretches the ground is left with walls and slots a
+        /// cell wide. Those are taken out (what is narrower than three cells is not a cliff), then what is not cliff is smoothed.</summary>
+        static int MendFall(List<int> cells)
+        {
+            var set = new HashSet<int>(cells); var now = new Dictionary<int, float>(); int changed = 0;
+            System.Func<int, float> at = k => { float v; return now.TryGetValue(k, out v) ? v : field[k]; };
+            System.Func<int, System.Func<int, float>, bool, float> round = (k, of, low) =>
+            {
+                int gx = k % FW, gz = k / FW; float m = of(k);
+                for (int z = Mathf.Max(0, gz - 1); z <= Mathf.Min(FH - 1, gz + 1); z++) for (int x = Mathf.Max(0, gx - 1); x <= Mathf.Min(FW - 1, gx + 1); x++) { float v = of(z * FW + x); m = low ? Mathf.Min(m, v) : Mathf.Max(m, v); }
+                return m;
+            };
+            for (int pass = 0; pass < 2; pass++) // walls first, then slots
+            {
+                bool low = pass == 0; var first = new Dictionary<int, float>(); var next = new Dictionary<int, float>();
+                System.Func<int, float> worn = k => { float v; if (!first.TryGetValue(k, out v)) first[k] = v = round(k, at, low); return v; };
+                foreach (int k in cells) next[k] = round(k, worn, !low);
+                foreach (var kv in next) now[kv.Key] = kv.Value;
+            }
+            // Only the banks themselves: the ground outside them carries footpaths, and a path moved here moves the places that hang on it.
+            for (int pass = 0; pass < 2; pass++)
+            {
+                var next = new Dictionary<int, float>();
+                foreach (int k in cells)
+                {
+                    if (round(k, at, false) - round(k, at, true) > 3.5f) continue; // a cliff keeps its edge
+                    int gx = k % FW, gz = k / FW; float sum = 0; int n = 0;
+                    for (int z = Mathf.Max(0, gz - 1); z <= Mathf.Min(FH - 1, gz + 1); z++) for (int x = Mathf.Max(0, gx - 1); x <= Mathf.Min(FW - 1, gx + 1); x++) { sum += at(z * FW + x); n++; }
+                    next[k] = sum / n;
+                }
+                foreach (var kv in next) now[kv.Key] = kv.Value;
+            }
+            foreach (var kv in now) { if (Mathf.Abs(field[kv.Key] - kv.Value) > 0.3f) changed++; field[kv.Key] = kv.Value; }
+            return changed;
+        }
         sealed class RiverHit { public float d, lat, hw, wl, arc, curv, steep, fallW, wlb; public bool fall; }
         /// <summary>How far over the pool the banks below a named fall's face still stand: all its height at the face, none 14 m down.</summary>
         static float FaceOver(float drop, float below) { return drop * (1f - Mathf.SmoothStep(0, 1, below / 14f)); }

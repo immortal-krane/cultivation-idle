@@ -217,6 +217,34 @@ namespace AscendantDao.EditorTools
                     along -= len;
                 }
             }
+            // The side streets between yard walls have no fronts to string a lantern from: a post every 20 m or so, side to side, and
+            // here and there a pile of goods or a water vat at the foot of a wall, so that a lane is a street people use and can follow at night.
+            int lanePosts = 0, laneGoods = 0;
+            foreach (var r in roads)
+            {
+                if (r.id == null || !r.id.StartsWith("city") || r.kind == "street" || r.pts.Count < 2) continue;
+                float hw = r.width * 0.5f, along = 7f; int i = 0;
+                for (int seg = 0; seg < r.pts.Count - 1; seg++)
+                {
+                    Vector2 a = r.pts[seg], b = r.pts[seg + 1]; float len = Vector2.Distance(a, b);
+                    var dir = (b - a) / Mathf.Max(1e-4f, len); var left = new Vector2(-dir.y, dir.x);
+                    for (; along < len; along += 20f, i++)
+                    {
+                        var c = a + dir * along;
+                        if (!InKitArea(c) || OnRoad(c, 1f, r) || lanternStrings.Exists(o => Vector2.Distance(new Vector2((o.a.x + o.b.x) * 0.5f, (o.a.z + o.b.z) * 0.5f), c) < 9f)) continue;
+                        float sgn = i % 2 == 0 ? 1f : -1f;
+                        var p = c + left * sgn * (hw + 0.5f); if (OnRoad(p, 0.3f, r) || NoRoom(p, 0.35f)) { sgn = -sgn; p = c + left * sgn * (hw + 0.5f); }
+                        if (OnRoad(p, 0.3f, r) || NoRoom(p, 0.35f)) continue;
+                        Dress(Hash01(p, 9) < 0.5f ? "postLanternRed" : "postLanternCream", p, Hat(p.x, p.y), ArmYaw(-left * sgn)); lanePosts++;
+                        if (Hash01(c, 12) > 0.45f) continue;
+                        var q = c + dir * 5f - left * sgn * (hw + 0.9f);
+                        if (OnRoad(q, 0.5f, r) || NoRoom(q, 0.7f)) continue;
+                        Dress(Hash01(q, 13) < 0.3f ? "waterVat" : goodsNames[(int)(Hash01(q, 7) * 4) % 4], q, Hat(q.x, q.y), YawOfDir(left * sgn) + (Hash01(q, 8) - 0.5f) * 30f); laneGoods++;
+                    }
+                    along -= len;
+                }
+            }
+            report.Add("    side streets: " + lanePosts + " post lanterns and " + laneGoods + " piles of goods or water vats along the lanes and alleys");
             report.Add("    street props: " + posts + " post lanterns (some holding a string's end), " + strung + " lantern strings, " + banners + " banners, " + goods + " goods piles, " +
                        stoneLanterns + " stone lanterns, " + vats + " water vats (strings: " + tried + " places tried, " + oneSide + " of them tied to a post on one side)");
         }

@@ -142,7 +142,7 @@ namespace AscendantDao.EditorTools
             // Caves.
             pl = Crag("caveSpring", "the Spring Cave", "springCave", U(new Vector2(-880, 1120)), 95f, rnd, p => Mathf.Max(-4f, -Vector2.Distance(p, U(new Vector2(-895, 1140))) * 0.05f));
             if (pl != null) PathTo("springCave", pl.name, pl.c + pl.front * 8f, 900f, 1.6f);
-            Crag("caveHermit", "the Hermit's Empty Cave", "hermitCave", U(new Vector2(260, 790)), 150f, rnd, null);
+            var hermitCave = Crag("caveHermit", "the Hermit's Empty Cave", "hermitCave", U(new Vector2(260, 790)), 150f, rnd, null);
             pl = Crag("caveDen", "the Wolf's Den", "den", U(new Vector2(760, 640)), 95f, rnd, p => Hat(p.x, p.y) > 53f ? -99f : 0f);
             if (pl != null) PathTo("den", pl.name, pl.c + pl.front * 8f, 400f, 1.6f, "placecliffStair"); // a way of its own, off the path to the Cliff Stair or the nearest road
             if (pl != null) { Open(pl.c + pl.front * 7f, 7f, 0.6f); Open(pl.c + pl.front * 15f, 5f, 0.45f); } // the ground before it worn bare by what goes in and out
@@ -161,6 +161,7 @@ namespace AscendantDao.EditorTools
             foreach (var id in new[] { "soulValley", "blackwind" }) Bandits(id, rnd);
             Ferry(rnd);
             CityLanding();
+            if (hermitCave != null) { float was = pathGrade; pathGrade = 0.25f; PathTo("hermitCave", hermitCave.name, hermitCave.c + hermitCave.front * 9f, 400f, 1.1f); pathGrade = was; } // a thin footpath in, laid last so that no other place is moved by it: the bamboo opens only where it comes through
             Banks(); ClearDecks();
             // And up the drum tower: in at the door off its passage, round the four flights, and out by the drum.
             var drum = feet.Find(o => o.model == "kit:drumTowerBase");
@@ -546,16 +547,34 @@ namespace AscendantDao.EditorTools
                         break;
                     case "hermitCave": set("stoneTable", 4.6f, 7.4f, face); Grow("trees/plumBlossom", at(-6.4f, 6.8f), 5f, rnd); Grow("trees/huangshanPine", at(7.8f, 5f), 7f, rnd);
                         // A concealed cave: a stand of bamboo across its front and down both flanks, open only where the footpath comes in, so the mouth is not seen until one is nearly at it.
-                        { int grown = 0; System.Action<float, float> cane = (a, b) => { var q = at(a + Rand(rnd, -0.5f, 0.5f), b + Rand(rnd, -0.5f, 0.5f)); if (float.IsNaN(waterAt[Cell(q.x, q.y)]) && roadAt[Cell(q.x, q.y)] < 0.05f && !Blocked(q, 0.8f)) { Grow("trees/bamboo", q, Rand(rnd, 6f, 9f), rnd); grown++; } };
-                          for (float a = -12f; a <= 12f; a += 1.5f) { cane(a, 11f); cane(a + 0.7f, 13.2f); }
-                          foreach (int s in new[] { -1, 1 }) for (float b = 3f; b <= 10f; b += 1.6f) cane(s * 11.5f, b);
+                        { int grown = 0; System.Action<float, float> cane = (a, b) => { var q = at(a + Rand(rnd, -0.5f, 0.5f), b + Rand(rnd, -0.5f, 0.5f)); bool way = false; for (int dz = -3; dz <= 3 && !way; dz++) for (int dx = -3; dx <= 3; dx++) if (roadAt[Cell(q.x + dx, q.y + dz)] >= 0.05f) { way = true; break; } /* a 3 m gap where the footpath comes through */ if (float.IsNaN(waterAt[Cell(q.x, q.y)]) && !way && !Blocked(q, 0.8f)) { Grow("trees/bamboo", q, Rand(rnd, 6f, 9f), rnd); grown++; } };
+                          // Stood well back from the terrace, so that neither the walker nor the eye that follows 5 m behind is ever inside the canes.
+                          for (float a = -15f; a <= 15f; a += 1.5f) { cane(a, 17f); cane(a + 0.7f, 19.2f); }
+                          foreach (int s in new[] { -1, 1 }) for (float b = 3f; b <= 16f; b += 1.6f) cane(s * 15f, b);
                           report.Add("  the Hermit's Empty Cave: " + grown + " bamboo screening its mouth"); }
                         break;
                     case "springCave": set("stoneLantern", -2.9f, 6.6f, face); set("stoneBench", 3.4f, 7.2f, YawAlong(side)); break;
                     case "den": Grow("trees/deadTree", at(-6.8f, 6f), 6f, rnd); Grow("trees/deadTree", at(7.6f, 3.6f), 4.6f, rnd);
                         set("secretBones", 3.4f, 9.5f, face + 70f); set("secretBones", -3f, 14.5f, face - 40f); set("secretBones", 5.6f, 17f, face + 160f);
                         Grow("trees/deadTree", at(-11f, 11f), 5.2f, rnd); Grow("trees/deadTree", at(11f, 10f), 5.6f, rnd); Grow("trees/deadTree", at(-8.5f, 18f), 4.2f, rnd); // a dead wood round it, not a lawn
-                        set("campTentB", -6.5f, 21f, face + 25f); set("crates", -4f, 19f, face + 60f); set("secretBones", -5f, 23f, face + 10f); break; // what it dragged home, along the way in
+                        set("campTentB", -6.5f, 21f, face + 25f); set("crates", -4f, 19f, face + 60f); set("secretBones", -5f, 23f, face + 10f); // what it dragged home, along the way in
+                        // The approach is rough ground, not a lawn: scrub, fern, stones and dead or dark trees thickening away from the worn way in.
+                        // Its own dice, so that no place dressed after this one is changed by it.
+                        { var wild = new System.Random(4127); int cover = 0;
+                          for (int i = 0; i < 90; i++)
+                          {
+                              float a = Rand(wild, -30f, 30f), b = Rand(wild, 3f, 38f); var q = at(a, b); int c = Cell(q.x, q.y); double pick = wild.NextDouble(); float size = (float)wild.NextDouble();
+                              if (Mathf.Abs(a) < 3.5f && b < 20f || !float.IsNaN(waterAt[c]) || roadAt[c] > 0.05f || Blocked(q, 1f)) continue;
+                              if (pick < 0.3) Grow("nature/bushWild", q, Mathf.Lerp(0.9f, 1.7f, size), wild, -0.06f);
+                              else if (pick < 0.5) Grow("nature/fern", q, Mathf.Lerp(0.6f, 1f, size), wild, -0.04f);
+                              else if (pick < 0.68) Grow(pick < 0.56 ? "nature/rock1" : pick < 0.62 ? "nature/rock2" : "nature/rock3", q, Mathf.Lerp(0.5f, 1.3f, size), wild, -0.1f);
+                              else if (pick < 0.75) Grow("nature/mossyBoulder", q, Mathf.Lerp(1f, 1.9f, size), wild, -0.15f);
+                              else if (Mathf.Abs(a) > 7f || b > 22f) Grow(pick < 0.87 ? "trees/deadTree" : "trees/greenPineDark", q, pick < 0.87 ? Mathf.Lerp(3.5f, 6f, size) : Mathf.Lerp(6f, 9.5f, size), wild);
+                              else continue;
+                              cover++;
+                          }
+                          report.Add("  the Wolf's Den: " + cover + " of scrub, fern, stone and tree on its approach"); }
+                        break;
                     case "sealedDoor": Grow("trees/huangshanPine", at(-7.8f, 5.4f), 8.5f, rnd); Grow("trees/deadTree", at(7.4f, 6.6f), 6f, rnd); break;
                     case "lakePavilion": Grow("trees/huangshanPine", at(6.4f, -5f), 8f, rnd); Grow("trees/plumBlossom", at(-6.6f, -2.5f), 4.8f, rnd); set("stoneLantern", 2.2f, 5.2f, face); set("stoneLantern", -2.2f, 5.2f, face); break;
                     case "cloudSteps": set("stoneLantern", 2.6f, 3f, face); set("stoneLantern", -2.6f, 3f, face); break;
@@ -577,6 +596,30 @@ namespace AscendantDao.EditorTools
                 foreach (int e in new[] { -1, 1 }) { var end = e < 0 ? b.a - d * 2.5f : b.b + d * 2.5f; if (InCity(end)) continue; var q = end + sd * e * (b.width * 0.5f + 1.3f); if (float.IsNaN(waterAt[Cell(q.x, q.y)]) && !Blocked(q, 0.4f) && Rise(q, 1.2f) < 0.9f) { Stand("postLanternRed", q, ArmYaw(-sd * e)); lit++; } }
             }
             if (lit > 0) report.Add("  lanterns at the ends of the roads' bridges: " + lit);
+            // The country roads are not a bare strip: every 45 m or so, to one side, a few stones and flowers, a clump of scrub, a bench
+            // under a tree, a woodpile, a cart left by its owner or a waystone. Its own dice, and after every place is put, so nothing else moves.
+            if (Foothills)
+            {
+                var wr = new System.Random(9173); int wayside = 0;
+                foreach (var r in roads)
+                {
+                    if (r.id == null || r.kind == "trail" || r.kind == "street" || r.id.StartsWith("place") || r.id.StartsWith("city") || r.id.StartsWith("sect") || r.pts.Count < 30) continue;
+                    for (int i = 12 + wr.Next(10); i < r.pts.Count - 6; i += 18 + wr.Next(10))
+                    {
+                        var d = (r.pts[i + 1] - r.pts[i - 1]).normalized; var sd = new Vector2(-d.y, d.x) * (wr.NextDouble() < 0.5 ? 1f : -1f); double pick = wr.NextDouble();
+                        var q = r.pts[i] + sd * (r.width * 0.5f + 1.5f + Rand(wr, 0f, 1.2f)); int c = Cell(q.x, q.y);
+                        if (InCity(q) || !float.IsNaN(waterAt[c]) || roadAt[c] > 0.05f || used[c] != 0 || Blocked(q, 1.6f) || Rise(q, 1.5f) > 0.8f || !Clear(q, 1.2f, null, false) || NearBridge(q, 9f)) continue;
+                        if (pick < 0.3) { Grow(wr.NextDouble() < 0.5 ? "nature/rock2" : "nature/rock1", q, Rand(wr, 0.5f, 1f), wr, -0.08f); Grow("nature/flowers", q + sd * 0.9f + d * 0.6f, Rand(wr, 0.5f, 0.8f), wr); Grow("nature/flowersTall", q - d * 1f + sd * 0.4f, Rand(wr, 0.7f, 1f), wr); }
+                        else if (pick < 0.55) { Grow("nature/bushWild", q + sd * 0.6f, Rand(wr, 1f, 1.5f), wr, -0.05f); Grow("nature/fern", q + d * 1.1f, Rand(wr, 0.6f, 0.9f), wr); Grow("nature/rock3", q - d * 1.2f, Rand(wr, 0.4f, 0.7f), wr, -0.06f); }
+                        else if (pick < 0.7) { Stand("stoneBench", q, YawAlong(d)); Grow("trees/roundLeaf", q + sd * 2.6f, Rand(wr, 5.5f, 7.5f), wr); }
+                        else if (pick < 0.82) Stand("woodPile", q + sd * 0.5f, YawAlong(d));
+                        else if (pick < 0.92) Stand("handCart", q + sd * 0.6f, YawAlong(d) + Rand(wr, -25f, 25f));
+                        else Stand("waystone", q, YawOfDir(-sd));
+                        wayside++;
+                    }
+                }
+                report.Add("  wayside things along the country roads: " + wayside);
+            }
             // Caravans that have stopped for the night short of the bridge, and by the desert road.
             var halts = land.plan["caravans"]; if (halts != null) foreach (var id in halts.Items) { var r = RoadBy(id.AsString()); if (r != null) Camp(new Village { id = "merchant", kind = "merchant", c = r.pts[Mathf.RoundToInt(r.pts.Count * 0.55f)], rad = 45f }, rnd); }
         }
