@@ -298,6 +298,7 @@ namespace AscendantDao.EditorTools
         }
 
         /// <summary>Takes out of the town and the villages anybody standing where there is no way in (and whoever was talking to them); how many had no way home.</summary>
+        static readonly List<string> tookOut = new List<string>(); // who Leave took out and why, for the report
         static int Leave(List<int> these)
         {
             var go = new HashSet<int>(); int n = 0;
@@ -305,6 +306,7 @@ namespace AscendantDao.EditorTools
             {
                 var p = folk[i]; var at = new Vector2(p.path[0].x, p.path[0].z); if (p.act < Crowd.Act.Play || p.act > Crowd.Act.Play && !InCity(at) && !InCountry(at)) continue; // children at play with no way home go too, wherever they play
                 n++; go.Add(i); if (p.with >= 0) go.Add(p.with);
+                if (tookOut.Count < 40) tookOut.Add(lookNames[p.look] + " (" + p.act + ") at " + (-at.x).ToString("0") + " E, " + (-at.y).ToString("0") + " N" + (whyLeft.ContainsKey(p.path[0]) ? " (" + whyLeft[p.path[0]] + ")" : ""));
             }
             var to = new int[folk.Count]; int kept = 0; for (int i = 0; i < folk.Count; i++) to[i] = go.Contains(i) ? -1 : kept++;
             var stay = new List<Crowd.Person>(); for (int i = 0; i < folk.Count; i++) if (to[i] >= 0) { var p = folk[i]; if (p.with >= 0) p.with = to[p.with]; stay.Add(p); }
@@ -360,12 +362,13 @@ namespace AscendantDao.EditorTools
             }
             found.Add(n + "");
             }
-            int sealed_ = Leave(left);
+            tookOut.Clear(); int sealed_ = Leave(left);
             none = left.Count - sealed_; perMetre = 1; further = false;
             var homeless = new List<string>(); // by name and place, so the report says who, not only how many
             for (int i = 0; i < folk.Count && homeless.Count < 60; i++) { var p = folk[i]; if (p.from != p.until && p.home.Length == 0) homeless.Add(lookNames[p.look] + " (" + p.act + ") at " + (-p.path[0].x).ToString("0") + " E, " + (-p.path[0].z).ToString("0") + " N, " + p.path[0].y.ToString("0") + " m" + (whyLeft.ContainsKey(p.path[0]) ? " (" + whyLeft[p.path[0]] + ")" : "")); }
             report.Add("  homes: " + n + " people with a door of their own among " + doors.Count + " (" + high + " more sit too high over the street), on average " + (walked / Mathf.Max(1, n)).ToString("0") + " m away, at most " + longest.ToString("0") + " m; " + none + " with no way home (they leave out of sight; found by each look: " + string.Join(", ", found.ToArray()) + "); " + sealed_ + " taken out of corners nobody could have walked into; " + stepped + " steps round things in the way" + (stuck > 0 ? ", " + stuck + " with no room to" : ""));
             if (homeless.Count > 0) report.Add("    no way home: " + string.Join("; ", homeless.ToArray()));
+            if (tookOut.Count > 0) report.Add("    taken out: " + string.Join("; ", tookOut.ToArray()));
         }
 
         // ------------------------------------------------------------------ round what stands in the way

@@ -111,7 +111,7 @@ namespace AscendantDao.Game
         }
 
         /// <summary>Everybody where the hour has them, with nobody on the road (the start, or a jump of the clock).</summary>
-        public void SettleAll() { for (int k = live.Count - 1; k >= 0; k--) Away(live[k]); for (int i = 0; i < people.Length; i++) Settle(i); nextLook = 0; began = Time.time; }
+        public void SettleAll() { if (way == null) return; for (int k = live.Count - 1; k >= 0; k--) Away(live[k]); for (int i = 0; i < people.Length; i++) Settle(i); nextLook = 0; began = Time.time; }
 
         void Settle(int i)
         {

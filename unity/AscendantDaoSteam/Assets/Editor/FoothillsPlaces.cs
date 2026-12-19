@@ -77,6 +77,7 @@ namespace AscendantDao.EditorTools
         }
 
         /// <summary>A footpath from the nearest road (of those named, or any) to here, worn round yards and fields.</summary>
+        static float pathGrade = 0.28f; // how steep a footpath may be; a caller that wants a gentler one sets it and puts it back
         static void PathTo(string id, string name, Vector2 to, float within, float width, params string[] from)
         {
             Vector2 at = Vector2.zero; float best = within;
@@ -89,7 +90,7 @@ namespace AscendantDao.EditorTools
             if (at == Vector2.zero) { report.Add("    no road within " + within + " m of " + name); return; }
             Shun();
             foreach (var p in new[] { at, to }) for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) shun[Cell(p.x + dx, p.y + dz)] = false;
-            var t = new Road { id = "place" + id, name = "the path to " + name, kind = "trail", width = width, grade = 0.28f, pts = Route(at, to, 0.28f, false) };
+            var t = new Road { id = "place" + id, name = "the path to " + name, kind = "trail", width = width, grade = pathGrade, pts = Route(at, to, pathGrade, false) };
             shun = null;
             t.pts = Resample(Chaikin(t.pts, 3), 2f);
             while (t.pts.Count > 2 && WaterHere(t.pts[t.pts.Count - 1].x, t.pts[t.pts.Count - 1].y)) t.pts.RemoveAt(t.pts.Count - 1);
@@ -299,7 +300,7 @@ namespace AscendantDao.EditorTools
             float ya = Hat(foot.x, foot.y), yb = Hat(head.x, head.y);
             report.Add("  the Cliff Stair: from " + ya.ToString("0") + " m to " + yb.ToString("0") + " m");
             if (yb - ya < 22f || yb - ya > 48f) { report.Add("    left out: the ground has changed"); return; }
-            PathTo("cliffStair", "the Cliff Stair", U(a - d * 5f), 500f, 2f); ya = Hat(foot.x, foot.y);
+            pathGrade = 0.25f; PathTo("cliffStair", "the Cliff Stair", U(a - d * 5f), 500f, 2f); pathGrade = 0.28f; // the way to a landmark people are sent up: no steeper than a trail ya = Hat(foot.x, foot.y);
             StairBed(a - d * 5f, d, len + 10f, 5f, len + 5f, ya, yb, 2.6f);
             StairSpan("placeStair_cliff_", "cliff", a, b, ya, yb, 3f, 1.8f, 5); Pave(a, b, 4f);
             Walked("the Cliff Stair", U(a - d * 5f), U(b + d * 6f));
@@ -478,11 +479,14 @@ namespace AscendantDao.EditorTools
             Vector2 back = -q.into, side = new Vector2(-q.into.y, q.into.x);
             System.Func<string, Vector2, float, bool> set = (what, p, yaw) => { if (!float.IsNaN(waterAt[Cell(p.x, p.y)]) || Blocked(p, 0.3f, null) || Rise(p, 1.2f) > 0.7f) return false; Stand(what, p, yaw); return true; };
             q.net = q.shore + back * 5.5f + side * 5.2f; q.fish = q.shore + back * 5.5f - side * 5.2f; q.baskets = q.shore + back * 2.6f + side * 2.8f;
-            if (!set("netRack", q.net, YawOfDir(back))) q.net = Vector2.zero;
-            if (!set("fishRack", q.fish, YawOfDir(back))) q.fish = Vector2.zero;
-            if (!set("goodsBaskets", q.baskets, Rand(rnd, 0, 360))) q.baskets = Vector2.zero;
-            set("barrels", q.shore + back * 3f - side * 3f, Rand(rnd, 0, 360));
-            set("postLanternRed", q.shore + back * 1.2f - side * 2.2f, ArmYaw(side));
+            // Each thing where it is wanted, or the nearest of a few places beside it that are free; the report says what found room.
+            System.Func<string, float, Vector2[], Vector2> first = (what, yaw, at) => { foreach (var p in at) if (set(what, p, yaw)) return p; return Vector2.zero; };
+            var has = new List<string>();
+            q.net = first("netRack", YawOfDir(back), new[] { q.net, q.shore + back * 7.5f + side * 4.2f, q.shore + back * 4f + side * 7.6f, q.shore + back * 8.5f + side * 7f }); if (q.net != Vector2.zero) has.Add("a net rack");
+            q.fish = first("fishRack", YawOfDir(back), new[] { q.fish, q.shore + back * 7.5f - side * 4.2f, q.shore + back * 4f - side * 7.6f, q.shore + back * 8.5f - side * 7f, q.shore + back * 9.5f + side * 1f }); if (q.fish != Vector2.zero) has.Add("a fish rack");
+            q.baskets = first("goodsBaskets", Rand(rnd, 0, 360), new[] { q.baskets, q.shore + back * 3.4f + side * 1.6f }); if (q.baskets != Vector2.zero) has.Add("baskets");
+            if (first("barrels", Rand(rnd, 0, 360), new[] { q.shore + back * 3f - side * 3f, q.shore + back * 4.2f - side * 1.8f }) != Vector2.zero) has.Add("barrels");
+            if (first("postLanternRed", ArmYaw(side), new[] { q.shore + back * 1.2f - side * 2.2f, q.shore + back * 1.2f + side * 2.2f }) != Vector2.zero) has.Add("a lantern");
             int reeds = 0;
             foreach (int s in new[] { 1, -1 })
                 for (float a = 4.5f; a <= 20f; a += Rand(rnd, 1.1f, 2.1f))
@@ -491,7 +495,7 @@ namespace AscendantDao.EditorTools
                     var e = p + q.into * (t + Rand(rnd, 0.2f, 1.3f)); if (boatAt.Exists(b => Vector2.Distance(b.Key, e) < 3.5f)) continue;
                     AddPlant("nature/reedClump", e, Rand(rnd, 1.1f, 1.7f), rnd); reeds++;
                 }
-            report.Add("  the landing by the east gate: a net rack, a fish rack, baskets, barrels, a lantern, " + reeds + " reeds at its edge");
+            report.Add("  the landing by the east gate: " + (has.Count > 0 ? string.Join(", ", has.ToArray()) + ", " : "") + reeds + " reeds at its edge");
         }
 
         /// <summary>Who has a reason to be at the landing: two at the racks, one on the planks looking at the water, one at the baskets, one washing at the edge.</summary>
@@ -505,6 +509,7 @@ namespace AscendantDao.EditorTools
                 if (q.fish != Vector2.zero) AddPerson("fisherman", Crowd.Act.Keep, rnd, YawOfDir(-back), Rand(rnd, 7f, 9f), Rand(rnd, 15f, 18f), false, OnGround(q.fish + back * 1.1f));
                 if (q.baskets != Vector2.zero) AddPerson("porter", Crowd.Act.Lift, rnd, YawOfDir(-side), Rand(rnd, 7f, 9f), Rand(rnd, 14f, 17f), false, OnGround(q.baskets + side * 1.2f));
                 var tip = q.shore + q.into * 9.5f; AddPerson("fisherman", Crowd.Act.Wait, rnd, YawOfDir(q.into), Rand(rnd, 5f, 6.5f), Rand(rnd, 18f, 20f), false, new Vector3(tip.x, q.y + 0.18f, tip.y));
+                leaving[folk.Count - 1] = new[] { new Vector3(q.shore.x + q.into.x * 1.5f, q.y + 0.18f, q.shore.y + q.into.y * 1.5f), OnGround(q.shore + back * 2.5f) }; // back along the planks to the bank: there is no open ground out over the water to set off from
                 var w = q.shore - side * 5.5f + back * 3f; float t = 0; while (t < 10f && float.IsNaN(waterAt[Cell(w.x + q.into.x * t, w.y + q.into.y * t)])) t += 0.3f;
                 if (t < 10f) { var p = w + q.into * (t - 0.7f); AddPerson("washerwoman", Crowd.Act.Crouch, rnd, YawOfDir(q.into), Rand(rnd, 6f, 8f), Rand(rnd, 11f, 15f), false, OnGround(p)); }
             }
@@ -539,10 +544,18 @@ namespace AscendantDao.EditorTools
                         set("waterVat", 2.4f, 3.4f, face); set("beehives", 6.8f, 5.2f, face);
                         Grow("trees/plumBlossom", at(-6.4f, 5.2f), 5.2f, rnd); for (int i = 0; i < 9; i++) { var q = at(Rand(rnd, -7f, 7f), Rand(rnd, -8.5f, -5f)); if (!Blocked(q, 0.8f)) Grow("trees/bamboo", q, Rand(rnd, 5.5f, 8.5f), rnd); }
                         break;
-                    case "hermitCave": set("stoneTable", 4.6f, 7.4f, face); Grow("trees/plumBlossom", at(-6.4f, 6.8f), 5f, rnd); Grow("trees/huangshanPine", at(7.8f, 5f), 7f, rnd); break;
+                    case "hermitCave": set("stoneTable", 4.6f, 7.4f, face); Grow("trees/plumBlossom", at(-6.4f, 6.8f), 5f, rnd); Grow("trees/huangshanPine", at(7.8f, 5f), 7f, rnd);
+                        // A concealed cave: a stand of bamboo across its front and down both flanks, open only where the footpath comes in, so the mouth is not seen until one is nearly at it.
+                        { int grown = 0; System.Action<float, float> cane = (a, b) => { var q = at(a + Rand(rnd, -0.5f, 0.5f), b + Rand(rnd, -0.5f, 0.5f)); if (float.IsNaN(waterAt[Cell(q.x, q.y)]) && roadAt[Cell(q.x, q.y)] < 0.05f && !Blocked(q, 0.8f)) { Grow("trees/bamboo", q, Rand(rnd, 6f, 9f), rnd); grown++; } };
+                          for (float a = -12f; a <= 12f; a += 1.5f) { cane(a, 11f); cane(a + 0.7f, 13.2f); }
+                          foreach (int s in new[] { -1, 1 }) for (float b = 3f; b <= 10f; b += 1.6f) cane(s * 11.5f, b);
+                          report.Add("  the Hermit's Empty Cave: " + grown + " bamboo screening its mouth"); }
+                        break;
                     case "springCave": set("stoneLantern", -2.9f, 6.6f, face); set("stoneBench", 3.4f, 7.2f, YawAlong(side)); break;
                     case "den": Grow("trees/deadTree", at(-6.8f, 6f), 6f, rnd); Grow("trees/deadTree", at(7.6f, 3.6f), 4.6f, rnd);
-                        set("secretBones", 3.4f, 9.5f, face + 70f); set("secretBones", -3f, 14.5f, face - 40f); set("secretBones", 5.6f, 17f, face + 160f); break; // what it dragged home, along the way in
+                        set("secretBones", 3.4f, 9.5f, face + 70f); set("secretBones", -3f, 14.5f, face - 40f); set("secretBones", 5.6f, 17f, face + 160f);
+                        Grow("trees/deadTree", at(-11f, 11f), 5.2f, rnd); Grow("trees/deadTree", at(11f, 10f), 5.6f, rnd); Grow("trees/deadTree", at(-8.5f, 18f), 4.2f, rnd); // a dead wood round it, not a lawn
+                        set("campTentB", -6.5f, 21f, face + 25f); set("crates", -4f, 19f, face + 60f); set("secretBones", -5f, 23f, face + 10f); break; // what it dragged home, along the way in
                     case "sealedDoor": Grow("trees/huangshanPine", at(-7.8f, 5.4f), 8.5f, rnd); Grow("trees/deadTree", at(7.4f, 6.6f), 6f, rnd); break;
                     case "lakePavilion": Grow("trees/huangshanPine", at(6.4f, -5f), 8f, rnd); Grow("trees/plumBlossom", at(-6.6f, -2.5f), 4.8f, rnd); set("stoneLantern", 2.2f, 5.2f, face); set("stoneLantern", -2.2f, 5.2f, face); break;
                     case "cloudSteps": set("stoneLantern", 2.6f, 3f, face); set("stoneLantern", -2.6f, 3f, face); break;
@@ -555,6 +568,15 @@ namespace AscendantDao.EditorTools
                     default: DressPlanned(p, side, rnd); break;
                 }
             }
+            // A light at each end of every country road's bridge, so the way can be followed at night.
+            int lit = 0;
+            foreach (var b in bridgeLog)
+            {
+                var r = RoadBy(b.road); if (r == null || r.kind == "trail" || b.road.StartsWith("place")) continue;
+                var d = (b.b - b.a).normalized; var sd = new Vector2(-d.y, d.x);
+                foreach (int e in new[] { -1, 1 }) { var end = e < 0 ? b.a - d * 2.5f : b.b + d * 2.5f; if (InCity(end)) continue; var q = end + sd * e * (b.width * 0.5f + 1.3f); if (float.IsNaN(waterAt[Cell(q.x, q.y)]) && !Blocked(q, 0.4f) && Rise(q, 1.2f) < 0.9f) { Stand("postLanternRed", q, ArmYaw(-sd * e)); lit++; } }
+            }
+            if (lit > 0) report.Add("  lanterns at the ends of the roads' bridges: " + lit);
             // Caravans that have stopped for the night short of the bridge, and by the desert road.
             var halts = land.plan["caravans"]; if (halts != null) foreach (var id in halts.Items) { var r = RoadBy(id.AsString()); if (r != null) Camp(new Village { id = "merchant", kind = "merchant", c = r.pts[Mathf.RoundToInt(r.pts.Count * 0.55f)], rad = 45f }, rnd); }
         }
