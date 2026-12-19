@@ -796,7 +796,7 @@ function SensePanel() {
       <span className="faint text-xs detail-2">
         Your margin is your Sense less what a cultivator of the foe&rsquo;s realm has from realm alone; only the soul builds it. At {MARGIN_SEE_BLOW} you see a boss&rsquo;s blow coming, and it takes 10% less; at {MARGIN_SEE_DOOR} you see behind both doors of a secret realm&rsquo;s fork.
       </span>
-      <span className="faint text-xs detail-2">Sense grows with your realm and with the soul, a stage at a time. It is no longer bought with spirit stones; what you trained that way is kept.</span>
+      <span className="faint text-xs detail-2">Sense grows with your realm and with the soul, a stage at a time. Sense you once bought with spirit stones is kept.</span>
     </section>
   );
 }

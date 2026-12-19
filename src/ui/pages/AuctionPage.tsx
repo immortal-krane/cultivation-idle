@@ -52,7 +52,7 @@ export function AuctionHall() {
       {away && (
         <section className="panel col mb-4" style={{ borderColor: 'var(--gold)' }}>
           <h3>You are not in the hall</h3>
-          <span className="muted">{away} The board below is what the criers are calling — you can read it from here, and nothing more.</span>
+          <span className="muted">{away} The board below is what the criers are calling. You can read it from here, but bid only in the hall.</span>
         </section>
       )}
       <div className="two-col mb-4">

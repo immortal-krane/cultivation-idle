@@ -51,3 +51,28 @@ The most important changes, page by page. Before → after.
   costs Dao Heart ...; the breakthrough still goes ahead."
 - Overview: "3 of today's tasks are done: claim them, or they are paid as the day turns" → "3 of today's
   tasks are done: claim now, or the reward comes as the day turns".
+
+## First-time tour and new-page popups
+
+- Detail choice: "You can have all of them, some of them, or almost none, and you can change your mind
+  at any time under Settings. Nothing is locked away either way." → "Show all of them, some of them, or
+  almost none. You can change this at any time in Settings."
+- Tour, goal line: "This line always says the one thing to do next ... If you are ever unsure what to
+  do, look here, and press it to go there." → "This line shows the next thing to do and about how long
+  it will take. Press it to go there."
+- Tour, sidebar: "There is not much here yet, and that is on purpose. There are thirty-five places ...
+  If you would rather read ahead, the Guide explains it all." → "There are thirty-five places in this
+  game. Each appears when you have earned it ... To read ahead, open the Guide."
+- Gu popup said they "die if you forget them" and, one line later, "unfed, they go dormant". They go
+  dormant (engine `gu.ts`); now it says so once.
+- Dao popup: "Contemplating a principle rather than practising a skill." → "Contemplating the
+  principles under the world."
+
+## Em dashes and "not X" lines found by a sweep of `src/ui`
+
+- Auction away: "you can read it from here, and nothing more" → "You can read it from here, but bid
+  only in the hall."
+- Teahouse: "Cultivation, not combat — and it takes the same slot a meal does" → "Tea helps
+  cultivation, and takes the same slot as a meal".
+- Soul page: "It is no longer bought with spirit stones; what you trained that way is kept." → "Sense
+  you once bought with spirit stones is kept."
