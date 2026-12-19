@@ -326,20 +326,27 @@ const RULES: { when: ArtRuleKind; name: string; unit?: string; start?: number }[
  */
 function ArtRulePicker({ techniqueId }: { techniqueId: string }) {
   const game = useGame();
-  const rule = game.state.player.artRules?.[techniqueId] ?? { when: 'always' as const };
+  const t = TECHNIQUES[techniqueId];
+  // A heal with no rule of its own waits until you are hurt (combat.ts, techniqueReady). The picker
+  // says so, so that "Whenever it is ready" is a choice that can be made (a player, 2026-12-16).
+  const healsOnly = !!t && ((!!t.healPctMaxHp && !t.damageMult) || t.beastArt === 'mend');
+  const own = game.state.player.artRules?.[techniqueId];
+  const rule = own ?? { when: 'always' as const };
   const def = RULES.find((r) => r.when === rule.when) ?? RULES[0];
-  const name = TECHNIQUES[techniqueId]?.name ?? 'this art';
+  const name = t?.name ?? 'this art';
   return (
     <div className="row wrap text-sm" style={{ gap: 6 }}>
       <span className="muted">Cast</span>
       <select
         aria-label={`When to cast ${name}`}
-        value={rule.when}
+        value={healsOnly && !own ? 'hurt' : rule.when}
         onChange={(e) => {
-          const next = RULES.find((r) => r.when === e.target.value)!;
+          const next = RULES.find((r) => r.when === e.target.value);
+          if (!next) return;
           game.setArtRule(techniqueId, { when: next.when, ...(next.start !== undefined ? { value: next.start } : {}) });
         }}
       >
+        {healsOnly && !own && <option value="hurt">When you are hurt (below 60% vitality)</option>}
         {RULES.map((r) => (
           <option key={r.when} value={r.when}>
             {r.name}
@@ -481,7 +488,7 @@ function LoadoutPanel() {
         <Ledger label="Qi" income={econ.qiIncomePerMin} demand={econ.qiDemandPerMin} />
         <div className={`faint text-xs${over ? '' : ' detail-2'}`}>
           {over
-            ? 'The belt wants more than the path brings in, so whatever sits lowest will go hungry. That can be the right trade: a cheap opener firing constantly may beat a finisher that never lands. But it should be a choice.'
+            ? 'The belt spends more than the path brings in, so the arts lowest on it will go hungry. That can be worth it: a cheap opener firing often may beat a finisher that never lands.'
             : 'The path earns more than the belt spends, so every slot can pay its way.'}
         </div>
       </div>

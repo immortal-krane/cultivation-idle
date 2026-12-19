@@ -172,6 +172,7 @@ import {
   meetInPerson as meetCompanionInPerson,
   proposeVow as swearVow,
   setDualCultivation,
+  setDistance,
   spendTime,
   tickCompanions,
 } from './systems/companions';
@@ -289,6 +290,7 @@ import {
   tickSect,
   type TournamentReport,
   awaitingAcceptance as missionAwaitsAcceptance,
+  missionLocked,
   missionProgress as missionDone,
 } from './systems/sect';
 import { announceRealms, checkRealmClosing, chooseFloor, enterSecretRealm, enterWithSeal, realmFightBlocker } from './systems/secretRealm';
@@ -1991,7 +1993,7 @@ export class Game implements GameContext {
   missionJob(uid: number): { kind: 'fight'; regionId: string; monsterId: string; qty: number } | { kind: 'craft'; actionId: string; qty: number; make: number } | { kind: 'dungeon'; dungeonId: string; qty: number } | null {
     const s = this.state;
     const m = s.sect.missions.find((x) => x.uid === uid);
-    if (!m || missionAwaitsAcceptance(m)) return null;
+    if (!m || missionAwaitsAcceptance(m) || missionLocked(s, m)) return null;
     const left = m.qty - missionDone(s, m).value;
     if (left <= 0) return null;
     if (m.type === 'hunt') {
@@ -2975,6 +2977,11 @@ export class Game implements GameContext {
     dissolveCompanionBond(this, 'You dissolve the vow of your own will.');
     this.commit();
     this.save();
+  }
+
+  setDistance(id: string, on: boolean): void {
+    setDistance(this, id, on);
+    this.commit();
   }
 
   setDualCultivation(on: boolean): void {
@@ -5210,7 +5217,11 @@ export class Game implements GameContext {
   setArtRule(techniqueId: string, rule: ArtRule): void {
     if (!TECHNIQUES[techniqueId]) return;
     const rules = (this.state.player.artRules ??= {});
-    if (rule.when === 'always') delete rules[techniqueId];
+    const t = TECHNIQUES[techniqueId];
+    const healsOnly = (!!t.healPctMaxHp && !t.damageMult) || t.beastArt === 'mend';
+    // A heal otherwise waits until you are hurt (combat.ts, techniqueReady); choosing "whenever ready" must stick for it.
+    if (rule.when === 'always' && healsOnly) rules[techniqueId] = { when: 'always' };
+    else if (rule.when === 'always') delete rules[techniqueId];
     else rules[techniqueId] = { when: rule.when, ...(rule.value !== undefined ? { value: Math.max(0, Math.min(rule.when === 'stacks' ? 999 : 100, Math.round(rule.value))) } : {}) };
     this.commit();
   }

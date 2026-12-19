@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ITEMS } from '../data/items';
 import { actionsForSkill } from '../data/skills';
-import { byUnlockLevel, recipeKind, recipeKinds, recipeMatches } from './recipeFind';
+import { FISH_BY_ID } from '../data/fishing';
+import { byUnlockLevel, inKind, recipeKind, recipeKinds, recipeMatches } from './recipeFind';
 import type { SkillActionDef } from '../data/types';
 
 describe('finding a recipe (XjoeCZ)', () => {
@@ -22,6 +23,18 @@ describe('finding a recipe (XjoeCZ)', () => {
       expect(kinds, skill).not.toContain('Other');
     }
     expect(recipeKinds(actionsForSkill('alchemy'))).toEqual(expect.arrayContaining(['For cultivation', 'For healing', 'For breakthroughs and storms']));
+  });
+
+  it('gives Spirit Cuisine a Fish tab of the dishes that take a fish', () => {
+    const cuisine = actionsForSkill('cuisine');
+    const fishy = cuisine.filter((a) => inKind(a, 'Fish'));
+    expect(fishy.length).toBeGreaterThan(0);
+    expect(fishy.length).toBeLessThan(cuisine.length);
+    expect(recipeKinds(cuisine)).toContain('Fish');
+    for (const a of fishy) expect(a.inputs.some((i) => FISH_BY_ID[i.itemId])).toBe(true);
+    for (const a of cuisine.filter((x) => !fishy.includes(x))) expect(a.inputs.some((i) => FISH_BY_ID[i.itemId])).toBe(false);
+    // A profession with no fish dish gets no Fish tab.
+    expect(recipeKinds(actionsForSkill('forging'))).not.toContain('Fish');
   });
 
   it('offers no kinds where everything is one kind', () => {

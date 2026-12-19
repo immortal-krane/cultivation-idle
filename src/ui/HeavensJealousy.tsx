@@ -93,7 +93,7 @@ export function HeavensFetters() {
       <span className="faint text-sm">
         Strike them apart one at a time: each fetter you keep gives {gain} for the rest of this life. Every strike draws heaven’s notice; at {HEAT_MAX}{' '}
         its hand closes, every fetter binds you again, and you are shaken. Hiding cools it by {HIDE_COOL}, but the fetters left tighten (each strike after
-        draws {TIGHT_HEAT} more). Stand unfettered whenever you like. You need not touch them at all.
+        draws {TIGHT_HEAT} more). Stand unfettered whenever you like. All of this is optional.
       </span>
       <div className="row wrap fetter-row" aria-label={`${f.broken} of ${FETTER_COUNT} fetters broken`}>
         {Array.from({ length: FETTER_COUNT }, (_, i) => (

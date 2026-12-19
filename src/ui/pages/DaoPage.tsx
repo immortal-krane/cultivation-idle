@@ -70,7 +70,7 @@ export function DaoPage() {
 
   return (
     <div>
-      <PageHeader icon={<PageGlyph name="dao" size={32} />} title="Dao Comprehension" subtitle="Comprehend the laws of heaven and earth. Every level is a wall, some give way, others must be broken." />
+      <PageHeader icon={<PageGlyph name="dao" size={32} />} title="Dao Comprehension" subtitle="Comprehend the laws of heaven and earth. Each level is a wall: some give way, others must be broken." />
 
       {/* Past Dao Ancestor: the throne, suppression and the Supreme Dao (systems/beyond.ts). */}
       <BeyondDaos />
@@ -300,7 +300,7 @@ function DaoPerLevel({ id }: { id: DaoId }) {
           (now {dao.perLevel.map((m) => describeModifier(m.key, Math.round(m.value * power * 100) / 100)).join(', ')})
         </span>
       )}
-      <div className="faint text-xs">Every 10% comprehended pays a tenth of a level straight away, so the climb is never a flat wait.</div>
+      <div className="faint text-xs">Each 10% comprehended pays a tenth of a level straight away.</div>
     </div>
   );
 }

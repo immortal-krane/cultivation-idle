@@ -5,7 +5,7 @@ import { keepOrder } from './imprintCraft';
 
 import { MONSTERS } from '../../data/combat';
 import type { SkillId } from '../../data/types';
-import type { GameContext, GameState, TreasureInstance } from '../state';
+import { addStat, type GameContext, type GameState, type TreasureInstance } from '../state';
 import { impActiveOf, marksOf, owns, prefsNow, prefsOf } from './imprints';
 import type { RootGrade } from '../../data/types';
 import { MAX_DISCIPLES } from '../../data/lineage';
@@ -81,6 +81,8 @@ function disciplesReturn(g: GameContext): void {
   const roster = s.legacy.marks?.roster;
   if (!roster?.length || s.player.realm < DISCIPLES_RETURN_REALM || !owns(s, 'discipleRemembers')) return;
   const realm = Math.min(DISCIPLES_RETURN_REALM, s.player.realm);
+  // "What They Left Behind": a disciple who came back counts (also for those who returned before it did).
+  if (!(s.stats.disciplesVisited > 0) && roster.some((d) => d.returned)) addStat(s, 'disciplesVisited');
   for (const d of roster) {
     if (d.returned) continue;
     if (d.origin === 'abode') {
@@ -92,6 +94,7 @@ function disciplesReturn(g: GameContext): void {
       });
     } else if (!rejoinSect(g, { name: d.name, gender: d.gender, grade: d.grade, trait: d.trait, realm, lives: d.lives.length })) continue;
     d.returned = true;
+    addStat(s, 'disciplesVisited');
     g.log(`🧑‍🤝‍🧑 ${d.name} finds you again, as they did in ${d.lives.length === 1 ? 'a life before' : `${d.lives.length} lives before`}.`, 'success');
     g.invalidate();
   }
@@ -134,9 +137,10 @@ function giveKeptTreasure(g: GameContext): void {
 
 // ── The Heirloom Chest ──────────────────────────────────────────────────────────────────────────
 
-const baseOf = (id: string | null) => (id && ITEMS[id] ? (ITEMS[id].baseId ?? id) : undefined);
+/** The piece as worn: a forged or merged piece keeps its id, and so its forged stat, trait and merges. */
+const baseOf = (id: string | null) => (id && ITEMS[id] ? id : undefined);
 
-/** The robe and the treasure-slot gear worn at the wheel go into the chest, as their base pieces. */
+/** The robe and the treasure-slot gear worn at the wheel go into the chest, forge bonus and all. */
 function fillChest(old: GameState, next: GameState): void {
   if (!owns(old, 'heirloomChest')) return;
   const robe = baseOf(old.equipment.robe);

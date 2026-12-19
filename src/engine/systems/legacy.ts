@@ -8,7 +8,7 @@ import { longevityScale } from '../../data/lifespan';
 import { ITEMS } from '../../data/items';
 import { keepRacesFound } from './races';
 import { birthLuckCap, disciplineModifiers, holds } from './disciplines';
-import { SEASON_BARRED_PERKS, SEASON_CLOSED_CARRY, SEASON_REBIRTH_REALM } from '../../data/rankedStart';
+import { SEASON_BARRED_PERKS, SEASON_CLOSED_CARRY, SEASON_CLOSED_PERKS, SEASON_REBIRTH_REALM } from '../../data/rankedStart';
 import { STORY_BEAT_BY_ID } from '../../data/story';
 import { roadLegacy } from './bodyRoad';
 import { soulImprints } from '../../data/soul';
@@ -666,6 +666,7 @@ export function perkBuyCheck(state: GameState, id: string): { ok: boolean; reaso
   if (rank >= perk.maxRank) return { ok: false, reason: 'Mastered', cost: null };
   if (state.legacy.seasonal && SEASON_BARRED_PERKS.includes(id)) return { ok: false, reason: 'Closed in a season: every season cultivator is born with the same fate', cost: null };
   if (state.legacy.seasonal && (SEASON_CLOSED_CARRY as string[]).includes(id)) return { ok: false, reason: 'Closed in a season: what it carries is chosen in ways the season cannot check', cost: null };
+  if (state.legacy.seasonal && SEASON_CLOSED_PERKS.includes(id)) return { ok: false, reason: 'Not in a season', cost: null };
   // The imprint tree: a node grows from one nearer the soul, which must have a rank first. A rank
   // already held stands, so a perk bought before the tree existed can still be raised.
   const node = TREE_BY_PERK[id];

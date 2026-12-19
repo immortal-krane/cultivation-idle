@@ -70,6 +70,7 @@ import {
   eliteCandidates,
   GATE_ROOTS,
   submittedTribute,
+  monthlySectStones,
   SUBMITTED_SHARE,
   type PeaceTerm,
 } from '../../engine/systems/ownSect';
@@ -307,6 +308,7 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
 
         <section className="panel col">
           <h3>Tribute</h3>
+          <MonthlyStones />
           {hasPending ? (
             <>
               {sect.pending.stones > 0 && (
@@ -1289,5 +1291,19 @@ function SendSeveral() {
         )}
       </div>
     </details>
+  );
+}
+
+/** One plain line: what the sect brings in each month, with the parts on hover and below it. */
+function MonthlyStones() {
+  const s = useGame().state;
+  const { total, parts } = monthlySectStones(s);
+  if (total <= 0) return <span className="muted text-sm">Raise a Treasure Vault, or take a sect's submission, and it earns spirit stones each month.</span>;
+  const detail = parts.map((p) => `${p.label}: ${fmt(p.stones)}`).join(', ');
+  return (
+    <div className="col" title={detail}>
+      <strong>About {fmt(total)} spirit stones a month</strong>
+      <span className="muted text-xs">{detail}. Raids and peace terms are extra.</span>
+    </div>
   );
 }

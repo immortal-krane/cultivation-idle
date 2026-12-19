@@ -330,6 +330,18 @@ describe('the passive fortune and life perks', () => {
     expect(s.lineage.disciples.map((d) => [d.name, d.realm])).toEqual([['Lin Yue', 4]]);
     tickPassives(g);
     expect(s.lineage.disciples).toHaveLength(1);
+    expect(s.stats.disciplesVisited).toBe(1);
+  });
+
+  it('A returned disciple counts for What They Left Behind, also for saves made before it did', () => {
+    const g = newSimGame(3);
+    const s = g.state;
+    engrave(g, 'discipleRemembers');
+    marksOf(s).roster = [{ uid: 9, origin: 'abode', name: 'Lin Yue', gender: 'female', grade: 'earth', lives: [1], returned: true }];
+    s.player.realm = 4;
+    expect(s.stats.disciplesVisited ?? 0).toBe(0);
+    tickPassives(g);
+    expect(s.stats.disciplesVisited).toBe(1);
   });
 
   it('Name on the Gate offers back the sect you died leading, with no founding fee', () => {

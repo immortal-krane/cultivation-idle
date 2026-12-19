@@ -20,6 +20,7 @@ import { DropMarks } from '../DropMarks';
 import { MARKS } from '../../data/moments';
 import { marksOn, surgeOf } from '../../engine/systems/moments';
 import { gradeMult, gradeNameOf, ITEM_LIST, ITEMS } from '../../data/items';
+import { monsterMatches } from '../listSearch';
 import { compareItems, itemName } from '../../data/itemNames';
 import { alreadyKnows, itemCount } from '../../engine/systems/inventory';
 import { MANUALS } from '../../data/manuals';
@@ -280,13 +281,13 @@ function FoeSearch({ regions, perJob, setPerJob, keepHeal, setKeepHeal }: { regi
   const [query, setQuery] = useState('');
   const [shown, setShown] = useState(FOE_HITS_PAGE);
   const q = query.trim().toLowerCase();
-  const hits = q ? regions.flatMap((r) => r.monsters.filter((id) => MONSTERS[id].name.toLowerCase().includes(q)).map((id) => ({ regionId: r.id, regionName: r.name, id }))) : [];
+  const hits = q ? regions.flatMap((r) => r.monsters.filter((id) => monsterMatches(MONSTERS[id], q)).map((id) => ({ regionId: r.id, regionName: r.name, id }))) : [];
   return (
     <div className="col mb-3" style={{ gap: 8 }}>
       <div className="row wrap" style={{ gap: 12, alignItems: 'center' }}>
         <label className="row text-sm" style={{ gap: 6 }}>
           <span className="muted">Find a beast</span>
-          <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setShown(FOE_HITS_PAGE); }} />
+          <input type="search" placeholder="by name or drop" value={query} onChange={(e) => { setQuery(e.target.value); setShown(FOE_HITS_PAGE); }} />
         </label>
         {/* What the + on each card queues: set once, so it folds (quieter panels, roadmap stage 34). */}
         <details className="queue-options">

@@ -46,7 +46,7 @@ import { useGo } from '../go';
 import { useFocusRequest } from '../focus';
 import { ItemName, UpgradeTag } from '../ItemTip';
 import { CRAFT_JOB_MAX, MASTERED_COMPREHENSION } from '../../data/crafting';
-import { byUnlockLevel, recipeKind, recipeKinds, recipeMatches } from '../recipeFind';
+import { byUnlockLevel, inKind, recipeKinds, recipeMatches } from '../recipeFind';
 import { CraftingSetup, FarmPanel, FormationSlots, GatherSetup, QualityPreview } from './ArtisanPanels';
 import { BeastPanel, DivinationPanel, PuppetPanel } from './M6Panels';
 import { EnchantingPanel } from '../EnchantingPanel';
@@ -361,7 +361,7 @@ function RecipeList({ skill, level }: { skill: SkillId; level: number }) {
         all.filter(
           (a) =>
             recipeMatches(a, query) &&
-            (kind === null || recipeKind(a) === kind) &&
+            (kind === null || inKind(a, kind)) &&
             (!ready || canPerform(s, a).ok) &&
             (!oneShort || isOneShort(a)) &&
             (!forGoal || makesWanted(a)),

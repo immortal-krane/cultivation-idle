@@ -1,4 +1,6 @@
 import { raceOf } from '../../data/races';
+import { DAY_REAL_SEC } from '../../data/time';
+import { JEALOUS_COOLDOWN_DAYS } from '../../data/natures';
 import { abilityValue } from './daoAbilities';
 import { geniusEdge } from '../../data/cast';
 import { PATHS } from '../../data/combat';
@@ -383,6 +385,14 @@ export function dissolveBond(g: GameContext, reason: string): void {
   g.invalidate();
 }
 
+/** Keep your distance from someone, or stop: their gladness at your deeds stops at Close while on. */
+export function setDistance(g: GameContext, id: string, on: boolean): void {
+  const c = g.state.companions;
+  const list = (c.distant ?? []).filter((x) => x !== id);
+  if (on) list.push(id);
+  c.distant = list;
+}
+
 export function setDualCultivation(g: GameContext, on: boolean): void {
   g.state.companions.dualCultivation = on;
   g.invalidate();
@@ -505,7 +515,13 @@ export function eligibleCompanions(
     const partner = partnerDef(state);
     if (!partner) return [];
     if (cond.breakthrough && !partnerCanBreakThrough(state)) return [];
-    if (cond.jealousy && !COMPANIONS.some((d) => d.id !== partner.id && affinity(state, d.id) >= 60)) return [];
+    if (cond.jealousy) {
+      if (!COMPANIONS.some((d) => d.id !== partner.id && affinity(state, d.id) >= 60)) return [];
+      // Nothing to be jealous of once the heart is wholly won or the bond is at its top, and not again soon after one.
+      if (bondLevel(state) >= MAX_BOND_LEVEL || state.natures?.wholly.includes(partner.id)) return [];
+      const day = Math.floor(state.time.worldSec / DAY_REAL_SEC);
+      if (c.jealousDay !== undefined && day - c.jealousDay < JEALOUS_COOLDOWN_DAYS) return [];
+    }
     if (cond.betrayal) {
       const karma = state.player.karma;
       const clash = (partner.alignment === 'demonic' && karma >= VOW_KARMA_CLASH) || (partner.alignment === 'righteous' && karma <= -VOW_KARMA_CLASH);

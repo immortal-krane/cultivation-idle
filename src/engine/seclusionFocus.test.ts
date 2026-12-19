@@ -53,6 +53,19 @@ describe('every seclusion focus does its work', () => {
     expect(soulTotal(g)).toBeGreaterThan(1e9);
   });
 
+  it('soul: a front soul filling its peak behind the door goes on to the next realm and keeps gathering', () => {
+    const g = game();
+    g.state.player.realm = 8;
+    g.state.soul.rank = 1;
+    g.state.soul.stage = 0;
+    expect(g.beginSeclusion('season', 'soul')).toBe(true);
+    g.state.soul.stage = 3;
+    g.state.soul.force = 1e12;
+    g.state.time.worldSec += DAY_REAL_SEC * 3;
+    tickSeclusion(g);
+    expect(g.state.soul.rank).toBeGreaterThan(1);
+  });
+
   it('heart: the Dao Heart settles', () => {
     const g = game();
     expect(g.beginSeclusion('short', 'heart')).toBe(true);

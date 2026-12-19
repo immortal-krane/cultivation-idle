@@ -3,7 +3,7 @@ import { MONSTERS, REGIONS, TECHNIQUE_LIST } from '../data/combat';
 import { newSimGame } from './balance/sim';
 import { serialize, upgradeRaw } from './save';
 import { playerStats } from './stats';
-import { newCombatState, ruleAllows } from './systems/combat';
+import { newCombatState, ruleAllows, techniqueReady } from './systems/combat';
 import { daoLevelsOpen } from './systems/dao';
 
 // Stage 35 of the roadmap, release 1: rules for your arts, and why a fight was lost.
@@ -13,6 +13,19 @@ const boss = Object.values(MONSTERS).find((m) => m.boss)!;
 const plain = Object.values(MONSTERS).find((m) => !m.boss)!;
 
 describe('rules for your arts', () => {
+  it('a heal set to whenever ready is cast at full vitality', () => {
+    const heal = TECHNIQUE_LIST.find((t) => t.id === 'art_white_crane')!;
+    const g = newSimGame(3);
+    const s = g.state;
+    const stats = playerStats(s, g.mods());
+    s.combat = newCombatState(plain.id);
+    s.player.hp = stats.maxHp;
+    s.player.qi = 1e9;
+    expect(techniqueReady(g, heal, stats)).toBe(false); // default: waits until hurt
+    g.setArtRule(heal.id, { when: 'always' });
+    expect(techniqueReady(g, heal, stats)).toBe(true);
+  });
+
   it('no rule, or always, is cast whenever ready', () => {
     const g = newSimGame(3);
     const stats = playerStats(g.state, g.mods());

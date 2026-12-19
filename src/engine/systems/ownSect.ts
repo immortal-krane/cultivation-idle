@@ -719,6 +719,31 @@ export function collectPending(ctx: GameContext): { stones: number; items: Recor
 }
 
 
+/**
+ * What the Treasure Vault pays in one in-game day. A third of a kill's worth of the sect's realm a
+ * level, a little more with each disciple to twenty; the old mortal sum when that is more (a young
+ * sect's vault is unchanged). A full vault with a full sect pays a fraction of what you would hunt in
+ * the same day, never the whole of it.
+ */
+export function vaultDailyStones(state: GameState): number {
+  const vault = hallLevel(state, 'treasureVault');
+  if (vault <= 0) return 0;
+  const n = state.ownSect.disciples.length;
+  const mortal = vault * 260 * (1 + n * 0.08);
+  const ofTheRealm = vault * (1 + Math.min(20, n) * 0.05) * stonesPerKill(sectRealm(state)) * 0.3;
+  return Math.round(Math.max(mortal, ofTheRealm));
+}
+
+/** The steady monthly spirit stones of your own sect, by source. Raids and peace terms are not steady. */
+export function monthlySectStones(state: GameState): { total: number; parts: { label: string; stones: number }[] } {
+  const parts: { label: string; stones: number }[] = [];
+  const vault = vaultDailyStones(state) * DAYS_PER_MONTH;
+  if (vault > 0) parts.push({ label: 'Treasure Vault', stones: vault });
+  const tribute = submittedTribute(state) * (state.ownSect.submitted ?? []).length;
+  if (tribute > 0) parts.push({ label: 'Sects under yours', stones: tribute });
+  return { total: parts.reduce((a, p) => a + p.stones, 0), parts };
+}
+
 function addPending(state: GameState, itemId: string, qty: number): void {
   if (qty <= 0) return;
   state.ownSect.pending.items[itemId] = (state.ownSect.pending.items[itemId] ?? 0) + qty;
@@ -776,15 +801,7 @@ function runDay(ctx: GameContext, now: number, day: number, today = false): void
   const realmOfSect = sectRealm(s);
   const band = sectBand(realmOfSect);
 
-  const vault = hallLevel(s, 'treasureVault');
-  if (vault > 0) {
-    // A third of a kill's worth of the sect's realm a level, a little more with each disciple to
-    // twenty; the old mortal sum when that is more (a young sect's vault is unchanged). A full vault
-    // with a full sect pays a fraction of what you would hunt in the same day, never the whole of it.
-    const mortal = vault * 260 * (1 + sect.disciples.length * 0.08);
-    const ofTheRealm = vault * (1 + Math.min(20, sect.disciples.length) * 0.05) * stonesPerKill(realmOfSect) * 0.3;
-    sect.pending.stones += Math.round(Math.max(mortal, ofTheRealm));
-  }
+  sect.pending.stones += vaultDailyStones(s);
 
   if (gathering > 0) {
     addPending(s, 'spirit_grass', Math.floor(gathering * 1.6));

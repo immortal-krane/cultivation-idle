@@ -10,6 +10,7 @@ import {
   FAVOURS_MAX,
   FAVOUR_STONES,
   GLAD_CEILING,
+  DISTANT_CEILING,
   HEART_WHOLE,
   NATURE_BY_ID,
   NOTE_KEEP,
@@ -226,7 +227,9 @@ function react(g: GameContext, id: string, pleased: boolean, deed: Deed, why: st
   const n = natures(s);
   if (COMPANION_BY_ID[id]) {
     // Gladness warms a friend toward Devoted but never into it: that is for what you do with them.
-    const warmth = Math.max(0, Math.min(PLEASED_AFFINITY, GLAD_CEILING - affinity(s, id)));
+    // Kept at a distance, gladness stops at Close; gifts and deeds you choose are not held to it.
+    const ceiling = s.companions.distant?.includes(id) ? DISTANT_CEILING : GLAD_CEILING;
+    const warmth = Math.max(0, Math.min(PLEASED_AFFINITY, ceiling - affinity(s, id)));
     if (!pleased) changeAffinity(g, id, -OFFENDED_AFFINITY, false);
     else if (warmth > 0) changeAffinity(g, id, warmth, false);
     // Minding a deed never sours a bond below nothing: that is for a life-and-death duel to do.

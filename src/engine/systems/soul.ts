@@ -253,7 +253,7 @@ export function frontBlocker(state: GameState): string | null {
 }
 
 /** A front realm's peak goes on by itself once the qi realm allows (Awakened Soul forms at the Nascent Soul). */
-function advanceFront(g: GameContext): void {
+export function advanceFront(g: GameContext): void {
   const s = g.state.soul;
   while (s.rank > 0 && s.rank < AWAKENED_RANK && atPeak(g.state) && !frontBlocker(g.state)) reachRank(g, s.rank + 1);
 }

@@ -83,6 +83,9 @@ const migrations: Record<number, Migration> = {
   // 166 -> 167: a child's overseer duty, and caravans that go again (`again`, missing is no). Nothing to
   // fill in; the version moves so an older page does not take a save with a duty it does not know.
   166: (raw) => raw,
+  // 167 -> 168: "Keep my distance" per person (`companions.distant`) and the day a Jealous Heart last
+  // ended (`companions.jealousDay`). Both optional; missing reads as none.
+  167: (raw) => raw,
   // 69 -> 70: a rival left behind closes the gap at a pace, instead of at once.
   69: (raw) => {
     for (const r of Object.values((raw.rivals ?? {}) as Record<string, { chase?: number; chaseAt?: number }>)) {

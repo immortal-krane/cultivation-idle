@@ -100,7 +100,7 @@ export function RevealModal({ onGo }: { onGo: (key: string) => void }) {
       </ul>
       {rest > 0 && (
         <p className="faint text-sm">
-          And {rest} more, all of them in the sidebar now. Each one says what it is the first time you stand on it.
+          And {rest} more, all of them in the sidebar now. Each one explains itself the first time you open it.
         </p>
       )}
       <button
@@ -168,8 +168,8 @@ export function DetailChoice({ onChosen }: { onChosen: () => void }) {
   return (
     <Modal title="How much do you want to see?">
       <p className="muted">
-        This game has a great many numbers in it. You can have all of them, some of them, or almost none, and you can
-        change your mind at any time under Settings. Nothing is locked away either way.
+        This game has a great many numbers. Show all of them, some of them, or almost none. You can change this at any
+        time in Settings.
       </p>
       <div className="detail-choices">
         {DETAIL_OPTIONS.map((o) => (
@@ -212,7 +212,7 @@ const TOUR: SpotlightStep[] = [
     // Below the fold on a short laptop window: brought into view, or the card and its Skip land off screen.
     scroll: true,
     title: 'This is a game about sitting still',
-    body: 'Qi gathers whether this tab is open or not, and everything else in this world is bought with it. Press Enter meditation to begin; you do not have to watch it happen.',
+    body: 'Qi gathers even while this tab is closed, and everything else in this world is bought with it. Press Enter meditation to begin.',
     advance: 'click',
   },
   {
@@ -220,13 +220,13 @@ const TOUR: SpotlightStep[] = [
     // now filling, with a real time on it.
     target: ['[data-tour="goal"]'],
     title: 'What to aim for',
-    body: 'This line always says the one thing to do next, and about how long it will take. If you are ever unsure what to do, look here, and press it to go there.',
+    body: 'This line shows the next thing to do and about how long it will take. Press it to go there.',
     advance: 'button',
   },
   {
     target: ['[data-tour="vitals"]'],
     title: 'Your body, at a glance',
-    body: 'Health and qi. Both refill on their own, and both are spent by everything you do. If either runs out you stop rather than die.',
+    body: 'Health and qi. Both refill on their own and are spent as you act. Running out of either stops you; it never kills you.',
     advance: 'button',
   },
   {
@@ -234,12 +234,12 @@ const TOUR: SpotlightStep[] = [
     // button that opens it stands in for it.
     target: ['.sidebar', '.menu-toggle'],
     title: 'Everywhere you can go',
-    body: 'There is not much here yet, and that is on purpose. There are thirty-five places in this game, and each one appears when you have earned it, with a line saying what it is and what to do there first. If you would rather read ahead, the Guide explains it all.',
+    body: 'There are thirty-five places in this game. Each appears when you have earned it, with a line saying what it is and what to do there first. To read ahead, open the Guide.',
     advance: 'button',
   },
   {
     title: 'That is the whole tutorial',
-    body: 'The rest of the game will introduce itself as you reach it. To walk through this again, press Show me around in the Guide; to see more or fewer numbers, Settings has the detail level.',
+    body: 'The rest of the game introduces itself as you reach it. To see this again, press Show me around in the Guide. Settings has the detail level, for more or fewer numbers.',
     advance: 'button',
   },
 ];
@@ -264,7 +264,7 @@ const CHRONICLE_TOUR: SpotlightStep[] = [
     // phone's seal: whichever this screen shows (tried in order, App.tsx).
     target: ['.chronicle-line', '.app.log-column .log-panel', '.log-toggle'],
     title: 'Everything that happens is written down',
-    body: 'You just reached a new stage, and the Chronicle wrote it down. When something changes and you did not see why, the reason is in here.',
+    body: 'You reached a new stage, and the Chronicle wrote it down. When something changes and you missed why, look here.',
     advance: 'button',
   },
 ];

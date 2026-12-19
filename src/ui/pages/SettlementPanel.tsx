@@ -81,8 +81,8 @@ export function MarketVenue({ town }: { town: SettlementDef }) {
 }
 
 const BUY_AMOUNTS = [1, 10, 100];
-/** The most an amount of your own can be, at one press. */
-const BUY_MAX = 1_000_000;
+/** The most an amount of your own can be, at one press (a player hit the old million cap late on). */
+const BUY_MAX = 1_000_000_000_000;
 
 // The market's shelves in kinds, as the auction has them, and in order of price (a player asked).
 export type Order = 'cheap' | 'dear' | 'name' | 'stack';
@@ -525,10 +525,10 @@ export function TeahouseVenue() {
   return (
     <div className="col stack-3">
       <PurseBar>
-      <span className="faint text-xs">Cultivation, not combat — and it takes the same slot a meal does</span>
+      <span className="faint text-xs">Tea helps cultivation, and takes the same slot as a meal</span>
       <div className="muted text-sm detail-2">
-        A pot sits with you for as long as it lasts. You can have eaten or you can have drunk, not both, so the cup is a
-        decision about what the next hour is for.
+        A pot stays with you for as long as it lasts. You have either a meal or a tea at a time, so choose what the next
+        hour is for.
       </div>
       <CurrentMeal />
       {/* Rumours over the cups (roadmap stage 57, systems/wilds.ts). */}

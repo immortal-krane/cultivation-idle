@@ -41,6 +41,8 @@ import { actionsForSkill, SKILLS } from '../../data/skills';
 import { DAY_REAL_SEC, DAYS_PER_MONTH } from '../../data/time';
 import type { Modifier, SkillId } from '../../data/types';
 import { chance, randInt, weightedPick } from '../rng';
+import { sourcePageOf } from './skills';
+import { isUnlocked } from './tutorial';
 import { addStat, type GameContext, type GameState, type MissionState, type MissionType, earnStones } from '../state';
 import { addItem, itemCount, removeItem } from './inventory';
 import { cultivationTotal } from './cultivation';
@@ -351,7 +353,7 @@ function tryGenerate(g: GameContext, type: MissionType): Omit<MissionState, 'uid
     }
     case 'gather': {
       const gatherSkills: SkillId[] = ['herbGathering', 'mining', 'woodcutting'];
-      const pool = gatherSkills.flatMap((sk) => actionsForSkill(sk)).filter((a) => canPerform(s, a).ok);
+      const pool = gatherSkills.flatMap((sk) => actionsForSkill(sk)).filter((a) => canPerform(s, a).ok && isUnlocked(s, `skill:${a.skill}`));
       if (!pool.length) return null;
       const a = pool[randInt(s.rng, 0, pool.length - 1)];
       const itemId = a.outputs[0].itemId;
@@ -365,6 +367,8 @@ function tryGenerate(g: GameContext, type: MissionType): Omit<MissionState, 'uid
         .flatMap((sk) => actionsForSkill(sk))
         .filter((a) => SKILLS[a.skill] && a.level <= skillLevel(s, a.skill) && (a.realmReq ?? 0) <= realm)
         .filter((a) => !ITEMS[a.outputs[0].itemId]?.teaches)
+        // A profession whose page is still hidden is not asked of you.
+        .filter((a) => isUnlocked(s, `skill:${a.skill}`))
         // Nothing brewed with your own life, and nothing you have not found the recipe for.
         .filter((a) => !a.inputs.some((i) => i.itemId === ESSENCE_ITEM) && (!a.hidden || (s.legacy.hiddenFound ?? []).includes(a.id)));
       if (!pool.length) return null;
@@ -387,6 +391,17 @@ function tryGenerate(g: GameContext, type: MissionType): Omit<MissionState, 'uid
       return { type, target: d.id, qty: 1, stat, base: s.stats[stat] ?? 0, contribution: 150 * (1 + realm), stones: d.entryStones * 2 };
     }
   }
+}
+
+/**
+ * Why a posted mission cannot be worked yet, or null. A board left from before this rule may ask for
+ * a gathering or craft whose profession page is still hidden; it stays on the board, greyed out.
+ */
+export function missionLocked(state: GameState, m: MissionState): string | null {
+  if (m.type !== 'gather' && m.type !== 'deliver') return null;
+  const page = sourcePageOf(m.target)?.page;
+  if (!page || !page.startsWith('skill:') || isUnlocked(state, page)) return null;
+  return `Needs ${SKILLS[page.slice(6) as SkillId]?.name ?? 'a profession'}, which you have not opened yet.`;
 }
 
 export function generateMission(g: GameContext): MissionState {
