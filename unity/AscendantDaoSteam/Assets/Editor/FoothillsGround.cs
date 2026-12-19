@@ -613,6 +613,7 @@ namespace AscendantDao.EditorTools
                     float x = de - hwt;
                     if (x > beachW + bw) continue;
                     if (gorge) gorgeAt[k] = sheer; else if (h.fall && sheer) { if (gorgeAt == null) gorgeAt = new bool[FW * FH]; gorgeAt[k] = true; }
+                    if (h.fall) { if (fallAt == null) fallAt = new bool[FW * FH]; fallAt[k] = true; }
                     float y;
                     if (x < 0)
                     {

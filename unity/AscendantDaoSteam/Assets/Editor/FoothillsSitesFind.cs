@@ -59,10 +59,10 @@ namespace AscendantDao.EditorTools
                 float s = rule.score(p, k); if (s > 0f && Apart(p, room, kind)) got.Add(new KeyValuePair<float, Vector2>(s + Hash01(p, 91) * 0.15f, p));
             }
             got.Sort((a, b) => b.Key.CompareTo(a.Key));
-            var tried = new List<Vector2>();
+            var tried = new List<Vector2>(); string whyNot = "";
             for (int pass = 0; pass < 3; pass++) // an easy way to any of them first, then a stiffer one, then whichever lie nearest a road
             {
-                steepest = pass == 0 ? 0.56f : 0.62f; tried.Clear();
+                steepest = pass == 0 ? 0.56f : 0.62f; tried.Clear(); whyNot = "";
                 if (pass == 2) got.Sort((a, b) => fromRoad[Cell(a.Value.x, a.Value.y)].CompareTo(fromRoad[Cell(b.Value.x, b.Value.y)]));
                 foreach (var g in got)
                 {
@@ -71,13 +71,13 @@ namespace AscendantDao.EditorTools
                     if (kind == "land" && feet.Exists(f => f.cat != "lot" && InFoot(f, g.Value, room + 1.5f))) continue; // a plot is nobody's back yard: the houses along a road outside a town's wall are not in fromBuilt
                     tried.Add(g.Value);
                     var site = new Reserved { id = id, kind = kind, name = name, look = look, room = room, at = g.Value, front = rule.front(g.Value).normalized, stand = StandOff(kind, room) };
-                    site.way = WayTo(site, rule.reach); if (site.way == null) continue;
+                    site.way = WayTo(site, rule.reach); if (site.way == null) { if (tried.Count <= 3) whyNot += " [" + (-g.Value.x).ToString("0") + " E, " + (-g.Value.y).ToString("0") + " N: " + wayWhy + "]"; continue; }
                     Keep(site); return site;
                 }
             }
             if (again == 2 && kind == "hunt") { rule.reach *= 1.7f; if (rule.within < 1000f) rule.within *= 1.5f; } // a hunting ground must be somewhere: a longer way to it, or one further off
             if (again > 0) return Reserve(rnd, kind, id, name, look, room, rule, again - 1); // an unlucky draw: what one build has, the next must have too
-            report.Add("  no room for " + name + " (" + id + "): " + got.Count + " places would do, " + tried.Count + " tried for a way there");
+            report.Add("  no room for " + name + " (" + id + "): " + got.Count + " places would do, " + tried.Count + " tried for a way there" + (whyNot.Length > 0 ? "; the first of them:" + whyNot : ""));
             return null;
         }
 
@@ -96,6 +96,7 @@ namespace AscendantDao.EditorTools
         }
 
         /// <summary>A way on foot from the nearest road or path: dry, nowhere steeper than a foot holds, round every wall and yard; or null.</summary>
+        static string wayWhy = "", holdsWhy = ""; // why the last way tried did not hold, for the report
         static List<Vector2> WayTo(Reserved s, float within)
         {
             Vector2 stand = s.at + s.Near * s.stand, to = stand + s.Near * 3f; // not through the thing itself
@@ -106,13 +107,13 @@ namespace AscendantDao.EditorTools
                     var p = r.pts[i]; float d = Vector2.Distance(p, to); if (d >= best || InCity(p) || fromWater[Cell(p.x, p.y)] < 8f) continue; // not from a bridge's end
                     d += WetLine(p, to) * 6f; if (d < best && !feet.Exists(f => f.cat != "wall" && f.cat != "lot" && InFoot(f, p, 1f))) { best = d; from = p; } // nor from under a roof: a lane that runs up to a workshop ends inside it
                 }
-            if (from == Vector2.zero && afoot == null) return null;
+            if (from == Vector2.zero && afoot == null) { wayWhy = "no road within " + within.ToString("0") + " m"; return null; }
             if (from == Vector2.zero) from = to;
             var held = new List<int>(); // either end may be somebody's verge
             foreach (var p in new[] { from, to }) for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) { int k = Cell(p.x + x, p.y + z); if (shun[k]) { shun[k] = false; held.Add(k); } }
             var line = Route(from, to, 0.4f, false); line.Add(stand); var way = Resample(Chaikin(line, 2), 2f); float body = s.kind == "seat" || s.kind == "fish" || s.kind == "hunt" ? 0f : Mathf.Min(s.stand, 3f) - 0.35f;
             foreach (int k in held) shun[k] = true;
-            if (Holds(way, s, body) && (afoot == null || from != to)) return way; if (afoot == null) return null;
+            if (Holds(way, s, body) && (afoot == null || from != to)) return way; if (afoot == null) { wayWhy = "from the road at " + (-from.x).ToString("0") + " E, " + (-from.y).ToString("0") + " N the way " + holdsWhy; return null; }
             way = Walk(to, within * 1.6f); if (way == null) return null; way.Add(stand); way = Resample(Chaikin(way, 1), 2f); return Holds(way, s, body) ? way : null;
         }
 
@@ -121,9 +122,10 @@ namespace AscendantDao.EditorTools
         {
             for (int i = 0; i < way.Count; i++)
             {
-                if (WaterHere(way[i].x, way[i].y) || Vector2.Distance(way[i], s.at) < body) return false;
-                for (int n = 0; i > 0 && n < 4; n++) if (Steep(Vector2.Lerp(way[i - 1], way[i], n / 4f), (way[i] - way[i - 1]).normalized)) return false;
-                if (i > 2 && i < way.Count - 3 && shun[Cell(way[i].x, way[i].y)]) return false;
+                System.Func<string, bool> no = what => { holdsWhy = what + " at " + (-way[i].x).ToString("0") + " E, " + (-way[i].y).ToString("0") + " N (" + (i * 2) + " m of " + (way.Count * 2) + ")"; return false; };
+                if (WaterHere(way[i].x, way[i].y)) return no("is in water"); if (Vector2.Distance(way[i], s.at) < body) return no("runs into the thing itself");
+                for (int n = 0; i > 0 && n < 4; n++) if (Steep(Vector2.Lerp(way[i - 1], way[i], n / 4f), (way[i] - way[i - 1]).normalized)) return no("is too steep" + (Gorge(way[i].x, way[i].y) ? ", on a gorge's or a fall's wall" : ""));
+                if (i > 2 && i < way.Count - 3 && shun[Cell(way[i].x, way[i].y)]) return no("crosses ground that is kept off");
             }
             return true;
         }

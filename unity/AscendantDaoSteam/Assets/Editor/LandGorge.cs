@@ -20,7 +20,9 @@ namespace AscendantDao.EditorTools
         static readonly Dictionary<string, float> walled = new Dictionary<string, float>(); // a river that runs in a gorge, and its lean
         static bool[] gorgeAt; // between a gorge's rims
 
+        static bool[] fallAt; // a named fall's own reach, from its lip to the foot of its pool, bank to bank: nothing is led across it
         static bool Gorge(float x, float z) { return gorgeAt != null && gorgeAt[Cell(x, z)]; }
+        static bool Fall(float x, float z) { return fallAt != null && fallAt[Cell(x, z)]; }
         /// <summary>What a road has to bridge: water, or a gorge from rim to rim.</summary>
         static bool Gap(float x, float z) { return WaterHere(x, z) || Gorge(x, z); }
 
@@ -33,7 +35,7 @@ namespace AscendantDao.EditorTools
         /// <summary>The plan's own rivers among the world's.</summary>
         static void Courses(List<JsonValue> all)
         {
-            walled.Clear(); gorgeAt = null; var list = land.plan["courses"]; if (list == null) return;
+            walled.Clear(); gorgeAt = null; fallAt = null; var list = land.plan["courses"]; if (list == null) return;
             foreach (var j in list.Items)
             {
                 string id = j["id"].AsString(); if (j["walls"] != null) walled[id] = Num(j, "walls", 0.45f);

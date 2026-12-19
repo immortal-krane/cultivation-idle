@@ -129,6 +129,10 @@
     "minDepth": 1.2,
     "maxDepth": 3.5,
     "fromBank": 0.8,
+    "falls": [
+      { "river": "twinFallsEast", "at": [720, 672], "pool": 10 },
+      { "river": "twinFallsWest", "at": [583, 704], "pool": 8 }
+    ],
     "lakes": {
       "jadeMirrorLake": {
         "island": [

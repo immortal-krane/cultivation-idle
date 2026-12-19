@@ -159,8 +159,8 @@ namespace AscendantDao.EditorTools
             System.Func<int, Vector2> pos = id => new Vector2(xa + (id % nx) * C, za + (id / nx) * C);
             int start = Mathf.Clamp(Mathf.RoundToInt((a.y - za) / C), 0, nz - 1) * nx + Mathf.Clamp(Mathf.RoundToInt((a.x - xa) / C), 0, nx - 1);
             int goal = Mathf.Clamp(Mathf.RoundToInt((b.y - za) / C), 0, nz - 1) * nx + Mathf.Clamp(Mathf.RoundToInt((b.x - xa) / C), 0, nx - 1);
-            var hgt = new float[nx * nz]; var wet = new bool[nx * nz]; var deep = new bool[nx * nz]; var city = new bool[nx * nz];
-            for (int id = 0; id < hgt.Length; id++) { var p = pos(id); hgt[id] = Hat(p.x, p.y); wet[id] = WaterHere(p.x, p.y); deep[id] = Gorge(p.x, p.y); city[id] = InCity(p); }
+            var hgt = new float[nx * nz]; var wet = new bool[nx * nz]; var deep = new bool[nx * nz]; var city = new bool[nx * nz]; var fall = new bool[nx * nz];
+            for (int id = 0; id < hgt.Length; id++) { var p = pos(id); hgt[id] = Hat(p.x, p.y); wet[id] = WaterHere(p.x, p.y); fall[id] = Fall(p.x, p.y); deep[id] = !fall[id] && Gorge(p.x, p.y); city[id] = InCity(p); }
             var g = new float[nx * nz]; var came = new int[nx * nz]; var done = new bool[nx * nz];
             for (int i = 0; i < g.Length; i++) { g[i] = float.MaxValue; came[i] = -1; }
             var heap = new MinHeap();
@@ -185,6 +185,7 @@ namespace AscendantDao.EditorTools
                     if (slope > 1f) c += len * 200f;
                     if (shun != null) { var q = pos(nb); var h = (q + pos(cur)) * 0.5f; if (shun[Cell(q.x, q.y)] || shun[Cell(h.x, h.y)]) c += len * 150f; }
                     if (deep[nb]) c += 70f; else if (wet[nb]) c += 120f;
+                    if (fall[nb]) c += len * 150f; // a named fall is looked at, not bridged: its walls are no gorge to go over from rim to rim, and its pool is no ford
                     if (city[nb] && !mayEnterCity) c += len * 8f;
                     float ng = g[cur] + c;
                     if (ng < g[nb]) { g[nb] = ng; came[nb] = cur; heap.Push(nb, ng + Vector2.Distance(pos(nb), pos(goal))); }
