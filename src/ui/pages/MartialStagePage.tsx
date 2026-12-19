@@ -144,7 +144,7 @@ export function MartialStagePage() {
           {sect ? (
             <span className={bouts > 0 ? 'jade' : 'faint'}>{bouts > 0 ? `${bouts} on the sand` : 'All fought'}</span>
           ) : (
-            <span className="faint">Sectless — the tournament and the war front need a sect</span>
+            <span className="faint">Sectless: the tournament and the war front need a sect</span>
           )}
         </div>
       </section>

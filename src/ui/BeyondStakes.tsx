@@ -81,7 +81,7 @@ export function BirthRewriteStakes({ kind }: { kind: 'race' | 'physique' }) {
   const now = PHYSIQUES.find((p) => p.id === s.player.physique);
   return (
     <span className="muted text-sm">
-      {now ? `Rewriting lets go of the ${now.name} (${now.description}); the new one is yours from birth.` : 'You were born with no special physique; the one you choose is yours from birth.'} Forged bodies are not touched. Hover a physique to see it.
+      {now ? `Rewriting lets go of the ${now.name} (${now.description}); the new one is yours from birth.` : 'You were born with no special physique; the one you choose is yours from birth.'} Forged bodies stay as they are. Hover a physique to see it.
     </span>
   );
 }

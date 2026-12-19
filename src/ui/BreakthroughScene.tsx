@@ -49,7 +49,7 @@ export function SceneChoice() {
         <>
           <button onClick={() => setOpen(true)}>Play the breakthrough: {theme.title.toLowerCase()}</button>
           <div className="faint text-xs">
-            Five beats, each met by a press in time. Up to {Math.round(SCENE_CHANCE * 100)}% more chance and a finer result. Never needed: Attempt without it is the usual try.
+            Five beats, each met by a press in time. Up to {Math.round(SCENE_CHANCE * 100)}% more chance and a finer result. Optional: Attempt without it is the usual try.
           </div>
         </>
       )}

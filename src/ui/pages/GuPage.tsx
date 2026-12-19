@@ -118,8 +118,8 @@ function Aperture() {
           tall
         />
         <span className="muted text-sm detail-2">
-          Rank is weight: a rank 5 Gu takes five times the room a rank 1 does, so holding everything
-          is never on the table. The aperture widens with your realm and with tempered spiritual sense.
+          Rank is weight: a rank 5 Gu takes five times the room a rank 1 does, so you cannot hold them all.
+          The aperture widens with your realm and with tempered spiritual sense.
         </span>
         <div className="kv detail-3">
           <span>Refined</span>

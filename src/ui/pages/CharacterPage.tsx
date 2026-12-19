@@ -1106,8 +1106,8 @@ function LifespanPanel() {
         </summary>
         <div className="col stack-1" style={{ marginTop: 6 }}>
           <span className="faint text-xs">
-            Years of this life spent for a burst of power. They are gone for good, a breakthrough does not win them back, and a life that has
-            been burned burns dearer: every burn raises the price of the next, and each major realm halves that rise. Burning again refreshes the burst rather than stacking it.
+            Years of this life spent for a burst of power. They are gone for good, even after a breakthrough. Each burn raises the price of the
+            next, and each major realm halves that rise. Burning again refreshes the burst; it does not stack.
           </span>
           {(s.player.lifeBurned ?? 0) > 0 && (
             <span className="warning-text text-xs">
@@ -1122,7 +1122,7 @@ function LifespanPanel() {
             // Already burning: a second burn only starts its clock again (it does not stack), so say
             // how long is left and say so in the question.
             const running = s.buffs.find((x) => x.id === `lifeBurn_${b.id}`);
-            const again = running ? ` ${b.buff.name} still has ${duration(running.remainingSec)} left: burning now only starts it again from ${duration(b.buff.durationSec)}, it does not stack.` : '';
+            const again = running ? ` ${b.buff.name} still has ${duration(running.remainingSec)} left: burning now starts it again from ${duration(b.buff.durationSec)}; it does not stack.` : '';
             return (
               <div key={b.id} className="spread wrap">
                 <span className="col" style={{ gap: 2, flex: '1 1 220px' }}>
@@ -1217,7 +1217,7 @@ function HourglassRow({ left }: { left: number }) {
         className="small"
         disabled={!!blocked}
         title={blocked ?? undefined}
-        question={<>{`Give ${pv.years} years of your life for +${pv.pct}% cultivation for ${duration(pv.durationSec)}? You will have about ${Math.floor(left - pv.years)} years before your lifespan runs out.${running ? ' It is running now: turning it again only starts it over, it does not stack.' : ''}`}<br /><BurnStakesLine years={pv.years} /></>}
+        question={<>{`Give ${pv.years} years of your life for +${pv.pct}% cultivation for ${duration(pv.durationSec)}? You will have about ${Math.floor(left - pv.years)} years before your lifespan runs out.${running ? ' It is running now: turning it again starts it over; it does not stack.' : ''}`}<br /><BurnStakesLine years={pv.years} /></>}
         confirm="Turn it"
         onConfirm={() => game.turnHourglass()}
       >

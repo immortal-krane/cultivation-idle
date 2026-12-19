@@ -525,10 +525,10 @@ export function TeahouseVenue() {
   return (
     <div className="col stack-3">
       <PurseBar>
-      <span className="faint text-xs">Cultivation, not combat — and it takes the same slot a meal does</span>
+      <span className="faint text-xs">Tea helps cultivation, and takes the same slot as a meal</span>
       <div className="muted text-sm detail-2">
-        A pot sits with you for as long as it lasts. You can have eaten or you can have drunk, not both, so the cup is a
-        decision about what the next hour is for.
+        A pot stays with you for as long as it lasts. You have either a meal or a tea at a time, so choose what the next
+        hour is for.
       </div>
       <CurrentMeal />
       {/* Rumours over the cups (roadmap stage 57, systems/wilds.ts). */}

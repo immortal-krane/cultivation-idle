@@ -65,7 +65,7 @@ export function ReminderField() {
           Remind me when the game is closed
           <div className="faint text-xs">
             A notification on this device when your queue or seclusion ends, your base is steady for a breakthrough, a gift arrives, your sect’s party is back, or your
-            sect is at war and you have not struck. What the game foresees is cleared while you play, and nothing about your account goes with any of them.
+            sect is at war and you have not struck. Reminders are cleared while you play, and none of them carry anything about your account.
           </div>
         </span>
         <input type="checkbox" checked={settings.reminders} disabled={busy} onChange={(e) => void toggle(e.target.checked)} />

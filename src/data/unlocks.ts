@@ -142,7 +142,7 @@ export const UNLOCKS: Unlock[] = [
     name: 'Qi Cultivation',
     when: null,
     requirement: '',
-    blurb: 'Where you sit and draw qi into yourself. Everything else in this world is downstream of it.',
+    blurb: 'Where you sit and draw qi into yourself. Everything else in this world grows from it.',
     first: 'Press Meditate and let it run. You do not have to watch.',
   },
   {
@@ -245,7 +245,7 @@ export const UNLOCKS: Unlock[] = [
     name: 'Dao',
     when: realmStage(1, 3),
     requirement: stageText(1, 3),
-    blurb: 'Contemplating a principle rather than practising a skill. Slow, permanent, and it touches everything.',
+    blurb: 'Contemplating the principles under the world. Slow and permanent, and it touches everything.',
     first: 'Pick one Dao and contemplate it. Spreading yourself across several is how you end up with none.',
   },
   {
@@ -365,7 +365,7 @@ export const UNLOCKS: Unlock[] = [
     // An archer makes arrows here from the first day (roadmap stage 41); everybody else from Foundation.
     (s) => realm(2)(s) || s.player.activePath === 'gong',
     `Reach ${realmTitle(2)}`,
-    'Weapons and armour, made rather than bought. Better than anything on a shelf.',
+    'Making your own weapons and armour, better than anything on a shelf.',
     'Forge a weapon one tier above what you are holding.',
     ['skill:mining'],
   ),
@@ -527,8 +527,8 @@ export const UNLOCKS: Unlock[] = [
     // What actually opens it (systems/gu.ts, guUnlocked). It said "Find the Gu inheritance", which
     // is nothing in the game, and a player looking at the next goal thought Gu was far off.
     requirement: `Raise Beast Taming to level ${GU_UNLOCK_TAMING_LEVEL}`,
-    blurb: 'Raising Gu worms. They are alive, they get hungry, and they die if you forget them.',
-    first: 'Keep what your Gu eat in your storage ring: unfed, they go dormant.',
+    blurb: 'Raising Gu worms. They are alive, they get hungry, and they go dormant if you forget them.',
+    first: 'Keep what your Gu eat in your storage ring.',
   },
   {
     key: 'ownSect',

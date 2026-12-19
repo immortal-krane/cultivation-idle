@@ -68,7 +68,7 @@ export function GuidePage({ open, asked }: { open?: string; asked?: number }) {
       <PageHeader
         icon={<PageGlyph name="almanac" size={32} />}
         title="Guide"
-        subtitle="How the game works, page by page, and the world and the people in it. Every list here is read from the game itself."
+        subtitle="How the game works, page by page, and the world and the people in it."
       />
       {/* The opening walk, again, on the page it starts from (the Foundations audit, 8 Dec 2026). */}
       <p className="row wrap text-sm" style={{ gap: 8, alignItems: 'center' }}>

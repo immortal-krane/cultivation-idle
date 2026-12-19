@@ -53,7 +53,7 @@ test('the other ways to the pill are folded beside it, and it says the pill is o
   const fold = page.locator('details', { has: page.getByText('Other ways to a Void Crossing Pill') }).first();
   await expect(fold).toBeVisible();
   await fold.locator('summary').click();
-  await expect(fold.getByText(/Optional: the breakthrough can be tried without one/)).toBeVisible();
+  await expect(fold.getByText(/Optional: the pill raises the chance/)).toBeVisible();
   await expect(fold.getByText(/auction house/)).toBeVisible();
   await expect(fold.getByText(/carries it on rounds of the towns/)).toBeVisible();
 });

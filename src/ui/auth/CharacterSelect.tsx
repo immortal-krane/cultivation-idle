@@ -64,17 +64,17 @@ export function CharacterSelect() {
         <p className="roster-sub">
           {snap.email ? (
             <>
-              Signed in as <span className="jade">{snap.email}</span>. These belong to your account, not to this device.
+              Signed in as <span className="jade">{snap.email}</span>. These are kept in your account, on every device.
             </>
           ) : (
-            'These belong to your account, not to this device.'
+            'These are kept in your account, on every device.'
           )}
         </p>
       </header>
 
       {snap.rosterError && (
         <p className="warning-text text-sm roster-notice backdrop-plate">
-          Could not reach the account: {snap.rosterError}. Only cultivators saved on this device are shown, and any changes will sync when the
+          Could not reach the account: {snap.rosterError}. Showing the cultivators saved on this device. Changes sync when the
           connection returns.
         </p>
       )}
@@ -162,7 +162,7 @@ function CultivatorCard({ c, busy, run }: { c: SlotSummary; busy: boolean; run: 
         </div>
       </dl>
 
-      {c.localOnly && <span className="warning-text text-xs">On this device only — not yet on your account.</span>}
+      {c.localOnly && <span className="warning-text text-xs">On this device only, not yet in your account.</span>}
 
       <div className="slot-actions">
         <button className="primary" disabled={busy} onClick={() => void run(() => session.playSlot(c.slot))}>

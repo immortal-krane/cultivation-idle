@@ -103,7 +103,7 @@ import { LordWays } from '../LordWays';
 const PHASE_INFO = {
   settle: { name: 'Settling', text: 'Your new realm is unsettled. Circulate qi to settle it before cultivation can continue.' },
   accumulate: { name: 'Accumulating', text: 'Qi gathers into this level with every completed cycle.' },
-  stabilize: { name: 'Stabilizing', text: 'This level is full. Keep circulating to stabilize the base, extra qi is wasted.' },
+  stabilize: { name: 'Stabilizing', text: 'This level is full. Keep circulating to stabilize the base; extra qi is wasted.' },
 } as const;
 
 /** How far under the warning level turbulence must fall before the warning goes away. */
@@ -497,8 +497,8 @@ function FirstQi() {
   return (
     <div className="first-qi col stack-1" role="note">
       <span className="text-sm">
-        Your qi is rising. Meditation carries on by itself, even with the game closed. Guide Qi is yours if you want to take part: pressed as
-        the pulse reaches a glowing acupoint, it adds resonance, a little more qi each lap.
+        Your qi is rising. Meditation carries on by itself, even with the game closed. To take part, press Guide Qi as the pulse reaches a
+        glowing acupoint: each hit adds resonance, a little more qi that lap.
       </span>
       <button type="button" className="small" onClick={() => game.dismissIntro(FIRST_QI)}>
         Got it
@@ -706,7 +706,7 @@ function SeatBase() {
         <span className="detail-simple-only">{PHASE_INFO[c.phase].name}: </span>
         {/* At a full peak the qi and stability go on past the goal (roadmap stage 59), so nothing is wasted there. */}
         {atFullPeak(s)
-          ? 'Your base is full at the peak. The breakthrough is open; what you go on circulating presses past the goal.'
+          ? 'Your base is full at the peak. The breakthrough is open, and more circulating presses past the goal.'
           : PHASE_INFO[c.phase].text}{' '}
         {/* What moves this phase's bar, at your own lap (the Foundations audit, 8 Dec 2026). */}
         {!atFullPeak(s) && c.phase === 'accumulate' && <span>Each lap adds about {fmt(qiPerLap(game), 1)} qi.</span>}
@@ -744,7 +744,7 @@ function SeatBase() {
           <span>Meditating, steady</span>
           <span>{fmt(med.perSec, 2)} qi/s</span>
         </div>
-        {rate.floored && <div className="faint text-xs mt-2">Your penalties are heavier than the game allows: the percentages stop at -90%, so you still cultivate at a tenth.</div>}
+        {rate.floored && <div className="faint text-xs mt-2">Your penalties stop at -90%, so you still cultivate at a tenth of your speed.</div>}
         <StatSum>
           {/* Where "Where it comes from" lands: both folds above it open, and it is brought into view. */}
           <div data-focus="speed" tabIndex={-1} className="cult-speed-target" aria-label="Where the cultivation speed comes from">
@@ -978,7 +978,7 @@ function PeakDeed() {
           {deed.done ? ', done.' : <>. {deed.ask}{far && <> You stood in {far}.</>}</>}
         </li>
       </ul>
-      <div className="faint text-xs">Never required. Done, it adds {Math.round(PEAK_DEED_CHANCE * 100)}% to the chance and makes the breakthrough finer.</div>
+      <div className="faint text-xs">Optional. Done, it adds {Math.round(PEAK_DEED_CHANCE * 100)}% to the chance and makes the breakthrough finer.</div>
     </div>
   );
 }
@@ -1039,8 +1039,8 @@ function PushPastGoal({ target }: { target: number }) {
       {!full && <Bar value={push.into} max={push.need} label={`Step ${push.level + 1}: ${fmtInt(push.into)} / ${fmtInt(push.need)} stability`} />}
       <div className="faint text-xs">
         {full
-          ? 'You can press no further. Nothing is lost by waiting, and nothing more is gained.'
-          : `Keep circulating at the peak and the stability goes on past the goal: each step adds ${PUSH_PCT}% to the new realm's base stats, and takes longer than the last. Break through whenever you like; nothing is lost by stopping.`}
+          ? 'You have pressed as far as it goes. Waiting longer gains nothing.'
+          : `Keep circulating at the peak to press past the goal: each step adds ${PUSH_PCT}% to the new realm's base stats and takes longer than the last. Break through whenever you like.`}
       </div>
     </div>
   );
@@ -1071,8 +1071,8 @@ function PastThePeak({ target }: { target: number }) {
       {!reached && <Bar value={have} max={need} label={`${fmtInt(have)} / ${fmtInt(need)} qi`} />}
       {!reached && (
         <div className="faint text-xs">
-          The qi you gather at a full peak goes on toward it, at half the pace: about as long again as the peak took. Reached, it adds {PERFECTION_PCT}% to {REALMS[target].name}'s base stats and makes the breakthrough
-          finer. Break through whenever you like: it is never needed.
+          Optional. Qi gathered at a full peak goes toward it at half the pace, about as long again as the peak took. Reached, it adds {PERFECTION_PCT}% to {REALMS[target].name}'s base stats and makes the breakthrough
+          finer.
         </div>
       )}
     </div>
@@ -1135,7 +1135,7 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
       </ul>
       <LordWays />
       {(currentDeed(s) || gradeOutlook(s, preview.chance, preview.steadied, effectiveLuck(s, game.mods())) || plainGraded(next.index)) && (
-        <div className="muted text-xs">Never needed: these make the breakthrough finer</div>
+        <div className="muted text-xs">Optional: these make the breakthrough finer</div>
       )}
       <PeakDeed />
       <GradeOutlook chance={preview.chance} steadied={preview.steadied} />
@@ -1976,7 +1976,7 @@ function PillOtherWays({ pillId, pillName, target }: { pillId: string; pillName:
     <details className="art-fold">
       <summary>Other ways to a {pillName}</summary>
       <div className="col stack-1 text-xs">
-        <span>Optional: the breakthrough can be tried without one. The pill only raises the chance.</span>
+        <span>Optional: the pill raises the chance.</span>
         {ways.map((w) => (
           <span key={w.text}>
             {w.text}
@@ -2034,10 +2034,10 @@ function MindTrial() {
         <span className={ok ? 'jade' : 'warning-text'}>{ok ? 'You will answer it.' : 'It will come with you.'}</span>
       </summary>
       <div className="col faint text-xs" style={{ gap: 2 }}>
-        <span>What comes for you: {demons.map((d) => d.name).join(', ')}. They come from what you have done, not from chance.</span>
+        <span>What comes for you: {demons.map((d) => d.name).join(', ')}. They are drawn from what you have done.</span>
         <span>
-          Resolve is your Dao Heart, six for each level of your highest Dao, and your heart-demon resistance. Unanswered, it does not stop
-          the breakthrough: it costs Dao Heart and slows cultivation and insight for two hours.
+          Resolve is your Dao Heart, six for each level of your highest Dao, and your heart-demon resistance. Unanswered, it costs Dao Heart
+          and slows cultivation and insight for two hours; the breakthrough still goes ahead.
         </span>
       </div>
     </details>

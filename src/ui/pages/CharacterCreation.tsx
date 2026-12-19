@@ -364,7 +364,7 @@ function IdentityStep({ name, gender, race, races, hidden, nature, element, onCh
 
       <section className="panel col" data-tour="race">
         <h2>What Were You Born As?</h2>
-        <span className="muted text-sm">Each has a strength and a price. This life keeps it; you choose again at every rebirth.</span>
+        <span className="muted text-sm">Each has a strength and a price. You choose again at every rebirth.</span>
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(220px, 100%), 1fr))' }}>
           {races.map((r) => (
             <button key={r.id} className={`card clickable col ${race === r.id ? 'active' : ''}`} style={{ gap: 4, textAlign: 'left' }} aria-pressed={race === r.id} onClick={() => onChange({ race: r.id })}>
@@ -411,7 +411,7 @@ function IdentityStep({ name, gender, race, races, hidden, nature, element, onCh
       <section className="panel col" data-tour="nature">
         <h2>What Is Your Nature?</h2>
         <span className="muted text-sm">
-          Two traits. A deed true to them steadies your Dao Heart, one against them shakes it, and enough of those wear a trait away into the one your deeds show. You can also choose later, from the Character page.
+          Two traits. Deeds true to them steady your Dao Heart and deeds against them shake it. Enough of those turn a trait into the one your deeds show. You can also choose later, on the Character page.
         </span>
         <NaturePicker picked={nature} onChange={(next) => onChange({ nature: next })} />
       </section>
@@ -553,8 +553,8 @@ function GiftStep({
           </button>
           {/* A test rolls all three, and the page says so beside the press (review F49, stage 55). */}
           <span className="muted text-sm">
-            {rerolls > 0 ? `${rerolls} ${rerolls === 1 ? 'test' : 'tests'} left.` : 'No tests left.'} A test replaces your root, body and fortune together
-            {kept && !keptIsThis ? ', never the fate you kept' : ''}, and lets go of the manual you picked.
+            {rerolls > 0 ? `${rerolls} ${rerolls === 1 ? 'test' : 'tests'} left.` : 'No tests left.'} A test rerolls your root, body and fortune, and clears the
+            manual you picked.{kept && !keptIsThis ? ' Your kept fate stays.' : ''}
           </span>
         </div>
         {onKeep && (
@@ -565,7 +565,7 @@ function GiftStep({
                   {keptIsThis ? 'Kept' : 'Keep this fate'}
                 </button>
                 <span className="faint text-xs">
-                  {keptIsThis ? 'Test again as you like: this one waits here, and taking it back costs no test.' : 'Keep it aside, then test again without losing it.'}
+                  {keptIsThis ? 'This fate waits here while you test again. Taking it back costs no test.' : 'Keep it aside, then test again without losing it.'}
                 </span>
               </div>
             ) : (
@@ -619,7 +619,7 @@ function GiftStep({
             <div className="faint text-xs">
               Fortune colours every roll: breakthroughs, the quality of your foundation and core, rare finds and tribulation lightning.
               {birthPerks(s).noStar
-                ? ' Your discipline of No Star: no luck this life, and nothing raises it. Hardened by misfortune does not pay.'
+                ? ' Your No Star discipline: no luck this life, and nothing raises it. Hardened by misfortune gives nothing.'
                 : misfortuneBonus(fate.luck) > 0 && ` Hardened by misfortune: under 50, you cultivate ${misfortuneBonus(fate.luck)}% faster.`}
             </div>
             {reborn && typeof rolled.bare === 'number' && rolled.luck > rolled.bare && (
@@ -628,8 +628,8 @@ function GiftStep({
                 <span>
                   Leave Fated’s gift behind this life: fortune {rolled.bare} instead of {rolled.luck}.{' '}
                   <span className="faint text-xs">
-                    Less fortune finds less and breaks through a little worse, but under 50 every point is cultivation speed. What gear and treasures lend later is
-                    not counted against it.
+                    Lower fortune finds less and breaks through a little worse, but under 50 each point below adds cultivation speed. Fortune from gear and
+                    treasures later leaves this speed as it is.
                   </span>
                 </span>
               </label>
@@ -642,7 +642,7 @@ function GiftStep({
                 <div className="faint text-xs">It climbs as you do, rank by rank, on the Physiques page.</div>
               </div>
             ) : (
-              <div className="faint text-xs">No special body this time: an ordinary one, which the Physiques page can still raise.</div>
+              <div className="faint text-xs">An ordinary body. The Physiques page can still raise it.</div>
             )}
           </div>
         </details>
@@ -695,8 +695,7 @@ function PathStep({ fate, manual, path, onChange }: { fate: Fate; manual: string
         <h2>How You Fight</h2>
         <div className="muted">
           Your martial path is the weapon you will spend a life on. It decides your techniques, the Dao your kills deepen, and which
-          weapons are worth anything in your hands. Unlike the manual, <strong>this life keeps it</strong>: not a breakthrough, not
-          spirit stones. Only a new life chooses again.
+          weapons suit your hands. <strong>It is fixed for this life</strong>; you choose again at rebirth.
         </div>
         <div className="grid">
           {MARTIAL_PATHS.map((id) => {
@@ -713,7 +712,7 @@ function PathStep({ fate, manual, path, onChange }: { fate: Fate; manual: string
                 <span className="muted text-sm">{def.description}</span>
                 <ModifierList modifiers={def.perLevel} />
                 <span className="faint text-xs">Kills feed the {pathDaos(def.id).map((d) => DAOS[d].name).join(' and the ')}</span>
-                {path === id && <span className="muted text-xs">Yours for this whole life: only a new life chooses again.</span>}
+                {path === id && <span className="muted text-xs">Your path for this life.</span>}
               </button>
             );
           })}
@@ -854,7 +853,7 @@ function BirthImprints({ fate, draft, secret, set }: { fate: Fate; draft: Draft;
       <h2>Your imprints at birth</h2>
       {bonus > 0 && (
         <label className="row wrap text-sm" style={{ gap: 6 }}>
-          <span>Roots Run Deep: +{bonus} purity more to</span>
+          <span>Roots Run Deep: +{bonus} purity to</span>
           <select value={draft.deep ?? ''} onChange={(e) => set({ deep: e.target.value || null })}>
             <option value="">No element</option>
             {fate.root.elements.map((e) => (

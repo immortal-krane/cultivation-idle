@@ -271,7 +271,7 @@ export function CultivationGuide() {
 
       <PageSection page="dao">
         <p>
-          A Dao is a principle you come to understand rather than a skill you practise. There are {ALL_DAO_ORDER.length}, in{' '}
+          A Dao is a principle of heaven and earth, and you come to understand it slowly. There are {ALL_DAO_ORDER.length}, in{' '}
           {DAO_CATEGORIES.length} kinds. Each has {MAX_DAO_LEVEL} levels, from {DAO_LEVEL_NAMES[1]} to {DAO_LEVEL_NAMES[MAX_DAO_LEVEL]},
           and every level is a permanent bonus. Insight comes from contemplating a Dao, and from doing what it is about: fighting
           with its weapon, plying its craft, meditating where its element lives, or the deeds it is made of. A bottleneck stands
@@ -686,7 +686,7 @@ export function CultivationGuide() {
           realms; past them a life is long enough to forget its beginning, and an Eternal Sovereign stops ageing at all. Longevity
           pills, physiques, Gu and treasures add years to it. You can also{' '}
           <strong>burn lifespan</strong>: spend years of this life, for good, on a burst of power. Burning again refreshes the
-          burst rather than stacking it, and you can never burn closer than {BURN_FLOOR_YEARS} years to the end. A burn costs the
+          burst; it does not stack. You can never burn closer than {BURN_FLOOR_YEARS} years to the end. A burn costs the
           same share of a life at every realm: the years below are a Qi Refiner&rsquo;s, and a longer life burns more.
         </p>
         <Scroll label="Burning lifespan">
