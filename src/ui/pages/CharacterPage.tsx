@@ -1106,8 +1106,8 @@ function LifespanPanel() {
         </summary>
         <div className="col stack-1" style={{ marginTop: 6 }}>
           <span className="faint text-xs">
-            Years of this life spent for a burst of power. They are gone for good, a breakthrough does not win them back, and a life that has
-            been burned burns dearer: every burn raises the price of the next, and each major realm halves that rise. Burning again refreshes the burst rather than stacking it.
+            Years of this life spent for a burst of power. They are gone for good, even after a breakthrough. Each burn raises the price of the
+            next, and each major realm halves that rise. Burning again refreshes the burst; it does not stack.
           </span>
           {(s.player.lifeBurned ?? 0) > 0 && (
             <span className="warning-text text-xs">

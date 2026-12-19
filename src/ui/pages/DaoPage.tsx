@@ -300,7 +300,7 @@ function DaoPerLevel({ id }: { id: DaoId }) {
           (now {dao.perLevel.map((m) => describeModifier(m.key, Math.round(m.value * power * 100) / 100)).join(', ')})
         </span>
       )}
-      <div className="faint text-xs">Every 10% comprehended pays a tenth of a level straight away, so the climb is never a flat wait.</div>
+      <div className="faint text-xs">Each 10% comprehended pays a tenth of a level straight away.</div>
     </div>
   );
 }

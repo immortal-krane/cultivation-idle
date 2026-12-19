@@ -76,3 +76,21 @@ The most important changes, page by page. Before → after.
   cultivation, and takes the same slot as a meal".
 - Soul page: "It is no longer bought with spirit stones; what you trained that way is kept." → "Sense
   you once bought with spirit stones is kept."
+
+## Rule texts with design reasons or hedges in them
+
+- Treasures: cut "The ceiling keeps a full set of treasures strong without leaving your manuals, body,
+  soul and gear behind." (a design reason, not something the player acts on).
+- Dao: "Every 10% comprehended pays a tenth of a level straight away, so the climb is never a flat
+  wait." → "Each 10% comprehended pays a tenth of a level straight away."
+- Burn lifespan: "They are gone for good, a breakthrough does not win them back, and a life that has
+  been burned burns dearer: every burn raises ... Burning again refreshes the burst rather than stacking
+  it." → "They are gone for good, even after a breakthrough. Each burn raises ... Burning again
+  refreshes the burst; it does not stack."
+- Edited save: "The one thing it changes: this cultivator is ineligible for ... so the boards stay fair
+  to everyone on them ... The mark cannot be removed." → "... but this cultivator cannot appear on the
+  public Heavenly Ranking or the sects' board ... The mark is permanent."
+- Gu aperture: "so holding everything is never on the table" → "so you cannot hold them all".
+- Settings: "Your cultivators belong to this email, not to this device." → "Your cultivators are kept
+  with this email, on every device." Reminders: "What the game foresees is cleared while you play" →
+  "Reminders are cleared while you play".

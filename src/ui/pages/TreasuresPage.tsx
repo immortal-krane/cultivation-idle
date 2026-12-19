@@ -318,8 +318,7 @@ function Vault({ onMessage }: { onMessage: (m: string | null) => void }) {
           <p className="muted text-sm">
             Each meal also grows its potency, up to a ceiling: {POTENCY_CAP.heaven} on the Heavenly Ranking (what its first place
             is), {POTENCY_CAP.immortal} on the Immortal Ranking. Past that, a meal still moves it up the Ranking but adds no
-            potency; what was eaten is kept on the treasure. The ceiling keeps a full set of treasures strong without leaving
-            your manuals, body, soul and gear behind.
+            potency; what was eaten is kept on the treasure.
           </p>
           </details>
           <p className="muted text-sm">

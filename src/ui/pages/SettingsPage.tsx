@@ -113,7 +113,7 @@ function AccountSection() {
       </div>
       {snap.mode === 'cloud' && (
         <div className="faint text-xs">
-          Your cultivators belong to this email, not to this device. Switching saves and syncs this one
+          Your cultivators are kept with this email, on every device. Switching saves and syncs this one
           first.
         </div>
       )}
@@ -722,9 +722,8 @@ export function SettingsPage() {
                   point: by hand, by a tool, or by a save string from somewhere else.
                 </div>
                 <div className="faint text-xs">
-                  You can keep playing, saving and restoring it as before. The one thing it changes: this cultivator is
-                  ineligible for the public Heavenly Ranking and the sects’ board, so the boards stay fair to everyone on
-                  them. Your other cultivators are not affected. The mark cannot be removed.
+                  You can keep playing, saving and restoring it as before, but this cultivator cannot appear on the public
+                  Heavenly Ranking or the sects’ board. Your other cultivators are not affected. The mark is permanent.
                 </div>
               </section>
             )}

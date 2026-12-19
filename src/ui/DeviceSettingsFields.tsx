@@ -72,7 +72,7 @@ export function DeviceSettingsFields({ group = 'all' }: { group?: DeviceGroup })
         </label>
       )}
       {show('display') && toggle('Compact page headers', 'compactHeader', 'Each page’s painting as a shorter band, so more of the page fits on the first screen.')}
-      {show('display') && toggle('Compact view', 'compactView', 'Tighter spacing on every page, so more of it fits at once. The same pages and everything on them.')}
+      {show('display') && toggle('Compact view', 'compactView', 'Tighter spacing on every page, so more of it fits at once.')}
       {/* How the Chronicle sits on a wide screen (settings, chronicleView): the same choice its own
           "Keep beside the page" and "One line" buttons make. */}
       {show('display') && (
