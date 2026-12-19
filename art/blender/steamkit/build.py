@@ -27,6 +27,8 @@ import market  # noqa: E402
 import landmarks  # noqa: E402
 import country  # noqa: E402
 import places  # noqa: E402
+import rooms  # noqa: E402
+import lodging  # noqa: E402
 
 kits.PROPS.update(market.PROPS)
 
@@ -93,8 +95,11 @@ VARIANTS = [
     # the lone places (places.py): the altar, caves, the sealed door, the pines' seats, stakes and the ferry
     *[('land', n, w, d, 1, 0, x) for n, w, d, x in places.BUILDINGS],
     *[('prop', n, w, d, 1, 0, x) for n, w, d, x, _ in places.YARD],
+    # the buildings one can go into, their rooms and their doors (rooms.py): last, for they wear the others' materials
+    *rooms.variants(),
 ]
-RECIPES = {'prop': kits.prop, 'res': kits.residence, 'shop': kits.shop, 'stall': market.stall, 'base': kits.gate_base, 'gate': kits.gatehouse, 'land': landmarks.landmark}
+RECIPES = {'prop': kits.prop, 'res': kits.residence, 'shop': kits.shop, 'stall': market.stall, 'base': kits.gate_base, 'gate': kits.gatehouse, 'land': landmarks.landmark,
+           'tea': lambda spec, lod=0: (lodging.inn if spec.get('house') == 'inn' else rooms.teahouse)(spec, lod), 'room': rooms.inside, 'leaf': rooms.leaf}
 
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o, do_unlink=True)
@@ -105,9 +110,9 @@ for kind, name, w, d, storeys, wealth, roof in VARIANTS:
     extra = roof if isinstance(roof, dict) else {}
     roof = None if extra else roof
     spec = dict({'name': name, 'w': w, 'd': d, 'storeys': storeys, 'wealth': wealth, 'roof': roof, 'seed': hash(name) & 0xffff}, **extra)
-    spec['seed'] = sum(ord(c) * (i + 1) for i, c in enumerate(name))
+    spec['seed'] = sum(ord(c) * (i + 1) for i, c in enumerate(spec.get('base', name)))  # an open building is its closed one
     objs, tris, sockets = {}, {}, None
-    for lod in ((0,) if kind == 'prop' else (0, 1) if kind == 'stall' else (0, 1, 2)):
+    for lod in ((0,) if kind in ('prop', 'room', 'leaf') else (0, 1) if kind == 'stall' else (0, 1, 2)):
         res = RECIPES[kind](spec, lod)
         if isinstance(res, tuple):
             m, sk = res
@@ -235,12 +240,17 @@ for o in near_objs:
             uv.data[li].uv = (u, v)
 
 
-def col_box(name, lo, hi):
+def col_box(name, lo, hi, ramp=None):
+    """A box to bump into; `ramp`: a slope instead, up from its low y (`rampx`: x) to its high (Unity makes it its own shape by the name)."""
+    name += '_RAMP' if ramp else ''
     me = bpy.data.meshes.new(name)
     x0, y0, z0 = lo
     x1, y1, z1 = hi
     v = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
-    me.from_pydata(v, [], [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+    if ramp:
+        me.from_pydata([v[0], v[3], v[2], v[1], v[5], v[6]] if ramp == 'rampx' else [*v[:4], v[7], v[6]], [], [(0, 3, 2, 1), (0, 1, 5, 4), (2, 3, 4, 5), (0, 4, 3), (1, 2, 5)])
+    else:
+        me.from_pydata(v, [], [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
     o = bpy.data.objects.new(name, me)
     bpy.data.collections['kit'].objects.link(o)
     return o
@@ -269,6 +279,12 @@ for kind, spec, objs, sockets, tris in built:
                 [col_box('COL_0', (-0.85, -0.22, 0), (0.85, 0.22, 0.5))] if p == 'stoneBench' else [])
     elif kind == 'land':  # each recipe lists its own boxes
         cols = [col_box(f'COL_{i}', lo, hi) for i, (lo, hi) in enumerate(sockets.pop('cols'))]
+    elif kind == 'tea':
+        cols = [col_box(f'COL_{i}', *c) for i, c in enumerate(sockets.pop('cols'))]
+    elif kind in ('room', 'leaf'):  # a room's boxes are in kit.json; a leaf stops nobody (the doorway does)
+        cols = []
+    elif spec.get('open'):
+        cols = [col_box(f'COL_{i}', *c) for i, c in enumerate(rooms.structure(spec, sockets, kind))]
     elif kind == 'stall':
         cols = [col_box('COL_0', (-w / 2, -d / 2, 0), (w / 2, -d / 2 + 1.0, 0.86))]
     elif kind == 'gate':  # the passage stays open: only the side walls stop you
@@ -312,7 +328,7 @@ for kind, spec, objs, sockets, tris in built:
             time.sleep(0.5)
     for o in cols:
         bpy.data.objects.remove(o, do_unlink=True)
-    manifest['variants'].append({'name': spec['name'], 'kit': kind, 'w': w, 'd': d, 'storeys': spec['storeys'], 'wealth': spec['wealth'],
+    manifest['variants'].append({'name': spec['name'], 'kit': 'land' if kind == 'tea' else kind, 'w': w, 'd': d, 'storeys': spec['storeys'], 'wealth': spec['wealth'],
                                  'triangles': {f'LOD{k}': v for k, v in tris.items()}, 'sockets': sockets,
                                  'materials': {t: sum(1 for v in mm_faces[objs[0].name].values() if v[0] == t) for t in sorted({v[0] for v in mm_faces[objs[0].name].values()})},
                                  'bytes': os.path.getsize(path)})
@@ -325,8 +341,31 @@ with open(os.path.join(OUT, 'kit.json'), 'w') as f:
 nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
 # Two previews with the shared texture, to check the squares line up before Unity sees them.
 for nm in ('pondSmall_LOD0', 'stoneTable_LOD0', 'potBlue_LOD0', 'vegBed_LOD0', 'grassA_LOD0', 'treePit_LOD0', 'postLanternRed_LOD0', 'stoneLantern_LOD0', 'bannerBlue_LOD0', 'waterVat_LOD0', 'goodsCrates_LOD0', 'goodsBarrels_LOD0', 'resRichB_LOD0', 'shopRichA_LOD0', 'resPoorA_LOD0', 'drumTowerBase_LOD0', 'compoundGate_LOD0', 'compoundGateRich_LOD0', *[v[0] + '_LOD0' for v in market.STALLS], *[v[0] + '_LOD0' for v in market.MARKET_PROPS], 'shopCommonB_LOD0'):
-    if '--no-preview' in sys.argv:
+    if '--no-preview' in sys.argv or '--rooms' in sys.argv:
         break
     o = bpy.data.objects[nm]
     kit.preview(os.path.join(PREVIEW, nm + '.png'), o, az=-35, el=14, res=720)
+if '--rooms' in sys.argv:  # the open buildings, and each storey of every room from above with the rest cut away
+    import bmesh
+    for kind, spec, objs, sockets, _ in built:
+        if not (spec.get('open') or kind == 'room'):
+            continue
+        o = objs[0]
+        if kind != 'room':
+            kit.preview(os.path.join(PREVIEW, spec['name'] + '.png'), o, az=-35, el=14, res=720)
+            continue
+        ph = kits.PLINTH[spec['wealth']] * (0.7 if spec.get('kind') == 'shop' else 1)
+        levels = [(0.738, 5.06)] if spec['room'] == 'tea' else [(0.536, 4.165)] if spec['room'] == 'inn' else [(ph, ph + kits.STOREY)]
+        if spec['storeys'] > 1:
+            levels.append((levels[0][1], 99))
+        for n, (lo, hi) in enumerate(levels):
+            cut = o.copy()
+            cut.data = o.data.copy()
+            bpy.data.collections['kit'].objects.link(cut)
+            bm = bmesh.new()
+            bm.from_mesh(cut.data)
+            bmesh.ops.delete(bm, geom=[f for f in bm.faces if not lo - 0.1 < f.calc_center_median().z < lo + 2.3 or max(v.co.z for v in f.verts) > lo + 3.1], context='FACES')
+            bm.to_mesh(cut.data)
+            kit.preview(os.path.join(PREVIEW, f"{spec['name']}_{n}.png"), cut, az=-20, el=58, res=900)
+            bpy.data.objects.remove(cut, do_unlink=True)
 print('KITBUILD', json.dumps(manifest['seconds']), len(slots), 'slots')

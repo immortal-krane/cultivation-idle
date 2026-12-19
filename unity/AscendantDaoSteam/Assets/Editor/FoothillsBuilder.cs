@@ -137,6 +137,7 @@ namespace AscendantDao.EditorTools
             AssetDatabase.CreateAsset(waterMat, Out + "Water.mat");
             LayoutAssets();
             GrassKinds();
+            Rooms();
             var mat = new Material(Shader.Find("AscendantDao/GroundTerrain")) { name = "Foothills ground" }; mat.EnableKeyword("_TERRAIN_INSTANCED_PERPIXEL_NORMAL");
             AssetDatabase.CreateAsset(mat, Out + "Ground.mat");
 

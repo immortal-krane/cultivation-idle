@@ -1,0 +1,164 @@
+// Goes into every open building of the Foothills and walks the player's body from the street in at the door, to each
+// seat, bed, stove and counter on every floor, and out again (FoothillsRooms.cs). The way is found over the colliders
+// themselves, so a stool in a doorway or a stair with no room at its head shows as a place nobody can reach.
+// Writes unity/out/room-check.txt and, with "look", pictures of every room to unity/out/rooms/.
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using AscendantDao.Game;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace AscendantDao.EditorTools
+{
+    public static class RoomCheck
+    {
+        const float Cell = 0.1f;
+        const string Out = "../out/rooms/";
+
+        [MenuItem("Ascendant Dao/World/Check the insides")]
+        public static void Run() { Check(false); }
+        [MenuItem("Ascendant Dao/World/Check the insides and take pictures")]
+        public static void Look() { Check(true); }
+
+        /// <summary>Only those the last report found wrong; writes unity/out/room-check-again.txt.</summary>
+        [MenuItem("Ascendant Dao/World/Check again the insides found wrong")]
+        public static void Again() { Check(false, new HashSet<string>(File.ReadAllLines("../out/room-check.txt").Where(l => l.StartsWith("WRONG")).Select(l => l.Substring(7, l.IndexOf(" (") - 7)))); }
+
+        static void Check(bool look, HashSet<string> only = null)
+        {
+            var report = new List<string>(); int bad = 0, seats = 0, doors = 0;
+            EditorSceneManager.OpenScene("Assets/World/Built/Foothills/Foothills.unity");
+            var st = Object.FindAnyObjectByType<TileStreamer>();
+            foreach (var q in st.tiles) if (File.ReadAllText(q.scene).Contains("Rooms/")) EditorSceneManager.OpenScene(q.scene, OpenSceneMode.Additive);
+            var all = Object.FindObjectsByType<Doorway>(FindObjectsSortMode.None).OrderBy(d => d.title).ToArray();
+            foreach (var d in all)
+            {
+                var room = (GameObject)PrefabUtility.InstantiatePrefab(Resources.Load<GameObject>(d.room), d.transform);
+                room.GetComponent<RoomPlan>().Solidify();
+                d.shut.enabled = false;
+                foreach (var l in d.leaves) l.localRotation *= Quaternion.Euler(0, l == d.leaves[0] ? -84f : 84f, 0);
+            }
+            foreach (var c in Object.FindObjectsByType<Collider>(FindObjectsSortMode.None)) if (!(c is TerrainCollider) && !VillageCheck.Solid(c)) c.enabled = false; // the camera's own shapes
+            Physics.SyncTransforms();
+            var pictured = new HashSet<string>(); // one house of each room
+            if (look) { Directory.CreateDirectory(Out); foreach (var f in Directory.GetFiles(Out, "*.png")) File.Delete(f); }
+            foreach (var d in all)
+            {
+                if (only != null && !only.Contains(d.title)) continue;
+                doors++;
+                var plan = d.GetComponentInChildren<RoomPlan>(); var fwd = d.transform.forward;
+                float sill = d.DoorAt.y; var start = d.DoorAt + fwd * (d.kind == Doorway.Kind.Shop ? 2.4f : d.kind == Doorway.Kind.Teahouse ? 3f : d.kind == Doorway.Kind.Inn ? 5.6f * d.transform.localScale.z : 1.8f);
+                RaycastHit hit; if (Physics.Raycast(start + Vector3.up * 1.6f, Vector3.down, out hit, 5f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) start.y = hit.point.y;
+                var from = new Dictionary<Vector3Int, Vector3Int>(); var at = new Dictionary<Vector3Int, Vector3>(); Flood(d, false, start, from, at);
+                var from2 = new Dictionary<Vector3Int, Vector3Int>(); var at2 = new Dictionary<Vector3Int, Vector3>(); Flood(d, true, start, from2, at2);
+                int inside = at.Values.Count(p => d.Inside(p)), up = at.Values.Count(p => d.Inside(p) && p.y > sill + 2f); int got = 0; var faults = new List<string>();
+                for (int i = 0; i < plan.places.Length; i++)
+                {
+                    seats++; var want = d.transform.TransformPoint(plan.places[i].at); if (plan.places[i].act == "sleep") want.y -= 0.5f;
+                    string name = plan.places[i].act + " " + i + " at " + plan.places[i].at.ToString("0.0"), fault = null;
+                    // Two ways to look for the way there (keeping clear of a stair's side, or not); the body has to walk it there and back.
+                    foreach (bool clear in new[] { true, false })
+                    {
+                        var A = clear ? at2 : at; var F = clear ? from2 : from; float near = float.MaxValue; var end = default(Vector3Int);
+                        foreach (var kv in A) if (Mathf.Abs(kv.Value.y - want.y) < 0.6f) { float m = Away(kv.Value, want, plan.places[i].act == "sleep" ? d.transform.TransformVector(plan.places[i].facing) * 1.7f : Vector3.zero); if (m < near) { near = m; end = kv.Key; } } // a bed: anywhere along it
+                        if (near > (plan.places[i].act == "sleep" ? 1.6f : 1.25f)) { fault = near > 99f ? "its floor is never reached" : "nearest " + near.ToString("0.0") + " m"; continue; }
+                        var way = new List<Vector3>(); for (var c = end; ; c = F[c]) { way.Add(A[c]); if (F[c] == c) break; }
+                        way.Reverse(); fault = Walk(d, way); way.Reverse(); if (fault == null) fault = Walk(d, way);
+                        if (fault == null) break;
+                    }
+                    if (fault != null) { bad++; faults.Add(name + ": " + fault); } else got++;
+                }
+                foreach (float fx in new[] { -0.85f, -0.5f, 0f, 0.5f, 0.85f })
+                    foreach (float fz in new[] { -0.9f, -0.5f, 0f, 0.5f, 0.9f })
+                    {
+                        var p = d.transform.TransformPoint(new Vector3(d.within.center.x + fx * d.within.extents.x, d.door.y, d.within.center.z + fz * d.within.extents.z));
+                        foreach (var t in Terrain.activeTerrains) { var l = p - t.transform.position; if (l.x < 0 || l.z < 0 || l.x > t.terrainData.size.x || l.z > t.terrainData.size.z) continue; float over = t.SampleHeight(p) + t.transform.position.y - p.y; if (over > -0.02f) faults.Add("the ground comes " + over.ToString("0.00") + " m up through the floor at " + fx + ", " + fz); }
+                    }
+                report.Add((faults.Count == 0 ? "ok     " : "WRONG  ") + d.title + " (" + d.room.Substring(6) + "): sill " + (sill - start.y).ToString("0.00") + " m over the street, " + got + " of " + plan.places.Length + " places walked to and back, " + (inside * Cell * Cell).ToString("0") + " sq m of floor to walk on" + (up > 0 ? ", " + (up * Cell * Cell).ToString("0") + " of it upstairs" : ""));
+                foreach (var f in faults) report.Add("         " + f);
+                if (faults.Count > 0) { var before = new List<string>(); foreach (float m in new[] { 0.6f, 1.2f, 1.8f }) { var p = d.DoorAt + fwd * m; RaycastHit g; string ground = Physics.Raycast(p + Vector3.up * 1.6f, Vector3.down, out g, 5f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) ? (g.point.y - sill).ToString("0.00") + " " + g.collider.name : "none"; p.y = g.point.y; before.Add(m + " m out: ground " + ground + ", against " + Near(p + Vector3.up * 0.1f, fwd)); } report.Add("         before the door: " + string.Join("; ", before)); }
+                if (look && pictured.Add(d.room)) Pictures(d, plan, report);
+            }
+            report.Insert(0, "Insides: " + doors + " open buildings, " + seats + " places, " + bad + " not reached");
+            File.WriteAllLines(only != null ? "../out/room-check-again.txt" : "../out/room-check.txt", report);
+            Debug.Log("[RoomCheck] done: " + report[0]);
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+        }
+
+        static float Away(Vector3 p, Vector3 a, Vector3 along) { float t = along.sqrMagnitude < 0.01f ? 0f : Mathf.Clamp01(Vector3.Dot(p - a, along) / along.sqrMagnitude); return Flat(p - a - along * t); }
+        static float Flat(Vector3 v) { v.y = 0; return v.magnitude; }
+
+        /// <summary>Every spot a body can get to from `start`, a step of 0.3 m up or down at a time, in and just before the building.</summary>
+        static void Flood(Doorway d, bool clear, Vector3 start, Dictionary<Vector3Int, Vector3Int> from, Dictionary<Vector3Int, Vector3> at)
+        {
+            var axis = d.transform.rotation; var queue = new Queue<Vector3Int>(); var first = new Vector3Int(0, 0, 0);
+            from[first] = first; at[first] = start; queue.Enqueue(first);
+            while (queue.Count > 0)
+            {
+                var c = queue.Dequeue(); var p = at[c];
+                foreach (var s in new[] { new Vector2Int(1, 0), new Vector2Int(-1, 0), new Vector2Int(0, 1), new Vector2Int(0, -1) })
+                {
+                    var q = start + axis * new Vector3((c.x + s.x) * Cell, 0, (c.z + s.y) * Cell); q.y = p.y; RaycastHit h;
+                    if (Flat(q - d.transform.position) > 12f) continue;
+                    if (!Physics.SphereCast(q + Vector3.up * 0.75f, 0.12f, Vector3.down, out h, 1.2f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) || Mathf.Abs(h.point.y - p.y) > (h.collider.name.Contains("_RAMP") ? 0.2f : 0.31f)) continue; // up a stair from its foot, not over its side
+                    q.y = h.point.y;
+                    if (Physics.CheckCapsule(q + Vector3.up * (h.collider.name.Contains("_RAMP") ? 0.75f : 0.69f), q + Vector3.up * (h.collider.name.Contains("_RAMP") ? 1.58f : 1.45f), d.Inside(q) ? 0.37f : 0.4f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) continue; // on a slope a body stands a little higher
+                    if (clear && !h.collider.name.Contains("_RAMP") && Physics.OverlapCapsule(q + Vector3.up * 0.47f, q + Vector3.up * 1.45f, 0.37f, FollowCamera.Solid, QueryTriggerInteraction.Ignore).Any(o => o.name.Contains("_RAMP"))) continue; // beside a stair, against it
+                    var key = new Vector3Int(c.x + s.x, Mathf.RoundToInt((q.y - start.y) / 1.5f), c.z + s.y); if (from.ContainsKey(key)) continue;
+                    from[key] = c; at[key] = q; queue.Enqueue(key);
+                }
+            }
+        }
+
+        /// <summary>What a body standing at `p` and going `way` is up against, with each shape's top above its feet.</summary>
+        static string Near(Vector3 p, Vector3 way)
+        {
+            var names = new List<string>();
+            foreach (var c in Physics.OverlapCapsule(p + way * 0.15f + Vector3.up * 0.4f, p + way * 0.15f + Vector3.up * 1.45f, 0.38f, FollowCamera.Solid, QueryTriggerInteraction.Ignore))
+                names.Add((c.transform.parent != null ? c.transform.parent.name + "/" : "") + c.name + " (top " + (c.bounds.max.y - p.y).ToString("0.00") + ", foot " + (c.bounds.min.y - p.y).ToString("0.00") + ")");
+            return names.Count == 0 ? "nothing" : string.Join(", ", names);
+        }
+
+        static string Walk(Doorway d, List<Vector3> way)
+        {
+            var go = new GameObject("walker"); go.transform.position = way[0] + Vector3.up * 0.06f;
+            var body = go.AddComponent<CharacterController>(); body.height = 1.8f; body.radius = 0.35f; body.center = Vector3.up * 0.9f; body.skinWidth = 0.04f; body.slopeLimit = 40f; body.stepOffset = 0.3f;
+            Physics.SyncTransforms(); string fault = null;
+            for (int i = 1; i < way.Count && fault == null; i++)
+                for (int s = 0; ; s++)
+                {
+                    var to = way[i] - go.transform.position; to.y = 0; if (to.magnitude < 0.12f) break;
+                    if (s > 60) { fault = "stuck " + to.magnitude.ToString("0.0") + " m short of step " + i + " of " + way.Count + " at " + go.transform.position.ToString("0.00") + " against " + Near(go.transform.position, to.normalized); break; }
+                    body.slopeLimit = d.Inside(go.transform.position) ? 50f : 40f; // as Doorway.cs
+                    body.Move(Vector3.ClampMagnitude(to, 0.08f) + Vector3.down * 0.1f);
+                }
+            if (fault == null && Mathf.Abs(go.transform.position.y - way[way.Count - 1].y) > 0.4f) fault = "ended on another floor";
+            Object.DestroyImmediate(go); return fault;
+        }
+
+        /// <summary>From over the player's shoulder, as the game's own camera would stand, in each room the lamps light.</summary>
+        static void Pictures(Doorway d, RoomPlan plan, List<string> report)
+        {
+            var go = new GameObject("eye"); var cam = go.AddComponent<Camera>(); cam.fieldOfView = 60; cam.nearClipPlane = 0.05f; cam.farClipPlane = 600; cam.allowHDR = true;
+            var rt = new RenderTexture(960, 600, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); cam.targetTexture = rt; int n = 0;
+            plan.Shine(0f);
+            System.Action<Vector3, Vector3, string> take = (eye, to, tag) =>
+            {
+                go.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(to - eye)); cam.Render(); RenderTexture.active = rt;
+                var t = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); t.Apply();
+                File.WriteAllBytes(Out + d.room.Substring(6) + "_" + d.seed % 1000 + "_" + tag + ".png", t.EncodeToPNG()); Object.DestroyImmediate(t);
+            };
+            take(d.DoorAt + d.transform.forward * 6f + Vector3.up * 2f + d.transform.right * 1.5f, d.DoorAt + Vector3.up * 1.4f, "front");
+            take(d.DoorAt - d.transform.forward * 0.4f + Vector3.up * 2.1f, d.DoorAt - d.transform.forward * 4f + Vector3.up * 0.9f, "in");
+            foreach (var l in plan.lamps)
+            {
+                var c = l.transform.position; var best = Vector3.back; float far = 0;
+                for (int k = 0; k < 16; k++) { var q = Quaternion.Euler(-4, k * 22.5f, 0) * Vector3.forward; RaycastHit h; float m = Physics.SphereCast(c, 0.2f, q, out h, 5f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) ? h.distance : 5f; if (m > far) { far = m; best = q; } }
+                take(c + best * Mathf.Max(0.2f, far - 0.15f), c - best * 1.5f - Vector3.up * 1.2f, "lamp" + n++);
+            }
+            cam.targetTexture = null; Object.DestroyImmediate(go); Object.DestroyImmediate(rt);
+        }
+    }
+}

@@ -24,7 +24,7 @@ namespace AscendantDao.EditorTools
         const string Built = "Assets/World/Built/KitStreet/";
         const float Street = 7f;
 
-        internal sealed class Variant { public string name, kit; public float w, d; public int wealth, storeys; public GameObject asset; /* the way in, across the front (Blender x) and the floor there */ public float doorX, floor; /* a stall's cover, and the height of its edge */ public string form; public float eave; }
+        internal sealed class Variant { public string name, kit; public float w, d; public int wealth, storeys; public GameObject asset; /* the way in, across the front (Blender x) and the floor there */ public float doorX, floor; /* a stall's cover, and the height of its edge */ public string form; public float eave; /* a building one can go into, and its room (FoothillsRooms.cs) */ public KitSockets sockets; }
 
         [MenuItem("Ascendant Dao/World/Build the kit test street")]
         public static void Build()
@@ -56,8 +56,8 @@ namespace AscendantDao.EditorTools
 
             var root = new GameObject("Kit street").transform;
             var rnd = new System.Random(7);
-            var shops = variants.Where(v => v.kit == "shop").ToList();
-            var homes = variants.Where(v => v.kit == "res").ToList();
+            var shops = variants.Where(v => v.kit == "shop" && !Opens(v)).ToList();
+            var homes = variants.Where(v => v.kit == "res" && !Opens(v)).ToList();
             var stalls = variants.Where(v => v.kit == "stall").ToList();
             int placed = 0;
             // South side: a row of shops wall to wall, broken at the square.
@@ -131,7 +131,7 @@ namespace AscendantDao.EditorTools
                 list.Add(new Variant { name = v.name, kit = v.kit, w = v.w, d = v.d, wealth = v.wealth, storeys = v.storeys, asset = asset,
                     doorX = v.sockets != null && v.sockets.doors != null && v.sockets.doors.Length > 0 ? v.sockets.doors[0].x : 0f,
                     floor = v.sockets != null && v.sockets.doors != null && v.sockets.doors.Length > 0 ? v.sockets.doors[0].z : 0f,
-                    form = v.sockets != null ? v.sockets.form : null, eave = v.sockets != null ? v.sockets.eave : 0f });
+                    sockets = v.sockets, form = v.sockets != null ? v.sockets.form : null, eave = v.sockets != null ? v.sockets.eave : 0f });
             }
             report.Add("kit variants: " + list.Count + " (atlas squares " + kit.atlasSlots + ")");
             return list;
@@ -139,8 +139,14 @@ namespace AscendantDao.EditorTools
 
         [System.Serializable] sealed class KitJson { public int atlasSlots; public KitVariant[] variants; }
         [System.Serializable] sealed class KitVariant { public string name, kit; public float w, d; public int storeys, wealth; public KitSockets sockets; }
-        [System.Serializable] sealed class KitSockets { public KitDoor[] doors; public string form; public float eave; }
-        [System.Serializable] sealed class KitDoor { public float x, y, z, w, h; }
+        /// <summary>The version of a building with a real doorway: FoothillsRooms.cs puts it in its closed one's place.</summary>
+        internal static bool Opens(Variant v) { return v.name.EndsWith("Open"); }
+
+        [System.Serializable] internal sealed class KitSockets { public KitDoor[] doors; public string form; public float eave, roofTop; public KitBox[] boxes; public KitSpot[] spots; public KitLight[] lights; /* a room: what its building is for, where that is no home or shop */ public string use; /* an open building whose inside is not centred */ public KitBox[] within; }
+        [System.Serializable] internal sealed class KitBox { public float x0, y0, z0, x1, y1, z1; }
+        [System.Serializable] internal sealed class KitSpot { public string act, look; public float x, y, z, face; public float[] way; }
+        [System.Serializable] internal sealed class KitLight { public float x, y, z, reach; }
+        [System.Serializable] internal sealed class KitDoor { public float x, y, z, w, h; }
 
         internal static Material SharedMaterial()
         {
@@ -245,9 +251,8 @@ namespace AscendantDao.EditorTools
                     var f = c.GetComponent<MeshFilter>();
                     if (f && f.sharedMesh)
                     {
-                        var b = f.sharedMesh.bounds;
-                        var bc = c.gameObject.AddComponent<BoxCollider>();
-                        bc.center = b.center; bc.size = b.size;
+                        if (c.name.Contains("_RAMP")) { var mc = c.gameObject.AddComponent<MeshCollider>(); mc.convex = true; mc.sharedMesh = f.sharedMesh; } // a stair's slope
+                        else { var b = f.sharedMesh.bounds; var bc = c.gameObject.AddComponent<BoxCollider>(); bc.center = b.center; bc.size = b.size; }
                         Object.DestroyImmediate(c.GetComponent<MeshRenderer>());
                         Object.DestroyImmediate(f);
                     }

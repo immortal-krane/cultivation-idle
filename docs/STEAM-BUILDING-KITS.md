@@ -356,6 +356,64 @@ and vats, the Teleportation Array. No plain box is left inside the city wall.
   1,650 of the draws for things under 16 px. Each lantern string is now one model with a part a material
   (`FoothillsDress.Join`): 4,008 draws became 3,801, and it looks the same.
 
+## Insides (`art/blender/steamkit/rooms.py`, `furniture.py`, `Assets/Editor/FoothillsRooms.cs`, `Assets/Scripts/Game/Doorway.cs`)
+
+Since 2026-12-16 nearly all of Cloudrest is open: 637 of its 647 buildings (homes, shops, workshops, barracks, halls,
+offices, inns, the teahouse), and two inns outside it. No loading screen: you walk in. `foothills-report.txt` ("insides:")
+counts them at every build.
+
+| Kept as scenery | Why |
+| --- | --- |
+| Auction house, great pagoda, market tower, two shrines | named places: what fills them is the owner's choice |
+| resCommonI (238, -149), resRichC (73, 179), shopCommonA (-238, -30), shopPoorB (215, 138) | no room before the door for a body (`TooTight` in `FoothillsKits.cs`) |
+| resPoorC (151, 49) | houses on every side; found at the build |
+
+Villages, farms and the sect's halls are still closed, and their doors are drawn on.
+
+- `FoothillsRooms.OpenOf` gives a building its open version; the room comes from its model, its use (home, barracks, hall,
+  office, shop) and its position. 24 models, 42 rooms. Wide houses are in `halls.py`, the inn in `lodging.py`.
+- The layout makes way for doors (`FoothillsKits.cs`): overlapping houses of one compound are cut short (`Apart`), doors
+  face open ground (`Front`), ground is levelled and steps added (`Doorsteps`), gateways are opened in yard walls until
+  every door can be walked to (`FromTheStreets`), and no ground comes up through a floor.
+- Nothing that stands still is put before a door (`AtDoor`, `NoRoom`). People still walk past.
+- **Open version** (`<name>Open`): the same building with the doorway cut, the upper floor laid and the stair's opening
+  left. Its walls, floors, stairs and top always stop you, so nobody waits for a room to be able to stand upstairs.
+  A stair is one slope to the body (steps that steep stop it). Upper floors end 0.6 m past the stair's foot, for headroom.
+- **Room** (`<name>Room0`, `Room1`...): furniture, inner walls, what stops you, where people may be, lamps. It is fitted to
+  that model's own doors and windows. A building's position picks its room, so it is the same on every visit.
+- Rooms use only materials the kits already had. The atlas holds 244 of 256 squares, so new ones need a second atlas.
+- `Doorway.cs` brings a room in 18 m from a home and 34 m from a shop (its front is open), and drops it 10 m further on.
+  It is drawn only while you are inside or the door is ajar. Homes take visitors 6:30 to 20:30, shops keep their trading
+  hours, the teahouse 7 to 23. Whoever is inside at closing can always get out.
+- `Household.cs` puts people in: those of the crowd whose door this is, once home, and one or two who stay in, never more
+  than there are beds. They cook, sit and sleep by the hour. A shop has its keeper at the counter.
+- Houses in a row overlap their neighbours' eaves. What lies inside an open building is cut out of the neighbour at build.
+- Nobody rides in: the mount stops at the door.
+
+Checks:
+- Ascendant Dao > World > Check the insides (`RoomCheck.cs`): walks the player's body from the street to every seat, bed,
+  stove and counter and back. `unity/out/room-check.txt`; with pictures in `unity/out/rooms/`.
+- `AscendantDao.exe -savecheck rooms -account <empty dir> -out <dir>` (`RoomTour.cs`): the same in the packaged game, with
+  people, camera, mount, closing time and a save upstairs. Add `-batchmode -nographics` to run it with no window.
+
+Add `-each` for one door of each kind of room, `-shots` for pictures, `-speed` (`-hour 20`) for the time a frame takes.
+
+Checked 2026-12-16: 639 open buildings, 4,107 places, 12 of them not reached, in 8 buildings that can all be entered
+(a bed or seat just out of reach). The camera is blocked in 0.1% of looks in the city, as before.
+
+Measured 2026-12-16 (RX 9060 XT, High, 1600x900), along the 12 doors that stand closest together, average of two runs:
+
+| | No rooms | As played (20 rooms in) | Every door open |
+| --- | --- | --- | --- |
+| By day | 4.1 ms | 4.3 ms | 4.3 ms |
+| In the evening | 4.2 ms | 4.1 ms | 4.1 ms |
+
+Runs of the same thing differ by up to 0.5 ms, so the evening difference is noise. Longest frame 13.4 ms as played,
+12.3 ms with no rooms. All 42 room models together are 16.5 MB, so they stay in memory once seen. The laptop (Radeon
+780M) is not measured yet.
+
+Not done: the named places above; villages, farms, sect halls; people don't use the stairs while you watch.
+
 ## Test street (`Assets/Editor/KitStreet.cs`)
 
 - Unity menu: Ascendant Dao > World > Build the kit test street. It builds its own scene, separate from

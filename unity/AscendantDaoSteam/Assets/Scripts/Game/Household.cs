@@ -1,0 +1,210 @@
+// The people inside one building while its room is in (Doorway.cs): those of the crowd whose own door this is, once they
+// have come home, and a few who keep the house. They eat and sit by day, cook before meals, and at night lie in the beds:
+// never more of them than there are beds. In a shop somebody keeps the counter; in the teahouse guests come and go.
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace AscendantDao.Game
+{
+    public sealed class Household
+    {
+        sealed class Person
+        {
+            public int look, coat, id = -1; // id: their number in the crowd, or -1 for somebody who stays in
+            public float scale = 1f, from, until; public bool keeps;
+            public GameObject go; public Figure figure; public CapsuleCollider solid; public Renderer[] all;
+            public int at = -1, going = -1, leg; public bool leaving; public float phase;
+        }
+
+        readonly Doorway door; readonly RoomPlan plan; readonly Crowd crowd;
+        readonly List<Person> people = new List<Person>();
+        readonly List<int> beds = new List<int>(), seats = new List<int>(), stoves = new List<int>();
+        int counter = -1;
+        float next;
+        static readonly string[] Stay = { "oldWoman", "townswoman", "oldMan", "townsman", "washerwoman" };
+        static readonly string[] Guests = { "scholar", "townsman", "merchant", "oldMan", "townswoman", "monk", "discipleMale", "discipleFemale" };
+
+        static readonly string[] Lodgers = { "merchant", "porter", "scholar", "townsman", "monk", "youthMale", "oldMan", "townswoman" };
+        static readonly string[] Disciples = { "discipleMale", "discipleFemale", "discipleMale", "discipleFemale", "monk" };
+        static int made;
+
+        public int Count { get { int n = 0; foreach (var p in people) if (p.go != null && p.go.activeSelf) n++; return n; } }
+
+        public Household(Doorway door, RoomPlan plan, Crowd crowd)
+        {
+            this.door = door; this.plan = plan; this.crowd = crowd;
+            for (int i = 0; i < plan.places.Length; i++)
+            {
+                string act = plan.places[i].act;
+                (act == "sleep" ? beds : act == "sit" ? seats : stoves).Add(i);
+                if (act == "keep") { counter = i; stoves.Remove(i); }
+            }
+            var rnd = new System.Random(door.seed);
+            if (door.kind == Doorway.Kind.Teahouse)
+            {
+                Add(rnd, "teaMaster", door.from, door.until).keeps = true;
+                for (int i = 0; i < seats.Count; i++)
+                {
+                    float came = door.from + 0.5f + (float)rnd.NextDouble() * 8f;
+                    Add(rnd, Guests[rnd.Next(Guests.Length)], came, Mathf.Min(door.until - 0.3f, came + 3f + (float)rnd.NextDouble() * 5f));
+                }
+                return;
+            }
+            if (door.kind == Doorway.Kind.Inn)
+            {
+                // The keeper is always up for a late knock; each guest has a bed here, and by day comes and goes.
+                Add(rnd, "merchant", 0f, 0f).keeps = true;
+                for (int i = 0; i < beds.Count; i++) Add(rnd, Lodgers[rnd.Next(Lodgers.Length)], 16f + (float)rnd.NextDouble() * 3f, 8f + (float)rnd.NextDouble() * 4f);
+                return;
+            }
+            if (door.use == "hall" || door.use == "office")
+            {
+                int most = Mathf.Min(seats.Count, door.use == "hall" ? 5 : 3);
+                for (int i = 0; i < most; i++) Add(rnd, door.use == "office" ? "scholar" : i == 0 ? "sectElder" : Disciples[rnd.Next(Disciples.Length)], 7.5f + (float)rnd.NextDouble(), 17f + (float)rnd.NextDouble() * 2f);
+                return;
+            }
+            if (door.use == "guard")
+            {
+                int off = Mathf.Min(beds.Count, 2 + rnd.Next(2)); for (int i = 0; i < off; i++) Add(rnd, "guard", 0f, 0f); // the watch that is off duty
+            }
+            // Those who stay in, then everybody in the crowd with this door of their own, while there are beds.
+            int staying = door.use == "guard" ? 0 : Mathf.Min(beds.Count, 1 + rnd.Next(2));
+            for (int i = 0; i < staying; i++) Add(rnd, Stay[rnd.Next(Stay.Length)], 0f, 0f);
+            if (door.kind == Doorway.Kind.Shop) people[0].keeps = true;
+            for (int i = 0; i < crowd.people.Length && people.Count < beds.Count; i++)
+            {
+                var p = crowd.people[i];
+                if (p.home.Length < 2 || !door.Inside(p.home[p.home.Length - 1])) continue;
+                people.Add(new Person { look = p.look, coat = p.coat, scale = p.scale, id = i, phase = p.phase });
+            }
+        }
+
+        Person Add(System.Random rnd, string look, float from, float until)
+        {
+            var p = new Person { look = System.Array.FindIndex(crowd.looks, l => l.name == look), coat = rnd.Next(3), scale = 0.97f + 0.06f * (float)rnd.NextDouble(), phase = (float)rnd.NextDouble(), from = from, until = until };
+            if (p.look < 0) p.look = 0;
+            people.Add(p); return p;
+        }
+
+        /// <summary>The room is going: whoever was held in it may go out to work again.</summary>
+        public void Gone() { foreach (var p in people) { if (p.id >= 0) crowd.kept.Remove(p.id); if (p.go != null) Object.Destroy(p.go); } people.Clear(); }
+
+        bool Home(Person p)
+        {
+            if (p.id >= 0) return crowd.Doing(p.id) == "Home" && !crowd.Called(p.id);
+            return DayClock.Now == null || DayClock.Within(DayClock.Now.hour, p.from, p.until);
+        }
+
+        /// <summary>Where each should be at this hour; -1: nowhere (there is no more room).</summary>
+        int Wanted(int k)
+        {
+            var p = people[k]; float h = DayClock.Now != null ? DayClock.Now.hour : 10f;
+            if (door.kind == Doorway.Kind.Teahouse) return p.keeps ? counter : k - 1 < seats.Count ? seats[k - 1] : -1;
+            if (door.kind == Doorway.Kind.Inn) { if (p.keeps) return counter; return DayClock.Within(h, 21.75f, 6.5f) ? beds[k - 1] : k - 1 < seats.Count ? seats[k - 1] : -1; }
+            if (p.keeps && counter >= 0 && DayClock.Within(h, door.from, door.until)) return counter;
+            if (DayClock.Within(h, 21.75f, 6f)) return k < beds.Count ? beds[k] : -1;
+            bool cooking = DayClock.Within(h, 6f, 7.5f) || DayClock.Within(h, 11f, 12.5f) || DayClock.Within(h, 17f, 18.5f);
+            int first = door.kind == Doorway.Kind.Shop && people.Count > 1 ? 1 : 0; // the keeper is busy
+            if (k == first && cooking && stoves.Count > 0) return stoves[0];
+            return k < seats.Count ? seats[k] : k - seats.Count < stoves.Count ? stoves[k - seats.Count] : -1;
+        }
+
+        public void Tick(bool youAreIn, bool shown)
+        {
+            float dt = Mathf.Min(Time.deltaTime, 0.1f);
+            bool look = Time.time >= next; if (look) next = Time.time + 0.4f;
+            for (int k = 0; k < people.Count; k++)
+            {
+                var p = people[k];
+                if (look)
+                {
+                    int want = Home(p) ? Wanted(k) : -1;
+                    if (p.id >= 0) { if (want >= 0) crowd.kept.Add(p.id); else if (p.at < 0 && p.going < 0) crowd.kept.Remove(p.id); }
+                    if (want != (p.going >= 0 ? p.going : p.at) && !(p.leaving && want < 0)) Change(p, want, youAreIn);
+                }
+                if (p.go == null) continue;
+                foreach (var r in p.all) r.enabled = shown;
+                if (p.going >= 0 || p.leaving) Walk(p, dt);
+            }
+        }
+
+        bool Ground(int i) { return plan.places[i].way.Length > 1 && plan.places[i].at.y < door.door.y + 1f; }
+
+        /// <summary>To another place: on foot by the door while you are in there and it is on the ground floor, otherwise unseen.</summary>
+        void Change(Person p, int want, bool youAreIn)
+        {
+            if (want >= 0 && p.go == null) { if (made == Time.frameCount) { next = 0f; return; } made = Time.frameCount; } // one body a frame, in the whole street
+            p.leaving = false; p.going = -1;
+            if (want < 0)
+            {
+                if (youAreIn && p.at >= 0 && Ground(p.at) && p.go != null) { p.leaving = true; p.leg = plan.places[p.at].way.Length; Stand(p); return; }
+                Away(p); return;
+            }
+            if (youAreIn && p.at < 0 && Ground(want)) { Body(p); p.going = want; p.leg = 0; p.go.transform.position = World(plan.places[want].way[0]); Stand(p); return; }
+            if (youAreIn && p.at >= 0 && (InView(p.at) || InView(want))) return; // not in front of you
+            Settle(p, want);
+        }
+
+        bool InView(int i)
+        {
+            var eye = Camera.main; if (eye == null) return false;
+            var v = eye.WorldToViewportPoint(World(plan.places[i].at) + Vector3.up * 0.6f);
+            return v.z > 0f && v.x > -0.1f && v.x < 1.1f && v.y > -0.1f && v.y < 1.1f && Vector3.Distance(eye.transform.position, World(plan.places[i].at)) < 14f;
+        }
+
+        Vector3 World(Vector3 local) { return door.transform.TransformPoint(local); }
+        Vector3 Facing(int i) { var d = door.transform.TransformDirection(Vector3.Scale(plan.places[i].facing, new Vector3(Mathf.Sign(door.transform.localScale.x), 1, 1))); d.y = 0; return d.normalized; }
+
+        void Body(Person p)
+        {
+            if (p.go != null) { p.go.SetActive(true); return; }
+            var look = crowd.looks[p.look];
+            p.go = Object.Instantiate(look.prefab, door.transform.parent);
+            p.go.name = "Inside: " + look.name;
+            p.go.transform.localScale = Vector3.one * p.scale;
+            p.figure = p.go.GetComponentInChildren<Figure>(); p.solid = p.go.GetComponent<CapsuleCollider>();
+            p.all = p.go.GetComponentsInChildren<Renderer>(true);
+            if (look.coats.Length > 0) foreach (var r in p.all) if (r.sharedMaterial == look.coats[0]) r.sharedMaterial = look.coats[p.coat % look.coats.Length];
+        }
+
+        void Stand(Person p) { if (p.solid != null) p.solid.enabled = false; p.figure.Loop("Walk", 0.3f); }
+
+        void Away(Person p)
+        {
+            p.at = p.going = -1; p.leaving = false;
+            if (p.go != null) p.go.SetActive(false);
+            if (p.id >= 0) crowd.kept.Remove(p.id);
+        }
+
+        void Settle(Person p, int i)
+        {
+            Body(p); p.at = i; p.going = -1; p.leaving = false;
+            var place = plan.places[i]; var at = World(place.at); var fwd = Facing(i); var t = p.go.transform;
+            if (place.act == "sleep")
+            {
+                // On their back, the head on the pillow, the quilt over them.
+                float tall = (p.solid != null ? p.solid.height : 1.7f) * p.scale;
+                t.SetPositionAndRotation(at + fwd * (tall - 0.16f), Quaternion.LookRotation(Vector3.up, -fwd));
+            }
+            else t.SetPositionAndRotation(at, Quaternion.LookRotation(fwd));
+            if (p.solid != null) p.solid.enabled = place.act == "keep" || place.act == "stand";
+            string clip = place.act == "sleep" ? "Stand" : place.act == "sit" ? "Sit" : "Wait";
+            p.figure.BeginLoop(p.figure.Has(clip) ? clip : "Stand", p.phase);
+        }
+
+        /// <summary>In from the door to their place, or from it out to the door.</summary>
+        void Walk(Person p, float dt)
+        {
+            var place = plan.places[p.going >= 0 ? p.going : p.at]; int n = place.way.Length;
+            int target = p.going >= 0 ? p.leg + 1 : p.leg - 1;
+            if (target < 0) { Away(p); return; }
+            var to = World(target >= n ? place.at : place.way[target]); var t = p.go.transform;
+            var d = to - t.position; var flat = new Vector3(d.x, 0, d.z);
+            if (flat.sqrMagnitude > 1e-4f) t.rotation = Quaternion.Slerp(t.rotation, Quaternion.LookRotation(flat), 1f - Mathf.Exp(-7f * dt));
+            t.position = Vector3.MoveTowards(t.position, to, 1.15f * dt);
+            if ((t.position - to).sqrMagnitude > 1e-3f) return;
+            p.leg = target;
+            if (p.going >= 0 && target >= n) Settle(p, p.going);
+        }
+    }
+}

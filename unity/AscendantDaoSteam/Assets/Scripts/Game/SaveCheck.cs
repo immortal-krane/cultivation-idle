@@ -211,7 +211,7 @@ namespace AscendantDao.Game
             Application.Quit();
         }
 
-        static string At(Vector3 p) { return string.Format(CultureInfo.InvariantCulture, "{0:0.00} E, {1:0.00} N, {2:0.00} m", -p.x, -p.z, p.y); }
+        public static string At(Vector3 p) { return string.Format(CultureInfo.InvariantCulture, "{0:0.00} E, {1:0.00} N, {2:0.00} m", -p.x, -p.z, p.y); }
 
         IEnumerator Start()
         {
@@ -231,6 +231,7 @@ namespace AscendantDao.Game
             while (k.Engine != null && k.Engine.State != EngineState.Ready && k.Engine.State != EngineState.Failed && Time.realtimeSinceStartup < until) yield return null;
             yield return new WaitForSeconds(0.5f);
             if (mode == "fly") { yield return Aloft(k, dir, file); yield break; }
+            if (mode == "rooms") { yield return gameObject.AddComponent<RoomTour>().Run(k, file); yield break; }
             if (mode == "dao") { yield return Dao(k, file); yield break; }
             if (mode == "through") { yield return Through(k, file); yield break; }
             if (mode == "frames") { yield return Frames(k, file); yield break; }
@@ -238,6 +239,7 @@ namespace AscendantDao.Game
             if (k.Hud.MenuOpen) { yield return Shot("away"); k.Engine.DismissAway(); k.Hud.CloseAll(); }
             text += "state " + k.Session.State + "\nopened " + At(w.transform.position) + ", facing " + w.transform.eulerAngles.y.ToString("0", CultureInfo.InvariantCulture)
                 + ", hour " + k.clock.hour.ToString("0.00", CultureInfo.InvariantCulture) + "\nfooting " + k.rig.Landed + "\ntold " + (k.Told ?? "nothing") + "\nfigure " + w.figure.transform.parent.name + "\n";
+            foreach (var d in Doorway.All) if (d.Inside(w.transform.position)) text += "inside " + d.title + ", its room " + (d.Loaded ? "in" : "not in") + "\n";
             var to = Route.Arg("-to");
             if (to != null)
             {

@@ -31,7 +31,7 @@ namespace AscendantDao.EditorTools
                 var verts = new List<Vector3>(); var uvs = new List<Vector2>(); var tris = new[] { new List<int>(), new List<int>() };
                 foreach (var k in kitPicks)
                 {
-                    if (k.v == null || k.v.kit != "stall" && k.v.kit != "shop" || !InTile(k.f.c, a, b) || TradeGroup(k) != g) continue;
+                    if (k.v == null || k.v.kit != "stall" && k.v.kit != "shop" || !InTile(k.f.c, a, b) || TradeGroup(k) != g || OpenOf(k) != null) continue; // an open shop has boards of its own (FoothillsRooms.cs)
                     var m = Matrix4x4.TRS(k.at, Quaternion.Euler(0, k.yaw, 0), new Vector3(k.sx, HeightOf(k), k.sz));
                     float w = k.v.w, d = k.v.d;
                     if (k.v.kit == "stall") Hull(m, new Vector3(0, 0.62f, d * 0.5f - 0.55f), new Vector2(w - 0.16f, 0.98f), new Vector2(w - 0.62f, 0.5f), 0.74f, 1.1f, verts, uvs, tris[0]);

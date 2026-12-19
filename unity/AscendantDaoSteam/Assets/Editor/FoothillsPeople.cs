@@ -231,7 +231,7 @@ namespace AscendantDao.EditorTools
             foreach (var k in kitPicks)
             {
                 if (!InKitArea(k.f.c) || k.model == null || k.f.model == null) continue;
-                string m = k.f.model, who = m.Contains("auction") ? "auctioneer" : m.Contains("tea") ? "teaMaster" : m.Contains("inn") || m.Contains("restaurant") || m.Contains("wine") ? "host" : null;
+                string m = k.f.model, who = m.Contains("auction") ? "auctioneer" : m.Contains("tea") ? (OpenOf(k) != null ? "host" : "teaMaster") : m.Contains("inn") || m.Contains("restaurant") || m.Contains("wine") ? "host" : null;
                 if (who == null) continue;
                 var n = FwdOf(k.yaw); var side = new Vector2(n.y, -n.x);
                 float reach = Mathf.Max(k.f.d, k.local.size.z * k.sx) * 0.5f + 0.9f;

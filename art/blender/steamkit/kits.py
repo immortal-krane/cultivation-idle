@@ -174,12 +174,49 @@ def _eave_details(m, look, x0, x1, y0, y1, xs, ys, zt, wealth, sides=True, back=
             P.brackets(m, x, y, zt - 0.02, look.frame, [out], n=1 + wealth // 2, reach=0.3 + 0.12 * wealth)
 
 
+# -- buildings one can go into (rooms.py) --------------------------------------------------------------
+
+STAIR_W, STAIR_RUN = 1.0, 4.2  # a stair's width, and how far it runs to climb a storey
+WELL = 0.6  # how far past a stair's foot the floor above ends: headroom for whoever climbs it
+
+
+def stairwell(spec):
+    """Where an open building's stair is, or None: (x0, x1, y0, y1), climbing from y0 to y1 along the wall away from the door."""
+    if not spec.get('open') or spec['storeys'] < 2:
+        return None
+    w, d, side = spec['w'], spec['d'], spec['stair']
+    from_ = spec['stairFrom'] - d / 2
+    x = side * (w / 2 - 0.22)
+    return (min(x, x - side * STAIR_W), max(x, x - side * STAIR_W), from_, from_ + STAIR_RUN)
+
+
+def under_steps(x0, x1, y0, ph):
+    """An open shop's steps below its own ground line: three, 17 cm each."""
+    top = ph * 0.5 if ph > 0.2 else ph
+    y = y0 - (1.62 if ph > 0.2 else 1.3)
+    return [((x0 - 0.05, y - k * 0.32, -0.8), (x1 + 0.05, y - (k - 1) * 0.32, top - k * 0.17)) for k in (1, 2, 3)]
+
+
+def slab(m, lo, hi, mat, hole=None):
+    """A floor between storeys, with the stair's opening left out of it."""
+    if hole is None:
+        m.box(lo, hi, mat)
+        return
+    hx0, hx1, hy0, hy1 = hole
+    hy0 += WELL  # the foot of the stair is still under the floor
+    for (a0, a1), (b0, b1) in (((lo[0], hi[0]), (lo[1], hy0)), ((lo[0], hi[0]), (hy1, hi[1])), ((lo[0], hx0), (hy0, hy1)), ((hx1, hi[0]), (hy0, hy1))):
+        if a1 - a0 > 0.01 and b1 - b0 > 0.01:
+            m.box((a0, b0, lo[2]), (a1, b1, hi[2]), mat)
+
+
 # -- windows ---------------------------------------------------------------------------------------
 
 def window(m, look, lod, centre, w, h, face=0):
     """A window on a wall. Far models: the lattice picture alone. Near model: a timber frame standing out from
     the wall round it, so the lattice sits back in a reveal; a sill under it; and on some windows (chosen by
     where the window is, so a building's layout never changes) the shutters folded back against the wall."""
+    if getattr(m, 'windows', None) is not None:  # an open building's room draws the same window from inside (rooms.py)
+        m.windows.append([round(v, 3) for v in (*centre, w, h, face)])
     if lod > 0:
         P.panel(m, look.window, centre, w, h, face=face)
         return
@@ -251,6 +288,7 @@ def residence(spec, lod=0):
     look = Look(wealth, rnd).for_review(spec)
     roof_lod = max(lod, 1)  # plain slopes: the near model's roof wears the tile texture
     name = spec['name'] + ('' if lod == 0 else f'_LOD{lod}')
+    is_open, well = spec.get('open'), stairwell(spec)
     ph = PLINTH[wealth]
     top_z = ph + storeys * STOREY
     thatch = wealth == 0 and spec.get('roof') != 'gable' and rnd.random() < 0.7
@@ -273,6 +311,7 @@ def residence(spec, lod=0):
     door_w, door_h = (1.8, 2.5) if double else (1.1, 2.3)
     _plinth(m, look, w, d, ph, door_x, door_w)
     sockets = {'doors': [], 'storeys': [ph + i * STOREY for i in range(storeys)], 'bays': [nx, ny]}
+    m.windows = [] if is_open else None
 
     posts_x = [x0 + bx * i for i in range(1, nx)]
     posts_y = [y0 + by * i for i in range(1, ny)]
@@ -280,28 +319,29 @@ def residence(spec, lod=0):
     for s in range(storeys):
         z0, z1 = ph + s * STOREY, ph + (s + 1) * STOREY
         P.shell(m, x0, x1, y0, y1, z0, z1, look.wall, look.frame, post=0.12 + 0.03 * wealth, round_posts=wealth > 0,
-                beam=0.22, posts_x=posts_x, posts_y=posts_y, sill=lod == 0)
+                beam=0.22, posts_x=posts_x, posts_y=posts_y, sill=lod == 0, doorway=(door_x, door_w, door_h) if is_open and s == 0 else None)
         if s == 0 and wealth > 0 and lod == 0:
             _feet(m, look, [x0, x1] + posts_x, [y0, y1], z0)
         if s > 0:
             # The floor between storeys shows as a band round the outside.
-            m.box((x0 - 0.08, y0 - 0.08, z0 - 0.18), (x1 + 0.08, y1 + 0.08, z0 + 0.02), look.frame['X'])
+            slab(m, (x0 - 0.08, y0 - 0.08, z0 - 0.18), (x1 + 0.08, y1 + 0.08, z0 + 0.02), look.frame['X'], well)
         # The front, bay by bay.
         for i in range(nx):
             cx = x0 + bx * (i + 0.5)
             if s == 0 and i == door_bay:
-                P.panel(m, look.door, (cx, y0 - 0.02, z0 + door_h / 2 + 0.02), door_w, door_h, depth=0.06)
+                if not is_open:  # an open house's leaves are models of their own, which Unity hangs and swings
+                    P.panel(m, look.door, (cx, y0 - 0.02, z0 + door_h / 2 + 0.02), door_w, door_h, depth=0.06)
                 if lod == 0:  # the door's frame: jambs, a lintel and a timber threshold to step over
                     t = 0.11
                     m.box((cx - door_w / 2 - t, y0 - 0.1, z0), (cx - door_w / 2, y0, z0 + door_h + 0.04), look.frame['Z'])
                     m.box((cx + door_w / 2, y0 - 0.1, z0), (cx + door_w / 2 + t, y0, z0 + door_h + 0.04), look.frame['Z'])
                     m.box((cx - door_w / 2 - t - 0.08, y0 - 0.12, z0 + door_h + 0.04), (cx + door_w / 2 + t + 0.08, y0, z0 + door_h + 0.2), look.frame['X'])
-                    m.box((cx - door_w / 2, y0 - 0.12, z0), (cx + door_w / 2, y0 + 0.02, z0 + 0.14), look.frame['X'])
+                    m.box((cx - door_w / 2, y0 - 0.12, z0), (cx + door_w / 2, y0 + (0.18 if is_open else 0.02), z0 + (0.04 if is_open else 0.14)), look.frame['X'])
                 sockets['doors'].append({'x': round(cx, 3), 'y': round(y0, 3), 'z': round(z0, 3), 'w': door_w, 'h': door_h})
             elif wealth > 0 or rnd.random() < 0.6:
                 window(m, look, lod, (cx, y0 - 0.02, z0 + 1.55), min(win[0] * (1.2 if s else 1), bx - 0.8), win[1] * (1.12 if s else 1))
         # A balcony along the upper front for the better-off.
-        if s > 0 and wealth > 0 and lod == 0 and rnd.random() < (0.5 + 0.3 * wealth):
+        if s > 0 and wealth > 0 and rnd.random() < (0.5 + 0.3 * wealth) and lod == 0:
             m.box((x0 + 0.1, y0 - 0.9, z0 - 0.1), (x1 - 0.1, y0, z0 + 0.04), look.wood['Y'])
             P.railing(m, (x0 + 0.15, y0 - 0.85), (x1 - 0.15, y0 - 0.85), z0 + 0.04, look.frame, height=0.85, posts=nx)
             for x in [x0 + 0.15, x1 - 0.15] + posts_x:
@@ -328,6 +368,8 @@ def residence(spec, lod=0):
         _porch(m, look, w, d, top_z, posts_x, lod)
     roof_top = _roof(m, look, w, d, top_z, kind, 0 if thatch and walls and lod == 0 else roof_lod, thatch=thatch, eave_reach=PORCH if spec.get('porch') else None)
     sockets['roofTop'] = round(roof_top, 3)
+    if is_open:
+        sockets['windows'] = m.windows
     return m, sockets
 
 
@@ -412,20 +454,26 @@ def shop(spec, lod=0):
     if lod == 0 and ph > 0.2:  # a step down from the walk to the street, the walk's edge in darker stone
         m.box((x0 - 0.05, y0 - 1.62, 0), (x1 + 0.05, y0 - 1.3, ph * 0.5), look.stone, skip=('bottom',))
         m.box((x0 - 0.05, y0 - 1.36, ph - 0.06), (x1 + 0.05, y0 - 1.26, ph + 0.01), look.stone_dark, skip=('bottom',))
+    if lod == 0 and spec.get('open'):  # more steps down under the ground: they show where the street falls away from the walk
+        for lo, hi in under_steps(x0, x1, y0, ph):
+            m.box(lo, hi, look.stone, skip=('bottom',))
     sockets = {'doors': [], 'storeys': [ph + i * STOREY for i in range(storeys)], 'bays': [1, ny]}
+    is_open, well = spec.get('open'), stairwell(spec)
+    m.windows = [] if is_open else None
     posts_y = [y0 + by * i for i in range(1, ny)]
 
     z1 = ph + STOREY
     P.shell(m, x0, x1, y0, y1, ph, z1, look.wall, look.frame, open_sides='F', post=0.14 + 0.02 * wealth,
             round_posts=wealth > 0, posts_y=posts_y, sill=lod == 0)
     # The sides at a row's end: a rail at sill and head height, and a window in some back bays, so no side is blank.
+    lit = {(sx, j): rnd.random() < 0.6 for sx in (-1, 1) for j in range(1, ny)}  # drawn for every level of detail: the way in must not change sides far off
     if lod == 0:
         for sx in (-1, 1):
             xo = sx * (w / 2 + 0.03)
             for zz in (ph + 0.9, ph + 2.3):
                 m.box((min(xo, xo + sx * 0.06), y0 + 0.2, zz - 0.08), (max(xo, xo + sx * 0.06), y1 - 0.1, zz), look.frame['Y'])
             for j in range(1, ny):
-                if rnd.random() < 0.6:
+                if lit[sx, j]:
                     window(m, look, lod, (sx * (w / 2 + 0.04), y0 + by * (j + 0.5), ph + 1.6), min(1.1, by - 0.8), 0.9, face=sx * 90)
     # Counter across the front, with the way in at one side (a full-width door is the shop itself).
     gap = 1.2
@@ -463,11 +511,11 @@ def shop(spec, lod=0):
 
     if storeys > 1:
         z0, z2 = z1, ph + 2 * STOREY
-        m.box((x0 - 0.08, y0 - 0.08, z0 - 0.18), (x1 + 0.08, y1 + 0.08, z0 + 0.02), look.frame['X'])
+        slab(m, (x0 - 0.08, y0 - 0.08, z0 - 0.18), (x1 + 0.08, y1 + 0.08, z0 + 0.02), look.frame['X'], well)
         P.shell(m, x0, x1, y0, y1, z0, z2, look.wall, look.frame, post=0.14 + 0.02 * wealth, round_posts=wealth > 0,
                 posts_y=posts_y, sill=lod == 0)
         window(m, look, lod, (0, y0 - 0.02, z0 + 1.5), min(w - 1.2, 2.8), 1.5)
-        side_balcony = wealth > 0 and lod == 0 and rnd.random() < 0.35
+        side_balcony = wealth > 0 and rnd.random() < 0.35 and lod == 0
         for sx in (-1, 1):
             for j in range(ny):
                 if rnd.random() < 0.75:
@@ -491,6 +539,8 @@ def shop(spec, lod=0):
     # The main roof: eaves to the street and the back, gables to the sides, no horns so rows can abut.
     roof_top = _roof(m, look, w, d, top_z, 'gable', roof_lod, eave_reach=0.6)
     sockets['roofTop'] = round(roof_top, 3)
+    if is_open:
+        sockets['windows'] = m.windows
     return m, sockets
 
 
