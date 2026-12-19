@@ -124,7 +124,25 @@ namespace AscendantDao.EditorTools
                 if (!ways.Exists(w => Vector2.Distance(p, w[0]) > 3.5f && Vector2.Distance(p, w[w.Length - 1]) > 3.5f && OnLine(w, p, Mathf.Max(half + 0.45f, Mathf.Min(1.1f, Mathf.Max(d.v.w, d.v.d) * 0.5f * d.scale) + 0.4f)))) return false;
                 int n; gone.TryGetValue(d.v.name, out n); gone[d.v.name] = n + 1; return true;
             });
-            var said = ""; foreach (var kv in gone) said += " " + kv.Key + " " + kv.Value; report.Add("    things taken out of the ways:" + (said.Length == 0 ? " none" : said));
+            // A waystone stood in a way (the ferry's, where the way to the ore passes it) steps aside, to the nearer clear side; it goes only if neither side has room.
+            int aside = 0, taken = 0;
+            for (int i = plants.Count - 1; i >= 0; i--)
+            {
+                var t = plants[i]; if (t.model != "buildings/waystone") continue;
+                var p = new Vector2(t.at.x, t.at.z); const float room = 1.5f; // half the stone, a body, and a little
+                var way = ways.Find(w => OnLine(w, p, room)); if (way == null) continue;
+                int s = 0; float near = float.MaxValue; for (int k = 0; k + 1 < way.Length; k++) { float d = SegDist(p, way[k], way[k + 1]); if (d < near) { near = d; s = k; } }
+                var along = (way[s + 1] - way[s]).normalized; var side = new Vector2(-along.y, along.x); if (Vector2.Dot(p - way[s], side) < 0) side = -side;
+                bool moved = false;
+                foreach (float e in new[] { 1f, -1f })
+                    for (float m = room - near + 0.2f; m <= 4f && !moved; m += 0.4f)
+                    {
+                        var q = p + side * e * (e > 0 ? m : m + near * 2f); if (ways.Exists(w => OnLine(w, q, room)) || WaterHere(q.x, q.y) || roadAt[Cell(q.x, q.y)] > 0.3f || !Clear(q, 0.6f, null, false)) continue;
+                        t.at = new Vector3(q.x, Hat(q.x, q.y) - 0.03f, q.y); plants[i] = t; moved = true; aside++;
+                    }
+                if (!moved) { plants.RemoveAt(i); taken++; }
+            }
+            var said = ""; foreach (var kv in gone) said += " " + kv.Key + " " + kv.Value; report.Add("    things taken out of the ways:" + (said.Length == 0 ? " none" : said) + (aside + taken > 0 ? "; " + aside + " waystones stepped aside, " + taken + " taken away" : ""));
         }
 
         /// <summary>A trail that would set off from under a house sets off from beside it.</summary>
@@ -133,7 +151,9 @@ namespace AscendantDao.EditorTools
             foreach (var r in roads)
             {
                 if (r.kind != "trail") continue; int cut = 0;
-                for (int i = 0; i < r.pts.Count - 6 && i < 22; i++) if (feet.Exists(f => f.cat != "wall" && InFoot(f, r.pts[i], 1.9f)) || gateways.Exists(g => Vector2.Distance(new Vector2(g.at.x, g.at.z), r.pts[i]) < 8.5f)) cut = i + 1;
+                for (int i = 0; i < r.pts.Count - 6 && i < 22; i++)
+                    if (feet.Exists(f => f.cat != "wall" && InFoot(f, r.pts[i], 1.9f)) || gateways.Exists(g => Vector2.Distance(new Vector2(g.at.x, g.at.z), r.pts[i]) < 8.5f)
+                        || walls.Exists(f => InFoot(f, r.pts[i], 0.9f) && !Through(f, r.pts[i], 0.4f))) cut = i + 1; // nor from inside a village's wall or its gate post, where the wall gave it no opening of its own
                 if (cut == 0) continue; r.pts.RemoveRange(0, cut); if (r.prof != null && r.prof.Length > cut) { var left = new float[r.prof.Length - cut]; System.Array.Copy(r.prof, cut, left, 0, left.Length); r.prof = left; }
                 report.Add("    " + r.name + " sets off " + cut * 2 + " m on, clear of a house");
             }

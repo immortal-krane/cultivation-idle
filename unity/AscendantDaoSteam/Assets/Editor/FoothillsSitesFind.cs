@@ -68,6 +68,7 @@ namespace AscendantDao.EditorTools
                 {
                     if (tried.Count > 40) break;
                     if (tried.Exists(q => Vector2.Distance(q, g.Value) < (rule.within < 150f ? 7f : 24f))) continue; // the same ground again
+                    if (kind == "land" && feet.Exists(f => f.cat != "lot" && InFoot(f, g.Value, room + 1.5f))) continue; // a plot is nobody's back yard: the houses along a road outside a town's wall are not in fromBuilt
                     tried.Add(g.Value);
                     var site = new Reserved { id = id, kind = kind, name = name, look = look, room = room, at = g.Value, front = rule.front(g.Value).normalized, stand = StandOff(kind, room) };
                     site.way = WayTo(site, rule.reach); if (site.way == null) continue;
@@ -103,7 +104,7 @@ namespace AscendantDao.EditorTools
                 for (int i = 0; i < r.pts.Count; i += 3)
                 {
                     var p = r.pts[i]; float d = Vector2.Distance(p, to); if (d >= best || InCity(p) || fromWater[Cell(p.x, p.y)] < 8f) continue; // not from a bridge's end
-                    d += WetLine(p, to) * 6f; if (d < best) { best = d; from = p; }
+                    d += WetLine(p, to) * 6f; if (d < best && !feet.Exists(f => f.cat != "wall" && f.cat != "lot" && InFoot(f, p, 1f))) { best = d; from = p; } // nor from under a roof: a lane that runs up to a workshop ends inside it
                 }
             if (from == Vector2.zero && afoot == null) return null;
             if (from == Vector2.zero) from = to;

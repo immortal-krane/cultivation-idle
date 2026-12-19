@@ -46,6 +46,11 @@ namespace AscendantDao.EditorTools
             Shun(); HighLand(); Afoot(); // LandAfoot.cs
             Known(region); Seats(rnd); Hunts(region, rnd); Gathering(region, rnd); Banks(rnd); Secrets(region, rnd); Meetings(rnd); Homesteads(rnd); Benches(); Shelters();
             EvenWays(); // LandWays.cs
+            foreach (var w in walkedWays) // said, so a way laid through a house is known before anybody walks it
+            {
+                if (!Trodden(w.Key)) continue;
+                foreach (var p in w.Value) { var f = feet.Find(o => o.cat != "wall" && o.cat != "lot" && InFoot(o, p, 0.2f)) ?? walls.Find(o => InFoot(o, p, 0.2f) && !Through(o, p, 0.4f)); if (f == null) continue; report.Add("    " + w.Key + " runs under " + (f.model ?? f.cat) + " at " + (-p.x).ToString("0") + " E, " + (-p.y).ToString("0") + " N"); break; }
+            }
             File.WriteAllLines(OutFile("place-ways.txt"), placeWays); // what PlaceCheck walks, with the ways to these
             shun = null; fromRoad = fromWater = fromBuilt = null; afoot = null; afootBy = null;
 

@@ -229,7 +229,7 @@ namespace AscendantDao.EditorTools
         static List<Vector2> WayHome(Vector2 from, float least, out Door door)
         {
             door = null; int start;
-            if (!NearestOpen(from, 3f, out start)) return null;
+            if (!NearestOpen(from, 3f, out start)) { noWay = "no open ground within 3 m of them"; return null; }
             var cost = new Dictionary<int, float> { { start, 0f } }; var came = new Dictionary<int, int>(); var done = new HashSet<int>();
             var heap = new List<Step> { new Step { cell = start } };
             while (heap.Count > 0)
@@ -242,7 +242,7 @@ namespace AscendantDao.EditorTools
                     while (true) { int l = i * 2 + 1, s = i; if (l < heap.Count && heap[l].cost < heap[s].cost) s = l; if (l + 1 < heap.Count && heap[l + 1].cost < heap[s].cost) s = l + 1; if (s == i) break; var t = heap[i]; heap[i] = heap[s]; heap[s] = t; i = s; }
                 }
                 if (!done.Add(top.cell)) continue;
-                if (top.cost > furthest) return null;
+                if (top.cost > furthest) { noWay = "no door with room within " + furthest.ToString("0") + " m"; return null; }
                 Door d;
                 if (top.cost >= least && doorAt.TryGetValue(top.cell, out d) && d.living < d.room)
                 {
@@ -274,8 +274,10 @@ namespace AscendantDao.EditorTools
                         while (i > 0 && heap[(i - 1) / 2].cost > heap[i].cost) { var t = heap[i]; heap[i] = heap[(i - 1) / 2]; heap[(i - 1) / 2] = t; i = (i - 1) / 2; }
                     }
             }
-            return null;
+            noWay = "shut in: " + done.Count + " steps of open ground and no door on it"; return null;
         }
+
+        static string noWay = ""; static readonly Dictionary<Vector3, string> whyLeft = new Dictionary<Vector3, string>(); // why the last look found somebody no way, by where they stand (Leave renumbers them)
 
         static readonly Dictionary<int, Vector3[]> leaving = new Dictionary<int, Vector3[]>(); // how somebody gets out from behind a counter
         static readonly Dictionary<int, Door> livesIn = new Dictionary<int, Door>();
@@ -312,12 +314,22 @@ namespace AscendantDao.EditorTools
         /// <summary>Everybody's way home, once everybody has their place.</summary>
         static void WaysHome(System.Random rnd)
         {
-            perMetre = 1; further = false; furthest = 220f; Doors(); stepped = stuck = 0; propFeet.Clear(); MakeSquares(); standingBy = null; plinth.Clear(); stepAt.Clear();
+            perMetre = 1; further = false; furthest = 220f; Doors(); stepped = stuck = 0; propFeet.Clear(); MakeSquares(); standingBy = null; plinth.Clear(); stepAt.Clear(); whyLeft.Clear();
             int none = 0, n = 0; float walked = 0, longest = 0; var all = new List<int>(); for (int i = 0; i < folk.Count; i++) all.Add(i);
-            var left = new List<int>(); var found = new List<string>();
-            for (int look_ = 0; look_ < 3; look_++)
+            var left = new List<int>(); var found = new List<string>(); int housed = 0;
+            // Three looks, each wider than the last. Then, while anybody is still left and the look before found somebody a door: the
+            // same again with every house taking eight more. A peak with no dormitory of its own (the Supreme Peak) fills its
+            // neighbours' before everybody up there has a bed, and whoever is left over would stand at their post all night.
+            for (int look_ = 0; look_ < 7; look_++)
             {
-            if (look_ > 0) { if (left.Count == 0) break; all = left; left = new List<int>(); further = true; perMetre = look_ == 1 ? 2 : 1; furthest = look_ == 1 ? 120f : 480f; MoreDoors(look_ == 1); }
+            if (look_ > 0)
+            {
+                if (left.Count == 0 || look_ > 3 && n == housed) break;
+                all = left; left = new List<int>(); further = true; perMetre = look_ == 1 ? 2 : 1; furthest = look_ == 1 ? 120f : 480f;
+                if (look_ > 2) foreach (var d in doors) d.room += 8;
+                MoreDoors(look_ == 1);
+            }
+            housed = n;
             foreach (int i in all)
             {
                 var p = folk[i]; p.home = new Vector3[0];
@@ -335,7 +347,7 @@ namespace AscendantDao.EditorTools
                         if (leaving.TryGetValue(i, out outOf)) pts.AddRange(outOf);
                         var end = pts[pts.Count - 1];
                         var way = WayHome(new Vector2(end.x, end.z), further ? 0f : Rand(rnd, 8f, 45f), out door);
-                        if (way == null) { left.Add(i); folk[i] = p; continue; }
+                        if (way == null) { left.Add(i); whyLeft[p.path[0]] = noWay; folk[i] = p; continue; }
                         foreach (var q in way) pts.Add(Along(q));
                         pts.Add(door.step); pts.AddRange(door.inside);
                     }
@@ -350,7 +362,10 @@ namespace AscendantDao.EditorTools
             }
             int sealed_ = Leave(left);
             none = left.Count - sealed_; perMetre = 1; further = false;
+            var homeless = new List<string>(); // by name and place, so the report says who, not only how many
+            for (int i = 0; i < folk.Count && homeless.Count < 60; i++) { var p = folk[i]; if (p.from != p.until && p.home.Length == 0) homeless.Add(lookNames[p.look] + " (" + p.act + ") at " + (-p.path[0].x).ToString("0") + " E, " + (-p.path[0].z).ToString("0") + " N, " + p.path[0].y.ToString("0") + " m" + (whyLeft.ContainsKey(p.path[0]) ? " (" + whyLeft[p.path[0]] + ")" : "")); }
             report.Add("  homes: " + n + " people with a door of their own among " + doors.Count + " (" + high + " more sit too high over the street), on average " + (walked / Mathf.Max(1, n)).ToString("0") + " m away, at most " + longest.ToString("0") + " m; " + none + " with no way home (they leave out of sight; found by each look: " + string.Join(", ", found.ToArray()) + "); " + sealed_ + " taken out of corners nobody could have walked into; " + stepped + " steps round things in the way" + (stuck > 0 ? ", " + stuck + " with no room to" : ""));
+            if (homeless.Count > 0) report.Add("    no way home: " + string.Join("; ", homeless.ToArray()));
         }
 
         // ------------------------------------------------------------------ round what stands in the way

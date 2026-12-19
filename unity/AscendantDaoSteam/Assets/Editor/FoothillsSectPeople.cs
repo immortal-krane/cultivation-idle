@@ -251,6 +251,10 @@ namespace AscendantDao.EditorTools
                         var over = U(c + d * (s + 9f)); // the drop begins within a few steps
                         if (Hat(over.x, over.y) > level - 9f) break;
                         p = U(c + d * (s - 1.6f)); if (!SectFree(p, 1.2f, level) || ByPerson(p, 9f)) break;
+                        // And a way back in off the rim: a ledge outside the terrace's rail or hedge is a seat nobody could go home from.
+                        bool shut = false;
+                        for (float back = 0.5f; back <= 10f && !shut; back += 0.5f) { var q = U(c + d * (s - 1.6f - back)); shut = Mathf.Abs(Hat(q.x, q.y) - level) > 0.8f || Rise(q, 0.5f) >= 0.7f || Blocked(q, 0.35f) || ByPlant(q, 0.25f) || ByRail(q, 0f); }
+                        if (shut) break;
                         AddPerson(Disciple(rnd), Crowd.Act.Meditate, rnd, YawOfDir(U(d)), got == 0 ? 4.5f : 14f, got == 0 ? 13f : 21.5f, false, OnGround(p)); got++; break;
                     }
                 }

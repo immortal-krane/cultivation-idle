@@ -348,8 +348,19 @@ namespace AscendantDao.EditorTools
         static float Steepest(Road r)
         {
             float s = 0;
-            for (int i = 1; i < r.pts.Count; i++) s = Mathf.Max(s, Mathf.Abs(r.prof[i] - r.prof[i - 1]) / 2f);
+            for (int i = 1; i < r.pts.Count; i++) s = Mathf.Max(s, Mathf.Abs(Trod(r, i) - Trod(r, i - 1)) / 2f);
             return s;
+        }
+
+        /// <summary>The height a foot is at on a road's point: over a bridge its deck, not the bed beneath it.</summary>
+        static float Trod(Road r, int i)
+        {
+            foreach (var o in bridgeLog)
+            {
+                if (o.road != r.id) continue; var d = o.b - o.a; float t = Vector2.Dot(r.pts[i] - o.a, d) / Mathf.Max(1e-4f, d.sqrMagnitude);
+                if (t >= 0f && t <= 1f && (o.a + d * t - r.pts[i]).sqrMagnitude < 1f) return o.Deck(t);
+            }
+            return r.prof[i];
         }
 
         /// <summary>Cuts the road's bed: level across, embankments of about 1 in 1.5; never into water.</summary>

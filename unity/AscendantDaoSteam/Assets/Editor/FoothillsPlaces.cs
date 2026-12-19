@@ -80,9 +80,10 @@ namespace AscendantDao.EditorTools
         static void PathTo(string id, string name, Vector2 to, float within, float width, params string[] from)
         {
             Vector2 at = Vector2.zero; float best = within;
+            bool only = System.Array.Exists(from, id => !id.StartsWith("place")); // roads named: those alone. A footpath named: one more to set off from, beside every road
             foreach (var r in roads)
             {
-                if (r.id.StartsWith("place") || from.Length > 0 && System.Array.IndexOf(from, r.id) < 0) continue;
+                if (System.Array.IndexOf(from, r.id) < 0 && (only || r.id.StartsWith("place"))) continue;
                 foreach (var p in r.pts) { if (InCity(p)) continue; float d = Vector2.Distance(p, to); if (d >= best) continue; d += WetLine(p, to) * 8f + (Walled(p, to) ? 2000f : 0f); if (d < best && !NearBridge(p, 7f) && !feet.Exists(f => InFoot(f, p, 5f))) { best = d; at = p; } }
             }
             if (at == Vector2.zero) { report.Add("    no road within " + within + " m of " + name); return; }
@@ -97,6 +98,7 @@ namespace AscendantDao.EditorTools
             Cut(t); roads.Add(t); Walked(t.name, t.pts.ToArray());
             int hit = 0; foreach (var p in t.pts) foreach (var f in feet) if (InFoot(f, p, 0.4f)) { hit++; break; }
             report.Add("    " + t.name + ", from " + (-at.x).ToString("0") + " E, " + (-at.y).ToString("0") + " N: " + ((t.pts.Count - 1) * 2) + " m, steepest " + (Steepest(t) * 100f).ToString("0") + "%, " + over + " bridges" + (hit > 0 ? ", " + hit + " of its points under a building" : ""));
+            if (Steepest(t) > 0.3f) { int k = 1; for (int i = 1; i < t.pts.Count; i++) if (Mathf.Abs(t.prof[i] - t.prof[i - 1]) > Mathf.Abs(t.prof[k] - t.prof[k - 1])) k = i; var all = new List<string>(); foreach (float y in t.prof) all.Add(y.ToString("0.0")); report.Add("      steepest between its points " + (k - 1) + " and " + k + " of " + t.pts.Count + ": " + string.Join(" ", all.ToArray())); }
         }
 
         /// <summary>How much of the straight line between two points is over water, in metres.</summary>
@@ -140,7 +142,8 @@ namespace AscendantDao.EditorTools
             pl = Crag("caveSpring", "the Spring Cave", "springCave", U(new Vector2(-880, 1120)), 95f, rnd, p => Mathf.Max(-4f, -Vector2.Distance(p, U(new Vector2(-895, 1140))) * 0.05f));
             if (pl != null) PathTo("springCave", pl.name, pl.c + pl.front * 8f, 900f, 1.6f);
             Crag("caveHermit", "the Hermit's Empty Cave", "hermitCave", U(new Vector2(260, 790)), 150f, rnd, null);
-            Crag("caveDen", "the Wolf's Den", "den", U(new Vector2(760, 640)), 95f, rnd, p => Hat(p.x, p.y) > 53f ? -99f : 0f);
+            pl = Crag("caveDen", "the Wolf's Den", "den", U(new Vector2(760, 640)), 95f, rnd, p => Hat(p.x, p.y) > 53f ? -99f : 0f);
+            if (pl != null) PathTo("den", pl.name, pl.c + pl.front * 8f, 400f, 1.6f, "placecliffStair"); // a way of its own, off the path to the Cliff Stair or the nearest road
             f = Against("sealedDoor", U(new Vector2(-630, 1330)), 130f, rnd, p => Hat(p.x, p.y) * 0.05f);
             if (f != null) Open(f.c + FrontOf(f) * 9f, 10f, 0.25f);
             Put("sealedDoor", "the Sealed Door", f, f == null ? Vector2.up : FrontOf(f));
