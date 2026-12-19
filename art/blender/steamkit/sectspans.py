@@ -19,6 +19,11 @@ import bridges as B
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FLIGHT = 20  # steps between landings (FoothillsSect.cs uses the same)
+# Openings in a grand stair's balustrade where a way meets it from the side: name -> (side, x along the stair, width).
+# Azure's first climb: the trail from Mountain village to its lookout comes in through the east rail (side +1) about
+# 10.8 m above the stair's middle and leaves over its top end (owner's choice 2026-12-19: open the stair's side, so
+# nothing else in the land moves). Only this model changes; no other land has a stair of this name.
+OPENINGS = {'sectStair_0': [(1, 10.8, 2.6)]}
 
 
 def load():
@@ -100,15 +105,30 @@ def _grand(m, S, b, lod, cols):
                 m.box((x0, cuts[i] + (0.008 if i else 0), y - rise - 0.12), (x1 + 0.05, cuts[i + 1] - (0.008 if i < 3 else 0), y), tones[(k * 2 + i) % 3], skip=('bottom',))
     else:
         B._run(m, S.dressed, xs, line, -h, h, -0.4, 0.06)
+    for side, c, g in OPENINGS.get(b['name'], ()):  # where a way comes in from the side, its steps run out through the opening
+        lo, hi = sorted((side * h, side * (h + 1.0)))
+        for k, (x0, x1, y) in enumerate(steps):
+            if x1 < c - g / 2 or x0 > c + g / 2:
+                continue
+            if lod < 2:
+                m.box((x0, lo, y - 1.5), (x1 + 0.05, hi, y), tones[k % 3], skip=('bottom',))
+            cols.append(((x0, lo, y - 1.5), (x1 + 0.05, hi, y)))
     for s in (-1, 1):  # the bed's two sides, down into the hill
         lo, hi = sorted((s * h, s * (h + 0.75)))
         B._run(m, S.face, xs, line, lo, hi, -7.0, 0.1)
         if lod < 2:
             lo, hi = sorted((s * (h - 0.02), s * (h + 0.9)))
             B._run(m, S.dressed, xs, line, lo, hi, 0.1, 0.3)
+        gaps = [(c - g / 2, c + g / 2) for side, c, g in OPENINGS.get(b['name'], ()) if side == s]
         for (xa, za), (xb, zb) in zip(pts, pts[1:]):
             climbs = zb - za > 0.05
-            B._stone_rail(m, S, xa + 0.2, xb - 0.2, s * (h + 0.42), lambda x: line(x) + 0.28, lod, cols) if xb - xa > 1.4 and (climbs or lod < 2) else None
+            if not (xb - xa > 1.4 and (climbs or lod < 2)):
+                continue
+            runs = [(xa + 0.2, xb - 0.2)]
+            for g0, g1 in gaps:  # a way comes in from the side here: the balustrade stops either side of it
+                runs = [r for a, e in runs for r in ((a, min(e, g0)), (max(a, g1), e)) if r[1] - r[0] > 0.3] if any(a < g1 and e > g0 for a, e in runs) else runs
+            for a, e in runs:
+                B._stone_rail(m, S, a, e, s * (h + 0.42), lambda x: line(x) + 0.28, lod, cols)
     w = min(0.95, h * 0.3)
     for (xa, za), (xb, zb) in zip(pts, pts[1:]):
         if zb - za > 0.05:  # carved cloud slabs up the middle

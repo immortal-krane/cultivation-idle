@@ -163,8 +163,9 @@ namespace AscendantDao.Game
                     int by = -1; float most = 3600f;
                     for (int i = 0; i < crowd.people.Length; i++) { if (tried.Contains(i) || crowd.Shown(i) == null || crowd.Beside(crowd.Where(i), 0.5f) != i) continue; float d = Flat(crowd.Where(i) - w.transform.position).magnitude; if (d < most) { most = d; by = i; } }
                     if (by < 0) yield break; tried.Add(by);
-                    yield return Up(() => crowd.Where(by), 1.6f, 40f); yield return Until(() => f.Says && f.Near_.StartsWith("towns|"), 3f); bool near = f.Near_.StartsWith("towns|"); yield return Tap(Key.E, 1f);
-                    how[0] = "spoke with somebody of the town: " + f.Spoke; if (near && f.Spoke.Length > 0) yield break; k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f);
+                    yield return Up(() => crowd.Where(by), 1.6f, 40f); yield return Until(() => f.Says && f.Near_.StartsWith("towns|"), 3f); bool near = f.Near_.StartsWith("towns|"); float asked = Time.unscaledTime; yield return Tap(Key.E, 1f);
+                    yield return Until(() => f.Spoke.Length > 0, 4f); // the land's first talk can wait on the engine: give the words time, and say how long they took
+                    how[0] = "spoke with somebody of the town" + (f.Spoke.Length > 0 ? " (words after " + (Time.unscaledTime - asked).ToString("0.0") + " s)" : "") + ": " + f.Spoke; if (near && f.Spoke.Length > 0) yield break; k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f);
                 }
                 yield break;
             }

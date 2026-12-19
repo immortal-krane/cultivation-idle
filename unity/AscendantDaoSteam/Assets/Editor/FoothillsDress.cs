@@ -218,6 +218,7 @@ namespace AscendantDao.EditorTools
                 }
             }
             // The side streets between yard walls have no fronts to string a lantern from: a post every 20 m or so, side to side, and
+            // In Cloudrest this holds for every lane in the city, not only the kit district's (2026-12-19: lanes l1, l2 and l4 had no lamp).
             // here and there a pile of goods or a water vat at the foot of a wall, so that a lane is a street people use and can follow at night.
             int lanePosts = 0, laneGoods = 0;
             foreach (var r in roads)
@@ -231,7 +232,7 @@ namespace AscendantDao.EditorTools
                     for (; along < len; along += 20f, i++)
                     {
                         var c = a + dir * along;
-                        if (!InKitArea(c) || OnRoad(c, 1f, r) || lanternStrings.Exists(o => Vector2.Distance(new Vector2((o.a.x + o.b.x) * 0.5f, (o.a.z + o.b.z) * 0.5f), c) < 9f)) continue;
+                        if ((!InKitArea(c) && land.id != "azureFoothills") || OnRoad(c, 1f, r) || lanternStrings.Exists(o => Vector2.Distance(new Vector2((o.a.x + o.b.x) * 0.5f, (o.a.z + o.b.z) * 0.5f), c) < 9f)) continue;
                         float sgn = i % 2 == 0 ? 1f : -1f;
                         var p = c + left * sgn * (hw + 0.5f); if (OnRoad(p, 0.3f, r) || NoRoom(p, 0.35f)) { sgn = -sgn; p = c + left * sgn * (hw + 0.5f); }
                         if (OnRoad(p, 0.3f, r) || NoRoom(p, 0.35f)) continue;
