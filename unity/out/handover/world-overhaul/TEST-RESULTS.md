@@ -1,0 +1,262 @@
+# Test results
+
+Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
+
+## 2026-12-19 ninth overhaul session: story faults, 13th stone (Claude Opus)
+Commit: see git log. Soul Valley rebuilt + full pack 08:33 (1640 s, 0 errors). Pictures and logs: `unity/out/overhaul/s9`, `unity/out/storycheck/s9`. Run s9 against `j2` (regular checks) and against story check `run2`/`run3`.
+
+| Run | What | Result |
+| --- | --- | --- |
+| `overhaul/s9` against `j2` | folk, hunts, den, caves, views | folk 85/0 (j2 85/0); hunts 22 PASS 0 FAIL 1 LOOK (vitality 0.58 to 0.60, new, not touched by this work; j2 22/0/0); den 9/0/1 same; caves 26/0 same; views air-valley 3.7 ms, air-evening 3.4, sect-gate 4.0 |
+| Soul Valley checks | village, ways, places, roads, camera, borders | village 0 bad, ways 5 touch one, places 0 short, roads 0 short, camera 0.0% blocked; borders worst 1.0 cm |
+| `storycheck/s9` against `run2`/`run3` | 7 lands | 0 FAIL. Blackwind 0 wrong of 7 (Who Trims the Lamp ends; was FAIL). Venom Jungle 0 of 8 (Tuoba Ye passes; was FAIL). Red Dust 0 of 7 (crowd beat passes; was LOOK). Soul Valley 0 of 7 (countStones/end came to soulStones). Fallen Battlefield 0 of 8 + 2 OFF (skull seats). Willowmere 2 LOOK (firstBowl, millGrinds). Thousand Isles 1 LOOK (diversPearl) |
+| Pictures seen by me (Claude Opus) | story-countStones-end, story-trimsLamp-seat, f3-seat, h2-mouth, h2b-mouth, n3b-road | countStones-end: stone/box sits on the platform edge outside the ring stones, words show. trimsLamp-seat: night, seat, words show; the lamp across the water not visible. f3-seat: open, seat prompt, fall partly behind a pine, usable. h2-mouth: inside pine leaves, still broken. h2b-mouth: rock and slope, no mouth, still broken. n3b-road: night, bridge, road to a lit walled town readable, so the night road is judged readable. n3-road not opened |
+| Pictures seen by Haiku | none | |
+
+Not tested: the 13th stone is still the old stump/crate prop; the cave mouth is unseen; nobody has heard or played any of it by hand.
+
+## 2026-12-19 seventh overhaul session: the 31 side stories (Claude Opus)
+Commit `9df6ec70` (pushed). Packed game (scripts only, about 05:30) matches it. Save version still 167. Compiled clean. Pictures are under `unity/out/storycheck/run2` (six lands) and `run3` (ten lands); the check is `-savecheck stories -stories`, launcher `unity/out/handover/stories/story-check.py`.
+
+| Run | What | Result |
+| --- | --- | --- |
+| `storycheck/run2`, `run3` (last run per land) | one game run per land, save standing in that land, every hidden place map-marked | 103 PASS lines in all (65 in run3, 38 in run2; each count includes one "started with -stories" line per land). 2 FAIL: Who Trims the Lamp, seat beat (the Reed Shrine hidden place is never found at its built stand: builder fault already listed, Blackwind 1 and 2); Where the Venom Goes, Tuoba Ye beat (the tour could not walk up to him; the story's other beats pass). 4 LOOK: town-crowd talk beats in Willowmere (2), Red Dust, Thousand Isles, where nobody of the crowd stood still. 2 OFF: The Seat in the Skull seat beats, waiting on builder change B. |
+| Pictures | 13 story pictures looked at by Haiku (run2: cupStillWarm-sit, huaLianRope-needles, downTheWell-edge, glassRemembers-seat, twoBanners-dusk, serviceHours-seat, nameFaceDown-board, blankPlanks-dusk, herShoulder-seat, countStones-circle, cutYourOwn-steps, barefoot-seat, tollKeeper-end) | All show the story's words, player visible, no black screen. One unsure: twoBanners-dusk looks more like day than evening. Seen by me (Claude Opus): none. |
+| Regular checks (`out/overhaul/s1` against `j1`) | folk, hunts, den, caves, Azure views | folk 85 PASS / 0 FAIL (same); hunts 23 PASS / 0 FAIL (j1 had 1 luck FAIL); den 9 PASS (same); caves 26 PASS (same); Azure views taken, frame times alike (median 3.3 to 4.1 ms). 0 exceptions in every log. |
+
+Not tested: the rice bowl and venom bowl were never looked at (their beats fire: venomGoes dusk 18.2, dawn 5.2, firstBowl dawn 6.2, serviceHours 20.7); the shrine bell has not been heard; the idol at 19:00 and 6:00 and the rice bowl at 6:30 and 12:00 have no pictures. Not seen moving, not heard.
+
+## 2026-12-18 late afternoon: second overhaul session (final pack about 14:55, scripts only; world data still 11:18)
+Commits, none pushed: `3572a54f` ice bell, `049c286f` safe landing, `eee45b8e` terror and no fleeing, `a83017c4` folk check, `9ea27b50` three more wonders.
+Pictures are under `unity/out/overhaul/<run>`; views files in `evidence/`. No sound was heard by anybody.
+
+| Run | What | Result |
+| --- | --- | --- |
+| `job1a` (`wonders-views4.txt`) | first set, before fixes | Seen: the mill wheel turns (two pictures 2.4 s apart, paddles moved). Lanterns: lights lead on at 25 m, the first is gone at 5 m with the next bright. Shrine: lit 02:54, out after 03:00 for four pictures, lit again. One dark picture when the wonder woke again as its water tile arrived (a blink, not fixed). Ice bell: nothing seen (fault) |
+| `job1c` | ice bell after the fix | Seen: dark teal ring spreading on the ice by day and by night; snow falling in pictures 5 to 12 and absent 0 to 4 and 13 to 17, with the note |
+| `rig-fix-a`, `rig-after2` | `-savecheck plain -to` at bad places | Before: set down at the start, 1.9 km off. After: "near where they were going" at 6.17 m on the ground; an off-map point gives "where they last stood firm". A point 12 m up over a roof lands on the roof (older behaviour, the roof passes the standing check) |
+| `terror2` (`terror-views.txt`, lair-found throwaway save) | walking to Greymane's den from 165 m | Log: ground wakes at 165 m, Greymane placed 159 m off, unseen. Seen standing at the den mouth at 60 m and 30 m, already there |
+| `terror3` (`terror-views2.txt`) | free camera 14 m from the den as it wakes | Log: comes home from 55 m, out of sight. In 36 s of pictures it never pops in and never arrives: a free camera is not a walker afoot, so the herd holds still. Not a proof of arrival |
+| `terror4` (folk tour on the lair-found save) | a real walker in the den | PASS "the terror comes home from out of sight: first stood 32 m off". Its walk in to the den was not pictured |
+| `job7a`, `job7b`, `job7c` (`wonders-views6/7/8.txt`) | Last Word, First Step, Hanging Garden | Seen: motes gathering at the stone with a glow by night. First Step: gold glow at the tread, a ring on it, a spark above and beyond, then small lights going up (small on screen). Garden: pale petals falling by day and at dusk after being made larger; the violet light was not made out, and no flowering tree is seen above them (the place is a mound among trees) |
+| `python unity/out/handover/hunts/hunts-check.py -shots` | final pack | 24 PASS, 0 FAIL, 0 exceptions, incl. "the fly key does not lift them out of the fight". An earlier run had one FAIL "a step aside goes 2.3 m" (wants 2.5 to 6); it passed this time, so it is flaky |
+| `python unity/out/handover/folk/folk-check.py -shots` | final pack less one message edit | 81 PASS, 0 FAIL, 0 exceptions; all 18 elders "has a word to say". LOOK: guWenshu cannot be walked up to (3.6 m off). LOOK "no terror came" was the check's own save (lair not found, 40 kills short); the check now says so |
+
+Not tested in the game: a cave mouth refusing entry mid-fight (code only); the menu no longer restarting a wind-up (code only); the height rule and no waking from flight (code only); the map's "way is blocked" line.
+
+## 2026-12-18 afternoon: the Wonders build (scripts packed about 13:32, world data still 11:18)
+Command: `bash unity/out/handover/game.sh overhaul/<run> -wonders -savecheck views -views unity/out/handover/world-overhaul/evidence/<file>`
+(`-wonders` wakes every wonder in a loaded land and makes the ice bell ring every 16 s, for the checks only.)
+
+| Run | Views file | Result |
+| --- | --- | --- |
+| `out/overhaul/wonders1` | `wonders-views.txt` (15 views) | exit 0, 0 errors, medians 2.0 to 3.5 ms, worst 23 ms |
+| `out/overhaul/wonders2` | `wonders-views2.txt` (11 views) | exit 0, 0 errors |
+| `out/overhaul/wonders4` | `wonders-views3.txt` (8 views) | exit 0, 0 errors, on the final pack |
+(`wonders3` ran on the pack before the last one: ignore it.)
+
+| Thing | Seen | Not seen or not proven |
+| --- | --- | --- |
+| Debtors' Well | Coins to the brim, a glint (`wonders2/well-stand.png`, `well-close.png`) | The falling coin's sound |
+| Well Into the Sky | Blue glow and rising mist by night, lit stones (`wonders1/skywell-night.png`) | The draught's sound |
+| Shrine in the Reeds | Warm lamp light on the statue, a flame at the bowl (`wonders2/shrine-near.png`) | The 3 o'clock trimming |
+| Bridge of Lanterns | Pale lights leading on over the water with reflections (`wonders1/lantern-night.png`, `lantern-end.png`) | That the nearest fades as one walks up; the chime |
+| Island That Breathes | Pale rings on the sea by the shell (`wonders2/turtle-near.png`) | Any rise and fall (not built); the breath sound |
+| Bell Under the Ice | Teal light and drifting motes at night (`wonders2/icebell-near.png`) | The ring on the ice (six day views, none caught it); the snow stopping (no snow was falling); the note |
+| Miller's Silent Wheel | The wheel on the back wall (`wonders1/mill-back.png`); a pale puff at the door (`wonders4/mill-door.png`) | That the wheel turns (one still picture); the grinding |
+| Bell of Frostpeak tolling | Nothing | All of it: sound only |
+
+Found and fixed on the way: lamps placed at the lake bed sat under the ice and inside the shrine's base (now placed from the
+water's height); a wonder that woke before its water tile arrived kept the wrong height (now wakes afresh).
+
+## 2026-12-18 midday: verification of the 11:46 build
+`out/overhaul/verify1` (22 views) and `verify2` (5 views): exit 0, 0 errors. What was seen is in `CURRENT-STATE.md`.
+
+## 2026-12-18 evening (third overhaul session): fight rules, small faults, Discovered, six hidden places
+Final pack 16:2x, at commit `45dbb9d2`. No sound was heard by anybody. Nothing was played by hand.
+
+### The den check (`python unity/out/handover/hunts/hunts-check.py -den -shots`, out `unity/out/huntscheck-den`)
+New: a made save with the lair found (`extras/terror-save.cjs ... strong`). Second run, after the fix: all PASS, 0 exceptions.
+
+| Case | Result |
+| --- | --- |
+| Flown from 280 m to 5 m of the den, 49 m over it | Nothing wakes |
+| On foot, 14 m from the lair | It wakes |
+| Greymane's walk home | 45 m on its feet in 14 s, longest step 0.06 m, stands 7 m from its place. Seen walking in `hunts-walk-home-3.png` |
+| Cultivation page held 3.5 s over a blow | The blow waits and lands 0.55 s after the page shuts |
+| 1.5 s in the mouth of the Wolf's Den with Greymane on them | Not taken in. The refusal line is seen in `hunts-cave-refused.png` |
+| The same mouth with it dead | Taken in |
+| 150 m off on the flat and 47 m above (237 m counted) | Nothing wakes; 100 m on its own level wakes it |
+
+The first run failed "walks home": the terror walked 18 m and stood 36 m short, behind a cliff. Fixed in `935aaf5e`.
+Two other first-run lines were my check's own misjudgements (fixed in the check, not in the game).
+
+### The main hunts check (`hunts-check.py -shots`), on the final pack but one
+24 PASS, 0 FAIL, 1 LOOK (vitality after standing back, as before), 0 exceptions.
+"a step aside goes 4.5 m (behind them 3.9 m were clear, so they turned their back to 6.0)": see Known issues for what this shows.
+One earlier run hung: a quarry went with its herd while the check walked up to it, and the check stopped on a null. Guarded in the check.
+
+### The folk check (`folk-check.py -shots`, out `unity/out/folkcheck`), on the pack before the last two tweaks
+85 PASS, 0 FAIL, 0 LOOK, 0 exceptions. Gu Wenshu is walked up to (seen: `folk-guWenshu.png`, the speak line shows).
+Discovered: shown once at the Sword-Testing Stone, not again on coming back, the cairn names itself, the save unchanged.
+Seen: `folk-landmark.png` ("DISCOVERED / The Sword-Testing Stone", a ring of light on the ground, motes).
+After that picture the ring was made fainter (it was heavy); the fainter ring has not been pictured.
+
+### Roof landing (`game.sh overhaul/roof-after -savecheck plain -to -1614.5,-994.7,30`)
+Set down on the grass at 6.28 m, 5.0 m from the point; the mill roof there is at 12.15 m. The same point was not run before the fix.
+
+### Pictures (`out/overhaul/five-close`, `five-close2`, `five-close3`, `five-close4`, `tea`; views files `evidence/five-*.txt`; all exit 0, 0 exceptions)
+| Thing | Seen | Not seen or not proven |
+| --- | --- | --- |
+| Banner That Will Not Fall | Dark red and gold rags hanging from the bar and finial (`five-close2/banner-rags-00.png`, `banner-gap.png`) | That they move and then go still (stills only); the creak; the night light in the gap |
+| Glass Field | A small ring across the glass, a burst of gold-orange fire, an orange ring running out (`five-close3/glass-fire-08..11.png`) | The standing flame of "the other one" by day; that standing at the spot starts it (the pictures used `-wonders`); the roar |
+| Drowned Gate | The gate character in barnacles on both great piers, pale rings at the pier feet (`five-close/gate-pier-00.png`, `gate-wide-*.png`) | The spray; the surf sound. No tide, so no "second board at low water" |
+| Caravan That Arrived | Mounds with leaning staves in two files past the wagons (`five-close2/caravan-along-00.png`) | The bells (small on screen); the sand puffs; the sound |
+| Watcher's Platform | Gold leaves coming down under the tree by day and night; the drum; the deck lit warm at night (`five-close/watcher-below-*.png`, `five-close2/deck-night.png`) | The stool, book and bow: the log says they stand on the deck 8.6 m up, but four tries at a picture all ended under the roof. The drum beat and page |
+| Hermit's tea | The cup on its stone with a small warm light (`tea/under-hermitCave-1-meditate.png`) | The steam (too faint to tell in that picture) |
+| Hanging Garden | Leaf masses and violet blossom over the mound, petals falling; blossom keeps a soft light at night (`five-close4/garden-west.png`, `garden-west-n.png`) | The whole tree in one picture (jungle in the way from every side tried); trunk, deck and ladder |
+| First Step | A sparkle of light in the air a pace on; a warm light at the print at night (`five-close/firststep-day-02.png`, `firststep-night-*.png`) | The rings on the rock in the frames looked at |
+| Mill's flour | A pale haze at the door (`five-close4/mill-near-00.png`) | The dusting on the step as separate from the haze |
+| Shrine lamp at waking | Lit in all eight pictures 0.7 s apart from arrival (`five-close3/shrine-wake-*.png`) | That the water tile arrived inside those pictures: the blink is not proven gone, only not seen |
+
+### The cave check (`game.sh overhaul/tea -savecheck under -shots`)
+12 PASS, 1 FAIL: "The sun-gold cuttings: walked to (0.6, 0.0, 6.7) of its mouth and was not taken in" (Mirage Sands).
+The walker did not move from where it was put, so something stands in the mouth. Not touched: see Known issues.
+
+
+## 2026-12-18 evening: before the builder rebuilds (priorities 8 to 10)
+
+### The state before any rebuild (pack of `45dbb9d2`; results in `out/overhaul/base8/`, run by `base8/run.sh`)
+| Check | Result |
+| --- | --- |
+| Folk (`folk-check.py -shots`) | 85 PASS, 0 FAIL, 0 exceptions |
+| Hunts (`hunts-check.py -shots`) | 22 PASS, 0 FAIL, 0 exceptions |
+| Den (`hunts-check.py -den -shots`) | all PASS, 1 LOOK (the fight's numbers), 0 exceptions |
+| Caves (`-savecheck under -shots`) | 12 PASS, 1 FAIL (the sun-gold cuttings, as before) |
+| Azure views, 23 points (`batch/views/azureFoothills.txt`) | medians 3.2 to 6.2 ms; 99% under 3.8 to 7.9 ms; worst single frame 30.4 ms (market-stalls) |
+
+### Seen before the rebuilds (`base8/p8views`, `base8/p10views`)
+- Spring Cave path: a red arched bridge over the lake's outlet straight to the cave mouth. It looks walkable. The "89%" was the report measuring the river bed's profile, not the deck.
+- Wolf's Den: the Cliff Stair path passes about 17 m from the mouth; no path of its own.
+- The plot by the river: a lawn hemmed by a row of houses outside the south wall; a workshop stands where one would stand at it.
+- Tidewatch Pier: the stand is on the planks under the pier's shed. Sunken Shrine: on its steps. Both good as they are.
+- Pool of Lights: the stand is in the pool, the cultivator under water. Drowned Gate and The Tide That Remembers: the stand is on the sea bed (4 m and 14 m down). Old Sunken-Eye: in the marsh water by the drowned roof, 8 m past the boardwalk's end. Fallen God: under the ribs, inside the body.
+- Built lands looked into in the editor: Willowmere 37 and Venom 42 people stand 1,000 km off (bench sitters, tea company, the square's workers), all with no way home; Venom's other 6 and Red Dust's 1 are real people at vegetable beds.
+
+
+## 2026-12-18 night: after the builder rebuilds (priorities 8, 9, 10)
+
+Three packs: 18:20 (Azure, Leviathan), 21:07 (Azure, Willowmere, Soul Valley, Leviathan, Blackwind, Fallen Battlefield, Fens), and the last (Frostpeak, Cloudpiercer, Kunlun, Thousand Isles, Mirage, Venom, Southern Wilds; see the end of this section). Results in `out/overhaul/after8/`, `out/overhaul/afterA/`, `out/overhaul/afterB/`; batch summaries in `out/handover/batch/log/batch-*-summary.txt`.
+
+### The same checks as before, on the 21:07 pack (`afterA/`)
+| Check | Before (`base8`) | After |
+| --- | --- | --- |
+| Folk | 85 PASS, 0 FAIL | 85 PASS, 0 FAIL, 0 exceptions |
+| Hunts | 22 PASS, 0 FAIL | first run 18 PASS, 3 FAIL; rerun 24 PASS, 0 FAIL (see below) |
+| Den | all PASS, 1 LOOK | 9 PASS, 0 FAIL, 1 LOOK |
+| Caves | 12 mines and caves in and out, 1 FAIL (sun-gold cuttings) | the same (Mirage was not yet rebuilt in this pack) |
+| Azure views, 23 points | medians 3.2 to 6.2 ms, worst frame 30.4 ms | medians 3.3 to 6.6 ms, worst frame 32.6 ms (market-stalls, as before) |
+
+The hunts check's first run failed three lines ("a step aside goes 0.0 m", "another comes in its place: 0 then 0", "driven off 2 times"). In that run the ground's four animals were two serpents and two wolves, the test cultivator was left at 0.04 vitality by the first fight and was driven off by the second wolf, so the steps after it ran with nobody in the ground. The rerun (one wolf, two rabbits, a serpent) passed all 24. The mix of animals differs from run to run. Not a change of this work; the check wants a fixed mix or a stronger test cultivator.
+
+### Checks in Unity after each rebuild (ways walked from the plan, people, camera)
+| Land | Ways to places cut short | Roads cut short | People with no way home (report) | Kept places wrong in the game |
+| --- | --- | --- | --- | --- |
+| Azure Foothills | 4 -> 0 (166 walked) | 1 -> 0 (146) | 27 -> 3 | 0 of 75 |
+| Willowmere | 0 -> 0 | 0 -> 0 | 37 -> 0 | 0 of 64 |
+| Soul Valley | 0 -> 0 | 0 -> 0 | 33 -> 0 | 0 of 71 |
+| Leviathan Coast | 0 -> 0 | 2 -> 2 (the Saltgrass lookout trail, as before) | 39 -> 0 | 0 of 66 |
+| Blackwind Marsh | 4 -> 4 | 2 -> 2 | 38 -> 0 | 0 of 69 |
+| Fallen Battlefield | 0 -> 0 | 0 -> 0 | 42 -> 0 | 0 of 71 |
+| Ghostlight Fens | 4 -> 4 | 2 -> 2 | 38 -> 0 | 0 of 69 |
+
+Borders: 386 shared tile edges, 0 with a step over 2 cm. All 28 border and town walks of the seven lands: clear both ways. Willowmere's people walking into something: 3 -> 1. Nothing got worse in any line compared.
+
+### Priority 8, seen and walked (`after8/p8views`, `afterA/p8views`)
+- Wolf's Den: a dirt footpath now leaves the Cliff Stair path and runs to the cave mouth (`den-above.png` before and after, `den-path.png`). Walked in the game by the road check: the new 18 m reach both ways, but the walk FAILS as a whole because the walker is stopped once by a stone needle that stands on the Cliff Stair path about 20 m west of the fork (`afterA/p8views/stair-rock.png`). The needle was there before this work. Known issue.
+- Spring Cave path: walked both ways in the game, 0 times stuck (`afterA/walk-placespringCave`). The red bridge as before.
+- The plot by the river: open meadow with its two boards, nothing built round it (`after8/p8views/plot-above.png`).
+- Sect people: the build report's "no way home" line names 3 valley people and nobody of the sect; Unity's village check says "Sect: 267 people ... 0 with no way home" (was 24). Not looked at in a picture: nobody was followed home at dusk.
+
+### Priority 10, each stand looked at (`afterA/p10views/*-stand.png`)
+| Place | Before | Now |
+| --- | --- | --- |
+| Old Sunken-Eye (Blackwind) | in the marsh water | on the bank, facing the drowned roof 36 m off |
+| The Tide That Remembers (Leviathan) | on the sea bed, 14 m down | on the black beach, the sea stacks 90 m out |
+| The Drowned Gate | on the sea bed | on the beach before the gate, 28 m off |
+| Tidewatch Pier | on its planks | on its planks (the first try moved it to the shore; the plan now says to stand on the pier) |
+| The Fallen God | inside the body | on open ground beside it |
+| The Sunken Shrine | on its steps | on its steps |
+| The Pool of Lights | in the pool, under water | on the pool's stone ring, by its causeway |
+
+Not played: neither terror was fought at its new stand. The hunts and den checks cover only Azure's.
+
+### The second batch (Frostpeak, Cloudpiercer, Kunlun, Thousand Isles, Mirage, Venom, Southern Wilds), pack of 23:22
+| Land | Ways to places cut short | Roads cut short | People who walk into something | No way home (report) | Kept places wrong in the game |
+| --- | --- | --- | --- | --- | --- |
+| Frostpeak | 0 -> 0 | 0 -> 0 | 1 -> 1 | 42 -> 0 | 0 of 75 |
+| Cloudpiercer | 2 -> 2 | 1 -> 0 | 0 -> 0 | 42 -> 1 | 0 of 61 |
+| Kunlun | 0 -> 0 | 0 -> 0 | 0 -> 0 | 42 -> 0 | 0 of 64 |
+| Thousand Isles | 1 -> 3, then 1 after a second rebuild (below) | 0 -> 0 | 0 -> 0 | 33 -> 0 | 0 of 49 |
+| Mirage Sands | 1 -> 1 | 2 -> 2 | 0 -> 4 (below) | 33 -> 1 | 0 of 66 |
+| Venom Jungle | 0 -> 0 | 0 -> 0 | 0 -> 0 | 48 -> 7 | 0 of 75 |
+| Southern Wilds | 0 -> 0 | 0 -> 0 | 0 -> 0 | 42 -> 1 | 0 of 68 |
+
+Borders: 0 steps over 2 cm. All 25 border and town walks: clear both ways.
+
+Two lines got worse and were gone into:
+- Thousand Isles, "the way to Spirit Jade" stopped by a melon cart (9628 E, -3159 N). A rule I added for it (a long prop reaching across a way) took nothing out in either land, so it was a wrong guess and is taken back. On the next rebuild the land's ore spots came out elsewhere and the cart is not in a way: 1 cut short, the divers' walk, as before. The likely cause, not proven: a village's roadside cart within 3.5 m of where a way leaves the road is kept by `ClearWays` on purpose ("what a path leads to stays" is applied to both ends). Known issue.
+- Mirage, Ninewells Oasis: three children whose play ring crosses a field fence (6563 E, -3934 N), and a merchant at 6615 E, -3835 N whose way home touches an open-fronted house. See the last rebuild below.
+
+### The last rebuilds (Thousand Isles and Mirage at 23:26, Mirage alone at 00:38 on 2026-12-19)
+- Thousand Isles: ways to places 102 walked, 1 cut short (the divers' walk, as before); village 0 walk into something; kept places 0 wrong of 50; its town walk clear.
+- Mirage: the town's and the villages' play rings now keep 0.9 m off any fence. Village check: 4 walk into something -> 1 (the merchant; the three children are clear). Ways 140, 1 cut short; roads 112, 2 cut short (both as before).
+- Mirage on the last pack: kept places 0 wrong of 66; six border and town walks clear both ways.
+- The mine at Glasswind (the sun-gold cuttings): the yard fence that crossed its way in is gone (`out/overhaul/afterD/mirage/mine-above.png`, `mine-n.png`; before: `out/overhaul/after8` pictures of the same spot). The mouth stands open with its track, two ore carts and heaps beside it.
+
+### The final pack (01:17 on 2026-12-19, matches commit `ba2f5071`), results in `out/overhaul/afterD/`
+| Check | Result |
+| --- | --- |
+| Folk | 85 PASS, 0 FAIL, 0 exceptions |
+| Hunts | 22 PASS, 0 FAIL, 0 exceptions |
+| Den | first run 5 PASS, 1 FAIL, 4 LOOK; rerun 9 PASS, 0 FAIL, 1 LOOK (below) |
+| Caves | all 13 mines and caves walked into and out of, 0 FAIL. The sun-gold cuttings pass for the first time |
+| Azure views, 23 points | medians 3.2 to 6.2 ms, worst frame 29.4 ms (market-stalls) |
+
+The den check's first run: "Greymane walks home: ... 4 m on its feet in 25 s ... and stands 30 m from its place" FAILED, and the fight after it did not touch him (67 strikes in 300 s, he stood at 1.00), so four later lines could not be tried. The rerun passed every line (35 m home in 11 s, the fight won in 125 s). On the 21:07 pack, with the same Azure land, it passed the first time. So: once in three runs since Azure was rebuilt, Greymane was held up on his way home. Not seen in a picture, cause not found. Known issue.
+
+### What was not done or not seen
+- Nothing was played by hand. No sound was heard.
+- Nobody was watched going home at dusk in any land; the home numbers come from the builder's reports and Unity's checks.
+- Neither moved terror (Old Sunken-Eye, The Tide That Remembers) was fought at its new stand.
+- The den's path was walked only as part of a route that fails at the stone needle on the Cliff Stair path.
+- Priority 11 (the island that rises and falls) was not started.
+
+## 2026-12-19 (fifth overhaul session: the benchmark journey, audit only)
+- Views run `journey.txt` on the pack matching `ba2f5071`: 43 pictures, exit 0, in `out/overhaul/j0/views/`; all looked at as stills (four to a sheet). Frame times in `savecheck-views.txt` (market at night median 5.9 ms).
+- Dry runs of Azure (`spans.py work azureFoothills --force`, 68 s each): base, falls v1 (lip at the head: 28.5 m and 12.8 m; den moved, seat lost), falls v2 and v3 (lip lower: 8.6 m and 5.6 m; den stays; trail 39%, Cliff Stair path 37%, seat lost). Reports in `out/overhaul/j0/dry-*.txt`.
+- After taking the falls out of the plan: dry run report identical to the base, 0 lines differ. Unity compiled the builder change with no error.
+- Not run: folk, hunts, den, caves (`base8/run.sh`). Nothing was rebuilt or packed, so they would say what they said last night.
+
+## 2026-12-19 (session 6: Twin Falls, riverside, den; run `out/overhaul/j1` against `out/overhaul/afterD`)
+- Pack: Succeeded, 4096 MB, 0 errors. Built 03:38 from `65e6ca63`; save version still 167.
+- Folk: same as before (all PASS, 0 exceptions).
+- Hunts: all PASS on the rerun. The first run had one FAIL, "the foot of the screen says what it is", for the wolf; a single rerun passed it (`j1/hunts2.txt`). The Lower Terraces animals differ by luck.
+- Den: better. Greymane walks home FAIL -> PASS, plus 3 more PASS lines.
+- Caves: 26 PASS lines, identical.
+- Azure views all taken; frame times alike (median 2.5 to 5.8 ms); eye points within a few metres.
+- Camera check: blocked 0.2%.
+- People: 398 villagers, 3 with no way home (oldMan and townswoman at -886 E 1142 N, townswoman at -786 E 943 N).
+- Pictures in `out/overhaul/j1/journey/` (what was seen and by whom: `JOURNEY-AUDIT.md` Part 4).
+
+## 2026-12-19 (session 8: batch 1 of the benchmark journey; run `out/overhaul/j2` against `j1`)
+- Pack: built 07:13 from `a8474251`, 0 errors, 1643 s. Save version still 167.
+- Folk: 85 PASS, 0 FAIL (j1 85/0).
+- Hunts: 22 PASS, 0 FAIL (j1 23 PASS, 1 FAIL).
+- Den: 9 PASS (same as j1).
+- Caves (under): 26 PASS (same).
+- Views: air-valley median 3.6 ms, air-evening 3.3, sect-gate 3.9.
+- Azure story check: 6 PASS, 0 exceptions.
+- Camera check: blocked 0.2%.
+- Pictures: 22 views, six sheets in `out/overhaul/j2/sheets`; who saw what in `JOURNEY-AUDIT.md` Part 5.
+- Not heard, not played by hand.

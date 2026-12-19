@@ -249,9 +249,11 @@ namespace AscendantDao.EditorTools
                 if (where == "near")
                 {
                     var by = keptPlaces.Find(r => r.id == c["near"].AsString()); if (by == null) { report.Add("  nothing to hide " + name + " behind"); continue; }
+                    // The thirteenth stone stands OUTSIDE the Inward Circle's ring of twelve (ring 9.6 m out, soul.py), facing out, as its lore says.
+                    float outTo = id == "soulStones" ? 13f : 5.5f;
                     var way = Vector2.zero; float least = float.MaxValue; // off to the side or behind, where nobody sits, on the levellest ground
-                    for (int a = 60; a <= 300; a += 20) { var d = FwdOf(YawOfDir(by.front) + a); var q = by.at + d * 7f; float y = Hat(by.at.x, by.at.y), off = Mathf.Abs(Hat(q.x, q.y) - y) + Rise(q, 1f); if (off < least) { least = off; way = d; } }
-                    s = new Reserved { id = id, kind = "secret", name = name, look = kind, at = by.at + way * 5.5f, front = way, room = 1.2f, stand = 1.5f }; keptPlaces.Add(s);
+                    for (int a = 60; a <= 300; a += 20) { var d = FwdOf(YawOfDir(by.front) + a); var q = by.at + d * (outTo + 1.5f); float y = Hat(by.at.x, by.at.y), off = Mathf.Abs(Hat(q.x, q.y) - y) + Rise(q, 1f); if (off < least) { least = off; way = d; } }
+                    s = new Reserved { id = id, kind = "secret", name = name, look = kind, at = by.at + way * outTo, front = way, room = 1.2f, stand = 1.5f }; keptPlaces.Add(s);
                 }
                 else
                     s = Reserve(rnd, "secret", id, name, kind, 1.3f, new Rule { tries = (int)Num(land.plan, "search", 12000), reach = 700f, front = afoot != null && where == "shore" ? (System.Func<Vector2, Vector2>)(p => -ToWater(p, 6f)) : Down, score = (p, k) =>

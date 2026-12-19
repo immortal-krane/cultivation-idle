@@ -141,16 +141,29 @@ namespace AscendantDao.Game
         {
             if (who == "towns")
             {
-                var crowd = land.crowd; int by = -1; float most = 400f;
-                for (int i = 0; i < crowd.people.Length; i++) { if (crowd.Shown(i) == null || crowd.Beside(crowd.Where(i), 0.5f) != i) continue; float d = Flat(crowd.Where(i) - w.transform.position).magnitude; if (d < most) { most = d; by = i; } }
-                if (by < 0) { how[0] = "nobody of the town stood still near by"; yield break; }
-                yield return Up(() => crowd.Where(by), 1.6f, 60f); yield return Tap(Key.E, 1f); how[0] = "spoke with somebody of the town: " + f.Spoke; yield break;
+                // The hour was just jumped, so the crowd is still walking to where that hour puts them: settle them first (as ViewTour does), then go to
+                // whoever stands nearest; somebody may set off as you come, so try the next one, up to four.
+                var crowd = land.crowd; crowd.SettleAll(); yield return new WaitForSeconds(2f); var tried = new HashSet<int>(); how[0] = "nobody of the town stood still near by";
+                for (int go = 0; go < 4; go++)
+                {
+                    int by = -1; float most = 3600f;
+                    for (int i = 0; i < crowd.people.Length; i++) { if (tried.Contains(i) || crowd.Shown(i) == null || crowd.Beside(crowd.Where(i), 0.5f) != i) continue; float d = Flat(crowd.Where(i) - w.transform.position).magnitude; if (d < most) { most = d; by = i; } }
+                    if (by < 0) yield break; tried.Add(by);
+                    yield return Up(() => crowd.Where(by), 1.6f, 40f); bool near = f.Near_.StartsWith("towns|"); yield return Tap(Key.E, 1f);
+                    how[0] = "spoke with somebody of the town: " + f.Spoke; if (near && f.Spoke.Length > 0) yield break; k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f);
+                }
+                yield break;
             }
             string id = who.Substring(who.IndexOf('|') + 1); var stand = Folk.Places(land.id).FirstOrDefault(q => q.Key == id);
             if (stand.Key == null) { how[0] = id + " has no place in " + land.id; yield break; }
-            yield return Put(stand.Value + new Vector3(2.2f, 0.3f, 2.2f), 225f); yield return Until(() => f.People.Any(q => q.id == id && q.go != null), 30f);
+            for (int side = 0; side < 4; side++) // one side of them may be a wall (as FolkTour comes at them)
+            { var off0 = Quaternion.Euler(0, side * 90f, 0) * new Vector3(2.2f, 0.3f, 2.2f); yield return Put(stand.Value + off0, 225f + side * 90f); if (Flat(w.transform.position - stand.Value).magnitude < 12f) break; }
+            yield return Until(() => f.People.Any(q => q.id == id && q.go != null), 30f);
             var p = f.People.FirstOrDefault(q => q.id == id); if (p == null) { how[0] = id + " is not at their place"; yield break; }
-            yield return Up(() => p.at, 1.7f, 8f); yield return Tap(Key.E, 1.5f);
+            yield return Up(() => p.at, 1.7f, 8f);
+            for (int side = 1; side < 8 && Flat(p.at - w.transform.position).magnitude > 2.5f; side++) // a rail or a tree between: come from another side
+            { var from = Quaternion.Euler(0, side * 45f, 0) * new Vector3(2.2f, 0.3f, 2.2f); yield return Put(p.at + from, Yaw(-from)); if (Flat(w.transform.position - p.at).magnitude > 12f) continue; yield return Up(() => p.at, 1.7f, 8f); }
+            yield return Tap(Key.E, 1.5f);
             var intro = FindObjectsByType<Button>(FindObjectsSortMode.None).FirstOrDefault(x => x.name == "introduce"); if (intro != null && intro.interactable) { intro.onClick.Invoke(); yield return new WaitForSeconds(1.2f); }
             k.Hud.CloseAll(); yield return new WaitForSeconds(1f);
             if (f.Spoke.Length == 0) { yield return Tap(Key.E, 1.2f); k.Hud.CloseAll(); }

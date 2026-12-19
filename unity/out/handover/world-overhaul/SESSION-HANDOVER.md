@@ -1,0 +1,260 @@
+# Session handover
+
+## 2026-12-19 (ninth overhaul session: story faults, 13th stone; Claude Opus)
+
+**commit: see git log. Packed game rebuilt (Soul Valley rebuilt + full pack 08:33, 1640 s, 0 errors). Run s9 in `unity/out/overhaul/s9` and `unity/out/storycheck/s9`.**
+
+**Done**
+- Check (`StoryTour.cs`): a named person is now come at from four sides, then eight, as `FolkTour` does. This fixed the Tuoba Ye fault: it was the check, not the world. Town-crowd beats now call `crowd.SettleAll()` after the hour jump, search 60 m (was 20) and try up to four people.
+- Game (`Folk.cs` Reach): standing within 4 m (and 3 m of height) of a landmark's or hidden place's builder stand finds it, even past the 13 m radius. This is run time, not a builder stand move. It fixes the Reed Shrine (stand 17.5 m off) and Blackwind fault 1's other far places (those others not each walked).
+- Builder A (`FoothillsSites.cs` Secrets): the 13th stone (`soulStones`) stands 13 m out from the Inward Circle (ring at 9.6 m), facing out; dry run 12.6 m. Only that id; other "near" secrets unchanged. It is still the old `secretHollow` stump/crate prop, not a stone.
+- Views: `journey.txt` f3-seat, h2-mouth, n3-road moved; new h2b-mouth, n3b-road; `journey-b2.txt` holds these 5.
+- Mistake logged: grepped Assets/World by searching all of Assets.
+
+**Results (run s9)**
+- Checks: folk 85/0 (j2 85/0); hunts 22 PASS 0 FAIL 1 LOOK (vitality 0.58 to 0.60, new, not touched by this work; j2 22/0/0); den 9/0/1 same; caves 26/0 same; views air-valley 3.7 ms, air-evening 3.4, sect-gate 4.0.
+- Soul Valley checks: village 0 bad, ways 5 touch one, places 0 short, roads 0 short, camera 0.0% blocked; borders worst 1.0 cm.
+- Story check s9, 7 lands, 0 FAIL: Blackwind 0 wrong of 7 (Who Trims the Lamp ends; was FAIL), Venom Jungle 0 of 8 (Tuoba Ye passes; was FAIL), Red Dust 0 of 7 (crowd beat passes; was LOOK), Soul Valley 0 of 7 (countStones/end came to soulStones), Fallen Battlefield 0 of 8 + 2 OFF (skull seats), Willowmere 2 LOOK (firstBowl, millGrinds), Thousand Isles 1 LOOK (diversPearl). Run against run2/run3.
+- Seen by me (Claude Opus): story-countStones-end (stone/box sits on the platform edge outside the ring stones, words show); story-trimsLamp-seat (night, seat, words show; the lamp across water not visible); f3-seat (open; seat prompt; fall partly behind a pine: usable); h2-mouth (inside pine leaves: still broken); h2b-mouth (rock and slope, no mouth: still broken); n3b-road (night, bridge, road to a lit walled town readable: night road judged readable). n3-road not opened.
+- Seen by Haiku: none.
+- Nobody has heard or played any of it by hand.
+
+**Not done**
+- Builder B: the Fallen God's head is a solid face (`fallen.py` `_face`), no hollow. A seat inside the skull needs a remodelled head with an opening and an eye (kit rebuild + Fallen rebuild). Handed back, not started.
+- Three crowd beats (Willowmere x2, Thousand Isles) still cannot set up.
+- Hollow stone prop for the 13th stone.
+- Item 5: bowls by eye, idol 19:00/6:00, rice bowl 6:30/12:00 pictures, Two Banners dusk.
+- Azure 6 (spike at the east fall lip, `FoothillsGround` named-fall carving about 716 E 640 N) and 7 (lower fall sheets white): not started; need a land rebuild / shader work.
+- Cave mouth view: two tries failed.
+
+**Next, in order**
+1. Crowd beats (Willowmere x2, Thousand Isles): print the crowd stages there; the cause is likely where those towns' crowds stand (the world).
+2. Builder B: remodel the Fallen God's head (opening and an eye), kit rebuild, Fallen rebuild, then the two skull seat beats.
+3. Hollow stone prop for the 13th stone (Blender kit), in place of `secretHollow`.
+4. Item 5 pictures: bowls by eye, idol 19:00 and 6:00, rice bowl 6:30 and 12:00, Two Banners dusk.
+5. Azure spike at the east fall lip and the white lower fall sheets (land rebuild, shader work).
+6. Fall sheets (with 5, the lower sheet look).
+7. Cave mouth view: print a map of the trees round 253 E 684 N first, then place the view.
+
+## 2026-12-19 (eighth overhaul session: the benchmark journey, first batch; Claude Fable)
+
+**Commit `a8474251`, pushed to GitHub main. Not deployed. Save version 167. Packed game `unity/Builds/World/AscendantDao.exe` built 07:13 from this code (0 errors, 1643 s). Results below.**
+
+**What was changed (builder and two game scripts; one Azure rebuild + full pack, started 06:29)**
+- Landing people (`FoothillsPlaces.cs` `QuayDress`/`QuayFolk`, `FoothillsWays.cs` `Leave`): the homes pass took out none of the landing people (the report's taken-out list has none at the landing). The plank fisher now has a way home too: he walks back along the planks first (`leaving`). The report now says 5 people at the landing. The racks, baskets, barrels and lantern each try a few places and the report says which found room. The report has a new line "taken out:" naming everyone the homes pass removes and why.
+- Why nobody was SEEN at the landing: they were never removed; the views tour jumped the hour and they were still walking in. No path was needed. `ViewTour.cs` now calls `Crowd.SettleAll()` after each view's hour is set (`Crowd.cs`: `SettleAll` returns if not started). This is the check being fixed, not the game; every later views run shows more people than `j1`.
+- Falls, torn ground (`FoothillsGround.cs`): cause was the water level stepping 8.6 m across the banks at the lip, and the sheer/not-sheer switch being a yes/no per cell. Now the banks below the face keep the face's height and come down over 14 m (`wlb`, `FaceOver`), and a named fall's rock side comes on gradually (`fallW`, `sw`). A gorge's sides are computed exactly as before (other lands unchanged).
+- Cliff Stair path: `pathGrade` 0.25 for that one path. Dry run: 306 m, steepest 25% (was 282 m, 28%).
+- Also in this rebuild (second-batch items, cheap): bamboo screen round the Hermit's Empty Cave mouth; dead trees, a torn tent, crates and more bones at Greymane's den; a red post lantern at each end of every country road's bridge (not trails, not inside the city).
+- Views (`batch/views/journey.txt`): s4-north and n5-street moved to (0, 70); c3-road to the sect road point (481, 537); d2-stair to the Cliff Stair path point (783, 639) looking at the den; f3-seat stands behind the seat; h1-far on the Frostpeak road 32 m from the cave; new f7-east-below, f8-east-path, n8-bridge. `journey-b1.txt` holds the 22 views of this batch.
+- Dry runs kept in `out/overhaul/j2/` (`dry-base.txt`, `dry-1.txt`, `dry-2.txt`). Against the baseline only these moved: Cliff Stair path, Wolf's Den path (26 m, 6%), herb spot 8 (now 756 E, 111 N), Peachwood spot 17 (now 802 E, 494 N), the mountain village trail bridge now fits its model.
+
+**Not done, on purpose or for lack of room**
+- The flat white lower sheet of the west fall: not touched (it is the water sheet's look, a shader or mesh job).
+- The house plinth at 241 E, -93 N: looked at in `j1/journey/r3-landing.png` by me: a stone footing about 1 m high on the sloping bank, standing on the sand. Not changed.
+- Countryside road detail, side streets, job 11: not started.
+
+**How to finish if this session stopped here**
+- `out/overhaul/base8/afterJ2.sh` waits for the pack, then runs the 22 journey views into `out/overhaul/j2/journey/`, `base8/run.sh j2`, and the Azure story check (`out/storycheck/j2/`). Its log: `out/overhaul/j2-after.log`. Compare with `j1`, have Haiku look at the pictures, then commit by name: `FoothillsGround.cs`, `FoothillsPlaces.cs`, `FoothillsWays.cs`, `Crowd.cs`, `ViewTour.cs`, `batch/views/journey.txt`, `journey-b1.txt`, `base8/afterJ2.sh`, the records.
+
+**Results (run j2, `unity/out/overhaul/j2/`; the pack was built 07:13 from `a8474251`)**
+- Checks against j1: folk 85 PASS 0 FAIL (j1 85/0); hunts 22 PASS 0 FAIL (j1 23 PASS 1 FAIL); den 9 PASS (same); caves (under) 26 PASS (same); Azure story check 6 PASS, 0 exceptions; camera blocked 0.2%. Views: air-valley median 3.6 ms, air-evening 3.3, sect-gate 3.9.
+- Pictures: 22 views in `j2/journey`, six contact sheets in `j2/sheets`. Haiku saw all six. I opened sheets A (landing), B (falls), C (falls 2, seat, stair), D (cave, den), E (night). Sheet F (s4-north, c3-road) only Haiku saw: s4-north an open street with buildings and people, c3-road open with walls, fences, trees, fields. Per-leg table: `JOURNEY-AUDIT.md` Part 5.
+- Landing by Cloudrest's east gate: AT STANDARD by day (4-5 people, boat, jetty, racks, baskets, barrels; nothing floating). Empty at night, by their hours.
+- Twin Falls: NOT at standard. Walls are clean from below (f7, f8, f5), but f2-east still shows a large torn green spike of ground at the east fall's lip, and the lower sheet of both falls is still a flat white sheet with a chevron pattern.
+- Greymane's den: improved, close to standard (dead trees, bones at the mouth, worn path, tent, crates); still a wide plain lawn round it.
+- Hermit's cave: hidden from afar (h1-far shows only bamboo and pines). The mouth itself not seen: h2-mouth is blocked by a tree trunk. A dark smudge lies on the lawn below the cave in h1 and h3 (cause unknown).
+- Night: the bridge below Twin Falls is lit and readable (n8-bridge); city street lit with people (n5). n3-road does not show the road, so the country road at night is unjudged.
+- View points: s4-north and c3-road fixed (Haiku only); d2-stair open (den crag, stair at the right edge); f3-seat STILL broken (camera inside a tree's leaves).
+- House plinth at 241 E -93 N: left as is by judgement (about 1 m stone footing on sand; acceptable in r3/r4).
+- Not done: lower white sheet of both falls; the f2 spike; f3-seat and h2-mouth view points; n3-road view; countryside road detail; side streets; job 11. Nobody has heard the game or played it by hand; all looks are still pictures.
+- Decisions: landing people fixed in the views tour, not with a new path; plinth left as is; a "taken out" list added to the build report. Mistake logged: a waiter must look for "DONE in Unity" only after the last "UNITY started" line.
+- How to go on: view fixes need no rebuild (edit `batch/views/journey.txt`, run the views). The f2 spike is in the named-fall carving in `FoothillsGround.cs` near the lip on the west bank of the east fall (around 716 E 640 N); it needs a land rebuild (about 7 min) and a full pack (about 27 min).
+
+## 2026-12-19 (seventh overhaul session: the 31 side stories; Claude Opus)
+
+**Done (commit `9df6ec70`, pushed to origin main; packed game, scripts only, about 05:30, matches it; save version still 167; compiled clean)**
+- The 31 side stories are in the Unity game: `unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs` and `Stories.Book.cs`; one-line edits in `Rig.cs` (`Stories.Before()` before `Folk.Press`) and `Folk.Tell` (`if Stories.Speaking return`). New check `StoryTour.cs` (`-savecheck stories -stories`; launcher `unity/out/handover/stories/story-check.py <name> [lands] [-- -shots]`, one game run per land, every hidden place map-marked).
+- Fixes to the draft: named people answer with a page, not a spoken line, and Folk forgets who you are beside while a page is open, so Stories remembers the last person and counts an open page as having spoken. Beats that only wait on a talk had no place and were always skipped: fixed. Hua Mian is an elder. "The seat that faces the Circle" wording. The hermit's mat does not exist: that beat is now "standing in the Hermit's Cave" (`hpHermitsCave`, 3 m). Read/look reach at `stairFoot` and `hpSkyWell` is 4 m.
+- Results: 103 PASS lines, 2 FAIL, 4 LOOK, 2 OFF (`TEST-RESULTS.md`). Haiku looked at 13 pictures; I looked at none.
+
+**Not done**
+- Bowls (rice, venom) not placed by eye or looked at; the bell has not been heard.
+- The Seat in the Skull waits on builder B; Count the Stones works but its 13th stone move waits on builder A.
+- Nothing switched off.
+
+**Next, in order**
+1. Step 4: the two builder changes (A: 13th stone outside the ring, Soul Valley, `regions/10-soulValley.md` item 3, `FoothillsSites.Secrets`; B: a roofed seat inside the fallenGod skull, Fallen Battlefield): dry run, rebuild both lands, one full pack, compare the story checks. Then place the rice bowl and venom bowl by eye with pictures (`Ahead`/`Side` in `Stories.cs`), pictures of the idol at 19:00 and 6:00 and the rice bowl at 6:30 and 12:00.
+2. The Reed Shrine find fault (Blackwind trail and find radius), so Who Trims the Lamp can end.
+3. The Tuoba Ye walk-up (Where the Venom Goes).
+4. Ask the owner: on Steam a hidden place is only found while `state.map.regionId` is that land, and nothing sets it on walking into another land.
+
+Earlier sessions follow.
+
+## 2026-12-19 (sixth overhaul session: Twin Falls, riverside, den; Claude Fable)
+
+**Done (both pushed to origin main; the packed game was built 03:38 from this same code, save version 167)**
+- `e3b71565` Twin Falls are two real waterfalls with pools, and the paths go round them (`LandGorge.cs`, `FoothillsGround.cs`, `FoothillsLayout.cs`, `FoothillsSitesFind.cs`, `Assets/World/Regions/foothills.json`).
+- `65e6ca63` a landing with a boat, net rack, baskets and reeds by Cloudrest's east gate, and bones and worn ground at Greymane's den (`FoothillsPlaces.cs`, `FoothillsVillagePeople.cs`).
+- Detail, pictures and who saw what: `JOURNEY-AUDIT.md` Part 4. Checks: `TEST-RESULTS.md`. New reusable rules: `VISUAL-STANDARDS.md`.
+
+**State when I stopped**
+- Nothing of this session is uncommitted except the notes. The kit bridge and span files under `art/` (`art/blender/steamkit/*.json`, `art/models/steam/kit/*.glb`) were rewritten by `chain.py` and are deliberately NOT committed.
+- Not at standard yet: the falls (torn ground, flat lower sheet), the riverside (no people seen).
+
+**Next, in order**
+1. People at the landing: lay a path from the street to the landing or exempt them, confirm in the report who was taken out, rebuild, see them.
+2. Torn ground spikes at the fall walls; the flat lower sheet of the west fall; a view of the east fall from below.
+3. The house plinth hanging over the bank at 241 E -93 N.
+4. Fix view points s4-north, c3-road, d2-stair, f3-seat.
+5. Cliff Stair path is still 28%.
+
+Earlier sessions follow.
+
+## 2026-12-19 morning (fifth overhaul session: the benchmark journey, audit and one rule)
+
+**Done**
+- Walked the whole benchmark journey in 43 pictures and wrote it up leg by leg (`JOURNEY-AUDIT.md` Part 3). Market, sword flight and the sect are at standard; Twin Falls is the worst fault (they are slopes, not falls), then the empty riverside.
+- `fa3b3671` (not pushed): the river builder can make a true waterfall where a plan names one. No plan names one, so nothing builds differently.
+- `VISUAL-STANDARDS.md` has the first rules for a market, street, waterfall, riverside, cave mouth, sect approach and night.
+
+**State of the machine when I stopped**
+- Unity 6000.6.7f1 open and idle (PID 65028). No game running. Nothing rebuilt, nothing packed: the playable build is still the pack of 01:17 and matches `ba2f5071` (the new commit touches only the builder).
+- Uncommitted: other lanes' files, untouched.
+
+**Start here next time**
+1. `JOURNEY-AUDIT.md` Part 3, "Twin Falls": make the seat find its way and keep the two ways off the pool, proven by a dry run diff against `out/overhaul/j0/dry-base.txt` (only the fall lines, the banks and the two bridges should differ). The plan to put back is `out/overhaul/j0/foothills-falls.json`. Then `chain.py before azureFoothills` (two bridge models change), rebuild, pack, `base8/run.sh`, retake `journey.txt`.
+2. Same rebuild if cheap: riverside dressing at the Cloud Stream (find out first whether Azure's build reads a `waterside` entry), the stone needle, job 11.
+3. Move the eight bad view points in `journey.txt` onto road points.
+
+**Not proven**
+- The fall rule has never been built into a land or seen. Nothing was seen moving, heard or played.
+
+**Traps met**
+- A named fall with its lip at the head of the reach cut a 48 m gorge, moved the Wolf's Den and two ways. Put the lip low.
+- The seat by Twin Falls is the first kept place dealt out; lose it and every herb, ore and wood spot in the land moves.
+- Guessed view points land in trees and roofs.
+
+## 2026-12-18 night to 2026-12-19 (fourth overhaul session: the builder rebuilds)
+
+**Done** (four commits, none pushed; what each check showed is in `TEST-RESULTS.md`)
+- `4df8bcb2` priority 8, Azure: the Wolf's Den has its own path; the sect's 24 people have doors; the plot by the river is in the open; no way cut short. The Spring Cave path was never 89% steep (the report measured the river bed).
+- `e9f0e770` priority 9: the builder no longer lays a city's tea-house company and street benches in a land with no city. All 13 lands rebuilt: about 500 people off the map became none.
+- `75fd635a` priority 10: the seven places with nowhere to stand. Each stand seen in a picture.
+- `ba2f5071` the Mirage mine can be walked into (cave check 13 of 13); children's play rings keep off fences.
+
+**State of the machine when I stopped**
+- Unity 6000.6.7f1 open and idle (PID 65028). No game running. The playable build is the pack of 01:17 on 2026-12-19 and matches `ba2f5071`.
+- 14 of the 16 lands were rebuilt tonight (not Red Dust, not Ember Wastes). Built lands are not in git.
+- Uncommitted: other lanes' files, untouched, and the kit's bridge and span models and lists, which every `chain.py before` rewrites (row order and binary noise; do not commit).
+
+**Start here next time**
+1. Sync, `Home.md`, `PRIORITIES.md`: job 11 (the island that rises and falls) is next, then 12.
+2. Open faults from tonight, all in `KNOWN-ISSUES.md`: the stone needle on the Cliff Stair path (Azure, 762 E, 660 N); Greymane held up on his way home once in three runs; 14 real people in six lands with no way home (`NPC-ROUTES-AUDIT.md` names them); a cart can stand where a way leaves a road; a Mirage merchant's way home touches a house.
+3. Lands not rebuilt since the mine rule: all but Mirage. Their mines were open already; nothing to do unless one is rebuilt for another reason.
+
+**Not proven (do not call these done)**
+- Nobody was watched going home. Neither moved terror was fought. Nothing was played by hand; no sound heard.
+
+**Tools made** (`out/overhaul/base8/`)
+- `run.sh <name>`: folk, hunts, den, caves and the Azure views into `out/overhaul/<name>/`.
+- `withlock.sh <command>`: runs a command that plays the packed game while holding the batch's `GAME` lock, so Unity's pack waits for it.
+- `STANDS=1` with `batch/spans.py work <land> --force`: the dry run also reports where each kept place is stood (`batch/harness/Entry.cs`).
+- The build report's "no way home" line now names each person, where, and why.
+
+**Traps met**
+- The live editor log is `AppData/Local/Unity/Editor/Editor.log`; `AscendantDaoSteam/Logs/Editor.log` is stale and shows an old crash.
+- The dry run (`spans.py work`) has no props and no people: a rule about either can only be proven by a real rebuild (7 minutes a land, 27 for the pack).
+- Three guesses at a cause cost a rebuild each tonight (crags, a cart, the villages' children when it was the town's). Look at the built land in the editor before changing a rule.
+- A land's people and ore spots are dealt out afresh whenever a rule before them changes, so a rebuild can show a latent fault somewhere new. Compare every check line with the run before.
+- The hunts and den checks depend on the luck of the fight; rerun once before believing a failure.
+
+## 2026-12-18 evening (third overhaul session)
+
+**Done** (four commits, none pushed; what was seen is in `TEST-RESULTS.md`)
+- `935aaf5e` the den check proves flight, height, the walk home, the page over a blow and the cave refusal; a terror stopped by a cliff no longer stands short of its lair (`Hunts.cs`, `Herd.cs`, `HuntsTour.cs`).
+- `66752ce3` a fallback landing passes over roofs (`Rig.cs`).
+- `15f6c261` six hidden places behave (Banner, Glass Field, Drowned Gate, Caravan, Watcher's Platform, Hermit's tea); garden tree, First Step lights, mill flour, shrine blink (`Wonders.cs`).
+- `45dbb9d2` the Discovered moment (`Hud.Discovery.cs`, `Hud.cs`, `Folk.cs`, `FolkTour.cs`). No reward, no save change.
+
+**State of the machine when I stopped**
+- Unity 6000.6.7f1 open and idle (PID 65028). No game running. The playable build is the last pack and matches `45dbb9d2`.
+- Uncommitted: only other lanes' files, untouched.
+
+**Start here next time**
+1. Sync, `Home.md`, `PRIORITIES.md`: job 8 (Azure rebuild batch) is next; it is builder work.
+2. Cheap leftovers: a picture of the watcher's stool, book and bow (stand on the deck by hand); a proper tree for the Hanging Garden; the owner listening to the sounds.
+3. The sun-gold cuttings' mouth (Mirage Sands) fails the cave check: look before anything is built on it.
+
+**Not proven (do not call these done)**
+- Every sound. Anything that moves (rags, leaves, fire) is seen only in stills. The banner going still when stood before. The glass starting because one stands at the spot. Nothing was played by hand.
+
+**Tools made**
+- `hunts-check.py -den [-shots]`: the lair cases, on a made save.
+- Contact sheets without Pillow: in the editor, load PNGs into `Texture2D`, draw six to a `RenderTexture` with `Graphics.DrawTexture`, `EncodeToJPG`. One read shows six pictures.
+- `Wonder.Frame(probe, within)` and `Wonder.Kit(frame, x, y, z, foot)`: a point of a building as its Blender maker wrote it. The place's stand point is not the building's front (`StandClear` moves it), so take the turn from the building's collider.
+
+**Traps met**
+- A views tour's `-wonders` wakes places before their land is loaded: no collider, no terrain. Anything that looks for the building must wait and try again.
+- A HandBits tint's alpha is its own light, not its opacity; many overlapping Steam bits read as a white glow. Fewer and smaller is the fix.
+- A `//` comment put before code on one line swallows it. A regex rename of a local can hit words inside strings.
+- The hunts check takes about seven minutes and prints nothing until the end; a hung game looks the same. Look at `hunts.log` for an exception.
+
+## 2026-12-18 late afternoon (second overhaul session)
+
+**Done** (five commits, none pushed; detail and what was seen in `TEST-RESULTS.md`)
+- `3572a54f` the ice bell's ring shows on the ice and the snow stops for it.
+- `049c286f` a journey that cannot land sets down on checked ground nearby (`Rig.cs`, `MapScreen.cs`).
+- `eee45b8e` a terror is at its lair before it can be seen, or walks home from out of sight; no leaving a fight by air or cave; the menu keeps a wind-up (`Hunts.cs`, `Herd.cs`, `Walker.cs`, `Underground.cs`, `HuntsTour.cs`).
+- `a83017c4` the folk check walks up to everybody: all 18 elders speak (`FolkTour.cs`).
+- `9ea27b50` Last Word, First Step, Hanging Garden (`Wonders.cs`, `HandBits.cs`, `HandBits.shader`: a new Petals sort).
+- First set proven in pictures: mill wheel, lanterns, shrine at 3 o'clock.
+
+**State of the machine when I stopped**
+- Unity 6000.6.7f1 open and idle (PID 65028). No game running. The playable build is the final pack (about 14:55) and matches the commits.
+- Uncommitted: only other lanes' files, untouched.
+
+**Start here next time**
+1. Sync, `Home.md`, `PRIORITIES.md`.
+2. Test in the game what is code only: a cave mouth mid-fight, the menu during a wind-up, a ground on a cliff top, flying over a ground.
+3. Then job 6 (a "Discovered" moment) and the six wonders left in job 7.
+4. To run on a made save: `python unity/out/handover/extras/terror-save.py <folder> strong`, then the exe directly with `-account <folder>/acc` (not `game.sh`).
+
+**Not proven (do not call these done)**
+- Every sound. The mill's flour. The Hanging Garden's night light. A terror's whole walk home in pictures. Nothing was played by hand.
+
+**Traps met**
+- Editing `HandBits.shader` costs a 26-minute full pack; `waitpack.sh` gives up silently at 6 minutes.
+- A stilling or timer set before the call that restarts it cancels itself in the same frame (the ice bell).
+- A place's `at.y` under ice is the lake bed: `Wonder.Top(p, iced)` finds the ice.
+- A views tour's free camera wakes grounds but beasts do not move for it.
+
+## 2026-12-18 afternoon (first overhaul session)
+
+**Done**
+- Read the whole brief. Checked the real build myself (27 views), ran three audit agents; all records are in this folder.
+- Built and committed (`6877cad1`, not pushed) `Scripts/Game/Wonders.cs` and a small hook in `Weather.cs`: seven hidden
+  places and the Bell of Frostpeak now behave. Packed (scripts only) about 13:32; the playable build has it.
+- Wrote the plan: `MASTER-PLAN.md`, `PRIORITIES.md` and the rest.
+
+**State of the machine when I stopped**
+- Unity 6000.6.7f1 is open (PID 65028, started by me, linked). Leave it or close it; nothing is unsaved in it.
+- No game running. No Blender. Nothing building.
+- Uncommitted: 69 files of other lanes, untouched.
+
+**Start here next time**
+1. `node ../ascendant-dao-notes/sync.mjs`, read `Home.md`, then `PRIORITIES.md` (take job 1, then 2).
+2. For anything run-time: edit, `date > unity/out/stamp2.txt`, refresh in Unity (`AssetDatabase.Refresh()` through
+   the `UnityMCP` server), `bash unity/out/handover/waitcompile.sh`, then `BuildPlayer.World()` and wait for the
+   `[Build] world Succeeded` line in `%LOCALAPPDATA%/Unity/Editor/Editor.log` before launching the game.
+3. Positions of the hidden places as built are in the `[Wonders]` lines of `unity/out/overhaul/wonders2/log.txt`
+   (Unity world is minus east, up, minus north).
+
+**Not proven (do not call these done)**
+- Every sound. The ice bell's ring on the ice and the snow stopping. The mill wheel actually turning. The lantern
+  fading as one walks up to it. The shrine's 3 o'clock trimming. Nothing was played by hand.
+
+**Traps met**
+- A wonder over water must take its height from `Waters.Over`; a site's `at.y` is the bed.
+- Launching the game before the pack's `[Build]` line runs the old scripts.
+- The audits used older pictures in places: recheck on today's build before fixing anything they name.

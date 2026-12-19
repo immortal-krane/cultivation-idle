@@ -245,7 +245,11 @@ namespace AscendantDao.Game
             foreach (var s in sites.sites)
             {
                 if (s.kind != "landmark" && s.kind != "hidden") continue;
-                float wide = Wide(s), until; if (Flat(s.at, you) > Mathf.Max(13f, wide + 5f) || Mathf.Abs(s.at.y - you.y) > 14f + wide) continue;
+                float wide = Wide(s), until;
+                // The builder's stand is where the way to a place ends (on a bank, at a trail's end): standing there finds it too, though the place
+                // itself may lie farther off than the find radius (the Reed Shrine stands 17.5 m out in the water from its stand).
+                bool atStand = s.stand != Vector3.zero && Flat(s.stand, you) < 4f && Mathf.Abs(s.stand.y - you.y) < 3f;
+                if (!atStand && (Flat(s.at, you) > Mathf.Max(13f, wide + 5f) || Mathf.Abs(s.at.y - you.y) > 14f + wide)) continue;
                 if (reached.TryGetValue(s.id, out until) && Time.unscaledTime < until) continue;
                 reached[s.id] = Time.unscaledTime + 12f; string kind = s.kind, id = s.id;
                 var site = s; Engine.Reach(kind, id, v => { if (v == null) return; Found = id; Show(v, null); if (S(v, "toast").Length > 0) Discovered(site); });
