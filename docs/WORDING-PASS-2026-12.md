@@ -107,3 +107,20 @@ The most important changes, page by page. Before → after.
 - Guide: cut "Every list here is read from the game itself."
 - Guide, Dao: "A Dao is a principle you come to understand rather than a skill you practise." → "A Dao
   is a principle of heaven and earth, and you come to understand it slowly."
+
+## Character and Techniques
+
+- Belt hunger: "... so whatever sits lowest will go hungry. That can be the right trade: ... But it
+  should be a choice." → "... so the arts lowest on it will go hungry. That can be worth it: a cheap
+  opener firing often may beat a finisher that never lands."
+- Burn lifespan prompts: comma splices ("only starts it over, it does not stack") → "starts it over; it
+  does not stack".
+
+## Not covered yet
+
+- The Guide's long page entries (`src/wiki/byPage.tsx`, about 1,600 lines) had only the sweep for
+  dashes and "rather than"; they need a read of their own.
+- Pages read only through the sweeps (long lines, "not X", em dashes, "Every..." openers), not line by
+  line: Combat, Storage Ring, skills, World, Sects, Martial Stage, Body Road, Abode, Treasures, Clan,
+  Lineage, Companions and the late-game pages.
+- Item, technique and beast descriptions in `src/data/` were not read.

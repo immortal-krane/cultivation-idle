@@ -481,7 +481,7 @@ function LoadoutPanel() {
         <Ledger label="Qi" income={econ.qiIncomePerMin} demand={econ.qiDemandPerMin} />
         <div className={`faint text-xs${over ? '' : ' detail-2'}`}>
           {over
-            ? 'The belt wants more than the path brings in, so whatever sits lowest will go hungry. That can be the right trade: a cheap opener firing constantly may beat a finisher that never lands. But it should be a choice.'
+            ? 'The belt spends more than the path brings in, so the arts lowest on it will go hungry. That can be worth it: a cheap opener firing often may beat a finisher that never lands.'
             : 'The path earns more than the belt spends, so every slot can pay its way.'}
         </div>
       </div>
