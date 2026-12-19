@@ -1,0 +1,333 @@
+// Side stories: a place's old tale made to matter on the ground. Each story is a few beats written as data
+// (Stories.Book.cs); a beat waits for something the game already knows (where the player is, the hour, the weather,
+// the seat they sit at, who has just spoken to them, what the engine says is found, searched or met) and then shows a
+// line, a note in the Discovered style, or asks the use key to read or look. A few places also change with the hour
+// (a bowl of rice at dawn, a bowl that fills at dusk, a bell that rings on still nights), made here as wonders are.
+//
+// Nothing here is kept in the save and nothing is paid. Whether a step is done is asked of the engine (Engine.Beside's
+// `done`: a landmark or hidden place found, a secret searched, a person met), so it is the save's own record. What is
+// only seen (a line already shown, a press counted at the chest) lasts until the game is closed, and is shown again
+// in a later sitting only while the engine still says the story's end is not reached.
+using System;
+using System.Collections.Generic;
+using AscendantDao.Crossplay;
+using UnityEngine;
+
+namespace AscendantDao.Game
+{
+    [DefaultExecutionOrder(-40)] // after Folk (-53) and Rig (-50): Folk's answers for the frame are in
+    public sealed partial class Stories : MonoBehaviour
+    {
+        /// <summary>One moment of a story. Every condition left at its default is not asked.</summary>
+        public sealed class Beat
+        {
+            /// <summary>Its name within the story, for `after` and the checks.</summary>
+            public string name = "";
+            /// <summary>Where: a kept place's id, a named person's id (their stand), or a point (`point` true, `en` east and north as the plans write them).</summary>
+            public string site = "", cast = ""; public Vector2 en; public bool point;
+            /// <summary>Metres round the place, flat.</summary>
+            public float within = 10f;
+            /// <summary>Hours of the day it holds (DayClock.Within); -1 for any hour.</summary>
+            public float from = -1f, until = -1f;
+            /// <summary>"", "wet" (rain or snow falling), "dry" (none falling) or "still" (none falling and little wind).</summary>
+            public string sky = "";
+            /// <summary>Kneeling at the seat of this name (Acts), for `sat` seconds.</summary>
+            public string seat = ""; public float sat = 4f;
+            /// <summary>Just spoken with: "towns" (anybody of this land's crowd), "cast|id" or "elder|id". The line follows theirs.</summary>
+            public string spoke = "";
+            /// <summary>"kind|id" the engine says is done (landmark or hidden found, secret searched, cast met). `unless`: past it, the beat is not shown.</summary>
+            public string needs = "", unless = "";
+            /// <summary>A beat of the same story shown earlier in this sitting.</summary>
+            public string after = "";
+            /// <summary>The moment a find is made (Folk.Found turns to this id): once in a life, as the engine answers a find once.</summary>
+            public string found = "";
+            /// <summary>Asked with the use key: "read", "look" or "ring", and the words beside the key. Only once the place is found.</summary>
+            public string verb = "", ask = "";
+            /// <summary>Presses of the use key at this secret that are answered with `line` before the search goes through.</summary>
+            public int hold;
+            /// <summary>Whose words (a name over the line), and the line. `note`: the small word over the story's name across the screen.</summary>
+            public string who = "", line = "", note = "";
+            internal string key, story, land;
+        }
+
+        public sealed class Story { public string id, land, title; public Beat[] beats; }
+
+        public static Stories Here { get; private set; }
+        /// <summary>For the checks (-stories): every beat is written to the log as it shows, and the seat waits are short.</summary>
+        public static bool Loud;
+        /// <summary>A story is asking the use key now; Folk leaves the foot of the screen to it (see INTEGRATE.md, Folk.Tell).</summary>
+        public static bool Speaking { get { return Here != null && Here.asking != null; } }
+        /// <summary>For the checks: the beats shown in this sitting.</summary>
+        public IEnumerable<string> Shown_ { get { return shown; } }
+
+        readonly HashSet<string> shown = new HashSet<string>();
+        readonly Dictionary<string, bool> done = new Dictionary<string, bool>();
+        readonly Dictionary<string, int> held = new Dictionary<string, int>();
+        readonly List<KeyValuePair<float, Beat>> due = new List<KeyValuePair<float, Beat>>();
+        readonly List<Beat> here = new List<Beat>();
+        readonly Dictionary<string, Story> byId = new Dictionary<string, Story>();
+        string land = "", lastFound = "", seatAt = "", lastNear = ""; float look, poll, seatSince; Beat asking;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            if (Application.isBatchMode || Here != null) return;
+            var go = new GameObject("Stories"); DontDestroyOnLoad(go); Here = go.AddComponent<Stories>();
+            Loud = Route.Flag("-stories");
+        }
+
+        void Awake()
+        {
+            foreach (var s in Book)
+            {
+                byId[s.id] = s;
+                foreach (var b in s.beats) { b.story = s.id; b.land = s.land; b.key = s.id + "/" + b.name; }
+            }
+        }
+
+        void OnDestroy() { LetSights(); if (Here == this) Here = null; }
+
+        static float Reading(string s) { return Mathf.Clamp(2.5f + s.Length * 0.055f, 4f, 18f); } // as Folk.Reading
+        static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
+        static Vector3 Unity(Vector2 en) { return new Vector3(-en.x, 0f, -en.y); } // the plans' east and north, as the world lies
+
+        void Update()
+        {
+            var folk = Folk.Here; var keeper = folk != null ? folk.keeper : null;
+            if (keeper == null || !keeper.Living || !keeper.Engine.Folk) { Quiet(keeper); return; }
+            var now = Land.Now; string id = now != null ? now.id : "";
+            if (id != land)
+            {
+                Quiet(keeper); LetSights(); land = id; poll = 0f; done.Clear(); here.Clear(); due.Clear();
+                foreach (var s in Book) if (s.land == land) here.AddRange(s.beats);
+            }
+            if (land.Length == 0) return;
+            float hour = keeper.clock != null ? keeper.clock.hour : 10f;
+            Sights(hour);
+            if (here.Count == 0) return;
+
+            if (folk.Found != lastFound) { lastFound = folk.Found; poll = 0f; foreach (var b in here) if (b.found.Length > 0 && b.found == lastFound) Later(b, 6.5f); } // after the engine's own words and the Discovered moment
+            if (Time.unscaledTime >= poll) { poll = Time.unscaledTime + 5f; Ask(keeper.Engine); }
+            if (Time.unscaledTime >= look) { look = Time.unscaledTime + 0.25f; Look(folk, keeper, hour); }
+            Pour(keeper);
+        }
+
+        void LateUpdate()
+        {
+            var folk = Folk.Here; if (asking == null || folk == null || folk.keeper == null) return;
+            if (folk.keeper.Hud.MenuOpen) return;
+            folk.keeper.Hud.Say(asking.ask, null, true); // after Folk's own word for the frame, so this one is what shows
+        }
+
+        // ------------------------------------------------------------ what the engine says is done
+
+        void Ask(EngineHost engine)
+        {
+            foreach (var b in here) { Want(engine, b.needs); Want(engine, b.unless); }
+        }
+
+        void Want(EngineHost engine, string what)
+        {
+            if (what.Length == 0) return; int bar = what.IndexOf('|'); if (bar < 0) return;
+            string kind = what.Substring(0, bar), id = what.Substring(bar + 1), of = land;
+            engine.Beside(kind, id, v => { if (v != null && of == land) done[what] = Hunts.B(v, "done"); });
+        }
+
+        bool Done(string what) { bool d; return what.Length > 0 && done.TryGetValue(what, out d) && d; }
+
+        // ------------------------------------------------------------ the beats
+
+        void Look(Folk folk, SaveKeeper keeper, float hour)
+        {
+            var rig = keeper.rig; if (rig == null || rig.walker == null) return;
+            var you = rig.walker.transform.position; var sites = Sites.Here;
+            var acts = Acts.Here; var sitting = acts != null && acts.At != null && acts.At.kind == "seat" ? acts.At.name ?? "" : "";
+            if (sitting != seatAt) { seatAt = sitting; seatSince = Time.unscaledTime; }
+            Beat ask = null; if (folk.Near_.Length > 0) lastNear = folk.Near_; else if (!folk.PageOpen && folk.Spoke.Length == 0) lastNear = ""; // Folk forgets who is beside while their page is open
+            foreach (var b in here)
+            {
+                if (b.found.Length > 0 || b.hold > 0 || shown.Contains(b.key) || Waiting(b)) continue;
+                if (b.unless.Length > 0 && Done(b.unless) || b.needs.Length > 0 && !Done(b.needs)) continue;
+                if (b.after.Length > 0 && !shown.Contains(b.story + "/" + b.after)) continue;
+                if (b.from >= 0f && !DayClock.Within(hour, b.from, b.until)) continue;
+                if (!Sky(b.sky)) continue;
+                if (b.seat.Length > 0 && (!string.Equals(seatAt, b.seat, StringComparison.OrdinalIgnoreCase) || Time.unscaledTime - seatSince < (Loud ? 1f : b.sat))) continue;
+                bool anywhere = b.seat.Length > 0 || b.spoke.Length > 0 && b.site.Length == 0 && b.cast.Length == 0 && !b.point; // a seat is found by Acts, a talk by Folk: wherever they are
+                Vector3 at; if (!anywhere && (!Where(b, sites, out at) || Flat(at, you) > b.within)) continue;
+                if (b.spoke.Length > 0)
+                {
+                    string near = folk.Near_.Length > 0 ? folk.Near_ : lastNear; bool them = b.spoke == "towns" ? near.StartsWith("towns|" + land + "|", StringComparison.Ordinal) : near == b.spoke;
+                    bool page = b.spoke.StartsWith("cast|", StringComparison.Ordinal) && folk.PageOpen; // a named person answers with a page, not a line
+                    if (!them || folk.Spoke.Length == 0 && !page) continue;
+                    Later(b, page ? 1f : Reading(folk.Spoke)); continue; // theirs first, then this (Pour waits while the page is open)
+                }
+                if (b.verb.Length > 0) { if (ask == null) ask = b; continue; }
+                Later(b, 0f);
+            }
+            if (ask != asking) { if (asking != null && ask == null) keeper.Hud.Say(null, null, false); asking = ask; }
+        }
+
+        bool Waiting(Beat b) { foreach (var d in due) if (d.Value == b) return true; return false; }
+
+        static bool Sky(string sky)
+        {
+            if (sky.Length == 0) return true; var w = Weather.Here; if (w == null) return sky != "wet";
+            bool falling = w.Falling > 0.05f;
+            return sky == "wet" ? falling : sky == "dry" ? !falling : !falling && w.Wind < 0.2f;
+        }
+
+        bool Where(Beat b, Sites sites, out Vector3 at)
+        {
+            at = Vector3.zero;
+            if (b.point) { at = Unity(b.en); return true; }
+            if (b.cast.Length > 0) { foreach (var p in Folk.Places(land)) if (p.Key == b.cast) { at = p.Value; return true; } return false; }
+            if (b.site.Length > 0) { var s = sites != null ? sites.Find(b.site) : null; if (s == null) return false; at = b.verb.Length > 0 ? s.at : s.stand; return true; }
+            return b.seat.Length > 0; // a seat is found by Acts, wherever it is
+        }
+
+        void Later(Beat b, float wait) { due.Add(new KeyValuePair<float, Beat>(Time.unscaledTime + wait, b)); }
+
+        void Pour(SaveKeeper keeper)
+        {
+            if (due.Count == 0 || keeper.Hud.MenuOpen) return;
+            for (int i = 0; i < due.Count; i++)
+            {
+                if (Time.unscaledTime < due[i].Key) continue;
+                var b = due[i].Value; due.RemoveAt(i); Show(keeper, b); return; // one at a time: the next waits a frame, and its own time
+            }
+        }
+
+        void Show(SaveKeeper keeper, Beat b)
+        {
+            if (!shown.Add(b.key)) return;
+            float wait = 0f;
+            if (b.line.Length > 0) { string words = b.who.Length > 0 ? "<b>" + b.who + "</b>\n" + b.line : b.line; keeper.Hud.Toast(words, Reading(words)); wait = Reading(words); }
+            if (b.note.Length > 0) { Story s; if (byId.TryGetValue(b.story, out s)) { if (wait > 0f) StartCoroutine(Note(keeper, b.note, s.title, wait)); else keeper.Hud.Discovered(b.note, s.title); } }
+            Debug.Log("[Stories] beat " + b.key + (Loud ? " at " + (keeper.clock != null ? keeper.clock.hour.ToString("0.00") : "?") : ""));
+        }
+
+        static System.Collections.IEnumerator Note(SaveKeeper keeper, string over, string title, float wait) { yield return new WaitForSecondsRealtime(wait); keeper.Hud.Discovered(over, title); }
+
+        void Quiet(SaveKeeper keeper) { if (asking != null && keeper != null) keeper.Hud.Say(null, null, false); asking = null; }
+
+        // ------------------------------------------------------------ the use key
+
+        /// <summary>The use key, before Folk is asked (Rig.cs): a story's own read or look, or a press held at a secret. True when a story took it.</summary>
+        public static bool Before() { return Here != null && Here.Use(); }
+
+        bool Use()
+        {
+            var folk = Folk.Here; if (folk == null || folk.keeper == null) return false;
+            if (asking != null) { var b = asking; asking = null; folk.keeper.Hud.Say(null, null, false); Show(folk.keeper, b); return true; }
+            if (!folk.Says) return false;
+            string near = folk.Near_;
+            foreach (var b in here)
+            {
+                if (b.hold <= 0 || "secret|" + b.site != near || Done("secret|" + b.site)) continue;
+                int n; held.TryGetValue(b.key, out n); if (n >= b.hold) return false; // this one goes through to the search
+                held[b.key] = n + 1; folk.keeper.Hud.Toast(b.line, Reading(b.line));
+                if (Loud) Debug.Log("[Stories] held " + b.key + " " + (n + 1) + " of " + b.hold);
+                return true;
+            }
+            return false;
+        }
+
+        // ------------------------------------------------------------ places that change with the hour
+
+        /// <summary>By the id of the kept place, as Wonders.ByPlace: made when the player is within its reach, let go when away.</summary>
+        static readonly Dictionary<string, Func<Wonders.Wonder>> SightBy = new Dictionary<string, Func<Wonders.Wonder>>
+        {
+            { "riceMother", () => new RiceBowl() }, { "coiledIdol", () => new VenomBowl() }, { "sunkenShrine", () => new ShrineBell() },
+        };
+
+        readonly Dictionary<string, Wonders.Wonder> sights = new Dictionary<string, Wonders.Wonder>();
+        readonly List<string> away = new List<string>(); float sightLook;
+
+        void Sights(float hour)
+        {
+            var cam = Camera.main; if (cam == null) return; var eye = cam.transform.position; var sites = Sites.Here;
+            if (Time.unscaledTime >= sightLook && sites != null)
+            {
+                sightLook = Time.unscaledTime + 0.7f;
+                foreach (var pair in SightBy)
+                {
+                    var s = sites.Find(pair.Key); Wonders.Wonder w; bool has = sights.TryGetValue(pair.Key, out w);
+                    float d = s != null ? Vector3.Distance(eye, s.at) : float.MaxValue;
+                    if (has) { if (d >= w.Reach * 1.2f && !Wonders.WakeAll) { Let(w); sights.Remove(pair.Key); } continue; }
+                    if (s == null) continue; w = pair.Value(); if (d > w.Reach && !Wonders.WakeAll) continue;
+                    w.id = s.id; w.at = s.at; w.stand = s.stand; w.top = s.at.y; w.all = Wonders.Here;
+                    w.root = new GameObject("Story sight " + s.id).transform; w.root.SetParent(transform, false); w.root.position = s.at;
+                    try { w.Begin(); } catch (Exception e) { if (Loud) Debug.LogWarning("[Stories] " + s.id + " not yet: " + e.Message); Destroy(w.root.gameObject); continue; } // tried again in a moment
+                    sights[pair.Key] = w;
+                }
+            }
+            foreach (var w in sights.Values) w.Tick(Time.deltaTime, Vector3.Distance(eye, w.at), hour);
+        }
+
+        void LetSights() { foreach (var w in sights.Values) Let(w); sights.Clear(); }
+        static void Let(Wonders.Wonder w) { try { w.End(); } catch (Exception) { } if (w.root != null) Destroy(w.root.gameObject); }
+
+        /// <summary>Where a small thing is set before a place: `ahead` metres out towards where one stands, on whatever is there.</summary>
+        static Vector3 Afore(Wonders.Wonder w, float ahead, float side)
+        {
+            var f = w.stand - w.at; f.y = 0f; f = f.sqrMagnitude > 0.01f ? f.normalized : Vector3.forward; var right = new Vector3(f.z, 0f, -f.x);
+            var p = w.at + f * ahead + right * side; RaycastHit hit;
+            if (Physics.Raycast(p + Vector3.up * 3f, Vector3.down, out hit, 8f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) p.y = hit.point.y; else p.y = w.at.y;
+            return p;
+        }
+
+        // ---- The first bowl (Willowmere): at first light a bowl of rice at the Rice Mother's feet; before and after, none.
+        sealed class RiceBowl : Wonders.Wonder
+        {
+            /// <summary>Metres out from her and to the side, measured on the built land by the integrating session.</summary>
+            const float Ahead = 1.1f, Side = 0f;
+            Transform bowl;
+            public override float Reach { get { return 160f; } }
+            public override void Begin() { bowl = Thing("rice bowl", HandMesh.Get("story-rice-bowl", Bowl), Stories.Afore(this, Ahead, Side), new Color(0f, 0f, 0f)); bowl.gameObject.SetActive(false); }
+            static void Bowl(HandMesh h)
+            {
+                h.Turned(Vector3.zero, HandMesh.Ink("#cdbf9f"), 16, new Vector2(0.07f, 0f), new Vector2(0.15f, 0.05f), new Vector2(0.19f, 0.12f), new Vector2(0.17f, 0.12f));
+                h.Turned(new Vector3(0f, 0.06f, 0f), HandMesh.Ink("#f1ead8"), 14, new Vector2(0.17f, 0f), new Vector2(0.12f, 0.08f), new Vector2(0f, 0.11f));
+            }
+            public override void Tick(float dt, float near, float hour) { bool on = DayClock.Within(hour, 6f, 7f); if (bowl.gameObject.activeSelf != on) bowl.gameObject.SetActive(on); }
+        }
+
+        // ---- Where the Venom Goes (Venom Jungle): the idol's bowl is full from dusk to the small hours and empty by dawn.
+        sealed class VenomBowl : Wonders.Wonder
+        {
+            const float Ahead = 1.0f, Side = 0f;
+            Transform bowl, venom;
+            public override float Reach { get { return 160f; } }
+            public override void Begin()
+            {
+                var p = Stories.Afore(this, Ahead, Side);
+                bowl = Thing("idol bowl", HandMesh.Get("story-idol-bowl", Bowl), p, new Color(0f, 0f, 0f));
+                venom = Thing("venom", HandMesh.Get("story-venom", Venom), p + Vector3.up * 0.09f, new Color(0.25f, 0.6f, 0.2f) * 0.6f); venom.gameObject.SetActive(false);
+            }
+            static void Bowl(HandMesh h) { h.Turned(Vector3.zero, HandMesh.Ink("#4a4036"), 14, new Vector2(0.12f, 0f), new Vector2(0.28f, 0.08f), new Vector2(0.32f, 0.16f), new Vector2(0.29f, 0.16f)); }
+            static void Venom(HandMesh h) { h.Turned(Vector3.zero, HandMesh.Ink("#2f5a24"), 14, new Vector2(0.28f, 0f), new Vector2(0.27f, 0.02f), new Vector2(0f, 0.025f)); }
+            public override void Tick(float dt, float near, float hour) { bool full = DayClock.Within(hour, 18f, 3f); if (venom.gameObject.activeSelf != full) venom.gameObject.SetActive(full); }
+        }
+
+        // ---- The Service Hours (Ghostlight Fens): the sunken shrine's bell rings at nine, midnight and three on still nights; never in rain.
+        sealed class ShrineBell : Wonders.Wonder
+        {
+            static readonly float[] Hours = { 21f, 0f, 3f };
+            AudioSource voice; Light glow; float last = -1f, rung = -100f; int left; float strike;
+            public override float Reach { get { return 700f; } }
+            public override void Begin()
+            {
+                voice = Voice(Tone.Bell("fen-shrine-bell", 8f, 131f, 0.7f), 20f, 700f, false);
+                glow = Lamp(at + Vector3.up * 2.2f, new Color(0.7f, 0.9f, 0.85f), 9f); last = DayClock.Now != null ? DayClock.Now.hour : -1f;
+            }
+            public override void Tick(float dt, float near, float hour)
+            {
+                if (last >= 0f && Sky("still"))
+                    foreach (var h in Hours) { bool crossed = h == 0f ? last > hour && last - hour > 12f : last < h && hour >= h && hour - last < 1f; if (crossed) { left = 2; strike = Time.time; } }
+                last = hour;
+                if (left > 0 && Time.time >= strike) { left--; strike = Time.time + 7f; rung = Time.time; voice.PlayOneShot(voice.clip, 1f); if (Loud) Debug.Log("[Stories] the shrine bell rings at " + hour.ToString("0.00")); }
+                float since = Time.time - rung; glow.intensity = since < 8f ? 2.4f * Mathf.Exp(-since * 0.5f) : 0f;
+            }
+        }
+    }
+}

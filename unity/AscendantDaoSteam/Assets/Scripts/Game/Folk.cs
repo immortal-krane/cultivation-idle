@@ -292,6 +292,7 @@ namespace AscendantDao.Game
 
         void Tell()
         {
+            if (Stories.Speaking) return;
             var acts = Acts.Here; var hunts = Hunts.Here;
             if (near == null || acts != null && acts.Says || hunts != null && (hunts.Says || hunts.Threatened) || walker.Drawn && Hunts.Here != null && Hunts.Here.Herd != null || Ferry.Near != null || keeper.Hud.MenuOpen || !Abroad) { Hush(); return; }
             string key = near.Key;

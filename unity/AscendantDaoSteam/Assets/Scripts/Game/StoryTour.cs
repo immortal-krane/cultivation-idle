@@ -1,0 +1,166 @@
+// Plays each side story's beats in the packaged game, as a player would meet them: goes to the place, sets the hour and the
+// sky the beat asks for, sits, talks or presses, and says which beats showed. Start it with -stories so seat waits are short.
+//
+//   AscendantDao.exe -savecheck stories -stories -account <dir> -out <dir> [-only <part of a story id>] [-shots]
+//
+// savecheck-stories.txt: PASS when the beat showed ([Stories] beat line), FAIL when it did not, LOOK when the tour could not
+// set the beat up (nobody of the town close by, a person not at their place). It never shows a beat itself.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.UI;
+
+namespace AscendantDao.Game
+{
+    public sealed class StoryTour : MonoBehaviour
+    {
+        SaveKeeper k; Walker w; Folk f; string dir; bool shots; readonly List<string> said = new List<string>();
+
+        static IEnumerator Tap(Key key, float after = 0.6f)
+        {
+            InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(key)); yield return new WaitForSeconds(0.08f);
+            InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState()); yield return new WaitForSeconds(after);
+        }
+
+        IEnumerator Until(Func<bool> so, float seconds) { float end = Time.realtimeSinceStartup + seconds; while (!so() && Time.realtimeSinceStartup < end) yield return null; }
+        static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
+        static float Yaw(Vector3 d) { return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
+
+        IEnumerator Put(Vector3 at, float yaw)
+        {
+            k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = at, facing = yaw } }); yield return null;
+            yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; k.rig.follow.yaw = yaw; yield return new WaitForSeconds(0.8f);
+        }
+
+        IEnumerator Near(Vector3 at, float yaw)
+        {
+            k.rig.ReturnNear(at, yaw); yield return null;
+            yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return new WaitForSeconds(0.8f);
+        }
+
+        IEnumerator Up(Func<Vector3> to, float gap, float seconds)
+        {
+            float end = Time.realtimeSinceStartup + seconds;
+            while (Flat(to() - w.transform.position).magnitude > gap && Time.realtimeSinceStartup < end) { w.steerTo = to(); k.rig.follow.yaw = Yaw(Flat(to() - w.transform.position)); yield return null; }
+            w.steerTo = null; yield return new WaitForSeconds(1f);
+        }
+
+        IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "story-" + what + ".png")); yield return new WaitForSeconds(0.5f); }
+
+        public IEnumerator Run(SaveKeeper keeper, string file)
+        {
+            k = keeper; w = k.rig.walker; dir = Path.GetDirectoryName(file); shots = Array.IndexOf(Environment.GetCommandLineArgs(), "-shots") >= 0;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            if (Keyboard.current == null) InputSystem.AddDevice<Keyboard>();
+            yield return Until(() => k.Living && !k.rig.Holding, 120f);
+            yield return new WaitForSeconds(1.5f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false; k.clock.hour = 10f; f = Folk.Here;
+            var st = Stories.Here; string only = Route.Arg("-only"), onLand = Route.Arg("-land");
+            if (f == null || st == null || !k.Engine.Folk) { Done(file, "FAIL no folk or no stories in this build"); yield break; }
+            said.Add((Stories.Loud ? "PASS" : "FAIL") + " started with -stories");
+            foreach (var story in Stories.Book)
+            {
+                if (only != null && !story.id.Contains(only) || onLand != null && story.land != onLand) continue;
+                if (Land.Now == null || Land.Now.id != story.land)
+                {
+                    var gate = Array.Find(k.places, q => q.region == story.land && q.id == SaveKeeper.Arrival); if (gate == null) { said.Add("LOOK " + story.id + ": nowhere to arrive in " + story.land); continue; }
+                    yield return Put(gate.at, gate.facing); yield return Until(() => Land.Of(story.land) != null && f.Land_ == story.land, 90f);
+                }
+                var land = Land.Of(story.land); if (land == null) { said.Add("LOOK " + story.id + ": " + story.land + " is not in this build"); continue; }
+                foreach (var b in story.beats) yield return Beat(story, b, land, st);
+                Weather.Here?.Hold("clear"); k.clock.hour = 10f;
+            }
+            k.Save(); yield return new WaitForSeconds(1f); k.Session.Flush(); Done(file, null);
+        }
+
+        bool Showed(Stories st, Stories.Beat b) { return st.Shown_.Contains(b.story + "/" + b.name); }
+
+        IEnumerator Beat(Stories.Story story, Stories.Beat b, Land land, Stories st)
+        {
+            string key = story.id + "/" + b.name, how = "";
+            if (b.seat == "the seat in the skull") { said.Add("OFF " + key + ": waits for the seat in the skull (builder change B)"); yield break; }
+            if (b.needs.Length > 0) yield return Make(b.needs, land);
+            Weather.Here?.Hold(b.sky == "wet" ? "rain" : "clear");
+            k.clock.hour = b.from >= 0f ? Mathf.Repeat(b.from + 0.2f, 24f) : 10f;
+            if (b.found.Length > 0)
+            {
+                var s = land.sites.Find(b.found); if (s == null) { said.Add("FAIL " + key + ": no place " + b.found); yield break; }
+                if (b.found == f.Found || Done(b.found)) { yield return Put(s.stand, s.yaw); how = "already found, so not shown again"; said.Add((Showed(st, b) ? "FAIL " : "PASS ") + key + ": " + how); yield break; }
+                yield return Put(s.stand, s.yaw); if (s.kind == "secret") { yield return Until(() => f.Says && f.Near_ == "secret|" + s.id, 4f); yield return Tap(Key.E, 1.2f); } how = "came to " + s.id;
+            }
+            else if (b.hold > 0)
+            {
+                var s = land.sites.Find(b.site); if (s == null) { said.Add("FAIL " + key + ": no place " + b.site); yield break; }
+                yield return Put(s.stand, s.yaw); yield return new WaitForSeconds(1f); int was = Discovered();
+                for (int i = 0; i < b.hold; i++) { yield return Tap(Key.E, 1.2f); said.Add((Discovered() == was ? "PASS " : "FAIL ") + key + ": press " + (i + 1) + " held, not searched (" + f.Near_ + ")"); }
+                yield return Tap(Key.E, 1.5f); said.Add((Discovered() == was + 1 ? "PASS " : "FAIL ") + key + ": press " + (b.hold + 1) + " searches it"); yield break;
+            }
+            else if (b.seat.Length > 0)
+            {
+                var s = land.sites.sites.FirstOrDefault(q => q.kind == "seat" && string.Equals(q.name, b.seat, StringComparison.OrdinalIgnoreCase)); if (s == null) { said.Add("FAIL " + key + ": no seat " + b.seat); yield break; }
+                var face = Quaternion.Euler(0, s.yaw, 0) * Vector3.forward; yield return Put(s.stand - face * 1.4f, s.yaw); yield return Up(() => s.stand, 0.6f, 4f);
+                yield return Until(() => Acts.Here != null && Acts.Here.Says, 4f); yield return Tap(Key.E, 2.5f); how = "sat at " + s.name + " (" + (Acts.Here != null && Acts.Here.At != null ? Acts.Here.At.name : "not sitting") + ")";
+            }
+            else if (b.spoke.Length > 0) { var talked = new string[1]; yield return Talk(b.spoke, land, talked); how = talked[0]; }
+            else if (b.cast.Length > 0) { var p = Folk.Places(story.land).FirstOrDefault(q => q.Key == b.cast); yield return Near(p.Value, 0f); how = "stood by " + b.cast; }
+            else if (b.point) { yield return Near(new Vector3(-b.en.x, 0f, -b.en.y), 0f); how = "stood at " + b.en; }
+            else if (b.site.Length > 0)
+            {
+                var s = land.sites.Find(b.site); if (s == null) { said.Add("FAIL " + key + ": no place " + b.site); yield break; }
+                yield return Put(s.stand, s.yaw); how = "stood at " + s.id;
+                if (b.verb.Length > 0) { yield return Up(() => s.at, 1.2f, 6f); yield return Until(() => Stories.Speaking, 3f); bool asked = Stories.Speaking; yield return Tap(Key.E, 1f); how += asked ? ", asked to " + b.verb + " and pressed" : ", NOT asked to " + b.verb; }
+            }
+            yield return Until(() => Showed(st, b), b.found.Length > 0 ? 12f : 25f);
+            bool ok = Showed(st, b), unset = b.spoke.Length > 0 && how.StartsWith("nobody") || b.spoke == "towns" && how.EndsWith(": "); said.Add((ok ? "PASS " : unset ? "LOOK (could not set up) " : "FAIL ") + key + ": " + how + " at " + k.clock.hour.ToString("0.0") + (b.sky.Length > 0 ? ", sky " + b.sky : ""));
+            if (ok && (b.verb.Length > 0 || b.seat.Length > 0 || b.note.Length > 0)) yield return Shot(story.id + "-" + b.name);
+            if (Acts.Here != null && Acts.Here.At != null) { yield return Tap(Key.E, 1f); } k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f);
+        }
+
+        int Discovered() { return k.Hud.Discoveries; }
+        readonly Dictionary<string, bool> known = new Dictionary<string, bool>();
+        bool Done(string id) { bool d; return known.TryGetValue(id, out d) && d; }
+
+        /// <summary>Brings about what a beat needs, as a player would: walks up to a place, searches a secret, meets a person.</summary>
+        IEnumerator Make(string what, Land land)
+        {
+            int bar = what.IndexOf('|'); string kind = what.Substring(0, bar), id = what.Substring(bar + 1);
+            bool? done = null; k.Engine.Beside(kind, id, v => done = v != null && Hunts.B(v, "done")); yield return Until(() => done.HasValue, 5f);
+            if (done == true) yield break;
+            if (kind == "cast") { var t = new string[1]; yield return Talk("cast|" + id, land, t); }
+            else { var s = land.sites.Find(id); if (s == null) yield break; yield return Put(s.stand, s.yaw); if (kind == "secret") { yield return Until(() => f.Says && f.Near_ == what, 4f); yield return Tap(Key.E, 1.5f); } }
+            for (float end = Time.realtimeSinceStartup + 15f; Time.realtimeSinceStartup < end && done != true;) { done = null; k.Engine.Beside(kind, id, v => done = v != null && Hunts.B(v, "done")); yield return Until(() => done.HasValue, 3f); if (done != true) yield return new WaitForSeconds(1f); }
+            if (done != true) said.Add("LOOK could not bring about " + what + " (" + f.Near_ + ")");
+            known[id] = true; k.Hud.CloseAll(); yield return new WaitForSeconds(5.5f); // the stories ask the engine every five seconds
+        }
+
+        IEnumerator Talk(string who, Land land, string[] how)
+        {
+            if (who == "towns")
+            {
+                var crowd = land.crowd; int by = -1; float most = 400f;
+                for (int i = 0; i < crowd.people.Length; i++) { if (crowd.Shown(i) == null || crowd.Beside(crowd.Where(i), 0.5f) != i) continue; float d = Flat(crowd.Where(i) - w.transform.position).magnitude; if (d < most) { most = d; by = i; } }
+                if (by < 0) { how[0] = "nobody of the town stood still near by"; yield break; }
+                yield return Up(() => crowd.Where(by), 1.6f, 60f); yield return Tap(Key.E, 1f); how[0] = "spoke with somebody of the town: " + f.Spoke; yield break;
+            }
+            string id = who.Substring(who.IndexOf('|') + 1); var stand = Folk.Places(land.id).FirstOrDefault(q => q.Key == id);
+            if (stand.Key == null) { how[0] = id + " has no place in " + land.id; yield break; }
+            yield return Put(stand.Value + new Vector3(2.2f, 0.3f, 2.2f), 225f); yield return Until(() => f.People.Any(q => q.id == id && q.go != null), 30f);
+            var p = f.People.FirstOrDefault(q => q.id == id); if (p == null) { how[0] = id + " is not at their place"; yield break; }
+            yield return Up(() => p.at, 1.7f, 8f); yield return Tap(Key.E, 1.5f);
+            var intro = FindObjectsByType<Button>(FindObjectsSortMode.None).FirstOrDefault(x => x.name == "introduce"); if (intro != null && intro.interactable) { intro.onClick.Invoke(); yield return new WaitForSeconds(1.2f); }
+            k.Hud.CloseAll(); yield return new WaitForSeconds(1f);
+            if (f.Spoke.Length == 0) { yield return Tap(Key.E, 1.2f); k.Hud.CloseAll(); }
+            how[0] = "spoke with " + id + ": " + f.Spoke;
+        }
+
+        void Done(string file, string why)
+        {
+            if (why != null) said.Add(why); int bad = said.Count(s => s.StartsWith("FAIL"));
+            File.WriteAllText(file, bad + " wrong of " + said.Count + "\n" + string.Join("\n", said) + "\n"); Application.Quit();
+        }
+    }
+}
