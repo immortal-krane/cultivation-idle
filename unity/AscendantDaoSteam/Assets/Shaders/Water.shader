@@ -171,7 +171,8 @@ Shader "AscendantDao/Water"
                 // White water: long streaks where it hurries, more of them the steeper it goes, all of it where it falls.
                 half3 pale = half3(0.9, 0.95, 0.96) * (SampleSH(float3(0, 1, 0)) + sun.color * (0.25 + 0.5 * saturate(sun.direction.y)) * sun.shadowAttenuation) * 0.8;
                 float hurry = smoothstep(1.4, 4.5, speed), fall = smoothstep(0.12, 0.45, steep), white = 0;
-                if (hurry + fall > 0.01)
+                float sheet = smoothstep(0.55, 0.8, steep); // a true fall: the sheet stands near upright
+                if (hurry + fall > 0.01 && sheet < 1) // a sheet fully upright shows only its threads below: the streaks would be drawn for nothing
                 {
                     // Streaks: noise smeared along the stream. Never noise measured along and across it, for a hair's turn of the
                     // stream would move such a measure by metres this far from the world's middle.
@@ -183,11 +184,10 @@ Shader "AscendantDao/Water"
                     float s = lerp(s0, s1, w1) * 0.2; s = saturate(0.5 + (s - 0.5) * 2.1); // smeared noise is pale: its strength again
                     white = smoothstep(0.66 - 0.4 * max(hurry * 0.6, fall), 0.95 - 0.35 * fall, s) * max(hurry * 0.7, fall);
                 }
-                float sheet = smoothstep(0.55, 0.8, steep); // a true fall: the sheet stands near upright
                 if (sheet > 0.01)
                 {
                     float3 nn = normalize(v.normalWS); float2 face = abs(nn.xz) / max(0.001, abs(nn.x) + abs(nn.z));
-                    float veil = Veil(p.x, v.positionWS.y, _Time.y) * face.y + Veil(p.y, v.positionWS.y, _Time.y) * face.x;
+                    float veil = (face.y > 0 ? Veil(p.x, v.positionWS.y, _Time.y) * face.y : 0) + (face.x > 0 ? Veil(p.y, v.positionWS.y, _Time.y) * face.x : 0); // a face square to x or z needs only its own
                     white = lerp(white, 0.22 + 0.78 * smoothstep(0.34, 0.66, veil), sheet); // threads of white with the water's own colour between them
                 }
                 // Along the shore: a broken edge, and a thinner line that comes in after it.

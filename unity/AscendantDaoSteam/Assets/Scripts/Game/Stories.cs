@@ -280,7 +280,7 @@ namespace AscendantDao.Game
         sealed class RiceBowl : Wonders.Wonder
         {
             /// <summary>Metres out from her and to the side, measured on the built land by the integrating session.</summary>
-            const float Ahead = 1.1f, Side = 0f;
+            const float Ahead = 1.7f, Side = 0.7f; // on the plinth's front step, beside where the walker stands (judged from the game picture)
             Transform bowl;
             public override float Reach { get { return 160f; } }
             public override void Begin() { bowl = Thing("rice bowl", HandMesh.Get("story-rice-bowl", Bowl), Stories.Afore(this, Ahead, Side), new Color(0f, 0f, 0f)); bowl.gameObject.SetActive(false); }
@@ -295,7 +295,7 @@ namespace AscendantDao.Game
         // ---- Where the Venom Goes (Venom Jungle): the idol's bowl is full from dusk to the small hours and empty by dawn.
         sealed class VenomBowl : Wonders.Wonder
         {
-            const float Ahead = 1.0f, Side = 0f;
+            const float Ahead = 4.0f, Side = 1.2f; // on the idol's lowest step, out from under her coils and beside the walker
             Transform bowl, venom;
             public override float Reach { get { return 160f; } }
             public override void Begin()

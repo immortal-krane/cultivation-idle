@@ -50,6 +50,8 @@ namespace AscendantDao.Game
         /// <summary>Home, Out, Work or Back (the autotest asks).</summary>
         public string Doing(int i) { return way[i].stage.ToString(); }
         public Vector3 Where(int i) { return Place(i); }
+        /// <summary>At their place this hour with time for a word, drawn or not (the autotest asks): what `Beside` would find once they are drawn.</summary>
+        public bool Free(int i) { var p = people[i]; return way[i].stage == Stage.Work && !Moving(i) && p.act < Act.Drill && !looks[p.look].name.StartsWith("child"); }
         public int Count(string stage) { int n = 0; for (int i = 0; i < way.Length; i++) if (Doing(i) == stage) n++; return n; }
 
         /// <summary>Whoever stands or sits nearest to a point and has time for a word (Folk.cs), or -1: not a child, nor anybody walking, at drill or in meditation.</summary>

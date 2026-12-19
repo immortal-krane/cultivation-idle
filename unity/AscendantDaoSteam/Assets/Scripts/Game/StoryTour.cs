@@ -77,6 +77,8 @@ namespace AscendantDao.Game
             k.Save(); yield return new WaitForSeconds(1f); k.Session.Flush(); Done(file, null);
         }
 
+        static readonly Dictionary<string, float[]> Looks = new Dictionary<string, float[]> { { "firstBowl/dawn", new[] { 6.5f, 12f } }, { "venomGoes/dusk", new[] { 19f } }, { "venomGoes/dawn", new[] { 6f } } };
+
         bool Showed(Stories st, Stories.Beat b) { return st.Shown_.Contains(b.story + "/" + b.name); }
 
         IEnumerator Beat(Stories.Story story, Stories.Beat b, Land land, Stories st)
@@ -117,6 +119,13 @@ namespace AscendantDao.Game
             yield return Until(() => Showed(st, b), b.found.Length > 0 ? 12f : 25f);
             bool ok = Showed(st, b), unset = b.spoke.Length > 0 && how.StartsWith("nobody") || b.spoke == "towns" && how.EndsWith(": "); said.Add((ok ? "PASS " : unset ? "LOOK (could not set up) " : "FAIL ") + key + ": " + how + " at " + k.clock.hour.ToString("0.0") + (b.sky.Length > 0 ? ", sky " + b.sky : ""));
             if (ok && (b.verb.Length > 0 || b.seat.Length > 0 || b.note.Length > 0)) yield return Shot(story.id + "-" + b.name);
+            // Things a story sets out at an hour (the rice bowl, the idol's bowl): with -shots, a picture from the stand and one close, at each hour asked.
+            float[] hours; if (shots && b.site.Length > 0 && b.verb.Length == 0 && Looks.TryGetValue(key, out hours))
+            {
+                var s = land.sites.Find(b.site);
+                foreach (var h in hours) { k.clock.hour = h; yield return Put(s.stand, s.yaw); yield return new WaitForSeconds(1.5f); string at = ((int)h).ToString("00") + ((int)(h * 60f) % 60).ToString("00");
+                    yield return Shot(story.id + "-" + b.name + "-" + at + "-stand"); yield return Up(() => s.at, 4f, 6f); k.rig.follow.yaw = Yaw(Flat(s.at - w.transform.position)); yield return new WaitForSeconds(1f); yield return Shot(story.id + "-" + b.name + "-" + at + "-near"); }
+            }
             if (Acts.Here != null && Acts.Here.At != null) { yield return Tap(Key.E, 1f); } k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f);
         }
 
@@ -143,13 +152,18 @@ namespace AscendantDao.Game
             {
                 // The hour was just jumped, so the crowd is still walking to where that hour puts them: settle them first (as ViewTour does), then go to
                 // whoever stands nearest; somebody may set off as you come, so try the next one, up to four.
-                var crowd = land.crowd; crowd.SettleAll(); yield return new WaitForSeconds(2f); var tried = new HashSet<int>(); how[0] = "nobody of the town stood still near by";
+                var crowd = land.crowd; crowd.SettleAll(); yield return new WaitForSeconds(2f); var tried = new HashSet<int>();
+                // Whoever is free for a word this hour may stand far from where the last beat left the walker, out of drawing range: go to the nearest first.
+                int free = 0, near0 = -1; float best0 = float.MaxValue;
+                for (int i = 0; i < crowd.people.Length; i++) { if (!crowd.Free(i)) continue; free++; float d = Flat(crowd.Where(i) - w.transform.position).magnitude; if (d < best0) { best0 = d; near0 = i; } }
+                how[0] = "nobody of the town stood still near by (" + free + " of " + crowd.people.Length + " free this hour)";
+                if (near0 >= 0 && best0 > 30f) { yield return Near(crowd.Where(near0), 0f); yield return new WaitForSeconds(2f); }
                 for (int go = 0; go < 4; go++)
                 {
                     int by = -1; float most = 3600f;
                     for (int i = 0; i < crowd.people.Length; i++) { if (tried.Contains(i) || crowd.Shown(i) == null || crowd.Beside(crowd.Where(i), 0.5f) != i) continue; float d = Flat(crowd.Where(i) - w.transform.position).magnitude; if (d < most) { most = d; by = i; } }
                     if (by < 0) yield break; tried.Add(by);
-                    yield return Up(() => crowd.Where(by), 1.6f, 40f); bool near = f.Near_.StartsWith("towns|"); yield return Tap(Key.E, 1f);
+                    yield return Up(() => crowd.Where(by), 1.6f, 40f); yield return Until(() => f.Says && f.Near_.StartsWith("towns|"), 3f); bool near = f.Near_.StartsWith("towns|"); yield return Tap(Key.E, 1f);
                     how[0] = "spoke with somebody of the town: " + f.Spoke; if (near && f.Spoke.Length > 0) yield break; k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f);
                 }
                 yield break;
