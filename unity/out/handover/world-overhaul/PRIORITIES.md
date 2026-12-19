@@ -2,6 +2,20 @@
 
 Updated 2026-12-19 (session 6). Take the first one not done (now: 12, the five items under it, in order; then 11, the island that rises and falls; 1 to 10 are done as far as code, checks and pictures go). Each names where its detail is.
 
+Updated 2026-12-19 (session 10, runs k1 and k2, `8b53aea8`): the Azure journey items are done or partly done. Job 11 (island rise and fall) is not started.
+
+| # | Job | State |
+| --- | --- | --- |
+| 12b | Falls: torn spike at the east lip, flat white lower sheet | Done: spike gone (bank cleaning), sheet is streaked threads (Veil shader). Seen in pictures; west fall only seen small |
+| 12d | View points: h2-mouth, f3-seat, n3-road | Cave views done: h2-mouth, h4-path pass in k2; h5-in still has a bamboo crown at the edge |
+| 12f | Cave mouth, den | Done: footpath and moved bamboo (cave); 63 pieces at the den. Both seen |
+| 12g | Countryside road detail, side streets | Partly done: 84 wayside things (not seen in any picture); 36 post lanterns and 14 goods piles (seen, l3 and l5 good). Lane l1 beside a bare bank is below standard |
+| 19 | Lookout trail from Mountain village stops 0.7 m / 2.1 m short at kit bridge COL_30 (622 E 673 N) | Session 11: traced (trail crosses the grand stair sideways at its rail). Both fixes reshuffle kept places and were reverted. Waits on the owner: accept a reshuffle, a kit stair with a side opening, or leave |
+| 20 | Pictures: a wayside thing, west fall close, c7 moved; lane l1 | Next: one Azure rebuild for lane l1, lamps on l2/l4, the wayside picture, the c7 view (session 11 made none) |
+| 21 | Sect-gate frame rise (4.7 ms, was 3.9) | Next: trace it. Not the fall water (session 11: shader change gave no gain) |
+| 22 | firstBowl crowd beat: reaches a townsperson but no words come | Next: trace the words |
+| 11 | Thousand Isles: the island rises and falls | Not started |
+
 Updated 2026-12-19 (session 7, side stories): the 31 side stories are in the game (`9df6ec70`). Jobs 13 to 17 below come first, in order.
 
 | # | Job | Kind | Detail | State |
@@ -16,10 +30,10 @@ Updated 2026-12-19 (session 9, run s9): jobs 15 and 16 are done (the Reed Shrine
 
 | # | Job | Kind | Detail | State |
 | --- | --- | --- | --- | --- |
-| 18 | Three crowd beats that cannot set up (Willowmere x2, Thousand Isles): print the crowd stages in those towns | check or builder | `KNOWN-ISSUES.md` | Next |
+| 18 | Three crowd beats that cannot set up (Willowmere x2, Thousand Isles): print the crowd stages in those towns | check or builder | `KNOWN-ISSUES.md` | Session 11: the check now goes to the nearest free person first; millGrinds and diversPearl pass. firstBowl still LOOK (no words come) |
 | 13b | Builder B: remodel the Fallen God's head with an opening and an eye (the head is solid, `fallen.py` `_face`), kit rebuild + Fallen rebuild | builder | `KNOWN-ISSUES.md` | Handed back, not started |
 | 13c | Hollow stone prop for the 13th stone (Blender kit) instead of `secretHollow` | builder | `regions/10-soulValley.md` item 3 | Next |
-| 14 | Item 5: bowls by eye, idol 19:00 and 6:00, rice bowl 6:30 and 12:00 pictures, Two Banners dusk | run-time | `Stories.cs` RiceBowl/VenomBowl | Next |
+| 14 | Item 5: bowls by eye, idol 19:00 and 6:00, rice bowl 6:30 and 12:00 pictures, Two Banners dusk | run-time | `Stories.cs` RiceBowl/VenomBowl | Done in session 11: rice bowl Ahead 1.7 Side 0.7 (seen on the front step at 6:30); idol bowl Ahead 4.0 Side 1.2 (seen full at 19:00). Two Banners: the dusk light is right; the check sits at 17.7, the start of the window |
 | 12b | Azure spike at the east fall lip and the white lower fall sheets | builder | `JOURNEY-AUDIT.md` Part 5 | Not started (land rebuild, shader work) |
 | 12d | Cave mouth view (h2-mouth still broken): print a map of trees round 253 E 684 N first | views | `JOURNEY-AUDIT.md` | Next. f3-seat is open; the night road is readable |
 | 15, 16 | Reed Shrine find; Tuoba Ye | | | Done in run s9 |

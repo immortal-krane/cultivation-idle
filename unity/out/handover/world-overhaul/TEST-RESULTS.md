@@ -2,6 +2,32 @@
 
 Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
 
+## 2026-12-19 eleventh overhaul session: Azure and story leftovers (Claude Opus)
+Commit `4788d05a` (pushed). Save 168. No land rebuilt. Runs m1 and m2.
+
+| Run | What | Result |
+| --- | --- | --- |
+| m1 | Scripts pack (84 s, 0 errors); full pack 1625 s, 0 errors | folk 85/0; hunts 24 PASS 0 FAIL 1 LOOK on rerun (first run 1 FAIL "another comes in its place: 2 then 3", not repeated); den 0 FAIL 1 LOOK (same); caves pass; views air-valley 3.7 ms, air-evening 3.5, sect-gate 4.7 (no gain). Stories: willowmere 0 wrong (1 LOOK), thousandIsles 0 wrong 0 LOOK, venomJungle 0 wrong, fallenBattlefield 0 wrong. millGrinds/told and diversPearl/told now PASS; firstBowl/told still LOOK |
+| m2 | Stories after the bowl changes | willowmere 0 wrong, venomJungle 0 wrong |
+| Dry runs | `out/overhaul/m1` dry-1, dry-2 against dry-base | Lookout trail fixes both reshuffled kept places; reverted, layout equals HEAD |
+
+Seen by Haiku (m1): rice bowl 12:00 no bowl, daylight PASS; idol 6:00 empty PASS.
+Seen by me (m2, game pictures): rice bowl on the front step at 6:30; idol bowl full and green on the second step at 19:00. Two Banners: the check sits at 17.7, the start of the 17.5-19.5 window, so the light is late afternoon; judged the check's hour, not a fault.
+Not heard, not played by hand.
+
+## 2026-12-19 tenth overhaul session: Azure journey finished (Claude Fable)
+Commit `8b53aea8` (pushed, not deployed). Save 167. Runs `unity/out/overhaul/k1` and `k2`, story checks `unity/out/storycheck/k1` and `k2`. No other land touched.
+
+| Run | What | Result |
+| --- | --- | --- |
+| k1 | Azure rebuilt + full pack 11:17 (1650 s, 0 errors) | folk 85/0; hunts 22/0/0 LOOK (s9: 1 LOOK); den 9/0/1 LOOK (same); caves 26/0; Azure stories 6 PASS, 0 exceptions. Frame time: air-valley 3.8 ms, air-evening 3.5, sect-gate 4.6 (j2 3.6 / 3.3 / 3.9) |
+| k2 | Azure rebuilt + full pack 12:31 (1646 s, 0 errors); second build only for the cave bamboo | Same checks as k1. air-evening 3.6, sect-gate 4.8. Builder: borders worst 1.0 cm; village 0 bad; ways 7 touch one; places 1 cut short (same); camera 0.2% blocked; ROADS 4 cut short (was 2): lookout trail at kit bridge COL_30 (622 E 673 N) 0.7 m / 2.1 m short, cause not found |
+| Dry run (before building) | against j2/dry-2 | No kept place moved; cliff stair bridge fits (18 kit bridges) |
+
+Seen by Haiku (k1, 21 pictures): PASS f5-east-near, f7-east-below, d1-front, c3, c4, c6, c8, l1 to l4, l5-night; UNSURE f1-west, f2-east, f6-below, h4-path, d4-approach, c2-road, c7-road; FAIL h2-mouth, h5-in. Haiku did not see k2.
+Seen by me (Claude Fable): all 21 of k1 and the 4 cave pictures of k2 (small contact sheets). Details in `JOURNEY-AUDIT.md` Part 6. Passes: falls, cave (after k2), den, l3, l5. Not at standard: l1; no wayside thing visible anywhere.
+Not heard, not played by hand. Sound not checked.
+
 ## 2026-12-19 ninth overhaul session: story faults, 13th stone (Claude Opus)
 Commit: see git log. Soul Valley rebuilt + full pack 08:33 (1640 s, 0 errors). Pictures and logs: `unity/out/overhaul/s9`, `unity/out/storycheck/s9`. Run s9 against `j2` (regular checks) and against story check `run2`/`run3`.
 

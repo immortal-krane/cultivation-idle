@@ -324,3 +324,24 @@ Not done: lower white sheet of both falls; the f2 spike; f3-seat and h2-mouth vi
 - Cave mouth: still unseen. h2-mouth sits inside pine leaves; the new h2b-mouth shows rock and slope with no mouth. Two tries failed; first print a map of the trees round 253 E 684 N. Seen by me.
 - Night road: readable. n3b-road (night, bridge, road to a lit walled town) is judged readable. Seen by me. n3-road was not opened.
 - Seen by Haiku: none.
+
+## Part 6: the journey finished in Azure, runs k1 and k2 (session 10, 2026-12-19; commit `8b53aea8`)
+
+Pictures: 21 views of k1 in `unity/out/overhaul/k1`, cave views of k2 in `k2`. Haiku saw k1 only (contact sheets). I (Claude Fable) saw all 21 of k1 and the 4 cave pictures of k2, as small contact sheets.
+
+| Leg | Verdict | Seen by Haiku | Seen by me |
+| --- | --- | --- | --- |
+| Twin Falls | At standard. No spike at the east lip (f2, f5, f7); lower sheet is streaked threads (f7). West fall (f1) only seen small | PASS f5, f7; UNSURE f1, f2, f6 (fall too small) | yes |
+| Hermit's cave | Passes after k2. h2-mouth: dark mouth, table and lantern between boulders (picture a little high). h4-path: footpath through a gap in the bamboo to a plum tree and stone table. h5-in still has a bamboo crown at the right edge. k1 failed (bamboo in the face) | k1: FAIL h2-mouth, h5-in; UNSURE h4-path. Not k2 | yes (k1 and k2) |
+| Greymane's den | At standard. d1-front: mouth with dead trees, ferns, boulders. d4-approach: cover on the approach, mouth hidden behind a dead tree | PASS d1; UNSURE d4 | yes |
+| Country roads | Partly at standard. c3, c4, c6, c8 read well. No wayside thing is clearly visible in any picture: the 84 are counted by the build report only, not seen. c7 is a bad view point (a house wall); c2 shows fields, not road | PASS c3, c4, c6, c8; UNSURE c2, c7 | yes |
+| Side streets | Partly at standard. l3 (day) and l5 (night) show post lamps and lantern strings, lit, people walking. l2 and l4 cobbled with people, no lamp visible. l1 (198 E 10 N) beside a bare grass bank with nothing built: below standard, a planning gap | PASS l1 to l5 | yes |
+
+Changes: bank cleaning at the named falls (`MendFall`), Veil shader for upright water, cave footpath and moved bamboo, 63 den pieces, 84 wayside things (Azure only), 36 post lanterns and 14 goods piles on side streets.
+
+Checks (k1 = k2): folk 85/0; hunts 22/0/0; den 9/0/1 (same LOOK); caves 26/0; Azure stories 6 PASS. Builder k2: ROADS 4 cut short (was 2); the new two are the trail from Mountain village to its lookout, 0.7 m / 2.1 m short at kit bridge COL_30 (622 E 673 N), cause not found. Frame time: sect-gate 4.6 / 4.8 ms against 3.9 / 4.0 before (the east fall's shader is the likely cause, not proven).
+
+Not done: lookout trail at COL_30; lane l1; a picture of a wayside thing; a better c7 view; a larger west-fall picture; sect-gate frame rise not traced; job 11. Nobody has heard or played it by hand.
+
+Update, session 11 (`4788d05a`, runs m1 and m2, no land rebuilt): the lookout trail stop at COL_30 (-622.2, -673.5) is traced. The lookout lies on the sect's upper shelf and trails are routed before the grand stair is laid, so the trail crosses the stair sideways at its rail post (`sectStair_0`). Both route fixes dry-run reshuffled kept places, so both were reverted and the layout equals HEAD; the owner chooses. Lane l1 dressing, lamps on l2/l4, the wayside picture and the c7 view still need one Azure rebuild. Sect-gate frame: the fall shader now skips hidden streaks, but sect-gate stays 4.7 ms, so the fall water is not the cause; still untraced.
+

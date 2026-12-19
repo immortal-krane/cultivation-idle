@@ -30,8 +30,8 @@ Picked for: cheapest to build well, no owner-only assets, uses a wonder or secre
 | --- | --- | --- | --- | --- |
 | Azure Foothills | The Cup Still Warm | small | none (after the Azure rebuild lands) | Compiled, Tested (2 of 2 beats), seen by Haiku; seen by me: no |
 | Azure Foothills | Hua Lian's Rope | small | none | Compiled, Tested (3 of 3 beats), seen by Haiku; seen by me: no |
-| Willowmere | The first bowl | small | none | Compiled, Tested (2 of 3 beats; run s9 the same); seen by me: no; the town-crowd talk beat still cannot set up: nobody stands still within 60 m at 10:00 (likely the world, crowd stages not yet printed) |
-| Willowmere | What the mill grinds | small | none (works with either mill answer) | Compiled, Tested (3 of 4 beats; run s9 the same); seen by me: no; the town-crowd talk beat still cannot set up (same as the first bowl) |
+| Willowmere | The first bowl | small | none | Compiled, Tested (2 of 3 beats; run s9 the same); seen by me: no; session 11 (run m1): the check now goes to the nearest free person first; the beat reaches a townsperson but no words come (LOOK), not traced; the rice bowl is placed (Ahead 1.7, Side 0.7), seen on the front step at 6:30 |
+| Willowmere | What the mill grinds | small | none (works with either mill answer) | Compiled, Tested (3 of 4 beats; run s9 the same); seen by me: no; session 11 (run m1): the town-crowd beat millGrinds/told now PASSES (the check goes to the nearest free person first); 0 wrong |
 | Blackwind Marsh | Who trims the lamp | small | none; uses the Reed Shrine lamp | Compiled, Tested (run s9: the story ends, 0 wrong of 7); fixed in run s9: standing within 4 m of the builder's stand now finds a place (`Folk.cs` Reach). Seen by me: the seat at night, words show; the lamp across the water is not visible |
 | Blackwind Marsh | The scout's cache | small | none | Compiled, Tested (3 of 3 beats); seen by me: no |
 | Red Dust | A coin for a debt | small | none; uses the Debtors' Well | Compiled, Tested (run s9: the crowd beat now passes, 0 of 7 wrong); seen by me: no |
@@ -49,12 +49,12 @@ Picked for: cheapest to build well, no owner-only assets, uses a wonder or secre
 | Soul Valley | Count the Stones | small | builder: move the 13th stone out of the ring | Compiled, Tested (3 of 3 beats, run s9 0 wrong of 7; the end now comes to the stone at its new stand), seen by Haiku; seen by me: the end beat (the stone sits on the platform edge outside the ring stones, words show). The stone is still the old stump/crate prop, not a hollow stone: needs a Blender prop |
 | Soul Valley | The Master Who Went to the Edge | small | none | Compiled, Tested (3 of 3 beats); seen by me: no |
 | Venom Jungle | Barefoot to the Mother Tree | small | none | Compiled, Tested (3 of 3 beats), seen by Haiku; seen by me: no |
-| Venom Jungle | Where the Venom Goes | medium | run-time: the idol's bowl by hour | Compiled, Tested (run s9: Tuoba Ye passes, 0 of 8 wrong; the fault was the check, not the world); seen by me: no; the bowl is not yet placed by eye or looked at |
+| Venom Jungle | Where the Venom Goes | medium | run-time: the idol's bowl by hour | Compiled, Tested (run s9: Tuoba Ye passes, 0 of 8 wrong; the fault was the check, not the world); seen by me: no; session 11: the idol's bowl is placed (Ahead 4.0, Side 1.2), seen full and green on the second step at 19:00 (run m2); seen by Haiku (m1) empty at 6:00; 0 wrong in m1 and m2 |
 | Thousand Isles | Cut Your Own | small | none | Compiled, Tested (3 of 3 beats), seen by Haiku; seen by me: no |
-| Thousand Isles | The Diver's Pearl | small | none | Compiled, Tested (run s9: 1 LOOK, the crowd beat still cannot set up); seen by me: no |
+| Thousand Isles | The Diver's Pearl | small | none | Compiled, Tested (session 11, run m1: 0 wrong 0 LOOK, diversPearl/told now PASSES); seen by me: no |
 | Ghostlight Fens | The Lamp-Maker's Oil | small | none | Compiled, Tested (2 of 2 beats); seen by me: no |
 | Ghostlight Fens | The Service Hours | medium | run-time: the shrine bell at set hours | Compiled, Tested (3 of 3 beats), seen by Haiku; seen by me: no; the bell is not heard yet |
-| Fallen Battlefield | Two Banners | small | none | Compiled, Tested (4 of 4 beats), seen by Haiku; seen by me: no; the dusk picture looks more like day (unsure) |
+| Fallen Battlefield | Two Banners | small | none | Compiled, Tested (4 of 4 beats), seen by Haiku; seen by me: yes (session 11): the check sits at 17.7, the start of the 17.5-19.5 window, so the light is late afternoon; the dusk light is right, no change; m1 0 wrong |
 | Fallen Battlefield | The Seat in the Skull | medium | builder: one seat in the skull (also a rain shelter) | Compiled, Tested (1 of 3 beats; run s9: 0 wrong of 8 + 2 OFF, the two skull seat beats); seen by me: no; waits on builder B, handed back: the god's head is a solid face (`fallen.py` `_face`), a seat inside needs a remodelled head with an opening and an eye; its talk beat passes |
 | Cloudpiercer | A Cup at the Foot of the Stair | small | none (recheck the stair's place first) | Compiled, Tested (3 of 3 beats); seen by me: no |
 | Cloudpiercer | Look Down the Well | small | none | Compiled, Tested (2 of 2 beats), seen by Haiku; seen by me: no |

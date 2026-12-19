@@ -1,5 +1,84 @@
 # Session handover
 
+## 2026-12-19 (eleventh overhaul session: Azure and story leftovers; Claude Opus)
+
+**Commit `4788d05a`, pushed. No land rebuilt. Two packs: full 1625 s, 0 errors; scripts 84 s, 0 errors. Save version 168 (not 167; read from `src/engine/state.ts`). Runs m1 and m2.**
+
+**Done**
+- Lookout trail (Mountain village) traced: it stops at `sectStair_0` rail post COL_30 (-622.2, -673.5). The lookout lies on the sect's upper shelf, and trails are routed before the grand stair is laid, so the trail crosses the stair sideways at its rail.
+- Two route fixes were dry-run (`out/overhaul/m1` dry-1, dry-2 against dry-base). (a) No lookouts on the sect shelf: moved the seat by Twin Falls, 2 herb spots, the azureChest secret, meetings, plots and 3 fields. (b) Trail shuns the stair line: lost a sect dorm, moved the Twin Falls seat 8 m, moved a herb spot, and 2 kit bridges need a rebuild. Both reverted; layout code equals HEAD (dry run identical to base).
+- Sect-gate frame: the fall shader now skips streaks hidden under upright sheets and the unused Veil face.
+- Rice bowl set to Ahead 1.7, Side 0.7. Idol bowl set to Ahead 4.0, Side 1.2.
+- Crowd check: it walked only near the last beat; it now goes first to the nearest person free this hour.
+
+**Results**
+- Sect-gate 4.7 ms (k1 4.6, k2 4.8): no gain, so the fall water is not the cause of the rise. Cause still untraced.
+- Crowd beats: millGrinds/told and diversPearl/told now PASS (m1). firstBowl/told still LOOK: it reaches a townsperson but no words come; not traced.
+- Checks m1: folk 85/0; hunts 24 PASS 0 FAIL 1 LOOK on rerun (the first run had 1 FAIL, "another comes in its place: 2 then 3", not repeated); den 0 FAIL 1 LOOK, same; caves pass; views air-valley 3.7, air-evening 3.5, sect-gate 4.7.
+- Stories m1: willowmere 0 wrong (1 LOOK), thousandIsles 0 wrong 0 LOOK, venomJungle 0 wrong, fallenBattlefield 0 wrong. m2: willowmere, venomJungle 0 wrong.
+- Seen by Haiku (m1): rice bowl at 12:00 no bowl, daylight PASS; idol bowl at 6:00 empty, PASS.
+- Seen by me (game pictures, m2): rice bowl on the front step at 6:30; idol bowl full and green on the second step at 19:00. Two Banners: the check sits at 17.7, the start of the 17.5-19.5 window, so the light is late afternoon. I judged this the check's hour, not a fault; no change.
+- Nobody has played or heard any of it.
+
+**Not done**
+- Lane l1 dressing, lamps on l2/l4, a wayside picture, a better c7 view: all need a land rebuild; none was made.
+- Sect-gate frame rise not traced.
+- firstBowl crowd beat words not traced.
+- Job 11 (island rise and fall).
+
+**Next, in order**
+1. Owner decision on the lookout trail: accept a reshuffle of kept places, or a kit stair with a side opening, or leave it.
+2. One Azure rebuild for lane l1, lamps on l2/l4, the wayside picture and the c7 view.
+3. Trace the sect-gate frame rise (not the fall water).
+4. firstBowl crowd beat words.
+5. Job 11.
+
+## 2026-12-19 (tenth overhaul session: the benchmark journey finished in Azure; Claude Fable)
+
+**Commit `8b53aea8`, pushed to GitHub main. Not deployed. Save version 167. Azure Foothills rebuilt and packed twice (planned once): run k1 packed 11:17 (1650 s, 0 errors), run k2 packed 12:31 (1646 s, 0 errors). The second was needed only for the cave's bamboo. Runs in `unity/out/overhaul/k1` and `k2`, story checks in `unity/out/storycheck/k1` and `k2`. No other land touched. Four files: `Editor/FoothillsGround.cs`, `FoothillsPlaces.cs`, `FoothillsDress.cs`, `Shaders/Water.shader`.**
+
+**Done**
+- Twin Falls (`FoothillsGround.cs` MendFall): bank cells of named falls are cleaned of one-cell teeth, slots and steps (west 294 of 2079 cells, east 137 of 1073). The torn spike at the east fall's lip is gone. Gorges in other lands untouched.
+- Fall sheets (`Water.shader`, shared by all lands, only near-upright water): a new Veil function draws falling white threads with water colour between, in place of the flat white rectangle with chevrons.
+- Hermit's Empty Cave (253 E, 684 N, mouth faces north): a thin footpath (30 m, steepest 28%) now comes in from the west road at 224 E 692 N. The bamboo screen (39 canes) moved back to 15-19 m from the mouth and opens 3 m where the path comes through. Before, the screen was closed all round with no path and stood 2 m from the walker.
+- Dark smudge on the lawn below the cave: it is baked ground paint, not an object (a patch where the rocky-cover noise cancels the earth colour on a mid slope, `FoothillsBuilder.Paint`). Left as it is: changing it would repaint every slope in Azure.
+- Greymane's den (Wolf's Den): 63 pieces of scrub, fern, stone, dead tree and dark pine on its approach, keeping the way in clear.
+- Country roads: 84 wayside things (stones with flowers, scrub and rock, a bench under a tree, wood pile, hand cart or waystone) along non-trail country roads, Azure only.
+- Cloudrest side streets: 36 post lanterns and 14 piles of goods or water vats along lanes and alleys.
+- Views: `journey.txt` gained h4-path, h5-in, d4-approach, l1 to l5, c6 to c8; `journey-b3.txt` (21 views of run k1), `journey-k2.txt` (cave views of run k2). Scripts `base8/afterK1.sh`, `afterK2.sh`.
+- Two mistakes logged in `Reference/Mistakes.md`: a smoothing halo round the fall banks moved kept places in a dry run (removed before any build); the cave mouth was judged from an editor render, not the game camera, which cost the second rebuild.
+
+**Results**
+- Regular checks, k1 and k2 identical: folk 85 PASS 0 FAIL; hunts 22/0/0 LOOK (s9 had 1 LOOK); den 9/0/1 LOOK (same LOOK as before, the fight); caves 26/0. No worse than j2/s9.
+- Azure story check: 6 PASS, 0 exceptions, both runs.
+- Frame time: air-valley 3.8 ms (j2 3.6, s9 3.7), air-evening 3.5-3.6 (3.3, 3.4), sect-gate 4.6 (k1) and 4.8 (k2) against 3.9 (j2) and 4.0 (s9). The sect-gate rise of about 0.8 ms was measured twice; the east fall is in that view, so the new fall-thread shader is the likely cause (not proven). Still far inside budget.
+- Builder checks k2: borders worst 1.0 cm; village 0 bad; ways 7 touch one; places 1 cut short (same as before); camera 0.2% blocked; ROADS 4 cut short (k1 and before: 2). The two new ones are the trail from Mountain village to its lookout, stopped 0.7 m / 2.1 m short at a kit bridge (COL_30) at 622 E 673 N. Cause not found; nothing was changed near there between k1 and k2 (only the cave bamboo). The other two (path to Jade Mirror Lake, bamboo at -793 E 937 N) are old.
+- Dry run before building: no kept place moved against j2/dry-2; the cliff stair bridge now fits (18 kit bridges).
+- Seen by Haiku (contact sheets of run k1, 21 pictures): PASS f5-east-near, f7-east-below, d1-front, c3, c4, c6, c8, l1, l2, l3, l4, l5-night; UNSURE f1-west, f2-east, f6-below (fall too small to judge), h4-path, d4-approach, c2-road, c7-road; FAIL h2-mouth, h5-in (bamboo filled the view). Haiku did not see run k2.
+- Seen by me (Claude Fable), all as small contact sheets, game pictures: all 21 of k1 and the 4 cave pictures of k2.
+  - Falls: at standard. f2, f5, f7: no spike at the east lip; f7: lower sheet is streaked threads. West fall (f1) only seen small.
+  - Cave: passes after k2. h2-mouth shows the dark mouth with table and lantern between boulders (picture stands a little high, mouth at the bottom edge); h4-path shows the footpath running through a gap in the bamboo to a plum tree and stone table. h5-in still has a bamboo crown at the right edge of the eye. k1 failed (bamboo in the face).
+  - Den: at standard. d1-front: mouth with dead trees, ferns, boulders; d4-approach: cover on the approach, mouth hidden behind a dead tree from that angle.
+  - Country roads: c3, c4, c6, c8 read well (villages, bridge, fields, people). But NO wayside thing is clearly visible in any picture, so the 84 wayside things are counted by the build report only, not seen. c7-road is a bad view point (a house wall), c2 shows fields not road. Partly at standard.
+  - Side streets: l3-alley (day) and l5-night show post lamps and lantern strings, lit at night, people walking: at standard. l2 and l4 are cobbled between houses with people but no lamp visible. l1 (lane at 198 E 10 N) runs beside a bare grass bank with nothing built on one side: below standard, a planning gap not a dressing one. Partly at standard.
+- Nobody has heard or played any of it by hand. No sound was checked.
+- Whole journey ready for the owner to play by hand? Yes for a first play-through of Azure (falls, cave, den, town all pass their pictures and all checks pass), with the known gaps below.
+
+**Not done**
+- Job 11 (island rise and fall): not started, no room.
+- Lookout trail stuck at kit bridge COL_30 (new in k2).
+- Lane l1 beside a bare bank; a picture that shows a wayside thing; a better c7 view; a larger west-fall picture.
+- sect-gate frame time rise not traced.
+- Dark smudge left by decision.
+- Everything in the ninth session's "Not done" that is not Azure (crowd beats, Fallen God's head, hollow stone, item 5 pictures) is unchanged.
+
+**Next, in order**
+1. Lookout trail at COL_30: walk it in the game; find whether the trail or the check moved.
+2. Pictures: a wayside thing, west fall close, c7 moved.
+3. Lane l1: build along the bank or drop the lane.
+4. Job 11, island rise and fall.
+5. The ninth session's remaining list.
+
 ## 2026-12-19 (ninth overhaul session: story faults, 13th stone; Claude Opus)
 
 **commit: see git log. Packed game rebuilt (Soul Valley rebuilt + full pack 08:33, 1640 s, 0 errors). Run s9 in `unity/out/overhaul/s9` and `unity/out/storycheck/s9`.**
