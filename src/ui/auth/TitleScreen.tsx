@@ -87,7 +87,7 @@ function continueTarget(snap: SessionSnapshot): ContinueTarget {
         label: 'Begin your journey',
         meta: null,
         where: null,
-        note: snap.cloudConfigured ? 'Saved on this device. Make an account whenever you like to keep it online too.' : 'Saved on this device.',
+        note: snap.cloudConfigured ? 'Saved on this device. Make an account any time to keep it online too.' : 'Saved on this device.',
         ready: true,
         go: enter(() => session.playLocally()),
       };
@@ -277,8 +277,7 @@ export function TitleScreen() {
               mountain one life gets you. It keeps running while you are away.
             </p>
             <p className="muted text-sm">
-              Progress is saved on this device, and to your account as well if you make one, so a cultivator you began on a
-              phone is waiting on a desktop.
+              Progress saves on this device, and to your account if you make one, so you can carry on from any device.
             </p>
             <dl className="about-facts">
               <div>
@@ -357,9 +356,8 @@ function GuestCultivator({ onPlay }: { onPlay: () => void }) {
   return (
     <div className="col stack-3">
       <span className="muted text-sm">
-        A cultivator to try things with, kept on this device only. It is not in your account, never syncs, and takes
-        no part in the ranking, gifts or anything online. Your account&apos;s cultivators are not touched. Main menu
-        brings you back to them.
+        A practice cultivator, kept on this device only. It stays offline: no syncing, ranking or gifts. Your
+        account&apos;s cultivators stay as they are, and Main menu takes you back to them.
       </span>
       {guest ? <SaveCard summary={summarize(guest)} label="Guest, on this device" /> : <span className="faint text-sm">No guest yet.</span>}
       <div className="row wrap">
@@ -369,7 +367,7 @@ function GuestCultivator({ onPlay }: { onPlay: () => void }) {
         {guest && (
           <ConfirmButton
             className="danger"
-            question="Let this guest cultivator go? It is kept nowhere else, so it cannot be brought back. Your account's cultivators are not touched."
+            question="Let this guest cultivator go? It cannot be brought back. Your account's cultivators stay as they are."
             confirm="Let it go"
             onConfirm={() => {
               session.forgetGuest();
