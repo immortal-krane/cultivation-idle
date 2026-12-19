@@ -43,6 +43,7 @@ namespace AscendantDao.EditorTools
             System.Action<string> count = n => { parts.Add(folk.Count - was + " " + n); was = folk.Count; };
             FieldHands(rnd); count("in the fields");
             YardWork(rnd); count("at work in the yards");
+            QuayFolk(); count("at the landing by the east gate");
             VillageStalls(rnd); count("at the stalls");
             GateGuards(rnd); count("at the gates");
             foreach (var v in villages) { Neighbours(v, rnd); VillageChildren(v, rnd); }

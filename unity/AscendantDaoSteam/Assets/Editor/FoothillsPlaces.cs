@@ -144,6 +144,7 @@ namespace AscendantDao.EditorTools
             Crag("caveHermit", "the Hermit's Empty Cave", "hermitCave", U(new Vector2(260, 790)), 150f, rnd, null);
             pl = Crag("caveDen", "the Wolf's Den", "den", U(new Vector2(760, 640)), 95f, rnd, p => Hat(p.x, p.y) > 53f ? -99f : 0f);
             if (pl != null) PathTo("den", pl.name, pl.c + pl.front * 8f, 400f, 1.6f, "placecliffStair"); // a way of its own, off the path to the Cliff Stair or the nearest road
+            if (pl != null) { Open(pl.c + pl.front * 7f, 7f, 0.6f); Open(pl.c + pl.front * 15f, 5f, 0.45f); } // the ground before it worn bare by what goes in and out
             f = Against("sealedDoor", U(new Vector2(-630, 1330)), 130f, rnd, p => Hat(p.x, p.y) * 0.05f);
             if (f != null) Open(f.c + FrontOf(f) * 9f, 10f, 0.25f);
             Put("sealedDoor", "the Sealed Door", f, f == null ? Vector2.up : FrontOf(f));
@@ -158,6 +159,7 @@ namespace AscendantDao.EditorTools
 
             foreach (var id in new[] { "soulValley", "blackwind" }) Bandits(id, rnd);
             Ferry(rnd);
+            CityLanding();
             Banks(); ClearDecks();
             // And up the drum tower: in at the door off its passage, round the four flights, and out by the drum.
             var drum = feet.Find(o => o.model == "kit:drumTowerBase");
@@ -427,6 +429,88 @@ namespace AscendantDao.EditorTools
             var pl = new Place { id = "bandits", name = "the robbers' camp off " + r.name, c = at, front = front, r = CampR }; places.Add(pl); Told(pl);
         }
 
+        // ------------------------------------------------------------------ the landing by the east gate
+
+        sealed class GateQuay { public Vector2 shore, into; public float y; public Vector2 net, fish, baskets; }
+        static readonly List<GateQuay> quays = new List<GateQuay>();
+
+        /// <summary>The Cloud Stream under the city's east wall is worked water: a landing on the far bank, in sight of the east gate's bridge, where the
+        /// bank is lowest and no bridge stands over it; a boat tied up beside it and a footpath down from the road. What stands on the bank is QuayDress,
+        /// who works there QuayFolk.</summary>
+        static void CityLanding()
+        {
+            quays.Clear();
+            var br = bridgeLog.Find(b => b.road == "avenueEW"); if (br == null) { report.Add("  the landing by the east gate: the avenue has no bridge"); return; }
+            var mid0 = U(Vector2.zero); Vector2 inner = (br.a - mid0).sqrMagnitude < (br.b - mid0).sqrMagnitude ? br.a : br.b, outer = inner == br.a ? br.b : br.a;
+            var across = (outer - inner).normalized; var along = new Vector2(-across.y, across.x); float best = float.MaxValue, far = 0, high = 0; var at = Vector2.zero; var no = new int[7];
+            foreach (int s in new[] { 1, -1 })
+                for (float d = 24f; d <= 170f; d += 3f)
+                {
+                    // From well out on the far side, in towards the wall, to the first water: the stream wanders, so its bank is looked for at every step.
+                    var o0 = outer + along * s * d + across * 45f; float t = 0; while (t < 150f && !Standing(o0.x - across.x * t, o0.y - across.y * t)) t++; if (t >= 150f || t < 7f) { no[5]++; continue; }
+                    var edge = o0 - across * t; var p = edge + across * 6f; // on the far bank, back from its edge
+                    if (WaterHere(p.x, p.y)) { no[0]++; continue; } if (InLot(p, 7f) || InLot(edge, 3f)) { no[1]++; continue; } if (NearBridge(p, 18f)) { no[2]++; continue; } if (roadAt[Cell(p.x, p.y)] > 0.1f) { no[3]++; continue; } if (feet.Exists(f => InFoot(f, p, 8f))) { no[4]++; continue; }
+                    bool wet = true; // water under the stage, and nothing built over it
+                    for (float o = 1f; o <= 9f && wet; o += 2f) { var q = edge - across * o; if (!Standing(q.x, q.y) || NearBridge(q, 10f)) wet = false; }
+                    if (!wet) { no[6]++; continue; }
+                    float h = Hat(p.x, p.y) - waterAt[Cell(edge.x - across.x * 3f, edge.y - across.y * 3f)], sc = Mathf.Abs(h - 1.2f) * 5f + d * 0.08f; // a low bank, not far from the bridge
+                    float street = 40f; for (float o = 2f; o < 40f && street == 40f; o += 2f) if (roadAt[Cell(p.x + across.x * o, p.y + across.y * o)] > 0.1f) street = o; sc += street * 0.5f; // and a street or road at its back to come down from
+                    if (sc < best) { best = sc; at = p; far = d; high = h; }
+                }
+            int n = stages.Count;
+            if (best == float.MaxValue || !Jetty(at, -across) || stages.Count == n) { report.Add("  the landing by the east gate: no bank for it within 170 m of the bridge (of the places tried: " + no[0] + " in water, " + no[1] + " in a yard, " + no[2] + " by a bridge, " + no[3] + " on a road, " + no[4] + " by a building, " + no[5] + " with no water to be found, " + no[6] + " with too little water or a bridge over it; the bridge's far end " + (-outer.x).ToString("0") + " E, " + (-outer.y).ToString("0") + " N)"); return; }
+            var st = stages[n]; var q0 = new GateQuay { into = -across, shore = new Vector2(st.x, st.z) + across * 5.5f, y = st.y }; quays.Add(q0);
+            bool boat = false;
+            foreach (int s in new[] { 1, -1 })
+            {
+                var b = q0.shore - across * 8f + along * s * 3.6f; bool afloat = true; for (int k = 0; k < 8 && afloat; k++) { var q = b + FwdOf(k * 45f) * 2.4f; afloat = Standing(q.x, q.y); }
+                if (afloat && !boat) { boatAt.Add(new KeyValuePair<Vector2, float>(b, YawOfDir(across) + 6f * s)); boat = true; }
+            }
+            Open(q0.shore + across * 6f, 8f, 0.4f);
+            Walked("out on the landing by the east gate", q0.shore + across * 8f, q0.shore - across * 9f);
+            if (!InCity(q0.shore)) PathTo("cityLanding", "the landing by the east gate", q0.shore + across * 9f, 300f, 2f); // inside the wall the street is at its back
+            report.Add("  the landing by the east gate: " + (-q0.shore.x).ToString("0") + " E, " + (-q0.shore.y).ToString("0") + " N, " + far.ToString("0") + " m from the bridge, its bank " + high.ToString("0.0") + " m over the water" + (boat ? ", a boat tied up beside it" : ", no room for a boat"));
+        }
+
+        /// <summary>Nets and fish drying on the bank, baskets and barrels by the planks, reeds at the water's edge either side.</summary>
+        static void QuayDress(GateQuay q, System.Random rnd)
+        {
+            Vector2 back = -q.into, side = new Vector2(-q.into.y, q.into.x);
+            System.Func<string, Vector2, float, bool> set = (what, p, yaw) => { if (!float.IsNaN(waterAt[Cell(p.x, p.y)]) || Blocked(p, 0.3f, null) || Rise(p, 1.2f) > 0.7f) return false; Stand(what, p, yaw); return true; };
+            q.net = q.shore + back * 5.5f + side * 5.2f; q.fish = q.shore + back * 5.5f - side * 5.2f; q.baskets = q.shore + back * 2.6f + side * 2.8f;
+            if (!set("netRack", q.net, YawOfDir(back))) q.net = Vector2.zero;
+            if (!set("fishRack", q.fish, YawOfDir(back))) q.fish = Vector2.zero;
+            if (!set("goodsBaskets", q.baskets, Rand(rnd, 0, 360))) q.baskets = Vector2.zero;
+            set("barrels", q.shore + back * 3f - side * 3f, Rand(rnd, 0, 360));
+            set("postLanternRed", q.shore + back * 1.2f - side * 2.2f, ArmYaw(side));
+            int reeds = 0;
+            foreach (int s in new[] { 1, -1 })
+                for (float a = 4.5f; a <= 20f; a += Rand(rnd, 1.1f, 2.1f))
+                {
+                    var p = q.shore + side * s * a + back * 3f; float t = 0; while (t < 12f && float.IsNaN(waterAt[Cell(p.x + q.into.x * t, p.y + q.into.y * t)])) t += 0.4f; if (t >= 12f) continue;
+                    var e = p + q.into * (t + Rand(rnd, 0.2f, 1.3f)); if (boatAt.Exists(b => Vector2.Distance(b.Key, e) < 3.5f)) continue;
+                    AddPlant("nature/reedClump", e, Rand(rnd, 1.1f, 1.7f), rnd); reeds++;
+                }
+            report.Add("  the landing by the east gate: a net rack, a fish rack, baskets, barrels, a lantern, " + reeds + " reeds at its edge");
+        }
+
+        /// <summary>Who has a reason to be at the landing: two at the racks, one on the planks looking at the water, one at the baskets, one washing at the edge.</summary>
+        static void QuayFolk()
+        {
+            var rnd = new System.Random(5519); int was = folk.Count;
+            foreach (var q in quays)
+            {
+                Vector2 back = -q.into, side = new Vector2(-q.into.y, q.into.x);
+                if (q.net != Vector2.zero) AddPerson("fisherman", Crowd.Act.Keep, rnd, YawOfDir(-back), Rand(rnd, 6f, 7f), Rand(rnd, 17f, 19f), false, OnGround(q.net + back * 1.1f));
+                if (q.fish != Vector2.zero) AddPerson("fisherman", Crowd.Act.Keep, rnd, YawOfDir(-back), Rand(rnd, 7f, 9f), Rand(rnd, 15f, 18f), false, OnGround(q.fish + back * 1.1f));
+                if (q.baskets != Vector2.zero) AddPerson("porter", Crowd.Act.Lift, rnd, YawOfDir(-side), Rand(rnd, 7f, 9f), Rand(rnd, 14f, 17f), false, OnGround(q.baskets + side * 1.2f));
+                var tip = q.shore + q.into * 9.5f; AddPerson("fisherman", Crowd.Act.Wait, rnd, YawOfDir(q.into), Rand(rnd, 5f, 6.5f), Rand(rnd, 18f, 20f), false, new Vector3(tip.x, q.y + 0.18f, tip.y));
+                var w = q.shore - side * 5.5f + back * 3f; float t = 0; while (t < 10f && float.IsNaN(waterAt[Cell(w.x + q.into.x * t, w.y + q.into.y * t)])) t += 0.3f;
+                if (t < 10f) { var p = w + q.into * (t - 0.7f); AddPerson("washerwoman", Crowd.Act.Crouch, rnd, YawOfDir(q.into), Rand(rnd, 6f, 8f), Rand(rnd, 11f, 15f), false, OnGround(p)); }
+            }
+            if (quays.Count > 0) report.Add("  at the landing by the east gate: " + (folk.Count - was) + " people (fishers at the racks and on the planks, a porter, a washerwoman)");
+        }
+
         // ------------------------------------------------------------------ what stands about them
 
         static void PlaceDress()
@@ -437,6 +521,7 @@ namespace AscendantDao.EditorTools
             foreach (var b in beams) if (b.bridge == "placeStage" || b.bridge == "placeWalk") b.drawn = false; // the kit's own are drawn instead
             foreach (var s in slabs) Stand(s.what, s.p, s.yaw, s.y);
             foreach (var s in stages) Stand("landingStage", new Vector2(s.x, s.z), s.w, s.y);
+            foreach (var q in quays) QuayDress(q, rnd);
             foreach (var p in places)
             {
                 var side = new Vector2(-p.front.y, p.front.x); System.Func<float, float, Vector2> at = (a, b) => p.c + side * a + p.front * b; // to the side, and out in front
@@ -456,7 +541,8 @@ namespace AscendantDao.EditorTools
                         break;
                     case "hermitCave": set("stoneTable", 4.6f, 7.4f, face); Grow("trees/plumBlossom", at(-6.4f, 6.8f), 5f, rnd); Grow("trees/huangshanPine", at(7.8f, 5f), 7f, rnd); break;
                     case "springCave": set("stoneLantern", -2.9f, 6.6f, face); set("stoneBench", 3.4f, 7.2f, YawAlong(side)); break;
-                    case "den": Grow("trees/deadTree", at(-6.8f, 6f), 6f, rnd); Grow("trees/deadTree", at(7.6f, 3.6f), 4.6f, rnd); break;
+                    case "den": Grow("trees/deadTree", at(-6.8f, 6f), 6f, rnd); Grow("trees/deadTree", at(7.6f, 3.6f), 4.6f, rnd);
+                        set("secretBones", 3.4f, 9.5f, face + 70f); set("secretBones", -3f, 14.5f, face - 40f); set("secretBones", 5.6f, 17f, face + 160f); break; // what it dragged home, along the way in
                     case "sealedDoor": Grow("trees/huangshanPine", at(-7.8f, 5.4f), 8.5f, rnd); Grow("trees/deadTree", at(7.4f, 6.6f), 6f, rnd); break;
                     case "lakePavilion": Grow("trees/huangshanPine", at(6.4f, -5f), 8f, rnd); Grow("trees/plumBlossom", at(-6.6f, -2.5f), 4.8f, rnd); set("stoneLantern", 2.2f, 5.2f, face); set("stoneLantern", -2.2f, 5.2f, face); break;
                     case "cloudSteps": set("stoneLantern", 2.6f, 3f, face); set("stoneLantern", -2.6f, 3f, face); break;
