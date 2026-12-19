@@ -151,11 +151,15 @@ namespace AscendantDao.EditorTools
         // ------------------------------------------------------------------ kept places
 
         /// <summary>The website's landmarks, hidden place and lair, where the plan has put them.</summary>
+        /// <summary>Kept places one stands on (the plan's "stand": metres out front of its middle), by the id they keep.</summary>
+        static readonly Dictionary<string, float> standOn = new Dictionary<string, float>();
+
         static void KnownPlanned(Dictionary<string, Vector2[]> known)
         {
             var list = land.plan["places"]; if (list == null) return;
             var kept = new List<JsonValue>(list.Items); if (land.plan["isles"] != null) kept.AddRange(land.plan["isles"].Items); if (land.plan["posts"] != null) kept.AddRange(land.plan["posts"].Items);
-            foreach (var j in kept) { if (j["keeps"] == null) continue; var p = places.Find(q => q.id == j["id"].AsString()); if (p != null) known[j["keeps"].AsString()] = new[] { p.c, p.front }; }
+            standOn.Clear();
+            foreach (var j in kept) { if (j["keeps"] == null) continue; var p = places.Find(q => q.id == j["id"].AsString()); if (p != null) known[j["keeps"].AsString()] = new[] { p.c, p.front }; if (p != null && j["stand"] != null) standOn[j["keeps"].AsString()] = Num(j, "stand", 6f); }
         }
 
         /// <summary>A named list of points in the plan ("banks", "plots"); empty where it has none.</summary>

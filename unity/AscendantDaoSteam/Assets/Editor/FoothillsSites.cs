@@ -26,6 +26,7 @@ namespace AscendantDao.EditorTools
             /// <summary>Metres that belong to it, how far out in front one stands, and how far a seat sees.</summary>
             public float room, stand, sight, treeHeight;
             public List<Vector2> way;
+            public bool own; // one stands on the thing itself (a pier's planks, a shrine's step): the plan says how far out front
             public bool Sat { get { return kind == "seat" || kind == "fish"; } }
             /// <summary>The side one comes from: the front of a thing, the back of a seat.</summary>
             public Vector2 Near { get { return Sat ? -front : front; } }
@@ -76,7 +77,8 @@ namespace AscendantDao.EditorTools
                 foreach (var l in region[part[0]].Items)
                 {
                     Vector2[] w; string id = l["id"].AsString(); if (!known.TryGetValue(id, out w)) { report.Add("  " + l["name"].AsString() + " has no place in the world yet"); continue; }
-                    keptPlaces.Add(new Reserved { id = id, kind = part[1], name = l["name"].AsString(), look = "", at = w[0], front = w[1], room = 6f, stand = 6f });
+                    float on; bool own = standOn.TryGetValue(id, out on);
+                    keptPlaces.Add(new Reserved { id = id, kind = part[1], name = l["name"].AsString(), look = "", at = w[0], front = w[1], room = 6f, stand = own ? on : 6f, own = own });
                 }
         }
 
@@ -343,9 +345,12 @@ namespace AscendantDao.EditorTools
         /// <summary>Where one would stand inside a wall, a little further off: straight out first, then to either side.</summary>
         static void StandClear(Reserved s)
         {
-            if (!float.IsNaN(s.y)) return; System.Func<Vector2, bool> room = p => !NearBlocked(p, 0.4f) && !ByTrunk(p, 0.4f) && !WaterHere(p.x, p.y) && Rise(p, 0.5f) < 0.7f;
+            if (!float.IsNaN(s.y)) return;
+            if (s.own) { report.Add("  " + s.name + " is stood on itself, " + s.stand.ToString("0.0") + " m out front (the plan's \"stand\")"); return; }
+            System.Func<Vector2, bool> room = p => !NearBlocked(p, 0.4f) && !ByTrunk(p, 0.4f) && !WaterHere(p.x, p.y) && Rise(p, 0.5f) < 0.7f;
             var was = s.at + s.front * s.stand; if (room(was)) return; float y = Hat(s.at.x, s.at.y);
-            for (float r = s.kind == "secret" ? 1.5f : 4f; r <= 34f; r += 0.5f)
+            float reach = s.kind == "secret" || WaterHere(s.at.x, s.at.y) || WaterHere(was.x, was.y) ? 34f : 80f; // 80: a fallen god lies 148 m long. What stands in water looks for its shore below
+            for (float r = s.kind == "secret" ? 1.5f : 4f; r <= reach; r += 0.5f)
                 for (int a = 0; a <= 180; a += 15) foreach (int side in new[] { 1, -1 })
                     {
                         var d = FwdOf(YawOfDir(s.front) + a * side).normalized; var p = s.at + d * r; if (Mathf.Abs(Hat(p.x, p.y) - y) > 2.5f || !room(p)) continue;
@@ -353,7 +358,7 @@ namespace AscendantDao.EditorTools
                     }
             // Out in the water or ringed by it (a quay, a wreck): come to it from the nearest dry shore, whatever its height.
             if (WaterHere(s.at.x, s.at.y) || WaterHere(was.x, was.y))
-                for (float r = 4f; r <= 80f; r += 1f)
+                for (float r = 4f; r <= (s.kind == "secret" ? 80f : 160f); r += 1f) // 160: sea stacks stand 86 m out. A secret keeps to 80: further than that it is come to from its landmark, below
                     for (int a = 0; a < 360; a += 10)
                     {
                         var d = FwdOf(YawOfDir(s.front) + a).normalized; var p = s.at + d * r; if (!room(p)) continue;

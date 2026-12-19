@@ -114,7 +114,7 @@
     ]
   },
   "posts": [
-    {"id": "tidewatchPier", "name": "Tidewatch Pier", "model": "tidewatchPier", "at": [9958.6, 249.7], "facing": 308, "keeps": "tidewatchPier", "pool": 24},
+    {"id": "tidewatchPier", "name": "Tidewatch Pier", "model": "tidewatchPier", "at": [9958.6, 249.7], "facing": 308, "keeps": "tidewatchPier", "stand": 6, "pool": 24},
     {"id": "seaGate", "name": "the Sea Gate", "model": "seaGate", "at": [10151.8, 55.7], "facing": 319, "pool": 17},
     {"id": "pier268", "name": "a fishing pier", "model": "pier", "at": [9926.1, 186.2], "facing": 268, "pool": 10},
     {"id": "pier288", "name": "a fishing pier", "model": "pier", "at": [9931.3, 223.7], "facing": 288, "pool": 10},
