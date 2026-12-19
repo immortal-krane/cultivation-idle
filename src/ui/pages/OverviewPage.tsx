@@ -140,7 +140,7 @@ function waitingList(game: ReturnType<typeof useGame>): Waiting[] {
   add(openRealms > 0, 'realms', `${openRealms} secret ${openRealms === 1 ? 'realm is' : 'realms are'} open to you now`, 'combat', 'events-realms');
   add(wants.sect, 'sect', 'A sect mission is done: claim its reward', 'sect');
   // It keeps: an unclaimed task is paid as the day turns (systems/time.ts), so it says so (the Foundations audit, 8 Dec 2026).
-  add(claimable > 0, 'daily', `${claimable} of today’s tasks ${claimable === 1 ? 'is' : 'are'} done: claim ${claimable === 1 ? 'it' : 'them'}, or ${claimable === 1 ? 'it is' : 'they are'} paid as the day turns`, 'character', undefined, firstDone);
+  add(claimable > 0, 'daily', `${claimable} of today’s tasks ${claimable === 1 ? 'is' : 'are'} done: claim now, or the reward comes as the day turns`, 'character', undefined, firstDone);
   // The tasks are on the Almanac tab of Character: the press says the tab, where they are.
   const daily = out.find((w) => w.key === 'daily');
   if (daily) daily.where = 'Almanac';
@@ -451,7 +451,7 @@ function useWorthDoing(skip: string[]): Worth[] {
     })
     .sort((a, b) => ITEMS[b].sellPrice - ITEMS[a].sellPrice)
     .find((id) => upgradeNow(s, id));
-  if (held) out.push({ key: `wear:${held}`, text: `Wear your ${ITEMS[held].name}: it is better than what you wear`, to: 'bank' });
+  if (held) out.push({ key: `wear:${held}`, text: `Wear your ${ITEMS[held].name}: better than what you wear`, to: 'bank' });
   else {
     // Or one you can make now, of your own band.
     const make = Object.values(SKILL_ACTIONS).find((a) => {
