@@ -399,7 +399,7 @@ namespace AscendantDao.EditorTools
                 {
                     float a = i * Mathf.PI * 2f / n, rr = rad * (1f + 0.22f * Mathf.Sin(a * 3f + tries));
                     var p = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * rr; pts[i] = OnGround(p);
-                    if (Blocked(p, 0.35f) || ByPlant(p, 0.3f) || OnRoad(p, 0.2f) || ByPerson(p, 0.9f) || !float.IsNaN(waterAt[Cell(p.x, p.y)])) ok = false;
+                    if (Blocked(p, 0.35f) || ByPlant(p, 0.3f) || OnRoad(p, 0.2f) || ByPerson(p, 0.9f) || ByRail(p, 0.9f) || !float.IsNaN(waterAt[Cell(p.x, p.y)])) ok = false; // a fence can pass between two points of the ring, so it is kept well off
                 }
                 if (!ok) continue;
                 kept.Add(c); rounds++;

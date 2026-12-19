@@ -150,7 +150,7 @@ namespace AscendantDao.EditorTools
             {
                 float a0 = Rand(rnd, 0, Mathf.PI * 2f), rad = Rand(rnd, 2.2f, 3.4f); var c = v.c + new Vector2(Mathf.Cos(a0), Mathf.Sin(a0)) * Rand(rnd, 5f, v.rad * 0.8f); if (Rise(c, rad) > 0.9f) continue;
                 int n = Mathf.RoundToInt(rad * 4f); var pts = new Vector3[n]; bool ok = true;
-                for (int i = 0; i < n && ok; i++) { float a = i * Mathf.PI * 2f / n; var p = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * rad * (1f + 0.2f * Mathf.Sin(a * 3f + tries)); pts[i] = OnGround(p); ok = Clear(p, 0.3f) && !Blocked(p, 0.35f) && !ByPlant(p, 0.3f) && !ByPerson(p, 0.9f); }
+                for (int i = 0; i < n && ok; i++) { float a = i * Mathf.PI * 2f / n; var p = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * rad * (1f + 0.2f * Mathf.Sin(a * 3f + tries)); pts[i] = OnGround(p); ok = Clear(p, 0.3f) && !Blocked(p, 0.35f) && !ByPlant(p, 0.3f) && !ByPerson(p, 0.9f) && !ByRail(p, 0.9f); } // a fence can pass between two points of the ring, so it is kept well off
                 if (!ok) continue;
                 rounds++;
                 for (int i = 0; i < 3; i++) { AddPerson(i == 1 ? "childGirl" : "childBoy", Crowd.Act.Play, rnd, 0, 8f, 17.5f, false, pts); var last = folk[folk.Count - 1]; last.phase = i * 0.16f; last.coat = i; folk[folk.Count - 1] = last; }

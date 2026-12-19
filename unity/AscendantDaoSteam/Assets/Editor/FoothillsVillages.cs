@@ -223,7 +223,12 @@ namespace AscendantDao.EditorTools
                 {
                     System.Func<Vector2, Vector2> down = p => { var g = new Vector2(Hat(p.x + 5, p.y) - Hat(p.x - 5, p.y), Hat(p.x, p.y + 5) - Hat(p.x, p.y - 5)); return g.sqrMagnitude < 1e-4f ? Vector2.right : -g.normalized; };
                     mineFoot = Raise("mineMouth", "farm", 13f, 7f, 6f, v.c, 35f, 190f, 99f, rnd, (p, o) => Mathf.Min(8f, Hat(p.x - o.x * 7f, p.y - o.y * 7f) - Hat(p.x + o.x * 4f, p.y + o.y * 4f)) * 2f - Rise(p + o * 9f, 4f) * 2.5f, down);
-                    if (mineFoot != null) { mineFoot.fixedY = true; report.Add("  the mine: " + (-mineFoot.c.x).ToString("0") + " E, " + (-mineFoot.c.y).ToString("0") + " N"); }
+                    if (mineFoot != null)
+                    {
+                        mineFoot.fixedY = true; report.Add("  the mine: " + (-mineFoot.c.x).ToString("0") + " E, " + (-mineFoot.c.y).ToString("0") + " N");
+                        // The way in is the mine's own: no yard is fenced across it (Mirage Sands' mouth stood shut behind a neighbour's fence).
+                        var o = FrontOf(mineFoot); Take(mineFoot.c + o * 9f, new Vector2(-o.y, o.x), o, 5f, 11f, 1);
+                    }
                     many("countryShed", 4.6f, 3f, 8f, v.rad, 3); many("countryStore", 4f, 4f, 8f, v.rad, 1); break;
                 }
                 case "riverside":
