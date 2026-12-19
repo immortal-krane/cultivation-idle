@@ -15,9 +15,13 @@ let newerOnAccount = false;
 // The account's view of this device's sign-in: `gone` turns every call away (401) until a renewal
 // that `renews` lets through.
 const signIn = vi.hoisted(() => ({ gone: false, renews: true, renewals: 0 }));
+/** The season's server, only while a season test sets it. */
+const season = vi.hoisted(() => ({ client: null as unknown }));
 vi.mock('./supabase', () => ({
   cloudConfigured: true,
-  supabase: null,
+  get supabase() {
+    return season.client;
+  },
   renewSignIn: async () => {
     signIn.renewals++;
     if (signIn.renews) signIn.gone = false;
@@ -101,8 +105,12 @@ beforeEach(() => {
   vi.stubGlobal('window', { addEventListener: on });
   vi.stubGlobal('document', doc);
   vi.stubGlobal('navigator', { onLine: true });
+  // Each "device" here is its own machine. Node shares one BroadcastChannel across them all, so one
+  // device's tab claim reached the other and stopped it, depending on what an earlier test left open.
+  vi.stubGlobal('BroadcastChannel', undefined);
 });
 afterEach(() => {
+  season.client = null;
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -163,6 +171,45 @@ function playOn(s: Awaited<ReturnType<typeof device>>, sec: number) {
   g.state.playSec += sec;
   g.save();
 }
+
+describe('a ranked season cultivator', () => {
+  it('play the server never took is kept on the device and sent when the season is opened again (2026-12-15)', async () => {
+    const { forPlayer, newRankedCharacter } = await import('../engine/rankedAscent');
+    const at = Date.now();
+    const born = newRankedCharacter(3, at, { name: 'Season', gender: 'male', path: 'jian' });
+    const sent: { commands: { op: string }[] }[] = [];
+    const answer = async (body: Record<string, unknown>) => {
+      if (body.action === 'open') return { data: { revision: 0, lastAt: at, state: forPlayer(born.json), now: Date.now() }, error: null };
+      sent.push(body.segment as (typeof sent)[number]);
+      return { data: null, error: new Error('offline') };
+    };
+    const client = { functions: { invoke: (_f: string, o: { body: Record<string, unknown> }) => answer(o.body) } };
+    const s = await device();
+    season.client = client;
+    expect(await s.playRanked('season-1', null)).toBeNull();
+    await vi.advanceTimersByTimeAsync(2_000);
+    s.getSnapshot().game!.meditate();
+    // The tab is closed: nothing reached the server.
+    fire(s, 'beforeunload');
+    expect(sent).toHaveLength(0);
+    const left = new Map(store);
+    await s.returnToMenu();
+    store.clear();
+    for (const [k, v] of left) store.set(k, v);
+
+    sent.length = 0;
+    season.client = null;
+    await vi.advanceTimersByTimeAsync(5_000);
+    const again = await device();
+    season.client = client;
+    expect(await again.playRanked('season-1', null)).toBeNull();
+    expect(again.getSnapshot().ranked?.status.problem).toMatch(/was kept/);
+    expect(again.getSnapshot().game!.state.action?.type).toBe('meditate');
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(sent[0].commands.map((c) => c.op)).toEqual(['meditate']);
+    await again.returnToMenu();
+  }, 20_000);
+});
 
 describe('the account being played', () => {
   it('is the same object from one look to the next, so a page that waits on it asks the server once (2026-12-15)', async () => {

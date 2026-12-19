@@ -74,7 +74,7 @@ function conditionalWhy(state: GameState, t: TechniqueDef): string | null {
       case 'finisher': return 'your rule: just before a finisher';
     }
   }
-  if (t.healPctMaxHp && !t.damageMult) return 'only in the right moment'; // a heal waits for you to be hurt
+  if (t.healPctMaxHp && !t.damageMult && rule?.when !== 'always') return 'only in the right moment'; // a heal waits for you to be hurt
   if (t.detonatePerStack) return 'only in the right moment'; // waits for stacks
   if (t.chainDamagePerLink) return 'only in the right moment'; // waits for a chain
   if (t.buff && !t.damageMult) return 'only in the right moment'; // will not re-apply while it is up

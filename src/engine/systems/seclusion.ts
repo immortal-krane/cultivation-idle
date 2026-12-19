@@ -1,5 +1,5 @@
 import { stillWaters } from './imprints';
-import { addSoulForce, atPeak, nurtureBlocker, sitForce } from './soul';
+import { addSoulForce, advanceFront, atPeak, nurtureBlocker, sitForce } from './soul';
 import { onSeclusionDone } from './namedRoots';
 import { rehearsalServed } from './races';
 import { abilityValue, atUnity, waitSpeed } from './daoAbilities';
@@ -364,7 +364,11 @@ export function tickSeclusion(ctx: GameContext): void {
       ctx.log('👁️ Behind the sealed door, under your pulse, a second one: Soul Sensing.', 'realm');
       ctx.invalidate();
     }
-    if (s.seclusion.focus === 'soul' && !facingWall(s) && s.soul.rank > 0) addSoulForce(ctx, sitForce(ctx, DAY_REAL_SEC * days) * term.cultivationMult);
+    if (s.seclusion.focus === 'soul' && !facingWall(s) && s.soul.rank > 0) {
+      addSoulForce(ctx, sitForce(ctx, DAY_REAL_SEC * days) * term.cultivationMult);
+      // A front realm's peak goes on by itself, as it does sitting by hand; else the door stalls there.
+      advanceFront(ctx);
+    }
   }
 
   // Moments behind the door: one comes when its day arrives; unanswered by the next, it passes.

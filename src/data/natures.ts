@@ -134,6 +134,10 @@ export const OFFENDED_AFFINITY = 3;
  * data/companionAsks.ts). Devotion is won by what you do with and for them (JOLicorice, 2026-12-03).
  */
 export const GLAD_CEILING = 79;
+/** The same for someone you keep your distance from: they warm no further than Close (below Kindred Spirit, 60). */
+export const DISTANT_CEILING = 59;
+/** After a Jealous Heart is settled it does not come again for this many in-game days. */
+export const JEALOUS_COOLDOWN_DAYS = 7;
 /** The same for a rival's relation to you and a disciple's loyalty. */
 export const PLEASED_RELATION = 2;
 export const OFFENDED_RELATION = 3;

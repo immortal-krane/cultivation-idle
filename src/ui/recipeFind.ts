@@ -1,3 +1,4 @@
+import { FISH_BY_ID } from '../data/fishing';
 import { ITEMS } from '../data/items';
 import { PUPPET_BY_ITEM } from '../data/puppets';
 import type { ItemCategory, SkillActionDef, WeaponType } from '../data/types';
@@ -40,10 +41,24 @@ export function recipeKind(a: SkillActionDef): string {
   return CATEGORY_NAMES[item.category] ?? 'Other';
 }
 
+/** The tab for recipes that cook a fish. A dish stays in its own kind too: this is a second way to find it. */
+export const FISH_KIND = 'Fish';
+
+/** Whether a recipe takes any fish as an ingredient (read from its inputs, not a hand list). */
+export function usesFish(a: SkillActionDef): boolean {
+  return a.inputs.some((i) => FISH_BY_ID[ITEMS[i.itemId]?.baseId ?? i.itemId]);
+}
+
+/** Whether a recipe belongs under a tab: its own kind, or Fish when it takes a fish. */
+export function inKind(a: SkillActionDef, kind: string): boolean {
+  return kind === FISH_KIND ? usesFish(a) : recipeKind(a) === kind;
+}
+
 /** The kinds a profession's recipes make, in the order they first come up; one kind is no choice at all. */
 export function recipeKinds(actions: SkillActionDef[]): string[] {
   const kinds = [...new Set(actions.map(recipeKind))];
-  return kinds.length > 1 ? kinds : [];
+  if (kinds.length < 2) return [];
+  return actions.some(usesFish) ? [...kinds, FISH_KIND] : kinds;
 }
 
 /** A bonus by what it serves. Fighting first: most bonuses that touch attack or vitality are for a fight. */

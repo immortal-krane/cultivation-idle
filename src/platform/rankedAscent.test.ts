@@ -5,7 +5,7 @@ import { Game } from '../engine/game';
 import { awayStep, forPlayer, newRankedCharacter, replaySegment, segmentBlocker, type RankedSegment } from '../engine/rankedAscent';
 import { deserialize, serialize } from '../engine/save';
 import { mergePreview } from '../engine/systems/gearForge';
-import { CATCHING_UP, RankedPlay, RETRY_FAILED_MS, SEGMENT_EVERY_MS, SEGMENT_MAX_MS, setOnSeasonBoard, type RankedSend } from './rankedAscent';
+import { CATCHING_UP, PLAY_KEPT, PLAY_OUTDATED, RankedPlay, RETRY_FAILED_MS, SEGMENT_EVERY_MS, SEGMENT_MAX_MS, setOnSeasonBoard, type RankedSend, type UnsentStore } from './rankedAscent';
 
 // Ranked Ascent, step 3: the page plays a season character and the server's replay decides. The
 // "server" here is the same core the Edge Function runs (engine/rankedAscent.ts), with its own clock.
@@ -347,5 +347,151 @@ describe('playing a ranked season character', () => {
     expect(Math.max(...spans)).toBeLessThanOrEqual(SEGMENT_MAX_MS);
     expect(server - s.store.lastAt).toBeLessThan(5_000);
     expect(deserialize(s.store.full).action?.type).toBe('meditate');
+  });
+
+  describe('play the server has not taken, after the page is closed (ZeroGravitas, 2026-12-15)', () => {
+    const device = () => {
+      const kept: { text: string | null } = { text: null };
+      const store: UnsentStore = { read: () => kept.text, write: (t) => void (kept.text = t) };
+      return { kept, store };
+    };
+    /** Open the season as a fresh page does, from what the server has stored. */
+    const open = (s: ReturnType<typeof fakeServer>, now: () => number, store: UnsentStore, send = s.send) => {
+      const game = new Game(deserialize(forPlayer(s.store.full)), 'ranked-test');
+      play = new RankedPlay(game, 'season-1', { revision: s.store.revision, lastAt: s.store.lastAt, now: now() }, send, now, store);
+      return { game, play };
+    };
+    /** The page goes without a word: no goodbye, no last write. */
+    const vanish = () => {
+      const gone = play!;
+      const text = (gone as unknown as { store: UnsentStore }).store.read();
+      gone.stop();
+      (gone as unknown as { store: UnsentStore }).store.write(text);
+    };
+
+    it('a reload while the server is down loses nothing, and a gamble is still rolled once', async () => {
+      let server = START;
+      const s = fakeServer(8, () => server);
+      const ready = (json: string) => {
+        const st = deserialize(json);
+        st.bank.iron_sword = 8;
+        st.spiritStones = 1e9;
+        st.bank[mergePreview(st, 'iron_sword')!.catalyst] = 100;
+        return serialize(st);
+      };
+      s.store.full = ready(s.store.full);
+      const { kept, store } = device();
+      const first = open(s, () => server, store);
+      s.store.down = true;
+      server += 2_000;
+      first.game.meditate();
+      await first.play.flush();
+      expect(first.play.status.problem).toMatch(/Could not reach/);
+      for (let i = 0; i < 60; i++) {
+        server += 60_000;
+        first.game.guide();
+        first.play.tick();
+        await new Promise((r) => setTimeout(r, 0));
+      }
+      expect(first.game.mergeWeapons('iron_sword')).toBeNull();
+      server += 2_000;
+      first.play.tick();
+      vanish();
+      expect(kept.text).not.toBeNull();
+
+      server += 20 * 60_000;
+      const again = open(s, () => server, store);
+      expect(again.play.status.problem).toBe(PLAY_KEPT);
+      // Shown at once as it was left, the gamble still the server's.
+      expect(again.game.state.action?.type).toBe('meditate');
+      expect(again.game.mergeWeapons('iron_sword')).toBeNull();
+      expect(again.game.state.bank.iron_sword).toBe(8);
+      s.store.down = false;
+      again.play.tick();
+      for (let i = 0; i < 200 && kept.text !== null; i++) await new Promise((r) => setTimeout(r, 0));
+      expect(kept.text).toBeNull();
+      const full = deserialize(s.store.full);
+      expect(full.action?.type).toBe('meditate');
+      expect(full.bank.iron_sword).toBe(6);
+      await again.play.flush();
+      expect(again.play.status.problem).toBeNull();
+      expect(again.game.state.bank.iron_sword).toBe(6);
+    });
+
+    it('a segment that arrived as the page closed is not counted twice, and what came after it follows', async () => {
+      let server = START;
+      const s = fakeServer(4, () => server);
+      const { store } = device();
+      // The server takes it; the answer never comes back.
+      const lost: RankedSend = async (b) => {
+        await s.send(b);
+        throw new Error('closed');
+      };
+      const first = open(s, () => server, store, lost);
+      server += 60_000;
+      first.game.guide();
+      server += 2_000;
+      await first.play.flush();
+      expect(s.store.revision).toBe(1);
+      server += 5_000;
+      first.game.meditate();
+      first.play.tick();
+      vanish();
+
+      server += 5_000;
+      const again = open(s, () => server, store);
+      expect(again.play.status.problem).toBe(PLAY_KEPT);
+      await again.play.flush();
+      expect(s.store.revision).toBe(2);
+      expect(again.play.status.problem).toBeNull();
+      expect(deserialize(s.store.full).action?.type).toBe('meditate');
+    });
+
+    it('kept play is let go, and said, when the character was played elsewhere since', () => {
+      let server = START;
+      const s = fakeServer(5, () => server);
+      const { kept, store } = device();
+      const first = open(s, () => server, store);
+      server += 5_000;
+      first.game.meditate();
+      first.play.keep();
+      vanish();
+      expect(kept.text).not.toBeNull();
+      s.store.revision = 7;
+      s.store.lastAt = server += 60_000;
+      const again = open(s, () => server, store);
+      expect(again.play.status.problem).toBe(PLAY_OUTDATED);
+      expect(kept.text).toBeNull();
+    });
+
+    it('a backlog goes on after a piece the server took in parts, without waiting minutes for each', async () => {
+      let server = START;
+      const s = fakeServer(10, () => server);
+      let early = 0;
+      // Every segment is sent back once, as the server does when it is too much for one request.
+      const asked = new Set<string>();
+      const send: RankedSend = async (b) => {
+        const id = (b.segment as RankedSegment).id;
+        if (!asked.has(id)) {
+          asked.add(id);
+          early++;
+          return { status: 409, answer: { error: 'Part of the way through: this ends after the server has reached, so it goes again.', now: server } };
+        }
+        return s.send(b);
+      };
+      const { game, play: p } = open(s, () => server, device().store, send);
+      for (let i = 0; i < 30; i++) {
+        server += 60_000;
+        game.meditate();
+      }
+      const began = server;
+      while (server - s.store.lastAt > 5_000 && server - began < 10 * 60_000) {
+        server += 500;
+        p.tick();
+        await new Promise((r) => setTimeout(r, 0));
+      }
+      expect(early).toBeGreaterThan(10);
+      expect(server - began).toBeLessThan(60_000);
+    });
   });
 });

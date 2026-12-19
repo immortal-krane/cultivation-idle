@@ -187,6 +187,7 @@ describe('queueing a mission from the board (Kit, 2026-12-05)', () => {
     const itemId = action.outputs[0].itemId;
     const stat = `made_${itemId}`;
     g.state.stats[stat] = 5;
+    if (!g.state.tutorial.announced.includes('skill:herbGathering')) g.state.tutorial.announced.push('skill:herbGathering'); // a mission for a hidden profession cannot be queued
     g.state.sect.missions = [{ uid: 903, type: 'gather', target: itemId, qty: 30, stat, base: 0, contribution: 10, stones: 1 }];
     expect(g.missionJob(903)).toMatchObject({ kind: 'craft', make: 25 });
     expect(g.queueMission(903)).toBe(1);

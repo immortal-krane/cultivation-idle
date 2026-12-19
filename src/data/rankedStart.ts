@@ -42,6 +42,13 @@ export const SEASON_BARRED_PERKS = ['innateLuck', 'rootRerolls', 'rootPurity', '
 export const SEASON_CLOSED_CARRY: CarryPerk[] = ['wallRemembers', 'unfinishedVerse', 'familiarOpponent', 'mastersMargin', 'unpaidKindness', 'discipleRemembers'];
 
 /**
+ * Perks that only matter through a command a season's server never replays (engine/rankedAscent.ts,
+ * SEASON_CLOSED): Master and Apprentice (setApprentice), Sealed Breath (holdBreath, resumeBreath),
+ * Dao in the Workshop (bindWorkshop) and A Third Answer (setRiddleAuto). Closed so no points are wasted.
+ */
+export const SEASON_CLOSED_PERKS = ['masterApprentice', 'sealedBreath', 'daoWorkshop', 'thirdAnswer'];
+
+/**
  * Each epoch of a season forms in 12 real hours, the first universe's and the second's alike
  * (hentaiko, 2026-12-05). At the regular 60 hours and more, the first to reach Dao Ancestor decided
  * the season, since nobody could shape epochs faster. Regular play keeps its hours (data/universe.ts).

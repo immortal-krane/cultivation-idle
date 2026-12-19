@@ -1017,7 +1017,7 @@ function nextCastFree(s: GameState, c: CombatState): boolean {
   return atUnity(s, 'yang') && ((c.dao?.casts ?? 0) + 1) % 5 === 0;
 }
 
-function techniqueReady(g: GameContext, t: TechniqueDef, stats: CombatStats): boolean {
+export function techniqueReady(g: GameContext, t: TechniqueDef, stats: CombatStats): boolean {
   const s = g.state;
   const c = s.combat!;
   const path = PATHS[t.sixPath ? s.player.activePath : t.path];
@@ -1037,10 +1037,12 @@ function techniqueReady(g: GameContext, t: TechniqueDef, stats: CombatStats): bo
   if (t.ammo && ammoHeld(s, t.path) < t.ammo) return false;
   if (t.hpCostPct && s.player.hp <= stats.maxHp * (t.hpCostPct / 100 + 0.25)) return false;
   if (t.buff && !t.damageMult && s.buffs.some((b) => b.id === t.buff!.id)) return false;
-  if (t.healPctMaxHp && !t.damageMult && s.player.hp > stats.maxHp * 0.6) return false;
+  // A heal waits until you are hurt, unless you chose "whenever it is ready" for it (the rule is kept for heals).
+  const castAnyway = s.player.artRules?.[t.id]?.when === 'always';
+  if (t.healPctMaxHp && !t.damageMult && !castAnyway && s.player.hp > stats.maxHp * 0.6) return false;
   // A whip's beast art waits for a beast at your side; the mending one for a wound worth it.
   if (t.beastArt && activeCompanions(s).length === 0) return false;
-  if (t.beastArt === 'mend' && s.player.hp > stats.maxHp * 0.6) return false;
+  if (t.beastArt === 'mend' && !castAnyway && s.player.hp > stats.maxHp * 0.6) return false;
   if (t.detonatePerStack && c.effects.venom < DETONATE_MIN_STACKS) return false;
   if (t.chainDamagePerLink && c.chain < 2) return false;
   return ruleAllows(s, t, stats);

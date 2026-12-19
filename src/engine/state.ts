@@ -28,7 +28,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, CombatElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 167;
+export const SAVE_VERSION = 168;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus' | 'rod';
 
@@ -73,6 +73,10 @@ export interface CompanionsState {
   lift: Record<string, number>;
   /** Seconds of their own cultivation a partner has gained from sitting with you (systems/companions.ts, TOGETHER_PACE). */
   together?: Record<string, number>;
+  /** People you keep your distance from: deeds done to others warm them no further than Close (systems/natures.ts). Missing is none. */
+  distant?: string[];
+  /** The in-game day a Jealous Heart last came to an end (systems/opportunities.ts); missing is never. */
+  jealousDay?: number;
 }
 
 /** A request from your Dao companion or a close friend (data/companionAsks.ts). */

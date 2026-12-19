@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DAOS } from '../data/daos';
+import { forgedId } from '../data/gearAffixes';
+import { ITEM_LIST, ITEMS } from '../data/items';
+import { itemCount } from './systems/inventory';
 import { HEAVEN_ROOT_CHANCE, MASTER_DAOS_REVEAL, PERK_BY_ID, TREE_BY_PERK } from '../data/legacy';
 import { ROOT_COUNT } from '../data/roots';
 import { stageRealm, SUPREME_ARTS } from '../data/supremeArts';
@@ -153,5 +156,31 @@ describe('Master of the 3000 Daos', () => {
     }
     // The active one is not counted twice.
     expect(sanctuaryBonus(s, 'fire').length).toBeGreaterThan(0);
+  });
+});
+
+describe('The Heirloom Chest', () => {
+  it('returns a worn robe and treasure with their forged stat and merges intact', () => {
+    const g = newSimGame(12);
+    const s = g.state;
+    const pick = (slot: string) => ITEM_LIST.find((i) => i.equip?.slot === slot && !i.baseId && i.equip.realmReq <= 3)!;
+    const robe = pick('robe');
+    const treasure = pick('treasure');
+    const robeId = forgedId({ base: robe.id, family: 'precise', band: 2, matRealm: 3, merge: 1 });
+    const treasureId = forgedId({ base: treasure.id, merge: 2 });
+    expect(ITEMS[robeId]?.baseId).toBe(robe.id);
+    s.player.realm = 3;
+    s.legacy.perks.heirloomChest = 1;
+    s.equipment.robe = robeId;
+    s.equipment.treasure = treasureId;
+    endLife(g, 'voluntary');
+    g.reincarnate();
+    g.createCharacter({ name: 'Again', root: SIM_ROOT, physique: null, luck: 50, manual: 'azureWoodScripture', path: 'jian' });
+    const s2 = g.state;
+    s2.player.realm = 17;
+    tickPassives(g);
+    expect(itemCount(s2, robeId)).toBe(1);
+    expect(itemCount(s2, treasureId)).toBe(1);
+    expect(itemCount(s2, robe.id)).toBe(0);
   });
 });

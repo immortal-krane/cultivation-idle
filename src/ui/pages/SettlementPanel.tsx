@@ -81,8 +81,8 @@ export function MarketVenue({ town }: { town: SettlementDef }) {
 }
 
 const BUY_AMOUNTS = [1, 10, 100];
-/** The most an amount of your own can be, at one press. */
-const BUY_MAX = 1_000_000;
+/** The most an amount of your own can be, at one press (a player hit the old million cap late on). */
+const BUY_MAX = 1_000_000_000_000;
 
 // The market's shelves in kinds, as the auction has them, and in order of price (a player asked).
 export type Order = 'cheap' | 'dear' | 'name' | 'stack';

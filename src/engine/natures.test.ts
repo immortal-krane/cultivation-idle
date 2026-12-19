@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COMPANIONS } from '../data/companions';
+import { eligibleCompanions } from './systems/companions';
 import { ITEMS } from '../data/items';
 import {
   CAST_NATURES,
@@ -7,6 +8,8 @@ import {
   FAVOUR_EVERY,
   FAVOUR_HELP_CHANCE,
   GLAD_CEILING,
+  DISTANT_CEILING,
+  JEALOUS_COOLDOWN_DAYS,
   HEART_WHOLE,
   NATURES,
   NATURE_BY_ID,
@@ -272,5 +275,55 @@ describe('natures: saves', () => {
     const up = upgradeRaw(raw as never) as { natures: { own: unknown; held: unknown[] } };
     expect(up.natures.own).toBeNull();
     expect(up.natures.held).toEqual([]);
+  });
+});
+
+describe('keeping your distance, and the Jealous Heart', () => {
+  const JEALOUS = { stage: 'partner' as const, jealousy: true };
+  const withPartner = () => {
+    const game = newGame();
+    const s = game.state;
+    s.companions.partner = COMPANIONS[0].id;
+    s.companions.bond = 100;
+    s.companions.affinity[COMPANIONS[1].id] = 70;
+    return game;
+  };
+
+  it('keep my distance stops gladness at Close, and off it warms as before', () => {
+    const game = newGame();
+    know(game, JUST, 58);
+    game.setDistance(JUST, true);
+    witness(game, 'kind', 'Fed the village');
+    expect(game.state.companions.affinity[JUST]).toBe(DISTANT_CEILING);
+    laterDays(game);
+    witness(game, 'kind', 'Fed it again');
+    expect(game.state.companions.affinity[JUST]).toBe(DISTANT_CEILING);
+    game.setDistance(JUST, false);
+    laterDays(game);
+    witness(game, 'kind', 'Fed it once more');
+    expect(game.state.companions.affinity[JUST]).toBeGreaterThan(DISTANT_CEILING);
+  });
+
+  it('a Jealous Heart does not come at top bond or a heart won wholly, and waits after one', () => {
+    const game = withPartner();
+    const s = game.state;
+    expect(eligibleCompanions(s, JEALOUS)).toHaveLength(1);
+    s.companions.jealousDay = Math.floor(s.time.worldSec / DAY_REAL_SEC);
+    expect(eligibleCompanions(s, JEALOUS)).toHaveLength(0);
+    s.time.worldSec += JEALOUS_COOLDOWN_DAYS * DAY_REAL_SEC;
+    expect(eligibleCompanions(s, JEALOUS)).toHaveLength(1);
+    s.natures!.wholly.push(s.companions.partner!);
+    expect(eligibleCompanions(s, JEALOUS)).toHaveLength(0);
+    s.natures!.wholly = [];
+    s.companions.bond = 100000;
+    expect(eligibleCompanions(s, JEALOUS)).toHaveLength(0);
+  });
+
+  it('an older save reads with no one kept at a distance', () => {
+    const raw = JSON.parse(JSON.stringify(createInitialState(1, 0)));
+    raw.version = 167;
+    delete raw.sum;
+    const up = upgradeRaw(raw as never) as { companions: { distant?: string[] } };
+    expect(up.companions.distant ?? []).toEqual([]);
   });
 });

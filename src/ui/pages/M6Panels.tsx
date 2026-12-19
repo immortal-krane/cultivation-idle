@@ -14,6 +14,7 @@ import { waitSpeed } from '../../engine/systems/daoAbilities';
 import { CROSS_SHARE, CROSS_TAMING_LEVEL, LIKED_DISH, BEAST_BY_ID, BEAST_GIFT_BY_ID, EVOLUTIONS, EVOLVE_CORES, EVOLVE_LEVEL, EVOLVE_PURITY, evolveCore, beastXpForLevel, BIND_BONUS, BIND_XP_SHARE, CORE_PURITY, FEED_PURITY_CAP, growthStage, MAX_BOUND, MAX_COMPANIONS, MAX_INCUBATORS, PAIR_EGG_SEC, PAIR_MIN_LEVEL, HUNT_KILL_SEC, PURITY_BONUS, PURITY_MAX, SPECIES_BY_EGG } from '../../data/beasts';
 import { CONSTELLATIONS, READINGS } from '../../data/divination';
 import { ITEMS } from '../../data/items';
+import { byBloodPurity } from '../listSearch';
 import { compareItems, itemName } from '../../data/itemNames';
 import { MAX_WORKERS, PUPPET_BY_ITEM, SENSE_WORKER_MARKS, SENSE_WORKERS_WORKSHOP, type PuppetDef } from '../../data/puppets';
 import { senseTier } from '../../data/sense';
@@ -80,6 +81,8 @@ export function BeastPanel() {
   const pen = roomLevel(s, 'beastPen');
   const [lastBind, setLastBind] = useState<BindResult | null>(null);
   const waiting = waitingEggLine(s);
+  const [beastQuery, setBeastQuery] = useState('');
+  const [beastSort, setBeastSort] = useState<'mine' | 'purity'>('mine');
 
   if (pen === 0) {
     return (
@@ -133,12 +136,31 @@ export function BeastPanel() {
         {s.beasts.owned.length === 0 ? (
           <span className="faint">No beasts yet. Hatch an egg to raise your first companion.</span>
         ) : (
-          <div className="grid">
-            {/* Favourite beasts first (roadmap stage 40, Haru). */}
-            {favouritesFirst(s, s.beasts.owned, (b) => `beast:${b.uid}`).map((b) => (
-              <BeastCard key={b.uid} uid={b.uid} justBound={lastBind?.intoUid === b.uid} onBound={setLastBind} />
-            ))}
-          </div>
+          <>
+            <div className="row wrap text-sm" style={{ gap: 12, alignItems: 'center' }}>
+              <label className="row" style={{ gap: 6 }}>
+                <span className="muted">Find a beast</span>
+                <input type="search" placeholder="by name" value={beastQuery} onChange={(e) => setBeastQuery(e.target.value)} />
+              </label>
+              <label className="row" style={{ gap: 6 }}>
+                <span className="muted">Order</span>
+                <select value={beastSort} onChange={(e) => setBeastSort(e.target.value as 'mine' | 'purity')}>
+                  <option value="mine">Your order</option>
+                  <option value="purity">Blood purity, highest first</option>
+                </select>
+              </label>
+            </div>
+            <div className="grid">
+              {/* Favourite beasts first (roadmap stage 40, Haru). */}
+              {(() => {
+                const q = beastQuery.trim().toLowerCase();
+                const base = favouritesFirst(s, s.beasts.owned, (b) => `beast:${b.uid}`).filter((b) => !q || beastName(b).toLowerCase().includes(q) || beastKindName(b).toLowerCase().includes(q));
+                return (beastSort === 'purity' ? byBloodPurity(base, beastPurity) : base).map((b) => (
+                  <BeastCard key={b.uid} uid={b.uid} justBound={lastBind?.intoUid === b.uid} onBound={setLastBind} />
+                ));
+              })()}
+            </div>
+          </>
         )}
       </section>
     </>

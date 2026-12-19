@@ -326,20 +326,27 @@ const RULES: { when: ArtRuleKind; name: string; unit?: string; start?: number }[
  */
 function ArtRulePicker({ techniqueId }: { techniqueId: string }) {
   const game = useGame();
-  const rule = game.state.player.artRules?.[techniqueId] ?? { when: 'always' as const };
+  const t = TECHNIQUES[techniqueId];
+  // A heal with no rule of its own waits until you are hurt (combat.ts, techniqueReady). The picker
+  // says so, so that "Whenever it is ready" is a choice that can be made (a player, 2026-12-16).
+  const healsOnly = !!t && ((!!t.healPctMaxHp && !t.damageMult) || t.beastArt === 'mend');
+  const own = game.state.player.artRules?.[techniqueId];
+  const rule = own ?? { when: 'always' as const };
   const def = RULES.find((r) => r.when === rule.when) ?? RULES[0];
-  const name = TECHNIQUES[techniqueId]?.name ?? 'this art';
+  const name = t?.name ?? 'this art';
   return (
     <div className="row wrap text-sm" style={{ gap: 6 }}>
       <span className="muted">Cast</span>
       <select
         aria-label={`When to cast ${name}`}
-        value={rule.when}
+        value={healsOnly && !own ? 'hurt' : rule.when}
         onChange={(e) => {
-          const next = RULES.find((r) => r.when === e.target.value)!;
+          const next = RULES.find((r) => r.when === e.target.value);
+          if (!next) return;
           game.setArtRule(techniqueId, { when: next.when, ...(next.start !== undefined ? { value: next.start } : {}) });
         }}
       >
+        {healsOnly && !own && <option value="hurt">When you are hurt (below 60% vitality)</option>}
         {RULES.map((r) => (
           <option key={r.when} value={r.when}>
             {r.name}

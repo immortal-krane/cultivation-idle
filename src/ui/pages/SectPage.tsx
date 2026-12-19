@@ -27,7 +27,7 @@ import { Num } from '../Num';
 import { deedOutlookLine } from '../../engine/systems/natures';
 import { shopCost, shopRank } from '../../engine/systems/sect';
 import { queueRoom } from '../../engine/systems/activityQueue';
-import { availableScriptures, currentSect, joinRequirements, knowsScripture, leavesWithBlessing, awaitingAcceptance, PERIL_FAIL_SHARE, PERIL_HOURS, PERIL_REWARD_MULT, rankTrialBlocker, rankTrialJudge, RANK_TRIAL_SHARE, missionProgress, rerollKeeps, monthIndex, promotionGains, promotionRequirements, sectModifierSource, stipendAmount, tournamentsOpen, treasuryEntries } from '../../engine/systems/sect';
+import { availableScriptures, currentSect, joinRequirements, knowsScripture, leavesWithBlessing, awaitingAcceptance, PERIL_FAIL_SHARE, PERIL_HOURS, PERIL_REWARD_MULT, rankTrialBlocker, rankTrialJudge, RANK_TRIAL_SHARE, missionProgress, missionLocked, rerollKeeps, monthIndex, promotionGains, promotionRequirements, sectModifierSource, stipendAmount, tournamentsOpen, treasuryEntries } from '../../engine/systems/sect';
 import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
@@ -305,6 +305,7 @@ function MemberView({ sect }: { sect: SectDef }) {
                       </span>
                     )
                   )}
+                  {missionLocked(s, m) && <span className="warning-text text-xs">Unavailable: {missionLocked(s, m)}</span>}
                   <Bar value={prog.value} max={m.qty} label={`${fmt(prog.value)} / ${fmt(m.qty)}`} />
                   <div className="spread wrap">
                     <span className="faint text-xs">

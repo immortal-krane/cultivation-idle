@@ -9,7 +9,7 @@
 
 import { Game } from '../engine/game';
 import { setClock, setSeasonDays } from '../engine/clock';
-import { hashState, RANKED_AWAY_MS, RANKED_MAX_COMMANDS, type RankedChoice, type RankedSegment } from '../engine/rankedAscent';
+import { hashState, RANKED_AWAY_MS, RANKED_MAX_COMMANDS, segmentShapeBlocker, type RankedChoice, type RankedCommand, type RankedSegment } from '../engine/rankedAscent';
 import { recordCommands, type Recorder } from '../engine/rankedRecorder';
 import { deserialize } from '../engine/save';
 import type { TribulationReport } from '../engine/systems/tribulation';
@@ -31,6 +31,70 @@ export const RETRY_FAILED_MS = 30_000;
 
 /** Said while the server works through a long time away. */
 export const CATCHING_UP = 'The server is catching up on your time away. Keep the game open: what you do now is kept, and rolls are answered once it is done.';
+
+/** Said when play from before the page was closed is found on the device. */
+export const PLAY_KEPT = 'What you did before the page closed was kept, and is on its way to the server.';
+/** Said when that play no longer fits: the server has taken other play since it was made. */
+export const PLAY_OUTDATED = 'Some play kept on this device was never sent, and your season cultivator has been played elsewhere since, so it could not be used.';
+/** How often, at most, the unsent play is written to the device while notes are being made. */
+const KEEP_EVERY_MS = 1_000;
+
+/**
+ * Where unsent season play is kept on the device. It used to live in the open page alone, so a reload
+ * while the server could not take it lost all of it: nearly four hours, once (2026-12-15).
+ */
+export interface UnsentStore {
+  read(): string | null;
+  /** Null when nothing is waiting any more. */
+  write(text: string | null): void;
+}
+
+/** The device's own store, one for each account and season. A full or closed storage keeps nothing, as before. */
+export function unsentOnDevice(userId: string, season: string): UnsentStore {
+  const key = `ascendant-dao-ranked-unsent:${userId}:${season}`;
+  return {
+    read() {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    },
+    write(text) {
+      try {
+        if (text === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, text);
+      } catch {
+        // No room: the play is still in the page, and goes from there.
+      }
+    },
+  };
+}
+
+/** Season play the server has not answered for, as it is kept on the device. */
+interface UnsentPlay {
+  /** The server's revision it was played on. */
+  revision: number;
+  /** The segment sent and not answered, with its id, so it is never counted twice. */
+  outstanding: RankedSegment | null;
+  outstandingRolled: boolean;
+  waiting: RankedCommand[];
+  /** The places in `waiting` of the notes that rolled dice. */
+  rolled: number[];
+}
+
+function readUnsent(text: string | null): UnsentPlay | null {
+  if (!text) return null;
+  try {
+    const u = JSON.parse(text) as UnsentPlay;
+    if (!Number.isInteger(u.revision) || !Array.isArray(u.waiting) || !Array.isArray(u.rolled)) return null;
+    if (u.outstanding && segmentShapeBlocker(u.outstanding)) return null;
+    if (!u.waiting.every((c) => c && typeof c.op === 'string' && Number.isFinite(c.at) && Array.isArray(c.args))) return null;
+    return u;
+  } catch {
+    return null;
+  }
+}
 
 export interface RankedSeason {
   id: string;
@@ -241,9 +305,16 @@ export class RankedPlay {
   private retrySoon = false;
   /** The outstanding segment got no verdict (offline, or the server fell over): wait before the next try. */
   private failed = false;
-  /** The segment just sent stopped short of a backlog of play, and the rest should follow it. */
+  /** The outstanding segment stops short of a backlog of play, and the rest should follow it. */
   private cut = false;
   private lastSent: number;
+  private stopped = false;
+  /** A storm the server rolled, waiting for the page to take the server's state. */
+  private storm: TribulationReport | null = null;
+  private store: UnsentStore | null;
+  /** What was last kept on the device, and when, so it is written only when something changed. */
+  private keptMark = '';
+  private keptAt = -Infinity;
 
   readonly game: Game;
   private send: RankedSend;
@@ -255,6 +326,7 @@ export class RankedPlay {
     start: { revision: number; lastAt: number; now: number },
     send: RankedSend = sendToServer,
     deviceNow: () => number = () => Date.now(),
+    store: UnsentStore | null = null,
   ) {
     this.game = game;
     this.send = send;
@@ -267,6 +339,62 @@ export class RankedPlay {
     this.recorder = recordCommands(game, this.clock, () => this.lastAt);
     setClock(this.clock);
     setSeasonDays(true);
+    this.store = store;
+    this.bringBack();
+    this.keptMark = this.mark();
+  }
+
+  /** Take up the play this device kept from before the page was closed, if it still follows on. */
+  private bringBack(): void {
+    const kept = readUnsent(this.store?.read() ?? null);
+    if (!kept) return;
+    const sent = kept.outstanding;
+    // The segment on its way when the page closed did arrive: what came after it still follows on.
+    const arrived = sent !== null && this.revision === sent.base + 1 && this.lastAt === sent.endAt;
+    if (kept.revision !== this.revision && !arrived) {
+      this.store?.write(null);
+      this.status = { ...this.status, problem: PLAY_OUTDATED };
+      return;
+    }
+    if (sent && !arrived) {
+      this.outstanding = sent;
+      this.outstandingRolled = kept.outstandingRolled;
+    }
+    this.recorder.restore(kept.waiting, kept.rolled, this.outstanding?.commands ?? []);
+    this.cut = kept.waiting.length > 0;
+    // At the first tick, not minutes from now.
+    this.lastSent = -Infinity;
+    this.status = { ...this.status, problem: PLAY_KEPT };
+    this.recorder.quietly(() => {
+      // The server may have replayed the start of it already.
+      this.playAgain([...(this.outstanding?.commands ?? []).filter((c) => c.at >= this.lastAt), ...kept.waiting]);
+      this.game.settleAfterAway(this.clock());
+    });
+  }
+
+  /** Changes whenever the unsent play does. */
+  private mark(): string {
+    const w = this.recorder.waiting();
+    return `${this.revision}|${this.outstanding?.id ?? ''}|${w.length}|${w[w.length - 1]?.at ?? ''}`;
+  }
+
+  /** Write the unsent play to the device, if it has changed: now and then while playing, and as the page goes. */
+  keep(): void {
+    if (!this.store || this.stopped) return;
+    const mark = this.mark();
+    if (mark === this.keptMark) return;
+    this.keptMark = mark;
+    this.keptAt = this.deviceNow();
+    const waiting = [...this.recorder.waiting()];
+    if (!waiting.length && !this.outstanding?.commands.length) return this.store.write(null);
+    const unsent: UnsentPlay = {
+      revision: this.revision,
+      outstanding: this.outstanding,
+      outstandingRolled: this.outstandingRolled,
+      waiting,
+      rolled: waiting.flatMap((c, i) => (this.recorder.hasRolled(c) ? [i] : [])),
+    };
+    this.store.write(JSON.stringify(unsent));
   }
 
   /** The server's now, as this page reckons it. */
@@ -274,6 +402,7 @@ export class RankedPlay {
 
   /** Called by the loop: a segment goes when it is time, or when many notes are waiting. */
   tick(): void {
+    if (this.deviceNow() - this.keptAt >= KEEP_EVERY_MS) this.keep();
     const rolled = this.recorder.rolledAt();
     const verdict = rolled !== null || !!this.outstandingRolled;
     if (verdict !== !!this.status.verdict) {
@@ -302,12 +431,13 @@ export class RankedPlay {
     do {
       from = this.lastAt;
       await this.sendSegment();
-    } while (this.cut && !this.failed && !this.retrySoon && this.lastAt > from);
+    } while (this.cut && !this.stopped && !this.failed && !this.retrySoon && this.lastAt > from);
   }
 
   private async sendSegment(): Promise<void> {
-    this.cut = false;
+    if (this.stopped) return;
     if (!this.outstanding) {
+      this.cut = false;
       const latest = Math.floor(this.clock() - SAFETY_MS);
       // Time with nothing done in it is left whole (the server takes it in pieces itself); only play is cut.
       const first = this.recorder.waiting()[0]?.at;
@@ -332,8 +462,12 @@ export class RankedPlay {
     const seg = this.outstanding;
     this.sending = true;
     this.lastSent = this.deviceNow();
+    // Kept with its id before it goes: the page may close before the answer comes.
+    this.keep();
     try {
       const { status, answer } = await this.send({ action: 'segment', season: this.season, segment: seg });
+      // Left meanwhile: the kept copy has it, and the server knows it by its id.
+      if (this.stopped) return;
       if (typeof answer.now === 'number') this.offset = answer.now - this.deviceNow();
       // Ahead of the server's clock by a moment (a slow answer, a clock just set): the same segment goes
       // again shortly. Taking the server's state here would throw away the play in it.
@@ -348,57 +482,84 @@ export class RankedPlay {
         // Taken (200), or refused with the server's own revision (409): either way the server's state is the one.
         this.outstanding = null;
         this.outstandingRolled = false;
-        this.adopt(answer);
+        this.storm = answer.tribulation ?? this.storm;
+        // With more of a backlog to send, the page keeps its own picture until the last of it: catching
+        // up hours for each piece would hold the page still again and again.
+        if (status === 200 && this.cut) this.follow(answer);
+        else this.adopt(answer);
         this.status = {
           checkedAt: this.deviceNow(),
-          problem: status === 200 ? null : `The server did not take the last few minutes (${answer.error ?? 'refused'}), so the game is back where the server last checked it.`,
+          problem: status === 200 ? (this.cut ? CATCHING_UP : null) : `The server did not take the last few minutes (${answer.error ?? 'refused'}), so the game is back where the server last checked it.`,
           corrected: status === 200 && answer.matched === false,
           refused: (answer.refused ?? []).map((r) => `${seg.commands[r.index]?.op ?? 'an action'}: ${r.why}`),
           verdict: this.recorder.rolledAt() !== null,
         };
+      } else if (status === 400 || status === 413) {
+        // It can never be taken as it is. Kept, it would hold back everything after it, reload after reload.
+        this.outstanding = null;
+        this.outstandingRolled = false;
+        this.recorder.answered();
+        this.status = { ...this.status, problem: `The server could not use some of your play (${answer.error ?? status}).` };
       } else {
         // The season closed, or the server cannot replay it: keep the segment for when it can.
         this.failed = true;
         this.status = { ...this.status, problem: answer.error ?? `The server answered ${status}.` };
       }
     } catch {
+      if (this.stopped) return;
       this.failed = true;
       // Offline: the same segment, with the same id, goes again later and is never counted twice.
       this.status = { ...this.status, problem: 'Could not reach the server. What you play is kept and sent when it can be.' };
     } finally {
       this.sending = false;
-      this.onStatus?.();
+      if (!this.stopped) {
+        this.keep();
+        this.onStatus?.();
+      }
     }
+  }
+
+  /** The server has come this far; the page's own picture stays. */
+  private follow(answer: RankedAnswer): void {
+    this.revision = answer.revision!;
+    this.lastAt = answer.lastAt ?? this.lastAt;
+    this.recorder.answered();
   }
 
   /** The server's state in place of the page's, with what was done since played again on top. */
   private adopt(answer: RankedAnswer): void {
-    this.revision = answer.revision!;
-    this.lastAt = answer.lastAt ?? this.lastAt;
-    this.recorder.answered();
+    this.follow(answer);
     // Quietly: these are notes already waiting, played again on the server's state, not new ones.
     this.recorder.quietly(() => {
       this.game.replaceState(deserialize(answer.state!));
-      const proto = Game.prototype as unknown as Record<string, (...a: unknown[]) => unknown>;
-      for (const cmd of this.recorder.waiting()) {
-        // A gamble pressed since: still the server's to roll.
-        if (this.recorder.isHeld(cmd)) continue;
-        try {
-          proto[cmd.op].apply(this.game, cmd.args);
-        } catch {
-          // It may not apply to the server's state (a roll went otherwise); the server will say so too.
-        }
-      }
-      this.game.update(this.clock());
-      if (answer.tribulation) {
-        this.game.tribulationReport = answer.tribulation;
+      this.playAgain(this.recorder.waiting());
+      if (this.storm) {
+        this.game.tribulationReport = this.storm;
+        this.storm = null;
         this.game.emit();
       }
     });
   }
 
+  /** Do noted commands again on the game as it is, then bring it to now. Called quietly. */
+  private playAgain(cmds: readonly RankedCommand[]): void {
+    const proto = Game.prototype as unknown as Record<string, (...a: unknown[]) => unknown>;
+    for (const cmd of cmds) {
+      // A gamble: still the server's to roll.
+      if (this.recorder.isHeld(cmd)) continue;
+      try {
+        proto[cmd.op].apply(this.game, cmd.args);
+      } catch {
+        // It may not apply to the server's state (a roll went otherwise); the server will say so too.
+      }
+    }
+    this.game.update(this.clock());
+  }
+
   /** Stop noting, and give the engine the device clock back. */
   stop(): void {
+    this.keep();
+    this.stopped = true;
     this.recorder.stop();
     setClock(null);
     setSeasonDays(false);

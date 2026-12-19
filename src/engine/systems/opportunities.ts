@@ -27,6 +27,7 @@ import { addStat, type GameContext, type GameState, type OpportunityInstance, ea
 import { playerStats } from '../stats';
 import { addStability, addTurbulence, purityCap, triggerDeviation } from './circulation';
 import { fatedDaoId, feedDaos, grantEpiphany, gainInsight, highestDaoLevel, highestOpenDaoPick } from './dao';
+import { DAY_REAL_SEC } from '../../data/time';
 import { addItem, haveAnyGrade, payAnyGrade } from './inventory';
 import { addKarma } from './karma';
 import { effectiveLuck, luckDraws, luckyRoll } from './luck';
@@ -531,6 +532,7 @@ export function resolveOpportunity(g: GameContext, uid: number, choiceId: string
   const success = choice.check ? passes(g, choice.check, inst) || knottedThread(g) : true;
   const outcome = success ? choice.success : (choice.failure ?? { text: 'Nothing comes of it.' });
   const gained = applyOutcome(g, outcome, inst);
+  if (inst.id === 'partnerJealousy') s.companions.jealousDay = Math.floor(s.time.worldSec / DAY_REAL_SEC);
   if (inst.id === KINDNESS_ID) gained.push(...settleKindness(g, choice.id));
   noteKindDeed(s, inst, choice.id, success);
   // Gentle Fate (Imprint Tree): a kindness to someone with a name earns a rescue.

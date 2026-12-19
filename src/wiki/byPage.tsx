@@ -956,7 +956,7 @@ export function CombatGuide() {
           and have not reached wait under &ldquo;Known, Not Yet Within Reach&rdquo; on your belt, each saying what it needs.
         </p>
         <p>
-          <strong>Grades.</strong> Every technique and method is graded on one ladder: {GRADE_ORDER.map((g) => GRADE_INFO[g].name).join(', ')}. A grade
+          <strong>Grades.</strong> Every technique and method is graded on one ladder, lowest to highest: {GRADE_ORDER.map((g) => GRADE_INFO[g].name).join(', ')}. A grade
           is an art&rsquo;s potential; mastery and your realm decide what you can do with it.
         </p>
         <p>

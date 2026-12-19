@@ -36,6 +36,13 @@ export interface Recorder {
   answered(): void;
   /** Run `fn` without noting anything it calls: the page replaying what it already noted. */
   quietly<T>(fn: () => T): T;
+  /** Whether a waiting note rolled dice. */
+  hasRolled(cmd: RankedCommand): boolean;
+  /**
+   * Notes kept from before the page was closed, put in front of any made since. `rolled` are the places
+   * in `cmds` of those that rolled dice; `sent` are notes already on their way, whose gambles wait too.
+   */
+  restore(cmds: RankedCommand[], rolled: number[], sent: readonly RankedCommand[]): void;
   /** Give the game its own methods back. */
   stop(): void;
 }
@@ -155,6 +162,16 @@ export function recordCommands(game: Game, clock: () => number, floor: () => num
         else held.delete(c);
     },
     rolledAt: () => queue.find((c) => rolled.has(c))?.at ?? null,
+    hasRolled: (cmd) => rolled.has(cmd),
+    restore(cmds, rolledAt, sent) {
+      queue.unshift(...cmds);
+      for (const i of rolledAt) if (cmds[i]) rolled.add(cmds[i]);
+      for (const c of [...sent, ...cmds]) {
+        if (!SEASON_HELD.has(c.op)) continue;
+        held.add(c);
+        asked.add(c.op);
+      }
+    },
     quietly(fn) {
       depth++;
       try {

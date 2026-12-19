@@ -27,6 +27,21 @@ import { LAYERED, layersOf } from '../../engine/modifiers';
 import type { ModifierKey } from '../../data/types';
 import { favourBlocker, favourOffer, favoursOwed, heartProgress, natureOf, towardNextFavour, type FavourKind } from '../../engine/systems/natures';
 import { DEED_WORDS, FAVOURS_MAX } from '../../data/natures';
+
+/** "Keep my distance": deeds done to others warm this person no further than Close. */
+function DistanceSwitch({ id }: { id: string }) {
+  const game = useGame();
+  const on = !!game.state.companions.distant?.includes(id);
+  return (
+    <label className="setting-row text-xs">
+      <span>
+        Keep my distance
+        <div className="faint detail-3">Act as if you had not met: their gladness at your deeds stops at Close. Gifts and time you choose still count.</div>
+      </span>
+      <input type="checkbox" checked={on} onChange={(e) => game.setDistance(id, e.target.checked)} />
+    </label>
+  );
+}
 import { circle, comfortBlocker, isSworn, kinWord, loanLine, pastimeBlocker, swearBlocker } from '../../engine/systems/circle';
 import { GiftChoices } from '../GiftChoices';
 import { IdleHour } from '../IdleHour';
@@ -315,6 +330,7 @@ function PartnerPanel({ partner }: { partner: CompanionDef }) {
           <Bar kind="violet" value={capped ? 1 : (s.companions.bond - cur) / (next - cur)} max={1} />
           <span className="muted text-sm">{bondWord((level / MAX_BOND_LEVEL) * 100, heartProgress(s, partner.id).won, partner.gender)}</span>
           <Nature def={partner} />
+          <DistanceSwitch id={partner.id} />
           <label className="setting-row">
             <span>
               Dual cultivation
@@ -408,6 +424,8 @@ export function CandidateCard({ def, courtable = true }: { def: CompanionDef; co
       </div>
       <div className="muted text-sm detail-2">{def.personality}</div>
       <Nature def={def} />
+      {/* Only once their warmth nears Close, where the switch does anything, so ten cards don't each carry it. */}
+      {(aff >= 40 || s.companions.distant?.includes(def.id)) && <DistanceSwitch id={def.id} />}
       {/* A stranger's card says "Stranger" already: the line for how close you are waits for any warmth. */}
       {aff > 0 && <span className="muted text-sm detail-2">{bondWord(aff, heartProgress(s, def.id).won, def.gender)}</span>}
       <div className="spread">

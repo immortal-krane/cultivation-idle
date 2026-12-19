@@ -26,7 +26,7 @@ import type { AuthFailure } from './authErrors';
 import { cloudConfigured, openedBySignInLink, renewSignIn, supabase } from './supabase';
 import { clearSyncBase, readSyncBase, resolveOpening, sameStamp, writeSyncBase, type SyncBase } from './syncRules';
 import { collectWaiting, followCloud, receiptsRidingWrite } from './receipts';
-import { RankedPlay, startRanked, type RankedStart, type RankedStatus } from './rankedAscent';
+import { RankedPlay, sendToServer, startRanked, unsentOnDevice, type RankedStart, type RankedStatus } from './rankedAscent';
 import type { RankedChoice } from '../engine/rankedAscent';
 import { setClock } from '../engine/clock';
 import { copyDetail, type CopyDetail } from './conflictDetail';
@@ -377,7 +377,7 @@ export class SessionController {
   async returnToMenu(): Promise<void> {
     this.flushLocal(false);
     await this.lastPush();
-    await this.rankedPlay?.flush();
+    await this.sendRanked();
     this.stopGame();
     this.dirty = false;
     this.key = null;
@@ -430,6 +430,7 @@ export class SessionController {
     }
     if (this.user?.id !== user.id) return null;
     const offset = start.now - Date.now();
+    const store = unsentOnDevice(user.id, season);
     setClock(() => Date.now() + offset);
     const key = `ascendant-dao-ranked:${user.id}:${season}`;
     this.key = key;
@@ -437,14 +438,16 @@ export class SessionController {
     this.set({ mode: 'local', guest: false, status: 'resolving', slot: null, message: null, ranked: { season, status: { checkedAt: null, problem: null, corrected: false, refused: [] } } });
     let game: Game;
     try {
-      game = Game.fromState(deserialize(start.state), key, Date.now() + offset);
+      // With unsent play kept on this device, the time since is caught up once that play is back (RankedPlay).
+      game = Game.fromState(deserialize(start.state), key, Date.now() + offset, { deferCatchUp: store.read() !== null });
     } catch (e) {
       setClock(null);
       this.set({ ranked: null, status: 'roster', mode: 'cloud' });
       return (e as Error).message;
     }
-    const play = new RankedPlay(game, season, start);
+    const play = new RankedPlay(game, season, start, sendToServer, () => Date.now(), store);
     play.onStatus = () => this.snap.ranked && this.set({ ranked: { season, status: play.status } });
+    play.onStatus();
     this.rankedPlay = play;
     this.ready(game, key, false, null);
     return null;
@@ -570,11 +573,16 @@ export class SessionController {
   async leaveCharacter(): Promise<void> {
     this.flushLocal(false);
     await this.lastPush();
-    await this.rankedPlay?.flush();
+    await this.sendRanked();
     if (this.rankedPlay) this.set({ ranked: null, mode: 'cloud' });
     this.stopGame();
     this.dirty = false;
     await this.loadRoster();
+  }
+
+  /** Send season play before leaving, but not wait on a slow server: what does not go is kept on the device. */
+  private async sendRanked(): Promise<void> {
+    if (this.rankedPlay) await withTimeout(this.rankedPlay.flush(), SIGN_OUT_FLUSH_TIMEOUT_MS).catch(() => undefined);
   }
 
   /** A note for the player when the cultivator could not be opened at all; nothing otherwise. */
@@ -1099,6 +1107,7 @@ export class SessionController {
 
   private flushLocal(alsoCloud: boolean): void {
     this.snap.game?.save();
+    this.rankedPlay?.keep();
     if (alsoCloud) void this.rankedPlay?.flush();
     if (alsoCloud) void this.pushIfDirty();
   }
