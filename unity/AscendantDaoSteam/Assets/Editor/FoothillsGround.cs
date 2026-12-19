@@ -503,6 +503,27 @@ namespace AscendantDao.EditorTools
                         if (level[s - 1] - level[s + 1] < 2f) level[s] = Mathf.Max(level[s + 1], Mathf.Min(level[s - 1], (level[s - 1] + level[s] + level[s + 1]) / 3f));
                 MeetNeighbours(id, pts, level);
                 for (int s = 0; s < n; s++) level[s] = Mathf.Max(level[s], SeaLevel); // a river ends at the sea, it never goes under it
+                // A named fall (the plan's water.falls: river, at, pool): what is left of its steep reach below `at` comes down at once
+                // there, into a pool between rock walls. Without this a fall is a steep run of white water, which is what most are.
+                var lipAt = new bool[n]; var inFall = new bool[n];
+                if (cfg["falls"] != null) foreach (var nf in cfg["falls"].Items)
+                {
+                    if (nf["river"].AsString() != id) continue;
+                    var want = U(EN(nf["at"])); int c = 0; for (int s = 1; s < n; s++) if (Vector2.Distance(pts[s], want) < Vector2.Distance(pts[c], want)) c = s;
+                    System.Func<int, float> rate = s => s < 1 || s >= n ? 0f : (level[s - 1] - level[s]) / Mathf.Max(1f, arc[s] - arc[s - 1]); // how fast it comes down into sample s
+                    int top = c; for (int s = Mathf.Max(1, c - 5); s <= Mathf.Min(n - 1, c + 5); s++) if (rate(s) > rate(top)) top = s;
+                    int s0 = Mathf.Max(0, top - 1), s1 = top; float steeper = Num(nf, "steeper", 0.1f);
+                    while (s0 > 0 && rate(s0) > steeper) s0--;
+                    while (s1 < n - 1 && rate(s1 + 1) > steeper) s1++;
+                    s0 = Mathf.Clamp(c, s0, s1 - 1); // the lip is where the plan puts it: above it the reach stays a run of white water
+                    float comes = level[s0] - level[s1], pool = Num(nf, "pool", 9f);
+                    if (Vector2.Distance(pts[c], want) > 80f || comes < 4f) { report.Add("    NO FALL on " + id + " at " + (-want.x).ToString("0") + " E, " + (-want.y).ToString("0") + " N: the water comes down " + comes.ToString("0.0") + " m there"); continue; }
+                    for (int s = s0 + 1; s <= s1; s++) level[s] = level[s1];
+                    lipAt[s0] = true;
+                    for (int s = s0 + 1; s < n && arc[s] - arc[s0] < arc[s1] - arc[s0] + 24f; s++) inFall[s] = true; // walls from the lip down, none above it: a way may still cross the white water there
+                    for (int s = s0 + 1; s < n && arc[s] - arc[s0] < pool * 3f; s++) hw[s] = Mathf.Max(hw[s], Mathf.Lerp(pool, hw[s], Mathf.SmoothStep(0, 1, (arc[s] - arc[s0]) / (pool * 3f))));
+                    report.Add("    the fall on " + id + ": " + comes.ToString("0.0") + " m at once at " + (-pts[s0].x).ToString("0") + " E, " + (-pts[s0].y).ToString("0") + " N, its pool " + (pool * 2).ToString("0") + " m across, between walls for " + (arc[s1] - arc[s0]).ToString("0") + " m");
+                }
                 for (int s = 1; s < n; s++)
                 {
                     if (!InSquare(pts[s])) continue;
@@ -518,6 +539,7 @@ namespace AscendantDao.EditorTools
                 {
                     int a0 = Mathf.Max(0, s - 1), a1 = Mathf.Min(n - 1, s + 1);
                     fallRate[s] = Mathf.Abs(level[a0] - level[a1]) / Mathf.Max(1f, Vector2.Distance(pts[a0], pts[a1]));
+                    if (lipAt[s] || s > 0 && lipAt[s - 1]) fallRate[s] = 0f; // a named fall's lip: the bank is not raised for it, the walls hold it
                 }
                 // How the course turns (radians a metre, + to the left), smoothed: beaches lie inside the bends.
                 var curv = new float[n];
@@ -563,7 +585,7 @@ namespace AscendantDao.EditorTools
                             float cross = ab.x * (q - a).y - ab.y * (q - a).x;
                             near[k] = new RiverHit
                             {
-                                d = d, lat = cross >= 0 ? d : -d, hw = hwt, wl = Mathf.Lerp(level[s], level[s + 1], t),
+                                d = d, lat = cross >= 0 ? d : -d, hw = hwt, wl = lipAt[s] ? (t < 0.5f ? level[s] : level[s + 1]) : Mathf.Lerp(level[s], level[s + 1], t), fall = inFall[s] || inFall[s + 1],
                                 arc = Mathf.Lerp(arc[s], arc[s + 1], t), curv = Mathf.Lerp(curv[s], curv[s + 1], t),
                                 steep = Mathf.Max(fallRate[s], fallRate[s + 1])
                             };
@@ -584,13 +606,13 @@ namespace AscendantDao.EditorTools
                     float beachW = inner && hwt > 4f && h.steep < 0.01f ? 3f + 16f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.0015f, 0.008f, Mathf.Abs(h.curv))) : 0f;
                     // The bank widens with the height it climbs: about 1 in 3 out of a deep cut.
                     float bw = Mathf.Min(bank + 0.15f * hwt + 2.2f * Mathf.Max(0, ground - wl), bank + 40f);
-                    bool sheer = gorge && ground - wl > 7f; // a gorge's side, where the land stands high enough over the water to have one
-                    if (sheer) { beachW = Mathf.Min(beachW, 3f); bw = Mathf.Min(2.5f + lean * (ground - wl), bank + 40f); }
+                    bool sheer = gorge && ground - wl > 7f || h.fall && ground - wl > 3f; // a gorge's side, or a named fall's, where the land stands high enough over the water to have one
+                    if (sheer) { beachW = Mathf.Min(beachW, 3f); bw = Mathf.Min(2.5f + (gorge ? lean : 0.4f) * (ground - wl), bank + 40f); }
                     // Beside low ground the bank goes on until it has come down to it: it never ends in a step.
                     float damp = bw; bw = Mathf.Clamp(8f + (wl + 0.6f + 1.6f * h.steep - ground) / 0.16f, bw, bank + 40f);
                     float x = de - hwt;
                     if (x > beachW + bw) continue;
-                    if (gorge) gorgeAt[k] = sheer;
+                    if (gorge) gorgeAt[k] = sheer; else if (h.fall && sheer) { if (gorgeAt == null) gorgeAt = new bool[FW * FH]; gorgeAt[k] = true; }
                     float y;
                     if (x < 0)
                     {
@@ -728,7 +750,7 @@ namespace AscendantDao.EditorTools
             report.Add("Falls of more than 3 m in the square: " + falls);
         }
 
-        sealed class RiverHit { public float d, lat, hw, wl, arc, curv, steep; }
+        sealed class RiverHit { public float d, lat, hw, wl, arc, curv, steep; public bool fall; }
 
         static float[] Arc(List<Vector2> p)
         {
