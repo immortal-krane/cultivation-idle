@@ -99,7 +99,7 @@ export function SoulPage() {
         title="Soul Cultivation"
         fallbackArt={seaArt(s.soul.rank)}
         fallbackFocus={seaFocus(s.soul.rank)}
-        subtitle={`The third cultivation, beside qi and the body: ${SOUL_RANKS.length} soul realms, sat with in stillness for free or deeply with Soul Essence, each from Awakened Soul on ending in a trial of the self.`}
+        subtitle={`The third cultivation, beside qi and the body: ${SOUL_RANKS.length} soul realms. Sit Still for free, or Deep with Soul Essence. From Awakened Soul on, each realm ends in a trial of the self.`}
       />      <RoadLine outlook={soulOutlook(game)} />
       {!soulOpen(s) ? (
         <section className="panel col">

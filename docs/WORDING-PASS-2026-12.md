@@ -94,3 +94,16 @@ The most important changes, page by page. Before → after.
 - Settings: "Your cultivators belong to this email, not to this device." → "Your cultivators are kept
   with this email, on every device." Reminders: "What the game foresees is cleared while you play" →
   "Reminders are cleared while you play".
+
+## Page subtitles and the Guide
+
+- Fellow Daoists: "Other cultivators walking the same road: real players, by the names they chose.
+  Where you stand among them, and the friends who send you something now and then." → "Other players
+  on the same road, by the names they chose: where you stand among them, and the friends who send you
+  gifts."
+- Soul: "... soul realms, sat with in stillness for free or deeply with Soul Essence, each from
+  Awakened Soul on ending in a trial of the self." → "... soul realms. Sit Still for free, or Deep with
+  Soul Essence. From Awakened Soul on, each realm ends in a trial of the self."
+- Guide: cut "Every list here is read from the game itself."
+- Guide, Dao: "A Dao is a principle you come to understand rather than a skill you practise." → "A Dao
+  is a principle of heaven and earth, and you come to understand it slowly."

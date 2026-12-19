@@ -27,7 +27,7 @@ export function DaoistsPage() {
       <PageHeader
         icon={<PageGlyph name="daoists" size={32} />}
         title="Fellow Daoists"
-        subtitle="Other cultivators walking the same road: real players, by the names they chose. Where you stand among them, and the friends who send you something now and then."
+        subtitle="Other players on the same road, by the names they chose: where you stand among them, and the friends who send you gifts."
       />
       <div className="tabs" role="tablist" aria-label="Fellow Daoists sections">
         {TABS.map(([id, label]) => (
