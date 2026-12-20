@@ -366,6 +366,8 @@ namespace AscendantDao.EditorTools
         static KitPick Fit(Foot f, bool stall, string[] pools, List<KitStreet.Variant> vars, int wealth, int storeys, float least = 0.8f, float most = 1.25f)
         {
             float W, D; var bestN = Front(f, out W, out D);
+            // A styled town (FoothillsSettle.cs TownFeet): about three plots in five take one of the town's own houses, the heavier ones toward its middle.
+            bool styled = townStyle.ContainsKey(f), ownHere = styled && Hash01(f.c, 71) < 0.62f; float far = OutOfTown(f);
 
             KitStreet.Variant best = null; float bestScore = float.MaxValue, bsx = 1, bsz = 1;
             for (int pi = 0; pi < pools.Length; pi++)
@@ -378,6 +380,10 @@ namespace AscendantDao.EditorTools
                     float score = Mathf.Abs(Mathf.Log(sx)) + Mathf.Abs(Mathf.Log(sz)) + pi * 0.3f;
                     if (!stall) score += 2f * Mathf.Max(0f, 0.9f - Mathf.Min(sx, sz)); // a squeezed house has squeezed rooms
                     if (!stall) score += Mathf.Abs(v.wealth - wealth) * 0.12f + (v.storeys != storeys ? 0.15f : 0f);
+                    bool own = v.name.StartsWith("wt"); // a water town's own (watertown.py): only where a plan asks for them
+                    if (own && !styled) continue;
+                    if (own && ownHere) score -= 0.45f * (v.name == "wtBoardHouse" || v.name == "wtShopLow" ? (far < 0.35f ? 0.6f : 1f) : far > 0.8f ? 0.6f : 1f);
+                    else if (own) score += 1f;
                     // A little variety between neighbours of the same size.
                     float jitter = Mathf.Abs(Mathf.Sin(f.c.x * 12.9898f + f.c.y * 78.233f + NameSeed(v.name)));
                     score += jitter * (stall ? 0.8f : 0.08f); // stalls of a size are all alike, so pick among them freely

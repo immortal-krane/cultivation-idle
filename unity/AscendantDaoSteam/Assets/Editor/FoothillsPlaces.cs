@@ -118,7 +118,7 @@ namespace AscendantDao.EditorTools
         static void Places()
         {
             places.Clear(); slabs.Clear(); placeWays.Clear(); walkedWays.Clear(); stillLevel = float.NaN; var rnd = new System.Random(9341); report.Add("The lone places:");
-            if (land.id != "azureFoothills") { PlannedPlaces(rnd); Banks(); ClearDecks(); File.WriteAllLines(OutFile("place-ways.txt"), placeWays); return; }
+            if (land.id != "azureFoothills") { PlannedPlaces(rnd); TownLanding(); Banks(); ClearDecks(); File.WriteAllLines(OutFile("place-ways.txt"), placeWays); return; }
 
             CloudSteps();
             CliffStair();
@@ -496,6 +496,19 @@ namespace AscendantDao.EditorTools
                     var e = p + q.into * (t + Rand(rnd, 0.2f, 1.3f)); if (boatAt.Exists(b => Vector2.Distance(b.Key, e) < 3.5f)) continue;
                     AddPlant("nature/reedClump", e, Rand(rnd, 1.1f, 1.7f), rnd); reeds++;
                 }
+            if (land.id != "azureFoothills")
+            {
+                // A town's landing: flat stones at the water's edge to wash on, a lamp at the other side of the planks, jars by them.
+                int stones = 0;
+                for (int k = 0; k < 5; k++)
+                {
+                    var w = q.shore - side * (4.2f + k * 1.3f) + back * 3f; float t = 0; while (t < 10f && float.IsNaN(waterAt[Cell(w.x + q.into.x * t, w.y + q.into.y * t)])) t += 0.3f; if (t >= 10f) continue;
+                    AddPlant("nature/mossyBoulder", w + q.into * (t - 0.2f), Rand(rnd, 0.45f, 0.7f), rnd); stones++;
+                }
+                if (stones > 0) has.Add(stones + " washing stones");
+                if (first("postLanternCream", ArmYaw(-side), new[] { q.shore + back * 1.2f + side * 2.2f, q.shore + back * 1.2f - side * 2.2f, q.shore + back * 3f + side * 4f }) != Vector2.zero) has.Add("a second lantern");
+                if (first("goodsJars", Rand(rnd, 0, 360), new[] { q.shore + back * 5f + side * 1.2f, q.shore + back * 6.4f - side * 1.4f }) != Vector2.zero) has.Add("jars");
+            }
             report.Add("  the landing by the east gate: " + (has.Count > 0 ? string.Join(", ", has.ToArray()) + ", " : "") + reeds + " reeds at its edge");
         }
 

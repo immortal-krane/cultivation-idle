@@ -1,0 +1,38 @@
+"""A water town's own houses and shops (Willowmere's, first): the city kits' frame, bays, doors and rooms (kits.py residence and
+shop) in other walls, timbers and tiles, so a town of them is not one white house repeated. Weathered boards with cover strips,
+plaster or rammed earth over courses of river stone, a boarded storey over a plastered one, brown, charcoal and green tile, thatch.
+
+Every colour here is one the shared sheet already has (build.py keeps the sheet as it was laid out), and every size is that of a
+house the towns already place, so Unity can stand one on any plot the kits fit (FoothillsKits.cs Fit, by a town's "style").
+HOUSES: name, kit, w, d, storeys, wealth, roof, its own (the style, a stair's side and start), and the rooms one of them takes.
+"""
+BROWN, CHARCOAL, GREEN, WET, DARK = '#5a4c41', '#45484a', '#3d6352', '#4a4136', '#3d434b'
+
+
+def _s(stair=None, porch=False, **style):
+    out = {'style': style}
+    if stair:
+        out.update(stair=stair[0], stairFrom=stair[1])
+    if porch:
+        out['porch'] = True
+    return out
+
+
+HOUSES = [
+    # long and low, all boards on a stone footing: boatmen, netmakers
+    ('wtBoardHouse', 'res', 12.0, 6.5, 1, 1, 'gable', _s(wall='board', dado=0.84, tile=BROWN), [{'household': 'weaver'}, {'household': 'family'}]),
+    # deep, plaster over stone under a charcoal hip, its timbers dark with damp
+    ('wtStoneHouse', 'res', 8.4, 9.0, 1, 1, 'hip', _s(dado=0.84, tile=CHARCOAL, frame=WET), [{'household': 'scholar'}, {'household': 'weaver'}]),
+    # narrow and tall: a boarded loft and balcony over a plastered room
+    ('wtLoftHouse', 'res', 6.5, 8.2, 2, 1, 'gable', _s(stair=(1, 0.9), upper='board', dado=0.84, tile=BROWN, balcony=True), [{'household': 'family'}, {'household': 'weaver'}]),
+    # boards below, plaster above, for a family that has done well off the river
+    ('wtTallHouse', 'res', 8.2, 9.0, 2, 1, 'gable', _s(stair=(-1, 0.95), wall='board', upper='plaster', dado=0.84, tile=CHARCOAL, frame=WET, balcony=True), [{'household': 'scholar'}, {'household': 'family'}]),
+    # a merchant's hall: lacquer and green glaze over a stone footing
+    ('wtMerchantHall', 'res', 16.0, 8.0, 1, 2, 'hip', _s(dado=0.8, tile=GREEN), [{'household': 'scholar'}, {'household': 'hall'}]),
+    # the edge of town: rammed earth or boards, a deep porch (the farmhouses' size, FoothillsVillages.cs RuralSize)
+    ('wtEarthCottage', 'res', 9.4, 5.8, 1, 0, 'gable', _s(porch=True, wall='earth', dado=0.84, tile=DARK), [{'household': 'farmer'}, {'household': 'weaver'}]),
+    ('wtReedCottage', 'res', 9.4, 5.8, 1, 0, 'hip', _s(porch=True, wall='board', thatch=True), [{'household': 'farmer'}, {'household': 'family'}]),
+    # shops: a boarded one, and one with a boarded storey over the counter
+    ('wtShopLow', 'shop', 6.0, 11.0, 1, 1, None, _s(wall='board', dado=0.84, tile=BROWN), [{'trade': 'mixed'}, {'trade': 'pottery'}, {'trade': 'herbs'}]),
+    ('wtShopTall', 'shop', 6.5, 12.0, 2, 1, None, _s(stair=(1, 6.1), upper='board', dado=0.84, tile=CHARCOAL, frame=WET), [{'trade': 'cloth'}, {'trade': 'herbs'}, {'trade': 'mixed'}]),
+]

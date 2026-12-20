@@ -290,6 +290,76 @@ def _thatched_lod2(name, w, d, top_z, look):
     return m
 
 
+# -- a town's own styles (watertown.py): other walls, timbers and tiles on the same frame ---------------------
+
+BOARD, FOOTING = '#6e5236', '#8a857a'  # weathered boards, and the river stone a damp town stands its walls on
+WALLS = {'plaster': lambda: P.flat(P.PLASTER), 'earth': lambda: P.flat(EARTH, bands=True), 'board': lambda: P.timber(BOARD)['Z']}
+
+
+def _styled(look, style):
+    """A style's own walls, frame, tile and thatch on a look; `upper` is the wall of the storeys above the first."""
+    if style.get('tile'):
+        look.tile = style['tile']
+    if style.get('frame'):
+        look.frame = P.timber(style['frame'])
+    if style.get('wall'):
+        look.wall = WALLS[style['wall']]()
+    look.upper = WALLS[style['upper']]() if style.get('upper') else look.wall
+    look.straw = OLD_THATCH
+    return look
+
+
+def _dado(m, look, x0, x1, y0, y1, z0, h, gaps, lod, sides='FBLR'):
+    """Courses of river stone round the foot of the walls, between the posts' lines, with a timber cap; `gaps`: (from, to) along the front left for doors."""
+    st = P.stone(0.6, 0.3, hexcol=FOOTING)
+    runs, a = [], x0
+    for lo, hi in sorted(gaps):
+        if lo - a > 0.1:
+            runs.append((a, lo))
+        a = max(a, hi)
+    if x1 - a > 0.1:
+        runs.append((a, x1))
+    if 'F' in sides:
+        for a, b in runs:
+            m.box((a, y0 - 0.03, z0), (b, y0 + 0.08, z0 + h), st, skip=('bottom',))
+            if lod == 0:
+                m.box((a, y0 - 0.06, z0 + h), (b, y0 + 0.08, z0 + h + 0.07), look.frame['X'])
+    if 'B' in sides:
+        m.box((x0, y1 - 0.08, z0), (x1, y1 + 0.03, z0 + h), st, skip=('bottom',))
+    for s, x in (('L', x0), ('R', x1)):
+        if s in sides:
+            m.box((x - (0.03 if s == 'L' else 0.08), y0, z0), (x + (0.08 if s == 'L' else 0.03), y1, z0 + h), st, skip=('bottom',))
+
+
+def _battens(m, look, x0, x1, y0, y1, za, zb, gaps=(), sides='FBLR', step=0.46):
+    """Cover strips up a boarded wall between za and zb, one every `step`; `gaps` along the front are left clear."""
+    wood = look.frame['Z']
+    def at(a, b):
+        n = max(1, round((b - a) / step))
+        return [a + (b - a) * (i + 0.5) / n for i in range(n)]
+    for x in at(x0 + 0.2, x1 - 0.2):
+        if 'F' in sides and not any(lo - 0.05 < x < hi + 0.05 for lo, hi in gaps):
+            m.box((x - 0.03, y0 + 0.02, za), (x + 0.03, y0 + 0.07, zb), wood)
+        if 'B' in sides:
+            m.box((x - 0.03, y1 - 0.07, za), (x + 0.03, y1 - 0.02, zb), wood)
+    for y in at(y0 + 0.2, y1 - 0.2):
+        if 'L' in sides:
+            m.box((x0 + 0.02, y - 0.03, za), (x0 + 0.07, y + 0.03, zb), wood)
+        if 'R' in sides:
+            m.box((x1 - 0.07, y - 0.03, za), (x1 - 0.02, y + 0.03, zb), wood)
+
+
+def _clad(m, look, style, s, x0, x1, y0, y1, z0, z1, gaps, lod, sides='FBLR'):
+    """What a style puts on one storey's walls: the stone footing on the first, cover strips on boards (below the sills and above the heads, where no window is)."""
+    if s == 0 and style.get('dado'):
+        _dado(m, look, x0, x1, y0, y1, z0, style['dado'], gaps, lod, sides)
+    if lod == 0 and (style.get('wall') if s == 0 else style.get('upper') or style.get('wall')) == 'board':
+        low = z0 + (style.get('dado', 0) + 0.07 if s == 0 else 0.14)
+        if z0 + 0.84 - low > 0.2:
+            _battens(m, look, x0, x1, y0, y1, low, z0 + 0.86, gaps if s == 0 else (), sides)
+        _battens(m, look, x0, x1, y0, y1, z0 + 2.3, z1 - 0.22, (), sides)
+
+
 # -- the residential kit ----------------------------------------------------------------------------
 
 def residence(spec, lod=0):
@@ -304,10 +374,14 @@ def residence(spec, lod=0):
     top_z = ph + storeys * STOREY
     thatch = wealth == 0 and spec.get('roof') != 'gable' and rnd.random() < 0.7
     thatch, walls = spec.get('thatch', thatch), spec.get('walls')  # the country houses (country.py) name their own
+    style = spec.get('style') or {}  # a town's own (watertown.py)
+    if style:
+        thatch = bool(style.get('thatch'))
+        _styled(look, style)
     if walls:
         look.tile, look.straw = DARK_TILE, OLD_THATCH
         look.wall = {'stone': P.stone(0.6, 0.3, hexcol='#8a857a'), 'log': P.timber(LOG)['X'], 'plaster': P.flat(P.PLASTER)}.get(walls, look.wall)
-    if lod == 2 and thatch and walls:
+    if lod == 2 and thatch and (walls or style):
         return _thatched_lod2(name, w, d, top_z, look)
     if lod == 2:
         return _box_lod2(name, w, d, top_z, ph, 0.5 * (d / 2 + 0.8) + 0.25, look)
@@ -329,8 +403,10 @@ def residence(spec, lod=0):
     win = (1.5, 1.4) if wealth == 2 else (1.2, 1.25)
     for s in range(storeys):
         z0, z1 = ph + s * STOREY, ph + (s + 1) * STOREY
-        P.shell(m, x0, x1, y0, y1, z0, z1, look.wall, look.frame, post=0.12 + 0.03 * wealth, round_posts=wealth > 0,
+        P.shell(m, x0, x1, y0, y1, z0, z1, getattr(look, 'upper', look.wall) if s else look.wall, look.frame, post=0.12 + 0.03 * wealth, round_posts=wealth > 0,
                 beam=0.22, posts_x=posts_x, posts_y=posts_y, sill=lod == 0, doorway=(door_x, door_w, door_h) if is_open and s == 0 else None)
+        if style:
+            _clad(m, look, style, s, x0, x1, y0, y1, z0, z1, [(door_x - door_w / 2 - 0.2, door_x + door_w / 2 + 0.2)], lod)
         if s == 0 and wealth > 0 and lod == 0:
             _feet(m, look, [x0, x1] + posts_x, [y0, y1], z0)
         if s > 0:
@@ -352,7 +428,7 @@ def residence(spec, lod=0):
             elif wealth > 0 or rnd.random() < 0.6:
                 window(m, look, lod, (cx, y0 - 0.02, z0 + 1.55), min(win[0] * (1.2 if s else 1), bx - 0.8), win[1] * (1.12 if s else 1))
         # A balcony along the upper front for the better-off.
-        if s > 0 and wealth > 0 and rnd.random() < (0.5 + 0.3 * wealth) and lod == 0:
+        if s > 0 and wealth > 0 and (rnd.random() < (0.5 + 0.3 * wealth) or style.get('balcony')) and lod == 0:
             m.box((x0 + 0.1, y0 - 0.9, z0 - 0.1), (x1 - 0.1, y0, z0 + 0.04), look.wood['Y'])
             P.railing(m, (x0 + 0.15, y0 - 0.85), (x1 - 0.15, y0 - 0.85), z0 + 0.04, look.frame, height=0.85, posts=nx)
             for x in [x0 + 0.15, x1 - 0.15] + posts_x:
@@ -381,7 +457,7 @@ def residence(spec, lod=0):
         _logs(m, x0, x1, y0, y1, ph, top_z, holes)
     if spec.get('porch'):
         _porch(m, look, w, d, top_z, posts_x, lod)
-    roof_top = _roof(m, look, w, d, top_z, kind, 0 if thatch and walls and lod == 0 else roof_lod, thatch=thatch, eave_reach=PORCH if spec.get('porch') else None)
+    roof_top = _roof(m, look, w, d, top_z, kind, 0 if thatch and (walls or style) and lod == 0 else roof_lod, thatch=thatch, eave_reach=PORCH if spec.get('porch') else None)
     sockets['roofTop'] = round(roof_top, 3)
     if is_open:
         sockets['windows'] = m.windows
@@ -454,6 +530,9 @@ def shop(spec, lod=0):
     rnd = random.Random(spec['seed'])
     w, d, storeys, wealth = spec['w'], spec['d'], spec['storeys'], spec['wealth']
     look = Look(wealth, rnd).for_review(spec)
+    style = spec.get('style') or {}  # a town's own (watertown.py)
+    if style:
+        _styled(look, style)
     roof_lod = max(lod, 1)  # plain slopes: the near model's roof wears the tile texture
     name = spec['name'] + ('' if lod == 0 else f'_LOD{lod}')
     ph = PLINTH[wealth] * 0.7
@@ -480,6 +559,8 @@ def shop(spec, lod=0):
     z1 = ph + STOREY
     P.shell(m, x0, x1, y0, y1, ph, z1, look.wall, look.frame, open_sides='F', post=0.14 + 0.02 * wealth,
             round_posts=wealth > 0, posts_y=posts_y, sill=lod == 0)
+    if style:
+        _clad(m, look, style, 0, x0, x1, y0, y1, ph, z1, [], lod, sides='BLR')
     # The sides at a row's end: a rail at sill and head height, and a window in some back bays, so no side is blank.
     lit = {(sx, j): rnd.random() < 0.6 for sx in (-1, 1) for j in range(1, ny)}  # drawn for every level of detail: the way in must not change sides far off
     if lod == 0:
@@ -527,8 +608,10 @@ def shop(spec, lod=0):
     if storeys > 1:
         z0, z2 = z1, ph + 2 * STOREY
         slab(m, (x0 - 0.08, y0 - 0.08, z0 - 0.18), (x1 + 0.08, y1 + 0.08, z0 + 0.02), look.frame['X'], well)
-        P.shell(m, x0, x1, y0, y1, z0, z2, look.wall, look.frame, post=0.14 + 0.02 * wealth, round_posts=wealth > 0,
+        P.shell(m, x0, x1, y0, y1, z0, z2, getattr(look, 'upper', look.wall), look.frame, post=0.14 + 0.02 * wealth, round_posts=wealth > 0,
                 posts_y=posts_y, sill=lod == 0)
+        if style:
+            _clad(m, look, style, 1, x0, x1, y0, y1, z0, z2, [], lod, sides='BLR')
         window(m, look, lod, (0, y0 - 0.02, z0 + 1.5), min(w - 1.2, 2.8), 1.5)
         side_balcony = wealth > 0 and rnd.random() < 0.35 and lod == 0
         for sx in (-1, 1):

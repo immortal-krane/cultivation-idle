@@ -59,6 +59,67 @@ namespace AscendantDao.EditorTools
             }
         }
 
+        /// <summary>
+        /// A town's own landing by its bridge (the plan's "landing": {"near": [E, N], "name": ...}): on the town's side of the water, in sight of the
+        /// bridge nearest that point, where the bank is low and a street is at its back; planks, a boat tied up, and (QuayDress, QuayFolk) racks, baskets,
+        /// barrels, a lantern, reeds, washing stones and the people who work there. Laid after the planned places, so none of them moves for it.
+        /// </summary>
+        static void TownLanding()
+        {
+            quays.Clear();
+            var j = land.plan["landing"]; if (j == null) return;
+            string name = j["name"] != null ? j["name"].AsString() : "the town landing"; var near = U(EN(j["near"]));
+            BridgeRec br = null; float bd = 160f; foreach (var b in bridgeLog) { float d = Vector2.Distance((b.a + b.b) * 0.5f, near); if (d < bd) { bd = d; br = b; } }
+            if (br == null) { report.Add("  " + name + ": no bridge within 160 m"); return; }
+            Vector2 home = (br.a - near).sqrMagnitude < (br.b - near).sqrMagnitude ? br.a : br.b, other = home == br.a ? br.b : br.a;
+            var across = (home - other).normalized; var along = new Vector2(-across.y, across.x); float best = float.MaxValue, far = 0, high = 0; var at = Vector2.zero; int tried = 0;
+            foreach (int s in new[] { 1, -1 })
+                for (float d = 14f; d <= 110f; d += 2f)
+                {
+                    // From inside the town out towards the water, to its first edge.
+                    var o0 = home + along * s * d + across * 40f; float t = 0; while (t < 90f && !Standing(o0.x - across.x * t, o0.y - across.y * t)) t++; if (t >= 90f || t < 7f) continue;
+                    var edge = o0 - across * t; var p = edge + across * 6f; tried++;
+                    if (WaterHere(p.x, p.y) || NearBridge(p, 12f) || roadAt[Cell(p.x, p.y)] > 0.1f || used[Cell(p.x, p.y)] != 0 || feet.Exists(f => InFoot(f, p, 7f))) continue;
+                    bool wet = true; for (float o = 1f; o <= 15f && wet; o += 2f) { var q = edge - across * o; if (!Standing(q.x, q.y) || NearBridge(q, 8f)) wet = false; }
+                    if (!wet) continue;
+                    float h = Hat(p.x, p.y) - waterAt[Cell(edge.x - across.x * 3f, edge.y - across.y * 3f)], sc = Mathf.Abs(h - 1.2f) * 5f + d * 0.12f;
+                    float street = 40f; for (float o = 2f; o < 40f && street == 40f; o += 2f) if (roadAt[Cell(p.x + across.x * o, p.y + across.y * o)] > 0.1f) street = o; sc += street * 0.5f;
+                    if (sc < best) { best = sc; at = p; far = d; high = h; }
+                }
+            int n = stages.Count;
+            if (best == float.MaxValue || !Jetty(at, -across) || stages.Count == n) { report.Add("  " + name + ": no bank for it within 110 m of the bridge (" + tried + " places tried)"); return; }
+            var st = stages[n]; var q0 = new GateQuay { into = -across, shore = new Vector2(st.x, st.z) + across * 5.5f, y = st.y }; quays.Add(q0);
+            int boats = 0;
+            for (int i = 0; i < 3 && boats < 3; i++)
+                foreach (int s in new[] { 1, -1 })
+                {
+                    var b = q0.shore - across * (8f - i * 1.5f) + along * s * (3.6f + i * 4.4f); bool afloat = boats < 3; for (int k = 0; k < 8 && afloat; k++) { var q = b + FwdOf(k * 45f) * 2.4f; afloat = Standing(q.x, q.y) && !NearBridge(q, 3f); }
+                    if (afloat) { boatAt.Add(new KeyValuePair<Vector2, float>(b, YawOfDir(across) + 6f * s + i * 9f)); boats++; }
+                }
+            Open(q0.shore + across * 6f, 8f, 0.4f);
+            {
+                // Stone steps down the bank beside the planks, to a slab at the water where the washing is done.
+                var s0 = q0.shore - along * 5.5f + across * 3f; float t = 0; while (t < 12f && !Standing(s0.x - across.x * t, s0.y - across.y * t)) t += 0.25f;
+                if (t < 12f)
+                {
+                    var e = s0 - across * t; float top = Hat(e.x + across.x * 1.2f, e.y + across.y * 1.2f), w = waterAt[Cell(e.x - across.x * 2f, e.y - across.y * 2f)];
+                    if (!float.IsNaN(w) && top - w > 0.4f && top - w < 3.5f)
+                    {
+                        var rot = Quaternion.LookRotation(new Vector3(-across.x, 0, -across.y), Vector3.up); int steps = Mathf.CeilToInt((top - w - 0.12f) / 0.22f);
+                        for (int i = 0; i <= steps; i++)
+                        {
+                            float y = Mathf.Max(w + 0.12f, top - i * 0.22f), run = i == steps ? 2.2f : 0.5f; var c = e + across * 1.0f - across * (i * 0.45f + run * 0.5f);
+                            beams.Add(new Beam { c = new Vector3(c.x, y - 0.9f, c.y), rot = rot, size = new Vector3(3.2f, 1.8f, run + 0.02f), mat = "stone", deck = true });
+                        }
+                        report.Add("  " + name + ": " + steps + " stone steps down to a slab at the water");
+                    }
+                }
+            }
+            Walked("out on " + name, q0.shore + across * 8f, q0.shore - across * 9f);
+            PathTo("townLanding", name, q0.shore + across * 9f, 200f, 2f);
+            report.Add("  " + name + ": " + (-q0.shore.x).ToString("0") + " E, " + (-q0.shore.y).ToString("0") + " N, " + far.ToString("0") + " m from the bridge, its bank " + high.ToString("0.0") + " m over the water, " + boats + " boats tied up");
+        }
+
         /// <summary>A place put down where the plan says and nowhere else: in a city's square, on a landing.</summary>
         static void Exactly(JsonValue j)
         {

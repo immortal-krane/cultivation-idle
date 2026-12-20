@@ -31,8 +31,21 @@ namespace AscendantDao.EditorTools
         {
             { "farmHouseA", new Vector3(8.4f, 5.6f, 1) }, { "farmHouseB", new Vector3(10.4f, 6f, 1) }, { "farmHouseC", new Vector3(12.4f, 6.4f, 1) }, { "farmHouseD", new Vector3(6.4f, 5f, 0) }, { "farmHouseE", new Vector3(9.4f, 5.8f, 1) },
             { "cabinA", new Vector3(8.4f, 5.6f, 1) }, { "cabinB", new Vector3(6.4f, 5f, 0) }, { "cabinC", new Vector3(10.4f, 6f, 1) },
-            { "minerA", new Vector3(8.4f, 5.6f, 0) }, { "minerB", new Vector3(6.4f, 5f, 0) }, { "minerC", new Vector3(10.4f, 6f, 1) }
+            { "minerA", new Vector3(8.4f, 5.6f, 0) }, { "minerB", new Vector3(6.4f, 5f, 0) }, { "minerC", new Vector3(10.4f, 6f, 1) },
+            { "wtEarthCottage", new Vector3(9.4f, 5.8f, 1) }, { "wtReedCottage", new Vector3(9.4f, 5.8f, 1) } // a water town's cottages (watertown.py): farmHouseE's size
         };
+
+        /// <summary>The houses of a town whose plan gives it a "style" (its own houses of the kits, watertown.py): the town's middle and its radius.</summary>
+        static readonly Dictionary<Foot, Vector3> townStyle = new Dictionary<Foot, Vector3>();
+        /// <summary>How far out of its town a styled house stands: 0 at the middle, 1 at the radius.</summary>
+        static float OutOfTown(Foot f) { Vector3 t; return townStyle.TryGetValue(f, out t) ? Vector2.Distance(f.c, new Vector2(t.x, t.y)) / Mathf.Max(1f, t.z) : 0f; }
+        /// <summary>A styled town's plain cottage becomes one of the town's own of the same size, more of them further out: the same plot, another house.</summary>
+        static string OfTown(Foot f, string model)
+        {
+            if (model != "farmHouseE" || !townStyle.ContainsKey(f)) return model;
+            float h = Hash01(f.c, 61), far = OutOfTown(f) > 0.6f ? 1f : 0f;
+            return h < 0.22f + 0.2f * far ? "wtReedCottage" : h < 0.62f + 0.2f * far ? "wtEarthCottage" : model;
+        }
         static bool Rural(string kitName) { return RuralSize.ContainsKey(kitName); }
         static float Porch(KitStreet.Variant v) { Vector3 s; return RuralSize.TryGetValue(v.name, out s) && s.z > 0 ? 1.35f : 0.45f; }
 
@@ -41,7 +54,7 @@ namespace AscendantDao.EditorTools
 
         static void ForgetVillages()
         {
-            villages.Clear(); steads.Clear(); plots.Clear(); boatAt.Clear(); fields.Clear(); rails.Clear(); terraces.Clear(); mineFoot = null;
+            villages.Clear(); steads.Clear(); plots.Clear(); townStyle.Clear(); boatAt.Clear(); fields.Clear(); rails.Clear(); terraces.Clear(); mineFoot = null;
             used = new byte[FW * FH]; soilAt = new float[FW * FH]; greenAt = new bool[FW * FH]; railAt = new bool[FW * FH]; Sands(); // LandCoast.cs
         }
 
@@ -171,7 +184,7 @@ namespace AscendantDao.EditorTools
                     case "riverside": poor = 0.55f; kinds = FarmHouses; break;
                     default: poor = 0.3f; kinds = new[] { "farmHouseE" }; break;
                 }
-                foreach (var f in v.homes) if (rnd.NextDouble() < poor) Rustic(f, Choose(rnd, kinds, f.w), rnd);
+                foreach (var f in v.homes) if (rnd.NextDouble() < poor) Rustic(f, OfTown(f, Choose(rnd, kinds, f.w)), rnd);
             }
             for (int i = countryFrom; i < feet.Count; i++)
             {
@@ -326,6 +339,49 @@ namespace AscendantDao.EditorTools
             foreach (var t in terraces) Trees(t.c, t.rx + 6f, t.rx + 34f, 22, new[] { "trees/roundLeaf", "trees/greenPine", "trees/twisted", "trees/bamboo" }, 5.5f, 8.5f, rnd);
             foreach (var b in boatAt) Stand("boat", b.Key, b.Value, waterAt[Cell(b.Key.x, b.Key.y)] - 0.18f);
             if (mineFoot != null) MineYard(rnd);
+            TownGreens();
+        }
+
+        /// <summary>
+        /// A styled town's open grass between its houses is worked ground, not lawn: vegetable plots on dug earth, drying racks, wood, water jars and
+        /// baskets, a well or two, willows, bamboo and flowers. Last of the dressing and with numbers of its own, so nothing else in the land moves for it;
+        /// only on ground that is clear of roads, water, yards, fields, buildings, the fronts of doors and what already stands there.
+        /// </summary>
+        static void TownGreens()
+        {
+            var towns = new List<Vector3>(); foreach (var t in townStyle.Values) if (!towns.Contains(t)) towns.Add(t);
+            foreach (var t in towns)
+            {
+                var rnd = new System.Random(4409); var c = new Vector2(t.x, t.y); float R = t.z; int beds = 0, trees = 0, things = 0, wells = 0; var wellAt = new List<Vector2>();
+                for (float x = -R; x <= R; x += 6f)
+                    for (float z = -R; z <= R; z += 6f)
+                    {
+                        var p = c + new Vector2(x + Rand(rnd, -2f, 2f), z + Rand(rnd, -2f, 2f)); float pick = (float)rnd.NextDouble(), yaw = Rand(rnd, 0, 360), tall = Rand(rnd, 0f, 1f);
+                        if ((p - c).magnitude > R || !Clear(p, 2.4f) || Blocked(p, 1.8f) || ByPlant(p, 2f) || Rise(p, 2.2f) > 0.5f) continue;
+                        bool before = false; Foot near = null; float nd = 14f;
+                        foreach (var f in feet)
+                        {
+                            if ((f.c - p).sqrMagnitude > 900f) continue;
+                            float W, D; var n = Front(f, out W, out D); var o = p - f.c; float fwd = Vector2.Dot(o, n) - D * 0.5f, lat = Mathf.Abs(Vector2.Dot(o, new Vector2(-n.y, n.x)));
+                            if (fwd > -0.5f && fwd < 5f && lat < W * 0.5f + 1.2f) { before = true; break; } // the way to a door stays open
+                            float d = FootDist(f, p); if (d < nd) { nd = d; near = f; }
+                        }
+                        if (before) continue;
+                        if (near != null) { float W, D; var n = Front(near, out W, out D); yaw = YawOfDir(n); } // squared to the nearest house
+                        if (pick < 0.3f && beds < 170)
+                        {
+                            var al = FwdOf(yaw); var q = p + new Vector2(-al.y, al.x) * 1.75f; bool two = Clear(q, 1.6f) && !Blocked(q, 1.2f) && !ByPlant(q, 1.4f);
+                            Stand("vegBed", p, yaw); if (two) Stand("vegBed", q, yaw); beds += two ? 2 : 1;
+                            for (int a = -4; a <= 4; a++) for (int b = -4; b <= 4; b++) { float m = new Vector2(a, b).magnitude; if (m < 4.2f) { int k = Cell(p.x + a, p.y + b); if (roadAt[k] < 0.2f && float.IsNaN(waterAt[k])) soilAt[k] = Mathf.Max(soilAt[k], 0.8f * (1f - Mathf.SmoothStep(0, 1, (m - 2.2f) / 2f))); } }
+                        }
+                        else if (pick < 0.4f && trees < 80) { if (nd > 3.5f) { Grow("trees/willow", p, 6f + tall * 2.6f, rnd); trees++; } }
+                        else if (pick < 0.47f && trees < 80) { Grow("trees/bamboo", p, 3.6f + tall * 1.6f, rnd); trees++; }
+                        else if (pick < 0.5f && wells < 3 && !wellAt.Exists(w => Vector2.Distance(w, p) < 60f) && (p - c).magnitude < R * 0.8f) { Stand("villageWell", p, yaw); wellAt.Add(p); wells++; }
+                        else if (pick < 0.7f && things < 190) { Stand(Pick(rnd, "herbRackOutdoor", "fishRack", "netRack", "woodPile", "waterVat", "goodsBaskets", "herbRackOutdoor", "firewood", "goodsJars", "chopBlock"), p, yaw); things++; }
+                        else if (pick < 0.86f) Grow(Pick(rnd, "nature/bushFlowers", "nature/flowersTall", "nature/flowers", "nature/bush"), p, 0.7f + tall * 0.5f, rnd);
+                    }
+                report.Add("  the town's open ground: " + beds + " vegetable beds, " + trees + " willows and bamboo, " + wells + " wells, " + things + " racks, jars, wood and baskets between the houses");
+            }
         }
 
         static void DressYard(Plot o, System.Random rnd)

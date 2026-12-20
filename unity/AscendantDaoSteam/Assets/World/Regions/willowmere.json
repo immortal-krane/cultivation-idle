@@ -1,6 +1,7 @@
 {
   "land": "willowmere",
   "wayside": true,
+  "landing": { "near": [-1846, -1400], "name": "the washing steps by the south bridge" },
   "town": { "name": "Willowmere", "at": [-1840, -1232], "reach": 230, "arrive": [-1846, -1176], "facing": 180 },
   "about": "Willowmere Plains (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a market town on an island between the Azure River and its own canals, villages on the river, the lake and the dykes, flooded rice on every side. Low country: nothing here stands much over ten metres above the lake. Read by Editor/LandBuild.cs. Positions are metres east and north of Cloudrest's plaza; heights in metres.",
   "edgeKeep": 96,
@@ -37,7 +38,7 @@
   "layout": {
     "kitDistrict": { "from": [-2010, -1400], "to": [-1670, -1050], "buildings": "everywhere", "why": "the island: strung lanterns, stalls and goods" },
     "towns": [
-      { "site": "willowmereTown", "count": 320, "streets": 0, "form": "canals", "lanes": [
+      { "site": "willowmereTown", "count": 320, "streets": 0, "form": "canals", "style": "waterTown", "lanes": [
         { "name": "Bridge Street", "trade": "mixed", "width": 7, "points": [[-1846, -1066], [-1838, -1140], [-1840, -1200], [-1845, -1300], [-1846, -1392]] },
         { "name": "North Quay", "trade": "shop", "width": 4.5, "points": [[-1674, -1184], [-1760, -1184], [-1840, -1186], [-1930, -1183], [-2006, -1185]] },
         { "name": "South Quay", "trade": "mixed", "width": 4.5, "points": [[-1676, -1219], [-1760, -1217], [-1840, -1220], [-1930, -1216], [-2004, -1219]] },

@@ -48,6 +48,7 @@ import willow  # noqa: E402
 import soul  # noqa: E402
 import frost  # noqa: E402
 import streetlife  # noqa: E402
+import watertown  # noqa: E402
 
 kits.PROPS.update(market.PROPS)
 
@@ -132,6 +133,8 @@ VARIANTS = [
     # what each other region has of its own: Willowmere (willow.py), the Valley of Wailing Souls (soul.py), Frostpeak (frost.py).
     # A region's module joins this list when the region is built: every colour here takes room on the one atlas.
     *[('land', n, w, d, 1, 0, x) for n, w, d, x in willow.BUILDINGS + soul.BUILDINGS + frost.BUILDINGS],
+    # a water town's own houses and shops (watertown.py): the kits' frame in other walls and tiles, in colours the sheet already has
+    *[(k, n, w, d, st, wl, dict(x, roof=r)) for n, k, w, d, st, wl, r, x, _ in watertown.HOUSES],
     # the buildings one can go into, their rooms and their doors (rooms.py): last, for they wear the others' materials
     *rooms.variants(),
     # what lies under the ground (caverns.py): a shell of rock each, with what is in it
@@ -141,6 +144,14 @@ VARIANTS = [
 ]
 country.YARD_COLS.update({row[0]: row[4] for row in streetlife.YARD})
 GUESTS = {row[0] for row in streetlife.YARD}  # they take no part in sharing out the sheet
+ONLY = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None  # a look at a few, in a folder of their own: --only wt --to <folder>
+if ONLY:
+    VARIANTS = [v for v in VARIANTS if any(v[1].startswith(o) for o in ONLY) and v[0] != 'room']  # a room wears materials the others make
+    with open(os.path.join(OUT, 'kit.json')) as f:
+        ON_SHEET = set(json.load(f)['materials'])
+    OUT = PREVIEW = sys.argv[sys.argv.index('--to') + 1]
+    os.makedirs(OUT, exist_ok=True)
+    GUESTS = set()
 if SET:
     import importlib
     own = importlib.import_module(SET)
@@ -267,6 +278,8 @@ for m in {m for _, spec, objs, _, _ in built if spec['name'] in GUESTS for o in 
         raise RuntimeError(f'the sheet has no square of the colour of {m.name}')
     stand_in[m] = min(same, key=lambda q: q.name)
     print('GUEST', m.name, 'wears', stand_in[m].name)
+if ONLY:
+    print('NOT ON THE SHEET:', sorted({m.name for m in slots} - ON_SHEET))
 t1 = time.perf_counter()
 SHEET = 'steamKit_' + SET if SET else 'steamKit'
 atlas_png = os.path.join(OUT, SHEET + '.png' if SET else 'steamKitAtlas.png')
@@ -468,10 +481,14 @@ if whole:
 nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
 # Two previews with the shared texture, to check the squares line up before Unity sees them.
 for nm in ('pondSmall_LOD0', 'stoneTable_LOD0', 'potBlue_LOD0', 'vegBed_LOD0', 'grassA_LOD0', 'treePit_LOD0', 'postLanternRed_LOD0', 'stoneLantern_LOD0', 'bannerBlue_LOD0', 'waterVat_LOD0', 'goodsCrates_LOD0', 'goodsBarrels_LOD0', 'resRichB_LOD0', 'shopRichA_LOD0', 'resPoorA_LOD0', 'drumTowerBase_LOD0', 'compoundGate_LOD0', 'compoundGateRich_LOD0', *[v[0] + '_LOD0' for v in market.STALLS], *[v[0] + '_LOD0' for v in market.MARKET_PROPS], 'shopCommonB_LOD0'):
-    if SET or '--no-preview' in sys.argv or '--rooms' in sys.argv:
+    if SET or ONLY or '--no-preview' in sys.argv or '--rooms' in sys.argv:
         break
     o = bpy.data.objects[nm]
     kit.preview(os.path.join(PREVIEW, nm + '.png'), o, az=-35, el=14, res=720)
+for kind, spec, objs, _, _ in built if ONLY else []:
+    if kind in ('res', 'shop') and not spec.get('open'):
+        for az in (-35, 145):
+            kit.preview(os.path.join(PREVIEW, f"{spec['name']}_{az}.png"), objs[0], az=az, el=12, res=640)
 if '--rooms' in sys.argv:  # the open buildings, and each storey of every room from above with the rest cut away
     import bmesh
     for kind, spec, objs, sockets, _ in built:

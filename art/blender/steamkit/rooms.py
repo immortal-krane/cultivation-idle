@@ -23,6 +23,7 @@ import kits
 import lodging
 import parts as P
 import sectrooms
+import watertown
 from furniture import (Room, altar, bed, books, cabinet, chest, desk, display, lamp, lamp_stand, loom, mat, pot, rack,
                        rug, screen, shift, stores, stove, table, tea_things, vat, wares, wood)
 
@@ -528,6 +529,8 @@ OPEN = [
     # the country's (country.py HOUSES), by what each village lives by
     *[(n, 'res', w, d, st, wl, roof, x, [{'household': h} for h in {'farmH': ('farmer', 'weaver'), 'cabin': ('hunter', 'family'), 'miner': ('miner', 'family')}[n[:5]]][:1 if w < 8 else 2])
       for n, w, d, st, wl, roof, x in country.HOUSES],
+    # a water town's own (watertown.py)
+    *[(n, k, w, d, st, wl, roof, x, inside_) for n, k, w, d, st, wl, roof, x, inside_ in watertown.HOUSES],
     ('shopPoorA', 'shop', 5.0, 10.0, 1, 0, None, {}, [{'trade': 'mixed'}, {'trade': 'pottery'}]),
     ('shopCommonA', 'shop', 6.0, 11.0, 1, 1, None, {}, [{'trade': 'cloth'}, {'trade': 'herbs'}, {'trade': 'mixed'}]),
     ('shopCommonC', 'shop', 4.9, 14.0, 2, 1, None, {'stair': 1, 'stairFrom': 7.6}, [{'trade': 'herbs'}, {'trade': 'mixed'}]),

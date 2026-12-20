@@ -442,7 +442,7 @@ namespace AscendantDao.EditorTools
                 {
                     var c = r.pts[i]; Vector2 p, q;
                     var dir = (r.pts[Mathf.Min(i + 1, r.pts.Count - 1)] - r.pts[Mathf.Max(i - 1, 0)]).normalized; var left = new Vector2(-dir.y, dir.x);
-                    if (InCity(c) && Beside(c, left, off, out p) && Beside(c, -left, off, out q)) { run.Add(new[] { p, q }); continue; }
+                    if ((InCity(c) || !hasCity && InKitArea(c)) && Beside(c, left, off, out p) && Beside(c, -left, off, out q)) { run.Add(new[] { p, q }); continue; }
                 }
                 if (run.Count > 0) runs.Add(run);
                 run = new List<Vector2[]>();
