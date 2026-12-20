@@ -2,9 +2,30 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
+## Willowmere (2026-12-20, session 13, run p3)
+- The town is still mostly one white house style, and from the air lawn dominates. More house styles are needed to reach standard (owner question: build more town kits in Blender?). Seen by Haiku and by me in the p2 pictures.
+- Almost no people are visible in the street pictures (one merchant). Folk check passes (85 PASS), so this is about where people stand in the streets, not about them missing.
+- No riverside dressing at the town bridge. No lane-lamp rule for an open town (the lamp rule is for a city's lanes).
+- The sunken ferry hull may sit a little high on the bank. Haiku unsure; I think it reads as a wreck drawn up on the shore; not measured.
+- Mill wheel: partly hidden from the north and south views (clear from the path view, back view and dawn). The mill is approached from its wheel side; owner has not said if that is right.
+- Hidden places beyond the five dressed, people's day and side stories in Willowmere were checked only by the automatic checks, not reworked.
+- No wayside picture in Willowmere (144 things counted by the build only). Nobody has played it by hand or heard any sound.
+- CLOSED for Willowmere: "no way home". Homes 660 with a door, 0 with no way home. None of the old "14 people with no way home" lived in Willowmere. Rebuild 1 briefly made 1 (an old woman on a new wayside bench), fixed in rebuild 2 (the builder now takes out a bench sitter with no door of their own; 27 taken out in Willowmere; at Azure's next rebuild it would take out 2 of its 3 such sitters).
+
+## Azure journey (2026-12-19, tenth session, runs k1 and k2)
+- The trail from Mountain village to its lookout stops 0.7 m / 2.1 m short at a kit bridge (COL_30) at 622 E 673 N (new in k2; ROADS 4 cut short, k1 had 2). Cause not found; only the cave bamboo changed between k1 and k2. Walk it in the game.
+- Lane l1 (198 E 10 N) runs beside a bare grass bank with nothing built on one side: a planning gap. Build along it or drop the lane.
+- The 84 wayside things on Azure's country roads are counted by the build report only; none is clearly visible in any picture. c7-road is a bad view point (a house wall); c2 shows fields, not road.
+- West fall (f1) seen only small.
+- sect-gate frame time rose about 0.8 ms (3.9 to 4.6 / 4.8), measured twice. The new fall-thread shader (`Water.shader` Veil) is the likely cause, not proven. Within budget.
+- Dark smudge on the lawn below the Hermit's cave: baked ground paint (`FoothillsBuilder.Paint`), left by decision.
+- h5-in (inside the cave view) still has a bamboo crown at the right edge.
+- Job 11 (island rise and fall) not started.
+
 ## Side stories (2026-12-19, seventh session)
 - Fixed in run s9 (session 9): Who Trims the Lamp (the Reed Shrine is found by standing within 4 m of its builder stand, `Folk.cs` Reach; story ends) and Where the Venom Goes (the Tuoba Ye fault was the check, which now comes at him from four then eight sides). Red Dust's crowd beat passes now.
 - Three town-crowd talk beats (First Bowl and What the Mill Grinds in Willowmere, Diver's Pearl in Thousand Isles) still cannot set up: even settled, nobody stands still within 60 m of where the beat is tried at 10:00. Likely the world (where those towns' crowds stand); next, print the crowd stages there.
+- Update 2026-12-20 (session 13), First Bowl cause found, and it is the check's fault, not the game's. In run p1 (`unity/out/storycheck/p1/willowmere`) at the talk press person 20 was 11.4 m off, 0.1 m below, drawn, at Work, free for a word, nobody beside the walker, hour 10.0. The story check's walker steers in a straight line and is stopped short of the person, so it presses talk 11.4 m away. The person is not quiet and has not walked off. Fix written in `StoryTour.cs`: if the walker ends more than 2.2 m from the person it is set down 1.4 m beside them and steps up again. FIXED and proven: firstBowl/told PASS in run p2 (words after 1.1 s) and again in run p3. Willowmere in p1 was 0 wrong of 8 with firstBowl/told LOOK; in p3 0 wrong of 8. The line above is kept as history; the Diver's Pearl and Mill beats passed in run m1.
 - The Seat in the Skull: its two seat beats wait on builder B. The fallenGod's head is a solid face (`fallen.py` `_face`), no hollow; a seat inside needs a remodelled head with an opening and an eye (kit rebuild + Fallen rebuild). Not started.
 - Count the Stones: the 13th stone now stands 13 m out from the Inward Circle, facing out (`FoothillsSites.Secrets`), and the story ends. It is still the old stump/crate prop (`secretHollow`), not a hollow stone: needs a Blender prop.
 - The rice bowl (riceMother) and venom bowl (coiledIdol) are not placed by eye (`Ahead`/`Side` in `Stories.cs` RiceBowl/VenomBowl); nobody has looked at them. The bell has not been heard.

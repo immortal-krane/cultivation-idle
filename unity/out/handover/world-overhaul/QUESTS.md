@@ -750,3 +750,5 @@ All rewards are what the engine already pays once. No story adds a save field.
 - Proof: two views pictures, at 20:00 and 7:00.
 
 
+
+Session 12: Azure stories 0 wrong of 6; Willowmere 0 wrong of 8, but firstBowl/told still LOOK (no words even after the check waits 4 s; millGrinds/told gets words after 1.1 s). Not traced.

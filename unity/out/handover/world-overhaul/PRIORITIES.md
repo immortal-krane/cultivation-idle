@@ -1,8 +1,14 @@
 # Priorities (the next jobs, in order)
 
+Updated 2026-12-20 (session 13). Job 22 (firstBowl): cause found, it is the story check's straight-line walker, stopped 11.4 m short of the person; fix in `StoryTour.cs`, proven: firstBowl/told PASS in run p2 (words after 1.1 s) and again in run p3. Job 20 (wayside picture) done: waystone clearly seen beside the sect road, hand cart seen only at the frame edge (c7b); no prop moved, no Azure rebuild. Job 21 (sect-gate frame rise) left as recorded, cause not traced, far inside budget. Next land is Willowmere (in progress this session). Nobody has played Azure by hand or heard any sound.
+
+Updated 2026-12-20 (session 13, end, `b57c5fae`): Willowmere is IN PROGRESS. Lone places are at standard by checks and pictures (Grandmother Willow, rain stele, Rice Mother, Silent Wheel mill, sunken ferry). The town improved (36 shop buildings, named lanes, 144 wayside things) but is NOT at standard. Left: more house styles (owner question), people visible in the streets, riverside dressing at the town bridge, a lamp rule for an open town, a wayside picture, hidden places and side stories reworked beyond the checks. Then the third land in this file's order. Job 22 (firstBowl) is closed: proven in p2 and p3.
+
 Updated 2026-12-19 (session 6). Take the first one not done (now: 12, the five items under it, in order; then 11, the island that rises and falls; 1 to 10 are done as far as code, checks and pictures go). Each names where its detail is.
 
 Updated 2026-12-19 (session 10, runs k1 and k2, `8b53aea8`): the Azure journey items are done or partly done. Job 11 (island rise and fall) is not started.
+
+Updated 2026-12-19 (session 12b, `295c7149`): job 19 (lookout trail) FIXED by the terraced side landing; road check passes both ways. Open: firstBowl distance/Quiet log, wayside prop check (c7, c9), sect-gate trace, job 11.
 
 | # | Job | State |
 | --- | --- | --- |
@@ -68,3 +74,5 @@ Earlier list (session 6):
 Session 6 finished: Twin Falls named and closed to ways (`e3b71565`), the riverside landing and the den's trodden ground and bones (`65e6ca63`). Both pushed.
 
 Waiting on the owner: see `OWNER-DECISIONS.md`.
+
+Session 12 (`f5e2c7ed`): stair side opened and lane lamps done. Next: fix the lookout trail's last 1.1 m at COL_3 (side landing edge), wayside views from road points, firstBowl words, sect-gate frame rise, job 11.

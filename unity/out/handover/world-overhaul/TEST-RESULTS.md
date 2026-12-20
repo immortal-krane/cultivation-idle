@@ -2,6 +2,29 @@
 
 Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
 
+## 2026-12-20 thirteenth session, Willowmere runs p2 and p3 (Claude Fable)
+Commit `b57c5fae`, pushed, not deployed; save version 168, shape unchanged. Run p1 was a scripts-only pack (87 s). Two Willowmere rebuilds; p3 is the final run.
+- Run p2 (after rebuild 1): same borders and story results as p3 (firstBowl/told PASS, words after 1.1 s). Its folk, hunts, den and caves checks were stopped unfinished by the main session, so they are not results.
+- Run p3 build (land build 8.6 min): borders 386 edges, 0 over 2 cm, worst 1.0 cm; village 287 people, 1 walks into something (was 3 before the session); ways: 6 touch one (was 8); lone places 130 walked, 0 cut short; roads 138, 0 cut short; camera 0.0% blocked; pack Succeeded 1487 s, 0 errors.
+- Run p3 game (packaged game, fresh account): kept places 0 wrong of 65; border and town walks clear both ways; stories willowmere 0 wrong of 8, azureFoothills 0 wrong of 6, firstBowl/told PASS again; folk 85 PASS 0 FAIL; hunts 24 PASS 0 FAIL 0 LOOK; den 9 PASS 0 FAIL 1 LOOK (the usual fight-loot look); caves 26 PASS 0 FAIL.
+- Views p3 (frame time): Azure air-valley 3.6 ms, air-evening 3.3, sect-gate 4.1 (median; left as recorded), fly-peaks 3.3, no worse than before. Willowmere w-mill-back 3.8 ms, w-ferry-near 3.0 ms.
+- Pictures, seen by Haiku and by me: p2 sheets `unity/out/overhaul/p2/sheets/places.jpg`, `streets.jpg`, `town.jpg`; p3 sheet `unity/out/overhaul/p3/sheets/mill-ferry.jpg` (7 views). Detail in `regions/02-willowmere.md`. Town and street pictures were not retaken in p3 (nothing there changed between the rebuilds). No wayside picture in Willowmere.
+- Not played by hand, not heard.
+
+## 2026-12-20 thirteenth session (Claude Fable)
+Run p1: Willowmere story check (`unity/out/storycheck/p1/willowmere`), pack 87 s, 0 errors.
+- Stories: willowmere 0 wrong of 8; firstBowl/told still LOOK. At the talk press the walker was 11.4 m from person 20 (0.1 m below, drawn, at Work, free for a word, beside -1, hour 10.0): the check's straight-line walker stops short. Check's fault, not the game's. Fix in `StoryTour.cs` (set the walker 1.4 m beside the person if more than 2.2 m off); Proven: firstBowl/told PASS in run p2 (words after 1.1 s) and again in run p3.
+- Wayside views (`journey-n4.txt`; pictures `unity/out/overhaul/p1/journey/`, sheet `unity/out/overhaul/p1/sheets/wayside.jpg`): seen by me, not by Haiku. c9 and c9b show the waystone beside the sect road; c7b shows the cart with baskets at the bottom edge; c7 has the cart mostly behind the cultivator. Props read in the editor stand where recorded (hand cart 173.4 E 396.2 N, waystone 380.9 E 526.5 N). The old c7/c9 failed because the eye view sits about 5 m up and looked level.
+- Sect-gate frame time about 0.8 ms rise (4.6 to 4.8 ms): left as recorded, not traced.
+- Not heard, not played by hand.
+
+## 2026-12-19 twelfth session, part b (Claude Sonnet)
+Commit `295c7149` (pushed). Rebuild n3: 0 errors, dry run 0 lines differ.
+- Roads: 144 walked, 2 cut short (both old Jade Mirror Lake path). Lookout trail passes both ways.
+- Stories: azure 0 wrong of 6; willowmere 0 wrong of 8; firstBowl/told no words (near "", says False).
+- Views: sect-gate 4.6 ms (n2 4.7, n1 4.8). Wayside c7/c9: prop not shown (Haiku no, no; me trees, bamboo). Stair t1/t2: Haiku unsure/no; me saw stair and rail, gap unclear.
+- Lanes l1, l4 lamps seen (n1); l2 not proven. Not heard, not played.
+
 ## 2026-12-19 eleventh overhaul session: Azure and story leftovers (Claude Opus)
 Commit `4788d05a` (pushed). Save 168. No land rebuilt. Runs m1 and m2.
 
@@ -286,3 +309,5 @@ The den check's first run: "Greymane walks home: ... 4 m on its feet in 25 s ...
 - Camera check: blocked 0.2%.
 - Pictures: 22 views, six sheets in `out/overhaul/j2/sheets`; who saw what in `JOURNEY-AUDIT.md` Part 5.
 - Not heard, not played by hand.
+
+Session 12 (n2): roads 144 walked, 3 cut short (lookout trail there, 1.1 m short at COL_3; Jade Mirror Lake there and back). Stories azure 0 wrong of 6, willowmere 0 wrong of 8 (firstBowl/told LOOK). Views: air-valley 3.9 ms, air-evening 3.6, sect-gate 4.7 (99% 5.9). Dry runs 0 lines differ from m1; borders worst 1.0 cm; player build 0 errors. Pictures seen by me only; nobody has played or heard it.

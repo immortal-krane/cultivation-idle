@@ -1,5 +1,63 @@
 # Session handover
 
+## Session 13 (2026-12-20, Claude Fable): Azure closed, Willowmere lone places done, town improved but not at standard (FINISHED)
+**Commit `b57c5fae`, pushed to origin main, not deployed. Save version 168, shape unchanged.**
+- Unity after a reboot: start it with `-executeMethod AscendantDao.EditorTools.ConnectClaude.Run` (6000.6.7f1). Without that method the tool bridge does not come back. Started this way the live log is `AscendantDaoSteam/Logs/Editor.log`.
+
+**Done**
+- Azure: firstBowl cause was the story check's straight-line walker (stopped 11.4 m short of the person); the game was not at fault. Fix in `StoryTour.cs` (walks round and closes in again). Proven: firstBowl/told PASS in run p2 (words after 1.1 s) and again in p3. Wayside cart (173.4 E, 396.2 N) and waystone (380.9 E, 526.5 N) stand where recorded; pictures seen by me only (`out/overhaul/p1/sheets/wayside.jpg`): waystone clear in c9 and c9b, cart at the bottom edge of c7b, c7 mostly hidden. Views file `batch/views/journey-n4.txt`. Sect-gate frame time left as recorded (p3 median 4.1 ms).
+- Willowmere (two rebuilds, final run p3): town trades relabelled after plots are laid (36 shop buildings, no plot moved); lone places dressed with paths (Grandmother Willow, rain stele, Rice Mother, Silent Wheel mill with a 76 m path, sunken ferry with a 610 m path); 144 wayside things via plan flag "wayside"; the builder now takes out a bench sitter with no door (27 in Willowmere; would take out 2 of Azure's 3 at its next rebuild).
+- Side effects of the rebuild: fenced yards 219 -> 172; 2 seats, the Flooded Paddies hunt (about 40 m), about 8 gather spots and 1 meeting moved; a 7th rain shelter.
+
+**How checks ended (p3)**: build: borders worst 1.0 cm, village 1 walks into something (was 3), ways 6 touch one (was 8), lone places 130 walked 0 cut short, roads 138 0 cut short, camera 0.0% blocked, pack Succeeded 1487 s, 0 errors. Game: kept places 0 wrong of 65; stories willowmere 0/8, azureFoothills 0/6; folk 85 PASS; hunts 24 PASS; den 9 PASS 1 LOOK (usual fight-loot); caves 26 PASS; views no worse (Azure sect-gate 4.1 ms; w-mill-back 3.8, w-ferry-near 3.0). Run p2's folk/hunts/den/caves were stopped unfinished by the main session. Detail: `TEST-RESULTS.md`, `regions/02-willowmere.md`.
+
+**Seen**: p2 sheets (Haiku and me): lone places good; streets paved with lantern strings, but still mostly one white house style, lawn dominates from the air, almost no people in the street pictures. p3 mill/ferry sheet (Haiku and me): wheel clear from path, back and dawn views, partly hidden north and south; ferry wreck reads, Haiku unsure the hull is not a little high (I think it reads right; not measured). Town pictures not retaken in p3; no wayside picture in Willowmere. Nobody played it by hand or heard any sound.
+
+**Not done**: Willowmere town is NOT at standard (more house styles, people in streets, riverside dressing at the town bridge, a lamp rule for an open town); hidden places beyond the five, people's day and side stories only automatic-checked.
+
+**Mistakes this session** (logged in `Reference/Mistakes.md`): edited a script while Unity was opening (Safe Mode); wrote prop counts from memory; edited a builder script while Unity packed.
+
+**Next**: Willowmere town (styles, people in streets, bridge riverside), then the third land in `PRIORITIES.md`.
+
+**Owner questions** (`OWNER-DECISIONS.md` 19 to 21): (a) mill approached from its wheel side, right or move the wheel to the front? (b) are the moved seats, hunt and gather spots acceptable? (c) build more town kits in Blender?
+
+## Session 12b (2026-12-19, Claude Sonnet; paused once by the owner)
+- Commit `295c7149` pushed, after `f5e2c7ed`, not deployed: terraced side landing in `sectStair_0` (`sectspans.py` + glb, steps 0.2 m down outward) and the StoryTour no-words log. Rebuild n3: 0 errors, dry run 0 lines differ.
+- Road check n3: 144 walked, 2 cut short, both the old Jade Mirror Lake path (bamboo, -792 E, 937 N). Mountain village lookout trail passes both ways: FIXED. Cause: the side landing stood 0.65 m above the trail's ground.
+- Stories: azure 0 wrong of 6, willowmere 0 wrong of 8. firstBowl/told still has no words. New log: near "" (empty), says False, no act/hunt speaking, no menu. So the walker is never "near" a townsperson at the E press: StoryTour's Up() to crowd.Where(by) ends without Folk seeing the person (Folk.Near_ empty).
+- Wayside picture NOT done. Views c7 (168 E, 392.2 N, yaw 53, toward handCart 173 E 396 N) and c9 (375.8 E, 522 N, yaw 52, toward waystone 381 E 526 N) sit on road points 6-6.6 m away (`batch/spans/azureFoothills-roads.txt`). Neither picture shows the prop (Haiku: no, no; me: c7 trees, c9 bamboo and maples). The view edits are in untracked `unity/out/handover/batch/views/journey.txt` and `journey-n1.txt`.
+- Stair pictures t1/t2: Haiku unsure/no; I saw stair and rail in t1, the gap is not clearly shown. The trail fix is proven by the road check, not a picture.
+- Sect gate 4.6 ms (4.7 n2, 4.8 n1; about 0.8 ms over the time before `8b53aea8`): cause not traced. Draw-count test (switching groups off) not done.
+- Lanes: l1 and l4 show lamps (seen by me, n1); l2 looks over roofs, lamp not proven. "FAIL and driven off 2 times" in a folk/hunt check was also in n1 and n2.
+- State: Unity editor has no unsaved changes; nothing left running. Nobody has played or heard it.
+- Next (new session): (1) in StoryTour log the distance to the person and Folk's Quiet(one) at the press (likely Quiet, or walked away at hour 10) - code edit plus a game run. (2) Check the props (handCart, waystone) still stand at those places in the built world (the numbers came from an earlier query and may be stale) before moving views; rebuild only if props must move. (3) Sect-gate trace, job 11.
+
+## 2026-12-19 (twelfth overhaul session: Azure rebuilds; Claude Sonnet)
+
+**Commit `f5e2c7ed`, pushed, not deployed. Two Azure rebuilds (n1, n2); dry runs 0 lines differ from m1; borders worst 1.0 cm; player build Succeeded, 0 errors.**
+
+**Done**
+- Owner chose to open the stair's side for the lookout trail: a gap in `sectStair_0`'s east rail at 10.8 m (2.6 m wide) plus a side landing (`sectspans.py`, `sectStair_0.glb`). Only that model changes.
+- Lamps on all Cloudrest lanes, 145 posts (`FoothillsDress.cs`).
+- Story check waits up to 4 s for a townsperson's words (`StoryTour.cs`).
+
+**Results (n2)**
+- Roads: 144 walked, 3 cut short (was 4). Old cut-short: Jade Mirror Lake there and back (bamboo).
+- NOT FIXED: lookout trail "there" stops 1.1 m short at 621.3 E, 673.8 N on "Kit bridges: COL_3" (in n1 it was the stair step colliders, 1.3 m short). "Back" passes.
+- Stories: azure 0 wrong of 6; willowmere 0 wrong of 8, but firstBowl/told still LOOK (no words even after 4 s; millGrinds/told gets words after 1.1 s).
+- Views: air-valley 3.9 ms, air-evening 3.6, sect-gate 4.7 (99% 5.9). Sect-gate is +0.8 ms since before `8b53aea8`; cause not traced.
+- Lanes (seen by me, n1): l1 and l4 show lamp posts; l2 looks over roofs, no lamp seen; l1 bare grass bank not dressed beyond lamps.
+- Pictures seen by me only (`out/overhaul/n1/sheet.jpg`, `n2/sheet.jpg`); none by Haiku. Nobody has played or heard it.
+
+**Not done**
+- Wayside picture: c7 view moved 40 m into trees, c9 shows a field; neither shows a wayside thing (waystone 381 E 526 N, handCart 173 E 396 N).
+
+**Next**
+1. Find which kit collider COL_3 is at 621.3 E, 673.8 N (an editor overlap query found nothing in the opened world; load the right tile). Likely the new side-landing tread edge above the trail ground: lower or ramp it.
+2. Place views from road points facing the waystone and handCart.
+3. firstBowl words (first beat right after arriving; Folk's said/told/Near_ may not be ready).
+4. Trace the sect-gate frame rise; job 11.
+
 ## 2026-12-19 (eleventh overhaul session: Azure and story leftovers; Claude Opus)
 
 **Commit `4788d05a`, pushed. No land rebuilt. Two packs: full 1625 s, 0 errors; scripts 84 s, 0 errors. Save version 168 (not 167; read from `src/engine/state.ts`). Runs m1 and m2.**
