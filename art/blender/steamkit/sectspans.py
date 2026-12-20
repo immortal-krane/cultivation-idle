@@ -106,13 +106,15 @@ def _grand(m, S, b, lod, cols):
     else:
         B._run(m, S.dressed, xs, line, -h, h, -0.4, 0.06)
     for side, c, g in OPENINGS.get(b['name'], ()):  # where a way comes in from the side, its steps run out through the opening
-        lo, hi = sorted((side * h, side * (h + 1.0)))
         for k, (x0, x1, y) in enumerate(steps):
             if x1 < c - g / 2 or x0 > c + g / 2:
                 continue
-            if lod < 2:
-                m.box((x0, lo, y - 1.5), (x1 + 0.05, hi, y), tones[k % 3], skip=('bottom',))
-            cols.append(((x0, lo, y - 1.5), (x1 + 0.05, hi, y)))
+            for j in range(6):  # terraces 0.25 m wide, each 0.2 m lower outward, so trail ground up to ~1.2 m below a tread steps on
+                lo, hi = sorted((side * (h + 0.25 * j), side * (h + 0.25 * (j + 1))))
+                top = y - 0.2 * j
+                if lod < 2:
+                    m.box((x0, lo, top - 1.5), (x1 + 0.05, hi, top), tones[k % 3], skip=('bottom',))
+                cols.append(((x0, lo, top - 1.5), (x1 + 0.05, hi, top)))
     for s in (-1, 1):  # the bed's two sides, down into the hill
         lo, hi = sorted((s * h, s * (h + 0.75)))
         B._run(m, S.face, xs, line, lo, hi, -7.0, 0.1)
