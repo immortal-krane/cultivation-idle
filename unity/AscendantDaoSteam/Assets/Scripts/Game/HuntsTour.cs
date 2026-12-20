@@ -111,8 +111,13 @@ namespace AscendantDao.Game
             var prey = h.Herd.all.Where(q => q.Alive && !q.breed.shy).OrderBy(q => h.Herd.breeds.IndexOf(q.breed)).FirstOrDefault() ?? h.Herd.all.First(q => q.Alive);
             yield return Put(Beside(prey.At, w.transform.position, 14f), Yaw(prey.At - w.transform.position)); if (strayed != null) { Done(file, strayed); yield break; }
             if (h.Herd == null) { Done(file, "FAIL the ground went to sleep with them " + Flat(w.transform.position - near.at).magnitude.ToString("0") + " m from it"); yield break; }
+            // The words come within 9 m of its edge (2.5 m less when it is not ahead), and a grazing animal drifts: stopping at
+            // 8.2 m and reading once left it to chance. Walk in to 6 m, as a player looking at it would, and give the words a second.
             yield return Up(prey, 8.2f, 10f); yield return new WaitForSeconds(0.25f);
-            bool told = h.Says; yield return Shot("prompt"); Say(told, "the foot of the screen says what it is: " + prey.breed.name + ", " + prey.breed.rank + ", " + prey.breed.strength);
+            bool told0 = h.Says; float edge0 = prey.Edge(w.transform.position); var to0 = prey.At - w.transform.position; to0.y = 0f;
+            string first = "first read at " + edge0.ToString("0.0") + " m, " + (Vector3.Dot(to0.normalized, w.transform.forward) < 0.1f ? "not ahead" : "ahead") + ": " + (told0 ? "words" : "none");
+            yield return Up(prey, 6f, 6f); yield return Until(() => h.Says, 1.5f);
+            bool told = h.Says; yield return Shot("prompt"); Say(told, "the foot of the screen says what it is: " + prey.breed.name + ", " + prey.breed.rank + ", " + prey.breed.strength + " (" + first + "; then " + prey.Edge(w.transform.position).ToString("0.0") + " m)");
             if (!w.Drawn) yield return Tap(Key.E, 1.6f); Say(w.Drawn, "the use key draws the sword beside an animal");
             yield return Until(() => prey.Fights || !prey.Alive, 6f); Say(prey.Fights || prey.breed.shy, prey.breed.name + " stands up to them");
             yield return Shot("fight"); var presses = new int[1]; float began = Time.realtimeSinceStartup; int felled = h.Felled; yield return Fight(prey, 150f, presses);
@@ -124,7 +129,12 @@ namespace AscendantDao.Game
             // at the edge of the ground and let the vitality come back, as a hunter would, before the heavy blow.
             System.Func<float> hp = () => { var v = k.Engine.View?["hunt"]?["hp"]; return v != null ? Hunts.F(v, "part") : 1f; };
             if (hp() < 0.6f) { float low = hp(), began2 = Time.realtimeSinceStartup; yield return Put(near.stand, near.yaw); yield return Until(() => hp() > 0.6f, 240f); said.Add("LOOK vitality " + low.ToString("0.00") + " after the first, " + hp().ToString("0.00") + " after " + (Time.realtimeSinceStartup - began2).ToString("0") + " s standing back"); }
-            var next = h.Herd == null ? null : h.Herd.all.Where(q => q.Alive && !q.breed.shy).OrderBy(q => h.Herd.breeds.IndexOf(q.breed)).FirstOrDefault();
+            // The herd is drawn by chance: three rabbits and a wolf leave no second fighter once the wolf is down, and these lines
+            // were then skipped without a word. Wait for one to come in its place; failing that, the blow and art go at a rabbit.
+            System.Func<Quarry> fighter = () => h.Herd == null ? null : h.Herd.all.Where(q => q.Alive && !q.breed.shy).OrderBy(q => h.Herd.breeds.IndexOf(q.breed)).FirstOrDefault();
+            if (h.Herd != null && fighter() == null) yield return Until(() => fighter() != null, 30f);
+            var next = fighter() ?? (h.Herd == null ? null : h.Herd.all.FirstOrDefault(q => q.Alive));
+            if (next == null) said.Add("FAIL nothing left in the ground for the heavy blow and the art");
             if (next != null)
             {
                 if (!w.Drawn) yield return Tap(Key.Q, 1.6f); yield return Up(next, 1.1f, 15f); float had = next.part; yield return Click(MouseButton.Right); yield return new WaitForSeconds(0.2f); yield return Shot("burst"); yield return new WaitForSeconds(1.4f);

@@ -95,7 +95,7 @@ namespace AscendantDao.EditorTools
                     case "oreCart": chance = 0.5f; break;
                     case "stoneQuern": chance = 0.6f; break;
                     case "campFire": chance = 1f; act = Crowd.Act.Crouch; off = 1.15f; break;
-                    case "goodsCrates": case "goodsBarrels": case "goodsCartSacks": chance = 0.35f; act = Crowd.Act.Lift; break;
+                    case "goodsCrates": case "goodsBarrels": case "goodsCartSacks": chance = 0.35f; act = Crowd.Act.Lift; off = Mathf.Max(d.v.w, d.v.d) * 0.5f + 0.6f; break; // a round stack is as wide as it is deep: stood at its depth, a lifter's way home brushed it
                     default: continue;
                 }
                 if (rnd.NextDouble() > chance) continue;

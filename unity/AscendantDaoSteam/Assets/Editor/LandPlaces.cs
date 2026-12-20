@@ -86,9 +86,10 @@ namespace AscendantDao.EditorTools
                     float street = 40f; for (float o = 2f; o < 40f && street == 40f; o += 2f) if (roadAt[Cell(p.x + across.x * o, p.y + across.y * o)] > 0.1f) street = o; sc += street * 0.5f;
                     if (sc < best) { best = sc; at = p; far = d; high = h; }
                 }
-            int n = stages.Count;
-            if (best == float.MaxValue || !Jetty(at, -across) || stages.Count == n) { report.Add("  " + name + ": no bank for it within 110 m of the bridge (" + tried + " places tried)"); return; }
-            var st = stages[n]; var q0 = new GateQuay { into = -across, shore = new Vector2(st.x, st.z) + across * 5.5f, y = st.y }; quays.Add(q0);
+            // A town canal is narrow: the planks reach a third of the way at most (5 m), so the water stays open past them.
+            float reach = Num(j, "reach", 5); lastJetty = new Vector4(float.NaN, 0, 0, 0);
+            if (best == float.MaxValue || !Jetty(at, -across, reach) || float.IsNaN(lastJetty.x)) { report.Add("  " + name + ": no bank for it within 110 m of the bridge (" + tried + " places tried)"); return; }
+            var q0 = new GateQuay { into = -across, shore = new Vector2(lastJetty.x, lastJetty.z), y = lastJetty.y, reach = reach }; quays.Add(q0);
             int boats = 0;
             for (int i = 0; i < 3 && boats < 3; i++)
                 foreach (int s in new[] { 1, -1 })
@@ -111,13 +112,13 @@ namespace AscendantDao.EditorTools
                             float y = Mathf.Max(w + 0.12f, top - i * 0.22f), run = i == steps ? 2.2f : 0.5f; var c = e + across * 1.0f - across * (i * 0.45f + run * 0.5f);
                             beams.Add(new Beam { c = new Vector3(c.x, y - 0.9f, c.y), rot = rot, size = new Vector3(3.2f, 1.8f, run + 0.02f), mat = "stone", deck = true });
                         }
-                        report.Add("  " + name + ": " + steps + " stone steps down to a slab at the water");
+                        report.Add("  " + name + ": " + steps + " stone steps down to a slab at the water, top at " + (-e.x).ToString("0.0") + " E, " + (-e.y).ToString("0.0") + " N, going down toward yaw " + YawOfDir(-across).ToString("0"));
                     }
                 }
             }
-            Walked("out on " + name, q0.shore + across * 8f, q0.shore - across * 9f);
+            Walked("out on " + name, q0.shore + across * 8f, q0.shore - across * (reach - 1f));
             PathTo("townLanding", name, q0.shore + across * 9f, 200f, 2f);
-            report.Add("  " + name + ": " + (-q0.shore.x).ToString("0") + " E, " + (-q0.shore.y).ToString("0") + " N, " + far.ToString("0") + " m from the bridge, its bank " + high.ToString("0.0") + " m over the water, " + boats + " boats tied up");
+            report.Add("  " + name + ": " + (-q0.shore.x).ToString("0") + " E, " + (-q0.shore.y).ToString("0") + " N, " + far.ToString("0") + " m from the bridge, its bank " + high.ToString("0.0") + " m over the water, " + boats + " boats tied up, planks " + reach.ToString("0") + " m");
         }
 
         /// <summary>A place put down where the plan says and nowhere else: in a city's square, on a landing.</summary>

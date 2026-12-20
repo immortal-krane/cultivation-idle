@@ -381,7 +381,46 @@ namespace AscendantDao.EditorTools
                         else if (pick < 0.86f) Grow(Pick(rnd, "nature/bushFlowers", "nature/flowersTall", "nature/flowers", "nature/bush"), p, 0.7f + tall * 0.5f, rnd);
                     }
                 report.Add("  the town's open ground: " + beds + " vegetable beds, " + trees + " willows and bamboo, " + wells + " wells, " + things + " racks, jars, wood and baskets between the houses");
+                TownEdge(c, R);
             }
+        }
+
+        /// <summary>The town's rim, from 34 m inside its edge to 30 m past it, was bare lawn: worked in sectors of 24 degrees, each a dug kitchen
+        /// field in rows with a scarecrow, an orchard corner, or a stack yard, and a hedge along the outer side of each.
+        /// Its own random, after the open ground's, so nothing laid before it moves.</summary>
+        static void TownEdge(Vector2 c, float R)
+        {
+            var rnd = new System.Random(5521); int rows = 0, hedge = 0, stacks = 0, orchard = 0, scare = 0;
+            for (int sec = 0; sec < 15; sec++)
+            {
+                int kind = rnd.Next(10); // 0-4 kitchen fields, 5-6 orchard, 7-8 stack yard, 9 left as grass
+                if (kind == 9) continue; bool any = false;
+                for (float r = R - 34f; r <= R + 28f; r += 3.2f) // the bare lawn is inside the ring canal, between the outer rows of houses, as well as past them
+                    for (float a = sec * 24f + 2f; a < sec * 24f + 22f; a += 360f / (2f * Mathf.PI * r) * 3.2f)
+                    {
+                        var p = c + FwdOf(a) * r; int k = Cell(p.x, p.y);
+                        if (roadAt[k] > 0.1f || !float.IsNaN(waterAt[k]) || !Clear(p, 2.4f) || Blocked(p, 2.2f) || ByPlant(p, 2f) || Rise(p, 2.2f) > 0.6f) continue;
+                        bool byHouse = false; foreach (var f in feet) if ((f.c - p).sqrMagnitude < 900f && FootDist(f, p) < 5f) { byHouse = true; break; }
+                        if (byHouse) continue; float yaw = a + 90f; any = true;
+                        if (kind <= 4)
+                        {
+                            Stand("vegBed", p, yaw); rows++;
+                            for (int u = -3; u <= 3; u++) for (int v = -3; v <= 3; v++) { int q = Cell(p.x + u, p.y + v); if (roadAt[q] < 0.2f && float.IsNaN(waterAt[q])) soilAt[q] = Mathf.Max(soilAt[q], 0.85f); }
+                            if (rnd.NextDouble() < 0.06) { Stand("scarecrow", p + FwdOf(a) * 1.6f, a + 180f); scare++; }
+                        }
+                        else if (kind <= 6) { if (rnd.NextDouble() < 0.55) { Grow(Pick(rnd, "trees/plumBlossom", "trees/blossom", "trees/roundLeaf"), p, Rand(rnd, 3.4f, 4.6f), rnd, -0.05f); orchard++; } }
+                        else if (rnd.NextDouble() < 0.35) { Stand(Pick(rnd, "hayStack", "sheaves", "woodPile", "hayStack", "goodsBaskets"), p, Rand(rnd, 0, 360)); stacks++; }
+                    }
+                if (!any) continue;
+                // the hedge on the field side away from town
+                float rh = R + 30f; for (float a = sec * 24f + 1f; a < sec * 24f + 23f; a += 360f / (2f * Mathf.PI * rh) * 1.5f)
+                {
+                    var p = c + FwdOf(a) * rh; int k = Cell(p.x, p.y);
+                    if (roadAt[k] > 0.1f || !float.IsNaN(waterAt[k]) || !Clear(p, 1.2f) || Blocked(p, 1.2f)) continue;
+                    Grow(Pick(rnd, "nature/bush", "nature/bush", "nature/bushFlowers"), p, Rand(rnd, 1.0f, 1.4f), rnd); hedge++;
+                }
+            }
+            report.Add("  the town's rim: " + rows + " field rows, " + scare + " scarecrows, " + orchard + " orchard trees, " + stacks + " stacks and piles, " + hedge + " hedge bushes");
         }
 
         static void DressYard(Plot o, System.Random rnd)

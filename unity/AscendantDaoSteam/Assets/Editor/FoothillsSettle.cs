@@ -393,7 +393,9 @@ namespace AscendantDao.EditorTools
 
         static readonly List<Vector4> stages = new List<Vector4>(); // each landing's middle and the way it runs, drawn in PlaceDress
 
-        static bool Jetty(Vector2 p, Vector2 into)
+        static Vector4 lastJetty; // the last landing's shore, deck height, and how far it reaches
+        /// <summary>reach: the kit's stage is 11 m; a shorter one is drawn as plain planks on posts, with no kit stage over it.</summary>
+        static bool Jetty(Vector2 p, Vector2 into, float reach = 11f)
         {
             Vector2 shore = Vector2.zero; bool found = false;
             if (Standing(p.x, p.y))
@@ -404,18 +406,20 @@ namespace AscendantDao.EditorTools
             else for (float t = 0; t < 40f; t += 1f) { var q = p + into * t; if (Standing(q.x, q.y)) { shore = q - into * 1.5f; found = true; break; } }
             if (!found) return false;
             foreach (var o in feet) if (Vector2.Distance(o.c, shore) < 6f) return false;
-            var tip = shore + into * 11f;
+            var tip = shore + into * reach;
             float w = waterAt[Cell(shore.x + into.x * 3f, shore.y + into.y * 3f)];
             if (float.IsNaN(w)) w = Hat(shore.x, shore.y) - 1f;
             float y = Mathf.Max(w + 0.9f, Hat(shore.x, shore.y) + 0.2f);
             int first = beams.Count;
             Deck(new Vector3(shore.x, y, shore.y), new Vector3(tip.x, y, tip.y), 3f, 0.35f, "bridge");
-            for (float t = 3f; t <= 11f; t += 4f)
+            for (float t = 3f; t <= reach; t += reach < 11f ? Mathf.Max(1f, reach - 3f) : 4f)
                 foreach (int s in new[] { -1, 1 })
                 {
                     var q = shore + into * t + new Vector2(-into.y, into.x) * s * 1.3f; float bed = Hat(q.x, q.y) - 0.5f;
                     beams.Add(new Beam { c = new Vector3(q.x, (y + bed) * 0.5f, q.y), rot = Quaternion.identity, size = new Vector3(0.35f, Mathf.Max(0.5f, y - bed), 0.35f), mat = "bridge" });
                 }
+            lastJetty = new Vector4(shore.x, y, shore.y, reach);
+            if (reach < 11f) { Approach(shore, into, y); Tally("landings"); return true; } // its own planks are what is drawn
             for (int i = first; i < beams.Count; i++) beams[i].bridge = "placeStage"; // what you stand on; the kit's stage is drawn over it
             var mid = shore + into * 5.5f; stages.Add(new Vector4(mid.x, y, mid.y, YawAlong(into)));
             Approach(shore, into, y); Tally("landings");
