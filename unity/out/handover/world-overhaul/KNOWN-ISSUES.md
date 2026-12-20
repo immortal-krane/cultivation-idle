@@ -2,6 +2,18 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
+## Willowmere (2026-12-20, session 14, run q2)
+Session 14 closed or changed several of the session 13 lines below: more house styles (water-town family) and people in the streets (582 in the town) are done; the town-bridge riverside got a landing. Still open:
+- Landing stone steps ("10 stone steps down to a slab at the water" is a builder report line): no picture shows them; nobody has seen them.
+- Town edges are still mostly lawn with a fence and bamboo (view t-edge2); from the air there is still a lot of grass between houses.
+- Landing planks are long for the canal: they reach most of the way across a ~15 m ring canal.
+- 14 guards now patrol Willowmere, an open town (a side effect of street walkers; owner to say if wanted). Street walkers now apply to every open town with a kit district at its next rebuild.
+- 7 people's walks touch goodsBarrels (was 6).
+- Hunt check: the two lines "the art on the first key is cast, and waits" and "the heavy blow is paid for and waits its time" did not print in this session's runs (24 PASS in session 13, 22 PASS now); not explained. A third run (`q1/hunts3.txt`) printed both lines (23 PASS) but had 1 FAIL: the fight screen's foot line about Grey Foothill Wolf ("says what it is"). Not looked into.
+- Frame time on town streets up about 0.3 to 1.2 ms (twice the people, more props); within budget. Owner to say if acceptable.
+- Wayside things: no picture shows one (r-paddy, r-paddy2 show plain road and grass). Ferry hull not measured.
+- Repo state: `FoothillsCity.cs` and `FoothillsLayout.cs` carry someone else's uncommitted changes and were not staged; kit .glb files other than wt* were rewritten by the kit build and not staged.
+
 ## Willowmere (2026-12-20, session 13, run p3)
 - The town is still mostly one white house style, and from the air lawn dominates. More house styles are needed to reach standard (owner question: build more town kits in Blender?). Seen by Haiku and by me in the p2 pictures.
 - Almost no people are visible in the street pictures (one merchant). Folk check passes (85 PASS), so this is about where people stand in the streets, not about them missing.

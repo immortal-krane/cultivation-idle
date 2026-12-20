@@ -1,5 +1,39 @@
 # Session handover
 
+## Session 14 (2026-12-20, Claude Fable): Willowmere town: water-town houses, street people, lawn dressing, a landing (FINISHED, town not fully at standard)
+**Commit `0bd271db` on main, pushed to GitHub, not deployed. Save version 168, no save-shape change.**
+
+**Done**
+- A "water town" house family built in Blender by code (new `art/blender/steamkit/watertown.py`; helpers added to `kits.py`: board cladding with battens, river-stone footing, earth wall, thatch, per-storey wall treatment). Nine models, each with an Open (enterable) version and rooms: wtBoardHouse, wtStoneHouse, wtLoftHouse, wtTallHouse, wtMerchantHall (green hip roof), wtEarthCottage, wtReedCottage (thatched), wtShopLow, wtShopTall. 38 new kit variants, kit 735 -> 773. Atlas sheet unchanged; no old variant changed. `build.py` has a new quick look: `--only <name prefixes> --to <folder>` builds only those variants to a scratch folder with previews (rooms excluded).
+- Opt-in: the wt* models are picked only where a town in a land's plan has `"style": "waterTown"` (`Assets/World/Regions/<land>.json`, `layout.towns[n]`). Any open town may opt in (they suit river, rice and water towns). Without the line no land changes.
+- Placement: `Fit()` (FoothillsKits.cs) prefers the family for about 62% of styled plots, heavier ones (hall, tall, shop) toward the middle; cottages replace some farmHouseE further out (FoothillsVillages.cs `OfTown`). No plot moved. Willowmere models after the first rebuild: wtBoardHouse 31, wtLoftHouse 27, wtMerchantHall 23, wtEarthCottage 18, wtShopLow 17, wtStoneHouse 15, wtReedCottage 10, wtTallHouse 9, wtShopTall 8 (farmHouseE 52 -> 24, resCommonI 65 -> 38, resRichC 44 -> 23).
+- Less lawn: new `TownGreens()` (FoothillsVillages.cs) on a styled town's open ground: 171 vegetable beds, 55 willows and bamboo, 3 wells, 68 racks, jars, wood and baskets (first rebuild's counts).
+- People: cause found. Street walkers were only made inside a walled city (`ClearRuns` needed InCity), so an open town had none. Fixed in `FoothillsPeople.cs`: named lanes of an open town with a kit district get walkers. This applies to every open town with a kit district at its next rebuild. Willowmere town people 287 -> 582 (190 walking the streets, 14 guards on patrol, 158 talking, 40 keepers and customers), 0 with no way home.
+- Landing: new plan key `"landing": {"near":[E,N],"name":...}` and `TownLanding()` (LandPlaces.cs). The first rebuild put it on a 6 m walled inner canal (-1878 E, -1195 N): its 11 m planks read as a second bridge and a washerwoman walked into the quay wall. The second rebuild moved it to open water by the south bridge: -1860 E, -1414 N, 22 m from the bridge, bank 1.9 m over the water, 3 boats, net rack, fish rack, baskets, barrels, 2 lanterns, 5 washing stones, jars, 18 reeds, 5 people, a 24 m path, and (builder report line) "10 stone steps down to a slab at the water".
+- Two full rebuilds of Willowmere + world + pack.
+
+**How checks ended (final, second build; all from logs)**: dry run (`batch/spans.py work willowmere`) differs from session 13's only in the landing lines; no kept place moved. Borders 386 edges, 0 over 2 cm, worst 1.0 cm. Village 582 people, 1 walks into something (same as session 13), 0 more than 30 cm off the ground (worst 0.25 m), 0 with no way home; ways: 7 people's walks touch a thing (was 6); lone places 134 walked 0 cut short; roads 138, 0 cut short; camera 0.0% blocked. Pack `[Build] world Succeeded`, 4101 MB, 0 errors. Game: kept places 0 wrong of 65; all six border and town walks clear both ways; bridges measured as foretold; folk passes; den passes; caves pass; stories willowmere 0 wrong of 8, azureFoothills 0 wrong of 6.
+- Hunts: the first run (while a dry run was loading the machine) had 3 FAIL lines; rerun alone: 0 FAIL, 22 PASS. Session 13's run had 24 PASS: the two lines "the art on the first key is cast, and waits" and "the heavy blow is paid for and waits its time" did not print (neither pass nor fail) in this session's runs. Not explained; this session changed no fight code. A third run followed: `hunts3.txt` (q1, third run) finished: 23 PASS lines, 1 FAIL line ("the foot of the screen says what it is: Grey Foothill Wolf, Grade 1 - Body Tempering, Level 5, far weaker than you"), and both missing lines DO appear ("the heavy blow is paid for and waits its time" and "the art on the first key is cast, and waits", lines 10 and 11); not in `hunts2.txt`. The FAIL is a text line on the fight screen, not looked into; 'exceptions in the log: 0'. Not rerun; cause of the FAIL and of the lines missing in the second run not found.
+- Frame times, median ms, session 13 -> now: t-bridgeSt 4.1 -> 4.8, t-bridgeSt2 4.4 -> 5.6, t-northQuay 4.4 -> 4.8, t-weavers 4.1 -> 4.7, t-reedSt 3.5 -> 4.2, t-night 3.9 -> 4.2, t-air 3.5 -> 3.6; new landing views 3.2 to 4.8. Town street views cost about 0.3 to 1.2 ms more (twice the people, more props); all well under 16.7 ms. Azure views were measured while a kit build ran, so not clean: sect-gate 4.1 -> 4.4, avenue 6.1 -> 6.5.
+- Pictures: `unity/out/overhaul/q1` (first rebuild, sheets in `q1/sheets`) and `q2` (final, `q2/sheets`); views lists `batch/views/willowmere-q1.txt`, `-q2.txt`.
+
+**Seen**
+- By Haiku (contact sheets): all before/after town pairs "after more varied and lived-in" except one it could not read; people counts up in every street tile; it could not confirm the stone steps in any picture.
+- By me (Claude Fable): before/after sheets ba1 and ba3 (streets and air views: new dark board houses, two-storey loft houses, green-roofed halls, people on the streets, a willow, vegetable beds; from the air the town is clearly more mixed but still shows a lot of grass between houses); the first landing sheet; the final landing sheet (planks with rails, boats afloat, lanterns, racks, barrels, reeds, stone quay); edge view t-edge2 (still mostly lawn with a fence and bamboo); the sunken ferry near view (hull lies on its bank and reads as grounded; not measured).
+- NOT seen by anyone: the stone steps at the landing (no picture shows them; they are on the far side of the planks from the camera views tried). The night view after the final rebuild was not opened by me. Nobody has played it; nobody has heard it.
+
+**State against the standard**: house variety at standard in my view; people in streets at standard; lawn improved, not at standard at the town's edges; landing improved (boats, life) but the planks still reach most of the way across a ~15 m ring canal and the steps are unverified, so not at standard.
+
+**Not done**: wayside picture review beyond two road views (r-paddy, r-paddy2 show plain road and grass, no wayside thing in frame); ferry hull not measured.
+
+**Mistakes this session**: logged in `Reference/Mistakes.md` (landing sited by "nearest bridge"; hunt check run beside a dry run; sed comment cut a C# line).
+
+**Owner decisions kept**: mill approached from its wheel side; moved seats, hunt and gather spots stay.
+
+**Owner question**: do you want guards patrolling Willowmere (an open town), and is about 1 ms more per frame on its streets acceptable for twice the people?
+
+**Next**: see `KNOWN-ISSUES.md` Willowmere (steps, edge lawn, landing planks, hunt lines); then the third land in `PRIORITIES.md`. Not staged in `0bd271db`: `FoothillsCity.cs` and `FoothillsLayout.cs` carry someone else's uncommitted changes, and kit .glb files other than wt* were rewritten by the kit build.
+
 ## Session 13 (2026-12-20, Claude Fable): Azure closed, Willowmere lone places done, town improved but not at standard (FINISHED)
 **Commit `b57c5fae`, pushed to origin main, not deployed. Save version 168, shape unchanged.**
 - Unity after a reboot: start it with `-executeMethod AscendantDao.EditorTools.ConnectClaude.Run` (6000.6.7f1). Without that method the tool bridge does not come back. Started this way the live log is `AscendantDaoSteam/Logs/Editor.log`.

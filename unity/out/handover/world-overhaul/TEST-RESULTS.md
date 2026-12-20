@@ -2,6 +2,18 @@
 
 Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
 
+## 2026-12-20 fourteenth session, Willowmere runs q1 and q2 (Claude Fable)
+Commit `0bd271db`, pushed, not deployed; save version 168, shape unchanged. Two Willowmere rebuilds; q2 is the final run. All numbers from logs.
+- Dry run (`batch/spans.py work willowmere`): only the landing lines differ from session 13's dry run; no kept place moved.
+- Build: borders 386 edges, 0 over 2 cm, worst 1.0 cm (same as before). Village 582 people, 1 walks into something (was 1), 0 more than 30 cm off the ground (worst 0.25 m), 0 with no way home. Ways: 7 people's walks touch a thing (was 6; goodsBarrels). Lone places 134 walked, 0 cut short; roads 138, 0 cut short; camera 0.0% blocked. Pack `[Build] world Succeeded`, 4101 MB, 0 errors.
+- Game (packaged): kept places 0 wrong of 65; all six border and town walks clear both ways; bridges measured as foretold; folk passes; den passes; caves pass; stories willowmere 0 wrong of 8, azureFoothills 0 wrong of 6.
+- Hunts: first run (while a dry run was loading the machine) 3 FAIL; rerun alone 0 FAIL, 22 PASS. Session 13's run had 24 PASS: the lines "the art on the first key is cast, and waits" and "the heavy blow is paid for and waits its time" did not print (neither pass nor fail) in this session's runs; not explained, no fight code changed. Third run: `hunts3.txt` (q1, third run) finished: 23 PASS lines, 1 FAIL line ("the foot of the screen says what it is: Grey Foothill Wolf, Grade 1 - Body Tempering, Level 5, far weaker than you"), and both missing lines DO appear ("the heavy blow is paid for and waits its time" and "the art on the first key is cast, and waits", lines 10 and 11); not in `hunts2.txt`. The FAIL is a text line on the fight screen, not looked into; 'exceptions in the log: 0'. Earlier files: `hunts.txt` (first run), `hunts2.txt` (rerun).
+- Frame times, median ms, session 13 -> now: t-bridgeSt 4.1 -> 4.8, t-bridgeSt2 4.4 -> 5.6, t-northQuay 4.4 -> 4.8, t-weavers 4.1 -> 4.7, t-reedSt 3.5 -> 4.2, t-night 3.9 -> 4.2, t-air 3.5 -> 3.6; new landing views 3.2 to 4.8. Azure (measured while a kit build ran, not a clean number): sect-gate 4.1 -> 4.4, avenue 6.1 -> 6.5. All well under 16.7 ms.
+- Pictures: `unity/out/overhaul/q1` (first rebuild; sheets in `q1/sheets`) and `q2` (final; `q2/sheets`); views `batch/views/willowmere-q1.txt`, `-q2.txt`.
+- Seen by Haiku (contact sheets): all before/after town pairs "after more varied and lived-in" except one it could not read; people counts up in every street tile; it could not confirm the stone steps in any picture.
+- Seen by me: before/after sheets ba1 and ba3, first landing sheet, final landing sheet, edge view t-edge2, sunken ferry near view (reads as grounded; not measured). NOT seen by anyone: the stone steps at the landing; the night view after the final rebuild was not opened by me.
+- Not played by hand, not heard.
+
 ## 2026-12-20 thirteenth session, Willowmere runs p2 and p3 (Claude Fable)
 Commit `b57c5fae`, pushed, not deployed; save version 168, shape unchanged. Run p1 was a scripts-only pack (87 s). Two Willowmere rebuilds; p3 is the final run.
 - Run p2 (after rebuild 1): same borders and story results as p3 (firstBowl/told PASS, words after 1.1 s). Its folk, hunts, den and caves checks were stopped unfinished by the main session, so they are not results.
