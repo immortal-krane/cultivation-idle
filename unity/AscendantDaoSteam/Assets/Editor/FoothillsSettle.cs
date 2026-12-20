@@ -518,6 +518,27 @@ namespace AscendantDao.EditorTools
             }
         }
 
+        /// <summary>
+        /// What stands where in a town whose plan gives its lanes a "trade" (shop, inn, craft, noble, or "mixed" for a high street):
+        /// that trade within 15 m of the lane, and off the named streets mostly homes with a rich house or a workshop among them.
+        /// Null where the plan names none, so every other town is built as before.
+        /// </summary>
+        static System.Func<Vector2, string> TownTrades(JsonValue tj)
+        {
+            var lanes = tj["lanes"]; if (lanes == null) return null;
+            var lines = new List<KeyValuePair<string, List<Vector2>>>();
+            foreach (var l in lanes.Items) { if (l["trade"] == null) continue; var pts = new List<Vector2>(); foreach (var q in l["points"].Items) pts.Add(U(EN(q))); lines.Add(new KeyValuePair<string, List<Vector2>>(l["trade"].AsString(), pts)); }
+            if (lines.Count == 0) return null;
+            return p =>
+            {
+                float best = 15f; string cat = null;
+                foreach (var l in lines) for (int i = 0; i + 1 < l.Value.Count; i++) { float d = SegDist(p, l.Value[i], l.Value[i + 1]); if (d < best) { best = d; cat = l.Key; } }
+                if (cat == "mixed") { float h = Hash01(p, 53); return h < 0.5f ? "shop" : h < 0.64f ? "inn" : h < 0.82f ? "craft" : "home"; }
+                if (cat != null) return cat;
+                float k = Hash01(p, 57); return k < 0.14f ? "noble" : k < 0.3f ? "craft" : "home";
+            };
+        }
+
         /// <summary>A town's buildings, inside the shape its form gives, and what goes with the form (landing, wall, shrine).</summary>
         static int TownFeet(JsonValue tj, JsonValue st, int want, System.Random rnd)
         {
@@ -566,7 +587,10 @@ namespace AscendantDao.EditorTools
             }
             var along = new List<Road>();
             foreach (var r in roads) foreach (var p in r.pts) if (inside(p)) { along.Add(r); break; }
-            int got = Frontage(along, inside, want, p => "home", rnd, "house");
+            var trades = TownTrades(tj); // a plan that names what its streets live by: shops, inns and workshops along them, not one house repeated
+            int from = feet.Count, got = Frontage(along, inside, want, p => "home", rnd, "house");
+            // Named after the houses are laid, so that not one of them moves: the same plots, another building on them.
+            if (trades != null) for (int i = from; i < feet.Count; i++) if (feet[i].cat == "home") feet[i].cat = trades(feet[i].c);
             if (form == "cluster" && got < want)
             {
                 // Tight first, then the rest just outside, so the village keeps its size.

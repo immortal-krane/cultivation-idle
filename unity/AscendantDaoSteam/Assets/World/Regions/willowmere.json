@@ -1,5 +1,6 @@
 {
   "land": "willowmere",
+  "wayside": true,
   "town": { "name": "Willowmere", "at": [-1840, -1232], "reach": 230, "arrive": [-1846, -1176], "facing": 180 },
   "about": "Willowmere Plains (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a market town on an island between the Azure River and its own canals, villages on the river, the lake and the dykes, flooded rice on every side. Low country: nothing here stands much over ten metres above the lake. Read by Editor/LandBuild.cs. Positions are metres east and north of Cloudrest's plaza; heights in metres.",
   "edgeKeep": 96,
@@ -37,14 +38,14 @@
     "kitDistrict": { "from": [-2010, -1400], "to": [-1670, -1050], "buildings": "everywhere", "why": "the island: strung lanterns, stalls and goods" },
     "towns": [
       { "site": "willowmereTown", "count": 320, "streets": 0, "form": "canals", "lanes": [
-        { "name": "Bridge Street", "width": 7, "points": [[-1846, -1066], [-1838, -1140], [-1840, -1200], [-1845, -1300], [-1846, -1392]] },
-        { "name": "North Quay", "width": 4.5, "points": [[-1674, -1184], [-1760, -1184], [-1840, -1186], [-1930, -1183], [-2006, -1185]] },
-        { "name": "South Quay", "width": 4.5, "points": [[-1676, -1219], [-1760, -1217], [-1840, -1220], [-1930, -1216], [-2004, -1219]] },
-        { "name": "Weavers' Street", "width": 5, "points": [[-1688, -1262], [-1770, -1268], [-1845, -1264], [-1920, -1268], [-1996, -1262]] },
+        { "name": "Bridge Street", "trade": "mixed", "width": 7, "points": [[-1846, -1066], [-1838, -1140], [-1840, -1200], [-1845, -1300], [-1846, -1392]] },
+        { "name": "North Quay", "trade": "shop", "width": 4.5, "points": [[-1674, -1184], [-1760, -1184], [-1840, -1186], [-1930, -1183], [-2006, -1185]] },
+        { "name": "South Quay", "trade": "mixed", "width": 4.5, "points": [[-1676, -1219], [-1760, -1217], [-1840, -1220], [-1930, -1216], [-2004, -1219]] },
+        { "name": "Weavers' Street", "trade": "craft", "width": 5, "points": [[-1688, -1262], [-1770, -1268], [-1845, -1264], [-1920, -1268], [-1996, -1262]] },
         { "name": "Reed Street", "width": 4.5, "points": [[-1712, -1318], [-1780, -1322], [-1846, -1318], [-1910, -1322], [-1968, -1318]] },
-        { "name": "Ferrymen's Street", "width": 5, "points": [[-1684, -1120], [-1760, -1126], [-1838, -1122], [-1920, -1126], [-2012, -1120]] },
+        { "name": "Ferrymen's Street", "trade": "mixed", "width": 5, "points": [[-1684, -1120], [-1760, -1126], [-1838, -1122], [-1920, -1126], [-2012, -1120]] },
         { "name": "Duck Lane", "width": 3.2, "points": [[-1762, -1366], [-1768, -1268], [-1762, -1217]] },
-        { "name": "Loom Lane", "width": 3.2, "points": [[-1926, -1366], [-1922, -1268], [-1928, -1216]] },
+        { "name": "Loom Lane", "trade": "craft", "width": 3.2, "points": [[-1926, -1366], [-1922, -1268], [-1928, -1216]] },
         { "name": "Carp Lane", "width": 3.2, "points": [[-1760, -1184], [-1762, -1126], [-1756, -1072]] },
         { "name": "Lotus Lane", "width": 3.2, "points": [[-1928, -1183], [-1922, -1126], [-1930, -1072]] }
       ] },
@@ -70,11 +71,16 @@
   "caravans": ["azure"],
   "mines": [[-1300, -700]],
   "places": [
-    { "id": "grandmotherWillow", "name": "Grandmother Willow", "keeps": "grandmotherWillow", "model": "willowBough", "size": [9, 9, 2], "near": [-2230, -900], "to": 150, "rise": 2, "on": "shore", "clear": 14, "path": 500, "tree": { "kind": "willow", "height": 21 } },
-    { "id": "rainStele", "name": "the Rain-Calling Stele", "keeps": "rainCallingStele", "model": "rainStele", "size": [7.4, 7.4, 6], "near": [-1560, -1960], "to": 260, "rise": 2, "on": "hill", "clear": 8, "path": 500 },
-    { "id": "riceMother", "name": "the Rice Mother", "keeps": "riceMother", "model": "riceMother", "size": [4, 4, 4], "near": [-880, -1640], "to": 220, "rise": 2, "on": "shore", "clear": 8, "path": 500 },
-    { "id": "silentWheel", "name": "the Miller's Silent Wheel", "keeps": "hpMillersWheel", "model": "silentMill", "size": [8.6, 9, 7], "near": [-1620, -800], "to": 220, "rise": 3, "on": "shore" },
-    { "id": "sunkenFerry", "name": "the sunken ferry", "keeps": "terror_willowmere", "model": "sunkenFerry", "size": [10, 5, 2], "near": [-2380, -1060], "to": 180, "rise": 2.5, "on": "shore" }
+    { "id": "grandmotherWillow", "name": "Grandmother Willow", "keeps": "grandmotherWillow", "model": "willowBough", "size": [9, 9, 2], "near": [-2230, -900], "to": 150, "rise": 2, "on": "shore", "clear": 14, "path": 500, "tree": { "kind": "willow", "height": 21 },
+      "about": [{ "what": "stoneBench", "at": [5.5, -3], "turn": 200 }, { "what": "stoneLantern", "at": [-3.6, -5.5] }, { "what": "potClay", "at": [1.5, -4.8] }, { "what": "nature/flowersTall", "at": [-5.5, -2], "size": 0.9 }, { "what": "nature/flowersTall", "at": [4, -6], "size": 0.8 }, { "what": "nature/reedClump", "at": [-5, 5], "size": 1.2 }, { "what": "nature/reedClump", "at": [4.5, 5.5], "size": 1.1 }] },
+    { "id": "rainStele", "name": "the Rain-Calling Stele", "keeps": "rainCallingStele", "model": "rainStele", "size": [7.4, 7.4, 6], "near": [-1560, -1960], "to": 260, "rise": 2, "on": "hill", "clear": 8, "path": 500,
+      "about": [{ "what": "stoneLantern", "at": [3.4, 5.2] }, { "what": "stoneLantern", "at": [-3.4, 5.2] }, { "what": "stoneBench", "at": [6, 2.5], "turn": 90 }, { "what": "trees/plumBlossom", "at": [-7, -2], "height": 5.5 }, { "what": "trees/roundLeafTall", "at": [7.5, -5], "height": 11 }, { "what": "nature/flowers", "at": [-4.5, 4], "size": 0.7 }, { "what": "nature/flowers", "at": [5, 6.5], "size": 0.7 }, { "what": "nature/mossyBoulder", "at": [-6, 3], "size": 1.2 }] },
+    { "id": "riceMother", "name": "the Rice Mother", "keeps": "riceMother", "model": "riceMother", "size": [4, 4, 4], "near": [-880, -1640], "to": 220, "rise": 2, "on": "shore", "clear": 8, "path": 500, "grade": 0.25,
+      "about": [{ "what": "stoneLantern", "at": [-2.8, -3.4] }, { "what": "stoneLantern", "at": [2.8, -3.4] }, { "what": "sheaves", "at": [4, -1] }, { "what": "potClay", "at": [-3.6, -1.2] }, { "what": "nature/flowers", "at": [3, -5], "size": 0.7 }, { "what": "nature/flowers", "at": [-4.5, -4.5], "size": 0.7 }, { "what": "nature/reedClump", "at": [-3, 3.5], "size": 1.1 }, { "what": "nature/reedClump", "at": [3.5, 3], "size": 1.2 }] },
+    { "id": "silentWheel", "name": "the Miller's Silent Wheel", "keeps": "hpMillersWheel", "model": "silentMill", "size": [8.6, 9, 7], "near": [-1620, -800], "to": 220, "rise": 3, "on": "shore", "clear": 8, "path": 500, "grade": 0.25,
+      "about": [{ "what": "stoneQuern", "at": [-6.5, -3] }, { "what": "sheaves", "at": [6.2, -2.5] }, { "what": "handCart", "at": [7, 1], "turn": 70 }, { "what": "postLanternCream", "at": [-3.4, -8.5] }, { "what": "nature/reedClump", "at": [4.5, -6.5], "size": 1.1 }, { "what": "nature/reedClump", "at": [-4.6, -6.2], "size": 1.0 }, { "what": "nature/rock2", "at": [5.5, -5.2], "size": 0.7 }] },
+    { "id": "sunkenFerry", "name": "the sunken ferry", "keeps": "terror_willowmere", "model": "sunkenFerry", "size": [10, 5, 2], "near": [-2380, -1060], "to": 180, "rise": 2.5, "on": "shore", "clear": 6, "path": 900, "grade": 0.25,
+      "about": [{ "what": "nature/reedClump", "at": [-6, 3.5], "size": 1.3 }, { "what": "nature/reedClump", "at": [-3, 4.5], "size": 1.2 }, { "what": "nature/reedClump", "at": [2, 4.2], "size": 1.3 }, { "what": "nature/reedClump", "at": [5.5, 3.6], "size": 1.1 }, { "what": "nature/reedClump", "at": [7.5, 1.5], "size": 1.2 }, { "what": "netRack", "at": [-8, -3], "turn": 20 }, { "what": "trees/deadTree", "at": [-12, 3], "height": 5.5 }, { "what": "nature/mossyBoulder", "at": [-6.5, -1.5], "size": 1.4 }, { "what": "postLanternRed", "at": [3, -6] }] }
   ],
   "isles": [{ "id": "lakePagoda", "name": "the pagoda on the lake", "model": "lakePagoda", "size": 13, "near": [-2868, -1330], "radius": 10 }],
   "waterside": [

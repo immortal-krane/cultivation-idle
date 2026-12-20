@@ -55,7 +55,7 @@ namespace AscendantDao.EditorTools
                 var pl = Put(id, name, f, f == null ? Vector2.up : FrontOf(f)); if (pl == null) continue;
                 if (j["clear"] != null) Open(pl.c, big * 0.5f + Num(j, "clear", 6), 0.2f);
                 float out_ = d * 0.5f + 2.5f; if (on == "shore") out_ = -out_; // one comes to the waterside from the land
-                if (j["path"] != null) PathTo(id, name, pl.c + pl.front * out_, Num(j, "path", 400), Num(j, "wide", 1.8f));
+                if (j["path"] != null) { float was = pathGrade; pathGrade = Num(j, "grade", was); PathTo(id, name, pl.c + pl.front * out_, Num(j, "path", 400), Num(j, "wide", 1.8f)); pathGrade = was; } // "grade": a gentler footpath where the plan asks
             }
         }
 
@@ -144,7 +144,7 @@ namespace AscendantDao.EditorTools
             {
                 var at = a["at"].Items; var q = p.c + side * (float)at[0].Number + p.front * (float)at[1].Number; string what = a["what"].AsString();
                 if (!float.IsNaN(waterAt[Cell(q.x, q.y)]) || Blocked(q, 0.3f, p.foot)) continue;
-                if (what.StartsWith("trees/")) Grow(what, q, Num(a, "height", 7), rnd); else Stand(what, q, YawOfDir(p.front) + Num(a, "turn", 0));
+                if (what.StartsWith("trees/")) Grow(what, q, Num(a, "height", 7), rnd); else if (what.StartsWith("nature/")) Grow(what, q, Num(a, "size", 1), rnd, -0.05f); else Stand(what, q, YawOfDir(p.front) + Num(a, "turn", 0));
             }
         }
 

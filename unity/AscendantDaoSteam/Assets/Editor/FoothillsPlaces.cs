@@ -598,7 +598,7 @@ namespace AscendantDao.EditorTools
             if (lit > 0) report.Add("  lanterns at the ends of the roads' bridges: " + lit);
             // The country roads are not a bare strip: every 45 m or so, to one side, a few stones and flowers, a clump of scrub, a bench
             // under a tree, a woodpile, a cart left by its owner or a waystone. Its own dice, and after every place is put, so nothing else moves.
-            if (Foothills)
+            if (Foothills || land.plan != null && land.plan["wayside"] != null) // Azure, and any land whose plan asks ("wayside": true)
             {
                 var wr = new System.Random(9173); int wayside = 0;
                 foreach (var r in roads)

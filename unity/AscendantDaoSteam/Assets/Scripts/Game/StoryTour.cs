@@ -43,6 +43,13 @@ namespace AscendantDao.Game
             yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return new WaitForSeconds(0.8f);
         }
 
+        /// <summary>Why nobody was beside the walker at the press: how far the person is, whether drawn, what they are doing, and whether the walker is abroad.</summary>
+        string Why(Crowd crowd, int by)
+        {
+            var me = w.transform.position; var t = crowd.Shown(by); var at = t != null ? t.position : crowd.Where(by);
+            return "; person " + by + " " + Flat(at - me).magnitude.ToString("0.0") + " m off, " + (at.y - me.y).ToString("0.0") + " m up, drawn " + (t != null) + ", " + crowd.Doing(by) + ", free " + crowd.Free(by) + ", beside " + crowd.Beside(me, 2.2f) + ", holding " + k.rig.Holding + ", walker on " + w.enabled + ", flying " + w.Flying + ", under " + (Underground.Now != null) + ", riding " + (w.riding != null) + ", hour " + k.clock.hour.ToString("0.0");
+        }
+
         IEnumerator Up(Func<Vector3> to, float gap, float seconds)
         {
             float end = Time.realtimeSinceStartup + seconds;
@@ -163,9 +170,12 @@ namespace AscendantDao.Game
                     int by = -1; float most = 3600f;
                     for (int i = 0; i < crowd.people.Length; i++) { if (tried.Contains(i) || crowd.Shown(i) == null || crowd.Beside(crowd.Where(i), 0.5f) != i) continue; float d = Flat(crowd.Where(i) - w.transform.position).magnitude; if (d < most) { most = d; by = i; } }
                     if (by < 0) yield break; tried.Add(by);
-                    yield return Up(() => crowd.Where(by), 1.6f, 40f); yield return Until(() => f.Says && f.Near_.StartsWith("towns|"), 3f); bool near = f.Near_.StartsWith("towns|"); float asked = Time.unscaledTime; yield return Tap(Key.E, 1f);
+                    yield return Up(() => crowd.Where(by), 1.6f, 40f);
+                    // The walker goes in a straight line, so a fence or a canal can stop it short (firstBowl: 11.4 m off): set it down beside them and step up again.
+                    if (Flat(crowd.Where(by) - w.transform.position).magnitude > 2.2f) { yield return Near(crowd.Where(by) + Vector3.right * 1.4f, 0f); yield return Up(() => crowd.Where(by), 1.6f, 15f); }
+                    yield return Until(() => f.Says && f.Near_.StartsWith("towns|"), 3f); bool near = f.Near_.StartsWith("towns|"); float asked = Time.unscaledTime; yield return Tap(Key.E, 1f);
                     yield return Until(() => f.Spoke.Length > 0, 4f); // the land's first talk can wait on the engine: give the words time, and say how long they took
-                    how[0] = "spoke with somebody of the town" + (f.Spoke.Length > 0 ? " (words after " + (Time.unscaledTime - asked).ToString("0.0") + " s)" : " (no words: near " + f.Near_ + ", says " + f.Says + ", an act speaking " + (Acts.Here != null && Acts.Here.Says) + ", a hunt speaking " + (Hunts.Here != null && Hunts.Here.Says) + ", menu " + k.Hud.MenuOpen + ")") + ": " + f.Spoke; if (near && f.Spoke.Length > 0) yield break; k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f);
+                    how[0] = "spoke with somebody of the town" + (f.Spoke.Length > 0 ? " (words after " + (Time.unscaledTime - asked).ToString("0.0") + " s)" : " (no words: near " + f.Near_ + ", says " + f.Says + ", an act speaking " + (Acts.Here != null && Acts.Here.Says) + ", a hunt speaking " + (Hunts.Here != null && Hunts.Here.Says) + ", menu " + k.Hud.MenuOpen + Why(crowd, by) + ")") + ": " + f.Spoke; if (near && f.Spoke.Length > 0) yield break; k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f);
                 }
                 yield break;
             }
