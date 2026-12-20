@@ -2,6 +2,18 @@
 
 Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
 
+## 2026-12-20 fifteenth session, Willowmere runs r1 and r2 (Claude Opus)
+Commit `54fe673e`, pushed, not deployed; save version 168, shape unchanged. Two Willowmere rebuilds; r2 is the final run. All numbers from logs.
+- Dry run (`batch/spans.py work willowmere`) against session 14's: only the landing line differs ("planks 5 m"); no kept place moved.
+- Build r2: borders 386 edges, 0 over 2 cm, worst 1.0 cm. Village 803 people (695 in r1, 582 in session 14), 1 walks into something (same), 0 more than 30 cm off the ground (worst 0.25 m), 0 no way home. Ways: 0 people's walks touch a thing (was 7). Lone places 134 walked 0 cut short; roads 138 0 cut short; camera 0.0% blocked. Player pack Succeeded 4108 MB, 1568 s, 0 errors.
+- Game (packaged, r2): kept places 0 wrong of 65; six border and town walks clear; stories willowmere 0 wrong of 8 (firstBowl and millGrinds PASS), azureFoothills 0 wrong of 6; folk 85 PASS; hunts 24 PASS 0 FAIL; den 9 PASS 1 LOOK (the usual fight-loot LOOK); caves pass.
+- Hunts after the check was mended: r1 pack, machine idle, three runs in a row, 24 PASS 0 FAIL 0 LOOK 0 exceptions each, both blow/art lines every time (herds: rabbit,wolf,rabbit,wolf / wolf,rabbit,wolf,wolf / rabbit,serpent,wolf,rabbit); a fourth run in r2: 24 PASS 0 FAIL. Logs `unity/out/overhaul/r1/hunts1-3.txt`, `r2/hunts.txt`. Cause was in the check (random herd with no second fighter; name line read once at the edge of the 9 m word range); see `SESSION-HANDOVER.md` session 15.
+- Frame times, median ms: views air-valley 3.6, air-evening 3.3, sect-gate 3.9; Willowmere t-edge2 4.9, t-air 4.1.
+- Ferry hull measured in the editor (tile T9_4): bottom y 1.10, ground under middle 2.02, so 0.9 m into the bank.
+- Pictures: r1 `unity/out/overhaul/r1/sheets/steps.jpg`, `edge.jpg`, `wayside.jpg` (views `batch/views/willowmere-r1.txt`); r2 `unity/out/overhaul/r2/edge.jpg` (t-edge2, t-air).
+- Seen by Haiku (r1 sheets): stone steps yes, boats yes, waystone yes; planks, bench unsure; edge unsure leaning no (before the band moved). Seen by me: r1 steps sheet, r1 edge sheet (no change inside the ring), r2 edge sheet (t-air shows dug field rows inside the ring canal; t-edge2 fenced yard lawn unchanged). Not opened by me: the wayside sheet. Not looked at by Haiku: the r2 edge sheet. Not pictured again: r2's landing and fisherman.
+- Not played by hand, not heard.
+
 ## 2026-12-20 fourteenth session, Willowmere runs q1 and q2 (Claude Fable)
 Commit `0bd271db`, pushed, not deployed; save version 168, shape unchanged. Two Willowmere rebuilds; q2 is the final run. All numbers from logs.
 - Dry run (`batch/spans.py work willowmere`): only the landing lines differ from session 13's dry run; no kept place moved.

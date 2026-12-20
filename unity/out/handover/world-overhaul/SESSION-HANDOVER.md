@@ -1,5 +1,31 @@
 # Session handover
 
+## Session 15 (2026-12-20, Claude Opus): Willowmere landing shorter, town rim dressed, hunt check mended (FINISHED, town close to standard but not fully)
+**Commit `54fe673e` on main, pushed to GitHub, not deployed. Save version 168, no save-shape change.** Files: Editor `FoothillsSettle.cs`, `LandPlaces.cs`, `FoothillsVillages.cs`, `FoothillsVillagePeople.cs`, `FoothillsPlaces.cs`; `Scripts/Game/HuntsTour.cs`. The owner paused the work after this session.
+
+**Done**
+- Landing planks 11 m -> 5 m (plan key "reach", default 5; plain planks on posts; `Jetty()` takes a reach, other landings stay at 11 m). The fisherman's wait spot was fixed at 9.5 m out, past the new planks (he floated 3.85 m over the water in run r1); he now waits at reach - 1.5 m (`GateQuay.reach`).
+- Town rim: new `TownEdge()` after the open ground: 15 sectors of 24 degrees with kitchen field rows (dug soil, scarecrows), orchard corners, stack yards and a hedge line. Band from 34 m inside the town radius to 30 m past it (r1 dressed ground outside the ring canal; the bare lawn was inside). Own random seed, so nothing earlier moved. Counts: 417 field rows, 28 scarecrows, 57 orchard trees, 19 stacks and piles, 527 hedge bushes. No sheds and no paddies (no shed prop; paddies need water).
+- Lifters of goods stacks stand max(w,d)/2 + 0.6 m out (was depth/2 + 0.4): walks touching a thing 7 -> 0.
+- Report now prints the steps' place (top -1853.0 E, -1415.7 N) and six wayside things with road points.
+- Hunt check mended, in the check, not the game (no game or fight code changed; the doubled town crowd was not the cause, the hunting ground is in Azure). (a) The herd is drawn at random; with 3 rabbits and 1 wolf, after the wolf fell there was no second fighter and the "heavy blow" and "art on the first key" lines were skipped silently (q1/hunts2: spiritRabbit x3 + greyWolf). Now it waits up to 30 s for one and otherwise uses the rabbit; it prints a FAIL line if nothing is left. (b) The name line was read once, 0.25 s after stopping 8.2 m from the animal's edge; words show within 9 m (2.5 m less if not ahead) and a grazing animal drifts. Now it walks in to 6 m and waits up to 1.5 s. (b) is inferred from code: in the four runs since, the first read always had words (7.1-7.2 m), so the old fail was not caught again.
+- Ferry hull measured in the editor (tile T9_4): hull bottom y 1.10, ground under its middle 2.02, so it sits 0.9 m into the bank and reads as grounded. Not changed.
+
+**Checks (run r2, final; r1 was the first rebuild).** Dry run against session 14's: only the landing line differs. Borders 386 edges, 0 over 2 cm, worst 1.0 cm. Village 803 people (more crouching field hands), 1 walks into something (same), 0 off the ground by more than 30 cm, 0 no way home. Ways 0 touch a thing. Lone places 134 and roads 138, 0 cut short. Pack 4108 MB, 1568 s, 0 errors. Game: kept places 0 wrong of 65; stories willowmere 0 wrong of 8, azureFoothills 0 wrong of 6; folk 85 PASS; hunts 24 PASS 0 FAIL; den 9 PASS 1 LOOK (usual fight-loot); caves pass. Hunts on r1, idle machine, three runs: 24 PASS 0 FAIL each, both blow/art lines every time; a fourth in r2: 24 PASS.
+
+**Seen.** By Haiku (r1 sheets): stone steps yes (s-steps2, s-steps4), boats yes, waystone yes, planks unsure, edge unsure leaning no (before the band moved), bench unsure. By me: r1 steps sheet (steps down to the water, short plank landing with posts, boats, open canal past the planks); r2 edge sheet (from the air, t-air, the ground inside the ring canal now has dug field rows in many places; ground view t-edge2 still shows a fenced yard's plain lawn). I did not open the wayside sheet. Haiku has not looked at r2's edge sheet. Nobody played it by hand or heard it.
+
+**Open**
+- Fenced-yard lawns (t-edge2) still read as plain grass; no sheds or paddies on the rim.
+- r2's landing and fisherman were not pictured again (fisherman fix proven by the village check, 0 off the ground).
+- Wayside bench picture unclear.
+- Owner questions: guards decided (keep). Mill wheel side, moved seats, frame time still open.
+- `FoothillsCity.cs` and `FoothillsLayout.cs` show as modified only by line endings (git diff is empty). They are not someone else's changes, as session 14 said.
+
+**Why two rebuilds.** r1 showed the floating fisherman and the rim dressed outside the ring canal. Both are in `Reference/Mistakes.md`.
+
+**Next step.** Owner looks at `unity/out/overhaul/r2/edge.jpg` and `unity/out/overhaul/r1/sheets/steps.jpg` and says whether Willowmere's town is at standard. If yes, start the third land in `PRIORITIES.md`. If not, dress fenced-yard lawns (`FoothillsVillages.cs` `DressYard`) in one rebuild. Pictures: `unity/out/overhaul/r1/sheets/` (steps, edge, wayside; views `batch/views/willowmere-r1.txt`) and `r2/edge.jpg`. Logs: `unity/out/overhaul/r1/hunts1-3.txt`, `r2/hunts.txt`.
+
 ## Session 14 (2026-12-20, Claude Fable): Willowmere town: water-town houses, street people, lawn dressing, a landing (FINISHED, town not fully at standard)
 **Commit `0bd271db` on main, pushed to GitHub, not deployed. Save version 168, no save-shape change.**
 

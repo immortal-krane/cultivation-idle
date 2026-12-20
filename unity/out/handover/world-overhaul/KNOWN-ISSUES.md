@@ -2,6 +2,23 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
+## Willowmere (2026-12-20, session 15, run r2)
+Closed this session:
+- Landing planks long for the canal: now 5 m (was 11 m); the fisherman waits at the planks' end, not over the water.
+- Town edge mostly lawn: from the air the ground inside the ring canal now has dug field rows, orchard corners, stack yards and hedges (417 rows, 57 orchard trees, 527 hedge bushes). Seen by me in t-air.
+- 7 people's walks touched goodsBarrels: now 0 (lifters stand further out).
+- Hunt check lines not printing: cause found in the check, fixed; 24 PASS 0 FAIL in four runs (details in `SESSION-HANDOVER.md` session 15).
+- Guards: the owner said keep the 14 guards (2026-12-20).
+- Ferry hull: measured, 0.9 m into the bank, reads as grounded.
+- Landing stone steps: seen by Haiku and me in r1 (s-steps2, s-steps4).
+Still open:
+- Fenced-yard lawns (view t-edge2) still read as plain grass; no sheds or paddies on the rim.
+- r2's landing and fisherman were not pictured again; Haiku has not looked at r2's edge sheet.
+- Wayside things: the bench picture is unclear (waystone seen by Haiku); I did not open the wayside sheet.
+- Frame time on town streets up about 0.3 to 1.2 ms (owner to say if acceptable); mill wheel side and moved seats still owner questions.
+- Nobody has played it by hand or heard it.
+- Repo state: `FoothillsCity.cs` and `FoothillsLayout.cs` show as modified only by line endings (git diff is empty); they are not someone else's changes (the session 14 handover said they were).
+
 ## Willowmere (2026-12-20, session 14, run q2)
 Session 14 closed or changed several of the session 13 lines below: more house styles (water-town family) and people in the streets (582 in the town) are done; the town-bridge riverside got a landing. Still open:
 - Landing stone steps ("10 stone steps down to a slab at the water" is a builder report line): no picture shows them; nobody has seen them.
