@@ -368,6 +368,7 @@ namespace AscendantDao.EditorTools
             float W, D; var bestN = Front(f, out W, out D);
             // A styled town (FoothillsSettle.cs TownFeet): about three plots in five take one of the town's own houses, the heavier ones toward its middle.
             Vector3 town_; bool styled = townStyle.TryGetValue(f, out town_) && !keepsMarket.Contains(town_), ownHere = styled && Hash01(f.c, 71) < 0.62f; float far = OutOfTown(f);
+            string styleHere = null; if (styled) styleName.TryGetValue(town_, out styleHere); bool dusty = styleHere == "dustVillage"; if (dusty) ownHere = Hash01(f.c, 71) < 0.9f; // a dust village's streets are nearly all its own earth houses
 
             KitStreet.Variant best = null; float bestScore = float.MaxValue, bsx = 1, bsz = 1;
             for (int pi = 0; pi < pools.Length; pi++)
@@ -382,7 +383,8 @@ namespace AscendantDao.EditorTools
                     if (!stall) score += Mathf.Abs(v.wealth - wealth) * 0.12f + (v.storeys != storeys ? 0.15f : 0f);
                     bool own = v.name.StartsWith("wt"); // a water town's own (watertown.py): only where a plan asks for them
                     if (own && !styled) continue;
-                    if (own && ownHere) score -= 0.45f * (v.name == "wtBoardHouse" || v.name == "wtShopLow" ? (far < 0.35f ? 0.6f : 1f) : far > 0.8f ? 0.6f : 1f);
+                    if (own && v.name.StartsWith("wtDust") != dusty) continue; // each style keeps to its own family
+                    if (own && ownHere) score -= 0.45f * (v.name == "wtBoardHouse" || v.name == "wtShopLow" || v.name == "wtDustLongHouse" || v.name == "wtDustShopLow" ? (far < 0.35f ? 0.6f : 1f) : far > 0.8f ? 0.6f : 1f);
                     else if (own) score += 1f;
                     // A little variety between neighbours of the same size.
                     float jitter = Mathf.Abs(Mathf.Sin(f.c.x * 12.9898f + f.c.y * 78.233f + NameSeed(v.name)));

@@ -84,6 +84,7 @@ namespace AscendantDao.EditorTools
         static void Mixes()
         {
             lentMix.Clear();
+            treeSwap.Clear(); if (land.plan["woods"] != null && land.plan["woods"]["swap"] != null) foreach (var s in land.plan["woods"]["swap"].Items) treeSwap["trees/" + s.Items[0].AsString()] = s.Items[1].AsString() == "" ? "" : "trees/" + s.Items[1].AsString();
             noBlossom = land.plan["woods"] != null && Num(land.plan["woods"], "blossom", 1) < 0.5f; woodMix.Clear(); shoreMix.Clear(); patches.Clear(); patches.AddRange(ReadPatches(land.plan["look"])); var w = land.plan["woods"]; woodThin = w == null ? 0f : Num(w, "thin", 0); Grove = w == null ? 0.77f : Num(w, "bamboo", 0.77f); if (w == null) return;
             ReadMix(w["mix"], woodMix); ReadMix(w["shore"], shoreMix);
         }
@@ -108,6 +109,11 @@ namespace AscendantDao.EditorTools
 
         /// <summary>A plan's "woods" with "blossom": 0: no cherry or plum anywhere in the land, not in its yards and orchards either.</summary>
         static bool noBlossom;
+        /// <summary>A plan's "woods" with "swap": [[kind, kind], ...]: every planted tree of the first kind (village, yard, orchard and wayside ones; not
+        /// the wild woods, which go by "mix") is one of the second in the same place at the same height; "" plants nothing there. Throws no dice.</summary>
+        static readonly Dictionary<string, string> treeSwap = new Dictionary<string, string>();
+        /// <summary>Changes the model to this land's; true where nothing is to be planted.</summary>
+        static bool SwapTree(ref string model) { string to; if (!treeSwap.TryGetValue(model, out to)) return false; if (to == "") return true; model = to; return false; }
 
         /// <summary>One of a mix: kinds keep to stands of their own, with a stray or two.</summary>
         static int FromMix(List<Growth> mix, Vector2 p, System.Random rnd, out float height)

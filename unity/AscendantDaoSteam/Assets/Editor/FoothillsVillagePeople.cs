@@ -20,11 +20,14 @@ namespace AscendantDao.EditorTools
             { "mountainVillage", new[] { "farmer", "townswoman", "townsman", "oldMan", "oldWoman", "monk", "youthFemale", "porter" } }
         };
 
+        static bool DustVillageAt(Vector2 c) { foreach (var t in styleName) if (t.Value == "dustVillage" && (new Vector2(t.Key.x, t.Key.y) - c).sqrMagnitude < t.Key.z * t.Key.z) return true; return false; }
+
         /// <summary>The ground of a village or a farm, where its people may walk.</summary>
         static bool InCountry(Vector2 p)
         {
             foreach (var v in villages) if ((v.c - p).sqrMagnitude < v.rad * v.rad * 2.25f) return true;
             foreach (var f in steads) if ((f.c - p).sqrMagnitude < 3600f) return true;
+            foreach (var m in moreMines) if ((m.Key.c - p).sqrMagnitude < 2500f) return true;
             return mineFoot != null && (mineFoot.c - p).sqrMagnitude < 2500f;
         }
 
@@ -52,7 +55,7 @@ namespace AscendantDao.EditorTools
                 foreach (var r in roads)
                 {
                     if (r.kind == "trail" || r.kind == "avenue" || r.id.StartsWith("city")) continue;
-                    foreach (var run in VillageRuns(v, r)) if (run.Count >= 8) WalkersOn(run, true, 0f, rnd, VillageLooks[v.kind], 46f);
+                    foreach (var run in VillageRuns(v, r)) if (run.Count >= 8) WalkersOn(run, true, 0f, rnd, VillageLooks[v.kind], DustVillageAt(v.c) ? 26f : 46f); // a dust village has no fields to be out in: more of its people are on its street
                 }
             count("walking the roads");
             report.Add("The villages' people: " + (folk.Count - before) + " (" + string.Join(", ", parts.ToArray()) + ")");

@@ -177,9 +177,10 @@ namespace AscendantDao.EditorTools
         static void VillageGround()
         {
             CarveTerraces(); CarveFlats();
-            if (mineFoot != null)
+            var mineFloors = new List<Foot>(); if (mineFoot != null) mineFloors.Add(mineFoot); foreach (var mm in moreMines) mineFloors.Add(mm.Key);
+            foreach (var f in mineFloors)
             {
-                var f = mineFoot; var o = Ax(f.yaw) * f.face; var s = new Vector2(-o.y, o.x); float y = 0; for (int i = -1; i <= 1; i++) { var p = f.c + o * 4.5f + s * i * 2f; y += Hat(p.x, p.y) / 3f; }
+                var o = Ax(f.yaw) * f.face; var s = new Vector2(-o.y, o.x); float y = 0; for (int i = -1; i <= 1; i++) { var p = f.c + o * 4.5f + s * i * 2f; y += Hat(p.x, p.y) / 3f; }
                 f.y = y;
                 for (float a = -5f; a <= 5f; a += 0.5f) for (float b = -4.3f; b <= 11f; b += 0.5f)
                     {

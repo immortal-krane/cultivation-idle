@@ -4,6 +4,7 @@
   "about": "Red Dust Crossroads (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a red-walled city built like a wheel, six avenues to six gates and six roads out of them to six other countries. Red tables of rock and broken arches to the north-east and the south, dunes blown up against the river in the south-east, green low country to the north and by the Foothills.",
   "edgeKeep": 96,
   "afoot": 1,
+  "wayside": "dry",
   "look": {
     "grass": "a27c4e",
     "earth": "b8683c",
@@ -126,12 +127,12 @@
       "suburbs": {"from": 22, "to": 200, "why": "the caravans that came too late for the gate"}
     },
     "towns": [
-      {"site": "ochreWells", "count": 22, "streets": 2, "form": "line"},
-      {"site": "mapleford", "count": 24, "streets": 2, "form": "line"},
-      {"site": "kilnrow", "count": 18, "streets": 2, "form": "cluster"},
-      {"site": "cinnabarCut", "count": 16, "streets": 2, "form": "cluster"},
-      {"site": "saltgate", "count": 30, "streets": 3, "form": "cluster"},
-      {"site": "caravanRest", "count": 12, "streets": 2, "form": "line"}
+      {"site": "ochreWells", "count": 22, "streets": 2, "form": "line", "style": "dustVillage", "dust": 0.55},
+      {"site": "mapleford", "count": 24, "streets": 2, "form": "line", "style": "dustVillage", "dust": 0.5},
+      {"site": "kilnrow", "count": 18, "streets": 2, "form": "cluster", "style": "dustVillage", "dust": 0.62},
+      {"site": "cinnabarCut", "count": 16, "streets": 2, "form": "cluster", "style": "dustVillage", "dust": 0.62},
+      {"site": "saltgate", "count": 30, "streets": 3, "form": "cluster", "style": "dustVillage", "dust": 0.6},
+      {"site": "caravanRest", "count": 12, "streets": 2, "form": "line", "style": "dustVillage", "dust": 0.66}
     ],
     "countryside": 20
   },
@@ -145,6 +146,8 @@
   ],
   "woods": {
     "thin": 0.1,
+    "blossom": 0,
+    "swap": [["greenPine", "redTwisted"], ["greenPineTall", "huangshanPine"], ["tallPine", "deadTree"], ["greenPineDark", "deadTree"], ["bamboo", ""], ["blossom", "redTwisted"], ["plumBlossom", "twisted"], ["banyan", "roundLeaf"]],
     "bamboo": 2,
     "mix": [
       {"kind": "redTwisted", "share": 5, "height": [5, 9]},
@@ -163,11 +166,11 @@
   "mines": [[1440, -1560], [2420, -2010]],
   "mineName": "the cinnabar diggings",
   "places": [
-    {"id": "milestone", "name": "the Milestone of All Roads", "keeps": "milestoneOfRoads", "model": "allRoads", "size": [9, 9, 9], "near": [2292, -1200], "exact": true, "facing": 210},
-    {"id": "caravanBanners", "name": "the Caravan Banners", "keeps": "caravanBanners", "model": "caravanBanners", "size": [14, 4, 10], "near": [2590, -1420], "to": 160, "rise": 2.5, "on": "level", "facing": 45, "clear": 6, "path": 300},
-    {"id": "customsHouse", "name": "the Old Customs House", "keeps": "oldCustomsHouse", "model": "customsHouse", "size": [19, 13, 9], "near": [3160, -1270], "to": 200, "rise": 3, "on": "level", "facing": 0, "clear": 6, "path": 500},
-    {"id": "debtorsWell", "name": "the Debtors' Well", "keeps": "hpDebtorsWell", "model": "debtorsWell", "size": [9, 9, 4], "near": [1980, -1580], "to": 200, "rise": 2.5, "on": "level", "clear": 6, "path": 500},
-    {"id": "saltTower", "name": "the gutted watchtower on the old salt road", "keeps": "terror_redDust", "model": "saltTower", "size": [12, 13, 15], "near": [3505, -2062], "to": 120, "rise": 3.5, "on": "level", "facing": 340, "clear": 9, "path": 250},
+    {"id": "milestone", "name": "the Milestone of All Roads", "keeps": "milestoneOfRoads", "model": "allRoads", "size": [9, 9, 9], "near": [2292, -1200], "exact": true, "facing": 210, "about": [{"what": "stoneBench", "at": [6.4, 0], "turn": 90}, {"what": "stoneBench", "at": [-6.4, 0], "turn": -90}]},
+    {"id": "caravanBanners", "name": "the Caravan Banners", "keeps": "caravanBanners", "model": "caravanBanners", "size": [14, 4, 10], "near": [2590, -1420], "to": 160, "rise": 2.5, "on": "level", "facing": 45, "clear": 6, "path": 300, "about": [{"what": "stoneBench", "at": [-9.2, 1]}, {"what": "goodsCrates", "at": [9.2, 1]}]},
+    {"id": "customsHouse", "name": "the Old Customs House", "keeps": "oldCustomsHouse", "model": "customsHouse", "size": [19, 13, 9], "near": [3160, -1270], "to": 200, "rise": 3, "on": "level", "facing": 0, "clear": 6, "path": 500, "about": [{"what": "hitchRail", "at": [-11.6, 8.6]}, {"what": "goodsCrates", "at": [11.6, 7.6]}, {"what": "postLanternRed", "at": [-4.2, 9.4]}, {"what": "postLanternRed", "at": [4.2, 9.4]}, {"what": "noticeBoard", "at": [7.4, 9.2]}, {"what": "goodsBarrels", "at": [12, 2.6]}, {"what": "trees/deadTree", "at": [-13.5, -3], "height": 6}]},
+    {"id": "debtorsWell", "name": "the Debtors' Well", "keeps": "hpDebtorsWell", "model": "debtorsWell", "size": [9, 9, 4], "near": [1980, -1580], "to": 200, "rise": 2.5, "on": "level", "clear": 6, "path": 500, "about": [{"what": "goodsJars", "at": [-6.2, 2]}, {"what": "stoneBench", "at": [6.6, 1], "turn": 90}, {"what": "potClay", "at": [5.6, -3.2]}, {"what": "postLanternRed", "at": [-5.6, 5.6]}, {"what": "trees/deadTree", "at": [-8.5, -4.5], "height": 5}, {"what": "goodsBaskets", "at": [-6.6, -2.6]}, {"what": "potClay", "at": [-5.2, -5.4]}]},
+    {"id": "saltTower", "name": "the gutted watchtower on the old salt road", "keeps": "terror_redDust", "model": "saltTower", "size": [12, 13, 15], "near": [3505, -2062], "to": 120, "rise": 3.5, "on": "level", "facing": 340, "clear": 9, "path": 250, "about": [{"what": "campTentA", "at": [-10.5, 5]}, {"what": "outdoorWeaponRack", "at": [9, 4]}, {"what": "goodsCrates", "at": [9.6, -2.4]}, {"what": "bannerRed", "at": [-8.4, -3]}]},
     {"id": "redArch0", "name": "the arches above the plain", "model": "redArches", "size": [18, 5, 13], "near": [2990, -560], "to": 140, "rise": 3.5, "on": "level", "facing": 200, "clear": 3},
     {"id": "redArch1", "name": "the arches above the plain", "model": "redArches", "size": [18, 5, 13], "near": [3180, -470], "to": 140, "rise": 3.5, "on": "level", "facing": 215, "clear": 3},
     {"id": "redArch2", "name": "a broken arch", "model": "redArch", "size": [11, 5, 13], "near": [2890, -690], "to": 140, "rise": 3.5, "on": "level", "facing": 170, "clear": 3},
@@ -176,9 +179,14 @@
     {"id": "redArch5", "name": "a broken arch", "model": "redArch", "size": [11, 5, 13], "near": [2820, -1960], "to": 140, "rise": 3.5, "on": "level", "facing": 60, "clear": 3},
     {"id": "redArch6", "name": "a broken arch", "model": "redArch", "size": [11, 5, 13], "near": [1800, -2060], "to": 140, "rise": 3.5, "on": "level", "facing": 20, "clear": 3},
     {"id": "redArch7", "name": "the last arch before the cinders", "model": "redArch", "size": [11, 5, 13], "near": [4420, -700], "to": 200, "rise": 3.5, "on": "level", "facing": 260, "clear": 3},
-    {"id": "caravanYard", "name": "the caravan yard at Saltgate", "model": "caravanserai", "size": [30, 26, 7], "near": [3520, -1130], "to": 170, "rise": 3, "on": "level", "facing": 0, "clear": 4, "path": 300},
-    {"id": "duneYard", "name": "the caravan yard at the wells", "model": "caravanserai", "size": [30, 26, 7], "near": [3180, -1740], "to": 170, "rise": 3, "on": "level", "facing": 60, "clear": 4, "path": 300},
-    {"id": "restAwning", "name": "the carriers' shade", "model": "awningRow", "size": [14, 5, 4], "near": [3330, -1760], "to": 110, "rise": 2, "on": "level", "facing": 200, "clear": 3, "path": 200}
+    {"id": "caravanYard", "name": "the caravan yard at Saltgate", "model": "caravanserai", "size": [30, 26, 7], "near": [3520, -1130], "to": 170, "rise": 3, "on": "level", "facing": 0, "clear": 4, "path": 300, "about": [{"what": "hitchRail", "at": [-17.4, 10]}, {"what": "hitchRail", "at": [17.4, 10]}, {"what": "goodsCartSacks", "at": [19.5, 3.6], "turn": 90}, {"what": "waterVat", "at": [17.6, -6]}, {"what": "hayStack", "at": [-18.6, 5]}, {"what": "campTentA", "at": [-21.5, -3]}]},
+    {"id": "duneYard", "name": "the caravan yard at the wells", "model": "caravanserai", "size": [30, 26, 7], "near": [3180, -1740], "to": 170, "rise": 3, "on": "level", "facing": 60, "clear": 4, "path": 300, "about": [{"what": "hitchRail", "at": [-17.4, 10]}, {"what": "hitchRail", "at": [17.4, 10]}, {"what": "goodsCartSacks", "at": [19.5, 3.6], "turn": 90}, {"what": "waterVat", "at": [17.6, -6]}, {"what": "hayStack", "at": [-18.6, 5]}, {"what": "campTentA", "at": [-21.5, -3]}]},
+    {"id": "restAwning", "name": "the carriers' shade", "model": "awningRow", "size": [14, 5, 4], "near": [3330, -1760], "to": 110, "rise": 2, "on": "level", "facing": 200, "clear": 3, "path": 200, "about": [{"what": "waterVat", "at": [-8.6, 0.6]}, {"what": "goodsJars", "at": [8.6, 0.6]}, {"what": "hitchRail", "at": [9.8, 4]}]},
+    {"id": "archAzure", "name": "the first arch on the Foothills road", "model": "redArch", "size": [11, 5, 13], "near": [1345, -330], "to": 70, "rise": 3.5, "on": "level", "facing": 120, "clear": 3, "about": [{"what": "campTentA", "at": [-8.5, 2.5]}, {"what": "hitchRail", "at": [8.2, 2.4]}, {"what": "goodsCrates", "at": [8.6, -1.8]}, {"what": "waystone", "at": [-6.6, 5.4]}, {"what": "goodsJars", "at": [-8.2, -2]}]},
+    {"id": "archFrost", "name": "the arch below the Frostpeak climb", "model": "redArch", "size": [11, 5, 13], "near": [3200, 870], "to": 70, "rise": 3.5, "on": "level", "facing": 200, "clear": 3, "about": [{"what": "campTentA", "at": [-8.5, 2.5]}, {"what": "hitchRail", "at": [8.2, 2.4]}, {"what": "goodsCrates", "at": [8.6, -1.8]}, {"what": "waystone", "at": [-6.6, 5.4]}, {"what": "goodsJars", "at": [-8.2, -2]}]},
+    {"id": "archKunlun", "name": "the arch on the Kunlun road", "model": "redArch", "size": [11, 5, 13], "near": [4200, -90], "to": 70, "rise": 3.5, "on": "level", "facing": 230, "clear": 3, "about": [{"what": "campTentA", "at": [-8.5, 2.5]}, {"what": "hitchRail", "at": [8.2, 2.4]}, {"what": "goodsCrates", "at": [8.6, -1.8]}, {"what": "waystone", "at": [-6.6, 5.4]}, {"what": "goodsJars", "at": [-8.2, -2]}]},
+    {"id": "archField", "name": "the arch where the Battlefield road leaves the plain", "model": "redArch", "size": [11, 5, 13], "near": [2368, -2380], "to": 70, "rise": 3.5, "on": "level", "facing": 180, "clear": 3, "about": [{"what": "campTentA", "at": [-8.5, 2.5]}, {"what": "hitchRail", "at": [8.2, 2.4]}, {"what": "goodsCrates", "at": [8.6, -1.8]}, {"what": "waystone", "at": [-6.6, 5.4]}, {"what": "goodsJars", "at": [-8.2, -2]}]},
+    {"id": "archMarsh", "name": "the last arch before the marsh", "model": "redArch", "size": [11, 5, 13], "near": [700, -2230], "to": 70, "rise": 3.5, "on": "level", "facing": 240, "clear": 3, "about": [{"what": "campTentA", "at": [-8.5, 2.5]}, {"what": "hitchRail", "at": [8.2, 2.4]}, {"what": "goodsCrates", "at": [8.6, -1.8]}, {"what": "waystone", "at": [-6.6, 5.4]}, {"what": "goodsJars", "at": [-8.2, -2]}]}
   ],
   "hunts": {"caravanRoad": [3050, -1060], "tollFort": [2985, -1440]},
   "banks": [

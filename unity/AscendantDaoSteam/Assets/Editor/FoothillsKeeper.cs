@@ -65,6 +65,10 @@ namespace AscendantDao.EditorTools
             {
                 var s = mineFoot.c + FrontOf(mineFoot) * 9f; add(SaveId("mine"), MineTitle, mineFoot.c, Hat(mineFoot.c.x, mineFoot.c.y), 11f, s, Hat(s.x, s.y)); list[list.Count - 1].underground = true;
             }
+            foreach (var m in moreMines) // a second mining village's mouth: a kept place of its own, after the first so no other place's order moves
+            {
+                var s = m.Key.c + FrontOf(m.Key) * 9f; string vid = m.Value.id; add(SaveId("mine" + char.ToUpperInvariant(vid[0]) + vid.Substring(1)), MoreMineTitle(m.Value), m.Key.c, Hat(m.Key.c.x, m.Key.c.y), 11f, s, Hat(s.x, s.y)); list[list.Count - 1].underground = true;
+            }
             return list;
         }
 

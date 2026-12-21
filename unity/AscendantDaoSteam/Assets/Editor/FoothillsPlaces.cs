@@ -183,7 +183,7 @@ namespace AscendantDao.EditorTools
             KeyValuePair<string, Vector2> to; if (!Behind.TryGetValue(p.v.name, out to)) return;
             if (!caverns.Contains(to.Key)) { report.Add("    no cavern " + to.Key + " behind " + p.v.name + " (run art/blender/steamkit/build.py)"); return; }
             var u = mouth.gameObject.AddComponent<Underground>(); u.room = "Rooms/" + to.Key; u.seed = Mathf.Abs(Mathf.RoundToInt(p.at.x * 13f + p.at.z * 7f));
-            u.title = p.f == mineFoot ? MineTitle : p.v.name; foreach (var o in places) if (o.foot == p.f) u.title = o.name;
+            u.title = p.f == mineFoot ? MineTitle : p.v.name; foreach (var mm in moreMines) if (mm.Key == p.f) u.title = MoreMineTitle(mm.Value); foreach (var o in places) if (o.foot == p.f) u.title = o.name;
             u.entry = new Bounds(new Vector3(0, 1.5f, to.Value.x), new Vector3(3.4f, 3f, 1.3f)); u.outside = new Vector3(0, 0.1f, to.Value.y); u.below = new Vector3(0, lo - p.at.y - 30f, to.Value.x);
             report.Add("  " + to.Key + " lies behind " + u.title + ", " + (-u.below.y).ToString("0") + " m down");
         }
@@ -614,7 +614,7 @@ namespace AscendantDao.EditorTools
             // under a tree, a woodpile, a cart left by its owner or a waystone. Its own dice, and after every place is put, so nothing else moves.
             if (Foothills || land.plan != null && land.plan["wayside"] != null) // Azure, and any land whose plan asks ("wayside": true)
             {
-                var wr = new System.Random(9173); int wayside = 0; var seen = new List<string>(); // a few, with the road point beside them, for a picture from the road
+                var wr = new System.Random(9173); int wayside = 0; bool dryWay = !Foothills && land.plan["wayside"].String == "dry"; var seen = new List<string>(); // a few, with the road point beside them, for a picture from the road
                 foreach (var r in roads)
                 {
                     if (r.id == null || r.kind == "trail" || r.kind == "street" || r.id.StartsWith("place") || r.id.StartsWith("city") || r.id.StartsWith("sect") || r.pts.Count < 30) continue;
@@ -623,7 +623,17 @@ namespace AscendantDao.EditorTools
                         var d = (r.pts[i + 1] - r.pts[i - 1]).normalized; var sd = new Vector2(-d.y, d.x) * (wr.NextDouble() < 0.5 ? 1f : -1f); double pick = wr.NextDouble();
                         var q = r.pts[i] + sd * (r.width * 0.5f + 1.5f + Rand(wr, 0f, 1.2f)); int c = Cell(q.x, q.y);
                         if (InCity(q) || !float.IsNaN(waterAt[c]) || roadAt[c] > 0.05f || used[c] != 0 || Blocked(q, 1.6f) || Rise(q, 1.5f) > 0.8f || !Clear(q, 1.2f, null, false) || NearBridge(q, 9f)) continue;
-                        if (pick < 0.3) { Grow(wr.NextDouble() < 0.5 ? "nature/rock2" : "nature/rock1", q, Rand(wr, 0.5f, 1f), wr, -0.08f); Grow("nature/flowers", q + sd * 0.9f + d * 0.6f, Rand(wr, 0.5f, 0.8f), wr); Grow("nature/flowersTall", q - d * 1f + sd * 0.4f, Rand(wr, 0.7f, 1f), wr); }
+                        if (dryWay)
+                        {
+                            // A dry land's roadside ("wayside": "dry"): stones, a dead tree, a red maple over a bench, water jars left for whoever comes next. No flowers or fern.
+                            if (pick < 0.3) { Grow(wr.NextDouble() < 0.5 ? "nature/rock2" : "nature/rock1", q, Rand(wr, 0.5f, 1.1f), wr, -0.08f); Grow("nature/rock3", q + sd * 0.9f + d * 0.6f, Rand(wr, 0.4f, 0.7f), wr, -0.06f); }
+                            else if (pick < 0.55) { Grow("trees/deadTree", q + sd * 0.8f, Rand(wr, 3.5f, 5.5f), wr); Grow("nature/rock3", q - d * 1.2f, Rand(wr, 0.4f, 0.8f), wr, -0.06f); }
+                            else if (pick < 0.7) { Stand("stoneBench", q, YawAlong(d)); Grow("trees/redTwisted", q + sd * 2.6f, Rand(wr, 5f, 7f), wr); }
+                            else if (pick < 0.82) { Stand("goodsJars", q + sd * 0.5f, YawAlong(d)); }
+                            else if (pick < 0.92) Stand("handCart", q + sd * 0.6f, YawAlong(d) + Rand(wr, -25f, 25f));
+                            else Stand("waystone", q, YawOfDir(-sd));
+                        }
+                        else if (pick < 0.3) { Grow(wr.NextDouble() < 0.5 ? "nature/rock2" : "nature/rock1", q, Rand(wr, 0.5f, 1f), wr, -0.08f); Grow("nature/flowers", q + sd * 0.9f + d * 0.6f, Rand(wr, 0.5f, 0.8f), wr); Grow("nature/flowersTall", q - d * 1f + sd * 0.4f, Rand(wr, 0.7f, 1f), wr); }
                         else if (pick < 0.55) { Grow("nature/bushWild", q + sd * 0.6f, Rand(wr, 1f, 1.5f), wr, -0.05f); Grow("nature/fern", q + d * 1.1f, Rand(wr, 0.6f, 0.9f), wr); Grow("nature/rock3", q - d * 1.2f, Rand(wr, 0.4f, 0.7f), wr, -0.06f); }
                         else if (pick < 0.7) { Stand("stoneBench", q, YawAlong(d)); Grow("trees/roundLeaf", q + sd * 2.6f, Rand(wr, 5.5f, 7.5f), wr); }
                         else if (pick < 0.82) Stand("woodPile", q + sd * 0.5f, YawAlong(d));

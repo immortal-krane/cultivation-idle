@@ -22,6 +22,12 @@ namespace AscendantDao.EditorTools
         static readonly Dictionary<Foot, Vector2[]> boats = new Dictionary<Foot, Vector2[]>();
         static readonly List<KeyValuePair<Vector2, float>> boatAt = new List<KeyValuePair<Vector2, float>>();
         static Foot mineFoot;
+        /// <summary>The village mineFoot is by, and a land's other mines (an earlier mining village's): mouth and village. The last mining village's is
+        /// mineFoot, which keeps the save's "mine"; each other one keeps "mine" + its village's id ("mineKilnrow").</summary>
+        static Village mineVillage;
+        static readonly List<KeyValuePair<Foot, Village>> moreMines = new List<KeyValuePair<Foot, Village>>();
+        static string MoreMineTitle(Village v) { var n = land.plan["mineNames"]; return n != null && n[v.id] != null ? n[v.id].AsString() : "the " + v.name + " diggings"; }
+        static bool IsMine(Foot f) { if (f == null) return false; if (f == mineFoot) return true; foreach (var m in moreMines) if (m.Key == f) return true; return false; }
         static byte[] used;    // 1 m cells taken by a yard (1), a field (2) or the rice terraces (3)
         static float[] soilAt; // bare and tilled earth, 0 to 1
         static bool[] mudAt;   // a marsh village's mud: bare earth like soilAt's, but nobody's, so the wild reeds may stand on it
@@ -33,7 +39,8 @@ namespace AscendantDao.EditorTools
             { "farmHouseA", new Vector3(8.4f, 5.6f, 1) }, { "farmHouseB", new Vector3(10.4f, 6f, 1) }, { "farmHouseC", new Vector3(12.4f, 6.4f, 1) }, { "farmHouseD", new Vector3(6.4f, 5f, 0) }, { "farmHouseE", new Vector3(9.4f, 5.8f, 1) },
             { "cabinA", new Vector3(8.4f, 5.6f, 1) }, { "cabinB", new Vector3(6.4f, 5f, 0) }, { "cabinC", new Vector3(10.4f, 6f, 1) },
             { "minerA", new Vector3(8.4f, 5.6f, 0) }, { "minerB", new Vector3(6.4f, 5f, 0) }, { "minerC", new Vector3(10.4f, 6f, 1) },
-            { "wtEarthCottage", new Vector3(9.4f, 5.8f, 1) }, { "wtReedCottage", new Vector3(9.4f, 5.8f, 1) }, { "wtMarshHouseA", new Vector3(8.4f, 5.6f, 1) }, { "wtMarshHouseB", new Vector3(10.4f, 6f, 1) }, { "wtMarshHouseD", new Vector3(6.4f, 5f, 0) } // a water town's cottages (watertown.py): farmHouseE's size
+            { "wtEarthCottage", new Vector3(9.4f, 5.8f, 1) }, { "wtReedCottage", new Vector3(9.4f, 5.8f, 1) }, { "wtMarshHouseA", new Vector3(8.4f, 5.6f, 1) }, { "wtMarshHouseB", new Vector3(10.4f, 6f, 1) }, { "wtMarshHouseD", new Vector3(6.4f, 5f, 0) },
+            { "wtDustHouseA", new Vector3(8.4f, 5.6f, 0) }, { "wtDustHouseB", new Vector3(10.4f, 6f, 1) }, { "wtDustHouseD", new Vector3(6.4f, 5f, 0) }, { "wtDustCottage", new Vector3(9.4f, 5.8f, 0) } // a water town's cottages (watertown.py): farmHouseE's size
         };
 
         /// <summary>The houses of a town whose plan gives it a "style" (its own houses of the kits, watertown.py): the town's middle and its radius.</summary>
@@ -55,6 +62,20 @@ namespace AscendantDao.EditorTools
                 float m = Hash01(f.c, 61); if (m > 0.8f) return model;
                 switch (model) { case "farmHouseA": return "wtMarshHouseA"; case "farmHouseB": return "wtMarshHouseB"; case "farmHouseD": return "wtMarshHouseD"; case "farmHouseE": return m < 0.5f ? "wtReedCottage" : "wtEarthCottage"; default: return model; }
             }
+            if (townStyle.TryGetValue(f, out mid) && styleName.TryGetValue(mid, out sn) && sn == "dustVillage")
+            {
+                // A dust village: rammed earth under flat roofs or ochre tile (watertown.py wtDust*), each the size of the house it replaces. No log
+                // cabins where no forest is; one miner's stone house in two stays, and a thatched farmhouse now and then.
+                float m = Hash01(f.c, 61); if (model.StartsWith("miner") ? m > 0.75f : model.StartsWith("farm") && m > 0.92f) return model;
+                switch (model)
+                {
+                    case "farmHouseA": case "cabinA": case "minerA": return "wtDustHouseA";
+                    case "farmHouseB": case "cabinC": case "minerC": return "wtDustHouseB";
+                    case "farmHouseD": case "cabinB": case "minerB": return "wtDustHouseD";
+                    case "farmHouseE": return "wtDustCottage";
+                    default: return model;
+                }
+            }
             if (model != "farmHouseE" || !townStyle.ContainsKey(f)) return model;
             float h = Hash01(f.c, 61), far = OutOfTown(f) > 0.6f ? 1f : 0f;
             return h < 0.22f + 0.2f * far ? "wtReedCottage" : h < 0.62f + 0.2f * far ? "wtEarthCottage" : model;
@@ -67,7 +88,7 @@ namespace AscendantDao.EditorTools
 
         static void ForgetVillages()
         {
-            villages.Clear(); steads.Clear(); plots.Clear(); townStyle.Clear(); styleName.Clear(); townMud.Clear(); keepsMarket.Clear(); boatAt.Clear(); fields.Clear(); rails.Clear(); terraces.Clear(); mineFoot = null;
+            villages.Clear(); steads.Clear(); plots.Clear(); townStyle.Clear(); styleName.Clear(); townMud.Clear(); keepsMarket.Clear(); boatAt.Clear(); fields.Clear(); rails.Clear(); terraces.Clear(); mineFoot = null; mineVillage = null; moreMines.Clear();
             used = new byte[FW * FH]; soilAt = new float[FW * FH]; mudAt = new bool[FW * FH]; greenAt = new bool[FW * FH]; railAt = new bool[FW * FH]; Sands(); // LandCoast.cs
         }
 
@@ -228,6 +249,8 @@ namespace AscendantDao.EditorTools
                     default: Fields(v.c, 20f, 100f, 2, rnd); break;
                 }
             foreach (var f in steads) Fields(f.c, 10f, 46f, rnd.NextDouble() < 0.6 ? 2 : 1, rnd);
+            // A dust village's fields are dry ones: the same plots, millet or fallow where cabbages and greens would have stood (no dice thrown).
+            foreach (var t in styleName) { float dust; if (t.Value != "dustVillage" || !townMud.TryGetValue(t.Key, out dust) || dust < 0.6f) continue; foreach (var fl in fields) if ((fl.c - new Vector2(t.Key.x, t.Key.y)).magnitude < t.Key.z + 175f && (fl.crop == "cabbage" || fl.crop == "greens")) fl.crop = Hash01(fl.c, 83) < 0.55f ? "fallow" : "millet"; }
             Boats(rnd);
             report.Add("  villages and farms: " + yards + " fenced yards, " + fields.Count + " fields and orchards, " + steads.Count + " farmsteads, " + terraces.Count + " hillside of rice terraces");
         }
@@ -248,9 +271,13 @@ namespace AscendantDao.EditorTools
                 case "mining":
                 {
                     System.Func<Vector2, Vector2> down = p => { var g = new Vector2(Hat(p.x + 5, p.y) - Hat(p.x - 5, p.y), Hat(p.x, p.y + 5) - Hat(p.x, p.y - 5)); return g.sqrMagnitude < 1e-4f ? Vector2.right : -g.normalized; };
+                    var mineWas = mineFoot; var mineWasOf = mineVillage;
                     mineFoot = Raise("mineMouth", "farm", 13f, 7f, 6f, v.c, 35f, 190f, 99f, rnd, (p, o) => Mathf.Min(8f, Hat(p.x - o.x * 7f, p.y - o.y * 7f) - Hat(p.x + o.x * 4f, p.y + o.y * 4f)) * 2f - Rise(p + o * 9f, 4f) * 2.5f, down);
-                    if (mineFoot != null)
+                    if (mineFoot == null) mineFoot = mineWas; // no room for this one: the earlier village's stays the land's mine
+                    else
                     {
+                        if (mineWas != null) moreMines.Add(new KeyValuePair<Foot, Village>(mineWas, mineWasOf));
+                        mineVillage = v;
                         mineFoot.fixedY = true; report.Add("  the mine: " + (-mineFoot.c.x).ToString("0") + " E, " + (-mineFoot.c.y).ToString("0") + " N");
                         // The way in is the mine's own: no yard is fenced across it (Mirage Sands' mouth stood shut behind a neighbour's fence).
                         var o = FrontOf(mineFoot); Take(mineFoot.c + o * 9f, new Vector2(-o.y, o.x), o, 5f, 11f, 1);
@@ -324,6 +351,7 @@ namespace AscendantDao.EditorTools
 
         static void Grow(string model, Vector2 p, float height, System.Random rnd, float lift = 0f)
         {
+            if (SwapTree(ref model)) { Rand(rnd, 0, 360); return; } // the same dice, nothing planted
             if (noBlossom && model == "trees/blossom") model = "trees/twisted"; else if (noBlossom && model == "trees/plumBlossom") model = "trees/willow"; // the same places and heights, a tree of this land's
             plants.Add(new Plant { model = model, at = new Vector3(p.x, Hat(p.x, p.y) + lift, p.y), yaw = Rand(rnd, 0, 360), height = height });
             Tally(model.StartsWith("trees/") ? "country: trees" : "country: shrubs and flowers");
@@ -352,7 +380,8 @@ namespace AscendantDao.EditorTools
             foreach (var f in steads) Trees(f.c, 10f, 34f, rnd.Next(5, 10), new[] { "trees/roundLeaf", "trees/twisted", "trees/roundLeafTall", "trees/plumBlossom" }, 5.5f, 8.5f, rnd);
             foreach (var t in terraces) Trees(t.c, t.rx + 6f, t.rx + 34f, 22, new[] { "trees/roundLeaf", "trees/greenPine", "trees/twisted", "trees/bamboo" }, 5.5f, 8.5f, rnd);
             foreach (var b in boatAt) Stand("boat", b.Key, b.Value, waterAt[Cell(b.Key.x, b.Key.y)] - 0.18f);
-            if (mineFoot != null) MineYard(rnd);
+            if (mineFoot != null) MineYard(mineFoot, rnd);
+            { var more = new System.Random(7717); foreach (var m in moreMines) MineYard(m.Key, more); } // dice of their own, so the first mine's land does not move for them
             TownGreens();
         }
 
@@ -367,7 +396,8 @@ namespace AscendantDao.EditorTools
             foreach (var t in towns)
             {
                 var rnd = new System.Random(4409); var c = new Vector2(t.x, t.y); float R = t.z; int beds = 0, trees = 0, things = 0, wells = 0; var wellAt = new List<Vector2>();
-                string sn; if (styleName.TryGetValue(t, out sn) && sn == "marshVillage") { MarshGreens(c, R, rnd); float mud; if (townMud.TryGetValue(t, out mud)) MudGround(c, R, mud); continue; }
+                string sn; if (styleName.TryGetValue(t, out sn) && sn == "dustVillage") { DustGreens(c, R, rnd); float dust; if (townMud.TryGetValue(t, out dust)) MudGround(c, R, dust, "dust village's trodden earth"); continue; }
+                if (styleName.TryGetValue(t, out sn) && sn == "marshVillage") { MarshGreens(c, R, rnd); float mud; if (townMud.TryGetValue(t, out mud)) MudGround(c, R, mud); continue; }
                 for (float x = -R; x <= R; x += 6f)
                     for (float z = -R; z <= R; z += 6f)
                     {
@@ -438,7 +468,7 @@ namespace AscendantDao.EditorTools
         /// rough grass left in it. After everything has been set down, and with no random numbers, so nothing moves for it; roads, water, fields and
         /// yards keep what they have. The reeds on it are the plan's ("look" patches, "reeds").
         /// </summary>
-        static void MudGround(Vector2 c, float R, float mud)
+        static void MudGround(Vector2 c, float R, float mud, string what = "marsh village's mud")
         {
             int bare = 0, all = 0; float reach = R + 44f;
             ForCells(RectAround(new Vector2(-c.x, -c.y), reach, reach), (k, en) =>
@@ -449,7 +479,37 @@ namespace AscendantDao.EditorTools
                 float s = here * Mathf.Lerp(0.22f, 0.92f, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.98f - mud, 1.14f - mud, broad))); all++;
                 if (s <= soilAt[k]) return; if (soilAt[k] <= 0.3f && s > 0.3f) mudAt[k] = true; soilAt[k] = s; if (s > 0.5f) bare++;
             });
-            report.Add("  the marsh village's mud: " + bare + " of " + all + " square metres of its open ground bare");
+            report.Add("  the " + what + ": " + bare + " of " + all + " square metres of its open ground bare");
+        }
+
+        /// <summary>
+        /// A dust village's open ground ("style": "dustVillage"): water jars and vats, a well or two, hitching rails, carts, crates, hay and firewood
+        /// brought in, a red maple or a dead tree here and there, hardly a dug bed. Squared to the nearest house and clear of roads, water, yards and doors.
+        /// </summary>
+        static void DustGreens(Vector2 c, float R, System.Random rnd)
+        {
+            int beds = 0, trees = 0, things = 0, wells = 0;
+            for (float x = -R - 6f; x <= R + 6f; x += 4f)
+                for (float z = -R - 6f; z <= R + 6f; z += 4f)
+                {
+                    var p = c + new Vector2(x + Rand(rnd, -1.6f, 1.6f), z + Rand(rnd, -1.6f, 1.6f)); float pick = (float)rnd.NextDouble(), yaw = Rand(rnd, 0, 360), tall = Rand(rnd, 0f, 1f), out_ = (p - c).magnitude;
+                    if (out_ > R + 6f || !Clear(p, 1.8f) || Blocked(p, 1.4f) || ByPlant(p, 2f) || Rise(p, 2.2f) > 0.5f) continue;
+                    bool before = false; Foot near = null; float nd = 14f;
+                    foreach (var f in feet)
+                    {
+                        if ((f.c - p).sqrMagnitude > 900f) continue;
+                        float W, D; var n = Front(f, out W, out D); var o = p - f.c; float fwd = Vector2.Dot(o, n) - D * 0.5f, lat = Mathf.Abs(Vector2.Dot(o, new Vector2(-n.y, n.x)));
+                        if (fwd > -0.5f && fwd < 5f && lat < W * 0.5f + 1.2f) { before = true; break; } // the way to a door stays open
+                        float d = FootDist(f, p); if (d < nd) { nd = d; near = f; }
+                    }
+                    if (before) continue;
+                    if (near != null) { float W, D; var n = Front(near, out W, out D); yaw = YawOfDir(n); }
+                    if (pick < 0.02f && beds < 4) { Stand("vegBed", p, yaw); beds++; }
+                    else if (pick < 0.08f && trees < 14) { if (nd > 3.5f) { Grow(pick < 0.06f ? "trees/redTwisted" : "trees/deadTree", p, 4.5f + tall * 2.6f, rnd); trees++; } }
+                    else if (pick < 0.105f && wells < 2 && out_ < R * 0.7f) { Stand("villageWell", p, yaw); wells++; }
+                    else if (pick < 0.56f && things < 120 && nd < 12f) { Stand(Pick(rnd, "waterVat", "goodsJars", "potClay", "hitchRail", "goodsCrates", "woodPile", "goodsBarrels", "hayStack", "goodsJars", "waterVat", "handCart", "goodsBaskets"), p, yaw); things++; }
+                }
+            report.Add("  the dust village's open ground: " + things + " jars, vats, rails, carts and stores, " + trees + " red maples and dead trees, " + wells + " wells, " + beds + " dug beds");
         }
 
         /// <summary>A stand of reed tall enough to see from the street (three clumps, waist to chest high) on a patch of wet mud.</summary>
@@ -640,9 +700,9 @@ namespace AscendantDao.EditorTools
             }
         }
 
-        static void MineYard(System.Random rnd)
+        static void MineYard(Foot f, System.Random rnd)
         {
-            var f = mineFoot; var o = Ax(f.yaw) * f.face; var s = new Vector2(-o.y, o.x);
+            var o = Ax(f.yaw) * f.face; var s = new Vector2(-o.y, o.x);
             System.Action<string, float, float, float> put = (w, across, along, yaw) => { var p = f.c + s * across + o * along; if (!Blocked(p, 0.2f) && !WaterHere(p.x, p.y) && Rise(p, 1f) < 1.2f) Stand(w, p, YawOfDir(o) + yaw); };
             put("oreCart", -2.9f, 4.4f, 90f); put("oreCart", -3.4f, 8f, 60f); put("oreHeap", 4.6f, 7.4f, 20f); put("oreHeap", 5.6f, 10.4f, 130f); put("oreHeap", -5.6f, 6.6f, 70f);
             put("barrels", -6.4f, 10f, 0f); put("crates", 7.4f, 5.6f, 30f); put("woodPile", -8.4f, 6f, 10f); put("postLanternCream", 2.9f, 5f, 180f);

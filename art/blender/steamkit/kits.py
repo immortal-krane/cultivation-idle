@@ -106,6 +106,20 @@ def _roof(m, look, w, d, top_z, kind, lod, thatch=False, eave_reach=None, horns=
     reach = eave_reach if eave_reach is not None else 0.8 + 0.2 * wealth
     ry = d / 2 + reach
     rise = 0.5 * ry + 0.25
+    if kind == 'flat':
+        # a dry country's roof (a plan's "style": "dustVillage"): earth tamped on poles, a low wall round it, the pole ends out of the walls
+        z, t, up = top_z + band, 0.3, 0.46
+        m.box((-w / 2 + 0.1, -d / 2 + 0.1, z), (w / 2 - 0.1, d / 2 - 0.1, z + 0.1), look.wall, skip=('bottom',))
+        for a, b in (((-w / 2 - 0.1, -d / 2 - 0.1), (w / 2 + 0.1, -d / 2 - 0.1 + t)), ((-w / 2 - 0.1, d / 2 + 0.1 - t), (w / 2 + 0.1, d / 2 + 0.1)),
+                     ((-w / 2 - 0.1, -d / 2 - 0.1 + t), (-w / 2 - 0.1 + t, d / 2 + 0.1 - t)), ((w / 2 + 0.1 - t, -d / 2 - 0.1 + t), (w / 2 + 0.1, d / 2 + 0.1 - t))):
+            m.box((a[0], a[1], z - 0.02), (b[0], b[1], z + up), look.wall)
+        if lod == 0:
+            n = max(2, round(w / 1.15))
+            for i in range(n):
+                x = -w / 2 + (i + 0.5) * w / n
+                for sy in (-1, 1):
+                    P.pole(m, (x, sy * (d / 2 - 0.05), top_z - 0.16), (x, sy * (d / 2 + 0.42), top_z - 0.16), 0.075, look.frame['Y'], n=6)
+        return z + up
     mats = look.roof(lod, thatch)
     cover = 'courses' if (thatch or lod) else 'tile'
     courses = 4 if thatch and not lod else 1
@@ -293,7 +307,8 @@ def _thatched_lod2(name, w, d, top_z, look):
 # -- a town's own styles (watertown.py): other walls, timbers and tiles on the same frame ---------------------
 
 BOARD, FOOTING = '#6e5236', '#8a857a'  # weathered boards, and the river stone a damp town stands its walls on
-WALLS = {'plaster': lambda: P.flat(P.PLASTER), 'earth': lambda: P.flat(EARTH, bands=True), 'board': lambda: P.timber(BOARD)['Z']}
+WALLS = {'plaster': lambda: P.flat(P.PLASTER), 'earth': lambda: P.flat(EARTH, bands=True), 'board': lambda: P.timber(BOARD)['Z'],
+         'clay': lambda: P.flat('#a8643a'), 'pale': lambda: P.flat('#c4b899')}  # a dust village's: the red plain's own earth, and limewash gone to sand
 
 
 def _styled(look, style):
@@ -383,6 +398,11 @@ def residence(spec, lod=0):
         look.wall = {'stone': P.stone(0.6, 0.3, hexcol='#8a857a'), 'log': P.timber(LOG)['X'], 'plaster': P.flat(P.PLASTER)}.get(walls, look.wall)
     if lod == 2 and thatch and (walls or style):
         return _thatched_lod2(name, w, d, top_z, look)
+    if lod == 2 and spec.get('roof') == 'flat':  # the far model of a flat-roofed house: its plinth and one block of wall
+        m = kit.Model(name)
+        m.box((-w / 2 - 0.35, -d / 2 - 0.35, 0), (w / 2 + 0.35, d / 2 + 0.35, ph), look.stone, skip=('bottom',))
+        m.box((-w / 2 - 0.1, -d / 2 - 0.1, ph), (w / 2 + 0.1, d / 2 + 0.1, top_z + 0.66), look.wall, skip=('bottom',))
+        return m
     if lod == 2:
         return _box_lod2(name, w, d, top_z, ph, 0.5 * (d / 2 + 0.8) + 0.25, look)
 
@@ -446,7 +466,7 @@ def residence(spec, lod=0):
                 xo = sx * (w / 2 + 0.03)
                 m.box((min(xo, xo + sx * 0.06), y0 + 0.1, z0 + 0.86), (max(xo, xo + sx * 0.06), y1 - 0.1, z0 + 0.94), look.frame['Y'])
             m.box((x0 + 0.1, y1 + 0.03, z0 + 0.86), (x1 - 0.1, y1 + 0.09, z0 + 0.94), look.frame['X'])
-    if lod == 0 and not thatch:
+    if lod == 0 and not thatch and spec.get('roof') != 'flat':
         _eave_details(m, look, x0, x1, y0, y1, posts_x, posts_y, top_z - 0.22, wealth, sides=wealth > 0)
     kind = spec.get('roof') or ('hip' if wealth > 0 and rnd.random() < 0.6 else 'gable')
     if walls == 'log' and lod == 0:
