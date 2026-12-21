@@ -1,5 +1,22 @@
 # Session handover
 
+## Session 19 (2026-12-21, Claude Opus): Red Dust Crossroads second pass (FINISHED; all six villages and the farmsteads at standard in my view, border country not)
+**Commit `952f5fa4` on main, pushed, not deployed. Save version 168, no save-shape change.** Two rebuilds; the second is final. Not played by hand, not heard.
+
+**Done**
+- Two new Blender-built houses, wtDustHouseF (clay) and G (pale), 6.4 x 5 m, for the narrow plots. Kit now 831 variants.
+- Every village house, shop front, inn and country farmstead in Red Dust takes a dust model. Plan key `"farmsteads": "dust"` does the countryside; `Fit` in `FoothillsKits.cs` keeps a dusty town to dust models.
+- Mapleford and Ochre Wells: two new `look.patches` (with `"thin": 0`, or gather spots move) and higher `dust`; pine and blossom out of the green patches' mixes.
+- `TreeFor` in `FoothillsWilds.cs`: a land that swaps a tree away no longer borrows it from a neighbour near the border. Only Red Dust has a swap list, so no other land changes.
+- People: a tea-awning customer leaves by the street side, a stool-sitter picks a clear way out; the last few with no door look as far as 1100 m.
+- `archEmber`, the sixth border arch.
+
+**How to repeat**: `out/overhaul/v1/cmp.py` compares a dry run with `v1/dry0.json`; `v1/checks.sh` runs every game check one at a time; `v1/wait.sh` waits for the build (set its start time first).
+
+**Traps**: a prop named goodsCrates brings a porter who needs a home. Unity part of a build must be pasted as one compact `execute_code`; it answers "failed" but runs, go by the batch log. The editor's import worker holds about 8 GB; the build still finished with 3.8 GB free.
+
+**Open**: `KNOWN-ISSUES.md` top. **Next**: the owner looks at `v1/f-maple.jpg`, `f-street.jpg`, `f-border.jpg`; then the fifth land (Ember Wastes).
+
 ## Session 18 (2026-12-21, Claude Fable): Red Dust Crossroads first pass (FINISHED; four villages, lore places and arches at standard in my view, Mapleford and the border country not)
 **Commit `fa7eb7ae` on main, pushed, not deployed. Save version 168, no save-shape change.** Two Red Dust rebuilds; the second is final (pack 4122 MB, 1597 s, 0 errors). Not played by hand, not heard.
 

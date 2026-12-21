@@ -175,4 +175,14 @@ Not played by hand, not heard. The numbers above in "Settlements" and "People" a
 - Not done: 4 city market people still walk into stalls; 3 with no way home (was 1); the customs strongroom box, the Debtors' Well coin sound and the tint seams are untouched; 12 rain shelters moved in the dry run.
 - Note: the commit title says no blossom grows in the dust; pink blossom trees still stand beside Mapleford and near Ochre Wells.
 
-Status: Session 18 first pass done (pictures and checks green; four villages at standard, Mapleford and Ochre Wells' rim not). Earlier: Reviewed from reports and plans only.
+Status then: Session 18 first pass done (pictures and checks green; four villages at standard, Mapleford and Ochre Wells' rim not). Earlier: Reviewed from reports and plans only.
+
+## Session 19 status (2026-12-21, run v1, commit `952f5fa4`, not deployed, save 168)
+Not played by hand, not heard. This replaces session 18's "NOT at standard" and "Not done" lists; numbers in `TEST-RESULTS.md` (nineteenth session).
+- At standard in pictures and checks, in my view: all six villages (Mapleford and Ochre Wells' rim now dry, no grey-tile or thatched dwelling anywhere, 5 dust shop fronts), the countryside farmsteads, the six border arches (Ember added), the lore places' dressing, both mines.
+- NOT at standard: border country between the arches; the Foothills and Frostpeak roads still run through green lawn.
+- People: 0 with no way home, 0 walk into stalls; 1 porter brushes his own barrels at 2325 E, -1055 N.
+- Moved: wood spots 6 and 14, ore spot 20, rain shelters 3, 5, 6, 8.
+- Not seen: the two new houses' insides, anything moving. Untouched: strongroom box, Debtors' Well sound, tint seams, far trees as flat squares on the Ember road.
+
+Status: Session 19 second pass done.

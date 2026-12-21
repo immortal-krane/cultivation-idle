@@ -2,7 +2,24 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
-## Red Dust Crossroads (2026-12-21, session 18, run u1)
+## Red Dust Crossroads (2026-12-21, session 19, run v1)
+Closed this session:
+- Mapleford's green lawn and the pink blossom by it and Ochre Wells; Ochre Wells' green rim. Seen by me.
+- Grey-tile houses in Kilnrow, Cinnabar Cut and Saltgate; no dust shop front (now 5). Seen by me.
+- Thatched countryside farmsteads, miners' huts and cabins: 0 left (count from the build; four farms seen by me).
+- 4 city market people walking into stalls and the awning: 0. 3 people with no way home: 0. Proven by the checks, not watched.
+- No arch on the Ember border: built, with a small halt. Green pines on the Azure border road: some were the Foothills' own, some were lent across the border onto Red Dust's ground; the lent ones are gone.
+Still open:
+- One porter at 2325 E, -1055 N (Red Dust City) brushes his own barrels as he comes to them (was 0). Cause not found; the first guess was wrong.
+- Border country: the roads to the Foothills and Frostpeak still run through green lawn; between the arches the ground is as before.
+- No keeper was seen behind the three pictured shop counters (not checked whether one is due).
+- Barns, sheds and granaries keep grey board roofs, the shrine pavilions blue-grey tile. The tall dust shop is still placed nowhere.
+- 3 gather spots and 4 rain shelters moved (list in `TEST-RESULTS.md`).
+- Some people now walk up to 706 m home.
+- Customs strongroom box, Debtors' Well coin sound, tint seams, far trees as flat squares on the Ember road: untouched.
+- Nobody has played it by hand or heard it; the new houses' insides are not seen.
+
+## Red Dust Crossroads (2026-12-21, session 18, run u1; its open list is replaced by session 19 above)
 Closed this session:
 - Villages were lush green with farmhouses, cabins and miners' huts: all six now use `dustVillage` (flat earth houses, red earth ground, jars, carts, wells, red trees). Seen by Haiku and me; Mapleford and the Ochre Wells rim excepted, see below.
 - Green pines, bamboo and banyan standing in the villages: swapped for red twisted, Huangshan pine and dead trees. Seen by me. Green pines are gone from inside the villages.
