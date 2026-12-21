@@ -19,6 +19,10 @@ Rules for every story:
 Earlier ideas (lamp at the Reed Shrine, the miller's sack, the debtors' coin, the Fens' lights, the fishermen's bow, the
 bell's keeper) are folded into the land lists below.
 
+**Drafts ready to type in (2026-12-21):** `QUEST-DRAFTS.md` has every remaining story for lands 05 to 16 (34) and
+four chains as `Stories.Book.cs` blocks, with ids checked against the game's data. Three wait on models or a sight;
+the chains still need the owner's yes.
+
 ## Build first (one or two per land, 31 in all)
 
 Approved by the owner 2026-12-19. All 31 are now in the Unity game (commit 9df6ec70, `Stories.cs`, `Stories.Book.cs`); drafted as data in `unity/out/overhaul/stories/` (`INTEGRATE.md` says how to drop them in).
