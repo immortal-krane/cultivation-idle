@@ -1,5 +1,28 @@
 # Session handover
 
+## Session 16 (2026-12-20 into 12-21, Claude Fable): Blackwind Marsh first pass (FINISHED; villages and roads Tested, land not at standard)
+**Commit `7ef17742` on main, not deployed. Save version 168, no save-shape change.** Files: Editor `FoothillsVillages.cs`, `FoothillsSettle.cs`, `FoothillsPeople.cs`, `LandMarsh.cs`, `LandWays.cs`, `VillageCheck.cs`; plan `World/Regions/blackwindMarsh.json`; `art/blender/steamkit/watertown.py`, 11 new `wtMarshHouse*.glb` and `kit.json`. Nobody has played it by hand; evidence is checks and pictures.
+
+**Done**
+- New town style `"style": "marshVillage"` (plan key, opt-in like waterTown): farm houses A, B, D become `wtMarshHouseA/B/D` (dark board walls, thatch or dark tile, porch; built in Blender by code), about 80% of E become reed or earth cottages. Open ground gets `MarshGreens()`: reed stands on mud patches, willows, fish and net racks, jars, a few beds, a well. Set on Rushlight, Cinnabar Ford, Eelgrass. Reedmoor has no style.
+- Walkers: in a land with no city and no named town lanes, roads through a kit district get street walkers (`Walkers()` in `FoothillsPeople.cs`). Reedmoor 0 -> 32. Willowmere is untouched (it has named lanes).
+- `"wayside": true` in the plan: 101 wayside things.
+- Marsh pavilion dressed through `about`. Stele walk's last point moved from -3390.6 to -3403 N so it stops at the stele.
+- Planks wholly on dry ground take the rail-less model (fixed the Eelgrass lookout trail, 2 roads cut short -> 0).
+- `FellWays()` now also takes rocks and boulders off footpaths (the first rebuild put a wayside rock on a rain-shelter path).
+- Checks and pictures: `TEST-RESULTS.md` top section. All green except the old clearing fault and one lifter.
+
+**Not done, not seen** (also in `KNOWN-ISSUES.md` top section)
+- Clearing by the road blocked by its own pavilion; Cinnabar lifter; tint bands, foam outlines, cherry trees; hidden places over water undressed; Blood Moon rooms; bog-iron mine; Reed Shrine find fault.
+- Rushlight and Cinnabar still look like green farm villages from the air; reeds not seen in pictures; benches unsure; moved Willowmere fisherman not seen.
+
+**How it was run** (worked, reuse it)
+- Unity opened from the Hub does not answer the tool bridge: use the editor menu "Ascendant Dao > Connect Claude to this editor" (no restart). The capital-U `UnityMCP` server is the one that works.
+- `python batch/chain.py before blackwindMarsh`, paste `batch/chain/unity-blackwindMarsh.cs` as one execute_code call (it reports failure but runs; go by `batch/log/batch-blackwindMarsh.txt`), then `chain.py after blackwindMarsh --only sites,walks`, then `bash unity/out/overhaul/s1/run-all.sh` (folk, hunts, den, caves, views, stories, land pictures in one go). About 37 min of Unity plus 40 min of game checks per rebuild.
+
+**Next**
+- Owner answers the Blackwind questions in `OWNER-DECISIONS.md`, or the next session takes the open list above (clearing way first: move the way's end or turn the pavilion), then land 4.
+
 ## Session 15 (2026-12-20, Claude Opus): Willowmere landing shorter, town rim dressed, hunt check mended (FINISHED, town close to standard but not fully)
 **Commit `54fe673e` on main, pushed to GitHub, not deployed. Save version 168, no save-shape change.** Files: Editor `FoothillsSettle.cs`, `LandPlaces.cs`, `FoothillsVillages.cs`, `FoothillsVillagePeople.cs`, `FoothillsPlaces.cs`; `Scripts/Game/HuntsTour.cs`. The owner paused the work after this session.
 

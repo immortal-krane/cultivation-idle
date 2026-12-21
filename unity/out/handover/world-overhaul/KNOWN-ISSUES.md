@@ -2,6 +2,24 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
+## Blackwind Marsh (2026-12-20, session 16, run s1)
+Closed this session:
+- Villages were the same white farmhouses as Azure: Rushlight, Cinnabar Ford and Eelgrass now use dark board and thatch marsh houses (`"style": "marshVillage"`). Seen by Haiku and me in street views.
+- Reedmoor had nobody walking its streets: 32 walkers now. Seen by me (reed-st1, reed-st2).
+- Eelgrass lookout trail ran into water colliders (2 roads cut short): 0 now; planks on dry ground carry no rail.
+- Nine Serpents walk blocked by the stele itself: the walk now stops at the stele. Seen in stele-south.
+- No wayside things: 101 placed; marker stones seen by Haiku and me.
+- Marsh pavilion bare: lanterns, bench, jars, vat, willow and reeds. Seen by Haiku and me, day and night.
+Still open:
+- "A clearing by the road" (-801.6 E, -2716.3 N): the way in is blocked by its own pavilion model, there and back (2 lone-place walks cut short). Old fault, not touched.
+- Cinnabar Ford: 1 goods lifter walks into the merchant hall (person 157, home -154.0 E, -2928.0 N).
+- Rushlight and Cinnabar Ford still read as green farm villages from the air (lawn and field plots); their reed stands (42 and 69) do not show in any picture. They are dry-ground villages in the plan. Owner question in `OWNER-DECISIONS.md`.
+- The pavilion stands on a wide bare mud flat.
+- Wayside benches: unsure in both pictures.
+- Not done from the work order: border tint bands, islet foam outlines, cherry trees in a marsh; dressing for the hidden places that stand over water (things on posts take no dressing); Blood Moon hall rooms; the bog-iron mine; the Reed Shrine find fault (priority 15).
+- Reedmoor keeps its plaster and thatch houses (no style set); only the three villages changed.
+- Nobody has played it by hand or heard it.
+
 ## Willowmere (2026-12-20, session 15, run r2)
 Closed this session:
 - Landing planks long for the canal: now 5 m (was 11 m); the fisherman waits at the planks' end, not over the water.
@@ -83,7 +101,7 @@ Session 14 closed or changed several of the session 13 lines below: more house s
 - No Pillow on this PC: contact sheets are made in the editor (see `SESSION-HANDOVER.md`).
 - A stone needle stands on the footpath to the Cliff Stair (Azure, about 762 E, 660 N), 20 m west of where the den's new path leaves it (`out/overhaul/afterA/p8views/stair-rock.png`). The walker in the game is stopped once and walks round. It was there before the rebuild. The crag rule should keep 5 m off any road; why it did not here is not found.
 - Leviathan Coast: the trail from Saltgrass to its lookout is cut short at 10581 E, 1663 N in Unity's road check (the same two lines as before the rebuild; the collider is named "c").
-- Blackwind and the Fens: 4 ways to places and 2 roads cut short in each, as before their rebuild. Not looked into.
+- The Fens: 4 ways to places and 2 roads cut short, as before its rebuild. Not looked into. (Blackwind: 2 ways, 0 roads since session 16; see the top.)
 - The hunts check can fail on the luck of its animals: with two wolves in the ground the test cultivator is driven off mid-check and three later lines fail. A rerun passed 24 of 24.
 - The two terrors moved by `75fd635a` (Old Sunken-Eye to the bank, The Tide That Remembers to the beach) were seen at their stands but not fought.
 - The kit's bridge and span models and their lists (`art/models/steam/kit/bridge_*.glb`, `sect*.glb`, `kit.json`, `art/blender/steamkit/bridges.json`, `sectspans.json`) are rewritten by every `chain.py before`. They show as changed in git; the changes are row order and binary noise, not design. Not committed.

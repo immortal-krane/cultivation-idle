@@ -150,3 +150,11 @@ Status: **Tested** by the builder's report, Unity's checks and the game's kept-p
 - People with no way home: 38 -> 0. The 38 were the tea-house company and street-bench sitters of a city this land does not have, kept at a point off the map (`e9f0e770`).
 - Unity: ways to places 172, 4 cut short; roads 80, 2 cut short (both as before, not looked into). Game: kept places 0 wrong of 69.
 - Old Sunken-Eye is now met on the bank 36 m from the drowned roof, not in the water (`75fd635a`); seen in a picture, not fought.
+
+## First pass 2026-12-20 (session 16, run s1, commit `7ef17742`)
+Status: villages, street people, roads and waysides **Tested** (Unity checks, packaged-game checks, pictures seen by Haiku and by me). Pavilion **Tested**. The land as a whole is **not at standard**. Nobody has played it by hand or heard it.
+- Villages: Rushlight, Cinnabar Ford and Eelgrass use the marsh house family (`"style": "marshVillage"`); reed stands 42, 69 and 17, racks, jars and willows on their open ground. Reedmoor unchanged in its houses, 32 people now walk its streets (117 in the town).
+- Roads: 101 wayside things; Eelgrass lookout trail walks clean (roads 80, 0 cut short).
+- Places: marsh pavilion dressed and lit; Nine Serpents walk stops at the stele. Lone places 172 walked, 2 cut short (the clearing by the road, old fault).
+- Game: kept places 0 wrong of 69; seven border and town walks clear; stories 0 wrong of 7.
+- Not done: clearing way; one Cinnabar lifter; tint bands, foam outlines, cherry trees; hidden places over water not dressed; Blood Moon hall rooms; bog-iron mine; Reed Shrine find fault. From the air Rushlight and Cinnabar still read as green farm villages.
