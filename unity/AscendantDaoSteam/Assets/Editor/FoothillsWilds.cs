@@ -101,7 +101,14 @@ namespace AscendantDao.EditorTools
             wildBy.Add(new Vector3(p.x, p.y, k.trunk * height), p, 2.2f);
         }
 
+        /// <summary>What grows here. A land that swaps a kind of tree away does not borrow it from a neighbour near the border either: one of its own grows there.</summary>
         static int TreeFor(Vector2 p, float y, System.Random rnd, out float height)
+        {
+            int kind = AnyTreeFor(p, y, rnd, out height);
+            return woodMix.Count > 0 && treeSwap.ContainsKey(wildKinds[kind].model) ? FromMix(MixAt(p, woodMix), p, rnd, out height) : kind;
+        }
+
+        static int AnyTreeFor(Vector2 p, float y, System.Random rnd, out float height)
         {
             var lent = BorderMix(p); if (lent != null && lent.Count > 0) return FromMix(lent, p, rnd, out height); // LandLook.cs
             if (lent == null) if (woodMix.Count > 0) return FromMix(MixAt(p, woodMix), p, rnd, out height);

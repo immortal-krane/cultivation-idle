@@ -43,6 +43,8 @@ HOUSES = [
     ('wtDustHouseA', 'res', 8.4, 5.6, 1, 0, 'flat', _s(wall='clay'), [{'household': 'farmer'}, {'household': 'family'}]),
     ('wtDustHouseB', 'res', 10.4, 6.0, 1, 0, 'gable', _s(porch=True, wall='earth', dado=0.84, tile=OCHRE), [{'household': 'weaver'}, {'household': 'family'}]),
     ('wtDustHouseD', 'res', 6.4, 5.0, 1, 0, 'flat', _s(wall='earth'), [{'household': 'farmer'}]),
+    ('wtDustHouseF', 'res', 6.4, 5.0, 1, 0, 'flat', _s(wall='clay', dado=0.84), [{'household': 'farmer'}]),
+    ('wtDustHouseG', 'res', 6.4, 5.0, 1, 0, 'flat', _s(wall='pale'), [{'household': 'farmer'}]),
     ('wtDustCottage', 'res', 9.4, 5.8, 1, 0, 'flat', _s(wall='pale', dado=0.84), [{'household': 'farmer'}, {'household': 'weaver'}]),
     # and its streets': a long low house, a deep one under tile, a narrow one with a room on its roof, a carriers' hall
     ('wtDustLongHouse', 'res', 12.0, 6.5, 1, 1, 'flat', _s(wall='clay', dado=0.84), [{'household': 'weaver'}, {'household': 'family'}]),

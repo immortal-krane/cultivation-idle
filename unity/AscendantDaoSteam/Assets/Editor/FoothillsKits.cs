@@ -368,13 +368,15 @@ namespace AscendantDao.EditorTools
             float W, D; var bestN = Front(f, out W, out D);
             // A styled town (FoothillsSettle.cs TownFeet): about three plots in five take one of the town's own houses, the heavier ones toward its middle.
             Vector3 town_; bool styled = townStyle.TryGetValue(f, out town_) && !keepsMarket.Contains(town_), ownHere = styled && Hash01(f.c, 71) < 0.62f; float far = OutOfTown(f);
-            string styleHere = null; if (styled) styleName.TryGetValue(town_, out styleHere); bool dusty = styleHere == "dustVillage"; if (dusty) ownHere = Hash01(f.c, 71) < 0.9f; // a dust village's streets are nearly all its own earth houses
+            string styleHere = null; if (styled) styleName.TryGetValue(town_, out styleHere); bool dusty = styleHere == "dustVillage"; if (dusty) ownHere = true; // a dust village's streets are all its own earth houses
 
             KitStreet.Variant best = null; float bestScore = float.MaxValue, bsx = 1, bsz = 1;
             for (int pi = 0; pi < pools.Length; pi++)
                 foreach (var v in vars)
                 {
-                    if (v.kit != pools[pi] || Rural(v.name) || KitStreet.Opens(v)) continue; // the country's houses are placed by name
+                    bool dustOwn = dusty && !stall && v.name.StartsWith("wtDust");
+                    if (v.kit != pools[pi] || Rural(v.name) && !dustOwn || KitStreet.Opens(v)) continue; // the country's houses are placed by name
+                    if (dusty && !stall && !dustOwn && (v.kit == "res" || v.kit == "shop")) continue; // no grey tile among them: an odd plot takes the nearest of its own (the second call's wider bounds)
                     if (!stall && (v.kit == "res" || v.kit == "shop") && !vars.Exists(o => o.name == v.name + "Open")) continue; // one can go into every house
                     float sx = W / v.w, sz = D / v.d;
                     if (sx < least || sx > most || sz < least || sz > most) continue;

@@ -294,6 +294,14 @@ namespace AscendantDao.EditorTools
         /// <summary>Where a point of a prop's own model (Blender's x and y, front to -y) stands on the ground.</summary>
         static Vector2 PropPoint(DressPick d, float x, float y) { var n = FwdOf(d.yaw); return new Vector2(d.at.x, d.at.z) - n * y - new Vector2(n.y, -n.x) * x; }
 
+        /// <summary>Where somebody at a tea table steps out to: straight back from their stool, or to the side of it where a stall stands right behind.</summary>
+        static Vector2 FromTable(DressPick d, float yaw)
+        {
+            var mid = new Vector2(d.at.x, d.at.z); var seat = mid + FwdOf(yaw) * 0.66f; MakeSquares();
+            foreach (float far in new[] { 1.5f, 1.2f, 1.8f }) foreach (float turn in new[] { 0f, 30f, -30f, 55f, -55f, 80f, -80f, 105f, -105f }) { var q = mid + FwdOf(yaw + turn) * far; if (!ByWall(Vector2.Lerp(seat, q, 0.5f), q)) return q; }
+            return mid + FwdOf(yaw) * 1.5f;
+        }
+
         /// <summary>The tea seller and whoever has stopped for a cup, and the gatherer among the drying trays.</summary>
         static void TeaCompany(System.Random rnd)
         {
@@ -304,7 +312,7 @@ namespace AscendantDao.EditorTools
                 {
                     var p = PropPoint(d, -0.5f, 1.48f);
                     AddPerson("teaMaster", Crowd.Act.Keep, rnd, YawOfDir(n), 6f, 21.5f, false, OnGround(p)); leaving[folk.Count - 1] = new[] { OnGround(PropPoint(d, -2.75f, 1.4f)), OnGround(PropPoint(d, -2.9f, -0.6f)) };
-                    p = PropPoint(d, -1.3f, -0.05f); AddPerson(Pick(rnd, Passers), Crowd.Act.Chat, rnd, YawOfDir(-n), 7.5f, 12.5f, false, OnGround(p)); Pair();
+                    p = PropPoint(d, -1.3f, -0.05f); AddPerson(Pick(rnd, Passers), Crowd.Act.Chat, rnd, YawOfDir(-n), 7.5f, 12.5f, false, OnGround(p)); leaving[folk.Count - 1] = new[] { OnGround(PropPoint(d, -1.3f, -1.9f)) }; Pair(); // out from under the awning to the street side first
                 }
                 else if (d.v.name == "herbTrays")
                 {
@@ -322,7 +330,7 @@ namespace AscendantDao.EditorTools
                     {
                         float a = (turn + (i == 1 ? 2 : i == 2 ? 1 : 0)) * 90f; var out_ = FwdOf(d.yaw + a); var p = new Vector2(d.at.x, d.at.z) + out_ * 0.66f;
                         AddPerson(Pick(rnd, "oldMan", "townsman", "townswoman", "scholar", "merchant", "farmer"), i < 2 ? Crowd.Act.SitTalk : Crowd.Act.Sit, rnd, YawOfDir(-out_), came, gone, false, new Vector3(p.x, d.at.y, p.y));
-                        leaving[folk.Count - 1] = new[] { OnGround(new Vector2(d.at.x, d.at.z) + out_ * 1.5f) };
+                        leaving[folk.Count - 1] = new[] { OnGround(FromTable(d, d.yaw + a)) };
                         if (i == 1) Pair();
                     }
                 }

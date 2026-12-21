@@ -305,7 +305,8 @@ namespace AscendantDao.EditorTools
             foreach (int i in these)
             {
                 var p = folk[i]; var at = new Vector2(p.path[0].x, p.path[0].z); bool rests = p.act == Crowd.Act.Sit || p.act == Crowd.Act.SitTalk; // a bench by a country road far from any door: nobody sits there, rather than somebody who vanishes at dusk
-                if (p.act < Crowd.Act.Play || p.act > Crowd.Act.Play && !rests && !InCity(at) && !InCountry(at)) continue; // children at play with no way home go too, wherever they play
+                string why; bool shut = whyLeft.TryGetValue(p.path[0], out why) && why.StartsWith("shut in") && p.act > Crowd.Act.Play; // at work inside a ring of fences with no way in, wherever that is
+                if (p.act < Crowd.Act.Play || p.act > Crowd.Act.Play && !rests && !shut && !InCity(at) && !InCountry(at)) continue; // children at play with no way home go too, wherever they play
                 n++; go.Add(i); if (p.with >= 0) go.Add(p.with);
                 if (tookOut.Count < 40) tookOut.Add(lookNames[p.look] + " (" + p.act + ") at " + (-at.x).ToString("0") + " E, " + (-at.y).ToString("0") + " N" + (whyLeft.ContainsKey(p.path[0]) ? " (" + whyLeft[p.path[0]] + ")" : ""));
             }
@@ -313,6 +314,8 @@ namespace AscendantDao.EditorTools
             var stay = new List<Crowd.Person>(); for (int i = 0; i < folk.Count; i++) if (to[i] >= 0) { var p = folk[i]; if (p.with >= 0) p.with = to[p.with]; stay.Add(p); }
             folk.Clear(); folk.AddRange(stay); return n;
         }
+
+        static bool Few(List<int> still) { int far = 0; string why; foreach (int i in still) if (!whyLeft.TryGetValue(folk[i].path[0], out why) || !why.StartsWith("shut in")) far++; return far <= 8; } // those Leave takes out do not count
 
         /// <summary>Everybody's way home, once everybody has their place.</summary>
         static void WaysHome(System.Random rnd)
@@ -328,7 +331,7 @@ namespace AscendantDao.EditorTools
             if (look_ > 0)
             {
                 if (left.Count == 0 || look_ > 3 && n == housed) break;
-                all = left; left = new List<int>(); further = true; perMetre = look_ == 1 ? 2 : 1; furthest = look_ == 1 ? 120f : 480f;
+                all = left; left = new List<int>(); further = true; perMetre = look_ == 1 ? 2 : 1; furthest = look_ == 1 ? 120f : look_ > 2 && Few(all) ? 1100f : 480f; // the last few, at work far out on a road, walk to the nearest house however far it is
                 if (look_ > 2) foreach (var d in doors) d.room += 8;
                 MoreDoors(look_ == 1);
             }
@@ -452,12 +455,12 @@ namespace AscendantDao.EditorTools
         static void StepRound(List<Vector3> pts, int count)
         {
             const float body = 0.27f, room = 0.36f;
-            var first = new Vector2(pts[0].x, pts[0].z); var near = new List<DressPick>();
+            var near = new List<DressPick>(); var outBy = new Dictionary<DressPick, int>(); // somebody on a bench, or at their pile, starts in it: from which point on they are out of it
             foreach (var d in dress)
             {
-                if (d.v.name.StartsWith("hang") || FromProp(d, first) < body) continue; // somebody on a bench, or at their pile, starts where they are
+                if (d.v.name.StartsWith("hang")) continue; int o = 0; while (o < count && FromProp(d, new Vector2(pts[o].x, pts[o].z)) < body) o++; if (o >= count || o > 1 || o == 1 && d.v.name != "teaAwning") continue; // still in it after the first step: as before, left alone
                 var c = new Vector2(d.at.x, d.at.z);
-                for (int i = 1; i < count; i++) if (SegDist(c, new Vector2(pts[i - 1].x, pts[i - 1].z), new Vector2(pts[i].x, pts[i].z)) < 4f) { near.Add(d); break; }
+                for (int i = 1; i < count; i++) if (SegDist(c, new Vector2(pts[i - 1].x, pts[i - 1].z), new Vector2(pts[i].x, pts[i].z)) < 4f) { near.Add(d); outBy[d] = o; break; }
             }
             if (near.Count == 0) return;
             System.Func<Vector3, Vector2> flat = v => new Vector2(v.x, v.z);
@@ -479,7 +482,7 @@ namespace AscendantDao.EditorTools
             int tries = 0;
             for (int i = 1; i < count && tries < 24; i++)
             {
-                Vector2 a = flat(pts[i - 1]), b = flat(pts[i]); var d = InWay(a, b, near, body);
+                Vector2 a = flat(pts[i - 1]), b = flat(pts[i]); var d = InWay(a, b, i > 1 ? near : near.FindAll(q => outBy[q] < i), body);
                 if (d == null) continue;
                 tries++;
                 var foot = FootOf(d.v); float hw = foot.width * 0.5f + room, hd = foot.height * 0.5f + room;

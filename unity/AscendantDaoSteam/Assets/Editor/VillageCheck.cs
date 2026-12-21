@@ -107,7 +107,7 @@ namespace AscendantDao.EditorTools
                     foreach (float s in new[] { -1.2f, 0f, 1.2f }) for (float m = -6f; m <= 6f; m += 0.25f) { var q = t.position + f * m + side * s; float y; if (!GroundAt(q, out y)) continue; q.y = y; var w = Touch(q, 0.28f); if (w != null && !bad) { bad = true; details.Add("gate shut by " + Called(w) + " at " + (-q.x).ToString("0.0") + " E " + (-q.z).ToString("0.0") + " N"); } }
                     if (bad) shut++;
                 }
-                else if (g.name.StartsWith("farmHouse") || g.name.StartsWith("cabin") || g.name.StartsWith("miner") || g.name.StartsWith("wtMarshHouse") || g.name.StartsWith("wtDustHouse") || g.name.StartsWith("wtDustCottage"))
+                else if (g.name.StartsWith("farmHouse") || g.name.StartsWith("cabin") || g.name.StartsWith("miner") || g.name.StartsWith("wtMarshHouse") || g.name.StartsWith("wtDustHouse") || g.name.StartsWith("wtDustCottage") || g.name.StartsWith("wtDustLongHouse"))
                 {
                     // Somewhere to stand in front of the house, from its road.
                     doors++; bool open = false; var r = g.GetComponentInChildren<Renderer>().bounds; float y;

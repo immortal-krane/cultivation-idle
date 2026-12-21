@@ -16,12 +16,14 @@
     "near": 0.85,
     "far": 0.95,
     "patches": [
-      {"at": [2950, 420], "half": [2100, 640], "grass": "5f8f3f", "earth": "9a7a4c", "rock": "86806a", "blades": 0.9, "thin": -0.05, "mix": [{"kind": "roundLeaf", "share": 3, "height": [6, 10]}, {"kind": "willow", "share": 1, "height": [6, 9]}, {"kind": "blossom", "share": 1.2, "height": [5, 7]}, {"kind": "redTwisted", "share": 1.5, "height": [5, 8]}], "why": "the low green country to the north"},
-      {"at": [1330, -480], "half": [420, 520], "grass": "66904a", "earth": "96794e", "rock": "857c66", "blades": 0.85, "thin": -0.06, "mix": [{"kind": "roundLeaf", "share": 3, "height": [6, 10]}, {"kind": "greenPine", "share": 2.5, "height": [8, 12]}, {"kind": "blossom", "share": 1, "height": [5, 7]}, {"kind": "redTwisted", "share": 1, "height": [5, 8]}], "why": "the Foothills' green running out"},
+      {"at": [2950, 420], "half": [2100, 640], "grass": "5f8f3f", "earth": "9a7a4c", "rock": "86806a", "blades": 0.9, "thin": -0.05, "mix": [{"kind": "roundLeaf", "share": 3, "height": [6, 10]}, {"kind": "willow", "share": 1, "height": [6, 9]}, {"kind": "redTwisted", "share": 2.7, "height": [5, 8]}], "why": "the low green country to the north"},
+      {"at": [1330, -480], "half": [420, 520], "grass": "66904a", "earth": "96794e", "rock": "857c66", "blades": 0.85, "thin": -0.06, "mix": [{"kind": "roundLeaf", "share": 3, "height": [6, 10]}, {"kind": "huangshanPine", "share": 1, "height": [6, 9]}, {"kind": "twisted", "share": 1, "height": [5, 8]}, {"kind": "redTwisted", "share": 2.5, "height": [5, 8]}], "why": "the Foothills' green running out"},
       {"at": [3350, -1900], "half": [560, 430], "turn": -30, "grass": "dcb66e", "earth": "d3a55c", "rock": "b98a55", "blades": 0.0, "thin": 0.3, "dunes": 6, "wave": 58, "wind": 115, "why": "sand blown up off the Mirage, caught against the river"},
       {"at": [4480, -1650], "half": [520, 560], "grass": "d2a862", "earth": "c9985a", "rock": "a97850", "blades": 0.05, "thin": 0.25, "dunes": 4.5, "wave": 54, "wind": 115, "why": "and over it"},
       {"at": [1700, -2300], "half": [900, 330], "grass": "8d8058", "earth": "97694c", "rock": "84695a", "blades": 0.3, "thin": 0.02, "why": "the greyer ground before the old battlefield"},
-      {"at": [4700, -880], "half": [420, 380], "grass": "7d6a4c", "earth": "80543f", "rock": "6b5148", "blades": 0.2, "thin": 0.08, "why": "cinders off the Ember Wastes"}
+      {"at": [4700, -880], "half": [420, 380], "grass": "7d6a4c", "earth": "80543f", "rock": "6b5148", "blades": 0.2, "thin": 0.08, "why": "cinders off the Ember Wastes"},
+      {"at": [2580, -10], "half": [440, 460], "grass": "ab8d54", "earth": "ad7347", "rock": "9a7658", "blades": 0.32, "thin": 0, "mix": [{"kind": "redTwisted", "share": 6, "height": [5.5, 9.5]}, {"kind": "roundLeaf", "share": 1.2, "height": [6, 9]}, {"kind": "willow", "share": 0.6, "height": [6, 8]}, {"kind": "twisted", "share": 0.8, "height": [5, 8]}], "why": "Mapleford's own ground: dry riverside earth under red maples (the owner, 2026-12-21)"},
+      {"at": [1650, -690], "half": [360, 320], "grass": "a27c4e", "earth": "b8683c", "rock": "a85f3d", "blades": 0.35, "thin": 0, "mix": [{"kind": "redTwisted", "share": 5, "height": [5, 9]}, {"kind": "twisted", "share": 1.2, "height": [5, 8]}, {"kind": "deadTree", "share": 0.8, "height": [4, 7]}, {"kind": "huangshanPine", "share": 1, "height": [6, 9]}], "why": "Ochre Wells stands on the red plain to its last field"}
     ]
   },
   "hills": {"jag": 7, "ridge": 8, "from": 60, "full": 180, "scale": 190},
@@ -127,14 +129,15 @@
       "suburbs": {"from": 22, "to": 200, "why": "the caravans that came too late for the gate"}
     },
     "towns": [
-      {"site": "ochreWells", "count": 22, "streets": 2, "form": "line", "style": "dustVillage", "dust": 0.55},
-      {"site": "mapleford", "count": 24, "streets": 2, "form": "line", "style": "dustVillage", "dust": 0.5},
+      {"site": "ochreWells", "count": 22, "streets": 2, "form": "line", "style": "dustVillage", "dust": 0.62},
+      {"site": "mapleford", "count": 24, "streets": 2, "form": "line", "style": "dustVillage", "dust": 0.6},
       {"site": "kilnrow", "count": 18, "streets": 2, "form": "cluster", "style": "dustVillage", "dust": 0.62},
       {"site": "cinnabarCut", "count": 16, "streets": 2, "form": "cluster", "style": "dustVillage", "dust": 0.62},
       {"site": "saltgate", "count": 30, "streets": 3, "form": "cluster", "style": "dustVillage", "dust": 0.6},
       {"site": "caravanRest", "count": 12, "streets": 2, "form": "line", "style": "dustVillage", "dust": 0.66}
     ],
-    "countryside": 20
+    "countryside": 20,
+    "farmsteads": "dust"
   },
   "gates": [
     {"road": "salt", "at": [2960, -1480], "model": "tollFort", "why": "the Toll Fort: nobody uses the salt road without paying"}
@@ -186,7 +189,8 @@
     {"id": "archFrost", "name": "the arch below the Frostpeak climb", "model": "redArch", "size": [11, 5, 13], "near": [3200, 870], "to": 70, "rise": 3.5, "on": "level", "facing": 200, "clear": 3, "about": [{"what": "campTentA", "at": [-8.5, 2.5]}, {"what": "hitchRail", "at": [8.2, 2.4]}, {"what": "goodsCrates", "at": [8.6, -1.8]}, {"what": "waystone", "at": [-6.6, 5.4]}, {"what": "goodsJars", "at": [-8.2, -2]}]},
     {"id": "archKunlun", "name": "the arch on the Kunlun road", "model": "redArch", "size": [11, 5, 13], "near": [4200, -90], "to": 70, "rise": 3.5, "on": "level", "facing": 230, "clear": 3, "about": [{"what": "campTentA", "at": [-8.5, 2.5]}, {"what": "hitchRail", "at": [8.2, 2.4]}, {"what": "goodsCrates", "at": [8.6, -1.8]}, {"what": "waystone", "at": [-6.6, 5.4]}, {"what": "goodsJars", "at": [-8.2, -2]}]},
     {"id": "archField", "name": "the arch where the Battlefield road leaves the plain", "model": "redArch", "size": [11, 5, 13], "near": [2368, -2380], "to": 70, "rise": 3.5, "on": "level", "facing": 180, "clear": 3, "about": [{"what": "campTentA", "at": [-8.5, 2.5]}, {"what": "hitchRail", "at": [8.2, 2.4]}, {"what": "goodsCrates", "at": [8.6, -1.8]}, {"what": "waystone", "at": [-6.6, 5.4]}, {"what": "goodsJars", "at": [-8.2, -2]}]},
-    {"id": "archMarsh", "name": "the last arch before the marsh", "model": "redArch", "size": [11, 5, 13], "near": [700, -2230], "to": 70, "rise": 3.5, "on": "level", "facing": 240, "clear": 3, "about": [{"what": "campTentA", "at": [-8.5, 2.5]}, {"what": "hitchRail", "at": [8.2, 2.4]}, {"what": "goodsCrates", "at": [8.6, -1.8]}, {"what": "waystone", "at": [-6.6, 5.4]}, {"what": "goodsJars", "at": [-8.2, -2]}]}
+    {"id": "archMarsh", "name": "the last arch before the marsh", "model": "redArch", "size": [11, 5, 13], "near": [700, -2230], "to": 70, "rise": 3.5, "on": "level", "facing": 240, "clear": 3, "about": [{"what": "campTentA", "at": [-8.5, 2.5]}, {"what": "hitchRail", "at": [8.2, 2.4]}, {"what": "goodsCrates", "at": [8.6, -1.8]}, {"what": "waystone", "at": [-6.6, 5.4]}, {"what": "goodsJars", "at": [-8.2, -2]}]},
+    {"id": "archEmber", "name": "the arch where the Ember road leaves the plain", "model": "redArch", "size": [11, 5, 13], "near": [4690, -935], "to": 70, "rise": 3.5, "on": "level", "facing": 80, "clear": 3, "about": [{"what": "campTentA", "at": [-8.5, 2.5]}, {"what": "hitchRail", "at": [8.2, 2.4]}, {"what": "potClay", "at": [8.6, -1.8]}, {"what": "waystone", "at": [-6.6, 5.4]}, {"what": "goodsJars", "at": [-8.2, -2]}]}
   ],
   "hunts": {"caravanRoad": [3050, -1060], "tollFort": [2985, -1440]},
   "banks": [
