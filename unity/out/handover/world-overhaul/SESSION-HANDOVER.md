@@ -550,3 +550,39 @@ Earlier sessions follow.
 - A wonder over water must take its height from `Waters.Over`; a site's `at.y` is the bed.
 - Launching the game before the pack's `[Build]` line runs the old scripts.
 - The audits used older pictures in places: recheck on today's build before fixing anything they name.
+
+---
+
+## Land house sets built ahead (side session, 2026-12-21)
+
+Each land's own houses, shops, barn and shed, made in Blender by code so a land session only places them.
+**Nothing here is in the kit or in Unity yet.** Maker: `art/blender/landhomes/` (`homes.py` shared, `build_land.py` driver,
+`all.sh`, `sheets.sh`, `readme.py`, `install.py`). No steamkit file was changed.
+
+**Ready (exports, both sheets looked at by me, README, committed and pushed)**
+- Land 6 Frostpeak: `art/blender/out/homes-frostpeak/`, set `homesFrost`, models `hmFrost*`. README `art/blender/homes-frostpeak/README.md`.
+- Land 7 Kunlun: `art/blender/out/homes-kunlun/`, set `homesKunlun`, models `hmKunlun*`. README `art/blender/homes-kunlun/README.md`.
+- Each: 13 models (9 houses, 2 open shops, barn, shed) plus `Open` and `Room` files for every house and shop, 41 files.
+- To use one: `python art/blender/landhomes/install.py <land>` (the README has the rest). `install.py` has never been run.
+
+**Not ready: lands 8 to 16 (drafts only). Next land is 8, Mirage Sands.**
+- Their `art/blender/homes-<land>/land.py` files are committed as drafts: mirageSands, leviathanCoast, soulValley, venomJungle,
+  thousandIsles, ghostlightFens, fallenBattlefield, cloudpiercer, southernWilds. No exports of theirs are committed.
+- A quick build (no rooms) of each ran clean with 13 models. Haiku passed all nine front sheets except one note (below); I looked
+  at all nine front sheets myself and saw no broken model. Nobody looked closely at their back sheets.
+- To finish one: `sh art/blender/landhomes/all.sh <land>` (about a minute, run in the background), open `sheet-front.jpg` and
+  `sheet-back.jpg` in `art/blender/out/homes-<land>/`, then `python art/blender/landhomes/readme.py <land> "<Title>" <number>`,
+  commit `art/blender/homes-<land>` and `art/blender/out/homes-<land>` by name.
+- Whatever is in `art/blender/out/homes-<land>/` for lands 8 to 16 now is a quick build or a stopped one (mirageSands was
+  stopped part way): rebuild before trusting it.
+
+**Unsure it fits the land**
+- Ghostlight Fens: three houses have dark tarred-board walls; the land's file asks for pale clay. Meant as variety; Haiku marked it.
+- Mirage Sands: one terracotta-pink house among sand and white ones.
+- Kunlun and Frostpeak shop awnings are grey slate under a flat or snow roof.
+
+**Not proven**
+- Nothing was imported into Unity. That the `mm_` materials and the sheet material resolve by name there is only read from
+  the C# (`KitSheets.cs`, `FoothillsKits.cs`). Sheet colours are flat stand-ins for Unity's textures.
+- Frostpeak's sheets were seen by me only, never by Haiku. Kunlun's quick-build sheets were seen by Haiku and me; its final
+  sheets (after the cottage was changed from a pitched to a flat roof) by me only.

@@ -105,6 +105,8 @@ def _roof(m, look, w, d, top_z, kind, lod, thatch=False, eave_reach=None, horns=
     band = 0.32 if wealth else 0.2
     m.box((-w / 2 - 0.05, -d / 2 - 0.05, top_z - 0.02), (w / 2 + 0.05, d / 2 + 0.05, top_z + band), look.frame['X'], skip=('bottom',))
     zb = top_z + band
+    if CUR.get('shop') and st.get('shopRoof'):
+        kind = st['shopRoof']
     if kind == 'flat':
         top = _flat(m, look, st, w, d, zb, real)
         R = dict(w=w, d=d, zb=zb, kind=kind, lod=real, top=top, ridge=top, rx=w / 2, ry=d / 2, tx=w / 2, zf=lambda x, y: zb + 0.1)
@@ -157,8 +159,19 @@ def residence(spec, lod=0):
 
 
 def shop(spec, lod=0):
-    CUR.update(lod=lod, spec=spec)
-    return _shop0(spec, lod)
+    CUR.update(lod=lod, spec=spec, shop=True)
+    st = spec.get('style') or {}
+    try:
+        if lod == 2 and st.get('hm') and st.get('shopRoof') == 'flat':  # the far model of a flat-roofed shop: its walk and one block of wall
+            look = kits._styled(kits.Look(spec['wealth'], random.Random(spec['seed'])), st)
+            w, d, ph = spec['w'], spec['d'], kits.PLINTH[spec['wealth']] * 0.7
+            m = kit.Model(spec['name'] + '_LOD2')
+            m.box((-w / 2 - 0.05, -d / 2 - 1.3, 0), (w / 2 + 0.05, d / 2 + 0.2, ph), look.stone, skip=('bottom',))
+            m.box((-w / 2 - 0.1, -d / 2 - 0.1, ph), (w / 2 + 0.1, d / 2 + 0.1, ph + spec['storeys'] * kits.STOREY + 0.66), getattr(look, 'upper', look.wall), skip=('bottom',))
+            return m
+        return _shop0(spec, lod)
+    finally:
+        CUR['shop'] = False
 
 
 kits._styled, kits._roof, kits._clad, kits.residence, kits.shop = _styled, _roof, _clad, residence, shop
