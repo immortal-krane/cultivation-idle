@@ -1,5 +1,36 @@
 # Session handover
 
+## Session 18 (2026-12-21, Claude Fable): Red Dust Crossroads first pass (FINISHED; four villages, lore places and arches at standard in my view, Mapleford and the border country not)
+**Commit `fa7eb7ae` on main, pushed, not deployed. Save version 168, no save-shape change.** Two Red Dust rebuilds; the second is final (pack 4122 MB, 1597 s, 0 errors). Not played by hand, not heard.
+
+**Done**
+- Ten new Blender-built models (kit now 825 variants): wtDustHouseA/B/D, wtDustCottage, LongHouse, DeepHouse, TallHouse, Hall, ShopLow, ShopTall.
+- New town style `dustVillage` in the plan, on all six villages: dust houses, trodden red earth (plan key "dust" 0.5 to 0.66), dressed open ground, fallow or millet in place of cabbage plots.
+- `woods.swap` in the plan: trees that do not belong are swapped per land (green pines to red twisted, Huangshan pine or dead trees; bamboo to nothing; blossom and banyan to others); `blossom: 0`.
+- Kilnrow is a second mining village: "the Kilnrow diggings" (`redDust:mineKilnrow`, owner decision 13), its own mouth and yard, cavern 58 m down.
+- Lore places dressed through `about`; dry wayside things (`"wayside": "dry"`, 166); five border arches each with a small halt; road walkers keep closer (26 m) in dust villages; villages' people 409 (was 348), 44 on the roads (was 26).
+- Numbers and pictures: `TEST-RESULTS.md` top. The commit title says no blossom grows in the dust: it still does beside Mapleford and near Ochre Wells.
+
+**How to repeat the run**
+- Baseline first: `batch/code/base` and `batch/run-base` give a dry run before any edit; diff it against the changed plan's dry run (here only the 12 rain shelters moved, 5 arches were added, and a few paths changed length).
+- `unity/out/overhaul/u1/second.sh` runs the game checks on the final pack, one game at a time (kept places, seven walks, folk, hunts, den, caves, stories redDust, views, land pictures). Views are `batch/views/redDust-u1.txt` and `redDust-u1b.txt`.
+- Make contact sheets with `node unity/out/overhaul/t1/sheet.cjs <folder> <out.jpg> <columns> name...` (no PIL here).
+- The machine had only 5.1 GB memory free at the start of rebuild 2, and it still finished.
+- Mistake logged: the first rebuild was started before the land's own pictures were looked at, and a second 45-minute rebuild was needed for the tree swap. Take a "before" set and list every fault first.
+
+**Open** (`KNOWN-ISSUES.md` top; `regions/04-redDust.md` last section)
+- Not at standard: Mapleford (green lawn, pink blossom near it), Ochre Wells' rim, grey-tile houses left in Kilnrow, Cinnabar Cut and Saltgate (most in Saltgate), thatched countryside farmsteads, no dust shop fronts placed, border country between the arches, no arch on the Ember border.
+- Not done: 4 city market people walk into stalls; 3 with no way home (was 1); the strongroom box, the Debtors' Well sound and the tint seams untouched. 12 rain shelters moved. The kit build rewrote about 100 other kit .glb and preview .png files that are not committed.
+- Not seen: close-ups of single props, the dust houses' open interiors, the three no-way-home people, the cavern insides, the Ember border, anything moving.
+
+**Owner questions** (in `OWNER-DECISIONS.md`)
+1. Mapleford: keep it a green river village with earth houses, or turn its ground dry like the others?
+2. Replace the remaining grey-tile town houses in Saltgate, Kilnrow and Cinnabar Cut fully with dust houses and dust shops?
+3. Countryside farmsteads in Red Dust: keep thatch or change to dust houses?
+
+**Next**
+- Owner looks at `unity/out/overhaul/u1/s2-air.jpg`, `s2-street.jpg`, `s2-border.jpg` against `before.jpg`. Then either a Red Dust second pass on the "not at standard" list (after the owner's answers), or the fifth land.
+
 ## Session 17 (2026-12-21, Claude Opus): Blackwind Marsh second pass (FINISHED; villages and landmarks at standard in my view, border country not)
 **Commit `29955d4e` on main, pushed, not deployed. Save version 168, no save-shape change.** Files: Editor `FoothillsVillages.cs`, `FoothillsSettle.cs`, `FoothillsKits.cs`, `FoothillsSites.cs`, `FoothillsSitesFind.cs`, `FoothillsPlaces.cs`, `FoothillsVillagePeople.cs`, `FoothillsWilds.cs`, `LandLook.cs`, `LandMarsh.cs`; plan `World/Regions/blackwindMarsh.json`. No kit or model changed. Not played by hand.
 

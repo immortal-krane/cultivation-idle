@@ -2,6 +2,26 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
+## Red Dust Crossroads (2026-12-21, session 18, run u1)
+Closed this session:
+- Villages were lush green with farmhouses, cabins and miners' huts: all six now use `dustVillage` (flat earth houses, red earth ground, jars, carts, wells, red trees). Seen by Haiku and me; Mapleford and the Ochre Wells rim excepted, see below.
+- Green pines, bamboo and banyan standing in the villages: swapped for red twisted, Huangshan pine and dead trees. Seen by me. Green pines are gone from inside the villages.
+- Kilnrow's mine had no kept place, no yard: it is now "the Kilnrow diggings" (`redDust:mineKilnrow`) with its own mouth, yard and cavern. Caves check 28 PASS. Mouths and yards seen by me.
+- Lore places bare (Debtors' Well, Milestone, Customs House, salt tower, caravan yards, carriers' shade, Caravan Banners): dressed and seen in pictures (not the well's sound).
+- No wayside things, no arches at the borders: 166 dry wayside things; five red stone arches with a small halt at the Foothills, Frostpeak, Kunlun and Battlefield roads and before the marsh. Seen by Haiku and me.
+Still open:
+- Mapleford still sits on green lawn (its "dust" 0.5 loses to the green river look). Pink blossom trees still stand beside Mapleford and near Ochre Wells, although the commit title says none grow in the dust. Ochre Wells is green at its rim. Owner question.
+- A few grey-tile kit houses remain in Kilnrow, Cinnabar Cut and Saltgate (most in Saltgate). No dust shop front was placed (0 ShopLow, 0 ShopTall). Owner question.
+- Countryside farmsteads are still thatched farmhouses (farmHouse A to E 33, minerB 12, minerC 3 still stand in villages). Owner question.
+- Border country is better only at the five arches; the ground between them is as before. The Ember border has no arch. Green pines still line the Azure border road (not checked which land they belong to).
+- 4 city market people walk into stalls and the tea awning (teaAwning, stallL, stallC, stallO; same four as before).
+- 3 people with no way home (a farmer at 1573 E, -624 N; porters at 2888 E, -932 N and 3886 E, -307 N); was 1. They leave out of sight.
+- Customs strongroom box, Debtors' Well coin sound and tint seams untouched. Far trees as flat squares on the Ember road not looked at.
+- 12 rain shelters moved in the dry run (not checked one by one).
+- Caravan Rest's rest-low camera sits inside an oasis tree (view point).
+- The kit build rewrote about 100 other kit .glb and preview .png files; not committed (noise).
+- Not seen: single props close up, the dust houses' open interiors, the Ember border, anything at walking speed. Nobody has played it by hand or heard it.
+
 ## Blackwind Marsh (2026-12-21, session 17, run t1)
 Closed this session:
 - Rushlight and Cinnabar Ford read as green farm villages from the air: their lawn is now mud, rough olive grass and reeds. Seen by Haiku and me (rush-air, cinn-air), reeds by me only.
@@ -94,7 +114,7 @@ Session 14 closed or changed several of the session 13 lines below: more house s
 - Frostpeak `bellTemple` view in the checks points at a cliff (stale view, the bell moved). The bell itself is fine.
 - `den-approach` view has a bridge rail in the lens (bad view point, not a world fault).
 - Views at the Hanging Garden, Watcher's Tree and Frostpeak's longest bridge had to step back out of trees.
-- Debtors' Well, Kunlun's First Step and others stand on bare ground with nothing round them.
+- Kunlun's First Step and others stand on bare ground with nothing round them. (The Debtors' Well was dressed in session 18.)
 - The mill's wheel is on the wall away from the lane.
 - The Island That Breathes does not move (static model).
 - Ice bell: fixed (`3572a54f`), the ring is seen on the ice. With `-wonders` and the eye far off it takes the lake bed's height (124.9) until the ice tile loads; near it, 130.4.
@@ -132,7 +152,7 @@ Session 14 closed or changed several of the session 13 lines below: more house s
 - 48 secrets share five props; four sit inside big landmark models; 13 places are found from too far off
   (`SECRETS.md`).
 - 14 rivals of four sects have no place to stand and are never drawn (`NPCS.md`).
-- Red Dust's second mine has no map mark or save id; Venom Jungle diggings and Southern Wilds amber pits have nothing
+- Red Dust's second mine: fixed in session 18 (`redDust:mineKilnrow`). Venom Jungle diggings and Southern Wilds amber pits have nothing
   underground (`CAVES-AUDIT.md`).
 - Visual: floating squares on the Red Dust to Ember border, a bridge into Cinderforge's wall, floating summit slabs at
   Cloudpiercer, maroon smears on fields, hard tint seams at borders (`VISUAL-AUDIT.md`; mostly older pictures, two of
