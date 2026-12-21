@@ -28,7 +28,7 @@ Updated 2026-12-19 (session 7, side stories): the 31 side stories are in the gam
 | --- | --- | --- | --- | --- |
 | 13 | Step 4: builder changes A (13th stone outside the ring, Soul Valley) and B (roofed seat in the fallenGod skull): dry run, rebuild both lands, one full pack, compare the story checks | builder | `KNOWN-ISSUES.md` side stories | Next |
 | 14 | Place the rice bowl and venom bowl by eye with pictures (idol at 19:00 and 6:00, rice bowl at 6:30 and 12:00) | run-time | `Stories.cs` RiceBowl/VenomBowl | Next |
-| 15 | Reed Shrine find fault (Blackwind trail and find radius) so Who Trims the Lamp can end | builder | `regions/` Blackwind | Next |
+| 15 | Reed Shrine find fault (Blackwind trail and find radius) so Who Trims the Lamp can end | builder | `regions/` Blackwind | Done (session 9, run time) |
 | 16 | Walk up to Tuoba Ye (Where the Venom Goes) | check or builder | `KNOWN-ISSUES.md` | Next |
 | 17 | Owner question: set the map region when you walk into another land on Steam | owner | `KNOWN-ISSUES.md` | Waiting on the owner |
 

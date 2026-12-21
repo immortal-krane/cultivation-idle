@@ -158,3 +158,11 @@ Status: villages, street people, roads and waysides **Tested** (Unity checks, pa
 - Places: marsh pavilion dressed and lit; Nine Serpents walk stops at the stele. Lone places 172 walked, 2 cut short (the clearing by the road, old fault).
 - Game: kept places 0 wrong of 69; seven border and town walks clear; stories 0 wrong of 7.
 - Not done: clearing way; one Cinnabar lifter; tint bands, foam outlines, cherry trees; hidden places over water not dressed; Blood Moon hall rooms; bog-iron mine; Reed Shrine find fault. From the air Rushlight and Cinnabar still read as green farm villages.
+
+## Second pass 2026-12-21 (session 17, run t1, commit `29955d4e`)
+Status: **Tested** (Unity checks, packaged-game checks, pictures). Nobody has played it by hand or heard it.
+- At standard in my view, from pictures: Reedmoor's streets, Rushlight and Cinnabar Ford (dark houses on mud and reeds, people about), the four landmarks over water (reeds and lotus round them, planks to each). The owner has not judged them.
+- Fixed: the clearing by the road (faults 2 of the work order), the Cinnabar lifter (5), cherry trees (4), Reed Shrine find fault (1, session 9). Checks: 0 of 172 place walks and 0 of 80 road walks cut short, 0 people walk into something, kept places 0 wrong of 69, stories 0 wrong of 7.
+- Not at standard: the border country (bare lawn, one path, one shelter), the wide mud before the marsh pavilion, Reedmoor's bright green lawn seen from the air.
+- Not seen: Old Sunken-Eye's roof with its new reeds, Eelgrass, the Cinnabar lifter, the borders other than Red Dust's and the battlefield road.
+- Not done, on purpose: rooms in the Blood Moon hall, the bog-iron mine.

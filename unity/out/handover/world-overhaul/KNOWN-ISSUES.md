@@ -2,23 +2,33 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
-## Blackwind Marsh (2026-12-20, session 16, run s1)
+## Blackwind Marsh (2026-12-21, session 17, run t1)
 Closed this session:
+- Rushlight and Cinnabar Ford read as green farm villages from the air: their lawn is now mud, rough olive grass and reeds. Seen by Haiku and me (rush-air, cinn-air), reeds by me only.
+- Reedmoor's cottages are marsh houses now, its market buildings kept. Seen by Haiku and me.
+- The clearing by the road faced into its own pavilion: turned 60 degrees, 0 walks cut short.
+- Cinnabar Ford's goods lifter walking into the merchant hall: 0 people walk into something. Proven by the check, not pictured.
+- Cherry and plum trees: none planted in this land any more. Pink trees far off on the horizon are taken to be the neighbours'.
+- Hidden places over water: reeds and lotus stand round the Drowned Shrine, Oath Willow, Nine Serpents, Reed Shrine and Old Sunken-Eye's roof. The first four seen by Haiku and me; Sunken-Eye's roof not pictured.
+- Pavilion on bare mud: reeds and willow round it now; the mud before its steps is still wide.
+- Wayside benches: two seen by me, with people sitting on them.
+- Islet foam outlines: only a thin broken wash line is left (seen by me; Haiku calls it a rim). Not changed this session; an earlier commit did it.
+- Reed Shrine find fault: was already fixed at run time in session 9; the open line here was out of date.
+Still open:
+- Borders: the ground fades from green to Red Dust's red over a stretch, no hard band in the two border pictures taken. The other borders were not pictured, and the border country is still bare lawn with a path and a rest shelter.
+- Reedmoor's own lawn is still bright green from the air (no mud there: it was not asked for).
+- Eelgrass was not pictured this session (nothing meant to change there but its trees).
+- Blood Moon hall rooms and the bog-iron mine: left on purpose.
+- Nobody has played it by hand or heard it.
+
+## Blackwind Marsh (2026-12-20, session 16, run s1)
+Closed in session 16:
 - Villages were the same white farmhouses as Azure: Rushlight, Cinnabar Ford and Eelgrass now use dark board and thatch marsh houses (`"style": "marshVillage"`). Seen by Haiku and me in street views.
 - Reedmoor had nobody walking its streets: 32 walkers now. Seen by me (reed-st1, reed-st2).
 - Eelgrass lookout trail ran into water colliders (2 roads cut short): 0 now; planks on dry ground carry no rail.
 - Nine Serpents walk blocked by the stele itself: the walk now stops at the stele. Seen in stele-south.
 - No wayside things: 101 placed; marker stones seen by Haiku and me.
 - Marsh pavilion bare: lanterns, bench, jars, vat, willow and reeds. Seen by Haiku and me, day and night.
-Still open:
-- "A clearing by the road" (-801.6 E, -2716.3 N): the way in is blocked by its own pavilion model, there and back (2 lone-place walks cut short). Old fault, not touched.
-- Cinnabar Ford: 1 goods lifter walks into the merchant hall (person 157, home -154.0 E, -2928.0 N).
-- Rushlight and Cinnabar Ford still read as green farm villages from the air (lawn and field plots); their reed stands (42 and 69) do not show in any picture. They are dry-ground villages in the plan. Owner question in `OWNER-DECISIONS.md`.
-- The pavilion stands on a wide bare mud flat.
-- Wayside benches: unsure in both pictures.
-- Not done from the work order: border tint bands, islet foam outlines, cherry trees in a marsh; dressing for the hidden places that stand over water (things on posts take no dressing); Blood Moon hall rooms; the bog-iron mine; the Reed Shrine find fault (priority 15).
-- Reedmoor keeps its plaster and thatch houses (no style set); only the three villages changed.
-- Nobody has played it by hand or heard it.
 
 ## Willowmere (2026-12-20, session 15, run r2)
 Closed this session:

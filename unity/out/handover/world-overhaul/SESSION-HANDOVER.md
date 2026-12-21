@@ -1,5 +1,29 @@
 # Session handover
 
+## Session 17 (2026-12-21, Claude Opus): Blackwind Marsh second pass (FINISHED; villages and landmarks at standard in my view, border country not)
+**Commit `29955d4e` on main, pushed, not deployed. Save version 168, no save-shape change.** Files: Editor `FoothillsVillages.cs`, `FoothillsSettle.cs`, `FoothillsKits.cs`, `FoothillsSites.cs`, `FoothillsSitesFind.cs`, `FoothillsPlaces.cs`, `FoothillsVillagePeople.cs`, `FoothillsWilds.cs`, `LandLook.cs`, `LandMarsh.cs`; plan `World/Regions/blackwindMarsh.json`. No kit or model changed. Not played by hand.
+
+**Done**
+- Mud ground: a styled town's plan line takes `"mud"` (0 to 1; both villages 0.62). `MudGround()` runs after everything is set down and uses no random numbers, so nothing moves for it. Colour, thinner grass and reeds come from two new `look.patches`.
+- Reedmoor: `"style": "marshVillage", "keep": "market"`. "keep" means only cottages take the style; town houses, shops and stalls stay.
+- `"blossom": 0` under `woods`: no cherry or plum in the land, a willow or twisted tree in the same spot.
+- `"reeds"` and `"lotus"` on a thing in `posts`: `PostReeds()` plants them in the water round it, never within 3 m of a boardwalk.
+- `TurnShut()`: a clearing that faces into a building is turned to its nearest open side after all places are chosen, so no other place moves.
+- Goods lifters need 0.95 m clear of a building.
+
+**Checks**: all green, numbers in `TEST-RESULTS.md` top. One rebuild.
+
+**Open**: `KNOWN-ISSUES.md` top. No owner question is waiting on this land.
+
+**How it was run**
+- `first.sh` took the pictures before the long checks, so the ground could be judged first. Good order: a rebuild makes the long checks worthless.
+- `unity/out/overhaul/t1/run-all.sh` is the current script: one packaged game at a time. Two at once gave 32 false FAILs in folk.
+- `node unity/out/overhaul/t1/sheet.cjs <folder> <out.jpg> <columns> name...` makes contact sheets (there is no PIL here).
+- `graphify` is not installed on this PC, so the graph was not updated.
+
+**Next**
+- Owner looks at `unity/out/overhaul/t1/sheetA.jpg` and `sheetB.jpg` against `before.jpg`. If yes: land 4 in `PRIORITIES.md`. If the border country is wanted first, it is one more Blackwind rebuild.
+
 ## Session 16 (2026-12-20 into 12-21, Claude Fable): Blackwind Marsh first pass (FINISHED; villages and roads Tested, land not at standard)
 **Commit `7ef17742` on main, not deployed. Save version 168, no save-shape change.** Files: Editor `FoothillsVillages.cs`, `FoothillsSettle.cs`, `FoothillsPeople.cs`, `LandMarsh.cs`, `LandWays.cs`, `VillageCheck.cs`; plan `World/Regions/blackwindMarsh.json`; `art/blender/steamkit/watertown.py`, 11 new `wtMarshHouse*.glb` and `kit.json`. Nobody has played it by hand; evidence is checks and pictures.
 
