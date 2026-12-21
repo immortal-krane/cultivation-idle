@@ -367,7 +367,7 @@ namespace AscendantDao.EditorTools
         {
             float W, D; var bestN = Front(f, out W, out D);
             // A styled town (FoothillsSettle.cs TownFeet): about three plots in five take one of the town's own houses, the heavier ones toward its middle.
-            bool styled = townStyle.ContainsKey(f), ownHere = styled && Hash01(f.c, 71) < 0.62f; float far = OutOfTown(f);
+            Vector3 town_; bool styled = townStyle.TryGetValue(f, out town_) && !keepsMarket.Contains(town_), ownHere = styled && Hash01(f.c, 71) < 0.62f; float far = OutOfTown(f);
 
             KitStreet.Variant best = null; float bestScore = float.MaxValue, bsx = 1, bsz = 1;
             for (int pi = 0; pi < pools.Length; pi++)

@@ -133,7 +133,7 @@ namespace AscendantDao.EditorTools
                     var c = U(EN(t["at"])); float r = kind == "peaks" ? Num(t, "radius", 40) - 2f : Mathf.Max(Num(t, "across", 80), Num(t, "along", 44)) * 0.5f;
                     for (float x = -r; x <= r; x++) for (float z = -r; z <= r; z++) if (x * x + z * z < r * r) own[Cell(c.x + x, c.y + z)] = true;
                 }
-            var built = Away(k => grassOff[k] || used[k] != 0 || greenAt[k] || own[k] || soilAt[k] > 0.3f);
+            var built = Away(k => grassOff[k] || used[k] != 0 || greenAt[k] || own[k] || soilAt[k] > 0.3f && !mudAt[k]);
             var box = new Rect(cityBox.xMin - 16, cityBox.yMin - 16, cityBox.width + 32, cityBox.height + 32);
             System.Func<Vector2, bool> city = p => box.Contains(new Vector2(-p.x, -p.y));
             float x1 = X0 + FW - 10, z1 = Z0 + FH - 10;
@@ -170,7 +170,7 @@ namespace AscendantDao.EditorTools
                     float s = SlopeAt(p), y = Hat(p.x, p.y); if (s > 0.92f || ByWild(p, 0.8f) || Kept(p)) continue;
                     if (y < 95f && Perlin(p, 62f, 203f) > Grove) continue; // a bamboo grove
                     int kind = shoreMix.Count > 0 && water[k] < 34f && rnd.NextDouble() < 0.8 ? FromMix(shoreMix, p, rnd, out hgt) : TreeFor(p, y, rnd, out hgt);
-                    if (y < 80f && Perlin(p, 48f, 411f) > (water[k] < 60f ? 0.6f : 0.73f) && rnd.NextDouble() < 0.7) { kind = WK("blossom"); hgt = Rand(rnd, 5f, 7.5f); }
+                    if (y < 80f && Perlin(p, 48f, 411f) > (water[k] < 60f ? 0.6f : 0.73f) && rnd.NextDouble() < 0.7) { kind = WK(noBlossom ? "willow" : "blossom"); hgt = Rand(rnd, 5f, 7.5f); }
                     if (w < 0.15f && y < 70f && rnd.NextDouble() < 0.12) { kind = WK("banyan"); hgt = Rand(rnd, 8f, 11f); }
                     AddTree(kind, p, y - 0.1f - 0.25f * s, hgt * (w > 0.15f && w < 0.5f ? 0.8f : 1f), rnd); trees++;
                 }
@@ -237,6 +237,7 @@ namespace AscendantDao.EditorTools
                     float lv = waterAt[k], a0 = waterAt[Cell(p.x + 5, p.y)], a1 = waterAt[Cell(p.x - 5, p.y)], a2 = waterAt[Cell(p.x, p.y + 5)], a3 = waterAt[Cell(p.x, p.y - 5)];
                     if (Mathf.Abs(a0 - a1) < 0.004f && Mathf.Abs(a2 - a3) < 0.004f && Mathf.Abs(a0 - lv) < 0.004f) { AddWild(lotus, p, lv - 0.03f, Rand(rnd, 0.45f, 0.75f), rnd); lotuses++; }
                 }
+            PostReeds(reed, lotus); // LandMarsh.cs
             int ring = RingTrees(rnd);
             Views(road, water, built);
             report.Add("The wild land: " + trees + " trees, " + groves + " bamboos, " + floor + " ferns and bushes, " + flowers + " flowers, " + reeds + " reeds (" + sown + " asked for by patches), " + lotuses + " lotus patches, " + stones + " stones and " +

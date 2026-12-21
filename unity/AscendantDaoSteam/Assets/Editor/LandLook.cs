@@ -84,7 +84,7 @@ namespace AscendantDao.EditorTools
         static void Mixes()
         {
             lentMix.Clear();
-            woodMix.Clear(); shoreMix.Clear(); patches.Clear(); patches.AddRange(ReadPatches(land.plan["look"])); var w = land.plan["woods"]; woodThin = w == null ? 0f : Num(w, "thin", 0); Grove = w == null ? 0.77f : Num(w, "bamboo", 0.77f); if (w == null) return;
+            noBlossom = land.plan["woods"] != null && Num(land.plan["woods"], "blossom", 1) < 0.5f; woodMix.Clear(); shoreMix.Clear(); patches.Clear(); patches.AddRange(ReadPatches(land.plan["look"])); var w = land.plan["woods"]; woodThin = w == null ? 0f : Num(w, "thin", 0); Grove = w == null ? 0.77f : Num(w, "bamboo", 0.77f); if (w == null) return;
             ReadMix(w["mix"], woodMix); ReadMix(w["shore"], shoreMix);
         }
 
@@ -105,6 +105,9 @@ namespace AscendantDao.EditorTools
             if (list == null) return; float sum = 0; foreach (var j in list.Items) sum += Num(j, "share", 1); float at = 0;
             foreach (var j in list.Items) { at += Num(j, "share", 1) / sum; var h = j["height"].Items; into.Add(new Growth { kind = WK(j["kind"].AsString()), upto = at, low = (float)h[0].Number, high = (float)h[1].Number }); }
         }
+
+        /// <summary>A plan's "woods" with "blossom": 0: no cherry or plum anywhere in the land, not in its yards and orchards either.</summary>
+        static bool noBlossom;
 
         /// <summary>One of a mix: kinds keep to stands of their own, with a stray or two.</summary>
         static int FromMix(List<Growth> mix, Vector2 p, System.Random rnd, out float height)

@@ -19,10 +19,11 @@ namespace AscendantDao.EditorTools
 
         static readonly List<string> placeWays = new List<string>(); // what PlaceCheck walks
 
+        static string WayLine(string name, Vector2[] pts) { return name + "|" + string.Join(";", System.Array.ConvertAll(pts, p => p.x.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + "," + p.y.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))); }
         static void Walked(string name, params Vector2[] pts)
         {
             walkedWays.Add(new KeyValuePair<string, Vector2[]>(name, pts));
-            placeWays.Add(name + "|" + string.Join(";", System.Array.ConvertAll(pts, p => p.x.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + "," + p.y.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))));
+            placeWays.Add(WayLine(name, pts));
         }
 
         static Vector2 V2(float x, float z) { return new Vector2(x, z); }

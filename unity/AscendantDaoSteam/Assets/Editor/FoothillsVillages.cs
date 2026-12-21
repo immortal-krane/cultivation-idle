@@ -24,6 +24,7 @@ namespace AscendantDao.EditorTools
         static Foot mineFoot;
         static byte[] used;    // 1 m cells taken by a yard (1), a field (2) or the rice terraces (3)
         static float[] soilAt; // bare and tilled earth, 0 to 1
+        static bool[] mudAt;   // a marsh village's mud: bare earth like soilAt's, but nobody's, so the wild reeds may stand on it
         static bool[] greenAt; // steep banks that are earth and grass, not rock: the terraces
 
         /// <summary>The country houses' own sizes (country.py HOUSES): width, depth, and whether a porch stands out in front.</summary>
@@ -39,6 +40,9 @@ namespace AscendantDao.EditorTools
         static readonly Dictionary<Foot, Vector3> townStyle = new Dictionary<Foot, Vector3>();
         /// <summary>The style each styled town asked for, by its middle and radius: "waterTown", or "marshVillage" (reeds, racks and willows on its open ground, no kitchen fields round it).</summary>
         static readonly Dictionary<Vector3, string> styleName = new Dictionary<Vector3, string>();
+        /// <summary>How much of a styled town's lawn is mud ("mud", 0 to 1), and the towns that keep their market ("keep": "market"): their cottages alone take the style, the town houses, shops and stalls stay.</summary>
+        static readonly Dictionary<Vector3, float> townMud = new Dictionary<Vector3, float>();
+        static readonly HashSet<Vector3> keepsMarket = new HashSet<Vector3>();
         /// <summary>How far out of its town a styled house stands: 0 at the middle, 1 at the radius.</summary>
         static float OutOfTown(Foot f) { Vector3 t; return townStyle.TryGetValue(f, out t) ? Vector2.Distance(f.c, new Vector2(t.x, t.y)) / Mathf.Max(1f, t.z) : 0f; }
         /// <summary>A styled town's plain cottage becomes one of the town's own of the same size, more of them further out: the same plot, another house.</summary>
@@ -63,8 +67,8 @@ namespace AscendantDao.EditorTools
 
         static void ForgetVillages()
         {
-            villages.Clear(); steads.Clear(); plots.Clear(); townStyle.Clear(); styleName.Clear(); boatAt.Clear(); fields.Clear(); rails.Clear(); terraces.Clear(); mineFoot = null;
-            used = new byte[FW * FH]; soilAt = new float[FW * FH]; greenAt = new bool[FW * FH]; railAt = new bool[FW * FH]; Sands(); // LandCoast.cs
+            villages.Clear(); steads.Clear(); plots.Clear(); townStyle.Clear(); styleName.Clear(); townMud.Clear(); keepsMarket.Clear(); boatAt.Clear(); fields.Clear(); rails.Clear(); terraces.Clear(); mineFoot = null;
+            used = new byte[FW * FH]; soilAt = new float[FW * FH]; mudAt = new bool[FW * FH]; greenAt = new bool[FW * FH]; railAt = new bool[FW * FH]; Sands(); // LandCoast.cs
         }
 
         /// <summary>A town's houses as the layout left them, kept for Villages().</summary>
@@ -320,6 +324,7 @@ namespace AscendantDao.EditorTools
 
         static void Grow(string model, Vector2 p, float height, System.Random rnd, float lift = 0f)
         {
+            if (noBlossom && model == "trees/blossom") model = "trees/twisted"; else if (noBlossom && model == "trees/plumBlossom") model = "trees/willow"; // the same places and heights, a tree of this land's
             plants.Add(new Plant { model = model, at = new Vector3(p.x, Hat(p.x, p.y) + lift, p.y), yaw = Rand(rnd, 0, 360), height = height });
             Tally(model.StartsWith("trees/") ? "country: trees" : "country: shrubs and flowers");
         }
@@ -362,7 +367,7 @@ namespace AscendantDao.EditorTools
             foreach (var t in towns)
             {
                 var rnd = new System.Random(4409); var c = new Vector2(t.x, t.y); float R = t.z; int beds = 0, trees = 0, things = 0, wells = 0; var wellAt = new List<Vector2>();
-                string sn; if (styleName.TryGetValue(t, out sn) && sn == "marshVillage") { MarshGreens(c, R, rnd); continue; }
+                string sn; if (styleName.TryGetValue(t, out sn) && sn == "marshVillage") { MarshGreens(c, R, rnd); float mud; if (townMud.TryGetValue(t, out mud)) MudGround(c, R, mud); continue; }
                 for (float x = -R; x <= R; x += 6f)
                     for (float z = -R; z <= R; z += 6f)
                     {
@@ -426,6 +431,25 @@ namespace AscendantDao.EditorTools
                     else if (pick < 0.86f) { ReedStand(p, tall, rnd); reeds++; }
                 }
             report.Add("  the marsh village's open ground: " + reeds + " stands of reed, " + trees + " willows, " + things + " racks, jars, wood and baskets, " + beds + " dug beds, " + wells + " wells");
+        }
+
+        /// <summary>
+        /// A marsh village's lawn turned to mud: bare wet earth over most of it out to 24 m past the houses and ragged for 20 m more, with islands of
+        /// rough grass left in it. After everything has been set down, and with no random numbers, so nothing moves for it; roads, water, fields and
+        /// yards keep what they have. The reeds on it are the plan's ("look" patches, "reeds").
+        /// </summary>
+        static void MudGround(Vector2 c, float R, float mud)
+        {
+            int bare = 0, all = 0; float reach = R + 44f;
+            ForCells(RectAround(new Vector2(-c.x, -c.y), reach, reach), (k, en) =>
+            {
+                var p = new Vector2(-en.x, -en.y); float d = (p - c).magnitude; if (d > reach || roadAt[k] > 0.2f || !float.IsNaN(waterAt[k])) return;
+                float ragged = (Mathf.PerlinNoise(p.x / 13f + 71f, p.y / 13f + 29f) - 0.5f) * 22f, here = 1f - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(R + 14f, R + 34f, d + ragged)); if (here <= 0f) return;
+                float broad = Mathf.PerlinNoise(p.x / 17f + 5.3f, p.y / 17f + 61f) * 0.65f + Mathf.PerlinNoise(p.x / 5.5f + 13f, p.y / 5.5f + 3f) * 0.35f; // the wet and the grown
+                float s = here * Mathf.Lerp(0.22f, 0.92f, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.98f - mud, 1.14f - mud, broad))); all++;
+                if (s <= soilAt[k]) return; if (soilAt[k] <= 0.3f && s > 0.3f) mudAt[k] = true; soilAt[k] = s; if (s > 0.5f) bare++;
+            });
+            report.Add("  the marsh village's mud: " + bare + " of " + all + " square metres of its open ground bare");
         }
 
         /// <summary>A stand of reed tall enough to see from the street (three clumps, waist to chest high) on a patch of wet mud.</summary>

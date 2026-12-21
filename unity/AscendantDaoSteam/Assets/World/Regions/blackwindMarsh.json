@@ -18,8 +18,11 @@
     "patches": [
       {"at": [-2500, -3500], "half": [900, 700], "grass": "5a6f3f", "earth": "3d3a30", "rock": "4b534f", "blades": 0.7, "thin": 0.06, "mix": [{"kind": "willow", "share": 5, "height": [7, 12]}, {"kind": "twisted", "share": 2, "height": [5, 9]}, {"kind": "roundLeaf", "share": 2, "height": [6, 9]}, {"kind": "deadTree", "share": 0.6, "height": [5, 8]}], "why": "under the mangroves"},
       {"at": [-1200, -4560], "half": [1900, 330], "grass": "93a07a", "earth": "6a6656", "rock": "7d857f", "blades": 0.8, "thin": 0.12, "mix": [{"kind": "willow", "share": 5, "height": [7, 12]}, {"kind": "twisted", "share": 2, "height": [5, 9]}, {"kind": "roundLeaf", "share": 2, "height": [6, 9]}, {"kind": "deadTree", "share": 0.6, "height": [5, 8]}], "why": "the pale country, where the Fens begin"},
-      {"at": [200, -2900], "half": [420, 900], "grass": "8d8a4a", "earth": "93603f", "rock": "82604a", "blades": 0.5, "thin": 0.04, "mix": [{"kind": "greenPineTall", "share": 2, "height": [9, 13]}, {"kind": "roundLeaf", "share": 3, "height": [6, 10]}, {"kind": "willow", "share": 1.5, "height": [7, 10]}, {"kind": "blossom", "share": 0.8, "height": [5, 7]}], "why": "the first red earth"},
-      {"at": [-900, -2480], "half": [900, 240], "grass": "7f9a4a", "earth": "7a684a", "rock": "6f736a", "blades": 0.8, "thin": -0.02, "mix": [{"kind": "greenPineTall", "share": 2, "height": [9, 13]}, {"kind": "roundLeaf", "share": 3, "height": [6, 10]}, {"kind": "willow", "share": 1.5, "height": [7, 10]}, {"kind": "blossom", "share": 0.8, "height": [5, 7]}], "why": "the plains' last dry fields"}
+      {"at": [200, -2900], "half": [420, 900], "grass": "8d8a4a", "earth": "93603f", "rock": "82604a", "blades": 0.5, "thin": 0.04, "mix": [{"kind": "greenPineTall", "share": 2, "height": [9, 13]}, {"kind": "roundLeaf", "share": 3, "height": [6, 10]}, {"kind": "willow", "share": 1.5, "height": [7, 10]}, {"kind": "twisted", "share": 0.8, "height": [5, 7]}], "why": "the first red earth"},
+      {"at": [-900, -2480], "half": [900, 240], "grass": "7f9a4a", "earth": "7a684a", "rock": "6f736a", "blades": 0.8, "thin": -0.02, "mix": [{"kind": "greenPineTall", "share": 2, "height": [9, 13]}, {"kind": "roundLeaf", "share": 3, "height": [6, 10]}, {"kind": "willow", "share": 1.5, "height": [7, 10]}, {"kind": "twisted", "share": 0.8, "height": [5, 7]}], "why": "the plains' last dry fields"},
+      {"at": [-1010, -2740], "half": [145, 140], "grass": "66683a", "earth": "4a4031", "blades": 0.55, "reeds": 0.8, "mix": [{"kind": "willow", "share": 5, "height": [6, 10]}, {"kind": "twisted", "share": 2, "height": [5, 8]}, {"kind": "deadTree", "share": 0.5, "height": [4, 7]}], "why": "Rushlight's rush beds: mud and reed, not lawn (the owner, 2026-12-21)"},
+      {"at": [-190, -2935], "half": [140, 135], "grass": "6c673a", "earth": "4d3f30", "blades": 0.55, "reeds": 0.8, "mix": [{"kind": "willow", "share": 5, "height": [6, 10]}, {"kind": "twisted", "share": 2, "height": [5, 8]}, {"kind": "deadTree", "share": 0.5, "height": [4, 7]}], "why": "Cinnabar Ford's trodden mud and reed (the owner, 2026-12-21)"},
+      {"at": [-430, -3417], "half": [52, 48], "reeds": 0.7, "why": "reeds on the mud round the lamp-lighters' rest"}
     ]
   },
   "hills": {"ridge": 4, "from": 9, "full": 60, "scale": 200},
@@ -76,9 +79,9 @@
     "lookout": 0.2,
     "kitDistrict": {"from": [-1520, -3475], "to": [-1350, -3310], "buildings": "everywhere", "why": "the landing"},
     "towns": [
-      {"site": "reedmoor", "count": 34, "streets": 3, "form": "bank"},
-      {"site": "wickhamlet", "count": 16, "streets": 2, "form": "cluster", "style": "marshVillage"},
-      {"site": "cinnabarFord", "count": 15, "streets": 2, "form": "line", "style": "marshVillage"},
+      {"site": "reedmoor", "count": 34, "streets": 3, "form": "bank", "style": "marshVillage", "keep": "market"},
+      {"site": "wickhamlet", "count": 16, "streets": 2, "form": "cluster", "style": "marshVillage", "mud": 0.62},
+      {"site": "cinnabarFord", "count": 15, "streets": 2, "form": "line", "style": "marshVillage", "mud": 0.62},
       {"site": "eelmarket", "count": 12, "streets": 2, "form": "line", "style": "marshVillage"}
     ],
     "countryside": 10
@@ -93,6 +96,7 @@
   ],
   "woods": {
     "thin": 0.05,
+    "blossom": 0,
     "bamboo": 1,
     "mix": [
       {"kind": "willow", "share": 5, "height": [7, 12]},
@@ -125,11 +129,11 @@
     {"model": "bloodTower", "at": [-2458, -3290], "facing": 180},
     {"model": "bloodTower", "at": [-2404, -3466], "facing": 45, "pool": 12},
     {"model": "bloodTower", "at": [-2232, -3306], "facing": 180, "pool": 12},
-    {"id": "drownedShrine", "name": "the Drowned Shrine", "model": "drownedShrine", "at": [-2290, -3640], "facing": 0, "keeps": "drownedShrine", "pool": 26},
-    {"id": "hangingWillow", "name": "the Oath Willow", "model": "oathWillow", "at": [-1190, -3722], "facing": 320, "keeps": "hangingWillow", "pool": 15},
-    {"id": "serpentStele", "name": "the Stele of the Nine Serpents", "model": "serpentStele", "at": [-762, -3396], "facing": 0, "keeps": "serpentStele", "pool": 12},
-    {"id": "hpReedShrine", "name": "the Shrine in the Reeds", "model": "reedShrine", "at": [-1562, -3786], "facing": 90, "keeps": "hpReedShrine", "pool": 9},
-    {"id": "terror_blackwindMarsh", "name": "the drowned shrine in the tallest reeds", "model": "sunkenShrine", "at": [-2482, -3952], "facing": 0, "keeps": "terror_blackwindMarsh", "pool": 24},
+    {"id": "drownedShrine", "reeds": 14, "lotus": 8, "name": "the Drowned Shrine", "model": "drownedShrine", "at": [-2290, -3640], "facing": 0, "keeps": "drownedShrine", "pool": 26},
+    {"id": "hangingWillow", "reeds": 12, "lotus": 9, "name": "the Oath Willow", "model": "oathWillow", "at": [-1190, -3722], "facing": 320, "keeps": "hangingWillow", "pool": 15},
+    {"id": "serpentStele", "reeds": 12, "lotus": 6, "name": "the Stele of the Nine Serpents", "model": "serpentStele", "at": [-762, -3396], "facing": 0, "keeps": "serpentStele", "pool": 12},
+    {"id": "hpReedShrine", "reeds": 16, "lotus": 6, "name": "the Shrine in the Reeds", "model": "reedShrine", "at": [-1562, -3786], "facing": 90, "keeps": "hpReedShrine", "pool": 9},
+    {"id": "terror_blackwindMarsh", "reeds": 26, "name": "the drowned shrine in the tallest reeds", "model": "sunkenShrine", "at": [-2482, -3952], "facing": 0, "keeps": "terror_blackwindMarsh", "pool": 24},
     {"model": "stiltHouseA", "at": [-1452, -3592], "facing": 180, "pool": 9},
     {"model": "stiltHouseB", "at": [-1880, -3322], "facing": 0, "pool": 9},
     {"model": "stiltHouseA", "at": [-2066, -3316], "facing": 180, "pool": 9},

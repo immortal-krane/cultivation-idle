@@ -125,6 +125,28 @@ namespace AscendantDao.EditorTools
             }
         }
 
+        /// <summary>
+        /// What grows in the water round a thing on posts: the plan's "reeds" (stands of them) and "lotus" on it. In clumps from just off its footings to
+        /// 9 m out, never nearer than 3 m to a boardwalk or a trodden way, so that it is still seen from where one comes. Its own random numbers.
+        /// </summary>
+        static void PostReeds(int reed, int lotus)
+        {
+            var list = land.plan["posts"]; if (list == null) return; int reeds = 0, pads = 0, places = 0; var ways = new List<Vector2[]>(); foreach (var w in walkedWays) ways.Add(w.Value);
+            foreach (var j in list.Items)
+            {
+                int want = (int)Num(j, "reeds", 0), float_ = (int)Num(j, "lotus", 0); if (want + float_ == 0) continue; var c = U(EN(j["at"])); var f = onPosts.Find(o => Vector2.Distance(o.c, c) < 0.1f); if (f == null) continue;
+                var rnd = new System.Random(9100 + places++); float far = Mathf.Max(f.w, f.d) * 0.5f + 9f; int stands = 0, got = 0;
+                for (int t = 0; t < 900 && (stands < want || got < float_); t++)
+                {
+                    var p = c + FwdOf(Rand(rnd, 0, 360)) * Rand(rnd, 1f, far); bool pad = stands >= want || got < float_ && rnd.NextDouble() < 0.3; int k = Cell(p.x, p.y);
+                    if (float.IsNaN(waterAt[k]) || InFoot(f, p, 1.1f) || !InFoot(f, p, 9f) || ways.Exists(w => OnLine(w, p, 3f))) continue;
+                    if (pad) { AddWild(lotus, p, waterAt[k] - 0.03f, Rand(rnd, 0.45f, 0.75f), rnd); got++; pads++; continue; }
+                    stands++; for (int i = 0; i < 4; i++) { var q = p + FwdOf(Rand(rnd, 0, 360)) * (i == 0 ? 0f : Rand(rnd, 0.5f, 1.2f)); int at = Cell(q.x, q.y); if (InFoot(f, q, 0.6f) || ways.Exists(w => OnLine(w, q, 2.4f))) continue; AddWild(reed, q, (float.IsNaN(waterAt[at]) ? Hat(q.x, q.y) : Mathf.Max(Hat(q.x, q.y), waterAt[at] - 0.6f)) - 0.05f, Rand(rnd, 1.5f, 2.4f), rnd); reeds++; }
+                }
+            }
+            if (places > 0) report.Add("  round " + places + " things on posts: " + reeds + " reeds and " + pads + " lotus patches in the water");
+        }
+
         // ------------------------------------------------------------------ boardwalks
 
         struct Board { public Vector3 at, way; public float stretch, wide; public string model; }

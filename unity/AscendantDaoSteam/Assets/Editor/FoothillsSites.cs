@@ -45,7 +45,7 @@ namespace AscendantDao.EditorTools
             fromRoad = Away(k => roadAt[k] > 0.15f); fromWater = Away(IsWater); var town = new Rect(cityBox.x - 22f, cityBox.y - 22f, cityBox.width + 44f, cityBox.height + 44f); // its wall, and the ground under it
             fromBuilt = Away(k => used[k] != 0 || town.Contains(new Vector2(-(X0 + k % FW), -(Z0 + k / FW))));
             Shun(); HighLand(); Afoot(); // LandAfoot.cs
-            Known(region); Seats(rnd); Hunts(region, rnd); Gathering(region, rnd); Banks(rnd); Secrets(region, rnd); Meetings(rnd); Homesteads(rnd); Benches(); Shelters();
+            Known(region); Seats(rnd); Hunts(region, rnd); Gathering(region, rnd); Banks(rnd); Secrets(region, rnd); Meetings(rnd); Homesteads(rnd); Benches(); Shelters(); TurnShut();
             EvenWays(); // LandWays.cs
             foreach (var w in walkedWays) // said, so a way laid through a house is known before anybody walks it
             {

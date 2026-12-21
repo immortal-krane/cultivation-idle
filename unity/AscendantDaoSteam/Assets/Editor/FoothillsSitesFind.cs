@@ -111,10 +111,39 @@ namespace AscendantDao.EditorTools
             if (from == Vector2.zero) from = to;
             var held = new List<int>(); // either end may be somebody's verge
             foreach (var p in new[] { from, to }) for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) { int k = Cell(p.x + x, p.y + z); if (shun[k]) { shun[k] = false; held.Add(k); } }
+            var strip = new List<int>(); // going round a building (TurnShut): its own ground stays shut, the strip beside its walls is let go, or round it costs as much as through
+            if (round != null)
+            {
+                for (int i = held.Count - 1; i >= 0; i--) { var q = new Vector2(X0 + held[i] % FW, Z0 + held[i] / FW); if (InFoot(round, q, 0.9f)) { shun[held[i]] = true; held.RemoveAt(i); } }
+                for (int x = -9; x <= 9; x++) for (int z = -9; z <= 9; z++) { var q = round.c + new Vector2(x, z); int k = Cell(q.x, q.y); if (shun[k] && used[k] == 0 && InFoot(round, q, 3.2f) && !feet.Exists(f => f.cat != "wall" && f.cat != "lot" && InFoot(f, q, 1.4f))) { shun[k] = false; strip.Add(k); } }
+            }
             var line = Route(from, to, 0.4f, false); line.Add(stand); var way = Resample(Chaikin(line, 2), 2f); float body = s.kind == "seat" || s.kind == "fish" || s.kind == "hunt" ? 0f : Mathf.Min(s.stand, 3f) - 0.35f;
             foreach (int k in held) shun[k] = true;
-            if (Holds(way, s, body) && (afoot == null || from != to)) return way; if (afoot == null) { wayWhy = "from the road at " + (-from.x).ToString("0") + " E, " + (-from.y).ToString("0") + " N the way " + holdsWhy; return null; }
+            bool holds = Holds(way, s, body); foreach (int k in strip) shun[k] = true;
+            if (holds && (afoot == null || from != to)) return way; if (afoot == null) { wayWhy = "from the road at " + (-from.x).ToString("0") + " E, " + (-from.y).ToString("0") + " N the way " + holdsWhy; return null; }
             way = Walk(to, within * 1.6f); if (way == null) return null; way.Add(stand); way = Resample(Chaikin(way, 1), 2f); return Holds(way, s, body) ? way : null;
+        }
+
+        static Foot round; // the building a way is to go round, while TurnShut asks for one
+
+        /// <summary>
+        /// A clearing that looks to its road through a building (a lookout's pavilion five metres off holds the very spot one stands on) turns to the
+        /// nearest open side and gets a way there round the walls. After every place is chosen, so that none of them moves for it.
+        /// </summary>
+        static void TurnShut()
+        {
+            foreach (var s in keptPlaces)
+            {
+                if (s.kind != "meeting" || s.way == null) continue; System.Func<Vector2, Foot> into = d => { for (float m = s.stand - 1f; m <= s.stand + 3f; m += 1f) { var q = s.at + d * m; var hit = feet.Find(f => f.cat != "wall" && f.cat != "lot" && InFoot(f, q, 0.8f)); if (hit != null) return hit; } return null; };
+                round = into(s.front); if (round == null) continue; var was = s.front; float yaw = YawOfDir(was), had = steepest; steepest = 0.62f; List<Vector2> way = null; string why = "every side is shut"; int turned = 0;
+                for (int i = 1; i < 24 && way == null; i++) { turned = (i % 2 == 0 ? -1 : 1) * ((i + 1) / 2) * 15; s.front = FwdOf(yaw + turned); if (into(s.front) != null) continue; way = WayTo(s, 90f); if (way != null && way.Exists(p => InFoot(round, p, 0.5f))) { way = null; wayWhy = "it still goes through"; } if (way == null) why = wayWhy; }
+                steepest = had; string at = (-s.at.x).ToString("0") + " E, " + (-s.at.y).ToString("0") + " N"; round = null;
+                if (way == null) { s.front = was; report.Add("    " + s.name + " at " + at + " looks into a building and could not be turned: " + why); continue; }
+                int old = walkedWays.FindIndex(w => w.Value.Length == s.way.Count && Vector2.Distance(w.Value[0], s.way[0]) < 0.1f && Vector2.Distance(w.Value[w.Value.Length - 1], s.way[s.way.Count - 1]) < 0.1f);
+                if (old >= 0) { int said = placeWays.IndexOf(WayLine(walkedWays[old].Key, walkedWays[old].Value)); walkedWays[old] = new KeyValuePair<string, Vector2[]>(walkedWays[old].Key, way.ToArray()); if (said >= 0) placeWays[said] = WayLine(walkedWays[old].Key, walkedWays[old].Value); } s.way = way;
+                foreach (var p in way) for (float x = -1.6f; x <= 1.6f; x += 0.8f) for (float z = -1.6f; z <= 1.6f; z += 0.8f) kept[Cell(p.x + x, p.y + z)] = true;
+                report.Add("    " + s.name + " at " + at + " turned " + turned + " degrees, to come to it round a building");
+            }
         }
 
         /// <summary>Whether a foot holds all along a way: dry, not too steep, through nobody's yard.</summary>

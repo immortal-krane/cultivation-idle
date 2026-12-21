@@ -102,7 +102,7 @@ namespace AscendantDao.EditorTools
                 var n = FwdOf(d.yaw);
                 foreach (float s in new[] { 1f, -1f })
                 {
-                    var p = c + n * s * off; if (!Stand2(p)) continue;
+                    var p = c + n * s * off; if (!Stand2(p) || d.v.name.StartsWith("goods") && ByBuilding(p, 0.95f)) continue; // room to turn round with a load: in the slot between a stack and a wall the way home goes through the wall
                     AddPerson(d.v.name == "fishRack" || d.v.name == "netRack" ? "fisherman" : FolkNear(p, rnd), act, rnd, YawOfDir(-n * s), Rand(rnd, 6f, 9f), Rand(rnd, 15f, 19f), false, OnGround(p)); break;
                 }
             }
