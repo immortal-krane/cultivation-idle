@@ -158,6 +158,7 @@ namespace AscendantDao.EditorTools
                     flat.Add(new Vector2(line[i].x, line[i].z)); if (i == 0) continue;
                     Vector3 a = line[i - 1], b = line[i]; var m = new Vector2((a.x + b.x) / 2, (a.z + b.z) / 2); bool last = i == 1 || i == line.Count - 1;
                     bool meets = last || open.Exists(q => Vector2.Distance(q, m) < 3.6f) || onPosts.Exists(f => InFoot(f, m, 2.4f)); // no rail where another walk comes in, or at a door
+                    if (!WaterHere(a.x, a.z) && !WaterHere(b.x, b.z) && !WaterHere(m.x, m.y)) meets = true; // nor where it lies on dry ground: a trail may cross it there (the Eelgrass lookout trail was stopped by the rail)
                     boards.Add(new Board { at = (a + b) / 2, way = b - a, stretch = (b - a).magnitude / BoardLong, wide = Num(plans[l], "wide", 2.6f) / 2.6f, model = meets ? of + "Open" : of + (red ? "Red" : "") + (i % 6 == 3 ? "Lamp" : "") });
                     for (float u = -1.6f; u <= 1.6f; u += 0.8f) for (float t = 0; t <= 1f; t += 0.2f) { var q = Vector3.Lerp(a, b, t); var s = new Vector2(-(b - a).z, (b - a).x).normalized * u; int k = Cell(q.x + s.x, q.z + s.y); used[k] = 1; roadAt[k] = 1f; }
                 }

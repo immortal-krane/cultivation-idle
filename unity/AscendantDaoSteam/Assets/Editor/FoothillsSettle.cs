@@ -596,7 +596,7 @@ namespace AscendantDao.EditorTools
             // Named after the houses are laid, so that not one of them moves: the same plots, another building on them.
             if (trades != null) for (int i = from; i < feet.Count; i++) if (feet[i].cat == "home") feet[i].cat = trades(feet[i].c);
             // A plan that gives the town a "style": its own houses of the kits stand on some of these plots (FoothillsKits.cs Fit, FoothillsVillages.cs OfTown).
-            if (tj["style"] != null) for (int i = from; i < feet.Count; i++) townStyle[feet[i]] = new Vector3(c.x, c.y, rad);
+            if (tj["style"] != null) for (int i = from; i < feet.Count; i++) townStyle[feet[i]] = new Vector3(c.x, c.y, rad); if (tj["style"] != null) styleName[new Vector3(c.x, c.y, rad)] = tj["style"].AsString();
             if (form == "cluster" && got < want)
             {
                 // Tight first, then the rest just outside, so the village keeps its size.

@@ -425,7 +425,9 @@ namespace AscendantDao.EditorTools
         {
             foreach (var r in roads)
             {
-                if (r.pts.Count < 2 || r.kind != "avenue" && !r.id.StartsWith("city")) continue;
+                // An open town whose plan names no lanes (Reedmoor Landing): the roads through its kit district are its streets.
+                bool openTown = !hasCity && r.id != null && r.kind != "trail" && !r.id.StartsWith("place") && !roads.Exists(o => o.id != null && o.id.StartsWith("cityTown")) && r.pts.Exists(p => InKitArea(p));
+                if (r.pts.Count < 2 || r.kind != "avenue" && !(r.id != null && r.id.StartsWith("city")) && !openTown) continue;
                 bool lane = r.kind == "lane" || r.width < 3.5f; float hw = r.width * 0.5f;
                 float off = lane ? 0.65f : Mathf.Min(hw * 0.55f, 2.6f), lift = r.kind == "avenue" ? AvenueLift : r.kind == "street" ? 0.045f : 0.035f;
                 foreach (var run in ClearRuns(r, off)) if (run.Count >= 8) WalkersOn(run, lane, lift, rnd);

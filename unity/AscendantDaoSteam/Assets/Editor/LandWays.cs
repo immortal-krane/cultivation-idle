@@ -111,6 +111,9 @@ namespace AscendantDao.EditorTools
             var ways = new List<Vector2[]>(); foreach (var w in walkedWays) if (Trodden(w.Key)) ways.Add(w.Value);
             int felled = plants.RemoveAll(t => t.model.StartsWith("trees/") && ways.Exists(w => OnLine(w, new Vector2(t.at.x, t.at.z), TrunkRoom)));
             report.Add("    trees felled for the ways: " + felled);
+            // Nor a stone: the wayside's rocks and a place's boulders are set by rule and may land on a footpath (a rock stopped the way to a rain shelter in Blackwind Marsh).
+            int stones = plants.RemoveAll(t => (t.model.StartsWith("nature/rock") || t.model.EndsWith("Boulder")) && ways.Exists(w => OnLine(w, new Vector2(t.at.x, t.at.z), 1.1f)));
+            if (stones > 0) report.Add("    stones taken out of the ways: " + stones);
         }
 
         /// <summary>Nothing solid stands in a path: a crate, a rack or a wood pile set down where one passes is taken away. What a path leads to stays.</summary>

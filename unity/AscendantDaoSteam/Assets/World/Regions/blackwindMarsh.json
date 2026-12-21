@@ -1,5 +1,6 @@
 {
   "land": "blackwindMarsh",
+  "wayside": true,
   "town": {"name": "Reedmoor Landing", "at": [-1436, -3392], "reach": 90, "arrive": [-1416, -3322], "facing": 160},
   "about": "Blackwind Marsh (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): black water to the sky's edge, islets of reed, and everything that matters standing on posts. Reedmoor's pavilion is out over its lagoon; the Blood Moon's halls are out among the mangroves, at the far end of a kilometre of boardwalk. Roads go dry-shod on banks; everything else goes by boat or by plank.",
   "edgeKeep": 96,
@@ -76,9 +77,9 @@
     "kitDistrict": {"from": [-1520, -3475], "to": [-1350, -3310], "buildings": "everywhere", "why": "the landing"},
     "towns": [
       {"site": "reedmoor", "count": 34, "streets": 3, "form": "bank"},
-      {"site": "wickhamlet", "count": 16, "streets": 2, "form": "cluster"},
-      {"site": "cinnabarFord", "count": 15, "streets": 2, "form": "line"},
-      {"site": "eelmarket", "count": 12, "streets": 2, "form": "line"}
+      {"site": "wickhamlet", "count": 16, "streets": 2, "form": "cluster", "style": "marshVillage"},
+      {"site": "cinnabarFord", "count": 15, "streets": 2, "form": "line", "style": "marshVillage"},
+      {"site": "eelmarket", "count": 12, "streets": 2, "form": "line", "style": "marshVillage"}
     ],
     "countryside": 10
   },
@@ -234,7 +235,7 @@
     {"id": "sunkenWalk", "name": "the rotten walk", "points": [[-2306, -3646], [-2372, -3700], [-2424, -3790], [-2488, -3868], [-2482, -3938]], "deck": 0.9, "ends": [0.75, 0.9]},
     {"id": "blackWaterWalk", "name": "the Black Water walk", "points": [[-2546.6, -3290], [-2620, -3312], [-2676, -3356], [-2722, -3418]], "deck": 1.8, "ends": [2.6, 1.0], "red": true},
     {"id": "willowWalk", "name": "the walk to the Oath Willow", "points": [[-1306, -3658], [-1262, -3682], [-1222, -3700], [-1199, -3714]], "deck": 1.2},
-    {"id": "steleWalk", "name": "the walk to the Nine Serpents", "points": [[-770, -3459], [-756, -3430], [-762, -3390.6]], "deck": 1.1, "ends": [1.1, 0.5]},
+    {"id": "steleWalk", "name": "the walk to the Nine Serpents", "points": [[-770, -3459], [-756, -3430], [-762, -3403]], "deck": 1.1, "ends": [1.1, 0.5]},
     {"id": "steleWalk2", "name": "the stele's north walk", "points": [[-800, -3311], [-774, -3340], [-764, -3389]], "deck": 1.1, "ends": [1.1, 0.5]},
     {"id": "reedWalk", "name": "the planks in the reeds", "points": [[-1400, -3788], [-1446, -3768], [-1496, -3800], [-1556, -3786]], "deck": 0.6, "ends": [0.6, 0.5]},
     {"id": "toadWalk", "name": "the toad walk", "points": [[-1048, -3440], [-1030, -3490], [-1014, -3545]], "deck": 1.2}
@@ -254,7 +255,7 @@
   "mines": [[-110, -2790]],
   "mineName": "the bog-iron diggings",
   "places": [
-    {"id": "marshPavilion", "name": "the lamp-lighters' rest", "model": "soulPavilion", "size": [6, 7, 5], "near": [-430, -3417], "to": 12, "rise": 1.4, "on": "level", "clear": 3, "path": 120}
+    {"id": "marshPavilion", "name": "the lamp-lighters' rest", "model": "soulPavilion", "size": [6, 7, 5], "near": [-430, -3417], "to": 12, "rise": 1.4, "on": "level", "clear": 3, "path": 120, "about": [{"what": "postLanternRed", "at": [-2.8, 5.2]}, {"what": "postLanternRed", "at": [2.8, 5.2]}, {"what": "stoneBench", "at": [5.2, 1.5], "turn": 90}, {"what": "goodsJars", "at": [-4.6, 1.2]}, {"what": "waterVat", "at": [-4.8, -1.6]}, {"what": "woodPile", "at": [4.8, -2.4], "turn": 90}, {"what": "trees/willow", "at": [-8, -4], "height": 8}, {"what": "nature/reedClump", "at": [-6.5, 4], "size": 2.4}, {"what": "nature/reedClump", "at": [-7.4, 5.2], "size": 2.0}, {"what": "nature/reedClump", "at": [6.5, 5], "size": 2.2}, {"what": "nature/reedClump", "at": [7.6, 4], "size": 1.9}, {"what": "nature/reedClump", "at": [0.5, -6.5], "size": 2.6}, {"what": "nature/reedClump", "at": [1.8, -7.2], "size": 2.1}, {"what": "nature/reedClump", "at": [7, -5.5], "size": 2.3}, {"what": "nature/reedClump", "at": [-3, -7], "size": 2.2}, {"what": "nature/reedClump", "at": [9.5, 0], "size": 2.4}, {"what": "nature/reedClump", "at": [-10, 1], "size": 2.5}, {"what": "nature/flowersTall", "at": [3.6, 6.4], "size": 0.8}]}
   ],
   "hunts": {"toadShallows": [-1010, -3566], "blackWater": [-2752, -3440]},
   "banks": [

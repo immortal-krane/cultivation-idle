@@ -32,6 +32,11 @@ HOUSES = [
     # the edge of town: rammed earth or boards, a deep porch (the farmhouses' size, FoothillsVillages.cs RuralSize)
     ('wtEarthCottage', 'res', 9.4, 5.8, 1, 0, 'gable', _s(porch=True, wall='earth', dado=0.84, tile=DARK), [{'household': 'farmer'}, {'household': 'weaver'}]),
     ('wtReedCottage', 'res', 9.4, 5.8, 1, 0, 'hip', _s(porch=True, wall='board', thatch=True), [{'household': 'farmer'}, {'household': 'family'}]),
+    # a marsh village's own (a plan's "style": "marshVillage"): weathered boards under reed thatch or dark tile, the farmhouses' sizes
+    # (country.py farmHouseA, B and D), so one stands on any plot a farmhouse would (FoothillsVillages.cs OfTown)
+    ('wtMarshHouseA', 'res', 8.4, 5.6, 1, 0, 'hip', _s(porch=True, wall='board', thatch=True), [{'household': 'farmer'}, {'household': 'family'}]),
+    ('wtMarshHouseB', 'res', 10.4, 6.0, 1, 0, 'gable', _s(porch=True, wall='board', dado=0.84, tile=DARK, frame=WET), [{'household': 'weaver'}, {'household': 'family'}]),
+    ('wtMarshHouseD', 'res', 6.4, 5.0, 1, 0, 'gable', _s(wall='board', thatch=True), [{'household': 'farmer'}]),
     # shops: a boarded one, and one with a boarded storey over the counter
     ('wtShopLow', 'shop', 6.0, 11.0, 1, 1, None, _s(wall='board', dado=0.84, tile=BROWN), [{'trade': 'mixed'}, {'trade': 'pottery'}, {'trade': 'herbs'}]),
     ('wtShopTall', 'shop', 6.5, 12.0, 2, 1, None, _s(stair=(1, 6.1), upper='board', dado=0.84, tile=CHARCOAL, frame=WET), [{'trade': 'cloth'}, {'trade': 'herbs'}, {'trade': 'mixed'}]),
