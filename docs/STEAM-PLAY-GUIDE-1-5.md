@@ -8,6 +8,8 @@ Skip what you like. "Too quiet" or "feels slow" is a full answer.
 
 **Your "xiao feng" save is not touched.** The game reads and writes its save only in the folder named after `-account` (`SaveKeeper.cs`, `Open`). Only when no folder is named does it use its normal one. The commands below always name `unity\out\playtest`, which holds made-up people. I found no sign-in and nothing that goes online in its code. Do not start it by double-clicking: that opens the normal folder.
 
+**Use only the made-up people below, never a copy of a website save.** The pack checked on 22 December knows save version 169, and the website is already on 170. The made-up people are made to fit the pack you have.
+
 Paste this once into a PowerShell window, and keep that window open. It starts nothing yet.
 
 ```powershell
@@ -60,9 +62,11 @@ Directions start where the map sets you down in the land's main town. The compas
 
 **Land 1, Azure Foothills**
 1. Walk Cloudrest City for two minutes: streets, a shop, an inn.
-2. Go 250 m east-south-east to the landing by the east gate and walk down to the water. A check got stuck here on an earlier pack.
+2. Go 250 m east-south-east to the landing by the east gate and walk down to the water, out onto the planks and back. This was blocked before; on the pack of 22 December a check walked it both ways without getting stuck.
 3. Put the sect on the compass, fly there, walk in through its gate and up.
 4. Do the fights in section 5, with the other two people.
+
+Already known here: one farmer in the west of Cloudrest walks into the foot of a house.
 
 ☐ good ☐ something wrong: ______________________________
 
@@ -71,6 +75,8 @@ Directions start where the map sets you down in the land's main town. The compas
 2. Go 240 m south to the landing by the south bridge: stone steps, short planks, boats, a fisherman at the end of the planks.
 3. Go 300 m north-east to the mill, for its sound and the wheel (question 1 in section 6).
 4. Walk the road back towards Azure and watch the ground change.
+
+Already known here: one person at Reed Landing walks into a house.
 
 ☐ good ☐ something wrong: ______________________________
 
@@ -134,11 +140,14 @@ Sounds 1, 2, 5, 6 and 7 are in lands not yet reworked. Judge only the sound ther
 **The ring and the growl** (`Play-Steam beginner`). Go 870 m south-south-west to the Lower Terraces, land, and let a grey wolf come. As it draws back, a faint ring should show how far the blow reaches, with a growl. Outside the ring it should miss. Try it by day and by night. The rabbits there run away and show nothing.
 ☐ ring clear enough ☐ too faint ☐ too strong ☐ time enough to step aside. Remark: ____________________
 
-**A beast that cannot reach you** (same person and place). Before a fight starts, fly onto a big rock or roof beside the wolves. When one comes for you, stay up there. After about 3 seconds it should give up and go home healed, and the screen says so. Climb down and it should hunt you again. A check passed this for the wolf, but failed it once for Greymane. Wrong: it gives up while you stand on open ground.
+**A beast that cannot reach you** (same person and place). Before a fight starts, fly onto a big rock or roof beside the wolves. When one comes for you, stay up there. After about 3 seconds it should give up and go home healed, and the screen says so. Climb down and it should hunt you again. On the pack of 22 December this check passed, for a serpent and for Greymane. Wrong: it gives up while you stand on open ground.
 ☐ feels fair ☐ gives up too soon ☐ too late. Remark: ____________________
 
-**Greymane's walk home** (`Play-Steam fighter`). Fly 1 km north-east; his den is just east of the sect's gate. Land about 40 m from it. Let him chase you, then run away until he turns back, and follow at a distance. He should walk all the way to his den. **He got stuck in several earlier checks, and no passing check of a mend was on record when this was written.** If he stops short, note where. Then fight him: is it hard but fair?
+**Greymane's walk home** (`Play-Steam fighter`). Fly 1 km north-east; his den is just east of the sect's gate. Land about 40 m from it. Let him chase you, then run away until he turns back, and follow at a distance. He should walk all the way to his den. He used to get stuck. That is mended: on the pack of 22 December he got home in 6 checks out of 6, in 9 to 16 seconds. If he still stops short, note where. Then fight him: is it hard but fair?
 ☐ got home ☐ got stuck at: ____________________ Fight: ____________________
+
+**Please try this: a heavy blow with no qi** (`Play-Steam fighter`, while you fight Greymane). No check has proven this one in the game yet. Land a heavy blow (right mouse) each time it is ready, and use your arts too, until the Qi bar is nearly empty. A heavy blow costs qi only if it hits, and it comes back quickly, so this can take a minute or two. Then press right mouse again once its wait is over. You should not swing at all, and "Not enough qi for a burst" should show at once. Wrong: a full heavy swing that does nothing.
+☐ refused at once ☐ swung anyway ☐ could not run out of qi. Remark: ____________________
 
 ## 6. Questions still open for you
 
