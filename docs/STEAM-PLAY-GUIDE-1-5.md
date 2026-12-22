@@ -1,6 +1,10 @@
-# Play the first five lands: a guide for the owner
+# Play the first eight lands: a guide for the owner
 
-**Wait until you are told the new pack is ready.** The automatic checks use this same game, and two copies at once spoil them. This guide was written on 2026-12-22 from the code and the check records. Nobody has walked these routes by hand or heard these sounds.
+**The pack is ready: made on 22 December at 11:22.** It holds lands 1 to 8 as reworked so far, and you may play it now.
+
+**Close the game before the next pack is made** (lands 9 to 12). You will be told when. The automatic checks use this same game, and two copies at once spoil them.
+
+This guide was written on 2026-12-22 from the code, the check records and the pictures. Nobody has walked these routes by hand or heard these sounds.
 
 Skip what you like. "Too quiet" or "feels slow" is a full answer.
 
@@ -8,7 +12,7 @@ Skip what you like. "Too quiet" or "feels slow" is a full answer.
 
 **Your "xiao feng" save is not touched.** The game reads and writes its save only in the folder named after `-account` (`SaveKeeper.cs`, `Open`). Only when no folder is named does it use its normal one. The commands below always name `unity\out\playtest`, which holds made-up people. I found no sign-in and nothing that goes online in its code. Do not start it by double-clicking: that opens the normal folder.
 
-**Use only the made-up people below, never a copy of a website save.** The pack checked on 22 December knows save version 169, and the website is already on 170. The made-up people are made to fit the pack you have.
+**Use only the made-up people below, never a copy of a website save.** This pack uses save version 170, and the made-up people are made to fit the pack you have.
 
 Paste this once into a PowerShell window, and keep that window open. It starts nothing yet.
 
@@ -54,15 +58,17 @@ The top left should show that name. To stop: Esc, then quit. Volume, keys and ot
 
 **Getting about.** Open the map (M), click a land or its town, press Enter: you are there at once. For a village or landmark, click it and press F to put it on the compass, close the map, then fly. Fast flight covers 1 km in about half a minute. Once found on foot, a place can be reached from the map. You cannot fly out of a fight, and nothing is found while you fly.
 
-## 3. Five routes, about 10 minutes each
+## 3. Eight routes, about 10 minutes each
 
-Directions start where the map sets you down in the land's main town. The compass is top right. In lands 2 to 5 you are far stronger than what you fight, so stand still first and let it strike you.
+Directions start where the map sets you down in the land's main town. The compass is top right. In lands 2 to 8 you are far stronger than what you fight, so stand still first and let it strike you.
 
 **In every land, judge first:** do walking and running feel right, does the camera behave, do footsteps, water and towns sound right, do people move like people? **Always wrong:** getting stuck, falling through, floating things, people walking through walls, a hard line where two lands meet, a stutter you notice.
 
+**Already known in lands 6 to 8:** some big rocks stand out over the land next door. The other known faults are listed under each land. "Next pack" means the mend is made and comes with it.
+
 **Land 1, Azure Foothills**
 1. Walk Cloudrest City for two minutes: streets, a shop, an inn.
-2. Go 250 m east-south-east to the landing by the east gate and walk down to the water, out onto the planks and back. This was blocked before; on the pack of 22 December a check walked it both ways without getting stuck.
+2. Go 250 m east-south-east to the landing by the east gate and walk down to the water, out onto the planks and back. This was blocked before; a check has since walked it both ways without getting stuck.
 3. Put the sect on the compass, fly there, walk in through its gate and up.
 4. Do the fights in section 5, with the other two people.
 
@@ -106,6 +112,37 @@ Already known here: one person in Cinderforge walks into a house, a maple hides 
 
 ☐ good ☐ something wrong: ______________________________
 
+**Land 6, Frostpeak Range**
+1. You arrive in Frostmarch Hold, beside its frozen lake. Walk its streets, then take the stone walk over the ice to the pavilion, 130 m south-south-east. Does it bend too much? Does anything stop you?
+2. Go 220 m north-north-east to the Bell of Frostpeak. The path up is steep: does it feel right or tiring? Its sound, and the Bell Under the Ice, are in section 4.
+3. Fly 930 m east to Warmwater, or 1.3 km west to Coldforge. Each should feel like its own cold village.
+4. Fly 1.5 km west to the Wolf Pass and fight there. The Frozen Sage is 120 m further, west-north-west: does it look good close to?
+
+Already known here: the reed roofs have no snow (next pack). A pine stands before the gate to Cloudpiercer (next pack). The Blank Stele cannot be seen from its path (next pack).
+
+☐ good ☐ something wrong: ______________________________
+
+**Land 7, Kunlun Highlands**
+1. Walk Ramstone Camp. Do the houses look too much alike? Then go 320 m east-south-east to the quarry and its crane.
+2. Fly 560 m east-north-east to the Sword-Planted Cliff and look at it from its foot.
+3. Fly 890 m east to the Gate of the Fallen Sect. Go up its great stair and walk the ruins. The Westwind Bell is 150 m north-west of the gate. You can fight here too, in the Broken Halls just behind the gate.
+4. Fly 1.2 km west to Hornfold, a farm village, and walk it.
+
+Already known here: a pine stands before a gate on the road under the south cliffs, on the Ember side (next pack). The border road out of Seafoot runs in an earth trench.
+
+☐ good ☐ something wrong: ______________________________
+
+**Land 8, Mirage Sands**
+1. Walk Ninewells Oasis, by day and after dark (hold T). Then take the stone walk over the lake to the Sun Pagoda, 180 m north. A walker used to get stuck on it.
+2. Go 300 m north-west to Palm Gate and walk its market.
+3. Fly 920 m north-north-west to the Buried Court. Is the front as grand as it should be? Fight there.
+4. Fly 1.3 km north-north-east to the Dead King's Sundial, or 1.2 km north-east to the Queen's Watcher, a giant statue lying in the sand.
+5. On the way, look at the open sand from the air. Does it feel like a desert, or are there too many trees?
+
+Already known here: a palm stands before the Buried Court's door (next pack). The rice terraces have jagged water edges from the air (next pack). A string of lanterns in Ninewells hangs at camera height. The sand mounds at the buried caravan are hard and angular.
+
+☐ good ☐ something wrong: ______________________________
+
 ## 4. The new sounds
 
 The record says eight but names only seven. The eighth here is the growl before a blow, which is also new and unheard. Turn effects up in settings (F10). Hidden places may give no "found" message to this test person: that is not a fault.
@@ -125,7 +162,7 @@ Play-Steam traveller -More '-hour','21'
 | Sound | Where, and when | Keep | Change | Drop | Remark |
 | --- | --- | --- | --- | --- | --- |
 | 1. Bell under the ice | Frostpeak, 200 m south-east. Needs wind, which the snow start gives. First ring about a minute after you arrive, then every 4 to 7 minutes. The snow should stop while it rings | ☐ | ☐ | ☐ | |
-| 2. Monastery bell | Frostpeak, 170 m north-north-east. At 6, 12 and 18 o'clock, three slow strokes. With the snow start, hold T for one second | ☐ | ☐ | ☐ | |
+| 2. Monastery bell | Frostpeak, 220 m north-north-east. At 6, 12 and 18 o'clock, three slow strokes. With the snow start, hold T for one second | ☐ | ☐ | ☐ | |
 | 3. Mill grinding | Willowmere, 300 m north-east. Any hour, within 70 m | ☐ | ☐ | ☐ | |
 | 4. Falling coin | Red Dust, the Debtors' Well, 340 m west-south-west. Any hour. Stand at the well for half a minute | ☐ | ☐ | ☐ | |
 | 5. The island's breath | Thousand Isles, 1.3 km south-south-east, a small round island. Any hour. Hover or stand within 100 m; one breath takes 14 seconds | ☐ | ☐ | ☐ | |
@@ -133,20 +170,20 @@ Play-Steam traveller -More '-hour','21'
 | 7. The fen chime | Ghostlight Fens, 1.5 km west, the bridge that ends in the water. After dark only. Stand at its end for up to 40 seconds | ☐ | ☐ | ☐ | |
 | 8. The growl before a blow | Any beast that attacks you (section 5) | ☐ | ☐ | ☐ | |
 
-Sounds 1, 2, 5, 6 and 7 are in lands not yet reworked. Judge only the sound there.
+Sounds 5, 6 and 7 are in lands not yet reworked. Judge only the sound there.
 
 ## 5. The new fight behaviour, in Azure
 
 **The ring and the growl** (`Play-Steam beginner`). Go 870 m south-south-west to the Lower Terraces, land, and let a grey wolf come. As it draws back, a faint ring should show how far the blow reaches, with a growl. Outside the ring it should miss. Try it by day and by night. The rabbits there run away and show nothing.
 ☐ ring clear enough ☐ too faint ☐ too strong ☐ time enough to step aside. Remark: ____________________
 
-**A beast that cannot reach you** (same person and place). Before a fight starts, fly onto a big rock or roof beside the wolves. When one comes for you, stay up there. After about 3 seconds it should give up and go home healed, and the screen says so. Climb down and it should hunt you again. On the pack of 22 December this check passed, for a serpent and for Greymane. Wrong: it gives up while you stand on open ground.
+**A beast that cannot reach you** (same person and place). Before a fight starts, fly onto a big rock or roof beside the wolves. When one comes for you, stay up there. After about 3 seconds it should give up and go home healed, and the screen says so. Climb down and it should hunt you again. A check of this passed for a serpent and for Greymane. Wrong: it gives up while you stand on open ground.
 ☐ feels fair ☐ gives up too soon ☐ too late. Remark: ____________________
 
-**Greymane's walk home** (`Play-Steam fighter`). Fly 1 km north-east; his den is just east of the sect's gate. Land about 40 m from it. Let him chase you, then run away until he turns back, and follow at a distance. He should walk all the way to his den. He used to get stuck. That is mended: on the pack of 22 December he got home in 6 checks out of 6, in 9 to 16 seconds. If he still stops short, note where. Then fight him: is it hard but fair?
+**Greymane's walk home** (`Play-Steam fighter`). Fly 1 km north-east; his den is just east of the sect's gate. Land about 40 m from it. Let him chase you, then run away until he turns back, and follow at a distance. He should walk all the way to his den. He used to get stuck. That is mended: he got home in 8 checks out of 8, the last one on this pack, in 9 to 16 seconds. If he still stops short, note where. Then fight him: is it hard but fair?
 ☐ got home ☐ got stuck at: ____________________ Fight: ____________________
 
-**Please try this: a heavy blow with no qi** (`Play-Steam fighter`, while you fight Greymane). No check has proven this one in the game yet. Land a heavy blow (right mouse) each time it is ready, and use your arts too, until the Qi bar is nearly empty. A heavy blow costs qi only if it hits, and it comes back quickly, so this can take a minute or two. Then press right mouse again once its wait is over. You should not swing at all, and "Not enough qi for a burst" should show at once. Wrong: a full heavy swing that does nothing.
+**Please try this: a heavy blow with no qi** (`Play-Steam fighter`, while you fight Greymane). No check has proven this one in the game yet: the last one tried nothing, because its made-up person still had enough qi. Land a heavy blow (right mouse) each time it is ready, and use your arts too, until the Qi bar is nearly empty. A heavy blow costs qi only if it hits, and it comes back quickly, so this can take a minute or two. Then press right mouse again once its wait is over. You should not swing at all, and "Not enough qi for a burst" should show at once. Wrong: a full heavy swing that does nothing.
 ☐ refused at once ☐ swung anyway ☐ could not run out of qi. Remark: ____________________
 
 ## 6. Questions still open for you
