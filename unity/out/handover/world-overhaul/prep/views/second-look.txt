@@ -1,5 +1,5 @@
 # Places nobody has pictured yet, asked for by the second look at lands 1 to 5 (SECOND-LOOK-1-5.md). name how east north up yaw pitch far [hour]
-# Spots checked against the foretold ground of 2026-12-22 (dry, and on the ground or a boardwalk). Not run yet. What to look for: prep/faults/faults.md, section 24.
+# Spots checked against the foretold ground of 2026-12-22 (dry, and on the ground or a boardwalk). Run once on 2026-12-22 (overhaul/g6a/extra); the ones marked * were aimed badly and are aimed again here, not run since. What to look for: prep/faults/faults.md, section 24.
 # blackwindMarsh: Reedmoor's piers on foot
 reed-pier-out      stand -1512 -3385 0 270 8 6 hour=10
 reed-pier-back     stand -1530 -3385 0 90 8 6 hour=10
@@ -7,19 +7,22 @@ reed-pier-market   stand -1560.6 -3366 0 0 8 6 hour=10
 reed-pier-south    stand -1560 -3408 0 180 8 6 hour=10
 reed-pier-dusk     stand -1512 -3385 0 270 8 6 hour=18.8
 # azureFoothills: the river at night, from the bridge both ways and from the open bank
-river-night-n      eye 254 0 2.5 0 6 0 hour=22
+# *
+river-night-n      eye 254 4 3 352 18 0 hour=22
 river-night-s      eye 254 0 2.5 180 6 0 hour=22
 river-night-bank   eye -560 -300 1.8 330 2 0 hour=22
 # azureFoothills: Twin Falls from their feet and from the air; falls-slab looks for the grey slab beside the right-hand fall
 falls-west-foot    stand 584 671 0 352 -4 6 hour=10
 falls-east-foot    stand 736 664 0 317 -4 6 hour=10
-falls-both-air     eye 650 610 45 0 17 0 hour=10
+# * was falls-both-air, which saw neither fall
+falls-west-air     eye 588 652 22 353 17 0 hour=10
+falls-east-air     eye 728 630 24 350 15 0 hour=10
 falls-slab         eye 745 650 25 321 20 0 hour=10
 # rain in three towns: Cloudrest, Willowmere, Reedmoor
 rain-cloudrest     stand 38 2 0 270 9 6.5 hour=10 weather=rain
 rain-willowmere    stand -1780 -1322 0 270 9 6 hour=10 weather=rain
 rain-reedmoor      stand -1406.4 -3396.7 0 279 10 6 hour=10 weather=rain
-# azureFoothills: the den's doorway. Last, because the wolf lives here. The eye cannot be set deeper in: a view starts from what is overhead, and that is the crag
-den-door-far       eye 786 669.3 1.8 274 2 0 hour=10
-den-door           eye 778.5 669.8 1.7 274 3 0 hour=10 fov=35
+# azureFoothills: the den's doorway. Last, because the wolf lives here. Always `stand`: an `eye` starts from the highest thing overhead and ended up over the crag
 den-door-stand     stand 778.5 669.8 0 274 4 3 hour=10
+# *
+den-door-far       stand 787 669.3 0 274 3 4 hour=10
