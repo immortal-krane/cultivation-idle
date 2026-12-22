@@ -2,6 +2,8 @@
 
 2026-12-22, `cleanup-1-4`. By reading only: patches, live code, models' code, plans and reports. **Nothing was compiled, dry-run, built or seen.** Run list as of `d58cd08f`. Real faults only, worst first.
 
+**Where it stands, after `01ba7f2f`:** faults 1 to 5 are mended in the patches and the run list, and 6 to 10 are mended, written into the list or left out. I read each mend against the code and found nothing wrong. Still only on paper: not compiled, dry-run, built or seen. What follows is the review as it was found.
+
 ## Mend before the round
 
 ### 1. The new plum breaks the plums in every land that is not rebuilt
