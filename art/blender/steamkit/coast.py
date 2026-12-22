@@ -5,6 +5,7 @@ Unity puts them out by the region's plan (Regions/leviathanCoast.json). The Thou
 All ((spec, lod) to (model, sockets with 'cols')), front to -Y, heights from the ground, or from the water for what stands in it.
 """
 import math
+import random
 
 from mathutils import Matrix, Vector
 
@@ -520,6 +521,43 @@ def tide_bell(spec, lod=0):
     return L._out(m, cols, 6.6)
 
 
+# What was carved on the Drowned Gate, its lintel and the couplet down its two pillars, as far as the barnacles kept it: strokes from -1 to 1 each way. Put together the way
+# characters are, but a stroke short or a stroke out in each, so nobody can say what the city was called.
+LINTEL = [
+    [((-0.8, 0.75), (0.8, 0.78)), ((0.0, 1.0), (0.0, 0.3)), ((-0.6, 0.3), (0.62, 0.32)), ((-0.6, 0.3), (-0.62, -0.45)), ((0.62, 0.32), (0.6, -0.2)), ((-0.6, -0.1), (0.2, -0.08)), ((-0.1, -0.5), (-0.75, -1.0)), ((0.3, -0.5), (0.85, -0.95))],
+    [((-0.7, 0.9), (-0.45, 0.6)), ((-0.85, 0.3), (-0.55, 0.05)), ((-0.8, -0.9), (-0.4, -0.3)), ((-0.1, 0.8), (0.85, 0.8)), ((0.35, 0.8), (0.33, -0.2)), ((-0.15, 0.3), (0.8, 0.3)), ((-0.2, -0.25), (0.9, -0.22)), ((0.1, -0.55), (0.75, -0.95))],
+    [((0.0, 1.0), (-0.85, 0.35)), ((0.0, 1.0), (0.9, 0.35)), ((-0.4, 0.35), (0.45, 0.35)), ((0.02, 0.35), (0.02, -0.85)), ((-0.55, -0.2), (0.3, -0.2)), ((-0.8, -0.88), (0.3, -0.86)), ((0.55, -0.25), (0.85, -0.85)), ((-0.5, -0.4), (-0.85, -0.65))],
+    [((-0.85, 0.85), (-0.85, -0.95)), ((-0.85, 0.85), (-0.2, 0.85)), ((-0.85, 0.4), (-0.3, 0.4)), ((0.2, 0.85), (0.85, 0.85)), ((0.85, 0.85), (0.85, -0.6)), ((-0.35, 0.0), (0.4, 0.0)), ((-0.3, -0.5), (0.35, -0.5)), ((-0.35, 0.0), (-0.3, -0.5))],
+]
+COUPLET = [
+    [((-0.9, 0.7), (0.9, 0.72)), ((-0.35, 1.0), (-0.35, 0.45)), ((-0.7, 0.25), (0.75, 0.25)), ((-0.7, 0.25), (-0.72, -0.5)), ((0.0, 0.25), (0.0, -0.35)), ((0.75, 0.25), (0.75, -0.1)), ((-0.72, -0.5), (0.3, -0.48)), ((0.25, -0.7), (0.8, -1.0)), ((-0.3, -0.7), (-0.75, -1.0))],
+    [((-0.5, 1.0), (-0.9, 0.3)), ((-0.7, 0.5), (-0.7, -0.95)), ((-0.25, 0.85), (0.85, 0.85)), ((0.05, 0.85), (0.0, 0.2)), ((0.6, 0.85), (0.62, 0.2)), ((-0.3, 0.2), (0.95, 0.2)), ((0.3, 0.05), (-0.3, -0.9)), ((-0.05, -0.4), (0.7, -0.42)), ((0.7, -0.42), (0.55, -0.95))],
+    [((-0.85, 0.9), (0.8, 0.9)), ((-0.85, 0.9), (-0.95, -0.95)), ((-0.4, 0.6), (-0.4, 0.05)), ((0.3, 0.6), (0.3, 0.05)), ((-0.55, 0.3), (0.75, 0.3)), ((-0.55, 0.02), (0.75, 0.02)), ((-0.3, -0.3), (0.55, -0.3)), ((0.55, -0.3), (-0.45, -0.95)), ((-0.1, -0.5), (0.85, -0.95))],
+    [((-0.1, 1.0), (0.1, 0.8)), ((-0.85, 0.65), (0.85, 0.65)), ((-0.85, 0.65), (-0.9, 0.35)), ((-0.4, 0.4), (-0.4, -0.3)), ((-0.4, 0.4), (0.45, 0.4)), ((-0.4, 0.05), (0.45, 0.05)), ((-0.4, -0.3), (0.45, -0.3)), ((-0.15, -0.3), (-0.8, -0.95)), ((0.2, -0.3), (0.2, -0.9)), ((0.2, -0.9), (0.85, -0.7))],
+    [((-0.8, 0.8), (-0.5, 0.55)), ((-0.9, 0.25), (-0.6, 0.0)), ((-0.85, -0.85), (-0.45, -0.25)), ((-0.2, 0.9), (0.9, 0.9)), ((0.35, 0.9), (0.1, 0.45)), ((-0.1, 0.45), (0.75, 0.45)), ((0.75, 0.45), (0.75, -0.05)), ((-0.1, 0.45), (-0.1, -0.35)), ((-0.1, -0.35), (0.8, -0.35)), ((0.0, -0.6), (-0.15, -0.95)), ((0.35, -0.6), (0.4, -0.95)), ((0.7, -0.6), (0.9, -0.95))],
+    [((-0.9, 0.55), (0.55, 0.6)), ((-0.15, 1.0), (-0.2, 0.1)), ((-0.75, 0.1), (0.8, 0.12)), ((-0.55, -0.15), (-0.9, -0.95)), ((-0.3, -0.2), (-0.3, -0.75)), ((-0.3, -0.75), (0.5, -0.8)), ((0.5, -0.8), (0.55, -0.55)), ((0.1, -0.2), (0.3, -0.45)), ((0.65, -0.15), (0.9, -0.5))],
+]
+
+
+def _carved(m, rnd, strokes, cx, y, mid, high, lod):
+    """One character on a face looking to -Y at `y`: a crust of small shells down every stroke, or a pale line from further off."""
+    pale, grey = P.flat('#cfd2c4', name='coastShell', bands=True), P.flat('#9da596', name='coastShellGrey', bands=True)
+    size = high / 1.0
+    for (ax, az), (bx, bz) in strokes:
+        a, b = Vector((cx + ax * high * 0.52, y, mid + az * high / 2)), Vector((cx + bx * high * 0.52, y, mid + bz * high / 2))
+        if lod:
+            m.strut(tuple(a), tuple(b), 0.1 * size, 0.08, pale)
+            continue
+        n = max(2, round((b - a).length / (0.095 * size ** 0.75)))
+        for i in range(n + 1):
+            if rnd.random() < 0.08:  # one is missing here and there
+                continue
+            r = rnd.uniform(0.052, 0.088) * size ** 0.75
+            p = a.lerp(b, i / n) + Vector((rnd.uniform(-0.02, 0.02), 0.01, rnd.uniform(-0.02, 0.02)))
+            m.lathe([(r, 0), (r * 0.5, r * 0.9), (0, r * 0.6)], grey if rnd.random() < 0.25 else pale, n=5, smooth=False,
+                    M=Matrix.Translation(p) @ Matrix.Rotation(math.pi / 2, 4, 'X') @ Matrix.Rotation(rnd.uniform(0, 1.2), 4, 'Z'), hint=lambda c, o=p: c - o + Vector((0, -0.03, 0)))
+
+
 def drowned_gate(spec, lod=0):
     """The Drowned Gate: a gate with the road gone under the sea on both sides of it. At low water the second name-board shows."""
     look, m, rnd = _begin(spec, lod)
@@ -539,6 +577,12 @@ def drowned_gate(spec, lod=0):
         for k in range(9):  # weed hanging from the beam
             x = rnd.uniform(-5.8, 5.8)
             m.strut((x, -0.95, 6.9), (x + rnd.uniform(-0.1, 0.1), -1.0, 6.9 - rnd.uniform(0.6, 1.9)), 0.14, 0.04, weed)
+    if lod < 2:
+        grown = random.Random(606)
+        for k, strokes in enumerate(LINTEL):  # between the pillars' caps, and low enough to clear the eaves from below
+            _carved(m, grown, strokes, (k - 1.5) * 1.4, -0.9, 7.2, 0.66, lod)
+        for k, strokes in enumerate(COUPLET):  # read down the right pillar, then the left; thickest where the tide reaches
+            _carved(m, grown, strokes, 4.4 if k < 3 else -4.4, -1.25, 5.15 - 1.72 * (k % 3), 1.4, lod)
     end = L._hip(m, look, (0, 0), (5.4, 0.8), 8.0, 1.1, 1.5, lod, lift=0.4, horn=1.0, plate=False)
     R._rubble(m, rnd, [(rnd.uniform(-9, 9), rnd.uniform(-3.5, 3.5), rnd.uniform(0.6, 1.3)) for _ in range(6)], stone, lod)
     return L._out(m, cols, end + 0.6)

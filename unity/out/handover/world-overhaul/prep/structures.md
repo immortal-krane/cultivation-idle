@@ -89,6 +89,17 @@ The code and stories that go with them: `stories-models.md`.
 | The drowned town | `poolOfLights` | A ring of small lit houses, a pagoda, lamps and ten people, one looking up. The bed is 2.05 to 2.35 m down; the streets lie at 1.2 m, the highest lamp 0.27 m under the surface, the footings go into the bed | 5,802, now 11,206 |
 | The figurehead | `pearlWreck` | A sea dragon's head at the bow, its bright nose about 0.1 m under the water, and a divers' stage beside it, 0.5 m over the water, to reach it from | 1,600, now 2,833 |
 
+## Built at the owner's word "any work that can start now", 2026-12-22
+
+Seen in Blender only, none of it in Unity.
+
+| What | Model | How it is | Triangles up close, before and now |
+| --- | --- | --- | --- |
+| Letters on the Drowned Gate (Leviathan Coast) | `drownedGate` | Four on the lintel and three down each of the two front pillars, drawn in small shells, some missing. Each is a stroke short or a stroke out, so nobody can read the city's name. On the lintel alone the eaves hid them. No new way through and no new box | 2,052, now 9,027 (3,108 further off) |
+| Where the two duellists stood (Ember Wastes) | `glassField` | Two rings where the glass ran up to them and froze, foot marks in ash inside, and each one's shadow behind. 2.35 m either side of the middle | 1,598, now 1,934 |
+
+Pictures, day and night: `structures/gate-letters-glass-marks.jpg`.
+
 ## Waiting on the owner: not built
 
 | What | Where asked | Advice in the sheet |
@@ -110,7 +121,7 @@ the black blocks and red smears at Cloudpiercer (15).
 
 ## Proposed in `ASSETS-NEEDED.md`, asked for by no sheet: not built
 
-A larger prop set for secrets, marks in the Glass Field, letters on the Drowned Gate, caverns for six lands, halls with rooms for the four new sects.
+A larger prop set for secrets, caverns for six lands, halls with rooms for the four new sects.
 
 ## Not checked
 

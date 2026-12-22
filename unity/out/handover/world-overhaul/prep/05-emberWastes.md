@@ -67,4 +67,5 @@ Only when the owner is not playing. One game at a time.
    `Assets/World/Built` is ignored by git.
 
 ## Left for later in this land
+- **Marks in the Glass Field, made 2026-12-22, for this land's next rebuild:** build the set (`build.py -- --set ember`, 15 seconds) and apply `finds.patch`, whose `Wonders.cs` part lights the two fires over the marks. One without the other puts the fires beside the marks.
 The two people who walk into something, the two rain shelters lost, sound, and playing it by hand (nobody has).

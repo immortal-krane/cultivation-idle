@@ -286,6 +286,39 @@ def first_furnace(spec, lod=0):
     return L._out(m, cols, z + 14.2)
 
 
+STOOD = 2.35  # how far from the middle of the Glass Field each of the two stood (Wonders.cs lights the fire over the same spots)
+
+
+def _stood(m, s, lod):
+    """Where one of the two stood, `s` -1 on the side one comes in by and 1 across from it: the glass ran up to them and froze in a
+    ring, the ash under their feet never melted, and behind them lies their shadow, where they kept the fire off."""
+    ash, rim = P.flat('#b7b0a2', name='emberAsh', bands=True), P.flat('#64877a', name='emberGlassRim', bands=True)
+    dark = P.flat('#1f2625', name='emberGlassDeep')
+    at = Matrix.Translation((0, s * STOOD, 0)) @ Matrix.Rotation(0 if s > 0 else math.pi, 4, 'Z')  # +Y is away from the other
+    n = 18 if lod == 0 else 9
+    run = [1 + 0.07 * math.sin(math.tau * 2 * k / n + s) + 0.05 * math.sin(math.tau * 5 * k / n + 2 * s) for k in range(n)]  # it stopped where it stopped
+
+    def ring(rows, mat):
+        v = [at @ Vector((r * run[k] * math.cos(math.tau * k / n), r * run[k] * math.sin(math.tau * k / n), z * (run[k] if z > 0.2 else 1))) for r, z in rows for k in range(n)]
+        m.add(v, [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(len(rows) - 1) for k in range(n)], mat, smooth=False, hint=(0, 0, 1))
+        return v[-n:]
+    inner = ring([(1.06, 0.1), (0.95, 0.2), (0.85, 0.235), (0.77, 0.185)], rim)
+    m.add(inner, [tuple(range(n))], dark, smooth=False, hint=(0, 0, 1))
+
+    def flat(pts, z, mat):
+        v = [at @ Vector((x, y, z)) for x, y in pts]
+        m.add(v, [tuple(range(len(v)))], mat, smooth=False, hint=(0, 0, 1))
+    for x, y, a in ((-0.2, 0.12, 0.28), (0.2, -0.14, -0.12)) if lod < 2 else ():  # one foot back, one towards the other
+        for part in ([(-0.045, 0.21), (0.03, 0.22), (0.075, 0.14), (0.075, 0.05), (0.05, -0.035), (-0.035, -0.045), (-0.068, 0.05), (-0.07, 0.14)], [(-0.045, -0.09), (0.045, -0.085), (0.058, -0.17), (0.02, -0.235), (-0.03, -0.23), (-0.058, -0.16)]):  # the ball of the foot, and the heel
+            flat([(x + 1.15 * (p * math.cos(a) - q * math.sin(a)), y + 1.15 * (p * math.sin(a) + q * math.cos(a))) for p, q in part], 0.2, ash)
+    # the shadow, clear of the ring: legs, coat, sleeves held out, a head
+    for q in (-1, 1):
+        flat([(q * 0.1, 1.0), (q * 0.3, 1.0), (q * 0.27, 1.5), (q * 0.04, 1.5)], 0.206, ash)
+        flat([(q * 0.2, 1.8), (q * 0.24, 1.95), (q * 0.55, 2.06), (q * 0.82, 2.02), (q * 0.86, 1.86), (q * 0.6, 1.9)], 0.206, ash)
+    flat([(-0.42, 1.38), (0.36, 1.33), (0.22, 1.66), (0.27, 1.96), (0.1, 2.0), (-0.1, 2.0), (-0.27, 1.96), (-0.22, 1.66)], 0.207, ash)
+    flat([(0.125 * math.cos(math.tau * k / 8), 2.12 + 0.125 * math.sin(math.tau * k / 8)) for k in range(8)], 0.208, ash)
+
+
 def glass_crater(spec, lod=0):
     """The Glass Crater: where something fell hot enough to turn the ash to glass. Blades of it lean out from the middle all the way
     round, green and black, and a drop of fire is still in the bottom."""
@@ -310,7 +343,16 @@ def glass_crater(spec, lod=0):
             for k in range(9):
                 a = 0.7 * k + 0.3
                 m.strut((r * 0.17 * math.cos(a), r * 0.17 * math.sin(a), 0.12), (r * 0.45 * math.cos(a + 0.2), r * 0.45 * math.sin(a + 0.2), 0.2), 0.16, 0.06, G.lit(FIRE))
-    return L._out(m, cols, spec['tall'] * 1.1)
+    if not spec.get('marks'):
+        return L._out(m, cols, spec['tall'] * 1.1)
+    for side in (-1, 1):
+        _stood(m, side, lod)
+    made = L._out(m, cols, spec['tall'] * 1.1)
+    if lod == 0:  # the glass is stood on
+        rows = [(r * 0.58, -0.1), (r * 0.5, 0.2), (r * 0.3, 0.15)]
+        v = [(q * math.cos(math.tau * i / n), q * math.sin(math.tau * i / n), z) for q, z in rows for i in range(n)]
+        made[1]['mesh'] = (v, [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(2) for i in range(n)] + [tuple(range(2 * n, 3 * n))])
+    return made
 
 
 def widow_crater(spec, lod=0):
@@ -367,7 +409,7 @@ BUILDINGS = [
     ('ashColossus', 24.0, 20.0, {'land': 'ashColossus'}),
     ('firstFurnace', 24.0, 27.0, {'land': 'firstFurnace'}),
     ('glassCrater', 46.0, 46.0, {'land': 'glassCrater', 'r': 17.0, 'tall': 12.0, 'count': 24, 'fire': True}),
-    ('glassField', 24.0, 24.0, {'land': 'glassCrater', 'r': 9.0, 'tall': 4.6, 'count': 18}),
+    ('glassField', 24.0, 24.0, {'land': 'glassCrater', 'r': 9.0, 'tall': 4.6, 'count': 18, 'marks': True}),
     ('widowCrater', 25.0, 25.0, {'land': 'widowCrater'}),
     ('ventCone', 7.5, 7.5, {'land': 'ventCone'}),
     ('ventConeSmall', 4.5, 4.5, {'land': 'ventCone', 'size': 0.55}),
