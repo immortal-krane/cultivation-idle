@@ -8,7 +8,7 @@ Built three times. The second build was checked in the packaged game and every p
 - The pagoda is reached by a square stone walk (8 bends, 60 m). Green borders fade over a long way, now drier.
 - Three hidden finds of its own: sandUrn, sandBones, sandChest.
 - Kept places 66, none moved between the two builds.
-- Left: sand columns stand at nine places; the caravan's sand mounds are flat facets; the flat shore by sandChest is a one-metre staircase (`FoothillsGround.cs`, SeaWater, every coast); two people's walks home find no way round something (6632 E, -3820 N; 6496 E, -3909 N). The Queen's Watcher standing up: owner's question.
+- Left: sand columns stand at nine places; the caravan's sand mounds are flat facets; the flat shore by sandChest is a one-metre staircase (`FoothillsGround.cs`, SeaWater, every coast); two people's walks home find no way round something (6632 E, -3820 N; 6496 E, -3909 N). The Queen's Watcher standing up: later (`OWNER-DECISIONS.md`, 17).
 - Third build (Unity checks only): trees out from before the Buried Court's door and the five border ruins (plan word `seen`), sharper ground at the rice terraces, 5 path stones.
 
 ## Work order (2026-12-19)

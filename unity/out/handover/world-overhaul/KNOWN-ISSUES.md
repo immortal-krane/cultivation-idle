@@ -30,7 +30,7 @@ Still open:
 - Azure: one old woman at -362 E, 1127 N (by the Spring Cave) has no way home; she leaves out of sight.
 - Cloudrest: person 485 (a farmer, -194.8 E, -55.8 N) walks into a house's stone foot; person 416 sits 0.31 m off the ground. 5 of the 28 lanterns to the sect found no room.
 - Reed Landing (Willowmere): one person walks into a house, as before.
-- **A burst without qi is not proven in the game.** The rule has a unit test; my check could not empty the qi in time and tried nothing. The check is mended in `67836a68` and needs the next pack.
+- **A burst without qi is not proven in the game.** The rule has a unit test; my check could not empty the qi in time and tried nothing. The change to the check in `67836a68` was not enough: it tried nothing again on the lands 6 to 8 pack. It is mended in `3c3a390d` (not run yet) and runs on the lands 9 to 12 pack.
 - The Hermit's Empty Cave set the player down 4.5 m from its mouth once in three cave runs (first pack). Cause not found.
 - The game crashed once in the first pack, 5 seconds after its start (0xc0000005 in `UnityPlayer.dll`). The same walk passed when run again, and nothing crashed on the final pack. Cause not found.
 - Nobody has played it by hand or heard it: the growl before a blow is not proven, only its ring is seen.

@@ -12,7 +12,7 @@
 
 **Traps**: prove a mend in the built files before a pack; two went in unproven and did not work. The first land built can cache a plain material for a later one. `execute_code` answers "failed" on a long run and goes on: read the batch log.
 
-**Open**: run `unity/out/overhaul/g6/NEXT-PACK.md` on the next pack, judged by this session; top of `KNOWN-ISSUES.md`. Owner's questions, not built: story chains, striking the Bell of Frostpeak, the Queen's Watcher standing up. **Next**: lands 9 to 12, their own session, which has Unity now.
+**Open**: run `unity/out/overhaul/g6/NEXT-PACK.md` on the next pack, judged by this session; top of `KNOWN-ISSUES.md`. One owner's question, not built: striking the Bell of Frostpeak. Settled in `OWNER-DECISIONS.md`: story chains C2 and C3 are approved, once the single stories have passed (C1 and C4 were not part of that answer); the Queen's Watcher standing up is for later. **Next**: lands 9 to 12, their own session, which has Unity now.
 
 ## Session 21 (2026-12-22, Claude Opus 5.6): lands 1 to 4 tidied in one run (FINISHED but for one check)
 **Commit `67836a68` on main, pushed, not deployed. Save version 169, no save-shape change.** Two packs; the second is final.
@@ -27,7 +27,7 @@
 
 **Traps**: a batch must not carry one land's settings into the next: compare kept places for every land. `-savecheck road` sets the player down at the ground's height, so a walk must never start on planks. A check save with no qi has it back before the world is loaded.
 
-**Open**: `KNOWN-ISSUES.md` top; the burst without qi needs `faults-check.py` on the next pack. The next pack needs save version 170 (`763a7d88`). **Next**: lands 6 to 8, already begun by their own session.
+**Open**: `KNOWN-ISSUES.md` top; the burst without qi: its check tried nothing again on the lands 6 to 8 pack, was changed in `3c3a390d` (not run yet), and runs on the lands 9 to 12 pack. The next pack needs save version 170 (`763a7d88`). **Next**: lands 6 to 8, already begun by their own session.
 
 ## Session 20 (2026-12-22, Claude Opus 5.6): Ember Wastes (FINISHED; at standard in my view but for the open list)
 **Commit `cd66b5c1` on main, pushed, not deployed. Save version 168, no save-shape change.** Three rebuilds, two packs; the third rebuild is final.
