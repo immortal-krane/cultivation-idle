@@ -1,5 +1,5 @@
 // The 31 side stories the owner said to build first (unity/out/handover/world-overhaul/QUESTS.md, "Build first") and,
-// for lands 5 to 12, 19 more from QUEST-DRAFTS.md beside it, as data for Stories.cs.
+// for lands 5 to 16, 33 more from QUEST-DRAFTS.md beside it, as data for Stories.cs.
 // Every find, search and meeting in them is the engine's own and pays what it always paid, once; these beats only add
 // the words around it and the hour it is best seen at. The townsfolk already carry each secret's hint
 // (src/data/explore.ts); a beat marked spoke = "towns" is the next thing they say after it.
@@ -282,6 +282,10 @@ namespace AscendantDao.Game
                 new Beat { name = "edge", seat = "the seat above the pens", sat = 10f, unless = "secret|jungleBones", line = "Past the pens the paths give out. He went on from here, laughing. Something out there smells of old medicine." },
                 new Beat { name = "end", found = "jungleBones", line = "Poison touched him after all. His scroll fared better.", note = End },
             } },
+            new Story { id = "tamerSouthLan", land = "venomJungle", title = "The Tamer Who Came South", beats = new[]
+            {
+                new Beat { name = "lan", spoke = "cast|lanRuoxi", needs = "secret|wildsChest", who = "Lan Ruoxi", line = "You found my box. Keep what's in it. I am not going back for it." },
+            } },
 
             // ================================================================ The Thousand Isles
             new Story { id = "cutYourOwn", land = "thousandIsles", title = "Cut Your Own", beats = new[]
@@ -301,6 +305,18 @@ namespace AscendantDao.Game
                 new Beat { name = "found", found = "hpTurtleIsle", line = "Small and green and quiet. The water at its edge goes out when the tide comes in." },
                 new Beat { name = "breath", seat = "the seat across from the island", sat = 30f, needs = "hidden|hpTurtleIsle", line = "You count. One slow rise, one slow fall, the length of a long breath. You find you have bowed.", note = End },
             } },
+            new Story { id = "unpaintedBoards", land = "thousandIsles", title = "The Unpainted Boards", beats = new[]
+            {
+                new Beat { name = "quay", found = "pearlQuay", line = "Painted every colour a boat comes home in. Here and there, a board left bare." },
+                new Beat { name = "bare", site = "pearlQuay", within = 8f, verb = "look", ask = "Look at the bare boards", needs = "landmark|pearlQuay", line = "Bare wood, worn smooth. People step round the painted boards, and stand on these." },
+                new Beat { name = "dusk", seat = "the seat over the harbour", from = 17.5f, until = 19.5f, sat = 10f, needs = "landmark|pearlQuay", line = "The boats come in under the bell. In spring somebody will paint, and somebody will not.", note = End },
+            } },
+            new Story { id = "touchNose", land = "thousandIsles", title = "Touch the Nose for Luck", beats = new[]
+            {
+                new Beat { name = "told", spoke = "towns", needs = "landmark|pearlQuay", unless = "landmark|wreckPool", line = "The children dive to touch its nose for luck. So do we. At night, when they can't see." },
+                // The nose is 13 m from the wreck's middle, off her bow, and the divers' stage beside it 12 m: 14 m reaches all of the stage, and not the shore (21 m).
+                new Beat { name = "night", site = "wreckPool", within = 14f, from = 22f, until = 4f, verb = "look", ask = "Reach down and touch the figurehead", needs = "landmark|wreckPool", line = "Cold, smooth, and worn bright by a great many hands. Nobody saw you.", note = End },
+            } },
 
             // ================================================================ Ghostlight Fens
             new Story { id = "lampOil", land = "ghostlightFens", title = "The Lamp-Maker's Oil", beats = new[]
@@ -313,6 +329,23 @@ namespace AscendantDao.Game
                 new Beat { name = "night", site = "sunkenShrine", within = 30f, from = 20.5f, until = 3.5f, sky = "still", needs = "landmark|sunkenShrine", unless = "secret|fenUrn", line = "Under the water, a bell keeps time for a service nobody comes to." },
                 new Beat { name = "seat", seat = "the seat facing the white arches", from = 20.5f, until = 3.5f, sky = "still", sat = 20f, unless = "secret|fenUrn", line = "On the step, a fresh offering. Somebody still keeps the hours." },
                 new Beat { name = "end", found = "fenUrn", line = "The offerings are kept. The bell keeps the rest.", note = End },
+            } },
+            new Story { id = "followLights", land = "ghostlightFens", title = "Do Not Follow the Lights", beats = new[]
+            {
+                new Beat { name = "told", spoke = "towns", unless = "secret|fenBones", line = "We tell travellers one thing here. Do not follow the lights." },
+                new Beat { name = "shore", seat = "the seat on the south shore", from = 20f, until = 4f, sat = 12f, unless = "secret|fenBones", line = "Along the shore, small lights, one after another, going east. When you stop, they wait." },
+                new Beat { name = "end", found = "fenBones", line = "They followed further than anyone has. The scroll is dry. The lights have gone.", note = End },
+            } },
+            new Story { id = "areYouHim", land = "ghostlightFens", title = "Are You Him?", beats = new[]
+            {
+                new Beat { name = "bride", site = "terror_ghostlightFens", within = 35f, from = 19f, until = 5f, unless = "lair|terror_ghostlightFens", line = "At the edge of the lights, a woman in red. She turns to you as if she has been waiting. Are you him?" },
+                new Beat { name = "no", site = "terror_ghostlightFens", within = 12f, from = 19f, until = 5f, verb = "look", ask = "Shake your head", after = "bride", line = "She looks past you, down the causeway, and goes on waiting.", note = End },
+            } },
+            new Story { id = "faceLooksUp", land = "ghostlightFens", title = "The Face That Looks Up", beats = new[]
+            {
+                // One stands on the kerb, 11 m from the pool's middle.
+                new Beat { name = "look", site = "poolOfLights", within = 13f, from = 20f, until = 4f, verb = "look", ask = "Look into the pool", needs = "landmark|poolOfLights", line = "A lamp-lit town on the bottom, people walking in it. One of them stands still, looking up at you." },
+                new Beat { name = "bridge", found = "hpLanternBridge", line = "A bridge that ends in the middle of the fen. Its lamps point further on.", note = End },
             } },
 
             // ================================================================ Fallen Battlefield
@@ -329,6 +362,24 @@ namespace AscendantDao.Game
                 new Beat { name = "dusk", seat = "the seat where the sand begins", from = 17.5f, until = 19.5f, sat = 10f, needs = "hidden|hpBrokenBanner", line = "From here you can see both banners at once. Nobody alive could, the day they were carried." },
                 new Beat { name = "again", spoke = "cast|fengXiao", needs = "hidden|hpBrokenBanner", who = "Feng Xiao", line = "You found it. Then drink to both. I do.", note = End },
             } },
+            new Story { id = "unrustedSword", land = "fallenBattlefield", title = "The Unrusted Sword", beats = new[]
+            {
+                new Beat { name = "wei", spoke = "cast|weiZhaoyan", needs = "cast|weiZhaoyan", unless = "secret|fieldSword", who = "Wei Zhaoyan", line = "Eight of my spears are in that grave, rusted to the haft. One sword there has no rust on it. I have never pulled it. You might." },
+                new Beat { name = "grave", found = "swordGrave", unless = "secret|fieldSword", line = "More swords than there were dead. People keep bringing them." },
+                new Beat { name = "sword", found = "fieldSword", line = "Bright to the point. Under the cord on the grip, a scroll somebody meant to be found." },
+                new Beat { name = "again", spoke = "cast|weiZhaoyan", needs = "secret|fieldSword", who = "Wei Zhaoyan", line = "So it was waiting for somebody. Not me. Good.", note = End },
+            } },
+            new Story { id = "generalStands", land = "fallenBattlefield", title = "What the General Would Not Lie Down For", beats = new[]
+            {
+                new Beat { name = "night", site = "terror_fallenBattlefield", within = 45f, from = 20f, until = 5f, unless = "lair|terror_fallenBattlefield", line = "At nightfall the hill fills with a battle nobody else can see. He is giving orders to men who are not there." },
+                new Beat { name = "laid", spoke = "cast|weiZhaoyan", needs = "lair|terror_fallenBattlefield", who = "Wei Zhaoyan", line = "You laid him down. He lost twice, then. I hope he minded less the second time.", note = End },
+            } },
+            new Story { id = "standardBearer", land = "fallenBattlefield", title = "The Standard-Bearer's Grave", beats = new[]
+            {
+                new Beat { name = "banner", found = "lastBanner", unless = "secret|fieldCairn", line = "Somebody carried this up the hill. The banner stayed. So, somewhere near, did they." },
+                new Beat { name = "wood", seat = "the seat in the scarlet wood", sat = 10f, needs = "landmark|lastBanner", unless = "secret|fieldCairn", line = "West of the wood, up by the Generals' Mound, a small heap of stones." },
+                new Beat { name = "end", found = "fieldCairn", line = "Their medicine, never opened. They did not stop to use it.", note = End },
+            } },
 
             // ================================================================ Cloudpiercer
             new Story { id = "cupAtStair", land = "cloudpiercer", title = "A Cup at the Foot of the Stair", beats = new[]
@@ -342,6 +393,17 @@ namespace AscendantDao.Game
                 new Beat { name = "edge", seat = "the seat at the edge of the cloud", from = 4.5f, until = 7f, sat = 10f, unless = "hidden|hpSkyWell", line = "The cloud sea is grey before the sun. Somewhere near, cold air comes up out of the ground." },
                 new Beat { name = "look", site = "hpSkyWell", within = 4f, verb = "look", ask = "Look down the well", needs = "hidden|hpSkyWell", line = "Sky at the bottom. Noon, blue, a long way down.", note = End },
             } },
+            new Story { id = "noStair", land = "cloudpiercer", title = "The Climber Without the Stair", beats = new[]
+            {
+                new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(9470f, 2130f), within = 200f, unless = "secret|peakBones", line = "The stair's for the patient, he said, and went to find his own way up. We never saw him come down." },
+                new Beat { name = "sea", seat = "the seat that sees the sea", sat = 10f, unless = "secret|peakBones", line = "South-west, under the cliffs, something glints on a ledge." },
+                new Beat { name = "end", found = "peakBones", line = "Nearly. His ring made the ledge above. He did not.", note = End },
+            } },
+            new Story { id = "stairBreaker", land = "cloudpiercer", title = "The Stair-Breaker's Foot", beats = new[]
+            {
+                new Beat { name = "landing", site = "terror_cloudpiercer", within = 35f, unless = "lair|terror_cloudpiercer", line = "The last landing below the summit. Scuffs on the edge, a hundred years of them, all going one way." },
+                new Beat { name = "after", site = "stairFoot", within = 12f, needs = "lair|terror_cloudpiercer", line = "The stair goes up into the cloud, and nobody is thrown back down it today.", note = End },
+            } },
 
             // ================================================================ Southern Wilds
             new Story { id = "lastRedCord", land = "southernWilds", title = "Past the Last Red Cord", beats = new[]
@@ -349,6 +411,30 @@ namespace AscendantDao.Game
                 new Beat { name = "told", spoke = "towns", unless = "secret|wildsBones", line = "We tie a red cord where the last of us turned back. Past it, nobody ties anything." },
                 new Beat { name = "cord", found = "lastRedCord", unless = "secret|wildsBones", line = "The last red cord, faded nearly white. The trail stops. The wild does not." },
                 new Beat { name = "end", found = "wildsBones", line = "Another red cord, tied round his wrist. He came back far enough to tie it.", note = End },
+            } },
+            new Story { id = "watchersBook", land = "southernWilds", title = "The Watcher's Book", beats = new[]
+            {
+                new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(9030f, -4912f), within = 250f, unless = "hidden|hpWatchersPlatform", line = "Up in the oldest tree west of here there's a book. Sixty years of beasts, all in one hand. Read it. Don't add to it." },
+                new Beat { name = "found", found = "hpWatchersPlatform", line = "A platform high in the tree. A stool, a bow, and a book." },
+                new Beat { name = "read", site = "hpWatchersPlatform", within = 17f, verb = "read", ask = "Read the watcher's book", needs = "hidden|hpWatchersPlatform", line = "Page after page of beasts, each one dated and drawn small. The last page says only: \"Antlers. Did not draw it.\"", note = End },
+            } },
+            new Story { id = "tamerSouth", land = "southernWilds", title = "The Tamer Who Came South", beats = new[]
+            {
+                new Beat { name = "told", spoke = "towns", point = true, en = new Vector2(8200f, -6480f), within = 200f, unless = "secret|wildsChest", line = "A tamer from up north came looking for eggs no sect keeps. Left by the water in a hurry, and didn't take her box." },
+                new Beat { name = "end", found = "wildsChest", line = "A padded box, empty of eggs, full of everything a tamer brings to keep them warm." },
+                new Beat { name = "reeds", seat = "the seat in the reeds", sat = 12f, needs = "secret|wildsChest", line = "Something out in the reeds keeps its eggs warm without anyone's help. It did not like being helped.", note = End },
+            } },
+            new Story { id = "faceOnIdol", land = "southernWilds", title = "The Face on the Idol", beats = new[]
+            {
+                new Beat { name = "idol", found = "beastAncestorIdol", line = "An antlered head, older than the wood. Fresh meat in the baskets at its feet. The beasts never take it." },
+                new Beat { name = "dawn", site = "beastAncestorIdol", within = 12f, from = 5f, until = 7.5f, needs = "landmark|beastAncestorIdol", line = "Dawn. Last night's meat is gone. The tracks round the idol are not a beast's, and they are not a man's." },
+                new Beat { name = "stump", site = "terror_southernWilds", within = 35f, after = "dawn", line = "The stump of the eldest tree. The same tracks, bigger, going round and round it.", note = End },
+            } },
+            new Story { id = "elderGiven", land = "southernWilds", title = "What the Elder Is Given", beats = new[]
+            {
+                new Beat { name = "seat", seat = "the seat before the Elder", sat = 12f, unless = "secret|wildsHollow", line = "Nobody cuts so much as a twig from her. In return the wilds leave the outpost alone. That is the whole bargain." },
+                new Beat { name = "tree", found = "elderOfTrees", unless = "secret|wildsHollow", line = "Hunters' knots low on the bark, six generations of them, each one over a hollow in the roots." },
+                new Beat { name = "end", found = "wildsHollow", line = "Six generations of shares. One day, leave yours.", note = End },
             } },
         };
     }

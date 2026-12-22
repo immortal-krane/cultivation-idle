@@ -179,7 +179,7 @@ class Cavern(Room):
             own = sorted({i for t, _ in tris for i in t})
             to = {i: k for k, i in enumerate(own)}
             ways = iter([n for _, n in tris])
-            self.m.add([tuple(verts[i]) for i in own], [tuple(to[i] for i in t) for t, _ in tris], m, smooth=False, hint=lambda q, ways=ways: Vector(next(ways)))
+            self.m.add([tuple(verts[i]) for i in own], [tuple(to[i] for i in t) for t, _ in tris], m, smooth=True, hint=lambda q, ways=ways: Vector(next(ways)))
         self.shell = ([tuple(p) for p in verts], [t for tris in groups.values() for t, _ in tris])
         return self
 
@@ -467,6 +467,26 @@ def lotus(c, x, y, z):
         gathering.sheet(c.m, [o, o + t * 0.08 + s * 0.045 + Vector((0, 0, 0.05)), tip, o + t * 0.08 - s * 0.045 + Vector((0, 0, 0.05))], [(0, 1, 2, 3)], mat('lanternPapere8d9b4'))
 
 
+def longbone(m, a, b, r, bone):
+    """A bone from `a` to `b`: a thin shaft with two knuckles at each end."""
+    a, b = Vector(a), Vector(b)
+    d = (b - a).normalized()
+    side = Vector((-d.y, d.x, 0)) * r * 0.75
+    P.pole(m, tuple(a), tuple(b), r * 0.72, bone, n=5)
+    for end in (a, b):
+        for s in (-1, 1):
+            P.ball(m, tuple(end + side * s), r * 1.15, bone, n=5, rings=3)
+
+
+def skull(m, x, y, z, bone, dark):
+    """A deer's or an ox's: a brow, a long muzzle, dark sockets, horns that curve."""
+    P.ball(m, (x, y, z), 0.16, bone, n=8, rings=5, squash=(1, 1.15, 0.85))
+    m.tube([((x, y - 0.08, z - 0.01), 0.125), ((x, y - 0.28, z - 0.05), 0.085), ((x, y - 0.44, z - 0.08), 0.06)], bone, n=7, cap_end=True)
+    for s in (-1, 1):
+        P.ball(m, (x + s * 0.105, y - 0.13, z + 0.035), 0.042, dark, n=6, rings=3)
+        m.tube([((x + s * 0.09, y + 0.04, z + 0.08), 0.035), ((x + s * 0.27, y + 0.08, z + 0.15), 0.028), ((x + s * 0.36, y + 0.02, z + 0.34), 0.01)], bone, n=5, cap_end=True)
+
+
 def den(c):
     """Behind the crag by Twin Falls: a low run the great wolves keep, two side hollows, and the den with its nest under
     a crack of moonlight."""
@@ -489,11 +509,9 @@ def den(c):
         a, d = c.rnd.uniform(0, 6.28), 6.2 * math.sqrt(c.rnd.random())
         x, y, ln, b = d * math.cos(a), 26.6 + d * math.sin(a), c.rnd.uniform(0.2, 0.6), c.rnd.uniform(0, 6.28)
         if c.open(x, y, 0.7):
-            P.pole(c.m, (x, y, 0.26), (x + ln * math.cos(b), y + ln * math.sin(b), 0.27 + c.rnd.uniform(0, 0.06)), 0.032, bone, n=5)
+            longbone(c.m, (x, y, 0.26), (x + ln * math.cos(b), y + ln * math.sin(b), 0.27 + c.rnd.uniform(0, 0.06)), 0.032, bone)
     for x, y in ((-3.6, 25.0), (4.6, 28.8), (-1.2, 31.6)):  # skulls of deer and ox
-        P.ball(c.m, (x, y, 0.34), 0.17, bone, n=8, rings=5, squash=(1, 1.3, 0.85))
-        for s in (-1, 1):
-            P.pole(c.m, (x + s * 0.08, y, 0.44), (x + s * 0.36, y + 0.12, 0.76), 0.022, bone, n=5)
+        skull(c.m, x, y, 0.34, bone, mat('hoopIron'))
     c.light(0.4, 12.4, 2.2, 6)
     c.light(0, 24.5, 3.2, 9)
     c.spikes(9, (0, 27, 0.2, 6.4), 1.1)

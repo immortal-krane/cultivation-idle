@@ -170,7 +170,7 @@ namespace AscendantDao.EditorTools
         /// <summary>The atlas again at a quarter size, black but for the paper in its window and lantern pictures.</summary>
         internal static Texture2D WindowGlow(string atlas, string list, string path)
         {
-            if (!File.Exists(atlas) || !File.Exists(list)) return null;
+            if (!File.Exists(atlas) || !File.Exists(list)) return null; path = path.Replace("Glow.png", "Glow2.png"); // 2: the poor houses' barred windows glow as well, so the older pictures are not used again
             if (!File.Exists(path) || File.GetLastWriteTimeUtc(path) < File.GetLastWriteTimeUtc(atlas))
             {
                 var src = new Texture2D(2, 2, TextureFormat.RGB24, false);
@@ -178,7 +178,7 @@ namespace AscendantDao.EditorTools
                 const int step = 4; int n = src.width / step;
                 var from = src.GetPixels32(); var to = new Color32[n * n];
                 for (int i = 0; i < to.Length; i++) to[i] = new Color32(0, 0, 0, 255);
-                foreach (System.Text.RegularExpressions.Match hit in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(list), "\"(kitLattice|kitLatticeRich|lanternPaper\\w+)\":\\s*\\[\\s*(\\d+),\\s*(\\d+),\\s*(\\d+)"))
+                foreach (System.Text.RegularExpressions.Match hit in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(list), "\"(kitLattice|kitLatticeRich|kitBars|lanternPaper\\w+)\":\\s*\\[\\s*(\\d+),\\s*(\\d+),\\s*(\\d+)"))
                 {
                     int x0 = int.Parse(hit.Groups[2].Value), y0 = int.Parse(hit.Groups[3].Value), size = int.Parse(hit.Groups[4].Value);
                     for (int y = y0; y < y0 + size; y += step)
@@ -187,6 +187,7 @@ namespace AscendantDao.EditorTools
                             int r = 0, g = 0, b = 0;
                             for (int v = 0; v < step; v++) for (int u = 0; u < step; u++) { var c = from[(y + v) * src.width + x + u]; r += c.r; g += c.g; b += c.b; }
                             r /= step * step; g /= step * step; b /= step * step;
+                            if (hit.Groups[1].Value == "kitBars") { float gap = 0.62f * (1f - Mathf.InverseLerp(48f, 72f, Mathf.Max(r, g))); to[y / step * n + x / step] = new Color32((byte)(230f * gap), (byte)(196f * gap), (byte)(140f * gap), 255); continue; } // a poor house has no paper: a small light in the dark behind the bars
                             float paper = Mathf.InverseLerp(90f, 170f, Mathf.Max(r, g)); // the wood between stays dark
                             to[y / step * n + x / step] = new Color32((byte)(r * paper), (byte)(g * paper), (byte)(b * paper), 255);
                         }

@@ -210,7 +210,7 @@
     {"id": "seatRibs", "name": "the seat facing the bones", "at": [10640, 900], "within": 160, "on": "hill"},
     {"id": "seatFalls", "name": "the seat by the falls", "at": [9540, 1290], "within": 200, "on": "shore"},
     {"id": "seatSeaGate", "name": "the seat over the harbour", "at": [10120, 330], "within": 200, "on": "hill"},
-    {"id": "seatPines", "name": "the seat in the cliff pines", "at": [9600, -120], "within": 320, "on": "wood"},
+    {"id": "seatPines", "name": "the seat in the cliff pines", "at": [9553, -220], "within": 12, "on": "wood"},
     {"id": "seatNorth", "name": "the seat on the north shore", "at": [10696, 1375], "within": 12, "on": "shore"},
     {"id": "seatFerry", "name": "the seat above the ferry", "at": [9161, -372], "within": 12, "on": "hill"}
   ]

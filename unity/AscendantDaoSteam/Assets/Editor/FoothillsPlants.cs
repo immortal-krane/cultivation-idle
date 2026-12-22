@@ -202,6 +202,8 @@ namespace AscendantDao.EditorTools
             data.SetDetailResolution(n, 32);
             data.SetDetailScatterMode(DetailScatterMode.InstanceCountMode);
             data.detailPrototypes = grassKinds;
+            // A cave's floor runs back further than its foot (places.py): no blades through it. Not in grassOff, which also says where trees may stand.
+            var mouths = kitPicks.FindAll(k => k.v != null && Behind.ContainsKey(k.v.name));
             var lush = new int[n, n]; var dry = new int[n, n]; float blades = land.plan["look"] != null ? Num(land.plan["look"], "blades", 1f) : 1f;
             for (int z = 0; z < n; z++)
                 for (int x = 0; x < n; x++)
@@ -210,6 +212,8 @@ namespace AscendantDao.EditorTools
                     int gx = Mathf.Clamp(gx0 + x, 1, FW - 3), gz = Mathf.Clamp(gz0 + z, 1, FH - 3); bool open = true;
                     for (int q = 0; q < 4 && open; q++) { int k = (gz + q / 2) * FW + gx + q % 2; open = !grassOff[k] && soilAt[k] <= 0.3f && roadAt[k] <= 0.2f && float.IsNaN(waterAt[k]); }
                     if (!open) continue;
+                    var here = new Vector2(X0 + gx + 0.5f, Z0 + gz + 0.5f);
+                    if (mouths.Exists(k => { var to = here - k.f.c; var f = FwdOf(k.yaw); float back = -Vector2.Dot(to, f); return back > -3f && back < 7.5f && Mathf.Abs(to.x * f.y - to.y * f.x) < 3f; })) continue;
                     var w = Paint(gx, gz); float green = w[0] + w[1];
                     if (green < 0.55f) continue;
                     var p = new Vector2(X0 + gx, Z0 + gz);
@@ -231,10 +235,21 @@ namespace AscendantDao.EditorTools
 
         static readonly Color DayOutside = new Color(1.15f, 1.3f, 1.42f);
 
+        /// <summary>A cavern's walls or its floor, in the colour its name ends in (build.py CAVE). Red ground is dry: little water, no moss.</summary>
+        static Material CaveRock(string name)
+        {
+            System.IO.Directory.CreateDirectory(MMDir + "own"); string path = MMDir + "own/" + name + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = new Material(Shader.Find("AscendantDao/Cave")); AssetDatabase.CreateAsset(m, path); }
+            Color c; ColorUtility.TryParseHtmlString("#" + name.Substring(name.LastIndexOf('_') + 1), out c); bool dry = c.r > c.g * 1.4f;
+            m.SetColor("_BaseColor", c); m.SetFloat("_Floor", name.StartsWith("own_caveFloor_") ? 1f : 0f); m.SetFloat("_Damp", dry ? 0.12f : 0.7f); m.SetFloat("_Moss", dry ? 0f : 0.6f);
+            EditorUtility.SetDirty(m); mmMats[name] = m; return m;
+        }
+
         /// <summary>The kit materials Unity makes itself: a pond's still water (and the grass, if a tuft is ever placed as a prop).</summary>
         static Material OwnMaterial(string name)
         {
             if (name == "own_caveSky") return CaveSky(name);
+            if (name.StartsWith("own_caveRock_") || name.StartsWith("own_caveFloor_")) return CaveRock(name);
             System.IO.Directory.CreateDirectory(MMDir + "own");
             string path = MMDir + "own/" + name + ".mat"; bool crop = name.StartsWith("own_crop_"), paddy = name == "own_paddyWater", water = paddy || name == "own_pondWater";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);

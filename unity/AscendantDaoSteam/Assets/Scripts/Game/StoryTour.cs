@@ -91,7 +91,6 @@ namespace AscendantDao.Game
         IEnumerator Beat(Stories.Story story, Stories.Beat b, Land land, Stories st)
         {
             string key = story.id + "/" + b.name, how = "";
-            if (b.seat == "the seat in the skull") { said.Add("OFF " + key + ": waits for the seat in the skull (builder change B)"); yield break; }
             if (b.needs.Length > 0) yield return Make(b.needs, land);
             Weather.Here?.Hold(b.sky == "wet" ? "rain" : "clear");
             k.clock.hour = b.from >= 0f ? Mathf.Repeat(b.from + 0.2f, 24f) : 10f;

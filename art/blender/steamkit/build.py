@@ -217,6 +217,12 @@ def _tinted(base, hexcol, size, axis=None):
     return ('mm_' + base if hexcol == REF.get(base) else 'mm_' + base + '_' + hexcol, size, axis)
 
 
+# Under the ground the rock and the floor are Unity's own (Cave.shader), each in its colour. By the building and not by a name of its
+# own: a new name would lay the shared sheet out afresh, and every land already built would wear the old places on the new one.
+CAVE = {'crag868b82': 'Rock_868b82', 'caveDark1': 'Rock_66675f', 'caveRed': 'Rock_8a4430', 'caveRedLoose': 'Rock_96503a',
+        'caveFloor': 'Floor_57503f', 'mineFloor': 'Floor_4a4036', 'caveRedFloor': 'Floor_6b3a28'}
+
+
 def material_target(name):
     """The Material Maker material a kit material becomes on a near model, with its size in metres and the grain
     axis for timber; None to stay on the atlas."""
@@ -304,7 +310,8 @@ def metric_uvs(obj):
     me, out = obj.data, {}
     for p in me.polygons:
         mat = me.materials[p.material_index]
-        hit = material_target(mat.name) if mat is not None else None
+        under = mat is not None and obj.name.startswith('cavern') and CAVE.get(mat.name)
+        hit = ('own_cave' + under, 1.0, None) if under else material_target(mat.name) if mat is not None else None
         if hit is None:
             continue
         target, size, axis = hit

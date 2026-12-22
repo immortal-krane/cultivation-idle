@@ -96,6 +96,7 @@ namespace AscendantDao.EditorTools
 
             var layers = Layers();
             waterMat = new Material(Shader.Find("AscendantDao/Water")) { name = land.title + " water" };
+            if (land.plan["water"] != null && land.plan["water"]["clear"] != null) waterMat.SetFloat("_Clear", Num(land.plan["water"], "clear", 2.5f)); // how many metres down one sees
             AssetDatabase.CreateAsset(waterMat, Out + "Water.mat");
             iceMat = Keep(new Material(Shader.Find("AscendantDao/Ice")) { name = "Ice" }, SharedDir + "Ice.mat");
             LayoutAssets();

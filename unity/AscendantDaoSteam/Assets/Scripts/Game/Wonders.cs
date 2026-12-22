@@ -302,13 +302,10 @@ namespace AscendantDao.Game
         /// <summary>One breath in fourteen seconds: the sea draws back from its shell and is let go again in slow rings, and close by it can be heard.</summary>
         sealed class BreathingIsle : Wonder
         {
-            public const float Breath = 14f;
+            const float Breath = Breathing.Breath;
             AudioSource voice; int ring = -1;
             public override float Reach { get { return 420f; } }
-            /// <summary>0 to 1 through one breath; the same for everything that keeps time with it (Breathing.cs).</summary>
-            public static float Phase { get { return Mathf.Repeat(Time.time / Breath, 1f); } }
-
-            public override void Begin() { voice = Voice(Tone.Breath("isle-breath", Breath), 12f, 120f, true); voice.time = Phase * Breath % voice.clip.length; }
+            public override void Begin() { voice = Voice(Tone.Breath("isle-breath", Breath), 12f, 120f, true); voice.time = Breathing.Phase * Breath % voice.clip.length; }
 
             public override void Tick(float dt, float near, float hour)
             {

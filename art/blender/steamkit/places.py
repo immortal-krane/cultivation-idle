@@ -21,7 +21,7 @@ GLOW = '9fdcc8'  # the light in the sealed door's seam
 
 def _dark(k):
     """Rock going back into the dark, 0 at the mouth."""
-    return C._rockmat() if k == 0 else P.flat(('#4c4e48', '#34342f', '#22211e')[min(k, 3) - 1], name='caveDark%d' % min(k, 3))
+    return C._rockmat() if k == 0 else P.flat(('#4c4e48', '#34342f', '#0b0b0c')[min(k, 3) - 1], name='caveDark%d' % min(k, 3))
 
 
 # -- the Heaven-Worship Altar --------------------------------------------------------------------------------
@@ -133,6 +133,25 @@ def _crag(m, rnd, lod, wide, high, deep, gap, rows=3):
             P.ball(m, (rnd.choice((-1, 1)) * rnd.uniform(gap + 0.6, wide - 1.5), rnd.uniform(-1.6, -0.9), 0.1), rnd.uniform(0.3, 0.6), P.flat('#5d6b45'), n=7, squash=(1, 0.7, 0.3), rings=4)
 
 
+def _way_on(m, last, H):
+    """The way on at the back of a cave: a rough arch of paler rock a little over a man's height, and past it a floor that runs on
+    into real black, so that it reads as an opening. The walker is taken in just before it (FoothillsPlaces.cs, Cavern)."""
+    own, n = random.Random(77), len(last) - 1  # dice of its own: the bones and stones keep their places
+    def ring(y, k, x):
+        return [Vector((p.x * k * (own.uniform(0.9, 1.1) if 0 < i < n else 1.0) + x, y, p.z * k * own.uniform(0.94, 1.08) if 0 < i < n else -0.25)) for i, p in enumerate(last)]
+    lip, back, end = ring(5.15, 0.72, 0.1), ring(5.6, 0.68, 0.18), ring(6.35, 0.6, 0.35)
+    quads = [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)]
+    inward = lambda q: Vector((0.2 - q.x, 0, H * 0.35 - q.z))
+    m.add(list(last) + lip, quads, _dark(1), smooth=False, hint=(0, -1, 0))
+    m.add(lip + back, quads, _dark(2), smooth=False, hint=inward)
+    m.add(back + end, quads, _dark(3), smooth=False, hint=inward)
+    m.add(end, [tuple(range(n + 1))], _dark(3), smooth=False, hint=(0, -1, 0))
+    for y0, y1, k in ((5.1, 5.6, 2), (5.6, 6.4, 3)):
+        m.add([(-1.7, y0, 0.04), (1.7, y0, 0.04), (1.7, y1, 0.04), (-1.7, y1, 0.04)], [(0, 1, 2, 3)], _dark(k), smooth=False, hint=(0, 0, 1))
+    for x, y, r in ((-1.5, 4.9, (0.3, 0.28, 0.75)), (1.62, 4.95, (0.26, 0.3, 0.5))):
+        _block(m, own, (x, y, r[2] * 0.6), r, C._rockmat(), 6)
+
+
 def cave(spec, lod=0):
     """A cave in a crag: a rough vault with what its dweller left in it, its back the dark way on into the hill (caverns.py)."""
     m, rnd = kit.Model(L._name(spec, lod)), random.Random(spec['seed'])
@@ -148,12 +167,12 @@ def cave(spec, lod=0):
             w = rnd.uniform(0.92, 1.07) if 0 < i < n else 1.0
             ring.append(Vector((-g * k * w * (abs(math.cos(a)) ** 0.7) * (1 if math.cos(a) > 0 else -1), y, H * k * w * (math.sin(a) ** 0.75) if 0 < i < n else -0.25)))
         rings.append(ring)
-    for j in range(len(ys) - 1):
+    for j in range(len(ys) - 2):
         v = rings[j] + rings[j + 1]
         c = Vector((0, 0, H * 0.4))
-        m.add(v, [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], _dark(j), smooth=False, hint=lambda q, c=c: Vector((c.x - q.x, 0, c.z - q.z)))
-    m.add(rings[-1], [tuple(range(n + 1))], _dark(3), smooth=False, hint=(0, -1, 0))
-    m.add([(-g * 1.1, -1.6, 0.04), (g * 1.1, -1.6, 0.04), (g, 6.1, 0.04), (-g, 6.1, 0.04)], [(0, 1, 2, 3)], P.flat('#57503f', name='caveFloor'), smooth=False, hint=(0, 0, 1))
+        m.add(v, [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], _dark((0, 0, 1, 2, 3)[j]), smooth=False, hint=lambda q, c=c: Vector((c.x - q.x, 0, c.z - q.z)))
+    _way_on(m, rings[4], H)
+    m.add([(-g * 1.1, -1.6, 0.04), (g * 1.1, -1.6, 0.04), (g, 5.1, 0.04), (-g, 5.1, 0.04)], [(0, 1, 2, 3)], P.flat('#57503f', name='caveFloor'), smooth=False, hint=(0, 0, 1))
     if lod == 0:
         _left(m, rnd, spec['left'])
     cols = [((-wide + 0.5, -1.4, 0), (-g, deep + 3, H + 1)), ((g, -1.4, 0), (wide - 0.5, deep + 3, H + 1)), ((-g, 5.3, 0), (g, deep + 3, H + 1)), ((-g - 0.5, -0.6, H), (g + 0.5, deep + 3, H + 3))]

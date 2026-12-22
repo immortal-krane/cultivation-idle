@@ -315,12 +315,15 @@ def mine(spec, lod=0):
     for x, y, z, sx, sy, sz in BOULDERS + (LOOSE if lod < 2 else ()):
         _rock(m, rnd, (x, y, z), (sx, sy, sz), rock)
     _hollow(m, g, H, back)
+    black, turn = P.flat('#0b0b0c', name='caveDark3'), 2.0  # past here the way runs on into real black, as in places.py's caves
     front = -1.7  # the passage, inside faces only, its first metre out in front of the boulders
     for s in (-1, 1):
-        m.add([(s * g, front, 0), (s * g, back, 0), (s * g, back, H), (s * g, front, H)], [(0, 1, 2, 3)], dark, smooth=False, hint=(-s, 0, 0))
+        for y0, y1, wall in ((front, turn, dark), (turn, back, black)):
+            m.add([(s * g, y0, 0), (s * g, y1, 0), (s * g, y1, H), (s * g, y0, H)], [(0, 1, 2, 3)], wall, smooth=False, hint=(-s, 0, 0))
         m.box((min(s * g, s * (g + 0.12)), front, -0.3), (max(s * g, s * (g + 0.12)), 0.6, H), P.timber(P.WOOD)['Y'], skip=('bottom',))
-    m.add([(-g, front, H), (g, front, H), (g, back, H), (-g, back, H)], [(0, 1, 2, 3)], dark, smooth=False, hint=(0, 0, -1))
-    m.add([(-g, back, 0), (g, back, 0), (g, back, H), (-g, back, H)], [(0, 1, 2, 3)], dark, smooth=False, hint=(0, -1, 0))
+    for y0, y1, roof in ((front, turn, dark), (turn, back, black)):
+        m.add([(-g, y0, H), (g, y0, H), (g, y1, H), (-g, y1, H)], [(0, 1, 2, 3)], roof, smooth=False, hint=(0, 0, -1))
+    m.add([(-g, back, 0), (g, back, 0), (g, back, H), (-g, back, H)], [(0, 1, 2, 3)], black, smooth=False, hint=(0, -1, 0))
     m.add([(-g, front, 0.05), (g, front, 0.05), (g, back, 0.05), (-g, back, 0.05)], [(0, 1, 2, 3)], P.flat('#3a322a', name='mineFloor'), smooth=False, hint=(0, 0, 1))
     for i, y in enumerate((front, -0.2, 1.4) if lod < 2 else (front,)):
         for s in (-1, 1):

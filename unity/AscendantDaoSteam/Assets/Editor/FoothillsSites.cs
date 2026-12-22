@@ -46,6 +46,7 @@ namespace AscendantDao.EditorTools
             fromBuilt = Away(k => used[k] != 0 || town.Contains(new Vector2(-(X0 + k % FW), -(Z0 + k / FW))));
             Shun(); HighLand(); Afoot(); // LandAfoot.cs
             Known(region); Seats(rnd); Hunts(region, rnd); Gathering(region, rnd); Banks(rnd); Secrets(region, rnd); Meetings(rnd); Homesteads(rnd); Benches(); Shelters(); TurnShut();
+            SeatsInPlaces(); // last, so that nothing else moves for them
             EvenWays(); // LandWays.cs
             foreach (var w in walkedWays) // said, so a way laid through a house is known before anybody walks it
             {
@@ -61,6 +62,21 @@ namespace AscendantDao.EditorTools
             foreach (var s in keptPlaces)
                 report.Add("  " + s.kind + ": " + s.name + " (" + s.id + ") at " + (-s.at.x).ToString("0") + " E, " + (-s.at.y).ToString("0") + " N, " + Hat(s.at.x, s.at.y).ToString("0") + " m" +
                            (s.way != null ? ", " + (s.way.Count * 2) + " m from a road" : "") + (s.sight > 0 ? ", sees " + s.sight.ToString("0") + " m" : ""));
+        }
+
+        /// <summary>
+        /// A seat that is part of a thing itself: the plan's place says "seat": { id, name, at [to the model's right, to its back], up }, in the
+        /// model's own metres. No stone is put there and no way is trodden to it: what one sits on, and how one gets there, are in the model.
+        /// </summary>
+        static void SeatsInPlaces()
+        {
+            var list = land.plan["places"]; if (list == null) return;
+            foreach (var j in list.Items)
+            {
+                var s = j["seat"]; var p = s == null ? null : places.Find(q => q.id == j["id"].AsString()); if (p == null || p.foot == null) continue;
+                var at = s["at"].Items; var side = new Vector2(-p.front.y, p.front.x);
+                keptPlaces.Add(new Reserved { id = s["id"].AsString(), kind = "seat", name = s["name"].AsString(), look = "", at = p.c + side * (float)at[0].Number - p.front * (float)at[1].Number, front = p.front, room = 1.2f, y = p.foot.y + p.foot.lift + Num(s, "up", 0f) });
+            }
         }
 
         /// <summary>The website's landmarks, hidden place and lair, where the world already has them.</summary>
@@ -256,13 +272,16 @@ namespace AscendantDao.EditorTools
                     s = new Reserved { id = id, kind = "secret", name = name, look = kind, at = by.at + way * outTo, front = way, room = 1.2f, stand = 1.5f }; keptPlaces.Add(s);
                 }
                 else
-                    s = Reserve(rnd, "secret", id, name, kind, 1.3f, new Rule { tries = (int)Num(land.plan, "search", 12000), reach = 700f, front = afoot != null && where == "shore" ? (System.Func<Vector2, Vector2>)(p => -ToWater(p, 6f)) : Down, score = (p, k) =>
+                {
+                    var told = land.plan != null && land.plan["finds"] != null ? land.plan["finds"][id] : null; // where a story sends one to look: "finds": { "jungleBones": { "at": [E, N], "within": 60 } }
+                    s = Reserve(rnd, "secret", id, name, kind, 1.3f, new Rule { near = told != null ? U(EN(told["at"])) : Vector2.zero, within = told != null ? Num(told, "within", 60f) : 4000f, tries = (int)Num(land.plan, "search", 12000), reach = 700f, front = afoot != null && where == "shore" ? (System.Func<Vector2, Vector2>)(p => -ToWater(p, 6f)) : Down, score = (p, k) =>
                     {
                         if (fromRoad[k] < 40f || fromBuilt[k] < 40f || Rise(p, 1.4f) > 1.3f || SectBounds(p)) return 0f;
                         if (where == "shore") return fromWater[k] < 1.5f || fromWater[k] > 4f ? 0f : 1f + Step01(40f, 120f, fromRoad[k]);
                         if (where == "high") return Hat(p.x, p.y) < highLand || fromRoad[k] > climb ? 0f : Hat(p.x, p.y) / highLand + (Hat(p.x, p.y) - Around(p, 30f)) / 15f;
                         return fromRoad[k] / 100f; // far
                     } });
+                }
                 Vector2 kept; if (s == null && Found.TryGetValue(id, out kept)) { var p = U(kept); s = new Reserved { id = id, kind = "secret", name = name, look = kind, at = p, front = Down(p), room = 1.3f, stand = 1.5f }; keptPlaces.Add(s); }
                 if (s != null) { s.prop = PropVariant("find_" + id) != null ? "find_" + id : "secret" + char.ToUpperInvariant(kind[0]) + kind.Substring(1); } // a find of its own (finds.py), else the general one of its kind
             }
@@ -390,7 +409,7 @@ namespace AscendantDao.EditorTools
             foreach (var s in keptPlaces)
             {
                 if (s.kind == "landmark" || s.kind == "hidden" || s.kind == "lair" || s.kind == "secret") StandClear(s);
-                list.Add(new Sites.Site { id = s.id, kind = s.kind, name = s.name, look = s.look, at = float.IsNaN(s.y) ? on(s.at) : new Vector3(s.at.x, s.y, s.at.y), stand = on(s.Sat ? s.at : s.at + s.front * s.stand), yaw = YawOfDir(s.Sat ? s.front : -s.front), room = s.room, way = s.way == null ? new Vector3[0] : s.way.ConvertAll(on).ToArray() });
+                list.Add(new Sites.Site { id = s.id, kind = s.kind, name = s.name, look = s.look, at = float.IsNaN(s.y) ? on(s.at) : new Vector3(s.at.x, s.y, s.at.y), stand = s.kind == "seat" && !float.IsNaN(s.y) ? new Vector3(s.at.x, s.y, s.at.y) : on(s.Sat ? s.at : s.at + s.front * s.stand), yaw = YawOfDir(s.Sat ? s.front : -s.front), room = s.room, way = s.way == null ? new Vector3[0] : s.way.ConvertAll(on).ToArray() });
             }
             var go = new GameObject("Sites"); go.transform.SetParent(root, false); var c = go.AddComponent<Sites>(); c.region = Region; c.sites = list.ToArray();
             return c;

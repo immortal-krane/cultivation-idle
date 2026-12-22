@@ -694,6 +694,14 @@ namespace AscendantDao.EditorTools
             }
         }
 
+        /// <summary>The Island That Breathes goes up and down (Breathing.cs), so nothing of it is static.</summary>
+        static void Breathes(GameObject go)
+        {
+            foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
+            var body = go.AddComponent<Rigidbody>(); body.isKinematic = true; body.useGravity = false;
+            go.AddComponent<AscendantDao.Game.Breathing>();
+        }
+
         /// <summary>The kit buildings standing in one tile, into the tile's scene.</summary>
         static void KitTile(int a, int b)
         {
@@ -725,6 +733,7 @@ namespace AscendantDao.EditorTools
                 if (g != null) g.RecalculateBounds();
                 CameraShape(go.transform, p.v);
                 Cavern(go.transform, p);
+                if (p.v.name == "turtleIsle") Breathes(go);
             }
             if (root != null) CutNeighbours(root.transform, a, b);
         }

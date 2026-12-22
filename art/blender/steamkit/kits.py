@@ -491,12 +491,15 @@ FRUIT = ('#a8483a', '#c27a3a', '#8a9a48', '#c9a24a', '#7a3a4a')
 DYES = ('#7a3b34', '#3f5873', '#5d6b4a', '#a8864a', '#6b4a6b', '#c9bfa4')
 
 
-def _goods(m, rnd, x0, x1, y, z, wares='mixed'):
+def _goods(m, rnd, x0, x1, y, z, wares='mixed', clear=None):
     """Wares on a counter or a floor. 'mixed': jars, baskets, sacks, crates, barrels; 'produce': baskets heaped
     with fruit and greens; 'pottery': jars and bowls of several glazes; 'cloth': folded bolts in dyed colours;
-    'herbs': baskets and tied bundles of dried herbs."""
-    x = x0 + 0.3
+    'herbs': baskets and tied bundles of dried herbs. `clear`: nothing stands within 0.6 m of this x, so that whoever
+    keeps the counter is seen; what would have is still drawn by lot, on a model thrown away, so nothing else changes."""
+    x, shown = x0 + 0.3, m
+    unseen = kit.Model('unseen') if clear is not None else None
     while x < x1 - 0.3:
+        m = unseen if clear is not None and abs(x - clear) < 0.6 else shown
         if wares == 'produce':
             P.basket(m, (x, y, z), r=0.24, h=0.22, hexcol=rnd.choice(('#b88f4f', '#a6824a')))
             col = P.flat(rnd.choice(FRUIT))
@@ -599,7 +602,7 @@ def shop(spec, lod=0):
     m.box((cx0 - 0.04, y0 + 0.2, ph + 0.9), (cx1 + 0.04, y0 + 0.8, ph + 0.96), look.frame['X'])
     sockets['doors'].append({'x': round((x1 - gap / 2) if side > 0 else (x0 + gap / 2), 3), 'y': round(y0, 3), 'z': round(ph, 3), 'w': gap, 'h': 2.6})
     if lod == 0:
-        _goods(m, rnd, cx0, cx1, y0 + 0.5, ph + 0.96)
+        _goods(m, rnd, cx0, cx1, y0 + 0.5, ph + 0.96, clear=-side * 0.4)  # where rooms.py stands the keeper
         # Shelves of wares along the back wall.
         for k in range(3):
             zz = ph + 0.5 + k * 0.7
