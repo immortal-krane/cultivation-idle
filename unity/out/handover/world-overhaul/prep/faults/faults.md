@@ -14,7 +14,7 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 **Memory for such a C# compile, measured:** 0.54 GB at most for one compiler, about 10 to 20 seconds for Core, Game and Editor together. 3.5 GB free is ample; the 5 GB margin is for Blender.
 **In the project, built and run in the game (2026-12-22, `67836a68`): 1 to 4 and 6 to 10.** They no longer apply, which is right. All passed but one point of 3: a burst without qi was not tried by its check, which was mended in `3c3a390d` and passed on the lands 9 to 12 pack.
 **In the project (2026-12-22, `3c3a390d`): `shop-keepers` and `stray-crags`**, put in by `lands-6-8`. They no longer apply, which is right. Reported from its build of Frostpeak, Kunlun and Mirage with `shop-keepers`: no kept place moved, 0 people walk into something, 0 without a way home. The other lands need their own rebuild for it. `stray-crags` is seen in the lands 9 to 12 pack: the rock over the side hall is gone. `shop-keepers`: the folk check passes there, but no picture shows it.
-**Not checked:** 5, 13 to 22, 25 to 30 and 40 to 41: nothing of them has been run or seen in the game (compiling is another matter: see above).
+**Not checked:** 5, 13 to 22, 25 to 30 and 40 to 43: nothing of them has been run or seen in the game (compiling is another matter: see above).
 **`walks-by-goods` and `arch-trees`, reported by `lands-6-8` after its first build of lands 6 to 8 (2026-12-22):** `walks-by-goods` works: nobody walks into a thing. Walks with no way round went from 4 to 2 in Frostpeak, 2 to 4 in Kunlun and 0 to 2 in Mirage; a second build may change that. `arch-trees` is not enough alone: pines still stood before two gates. `lands-6-8` has added its own clearing (`ShowFaces`), not yet seen in the game.
 **3, a burst without qi:** proven. PASS on the lands 9 to 12 pack (2026-12-22), after the check was mended in `3c3a390d`.
 
@@ -52,6 +52,8 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 | `story-spots.patch` | Mo Gang in a wall; "the water is down" said in the water; the beast at "no beast" | pack |
 | `story-spots-check.patch` | The story check wades to the Drowned Gate | after `stories-check-reach`, pack |
 | `story-seats.patch` | Two story seats face away from what they name | after `seat-view`; Soul Valley and Venom rebuild, then pack |
+| `ring-the-bell.patch` | The Bell of Frostpeak can be struck by the player (owner, 2026-12-22) | pack only |
+| `mill-in-canal.patch` | The silent mill's wheel stands over dry grass (owner: "the wheel should be in the water") | `--set mills`, Willowmere rebuild, pack. **Not the last round** |
 
 ## 1. Landing on a pier: `land-on-piers.patch`
 - **Player sees:** coming down over a pier or a low beach, they stop about 1.4 m over the water and never land.
@@ -424,6 +426,44 @@ All four are faults of the game. In the third the check made it look worse. No w
 - **Mended 2026-12-22 after `cleanup-1-4`'s review:** the check's first form looked for dry ground by the gate's height, which is the sea bed's (-6.0 m), so it could never have passed. The stand is at 0.07 m, over water at 0.05 m.
 - **Proof:** a dry run with `seatMother` where it is now and `seatCircle` within 8 m, and no "no room for" line naming either; the four pictures again; the beast behind the player at the Mother Tree and back at their side on rising.
 - **Same kind of fault, not drafted:** other seats named for a thing also face away from it: `seatShrine` (Fens, 126 degrees off the Sunken Shrine), `seatRibs` (Coast, 120 off the jaw; `coast-plan` may cover it).
+
+## 42. The Bell of Frostpeak, struck by hand: `ring-the-bell.patch`
+**Can join the last pack: it needs only the pack, no rebuild of Frostpeak.**
+- **What the player gets:** on the upper terrace, within 8 m of the bell's middle, the foot of the screen offers the use key. One stroke, the bell's own sound from the hours (made by code already), and a pale ring of light over the floor. No reward, nothing saved.
+- **Limits:** 6.5 seconds between strokes, the pace of the hours. Not while the hours are striking. On foot only: not riding, flying, on a boat, with a drawn sword, or with somebody else to talk to. While the note sounds the key is taken and does nothing, so a second press does not call the beast.
+- **New words for the owner, one line:** "Ring the bell".
+- **What does not move:** the pine trunk hangs still. It is part of the bell's model; swinging it needs a kit build and a Frostpeak rebuild.
+- **The `ring` verb:** `Stories` takes any verb, but shows words once and makes no sound, and chain C2 as drafted rings nothing. So this is a small part of its own in `Wonders.cs`: any wonder may say `Ask`, `Ready` and `Struck`, and C2 can use it for its bells later.
+- **Checked:** applies after the 22 patches of the run list, in order. **Not compiled, not run.** `FolkTour.cs` gains a check: offered, one stroke for a press, none for a second one at once, offered again after.
+- **Look at:** whether the ring of light lies well on the floor. If Frostpeak is ever rebuilt and the bell moves, its spot in `Wonders.cs` must follow (as it must today for the hours).
+
+## 43. Willowmere's mill has its wheel in the canal: `mill-in-canal.patch`
+**Not in the last round.** See section 44 for what goes with it.
+- **Today:** the canal runs about 10 m from the mill, but the door faces it, and the wheel is on the other side over grass.
+- **Change:** the mill turns about and moves 7 m to the canal's edge. By the last dry run's ground: from 1611 W, 996 S to 1618 W, 994 S; house on level bank at 6.1 to 6.3 m; under the wheel 1.7 m of open water; the wheel dips 0.9 m into it.
+- **The lane:** it already comes from the land side, so it now ends at the door, 7 m further on.
+- **How:** a plan word, `"wheelIn"`. The old search runs as before and throws the same dice; only then is the mill turned and moved. If the bank is crooked, the water too narrow or something is in the way, it stays where it was and the report says so.
+- **A model of its own:** `canalMill` in a new small set (`mills.py`), with a low axle and one pier in the water. The old model is shared by today's Willowmere and is left alone. `--set mills` is a minute; the plain kit build is not needed.
+- **Kept places:** the mill is one itself (`hpMillersWheel`), and those 7 m are the owner's wish. No other should move, but places found after it look at the ground near it, so **only a dry run can prove that**.
+- **Checked:** applies after everything else; the Python compiles; drawn in the stand-in; the place worked out in Python from the ground file. **Not compiled, not dry-run, not built, not seen.**
+- **Proof:** the report's line "moved ... its wheel dips" (0.5 to 1.4 m); kept places compared; a picture from the far bank and one at the door; walk the lane to the door. See that no moored boat touches the wheel, and that one can walk round the house: it now stands across the canal's paving.
+
+**Words that will no longer be true. Nothing is changed; the owner chooses.**
+- *Shared with the website* (`src/data/hiddenPlaces.ts`): "A mill whose wheel turns without water." The rest of the text can stay. Ready lines:
+    1. "A mill whose wheel turns in still water." (fits best: the canal does not flow)
+    2. "A mill whose wheel turns, though the canal has no current."
+- *Only in the Steam game* (`Stories.Book.cs`, "What the Mill Grinds"): "The wheel turns over dry grass. Wherever the river went, the brook to the west still runs." Ready lines:
+    1. "The wheel turns, and the water under it lies still. The brook to the west still runs."
+    2. "Still water, and the wheel goes round in it. The brook to the west still runs."
+- If line 1 or 2 for the website is chosen, it is also true enough there, where the mill is only told of.
+
+## 44. One later rebuild of Willowmere: what waits for it
+| What | State |
+| --- | --- |
+| The mill's wheel in the canal | drafted, section 43 |
+| Ground through the paving of the landing | cause in section 21, tried on paper, not drafted |
+| The green slab at the canal's mouth | same cause, section 21, not drafted |
+| Plum trees with flowers | comes by itself with the rebuild, once `plum-blossom` is in (section 29) |
 
 **The order to put everything in, with times:** `../RUN-LIST-FINAL-ROUND.md`.
 
