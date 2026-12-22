@@ -57,7 +57,7 @@ All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 2
 - **`rice-water` comes out for all lands** (`git apply -R`) if it moves any kept place, or if its terraces cannot be walked (the trial in step 5).
 - **Do not apply:** `ember-plan` and `emberhook-pine` (inside the Ember draft of step 3); `finds-at-edge`, `bare-bushes`, `wide-models` (in already); `exact-paths` (it would also change four other lands; `faults.md`, 37).
 - **For later:** `pier-lantern`, lanterns that float over the piers. It needs Blackwind Marsh rebuilt.
-- **The review is in** (`prep/REVIEW-FINAL-ROUND.md`), and its faults are mended here or in the patches: the plum's name, the reliquary's height, the short run, the plum's build, `cmp.py`, the pier boards, the story check's walking time. It read the first 19 patches fully, and then the mends to `find-over-water`, the plum, `cmp.py` and this list: no fault found. **`story-seats`, `story-spots`, `story-spots-check` and `cave-lines` had one quick read only,** no fault found; a full one is still worth having.
+- **The review is in** (`prep/REVIEW-FINAL-ROUND.md`), and its faults are mended here or in the patches: the plum's name, the reliquary's height, the short run, the plum's build, `cmp.py`, the pier boards, the story check's walking time. All 22 patches and the mends have now had a full read. **One fault is open, in a check: `story-spots-check` cannot pass** as of `1b47e716`, as it measures dry ground from the sea bed (review, 11). `prep-code` is told. **Take the mended patch before stage B** and try the whole order again. Without it, a FAIL on `lowestTide/low` says nothing about the story.
 - Look in `prep/faults/` for anything newer.
 
 ## 2. Kit, in Blender (about 10 min, *est.*, and 20 min of looking)
@@ -78,8 +78,8 @@ What to look for:
 
 - **Fallen Battlefield: the plain plan.** Choice B, the footpaths, is out of this round: its patch would also change four other lands, so a clean dry run of the Battlefield alone proves too little.
 - **Ember:** the west gate at (4935, -882); `hpHall` within 1 m of where it was, or the pill court stands wrong.
-- **Fens:** Lampwick's south lane starts at (-2176, -5146.5). Only the places to stand at the shrine and the Bridge of Lanterns may move, 1.4 and 1.6 m. A new short causeway reaches the shrine's steps. `seatShrine` stays at (-3420, -5300) and turns to the shrine.
-- **Soul Valley, Venom Jungle, Thousand Isles, Leviathan Coast:** `lands-9-12`'s plans, never dry-run. It should read its own results. Two seats must stay where they are and only turn: (-2807.2, 2212.6) in the Valley, (4479.8, -5622.8) in the Jungle.
+- **Fens:** Lampwick's south lane starts at (-2176, -5146.5). Only the places to stand at the shrine and the Bridge of Lanterns may move, 1.4 and 1.6 m. A new short causeway reaches the shrine's steps. `seatShrine` turns to the shrine and may shift by up to 8 m from (-3420, -5300); no "no room for" line may name it.
+- **Soul Valley, Venom Jungle, Thousand Isles, Leviathan Coast:** `lands-9-12`'s plans, never dry-run. It should read its own results. `seatMother` should stay at (4479.8, -5622.8). `seatCircle`, now at (-2807.2, 2212.6), may shift by up to 8 m, as it is chosen again by its new view. No "no room for" line may name a seat.
 - **Mirage Sands:** `mirage-ride` with its plan. All 66 kept places must stay where they were. Too bare: lower its two `clumps` numbers, 0.72 and 0.78.
 - **Southern Wilds:** no plan change. The find fix moved nothing on 12-22; the patches since then must not either.
 
@@ -139,7 +139,7 @@ In this order, so faults show early:
 
 A check of row 5 that is not run is written down as not run.
 `python batch/chain.py after <lands> --only sites`, then `--only views,sheets`, then `--only walks`.
-Look first at: Mirage `dunes`, `tomb`, `columns`, the five `b-` pairs, `m-town-air` (rice); `under-mine-3-ore` and one cave far out (cave walls); then on foot one terrace, Tidewatch Pier, and the way to the Sunken Shrine, where the reliquary must be offered and searched. One near picture of a plum in Willowmere and one in Azure Foothills: they must look as before.
+Look first at: Mirage `dunes`, `tomb`, `columns`, the five `b-` pairs, `m-town-air` (rice); `under-mine-3-ore` and one cave far out (cave walls); one icefall in Frostpeak and one lava fall in Ember Wastes, for the same fine lines (`Ice.shader:58`, `Lava.shader:66`; no mend drafted); then on foot one terrace, Tidewatch Pier, and the way to the Sunken Shrine, where the reliquary must be offered and searched. One near picture of a plum in Willowmere and one in Azure Foothills: they must look as before.
 If time is short, walks are what can wait.
 
 ## 10. Look, mend, record (1 to 2 h)
