@@ -14,6 +14,13 @@ All three lands now look like places of their own, and the borders change softly
 What spoils them is close up: two stone walks over water that look broken, a road sunk in a trench, and a poor first view of Frostpeak.
 Those are all land work, so they can ride with the second round.
 
+## Looked at again, 2026-12-22, after the second round
+From the pictures in `unity/out/overhaul/n12-for-6-8/` (`round3/` and `finds/`; the lands were built again at 13:05 to 13:18). Only what those pictures show:
+- **Cured:** the buried gate at the Cloudpiercer border (5), `f-cloud`: all its posts stand clear on their stones. The waystone at the split pine (6), `f-split-pine`: it stands on the mound. The Blank Stele (6), `f-stele`: it can be seen from its path. The palms in the buried court's doorway, `m-court`.
+- **Can be judged now:** the First Step, `k-first-step`: a clear footprint in the stone, and good. `kunlunBones` and `sandBones`: both good and easy to read, though the sand on `sandBones` was paler than the ground (since changed in `5d36b55f`, not seen). `kunlunHollow`: a broken bit of wall at the gate's foot, clear from the south.
+- **Still there:** the lantern at head height, `m-shop`. Jungle ferns at the Ember border under the cliffs (3), `k-cliffw`. Plain pale boxes at the halt (10), `k-cloud`. The yellow sand heap on grass (12), `m-jungle`. Summer clothes in the snow (6b), `f-warm`. The split pine as two bare spikes (6). The stepped shore (14), `sandChest-s`.
+- **Still can't be judged:** `frostUrn` (trees in front) and `sandUrn` (inside the Watcher's crown). The stone walk on the ice (1) is only seen from the air, `f-town-air`, where it still turns at every few steps. Seafoot's road (7) and the arrival (4) are not in this set.
+
 ## The maker's own list: I agree
 Roofs, paving, lantern height, house footings, Ninewells' houses, trees in front of landmarks. The clearest pictures of each:
 - **Roofs:** edges that step and do not meet, `pine-st1`, `warm-st2` (Frostpeak).
