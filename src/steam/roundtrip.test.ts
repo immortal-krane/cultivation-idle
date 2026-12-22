@@ -276,6 +276,24 @@ describe('a save made at work in the Steam world, on the website and back', () =
     expect(names(progress(world)).sort()).toEqual(names(progress(g.state)).sort());
   });
 
+  it('places found, told by their land: the website keeps every one as it stands, and Steam reads them back', async () => {
+    start();
+    const found = ['arrival', 'cliffPavilion', 'kunlun:cliffPavilion', 'willowmere:arrival', 'willowmere:town:greyheron'];
+    const was = onSteam();
+    const left = { ...standing(was), found };
+    server.rows.set(`${server.user}:0`, {
+      user_id: server.user, slot: 0, data: JSON.parse(steam.row(JSON.stringify(left))) as Raw, save_version: was.version, character_name: was.player.name,
+      realm: was.player.realm, stage: was.player.stage, play_sec: was.playSec, updated_at: new Date(Date.now()).toISOString(),
+    });
+    const got = (await cloud.fetchCloudSave(server.user, 0))!;
+    expect(got.state.edited ?? false, 'not marked as edited').toBe(false);
+    expect(got.state.version, 'no new save version').toBe(was.version);
+    expect(steamFoundOf(got.state)).toEqual(found);
+    const g = openOnWeb(got.state);
+    pass(10, () => g.update(Date.now()));
+    await toSteam(g, got.stamp, left);
+  });
+
   it('left at work and opened two hours later: the website and Steam make the same of the time away', async () => {
     start();
     expect(steam.work(...FURNACE, PILL)).toBe('');

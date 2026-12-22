@@ -67,4 +67,6 @@ Only when the owner is not playing. One game at a time.
    `Assets/World/Built` is ignored by git.
 
 ## Left for later in this land
+- **Rooms for the Hundred Pills' two halls, made 2026-12-22, for the next rebuild:** in the plan add `"use": "pillHall"` to `hpHall` and `"use": "herbHall"` to `hpHerbs`. The kit must hold the new rooms first: today's shared kit rebuilt since 2026-12-22 (`grep -c "pillHall" art/models/steam/kit/kit.json` is not 0). Without it the hall opens on its old room and the report says `insides: no room for`. Pictures: first two rows of `structures/halls-new.jpg`.
+- **Marks in the Glass Field, made 2026-12-22, for this land's next rebuild:** build the set (`build.py -- --set ember`, 15 seconds) and apply `finds.patch`, whose `Wonders.cs` part lights the two fires over the marks. One without the other puts the fires beside the marks.
 The two people who walk into something, the two rain shelters lost, sound, and playing it by hand (nobody has).

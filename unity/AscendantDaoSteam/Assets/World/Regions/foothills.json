@@ -804,6 +804,10 @@
       }
     ]
   },
+  "border": {
+    "thick": 1, "reach": 150, "fade": 100, "boulder": "mossyBoulder",
+    "with": { "redDust": { "thick": 1.3, "trees": 0.4, "stones": 0.35, "boulder": "rock3", "floor": ["bushWild", "rock1", "rock2", "fern"] } }
+  },
   "layout": {
     "about": "Temporary building footprints (masterplan 3 counts), to check scale and layout before the Blender kits: boxes to the building standard (3.6 m bays, 3.2 m house storeys, 4 m hall storeys) with a pitched roof, along the streets, on the sect's shelves and terraces, and a few farmhouses in the country. Each stands on a small levelled pad.",
     "city": {

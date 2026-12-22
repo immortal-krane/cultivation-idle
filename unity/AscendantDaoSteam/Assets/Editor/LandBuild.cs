@@ -65,6 +65,7 @@ namespace AscendantDao.EditorTools
             var t = plan["town"];
             land = new LandPlan { id = id, title = w.names[w.Index(id)], plan = plan, own = new HashSet<Vector2Int>(tiles), town = EN(t["at"]), townName = t["name"].AsString(), townReach = Num(t, "reach", 200), facing = Num(t, "facing", 270) };
             Out = Built + id + "/";
+            woodThin = 0f; Grove = 0.77f; // the kept places are found before the land's own woods are read (Mixes): never by the woods of the land built before it, or a batch puts them elsewhere than a land built alone
             A0 = tiles.Min(q => q.x); A1 = tiles.Max(q => q.x); B0 = tiles.Min(q => q.y); B1 = tiles.Max(q => q.y);
             X0 = A0 * Size; Z0 = B0 * Size; FW = (A1 - A0 + 1) * Size + 1; FH = (B1 - B0 + 1) * Size + 1;
             whole = tiles.Count == (A1 - A0 + 1) * (B1 - B0 + 1);

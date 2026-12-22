@@ -24,7 +24,7 @@ namespace AscendantDao.EditorTools
             keep.places = all.ToArray();
             report.Add("The save's named places: " + keep.places.Length + (keep.male == null || keep.female == null ? " (a player figure is missing)" : ""));
             var ids = new HashSet<string>();
-            foreach (var p in keep.places) if (!ids.Add(p.id == SaveKeeper.Arrival ? p.region + ":" + p.id : p.id)) Debug.LogError("[World] two places share the save id " + p.id);
+            foreach (var p in keep.places) if (!ids.Add(SaveKeeper.Known(p))) Debug.LogError("[World] two places share the save id " + p.id);
         }
 
         static List<NamedPlace> NamedPlaces(Vector3 spawn)

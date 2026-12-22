@@ -89,6 +89,30 @@ The code and stories that go with them: `stories-models.md`.
 | The drowned town | `poolOfLights` | A ring of small lit houses, a pagoda, lamps and ten people, one looking up. The bed is 2.05 to 2.35 m down; the streets lie at 1.2 m, the highest lamp 0.27 m under the surface, the footings go into the bed | 5,802, now 11,206 |
 | The figurehead | `pearlWreck` | A sea dragon's head at the bow, its bright nose about 0.1 m under the water, and a divers' stage beside it, 0.5 m over the water, to reach it from | 1,600, now 2,833 |
 
+## Built at the owner's word "any work that can start now", 2026-12-22
+
+Seen in Blender only, none of it in Unity.
+
+| What | Model | How it is | Triangles up close, before and now |
+| --- | --- | --- | --- |
+| Letters on the Drowned Gate (Leviathan Coast) | `drownedGate` | Four on the lintel and three down each of the two front pillars, drawn in small shells, some missing. Each is a stroke short or a stroke out, so nobody can read the city's name. On the lintel alone the eaves hid them. No new way through and no new box | 2,052, now 9,027 (3,108 further off) |
+| Where the two duellists stood (Ember Wastes) | `glassField` | Two rings where the glass ran up to them and froze, foot marks in ash inside, and each one's shadow behind. 2.35 m either side of the middle | 1,598, now 1,934 |
+
+Pictures, day and night: `structures/gate-letters-glass-marks.jpg`.
+
+**Rooms of their own for five sect halls** (`steamkit/guestrooms.py`, in the shared kit; pictures `structures/halls-new.jpg`). Until now each opened on Azure's hall of errands or lecture hall.
+They use only colours the kit already has, so the shared colour sheet does not move. A hall asks for its room by a `use` word in its land's plan, which is in that land's sheet.
+
+| Hall | `use` | Room | What is in it | Triangles |
+| --- | --- | --- | --- | --- |
+| Hundred Pills (Ember Wastes), great hall | `pillHall` | `sectHallRoom4` | one great furnace on a dais, eight small ones, pills laid out on a cloth | 18,004 |
+| Hundred Pills, herb hall | `herbHall` | `sectHallSideRoom7` | four tall chests of small drawers, herbs hung to dry, sorting tables | 14,800 |
+| Bell keepers (Frostpeak) | `bellHall` | `sectHallRoom5` | a bell in a red frame and the log that rings it, mats, a stove, two beds for the night watch | 8,402 |
+| Nine Star (Soul Valley) | `starHall` | `sectHallSideRoom8` | a formation in the floor, nine blue lamps over it, the valley on a table with pins | 7,422 |
+| Myriad Beast (Venom Jungle) | `beastHall` | `sectHallGreenRoom2` | tables to eat at, four straw stalls, perches, collars and bells, claw marks on the pillars | 12,693 |
+
+Put right on the way: the river on the map table was drawn at one length and ran off every short table (two city rooms had it already).
+
 ## Waiting on the owner: not built
 
 | What | Where asked | Advice in the sheet |
@@ -110,7 +134,7 @@ the black blocks and red smears at Cloudpiercer (15).
 
 ## Proposed in `ASSETS-NEEDED.md`, asked for by no sheet: not built
 
-A larger prop set for secrets, marks in the Glass Field, letters on the Drowned Gate, caverns for six lands, halls with rooms for the four new sects.
+A larger prop set for secrets, caverns for six lands.
 
 ## Not checked
 

@@ -94,6 +94,9 @@ Good, leave alone: arrival, pier, waterfall, sea stacks, the bones.
 ## House set: made, 2026-12-21
 Whole: 41 models in `art/blender/out/homes-leviathanCoast/`, looked at from front and back (`sheet-front.jpg`, `sheet-back.jpg`). **Not installed, not seen in Unity.** Tarred boards, sea-grey stone, slate weighted with stones, floats. Roof edges are now tarred timber (they came out orange), and the roof stones show. No `colours` were added: the set carries the look.
 
+## Letters on the Drowned Gate: made, 2026-12-22
+Nothing to do: step 5 builds the `coast` set, and the letters are in it. Look at `drownedGate` once by day and once at night; what it should look like: `structures/gate-letters-glass-marks.jpg`.
+
 ## Other recorded faults
 - One Ribstead person walks into `resRichCOpen` (10552 E, 1162 N). The new houses change this street, so check again.
 - Six lifters brush goods barrels. Session 15's wider lifter gap should cure it; not proven here.

@@ -1,0 +1,123 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsDress.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsDress.cs
+index 8e4c0d1..bc7786c 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsDress.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsDress.cs
+@@ -284,6 +284,14 @@ namespace AscendantDao.EditorTools
+                 if (root == null) { root = new GameObject("Street props"); root.isStatic = true; }
+                 var go = KitStreet.Place(root.transform, d.v, kitMat, d.at, d.yaw, false); if (d.scale != 1f) go.transform.localScale *= d.scale;
+                 if (d.v.name.StartsWith("node_")) { foreach (var c in go.GetComponentsInChildren<Transform>(true)) c.gameObject.isStatic = false; go.AddComponent<AscendantDao.Game.GatherNode>(); }
++                if (d.v.name.StartsWith("find_"))
++                {
++                    // As it lay, and the same once searched: the second is shown when the engine says so (SecretFind.cs).
++                    var after = PropVariant(d.v.name + "Open"); var both = new GameObject(d.v.name); both.transform.SetParent(root.transform, false); both.transform.position = go.transform.position; go.transform.SetParent(both.transform, true);
++                    var find = both.AddComponent<AscendantDao.Game.SecretFind>(); find.id = d.v.name.Substring(5); find.whole = go;
++                    if (after != null) { find.searched = KitStreet.Place(both.transform, after, kitMat, d.at, d.yaw, false); if (d.scale != 1f) find.searched.transform.localScale *= d.scale; find.searched.SetActive(false); } else find.enabled = false;
++                    foreach (var c in both.GetComponentsInChildren<Transform>(true)) c.gameObject.isStatic = false;
++                }
+                 Steam(root.transform, d);
+                 if (!d.v.name.StartsWith("goods")) continue;
+                 // Crates, barrels and jars: solid to everyone.
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
+index 120e909..2763973 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
+@@ -181,6 +181,8 @@ namespace AscendantDao.EditorTools
+         static void Cavern(Transform mouth, KitPick p)
+         {
+             KeyValuePair<string, Vector2> to; if (!Behind.TryGetValue(p.v.name, out to)) return;
++            // A second mining village may have a cavern of its own (caves.py): Kilnrow's. Every other mouth opens on what it always did.
++            string own = null; foreach (var mm in moreMines) if (mm.Key == p.f) own = "cavern_" + mm.Value.id; if (own != null && caverns.Contains(own)) to = new KeyValuePair<string, Vector2>(own, to.Value);
+             if (!caverns.Contains(to.Key)) { report.Add("    no cavern " + to.Key + " behind " + p.v.name + " (run art/blender/steamkit/build.py)"); return; }
+             var u = mouth.gameObject.AddComponent<Underground>(); u.room = "Rooms/" + to.Key; u.seed = Mathf.Abs(Mathf.RoundToInt(p.at.x * 13f + p.at.z * 7f));
+             u.title = p.f == mineFoot ? MineTitle : p.v.name; foreach (var mm in moreMines) if (mm.Key == p.f) u.title = MoreMineTitle(mm.Value); foreach (var o in places) if (o.foot == p.f) u.title = o.name;
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
+index ecbf3ef..00eec50 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
+@@ -264,7 +264,7 @@ namespace AscendantDao.EditorTools
+                         return fromRoad[k] / 100f; // far
+                     } });
+                 Vector2 kept; if (s == null && Found.TryGetValue(id, out kept)) { var p = U(kept); s = new Reserved { id = id, kind = "secret", name = name, look = kind, at = p, front = Down(p), room = 1.3f, stand = 1.5f }; keptPlaces.Add(s); }
+-                if (s != null) { s.prop = "secret" + char.ToUpperInvariant(kind[0]) + kind.Substring(1); }
++                if (s != null) { s.prop = PropVariant("find_" + id) != null ? "find_" + id : "secret" + char.ToUpperInvariant(kind[0]) + kind.Substring(1); } // a find of its own (finds.py), else the general one of its kind
+             }
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
+index d739fd6..0eb139c 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
+@@ -98,7 +98,7 @@ namespace AscendantDao.Game
+         readonly Dictionary<string, float> quiet = new Dictionary<string, float>(), reached = new Dictionary<string, float>();
+         Transform page; Camera cam;
+ 
+-        EngineHost Engine { get { return keeper.Engine; } }
++        internal EngineHost Engine { get { return keeper.Engine; } }
+         public bool Says { get { return said; } }
+         /// <summary>For the checks: where somebody is to stand.</summary>
+         public static IEnumerable<KeyValuePair<string, Vector3>> Places(string land) { foreach (var s in Stands) if (s.Value.land == land) yield return new KeyValuePair<string, Vector3>(s.Key, s.Value.at); }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SecretFind.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SecretFind.cs
+new file mode 100644
+index 0000000..f8c16bc
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SecretFind.cs
+@@ -0,0 +1,27 @@
++// What a hidden find is found in (the kit's find_ props, put down by the world builder): as it lay until somebody searched it,
++// and opened, turned over or dug up ever after. Whether it has been searched is the engine's to say; nothing is kept here.
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class SecretFind : MonoBehaviour
++    {
++        public string id; public GameObject whole, searched;
++        bool open, asked; float next;
++
++        void OnEnable() { asked = false; next = Time.time + Random.value; }
++
++        void Update()
++        {
++            if (open || Time.time < next) return;
++            next = Time.time + 0.5f;
++            var folk = Folk.Here; if (folk == null) return;
++            if (folk.Found == id) { Open(); return; }
++            if (asked || folk.Engine == null) return;
++            var cam = Camera.main; if (cam == null || (cam.transform.position - transform.position).sqrMagnitude > 140f * 140f) return;
++            asked = true; folk.Engine.Beside("secret", id, v => { if (v == null) asked = false; else if (this != null && Hunts.B(v, "done")) Open(); });
++        }
++
++        void Open() { open = true; if (whole != null) whole.SetActive(false); if (searched != null) searched.SetActive(true); }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+index 2aa47fe..42c0acc 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Wonders.cs
+@@ -639,13 +639,16 @@ namespace AscendantDao.Game
+         /// <summary>Two fire cultivators duelled here until the sand ran. Stand where one of them stood, and the glass shows the last thing they saw: the other, across it, and the fire coming.</summary>
+         sealed class GlassField : Wonder
+         {
+-            AudioSource roar; Light fire, ember; Vector3 here, there; float next, began = -100f; int stage;
++            AudioSource roar; Light fire, ember; Vector3 here, there, mark; float next, began = -100f; int stage;
+             public override float Reach { get { return 220f; } }
+ 
+             public override void Begin()
+             {
+-                var fore = Fore(); float y = Floor(at, 6f); here = new Vector3(stand.x, Floor(stand, 4f), stand.z);
++                var fore = Fore(); float y = Floor(at, 6f); here = new Vector3(stand.x, Floor(stand, 4f), stand.z); mark = here;
+                 there = new Vector3(at.x, y, at.z) - fore * Mathf.Max(6f, Flat(stand, at) * 0.8f); there.y = Floor(there, 6f); // where the other stood, across the glass
++                // The glass kept both their marks (ember.py STOOD): the one nearer to where you come from is yours to stand in.
++                var frame = Frame(at + Vector3.up * 0.3f, 14f); Vector3 a = Kit(frame, 0f, -2.35f, 0f, y), b = Kit(frame, 0f, 2.35f, 0f, y); bool first = Flat(a, stand) <= Flat(b, stand);
++                mark = first ? a : b; there = first ? b : a; mark.y = Floor(mark, 6f); there.y = Floor(there, 6f);
+                 fire = Lamp(there + Vector3.up * 1.6f, new Color(1f, 0.55f, 0.2f), 26f); ember = Lamp(new Vector3(at.x, y + 0.6f, at.z), new Color(1f, 0.45f, 0.18f), 12f);
+                 roar = Voice(Tone.Flare("glass-flare", 5f), 6f, 90f, false); roar.transform.position = at;
+                 next = Time.time + (WakeAll ? 2f : 3f);
+@@ -655,7 +658,7 @@ namespace AscendantDao.Game
+             {
+                 float since = Time.time - began; Color hot = new Color(1f, 0.4f, 0.08f, 0.95f), white = new Color(1f, 0.72f, 0.3f, 0.95f);
+                 ember.intensity = Dark(hour) * (0.9f + 0.3f * Mathf.Sin(Time.time * 0.7f)); // what is left in the glass after dark
+-                if (stage == 0 && Time.time >= next && (WakeAll || Flat(Feet(), here) < 3.2f))
++                if (stage == 0 && Time.time >= next && (WakeAll || Flat(Feet(), here) < 3.2f || Flat(Feet(), mark) < 1.6f))
+                 {
+                     // The other one, across the glass: a height of fire where they stood.
+                     stage = 1; began = Time.time; all.bits.Throw(HandBits.Sort.Steam, there + Vector3.up * 0.5f, Vector3.up * 1.1f, 0.12f, 1f, 0.55f, 2.4f, new Color(1f, 0.38f, 0.06f, 1f), new Color(1f, 0.62f, 0.16f, 1f), there.y);

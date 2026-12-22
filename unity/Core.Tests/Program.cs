@@ -173,6 +173,30 @@ static class Program
             foreach (var v in new[] { before, after }) { v.Remove("steam"); v.Remove("csum"); }
             Check("save: nothing else changed", after.StringifySorted(), before.StringifySorted());
 
+            // Places whose ids two lands share (Found.Settle): an old list settled once, by where the save shows they have been.
+            var world = new List<KeyValuePair<string, string>>();
+            foreach (var p in new[] { "azureFoothills arrival", "azureFoothills teahouse:door", "azureFoothills town:reed", "kunlun arrival", "kunlun cliffPavilion", "kunlun kunlun:mine", "kunlun haltDust",
+                "leviathanCoast arrival", "leviathanCoast cliffPavilion", "leviathanCoast town:ferry", "emberWastes haltDust", "emberWastes ashShrine" })
+            { var at = p.Split(' '); world.Add(new KeyValuePair<string, string>(at[0], at[1])); }
+            Func<string, string, string> settle = (found, save) => string.Join(",", Found.Settle(found.Split(','), world, JsonValue.Parse(save)));
+            const string both = "kunlun:cliffPavilion,leviathanCoast:cliffPavilion";
+            Check("twins: been to one land", settle("cliffPavilion", "{\"map\":{\"visited\":[\"azureFoothills\",\"kunlun\"]}}"), "kunlun:cliffPavilion");
+            Check("twins: been to both", settle("cliffPavilion", "{\"map\":{\"visited\":[\"kunlun\",\"leviathanCoast\"]}}"), both);
+            Check("twins: been to neither, so nothing is lost", settle("cliffPavilion", "{\"map\":{\"visited\":[\"azureFoothills\"]}}"), both);
+            Check("twins: a save with no map", settle("cliffPavilion", "{}"), both);
+            Check("twins: walked in, by what only that land has", settle("town:ferry,cliffPavilion", "{}"), "leviathanCoast:town:ferry,leviathanCoast:cliffPavilion");
+            Check("twins: walked in, by its town", settle("cliffPavilion,leviathanCoast:arrival", "{}"), "leviathanCoast:cliffPavilion,leviathanCoast:arrival");
+            Check("twins: walked in, by where they stand", settle("cliffPavilion", "{\"map\":{\"visited\":[\"kunlun\"]},\"steam\":{\"place\":{\"regionId\":\"leviathanCoast\"}}}"), both);
+            Check("twins: the first land's names, a land's own and unknown ones stand", settle("arrival,teahouse:door,town:reed,kunlun:mine,kunlun:arrival,somewhereNew", "{}"), "arrival,teahouse:door,town:reed,kunlun:mine,kunlun:arrival,somewhereNew");
+            Check("twins: a find is told by its land", Found.Name("kunlun", "cliffPavilion") + " " + Found.Name("kunlun", "kunlun:mine") + " " + Found.Name("kunlun", "arrival") + " " + Found.Name("azureFoothills", "arrival"), "kunlun:cliffPavilion kunlun:mine kunlun:arrival arrival");
+            // Saved, opened again after the journey to the other land, and settled again: the twin stays unfound.
+            var pair = open("twins", "{\"stamp\":\"" + JsonValue.Parse(Row(shared, version))["stamp"].AsString() + "\",\"slot\":0,\"data\":{\"version\":" + version + ",\"map\":{\"visited\":[\"kunlun\"]},\"steam\":{\"found\":[\"cliffPavilion\",\"haltDust\"]}}}");
+            var first = Found.Settle(pair.FoundInSave(), world, pair.Data); first.Add(Found.Name("emberWastes", "ashShrine"));
+            Check("twins: opened", string.Join(",", first), "kunlun:cliffPavilion,kunlun:haltDust,emberWastes:ashShrine");
+            pair.LeaveAt(At("one", 1), first); pair.Flush();
+            var reopened = open("twins", null); reopened.Data["map"]["visited"].Items.Add(JsonValue.Of("leviathanCoast"));
+            Check("twins: saved, opened again and still right", reopened.State + " " + string.Join(",", Found.Settle(reopened.FoundInSave(), world, reopened.Data)), "Synced kunlun:cliffPavilion,kunlun:haltDust,emberWastes:ashShrine");
+
             // Cut short in the middle: the copy before it opens, the damaged one is put aside, and saving goes on.
             var whole = File.ReadAllText(file("round"));
             File.WriteAllText(file("round"), whole.Substring(0, whole.Length / 2));

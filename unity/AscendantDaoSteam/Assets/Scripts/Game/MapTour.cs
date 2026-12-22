@@ -3,7 +3,8 @@
 //   AscendantDao.exe -savecheck map -account <dir> -out <dir> [-shots]
 //
 // The save must be home in the Foothills with stones to spend (unity/out/handover/map/map-check.py makes one and reads what
-// this writes). savecheck-map.txt: PASS or FAIL for each thing.
+// this writes). savecheck-map.txt: PASS or FAIL for each thing. With -twins or -twins-again it looks only at the places whose
+// ids two lands share (map-check.py -twins runs both): an old save's finds, a new find on foot, and all of it opened again.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -54,6 +55,8 @@ namespace AscendantDao.Game
             yield return Until(() => k.Living && !k.rig.Holding, 120f);
             if (!k.Living) { Done(file, "FAIL the engine is not running: " + (k.Engine != null ? k.Engine.Failure : "none")); yield break; }
             yield return new WaitForSecondsRealtime(2f); k.Hud.CloseAll(); k.Engine.DismissAway(); yield return new WaitForSecondsRealtime(0.5f);
+            bool again = Array.IndexOf(Environment.GetCommandLineArgs(), "-twins-again") >= 0;
+            if (again || Array.IndexOf(Environment.GetCommandLineArgs(), "-twins") >= 0) { yield return Twins(again); k.Save(); yield return new WaitForSecondsRealtime(1f); k.Session.Flush(); Done(file, null); yield break; }
             Say(k.Engine.Maps, "this build's engine knows the map (applymapengine.py was run before it was packed)");
             yield return Shot("compass"); yield return Frames("closed");
 
@@ -79,6 +82,23 @@ namespace AscendantDao.Game
             Say(Vector3.Distance(at, to.at) < 12f && k.rig.walker.GetComponent<CharacterController>().isGrounded && !k.rig.walker.frozen, "stands " + N(Vector3.Distance(at, to.at)) + " m from where one arrives"); yield return Shot("there");
             var eye = Camera.main; Say(eye != null && eye.cullingMask != 0, "the world is drawn again"); Say(!map.Loaded && !k.Hud.MenuOpen && k.Found(to), "the map is put away and the town is found");
             k.Save(); yield return new WaitForSecondsRealtime(1f); k.Session.Flush(); Done(file, null);
+        }
+
+        void Twin(string region, string id, bool want)
+        {
+            var p = k.Spot(region, id); Say(p != null && k.Found(p) == want, region + "'s " + id + (p == null ? " is not in this build" : want ? " is found" : " is not found"));
+        }
+
+        /// <summary>The save says cliffPavilion and ridgePagoda with no land, a journey to Kunlun, and none to the lands that have a ridgePagoda.</summary>
+        IEnumerator Twins(bool again)
+        {
+            Twin("kunlun", "cliffPavilion", true); Twin("leviathanCoast", "cliffPavilion", false);
+            Twin("leviathanCoast", "ridgePagoda", true); Twin("mirageSands", "ridgePagoda", true);
+            Twin("soulValley", "gorgePavilion", again); Twin("southernWilds", "gorgePavilion", false);
+            if (again) yield break;
+            var p = k.Spot("soulValley", "gorgePavilion"); if (p == null) yield break;
+            k.rig.ReturnNear(p.at, p.facing); yield return null; yield return Until(() => !k.rig.Holding, 90f); yield return Until(() => k.Found(p), 15f);
+            Twin("soulValley", "gorgePavilion", true); Twin("southernWilds", "gorgePavilion", false); yield return Shot("twin");
         }
 
         void Done(string file, string fault)

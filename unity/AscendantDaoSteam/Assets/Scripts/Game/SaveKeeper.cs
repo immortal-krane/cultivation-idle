@@ -97,7 +97,7 @@ namespace AscendantDao.Game
             bool opened = Session.Open();
             found.Add(Arrival);
             if (!opened) { Told = Session.Note; return; }
-            foreach (var id in Session.FoundInSave()) found.Add(id);
+            foreach (var id in Crossplay.Found.Settle(Session.FoundInSave(), Array.ConvertAll(places, p => new KeyValuePair<string, string>(p.region, p.id)), Session.Data)) found.Add(id);
 
             bool woman = Session.Hero.Gender == "female" && female != null;
             if (woman) Woman();
@@ -214,8 +214,8 @@ namespace AscendantDao.Game
             else if (!rig.walker.Flying) air = null; // asked again at each flight: they may have broken through
         }
 
-        /// <summary>What a place is called among those found. Every region has an arrival; the rest have ids of their own.</summary>
-        static string Known(NamedPlace p) { return p.id == Arrival && p.region != Sect ? p.region + ":" + Arrival : p.id; }
+        /// <summary>What a place is called among those found: by its land too, since two lands may use one id.</summary>
+        public static string Known(NamedPlace p) { return Crossplay.Found.Name(p.region, p.id); }
 
         static bool Reaches(NamedPlace p, Vector3 at)
         {

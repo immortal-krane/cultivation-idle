@@ -89,6 +89,7 @@ namespace AscendantDao.Game
             var land = Land.Of("azureFoothills"); var near = land != null && land.sites != null ? land.sites.Find("lowerTerraces") : null; var far = near != null ? land.sites.Find("moonshadowRidge") : null; var lair = near != null ? land.sites.Find("moonshadowRidgeKing") : null;
             if (near == null || far == null || lair == null) { Done(file, "FAIL the Foothills' hunting grounds are not in this build"); yield break; }
             Say(h.Herd == null, "no animals away from a ground");
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-perch") >= 0) { yield return Perch(file, land, near); yield break; }
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-den") >= 0) { yield return Den(file, land, gate.at, gate.facing); yield break; }
 
             // The near ground: what lives there, from a fair way off and close to.
@@ -178,6 +179,29 @@ namespace AscendantDao.Game
         // again; the cave behind it lets nobody in while it is on them, and does once it lies dead; a ground high above or
         // far below is a long way round, and sleeps.
 
+        // ------------------------------------------------------------ the warning before a blow: watched through every fight of the den, adding none
+        int winds, unshown, backward, wrongReach, wrongTime, unlike; float shortest = 99f, longest;
+
+        /// <summary>Whether each blow of this one was told by its ring: there from the first frame, filling without a step back, as wide as the blow lands, full when it falls, and the wind-up no longer or shorter than the engine's.</summary>
+        IEnumerator WatchRings(Quarry q)
+        {
+            var rings = BlowRings.Here; if (rings == null) yield break; var was = h.Herd.Blow; float full = 0f; bool known = false;
+            h.Herd.Blow = (b, near) => { if (b == q && known) { bool inside = q.Edge(w.transform.position) <= h.Herd.Lands; if (inside != near) unlike++; } was(b, near); };
+            while (q.Alive && h.Herd != null)
+            {
+                if (q.mode != Quarry.Mode.Wind) { yield return null; continue; }
+                winds++; known = true; float began = Time.time, last = 0f, part, reach; bool paged = false, shown = false; yield return new WaitForEndOfFrame();
+                while (q.Alive && q.mode == Quarry.Mode.Wind && h.Herd != null)
+                {
+                    paged |= k.Hud.MenuOpen; bool up = rings.Showing(q, out part, out reach); shown |= up;
+                    if (up) { if (part < last - 0.02f && !paged) backward++; last = part; if (Mathf.Abs(reach - h.Herd.Lands) > 0.01f) wrongReach++; }
+                    yield return new WaitForEndOfFrame();
+                }
+                if (!shown) unshown++; full = Time.time - began; if (paged || q.mode != Quarry.Mode.Recover || h.Herd == null || last < 0.5f) continue; // cut short: no length to hold it to
+                shortest = Mathf.Min(shortest, full); longest = Mathf.Max(longest, full); if (Mathf.Abs(full - h.Herd.rules.windup) > 0.12f) wrongTime++;
+            }
+        }
+
         int blows;
 
         /// <summary>How far one could go that way on their feet: nothing standing in it, the ground neither rising nor falling away, no deep water.</summary>
@@ -229,7 +253,7 @@ namespace AscendantDao.Game
             while (terror == null && now() < till) { if (h.Herd != null) terror = h.Herd.all.Find(q => q.breed.king); yield return null; }
             Say(h.Herd != null, "on their feet " + Flat(w.transform.position - den.stand).magnitude.ToString("0") + " m from the lair, it wakes");
             if (terror == null) { Done(file, "FAIL no terror came to the lair in 45 s" + (h.Refused.Length > 0 ? ": " + h.Refused : "")); yield break; }
-            var was = h.Herd.Blow; h.Herd.Blow = (q, near) => { blows++; was(q, near); };
+            var was = h.Herd.Blow; h.Herd.Blow = (q, near) => { blows++; was(q, near); }; StartCoroutine(WatchRings(terror));
             {
                 bool home = terror.mode == Quarry.Mode.Home; float first = Flat(terror.At - den.stand).magnitude, you = Flat(terror.At - w.transform.position).magnitude, jump = 0f, walked = 0f, next = 0f, t0 = now(); var last = terror.At; int n = 0;
                 while (terror.Alive && terror.mode == Quarry.Mode.Home && now() - t0 < 70f)
@@ -288,6 +312,10 @@ namespace AscendantDao.Game
                 else said.Add("LOOK the terror was not brought down (" + (down ? "they were below" : h.DrivenOff > off0 ? "they were driven off" : "it stands at " + terror.part.ToString("0.00")) + "): the mouth was not tried without it");
             }
 
+            // Every blow of all that was told by a ring.
+            if (BlowRings.Here == null) Say(false, "blows are told by a ring on the ground"); else if (winds == 0) said.Add("LOOK the terror never drew back for a blow: the rings were not seen");
+            else Say(unshown + backward + wrongReach + wrongTime + unlike == 0, winds + " blows drawn back for, each told by a ring that fills to the blow's own reach" + (longest > 0f ? ", in " + shortest.ToString("0.00") + " to " + longest.ToString("0.00") + " s" : "") + " (not shown " + unshown + ", filled backwards " + backward + ", wrong reach " + wrongReach + ", wrong length " + wrongTime + ", blow and ring disagreed " + unlike + ")");
+
             // Height is distance: a place near on the map but far above or below the lair wakes nothing.
             foreach (var off in new[] { -fwd, fwd, Quaternion.Euler(0, 90f, 0) * fwd, Quaternion.Euler(0, -90f, 0) * fwd })
             { yield return Put(den.stand + off * 30f, Yaw(-off)); float d = Flat(w.transform.position - den.stand).magnitude; if (d > 12f && d < 45f) break; }
@@ -320,6 +348,68 @@ namespace AscendantDao.Game
                 else said.Add("LOOK no level ground 100 m and more from the lair to set beside it");
             }
             yield return Put(gateAt, gateFacing); k.Save(); yield return new WaitForSeconds(1f); k.Session.Flush(); Done(file, null);
+        }
+
+        // ------------------------------------------------------------ somewhere a beast cannot get to
+        //
+        //   python hunts-check.py -den -perch [-shots]     the same save as -den: a hunter of the Lower Terraces first, then the terror
+        //
+        // Walked round, or with a wall between them that it can go round, it does not give up. On a block it cannot climb it
+        // gives up after three seconds, is whole again, keeps off, and takes no lasting harm from there; and once they are
+        // down on its own ground it hunts them as before.
+
+        IEnumerator Perch(string file, Land land, Sites.Site near)
+        {
+            yield return Put(near.stand, near.yaw); System.Func<Quarry> hunter = () => h.Herd == null ? null : h.Herd.all.Where(q => q.Alive && !q.breed.shy && !q.breed.king).OrderBy(q => Flat(q.At - w.transform.position).sqrMagnitude).FirstOrDefault();
+            yield return Until(() => hunter() != null, 60f); var one = hunter(); if (one == null) said.Add("LOOK no hunter came to the Lower Terraces in a minute"); else yield return Perched(one);
+            var den = land.sites.Find("terror_azureFoothills"); if (den == null) { Done(file, "FAIL the terror's lair has its place"); yield break; }
+            yield return Put(den.stand - Quaternion.Euler(0, den.yaw, 0) * Vector3.forward * 14f, den.yaw); System.Func<Quarry> terror = () => h.Herd == null ? null : h.Herd.all.Find(q => q.breed.king && q.mode != Quarry.Mode.Home);
+            yield return Until(() => terror() != null, 90f); one = terror(); if (one == null) said.Add("LOOK no terror stood at its lair in a minute and a half" + (h.Refused.Length > 0 ? ": " + h.Refused : "")); else yield return Perched(one);
+            Done(file, null);
+        }
+
+        /// <summary>The height of the ground itself there, whatever stands on it.</summary>
+        static float Earth(Vector3 p) { float y = p.y; foreach (var g in Physics.RaycastAll(p + Vector3.up * 30f, Vector3.down, 60f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) if (g.collider is TerrainCollider) y = g.point.y; return y; }
+
+        static GameObject Block(string name, Vector3 middle, float yaw, Vector3 size)
+        {
+            var go = new GameObject(name); go.transform.SetPositionAndRotation(middle, Quaternion.Euler(0, yaw, 0)); go.AddComponent<BoxCollider>().size = size; return go;
+        }
+
+        IEnumerator Perched(Quarry q)
+        {
+            string who = q.breed.name; int off = h.DrivenOff; System.Func<float> now = () => Time.time; System.Func<bool> lost = () => h.DrivenOff > off || !q.Alive || h.Herd == null;
+            float arm = q.beast.half + Mathf.Max(0f, q.beast.deep * 0.5f - q.beast.half); // from its middle to its nose
+            yield return Up(q, 5f, 20f); yield return Until(() => q.Fights || lost(), 8f); if (!q.Fights) { said.Add("LOOK " + who + " did not come for them (" + q.mode + "): nothing tried with it"); yield break; }
+
+            // Round it, out of its blow's reach.
+            bool gave = false; float most = 0f, end = now() + 7f;
+            while (now() < end && !lost()) { var d = Flat(w.transform.position - q.At).normalized; w.steerTo = q.At + Quaternion.Euler(0, 40f, 0) * d * (arm + 4f); w.steerRun = true; gave |= q.mode == Quarry.Mode.Home; most = Mathf.Max(most, q.Baffled); yield return null; }
+            w.steerTo = null; w.steerRun = false;
+            if (h.DrivenOff > off) { said.Add("LOOK " + who + " drove them off as they went round it: the rest was not tried"); yield break; }
+            Say(!gave, who + " does not give up on somebody who walks round it for 7 s (at the most " + most.ToString("0.0") + " s without a way)");
+
+            // A wall between, which it can go round.
+            yield return Until(() => q.mode == Quarry.Mode.Chase || lost(), 6f); var to = Flat(w.transform.position - q.At).normalized; var from = q.At; var stand = from + to * (arm + 9f); stand.y = Earth(stand);
+            w.Teleport(stand + Vector3.up * 0.3f, Yaw(-to)); var mid = from + to * (arm + 4f); mid.y = Earth(mid); var wall = Block("A wall between", mid, Yaw(to), new Vector3(5f, 5f, 0.5f));
+            float t0 = now(); yield return Until(() => q.mode == Quarry.Mode.Wind || q.mode == Quarry.Mode.Home || lost(), 15f); bool came = q.mode == Quarry.Mode.Wind; yield return Shot("wall-" + q.breed.id); Destroy(wall);
+            if (h.DrivenOff > off) { said.Add("LOOK " + who + " drove them off at the wall: the rest was not tried"); yield break; }
+            if (came) Say(true, who + " goes round a wall 5 m wide to them, in " + (now() - t0).ToString("0.0") + " s"); else said.Add((q.mode == Quarry.Mode.Home ? "FAIL " : "LOOK ") + who + " did not get round a wall 5 m wide in " + (now() - t0).ToString("0.0") + " s: " + q.mode);
+
+            // Up on a block it cannot climb, with the ground all round it.
+            yield return Until(() => q.mode == Quarry.Mode.Chase || lost(), 6f); to = Flat(w.transform.position - q.At).normalized; const float Wide = 8f; var middle = q.At + to * (arm + 1f + Wide * 0.5f); float high = -9999f, low = 9999f;
+            for (int i = 0; i < 9; i++) { float y = Earth(middle + Quaternion.Euler(0, Yaw(to), 0) * new Vector3((i % 3 - 1) * Wide * 0.5f, 0, (i / 3 - 1) * Wide * 0.5f)); high = Mathf.Max(high, y); low = Mathf.Min(low, y); }
+            if (high - low > 3f) { said.Add("LOOK the ground by " + who + " is too steep to set a block on: the perch was not tried"); yield break; }
+            middle.y = (high + 1.6f + low - 1f) * 0.5f; var block = Block("A perch", middle, Yaw(to), new Vector3(Wide, high + 1.6f - (low - 1f), Wide)); Physics.SyncTransforms();
+            w.Teleport(new Vector3(middle.x, high + 1.7f, middle.z), Yaw(-to)); t0 = now(); yield return Until(() => q.mode == Quarry.Mode.Home || lost(), 15f); float took = now() - t0; var did = q.mode; bool lets = q.LetsBe; yield return Shot("perch-" + q.breed.id); // read before the picture: a terror by its own lair is home, and roams, within it
+            Say(did == Quarry.Mode.Home && lets && took >= 2.9f && took < 9f, who + ", with them on a block it cannot climb, " + (did == Quarry.Mode.Home ? "gives up after " + took.ToString("0.0") + " s" : "is still at it after " + took.ToString("0.0") + " s (" + did + ")"));
+            Say(q.part >= 1f, "and is whole again: " + q.part.ToString("0.00"));
+            bool back = false; end = now() + 6f; while (now() < end && !lost()) { back |= q.Fights; yield return null; } Say(!back, "it lets them be while they stay up there");
+            q.part = 0.4f; h.Herd.Wounded(q, 0f); Say(q.part >= 1f && !q.Fights, "and a wound from up there does not last: " + q.part.ToString("0.00") + " left of it, " + q.mode);
+
+            // Down again: everything is as it was.
+            Destroy(block); yield return null; var foot = middle - to * (Wide * 0.5f + 1f); foot.y = Earth(foot); w.Teleport(foot + Vector3.up * 0.3f, Yaw(-to)); yield return new WaitForSeconds(1f); yield return Up(q, 4f, 20f); yield return Until(() => q.Fights || lost(), 10f);
+            Say(q.Fights || h.DrivenOff > off, "down on its own ground, it hunts them again (" + q.mode + ")");
         }
 
         IEnumerator Frames(string where)

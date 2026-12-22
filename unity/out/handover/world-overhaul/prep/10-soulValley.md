@@ -102,6 +102,9 @@ Good, leave alone: violet ground, stone needles, the Circle, the great bridge, t
 ## House set: made, 2026-12-21
 Whole: 41 models in `art/blender/out/homes-soulValley/`, looked at from front and back (`sheet-front.jpg`, `sheet-back.jpg`). **Not installed, not seen in Unity.** Ash plaster, black timber, violet slate, pale lanterns, yellow charms. Roof edges and shutters are dark. The plan's old `colours` list stays; none of its colours is one the set names, so I expect no double tint (unproven).
 
+## A room for the Nine Star hall: made, 2026-12-22
+In the plan, place `nsHall`: add `"use": "starHall"` after its `"model"`. The kit must hold the new rooms first: today's shared kit rebuilt since 2026-12-22 (`grep -c "starHall" art/models/steam/kit/kit.json` is not 0). Without it the hall opens on its old room and the report says `insides: no room for`. This land rebuilds that kit itself. Picture: fourth row of `structures/halls-new.jpg`.
+
 ## Other recorded faults
 - An old man crouches into a water vat (-2365 E, 806 N) and a guard into a woodpile (-1570 E, 1160 N). Both are in villages whose houses change; check again.
 - Lifters brush barrels in Lantern Rest; session 15's wider gap should cure it.

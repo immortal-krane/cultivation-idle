@@ -1,0 +1,151 @@
+# Play the first five lands: a guide for the owner
+
+**Wait until you are told the new pack is ready.** The automatic checks use this same game, and two copies at once spoil them. This guide was written on 2026-12-22 from the code and the check records. Nobody has walked these routes by hand or heard these sounds.
+
+Skip what you like. "Too quiet" or "feels slow" is a full answer.
+
+## 1. Start it safely
+
+**Your "xiao feng" save is not touched.** The game reads and writes its save only in the folder named after `-account` (`SaveKeeper.cs`, `Open`). Only when no folder is named does it use its normal one. The commands below always name `unity\out\playtest`, which holds made-up people. I found no sign-in and nothing that goes online in its code. Do not start it by double-clicking: that opens the normal folder.
+
+Paste this once into a PowerShell window, and keep that window open. It starts nothing yet.
+
+```powershell
+function Play-Steam([ValidateSet('traveller','beginner','fighter')][string]$Who = 'traveller', [string[]]$More = @()) {
+    $repo = "$env:USERPROFILE\Project\cultivation-idle"; $save = "$repo\unity\out\playtest\$Who"
+    if (Get-Process AscendantDao -ErrorAction SilentlyContinue) { Write-Warning 'The game is already running, perhaps for a check. Not started.'; return }
+    if ($Who -ne 'traveller' -and -not (Test-Path "$save\acc\slot0.json")) {
+        $den = @(); if ($Who -eq 'fighter') { $den = @('-den') }
+        python "$repo\unity\out\handover\hunts\hunts-check.py" @den --save $save
+        if (-not (Test-Path "$save\acc\slot0.json")) { Write-Warning 'The made-up save could not be made. Not started.'; return }
+    }
+    New-Item -ItemType Directory -Force "$save\acc" | Out-Null
+    $start = @('-account', "$save\acc", '-testcultivator', '-logFile', "$save\log.txt", '-screen-width', '1600', '-screen-height', '900', '-screen-fullscreen', '0') + $More
+    Start-Process "$repo\unity\Builds\World\AscendantDao.exe" -ArgumentList $start
+}
+```
+
+Then start one of three people. Each carries on where you left them.
+
+| Command | Who | For |
+| --- | --- | --- |
+| `Play-Steam` | Lan Wuxie (test): strong, rich, every land open | the routes and the sounds |
+| `Play-Steam beginner` | "Check", very young | a fair fight with a wolf |
+| `Play-Steam fighter` | "Check", stronger | Greymane |
+
+The top left should show that name. To stop: Esc, then quit. Volume, keys and other settings are shared with your normal game.
+
+## 2. Controls
+
+| Do | Keyboard, mouse | Controller |
+| --- | --- | --- |
+| Walk, run, look, zoom | WASD, hold Shift, mouse, wheel | left stick, press it, right stick, RB / LB |
+| Use, talk, go in, ride | E | A |
+| Sword out or away | Q | Y |
+| Strike, heavy blow | left mouse, right mouse | RT, LT |
+| Step aside in a fight | Space | X |
+| The four arts | 1 2 3 4 | D-pad left, down, right, press right stick |
+| Map, cultivation, settings | M, Tab, F10 | View, Menu, D-pad up |
+| Back | Esc | B |
+| **Fly, for testing only** | F up, F again to land; Space higher, C lower, Shift fast | none |
+| **Make time run, for testing only** | hold T: one second is about one hour | none |
+
+**Getting about.** Open the map (M), click a land or its town, press Enter: you are there at once. For a village or landmark, click it and press F to put it on the compass, close the map, then fly. Fast flight covers 1 km in about half a minute. Once found on foot, a place can be reached from the map. You cannot fly out of a fight, and nothing is found while you fly.
+
+## 3. Five routes, about 10 minutes each
+
+Directions start where the map sets you down in the land's main town. The compass is top right. In lands 2 to 5 you are far stronger than what you fight, so stand still first and let it strike you.
+
+**In every land, judge first:** do walking and running feel right, does the camera behave, do footsteps, water and towns sound right, do people move like people? **Always wrong:** getting stuck, falling through, floating things, people walking through walls, a hard line where two lands meet, a stutter you notice.
+
+**Land 1, Azure Foothills**
+1. Walk Cloudrest City for two minutes: streets, a shop, an inn.
+2. Go 250 m east-south-east to the landing by the east gate and walk down to the water. A check got stuck here on an earlier pack.
+3. Put the sect on the compass, fly there, walk in through its gate and up.
+4. Do the fights in section 5, with the other two people.
+
+☐ good ☐ something wrong: ______________________________
+
+**Land 2, Willowmere**
+1. Walk the canal streets. Do the houses differ enough? Do the fenced yards look used, not like lawn?
+2. Go 240 m south to the landing by the south bridge: stone steps, short planks, boats, a fisherman at the end of the planks.
+3. Go 300 m north-east to the mill, for its sound and the wheel (question 1 in section 6).
+4. Walk the road back towards Azure and watch the ground change.
+
+☐ good ☐ something wrong: ______________________________
+
+**Land 3, Blackwind Marsh**
+1. Walk Reedmoor Landing. It should feel like a marsh town: dark boards, mud, reeds, people about.
+2. Fly to Rushlight or Cinnabar Ford. Look from the air, then walk. Wrong: green farm lawn.
+3. Walk a boardwalk to its end. Wrong: a rail or plank that stops you.
+4. Go 560 m east to the Toad Shallows and fight in shallow water.
+
+☐ good ☐ something wrong: ______________________________
+
+**Land 4, Red Dust Crossroads**
+1. Walk Red Dust City's market. Watch the porters and stall people: do they brush their own goods?
+2. Go 340 m west-south-west to the Debtors' Well, for its sound.
+3. Fly to Mapleford and walk it. It should be a dry river village with red maples. Wrong: green lawn or pink blossom.
+4. Go to the Toll Fort, 690 m east of the city start, and fight people instead of beasts.
+
+☐ good ☐ something wrong: ______________________________
+
+**Land 5, Ember Wastes**
+1. Walk Cinderforge City. Then go 190 m south-east to the Ash Colossus: does it feel huge from its foot?
+2. Fly 1.3 km east to the Glass Crater and walk its edge. Hold T until dark and look again.
+3. Fly to Slagfoot or Emberhook. The houses should be ash-grey, with a keeper at Slagfoot's shop.
+4. Fly 1.2 km south-south-west to the Salamander Vents and fight there.
+
+Already known here: one person in Cinderforge walks into a house, a maple hides one leg of the arch on the rainy road, and one green pine stands in Emberhook.
+
+☐ good ☐ something wrong: ______________________________
+
+## 4. The new sounds
+
+The record says eight but names only seven. The eighth here is the growl before a blow, which is also new and unheard. Turn effects up in settings (F10). Hidden places may give no "found" message to this test person: that is not a fault.
+
+**Both bells: start in snow, just before noon.** The clock then stands still until you hold T.
+
+```powershell
+Play-Steam traveller -More '-hour','11.5','-weather','violent:snow'
+```
+
+**The night sounds: start at nine in the evening.**
+
+```powershell
+Play-Steam traveller -More '-hour','21'
+```
+
+| Sound | Where, and when | Keep | Change | Drop | Remark |
+| --- | --- | --- | --- | --- | --- |
+| 1. Bell under the ice | Frostpeak, 200 m south-east. Needs wind, which the snow start gives. First ring about a minute after you arrive, then every 4 to 7 minutes. The snow should stop while it rings | ☐ | ☐ | ☐ | |
+| 2. Monastery bell | Frostpeak, 170 m north-north-east. At 6, 12 and 18 o'clock, three slow strokes. With the snow start, hold T for one second | ☐ | ☐ | ☐ | |
+| 3. Mill grinding | Willowmere, 300 m north-east. Any hour, within 70 m | ☐ | ☐ | ☐ | |
+| 4. Falling coin | Red Dust, the Debtors' Well, 340 m west-south-west. Any hour. Stand at the well for half a minute | ☐ | ☐ | ☐ | |
+| 5. The island's breath | Thousand Isles, 1.3 km south-south-east, a small round island. Any hour. Hover or stand within 100 m; one breath takes 14 seconds | ☐ | ☐ | ☐ | |
+| 6. The well's draught | Cloudpiercer, 530 m east-north-east, a white stone ring. Any hour, within 30 m; best at night, when it glows | ☐ | ☐ | ☐ | |
+| 7. The fen chime | Ghostlight Fens, 1.5 km west, the bridge that ends in the water. After dark only. Stand at its end for up to 40 seconds | ☐ | ☐ | ☐ | |
+| 8. The growl before a blow | Any beast that attacks you (section 5) | ☐ | ☐ | ☐ | |
+
+Sounds 1, 2, 5, 6 and 7 are in lands not yet reworked. Judge only the sound there.
+
+## 5. The new fight behaviour, in Azure
+
+**The ring and the growl** (`Play-Steam beginner`). Go 870 m south-south-west to the Lower Terraces, land, and let a grey wolf come. As it draws back, a faint ring should show how far the blow reaches, with a growl. Outside the ring it should miss. Try it by day and by night. The rabbits there run away and show nothing.
+☐ ring clear enough ☐ too faint ☐ too strong ☐ time enough to step aside. Remark: ____________________
+
+**A beast that cannot reach you** (same person and place). Before a fight starts, fly onto a big rock or roof beside the wolves. When one comes for you, stay up there. After about 3 seconds it should give up and go home healed, and the screen says so. Climb down and it should hunt you again. A check passed this for the wolf, but failed it once for Greymane. Wrong: it gives up while you stand on open ground.
+☐ feels fair ☐ gives up too soon ☐ too late. Remark: ____________________
+
+**Greymane's walk home** (`Play-Steam fighter`). Fly 1 km north-east; his den is just east of the sect's gate. Land about 40 m from it. Let him chase you, then run away until he turns back, and follow at a distance. He should walk all the way to his den. **He got stuck in several earlier checks, and no passing check of a mend was on record when this was written.** If he stops short, note where. Then fight him: is it hard but fair?
+☐ got home ☐ got stuck at: ____________________ Fight: ____________________
+
+## 6. Questions still open for you
+
+1. **The mill's wheel** is on the side you come from, away from the lane. Leave it? Recommended: yes. ☐ yes ☐ no
+2. **Willowmere moved a little** when it was rebuilt: 2 seats, a hunting ground by 40 m, about 8 gathering spots, 1 meeting. Fine? Recommended: yes. ☐ yes ☐ no
+3. **More house styles for Willowmere's town?** Nine were added after this was asked. Suggested: only if the streets still look alike to you. ☐ enough ☐ more
+4. **Should the player be able to strike the Bell of Frostpeak?** It would pay nothing. The record gives no recommendation. Suggested: no, it already rings by itself. ☐ yes ☐ no
+5. **New people, creatures and animations:** will you make them, or should Meshy, and for how many credits? Recommended: later; no story approved for building first needs them. ☐ later ☐ now: ____________________
+
+**The one thing I most want changed:** ________________________________________

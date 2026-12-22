@@ -3,6 +3,8 @@
 // It adds no rule and no story. Every word is the website's (data/explore.ts, hiddenPlaces.ts, terrors.ts, wanderers.ts,
 // companions.ts, sectElders.ts and world3d/talk.ts), and every find, meeting and gift is the website's own button, with its
 // own limits: once a life, once a day, only in the land the save counts them in. The client says only what stands near.
+// One limit is wider here: a landmark or a hidden place walked to over a border is found too (owner, 2026-12-21), and the
+// land the save counts them in stays as it was. Secrets, which pay, and everything else still ask for the journey.
 //
 // What is near is told by a kind and an id: "landmark", "hidden", "secret" and "lair" by the website's ids, "cast" and
 // "elder" by the person's, "traveller" by the land's, and "towns" for somebody of the crowd: "<land>|<what they are>|<number>".
@@ -24,12 +26,12 @@ import type { Game } from '../engine/game';
 import { amount } from '../engine/numText';
 import type { GameState, OpportunityInstance } from '../engine/state';
 import { affinity, courtCheck, giftableQty, giftCheck, giftTaste, isKnown, timeCheck } from '../engine/systems/companions';
-import { hasFoundLandmark, hasFoundSecret } from '../engine/systems/explore';
+import { hasFoundLandmark, hasFoundSecret, reachLandmark } from '../engine/systems/explore';
 import { currentRegionId, isTravelling, regionName } from '../engine/systems/map';
 import { natalSpares } from '../engine/systems/natal';
 import { canAfford, choiceCost, describeCheck, fillText } from '../engine/systems/opportunities';
 import { rivalGone } from '../engine/systems/rivals';
-import { hiddenPlaceShown, wandererToday, wandererWaiting } from '../engine/systems/roads';
+import { hiddenPlaceShown, reachHiddenPlace, wandererToday, wandererWaiting } from '../engine/systems/roads';
 import { isUnlocked } from '../engine/systems/tutorial';
 import { terrorBlocker, terrorHabitLine, terrorOf, type TerrorStage } from '../engine/systems/wilds';
 import { SEARCH_VERB } from '../world3d/finds';
@@ -70,13 +72,36 @@ const saltOf = (id: string): number => [...id].reduce((a, c) => a + c.charCodeAt
 const quoted = (t: string): string => (t ? `“${t}”` : '');
 const insight = (dao: string): string => `Standing here, your understanding of the ${DAOS[dao as keyof typeof DAOS]?.name ?? 'Dao'} deepens.`;
 
+/** Why a place in this land cannot be found by walking up to it, or empty: they are on the road, or their realm does not open the land. */
+function shut(s: GameState, land: string): string {
+  if (isTravelling(s)) return 'You are on the road.';
+  const wants = REGION_MAP_BY_ID[land]?.realmReq ?? 0;
+  if (currentRegionId(s) !== land && s.player.realm < wants) return `The road there would kill you. It wants ${realmTitle(wants)}.`;
+  return '';
+}
+
 /** Why nothing here counts for them now, or empty. The same words as the hunting grounds' (hunts.ts). */
 function refused(s: GameState, land: string): string {
-  if (isTravelling(s)) return 'You are on the road.';
-  if (currentRegionId(s) === land) return '';
-  const wants = REGION_MAP_BY_ID[land]?.realmReq ?? 0;
-  if (s.player.realm < wants) return `The road there would kill you. It wants ${realmTitle(wants)}.`;
-  return `You have not made the journey to ${regionName(land)}. Go by road or by array.`;
+  if (shut(s, land) || currentRegionId(s) === land) return shut(s, land);
+  return `You have not made the journey to ${regionName(land)}. Open the map and go there by road or by array.`;
+}
+
+/**
+ * Find a place where they stand on their own feet, whatever land the save counts them in. The website's own rule does the
+ * finding, once a life and for what it always gives; it asks only which land they are in, so for that moment they are in this
+ * one. The land is put back before anything else can look, and the numbers that depend on it are worked out again.
+ */
+function findOnFoot(g: Game, land: string, find: () => boolean): boolean {
+  const s = g.state;
+  if (shut(s, land)) return false;
+  const counts = s.map.regionId;
+  s.map.regionId = land;
+  try {
+    return find();
+  } finally {
+    s.map.regionId = counts;
+    g.invalidate();
+  }
 }
 
 // ---- Who is in a land
@@ -144,14 +169,14 @@ export function folkNear(g: Game, kind: string, id: string): Near {
     const def = landmarkOf(id);
     if (!def) return nothing;
     const done = hasFoundLandmark(s, id);
-    return { line: def.name, under: done ? '' : refused(s, def.regionId), key: done, done };
+    return { line: def.name, under: done ? '' : shut(s, def.regionId), key: done, done };
   }
   if (kind === 'hidden') {
     // One no map has marked is not told of at all: on the website it is not even there to see.
     const def = HIDDEN_PLACE_BY_ID[id];
     const done = s.roads.found.includes(id);
     if (!def || !(done || hiddenPlaceShown(s, id))) return nothing;
-    return { line: def.name, under: done ? '' : refused(s, def.regionId), key: done, done };
+    return { line: def.name, under: done ? '' : shut(s, def.regionId), key: done, done };
   }
   if (kind === 'secret') {
     const def = SECRET_BY_ID[id];
@@ -193,11 +218,11 @@ export function homeOf(id: string): string {
 
 /**
  * Come right up to a landmark or a hidden place: on the website walking onto it is what finds it. What to show the first time,
- * or null when nothing came of it (already found, not marked, or not counted here).
+ * or null when nothing came of it (already found, not marked, on the road, or in a land their realm does not open).
  */
 export function folkReach(g: Game, kind: string, id: string): Came | null {
-  if (kind === 'landmark' && landmarkOf(id) && g.reachLandmark(id)) return came({ toast: placeWords('Landmark found', landmarkOf(id)) });
-  if (kind === 'hidden' && HIDDEN_PLACE_BY_ID[id] && g.reachHiddenPlace(id)) return came({ toast: placeWords('Hidden place found', HIDDEN_PLACE_BY_ID[id]) });
+  if (kind === 'landmark' && landmarkOf(id) && findOnFoot(g, landmarkOf(id).regionId, () => reachLandmark(g, id))) return came({ toast: placeWords('Landmark found', landmarkOf(id)) });
+  if (kind === 'hidden' && HIDDEN_PLACE_BY_ID[id] && findOnFoot(g, HIDDEN_PLACE_BY_ID[id].regionId, () => reachHiddenPlace(g, id))) return came({ toast: placeWords('Hidden place found', HIDDEN_PLACE_BY_ID[id]) });
   return null;
 }
 const placeWords = (head: string, d: { name: string; lore: string; dao: string }): string => `${head}: <b>${d.name}</b>\n${d.lore}\n${insight(d.dao)}`;

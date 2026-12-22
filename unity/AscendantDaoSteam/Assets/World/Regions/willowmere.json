@@ -38,7 +38,7 @@
   "layout": {
     "kitDistrict": { "from": [-2010, -1400], "to": [-1670, -1050], "buildings": "everywhere", "why": "the island: strung lanterns, stalls and goods" },
     "towns": [
-      { "site": "willowmereTown", "count": 320, "streets": 0, "form": "canals", "style": "waterTown", "lanes": [
+      { "site": "willowmereTown", "count": 320, "streets": 0, "form": "canals", "style": "waterTown", "yardEarth": 0.6, "lanes": [
         { "name": "Bridge Street", "trade": "mixed", "width": 7, "points": [[-1846, -1066], [-1838, -1140], [-1840, -1200], [-1845, -1300], [-1846, -1392]] },
         { "name": "North Quay", "trade": "shop", "width": 4.5, "points": [[-1674, -1184], [-1760, -1184], [-1840, -1186], [-1930, -1183], [-2006, -1185]] },
         { "name": "South Quay", "trade": "mixed", "width": 4.5, "points": [[-1676, -1219], [-1760, -1217], [-1840, -1220], [-1930, -1216], [-2004, -1219]] },
@@ -60,6 +60,10 @@
   },
   "colours": { "5a4c41": "3d434b", "4a443d": "3d434b", "9c3027": "5d4a3a", "80271f": "4a3b2f", "e6dfcd": "f1ede2" },
   "bridges": "stone",
+  "border": {
+    "thick": 0.8, "reach": 140, "fade": 100, "stones": 0.12, "boulder": "mossyBoulder", "floor": ["bushGreen", "fern", "plant", "flowers", "flowersTall"],
+    "with": { "blackwindMarsh": { "floor": ["reedClump", "fern", "plant"] } }
+  },
   "woods": {
     "thin": 0.075,
     "mix": [{ "kind": "willow", "share": 3, "height": [7, 11] }, { "kind": "roundLeaf", "share": 2, "height": [7, 10.5] }, { "kind": "roundLeafTall", "share": 2, "height": [8, 12] }, { "kind": "plumBlossom", "share": 1.2, "height": [5, 7] }, { "kind": "twisted", "share": 1, "height": [7, 10] }],

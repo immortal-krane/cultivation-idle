@@ -4,6 +4,7 @@ import * as steam from './engine';
 import { HOME, homeOf, STAGE_WORDS, type Came, type Near } from './folk';
 import { LANDMARKS, SECRET_BY_ID, SECRETS } from '../data/explore';
 import { HIDDEN_PLACES } from '../data/hiddenPlaces';
+import { HUNTING_GROUNDS } from '../data/hunt';
 import { ITEMS } from '../data/items';
 import { REGION_MAP_BY_ID } from '../data/map';
 import { RIVALS } from '../data/rivals';
@@ -11,6 +12,7 @@ import { ELDERS } from '../data/sectElders';
 import { TERROR_BY_REGION } from '../data/terrors';
 import { WANDERERS } from '../data/wanderers';
 import { wandererToday } from '../engine/systems/roads';
+import { upgradeRaw } from '../engine/save';
 import { SAVE_VERSION, type GameState } from '../engine/state';
 import { CAST_LINES, TOWN_LINES } from '../world3d/talk';
 import { WANDERER_HOME } from '../world3d/people';
@@ -77,6 +79,79 @@ describe('the people, landmarks and secrets of the Steam world', () => {
     expect(state().walk.landmarks).toEqual(['patriarchPine']);
     expect(near('landmark', 'patriarchPine')).toMatchObject({ key: true, done: true });
     expect(speak('landmark', 'patriarchPine').page!.text).toEqual([def.lore]);
+  });
+
+  it('finds a landmark walked to over a border, for what it gives at home, and leaves the land the save counts them in as it was', () => {
+    const def = LANDMARKS.find((l) => l.id === 'frozenSage')!;
+    open((s) => void (s.player.realm = REGION_MAP_BY_ID[def.regionId].realmReq));
+    const before = state();
+    expect(before.map.regionId).not.toBe(def.regionId);
+    expect(near('landmark', def.id)).toMatchObject({ line: def.name, under: '', key: false, done: false });
+    expect(reach('landmark', def.id)!.toast).toContain(def.lore);
+    expect(steam.takeWantsSave()).toBe(true);
+    expect(reach('landmark', def.id)).toBeNull();
+    const after = state();
+    expect(after.map).toEqual(before.map);
+    expect(after.walk.landmarks).toEqual([def.id]);
+    expect(near('landmark', def.id)).toMatchObject({ key: true, done: true });
+
+    // The same find by the same cultivator (each birth rolls its own talents) had they made the journey: the same save, but for the land they are in.
+    steam.open(JSON.stringify({ ...before, map: { ...before.map, regionId: def.regionId } }));
+    while (steam.catchUp(1000) < 1);
+    expect(reach('landmark', def.id)!.toast).toContain(def.lore);
+    const went = state();
+    expect(after.walk).toEqual(went.walk);
+    expect(after.daos[def.dao]).toEqual(went.daos[def.dao]);
+    expect(after.stats.landmarksFound).toBe(went.stats.landmarksFound);
+  });
+
+  it('keeps such a find through the row the website reads, adding no key to the save', () => {
+    const def = LANDMARKS.find((l) => l.id === 'frozenSage')!;
+    open((s) => void (s.player.realm = REGION_MAP_BY_ID[def.regionId].realmReq));
+    const keys = Object.keys(state()).sort();
+    reach('landmark', def.id);
+    expect(Object.keys(state()).sort()).toEqual(keys);
+    const read = upgradeRaw(JSON.parse(steam.row('')), 'cloud');
+    expect(read.version).toBe(SAVE_VERSION);
+    expect(read.walk.landmarks).toEqual([def.id]);
+    expect(read.map.regionId).toBe(state().map.regionId);
+  });
+
+  it('counts only places over a border: a secret and a hunt there still ask for the journey, and nothing counts on the road', () => {
+    const def = LANDMARKS.find((l) => l.id === 'frozenSage')!;
+    const able = (s: GameState) => void (s.player.realm = REGION_MAP_BY_ID[def.regionId].realmReq);
+    open(able);
+    reach('landmark', def.id);
+    const secret = SECRETS.find((x) => x.regionId === def.regionId)!;
+    expect(near('secret', secret.id)).toMatchObject({ key: false, under: expect.stringContaining('You have not made the journey') });
+    expect(speak('secret', secret.id).toast).toBe('');
+    const hunt = HUNTING_GROUNDS.find((x) => x.regionId === def.regionId)!;
+    expect((JSON.parse(steam.ground(hunt.id)) as { refused: string }).refused).toContain('You have not made the journey');
+    open((s) => {
+      able(s);
+      s.map.travellingTo = 'willowmere';
+      s.map.arrivesOnDay = 1e9;
+    });
+    expect(near('landmark', def.id).under).toBe('You are on the road.');
+    expect(reach('landmark', def.id)).toBeNull();
+    expect(state().walk.landmarks).toEqual([]);
+  });
+
+  it('finds a hidden place over a border once a map has marked it, and not before', () => {
+    const p = HIDDEN_PLACES.find((x) => x.regionId !== 'azureFoothills')!;
+    const able = (s: GameState) => void (s.player.realm = REGION_MAP_BY_ID[p.regionId].realmReq);
+    open(able);
+    expect(near('hidden', p.id).line).toBe('');
+    expect(reach('hidden', p.id)).toBeNull();
+    open((s) => {
+      able(s);
+      s.roads.revealed.push(p.id);
+    });
+    const map = state().map;
+    expect(reach('hidden', p.id)!.toast).toContain(p.lore);
+    expect(reach('hidden', p.id)).toBeNull();
+    expect(state().roads.found).toEqual([p.id]);
+    expect(state().map).toEqual(map);
   });
 
   it('opens a secret once, for exactly what the website pays', () => {

@@ -90,6 +90,9 @@ Good, leave alone: the canopy, the gorge and falls, the tree houses, the idol it
 Whole: 41 models in `art/blender/out/homes-venomJungle/`, looked at from front and back (`sheet-front.jpg`, `sheet-back.jpg`). **Not installed, not seen in Unity.** Bamboo and mat walls on stilts, olive palm thatch, creepers. The plan's old `colours` stay; the set names neither colour.
 Watch: the houses stand on stilts, and the ground here steps. Look for floating or buried posts.
 
+## A room for the hall of Myriad Beast Mountain: made, 2026-12-22
+In the plan, place `mbHall`: add `"use": "beastHall"` after its `"model"`. The kit must hold the new rooms first: today's shared kit rebuilt since 2026-12-22 (`grep -c "beastHall" art/models/steam/kit/kit.json` is not 0). Without it the hall opens on its old room and the report says `insides: no room for`. Built after Frostpeak or Soul Valley it is there already. Picture: last row of `structures/halls-new.jpg`.
+
 ## Other recorded faults
 - **Seven people still have no way home** (report 12-18 22:17): six crouched at beds round 5070 E, -4960 N, one shut in at 4483 E, -6608 N. `village-check` says 0 for the villages, so trust the report's own `homes:` line. The new houses change both spots; if any are left, it is the people rule in the builder.
 - "A road to the Southern Wilds may be missing" (item 12): **not a fault.** The Southern Wilds' plan has no road to here either. The four crossings are the battlefield, the desert and the two ends of the war road.

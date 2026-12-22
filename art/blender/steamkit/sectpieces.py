@@ -217,5 +217,6 @@ def map_table(r, M, w=4.0, d=2.0):
     for i in range(14):
         x, y, s = r.rnd.uniform(-w / 2 + 0.5, w / 2 - 0.5), r.rnd.uniform(-d / 2 + 0.4, d / 2 - 0.4), r.rnd.uniform(0.6, 1.3)
         r.m.lathe([(0.16 * s, 0), (0.07 * s, 0.1 * s), (0, 0.17 * s)], mat(('flat5f7a3f', 'flat7b786f', 'flat6b7a4a')[i % 3]), n=7, M=shift(M, x, y, 0.772))
+    s = (w / 2 - 0.3) / 1.7  # the river keeps to its paper on a table of any length
     for k in range(6):
-        r.m.box((-w / 2 + 0.4 + k * 0.5, -0.06 + 0.08 * math.sin(k * 1.7), 0.772), (-w / 2 + 0.92 + k * 0.5, 0.02 + 0.08 * math.sin(k * 1.7), 0.778), mat('flat6f7f86'), M=M)
+        r.m.box((s * (-1.6 + k * 0.5), -0.06 + 0.08 * math.sin(k * 1.7), 0.772), (s * (-1.08 + k * 0.5), 0.02 + 0.08 * math.sin(k * 1.7), 0.778), mat('flat6f7f86'), M=M)

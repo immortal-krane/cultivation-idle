@@ -11,6 +11,7 @@ import landmarks as L
 import lodging
 import rooms as R  # it imports this file in turn: nothing of it is used until a room is built
 import sect
+import guestrooms
 from furniture import (Room, altar, bed, books, cabinet, chest, desk, display, lamp, lamp_stand, mat, pot, rack, rug, screen,
                        shift, stores, stove, table, tea_things, vat, wares)
 from sectpieces import (BLUE, GREEN, RED, SLATE, STRAW, banner, bench, cauldron, censer, chair, counter, cushion, dais, drawers,
@@ -458,13 +459,14 @@ def scriptures(h):
 
 
 PLANS = {f.__name__: f for f in (mission, refectory, lecture, treasury, council, study, infirmary, armoury, meditation, talismans, pills, quarters, throne, dorm, scriptures)}
+PLANS.update(guestrooms.PLANS)  # the halls of the sects beyond the Foothills
 
 #   the building (sect.MODELS has its size and shape), and what its rooms may be. The green side halls and tower are the
 #   grey ones under another roof, so they share their rooms (FoothillsRooms.cs, SameInside).
 OPEN = [
-    ('sectHall', ('mission', 'refectory', 'lecture', 'treasury')),
-    ('sectHallGreen', ('lecture', 'council')),
-    ('sectHallSide', ('study', 'infirmary', 'armoury', 'meditation', 'talismans', 'pills', 'quarters')),
+    ('sectHall', ('mission', 'refectory', 'lecture', 'treasury', 'pillHall', 'bellHall')),
+    ('sectHallGreen', ('lecture', 'council', 'beastHall')),
+    ('sectHallSide', ('study', 'infirmary', 'armoury', 'meditation', 'talismans', 'pills', 'quarters', 'herbHall', 'starHall')),
     ('sectHallSideGreen', ()),
     ('supremeHall', ('throne',)),
     ('summitHall', ('quarters', 'meditation')),
