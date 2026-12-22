@@ -1,0 +1,47 @@
+# leviathanCoast: for the land pass; street and road points are from leviathanCoast-road-ways.txt (2026-12-18), places from leviathanCoast-report.txt
+# name how east north up yaw pitch far [hour]
+# from the air, the same eyes as the 2026-12-18 pictures, for before and after
+town-air                   eye   9751 478 55 143 27 0 hour=10
+rib-air                    eye   10574 1065 24 334 16 0 hour=10
+dew-air                    eye   10233 1448 24 251 13 0 hour=10
+salt-air                   eye   10462 1565 24 232 14 0 hour=10
+stone-air                  eye   9507 487 24 251 23 0 hour=10
+gull-air                   eye   9764 -96 24 203 15 0 hour=10
+bones-air                  eye   10652 727 30 34 12 0 hour=10
+wide                       eye   9479 -470 130 26 11 0 hour=10
+# streets
+quay                       stand 9934 274 0 128 8 6 hour=10
+town-auction               stand 9853.2 290.9 0 29 8 6 hour=10
+town-net                   stand 9903.2 294 0 218 8 6 hour=10
+town-night                 stand 9853.2 290.9 0 29 8 6 hour=21
+rib-st1                    stand 10542.8 1098.1 0 146 8 6 hour=10
+rib-st2                    stand 10552.6 1170.3 0 138 8 6 hour=10
+dew-st1                    stand 10150.3 1419.5 0 72 8 6 hour=10
+salt-st1                   stand 10384.8 1507.8 0 80 8 6 hour=10
+salt-st2                   stand 10399.6 1482.1 0 98 8 6 hour=10
+stone-st1                  stand 9471.8 502.3 0 273 8 6 hour=10
+stone-st2                  stand 9448.5 486.4 0 297 8 6 hour=10
+gull-st1                   stand 9750.6 -172.5 0 211 8 6 hour=10
+gull-st2                   stand 9704.9 -139.7 0 213 8 6 hour=10
+# borders: each arch from outside its halt and from the border side
+b-cloud                    stand 9822 1477.5 0 320 8 6 hour=10
+b-cloud-back               stand 9780.6 1531.8 0 124 8 6 hour=10
+b-kunlun                   stand 9305.9 535.6 0 296 8 6 hour=10
+b-kunlun-back              stand 9235.5 566.3 0 110 8 6 hour=10
+b-south                    stand 8124.3 -399.3 0 278 8 6 hour=10
+b-south-back               stand 8050 -358.9 0 130 8 6 hour=10
+ferry-halt                 stand 9215.2 -666 0 255 8 6 hour=10
+country1                   stand 9950.6 869.6 0 9 8 6 hour=10
+country2                   stand 10181.2 1205 0 83 8 6 hour=10
+country3                   stand 8619.2 -701.5 0 83 8 6 hour=10
+# lone places
+slip                       stand 10615.8 1415.6 0 83 6 6 hour=10
+towerBeach                 stand 10590.6 735.2 0 252 6 6 hour=10
+pagoda                     stand 10393.5 888.5 0 72 6 6 hour=10
+seaPavilion                stand 10306.1 240.4 0 128 6 6 hour=10
+bones                      stand 10677.9 870.4 0 110 8 6 hour=10
+jaw                        stand 10785.5 795.8 0 264 6 6 hour=10
+seat-bones                 stand 10593.2 1023.4 0 141 6 6 hour=10
+drownedGate                stand 10790.8 730.4 0 123 6 6 hour=10
+bell                       stand 10768.5 1169.6 0 138 6 6 hour=10
+salt-trail                 stand 10588.8 1652.6 0 340 8 6 hour=10

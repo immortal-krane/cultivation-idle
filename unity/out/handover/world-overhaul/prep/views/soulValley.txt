@@ -1,0 +1,32 @@
+# soulValley: for the land pass; street and road points are from soulValley-road-ways.txt (2026-12-19), places from soulValley-report.txt
+# name how east north up yaw pitch far [hour]
+# streets
+lantern-st1                stand -2578.4 1965.2 0 97 8 6 hour=10
+lantern-st2                stand -2609.1 2000.8 0 27 8 6 hour=10
+lantern-night              stand -2578.4 1965.2 0 97 8 6 hour=21
+gorge-st1                  stand -1655.8 2169.2 0 59 8 6 hour=10
+gorge-st2                  stand -1652 2217.2 0 33 8 6 hour=10
+plum-st1                   stand -2377.4 795.2 0 337 8 6 hour=10
+plum-st2                   stand -2422.2 790.3 0 26 8 6 hour=10
+lamp-st1                   stand -1556.5 1156.5 0 307 8 6 hour=10
+lamp-st2                   stand -1572.5 1175.9 0 302 8 6 hour=10
+# borders: each arch from inside and from the border side
+b-azure                    stand -1373.8 1186.8 0 117 8 6 hour=10
+b-azure-back               stand -1290.2 1173.7 0 299 8 6 hour=10
+b-willow                   stand -2226 379.6 0 163 8 6 hour=10
+b-willow-back              stand -2203.4 274.8 0 332 8 6 hour=10
+b-frost                    stand -419.6 2263.8 0 77 8 6 hour=10
+b-frost-back               stand -291.3 2308.4 0 245 8 6 hour=10
+green-edge                 stand -2380.3 1166 0 139 8 6 hour=10
+green-edge2                stand -2285.9 814 0 291 8 6 hour=10
+country1                   stand -2008.8 1564.5 0 210 8 6 hour=10
+country2                   stand -1003.8 2227.7 0 73 8 6 hour=10
+# lone places
+circle                     stand -2737.2 2148.2 0 306 8 6 hour=10
+pool                       stand -2970.3 1805.8 0 212 6 6 hour=10
+stele                      stand -2533.1 2253.8 0 95 6 6 hour=10
+yamen                      stand -3137.4 2136.7 0 317 6 6 hour=10
+armoury                    stand -1090 2471.4 0 78 6 6 hour=10
+nineStar                   stand -2700.4 2300.3 0 339 6 6 hour=10
+circleWest                 stand -2853.5 2220.5 0 285 6 6 hour=10
+quietCairn                 stand -328.1 2501.8 0 247 6 6 hour=10

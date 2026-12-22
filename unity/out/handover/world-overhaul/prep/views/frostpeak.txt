@@ -1,0 +1,51 @@
+# frostpeak: for the land pass. Street, road and place points come from frostpeak-road-ways.txt and frostpeak-report.txt; the air views are the old set's eyes.
+# name how east north up yaw pitch far [hour]
+# from the air, for before and after
+town-air                 eye   3892 2891 55 110 27 0 hour=10
+wide                     eye   4604 2918 130 260 11 0 hour=10
+# streets
+arrive                   stand 4080.0 2800.0 0 180 8 6 hour=10
+town-st1                 stand 4075.0 2839.9 0 0 8 6 hour=10
+town-st2                 stand 4080.9 2870.6 0 2 8 6 hour=10
+pine-st1                 stand 1660.4 2410.3 0 69 8 6 hour=10
+pine-st2                 stand 1721.0 2427.1 0 65 8 6 hour=10
+cold-st1                 stand 2805.6 2559.3 0 106 8 6 hour=10
+cold-st2                 stand 2822.5 2555.0 0 81 8 6 hour=10
+warm-st1                 stand 4945.4 2807.4 0 79 8 6 hour=10
+warm-st2                 stand 5003.6 2827.8 0 57 8 6 hour=10
+melt-st1                 stand 3678.0 1490.3 0 169 8 6 hour=10
+melt-st2                 stand 3684.2 1420.5 0 158 8 6 hour=10
+# the border with the Azure Foothills: from inside the land toward the arch, then from the border side looking back in
+b-azure                  stand 298.7 1639.1 0 221 8 6 hour=10
+b-azure-back             stand 241.9 1574.3 0 42 8 6 hour=10
+# the border with the Valley of Wailing Souls: from inside the land toward the arch, then from the border side looking back in
+b-soul                   stand -77.8 2330.1 0 265 8 6 hour=10
+b-soul-back              stand -163.0 2334.7 0 110 8 6 hour=10
+# the border with Red Dust: from inside the land toward the arch, then from the border side looking back in
+b-dust                   stand 3364.4 1168.9 0 211 8 6 hour=10
+b-dust-back              stand 3316.8 1090.8 0 33 8 6 hour=10
+# the border with Kunlun: from inside the land toward the arch, then from the border side looking back in
+b-kunlun                 stand 5337.7 1889.3 0 123 8 6 hour=10
+b-kunlun-back            stand 5403.6 1848.4 0 300 8 6 hour=10
+# the border with Cloudpiercer: from inside the land toward the arch, then from the border side looking back in
+b-cloud                  stand 5756.7 2758.0 0 72 8 6 hour=10
+b-cloud-back             stand 5833.2 2778.6 0 260 8 6 hour=10
+# lone places
+bell                     stand 4171.4 2931.4 0 323 6 6 hour=10
+bellHall                 stand 4081.1 2891.4 0 356 6 6 hour=10
+terraceW                 stand 3903.2 2949.5 0 355 6 6 hour=10
+terraceE                 stand 4574.7 2943.9 0 319 6 6 hour=10
+pagoda                   stand 4597.5 2847.5 0 71 6 6 hour=10
+# no recorded way within reach: 22 m out along its recorded front
+pavilionW                stand 3772.0 2833.9 0 43 6 6 hour=10
+pavilionFalls            stand 4262.4 2870.9 0 35 6 6 hour=10
+sage                     stand 2508.3 2553.8 0 265 6 6 hour=10
+splitPine                stand 1065.7 2197.8 0 229 6 6 hour=10
+stele                    stand 3315.6 2687.6 0 315 6 6 hour=10
+iceCave                  stand 3037.8 2683.9 0 353 6 6 hour=10
+springWarm               stand 5013.6 2829.8 0 153 6 6 hour=10
+springPine               stand 1682.7 2360.2 0 185 6 6 hour=10
+# no recorded way within reach: 22 m out along its recorded front
+springLow                stand 3936.0 2024.9 0 330 6 6 hour=10
+# no recorded way within reach: 22 m out along its recorded front
+iceWalk                  stand 4114.0 2669.1 0 150 6 6 hour=10

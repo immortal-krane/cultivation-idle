@@ -1,0 +1,60 @@
+# kunlun: for the land pass. Street, road and place points come from kunlun-road-ways.txt and kunlun-report.txt; the air views are the old set's eyes.
+# name how east north up yaw pitch far [hour]
+# from the air, for before and after
+town-air                 eye   6939 916 55 99 17 0 hour=10
+quarry-air               eye   7353 850 30 162 -1 0 hour=10
+hornfold-air             eye   5864 677 24 4 21 0 hour=10
+seafoot-air              eye   8971 629 24 88 19 0 hour=10
+wide                     eye   7604 992 130 258 11 0 hour=10
+# streets
+arrive                   stand 7110.0 868.0 0 0 8 6 hour=10
+camp-st1                 stand 7121.4 881.9 0 105 8 6 hour=10
+camp-st2                 stand 7148.7 877.1 0 78 8 6 hour=10
+horn-st1                 stand 5863.1 766.0 0 246 8 6 hour=10
+horn-st2                 stand 5848.5 759.5 0 274 8 6 hour=10
+fall-st1                 stand 5689.3 1721.6 0 301 8 6 hour=10
+fall-st2                 stand 5632.1 1743.0 0 290 8 6 hour=10
+sea-st1                  stand 9035.2 685.0 0 113 8 6 hour=10
+sea-st2                  stand 9084.2 652.4 0 137 8 6 hour=10
+# the border with Red Dust: from inside the land toward the arch, then from the border side looking back in
+b-dust                   stand 4712.1 349.8 0 221 8 6 hour=10
+b-dust-back              stand 4652.4 282.6 0 43 8 6 hour=10
+# the border with the Ember Wastes: from inside the land toward the arch, then from the border side looking back in
+b-ember                  stand 6549.2 545.4 0 235 8 6 hour=10
+b-ember-back             stand 6479.2 494.0 0 51 8 6 hour=10
+# the border with Frostpeak: from inside the land toward the arch, then from the border side looking back in
+b-frost                  stand 5545.3 1740.1 0 293 8 6 hour=10
+b-frost-back             stand 5461.3 1772.5 0 108 8 6 hour=10
+# the border with Cloudpiercer: from inside the land toward the arch, then from the border side looking back in
+b-cloud                  stand 8046.3 1446.8 0 51 8 6 hour=10
+b-cloud-back             stand 8118.9 1497.2 0 245 8 6 hour=10
+# the border with the Leviathan Coast: from inside the land toward the arch, then from the border side looking back in
+b-sea                    stand 9113.1 622.0 0 98 8 6 hour=10
+b-sea-back               stand 9202.5 608.1 0 280 8 6 hour=10
+# the border with the Ember Wastes, west end of the cliff road: from inside the land toward the arch, then from the border side looking back in
+b-cliffw                 stand 7702.5 -137.8 0 221 8 6 hour=10
+b-cliffw-back            stand 7650.5 -210.2 0 24 8 6 hour=10
+# the border with the Leviathan Coast, east end of the cliff road: from inside the land toward the arch, then from the border side looking back in
+b-cliffe                 stand 8004.9 -120.7 0 179 8 6 hour=10
+b-cliffe-back            stand 8005.5 -212.0 0 1 8 6 hour=10
+# lone places
+# no recorded way within reach: 29 m out along its recorded front
+gate                     stand 7990.0 938.0 0 0 6 6 hour=10
+# no recorded way within reach: 35 m out along its recorded front
+hall                     stand 7993.0 1059.0 0 0 6 6 hour=10
+# no recorded way within reach: 27 m out along its recorded front
+bell                     stand 7881.0 1097.0 0 90 6 6 hour=10
+# no recorded way within reach: 27 m out along its recorded front
+swords                   stand 7651.0 996.0 0 0 6 6 hour=10
+step                     stand 8253.2 1012.0 0 22 6 6 hour=10
+# no recorded way within reach: 24 m out along its recorded front
+vows                     stand 7950.0 1042.0 0 270 6 6 hour=10
+# no recorded way within reach: 24 m out along its recorded front
+lesson                   stand 8051.0 1040.0 0 90 6 6 hour=10
+crane                    stand 7395.0 771.8 0 122 6 6 hour=10
+masons                   stand 7339.2 854.6 0 321 6 6 hour=10
+cliffPavilion            stand 7846.0 -27.9 0 41 6 6 hour=10
+# no recorded way within reach: 24 m out along its recorded front
+archRoad                 stand 6852.2 659.6 0 200 6 6 hour=10
+# the sword court from its south-east side: 25 m off its recorded middle, clear of the gate and the galleries
+court                    stand 8003.0 990.0 0 317 6 6 hour=10

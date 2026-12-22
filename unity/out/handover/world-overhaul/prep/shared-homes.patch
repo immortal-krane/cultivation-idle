@@ -1,0 +1,353 @@
+diff --git a/art/blender/landhomes/install.py b/art/blender/landhomes/install.py
+index 07dcd61..9139d21 100644
+--- a/art/blender/landhomes/install.py
++++ b/art/blender/landhomes/install.py
+@@ -3,8 +3,8 @@
+     python art/blender/landhomes/install.py frostpeak
+ 
+ Copies art/blender/out/homes-<land>/*.glb and its sheet into art/models/steam/kit, its <set>.json into .../kit/sets, and joins
+-the set into kit.json the way steamkit/build.py joins a region's set. To keep it there through later kit builds, add the
+-set's name to SETS in steamkit/build.py with no regions, for example  'homesFrost': (),  (build.py joins only the sets it lists).
++the set into kit.json the way steamkit/build.py joins a region's set. Later kit builds keep it: SETS there lists every house set.
++A set that is not whole (a quick build has no rooms and no open houses) is refused, and nothing is copied.
+ Unity copies the kit in when the land is rebuilt (KitStreet.CopyKit)."""
+ import glob
+ import json
+@@ -13,19 +13,34 @@ import shutil
+ import sys
+ 
+ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
++if len(sys.argv) != 2:
++    sys.exit('which land? for example: python art/blender/landhomes/install.py frostpeak')
+ src = os.path.join(ROOT, 'art', 'blender', 'out', 'homes-' + sys.argv[1])
+ kit = os.path.join(ROOT, 'art', 'models', 'steam', 'kit')
+-part_file = [f for f in glob.glob(os.path.join(src, '*.json'))][0]
++part_file = next(iter(glob.glob(os.path.join(src, 'homes*.json'))), None)
++if part_file is None:
++    sys.exit('nothing built in ' + src + ': see art/blender/landhomes/build_land.py')
+ with open(part_file) as f:
+     part = json.load(f)
+-for f in glob.glob(os.path.join(src, '*.glb')) + [os.path.join(src, part['atlas'])]:
++prefix = 'hm' + os.path.splitext(os.path.basename(part_file))[0][len('homes'):]
++HOUSES = ['HouseA', 'HouseB', 'HouseD', 'HouseF', 'Cottage', 'LongHouse', 'DeepHouse', 'TallHouse', 'Hall', 'ShopLow', 'ShopTall']
++want = [prefix + h + end for h in HOUSES for end in ('', 'Open')] + [prefix + 'Barn', prefix + 'Shed']
++names = {v['name'] for v in part['variants']}
++gone = [n for n in want if n not in names] + [n for n in sorted(names | set(want)) if not os.path.exists(os.path.join(src, n + '.glb'))]
++gone += [prefix + h + ' (its rooms)' for h in HOUSES if not any(n.startswith(prefix + h) and 'Room' in n for n in names)]
++if not os.path.exists(os.path.join(src, part['atlas'])):
++    gone.append(part['atlas'])
++if gone:
++    sys.exit('not a whole set, so nothing was copied. Missing: ' + ', '.join(sorted(set(gone))))
++for f in [os.path.join(src, n + '.glb') for n in sorted(names)] + [os.path.join(src, part['atlas'])]:
+     shutil.copy2(f, kit)
++os.makedirs(os.path.join(kit, 'sets'), exist_ok=True)
+ shutil.copy2(part_file, os.path.join(kit, 'sets'))
+ with open(os.path.join(kit, 'kit.json')) as f:
+     whole = json.load(f)
+ whole['variants'] = [v for v in whole['variants'] if v.get('sheet') != part['sheet']] + [dict(v, sheet=part['sheet']) for v in part['variants']]
+ whole['sheets'] = [s for s in whole.get('sheets', []) if s['name'] != part['sheet']] + [{'name': part['sheet'], 'file': part['atlas'], 'size': part['size']}]
+ whole['mmMaterials'] = sorted(set(whole['mmMaterials']) | set(part['mmMaterials']))
+-with open(os.path.join(kit, 'kit.json'), 'w') as f:
++with open(os.path.join(kit, 'kit.json'), 'w', newline='\n') as f:
+     json.dump(whole, f, indent=1)
+ print('joined', part['sheet'], len(part['variants']), 'models')
+diff --git a/art/blender/steamkit/build.py b/art/blender/steamkit/build.py
+index 3e00e10..3526264 100644
+--- a/art/blender/steamkit/build.py
++++ b/art/blender/steamkit/build.py
+@@ -56,6 +56,8 @@ kits.PROPS.update(market.PROPS)
+ SETS = {'cloudland': ('cloudpiercer',), 'redland': ('redDust',), 'highland': ('kunlun',), 'coast': ('leviathanCoast',), 'ember': ('emberWastes',),
+         'mire': ('blackwindMarsh',), 'fallen': ('fallenBattlefield',), 'isles': ('thousandIsles',), 'fens': ('ghostlightFens',), 'dunes': ('mirageSands',),
+         'wildwood': ('venomJungle', 'southernWilds')}
++# The lands' own houses (art/blender/landhomes, put in the kit by its install.py): no region's bridges are theirs, and one not in sets/ yet is passed over.
++SETS.update({s: () for s in ('homesFrost', 'homesKunlun', 'homesMirage', 'homesCoast', 'homesSoul', 'homesJungle', 'homesIsles', 'homesFens', 'homesField', 'homesCloud', 'homesWilds')})
+ SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
+ LATER = {r: s for s, regions in SETS.items() for r in regions}
+ 
+diff --git b/unity/AscendantDaoSteam/Assets/Editor/FoothillsHomes.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsHomes.cs
+new file mode 100644
+index 0000000..65646fa
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsHomes.cs
+@@ -0,0 +1,120 @@
++// A land's own houses, out of its plan (Assets/World/Regions/<land>.json). The sets are made in Blender by art/blender/landhomes and
++// put in the kit by its install.py; each is thirteen buildings of the same sizes under one prefix, so one way of asking serves them all:
++//   a town:       "layout": { "towns": [ { ..., "style": "homesFrost" } ] }   the set's own name: its models are hmFrost*
++//   the country:  "layout": { "farmsteads": "homesFrost" }                    the farmhouses, barns and sheds away from the towns
++// A town's own "things" and "trees" (lists of kit pieces and of trees/) say what stands on its open ground; "dust" or "mud" (0 to 1)
++// bares that ground as in the other styles, and "keep": "market" leaves its town houses and shops as they are.
++// No land but the one that asks draws a piece of a set, and nothing here throws a die that another land would have thrown.
++using System.Collections.Generic;
++using System.IO;
++using AscendantDao.Crossplay;
++using UnityEngine;
++
++namespace AscendantDao.EditorTools
++{
++    public static partial class FoothillsBuilder
++    {
++        const string HomesWord = "homes", HomesModel = "hm", KitSource = "../../art/models/steam/kit/";
++        /// <summary>The houses every set has, each with its Open twin; and the two farm buildings, which nobody goes into.</summary>
++        static readonly string[] HomesHouses = { "HouseA", "HouseB", "HouseD", "HouseF", "Cottage", "LongHouse", "DeepHouse", "TallHouse", "Hall", "ShopLow", "ShopTall" }, HomesFarm = { "Barn", "Shed" };
++        /// <summary>The country sizes of the sets (landhomes/homes.py): width and depth. The other houses stand on a town's plots by size (Fit).</summary>
++        static readonly Dictionary<string, Vector2> HomesSize = new Dictionary<string, Vector2>
++        {
++            { "HouseA", new Vector2(8.4f, 5.6f) }, { "HouseB", new Vector2(10.4f, 6f) }, { "HouseD", new Vector2(6.4f, 5f) }, { "HouseF", new Vector2(6.4f, 5f) }, { "Cottage", new Vector2(9.4f, 5.8f) }, { "LongHouse", new Vector2(12f, 6.5f) }
++        };
++        /// <summary>The houses with a porch standing out in front, as each set's land.py has them ("porch=True").</summary>
++        static readonly HashSet<string> HomesPorch = new HashSet<string>
++        {
++            "hmFrostHouseB", "hmCoastHouseB", "hmSoulHouseB", "hmJungleHouseB", "hmJungleCottage", "hmIslesHouseB", "hmFensHouseB", "hmFensCottage",
++            "hmFieldHouseB", "hmFieldCottage", "hmFieldLongHouse", "hmCloudHouseB", "hmWildsHouseB"
++        };
++
++        /// <summary>Each styled town's own lines of the plan, by its middle and radius (as styleName).</summary>
++        static readonly Dictionary<Vector3, JsonValue> townPlan = new Dictionary<Vector3, JsonValue>();
++
++        /// <summary>The prefix of the models a style's set has ("homesFrost": "hmFrost"), or null for a style that is no house set.</summary>
++        static string HomesOf(string style) { return style != null && style.Length > HomesWord.Length && style.StartsWith(HomesWord) && char.IsUpper(style[HomesWord.Length]) ? HomesModel + style.Substring(HomesWord.Length) : null; }
++        static string HomesAt(Vector3 town) { string s; return styleName.TryGetValue(town, out s) ? HomesOf(s) : null; }
++        static string HomesIn(Village v) { foreach (var t in styleName) if ((new Vector2(t.Key.x, t.Key.y) - v.c).sqrMagnitude < 1f) return HomesOf(t.Value); return null; }
++        static string HomesCountry() { var lay = land == null || land.plan == null ? null : land.plan["layout"]; return lay == null || lay["farmsteads"] == null ? null : HomesOf(lay["farmsteads"].AsString()); }
++        /// <summary>A style whose streets are all its own houses, shop fronts and inn among them.</summary>
++        static bool OwnStreets(string style) { return style == "dustVillage" || HomesOf(style) != null; }
++        /// <summary>A model of any land's set. "hm" and a capital: nothing else in the kit is called so.</summary>
++        static bool IsHomes(string kitName) { return kitName.Length > 2 && kitName.StartsWith(HomesModel) && char.IsUpper(kitName[2]); }
++        /// <summary>A house or shop of this one set: what may stand on a plot of its town.</summary>
++        static bool HomesHouse(KitStreet.Variant v, string prefix) { return prefix != null && (v.kit == "res" || v.kit == "shop") && v.name.StartsWith(prefix) && IsHomes(v.name); }
++
++        /// <summary>A country house as a land's own set has it: the same size, so on the same plot. The smallest is one of two.</summary>
++        static string OfHomes(Foot f, string model, string prefix)
++        {
++            switch (model)
++            {
++                case "farmHouseA": case "cabinA": case "minerA": return prefix + "HouseA";
++                case "farmHouseB": case "cabinC": case "minerC": return prefix + "HouseB";
++                case "farmHouseC": return prefix + "LongHouse";
++                case "farmHouseD": case "cabinB": case "minerB": return prefix + (Hash01(f.c, 61) < 0.55f ? "HouseD" : "HouseF");
++                case "farmHouseE": return prefix + "Cottage";
++                default: return model;
++            }
++        }
++        /// <summary>A barn or shed of the set, in place of the farms' own of the same size; anything else as it was.</summary>
++        static string OfHomesFarm(string model, string prefix) { return prefix == null ? model : model == "countryBarn" ? prefix + "Barn" : model == "countryShed" ? prefix + "Shed" : model; }
++
++        /// <summary>
++        /// Before a land's old build is cleared away: every set its plan names is in the kit, whole. A set that is missing, or was only half
++        /// built, would leave plots empty all over the land, so the build stops here and says what to run.
++        /// </summary>
++        static void HomesSets(string id)
++        {
++            var lay = land.plan["layout"]; if (lay == null) return;
++            var asked = new HashSet<string>();
++            if (lay["towns"] != null) foreach (var t in lay["towns"].Items) if (t["style"] != null && HomesOf(t["style"].AsString()) != null) asked.Add(t["style"].AsString());
++            if (HomesCountry() != null) asked.Add(lay["farmsteads"].AsString());
++            if (asked.Count == 0) return;
++            string kit = File.Exists(KitSource + "kit.json") ? File.ReadAllText(KitSource + "kit.json") : "";
++            foreach (var set in asked)
++            {
++                string prefix = HomesOf(set); var gone = new List<string>();
++                if (!File.Exists(KitSource + "sets/" + set + ".json")) gone.Add("sets/" + set + ".json"); if (!File.Exists(KitSource + "steamKit_" + set + ".png")) gone.Add("steamKit_" + set + ".png");
++                System.Action<string> need = m => { if (!File.Exists(KitSource + m + ".glb") || !kit.Contains("\"" + m + "\"")) gone.Add(m); };
++                foreach (var h in HomesHouses) { need(prefix + h); need(prefix + h + "Open"); }
++                foreach (var h in HomesFarm) need(prefix + h);
++                if (gone.Count > 0) throw new System.Exception(id + " asks for the house set " + set + ", which is not whole in the kit (missing " + string.Join(", ", gone) + "): run python art/blender/landhomes/install.py " + id);
++                foreach (var s in HomesSize) RuralSize[prefix + s.Key] = new Vector3(s.Value.x, s.Value.y, HomesPorch.Contains(prefix + s.Key) ? 1 : 0);
++            }
++        }
++
++        static readonly string[] HomesThings = { "woodPile", "waterVat", "goodsJars", "firewood", "goodsBaskets", "handCart", "hayStack", "chopBlock", "goodsBarrels", "woodPile" };
++
++        /// <summary>
++        /// The open ground of a town in a land's own houses: the plan's "things" (kit pieces) by the houses, its "trees" further from them, and a well or two.
++        /// Squared to the nearest house and clear of roads, water, yards and doors, as a dust village's is.
++        /// </summary>
++        static void HomesGreens(Vector3 town, System.Random rnd)
++        {
++            JsonValue tj; townPlan.TryGetValue(town, out tj); var c = new Vector2(town.x, town.y); float R = town.z;
++            System.Func<string, string[], string[]> names = (key, usual) => { if (tj == null || tj[key] == null) return usual; var l = new List<string>(); foreach (var n in tj[key].Items) l.Add(n.AsString()); return l.ToArray(); };
++            var about = names("things", HomesThings); var kinds = names("trees", new string[0]); int trees = 0, things = 0, wells = 0;
++            for (float x = -R - 6f; x <= R + 6f; x += 4f)
++                for (float z = -R - 6f; z <= R + 6f; z += 4f)
++                {
++                    var p = c + new Vector2(x + Rand(rnd, -1.6f, 1.6f), z + Rand(rnd, -1.6f, 1.6f)); float pick = (float)rnd.NextDouble(), yaw = Rand(rnd, 0, 360), tall = Rand(rnd, 0f, 1f), out_ = (p - c).magnitude;
++                    if (out_ > R + 6f || !Clear(p, 1.8f) || Blocked(p, 1.4f) || ByPlant(p, 2f) || Rise(p, 2.2f) > 0.5f) continue;
++                    bool before = false; Foot near = null; float nd = 14f;
++                    foreach (var f in feet)
++                    {
++                        if ((f.c - p).sqrMagnitude > 900f) continue;
++                        float W, D; var n = Front(f, out W, out D); var o = p - f.c; float fwd = Vector2.Dot(o, n) - D * 0.5f, lat = Mathf.Abs(Vector2.Dot(o, new Vector2(-n.y, n.x)));
++                        if (fwd > -0.5f && fwd < 5f && lat < W * 0.5f + 1.2f) { before = true; break; } // the way to a door stays open
++                        float d = FootDist(f, p); if (d < nd) { nd = d; near = f; }
++                    }
++                    if (before) continue;
++                    if (near != null) { float W, D; var n = Front(near, out W, out D); yaw = YawOfDir(n); }
++                    if (pick < 0.08f) { if (kinds.Length > 0 && trees < 18 && nd > 3.5f) { Grow(kinds[rnd.Next(kinds.Length)], p, 4.5f + tall * 2.6f, rnd); trees++; } }
++                    else if (pick < 0.105f) { if (wells < 2 && out_ < R * 0.7f) { Stand("villageWell", p, yaw); wells++; } }
++                    else if (pick < 0.56f && things < 120 && nd < 12f && about.Length > 0) { Stand(about[rnd.Next(about.Length)], p, yaw); things++; }
++                }
++            report.Add("  the open ground among the land's own houses: " + things + " stores, racks and jars, " + trees + " trees, " + wells + " wells");
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
+index 20506ca..9f6fa97 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
+@@ -368,25 +368,26 @@ namespace AscendantDao.EditorTools
+             float W, D; var bestN = Front(f, out W, out D);
+             // A styled town (FoothillsSettle.cs TownFeet): about three plots in five take one of the town's own houses, the heavier ones toward its middle.
+             Vector3 town_; bool styled = townStyle.TryGetValue(f, out town_) && !keepsMarket.Contains(town_), ownHere = styled && Hash01(f.c, 71) < 0.62f; float far = OutOfTown(f);
+-            string styleHere = null; if (styled) styleName.TryGetValue(town_, out styleHere); bool dusty = styleHere == "dustVillage"; if (dusty) ownHere = true; // a dust village's streets are all its own earth houses
++            string styleHere = null; if (styled) styleName.TryGetValue(town_, out styleHere); bool dusty = styleHere == "dustVillage"; string set = HomesOf(styleHere); if (dusty || set != null) ownHere = true; // a dust village's streets are all its own earth houses
+ 
+             KitStreet.Variant best = null; float bestScore = float.MaxValue, bsx = 1, bsz = 1;
+             for (int pi = 0; pi < pools.Length; pi++)
+                 foreach (var v in vars)
+                 {
+                     bool dustOwn = dusty && !stall && v.name.StartsWith("wtDust");
+-                    if (v.kit != pools[pi] || Rural(v.name) && !dustOwn || KitStreet.Opens(v)) continue; // the country's houses are placed by name
+-                    if (dusty && !stall && !dustOwn && (v.kit == "res" || v.kit == "shop")) continue; // no grey tile among them: an odd plot takes the nearest of its own (the second call's wider bounds)
++                    bool setOwn = !stall && HomesHouse(v, set); if (IsHomes(v.name) && !setOwn) continue; // a land's own houses (FoothillsHomes.cs): only where a plan asks for that set
++                    if (v.kit != pools[pi] || Rural(v.name) && !dustOwn && !setOwn || KitStreet.Opens(v)) continue; // the country's houses are placed by name
++                    if ((dusty && !dustOwn || set != null && !setOwn) && !stall && (v.kit == "res" || v.kit == "shop")) continue; // no grey tile among them: an odd plot takes the nearest of its own (the second call's wider bounds)
+                     if (!stall && (v.kit == "res" || v.kit == "shop") && !vars.Exists(o => o.name == v.name + "Open")) continue; // one can go into every house
+                     float sx = W / v.w, sz = D / v.d;
+                     if (sx < least || sx > most || sz < least || sz > most) continue;
+                     float score = Mathf.Abs(Mathf.Log(sx)) + Mathf.Abs(Mathf.Log(sz)) + pi * 0.3f;
+                     if (!stall) score += 2f * Mathf.Max(0f, 0.9f - Mathf.Min(sx, sz)); // a squeezed house has squeezed rooms
+                     if (!stall) score += Mathf.Abs(v.wealth - wealth) * 0.12f + (v.storeys != storeys ? 0.15f : 0f);
+-                    bool own = v.name.StartsWith("wt"); // a water town's own (watertown.py): only where a plan asks for them
++                    bool own = v.name.StartsWith("wt") || setOwn; // a water town's own (watertown.py): only where a plan asks for them
+                     if (own && !styled) continue;
+-                    if (own && v.name.StartsWith("wtDust") != dusty) continue; // each style keeps to its own family
+-                    if (own && ownHere) score -= 0.45f * (v.name == "wtBoardHouse" || v.name == "wtShopLow" || v.name == "wtDustLongHouse" || v.name == "wtDustShopLow" ? (far < 0.35f ? 0.6f : 1f) : far > 0.8f ? 0.6f : 1f);
++                    if (own && !setOwn && v.name.StartsWith("wtDust") != dusty) continue; // each style keeps to its own family
++                    if (own && ownHere) score -= 0.45f * (v.name == "wtBoardHouse" || v.name == "wtShopLow" || v.name == "wtDustLongHouse" || v.name == "wtDustShopLow" || setOwn && (v.name == set + "LongHouse" || v.name == set + "ShopLow") ? (far < 0.35f ? 0.6f : 1f) : far > 0.8f ? 0.6f : 1f);
+                     else if (own) score += 1f;
+                     // A little variety between neighbours of the same size.
+                     float jitter = Mathf.Abs(Mathf.Sin(f.c.x * 12.9898f + f.c.y * 78.233f + NameSeed(v.name)));
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSettle.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSettle.cs
+index 82429d7..78c5de5 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSettle.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSettle.cs
+@@ -596,7 +596,7 @@ namespace AscendantDao.EditorTools
+             // Named after the houses are laid, so that not one of them moves: the same plots, another building on them.
+             if (trades != null) for (int i = from; i < feet.Count; i++) if (feet[i].cat == "home") feet[i].cat = trades(feet[i].c);
+             // A plan that gives the town a "style": its own houses of the kits stand on some of these plots (FoothillsKits.cs Fit, FoothillsVillages.cs OfTown).
+-            if (tj["style"] != null) for (int i = from; i < feet.Count; i++) townStyle[feet[i]] = new Vector3(c.x, c.y, rad); if (tj["style"] != null) styleName[new Vector3(c.x, c.y, rad)] = tj["style"].AsString();
++            if (tj["style"] != null) for (int i = from; i < feet.Count; i++) townStyle[feet[i]] = new Vector3(c.x, c.y, rad); if (tj["style"] != null) { styleName[new Vector3(c.x, c.y, rad)] = tj["style"].AsString(); townPlan[new Vector3(c.x, c.y, rad)] = tj; }
+             if (tj["style"] != null && tj["mud"] != null) townMud[new Vector3(c.x, c.y, rad)] = Num(tj, "mud", 0.6f); if (tj["style"] != null && tj["dust"] != null) townMud[new Vector3(c.x, c.y, rad)] = Num(tj, "dust", 0.6f); if (tj["style"] != null && tj["keep"] != null && tj["keep"].AsString() == "market") keepsMarket.Add(new Vector3(c.x, c.y, rad));
+             if (form == "cluster" && got < want)
+             {
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsVillages.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsVillages.cs
+index 4026ef1..06da0a8 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsVillages.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsVillages.cs
+@@ -56,6 +56,7 @@ namespace AscendantDao.EditorTools
+         static string OfTown(Foot f, string model)
+         {
+             Vector3 mid; string sn;
++            { string set = townStyle.TryGetValue(f, out mid) ? HomesAt(mid) : null; if (set != null) return OfHomes(f, model, set); } // every one of them, as in a dust village
+             if (townStyle.TryGetValue(f, out mid) && styleName.TryGetValue(mid, out sn) && sn == "marshVillage")
+             {
+                 // A marsh village: four houses in five are boards and reed thatch (watertown.py wtMarshHouse*), each the size of the farmhouse it replaces.
+@@ -88,8 +89,9 @@ namespace AscendantDao.EditorTools
+         }
+         /// <summary>The houses out in a land's country, away from its towns: its plan's "layout" with "farmsteads": "dust" builds them as its dust villages are.</summary>
+         static bool DustCountry() { var lay = land == null || land.plan == null ? null : land.plan["layout"]; return lay != null && lay["farmsteads"] != null && lay["farmsteads"].AsString() == "dust"; }
+-        static string OfCountry(Foot f, string model) { return DustCountry() ? OfDust(f, model) : model; }
+-        static bool DustTown(Village v) { foreach (var t in styleName) if (t.Value == "dustVillage" && (new Vector2(t.Key.x, t.Key.y) - v.c).sqrMagnitude < 1f) return true; return false; }
++        static string OfCountry(Foot f, string model) { string set = HomesCountry(); return set != null ? OfHomes(f, model, set) : DustCountry() ? OfDust(f, model) : model; }
++        /// <summary>A town whose streets are all its own houses: a dust village, or one in its land's own set.</summary>
++        static bool DustTown(Village v) { foreach (var t in styleName) if (OwnStreets(t.Value) && (new Vector2(t.Key.x, t.Key.y) - v.c).sqrMagnitude < 1f) return true; return false; }
+         static bool Rural(string kitName) { return RuralSize.ContainsKey(kitName); }
+         static float Porch(KitStreet.Variant v) { Vector3 s; return RuralSize.TryGetValue(v.name, out s) && s.z > 0 ? 1.35f : 0.45f; }
+ 
+@@ -98,7 +100,7 @@ namespace AscendantDao.EditorTools
+ 
+         static void ForgetVillages()
+         {
+-            villages.Clear(); steads.Clear(); plots.Clear(); townStyle.Clear(); styleName.Clear(); townMud.Clear(); keepsMarket.Clear(); boatAt.Clear(); fields.Clear(); rails.Clear(); terraces.Clear(); mineFoot = null; mineVillage = null; moreMines.Clear();
++            villages.Clear(); steads.Clear(); plots.Clear(); townStyle.Clear(); styleName.Clear(); townPlan.Clear(); townMud.Clear(); keepsMarket.Clear(); boatAt.Clear(); fields.Clear(); rails.Clear(); terraces.Clear(); mineFoot = null; mineVillage = null; moreMines.Clear();
+             used = new byte[FW * FH]; soilAt = new float[FW * FH]; mudAt = new bool[FW * FH]; greenAt = new bool[FW * FH]; railAt = new bool[FW * FH]; Sands(); // LandCoast.cs
+         }
+ 
+@@ -233,7 +235,7 @@ namespace AscendantDao.EditorTools
+                 }
+                 bool dust = DustTown(v); int fronts = 0;
+                 // The houses a full village laid just outside its ring came after the style was given out: they are its own too.
+-                if (dust) foreach (var t in styleName) if (t.Value == "dustVillage" && (new Vector2(t.Key.x, t.Key.y) - v.c).sqrMagnitude < 1f) foreach (var f in v.homes) if (!townStyle.ContainsKey(f)) townStyle[f] = t.Key;
++                if (dust) foreach (var t in styleName) if (OwnStreets(t.Value) && (new Vector2(t.Key.x, t.Key.y) - v.c).sqrMagnitude < 1f) foreach (var f in v.homes) if (!townStyle.ContainsKey(f)) townStyle[f] = t.Key;
+                 foreach (var f in v.homes)
+                     if (rnd.NextDouble() < poor)
+                     {
+@@ -248,7 +250,7 @@ namespace AscendantDao.EditorTools
+                 var f = feet[i]; if (f.cat != "farm") continue;
+                 if (f.path) { Rustic(f, OfCountry(f, Choose(rnd, FarmHouses, f.w)), rnd); steads.Add(f); continue; }
+                 var home = steads.Count > 0 ? steads[steads.Count - 1] : f; // its house was added just before it
+-                f.w = Mathf.Min(f.w, 9f); f.d = 6.2f; f.height = 3.4f; Named(f, f.w > 8f ? "countryBarn" : "countryShed", U((home.c - f.c).normalized));
++                f.w = Mathf.Min(f.w, 9f); f.d = 6.2f; f.height = 3.4f; Named(f, OfHomesFarm(f.w > 8f ? "countryBarn" : "countryShed", HomesCountry()), U((home.c - f.c).normalized));
+                 if (f.w <= 8f) { f.w = 4.6f; f.d = 3f; }
+             }
+             foreach (var v in villages) Buildings(v, rnd);
+@@ -273,14 +275,15 @@ namespace AscendantDao.EditorTools
+                 }
+             foreach (var f in steads) Fields(f.c, 10f, 46f, rnd.NextDouble() < 0.6 ? 2 : 1, rnd);
+             // A dust village's fields are dry ones: the same plots, millet or fallow where cabbages and greens would have stood (no dice thrown).
+-            foreach (var t in styleName) { float dust; if (t.Value != "dustVillage" || !townMud.TryGetValue(t.Key, out dust) || dust < 0.6f) continue; foreach (var fl in fields) if ((fl.c - new Vector2(t.Key.x, t.Key.y)).magnitude < t.Key.z + 175f && (fl.crop == "cabbage" || fl.crop == "greens")) fl.crop = Hash01(fl.c, 83) < 0.55f ? "fallow" : "millet"; }
++            foreach (var t in styleName) { float dust; if (!OwnStreets(t.Value) || !townMud.TryGetValue(t.Key, out dust) || dust < 0.6f) continue; foreach (var fl in fields) if ((fl.c - new Vector2(t.Key.x, t.Key.y)).magnitude < t.Key.z + 175f && (fl.crop == "cabbage" || fl.crop == "greens")) fl.crop = Hash01(fl.c, 83) < 0.55f ? "fallow" : "millet"; }
+             Boats(rnd);
+             report.Add("  villages and farms: " + yards + " fenced yards, " + fields.Count + " fields and orchards, " + steads.Count + " farmsteads, " + terraces.Count + " hillside of rice terraces");
+         }
+ 
+         static void Buildings(Village v, System.Random rnd)
+         {
+-            System.Action<string, float, float, float, float, int> many = (m, w, d, from, to, n) => { for (int i = 0; i < n; i++) Raise(m, "farm", w, d, 3.4f, v.c, from, to, 2.4f, rnd); };
++            string set = HomesIn(v); // its own barns and sheds, where it has its land's own houses
++            System.Action<string, float, float, float, float, int> many = (m, w, d, from, to, n) => { for (int i = 0; i < n; i++) Raise(OfHomesFarm(m, set), "farm", w, d, 3.4f, v.c, from, to, 2.4f, rnd); };
+             System.Action<int, float, float> stalls = (n, from, to) => { for (int i = 0; i < n; i++) Raise(null, "shop", 3.2f, 2.4f, 2.5f, v.c, from, to, 0.9f, rnd, (p, q) => -Rise(p, 2f) * 2f, null, false); };
+             switch (v.kind)
+             {
+@@ -310,7 +313,7 @@ namespace AscendantDao.EditorTools
+                 case "riverside":
+                     stalls(5, 6f, v.rad * 0.8f); many("countryShed", 4.6f, 3f, 20f, v.rad * 1.1f, 4); many("countryBarn", 9f, 6.2f, 30f, v.rad * 1.2f, 1); break;
+                 default:
+-                    { var inn = Raise(null, "inn", 14.4f, 8.6f, 6.4f, v.c, 10f, 70f, 2.4f, rnd); if (inn != null && DustTown(v)) foreach (var t in styleName) if (t.Value == "dustVillage" && (new Vector2(t.Key.x, t.Key.y) - v.c).sqrMagnitude < 1f) townStyle[inn] = t.Key; } // the carriers' inn is of the town's own earth
++                    { var inn = Raise(null, "inn", 14.4f, 8.6f, 6.4f, v.c, 10f, 70f, 2.4f, rnd); if (inn != null && DustTown(v)) foreach (var t in styleName) if (OwnStreets(t.Value) && (new Vector2(t.Key.x, t.Key.y) - v.c).sqrMagnitude < 1f) townStyle[inn] = t.Key; } // the carriers' inn is of the town's own earth
+                     stalls(9, 8f, 55f); many("countryBarn", 9f, 6.2f, 30f, v.rad * 1.2f, 4); many("countryShed", 4.6f, 3f, 20f, v.rad, 2); break;
+             }
+         }
+@@ -420,6 +423,7 @@ namespace AscendantDao.EditorTools
+             foreach (var t in towns)
+             {
+                 var rnd = new System.Random(4409); var c = new Vector2(t.x, t.y); float R = t.z; int beds = 0, trees = 0, things = 0, wells = 0; var wellAt = new List<Vector2>();
++                if (HomesAt(t) != null) { HomesGreens(t, rnd); float bare; if (townMud.TryGetValue(t, out bare)) MudGround(c, R, bare, "town's trodden earth"); continue; }
+                 string sn; if (styleName.TryGetValue(t, out sn) && sn == "dustVillage") { DustGreens(c, R, rnd); float dust; if (townMud.TryGetValue(t, out dust)) MudGround(c, R, dust, "dust village's trodden earth"); continue; }
+                 if (styleName.TryGetValue(t, out sn) && sn == "marshVillage") { MarshGreens(c, R, rnd); float mud; if (townMud.TryGetValue(t, out mud)) MudGround(c, R, mud); continue; }
+                 for (float x = -R; x <= R; x += 6f)
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandBuild.cs b/unity/AscendantDaoSteam/Assets/Editor/LandBuild.cs
+index 956d8d3..406041f 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandBuild.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandBuild.cs
+@@ -68,6 +68,7 @@ namespace AscendantDao.EditorTools
+             A0 = tiles.Min(q => q.x); A1 = tiles.Max(q => q.x); B0 = tiles.Min(q => q.y); B1 = tiles.Max(q => q.y);
+             X0 = A0 * Size; Z0 = B0 * Size; FW = (A1 - A0 + 1) * Size + 1; FH = (B1 - B0 + 1) * Size + 1;
+             whole = tiles.Count == (A1 - A0 + 1) * (B1 - B0 + 1);
++            HomesSets(id); // the land's own houses, where its plan asks for a set (FoothillsHomes.cs): stops here if the kit has not got it
+         }
+ 
+         /// <summary>An asset kept at a path: one already there takes the new one's contents and stays itself, so whatever points at it still does.</summary>
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/VillageCheck.cs b/unity/AscendantDaoSteam/Assets/Editor/VillageCheck.cs
+index b701660..58dcb7d 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/VillageCheck.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/VillageCheck.cs
+@@ -107,7 +107,7 @@ namespace AscendantDao.EditorTools
+                     foreach (float s in new[] { -1.2f, 0f, 1.2f }) for (float m = -6f; m <= 6f; m += 0.25f) { var q = t.position + f * m + side * s; float y; if (!GroundAt(q, out y)) continue; q.y = y; var w = Touch(q, 0.28f); if (w != null && !bad) { bad = true; details.Add("gate shut by " + Called(w) + " at " + (-q.x).ToString("0.0") + " E " + (-q.z).ToString("0.0") + " N"); } }
+                     if (bad) shut++;
+                 }
+-                else if (g.name.StartsWith("farmHouse") || g.name.StartsWith("cabin") || g.name.StartsWith("miner") || g.name.StartsWith("wtMarshHouse") || g.name.StartsWith("wtDustHouse") || g.name.StartsWith("wtDustCottage") || g.name.StartsWith("wtDustLongHouse"))
++                else if (g.name.StartsWith("farmHouse") || g.name.StartsWith("cabin") || g.name.StartsWith("miner") || g.name.StartsWith("wtMarshHouse") || g.name.StartsWith("wtDustHouse") || g.name.StartsWith("wtDustCottage") || g.name.StartsWith("wtDustLongHouse") || System.Text.RegularExpressions.Regex.IsMatch(g.name, "^hm[A-Z][a-z]+(House[ABDF]|Cottage|LongHouse)"))
+                 {
+                     // Somewhere to stand in front of the house, from its road.
+                     doors++; bool open = false; var r = g.GetComponentInChildren<Renderer>().bounds; float y;

@@ -1,0 +1,32 @@
+# thousandIsles: for the land pass; street and road points are from thousandIsles-road-ways.txt (2026-12-18), places from thousandIsles-report.txt
+# name how east north up yaw pitch far [hour]
+# streets
+town-net                   stand 9180.4 -2071.1 0 80 8 6 hour=10
+town-pearl                 stand 9150.3 -2035.1 0 73 8 6 hour=10
+town-palace                stand 9200 -2059.1 0 0 8 6 hour=10
+town-quay                  stand 9171.4 -2115.1 0 70 8 6 hour=10
+town-night                 stand 9150.3 -2035.1 0 73 8 6 hour=21
+gold-st1                   stand 9644.9 -2121.8 0 35 8 6 hour=10
+gold-st2                   stand 9669 -2133.5 0 58 8 6 hour=10
+net-st1                    stand 8819.2 -2018.5 0 352 8 6 hour=10
+net-st2                    stand 8866.3 -1983.8 0 309 8 6 hour=10
+ring-st1                   stand 9672.7 -3167.6 0 124 8 6 hour=10
+ring-st2                   stand 9700.9 -3142.9 0 91 8 6 hour=10
+# arches and halts
+arch-west                  stand 9087.7 -2200.8 0 242 8 6 hour=10
+arch-east                  stand 9428.9 -2270.7 0 80 8 6 hour=10
+arch-ring                  stand 9788.5 -3111.3 0 239 8 6 hour=10
+halt-north                 stand 9358.5 -1588.1 0 80 8 6 hour=10
+halt-net                   stand 8834.1 -2072.3 0 315 8 6 hour=10
+country1                   stand 8805.6 -1825.5 0 17 8 6 hour=10
+# lone places and the sea
+stair                      stand 9200 -1864 0 0 6 6 hour=10
+bell                       stand 9290.2 -2226.8 0 183 6 6 hour=10
+eastPagoda                 stand 9638.4 -1824.5 0 173 6 6 hour=10
+northPav                   stand 8972.2 -1638.4 0 357 6 6 hour=10
+cove                       stand 8448.3 -2687.9 0 227 8 6 hour=10
+divers                     stand 8703.5 -2512 0 179 6 6 hour=10
+isle-from-lotus-seat       stand 9534.4 -3186.3 0 114 6 6 hour=10
+# the island from the end of the plan's own sand bar (mound 9700,-3288), twice, half a breath (7 s) apart if it moves
+isle-near                  eye   9700 -3288 4 95 4 0 hour=10
+coral-seat                 stand 9375.4 -2330.9 0 158 6 6 hour=10

@@ -1,0 +1,216 @@
+{
+  "land": "leviathanCoast",
+  "town": {"name": "Tidewatch Harbour", "at": [9867.9, 320.5], "reach": 170, "arrive": [9928, 267], "facing": 108},
+  "about": "Leviathan Coast (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): black cliffs and black sand, a deep blue sea that breaks white on stacks of basalt, and on the beach the bones of something that came out of it. Tidewatch lies round a sheltered basin with a gate across its mouth.",
+  "edgeKeep": 96,
+  "afoot": 1,
+  "wayside": "dry",
+  "border": {"thick": 1, "reach": 160, "along": 60, "trees": 0.4, "stones": 0.4, "boulder": "rock3", "floor": ["bushWild", "plant"], "fade": 120, "mix": [{"kind": "huangshanPine", "share": 3, "height": [5, 9]}, {"kind": "twisted", "share": 2, "height": [5, 7]}, {"kind": "deadTree", "share": 0.5, "height": [4, 7]}]},
+  "look": {
+    "grass": "72835a",
+    "earth": "6d6152",
+    "rock": "4b4c52",
+    "water": "1d5f7e",
+    "sand": "45423f",
+    "blades": 0.7,
+    "haze": "bfd4de",
+    "hazeBy": 0.35,
+    "near": 0.95,
+    "far": 1.0,
+    "patches": [
+      {"at": [10736, 850], "half": [130, 160], "grass": "45423f", "earth": "3b393d", "rock": "4b4c52", "blades": 0.0, "thin": 0.3, "why": "black sand under the leviathan's bones"},
+      {"at": [9330, 1100], "half": [230, 330], "grass": "b59a4e", "earth": "97794b", "rock": "7a7066", "blades": 0.6, "thin": 0.06, "why": "the last of Kunlun's gold plateau, over the falls"},
+      {"at": [10150, 1480], "half": [520, 260], "grass": "7d8f54", "earth": "7c6b50", "rock": "66645f", "blades": 0.8, "thin": 0.02, "mix": [{"kind": "roundLeaf", "share": 3, "height": [7, 11]}, {"kind": "twisted", "share": 2.2, "height": [5, 8]}, {"kind": "huangshanPine", "share": 2.4, "height": [6, 10]}, {"kind": "willow", "share": 0.4, "height": [5, 7]}], "why": "the farms behind the north shore"},
+      {"at": [9864, 325], "half": [165, 160], "grass": "777a5e", "earth": "66594c", "rock": "4b4c52", "blades": 0.4, "thin": 0, "why": "Tidewatch: trodden, salted ground between the houses, not lawn"},
+      {"at": [10540, 1135], "half": [125, 115], "grass": "7a785c", "earth": "57504a", "rock": "4b4c52", "blades": 0.35, "thin": 0, "why": "Ribstead: black shingle and drying ground"},
+      {"at": [10405, 1525], "half": [120, 110], "grass": "8b9160", "earth": "6f6350", "rock": "5c5a58", "blades": 0.7, "thin": 0, "reeds": 0.3, "why": "Saltgrass: a salt meadow, with reed in it"},
+      {"at": [9436, 465], "half": [120, 110], "grass": "7d7b5f", "earth": "6b6054", "rock": "4b4c52", "blades": 0.4, "thin": 0, "why": "Stoneshelf: thin turf on the rock"},
+      {"at": [9735, -160], "half": [125, 120], "grass": "7f8058", "earth": "665b4d", "rock": "4b4c52", "blades": 0.5, "thin": 0, "why": "Gullwatch: cliff heath"}
+    ]
+  },
+  "hills": {"jag": 13, "ridge": 11, "from": 22, "full": 110, "scale": 140},
+  "erosion": {"drops": 200000, "steps": 64, "erode": 0.28, "deposit": 0.28, "capacity": 4.5, "inertia": 0.06, "evaporate": 0.015, "gravity": 4, "maxCut": 4, "maxFill": 2},
+  "grain": {"broad": 1.5, "fine": 0.3, "rock": 3.0},
+  "sites": [
+    {"id": "tidewatch", "name": "Tidewatch Harbour", "kind": "merchant", "at": [9864.8, 323.0], "radius": 102, "height": 4.2, "ease": 40, "why": "the low ground behind the basin, where the hills let a town in"},
+    {"id": "ribstead", "name": "Ribstead", "kind": "merchant", "at": [10540, 1135], "radius": 46, "height": 8.5, "ease": 50, "why": "the net driers' village, behind the black beach"},
+    {"id": "dewfield", "name": "Dewfield", "kind": "farming", "at": [10150, 1420], "radius": 50, "height": 8, "ease": 55, "why": "level ground between the river and the hills"},
+    {"id": "saltgrass", "name": "Saltgrass", "kind": "riverside", "at": [10405, 1520], "radius": 40, "height": 7.5, "ease": 45, "why": "by the river's mouth"},
+    {"id": "stoneshelf", "name": "Stoneshelf", "kind": "mining", "at": [9436, 462], "radius": 42, "height": 42, "ease": 60, "why": "where the Kunlun road comes out of the hills: spirit jade goes down to the ships"},
+    {"id": "gullwatch", "name": "Gullwatch", "kind": "hunter", "at": [9735, -165], "radius": 42, "height": 13, "ease": 60, "why": "on the way to the ferry, over the cliffs"}
+  ],
+  "mounds": [
+    {"at": [9937, 395], "radius": 8, "level": 8, "ease": 26, "why": "the gully the north road climbs out of the harbour by, eased for carts a step at a time"},
+    {"at": [9935, 430], "radius": 8, "level": 13.8, "ease": 26},
+    {"at": [9933, 460], "radius": 8, "level": 18.7, "ease": 26},
+    {"at": [9930, 490], "radius": 8, "level": 23.7, "ease": 26},
+    {"at": [9927, 520], "radius": 8, "level": 28.6, "ease": 26},
+    {"at": [9923, 550], "radius": 8, "level": 33.6, "ease": 26},
+    {"at": [9919, 580], "radius": 8, "level": 38.5, "ease": 26},
+    {"at": [9915, 610], "radius": 8, "level": 43.5, "ease": 26},
+    {"at": [9911, 640], "radius": 8, "level": 48.4, "ease": 26},
+    {"at": [9908, 670], "radius": 8, "level": 53.4, "ease": 26},
+    {"at": [9907, 704], "radius": 8, "level": 59, "ease": 26},
+    {"at": [9772, 522], "radius": 8, "level": 64, "ease": 26, "why": "and the saddle the Kunlun road comes over"},
+    {"at": [9768, 492], "radius": 8, "level": 58, "ease": 26},
+    {"at": [9752, 466], "radius": 8, "level": 52, "ease": 26},
+    {"at": [9700, -258], "radius": 12, "level": 6.5, "ease": 26, "why": "the ferry road comes down off Gullwatch's shelf"},
+    {"at": [10185, 85], "radius": 13, "level": 11, "ease": 14, "why": "the north point of the harbour's mouth"},
+    {"at": [10119, 27], "radius": 13, "level": 11, "ease": 14, "why": "and the south"},
+    {"at": [10735, 850], "radius": 40, "level": 2.2, "ease": 40, "why": "the sand the leviathan lies on, level under all its bones"},
+    {"at": [10728, 792], "radius": 22, "level": 2.2, "ease": 24, "why": "and under its jaw"},
+    {"at": [10744, 912], "radius": 22, "level": 2.2, "ease": 24, "why": "and its tail"},
+    {"at": [10868, 1060], "radius": 9, "level": 0.9, "ease": 20, "why": "the rock under the Tide Bell, awash at high water"},
+    {"at": [10583, 1661], "radius": 7, "level": 2, "ease": 16, "why": "dry footing for the Saltgrass lookout trail, which stuck on its bank of made ground at the tideline"}
+  ],
+  "courses": [
+    {"id": "goldFall", "points": [[9385, 1232, 5, 188], [9432, 1228, 6, 182], [9462, 1236, 8, 60], [9486, 1262, 12, 4.2], [9540, 1330, 11, 3.4], [9620, 1392, 10, 2.8], [9720, 1432, 10, 2.4], [9850, 1468, 10, 2.0], [9990, 1488, 11, 1.6], [10150, 1524, 11, 1.2], [10320, 1582, 12, 0.8], [10470, 1620, 15, 0.4], [10570, 1640, 20, 0.05]], "why": "off Kunlun's gold plateau in two leaps, and out to sea past Saltgrass"}
+  ],
+  "marsh": {"areas": [], "cuts": [{"points": [[9933.0, 175.7], [9932.2, 196.3], [9935.5, 216.7], [9942.8, 236.0], [9953.8, 253.4], [9968.1, 268.3], [9985.1, 280.1], [10004.0, 288.2], [10024.2, 292.4]], "half": 16, "deep": 2.6, "why": "the water comes up to the quay"}]},
+  "water": {"bank": 10, "lip": 2.5, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8},
+  "rivers": {"keepOut": 0.5},
+  "roads": {
+    "flow": 30,
+    "kinds": {"imperial": {"width": 8, "grade": 0.083}, "avenue": {"width": 10, "grade": 0.083}, "street": {"width": 6, "grade": 0.125}, "country": {"width": 5, "grade": 0.125}, "mountain": {"width": 5, "grade": 0.167}, "lane": {"width": 2.5, "grade": 0.22}},
+    "list": [
+      {"id": "quay", "name": "the Harbour Quay", "kind": "street", "points": [[9903.1, 185.4], [9904.3, 208.4], [9909.5, 230.8], [9918.5, 252.0], [9931.0, 271.3], [9946.7, 288.1], [9965.1, 301.9], [9985.6, 312.4], [10007.6, 319.1]]},
+      {"id": "cloudpiercer", "name": "the Cloudpiercer road", "kind": "mountain", "points": [[9981.3, 310.6], [9957.7, 363.6], [9942, 375], [9935, 430], [9930, 490], [9923, 550], [9915, 610], [9908, 670], [9906, 704], [9922, 790], [9950, 870], [9968, 944], [9985, 1060], [9972, 1190], [9908, 1328], [9846, 1448], [9812, 1490], [9775, 1536]]},
+      {"id": "kunlun", "name": "the Kunlun road", "kind": "mountain", "points": [[9922, 790], [9870, 778], [9800, 758], [9744, 700], [9724, 630], [9738, 570], [9771, 522], [9768, 492], [9748, 464], [9700, 452], [9650, 446], [9584, 448], [9472, 500], [9360, 528], [9290, 548], [9216, 576]]},
+      {"id": "isles", "name": "the ferry road", "kind": "country", "points": [[9903.0, 190.0], [9890, 128], [9868, 60], [9840, -10], [9806, -80], [9770, -135], [9716, -212], [9650, -296], [9584, -368], [9480, -470], [9390, -556], [9290, -632], [9200, -676], [9140, -700]]},
+      {"id": "beach", "name": "the beach road", "kind": "country", "points": [[9972, 1190], [10070, 1196], [10180, 1206], [10300, 1196], [10420, 1170], [10530, 1130], [10610, 1060], [10662, 960], [10680, 870], [10672, 790], [10650, 720]]},
+      {"id": "southRoad", "name": "the road under the hills", "kind": "country", "points": [[8000, -256], [8040, -350], [8125, -400], [8238, -462], [8290, -565], [8330, -645], [8430, -680], [8520, -690], [8620, -700], [8720, -706], [8820, -706], [8920, -700], [9020, -694], [9140, -700]]},
+      {"id": "farms", "name": "the farm lane", "kind": "lane", "points": [[9908, 1328], [10000, 1378], [10090, 1398], [10150, 1420], [10270, 1474], [10400, 1510]]}
+    ]
+  },
+  "layout": {
+    "lookout": 0.2,
+    "kitDistrict": {"from": [9900, 200], "to": [10060, 420], "buildings": "everywhere", "why": "the harbour town"},
+    "towns": [
+      {"site": "tidewatch", "count": 96, "streets": 0, "form": "canals", "lanes": [{"name": "Net Street", "width": 5, "points": [[9867.1, 184.1], [9868.6, 213.4], [9875.2, 241.9], [9886.7, 268.9], [9902.6, 293.4], [9922.6, 314.8], [9946.0, 332.5], [9972.1, 345.8], [10000.1, 354.3]]}, {"name": "Auction Street", "width": 6, "points": [[9827.1, 197.3], [9830.8, 229.7], [9839.5, 261.1], [9853.1, 290.8], [9871.1, 318.1], [9893.1, 342.1], [9918.7, 362.4], [9947.1, 378.5], [9977.7, 389.9]]}, {"name": "Upper Street", "width": 4.5, "points": [[9788.8, 233.4], [9795.9, 263.1], [9806.6, 291.7], [9820.7, 318.8], [9838.0, 343.9], [9858.2, 366.8], [9881.1, 387.0], [9906.2, 404.3], [9933.3, 418.4]]}, {"name": "Gate Lane", "width": 3.6, "points": [[9909.5, 230.8], [9795.3, 267.9]]}, {"name": "Bell Lane", "width": 3.6, "points": [[9953.7, 294.0], [9879.9, 388.6]]}], "style": "homesCoast", "dust": 0.3, "keep": "market", "things": ["netRack", "fishRack", "potClay", "goodsBaskets", "waterVat", "goodsBarrels", "woodPile"], "trees": ["trees/huangshanPine", "trees/twisted"]},
+      {"site": "ribstead", "count": 18, "streets": 2, "form": "line", "style": "homesCoast", "dust": 0.5, "things": ["netRack", "fishRack", "potClay", "goodsBaskets", "waterVat", "goodsBarrels", "woodPile"], "trees": ["trees/huangshanPine", "trees/twisted"]},
+      {"site": "dewfield", "count": 18, "streets": 2, "form": "cluster", "style": "homesCoast", "dust": 0.2, "things": ["netRack", "fishRack", "potClay", "goodsBaskets", "waterVat", "goodsBarrels", "woodPile"], "trees": ["trees/huangshanPine", "trees/twisted"]},
+      {"site": "saltgrass", "count": 13, "streets": 2, "form": "line", "style": "homesCoast", "dust": 0.25, "things": ["netRack", "fishRack", "potClay", "goodsBaskets", "waterVat", "goodsBarrels", "woodPile"], "trees": ["trees/huangshanPine", "trees/twisted"]},
+      {"site": "stoneshelf", "count": 14, "streets": 2, "form": "line", "style": "homesCoast", "dust": 0.45, "things": ["netRack", "fishRack", "potClay", "goodsBaskets", "waterVat", "goodsBarrels", "woodPile"], "trees": ["trees/huangshanPine", "trees/twisted"]},
+      {"site": "gullwatch", "count": 13, "streets": 2, "form": "line", "style": "homesCoast", "dust": 0.35, "things": ["netRack", "fishRack", "potClay", "goodsBaskets", "waterVat", "goodsBarrels", "woodPile"], "trees": ["trees/huangshanPine", "trees/twisted"]}
+    ],
+    "countryside": 12, "farmsteads": "homesCoast"
+  },
+  "gates": [
+    {"road": "cloudpiercer", "at": [9966, 940], "model": "ribGate", "why": "the top of the hill road, where the sea first shows"},
+    {"road": "kunlun", "at": [9270, 557], "model": "ribGate", "why": "the last rib before Kunlun's gold"},
+    {"road": "beach", "at": [10652, 985], "model": "ribGate", "why": "the way on to the black beach"},
+    {"road": "isles", "at": [9390, -556], "model": "ribGate"},
+    {"road": "cloudpiercer", "at": [9797, 1508], "model": "ribGate", "why": "the last rib before the Cloudpiercer peaks"},
+    {"road": "southRoad", "at": [8090, -385], "model": "ribGate", "why": "the first rib on the road under the hills"}
+  ],
+  "spires": [
+    {"at": [10330, 760], "groups": 6, "tall": 0.6, "from": 40, "to": 300},
+    {"at": [9560, 120], "groups": 6, "tall": 0.6, "from": 40, "to": 380},
+    {"at": [9620, 700], "groups": 5, "tall": 0.6, "from": 40, "to": 300}
+  ],
+  "woods": {
+    "thin": 0.02,
+    "bamboo": 4,
+    "blossom": 0,
+    "swap": [["greenPine", "huangshanPine"], ["greenPineTall", "twistedTall"], ["greenPineDark", "huangshanPine"], ["tallPine", "huangshanPine"], ["bamboo", ""], ["blossom", "twisted"], ["plumBlossom", "huangshanPine"], ["wisteriaBloom", "twisted"], ["redTwisted", "huangshanPine"], ["banyan", "roundLeaf"]],
+    "mix": [
+      {"kind": "huangshanPine", "share": 3.6, "height": [6, 11]},
+      {"kind": "twisted", "share": 2.6, "height": [5, 8]},
+      {"kind": "roundLeaf", "share": 1.6, "height": [6, 9]},
+      {"kind": "deadTree", "share": 0.4, "height": [4, 7]}
+    ],
+    "shore": [
+      {"kind": "huangshanPine", "share": 2, "height": [4, 7]},
+      {"kind": "twisted", "share": 1.5, "height": [4, 6]}
+    ]
+  },
+  "posts": [
+    {"id": "tidewatchPier", "name": "Tidewatch Pier", "model": "tidewatchPier", "at": [9958.6, 249.7], "facing": 308, "keeps": "tidewatchPier", "stand": 6, "pool": 24},
+    {"id": "seaGate", "name": "the Sea Gate", "model": "seaGate", "at": [10151.8, 55.7], "facing": 319, "pool": 17},
+    {"id": "pier268", "name": "a fishing pier", "model": "pier", "at": [9926.1, 186.2], "facing": 268, "pool": 10},
+    {"id": "pier288", "name": "a fishing pier", "model": "pier", "at": [9931.3, 223.7], "facing": 288, "pool": 10},
+    {"id": "pier328", "name": "a fishing pier", "model": "pier", "at": [9977.2, 282.4], "facing": 328, "pool": 10},
+    {"id": "pier348", "name": "a fishing pier", "model": "pier", "at": [10012.3, 296.6], "facing": 348, "pool": 10},
+    {"id": "hpDrownedGate", "name": "the Drowned Gate", "model": "drownedGate", "at": [10838, 700], "facing": 290, "keeps": "hpDrownedGate", "pool": 12},
+    {"id": "terror_leviathanCoast", "name": "the stacks over the trench", "model": "seaStackB", "at": [10905, 905], "facing": 40, "keeps": "terror_leviathanCoast", "pool": 15},
+    {"model": "seaStackA", "at": [10960, 1000], "facing": 0, "pool": 12, "over": -0.1},
+    {"model": "seaStackC", "at": [10930, 1150], "facing": 60, "pool": 12, "over": -0.1},
+    {"model": "seaStackB", "at": [10880, 560], "facing": 120, "pool": 12, "over": -0.1},
+    {"model": "seaStackA", "at": [10839, 523], "facing": 200, "pool": 12, "over": -0.1},
+    {"model": "seaStackC", "at": [10742, 420], "facing": 0, "pool": 12, "over": -0.1},
+    {"model": "seaStackA", "at": [10694, 267], "facing": 40, "pool": 12, "over": -0.1},
+    {"model": "seaStackB", "at": [10617, 275], "facing": 0, "pool": 12, "over": -0.1},
+    {"model": "seaStackC", "at": [10563, 266], "facing": 90, "pool": 12, "over": -0.1},
+    {"model": "seaArch", "at": [10440, 150], "facing": 30, "pool": 12, "over": -0.1},
+    {"model": "seaStackA", "at": [10330, 20], "facing": 10, "pool": 12, "over": -0.1},
+    {"model": "seaStackB", "at": [10223, -102], "facing": 70, "pool": 12, "over": -0.1},
+    {"model": "seaStackC", "at": [10200, -170], "facing": 0, "pool": 12, "over": -0.1},
+    {"model": "seaArch", "at": [10070, -210], "facing": 310, "pool": 12, "over": -0.1},
+    {"model": "seaStackA", "at": [9995, -245], "facing": 0, "pool": 12, "over": -0.1},
+    {"model": "seaStackB", "at": [9870, -400], "facing": 30, "pool": 12, "over": -0.1},
+    {"model": "seaStackC", "at": [9760, -430], "facing": 0, "pool": 12, "over": -0.1},
+    {"model": "seaStackA", "at": [9640, -560], "facing": 120, "pool": 12, "over": -0.1},
+    {"model": "seaStackC", "at": [9560, -600], "facing": 50, "pool": 12, "over": -0.1},
+    {"model": "seaStackA", "at": [10640, 1760], "facing": 0, "pool": 12, "over": -0.1},
+    {"model": "seaStackB", "at": [10620, 1560], "facing": 200, "pool": 12, "over": -0.1},
+    {"model": "seaStackC", "at": [10960, 1260], "facing": 0, "pool": 12, "over": -0.1},
+    {"model": "seaStackA", "at": [10920, 1380], "facing": 90, "pool": 12, "over": -0.1},
+    {"id": "ferryPier", "name": "the Pearlhaven boat's pier", "model": "pier", "at": [9116, -745], "facing": 20, "pool": 10}
+  ],
+  "ferries": [
+    {"id": "coastIsles", "at": [9114, -750], "facing": 200, "to": "isleWest", "where": "Pearlhaven, in the Thousand Isles", "over": [9144, -2156]}
+  ],
+  "afloat": [
+    {"model": "junkReefed", "at": [9966.5, 175.4], "facing": 30},
+    {"model": "junkRed", "at": [10022.5, 260.9], "facing": 250},
+    {"model": "junk", "at": [10077.4, 240.6], "facing": 300},
+    {"model": "junk", "at": [10011.1, 124.2], "facing": 120},
+    {"model": "junkReefed", "at": [10112.7, 183.2], "facing": 10},
+    {"model": "junk", "at": [10480, 20], "facing": 70},
+    {"model": "junkRed", "at": [10725, 277], "facing": 240},
+    {"model": "junk", "at": [10990, 642], "facing": 200},
+    {"model": "junkReefed", "at": [10990, 1480], "facing": 20},
+    {"model": "junk", "at": [9922, -494], "facing": 80}
+  ],
+  "caravans": ["cloudpiercer", "kunlun"],
+  "climb": 300,
+  "mines": [[9500, 600], [9620, 330]],
+  "mineName": "the dragonvein cuttings",
+  "places": [
+    {"id": "southPavilion", "name": "the pavilion over the Isles' water", "model": "sectPavilion", "size": [6, 6, 5], "near": [8480, -670], "to": 170, "rise": 4, "on": "level", "facing": 180, "clear": 3, "path": 260, "about": [{"what": "stoneLantern", "at": [4.6, 3.4]}, {"what": "stoneBench", "at": [-5.4, 2.4], "turn": 90}, {"what": "nature/rock2", "at": [5.6, -3], "size": 0.9}]},
+    {"id": "northTower", "name": "the north tide tower", "model": "tideTower", "size": [9, 9, 17], "near": [10185, 85], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 319, "about": [{"what": "nature/rock3", "at": [-8, 5], "size": 1.4}, {"what": "nature/rock2", "at": [8, -5], "size": 1.1}, {"what": "postLanternRed", "at": [3.4, 6.2]}, {"what": "goodsJars", "at": [-6.4, -2]}]},
+    {"id": "southTower", "name": "the south tide tower", "model": "tideTower", "size": [9, 9, 17], "near": [10119, 27], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 319, "about": [{"what": "nature/rock3", "at": [8, 5], "size": 1.4}, {"what": "nature/rock2", "at": [-8, -5], "size": 1.1}, {"what": "postLanternRed", "at": [-3.4, 6.2]}, {"what": "waterVat", "at": [6.4, -2]}]},
+    {"id": "leviathanRibs", "name": "the leviathan's ribs", "model": "leviathanRibs", "size": [66, 30, 18], "near": [10735, 850], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 90, "clear": 4, "about": [{"what": "markBand", "at": [0, 17]}, {"what": "nature/rock3", "at": [-24, 17.5], "size": 1.2}, {"what": "nature/rock3", "at": [27, -17], "size": 1.5}, {"what": "nature/rock2", "at": [-30, -17], "size": 1}, {"what": "landStake", "at": [-12, 16.5]}, {"what": "landStake", "at": [12, 16.5]}]},
+    {"id": "greatJaw", "name": "the Great Jaw", "model": "greatJaw", "size": [17, 27, 13], "near": [10728, 790], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 170, "keeps": "leviathanJaw", "clear": 4, "about": [{"what": "stoneLantern", "at": [-6, 17.5]}, {"what": "stoneLantern", "at": [6, 17.5]}, {"what": "potClay", "at": [-7.2, 18.4]}, {"what": "potClay", "at": [7.4, 18.2]}, {"what": "nature/rock3", "at": [12.5, -6], "size": 1.3}, {"what": "nature/rock3", "at": [-12.5, -9], "size": 1}]},
+    {"id": "tailBones", "name": "the leviathan's tail", "model": "tailBones", "size": [33, 12, 4], "near": [10744, 912], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 84, "clear": 2, "about": [{"what": "nature/rock2", "at": [-18, 4], "size": 0.9}, {"what": "nature/rock3", "at": [18.5, -3], "size": 1.1}]},
+    {"id": "tideBell", "name": "the Tide Bell", "model": "tideBell", "size": [10, 10, 9], "near": [10868, 1060], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 270, "keeps": "tideBell"},
+    {"id": "shipSlip", "name": "the shipwright's slip", "model": "shipSlip", "size": [12, 20, 7], "near": [10620, 1330], "to": 130, "rise": 2, "on": "shore", "clear": 4, "path": 300, "about": [{"what": "goodsBaskets", "at": [-8.4, -6]}, {"what": "campTentA", "at": [10.6, -8.5]}, {"what": "waterVat", "at": [8.6, -3.4]}, {"what": "handCart", "at": [-9.4, -10], "turn": 30}, {"what": "goodsJars", "at": [8.8, 1.6]}, {"what": "postLanternRed", "at": [-7.6, -11.6]}]},
+    {"id": "towerBeach", "name": "the beach tower", "model": "tideTower", "size": [9, 9, 17], "near": [10600, 760], "to": 110, "rise": 4, "on": "hill", "facing": 100, "clear": 3, "grade": 0.24, "path": 260, "about": [{"what": "campTentA", "at": [-8.6, 2]}, {"what": "goodsJars", "at": [6.8, 3]}, {"what": "nature/rock3", "at": [8.4, -4], "size": 1.2}, {"what": "trees/huangshanPine", "at": [-9, -6], "height": 7}]},
+    {"id": "towerFerry", "name": "the ferry tower", "model": "tideTower", "size": [9, 9, 17], "near": [9300, -540], "to": 110, "rise": 4, "on": "level", "facing": 170, "clear": 3, "path": 220, "about": [{"what": "hitchRail", "at": [-7.8, 4.4]}, {"what": "waterVat", "at": [6.6, 3]}, {"what": "goodsJars", "at": [7, 1]}, {"what": "nature/rock2", "at": [-7.6, -4], "size": 1}, {"what": "trees/huangshanPine", "at": [9, -6], "height": 7}]},
+    {"id": "cliffPavilion", "name": "the pavilion over the Sea Gate", "model": "sectPavilion", "size": [6, 6, 5], "near": [10230, 330], "to": 140, "rise": 5, "on": "hill", "clear": 3, "grade": 0.24, "path": 400, "about": [{"what": "stoneLantern", "at": [4.6, 3.4]}, {"what": "stoneBench", "at": [-5.4, 1.4], "turn": 90}, {"what": "nature/rock3", "at": [-6.2, -4.4], "size": 1.1}]},
+    {"id": "ridgePagoda", "name": "the pagoda on the ridge", "model": "peakPagoda", "size": [11, 13, 19], "near": [10400, 900], "to": 160, "rise": 6, "on": "hill", "clear": 4, "grade": 0.24, "path": 600, "about": [{"what": "stoneLantern", "at": [-3.4, 9]}, {"what": "stoneLantern", "at": [3.4, 9]}, {"what": "stoneBench", "at": [-8.4, 5.4], "turn": 90}, {"what": "nature/rock3", "at": [9.4, 3], "size": 1.2}, {"what": "trees/huangshanPine", "at": [-10.5, -6], "height": 8}]},
+    {"id": "haltCloud", "name": "the drowned sailors' shrine under the peaks", "model": "waysideShrine", "size": [5, 5, 4], "near": [9806, 1492], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-5.6, 5.8]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}]},
+    {"id": "haltKunlun", "name": "the drowned sailors' shrine on the Kunlun road", "model": "roadShrine", "size": [2.2, 2.2, 2.6], "near": [9282, 556], "to": 30, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-5.6, 5.8]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}]},
+    {"id": "haltSouth", "name": "the drowned sailors' shrine under the hills", "model": "waysideShrine", "size": [5, 5, 4], "near": [8108, -392], "to": 30, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-5.6, 5.8]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}]},
+    {"id": "haltFerry", "name": "the shrine where one waits for the boat", "model": "waysideShrine", "size": [5, 5, 4], "near": [9176, -690], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-5.6, 5.8]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "goodsBaskets", "at": [5.6, 5.2]}]}
+  ],
+  "hunts": {"tideFlats": [10760, 1190], "drowningReach": [10680, 610]},
+  "banks": [
+    {"name": "the bank under the falls", "at": [9560, 1380]},
+    {"name": "the bank at Saltgrass", "at": [10400, 1590]},
+    {"name": "the black sand", "at": [10790, 960]}
+  ],
+  "plots": [
+    {"name": "the plot at Dewfield", "at": [10220, 1430]},
+    {"name": "the plot behind Ribstead", "at": [10470, 1120]},
+    {"name": "the plot over the ferry", "at": [9330, -500]}
+  ],
+  "seats": [
+    {"id": "seatRibs", "name": "the seat facing the bones", "at": [10640, 900], "within": 160, "on": "hill"},
+    {"id": "seatFalls", "name": "the seat by the falls", "at": [9540, 1290], "within": 200, "on": "shore"},
+    {"id": "seatSeaGate", "name": "the seat over the harbour", "at": [10120, 330], "within": 200, "on": "hill"},
+    {"id": "seatPines", "name": "the seat in the cliff pines", "at": [9600, -120], "within": 320, "on": "wood"},
+    {"id": "seatNorth", "name": "the seat on the north shore", "at": [10560, 1440], "within": 240, "on": "shore"},
+    {"id": "seatFerry", "name": "the seat above the ferry", "at": [9260, -560], "within": 240, "on": "hill"}
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "land": "venomJungle",
+  "town": {"name": "Nineleaf Camp", "at": [4800, -5392], "reach": 105, "arrive": [4746, -5383], "facing": 90},
+  "about": "Myriad Venom Jungle (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a high green table cut by two gorges and ending over the sea. Halls with green roofs stand in the great trees, joined by rope bridges; wisteria hangs off everything; beasts are kept in round pens; and in the west the ground has pools in it that nobody drinks from.",
+  "edgeKeep": 96,
+  "afoot": 1,
+  "wayside": "green",
+  "border": {"thick": 0.6, "reach": 140, "along": 50, "trees": 0.35, "stones": 0.25, "boulder": "mossyBoulder", "floor": ["fern", "plant", "bushGreen"], "fade": 140, "mix": [{"kind": "fanPalm", "share": 3, "height": [2.5, 4.5]}, {"kind": "roundLeaf", "share": 2, "height": [6, 10]}, {"kind": "banyan", "share": 0.6, "height": [8, 12]}]},
+  "look": {
+    "grass": "3f7333",
+    "earth": "6f5738",
+    "rock": "74806a",
+    "water": "2c9c90",
+    "blades": 1.0,
+    "haze": "bcd8bf",
+    "hazeBy": 0.45,
+    "near": 0.6,
+    "far": 0.72,
+    "patches": [
+      {"at": [3720, -5640], "half": [230, 190], "grass": "5a6236", "earth": "4a4630", "rock": "5f6350", "blades": 0.35, "thin": 0.02, "reeds": 0.3, "mix": [{"kind": "twisted", "share": 2, "height": [5, 8]}, {"kind": "deadTree", "share": 2, "height": [5, 9]}, {"kind": "fanPalm", "share": 2, "height": [2.5, 4]}, {"kind": "banyan", "share": 1, "height": [8, 12]}], "why": "where the venom gets into the ground"},
+      {"at": [4800, -6650], "half": [3400, 140], "grass": "7c9150", "earth": "b39d6c", "rock": "8d8a76", "blades": 0.75, "thin": -0.02, "mix": [{"kind": "seaPalm", "share": 4, "height": [7, 12]}, {"kind": "fanPalm", "share": 2, "height": [2.5, 4]}, {"kind": "roundLeaf", "share": 1.5, "height": [6, 9]}, {"kind": "twisted", "share": 0.8, "height": [5, 7]}], "why": "the shelf above the sea"},
+      {"at": [5300, -3800], "half": [2600, 170], "grass": "8a9a48", "earth": "a3835a", "rock": "8d7c60", "blades": 0.7, "thin": 0.04, "mix": [{"kind": "roundLeaf", "share": 2, "height": [6, 10]}, {"kind": "datePalm", "share": 1.5, "height": [7, 11]}, {"kind": "fanPalm", "share": 1.5, "height": [2, 3.5]}, {"kind": "redTwisted", "share": 1, "height": [5, 8]}], "why": "the desert's side of it"},
+      {"at": [4800, -5392], "half": [150, 140], "grass": "5f6b3f", "earth": "6a5236", "blades": 0.5, "thin": 0, "why": "Nineleaf Camp: trodden earth under the great trees, not lawn"},
+      {"at": [4975, -5010], "half": [105, 95], "grass": "57704a", "earth": "6b5a40", "blades": 0.55, "thin": 0, "why": "Fernwater: wet ground by the river"},
+      {"at": [6180, -5200], "half": [115, 105], "grass": "66693f", "earth": "6d5539", "blades": 0.45, "thin": 0, "why": "Mistpen: ground the beasts have trampled"},
+      {"at": [4560, -6590], "half": [110, 100], "grass": "838a55", "earth": "8f7a52", "blades": 0.55, "thin": 0, "why": "Saltvine: garden ground, salt in it"},
+      {"at": [4400, -5600], "half": [80, 75], "grass": "4a6a3a", "earth": "5f4d34", "blades": 0.7, "thin": 0.3, "why": "before the Mother Tree: open enough to see it from the road"},
+      {"at": [4735, -6215], "half": [55, 50], "grass": "5b6a3c", "earth": "5f4d34", "blades": 0.6, "thin": 0.3, "why": "the clearing before the nest"},
+      {"at": [6770, -5622], "half": [60, 55], "grass": "4f7440", "earth": "5f4d34", "blades": 0.8, "thin": 0.3, "why": "before the hanging garden, so that one can look up"},
+      {"at": [7105, -5066], "half": [70, 55], "grass": "59603c", "earth": "55452f", "blades": 0.4, "thin": 0.35, "why": "before the hollow tree: little grows"},
+      {"at": [3960, -5296], "half": [55, 50], "grass": "4a6a3a", "earth": "5f4d34", "blades": 0.7, "thin": 0.25, "why": "before the Coiled Idol"}
+    ]
+  },
+  "hills": {"jag": 4, "ridge": 6, "from": 40, "full": 160, "scale": 190},
+  "erosion": {"drops": 200000, "steps": 64, "erode": 0.28, "deposit": 0.28, "capacity": 4.5, "inertia": 0.06, "evaporate": 0.015, "gravity": 4, "maxCut": 4, "maxFill": 2},
+  "grain": {"broad": 1.2, "fine": 0.24, "rock": 2.4},
+  "sites": [
+    {"id": "nineleaf", "name": "Nineleaf Camp", "kind": "hunter", "at": [4800, -5392], "radius": 96, "height": 63, "ease": 60, "why": "the tamers' camp on the high ground between two gorges, half of it up in its trees"},
+    {"id": "fernwater", "name": "Fernwater", "kind": "riverside", "at": [4975, -5010], "radius": 48, "height": 19.5, "ease": 34, "why": "in the gorge under the camp, where the road meets the water"},
+    {"id": "mistpen", "name": "Mistpen", "kind": "hunter", "at": [6180, -5200], "radius": 58, "height": 62, "ease": 60, "why": "the far pens, for beasts nobody wants near the camp"},
+    {"id": "saltvine", "name": "Saltvine", "kind": "farming", "at": [4560, -6590], "radius": 50, "height": 9, "ease": 60, "why": "gardens on the shelf between the jungle's edge and the sea"}
+  ],
+  "mounds": [
+    {"at": [4630, -5178], "radius": 46, "level": 61, "ease": 18, "why": "the Myriad Beast hall's yard (owner, 2026-12-18)"},
+    {"at": [4400, -5650], "radius": 54, "level": 73, "ease": 46, "why": "the Mother Tree's own ground"},
+    {"at": [3720, -5640], "radius": 86, "level": 62, "ease": 50, "why": "the hollow where the venom pools lie"},
+    {"at": [7150, -5060], "radius": 34, "level": 66, "ease": 44, "why": "where nothing else has grown"},
+    {"at": [4760, -6230], "radius": 26, "level": 48, "ease": 40, "why": "the nest's clearing"},
+    {"at": [6790, -5640], "radius": 30, "level": 62, "ease": 40, "why": "before the hanging garden"}
+  ],
+  "cliffs": {
+    "step": 15,
+    "lean": 0.36,
+    "swell": 17,
+    "from": 9,
+    "shelf": 0.35,
+    "half": 15,
+    "ease": 20,
+    "tables": [
+      {"at": [5035, -5485], "half": [85, 65], "turn": 20, "height": 30, "why": "over the camp, where one looks on arriving"},
+      {"at": [4850, -5665], "half": [130, 65], "turn": 5, "height": 28, "why": "behind the camp"},
+      {"at": [4790, -5190], "half": [95, 55], "turn": 0, "height": 28, "why": "north of the camp"},
+      {"at": [4500, -5080], "half": [120, 80], "turn": 0, "height": 30, "why": "where the camp falls rise"},
+      {"at": [5470, -5060], "half": [85, 70], "turn": 10, "height": 30, "why": "across the gorge from Fernwater"},
+      {"at": [5370, -4730], "half": [75, 90], "turn": 0, "height": 28, "why": "over the desert road"},
+      {"at": [4345, -5790], "half": [140, 75], "turn": -10, "height": 34, "why": "behind the Mother Tree"},
+      {"at": [4200, -5640], "half": [60, 90], "turn": 0, "height": 26, "why": "west of the Mother Tree"},
+      {"at": [3960, -5780], "half": [130, 80], "turn": 20, "height": 30, "why": "over the pools"},
+      {"at": [3590, -5480], "half": [90, 80], "turn": 0, "height": 28, "why": "north of the pools"},
+      {"at": [3500, -5140], "half": [120, 80], "turn": 0, "height": 34, "why": "over the Dust River"},
+      {"at": [3560, -4740], "half": [130, 70], "turn": -15, "height": 30, "why": "over the old war road"},
+      {"at": [4080, -4880], "half": [110, 70], "turn": -40, "height": 28, "why": ""},
+      {"at": [4230, -5090], "half": [70, 80], "turn": 0, "height": 26, "why": ""},
+      {"at": [5240, -5560], "half": [60, 70], "turn": 0, "height": 20, "why": ""},
+      {"at": [5700, -4700], "half": [90, 90], "turn": 0, "height": 30, "why": "over the pen road"},
+      {"at": [5930, -4900], "half": [100, 60], "turn": -20, "height": 28, "why": ""},
+      {"at": [6330, -4960], "half": [120, 70], "turn": 0, "height": 30, "why": ""},
+      {"at": [6420, -5560], "half": [90, 60], "turn": 0, "height": 26, "why": ""},
+      {"at": [6900, -5780], "half": [130, 80], "turn": 0, "height": 32, "why": "behind the hanging garden"},
+      {"at": [7230, -5220], "half": [90, 90], "turn": 0, "height": 30, "why": "behind the hollow tree"},
+      {"at": [6950, -4940], "half": [110, 60], "turn": 0, "height": 28, "why": ""},
+      {"at": [4480, -5960], "half": [80, 90], "turn": 0, "height": 26, "why": ""},
+      {"at": [4840, -6020], "half": [80, 110], "turn": 0, "height": 28, "why": "over the Saltvine road"},
+      {"at": [6780, -5980], "half": [70, 120], "turn": 0, "height": 28, "why": ""},
+      {"at": [6480, -6150], "half": [60, 110], "turn": 0, "height": 26, "why": ""}
+    ],
+    "ways": [[[2940, -4352], [2959, -4369], [2974, -4390], [2985, -4414], [2998, -4436], [3010, -4459], [3029, -4477], [3041, -4500], [3050, -4522], [3066, -4542], [3073, -4568], [3076, -4593], [3086, -4616], [3104, -4634], [3125, -4649], [3145, -4665], [3161, -4686], [3187, -4687], [3199, -4708], [3215, -4729], [3233, -4746], [3247, -4768], [3260, -4790], [3274, -4812], [3284, -4836], [3305, -4851], [3326, -4861], [3352, -4865], [3376, -4874], [3398, -4883], [3423, -4891], [3448, -4898], [3474, -4902], [3499, -4900], [3521, -4913], [3544, -4925], [3570, -4927], [3595, -4924], [3621, -4922], [3644, -4912], [3670, -4906], [3694, -4898], [3715, -4883], [3739, -4874], [3765, -4873], [3787, -4886], [3805, -4904], [3829, -4908], [3853, -4918], [3876, -4930], [3900, -4938], [3925, -4932], [3950, -4936], [3973, -4948], [3981, -4972], [3992, -4994], [4010, -5012], [4027, -5029], [4043, -5050], [4066, -5062], [4090, -5071], [4108, -5089], [4126, -5108], [4140, -5130], [4154, -5151], [4170, -5172], [4181, -5193], [4194, -5216], [4215, -5231], [4238, -5241], [4264, -5245], [4286, -5254], [4308, -5265], [4332, -5263], [4356, -5253], [4374, -5269], [4384, -5293], [4402, -5312], [4423, -5327], [4448, -5327], [4474, -5330], [4499, -5336], [4524, -5344], [4547, -5354], [4568, -5366], [4593, -5374], [4618, -5381], [4639, -5395], [4663, -5406], [4687, -5403], [4700, -5388]], [[4896, -5388], [4915, -5371], [4933, -5354], [4952, -5339], [4968, -5320], [4974, -5295], [4985, -5272], [4986, -5248], [4997, -5225], [4992, -5200], [4988, -5174], [4984, -5149], [5000, -5131], [5016, -5111], [5021, -5086], [5013, -5061], [5013, -5035], [5017, -5010], [5010, -4987], [5005, -4961], [5010, -4936], [5014, -4911], [5021, -4885], [5032, -4862], [5036, -4837], [5037, -4811], [5039, -4785], [5047, -4762], [5054, -4737], [5061, -4712], [5070, -4690], [5074, -4665], [5083, -4642], [5090, -4618], [5098, -4593], [5110, -4570], [5111, -4544], [5116, -4519], [5126, -4495], [5132, -4471], [5133, -4447], [5140, -4422], [5156, -4402], [5178, -4392], [5193, -4372], [5205, -4349], [5219, -4328], [5234, -4309], [5259, -4303], [5283, -4293], [5305, -4281], [5327, -4267], [5349, -4253], [5370, -4238], [5391, -4227], [5415, -4217], [5437, -4203], [5455, -4185], [5476, -4170], [5499, -4156], [5522, -4144], [5547, -4139], [5571, -4130], [5592, -4118], [5616, -4108], [5642, -4102], [5653, -4096]], [[4608, -4000], [4632, -4004], [4657, -4002], [4680, -4009], [4706, -4013], [4731, -4008], [4756, -4002], [4778, -3989], [4803, -3981], [4829, -3979], [4854, -3982], [4878, -3992], [4904, -3997], [4927, -3985], [4953, -3986], [4978, -3989], [5001, -4001], [5026, -4000], [5050, -4010], [5075, -4009], [5099, -4004], [5120, -3998]], [[4740, -5462], [4721, -5480], [4702, -5497], [4678, -5507], [4667, -5528], [4649, -5546], [4623, -5546], [4601, -5557], [4580, -5572], [4560, -5589], [4538, -5601], [4514, -5591], [4490, -5587], [4467, -5598], [4442, -5592], [4416, -5590], [4400, -5590]], [[4590, -5566], [4588, -5540], [4568, -5524], [4545, -5517], [4524, -5501], [4500, -5494], [4476, -5497], [4450, -5494], [4425, -5495], [4402, -5488], [4378, -5479], [4352, -5482], [4327, -5488], [4301, -5489], [4279, -5502], [4254, -5510], [4230, -5519], [4205, -5513], [4179, -5512], [4153, -5510], [4127, -5508], [4104, -5517], [4085, -5534], [4065, -5551], [4049, -5571], [4032, -5588], [4010, -5602], [3987, -5611], [3963, -5606], [3938, -5604], [3913, -5611], [3889, -5621], [3865, -5622], [3839, -5624], [3816, -5615], [3810, -5610]], [[4670, -5520], [4676, -5544], [4668, -5567], [4664, -5592], [4661, -5618], [4659, -5644], [4654, -5670], [4647, -5694], [4646, -5720], [4650, -5746], [4652, -5771], [4659, -5796], [4658, -5821], [4660, -5845], [4671, -5869], [4666, -5894], [4668, -5920], [4686, -5937], [4705, -5954], [4714, -5976], [4716, -6002], [4718, -6026], [4708, -6049], [4693, -6070], [4678, -6092], [4666, -6115], [4658, -6139], [4668, -6163], [4666, -6188], [4670, -6214], [4662, -6237], [4640, -6250], [4619, -6263], [4604, -6282], [4602, -6308], [4601, -6334], [4618, -6353], [4597, -6367], [4573, -6377], [4550, -6389], [4552, -6413], [4566, -6435], [4580, -6457], [4560, -6471], [4535, -6476], [4511, -6482], [4486, -6486], [4478, -6510], [4488, -6533], [4512, -6533], [4537, -6534], [4560, -6543], [4570, -6545]], [[4570, -6545], [4545, -6540], [4519, -6542], [4497, -6551], [4472, -6557], [4446, -6558], [4421, -6561], [4398, -6569], [4374, -6577], [4348, -6579], [4322, -6579], [4297, -6572], [4273, -6564], [4247, -6558], [4222, -6557], [4197, -6560], [4171, -6560], [4147, -6571], [4122, -6568], [4097, -6561], [4071, -6560], [4045, -6561], [4021, -6559], [3996, -6557], [3972, -6551], [3947, -6557], [3922, -6562], [3896, -6563], [3870, -6564], [3845, -6563], [3821, -6567], [3798, -6578], [3773, -6576], [3748, -6575], [3726, -6566], [3700, -6561], [3676, -6557], [3655, -6572], [3630, -6581], [3606, -6588], [3581, -6593], [3558, -6601], [3538, -6587], [3522, -6567], [3501, -6553], [3477, -6542], [3451, -6541], [3426, -6548], [3401, -6552], [3375, -6556], [3350, -6561], [3325, -6557], [3300, -6551], [3276, -6546], [3252, -6536], [3227, -6531], [3202, -6535], [3178, -6525], [3152, -6530], [3128, -6537], [3102, -6536], [3100, -6511], [3096, -6485], [3076, -6472], [3063, -6494], [3057, -6518], [3038, -6534], [3012, -6534], [2989, -6522], [2963, -6520], [2960, -6520]], [[6680, -5530], [6704, -5540], [6714, -5562], [6704, -5584], [6691, -5606], [6671, -5622], [6656, -5641], [6642, -5663], [6646, -5688], [6652, -5713], [6663, -5736], [6664, -5762], [6666, -5788], [6661, -5813], [6656, -5838], [6669, -5861], [6673, -5886], [6664, -5910], [6651, -5932], [6634, -5952], [6622, -5975], [6616, -6000], [6607, -6022], [6600, -6048], [6602, -6073], [6605, -6098], [6613, -6122], [6631, -6140], [6628, -6164], [6623, -6189], [6605, -6207], [6602, -6233], [6602, -6259], [6602, -6283], [6597, -6308], [6587, -6332], [6579, -6357], [6576, -6382], [6567, -6407], [6560, -6432], [6550, -6456], [6541, -6480], [6538, -6506], [6542, -6532], [6542, -6557], [6540, -6560]], [[5210, -4340], [5236, -4340], [5258, -4349], [5271, -4370], [5282, -4391], [5295, -4414], [5308, -4434], [5321, -4456], [5332, -4480], [5347, -4501], [5367, -4517], [5379, -4540], [5393, -4562], [5405, -4585], [5419, -4606], [5429, -4628], [5442, -4650], [5445, -4675], [5460, -4696], [5475, -4717], [5485, -4741], [5502, -4760], [5517, -4782], [5536, -4799], [5555, -4817], [5567, -4840], [5582, -4861], [5600, -4880], [5621, -4894], [5641, -4911], [5663, -4925], [5686, -4934], [5708, -4945], [5719, -4968], [5736, -4988], [5762, -4988], [5787, -4994], [5809, -5007], [5830, -5022], [5853, -5033], [5876, -5046], [5894, -5064], [5916, -5075], [5939, -5086], [5960, -5097], [5985, -5106], [6006, -5120], [6018, -5143], [6028, -5164], [6045, -5184], [6069, -5190], [6095, -5188], [6115, -5173], [6130, -5180]], [[6230, -5220], [6250, -5236], [6269, -5255], [6289, -5270], [6304, -5291], [6328, -5301], [6348, -5316], [6370, -5330], [6385, -5351], [6402, -5370], [6427, -5374], [6452, -5377], [6472, -5394], [6494, -5406], [6520, -5409], [6543, -5420], [6560, -5439], [6571, -5462], [6565, -5487], [6575, -5510], [6596, -5525], [6619, -5536], [6645, -5537], [6670, -5533], [6695, -5536], [6721, -5541], [6745, -5549], [6763, -5566], [6775, -5588], [6770, -5600]], [[6330, -5300], [6352, -5287], [6377, -5279], [6401, -5278], [6426, -5270], [6447, -5256], [6465, -5237], [6488, -5225], [6513, -5217], [6538, -5221], [6561, -5210], [6579, -5194], [6599, -5177], [6614, -5156], [6636, -5143], [6661, -5139], [6685, -5149], [6711, -5145], [6736, -5138], [6760, -5129], [6784, -5125], [6808, -5136], [6828, -5148], [6854, -5146], [6876, -5133], [6896, -5116], [6914, -5097], [6937, -5088], [6961, -5087], [6986, -5081], [7010, -5076], [7035, -5072], [7061, -5069], [7087, -5070], [7090, -5070]], [[4800, -5392], [4825, -5395], [4850, -5402], [4856, -5402]], [[4800, -5392], [4808, -5369], [4808, -5343], [4810, -5336]], [[4800, -5392], [4775, -5392], [4750, -5384], [4743, -5382]], [[4800, -5392], [4799, -5418], [4793, -5441], [4790, -5448]], [[5027, -5024], [5019, -5001], [5016, -4976]], [[4975, -5010], [4958, -5030], [4934, -5027], [4927, -5024]], [[6180, -5200], [6205, -5206], [6213, -5209]], [[6180, -5200], [6155, -5195], [6147, -5191]], [[4622, -6619], [4599, -6632], [4575, -6625], [4552, -6613], [4529, -6606], [4503, -6602], [4493, -6601]], [[4829, -5463], [4837, -5488], [4842, -5513], [4849, -5538], [4853, -5563], [4864, -5585], [4877, -5608], [4894, -5627], [4899, -5632]], [[4970, -4972], [4970, -4946], [4976, -4921], [4972, -4895], [4972, -4871], [4963, -4847], [4952, -4832]], [[6192, -5155], [6209, -5136], [6224, -5117], [6242, -5098], [6250, -5074], [6244, -5049], [6245, -5023], [6245, -4999], [6245, -4975], [6247, -4949]], [[4550, -6551], [4529, -6536], [4504, -6529], [4480, -6524], [4480, -6499], [4483, -6473], [4484, -6449], [4484, -6425], [4480, -6399], [4485, -6374], [4489, -6348], [4493, -6339]], [[4590, -6470], [4593, -6444], [4591, -6437]], [[3810, -5610], [3815, -5585], [3824, -5561], [3834, -5537], [3840, -5512], [3850, -5489], [3858, -5464], [3863, -5439], [3859, -5414], [3851, -5390], [3848, -5364], [3837, -5364]], [[3583, -4924], [3585, -4938]], [[4558, -5360], [4563, -5352]], [[4881, -5614], [4858, -5627], [4852, -5636]], [[6245, -5029], [6220, -5033], [6196, -5039], [6177, -5026]], [[6057, -5190], [6050, -5213], [6046, -5238], [6036, -5262], [6033, -5270]], [[5639, -4910], [5625, -4931], [5618, -4955], [5603, -4976], [5586, -4995], [5570, -5014], [5549, -5028], [5538, -5050], [5528, -5073], [5514, -5095], [5497, -5112], [5480, -5129], [5464, -5150], [5454, -5171]], [[3010, -6533], [3001, -6551]], [[6547, -6461], [6559, -6466]], [[4667, -6231], [4685, -6250], [4705, -6266], [4726, -6280], [4750, -6289], [4770, -6297]]]
+  },
+  "water": {"bank": 10, "lip": 2.5, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8},
+  "rivers": {"keepOut": 0.5},
+  "courses": [
+    {"id": "gardenFalls", "points": [[6860, -5520, 5, 63], [6760, -5500, 6, 60], [6640, -5490, 6, 57]], "why": "the garden's stream"},
+    {"id": "campFalls", "points": [[4480, -5085, 4, 120], [4560, -5060, 5, 115], [4640, -5050, 5, 105], [4740, -5040, 5, 90], [4830, -5030, 5, 75], [4910, -5070, 5, 60], [4990, -5095, 6, 18]], "why": "off the table in shelves into Fernwater's reach"},
+    {"id": "farFalls", "points": [[5500, -5065, 4, 130], [5430, -5080, 5, 125], [5350, -5110, 5, 110], [5280, -5140, 5, 80], [5210, -5150, 6, 40], [5150, -5160, 7, 17]], "why": "across the gorge from Fernwater, seen from the road"},
+    {"id": "roadFalls", "points": [[5395, -4725, 4, 120], [5330, -4705, 5, 110], [5250, -4690, 5, 70], [5180, -4688, 6, 30], [5130, -4690, 7, 15.5]], "why": "beside the desert road"},
+    {"id": "dustFalls", "points": [[3560, -5150, 4, 130], [3450, -5180, 5, 120], [3350, -5200, 5, 90], [3240, -5210, 6, 50], [3160, -5220, 7, 10], [3095, -5225, 8, 0.1]], "why": "off the war road's table into the Dust River"},
+    {"id": "motherStream", "points": [[4350, -5800, 4, 130], [4420, -5890, 5, 120], [4400, -6010, 5, 110], [4380, -6150, 6, 100], [4400, -6290, 6, 90], [4400, -6390, 7, 70], [4390, -6480, 7, 30], [4390, -6570, 8, 10], [4395, -6690, 9, 0.1]], "why": "the painting's falls south of the Mother Tree, and over the shelf to the sea"}
+  ],
+  "roads": {
+    "flow": 30,
+    "kinds": {"imperial": {"width": 8, "grade": 0.083}, "avenue": {"width": 10, "grade": 0.083}, "street": {"width": 6, "grade": 0.125}, "country": {"width": 5, "grade": 0.125}, "mountain": {"width": 5, "grade": 0.167}, "lane": {"width": 2.5, "grade": 0.22}},
+    "list": [
+      {"id": "battlefield", "name": "the old war road", "kind": "country", "points": [[2938, -4352], [3010, -4460], [3080, -4580], [3160, -4690], [3260, -4790], [3370, -4870], [3490, -4905], [3662, -4909], [3800, -4905], [3967, -4940], [4100, -5080], [4242, -5244], [4400, -5310], [4560, -5360], [4700, -5388]]},
+      {"id": "mirage", "name": "the desert road", "kind": "country", "points": [[4896, -5388], [4965, -5325], [4988, -5230], [4996, -5130], [5012, -5050], [5010, -4940], [5036, -4800], [5076, -4660], [5114, -4520], [5140, -4420], [5210, -4340], [5290, -4292], [5400, -4222], [5500, -4155], [5590, -4118], [5653, -4096]]},
+      {"id": "warRoad", "name": "the old war road", "kind": "country", "points": [[4608, -4000], [4740, -4010], [4870, -3990], [5000, -4005], [5120, -3998]]},
+      {"id": "mother", "name": "the Mother Tree's road", "kind": "country", "points": [[4740, -5462], [4670, -5520], [4590, -5566], [4500, -5580], [4400, -5590]]},
+      {"id": "pools", "name": "the frog-catchers' trail", "kind": "mountain", "points": [[4590, -5566], [4480, -5500], [4340, -5480], [4200, -5510], [4060, -5560], [3930, -5600], [3810, -5610]]},
+      {"id": "south", "name": "the Saltvine road", "kind": "mountain", "points": [[4670, -5520], [4660, -5640], [4650, -5780], [4670, -5930], [4690, -6080], [4670, -6230], [4630, -6360], [4590, -6470], [4570, -6545]]},
+      {"id": "shelf", "name": "the shelf road", "kind": "country", "points": [[4570, -6545], [4450, -6560], [4300, -6570], [4100, -6560], [3900, -6560], [3700, -6560], [3500, -6550], [3300, -6550], [3100, -6540], [2960, -6520]]},
+      {"id": "seaTrail", "name": "the trail down to the sea", "kind": "mountain", "points": [[6680, -5530], [6640, -5660], [6660, -5820], [6620, -5980], [6640, -6140], [6600, -6300], [6560, -6440], [6540, -6560]]},
+      {"id": "pens", "name": "the pen road", "kind": "mountain", "points": [[5210, -4340], [5300, -4420], [5370, -4520], [5440, -4640], [5510, -4770], [5600, -4880], [5720, -4970], [5860, -5040], [6000, -5110], [6130, -5180]]},
+      {"id": "garden", "name": "the garden trail", "kind": "mountain", "points": [[6230, -5220], [6330, -5300], [6450, -5370], [6570, -5450], [6680, -5530], [6770, -5600]]},
+      {"id": "grandmother", "name": "the trail nobody keeps up", "kind": "lane", "points": [[6330, -5300], [6460, -5240], [6600, -5180], [6760, -5130], [6920, -5090], [7090, -5070]]}
+    ]
+  },
+  "layout": {
+    "lookout": 0.2,
+    "kitDistrict": {"from": [4700, -5490], "to": [4900, -5300], "buildings": "everywhere", "why": "the camp"},
+    "towns": [
+      {"site": "nineleaf", "count": 46, "streets": 4, "form": "cluster", "style": "homesJungle", "mud": 0.4, "things": ["hideRack", "herbTrays", "goodsBaskets", "waterVat", "woodPile", "potClay"], "trees": ["trees/fanPalm", "trees/roundLeaf"]},
+      {"site": "fernwater", "count": 18, "streets": 2, "form": "bank", "style": "homesJungle", "mud": 0.3, "things": ["hideRack", "herbTrays", "goodsBaskets", "waterVat", "woodPile", "potClay"], "trees": ["trees/fanPalm", "trees/roundLeaf"]},
+      {"site": "mistpen", "count": 16, "streets": 2, "form": "cluster", "style": "homesJungle", "mud": 0.45, "things": ["hideRack", "herbTrays", "goodsBaskets", "waterVat", "woodPile", "potClay"], "trees": ["trees/fanPalm", "trees/roundLeaf"]},
+      {"site": "saltvine", "count": 16, "streets": 2, "form": "line", "style": "homesJungle", "mud": 0.3, "things": ["hideRack", "herbTrays", "goodsBaskets", "waterVat", "woodPile", "potClay"], "trees": ["trees/fanPalm", "trees/roundLeaf"]}
+    ],
+    "countryside": 6, "farmsteads": "homesJungle"
+  },
+  "waterside": [
+    {"models": ["stiltHouseA", "stiltHouseB"], "near": [5050, -4980], "to": 200, "count": 7, "apart": 14, "over": 5}
+  ],
+  "colours": {"9c3027": "3f7d68", "80271f": "2f6353"},
+  "bridges": "timber",
+  "gates": [
+    {"road": "battlefield", "at": [4560, -5360], "model": "reedGate", "why": "the camp's own gate"},
+    {"road": "mother", "at": [4590, -5566], "model": "reedGate"},
+    {"road": "battlefield", "at": [2992, -4428], "model": "reedGate", "why": "over the Dust River, where the battlefield ends"},
+    {"road": "mirage", "at": [5590, -4120], "model": "reedGate", "why": "the last shade before the sand"},
+    {"road": "warRoad", "at": [4660, -4002], "model": "reedGate", "why": "the war road comes in from the battlefield"},
+    {"road": "warRoad", "at": [5066, -4010], "model": "reedGate", "why": "and goes out to the sand"}
+  ],
+  "woods": {
+    "thin": -0.16,
+    "bamboo": 5,
+    "blossom": 0,
+    "swap": [["greenPine", "roundLeafTall"], ["greenPineTall", "roundLeafTall"], ["greenPineDark", "roundLeaf"], ["tallPine", "roundLeafTall"], ["blossom", "fanPalm"], ["plumBlossom", "roundLeaf"]],
+    "mix": [
+      {"kind": "jungleGiant", "share": 2.2, "height": [22, 32]},
+      {"kind": "banyan", "share": 2, "height": [11, 17]},
+      {"kind": "roundLeaf", "share": 3, "height": [8, 13]},
+      {"kind": "fanPalm", "share": 2.2, "height": [2.5, 4.5]},
+      {"kind": "datePalm", "share": 1.2, "height": [8, 12]},
+      {"kind": "twisted", "share": 1, "height": [5, 8]}
+    ],
+    "shore": [
+      {"kind": "fanPalm", "share": 3, "height": [2.5, 4.5]},
+      {"kind": "banyan", "share": 1.6, "height": [9, 14]},
+      {"kind": "roundLeaf", "share": 2, "height": [6, 10]},
+      {"kind": "willow", "share": 0.8, "height": [6, 9]},
+      {"kind": "datePalm", "share": 1.4, "height": [7, 11]}
+    ]
+  },
+  "caravans": ["battlefield", "mirage"],
+  "climb": 320,
+  "mines": [[5560, -5010]],
+  "mineName": "the green-copper diggings",
+  "places": [
+    {"id": "motherTree", "name": "the Mother Tree", "model": "motherTree", "size": [74, 46, 34], "near": [4400, -5655], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 10, "keeps": "motherTree", "clear": 4, "about": [{"what": "bannerGreen", "at": [-8, 25]}, {"what": "bannerGreen", "at": [8, 25]}, {"what": "goodsBaskets", "at": [-5.5, 26]}, {"what": "potClay", "at": [5.5, 26]}]},
+    {"id": "mothersNest", "name": "the Mother's Nest", "model": "mothersNest", "size": [22, 20, 14], "near": [4760, -6232], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 300, "clear": 4, "path": 200, "about": [{"what": "secretBones", "at": [-7, 12]}, {"what": "nature/mossyBoulder", "at": [9, 12.4], "size": 1.2}, {"what": "nature/fern", "at": [-10.4, 12], "size": 0.9}]},
+    {"id": "hangingGarden", "name": "the Hanging Garden", "model": "hangingGarden", "size": [32, 24, 14], "near": [6792, -5652], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 330, "keeps": "hpHangedGarden", "clear": 4, "path": 160, "about": [{"what": "stoneBench", "at": [-7, 14.4], "turn": 180}, {"what": "stoneLantern", "at": [7, 14]}]},
+    {"id": "hollowTree", "name": "the hollow tree", "model": "hollowTree", "size": [34, 34, 20], "near": [7154, -5058], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 260, "keeps": "terror_venomJungle", "clear": 5, "path": 160, "about": [{"what": "secretBones", "at": [-8, 19]}, {"what": "nature/mossyBoulder", "at": [10, 19], "size": 1.4}, {"what": "trees/deadTree", "at": [-15, 19.5], "height": 7}]},
+    {"id": "coiledIdol", "name": "the Coiled Idol", "model": "coiledIdol", "size": [13, 13, 14], "near": [3900, -5330], "to": 170, "rise": 4, "on": "level", "facing": 40, "keeps": "coiledIdol", "clear": 8, "grade": 0.24, "path": 600, "about": [{"what": "potClay", "at": [-4, 8.4]}, {"what": "potBlue", "at": [4, 8.4]}, {"what": "stoneLantern", "at": [-7.6, 7.6]}, {"what": "stoneLantern", "at": [7.6, 7.6]}, {"what": "nature/fern", "at": [-8.6, -4], "size": 0.9}]},
+    {"id": "vineGate", "name": "the Vine-Eaten Gate", "model": "vineGate", "size": [16, 6, 16], "near": [3620, -4990], "to": 150, "rise": 4, "on": "level", "facing": 0, "keeps": "vineEatenGate", "clear": 5, "path": 400, "about": [{"what": "nature/mossyBoulder", "at": [-10, 2.4], "size": 1.2}, {"what": "nature/mossyBoulder", "at": [10.4, -2], "size": 1.4}, {"what": "nature/fern", "at": [-9.6, 5], "size": 0.9}, {"what": "nature/fern", "at": [6.6, 5.4], "size": 0.9}]},
+    {"id": "penA", "name": "the beast pens above the camp", "model": "beastPen", "size": [34, 26, 4], "near": [4600, -5190], "to": 170, "rise": 4, "on": "level", "facing": 200, "clear": 3, "path": 300, "about": [{"what": "waterVat", "at": [-12, 14.8]}, {"what": "hayStack", "at": [13, 16]}, {"what": "handCart", "at": [8, 15.4], "turn": 20}]},
+    {"id": "penB", "name": "the great pen", "model": "beastPen", "size": [34, 26, 4], "near": [4960, -5560], "to": 170, "rise": 4, "on": "level", "facing": 330, "clear": 3, "path": 300, "about": [{"what": "waterVat", "at": [12, 14.8]}, {"what": "hayStack", "at": [-13, 16]}, {"what": "handCart", "at": [-8, 15.4], "turn": 20}]},
+    {"id": "penC", "name": "the far pens", "model": "beastPen", "size": [34, 26, 4], "near": [6290, -5090], "to": 150, "rise": 4, "on": "level", "facing": 220, "clear": 3, "grade": 0.24, "path": 300, "about": [{"what": "waterVat", "at": [-12, 14.8]}, {"what": "hayStack", "at": [13, 16]}, {"what": "handCart", "at": [8, 15.4], "turn": 20}]},
+    {"id": "penD", "name": "the far pens", "model": "beastPen", "size": [34, 26, 4], "near": [6060, -5320], "to": 150, "rise": 4, "on": "level", "facing": 20, "clear": 3, "grade": 0.24, "path": 300, "about": [{"what": "waterVat", "at": [12, 14.8]}, {"what": "hayStack", "at": [-13, 16]}, {"what": "handCart", "at": [-8, 15.4], "turn": 20}]},
+    {"id": "poolA", "name": "a venom pool", "model": "venomPoolA", "size": [20, 16, 2], "near": [3740, -5620], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 30, "clear": 2},
+    {"id": "poolB", "name": "a venom pool", "model": "venomPoolA", "size": [20, 16, 2], "near": [3700, -5668], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 200, "clear": 2},
+    {"id": "poolC", "name": "a venom pool", "model": "venomPoolB", "size": [12, 10, 2], "near": [3768, -5662], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 80, "clear": 2},
+    {"id": "poolD", "name": "a venom pool", "model": "venomPoolB", "size": [12, 10, 2], "near": [3674, -5628], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 310, "clear": 2},
+    {"id": "lookout", "name": "the pavilion above the gorge", "model": "soulPavilion", "size": [6, 7, 5], "near": [5458, -5176], "to": 40, "rise": 4, "on": "hill", "clear": 3, "grade": 0.24, "path": 500, "about": [{"what": "stoneLantern", "at": [-4.4, 4.6]}, {"what": "nature/fern", "at": [5.4, -4], "size": 0.9}]},
+    {"id": "mouthPavilion", "name": "the pavilion at the river's mouth", "model": "soulPavilion", "size": [6, 7, 5], "near": [2980, -6470], "to": 130, "rise": 4, "on": "level", "facing": 250, "clear": 3, "path": 260, "about": [{"what": "stoneLantern", "at": [4.4, 4.6]}, {"what": "trees/seaPalm", "at": [-7, -4], "height": 9}]},
+    {"id": "endPavilion", "name": "the pavilion where the trail ends", "model": "sectPavilion", "size": [6, 6, 5], "near": [6560, -6520], "to": 130, "rise": 4, "on": "level", "facing": 180, "clear": 3, "path": 260, "about": [{"what": "stoneLantern", "at": [-4.4, 4.4]}, {"what": "trees/seaPalm", "at": [7, -4], "height": 9}]},
+    {"id": "idleGate", "name": "an arch the wood has not closed yet", "model": "paleArch", "size": [11, 5, 10], "near": [6620, -6060], "to": 130, "rise": 4, "on": "level", "facing": 180, "clear": 3, "about": [{"what": "nature/mossyBoulder", "at": [-7.4, 2], "size": 1.2}, {"what": "nature/fern", "at": [7, 2.6], "size": 0.9}, {"what": "waystone", "at": [7.6, -1.6]}]},
+    {"id": "seaPavilion", "name": "the pavilion over the shore", "model": "sectPavilion", "size": [6, 6, 5], "near": [4760, -6420], "to": 170, "rise": 4, "on": "hill", "clear": 3, "path": 400, "about": [{"what": "stoneLantern", "at": [4.4, 4.4]}, {"what": "trees/fanPalm", "at": [-6.4, -4], "height": 3.5}]},
+    {"id": "perch1", "name": "a house in the trees", "model": "perchA", "size": [14, 24, 16], "near": [4690, -5300], "to": 46, "rise": 4, "on": "level", "facing": 150, "clear": 2},
+    {"id": "perch2", "name": "a house in the trees", "model": "perchB", "size": [14, 22, 16], "near": [4800, -5270], "to": 46, "rise": 4, "on": "level", "facing": 180, "clear": 2},
+    {"id": "perch3", "name": "a house in the trees", "model": "perchA", "size": [14, 24, 16], "near": [4910, -5290], "to": 46, "rise": 4, "on": "level", "facing": 210, "clear": 2},
+    {"id": "perch4", "name": "a house in the trees", "model": "perchB", "size": [14, 22, 16], "near": [4930, -5470], "to": 46, "rise": 4, "on": "level", "facing": 300, "clear": 2},
+    {"id": "perch5", "name": "a house in the trees", "model": "perchA", "size": [14, 24, 16], "near": [4810, -5520], "to": 46, "rise": 4, "on": "level", "facing": 0, "clear": 2},
+    {"id": "perch6", "name": "a house in the trees", "model": "perchB", "size": [14, 22, 16], "near": [4650, -5420], "to": 46, "rise": 4, "on": "level", "facing": 90, "clear": 2},
+    {"id": "perch7", "name": "a house in the trees", "model": "perchA", "size": [14, 24, 16], "near": [4620, -5490], "to": 46, "rise": 4, "on": "level", "facing": 60, "clear": 2},
+    {"id": "perch8", "name": "a house in the trees", "model": "perchB", "size": [14, 22, 16], "near": [6110, -5110], "to": 46, "rise": 4, "on": "level", "facing": 140, "clear": 2},
+    {"id": "perch9", "name": "a house in the trees", "model": "perchA", "size": [14, 24, 16], "near": [6250, -5160], "to": 46, "rise": 4, "on": "level", "facing": 240, "clear": 2},
+    {"id": "perch10", "name": "a house in the trees", "model": "perchB", "size": [14, 22, 16], "near": [3720, -6500], "to": 46, "rise": 4, "on": "level", "facing": 180, "clear": 2},
+    {"id": "perch11", "name": "a house in the trees", "model": "perchA", "size": [14, 24, 16], "near": [3250, -6470], "to": 46, "rise": 4, "on": "level", "facing": 170, "clear": 2},
+    {"id": "perch12", "name": "a house in the trees", "model": "perchB", "size": [14, 22, 16], "near": [6700, -5900], "to": 46, "rise": 4, "on": "level", "facing": 200, "clear": 2},
+    {"id": "mbHall", "name": "the hall of Myriad Beast Mountain", "model": "sectHallGreen", "size": [30, 19, 13], "near": [4630, -5168], "to": 18, "rise": 3, "on": "level", "facing": 170, "clear": 6, "path": 260, "about": [{"what": "bannerGreen", "at": [-9, 11.4]}, {"what": "bannerGreen", "at": [9, 11.4]}, {"what": "stoneLantern", "at": [-5, 11.8]}, {"what": "stoneLantern", "at": [5, 11.8]}]},
+    {"id": "mbYard", "name": "the Myriad Beast kennels", "model": "beastYard", "size": [18, 13, 4.3], "near": [4582, -5180], "to": 14, "rise": 3, "on": "level", "facing": 90, "clear": 3},
+    {"id": "mbDorm", "name": "the Myriad Beast dormitory", "model": "sectDormGreen", "size": [19, 8.4, 6], "near": [4682, -5180], "to": 14, "rise": 3, "on": "level", "facing": 270, "clear": 3},
+    {"id": "haltBattle", "name": "the tamers' halt on the Dust River", "model": "waysideShrine", "size": [5, 5, 4], "near": [3040, -4500], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-5.6, 5.8]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "trees/fanPalm", "at": [-8.6, -6], "height": 3.5}]},
+    {"id": "haltMirage", "name": "the last shade on the desert road", "model": "waysideShrine", "size": [5, 5, 4], "near": [5545, -4139], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-5.6, 5.8]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "trees/fanPalm", "at": [-8.6, -6], "height": 3.5}]},
+    {"id": "haltWar", "name": "the tamers' halt on the old war road", "model": "roadShrine", "size": [2.2, 2.2, 2.6], "near": [4850, -3983], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-5.6, 5.8]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "trees/fanPalm", "at": [-8.6, -6], "height": 3.5}]}
+  ],
+  "hunts": {"frogPools": [3800, -5580], "mothersNest": [4710, -6190]},
+  "banks": [
+    {"name": "the bank at Fernwater", "at": [5045, -5060]},
+    {"name": "the pool under the falls", "at": [5050, -4880]},
+    {"name": "the beach below Saltvine", "at": [4560, -6690]}
+  ],
+  "plots": [
+    {"name": "the plot above the camp", "at": [4700, -5200]},
+    {"name": "the plot at Saltvine", "at": [4640, -6610]},
+    {"name": "the plot at Mistpen", "at": [6110, -5250]}
+  ],
+  "seats": [
+    {"id": "seatMother", "name": "the seat facing the Mother Tree", "at": [4380, -5560], "within": 160, "on": "wood"},
+    {"id": "seatGorge", "name": "the seat over the gorge", "at": [5330, -5220], "within": 240, "on": "hill"},
+    {"id": "seatWisteria", "name": "the seat under the wisteria", "at": [4560, -5250], "within": 260, "on": "wood"},
+    {"id": "seatSea", "name": "the seat where the jungle stops", "at": [4480, -6440], "within": 260, "on": "hill"},
+    {"id": "seatPens", "name": "the seat above the pens", "at": [6240, -5010], "within": 240, "on": "hill"},
+    {"id": "seatRiver", "name": "the seat by the Dust River", "at": [3000, -4640], "within": 260, "on": "shore"}
+  ]
+}

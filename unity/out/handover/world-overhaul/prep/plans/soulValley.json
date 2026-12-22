@@ -1,0 +1,104 @@
+{
+  "land": "soulValley",
+  "town": { "name": "Lantern Rest", "at": [-2608, 1960], "reach": 170, "arrive": [-2600, 1936], "facing": 0 },
+  "about": "The Valley of Wailing Souls (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): violet water falling through a gorge between stone needles, a circle of standing stones on its own terrace, gates of three roofs over the roads, plum blossom among dead trees, and green country only at its south edge. Few people live here: one small town that keeps the lamps on the road, and three hamlets. Read by Editor/LandBuild.cs. Positions are metres east and north of Cloudrest's plaza; heights in metres.",
+  "edgeKeep": 96,
+  "wayside": "dry",
+  "border": {"thick": 0.9, "reach": 170, "along": 60, "trees": 0.5, "stones": 0.3, "boulder": "rock3", "floor": ["bushWild", "plant"], "fade": 160, "mix": [{"kind": "deadTree", "share": 3, "height": [5, 8]}, {"kind": "plumBlossom", "share": 1.8, "height": [4.5, 7]}, {"kind": "huangshanPine", "share": 0.4, "height": [6, 9]}]},
+  "look": { "grass": "5d5568", "earth": "a8967a", "rock": "464252", "water": "9a63f0", "blades": 0.55, "haze": "b9a8d8", "hazeBy": 0.55, "near": 0.35, "far": 0.5,
+    "patches": [
+      { "at": [-2390, 640], "half": [1120, 600], "grass": "666a5c", "earth": "9d8a6c", "rock": "52505a", "blades": 0.65, "thin": 0, "why": "where the violet ground turns green: a wide, soft change under the green patch" },
+      { "at": [-2390, 560], "half": [900, 380], "grass": "6b7a50", "earth": "94805e", "rock": "5b5a56", "blades": 0.85, "thin": 0, "mix": [{ "kind": "roundLeaf", "share": 2.4, "height": [7, 11] }, { "kind": "plumBlossom", "share": 1.6, "height": [4.5, 7] }, { "kind": "willow", "share": 1, "height": [7, 10] }, { "kind": "twisted", "share": 1.4, "height": [5, 8] }, { "kind": "deadTree", "share": 0.8, "height": [5, 8] }], "why": "the green country at the valley's foot, as the painting has it" },
+      { "at": [-2390, 800], "half": [125, 115], "grass": "78755a", "earth": "8f7c5e", "rock": "5b5a56", "blades": 0.5, "thin": 0, "why": "Plumbank: trodden ground between the houses, not lawn" },
+      { "at": [-1640, 2190], "half": [115, 105], "grass": "6b6870", "earth": "8d8578", "rock": "4b4a55", "blades": 0.3, "thin": 0, "why": "Gorgehead: grey jade dust" },
+      { "at": [-1560, 1170], "half": [110, 100], "grass": "68626a", "earth": "93846c", "rock": "4b4a55", "blades": 0.4, "thin": 0, "why": "Lampfold: herb ground and ash" }
+    ] },
+  "hills": { "jag": 26, "ridge": 14, "from": 12, "full": 90, "scale": 180 },
+  "erosion": { "drops": 170000, "steps": 60, "erode": 0.22, "deposit": 0.28, "capacity": 3.5, "inertia": 0.06, "evaporate": 0.015, "gravity": 4, "maxCut": 3, "maxFill": 1.6 },
+  "grain": { "broad": 1.4, "fine": 0.26, "rock": 2.2 },
+  "sites": [
+    { "id": "lanternRest", "name": "Lantern Rest", "kind": "merchant", "at": [-2608, 1960], "radius": 110, "height": 56, "ease": 90, "why": "where the three roads meet, on the level ground west of the gorge" },
+    { "id": "gorgeHead", "name": "Gorgehead", "kind": "mining", "at": [-1640, 2190], "radius": 55, "height": 58, "ease": 70, "why": "a jade miners' hamlet on the Frostpeak road, past the great arch" },
+    { "id": "plumbank", "name": "Plumbank", "kind": "farming", "at": [-2390, 800], "radius": 62, "height": 12, "ease": 90, "why": "the green country at the foot of the valley, on the Willowmere road" },
+    { "id": "lampfold", "name": "Lampfold", "kind": "hunter", "at": [-1560, 1170], "radius": 52, "height": 42, "ease": 80, "why": "a herb gatherers' hamlet on the Foothills road" }
+  ],
+  "mounds": [{"at": [-2728, 2312], "radius": 46, "level": 60, "ease": 16, "why": "the Nine Star Pavilion's terrace (owner, 2026-12-18)"}, { "at": [-2790, 2190], "radius": 34, "level": 65, "ease": 14, "why": "the terrace the Circle stands on" }],
+  "courses": [
+    { "id": "soulRiver", "walls": 0.42, "join": [-2160, 1680], "points": [
+      [-2010, 3420, 4, 42], [-1965, 3150, 4.5, 41.5], [-1900, 2900, 5, 41], [-1915, 2640, 5, 40.5], [-1916, 2634, 5, 31], [-1985, 2420, 6, 30], [-1962, 2330, 6, 29.5], [-1961, 2324, 6, 19.5],
+      [-1935, 2200, 6.5, 19], [-1990, 2040, 7, 18], [-2070, 1860, 7, 17] ], "why": "the painting's violet river: out of the north between the needles, down two falls, under the arch" }
+  ],
+  "water": { "bank": 10, "lip": 2.5, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8 },
+  "rivers": { "keepOut": 0.5 },
+  "roads": {
+    "kinds": { "imperial": { "width": 8, "grade": 0.083 }, "avenue": { "width": 10, "grade": 0.083 }, "street": { "width": 6, "grade": 0.125 }, "country": { "width": 4, "grade": 0.125 }, "mountain": { "width": 5, "grade": 0.167 }, "lane": { "width": 2.5, "grade": 0.22 } },
+    "list": [
+      { "id": "willowmere", "name": "the Willowmere road", "kind": "country", "points": [[-2192, 256], [-2380, 790], [-2360, 1380], [-2560, 1880]], "why": "ends where Willowmere's Soul Valley road begins" },
+      { "id": "azure", "name": "the Azure Foothills road", "kind": "country", "points": [[-1280, 1150], [-1560, 1160], [-2010, 1560], [-2420, 1800], [-2560, 1930]], "why": "starts where the Foothills' Soul Valley road ends" },
+      { "id": "frostpeak", "name": "the Frostpeak road", "kind": "mountain", "points": [[-2540, 1975], [-2200, 2100], [-1940, 2170], [-1640, 2180], [-1000, 2230], [-256, 2320]] },
+      { "id": "circle", "name": "the way to the Circle", "kind": "lane", "points": [[-2640, 2030], [-2700, 2110], [-2768, 2162]] },
+      { "id": "north", "name": "the needle road", "kind": "lane", "points": [[-2600, 2040], [-2590, 2300], [-2420, 2540], [-2160, 2760], [-2230, 3180]] }
+    ]
+  },
+  "layout": {
+    "kitDistrict": { "from": [-2750, 1820], "to": [-2470, 2100], "buildings": "everywhere", "why": "Lantern Rest: lamps strung over its street" },
+    "towns": [
+      { "site": "lanternRest", "count": 96, "streets": 4, "form": "cluster", "style": "homesSoul", "dust": 0.3, "keep": "market", "things": ["postLanternCream", "stoneLantern", "waterVat", "potClay", "woodPile", "herbTrays"], "trees": ["trees/deadTree", "trees/plumBlossom"]},
+      { "site": "gorgeHead", "count": 14, "streets": 2, "form": "line", "style": "homesSoul", "dust": 0.45, "things": ["postLanternCream", "stoneLantern", "waterVat", "potClay", "woodPile", "herbTrays"], "trees": ["trees/deadTree", "trees/plumBlossom"]},
+      { "site": "plumbank", "count": 18, "streets": 2, "form": "line", "style": "homesSoul", "dust": 0.3, "things": ["postLanternCream", "stoneLantern", "waterVat", "potClay", "woodPile", "herbTrays"], "trees": ["trees/deadTree", "trees/plumBlossom"]},
+      { "site": "lampfold", "count": 12, "streets": 2, "form": "cluster", "style": "homesSoul", "dust": 0.4, "things": ["postLanternCream", "stoneLantern", "waterVat", "potClay", "woodPile", "herbTrays"], "trees": ["trees/deadTree", "trees/plumBlossom"]}
+    ],
+    "countryside": 18, "farmsteads": "homesSoul"
+  },
+  "colours": { "5a4c41": "3f3a49", "4a443d": "38333f", "3d6352": "4a3f58", "9c3027": "7a2f3c", "80271f": "632838", "e6dfcd": "dcd6de" },
+  "bridges": "stone",
+  "gates": [
+    { "road": "frostpeak", "at": [-1850, 2172], "model": "soulGate", "why": "by the arch over the gorge" },
+    { "road": "willowmere", "at": [-2330, 1180], "model": "soulGate", "why": "where the green country ends" },
+    { "road": "azure", "at": [-1800, 1330], "model": "soulGate" },
+    { "road": "azure", "at": [-1330, 1160], "model": "soulGate", "why": "the first three roofs, where the Foothills' road comes in" },
+    { "road": "willowmere", "at": [-2214, 310], "model": "soulGate", "why": "where Willowmere's fields stop" },
+    { "road": "frostpeak", "at": [-340, 2283], "model": "soulGate", "why": "under the snow line, before Frostpeak" }
+  ],
+  "spires": [
+    { "at": [-1900, 2560], "groups": 12, "from": 60, "to": 330, "tall": 1.25 }, { "at": [-2230, 2640], "groups": 6, "from": 30, "to": 260 }, { "at": [-2060, 1960], "groups": 6, "from": 70, "to": 260 },
+    { "at": [-2900, 2250], "groups": 7, "from": 110, "to": 330 }, { "at": [-2260, 1400], "groups": 6, "from": 60, "to": 300, "tall": 0.8 }, { "at": [-1400, 2350], "groups": 7, "from": 80, "to": 420 }, { "at": [-3300, 1500], "groups": 8, "from": 40, "to": 480 }
+  ],
+  "woods": {
+    "thin": 0.1,
+    "bamboo": 2,
+    "swap": [["greenPine", "deadTree"], ["bamboo", ""], ["blossom", "plumBlossom"], ["wisteriaBloom", "plumBlossom"], ["redTwisted", "deadTree"], ["banyan", "twisted"], ["tallPine", "huangshanPine"]],
+    "mix": [{ "kind": "deadTree", "share": 4, "height": [5, 9] }, { "kind": "plumBlossom", "share": 1.8, "height": [4.5, 7] }, { "kind": "huangshanPine", "share": 0.35, "height": [7, 11] }],
+    "shore": [{ "kind": "plumBlossom", "share": 4, "height": [4.5, 7] }, { "kind": "willow", "share": 2, "height": [7, 10] }, { "kind": "deadTree", "share": 2, "height": [5, 8] }]
+  },
+  "caravans": ["azure"],
+  "mines": [[-1560, 2280]],
+  "mineName": "the Gorgehead jade workings",
+  "places": [
+    { "id": "inwardCircle", "name": "the Circle That Faces Inward", "keeps": "inwardCircle", "model": "inwardCircle", "size": [32, 32, 8], "near": [-2790, 2190], "to": 6, "rise": 3, "on": "level" , "about": [{"what": "stoneLantern", "at": [-4, 18.5]}, {"what": "stoneLantern", "at": [4, 18.5]}, {"what": "potClay", "at": [-5.4, 19.2]}, {"what": "potClay", "at": [5.4, 19.2]}, {"what": "trees/deadTree", "at": [-19, -8], "height": 8}, {"what": "trees/deadTree", "at": [19.5, -5], "height": 7}]},
+    { "id": "stillPool", "name": "the Pool Without a Reflection", "keeps": "reflectionlessPool", "model": "stillPool", "size": [15, 15, 2.2], "near": [-2950, 1850], "to": 220, "rise": 2.5, "on": "level", "clear": 7, "path": 600, "about": [{ "what": "trees/deadTree", "at": [-10, 4], "height": 7 }, { "what": "trees/plumBlossom", "at": [10.5, -3], "height": 5.5 }] },
+    { "id": "weepingStele", "name": "the Weeping Stele", "keeps": "weepingStele", "model": "weepingStele", "size": [6, 6, 6], "near": [-2440, 2330], "to": 280, "rise": 2.5, "on": "hill", "clear": 6, "path": 600, "about": [{ "what": "trees/deadTree", "at": [6, -2], "height": 6 }] },
+    { "id": "lastWord", "name": "the Stone of the Last Word", "keeps": "hpLastWord", "model": "lastWordStone", "size": [5, 4, 3], "near": [-1250, 1900], "to": 280, "rise": 2, "on": "level", "clear": 5 , "about": [{"what": "seatStone", "at": [-4.6, 4.6], "turn": 60}, {"what": "potClay", "at": [3.6, 3.4]}, {"what": "trees/deadTree", "at": [-6.5, -4.5], "height": 6.5}, {"what": "nature/rock1", "at": [5.8, -3.6], "size": 1}]},
+    { "id": "ruinedYamen", "name": "the ruined yamen", "keeps": "terror_soulValley", "model": "ruinedYamen", "size": [18.4, 14, 8], "near": [-3250, 2080], "to": 280, "rise": 3, "on": "level", "clear": 9, "path": 900, "about": [{ "what": "trees/deadTree", "at": [-12, 5], "height": 8 }, { "what": "trees/deadTree", "at": [13, 2], "height": 6.5 }] },
+    { "id": "emptyArmoury", "name": "the Hall of Empty Armour", "model": "emptyArmoury", "size": [16.6, 11, 4.2], "near": [-1080, 2520], "to": 260, "rise": 2.5, "on": "level", "clear": 8, "path": 600 , "about": [{"what": "outdoorWeaponRack", "at": [-10.4, 3], "turn": 90}, {"what": "bannerBlue", "at": [-9.6, 7.4]}, {"what": "bannerBlue", "at": [9.6, 7.4]}, {"what": "trees/deadTree", "at": [12, -4], "height": 7}, {"what": "nature/rock1", "at": [-11.6, -4.6], "size": 1.2}]},
+    { "id": "gorgePavilion", "name": "the pavilion over the gorge", "model": "soulPavilion", "size": [6, 7, 8], "near": [-2060, 2180], "to": 110, "rise": 2, "on": "level", "clear": 3, "path": 200 , "about": [{"what": "stoneLantern", "at": [-4.6, 4.4]}, {"what": "stoneLantern", "at": [4.6, 4.4]}, {"what": "trees/plumBlossom", "at": [-6.8, -4.4], "height": 5.5}]},
+    { "id": "circleEast", "name": "the Circle's east pavilion", "model": "soulPavilion", "size": [6, 7, 8], "near": [-2715, 2235], "to": 45, "rise": 2.5, "on": "level", "clear": 3, "path": 160 , "about": [{"what": "stoneLantern", "at": [-4.4, 4.6]}, {"what": "trees/deadTree", "at": [6.6, -4], "height": 6}]},
+    { "id": "circleWest", "name": "the Circle's west pavilion", "model": "soulPavilion", "size": [6, 7, 8], "near": [-2870, 2225], "to": 45, "rise": 2.5, "on": "level", "clear": 3, "grade": 0.22, "path": 220 , "about": [{"what": "stoneLantern", "at": [4.4, 4.6]}, {"what": "trees/plumBlossom", "at": [-6.6, -4], "height": 5.5}]},
+    {"id": "nsPavilion", "name": "the Nine Star Formation Pavilion", "model": "scriptureTower", "size": [16, 14, 15], "near": [-2712, 2330], "to": 14, "rise": 3, "on": "level", "facing": 180, "clear": 6, "path": 260, "about": [{"what": "stoneLantern", "at": [-5, 9]}, {"what": "stoneLantern", "at": [5, 9]}, {"what": "bannerBlue", "at": [-9.6, 6]}, {"what": "bannerBlue", "at": [9.6, 6]}]},
+    {"id": "nsTerrace", "name": "the Nine Star star-chart terrace", "model": "starTerrace", "size": [24, 25, 5], "near": [-2770, 2300], "to": 12, "rise": 3, "on": "level", "facing": 160, "clear": 3},
+    {"id": "nsHall", "name": "the Nine Star hall", "model": "sectHallSide", "size": [17, 12, 8], "near": [-2672, 2296], "to": 12, "rise": 3, "on": "level", "facing": 240, "clear": 3, "about": [{"what": "potBlue", "at": [-5, 7.6]}, {"what": "potBlue", "at": [5, 7.6]}, {"what": "stoneTable", "at": [-10.6, 2]}]},
+    {"id": "haltAzure", "name": "the mourners' halt on the Foothills road", "model": "waysideShrine", "size": [5, 5, 4], "near": [-1372, 1158], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-5.6, 5.8]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "trees/deadTree", "at": [-8.6, -6], "height": 7}]},
+    {"id": "haltWillow", "name": "the mourners' halt at the valley's foot", "model": "waysideShrine", "size": [5, 5, 4], "near": [-2224, 352], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-5.6, 5.8]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "trees/plumBlossom", "at": [-8.6, -6], "height": 5.5}]},
+    {"id": "haltFrost", "name": "the last lamp before the snow", "model": "roadShrine", "size": [2.2, 2.2, 2.6], "near": [-386, 2270], "to": 36, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-5.6, 5.8]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "trees/deadTree", "at": [-8.6, -6], "height": 7}]}
+  ],
+  "hunts": { "weepingHollow": [-2480, 2680], "emptyArmoury": [-1080, 2600] },
+  "banks": [{ "name": "the bank under the falls", "at": [-2210, 1080] }, { "name": "the violet bank", "at": [-2190, 860] }, { "name": "the plum bank", "at": [-2180, 620] }, { "name": "the long bank", "at": [-2290, 760] }],
+  "plots": [{ "name": "the plot by Plumbank", "at": [-2560, 700] }, { "name": "the plot under the needles", "at": [-2900, 1500] }, { "name": "the plot on the quiet side", "at": [-900, 2000] }],
+  "seats": [
+    { "id": "seatGorge", "name": "the seat over the gorge", "at": [-2080, 2350], "within": 360, "on": "hill" },
+    { "id": "seatCircle", "name": "the seat that faces the Circle", "at": [-2800, 2380], "within": 300, "on": "hill" },
+    { "id": "seatPlum", "name": "the seat among the plum trees", "at": [-2450, 600], "within": 420, "on": "wood" },
+    { "id": "seatSouthBank", "name": "the seat on the violet bank", "at": [-2180, 760], "within": 420, "on": "shore" },
+    { "id": "seatNeedles", "name": "the seat under the needles", "at": [-1400, 2000], "within": 420, "on": "field" }
+  ]
+}

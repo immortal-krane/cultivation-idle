@@ -1,0 +1,67 @@
+# 12 The Thousand Isles: prepared on paper, 2026-12-21
+
+Plan to use: `prep/plans/thousandIsles.json`. Views: `prep/views/thousandIsles.txt`, 26.
+**Nothing was built, dry run or seen in the game.** Marks: **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
+
+Do first: apply `shared-homes.patch`, then make and install `homesIsles` in full. The plan names that set; without it the build stops.
+
+## Faults
+Pictures: `batch-thousandIsles-…-frostpeak-views-thousandIsles/`, 2026-12-18 08:12, and `overhaul/verify1/thousandIsles-hpTurtleIsle.png`. The land was rebuilt later (report 12-18 23:33), so look again first.
+
+| Seen in | Fault | In the plan |
+| --- | --- | --- |
+| town, street, arrive | Pearlhaven is a hundred mainland houses in rows on bright lawn | `homesIsles` for the whole town, shell-sand ground |
+| goldsteps, netmend, lotusRing | brown Azure farmhouses, neon grass | `homesIsles`, sand patches |
+| ring, harbour, pearlPalace, lighthouseStele | pink cherries on tropical islands | no blossom; more sea palms |
+| lotusRing, hpTurtleIsle, netmend | clumps of bamboo | planted bamboo becomes fan palm |
+| pirateHulk | a boat-shaped box alone on sand | camp, flag, weapon rack, stores. The model is unchanged |
+| pagodaEast, pavilions, stele | nothing round them | lamps, seats, palms |
+| lighthouses | European red and white stripes | **not cured**: a kit repaint |
+| coral, harbour, lotusPavilion | thick white foam lines | **not cured**: water shader, all lands |
+
+Good, leave alone: the harbour shape, palace and stair, limestone stacks, divers' houses, boats.
+
+## What the plan changes
+- **Ground:** duller grass; patches for all four towns; the ring island sandier.
+- **Houses:** `homesIsles` in every town and the farms. Pearlhaven has **no** `keep: "market"`: with it, its merchant houses would all stay as they are. If shops look too few, add it back.
+- **No road leaves this land, so no border arches and no `border` entry.** Instead, a pale stone arch where the west and east roads leave Pearlhaven and one off the ring boat. Halts at Netmend, on the north shore, and at the ring boat, added last in `places`.
+- **Divers' walk**, stuck at 8705 E, -2512 N: one walk with a rounded corner becomes two straight ones that meet at the corner. I read the cause as the corner; **unproven**.
+- **Pagoda path:** `grade` 0.24 (was 28%).
+- **One new seat**, "the seat across from the island" near 9672 E, -3212 N. It is last in `seats`, but kept places found after the seats share its dice, so herbs, ore and trees may move. Compare the dry runs.
+
+## House set draft
+Read `art/blender/homes-thousandIsles/land.py`. White and shell-pink coral walls, pale palm thatch, turquoise glaze and doors, cloth shades. It suits the gold palace well. **Change nothing.**
+
+## Job 11: the island that rises and falls
+**Read in the code**
+- The island (`turtleIsle`, 42 x 48 m, at 9774 E, -3294 N) is a `posts` model, placed with the static buildings, so it cannot move.
+- Half the job exists: `BreathingIsle` in `Wonders.cs` (line 303) has one breath every 14 s, rings on the sea and a breathing sound. It has a `Phase` made for a `Breathing.cs` that does not exist.
+- The mill wheel shows how to do it: `WheelTile` in `LandPlaces.cs` (line 185) puts a kit piece down as its own moving object.
+
+**What it takes**
+1. A small `Breathing.cs`: height = start + 0.4 m up and down, timed by `BreathingIsle.Phase`. That class is private inside `Wonders`, so the timing must be made reachable.
+2. In the builder: leave this one model out of the static pieces and place it the way the mill wheel is.
+3. One Thousand Isles rebuild, then pack. It can share the rebuild for this sheet.
+
+**Must be checked**
+- A player standing on it rides up and down and is not dropped or pushed through.
+- The far view does not also hold a still copy, which would show as two islands.
+- The spot where the player finds it still counts. It is reached from the shore, 62 m off.
+- It costs no frame time from the harbour.
+
+**Size:** I would **not** make it bigger. In the 12-18 picture from Lotus Ring it reads clearly as a turtle. The complaint of a "tiny green dot" is from further off.
+**My recommendation: do it, in this land's rebuild.** It is small, and it is the whole point of the place.
+
+## Other recorded faults
+- No rain shelters: harmless. A roof is 30 m away on average, 155 m at most.
+- Ferry landings: never tried in the game. Needs a play check, no plan change.
+- A melon cart may block a Spirit Jade spot (9628 E, -3159 N): look after the build.
+- No jade cutting. **My recommendation: drop the name.**
+
+## Side stories
+- `islandBreathes`: words ready, but **one beat is in the wrong place.** It uses "the seat by the coral", which stands at 9377 E, -2331 N, about 1,040 m from the island. Use the new "the seat across from the island" instead. Also its line says "a long breath"; the sea's rings already keep 14 s.
+- `unpaintedBoards`: **not ready.** The quay is built as plain stone (`pearl_quay` in `art/blender/steamkit/isles.py`): there are no painted or bare boards, so the `quay` and `bare` lines describe something that is not there. It needs coloured deck boards on the model first. **My recommendation: do it in Blender by code, with the island's rebuild.**
+- `touchNose`: waits on a figurehead model. Owner's answer needed: may it be built in Blender by code? **My recommendation: yes.**
+
+## Shared code, not in the plan
+The `woods.grove` key from sheet 9. Here it should be `seaPalm`; until then, groves are willow.
