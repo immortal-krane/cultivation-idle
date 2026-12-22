@@ -47,7 +47,8 @@ All in `prep/faults/`. Tried in this order on a throwaway index on 12-22: every 
 | 12 | `coast-plan`, `jungle-gate-plan`, `lampwick-lane` | plans | land |
 
 - **`rice-water` is shared code** and unproven. Of the ten lands, all but Ember and the Battlefield have terraces and take it at this rebuild. Dry-run them **with it**; if a kept place moves anywhere, take it out for all and dry-run again. Never swap it between the two Unity runs.
-- Patches newer than this list may be in `prep/faults/` (on 12-22 in the evening, not committed: `pier-landings`, `stand-on-planks`, `stories-check-reach`). Read `faults.md` and ask their session before adding one.
+- **Came in while this was written (`887bd37b`), drafted by another session:** `pier-landings` (Coast and Isles plans), `stand-on-planks` (places on piers, shared code), `stories-check-reach` (the story check). Put them after number 12, in that order: all 17 go on together. Read that commit's notes first. `stand-on-planks` needs the same dry-run proof as `rice-water`. With `pier-landings`, the Coast is worth keeping in the round.
+- Look in `prep/faults/` for anything newer still.
 
 - **Do not apply `ember-plan` or `emberhook-pine`:** both are inside the Ember draft of step 3.
 - `pier-lantern` is left out: it needs Blackwind Marsh built too (*est.* +20 min with its checks). Take it only if the coordinator wants that.
