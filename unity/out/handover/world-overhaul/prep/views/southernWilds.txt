@@ -8,7 +8,7 @@ gold-air                   eye 9895 -5007 30.0 236 2 0 hour=17
 fen-air                    eye 8325 -6334 30.0 207 7 0 hour=17
 wide                       eye 8069 -4163 130.0 128 11 0 hour=16
 # streets
-arrive                     stand 9030.0 -4830.0 0 180 9 6.5 hour=10
+arrive                     stand 8993.0 -4904.0 0 105 9 6.5 hour=10
 watch-st1                  stand 9094.4 -4922.9 0 288 8 6 hour=10
 watch-st2                  stand 8991.1 -4903.4 0 269 8 6 hour=10
 watch-night                stand 9094.4 -4922.9 0 288 8 6 hour=21

@@ -8,7 +8,7 @@ godAir                     eye 1538 -3721 30.0 120 3 0 hour=16
 red-air                    eye 1550 -4215 30.0 323 3 0 hour=17
 wide                       eye 3284 -3638 130.0 255 11 0 hour=16
 # streets
-arrive                     stand 2547.0 -3822.0 0 270 9 6.5 hour=10
+arrive                     stand 2440.0 -3880.0 0 60 9 6.5 hour=10
 rest-st1                   stand 2509.0 -3854.5 0 93 8 6 hour=10
 rest-night                 stand 2509.0 -3854.5 0 93 8 6 hour=21
 rest-st2                   stand 2477.0 -3857.0 0 231 8 6 hour=10

@@ -135,3 +135,6 @@ Nothing here blocks the build. One question is **open and left as it is**: the w
 - The walk up inside the skull and the seat on its shelf, 6.8 m up: `stories-models.md` says how to check it.
 - That the seat where the sand begins, which faces 60 degrees, shows the banner at 127 without turning the camera.
 - The General may wake before the `night` line shows.
+
+## Dry run of the plan as it is now, 2026-12-22 15:42
+By the session that builds the land, with all patches in the project (**do not apply any**). Newer than every count above: one arrives at (2440, -3880) facing 60, looking into the camp; the old spot had a house 4 m off. `clumps` on six open patches, so dead trees stand in groups. No kept place moved for it. `seatCreek` lands at (914, -3095), `seatSkull` is there. Not built yet.

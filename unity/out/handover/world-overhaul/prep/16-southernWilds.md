@@ -132,3 +132,6 @@ Nothing here blocks the build. The game's own hint for the Watcher's Platform sa
 ## Unproven
 - `seat-face.patch`: it goes on and compiles with the other three (2026-12-22), but the seat has not been run with it yet. It lets a seat in a plan say what it looks at. The plan is safe without it: the key is then not read.
 - That the book is seen on the deck of the Watcher's Platform.
+
+## Dry run of the plan as it is now, 2026-12-22 15:42
+By the session that builds the land, with all patches in the project (**do not apply any**). Newer than every count above: one arrives at (8993, -4904) facing 105, along a street; the old spot looked at a house 14 m off. `wildsBones` had landed at (8201, -3639), near the desert, so `finds` holds it: (9307, -6092). `seatElder` stands at (9514, -5130) and faces the Elder, 115 m off. `seatReeds` 9 m from today. Not built yet.

@@ -139,3 +139,6 @@ Nothing here blocks the build.
 - The lantern bridge found from its new side.
 - The bride may attack before the 12 m question of Are You Him? shows.
 - Frame time on the west marsh with more reeds.
+
+## Dry run of the plan as it is now, 2026-12-22 15:42
+By the session that builds the land, with all patches in the project (**do not apply any**). Newer than every count above: both inner gates by Paleford moved to level ground, at (-2069, -4769) and (-736, -4905); they had a drop of 3 m beside them. No kept place moved for it. Halts, arches and everything round the lone places clear of roads, water and houses. Not built yet.

@@ -92,8 +92,8 @@
   "colours": {"9c3027": "6d6f7c", "80271f": "565a68"},
   "bridges": "timber",
   "gates": [
-    {"road": "marsh", "at": [-2062, -4790], "model": "reedGate", "why": "where the ground stops being ground"},
-    {"road": "tallow", "at": [-790, -4955], "model": "reedGate"},
+    {"road": "marsh", "at": [-2069, -4769], "model": "reedGate", "why": "where the ground stops being ground"},
+    {"road": "tallow", "at": [-736, -4905], "model": "reedGate", "why": "on level ground: further west the road runs along a bank 3 m high"},
     {"road": "brides", "at": [-862, -6194], "model": "reedGate", "why": "before the turning to the bride's way, not on it: its post stood in that lane"},
     {"road": "marsh", "at": [-2102, -4635], "model": "reedGate", "why": "the border with Blackwind Marsh, on the river road"},
     {"road": "south", "at": [-1062, -4717], "model": "reedGate", "why": "the border with Blackwind Marsh, on the road under it"},

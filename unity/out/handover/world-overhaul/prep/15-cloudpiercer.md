@@ -140,3 +140,6 @@ Nothing here blocks the build. One question is **open and left as it is**: The C
 - That `longStair` and `wide` are free of smears today: they have not been taken again since the fix.
 - That anybody stands at the foot of the stair for The Stair-Breaker's Foot.
 - `cupAtStair` (already in the game) asks 4.0 m, and one stands exactly 4.0 m from the middle. If it fails, give it 5 m.
+
+## Dry run of the plan as it is now, 2026-12-22 15:42
+By the session that builds the land, with all patches in the project (**do not apply any**). Newer than every count above: passes as it was: 58 kept places, the pavilion over the east cloud at 110 m and 3%, all halts clear of the roads. Not built yet.
