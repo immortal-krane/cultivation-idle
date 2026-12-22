@@ -100,6 +100,19 @@ Seen in Blender only, none of it in Unity.
 
 Pictures, day and night: `structures/gate-letters-glass-marks.jpg`.
 
+**Rooms of their own for five sect halls** (`steamkit/guestrooms.py`, in the shared kit; pictures `structures/halls-new.jpg`). Until now each opened on Azure's hall of errands or lecture hall.
+They use only colours the kit already has, so the shared colour sheet does not move. A hall asks for its room by a `use` word in its land's plan, which is in that land's sheet.
+
+| Hall | `use` | Room | What is in it | Triangles |
+| --- | --- | --- | --- | --- |
+| Hundred Pills (Ember Wastes), great hall | `pillHall` | `sectHallRoom4` | one great furnace on a dais, eight small ones, pills laid out on a cloth | 18,004 |
+| Hundred Pills, herb hall | `herbHall` | `sectHallSideRoom7` | four tall chests of small drawers, herbs hung to dry, sorting tables | 14,800 |
+| Bell keepers (Frostpeak) | `bellHall` | `sectHallRoom5` | a bell in a red frame and the log that rings it, mats, a stove, two beds for the night watch | 8,402 |
+| Nine Star (Soul Valley) | `starHall` | `sectHallSideRoom8` | a formation in the floor, nine blue lamps over it, the valley on a table with pins | 7,422 |
+| Myriad Beast (Venom Jungle) | `beastHall` | `sectHallGreenRoom2` | tables to eat at, four straw stalls, perches, collars and bells, claw marks on the pillars | 12,693 |
+
+Put right on the way: the river on the map table was drawn at one length and ran off every short table (two city rooms had it already).
+
 ## Waiting on the owner: not built
 
 | What | Where asked | Advice in the sheet |
@@ -121,7 +134,7 @@ the black blocks and red smears at Cloudpiercer (15).
 
 ## Proposed in `ASSETS-NEEDED.md`, asked for by no sheet: not built
 
-A larger prop set for secrets, caverns for six lands, halls with rooms for the four new sects.
+A larger prop set for secrets, caverns for six lands.
 
 ## Not checked
 

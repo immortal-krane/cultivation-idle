@@ -91,6 +91,9 @@ Pictures: `batch-thousandIsles-…-frostpeak-views-frostpeak/frostpeak--sheet0..
 
 Good, leave alone: the lake and its pavilion, the icefall, the distance, the Blank Stele.
 
+## A room for the bell keepers: made, 2026-12-22
+In the plan, place `bellHall`: change `"use": "lecture"` to `"use": "bellHall"` before the dry run. The kit must hold the new rooms first: today's shared kit rebuilt since 2026-12-22 (`grep -c "bellHall" art/models/steam/kit/kit.json` is not 0). Without it the hall opens on its old room and the report says `insides: no room for`. Step 4 rebuilds that kit, so nothing else is needed. Picture: third row of `structures/halls-new.jpg`.
+
 ## What the plan changes
 - **Towns:** `homesFrost` in all five and on the farms. Frostmarch has `keep: "market"`, so its town houses and shops stay, recoloured: 110 houses from 11 models alone would repeat. To make it all timber, delete that one key.
 - **Dust:** 0.4 at Frostmarch, Pinewatch and Warmwater, 0.55 at Coldforge, 0.6 at Snowmelt. From 0.6 fields turn to millet or fallow. The three snow towns keep their ploughed fields; raise them to 0.6 if those still look wrong.
