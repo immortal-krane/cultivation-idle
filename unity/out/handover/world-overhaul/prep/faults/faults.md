@@ -1,4 +1,4 @@
-# Faults that belong to no single land: twenty-one drafts
+# Faults that belong to no single land: twenty-two drafts
 
 Drafted 2026-12-21 and 22 against the working files. Others apply them: see the git log and `git status` for which are in. No change to the save's shape.
 
@@ -11,7 +11,7 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 **Already in the working files (2026-12-22):** `walks-by-goods` and `arch-trees`, put in by `lands-6-8`. They no longer apply, which is right.
 **Checked, 14 to 21:** the six new patches and `emberhook-pine` apply together, in two opposite orders. The Python was run through a small stand-in for Blender (no Blender was allowed), which counts the shapes and draws rough pictures. **Not compiled, no shader compiled, no Blender, no Unity.**
 **In the project, built and run in the game (2026-12-22, `67836a68`): 1 to 4 and 6 to 10.** They no longer apply, which is right. All passed but one point of 3: a burst without qi was not tried by its check, which is mended and needs the next pack.
-**Not checked:** 5, 13 to 22 and 25: nothing of them has been run or seen in the game.
+**Not checked:** 5, 13 to 22, 25 and 26: nothing of them has been run or seen in the game.
 **`walks-by-goods` and `arch-trees`, reported by `lands-6-8` after its first build of lands 6 to 8 (2026-12-22):** `walks-by-goods` works: nobody walks into a thing. Walks with no way round went from 4 to 2 in Frostpeak, 2 to 4 in Kunlun and 0 to 2 in Mirage; a second build may change that. `arch-trees` is not enough alone: pines still stood before two gates. `lands-6-8` has added its own clearing (`ShowFaces`), not yet seen in the game.
 **3, a burst without qi:** still not proven. Its check is being run again by `lands-6-8`.
 
@@ -38,6 +38,7 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 | `poor-windows.patch` | Slagfoot, and every poor house, dark at night | any land rebuild, then pack |
 | `cave-door.patch` | A cave's way in looks like a dead end | kit build, land rebuild, pack |
 | `pier-lantern.patch` | Pier lanterns float under their arms | `--set mire` build, Blackwind rebuild, pack |
+| `stray-crags.patch` | Crags from one land stand in the next, one over a hall in the sect | Pack only |
 
 ## 1. Landing on a pier: `land-on-piers.patch`
 - **Player sees:** coming down over a pier or a low beach, they stop about 1.4 m over the water and never land.
@@ -264,6 +265,14 @@ In the usual form, for `-savecheck views`. **Run once by `lands-6-8`**; the note
 - **Cause (read):** `boardwalk` in `mire.py` hangs the lantern at 2.2 m, but the arm is at 2.6 m.
 - **Fix:** hang it at 2.58 m. It then also clears people's heads: its foot was at 1.5 m and is now at 1.9 m.
 - **Needs:** `--set mire` build, a Blackwind rebuild, a pack. No new colour. **Checked:** applies, and the Python compiles. **Unproven:** not seen in Blender or the game.
+
+## 26. One land's crags stand in the next: `stray-crags.patch`
+- **Player sees:** a mossy rock, about 10 m wide, that seems to block the sect's second stair. It is not on the stair: it hangs over the roof of a side hall at 657 E 701 N, its foot 12 m above the ground, and hides the stair from the air. The stair itself is clear.
+- **Cause (read, and found in the built scene):** it belongs to the Red Dust (`redDust/Heart.unity`). `Spires` in `FoothillsWilds.cs` scatters crags over a land's whole rectangle, and the rectangles overlap. The game hides a land's trees on a neighbour's ground (`LeaveNeighbours` in `Wilds.cs`), but not its crags.
+- **How many:** 262 of 2,640 in the built scenes, from 13 of the 16 lands (the Foothills, the Fens and the Venom Jungle have none astray). 35 stand on Azure's ground. Set against the foretold ground, 31 of the 262 hang 2 m or more clear and 51 are wholly buried. Most of the rest look like ordinary rocks.
+- **Others in the sect:** 612 E 723 N (over a side hall), 870 E 932 N, 870 E 966 N and 845 E 868 N (hanging near dormitories). One stands on a road at 133 E 380 S.
+- **Fix:** the same rule hides the crags too. Nothing moves, and each land keeps its own. Kunlun hides the most needles near its borders (60 of 159), so look at its edges with Cloudpiercer and the Ember Wastes.
+- **Needs:** a pack. No land rebuild. **Checked:** applies. **Unproven:** not compiled, not seen in the game. Take `fly-sect` again: the rock should be gone.
 
 ## Already closed, or waiting for a rebuild
 - **"Found from too far off", 13 places:** no patch. The list in `SECRETS.md` says the opposite: the place to stand was *outside* the finding distance. `Folk.Reach` now also counts standing at the builder's spot. The bell under the ice and the turtle island are found from their shore, about 62 to 64 m off, because nobody can walk to them.
