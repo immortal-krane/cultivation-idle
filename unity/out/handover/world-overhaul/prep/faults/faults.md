@@ -1,4 +1,4 @@
-# Faults that belong to no single land: nineteen drafts
+# Faults that belong to no single land: twenty drafts
 
 Drafted 2026-12-21 and 22 against the working files. Others apply them: see the git log and `git status` for which are in. No change to the save's shape.
 
@@ -11,7 +11,7 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 **Already in the working files (2026-12-22):** `walks-by-goods` and `arch-trees`, put in by `lands-6-8`. They no longer apply, which is right.
 **Checked, 14 to 21:** the six new patches and `emberhook-pine` apply together, in two opposite orders. The Python was run through a small stand-in for Blender (no Blender was allowed), which counts the shapes and draws rough pictures. **Not compiled, no shader compiled, no Blender, no Unity.**
 **In the project, built and run in the game (2026-12-22, `67836a68`): 1 to 4 and 6 to 10.** They no longer apply, which is right. All passed but one point of 3: a burst without qi was not tried by its check, which is mended and needs the next pack.
-**Not checked:** 5 and 11 to 21: nothing of them has been run or seen in the game.
+**Not checked:** 5 and 11 to 22: nothing of them has been run or seen in the game.
 
 | Patch | Fault | Needs |
 | --- | --- | --- |
@@ -34,6 +34,7 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 | `ember-look.patch` | Flat fire; the Colossus, the First Furnace, the glass; gates one walks round | `--set ember` build, Ember rebuild, then pack (new shader) |
 | `ember-plan.patch` | The pill sect on bare ash; one gate on every road | with `ember-look`, never without it |
 | `poor-windows.patch` | Slagfoot, and every poor house, dark at night | any land rebuild, then pack |
+| `cave-door.patch` | A cave's way in looks like a dead end | kit build, land rebuild, pack |
 
 ## 1. Landing on a pier: `land-on-piers.patch`
 - **Player sees:** coming down over a pier or a low beach, they stop about 1.4 m over the water and never land.
@@ -149,8 +150,8 @@ Three causes were behind the open lines. The first is already mended in the work
 - **Change:** one more pair in the plan's "swap": it becomes a red maple in the same place. The wild woods keep their few (two stand 90 m or more from the village's middle).
 - **Risk:** very small. **Needs:** Ember's rebuild.
 
-## Order of applying, 14 to 21
-1. `shop-counter` and `cave-rock`, then one shared kit build, the eleven house sets and `--set caves`. Neither asks for a new colour name, so the shared sheet should print "SHEET kept as it was". **If it does not, stop:** lands not rebuilt would wear wrong colours.
+## Order of applying, 14 to 22
+1. `shop-counter`, `cave-rock` and `cave-door`, then one shared kit build, the eleven house sets and `--set caves`. Neither asks for a new colour name, so the shared sheet should print "SHEET kept as it was". **If it does not, stop:** lands not rebuilt would wear wrong colours.
 2. `ember-look`, then `ember-plan`, then `emberhook-pine`, then `--set ember`. The Ember sheet is laid out afresh, so Ember must be rebuilt after it. **Fallen Battlefield borrows Ember's pieces too:** build it after this, or again if it was built before.
 3. `shop-keepers` and `poor-windows`: any time before a land's build.
 4. Ember's build, the other lands as they come, then a pack.
@@ -205,17 +206,54 @@ Look at the Blender pictures before any land build: the Colossus's face and hand
 - **Reach:** the shared sheet is used by every land, so poor houses everywhere light up after the next land build and pack. That is wanted, but look at Red Dust and a village in Azure too.
 - **Unproven:** the strength of the light.
 
-## 21. Two causes still not proven: no patch
-**Willowmere's landing (green ground through the paving).**
-- **Likely cause (read):** `QuayTile` in `LandWater.cs` takes the ground's height behind the quay every couple of metres, evens it out twelve times, and lays the stone at that height plus 8 cm. The ground under the stone is never pressed down to match. Where the bank rises quicker than the evened line, it comes through. The landing's steps are laid later by their own rule, and nothing cuts the ground there either.
-- **Check in the editor:** at the landing (by 1846 W, -1176 N), hide the terrain. If the green fins go and the paving is whole beneath, it is the ground. Then compare the ground's height with the stone's every half metre along the quay: the fins should be exactly where the ground is higher.
-- **Fix if so:** after the quay heights are known, press the ground under the stone to 10 cm below it. Willowmere rebuild.
+## 21. Two causes written down: no patch
+**Willowmere's landing, and the green slab at the canal's mouth.** One cause, shown in numbers against the foretold ground (2026-12-22); not looked at in the editor.
+- **Cause:** `QuayTile` in `LandWater.cs` takes the ground's height behind the quay every 2 m, evens it out twelve times, and lays the stone 8 cm over that line. The ground under the stone is never pressed down to match.
+- **The landing:** the ground stands up to 20 cm over the stone there, on both sides of the canal.
+- **The slab** (by 1660 W, -1207 N): `DigCanal` makes the bank up to 7.0 m, right to the corner. The quay's line, though, takes in the canal's bed (3.1 m) where the canal opens into the ring. So the stone sinks towards the mouth and the bank stands up to 1.6 m over it. The last 12 m have no stone at all. The west mouth, by 2028 W, is built the same way.
+- **All of Willowmere's quays:** 3,394 of 28,600 points tried have ground over the stone, 1,414 of them by more than 15 cm.
+- **Also seen in the numbers:** the ring's quay leaves gaps 2 to 8 m long, because the test for "another water comes in here" catches the canal's own edge. Not yet seen in a picture.
+- **Check in the editor:** hide the terrain at both places. The green should go, with whole paving under it at the landing and stone running down into the water at the mouth.
+- **A fix was tried on paper, not drafted.** It skips wet ground in the line, lifts the stone to the highest ground under it, and tests for other water from 2.2 m out. That leaves 188 points of 33,450, 14 of them over 15 cm, and halves the gaps. But the stone then stands up to 2.3 m over the low ground at its back edge in places, where it was 1.1 m. It needs a deeper back face, or the ground pressed down instead, and someone looking at it. `QuayTile` only, so nothing kept would move. Willowmere rebuild.
 
 **The brown bar on the river to Frostpeak.**
 - **Likely cause (read):** `SeamTile` in `LandTint.cs` hangs a strip of earth-coloured ground along every border, its top at the land's own ground height, and never asks whether there is water. If either land's ground is not dug out for the river right at the border, the strip stands at or above the water.
 - **Other possible cause:** a gap between the two lands' water, with the river bed showing through.
 - **Check in the editor:** load both border tiles and switch off the objects called "Seam". If the bar goes, it is the strip. If it stays, it is the gap.
 - **Fix if it is the strip:** leave it out where there is water, and lower its top 3 cm on land, which should also end the dotted line across the grass. The lands on both sides need a rebuild.
+
+## 22. A cave's way in looks like a dead end: `cave-door.patch`
+- **Player sees:** at the back of the Wolf's Den, a flat near-black wall with grass along its foot.
+- **Cause (read, and it matches the picture):** the back of the cave is one flat sheet the same colour as the walls round it. The grass is kept off only as far back as the building's foot, 3.9 m, but the cave floor runs back 6.1 m. The ground under it lies 12 cm down, so blades come through.
+- **Fix:** the back is now a rough arch of paler rock, a little over a man's height, with a stone at either side and real black past it. The mine's passage also ends in black. No grass grows through a cave's floor.
+- **Which:** the Wolf's Den, the Spring Cave, the Hermit's Cave and every mine mouth, Kilnrow's too. The Mirage tomb is built in other code and was not looked at. `cave-rock.patch` does not cover this: it is about the caverns below.
+- **Needs:** a shared kit build, then a rebuild of each land with a cave, then a pack. No new colour name, so today's sheet should stay as it is (read). One dark colour on it gets darker; only the caves and mines wear it.
+- **Order:** after `cave-rock.patch`, in the same kit build. It applies with or without it.
+- **Checked:** applies; the Python compiles; drawn in the stand-in before and after, and it reads as an opening. The bones and other things left in the caves use their old dice. The grass is left out where blades are planted, not in the shared mask, which also says where trees may stand.
+- **Unproven:** the C#, not compiled; how it looks in the game's light; the seam where the cave meets the crag.
+
+## 23. The falls are a flat white sheet: no patch
+- **Player sees:** by day, one white sheet with a hard line across its top. Better at night.
+- **Likely causes (read, `Water.shader`):**
+  1. The foam drawn along a shore appears where the water is thin over what lies behind it. A fall hangs close in front of its rock, so the whole sheet counts as shore.
+  2. White water is lit at full sun and then some, so it burns out. That fits its being better at night.
+  3. The threads never drop below 22% white, and are mostly far above it.
+  4. The hard line is where the sheet turns upright: the shader changes from streaks to threads within a few degrees.
+- **What a fix takes:** no shore foam on an upright sheet; dimmer white there; more dark water between the threads; a wider change at the lip. Beyond the shader, spray and a pool of foam at the foot. A shader change needs only a pack.
+- **Why not drafted:** small, but not sure. The strengths have to be set by eye in Unity, by day and at night, and every land's falls share this shader. Take `falls-west-foot`, `falls-east-foot` and `n2-falls` before and after.
+- **The grey slab beside the right-hand fall:** not found by reading. `falls-slab` is aimed at it.
+
+## 24. New views: `../views/second-look.txt`
+Eighteen views in the usual form, for `-savecheck views`. **Not run.** Spots were checked against the foretold ground.
+| Views | Look for |
+| --- | --- |
+| `reed-pier-*` | feet on the boards, not in the water; rails, boats and houses on their posts |
+| `river-night-*` | whether the river reads as water in the dark |
+| `falls-*` | section 23; the slab |
+| `rain-*` | rain as streaks, not bars; none under roofs; wet ground |
+| `den-door*` | section 22. The player may be attacked there |
+
+**Inside the caves:** a view cannot be set there, since each one starts from what is overhead. Use the check that walks underground (`-savecheck under`).
 
 ## Already closed, or waiting for a rebuild
 - **"Found from too far off", 13 places:** no patch. The list in `SECRETS.md` says the opposite: the place to stand was *outside* the finding distance. `Folk.Reach` now also counts standing at the builder's spot. The bell under the ice and the turtle island are found from their shore, about 62 to 64 m off, because nobody can walk to them.
