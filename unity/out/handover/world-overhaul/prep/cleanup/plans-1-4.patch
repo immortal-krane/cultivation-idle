@@ -1,0 +1,87 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/blackwindMarsh.json b/unity/AscendantDaoSteam/Assets/World/Regions/blackwindMarsh.json
+index dfeebd3..1513e92 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/blackwindMarsh.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/blackwindMarsh.json
+@@ -21,6 +21,7 @@
+       {"at": [200, -2900], "half": [420, 900], "grass": "8d8a4a", "earth": "93603f", "rock": "82604a", "blades": 0.5, "thin": 0.04, "mix": [{"kind": "greenPineTall", "share": 2, "height": [9, 13]}, {"kind": "roundLeaf", "share": 3, "height": [6, 10]}, {"kind": "willow", "share": 1.5, "height": [7, 10]}, {"kind": "twisted", "share": 0.8, "height": [5, 7]}], "why": "the first red earth"},
+       {"at": [-900, -2480], "half": [900, 240], "grass": "7f9a4a", "earth": "7a684a", "rock": "6f736a", "blades": 0.8, "thin": -0.02, "mix": [{"kind": "greenPineTall", "share": 2, "height": [9, 13]}, {"kind": "roundLeaf", "share": 3, "height": [6, 10]}, {"kind": "willow", "share": 1.5, "height": [7, 10]}, {"kind": "twisted", "share": 0.8, "height": [5, 7]}], "why": "the plains' last dry fields"},
+       {"at": [-1010, -2740], "half": [145, 140], "grass": "66683a", "earth": "4a4031", "blades": 0.55, "reeds": 0.8, "mix": [{"kind": "willow", "share": 5, "height": [6, 10]}, {"kind": "twisted", "share": 2, "height": [5, 8]}, {"kind": "deadTree", "share": 0.5, "height": [4, 7]}], "why": "Rushlight's rush beds: mud and reed, not lawn (the owner, 2026-12-21)"},
++      {"at": [-1436, -3392], "half": [150, 140], "grass": "66683a", "earth": "4a4031", "blades": 0.55, "why": "Reedmoor's own mud and rush"},
+       {"at": [-190, -2935], "half": [140, 135], "grass": "6c673a", "earth": "4d3f30", "blades": 0.55, "reeds": 0.8, "mix": [{"kind": "willow", "share": 5, "height": [6, 10]}, {"kind": "twisted", "share": 2, "height": [5, 8]}, {"kind": "deadTree", "share": 0.5, "height": [4, 7]}], "why": "Cinnabar Ford's trodden mud and reed (the owner, 2026-12-21)"},
+       {"at": [-430, -3417], "half": [52, 48], "reeds": 0.7, "why": "reeds on the mud round the lamp-lighters' rest"}
+     ]
+@@ -79,7 +80,7 @@
+     "lookout": 0.2,
+     "kitDistrict": {"from": [-1520, -3475], "to": [-1350, -3310], "buildings": "everywhere", "why": "the landing"},
+     "towns": [
+-      {"site": "reedmoor", "count": 34, "streets": 3, "form": "bank", "style": "marshVillage", "keep": "market"},
++      {"site": "reedmoor", "count": 34, "streets": 3, "form": "bank", "style": "marshVillage", "keep": "market", "mud": 0.5},
+       {"site": "wickhamlet", "count": 16, "streets": 2, "form": "cluster", "style": "marshVillage", "mud": 0.62},
+       {"site": "cinnabarFord", "count": 15, "streets": 2, "form": "line", "style": "marshVillage", "mud": 0.62},
+       {"site": "eelmarket", "count": 12, "streets": 2, "form": "line", "style": "marshVillage"}
+@@ -94,6 +95,12 @@
+     {"road": "battlefield", "at": [-300, -3439], "model": "reedGate"},
+     {"road": "fens", "at": [-1940, -4250], "model": "reedGate"}
+   ],
++  "border": {"thick": 1.1, "reach": 150, "fade": 140, "trees": 0.4, "stones": 0.2, "boulder": "mossyBoulder", "floor": ["reedClump", "bushWild", "fern", "plant"],
++    "with": {
++      "redDust": {"stones": 0.4, "boulder": "rock3", "floor": ["bushWild", "rock1", "rock2"]},
++      "fallenBattlefield": {"stones": 0.35, "boulder": "rock3", "floor": ["bushWild", "rock1", "rock2"]}
++    }
++  },
+   "woods": {
+     "thin": 0.05,
+     "blossom": 0,
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/foothills.json b/unity/AscendantDaoSteam/Assets/World/Regions/foothills.json
+index 19c3283..0f2c89f 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/foothills.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/foothills.json
+@@ -804,6 +804,10 @@
+       }
+     ]
+   },
++  "border": {
++    "thick": 1, "reach": 150, "fade": 120, "boulder": "mossyBoulder",
++    "with": { "redDust": { "thick": 1.3, "trees": 0.4, "stones": 0.35, "boulder": "rock3", "floor": ["bushWild", "rock1", "rock2", "fern"] } }
++  },
+   "layout": {
+     "about": "Temporary building footprints (masterplan 3 counts), to check scale and layout before the Blender kits: boxes to the building standard (3.6 m bays, 3.2 m house storeys, 4 m hall storeys) with a pitched roof, along the streets, on the sect's shelves and terraces, and a few farmhouses in the country. Each stands on a small levelled pad.",
+     "city": {
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json b/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json
+index f61f05b..4e1b9c9 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/redDust.json
+@@ -16,8 +16,8 @@
+     "near": 0.85,
+     "far": 0.95,
+     "patches": [
+-      {"at": [2950, 420], "half": [2100, 640], "grass": "5f8f3f", "earth": "9a7a4c", "rock": "86806a", "blades": 0.9, "thin": -0.05, "mix": [{"kind": "roundLeaf", "share": 3, "height": [6, 10]}, {"kind": "willow", "share": 1, "height": [6, 9]}, {"kind": "redTwisted", "share": 2.7, "height": [5, 8]}], "why": "the low green country to the north"},
+-      {"at": [1330, -480], "half": [420, 520], "grass": "66904a", "earth": "96794e", "rock": "857c66", "blades": 0.85, "thin": -0.06, "mix": [{"kind": "roundLeaf", "share": 3, "height": [6, 10]}, {"kind": "huangshanPine", "share": 1, "height": [6, 9]}, {"kind": "twisted", "share": 1, "height": [5, 8]}, {"kind": "redTwisted", "share": 2.5, "height": [5, 8]}], "why": "the Foothills' green running out"},
++      {"at": [2950, 420], "half": [2100, 640], "grass": "7c8848", "earth": "9a7a4c", "rock": "86806a", "blades": 0.65, "thin": -0.05, "mix": [{"kind": "roundLeaf", "share": 1, "height": [6, 10]}, {"kind": "willow", "share": 1, "height": [6, 9]}, {"kind": "redTwisted", "share": 2.7, "height": [5, 8]}], "why": "the low green country to the north"},
++      {"at": [1330, -480], "half": [420, 520], "grass": "85884c", "earth": "96794e", "rock": "857c66", "blades": 0.6, "thin": -0.06, "mix": [{"kind": "roundLeaf", "share": 1, "height": [6, 10]}, {"kind": "huangshanPine", "share": 1, "height": [6, 9]}, {"kind": "twisted", "share": 1, "height": [5, 8]}, {"kind": "redTwisted", "share": 2.5, "height": [5, 8]}], "why": "the Foothills' green running out"},
+       {"at": [3350, -1900], "half": [560, 430], "turn": -30, "grass": "dcb66e", "earth": "d3a55c", "rock": "b98a55", "blades": 0.0, "thin": 0.3, "dunes": 6, "wave": 58, "wind": 115, "why": "sand blown up off the Mirage, caught against the river"},
+       {"at": [4480, -1650], "half": [520, 560], "grass": "d2a862", "earth": "c9985a", "rock": "a97850", "blades": 0.05, "thin": 0.25, "dunes": 4.5, "wave": 54, "wind": 115, "why": "and over it"},
+       {"at": [1700, -2300], "half": [900, 330], "grass": "8d8058", "earth": "97694c", "rock": "84695a", "blades": 0.3, "thin": 0.02, "why": "the greyer ground before the old battlefield"},
+@@ -147,6 +147,7 @@
+     {"at": [2500, -2200], "groups": 5, "tall": 0.45, "from": 80, "to": 600},
+     {"at": [4600, -600], "groups": 3, "tall": 0.45, "from": 40, "to": 300}
+   ],
++  "border": {"thick": 1.3, "reach": 170, "fade": 160, "trees": 0.4, "stones": 0.4, "floor": ["bushWild", "rock1", "rock2"]},
+   "woods": {
+     "thin": 0.1,
+     "blossom": 0,
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/willowmere.json b/unity/AscendantDaoSteam/Assets/World/Regions/willowmere.json
+index 9670d91..10ad30c 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/willowmere.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/willowmere.json
+@@ -60,6 +60,10 @@
+   },
+   "colours": { "5a4c41": "3d434b", "4a443d": "3d434b", "9c3027": "5d4a3a", "80271f": "4a3b2f", "e6dfcd": "f1ede2" },
+   "bridges": "stone",
++  "border": {
++    "thick": 0.8, "reach": 140, "fade": 100, "stones": 0.12, "boulder": "mossyBoulder", "floor": ["bushGreen", "fern", "plant", "flowers", "flowersTall"],
++    "with": { "blackwindMarsh": { "floor": ["reedClump", "fern", "plant"] } }
++  },
+   "woods": {
+     "thin": 0.075,
+     "mix": [{ "kind": "willow", "share": 3, "height": [7, 11] }, { "kind": "roundLeaf", "share": 2, "height": [7, 10.5] }, { "kind": "roundLeafTall", "share": 2, "height": [8, 12] }, { "kind": "plumBlossom", "share": 1.2, "height": [5, 7] }, { "kind": "twisted", "share": 1, "height": [7, 10] }],

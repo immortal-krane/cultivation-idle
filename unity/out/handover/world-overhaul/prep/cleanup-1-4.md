@@ -4,6 +4,10 @@ Written 2026-12-21 from the known issues, the check files, the code and the newe
 "Seen" is a picture this session opened. "Check" is a line in a Unity check file. "Code" is read, not run.
 Lands were last built: Azure 12-19 18:23, Willowmere 12-20 15:34, Blackwind 12-21 02:11, Red Dust 12-21 08:10.
 
+**Update, 23:00: the owner said yes, right after Ember Wastes. Everything to apply, build and check is in `cleanup/README.md`.** Fixes A and B are
+already in the working files through `small-fixes.patch`: do not write them again. Causes found since for Red Dust 3, Azure 5 (the lantern) and one of Azure 6:
+`cleanup/people.patch`. Owner questions 2, 3 and 4 below: leave as it is.
+
 ## The short answer
 **Rebuild all four in one run, with one join and one pack**, not one at a time. Building a land is about 8 minutes, a join 3, a pack 27.
 Together about 1 h plus checks; one by one about 2 h 30 plus four sets of checks. Each land has its own report and checks, so a fault still shows whose it is.
