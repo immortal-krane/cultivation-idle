@@ -5,6 +5,7 @@
 ## Mend before the round
 
 ### 1. The new plum breaks the plums in every land that is not rebuilt
+**Mended in the patch, `e64da539`** (read, not compiled or built): the new tree is its own model, `trees/plumTree`, and only a land built from now on uses it. Lands left as they are keep the old plum. Fault 4 still stands, with the new name.
 `plum-blossom`, run list steps 1 and 2.
 - **Cause (read in the built files).** A built land points straight at the shared plum mesh, and keeps its own size and place for it (`FoothillsWildsDraw.cs:78-93`; `Built/willowmere/Heart.unity` holds the link and the fixed numbers). The old model is 1 unit high with its middle at 0. The new one is about 5.5 high with its foot at 0, and its mesh has a name where the old one has none.
 - **Player sees**, in lands left as they are: near plums gone if the mesh's inner id changes, or about five times too big if it does not. Which of the two is a guess; neither is right. Far off, the old picture stays.
@@ -26,7 +27,7 @@ Run list, "If the time is less", 3.5 h row.
 
 ### 4. The plum step names the wrong build
 Run list step 2.2. "The plain build" of `build.py` does not make trees, and rebuilds the whole kit.
-- **Right (`faults.md` 29):** `blender --background --factory-startup --python art/blender/steamkit/trees.py -- plumBlossom`, then `node unity/tools/sync-models.mjs`. The second is missing from the list. Without it Unity keeps the old tree, and nothing says so.
+- **Right (`faults.md` 29):** `blender --background --factory-startup --python art/blender/steamkit/trees.py -- plumTree`, then `node unity/tools/sync-models.mjs`. The second is missing from the list. Without it Unity keeps the old tree, and nothing says so.
 - Only if the plum stays in at all (fault 1).
 
 ### 5. `cmp.py` stops on five of the ten lands
@@ -46,8 +47,8 @@ Run list step 3; `unity/out/overhaul/n16/cmp.py:5,13`.
 ## Smaller
 
 7. **`rice-water` deals the villagers afresh.** `faults.md` 32 says no shared dice are thrown. The field hands pick from the list of wet squares (`FoothillsVillagePeople.cs:77-83`), which is now shorter, and the same dice then place yard and stall people. No kept place or save hangs on them. Read each land's people checks as new, not against the old ones.
-8. **New boards lie level with the old at 11 piers.** `pier-landings` overlaps each wooden pier by 1.5 m at exactly the same height, so the boards may flicker there. Likely, not seen. Lower those landings' `deck` by 0.02. Pearl Quay is not affected.
-9. **"The Unpainted Boards" may still fail its check, though mended.** The check walks for 6 s at 2.4 m/s, 14.4 m at best (`StoryTour.cs:123`), and has 13 m to go. If it fails, try it by hand before blaming the pier.
+8. **New boards lie level with the old at 11 piers.** `pier-landings` overlaps each wooden pier by 1.5 m at exactly the same height, so the boards may flicker there. Likely, not seen. Lower those landings' `deck` by 0.02. Pearl Quay is not affected. **Mended in the patch, `590b4a17`.**
+9. **"The Unpainted Boards" may still fail its check, though mended.** The check walks for 6 s at 2.4 m/s, 14.4 m at best (`StoryTour.cs:123`), and has 13 m to go. If it fails, try it by hand before blaming the pier. **Mended in `590b4a17`:** the check now walks for 9 s.
 10. **Not in step 9:** the checks for hunts, people, caves and perches, and opening an older save. Ten lands are rebuilt, and these ran on the last pack. The burst without enough qi (`faults-check.py`) is also still unproven. Add them, or write down that they were not run.
 
 ## The five questions
