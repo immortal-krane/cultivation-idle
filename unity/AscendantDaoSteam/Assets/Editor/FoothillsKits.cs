@@ -368,25 +368,26 @@ namespace AscendantDao.EditorTools
             float W, D; var bestN = Front(f, out W, out D);
             // A styled town (FoothillsSettle.cs TownFeet): about three plots in five take one of the town's own houses, the heavier ones toward its middle.
             Vector3 town_; bool styled = townStyle.TryGetValue(f, out town_) && !keepsMarket.Contains(town_), ownHere = styled && Hash01(f.c, 71) < 0.62f; float far = OutOfTown(f);
-            string styleHere = null; if (styled) styleName.TryGetValue(town_, out styleHere); bool dusty = styleHere == "dustVillage"; if (dusty) ownHere = true; // a dust village's streets are all its own earth houses
+            string styleHere = null; if (styled) styleName.TryGetValue(town_, out styleHere); bool dusty = styleHere == "dustVillage"; string set = HomesOf(styleHere); if (dusty || set != null) ownHere = true; // a dust village's streets are all its own earth houses
 
             KitStreet.Variant best = null; float bestScore = float.MaxValue, bsx = 1, bsz = 1;
             for (int pi = 0; pi < pools.Length; pi++)
                 foreach (var v in vars)
                 {
                     bool dustOwn = dusty && !stall && v.name.StartsWith("wtDust");
-                    if (v.kit != pools[pi] || Rural(v.name) && !dustOwn || KitStreet.Opens(v)) continue; // the country's houses are placed by name
-                    if (dusty && !stall && !dustOwn && (v.kit == "res" || v.kit == "shop")) continue; // no grey tile among them: an odd plot takes the nearest of its own (the second call's wider bounds)
+                    bool setOwn = !stall && HomesHouse(v, set); if (IsHomes(v.name) && !setOwn) continue; // a land's own houses (FoothillsHomes.cs): only where a plan asks for that set
+                    if (v.kit != pools[pi] || Rural(v.name) && !dustOwn && !setOwn || KitStreet.Opens(v)) continue; // the country's houses are placed by name
+                    if ((dusty && !dustOwn || set != null && !setOwn) && !stall && (v.kit == "res" || v.kit == "shop")) continue; // no grey tile among them: an odd plot takes the nearest of its own (the second call's wider bounds)
                     if (!stall && (v.kit == "res" || v.kit == "shop") && !vars.Exists(o => o.name == v.name + "Open")) continue; // one can go into every house
                     float sx = W / v.w, sz = D / v.d;
                     if (sx < least || sx > most || sz < least || sz > most) continue;
                     float score = Mathf.Abs(Mathf.Log(sx)) + Mathf.Abs(Mathf.Log(sz)) + pi * 0.3f;
                     if (!stall) score += 2f * Mathf.Max(0f, 0.9f - Mathf.Min(sx, sz)); // a squeezed house has squeezed rooms
                     if (!stall) score += Mathf.Abs(v.wealth - wealth) * 0.12f + (v.storeys != storeys ? 0.15f : 0f);
-                    bool own = v.name.StartsWith("wt"); // a water town's own (watertown.py): only where a plan asks for them
+                    bool own = v.name.StartsWith("wt") || setOwn; // a water town's own (watertown.py): only where a plan asks for them
                     if (own && !styled) continue;
-                    if (own && v.name.StartsWith("wtDust") != dusty) continue; // each style keeps to its own family
-                    if (own && ownHere) score -= 0.45f * (v.name == "wtBoardHouse" || v.name == "wtShopLow" || v.name == "wtDustLongHouse" || v.name == "wtDustShopLow" ? (far < 0.35f ? 0.6f : 1f) : far > 0.8f ? 0.6f : 1f);
+                    if (own && !setOwn && v.name.StartsWith("wtDust") != dusty) continue; // each style keeps to its own family
+                    if (own && ownHere) score -= 0.45f * (v.name == "wtBoardHouse" || v.name == "wtShopLow" || v.name == "wtDustLongHouse" || v.name == "wtDustShopLow" || setOwn && (v.name == set + "LongHouse" || v.name == set + "ShopLow") ? (far < 0.35f ? 0.6f : 1f) : far > 0.8f ? 0.6f : 1f);
                     else if (own) score += 1f;
                     // A little variety between neighbours of the same size.
                     float jitter = Mathf.Abs(Mathf.Sin(f.c.x * 12.9898f + f.c.y * 78.233f + NameSeed(v.name)));

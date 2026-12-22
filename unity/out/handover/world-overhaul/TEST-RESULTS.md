@@ -2,6 +2,21 @@
 
 Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
 
+## 2026-12-22 twentieth session, Ember Wastes run w1, third rebuild (Claude Opus 5.6)
+Commit: see `SESSION-HANDOVER.md`. Not deployed; save version 168, shape unchanged. Every number is from the final build, from logs. Pack done 2026-12-21 23:26:55, 4127 MB, 1767 s, 0 errors.
+- Patches `shared-homes`, `border-country`, `small-fixes`, `stories`: applied, compiled, 0 errors. Red Dust dry run before and after: every output file the same.
+- Ember dry run, old plan against new: every output file the same (roads, buildings, gates, kept places). It does not show props, trees or people.
+- Build: land 8.2 min, joined 3.5 min; borders 386 edges, 0 over 2 cm, worst 1.0 cm. Lone places 134, 0 cut short. Roads 88, 0 cut short. Camera 56 of 24320 looks blocked (0.2%).
+- People: Cinderforge 682, **1 walks into something**; Slagfoot 52, Cooling Ford 54, Emberhook 52, Saltash 45: 0. Ways 1250 walks of 936 people past 346 things, **3 touch one**. 901 with a door, 0 with no way home (report and check agree), the farthest walk home 291 m.
+- Builder report: border country 348 trees, 144 boulders, 1494 small things; villages' people 240; 78 wayside things; shop fronts Slagfoot 1, Cooling Ford 1, Saltash 1, Emberhook 0.
+- Kept places against the version before the Ember work (`w1/dry0`): 9 of 64 differ (one meeting, five shelters moved or renumbered, two shelters gone).
+- Game (packaged, fresh accounts, one game at a time): kept places 0 wrong of 62. Eight walks clear both ways. Folk 85 PASS 0 FAIL. Hunts 24 PASS 0 FAIL. Caves 28 PASS 0 FAIL. Stories azureFoothills 0 wrong of 6, willowmere 0 of 8, blackwindMarsh 0 of 7, redDust 0 of 7, emberWastes 0 of 17. 0 exceptions.
+- Den: first run 5 PASS, **1 FAIL**, 4 LOOK (`w1/den-first.txt`): Greymane did not get home, and 67 strikes left him at full health. The same failure as 2026-12-19.
+  Run again three times in full: **FAIL each time** (18, 31 and 13 m short; `w1/den-second.txt`, `den-third.txt`, `den-fourth.txt`). In the second and fourth he fell, and "with it dead, the same mouth takes them in" FAILED too (in the second the Settings page stood open, cause not known; in the fourth they walked against the cave's side). Eight short runs that stop after the walk home: 6 home in 12 to 17 s, 2 stuck. **The den check does not pass on this pack.** Not one of the marks set for Ember; open in `KNOWN-ISSUES.md`.
+- Frame times, median ms: Ember's 59 views 2.4 to 5.6; Azure air-valley 3.8, air-evening 3.5, sect-gate 4.4 (3.6, 3.4, 4.0 in session 19).
+- Pictures: `unity/out/overhaul/w1/land` (59), sheets `w1/a-*.jpg`, first rebuild beside this one `w1/cmp1.jpg`. Views `batch/views/emberWastes-w1.txt`.
+- Seen by me: all seven sheets at sheet size, the Hundred Pills hall at full size. Gold trim is still gold there. Not played by hand, not heard.
+
 ## 2026-12-21 nineteenth session, Red Dust Crossroads run v1, two rebuilds (Claude Opus)
 Commit `952f5fa4`, pushed, not deployed; save version 168, shape unchanged. The second rebuild is the final build and every number is from it, from logs, unless marked "first". Final pack 08:44:26, 4123 MB, 1596 s, 0 errors.
 - Dry runs (`batch/spans.py work redDust --force`, `out/overhaul/v1/cmp.py` against `v1/dry0.json`): 67 of 74 kept places unmoved. Moved: wood spot 6 (now 970 E, -1623 N), wood spot 14 (2923 E, 147 N), ore spot 20 (3062 E, -710 N), rain shelters 3, 5, 6, 8. One new place, `archEmber` (4651 E, -940 N). Gates and bridges the same. Yards 96 -> 97, fields 77 -> 78, carriers' shade path 42 m -> 34 m.

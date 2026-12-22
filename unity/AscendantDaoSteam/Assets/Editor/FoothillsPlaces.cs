@@ -523,7 +523,8 @@ namespace AscendantDao.EditorTools
                 if (q.net != Vector2.zero) AddPerson("fisherman", Crowd.Act.Keep, rnd, YawOfDir(-back), Rand(rnd, 6f, 7f), Rand(rnd, 17f, 19f), false, OnGround(q.net + back * 1.1f));
                 if (q.fish != Vector2.zero) AddPerson("fisherman", Crowd.Act.Keep, rnd, YawOfDir(-back), Rand(rnd, 7f, 9f), Rand(rnd, 15f, 18f), false, OnGround(q.fish + back * 1.1f));
                 if (q.baskets != Vector2.zero) AddPerson("porter", Crowd.Act.Lift, rnd, YawOfDir(-side), Rand(rnd, 7f, 9f), Rand(rnd, 14f, 17f), false, OnGround(q.baskets + side * 1.2f));
-                var tip = q.shore + q.into * (q.reach - 1.5f); // near the end of its planks, however long AddPerson("fisherman", Crowd.Act.Wait, rnd, YawOfDir(q.into), Rand(rnd, 5f, 6.5f), Rand(rnd, 18f, 20f), false, new Vector3(tip.x, q.y + 0.18f, tip.y));
+                var tip = q.shore + q.into * (q.reach - 1.5f); // near the end of its planks, however long
+                AddPerson("fisherman", Crowd.Act.Wait, rnd, YawOfDir(q.into), Rand(rnd, 5f, 6.5f), Rand(rnd, 18f, 20f), false, new Vector3(tip.x, q.y + 0.18f, tip.y));
                 leaving[folk.Count - 1] = new[] { new Vector3(q.shore.x + q.into.x * 1.5f, q.y + 0.18f, q.shore.y + q.into.y * 1.5f), OnGround(q.shore + back * 2.5f) }; // back along the planks to the bank: there is no open ground out over the water to set off from
                 var w = q.shore - side * 5.5f + back * 3f; float t = 0; while (t < 10f && float.IsNaN(waterAt[Cell(w.x + q.into.x * t, w.y + q.into.y * t)])) t += 0.3f;
                 if (t < 10f) { var p = w + q.into * (t - 0.7f); AddPerson("washerwoman", Crowd.Act.Crouch, rnd, YawOfDir(q.into), Rand(rnd, 6f, 8f), Rand(rnd, 11f, 15f), false, OnGround(p)); }

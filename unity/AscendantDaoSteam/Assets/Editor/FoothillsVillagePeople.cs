@@ -122,6 +122,21 @@ namespace AscendantDao.EditorTools
                 var q = k.f.c + n * (hd + 0.75f); if (rnd.NextDouble() > 0.65 || !Stand2(q) || ByProp(q, 0.6f)) continue;
                 float came = Hours(k).x + Rand(rnd, 0.5f, 4f); AddPerson(FolkNear(q, rnd), Crowd.Act.Chat, rnd, YawOfDir(-n), came, Mathf.Min(came + Rand(rnd, 4f, 8f), Hours(k).y - 0.2f), false, OnGround(q)); Pair();
             }
+            // A village's shop fronts (a dust village's deep street plots, FoothillsVillages.cs): somebody keeps each counter, as a town's shops have
+            // (FoothillsPeople.cs Keepers, which only looks inside a kit district). Dice of their own, so nobody else moves for them.
+            var own = new System.Random(6311);
+            foreach (var k in kitPicks)
+            {
+                if (k.v == null || k.v.kit != "shop" || InCity(k.f.c) || InKitArea(k.f.c) || !InCountry(k.f.c)) continue;
+                float hw, hd, walk; PickSize(k, out hw, out hd, out walk); var n = FwdOf(k.yaw); var side = new Vector2(n.y, -n.x);
+                float sy = 0.95f + 0.13f * Mathf.Abs(Mathf.Sin(k.f.c.x * 3.17f + k.f.c.y * 1.91f)); // as KitTile scales the building
+                float top = k.at.y + (k.v.wealth == 2 ? 0.7f : k.v.wealth == 1 ? 0.45f : 0.3f) * 0.7f * sy;
+                float s = Hash01(k.f.c, 3) < 0.5f ? 1f : -1f; var p = k.f.c + n * (hd + 0.45f * k.sz) + side * s * hw * 0.3f;
+                if (ByProp(p, 0.8f)) continue;
+                p = OffProps(p);
+                AddPerson(Pick(own, "merchant", "stallholder", "townsman", "townswoman"), Crowd.Act.Keep, own, YawOfDir(n), Hours(k).x - 0.1f, Hours(k).y + 0.1f, false, new Vector3(p.x, top, p.y));
+                leaving[folk.Count - 1] = new[] { OnGround(k.f.c + n * (hd + walk + 0.4f) + side * s * hw * 0.3f) };
+            }
         }
 
         static void GateGuards(System.Random rnd)

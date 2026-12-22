@@ -56,6 +56,7 @@ namespace AscendantDao.EditorTools
         static string OfTown(Foot f, string model)
         {
             Vector3 mid; string sn;
+            { string set = townStyle.TryGetValue(f, out mid) ? HomesAt(mid) : null; if (set != null) return OfHomes(f, model, set); } // every one of them, as in a dust village
             if (townStyle.TryGetValue(f, out mid) && styleName.TryGetValue(mid, out sn) && sn == "marshVillage")
             {
                 // A marsh village: four houses in five are boards and reed thatch (watertown.py wtMarshHouse*), each the size of the farmhouse it replaces.
@@ -88,8 +89,9 @@ namespace AscendantDao.EditorTools
         }
         /// <summary>The houses out in a land's country, away from its towns: its plan's "layout" with "farmsteads": "dust" builds them as its dust villages are.</summary>
         static bool DustCountry() { var lay = land == null || land.plan == null ? null : land.plan["layout"]; return lay != null && lay["farmsteads"] != null && lay["farmsteads"].AsString() == "dust"; }
-        static string OfCountry(Foot f, string model) { return DustCountry() ? OfDust(f, model) : model; }
-        static bool DustTown(Village v) { foreach (var t in styleName) if (t.Value == "dustVillage" && (new Vector2(t.Key.x, t.Key.y) - v.c).sqrMagnitude < 1f) return true; return false; }
+        static string OfCountry(Foot f, string model) { string set = HomesCountry(); return set != null ? OfHomes(f, model, set) : DustCountry() ? OfDust(f, model) : model; }
+        /// <summary>A town whose streets are all its own houses: a dust village, or one in its land's own set.</summary>
+        static bool DustTown(Village v) { foreach (var t in styleName) if (OwnStreets(t.Value) && (new Vector2(t.Key.x, t.Key.y) - v.c).sqrMagnitude < 1f) return true; return false; }
         static bool Rural(string kitName) { return RuralSize.ContainsKey(kitName); }
         static float Porch(KitStreet.Variant v) { Vector3 s; return RuralSize.TryGetValue(v.name, out s) && s.z > 0 ? 1.35f : 0.45f; }
 
@@ -98,7 +100,7 @@ namespace AscendantDao.EditorTools
 
         static void ForgetVillages()
         {
-            villages.Clear(); steads.Clear(); plots.Clear(); townStyle.Clear(); styleName.Clear(); townMud.Clear(); keepsMarket.Clear(); boatAt.Clear(); fields.Clear(); rails.Clear(); terraces.Clear(); mineFoot = null; mineVillage = null; moreMines.Clear();
+            villages.Clear(); steads.Clear(); plots.Clear(); townStyle.Clear(); styleName.Clear(); townPlan.Clear(); townMud.Clear(); keepsMarket.Clear(); boatAt.Clear(); fields.Clear(); rails.Clear(); terraces.Clear(); mineFoot = null; mineVillage = null; moreMines.Clear();
             used = new byte[FW * FH]; soilAt = new float[FW * FH]; mudAt = new bool[FW * FH]; greenAt = new bool[FW * FH]; railAt = new bool[FW * FH]; Sands(); // LandCoast.cs
         }
 
@@ -233,7 +235,7 @@ namespace AscendantDao.EditorTools
                 }
                 bool dust = DustTown(v); int fronts = 0;
                 // The houses a full village laid just outside its ring came after the style was given out: they are its own too.
-                if (dust) foreach (var t in styleName) if (t.Value == "dustVillage" && (new Vector2(t.Key.x, t.Key.y) - v.c).sqrMagnitude < 1f) foreach (var f in v.homes) if (!townStyle.ContainsKey(f)) townStyle[f] = t.Key;
+                if (dust) foreach (var t in styleName) if (OwnStreets(t.Value) && (new Vector2(t.Key.x, t.Key.y) - v.c).sqrMagnitude < 1f) foreach (var f in v.homes) if (!townStyle.ContainsKey(f)) townStyle[f] = t.Key;
                 foreach (var f in v.homes)
                     if (rnd.NextDouble() < poor)
                     {
@@ -248,7 +250,7 @@ namespace AscendantDao.EditorTools
                 var f = feet[i]; if (f.cat != "farm") continue;
                 if (f.path) { Rustic(f, OfCountry(f, Choose(rnd, FarmHouses, f.w)), rnd); steads.Add(f); continue; }
                 var home = steads.Count > 0 ? steads[steads.Count - 1] : f; // its house was added just before it
-                f.w = Mathf.Min(f.w, 9f); f.d = 6.2f; f.height = 3.4f; Named(f, f.w > 8f ? "countryBarn" : "countryShed", U((home.c - f.c).normalized));
+                f.w = Mathf.Min(f.w, 9f); f.d = 6.2f; f.height = 3.4f; Named(f, OfHomesFarm(f.w > 8f ? "countryBarn" : "countryShed", HomesCountry()), U((home.c - f.c).normalized));
                 if (f.w <= 8f) { f.w = 4.6f; f.d = 3f; }
             }
             foreach (var v in villages) Buildings(v, rnd);
@@ -273,14 +275,15 @@ namespace AscendantDao.EditorTools
                 }
             foreach (var f in steads) Fields(f.c, 10f, 46f, rnd.NextDouble() < 0.6 ? 2 : 1, rnd);
             // A dust village's fields are dry ones: the same plots, millet or fallow where cabbages and greens would have stood (no dice thrown).
-            foreach (var t in styleName) { float dust; if (t.Value != "dustVillage" || !townMud.TryGetValue(t.Key, out dust) || dust < 0.6f) continue; foreach (var fl in fields) if ((fl.c - new Vector2(t.Key.x, t.Key.y)).magnitude < t.Key.z + 175f && (fl.crop == "cabbage" || fl.crop == "greens")) fl.crop = Hash01(fl.c, 83) < 0.55f ? "fallow" : "millet"; }
+            foreach (var t in styleName) { float dust; if (!OwnStreets(t.Value) || !townMud.TryGetValue(t.Key, out dust) || dust < 0.6f) continue; foreach (var fl in fields) if ((fl.c - new Vector2(t.Key.x, t.Key.y)).magnitude < t.Key.z + 175f && (fl.crop == "cabbage" || fl.crop == "greens")) fl.crop = Hash01(fl.c, 83) < 0.55f ? "fallow" : "millet"; }
             Boats(rnd);
             report.Add("  villages and farms: " + yards + " fenced yards, " + fields.Count + " fields and orchards, " + steads.Count + " farmsteads, " + terraces.Count + " hillside of rice terraces");
         }
 
         static void Buildings(Village v, System.Random rnd)
         {
-            System.Action<string, float, float, float, float, int> many = (m, w, d, from, to, n) => { for (int i = 0; i < n; i++) Raise(m, "farm", w, d, 3.4f, v.c, from, to, 2.4f, rnd); };
+            string set = HomesIn(v); // its own barns and sheds, where it has its land's own houses
+            System.Action<string, float, float, float, float, int> many = (m, w, d, from, to, n) => { for (int i = 0; i < n; i++) Raise(OfHomesFarm(m, set), "farm", w, d, 3.4f, v.c, from, to, 2.4f, rnd); };
             System.Action<int, float, float> stalls = (n, from, to) => { for (int i = 0; i < n; i++) Raise(null, "shop", 3.2f, 2.4f, 2.5f, v.c, from, to, 0.9f, rnd, (p, q) => -Rise(p, 2f) * 2f, null, false); };
             switch (v.kind)
             {
@@ -310,7 +313,7 @@ namespace AscendantDao.EditorTools
                 case "riverside":
                     stalls(5, 6f, v.rad * 0.8f); many("countryShed", 4.6f, 3f, 20f, v.rad * 1.1f, 4); many("countryBarn", 9f, 6.2f, 30f, v.rad * 1.2f, 1); break;
                 default:
-                    { var inn = Raise(null, "inn", 14.4f, 8.6f, 6.4f, v.c, 10f, 70f, 2.4f, rnd); if (inn != null && DustTown(v)) foreach (var t in styleName) if (t.Value == "dustVillage" && (new Vector2(t.Key.x, t.Key.y) - v.c).sqrMagnitude < 1f) townStyle[inn] = t.Key; } // the carriers' inn is of the town's own earth
+                    { var inn = Raise(null, "inn", 14.4f, 8.6f, 6.4f, v.c, 10f, 70f, 2.4f, rnd); if (inn != null && DustTown(v)) foreach (var t in styleName) if (OwnStreets(t.Value) && (new Vector2(t.Key.x, t.Key.y) - v.c).sqrMagnitude < 1f) townStyle[inn] = t.Key; } // the carriers' inn is of the town's own earth
                     stalls(9, 8f, 55f); many("countryBarn", 9f, 6.2f, 30f, v.rad * 1.2f, 4); many("countryShed", 4.6f, 3f, 20f, v.rad, 2); break;
             }
         }
@@ -420,6 +423,7 @@ namespace AscendantDao.EditorTools
             foreach (var t in towns)
             {
                 var rnd = new System.Random(4409); var c = new Vector2(t.x, t.y); float R = t.z; int beds = 0, trees = 0, things = 0, wells = 0; var wellAt = new List<Vector2>();
+                if (HomesAt(t) != null) { HomesGreens(t, rnd); float bare; if (townMud.TryGetValue(t, out bare)) MudGround(c, R, bare, "town's trodden earth"); continue; }
                 string sn; if (styleName.TryGetValue(t, out sn) && sn == "dustVillage") { DustGreens(c, R, rnd); float dust; if (townMud.TryGetValue(t, out dust)) MudGround(c, R, dust, "dust village's trodden earth"); continue; }
                 if (styleName.TryGetValue(t, out sn) && sn == "marshVillage") { MarshGreens(c, R, rnd); float mud; if (townMud.TryGetValue(t, out mud)) MudGround(c, R, mud); continue; }
                 for (float x = -R; x <= R; x += 6f)

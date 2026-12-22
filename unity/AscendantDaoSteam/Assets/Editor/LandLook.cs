@@ -5,6 +5,9 @@
 //              in the near materials, so a roof keeps its colour as you walk up to it. Insides keep the shared colours.
 //   "woods"    { thin, bamboo, mix, shore }: how much thinner the woods are than the Foothills' (0.06 is a lot), what grows in them,
 //              what grows within 34 m of water, and where bamboo begins (0.77 is the Foothills', 2 is none): lists of { kind, share, height [low, high] }
+//              "grove" { kind, height } is what stands in groves on low ground (left out: cherries, or willows where "blossom" is 0),
+//              "lone" { kind, height } the big tree alone in the open (left out: banyans); kind "" keeps the wood's own trees there.
+//              "bare" (0 to 1): no ferns, low plants or wild flowers where fewer blades than this stand, nor above the snow line
 using System.Collections.Generic;
 using System.Globalization;
 using AscendantDao.Crossplay;
@@ -85,7 +88,7 @@ namespace AscendantDao.EditorTools
         {
             lentMix.Clear();
             treeSwap.Clear(); if (land.plan["woods"] != null && land.plan["woods"]["swap"] != null) foreach (var s in land.plan["woods"]["swap"].Items) treeSwap["trees/" + s.Items[0].AsString()] = s.Items[1].AsString() == "" ? "" : "trees/" + s.Items[1].AsString();
-            noBlossom = land.plan["woods"] != null && Num(land.plan["woods"], "blossom", 1) < 0.5f; woodMix.Clear(); shoreMix.Clear(); patches.Clear(); patches.AddRange(ReadPatches(land.plan["look"])); var w = land.plan["woods"]; woodThin = w == null ? 0f : Num(w, "thin", 0); Grove = w == null ? 0.77f : Num(w, "bamboo", 0.77f); if (w == null) return;
+            noBlossom = land.plan["woods"] != null && Num(land.plan["woods"], "blossom", 1) < 0.5f; Stands(land.plan["woods"], land.plan["look"]); woodMix.Clear(); shoreMix.Clear(); patches.Clear(); patches.AddRange(ReadPatches(land.plan["look"])); var w = land.plan["woods"]; woodThin = w == null ? 0f : Num(w, "thin", 0); Grove = w == null ? 0.77f : Num(w, "bamboo", 0.77f); if (w == null) return;
             ReadMix(w["mix"], woodMix); ReadMix(w["shore"], shoreMix);
         }
 
@@ -106,6 +109,27 @@ namespace AscendantDao.EditorTools
             if (list == null) return; float sum = 0; foreach (var j in list.Items) sum += Num(j, "share", 1); float at = 0;
             foreach (var j in list.Items) { at += Num(j, "share", 1) / sum; var h = j["height"].Items; into.Add(new Growth { kind = WK(j["kind"].AsString()), upto = at, low = (float)h[0].Number, high = (float)h[1].Number }); }
         }
+
+        static Growth grove, lone; // kind -1: none of its own
+        static float bareUnder, bladesHere, snowFrom;
+
+        static void Stands(JsonValue woods, JsonValue look)
+        {
+            grove = StandIn(woods, "grove", noBlossom ? "willow" : "blossom", 5f, 7.5f); lone = StandIn(woods, "lone", "banyan", 8f, 11f);
+            bareUnder = Num(woods, "bare", 0f); bladesHere = Num(look, "blades", 1f); snowFrom = Num(look, "snow", float.MaxValue);
+        }
+
+        static Growth StandIn(JsonValue woods, string key, string kind, float low, float high)
+        {
+            var j = woods == null ? null : woods[key]; if (j == null) return new Growth { kind = WK(kind), low = low, high = high };
+            string own = j["kind"].AsString(); var h = j["height"]; return new Growth { kind = own == "" ? -1 : WK(own), low = h == null ? low : (float)h.Items[0].Number, high = h == null ? high : (float)h.Items[1].Number };
+        }
+
+        /// <summary>The land's grove tree or lone tree in place of the wood's. Always one throw, whatever stands there.</summary>
+        static void StandOf(Growth g, System.Random rnd, ref int kind, ref float height) { float h = Rand(rnd, g.low, g.high); if (g.kind >= 0) { kind = g.kind; height = h; } }
+
+        /// <summary>Sand, ash or snow by the plan's "bare": nothing soft grows on it. Never, where the plan does not say.</summary>
+        static bool Bare(Vector2 p, float y) { return bareUnder > 0f && (y > snowFrom || BladesAt(p, bladesHere) < bareUnder); }
 
         /// <summary>A plan's "woods" with "blossom": 0: no cherry or plum anywhere in the land, not in its yards and orchards either.</summary>
         static bool noBlossom;

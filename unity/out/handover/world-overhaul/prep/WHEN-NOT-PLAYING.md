@@ -1,5 +1,7 @@
 # When the owner says they are not playing
 
+> **2026-12-22:** Ember Wastes is finished and `unity/Builds/World` is a good pack (2026-12-21 23:26). **In the project and committed: `shared-homes`, `border-country`, `small-fixes`, `stories`. Do not apply them again.** Not applied: `stories-13-16`, `stories-models`, `model-seats`, the clean-up's patches and those in `faults/`. Items 1, 3a and the first four patches of 3b below are done. Next is 3c, the clean-up of lands 1 to 4.
+
 Written 2026-12-21, 19:50. Goal: as many lands finished as possible by 2026-12-25. Start nothing here until the owner says so.
 
 1. The Ember Wastes pack did NOT finish: at the owner's word Unity was ended by force at about 19:54 on 2026-12-21, part way through

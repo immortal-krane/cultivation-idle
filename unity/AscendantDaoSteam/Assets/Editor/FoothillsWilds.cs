@@ -177,8 +177,8 @@ namespace AscendantDao.EditorTools
                     float s = SlopeAt(p), y = Hat(p.x, p.y); if (s > 0.92f || ByWild(p, 0.8f) || Kept(p)) continue;
                     if (y < 95f && Perlin(p, 62f, 203f) > Grove) continue; // a bamboo grove
                     int kind = shoreMix.Count > 0 && water[k] < 34f && rnd.NextDouble() < 0.8 ? FromMix(shoreMix, p, rnd, out hgt) : TreeFor(p, y, rnd, out hgt);
-                    if (y < 80f && Perlin(p, 48f, 411f) > (water[k] < 60f ? 0.6f : 0.73f) && rnd.NextDouble() < 0.7) { kind = WK(noBlossom ? "willow" : "blossom"); hgt = Rand(rnd, 5f, 7.5f); }
-                    if (w < 0.15f && y < 70f && rnd.NextDouble() < 0.12) { kind = WK("banyan"); hgt = Rand(rnd, 8f, 11f); }
+                    if (y < 80f && Perlin(p, 48f, 411f) > (water[k] < 60f ? 0.6f : 0.73f) && rnd.NextDouble() < 0.7) StandOf(grove, rnd, ref kind, ref hgt); // LandLook.cs
+                    if (w < 0.15f && y < 70f && rnd.NextDouble() < 0.12) StandOf(lone, rnd, ref kind, ref hgt);
                     AddTree(kind, p, y - 0.1f - 0.25f * s, hgt * (w > 0.15f && w < 0.5f ? 0.8f : 1f), rnd); trees++;
                 }
             rnd = inner;
@@ -194,7 +194,7 @@ namespace AscendantDao.EditorTools
                     AddTree(bamboo, p, y - 0.1f, Rand(rnd, 6f, 10f), rnd); groves++;
                 }
             // The wood's floor, the meadows, the banks and the scree.
-            const float F3 = 3.1f; int bush = WK("bushGreen"), bushF = WK("bushWild"), fern = WK("fern"), plant = WK("plant"), fl = WK("flowers"), flT = WK("flowersTall"), r1 = WK("rock1"), r2 = WK("rock2"), r3 = WK("rock3"), moss = WK("mossyBoulder");
+            const float F3 = 3.1f; int bush = WK("bushGreen"), bushF = WK("bushWild"), fern = WK("fern"), plant = WK("plant"), fl = WK("flowers"), flT = WK("flowersTall"), r1 = WK("rock1"), r2 = WK("rock2"), r3 = WK("rock3"), moss = WK("mossyBoulder"); int left = 0;
             for (float z = Z0 + 10; z < z1; z += F3)
                 for (float x = X0 + 10; x < x1; x += F3)
                 {
@@ -212,12 +212,14 @@ namespace AscendantDao.EditorTools
                     if (s > 0.85f) continue;
                     if (r < 0.1f + 0.24f * w + 0.2f * edge && clump > 0.42f && (w > 0.05f || q < 0.12))
                     {
+                        if (q < 0.6 && Bare(p, y)) { Rand(rnd, 0, 1); Rand(rnd, 0, 1); left++; continue; } // the same two throws, so what grows elsewhere stays put
                         if (q < 0.42) AddWild(fern, p, y - 0.03f, Rand(rnd, 0.5f, 0.95f), rnd); else if (q < 0.6) AddWild(plant, p, y - 0.03f, Rand(rnd, 0.4f, 0.7f), rnd);
                         else if (q < 0.9) AddWild(bush, p, y - 0.22f, Rand(rnd, 0.8f, 1.6f), rnd); else AddWild(bushF, p, y - 0.18f, Rand(rnd, 0.8f, 1.3f), rnd);
                         floor++; continue;
                     }
-                    if (w < 0.3f && s < 0.5f && Perlin(p, 34f, 149f) > 0.62f && r < 0.4) { AddWild(q < 0.6 ? fl : flT, p, y - 0.03f, Rand(rnd, 0.35f, 0.7f), rnd); flowers++; }
+                    if (w < 0.3f && s < 0.5f && Perlin(p, 34f, 149f) > 0.62f && r < 0.4) { if (Bare(p, y)) { Rand(rnd, 0, 1); Rand(rnd, 0, 1); left++; continue; } AddWild(q < 0.6 ? fl : flT, p, y - 0.03f, Rand(rnd, 0.35f, 0.7f), rnd); flowers++; }
                 }
+            if (left > 0) report.Add("    ferns, low plants and flowers kept off bare ground: " + left);
             // Reeds in the shallows and at the brim, in stands; lotus on still water.
             const float E = 1.35f; int reed = WK("reedClump"), lotus = WK("lotusPatch"), low = WK("plant"), sown = 0;
             for (float z = Z0 + 10; z < z1; z += E)
@@ -247,6 +249,7 @@ namespace AscendantDao.EditorTools
             PostReeds(reed, lotus); // LandMarsh.cs
             int ring = RingTrees(rnd);
             Views(road, water, built);
+            BorderCountry(road, water, built, city); // LandBorder.cs: only where the plan asks; last, so nothing above moves
             report.Add("The wild land: " + trees + " trees, " + groves + " bamboos, " + floor + " ferns and bushes, " + flowers + " flowers, " + reeds + " reeds (" + sown + " asked for by patches), " + lotuses + " lotus patches, " + stones + " stones and " +
                        spires.Count + " stone needles and crags in the square; " + ring + " trees past its edge (planned in " + (System.DateTime.Now - t0).TotalSeconds.ToString("0.0") + " s)");
         }

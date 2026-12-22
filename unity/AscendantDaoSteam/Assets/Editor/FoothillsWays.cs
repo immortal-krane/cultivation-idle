@@ -185,11 +185,23 @@ namespace AscendantDao.EditorTools
         }
 
         /// <summary>Ground somebody can walk over: dry, level, clear of walls, props, plants and people at their posts.</summary>
+        /// <summary>In the leg of an arch over the road (LandGorge.cs): the way through is between them, 3.6 m either side of the middle.</summary>
+        static bool AtGate(Vector2 p, float r)
+        {
+            foreach (var g in gateways)
+            {
+                var d = p - new Vector2(g.at.x, g.at.z); if (d.sqrMagnitude > 484f) continue; var v = kitVars.Find(o => o.name == g.model); if (v == null) continue;
+                var f = FwdOf(g.yaw); float along = Mathf.Abs(Vector2.Dot(d, f)), side = Mathf.Abs(d.x * f.y - d.y * f.x);
+                if (along < v.d * 0.5f + r && side > 3.6f - r && side < v.w * 0.5f + r) return true;
+            }
+            return false;
+        }
+
         static bool Open(int c)
         {
             bool is_; if (open.TryGetValue(c, out is_)) return is_;
             var p = WayAt(c);
-            is_ = further ? Passable(p) : (InCity(p) || InSect(p) || InCountry(p)) && !WaterHere(p.x, p.y) && !NearBlocked(p, 0.32f) && !NearPlant(p, 0.25f) && !ByTrunk(p, 0.3f) && !NearPerson(p, 0.4f) && Rise(p, 0.5f) < 0.7f;
+            is_ = !AtGate(p, 0.3f) && (further ? Passable(p) : (InCity(p) || InSect(p) || InCountry(p)) && !WaterHere(p.x, p.y) && !NearBlocked(p, 0.32f) && !NearPlant(p, 0.25f) && !ByTrunk(p, 0.3f) && !NearPerson(p, 0.4f) && Rise(p, 0.5f) < 0.7f);
             return open[c] = is_;
         }
 

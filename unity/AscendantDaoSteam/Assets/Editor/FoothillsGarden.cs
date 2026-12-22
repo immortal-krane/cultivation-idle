@@ -151,8 +151,17 @@ namespace AscendantDao.EditorTools
             SiteDress(); ClearWays(); // what is gathered, sat on and found at the kept places (FoothillsSites.cs)
             GrassMask();
             PlanWilds(); // the woods and banks between the settlements (FoothillsWilds.cs)
+            FellRoads(); // LandWays' rule for a tree in a way, for the plan's own paths; after the woods, so they grow as they did
             report.Add("    gardens: " + homes + " courtyard homes, " + nobles + " noble estates (" + ponds + " ponds), " + halls + " cultivators' and government halls, " + rows +
                        " terraces and workshops; " + streetTrees + " street trees, " + verge + " clumps along the walls; " + plants.Count + " plants in all");
+        }
+
+        /// <summary>FellWays clears the ways to doors and places. A plan's own road that is called a path or a way is trodden too (the path to Jade Mirror Lake had the hermit's bamboo in it).</summary>
+        static void FellRoads()
+        {
+            var ways = new List<Vector2[]>(); foreach (var r in roads) if (r.name != null && !Footpath(r) && Trodden(r.name)) ways.Add(r.pts.ToArray());
+            int felled = plants.RemoveAll(t => t.model.StartsWith("trees/") && ways.Exists(w => OnLine(w, new Vector2(t.at.x, t.at.z), TrunkRoom)));
+            if (felled > 0) report.Add("    trees felled for the plan's own paths: " + felled);
         }
 
         /// <summary>Which way a yard faces, and its free points with the room round each.</summary>

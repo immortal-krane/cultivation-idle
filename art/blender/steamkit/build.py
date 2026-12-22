@@ -56,6 +56,8 @@ kits.PROPS.update(market.PROPS)
 SETS = {'cloudland': ('cloudpiercer',), 'redland': ('redDust',), 'highland': ('kunlun',), 'coast': ('leviathanCoast',), 'ember': ('emberWastes',),
         'mire': ('blackwindMarsh',), 'fallen': ('fallenBattlefield',), 'isles': ('thousandIsles',), 'fens': ('ghostlightFens',), 'dunes': ('mirageSands',),
         'wildwood': ('venomJungle', 'southernWilds')}
+# The lands' own houses (art/blender/landhomes, put in the kit by its install.py): no region's bridges are theirs, and one not in sets/ yet is passed over.
+SETS.update({s: () for s in ('homesFrost', 'homesKunlun', 'homesMirage', 'homesCoast', 'homesSoul', 'homesJungle', 'homesIsles', 'homesFens', 'homesField', 'homesCloud', 'homesWilds')})
 SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
 LATER = {r: s for s, regions in SETS.items() for r in regions}
 

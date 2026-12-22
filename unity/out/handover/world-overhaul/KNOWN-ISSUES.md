@@ -2,6 +2,30 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
+## Ember Wastes (2026-12-22, session 20, run w1)
+Closed this session:
+- Thatched and ochre houses, red tile, lawn in the villages: all four are flat ash-grey earth houses on dry ground. Seen by me.
+- Bright green at Cooling Ford, on the rainy road and round the Glass Crater: now dry olive or pale ash. Seen by me beside the first rebuild.
+- Green pines at Emberhook: red maples and dead trees. Two pines still stand by the street. Seen by me.
+- Bare sand round the Mirage and Isles arches, bare ground at the Widow's crater: stones, scrub and dead trees. Seen by me.
+- Village shop counters without a keeper: a keeper stands at each of the three (Slagfoot, Cooling Ford, Saltash). Seen by me. Red Dust's shops need its next rebuild.
+- Slagfoot's person who crouched into the cinder gate: ways home now treat an arch's legs as solid (`AtGate` in `FoothillsWays.cs`). Proven by the check.
+Still open:
+- Cinderforge: person 403 walks into `resCommonFOpen` at 5958 E, -553 N. Cause not found.
+- 3 people brush one thing each: a merchant and a porter their own barrels, a washerwoman a lantern (as before).
+- A red maple hides one leg of the rainy arch when you come from the south.
+- Cooling Ford is still the greenest place in the land (dry olive, round-leaved trees among the maples).
+- Rain shelters: 10, were 12. A roof is 68 m off on average (was 71), 440 m at most.
+- One meeting place and five shelters stand somewhere else than before this session's work.
+- Nobody has played it by hand or heard it. Not looked at: insides of the new houses, anything at walking speed.
+
+## Every land (found 2026-12-22, older than session 20)
+- Seven save ids are used by two lands each (`FoothillsKeeper.cs` logs them at every join). `SaveKeeper.Known` keeps found places by id alone, so finding one marks its twin found: no "found" message there, its map mark is filled, travel to it may open early, and the map shows that land's open places. Nothing is lost.
+  `cliffPavilion` Kunlun, Leviathan Coast; `pavilionEast` Cloudpiercer, Thousand Isles; `ridgePagoda` Leviathan Coast, Mirage Sands; `seaPavilion` Ghostlight Fens, Venom Jungle; `northPavilion` Southern Wilds, Thousand Isles; `southPavilion` Leviathan Coast, Southern Wilds; `gorgePavilion` Soul Valley, Southern Wilds.
+  Do not rename them: the ids are in players' saves. A fix has to read old saves. Owner's call.
+- **Greymane gets stuck on his way home (Azure).** On this pack 6 of 12 runs (4 full, 8 short); 1 of 21 full runs before it. He stops among the dead trees or behind his cave, 13 to 31 m from his place. In 2 of the 4 full runs the fight then never hurt him (67 strikes in 300 s, full health); in the other 2 he fell, but beside the cave, and the check could not walk from there into its mouth. Why it is more often now is not known: the Foothills' scenes (2026-12-19) and the hunt code are the same as in packs that passed; two dry runs of other sessions were open at the time.
+  Read from code, not proven: `Way` in `Herd.cs` tries his road in 1 m steps, once, as the ground lies when he wakes; `Step` walks it in centimetres. So a road can pass the try and still trap him, or be tried before everything has loaded. After 25 s he gives up and stays where he is.
+
 ## Red Dust Crossroads (2026-12-21, session 19, run v1)
 Closed this session:
 - Mapleford's green lawn and the pink blossom by it and Ochre Wells; Ochre Wells' green rim. Seen by me.

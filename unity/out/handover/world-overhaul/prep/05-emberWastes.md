@@ -1,5 +1,7 @@
 # 05 Ember Wastes: what is done and what is left
 
+> **Finished 2026-12-22** (session 20): the four patches are in, the land was rebuilt a third time, packed, checked, looked at and committed. What is left is in `KNOWN-ISSUES.md`. The rest of this sheet is the plan as it stood before that; do not run it again.
+
 Written 2026-12-21 from logs, the plan's diff, the scripts in `unity/out/overhaul/w1/` and the pictures of rebuild 1. No game or Unity was run.
 
 ## Where it stands

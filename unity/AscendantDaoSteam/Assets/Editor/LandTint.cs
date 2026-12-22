@@ -40,6 +40,7 @@ namespace AscendantDao.EditorTools
                     int k = j * w.W + i, land = w.Owner(Mathf.FloorToInt((w.ox - wi) * w.step / Size), Mathf.FloorToInt((wj - w.oy) * w.step / Size)); if (land < 0) land = w.Owner(Mathf.FloorToInt((w.ox - i) * w.step / Size), Mathf.FloorToInt((j - w.oy) * w.step / Size)); if (land < 0) land = w.region[k];
                     if (land < looks.Length && looks[land] != null) for (int t = 0; t < tints.Length; t++) tints[t][k] = Patched(looks[land][t], over[land], t, new Vector2((i - w.ox) * w.step, (w.oy - j) * w.step));
                 }
+            EaseBorders(w, looks, over); // LandBorder.cs: only for lands whose plans ask
             foreach (var t in tints) for (int pass = 0; pass < 2; pass++) { Soften(t, w.W, w.H, 1, w.W, 2); Soften(t, w.H, w.W, w.W, 1, 2); }
             PaintSands(looks);
             for (int t = 0; t < tints.Length; t++) for (int k = 0; k < n; k++) { var v = tints[t][k]; if (v.w > 0.0001f) tints[t][k] = new Vector4(v.x / v.w, v.y / v.w, v.z / v.w, v.w); }

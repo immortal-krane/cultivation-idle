@@ -1,5 +1,20 @@
 # Session handover
 
+## Session 20 (2026-12-22, Claude Opus 5.6): Ember Wastes (FINISHED; at standard in my view but for the open list)
+**Commit `@COMMIT@` on main, pushed, not deployed. Save version 168, no save-shape change.** Three rebuilds, two packs; the third rebuild is final.
+
+**Done**
+- Four villages and the farmsteads in flat ash-grey earth houses; a keeper at each village shop; dry ground, red maples and dead trees; dressed arches at Kunlun, Mirage, the Isles and the rainy road.
+- Four shared patches are in: `shared-homes`, `border-country`, `small-fixes`, `stories`. They touch every land at its next rebuild. **Do not apply them again.**
+- `FoothillsWays.cs`: a way home goes through a road arch, not into its legs (`AtGate`). Not in any patch; every land with arches gets it at its next rebuild.
+- `border` in `emberWastes.json`: `fade` 90, not the 140 advised, because Kunlun's ground is green and 138 m from Cooling Ford. The arches looked dressed and the ground changes without a hard line in the pictures.
+
+**How to repeat**: `bash unity/out/overhaul/w1/after.sh <"UNITY started" time>` waits for the pack and runs every game check, one game at a time. About 55 minutes.
+
+**Traps**: the patches need `core.autocrlf=true` in a copy, or three fail on line endings. The den check FAILS on this pack (Greymane stuck on his way home, `KNOWN-ISSUES.md`): an Azure fault to mend in the clean-up, not a fluke to run again. A person's place in a built scene is mirrored: E is -x, N is -z.
+
+**Open**: `KNOWN-ISSUES.md` top. **Next**: the clean-up of lands 1 to 4 (`prep/cleanup/README.md`), then lands 6 on (`prep/SCHEDULE.md`).
+
 ## Session 19 (2026-12-21, Claude Opus): Red Dust Crossroads second pass (FINISHED; all six villages and the farmsteads at standard in my view, border country not)
 **Commit `952f5fa4` on main, pushed, not deployed. Save version 168, no save-shape change.** Two rebuilds; the second is final. Not played by hand, not heard.
 
