@@ -7,12 +7,12 @@ Made ahead of the land's session by `art/blender/landhomes/build_land.py` (Blend
 placed anywhere.** Sources: `art/blender/homes-frostpeak/land.py`. Exports: `art/blender/out/homes-frostpeak/`. Pictures:
 `sheet-front.jpg` (every model from the front), `sheet-back.jpg` (from the back, two far models, one walk-in house).
 
-## To use them (the one line)
+## To use them
 
-`python art/blender/landhomes/install.py frostpeak` copies the models and their sheet `steamKit_homesFrost.png` into `art/models/steam/kit`
-and joins set `homesFrost` into `kit.json`; add `'homesFrost': (),` to `SETS` in `steamkit/build.py` so later kit builds keep it. Then name
-the models in the land's style in Unity as Red Dust's `dustVillage` does (`FoothillsVillages.cs` `RuralSize` and its house switch,
-`FoothillsKits.cs`): each stands on the plot of the house named under "stands in for".
+First apply `unity/out/handover/world-overhaul/prep/shared-homes.patch`: it adds `homesFrost` to the kit's sets and teaches Unity the names.
+Then `python art/blender/landhomes/install.py frostpeak` copies the models and their sheet `steamKit_homesFrost.png` into `art/models/steam/kit`
+and joins the set into `kit.json`. A town or the farms take it by `"style": "homesFrost"` in the land's plan
+(`unity/out/handover/world-overhaul/prep/shared-homes.md`). Each model stands on the plot of the house named under "stands in for".
 
 ## The models
 
@@ -23,18 +23,18 @@ Unity asks of every house (`FoothillsKits.cs`: "one can go into every house").
 
 | model | kit | w x d (m) | storeys | door | stands in for | triangles LOD0 / 1 / 2 | KB | inside |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `hmFrostHouseA` | res | 8.4 x 5.6 | 1 | front (-Y), middle | farmHouseA, cabinA, minerA | 3314 / 1230 / 16 | 280 | Open + 1 room |
+| `hmFrostHouseA` | res | 8.4 x 5.6 | 1 | front (-Y), middle | farmHouseA, cabinA, minerA | 3314 / 1230 / 16 | 279 | Open + 1 room |
 | `hmFrostHouseB` | res | 10.4 x 6.0 | 1 | front (-Y), middle | farmHouseB, cabinC, minerC | 3298 / 1270 / 16 | 279 | Open + 1 room |
 | `hmFrostHouseD` | res | 6.4 x 5.0 | 1 | front (-Y), 1.60 m to the left | farmHouseD, cabinB, minerB | 2670 / 946 / 16 | 227 | Open + 1 room |
 | `hmFrostHouseF` | res | 6.4 x 5.0 | 1 | front (-Y), 1.60 m to the left | farmHouseD, cabinB, minerB | 3584 / 1644 / 16 | 310 | Open + 1 room |
 | `hmFrostCottage` | res | 9.4 x 5.8 | 1 | front (-Y), middle | farmHouseE | 4194 / 2006 / 16 | 364 | Open + 1 room |
 | `hmFrostLongHouse` | res | 12.0 x 6.5 | 1 | front (-Y), 1.50 m to the right | resCommonC, wtDustLongHouse | 4024 / 1724 / 16 | 350 | Open + 2 rooms |
 | `hmFrostDeepHouse` | res | 8.4 x 9.0 | 1 | front (-Y), middle | resCommonF, wtDustDeepHouse | 5516 / 2652 / 16 | 471 | Open + 2 rooms |
-| `hmFrostTallHouse` | res | 6.5 x 8.2 | 2 | front (-Y), 1.62 m to the right | wtLoftHouse, wtDustTallHouse | 4230 / 1696 / 16 | 372 | Open + 2 rooms |
+| `hmFrostTallHouse` | res | 6.5 x 8.2 | 2 | front (-Y), 1.62 m to the right | wtLoftHouse, wtDustTallHouse | 4230 / 1696 / 16 | 373 | Open + 2 rooms |
 | `hmFrostHall` | res | 16.0 x 8.0 | 1 | front (-Y), middle | resRichC, wtDustHall | 6268 / 2984 / 16 | 539 | Open + 2 rooms |
 | `hmFrostShopLow` | shop | 6.0 x 11.0 | 1 | open front (-Y), way in left of the counter | shopCommonA, wtDustShopLow | 9094 / 1388 / 28 | 562 | Open + 2 rooms |
-| `hmFrostShopTall` | shop | 6.5 x 12.0 | 2 | open front (-Y), way in left of the counter | shopCommonB, wtDustShopTall | 12972 / 2036 / 28 | 795 | Open + 2 rooms |
-| `hmFrostBarn` | land | 9.0 x 6.2 | 1 | open front (-Y) | countryBarn | 3246 / 1100 / 16 | 250 | scenery |
+| `hmFrostShopTall` | shop | 6.5 x 12.0 | 2 | open front (-Y), way in left of the counter | shopCommonB, wtDustShopTall | 12972 / 2036 / 28 | 796 | Open + 2 rooms |
+| `hmFrostBarn` | land | 9.0 x 6.2 | 1 | open front (-Y) | countryBarn | 3246 / 1100 / 16 | 249 | scenery |
 | `hmFrostShed` | land | 4.6 x 3.0 | 1 | open front (-Y) | countryShed | 2482 / 270 / 258 | 195 | scenery |
 
 41 files, 16.0 MB, sheet 2048 px. Near materials asked of Unity by name: `glow_efe2c0`, `mm_canopyFabric_3f5873`, `mm_canopyFabric_4f6470`, `mm_canopyFabric_5d6b4a`, `mm_canopyFabric_5d6b55`, `mm_canopyFabric_5f6e7a`, `mm_canopyFabric_7a3b34`, `mm_canopyFabric_7a4f5a`, `mm_canopyFabric_8f6a4a`, `mm_canopyFabric_a8864a`, `mm_canopyFabric_c2b28a`, `mm_canopyFabric_d8cdb2`, `mm_darkTimber`, `mm_darkTimber_46352a`, `mm_darkTimber_5b4636`, `mm_darkTimber_6a5038`, `mm_darkTimber_8a6238`, `mm_darkTimber_96673a`, `mm_doorsShutters`, `mm_plaster`, `mm_plaster_b39268`, `mm_plaster_cfd0c8`, `mm_redLacquer`, `mm_stoneFoundation_77797c`, `mm_stoneFoundation_7b7f85`, `mm_stoneFoundation_868a8f`, `mm_stoneFoundation_8a6a58`, `mm_stoneFoundation_8e877a`

@@ -521,7 +521,7 @@
      3,
      2
     ],
-    "roofTop": 7.003
+    "roofTop": 7.073
    },
    "materials": {
     "mm_darkTimber": 180,
@@ -531,7 +531,7 @@
     "mm_stoneFoundation_77797c": 6,
     "mm_stoneFoundation_7b7f85": 35
    },
-   "bytes": 286900
+   "bytes": 286576
   },
   {
    "name": "hmFrostHouseB",
@@ -562,7 +562,7 @@
      3,
      2
     ],
-    "roofTop": 7.202
+    "roofTop": 7.272
    },
    "materials": {
     "mm_darkTimber": 192,
@@ -572,7 +572,7 @@
     "mm_stoneFoundation_7b7f85": 10,
     "mm_stoneFoundation_868a8f": 50
    },
-   "bytes": 286192
+   "bytes": 286060
   },
   {
    "name": "hmFrostHouseD",
@@ -603,7 +603,7 @@
      2,
      2
     ],
-    "roofTop": 6.791
+    "roofTop": 6.861
    },
    "materials": {
     "mm_darkTimber": 132,
@@ -613,7 +613,7 @@
     "mm_stoneFoundation_77797c": 6,
     "mm_stoneFoundation_7b7f85": 10
    },
-   "bytes": 232524
+   "bytes": 233004
   },
   {
    "name": "hmFrostHouseF",
@@ -644,7 +644,7 @@
      2,
      2
     ],
-    "roofTop": 6.791
+    "roofTop": 6.861
    },
    "materials": {
     "mm_darkTimber": 288,
@@ -685,7 +685,7 @@
      3,
      2
     ],
-    "roofTop": 7.073
+    "roofTop": 7.143
    },
    "materials": {
     "mm_darkTimber": 336,
@@ -696,7 +696,7 @@
     "mm_stoneFoundation_77797c": 6,
     "mm_stoneFoundation_7b7f85": 35
    },
-   "bytes": 373276
+   "bytes": 373272
   },
   {
    "name": "hmFrostLongHouse",
@@ -727,7 +727,7 @@
      4,
      2
     ],
-    "roofTop": 7.587
+    "roofTop": 7.657
    },
    "materials": {
     "mm_darkTimber": 192,
@@ -739,7 +739,7 @@
     "mm_stoneFoundation_77797c": 6,
     "mm_stoneFoundation_7b7f85": 40
    },
-   "bytes": 359388
+   "bytes": 358716
   },
   {
    "name": "hmFrostDeepHouse",
@@ -770,7 +770,7 @@
      3,
      3
     ],
-    "roofTop": 8.443
+    "roofTop": 8.513
    },
    "materials": {
     "glow_efe2c0": 80,
@@ -814,7 +814,7 @@
      2,
      2
     ],
-    "roofTop": 11.371
+    "roofTop": 11.441
    },
    "materials": {
     "mm_darkTimber": 132,
@@ -827,7 +827,7 @@
     "mm_stoneFoundation_7b7f85": 15,
     "mm_stoneFoundation_868a8f": 20
    },
-   "bytes": 380980
+   "bytes": 382232
   },
   {
    "name": "hmFrostHall",
@@ -858,7 +858,7 @@
      5,
      2
     ],
-    "roofTop": 8.353
+    "roofTop": 8.423
    },
    "materials": {
     "glow_efe2c0": 80,
@@ -870,7 +870,7 @@
     "mm_stoneFoundation_77797c": 6,
     "mm_stoneFoundation_7b7f85": 50
    },
-   "bytes": 552688
+   "bytes": 552684
   },
   {
    "name": "hmFrostShopLow",
@@ -901,7 +901,7 @@
      1,
      3
     ],
-    "roofTop": 8.908
+    "roofTop": 8.978
    },
    "materials": {
     "glow_efe2c0": 80,
@@ -913,7 +913,7 @@
     "mm_stoneFoundation_77797c": 6,
     "mm_stoneFoundation_7b7f85": 25
    },
-   "bytes": 575948
+   "bytes": 576012
   },
   {
    "name": "hmFrostShopTall",
@@ -945,7 +945,7 @@
      1,
      4
     ],
-    "roofTop": 12.439
+    "roofTop": 12.509
    },
    "materials": {
     "glow_efe2c0": 80,
@@ -958,7 +958,7 @@
     "mm_stoneFoundation_7b7f85": 10,
     "mm_stoneFoundation_868a8f": 15
    },
-   "bytes": 814532
+   "bytes": 815428
   },
   {
    "name": "hmFrostBarn",
@@ -981,7 +981,7 @@
      1,
      1
     ],
-    "roofTop": 6.503
+    "roofTop": 6.573
    },
    "materials": {
     "mm_darkTimber": 192,
@@ -991,7 +991,7 @@
     "mm_darkTimber_8a6238": 462,
     "mm_stoneFoundation_7b7f85": 5
    },
-   "bytes": 256760
+   "bytes": 255640
   },
   {
    "name": "hmFrostShed",
@@ -1053,7 +1053,7 @@
      3,
      2
     ],
-    "roofTop": 7.003,
+    "roofTop": 7.073,
     "windows": [
      [
       -2.8,
@@ -1121,7 +1121,7 @@
     "mm_stoneFoundation_77797c": 6,
     "mm_stoneFoundation_7b7f85": 35
    },
-   "bytes": 296700
+   "bytes": 296380
   },
   {
    "name": "hmFrostHouseARoom0",
@@ -1418,7 +1418,7 @@
      3,
      2
     ],
-    "roofTop": 7.202,
+    "roofTop": 7.272,
     "windows": [
      [
       -3.467,
@@ -1462,7 +1462,7 @@
     "mm_stoneFoundation_7b7f85": 10,
     "mm_stoneFoundation_868a8f": 61
    },
-   "bytes": 295864
+   "bytes": 295732
   },
   {
    "name": "hmFrostHouseBRoom0",
@@ -1804,7 +1804,7 @@
      2,
      2
     ],
-    "roofTop": 6.791,
+    "roofTop": 6.861,
     "windows": [
      [
       1.6,
@@ -1832,7 +1832,7 @@
     "mm_stoneFoundation_77797c": 6,
     "mm_stoneFoundation_7b7f85": 10
    },
-   "bytes": 242248
+   "bytes": 242724
   },
   {
    "name": "hmFrostHouseDRoom0",
@@ -2106,7 +2106,7 @@
      2,
      2
     ],
-    "roofTop": 6.791,
+    "roofTop": 6.861,
     "windows": [
      [
       -3.22,
@@ -2400,7 +2400,7 @@
      3,
      2
     ],
-    "roofTop": 7.073,
+    "roofTop": 7.143,
     "windows": [
      [
       -3.133,
@@ -2437,7 +2437,7 @@
     "mm_stoneFoundation_77797c": 6,
     "mm_stoneFoundation_7b7f85": 35
    },
-   "bytes": 383076
+   "bytes": 383072
   },
   {
    "name": "hmFrostCottageRoom0",
@@ -2779,7 +2779,7 @@
      4,
      2
     ],
-    "roofTop": 7.587,
+    "roofTop": 7.657,
     "windows": [
      [
       -4.5,
@@ -2849,7 +2849,7 @@
     "mm_stoneFoundation_77797c": 6,
     "mm_stoneFoundation_7b7f85": 40
    },
-   "bytes": 370112
+   "bytes": 369440
   },
   {
    "name": "hmFrostLongHouseRoom0",
@@ -3667,7 +3667,7 @@
      3,
      3
     ],
-    "roofTop": 8.443,
+    "roofTop": 8.513,
     "windows": [
      [
       -2.8,
@@ -4415,7 +4415,7 @@
      2,
      2
     ],
-    "roofTop": 11.371,
+    "roofTop": 11.441,
     "windows": [
      [
       -1.625,
@@ -4510,7 +4510,7 @@
     "mm_stoneFoundation_7b7f85": 15,
     "mm_stoneFoundation_868a8f": 31
    },
-   "bytes": 404296
+   "bytes": 405548
   },
   {
    "name": "hmFrostTallHouseRoom0",
@@ -5421,7 +5421,7 @@
      5,
      2
     ],
-    "roofTop": 8.353,
+    "roofTop": 8.423,
     "windows": [
      [
       -6.4,
@@ -6637,7 +6637,7 @@
      1,
      3
     ],
-    "roofTop": 8.908,
+    "roofTop": 8.978,
     "windows": [
      [
       -3.04,
@@ -6675,7 +6675,7 @@
     "mm_stoneFoundation_77797c": 6,
     "mm_stoneFoundation_7b7f85": 40
    },
-   "bytes": 588648
+   "bytes": 588712
   },
   {
    "name": "hmFrostShopLowRoom0",
@@ -7203,7 +7203,7 @@
      1,
      4
     ],
-    "roofTop": 12.439,
+    "roofTop": 12.509,
     "windows": [
      [
       -3.29,
@@ -7314,7 +7314,7 @@
     "mm_stoneFoundation_7b7f85": 25,
     "mm_stoneFoundation_868a8f": 15
    },
-   "bytes": 839772
+   "bytes": 840672
   },
   {
    "name": "hmFrostShopTallRoom0",
@@ -8004,9 +8004,9 @@
   "mm_stoneFoundation_8e877a"
  ],
  "seconds": {
-  "build": 14.9,
-  "atlasBake": 2.4,
-  "export": 1.8
+  "build": 12.9,
+  "atlasBake": 5.8,
+  "export": 2.1
  },
  "sheet": "steamKit_homesFrost",
  "size": 2048

@@ -8,7 +8,7 @@ SET, REGION, PREFIX = 'homesCoast', 'leviathanCoast', 'hmCoast'
 homes.walls({'coastTar': lambda: P.timber('#3d3935')['Z'],                    # tarred boards
              'coastStone': lambda: P.stone(0.8, 0.3, hexcol='#7f8886'),       # sea-grey stone
              'coastWash': lambda: homes.paint('#cbd1cb')})                    # salt-white limewash
-S = homes.maker(wall='coastTar', frame='#2f2b28', foot='#6f7876', plinth='#6f7876', door='#3f6a75', tile='#5b6b66', pitch=0.82, reach=0.7,
+S = homes.maker(wall='coastTar', frame='#2f2b28', foot='#6f7876', plinth='#6f7876', door='#3f6a75', tile='#5b6b66', eave='#2f2b28', wood='#7a5a3e', pitch=0.82, reach=0.7,
                 chimney='#6f7876', stones='#9aa19c', roofx=('stones', 'chimney'), extras=('fishLine', 'floats'))
 
 HOUSES = homes.rows(PREFIX, S, [

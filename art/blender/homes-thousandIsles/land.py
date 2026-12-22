@@ -9,7 +9,7 @@ homes.walls({'isleWhite': lambda: homes.paint('#f0e8d8'),                     # 
              'islePink': lambda: homes.paint('#e3bba6'),                      # shell-pink wash
              'isleCoral': lambda: P.stone(0.6, 0.3, hexcol='#d6cab5'),        # bare coral blocks
              'isleDrift': lambda: P.timber('#b89c74')['X']})                  # bleached driftwood boards
-S = homes.maker(wall='isleWhite', frame='#9a7a52', foot='#c9bda6', plinth='#c9bda6', door='#2f7f90', tile=GLAZE, straw=PALM, pitch=0.95, reach=1.0,
+S = homes.maker(wall='isleWhite', frame='#9a7a52', foot='#c9bda6', plinth='#c9bda6', door='#2f7f90', tile=GLAZE, eave='#9a7a52', wood='#a8845a', straw=PALM, pitch=0.95, reach=1.0,
                 awning='#e9e1cd', jar='#3f6e7a', jarLid='#e9e1cd', finial='#f2ede0', roofx=(), extras=('awning', 'floats'))
 
 HOUSES = homes.rows(PREFIX, S, [
@@ -19,7 +19,7 @@ HOUSES = homes.rows(PREFIX, S, [
     ('HouseF', 'gable', dict(wall='isleCoral', extras=('floats', 'jars'))),
     ('Cottage', 'hip', dict(wall='islePink', dado=0.84)),
     ('LongHouse', 'hip', dict(dado=0.84, extras=('awning', 'floats', 'bench'))),
-    ('DeepHouse', 'hip', dict(wall='isleCoral', roofx=('finials',))),
+    ('DeepHouse', 'hip', dict(wall='isleCoral')),
     ('TallHouse', 'hip', dict(wall='isleCoral', upper='isleWhite', balcony=True, extras=('awning',))),
     ('Hall', 'hip', dict(wall='islePink', dado=0.8, roofx=('finials',), extras=('awning', 'doorLanterns'))),
     ('ShopLow', None, dict(dado=0.84, extras=())),

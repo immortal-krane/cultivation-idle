@@ -7,7 +7,7 @@ SET, REGION, PREFIX = 'homesSoul', 'soulValley', 'hmSoul'
 homes.walls({'soulAsh': lambda: homes.paint('#bbb8b2'),                       # ash-grey plaster
              'soulBlack': lambda: P.timber('#2f2b2d')['Z'],                   # black boards
              'soulStone': lambda: P.stone(0.7, 0.3, hexcol='#706b72')})       # the valley's dark stone
-S = homes.maker(wall='soulAsh', frame='#2a2528', foot='#5f5a62', plinth='#5f5a62', door='#5a2f3a', tile='#3f3752', pitch=1.25, reach=0.8,
+S = homes.maker(wall='soulAsh', frame='#2a2528', foot='#5f5a62', plinth='#5f5a62', door='#5a2f3a', tile='#3f3752', eave='#2a2528', wood='#5d4338', pitch=1.25, reach=0.8,
                 paper='#dfeaf4', roofx=(), extras=('doorLanterns', 'charms'))
 
 HOUSES = homes.rows(PREFIX, S, [

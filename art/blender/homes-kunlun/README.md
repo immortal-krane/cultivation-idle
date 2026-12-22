@@ -7,12 +7,12 @@ Made ahead of the land's session by `art/blender/landhomes/build_land.py` (Blend
 placed anywhere.** Sources: `art/blender/homes-kunlun/land.py`. Exports: `art/blender/out/homes-kunlun/`. Pictures:
 `sheet-front.jpg` (every model from the front), `sheet-back.jpg` (from the back, two far models, one walk-in house).
 
-## To use them (the one line)
+## To use them
 
-`python art/blender/landhomes/install.py kunlun` copies the models and their sheet `steamKit_homesKunlun.png` into `art/models/steam/kit`
-and joins set `homesKunlun` into `kit.json`; add `'homesKunlun': (),` to `SETS` in `steamkit/build.py` so later kit builds keep it. Then name
-the models in the land's style in Unity as Red Dust's `dustVillage` does (`FoothillsVillages.cs` `RuralSize` and its house switch,
-`FoothillsKits.cs`): each stands on the plot of the house named under "stands in for".
+First apply `unity/out/handover/world-overhaul/prep/shared-homes.patch`: it adds `homesKunlun` to the kit's sets and teaches Unity the names.
+Then `python art/blender/landhomes/install.py kunlun` copies the models and their sheet `steamKit_homesKunlun.png` into `art/models/steam/kit`
+and joins the set into `kit.json`. A town or the farms take it by `"style": "homesKunlun"` in the land's plan
+(`unity/out/handover/world-overhaul/prep/shared-homes.md`). Each model stands on the plot of the house named under "stands in for".
 
 ## The models
 

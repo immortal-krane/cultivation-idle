@@ -8,7 +8,7 @@ SET, REGION, PREFIX = 'homesField', 'fallenBattlefield', 'hmField'
 homes.walls({'fieldPlank': lambda: P.timber('#604c3e')['Z'],                  # rust-brown boards
              'fieldStone': lambda: P.stone(0.9, 0.36, hexcol='#615f5c'),      # dark field stone
              'fieldEarth': lambda: homes.paint('#8c7c68', bands=True)})       # trampled earth, rammed
-S = homes.maker(wall='fieldPlank', frame='#3a302a', foot='#55534f', plinth='#55534f', door='#4a3a30', tile='#4b4745', pitch=0.9, reach=0.8,
+S = homes.maker(wall='fieldPlank', frame='#3a302a', foot='#55534f', plinth='#55534f', door='#4a3a30', tile='#4b4745', eave='#3a302a', wood='#6b4f38', pitch=0.9, reach=0.8,
                 stones='#77746e', banner='#6e2a24', tattered=True, roofx=('stones',), extras=('shields', 'patches'))
 
 HOUSES = homes.rows(PREFIX, S, [

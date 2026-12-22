@@ -24,7 +24,7 @@ import kits
 import parts as P
 import landmarks as L
 
-_styled0, _roof0, _clad0, _res0, _shop0 = kits._styled, kits._roof, kits._clad, kits.residence, kits.shop
+_styled0, _roof0, _porch0, _clad0, _res0, _shop0 = kits._styled, kits._roof, kits._porch, kits._clad, kits.residence, kits.shop
 FOOTING0 = kits.FOOTING
 CUR = {'lod': 0, 'spec': None}
 PLASTERED = set()  # wall colours that wear the plaster texture near by, tinted (build_land.py material_target)
@@ -65,6 +65,19 @@ def _styled(look, style):
         c = style['door']
         poor = look.wealth == 0
         look.door = kit.decal('hmDoor' + c.lstrip('#') + str(look.wealth), c, P.door(c, leaves=1 if poor else 2, planks=4 if poor else 3, ring=not poor, studs=look.wealth == 2))
+    if style.get('eave'):  # the boards at a tiled roof's edge, and the under side: the kit's are orange-brown, or red on a hall
+        edge, roof1 = style['eave'], look.roof
+
+        def edged(lod, thatch=False):
+            mats = roof1(lod, thatch)
+            return mats if thatch else dict(mats, **{k: v for k, v in P.tile_mats(look.tile, under=edge, fascia=edge).items() if k in ('under', 'fascia')})
+        look.roof = edged
+    if style.get('wood'):  # shutters, shop boards and balcony floors, and the bars of a poor window
+        c = style['wood']
+        look.wood = P.timber(c)
+        look.board = kit.decal('hmShutter' + c.lstrip('#'), c, P.planks(c, 3))
+        if look.wealth == 0:
+            look.window = kit.decal('hmBars' + c.lstrip('#'), c, P.bars(5))
     if style.get('thatch'):  # a shop's roof and awning too
         roof0 = look.roof
         look.roof = lambda lod, thatch=False: roof0(lod, True)
@@ -95,6 +108,22 @@ def _flat(m, look, st, w, d, z, lod):
     return z + up
 
 
+SNUG = 0.07
+
+
+def _porch(m, look, w, d, top_z, posts_x, lod):
+    """The kit's porch, its beam and posts lowered to stay under a roof of the land's own pitch."""
+    st = getattr(look, 'style', None) or {}
+    if st.get('hm'):
+        out, ry, band = d / 2 + kits.PORCH - 0.3, d / 2 + kits.PORCH, 0.32 if look.wealth else 0.2
+        rise = 0.5 * ry + 0.25
+
+        def under(k):  # the roof's height over the beam, at a pitch k
+            return P.eave_for(top_z + band, d / 2, ry, rise * k) + rise * k * (1 - out / ry) ** 1.4
+        top_z += under(st.get('pitch', 1.0)) - under(1.0) + SNUG - 0.05
+    _porch0(m, look, w, d, top_z, posts_x, lod)
+
+
 def _roof(m, look, w, d, top_z, kind, lod, thatch=False, eave_reach=None, horns=None):
     st = getattr(look, 'style', None) or {}
     if not st.get('hm'):
@@ -117,7 +146,7 @@ def _roof(m, look, w, d, top_z, kind, lod, thatch=False, eave_reach=None, horns=
         mats = look.roof(lod, thatch)
         cover = 'courses' if (thatch or lod) else 'tile'
         courses = st.get('courses', 4) if thatch and real == 0 else 1
-        eave = P.eave_for(zb, d / 2, ry, rise)
+        eave = P.eave_for(zb, d / 2, ry, rise) + SNUG  # the wall band's corners clear a steep thatch
         if kind == 'hip':
             rx = w / 2 + reach
             tx = max(0.3, rx - ry * 0.9)
@@ -130,10 +159,12 @@ def _roof(m, look, w, d, top_z, kind, lod, thatch=False, eave_reach=None, horns=
             for sx in (-1, 1):
                 P.gable(m, sx * w / 2, d / 2, zb - 0.02, under, getattr(look, 'upper', look.wall), wood=look.frame if real == 0 else None, face=sx)
 
+        bend = 1.0 if cover == 'courses' and courses == 1 else 1.4  # a slope laid in one course is flat from the ridge to the eave
+
         def zf(x, y):
-            z = eave + rise * max(0.0, 1 - abs(y) / ry) ** 1.4
+            z = eave + rise * max(0.0, 1 - abs(y) / ry) ** bend
             if kind == 'hip' and abs(x) > tx:
-                z = min(z, eave + rise * max(0.0, 1 - (abs(x) - tx) / (rx - tx)) ** 1.4)
+                z = min(z, eave + rise * max(0.0, 1 - (abs(x) - tx) / (rx - tx)) ** bend)
             return z + 0.08
 
         top = eave + rise
@@ -174,7 +205,7 @@ def shop(spec, lod=0):
         CUR['shop'] = False
 
 
-kits._styled, kits._roof, kits._clad, kits.residence, kits.shop = _styled, _roof, _clad, residence, shop
+kits._styled, kits._roof, kits._porch, kits._clad, kits.residence, kits.shop = _styled, _roof, _porch, _clad, residence, shop
 
 
 # -- on the roof ------------------------------------------------------------------------------------------------

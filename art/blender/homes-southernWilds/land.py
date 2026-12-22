@@ -1,4 +1,4 @@
-"""The Southern Wilds' own houses (land 16): amber clay daub and reed-mat walls between dark posts, under tall golden grass
+"""The Southern Wilds' own houses (land 16): amber clay daub and reed-mat walls between dark posts, under tall weathered-gold grass
 thatch with a thick red cord bound along the ridge, knotted red cord along the front beam and a hide stretched on a frame
 at the side of the house. Hunters and amber diggers live here."""
 import homes
@@ -8,7 +8,7 @@ SET, REGION, PREFIX = 'homesWilds', 'southernWilds', 'hmWilds'
 homes.walls({'wildAmber': lambda: homes.paint('#c99b4c'),                     # amber clay daub
              'wildReed': lambda: P.timber('#9d8752')['Z'],                    # reed mats, upright
              'wildUmber': lambda: homes.paint('#8a5a3a', bands=True)})        # dark burnt clay
-S = homes.maker(wall='wildAmber', thatch=True, straw='#c9a84e', frame='#4a2f22', plinth='#8a7a62', foot='#8a7a62', door='#7a2f28', pitch=1.45, reach=0.95, verge=0.55,
+S = homes.maker(wall='wildAmber', thatch=True, straw='#a98f52', frame='#4a2f22', plinth='#8a7a62', foot='#8a7a62', door='#7a2f28', pitch=1.45, reach=0.95, verge=0.55,
                 cord='#a8322a', roofx=('ridgeCord',), extras=('cordSwags', 'hide'))
 
 HOUSES = homes.rows(PREFIX, S, [
