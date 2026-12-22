@@ -9,8 +9,9 @@ One line each; the audit named holds the detail. "Seen today" means on the 2026-
 - Soul: the Circle's stones look cut open (108 faces inside out; the mended model drawn whole in Blender); green bushes and firs on dead ground.
 - Isles: a tree before the palace steps; Netmend's halt crowded.
 **Open, no mend:**
-- **Tidewatch Pier cannot be stood on by the game's own check**, so its landmark and the end of "The Blank Planks" are not proven to work. First thing to look into.
-- "The Unpainted Boards" (look at the boards) and "Touch the Nose for Luck" (touch the figurehead) were not offered. "The Tamer Who Came South" not proven. Story chains C2 and C3 stay out until these pass.
+- **Causes found, mends drafted, not tried (`prep/faults/piers-and-stories.md`).** Tidewatch Pier's place to stand is written on the sea bed; earlier passes were false.
+- **On foot nobody can get onto any of the 12 piers and quays** of the Coast and the Isles, the boats' piers among them (measured on the built ground, not seen). Flyers can.
+- "The Unpainted Boards" (look at the boards) and "Touch the Nose for Luck" (touch the figurehead) were not offered: the first is that water, the second only the check. "The Tamer Who Came South": the check too. Story chains C2 and C3 stay out until these pass.
 - The divers' walk may have a gap at its corner: closer views are written (`unity/out/overhaul/n12/extra.txt`), not taken.
 - Leviathan: the skeleton's back bones hang apart; Stoneshelf's road stands at the eaves; the land is green and flowery away from the shore; a seat faces trees; lotus on dry sand; a tree and a fern on Tidewatch's quay.
 - Venom: red town gates at the borders, not reed; even lawns in the sect. Soul: plum blossom is cut lumps close up; the armoury is plain blocks.
