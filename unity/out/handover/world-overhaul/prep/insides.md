@@ -1,7 +1,7 @@
 # The insides that were still shut: the granary, and what else the reports list
 
 Drafted by `structures`, 2026-12-22, on paper while the owner played. **Nothing here has been built in Blender or compiled in Unity.**
-Checked in plain Python only. For the last round, `RUN-LIST-FINAL-ROUND.md` step 1b.
+Checked in plain Python only. **Reviewed by reading by `cleanup-1-4` (`REVIEW-FINAL-ROUND.md`, fourth review): cleared with its one mend, 13, which is in.** For the last round, `RUN-LIST-FINAL-ROUND.md` step 1b.
 
 ## What is shut, 141 of 4,523
 
@@ -31,7 +31,7 @@ Not counted by the reports at all: barns and sheds (open in front, one walks in)
 Picture, drawn without Blender: `structures/granary-draft.jpg` (above: today's, the open one, the open one from the right; below: its room).
 
 - Two new models, `countryStoreOpen` and `countryStoreRoom0`. The game takes them by their names. **`countryStore` itself comes out the same to the last point** (all three levels compared with today's code).
-- **The way up fits, no clash.** Steps stand in the ladder's place and end 2.76 m from the middle; the ladder ends at 2.80. They rise at 38.5 degrees, and the walker climbs 40. It fits because the sill is one step (20 cm) under the floor, so the last step up is inside the door.
+- **The way up fits, no clash.** Steps stand in the ladder's place and end 2.76 m from the middle; the ladder ends at 2.80. They rise at 38.5 degrees, and the walker climbs 40. It fits because the sill is one step (20 cm) under the floor, so the last step up is inside, 0.95 m past the front of the wall. There the walker's head is clear of the lintel (mended after the review: it was 0.70 m, and still partly under it).
 - The ground is levelled to 3 m from the middle, so the steps stand on level ground. Past that a slope may be steep; the check of step 5 shows it.
 - Doorway 1.10 by 2.00 m, 1.93 m to the ceiling inside; the walker is 1.80 m.
 - Inside: two plank bins of grain, tied sacks, a hanging balance with its pan and weight, square measures, tallies on the wall, a ladder to the loft (to look at, not to climb), a cats' way in with a bowl, one lamp.
@@ -58,6 +58,6 @@ Picture, drawn without Blender: `structures/granary-draft.jpg` (above: today's, 
    (the last whole build took 4 minutes, plus the pictures of every room). The log must say **`SHEET kept as it was; 0 colours would have moved`** or at least `SHEET kept as it was`.
 3. `python unity/out/handover/world-overhaul/prep/insides-take.py art/blender/out/_granary/out`, read what it says, then the same with `--do`. It stops by itself if the sheet moved or the closed granary changed.
 4. **Look at** `countryStoreOpen.png` and `countryStoreRoom0_0.png` in the copy's `steamkit/out`: the steps meet the sill and the stone; no gap at the let-down floor; the cats' hole is dark, not blank; sacks and bins stand on the floor; the balance hangs clear of the stand; the ladder meets the hatch.
-5. **Rebuild:** any land that is to have open granaries, all 16 in the end. In this round the ten, which are rebuilt anyway. The other six keep shut ones and lose nothing. Then the report has no `countryStore` under "scenery", no "no room for" line, and **Check the insides** says `ok` for each `countryStore`. A `WRONG` one stands on a slope too steep to reach: write down which.
-6. In the game: walk up into one, turn round inside, walk out and down. Watch the camera (the room is 2.9 m wide, the smallest there is), and that the door leaves do not cut through the floor.
+5. **Rebuild:** any land that is to have open granaries, all 16 in the end. In this round the ten, which are rebuilt anyway. The other six keep shut ones and lose nothing. Then the report has no `countryStore` under "scenery", no "no room for" line, and **Check the insides** (not "Check again the insides found wrong", which skips every granary) says `ok` for each `countryStore`. A `WRONG` one stands on a slope too steep to reach: write down which.
+6. In the game: walk up into one, turn round inside, walk out and down. Watch the camera (the room is 2.9 m wide, the smallest there is), that the door leaves do not cut through the floor (30 cm to spare on paper), that no villager walks through the steps, and that no granary stands within 2.7 m of a road, where a rider would be set down.
 7. Delete `art/blender/out/_granary` when all is well.

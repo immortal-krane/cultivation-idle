@@ -50,7 +50,7 @@ index e82e8631..379c6236 100644
  def road_shrine(spec, lod=0):
 diff --git a/art/blender/steamkit/granary.py b/art/blender/steamkit/granary.py
 new file mode 100644
-index 00000000..15aae2ca
+index 00000000..22a83435
 --- /dev/null
 +++ b/art/blender/steamkit/granary.py
 @@ -0,0 +1,168 @@
@@ -72,7 +72,7 @@ index 00000000..15aae2ca
 +
 +FLOOR, SILL = 1.29, 1.09      # the floor, and the doorway's own floor one step lower
 +DOOR, HEAD = 1.1, 3.09        # the doorway's width, and the height its lintel hangs at
-+WELL, DEEP = 0.62, -0.9       # the let-down floor: half its width, and how far back it goes
++WELL, DEEP = 0.62, -0.65      # the let-down floor: half its width, and how far back it goes (a head is clear of the lintel before the step up)
 +EDGE, RISE, RUN, STEPS = -1.62, SILL / 6, 0.2285, 5  # where the steps begin under the sill; 38.5 degrees
 +CEILING = 3.22
 +
