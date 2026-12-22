@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json b/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json
-index 80146625..c8a367f7 100644
+index 80146625..61381439 100644
 --- a/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json
 +++ b/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json
 @@ -128,8 +128,8 @@
@@ -32,3 +32,12 @@ index 80146625..c8a367f7 100644
    ],
    "afloat": [
      {"model": "junkReefed", "at": [-975, -6475], "facing": 60},
+@@ -281,7 +282,7 @@
+   "seats": [
+     {"id": "seatLampwick", "name": "the seat over the lamplit water", "at": [-2170, -5070], "within": 160, "on": "shore"},
+     {"id": "seatTree", "name": "the seat under the lanterns", "at": [-3010, -4780], "within": 200, "on": "shore"},
+-    {"id": "seatShrine", "name": "the seat facing the white arches", "at": [-3420, -5330], "within": 200, "on": "shore"},
++    {"id": "seatShrine", "name": "the seat facing the white arches", "at": [-3420, -5300], "within": 8, "on": "shore", "face": [-3130, -5330]},
+     {"id": "seatWillows", "name": "the seat under the pale willows", "at": [-1700, -4760], "within": 420, "on": "wood"},
+     {"id": "seatSea", "name": "the seat on the south shore", "at": [-400, -6500], "within": 130, "on": "shore"},
+     {"id": "seatTallow", "name": "the seat over the fields", "at": [-20, -5460], "within": 360, "on": "hill"}

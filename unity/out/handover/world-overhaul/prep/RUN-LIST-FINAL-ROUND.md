@@ -30,7 +30,7 @@ Then:
 
 ## 1. Patches, in four stages (20 min, Unity idle)
 Decided by the coordinator, 2026-12-22. **`lands-13-16` puts in every patch itself.** After each stage: let Unity compile (20 s), read the console, 0 errors, then the next. So a fault can be traced to its stage.
-All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 18 go on, and `rice-water` comes out again cleanly. **Only `ember-look` has been compiled, in a copy, and its shader never.**
+All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 22 go on, and `rice-water` comes out again cleanly. **Only `ember-look` has been compiled, in a copy, and its shader never. Two shaders are new to Unity: `Fire.shader` and `Cave.shader`.**
 
 | Stage | Patches, in order | What the player gets |
 | --- | --- | --- |
@@ -42,10 +42,13 @@ All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 1
 | | `lampwick-lane` | the lane starts beside the house, not in it |
 | **B. Small code, each its own part** | `ember-look` | fire, the Colossus, the furnace, the court. Look for `Fire.shader` in the console |
 | | `seat-view` | a seat can keep more trees out of its view |
+| | `story-seats` (plans; after `seat-view`) | two seats face the Circle and the Mother Tree, as their stories say |
 | | `long-carts` | no cart lies across a path |
 | | `poor-windows-wood` | poor houses glow at night in five lands |
 | | `mirage-ride` | barer sand, border ruins clear and not all alike |
 | | `stories-check-reach` | nothing: the story check flies where it must |
+| | `story-spots`, then `story-spots-check` | the beast stays back while one sits at the Mother Tree; "the water is down" is asked on dry ground; Mo Gang is out of the house |
+| | `cave-lines` | cave walls without fine stepped lines. Look for `Cave.shader` in the console |
 | **C. Places over water, shared** | `stand-on-planks`, `fens-over-water`, `find-over-water` | one stands on planks and floors, not on the sea bed; the shrine's reliquary can be seen |
 | **D. Rice water, shared, last** | `rice-water` | terraces end in a smooth edge, with less water |
 
@@ -70,8 +73,8 @@ Dry-run each land (1 to 3.5 min), then `overhaul/n16/cmp.py <land>` and read wha
 
 - **Fallen Battlefield: the plain plan.** Choice B, `fallenBattlefield-paths.json` with `exact-paths`, is skipped unless there is time for its own dry run and that is clearly clean: no story place, seat, find or war piece moved.
 - **Ember:** the west gate at (4935, -882); `hpHall` within 1 m of where it was, or the pill court stands wrong.
-- **Fens:** Lampwick's south lane starts at (-2176, -5146.5). Only the places to stand at the shrine and the Bridge of Lanterns may move, 1.4 and 1.6 m. A new short causeway reaches the shrine's steps.
-- **Soul Valley, Venom Jungle, Thousand Isles, Leviathan Coast:** `lands-9-12`'s plans, never dry-run. It should read its own results.
+- **Fens:** Lampwick's south lane starts at (-2176, -5146.5). Only the places to stand at the shrine and the Bridge of Lanterns may move, 1.4 and 1.6 m. A new short causeway reaches the shrine's steps. `seatShrine` stays at (-3420, -5300) and turns to the shrine.
+- **Soul Valley, Venom Jungle, Thousand Isles, Leviathan Coast:** `lands-9-12`'s plans, never dry-run. It should read its own results. Two seats must stay where they are and only turn: (-2807.2, 2212.6) in the Valley, (4479.8, -5622.8) in the Jungle.
 - **Mirage Sands:** `mirage-ride` with its plan. All 66 kept places must stay where they were. Too bare: lower its two `clumps` numbers, 0.72 and 0.78.
 - **Southern Wilds:** no plan change. The find fix moved nothing on 12-22; the patches since then must not either.
 
@@ -113,7 +116,7 @@ Read the checks. Mend and rebuild now, not after the pack. Commit.
 78 views of the old lands from the owner's copy, `unity/Builds/World-owner-2026-12-22`. Read only, made-up `-account` folder. Can also be done first of all, while nothing else runs.
 
 ## 8. The one pack (about 35 min)
-1. Anything else that needs only a pack must be in now. The fine stepped lines on cave walls (`Cave.shader`): `prep-code` is drafting that mend.
+1. Anything else that needs only a pack must be in now. `cave-lines` and `story-spots` need only the pack, and went in at stage B.
 2. Look for an AscendantDao process no session started. If there is one, wait and tell the coordinator.
 3. Copy `unity/Builds/World` beside itself (4.2 GB; 116 GB free). Never touch `World-owner-2026-12-22`.
 4. Pack: 1820 s last time.
@@ -124,12 +127,12 @@ In this order, so faults show early:
 | | Check | Time |
 | --- | --- | --- |
 | 1 | Kept places, `sites` | 1.5 a land: 15 |
-| 2 | Stories: `story-check.py c1 <land>` for 13 to 16, then the Coast, the Isles and the Jungle, whose steps failed | *est.* 20 to 30; no time on record |
+| 2 | Stories: `story-check.py c1 <land>` for 13 to 16, then the Coast, the Isles, the Jungle, the Valley and Frostpeak (Mo Gang) | *est.* 20 to 30; no time on record |
 | 3 | Pictures and sheets | 4 to 5.5 a land: 47 |
 | 4 | Border and town walks | 1.6 each, 37 of them: 60. Look at the pictures meanwhile |
 
 `python batch/chain.py after <lands> --only sites`, then `--only views,sheets`, then `--only walks`.
-Look first at: Mirage `dunes`, `tomb`, `columns`, the five `b-` pairs, `m-town-air` (rice); then on foot one terrace, Tidewatch Pier, and the way to the Sunken Shrine.
+Look first at: Mirage `dunes`, `tomb`, `columns`, the five `b-` pairs, `m-town-air` (rice); `under-mine-3-ore` and one cave far out (cave walls); then on foot one terrace, Tidewatch Pier, and the way to the Sunken Shrine.
 If time is short, walks are what can wait.
 
 ## 10. Look, mend, record (1 to 2 h)

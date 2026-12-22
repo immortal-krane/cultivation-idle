@@ -392,6 +392,7 @@ Both go on after `stand-on-planks` and `lampwick-lane`.
 - **Will fail in the next pack:** the Sunken Shrine, the Pool of Lights and the Bridge of Lanterns have their place to stand written on the lake bed (-2.3, -2.0 and -1.5 m; read in the built scene). Same cause as Tidewatch Pier, `piers-and-stories.md`.
 - **Fix, heights measured on the models:** shrine 4.6 m out, floor 0.82. Pool's stone ring, 0.25. The bridge is looked at from the end of the causeway that stops, 21.5 m out, floor 1.0; the old spot was at its very edge.
 - **Nobody could see the shrine's reliquary:** its model stands on the lake bed, under the shrine's floor (`find_fenUrn` at -2.33 m). Now it stands on the floor, by whoever searches. Its search spot takes the shrine's floor as well.
+- **"The seat facing the white arches"** looks 125 degrees away from them. The shrine is 291 m off and nothing rises between. Held where it is, turned to the shrine.
 - **On foot one could not reach the shrine:** the causeway ends 15 m before its steps, over water 2.3 m deep. A short causeway now comes down to the first step.
 - **Checked:** both apply with the other 17 waiting patches. **Not compiled, not dry-run, not built, not seen.**
 - **Proof:** dry run, no other kept place moved; `sites` 0 wrong for the Fens; walk to the shrine and the pool; a picture of the reliquary on its floor.
