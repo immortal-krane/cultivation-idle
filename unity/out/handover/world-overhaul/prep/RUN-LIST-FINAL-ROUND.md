@@ -3,7 +3,7 @@
 Written 2026-12-22 evening by `lands-13-16`, on paper while the owner played. **Start nothing until the coordinator says the owner has finished.**
 Times are from the logs of 21 and 22 December. *Est.* marks a guess. One pack at the very end, nobody packs before it.
 
-**In short: about 6 hours 10 for steps 0 to 9 with ten lands, 7 to 8 hours with looking, mending and records.** Without the three least needed lands (Leviathan Coast, the Fens, Cloudpiercer), about 1 hour 10 less.
+**In short: about 6 hours 20 for steps one to 9 with ten lands, 7 to 8 hours with looking, mending and records.** Without the three least needed lands (Leviathan Coast, the Fens, Cloudpiercer), about 1 hour 10 less.
 
 ## What may run side by side
 | While this runs | You may also |
@@ -16,12 +16,19 @@ Times are from the logs of 21 and 22 December. *Est.* marks a guess. One pack at
 
 Under 1.5 GB of free memory: stop at the next safe point. Edit no script while Unity compiles, builds or packs.
 
-## 0. Before anything (5 min)
-- Unity answers (`mcp__unityMCP__*`; on 12-22 at 17:30 it refused calls). If not, the owner clicks **Ascendant Dao > Connect Claude to this editor**. Never start a second editor.
-- `git status`: nobody else's edits in the files below. Free memory over 6 GB is what `chain.py` asks for.
+## Step one: open Unity and see that nothing is broken (10 to 15 min, *est.*)
+Unity was closed on 2026-12-22 in the evening, at the owner's word, while they play. It closed normally, with no save prompt. **No session opens it.**
+1. **The owner** opens the project from Unity Hub, then picks the menu **Ascendant Dao > Connect Claude to this editor**. Edit no script while it opens.
+2. The Unity tools answer (`mcp__unityMCP__*`), one editor only.
+3. The project compiles: console read, 0 errors. Do this **before any patch goes in**, so an old fault is not taken for a new one.
+4. The last build is whole. Fens, Cloudpiercer and Southern Wilds were built and joined 16:04 to 16:49 on 12-22 (`batch/log/batch-n16-round1a.txt`): each has its `Land.asset`, `Heart.unity` and tiles under `Assets/World/Built/`, and the border check still says 386 edges, 0 steps, worst 1.0 cm (half a minute). `git status` shows no built file changed or gone that was there before.
+5. If 3 or 4 fails, stop and tell the coordinator. Build nothing on top of it.
+
+Then:
+- `git status`: nobody else's edits in the files below. `chain.py` asks for 6 GB of free memory.
 - Tell `lands-9-12` you are starting. One session holds the editor for the whole list.
 
-## 1. Patches (10 min, Unity idle)
+## 1. Patches, after step one (10 min, Unity idle)
 All in `prep/faults/`. Tried in this order on a throwaway index on 12-22: every one goes on. **Only those marked C have been compiled, in a copy.**
 
 | # | Patch | What the player gets | Needs |
@@ -35,7 +42,12 @@ All in `prep/faults/`. Tried in this order on a throwaway index on 12-22: every 
 | 7 | `exact-paths` | allows step 3's choice B. Does nothing by itself | land |
 | 8 | `long-carts` | no cart lies across a path (Cloudsaddle) | land |
 | 9 | `poor-windows-wood` | poor houses glow at night in five lands | land |
-| 10 | `coast-plan`, `jungle-gate-plan`, `lampwick-lane` | plans | land |
+| 10 | `rice-water` | rice terraces end in a smooth edge, with less water | land, and see below |
+| 11 | `mirage-ride` | Mirage's sand is barer, its border ruins stand clear and are not all one ruin | land |
+| 12 | `coast-plan`, `jungle-gate-plan`, `lampwick-lane` | plans | land |
+
+- **`rice-water` is shared code** and unproven. Of the ten lands, all but Ember and the Battlefield have terraces and take it at this rebuild. Dry-run them **with it**; if a kept place moves anywhere, take it out for all and dry-run again. Never swap it between the two Unity runs.
+- Patches newer than this list may be in `prep/faults/` (on 12-22 in the evening, not committed: `pier-landings`, `stand-on-planks`, `stories-check-reach`). Read `faults.md` and ask their session before adding one.
 
 - **Do not apply `ember-plan` or `emberhook-pine`:** both are inside the Ember draft of step 3.
 - `pier-lantern` is left out: it needs Blackwind Marsh built too (*est.* +20 min with its checks). Take it only if the coordinator wants that.
@@ -57,7 +69,8 @@ Dry-run each land (1 to 3.5 min), then `overhaul/n16/cmp.py <land>` and read wha
 - **Ember:** the west gate at (4935, -882); `hpHall` within 1 m of where it was, or the pill court stands wrong.
 - **Fens:** Lampwick's south lane starts at (-2176, -5146.5). No kept place should move.
 - **Soul Valley, Venom Jungle, Thousand Isles, Leviathan Coast:** `lands-9-12`'s plans, never dry-run. It should read its own results.
-- **Mirage Sands, Southern Wilds:** no plan change. Tried on 12-22: nothing moves but the find's model.
+- **Mirage Sands:** `mirage-ride` with its plan. All 66 kept places must stay where they were. Too bare: lower its two `clumps` numbers, 0.72 and 0.78.
+- **Southern Wilds:** no plan change. The find fix moved nothing on 12-22; `rice-water` came after that, so run it again.
 
 A plan that fails goes back (`git checkout` of that one file, only if it is yours) and is built as it was, or is left out.
 
@@ -82,7 +95,7 @@ Read the checks. Mend and rebuild now, not after the pack. Commit.
 | **Ember Wastes** | 8.2 |
 | **Fallen Battlefield**, straight after | 9, *est.* (6 in older notes) |
 | Southern Wilds (its hidden find) | 8.8 |
-| Mirage Sands (its hidden find) | 6.6 |
+| Mirage Sands (its hidden find, barer sand) | 6.6 |
 | The Fens (lane, windows; may be left out) | 9.0 |
 | Cloudpiercer (cart; may be left out) | 8.4 |
 | Join, borders | 7, then 0.6 |
@@ -90,7 +103,7 @@ Read the checks. Mend and rebuild now, not after the pack. Commit.
 
 Both runs can be one script, which saves one join (7 min) but gives no stop between them.
 
-**Must hold:** borders 0 steps over 2 cm. People 0 walk into something. Paths 0 cut short in Cloudpiercer and Wilds, and Lampwick's lane clear in the Fens. Ember's gate stands west of Slagfoot. The Colossus "is stood on itself, 14.0 m out front". Open the built scenes and find the moved things **by name**: gate, cart, find models, seats' directions. Commit and push.
+**Must hold:** borders 0 steps over 2 cm. People 0 walk into something. Paths 0 cut short in Cloudpiercer and Wilds, and Lampwick's lane clear in the Fens. Ember's gate stands west of Slagfoot. The Colossus "is stood on itself, 14.0 m out front". Open the built scenes and find the moved things **by name**: gate, cart, find models, seats' directions. **On foot or from the built mesh:** no rice water hangs over a bank, and the paths up the terraces still run. Commit and push.
 
 ## 7. Before-pictures (10 min)
 78 views of the old lands from the owner's copy, `unity/Builds/World-owner-2026-12-22`. Read only, made-up `-account` folder. Can also be done first of all, while nothing else runs.
@@ -110,7 +123,8 @@ Both runs can be one script, which saves one join (7 min) but gives no stop betw
 | Stories of 13 to 16, `story-check.py c1 <land>` | *est.* 10 to 20; no time on record |
 
 `python batch/chain.py after <lands>` runs the first three. The pictures can go first (`--only views,sheets`), so somebody looks while the walks run.
-If time is short: Mirage and Wilds changed one model each, so their walks can wait.
+If time is short, border walks can wait where neither land on that road was rebuilt with new ground. With `rice-water` in, every terraced land has new ground.
+Look first at: Mirage `dunes`, `tomb`, `columns`, the five `b-` pairs, `m-town-air` (rice); one terrace on foot.
 
 ## 10. Look, mend, record (1 to 2 h)
 Every picture at full size by the session itself, then blind sub-agents, kept apart in the notes. If the single stories pass: chains C2 and C3. **Not C4.** Then `regions/`, `TEST-RESULTS.md`, `KNOWN-ISSUES.md`, `SESSION-HANDOVER.md`, the notes. Commit and push. Nothing is deployed.
@@ -120,4 +134,4 @@ Every picture at full size by the session itself, then blind sub-agents, kept ap
 | --- | --- |
 | 5 h, and an hour of looking | leave out the Coast, the Fens and Cloudpiercer |
 | 3.5 h | Ember, the Battlefield, Soul Valley, Jungle; pack; `sites` and pictures; walks later |
-| 1.5 h | steps 0 to 4 only. Safe to stop after any of them |
+| 1.5 h | step one to step 4 only. Safe to stop after any of them |

@@ -366,19 +366,19 @@ No rebuild is planned for them.
 - **Kunlun:** `rice-water.patch` (Hornfold's terraces). A pine still hides one post of the cliff gate, seen from 7702 E, -138 N facing 221.
 - **Waiting for the owner:** may players strike the Bell of Frostpeak?
 
-## 27. A cart lies across a path: `long-carts.patch`
+## 35. A cart lies across a path: `long-carts.patch`
 - **Player sees:** coming back from the clearing on the Long Stair, one is stopped by a sack cart in Cloudsaddle (8547 E, 2904 N).
 - **Cause (measured in the built scene):** the rule that clears paths takes a thing for round, 1.1 m at most. The cart is 2.9 m long and lies across: the path passes 0.33 m from it, and a walker needs 0.35 m.
 - **Fix:** a long thing is measured as it really lies, and taken away if it touches. **Needs:** a land rebuild. **Checked:** applies. **Unproven:** not compiled.
 
-## 28. Lampwick's south lane starts inside a house: `lampwick-lane.patch`
+## 36. Lampwick's south lane starts inside a house: `lampwick-lane.patch`
 - **Cause:** the lane's first point is under the poor house at (-2177, -5153).
 - **Fix:** it starts beside the house, at (-2176, -5146.5). An earlier idea, (-2188, -5153.8), is wrong: that is 1.7 m under water. **Needs:** a dry run, then the Fens. **Unproven.**
 
-## 29. Paths to places set by hand: `exact-paths.patch`
+## 37. Paths to places set by hand: `exact-paths.patch`
 - A place the plan sets exactly now also takes `"path"`, as the others do. Changes nothing until a plan asks. For choice B in `../plans/draft-5-14/README.md`. Applies; not compiled.
 
-## 30. Poor houses dark at night in five lands: `poor-windows-wood.patch`
+## 38. Poor houses dark at night in five lands: `poor-windows-wood.patch`
 - **Player sees:** in Soul Valley, the Coast, the Isles, the Battlefield and the Fens, the poor houses' barred windows stay black (SECOND-LOOK-9-12, 2).
 - **Cause (read):** the list of glowing windows knows `kitBars`, not the coloured ones (`hmBars...`).
 - **Fix:** it knows both, and draws its pictures anew. **Checked:** applies; on the five real house pictures the coloured windows light by the same third as the plain ones. **Needs:** each land rebuilt. **Unproven:** not compiled, not seen.
