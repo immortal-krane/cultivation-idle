@@ -123,5 +123,8 @@ In the plan, place `nsHall`: add `"use": "starHall"` after its `"model"`. The ki
 ## Sharing a pack
 It can share one, but it is the slow one before Unity: today's whole kit is rebuilt. Put it in the same batch as another land that needs that anyway. The Azure and Willowmere borders are only whole once those two are rebuilt with their own `border` entry (clean-up of lands 1 to 4), and Frostpeak's with its own build.
 
+## Hidden finds of its own: made, 2026-12-22
+`soulCairn`, `soulStones`, `soulUrn` each have their own model, whole and searched. Put in once for all lands before this one is built, as `finds.md` says; without it the old five pieces stay and nothing breaks. **With `finds.patch`, leave out the `secretStone` line in step 2:** it would put back the plain stump copy over `find_soulStones`.
+
 ## Unproven
 Everything in Unity. Most of all: how much stays green once `bare` is 0.6, and 25 Lantern Rest houses that are stretched to fit their plots.

@@ -117,5 +117,8 @@ In `art/blender/steamkit/dunes.py`, `_beds()` paints two of the three beds with 
 - `facesOasis`: ready. Its `lintel` beat already asks within 13 m (read).
 - **Owner's question:** should the Queen's Watcher stand, as her lore says? My recommendation: later, as already answered in decision 17. No story here needs it.
 
+## Hidden finds of its own: made, 2026-12-22
+`sandBones`, `sandChest`, `sandUrn` each have their own model, whole and searched. Put in once for all lands before this one is built, as `finds.md` says; without it the old five pieces stay and nothing breaks.
+
 ## Unproven
 Everything in Unity. Most of all: mud-brick beside the tiled town houses at Ninewells, whether the thinner dunes look empty, and the border planting (the dry run has no plants).

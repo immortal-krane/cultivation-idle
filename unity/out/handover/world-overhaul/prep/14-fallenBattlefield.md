@@ -128,6 +128,9 @@ Group C of `prep/SCHEDULE.md`: lands 13 to 16, one join and one pack, about 1 h 
 ## For the owner
 Nothing here blocks the build. One question is **open and left as it is**: the words of Two Banners. Feng Xiao says the far banner "is lying down"; the model stands. **My recommendation: change the words to match the standing banner.** Feng Xiao: "There is another one, east, where the sand starts. It has no business standing." The find: "Cut through at the knee, and still up. Two armies, and the field kept both."
 
+## Hidden finds of its own: made, 2026-12-22
+`fieldCairn`, `fieldChest`, `fieldSword` each have their own model, whole and searched. Put in once for all lands before this one is built, as `finds.md` says; without it the old five pieces stay and nothing breaks.
+
 ## Unproven
 - The walk up inside the skull and the seat on its shelf, 6.8 m up: `stories-models.md` says how to check it.
 - That the seat where the sand begins, which faces 60 degrees, shows the banner at 127 without turning the camera.

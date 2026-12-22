@@ -126,6 +126,9 @@ Group C of `prep/SCHEDULE.md`: lands 13 to 16, one join and one pack, about 1 h 
 ## For the owner
 Nothing here blocks the build. The game's own hint for the Watcher's Platform says "East, the oldest tree the hunters will not cut", but the tree is **west** of Redcord Watch. The new story says west. **My recommendation: change the hint too;** it is shared with the web game.
 
+## Hidden finds of its own: made, 2026-12-22
+`wildsBones`, `wildsChest`, `wildsHollow` each have their own model, whole and searched. Put in once for all lands before this one is built, as `finds.md` says; without it the old five pieces stay and nothing breaks.
+
 ## Unproven
 - `seat-face.patch`: it goes on, but is not compiled or run yet. It lets a seat in a plan say what it looks at. The plan is safe without it: the key is then not read.
 - That the book is seen on the deck of the Watcher's Platform.

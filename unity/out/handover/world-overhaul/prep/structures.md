@@ -111,7 +111,13 @@ They use only colours the kit already has, so the shared colour sheet does not m
 | Nine Star (Soul Valley) | `starHall` | `sectHallSideRoom8` | a formation in the floor, nine blue lamps over it, the valley on a table with pins | 7,422 |
 | Myriad Beast (Venom Jungle) | `beastHall` | `sectHallGreenRoom2` | tables to eat at, four straw stalls, perches, collars and bells, claw marks on the pillars | 12,693 |
 
-Put right on the way: the river on the map table was drawn at one length and ran off every short table (two city rooms had it already).
+**48 hidden finds**, each whole and searched (set `finds`, 96 props): `finds.md`. The five old pieces stay in the kit for any find without its own.
+
+**The Kilnrow diggings' own cavern** (Red Dust, set `caves`, `cavern_kilnrow`, 26,948 triangles): red rock in round vaults held by two pillars, bricks drying under a shaft of daylight, an ochre and clay face, and a
+cool vault of tall glazed jars. Until now its mouth opened on the Foothills' mine. Picture: `structures/mine-kilnrow.jpg`, drawn by code and not by Blender. How to put it in: `../regions/04-redDust.md`.
+The caverns for six other lands are **not approved** and not built: `not-approved/`.
+
+Put right on the way: every lamp in every cavern hung 20 cm under the end of its cord; now they meet (comes with the next shared kit). The river on the map table was drawn at one length and ran off every short table (two city rooms had it already).
 
 ## Waiting on the owner: not built
 
@@ -134,7 +140,7 @@ the black blocks and red smears at Cloudpiercer (15).
 
 ## Proposed in `ASSETS-NEEDED.md`, asked for by no sheet: not built
 
-A larger prop set for secrets, caverns for six lands.
+Nothing is left here but caverns for six lands, which are not approved.
 
 ## Not checked
 

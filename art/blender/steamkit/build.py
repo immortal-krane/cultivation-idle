@@ -58,6 +58,8 @@ SETS = {'cloudland': ('cloudpiercer',), 'redland': ('redDust',), 'highland': ('k
         'wildwood': ('venomJungle', 'southernWilds')}
 # The lands' own houses (art/blender/landhomes, put in the kit by its install.py): no region's bridges are theirs, and one not in sets/ yet is passed over.
 SETS.update({s: () for s in ('homesFrost', 'homesKunlun', 'homesMirage', 'homesCoast', 'homesSoul', 'homesJungle', 'homesIsles', 'homesFens', 'homesField', 'homesCloud', 'homesWilds')})
+SETS['caves'] = ()  # what lies behind Kilnrow's mine in Red Dust (caves.py)
+SETS['finds'] = ()  # what the secrets are found in (finds.py), in every land
 SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
 LATER = {r: s for s, regions in SETS.items() for r in regions}
 
@@ -157,7 +159,8 @@ if ONLY:
 if SET:
     import importlib
     own = importlib.import_module(SET)
-    VARIANTS = [('land', n, w, d, 1, 0, x) for n, w, d, x in own.BUILDINGS + [r for r in landmarks.LANDMARKS if set_of(r) == SET]]
+    VARIANTS = [('land', n, w, d, 1, 0, x) for n, w, d, x in own.BUILDINGS + [r for r in landmarks.LANDMARKS if set_of(r) == SET]] + [('prop', n, w, d, 1, 0, x) for n, w, d, x, _ in getattr(own, 'PROPS', [])]
+    VARIANTS += [('cavern', n, w, d, 1, 0, x) for n, w, d, x in getattr(own, 'CAVERNS', [])]
     GUESTS = set()
 RECIPES = {'prop': kits.prop, 'res': kits.residence, 'shop': kits.shop, 'stall': market.stall, 'base': kits.gate_base, 'gate': kits.gatehouse, 'land': landmarks.landmark,
            'tea': lambda spec, lod=0: (lodging.inn if spec.get('house') == 'inn' else rooms.teahouse)(spec, lod), 'room': rooms.inside, 'leaf': rooms.leaf, 'cavern': caverns.cavern}

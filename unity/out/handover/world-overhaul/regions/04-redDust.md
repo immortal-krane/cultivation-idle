@@ -1,5 +1,10 @@
 # 04 Red Dust Crossroads (`redDust`)
 
+## For the next rebuild, made 2026-12-22, not in Unity
+- **Kilnrow's own cavern.** `blender --background --factory-startup --python art/blender/steamkit/build.py -- --set caves` (about 10 seconds), then `prep/finds.patch` (it looks for `cavern_kilnrow` behind that one mouth and changes
+  no other), then "Make the rooms again" in Unity, then rebuild the land. Without the model the mouth opens on the Foothills' mine as today. Then run the caves check again: the way down has a new shape. Picture: `prep/structures/mine-kilnrow.jpg`.
+- **Its hidden finds**, `redDustBones`, `redDustUrn` and `customsChest`: `prep/finds.md`.
+
 ## Work order (2026-12-19)
 Source marks: "seen" = on the 2026-12-18 build; "older, recheck in game" = from pictures or reports before the 2026-12-18 pack, or not seen today. Rebuild = the land must be rebuilt (about 7.5 min plus join and pack); run-time = script and pack only (about 80 s). This land was not rebuilt on 2026-12-18 night.
 

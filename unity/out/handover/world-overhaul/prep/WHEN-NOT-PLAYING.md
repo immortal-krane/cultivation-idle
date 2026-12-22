@@ -12,6 +12,7 @@ Written 2026-12-21, 19:50. Goal: as many lands finished as possible by 2026-12-2
    Left for a moment when no other Blender is running: put the redrawn kit pieces in the kit, about 10 seconds each,
    `blender --background --factory-startup --python art/blender/steamkit/build.py -- --set dunes` (then `highland`, `fens`, `isles`, `fallen`), and let Unity import.
    New since: the hollow skull (`fallen`), the drowned town (`fens`) and the wreck's figurehead (`isles`).
+   New 2026-12-22: 48 hidden finds (`finds` set and `finds.patch`, once for all lands: `finds.md`), rooms for five sect halls (a `use` word in sheets 5, 6, 10, 11), marks in the Glass Field (`ember`), Kilnrow's own mine (`caves`, `../regions/04-redDust.md`).
    Do each with its own land. `secretStone` (Soul Valley) needs today's kit rebuilt with `chain.py`.
 3. One session at a time in the Unity editor, each on Opus 5.6, medium effort:
    a. Ember Wastes, `prep/05-emberWastes.md`. Advice: apply the patches and its border and colour changes BEFORE packing. A third land rebuild

@@ -132,6 +132,9 @@ Group C of `prep/SCHEDULE.md`: lands 13 to 16, one join and one pack, about 1 h 
 ## For the owner
 Nothing here blocks the build. One question is **open and left as it is**: The Climber Without the Stair. The bones lie at (8926, 1598), 1.4 km south of the stair, where the old draft said "west of the stair". **My recommendation: leave the bones and keep the changed lines, which are what the patch has typed.** If the bones should move to the cliff instead, put the drafted lines back (`stories-13-16.md`).
 
+## Hidden finds of its own: made, 2026-12-22
+`peakBones`, `peakCairn`, `peakUrn` each have their own model, whole and searched. Put in once for all lands before this one is built, as `finds.md` says; without it the old five pieces stay and nothing breaks.
+
 ## Unproven
 - That the cloud is in view from the moved pavilion.
 - That `longStair` and `wide` are free of smears today: they have not been taken again since the fix.

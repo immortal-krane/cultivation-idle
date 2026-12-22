@@ -107,5 +107,8 @@ In the plan, place `mbHall`: add `"use": "beastHall"` after its `"model"`. The k
 ## Sharing a pack
 Nothing stops it. It shares the `wildwood` set with the Southern Wilds, so those two in one batch export it once. Its borders to Mirage Sands and the Fallen Battlefield are only whole once those are built with their own `border` entry.
 
+## Hidden finds of its own: made, 2026-12-22
+`jungleBones`, `jungleHollow`, `jungleUrn` each have their own model, whole and searched. Put in once for all lands before this one is built, as `finds.md` says; without it the old five pieces stay and nothing breaks.
+
 ## Unproven
 Everything in Unity. Most of all: the stilts on stepped ground, and the seven people.

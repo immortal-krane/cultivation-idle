@@ -131,6 +131,9 @@ Nothing here blocks the build.
 1. The writing mentions pale-clay pits; there are none. **My recommendation: build none; the ore spot does the job.**
 2. Chain C2, the fen bells? **My recommendation: yes, after the single stories work.**
 
+## Hidden finds of its own: made, 2026-12-22
+`fenBones`, `fenHollow`, `fenUrn` each have their own model, whole and searched. Put in once for all lands before this one is built, as `finds.md` says; without it the old five pieces stay and nothing breaks.
+
 ## Unproven
 - That the drowned town is seen from the ring at night. By the game's own water formula over a Blender picture, `"clear": 5` shows windows and people; it clears all the still water of this land, so look at the rest of the fen too.
 - The lantern bridge found from its new side.

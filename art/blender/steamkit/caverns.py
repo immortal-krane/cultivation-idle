@@ -331,7 +331,7 @@ class Cavern(Room):
         """A lantern on a cord from the roof."""
         top = self.roof(x, y, z)
         P.lantern(self.m, (x, y, z + low), r=0.2, paper=paper or kits.LANTERN_CREAM)
-        P.pole(self.m, (x, y, z + low + 0.2), (x, y, top + 0.2), 0.012, P.timber(P.WOOD_DARK)['Z'], n=4)
+        P.pole(self.m, (x, y, z + low - 0.02), (x, y, top + 0.2), 0.012, P.timber(P.WOOD_DARK)['Z'], n=4)
         self.light(x, y, z + low - 0.2, reach)
 
 
@@ -548,7 +548,7 @@ def variants():
 
 
 def cavern(spec, lod=0):
-    c = Cavern(spec['name'], spec['seed'], rough=0.2 if spec['cavern'] == 'mine' else 0.5)
+    c = Cavern(spec['name'], spec['seed'], rough=spec.get('rough', 0.2 if spec['cavern'] == 'mine' else 0.5))
     PLANS[spec['cavern']](c)
     boxes = [dict(zip(('x0', 'y0', 'z0', 'x1', 'y1', 'z1'), b)) for b in c.cols]
     spec['shell'] = c.shell  # build.py sends it along for Unity to stand on

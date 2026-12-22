@@ -116,5 +116,8 @@ In the plan, place `bellHall`: change `"use": "lecture"` to `"use": "bellHall"` 
 - **Owner's yes needed:** the bells chain (C2). My recommendation: yes, after the single stories.
 - **Owner's open question 4:** may the player strike the Bell of Frostpeak? My recommendation: yes, with no reward.
 
+## Hidden finds of its own: made, 2026-12-22
+`frostCairn`, `frostHollow`, `frostUrn` each have their own model, whole and searched. Put in once for all lands before this one is built, as `finds.md` says; without it the old five pieces stay and nothing breaks.
+
 ## Unproven
 Everything in Unity. Most of all: slate roofs curing the stains, snowy roofs over Snowmelt's green (it lies at 48 m, snow at 72), dust under snow, and how thick the border planting looks: the dry run has no plants.

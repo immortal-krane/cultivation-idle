@@ -109,5 +109,8 @@ Nothing to do: step 5 builds the `coast` set, and the letters are in it. Look at
 ## Sharing a pack
 Nothing stops it. The arches and planting at the Kunlun and Cloudpiercer borders are only whole once those two lands are built with their own `border` entry.
 
+## Hidden finds of its own: made, 2026-12-22
+`coastBones`, `coastChest`, `coastUrn` each have their own model, whole and searched. Put in once for all lands before this one is built, as `finds.md` says; without it the old five pieces stay and nothing breaks.
+
 ## Unproven
 Everything in Unity. Most of all: the lookout trail, 21 Tidewatch houses that are stretched to fit their plots, and the gentler paths.

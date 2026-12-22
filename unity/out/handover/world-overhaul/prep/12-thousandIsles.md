@@ -142,5 +142,8 @@ Nothing stops it: no land border, its own set. Job 11 is decided: `faults/island
 1. The island rises and falls (job 11), in this build: **yes**. Written: `faults/island-breathes.patch`.
 2. The wreck's stage is reached only by flying **for now**. A boardwalk can be laid later with one line in the plan.
 
+## Hidden finds of its own: made, 2026-12-22
+`isleBones`, `isleChest`, `isleUrn` each have their own model, whole and searched. Put in once for all lands before this one is built, as `finds.md` says; without it the old five pieces stay and nothing breaks.
+
 ## Unproven
 Everything in Unity. Most of all: whether Pearlhaven has enough shops, 20 of its houses that are stretched to fit, and the halt on the north shore, where the ground is steep.
