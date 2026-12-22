@@ -6,6 +6,7 @@ Unity puts them out by the region's plan (Regions/mirageSands.json); the bazaar'
 All ((spec, lod) to (model, sockets with 'cols')), front to -Y, heights from the ground. The watcher also hands over a 'mesh'.
 """
 import math
+import random
 
 from mathutils import Matrix, Vector, noise
 
@@ -77,31 +78,49 @@ CLIFF = ('#bd9a62', '#ab8752', '#cdae78')  # the cliff the court is cut into: th
 def _crag(m, cols, rnd, at, half, tall, lod, foot=-2.0, tones=('#b27650', '#a1674a', '#c08a5e')):
     """A red sandstone outcrop: beds of rock one on another, some standing out and some cut back, its top nearly flat."""
     mats = _beds(tones)
-    n, beds = (22, 13, 8)[lod], (8, 5, 3)[lod]
+    n, beds = (26, 14, 8)[lod], (8, 5, 3)[lod]
+    rnd = random.Random(rnd.randint(0, 9999))
     seed = Vector((rnd.uniform(-40, 40), rnd.uniform(-40, 40), 0))
-
-    def edge(a, w):
-        d = Vector((math.cos(a), math.sin(a), 0))
-        k = 1 + 0.22 * noise.noise(d * 1.6 + seed) + 0.12 * noise.noise(d * 4.5 + seed)
-        return at[0] + half[0] * w * k * d.x, at[1] + half[1] * w * k * d.y
-    z, ring = foot, [2 * math.pi * i / n for i in range(n)]
+    lean = Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), 0)).normalized() * 0.05  # the whole rock's beds dip one way
+    ring = [2 * math.pi * i / n for i in range(n)]
+    cuts = [0.0]  # beds of their own thickness, thick and thin by turns
     for j in range(beds):
-        up = foot + (tall - foot) * (j + 1) / beds * (1 if j == beds - 1 else rnd.uniform(0.94, 1.04))
-        w0 = 1.08 - 0.34 * max(0, z) / tall + rnd.uniform(-0.05, 0.05)
-        w1 = w0 - rnd.uniform(0.01, 0.05)
-        v = [(*edge(a, w0), z) for a in ring] + [(*edge(a, w1), up) for a in ring]
-        m.add(v, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], mats[j % 3], smooth=False, hint=lambda c: Vector((c.x - at[0], c.y - at[1], 0.1)))
-        m.add(v[n:], [tuple(range(n))], mats[2], smooth=False, hint=(0, 0, 1))
-        z = up
+        cuts.append(cuts[-1] + (1.35 if j % 2 == 0 else 0.6) * rnd.uniform(0.75, 1.25))
+
+    def row(w, z, own, rough=0.0):  # one line round a bed: the rock's own outline, and this bed's own difference from it
+        out = []
+        for a in ring:
+            d = Vector((math.cos(a), math.sin(a), 0))
+            gully = max(0.0, 0.3 - abs(noise.noise(d * 2.6 + seed + Vector((0, 0, 9))))) / 0.3  # clefts that run down through every bed
+            k = 1.03 + 0.24 * noise.noise(d * 1.6 + seed) - 0.13 * gully ** 2 + 0.07 * noise.noise(d * 2.2 + seed + own) + 0.06 * noise.noise(d * 7.0 + seed + own)
+            p = Vector((half[0] * w * k * d.x, half[1] * w * k * d.y, 0))
+            up = min(1.0, max(0.0, z / tall)) * (p.dot(lean) + 0.5 * noise.noise(p * 0.5 + own)) + rough * noise.noise(p * 0.8 - own)
+            out.append((at[0] + p.x, at[1] + p.y, min(z + up, tall + 0.35)))
+        return out
+    for j in range(beds):
+        z0, z1 = (foot + (tall - foot) * cuts[j + q] / cuts[-1] for q in (0, 1))
+        own = Vector((0, 0, 3.7 * j + 1.3))
+        thick, soft, last = z1 - z0, j % 2, j == beds - 1
+        w = 1.08 - 0.34 * max(0, z0) / tall - (0.045 if soft else 0) + rnd.uniform(-0.035, 0.035)  # the soft beds are worn back
+        low = z0 - (0.3 if j else 0)  # each stands a little way down in the one below, so no light shows between
+        rows = [row(w - 0.005, low, own), row(w, z0 + 0.45 * thick, own), row(w - 0.02, z1 - min(0.18, 0.2 * thick), own), row(w - 0.05, z1, own, 1.1 if last else 0.12)]
+        if lod == 2:
+            rows = [rows[0], rows[3]]
+        v = [p for r in rows for p in r]
+        f = [(q * n + i, q * n + (i + 1) % n, (q + 1) * n + (i + 1) % n, (q + 1) * n + i) for q in range(len(rows) - 1) for i in range(n)]
+        m.add(v, f, mats[(0, 1, 0, 2, 1)[j % 5]], smooth=False, hint=lambda c: Vector((c.x - at[0], c.y - at[1], 0.1)))
+        # its top: a ring of broken ground inside the edge and a point in the middle, never one flat lid
+        rim, mid = rows[-1], row((w - 0.05) * 0.55, z1 + (0.15 if last else 0.0), own + Vector((5, 0, 0)), 1.6 if last else 0.1)
+        top = rim + mid + [(at[0], at[1], z1 - (0.25 if last else 0))]
+        m.add(top, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [(n + i, n + (i + 1) % n, 2 * n) for i in range(n)], mats[2], smooth=False, hint=(0, 0, 1))
     for wx, wy, up in ((0.66, 0.66, 0.98), (0.92, 0.42, 0.6), (0.42, 0.92, 0.6)):
         cols.append(((at[0] - half[0] * wx, at[1] - half[1] * wy, foot), (at[0] + half[0] * wx, at[1] + half[1] * wy, tall * up)))
 
 
 def _beds(tones=('#b27650', '#a1674a', '#c08a5e')):
-    # Bedded sandstone: each bed split into big rough blocks, its cracks a shade darker, so the rock reads as stone and not as
-    # painted slabs. The last tone, the beds' flat tops, stays weathered plain with a deeper grain.
-    return [P.stone(w, r, hexcol=c, joint=P.shade(c, 0.72)) for c, w, r in ((tones[0], 3.4, 1.5), (tones[1], 2.6, 1.1))] + \
-        [P.flat(tones[2], name='duneRockTop' + tones[2][1:], scale=2.0, depth=0.3)]
+    # Sandstone in three tones, painted plain with a deep grain. Never P.stone here: its blocks and joints read as brickwork.
+    # The beds' own shapes (_crag) are what make it rock.
+    return [P.flat(c, name='duneRock' + 'ABT'[k] + c[1:], scale=2.0, depth=0.3, bands=k < 2) for k, c in enumerate(tones)]
 
 
 def _pillar(m, cols, rnd, x, y, h, r, lod, whole=True, lean=0.0):
@@ -521,7 +540,7 @@ def rock_window(spec, lod=0):
     def skin(i, j):
         t, a = j / rows, 2 * math.pi * i / n
         c = Vector((-10.5 + 21 * t, 0.4 * t, 9.4 + 2.6 * math.sin(math.pi * t)))
-        w = (2.3 + 1.9 * (2 * t - 1) ** 2) * (1 + 0.16 * noise.noise(Vector((2 * math.cos(a) + 7.3, 2 * math.sin(a), 4 * t))))
+        w = (2.3 + 1.9 * (2 * t - 1) ** 2) * (1 + 0.16 * noise.noise(Vector((2 * math.cos(a) + 7.3, 2 * math.sin(a), 4 * t))) + 0.09 * noise.noise(Vector((3.1 * math.cos(a), 3.1 * math.sin(a) + 2.7, 11 * t))))
         return tuple(c + Vector((0, w * 1.15 * math.cos(a), 0.85 * w * math.sin(a))))
     v = [skin(i, j) for j in range(rows + 1) for i in range(n)]
     for k in range(3):

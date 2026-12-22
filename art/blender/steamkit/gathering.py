@@ -450,6 +450,40 @@ def hollow(m, rnd):
         leaf(m, turn(k * 1.3) * 0.36 + UP * 1.0, turn(k * 1.3), 0.26, 0.1, dot(LEAF), droop=0.7, rise=0.6, parts=2)
 
 
+def hollow_stone(m, rnd):
+    """The Inward Circle's thirteenth stone: a standing stone of the ring's own rock, leaning back from it, with a hollow in its
+    face (to -Y) deep enough for an arm, and the masters' box on the hollow's floor."""
+    rock, dark = P.flat('#5f5a6b', name='soulStone', bands=True), dot('#241f1b')
+    n, tall = 14, 4.4
+    rows = [(-0.8, 1.0), (0.0, 1.0), (0.55, 1.03), (0.85, 1.0), (1.3, 0.98), (1.75, 0.95), (2.1, 0.92), (3.0, 0.82), (3.75, 0.68), (tall, 0.5)]
+    odd = [rnd.uniform(0.9, 1.1) for _ in range(n)]
+
+    def at(i, j):
+        z, s = rows[j]
+        a = TAU * (i + 0.5) / n - math.pi / 2
+        k = s * odd[i % n] * (1 + 0.05 * math.sin(3 * i + 2.1 * j))
+        top = 0.28 * math.cos(a + 0.7) if j == len(rows) - 1 else 0
+        return Vector((0.98 * k * math.cos(a), 0.6 * k * math.sin(a) + 0.05 * z, z + top))
+    gap = {(i, j) for j in (3, 4, 5) for i in (n - 2, n - 1, 0)} | {(n - 1, 2), (n - 1, 6)}
+    v = [at(i, j) for j in range(len(rows)) for i in range(n)]
+    f = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(len(rows) - 1) for i in range(n) if (i, j) not in gap]
+    m.add(v, f + [tuple((len(rows) - 1) * n + i for i in range(n))], rock, smooth=False, hint=lambda c: Vector((c.x, c.y, 0.15 if c.z < 4 else 3)))
+    mid = Vector((0, 0.1, 1.45))  # the hollow: from each edge of the gap in to a smaller back wall
+    for i, j in sorted(gap):
+        q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]
+        back = [Vector((p.x * 0.72, 0.22 + 0.05 * p.z, 1.45 + (p.z - 1.45) * 0.82)) for p in q]
+        m.add(back, [(0, 1, 2, 3)], dark, smooth=False, hint=(0, -1, 0))
+        for k, near in enumerate(((i, j - 1), ((i + 1) % n, j), (i, j + 1), ((i - 1) % n, j))):
+            if near not in gap:
+                a, b = k, (k + 1) % 4
+                m.add([q[a], q[b], back[b], back[a]], [(0, 1, 2, 3)], rock if k == 0 else dark, smooth=False, hint=lambda c: mid - c)
+    m.box((-0.2, -0.22, 0.72), (0.2, 0.1, 0.98), dot('#6b4a3c'))
+    m.box((-0.23, -0.25, 0.96), (0.23, 0.13, 1.03), dot('#d0a03a'))
+    for a, s in ((2.5, 0.2), (3.9, 0.14), (0.4, 0.17)):
+        q = turn(a) * 1.25
+        C._rock(m, rnd, (q.x, q.y * 0.8, s * 0.3), (s, s * 0.85, s * 0.7), rock)
+
+
 # ------------------------------------------------------------------ a reserved place's own things
 
 def seat(m, rnd):
@@ -534,5 +568,6 @@ YARD += [
     ('markBand', 2.4, 2.4, {'prop': 'gather', 'make': (band, {})}, []),
     ('wayMark', 0.7, 0.6, {'prop': 'gather', 'make': (waymark, {})}, [((-.2, -.15, 0), (.2, .15, .6))]),
     ('landStake', 0.2, 0.2, {'prop': 'gather', 'make': (stake, {})}, []),
+    ('secretStone', 2.4, 1.7, {'prop': 'gather', 'make': (hollow_stone, {})}, [((-.95, -.6, -.3), (.95, .75, 4.3))]),
 ]
 C.YARD_COLS.update({row[0]: row[4] for row in YARD})

@@ -172,21 +172,22 @@ def coral(spec, lod=0):
 # -- lights -----------------------------------------------------------------------------------------------------
 
 def reef_light(spec, lod=0):
-    """A lighthouse on its own reef: white, two red bands, a gallery, a red cap, a light that is never out."""
+    """A lighthouse on its own reef: coral stone below, limewash above with two bands of sea green, a gallery, a green tiled cap, a
+    light that is never out."""
     _, m, rnd = _begin(spec, lod)
     cols, n, rock = [], 14 if lod == 0 else 9 if lod == 1 else 6, _lime()
     for k in range(9 if lod < 2 else 5):
         p, s = _turn(k * 2.399) * (1.2 + 0.42 * k), rnd.uniform(1.0, 1.9)
         m.taper((p.x, p.y), -4.0, rnd.uniform(0.3, 1.3) + 0.6 * (k < 3), (2.4 * s, 2.0 * s), (1.5 * s, 1.2 * s), rock[k % 3])
     _solid(m, cols, (-2.6, -2.6, -3), (2.6, 2.6, 1.5), P.stone(1.2, 0.55, hexcol=LIME_LIT), skip=('bottom',))
-    white, red, trim = P.flat(WHITE, name='isleLimewash'), P.flat(RED, name='isleLightRed'), P.flat('#c9c2ae', name='isleTrim', bands=True)
+    white, red, trim = P.flat(WHITE, name='isleLimewash'), P.flat('#2f6f70', name='isleLightGreen'), P.flat('#c9c2ae', name='isleTrim', bands=True)
     H, r0, r1 = spec['tall'], 1.9, 1.25
 
     def r(z):
         return r0 + (r1 - r0) * (z - 1.5) / (H - 1.5)
-    marks = [1.5 + (H - 1.5) * t for t in (0, 0.24, 0.42, 0.66, 0.84, 1)]
+    marks = [1.5 + (H - 1.5) * t for t in (0, 0.34, 0.37, 0.93, 0.965, 1)]  # stone, a thin band, limewash, a thin band, limewash
     for k, (a, b) in enumerate(zip(marks, marks[1:])):
-        m.lathe([(r(a), a), (r(b), b)], red if k % 2 else white, n=n, smooth=lod == 0)
+        m.lathe([(r(a), a), (r(b), b)], red if k % 2 else white if k else P.stone(0.9, 0.42, hexcol=LIME_LIT), n=n, smooth=lod == 0)
     cols.append(((-1.5, -1.5, 1.5), (1.5, 1.5, H)))
     m.lathe([(r1, H - 0.1), (r1 + 0.85, H + 0.2), (r1 + 0.85, H + 0.45), (0, H + 0.45)], trim, n=n, smooth=False)
     if lod < 2:
@@ -282,6 +283,13 @@ def pearl_quay(spec, lod=0):
     S, cols, z, half, long_ = L.Stones(True), [], 1.3, 3.2, 15.0
     _solid(m, cols, (-half, -long_, -5.0), (half, long_ - 4, z), S.face, skip=('bottom',))
     m.box((-half - 0.15, -long_, z - 0.3), (half + 0.15, long_ - 4, z + 0.01), S.dressed)
+    if lod < 2:  # a deck of boards down the middle: each boat's crew paints one its own colour, and leaves a drowned crew's bare
+        paint, n = ('#7d9a9b', '#b39186', '#c2ad83', '#8b9c86', '#cdc4b0', '#94a3a6'), 38  # sun and salt have had the colours a long time
+        for k in range(n):
+            y = -long_ + 0.35 + 0.5 * k
+            bare = k % 9 == 4
+            wood = P.timber('#86613f')['X'] if bare else P.flat(paint[(k * 5 + k // 7) % 6], name='islePaint' + paint[(k * 5 + k // 7) % 6][1:], bands=False)
+            m.box((-2.35, y, z), (2.35, y + 0.46, z + (0.045 if bare else 0.06)), wood, skip=('bottom',))
     r, e = 5.4, long_ - 4.5
     m.lathe([(r + 0.2, -5), (r, z - 0.3), (r + 0.15, z - 0.3), (r + 0.15, z + 0.02), (0, z + 0.02)], S.dressed, n=12 if lod == 0 else 8, smooth=False, M=Matrix.Translation((0, e, 0)))
     for x, y in ((0.72, 0.72), (0.94, 0.38), (0.38, 0.94)):

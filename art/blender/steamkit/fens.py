@@ -428,6 +428,7 @@ def seaward_gate(spec, lod=0):
     S, cols, z, half, deep = _stones(), [], 1.2, 4.2, 3.6
     L._terrace(m, S, 12.6, 11.6, z, cols, lod, z0=-2.0)
     L._stair(m, S, 0, -5.8, 4.6, z, lod, cols)
+    L._stair(m, S, 0, 5.8, 4.6, z, lod, cols, face=180)  # and down again on the side of the sea: the bride's way goes through
     for s in (-1, 1):
         _solid(m, cols, (min(s * 1.9, s * half), -deep, z), (max(s * 1.9, s * half), deep, z + 6.0), S.face, skip=('bottom',))
         m.box((min(s * 1.9, s * (half + 0.15)), -deep - 0.15, z), (max(s * 1.9, s * (half + 0.15)), deep + 0.15, z + 0.8), S.dressed)

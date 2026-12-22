@@ -339,7 +339,7 @@ def sword_cliff(spec, lod=0):
 
 def first_step(spec, lod=0):
     """The First Step: one tread of a stair, as broad as a room and split across, with no second step above it. It is worn
-    in the middle by feet, on both sides of the split."""
+    by one foot: a single print, heel and sole, on the slab it stood on, its toes toward the drop."""
     _, m, rnd = _begin(spec, lod)
     cols, stone, trim = [], P.flat(HEWN, name='highStep', bands=True), _dressed()
     for s in (-1, 1):
@@ -348,9 +348,14 @@ def first_step(spec, lod=0):
         lo, hi = [(x, y, -0.8) for x, y, _ in v], [(x * (0.985 if abs(x) > 1 else 1), y * 0.97, 0.62) for x, y, _ in v]
         mid = Vector((s * 1.8, 0, 0))
         m.add(lo + hi, [(i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i) for i in range(4)] + [(4, 5, 6, 7)], stone, smooth=False, M=tilt, hint=lambda c, o=mid: c - o)
-        if lod < 2:  # the hollow feet have made
-            m.lathe([(0.75, 0.624), (0.5, 0.632), (0, 0.634)], P.flat('#8d8a82', name='highWorn'), n=14, smooth=True, M=tilt @ Matrix.Translation((s * 1.25, -0.5, 0)) @ Matrix.Diagonal((1, 1.5, 1, 1)), hint=(0, 0, 1))
         cols.append(((min(s * 0.15, s * 3.4), -1.7, -0.8), (max(s * 0.15, s * 3.4), 1.7, 0.62)))
+    if lod < 2:  # the one footprint, a giant's: an outline drawn round a heel, a narrow waist and a sole, sunk dark with a pale worn lip
+        half = [(0.0, -1.3), (0.2, -1.27), (0.36, -1.14), (0.44, -0.9), (0.43, -0.62), (0.34, -0.3), (0.27, 0.0), (0.27, 0.3), (0.32, 0.6), (0.31, 0.88), (0.2, 1.08), (0.0, 1.15)]
+        line = half + [(-x * (0.8 if -0.5 < y < 0.5 else 1.0), y) for x, y in half[-2:0:-1]]  # the inner side cut in at the waist
+        tilt = Matrix.Translation((1.7, 0, 0)) @ Matrix.Rotation(0.05, 4, 'Y') @ Matrix.Translation((-1.7, 0, 0)) @ Matrix.Translation((1.75, -0.12, 0)) @ kit.rot_z(-9)
+        k = len(line)
+        for grow, z, mat in ((1.0, 0.645, P.flat('#a9a59a', name='highWornLip')), (0.86, 0.65, P.flat('#6b6860', name='highWorn'))):
+            m.add([(x * grow, y * (grow + 0.06 * (1 - grow)), z) for x, y in line] + [(0, 0, z)], [(i, (i + 1) % k, k) for i in range(k)], mat, smooth=False, M=tilt, hint=(0, 0, 1))
     for x, y, h in ((-4.6, 1.8, 2.2), (4.5, 2.1, 1.2)):
         _column(m, cols, rnd, x, y, 0, h, 0.42, lod, whole=False)
     if lod < 2:

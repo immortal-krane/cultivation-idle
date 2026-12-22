@@ -75,6 +75,9 @@ rebuild of today's kit (`art/blender/steamkit/chain.py`) and needs one line of U
 | Small things of streets, yards and roads | 35 | `postLanternRed`, `postLanternCream`, `hangLanternRed`, `hangLanternCream`, `stoneLantern`, `bannerRed`, `bannerBlue`, `bannerOchre`, `bannerGreen`, `waterVat`, `treePit`, `pondSmall`, `pondLarge`, `stoneTable`, `stoneBench`, `potBlue`, `potClay`, `vegBed`, `grassA`, `grassB`, `teleportArray`, `ruinHall`, `ruinHut`, `waysideShrine`, `campTentA`, `campTentB`, `campFire`, `heavenAltar`, `pineSeat`, `palisade`, `ferryBoat`, `landingStage`, `slabWalk`, `slabWalkKerb`, `slabRest` |
 | Walk-in copies and rooms | 206 | 73 buildings with a real doorway (`...Open`), 133 rooms (`...Room0` and on) |
 
+The redrawn pieces and `secretStone` are pictured in `structures/changed.jpg`. Footprints are as before. The red rocks cost more triangles up close (one crag 652 before, 2,012 now;
+the pair 6,036; the rock window 4,172), still well under the other landmarks (up to about 20,000).
+
 ## Waiting on the owner: not built
 
 | What | Where asked | Advice in the sheet |
