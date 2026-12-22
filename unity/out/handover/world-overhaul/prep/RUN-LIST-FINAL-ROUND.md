@@ -57,7 +57,7 @@ All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 2
 - **`rice-water` comes out for all lands** (`git apply -R`) if it moves any kept place, or if its terraces cannot be walked (the trial in step 5).
 - **Do not apply:** `ember-plan` and `emberhook-pine` (inside the Ember draft of step 3); `finds-at-edge`, `bare-bushes`, `wide-models` (in already); `exact-paths` (it would also change four other lands; `faults.md`, 37).
 - **For later:** `pier-lantern`, lanterns that float over the piers. It needs Blackwind Marsh rebuilt.
-- **The review is in** (`prep/REVIEW-FINAL-ROUND.md`), and its faults are mended here or in the patches: the plum's name, the reliquary's height, the short run, the plum's build, `cmp.py`, the pier boards, the story check's walking time. It read the first 19 patches only. **Nobody but their writer has read `story-seats`, `story-spots`, `story-spots-check` and `cave-lines`,** nor the mends made after it.
+- **The review is in** (`prep/REVIEW-FINAL-ROUND.md`), and its faults are mended here or in the patches: the plum's name, the reliquary's height, the short run, the plum's build, `cmp.py`, the pier boards, the story check's walking time. It read the first 19 patches fully, and then the mends to `find-over-water`, the plum, `cmp.py` and this list: no fault found. **`story-seats`, `story-spots`, `story-spots-check` and `cave-lines` had one quick read only,** no fault found; a full one is still worth having.
 - Look in `prep/faults/` for anything newer.
 
 ## 2. Kit, in Blender (about 10 min, *est.*, and 20 min of looking)
