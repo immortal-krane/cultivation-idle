@@ -1,0 +1,13 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/emberWastes.json b/unity/AscendantDaoSteam/Assets/World/Regions/emberWastes.json
+index 75e260e..e2265b4 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/emberWastes.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/emberWastes.json
+@@ -101,7 +101,7 @@
+     "grove": {"kind": "deadTree", "height": [4, 7]},
+     "lone": {"kind": "redTwisted", "height": [5, 8]},
+     "bare": 0.1,
+-    "swap": [["greenPine", "deadTree"], ["greenPineTall", "redTwisted"], ["tallPine", "deadTree"], ["greenPineDark", "deadTree"], ["bamboo", ""], ["blossom", "redTwisted"], ["plumBlossom", "twisted"], ["banyan", "twisted"]],
++    "swap": [["greenPine", "deadTree"], ["greenPineTall", "redTwisted"], ["tallPine", "deadTree"], ["greenPineDark", "deadTree"], ["huangshanPine", "redTwisted"], ["bamboo", ""], ["blossom", "redTwisted"], ["plumBlossom", "twisted"], ["banyan", "twisted"]],
+     "mix": [
+       {"kind": "deadTree", "share": 5, "height": [4, 8]},
+       {"kind": "redTwisted", "share": 3, "height": [5, 8]},

@@ -1,12 +1,13 @@
-# Faults that belong to no single land: ten drafts
+# Faults that belong to no single land: thirteen drafts
 
 Drafted 2026-12-21 and 22 against the working files. Others apply them: see the git log and `git status` for which are in. No change to the save's shape.
 
-Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owner said yes to on 2026-12-21. Section 10 is the shared names, which the owner said yes to on 2026-12-22.
+Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owner said yes to on 2026-12-21. Section 10 is the shared names, which the owner said yes to on 2026-12-22. Sections 11 to 13 are the small faults left in lands 1 to 5.
 
 **Checked, 1 to 6:** each patch passes `git apply --check` alone, and all six together. All six together compile with Unity's own compiler (6000.6.7f1, Game and Editor, outputs outside the project): 0 errors, and the same warnings as without them.
 **Checked, 7 to 9:** each applies alone, and all nine apply together in two different orders. All nine together compile with Unity's own compiler (outputs outside the project): 0 errors, no new warnings.
 **Checked, 10:** see its section.
+**Checked, 11 to 13:** each applies over the working files of 2026-12-22. 11 and 12 together compile with Unity's own compiler (outputs outside the project): 0 errors, no new warnings. 13 is still a valid plan file. No dry run and no land build.
 **Not checked:** nothing has been run or seen in the game. No land was built.
 
 | Patch | Fault | Needs |
@@ -21,6 +22,9 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 | `blow-warning.patch` | A beast's blow is hard to see coming | pack (new shader and script) |
 | `finds-on-foot.patch` | Places found over a border do not count | engine bundle (`node unity/tools/sync-shared.mjs --fresh`), then pack |
 | `namesakes.patch` | Finding a place marks its namesake in another land | pack |
+| `walks-by-goods.patch` | People brush goods and lanterns, or start by walking into a house's stone foot | rebuild of each land, then pack |
+| `arch-trees.patch` | A bench's tree hides an arch over the road | rebuild of the land, then pack |
+| `emberhook-pine.patch` | A green pine in Emberhook | Ember rebuild, then pack |
 
 ## 1. Landing on a pier: `land-on-piers.patch`
 - **Player sees:** coming down over a pier or a low beach, they stop about 1.4 m over the water and never land.
@@ -111,9 +115,36 @@ The owner said "Fix them" on 2026-12-22.
 - **Check after the pack:** `python unity/out/handover/map/map-check.py -twins` (its own made-up save): opens an old list, finds Soul Valley's `gorgePavilion` on foot, and opens it all again. Then plain `map-check.py`.
 - **Core checks on this PC:** `unity/Core.Tests` asks for .NET 9, which is not installed here. I ran a copy set to `net11.0`.
 
+## 11. People and the things beside them: `walks-by-goods.patch`
+Three causes were behind the open lines. The first is already mended in the working files.
+1. **At their own barrels (Red Dust's porter, Ember's porter; mended, no patch).** They stood 0.95 m from a pile that reaches 0.75 m out, so the way home did not count the pile as in the way. `Working()` in the working files now stands them 1.04 m off. **Proven:** Red Dust's walk check after its rebuild today says 0 (it was 1). Ember still has the old build. In the old builds of lands 6 to 16, 29 more people brush the barrels on their very first step; the city rule or the villages' own (already committed) covers them, not yet rebuilt.
+2. **Ember's merchant (13) and washerwoman (200).** Their planned way was clear. Then `SetRight` (`FoothillsFeet.cs`) repairs walks on the finished ground, and it only sees things with a collider. Barrels have none, and a lantern's is thinner than the check's. **Proven from the built walks:** both legs that brush run between points of the repair's own 0.3 m grid. Soul Valley's merchant (2) is the same.
+3. **Ember's person 403.** A house stands on a stone foot 0.35 m wider than its walls all round, but ways are planned by the walls. The first step home can land on that stone, and the repair never moves the first step. **Proven from the built walk and the model:** the step at 5958 E, -553 N lies on the edge of the stone foot. Leviathan's person 129 and Mirage's person 213 (the merchant of Ninewells) show the same mark in their walks.
+- **Change:** a repair keeps a body's width from goods and posts, and passes them only where there is no other way. A first step that touches something is moved off it, where the person themselves stands clear. No dice, nobody is moved from their place, no check is touched.
+- **Risk:** small. Only walks that were being repaired change. A land's build takes some seconds longer where a walk has no way round.
+- **Not covered:** Willowmere's person 583, whose way crosses the corner of a stone foot a few steps later (new since today's rebuild), and Cloudrest's 485. Planning every way by the stone foot would mend the first, but would move many people's ways, so it is not drafted.
+- **Needs:** each land's next rebuild. Not worth a rebuild of lands 1 to 4 alone: their walk checks say 0.
+- **Check:** in `emberWastes-way-check.txt`, 0 touching (was 3); in `emberWastes-village-check.txt`, Cinderforge 0 walk into something (was 1). In the report's line "walks set right", "with no way round" must not go up (Ember: compare with its report of 2026-12-21).
+
+## 12. Trees that hide an arch: `arch-trees.patch`
+- **Player sees:** coming up the rainy road from the south, a red maple covers one leg of the arch.
+- **Cause (proven):** it is the shade tree of a roadside bench. The bench is at 7583 E, -367 N, the tree at 7585 E, -368 N, 27 m short of the arch. The wayside rule keeps no distance from arches.
+- **Change:** within 40 m of an arch over a road, a bench's tree is a low bare one (3.2 m). Same place, same dice, so nothing else should move in a dry land.
+- **Risk:** small. In a green land the bench near an arch loses its leafy tree.
+- **Needs:** Ember's rebuild. It helps every later land with "wayside" and arches.
+- **Check:** view `w-gate-rainy` (stand 7581 -386, facing 11).
+
+## 13. The pine in Emberhook: `emberhook-pine.patch`
+- **Player sees:** one green pine by the street. The two in the notes are the same tree: `w-hook-street` and `w-hook-street2` show it from two sides.
+- **Cause (proven):** a hunters' village gets one great old tree, a Huangshan pine, at 6124 E, -1708 N. Ember's plan swaps the other pines away but not that kind.
+- **Change:** one more pair in the plan's "swap": it becomes a red maple in the same place. The wild woods keep their few (two stand 90 m or more from the village's middle).
+- **Risk:** very small. **Needs:** Ember's rebuild.
+
 ## Already closed, or waiting for a rebuild
 - **"Found from too far off", 13 places:** no patch. The list in `SECRETS.md` says the opposite: the place to stand was *outside* the finding distance. `Folk.Reach` now also counts standing at the builder's spot. The bell under the ice and the turtle island are found from their shore, about 62 to 64 m off, because nobody can walk to them.
 - **No way home:** the uncommitted `FoothillsWays.cs` should cover Azure's 3, Cloudpiercer's 1 and Venom's 7, and probably Mirage's porter, at their next rebuild. **Southern Wilds' porter** (8796 E, -4055 N) may stay: the nearest village is 888 m off in a straight line and the search stops at 1,100 m of walking. Read the `homes:` line after each rebuild before writing more code.
+- **Willowmere's fenced yards:** `cleanup-1-4` has mended them (`"yardEarth": 0.6`, `WornYards()`). Today's build report: 57 yards, 10413 of 12384 square metres worn to earth. I have not seen a picture.
+- **The melon cart in the way (Thousand Isles):** in the working files (section 4), waiting for the Isles' rebuild.
 
 ## Found on the way: Pearlhaven has no boat to the divers
 The Isles report says "a landing under water: isleDivers". The plan's spot (`[9200.8, -2135.1]`) is about 1 m off the west edge of Pearl Quay, so that landing is never made, and the divers' boat back finds none and turns round.

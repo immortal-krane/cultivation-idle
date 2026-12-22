@@ -1,0 +1,35 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
+index 120e909..b7fcdf9 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
+@@ -629,14 +629,14 @@ namespace AscendantDao.EditorTools
+                             // A dry land's roadside ("wayside": "dry"): stones, a dead tree, a red maple over a bench, water jars left for whoever comes next. No flowers or fern.
+                             if (pick < 0.3) { Grow(wr.NextDouble() < 0.5 ? "nature/rock2" : "nature/rock1", q, Rand(wr, 0.5f, 1.1f), wr, -0.08f); Grow("nature/rock3", q + sd * 0.9f + d * 0.6f, Rand(wr, 0.4f, 0.7f), wr, -0.06f); }
+                             else if (pick < 0.55) { Grow("trees/deadTree", q + sd * 0.8f, Rand(wr, 3.5f, 5.5f), wr); Grow("nature/rock3", q - d * 1.2f, Rand(wr, 0.4f, 0.8f), wr, -0.06f); }
+-                            else if (pick < 0.7) { Stand("stoneBench", q, YawAlong(d)); Grow("trees/redTwisted", q + sd * 2.6f, Rand(wr, 5f, 7f), wr); }
++                            else if (pick < 0.7) { Stand("stoneBench", q, YawAlong(d)); Shade("trees/redTwisted", q + sd * 2.6f, Rand(wr, 5f, 7f), wr); }
+                             else if (pick < 0.82) { Stand("goodsJars", q + sd * 0.5f, YawAlong(d)); }
+                             else if (pick < 0.92) Stand("handCart", q + sd * 0.6f, YawAlong(d) + Rand(wr, -25f, 25f));
+                             else Stand("waystone", q, YawOfDir(-sd));
+                         }
+                         else if (pick < 0.3) { Grow(wr.NextDouble() < 0.5 ? "nature/rock2" : "nature/rock1", q, Rand(wr, 0.5f, 1f), wr, -0.08f); Grow("nature/flowers", q + sd * 0.9f + d * 0.6f, Rand(wr, 0.5f, 0.8f), wr); Grow("nature/flowersTall", q - d * 1f + sd * 0.4f, Rand(wr, 0.7f, 1f), wr); }
+                         else if (pick < 0.55) { Grow("nature/bushWild", q + sd * 0.6f, Rand(wr, 1f, 1.5f), wr, -0.05f); Grow("nature/fern", q + d * 1.1f, Rand(wr, 0.6f, 0.9f), wr); Grow("nature/rock3", q - d * 1.2f, Rand(wr, 0.4f, 0.7f), wr, -0.06f); }
+-                        else if (pick < 0.7) { Stand("stoneBench", q, YawAlong(d)); Grow("trees/roundLeaf", q + sd * 2.6f, Rand(wr, 5.5f, 7.5f), wr); }
++                        else if (pick < 0.7) { Stand("stoneBench", q, YawAlong(d)); Shade("trees/roundLeaf", q + sd * 2.6f, Rand(wr, 5.5f, 7.5f), wr); }
+                         else if (pick < 0.82) Stand("woodPile", q + sd * 0.5f, YawAlong(d));
+                         else if (pick < 0.92) Stand("handCart", q + sd * 0.6f, YawAlong(d) + Rand(wr, -25f, 25f));
+                         else Stand("waystone", q, YawOfDir(-sd));
+@@ -650,6 +650,13 @@ namespace AscendantDao.EditorTools
+             var halts = land.plan["caravans"]; if (halts != null) foreach (var id in halts.Items) { var r = RoadBy(id.AsString()); if (r != null) Camp(new Village { id = "merchant", kind = "merchant", c = r.pts[Mathf.RoundToInt(r.pts.Count * 0.55f)], rad = 45f }, rnd); }
+         }
+ 
++        /// <summary>The tree over a roadside bench. Within 40 m of an arch over the road it is a low bare one, or its leaves hide the arch from whoever comes up the road. The same place and dice either way.</summary>
++        static void Shade(string model, Vector2 p, float height, System.Random rnd)
++        {
++            bool arch = gateways.Exists(g => Vector2.Distance(new Vector2(g.at.x, g.at.z), p) < 40f);
++            Grow(arch ? "trees/deadTree" : model, p, arch ? 3.2f : height, rnd);
++        }
++
+         static void Robbers(Place p, Vector2 side, System.Random rnd)
+         {
+             int n = Mathf.RoundToInt(2f * Mathf.PI * CampR / 3.85f);
