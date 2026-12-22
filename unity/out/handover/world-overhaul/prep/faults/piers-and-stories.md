@@ -15,11 +15,11 @@ By the lands 9 to 12 session, from code, logs and the built ground files. **Noth
 - The boats' piers are among them: on foot one cannot reach the boat at the shore end, and whoever arrives by boat cannot walk ashore.
 - Not measured: a way on from the side, or something built there that the plan does not name. Look at one pier in the game first.
 - The ground file was read by its bytes; eight known heights came out within 0.5 m.
-- **Mend: `pier-landings.patch`** (plans of the Coast and the Isles, both copies): a short boardwalk onto each of the 12, white stone at Pearl Quay; and Tidewatch's `"floor"`. Worked out with the boardwalk builder's own height rule: steepest 22%, no step over 0.2 m. The wreck and the divers' houses are left to flyers, as the owner chose.
+- **Mend: `pier-landings.patch`** (plans of the Coast and the Isles, both copies): a short boardwalk onto each of the 12, white stone at Pearl Quay; and Tidewatch's `"floor"`. Worked out with the boardwalk builder's own height rule: steepest 22%, no step over 0.2 m. After a review (`REVIEW-FINAL-ROUND.md`) the boards at the 11 wooden piers lie 2 cm under the planks they overlap, so that they do not flicker. The wreck and the divers' houses are left to flyers, as the owner chose.
 - **Proof:** a dry run with no kept place moved, then in the game: walk from the shore onto Tidewatch Pier, Pearl Quay and one boat's pier, and off again.
 
 ## 3. "The Unpainted Boards", `bare`: a fault of the game. Cause: read
-The words are offered within 8 m of the quay's middle. The shore is 21 m off and the way is cut by water 2.6 m deep. Mended by `pier-landings`.
+The words are offered within 8 m of the quay's middle. The shore is 21 m off and the way is cut by water 2.6 m deep. Mended by `pier-landings`. The check now also has 9 s to walk to a place, not 6: the quay is 13 m off, which 6 s barely covers. (`stories-check-reach`)
 
 ## 4. "Touch the Nose for Luck", `night`: a fault of the check. Cause: read
 Offered within 14 m of the wreck; the check only walks, and the water stops it. The wreck is for flyers, and nothing in the story's rule asks for feet on the ground. **Mend: `stories-check-reach.patch`** (`StoryTour.cs`): the check flies there, for this step only. That a flyer is offered it is a guess until that runs.
