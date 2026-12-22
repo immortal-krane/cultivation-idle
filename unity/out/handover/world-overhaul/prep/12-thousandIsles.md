@@ -1,9 +1,64 @@
-# 12 The Thousand Isles: prepared on paper, 2026-12-21
+# 12 The Thousand Isles: ready to build, 2026-12-21
 
-Plan to use: `prep/plans/thousandIsles.json`. Views: `prep/views/thousandIsles.txt`, 26.
+Plan: `prep/plans/thousandIsles.json` (today's plan, edited). Views: `prep/views/thousandIsles.txt`, 27.
 **Nothing was built, dry run or seen in the game.** Marks: **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
+**Checked by script, 2026-12-21** (no Unity): the plan parses, every model is in the kit or the set, no arch, halt, seat or walk stands in water, nothing set round a place is on a road, in water or in a house, and no house's middle lies in another. **Plot outlines:** two pairs touch, by 0.9 m near 9160 E, -2054 N and 0.4 m near 9109 E, -2080 N in Pearlhaven. Those plots are today's, not new. This used the last dry run's ground (12-18 and 12-19).
+`shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project** (by `ember-finish`, uncommitted until Ember is done). Do not apply them again.
 
-Do first: apply `shared-homes.patch`, then `python art/blender/landhomes/install.py thousandIsles` (the set `homesIsles` is whole, 41 models). The plan names that set; without it the build stops.
+## Run it, in this order
+From the repo root:
+```bash
+python art/blender/landhomes/install.py thousandIsles
+cp unity/out/handover/world-overhaul/prep/views/thousandIsles.txt unity/out/handover/batch/views/thousandIsles.txt
+```
+1. **House set.** `install.py` copies 41 models and `steamKit_homesIsles.png` (2048) into `art/models/steam/kit/`, `homesIsles.json` into its `sets/`, and joins `kit.json`. It must print `joined steamKit_homesIsles 41 models`. It refuses a set that is not whole and then copies nothing.
+2. **Kit export.** The `isles` set (Blender, about 10 s). It brings the quay with its bare boards, both repainted lighthouses and the wreck with its figurehead. Nothing to run by hand: step 5 does it.
+   For the two newest stories, from the repo root and before Unity: `git apply` first `prep/stories-13-16.patch`, then `prep/stories-models.patch` (full paths under `unity/out/handover/world-overhaul/`). Skip either if another land's session has put it in already: `git apply --check -R <patch>` passing means it is in.
+
+From `unity/out/handover`:
+```bash
+python batch/spans.py work thousandIsles --force
+mkdir -p ../overhaul/x-thousandIsles && cp batch/run-now/unity/out/thousandIsles.json ../overhaul/x-thousandIsles/dry0.json
+cp world-overhaul/prep/plans/thousandIsles.json ../../AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
+python batch/spans.py work thousandIsles --force
+```
+3. **Two dry runs**, 1 to 2 minutes and about 1 GB each, no Unity: first today's plan, saved as `dry0.json`, then the new plan. Never beside a pack or the game. It writes `batch/run-now/unity/out/thousandIsles.json`, `-report.txt`, `-road-ways.txt`, `-place-ways.txt`. Compare the two with a copy of `unity/out/overhaul/v1/cmp.py` (change its two file names in line 2).
+4. **Expect in the second report:**
+   - Roads 22, bridges 4, boardwalks 4 (about 235 m, was 251), the same as the first run otherwise. Pearlhaven 100, Goldsteps 18, Netmend 15, Lotus Ring 12, countryside 14: all placed.
+   - `a gate over` 3 times (was 0). 14 places (was 11): 3 halts.
+   - Kept places: 3 fish, 9 herb, 1 hidden, 2 hunt, 1 king, 1 lair, 3 land, 3 landmark, 3 meeting, 10 ore, **7 seat** (was 6), 3 secret, 5 wood. Herbs, ore and wood may stand elsewhere: they are dealt after the seats.
+   - `the seat across from the island` near 9707 E, -3292 N, facing east. **If its line is missing, stop**: `islandBreathes` cannot end without it.
+   - `models used` names `hmIsles…` and no `resCommon…` or `resRich…`. No `no kit model fits`, no `with no model`.
+```bash
+python batch/chain.py before thousandIsles
+```
+5. **Before Unity.** Builds the bridges' models and the land's own set in Blender, then writes `batch/chain/unity-thousandIsles.cs`. Several lands share one join and pack: put their names in one list with commas.
+6. **Unity.** Run that file's text as ONE `execute_code` call (codedom, safety_checks false). The call may answer "failed" and still run: go by `batch/log/batch-thousandIsles.txt`, lines after this run's `UNITY started`, to `DONE in Unity`. It builds the land (about 7 min), joins the world (about 3 min), checks, packs (about 27 min).
+7. **After**, in the background: `python batch/chain.py after thousandIsles`. Kept places, border and town walks, pictures, contact sheets; summary in `batch/log/batch-thousandIsles-summary.txt`.
+8. **Stories**, when nothing else runs: `python stories/story-check.py thousandIsles1 thousandIsles`.
+
+## Checks
+Must hold in the land's report and check files (`unity/out/thousandIsles-*-check.txt`):
+- Place check: 102 ways, 0 cut short. The divers' walk failed there last time (8705 E, -2512 N). Road check: 62 ways, 0 cut short.
+- Village check: 0, 0, 0. Way check: 1 walk touched a thing last time.
+- Border check: 0 steps over 2 cm.
+- Stories: `islandBreathes`, `unpaintedBoards`, `touchNose` finish, 0 exceptions. The tour cannot swim: if `touchNose` alone stops at the wreck, fly there by hand before calling it a fault.
+
+## Pictures and what each must show
+| Views | Must show |
+| --- | --- |
+| `town-net`, `town-pearl`, `town-palace`, `town-night` | white and shell-pink houses on sand, not a hundred mainland ones; some shops left |
+| `town-quay` | the quay's old paint with four bare boards |
+| `gold-st1`, `gold-st2`, `net-st1`, `net-st2`, `ring-st1`, `ring-st2` | no brown farmhouses, no neon grass, no bamboo |
+| `arch-west`, `arch-east`, `arch-ring` | a pale arch square over the road, both feet on dry ground |
+| `halt-north`, `halt-net` | the halt beside the road; Netmend's is close to a house (6 m), so look for crowding |
+| `country1` | sea palms, no cherries |
+| `stair`, `bell`, `eastPagoda`, `northPav`, `cove` | lamps and seats round them; nothing in the way |
+| `divers` | the walk ends on boards over water, with no gap |
+| `isle-from-lotus-seat`, `isle-near`, `coral-seat` | the island reads as a turtle |
+| `seat-breath` | the new seat faces the island over open water |
+
+Not in the list: a lighthouse close by and the wreck's bow. Take both by hand; I have no safe standing point for them.
 
 ## Faults
 Pictures: `batch-thousandIsles-…-frostpeak-views-thousandIsles/`, 2026-12-18 08:12, and `overhaul/verify1/thousandIsles-hpTurtleIsle.png`. The land was rebuilt later (report 12-18 23:33), so look again first.
@@ -22,12 +77,14 @@ Pictures: `batch-thousandIsles-…-frostpeak-views-thousandIsles/`, 2026-12-18 0
 Good, leave alone: the harbour shape, palace and stair, limestone stacks, divers' houses, boats.
 
 ## What the plan changes
+- **Trees:** groves are sea palms (`woods.grove`), not willows.
 - **Ground:** duller grass; patches for all four towns; the ring island sandier.
 - **Houses:** `homesIsles` in every town and the farms. Pearlhaven has **no** `keep: "market"`: with it, its merchant houses would all stay as they are. If shops look too few, add it back.
 - **No road leaves this land, so no border arches and no `border` entry.** Instead, a pale stone arch where the west and east roads leave Pearlhaven and one off the ring boat. Halts at Netmend, on the north shore, and at the ring boat, added last in `places`.
-- **Divers' walk**, stuck at 8705 E, -2512 N: one walk with a rounded corner becomes two straight ones that meet at the corner. I read the cause as the corner; **unproven**.
+- **Divers' walk**, stuck at 8705 E, -2512 N. **Cause found:** the land's last built tile ends at 8704 E, and the walk was planned to 8719, so its last boards were never laid. It now ends at 8702. My first guess, the corner, was wrong.
 - **Pagoda path:** `grade` 0.24 (was 28%).
-- **One new seat**, "the seat across from the island" near 9672 E, -3212 N. It is last in `seats`, but kept places found after the seats share its dice, so herbs, ore and trees may move. Compare the dry runs.
+- **One new seat**, `seatBreath`, "the seat across from the island", at 9707 E, -3292 N, on the sand bar 67 m from the island and facing it. My first point left it up to 60 m to wander, where the nearest water could have turned it away from the island.
+- **Moved today:** the west arch, from 9040 E to 9069 E, -2208 N: one foot stood in water. A lamp by the east pagoda, which stood on its path.
 
 ## House set: made, 2026-12-21
 Whole: 41 models in `art/blender/out/homes-thousandIsles/`, looked at from front and back (`sheet-front.jpg`, `sheet-back.jpg`). **Not installed, not seen in Unity.** White and shell-pink walls, pale thatch, turquoise glaze and doors. Roof edges are sun-bleached timber.
@@ -59,9 +116,16 @@ Whole: 41 models in `art/blender/out/homes-thousandIsles/`, looked at from front
 - No jade cutting. **My recommendation: drop the name.**
 
 ## Side stories
-- `islandBreathes`: words ready, but **one beat is in the wrong place.** It uses "the seat by the coral", which stands at 9377 E, -2331 N, about 1,040 m from the island. Use the new "the seat across from the island" instead. Also its line says "a long breath"; the sea's rings already keep 14 s.
+- `islandBreathes` (3 beats): **in the project.** Its last beat uses the new seat, which only this plan has. Until this land is rebuilt the story cannot be finished.
 - `unpaintedBoards`: **ready.** The quay now has 38 deck boards in old paint with four left bare (`build.py -- --set isles`), and the story is typed in `stories-13-16.patch`.
 - `touchNose`: **ready to try.** The owner said yes; the wreck (`pearlWreck`) has a dragon figurehead with a bright nose just under the water, and a divers' stage beside it (`build.py -- --set isles`). Typed in `stories-models.patch`. The stage stands in 5 m of water, 21 m from shore: one flies there, unless a boardwalk is laid. Its middle is at about (9521, -3011); see `stories-models.md`.
 
-## Shared code, not in the plan
-The `woods.grove` key from sheet 9. Here it should be `seaPalm`; until then, groves are willow.
+## Sharing a pack
+Nothing stops it: no land border, its own set. If the owner wants job 11, its code must be in before this land's build. Without it, do not hold the pack for it.
+
+## For the owner
+1. The island that rises and falls (job 11), in this build? **Recommend: yes.**
+2. The wreck's stage is reached only by flying. **Recommend: leave it so for now**; a boardwalk can be laid later with one line in the plan.
+
+## Unproven
+Everything in Unity. Most of all: whether Pearlhaven has enough shops, 20 of its houses that are stretched to fit, and the halt on the north shore, where the ground is steep.

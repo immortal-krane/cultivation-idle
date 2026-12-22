@@ -11,8 +11,8 @@ plum-st2                   stand -2422.2 790.3 0 26 8 6 hour=10
 lamp-st1                   stand -1556.5 1156.5 0 307 8 6 hour=10
 lamp-st2                   stand -1572.5 1175.9 0 302 8 6 hour=10
 # borders: each arch from inside and from the border side
-b-azure                    stand -1373.8 1186.8 0 117 8 6 hour=10
-b-azure-back               stand -1290.2 1173.7 0 299 8 6 hour=10
+b-azure                    stand -1373.8 1186.8 0 98 8 6 hour=10
+b-azure-back               stand -1290.2 1173.7 0 281 8 6 hour=10
 b-willow                   stand -2226 379.6 0 163 8 6 hour=10
 b-willow-back              stand -2203.4 274.8 0 332 8 6 hour=10
 b-frost                    stand -419.6 2263.8 0 77 8 6 hour=10
