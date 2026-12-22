@@ -51,7 +51,7 @@ All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 2
 | | `story-spots`, then `story-spots-check` | the beast stays back while one sits at the Mother Tree; "the water is down" is asked on dry ground; Mo Gang is out of the house |
 | | `cave-lines` | cave walls without fine stepped lines. Look for `Cave.shader` in the console |
 | | `ring-the-bell` (reviewed, no fault found) | one may strike the Bell of Frostpeak, for nothing but its sound |
-| | `insides-door` (**only if step 1b is cleared**) | the granaries have plank doors, not a hall's lattice |
+| | `insides-door` (only if the granary is taken, step 1b) | the granaries have plank doors, not a hall's lattice |
 | **C. Places over water, shared** | `stand-on-planks`, `fens-over-water`, `find-over-water` | one stands on planks and floors, not on the sea bed; the shrine's reliquary can be seen and searched |
 | **D. Rice water, shared, last** | `rice-water` | terraces end in a smooth edge, with less water |
 
@@ -65,7 +65,7 @@ All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 2
 - Look in `prep/faults/` for anything newer.
 
 ## 1b. A place held for the rooms (before the kit is built)
-The owner wants the insides of the buildings finished (`OWNER-DECISIONS.md`, 2026-12-22). **Drafted** by `structures` (`cb948fca`, all steps in `prep/insides.md`): the open granary with steps and a room (`countryStore`, 135 of the 141 shut buildings). The missing sect rooms needed no new rooms, only words in the plans; Ember's are in its draft plan already. **Reviewed (`REVIEW-FINAL-ROUND.md`, fourth review), and cleared only once `insides-kit.patch` says `DEEP = -0.65`** (it said -0.9 in `cb948fca`): the step inside the door is too close under the lintel, and the player might stick on it. `structures` is asked. Look in the file before using it. Not built, not seen. 77 of the shut granaries stand in the ten lands of this round, 58 in the other six, which get theirs later, together with Willowmere's mill.
+The owner wants the insides of the buildings finished (`OWNER-DECISIONS.md`, 2026-12-22). **Drafted** by `structures` (`cb948fca`, all steps in `prep/insides.md`): the open granary with steps and a room (`countryStore`, 135 of the 141 shut buildings). The missing sect rooms needed no new rooms, only words in the plans; Ember's are in its draft plan already. **Reviewed and cleared on paper** (`REVIEW-FINAL-ROUND.md`, fourth review), with its one mend in: use `insides-kit.patch` from `6a51374f` or later (`DEEP = -0.65`), not from `cb948fca`. Points 2 and 4 below still have to be shown. Not built, not seen. 77 of the shut granaries stand in the ten lands of this round, 58 in the other six, which get theirs later, together with Willowmere's mill.
 
 **They go in only if all of this is true:**
 1. Drafted, and reviewed by `cleanup-1-4`.
@@ -75,7 +75,7 @@ The owner wants the insides of the buildings finished (`OWNER-DECISIONS.md`, 202
 5. **Added by `lands-13-16`: the six lands left alone stay as they are.** They link today's models. So the open granary and its rooms are models of their own (`countryStoreOpen`, `countryStoreRoom0`, as the other houses have), and `countryStore.glb`, the shared colour sheet and every other shared model come out of the build unchanged. Keep a copy before the build and compare after it; anything else that changed goes back.
 6. **Also added:** the granary's floor is 1.3 m up, with a ladder. One must be able to walk up to the door and back down.
 
-**How, once cleared** (*est.* 15 min and 5 of looking, Blender, 5 GB free):
+**How** (*est.* 15 min and 5 of looking, Blender, 5 GB free):
 1. `insides-kit`, then build in a private copy as `insides.md` step 2 says, **never over the real kit**. The log must say "SHEET kept as it was".
 2. Look at `countryStoreOpen.png` and `countryStoreRoom0_0.png` at full size.
 3. `insides-take.py`, first without `--do`, then with it. It adds two models and their two rows, and stops if the colours or the closed granary changed. Then see by `git status` that no other shared model changed. Unity copies the new files itself at the next build.
