@@ -1,0 +1,54 @@
+# Owner decisions
+
+## Waiting on the owner
+1. **Listen to the new sounds.** Eight are made by code and nobody has heard them: the ice bell, the monastery bell
+   (6, 12, 18 o'clock), the mill grinding, the island's breath, the well's draught, the falling coin, the fen chime.
+   Say which to keep, change or drop.
+2. (Answered by the standing rule.) `Wonders.cs` and the `Weather.cs` hook were committed, not pushed.
+3. **The mill's wheel** is on the wall away from the lane. Move the wheel to the lane side, or bend the lane round? (A
+   Willowmere rebuild either way.)
+4. **The Bell of Frostpeak:** should the player be able to strike it (a new interaction, no reward)?
+5. **Side stories** (`QUESTS.md`): nothing will be written into the game until the owner agrees each one does not
+   touch the main story.
+6. **People or creatures that would need new models or animation** (`ASSETS-NEEDED.md`, `ANIMATIONS-NEEDED.md`): the
+   owner makes these, or says to use Meshy and what to spend.
+
+7. **Which side stories to build** (`QUESTS.md`): recommend the 31 on its "Build first" list; 26 need nothing built. **Answered 2026-12-19: as recommended.** The 31 are approved.
+8. **New verbs**: `read` (steles, the Watcher's book), `look` (into water, up at trees), `ring` (bells). None pays. Recommend `read` and `look` now, `ring` with the bells chain. **Answered 2026-12-19: as recommended.**
+9. **Weather for bells**: the Westwind and Tide Bells want a west wind or a storm warning the weather may not have. Recommend ringing when rain begins (`Weather.Here.Wet`). **Answered 2026-12-19: as recommended.**
+10. **A chest that opens on the third press** (Leviathan `coastChest`, a local counter, pays once as now). Recommend yes. **Answered 2026-12-19: as recommended.**
+11. **Named people for Willowmere and Red Dust** (they have none). Recommend one each, using the existing townsfolk figure, one line each. **Answered 2026-12-19: as recommended.**
+12. **New short lines for existing people** (Mu Chengfeng, Hei Yao, hints in townsfolk talk) written without the main story. Recommend yes, short. **Answered 2026-12-19: as recommended.**
+13. **Red Dust's second mine** needs a name and a new kept-place id. Recommend "the Kilnrow diggings", `redDust:mineKilnrow`. **Answered 2026-12-19: as recommended.**
+14. **Mines the plans name but nobody built** (Blackwind bog-iron, Venom, Isles, Fens; Southern Wilds' amber pits). Recommend no for now; drop the amber pits name. **Answered 2026-12-19: as recommended.**
+15. **Nine Serpents stele in the right order** (Blackwind): pay anything? Recommend no, the moment only. **Answered 2026-12-19: as recommended.**
+16. **The traveller's journal chain** would be new written lore that could compete with the main story. Recommend leave it out. **Answered 2026-12-19: as recommended.**
+17. **Owner-made models some later stories want**: Queen's Watcher standing, camels at the Buried Caravan, a Hanging Garden tree-top. Recommend later; no first-build story needs them. **Answered 2026-12-19: as recommended.**
+18. **Sounds**: bells and wailing made by code for now, yours later? Recommend yes. **Answered 2026-12-19: as recommended.**
+
+19. **Willowmere mill wheel (session 13, 2026-12-20)**: the mill is approached from its wheel side so the wheel shows. Is that right, or should the wheel move to the front? (Replaces the open question in item 3 for the way it was built.) **Open.**
+20. **Moved seats, hunt and gather spots (session 13)**: the Willowmere rebuild moved 2 seats (old dyke, above the paddies), the Flooded Paddies hunt by about 40 m, about 8 herb/ore/wood spots and 1 meeting. Acceptable? **Open.**
+21. **More town house styles for Willowmere (session 13)**: the town needs more styles to reach standard. Build more town kits in Blender? **Open.**
+
+## Red Dust Crossroads (asked 2026-12-21, session 18; all three ANSWERED yes 2026-12-21, see Decided)
+- **Mapleford**: it still sits on green lawn with earth streets, and pink blossom trees stand beside it. Keep it a green river village with earth houses, or turn its ground dry like the other five? **Answered 2026-12-21.**
+- **Grey-tile houses in Saltgate, Kilnrow and Cinnabar Cut**: should the remaining ones be replaced fully by dust houses and dust shops (no dust shop front was placed this time)? **Answered 2026-12-21.**
+- **Countryside farmsteads in Red Dust**: keep the thatched farmhouses, or change them to dust houses? **Answered 2026-12-21.**
+Pictures: `unity/out/overhaul/u1/s2-air.jpg`, `s2-street.jpg`, `s2-border.jpg`, `s2-places.jpg`, against `before.jpg`.
+**Built 2026-12-21, session 19** (all three). Pictures: `unity/out/overhaul/v1/f-maple.jpg`, `f-street.jpg`, `f-close.jpg`, `f-border.jpg`.
+
+## Blackwind Marsh (asked 2026-12-20, session 16; all three ANSWERED yes 2026-12-21, see Decided)
+- **Rushlight and Cinnabar Ford from the air** still look like green farm villages (lawn, field plots), though their houses are now marsh houses. The plan has them on dry ground. Recommend: turn the lawn inside these two villages to mud and reed ground at the next rebuild. Pictures `unity/out/overhaul/s1/sheets/villages.jpg` (rush-air, cinn-air).
+- **Reedmoor's houses** were left as they are (plaster and thatch). Recommend: give it the marsh style too, keeping its market buildings.
+- **Street walkers in every open town without named lanes** (new rule, used by Reedmoor). Recommend: keep.
+
+## Decided
+- 2026-12-21, fights and finds, asked by the coordinating session, the owner: "yes to all three, use your recommendations". Patches in `prep/faults/` (sections 7 to 9 of `faults.md`), drafted and not yet applied:
+  (1) Safe perches: a beast that cannot reach its attacker for 3 seconds goes home and heals.
+  (2) Warning before a blow: a faint ring and a growl before a beast strikes, with no change to timing or damage.
+  (3) Walking into another land: places found on foot there count too, and nothing else in the save changes. Not hunts; the save's land stays.
+- 2026-12-21, Blackwind Marsh, the owner said yes to all three questions asked on 2026-12-20: (1) the lawn inside Rushlight and Cinnabar Ford becomes mud and reed ground; (2) Reedmoor gets the marsh houses too, and keeps its market buildings; (3) open towns without named lanes keep their street walkers.
+- 2026-12-20: "Keep the guards": the 14 guards who patrol Willowmere's open town stay (they came with the street walkers in session 14).
+- 2026-12-19: the owner said "build the 31 and use your recommendations for the rest": the 31 build-first side stories are approved, and items 7 to 18 take the recommendation beside each.
+- 2026-12-17: only the look lane may use Fable; every sub-agent stays on Opus or cheaper.
+- Earlier: commit allowed after each finished thing, never push. Used today for the Wonders commit.

@@ -1,0 +1,295 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
+@@ -54,6 +54,10 @@
+         const float Alert = 0.8f, Roam = 1.4f, Chase = 3.9f, Flee = 4.6f, KingPace = 0.85f, LoseSight = 26f, GiveUp = 25f, Beyond = 18f;
+         /// <summary>The website measures from middle to middle, between two bodies of about half a metre. Here it is from side to skin.</summary>
+         public const float Bodies = 1f;
++        /// <summary>A little further than it begins a blow from: one hardly gets away from it by leaning back.</summary>
++        const float Slack = 0.4f;
++        /// <summary>How far from its side to the middle of whoever it strikes a blow lands: what the ring on the ground shows (BlowRings.cs).</summary>
++        public float Lands { get { return rules.foeReach + Slack - Bodies; } }
+         /// <summary>Further off than this a beast is too small to be seen arriving; nearer than Close, it does not appear even behind their back.</summary>
+         const float Notice = 140f, Close = 20f;
+ 
+@@ -307,7 +311,7 @@
+                     q.beast.Travel(0f, false);
+                     if (q.timer > 0f) break;
+                     q.beast.Strike(); q.mode = Quarry.Mode.Recover; q.timer = Mathf.Max(0.3f, q.breed.every - rules.windup);
+-                    Blow?.Invoke(q, toYou <= rules.foeReach + 0.4f);
++                    Blow?.Invoke(q, toYou <= rules.foeReach + Slack);
+                     break;
+                 case Quarry.Mode.Recover:
+                     q.beast.Travel(0f, false); if (you.HasValue && q.timer < 0.6f) Face(q, yours, dt);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
+@@ -59,7 +59,7 @@
+ 
+         void Update()
+         {
+-            if (rig == null) { rig = keeper.rig; walker = rig.walker; ran = walker.runSpeed; hud = gameObject.AddComponent<HuntHud>(); hud.Build(rig.controls); hud.head = keeper.Hud; }
++            if (rig == null) { rig = keeper.rig; walker = rig.walker; ran = walker.runSpeed; hud = gameObject.AddComponent<HuntHud>(); gameObject.AddComponent<BlowRings>(); hud.Build(rig.controls); hud.head = keeper.Hud; }
+             if (!keeper.Living || !Engine.Hunts) { waking = null; Sleep(); Hush(); return; } // an answer asked of an engine that has gone never comes
+             Engine.Answer();
+             var you = walker.transform.position;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs
+@@ -178,6 +178,29 @@
+         // again; the cave behind it lets nobody in while it is on them, and does once it lies dead; a ground high above or
+         // far below is a long way round, and sleeps.
+ 
++        // ------------------------------------------------------------ the warning before a blow: watched through every fight of the den, adding none
++        int winds, unshown, backward, wrongReach, wrongTime, unlike; float shortest = 99f, longest;
++
++        /// <summary>Whether each blow of this one was told by its ring: there from the first frame, filling without a step back, as wide as the blow lands, full when it falls, and the wind-up no longer or shorter than the engine's.</summary>
++        IEnumerator WatchRings(Quarry q)
++        {
++            var rings = BlowRings.Here; if (rings == null) yield break; var was = h.Herd.Blow; float full = 0f; bool known = false;
++            h.Herd.Blow = (b, near) => { if (b == q && known) { bool inside = q.Edge(w.transform.position) <= h.Herd.Lands; if (inside != near) unlike++; } was(b, near); };
++            while (q.Alive && h.Herd != null)
++            {
++                if (q.mode != Quarry.Mode.Wind) { yield return null; continue; }
++                winds++; known = true; float began = Time.time, last = 0f, part, reach; bool paged = false, shown = false; yield return new WaitForEndOfFrame();
++                while (q.Alive && q.mode == Quarry.Mode.Wind && h.Herd != null)
++                {
++                    paged |= k.Hud.MenuOpen; bool up = rings.Showing(q, out part, out reach); shown |= up;
++                    if (up) { if (part < last - 0.02f && !paged) backward++; last = part; if (Mathf.Abs(reach - h.Herd.Lands) > 0.01f) wrongReach++; }
++                    yield return new WaitForEndOfFrame();
++                }
++                if (!shown) unshown++; full = Time.time - began; if (paged || q.mode != Quarry.Mode.Recover || h.Herd == null || last < 0.5f) continue; // cut short: no length to hold it to
++                shortest = Mathf.Min(shortest, full); longest = Mathf.Max(longest, full); if (Mathf.Abs(full - h.Herd.rules.windup) > 0.12f) wrongTime++;
++            }
++        }
++
+         int blows;
+ 
+         /// <summary>How far one could go that way on their feet: nothing standing in it, the ground neither rising nor falling away, no deep water.</summary>
+@@ -229,7 +252,7 @@
+             while (terror == null && now() < till) { if (h.Herd != null) terror = h.Herd.all.Find(q => q.breed.king); yield return null; }
+             Say(h.Herd != null, "on their feet " + Flat(w.transform.position - den.stand).magnitude.ToString("0") + " m from the lair, it wakes");
+             if (terror == null) { Done(file, "FAIL no terror came to the lair in 45 s" + (h.Refused.Length > 0 ? ": " + h.Refused : "")); yield break; }
+-            var was = h.Herd.Blow; h.Herd.Blow = (q, near) => { blows++; was(q, near); };
++            var was = h.Herd.Blow; h.Herd.Blow = (q, near) => { blows++; was(q, near); }; StartCoroutine(WatchRings(terror));
+             {
+                 bool home = terror.mode == Quarry.Mode.Home; float first = Flat(terror.At - den.stand).magnitude, you = Flat(terror.At - w.transform.position).magnitude, jump = 0f, walked = 0f, next = 0f, t0 = now(); var last = terror.At; int n = 0;
+                 while (terror.Alive && terror.mode == Quarry.Mode.Home && now() - t0 < 70f)
+@@ -287,6 +310,10 @@
+                 }
+                 else said.Add("LOOK the terror was not brought down (" + (down ? "they were below" : h.DrivenOff > off0 ? "they were driven off" : "it stands at " + terror.part.ToString("0.00")) + "): the mouth was not tried without it");
+             }
++
++            // Every blow of all that was told by a ring.
++            if (BlowRings.Here == null) Say(false, "blows are told by a ring on the ground"); else if (winds == 0) said.Add("LOOK the terror never drew back for a blow: the rings were not seen");
++            else Say(unshown + backward + wrongReach + wrongTime + unlike == 0, winds + " blows drawn back for, each told by a ring that fills to the blow's own reach" + (longest > 0f ? ", in " + shortest.ToString("0.00") + " to " + longest.ToString("0.00") + " s" : "") + " (not shown " + unshown + ", filled backwards " + backward + ", wrong reach " + wrongReach + ", wrong length " + wrongTime + ", blow and ring disagreed " + unlike + ")");
+ 
+             // Height is distance: a place near on the map but far above or below the lair wakes nothing.
+             foreach (var off in new[] { -fwd, fwd, Quaternion.Euler(0, 90f, 0) * fwd, Quaternion.Euler(0, -90f, 0) * fwd })
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/BlowRings.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/BlowRings.cs
+new file mode 100644
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/BlowRings.cs
+@@ -0,0 +1,145 @@
++// The warning before a beast's blow: a faint ring on the ground, as far from its side as the blow will land, that fills from
++// the beast outward and is full when the blow comes down; and a growl as it draws back. Stand outside the ring, or step aside
++// as it fills. It tells what Herd.cs has already begun, by the same clock and the same measure, and changes neither.
++//
++// It is told by shape, not by colour: a pale line between two dark ones, seen on snow and at night alike, and a second such
++// line that travels out to meet it. The ring is laid over the ground as it lies, slopes and shallow water too.
++using System;
++using System.Collections.Generic;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    [DefaultExecutionOrder(85)] // after the herd has moved (Hunts, -54)
++    public sealed class BlowRings : MonoBehaviour
++    {
++        public static BlowRings Here { get; private set; }
++
++        /// <summary>Points round the ring, and rows of them from the beast's side out to its edge.</summary>
++        const int Round = 56, Rows = 5;
++        const float Margin = 0.14f, Lift = 0.05f, Fades = 0.18f;
++        static readonly int BlowId = Shader.PropertyToID("_Blow");
++
++        sealed class Ring { public Quarry of; public Mesh mesh; public Vector3 at; public AudioSource voice; public float part, reach, side, shown, loud; public bool up; }
++        readonly List<Ring> rings = new List<Ring>();
++        readonly Vector3[] points = new Vector3[Round * Rows]; readonly Vector2[] across = new Vector2[Round * Rows];
++        readonly RaycastHit[] hits = new RaycastHit[8];
++        static int[] faces;
++        Material ink; MaterialPropertyBlock block; AudioClip growl;
++
++        void Awake()
++        {
++            Here = this; block = new MaterialPropertyBlock(); var shader = Resources.Load<Shader>("BlowRing");
++            if (shader == null) { Debug.LogError("[Hunts] the blow ring's shader is not in this build"); enabled = false; return; }
++            ink = new Material(shader) { name = "Blow ring" }; ink.SetColor("_Pale", Paper.Pale); ink.SetColor("_Ink", Paper.Ink);
++        }
++
++        void OnDestroy()
++        {
++            if (Here == this) Here = null; if (ink != null) Destroy(ink); if (growl != null) Destroy(growl);
++            foreach (var r in rings) { if (r.mesh != null) Destroy(r.mesh); if (r.voice != null) Destroy(r.voice.gameObject); }
++        }
++
++        /// <summary>Whether a beast's blow is being told now, how far along it is (0 to 1) and how far from its side it is told to land. For the checks.</summary>
++        public bool Showing(Quarry q, out float part, out float reach)
++        {
++            foreach (var r in rings) if (r.up && r.of == q) { part = r.part; reach = r.reach; return true; }
++            part = reach = 0f; return false;
++        }
++
++        void LateUpdate()
++        {
++            var herd = Hunts.Here != null ? Hunts.Here.Herd : null; float dt = Time.deltaTime;
++            if (herd != null) foreach (var q in herd.all) if (q.mode == Quarry.Mode.Wind && q.beast != null && !Known(q)) Begin(q, herd);
++            foreach (var r in rings)
++            {
++                if (!r.up && r.shown <= 0f) continue;
++                r.up = r.up && herd != null && r.of.beast != null && r.of.mode == Quarry.Mode.Wind;
++                if (r.up) r.part = Mathf.Clamp01(1f - r.of.timer / Mathf.Max(0.01f, herd.rules.windup)); // its own clock, which waits while a page is open
++                else if (r.of != null && r.of.mode == Quarry.Mode.Recover && r.part > 0.8f) r.part = 1f; // the blow fell; one cut short goes out as it stood
++                r.shown = Mathf.MoveTowards(r.shown, r.up ? 1f : 0f, dt / (r.up ? 0.07f : Fades)); r.voice.volume = r.loud * r.shown;
++                if (r.shown <= 0f) { r.of = null; r.voice.Stop(); continue; }
++                block.SetVector(BlowId, new Vector4(Mathf.Lerp(r.side, r.side + r.reach, r.part), r.shown, r.side, 0f));
++                Graphics.DrawMesh(r.mesh, Matrix4x4.Translate(r.at), ink, 0, null, 0, block, false, false);
++            }
++        }
++
++        bool Known(Quarry q) { foreach (var r in rings) if (r.up && r.of == q) return true; return false; }
++
++        void Begin(Quarry q, Herd herd)
++        {
++            Ring r = null; foreach (var o in rings) if (!o.up && o.shown <= 0f) { r = o; break; }
++            if (r == null)
++            {
++                r = new Ring { mesh = new Mesh { name = "Blow ring" } }; r.mesh.MarkDynamic(); var go = new GameObject("Growl"); go.transform.SetParent(transform, false); r.voice = go.AddComponent<AudioSource>();
++                r.voice.playOnAwake = false; r.voice.spatialBlend = 1f; r.voice.dopplerLevel = 0f; r.voice.rolloffMode = AudioRolloffMode.Linear; r.voice.minDistance = 4f; r.voice.maxDistance = 45f; rings.Add(r);
++            }
++            r.of = q; r.up = true; r.shown = 0.01f; r.part = 0f; r.reach = herd.Lands; r.side = q.beast.half; r.at = q.At; Lay(r, q.beast); Growl(r, q.beast);
++        }
++
++        /// <summary>The ring for where it stands and which way it faces: it does neither step nor turn while it draws back. Round its whole length, as Quarry.Edge measures.</summary>
++        void Lay(Ring r, Beast b)
++        {
++            var along = b.transform.forward; along.y = 0f; along.Normalize(); var right = new Vector3(along.z, 0f, -along.x);
++            float spine = Mathf.Max(0f, b.deep * 0.5f - b.half), edge = r.side + r.reach, half = Mathf.PI * edge, straight = spine * 2f, whole = (half + straight) * 2f, lowest = 0f, highest = 0f;
++            for (int i = 0; i < Round; i++)
++            {
++                float l = whole * i / Round; bool behind = l >= half + straight; if (behind) l -= half + straight; // the second half is the first, turned about
++                float turn = l < half ? l / edge - Mathf.PI * 0.5f : Mathf.PI * 0.5f, on = l < half ? spine : spine - (l - half);
++                var way = along * Mathf.Cos(turn) + right * Mathf.Sin(turn); var from = along * on; if (behind) { way = -way; from = -from; }
++                for (int k = 0; k < Rows; k++)
++                {
++                    float out_ = Mathf.Lerp(r.side * 0.5f, edge + Margin, k / (float)(Rows - 1)); var p = from + way * out_; p.y = Ground(r.at + p) - r.at.y + Lift;
++                    points[i * Rows + k] = p; across[i * Rows + k] = new Vector2(out_, edge); lowest = Mathf.Min(lowest, p.y); highest = Mathf.Max(highest, p.y);
++                }
++            }
++            if (faces == null) faces = Faces();
++            r.mesh.Clear(); r.mesh.SetVertices(points); r.mesh.SetUVs(0, across); r.mesh.SetTriangles(faces, 0, false);
++            float wide = (edge + spine + Margin) * 2f; r.mesh.bounds = new Bounds(new Vector3(0f, (lowest + highest) * 0.5f, 0f), new Vector3(wide, highest - lowest + 1f, wide));
++        }
++
++        static int[] Faces()
++        {
++            var t = new int[Round * (Rows - 1) * 6]; int n = 0;
++            for (int i = 0; i < Round; i++) for (int k = 0; k < Rows - 1; k++)
++            { int a = i * Rows + k, b = (i + 1) % Round * Rows + k; t[n++] = a; t[n++] = a + 1; t[n++] = b; t[n++] = b; t[n++] = a + 1; t[n++] = b + 1; }
++            return t;
++        }
++
++        /// <summary>What one would stand on there: the ground, or planks and steps little above it, or the water over it. Never a roof or a crown.</summary>
++        float Ground(Vector3 p)
++        {
++            int n = Physics.RaycastNonAlloc(p + Vector3.up * 7f, Vector3.down, hits, 16f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore); float earth = float.NaN;
++            for (int i = 0; i < n; i++) if (hits[i].collider is TerrainCollider) earth = hits[i].point.y;
++            float y = float.IsNaN(earth) ? p.y : earth;
++            for (int i = 0; i < n; i++) if (hits[i].point.y > y && hits[i].point.y < (float.IsNaN(earth) ? p.y : earth) + 0.9f) y = hits[i].point.y;
++            return Mathf.Max(y, Waters.Over(new Vector3(p.x, y, p.z), out _));
++        }
++
++        // ------------------------------------------------------------ the growl
++
++        /// <summary>Lower and louder the heavier it is. One of the walking dead or a robber draws back an arm, and is heard to do that.</summary>
++        void Growl(Ring r, Beast b)
++        {
++            r.loud = 0f; r.voice.Stop();
++            if (b.way == Beast.Way.Keeps) { if (Soundscape.Here != null) Soundscape.Here.Play("cloth", 0.45f, 0.7f); return; }
++            if (growl == null) growl = Throat(); r.voice.transform.position = r.at + Vector3.up * b.tall * 0.7f; r.voice.clip = growl;
++            r.voice.pitch = Mathf.Clamp(1.2f / b.Weight, 0.5f, 1.5f) * UnityEngine.Random.Range(0.94f, 1.06f); r.loud = Mathf.Lerp(0.3f, 0.6f, Mathf.InverseLerp(0.8f, 2.2f, b.Weight)); r.voice.volume = 0f; r.voice.Play();
++        }
++
++        /// <summary>A growl made by code, about three fifths of a second: a low throat note, broken some thirty times a second, with breath over it.</summary>
++        static AudioClip Throat()
++        {
++            const int Rate = 32000; var d = new float[(int)(Rate * 0.62f)]; var rnd = new System.Random(29); double turn = 0; float breath = 0f, low = 0f, top = 0.0001f, shake = 0f;
++            for (int i = 0; i < d.Length; i++)
++            {
++                float t = i / (float)d.Length, s = i / (float)Rate; if (i % 160 == 0) shake = (float)rnd.NextDouble() * 2f - 1f;
++                turn += (86f + 16f * Mathf.Sin(t * Mathf.PI) + 5f * shake) / Rate; float saw = (float)(turn - Math.Floor(turn)) * 2f - 1f, noise = (float)rnd.NextDouble() * 2f - 1f;
++                breath += 0.16f * (noise - breath); low += 0.2f * (saw + breath * 0.9f - low); float catches = 0.55f + 0.45f * Mathf.Sin(s * Mathf.PI * 2f * 31f + shake * 0.4f);
++                d[i] = low * catches * Mathf.SmoothStep(0f, 1f, t / 0.14f) * Mathf.SmoothStep(0f, 1f, (1f - t) / 0.4f); top = Mathf.Max(top, Mathf.Abs(d[i]));
++            }
++            for (int i = 0; i < d.Length; i++) d[i] *= 0.85f / top;
++            var c = AudioClip.Create("growl", d.Length, 1, Rate, false); c.SetData(d, 0); return c;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Resources/BlowRing.shader b/unity/AscendantDaoSteam/Assets/Resources/BlowRing.shader
+new file mode 100644
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Resources/BlowRing.shader
+@@ -0,0 +1,52 @@
++// The ring a beast's blow is told by (BlowRings.cs): how far it will reach, and a line that travels out to meet that edge.
++// Pale between two dark lines, so it is read by its shape on snow, on earth and at night, and by nobody's sense of colour.
++// The mesh: how far a point lies from the beast's middle line, and how far the edge does, in metres, in uv.
++Shader "AscendantDao/BlowRing"
++{
++    Properties
++    {
++        _Pale ("Pale", Color) = (1, 1, 1, 1)
++        _Ink ("Ink", Color) = (0, 0, 0, 1)
++    }
++    SubShader
++    {
++        Tags { "RenderPipeline" = "UniversalPipeline" "Queue" = "Transparent+5" "RenderType" = "Transparent" "IgnoreProjector" = "True" }
++        Pass
++        {
++            Tags { "LightMode" = "UniversalForward" }
++            Blend One OneMinusSrcAlpha ZWrite Off ZTest LEqual Cull Off
++            HLSLPROGRAM
++            #pragma target 3.5
++            #pragma vertex Vert
++            #pragma fragment Frag
++            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
++            float4 _Pale, _Ink;
++            float4 _Blow; // how far the travelling line is, how much of it is shown, where the beast's side is
++
++            struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
++            struct Varyings { float4 cs : SV_POSITION; float2 uv : TEXCOORD0; };
++
++            Varyings Vert(Attributes v)
++            {
++                Varyings o; float3 p = TransformObjectToWorld(v.positionOS.xyz); o.cs = TransformWorldToHClip(p); o.uv = v.uv;
++                // Judged as if it lay a little nearer the eye: grass and small bumps of the ground do not hide it, a rock or a body does.
++                float3 to = _WorldSpaceCameraPos - p; float far = length(to); float4 near = TransformWorldToHClip(p + to / max(far, 0.001) * min(0.3, far * 0.2));
++                o.cs.z = near.z / near.w * o.cs.w; return o;
++            }
++
++            float Line(float d, float half_, float soft) { half_ = max(half_, soft * 0.8); return 1 - smoothstep(half_ - soft * 0.5, half_ + soft * 0.5, abs(d)); }
++
++            half4 Frag(Varyings i) : SV_Target
++            {
++                float r = i.uv.x, edge = i.uv.y, soft = max(fwidth(r), 0.002), front = _Blow.x;
++                float pale = max(Line(r - edge, 0.03, soft), Line(r - front, 0.02, soft) * 0.85), dark = max(Line(r - edge, 0.085, soft), Line(r - front, 0.06, soft) * 0.85);
++                float inside = step(_Blow.z * 0.9, r) * (1 - smoothstep(front - soft, front + soft, r)); // what has filled
++                // It takes the light of the hour, but never sinks into the dark.
++                half3 day = SampleSH(float3(0, 1, 0)) + GetMainLight().color * 0.45; half lit = clamp(dot(day, half3(0.3, 0.6, 0.1)), 0.3, 1.2);
++                half bright = max(pale * 0.7, inside * 0.13), shade = dark * (1 - pale) * 0.5; half a = saturate(bright + shade);
++                return half4(_Pale.rgb * lit * bright + _Ink.rgb * lit * shade, a) * saturate(_Blow.y);
++            }
++            ENDHLSL
++        }
++    }
++}

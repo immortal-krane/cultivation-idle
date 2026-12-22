@@ -1,8 +1,11 @@
-# Faults that belong to no single land: six drafts, two proposals, one choice
+# Faults that belong to no single land: nine drafts and one proposal
 
 Drafted 2026-12-21 against the working files (with `ember-finish`'s uncommitted edits). Nothing is applied. No change to the save's shape.
 
-**Checked:** each patch passes `git apply --check` alone, and all six together. All six together compile with Unity's own compiler (6000.6.7f1, Game and Editor, outputs outside the project): 0 errors, and the same warnings as without them.
+Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owner said yes to on 2026-12-21. Section 10 is a proposal, with no patch.
+
+**Checked, 1 to 6:** each patch passes `git apply --check` alone, and all six together. All six together compile with Unity's own compiler (6000.6.7f1, Game and Editor, outputs outside the project): 0 errors, and the same warnings as without them.
+**Checked, 7 to 9:** each applies alone, and all nine apply together in two different orders. All nine together compile with Unity's own compiler (outputs outside the project): 0 errors, no new warnings.
 **Not checked:** nothing has been run or seen in the game. No land was built.
 
 | Patch | Fault | Needs |
@@ -13,6 +16,9 @@ Drafted 2026-12-21 against the working files (with `ember-finish`'s uncommitted 
 | `cart-in-way.patch` | A roadside cart can block a way | rebuild of any land, then pack |
 | `island-breathes.patch` | The turtle island does not move | Isles rebuild, then pack |
 | `sect-road-lanterns.patch` | No light on the road to the sect | Azure rebuild, then pack |
+| `safe-perch.patch` | Beasts can be shot from where they cannot come | pack |
+| `blow-warning.patch` | A beast's blow is hard to see coming | pack (new shader and script) |
+| `finds-on-foot.patch` | Places found over a border do not count | engine bundle (`node unity/tools/sync-shared.mjs --fresh`), then pack |
 
 ## 1. Landing on a pier: `land-on-piers.patch`
 - **Player sees:** coming down over a pier or a low beach, they stop about 1.4 m over the water and never land.
@@ -59,6 +65,48 @@ Drafted 2026-12-21 against the working files (with `ember-finish`'s uncommitted 
 - **Frame budget:** only the nearest 28 lanterns (8 on Lighter) are ever real lights, so there are no extra lights, only up to 28 small posts. Not measured.
 - **Check:** the report line "lanterns along the road from the north gate to the sect"; walk it at night; measure the `sect-gate` view (4.6 to 4.8 ms before).
 
+## 7. Safe perches: `safe-perch.patch`
+- **Player sees now:** from a rock, bridge or stair a few metres off they can cast at a beast for ever, and it only stares.
+- **Change:** a beast that has no way to them and comes no nearer for 3 seconds goes home and is whole again, as when it is outrun. The screen says "... cannot get to you, and goes home whole".
+- **It does not give up on:** somebody who circles it, steps round it or stands where it can walk to. Each of those starts the count again. The count also stops while it strikes, is stunned, or a page is open.
+- **Farming:** it lets them be until they move to where it can come, or leave. A wound given from the perch heals at once. A single blow strong enough to kill still kills.
+- **Packs:** each beast judges for itself. **Terrors:** the same rule. The engine then treats it as a fight left, so half vitality is asked again.
+- **Also changes:** beasts can now go round a wall or a cart by one side. Before, they stood in front of it. Without this, a cart would have counted as a perch.
+- **Risk:** medium. Beasts find their way by simple steps, so behind a long or hooked wall one may give up on somebody it could in truth reach. The player loses that fight's progress, nothing else. Once it has given up they may also fly off.
+- **Check:** `python unity/out/handover/hunts/hunts-check.py -den -perch -shots` (a new part of the hunts check). By hand: cast from a boulder at a wolf, count to three, cast again, climb down. Then the same with a terror.
+
+## 8. A warning before a blow: `blow-warning.patch`
+- **Change:** as a beast draws back, a faint ring lies on the ground as far as the blow will land. A line travels out from the beast and meets the ring when the blow falls. A short growl starts with it, lower for heavier beasts. Robbers and other people make the sound of a drawn-back sleeve instead.
+- **Same fight:** the wind-up (0.55 s), reach and damage are untouched. The ring reads the beast's own clock and the same reach the blow is judged by: outside the ring means it misses.
+- **Reading it:** a pale line between two dark ones, so it is told by shape and not by colour. It lies along slopes, planks and shallow water, and never sinks fully into the dark.
+- **Sound:** made by code. Nothing was fetched. Nobody has heard it.
+- **New files:** `BlowRings.cs` and `Resources/BlowRing.shader`. Unity makes their `.meta` files on import; commit those too. **The shader has not been compiled:** only Unity can do that, so read the console after import.
+- **Risk:** small for the fight, medium for the look. How faint it should be can only be judged by eye. Not measured; it is one small draw for each beast that is drawing back.
+- **Check:** `python unity/out/handover/hunts/hunts-check.py -den -shots` now also watches every blow: ring shown, never filling backwards, the right reach, the right length, and blow and ring agreeing. By eye: a wolf at noon on grass, at midnight, on snow in Frostpeak and on a steep slope; stand just outside the ring once.
+
+## 9. Finds on foot in another land: `finds-on-foot.patch`
+- **Change:** landmarks, and hidden places a map has marked, count when walked to, whatever land the save says they are in. They give what they always give, once a life. The save's land, hunts, travel, people and secrets stay as they were.
+- **Two limits I kept:** their realm must open the land (the text says so already), and nothing counts while the save has them on the road. **Secrets still ask for the journey**, because they pay stones and items.
+- **How:** only `src/steam/folk.ts`, which the website never loads. It asks the website's own rule, with the land set for that one call and put back at once. No shared engine file changes and the save gets no new key.
+- **Website:** reads such a save as it is. A new test puts one through the website's loader.
+- **Risk:** small. A strong cultivator can collect landmarks along a walk without paying for the road.
+- **Check:** `npm test -- src/steam/folk.test.ts`. In the game, the folk check now walks over a border to a landmark. By hand: at a high enough realm, walk from the Foothills into the next land, step up to a landmark, then open the map: it still shows the Foothills.
+- **Test: not run yet.** The four new cases in `folk.test.ts` wait for a moment with the game closed and 5 GB free. Do not apply this patch until they pass.
+
+## 10. Proposal: finding one pavilion marks its namesake
+**What is wrong (proven):** `SaveKeeper.Known` keeps a found place by its id alone. Seven ids are used in two lands each, and the builder's log complains of the same seven: `pavilionEast` (Cloudpiercer, Isles), `seaPavilion` (Fens, Venom), `cliffPavilion` (Kunlun, Leviathan), `southPavilion` (Leviathan, Southern Wilds), `ridgePagoda` (Leviathan, Mirage), `gorgePavilion` (Soul Valley, Southern Wilds) and `northPavilion` (Southern Wilds, Isles). Finding one opens the other for travel too.
+
+**What I would do**, all in `SaveKeeper.cs`, about 15 lines, a pack and no rebuild:
+1. **Write:** those shared names get their land in front, as `kunlun:cliffPavilion`. Mines and arrivals are already written that way. Every other id stays as it is, so no other find is touched.
+2. **Read an old save:** a bare `cliffPavilion` cannot say which land was meant. Mark it in each of its lands where the save shows they have been (the land's arrival or another of its places found, or the map's `visited`). If neither shows it, mark both.
+3. **Nothing found is lost.** At worst an old save keeps a namesake it already had. New finds are exact.
+4. **Work the shared names out from the place list**, not from a written list, so an eighth is covered by itself.
+
+**Website:** nothing to change. `steam.found` is the Steam game's own list. The website keeps it and shows it nowhere, and it stays a list of texts, so the save's shape and version stay.
+**Not recommended:** renaming the places in the land plans. That needs seven or more lands rebuilt, and the old names would still have to be translated.
+**One catch:** an older copy of the Steam game would not know the new names and would show those seven as not found until updated. When such a copy saves, it keeps the names it does not know.
+**Check to add:** a save with bare `cliffPavilion` and only Kunlun visited opens with Kunlun's found and Leviathan's not; one with neither visited keeps both.
+
 ## Already closed, or waiting for a rebuild
 - **"Found from too far off", 13 places:** no patch. The list in `SECRETS.md` says the opposite: the place to stand was *outside* the finding distance. `Folk.Reach` now also counts standing at the builder's spot. The bell under the ice and the turtle island are found from their shore, about 62 to 64 m off, because nobody can walk to them.
 - **No way home:** the uncommitted `FoothillsWays.cs` should cover Azure's 3, Cloudpiercer's 1 and Venom's 7, and probably Mirage's porter, at their next rebuild. **Southern Wilds' porter** (8796 E, -4055 N) may stay: the nearest village is 888 m off in a straight line and the search stops at 1,100 m of walking. Read the `homes:` line after each rebuild before writing more code.
@@ -67,14 +115,5 @@ Drafted 2026-12-21 against the working files (with `ember-finish`'s uncommitted 
 The Isles report says "a landing under water: isleDivers". The plan's spot (`[9200.8, -2135.1]`) is about 1 m off the west edge of Pearl Quay, so that landing is never made, and the divers' boat back finds none and turns round.
 Suggested for the Isles plan: `"at": [9203.4, -2135.1]`, on the planks. Not in a patch, and not tested; the report line should go at the next rebuild. The same number is in `prep/plans/thousandIsles.json`.
 
-## Proposals only: these change how fights play
-1. **Safe perches.** Beasts only step on open ground, so from a rock, bridge or stair 3 to 5 m away the player can cast arts and never be hit. *Suggested:* a beast that cannot reach its attacker for 3 s backs out of sight or goes home and heals, as when outrun. *Lighter:* arts do half harm from there. I would take the first: no new attacks, and no reward for the perch.
-2. **Warning before a blow.** The only sign is a 15 degree lean for 0.55 s. *Suggested:* a faint ring on the ground at the beast's reach that fills over the wind-up, plus a short growl, with no change to timing or harm. Fights get easier to read, so a little easier.
-
-## The owner's choice: which land the save says you are in
-Today a hidden place, a landmark or a hunt counts only if the save's map says you are in that land, and only the map's road or array changes that. Walking over the border does not.
-1. **Leave it.** Saves do not change; walkers must use the map's road or array before a land's finds and hunts count.
-2. **Walking in sets the land** (only where their realm allows). The save's land changes, so the website shows them there too, and they skip the road's days, supplies and dangers.
-3. **Only finds count on foot.** The save gains just the places found; the map's land, hunting and travel stay as they are.
-
-No new save field is needed for any of the three.
+## The three questions, answered
+On 2026-12-21 the owner was asked about safe perches, the warning before a blow, and which land the save counts a walker in. The answer: "yes to all three, use your recommendations". They are sections 7, 8 and 9. For the third that means "only finds count on foot": not hunts, and the save's land stays.
