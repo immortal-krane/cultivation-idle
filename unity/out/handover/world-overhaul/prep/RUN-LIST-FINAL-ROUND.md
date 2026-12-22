@@ -49,7 +49,7 @@ All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 2
 | | `stories-check-reach` | nothing: the story check flies where it must |
 | | `story-spots`, then `story-spots-check` | the beast stays back while one sits at the Mother Tree; "the water is down" is asked on dry ground; Mo Gang is out of the house |
 | | `cave-lines` | cave walls without fine stepped lines. Look for `Cave.shader` in the console |
-| | `ring-the-bell` (**only once reviewed**; came in after the review) | one may strike the Bell of Frostpeak, for nothing but its sound |
+| | `ring-the-bell` (reviewed, no fault found) | one may strike the Bell of Frostpeak, for nothing but its sound |
 | **C. Places over water, shared** | `stand-on-planks`, `fens-over-water`, `find-over-water` | one stands on planks and floors, not on the sea bed; the shrine's reliquary can be seen and searched |
 | **D. Rice water, shared, last** | `rice-water` | terraces end in a smooth edge, with less water |
 
@@ -59,7 +59,7 @@ All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 2
 - **Do not apply:** `ember-plan` and `emberhook-pine` (inside the Ember draft of step 3); `finds-at-edge`, `bare-bushes`, `wide-models` (in already); `exact-paths` (it would also change four other lands; `faults.md`, 37).
 - **Not in this round: `mill-in-canal`.** It needs its own small kit set and Willowmere rebuilt, which comes later with the six lands' granaries.
 - **For later:** `pier-lantern`, lanterns that float over the piers. It needs Blackwind Marsh rebuilt.
-- **The review is in** (`prep/REVIEW-FINAL-ROUND.md`), and its faults are mended here or in the patches: the plum's name, the reliquary's height, the short run, the plum's build, `cmp.py`, the pier boards, the story check's walking time. All 22 patches and the mends have now had a full read. **No fault is open.** The last one, a tide check that could never pass, was mended in `story-spots-check` (`1c76ad3c`); that mend was read by `lands-13-16`, and all 22 were tried in order again with it. `lowestTide/low` now writes two lines: asked on the shore, and not asked while standing in the water. "LOOK (could not set up)" on the second means it was not tested. **If `stories-check-reach` changes again, try the whole order again.**
+- **The review is in** (`prep/REVIEW-FINAL-ROUND.md`), and its faults are mended here or in the patches: the plum's name, the reliquary's height, the short run, the plum's build, `cmp.py`, the pier boards, the story check's walking time. All 23 patches and the mends have now had a full read. **No fault is open.** The last one, a tide check that could never pass, was mended in `story-spots-check` (`1c76ad3c`); that mend was read by `lands-13-16`, and all 22 were tried in order again with it. `lowestTide/low` now writes two lines: asked on the shore, and not asked while standing in the water. "LOOK (could not set up)" on the second means it was not tested. **If `stories-check-reach` changes again, try the whole order again.**
 - Look in `prep/faults/` for anything newer.
 
 ## 1b. A place held for the rooms (before the kit is built)
@@ -137,7 +137,7 @@ Read the checks. Mend and rebuild now, not after the pack. Commit.
 78 views of the old lands from the owner's copy, `unity/Builds/World-owner-2026-12-22`. Read only, made-up `-account` folder. Can also be done first of all, while nothing else runs.
 
 ## 8. The one pack (about 35 min)
-1. **The Bell of Frostpeak** is drafted (`ring-the-bell`, `869d937f`; `faults.md`, 42) and went in at stage B: only a compile and this pack, no rebuild of Frostpeak, nothing saved. If its review came too late for stage B, put it in now and compile: 0 errors.
+1. **The Bell of Frostpeak** is drafted (`ring-the-bell`, `869d937f`; `faults.md`, 42) and went in at stage B: only a compile and this pack, no rebuild of Frostpeak, nothing saved.
    Anything else that needs only a pack must be in now. `cave-lines` and `story-spots` need only the pack, and went in at stage B.
 2. Look for an AscendantDao process no session started. If there is one, wait and tell the coordinator.
 3. Copy `unity/Builds/World` beside itself (4.2 GB; 116 GB free). Never touch `World-owner-2026-12-22`.
@@ -156,7 +156,7 @@ In this order, so faults show early:
 
 A check of row 5 that is not run is written down as not run.
 `python batch/chain.py after <lands> --only sites`, then `--only views,sheets`, then `--only walks`.
-Look first at: Mirage `dunes`, `tomb`, `columns`, the five `b-` pairs, `m-town-air` (rice); `under-mine-3-ore` and one cave far out (cave walls); one icefall in Frostpeak and one lava fall in Ember Wastes, for the same fine lines (`Ice.shader:58`, `Lava.shader:66`; no mend drafted); then on foot one terrace, Tidewatch Pier, and the way to the Sunken Shrine, where the reliquary must be offered and searched. One near picture of a plum in Willowmere and one in Azure Foothills: they must look as before.
+Look first at: Mirage `dunes`, `tomb`, `columns`, the five `b-` pairs, `m-town-air` (rice); `under-mine-3-ore` and one cave far out (cave walls); one icefall in Frostpeak and one lava fall in Ember Wastes, for the same fine lines (`Ice.shader:58`, `Lava.shader:66`; no mend drafted); then on foot one terrace, Tidewatch Pier, and at the Bell of Frostpeak the use key while riding past it (it must still dismount) and calling the beast from the lower terrace; and the way to the Sunken Shrine, where the reliquary must be offered and searched. One near picture of a plum in Willowmere and one in Azure Foothills: they must look as before.
 If time is short, walks are what can wait.
 
 ## 10. Look, mend, record (1 to 2 h)
