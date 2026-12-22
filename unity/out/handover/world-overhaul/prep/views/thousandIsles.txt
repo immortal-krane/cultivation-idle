@@ -17,7 +17,7 @@ arch-west                  stand 9087.7 -2200.8 0 249 8 6 hour=10
 arch-east                  stand 9428.9 -2270.7 0 80 8 6 hour=10
 arch-ring                  stand 9788.5 -3111.3 0 239 8 6 hour=10
 halt-north                 stand 9358.5 -1588.1 0 80 8 6 hour=10
-halt-net                   stand 8834.1 -2072.3 0 315 8 6 hour=10
+halt-net                   stand 8823.1 -2024.5 0 113 8 6 hour=10
 country1                   stand 8805.6 -1825.5 0 17 8 6 hour=10
 # lone places and the sea
 stair                      stand 9200 -1864 0 0 6 6 hour=10
@@ -31,3 +31,9 @@ isle-from-lotus-seat       stand 9534.4 -3186.3 0 114 6 6 hour=10
 seat-breath                stand 9706 -3291.5 0 92 8 6 hour=10
 isle-near                  eye   9700 -3288 4 95 4 0 hour=10
 coral-seat                 stand 9375.4 -2330.9 0 158 6 6 hour=10
+# added 2026-12-22 (second look): the ring halt from its road, the turn on the divers' boards, and each hidden find from 3 m off, a little to one side
+halt-ring                  stand 9736.9 -3138.6 0 142 8 6 hour=10
+divers-turn                stand 8690 -2512 0 180 10 6 hour=10
+isleChest                  stand 9810.6 -2918.3 0 18 14 3 hour=10
+isleUrn                    stand 9474.6 -2014.2 0 18 14 3 hour=10
+isleBones                  stand 8463.4 -2502.2 0 303 14 3 hour=10

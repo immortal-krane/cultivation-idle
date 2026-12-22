@@ -148,3 +148,13 @@ Status: Reviewed (from reports and plans only; not seen in game)
 Status: **Tested** by the builder's report, Unity's checks and the game's kept-place and border walks (pack: 21:07). Nobody was watched going home.
 - People with no way home: 33 -> 0. The 33 were the tea-house company and street-bench sitters of a city this land does not have, kept at a point off the map (`e9f0e770`).
 - Unity: ways 144, 0 cut short; roads 90, 0. Game: kept places 0 wrong of 71.
+
+## Second look, on paper (2026-12-22)
+The faults of `SECOND-LOOK-6-8.md` looked for in this land's prepared plan (`prep/plans/soulValley.json`) and views, before its first build. Measured on the last dry run by script; nothing built, nothing seen in game.
+- Halts: every halt had the same six pieces. Each now has its own set, at spots already measured clear of the road (racks, wood piles, fires and crates left out: near a village those bring a worker).
+- Water walks: no zigzag stone walk in this land. Hidden finds: each has a view from 3 m off, a little to one side.
+- **Two gates half buried, moved on the plan:** the inner Willowmere gate to -2379.4, 1171.3 (bank 0.6 m, was 4.2) and the Frostpeak gate to -298.4, 2304.8 (about 1.2 m, was 3.0; 42 m from the edge of the land). Views moved with them. The Azure gate has a 2.3 m bank on one side: look at `b-azure`.
+- **Arrival:** the player stood in a fence. Now -2608.5, 1940.9, looking up the lane to the red pavilion.
+- The valley's trees stand in groups with open ground between (`clumps` 0.42 over the whole land).
+- The thirteenth stone is `find_soulStones` (`prep/finds.md`): do not add the older `secretStone` line as well.
+- Look at in the first pictures: whether trees hide the Circle's own face (no `clear` there: it would move where later things go).

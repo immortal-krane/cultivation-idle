@@ -33,3 +33,11 @@ pools                      stand 3749.5 -5585.9 0 196 6 6 hour=10
 nest                       stand 4677.8 -6216.3 0 101 8 6 hour=10
 sectHall                   stand 4637 -5178.6 0 347 6 6 hour=10
 gorgeLookout               stand 5467.3 -5166.5 0 212 6 6 hour=10
+# added 2026-12-22 (second look): where one arrives, the two cuttings that were eased, and each hidden find from 3 m off. The finds are at the places of the 2026-12-18 dry run: put them right from the next one
+arrive                     stand 4788.4 -5395 0 98 8 6 hour=10
+cut-mirage                 stand 4925 -5361 0 48 8 6 hour=10
+cut-mirage-back            stand 4973 -5297 0 200 8 6 hour=10
+cut-pens                   stand 6051 -5187 0 95 8 6 hour=10
+jungleUrn                  stand 3940 -5318.2 0 33 14 3 hour=10
+jungleHollow               stand 4405.8 -5649.9 0 205 14 3 hour=10
+jungleBones                stand 2362.8 -6555.9 0 333 14 3 hour=10

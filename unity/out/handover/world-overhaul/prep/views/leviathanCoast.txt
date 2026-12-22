@@ -45,3 +45,12 @@ seat-bones                 stand 10593.2 1023.4 0 141 6 6 hour=10
 drownedGate                stand 10790.8 730.4 0 123 6 6 hour=10
 bell                       stand 10768.5 1169.6 0 138 6 6 hour=10
 salt-trail                 stand 10588.8 1652.6 0 340 8 6 hour=10
+# added 2026-12-22 (second look): the halts from the road, the lookout slot, and each hidden find from 3 m off, a little to one side so the player does not cover it
+halt-cloud                 stand 9796.3 1517 0 47 8 6 hour=10
+halt-kunlun                stand 9299.5 540.4 0 219 8 6 hour=10
+halt-south                 stand 8111.2 -395.6 0 18 8 6 hour=10
+halt-ferry                 stand 9174.6 -686.9 0 136 8 6 hour=10
+stoneshelf-slot            stand 9556 511 0 62 8 6 hour=10
+coastChest                 stand 10174.5 171.1 0 198 14 3 hour=10
+coastUrn                   stand 10723.8 783.3 0 18 14 3 hour=10
+coastBones                 stand 8464 -318.5 0 168 14 3 hour=10

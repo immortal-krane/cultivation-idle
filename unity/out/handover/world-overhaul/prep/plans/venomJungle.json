@@ -1,6 +1,6 @@
 {
   "land": "venomJungle",
-  "town": {"name": "Nineleaf Camp", "at": [4800, -5392], "reach": 105, "arrive": [4746, -5383], "facing": 90},
+  "town": {"name": "Nineleaf Camp", "at": [4800, -5392], "reach": 105, "arrive": [4788.4, -5395], "facing": 98},
   "about": "Myriad Venom Jungle (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a high green table cut by two gorges and ending over the sea. Halls with green roofs stand in the great trees, joined by rope bridges; wisteria hangs off everything; beasts are kept in round pens; and in the west the ground has pools in it that nobody drinks from.",
   "edgeKeep": 96,
   "afoot": 1,
@@ -46,7 +46,12 @@
     {"at": [3720, -5640], "radius": 86, "level": 62, "ease": 50, "why": "the hollow where the venom pools lie"},
     {"at": [7150, -5060], "radius": 34, "level": 66, "ease": 44, "why": "where nothing else has grown"},
     {"at": [4760, -6230], "radius": 26, "level": 48, "ease": 40, "why": "the nest's clearing"},
-    {"at": [6790, -5640], "radius": 30, "level": 62, "ease": 40, "why": "before the hanging garden"}
+    {"at": [6790, -5640], "radius": 30, "level": 62, "ease": 40, "why": "before the hanging garden"},
+    {"at": [4934, -5353], "radius": 7, "level": 61.7, "ease": 20, "why": "the cutting the mirage road left the camp by, five metres deep: its sides laid back, a step at a time"},
+    {"at": [4959, -5333], "radius": 7, "level": 59, "ease": 20},
+    {"at": [4971, -5307], "radius": 7, "level": 54.9, "ease": 20},
+    {"at": [6066, -5190], "radius": 7, "level": 74.4, "ease": 20, "why": "and the one the pens road went through behind Mistwood"},
+    {"at": [6080, -5188], "radius": 7, "level": 71.9, "ease": 20}
   ],
   "cliffs": {
     "step": 15,
@@ -198,9 +203,9 @@
     {"id": "mbHall", "name": "the hall of Myriad Beast Mountain", "model": "sectHallGreen", "size": [30, 19, 13], "near": [4630, -5168], "to": 18, "rise": 3, "on": "level", "facing": 170, "clear": 6, "path": 260, "about": [{"what": "bannerGreen", "at": [-9, 11.4]}, {"what": "bannerGreen", "at": [9, 11.4]}, {"what": "stoneLantern", "at": [-5, 11.8]}, {"what": "stoneLantern", "at": [5, 11.8]}]},
     {"id": "mbYard", "name": "the Myriad Beast kennels", "model": "beastYard", "size": [18, 13, 4.3], "near": [4582, -5180], "to": 14, "rise": 3, "on": "level", "facing": 90, "clear": 3},
     {"id": "mbDorm", "name": "the Myriad Beast dormitory", "model": "sectDormGreen", "size": [19, 8.4, 6], "near": [4682, -5180], "to": 14, "rise": 3, "on": "level", "facing": 270, "clear": 3},
-    {"id": "haltBattle", "name": "the tamers' halt on the Dust River", "model": "waysideShrine", "size": [5, 5, 4], "near": [3040, -4500], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-5.6, 5.8]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "trees/fanPalm", "at": [-8.6, -6], "height": 3.5}]},
-    {"id": "haltMirage", "name": "the last shade on the desert road", "model": "waysideShrine", "size": [5, 5, 4], "near": [5545, -4139], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-5.2, 4.4]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "trees/fanPalm", "at": [-8.6, -6], "height": 3.5}]},
-    {"id": "haltWar", "name": "the tamers' halt on the old war road", "model": "roadShrine", "size": [2.2, 2.2, 2.6], "near": [4850, -3983], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.6, 0.8]}, {"what": "waystone", "at": [-4.0, 2.4]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "trees/fanPalm", "at": [-8.6, -6], "height": 3.5}]}
+    {"id": "haltBattle", "name": "the tamers' halt on the Dust River", "model": "waysideShrine", "size": [5, 5, 4], "near": [3040, -4500], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waterTrough", "at": [7.2, 0.8]}, {"what": "hayStack", "at": [8.2, -2.6]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waystone", "at": [-5.6, 5.8]}, {"what": "trees/fanPalm", "at": [-8.6, -6], "height": 3.5}]},
+    {"id": "haltMirage", "name": "the last shade on the desert road", "model": "waysideShrine", "size": [5, 5, 4], "near": [5545, -4139], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "handCart", "at": [-7.8, 2.5], "turn": 20}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneBench", "at": [5.4, -3.8]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "trees/fanPalm", "at": [8.8, -6], "height": 3}, {"what": "waystone", "at": [-5.2, 4.4]}, {"what": "trees/fanPalm", "at": [-8.6, -6], "height": 3.5}]},
+    {"id": "haltWar", "name": "the tamers' halt on the old war road", "model": "roadShrine", "size": [2.2, 2.2, 2.6], "near": [4850, -3983], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentB", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.6, 0.8]}, {"what": "potClay", "at": [7.8, -1.6]}, {"what": "bannerRed", "at": [-7.8, -2.2]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waystone", "at": [-4.0, 2.4]}, {"what": "trees/fanPalm", "at": [-8.6, -6], "height": 3.5}]}
   ],
   "hunts": {"frogPools": [3800, -5580], "mothersNest": [4710, -6190]},
   "banks": [

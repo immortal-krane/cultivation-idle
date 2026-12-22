@@ -1,12 +1,13 @@
 {
   "land": "soulValley",
-  "town": { "name": "Lantern Rest", "at": [-2608, 1960], "reach": 170, "arrive": [-2600, 1936], "facing": 0 },
+  "town": { "name": "Lantern Rest", "at": [-2608, 1960], "reach": 170, "arrive": [-2608.5, 1940.9], "facing": 39 },
   "about": "The Valley of Wailing Souls (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): violet water falling through a gorge between stone needles, a circle of standing stones on its own terrace, gates of three roofs over the roads, plum blossom among dead trees, and green country only at its south edge. Few people live here: one small town that keeps the lamps on the road, and three hamlets. Read by Editor/LandBuild.cs. Positions are metres east and north of Cloudrest's plaza; heights in metres.",
   "edgeKeep": 96,
   "wayside": "dry",
   "border": {"thick": 0.9, "reach": 170, "along": 60, "trees": 0.5, "stones": 0.3, "boulder": "rock3", "floor": ["bushWild", "plant"], "fade": 160, "mix": [{"kind": "deadTree", "share": 3, "height": [5, 8]}, {"kind": "plumBlossom", "share": 1.8, "height": [4.5, 7]}, {"kind": "huangshanPine", "share": 0.4, "height": [6, 9]}]},
   "look": { "grass": "5d5568", "earth": "a8967a", "rock": "464252", "water": "9a63f0", "blades": 0.55, "haze": "b9a8d8", "hazeBy": 0.55, "near": 0.35, "far": 0.5,
     "patches": [
+      { "at": [-2304, 1792], "half": [2100, 1850], "thin": 0, "clumps": 0.42, "why": "the whole valley: its dead trees stand in groups with open violet ground between, not one every few metres" },
       { "at": [-2390, 640], "half": [1120, 600], "grass": "666a5c", "earth": "9d8a6c", "rock": "52505a", "blades": 0.65, "thin": 0, "why": "where the violet ground turns green: a wide, soft change under the green patch" },
       { "at": [-2390, 560], "half": [900, 380], "grass": "6b7a50", "earth": "94805e", "rock": "5b5a56", "blades": 0.85, "thin": 0, "mix": [{ "kind": "roundLeaf", "share": 2.4, "height": [7, 11] }, { "kind": "plumBlossom", "share": 1.6, "height": [4.5, 7] }, { "kind": "willow", "share": 1, "height": [7, 10] }, { "kind": "twisted", "share": 1.4, "height": [5, 8] }, { "kind": "deadTree", "share": 0.8, "height": [5, 8] }], "why": "the green country at the valley's foot, as the painting has it" },
       { "at": [-2390, 800], "half": [125, 115], "grass": "78755a", "earth": "8f7c5e", "rock": "5b5a56", "blades": 0.5, "thin": 0, "why": "Plumbank: trodden ground between the houses, not lawn" },
@@ -54,11 +55,11 @@
   "bridges": "stone",
   "gates": [
     { "road": "frostpeak", "at": [-1850, 2172], "model": "soulGate", "why": "by the arch over the gorge" },
-    { "road": "willowmere", "at": [-2330, 1180], "model": "soulGate", "why": "where the green country ends" },
+    { "road": "willowmere", "at": [-2379.4, 1171.3], "model": "soulGate", "why": "where the green country ends" },
     { "road": "azure", "at": [-1800, 1330], "model": "soulGate" },
     { "road": "azure", "at": [-1330, 1160], "model": "soulGate", "why": "the first three roofs, where the Foothills' road comes in" },
     { "road": "willowmere", "at": [-2214, 310], "model": "soulGate", "why": "where Willowmere's fields stop" },
-    { "road": "frostpeak", "at": [-340, 2283], "model": "soulGate", "why": "under the snow line, before Frostpeak" }
+    { "road": "frostpeak", "at": [-298.4, 2304.8], "model": "soulGate", "why": "under the snow line, before Frostpeak" }
   ],
   "spires": [
     { "at": [-1900, 2560], "groups": 12, "from": 60, "to": 330, "tall": 1.25 }, { "at": [-2230, 2640], "groups": 6, "from": 30, "to": 260 }, { "at": [-2060, 1960], "groups": 6, "from": 70, "to": 260 },
@@ -88,9 +89,9 @@
     {"id": "nsPavilion", "name": "the Nine Star Formation Pavilion", "model": "scriptureTower", "size": [16, 14, 15], "near": [-2712, 2330], "to": 14, "rise": 3, "on": "level", "facing": 180, "clear": 6, "path": 260, "about": [{"what": "stoneLantern", "at": [-5, 9]}, {"what": "stoneLantern", "at": [5, 9]}, {"what": "bannerBlue", "at": [-9.6, 6]}, {"what": "bannerBlue", "at": [9.6, 6]}]},
     {"id": "nsTerrace", "name": "the Nine Star star-chart terrace", "model": "starTerrace", "size": [24, 25, 5], "near": [-2770, 2300], "to": 12, "rise": 3, "on": "level", "facing": 160, "clear": 3},
     {"id": "nsHall", "name": "the Nine Star hall", "model": "sectHallSide", "size": [17, 12, 8], "near": [-2672, 2296], "to": 12, "rise": 3, "on": "level", "facing": 240, "clear": 3, "about": [{"what": "potBlue", "at": [-5, 7.6]}, {"what": "potBlue", "at": [5, 7.6]}, {"what": "stoneTable", "at": [-10.6, 2]}]},
-    {"id": "haltAzure", "name": "the mourners' halt on the Foothills road", "model": "waysideShrine", "size": [5, 5, 4], "near": [-1372, 1158], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-5.6, 5.8]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "trees/deadTree", "at": [-8.4, -6.0], "height": 7}]},
-    {"id": "haltWillow", "name": "the mourners' halt at the valley's foot", "model": "waysideShrine", "size": [5, 5, 4], "near": [-2224, 352], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-5.2, 4.4]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "trees/plumBlossom", "at": [-8.6, -6], "height": 5.5}]},
-    {"id": "haltFrost", "name": "the last lamp before the snow", "model": "roadShrine", "size": [2.2, 2.2, 2.6], "near": [-386, 2270], "to": 36, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-5.6, 5.8]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "trees/deadTree", "at": [-8.6, -6], "height": 7}]}
+    {"id": "haltAzure", "name": "the mourners' halt on the Foothills road", "model": "waysideShrine", "size": [5, 5, 4], "near": [-1372, 1158], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "stoneLantern", "at": [4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "waystone", "at": [-5.6, 5.8]}, {"what": "trees/deadTree", "at": [-8.4, -6.0], "height": 7}]},
+    {"id": "haltWillow", "name": "the mourners' halt at the valley's foot", "model": "waysideShrine", "size": [5, 5, 4], "near": [-2224, 352], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "handCart", "at": [-7.8, 2.5], "turn": 20}, {"what": "stoneTable", "at": [7.4, 1.6]}, {"what": "waterVat", "at": [7.8, -2.2]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "potBlue", "at": [5.4, -3.8]}, {"what": "waystone", "at": [-5.2, 4.4]}, {"what": "trees/plumBlossom", "at": [-8.6, -6], "height": 5.5}]},
+    {"id": "haltFrost", "name": "the last lamp before the snow", "model": "roadShrine", "size": [2.2, 2.2, 2.6], "near": [-386, 2270], "to": 36, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentB", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "hayStack", "at": [8.2, -2.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "stoneLantern", "at": [4.4, -4.4]}, {"what": "waystone", "at": [-5.6, 5.8]}, {"what": "trees/deadTree", "at": [-8.6, -6], "height": 7}]}
   ],
   "hunts": { "weepingHollow": [-2480, 2680], "emptyArmoury": [-1080, 2600] },
   "banks": [{ "name": "the bank under the falls", "at": [-2210, 1080] }, { "name": "the violet bank", "at": [-2190, 860] }, { "name": "the plum bank", "at": [-2180, 620] }, { "name": "the long bank", "at": [-2290, 760] }],
