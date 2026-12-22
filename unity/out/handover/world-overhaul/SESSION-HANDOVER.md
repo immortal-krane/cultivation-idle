@@ -1,7 +1,7 @@
 # Session handover
 
 ## Session 20 (2026-12-22, Claude Opus 5.6): Ember Wastes (FINISHED; at standard in my view but for the open list)
-**Commit `@COMMIT@` on main, pushed, not deployed. Save version 168, no save-shape change.** Three rebuilds, two packs; the third rebuild is final.
+**Commit `cd66b5c1` on main, pushed, not deployed. Save version 168, no save-shape change.** Three rebuilds, two packs; the third rebuild is final.
 
 **Done**
 - Four villages and the farmsteads in flat ash-grey earth houses; a keeper at each village shop; dry ground, red maples and dead trees; dressed arches at Kunlun, Mirage, the Isles and the rainy road.
