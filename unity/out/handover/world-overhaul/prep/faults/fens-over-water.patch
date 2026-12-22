@@ -1,0 +1,34 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json b/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json
+index 80146625..c8a367f7 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/ghostlightFens.json
+@@ -128,8 +128,8 @@
+     {"model": "reedHut", "at": [-2352, -5186], "facing": 30},
+     {"model": "reedHut", "at": [-2360, -5080], "facing": 110},
+     {"model": "fishPens", "at": [-2372, -5134], "facing": 90},
+-    {"id": "sunkenShrine", "name": "the Sunken Shrine", "model": "fenShrine", "at": [-3130, -5330], "facing": 180, "keeps": "sunkenShrine", "stand": 6, "pool": 30},
+-    {"id": "poolOfLights", "name": "the Pool of Lights", "model": "poolOfLights", "at": [-3108, -5452], "facing": 180, "keeps": "poolOfLights", "stand": 10.95, "pool": 24},
++    {"id": "sunkenShrine", "name": "the Sunken Shrine", "model": "fenShrine", "at": [-3130, -5330], "facing": 180, "keeps": "sunkenShrine", "stand": 4.6, "floor": 0.82, "pool": 30},
++    {"id": "poolOfLights", "name": "the Pool of Lights", "model": "poolOfLights", "at": [-3108, -5452], "facing": 180, "keeps": "poolOfLights", "stand": 10.95, "floor": 0.25, "pool": 24},
+     {"model": "fenRing", "at": [-3108, -5526], "facing": 180, "pool": 13},
+     {"model": "fenArches", "at": [-3190, -5392], "facing": 60, "pool": 13},
+     {"model": "fenArches", "at": [-3040, -5392], "facing": 300, "pool": 13},
+@@ -152,7 +152,7 @@
+     {"model": "fenColumns", "at": [-1660, -5560], "facing": 30, "pool": 13},
+     {"model": "fenArch", "at": [-1600, -5900], "facing": 330, "pool": 13},
+     {"model": "drownedPagodaLeaning", "at": [-2420, -5560], "facing": 200, "pool": 13},
+-    {"id": "hpLanternBridge", "name": "the Bridge of Lanterns", "model": "lanternBridge", "at": [-3560, -5360], "facing": 66, "keeps": "hpLanternBridge", "stand": 19.9, "pool": 22},
++    {"id": "hpLanternBridge", "name": "the Bridge of Lanterns", "model": "lanternBridge", "at": [-3560, -5360], "facing": 66, "keeps": "hpLanternBridge", "stand": 21.5, "floor": 1.0, "pool": 22},
+     {"model": "fenLantern", "at": [-2420, -4950], "facing": 0, "pool": 6},
+     {"model": "fenLantern", "at": [-2700, -4850], "facing": 0, "pool": 6},
+     {"model": "fenLantern", "at": [-2560, -5230], "facing": 0, "pool": 6},
+@@ -244,7 +244,8 @@
+     {"id": "backWalk", "name": "the causeway behind the shrine", "points": [[-3214, -5404], [-3290, -5376], [-3360, -5350], [-3408, -5334]], "deck": 1.0, "of": "causeway"},
+     {"id": "bridgeWalk", "name": "the causeway that stops", "points": [[-3432, -5332], [-3490, -5336], [-3542, -5352]], "deck": 1.0, "of": "causeway"},
+     {"id": "drownedWalk", "name": "the walk to the drowned shrines", "points": [[-3010, -5490], [-2960, -5560], [-2890, -5620], [-2800, -5690]], "deck": 1.2},
+-    {"id": "brideWalk", "name": "the bride's walk", "points": [[-905, -6334], [-905, -6360], [-905, -6396], [-905, -6425]], "deck": 1.8, "wide": 3.4, "of": "causeway"}
++    {"id": "brideWalk", "name": "the bride's walk", "points": [[-905, -6334], [-905, -6360], [-905, -6396], [-905, -6425]], "deck": 1.8, "wide": 3.4, "of": "causeway"},
++    {"id": "shrineSteps", "name": "the causeway down to the shrine's steps", "points": [[-3130, -5352], [-3130, -5337.2]], "deck": 1.0, "ends": [1.0, 0.16], "of": "causeway"}
+   ],
+   "afloat": [
+     {"model": "junkReefed", "at": [-975, -6475], "facing": 60},

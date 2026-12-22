@@ -383,6 +383,15 @@ No rebuild is planned for them.
 - **Cause (read):** the list of glowing windows knows `kitBars`, not the coloured ones (`hmBars...`).
 - **Fix:** it knows both, and draws its pictures anew. **Checked:** applies; on the five real house pictures the coloured windows light by the same third as the plain ones. **Needs:** each land rebuilt. **Unproven:** not compiled, not seen.
 
+## 39. The Fens' places over water: `fens-over-water.patch`, `find-over-water.patch`
+Both go on after `stand-on-planks` and `lampwick-lane`.
+- **Will fail in the next pack:** the Sunken Shrine, the Pool of Lights and the Bridge of Lanterns have their place to stand written on the lake bed (-2.3, -2.0 and -1.5 m; read in the built scene). Same cause as Tidewatch Pier, `piers-and-stories.md`.
+- **Fix, heights measured on the models:** shrine 4.6 m out, floor 0.82. Pool's stone ring, 0.25. The bridge is looked at from the end of the causeway that stops, 21.5 m out, floor 1.0; the old spot was at its very edge.
+- **Nobody could see the shrine's reliquary:** its model stands on the lake bed, under the shrine's floor (`find_fenUrn` at -2.33 m). Now it stands on the floor, by whoever searches. Its search spot takes the shrine's floor as well.
+- **On foot one could not reach the shrine:** the causeway ends 15 m before its steps, over water 2.3 m deep. A short causeway now comes down to the first step.
+- **Checked:** both apply with the other 17 waiting patches. **Not compiled, not dry-run, not built, not seen.**
+- **Proof:** dry run, no other kept place moved; `sites` 0 wrong for the Fens; walk to the shrine and the pool; a picture of the reliquary on its floor.
+
 **The order to put everything in, with times:** `../RUN-LIST-FINAL-ROUND.md`.
 
 ## Already closed, or waiting for a rebuild

@@ -1,0 +1,26 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
+index 09ab8a32..d630fe12 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
+@@ -393,7 +393,7 @@ namespace AscendantDao.EditorTools
+                 {
+                     if (o == s || o.kind != "landmark" || Vector2.Distance(o.at, s.at) > 12f) continue;
+                     var q = o.Sat ? o.at : o.at + o.front * o.stand; var d = q - s.at; if (d.magnitude < 1f) continue;
+-                    report.Add("  " + s.name + " is come to from where " + o.name + " is, " + d.magnitude.ToString("0.0") + " m off"); s.front = d.normalized; s.stand = d.magnitude; return;
++                    report.Add("  " + s.name + " is come to from where " + o.name + " is, " + d.magnitude.ToString("0.0") + " m off"); s.front = d.normalized; s.stand = d.magnitude; s.floor = o.floor; return;
+                 }
+             report.Add("  " + s.name + ": NOWHERE TO STAND at it");
+         }
+@@ -404,6 +404,12 @@ namespace AscendantDao.EditorTools
+         {
+             foreach (var s in keptPlaces)
+             {
++                if (s.kind == "secret" && s.prop != null && float.IsNaN(s.y) && WaterHere(s.at.x, s.at.y)) // in a landmark out in the water: on its floor by the searcher, not on the lake's bed under it (the reliquary in the Sunken Shrine)
++                {
++                    StandClear(s); if (float.IsNaN(s.floor)) continue; var sunk = dress.Find(d => d.v.name == s.prop && (new Vector2(d.at.x, d.at.z) - s.at).sqrMagnitude < 0.01f); if (sunk == null) continue;
++                    var by = s.at + s.front * (s.stand - 1.45f); float level = waterAt[Cell(by.x, by.y)]; sunk.at = new Vector3(by.x, (float.IsNaN(level) ? SeaLevel : level) + s.floor, by.y); sunk.yaw = YawOfDir(s.front);
++                    report.Add("  " + s.name + ": its model stands on the floor over the water, " + (-by.x).ToString("0") + " E, " + (-by.y).ToString("0") + " N, where it is searched"); continue;
++                }
+                 if (s.kind != "secret" || s.prop == null || !float.IsNaN(s.y) || WaterHere(s.at.x, s.at.y)) continue;
+                 StandClear(s); if (s.stand < 2.5f) continue;
+                 var pick = dress.Find(d => d.v.name == s.prop && (new Vector2(d.at.x, d.at.z) - s.at).sqrMagnitude < 0.01f); if (pick == null) continue;

@@ -3,7 +3,7 @@
 Written 2026-12-22 evening by `lands-13-16`, on paper while the owner played. **Start nothing until the coordinator says the owner has finished.**
 Times are from the logs of 21 and 22 December. *Est.* marks a guess. One pack at the very end, nobody packs before it.
 
-**In short: about 6 hours 20 for steps one to 9 with ten lands, 7 to 8 hours with looking, mending and records.** Without the two least needed lands (the Fens, Cloudpiercer), about 45 minutes less.
+**In short: about 6 hours 20 for steps one to 9 with ten lands, 7 to 8 hours with looking, mending and records.** Without Cloudpiercer, the one land that can wait, about 20 minutes less.
 
 ## What may run side by side
 | While this runs | You may also |
@@ -47,7 +47,7 @@ All in `prep/faults/`. Tried in this order on a throwaway index on 12-22: every 
 | 12 | `coast-plan`, `jungle-gate-plan`, `lampwick-lane` | plans | land |
 
 - **`rice-water` is shared code** and unproven. Of the ten lands, all but Ember and the Battlefield have terraces and take it at this rebuild. Dry-run them **with it**; if a kept place moves anywhere, take it out for all and dry-run again. Never swap it between the two Unity runs.
-- **Came in while this was written (`887bd37b`), drafted by another session:** `pier-landings` (Coast and Isles plans), `stand-on-planks` (places on piers, shared code), `stories-check-reach` (the story check). Put them after number 12, in that order: all 17 go on together. `stand-on-planks` needs the same dry-run proof as `rice-water`. Notes: `faults/piers-and-stories.md`. Look at one pier in the game before putting them in.
+- **Came in while this was written (`887bd37b`), drafted by another session:** `pier-landings` (Coast and Isles plans), `stand-on-planks` (places on piers, shared code), `stories-check-reach` (the story check). Put them after number 12, in that order, then `fens-over-water` and `find-over-water` (`faults.md`, 39): all 19 go on together. `stand-on-planks` needs the same dry-run proof as `rice-water`. Notes: `faults/piers-and-stories.md`. Look at one pier in the game before putting them in.
 - Look in `prep/faults/` for anything newer still.
 
 - **Do not apply `ember-plan` or `emberhook-pine`:** both are inside the Ember draft of step 3.
@@ -68,7 +68,7 @@ Dry-run each land (1 to 3.5 min), then `overhaul/n16/cmp.py <land>` and read wha
 
 - **Fallen Battlefield, choice B:** also try `fallenBattlefield-paths.json`, footpaths to five wonders. Keep it only if no story place, seat or find moves far. If in doubt, take the plain one.
 - **Ember:** the west gate at (4935, -882); `hpHall` within 1 m of where it was, or the pill court stands wrong.
-- **Fens:** Lampwick's south lane starts at (-2176, -5146.5). No kept place should move.
+- **Fens:** Lampwick's south lane starts at (-2176, -5146.5). Only the places to stand at the shrine and the Bridge of Lanterns may move, 1.4 and 1.6 m. A new short causeway reaches the shrine's steps.
 - **Soul Valley, Venom Jungle, Thousand Isles, Leviathan Coast:** `lands-9-12`'s plans, never dry-run. It should read its own results.
 - **Mirage Sands:** `mirage-ride` with its plan. All 66 kept places must stay where they were. Too bare: lower its two `clumps` numbers, 0.72 and 0.78.
 - **Southern Wilds:** no plan change. The find fix moved nothing on 12-22; `rice-water` came after that, so run it again.
@@ -97,7 +97,7 @@ Read the checks. Mend and rebuild now, not after the pack. Commit.
 | **Fallen Battlefield**, straight after | 9, *est.* (6 in older notes) |
 | Southern Wilds (its hidden find) | 8.8 |
 | Mirage Sands (its hidden find, barer sand) | 6.6 |
-| The Fens (lane, windows; may be left out) | 9.0 |
+| The Fens (**needed**: without it three places fail the check) | 9.0 |
 | Cloudpiercer (cart; may be left out) | 8.4 |
 | Join, borders | 7, then 0.6 |
 | Checks | 21 for the six |
@@ -133,6 +133,6 @@ Every picture at full size by the session itself, then blind sub-agents, kept ap
 ## If the time is less
 | Time | Do |
 | --- | --- |
-| 5.5 h, and an hour of looking | leave out the Fens and Cloudpiercer |
-| 3.5 h | Ember, the Battlefield, Soul Valley, Jungle; pack; `sites` and pictures; walks later |
+| 6 h, and an hour of looking | leave out Cloudpiercer |
+| 3.5 h | Ember, the Battlefield, the Fens, the Coast; pack; `sites` and pictures; walks later |
 | 1.5 h | step one to step 4 only. Safe to stop after any of them |
