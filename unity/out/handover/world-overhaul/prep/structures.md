@@ -114,7 +114,7 @@ They use only colours the kit already has, so the shared colour sheet does not m
 **48 hidden finds**, each whole and searched (set `finds`, 96 props): `finds.md`. The five old pieces stay in the kit for any find without its own.
 
 **The Kilnrow diggings' own cavern** (Red Dust, set `caves`, `cavern_kilnrow`, 26,948 triangles): red rock in round vaults held by two pillars, bricks drying under a shaft of daylight, an ochre and clay face, and a
-cool vault of tall glazed jars. Until now its mouth opened on the Foothills' mine. Picture: `structures/mine-kilnrow.jpg`, drawn by code and not by Blender. How to put it in: `../regions/04-redDust.md`.
+cool vault of tall glazed jars. Until now its mouth opened on the Foothills' mine. Picture: `structures/mine-kilnrow.jpg` (Blender, looked at 2026-12-22; dim, as every cavern is there). How to put it in: `../regions/04-redDust.md`.
 The caverns for six other lands are **not approved** and not built: `not-approved/`.
 
 Put right on the way: every lamp in every cavern hung 20 cm under the end of its cord; now they meet (comes with the next shared kit). The river on the map table was drawn at one length and ran off every short table (two city rooms had it already).
@@ -141,6 +141,15 @@ the black blocks and red smears at Cloudpiercer (15).
 ## Proposed in `ASSETS-NEEDED.md`, asked for by no sheet: not built
 
 Nothing is left here but caverns for six lands, which are not approved.
+
+## Seen in the game, for a later round (lands 6 to 8, 2026-12-22)
+
+- Right, before a search: `frostHollow`, `frostCairn`, `kunlunHollow`, `kunlunBones`, `kunlunCairn`, `sandBones`, `sandChest`, and the bell keepers' hall. Pictures: `unity/out/overhaul/n12-for-6-8/finds`.
+- Not seen: `frostUrn` (in a dense wood, the camera saw only branches), and the searched look of all of them.
+- **`sandUrn` stands inside the Queen's Watcher**, so nobody can see it. The builder's placing, not the model. Not put right.
+- The sand under `sandBones` and `sandUrn` was greyer than the ground: warmer in `finds.py` since, and it comes with the next `build.py -- --set finds`.
+- The buried caravan's sand mounds (`dunes.py`) read as hard flat facets, paler than the sand round them.
+- `sandColumns` stands at nine places in Mirage: one or two other ruins would help.
 
 ## Not checked
 

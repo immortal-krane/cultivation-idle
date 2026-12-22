@@ -17,7 +17,12 @@ from gathering import dot, turn, leaf, hollow_stone, TAU, UP
 
 BUILDINGS = []  # this set has props only
 DARK, STEEL, GOLD, RED, PAPER, BONE = '#241f1b', '#6d7276', '#c79a3e', '#a03a2e', '#e6dcc2', '#d8cdb2'
-WOOD, STRAW, SAND = '#6f5a42', '#c9b06a', '#cdb489'
+WOOD, STRAW = '#6f5a42', '#c9b06a'
+
+
+def sand():
+    """Mirage's sand, as the ground there is in the game. It keeps the name it was first given, so that the set's sheet stays laid out as it is."""
+    return P.flat('#e0be78', name='dotcdb489', scale=5, depth=0.12)
 
 
 def T(x=0, y=0, z=0):
@@ -400,7 +405,7 @@ def urn_tomb(m, rnd, opened):
     lid = M if not opened else T(0.66, -0.5, 0.21) @ rot(-20) @ rot(101, 'Y') @ T(0, 0, -0.95)
     m.lathe([(0.22, 0.94), (0.2, 1.0), (0.1, 1.08), (0.03, 1.12), (0.055, 1.18), (0, 1.22)], gold, n=12, M=lid)
     m.lathe([(0.22, 0.94), (0, 0.95)], dot('#8a6a2c'), n=12, M=lid, smooth=False, hint=-UP)
-    m.lathe([(1.1, -0.1), (0.85, 0.1), (0.55, 0.24), (0.3, 0.2)], dot(SAND), n=13, M=Matrix.Diagonal((1, 0.9, 1, 1)), hint=UP)
+    m.lathe([(1.1, -0.1), (0.85, 0.1), (0.55, 0.24), (0.3, 0.2)], sand(), n=13, M=Matrix.Diagonal((1, 0.9, 1, 1)), hint=UP)
 
 
 def urn_founders(m, rnd, opened):
@@ -809,7 +814,7 @@ def bones(m, rnd, opened, what):
         else:
             cloth(m, (0.28, -0.42, 0.0), 0.34, 0.26, dot('#8a7a5a'), -10)
     elif what == 'sand':  # his water skin is full
-        mound(m, 0.95, 0.12, dot(SAND), (0.25, 0.22, 0), wide=1.05)
+        mound(m, 0.95, 0.12, sand(), (0.25, 0.22, 0), wide=1.05)
         dead(m, rnd, 'prone', '#a8926a')
         skin = dot('#8a5a3a')
         if opened:
