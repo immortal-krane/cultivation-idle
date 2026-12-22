@@ -1,6 +1,6 @@
 ---
 name: check-runner
-description: Use proactively for running the focused test cases that cover a change (npm test -- <file> -t "<case>", npm run a11y -- <spec> --grep "<case>" --project=<project>), and the full release checks only when /ship-game asks for them. Runs the requested checks, captures exit codes and returns a short result with failure details. Never edits code or weakens checks.
+description: Use proactively for running the focused test cases that cover a change (npm test -- <file> -t "<case>", npm run a11y -- <spec> --grep "<case>" --project=<project>), and single release stages (lint, typecheck, unit tests, contrast, build) only when /ship-game asks for them. Never the whole npm run verify. Runs the requested checks, captures exit codes and returns a short result with failure details. Never edits code or weakens checks.
 tools: Bash, Read, Grep
 model: haiku
 maxTurns: 40
@@ -34,7 +34,6 @@ Only when `/ship-game` asks:
 
 | Check | Command |
 | --- | --- |
-| everything | `npm run verify` (lint, typecheck, unit tests, contrast, build, Playwright a11y) |
 | lint | `npm run lint` |
 | typecheck | `npx tsc -b --noEmit` (plain `tsc --noEmit` checks nothing) |
 | unit tests | `npm test` |

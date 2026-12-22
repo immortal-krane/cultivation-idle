@@ -25,18 +25,8 @@ Return what you found (cause, file:line, suggested fix) and stop.
    fixing it. Fix the cause, not the symptom.
 3. Make the smallest complete change. Follow existing patterns. Colours come from
    `src/data/palette.ts`, never raw hex. Never dim text with `opacity`.
-4. Reuse an existing test that covers the behaviour; if none does, add a focused one to the normal
-   suite (`src/**/*.test.ts`, `e2e/`) so it also runs at release.
-5. Test as the project `AGENTS.md` "Testing a change" says: only the cases that cover this fix.
-   Game logic: `npm test -- <test-file> -t "<case name>"`. UI behaviour:
-   `npm run a11y -- <spec-file> --grep "<case name>" --project=<affected-project>`. If the main agent
-   named test files, stay within them. One case that proves the fix is enough.
-   Confirm the cases ran: a filter that selects zero cases or skips them all is wrong, so correct it.
-   If a case fails, investigate and rerun the same selection. Timeouts under load are not failures:
-   rerun the same selection with `--maxWorkers=4` or `--workers=2`.
-   Never run unfiltered suites, project-wide lint or typecheck, production builds or `npm run verify`:
-   those run only when the owner invokes `/ship-game`.
-6. Run `graphify update .` after changing code.
+4. Test as the project `AGENTS.md` "Testing a change" says. One case that proves the fix is enough.
+5. If graphify is installed, run `graphify update .` after changing code.
 
 ## Never
 

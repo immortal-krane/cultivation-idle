@@ -13,7 +13,7 @@ wrong even if it works.
 
 | Command | Use |
 | --- | --- |
-| `npm run dev` | dev server on 5173 (`.Codex/launch.json` has `game` and `game-offline`) |
+| `npm run dev` | dev server on 5173 (`.claude/launch.json` has `game` and `game-offline`) |
 | `npm run verify` | lint, typecheck, unit tests, contrast, build, Playwright. Only inside `/ship-game` (see "Testing a change") |
 | `npm test -- <file> -t "<case>"` | Vitest, one file and case. Unfiltered only inside `/ship-game` |
 | `npm run a11y -- <spec> --grep "<case>" --project=<project>` | Playwright, one spec and case. Projects: `desktop`, `phone`, `desktop-walk`, `phone-walk` |
@@ -59,7 +59,8 @@ selection with fewer workers before believing it: add `--maxWorkers=4` (Vitest) 
 uses 4173-4175 and 4183, each worktree a block from its path), and only reuses a server it started
 itself (`scripts/e2e-serve.mjs`). "Port already used" means something else holds it: find and stop
 it, or run with `E2E_PORT_OFFSET=50`. A fresh worktree needs the ignored files copied from main
-first: `e2e/.shot-save.json`, `.env.a11y`, `src/assets/art/` and `src/assets/models/`.
+first: `e2e/.shot-save.json`, `.env.a11y`, `src/assets/art/` and `src/assets/models/`. Copy
+`.env.local` too before any build to ship: without it the game goes live with no sign-in.
 Rebuild the fixture save after unlocking a new page (`npx vitest run scripts/shot-save.test.ts --mode shots`),
 or the "new page" popup covers every browser test.
 
@@ -73,7 +74,20 @@ or the "new page" popup covers every browser test.
   banned patterns), `GATES.md` (every quality gate with its command), `SECURITY.md`.
 - Adding content usually needs no engine change: see "Adding content" in `README.md`.
 
+**The Steam game (Unity, on the main PC)** is where most work goes now.
+- `unity/AscendantDaoSteam/` is the project, `unity/README.md` explains it and
+  `docs/STEAM-UNITY-PLAN.md` is the plan. Kit models are built by code in `art/blender/steamkit/`.
+- Before working on it, read `unity/out/handover/world-overhaul/SESSION-HANDOVER.md`, then
+  `PRIORITIES.md` beside it.
+- Start the editor (6000.6.7f1 only) with `-projectPath <repo>\unity\AscendantDaoSteam -executeMethod
+  AscendantDao.EditorTools.ConnectClaude.Run`, or the Unity tools do not connect. Edit no script while
+  it is opening. One session uses the editor at a time.
+
 ## Rules
+
+**Project rules beat skills**
+- Where a skill asks for something these rules forbid or skip (a sign-off on every test boundary, a
+  scan after every change, an unasked commit or branch, a made or fetched picture), these rules win.
 
 **Anti-sabotage**
 - Preserve work already in the checkout, including uncommitted edits and untracked assets. Read the
@@ -109,7 +123,8 @@ or the "new page" popup covers every browser test.
 
 **Art**
 - 2D art (portraits, scenes, icons, covers) is made by the owner. Never generate or fetch images.
-- 3D models may be generated with the Meshy MCP (`.mcp.json`) when the owner asks. Each
+- Buildings and props are built in Blender by code (`art/blender/`). People and creatures may be
+  generated with Meshy (its plugin or MCP server, where the session has one) when the owner asks. Each
   generation spends the owner's credits, so say what will be made and roughly what it costs before
   starting. Don't use Meshy's image tools for 2D art.
 - Making or shipping a 3D model: use the `3d-models` skill (references, settings, size limit, where
@@ -118,19 +133,22 @@ or the "new page" popup covers every browser test.
 **Releasing**
 - The web build and the itch build are separate (itch: `base: './'`, no service worker, no accounts).
 - Uploading to itch is the owner's job. Build and test the zip, never run `npm run itch-push`.
-- Commit or push only when the owner asks. Commit titles are plain sentences that say what changed
+- Commit or push only when the owner asks. One standing yes (owner, 2026-12-19): in the Unity
+  overhaul, commit and push after each major finished piece, staging files by name. Deploying
+  still needs the owner. Commit titles are plain sentences that say what changed
   for the player (for example "Phones: itch scrolls, the drawer keeps its colour, walk clears the
   notch"), with a short body of what and why.
 
 **The story**
-- A story is being planned outside the repo (`../story/ascendant-dao-story-outline.md`). Do not
+- A story is being planned outside the repo (`../story/ascendant-dao-story-outline.md`,
+  not on the main PC). Do not
   add any of it to the game until the owner says it is ready.
 
 ## Subagents
 
-Routine work goes to the project agents in `.Codex/agents/` without being asked:
-- `check-runner` (haiku): running the focused test cases for a change ("Testing a change"), or the
-  full checks when `/ship-game` asks for them.
+Routine work goes to the project agents in `.codex/agents/` without being asked:
+- `check-runner` (haiku): running the focused test cases for a change ("Testing a change"), or one
+  stage of the full checks when `/ship-game` asks. Never the whole `npm run verify`: it runs out of turns.
 - `itch-packager` (haiku): building and testing the itch zip. It never uploads.
 - `small-fix` (sonnet): a clearly scoped bug. It hands back anything unclear, security, save-shape
   or balance work.
@@ -149,7 +167,7 @@ players in a friendly, direct voice.
 This folder is also an Obsidian vault. Its notes carry the project's state between sessions, so a
 new session does not rebuild it by reading files.
 
-Two PCs share the notes and Codex's memory through the private repo `ascendant-dao-notes`, cloned
+Two PCs share the notes through the private repo `ascendant-dao-notes`, cloned
 beside this one: the laptop (deploys and releases) and the main PC (builds the Unity game). Run
 `node ../ascendant-dao-notes/sync.mjs` before reading `Home.md` at the start of a session, and again
 after updating the notes at the end. If it stops on a conflict, settle it in that repo before going on.
@@ -158,21 +176,25 @@ after updating the notes at the end. If it stops on a conflict, settle it in tha
   note or document only when the task needs it.
 - Finding a plan, report or past decision: `obsidian search query="<words>" limit=5` (add
   `path=docs` to stay in one folder), then read only the file it names. If Obsidian is closed, grep
-  `docs/` instead. Game code still goes through graphify.
+  `docs/` instead. Game code goes through graphify where it is installed.
 - End of a task: update `Home.md`, add to `Sessions/<date>.md`, and put each decision in
   `Decisions.md` as one line. Keep `Home.md` under about 40 lines.
-- Memory (`MEMORY.md`) holds only standing rules and open items. When an item ships or is answered,
-  move its line to `Reference/Memory archive.md`.
+- Memory: Claude's memories are kept online, where Codex cannot see them. The local `MEMORY.md` is
+  an old copy from 2026-12-17: do not rely on it or add to it.
+- Mistakes: read `Reference/Mistakes.md` at the start of a session. The moment a mistake is found
+  (yours, a sub agent's, or one the owner points out), add one line there: what went wrong and what
+  to do instead. Put the file's path in every sub agent and session brief. A mistake made twice gets
+  a stronger rule, here and in `CLAUDE.md` if every session needs it.
 - Never stage or commit the notes (`Home.md`, `Decisions.md`, `Projects/`, `Sessions/`,
   `Reference/`, `Templates/`).
 
 ## graphify
 
-This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+Where graphify is installed (`graphify` on the path), this project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships. Where it is not, skip this section and search normally.
 
 Rules:
 - When graphify-out/graph.json exists, run `graphify query "<question>"` before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. Read raw files only for lines the graph or an earlier read already located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
 - If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
-- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
+- graphify-out/ is ignored by git: each PC builds its own.

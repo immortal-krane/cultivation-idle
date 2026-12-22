@@ -32,12 +32,12 @@ skip the commit step before continuing to push and deploy.
 
 ## 2. Verify
 
-Delegate to the `check-runner` agent. Give it the working directory
-(`C:\Users\keife\Project\cultivation-idle`) and the exact command `npm run verify`, with
-the timeout-rerun rules below. Wait for it to finish and report every stage passing before
-continuing. Don't rerun a check it reported passing unless relevant files changed since.
+Run `npm run verify` yourself, as one background command from
+`C:\Users\keife\Project\cultivation-idle`. Don't give the whole run to the `check-runner` agent: it
+runs out of turns before the end. Every stage must pass before continuing. Don't rerun a check that
+passed unless relevant files changed since.
 
-If launched in the background, wait for completion and confirm its exit code
+Wait for completion and confirm its exit code
 before committing, pushing, deploying, or starting the itch build. Starting
 the command is not evidence that verification passed.
 
