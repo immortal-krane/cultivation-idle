@@ -7,7 +7,7 @@ Plan: `prep/plans/southernWilds.json` (today's plan, edited). Views: `prep/views
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project**. Do not apply them again.
 
 ## Run it, in this order
-**First, once for the whole group:** add the two lines from `prep/SCHEDULE.md` ("First") to `batch/harness/ready.py`, or every dry run stops with "not whole in the kit".
+**The dry run's own fix is in:** `batch/harness/ready.py` already has the two lines from `prep/SCHEDULE.md` ("First"). Do not add them again.
 
 From the repo root:
 ```bash
@@ -130,5 +130,5 @@ Nothing here blocks the build. The game's own hint for the Watcher's Platform sa
 `wildsBones`, `wildsChest`, `wildsHollow` each have their own model, whole and searched. Put in once for all lands before this one is built, as `finds.md` says; without it the old five pieces stay and nothing breaks.
 
 ## Unproven
-- `seat-face.patch`: it goes on, but is not compiled or run yet. It lets a seat in a plan say what it looks at. The plan is safe without it: the key is then not read.
+- `seat-face.patch`: it goes on and compiles with the other three (2026-12-22), but the seat has not been run with it yet. It lets a seat in a plan say what it looks at. The plan is safe without it: the key is then not read.
 - That the book is seen on the deck of the Watcher's Platform.

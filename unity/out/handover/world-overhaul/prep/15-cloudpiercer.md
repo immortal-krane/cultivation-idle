@@ -7,7 +7,7 @@ Plan: `prep/plans/cloudpiercer.json` (today's plan, edited). Views: `prep/views/
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project**. Do not apply them again.
 
 ## Run it, in this order
-**First, once for the whole group:** add the two lines from `prep/SCHEDULE.md` ("First") to `batch/harness/ready.py`, or every dry run stops with "not whole in the kit".
+**The dry run's own fix is in:** `batch/harness/ready.py` already has the two lines from `prep/SCHEDULE.md` ("First"). Do not add them again.
 
 From the repo root:
 ```bash
