@@ -3,11 +3,19 @@
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
 ## Lands 6 to 8 (2026-12-22, session 22, runs g6a and g6b, third build after them)
-Mended in the third build, NOT yet seen in the packaged game (`unity/out/overhaul/g6/NEXT-PACK.md`):
-- Frostpeak's reed roofs without snow; a pine before the gates to Cloudpiercer and Kunlun's cliff border; a palm before the Buried Court's door and Mirage's jungle border; the Blank Stele hidden from its path; saw-tooth water at the rice terraces from the air; two keepers at an open shop (`shop-keepers`); a neighbour's crags (`stray-crags`).
+Closed, seen by me in the lands 9 to 12 pack (15:52):
+- Snow on Frostpeak's reed roofs; the Cloudpiercer gate, the Buried Court's door and the Blank Stele stand open to view; the mossy crag over the sect's side hall is gone (`stray-crags`).
+- A burst without qi: PASS, 4 of 4 in the faults check.
+- Hidden finds seen and right, as they lie before a search: `frostHollow`, `frostCairn`, all three of Kunlun, `sandBones`, `sandChest`.
+Better, not finished: a pine still hides one post of Kunlun's cliff gate; trees stand beside the Mirage border columns.
+Did not work:
+- **Rice terraces:** the water still ends in saw teeth from the air, the same as before at Hornfold and Ninewells. The sharper ground (`FoothillsBuilder.cs`) is not the cure.
+- **The Blank Stele's path has no marker stone.** One was set in Frostpeak, but the nearest to that path is 600 m off: no room was found there (`FoothillsPlaces.cs`). The stones of Kunlun (3) and Mirage (5) were not looked at.
 Not proven:
-- **A burst without qi.** 1 FAIL again, nothing was tried: a newborn's qi comes back faster than bursts can spend it. The check now holds the engine's time (`EngineHost.still`).
-- **The hidden finds of these lands**: my cameras stood too near. Only the two cairns and the hollow by the Thunder-Split Pine were seen, and look right. The others are found by the game, but not looked at.
+- **`sandUrn` stands inside the Queen's Watcher.** It can be searched from outside and the story can be finished, but nobody sees an urn. `prep/faults/finds-at-edge.patch` is drafted by lands 13 to 16, not compiled or tried; Mirage gets it only when it is rebuilt.
+- `frostUrn` lies in a dense wood and was not seen. Its check sets the player down there; nobody has walked to it. Its text says snow, and the ground there is bare.
+- `shop-keepers`: the folk check passes (89), but no picture shows an open shop with its customers.
+- The searched look of the hidden finds.
 Still open, all three:
 - Road banks: Seafoot's road and `b-sea` in Kunlun lie in a trench, Saltferry's street in a shallow one.
 - Walks home with no way round something: one person in Frostpeak (4079 E, 2856 N), two in Kunlun (7089 E, 887 N; 7035 E, 836 N), two in Mirage (6632 E, -3820 N; 6496 E, -3909 N).
@@ -26,11 +34,11 @@ Closed this session:
 - Blackwind: Reedmoor's lanes and yards are earth, not lawn. Seen by me.
 - Red Dust: a keeper behind the counter in Kilnrow, Cinnabar Cut and Saltgate; the porter clear of his barrels. Seen by me, and the check.
 - Walks touching a thing: 0 in all four (Azure had 7, Red Dust 1).
+- A burst without qi does not swing: PASS on the lands 9 to 12 pack, after the check was mended in `3c3a390d`.
 Still open:
 - Azure: one old woman at -362 E, 1127 N (by the Spring Cave) has no way home; she leaves out of sight.
 - Cloudrest: person 485 (a farmer, -194.8 E, -55.8 N) walks into a house's stone foot; person 416 sits 0.31 m off the ground. 5 of the 28 lanterns to the sect found no room.
 - Reed Landing (Willowmere): one person walks into a house, as before.
-- **A burst without qi is not proven in the game.** The rule has a unit test; my check could not empty the qi in time and tried nothing. The change to the check in `67836a68` was not enough: it tried nothing again on the lands 6 to 8 pack. It is mended in `3c3a390d` (not run yet) and runs on the lands 9 to 12 pack.
 - The Hermit's Empty Cave set the player down 4.5 m from its mouth once in three cave runs (first pack). Cause not found.
 - The game crashed once in the first pack, 5 seconds after its start (0xc0000005 in `UnityPlayer.dll`). The same walk passed when run again, and nothing crashed on the final pack. Cause not found.
 - Nobody has played it by hand or heard it: the growl before a blow is not proven, only its ring is seen.

@@ -2,6 +2,12 @@
 
 Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
 
+## 2026-12-22, the third build of lands 6 to 8 in the lands 9 to 12 pack (15:52), run by that session, judged by session 22 (Claude Opus 5.6)
+- Kept places: 0 wrong of 75, 64, 66. Faults check 4 PASS, the burst without qi among them. Folk 89 PASS, 0 FAIL. 0 errors in the logs of these runs.
+- Pictures **seen by me** at full size: all 43 (18 of what changed, 18 of the hidden finds, 4 of Azure, 3 of the sect). What they show is at the top of `KNOWN-ISSUES.md`. No sub-agent has looked at them.
+- Two mends did nothing or missed: the rice terraces (compared side by side with the second build) and the stele's marker stone (looked up in the built scenes).
+- Not run again on this pack: the stories and the walks of lands 6 to 8. They passed on the second build, and no kept place moved since.
+
 ## 2026-12-22 twenty-second session, lands 6 to 8, runs g6a and g6b, two packs, then a third build (Claude Opus 5.6)
 Commit `3c3a390d`, pushed, not deployed; save version 170, shape unchanged by this work. **Game numbers are from the second build and pack. Unity numbers are from the third build, which is in no pack yet.** Order: Frostpeak, Kunlun, Mirage.
 - Third build, Unity: built in 9.7, 6.6, 6.6 min, joined 4.0, checks 11. Borders 386 edges, 0 over 2 cm, worst 1.0 cm. Roads 162, 106, 112 and lone places 168, 132, 140 walked, 0 cut short. Walks 562, 499, 729, 0 touch a thing. In every town and village 0 walk into something, 0 without a way home, 0 more than 30 cm off the ground (worst 0.21 m).

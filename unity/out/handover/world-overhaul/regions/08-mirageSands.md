@@ -1,7 +1,7 @@
 # 08 Mirage Sands (`mirageSands`)
 
 ## State after session 22 (2026-12-22, runs g6a and g6b, third build after them)
-Built three times. The second build was checked in the packaged game and every picture looked at. **The third build has passed the Unity checks only; nobody has seen it in the packaged game yet** (list: `unity/out/overhaul/g6/NEXT-PACK.md`). Everything under this section is older (2026-12-19) and is kept for reference.
+Built three times. The third build is in the lands 9 to 12 pack: kept places right, changed places looked at. Everything under this section is older (2026-12-19) and is kept for reference.
 - Ninewells Oasis (289 people), Palm Gate 46, Potters' Shade 43, Glasswind 34, Saltferry 34, Green Edge 42: mud brick with domes and awnings (`homesMirage`, 41 models). In the first pack Ninewells was still mostly tiled town houses; `"keep": "market"` was the cause and is gone.
 - The dunes are open sand with trees in clumps (`"clumps": 0.62`, a new word in a patch: trees between the clumps are taken last, so no kept place moves).
 - Landmarks redrawn: Queen's Watcher (lying), King's Dial, half-buried gate, Nine Wells, buried court and caravan, noon tomb, rock window, sun pagoda.
@@ -9,7 +9,7 @@ Built three times. The second build was checked in the packaged game and every p
 - Three hidden finds of its own: sandUrn, sandBones, sandChest.
 - Kept places 66, none moved between the two builds.
 - Left: sand columns stand at nine places; the caravan's sand mounds are flat facets; the flat shore by sandChest is a one-metre staircase (`FoothillsGround.cs`, SeaWater, every coast); two people's walks home find no way round something (6632 E, -3820 N; 6496 E, -3909 N). The Queen's Watcher standing up: later (`OWNER-DECISIONS.md`, 17).
-- Third build (Unity checks only): trees out from before the Buried Court's door and the five border ruins (plan word `seen`), sharper ground at the rice terraces, 5 path stones.
+- The Buried Court's door is open to view. Left as well: `sandUrn` stands inside the Watcher and cannot be seen; trees beside the border columns; saw teeth in the rice water by Ninewells.
 
 ## Work order (2026-12-19)
 Kinds: B = builder (needs the land rebuilt unless said), R = run-time (a pack, no land rebuild). "Recheck" = from older pictures or reports before the 2026-12-18 pack, or not seen today.

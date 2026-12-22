@@ -1,6 +1,6 @@
 # When the owner says they are not playing
 
-> **2026-12-22, 13:40:** lands 6 to 8 are built, committed and pushed (`3c3a390d`). `unity/Builds/World` is a good pack of 11:22 (save 170) with their second build. Their third build goes into the lands 9 to 12 pack: run `unity/out/overhaul/g6/NEXT-PACK.md` on it. `finds`, `shop-keepers` and `stray-crags` are in: do not apply them again. Unity is with lands 9 to 12.
+> **2026-12-22, 17:00:** lands 6 to 8 are finished (`3c3a390d`); their third build was judged in the lands 9 to 12 pack. `finds`, `shop-keepers` and `stray-crags` are in: do not apply them again.
 
 > **2026-12-22, 07:30:** lands 1 to 4 are finished (`67836a68`); `unity/Builds/World` was a good pack at 05:53. Item 3c is done. The clean-up's three patches and `faults/` 1 to 4 and 6 to 10 are in: do not apply them again. Lands 6 to 8 are being built by their own session.
 >

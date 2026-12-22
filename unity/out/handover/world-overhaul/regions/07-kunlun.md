@@ -1,14 +1,14 @@
 # 07 Kunlun Highlands (`kunlun`)
 
 ## State after session 22 (2026-12-22, runs g6a and g6b, third build after them)
-Built three times. The second build was checked in the packaged game and every picture looked at. **The third build has passed the Unity checks only; nobody has seen it in the packaged game yet** (list: `unity/out/overhaul/g6/NEXT-PACK.md`). Everything under this section is older (2026-12-19) and is kept for reference.
+Built three times. The third build is in the lands 9 to 12 pack: kept places right, changed places looked at. Everything under this section is older (2026-12-19) and is kept for reference.
 - Ramstone Camp (172 people), Hornfold 54, Underfall 53, Seafoot 34: flat stone houses with red parapets and horns over the doors (`homesKunlun`, 41 models); footings on slopes are laid stone, not blank slabs.
 - The fallen sect reads as one ruin: gate with its name face down, halls, sword court, quarry with a crane and a bare floor, First Step, Westwind Bell.
 - Borders dressed on every road, five carters' halts.
 - Three hidden finds of its own: kunlunHollow, kunlunBones, kunlunCairn.
 - Kept places 64, none moved between the two builds. Against 18 December four more moved than the sheet names: `seatFalls` 10 m, `spot_kunlun_0` 261 m, `_3` 1,619 m, `_19` 2,021 m; the old plan moves them too.
 - Left: Seafoot's road lies in a trench (the road falls 17%, the houses stand level; making the village smaller or lower moved ores and hunts); the Vows and the Lesson are the same hall twice; Ramstone and Hornfold look much alike; two people's walks home find no way round something (7089 E, 887 N; 7035 E, 836 N).
-- Third build (Unity checks only): 17 trees out from before gates and landmarks, sharper ground at Hornfold's rice terraces, 3 path stones. `b-sea`: the road lies between folded banks, not mended.
+- Left as well: a pine before one post of the cliff gate; saw teeth in Hornfold's rice water from the air; the road at `b-sea` lies between folded banks.
 
 ## Work order (2026-12-19)
 Kinds: B = builder (needs the land rebuilt unless said), R = run-time (a pack, no land rebuild). "Recheck" = from older pictures or reports before the 2026-12-18 pack, or not seen today.

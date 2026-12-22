@@ -1,14 +1,14 @@
 # 06 Frostpeak Range (`frostpeak`)
 
 ## State after session 22 (2026-12-22, runs g6a and g6b, third build after them)
-Built three times. The second build was checked in the packaged game and every picture looked at. **The third build has passed the Unity checks only; nobody has seen it in the packaged game yet** (list: `unity/out/overhaul/g6/NEXT-PACK.md`). Everything under this section is older (2026-12-19) and is kept for reference.
-- Frostmarch Hold (163 people), Pinewatch 58, Coldforge 49, Warmwater 42, Snowmelt 57: dark log houses of its own (`homesFrost`, 41 models), reed roofs meant to lie under whole snow (bare in the second build), tiles in pads of snow, both by height, so Snowmelt's roofs are bare.
+Built three times. The third build is in the lands 9 to 12 pack: kept places right, changed places looked at. Everything under this section is older (2026-12-19) and is kept for reference.
+- Frostmarch Hold (163 people), Pinewatch 58, Coldforge 49, Warmwater 42, Snowmelt 57: dark log houses of its own (`homesFrost`, 41 models), reed roofs under whole snow, tiles in pads of snow, both by height, so Snowmelt's roofs are bare.
 - You arrive on the lake road, by a stone walk of square corners over the ice (12 bends, 88 m). The bell keepers' hall stands above the town with a path of its own.
-- Borders dressed on every road, the ground fading over; a pine stood before the Cloudpiercer gate in the second build.
+- Borders dressed on every road, the ground fading over; the Cloudpiercer gate stands clear.
 - Three hidden finds of its own: frostHollow, frostCairn, frostUrn.
 - Kept places 75, none moved between the two builds. Striking the Bell is NOT built (owner's question).
 - Left: a hide rack by Warmwater's spring (meant); ferns and green bushes in the snow; summer clothes; one person's walk home finds no way round something at 4079 E, 2856 N.
-- Third build (Unity checks only): the houses' own snowy material is really on them now (read in the built files), 34 trees out from before gates and landmarks, a marker stone where the Blank Stele's path leaves the road. Look at them on the next pack.
+- Left as well: no marker stone at the Blank Stele's path; `frostUrn` in its wood not seen, and not walked to.
 
 ## Work order (2026-12-19)
 Kinds: B = builder (needs the land rebuilt unless said), R = run-time (a pack, no land rebuild). "Recheck" = from older pictures or reports before the 2026-12-18 pack, or not seen today.
