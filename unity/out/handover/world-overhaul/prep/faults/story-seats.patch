@@ -1,0 +1,48 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/soulValley.json b/unity/AscendantDaoSteam/Assets/World/Regions/soulValley.json
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/soulValley.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/soulValley.json
+@@ -98,7 +98,7 @@
+   "plots": [{ "name": "the plot by Plumbank", "at": [-2560, 700] }, { "name": "the plot under the needles", "at": [-2900, 1500] }, { "name": "the plot on the quiet side", "at": [-900, 2000] }],
+   "seats": [
+     { "id": "seatGorge", "name": "the seat over the gorge", "at": [-2080, 2350], "within": 360, "on": "hill" },
+-    { "id": "seatCircle", "name": "the seat that faces the Circle", "at": [-2800, 2380], "within": 300, "on": "hill" },
++    { "id": "seatCircle", "name": "the seat that faces the Circle", "at": [-2807, 2213], "within": 8, "on": "hill", "face": [-2788, 2185] },
+     { "id": "seatPlum", "name": "the seat among the plum trees", "at": [-2450, 600], "within": 420, "on": "wood" },
+     { "id": "seatSouthBank", "name": "the seat on the violet bank", "at": [-2180, 760], "within": 420, "on": "shore" },
+     { "id": "seatNeedles", "name": "the seat under the needles", "at": [-1421, 2357], "within": 12, "on": "field" }
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json b/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
+@@ -224,7 +224,7 @@
+   ],
+   "finds": { "jungleBones": { "at": [6960, -4276], "within": 60, "why": "'past the pens the paths give out': the story sends one on from the seat above the pens" } },
+   "seats": [
+-    {"id": "seatMother", "name": "the seat facing the Mother Tree", "at": [4471, -5623], "within": 12, "on": "wood"},
++    {"id": "seatMother", "name": "the seat facing the Mother Tree", "at": [4471, -5623], "within": 12, "on": "wood", "face": [4400, -5655], "view": 45},
+     {"id": "seatGorge", "name": "the seat over the gorge", "at": [5330, -5220], "within": 240, "on": "hill"},
+     {"id": "seatWisteria", "name": "the seat under the wisteria", "at": [4560, -5250], "within": 260, "on": "wood"},
+     {"id": "seatSea", "name": "the seat where the jungle stops", "at": [4480, -6440], "within": 260, "on": "hill"},
+diff --git a/unity/out/handover/world-overhaul/prep/plans/soulValley.json b/unity/out/handover/world-overhaul/prep/plans/soulValley.json
+--- a/unity/out/handover/world-overhaul/prep/plans/soulValley.json
++++ b/unity/out/handover/world-overhaul/prep/plans/soulValley.json
+@@ -98,7 +98,7 @@
+   "plots": [{ "name": "the plot by Plumbank", "at": [-2560, 700] }, { "name": "the plot under the needles", "at": [-2900, 1500] }, { "name": "the plot on the quiet side", "at": [-900, 2000] }],
+   "seats": [
+     { "id": "seatGorge", "name": "the seat over the gorge", "at": [-2080, 2350], "within": 360, "on": "hill" },
+-    { "id": "seatCircle", "name": "the seat that faces the Circle", "at": [-2800, 2380], "within": 300, "on": "hill" },
++    { "id": "seatCircle", "name": "the seat that faces the Circle", "at": [-2807, 2213], "within": 8, "on": "hill", "face": [-2788, 2185] },
+     { "id": "seatPlum", "name": "the seat among the plum trees", "at": [-2450, 600], "within": 420, "on": "wood" },
+     { "id": "seatSouthBank", "name": "the seat on the violet bank", "at": [-2180, 760], "within": 420, "on": "shore" },
+     { "id": "seatNeedles", "name": "the seat under the needles", "at": [-1421, 2357], "within": 12, "on": "field" }
+diff --git a/unity/out/handover/world-overhaul/prep/plans/venomJungle.json b/unity/out/handover/world-overhaul/prep/plans/venomJungle.json
+--- a/unity/out/handover/world-overhaul/prep/plans/venomJungle.json
++++ b/unity/out/handover/world-overhaul/prep/plans/venomJungle.json
+@@ -224,7 +224,7 @@
+   ],
+   "finds": { "jungleBones": { "at": [6960, -4276], "within": 60, "why": "'past the pens the paths give out': the story sends one on from the seat above the pens" } },
+   "seats": [
+-    {"id": "seatMother", "name": "the seat facing the Mother Tree", "at": [4471, -5623], "within": 12, "on": "wood"},
++    {"id": "seatMother", "name": "the seat facing the Mother Tree", "at": [4471, -5623], "within": 12, "on": "wood", "face": [4400, -5655], "view": 45},
+     {"id": "seatGorge", "name": "the seat over the gorge", "at": [5330, -5220], "within": 240, "on": "hill"},
+     {"id": "seatWisteria", "name": "the seat under the wisteria", "at": [4560, -5250], "within": 260, "on": "wood"},
+     {"id": "seatSea", "name": "the seat where the jungle stops", "at": [4480, -6440], "within": 260, "on": "hill"},

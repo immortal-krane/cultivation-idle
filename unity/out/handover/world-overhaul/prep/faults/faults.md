@@ -14,7 +14,7 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 **Memory for such a C# compile, measured:** 0.54 GB at most for one compiler, about 10 to 20 seconds for Core, Game and Editor together. 3.5 GB free is ample; the 5 GB margin is for Blender.
 **In the project, built and run in the game (2026-12-22, `67836a68`): 1 to 4 and 6 to 10.** They no longer apply, which is right. All passed but one point of 3: a burst without qi was not tried by its check, which was mended in `3c3a390d` and passed on the lands 9 to 12 pack.
 **In the project (2026-12-22, `3c3a390d`): `shop-keepers` and `stray-crags`**, put in by `lands-6-8`. They no longer apply, which is right. Reported from its build of Frostpeak, Kunlun and Mirage with `shop-keepers`: no kept place moved, 0 people walk into something, 0 without a way home. The other lands need their own rebuild for it. `stray-crags` is seen in the lands 9 to 12 pack: the rock over the side hall is gone. `shop-keepers`: the folk check passes there, but no picture shows it.
-**Not checked:** 5, 13 to 22 and 25 to 30: nothing of them has been run or seen in the game (compiling is another matter: see above).
+**Not checked:** 5, 13 to 22, 25 to 30 and 40 to 41: nothing of them has been run or seen in the game (compiling is another matter: see above).
 **`walks-by-goods` and `arch-trees`, reported by `lands-6-8` after its first build of lands 6 to 8 (2026-12-22):** `walks-by-goods` works: nobody walks into a thing. Walks with no way round went from 4 to 2 in Frostpeak, 2 to 4 in Kunlun and 0 to 2 in Mirage; a second build may change that. `arch-trees` is not enough alone: pines still stood before two gates. `lands-6-8` has added its own clearing (`ShowFaces`), not yet seen in the game.
 **3, a burst without qi:** proven. PASS on the lands 9 to 12 pack (2026-12-22), after the check was mended in `3c3a390d`.
 
@@ -48,6 +48,10 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 | `plum-blossom.patch` | Plum blossom is big cut flakes | tree build, model sync, rebuild of each land with plums, pack |
 | `jungle-gate.patch` | The jungle's border has red town gates | `--set wildwood` build |
 | `jungle-gate-plan.patch` | The same: puts the new gate on the four border roads | after `jungle-gate`, never without it; Venom rebuild, pack |
+| `cave-lines.patch` | Fine lines over the cave walls | pack (shader) |
+| `story-spots.patch` | Mo Gang in a wall; "the water is down" said in the water; the beast at "no beast" | pack |
+| `story-spots-check.patch` | The story check wades to the Drowned Gate | after `stories-check-reach`, pack |
+| `story-seats.patch` | Two story seats face away from what they name | after `seat-view`; Soul Valley and Venom rebuild, then pack |
 
 ## 1. Landing on a pier: `land-on-piers.patch`
 - **Player sees:** coming down over a pier or a low beach, they stop about 1.4 m over the water and never land.
@@ -391,6 +395,30 @@ Both go on after `stand-on-planks` and `lampwick-lane`.
 - **On foot one could not reach the shrine:** the causeway ends 15 m before its steps, over water 2.3 m deep. A short causeway now comes down to the first step.
 - **Checked:** both apply with the other 17 waiting patches. **Not compiled, not dry-run, not built, not seen.**
 - **Proof:** dry run, no other kept place moved; `sites` 0 wrong for the Fens; walk to the shrine and the pool; a picture of the reliquary on its floor.
+
+## 40. Fine stepped lines over the cave walls: `cave-lines.patch`
+- **Cause, worked out by numbers, not seen:** the damp streaks. `Cave.shader` slides them along the wall by the way the wall faces, times the distance from the world's middle. So the least turn of the wall moves the streaks by metres. In one metre of wall that turns 25 degrees: 40 wet and dry edges at 1,100 m out, 757 at 9,500 m. With the draft: 0.
+- **The reviewer's guess was half right.** The large coordinates are the trouble, the 4.5 cm step is not: its rounding error is 0.0003 (1,100 m) to 0.004 (9,500 m) on a slope held to 1.6. A few single points at 9,500 m do jump (worst 1.4); left alone.
+- **Mend:** the streaks go by the place only. Share of wall that is wet stays the same (0.263, now 0.256).
+- **Needs:** a pack. **Only Unity can compile it.** Proof: `under-mine-3-ore` again, and one cave far out.
+- **Same sum, no fault seen yet:** icefalls (`Ice.shader:58`) and lava falls (`Lava.shader:66`). Look at a picture of each before drafting.
+
+## 41. Where a story's words and the view disagree: `story-spots.patch`, `story-spots-check.patch`, `story-seats.patch`
+All four are faults of the game. In the third the check made it look worse. No words are changed; the three lines are only in the Unity game, not in `src/` or `shared/`.
+
+| Story | Cause (read and measured) | Mend |
+| --- | --- | --- |
+| "Twelve stones" | The seat is 34 m from the Circle and faces 175 degrees away from it | `story-seats`: the seat stays and faces the Circle |
+| "No beast" | The seat faces 85 degrees away from the Mother Tree, into the wood; and nothing sends the beast off | `story-seats`: faces the tree, trees kept out of the view. `story-spots`: while one sits there the beast lies back 14 m behind |
+| "The water is down" | There is no tide. It was asked within 32 m, in the water too; the check also walks up to the gate | `story-spots`: asked only on dry ground, within 40 m (the nearest is 28 m off). `story-spots-check`: the check stands there |
+| Mo Gang | Their spot, written by hand, is inside a house of Frostpeak built since | `story-spots`: 6 m west, onto the lane, over 2 m from any house |
+
+- **Order:** `seat-view` before `story-seats` (without it the word `view` does nothing); `stories-check-reach` before `story-spots-check`, which does not apply without it.
+- **Needs:** `story-spots` and its check, a pack. `story-seats`, a rebuild of Soul Valley and Venom Jungle, then a pack.
+- **If Frostpeak is rebuilt,** see that no house lands on Mo Gang's new spot (4077.8 E, 2922.0 N).
+- **Checked:** these and `cave-lines` apply with the 18 patches of the run list, in its order, on a throwaway index; both plans are valid. **Not compiled, not dry-run, not built, not seen.**
+- **Proof:** a dry run with both seats where they are now; the four pictures again; the beast behind the player at the Mother Tree and back at their side on rising.
+- **Same kind of fault, not drafted:** other seats named for a thing also face away from it: `seatShrine` (Fens, 126 degrees off the Sunken Shrine), `seatRibs` (Coast, 120 off the jaw; `coast-plan` may cover it).
 
 **The order to put everything in, with times:** `../RUN-LIST-FINAL-ROUND.md`.
 

@@ -1,0 +1,102 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
+@@ -47,7 +47,7 @@
+             { "fangYuqing", new Stand("azureFoothills", -906.0f, 240.0f, -1202.0f, 0) },
+             { "kongJue", new Stand("frostpeak", -4144.7f, 171.99f, -2933.5f, 25) },
+             { "jingYuan", new Stand("frostpeak", -4161.3f, 171.99f, -2935.3f, 25) },
+-            { "moGang", new Stand("frostpeak", -4083.3f, 143.23f, -2919.6f, 0) },
++            { "moGang", new Stand("frostpeak", -4077.8f, 143.03f, -2922.0f, 0) },
+             { "yeWushuang", new Stand("blackwindMarsh", 2495.9f, 2.65f, 3297.8f, 0) },
+             { "hongLingxi", new Stand("blackwindMarsh", 2509.5f, 2.65f, 3297.2f, 0) },
+             { "zhaoYin", new Stand("blackwindMarsh", 2490.5f, 2.65f, 3297.2f, 0) },
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
+@@ -225,7 +225,7 @@
+             {
+                 new Beat { name = "du", spoke = "cast|duZhanhun", needs = "cast|duZhanhun", unless = "hidden|hpDrownedGate", who = "Du Zhanhun", line = "There is a gate in the surf south of the black sand. No city. Go before dawn, when the water is lowest, and read what it still says." },
+                 new Beat { name = "found", found = "hpDrownedGate", line = "A city gate standing in the surf, and no city behind it." },
+-                new Beat { name = "low", site = "hpDrownedGate", within = 32f, from = 4f, until = 5.5f, verb = "look", ask = "Look at the lintel", needs = "hidden|hpDrownedGate", line = "The water is down. Barnacles on the lintel, grown in the shape of the old characters. You can nearly read them.", note = End },
++                new Beat { name = "low", site = "hpDrownedGate", within = 40f, dry = true, from = 4f, until = 5.5f, verb = "look", ask = "Look at the lintel", needs = "hidden|hpDrownedGate", line = "The water is down. Barnacles on the lintel, grown in the shape of the old characters. You can nearly read them.", note = End },
+             } },
+ 
+             // ================================================================ Valley of Wailing Souls
+@@ -267,7 +267,7 @@
+             new Story { id = "barefoot", land = "venomJungle", title = "Barefoot to the Mother Tree", beats = new[]
+             {
+                 new Beat { name = "ba", spoke = "elder|baTieshan", unless = "secret|jungleHollow", who = "Ba Tieshan", line = "Leave the beast at the edge of the clearing. The Mother Tree gives to those who walk up to her." },
+-                new Beat { name = "seat", seat = "the seat facing the Mother Tree", sat = 12f, unless = "secret|jungleHollow", line = "No beast, no saddle. The roots in front of you are warm, and one of them is hollow." },
++                new Beat { name = "seat", seat = "the seat facing the Mother Tree", sat = 12f, alone = true, unless = "secret|jungleHollow", line = "No beast, no saddle. The roots in front of you are warm, and one of them is hollow." },
+                 new Beat { name = "end", found = "jungleHollow", line = "She gives to those who come on foot.", note = End },
+             } },
+             new Story { id = "grandchildren", land = "venomJungle", title = "The Grandmother's Grandchildren", beats = new[]
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
+@@ -45,6 +45,8 @@
+             public string verb = "", ask = "";
+             /// <summary>Presses of the use key at this secret that are answered with `line` before the search goes through.</summary>
+             public int hold;
++            /// <summary>`dry`: only with their feet out of the water. `alone`: the beast at their side goes off behind them while they sit there.</summary>
++            public bool dry, alone;
+             /// <summary>Whose words (a name over the line), and the line. `note`: the small word over the story's name across the screen.</summary>
+             public string who = "", line = "", note = "";
+             internal string key, story, land;
+@@ -85,7 +87,7 @@
+             }
+         }
+ 
+-        void OnDestroy() { LetSights(); if (Here == this) Here = null; }
++        void OnDestroy() { Companion.Waits = false; LetSights(); if (Here == this) Here = null; }
+ 
+         static float Reading(string s) { return Mathf.Clamp(2.5f + s.Length * 0.055f, 4f, 18f); } // as Folk.Reading
+         static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
+@@ -143,6 +145,7 @@
+             var you = rig.walker.transform.position; var sites = Sites.Here;
+             var acts = Acts.Here; var sitting = acts != null && acts.At != null && acts.At.kind == "seat" ? acts.At.name ?? "" : "";
+             if (sitting != seatAt) { seatAt = sitting; seatSince = Time.unscaledTime; }
++            Companion.Waits = sitting.Length > 0 && here.Exists(b => b.alone && string.Equals(sitting, b.seat, StringComparison.OrdinalIgnoreCase) && (shown.Contains(b.key) || !Done(b.unless)));
+             Beat ask = null; if (folk.Near_.Length > 0) lastNear = folk.Near_; else if (!folk.PageOpen && folk.Spoke.Length == 0) lastNear = ""; // Folk forgets who is beside while their page is open
+             foreach (var b in here)
+             {
+@@ -151,6 +154,7 @@
+                 if (b.after.Length > 0 && !shown.Contains(b.story + "/" + b.after)) continue;
+                 if (b.from >= 0f && !DayClock.Within(hour, b.from, b.until)) continue;
+                 if (!Sky(b.sky)) continue;
++                if (b.dry && Waters.Over(you, out _) - you.y > 0.1f) continue;
+                 if (b.seat.Length > 0 && (!string.Equals(seatAt, b.seat, StringComparison.OrdinalIgnoreCase) || Time.unscaledTime - seatSince < (Loud ? 1f : b.sat))) continue;
+                 bool anywhere = b.seat.Length > 0 || b.spoke.Length > 0 && b.site.Length == 0 && b.cast.Length == 0 && !b.point; // a seat is found by Acts, a talk by Folk: wherever they are
+                 Vector3 at; if (!anywhere && (!Where(b, sites, out at) || Flat(at, you) > b.within)) continue;
+@@ -208,7 +212,7 @@
+ 
+         static System.Collections.IEnumerator Note(SaveKeeper keeper, string over, string title, float wait) { yield return new WaitForSecondsRealtime(wait); keeper.Hud.Discovered(over, title); }
+ 
+-        void Quiet(SaveKeeper keeper) { if (asking != null && keeper != null) keeper.Hud.Say(null, null, false); asking = null; }
++        void Quiet(SaveKeeper keeper) { Companion.Waits = false; if (asking != null && keeper != null) keeper.Hud.Say(null, null, false); asking = null; }
+ 
+         // ------------------------------------------------------------ the use key
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Companion.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Companion.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Companion.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Companion.cs
+@@ -10,6 +10,9 @@
+         public Vector3 offset = new Vector3(1.6f, 0, -1.4f);
+         public float groundProbe = 30f;
+ 
++        /// <summary>It lies back out of the way, behind whoever sits (a story asks this: Stories.cs).</summary>
++        public static bool Waits;
++
+         Walker walker;
+ 
+         void OnEnable() { Breeze.Walks(transform, 1.5f); }
+@@ -21,7 +24,8 @@
+             var want = owner.TransformPoint(offset);
+             if (walker == null) walker = owner.GetComponentInParent<Walker>();
+             var eye = Camera.main;
+-            if (walker != null && walker.handsFull && eye != null)
++            if (Waits) want = owner.position - owner.forward * 14f + owner.right * 3f; // behind the eye too, which stands about 6 m back
++            else if (walker != null && walker.handsFull && eye != null)
+             {
+                 // While they work it keeps out of the picture's middle: off to whichever side it already is.
+                 var right = eye.transform.right; right.y = 0f; right.Normalize(); want = owner.position + right * (Vector3.Dot(transform.position - owner.position, right) < 0f ? -2.9f : 2.9f);
