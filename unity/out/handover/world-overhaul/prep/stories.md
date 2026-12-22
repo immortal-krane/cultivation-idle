@@ -1,7 +1,7 @@
 # stories.patch
 
 19 side stories for lands 5 to 12, typed into `Assets/Scripts/Game/Stories.Book.cs` (31 before, 50 after). Written on paper
-2026-12-21. **Nothing is applied, compiled or played.** Checked by reading: ids, seat names, directions and distances
+2026-12-21. It compiles in a copy. **Nothing is applied or played.** Checked by reading: ids, seat names, directions and distances
 against the code, the plans and each land's last report. `QUEST-DRAFTS.md` is unchanged.
 
 Order: with the other three, see `small-fixes.md`. It touches one file nobody else's patch touches, so it can go in alone.

@@ -3,7 +3,7 @@
 Plan to use: `prep/plans/fallenBattlefield.json`. Views: `prep/views/fallenBattlefield.txt`, 42.
 **Nothing was built, dry run or seen in the game.** Marks: **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
 
-Do first: apply `shared-homes.patch` and `border-country.patch`, then make and install `homesField` in full. The plan names that set; without it the build stops.
+Do first: apply `shared-homes.patch` and `border-country.patch`, then `python art/blender/landhomes/install.py fallenBattlefield` (the set `homesField` is whole, 41 models). The plan names that set; without it the build stops.
 
 ## Faults
 Pictures: `unity/out/batch-fallenBattlefield-thousandIsles-views-fallenBattlefield/`, 2026-12-17 21:05. The land was rebuilt later (report 12-18 20:08), so look again first.
@@ -32,11 +32,8 @@ Good, leave alone: the god and his court, the ring of walls, the mourners' tents
 - **The Banner That Will Not Fall** moves from (3321, -4162) to near (3950, -3720). Its own hint says "east, past the last of the swords", and Feng Xiao says "where the sand starts". The seat where the sand begins (3772, -3661) then looks at it, 190 m off. Moving it can shift the war pieces placed after it; compare the lists.
 - **Dressed:** Sword Grave, Last Banner, Generals' Mound.
 
-## House set draft
-Read `art/blender/homes-fallenBattlefield/land.py` and its quick picture (`art/blender/out/homes-fallenBattlefield/sheet-front.jpg`). It fits: dark stone, rust boards, shields, spears, patches, torn banners.
-- The boards along the roof edge come out bright orange and new. Darken them if the full build shows the same.
-- The heading promises roofs weighted with stones; in the quick picture they are thin pale dashes. Look at the full build before calling it a fault.
-- Leave every `porch` as it is.
+## House set: made, 2026-12-21
+Whole: 41 models in `art/blender/out/homes-fallenBattlefield/`, looked at from front and back (`sheet-front.jpg`, `sheet-back.jpg`). **Not installed, not seen in Unity.** The roof edges are dark old timber, no longer orange, and the roof stones are real stones lying on the slope.
 
 ## Other recorded faults
 - Paths: 140 place ways and 118 roads, 0 cut short. People: 0 with no way home. Camera: 0 blocked. **Clean; keep it so.**
@@ -47,6 +44,8 @@ Read `art/blender/homes-fallenBattlefield/land.py` and its quick picture (`art/b
 - The three secrets use the shared props. Kit work.
 
 ## Side stories
+Typed in `stories-13-16.patch` (2026-12-21, compiles, not played): `unrustedSword`, `generalStands`, `standardBearer`. What each one waits on is in `stories-13-16.md`.
+
 | Story | State |
 | --- | --- |
 | The Unrusted Sword | **Ready to type.** All four beats go by finding or talking, so distance does not matter. |

@@ -41,7 +41,7 @@ Good, leave alone: the great stair, both falls, the quarry's shape, the far spir
 - Step 0.07 m too high at 7825 E, 1110 N, on the bell's path: its path changes, look again.
 
 ## Not in the plan
-- **The First Step is not a footprint.** Its lore, and the story `wentRound`, say a footprint facing up. The model has two round worn hollows (`first_step` in `art/blender/steamkit/highland.py`, the `lathe` line). Cure: a heel and a sole, toes toward the drop, across one slab. Small Blender job, same model name, so the plan does not change.
+- **The First Step is not a footprint.** Its lore, and the story `wentRound`, say a footprint facing up. The model has two round worn hollows (`first_step` in `art/blender/steamkit/highland.py`, the `lathe` line). **Redrawn 2026-12-21:** one footprint, heel and sole, toes toward the drop. Same name. It reaches the game with `build.py -- --set highland` (about 10 seconds) and an import.
 - The secrets are the shared props; the swords do not hum; the bell does not ring. All need code or models.
 
 ## Border country (paste in after `border-country.patch` is applied; not in the plan, because today's builder does not read it)

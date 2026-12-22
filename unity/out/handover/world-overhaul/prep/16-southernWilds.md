@@ -3,7 +3,7 @@
 Plan to use: `prep/plans/southernWilds.json`. Views: `prep/views/southernWilds.txt`, 35.
 **Nothing was built, dry run or seen in the game.** Marks: **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
 
-Do first: apply `shared-homes.patch` and `border-country.patch`, then make and install `homesWilds` in full. The plan names that set; without it the build stops.
+Do first: apply `shared-homes.patch` and `border-country.patch`, then `python art/blender/landhomes/install.py southernWilds` (the set `homesWilds` is whole, 41 models). The plan names that set; without it the build stops.
 
 ## Faults
 Pictures: `unity/out/batch-azureFoothills-emberWastes-…-venomJungle-southernWilds-views-southernWilds/`, 2026-12-18 02:12. The land was rebuilt later (report 12-18 22:24), so look again first.
@@ -31,10 +31,8 @@ Good, leave alone: the canopy, the falls, the stone ring, the timber bridge, the
 - **Paths:** `grade` 0.24 for the Last Red Cord (was 33%), the idol (28%), and the north, gorge and cape pavilions (24 to 29%). **Unproven:** the builder may find no gentler way.
 - **The seat before the Elder** stands at (9597, -5033), across the road, in a wood, and sees 41 m. The Elder is 200 m away. It now looks for open ground by (9580, -5150). **Unproven:** which way it will face.
 
-## House set draft
-Read `art/blender/homes-southernWilds/land.py` and its quick picture. Amber daub, reed mats, tall thatch, red cord on the ridge, hides. It fits, and the walls vary well.
-- The thatch comes out bright yellow. Take `straw` `#c9a84e` down to about `#a98f52`, or 44 roofs in Redcord Watch will shout.
-- Leave every `porch` as it is.
+## House set: made, 2026-12-21
+Whole: 41 models in `art/blender/out/homes-southernWilds/`, looked at from front and back (`sheet-front.jpg`, `sheet-back.jpg`). **Not installed, not seen in Unity.** The thatch is the weathered `#a98f52`.
 
 ## Other recorded faults
 - Paths: 136 place ways and 112 roads, 0 cut short. **Clean; keep it so.**
@@ -46,6 +44,8 @@ Read `art/blender/homes-southernWilds/land.py` and its quick picture. Amber daub
 - "The old amber pits" are a name with no mine. Already settled as no underground content (`CAVES-AUDIT.md`).
 
 ## Side stories
+Typed in `stories-13-16.patch` (2026-12-21, compiles, not played): `watchersBook`, `tamerSouth`, `faceOnIdol`, `elderGiven`. What each one waits on is in `stories-13-16.md`.
+
 | Story | State |
 | --- | --- |
 | The Watcher's Book | **Not ready as written.** Two faults. `read` asks 6 m from the middle of the tree, but one stands 14.5 m out: use `within = 17f`. And the tree (8230, -4650) is **west** of Redcord Watch, not "east of here". Look for the book on the deck too. |

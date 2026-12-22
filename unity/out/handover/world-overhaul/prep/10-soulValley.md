@@ -3,7 +3,7 @@
 Plan to use: `prep/plans/soulValley.json`. Views: `prep/views/soulValley.txt`, 27.
 **Nothing was built, dry run or seen in the game.** Marks: **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
 
-Do first: apply `shared-homes.patch` and `border-country.patch`, then make and install `homesSoul` in full. The plan names that set; without it the build stops.
+Do first: apply `shared-homes.patch` and `border-country.patch`, then `python art/blender/landhomes/install.py soulValley` (the set `homesSoul` is whole, 41 models). The plan names that set; without it the build stops.
 
 ## Faults
 Pictures: `batch-thousandIsles-…-frostpeak-views-soulValley/`, 2026-12-18 08:12. The land was rebuilt later (report 12-19 07:58), so look again first.
@@ -34,8 +34,8 @@ Good, leave alone: violet ground, stone needles, the Circle, the great bridge, t
 - **Lone places:** things round the Circle, Last Word, Empty Armour, the three pavilions and two Nine Star halls. The Circle's own ring is left clear.
 - **Path** to the Circle's west pavilion: `grade` 0.22 (was 28%).
 
-## House set draft
-Read `art/blender/homes-soulValley/land.py`. Ash plaster, black timber, steep violet slate, pale lanterns, yellow charms. It fits. **Change nothing.** The plan's old `colours` list stays; none of its colours is one the set names, so I expect no double tint (unproven).
+## House set: made, 2026-12-21
+Whole: 41 models in `art/blender/out/homes-soulValley/`, looked at from front and back (`sheet-front.jpg`, `sheet-back.jpg`). **Not installed, not seen in Unity.** Ash plaster, black timber, violet slate, pale lanterns, yellow charms. Roof edges and shutters are dark. The plan's old `colours` list stays; none of its colours is one the set names, so I expect no double tint (unproven).
 
 ## Other recorded faults
 - An old man crouches into a water vat (-2365 E, 806 N) and a guard into a woodpile (-1570 E, 1160 N). Both are in villages whose houses change; check again.
@@ -43,7 +43,7 @@ Read `art/blender/homes-soulValley/land.py`. Ash plaster, black timber, steep vi
 - The Frostpeak road reads 25% at its steepest against a limit of 17% (report 12-19). Worth a look; not changed.
 
 ## Needs Blender or code, not in the plan
-1. **Thirteenth stone:** still a stump prop, though it now stands outside the ring. Needs a hollow stone (PRIORITIES 13c).
+1. **Thirteenth stone:** still a stump prop, though it now stands outside the ring. **A hollow stone is made: `secretStone`** (2.4 x 1.7 m, 4.4 m tall, `art/blender/steamkit/gathering.py`), looked at in Blender. To use it: rebuild today's kit with `python art/blender/steamkit/chain.py`, then in `FoothillsSites.cs`, where the secrets are dealt out (after the line that sets `prop` for them, about line 267), give the secret with id `soulStones` the prop `secretStone`. The code line is not written.
 2. **The Pool:** needs a mirror surface in `stillPool` that shows sky and stones and never the player. The words of the story do not wait for it.
 3. **Wailing sound** near the stele: `Soundscape.cs`, no rebuild.
 4. Wild cherry groves: the same `woods.grove` key as in sheet 9, set to plum here.

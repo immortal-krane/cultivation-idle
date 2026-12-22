@@ -1,6 +1,6 @@
 # Border country: the rule, how to apply it, and values for lands 1 to 5
 
-Written 2026-12-21 by the clean-up prep session. Paper work only: **the code has not been compiled, built or seen.**
+Written 2026-12-21 by the clean-up prep session. Paper work only: **the code compiles (Unity's compiler, in a copy, 2026-12-21) but has not been built or seen.**
 `git apply --check` accepts the patch, and it applied cleanly together with `shared-homes.patch`'s check in a throwaway copy.
 
 ## What the player gets
@@ -104,7 +104,6 @@ Tried on paper with the real tiles and roads, at `thick` 1 and before anything i
 190 in Willowmere, 260 in Blackwind, 160 in Red Dust, 290 in Ember. At a few trees a group that is under 1% of the 60,000 to 130,000 trees a land holds.
 
 ## Unproven
-- That it compiles. The names were read in the source; nothing was run.
 - How it looks, whether `thick` is enough, and frame time.
 - That no person's way is worse. Read the way, village, road and place checks for STUCK lines before the pack starts.
 - The build report prints "The border country: ..." with one group's place for each neighbour: use those for the picture points.

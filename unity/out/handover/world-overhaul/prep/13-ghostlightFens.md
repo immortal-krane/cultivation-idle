@@ -3,7 +3,7 @@
 Plan to use: `prep/plans/ghostlightFens.json`. Views: `prep/views/ghostlightFens.txt`, 45.
 **Nothing was built, dry run or seen in the game.** Marks: **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
 
-Do first: apply `shared-homes.patch` and `border-country.patch`, then make and install `homesFens` in full. The plan names that set; without it the build stops.
+Do first: apply `shared-homes.patch` and `border-country.patch`, then `python art/blender/landhomes/install.py ghostlightFens` (the set `homesFens` is whole, 41 models). The plan names that set; without it the build stops.
 
 ## Faults
 Pictures: `unity/out/batch-ghostlightFens-views-ghostlightFens/`, 2026-12-18 11:30. The land was rebuilt later (report 12-18 20:14), so look again first.
@@ -37,20 +37,19 @@ Good, leave alone: the Lamp Hall and street at dusk, the lit lantern bridge, the
 | --- | --- | --- |
 | white causeway, east side, stuck at (-3050, -5512) | the broken columns stand on its line | in the plan: columns moved to (-3039, -5521) |
 | the bride's way, stuck at (-920, -6213) | the arch stands on the junction | in the plan: arch moved to (-862, -6195) |
-| the bride's way, stuck coming back at (-907, -6302) | the seaward gate has a stair on its north side only | **kit change**: a second stair in `seaward_gate`, `art/blender/steamkit/fens.py`: `L._stair(m, S, 0, 5.8, 4.6, z, lod, cols, face=180)` |
+| the bride's way, stuck coming back at (-907, -6302) | the seaward gate has a stair on its north side only | **done in Blender 2026-12-21**: a second stair on the sea side; comes with `build.py -- --set fens` |
 | Lampwick's south lane, stuck at (-2180, -5151) | not known | look in the dry run; the new houses change that wall |
 | the lantern bridge, stopped at 27.5 m, found from 20.5 m | one stands at the wrong side | in the plan: turned to the end of the causeway, `stand` 19.9. **Unproven** |
 | the lamp-maker's hollow, stops 11 m short | `FoothillsSites.Secrets` | code, not in the plan |
 
 Steepest road 21% (Lampwick and tallow roads, by the tallow arch). Noted only.
 
-## House set draft
-Read `art/blender/homes-ghostlightFens/land.py`. **The doubt is right.** Its heading asks for pale clay between tarred posts, but three house kinds have black tarred walls: `HouseD` and `LongHouse` all over, `TallHouse` below.
-- Change `HouseD` and `LongHouse` to `wall='fenDaub'`.
-- Keep the tar on `TallHouse` and `ShopTall` below, the barn and the shed. That leaves dark as the odd one out, not one house in four.
-- Leave every `porch` as it is: the shared patch lists the porch houses by name.
+## House set: made, 2026-12-21
+Whole: 41 models in `art/blender/out/homes-ghostlightFens/`, looked at from front and back (`sheet-front.jpg`, `sheet-back.jpg`). **Not installed, not seen in Unity.** `HouseD` and `LongHouse` are now pale clay as asked; tar stays on the lower walls of `TallHouse` and `ShopTall`, the barn and the shed.
 
 ## Side stories
+Typed in `stories-13-16.patch` (2026-12-21, compiles, not played): `followLights`, `areYouHim`. What each one waits on is in `stories-13-16.md`.
+
 | Story | State |
 | --- | --- |
 | Do Not Follow the Lights | **Ready with this plan**, once the seat is seen on the south shore. Not ready on today's land. |

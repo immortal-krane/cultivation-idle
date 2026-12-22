@@ -5,16 +5,15 @@ Plan: `plans/mirageSands.json` (today's plan, edited; roads, sites, mounds, hunt
 
 **Do first, in this order:**
 1. Apply `shared-homes.patch`.
-2. Make the house set whole. Only the quick 13-model build exists. From the repo root in Git Bash, with nothing else heavy running: `sh art/blender/landhomes/all.sh mirageSands`.
-3. Look at `sheet-front.jpg`, then `python art/blender/landhomes/install.py mirageSands`. It refuses a half set.
-4. Best in the same Blender sitting: the red rocks, below.
+2. `python art/blender/landhomes/install.py mirageSands`. The set is whole (41 models, made and looked at 2026-12-21).
+3. Put the new red rocks in the kit: `blender --background --factory-startup --python art/blender/steamkit/build.py -- --set dunes` (about 10 seconds), then let Unity import.
 
 ## Faults
 Pictures: `batch-thousandIsles-…-frostpeak-views-mirageSands/mirageSands--sheet0..4.jpg`, 2026-12-18 08:04. They may be older than the current build: take the `before` set first.
 
 | Seen in | Fault | In the plan |
 | --- | --- | --- |
-| crag1, crag2, windowRock | red rocks are round brick towers in stripes; crag2 shows a gap of sky through the middle | **not cured by the plan**: Blender, below |
+| crag1, crag2, windowRock | red rocks are round brick towers in stripes; crag2 shows a gap of sky through the middle | **redrawn in Blender 2026-12-21**, see below; they come with `--set dunes` |
 | town, arrive, palmgate, saltferry | white plaster and dark tile houses in rows on bright lawn | mud-brick cottages, swept sand between houses |
 | pottersShade, greenEdge | Azure farm villages: thatch, bamboo, lawn | `homesMirage`, red clay ground at Potters' Shade, dry worked earth at Green Edge |
 | glasswind | stone houses, green pines and bamboo on sand; bright green fields | `homesMirage`, no pines or bamboo, millet or fallow fields |
@@ -38,7 +37,8 @@ Good, leave alone: the lake, the island pagoda, the shape of the dunes, the Buri
 - **Dressing:** 25 lone places: the great ruins, both caravan yards, both shades, the pagoda and the wells.
 - **The fourth well** had no room within 44 m (read). It may now look 90 m round.
 
-## The red rocks (Blender, by code)
+## The red rocks: redrawn, 2026-12-21
+Done in `art/blender/steamkit/dunes.py` and looked at in Blender (`structures/changed.jpg`), not in Unity. Names, sizes and walls are as they were. The Buried Court's cliff changed with them. What was asked:
 In `art/blender/steamkit/dunes.py`, `_beds()` paints two of the three beds with `P.stone(...)`, which draws blocks and joints: that is the brick. Each bed is also a straight-sided ring, which makes the drum.
 - Paint them with `P.flat(..., depth=0.3)` like the top bed.
 - In `_crag()`, let the edge differ from bed to bed, lean the beds a little, let each one overlap the next by 0.3 m (closes the gap in crag2), and break the flat top.
@@ -65,4 +65,4 @@ In `art/blender/steamkit/dunes.py`, `_beds()` paints two of the three beds with 
 Dry run today's plan and this one, then compare kept places, seats, hunts, wood spots and path lengths. Look first at `town-air`, `bazaar-st1`, `glass-st1`, `dunes`, `window`, the `b-` views.
 
 ## Unproven
-Everything in Unity, and the full house set. Most of all: mud-brick cottages beside the old tiled town houses at Ninewells, whether thinner dunes leave the wood spots enough trees, and room for 20 m columns near each road.
+Everything in Unity. Most of all: mud-brick cottages beside the old tiled town houses at Ninewells, whether thinner dunes leave the wood spots enough trees, and room for 20 m columns near each road.

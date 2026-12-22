@@ -3,7 +3,7 @@
 Plan to use: `prep/plans/cloudpiercer.json`. Views: `prep/views/cloudpiercer.txt`, 38.
 **Nothing was built, dry run or seen in the game.** Marks: **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
 
-Do first: apply `shared-homes.patch` and `border-country.patch`, then make and install `homesCloud` in full. The plan names that set; without it the build stops.
+Do first: apply `shared-homes.patch` and `border-country.patch`, then `python art/blender/landhomes/install.py cloudpiercer` (the set `homesCloud` is whole, 41 models). The plan names that set; without it the build stops.
 
 ## Faults
 Pictures: `unity/out/batch-azureFoothills-frostpeak-cloudpiercer-…-blackwindMarsh-views-cloudpiercer/`, 2026-12-17 13:33. The land was rebuilt later (report 12-18 21:45), so look again first.
@@ -34,11 +34,8 @@ Good, leave alone: the needles, the Long Stair with its gates, the chain bridges
 - **The pavilion over the east cloud** stands at 49 m, below the top of the cloud (92 m), at the end of 742 m of 28% path that runs into its own back wall. It moves up to near (9005, 2625) by the road, facing it. **Unproven:** that the cloud is in view from there.
 - **Dressed:** Upstruck Stone, the hermit's hut, both cloud pavilions.
 
-## House set draft
-Read `art/blender/homes-cloudpiercer/land.py` and its quick picture. White plaster, cedar, pale granite, sky-blue tile, gilt balls. It fits. Two things to change:
-- **The roofs are too bright and all one blue.** `tile` `#6f8fb0` comes out baby blue in the quick picture. Take it down to about `#5b7590`, for the houses and for the shed.
-- On the two square roofs (`DeepHouse`, `TallHouse`) the two gilt balls stand side by side on one point. Give those two `roofx=()`.
-- Leave every `porch` as it is.
+## House set: made, 2026-12-21
+Whole: 41 models in `art/blender/out/homes-cloudpiercer/`, looked at from front and back (`sheet-front.jpg`, `sheet-back.jpg`). **Not installed, not seen in Unity.** The tile is the quieter `#5b7590` on houses and shed, and the two square roofs have no gilt balls.
 
 ## Other recorded faults
 - **Paths:** 130 place ways, 2 cut short, both the pavilion above. Roads: 78, 0.
@@ -49,6 +46,8 @@ Read `art/blender/homes-cloudpiercer/land.py` and its quick picture. White plast
 - The Cloud-Sea Pine sits on the Foothills' stone kerb. A needle of its own is kit work.
 
 ## Side stories
+Typed in `stories-13-16.patch` (2026-12-21, compiles, not played): `noStair`, `stairBreaker`. What each one waits on is in `stories-13-16.md`.
+
 | Story | State |
 | --- | --- |
 | The Climber Without the Stair | **Not ready as written.** It says the ledge is "on the cliffs west of the stair". The bones really lie at (8926, 1598), 8 m up: 1.4 km south of the stair and south-west of the seat (9393, 2018). See question 1. |

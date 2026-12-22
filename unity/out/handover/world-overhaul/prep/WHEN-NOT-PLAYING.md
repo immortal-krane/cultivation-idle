@@ -6,21 +6,22 @@ Written 2026-12-21, 19:50. Goal: as many lands finished as possible by 2026-12-2
    packing. The land's rebuild, the join and the Unity checks had finished before that (19:40). Open the editor with
    `-executeMethod AscendantDao.EditorTools.ConnectClaude.Run`, read its console for damage from the forced end, then pack again.
    Do not trust `unity/Builds/World` until that new pack has succeeded.
-2. Build the house sets for lands 8 to 16 in Blender (`art/blender/landhomes/all.sh`, about a minute each). It needs no Unity,
-   so it can run beside step 3, but not beside a game check.
+2. **Done 2026-12-21:** all eleven house sets (lands 6 to 16) are whole and looked at. What every structure's state is: `structures.md`.
+   Left for a moment when no other Blender is running: put the redrawn kit pieces in the kit, about 10 seconds each,
+   `blender --background --factory-startup --python art/blender/steamkit/build.py -- --set dunes` (then `highland`, `fens`, `isles`), and let Unity import.
+   Do each with its own land. `secretStone` (Soul Valley) needs today's kit rebuilt with `chain.py`.
 3. One session at a time in the Unity editor, each on Opus 5.6, medium effort:
    a. Ember Wastes, `prep/05-emberWastes.md`. Advice: apply the patches and its border and colour changes BEFORE packing. A third land rebuild
       and join is about 11 minutes and saves a second 27-minute pack.
-   b. Patches, all before any house set is installed: `shared-homes`, `border-country`, then `small-fixes` and `stories` if they are
-      there. None has been compiled. Then dry run Red Dust and compare its counts, as `shared-homes.md` step 3 says.
+   b. Patches, all before any house set is installed: `shared-homes`, `border-country`, `small-fixes`, `stories`, then
+      `stories-13-16` by itself. All five compile in a copy (0 errors). Then dry run Red Dust and compare its counts, as `shared-homes.md` step 3 says.
    c. Clean-up of lands 1 to 4 in ONE run with one join and one pack (`prep/cleanup-1-4.md`), about an hour plus checks. Advice: before the
       new lands. The owner may say otherwise.
    d. Lands 6, 7, 8 and on, from their sheets. Install a land's house set only after b.
-4. All paper work is done (2026-12-21 evening): lands 5 to 16, the clean-up and four patches. Patch order: `shared-homes`, `border-country`,
-   `small-fixes`, `stories`. `git apply --check` accepts all four together; none has been compiled.
+4. All paper work is done (2026-12-21 evening): lands 5 to 16, the clean-up and five patches. Patch order: `shared-homes`, `border-country`,
+   `small-fixes`, `stories`, `stories-13-16`. The first four can be checked in one line; the fifth only after they are applied. All five
+   compile with Unity's own compiler in a copy: 0 errors, no new warnings. None is applied.
    - `woods.grove`, `woods.lone` and `woods.bare` do nothing until pasted into the plans: lines are in `small-fixes.md`. First rebuild Willowmere
      without them: its landing should have 5 people, not 4.
-   - Before step 2, change the house drafts as sheets 13, 15 and 16 say: Fens `HouseD` and `LongHouse` to pale clay, Cloudpiercer's
-     roof blue and the Wilds' thatch toned down. Read the other sheets' house notes too.
    - Pictures of lands 13 to 16 are older than their last build (12-17, 12-18): look again first. Cloudpiercer's black blocks may be a shader fault.
-   - Stories for lands 13 to 16 are not typed in yet; the sheets say which are ready and what to change.
+   - Stories for lands 13 to 16 are typed in `stories-13-16.patch`; `stories-13-16.md` says which wait on the owner or on fresh pictures.

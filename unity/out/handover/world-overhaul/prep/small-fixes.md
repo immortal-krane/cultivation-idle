@@ -1,6 +1,6 @@
 # small-fixes.patch
 
-Four shared fixes in the builder. Written on paper 2026-12-21. **Nothing is applied, compiled, built or run.** Read: the
+Four shared fixes in the builder. Written on paper 2026-12-21. It compiles with the others in a copy (0 errors). **Nothing is applied, built or run.** Read: the
 code, the git history, the reports in `unity/out`. Proven: only that `git apply --check` accepts it.
 
 ## Order
@@ -9,7 +9,8 @@ From the repo root, all four in one go (each also applies alone; no two touch th
 
     git apply --check unity/out/handover/world-overhaul/prep/shared-homes.patch unity/out/handover/world-overhaul/prep/border-country.patch unity/out/handover/world-overhaul/prep/small-fixes.patch unity/out/handover/world-overhaul/prep/stories.patch
 
-Then the same without `--check`. Git writes touched files back with Windows line endings (`core.autocrlf`); four of the
+Then the same without `--check`. A fifth patch, `stories-13-16.patch`, goes on last, **by itself, after `stories`**: it changes the same
+file, so checking both in one line reports a false failure. Git writes touched files back with Windows line endings (`core.autocrlf`); four of the
 files here are plain LF in the checkout now. `git diff` shows no difference from that.
 
 ## What it does
@@ -54,7 +55,7 @@ To paste, beside the land's `"mix"`. "Sheet" = the land sheet asks for it; "mine
 
 ## How to check after a build
 
-1. It compiles. Then build one land that has none of the keys, before pasting any (Willowmere). Its line "The wild land: ..." should
+1. Build one land that has none of the keys, before pasting any (Willowmere). Its line "The wild land: ..." should
    give the same counts as its last report. If other work went in since, build once without this patch to compare.
 2. Willowmere's report, "at the landing by the east gate": 5 people, not 4. Look: a man at the end of the planks, facing
    the water, 6:30 to 18:00.

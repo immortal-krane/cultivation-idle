@@ -1,6 +1,6 @@
 # A land's own houses: one way to ask for them (lands 6 to 16)
 
-Patch: `shared-homes.patch`. It passes `git apply --check` against the working tree of 21 December. **Nothing has been applied, compiled or built.**
+Patch: `shared-homes.patch`. It passes `git apply --check` against the working tree of 21 December. It compiles with Unity's own compiler in a copy (2026-12-21). **Nothing has been applied or built.**
 
 ## What it does
 - A plan can name its land's house set. Towns and farms then use that set's houses, shop fronts, inn, barns and sheds.
@@ -33,22 +33,22 @@ Patch: `shared-homes.patch`. It passes `git apply --check` against the working t
 | --- | --- | --- |
 | 6 Frostpeak | `homesFrost` | yes, 41 models |
 | 7 Kunlun | `homesKunlun` | yes, 41 models |
-| 8 Mirage Sands | `homesMirage` | **no, 13** |
-| Leviathan Coast | `homesCoast` | no |
-| Soul Valley | `homesSoul` | no |
-| Venom Jungle | `homesJungle` | no |
-| Thousand Isles | `homesIsles` | no |
-| Ghostlight Fens | `homesFens` | no |
-| Fallen Battlefield | `homesField` | no |
-| Cloudpiercer | `homesCloud` | no |
-| Southern Wilds | `homesWilds` | no |
+| 8 Mirage Sands | `homesMirage` | yes, 41 models |
+| Leviathan Coast | `homesCoast` | yes, 41 models |
+| Soul Valley | `homesSoul` | yes, 41 models |
+| Venom Jungle | `homesJungle` | yes, 41 models |
+| Thousand Isles | `homesIsles` | yes, 41 models |
+| Ghostlight Fens | `homesFens` | yes, 41 models |
+| Fallen Battlefield | `homesField` | yes, 41 models |
+| Cloudpiercer | `homesCloud` | yes, 41 models |
+| Southern Wilds | `homesWilds` | yes, 41 models |
 
 ## Order of steps
 Wait until the owner has stopped playing and the editor is idle.
 1. From the repo root: `git apply --check unity/out/handover/world-overhaul/prep/shared-homes.patch`, then `git apply` it.
-2. Let Unity compile, and read the console. This is the first time the code meets a compiler.
+2. Let Unity compile, and read the console. It compiled in a copy outside the editor, 0 errors, no new warnings.
 3. **Before installing any set**, rebuild or dry run one finished land (Red Dust is best: it uses the most of the changed code) and compare its counts with the last report. They should be the same.
-4. Lands 8 to 16: make the full set first, one Blender run at a time (`art/blender/landhomes/build_land.py`; the short build is what is in `out/` now).
+4. All eleven sets are whole (2026-12-21). Pictures: `sheet-front.jpg` and `sheet-back.jpg` in each `art/blender/out/homes-<land>/`.
 5. `python art/blender/landhomes/install.py <land>`. It prints "joined steamKit_homesX 41 models", or refuses and copies nothing.
 6. Put the prepared plan in `Assets/World/Regions/` and build that land.
 7. In the report look for "shop fronts on its streets" and "the open ground among the land's own houses", and for "with no model", which should not appear.
@@ -64,7 +64,6 @@ Wait until the owner has stopped playing and the editor is idle.
 - **The kit test street** picks from every model, so it will show the new houses. It is only a test scene.
 
 ## Unproven
-- That it compiles. Only brackets, names and calls were checked by reading.
 - That other lands do not move. By reading: every new line runs only for a `homes…` style, and no dice are thrown elsewhere.
 - How any set looks in Unity: colours, snow on the roofs, rooms and doors.
-- The install check itself was tried on all eleven folders without copying: Frostpeak and Kunlun pass, the other nine are refused.
+- The install check itself was tried on all eleven folders without copying: Frostpeak and Kunlun passed, the other nine were refused then because they were half built. They are whole now.

@@ -1,0 +1,107 @@
+# Every structure: what is built, what is not
+
+Written 2026-12-21. Read from the kit's own list (`art/models/steam/kit/kit.json`, 831 models), the eleven house sets, and sheets 05 to 16 with `cleanup-1-4.md`.
+Every building, landmark and prop of the kit was pictured again in Blender and looked at on contact sheets, which are in `structures/`. Of the bridges,
+stairs and rooms, which repeat, a sample was looked at. A contact sheet shows a wrong
+shape, a gap or a wrong colour. It does not show how a thing looks in Unity's light, or whether a person can walk it.
+
+**In short:** nothing the land sheets call for is missing any more, except what waits on the owner (listed at the end). The eleven house sets
+ten redrawn kit pieces and one new one are made but **not in Unity yet**.
+
+
+## Houses, shops, barns and sheds: lands 6 to 16
+
+Each set is 13 buildings (four house kinds, a cottage, a long house, a deep house, a tall house, a hall, two shops, a barn and a shed) with
+walk-in copies and rooms: 41 models. They are in `art/blender/out/homes-<land>/`. **State of all eleven: built, not installed.** `shared-homes.patch` goes in first.
+
+| Land | Set | Models | State | Seen |
+| --- | --- | --- | --- | --- |
+| 6 Frostpeak | `homesFrost` | 41, heaviest building 12,972 triangles | built; rebuilt 12-21: beam ends no longer poke through the steep roofs | front and back |
+| 7 Kunlun | `homesKunlun` | 41, heaviest building 9,394 triangles | built, unchanged | front and back |
+| 8 Mirage Sands | `homesMirage` | 41, heaviest building 11,790 triangles | built 12-21 | front and back |
+| 9 Leviathan Coast | `homesCoast` | 41, heaviest building 10,996 triangles | built 12-21; roof edges were orange, now tarred; roof stones show | front and back |
+| 10 Soul Valley | `homesSoul` | 41, heaviest building 11,866 triangles | built 12-21; roof edges and shutters dark | front and back |
+| 11 Venom Jungle | `homesJungle` | 41, heaviest building 12,308 triangles | built 12-21 | front and back |
+| 12 Thousand Isles | `homesIsles` | 41, heaviest building 11,944 triangles | built 12-21; roof edges bleached timber | front and back |
+| 13 Ghostlight Fens | `homesFens` | 41, heaviest building 11,058 triangles | built 12-21; two dark house kinds now pale clay, as sheet 13 asks | front and back |
+| 14 Fallen Battlefield | `homesField` | 41, heaviest building 10,588 triangles | built 12-21; roof edges dark, roof stones lie on the slope | front and back |
+| 15 Cloudpiercer | `homesCloud` | 41, heaviest building 11,094 triangles | built 12-21; quieter blue tile, no double gilt balls, as sheet 15 asks | front and back |
+| 16 Southern Wilds | `homesWilds` | 41, heaviest building 13,534 triangles | built 12-21; weathered thatch, as sheet 16 asks | front and back |
+
+The eleven sheets and the kit agree on every name the plans for lands 5 to 16 use: none is missing.
+
+## Landmarks, gates, bridges and props of each land
+
+All are built and in the kit unless the last column says otherwise. "Redrawn" means: changed in the source and looked at on 2026-12-21, and it
+reaches the game when that set is rebuilt (`build.py -- --set <set>`, about 10 seconds) and Unity imports it.
+
+| Land | Set | Pieces | Names | State and faults |
+| --- | --- | --- | --- | --- |
+| 3 Blackwind Marsh | `mire` | 38 | `reedmoorPavilion`, `fishMarket`, `reedHut`, `fishPens`, `reedGate`, `bloodHall`, `bloodTower`, `bloodStage`, `drownedShrine`, `oathWillow`, `mangroveA`, `mangroveB`, `serpentStele`, `reedShrine`, `sunkenShrine`, `boardwalk`, `boardwalkLamp`, `boardwalkRed`, `boardwalkRedLamp`, `boardwalkOpen`; 18 x `bridge_...` | No fault seen |
+| 4 Red Dust Crossroads | `redland` | 19 | `redWall`, `redWallTower`, `redCornerTower`, `redGate`, `crossTower`, `allRoads`, `caravanBanners`, `customsHouse`, `tollFort`, `saltTower`, `debtorsWell`, `redArch`, `redArches`, `caravanserai`, `awningRow`; 4 x `bridge_...` | No fault seen |
+| 5 Ember Wastes | `ember` | 16 | `furnacePalace`, `cinderGate`, `smelter`, `needlesA`, `needlesB`, `needlesC`, `ashColossus`, `firstFurnace`, `glassCrater`, `glassField`, `widowCrater`, `ventCone`, `ventConeSmall`; 3 x `bridge_...` | No fault seen. Two marks in the Glass Field are only a proposal |
+| 7 Kunlun | `highland` | 15 | `fallenGate`, `westwindBell`, `swordCourt`, `brokenHall`, `lesserHall`, `swordCliff`, `firstStep`, `colonnade`, `paleArch`, `paleArches`, `hornGate`, `quarryCrane`, `cutBlocks`, `masonsShed`; 1 x `kunlunStair_sectStair_...` | **Redrawn:** `firstStep` is now one footprint, heel and sole (sheet 7). No other fault seen |
+| 8 Mirage Sands | `dunes` | 13 | `buriedCourt`, `halfBuriedGate`, `queensWatcher`, `kingsDial`, `buriedCaravan`, `tombMouth`, `sandColumns`, `redCragA`, `redCragB`, `redCragC`, `rockWindow`, `sunPagoda`, `nineWell` | **Redrawn:** `redCragA`, `redCragB`, `redCragC`, `rockWindow`, and the cliff of `buriedCourt` (sheet 8): they were striped brick drums. `queensWatcher` lies down: waits on the owner |
+| 9 Leviathan Coast | `coast` | 23 | `leviathanRibs`, `greatJaw`, `tailBones`, `ribGate`, `tideTower`, `seaGate`, `tidewatchPier`, `pier`, `junk`, `junkRed`, `junkReefed`, `shipSlip`, `tideBell`, `drownedGate`, `seaStackA`, `seaStackB`, `seaStackC`, `seaArch`; 5 x `bridge_...` | No fault seen. Letters on the Drowned Gate are only a proposal |
+| 11 Venom Jungle and 16 Southern Wilds | `wildwood` | 24 | `motherTree`, `perchA`, `perchB`, `coiledIdol`, `vineGate`, `beastPen`, `venomPoolA`, `venomPoolB`, `hangingGarden`, `mothersNest`, `hollowTree`, `elderOfTrees`, `watchersTree`, `lastRedCord`, `beastIdol`, `stockadeWall`, `stockadeGate`, `stockadeTower`, `stoneRing`, `eldestStump`; 4 x `bridge_...` | No fault seen. `hangingGarden` is a hill cave, not a garden in a tree: waits on the owner |
+| 12 Thousand Isles | `isles` | 23 | `karstA`, `karstB`, `karstC`, `karstArch`, `coralPink`, `coralViolet`, `reefLight`, `reefLightTall`, `lighthouseStele`, `harbourBell`, `pearlQuay`, `pearlPalace`, `diversHouse`, `pearlFloats`, `pirateHulk`, `pearlWreck`, `turtleIsle`, `grandfatherReef`; 4 x `bridge_...`; 1 x `thousandIslesStair_palaceStair_...` | **Redrawn:** `pearlQuay` has painted boards with four left bare; `reefLight` and `reefLightTall` lost their European red stripes (sheet 12). `pirateHulk` unchanged, as the sheet says |
+| 13 Ghostlight Fens | `fens` | 26 | `fenShrine`, `fenArch`, `fenArches`, `fenRing`, `fenColumns`, `drownedPagoda`, `drownedPagodaLeaning`, `lanternTree`, `poolOfLights`, `fenLantern`, `lanternBridge`, `brideShrine`, `lampHall`, `seawardGate`, `causeway`, `causewayLamp`, `causewayOpen`; 9 x `bridge_...` | **Redrawn:** `seawardGate` has a second stair on the sea side (sheet 13). `lanternBridge` is open in the middle on purpose |
+| 14 Fallen Battlefield | `fallen` | 20 | `generalsSeat`, `fallenGod`, `swordGrave`, `lastBanner`, `brokenBanner`, `warArch`, `warArches`, `warWall`, `warKeep`, `godCourt`, `generalsMound`, `campTentRed`, `campTentPlain`, `campPavilion`, `siegeBow`, `spearLine`; 4 x `bridge_...` | `fallenGod`'s head is solid, so two beats of a built story cannot play: waits on the owner (sheet 14, question 2). No other fault seen |
+| 15 Cloudpiercer | `cloudland` | 19 | `peakPagoda`, `cloudGate`, `stairGate`, `cloudPavilion`, `stairStele`, `upstruckStone`, `skyWell`, `brokenLanding`, `cliffHermitage`; 5 x `cloudpiercerStair_longStair_...`; 5 x `cloudpiercerSpan_...` | No fault seen. A needle of its own for the Cloud-Sea Pine is noted in sheet 15, not asked for |
+
+## The shared kit: lands 1 to 4, and pieces every land uses
+
+All built and in the kit. One piece is **new and not in the kit yet: `secretStone`**, the hollow thirteenth stone of Soul Valley (sheet 10). It comes with the next
+rebuild of today's kit (`art/blender/steamkit/chain.py`) and needs one line of Unity code, given in sheet 10.
+
+| What | Pieces | Names |
+| --- | --- | --- |
+| Azure houses | 16 | `resPoorD`, `resCommonE`, `resCommonF`, `resCommonG`, `resCommonH`, `resCommonI`, `resPoorA`, `resPoorB`, `resPoorC`, `resCommonA`, `resCommonB`, `resCommonC`, `resCommonD`, `resRichA`, `resRichB`, `resRichC` |
+| Azure shops | 8 | `shopPoorA`, `shopPoorB`, `shopCommonA`, `shopCommonB`, `shopPoorC`, `shopCommonC`, `shopRichA`, `shopRichB` |
+| Market stalls and goods | 34 | `stallA`, `stallB`, `stallC`, `stallD`, `stallE`, `stallF`, `stallG`, `stallH`, `stallI`, `stallJ`, `stallK`, `stallL`, `stallM`, `stallN`, `stallO`, `stallP`, `stallQ`, `stallR`, `goodsCrates`, `goodsBarrels`, `goodsJars`, `goodsCartSacks`, `goodsCartMelons`, `goodsCartPots`, `goodsRackWarm`, `goodsRackCool`, `goodsBaskets`, `goodsMat`, `goodsStove`, `marketPoleRed`, `marketPoleOchre`, `teaAwning`, `teaTable`, `noticeBoard` |
+| City | 24 | `compoundGate`, `compoundGateRich`, `drumTowerBase`, `cityWall`, `cityWaterGate`, `cityWallTower`, `cityCornerTower`, `cityGateGrand`, `govGreatHall`, `govOuterHall`, `govGate`, `wardBellTower`, `wardShrine`, `govPavilion`, `terraceSquare`, `terraceWide`, `wardWell`, `kilnChimney`, `dyeRack`, `dyeVatBlue`, `dyeVatRed`, `auctionHouse`, `cloudPagoda`, `drumTower` |
+| Bridges | 37 | ; 37 x `bridge_...` |
+| Sect | 46 | `sectHall`, `sectHallSide`, `sectHallGreen`, `sectHallSideGreen`, `supremeHall`, `summitHall`, `summitPavilion`, `sectPavilion`, `sectPavilionGreen`, `sectDorm`, `sectDormGreen`, `scriptureTower`, `scriptureTowerGreen`, `mountainGate`, `innerGate`, `spanGate`, `spanGateGold`, `alchemyFurnace`, `swordStone`, `trialRing`, `artifactForge`, `beastYard`, `herbTrays`, `puppetBench`, `plantingBed`; 5 x `sectStair_...`; 16 x `sectSpan_...` |
+| Stairs to places | 5 | ; 5 x `placeStair_...` |
+| Farms, cabins, miners | 34 | `farmHouseA`, `farmHouseB`, `farmHouseC`, `farmHouseD`, `farmHouseE`, `cabinA`, `cabinB`, `cabinC`, `minerA`, `minerB`, `minerC`, `countryBarn`, `countryShed`, `countryStore`, `roadShrine`, `villageWall`, `villageGate`, `watchTower`, `mineMouth`, `fenceBamboo`, `woodPile`, `hayStack`, `sheaves`, `chopBlock`, `stoneQuern`, `fishRack`, `netRack`, `hideRack`, `oreHeap`, `oreCart`, `waterTrough`, `hitchRail`, `roadShelter`, `fisherBank` |
+| Houses of Willowmere, Blackwind and Red Dust, and those lent to others | 24 | `wtBoardHouse`, `wtStoneHouse`, `wtLoftHouse`, `wtTallHouse`, `wtMerchantHall`, `wtEarthCottage`, `wtReedCottage`, `wtMarshHouseA`, `wtMarshHouseB`, `wtMarshHouseD`, `wtDustHouseA`, `wtDustHouseB`, `wtDustHouseD`, `wtDustHouseF`, `wtDustHouseG`, `wtDustCottage`, `wtDustLongHouse`, `wtDustDeepHouse`, `wtDustTallHouse`, `wtDustHall`, `wtDustShopLow`, `wtDustShopTall`, `wtShopLow`, `wtShopTall` |
+| Gathering spots | 76 | `node_gather_...`, `node_mine_...`, `node_cut_...` |
+| Secrets, seats and marks | 9 | `secretCairn`, `secretUrn`, `secretChest`, `secretBones`, `secretHollow`, `seatStone`, `markBand`, `wayMark`, `landStake` |
+| Willowmere landmarks | 10 | `waterMill`, `silentMill`, `millWheel`, `stiltHouseA`, `stiltHouseB`, `lakePagoda`, `riceMother`, `rainStele`, `willowBough`, `sunkenFerry` |
+| Soul Valley landmarks | 10 | `inwardCircle`, `stillPool`, `weepingStele`, `lastWordStone`, `soulGate`, `soulPavilion`, `ruinedYamen`, `emptyArmoury`, `bellTemple`, `starTerrace` |
+| Frostpeak landmarks | 8 | `frostGate`, `icePavilion`, `hotSpring`, `frozenSage`, `thunderPine`, `blankStele`, `frozenBell`, `iceDen` |
+| Caves and dens | 8 | `caveHermit`, `caveDen`, `caveSpring`, `sealedDoor`, `cavernMine`, `cavernSpring`, `cavernDen`, `cavernHermit` |
+| Door leaves | 5 | `leafInn`, `leafSingle`, `leafDouble`, `leafHall`, `leafTea` |
+| Small things of streets, yards and roads | 35 | `postLanternRed`, `postLanternCream`, `hangLanternRed`, `hangLanternCream`, `stoneLantern`, `bannerRed`, `bannerBlue`, `bannerOchre`, `bannerGreen`, `waterVat`, `treePit`, `pondSmall`, `pondLarge`, `stoneTable`, `stoneBench`, `potBlue`, `potClay`, `vegBed`, `grassA`, `grassB`, `teleportArray`, `ruinHall`, `ruinHut`, `waysideShrine`, `campTentA`, `campTentB`, `campFire`, `heavenAltar`, `pineSeat`, `palisade`, `ferryBoat`, `landingStage`, `slabWalk`, `slabWalkKerb`, `slabRest` |
+| Walk-in copies and rooms | 206 | 73 buildings with a real doorway (`...Open`), 133 rooms (`...Room0` and on) |
+
+## Waiting on the owner: not built
+
+| What | Where asked | Advice in the sheet |
+| --- | --- | --- |
+| The Fallen God's hollow skull, with an eye to look out of | sheet 14, question 2; `PRIORITIES.md` 13b | yes |
+| A drowned town under the Pool of Lights | sheet 13, question 1 | yes, as lit roofs under the water, after the land pass |
+| A figurehead for the story `touchNose` | sheet 12 | yes |
+| The Queen's Watcher standing up | sheet 8; decision 17 said later | later |
+| A garden up in a tree for `hangingGarden` | sheet 11; decision 17 said later | later |
+| Things for the story chains (the same cup, C4; the bells, C2) | sheets 6, 7, 9, 13 | after the single stories |
+| Rooms in the Nine Star halls; outdoor benches for beast taming | sheets 10, 11 | not now |
+
+## Not now, by the sheets' own word
+
+Pale-clay pits (13), jade cutting (12), copper diggings (11), rooms in the Blood Moon halls and a bog-iron mine (clean-up). An arch in Mirage's own
+sand stone is "a small Blender job later" (8). The amber pits are only a name (16).
+
+## Needs Unity, not Blender
+
+A mirror on `stillPool` (10); `turtleIsle` rising and falling (12); the hum of the swords and the bell's sound (7, 10); flowers growing on sand (8, 9); hard foam lines (9, 12);
+the black blocks and red smears at Cloudpiercer (15).
+
+## Proposed in `ASSETS-NEEDED.md`, asked for by no sheet: not built
+
+A larger prop set for secrets, marks in the Glass Field, letters on the Drowned Gate, caverns for six lands, halls with rooms for the four new sects.
+
+## Not checked
+
+Nothing here was seen in Unity: the redrawn pieces and the nine new house sets have only been seen in Blender. Sizes and collision boxes of the redrawn pieces are unchanged in the code, except
+the new stair, which has its own boxes. The rooms were checked by count, by one walk-in house a set and by 26 rooms of the shared kit, not one by one.

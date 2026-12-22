@@ -3,7 +3,7 @@
 Plan to use: `prep/plans/thousandIsles.json`. Views: `prep/views/thousandIsles.txt`, 26.
 **Nothing was built, dry run or seen in the game.** Marks: **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
 
-Do first: apply `shared-homes.patch`, then make and install `homesIsles` in full. The plan names that set; without it the build stops.
+Do first: apply `shared-homes.patch`, then `python art/blender/landhomes/install.py thousandIsles` (the set `homesIsles` is whole, 41 models). The plan names that set; without it the build stops.
 
 ## Faults
 Pictures: `batch-thousandIsles-…-frostpeak-views-thousandIsles/`, 2026-12-18 08:12, and `overhaul/verify1/thousandIsles-hpTurtleIsle.png`. The land was rebuilt later (report 12-18 23:33), so look again first.
@@ -16,7 +16,7 @@ Pictures: `batch-thousandIsles-…-frostpeak-views-thousandIsles/`, 2026-12-18 0
 | lotusRing, hpTurtleIsle, netmend | clumps of bamboo | planted bamboo becomes fan palm |
 | pirateHulk | a boat-shaped box alone on sand | camp, flag, weapon rack, stores. The model is unchanged |
 | pagodaEast, pavilions, stele | nothing round them | lamps, seats, palms |
-| lighthouses | European red and white stripes | **not cured**: a kit repaint |
+| lighthouses | European red and white stripes | **repainted 2026-12-21**: bare coral-stone foot, limewash, thin sea-green bands, green cap; comes with `--set isles` |
 | coral, harbour, lotusPavilion | thick white foam lines | **not cured**: water shader, all lands |
 
 Good, leave alone: the harbour shape, palace and stair, limestone stacks, divers' houses, boats.
@@ -29,8 +29,8 @@ Good, leave alone: the harbour shape, palace and stair, limestone stacks, divers
 - **Pagoda path:** `grade` 0.24 (was 28%).
 - **One new seat**, "the seat across from the island" near 9672 E, -3212 N. It is last in `seats`, but kept places found after the seats share its dice, so herbs, ore and trees may move. Compare the dry runs.
 
-## House set draft
-Read `art/blender/homes-thousandIsles/land.py`. White and shell-pink coral walls, pale palm thatch, turquoise glaze and doors, cloth shades. It suits the gold palace well. **Change nothing.**
+## House set: made, 2026-12-21
+Whole: 41 models in `art/blender/out/homes-thousandIsles/`, looked at from front and back (`sheet-front.jpg`, `sheet-back.jpg`). **Not installed, not seen in Unity.** White and shell-pink walls, pale thatch, turquoise glaze and doors. Roof edges are sun-bleached timber.
 
 ## Job 11: the island that rises and falls
 **Read in the code**
@@ -60,7 +60,7 @@ Read `art/blender/homes-thousandIsles/land.py`. White and shell-pink coral walls
 
 ## Side stories
 - `islandBreathes`: words ready, but **one beat is in the wrong place.** It uses "the seat by the coral", which stands at 9377 E, -2331 N, about 1,040 m from the island. Use the new "the seat across from the island" instead. Also its line says "a long breath"; the sea's rings already keep 14 s.
-- `unpaintedBoards`: **not ready.** The quay is built as plain stone (`pearl_quay` in `art/blender/steamkit/isles.py`): there are no painted or bare boards, so the `quay` and `bare` lines describe something that is not there. It needs coloured deck boards on the model first. **My recommendation: do it in Blender by code, with the island's rebuild.**
+- `unpaintedBoards`: **ready.** The quay now has 38 deck boards in old paint with four left bare (`build.py -- --set isles`), and the story is typed in `stories-13-16.patch`.
 - `touchNose`: waits on a figurehead model. Owner's answer needed: may it be built in Blender by code? **My recommendation: yes.**
 
 ## Shared code, not in the plan

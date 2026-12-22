@@ -3,7 +3,7 @@
 Plan to use: `prep/plans/venomJungle.json`. Views: `prep/views/venomJungle.txt`, 30.
 **Nothing was built, dry run or seen in the game.** Marks: **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
 
-Do first: apply `shared-homes.patch` and `border-country.patch`, then make and install `homesJungle` in full. The plan names that set; without it the build stops.
+Do first: apply `shared-homes.patch` and `border-country.patch`, then `python art/blender/landhomes/install.py venomJungle` (the set `homesJungle` is whole, 41 models). The plan names that set; without it the build stops.
 
 ## Faults
 Pictures: `batch-thousandIsles-…-frostpeak-views-venomJungle/`, 2026-12-18 08:12, and `overhaul/verify1/venomJungle-hangingGarden.png`. The land was rebuilt later (report 12-18 22:17), so look again first.
@@ -30,8 +30,8 @@ Good, leave alone: the canopy, the gorge and falls, the tree houses, the idol it
 - **Halts:** `haltBattle`, `haltMirage`, `haltWar`, added last in `places`.
 - **Paths** to the idol, both far pens and the gorge pavilion: `grade` 0.24 (were 27 to 28%).
 
-## House set draft
-Read `art/blender/homes-venomJungle/land.py`. Split bamboo and mat walls on stilts, olive palm thatch, creepers, herb bundles. It fits. **Change nothing.** The plan's old `colours` (red lacquer to green) stay; the set names neither colour.
+## House set: made, 2026-12-21
+Whole: 41 models in `art/blender/out/homes-venomJungle/`, looked at from front and back (`sheet-front.jpg`, `sheet-back.jpg`). **Not installed, not seen in Unity.** Bamboo and mat walls on stilts, olive palm thatch, creepers. The plan's old `colours` stay; the set names neither colour.
 Watch: the houses stand on stilts, and the ground here steps. Look for floating or buried posts.
 
 ## Other recorded faults
