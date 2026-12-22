@@ -27,7 +27,10 @@ I thought the open stones might only be the camera. They are not: `leaning-stone
 
 **Waiting in the working files, not yet built:** no bushes and no green firs in Soul Valley's plan, and a clear forecourt at the palace in the Isles' plan.
 
-## The five fixes most worth doing, with no mend yet
+**Added later the same day, from the maker's message:** mends are now also written, not built, for the hidden nest, garden and pools (6), the palace forecourt (10) and Netmend's halt (11).
+The Coast is not being built again this round, so its findings wait.
+
+## The five fixes most worth doing, with no mend when I looked
 | # | Fix | Why | Cost |
 | --- | --- | --- | --- |
 | 1 | The plum blossom (finding 1) | It is Soul Valley's own tree, and stands in most of its pictures | Kit |
@@ -109,6 +112,7 @@ I thought the open stones might only be the camera. They are not: `leaning-stone
 - A bush stands in the arch, `arch-east`. New. Land.
 - Brown board sheds among the white houses, `gold-st2`, `ring-st2`. Small. Agent.
 - The island reads as a turtle from `isle-near` and `seat-breath`, but its shell is one smooth green mound. A few shell plates would settle it. Small. New. Kit.
+- `coral-seat` does **not** show the turtle island, though the sheet asks for it. My message to the maker said it did; I looked again and was wrong. View point. Agent.
 
 ## In more than one land
 - **Lanterns too large and too low.** They fill the view at head height: Coast `town-net`, `salt-st1`, `stone-st2`; Valley `arrive`, `lantern-night`, `gorge-st2`; Isles `town-palace`. Noticeable. Known from lands 6 to 8.
@@ -133,7 +137,7 @@ I thought the open stones might only be the camera. They are not: `leaning-stone
 - **Coast:** Tidewatch and its harbour (`town-air`, `quay`), the bones from the air (`bones-air`).
 - **Valley:** Lantern Rest, best at night (`lantern-night`), the soul gates, the ring of stones (`circle`) but for the open tops.
 - **Jungle:** Nineleaf Camp by day and night (`camp-st1`, `camp-night`), the river houses (`fern-quay`), the old war road's halt (`war-halt`).
-- **Isles:** Pearlhaven by day and night (`town-pearl`, `town-night`), the harbour bell (`bell`), the seat over the coral (`coral-seat`). The best of the four lands.
+- **Isles:** Pearlhaven by day and night (`town-pearl`, `town-night`), the harbour bell (`bell`), the view from `coral-seat`: a lighthouse, sea stacks and far hills. The best of the four lands.
 - **Log cabins** are gone from the villages of all four, and the pink cherries with them, but for one far across the water in `b-battle`.
 
 ## Could not be judged
