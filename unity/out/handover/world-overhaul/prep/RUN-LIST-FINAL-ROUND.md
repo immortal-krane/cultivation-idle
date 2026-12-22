@@ -30,7 +30,7 @@ Then:
 
 ## 1. Patches, in four stages (20 min, Unity idle)
 Decided by the coordinator, 2026-12-22. **`lands-13-16` puts in every patch itself.** After each stage: let Unity compile (20 s), read the console, 0 errors, then the next. So a fault can be traced to its stage.
-All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 22 go on, and `rice-water` comes out again cleanly. **Only `ember-look` has been compiled, in a copy, and its shader never. Two shaders are new to Unity: `Fire.shader` and `Cave.shader`.**
+All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 23 go on, and `rice-water` comes out again cleanly. **Only `ember-look` has been compiled, in a copy, and its shader never. Two shaders are new to Unity: `Fire.shader` and `Cave.shader`.**
 
 | Stage | Patches, in order | What the player gets |
 | --- | --- | --- |
@@ -49,6 +49,7 @@ All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 2
 | | `stories-check-reach` | nothing: the story check flies where it must |
 | | `story-spots`, then `story-spots-check` | the beast stays back while one sits at the Mother Tree; "the water is down" is asked on dry ground; Mo Gang is out of the house |
 | | `cave-lines` | cave walls without fine stepped lines. Look for `Cave.shader` in the console |
+| | `ring-the-bell` (**only once reviewed**; came in after the review) | one may strike the Bell of Frostpeak, for nothing but its sound |
 | **C. Places over water, shared** | `stand-on-planks`, `fens-over-water`, `find-over-water` | one stands on planks and floors, not on the sea bed; the shrine's reliquary can be seen and searched |
 | **D. Rice water, shared, last** | `rice-water` | terraces end in a smooth edge, with less water |
 
@@ -56,6 +57,7 @@ All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 2
 - **Before stage A,** look at one pier in the packaged game as it is now (5 min): try to walk on from the shore. `pier-landings` was worked out from the ground file, and nobody has seen the fault.
 - **`rice-water` comes out for all lands** (`git apply -R`) if it moves any kept place, or if its terraces cannot be walked (the trial in step 5).
 - **Do not apply:** `ember-plan` and `emberhook-pine` (inside the Ember draft of step 3); `finds-at-edge`, `bare-bushes`, `wide-models` (in already); `exact-paths` (it would also change four other lands; `faults.md`, 37).
+- **Not in this round: `mill-in-canal`.** It needs its own small kit set and Willowmere rebuilt, which comes later with the six lands' granaries.
 - **For later:** `pier-lantern`, lanterns that float over the piers. It needs Blackwind Marsh rebuilt.
 - **The review is in** (`prep/REVIEW-FINAL-ROUND.md`), and its faults are mended here or in the patches: the plum's name, the reliquary's height, the short run, the plum's build, `cmp.py`, the pier boards, the story check's walking time. All 22 patches and the mends have now had a full read. **No fault is open.** The last one, a tide check that could never pass, was mended in `story-spots-check` (`1c76ad3c`); that mend was read by `lands-13-16`, and all 22 were tried in order again with it. `lowestTide/low` now writes two lines: asked on the shore, and not asked while standing in the water. "LOOK (could not set up)" on the second means it was not tested. **If `stories-check-reach` changes again, try the whole order again.**
 - Look in `prep/faults/` for anything newer.
@@ -135,7 +137,7 @@ Read the checks. Mend and rebuild now, not after the pack. Commit.
 78 views of the old lands from the owner's copy, `unity/Builds/World-owner-2026-12-22`. Read only, made-up `-account` folder. Can also be done first of all, while nothing else runs.
 
 ## 8. The one pack (about 35 min)
-1. **A place held for the Bell of Frostpeak:** striking it, no reward (the owner said yes, 2026-12-22). `prep-code` is drafting it. It goes in here, before the pack, if it is drafted and reviewed: compile, 0 errors. If it needs Frostpeak rebuilt it waits, as that land is not in this round. It must not change the shape of the save without a migration. Then in step 9: strike it once.
+1. **The Bell of Frostpeak** is drafted (`ring-the-bell`, `869d937f`; `faults.md`, 42) and went in at stage B: only a compile and this pack, no rebuild of Frostpeak, nothing saved. If its review came too late for stage B, put it in now and compile: 0 errors.
    Anything else that needs only a pack must be in now. `cave-lines` and `story-spots` need only the pack, and went in at stage B.
 2. Look for an AscendantDao process no session started. If there is one, wait and tell the coordinator.
 3. Copy `unity/Builds/World` beside itself (4.2 GB; 116 GB free). Never touch `World-owner-2026-12-22`.
@@ -150,7 +152,7 @@ In this order, so faults show early:
 | 2 | Stories: `story-check.py c1 <land>` for 13 to 16, then the Coast, the Isles, the Jungle, the Valley and Frostpeak (Mo Gang) | *est.* 20 to 30; no time on record |
 | 3 | Pictures and sheets | 4 to 5.5 a land: 47 |
 | 4 | Border and town walks | 1.6 each, 37 of them: 60. Look at the pictures meanwhile |
-| 5 | `folk/folk-check.py`, `hunts/hunts-check.py`, the same with `-den`, `hunts/faults-check.py` (the burst without enough qi, never proven), caves and perches as on the last pack (`TEST-RESULTS.md`), and an older save opened from a copy | *est.* 30; no times on record |
+| 5 | `folk/folk-check.py -shots` (two new lines for the bell, and the picture `frostpeak-bell`: does its ring of light lie well on the floor?), `hunts/hunts-check.py`, the same with `-den`, `hunts/faults-check.py` (the burst without enough qi, never proven), caves and perches as on the last pack (`TEST-RESULTS.md`), and an older save opened from a copy | *est.* 30; no times on record |
 
 A check of row 5 that is not run is written down as not run.
 `python batch/chain.py after <lands> --only sites`, then `--only views,sheets`, then `--only walks`.
