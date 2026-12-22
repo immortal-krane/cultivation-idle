@@ -2,8 +2,8 @@
 
 Plan: `prep/plans/fallenBattlefield.json` (today's plan, edited). Views: `prep/views/fallenBattlefield.txt`, 42.
 **Not built and not seen in the game.** Marks: **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
-**Checked by script, 2026-12-21** (no Unity): the plan parses; every model is in the kit or the set; the three patches below go on one after another in a copy; no arch, halt or seat stands in water, in a house or off the land's own tiles; no arch's foot is on another road; nothing set round a place is in water, in a house, on a road or on a path. No two house plots touch. This used the ground of the last dry run (12-18), so places the new plan moves are checked on the old ground.
-**Not dry run**: the machine was busy packing. The counts below come from the last reports and the edits, not from a run.
+**Checked by script, 2026-12-21** (no Unity): the plan parses; every model is in the kit or the set; the four patches below go on one after another in a copy; no arch, halt or seat stands in water, in a house or off the land's own tiles; no arch's foot is on another road; nothing set round a place is in water, in a house, on a road or on a path. No two house plots touch. This used the ground of the last dry run (12-18), so places the new plan moves are checked on the old ground.
+**Dry run: passes** (another session's private copy, 2026-12-21, 23:12 to 23:28, with every house set in place; results read 12-22). Every house of every town placed, roads and bridges as today, no building on a road, no cabin or old farmhouse left. **Changed after that run, not yet run again:** the waystones of three halts and the tent and fire of the shore halt, which reached onto the road's edge and would have been left out without a word; and `seatCreek`, held at (917, -3101), where it is today, because it had moved 718 m by itself.
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project**. Do not apply them again.
 
 ## Run it, in this order
@@ -21,6 +21,7 @@ cp unity/out/handover/world-overhaul/prep/views/fallenBattlefield.txt unity/out/
 git apply unity/out/handover/world-overhaul/prep/stories-13-16.patch
 git apply unity/out/handover/world-overhaul/prep/stories-models.patch
 git apply unity/out/handover/world-overhaul/prep/model-seats.patch
+git apply unity/out/handover/world-overhaul/prep/seat-face.patch
 ```
 From `unity/out/handover`:
 ```bash
@@ -33,8 +34,10 @@ python batch/spans.py work fallenBattlefield --force
 4. **Expect in the second report:**
    - Roads 18 on the report's line (23 in the JSON), bridges 4: the same as the first run. Banner's Rest 18, The Iron Line 14, Last Well 13, countryside 5: all placed.
    - `a gate over` 7 times (was 4), all `warArch`; no `cinderGate`. 102 places (was 95): the seven halts.
-   - Kept places: 4 fish, 5 herb, 1 hidden, 2 hunt, 1 king, 1 lair, 3 land, 3 landmark, 11 meeting, 17 ore, 6 seat (7 with the skull's), 3 secret, 12 shelter, 2 wood. Same counts as today; shelters, meetings and gathering spots may move near the new arches and halts.
-   - The war pieces: 88 before, 88 after, none on a road. The Banner That Will Not Fall is near (3950, -3720).
+   - Kept places: 4 fish, 5 herb, 1 hidden, 2 hunt, 1 king, 1 lair, 3 land, 3 landmark, 11 meeting, 17 ore, 6 seat (7 with the skull's, once `model-seats.patch` is in), 3 secret, 12 shelter, 2 wood. Same counts as today. Shelters, meetings and gathering spots do move, some by kilometres: that is the search finding new room, not a fault.
+   - The war pieces: 88 before, 88 after, none on a road. The Banner That Will Not Fall is near (3916, -3770), 713 m from where it was. **On purpose**: do not hold it. `the seat on Ash Creek` stays at (917, -3101).
+   - A roof is 91 m away on the roads on the whole (was 101), but 559 m at the worst (was 429).
+   - The hunting ground of the Revenant Lines moves 200 m.
    - `models used` names `hmField…`, no `cabin…`, no `farmHouse…`. No `no kit model fits`, no `with no model`.
 ```bash
 python batch/chain.py before ghostlightFens,fallenBattlefield,cloudpiercer,southernWilds
@@ -64,7 +67,7 @@ Take the old land once first, for a before and after: `prep/fresh-pictures-13-16
 | `fallenGod`, `godHand`, `godFace` | the way in under the ear, on the side of the open hand; a lamp on the shelf behind the broken eye |
 | `swordGrave` | the swords in the open, lanterns and spears beside them |
 | `lastBanner`, `generalsSeat`, `generalsSeat-night`, `generalsMound`, `cairn` | nothing hides them; the cairn is uphill and west of the wood |
-| `seatSand-banner` | the standing banner, about 190 m off, on red ground with sand behind |
+| `seatSand-banner` | the standing banner, about 180 m off, on red ground with sand behind |
 | `seatScarlet`, `country1` to `country3` | thin dry grass, dead trees, no blossom |
 
 ## Faults
@@ -127,6 +130,5 @@ Nothing here blocks the build. One question is **open and left as it is**: the w
 
 ## Unproven
 - The walk up inside the skull and the seat on its shelf, 6.8 m up: `stories-models.md` says how to check it.
-- That moving the banner leaves the war pieces after it where they were. Compare the lists.
-- That the halts count as rain cover (a roof every 101 m on average, the least of any land).
+- That the seat where the sand begins, which faces 60 degrees, shows the banner at 127 without turning the camera.
 - The General may wake before the `night` line shows.

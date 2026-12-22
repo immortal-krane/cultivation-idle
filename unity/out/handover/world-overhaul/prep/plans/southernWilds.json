@@ -201,7 +201,7 @@
     {"id": "stockade38", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8989.1, -4829.1], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 333.75, "clear": 0},
     {"id": "stockade39", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9000.3, -4824.5], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 341.25, "clear": 0},
     {"id": "stockade40", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9012.0, -4821.4], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 348.75, "clear": 0},
-    {"id": "haltMirage", "name": "the hunters' halt where the sand ends", "model": "waysideShrine", "size": [5, 5, 4], "near": [7768, -3994], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-9.5, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-4.6, 6.4]}, {"what": "hideRack", "at": [7.6, -1.6], "turn": 80}, {"what": "outdoorWeaponRack", "at": [-6.4, -3]}, {"what": "waterVat", "at": [5.4, -4.6]}, {"what": "campFire", "at": [-5.4, 3.6]}, {"what": "trees/fanPalm", "at": [-9.6, -6], "height": 3.6}, {"what": "trees/datePalm", "at": [9.8, -6], "height": 8}]}
+    {"id": "haltMirage", "name": "the hunters' halt where the sand ends", "model": "waysideShrine", "size": [5, 5, 4], "near": [7768, -3994], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-9.5, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-3.4, 5.4]}, {"what": "hideRack", "at": [7.6, -1.6], "turn": 80}, {"what": "outdoorWeaponRack", "at": [-6.4, -3]}, {"what": "waterVat", "at": [5.4, -4.6]}, {"what": "campFire", "at": [-5.4, 3.6]}, {"what": "trees/fanPalm", "at": [-9.6, -6], "height": 3.6}, {"what": "trees/datePalm", "at": [9.8, -6], "height": 8}]}
   ],
   "hunts": {"huntersTrails": [9130, -5480], "giantsHollow": [9620, -5890]},
   "banks": [
@@ -215,10 +215,10 @@
     {"name": "the plot above the beach", "at": [10440, -4900]}
   ],
   "seats": [
-    {"id": "seatElder", "name": "the seat before the Elder", "at": [9580, -5150], "within": 70, "on": "field"},
+    {"id": "seatElder", "name": "the seat before the Elder", "at": [9580, -5150], "within": 70, "on": "field", "face": [9560, -5236]},
     {"id": "seatCape", "name": "the seat with the sea on three sides", "at": [10500, -5300], "within": 340, "on": "hill"},
     {"id": "seatGorge", "name": "the seat over the gorge", "at": [8790, -5020], "within": 200, "on": "hill"},
-    {"id": "seatReeds", "name": "the seat in the reeds", "at": [8060, -6440], "within": 240, "on": "shore"},
+    {"id": "seatReeds", "name": "the seat in the reeds", "at": [7908, -6453], "within": 12, "on": "shore"},
     {"id": "seatHollow", "name": "the seat above the Giants' Hollow", "at": [9470, -5830], "within": 240, "on": "hill"},
     {"id": "seatPalms", "name": "the seat under the beach palms", "at": [10600, -4640], "within": 300, "on": "wood"}
   ],

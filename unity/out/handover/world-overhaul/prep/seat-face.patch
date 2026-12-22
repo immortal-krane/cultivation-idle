@@ -1,0 +1,29 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs b/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs
+index 6dc2784..1b913ea 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandPlaces.cs
+@@ -9,7 +9,7 @@
+ //              `over` is how far its middle is out from the shore, `rides` how high its foot is over the water
+ //   "isles"    { id, name, model, size, near, radius, keeps, walk }: an island made in a lake, a building on it and a stone walk
+ //              out to it; with walk false, a thing frozen into the lake's own ice
+-//   "seats"    quiet places to sit: { id, name, at, within, on }, where `on` is "shore", "hill", "wood" or "field"
++//   "seats"    quiet places to sit: { id, name, at, within, on }, where `on` is "shore", "hill", "wood" or "field"; "face": [east, north] is what one sits down to look at
+ //   "climb"    how far from a road a secret of the heights may lie, in metres
+ //   "hunts"    the website's hunting grounds, by id; "banks" and "plots" { name, at }; "mines" where the ore is thickest
+ //
+@@ -244,13 +244,14 @@ namespace AscendantDao.EditorTools
+             foreach (var j in list.Items)
+             {
+                 string on = j["on"].AsString(); float view = on == "wood" ? 9f : 50f; System.Func<Vector2, Vector2> front = on == "shore" ? (System.Func<Vector2, Vector2>)(p => ToWater(p, 14f)) : on == "wood" ? (System.Func<Vector2, Vector2>)Down : BestOutlook;
++                bool faces = j["face"] != null; if (faces) { var to = U(EN(j["face"])); front = p => (to - p).normalized; }
+                 seat(Reserve(rnd, "seat", j["id"].AsString(), j["name"].AsString(), "", room, new Rule { near = U(EN(j["at"])), within = Num(j, "within", 300), tries = 9000, front = front, score = (p, k) =>
+                 {
+                     if (!quiet(p, k, on == "wood" ? 22f : 34f)) return 0f;
+                     if (on == "wood") return WoodNoise(p) - 0.3f;
+                     if (on == "shore" && (fromWater[k] < 3f || fromWater[k] > 10f)) return 0f;
+                     float over = Hat(p.x, p.y) - Around(p, 60f); if (on == "hill" && over < 1.2f) return 0f;
+-                    float see = Outlook(p, front(p)); return see < 60f ? 0f : see / 250f + (on == "hill" ? over / 12f : 0.3f);
++                    float see = Outlook(p, front(p)); return see < 60f && !faces ? 0f : see / 250f + (on == "hill" ? over / 12f : 0.3f);
+                 } }), view);
+             }
+         }

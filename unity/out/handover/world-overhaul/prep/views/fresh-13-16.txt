@@ -39,7 +39,7 @@ field-lastBanner eye 1103 -3922 2.5 22 -14 0 hour=10
 field-generalsSeat-night eye 3686 -3200 2.5 60 -12 0 hour=22
 field-generalsMound stand 553.8 -3904.2 0 103 8 6 hour=10
 field-cairn stand 705.5 -3942.6 0 240 8 6 hour=10
-field-seatSand-banner stand 3772.2 -3662.2 0 108 8 6 hour=10
+field-seatSand-banner stand 3772.2 -3662.2 0 127 8 6 hour=10
 field-seatScarlet stand 919.7 -3974.2 0 277 8 6 hour=10
 # cloudpiercer
 cloud-seaward-air eye 9398 2115 24.0 78 16 0 hour=10
@@ -58,7 +58,7 @@ cloud-b-sea stand 9728.8 1609.9 0 133 8 6 hour=10
 cloud-stairFoot stand 8483.7 3022.3 0 315 8 6 hour=10
 cloud-upstruck stand 9024.3 3035.7 0 25 8 6 hour=10
 cloud-hermitage stand 7631.2 2580.2 0 12 8 6 hour=10
-cloud-pavilionB-road stand 8985.8 2486.7 0 8 8 6 hour=10
+cloud-pavilionB-road stand 8887.0 2558.0 0 28 8 6 hour=10
 cloud-wellBridge stand 8932.3 3185.4 0 115 8 6 hour=10
 cloud-skyHall stand 8560.0 3252.0 0 358 8 6 hour=10
 cloud-seatSea stand 9392.9 2016.6 0 150 8 6 hour=10

@@ -2,8 +2,8 @@
 
 Plan: `prep/plans/southernWilds.json` (today's plan, edited). Views: `prep/views/southernWilds.txt`, 35.
 **Not built and not seen in the game.** Marks: **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
-**Checked by script, 2026-12-21** (no Unity): the plan parses; every model is in the kit or the set; the three patches below go on one after another in a copy; no arch, halt or seat stands in water, in a house or off the land's own tiles; no arch's foot is on another road; nothing set round a place is in water, in a house, on a road or on a path. **Plot outlines:** 29 pairs touch, by 0.2 m at most, all of them lengths of the stockade, which are meant to join. No two houses touch. This used the ground of the last dry run (12-18), so places the new plan moves are checked on the old ground.
-**Not dry run**: the machine was busy packing. The counts below come from the last reports and the edits, not from a run.
+**Checked by script, 2026-12-21** (no Unity): the plan parses; every model is in the kit or the set; the four patches below go on one after another in a copy; no arch, halt or seat stands in water, in a house or off the land's own tiles; no arch's foot is on another road; nothing set round a place is in water, in a house, on a road or on a path. **Plot outlines:** 29 pairs touch, by 0.2 m at most, all of them lengths of the stockade, which are meant to join. No two houses touch. This used the ground of the last dry run (12-18), so places the new plan moves are checked on the old ground.
+**Dry run: passes** (another session's private copy, 2026-12-21, 23:12 to 23:28, with every house set in place; results read 12-22). Every house of every town placed, roads and bridges as today, no building on a road, no cabin or old farmhouse left. **Changed after that run, not yet run again:** the halt's waystone; `seatReeds`, held at (7908, -6453), where it is today, because The Lamp in the Reeds looks over the water from there; and `face` on `seatElder` (see below).
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project**. Do not apply them again.
 
 ## Run it, in this order
@@ -21,6 +21,7 @@ cp unity/out/handover/world-overhaul/prep/views/southernWilds.txt unity/out/hand
 git apply unity/out/handover/world-overhaul/prep/stories-13-16.patch
 git apply unity/out/handover/world-overhaul/prep/stories-models.patch
 git apply unity/out/handover/world-overhaul/prep/model-seats.patch
+git apply unity/out/handover/world-overhaul/prep/seat-face.patch
 ```
 From `unity/out/handover`:
 ```bash
@@ -33,8 +34,10 @@ python batch/spans.py work southernWilds --force
 4. **Expect in the second report:**
    - Roads 18 on the report's line (24 in the JSON), bridge 1: the same as the first run. Redcord Watch 44, Cordhaven 12, Reedmere 18, countryside 5: all placed, and 5 of 5 stilt houses at the waterside.
    - `a gate over` 4 times (was 3). 56 places (was 55): the halt.
-   - Kept places: 3 fish, 14 herb, 1 hidden, 2 hunt, 1 king, 1 lair, 3 land, 3 landmark, 9 meeting, 6 seat, 3 secret, 12 shelter, 10 wood. Same counts as today; shelters, meetings and gathering spots may move near the new arches and halts.
-   - Paths to the Last Red Cord, the idol, and the north, gorge and cape pavilions still exist, at 24% or less. If one is gone, take its `grade` out of the plan.
+   - Kept places: 3 fish, 14 herb, 1 hidden, 2 hunt, 1 king, 1 lair, 3 land, 3 landmark, 9 meeting, 6 seat, 3 secret, 12 shelter, 10 wood. Same counts as today. Shelters, meetings and gathering spots do move, some by kilometres: that is the search finding new room, not a fault.
+   - Paths to the Last Red Cord, the idol, and the north, gorge and cape pavilions are all there: 25, 24, 26, 24 and 22% (were 33, 28, 29, 26 and 24).
+   - `the seat before the Elder` with `seat-face.patch` faces the Elder at (9560, -5236). Without the patch it stood at (9579, -5167) and looked east-south-east, 75 degrees past her.
+   - The hunter's bones (`wildsBones`) move from (8484, -3490) to about (9316, -6104), 870 m south of the last red cord. The hint and the story still fit: neither says which way or how far.
    - `models used` names `hmWilds…`, `stiltHouseA` 5, no `cabin…`, no `resCommon…`. No `no kit model fits`, no `with no model`.
 ```bash
 python batch/chain.py before ghostlightFens,fallenBattlefield,cloudpiercer,southernWilds
@@ -93,7 +96,7 @@ Good, leave alone: the canopy, the falls, the stone ring, the timber bridge, the
 - **Arch:** this land has **one** road out. A `stockadeGate` stands on it at (7722, -3965). The three gates of Redcord Watch stay.
 - **Halt:** `haltMirage`, added last in `places`.
 - **Paths:** `grade` 0.24 for the Last Red Cord (was 33%), the idol (28%), and the north, gorge and cape pavilions (24 to 29%). **Unproven:** the builder may find no gentler way.
-- **The seat before the Elder** stands at (9597, -5033), across the road, in a wood, and sees 41 m. The Elder is 200 m away. It now looks for open ground by (9580, -5150). **Unproven:** which way it will face.
+- **The seat before the Elder** stands at (9597, -5033), across the road, in a wood, and sees 41 m. The Elder is 200 m away. It now looks for open ground by (9580, -5150), about 70 m from her. The dry run set it there but facing past her, so it has `face` in the plan and needs `seat-face.patch`.
 
 ## Other recorded faults
 - Paths: 136 place ways and 112 roads, 0 cut short. **Clean; keep it so.**
@@ -112,7 +115,7 @@ Typed in `stories-13-16.patch`. They compile; none was played. More: `stories-13
 | The Watcher's Book | ready: the reach is 17 m and the tree is west |
 | The Tamer Who Came South | ready; the box is at (8378, -6787), the seat at (7943, -6433) |
 | The Face on the Idol | ready with this plan, which puts the baskets there |
-| What the Elder Is Given | ready, once the seat is seen to face the Elder |
+| What the Elder Is Given | ready with `seat-face.patch`; look that the Elder is before one |
 
 ## House set: made
 Whole: 41 models in `art/blender/out/homes-southernWilds/`, looked at from front and back in Blender. **Not installed, not seen in Unity.** The thatch is the weathered `#a98f52`.
@@ -124,7 +127,5 @@ Group C of `prep/SCHEDULE.md`: lands 13 to 16, one join and one pack, about 1 h 
 Nothing here blocks the build. The game's own hint for the Watcher's Platform says "East, the oldest tree the hunters will not cut", but the tree is **west** of Redcord Watch. The new story says west. **My recommendation: change the hint too;** it is shared with the web game.
 
 ## Unproven
-- That gentler paths exist for the five with a `grade`.
-- Which way the seat before the Elder will face.
-- That the clearings leave gathering spots where they were.
+- `seat-face.patch`: it goes on, but is not compiled or run yet. It lets a seat in a plan say what it looks at. The plan is safe without it: the key is then not read.
 - That the book is seen on the deck of the Watcher's Platform.

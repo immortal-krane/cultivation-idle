@@ -2,8 +2,8 @@
 
 Plan: `prep/plans/ghostlightFens.json` (today's plan, edited). Views: `prep/views/ghostlightFens.txt`, 45.
 **Not built and not seen in the game.** Marks: **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
-**Checked by script, 2026-12-21** (no Unity): the plan parses; every model is in the kit or the set; the three patches below go on one after another in a copy; no arch, halt or seat stands in water, in a house or off the land's own tiles; no arch's foot is on another road; nothing set round a place is in water, in a house, on a road or on a path. No two house plots touch. This used the ground of the last dry run (12-18), so places the new plan moves are checked on the old ground.
-**Not dry run**: the machine was busy packing. The counts below come from the last reports and the edits, not from a run.
+**Checked by script, 2026-12-21** (no Unity): the plan parses; every model is in the kit or the set; the four patches below go on one after another in a copy; no arch, halt or seat stands in water, in a house or off the land's own tiles; no arch's foot is on another road; nothing set round a place is in water, in a house, on a road or on a path. No two house plots touch. This used the ground of the last dry run (12-18), so places the new plan moves are checked on the old ground.
+**Dry run: passes** (another session's private copy, 2026-12-21, 23:12 to 23:28, with every house set in place; results read 12-22). Every house of every town placed, roads and bridges as today, no building on a road, no cabin or old farmhouse left. It used the plan before the last small moves (three arches by 4 to 15 m, one halt by 14 m). **Changed after that run, not yet run again:** those moves, `grove` and `lone`, and the four halts' waystones, which reached onto the road's edge and would have been left out without a word.
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project**. Do not apply them again.
 
 ## Run it, in this order
@@ -21,6 +21,7 @@ cp unity/out/handover/world-overhaul/prep/views/ghostlightFens.txt unity/out/han
 git apply unity/out/handover/world-overhaul/prep/stories-13-16.patch
 git apply unity/out/handover/world-overhaul/prep/stories-models.patch
 git apply unity/out/handover/world-overhaul/prep/model-seats.patch
+git apply unity/out/handover/world-overhaul/prep/seat-face.patch
 ```
 From `unity/out/handover`:
 ```bash
@@ -33,8 +34,9 @@ python batch/spans.py work ghostlightFens --force
 4. **Expect in the second report:**
    - Roads 22 on the report's line (24 with the sect's), bridges 9: the same as the first run. Lampwick 26, Paleford 15, Tallow End 17, Last Light 12, countryside 9: all placed.
    - `a gate over` 7 times (was 3): four new arches. 14 places (was 10): the four halts.
-   - Kept places: 3 fish, 13 herb, 1 hidden, 2 hunt, 1 king, 1 lair, 3 land, 3 landmark, 10 meeting, 3 ore, 6 seat, 3 secret, 12 shelter, 8 wood. Same counts as today; shelters, meetings and gathering spots may move near the new arches and halts.
-   - `the seat on the south shore` lies south of (-342, -6300).
+   - Kept places: 3 fish, 13 herb, 1 hidden, 2 hunt, 1 king, 1 lair, 3 land, 3 landmark, 10 meeting, 3 ore, 6 seat, 3 secret, 12 shelter, 8 wood. Same counts as today. Shelters, meetings and gathering spots do move, some by kilometres: that is the search finding new room, not a fault.
+   - `the seat on the south shore` is near (-458, -6526) and faces the sea (south-west). It moves 660 m **on purpose**: do not hold it where it was.
+   - A roof is 59 m away on the roads on the whole (was 63).
    - `models used` names `hmFens…`, no `farmHouse…` and no `resRich…`. No `no kit model fits`, no `with no model`.
 ```bash
 python batch/chain.py before ghostlightFens,fallenBattlefield,cloudpiercer,southernWilds

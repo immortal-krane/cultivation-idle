@@ -2,8 +2,8 @@
 
 Plan: `prep/plans/cloudpiercer.json` (today's plan, edited). Views: `prep/views/cloudpiercer.txt`, 38.
 **Not built and not seen in the game.** Marks: **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
-**Checked by script, 2026-12-21** (no Unity): the plan parses; every model is in the kit or the set; the three patches below go on one after another in a copy; no arch, halt or seat stands in water, in a house or off the land's own tiles; no arch's foot is on another road; nothing set round a place is in water, in a house, on a road or on a path. **Plot outlines:** one pair touches by 1.1 m at (8459, 3031), the stele at the foot of the Long Stair and the ground beside it; that is today's. This used the ground of the last dry run (12-18), so places the new plan moves are checked on the old ground.
-**Not dry run**: the machine was busy packing. The counts below come from the last reports and the edits, not from a run.
+**Checked by script, 2026-12-21** (no Unity): the plan parses; every model is in the kit or the set; the four patches below go on one after another in a copy; no arch, halt or seat stands in water, in a house or off the land's own tiles; no arch's foot is on another road; nothing set round a place is in water, in a house, on a road or on a path. **Plot outlines:** one pair touches by 1.1 m at (8459, 3031), the stele at the foot of the Long Stair and the ground beside it; that is today's. This used the ground of the last dry run (12-18), so places the new plan moves are checked on the old ground.
+**Dry run: passes** (another session's private copy, 2026-12-21, 23:12 to 23:28, with every house set in place; results read 12-22). Every house of every town placed, roads and bridges as today, no building on a road, no cabin or old farmhouse left. **Changed after that run, not yet run again:** the waystones of the Kunlun and sea halts, which reached onto the road's edge.
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project**. Do not apply them again.
 
 ## Run it, in this order
@@ -21,6 +21,7 @@ cp unity/out/handover/world-overhaul/prep/views/cloudpiercer.txt unity/out/hando
 git apply unity/out/handover/world-overhaul/prep/stories-13-16.patch
 git apply unity/out/handover/world-overhaul/prep/stories-models.patch
 git apply unity/out/handover/world-overhaul/prep/model-seats.patch
+git apply unity/out/handover/world-overhaul/prep/seat-face.patch
 ```
 From `unity/out/handover`:
 ```bash
@@ -33,8 +34,9 @@ python batch/spans.py work cloudpiercer --force
 4. **Expect in the second report:**
    - Roads 19 on the report's line (23 in the JSON), bridges 0, sky bridges and stairs 10: the same as the first run. Cloudsaddle 84, Pinegate 14, Saddlefields 20, Starsilver Rest 14, Seaward 12, countryside 24: all placed.
    - `a gate over` 8 times (was 5): three new arches. 23 places (was 20): the three halts.
-   - Kept places: 4 herb, 1 hidden, 2 hunt, 1 king, 1 lair, 3 land, 3 landmark, 10 meeting, 10 ore, 5 seat, 3 secret, 8 shelter, 10 wood. Same counts as today; shelters, meetings and gathering spots may move near the new arches and halts.
-   - `the pavilion over the east cloud` stands near (9005, 2625), over 92 m up, with a short path and none of its points under a building.
+   - Kept places: 4 herb, 1 hidden, 2 hunt, 1 king, 1 lair, 3 land, 3 landmark, 10 meeting, 10 ore, 5 seat, 3 secret, **5 shelter (was 8)**, 10 wood: 58 in all, was 61. The three shelters are **not lost by a fault**: the builder adds one only where the nearest roof is over 150 m off, and now no stretch is lonely enough. A roof is 44 m away on the whole (was 50) and 157 m at the worst (was 179). It prints one `no room for a rain shelter`; that is this. Other counts as today; meetings and gathering spots do move.
+   - `the pavilion over the east cloud` stands at (8941, 2659), 110 m up, with a path of 110 m at 3% from (8887, 2558), no points under a building. It was 742 m at 28%.
+   - The king of the Long Stair moves 93 m, to (8654, 2937).
    - `models used` names `hmCloud…` in every town; `resCommon…` and `resRich…` stay in Cloudsaddle only. No `cabin…`, no `no kit model fits`, no `with no model`.
 ```bash
 python batch/chain.py before ghostlightFens,fallenBattlefield,cloudpiercer,southernWilds
@@ -65,7 +67,7 @@ Take the old land once first, for a before and after: `prep/fresh-pictures-13-16
 | `b-frost`, `b-kunlun`, `b-sea` and their `-back` | a cloud gate square over the road, both feet on the ground, the halt beside it; no straight line between lawn and snow |
 | `stairFoot`, `monastery`, `skyHall`, `pineBridge`, `wellBridge` | as good as today; nothing on the stair |
 | `upstruck`, `hermitage`, `pavilionA` | things stand round each, none on the path |
-| `pavilionB-road` | the pavilion near the road, its front toward it |
+| `pavilionB-road` | the pavilion 110 m up its path, its front toward the road |
 | `seatEdge`, `seatSea`, `seatPines`, `country1` to `country3` | open views, no pink trees |
 
 ## The black blocks and red smears: cause proven, fixed on 12-17
@@ -102,7 +104,7 @@ Good, leave alone: the needles, the Long Stair with its gates, the chain bridges
 - **Houses:** `homesCloud` in all five towns and on the farms. Cloudsaddle has `keep: "market"`: 84 houses from 11 models would repeat, so its town houses and shops stay with blue-grey roofs. Delete that key to make it all white and cedar.
 - **Arches:** `cloudGate` at the three borders: Frostpeak (5937, 2758), Kunlun (8202, 1584), the coast (9753, 1587). The five gates further in stay.
 - **Halts:** `haltFrost`, `haltKunlun`, `haltSea`, added last in `places`.
-- **The pavilion over the east cloud** stands at 49 m, below the top of the cloud (92 m), at the end of 742 m of 28% path that runs into its own back wall. It moves up to near (9005, 2625) by the road, facing it. **Unproven:** that the cloud is in view from there.
+- **The pavilion over the east cloud** stands at 49 m, below the top of the cloud (92 m), at the end of 742 m of 28% path that runs into its own back wall. It moves up to (8941, 2659), 110 m from the road, facing it. **Unproven:** that the cloud is in view from there.
 - **Dressed:** Upstruck Stone, the hermit's hut, both cloud pavilions.
 
 ## Other recorded faults
