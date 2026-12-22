@@ -146,7 +146,10 @@ Nothing is left here but caverns for six lands, which are not approved.
 
 - Right, before a search: `frostHollow`, `frostCairn`, `kunlunHollow`, `kunlunBones`, `kunlunCairn`, `sandBones`, `sandChest`, and the bell keepers' hall. Pictures: `unity/out/overhaul/n12-for-6-8/finds`.
 - Not seen: `frostUrn` (in a dense wood, the camera saw only branches), and the searched look of all of them.
-- **`sandUrn` stands inside the Queen's Watcher**, so nobody can see it. The builder's placing, not the model. Not put right.
+- **`sandUrn` stands inside the Queen's Watcher**, so nobody can see it. The builder's placing, not the model: `faults/finds-at-edge.patch` (drafted, not compiled) stands it by the searcher.
+- **Paused by the owner, 2026-12-22. Still to do:** Blender's own pictures of 41 of the 48 finds, whole and searched (`structures/finds-1.jpg` to `finds-4.jpg`; `finds-5.jpg` is made), after building the `finds` set in a copy with the new
+  sand and checking that its colour sheet did not move. The job is in `art/blender/out/_try/last_pics2.sh`; nothing starts by itself.
+- **Drafted on paper, not built:** the raised granary one can go into, with its room, and the missing words for the halls of Venom and Soul Valley. Everything about them is in `insides.md`.
 - The sand under `sandBones` and `sandUrn` was greyer than the ground: warmer in `finds.py` since, and it comes with the next `build.py -- --set finds`.
 - The buried caravan's sand mounds (`dunes.py`) read as hard flat facets, paler than the sand round them.
 - `sandColumns` stands at nine places in Mirage: one or two other ruins would help.
