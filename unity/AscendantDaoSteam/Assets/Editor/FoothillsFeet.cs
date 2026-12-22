@@ -101,7 +101,7 @@ namespace AscendantDao.EditorTools
         {
             var t0 = System.DateTime.Now; lifted = steered = 0; unsettled = new List<string>(); var open = new List<UnityEngine.SceneManagement.Scene>();
             for (int b = B0; b <= B1; b++) for (int a = A0; a <= A1; a++) if (Owns(a, b)) open.Add(EditorSceneManager.OpenScene(TileScene(a, b), OpenSceneMode.Additive));
-            Physics.SyncTransforms(); double opened = (System.DateTime.Now - t0).TotalSeconds;
+            MakeSquares(); Physics.SyncTransforms(); double opened = (System.DateTime.Now - t0).TotalSeconds;
             var lost = new List<int>();
             for (int i = 0; i < crowd.people.Length; i++)
             {
@@ -137,17 +137,25 @@ namespace AscendantDao.EditorTools
             // Round what is in the way: from the last clear point before it to the first clear one after it that can be reached.
             Vector3 at;
             if (closed) { if (VillageCheck.Touch(o[0], Waist) != null && Aside(o[0], o[o.Count - 1], o[1], out at)) { o[0] = at; steered++; } }
-            else if (VillageCheck.Touch(o[0], Waist) != null && VillageCheck.Touch(o[1], Waist) != null && Aside(o[0], o[0], o[2], out at)) { o.Insert(1, at); steered++; } // out from behind their counter first
+            else if (VillageCheck.Touch(o[1], Waist) != null)
+            {
+                if (VillageCheck.Touch(o[0], Waist) != null) { if (Aside(o[0], o[0], o[2], out at)) { o.Insert(1, at); steered++; } } // out from behind their counter first
+                else if (Aside(o[1], o[0], o[2], out at)) { o[1] = at; steered++; } // a house's stone foot stands 0.35 m out from the wall the way was planned by: their first step off it, for nothing below moves that one
+            }
             int stuck = 0;
             for (int i = first; i < o.Count - end; i++)
             {
                 if (!Snag(o[i], o[(i + 1) % o.Count], out at)) continue;
                 int from = i; while (from > first && VillageCheck.Touch(o[from], Waist) != null) from--;
                 List<Vector3> round = null; int to = i + 1, last = closed ? o.Count : o.Count - end;
-                for (int tried = 0; to <= last && to < i + 60 && tried < 8; to++)
+                for (int look = 0; look < 2 && round == null; look++) // clear of the goods and posts too, which mostly have nothing to walk into; past them only where there is no other way
                 {
-                    if (VillageCheck.Touch(o[to % o.Count], Waist) != null) continue;
-                    tried++; round = Round(o[from], o[to % o.Count]); if (round != null) break;
+                    to = i + 1;
+                    for (int tried = 0; to <= last && to < i + 60 && tried < 8; to++)
+                    {
+                        if (VillageCheck.Touch(o[to % o.Count], Waist) != null) continue;
+                        tried++; round = Round(o[from], o[to % o.Count], look == 0); if (round != null) break;
+                    }
                 }
                 if (round == null) { if (stuck++ == 0) unsettled.Add("person " + who + (closed ? "" : " going home") + " at " + (-at.x).ToString("0") + " E " + (-at.z).ToString("0") + " N"); continue; }
                 steered++; o.RemoveRange(from + 1, to - from - 1); o.InsertRange(from + 1, round); i = from + round.Count;
@@ -193,7 +201,7 @@ namespace AscendantDao.EditorTools
         }
 
         /// <summary>A short way from `a` to `b` on the real ground, round what stands there, as the points between them; null when there is none.</summary>
-        static List<Vector3> Round(Vector3 a, Vector3 b)
+        static List<Vector3> Round(Vector3 a, Vector3 b, bool goods)
         {
             const float cell = 0.3f; float reach = new Vector2(b.x - a.x, b.z - a.z).magnitude + 10f;
             var cost = new Dictionary<Vector2Int, float>(); var came = new Dictionary<Vector2Int, Vector2Int>(); var spot = new Dictionary<Vector2Int, Vector3>(); var shut = new HashSet<Vector2Int>(); var done = new HashSet<Vector2Int>();
@@ -201,12 +209,12 @@ namespace AscendantDao.EditorTools
             while (open.Count > 0 && done.Count < 9000)
             {
                 var top = open.Min; open.Remove(top); var c = new Vector2Int(top.Item2, top.Item3); if (!done.Add(c)) continue; var p = spot[c];
-                if ((p - b).magnitude < 0.6f && Clear(p, b))
+                if ((p - b).magnitude < 0.6f && Clear(p, b, goods))
                 {
                     var way = new List<Vector3> { b }; for (var k = c; k != start; k = came[k]) way.Add(spot[k]); way.Add(a); way.Reverse();
                     // Straight wherever it can be.
                     var o = new List<Vector3>(); int from = 0;
-                    while (from < way.Count - 1) { int to = Mathf.Min(way.Count - 1, from + 25); while (to > from + 1 && !Clear(way[from], way[to])) to--; if (to < way.Count - 1) o.Add(way[to]); from = to; }
+                    while (from < way.Count - 1) { int to = Mathf.Min(way.Count - 1, from + 25); while (to > from + 1 && !Clear(way[from], way[to], goods)) to--; if (to < way.Count - 1) o.Add(way[to]); from = to; }
                     return o;
                 }
                 for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++)
@@ -217,7 +225,7 @@ namespace AscendantDao.EditorTools
                         q = new Vector3(a.x + n.x * cell, p.y, a.z + n.y * cell); float y;
                         if (new Vector2(q.x - a.x, q.z - a.z).magnitude > reach || !Under(q, out y)) { shut.Add(n); continue; }
                         if (Mathf.Abs(y + 0.02f - p.y) > 0.4f) continue; // too high a step from here, perhaps not from the next
-                        q.y = y + 0.02f; if (VillageCheck.Touch(q, Waist + 0.04f) != null) { shut.Add(n); continue; }
+                        q.y = y + 0.02f; if (VillageCheck.Touch(q, Waist + 0.04f) != null || goods && ByGoods(q)) { shut.Add(n); continue; }
                         spot[n] = q;
                     }
                     else if (Mathf.Abs(q.y - p.y) > 0.4f) continue;
@@ -228,14 +236,17 @@ namespace AscendantDao.EditorTools
             return null;
         }
 
-        /// <summary>Nothing to walk into and no step too high on the straight line between two points.</summary>
-        static bool Clear(Vector3 a, Vector3 b)
+        /// <summary>Within a body's width of something standing in the street, as StepRound counts it.</summary>
+        static bool ByGoods(Vector3 p) { return ByDress(new Vector2(p.x, p.z), 0.27f); }
+
+        /// <summary>Nothing to walk into (nor to brush, with `goods`) and no step too high on the straight line between two points.</summary>
+        static bool Clear(Vector3 a, Vector3 b, bool goods)
         {
             int n = Mathf.Max(1, Mathf.CeilToInt(Vector3.Distance(a, b) / 0.15f)); float was = a.y;
             for (int s = 1; s <= n; s++)
             {
                 var q = Vector3.Lerp(a, b, s / (float)n); float y; q.y = was; if (!Under(q, out y) || Mathf.Abs(y + 0.02f - was) > 0.4f) return false;
-                was = q.y = y + 0.02f; if (VillageCheck.Touch(q, Waist) != null) return false;
+                was = q.y = y + 0.02f; if (VillageCheck.Touch(q, Waist) != null || goods && ByGoods(q)) return false;
             }
             return Mathf.Abs(was - b.y) < 0.4f;
         }
@@ -250,7 +261,7 @@ namespace AscendantDao.EditorTools
                     float w = k * Mathf.PI / 12f, y; var q = at + new Vector3(Mathf.Cos(w), 0, Mathf.Sin(w)) * r;
                     if (!Under(q, out y) || Mathf.Abs(y - at.y) > 0.5f) continue;
                     q.y = y + 0.02f; if (VillageCheck.Touch(q, Waist + 0.06f) != null) continue;
-                    float c = r + 0.3f * (Vector3.Distance(a, q) + Vector3.Distance(q, b) - Vector3.Distance(a, b)) + (FirstTouch(a, q, out hit) ? 2f : 0f) + (FirstTouch(q, b, out hit) ? 1f : 0f);
+                    float c = r + 0.3f * (Vector3.Distance(a, q) + Vector3.Distance(q, b) - Vector3.Distance(a, b)) + (FirstTouch(a, q, out hit) ? 2f : 0f) + (FirstTouch(q, b, out hit) ? 1f : 0f) + (ByGoods(q) ? 1.5f : 0f);
                     if (c < best) { best = c; to = q; }
                 }
             return best < float.MaxValue;

@@ -196,7 +196,7 @@ Shader "AscendantDao/Snowy"
                 if (_ClearCoatMask > 0.5 && !front) input.normalWS = -input.normalWS; // a leaf has two sides
                 InputData data; InitializeInputData(input, surface.normalTS, data);
                 // Only where the picture's alpha says it may lie, if the material asks for that (_Parallax 1): the roofs of a house, not its tables.
-                half white = (_ClearCoatMask > 0.5 ? LandSnowPads(input.positionWS, data.normalWS, 0.5, 1.5, 0.5) : LandSnowPads(input.positionWS, data.normalWS, 0.5, 0.35, 0.52)) * lerp(1, surface.alpha, _Parallax) * 0.96;
+                half white = (_ClearCoatMask > 0.5 ? LandSnowPads(input.positionWS, data.normalWS, 0.5, 1.5, 0.5) : LandSnowPads(input.positionWS, data.normalWS, 0.5, 0.35, lerp(0.52, 0.94, saturate((surface.alpha - 0.75) * 5) * _Parallax))) * lerp(1, saturate(surface.alpha * 2), _Parallax) * 0.96; // near 1: reed, which carries it whole
                 surface.albedo = lerp(surface.albedo, SnowWhite, white); surface.smoothness = lerp(surface.smoothness, 0.12, white); surface.metallic *= 1 - white; surface.occlusion = lerp(surface.occlusion, 1, white * 0.7);
                 InitializeBakedGIData(input, data);
                 half4 color = UniversalFragmentPBR(data, surface); if (AnyIsNaN(color.rgb) || AnyIsInf(color.rgb)) color.rgb = surface.albedo * 0.5;

@@ -545,11 +545,11 @@ namespace AscendantDao.EditorTools
                 if (r.id == null || !r.id.StartsWith("city") && !r.id.StartsWith("sectWay") && r.kind != "avenue") continue;
                 bool street = r.kind == "street" || r.kind == "avenue"; // the avenues from gate to gate; through the market square they are narrower, with packed earth either side
                 var mat = street ? avenue : alley; float size = street ? 2f : 2f, lift = street ? 0.045f : 0.035f;
-                // The road resampled every 2 m, in runs that start inside this tile.
+                // The road resampled every metre, in runs that start inside this tile.
                 var pts = new List<Vector2>();
                 for (int i = 0; i < r.pts.Count - 1; i++)
                 {
-                    float len = Vector2.Distance(r.pts[i], r.pts[i + 1]); int n = Mathf.Max(1, Mathf.CeilToInt(len / 2f));
+                    float len = Vector2.Distance(r.pts[i], r.pts[i + 1]); int n = Mathf.Max(1, Mathf.CeilToInt(len)); // a metre at a time, as the ground is
                     for (int k = 0; k < n; k++) pts.Add(Vector2.Lerp(r.pts[i], r.pts[i + 1], k / (float)n));
                 }
                 pts.Add(r.pts[r.pts.Count - 1]);
@@ -578,9 +578,20 @@ namespace AscendantDao.EditorTools
         /// <summary>Half the width of the avenues' paving where they cross the market.</summary>
         const float MarketWay = 3.4f;
 
+        /// <summary>
+        /// The ground's height as it is drawn round a point of the paving: the highest within half a metre, at most 10 cm over the point itself.
+        /// Between two of the paving's points the ground, folded along its own metres, otherwise comes up through the slabs beside a bank.
+        /// </summary>
+        static float Top(Vector2 q)
+        {
+            float here = Hat(q.x, q.y), top = here;
+            for (int i = 0; i < 8; i++) { float a = i * 0.785398f; top = Mathf.Max(top, Hat(q.x + Mathf.Cos(a) * 0.5f, q.y + Mathf.Sin(a) * 0.5f)); }
+            return Mathf.Min(top, here + 0.1f);
+        }
+
         static void Ribbon(Transform root, string name, List<Vector2> pts, float hw, float lift, float size, Material mat)
         {
-            const int across = 5;
+            int across = Mathf.Max(5, Mathf.CeilToInt(hw * 2f / 0.9f) + 1);
             var verts = new List<Vector3>(); var uvs = new List<Vector2>(); var tris = new List<int>();
             var mid = pts[pts.Count / 2]; float nx = Mathf.Round(mid.x / size), nz = Mathf.Round(mid.y / size); // whole slabs from the middle of the world, so pieces still meet: the packed build keeps few bits of a large number, and far out the slabs tore
             for (int i = 0; i < pts.Count; i++)
@@ -590,7 +601,7 @@ namespace AscendantDao.EditorTools
                 for (int k = 0; k < across; k++)
                 {
                     var q = pts[i] + side * hw * (2f * k / (across - 1) - 1f);
-                    verts.Add(new Vector3(q.x, Hat(q.x, q.y) + lift, q.y));
+                    verts.Add(new Vector3(q.x, Top(q) + lift, q.y));
                     uvs.Add(new Vector2(q.x / size - nx, q.y / size - nz));
                 }
                 if (i == 0) continue;

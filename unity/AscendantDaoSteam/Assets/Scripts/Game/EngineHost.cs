@@ -19,6 +19,7 @@ namespace AscendantDao.Game
 
     public sealed class EngineHost : IDisposable
     {
+        public volatile bool still; // a check holds the world's time (FaultTour): nothing mends or comes back meanwhile
         const int TickMs = 100, ViewMs = 250, SliceMs = 40; // as the website's session: ten ticks a second
 
         public static string ScriptPath { get { return Path.Combine(Application.streamingAssetsPath, "engine", "engine.js"); } }
@@ -194,7 +195,7 @@ namespace AscendantDao.Game
                     while (asked.TryDequeue(out a)) { a(); acted = true; }
                     if (state == EngineState.Ready)
                     {
-                        api.InvokeMethod("tick");
+                        if (!still) api.InvokeMethod("tick");
                         if ((bool)api.InvokeMethod("takeWantsSave")) wantsSave = true;
                         if (acted || clock.ElapsedMilliseconds - lastView >= ViewMs) { view = JsonValue.Parse(Text("view")); Beside(); if (wanted.Length > 0) panel = Panelled(); if (land.Length > 0) sky = JsonValue.Parse(Text("sky", land, (double)hour)); lastView = clock.ElapsedMilliseconds; }
                     }

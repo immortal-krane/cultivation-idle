@@ -250,8 +250,49 @@ namespace AscendantDao.EditorTools
             int ring = RingTrees(rnd);
             Views(road, water, built);
             BorderCountry(road, water, built, city); // LandBorder.cs: only where the plan asks; last, so nothing above moves
+            ShowFaces();
             report.Add("The wild land: " + trees + " trees, " + groves + " bamboos, " + floor + " ferns and bushes, " + flowers + " flowers, " + reeds + " reeds (" + sown + " asked for by patches), " + lotuses + " lotus patches, " + stones + " stones and " +
                        spires.Count + " stone needles and crags in the square; " + ring + " trees past its edge (planned in " + (System.DateTime.Now - t0).TotalSeconds.ToString("0.0") + " s)");
+        }
+
+        /// <summary>
+        /// Trees that stand in the way of a landmark's face come out again: before a planned place that asks to be clear, and on the line of the road
+        /// 32 m either side of a gate over it, and wherever the road bends, between the gate and whoever comes up the road from 55 m off. Taken out at the end, so nothing else that grows moves.
+        /// </summary>
+        static void ShowFaces()
+        {
+            var faces = new List<KeyValuePair<Vector2, Vector2>>(); var room = new List<Vector2>(); // from, toward; half the width, how far
+            foreach (var g in gateways) foreach (int s in new[] { 1, -1 }) { faces.Add(new KeyValuePair<Vector2, Vector2>(new Vector2(g.at.x, g.at.z), FwdOf(g.yaw) * s)); room.Add(new Vector2(6.5f, 32f)); }
+            var list = land.plan["places"];
+            if (list != null) foreach (var j in list.Items)
+            {
+                if (j["clear"] == null || j["model"] == null) continue; string id = j["id"].AsString(); var pl = places.Find(p => p.id == id); if (pl == null || pl.foot == null) continue;
+                faces.Add(new KeyValuePair<Vector2, Vector2>(pl.c, pl.front.normalized)); room.Add(new Vector2(Mathf.Clamp(pl.foot.w * 0.5f, 3f, 14f), pl.foot.d * 0.5f + Mathf.Max(14f, pl.foot.w * 0.5f))); // a great front is looked at from farther off
+            }
+            var looks = new List<KeyValuePair<Vector2, Vector2>>(); // from the road, to the gate
+            foreach (var g in gateways)
+            {
+                var c = new Vector2(g.at.x, g.at.z);
+                foreach (var r in roads)
+                {
+                    int at = r.pts.FindIndex(p => (p - c).sqrMagnitude < 1f); if (at < 0) continue;
+                    foreach (int s in new[] { 1, -1 }) { float gone = 0f; for (int i = at + s; i >= 0 && i < r.pts.Count && gone < 55f; i += s) { gone += Vector2.Distance(r.pts[i], r.pts[i - s]); if (gone > 12f) looks.Add(new KeyValuePair<Vector2, Vector2>(r.pts[i], c)); } }
+                }
+            }
+            if (list != null) foreach (var j in list.Items) // and to a border's columns beside the road
+            {
+                if (j["seen"] == null) continue; string id = j["id"].AsString(); var pl = places.Find(p => p.id == id); if (pl == null) continue;
+                foreach (var r in roads) foreach (var p in r.pts) { float far = Vector2.Distance(p, pl.c); if (far > 12f && far < 55f) looks.Add(new KeyValuePair<Vector2, Vector2>(p, pl.c)); }
+            }
+            int n = wilds.RemoveAll(w =>
+            {
+                var kind = wildKinds[w.kind]; if (kind.small || kind.stone) return false; var p = new Vector2(w.at.x, w.at.z); if (BetweenClumps(p)) return true;
+                for (int i = 0; i < faces.Count; i++) { var o = p - faces[i].Key; var f = faces[i].Value; float on = Vector2.Dot(o, f); if (on > 0f && on < room[i].y && Mathf.Abs(o.x * f.y - o.y * f.x) < room[i].x) return true; }
+                foreach (var l in looks) // as wide as the gate where it stands, narrowing to the eye
+                { var o = p - l.Key; var f = l.Value - l.Key; float far = f.magnitude, on = Vector2.Dot(o, f) / far; if (on > 0f && on < far && Mathf.Abs(o.x * f.y - o.y * f.x) / far < Mathf.Lerp(2f, 6.5f, on / far)) return true; }
+                return false;
+            });
+            if (n > 0) report.Add("    trees taken from before landmarks and gates, and between the clumps: " + n);
         }
 
         static void Under(bool[] mark, Vector2 a, Vector2 b, float half)

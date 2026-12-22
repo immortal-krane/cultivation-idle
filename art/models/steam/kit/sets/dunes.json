@@ -3,219 +3,219 @@
  "atlasSlots": 48,
  "materialMakerOverrides": [],
  "materials": {
-  "duneRockTopcdae78": [
+  "duneRockTcdae78": [
    0,
-   0,
-   512
-  ],
-  "duneRockTopc08a5e": [
-   512,
    0,
    512
   ],
   "dunePale": [
+   512,
+   0,
+   512
+  ],
+  "duneRockTc08a5e": [
    1024,
+   0,
+   512
+  ],
+  "duneRockAbd9a62": [
+   1536,
    0,
    512
   ],
   "duneSand": [
-   1536,
    0,
+   512,
    512
   ],
   "duneQueen": [
-   0,
    512,
+   512,
+   512
+  ],
+  "duneRockAb27650": [
+   1024,
+   512,
+   512
+  ],
+  "duneRockBab8752": [
+   1536,
+   512,
+   512
+  ],
+  "duneRockBa1674a": [
+   0,
+   1024,
    512
   ],
   "duneDeep": [
    512,
-   512,
+   1024,
    512
   ],
   "duneGilt": [
    1024,
-   512,
+   1024,
    512
   ],
   "duneWood": [
    1536,
-   512,
+   1024,
    512
   ],
   "stonec9a468_1.7_0.8_0": [
    0,
-   1024,
-   256
-  ],
-  "stonebd9a62_3.4_1.5_0": [
-   256,
-   1024,
-   256
-  ],
-  "stoneab8752_2.6_1.1_0": [
-   512,
-   1024,
-   256
-  ],
-  "stoneb27650_3.4_1.5_0": [
-   768,
-   1024,
-   256
-  ],
-  "stonea1674a_2.6_1.1_0": [
-   1024,
-   1024,
+   1536,
    256
   ],
   "duneLion": [
-   1280,
-   1024,
+   256,
+   1536,
    256
   ],
   "timber9c3027X": [
+   512,
    1536,
-   1024,
    256
   ],
   "tileb08a58": [
-   1792,
-   1024,
+   768,
+   1536,
    256
   ],
   "flate6dfcd": [
-   0,
-   1280,
+   1024,
+   1536,
    256
   ],
   "roofUnder80271f": [
-   256,
    1280,
+   1536,
    256
   ],
   "tilea08748": [
-   512,
-   1280,
+   1536,
+   1536,
    256
   ],
   "roofUnder6f4827": [
-   768,
-   1280,
-   256
-  ],
-  "timber9c3027Z": [
-   1024,
-   1280,
+   1792,
+   1536,
    256
   ],
   "kitLattice": [
-   1280,
-   1280,
+   0,
+   1792,
    256
+  ],
+  "timber9c3027Z": [
+   256,
+   1792,
+   128
   ],
   "timber9c3027Y": [
-   1536,
-   1280,
-   256
+   384,
+   1792,
+   128
   ],
   "dunePainta8442c": [
+   512,
    1792,
-   1280,
-   256
+   128
   ],
   "dunePaint3f8f8a": [
-   0,
-   1536,
-   256
+   640,
+   1792,
+   128
   ],
   "kitClotha8442c": [
-   256,
-   1536,
-   256
+   768,
+   1792,
+   128
   ],
   "kitCloth6d4a78": [
-   512,
-   1536,
-   256
+   896,
+   1792,
+   128
   ],
   "kitClothc99b3e": [
-   768,
-   1536,
-   256
+   1024,
+   1792,
+   128
   ],
   "tile48525e": [
-   1024,
-   1536,
-   256
+   1152,
+   1792,
+   128
   ],
   "roofFascia6f4827": [
-   1280,
-   1536,
-   256
-  ],
-  "roofFascia9c3027": [
-   1536,
-   1536,
-   256
-  ],
-  "duneBlack": [
-   1792,
-   1536,
-   256
-  ],
-  "kitCloth3f8f8a": [
-   0,
-   1792,
-   256
-  ],
-  "kitClothb9a98a": [
-   256,
-   1792,
-   256
-  ],
-  "dunePaintc8962f": [
-   512,
-   1792,
-   256
-  ],
-  "duneNight": [
-   768,
-   1792,
-   256
-  ],
-  "duneRedPost": [
-   1024,
-   1792,
-   256
-  ],
-  "jar5a2f24": [
    1280,
    1792,
    128
   ],
-  "duneSpire": [
+  "roofFascia9c3027": [
    1408,
    1792,
    128
   ],
-  "wickerb88f4f": [
+  "duneBlack": [
    1536,
    1792,
    128
   ],
-  "lanternPaperb8402e": [
+  "kitCloth3f8f8a": [
    1664,
    1792,
    128
   ],
-  "lanternPapere8d9b4": [
+  "kitClothb9a98a": [
    1792,
    1792,
    128
   ],
-  "duneWater": [
+  "dunePaintc8962f": [
    1920,
    1792,
+   128
+  ],
+  "duneNight": [
+   256,
+   1920,
+   128
+  ],
+  "duneRedPost": [
+   384,
+   1920,
+   128
+  ],
+  "jar5a2f24": [
+   512,
+   1920,
+   128
+  ],
+  "duneSpire": [
+   640,
+   1920,
+   128
+  ],
+  "wickerb88f4f": [
+   768,
+   1920,
+   128
+  ],
+  "lanternPaperb8402e": [
+   896,
+   1920,
+   128
+  ],
+  "lanternPapere8d9b4": [
+   1024,
+   1920,
+   128
+  ],
+  "duneWater": [
+   1152,
+   1920,
    128
   ],
   "jarLida83a2a": [
@@ -270,9 +270,9 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 19652,
-    "LOD1": 14097,
-    "LOD2": 7094
+    "LOD0": 23732,
+    "LOD1": 15432,
+    "LOD2": 7256
    },
    "sockets": {
     "doors": [],
@@ -290,11 +290,9 @@
     "mm_redLacquer": 192,
     "mm_redLacquer_80271f": 1152,
     "mm_roofTiles_b08a58": 2812,
-    "mm_stoneFoundation_ab8752": 198,
-    "mm_stoneFoundation_bd9a62": 198,
     "mm_stoneFoundation_c9a468": 214
    },
-   "bytes": 2386380
+   "bytes": 2826512
   },
   {
    "name": "halfBuriedGate",
@@ -351,7 +349,7 @@
     "roofTop": 12
    },
    "materials": {},
-   "bytes": 1025168
+   "bytes": 1024912
   },
   {
    "name": "kingsDial",
@@ -379,7 +377,7 @@
    "materials": {
     "mm_stoneFoundation_c9a468": 158
    },
-   "bytes": 475080
+   "bytes": 475016
   },
   {
    "name": "buriedCaravan",
@@ -412,7 +410,7 @@
     "mm_canopyFabric_c99b3e": 240,
     "mm_canopyFabric_e3d3a8": 4
    },
-   "bytes": 1190000
+   "bytes": 1190192
   },
   {
    "name": "tombMouth",
@@ -481,9 +479,9 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 652,
-    "LOD1": 269,
-    "LOD2": 122
+    "LOD0": 2012,
+    "LOD1": 714,
+    "LOD2": 176
    },
    "sockets": {
     "doors": [],
@@ -496,11 +494,8 @@
     ],
     "roofTop": 16.0
    },
-   "materials": {
-    "mm_stoneFoundation_a1674a": 66,
-    "mm_stoneFoundation_b27650": 66
-   },
-   "bytes": 74852
+   "materials": {},
+   "bytes": 220240
   },
   {
    "name": "redCragB",
@@ -510,9 +505,9 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 1956,
-    "LOD1": 807,
-    "LOD2": 366
+    "LOD0": 6036,
+    "LOD1": 2142,
+    "LOD2": 528
    },
    "sockets": {
     "doors": [],
@@ -525,11 +520,8 @@
     ],
     "roofTop": 13.0
    },
-   "materials": {
-    "mm_stoneFoundation_a1674a": 198,
-    "mm_stoneFoundation_b27650": 198
-   },
-   "bytes": 215388
+   "materials": {},
+   "bytes": 654776
   },
   {
    "name": "redCragC",
@@ -539,9 +531,9 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 652,
-    "LOD1": 269,
-    "LOD2": 122
+    "LOD0": 2012,
+    "LOD1": 714,
+    "LOD2": 176
    },
    "sockets": {
     "doors": [],
@@ -554,11 +546,8 @@
     ],
     "roofTop": 6.5
    },
-   "materials": {
-    "mm_stoneFoundation_a1674a": 66,
-    "mm_stoneFoundation_b27650": 66
-   },
-   "bytes": 74608
+   "materials": {},
+   "bytes": 220168
   },
   {
    "name": "rockWindow",
@@ -568,9 +557,9 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 1452,
-    "LOD1": 582,
-    "LOD2": 248
+    "LOD0": 4172,
+    "LOD1": 1472,
+    "LOD2": 356
    },
    "sockets": {
     "doors": [],
@@ -583,11 +572,8 @@
     ],
     "roofTop": 15
    },
-   "materials": {
-    "mm_stoneFoundation_a1674a": 180,
-    "mm_stoneFoundation_b27650": 180
-   },
-   "bytes": 160404
+   "materials": {},
+   "bytes": 451020
   },
   {
    "name": "sunPagoda",
@@ -670,16 +656,12 @@
   "mm_roofTiles",
   "mm_roofTiles_a08748",
   "mm_roofTiles_b08a58",
-  "mm_stoneFoundation_a1674a",
-  "mm_stoneFoundation_ab8752",
-  "mm_stoneFoundation_b27650",
-  "mm_stoneFoundation_bd9a62",
   "mm_stoneFoundation_c9a468"
  ],
  "seconds": {
-  "build": 4.7,
-  "atlasBake": 2.3,
-  "export": 0.9
+  "build": 5.1,
+  "atlasBake": 2.7,
+  "export": 1.0
  },
  "sheet": "steamKit_dunes",
  "size": 2048

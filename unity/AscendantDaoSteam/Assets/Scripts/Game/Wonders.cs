@@ -639,13 +639,16 @@ namespace AscendantDao.Game
         /// <summary>Two fire cultivators duelled here until the sand ran. Stand where one of them stood, and the glass shows the last thing they saw: the other, across it, and the fire coming.</summary>
         sealed class GlassField : Wonder
         {
-            AudioSource roar; Light fire, ember; Vector3 here, there; float next, began = -100f; int stage;
+            AudioSource roar; Light fire, ember; Vector3 here, there, mark; float next, began = -100f; int stage;
             public override float Reach { get { return 220f; } }
 
             public override void Begin()
             {
-                var fore = Fore(); float y = Floor(at, 6f); here = new Vector3(stand.x, Floor(stand, 4f), stand.z);
+                var fore = Fore(); float y = Floor(at, 6f); here = new Vector3(stand.x, Floor(stand, 4f), stand.z); mark = here;
                 there = new Vector3(at.x, y, at.z) - fore * Mathf.Max(6f, Flat(stand, at) * 0.8f); there.y = Floor(there, 6f); // where the other stood, across the glass
+                // The glass kept both their marks (ember.py STOOD): the one nearer to where you come from is yours to stand in.
+                var frame = Frame(at + Vector3.up * 0.3f, 14f); Vector3 a = Kit(frame, 0f, -2.35f, 0f, y), b = Kit(frame, 0f, 2.35f, 0f, y); bool first = Flat(a, stand) <= Flat(b, stand);
+                mark = first ? a : b; there = first ? b : a; mark.y = Floor(mark, 6f); there.y = Floor(there, 6f);
                 fire = Lamp(there + Vector3.up * 1.6f, new Color(1f, 0.55f, 0.2f), 26f); ember = Lamp(new Vector3(at.x, y + 0.6f, at.z), new Color(1f, 0.45f, 0.18f), 12f);
                 roar = Voice(Tone.Flare("glass-flare", 5f), 6f, 90f, false); roar.transform.position = at;
                 next = Time.time + (WakeAll ? 2f : 3f);
@@ -655,7 +658,7 @@ namespace AscendantDao.Game
             {
                 float since = Time.time - began; Color hot = new Color(1f, 0.4f, 0.08f, 0.95f), white = new Color(1f, 0.72f, 0.3f, 0.95f);
                 ember.intensity = Dark(hour) * (0.9f + 0.3f * Mathf.Sin(Time.time * 0.7f)); // what is left in the glass after dark
-                if (stage == 0 && Time.time >= next && (WakeAll || Flat(Feet(), here) < 3.2f))
+                if (stage == 0 && Time.time >= next && (WakeAll || Flat(Feet(), here) < 3.2f || Flat(Feet(), mark) < 1.6f))
                 {
                     // The other one, across the glass: a height of fire where they stood.
                     stage = 1; began = Time.time; all.bits.Throw(HandBits.Sort.Steam, there + Vector3.up * 0.5f, Vector3.up * 1.1f, 0.12f, 1f, 0.55f, 2.4f, new Color(1f, 0.38f, 0.06f, 1f), new Color(1f, 0.62f, 0.16f, 1f), there.y);

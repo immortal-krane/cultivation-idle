@@ -114,7 +114,7 @@ namespace AscendantDao.Game
                 var face = Quaternion.Euler(0, s.yaw, 0) * Vector3.forward; yield return Put(s.stand - face * 1.4f, s.yaw); yield return Up(() => s.stand, 0.6f, 4f);
                 yield return Until(() => Acts.Here != null && Acts.Here.Says, 4f); yield return Tap(Key.E, 2.5f); how = "sat at " + s.name + " (" + (Acts.Here != null && Acts.Here.At != null ? Acts.Here.At.name : "not sitting") + ")";
             }
-            else if (b.spoke.Length > 0) { var talked = new string[1]; yield return Talk(b.spoke, land, talked); how = talked[0]; }
+            else if (b.spoke.Length > 0) { var talked = new string[1]; yield return Talk(b.spoke, land, talked, b.point ? new Vector3(-b.en.x, 0f, -b.en.y) : (Vector3?)null); how = talked[0]; }
             else if (b.cast.Length > 0) { var p = Folk.Places(story.land).FirstOrDefault(q => q.Key == b.cast); yield return Near(p.Value, 0f); how = "stood by " + b.cast; }
             else if (b.point) { yield return Near(new Vector3(-b.en.x, 0f, -b.en.y), 0f); how = "stood at " + b.en; }
             else if (b.site.Length > 0)
@@ -153,7 +153,7 @@ namespace AscendantDao.Game
             known[id] = true; k.Hud.CloseAll(); yield return new WaitForSeconds(5.5f); // the stories ask the engine every five seconds
         }
 
-        IEnumerator Talk(string who, Land land, string[] how)
+        IEnumerator Talk(string who, Land land, string[] how, Vector3? about = null)
         {
             if (who == "towns")
             {
@@ -162,9 +162,10 @@ namespace AscendantDao.Game
                 var crowd = land.crowd; crowd.SettleAll(); yield return new WaitForSeconds(2f); var tried = new HashSet<int>();
                 // Whoever is free for a word this hour may stand far from where the last beat left the walker, out of drawing range: go to the nearest first.
                 int free = 0, near0 = -1; float best0 = float.MaxValue;
-                for (int i = 0; i < crowd.people.Length; i++) { if (!crowd.Free(i)) continue; free++; float d = Flat(crowd.Where(i) - w.transform.position).magnitude; if (d < best0) { best0 = d; near0 = i; } }
+                for (int i = 0; i < crowd.people.Length; i++) { if (!crowd.Free(i)) continue; free++; float d = Flat(crowd.Where(i) - (about ?? w.transform.position)).magnitude; if (d < best0) { best0 = d; near0 = i; } }
                 how[0] = "nobody of the town stood still near by (" + free + " of " + crowd.people.Length + " free this hour)";
-                if (near0 >= 0 && best0 > 30f) { yield return Near(crowd.Where(near0), 0f); yield return new WaitForSeconds(2f); }
+                if (near0 >= 0 && (best0 > 30f || about.HasValue)) // a beat that asks for one village is told there, not wherever the last one ended
+                    { yield return Near(crowd.Where(near0), 0f); yield return new WaitForSeconds(2f); }
                 for (int go = 0; go < 4; go++)
                 {
                     int by = -1; float most = 3600f;

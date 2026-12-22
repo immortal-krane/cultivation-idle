@@ -181,6 +181,8 @@ namespace AscendantDao.EditorTools
         static void Cavern(Transform mouth, KitPick p)
         {
             KeyValuePair<string, Vector2> to; if (!Behind.TryGetValue(p.v.name, out to)) return;
+            // A second mining village may have a cavern of its own (caves.py): Kilnrow's. Every other mouth opens on what it always did.
+            string own = null; foreach (var mm in moreMines) if (mm.Key == p.f) own = "cavern_" + mm.Value.id; if (own != null && caverns.Contains(own)) to = new KeyValuePair<string, Vector2>(own, to.Value);
             if (!caverns.Contains(to.Key)) { report.Add("    no cavern " + to.Key + " behind " + p.v.name + " (run art/blender/steamkit/build.py)"); return; }
             var u = mouth.gameObject.AddComponent<Underground>(); u.room = "Rooms/" + to.Key; u.seed = Mathf.Abs(Mathf.RoundToInt(p.at.x * 13f + p.at.z * 7f));
             u.title = p.f == mineFoot ? MineTitle : p.v.name; foreach (var mm in moreMines) if (mm.Key == p.f) u.title = MoreMineTitle(mm.Value); foreach (var o in places) if (o.foot == p.f) u.title = o.name;
@@ -350,28 +352,34 @@ namespace AscendantDao.EditorTools
             if (float.IsNaN(wl)) { report.Add("    no shore to reach the island from"); return; }
             var foot = new Foot { c = c, yaw = Mathf.Atan2(-to.y, to.x) * Mathf.Rad2Deg, w = size, d = size, height = 3.2f, roof = 2.2f, cat = "shrine", face = 1, model = Drawn + model };
             feet.Add(foot); Put(id, name, foot, to);
-            float len = Vector2.Distance(edge, shore), y = wl + 0.55f; int bends = Mathf.Max(3, Mathf.CeilToInt(len / 8.6f)); var across = new Vector2(-to.y, to.x); var pts = new List<Vector2> { edge }; float turn = Mathf.Sqrt(Mathf.Max(0f, 100f - (len / bends) * (len / bends))) * 0.5f; // legs of ten metres, four slabs each
-            for (int i = 0; i < bends; i++) { float side = i % 2 == 0 ? turn : -turn; pts.Add(edge + to * (len * (i + 0.5f) / bends) + across * side); }
-            pts.Add(shore);
+            // Square corners, as such walks are built: legs straight out over the water joined by short legs across, a square stone where two meet, so every slab and kerb runs true.
+            const float RestLen = 2.7f, SlabLen = 2.5f; float len = Vector2.Distance(edge, shore), y = wl + 0.55f; var across = new Vector2(-to.y, to.x);
+            int legs = Mathf.Clamp(Mathf.RoundToInt((len / 11f - 1f) * 0.5f), 0, 6) * 2 + 1; float off = RestLen + SlabLen; var pts = new List<Vector2> { edge }; System.Func<int, float> aside = leg => leg % 2 == 0 ? 0f : leg % 4 == 1 ? off : -off;
+            for (int i = 1; i < legs; i++) { var m = edge + to * (len * i / legs); pts.Add(m + across * aside(i - 1)); pts.Add(m + across * aside(i)); }
+            pts.Add(shore); int bends = pts.Count - 2;
             float ye = Mathf.Max(y, Hat(edge.x, edge.y) + 0.06f), ys = Mathf.Max(y, Hat(shore.x, shore.y) + 0.06f);
-            int first = beams.Count;
+            int first = beams.Count; var curbs = new List<Beam>();
             for (int i = 0; i + 1 < pts.Count; i++)
             {
                 float ya = i == 0 ? ye : y, yb = i + 2 == pts.Count ? ys : y; var p = pts[i]; var q = pts[i + 1]; var v = new Vector3(q.x - p.x, yb - ya, q.y - p.y); var rot = Quaternion.LookRotation(v, Vector3.up);
-                beams.Add(new Beam { c = new Vector3((p.x + q.x) * 0.5f, (ya + yb) * 0.5f - 0.14f, (p.y + q.y) * 0.5f), rot = rot, size = new Vector3(2.1f, 0.28f, v.magnitude), mat = "stone", deck = true });
-                foreach (int s in new[] { -1, 1 }) beams.Add(new Beam { c = new Vector3((p.x + q.x) * 0.5f, (ya + yb) * 0.5f + 0.1f, (p.y + q.y) * 0.5f) + rot * Vector3.right * s * 0.97f, rot = rot, size = new Vector3(0.16f, 0.24f, v.magnitude - 2.2f), mat = "stone" });
-                int stones = Mathf.Max(1, Mathf.RoundToInt(v.magnitude / 2.5f));
-                for (int k = 0; k < stones; k++)
-                {
-                    bool corner = k == 0 && i > 0 || k == stones - 1 && i + 2 < pts.Count; float u = (k + 0.5f) / stones;
-                    slabs.Add(new Slab { what = corner ? "slabWalk" : "slabWalkKerb", p = Vector2.Lerp(p, q, u), y = Mathf.Lerp(ya, yb, u), yaw = YawAlong((q - p).normalized) });
-                }
+                float whole = v.magnitude, a = i == 0 ? 0f : RestLen * 0.5f, b = i + 2 == pts.Count ? whole : whole - RestLen * 0.5f; // the leg's own stones lie between its two square ones
+                beams.Add(new Beam { c = new Vector3((p.x + q.x) * 0.5f, (ya + yb) * 0.5f - 0.14f, (p.y + q.y) * 0.5f), rot = rot, size = new Vector3(2.1f, 0.28f, whole), mat = "stone", deck = true });
+                float mid = (a + b) * 0.5f / whole; foreach (int s in new[] { -1, 1 }) beams.Add(new Beam { c = Vector3.Lerp(new Vector3(p.x, ya, p.y), new Vector3(q.x, yb, q.y), mid) + Vector3.up * 0.1f + rot * Vector3.right * s * 0.97f, rot = rot, size = new Vector3(0.16f, 0.24f, b - a), mat = "stone" });
+                int stones = Mathf.Max(1, Mathf.RoundToInt((b - a) / SlabLen));
+                for (int k = 0; k < stones; k++) { float u = Mathf.Lerp(a, b, (k + 0.5f) / stones) / whole; slabs.Add(new Slab { what = "slabWalkKerb", p = Vector2.Lerp(p, q, u), y = Mathf.Lerp(ya, yb, u), yaw = YawAlong((q - p).normalized) }); }
                 if (i == 0) continue;
                 slabs.Add(new Slab { what = "slabRest", p = p, y = y, yaw = YawAlong(to) });
-                beams.Add(new Beam { c = new Vector3(p.x, y - 0.12f, p.y), rot = Quaternion.LookRotation(new Vector3(to.x, 0, to.y), Vector3.up), size = new Vector3(2.7f, 0.3f, 2.7f), mat = "stone", deck = true });
+                beams.Add(new Beam { c = new Vector3(p.x, y - 0.12f, p.y), rot = Quaternion.LookRotation(new Vector3(to.x, 0, to.y), Vector3.up), size = new Vector3(RestLen, 0.3f, RestLen), mat = "stone", deck = true });
                 float bed = Hat(p.x, p.y) - 0.4f; beams.Add(new Beam { c = new Vector3(p.x, (bed + y - 0.2f) * 0.5f, p.y), rot = Quaternion.identity, size = new Vector3(0.9f, Mathf.Max(0.3f, y - 0.2f - bed), 0.9f), mat = "stone" });
+                Vector2 back = (pts[i - 1] - p).normalized, on = (q - p).normalized; // a kerb on the sides of the square stone where no leg joins it
+                foreach (var side in new[] { to, -to, across, -across })
+                {
+                    if (Vector2.Dot(side, back) > 0.7f || Vector2.Dot(side, on) > 0.7f) continue; var k = p + side * (RestLen * 0.5f - 0.1f);
+                    curbs.Add(new Beam { c = new Vector3(k.x, y + 0.12f, k.y), rot = Quaternion.LookRotation(new Vector3(-side.y, 0, side.x), Vector3.up), size = new Vector3(0.2f, 0.22f, RestLen), mat = "stone" });
+                }
             }
             for (int i = first; i < beams.Count; i++) beams[i].bridge = "placeWalk";
+            beams.AddRange(curbs); // drawn as they are: the kit has no corner with a kerb
             Pave(U(foot.c + to * size * 0.5f), U(edge), 2f, 0.7f); Open(foot.c, size * 0.5f + 3f, 0.2f); Tally("stone walks over the water");
             var walk = new List<Vector2>(pts); walk.Insert(0, foot.c + to * (size * 0.5f + 2f)); walk.Add(shore + to * 3f); Walked("the lake walk", walk.ToArray());
             report.Add("    a stone walk of " + bends + " bends, " + len.ToString("0") + " m, from " + (-shore.x).ToString("0") + " E, " + (-shore.y).ToString("0") + " N");
@@ -629,14 +637,14 @@ namespace AscendantDao.EditorTools
                             // A dry land's roadside ("wayside": "dry"): stones, a dead tree, a red maple over a bench, water jars left for whoever comes next. No flowers or fern.
                             if (pick < 0.3) { Grow(wr.NextDouble() < 0.5 ? "nature/rock2" : "nature/rock1", q, Rand(wr, 0.5f, 1.1f), wr, -0.08f); Grow("nature/rock3", q + sd * 0.9f + d * 0.6f, Rand(wr, 0.4f, 0.7f), wr, -0.06f); }
                             else if (pick < 0.55) { Grow("trees/deadTree", q + sd * 0.8f, Rand(wr, 3.5f, 5.5f), wr); Grow("nature/rock3", q - d * 1.2f, Rand(wr, 0.4f, 0.8f), wr, -0.06f); }
-                            else if (pick < 0.7) { Stand("stoneBench", q, YawAlong(d)); Grow("trees/redTwisted", q + sd * 2.6f, Rand(wr, 5f, 7f), wr); }
+                            else if (pick < 0.7) { Stand("stoneBench", q, YawAlong(d)); Shade("trees/redTwisted", q + sd * 2.6f, Rand(wr, 5f, 7f), wr); }
                             else if (pick < 0.82) { Stand("goodsJars", q + sd * 0.5f, YawAlong(d)); }
                             else if (pick < 0.92) Stand("handCart", q + sd * 0.6f, YawAlong(d) + Rand(wr, -25f, 25f));
                             else Stand("waystone", q, YawOfDir(-sd));
                         }
                         else if (pick < 0.3) { Grow(wr.NextDouble() < 0.5 ? "nature/rock2" : "nature/rock1", q, Rand(wr, 0.5f, 1f), wr, -0.08f); Grow("nature/flowers", q + sd * 0.9f + d * 0.6f, Rand(wr, 0.5f, 0.8f), wr); Grow("nature/flowersTall", q - d * 1f + sd * 0.4f, Rand(wr, 0.7f, 1f), wr); }
                         else if (pick < 0.55) { Grow("nature/bushWild", q + sd * 0.6f, Rand(wr, 1f, 1.5f), wr, -0.05f); Grow("nature/fern", q + d * 1.1f, Rand(wr, 0.6f, 0.9f), wr); Grow("nature/rock3", q - d * 1.2f, Rand(wr, 0.4f, 0.7f), wr, -0.06f); }
-                        else if (pick < 0.7) { Stand("stoneBench", q, YawAlong(d)); Grow("trees/roundLeaf", q + sd * 2.6f, Rand(wr, 5.5f, 7.5f), wr); }
+                        else if (pick < 0.7) { Stand("stoneBench", q, YawAlong(d)); Shade("trees/roundLeaf", q + sd * 2.6f, Rand(wr, 5.5f, 7.5f), wr); }
                         else if (pick < 0.82) Stand("woodPile", q + sd * 0.5f, YawAlong(d));
                         else if (pick < 0.92) Stand("handCart", q + sd * 0.6f, YawAlong(d) + Rand(wr, -25f, 25f));
                         else Stand("waystone", q, YawOfDir(-sd));
@@ -645,9 +653,29 @@ namespace AscendantDao.EditorTools
                     }
                 }
                 report.Add("  wayside things along the country roads: " + wayside); foreach (var l in seen) report.Add("    " + l);
+                // A stone where the path to a planned place leaves the road: many a place lies over a bank or behind trees from there.
+                int marks = 0; var asked = land.plan == null ? null : land.plan["places"];
+                if (asked != null) foreach (var j in asked.Items)
+                {
+                    var r = j["id"] == null ? null : RoadBy("place" + j["id"].AsString()); if (r == null || r.pts.Count < 16) continue; bool stood = false;
+                    for (int i = 2; i < 8 && !stood; i++) foreach (int s in new[] { 1, -1 })
+                    {
+                        var d = (r.pts[i + 1] - r.pts[i - 1]).normalized; var q = r.pts[i] + new Vector2(-d.y, d.x) * s * (r.width * 0.5f + 1.4f); int c = Cell(q.x, q.y);
+                        if (InCity(q) || !float.IsNaN(waterAt[c]) || roadAt[c] > 0.05f || used[c] != 0 || Blocked(q, 1.2f) || Rise(q, 1.2f) > 0.8f || !Clear(q, 0.9f, null, false) || NearBridge(q, 6f)) continue;
+                        Stand("waystone", q, YawOfDir(-d)); marks++; stood = true; break;
+                    }
+                }
+                report.Add("    stones where a path to a place leaves the road: " + marks);
             }
             // Caravans that have stopped for the night short of the bridge, and by the desert road.
             var halts = land.plan["caravans"]; if (halts != null) foreach (var id in halts.Items) { var r = RoadBy(id.AsString()); if (r != null) Camp(new Village { id = "merchant", kind = "merchant", c = r.pts[Mathf.RoundToInt(r.pts.Count * 0.55f)], rad = 45f }, rnd); }
+        }
+
+        /// <summary>The tree over a roadside bench. Within 40 m of an arch over the road it is a low bare one, or its leaves hide the arch from whoever comes up the road. The same place and dice either way.</summary>
+        static void Shade(string model, Vector2 p, float height, System.Random rnd)
+        {
+            bool arch = gateways.Exists(g => Vector2.Distance(new Vector2(g.at.x, g.at.z), p) < 40f);
+            Grow(arch ? "trees/deadTree" : model, p, arch ? 3.2f : height, rnd);
         }
 
         static void Robbers(Place p, Vector2 side, System.Random rnd)

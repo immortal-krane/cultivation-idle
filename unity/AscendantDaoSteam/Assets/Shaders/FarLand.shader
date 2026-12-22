@@ -24,7 +24,11 @@ Shader "AscendantDao/FarLand"
         struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float4 c : TEXCOORD2; float3 land : TEXCOORD3; };
         V Vert(A i)
         {
-            V o; o.ws = TransformObjectToWorld(i.v.xyz); o.cs = TransformWorldToHClip(o.ws); o.n = TransformObjectToWorldNormal(i.n);
+            V o; o.ws = TransformObjectToWorld(i.v.xyz); float3 at = o.ws;
+            // The strip under a border between two regions (LandTint.cs SeamTile): the same spot on the screen, 2.5 m further off, so
+            // the ground beside it hides it and only a crack shows it. Level with the ground, it stood out of the grass as dark squares.
+            if (i.land.y < -0.5) { float3 from = at - _WorldSpaceCameraPos; at += from * (2.5 / max(length(from), 0.1)); }
+            o.cs = TransformWorldToHClip(at); o.n = TransformObjectToWorldNormal(i.n);
             o.c = i.c; o.land = float3(i.land, ComputeFogFactor(o.cs.z)); return o;
         }
         ENDHLSL

@@ -100,8 +100,8 @@ namespace AscendantDao.EditorTools
             iceMat = Keep(new Material(Shader.Find("AscendantDao/Ice")) { name = "Ice" }, SharedDir + "Ice.mat");
             LayoutAssets();
             GrassKinds();
-            Rooms(); // shared by every region: before the region's own colours
-            RegionalColours();
+            sharedSheets = true; try { Rooms(); } finally { sharedSheets = false; } // shared by every region: before the region's own colours
+            RegionalColours(); DropSheets(); // a house set's sheet made for the rooms had neither this land's colours nor its snow
             var mat = new Material(Shader.Find("AscendantDao/GroundTerrain")) { name = land.title + " ground" }; mat.EnableKeyword("_TERRAIN_INSTANCED_PERPIXEL_NORMAL");
             AssetDatabase.CreateAsset(mat, Out + "Ground.mat");
 
@@ -213,7 +213,7 @@ namespace AscendantDao.EditorTools
             PutWeather(root, light, rig, lands);
             Monsters.Build(report);
             Cast.Build(report);
-            AssetDatabase.SaveAssets();
+            MendSeams(lands);
             EditorSceneManager.SaveScene(main, WorldScene);
             report.Add("Regions joined: " + string.Join(", ", lands.Select(l => l.title + " (" + l.tiles.Length + " tiles)")));
             report.Add("Built in " + (System.DateTime.Now - t0).TotalSeconds.ToString("0") + " s");

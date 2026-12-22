@@ -290,7 +290,7 @@ namespace AscendantDao.EditorTools
                     var dir = (r.pts[Mathf.Min(n - 1, i + 1)] - r.pts[Mathf.Max(0, i - 1)]).normalized;
                     var q = r.pts[i] + new Vector2(-dir.y, dir.x) * o;
                     float w = waterAt[Cell(q.x, q.y)];
-                    if (!float.IsNaN(w)) clear[i] = Mathf.Max(clear[i], w + 2.4f);
+                    if (!float.IsNaN(w)) clear[i] = Mathf.Max(clear[i], w + (r.id == "placelake" && n - 1 - i < 12 ? 0.6f : 2.4f)); // a bridge's room over the water; but the last of the way to a lake's stone walk comes down to its slabs (OverTheWater), or it ends on a ridge above them
                 }
             }
             for (int i = 0; i < n; i++) // over a gorge: from the one rim to the other

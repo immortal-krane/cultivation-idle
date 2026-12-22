@@ -67,7 +67,7 @@ namespace AscendantDao.EditorTools
                 foreach (var slot in slots.Keys)
                 {
                     if (!slot.StartsWith("tile") && !slot.StartsWith("kitThatch") && !slot.StartsWith("crag") && !slot.StartsWith("old")) continue;
-                    var at = slots[slot].Items; int x = (int)at[0].Number, y = (int)at[1].Number, n = (int)at[2].Number; var px = tex.GetPixels(x, y, n, n); for (int i = 0; i < px.Length; i++) px[i].a = 1f; tex.SetPixels(x, y, n, n, px);
+                    var at = slots[slot].Items; int x = (int)at[0].Number, y = (int)at[1].Number, n = (int)at[2].Number; var px = tex.GetPixels(x, y, n, n); float deep = slot.StartsWith("kitThatch") ? 1f : 0.6f; for (int i = 0; i < px.Length; i++) px[i].a = deep; tex.SetPixels(x, y, n, n, px); // snow lies whole on reed, in pads on tiles (Snowy.shader)
                 }
             }
             System.IO.File.WriteAllBytes(path, tex.EncodeToPNG()); Object.DestroyImmediate(tex);

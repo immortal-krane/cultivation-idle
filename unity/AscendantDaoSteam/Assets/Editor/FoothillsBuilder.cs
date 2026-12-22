@@ -126,7 +126,8 @@ namespace AscendantDao.EditorTools
             go.isStatic = true;
             var t = go.GetComponent<Terrain>();
             t.materialTemplate = mat;
-            t.heightmapPixelError = 3;
+            var mid = new Vector2((a + 0.5f) * Size, (b + 0.5f) * Size);
+            t.heightmapPixelError = terraces.Exists(k => Mathf.Max(Mathf.Abs(k.c.x - mid.x) - k.rx, Mathf.Abs(k.c.y - mid.y) - k.rx) < Size * 0.5f) ? 1 : 3; // rice terraces are kept sharper: far off, the smoothed ground came up through their water in saw teeth
             t.basemapDistance = rocky > Splat * Splat / 50 ? 1200 : 300; // the small picture used far off has no worked-out rock
             t.drawInstanced = true;
             t.groupingID = 7;

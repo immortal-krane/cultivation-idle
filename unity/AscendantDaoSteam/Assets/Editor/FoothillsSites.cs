@@ -264,7 +264,7 @@ namespace AscendantDao.EditorTools
                         return fromRoad[k] / 100f; // far
                     } });
                 Vector2 kept; if (s == null && Found.TryGetValue(id, out kept)) { var p = U(kept); s = new Reserved { id = id, kind = "secret", name = name, look = kind, at = p, front = Down(p), room = 1.3f, stand = 1.5f }; keptPlaces.Add(s); }
-                if (s != null) { s.prop = "secret" + char.ToUpperInvariant(kind[0]) + kind.Substring(1); }
+                if (s != null) { s.prop = PropVariant("find_" + id) != null ? "find_" + id : "secret" + char.ToUpperInvariant(kind[0]) + kind.Substring(1); } // a find of its own (finds.py), else the general one of its kind
             }
         }
 

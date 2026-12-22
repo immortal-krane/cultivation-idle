@@ -98,7 +98,7 @@ namespace AscendantDao.Game
         readonly Dictionary<string, float> quiet = new Dictionary<string, float>(), reached = new Dictionary<string, float>();
         Transform page; Camera cam;
 
-        EngineHost Engine { get { return keeper.Engine; } }
+        internal EngineHost Engine { get { return keeper.Engine; } }
         public bool Says { get { return said; } }
         /// <summary>For the checks: where somebody is to stand.</summary>
         public static IEnumerable<KeyValuePair<string, Vector3>> Places(string land) { foreach (var s in Stands) if (s.Value.land == land) yield return new KeyValuePair<string, Vector3>(s.Key, s.Value.at); }

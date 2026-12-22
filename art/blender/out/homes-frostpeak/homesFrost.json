@@ -3,7 +3,7 @@
  "atlasSlots": 94,
  "materialMakerOverrides": [],
  "materials": {
-  "kitThatche6ebee": [
+  "kitThatch9a907c": [
    0,
    0,
    512
@@ -13,7 +13,7 @@
    0,
    512
   ],
-  "kitThatchXe6ebee": [
+  "kitThatchX9a907c": [
    1024,
    0,
    512
@@ -88,7 +88,7 @@
    768,
    256
   ],
-  "kitThatchEdgee6ebee": [
+  "kitThatchEdge9a907c": [
    1280,
    768,
    256
@@ -500,7 +500,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 3314,
+    "LOD0": 3302,
     "LOD1": 1230,
     "LOD2": 16
    },
@@ -531,7 +531,7 @@
     "mm_stoneFoundation_77797c": 6,
     "mm_stoneFoundation_7b7f85": 35
    },
-   "bytes": 286576
+   "bytes": 285544
   },
   {
    "name": "hmFrostHouseB",
@@ -541,7 +541,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 3298,
+    "LOD0": 3286,
     "LOD1": 1270,
     "LOD2": 16
    },
@@ -572,7 +572,7 @@
     "mm_stoneFoundation_7b7f85": 10,
     "mm_stoneFoundation_868a8f": 50
    },
-   "bytes": 286060
+   "bytes": 285028
   },
   {
    "name": "hmFrostHouseD",
@@ -582,7 +582,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 2670,
+    "LOD0": 2658,
     "LOD1": 946,
     "LOD2": 16
    },
@@ -613,7 +613,7 @@
     "mm_stoneFoundation_77797c": 6,
     "mm_stoneFoundation_7b7f85": 10
    },
-   "bytes": 233004
+   "bytes": 231972
   },
   {
    "name": "hmFrostHouseF",
@@ -623,7 +623,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 3584,
+    "LOD0": 3572,
     "LOD1": 1644,
     "LOD2": 16
    },
@@ -654,7 +654,7 @@
     "mm_stoneFoundation_7b7f85": 10,
     "mm_stoneFoundation_868a8f": 20
    },
-   "bytes": 317976
+   "bytes": 316944
   },
   {
    "name": "hmFrostCottage",
@@ -664,7 +664,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 4194,
+    "LOD0": 4182,
     "LOD1": 2006,
     "LOD2": 16
    },
@@ -696,7 +696,7 @@
     "mm_stoneFoundation_77797c": 6,
     "mm_stoneFoundation_7b7f85": 35
    },
-   "bytes": 373272
+   "bytes": 372240
   },
   {
    "name": "hmFrostLongHouse",
@@ -706,7 +706,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 4024,
+    "LOD0": 4012,
     "LOD1": 1724,
     "LOD2": 16
    },
@@ -739,7 +739,7 @@
     "mm_stoneFoundation_77797c": 6,
     "mm_stoneFoundation_7b7f85": 40
    },
-   "bytes": 358716
+   "bytes": 357684
   },
   {
    "name": "hmFrostDeepHouse",
@@ -749,7 +749,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 5516,
+    "LOD0": 5504,
     "LOD1": 2652,
     "LOD2": 16
    },
@@ -782,7 +782,7 @@
     "mm_stoneFoundation_7b7f85": 15,
     "mm_stoneFoundation_868a8f": 20
    },
-   "bytes": 482512
+   "bytes": 481480
   },
   {
    "name": "hmFrostTallHouse",
@@ -792,7 +792,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 4230,
+    "LOD0": 4218,
     "LOD1": 1696,
     "LOD2": 16
    },
@@ -827,7 +827,7 @@
     "mm_stoneFoundation_7b7f85": 15,
     "mm_stoneFoundation_868a8f": 20
    },
-   "bytes": 382232
+   "bytes": 381200
   },
   {
    "name": "hmFrostHall",
@@ -837,7 +837,7 @@
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 6268,
+    "LOD0": 6256,
     "LOD1": 2984,
     "LOD2": 16
    },
@@ -870,7 +870,7 @@
     "mm_stoneFoundation_77797c": 6,
     "mm_stoneFoundation_7b7f85": 50
    },
-   "bytes": 552684
+   "bytes": 551636
   },
   {
    "name": "hmFrostShopLow",
@@ -1032,7 +1032,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 3336,
+    "LOD0": 3324,
     "LOD1": 1242,
     "LOD2": 16
    },
@@ -1121,7 +1121,7 @@
     "mm_stoneFoundation_77797c": 6,
     "mm_stoneFoundation_7b7f85": 35
    },
-   "bytes": 296380
+   "bytes": 295344
   },
   {
    "name": "hmFrostHouseARoom0",
@@ -1397,7 +1397,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 3320,
+    "LOD0": 3308,
     "LOD1": 1282,
     "LOD2": 16
    },
@@ -1462,7 +1462,7 @@
     "mm_stoneFoundation_7b7f85": 10,
     "mm_stoneFoundation_868a8f": 61
    },
-   "bytes": 295732
+   "bytes": 294700
   },
   {
    "name": "hmFrostHouseBRoom0",
@@ -1783,7 +1783,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 2692,
+    "LOD0": 2680,
     "LOD1": 958,
     "LOD2": 16
    },
@@ -1832,7 +1832,7 @@
     "mm_stoneFoundation_77797c": 6,
     "mm_stoneFoundation_7b7f85": 10
    },
-   "bytes": 242724
+   "bytes": 241692
   },
   {
    "name": "hmFrostHouseDRoom0",
@@ -2085,7 +2085,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 3606,
+    "LOD0": 3594,
     "LOD1": 1656,
     "LOD2": 16
    },
@@ -2126,7 +2126,7 @@
     "mm_stoneFoundation_7b7f85": 10,
     "mm_stoneFoundation_868a8f": 31
    },
-   "bytes": 327704
+   "bytes": 326672
   },
   {
    "name": "hmFrostHouseFRoom0",
@@ -2379,7 +2379,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 4216,
+    "LOD0": 4204,
     "LOD1": 2018,
     "LOD2": 16
    },
@@ -2437,7 +2437,7 @@
     "mm_stoneFoundation_77797c": 6,
     "mm_stoneFoundation_7b7f85": 35
    },
-   "bytes": 383072
+   "bytes": 382040
   },
   {
    "name": "hmFrostCottageRoom0",
@@ -2758,7 +2758,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 4046,
+    "LOD0": 4034,
     "LOD1": 1736,
     "LOD2": 16
    },
@@ -2849,7 +2849,7 @@
     "mm_stoneFoundation_77797c": 6,
     "mm_stoneFoundation_7b7f85": 40
    },
-   "bytes": 369440
+   "bytes": 368404
   },
   {
    "name": "hmFrostLongHouseRoom0",
@@ -3646,7 +3646,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 5538,
+    "LOD0": 5526,
     "LOD1": 2664,
     "LOD2": 16
    },
@@ -3729,7 +3729,7 @@
     "mm_stoneFoundation_7b7f85": 15,
     "mm_stoneFoundation_868a8f": 31
    },
-   "bytes": 493300
+   "bytes": 492268
   },
   {
    "name": "hmFrostDeepHouseRoom0",
@@ -4393,7 +4393,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 4288,
+    "LOD0": 4276,
     "LOD1": 1744,
     "LOD2": 16
    },
@@ -4510,7 +4510,7 @@
     "mm_stoneFoundation_7b7f85": 15,
     "mm_stoneFoundation_868a8f": 31
    },
-   "bytes": 405548
+   "bytes": 404516
   },
   {
    "name": "hmFrostTallHouseRoom0",
@@ -5400,7 +5400,7 @@
    "storeys": 1,
    "wealth": 2,
    "triangles": {
-    "LOD0": 6290,
+    "LOD0": 6278,
     "LOD1": 2996,
     "LOD2": 16
    },
@@ -5539,7 +5539,7 @@
     "mm_stoneFoundation_77797c": 6,
     "mm_stoneFoundation_7b7f85": 50
    },
-   "bytes": 565556
+   "bytes": 564504
   },
   {
    "name": "hmFrostHallRoom0",
@@ -8004,9 +8004,9 @@
   "mm_stoneFoundation_8e877a"
  ],
  "seconds": {
-  "build": 12.9,
-  "atlasBake": 5.8,
-  "export": 2.1
+  "build": 14.1,
+  "atlasBake": 2.9,
+  "export": 3.3
  },
  "sheet": "steamKit_homesFrost",
  "size": 2048
