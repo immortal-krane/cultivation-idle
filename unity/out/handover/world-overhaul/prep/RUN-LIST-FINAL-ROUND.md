@@ -3,7 +3,7 @@
 Written 2026-12-22 evening by `lands-13-16`, on paper while the owner played. **Start nothing until the coordinator says the owner has finished.**
 Times are from the logs of 21 and 22 December. *Est.* marks a guess. One pack at the very end, nobody packs before it.
 
-**In short: about 7 hours for steps one to 9 with ten lands, 8 to 9 hours with looking, mending and records.** Without Cloudpiercer, the one land that can wait, about 20 minutes less.
+**In short: about 7 and a half hours for steps one to 9 with ten lands, 8 and a half to 9 and a half with looking, mending and records.** Without Cloudpiercer, the one land that can wait, about half an hour less.
 
 ## What may run side by side
 | While this runs | You may also |
@@ -37,10 +37,10 @@ All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 2
 | **A. Models and plans, no game code** | `leaning-stones` | the Circle's stones are whole |
 | | `coast-backbone` | the leviathan's back is one back |
 | | `jungle-gate`, `jungle-gate-plan` | a bamboo gate under the leaves |
-| | `plum-blossom` | plum trees with flowers, not lumps |
 | | `coast-plan`, `pier-landings` | the Coast's road and colours; one can walk onto 12 piers |
 | | `lampwick-lane` | the lane starts beside the house, not in it |
-| **B. Small code, each its own part** | `ember-look` | fire, the Colossus, the furnace, the court. Look for `Fire.shader` in the console |
+| **B. Small code, each its own part** | `plum-blossom` (now with a line in `FoothillsPlants.cs`) | plum trees with flowers, not lumps, in the rebuilt lands. The other six keep their old plums |
+| | `ember-look` | fire, the Colossus, the furnace, the court. Look for `Fire.shader` in the console |
 | | `seat-view` | a seat can keep more trees out of its view |
 | | `story-seats` (plans; after `seat-view`) | two seats face the Circle and the Mother Tree, as their stories say |
 | | `long-carts` | no cart lies across a path |
@@ -49,29 +49,34 @@ All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 2
 | | `stories-check-reach` | nothing: the story check flies where it must |
 | | `story-spots`, then `story-spots-check` | the beast stays back while one sits at the Mother Tree; "the water is down" is asked on dry ground; Mo Gang is out of the house |
 | | `cave-lines` | cave walls without fine stepped lines. Look for `Cave.shader` in the console |
-| **C. Places over water, shared** | `stand-on-planks`, `fens-over-water`, `find-over-water` | one stands on planks and floors, not on the sea bed; the shrine's reliquary can be seen |
+| **C. Places over water, shared** | `stand-on-planks`, `fens-over-water`, `find-over-water` | one stands on planks and floors, not on the sea bed; the shrine's reliquary can be seen and searched |
 | **D. Rice water, shared, last** | `rice-water` | terraces end in a smooth edge, with less water |
 
 - **The true order:** stages A, B, C; the kit (step 2); the plans and all ten dry runs (step 3); then stage D, and the eight lands with terraces dry-run again (all but Ember and the Battlefield). Only then step 4.
 - **Before stage A,** look at one pier in the packaged game as it is now (5 min): try to walk on from the shore. `pier-landings` was worked out from the ground file, and nobody has seen the fault.
 - **`rice-water` comes out for all lands** (`git apply -R`) if it moves any kept place, or if its terraces cannot be walked (the trial in step 5).
-- **Do not apply:** `ember-plan` and `emberhook-pine` (inside the Ember draft of step 3); `finds-at-edge`, `bare-bushes`, `wide-models` (in already); `exact-paths` (only with choice B).
+- **Do not apply:** `ember-plan` and `emberhook-pine` (inside the Ember draft of step 3); `finds-at-edge`, `bare-bushes`, `wide-models` (in already); `exact-paths` (it would also change four other lands; `faults.md`, 37).
 - **For later:** `pier-lantern`, lanterns that float over the piers. It needs Blackwind Marsh rebuilt.
-- **Before stage A, read `prep/REVIEW-FINAL-ROUND.md`:** `cleanup-1-4` is checking the patches on paper. Not there yet when this was written. Its real faults change this list. Look in `prep/faults/` for anything newer, too.
+- **The review is in** (`prep/REVIEW-FINAL-ROUND.md`), and its faults are mended here or in the patches: the plum's name, the reliquary's height, the short run, the plum's build, `cmp.py`, the pier boards, the story check's walking time. It read the first 19 patches only. **Nobody but their writer has read `story-seats`, `story-spots`, `story-spots-check` and `cave-lines`,** nor the mends made after it.
+- Look in `prep/faults/` for anything newer.
 
 ## 2. Kit, in Blender (about 10 min, *est.*, and 20 min of looking)
 1. Copy `inwardCircle.glb` and `weepingStele.glb` from `unity/out/overhaul/n12/mends/` into **both** `art/models/steam/kit/` and `unity/AscendantDaoSteam/Assets/Models/steam/kit/`. `motherTree.glb` is done.
-2. One after another, under a minute each: `blender --background --factory-startup --python art/blender/steamkit/build.py -- --set coast`, then `wildwood`, then `ember`. Then the plum tree by the plain build: read the top of `build.py` first, it rebuilds today's kit and is longer.
-3. **Look at every picture now, at full size, from more than one side:** the backbone, the bamboo gate, the plum, the Colossus, the furnace, the glass, the pill court. A fault here costs a minute; after the pack it costs an hour and a half.
-4. **Stop here if the Colossus, the pill court or the backbone looks wrong.** Mend the model, or tell the coordinator. Build no land with it.
+2. One after another, under a minute each: `blender --background --factory-startup --python art/blender/steamkit/build.py -- --set coast`, then `wildwood`, then `ember`. Then the plum, which has its own script: `blender --background --factory-startup --python art/blender/steamkit/trees.py -- plumTree`.
+3. `node unity/tools/sync-models.mjs`, **before any land is built**. Without it a land gets no plums at all, and its report says `missing plant model trees/plumTree`. See that `Assets/Models/trees/plumTree.gltf` is there and `plumBlossom.gltf` has not changed. Let Unity take them in.
+4. **Look at every picture now, at full size, from more than one side:** the backbone, the bamboo gate, the plum, the Colossus, the furnace, the glass, the pill court. A fault here costs a minute; after the pack it costs an hour and a half.
+5. **Stop here if the Colossus, the pill court or the backbone looks wrong.** Mend the model, or tell the coordinator. Build no land with it.
 
 From here until step 6 is over, nobody packs: Ember's old build with Ember's new kit colours would look wrong.
 
 ## 3. Plans and dry runs (25 min for ten lands, then 20 for the eight with terraces; two side by side saves about a third)
 Copy in: `prep/plans/draft-5-14/fallenBattlefield.json` and `emberWastes.json`, over `Assets/World/Regions/`. What they change: `prep/plans/draft-5-14/README.md`.
-Dry-run each land (1 to 3.5 min), then `overhaul/n16/cmp.py <land>` and read what moved:
+**First, before any dry run,** keep today's reports of all ten lands: from `unity/out`, copy each land's `<land>-*.txt` into `overhaul/n16/checks-final/`. A copy was made on 12-22 at about 18:00; it is good as long as nothing was built or dry-run since.
+Dry-run each land (1 to 3.5 min), then from `unity/out`: `python overhaul/n16/cmp.py --from checks-final <land>`, and read what moved. Without `--from` it uses an older set that lacks five of the ten lands. "NO REPORT FROM BEFORE" means nothing is proven.
+`rice-water` leaves fewer wet squares, so field hands and some yard and stall people stand elsewhere. Read the people checks as new, not against the old ones.
+What to look for:
 
-- **Fallen Battlefield: the plain plan.** Choice B, `fallenBattlefield-paths.json` with `exact-paths`, is skipped unless there is time for its own dry run and that is clearly clean: no story place, seat, find or war piece moved.
+- **Fallen Battlefield: the plain plan.** Choice B, the footpaths, is out of this round: its patch would also change four other lands, so a clean dry run of the Battlefield alone proves too little.
 - **Ember:** the west gate at (4935, -882); `hpHall` within 1 m of where it was, or the pill court stands wrong.
 - **Fens:** Lampwick's south lane starts at (-2176, -5146.5). Only the places to stand at the shrine and the Bridge of Lanterns may move, 1.4 and 1.6 m. A new short causeway reaches the shrine's steps. `seatShrine` stays at (-3420, -5300) and turns to the shrine.
 - **Soul Valley, Venom Jungle, Thousand Isles, Leviathan Coast:** `lands-9-12`'s plans, never dry-run. It should read its own results. Two seats must stay where they are and only turn: (-2807.2, 2212.6) in the Valley, (4479.8, -5622.8) in the Jungle.
@@ -110,7 +115,7 @@ Read the checks. Mend and rebuild now, not after the pack. Commit.
 
 **Its own script, not joined to the first,** so there is a stop between them. Order: Cloudpiercer last, as it is the first thing to drop.
 
-**Must hold:** borders 0 steps over 2 cm. People 0 walk into something. Paths 0 cut short in Cloudpiercer and Wilds, and Lampwick's lane clear in the Fens. Ember's gate stands west of Slagfoot. The Colossus "is stood on itself, 14.0 m out front". Open the built scenes and find the moved things **by name**: gate, cart, find models, seats' directions. **On foot or from the built mesh:** no rice water hangs over a bank, and the paths up the terraces still run. Commit and push.
+**Must hold:** borders 0 steps over 2 cm. People 0 walk into something. Paths 0 cut short in Cloudpiercer and Wilds, and Lampwick's lane clear in the Fens. Ember's gate stands west of Slagfoot. In the Fens' `Heart.unity`, `fenUrn`'s `at` and `stand` are at the same height, about 0.87: the game offers a find only within 2.5 m of one's own height. The Colossus "is stood on itself, 14.0 m out front". Open the built scenes and find the moved things **by name**: gate, cart, find models, seats' directions. **On foot or from the built mesh:** no rice water hangs over a bank, and the paths up the terraces still run. Commit and push.
 
 ## 7. Before-pictures (10 min)
 78 views of the old lands from the owner's copy, `unity/Builds/World-owner-2026-12-22`. Read only, made-up `-account` folder. Can also be done first of all, while nothing else runs.
@@ -121,7 +126,7 @@ Read the checks. Mend and rebuild now, not after the pack. Commit.
 3. Copy `unity/Builds/World` beside itself (4.2 GB; 116 GB free). Never touch `World-owner-2026-12-22`.
 4. Pack: 1820 s last time.
 
-## 9. The packaged game, one at a time (about 2 h 30 for ten lands)
+## 9. The packaged game, one at a time (about 3 h for ten lands)
 In this order, so faults show early:
 
 | | Check | Time |
@@ -130,9 +135,11 @@ In this order, so faults show early:
 | 2 | Stories: `story-check.py c1 <land>` for 13 to 16, then the Coast, the Isles, the Jungle, the Valley and Frostpeak (Mo Gang) | *est.* 20 to 30; no time on record |
 | 3 | Pictures and sheets | 4 to 5.5 a land: 47 |
 | 4 | Border and town walks | 1.6 each, 37 of them: 60. Look at the pictures meanwhile |
+| 5 | `folk/folk-check.py`, `hunts/hunts-check.py`, the same with `-den`, `hunts/faults-check.py` (the burst without enough qi, never proven), caves and perches as on the last pack (`TEST-RESULTS.md`), and an older save opened from a copy | *est.* 30; no times on record |
 
+A check of row 5 that is not run is written down as not run.
 `python batch/chain.py after <lands> --only sites`, then `--only views,sheets`, then `--only walks`.
-Look first at: Mirage `dunes`, `tomb`, `columns`, the five `b-` pairs, `m-town-air` (rice); `under-mine-3-ore` and one cave far out (cave walls); then on foot one terrace, Tidewatch Pier, and the way to the Sunken Shrine.
+Look first at: Mirage `dunes`, `tomb`, `columns`, the five `b-` pairs, `m-town-air` (rice); `under-mine-3-ore` and one cave far out (cave walls); then on foot one terrace, Tidewatch Pier, and the way to the Sunken Shrine, where the reliquary must be offered and searched. One near picture of a plum in Willowmere and one in Azure Foothills: they must look as before.
 If time is short, walks are what can wait.
 
 ## 10. Look, mend, record (1 to 2 h)
@@ -141,6 +148,6 @@ Every picture at full size by the session itself, then blind sub-agents, kept ap
 ## If the time is less
 | Time | Do |
 | --- | --- |
-| 6.5 h, and an hour of looking | leave out Cloudpiercer |
-| 3.5 h | Ember, the Battlefield, the Fens, the Coast; pack; `sites` and pictures; walks later |
+| 7 h, and an hour of looking | leave out Cloudpiercer |
+| 3.5 h | Ember, the Battlefield, the Fens, the Coast; **no stage D**, as its trial land is not built; pack; `sites` and pictures; walks and row 5 later |
 | 1.5 h | step one to step 4 only. Safe to stop after any of them |

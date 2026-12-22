@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
-index 09ab8a32..d630fe12 100644
+index 09ab8a32..70f10ce4 100644
 --- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
 +++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSites.cs
 @@ -393,7 +393,7 @@ namespace AscendantDao.EditorTools
@@ -24,3 +24,12 @@ index 09ab8a32..d630fe12 100644
                  if (s.kind != "secret" || s.prop == null || !float.IsNaN(s.y) || WaterHere(s.at.x, s.at.y)) continue;
                  StandClear(s); if (s.stand < 2.5f) continue;
                  var pick = dress.Find(d => d.v.name == s.prop && (new Vector2(d.at.x, d.at.z) - s.at).sqrMagnitude < 0.01f); if (pick == null) continue;
+@@ -437,7 +443,7 @@ namespace AscendantDao.EditorTools
+                 if (s.kind == "landmark" || s.kind == "hidden" || s.kind == "lair" || s.kind == "secret") StandClear(s);
+                 var foot = on(s.Sat ? s.at : s.at + s.front * s.stand);
+                 if (!float.IsNaN(s.floor)) { float level = waterAt[Cell(foot.x, foot.z)]; foot.y = (float.IsNaN(level) ? SeaLevel : level) + s.floor; }
+-                list.Add(new Sites.Site { id = s.id, kind = s.kind, name = s.name, look = s.look, at = float.IsNaN(s.y) ? on(s.at) : new Vector3(s.at.x, s.y, s.at.y), stand = s.kind == "seat" && !float.IsNaN(s.y) ? new Vector3(s.at.x, s.y, s.at.y) : foot, yaw = YawOfDir(s.Sat ? s.front : -s.front), room = s.room, way = s.way == null ? new Vector3[0] : s.way.ConvertAll(on).ToArray() });
++                list.Add(new Sites.Site { id = s.id, kind = s.kind, name = s.name, look = s.look, at = !float.IsNaN(s.y) ? new Vector3(s.at.x, s.y, s.at.y) : s.kind == "secret" && !float.IsNaN(s.floor) ? new Vector3(s.at.x, foot.y, s.at.y) : on(s.at), stand = s.kind == "seat" && !float.IsNaN(s.y) ? new Vector3(s.at.x, s.y, s.at.y) : foot, yaw = YawOfDir(s.Sat ? s.front : -s.front), room = s.room, way = s.way == null ? new Vector3[0] : s.way.ConvertAll(on).ToArray() });
+             }
+             var go = new GameObject("Sites"); go.transform.SetParent(root, false); var c = go.AddComponent<Sites>(); c.region = Region; c.sites = list.ToArray();
+             return c;

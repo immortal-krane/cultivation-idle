@@ -381,6 +381,7 @@ No rebuild is planned for them.
 - **Fix:** it starts beside the house, at (-2176, -5146.5). An earlier idea, (-2188, -5153.8), is wrong: that is 1.7 m under water. **Needs:** a dry run, then the Fens. **Unproven.**
 
 ## 37. Paths to places set by hand: `exact-paths.patch`
+- **Corrected after the review: it does change other lands.** Ten places in Mirage, the Wilds, the Isles and the Jungle already carry `"path"`, unread today; each could get a new trail, and kept places there could move. **Do not put it in as it is.** It needs a word of its own, for example `"trail"`, here and in `fallenBattlefield-paths.json`.
 - A place the plan sets exactly now also takes `"path"`, as the others do. Changes nothing until a plan asks. For choice B in `../plans/draft-5-14/README.md`. Applies; not compiled.
 
 ## 38. Poor houses dark at night in five lands: `poor-windows-wood.patch`
@@ -392,10 +393,10 @@ No rebuild is planned for them.
 Both go on after `stand-on-planks` and `lampwick-lane`.
 - **Will fail in the next pack:** the Sunken Shrine, the Pool of Lights and the Bridge of Lanterns have their place to stand written on the lake bed (-2.3, -2.0 and -1.5 m; read in the built scene). Same cause as Tidewatch Pier, `piers-and-stories.md`.
 - **Fix, heights measured on the models:** shrine 4.6 m out, floor 0.82. Pool's stone ring, 0.25. The bridge is looked at from the end of the causeway that stops, 21.5 m out, floor 1.0; the old spot was at its very edge.
-- **Nobody could see the shrine's reliquary:** its model stands on the lake bed, under the shrine's floor (`find_fenUrn` at -2.33 m). Now it stands on the floor, by whoever searches. Its search spot takes the shrine's floor as well.
+- **Nobody could see the shrine's reliquary:** its model stands on the lake bed, under the shrine's floor (`find_fenUrn` at -2.33 m). Now it stands on the floor, by whoever searches. Its search spot takes the shrine's floor as well. **Mended after the review:** the find's own height is the floor's too. The game goes by that height, and with it left on the lake bed the reliquary could be seen but never searched.
 - **"The seat facing the white arches"** looks 125 degrees away from them. The shrine is 291 m off and nothing rises between. Held where it is, turned to the shrine.
 - **On foot one could not reach the shrine:** the causeway ends 15 m before its steps, over water 2.3 m deep. A short causeway now comes down to the first step.
-- **Checked:** both apply with the other 17 waiting patches. **Not compiled, not dry-run, not built, not seen.**
+- **Checked:** both apply with all the other waiting patches. **Not compiled, not dry-run, not built, not seen.**
 - **Proof:** dry run, no other kept place moved; `sites` 0 wrong for the Fens; walk to the shrine and the pool; a picture of the reliquary on its floor.
 
 ## 40. Fine stepped lines over the cave walls: `cave-lines.patch`
