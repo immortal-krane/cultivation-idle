@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BLOOD_SEC, BLOOD_TURBULENCE, RING_TURNS, RINGS, turnNeed } from '../data/karmaRings';
+import { BLOOD_SEC, BLOOD_TURBULENCE, FURY, MEND_SEC, PEARL_MEASURES, PEARLS_MAX, RING_TURNS, RINGS, turnNeed } from '../data/karmaRings';
 import { MONSTERS } from '../data/combat';
 import { Game } from './game';
 import { upgradeRaw } from './save';
@@ -8,7 +8,7 @@ import { addKarma } from './systems/karma';
 import { heavenFavour, disfavourPowerMult } from './systems/disfavour';
 import { killExperience } from './systems/combat';
 import { meditationRate } from './systems/cultivation';
-import { bloodBlocker, bloodWorth, karmaRings, ringLit, ringModifierSource, ringTurns, setBloodMode, sinHardening, turnsLit } from './systems/karmaRings';
+import { bloodBlocker, bloodPearls, bloodWorth, karmaRings, pearlProgress, refineBlood, ringLit, ringModifierSource, ringTurns, setBloodMode, sinHardening, turnsLit } from './systems/karmaRings';
 import { endLife, rebirthState } from './systems/legacy';
 
 // The karmic path and the demonic path (docs/KARMIC-PATH-PLAN.md).
@@ -152,5 +152,52 @@ describe('blood refining', () => {
     expect(up.version).toBe(SAVE_VERSION);
     expect(up.legacy.karmaRings).toEqual({ merit: 0, sin: 0 });
     expect(up.player.bloodRefining).toBe('off');
+  });
+});
+
+describe('Blood Pearls, what the demonic road earns', () => {
+  const demon = () => {
+    const g = game();
+    g.state.player.karma = -60;
+    setBloodMode(g, 'unbound');
+    return g;
+  };
+  /** Refine `n` full measures of blood at your own realm, a measure's time apart. */
+  const refine = (g: Game, n: number, below = 0) => {
+    for (let i = 0; i < n; i++) {
+      g.state.time.worldSec += BLOOD_SEC;
+      refineBlood(g, { realm: g.state.player.realm - below, name: 'Wolf' }, 1, () => {}, () => {}, () => {});
+    }
+  };
+
+  it('one sets from a quarter of an hour of fighting your own realm, slower on weak blood, and three are all you carry', () => {
+    const g = demon();
+    g.state.player.realm = 3;
+    refine(g, PEARL_MEASURES - 1);
+    expect(bloodPearls(g.state)).toBe(0);
+    refine(g, 1);
+    expect(bloodPearls(g.state)).toBe(1);
+    refine(g, PEARL_MEASURES, 1);
+    expect(bloodPearls(g.state)).toBe(1);
+    expect(pearlProgress(g.state)).toBeCloseTo(0.5);
+    refine(g, PEARL_MEASURES * 5);
+    expect(bloodPearls(g.state)).toBe(PEARLS_MAX);
+  });
+
+  it('is spent on a fight or a wound, one at a time, and only by a Demonic hand', () => {
+    const g = demon();
+    const s = g.state;
+    s.player.bloodPearls = 3;
+    const before = g.mods().attackPct;
+    expect(g.spendPearl('fury')).toBe(true);
+    expect(g.mods().attackPct - before).toBe(FURY.value);
+    expect(g.spendPearl('fury')).toBe(false);
+    expect(g.spendPearl('mend')).toBe(false);
+    s.buffs.push({ id: 'grievousInjury', name: 'Grievous Injury', kind: 'injury', modifiers: [], remainingSec: MEND_SEC + 60 });
+    expect(g.spendPearl('mend')).toBe(true);
+    expect(s.buffs.find((b) => b.id === 'grievousInjury')!.remainingSec).toBe(60);
+    s.player.karma = 0;
+    expect(g.spendPearl('mend')).toBe(false);
+    expect(bloodPearls(s)).toBe(1);
   });
 });

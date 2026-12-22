@@ -1,5 +1,8 @@
 # Wording pass, December 2026
 
+**Status, 2026-12-22:** finished. The first part shipped 2026-12-19; "The second read", at the end, waits for the
+next release.
+
 A hand pass over the interface text, after virusek20's note on Discord (2026-12-16): repeated
 information, saying what things aren't, overexplaining and underexplaining. Interface text only:
 story and event prose, numbers, mechanics and names are unchanged.
@@ -116,11 +119,36 @@ The most important changes, page by page. Before → after.
 - Burn lifespan prompts: comma splices ("only starts it over, it does not stack") → "starts it over; it
   does not stack".
 
-## Not covered yet
+## The second read, 2026-12-22
 
-- The Guide's long page entries (`src/wiki/byPage.tsx`, about 1,600 lines) had only the sweep for
-  dashes and "rather than"; they need a read of their own.
-- Pages read only through the sweeps (long lines, "not X", em dashes, "Every..." openers), not line by
-  line: Combat, Storage Ring, skills, World, Sects, Martial Stage, Body Road, Abode, Treasures, Clan,
-  Lineage, Companions and the late-game pages.
-- Item, technique and beast descriptions in `src/data/` were not read.
+The Guide, every page under `src/ui/pages` and the descriptions in `src/data` were read line by line.
+Most edits cut repeats, design reasons and vague hints. What follows is what was **wrong**, checked
+against the code.
+
+**The Guide**
+- The Puppet Workshop holds three puppets from the start → one, two, three at levels 1, 3 and 5.
+- A burn of lifespan always costs the same share → each burn makes the next dearer; a major
+  breakthrough halves the rise.
+- Any two of the first eight Daos fuse → 13 set pairs do.
+- Foundation and Core grades are fixed for life → they can be refined later.
+- A Law gives both its Daos again → as if both stood 3 levels higher.
+- A new sect must build its Disciple Hall → it starts with one.
+- Tempering climbs the whole Ranking → the top places need devouring.
+- Added, missing before: the two karma rings, Blood Refining, Facing the Wall, nurturing the soul, Dao
+  Barriers, and what leaving a sect costs. Soul and Fellow Daoists now have their Guide buttons.
+
+**Pages**
+- The road to the Upper Lands climbs from the Cloudpiercer Peaks, not the Fallen Battlefield.
+- The wrong weapon keeps 35% of an art's strength, not "a third".
+- A Divine soul can reach True Self, not only Eternal Soul.
+- Clan caravan slots count rented towns too, and a robbed caravan earns no prestige.
+- "Treasures are not bought": auctions sell them.
+- Costs said as hints are now numbers: leaving a master is 15 karma and 10 Dao Heart.
+
+**Descriptions**
+- Six scrolls named the wrong grade. Every grade of a graded pill showed the Mid-Grade number.
+- Scrolls showed inner names ("the kuilei path") → "the puppeteer's path".
+- Fourteen arts, the Flowing River Sutra and Ironskin Gu promised things they do not do.
+- "A Earth-grade", "A ice treasure" → "An".
+
+**Left as it is:** some catalogue arts have vague flavour lines. They contradict nothing.

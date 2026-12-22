@@ -161,7 +161,7 @@ Deno.serve(async (req) => {
 
     let r;
     try {
-      r = engine.replaySegment(secret.state, lastAt, seg, engine.RANKED_PLAY_BUDGET_MS, undefined, randomSeed());
+      r = engine.replaySegment(secret.state, lastAt, seg, engine.RANKED_PLAY_BUDGET_MS, undefined, randomSeed(), now);
     } catch {
       // Play that cannot be replayed soundly (rankedAscent.ts, soundTotals): the character stays as it was.
       return json({ error: 'It could not be replayed', ...stored }, 409);

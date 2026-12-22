@@ -1,5 +1,7 @@
 # Idle audit: the plan for what is left
 
+**Status, checked 2026-12-22:** finished and live; nothing is left in it.
+
 From the idle game audit of 2026-12-06 (`Ascendant_Dao_Idle_Game_Audit.md`, the owner's copy).
 Its first two steps are built in worktree `treasures-under-heaven-01cb1b`: the save clash (every
 branch now meets at save 164) and the queue fixes (hidden recipes, stock goals, Fierce fire, the
@@ -306,7 +308,7 @@ finding shows a player losing time or being misled.
 | Saves and the cloud (`src/platform/sync*.ts`, `backups.ts`) | Old saves opened and saved, a cancelled restore, a save with no cloud, the same cultivator offline on one device while another moves on | The conflict preview shows realm, named roots, races, carried perks and collections. Keep the current "ask when both changed"; no automatic merge. |
 | Phones | A blocked breakthrough to its ingredient source and back; typing a quantity; moving a queued job; a carry-forward choice | Focus and state come back on the merged build at 375 px; a real iPhone when the owner has one to hand. |
 
-Done when: `docs/IDLE-SYSTEMS-AUDIT.md` holds one finding per row, and each fix it calls for is in
+Done when: `docs/archive/IDLE-SYSTEMS-AUDIT.md` holds one finding per row, and each fix it calls for is in
 Phase 5's list.
 
 ## Phase 4: what survives a rebirth
@@ -360,7 +362,7 @@ The fixes Phases 1 to 4 call for, smallest first, each with its focused test. Ne
 gap seen in play, then measured again with the same Phase 1 runs, so it is clear what each change
 bought.
 
-**From Phase 3** (`docs/IDLE-SYSTEMS-AUDIT.md`, 2026-12-06), smallest first:
+**From Phase 3** (`docs/archive/IDLE-SYSTEMS-AUDIT.md`, 2026-12-06), smallest first:
 
 1. **Partly done in Phase 2** (the rounds line; `He next brings one` and `his stall` remain). Merchant lines in the Codex use each merchant's own pronoun (Granny Shen is "she"), in
    `codex.ts` (`carries it on his rounds`, `He next brings one`, `buy it in his stall`). Row 4.

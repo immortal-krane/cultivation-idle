@@ -6,7 +6,7 @@ day: **twice as wide**, and **all four kinds of interactivity** (enter more buil
 tasks, things to use, more to find).
 
 So the web game's walk stays the Mortal World's 16 regions, and the Upper Lands and the World Below
-move to the Unity build for Steam (`docs/STEAM-PLAN.md`; the old web plan for them,
+move to the Unity build for Steam (`docs/archive/STEAM-PLAN.md`; the old web plan for them,
 `docs/UPPER-AND-BELOW-WALK-PLAN.md`, is now the Unity project's brief).
 
 ## What stays

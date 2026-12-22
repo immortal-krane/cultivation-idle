@@ -1,5 +1,7 @@
 # Stage 60: People with a nature (plan)
 
+**Status, checked 2026-12-22:** built and live. The owner's answers are at the end.
+
 Written 2026-12-02 from the thirteen items on the roadmap page's stage 60. Our own names, words and
 numbers. The aim: the people around you stop being bonus sources with a bar. Each wants something,
 answers what you do, and has a life you hear about. Nothing here shortens the climb: what people

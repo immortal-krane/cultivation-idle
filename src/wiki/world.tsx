@@ -21,8 +21,7 @@ export function World() {
       </p>
       <p>
         Travel happens on The World page and takes days of in-game time, though you keep cultivating as you walk. A road
-        only opens once you are strong enough to
-        survive it, and every road gets shorter as you climb: each realm above Body Tempering takes{' '}
+        only opens once you are strong enough to survive it, and every road gets shorter as you climb: each realm above Body Tempering takes{' '}
         {Math.round(TRAVEL_FASTER_PER_REALM * 100)}% off, up to {Math.round(TRAVEL_FASTER_MAX * 100)}%. The days below
         are for a beginner. You can also walk a region in 3D from the same page.
       </p>
@@ -112,7 +111,7 @@ export function World() {
       {beyond.length > 0 && (
         <>
           <h2 id="beyond">Higher hunting grounds</h2>
-          <p>Further up the ladder, the hunt goes to places off the map, each for cultivators of its own realms:</p>
+          <p>Past the mortal map, each for cultivators of its own realms:</p>
           <ul>
             {beyond.map((r) => (
               <li key={r.id}>

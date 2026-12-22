@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { REALMS } from '../data/realms';
+import { boltWords, SEASON_BOLT_NOTE } from './seasonHand';
 import { GRAZE, plantBlocker, treasuresToRaise } from '../engine/systems/tribulation';
 import { newStormClock, tickStorm, warnFor } from '../world3d/storm';
 import { useSettings } from '../platform/settings';
@@ -110,7 +111,7 @@ export function HandStorm() {
                   ? `The ${b.treasure} drinks the bolt whole.`
                   : b.damage === 0
                     ? 'A figure in grey stands in the bolt’s path and takes it for you.'
-                    : `${b.treasure ? `The ${b.treasure} takes half of it. ` : ''}${hit.graze ? `Out from under it: a graze, −${fmtInt(b.damage)}.` : `A direct hit, −${fmtInt(b.damage)}.`}${b.inArray ? ' Your array takes some of it.' : ''}`,
+                    : `${b.treasure ? `The ${b.treasure} takes half of it. ` : ''}${boltWords(hit.graze, game.state.legacy.seasonal, fmtInt(b.damage))}${b.inArray ? ' Your array takes some of it.' : ''}`,
             );
           }
         }
@@ -147,7 +148,7 @@ export function HandStorm() {
           <span className="muted text-sm">
             Bolt {Math.min(storm.bolt + 1, total)} of {total}
           </span>
-          <span className="faint text-xs">Click or tap where to step, or use the arrow keys. A graze is {Math.round(GRAZE * 100)}% weaker.</span>
+          <span className="faint text-xs">Click or tap where to step, or use the arrow keys. {s.legacy.seasonal ? SEASON_BOLT_NOTE : `A graze is ${Math.round(GRAZE * 100)}% weaker.`}</span>
         </div>
         <Bar kind="hp" tall value={hpShown} max={s.player.hp > 0 ? Math.max(hpShown, storm.hp) : 1} label={`${fmtBar(hpShown)} vitality`} />
         <svg

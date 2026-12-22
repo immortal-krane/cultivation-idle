@@ -199,7 +199,7 @@ export function WeaponDeedsControl({ itemId }: { itemId: string }) {
       ) : (
         <span className="faint text-xs">Its name can grow no greater.</span>
       )}
-      {rank < 0 && <span className="faint text-xs">A kill counts 1, a boss 25 and a tribulation stood 100. A name adds a little to its own stats.</span>}
+      {rank < 0 && <span className="faint text-xs">A kill counts 1, a boss 25 and a tribulation stood 100. A name adds {NAME_RANKS[0].pct}% to its own stats, and more as its deeds grow.</span>}
       {d?.name && (
         <div className="row wrap">
           <label className="row" style={{ gap: 4 }}>

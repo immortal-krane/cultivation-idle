@@ -381,7 +381,7 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
       }
       if (hand.worked && tier === QUALITY_THRESHOLDS.length) {
         // Now and then, for a master ready for it, one piece of the batch a grade above the top.
-        if (chance(s.rng, masterpieceChance(g, def.skill))) {
+        if (chance(s.rng, masterpieceChance(g, def.skill, hand.pushed))) {
           const piece = gradedItemId(out.itemId, MASTERPIECE_TIER);
           addItem(s, piece, 1);
           addStat(s, `made_${piece}`, 1);

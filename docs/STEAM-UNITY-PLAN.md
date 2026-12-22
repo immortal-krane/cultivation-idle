@@ -50,7 +50,7 @@ Decided by the owner (most on 2026-12-10):
 
 ## How this relates to the Electron plan
 
-`docs/STEAM-PLAN.md` planned Steam as the website in an Electron shell. Its release 1 is built and not
+`docs/archive/STEAM-PLAN.md` planned Steam as the website in an Electron shell. Its release 1 is built and not
 committed (worktree `practical-rosalind-7bd002`): saves in `%APPDATA%\Ascendant Dao\saves`, Steam saves
 of their own at first, no Heavenly Ranking, Windows only. Releases 0, 2, 3 and 4 are not started.
 
@@ -59,7 +59,7 @@ over:
 
 - The owner's answers still stand unless changed: Windows first, the Heavenly Ranking left out of the
   first Steam release (see "Rankings" for what that means now saves are shared).
-- Its store research (`docs/STEAM-PLAN.md`, "What players say") applies to any Steam edition.
+- Its store research (`docs/archive/STEAM-PLAN.md`, "What players say") applies to any Steam edition.
 - **Decided: the Electron build stays parked** as a fallback. If Unity slips, it is a Steam release that
   already works.
 

@@ -366,6 +366,11 @@ export interface DevourResult {
 function climbIfReady(ctx: GameContext, inst: TreasureInstance): boolean {
   const def = treasureDef(inst);
   if (inst.devourPoints < DEVOURS_PER_RANK || def.rank <= 1) return false;
+  // Told to keep its place: the bar stops at full, so nothing is stored up for several climbs at once.
+  if (inst.hold) {
+    inst.devourPoints = DEVOURS_PER_RANK;
+    return false;
+  }
   // Rounded again: fifths taken from a whole leave 0.6000000000000001 behind.
   inst.devourPoints = Math.round((inst.devourPoints - DEVOURS_PER_RANK) * 100) / 100;
   const next = rankingOf(def).find((t) => t.rank === def.rank - 1);
@@ -396,16 +401,25 @@ function treasureDay(state: GameState): number {
   return Math.floor(state.time.worldSec / DAY_REAL_SEC);
 }
 
-/** Why this treasure cannot be tempered now, or null. */
-export function temperBlocker(state: GameState, uid: number): string | null {
-  const inst = findTreasure(state, uid);
-  if (!inst) return 'Gone.';
-  if (!inst.subdued) return 'Subdue it first.';
+/** Why tempering will never do anything more for this treasure where it stands, or null. */
+export function temperingOver(inst: TreasureInstance): string | null {
   const def = treasureDef(inst);
   if (def.artificial) return 'A treasure made by hand is finished as it is.';
   if (inst.defId === rankingOf(def)[0].id) return 'It already stands first on its Ranking.';
   // The top places are reached only by devouring, as the Ranking says (review F19).
   if (def.rank - 1 <= devourOnlyRank(def)) return `Only devouring takes a treasure to rank ${devourOnlyRank(def)} and above.`;
+  return null;
+}
+
+/** Why this treasure cannot be tempered now, or null. */
+export function temperBlocker(state: GameState, uid: number): string | null {
+  const inst = findTreasure(state, uid);
+  if (!inst) return 'Gone.';
+  if (!inst.subdued) return 'Subdue it first.';
+  const over = temperingOver(inst);
+  if (over) return over;
+  // Tempering only fills the bar, so a full one held in place has nothing to gain from it.
+  if (inst.hold && inst.devourPoints >= DEVOURS_PER_RANK) return 'Its bar is full, and you are holding it at this rank.';
   if (inst.temperedDay === treasureDay(state)) return 'Tempered today already. Tomorrow.';
   const cost = temperCost(state, inst);
   if (itemCount(state, cost.core) < cost.cores) return `Needs ${cost.cores} ${ITEMS[cost.core].name}s.`;
@@ -416,7 +430,7 @@ export function temperBlocker(state: GameState, uid: number): string | null {
 /** Whether tempering now would fill the bar, so the treasure climbs and becomes the next one up. */
 export function temperClimbs(state: GameState, uid: number): boolean {
   const inst = findTreasure(state, uid);
-  return !!inst && inst.devourPoints + TEMPER_POINTS >= DEVOURS_PER_RANK;
+  return !!inst && !inst.hold && inst.devourPoints + TEMPER_POINTS >= DEVOURS_PER_RANK;
 }
 
 /** Temper a treasure once a day: half a devouring's worth of progress toward its next place. */
@@ -439,6 +453,55 @@ export function temperTreasure(ctx: GameContext, uid: number): DevourResult | nu
       ? `${name} drinks in the cores and climbs: it is ${after.name} now, rank ${after.rank}.`
       : `${name} drinks in the cores. ${Math.round(inst.devourPoints * 10) / 10} of ${DEVOURS_PER_RANK} toward its next place.`,
   };
+}
+
+// ── Holding a rank, and tempering every day (the owner's list, 2026-12-22) ──
+
+/** Keep a treasure at its rank, or let it climb again. A bar left full climbs with its next meal or tempering. */
+export function toggleTreasureHold(ctx: GameContext, uid: number): void {
+  const inst = findTreasure(ctx.state, uid);
+  if (!inst) return;
+  if (inst.hold) delete inst.hold;
+  else inst.hold = true;
+  ctx.invalidate();
+}
+
+/** Temper this treasure every day, never spending the last `keep` cores; null stops. One treasure at a time. */
+export function setDailyTemper(ctx: GameContext, uid: number | null, keep = 0): void {
+  const s = ctx.state;
+  if (uid === null) delete s.treasures.daily;
+  else if (findTreasure(s, uid)) s.treasures.daily = { uid, keep: Math.max(0, Math.floor(Number.isFinite(keep) ? keep : 0)) };
+}
+
+/**
+ * Why the daily tempering is not tempering, or null while it is. It never takes the step that would make
+ * the treasure climb: a climb can change its element and what it does, so that one is always yours.
+ */
+export function dailyTemperBlocker(state: GameState): string | null {
+  const daily = state.treasures.daily;
+  if (!daily) return 'Off.';
+  const inst = findTreasure(state, daily.uid);
+  if (!inst) return 'Gone.';
+  if (temperClimbs(state, daily.uid)) return 'The next tempering makes it climb, so that one is left to you.';
+  const why = temperBlocker(state, daily.uid);
+  if (why) return why;
+  const cost = temperCost(state, inst);
+  if (itemCount(state, cost.core) - cost.cores < daily.keep) return `Keeping ${amount(daily.keep)} ${ITEMS[cost.core].name}s.`;
+  return null;
+}
+
+/** The day's tempering of the treasure chosen for it. */
+export function tickDailyTemper(ctx: GameContext): void {
+  const s = ctx.state;
+  const daily = s.treasures.daily;
+  if (!daily) return;
+  const inst = findTreasure(s, daily.uid);
+  if (!inst) {
+    delete s.treasures.daily;
+    return;
+  }
+  if (inst.temperedDay === treasureDay(s) || dailyTemperBlocker(s)) return;
+  temperTreasure(ctx, daily.uid);
 }
 
 /**
@@ -482,7 +545,9 @@ export function devour(ctx: GameContext, eaterUid: number, foodUid: number): Dev
       ? after.rank === 1
         ? `${eaterDef.name} devours ${foodDef.name} and becomes ${after.name}. It stands first on the ${after.tier === 'immortal' ? 'Immortal' : 'Heavenly'} Ranking. There is nothing left above it.`
         : `${eaterDef.name} devours ${foodDef.name} and becomes ${after.name}, rank ${after.rank} on the ${after.tier === 'immortal' ? 'Immortal' : 'Heavenly'} Ranking. It will not stoop to rank ${lowestEdibleRank(after.rank) + 1} or worse again.`
-      : `${after.name} devours ${foodDef.name}. ${more} more of that calibre and it climbs.`,
+      : eater.hold
+        ? `${after.name} devours ${foodDef.name} and keeps its place at rank ${after.rank}.`
+        : `${after.name} devours ${foodDef.name}. ${more} more of that calibre and it climbs.`,
   };
 }
 
@@ -545,7 +610,8 @@ export function previewFeed(state: GameState, eaterUid: number, foodUids: number
     if (worth < now) cheapened.push({ uid, now, then: worth });
     sim.devourPoints = Math.round((sim.devourPoints + worth) * 100) / 100;
     sim.devoured = Math.round((sim.devoured + mealPotency(worth)) * 100) / 100;
-    if (sim.devourPoints >= DEVOURS_PER_RANK && d.rank > 1) {
+    if (sim.hold) sim.devourPoints = Math.min(DEVOURS_PER_RANK, sim.devourPoints);
+    else if (sim.devourPoints >= DEVOURS_PER_RANK && d.rank > 1) {
       const next = rankingOf(d).find((t) => t.rank === d.rank - 1);
       if (next) {
         sim.devourPoints = Math.round((sim.devourPoints - DEVOURS_PER_RANK) * 100) / 100;

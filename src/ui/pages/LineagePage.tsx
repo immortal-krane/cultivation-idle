@@ -4,7 +4,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { fmt } from '../format';
 import { DISCIPLE_TIERS } from '../../data/discipleStories';
 import { ITEMS } from '../../data/items';
-import { MASTER_ACK_FOR_TRIAL, MASTER_FAVOUR_FOR_TRIAL, MASTERS, MAX_DISCIPLES, TAKE_DISCIPLE_REALM } from '../../data/lineage';
+import { ABANDON_MASTER_DAO_HEART, ABANDON_MASTER_KARMA, CANDIDATE_REFRESH_DAYS, MASTER_ACK_FOR_TRIAL, MASTER_FAVOUR_FOR_TRIAL, MASTERS, MAX_DISCIPLES, TAKE_DISCIPLE_REALM } from '../../data/lineage';
 import { DAY_REAL_SEC } from '../../data/time';
 import { masterOdds, masterStats, partingLessonSources, sparBlocker, taskBlocker, trialBlocker } from '../../engine/systems/masterBond';
 import { playerDuelStats } from '../../engine/systems/rivals';
@@ -178,7 +178,7 @@ function MasterCard({ master: m, quiet }: { master: (typeof MASTERS)[number]; qu
       ) : (
         <ConfirmButton
           className="primary"
-          question={`Bow to ${m.name}? You may have only one master, and leaving later is remembered.`}
+          question={`Bow to ${m.name}? You may have only one master, and leaving them later costs ${-ABANDON_MASTER_KARMA} karma and ${-ABANDON_MASTER_DAO_HEART} Dao Heart.`}
           confirm="Bow"
           onConfirm={() => game.takeMaster(m.id)}
         >
@@ -210,7 +210,7 @@ function HasMaster({ onMessage }: { onMessage: (m: string) => void }) {
         </div>
         <ConfirmButton
           className="danger small"
-          question={`Leave ${m.name}? They will not take you back, your karma suffers, and so does your Dao Heart.`}
+          question={`Leave ${m.name}? They will not take you back, and you lose ${-ABANDON_MASTER_KARMA} karma and ${-ABANDON_MASTER_DAO_HEART} Dao Heart.`}
           confirm="Leave"
           onConfirm={() => game.leaveMaster()}
         >
@@ -229,7 +229,7 @@ function HasMaster({ onMessage }: { onMessage: (m: string) => void }) {
           </>
         ) : (
           <span className="muted">
-            Not yet. <strong>{daysUntilGuidance(s)}</strong> days before they will sit with you again.
+            Not yet. <strong>{daysUntilGuidance(s)}</strong> world days (4 minutes each) before they will sit with you again.
           </span>
         )}
 
@@ -273,7 +273,7 @@ function MasterBond({ onMessage }: { onMessage: (m: string) => void }) {
     <div className="two-col mt-4">
       <section className="panel col">
         <h2 className="h3">Spar</h2>
-        <span className="muted text-sm">Once a day. Lose, and they show you why: insight. Win, and they acknowledge you.</span>
+        <span className="muted text-sm">Once a world day (4 minutes). Lose, and they show you why: insight. Win, and they acknowledge you.</span>
         <DuelMatchup me={me} them={masterStats(m)} odds={masterOdds(game)} />
         <button className={sparBlocked ? 'small' : 'primary small'} disabled={!!sparBlocked} title={sparBlocked ?? undefined} onClick={() => onMessage(game.sparWithMaster()?.text ?? '')}>
           Spar with {m.name}
@@ -300,11 +300,11 @@ function MasterBond({ onMessage }: { onMessage: (m: string) => void }) {
               Report it done
             </button>
             <span className="faint text-xs">
-              {Math.max(0, task.untilDay - Math.floor(s.time.worldSec / DAY_REAL_SEC))} days left. Done, it earns their favour, and guidance is ready again at once.
+              {Math.max(0, task.untilDay - Math.floor(s.time.worldSec / DAY_REAL_SEC))} world days left. Done, it earns their favour, and guidance is ready again at once.
             </span>
           </>
         ) : (
-          <span className="muted text-sm">Nothing set. Masters set tasks when they think of them, a few times a month.</span>
+          <span className="muted text-sm">Nothing set. Your master sets a task a few times a world month (2 hours).</span>
         )}
         <h2 className="section-title">The trial</h2>
         <span className="muted text-sm">
@@ -351,7 +351,7 @@ function Disciples({ onMessage }: { onMessage: (m: string) => void }) {
       <div className="col stack-4">
         {s.lineage.disciples.length === 0 && (
           <section className="panel col">
-            <span className="muted">You have taken nobody on. Up to {MAX_DISCIPLES}.</span>
+            <span className="muted">You have no disciples yet. You can take up to {MAX_DISCIPLES}.</span>
           </section>
         )}
         {s.lineage.disciples.map((d) => {
@@ -406,7 +406,7 @@ function Disciples({ onMessage }: { onMessage: (m: string) => void }) {
       <section className="panel col" data-focus="lineage:door">
         <h2 className="h3">At your door</h2>
         <span className="muted text-sm">
-          They come and go. Leave them standing and others will take their place.
+          Whoever you do not take leaves, and others come every {CANDIDATE_REFRESH_DAYS} world days.
         </span>
         {errand && (
           <div className="row wrap" style={{ gap: 6, alignItems: 'center' }}>
@@ -443,7 +443,7 @@ function Disciples({ onMessage }: { onMessage: (m: string) => void }) {
           </div>
         ))}
         {s.lineage.disciples.length >= MAX_DISCIPLES && (
-          <span className="muted text-sm">You have as many as you can teach properly.</span>
+          <span className="muted text-sm">You have {MAX_DISCIPLES} disciples, the most you can teach.</span>
         )}
       </section>
     </div>
@@ -466,9 +466,9 @@ function Gathering() {
     <section className="panel col">
       <h2 className="h3">The Gathering of Young Talents</h2>
       <span className="muted text-sm">
-        Once a month the six old sects send their most promising disciples to test each other, and a master may send theirs. Each of yours fights up to{' '}
-        {GATHERING_BOUTS} young talents of their own realm. Every win brings them on and closer to you; a disciple who wins all three makes the elders ask
-        whose they are.
+        Once a world month the six old sects send their most promising disciples to test each other, and a master may send theirs. Each of yours fights up to{' '}
+        {GATHERING_BOUTS} young talents of their own realm, stopping at the first loss. Every win moves their cultivation on and brings them closer to you. Win all three, and
+        the elders send you spirit stones.
       </span>
       <div className="kv">
         {s.lineage.disciples.map((d) => (

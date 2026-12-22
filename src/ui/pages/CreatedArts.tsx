@@ -30,8 +30,8 @@ export function CreatedArtsSection() {
       <h2 className="h3" id="created-arts-h">Arts of your own</h2>
       <span className="faint text-xs">
         At {realmTitle(CREATED_ART_REALM)}, two Daos at their highest level make an art for your martial path: the first decides how it lands,
-        the second what it does besides, and some pairs work on each other ({SYNERGIES.map((x) => x.name).join(', ')}). It is measured against
-        your path&rsquo;s own best art of the realm. {made.length} of {CREATED_ART_MAX} made this life; each takes {CREATED_ART_COST.qty}×{' '}
+        the second what it does besides, and some pairs work on each other ({SYNERGIES.map((x) => x.name).join(', ')}). Its strength is set by
+        your path&rsquo;s best art of that realm. {made.length} of {CREATED_ART_MAX} made this life; each takes {CREATED_ART_COST.qty}×{' '}
         {ITEMS[CREATED_ART_COST.itemId]?.name}.
       </span>
       {made.length > 0 && (
@@ -40,7 +40,7 @@ export function CreatedArtsSection() {
         </span>
       )}
       {mastered.length < 2 ? (
-        <span className="muted text-sm">Two Daos at their highest level are needed; you have {mastered.length}.</span>
+        <span className="muted text-sm">You have {mastered.length} of the two Daos you need at their highest level.</span>
       ) : (
         <>
           <div className="row wrap" style={{ gap: 6 }}>

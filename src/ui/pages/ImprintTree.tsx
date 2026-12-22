@@ -476,7 +476,7 @@ function RoutePlan({ perk, planned, onPlan }: { perk: string; planned: boolean; 
   const short = route.cost - s.legacy.imprints;
   return (
     <div className="col stack-1 imprint-route">
-      <span className="faint text-xs">{rank > 0 ? 'The next rank' : route.steps.length > 1 ? 'The way here, cheapest first, nearest the soul first' : 'Open now'}</span>
+      <span className="faint text-xs">{rank > 0 ? 'The next rank' : route.steps.length > 1 ? 'The way here, nearest the soul first' : 'Open now'}</span>
       {route.steps.length > 1 && (
         <ol className="text-sm imprint-steps">
           {route.steps.map((x) => (

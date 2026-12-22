@@ -6,7 +6,7 @@ export type OnFootPlace = 'walk' | 'abode' | 'sect' | 'storm';
 
 export const ON_FOOT: Record<OnFootPlace, { only: string; back: string }> = {
   walk: {
-    only: "Only on foot: the region's hidden secrets, its king to hunt down yourself, wanderers met on the road, and riding a big beast that follows you.",
+    only: 'Only on foot: its king to hunt down yourself, and riding a big beast that follows you. What is hidden here can also be found by list, on this land’s own sheet.',
     back: 'Leave and you are back on the World page, your queue still running.',
   },
   abode: {

@@ -213,6 +213,21 @@ describe('bulk use says once why it stopped', () => {
     expect(g.state.bank[STABILITY]).toBe(3);
   });
 
+  it('says when a pill would take the place of one running, and which is stronger', () => {
+    const g = game();
+    const PILL = 'hg_19_gathering';
+    g.state.bank[PILL] = 3;
+    expect(pillPreview(g, PILL)!.replaces, 'nothing running').toBeUndefined();
+    const buff = ITEMS[PILL].pill!.buff!;
+    const run = (value: number) => (g.state.buffs = [{ id: buff.id, name: 'Another Qi-Gathering', kind: 'pill', modifiers: [{ key: 'cultivationPct', value }], remainingSec: 600 }]);
+    run(200);
+    expect(pillPreview(g, PILL)!.replaces).toBe('Takes the place of Another Qi-Gathering, 10 min left: this one is weaker');
+    run(20);
+    expect(pillPreview(g, PILL)!.replaces).toContain('this one is stronger');
+    run(80);
+    expect(pillPreview(g, PILL)!.replaces).toContain('the same strength');
+  });
+
   it('a full quantity says plainly that it was taken', () => {
     const g = game();
     g.state.bank[FRUIT] = 2;

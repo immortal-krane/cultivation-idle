@@ -262,7 +262,7 @@ Against the **median ability worth** at each realm point. "Far above" is more th
 
 ## Recommendations (by hand, from the run of 2026-12-10)
 
-Suggestions only: the owner decides. "Ability" is the slot's own worth (see above); the median at Mid, Late and End is about +15% to +20%, so that is the baseline these aim at. Each is one number to move first; rerun this sim after a change to see where it lands.
+**Built and live since 2026-12-10**, so the numbers called "now" below are the old ones. They were suggestions when written. "Ability" is the slot's own worth (see above); the median at Mid, Late and End is about +15% to +20%, so that is the baseline these aim at. Each is one number to move first; rerun this sim after a change to see where it lands.
 
 ### Too strong
 

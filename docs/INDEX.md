@@ -1,21 +1,46 @@
 # The docs, in one place
 
-Written 2026-12-03, brought up to date 2026-12-14. Every file in `docs/`, what it is, and where it stands. Start with
-[SPEC.md](SPEC.md) for the design and [NEXT-STAGE.md](NEXT-STAGE.md) for what is still to build.
+Rewritten 2026-12-22. What to read, and where each file stands.
 
-Status words: **built** (in the game), **part built** (the rest is named), **waiting** (on the owner,
-a player or the story), **next stage** (3D and art, held until then), **reference** (kept current by
-hand), **report** (written by a command; never edit by hand).
+- **What is left to do:** [NEXT-STAGE.md](NEXT-STAGE.md), the only to-do list for the website.
+- **How the game works:** [SPEC.md](SPEC.md).
+- **Finished work:** [archive/](archive/README.md).
 
-## Reference
+## Reference, kept current by hand
 
 | File | What it is |
 | --- | --- |
 | [SPEC.md](SPEC.md) | Everything: design, milestones, deploying, itch. |
+| [NEXT-STAGE.md](NEXT-STAGE.md) | What was approved and built for the next release, what was turned down, what only the owner can do. |
 | [TECHNIQUES.md](TECHNIQUES.md) | The techniques, by path. |
-| [STORY-AUTHORING.md](STORY-AUTHORING.md) | The story's decisions: how each is kept, what reads it later, scenes still to paint, and a route to play. |
-| [DAO-ABILITY-IDEAS.md](DAO-ABILITY-IDEAS.md) | Ideas for Dao abilities, not all used. |
+| [STORY-AUTHORING.md](STORY-AUTHORING.md) | The story's decisions: how each is kept, what reads it later, a route to play. |
 | `DESIGN.md`, `GATES.md`, `SECURITY.md`, `README.md` (repo root) | UI rules, every quality gate, security, adding content. |
+| `../art/README.md` | The rules for the art masters, and the prompt files. |
+
+## Still being worked on
+
+| File | Where it stands |
+| --- | --- |
+| [WORDING-PASS-2026-12.md](WORDING-PASS-2026-12.md) | The first half is live; the second read is built and waits for the next release. |
+| [LANDS-FIX-PLAN.md](LANDS-FIX-PLAN.md), [LANDS-AUDIT-PLAN.md](LANDS-AUDIT-PLAN.md), `lands-audit/` | Stages 1 to 7 are live. The owner's walk is left. |
+| [PERFORMANCE-PLAN.md](PERFORMANCE-PLAN.md) | Most of it is live. Its questions are answered. |
+| [ACHIEVEMENT-AUDIT-STATUS.md](ACHIEVEMENT-AUDIT-STATUS.md) | Which achievements were built, and what the rest wait for. |
+| [ART-NEEDS-2026-11-25.md](ART-NEEDS-2026-11-25.md) | Pictures still to paint. |
+| [CONNECTIONS-AUDIT-2026-11-30.md](CONNECTIONS-AUDIT-2026-11-30.md), `CONNECTIONS-INVENTORY.csv` | How systems feed each other. Its other proposals were turned down. |
+| `PLAYER-REPORTS-2026-12-14.md`, `PLAYER-REPORTS-2026-12-18.md` (laptop only) | The last two batches. Fixed and live; every question answered. |
+
+## Steam, in Unity
+
+Worked on from the main PC. Start with `unity/README.md` and the handover folder it names.
+
+| File | What it is |
+| --- | --- |
+| [STEAM-UNITY-PLAN.md](STEAM-UNITY-PLAN.md) | The plan. |
+| [STEAM-WORLD-MASTERPLAN.md](STEAM-WORLD-MASTERPLAN.md), [STEAM-BUILDING-KITS.md](STEAM-BUILDING-KITS.md), [MORTAL-WORLD-LARGER-PLAN.md](MORTAL-WORLD-LARGER-PLAN.md), [WATABOU-REFERENCES.md](WATABOU-REFERENCES.md) | The larger world and how its buildings are made. |
+| [CROSSPLAY-DESIGN.md](CROSSPLAY-DESIGN.md) | How one cultivator crosses between the website and Steam. |
+| [UNITY-PROTOTYPE-REPORT.md](UNITY-PROTOTYPE-REPORT.md), `unity-prototype/` | The first route, measured. |
+| [CULTIVATORS-AND-ARTWORK-PLAN.md](CULTIVATORS-AND-ARTWORK-PLAN.md), [MODULAR-CHARACTERS.md](MODULAR-CHARACTERS.md), [MODULAR-RIG-AUDIT.md](MODULAR-RIG-AUDIT.md) | Characters with changing heads, hair and clothes. |
+| [UPPER-AND-BELOW-WALK-PLAN.md](UPPER-AND-BELOW-WALK-PLAN.md) (laptop only), `steam-worlds/`, `map-sheets/` | The lands above and below, and the sheet for each region. |
 
 ## Reports a command writes
 
@@ -38,69 +63,33 @@ hand), **report** (written by a command; never edit by hand).
 | [PROGRESSION_REWORK_REPORT.md](PROGRESSION_REWORK_REPORT.md) | `npm run progression` | Each big upgrade switched on and off. |
 | [COMBAT-DAO-SIM.md](COMBAT-DAO-SIM.md) | named at the top | The combat Daos against each other. |
 | [DISCIPLINE_REPORT.md](DISCIPLINE_REPORT.md), [SEASON_REBIRTH_REPORT.md](SEASON_REBIRTH_REPORT.md), [SEASON_REBIRTH_LONG_REPORT.md](SEASON_REBIRTH_LONG_REPORT.md) | named at the top of each | Challenge lives, and rebirth in a season. |
+| [WAITING-2026-11.md](WAITING-2026-11.md) | `npm run waiting` | The longest waits with nothing new, and what an unplanned queue loses. |
 
-## Audits
+`audit/` and `progression/` hold the "before" numbers some reports print beside their own.
 
-| File | Status |
-| --- | --- |
-| [AUDIT_2026-12-03.md](AUDIT_2026-12-03.md) | Storms, burning life, realm pace, how the site feels. Built. |
-| [AUDIT_2026-12-03_PART2.md](AUDIT_2026-12-03_PART2.md) | Epochs, failure ceilings, Soul, Legacy, walk entry. Built. |
-| [AUDIT_2026-12-03_PART3.md](AUDIT_2026-12-03_PART3.md) | The leftovers: what was built, what was decided, what waits. |
-| [CONNECTIONS-AUDIT-2026-11-30.md](CONNECTIONS-AUDIT-2026-11-30.md), `CONNECTIONS-INVENTORY.csv` | How systems feed each other. Its proposals are not built: see NEXT-STAGE. |
-| [BUG-SPRINT-2026-11-24.md](BUG-SPRINT-2026-11-24.md) | Built. |
-| `reviews/2026-11-28/` | Items 1 to 4 built that day; six of the smaller ones built 2026-12-03; the rest in NEXT-STAGE. |
-| `audit/`, `progression/` | The "before" numbers the reports print beside their own. |
-| [IDLE-AUDIT-PLAN.md](IDLE-AUDIT-PLAN.md), [IDLE-SYSTEMS-AUDIT.md](IDLE-SYSTEMS-AUDIT.md) | The idle audit of 2026-12-06 and its findings. Its fixes are built. |
-| [AUDIT-2026-12-07-WHOLE-GAME.md](AUDIT-2026-12-07-WHOLE-GAME.md) | Read-only audit of the whole game. |
-| [LOOPHOLE-AUDIT-2026-12-07.md](LOOPHOLE-AUDIT-2026-12-07.md) | Repeated rewards and claims. Fixed. |
-| [ACHIEVEMENT-AUDIT-STATUS.md](ACHIEVEMENT-AUDIT-STATUS.md) | Which achievements were built (247 in the game) and what the rest wait for. |
+## Built plans the code still points to
 
-## Plans
+All built and live. Comments in the code name these files, so they stay here. Read one to learn why
+something works as it does, never as a list of things to do.
 
-| File | Status |
-| --- | --- |
-| [STAGE-52-HEAVENS-PLAN.md](STAGE-52-HEAVENS-PLAN.md), [R1](STAGE-52-SAVE-TIME-R1-PLAN.md), [R2](STAGE-52-SAVE-TIME-R2-PLAN.md), [R3](STAGE-52-SAVE-TIME-R3-PLAN.md), [R4](STAGE-52-SAVE-TIME-R4-PLAN.md) | Built. |
-| [STAGE-54-BODIES-DAOS-PLAN.md](STAGE-54-BODIES-DAOS-PLAN.md), [BODY-ROAD-PLAN.md](BODY-ROAD-PLAN.md) | Built. |
-| [STAGE-56-BEASTS-PLAN.md](STAGE-56-BEASTS-PLAN.md) | Built; its own leftovers are listed inside. |
-| [STAGE-57-WORLD-PLAN.md](STAGE-57-WORLD-PLAN.md) | Built, but for the ancient seal, which is story and waits. The "harder life" it lists as unbuilt is in the game as the Vow of the Hunted Life. |
-| [STAGE-58-CRAFTS-PLAN.md](STAGE-58-CRAFTS-PLAN.md), [STAGE-59-BREAKTHROUGHS-PLAN.md](STAGE-59-BREAKTHROUGHS-PLAN.md) | Built. |
-| [SOUL-ROAD-PLAN.md](SOUL-ROAD-PLAN.md) | Built, with its three Sea paintings. |
-| [PHASE3-PLAN-2026-11-29.md](PHASE3-PLAN-2026-11-29.md) | Built: the early rolls were finished in stage 67. |
-| [RACES-PLAN.md](RACES-PLAN.md) | Built (stage 63). |
-| [STAGE-60-PEOPLE-PLAN.md](STAGE-60-PEOPLE-PLAN.md), [STAGE-64-ROUTES-AND-MANUALS-PLAN.md](STAGE-64-ROUTES-AND-MANUALS-PLAN.md), [STAGE-65-ICE-KARMA-DEATH-PLAN.md](STAGE-65-ICE-KARMA-DEATH-PLAN.md), [STAGE-66-LOOSE-ENDS-PLAN.md](STAGE-66-LOOSE-ENDS-PLAN.md), [STAGE-67-FAIR-PLAY-PLAN.md](STAGE-67-FAIR-PLAY-PLAN.md) | Built. "Uncommitted" inside them is out of date. |
-| [KARMIC-PATH-PLAN.md](KARMIC-PATH-PLAN.md), [LIFESPAN-CURRENCY-PLAN.md](LIFESPAN-CURRENCY-PLAN.md), [MASK-IDENTITY-PLAN.md](MASK-IDENTITY-PLAN.md), [CITY-EXPANSION-PLAN.md](CITY-EXPANSION-PLAN.md), [TRAPS-AND-WEATHER-PLAN.md](TRAPS-AND-WEATHER-PLAN.md), [CHALLENGE-RUNS-PLAN.md](CHALLENGE-RUNS-PLAN.md) | Built, from players' ideas. |
-| [LEGACY-PASSIVE-REWORK.md](LEGACY-PASSIVE-REWORK.md), [PROGRESSION_REWORK.md](PROGRESSION_REWORK.md) | Built 2026-12-07. |
-| [ROADMAP-UPDATE-2026-12-05.md](ROADMAP-UPDATE-2026-12-05.md) | What changed on the player roadmap that day. |
-| [VERIFIED-RANKING-PLAN.md](VERIFIED-RANKING-PLAN.md) | Built as Ranked Ascent: the server replays a season run. |
-| [STEAM-UNITY-PLAN.md](STEAM-UNITY-PLAN.md), [UNITY-PROTOTYPE-REPORT.md](UNITY-PROTOTYPE-REPORT.md), [CROSSPLAY-DESIGN.md](CROSSPLAY-DESIGN.md), `unity-prototype/`, `steam-worlds/` | The Steam edition in Unity: the plan, the first route measured, and how one cultivator crosses editions. Being built. |
-| [MORTAL-WORLD-LARGER-PLAN.md](MORTAL-WORLD-LARGER-PLAN.md) | A Mortal World twice as wide. For Steam only. |
-| [STEAM-PLAN.md](STEAM-PLAN.md) | Parked: the website in an Electron window. Unity replaced it. |
-| [PERFORMANCE-PLAN.md](PERFORMANCE-PLAN.md), [LANDS-AUDIT-PLAN.md](LANDS-AUDIT-PLAN.md) | 2026-12-11, both begun 2026-12-14. |
-| [LANDS-FIX-PLAN.md](LANDS-FIX-PLAN.md) | The land faults still to fix, in order. Stages 1 to 7 are built, 2026-12-14; the owner's walk is left. |
-| [3D-WORLD-PLAN.md](3D-WORLD-PLAN.md), [UPPER-AND-BELOW-WALK-PLAN.md](UPPER-AND-BELOW-WALK-PLAN.md), [MORTAL-LANDS-FROM-THE-MAP-PLAN.md](MORTAL-LANDS-FROM-THE-MAP-PLAN.md), `map-sheets/` | All sixteen mortal lands are built. The Upper Lands and the World Below are for Steam. |
-| [MESHY-BUILDINGS-REMAKE.md](MESHY-BUILDINGS-REMAKE.md), [NEW-BUILDINGS-PLACEMENT.md](NEW-BUILDINGS-PLACEMENT.md), [PROPS-PLACEMENT.md](PROPS-PLACEMENT.md) | Next stage (3D). |
+- **Stages:** [52, heavens](STAGE-52-HEAVENS-PLAN.md); [52, saving time: 1](STAGE-52-SAVE-TIME-R1-PLAN.md),
+  [2](STAGE-52-SAVE-TIME-R2-PLAN.md), [3](STAGE-52-SAVE-TIME-R3-PLAN.md), [4](STAGE-52-SAVE-TIME-R4-PLAN.md);
+  [54, bodies and Daos](STAGE-54-BODIES-DAOS-PLAN.md); [56, beasts](STAGE-56-BEASTS-PLAN.md);
+  [57, world](STAGE-57-WORLD-PLAN.md) (but for the ancient seal, which waits for the story);
+  [58, crafts](STAGE-58-CRAFTS-PLAN.md); [59, breakthroughs](STAGE-59-BREAKTHROUGHS-PLAN.md);
+  [60, people](STAGE-60-PEOPLE-PLAN.md); [64, routes](STAGE-64-ROUTES-AND-MANUALS-PLAN.md);
+  [65, ice, karma, death](STAGE-65-ICE-KARMA-DEATH-PLAN.md); [66, loose ends](STAGE-66-LOOSE-ENDS-PLAN.md);
+  [67, fair play](STAGE-67-FAIR-PLAY-PLAN.md).
+- **Roads and lives:** [body](BODY-ROAD-PLAN.md), [soul](SOUL-ROAD-PLAN.md), [races](RACES-PLAN.md),
+  [Dao abilities](DAO-ABILITY-IDEAS.md), [karma](KARMIC-PATH-PLAN.md), [lifespan](LIFESPAN-CURRENCY-PLAN.md),
+  [the mask](MASK-IDENTITY-PLAN.md), [disciplines](CHALLENGE-RUNS-PLAN.md), [Legacy](LEGACY-PASSIVE-REWORK.md).
+- **World and balance:** [the city](CITY-EXPANSION-PLAN.md), [traps and weather](TRAPS-AND-WEATHER-PLAN.md),
+  [phase 3](PHASE3-PLAN-2026-11-29.md), [progression](PROGRESSION_REWORK.md), [the idle audit](IDLE-AUDIT-PLAN.md),
+  [fair play](LOOPHOLE-AUDIT-2026-12-07.md), [Ranked Ascent](VERIFIED-RANKING-PLAN.md).
+- **The walk:** [the 3D world](3D-WORLD-PLAN.md), [the lands from the map](MORTAL-LANDS-FROM-THE-MAP-PLAN.md)
+  (laptop only), [new buildings](NEW-BUILDINGS-PLACEMENT.md), [props](PROPS-PLACEMENT.md),
+  [buildings remade](MESHY-BUILDINGS-REMAKE.md).
+- **Review packages:** `reviews/`, `feedback-2026-11-25/` (laptop only), `ui-cleanup-2026-11-25/`,
+  `art-pass-2026-11-25/`.
 
-## Players
-
-| File | Status |
-| --- | --- |
-| [PLAYER-FEEDBACK-2026-11-21.md](PLAYER-FEEDBACK-2026-11-21.md) | Built; items 13, 14 and 17 came with stages 64 and 65. |
-| [PLAYER-REPORTS-2026-11-23.md](PLAYER-REPORTS-2026-11-23.md) | Built. Bloodline purity credit decided 2026-12-03: left generous. |
-| [PLAYER-REPORTS-2026-11-25.md](PLAYER-REPORTS-2026-11-25.md) | Built. Partners cultivating faster beside you built 2026-12-03. |
-| [PLAYER-REPORTS-2026-11-28.md](PLAYER-REPORTS-2026-11-28.md) | Built. One report waits on the player's picture. |
-| [PLAYER-REPORTS-2026-12-03.md](PLAYER-REPORTS-2026-12-03.md), [PLAYER-REPORTS-2026-12-04.md](PLAYER-REPORTS-2026-12-04.md), [PLAYER-REPORTS-2026-12-09.md](PLAYER-REPORTS-2026-12-09.md), [PLAYER-REPORTS-2026-12-12.md](PLAYER-REPORTS-2026-12-12.md) | Built and live. |
-| [PLAYER-REPORTS-2026-12-14.md](PLAYER-REPORTS-2026-12-14.md) | Fixed, not released yet. Its balance suggestions wait for the owner. |
-| [WAITING-2026-11.md](WAITING-2026-11.md) | What waited in November. Superseded by NEXT-STAGE. |
-| `feedback-2026-11-25/`, `ui-cleanup-2026-11-25/` | Built. |
-
-## Art
-
-| File | Status |
-| --- | --- |
-| [ART-NEEDS-2026-11-25.md](ART-NEEDS-2026-11-25.md), [ART-COMPLETION-2026-11-18.md](ART-COMPLETION-2026-11-18.md), `ART-INVENTORY-2026-11-18.csv`, `ART-REMAINING-2026-11-18.csv`, `art-pass-2026-11-25/` | Next stage. The lists of what is made and what is left as of those dates. |
-| `../art/README.md` | The rules for the masters, and the five prompt text files with what each still lists. |
-
-Not committed on 2026-12-14, so their links only work on the laptop: `STEAM-PLAN.md`, `PERFORMANCE-PLAN.md`,
-`LANDS-AUDIT-PLAN.md`, `MORTAL-LANDS-FROM-THE-MAP-PLAN.md`, `UPPER-AND-BELOW-WALK-PLAN.md`,
-`PLAYER-REPORTS-2026-12-14.md`, `ART-COMPLETION-2026-11-18.md` and its two CSVs, `feedback-2026-11-25/` and
-`steam-worlds/`. The Steam world documents are on the main PC.
+"Laptop only" files are not in GitHub, so their links break anywhere else.

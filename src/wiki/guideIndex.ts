@@ -14,6 +14,7 @@ export function guideAnchor(key: string): string {
 export const GUIDE_PAGE_OF: Partial<Record<string, string>> = {
   cultivation: 'wiki/cultivation',
   meridians: 'wiki/cultivation',
+  soul: 'wiki/cultivation',
   dao: 'wiki/cultivation',
   galaxy: 'wiki/cultivation',
   physique: 'wiki/cultivation',
@@ -34,6 +35,7 @@ export const GUIDE_PAGE_OF: Partial<Record<string, string>> = {
   universe: 'wiki/legacy',
   martial: 'wiki/the-world',
   companions: 'wiki/the-world',
+  daoists: 'wiki/the-world',
   lineage: 'wiki/the-world',
   legacy: 'wiki/legacy',
   achievements: 'wiki/legacy',

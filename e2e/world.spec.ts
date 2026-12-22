@@ -356,7 +356,7 @@ test.describe('the world', () => {
   test('a town you are not in shows what it has, shut, and offers the road', async ({ page }) => {
     await openPlace(page, saveIn('azureFoothills'), /^Red Dust City/);
     await expect(page.getByRole('tablist', { name: /Places in/ })).toHaveCount(0);
-    await expect(page.getByText('Open to somebody standing there.')).toBeVisible();
+    await expect(page.getByText('Travel there to use them.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Travel here' })).toBeEnabled();
   });
 

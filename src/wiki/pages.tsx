@@ -144,8 +144,7 @@ export function GettingStarted() {
         their Daos to level {FIVE_LAMPS_LEVEL} is taught the {MANUALS.fiveElementsPrimordialSutra.name} at {REALMS[4].name}.
       </p>
       <p>
-        Most cultivators are born with a Human or Mixed root, and that is fine: a common root climbs more slowly, not less
-        far. You are also given a fortune (your luck), and, rarely, a special physique with gifts of its own.
+        Most cultivators are born with a Human or Mixed root. It climbs more slowly and can go just as far. You are also given a fortune (your luck), and, rarely, a special physique with gifts of its own.
       </p>
 
       <h3>Your cultivation manual</h3>
@@ -190,7 +189,7 @@ export function GettingStarted() {
       <ul>
         <li>
           <strong>Guide qi.</strong> While you meditate, a pulse runs along the route. Press Guide Qi (or the space bar) as it
-          reaches a glowing acupoint for resonance, a bonus to that lap. It is optional; meditation works without it.
+          reaches a glowing acupoint for resonance, a bonus to that lap. This is optional.
         </li>
         <li>
           <strong>Choose a pace.</strong>{' '}
@@ -204,15 +203,14 @@ export function GettingStarted() {
         </li>
         <li>
           <strong>Break through.</strong> At the last level of a realm you attempt a breakthrough. The game shows your chance
-          first. Failure tears your meridians, scatters some of your qi and collapses your stabilised base, so build the
-          chance up before you try once the stakes rise.
+          first. Failure injures your meridians, scatters some of your qi and collapses your stabilised base, so raise the
+          chance before you try.
         </li>
       </ul>
 
       <h2 id="what-opens">3. What opens, and when</h2>
       <p>
-        The game starts with one page and reveals the rest as you earn them, so it never hands you everything at once. Once a
-        page opens it stays open, even after rebirth.
+        The game starts with one page and opens the rest as you go. Once a page opens it stays open, even after rebirth.
       </p>
       <Scroll label="Pages, and when they open">
       <table>
@@ -240,7 +238,7 @@ export function GettingStarted() {
         </tbody>
       </table>
       </Scroll>
-      <p>Professions open the same way, each as soon as you could actually do something in it:</p>
+      <p>Professions open the same way, each as soon as you can do something in it:</p>
       <Scroll label="Professions, and when they open">
       <table>
         <caption>Professions</caption>
@@ -280,9 +278,9 @@ export function GettingStarted() {
       <h2 id="tips">5. Tips for the first hour</h2>
       <ul>
         <li>Keep meditating. It is the engine everything else runs on.</li>
-        <li>Open acupoints on the Meridians page early. They get costlier, so the first ones are the best value you will ever get.</li>
+        <li>Open acupoints on the Meridians page early. The first ones are the cheapest.</li>
         <li>Choose one Dao to contemplate and stay with it for a while. The one you choose grows fastest, and the others still learn from what you do.</li>
-        <li>Read a sect’s alignment before you join. Leaving costs you.</li>
+        <li>Read a sect’s alignment before you join. Leaving costs karma, and it will never take you back.</li>
         <li>Your progress saves as you play, on this device. Sign in if you want it kept in the cloud as well.</li>
       </ul>
       {!inGame && (

@@ -1,5 +1,7 @@
 # Stage 59: Breakthroughs you play (plan)
 
+**Status, checked 2026-12-22:** built and live (2026-12-01). The text below is the plan as it was written.
+
 Written 2026-11-30 from the ten items on the roadmap page's stage 59. Our own names, words and
 numbers. The aim: the breakthrough, the moment players care about most, becomes something you take
 part in, with more to reach for at each realm's peak. "Let it play by itself" always gives a normal

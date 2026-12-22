@@ -4,12 +4,18 @@ import {
   BLOOD_RESTRAINT,
   BLOOD_SEC,
   BLOOD_TURBULENCE,
+  FURY,
+  FURY_SEC,
   LIT_SHARE,
+  MEND_SEC,
+  PEARL_MEASURES,
+  PEARLS_MAX,
   RING_ORDER,
   RING_TURNS,
   RINGS,
   turnNeed,
   type BloodMode,
+  type PearlUse,
   type RingId,
 } from '../../data/karmaRings';
 import type { MonsterDef } from '../../data/types';
@@ -110,6 +116,68 @@ export function setBloodMode(g: GameContext, mode: BloodMode): boolean {
   return true;
 }
 
+// ── Blood Pearls ────────────────────────────────────────
+
+const FURY_ID = 'bloodPearl';
+
+/** Pearls carried now. A save edited past the limit still carries three. */
+export function bloodPearls(state: GameState): number {
+  return Math.max(0, Math.min(PEARLS_MAX, Math.floor(state.player.bloodPearls ?? 0) || 0));
+}
+
+/** How far the next pearl has set, 0 to 1. Full hands set no more. */
+export function pearlProgress(state: GameState): number {
+  if (bloodPearls(state) >= PEARLS_MAX) return 0;
+  return Math.max(0, Math.min(1, (state.player.bloodSet ?? 0) / PEARL_MEASURES || 0));
+}
+
+/** Blood refined sets toward a pearl, by the same measure that paid the qi. */
+function setPearl(g: GameContext, measure: number): void {
+  const p = g.state.player;
+  const held = bloodPearls(g.state);
+  if (held >= PEARLS_MAX) return;
+  p.bloodSet = (p.bloodSet ?? 0) + measure;
+  if (p.bloodSet < PEARL_MEASURES) return;
+  p.bloodSet = 0;
+  p.bloodPearls = held + 1;
+  addStat(g.state, 'bloodPearlsMade');
+  g.log(`🩸 The blood you have refined sets into a Blood Pearl (${held + 1} of ${PEARLS_MAX}). Spend it from the Karma tab, or on the Combat page.`, 'realm');
+  g.invalidate();
+}
+
+/** The wound a pearl would close: the one with longest left. */
+export function pearlWound(state: GameState): GameState['buffs'][number] | undefined {
+  return state.buffs.filter((b) => b.kind === 'injury').sort((a, b) => b.remainingSec - a.remainingSec)[0];
+}
+
+/** Why a pearl cannot be spent so, or null. The pearls answer only a Demonic hand. */
+export function pearlBlocker(state: GameState, use: PearlUse): string | null {
+  if (alignmentOf(state.player.karma) !== 'demonic') return 'Only a Demonic cultivator can use a Blood Pearl (karma −30 or less).';
+  if (bloodPearls(state) < 1) return 'You carry no Blood Pearl.';
+  if (use === 'fury' && state.buffs.some((b) => b.id === FURY_ID)) return 'A pearl already burns in your blood.';
+  if (use === 'mend' && !pearlWound(state)) return 'You have no injury to mend.';
+  return null;
+}
+
+/** Spend a pearl: on a fight, or on your longest injury. */
+export function spendPearl(g: GameContext, use: PearlUse): boolean {
+  const s = g.state;
+  if ((use !== 'fury' && use !== 'mend') || pearlBlocker(s, use)) return false;
+  s.player.bloodPearls = bloodPearls(s) - 1;
+  if (use === 'fury') {
+    s.buffs.push({ id: FURY_ID, name: 'Blood Pearl', kind: 'technique', modifiers: [{ ...FURY }], remainingSec: FURY_SEC });
+    g.log(`🩸 You swallow a Blood Pearl. Attack +${FURY.value}% for ${FURY_SEC / 60} minutes.`, 'success');
+  } else {
+    const wound = pearlWound(s)!;
+    wound.remainingSec -= MEND_SEC;
+    if (wound.remainingSec <= 0) s.buffs = s.buffs.filter((b) => b !== wound);
+    g.log(wound.remainingSec <= 0 ? `🩸 A Blood Pearl closes your ${wound.name}.` : `🩸 A Blood Pearl takes ${MEND_SEC / 60} minutes off your ${wound.name}.`, 'success');
+  }
+  addStat(s, 'bloodPearlsSpent');
+  g.invalidate();
+  return true;
+}
+
 /** The share of a full measure a beast of this realm's blood gives you. */
 export function bloodWorth(state: GameState, monsterRealm: number): number {
   const below = state.player.realm - monsterRealm;
@@ -147,6 +215,7 @@ export function refineBlood(
   const qi = qiPerSec * BLOOD_SEC * measure;
   addQi(qi);
   addStat(s, 'bloodRefined');
+  setPearl(g, measure);
   addTurbulence(BLOOD_TURBULENCE * measure);
   // Gathered until a whole point can be written once in the karma log, not a line a kill.
   let owed = (s.player.bloodOwed ?? 0) + BLOOD_KARMA * measure;

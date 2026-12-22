@@ -289,7 +289,7 @@ function strikeFor(path: PathId, realm: number, l: PathLadder): TechniqueDef {
     ...(l.element ? { element: l.element(realm) } : {}),
     description:
       hits > 1
-        ? `${hits} strikes, ${asPct(mult)} each — ${asPct(mult * hits)} in all.`
+        ? `${hits} strikes, ${asPct(mult)} each, ${asPct(mult * hits)} in all.`
         : `${asPct(mult)} damage.`,
   };
 }

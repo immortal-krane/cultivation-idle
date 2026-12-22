@@ -12,8 +12,8 @@ Keep the current Qi, Body Road and Soul layouts and their familiar poses. The ch
 
 | Area | Status | What remains |
 | --- | --- | --- |
-| Idle interface | Local shared design and secondary page pass complete. The [UI review](IDLE-UI-REVIEW.md) covered 45 destinations at four widths. | Preserve the tested layout as the visual reference. Recheck changed pages with new assets. |
-| Baseline testing | [Baseline and fixes](IDLE-BASELINE-2026-12-14.md) records 347 focused unit passes, the story contrast and resize fixes, and 10 passing follow-up browser cases. | Repeat measurements with the new art and real geometry. Physical devices and full release verification remain open. |
+| Idle interface | Local shared design and secondary page pass complete. The [UI review](archive/IDLE-UI-REVIEW.md) covered 45 destinations at four widths. | Preserve the tested layout as the visual reference. Recheck changed pages with new assets. |
+| Baseline testing | [Baseline and fixes](archive/IDLE-BASELINE-2026-12-14.md) records 347 focused unit passes, the story contrast and resize fixes, and 10 passing follow-up browser cases. | Repeat measurements with the new art and real geometry. Physical devices and full release verification remain open. |
 | Seated characters | Illustrated figures with projected particles and gameplay overlays. Both master player GLBs have 42 clips including Kneel, with no dedicated seated loop. | Build and validate the new clips, rig attachments and effects. |
 | Artwork | The Storage Ring still uses emoji in several views. Existing icons and illustrations are available for reuse. | Reconcile actual usages and files before counting new assets. |
 | Steam | Cloudrest is a separate prototype. Its local route does not yet run the idle simulation. | Preview animation with local test states until the shared engine is connected. |
@@ -131,7 +131,7 @@ Extend src/ui/art/GameIcon.tsx or add a shared item wrapper. Migrate grid, list,
 
 Codex owns the baseline, focused checks, screenshots and regression report. Claude can independently review high-risk changes and reproduce issues from a fixed commit or snapshot. Keep one editor per file and use separate worktrees for parallel fixes. The owner approves art direction, motion comfort and release.
 
-- Before changes, reuse docs/IDLE-UI-REVIEW.md as the layout baseline. Capture new, mid-game, late-game and reborn test characters without touching real saves.
+- Before changes, reuse docs/archive/IDLE-UI-REVIEW.md as the layout baseline. Capture new, mid-game, late-game and reborn test characters without touching real saves.
 - After a character change, run cultivation-page, cultivation-keys, soul-practice and soul-essence-source checks as relevant. Add coverage for Body Road, projection accuracy, animation interruption and WebGL failure.
 - After an icon batch, verify the manifest, image decoding, ring-sheet, recipe search, equipment, sales and keyboard focus. Compare the same IDs across screens.
 - For integration, repeat the 320, 390, 1024 and 1440 px layout checks. Add tablet, ultrawide, larger text, alternate themes, compact mode, reduced motion and touch. Test real mobile Safari and desktop Chrome where available. Freeze animation time for screenshot comparisons and separately watch live loops.

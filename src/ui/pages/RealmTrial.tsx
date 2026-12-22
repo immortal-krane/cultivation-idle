@@ -34,7 +34,7 @@ export function RealmTrialPanel() {
       {/* Say plainly that no breakthrough waits on a trial (cultivation.ts never reads trials.done), the Foundations audit, 8 Dec 2026. */}
       <span className="text-xs">
         <span className="jade">Optional.</span>{' '}
-        <span className="muted">Your next breakthrough does not wait on it, and it stays open for the rest of this life.</span>
+        <span className="muted">No breakthrough needs it, and it stays open for the rest of this life.</span>
       </span>
       <span className="faint text-xs">
         It gives +{TRIAL_CULTIVATION_PCT}% cultivation for this life and {TRIAL_IMPRINTS} more Dao Imprints when it ends

@@ -1,5 +1,7 @@
 # More races: plan
 
+**Status, checked 2026-12-22:** built and live (stage 63).
+
 Written 2026-12-03 from the owner's list of twelve. Roadmap stage 63.
 
 **Batch 1 built 2026-12-05 (uncommitted, worktree `ascendant-races-systems-51e2f7`, save 159).** Code in

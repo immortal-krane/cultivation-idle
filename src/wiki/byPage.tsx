@@ -12,18 +12,26 @@ import { LOWER_REALMS_OPEN, SCRIPTURE_EVERY } from '../engine/systems/lowerRealm
 import { LOWER_REALMS_TOTAL } from '../data/lowerRealms';
 import { CLAN_LINE_MAX } from '../engine/systems/clan';
 import { ABILITY_LEVEL, ABILITY_SLOT_REALMS, DAO_ABILITIES } from '../data/daoAbilities';
-import { DAO_AUTO_MAX_LEVEL } from '../data/daos';
+import { DAO_AUTO_MAX_LEVEL, DAO_BARRIER_LEVELS, UNIQUE_DAOS } from '../data/daos';
+import { REFINE_INJURY_CULTIVATION_PCT } from '../data/dantianRefining';
 import { PERIL_FAIL_SHARE, PERIL_HOURS, PERIL_REWARD_MULT, RANK_TRIAL_SHARE } from '../engine/systems/sect';
-import { UPPER_ENTRANCE_RANK, UPPER_SECTS } from '../data/sects';
+import { BLOOD_RESTRAINT, FURY, FURY_SEC, MEND_SEC, PEARL_MEASURES, PEARLS_MAX, RING_TURNS } from '../data/karmaRings';
+import { LEAVE_SECT_KARMA, UPPER_ENTRANCE_RANK, UPPER_SECTS } from '../data/sects';
+import { PEDLAR_SHARE } from '../engine/systems/settlement';
+import { DOMAIN_COOLDOWN_SEC } from '../engine/systems/domain';
+import { PROMOTE_LOYALTY } from '../engine/systems/lineage';
+import { NEWCOMER_DAYS } from '../engine/systems/ownSect';
+import { PROJECT_WORK_PCT } from '../engine/systems/universe';
+import { MAX_ALLIES, WINS_FOR_PEACE } from '../data/diplomacy';
 import { GRUDGE_MAX, GRUDGE_STEP, SURGE_DAYS } from '../data/rivals';
 import { SENSE_WORKER_MARKS } from '../data/puppets';
 import { CURSE_CHANCE_PER_MONTH, CURSE_CORES, CURSE_HUNT, CURSE_REALM, CURSES } from '../data/curses';
 import { PAST_99_ITEMS } from '../data/pastNinetyNine';
 import { GEAR_SETS_MAX, GOALS_MAX } from '../engine/systems/presets';
-import { ABODE_LOCATIONS, ROOMS } from '../data/abode';
+import { ABODE_LOCATIONS, MAX_EXPANSIONS, ROOMS } from '../data/abode';
 import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENTS } from '../data/achievements';
 import { REGIONS, TECHNIQUE_SLOTS } from '../data/combat';
-import { PACES } from '../data/cycles';
+import { ASSAULT_DIVERT, PACES } from '../data/cycles';
 import { DAILY_TASK_COUNT } from '../data/daily';
 import { ALL_DAO_ORDER, DAO_CATEGORIES, DAO_LEVEL_NAMES, DAOS, daosIn, GREAT_DAO_REALM, masteryBonusPct, MAX_DAO_LEVEL, ownDaoRequirement, unityInPlaceOfOwn, type DaoId } from '../data/daos';
 import { DUNGEONS } from '../data/dungeons';
@@ -41,12 +49,12 @@ import { OUTING_DAYS } from '../data/companionAsks';
 import { DAO_QUEUE_MAX } from '../data/daos';
 import { QUEUE_MAX } from '../engine/systems/activityQueue';
 import { CRAFT_GRADES, EQUIP_GRADES, LEVEL_QUALITY, LEVEL_SPEED_PCT, LEVEL_YIELD_PCT, MASTERED_COMPREHENSION, PILL_GRADES, QUALITY_THRESHOLDS } from '../data/crafting';
-import { MASTER_ACK_FOR_TRIAL, MASTER_FAVOUR_FOR_TRIAL } from '../data/lineage';
-import { discipleCap, DISCIPLE_MAX_REALM, DUTIES, HALLS, hallCap, MAX_GROUNDS, MAX_HALL_LEVEL, REPUTATION_TIERS } from '../data/ownSect';
+import { GUIDANCE_INTERVAL_DAYS, MASTER_ACK_FOR_TRIAL, MASTER_FAVOUR_FOR_TRIAL } from '../data/lineage';
+import { BANQUET_EVERY_DAYS, BANQUET_LOYALTY, DISBAND_WAIT_DAYS, discipleCap, DISCIPLE_LAG, DISCIPLE_MAX_REALM, DISCIPLES_PER_GROUND, DUTIES, HALLS, hallCap, MAX_GROUNDS, MAX_HALL_LEVEL, REPUTATION_TIERS } from '../data/ownSect';
 import { BODY_SLOTS_MAX, FUSE_GRADE, PHYSIQUE_STAGE_NAMES, PHYSIQUE_TOP } from '../data/physiques';
 import { PHYSIQUE_RANKS, physiquesOfRank } from '../data/physiqueRanks';
 import { CORE_GRADES, DAO_ANCESTOR, FOUNDATION_GRADES, REALMS, realmTitle, SOUL_STRENGTHS } from '../data/realms';
-import { HEART_SETTLE_PER_DAY, SECLUSION_TERMS } from '../data/seclusion';
+import { EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP, HEART_SETTLE_PER_DAY, SECLUSION_TERMS, WALL_KARMA_PER_DAY } from '../data/seclusion';
 import { SECRET_REALMS } from '../data/secretRealms';
 import { FESTIVALS } from '../data/festivals';
 import { RACES } from '../data/races';
@@ -55,19 +63,20 @@ import { GIFTS_OPENED_PER_DAY } from '../data/gifts';
 import { EXPEDITION_HOURS_MAX, EXPEDITION_HOURS_MIN, RULE_INFO, RULE_WORLDS, SANCTUARY_LEVELS, SANCTUARY_SLOTS, STEP_REALM, STEP_SEC, STEWARD_BASE, STEWARD_MAX, WORLD_KIND_NAMES, WORLD_STAGES } from '../data/worldGrowth';
 import { WORLD_LIT_LEVEL } from '../data/worlds';
 import { EPOCHS, MYRIAD_BONUS_EVERY, MYRIAD_BONUS_PCT, MYRIAD_DAOS_TOTAL, UNIVERSE_REALM } from '../data/universe';
-import { LECTURE_MIN_LEVEL } from '../engine/systems/immortal';
+import { LAW_LEVELS, LECTURE_MIN_LEVEL } from '../engine/systems/immortal';
 import { CHAOS_TEMPER_MAX, CONDENSE_SEC, FATE_COST, FORGE_LEVELS, FORGE_PER_LEVEL, THRONE_SEATS, WELL_FILL_SEC } from '../engine/systems/beyond';
 import { BELOW_OPENS } from '../data/worldBelow';
 import { CHILD_BOND_LEVEL, CHILD_MONTHS, CULTIVATE_AGE, GROWN_AGE, MAX_CHILDREN } from '../data/clan';
 import { MISSION_REROLL_COST, MISSION_SLOTS, SECT_INHERITANCE_CONTRIBUTION, SECT_INHERITANCE_RANK, SECT_RANKS, SECTS } from '../data/sects';
 import { PROFESSION_PAST_99_REALM, professionCap, SKILL_ORDER, SKILLS } from '../data/skills';
-import { STAKES, STELE_TIERS } from '../data/stele';
+import { CHALLENGE_INTERVAL_DAYS, STAKES, STELE_TIERS } from '../data/stele';
 import { TITLES, titleTier } from '../data/titles';
 import { GRADE_INFO, GRADE_ORDER, gradeInfo } from '../data/grades';
 import { CATALOGUE_MANUALS, catalogueTechniques } from '../data/catalogueArts';
 import { SUPREME_ARTS } from '../data/supremeArts';
 import { SECT_GEAR_BANDS } from '../data/sectGear';
-import { SOUL_RANKS, SOUL_REALM, SOUL_STAGES } from '../data/soul';
+import { CLARITY_FOR_TRIAL, PERSONAL_CLARITY, SOUL_RANKS, SOUL_REALM, SOUL_STAGES } from '../data/soul';
+import { IMMORTAL_REGEN_PCT, PIERCE_BY_REALM, SAINT_TURNS } from '../data/bodyRoad';
 import { rankNeeds } from '../engine/systems/soul';
 import { DEVOURS_PER_RANK, IMMORTAL_RANKED, LEAD_KILLS, MAX_LEADS, RANKED_TREASURES, treasureSlots } from '../data/treasures';
 import { WANTED_PRICE_MULT } from '../engine/systems/treasureLeads';
@@ -166,20 +175,18 @@ export function CultivationGuide() {
           {REALMS.filter((r) => r.retry).map((r) => (
             <Fragment key={r.id}>
               {' '}
-              Into {r.name} it is +{Math.round(r.retry!.perTry * 100)}% a try, up to +{Math.round(r.retry!.cap * 100)}%: the first wall
-              most cultivators meet, often before they can brew its pill.
+              Into {r.name} it is +{Math.round(r.retry!.perTry * 100)}% a try, up to +{Math.round(r.retry!.cap * 100)}%.
             </Fragment>
           ))}{' '}
-          Failing there never buys a better Foundation, only a likelier next try. A failure leaves a Meridian Injury, cultivation
-          halved for {Math.round(BREAKTHROUGH_INJURY_SEC / 60)} minutes.
+          Failed tries never improve the grade. Each one leaves a Meridian Injury: cultivation halved for {Math.round(BREAKTHROUGH_INJURY_SEC / 60)} minutes.
         </p>
         <p>
           <strong>Foundation and Core.</strong> The grade of Foundation and Golden Core you earn at those breakthroughs can be
-          raised afterwards, one step at a time, all the way to a Heavenly Dao Foundation and a Flawless Core. Each step is
-          hours of refining in the slot meditation would take, then a trial that reads your qi purity, the flaws in your base,
-          your Dao Heart and your luck, and asks for materials and stones. It is meant to be hard: fail it and the materials
-          are spent, the refining is lost, and the dantian needs a day to settle, with cultivation slowed while it does. The
-          grade itself never drops. The higher steps ask for later realms, take longer, and are less likely.
+          raised afterwards, one step at a time, up to a Heavenly Dao Foundation and a Flawless Core. Each step takes hours of
+          refining in place of meditation, then a trial that costs materials and stones. Your qi purity, the flaws in your
+          base, your Dao Heart and your luck set its odds. Fail and the materials and the refining are lost, cultivation is{' '}
+          {-REFINE_INJURY_CULTIVATION_PCT}% slower for a day, and you cannot refine again until it ends. The grade never drops.
+          Higher steps need later realms, take longer and succeed less often.
         </p>
         <Scroll label="The realms">
           <table>
@@ -209,9 +216,8 @@ export function CultivationGuide() {
         <h3>Breakthrough grades</h3>
         <p>
           Three breakthroughs are graded: into {REALMS[2].name}, into {REALMS[3].name} and into {REALMS[4].name}. The grade is
-          yours for the rest of that life, decided the moment you break through by how well you prepared: purity, no flaws in
-          your base, a good breakthrough chance, and luck. Each grade carries into the next. Forcing your way to the next level
-          before your base is stable leaves a flaw.
+          set the moment you break through, by your qi purity, the flaws in your base, your breakthrough chance and luck. A good
+          grade helps the next one. Moving to the next level before your base is stable leaves a flaw.
         </p>
         <Scroll label="Breakthrough grades">
           <table>
@@ -251,21 +257,26 @@ export function CultivationGuide() {
         <h3>Tips</h3>
         <ul>
           <li>A gentle pace and guiding qi into resonance raise purity, which is what the graded breakthroughs read most.</li>
-          <li>The heavenly tribulation at the higher breakthroughs can be faced out in the world, dodging each bolt; by hand on the Cultivation page, stepping out from under each mark on a disc of ground; or sat out the classic way.</li>
+          <li>The heavenly tribulation at the higher breakthroughs can be faced in three ways: out in the world, dodging each bolt; by hand on the Cultivation page, stepping out from under each mark; or sat out, with no dodging.</li>
         </ul>
       </PageSection>
 
       <PageSection page="meridians">
         <p>
           Every acupoint you open is permanent and adds to how fast and how cleanly qi moves. They get costlier as you go, so
-          the first ones are the best value. Later the Heavenly Gates open: great points that each take a breach to force,
-          and each gives a lasting bonus. Past the eight, the Immortal Gates go on to Dao Ancestor, each behind the one before.
+          the first ones are the best value. Later come the eight Heavenly Gates. You assault one with{' '}
+          {Math.round(ASSAULT_DIVERT * 100)}% of each lap&rsquo;s qi until you can try to breach it, and each gives a lasting
+          bonus. Past them, eight Immortal Gates go on to Dao Ancestor, opened in order.
         </p>
         <p>
-          From Spirit Severing an open acupoint can be refined, a rank at a time, up to five ranks as the later realms open
-          them. Refining takes a share of each lap's qi, as an assault on a gate does, and never fails; each rank adds the
-          point's bonus again, and the refining goes straight on to the next rank as far as your realm allows. Three more routes come in the later realms, a little richer than the Macrocosmic Orbit and
-          steadier and purer. While meditating, tapping the figure guides qi, as the Guide Qi button and Space do.
+          From Spirit Severing an open acupoint can be refined, up to five ranks as later realms open them. Refining takes the
+          same share of each lap&rsquo;s qi and never fails. Each rank adds the point&rsquo;s bonus again, and the next rank
+          begins by itself as far as your realm allows.
+        </p>
+        <p>
+          Three more routes open at {realmTitle(6)}, {realmTitle(9)} and {realmTitle(13)}, each a little faster, steadier and
+          purer than the Macrocosmic Orbit. While meditating, guide qi with the Guide Qi button, with Space or by tapping the
+          figure.
         </p>
       </PageSection>
 
@@ -274,18 +285,29 @@ export function CultivationGuide() {
           A Dao is a principle of heaven and earth, and you come to understand it slowly. There are {ALL_DAO_ORDER.length}, in{' '}
           {DAO_CATEGORIES.length} kinds. Each has {MAX_DAO_LEVEL} levels, from {DAO_LEVEL_NAMES[1]} to {DAO_LEVEL_NAMES[MAX_DAO_LEVEL]},
           and every level is a permanent bonus. Insight comes from contemplating a Dao, and from doing what it is about: fighting
-          with its weapon, plying its craft, meditating where its element lives, or the deeds it is made of. A bottleneck stands
-          at the end of every level, and some need a catalyst to break: Dao Enlightenment Tea, Ancient Stele Rubbings, a Dao
-          Seed for its own Dao, or Dao Fruit (Lesser, Greater and Heavenly), which works on any Dao and is found in secret
-          realms, world bosses&rsquo; shares and at auction. A Dao full at its bottleneck keeps what it goes on learning, up to
-          a whole level, and it is paid into the next level when you break through. The early levels, up to{' '}
-          {DAO_LEVEL_NAMES[DAO_AUTO_MAX_LEVEL]}, can be set to break through by themselves once their chance is good enough; Dao
-          Barriers and the later levels are always yours to break. Line up to {DAO_QUEUE_MAX} Daos to contemplate in turn: when one
-          fills or clouds, the next that can still take insight begins.
+          with its weapon, plying its craft or meditating where its element lives. The tables below name each Dao&rsquo;s own source.
+        </p>
+        <p>
+          <strong>Bottlenecks.</strong> Every level ends in one, and you break through it with a chance the page shows. A failure
+          takes a quarter of your comprehension and leaves Dao Confusion: for ten minutes that Dao can be neither contemplated nor
+          tried again. The
+          bottlenecks into {DAO_BARRIER_LEVELS.map((l) => DAO_LEVEL_NAMES[l]).join(', ').replace(/, ([^,]*)$/, ' and $1')} are{' '}
+          <strong>Dao Barriers</strong>, which need a catalyst: Dao Enlightenment Tea, Ancient Stele Rubbings, a Dao Seed for its
+          own Dao, or Dao Fruit, which works on any Dao and comes from secret realms, world bosses&rsquo; shares and auctions. A
+          Dao waiting at a bottleneck goes on learning, up to a whole level, and that is paid into the next level when you break
+          through.
+        </p>
+        <p>
+          Levels up to {DAO_LEVEL_NAMES[DAO_AUTO_MAX_LEVEL]} can break through by themselves once the chance reaches a mark you
+          set; Dao Barriers and later levels wait for you. You can line up {DAO_QUEUE_MAX} Daos to contemplate: when one fills or
+          is confused, the next begins, and with none left you go back to meditating.
         </p>
         <p>
           Your Daos are kept from life to life. What you understood wakes as your realm rises, each level one realm later than it could
-          first be learned. A Dao still waking takes no insight, so insight goes where it can teach you something new. At{' '}
+          first be learned. A Dao still waking takes no insight.
+        </p>
+        <p>
+          <strong>Dao abilities.</strong> At{' '}
           {DAO_LEVEL_NAMES[ABILITY_LEVEL]}, a Dao gives an ability of its own, stronger at {DAO_LEVEL_NAMES[ABILITY_LEVEL + 1]} and{' '}
           {DAO_LEVEL_NAMES[ABILITY_LEVEL + 2]}. It works only in a slot: combat and utility abilities have slots of their own, one of each at first, two at{' '}
           {realmTitle(ABILITY_SLOT_REALMS[1])} and three at {realmTitle(ABILITY_SLOT_REALMS[2])}. Change them outside a fight. The abilities that change a blow&rsquo;s numbers also work when you
@@ -353,13 +375,13 @@ export function CultivationGuide() {
           </div>
         ))}
         <p>
-          Two of the first eight (Sword, Body Refinement, the five elements and Lightning) taken to Unity can be fused into{' '}
-          <strong>your own Dao</strong>, one for the life, with nine levels of its own. The immortal realms ask for it: breaking
+          {UNIQUE_DAOS.length} pairs of Daos can be fused into <strong>your own Dao</strong> once both stand at Unity. The Dao
+          page lists the pairs. You make one a life, and it has nine levels of its own. The immortal realms ask for it: breaking
           into {realmTitle(GREAT_DAO_REALM)} needs your own Dao at level {ownDaoRequirement(GREAT_DAO_REALM)}, and each realm after
           it one level more, to level {ownDaoRequirement(REALMS.length - 1)} for {REALMS[REALMS.length - 1].name}. It also holds the abilities of both
           its Daos with no slot of its own, and adds one effect that only it has. Enough Daos at
           Unity can stand in for it instead: {unityInPlaceOfOwn(ownDaoRequirement(GREAT_DAO_REALM))} for the first level, and one more for each level after, to{' '}
-          {unityInPlaceOfOwn(ownDaoRequirement(REALMS.length - 1))}. It is the longer road, and you go without your own Dao&rsquo;s power.
+          {unityInPlaceOfOwn(ownDaoRequirement(REALMS.length - 1))}, though that way gives you none of your own Dao&rsquo;s bonuses.
         </p>
         <h3>Dao Mastery</h3>
         <p>
@@ -376,10 +398,6 @@ export function CultivationGuide() {
           ))}
         </ul>
         <p>
-          When the Dao you contemplate fills to its bottleneck or clouds after a failed attempt, you return to meditation, or
-          move on to a Dao you chose on the page.
-        </p>
-        <p>
           <strong>A lord&rsquo;s acknowledgement.</strong> Every immortal breakthrough asks for a lord of your realm&rsquo;s
           acknowledgement. Beating one in a fight is the quickest way. A gift works too: {LORD_GIFT_PIECES} pieces of crafted work
           from the best recipes you can make, nothing locked or starred. So does a word on your behalf, answered in{' '}
@@ -393,7 +411,8 @@ export function CultivationGuide() {
           anything else. From Great Ascension you can lecture once a day on a Dao at level {LECTURE_MIN_LEVEL} or more, for insight
           into it, donations, and renown for a sect you lead. From Earth Immortal your abode grows into a cave heaven, a level a
           day, each thickening its qi. A Heaven Immortal sees the karmic threads to their rivals, gold and red, and once a day draws
-          one tighter or cuts it. A True Immortal fuses two mastered Daos into a Law that gives both again. A Golden Immortal&rsquo;s
+          one tighter or cuts it. A True Immortal fuses two mastered Daos into a Law, which gives
+          each Dao&rsquo;s bonus as if {LAW_LEVELS} levels higher. A Golden Immortal&rsquo;s
           body turns one killing blow a day. An Immortal Lord rules a region of the Upper Lands for its tribute, and defends it when
           other immortals come. An Immortal King raises up to three guards, who fight beside them or go on campaign. An Immortal
           Emperor issues an edict a day. And an Immortal Venerate writes an art of their own from three mastered Daos. All of them
@@ -401,34 +420,42 @@ export function CultivationGuide() {
         </p>
         <p>
           <strong>Past Dao Ancestor.</strong> The ladder goes on, {REALMS.length - DAO_ANCESTOR - 1} realms more, from Dao Sovereign to
-          True Eternity, and the road runs through the universe you forge (an epoch for the first, nine from the Nameless One on). All of them are open. A Dao Sovereign seats up to {THRONE_SEATS} mastered Daos on the Dao Throne, and each gives what it gives
+          True Eternity, and each asks for epochs of the universe you forge: one for the first, nine from the Nameless One on. Each
+          realm brings a power of its own.
+        </p>
+        <p>
+          A Dao Sovereign seats up to {THRONE_SEATS} mastered Daos on the Dao Throne, and each gives what it gives
           twice; a Dao Emperor&rsquo;s mastered Daos press on every enemy, and their blows land softer; a Dao Supreme takes one
-          mastered Dao on past the last level, for Dao Seals, the rare drop of the realms past Dao Ancestor. Then, on the
-          Cultivation page: a Heavenly Transcendent can strike back at the tribulation, which opens harder but weakens with every
+          mastered Dao on past the last level, for Dao Seals, the rare drop of the realms past Dao Ancestor. A Heavenly Transcendent can strike back at the tribulation, which opens harder but weakens with every
           bolt answered; a Fate Severing cultivator can rewrite their race, root or physique once a life, for {FATE_COST} Severed
           Fate Threads; and an Eternal Sovereign stops ageing, and once a day steps outside time to run one part of their life at
-          twice the pace for two hours. Before heaven: around a Primordial Monarch who meditates, primordial qi condenses, a wisp
+          twice the pace for two hours.
+        </p>
+        <p>
+          Around a Primordial Monarch who meditates, primordial qi condenses, a wisp
           every {CONDENSE_SEC / 60} minutes, and what they wear can be tempered in it, {Math.round(FORGE_PER_LEVEL * 100)}% more
           each time, {FORGE_LEVELS} times for each place; a Primordial Emperor shapes a secret realm of their own, from beasts and
           a guardian they have slain, and enters it once a day; and only a Chaos Sovereign can hatch the four beasts of chaos,
-          whose eggs come out of the Sea of Chaos. Then: a Chaos Emperor&rsquo;s universe has peoples, whose sects send primordial
+          whose eggs come out of the Sea of Chaos. A Chaos Emperor&rsquo;s universe has peoples, whose sects send primordial
           qi, relics or a disciple with a heavenly root once a day; a Chaos Supreme can call down the Chaos Tribulation once a
           day and fight it, and each win tempers them, up to {CHAOS_TEMPER_MAX} times a life; and an Origin Lord&rsquo;s Origin
           Well fills a draw every {WELL_FILL_SEC / 3600} hours, a little of every gathering profession&rsquo;s best work in each.
-          After it, an Origin Sovereign rewrites two of the world&rsquo;s principles for themselves, each a trade, once a day; an
+         </p>
+        <p>
+          An Origin Sovereign rewrites two of the world&rsquo;s principles for themselves, each a trade, once a day; an
           Origin Emperor makes a second universe beside the first, of six epochs begun with shards of chaos law, on the Universe
           page; and a Genesis Supreme can unmake an epoch already formed, in either universe, and choose its shape again, once a
-          day. Last: a Boundless Transcendent can step into a friend&rsquo;s universe once a day and bring back one of its shapes for
+          day. A Boundless Transcendent can step into a friend&rsquo;s universe once a day and bring back one of its shapes for
           a day (online, with friends from the Fellow Daoists page); echoes of an Eternal Origin&rsquo;s greatest past lives fight beside
           them; and the Nameless One writes their name beside a Dao on the last page, so that it gives more in every life after.
         </p>
         <p>
-          <strong>The Path Beyond the Dao.</strong> Past the Nameless One are six more, each with a power of its own, all on the Cultivation page. A Void Walker walks out into the gaps between universes once a
-          day: each gap is a harder fight and a richer purse, and you choose when to go home, for if a gap beats you, you come home with half. An Abyssal Origin swears one pact at a time,
+          <strong>The Path Beyond the Dao.</strong> Past the Nameless One are six more realms. A Void Walker walks out into the gaps between universes once a
+          day: each gap is a harder fight and a richer purse. You choose when to go home; lose in a gap and you keep half. An Abyssal Origin swears one pact at a time,
           giving up part of one bonus for more of another, and can break it whenever they like. An Unbound Existence unties one rule: one more technique on the belt, one more treasure attuned,
           or one more companion at their side. Beyond Creation makes a being, once a life, which fights beside them and grows with five parts taken from great beasts. The Unwritten strikes out one
-          thing a life: their last failed breakthrough or tribulation, or a curse. And at True Eternity the years stop counting, and there is a ladder with no top, a little more strength on each
-          rung, and a board of its own on the Heavenly Ranking.
+          thing a life: their last failed breakthrough or tribulation, or a curse. At True Eternity your years no longer run out, and an endless ladder opens, with a little more strength on each
+          rung and a board of its own on the Heavenly Ranking.
         </p>
       </PageSection>
 
@@ -479,9 +506,9 @@ export function CultivationGuide() {
           Your body has a rank of its own, from Mortal to Transcendent. Most are born Mortal, some Tempered, and now and then
           heaven gives a body of the Heaven rank (the Nine Yang Physique and the rest). To rise a rank, choose one of its
           physiques that fits who you are (your root, your path, your Daos, your beasts, the bodies you have been), temper your
-          body toward it, and pass a trial that asks for the rank’s realm and spends its materials. Tempering your own body
-          costs nothing but time and vitality. One physique of every rank is open to anybody. A rank your realm has already
-          passed is only caught up on: a quarter of the tempering, no materials, and a trial that cannot fail.
+          body toward it, and pass a trial that asks for the rank’s realm and spends its materials. One physique of every rank
+          is open to anybody. A rank your realm has already passed is quicker: a quarter of the tempering, no materials, and a
+          trial that cannot fail.
         </p>
         <p>
           Beside it you carry bodies you forge: element bodies your root knows, and methods found in the world, up to{' '}
@@ -490,26 +517,31 @@ export function CultivationGuide() {
           is graded.
         </p>
         <p>
-          Tempering takes vitality and does not let you rest: below 30% it pauses, recovers, and carries on by itself. Choose a
-          body to move on to, and tempering turns to it when the one in hand is ready for its trial.
+          Tempering costs only time and vitality. Below 30% vitality it pauses until you have recovered, then carries on by
+          itself. You can also choose the body to temper next, and it begins when this one is ready for its trial.
         </p>
         <p>
           <strong>The Body Road.</strong> From Qi Refining, a second road beside the qi realms: twelve body realms, Skin
-          Tempering to Dao Body, each tied to a qi realm. Each is tempered in three stages, with bulk materials every session
-          and, from Flesh Tempering on, a medicinal bath brewed at alchemy for every stage. Each realm&apos;s trial needs one rare
-          material, won from the king that holds it, once a life. The trial of endurance is a run of impacts you guard against
-          by hand, or leave to an automatic guard; its percentage is how often that automatic guard survives with what you
-          bring. A failure keeps every stage and leaves an injury that heals in real time. Each realm hardens the body, Sinew
-          Tempering opens the three stances, and Bone Forging adds Body Might to your Attack, twice over on the fist path. A
-          new life walks the road again, faster through the realms a past life reached.
+          Tempering to Dao Body, each tied to a qi realm. Each is tempered in three stages. Every session spends materials
+          and, from Flesh Tempering on, every stage needs a medicinal bath brewed with alchemy. Each realm&apos;s trial needs one rare
+          material, won from the king that holds it, once a life. The trial is a run of blows you guard against by hand or
+          leave to an automatic guard; the percentage shown is how often the automatic guard survives. A failure keeps every
+          stage and leaves an injury that heals in real time. Sinew Tempering opens the three stances, and Bone Forging adds
+          Body Might to your Attack, doubled on the fist path. A new life walks the road again, faster through the realms a
+          past life reached.
         </p>
         <p>
-          Stances grow with use, and keep their mastery from life to life. Kings guard inheritances: body arts that may
-          be left where one falls, once your body can understand them, kept in every life and practised one at a time
-          (two from Golden Body, three from the Saint Body). At Blood Refining you choose a bloodline: its trait is
+          Stances grow with use, and keep their mastery from life to life. Kings sometimes leave inheritances: body arts you
+          can take once your body has reached their realm. You keep them in every life and practise one at a time (two from
+          Golden Body, three from Saint Body). At Blood Refining you choose a bloodline: its trait is
           yours at once, and awakening it gives the rest. Your children may carry its trait, and a life born into
-          your clan carries it from birth. Past Marrow Washing the body turns to gold, cannot be destroyed, heals as
-          you watch, shrugs off qi and soul, and at last becomes a Dao Body.
+          your clan carries it from birth.
+        </p>
+        <p>
+          The last five realms each add one thing. Golden Body: your physical blows pierce {Math.round(PIERCE_BY_REALM[8] * 100)}% of an
+          enemy&rsquo;s armour, and more with each realm after. Indestructible Body: once a fight, you survive a killing blow.
+          Immortal Body: {IMMORTAL_REGEN_PCT}% of your Max vitality returns every minute. Saint Body: qi and soul blows do{' '}
+          {Math.round(SAINT_TURNS * 100)}% less. Dao Body: your stance gives half again as much.
         </p>
         <Scroll label="The ranks of the body">
           <table>
@@ -546,8 +578,8 @@ export function CultivationGuide() {
           There are {GU_LIST.length} kinds of Gu to refine, up to the Immortal Gu of ranks 6 to 9 in the immortal realms. Each
           lives inside you and gives what it is for, but it eats from your storage ring once an in-game day (every four real
           minutes). An unfed Gu goes dormant and gives nothing until it is fed; left unfed a whole real day, it dies. The page
-          warns you when any Gu has under an hour of food left. A Gu can be refined upward twice, a rank heavier each time: half
-          again its first strength, then twice it, and certain Gu held together make a killer move on top of their own abilities.
+          warns you when any Gu has under an hour of food left. A Gu can be refined upward twice, to one and a half times its
+          first strength and then to twice it. Certain Gu held together also make a killer move.
         </p>
       </PageSection>
 
@@ -568,13 +600,21 @@ export function CultivationGuide() {
             {Math.round(HEART_SETTLE_PER_DAY * 100)}% of the way from your Dao Heart to 100. The term’s card shows where it
             would leave you.
           </li>
+          <li>
+            <strong>Nurturing the soul</strong>, from {REALMS[4].name} on: your soul is nurtured at the term&rsquo;s pace, while your
+            qi circulates at its ordinary rate.
+          </li>
         </ul>
         <p>
-          Breaking the seal early keeps only a share of what you were owed, and costs Dao Heart. Choose which Dao a term's
-          insight goes to; whatever it cannot hold past its bottleneck spills on to your next Dao. Each term shows about how
-          much qi it brings at your rate. You can have the same term sealed again as soon as one ends. Now and then behind
-          the door something happens (a vision, a whisper, a knock, a tide of qi) and you choose what to do with it; away,
-          the safe choice is made for you.
+          Breaking the seal early keeps {Math.round(EARLY_EXIT_KEEP * 100)}% of what you were owed and costs{' '}
+          {EARLY_EXIT_DAO_HEART} Dao Heart. You choose which Dao a term&rsquo;s insight goes to, and what it cannot hold spills on
+          to your next Dao. Each term shows about how much qi it brings. You can have the same term sealed again as soon as one
+          ends. Now and then something happens behind the door (a vision, a whisper, a knock, a tide of qi) and you choose what
+          to do; if you are away, the safe choice is made for you.
+        </p>
+        <p>
+          <strong>Facing the Wall</strong> is a term of its own that returns your karma to nothing, whether good or bad: a day
+          for every {WALL_KARMA_PER_DAY} karma.
         </p>
         <Scroll label="Seclusion terms">
           <table>
@@ -603,37 +643,42 @@ export function CultivationGuide() {
 
       <PageSection page="soul">
         <p>
-          The third cultivation, beside qi and the body, from {realmTitle(SOUL_REALM)}: the Soul Road, {SOUL_RANKS.length} realms
-          of {SOUL_STAGES.length} stages. Sit with the soul in Still Contemplation, free and slower, which works offline and
-          restores Clarity, or in Deep Contemplation at the full pace, paid with Soul Essence, which clouds it. A reserve you set
-          is never spent. Either takes the slot meditation would, and a sealed door can nurture it too.
+          The third cultivation, beside qi and the body, opens at {realmTitle(SOUL_REALM)}: the Soul Road, {SOUL_RANKS.length}{' '}
+          realms of {SOUL_STAGES.length} stages. There are two ways to sit with the soul, each in place of meditation. Still
+          Contemplation is free and slower, works offline and restores Clarity, how clear your soul is. Deep Contemplation runs
+          at the full pace, spends Soul Essence and lowers Clarity. Set a reserve of essence and it is never spent. Seclusion can
+          nurture the soul too.
         </p>
         <p>
           The first three realms share Core Formation and go on by themselves: Spirit Gathering gives everyone Still Pond
           Meditation, and at Sea Opening you place one memory in the Sea of Consciousness. Awakened Soul forms at the Nascent Soul,
-          and from there each realm ends in a trial of the self whose answers read your Dao Heart, your karma or your luck, with
-          the real chance shown. An answer you do not meet cannot be chosen. A failed chance keeps every stage but spends your
-          Clarity, and the trial waits until it is back to half. Filling the Eternal Soul&rsquo;s last bar earns Eternal Memory: one
+          and from there each realm ends in a trial of the self. Its answers ask for Dao Heart, karma or luck, and show their
+          chance; one you do not meet cannot be chosen. A failure keeps every stage but spends all your Clarity, and the trial
+          waits until it is back to {CLARITY_FOR_TRIAL}. Filling the Eternal Soul&rsquo;s last bar earns Eternal Memory: one
           answer carried into every life after.
         </p>
         <p>
-          From Condensed Soul each trial also asks for a remnant, won once a life from a king, and the memory you placed opens a
-          fourth answer that asks a clear Sea. Incense, brewed at alchemy, burns through a stage; deeper realms sit on refined
-          essence and then soul dew. Each realm from the Divine Soul gives the soul something to do, from reading a soul blow
-          before it lands to carrying one art through rebirth, and six realms past the Eternal Soul lead to the True Self. In a
-          secret realm the way sometimes forks: the Soul Lamp, a Sight manual, or Sense far beyond the realm&rsquo;s beasts shows
-          what lies down a passage.
+          Each of those trials also asks for a remnant, won once a life from a king. The memory you placed opens a fourth
+          answer, which asks for {PERSONAL_CLARITY} Clarity. Incense, brewed with alchemy, lasts one stage: Deep
+          Contemplation costs no Clarity and the stage goes a fifth faster.
+          Deeper realms need refined essence in place of plain, and later soul dew. Each realm from the Divine Soul gives a
+          power of its own, from reading a soul blow before it lands to carrying one art through rebirth. Six realms past the
+          Eternal Soul lead to the True Self.
+        </p>
+        <p>
+          In a secret realm the way sometimes forks. The Soul Lamp, a Sight manual, or Sense far beyond the realm&rsquo;s beasts
+          shows what lies down a passage.
         </p>
         <p>
           Your Nascent Soul&rsquo;s strength sets the pace and how high it climbs before it must be mended, with soul supplies and
           Soul Nourishing Pills. A Soul Manual turns it to war, craft, sight or the Dao. Each realm from Awakened Soul is carried
-          into your next life as Dao Imprints. A steady soul also keeps hold of more when things go wrong: from Awakened Soul, a
-          failed breakthrough or a lost storm takes 4% less of your cultivation for each soul realm, to 40%.
+          into your next life as Dao Imprints. From Awakened Soul, a failed breakthrough or a lost tribulation also takes 4% less
+          of your cultivation for each soul realm, up to 40%.
         </p>
         <p>
           <strong>Spiritual sense</strong> is the soul reaching out, and it lives on this page: what it is made of (your realm,
           your Nascent Soul, each soul stage, and any Sense trained before the Soul Road), and what it buys: extra treasure slots,
-          more opportunities, soul defence and the chance to notice an ambush. It is never bought with spirit stones.
+          more opportunities, soul defence and the chance to notice an ambush.
         </p>
         <Scroll label="Soul realms">
           <table>
@@ -670,11 +715,11 @@ export function CultivationGuide() {
           <strong>Your race.</strong> Each life is born as one of {RACES.length}, chosen when it begins:{' '}
           {RACES.map((r) => r.name.toLowerCase()).join(', ')}. The human learns the professions and the Dao fastest; the
           others pay for that with gifts of their own. A demon has a stronger body and blood and cultivates faster at night,
-          but faces harder tribulations and starts low in karma. The divine shrug off tribulations and blows to the soul but
+          but faces harder tribulations and starts low in karma. The divine take less from tribulations and blows to the soul but
           have a fragile body and start high in karma. A fox spirit is lucky, hard to hit and easy to like, with less
           vitality. Those four are open from the first life. Each of the others is found by a deed done in any life, and stays
           open to every life after; the Character page&rsquo;s You tab lists the ones you have, with a hint for each of the
-          rest. A cultivator from before races were born human, and chooses again in the next life.
+          rest.
         </p>
         <p>
           <strong>The Almanac</strong> is a tab of its own: the calendar and what the hour and season do for your manual,
@@ -682,12 +727,25 @@ export function CultivationGuide() {
         </p>
         <p>
           <strong>Lifespan.</strong> You age a year for every real day, and every realm you reach doubles your lifespan: eighty
-          years for a mortal, a thousand and more at Nascent Soul, ten million for a Dao Ancestor. Old age is a danger of the first
-          realms; past them a life is long enough to forget its beginning, and an Eternal Sovereign stops ageing at all. Longevity
-          pills, physiques, Gu and treasures add years to it. You can also{' '}
-          <strong>burn lifespan</strong>: spend years of this life, for good, on a burst of power. Burning again refreshes the
-          burst; it does not stack. You can never burn closer than {BURN_FLOOR_YEARS} years to the end. A burn costs the
-          same share of a life at every realm: the years below are a Qi Refiner&rsquo;s, and a longer life burns more.
+          years for a mortal, over a thousand at Nascent Soul, ten million for a Dao Ancestor. Old age is a danger of the first
+          realms only. Longevity pills, physiques, Gu and treasures add years.
+        </p>
+        <p>
+          <strong>The two rings.</strong> The Golden Ring of Merit grows from every point of karma you gain, the Crimson Ring of
+          Sin from every point you lose. Each has {RING_TURNS} turns and is kept in every life. Walk the Righteous road and the
+          golden ring gives its bonuses, the Demonic road and the crimson does; a Neutral cultivator has both at half.
+        </p>
+        <p>
+          <strong>Blood Refining</strong> is for those on the Demonic road: what you kill feeds your cultivation, for some karma and
+          turbulence. Restrained, it stops at {BLOOD_RESTRAINT} turbulence. Every {PEARL_MEASURES} full measures of blood also set
+          into a <strong>Blood Pearl</strong>, up to {PEARLS_MAX}. Swallow one for {FURY.value}% more attack for {FURY_SEC / 60}{' '}
+          minutes, or use one to heal an injury {MEND_SEC / 60} minutes sooner.
+        </p>
+        <p>
+          You can also <strong>burn lifespan</strong>: spend years of this life, for good, on a burst of power. Burning again
+          refreshes the burst; it does not stack. You can never burn closer than {BURN_FLOOR_YEARS} years to the end. The years
+          below are a Qi Refiner&rsquo;s first burn, and a longer life burns more of them. Each burn makes the next one dearer:
+          half as much again once a quarter of the life is burned, double at half. A major breakthrough halves the rise.
         </p>
         <Scroll label="Burning lifespan">
           <table>
@@ -732,16 +790,20 @@ export function DomainGuide() {
           recipe from your storage ring.
         </p>
         <p>
-          The workshop holds three worker puppets as it is built. Fully built, it holds one more at each of
-          {' '}{SENSE_WORKER_MARKS.join(', ').replace(/, (\d+)$/, ' and $1')} spiritual sense, six in all, and its puppets earn a fifth of
-          the xp your own hands would instead of a tenth. They keep working while you are away and in seclusion.
+          The workshop holds one worker puppet at level 1, two at level 3 and three at level 5. Fully built, it holds one more at each
+          of {SENSE_WORKER_MARKS.join(', ').replace(/, (\d+)$/, ' and $1')} spiritual sense, six in all, and its puppets earn a fifth
+          of the XP your own hands would instead of a tenth. The Puppet Dao&rsquo;s ability, A Borrowed Will, adds more. Puppets
+          keep working while you are away and in seclusion.
         </p>
         <p>
-          Widen the grounds for stones and every room can go a level past what the place allows, up to that room&rsquo;s own limit, five times at most, each ten
-          times dearer than the last. From Foundation Establishment, once you have left the first hollow, raiders come now and
-          then, seen twenty minutes ahead. The Guardian Array and a personal disciple set on guard hold the door; any who get
-          in stay an hour, and you can go home and face their leader once. If they leave unbeaten they take a little of your
-          stones and materials, never a room.
+          You can widen the grounds {MAX_EXPANSIONS} times for spirit stones, each time ten times dearer than the last. Every room can
+          then go a level past what the place allows, up to that room&rsquo;s own limit.
+        </p>
+        <p>
+          <strong>Raids.</strong> From Foundation Establishment, once you have left the first hollow, raiders come now and then, seen
+          twenty minutes ahead. The Guardian Array and a personal disciple set on guard hold the door. Any who get in stay an hour,
+          and you can go home and face their leader once. If they leave unbeaten they take 3% of your spirit stones and a tenth of two
+          stacks of materials.
         </p>
         <Scroll label="Abode places">
           <table>
@@ -791,16 +853,21 @@ export function DomainGuide() {
 
       <PageSection page="bank">
         <p>
-          Everything you own, sorted by kind. Things you cannot use yet are still worth stones: sell them at any town’s market,
-          or consign the best of them at an auction house. Mark what you will never use as junk: a market sells it all with one
-          button, and a pedlar takes it from the ring anywhere for half the price. Export your save from Settings now and then if you play without an
-          account.
+          Everything you own, sorted by kind. Sell what you do not need at any town’s market, or consign the best of it at an auction
+          house. Mark what you will never use as junk: a market sells it all with one button, and a pedlar takes it from the ring
+          anywhere for {Math.round(PEDLAR_SHARE * 100)}% of the price.
         </p>
         <p>
           An item&rsquo;s grades share one slot; choose the grade inside it. A piece of gear shows what wearing it would change
           against what you wear now. Pills that add up (qi, purity, stability, lifespan) can be taken several at once, stopping
           before toxicity goes over your limit, and food can be eaten until you are full. Each combat path remembers the gear
           you last wore on it and puts it back on when you take the path up again.
+        </p>
+        <p>
+          If you play without an account, export your save from Settings now and then.
+        </p>
+        <p>
+          <strong>By effect.</strong> Choose an effect above the ring to see only what gives it.
         </p>
         <p>
           <strong>Finding your way.</strong> A kind of thing new to the ring is marked until you look at it. Select anything to
@@ -857,25 +924,28 @@ export function CombatGuide() {
           levels by fighting with it. From {realmTitle(BELOW_OPENS)}, once you have found the Ghost Gate under the Blackwind
           Marsh, the {REGIONS.filter((r) => r.below).length} regions of <strong>the world below</strong> open too: demons and
           the dead, Nether Essence that beasts grow fast on, and eggs found nowhere else. Three of its beasts bond only with a
-          demonic cultivator, a heavenly root or one born divine. It has a map of its own on The World, down through the Ghost
-          Gate, and its regions are places you can travel to and gather in. Keep up to {GEAR_SETS_MAX} gear and art sets at the foot of the page, what you wear and the
-          arts on your belt under a name, and change into one with a press.
+          demonic cultivator, a heavenly root or one born divine. It has a map of its own on The World, and you can travel to its
+          regions and gather in them.
+        </p>
+        <p>
+          <strong>Sets.</strong> The Preparation tab keeps up to {GEAR_SETS_MAX} sets under names you choose, and changes you into one
+          with a press. A set can hold your gear, arts, beasts, treasures, title, friends&rsquo; bonuses, Dao abilities and formation,
+          and you choose which of these it changes.
         </p>
         <p>
           You can also hunt by hand: walk out into a region’s hunting grounds from The World and fight its monsters yourself,
-          with a three-cut combo, a heavy blow, a roll to step out of a blow’s way, and your arts on keys 1 to 4. A monster
-          that sees you roars before it comes; under one winding up to strike, a red ring fills, and that is the moment to
-          step away.
+          with a three-cut combo, a heavy blow, a roll to dodge with, and your arts on keys 1 to 4. A monster that sees you roars
+          before it comes. A red ring fills under one winding up to strike: step away before it is full.
         </p>
         <p>
-          <strong>The Dao Domain.</strong> From Spirit Severing, when a foe appears you unfold a domain of the Dao you
-          understand best: you are stronger inside it, and the foe strikes weaker and is easier to wound, for a while, before it
-          gathers again. It deepens with that Dao&rsquo;s level.
+          <strong>The Dao Domain.</strong> From Spirit Severing, when a foe appears you unfold a domain of the Dao you understand
+          best, or one you choose. It lasts 15 seconds and two more for each level of that Dao: your attack rises, and the
+          foe&rsquo;s attack and armour fall, by more at each level. It then takes {DOMAIN_COOLDOWN_SEC} seconds to gather again.
         </p>
         <p>
-          <strong>Talismans.</strong> The Talismans tab shows every talisman, what it does at your realm, how many you hold,
-          which are on your belt and which are working for you now. A shield talisman made for an early realm still shields
-          later: its numbers grow with yours.
+          <strong>Talismans.</strong> The Preparation tab lists every talisman: what it does at your realm, how many you hold, which
+          are on your belt and which are working now. A shield talisman&rsquo;s numbers grow with yours, so an early one stays
+          useful.
         </p>
         <h3 id="getting-stronger">Getting stronger</h3>
         <p>
@@ -883,21 +953,21 @@ export function CombatGuide() {
         </p>
         <ol>
           <li>
-            <strong>Your weapon and armour for your realm.</strong> Gear is made for a realm, and a piece from two realms back hits
-            and guards like one of then; the Combat page says so when your weapon has fallen behind. Forge it, buy it at a market
+            <strong>Your weapon and armour for your realm.</strong> Gear is made for a realm and does not grow with yours, so
+            replace a piece from two realms back. Forge it, buy it at a market
             or a merchant, or win it from the beasts of your realm.
           </li>
           <li>
-            <strong>Your natal treasure.</strong> A natal treasure grows with you instead of being replaced: temper it to each new
-            realm in the Storage Ring.
+            <strong>Your natal treasure.</strong> A piece of gear you bind to yourself in the Storage Ring. Temper it there at each new
+            realm and it keeps up with you.
           </li>
           <li>
             <strong>Enchanting and runes.</strong> Sockets take glyphs, and refinement runes strengthen a gear slot. Both stay with
             the slot, whatever you wear there.
           </li>
           <li>
-            <strong>Your belt of arts.</strong> Your path teaches two arts at every rank; an art of your element and path does more,
-            and a newer art of a higher grade does more again.
+            <strong>Your belt of arts.</strong> Your path teaches two arts at every rank. An art that matches your element and path
+            does more, and so does one of a higher grade.
           </li>
           <li>
             <strong>The upgrade mark.</strong> A piece marked &ldquo;&uarr; upgrade&rdquo; in a shop, a market, your sect&rsquo;s
@@ -951,9 +1021,9 @@ export function CombatGuide() {
           element and your path does more. Your path teaches two arts at every rank as you climb; the rest come from scrolls.
         </p>
         <p>
-          An art can be known before it can be used: a scroll, the Scripture Pavilion and a past life&rsquo;s Remembered Arts all
-          teach early, and each art asks its own level on its path, and some a realm, before it goes on your belt. Those you know
-          and have not reached wait under &ldquo;Known, Not Yet Within Reach&rdquo; on your belt, each saying what it needs.
+          An art can be learned before it can be used, from a scroll, the Scripture Pavilion or a past life&rsquo;s Remembered Arts.
+          Each needs a level on its path, and some a realm, before it goes on your belt. Until then it waits under &ldquo;Known, Not
+          Yet Within Reach&rdquo;, which says what it needs.
         </p>
         <p>
           <strong>Grades.</strong> Every technique and method is graded on one ladder, lowest to highest: {GRADE_ORDER.map((g) => GRADE_INFO[g].name).join(', ')}. A grade
@@ -1017,13 +1087,12 @@ export function FortuneGuide() {
       <PageSection page="opportunities">
         <p>
           Opportunities arrive on their own while you play, up to {OPPORTUNITY_INBOX_MAX} waiting at once, and each goes away
-          {` ${Math.round(OPPORTUNITY_EXPIRE_MS / 3_600_000)} hours`} after it arrives. Each is a choice: read all of it, as
-          some choices cost you. Luck makes them come more often. Each day the fortune sticks also set {DAILY_TASK_COUNT} small
+          {` ${Math.round(OPPORTUNITY_EXPIRE_MS / 3_600_000)} hours`} after it arrives. Each is a choice, and some choices cost
+          you. Luck makes them come more often. Each day the fortune sticks also set {DAILY_TASK_COUNT} small
           tasks, paid in the Almanac on the Character page.
         </p>
         <p>
-          Every realm has encounters of its own, from a hidden
-          spring to a thought the world never finished; the ones written for your realm come most often. Some choices are
+          Every realm has encounters of its own, and those of your realm come most often. Some choices are
           remembered, and the people in them come back a day or more later with a second part, shaped by what you did. The
           Record tab keeps every encounter you have met and what you chose.
         </p>
@@ -1042,16 +1111,21 @@ export function FortuneGuide() {
           so an early one keeps its worth.
         </p>
         <p>
-          <strong>Leads.</strong> A rumour that a treasure lies in a particular region: hunt there, and after about{' '}
-          {LEAD_KILLS} kills you find it. Encounters sometimes give a lead, and the Treasures page sells rumours. Up to{' '}
-          {MAX_LEADS} at once. Mark the treasures you are <strong>looking for</strong> under the leads, and every lead, bought or
-          found, points to one of them while any is open to you; a rumour on one you chose costs {WANTED_PRICE_MULT} times as much.
+          <strong>Leads.</strong> A lead says which region a treasure lies in: hunt there, and after about {LEAD_KILLS} kills you find
+          it. Encounters sometimes give one, and the Treasures page sells them as rumours. You can follow {MAX_LEADS} at once. Under
+          the leads you can mark the treasures you are <strong>looking for</strong>. Every new lead then points to one of them while
+          any is open to you, and a rumour bought that way costs {WANTED_PRICE_MULT} times as much.
         </p>
         <p>
-          <strong>Tempering.</strong> Besides devouring, a subdued treasure can be tempered once a day with {TEMPER_CORES} beast
-          cores of its own band and spirit stones, for {TEMPER_POINTS} of the {DEVOURS_PER_RANK} it needs to climb a place: a
-          slower road up the Ranking for a treasure you would rather not feed. A treasure new to your vault is marked New until
-          you leave the page.
+          <strong>Climbing the Ranking.</strong> A subdued treasure climbs a place for every {DEVOURS_PER_RANK} points. Devouring
+          another treasure gives them fastest. Tempering gives {TEMPER_POINTS} at a time, once an in-game day (four real minutes), for{' '}
+          {TEMPER_CORES} beast cores of the treasure&rsquo;s own band and spirit stones. The top places can only be reached by
+          devouring.
+        </p>
+        <p>
+          Under a treasure&rsquo;s Details you can <strong>hold its rank</strong>, so it gains potency without becoming the next
+          treasure up. You can also have one treasure <strong>tempered every day</strong> for you, keeping back as many cores as you
+          say. That stops before a step that would make it climb, which stays yours to press.
         </p>
       </PageSection>
     </>
@@ -1069,27 +1143,29 @@ export function WorldGuide() {
       <PageSection page="world">
         <p>
           The map of the {REGION_MAP.length} regions of the mortal world. Travel between towns takes time; a teleport array is
-          quicker for a fee, and goes anywhere your realm allows, somewhere you have never been at double the price. Each town has a market, and the larger ones an auction house, a teahouse and more.
+          quicker for a fee, doubled for somewhere you have never been. Each town has a market, and the larger ones an auction
+          house, a teahouse and more.
         </p>
         <p>
           <strong>The Upper Lands.</strong> From {realmTitle(UPPER_OPENS)} a second map opens: the {UPPER_MAP.length} regions
           above Nascent Soul, from the Sundered Monastery to the Unspoken Name, joined to the mortal world by one road up the
           long stair of the Cloudpiercer Peaks. Each yields a herb or ore of its band while you gather there, and a few hold towns of their
-          own. Nobody walks them in 3D yet.
+          own. They cannot be walked in 3D yet.
         </p>
         <p>
-          <strong>Auction halls.</strong> The board opens in the hall nearest you, and each hall leans to what its town trades
-          in: Cloudrest to pills and herbs, Cinderforge to ore and gear, Tidewatch to treasures and eggs, and the halls of the
-          Upper Lands to their own. Where you wait for an auction is what it sells.
+          <strong>Auction halls.</strong> The board opens in the hall nearest you, and each hall mostly sells what its town trades
+          in: Cloudrest pills and herbs, Cinderforge ore and gear, Tidewatch treasures and eggs, Red Dust City a little of
+          everything, and Pearlhaven treasures and talismans. The halls of the Upper Lands have leanings of their own. To find a
+          kind of lot, wait in the hall that sells it.
         </p>
         <p>
           <strong>Invasions.</strong> Every so often a beast tide or a demon incursion comes to a town you could reach. You have{' '}
           {INVASION_LASTS_H} hours to meet it from the Combat page: {INVASION_WAVES} of the region&rsquo;s creatures one after
-          another, then their leader. Hold the gate and the town pays you; leave it and it falls, its stalls and its hall shut
-          for {FALLEN_H} hours until it is retaken.
+          another, then their leader. Hold the gate and the town pays you. Leave it and the town falls, and its stalls and hall stay
+          shut for {FALLEN_H} hours.
         </p>
         <p>
-          <strong>Walking.</strong> From any town you can walk the region in 3D: its town and sect, its landmarks and secrets,
+          <strong>Walking.</strong> From any town of the mortal world you can walk the region in 3D: its town and sect, its landmarks and secrets,
           gathering spots to pick by hand, and hunting grounds whose kings wait in their lairs. Your Dao companion, the disciple
           at your side and your beasts walk with you, and some beasts can be ridden.
         </p>
@@ -1103,6 +1179,10 @@ export function WorldGuide() {
           opens one of {VAULTS.length} sealed vaults, once, among the dungeons, each with a guardian of its own. A{' '}
           <strong>hermit&rsquo;s token</strong> calls a wandering master within the hour, who teaches the next art your path is
           keeping for later or gives a Dao lesson. Now and then a boss leaves one of them behind.
+        </p>
+        <p>
+          <strong>Walk by list.</strong> Without 3D, open the sheet of the land you are standing in and choose Walk by list. It holds
+          the same herbs, caches, travellers, landmarks and hidden places as the walk, and going to each takes a short while.
         </p>
         <p>
           <strong>Travelling merchants.</strong> {MERCHANTS.length} merchants go round the towns, staying {MERCHANT_STAY_DAYS}{' '}
@@ -1119,7 +1199,7 @@ export function WorldGuide() {
           <strong>Curses from above.</strong> From {realmTitle(CURSE_REALM)}, somebody above the clouds can take an interest in you:
           about {Math.round(CURSE_CHANCE_PER_MONTH * 100)}% in any month of the game&rsquo;s calendar while none is on you. A curse
           shows at the top of The World and takes something until it is lifted, and it never lifts by itself. There are{' '}
-          {CURSES.length}: {CURSES.map((c) => `${c.name} (${c.effect[0].toLowerCase()}${c.effect.slice(1).replace(/\.$/, '')})`).join('; ')}.
+          {CURSES.length} kinds: {CURSES.map((c) => `${c.name} (${c.effect[0].toLowerCase()}${c.effect.slice(1).replace(/\.$/, '')})`).join('; ')}.
         </p>
         <p>
           Lifting one takes three steps, in order: fell {CURSE_HUNT} beasts anywhere, which carry its signs; burn {CURSE_CORES} of the
@@ -1131,21 +1211,24 @@ export function WorldGuide() {
       <PageSection page="sect" title="Sects">
         <p>
           Joining one of the old sects gives you missions, a treasury to spend contribution in, a pavilion of manuals and a
-          bonus that grows with your rank. Your karma decides which will have you. Leaving one costs you, and it will never take
-          you back. Tournaments run by rank: the Outer daily, the Inner weekly, and the Elder monthly, its final bout against
-          one of the sect’s elders.
+          bonus that grows with your rank. Your karma decides which will have you. Leaving one costs {-LEAVE_SECT_KARMA} karma, and
+          it will never take you back. Tournaments run by rank: the Outer daily, the Inner weekly, and the Elder monthly, its final
+          bout against one of the sect’s elders.
         </p>
         <p>
-          <strong>The Mission Board</strong> holds {MISSION_SLOTS} missions at a time. A claimed one is replaced at once. An
-          abandoned one is free to give up, but its place stays empty for an hour until a new one is posted; a new board, for{' '}
-          {MISSION_REROLL_COST} contribution, fills every place now.
+          <strong>The Mission Board</strong> holds {MISSION_SLOTS} missions at a time. A claimed one is replaced at once. Giving one
+          up is free, but its place stays empty for an hour. A new board, for {MISSION_REROLL_COST} contribution, fills every place
+          now.
         </p>
         <p>
           <strong>Rising by strength.</strong> With the realm the next rank asks and {Math.round(RANK_TRIAL_SHARE * 100)}% of its
           contribution, you may stand a trial of rank: a duel with one of the sect&rsquo;s elders, or its head for the high ranks.
-          Win and the rank is yours; lose and try again tomorrow. Now and then the board posts a perilous mission, {PERIL_REWARD_MULT}{' '}
-          times the reward for beasts or a dungeon a realm past you, to be done within {PERIL_HOURS} hours of accepting it. Declining it
-          costs nothing; once accepted, failed or given up, it costs {Math.round(PERIL_FAIL_SHARE * 100)}% of its contribution and leaves you hurt.
+          Win and the rank is yours; lose and you can try again the next in-game day.
+        </p>
+        <p>
+          <strong>Perilous missions.</strong> Now and then the board posts one: {PERIL_REWARD_MULT} times the reward for beasts or a
+          dungeon a realm past you, within {PERIL_HOURS} hours of accepting it. Declining costs nothing. Fail or give up after
+          accepting and you lose {Math.round(PERIL_FAIL_SHARE * 100)}% of its contribution and come back hurt.
         </p>
         <p>
           <strong>Past Nascent Soul.</strong> The ladder goes on above Grand Elder: Supreme Elder, Sect Protector and Sect
@@ -1156,8 +1239,8 @@ export function WorldGuide() {
           each at its seat on the upper map and open from the realm of its land. They are stronger in their specialty than the
           old six, sell what the immortal realms need, and take in a cultivator who has come up at the rank of{' '}
           {SECT_RANKS[UPPER_ENTRANCE_RANK].name} or higher. A member of one of the old sects who has reached {REALMS[UPPER_OPENS].name}{' '}
-          may leave it with its blessing, no karma lost; below that, leaving is still a betrayal. Their wars are fought among
-          themselves, and an elder leads the last battle of each day.
+          may leave it with its blessing and no karma lost. The upper sects fight their wars among themselves, and an elder leads
+          the last battle of each day.
         </p>
         <p>
           <strong>The sect&rsquo;s own gear.</strong> From Grand Elder each sect sells its own set, a weapon in its style, a
@@ -1218,11 +1301,10 @@ export function WorldGuide() {
 
       <PageSection page="ownSect">
         <p>
-          <strong>Getting started.</strong> Build the Disciple Hall first: nobody comes until it stands, and each level houses
-          more. Disciples arrive on their own as your name spreads; untick &ldquo;Take in newcomers&rdquo; on the Disciples tab to
-          close the gate. Give each a duty, raise the Treasure Vault for an income, and collect what the sect has made from
-          the Tribute panel. Your own crafting (alchemy, forging and the rest) is yours and does not feed the sect: the sect
-          makes its pills, herbs, cores and ore from its own halls, worked by disciples on the matching duty.
+          <strong>Getting started.</strong> Your sect begins with a Disciple Hall, and disciples come on their own, faster as the
+          hall rises and your name spreads. Give each a duty, raise the Treasure Vault for an income, and collect what the sect has
+          made from the Tribute panel. The sect&rsquo;s pills, herbs, cores and ore come from its own halls, worked by disciples on
+          the matching duty; your own crafting does not add to them. A sect lives by the in-game day, four real minutes long.
         </p>
         <Scroll label="Disciple duties">
           <table>
@@ -1244,37 +1326,48 @@ export function WorldGuide() {
           </table>
         </Scroll>
         <p>
-          Found a sect of your own and build it: halls that each rise to level {MAX_HALL_LEVEL}, disciples who arrive as your
-          name spreads (up to {discipleCap(MAX_HALL_LEVEL)} with a full Disciple Hall), and an income waiting to be collected.
-          Disciples cultivate on their own up to {realmTitle(DISCIPLE_MAX_REALM)}; your own disciples, sent here, keep the
-          realm you taught them to. They have natures, friendships and rivalries, ask things of you, and can be sent on errands.
+          <strong>Halls and grounds.</strong> Each hall rises to level {MAX_HALL_LEVEL}, and a full Disciple Hall houses{' '}
+          {discipleCap(MAX_HALL_LEVEL)}. The grounds can be expanded {MAX_GROUNDS} times for spirit stones, priced by your realm. Each
+          expansion lets every hall rise a level higher (to {hallCap(MAX_GROUNDS)} at the last), houses{' '}
+          {DISCIPLES_PER_GROUND} more disciples and lets them climb a realm further. What the sect makes follows the realm of its
+          strongest disciple. The Treasure Vault and Scripture Pavilion also sell, for spirit stones, what the old sects&rsquo;
+          treasuries hold and your path&rsquo;s scrolls, more as each rises.
         </p>
         <p>
-          The grounds can be expanded {MAX_GROUNDS} times for spirit stones, priced by your realm. Each expansion lets every
-          hall rise a level higher (to {hallCap(MAX_GROUNDS)} at the last), houses two more disciples, and lets them climb a
-          realm further, never past you. What the sect makes follows the realm of its strongest disciple: the Spirit Field,
-          Beast Garden and Forge Hall turn out herbs, cores and ore of that band when disciples are given the duty that works
-          them, and the vault and the Alchemy Hall keep pace.
+          <strong>Disciples</strong> cultivate on their own up to {realmTitle(DISCIPLE_MAX_REALM)}, or to {DISCIPLE_LAG} realms below
+          yours once that is higher. Your own disciples, sent here, keep the realm you taught them to. Disciples have natures,
+          friendships and rivalries, ask things of you, and can be sent on errands. On the Disciples tab, untick &ldquo;Take in
+          newcomers&rdquo; to close the gate, or choose the lowest spirit root it lets in. A newcomer sent home in their first{' '}
+          {NEWCOMER_DAYS} days costs nobody loyalty.
         </p>
         <p>
-          Raiders give a day’s warning, and you can meet them at the gate yourself, walking up your own mountain, or leave it to
-          the gate. The old sects come to regard you well or badly: send gifts and envoys, ally with two at most (allies come
-          to your aid when you are raided), or go to war and win it in strikes until they sue for peace. Then you name the
-          terms: their tribute in stones, two of their disciples (grudging at first), one of the spirit veins they hold, or
-          their submission, which opens their founder&rsquo;s inheritance trial to you, adds their library and gear to your shelves, pays a
-          tribute every month, teaches your sect something of what they know, and lets you call one of their elite disciples each month. Your
-          Treasure Vault and Scripture Pavilion stock what the old sects&rsquo; treasuries hold and your path&rsquo;s scrolls, more as
-          each rises, for spirit stones. Once you have come up to the Upper Lands, some raids come down from its sects: harder, and
-          richer when turned back.
-          Beside your named disciples, outer disciples come up the mountain by the dozen and rise through three bands. They stand at the gate,
-          and from {REALMS[LOWER_REALMS_OPEN].name}, once your own world has a sect&rsquo;s submission or two spirit veins to show for it, they march
-          on the {LOWER_REALMS_TOTAL.toLocaleString()} other lower realms: each one taken pays while they work it, and every {SCRIPTURE_EVERY} give up a
-          scripture. If you are on the Heavenly Ranking your sect stands on the sects&rsquo; board on Fellow Daoists, and fights a bout a day there.
-          The gate can be set to turn away roots below one you choose, and the list counts and filters your disciples by duty. A gift of a
-          pill, a Dao catalyst or a scroll, once a day, helps a disciple on and raises their loyalty. A loyal disciple (loyalty 80) can be taken as your own personal disciple, and a newcomer sent home in their first
-          week costs nobody loyalty. Loyalty rises a little each day while your sect&rsquo;s name stands, and a banquet buys
-          more for everyone at home, once in ten days. A sect can be disbanded from the Halls tab: the halls, grounds and
-          disciples are lost, and a season must pass before you found another.
+          <strong>Loyalty</strong> rises a little each day while your sect&rsquo;s name is known or your karma is good. A banquet, once
+          in {BANQUET_EVERY_DAYS} days, adds {BANQUET_LOYALTY} for everyone at home. A gift of a pill, a Dao catalyst or a scroll, once
+          a real day, raises one disciple&rsquo;s loyalty and helps them on. At loyalty {PROMOTE_LOYALTY} you can take one as your own
+          personal disciple.
+        </p>
+        <p>
+          <strong>Raids.</strong> Raiders are seen a day before they arrive. Walk up your own mountain and meet them yourself, or
+          leave it to the gate. Once you have come up to the Upper Lands, some raids come from its sects: harder, and richer when
+          turned back.
+        </p>
+        <p>
+          <strong>The old sects</strong> come to regard you well or badly. Send gifts and envoys, ally with {MAX_ALLIES} at most (allies
+          help when you are raided), or go to war. Win {WINS_FOR_PEACE} strikes and they sue for peace, and you name the terms: their
+          tribute in stones, two of their disciples (with low loyalty at first), a spirit vein they hold, or their submission. A sect
+          that submits pays a tribute every month, opens its founder&rsquo;s inheritance trial to you, adds its library and gear to
+          your shelves, gives you half its own bonus, and lets you call one of its elite disciples each month.
+        </p>
+        <p>
+          <strong>Outer disciples</strong> also come up the mountain, one a day while the gate is open, and rise through three bands.
+          They strengthen the gate. From {REALMS[LOWER_REALMS_OPEN].name}, once an old sect has submitted to you or you hold two spirit
+          veins, they march on the {LOWER_REALMS_TOTAL.toLocaleString()} other lower realms: each one taken pays while they work it, and
+          every {SCRIPTURE_EVERY} give up a scripture.
+        </p>
+        <p>
+          If you are on the Heavenly Ranking, your sect stands on the sects&rsquo; board on Fellow Daoists and fights a bout a day
+          there. A sect can be disbanded from the Halls tab: the halls, grounds and disciples are lost, and{' '}
+          {DISBAND_WAIT_DAYS} days must pass before you found another.
         </p>
         <Scroll label="Sect halls">
           <table>
@@ -1302,9 +1395,9 @@ export function WorldGuide() {
 
       <PageSection page="martial">
         <p>
-          The stele ranks the cultivators of your generation, and you can challenge any name on it, staking face, stones or
-          worse. The tiers of the slab: {STELE_TIERS.map((t) => t.name).join(', ')}. A place in the top five pays a purse each
-          month. The stakes:
+          The stele ranks you and the rivals of your generation, and you can challenge any name on it. Its tiers:{' '}
+          {STELE_TIERS.map((t) => t.name).join(', ')}. A place in the top five pays a purse each month. A challenge has one of three
+          stakes:
         </p>
         <ul>
           {STAKES.map((k) => (
@@ -1315,28 +1408,29 @@ export function WorldGuide() {
         </ul>
         <p>
           At {realmTitle(UPPER_OPENS)} the Upper Slab opens: {UPPER_NAMES.length} cultivators of the immortal realms, who
-          climb on their own as you do. Your name starts at its foot. Challenge any of the {UPPER_REACH} names just above yours,
+          climb as you do. Your name starts at its foot. Challenge any of the {UPPER_REACH} names just above yours,{' '}
           {UPPER_CHALLENGES_PER_DAY} bouts a day; win and their place is yours. Every {UPPER_DEFEND_DAYS} days the name below
           comes for yours. Its bands: {UPPER_TIERS.map((t) => t.name).join(', ')}, and every place on it pays a purse each month.
         </p>
         <p>
-          Rivals do not stay behind you for good. At a round of the stele a gifted rival close behind you may come out of seclusion
-          a step past you, for {SURGE_DAYS} days, and name you in a challenge: beat them and they fall back, lose or let it stand
-          and they hold your place. And a rival you beat trains for the rematch, {pct(GRUDGE_STEP)} stronger for each loss to you,
-          up to {GRUDGE_MAX}, until they beat you once.
+          Every {CHALLENGE_INTERVAL_DAYS} days the stele has a round, and a gifted rival close behind you may come out of seclusion a
+          step past you, for {SURGE_DAYS} days, and challenge you. Beat them and they fall back; lose or refuse and they take your
+          place. A rival you beat also comes back {pct(GRUDGE_STEP)} stronger for each loss to you, up to {GRUDGE_MAX} losses, until
+          they beat you once.
         </p>
       </PageSection>
 
       <PageSection page="daoists">
         <p>
-          <strong>The Heavenly Ranking</strong> is the real players&rsquo;: {BOARDS.map((b) => b.name.toLowerCase()).join(', ')}, for
-          everyone who chose to be on it, by their cultivator&rsquo;s name and never their email. Join it with a cloud
-          save (it is not in the itch.io version), and challenge anyone in your own realms, once a day each: the duel is fought by the
-          build each of you last published. Nothing changes hands; it is for the standing. You can take yourself off it at any time.
+          <strong>The Heavenly Ranking</strong> ranks real players who chose to join it, by{' '}
+          {BOARDS.map((b) => b.name.toLowerCase()).join(', ')}. It shows your cultivator&rsquo;s name and never your email. Joining
+          needs a cloud save, so it is not in the itch.io version. You can challenge anyone in your own group of realms, once a day
+          each: the duel is fought by the build each of you last published, and nothing is staked. You can leave the ranking at any
+          time.
         </p>
         <p>
-          The ranking is split by realm: {RANKING_TIERS.map((t) => `${t.name} (${realmTitle(t.min)} to ${realmTitle(t.max)})`).join(', ')}.
-          It opens on your own, and you can only duel cultivators in the same one; any board can still be looked at whole.
+          The groups: {RANKING_TIERS.map((t) => `${t.name} (${realmTitle(t.min)} to ${realmTitle(t.max)})`).join(', ')}. The page opens
+          on yours, and you can look at any other or at a whole board.
         </p>
         <p>
           <strong>Friends.</strong> On the Friends tab is your friend code: give it to another player, or enter theirs, and once
@@ -1356,28 +1450,27 @@ export function WorldGuide() {
           Now and then your Dao companion or a close friend asks something of you: a few of something they love, a beast
           that troubles them put down, or a meeting somewhere you know. Answer within the days given for affinity, and bond
           if it is your companion; say no or let it lapse and they cool a little. With a Dao companion you can set out
-          together for {OUTING_DAYS} days to a region you have been to, and come home with its goods, a deeper bond, and
+          together for {OUTING_DAYS} in-game days to a region you have been to, and come home with its goods, a deeper bond, and
           sometimes a moment between you; dual cultivation waits while you are away.
         </p>
         <p>
-          Everyone you meet keeps cultivating on the same clock as you, and the chronicle says when one of them breaks into a
-          new realm. A few are geniuses who fight as if well past where they stand. &ldquo;About&rdquo; on anyone&rsquo;s
+          Everyone you meet keeps cultivating as you do, and the Chronicle says when one of them breaks into a new realm. A few are
+          geniuses who fight well above their realm. &ldquo;About&rdquo; on anyone&rsquo;s
           card shows their realm, root, path, what they carry, how they would fare against you, and what has passed between you.
         </p>
       </PageSection>
 
       <PageSection page="lineage">
         <p>
-          Bow to a master for guidance and, once, a favour that does what it says. From {realmTitle(TAKE_DISCIPLE_REALM)} you
+          Bow to a master for guidance every {GUIDANCE_INTERVAL_DAYS} in-game days and one favour, whose effect is written on it. From {realmTitle(TAKE_DISCIPLE_REALM)} you
           can take up to {MAX_DISCIPLES} disciples of your own: teach them, give them something useful once a day, let one fight at your side, and in time send them to
           join your own sect.
         </p>
         <p>
-          Spar with your master once a day: lose and they show you why, for insight; win and they acknowledge you. Now and then
-          they set you a task: something to fetch, beasts to put down, or a place to go and look at. Each one done earns their
-          favour and makes their guidance ready again at once. Acknowledged {MASTER_ACK_FOR_TRIAL} times with{' '}
-          {MASTER_FAVOUR_FOR_TRIAL} tasks done, you may face their trial: win it and you leave with their blessing, no karma
-          lost, keeping half of what they gave you, and free to bow to a master for the road above.
+          Spar with your master once an in-game day: lose for insight, win and they acknowledge you. Now and then they set you a
+          task: something to fetch, beasts to put down, or a place to visit. Each one done makes their guidance ready again at once. Acknowledged {MASTER_ACK_FOR_TRIAL} times with{' '}
+          {MASTER_FAVOUR_FOR_TRIAL} tasks done, you may face their trial. Win it and you leave with no karma lost, keep half of what
+          they gave you, and can bow to a higher master.
         </p>
       </PageSection>
 
@@ -1393,15 +1486,18 @@ export function WorldGuide() {
           towns&rsquo; markets: a longer road and a city pay better, a dangerous road draws bandits, and a grown child riding along keeps
           most of them off. While you are at war with a sect, through your own sect or your sect&rsquo;s war of the week, its town can be
           stormed: two guards and a commander, with your grown children fighting beside you. A town held pays tribute every day and adds a
-          caravan; once a month its old sect may come for it, and children set to guard it make it hold. Any town can also be bought for
-          good, and no sect comes for it, or rented for a month for its tribute and a caravan. Prestige, from your
+          caravan. Once a month its old sect may try to take it back, and children set to guard it help it hold. Any town can also be
+          bought for good, safe from the sects, or rented for a month for its tribute and a caravan. Prestige, from your
           children&rsquo;s realms, your towns and your caravans, gives the clan&rsquo;s head a bonus.
         </p>
         <p>
           A gift of a pill, a Dao catalyst or a scroll, once a day, brings a child closer, helps them on once they cultivate, and gives a
-          child not yet grown a year of growing. A clan outlives the life that founded it. The next life is born into it, its name and seat standing and founded already, though
-          the children, towns and caravans stay with the old life. The greater the clan grew, the stronger the blood it leaves: a step of
-          luck and of cultivation for each tier it reached, up to {CLAN_LINE_MAX}. Its seat is marked on the map.
+          child not yet grown a year of growing.
+        </p>
+        <p>
+          A clan outlives the life that founded it. Your next life is born into it and keeps its name and seat, but its children, towns
+          and caravans stay with the old life. Each tier the clan reached gives the next life a step of luck and of cultivation, up to{' '}
+          {CLAN_LINE_MAX}. Its seat is marked on the map.
         </p>
       </PageSection>
     </>
@@ -1415,7 +1511,7 @@ export function ProfessionsGuide() {
     <>
       <p className="wiki-lede">
         Professions level by doing them, and each opens on its own page as soon as you could do something useful in it.
-        Gathering feeds crafting, and crafting feeds everything else. Divination has a use for its threads and fragments beyond the fortunes: its readings, cast once a day each, from a hunter&rsquo;s star to a fated meeting, and past level 99 its mansions go further.
+        Gathering feeds crafting, and crafting feeds everything else.
       </p>
       <p>
         Your realm sets how high a profession can climb, to 99 by {realmTitle(6)}. Past that, each immortal realm from{' '}
@@ -1423,26 +1519,34 @@ export function ProfessionsGuide() {
         every profession has work there of its own: the immortal world&rsquo;s herbs, ores and woods
         ({PAST_99_ITEMS.filter((i) => i.category === 'herb' || i.category === 'ore' || i.category === 'wood').map((i) => i.name).join(', ')}),
         glimpses of the Heavenly Secret from the stars, and the pills, feasts, talismans, arrays, puppets and tools made from them. A
-        martial path stays at 99: its levels are strength in a fight.
+        martial path stops at 99.
       </p>
       <p>
-        Every level is worth something in its own work: crafting goes {LEVEL_SPEED_PCT}% faster a level, gathering has{' '}
+        Divination&rsquo;s threads and fragments also pay for its readings, from a hunter&rsquo;s star to a fated meeting, each cast
+        once a day.
+      </p>
+      <p>
+        Every level helps its own work: crafting goes {LEVEL_SPEED_PCT}% faster a level, gathering has{' '}
         {LEVEL_YIELD_PCT}% more chance a level of a double haul, and every craft with grades gains {LEVEL_QUALITY} quality a level.
         A recipe comprehended to {MASTERED_COMPREHENSION} is mastered and made two at a time. Pills come in{' '}
         {PILL_GRADES.map((g) => g.name).join(', ')}, gear in {EQUIP_GRADES.map((g) => g.name).join(', ')}, and talismans,
         arrays, dishes and puppets in {CRAFT_GRADES.map((g) => g.name).join(', ')}, each grade stronger by its share. The last of
         each needs a quality score of {QUALITY_THRESHOLDS[QUALITY_THRESHOLDS.length - 1]}, which only the best tool, a mastered
         recipe and, over a fire, the best flame reach. Talismans take a brush and arrays a compass, both made at their own
-        bench; cooking takes a wok and puppets a carving knife, both forged. A brush, a compass or a knife has no flame beside
-        it, so it counts for a furnace and a flame together, and in place of the fire's heat you choose the pace of the work.
-        Every craft with grades can be held to one, so what you make stacks.
+        bench; cooking takes a wok and puppets a carving knife, both forged. A brush, a compass or a knife needs no flame: it
+        counts for a furnace and a flame together, and you choose the pace of the work in place of the fire&rsquo;s heat. Any craft
+        with grades can be held to one grade, so what you make stacks.
       </p>
       <p>
         <strong>The queue</strong>, at the top of every profession&rsquo;s page and on the Combat page, holds up to {QUEUE_MAX}{' '}
         jobs: a recipe and how many times, a beast and how many kills, or an activity such as meditating, tempering your body or
-        contemplating a Dao, for so many hours or until it stops by itself. Start it and it does them in turn, away or not. A job
-        that is done, or can go no further, gives way to the next, so gather the herbs first and brew them second; with none left
-        you go back to meditating. Starting anything by hand, or losing a fight, pauses it where it is.
+        contemplating a Dao, for so many hours or until it stops by itself. It works through them in turn, even while you are away.
+        When a job is done or can go no further the next begins, so queue the herbs before the brew. With none left you go back to
+        meditating. Starting anything by hand, or losing a fight, pauses the queue.
+      </p>
+      <p>
+        <strong>Plan this batch</strong>, beside a recipe, lists what the batch still needs and where each thing comes from. With
+        worker puppets, one button sends them to gather what is missing.
       </p>
       <Toc pages={SKILL_ORDER.map((id) => ({ key: `skill:${id}`, name: SKILLS[id].name }))} />
       {SKILL_ORDER.map((id) => {
@@ -1495,19 +1599,17 @@ export function LegacyGuide() {
         </p>
         <p>
           <strong>How the world treats you.</strong> The higher your realm, the more the world defers to you, from &ldquo;young friend&rdquo;
-          to &ldquo;ancestor&rdquo; (the Character page says what you are called). A region whose roads ask {REGARDS[0].gap} or more
-          realms less than yours receives you as someone it respects: nothing on its roads dares an ambush, and its market keeps a{' '}
-          {REGARDS[0].discountPct}% courtesy price on its goods, {REGARDS[REGARDS.length - 1].discountPct}% from {REGARDS[REGARDS.length - 1].gap}{' '}
-          realms above. Gear keeps its price.
+          to &ldquo;ancestor&rdquo; (the Character page says what you are called). In a region {REGARDS[0].gap} or more realms below
+          yours nothing ambushes you on the road, and its market takes {REGARDS[0].discountPct}% off its goods, or{' '}
+          {REGARDS[REGARDS.length - 1].discountPct}% from {REGARDS[REGARDS.length - 1].gap} realms below. Gear keeps its full price.
         </p>
         <p>
           <strong>The Imprint Tree.</strong> The perks grow on {TREE_BRANCHES.length} branches round your soul:{' '}
           {TREE_BRANCHES.map((b) => b.name).join(', ')}. Start beside the soul and grow outward: a perk opens once one beside it,
-          nearer the soul, has a rank. Each branch ends in a keystone, the largest node, which wants the whole branch beneath
+          nearer the soul, has a rank. Each branch ends in a keystone, the largest node, which needs the whole branch beneath
           it; where two branches meet, a confluence opens from either. Round nodes are soul perks, at work now and in every
-          life after; square ones are birth perks, which shape your next birth. Pick a node to light the way to it and on from
-          it, pick the soul for everything your perks add up to, and zoom or drag the board as you would the world map. Ranks
-          you held before the tree are kept.
+          life after; square ones are birth perks, which shape your next birth. Pick a node to see the way to it and on from it, or
+          the soul for the total of your perks. Zoom and drag the board like the world map.
         </p>
         <Scroll label="Perks">
           <table>
@@ -1536,8 +1638,10 @@ export function LegacyGuide() {
         <p>
           At {realmTitle(UNIVERSE_REALM)} you can begin a universe of your own, and shape it as you go on climbing, in{' '}
           {EPOCHS.length} epochs of genesis, from {EPOCHS[0].name} to {EPOCHS[EPOCHS.length - 1].name}. Each asks for levels in its
-          own Daos and for Dao Fragments to begin, then takes shape on its own, whatever you are doing, a few days at a time.
-          When it is whole you choose how it formed, from three shapes, each a different bonus.
+          own Daos and for Dao Fragments to begin, then takes shape on its own, whatever you are doing: {EPOCHS[0].hours} real hours
+          for the first, {EPOCHS[EPOCHS.length - 1].hours} for the last. Three works, paid for in spirit stones, spoils and crafted
+          supplies, each shape {PROJECT_WORK_PCT}% of an epoch at once. When it is whole you choose one of three shapes, each a
+          different bonus.
         </p>
         <p>
           As your universe fills, the {MYRIAD_DAOS_TOTAL.toLocaleString()} Daos of a whole world take their places in it: your own Daos at Unity, and
@@ -1546,9 +1650,9 @@ export function LegacyGuide() {
           and cultivation.
         </p>
         <p>
-          The universe outlives you. Its epochs and their bonuses stay through every rebirth and apply from birth in every life
-          after. An epoch already begun goes on taking shape through reincarnation, from the first day of the next life, and can be
-          given its shape at any realm; beginning the one after it waits until that life reaches {realmTitle(UNIVERSE_REALM)} again.
+          The universe outlives you. Its epochs and their bonuses apply from birth in every life after. An epoch already begun goes on
+          taking shape in the next life, and can be given its shape at any realm; to begin another, that life must reach{' '}
+          {realmTitle(UNIVERSE_REALM)} again.
         </p>
       </PageSection>
 
@@ -1584,7 +1688,8 @@ export function LegacyGuide() {
       </PageSection>
 
       <PageSection page="codex">
-        <p>Every item, beast and technique you have come across, filled in as you meet them. Come here to find out whether a thing exists, and where it comes from.</p>
+        <p>Every item, beast and technique you have come across, filled in as you meet them, with where each comes from.</p>
+        <p>Choose an effect, such as healing or tribulation resistance, to see only the items that give it.</p>
       </PageSection>
     </>
   );

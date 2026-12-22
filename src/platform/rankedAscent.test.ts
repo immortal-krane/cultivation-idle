@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { TECHNIQUES } from '../data/combat';
 import { wallClock } from '../engine/clock';
 import { localDateKey } from '../engine/systems/time';
 import { Game } from '../engine/game';
 import { awayStep, forPlayer, newRankedCharacter, replaySegment, segmentBlocker, type RankedSegment } from '../engine/rankedAscent';
 import { deserialize, serialize } from '../engine/save';
 import { mergePreview } from '../engine/systems/gearForge';
-import { CATCHING_UP, PLAY_KEPT, PLAY_OUTDATED, RankedPlay, RETRY_FAILED_MS, SEGMENT_EVERY_MS, SEGMENT_MAX_MS, setOnSeasonBoard, type RankedSend, type UnsentStore } from './rankedAscent';
+import { CATCHING_UP, OFFLINE, PLAY_KEPT, PLAY_LATE, PLAY_OUTDATED, RankedPlay, RETRY_FAILED_MS, SEGMENT_EVERY_MS, SEGMENT_MAX_MS, setOnSeasonBoard, type RankedSend, type UnsentStore } from './rankedAscent';
 
 // Ranked Ascent, step 3: the page plays a season character and the server's replay decides. The
 // "server" here is the same core the Edge Function runs (engine/rankedAscent.ts), with its own clock.
@@ -24,7 +25,7 @@ function fakeServer(seed: number, serverNow: () => number) {
     if (seen) return { status: 200, answer: { ...(seen as object), now: serverNow() } };
     const why = segmentBlocker(seg, store.revision, store.lastAt, serverNow());
     if (why) return { status: 409, answer: { error: why, revision: store.revision, lastAt: store.lastAt, state: forPlayer(store.full), now: serverNow() } };
-    const r = replaySegment(store.full, store.lastAt, seg);
+    const r = replaySegment(store.full, store.lastAt, seg, undefined, undefined, undefined, serverNow());
     store.full = r.json;
     store.revision++;
     store.lastAt = seg.endAt;
@@ -228,6 +229,41 @@ describe('playing a ranked season character', () => {
     server += 5_000;
     await play.flush();
     expect(game.tribulationReport).toBe(storm);
+  });
+
+  it('what was done since is played again at the times it was done, not all at once (2026-12-22)', async () => {
+    let now = START;
+    const s = fakeServer(12, () => now);
+    const healer = Object.values(TECHNIQUES).find((t) => t.healPctMaxHp && !t.damageMult && !t.flagCost && !t.hpCostPct && !t.ammo)!;
+    const full = deserialize(s.store.full);
+    full.player.learnedTechniques.push(healer.id);
+    full.player.loadout = [healer.id, null, null, null];
+    full.player.qi = 1e9;
+    s.store.full = serialize(full);
+    const game = new Game(deserialize(forPlayer(s.store.full)), 'ranked-test');
+    // The server answers, with its clock as it is then, only once it is let.
+    let answer = () => {};
+    const slow: RankedSend = async (body) => {
+      await new Promise<void>((go) => (answer = go));
+      return s.send(body);
+    };
+    play = new RankedPlay(game, 'season-1', { revision: 0, lastAt: START, now }, slow, () => now);
+    now += 5_000;
+    game.meditate();
+    now += 5_000;
+    const going = play.flush();
+    // Three casts, each after its wait, while the segment is on its way.
+    const cd = healer.cooldownSec * 1000;
+    for (let i = 0; i < 3; i++) {
+      now += cd + 100;
+      expect(game.castArt(0, null)).not.toBeNull();
+    }
+    answer();
+    await going;
+    expect(game.state.techniqueMastery[healer.id]).toBe(3);
+    // And the next is ready when it should be.
+    now += cd + 100;
+    expect(game.castArt(0, null)).not.toBeNull();
   });
 
   it('leaves the season board and comes back, as the server answers', async () => {
@@ -445,6 +481,32 @@ describe('playing a ranked season character', () => {
       expect(s.store.revision).toBe(2);
       expect(again.play.status.problem).toBeNull();
       expect(deserialize(s.store.full).action?.type).toBe('meditate');
+    });
+
+    it('past the allowance, play sent late is time away, and the page says so once the backlog is in (2026-12-22)', async () => {
+      let now = START;
+      const s = fakeServer(9, () => now);
+      const { store } = device();
+      const { game, play: p } = open(s, () => now, store);
+      s.store.down = true;
+      // Seven hours offline, looking in every twenty minutes.
+      for (let i = 0; i < 21; i++) {
+        now += 20 * 60_000;
+        game.update(p.clock());
+        game.meditate();
+      }
+      await p.flush();
+      expect(p.status.problem).toBe(OFFLINE);
+      s.store.down = false;
+      now += 60_000;
+      for (let i = 0; i < 40 && s.store.lastAt < now - 5_000; i++) await p.flush();
+      expect(p.status.problem).toBe(PLAY_LATE);
+      expect(p.status.refused).toEqual([]);
+      // Said once: the next check in is an ordinary one.
+      now += SEGMENT_EVERY_MS;
+      game.update(p.clock());
+      await p.flush();
+      expect(p.status.problem).toBeNull();
     });
 
     it('kept play is let go, and said, when the character was played elsewhere since', () => {

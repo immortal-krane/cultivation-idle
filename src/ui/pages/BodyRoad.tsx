@@ -102,6 +102,7 @@ import { TemperFood } from './TemperFood';
 import { BodyFigure } from '../CultivatorFigure';
 import { Bar, ConfirmButton, ItemQty, Modal, ModifierList } from '../components';
 import { describeModifier, duration, fmt, fmtInt } from '../format';
+import { SEASON_HAND_NOTE } from '../seasonHand';
 import { useGame } from '../useGame';
 import './world.css';
 
@@ -488,7 +489,7 @@ function Pace() {
   ];
   return (
     <div className="text-xs faint">
-      Pace: {p.perSession.toFixed(2)} a session ({parts.join(', ')}). The Vessel, the abode's Tempering Pool, pills and gear are the tempering bonuses.
+      Pace: {p.perSession.toFixed(2)} a session ({parts.join(', ')}). Tempering bonuses come from the Vessel, the abode's Tempering Pool, pills and gear.
     </div>
   );
 }
@@ -739,8 +740,8 @@ function StancePanel() {
       <h2 className="h3" id="stances">Stances</h2>
       <div className="faint text-xs detail-2">
         {open
-          ? 'Three weights, as a fighter has. Switch outside a fight. Each changes how you fight, and how you stand through a trial, and grows with use: a kill in it, or an impact guarded in it, teaches it. Mastery stays with you from life to life.'
-          : `They open at Sinew Tempering: three weights, as a fighter has.`}
+          ? 'There are three, by weight. Each changes how you fight, and how you stand through a trial. Switch outside a fight. A stance grows with use: a kill in it, or an impact guarded in it, teaches it. Mastery stays with you from life to life.'
+          : `They open at Sinew Tempering. There are three, by weight: each changes how you fight, and how you stand through a trial.`}
       </div>
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(220px, 100%), 1fr))' }}>
         {STANCES.map((st) => {
@@ -1024,7 +1025,7 @@ function FoundPanel() {
       <strong className="text-sm">A bloodline of your own</strong>
       <div className="faint text-xs">
         From {bodyRealmDef(FOUND_REALM)?.name}, with an awakened bloodline at purity {FOUND_PURITY}, found your own: the {foundedName(s)}, its trait from the stance you have
-        mastered furthest ({STANCE_BY_ID[foundingStance(s)].name}), carrying a fifth of your body. It takes the place of the blood you carry now, awakened, at the purity you
+        mastered furthest ({STANCE_BY_ID[foundingStance(s)].name}), with a fifth of your body&rsquo;s bonuses. It takes the place of the blood you carry now, awakened, at the purity you
         reached.
       </div>
       <div className="text-xs">
@@ -1259,7 +1260,7 @@ function TrialPlay({ onHide }: { onHide: () => void }) {
               {last.restored ? ` River gave back ${fmtInt(last.restored)}.` : ''}
             </>
           ) : (
-            'Press Guard as the bar reaches the marked end: the closer to the impact, the more it turns.'
+            game.state.legacy.seasonal ? SEASON_HAND_NOTE : 'Press Guard as the bar reaches the marked end: the closer to the impact, the more it turns.'
           )}
         </div>
         <div className="faint text-xs">Escape steps away; the trial waits, under way, until you return or let it run.</div>

@@ -173,7 +173,7 @@ costs the same as a day. Steps are half a second calm, a quarter second fighting
   half an hour of fighting) but 0.6 ms each, as they also build the names the character page shows;
   splitting that touches every source. Past that, the cost is a quarter-second step itself. Reaching
   10 s would mean fewer, longer steps while fighting away, or counting a run of kills at once: both
-  change the dice a little, so the results would differ from a player's online play. Owner's call.
+  change the dice a little, so the results would differ from a player's online play. Decided 2026-12-22: not done.
 - No timing test yet: the late save (`dev-save-maxed.txt`) is not in the repo, and timings on this
   machine swing with its load. A guard needs a late save kept for tests first.
 
@@ -203,6 +203,10 @@ costs the same as a day. Steps are half a second calm, a quarter second fighting
    first seconds of a walk and the hitches, then loading, then the slow pages, then catch-up.
 
 ## Questions for the owner
+
+**Answered 2026-12-22** (owner: "go with what you recommend"): 1. The targets stand. 2. A mid-range Android
+phone about three years old. And no longer steps while catching up: about 12 seconds after a day of
+fighting is accepted.
 
 1. Are the targets above right, or should any be stricter or looser?
 2. Which phone should stand for "a mid-range phone"?

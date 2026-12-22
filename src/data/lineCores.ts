@@ -24,7 +24,7 @@ export const LINE_CORE_ITEMS: ItemDef[] = BEAST_SPECIES.filter((b) => b.eggSourc
   category: 'material',
   icon: '🔮',
   sellPrice: Math.max(40, Math.round(b.eggPrice / 4)),
-  description: `A core from the ${b.name}'s own wild line. Fed to one of its kind, it purifies the blood three times as fast as any plain core; to any other beast it is only a meal.`,
+  description: `A core from the ${b.name}’s own wild line. Fed to one of its kind, it purifies the blood three times as fast as any plain core; to any other beast it is only a meal.`,
 }));
 
 /** Who drops each line core: the monster its egg comes from. */

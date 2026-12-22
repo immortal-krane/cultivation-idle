@@ -54,13 +54,13 @@ const ARTS: Record<PathId, Row[]> = {
     at(0, P('Still Pond Meditation', 'mortal', 'stance', 'Settles distracting thoughts and improves concentration.')),
     at(1, P('Spirit Lantern Visualization', 'spiritual', 'pierce', 'Forms an inner light that sharpens spiritual perception.')),
     at(3, P('Seven Bells Soul Guard', 'earth', 'guard', 'Raises successive mental barriers against spiritual attacks.')),
-    at(4, P('Thousand Threads Spirit Sense', 'heaven', 'multi', 'Divides perception into fine strands for tracking multiple targets.', { hits: 4 })),
-    at(5, P('Dream-Walking Butterfly Art', 'heaven', 'control', 'Sends awareness into dreams while leaving the body vulnerable.')),
+    at(4, P('Thousand Threads Spirit Sense', 'heaven', 'multi', 'Splits perception into fine strands, and each finds its own way in.', { hits: 4 })),
+    at(5, P('Dream-Walking Butterfly Art', 'heaven', 'control', 'Sends your awareness into a foe’s dreams and holds them there.')),
     at(6, P('Soul Needle Scripture', 'king', 'pierce', 'Compresses spiritual force into precise piercing attacks.')),
     at(8, P('Mirror Palace Soul Canon', 'emperor', 'suppress', 'Creates false spiritual signatures that confuse hostile perception.')),
-    at(9, P('Ninefold Soul Lotus', 'saint', 'mend', 'Builds layered soul defences that can recover independently.')),
-    at(11, P('Undying Ember Soul Scripture', 'immortal', 'drain', 'Preserves a surviving spark of consciousness after severe soul damage.')),
-    at(15, P('Primordial True-Self Canon', 'primordial', 'burst', 'Anchors personal identity against possession, illusions, and corruption.')),
+    at(9, P('Ninefold Soul Lotus', 'saint', 'mend', 'Nine layers of petals around the soul, each closing over what was hurt.')),
+    at(11, P('Undying Ember Soul Scripture', 'immortal', 'drain', 'Keeps one spark of the soul alight by feeding it on the foe.')),
+    at(15, P('Primordial True-Self Canon', 'primordial', 'burst', 'Knows itself so completely that whatever is false breaks against it.')),
     // The overhaul's named arts for the realms that had none (release 5, 2026-11-12).
     late(12, 'Golden Lamp Soul Sutra', 'pierce', 'Lights a lamp in the sea of consciousness whose beam finds any hidden thought.'),
     late(16, 'Venerable Mind Palace Canon', 'guard', 'Builds a palace of will around the soul, every gate barred from within.'),
@@ -108,7 +108,7 @@ const ARTS: Record<PathId, Row[]> = {
     at(9, P('Sword Without Sound', 'saint', 'control', 'Suppresses the spiritual disturbance preceding a strike.')),
     at(11, P('Horizon-Parting Sword Scripture', 'immortal', 'strike', 'Extends a cut across great distances through spatial insight.')),
     at(13, P('Heaven’s Verdict Sword', 'divine', 'shred', 'Marks an opponent before delivering a concentrated descending strike.')),
-    at(15, P('Origin-Severing Sword Canon', 'primordial', 'suppress', 'Cuts the energy structure sustaining a technique or manifestation.')),
+    at(15, P('Origin-Severing Sword Canon', 'primordial', 'suppress', 'Cuts the root a foe’s strength grows from.')),
     // The overhaul's named arts for the realms that had none (release 5, 2026-11-12).
     late(12, 'Golden Thread Sword Canon', 'pierce', 'Draws sword qi into one golden thread that slips through any guard.'),
     late(16, 'Venerable Falling River Sword', 'multi', 'Lets sword light pour from above like a river off a cliff.', { hits: 4 }),
@@ -154,7 +154,7 @@ const ARTS: Record<PathId, Row[]> = {
     at(6, P('Returning Tide Spear', 'king', 'multi', 'Draws back an attack’s remaining force for a second impact.', { hits: 2 })),
     at(8, P('Army-Breaking Banner Spear', 'emperor', 'shred', 'Splits coordinated defences and disrupts battle lines.')),
     at(9, P('Still Point Saint Spear', 'saint', 'control', 'Holds a precise threat that punishes entry into its range.')),
-    at(11, P('Star-Nailing Spear Canon', 'immortal', 'suppress', 'Pins spiritual manifestations or spatial escape points.')),
+    at(11, P('Star-Nailing Spear Canon', 'immortal', 'suppress', 'Nails a foe’s spirit in place with points of starlight.')),
     at(13, P('Heavenly Pillar Overturning Art', 'divine', 'burst', 'Converts a planted spear into the pivot of a devastating strike.')),
     at(15, P('First Light Pierces Chaos', 'primordial', 'pierce', 'Concentrates immense power into a single advancing point.')),
     // The overhaul's named arts for the realms that had none (release 5, 2026-11-12).
@@ -203,7 +203,7 @@ const ARTS: Record<PathId, Row[]> = {
     at(8, P('Dragon Tendon Capturing Art', 'emperor', 'control', 'Restrains powerful targets through shifting tension.')),
     at(9, P('Thousand Knots Sealing Whip', 'saint', 'suppress', 'Creates qi knots that hinder circulation where they attach.')),
     at(11, P('Horizon-Coiling Immortal Lash', 'immortal', 'pierce', 'Extends through short spatial folds to strike unusual angles.')),
-    at(13, P('Star-Herding Divine Whip', 'divine', 'shred', 'Redirects powerful projectiles and summoned manifestations.')),
+    at(13, P('Star-Herding Divine Whip', 'divine', 'shred', 'Herds falling stars with the lash and drives them through a foe’s guard.')),
     at(15, P('Heaven-Binding Primordial Cord', 'primordial', 'control', 'Anchors enormous spiritual entities to prepared binding points.')),
     // The overhaul's named arts for the realms that had none (release 5, 2026-11-12).
     late(12, 'Golden Serpent Coil', 'control', 'Wraps a foe in coils that tighten with every breath it takes.'),
@@ -226,8 +226,8 @@ const ARTS: Record<PathId, Row[]> = {
     at(6, P('Nine Embers Phoenix Fan', 'king', 'dot', 'Releases successive waves of flame from its ribs.')),
     at(8, P('Winter Palace Folding Art', 'emperor', 'control', 'Compresses cold qi into the fan before opening a freezing field.')),
     at(9, P('Mountain-and-River Saint Fan', 'saint', 'guard', 'Shapes nearby terrain using a landscape inscribed on the fan.')),
-    at(11, P('Thousand Li Within a Fold', 'immortal', 'burst', 'Stores objects and prepared attacks inside a spatial fan.')),
-    at(13, P('Sun-Eclipsing Divine Fan', 'divine', 'suppress', 'Casts a moving shadow field that weakens solar techniques.')),
+    at(11, P('Thousand Li Within a Fold', 'immortal', 'burst', 'Folds a thousand li into the fan, then opens it all at once.')),
+    at(13, P('Sun-Eclipsing Divine Fan', 'divine', 'suppress', 'Casts a moving shadow that saps whoever stands in it.')),
     at(15, P('First Wind of Creation', 'primordial', 'pierce', 'Separates mixed energies with a single controlled sweep.')),
     // The overhaul's named arts for the realms that had none (release 5, 2026-11-12).
     late(12, 'Golden Phoenix Feather Fan', 'dot', 'Each sweep scatters phoenix feathers that burn where they land.'),
@@ -270,10 +270,10 @@ const ARTS: Record<PathId, Row[]> = {
   // The painter (roadmap stage 41): every art paints something that fights beside it for a while.
   // The calligrapher (roadmap stage 41): every art writes a word on the foe, or reads them all out.
   shu: [
-    at(0, P('Single Stroke Character', 'mortal', 'strike', 'One horizontal stroke. It is the character for "one", and it is enough.')),
-    at(1, P('Eight Principles Flurry', 'spiritual', 'multi', 'The eight strokes of the character for "eternal", one after another, very fast.', { hits: 4 })),
-    at(2, P('Binding Seal Script', 'spiritual', 'control', 'An old seal-script character for "hold", and the foe is held.')),
-    at(3, P('Iron Wall Calligraphy', 'earth', 'guard', 'The character for "wall", written large enough to stand behind.')),
+    at(0, P('Single Stroke Character', 'mortal', 'strike', 'One horizontal stroke. It is the character for “one”, and it is enough.')),
+    at(1, P('Eight Principles Flurry', 'spiritual', 'multi', 'The eight strokes of the character for “eternal”, one after another, very fast.', { hits: 4 })),
+    at(2, P('Binding Seal Script', 'spiritual', 'control', 'An old seal-script character for “hold”, and the foe is held.')),
+    at(3, P('Iron Wall Calligraphy', 'earth', 'guard', 'The character for “wall”, written large enough to stand behind.')),
     at(4, P('Running Hand Torrent', 'heaven', 'burst', 'A whole line in running hand without lifting the brush, and the foe at the end of it.')),
     at(6, P('Thousand Character Classic', 'king', 'multi', 'A thousand characters, none repeated, and each one a blow.', { hits: 5 })),
     at(8, P('Cinnabar Decree', 'emperor', 'burst', 'Written in red, as decrees are, and obeyed as quickly.')),
@@ -344,10 +344,10 @@ const ARTS: Record<PathId, Row[]> = {
     at(2, P('Flowing Water Shield', 'spiritual', 'guard', 'Spreads an impact across a moving water barrier.', { element: 'water' })),
     at(2, P('Earthen Rampart Seal', 'spiritual', 'guard', 'Raises walls and stabilizes loose ground.', { element: 'earth' })),
     at(2, P('Golden Needle Rain', 'spiritual', 'multi', 'Forms a volley of fine piercing needles.', { element: 'metal', hits: 5 })),
-    at(3, P('Azure Forest Renewal', 'earth', 'mend', 'Restores living plants and supports gradual healing.', { element: 'wood' })),
+    at(3, P('Azure Forest Renewal', 'earth', 'mend', 'Calls up the breath of a living forest to close your wounds.', { element: 'wood' })),
     at(3, P('Furnace Lotus Bloom', 'earth', 'multi', 'Opens layered petals of flame around a target.', { element: 'fire', hits: 3 })),
-    at(3, P('Deep River Crushing Sphere', 'earth', 'strike', 'Encloses a target in rotating, pressurized water.', { element: 'water' })),
-    at(4, P('Walking Mountain Mantle', 'heaven', 'guard', 'Forms mobile stone armor around the caster.', { element: 'earth' })),
+    at(3, P('Deep River Crushing Sphere', 'earth', 'strike', 'Encloses a target in rotating, crushing water.', { element: 'water' })),
+    at(4, P('Walking Mountain Mantle', 'heaven', 'guard', 'Forms moving stone armour around the caster.', { element: 'earth' })),
     at(5, P('Ten Thousand Blades Edict', 'heaven', 'multi', 'Shapes nearby metal into controlled weapons.', { element: 'metal', hits: 5 })),
     at(6, P('Five Elements Generating Wheel', 'king', 'chain', 'Cycles compatible elements to reinforce successive spells.')),
     at(8, P('Five Elements Overcoming Seal', 'emperor', 'suppress', 'Selects an opposing element to disrupt an enemy spell.')),
@@ -368,17 +368,17 @@ const ARTS: Record<PathId, Row[]> = {
     late(40, 'Eternal Five Elements Return', 'chain', 'Returns the five elements to one, and spends them all at once.'),
   ],
   poison: [
-    at(1, P('Spirit Venom Sensing Method', 'spiritual', 'venom', 'Detects supernatural toxins through changes in qi.')),
+    at(1, P('Spirit Venom Sensing Method', 'spiritual', 'venom', 'Feels for the poison already in a foe’s qi, and wakes it.')),
     at(2, P('Jade Cocoon Nurturing Art', 'spiritual', 'mend', 'Safely raises a bonded Gu within a protective cocoon.')),
-    at(3, P('Hundred Venoms Vessel Scripture', 'earth', 'guard', 'Develops resistance by refining fictional spiritual venoms.')),
+    at(3, P('Hundred Venoms Vessel Scripture', 'earth', 'guard', 'Toughens the body by refining a hundred venoms inside it.')),
     at(3, P('Emerald Miasma Mantle', 'earth', 'venom', 'Surrounds the user with a drifting, qi-corroding mist.')),
     at(4, P('Seven-Colored Dream Moth', 'heaven', 'control', 'Uses Gu wing dust to induce spiritual illusions.')),
-    at(5, P('Iron-Eating Gu Swarm', 'heaven', 'shred', 'Commands insects that consume enchanted metal and armor qi.')),
+    at(5, P('Iron-Eating Gu Swarm', 'heaven', 'shred', 'Commands insects that consume enchanted metal and armour qi.')),
     at(6, P('Heartbound Twin Gu Covenant', 'king', 'drain', 'Links a willing cultivator and Gu so they share senses and vitality.')),
     at(7, P('Hollow Meridian Venom Art', 'king', 'suppress', 'Temporarily disrupts an opponent’s qi circulation.')),
     at(8, P('Thousand Brood Sovereign Scripture', 'emperor', 'venom', 'Coordinates several specialized Gu colonies.')),
-    at(9, P('Calamity Cocoon Rebirth', 'saint', 'mend', 'Enters a vulnerable cocoon to transform and purge accumulated corruption.')),
-    at(11, P('Fate-Gnawing Cicada Art', 'immortal', 'detonate', 'Uses a rare Gu to interfere with tracking marks and fate-based bindings.')),
+    at(9, P('Calamity Cocoon Rebirth', 'saint', 'mend', 'Wraps the body in a cocoon and leaves the wounds behind in it.')),
+    at(11, P('Fate-Gnawing Cicada Art', 'immortal', 'detonate', 'A rare Gu gnaws at a foe’s fate until the venom in them bursts.')),
     at(15, P('Primordial Myriad Gu Ancestor Canon', 'primordial', 'detonate', 'Cultivates a progenitor Gu capable of producing divergent spiritual broods.')),
     // The overhaul's named arts for the realms that had none (release 5, 2026-11-12).
     late(12, 'Golden Silkworm Gu Canon', 'venom', 'Raises golden silkworms whose bite gnaws at qi itself.'),
@@ -404,7 +404,7 @@ const ARTS: Record<PathId, Row[]> = {
     at(9, P('Formation Within Formation', 'saint', 'burst', 'Conceals secondary arrays inside the structure of a visible one.')),
     at(10, P('Mountain-and-River Grand Array', 'saint', 'guard', 'Uses natural terrain as the formation’s supporting framework.')),
     at(11, P('Hundred Allies, One Breath', 'immortal', 'stance', 'Synchronizes willing allies’ qi into coordinated defence and attacks.')),
-    at(13, P('Walking Heavenly Formation', 'divine', 'dot', 'Carries a complex formation around the cultivator as its living center.')),
+    at(13, P('Walking Heavenly Formation', 'divine', 'dot', 'Carries a complex formation around the cultivator as its living centre.')),
     at(15, P('World-as-Array Primordial Canon', 'primordial', 'burst', 'Treats a vast territory’s natural energy flows as formation lines.')),
     // The overhaul's named arts for the realms that had none (release 5, 2026-11-12).
     late(12, 'Golden Lock Array', 'control', 'Locks a foe inside a golden lattice of array lines.'),
@@ -611,6 +611,12 @@ const scrollPrice = (realm: number) => {
   return Math.round(n / mag) * mag;
 };
 
+/** What each path is called in a sentence. */
+const PATH_WORDS: Record<PathId, string> = {
+  jian: 'straight sword', dao: 'saber', qiang: 'spear', gun: 'staff', bian: 'whip', shan: 'fan', gong: 'bow', quan: 'fist',
+  kuilei: 'puppeteer’s', hua: 'painter’s', shu: 'calligrapher’s', soul: 'soul', spell: 'Five Elements', poison: 'poison and Gu', formation: 'formation',
+};
+
 /** A scroll for every catalogue art and method. */
 export function catalogueScrolls(): ItemDef[] {
   const arts: ItemDef[] = catalogueTechniques().map((t) => ({
@@ -619,7 +625,7 @@ export function catalogueScrolls(): ItemDef[] {
     category: 'manual',
     icon: '📘',
     sellPrice: scrollPrice(t.realm ?? 0),
-    description: `Teaches ${an(sentence(t.grade))}-grade technique of the ${t.path === 'quan' ? 'fist' : t.path} path.`,
+    description: `Teaches ${an(sentence(t.grade))}-grade technique of the ${PATH_WORDS[t.path]} path.`,
     teaches: { kind: 'technique', id: t.id },
   }));
   const methods: ItemDef[] = CATALOGUE_MANUALS.map((m) => ({
@@ -628,7 +634,7 @@ export function catalogueScrolls(): ItemDef[] {
     category: 'manual',
     icon: '📗',
     sellPrice: scrollPrice(m.realm),
-    description: `A ${m.grade[0].toUpperCase()}${m.grade.slice(1)}-grade cultivation method.`,
+    description: `${sentence(an(sentence(m.grade)))}-grade cultivation method.`,
     teaches: { kind: 'manual', id: m.id },
   }));
   return [...arts, ...methods];

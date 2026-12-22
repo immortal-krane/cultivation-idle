@@ -31,6 +31,7 @@ import {
   recruitIntervalDays,
   reputationTier,
   SPECIALTIES,
+  TOURNAMENT_REPUTATION_CAP,
   type Duty,
 } from '../../data/ownSect';
 import { ROOT_GRADES } from '../../data/roots';
@@ -689,8 +690,8 @@ function SectTournament() {
           Hold the sect tournament (💠 {fmt(sectTournamentPurse(s))})
         </ConfirmButton>
         <span className="faint text-xs">
-          Once a month, with {SECT_TOURNAMENT_MIN} or more at home. The champion climbs and is loyal for it, everyone who fights learns a little, and a sect known for
-          its tournament is known.{blocked ? ` ${blocked}` : ''}
+          Once a month, with {SECT_TOURNAMENT_MIN} or more at home. The champion climbs and is loyal for it, everyone who fights learns a little, and your sect&rsquo;s
+          reputation rises for each of the first {TOURNAMENT_REPUTATION_CAP} you hold.{blocked ? ` ${blocked}` : ''}
         </span>
       </div>
       {report && (
@@ -1060,7 +1061,7 @@ function LowerRealms() {
       <section className="panel col">
         <h2 className="h3">Outer disciples</h2>
         <span className="muted text-sm">
-          A headcount, not names. They come up the mountain on their own while your gate is open, rise as they serve, stand at your gate, work the lower realms you hold, and march on the next. Your Disciple Hall and grounds keep {outerRoom(s)}.
+          They come up the mountain on their own while your gate is open, rise as they serve, guard your gate, work the lower realms you hold, and march on the next. Your Disciple Hall and grounds have room for {outerRoom(s)}.
         </span>
         <div className="kv detail-2">
           {OUTER_BANDS.map((b, i) => (
@@ -1210,7 +1211,7 @@ function Veins() {
                 ))}
               </div>
               {mine ? (
-                <span className="jade text-sm">Yours. Holding it costs might you cannot spend elsewhere.</span>
+                <span className="jade text-sm">Yours. Holding it ties down part of your might.</span>
               ) : blocked ? (
                 <span className="muted text-sm">{blocked}</span>
               ) : (
@@ -1285,7 +1286,7 @@ function SendSeveral() {
         )}
         {/* the Foundations audit, 8 Dec 2026: forces committed and what is left defending. */}
         {live.length > 0 && c && <DispatchNote uids={live} kind={c.kind as ErrandKind} />}
-        <span className="faint text-xs">Their duties at home pause while they are away, as for one.</span>
+        <span className="faint text-xs">Their duties at home pause while they are away.</span>
         {said && (
           <span className="faint text-xs" role="status">
             {said}

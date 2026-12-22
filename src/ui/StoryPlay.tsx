@@ -4,6 +4,7 @@ import type { StoryFightResult } from '../engine/systems/storyPlay';
 import { fireBand, fireDone, fireScore, fireStep, startFire, FIRE_SECONDS, type FireGame } from '../world3d/handGames';
 import { useSettings } from '../platform/settings';
 import { Bar } from './components';
+import { SEASON_HAND_NOTE } from './seasonHand';
 import { DuelPlaybackChoice } from './DuelReplay';
 import { DUEL_SPEED } from './duelSpeed';
 import { fmt } from './format';
@@ -17,8 +18,11 @@ export function StoryPlayPanel({
   play,
   onFight,
   onCraft,
+  seasonal = false,
 }: {
   play: StoryPlay;
+  /** In a season a craft counts the same however it goes (ui/seasonHand.ts). */
+  seasonal?: boolean;
   onFight: (stance: Stance | null) => void;
   onCraft: (score: number) => void;
 }) {
@@ -37,7 +41,10 @@ export function StoryPlayPanel({
           </button>
         </div>
       ) : (
-        <StoryFire onDone={onCraft} />
+        <>
+          <StoryFire onDone={onCraft} />
+          {seasonal && <span className="faint text-xs">{SEASON_HAND_NOTE}</span>}
+        </>
       )}
     </div>
   );

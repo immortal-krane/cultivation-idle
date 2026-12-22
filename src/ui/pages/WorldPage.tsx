@@ -148,7 +148,7 @@ export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'c
       {!upperOpen && s.player.realm >= UPPER_OPENS - 1 && (
         // Nothing said the world went on until the day it did (El asked where the way up was).
         <span className="faint text-xs">
-          Past the Fallen Battlefield a road climbs to the Upper Lands. It opens to you at {realmTitle(UPPER_OPENS)}, and they get a map of their own here.
+          From Cloudpiercer Peaks a road climbs to the Upper Lands. It opens at {realmTitle(UPPER_OPENS)}, and their map appears here with it.
         </span>
       )}
       {(upperOpen || belowOpen) && (
@@ -179,13 +179,11 @@ export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'c
           <span aria-hidden="true">🛒</span>
           <span className="wm-corner-label" aria-hidden="true">Merchants</span>
         </button>
-        {/* What the caches buried in the walk buy (data/caches.ts): only for a player who walks. */}
-        {walkOn && (
-          <button className="small wm-corner-button" aria-label="Tally Exchange" title="Tally Exchange" onClick={() => setSheet({ kind: 'exchange' })}>
-            <span aria-hidden="true">🀄</span>
-            <span className="wm-corner-label" aria-hidden="true">Tally Exchange</span>
-          </button>
-        )}
+        {/* What the buried caches buy (data/caches.ts), dug up in the walk or from its list. */}
+        <button className="small wm-corner-button" aria-label="Tally Exchange" title="Tally Exchange" onClick={() => setSheet({ kind: 'exchange' })}>
+          <span aria-hidden="true">🀄</span>
+          <span className="wm-corner-label" aria-hidden="true">Tally Exchange</span>
+        </button>
         {/* Walk the region you are standing in. Not on the road: there is nowhere to stand yet. Gone
             altogether for a player who has turned walking off (Settings). */}
         {walkOn && (

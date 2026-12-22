@@ -1007,3 +1007,29 @@
 .town-door.active,
 .town-door:focus-visible { border-color: var(--gold); color: var(--gold); }
 @media (hover: hover) and (pointer: fine) { .town-door:hover { border-color: var(--gold); color: var(--gold); } }
+
+/* Walk by list (ui/OnFootList.tsx): the place and its note, its button, and the way there filling under it. */
+.on-foot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.on-foot-row > span { min-width: 0; }
+.on-foot-row > button { flex: none; }
+.on-foot-bar {
+  display: block;
+  height: 3px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: var(--jade);
+  transform-origin: left center;
+  animation: on-foot-fill linear forwards;
+}
+@keyframes on-foot-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .on-foot-bar { animation: none; }
+}

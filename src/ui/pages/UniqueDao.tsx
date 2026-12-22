@@ -82,7 +82,7 @@ function UniqueCard({ def }: { def: UniqueDaoDef }) {
       ) : (
         <ConfirmButton
           className="primary"
-          question={`Take the ${def.name} as your own Dao? It is yours for the rest of this life, and no other can be taken until you are reborn.`}
+          question={`Take the ${def.name} as your own Dao? You keep it until you are reborn, and can take no other before then.`}
           confirm="Take it"
           onConfirm={() => game.takeUniqueDao(def.id)}
         >

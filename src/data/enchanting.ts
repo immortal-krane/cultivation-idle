@@ -66,7 +66,7 @@ export const GLYPH_GRADES = [
 
 export const glyphId = (kind: GlyphKind, grade: number) => `glyph_${kind.id}_${grade + 1}`;
 export const glyphValue = (kind: GlyphKind, grade: number) => Math.round(kind.value * GLYPH_GRADES[grade].mult * 10) / 10;
-const SLOT_NAMES: Record<GlyphSlot, string> = { weapon: 'your weapon slot', robe: 'your robe slot', treasure: 'your treasure slot', tool: 'a tool: an axe, pickaxe, sickle, leash, divining board, spirit hoe, stylus or fishing rod' };
+const SLOT_NAMES: Record<GlyphSlot, string> = { weapon: 'your weapon slot', robe: 'your robe slot', treasure: 'your treasure slot', tool: 'a tool (axe, pickaxe, sickle, leash, divining board, spirit hoe, stylus or fishing rod)' };
 
 export const GLYPH_ITEMS: ItemDef[] = GLYPH_KINDS.flatMap((k) =>
   GLYPH_GRADES.map((g, i) => ({
@@ -75,7 +75,7 @@ export const GLYPH_ITEMS: ItemDef[] = GLYPH_KINDS.flatMap((k) =>
     category: 'glyph' as const,
     icon: k.icon,
     sellPrice: g.price,
-    description: `Set into a socket of ${SLOT_NAMES[k.slot]} on the Enchanting page: +${glyphValue(k, i)}% ${k.what}. It stays there, whatever you change it for.`,
+    description: `Set into a socket of ${SLOT_NAMES[k.slot]} on the Enchanting page: +${glyphValue(k, i)}% ${k.what}. It stays in the slot when you change gear.`,
     glyph: { slot: k.slot, kind: k.id, grade: i, modifiers: [{ key: k.key, value: glyphValue(k, i) }] },
   })),
 );

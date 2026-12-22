@@ -4,6 +4,7 @@ import { autoBuffOf, keptUp } from '../engine/systems/autoBuffs';
 import { useGo } from './go';
 import { KeepUp } from './KeepUp';
 import { TemperFood } from './pages/TemperFood';
+import { isTurnOf, noticesUp } from './noticeTurn';
 import { useGame } from './useGame';
 
 // The shortcuts already in the game, offered where they would have saved the clicks (the roadmap's
@@ -56,7 +57,8 @@ export function ShortcutHints() {
     // Read from the save each draw; the keys above say when to look again.
   }, [buffKey, resting, gearKey, hint]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!hint) return null;
+  // Kept until the report of an absence is closed (ui/noticeTurn.ts); most pages draw no fortune to wait for.
+  if (!hint || !isTurnOf('shortcut', noticesUp(game), ['away'])) return null;
   const done = () => {
     game.acknowledgeReveals([hint.key]);
     setHint(null);

@@ -20,7 +20,7 @@ import type { MapPoint } from './worldMap';
 /** The realm the road up opens at: Spirit Severing. */
 export const UPPER_OPENS = 5;
 
-/** The one road between the two maps: the Fallen Battlefield below, the Sundered Monastery above. */
+/** The one road between the two maps: the Cloudpiercer Peaks below, the Sundered Monastery above. */
 export const UPPER_GATE = { mortal: 'cloudpiercer', upper: 'sunderedMonastery' } as const;
 
 function region(

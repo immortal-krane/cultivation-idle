@@ -182,8 +182,7 @@ function Choose() {
         </p>
         <p className="muted text-sm detail-2">
           Serve the full term and a term sealed for insight pays it in full. Break the seal early and
-          you keep {Math.round(exit.keep * 100)}% of the insight you had earned, and {heartCost(exit.heartLoss)} for
-          having promised yourself something you did not do.
+          you keep {Math.round(exit.keep * 100)}% of the insight you had earned, and {heartCost(exit.heartLoss)}.
         </p>
       </section>
 
@@ -339,7 +338,7 @@ function Sealed() {
       <PageHeader
         icon={<PageGlyph name="seclusion" size={32} />}
         title={wall ? 'Facing the wall' : 'The door is sealed'}
-        subtitle={wall ? `You sat down with ${wall.karma > 0 ? '+' : ''}${wall.karma} karma. When the door opens it will be nothing.` : term.name}
+        subtitle={wall ? `You sat down with ${wall.karma > 0 ? '+' : ''}${wall.karma} karma. When the door opens it will be 0.` : term.name}
       />
 
       {!wall && <Moment />}
@@ -393,7 +392,7 @@ function Sealed() {
         {!wall && s.seclusion.focus === 'insight' && (
           <span className="faint text-xs">
             The insight comes all at once when the term is served, so your Dao will not move until then. Break the seal early
-            and most of it is lost.
+            and you keep only a share of it.
           </span>
         )}
         {!wall && (

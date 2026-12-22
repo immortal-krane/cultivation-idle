@@ -116,7 +116,7 @@ const list: CultivationManualDef[] = [
     element: 'water',
     cultivationMult: 1.3,
     modifiers: [{ key: 'qiRegenFlat', value: 1 }, { key: 'evasionFlat', value: 10 }],
-    description: 'Qi never stops moving. Techniques recover faster.',
+    description: 'Qi never stops moving: it comes back sooner, and blows slide past.',
   },
   {
     id: 'goldenEdgeClassic',

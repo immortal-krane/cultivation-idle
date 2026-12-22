@@ -152,7 +152,7 @@ function piecesFor(sectId: string, st: SectStyle, b: number): ItemDef[] {
   // Worth what forged gear of its realm is (data/highCrafting.ts), so contribution never turns into
   // a fortune at a market counter.
   const worth = round3(band.realm < 9 ? 5_200 * Math.pow(20_000 / 5_200, (band.realm - 3) / 6) : 20_000 * Math.pow(3.1, band.realm - 9));
-  const made = `Made by the ${st.short} for its ${band.title.replace('’s', 's').toLowerCase()}, and sold to nobody else. ${realmTitle(band.realm)} work.`;
+  const made = `Made by the ${st.short} for its ${band.title.replace('’s', 's').toLowerCase()} at ${realmTitle(band.realm)}, and sold to nobody else.`;
   return [
     {
       id: sectGearId(sectId, b, 'weapon'),

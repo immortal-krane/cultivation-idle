@@ -28,6 +28,7 @@ import { feedDaos } from './dao';
 import { ITEMS } from '../../data/items';
 import { spendFavour } from './favours';
 import { MANUALS } from '../../data/manuals';
+import { SEASON_HAND } from '../../data/rankedStart';
 import { CORE_GRADES, FOUNDATION_GRADES, gradeForScore, REALMS, SOUL_STRENGTHS, stageRequirement, realmTitle } from '../../data/realms';
 import { GENERATES, HAIRLINE_INJURY_MULT, HAIRLINE_JADE_ID, HARMONY_KEEP, HARMONY_PER_ELEMENT, MULTI_PER_ELEMENT, OVERCOMES, rootBinding, rootPace, VARIANT_BASE } from '../../data/roots';
 import type { BaseElement, Element } from '../../data/types';
@@ -1006,7 +1007,7 @@ function settleStorm(g: GameContext, strike: StormStrike | null): StormStrike | 
 
 /** The next bolt of a storm faced in person (Roadmap stage 2): a graze if you stepped out from under it. */
 export function stormBolt(g: GameContext, graze: boolean, at: { x: number; z: number } | null = null): StormStrike | null {
-  const strike = strikeStorm(g, graze, at);
+  const strike = strikeStorm(g, graze, at, g.state.legacy.seasonal ? SEASON_HAND : undefined);
   if (strike?.report) strike.report.inPersonBolts = strike.report.bolts.length;
   return settleStorm(g, strike);
 }

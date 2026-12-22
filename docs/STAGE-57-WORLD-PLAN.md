@@ -1,5 +1,7 @@
 # Stage 57: A world that changes (plan)
 
+**Status, checked 2026-12-22:** built and live, but for the ancient seal, which waits for the story.
+
 Written 2026-11-30 from the sixteen items on the roadmap page's stage 57. Our own names, words and
 numbers. The aim: a world with moods and dangers of its own over a long game, where looking at the
 calendar and the sky is worth it, without a new chore to keep up with.

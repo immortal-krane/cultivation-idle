@@ -3,8 +3,10 @@ import { SKILL_ACTIONS } from '../data/skills';
 import { newSimGame } from './balance/sim';
 import { addItem, itemCount } from './systems/inventory';
 import { gradedItemId, ITEMS } from '../data/items';
+import { QUALITY_SKILLS } from '../data/crafting';
+import { xpForLevel } from './xp';
 import { HAND_QUALITY_MAX } from './systems/handcraft';
-import { callPillStorm, isOmen, MASTERPIECE_TIER, masterpieceChance, masterpieceNeeds, pillStormGift, PUSH_QUALITY, pushBlocker, standPillStorm } from './systems/fineCraft';
+import { callPillStorm, isOmen, MASTERPIECE_CHANCE, MASTERPIECE_CHANCE_PUSHED, MASTERPIECE_LEVEL, MASTERPIECE_TIER, masterpieceChance, masterpieceNeeds, pillStormGift, PUSH_QUALITY, pushBlocker, standPillStorm } from './systems/fineCraft';
 import { deserialize, serialize } from './save';
 import { gatherToolBonus } from './systems/enchanting';
 import { growthRate } from './systems/farming';
@@ -151,5 +153,17 @@ describe('a fine craft', () => {
     expect(masterpieceNeeds(game.state, 'enchanting')).toEqual(['This craft has no grades']);
     expect(gradedItemId(firstPill.outputs[0].itemId, MASTERPIECE_TIER)).toMatch(/_masterpiece$/);
     expect(ITEMS[gradedItemId(firstPill.outputs[0].itemId, MASTERPIECE_TIER)]).toBeTruthy();
+  });
+
+  it('a pushed batch that holds is likelier to give a masterpiece, and only for a master', () => {
+    const game = newSimGame(1);
+    expect(masterpieceChance(game, 'talismans', true), 'not a master yet').toBe(0);
+    const s = game.state;
+    s.player.realm = 12;
+    s.skills.talismans.xp = xpForLevel(MASTERPIECE_LEVEL);
+    const finest = Object.values(ITEMS).filter((i) => i.tool?.kind === QUALITY_SKILLS.talismans).sort((a, b) => b.tool!.quality - a.tool!.quality)[0];
+    s.crafting[finest.tool!.kind] = finest.id;
+    expect(masterpieceNeeds(s, 'talismans')).toEqual([]);
+    expect(masterpieceChance(game, 'talismans', true) / masterpieceChance(game, 'talismans')).toBeCloseTo(MASTERPIECE_CHANCE_PUSHED / MASTERPIECE_CHANCE);
   });
 });

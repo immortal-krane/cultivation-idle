@@ -135,6 +135,8 @@ export const AMMO: Partial<Record<PathId, AmmoDef>> = {
 export const AMMO_TIERS: (AmmoTier & { path: PathId })[] = Object.entries(AMMO).flatMap(([path, def]) => def!.tiers.map((t) => ({ ...t, path: path as PathId })));
 export const AMMO_BY_ID: Record<string, AmmoTier & { path: PathId }> = Object.fromEntries(AMMO_TIERS.map((a) => [a.id, a]));
 
+const SPENT_BY: Partial<Record<PathId, string>> = { gong: 'archer', kuilei: 'puppeteer', hua: 'painter', shu: 'calligrapher' };
+
 export function ammoItems(): ItemDef[] {
   return AMMO_TIERS.map((a) => {
     const def = AMMO[a.path]!;
@@ -144,7 +146,7 @@ export function ammoItems(): ItemDef[] {
       category: 'material' as const,
       icon: a.icon,
       sellPrice: a.sellPrice,
-      description: `${def.many[0].toUpperCase()}${def.many.slice(1)} made for ${realmTitle(a.realm)}, spent by the arts of the path that uses them. Made near your own realm, they strike harder.`,
+      description: `${def.many[0].toUpperCase()}${def.many.slice(1)} made for ${realmTitle(a.realm)}, spent by the ${SPENT_BY[a.path]}’s arts. The nearer they are to your own realm, the harder those arts strike.`,
     };
   });
 }

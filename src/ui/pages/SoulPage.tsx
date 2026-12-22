@@ -17,6 +17,7 @@ import {
   AWAKENED_RANK,
   CLARITY_FOR_TRIAL,
   CLARITY_MAX,
+  IMPRINTS_PER_SOUL_RANK,
   SOUL_ANCHORS,
   INCENSE_ID,
   SOUL_FOCUS,
@@ -166,7 +167,7 @@ function SoulPanel() {
       <SittingChoice />
       {soul.rank > 0 && <SoulIncense />}
       <SoulReserve />
-      <span className="faint text-xs detail-2">Each stage widens your spiritual sense, below; each realm from Awakened Soul is carried into your next life as Dao Imprints.</span>
+      <span className="faint text-xs detail-2">Each stage widens your spiritual sense, below; each realm from Awakened Soul on adds {IMPRINTS_PER_SOUL_RANK} Dao Imprints to what this life pays when it ends.</span>
       {strikeBonus > 0 && (
         <span className="text-sm">
           Soul blows strike <span className="violet">+{strikeBonus}%</span> harder, by your soul&rsquo;s realm.
@@ -687,7 +688,7 @@ function MendPanel() {
     <section className="panel col" style={{ gap: 6 }}>
       <h2 className="h3">Mending the soul</h2>
       {!cost ? (
-        <span className="muted text-sm">A Divine Nascent Soul has nothing to mend. It can reach the Eternal Soul.</span>
+        <span className="muted text-sm">A Divine Nascent Soul has nothing to mend. It can reach {soulRankName(talent.ceiling)}, the highest realm of the soul.</span>
       ) : (
         <>
           <span className="muted text-sm">

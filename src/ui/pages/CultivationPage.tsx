@@ -86,6 +86,7 @@ import { nextRealmFor } from '../../engine/systems/secretRealm';
 import { introSeen, isUnlocked } from '../../engine/systems/tutorial';
 import { breakSetbackCapHours, BREAKTHROUGH_PER_TRY, BREAKTHROUGH_TRY_CAP, failedTries, inPersonBlocker, tearDownBlocker, type BreakthroughPreview } from '../../engine/systems/cultivation';
 import { mirrorAnswerable, summonDemons, trialDifficulty, trialResolve } from '../../engine/systems/heartDemon';
+import { SEASON_BOLT_NOTE } from '../seasonHand';
 import { GRAZE, setbackCapHours } from '../../engine/systems/tribulation';
 import { soulKeepsPct } from '../../data/soul';
 import { useOutdoor } from '../../platform/edition';
@@ -1246,6 +1247,7 @@ function StormChoices({ inPerson, ready, active, onStorm }: { inPerson: boolean;
             grazes you, {Math.round(GRAZE * 100)}% weaker. Your Dao companion will take one bolt that would break you. Walk away and the rest strikes in full.
             {/* the Foundations audit, 8 Dec 2026: where the storm ends you. */}
             {' '}{ON_FOOT.storm.back}
+            {s.legacy.seasonal && ` ${SEASON_BOLT_NOTE}`}
           </div>
         </div>
       )}
@@ -1264,7 +1266,7 @@ function StormChoices({ inPerson, ready, active, onStorm }: { inPerson: boolean;
           </ReadyButton>
           <div className="faint text-xs">
             The storm comes down on a disc of ground here: step out from under each bolt's mark with a click, a tap or the arrow keys, and the bolt
-            is a graze.
+            is a graze.{s.legacy.seasonal && ` ${SEASON_BOLT_NOTE}`}
           </div>
         </div>
       )}
@@ -1832,6 +1834,7 @@ function PillsPanel() {
                 {ITEMS[id].icon} {itemName(id)} <span className="faint">×{s.bank[id]}</span>
               </span>
               <span className="muted text-xs">{fx.lines.join(' · ')}</span>
+              {fx.replaces && <span className="muted text-xs">{fx.replaces}.</span>}
               <span className="faint text-xs">
                 <ToxicityTag value={fx.toxicity} />
                 {fx.efficacy < 0.995 && <span className="warning-text"> · works at {Math.round(fx.efficacy * 100)}% now (toxicity or resistance)</span>}

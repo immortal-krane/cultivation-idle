@@ -43,7 +43,7 @@ export function pathManualItems(): ItemDef[] {
     category: 'manual',
     icon: s.kind === 'manual' ? '📗' : '📙',
     sellPrice: price(s.realm),
-    description: `${s.kind === 'manual' ? 'A cultivation method' : SOUL.some((x) => x.id === s.id) ? 'A soul method' : 'A body method'} of ${REALMS[s.realm]?.name ?? 'an old'} realm. Read it to learn it.`,
+    description: `${s.kind === 'manual' ? 'A cultivation method' : SOUL.some((x) => x.id === s.id) ? 'A soul method' : 'A body method'} for ${REALMS[s.realm]?.name ?? 'an old realm'}. Read it to learn it.`,
     teaches: { kind: s.kind, id: s.id },
   }));
 }

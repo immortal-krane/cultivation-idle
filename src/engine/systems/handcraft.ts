@@ -1,6 +1,7 @@
 import { an } from '../numText';
 import { FLAW_CAUGHT } from '../../data/soul';
 import { focusHeld } from './soul';
+import { SEASON_HAND } from '../../data/rankedStart';
 import { SKILL_ACTIONS } from '../../data/skills';
 import type { SkillActionDef, SkillId } from '../../data/types';
 import type { GameContext, GameState } from '../state';
@@ -73,6 +74,8 @@ export function tendByHand(g: GameContext, skill: SkillId, score: number): { qua
 
 /** What a hand of `score` adds to a batch of `def`: quality where it has grades, else a chance of two. */
 function handResult(g: GameContext, def: SkillActionDef, score: number): { quality: number; double: number } {
+  // In a season every hand is a good one, whatever the page says of it (data/rankedStart.ts).
+  if (g.state.legacy.seasonal) score = SEASON_HAND;
   // Sense the Flaw (a Craft Soul Manual, the Soul Road): a quarter of every slip is caught.
   if (focusHeld(g.state, 'craft')) score = score + (1 - score) * FLAW_CAUGHT;
   // Better quality where what it makes has grades; otherwise (paper, ink, flags) a chance of two.

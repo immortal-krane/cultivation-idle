@@ -23,7 +23,7 @@ const HELD: Partial<Record<HandSkill, true>> = { alchemy: true, talismans: true,
 
 const pct = (v: number) => `${Math.round(v * 1000) / 10}%`;
 
-export function HandWork({ play, onDone, onCancel }: { play: RefObject<HandPlay | null>; onDone: (score: number) => void; onCancel: () => void }) {
+export function HandWork({ play, note, onDone, onCancel }: { play: RefObject<HandPlay | null>; note?: string; onDone: (score: number) => void; onCancel: () => void }) {
   const [, redraw] = useState(0);
   const done = useRef(onDone);
   useEffect(() => {
@@ -299,6 +299,7 @@ export function HandWork({ play, onDone, onCancel }: { play: RefObject<HandPlay 
     <aside className="walk-hud hand-work" aria-label={title}>
       <strong>{title}</strong>
       {body}
+      {note && <span className="text-xs">{note}</span>}
       <button type="button" className="small" onClick={onCancel}>
         Step back <kbd>Esc</kbd>
       </button>

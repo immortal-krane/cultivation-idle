@@ -50,7 +50,7 @@ export function AchievementsPage() {
 
   return (
     <div>
-      <PageHeader icon={<PageGlyph name="achievements" size={32} />} title="Achievements" subtitle="Deeds the heavens remember. Each grants Dao Imprints once, and they persist through every rebirth." />
+      <PageHeader icon={<PageGlyph name="achievements" size={32} />} title="Achievements" subtitle="Deeds the heavens remember. Each grants Dao Imprints once, and stays yours through every rebirth." />
 
       <section className="panel col mb-4">
         <div className="spread wrap">

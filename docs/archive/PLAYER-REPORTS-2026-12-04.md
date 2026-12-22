@@ -51,22 +51,22 @@ Discord asks and ideas, plus the eight small items left from the 11-28 review. B
 Each is a stage of its own. Recommended order: 1 and 2 belong to roadmap stage 65 (ice, karma and death);
 3 to 5 to stage 66 (loose ends) or later. None started.
 
-1. **Built 2026-12-04, see [KARMIC-PATH-PLAN.md](KARMIC-PATH-PLAN.md).** **A demonic path, and a karmic one** (flawzz, Adorian). Recommend one road with two directions,
+1. **Built 2026-12-04, see [KARMIC-PATH-PLAN.md](../KARMIC-PATH-PLAN.md).** **A demonic path, and a karmic one** (flawzz, Adorian). Recommend one road with two directions,
    built on karma that already exists: *rings of karma* forged in the soul (gold from kind deeds, red from
    cruel), levels kept across lives, each ring a buff for its path and a ward against heaven's
    disfavour. The demonic side adds blood refining: sacrificing what you slay for fast cultivation with
    turbulence (injury, Dao Heart, a hungrier heart demon). Needs the owner's names and fantasy for the
    rings first.
-2. **Built 2026-12-04, see [LIFESPAN-CURRENCY-PLAN.md](LIFESPAN-CURRENCY-PLAN.md).** **Lifespan as a currency** (Adorian, Ava): heaven-defying recipes that take years of life as an
+2. **Built 2026-12-04, see [LIFESPAN-CURRENCY-PLAN.md](../LIFESPAN-CURRENCY-PLAN.md).** **Lifespan as a currency** (Adorian, Ava): heaven-defying recipes that take years of life as an
    ingredient (stronger than normal, demonic ones with an after-cost), and *Secrets of the Heavens* at
    Divination: fate threads and years for a Dao secret, a future insight or a breakthrough/tribulation
    boon, or to force the weather. Small and self-contained; could go first.
-3. **Built 2026-12-04, see [MASK-IDENTITY-PLAN.md](MASK-IDENTITY-PLAN.md).** **The mask as its own identity** (JOLicorice). Separate affinities for the masked self; no abode,
+3. **Built 2026-12-04, see [MASK-IDENTITY-PLAN.md](../MASK-IDENTITY-PLAN.md).** **The mask as its own identity** (JOLicorice). Separate affinities for the masked self; no abode,
    sect, partner, travelling companions or Martial Stage while masked; seen through, both sides fall
    to the lower value. Big: every relation call must ask which face is speaking. Recommend after 1.
-4. **Built 2026-12-04, see [CITY-EXPANSION-PLAN.md](CITY-EXPANSION-PLAN.md).** **City expansion** (Adorian): town → city → kingdom → empire → world, each tier gated by realm and
+4. **Built 2026-12-04, see [CITY-EXPANSION-PLAN.md](../CITY-EXPANSION-PLAN.md).** **City expansion** (Adorian): town → city → kingdom → empire → world, each tier gated by realm and
    Daos. Fits the throne and the town of your own (stage 57 Release 4).
-5. **Built 2026-12-04, see [TRAPS-AND-WEATHER-PLAN.md](TRAPS-AND-WEATHER-PLAN.md).** **Secret realm traps and harsher weather** (Adorian): traps answered by evasion or sense, floors
+5. **Built 2026-12-04, see [TRAPS-AND-WEATHER-PLAN.md](../TRAPS-AND-WEATHER-PLAN.md).** **Secret realm traps and harsher weather** (Adorian): traps answered by evasion or sense, floors
    that read as dungeons; violent weather in the lower world and under the heavenly calamity, some of
    it a debuff. Teleport talismans and arrays opened by the Dao of Space go with 4's map.
 
@@ -85,7 +85,7 @@ cut". The two ceilings stay; the doubling scale answers the stat being useless.
 | Missing image on the Void Refining breakthrough | Zero-Cold | Not reproduced: every picture the breakthrough, its story scene (`a2_void`) and the storm ask for is in the art folder and served live (200, image/webp). Needs the player's screenshot of where the gap was. |
 | Tribulation resistance as `damage × 100/(100+x)` | allhailgingging, hentaiko | Formula kept; the storm panel now shows what lasting resistance spares you in wards (see the suggestions below). The doubling scale built in the first batch answers "the stat gives nothing" (60% held counts 35%, 120% 40%, 240% 45%, toward 55%; wards close the rest). The players' formula gives 30% held only 23%, a cut for everyone low on it, and has no ceiling. Owner's call if it should replace the scale. |
 | Crit reaches 100% around Void Refining / Body Integration; natal weapon gives too much | allhailgingging | Changed (see the suggestions below): crit past 60% counts half, and the natal treasure's crit no longer grows with tempering. Crit past 100% still becomes crit damage. |
-| Challenge runs (no luck, no equipment, no technique scrolls) with lasting rewards | Dreamare | Planned, not built: [CHALLENGE-RUNS-PLAN.md](CHALLENGE-RUNS-PLAN.md). One vow a life, taken at the wheel: Born Under No Star (luck 0 to Nascent Soul; birth luck to 110), Empty Hands (no gear, beat the Fallen Divine General; tempering +10%), Self-Taught (no technique scrolls, a path to 50; a fifth belt slot). Goals to be set by a pacing run. |
+| Challenge runs (no luck, no equipment, no technique scrolls) with lasting rewards | Dreamare | Planned, not built: [CHALLENGE-RUNS-PLAN.md](../CHALLENGE-RUNS-PLAN.md). One vow a life, taken at the wheel: Born Under No Star (luck 0 to Nascent Soul; birth luck to 110), Empty Hands (no gear, beat the Fallen Divine General; tempering +10%), Self-Taught (no technique scrolls, a path to 50; a fifth belt slot). Goals to be set by a pacing run. |
 
 ## Suggestions for the owner: tribulation resistance and crit (2026-12-04)
 

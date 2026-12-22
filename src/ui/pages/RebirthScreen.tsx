@@ -82,8 +82,8 @@ export function RebirthScreen() {
         <section className="panel col">
           <h2>Before you go</h2>
           <span className="muted text-sm">
-            Engrave perks now. Those that carry something with you, your abode, your skills, your manuals and arts, only
-            work if they are engraved before you enter the wheel.
+            Engrave perks now. A perk that carries something with you (your abode, skills, manuals or arts) only works if you
+            engrave it before you enter the wheel.
           </span>
           <PerkShop />
         </section>

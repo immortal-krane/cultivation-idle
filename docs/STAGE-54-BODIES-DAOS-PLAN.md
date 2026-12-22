@@ -1,9 +1,11 @@
-# Stage 54: Bodies and Daos with depth (plan, waiting for the owner)
+# Stage 54: Bodies and Daos with depth (plan)
+
+**Status, checked 2026-12-22:** built and live, all four releases. The text below is the plan as it was written.
 
 Written 2026-11-23 from `ASCENSION-SANDBOX-PLAN.txt` ideas 3.1 to 3.4, 4.11, 4.12 and 4.14 (that
 file's ideas were folded into the roadmap page and the file removed on 2026-11-28), and
 the poll (the most-wanted stage, 24 votes). Mechanics only: our own names, words and numbers.
-Nothing is built yet.
+Nothing was built when this was written.
 
 The aim, from the roadmap: a roll at birth that is interesting, not only good or bad, and Daos
 you come to understand piece by piece.

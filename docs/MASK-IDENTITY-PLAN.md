@@ -1,5 +1,7 @@
 # The mask as its own identity
 
+**Status, checked 2026-12-22:** built and live.
+
 Asked by JOLicorice (2026-12-03): "currently the mask feature just changes the fame profile. but what
 if it had its own identity?" Owner chose it 2026-12-04. Built the same day (worktree
 suggestions-and-fixes-306646, uncommitted, save 158).

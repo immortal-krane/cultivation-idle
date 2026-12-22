@@ -7,6 +7,8 @@ import { useSyncExternalStore } from 'react';
 
 export interface RingView {
   filter: string;
+  /** One effect the items shown must have (ui/itemEffects.ts), or '' for any. */
+  effect: string;
   search: string;
   selected: string | null;
   grade: string | null;
@@ -14,7 +16,7 @@ export interface RingView {
   sheet: boolean;
 }
 
-const FRESH: RingView = { filter: 'all', search: '', selected: null, grade: null, sheet: false };
+const FRESH: RingView = { filter: 'all', effect: '', search: '', selected: null, grade: null, sheet: false };
 
 let view: RingView = FRESH;
 const listeners = new Set<() => void>();

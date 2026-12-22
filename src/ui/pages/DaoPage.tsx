@@ -344,7 +344,7 @@ function DaoBreakthrough({ id }: { id: DaoId }) {
           setCatalysts([]);
         }}
       >
-        {preview.guaranteed ? 'Break through (assured)' : 'Attempt comprehension'}
+        {preview.guaranteed ? 'Break through (assured)' : 'Attempt breakthrough'}
       </button>
       <div className="faint text-xs detail-2">Failure loses a quarter of this level’s insight and brings 10 minutes of Dao Confusion.</div>
     </div>
@@ -491,7 +491,7 @@ function DaoCategoryPanel({ category }: { category: DaoCategory }) {
     <section className="col stack-3" role="tabpanel" aria-label={`${c.name} Daos`} style={{ marginTop: 12 }}>
       <div className="faint text-sm">
         {c.description}{' '}
-        {c.opensAt > 0 && `They open at ${realmTitle(c.opensAt)}, and each level after the first opens a realm at a time. `}
+        {c.opensAt > 0 && `They open at ${realmTitle(c.opensAt)}, and their higher levels need higher realms. `}
         {c.id === 'conceptual' && 'Slower to comprehend than the Elemental and Specialized: the first level about three hours of contemplation.'}
         {c.id === 'cosmological' && 'The slowest of all: the first level about half a day of contemplation, each after it half as long again.'}
       </div>

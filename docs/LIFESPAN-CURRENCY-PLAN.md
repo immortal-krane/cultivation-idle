@@ -1,5 +1,7 @@
 # Lifespan as a currency
 
+**Status, checked 2026-12-22:** built and live.
+
 Asked by Adorian and Ava (2026-12-03): "it adds more use to your lifespan (we have too much)". Written
 and built 2026-12-04 (worktree suggestions-and-fixes-306646, uncommitted, save 158).
 

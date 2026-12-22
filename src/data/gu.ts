@@ -71,7 +71,7 @@ export const GU_LIST: GuDef[] = [
     refineCost: 5_000,
     refineInputs: [{ itemId: 'iron_ore', qty: 40 }, { itemId: 'black_iron', qty: 4 }],
     tamingLevel: 14,
-    description: 'It eats iron and lays it back down along your bones. Cheaper than a physique, and it can die.',
+    description: 'It eats iron and lays it back down along your bones. Cheaper than a physique, and it has to be fed.',
   },
   {
     id: 'huntingGu',

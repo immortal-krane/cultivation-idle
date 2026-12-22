@@ -1,5 +1,7 @@
 # Challenge lives: a discipline taken at the wheel
 
+**Status, checked 2026-12-22:** built and live. Its last open questions were answered 2026-12-22 (at the end).
+
 Asked by Dreamare (2026-12-04): "To encourage reincarnating more often, having challenge runs with
 special rewards under a given set of conditions could be interesting", with three examples: no luck,
 no equipment, no technique scrolls. Owner asked for a plan 2026-12-04. Checked against the code
@@ -156,3 +158,5 @@ discipline at the wheel shows it on the Legacy page.
 4. ~~Self-Taught~~ **Answered 2026-12-05:** keep the rule, smaller reward (innate arts master 15% faster).
 5. **Second tiers later** (the same discipline to a higher goal, a larger reward), or each once and done.
 6. **More later from players**, for example no pills, no companions, or one element only.
+
+**Answered 2026-12-22** (owner: "go with what you recommend"): 5. Each discipline once and done; no second tiers. 6. No new ones for now. If players ask again, "no pills" comes first.

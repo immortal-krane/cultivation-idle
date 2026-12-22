@@ -227,7 +227,7 @@ function Expansion() {
   const game = useGame();
   const s = game.state;
   const done = s.abode.expansions ?? 0;
-  if (done >= MAX_EXPANSIONS) return <span className="jade text-sm">The grounds are as wide as they go: every room can stand {MAX_EXPANSIONS} levels past where you live.</span>;
+  if (done >= MAX_EXPANSIONS) return <span className="jade text-sm">The grounds are as wide as they go: every room can go {MAX_EXPANSIONS} levels past what this place allows, up to its own limit.</span>;
   const cost = expansionCost(done);
   const blocked = expansionBlocker(s);
   return (
@@ -298,7 +298,7 @@ function RaidPanel() {
       {guard && <span className="faint text-xs">{guard.name} adds {pct(guardHold(s), 0)}. The Guardian Array adds the rest.</span>}
       <RaidAnswerer />
       <span className="faint text-xs detail-2">
-        Raiders who get through stay an hour, and leave with a little of your stones and materials: never a room. Raids come every few hours, warned twenty minutes ahead.
+        Raiders who get through stay an hour, and leave with a little of your stones and materials. Rooms are never damaged. Raids come every few hours, warned twenty minutes ahead.
       </span>
     </section>
   );

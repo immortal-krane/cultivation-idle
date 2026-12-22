@@ -108,7 +108,7 @@ describe('what a region yields', () => {
 });
 
 describe('the road up', () => {
-  it('opens from the Fallen Battlefield at Spirit Severing, and runs back down', () => {
+  it('opens from the Cloudpiercer Peaks at Spirit Severing, and runs back down', () => {
     expect(travelBlocker(game(UPPER_OPENS - 1, UPPER_GATE.mortal).state, UPPER_GATE.upper)).toMatch(/would kill you/);
     const g = game(UPPER_OPENS, UPPER_GATE.mortal);
     expect(travelBlocker(g.state, UPPER_GATE.upper)).toBeNull();

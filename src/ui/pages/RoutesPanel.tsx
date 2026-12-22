@@ -57,7 +57,7 @@ export function RoutesPanel() {
       <h2 className="h3" id="routes-title">Routes</h2>
       <span className="muted text-sm">
         One route for each road, found once through three clues and kept for every life. Taken up, it holds its road&rsquo;s next breakthrough until its
-        three trials are done or you set it aside. One route a road a life.
+        three trials are done or you set it aside. Each can be finished once a life.
       </span>
       {ROUTES.map((def) => (
         <RouteCard key={def.id} def={def} />
@@ -128,11 +128,11 @@ function RouteTerms({ def }: { def: RouteDef }) {
         <span>Every later life</span>
         <span>{def.rebirth}</span>
         <span>Eased by</span>
-        <span>{easesName(def)}, never needed</span>
+        <span>{easesName(def)} (optional)</span>
       </div>
       {/* Three things are called a route; say which this is where it is chosen (the Foundations audit, 8 Dec 2026). */}
       <span className="muted text-xs">
-        A cultivation route: a way through the {ROAD_NAME[def.road]}&rsquo;s trials. Not the qi circulation route, and not a road on the World map.
+        A way through the {ROAD_NAME[def.road]}&rsquo;s trials, separate from your qi circulation route and the roads on the World map.
       </span>
       <span className="faint text-xs">While it is under way the road&rsquo;s next breakthrough waits. You can set it aside at any time, keeping every trial passed.</span>
       {blocked ? (
@@ -174,7 +174,7 @@ function RouteTrials({ def }: { def: RouteDef }) {
             <>
               <span className="muted">
                 Qi purity {Math.round(s.circulation.purity)} of a cap of {Math.round(purityCap(game))} ({turnsCast(s)} {turnsCast(s) === 1 ? 'turn' : 'turns'} cast). The cap rises as each turn is
-                cast; purity fills toward it through circulation, as it always has.
+                cast; purity fills toward it through circulation.
               </span>
               <span>
                 A recasting spends {fmt(recastCost(s))} qi of the {fmt(Math.floor(s.player.cultivation))} cultivated in this stage, and holds {pct(recastChance(s))} of the time.

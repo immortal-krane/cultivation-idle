@@ -497,6 +497,8 @@ export function rebirthState(old: GameState): GameState | null {
     tutorial: old.tutorial,
     // Your place in a hall of other players belongs to the account, not to this life.
     hallLevel: old.hallLevel,
+    // How much late play a season still takes is a matter of the clock, not of this life.
+    ...(old.seasonLate && { seasonLate: old.seasonLate }),
     // So is what the server has already paid this cultivator: a reward handed back after rebirth is not paid twice.
     // Your place on the Heavenly Ranking stays yours too, until you leave it.
     online: { ...fresh.online, ranked: old.online.ranked, receipts: old.online.receipts, ...(old.online.weekRealm ? { weekRealm: { ...old.online.weekRealm } } : {}) },

@@ -3,6 +3,7 @@ import { ITEMS } from '../data/items';
 import { potency } from '../data/resistance';
 import type { GameContext } from '../engine/state';
 import { pillEfficacy } from '../engine/stats';
+import { pillReplaces } from '../engine/systems/inventory';
 import { describeModifier, duration, fmt } from './format';
 
 /**
@@ -10,7 +11,7 @@ import { describeModifier, duration, fmt } from './format';
  * the body's resistance to a pill taken often both weaken it (systems/inventory.ts, consumePill).
  * Shown on the page rather than in a hover, which a phone never has.
  */
-export function pillEffects(g: GameContext, itemId: string): { lines: string[]; efficacy: number; toxicity: number } {
+export function pillEffects(g: GameContext, itemId: string): { lines: string[]; efficacy: number; toxicity: number; replaces?: string } {
   const s = g.state;
   const pill = ITEMS[itemId]?.pill;
   if (!pill) return { lines: [], efficacy: 1, toxicity: 0 };
@@ -28,5 +29,5 @@ export function pillEffects(g: GameContext, itemId: string): { lines: string[]; 
   if (pill.lifespan) lines.push(`Up to +${Math.round(pill.lifespan * efficacy)} years of lifespan, less each time`);
   if (pill.rootPurity) lines.push(`+${pill.rootPurity} purity to every spirit root`);
   if (pill.cleanse?.length) lines.push(`Cures ${andList(pill.cleanse.map((id) => id.replace(/([A-Z])/g, ' $1').toLowerCase()))}`);
-  return { lines, efficacy, toxicity: pill.toxicity };
+  return { lines, efficacy, toxicity: pill.toxicity, replaces: pillReplaces(g, itemId, efficacy) ?? undefined };
 }

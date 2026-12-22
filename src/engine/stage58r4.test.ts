@@ -71,6 +71,30 @@ describe('Fishing', () => {
     }
   });
 
+  it('teaches about as much a second as the other gathering crafts, bait included', () => {
+    const all = Object.values(SKILL_ACTIONS);
+    const crafts = ['herbGathering', 'mining', 'woodcutting', 'divination'] as const;
+    const others = (lv: number) => crafts.reduce((n, c) => n + Math.max(...all.filter((a) => a.skill === c && a.level <= lv).map((a) => a.xp / a.intervalSec)), 0) / crafts.length;
+    // A cast with the bait it eats made first, at the best of what the level opens.
+    const fishing = (lv: number) => Math.max(...all.filter((a) => a.fishing && a.level <= lv).map((a) => {
+      const bait = all.find((b) => b.outputs.some((o) => o.itemId === a.inputs[0].itemId))!;
+      const share = 1 / bait.outputs[0].qty;
+      return (a.xp + bait.xp * share) / (a.intervalSec + bait.intervalSec * share);
+    }));
+    // From each water's or bait's own level up to the next: the average over the stretch is what is levelled.
+    for (const [from, to] of [[1, 15], [15, 33], [33, 50], [50, 72], [72, 85], [85, 101], [101, 107], [107, 113], [113, 119]]) {
+      let mine = 0;
+      let theirs = 0;
+      for (let lv = from; lv < to; lv++) {
+        mine += 1 / fishing(lv);
+        theirs += 1 / others(lv);
+      }
+      const ratio = theirs / mine;
+      expect(ratio, `levels ${from} to ${to - 1}`).toBeGreaterThan(0.85);
+      expect(ratio, `levels ${from} to ${to - 1}`).toBeLessThan(1.1);
+    }
+  });
+
   it('a spirit fish bites four times as often on the bait it likes', () => {
     const w = WATERS[0];
     expect(spiritChance(w.id, w.fish[1].likes)).toBeCloseTo(SPIRIT_CHANCE * LIKED_MULT);

@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import { InGame } from './inGame';
 import { LEDGER_HOURS } from '../engine/state';
-import { MAX_WORKERS } from '../data/puppets';
+import { HALL_GIFTS_A_DAY, HALL_MAX_LEVEL } from '../data/sectHalls';
 import { REALMS } from '../data/realms';
 import { UPPER_ENTRANCE_RANK, SECT_RANKS, UPPER_SECTS } from '../data/sects';
 import { UNLOCKS } from '../data/unlocks';
@@ -22,15 +22,15 @@ const QUESTIONS: { q: string; a: () => string }[] = [
   {
     q: 'Why can’t I put a technique I know on my belt?',
     a: () =>
-      'A technique asks its own level on its path, and some a realm too. Scrolls, the Scripture Pavilion and a past life’s Remembered Arts can teach one before you reach it. Those wait on your belt tab under “Known, Not Yet Within Reach”, each saying what it needs, and can be belted the moment you get there.',
+            'Each technique needs a level on its path, and some a realm too. Scrolls, the Scripture Pavilion and a past life’s Remembered Arts can teach one before you reach it. Until then it waits under “Known, Not Yet Within Reach” on the Techniques page, which says what it needs.',
   },
   {
     q: 'Can I have two meals at once?',
-    a: () => 'No: one dish or cup holds at a time, and a second takes the place of the first. The chronicle says when it does.',
+    a: () => 'No: one dish or cup works at a time, and a second replaces the first.',
   },
   {
     q: 'Does a better quality craft give more experience?',
-    a: () => 'No. Experience is set by the recipe, whatever comes out of it; only a spoiled batch gives less. Quality is for what you make.',
+    a: () => 'No. Experience is set by the recipe, whatever comes out of it; only a spoiled batch gives less.',
   },
   {
     q: 'Is there a downside to levelling many Daos?',
@@ -49,8 +49,8 @@ const QUESTIONS: { q: string; a: () => string }[] = [
     a: () => 'From Core Formation to Dao Ancestor each realm has a trial of three tasks on the Cultivation page. Each one passed adds 2% cultivation for that life and 6 Dao Imprints when it ends. The trials of Spirit Severing and Earth Immortal each make room for another natal treasure.',
   },
   {
-    q: 'How do sect halls grow?',
-    a: () => 'Each member can give three gifts of spirit stones a day. Gifts raise the hall, up to level 10, and every level gives every member a small bonus. Meeting the weekly goal pays each member and raises the hall further. The founder can enter the sect in next week\'s war: one strike a day from each member, and the sect with more points at the end of the week wins.',
+        q: 'How do sect halls grow?',
+    a: () => `These are the sects you share with other players, on the Fellow Daoists page. Each member can give ${HALL_GIFTS_A_DAY} gifts of spirit stones a day. Gifts raise the hall, up to level ${HALL_MAX_LEVEL}, and every level gives every member a small bonus. Meeting the weekly goal pays each member and raises the hall further. The founder can enter the sect in next week’s war: one strike a day from each member, and the sect with more points at the end of the week wins.`,
   },
   {
     q: 'Where did my spirit stones go?',
@@ -58,15 +58,15 @@ const QUESTIONS: { q: string; a: () => string }[] = [
   },
   {
     q: 'Do my puppets work while I am away, or in seclusion?',
-    a: () => `Yes, both. The Puppet Workshop holds up to ${MAX_WORKERS} workers once it is fully built and your spiritual sense has grown.`,
+    a: () => 'Yes, both.',
   },
   {
     q: 'How do I find one treasure in particular?',
-    a: () => `On the Treasures page, mark the treasures you are looking for. Every lead then points to one of them, at ${WANTED_PRICE_MULT} times a chance lead's price.`,
+    a: () => `On the Treasures page, mark the treasures you are looking for. Every new lead then points to one of them, and a rumour you buy costs ${WANTED_PRICE_MULT} times as much.`,
   },
   {
     q: 'Is there a faster way to travel?',
-    a: () => 'Every place’s sheet on the World map has a teleportation array, which takes you there at once for spirit stones. You do not have to have been there, though a place you have never seen costs twice as much.',
+    a: () => 'Every place’s sheet on the World map has a teleportation array, which takes you there at once for spirit stones. A place you have never been costs twice as much.',
   },
   {
     q: 'How do I reach the Upper Lands, and what happens to my sect?',
@@ -84,7 +84,7 @@ export function Questions() {
   return (
     <>
       <p className="wiki-lede">
-        What players ask most, answered briefly.{inGame ? '' : ' Each answer names the page in the game where the thing lives.'}
+        What players ask most, answered briefly.{inGame ? '' : ' Most answers name the page in the game to go to.'}
       </p>
       {QUESTIONS.map(({ q, a }) => (
         <section key={q}>

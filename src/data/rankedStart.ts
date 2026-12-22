@@ -49,6 +49,15 @@ export const SEASON_CLOSED_CARRY: CarryPerk[] = ['wallRemembers', 'unfinishedVer
 export const SEASON_CLOSED_PERKS = ['masterApprentice', 'sealedBreath', 'daoWorkshop', 'thirdAnswer'];
 
 /**
+ * How well a hand does in a season, whoever's it is: a storm stepped out of, a guard in a body trial, a
+ * breakthrough scene, a batch worked at its station, the boat race, a story's craft. The season's server
+ * cannot see a hand at work, only be told of it, so a page could say every one was perfect. In a race
+ * that must be worth nothing, so doing it by hand counts as a good hand for everyone (2026-12-22).
+ * Outside a season how well you do still counts.
+ */
+export const SEASON_HAND = 0.8;
+
+/**
  * Each epoch of a season forms in 12 real hours, the first universe's and the second's alike
  * (hentaiko, 2026-12-05). At the regular 60 hours and more, the first to reach Dao Ancestor decided
  * the season, since nobody could shape epochs faster. Regular play keeps its hours (data/universe.ts).

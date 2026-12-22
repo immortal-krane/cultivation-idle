@@ -1,5 +1,7 @@
 # Stage 66: loose ends
 
+**Status, checked 2026-12-22:** built and live.
+
 This stage covers the unticked lines of stages 52, 56 and 61, the November ideas, and a page between
 Core Formation and Dao Ancestor (roadmap version 89). Planned and built on 2026-12-04 in the worktree
 suggestions-and-fixes-306646. Nothing is committed yet.

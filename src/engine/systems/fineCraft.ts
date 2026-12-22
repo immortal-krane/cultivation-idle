@@ -40,6 +40,8 @@ export const PILL_STORM_MAX = 0.9;
 
 /** The chance a hand-worked batch at the top grade gives a masterpiece, once you are ready for one. */
 export const MASTERPIECE_CHANCE = 0.03;
+/** The same for a batch pushed further, when it does not burst: the risk is what buys it. */
+export const MASTERPIECE_CHANCE_PUSHED = 0.05;
 /** The grade above the top, reached only by a masterpiece (data/crafting.ts). */
 export const MASTERPIECE_TIER = 5;
 export const MASTERPIECE_LEVEL = 99;
@@ -181,9 +183,9 @@ export function masterpieceNeeds(state: GameState, skill: SkillId): string[] {
 }
 
 /** The chance now of a masterpiece from a hand-worked batch of `skill` at the top grade. */
-export function masterpieceChance(g: GameContext, skill: SkillId): number {
+export function masterpieceChance(g: GameContext, skill: SkillId, pushed = false): number {
   if (masterpieceNeeds(g.state, skill).length) return 0;
-  return MASTERPIECE_CHANCE * luckChanceMult(effectiveLuck(g.state, g.mods()));
+  return (pushed ? MASTERPIECE_CHANCE_PUSHED : MASTERPIECE_CHANCE) * luckChanceMult(effectiveLuck(g.state, g.mods()));
 }
 
 /** Records a masterpiece made of `itemId` (already in the bag): the Chronicle, the stats and the list. */

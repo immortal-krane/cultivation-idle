@@ -1,8 +1,8 @@
-import { BLOOD_MODES, BLOOD_REALM_FALLOFF, BLOOD_SEC, RING_ORDER, RING_TURNS, RINGS, turnNeed, type BloodMode, type RingId } from '../../data/karmaRings';
+import { BLOOD_MODES, BLOOD_REALM_FALLOFF, BLOOD_SEC, FURY, FURY_SEC, MEND_SEC, PEARL_MEASURES, PEARLS_MAX, RING_ORDER, RING_TURNS, RINGS, turnNeed, type BloodMode, type RingId } from '../../data/karmaRings';
 import { NATURES, RING_NATURE_PER_TURN } from '../../data/blowNatures';
 import { ALIGNMENT_INFO, alignmentOf } from '../../data/sects';
 import { disfavourWord } from '../../engine/systems/disfavour';
-import { bloodBlocker, bloodMode, karmaRings, ringLit, ringProgress, ringTurns } from '../../engine/systems/karmaRings';
+import { bloodBlocker, bloodMode, bloodPearls, karmaRings, pearlBlocker, pearlProgress, pearlWound, ringLit, ringProgress, ringTurns } from '../../engine/systems/karmaRings';
 import { Bar, ModifierList } from '../components';
 import { useGame } from '../useGame';
 
@@ -117,7 +117,51 @@ function BloodRefiningPanel() {
       <span className="text-xs">{now.text}</span>
       <span className="text-xs">Turbulence now: {Math.round(s.circulation.turbulence)} of 100</span>
       {blocked && <span className="warning-text text-xs">{blocked}</span>}
+      <BloodPearls />
     </section>
+  );
+}
+
+/** What the road earns: pearls of refined blood, carried and spent by hand. */
+function BloodPearls() {
+  const s = useGame().state;
+  const held = bloodPearls(s);
+  return (
+    <div className="col stack-1">
+      <h3 className="section-title">Blood Pearls</h3>
+      <div className="muted text-sm">
+        Blood refined also sets into pearls: one for about {(PEARL_MEASURES * BLOOD_SEC) / 60} minutes of fighting things of your own realm, and longer on weaker blood. You can carry {PEARLS_MAX}.
+        One raises attack by {FURY.value}% for {FURY_SEC / 60} minutes, or takes {MEND_SEC / 60} minutes off your longest injury.
+      </div>
+      <Bar
+        value={pearlProgress(s)}
+        max={1}
+        kind="hp"
+        ariaLabel="The next Blood Pearl"
+        label={held >= PEARLS_MAX ? `${held} of ${PEARLS_MAX} carried` : `${held} of ${PEARLS_MAX} carried · next ${Math.floor(pearlProgress(s) * 100)}%`}
+      />
+      <PearlButtons />
+    </div>
+  );
+}
+
+function PearlButtons() {
+  const game = useGame();
+  const s = game.state;
+  const wound = pearlWound(s);
+  const why = pearlBlocker(s, 'fury');
+  return (
+    <span className="row wrap gap-2 text-sm">
+      <button type="button" className="small" disabled={!!why} onClick={() => game.spendPearl('fury')}>
+        Swallow one: +{FURY.value}% attack
+      </button>
+      {wound && (
+        <button type="button" className="small" disabled={!!pearlBlocker(s, 'mend')} onClick={() => game.spendPearl('mend')}>
+          Mend your {wound.name}
+        </button>
+      )}
+      {why && <span className="faint text-xs">{why}</span>}
+    </span>
   );
 }
 
@@ -128,6 +172,7 @@ export function BloodSwitch() {
   const mode = bloodMode(s);
   if (bloodBlocker(s) && mode === 'off') return null;
   return (
+    <>
     <label className="row wrap gap-2 text-sm mb-3">
       <span>
         🩸 Blood Refining{' '}
@@ -144,5 +189,14 @@ export function BloodSwitch() {
       </select>
       {mode !== 'off' && <span className="faint text-xs">turbulence {Math.round(s.circulation.turbulence)}</span>}
     </label>
+    {bloodPearls(s) > 0 && (
+      <div className="row wrap gap-2 text-sm mb-3">
+        <span>
+          Blood Pearls: {bloodPearls(s)} of {PEARLS_MAX}
+        </span>
+        <PearlButtons />
+      </div>
+    )}
+    </>
   );
 }
