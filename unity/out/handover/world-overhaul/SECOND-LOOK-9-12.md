@@ -14,6 +14,32 @@ The four lands each have a look of their own now, and the houses do most of that
 What spoils them is a few landmark models that break up close to, a find nobody can see, and things standing before the place one came for.
 Most of the worst already have a mend drafted. The largest thing with no mend is the plum blossom, because it is all over Soul Valley.
 
+## The stories and the named people, looked at 2026-12-22, evening
+From the 15:52 pack: `storycheck/n12a/` (26 of 27 pictures) and `folkcheck/` (the 16 made at 16:55). Looking and reading only, nothing run. Story names are short: `barefoot-end` is `venomJungle/story-barefoot-end.png`.
+
+**The short answer.** The words are good and most scenes carry them. What weakens them is that the thing the words speak of often can't be seen at that moment.
+
+**Ranked**
+1. **The Mother Tree is still torn, and it is the end of a story. Spoils. Known, mended in `efdabe68`, not in this pack.** `barefoot-end`: grey boards in sheets under "She gives to those who come on foot." Look at this one first in the next pack.
+2. **Poor houses in five lands will stay dark at night even with `poor-windows`. Noticeable. New; read in the code, not seen in a picture.** Soul Valley, the Coast, the Isles, the Fallen Battlefield and the Fens.
+   - *Cause:* the list of windows that glow (`WindowGlow`, `KitStreet.cs` line 181) knows the name `kitBars`. A land whose houses have a `wood` colour names them `hmBars` and the colour instead (`homes.py`, line 80). The five sheets in `art/models/steam/kit/sets/` hold such a name; Soul Valley's finished light picture shows only the `kitBars` window lit.
+   - *Fix:* let the list also take `hmBars\w+`, treat it as `kitBars`, and give the light pictures a new name (now `Glow2`) so the old ones are not used again. *Cost:* land, for each of the five, then pack.
+3. **The player stands in front of the find as its last words show. Noticeable. New.** `hunterBack-end`, `diversPearl-end`, `wentDeep-end`, `cutYourOwn-end`: "She is still holding it", and one sees the player's back. *Fix:* swing the camera to one side for a closing line, or end the walk a step to the side. *Cost:* pack. It may be partly how the check places the player.
+4. **The words name what the seat does not show. Noticeable.** `countStones-circle`: twelve stones are described, and the view is an empty meadow. New. `beforeStorm-wait`: "A clear sky. Out on the black sand, something bronze catches the light", with a grey sky, and trees where the sand should be; the same wood as finding 4 of the Coast below. *Fix:* turn the seat or move it; for the Coast, a `clear`. *Cost:* land; the words alone, pack.
+5. **"No beast, no saddle", with the tiger standing beside the seat. Noticeable. New.** `barefoot-seat`. *Fix:* send the beast off for that beat, or say only "no saddle". Pack.
+6. **The Pool Without a Reflection is a black lid. Noticeable. The flat disc is settled; this part is new.** `moonPool-look`: the words say the water is clear, but it is solid black, the player stands on or in it, and their shadow falls across it. *Fix:* no shadow on it, and stop the player at the rim. Pack, if it is only the shader and the step.
+7. **The lowest tide is still waist deep. Noticeable. New.** `lowestTide-low`: a fine night scene, but "The water is down" is said with the sea at the player's waist, and the lintel it speaks of is behind the words. A thick white band of foam lies across the front (drafted). *Fix:* stand the player on the bar, or drop the sea further. *Cost:* read the beat first.
+8. **The hollow tree has no hollow in sight. Small. New.** `grandchildren-tree`: smooth root and bark, and nothing moving in it. From another side it may show.
+9. **The sea lies on the sand in cut squares. Small. Known (square steps).** `diversPearl-end`: thin sheets of water with straight sides, close to the camera.
+10. **The jungle's roots cut across the view. Small. New.** `folk-tuobaYe`: a great flat root goes through the tiger.
+11. **The tiger's tail dips into sloping ground and its tip lies loose. Small. New.** `cutYourOwn-steps`, `unpaintedBoards-dusk`; also in lands 6 to 8.
+
+**The checks' own misses** (`stories.txt`): Coast 2 of 20, Jungle 1 of 15, Isles 2 of 14, Valley none of 15. Both of the Coast's follow from not being able to stand at Tidewatch's pier; `pier2/site-tidewatchPier.png` shows the player set down in the shallows beside it. A newer check lands a flyer on Pearl Quay's planks well, `faultscheck/faults-pier.png`.
+
+**The people.** 15 of the 16 stand where one can meet them, clear of walls, each in clothes of their own; the sixteenth, Mo Gang, is in the note for lands 6 to 8. The best meetings: Shang Yinniang by the piers, Xuan Ji and Hua Mian at the Nine Star halls, Ba Tieshan before the hall of Myriad Beast Mountain. The three met on the Battlefield of Fallen Gods stand on one flat red from edge to edge, `folk-qiaoWanqing`, `folk-weiZhaoyan` (known for that land).
+
+**Good:** the island that breathes, `islandBreathes-breath`, the best scene here, a turtle at first glance; thirteen stones, one with its back turned, `countStones-end`; the notes that stop in the middle of a line, `masterEdge-end`; the idol's bowl, empty at dawn and full at dusk, `venomGoes-dawn-0600-near`, `venomGoes-dusk-1900-near`; the boats at dusk, `unpaintedBoards-dusk`; the Weeping Stele, `lastWord-read`.
+
 ## The maker's own list: I agree
 Found by both of us, each on our own:
 - **Coast:** the backbone in separate pieces, `bones`; lotus on dry sand, `finds/coastChest-s`; the jar half in the jaw bone, `finds/coastUrn-s`.

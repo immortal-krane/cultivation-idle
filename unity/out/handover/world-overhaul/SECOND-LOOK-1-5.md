@@ -211,3 +211,35 @@ Names in brackets are views already written in `../batch/views/<land>*.txt`, so 
 6. **Rain**, once in any town street.
 
 For anything a player walks past, use a `stand` view at walking height. Most of what was wrong here showed only from there.
+
+## 2026-12-22, evening: the caves, the den and the hunts
+From the 15:52 pack. `U` = `overhaul/n12a/under/` (23 of 25 pictures opened), `H` = `huntscheck/` (9 of 9), `HD` = `huntscheck-den/` (9 of the 12 made today). Looking and
+reading only, nothing run. The cave check has pictures of Azure's four caves only; the other lands' caves passed it (`under.txt`) but nobody has a picture of them.
+
+**The short answer.** The caves are much better and no longer bare grey triangles, and the way into the den now reads as an opening. One new fault spoils them:
+fine stepped lines all over the walls, like a contour map. It is in the shader, so it should need only a pack.
+
+### Ranked
+1. **The cave walls are covered in fine stepped lines. Spoils. New.** `U/under-mine-3-ore`, `under-mine-5-ore`, `under-den-2-lair`, `under-springCave-0-arrive`, `HD/hunts-cave-after`.
+   - *Player notices:* rings and bands like a contour map or wood grain, on every wall in reach. Worst within about three metres and just inside each entrance. From further off they fade and the rock is good, `under-mine-8-stand`.
+   - *Cause, guess:* the bumps are worked out in `Cave.shader` by comparing two points only 4.5 cm apart (`e = 0.045`), from places counted in thousands of metres. The rounding at that size may show as steps, and the stepped light (`StepLight`) would sharpen them. `Rock.hlsl` does the same at arm's length with 5 cm, so cliffs close to are worth a look too.
+   - *Try:* count the place from a whole-metre point near the cave, not from the world's middle; or a wider `e`. *Cost:* pack.
+2. **The floor meets the wall in a saw-tooth line of big flat triangles. Noticeable. New.** `under-hermitCave-1-meditate`, `under-den-1-lair`, `under-den-2-lair`, `under-mine-9-stand`. *Fix:* loose stones and earth along the foot of the wall. *Cost:* kit.
+3. **The Spring Cave's water is a flat plain blue sheet. Noticeable. Known (2).** `under-springCave-1-meditate`, `under-springCave-3-pool`. No ripple, no light on it, a hard cut edge. The lotus at the back still stand on dry earth, `under-springCave-2-herb`. The stepping stones and the lit back wall are good. *Cost:* kit; or pack, if it can use the game's own water.
+4. **A pine's branch lies across the player in a fight. Noticeable. New.** `H/hunts-art`, `H/hunts-burst`: bare hooked branches and a trunk stand between the eye and the fight. *Fix:* fade a tree that stands between the two, or give the firs no branches below head height. *Cost:* pack for the fade, kit for the tree.
+5. **The den's bed is a plain tan disc with a hard edge. Small. Known (2).** `under-den-1-lair`, `under-den-2-lair`. Straw or fur, thinning out at its rim. Kit.
+6. **The ore is plain coloured lumps stuck on the wall. Small. New.** `under-mine-3-ore`, `under-mine-5-ore`. It is easy to find, which is worth keeping. Sink it in, with a few cracks of the same colour round it. Kit.
+7. **The beast is hidden by the player when one faces it. Small. New.** `H/hunts-fight`: only the serpent's head shows. A camera a little to one side in a fight would do it. Pack.
+8. **A Level 8 serpent is "Weaker than you" to a Level 6 player. Small. New.** `H/hunts-fight`. It may well be right by strength, but reads as a mistake.
+
+### Against the earlier findings
+| Earlier | Now |
+| --- | --- |
+| 2, caves bare inside | **Mostly cured.** Blocks of rock, packed earth with stones, bones with knuckles, skulls with a muzzle and horns, `under-den-1-lair`, `under-mine-8-stand`. The Hermit's Cave is still nearly empty: a seat and a slab with a bowl, `under-hermitCave-1-meditate` |
+| The den's flat near-black wall | **Cured in shape.** A paler rough arch, a stone at each side and real dark beyond, `HD/hunts-cave-refused`; it reads well from 20 m, `HD/hunts-walk-home-end`. Grass still grows in the dark until Azure is built again (faults.md, 22) |
+| Cave mouths are boulders on a lawn | Still there, `under-hermitCave-mouth`, `under-springCave-mouth`: plain grey blocks, with thin gaps beside the new arch |
+| 1, dead trees falling to pieces | The ones round the den hold together in these pictures, `HD/hunts-walk-home-end` |
+| Greymane fills the screen | Not tried here. At a few metres he looks splendid |
+
+**Good:** the Wolf King and the ring that warns of a blow, `H/hunts-king`, `H/hunts-wind`; being driven off ends at a fine gate, `H/hunts-driven`; the sword flight, `HD/hunts-over-den`.
+**Can't be judged:** the mouths of the den and the mine (`under-den-mouth` and `under-mine-mouth` look at the ground); caves outside Azure.

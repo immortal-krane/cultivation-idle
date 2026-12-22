@@ -21,6 +21,28 @@ From the pictures in `unity/out/overhaul/n12-for-6-8/` (`round3/` and `finds/`; 
 - **Still there:** the lantern at head height, `m-shop`. Jungle ferns at the Ember border under the cliffs (3), `k-cliffw`. Plain pale boxes at the halt (10), `k-cloud`. The yellow sand heap on grass (12), `m-jungle`. Summer clothes in the snow (6b), `f-warm`. The split pine as two bare spikes (6). The stepped shore (14), `sandChest-s`.
 - **Still can't be judged:** `frostUrn` (trees in front) and `sandUrn` (inside the Watcher's crown). The stone walk on the ice (1) is only seen from the air, `f-town-air`, where it still turns at every few steps. Seafoot's road (7) and the arrival (4) are not in this set.
 
+## Night and weather, looked at 2026-12-22, evening
+From the 15:52 pack: all 16 pictures in `overhaul/n12a/mood/` and `folkcheck/folk-moGang.png`. Looking only, nothing run.
+
+**The short answer.** Night is one of the best things in these lands, and snow and rain both look right. Pinewatch is the one dark village.
+
+**Ranked**
+1. **Pinewatch's houses are dark at night. Noticeable. Known fault (`poor-windows`), new here.** `n-pine`: four or five houses with barred windows and not one lit; two lanterns and a fire do all the work. The same windows glow warmly at Ramstone Camp, `n-camp`. *Cause, read:* Frostpeak's own copy of its house colours, `World/Built/frostpeak/steamKit_homesFrost.mat`, is from 12:59 and still points to the old light picture; the new one, with the bars lit, was made at 14:03. *Cost:* building Frostpeak again should cure it. No new mend.
+2. **People and beasts turn almost black at night. Noticeable. New.** `n-pine`, `n-camp`, `n-town`, while the snow beside them is bright. The player's green robe is lost. *Fix:* a little more sky light or a soft edge light on people after dark. *Cost:* pack.
+3. **Mo Gang can't be seen. Noticeable. New.** `folk-moGang`: his words show, but the player hangs before a window of the bell keepers' hall, above its fence, and nobody is there. The check says he is 0.0 m from his place. *Guess:* that place is inside the wall or the room. *Fix:* move him to the yard. *Cost:* read `Folk` first; pack if his place is only data.
+4. **Ninewells' lanterns hang in the player's face. Noticeable. Known.** `n-bazaar`, `dust-hard`: the middle one covers the head. This is the picture people would take of that street.
+5. **The stormy view at Ember shows a clear blue sky. Small.** `x-dust-ember2`: no dust at all. *Guess:* the view, or the border's own weather; the two Mirage storms are fine.
+6. **Rain leaves the ground dry. Small. New.** `rain-horn`: good streaks and a grey sky, but no wet stone, puddles or drips. Pack.
+7. **The tip of the tiger's tail comes away on a slope. Small. New.** `n-lakewalk`, `rain-horn`: the tail dips into the ground and its end lies loose beyond. Pack.
+8. Summer clothes in the snow (6b) are still there, `snow-warm`, `n-town`: a straw hat and bare arms in a snowfall.
+
+**The earlier findings**
+- **1, the stone walks over water: cured from the air.** `walk-ice-air`, `walk-oasis-air`: clean corners and kerbs that join. They still turn often. On foot, nobody has looked.
+- **"Not pictured at all"** can be struck out for night, dusk, snowfall and a sandstorm.
+- `swordcliff-bench` is from high above and shows a pavilion and a cart, so the bench at the First Step (8) and the people at the cliff (9) still can't be judged.
+
+**Good:** Frostmarch's lit windows on blue snow, `n-town`; falling snow, big and soft near and fine far off, `snow-hard`, `snow-warm`; the pavilion lit over the ice at dusk, `n-lakewalk`; the sand driving through Ninewells, `dust-hard`; Glasswind in a lighter wind, `dust-glass`; the bell and the arch at dusk, `dusk-bell`, `dusk-window`.
+
 ## The maker's own list: I agree
 Roofs, paving, lantern height, house footings, Ninewells' houses, trees in front of landmarks. The clearest pictures of each:
 - **Roofs:** edges that step and do not meet, `pine-st1`, `warm-st2` (Frostpeak).
