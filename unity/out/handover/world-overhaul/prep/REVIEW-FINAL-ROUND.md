@@ -2,7 +2,7 @@
 
 2026-12-22, `cleanup-1-4`. By reading only: patches, live code, models' code, plans and reports. **Nothing was compiled, dry-run, built or seen.** Run list as of `d58cd08f`. Real faults only, worst first.
 
-**Where it stands, after `01ba7f2f`:** faults 1 to 5 are mended in the patches and the run list, and 6 to 10 are mended, written into the list or left out. I read each mend against the code and found nothing wrong. Still only on paper: not compiled, dry-run, built or seen. What follows is the review as it was found.
+**Where it stands:** fault 11 (a check that can never pass) is open; see the second review at the end. After `01ba7f2f`, faults 1 to 5 are mended in the patches and the run list, and 6 to 10 are mended, written into the list or left out. I read each mend against the code and found nothing wrong. Still only on paper: not compiled, dry-run, built or seen. What follows is the review as it was found.
 
 ## Mend before the round
 
@@ -62,4 +62,30 @@ Run list step 3; `unity/out/overhaul/n16/cmp.py:5,13`.
 
 `seat-view`, `poor-windows-wood`, `long-carts`, `leaning-stones`, `coast-backbone`, `jungle-gate` and its plan, `lampwick-lane` and `mirage-ride`: no fault found. `ember-look`: its C# and shader looked through, no fault found; its models' shapes were not checked.
 
-**The four that came in during this review** (`cave-lines`, `story-seats`, `story-spots`, `story-spots-check`): read once, more quickly. No fault found. `story-seats` and the turned `seatShrine` search again within 8 to 12 m, so those seats can shift a few metres; the list already asks the dry run to show they did not.
+## Second review: the four late patches, and the mends (as of `1b32d155`)
+
+Also by reading only, with numbers taken from the built lands. One real fault, in a check. This replaces the quick read.
+
+### 11. The new check for the lowest tide can never pass
+`story-spots-check`, the search for dry ground (`hit.point.y > s.at.y + 2f`).
+- **Cause (read in the built Coast).** The search skips any ground more than 2 m above the gate's own written height. That height is the sea bed's, -5.96 m (`Built/leviathanCoast/Heart.unity`, `hpDrownedGate`). So only ground below -3.96 m would do, and all of that is under water.
+- **What goes wrong:** it always says "NO dry ground before hpDrownedGate" and fails. Nothing is wrong for the player: a false alarm after the pack, on a story that works.
+- **Mend:** stand at the gate's own `stand` and do not walk up. It is on the shore, 28 m off and inside the 40 m. Its height is 0.067, so the game's own rule (`dry`, no more than 0.1 m of water) counts it as dry. If the search is kept, measure against `s.stand.y`, and start it at the stand's height.
+
+### 12. Smaller: "the seat stays" is not certain for two seats
+`story-seats` (`seatCircle`) and `fens-over-water` (`seatShrine`). Both are searched for again within 8 m, and the choice goes by the view, which now points another way (`LandPlaces.cs:248-256`). So each may shift by up to about 8 m. That does no harm to a story or a save.
+- **Mend in the run list, not the patch:** accept up to 8 m, and see that no "no room for" line names a seat. A narrower search is worse: if it found no way to its one spot, it would throw the dice again and move the places after it.
+- `seatMother` is chosen without regard to the view, so it stays unless no way reaches it from its new back side.
+
+### Do the check patches pass by testing less?
+No.
+- **9 s of walking, not 6:** the check itself was wrong. A player has no time limit there, and one held up on the way still fails.
+- **"Flown over" at the wreck:** only for that one step, by the owner's decision, tried on foot first and written in the result. It is set down over the wreck, so the flight out from the shore is not tested.
+- **A need in another land:** it goes there and searches as a player would. If that fails it says so, and the step still fails.
+- **The lowest tide:** the rule in the game changed, so the check had to. It does not try that somebody standing in the water is *not* asked; one more line could.
+
+### The rest, found sound
+- **`story-seats`:** Soul Valley and Venom Jungle are both among the ten lands. The number of dice thrown stays the same as long as each seat finds a place. The cleared view over the Circle covers the thirteenth stone, but that stone is placed from the Circle, not by search, so it stays. Trees and clearings close by may change; the dry run shows the clearings.
+- **`story-spots`:** touches no save and needs only the pack. Mo Gang's old spot is inside a house (0.0 m, by the built walls). The new one is 3.2 m from the nearest wall or fence, but at the edge of the path to the bell hall, so villagers may brush by. The beast's waiting ends on rising, on leaving the land and at the end of the game; only one beast is ever out.
+- **`cave-lines`:** the cause fits the code, and the new sum does not grow with the distance from the world's middle. The floor is unchanged, and nothing else used the line taken out. `Ice.shader:58` and `Lava.shader:66` hold the same old sum, as the note says: look at one icefall and one lava fall far out in the pictures of this pack.
+- **Mends read again:** `590b4a17` (all 11 landings are 2 cm lower, Pearl Quay as it was), `e64da539` (the plum) and `1b47e716` (only fits the 9 s). No fault found.
