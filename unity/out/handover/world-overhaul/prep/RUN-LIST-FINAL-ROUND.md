@@ -82,7 +82,9 @@ The owner wants the insides of the buildings finished (`OWNER-DECISIONS.md`, 202
 4. Do not stage `art/blender/out/_granary`; delete it when all is well, that one folder by its full name.
 If the pictures look wrong, take none of it: `insides-door` comes out too. `insides-plans` stays, as it does not hang on the granary.
 
-**Staying shut:** five houses in Cloudrest whose doors nobody can reach, and Ember's restaurant, which **the coordinator decides** (`insides.md`). Making it an inn would take away a place players can find and that is kept in the save; not advised without the owner's yes.
+**Staying shut:** five houses in Cloudrest whose doors nobody can reach.
+
+**Ember's restaurant** (decided by the coordinator, 2026-12-22): it keeps its place and its name, and does not become an inn. `structures` is drafting a restaurant of the kit's own, with a room, on the same plot of 18 by 14 m. **Not here yet.** It goes in only if `cleanup-1-4` has reviewed it before the kit is built, and under the same six conditions as the granary. **Do not wait for it:** otherwise it stays shut this round and goes to the later rebuild. If it goes in: "the city's restaurant" must still be found at the same spot, as that is kept in the save.
 
 **Not ready when the owner has finished playing:** start without them, go as far as the point where the kit is built, **stop there and tell the coordinator.**
 **Proof after the land builds:** the report's lines "insides: ... can be gone into" no longer list `countryStore`; none says "no room for". The menu **"Check the insides"** says `ok` for each `countryStore`; a `WRONG` one probably stands on a steep slope, so write down which. **Not "Check again the insides found wrong":** it skips every hall and granary, because of the bracket in their titles. See that no granary stands within about 2.7 m of a road, as a rider passing there is set down, and that no villager walks through the new steps, which are solid. In the game: walk up into one, turn round, walk out and down, and watch the camera, as the room is the smallest there is.
