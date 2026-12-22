@@ -1,11 +1,14 @@
 # 11 Myriad Venom Jungle: ready to build, 2026-12-21
 
 Plan: `prep/plans/venomJungle.json` (today's plan, edited). Views: `prep/views/venomJungle.txt`, 30.
-**Nothing was built, dry run or seen in the game.** Marks: **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
-**Checked by script, 2026-12-21** (no Unity): the plan parses, every model is in the kit or the set, no arch, halt, seat or walk stands in water, nothing set round a place is on a road, in water or in a house, and no house's middle lies in another. **Plot outlines:** one barn and farmhouse touch by 0.7 m near 4987 E, -4965 N in Fernwater. Those plots are today's, not new. This used the last dry run's ground (12-18 and 12-19).
+**Dry run without Unity, 2026-12-21**, this plan except two waystones and a hitch rail moved off the road since. This last version is **not measured yet**; I expect the same counts.
+**Nothing was built in Unity or seen in the game.** Marks: **measured** = that dry run, **expected** = not run, **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
+**Checked by script, 2026-12-21** (no Unity): the plan parses, every model is in the kit or the set, no arch, halt, seat or walk stands in water, nothing set round a place is on a road, in water or in a house, and no house's middle lies in another. **Plot outlines:** one barn and farmhouse touch by 0.7 m near 4987 E, -4965 N in Fernwater. Those plots are today's, not new. Outlines used older ground (12-18 and 12-19).
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project** (by `ember-finish`, uncommitted until Ember is done). Do not apply them again.
 
 ## Run it, in this order
+**First, once for all lands:** put the two-line fix at the top of `prep/SCHEDULE.md` into `batch/harness/ready.py`. Without it `spans.py work` and `chain.py before` stop with "not whole in the kit", even after `install.py`.
+
 From the repo root:
 ```bash
 python art/blender/landhomes/install.py venomJungle
@@ -22,22 +25,22 @@ cp world-overhaul/prep/plans/venomJungle.json ../../AscendantDaoSteam/Assets/Wor
 python batch/spans.py work venomJungle --force
 ```
 3. **Two dry runs**, 1 to 2 minutes and about 1 GB each, no Unity: first today's plan, saved as `dry0.json`, then the new plan. Never beside a pack or the game. It writes `batch/run-now/unity/out/venomJungle.json`, `-report.txt`, `-road-ways.txt`, `-place-ways.txt`. Compare the two with a copy of `unity/out/overhaul/v1/cmp.py` (change its two file names in line 2).
-4. **Expect in the second report:**
+4. **The second report should say** (measured, unless marked):
    - Roads 25, bridges 3, the same as the first run. Nineleaf 46, Fernwater 18, Mistpen 16, Saltvine 16, countryside 6: all placed.
-   - `a gate over` 6 times (was 2). 37 places (was 34): 3 halts.
-   - Kept places: 3 fish, 12 herb, 1 hidden, 2 hunt, 1 king, 1 lair, 3 land, 3 landmark, 17 meeting, 2 ore, 5 seat, 3 secret, 12 shelter, 10 wood. Same counts.
-   - `models used` names `hmJungle…` and no `cabin…`, `resCommon…` or `resRich…`. No `no kit model fits`, no `with no model`.
-   - Paths to the idol, both far pens and the gorge pavilion still exist. If one is gone, put its old `grade` back.
+   - `a gate over` 6 times (was 2). New: 2993,-4428, 5591,-4119, 4659,-4002 and 5066,-4012. The 3 halts have a line each.
+   - Kept places: 3 fish, 12 herb, 1 hidden, 2 hunt, 1 king, 1 lair, 3 land, 3 landmark, 17 meeting, 2 ore, 6 seat, 3 secret, 12 shelter, 10 wood. Same counts.
+   - In **Unity's** report, not the dry run (expected): `models used` names `hmJungle…` and no `cabin…`, `resCommon…` or `resRich…`. No `no kit model fits`, no `with no model`.
+   - Paths to the idol, both far pens and the gorge pavilion: 24% each (were 27 to 28).
 ```bash
 python batch/chain.py before venomJungle
 ```
-5. **Before Unity.** Builds the bridges' models and the land's own set in Blender, then writes `batch/chain/unity-venomJungle.cs`. Several lands share one join and pack: put their names in one list with commas.
+5. **Before Unity.** Builds the bridges' models and the land's own set in Blender, then writes `batch/chain/unity-venomJungle.cs`. Lands 9 to 12 are group B in `SCHEDULE.md`, one join and one pack: `python batch/chain.py before leviathanCoast,soulValley,venomJungle,thousandIsles`, after the dry runs of all four.
 6. **Unity.** Run that file's text as ONE `execute_code` call (codedom, safety_checks false). The call may answer "failed" and still run: go by `batch/log/batch-venomJungle.txt`, lines after this run's `UNITY started`, to `DONE in Unity`. It builds the land (about 12 min, the longest of the four), joins the world (about 3 min), checks, packs (about 27 min).
 7. **After**, in the background: `python batch/chain.py after venomJungle`. Kept places, border and town walks, pictures, contact sheets; summary in `batch/log/batch-venomJungle-summary.txt`.
 8. **Stories**, when nothing else runs: `python stories/story-check.py venomJungle1 venomJungle`.
 
 ## Checks
-Must hold in the land's report and check files (`unity/out/venomJungle-*-check.txt`):
+**Expected, not measured**: these need Unity. They must hold in the land's report and check files (`unity/out/venomJungle-*-check.txt`):
 - Place check: 158 ways, 0 cut short. Road check: 124 ways, 0 cut short. Way check: 0 walks touch a thing.
 - Village check: 0, 0, 0. Read the report's `homes:` line as well: **7 with no way home** last time, though the village check said 0.
 - Border check: 0 steps over 2 cm.
@@ -81,7 +84,7 @@ Good, leave alone: the canopy, the gorge and falls, the tree houses, the idol it
 - **Arches** (`reedGate`): battlefield road (2992, -4428), desert road (5590, -4120), and both ends of the old war road (4660, -4002 and 5066, -4010). The two inner gates stay.
 - **Halts:** `haltBattle`, `haltMirage`, `haltWar`, added last in `places`.
 - **Paths** to the idol, both far pens and the gorge pavilion: `grade` 0.24 (were 27 to 28%).
-- **Moved today:** a lamp by the gorge pavilion and a palm by the pavilion where the trail ends. Both would have stood on a path and been left out.
+- **Moved off a path or road:** a lamp by the gorge pavilion, a palm by the pavilion where the trail ends, the waystones at `haltMirage` and `haltWar`, and `haltWar`'s hitch rail.
 
 ## House set: made, 2026-12-21
 Whole: 41 models in `art/blender/out/homes-venomJungle/`, looked at from front and back (`sheet-front.jpg`, `sheet-back.jpg`). **Not installed, not seen in Unity.** Bamboo and mat walls on stilts, olive palm thatch, creepers. The plan's old `colours` stay; the set names neither colour.

@@ -1,11 +1,14 @@
 # 9 Leviathan Coast: ready to build, 2026-12-21
 
 Plan: `prep/plans/leviathanCoast.json` (today's plan, edited). Views: `prep/views/leviathanCoast.txt`, 41.
-**Nothing was built, dry run or seen in the game.** Marks: **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
-**Checked by script, 2026-12-21** (no Unity): the plan parses, every model is in the kit or the set, no arch, halt, seat or walk stands in water, nothing set round a place is on a road, in water or in a house, and no house's middle lies in another. **Plot outlines:** two pairs touch, by 0.8 m at most, near 9807 E, 362 N in Tidewatch. Those plots are today's, not new. This used the last dry run's ground (12-18 and 12-19).
+**Dry run without Unity, 2026-12-22 01:05**, this plan except two seats moved since (`seatNorth`, `seatFerry`). Those two are **not measured yet**.
+**Nothing was built in Unity or seen in the game.** Marks: **measured** = that dry run, **expected** = not run, **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
+**Checked by script, 2026-12-21** (no Unity): the plan parses, every model is in the kit or the set, no arch, halt, seat or walk stands in water, nothing set round a place is on a road, in water or in a house, and no house's middle lies in another. **Plot outlines:** two pairs touch, by 0.8 m at most, near 9807 E, 362 N in Tidewatch. Those plots are today's, not new. Outlines used older ground (12-18 and 12-19).
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project** (by `ember-finish`, uncommitted until Ember is done). Do not apply them again.
 
 ## Run it, in this order
+**First, once for all lands:** put the two-line fix at the top of `prep/SCHEDULE.md` into `batch/harness/ready.py`. Without it `spans.py work` and `chain.py before` stop with "not whole in the kit", even after `install.py`.
+
 From the repo root:
 ```bash
 python art/blender/landhomes/install.py leviathanCoast
@@ -22,23 +25,23 @@ cp world-overhaul/prep/plans/leviathanCoast.json ../../AscendantDaoSteam/Assets/
 python batch/spans.py work leviathanCoast --force
 ```
 3. **Two dry runs**, 1 to 2 minutes and about 1 GB each, no Unity: first today's plan, saved as `dry0.json`, then the new plan. Never beside a pack or the game. It writes `batch/run-now/unity/out/leviathanCoast.json`, `-report.txt`, `-road-ways.txt`, `-place-ways.txt`. Compare the two with a copy of `unity/out/overhaul/v1/cmp.py` (change its two file names in line 2).
-4. **Expect in the second report:**
-   - Roads 25, bridges 5, the same as the first run. Tidewatch about 93 of 96, Ribstead 18, Dewfield 18, Saltgrass 13, Stoneshelf 14, Gullwatch 13, countryside 12: all placed.
-   - `a gate over` 6 times (was 4). 16 places (was 12): the 4 halts are new, each with a line of its own.
-   - Kept places: 3 fish, 10 herb, 1 hidden, 2 hunt, 1 king, 1 lair, 3 land, 3 landmark, 7 meeting, 6 ore, 6 seat, 3 secret, 12 shelter, 8 wood. Same counts; shelters and meetings may move near the new arches and halts.
-   - `ferns, low plants and flowers kept off bare ground: N`, with N over 0.
-   - `models used` names `hmCoast…`. Town houses (`resCommon`, `resRich`) stay in Tidewatch only. No `no kit model fits`, no `with no model`.
-   - Paths to the beach tower, Sea Gate pavilion and ridge pagoda still exist. If one is gone, put its old `grade` back.
+4. **The second report should say** (measured, unless marked):
+   - Roads 25, bridges 5, the same as the first run. Tidewatch Harbour 93 of 96, Ribstead 18 of 18, Dewfield 18 of 18, Saltgrass 13 of 13, Stoneshelf 12 of 14, Gullwatch 13 of 13, countryside 12 of 12. The two missing at Stoneshelf gave their room to a new shop front. In all 186 footprints (was 188).
+   - `a gate over` 6 times (was 4). New: Cloudpiercer 9802,1509 and south 8085,-379; the Kunlun one now at 9270,557. The 4 halts have a line each.
+   - Kept places: 3 fish, 10 herb, 1 hidden, 2 hunt, 1 king, 1 lair, 3 land, 3 landmark, 7 meeting, 6 ore, 6 seat, 3 secret, 10 shelter, 8 wood: 64, was 66. The last run had 5 seats; the sixth is `seatNorth`, moved since (**expected**). Two rain shelters go because the halts have roofs: a roof is 44 m away on average (was 45) and 154 m at most (was 166).
+   - In **Unity's** report, not the dry run (expected): `ferns, low plants and flowers kept off bare ground: N`, with N over 0.
+   - In **Unity's** report, not the dry run (expected): `models used` names `hmCoast…`. Town houses (`resCommon`, `resRich`) stay in Tidewatch only. No `no kit model fits`, no `with no model`.
+   - Steepest on the paths: beach tower 28% (was 35), Sea Gate pavilion 32% (was 35), ridge pagoda 25% (was 34), slip 16% (was 12). The Saltgrass lookout trail is still 35%.
 ```bash
 python batch/chain.py before leviathanCoast
 ```
-5. **Before Unity.** Builds the bridges' models and the land's own set in Blender, then writes `batch/chain/unity-leviathanCoast.cs`. Several lands share one join and pack: put their names in one list with commas.
+5. **Before Unity.** Builds the bridges' models and the land's own set in Blender, then writes `batch/chain/unity-leviathanCoast.cs`. Lands 9 to 12 are group B in `SCHEDULE.md`, one join and one pack: `python batch/chain.py before leviathanCoast,soulValley,venomJungle,thousandIsles`, after the dry runs of all four.
 6. **Unity.** Run that file's text as ONE `execute_code` call (codedom, safety_checks false). The call may answer "failed" and still run: go by `batch/log/batch-leviathanCoast.txt`, lines after this run's `UNITY started`, to `DONE in Unity`. It builds the land (about 5 min), joins the world (about 3 min), checks, packs (about 27 min).
 7. **After**, in the background: `python batch/chain.py after leviathanCoast`. Kept places, border and town walks, pictures, contact sheets; summary in `batch/log/batch-leviathanCoast-summary.txt`.
 8. **Stories**, when nothing else runs: `python stories/story-check.py leviathanCoast1 leviathanCoast`.
 
 ## Checks
-Must hold in the land's report and check files (`unity/out/leviathanCoast-*-check.txt`):
+**Expected, not measured**: these need Unity. They must hold in the land's report and check files (`unity/out/leviathanCoast-*-check.txt`):
 - Place check: 130 ways, 0 cut short. Road check: 90 ways, 0 cut short. The Saltgrass lookout trail failed there twice in the last build (10581 E, 1663 N); the new mound should cure it.
 - Village check: 0 walk into something, 0 off the ground, 0 with no way home. Way check: 6 walks touched a thing last time, all goods barrels; fewer is better.
 - Border check: 0 steps over 2 cm.
@@ -83,9 +86,10 @@ Good, leave alone: arrival, pier, waterfall, sea stacks, the bones.
 - **Arches:** new at the Cloudpiercer and south road borders. The Kunlun one moves out from 9360,528 to the border at 9270,557.
 - **Border country:** a `border` entry (pines, stones, scrub; ground fades over 120 m).
 - **Halts:** `haltCloud`, `haltKunlun`, `haltSouth`, `haltFerry`, added last in `places` so earlier places keep their dice. Only props that bring no person.
-- **Paths:** beach tower (35%), Sea Gate pavilion (35%) and ridge pagoda (34%) get `grade` 0.24. A gentler path is longer, and may find no way: read the report.
+- **Paths:** beach tower (35%), Sea Gate pavilion (35%) and ridge pagoda (34%) get `grade` 0.24, the shipwright's slip 0.16. All four were found.
 - **Saltgrass lookout trail**, cut short at 10581 E, 1663 N: a small mound raises its footing there. Unproven; if it still stops, the trail needs a code change.
-- **Moved today:** a lamp and a bench by the ridge pagoda. They would have stood on its path and been left out without a word.
+- **Moved off paths and slopes:** a lamp, bench, rock and pine by the ridge pagoda, the beach tower's tent, the waystones at `haltCloud` and `haltFerry`, and `haltFerry`'s baskets. They would have been left out without a word, or hung over a drop.
+- **Seats held in place:** `seatFerry` where it stands today (9161, -372). `seatNorth` moves from 10559,1570 to 10696,1375, 74 m from the slip: the slip's path now runs over the old spot.
 
 ## House set: made, 2026-12-21
 Whole: 41 models in `art/blender/out/homes-leviathanCoast/`, looked at from front and back (`sheet-front.jpg`, `sheet-back.jpg`). **Not installed, not seen in Unity.** Tarred boards, sea-grey stone, slate weighted with stones, floats. Roof edges are now tarred timber (they came out orange), and the roof stones show. No `colours` were added: the set carries the look.

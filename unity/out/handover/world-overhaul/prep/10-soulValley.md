@@ -1,11 +1,14 @@
 # 10 Valley of Wailing Souls: ready to build, 2026-12-21
 
 Plan: `prep/plans/soulValley.json` (today's plan, edited). Views: `prep/views/soulValley.txt`, 27.
-**Nothing was built, dry run or seen in the game.** Marks: **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
-**Checked by script, 2026-12-21** (no Unity): the plan parses, every model is in the kit or the set, no arch, halt, seat or walk stands in water, nothing set round a place is on a road, in water or in a house, and no house's middle lies in another. **Plot outlines:** five pairs of Lantern Rest plots do at their edges, the worst by 2.8 m near -2581 E, 2042 N and 2.4 m near -2573 E, 2058 N; look there for a wall inside a wall. Those plots are today's, not new. This used the last dry run's ground (12-18 and 12-19).
+**Dry run without Unity, 2026-12-22 01:18**, this plan as it is.
+**Nothing was built in Unity or seen in the game.** Marks: **measured** = that dry run, **expected** = not run, **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
+**Checked by script, 2026-12-21** (no Unity): the plan parses, every model is in the kit or the set, no arch, halt, seat or walk stands in water, nothing set round a place is on a road, in water or in a house, and no house's middle lies in another. **Plot outlines:** five pairs of Lantern Rest plots do at their edges, the worst by 2.8 m near -2581 E, 2042 N and 2.4 m near -2573 E, 2058 N; look there for a wall inside a wall. Those plots are today's, not new. Outlines used older ground (12-18 and 12-19).
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project** (by `ember-finish`, uncommitted until Ember is done). Do not apply them again.
 
 ## Run it, in this order
+**First, once for all lands:** put the two-line fix at the top of `prep/SCHEDULE.md` into `batch/harness/ready.py`. Without it `spans.py work` and `chain.py before` stop with "not whole in the kit", even after `install.py`.
+
 From the repo root:
 ```bash
 python art/blender/landhomes/install.py soulValley
@@ -27,22 +30,24 @@ cp world-overhaul/prep/plans/soulValley.json ../../AscendantDaoSteam/Assets/Worl
 python batch/spans.py work soulValley --force
 ```
 3. **Two dry runs**, 1 to 2 minutes and about 1 GB each, no Unity: first today's plan, saved as `dry0.json`, then the new plan. Never beside a pack or the game. It writes `batch/run-now/unity/out/soulValley.json`, `-report.txt`, `-road-ways.txt`, `-place-ways.txt`. Compare the two with a copy of `unity/out/overhaul/v1/cmp.py` (change its two file names in line 2).
-4. **Expect in the second report:**
+4. **The second report should say** (measured, unless marked):
    - Roads 18, bridges 3, the same as the first run. Lantern Rest 96, Gorgehead 14, Plumbank 18, Lampfold 12, countryside 18: all placed.
-   - `a gate over` 6 times (was 3). The three inner gates are today's and stand where they did. 15 places (was 12): 3 halts.
-   - Kept places: 3 fish, 9 herb, 1 hidden, 2 hunt, 1 king, 1 lair, 3 land, 3 landmark, 13 meeting, 10 ore, 5 seat, 3 secret, 12 shelter, 5 wood. Same counts.
-   - `ferns, low plants and flowers kept off bare ground: N`, with N large: most of this land is bare.
-   - `models used` names `hmSoul…`. Town houses stay in Lantern Rest only. No `no kit model fits`, no `with no model`.
+   - `a gate over` 6 times (was 3). The three inner gates are today's and stand where they did. New: Azure -1313,1178, Willowmere -2209,306, Frostpeak -337,2287. The 3 halts have a line each.
+   - Kept places: 3 fish, 9 herb, 1 hidden, 2 hunt, 1 king, 1 lair, 3 land, 3 landmark, 13 meeting, 10 ore, 5 seat, 3 secret, 12 shelter, 5 wood. Same counts; some herbs, wood and clearings stand elsewhere.
+   - The path to the Circle's west pavilion: 22% (was 28).
+   - `no room for the long bank` is there today as well.
+   - In **Unity's** report, not the dry run (expected): `ferns, low plants and flowers kept off bare ground: N`, with N large: most of this land is bare.
+   - In **Unity's** report, not the dry run (expected): `models used` names `hmSoul…`. Town houses stay in Lantern Rest only. No `no kit model fits`, no `with no model`.
 ```bash
 python batch/chain.py before soulValley
 ```
-5. **Before Unity.** Builds the bridges' models and the land's own set in Blender, then writes `batch/chain/unity-soulValley.cs`. Several lands share one join and pack: put their names in one list with commas.
+5. **Before Unity.** Builds the bridges' models and the land's own set in Blender, then writes `batch/chain/unity-soulValley.cs`. Lands 9 to 12 are group B in `SCHEDULE.md`, one join and one pack: `python batch/chain.py before leviathanCoast,soulValley,venomJungle,thousandIsles`, after the dry runs of all four.
 6. **Unity.** Run that file's text as ONE `execute_code` call (codedom, safety_checks false). The call may answer "failed" and still run: go by `batch/log/batch-soulValley.txt`, lines after this run's `UNITY started`, to `DONE in Unity`. It builds the land (about 7 min), joins the world (about 3 min), checks, packs (about 27 min).
 7. **After**, in the background: `python batch/chain.py after soulValley`. Kept places, border and town walks, pictures, contact sheets; summary in `batch/log/batch-soulValley-summary.txt`.
 8. **Stories**, when nothing else runs: `python stories/story-check.py soulValley1 soulValley`.
 
 ## Checks
-Must hold in the land's report and check files (`unity/out/soulValley-*-check.txt`):
+**Expected, not measured**: these need Unity. They must hold in the land's report and check files (`unity/out/soulValley-*-check.txt`):
 - Place check: 144 ways, 0 cut short. Road check: 90 ways, 0 cut short.
 - Village check: 0, 0, 0. Way check: 5 walks touched a thing last time; look for the water vat (-2365 E, 806 N) and the woodpile (-1570 E, 1160 N) by name.
 - Border check: 0 steps over 2 cm.
@@ -86,11 +91,12 @@ Good, leave alone: violet ground, stone needles, the Circle, the great bridge, t
 - **Ground:** the main violet stays. Five patches: a wide blend, the green country, Plumbank, Gorgehead, Lampfold.
 - **Trees:** plum and dead trees stay the land's look, so `blossom` is **not** set to 0: that would turn planted plums into willows. A swap list does the work, with plum groves and dead lone trees (`grove`, `lone`). Frostpeak's tall and dark firs are still borrowed at its border, on purpose, so the two woods mix.
 - **Houses:** `homesSoul` in four towns and the farms; Lantern Rest has `keep: "market"`.
-- **Arches:** `soulGate` near each border: Azure (-1330, 1160 asked; by the last roads it stands at about -1313, 1178), Willowmere (-2214, 310), Frostpeak (-340, 2283). The three inner gates stay.
+- **Arches:** `soulGate` near each border: Azure (-1313, 1178), Willowmere (-2214, 310), Frostpeak (-340, 2283). The three inner gates stay.
 - **Border country:** a `border` entry (dead trees, plums, stones; ground fades over 160 m).
 - **Halts:** `haltAzure`, `haltWillow`, `haltFrost`, added last in `places`.
 - **Lone places:** things round the Circle, Last Word, Empty Armour, the three pavilions and two Nine Star halls. The Circle's own ring is left clear.
-- **Moved today:** a lamp by the Circle's west pavilion, which would have stood on its path and been left out.
+- **Moved off the path or road:** a lamp by the Circle's west pavilion, `haltAzure`'s dead tree, `haltWillow`'s waystone.
+- **Seat held in place:** `seatNeedles`, at -1429,2366, within 12 m of where it stands today.
 - **Path** to the Circle's west pavilion: `grade` 0.22 (was 28%).
 
 ## House set: made, 2026-12-21

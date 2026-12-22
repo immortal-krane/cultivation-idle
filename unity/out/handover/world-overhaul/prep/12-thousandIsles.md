@@ -1,11 +1,14 @@
 # 12 The Thousand Isles: ready to build, 2026-12-21
 
 Plan: `prep/plans/thousandIsles.json` (today's plan, edited). Views: `prep/views/thousandIsles.txt`, 27.
-**Nothing was built, dry run or seen in the game.** Marks: **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
-**Checked by script, 2026-12-21** (no Unity): the plan parses, every model is in the kit or the set, no arch, halt, seat or walk stands in water, nothing set round a place is on a road, in water or in a house, and no house's middle lies in another. **Plot outlines:** two pairs touch, by 0.9 m near 9160 E, -2054 N and 0.4 m near 9109 E, -2080 N in Pearlhaven. Those plots are today's, not new. This used the last dry run's ground (12-18 and 12-19).
+**Dry run without Unity, 2026-12-22 01:18**, this plan as it is.
+**Nothing was built in Unity or seen in the game.** Marks: **measured** = that dry run, **expected** = not run, **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
+**Checked by script, 2026-12-21** (no Unity): the plan parses, every model is in the kit or the set, no arch, halt, seat or walk stands in water, nothing set round a place is on a road, in water or in a house, and no house's middle lies in another. **Plot outlines:** two pairs touch, by 0.9 m near 9160 E, -2054 N and 0.4 m near 9109 E, -2080 N in Pearlhaven. Those plots are today's, not new. Outlines used older ground (12-18 and 12-19).
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project** (by `ember-finish`, uncommitted until Ember is done). Do not apply them again.
 
 ## Run it, in this order
+**First, once for all lands:** put the two-line fix at the top of `prep/SCHEDULE.md` into `batch/harness/ready.py`. Without it `spans.py work` and `chain.py before` stop with "not whole in the kit", even after `install.py`.
+
 From the repo root:
 ```bash
 python art/blender/landhomes/install.py thousandIsles
@@ -23,22 +26,22 @@ cp world-overhaul/prep/plans/thousandIsles.json ../../AscendantDaoSteam/Assets/W
 python batch/spans.py work thousandIsles --force
 ```
 3. **Two dry runs**, 1 to 2 minutes and about 1 GB each, no Unity: first today's plan, saved as `dry0.json`, then the new plan. Never beside a pack or the game. It writes `batch/run-now/unity/out/thousandIsles.json`, `-report.txt`, `-road-ways.txt`, `-place-ways.txt`. Compare the two with a copy of `unity/out/overhaul/v1/cmp.py` (change its two file names in line 2).
-4. **Expect in the second report:**
-   - Roads 22, bridges 4, boardwalks 4 (about 235 m, was 251), the same as the first run otherwise. Pearlhaven 100, Goldsteps 18, Netmend 15, Lotus Ring 12, countryside 14: all placed.
-   - `a gate over` 3 times (was 0). 14 places (was 11): 3 halts.
+4. **The second report should say** (measured, unless marked):
+   - Roads 22, bridges 4, boardwalks 4 (236 m, was 251), the same as the first run otherwise. Pearlhaven 100, Goldsteps 18, Netmend 15, Lotus Ring 12, countryside 14: all placed.
+   - `a gate over` 3 times (was 0). They stand at 9069,-2208, 9481,-2262 and 9771,-3121. The 3 halts have a line each.
    - Kept places: 3 fish, 9 herb, 1 hidden, 2 hunt, 1 king, 1 lair, 3 land, 3 landmark, 3 meeting, 10 ore, **7 seat** (was 6), 3 secret, 5 wood. Herbs, ore and wood may stand elsewhere: they are dealt after the seats.
-   - `the seat across from the island` near 9707 E, -3292 N, facing east. **If its line is missing, stop**: `islandBreathes` cannot end without it.
-   - `models used` names `hmIsles…` and no `resCommon…` or `resRich…`. No `no kit model fits`, no `with no model`.
+   - `the seat across from the island` at 9705 E, -3287 N, facing east to the island. **If its line is missing, stop**: `islandBreathes` cannot end without it.
+   - In **Unity's** report, not the dry run (expected): `models used` names `hmIsles…` and no `resCommon…` or `resRich…`. No `no kit model fits`, no `with no model`.
 ```bash
 python batch/chain.py before thousandIsles
 ```
-5. **Before Unity.** Builds the bridges' models and the land's own set in Blender, then writes `batch/chain/unity-thousandIsles.cs`. Several lands share one join and pack: put their names in one list with commas.
+5. **Before Unity.** Builds the bridges' models and the land's own set in Blender, then writes `batch/chain/unity-thousandIsles.cs`. Lands 9 to 12 are group B in `SCHEDULE.md`, one join and one pack: `python batch/chain.py before leviathanCoast,soulValley,venomJungle,thousandIsles`, after the dry runs of all four.
 6. **Unity.** Run that file's text as ONE `execute_code` call (codedom, safety_checks false). The call may answer "failed" and still run: go by `batch/log/batch-thousandIsles.txt`, lines after this run's `UNITY started`, to `DONE in Unity`. It builds the land (about 7 min), joins the world (about 3 min), checks, packs (about 27 min).
 7. **After**, in the background: `python batch/chain.py after thousandIsles`. Kept places, border and town walks, pictures, contact sheets; summary in `batch/log/batch-thousandIsles-summary.txt`.
 8. **Stories**, when nothing else runs: `python stories/story-check.py thousandIsles1 thousandIsles`.
 
 ## Checks
-Must hold in the land's report and check files (`unity/out/thousandIsles-*-check.txt`):
+**Expected, not measured**: these need Unity. They must hold in the land's report and check files (`unity/out/thousandIsles-*-check.txt`):
 - Place check: 102 ways, 0 cut short. The divers' walk failed there last time (8705 E, -2512 N). Road check: 62 ways, 0 cut short.
 - Village check: 0, 0, 0. Way check: 1 walk touched a thing last time.
 - Border check: 0 steps over 2 cm.
@@ -83,8 +86,9 @@ Good, leave alone: the harbour shape, palace and stair, limestone stacks, divers
 - **No road leaves this land, so no border arches and no `border` entry.** Instead, a pale stone arch where the west and east roads leave Pearlhaven and one off the ring boat. Halts at Netmend, on the north shore, and at the ring boat, added last in `places`.
 - **Divers' walk**, stuck at 8705 E, -2512 N. **Cause found:** the land's last built tile ends at 8704 E, and the walk was planned to 8719, so its last boards were never laid. It now ends at 8702. My first guess, the corner, was wrong.
 - **Pagoda path:** `grade` 0.24 (was 28%).
-- **One new seat**, `seatBreath`, "the seat across from the island", at 9707 E, -3292 N, on the sand bar 67 m from the island and facing it. My first point left it up to 60 m to wander, where the nearest water could have turned it away from the island.
-- **Moved today:** the west arch, from 9040 E to 9069 E, -2208 N: one foot stood in water. A lamp by the east pagoda, which stood on its path.
+- **One new seat**, `seatBreath`, "the seat across from the island", at 9705 E, -3287 N, on the sand bar 69 m from the island and facing it. My first point left it up to 60 m to wander, where the nearest water could have turned it away from the island.
+- **A low mound** at 9680,-3238 joins that sand bar to the ring island. Without it about 16 m of water cut the seat off, and the dry run found no room for it.
+- **Moved:** the west arch, from 9040 E to 9069 E, -2208 N: one foot stood in water. Off paths and out of a house: two lamps and a palm by the east pagoda, the north pagoda's bench, the east pavilion's palm, `haltNetmend`'s tent, `haltRing`'s waystone.
 
 ## House set: made, 2026-12-21
 Whole: 41 models in `art/blender/out/homes-thousandIsles/`, looked at from front and back (`sheet-front.jpg`, `sheet-back.jpg`). **Not installed, not seen in Unity.** White and shell-pink walls, pale thatch, turquoise glaze and doors. Roof edges are sun-bleached timber.
@@ -110,7 +114,7 @@ Whole: 41 models in `art/blender/out/homes-thousandIsles/`, looked at from front
 **My recommendation: do it, in this land's rebuild.** It is small, and it is the whole point of the place.
 
 ## Other recorded faults
-- No rain shelters: harmless. A roof is 30 m away on average, 155 m at most.
+- No rain shelters: harmless. A roof is 28 m away on average, 131 m at most (measured).
 - Ferry landings: never tried in the game. Needs a play check, no plan change.
 - A melon cart may block a Spirit Jade spot (9628 E, -3159 N): look after the build.
 - No jade cutting. **My recommendation: drop the name.**
