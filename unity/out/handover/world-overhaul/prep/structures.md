@@ -150,6 +150,7 @@ Nothing is left here but caverns for six lands, which are not approved.
 - **Paused by the owner, 2026-12-22. Still to do:** Blender's own pictures of 41 of the 48 finds, whole and searched (`structures/finds-1.jpg` to `finds-4.jpg`; `finds-5.jpg` is made), after building the `finds` set in a copy with the new
   sand and checking that its colour sheet did not move. The job is in `art/blender/out/_try/last_pics2.sh`; nothing starts by itself.
 - **Drafted on paper, not built:** the raised granary one can go into, with its room, and the missing words for the halls of Venom and Soul Valley. Everything about them is in `insides.md`.
+- **Also drafted on paper, not built:** a restaurant one can go into for Ember's city, with a dining floor, a counter and a kitchen (`insides.md`, "Ember's restaurant").
 - The sand under `sandBones` and `sandUrn` was greyer than the ground: warmer in `finds.py` since, and it comes with the next `build.py -- --set finds`.
 - The buried caravan's sand mounds (`dunes.py`) read as hard flat facets, paler than the sand round them.
 - `sandColumns` stands at nine places in Mirage: one or two other ruins would help.

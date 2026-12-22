@@ -1,4 +1,4 @@
-"""Takes the open granary and its room, and nothing else, from a kit built in a private copy into the real kit (insides.md, step 3).
+"""Takes the open granary and the restaurant with their rooms, and nothing else, from a kit built in a private copy into the real kit (insides.md, step 3).
 
 python unity/out/handover/world-overhaul/prep/insides-take.py <the copy's out folder> [--do]
 
@@ -11,7 +11,7 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), *['..'] * 5))
 KIT = os.environ.get('KIT') or os.path.join(ROOT, 'art', 'models', 'steam', 'kit')
-NEW = ('countryStoreOpen', 'countryStoreRoom0')
+PAIRS = (('countryStoreOpen', 'countryStoreRoom0'), ('restaurantOpen', 'restaurantRoom0'))  # the restaurant only where restaurant-kit.patch was in the copy
 src = sys.argv[1]
 
 
@@ -26,6 +26,7 @@ if moved:
     sys.exit(f'STOP: {len(moved)} colours lie elsewhere on the copy\'s sheet: {moved[:5]}')
 rows = {v['name']: v for v in theirs['variants']}
 old = {v['name']: v for v in ours['variants']}
+NEW = [n for pair in PAIRS if pair[0].startswith('country') or set(pair) & set(rows) for n in pair]
 if set(NEW) - set(rows):
     sys.exit(f'STOP: not in the copy: {sorted(set(NEW) - set(rows))}')
 for field in ('w', 'd', 'triangles', 'sockets'):  # the closed one must have come out as it was
