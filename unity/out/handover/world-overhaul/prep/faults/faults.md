@@ -1,4 +1,4 @@
-# Faults that belong to no single land: twenty drafts
+# Faults that belong to no single land: twenty-one drafts
 
 Drafted 2026-12-21 and 22 against the working files. Others apply them: see the git log and `git status` for which are in. No change to the save's shape.
 
@@ -11,7 +11,9 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 **Already in the working files (2026-12-22):** `walks-by-goods` and `arch-trees`, put in by `lands-6-8`. They no longer apply, which is right.
 **Checked, 14 to 21:** the six new patches and `emberhook-pine` apply together, in two opposite orders. The Python was run through a small stand-in for Blender (no Blender was allowed), which counts the shapes and draws rough pictures. **Not compiled, no shader compiled, no Blender, no Unity.**
 **In the project, built and run in the game (2026-12-22, `67836a68`): 1 to 4 and 6 to 10.** They no longer apply, which is right. All passed but one point of 3: a burst without qi was not tried by its check, which is mended and needs the next pack.
-**Not checked:** 5 and 11 to 22: nothing of them has been run or seen in the game.
+**Not checked:** 5, 13 to 22 and 25: nothing of them has been run or seen in the game.
+**`walks-by-goods` and `arch-trees`, reported by `lands-6-8` after its first build of lands 6 to 8 (2026-12-22):** `walks-by-goods` works: nobody walks into a thing. Walks with no way round went from 4 to 2 in Frostpeak, 2 to 4 in Kunlun and 0 to 2 in Mirage; a second build may change that. `arch-trees` is not enough alone: pines still stood before two gates. `lands-6-8` has added its own clearing (`ShowFaces`), not yet seen in the game.
+**3, a burst without qi:** still not proven. Its check is being run again by `lands-6-8`.
 
 | Patch | Fault | Needs |
 | --- | --- | --- |
@@ -35,6 +37,7 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 | `ember-plan.patch` | The pill sect on bare ash; one gate on every road | with `ember-look`, never without it |
 | `poor-windows.patch` | Slagfoot, and every poor house, dark at night | any land rebuild, then pack |
 | `cave-door.patch` | A cave's way in looks like a dead end | kit build, land rebuild, pack |
+| `pier-lantern.patch` | Pier lanterns float under their arms | `--set mire` build, Blackwind rebuild, pack |
 
 ## 1. Landing on a pier: `land-on-piers.patch`
 - **Player sees:** coming down over a pier or a low beach, they stop about 1.4 m over the water and never land.
@@ -241,10 +244,11 @@ Look at the Blender pictures before any land build: the Colossus's face and hand
   4. The hard line is where the sheet turns upright: the shader changes from streaks to threads within a few degrees.
 - **What a fix takes:** no shore foam on an upright sheet; dimmer white there; more dark water between the threads; a wider change at the lip. Beyond the shader, spray and a pool of foam at the foot. A shader change needs only a pack.
 - **Why not drafted:** small, but not sure. The strengths have to be set by eye in Unity, by day and at night, and every land's falls share this shader. Take `falls-west-foot`, `falls-east-foot` and `n2-falls` before and after.
-- **The grey slab beside the right-hand fall:** not found by reading. `falls-slab` is aimed at it.
+- **Seen in the game (`lands-6-8`'s pictures, 2026-12-22):** the west fall is a flat white sheet with a hard line at its lip; the east one shows its threads better.
+- **The grey slab:** not a separate stone. It is a wedge of the cliff showing through a gap in the east fall's sheet, almost from the lip to the pool. The west fall also has torn green spikes of ground beside it. Both are the ground's shape, not the shader, and nobody has drafted them.
 
 ## 24. New views: `../views/second-look.txt`
-Eighteen views in the usual form, for `-savecheck views`. **Not run.** Spots were checked against the foretold ground.
+In the usual form, for `-savecheck views`. **Run once by `lands-6-8`**; the notes are in `unity/out/overhaul/g6a/extra-look.md`. Three were aimed badly and are aimed again (marked * in the file); those have not been run since.
 | Views | Look for |
 | --- | --- |
 | `reed-pier-*` | feet on the boards, not in the water; rails, boats and houses on their posts |
@@ -254,6 +258,12 @@ Eighteen views in the usual form, for `-savecheck views`. **Not run.** Spots wer
 | `den-door*` | section 22. The player may be attacked there |
 
 **Inside the caves:** a view cannot be set there, since each one starts from what is overhead. Use the check that walks underground (`-savecheck under`).
+
+## 25. Lanterns float over the piers: `pier-lantern.patch`
+- **Player sees:** on Reedmoor's piers and the Blood Moon's walks, the lantern hangs in the air under its arm (`reed-pier-south.png`).
+- **Cause (read):** `boardwalk` in `mire.py` hangs the lantern at 2.2 m, but the arm is at 2.6 m.
+- **Fix:** hang it at 2.58 m. It then also clears people's heads: its foot was at 1.5 m and is now at 1.9 m.
+- **Needs:** `--set mire` build, a Blackwind rebuild, a pack. No new colour. **Checked:** applies, and the Python compiles. **Unproven:** not seen in Blender or the game.
 
 ## Already closed, or waiting for a rebuild
 - **"Found from too far off", 13 places:** no patch. The list in `SECRETS.md` says the opposite: the place to stand was *outside* the finding distance. `Folk.Reach` now also counts standing at the builder's spot. The bell under the ice and the turtle island are found from their shore, about 62 to 64 m off, because nobody can walk to them.
