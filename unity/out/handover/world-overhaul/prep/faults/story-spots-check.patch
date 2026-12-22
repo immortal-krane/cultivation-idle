@@ -5,7 +5,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs b/unity/As
              {
                  var s = land.sites.Find(b.site); if (s == null) { said.Add("FAIL " + key + ": no place " + b.site); yield break; }
                  yield return Put(s.stand, s.yaw); how = "stood at " + s.id;
--                if (b.verb.Length > 0) { yield return Up(() => s.at, 1.2f, 6f); yield return Until(() => Stories.Speaking, 3f); bool asked = Stories.Speaking;
+-                if (b.verb.Length > 0) { yield return Up(() => s.at, 1.2f, 9f); yield return Until(() => Stories.Speaking, 3f); bool asked = Stories.Speaking;
 +                if (b.dry) // the nearest ground out of the water, as somebody walking there would be asked
 +                {
 +                    bool found = false;
@@ -18,7 +18,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs b/unity/As
 +                        }
 +                    how = found ? "stood dry before " + s.id : "NO dry ground before " + s.id;
 +                }
-+                if (b.verb.Length > 0) { if (!b.dry) yield return Up(() => s.at, 1.2f, 6f); yield return Until(() => Stories.Speaking, 3f); bool asked = Stories.Speaking;
++                if (b.verb.Length > 0) { if (!b.dry) yield return Up(() => s.at, 1.2f, 9f); yield return Until(() => Stories.Speaking, 3f); bool asked = Stories.Speaking;
                      if (!asked && ByAir.Contains(key)) { w.Teleport(s.at + Vector3.up * 12f, s.yaw); w.Fly(); yield return Until(() => Stories.Speaking, 4f); asked = Stories.Speaking; how += ", flown over it"; }
                      yield return Tap(Key.E, 1f); how += asked ? ", asked to " + b.verb + " and pressed" : ", NOT asked to " + b.verb; }
              }
