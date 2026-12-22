@@ -3,7 +3,7 @@
 Plan: `prep/plans/cloudpiercer.json` (today's plan, edited). Views: `prep/views/cloudpiercer.txt`, 38.
 **Not built and not seen in the game.** Marks: **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
 **Checked by script, 2026-12-21** (no Unity): the plan parses; every model is in the kit or the set; the four patches below go on one after another in a copy; no arch, halt or seat stands in water, in a house or off the land's own tiles; no arch's foot is on another road; nothing set round a place is in water, in a house, on a road or on a path. **Plot outlines:** one pair touches by 1.1 m at (8459, 3031), the stele at the foot of the Long Stair and the ground beside it; that is today's. This used the ground of the last dry run (12-18), so places the new plan moves are checked on the old ground.
-**Dry run: passes** (another session's private copy, 2026-12-21, 23:12 to 23:28, with every house set in place; results read 12-22). Every house of every town placed, roads and bridges as today, no building on a road, no cabin or old farmhouse left. **Changed after that run, not yet run again:** the waystones of the Kunlun and sea halts, which reached onto the road's edge.
+**Dry run: passes** (another session's private copy, 2026-12-21, 23:12 to 23:28, with every house set in place; results read 12-22). Every house of every town placed, roads and bridges as today, no building on a road, no cabin or old farmhouse left. **Changed after that run, not yet run again:** the waystones of the Kunlun and sea halts; the first reached onto the road.
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project**. Do not apply them again.
 
 ## Run it, in this order
