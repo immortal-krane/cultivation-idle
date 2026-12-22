@@ -43,6 +43,7 @@ Pictures: `unity/out/overhaul/u1/s2-air.jpg`, `s2-street.jpg`, `s2-border.jpg`, 
 - **Street walkers in every open town without named lanes** (new rule, used by Reedmoor). Recommend: keep.
 
 ## Decided
+- 2026-12-22, the seven place names shared by two lands, asked by the coordinating session, the owner: "Fix them". New finds are saved with their land; an old find counts in the land the save shows they visited, or in both if it cannot tell; only the Steam game changes. `prep/faults/namesakes.patch` (section 10 of `faults.md`), drafted and not yet applied.
 - 2026-12-21, fights and finds, asked by the coordinating session, the owner: "yes to all three, use your recommendations". Patches in `prep/faults/` (sections 7 to 9 of `faults.md`), drafted and not yet applied:
   (1) Safe perches: a beast that cannot reach its attacker for 3 seconds goes home and heals.
   (2) Warning before a blow: a faint ring and a growl before a beast strikes, with no change to timing or damage.

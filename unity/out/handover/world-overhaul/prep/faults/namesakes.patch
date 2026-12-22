@@ -1,0 +1,236 @@
+diff --git a/src/steam/roundtrip.test.ts b/src/steam/roundtrip.test.ts
+index 99fe6c9..a759a63 100644
+--- a/src/steam/roundtrip.test.ts
++++ b/src/steam/roundtrip.test.ts
+@@ -276,6 +276,24 @@ describe('a save made at work in the Steam world, on the website and back', () =
+     expect(names(progress(world)).sort()).toEqual(names(progress(g.state)).sort());
+   });
+ 
++  it('places found, told by their land: the website keeps every one as it stands, and Steam reads them back', async () => {
++    start();
++    const found = ['arrival', 'cliffPavilion', 'kunlun:cliffPavilion', 'willowmere:arrival', 'willowmere:town:greyheron'];
++    const was = onSteam();
++    const left = { ...standing(was), found };
++    server.rows.set(`${server.user}:0`, {
++      user_id: server.user, slot: 0, data: JSON.parse(steam.row(JSON.stringify(left))) as Raw, save_version: was.version, character_name: was.player.name,
++      realm: was.player.realm, stage: was.player.stage, play_sec: was.playSec, updated_at: new Date(Date.now()).toISOString(),
++    });
++    const got = (await cloud.fetchCloudSave(server.user, 0))!;
++    expect(got.state.edited ?? false, 'not marked as edited').toBe(false);
++    expect(got.state.version, 'no new save version').toBe(was.version);
++    expect(steamFoundOf(got.state)).toEqual(found);
++    const g = openOnWeb(got.state);
++    pass(10, () => g.update(Date.now()));
++    await toSteam(g, got.stamp, left);
++  });
++
+   it('left at work and opened two hours later: the website and Steam make the same of the time away', async () => {
+     start();
+     expect(steam.work(...FURNACE, PILL)).toBe('');
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsKeeper.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsKeeper.cs
+index a21f6b2..4a32b67 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsKeeper.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsKeeper.cs
+@@ -24,7 +24,7 @@ namespace AscendantDao.EditorTools
+             keep.places = all.ToArray();
+             report.Add("The save's named places: " + keep.places.Length + (keep.male == null || keep.female == null ? " (a player figure is missing)" : ""));
+             var ids = new HashSet<string>();
+-            foreach (var p in keep.places) if (!ids.Add(p.id == SaveKeeper.Arrival ? p.region + ":" + p.id : p.id)) Debug.LogError("[World] two places share the save id " + p.id);
++            foreach (var p in keep.places) if (!ids.Add(SaveKeeper.Known(p))) Debug.LogError("[World] two places share the save id " + p.id);
+         }
+ 
+         static List<NamedPlace> NamedPlaces(Vector3 spawn)
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Core/Crossplay.cs b/unity/AscendantDaoSteam/Assets/Scripts/Core/Crossplay.cs
+index fb2cf08..97c533c 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Core/Crossplay.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Core/Crossplay.cs
+@@ -281,6 +281,51 @@ namespace AscendantDao.Crossplay
+             if (f != null && f.Kind == JsonKind.Array) foreach (var x in f.Items) if (x.AsString() != null) list.Add(x.AsString());
+             return list;
+         }
++
++        // ---- Steam's own from here: the website keeps the list as it stands and never reads a name in it.
++        /// <summary>The land whose places came first: their names stand in the save without it.</summary>
++        const string First = "azureFoothills";
++
++        /// <summary>What a place is called in the save: its land and its id, since two lands may use one id.</summary>
++        public static string Name(string land, string id)
++        {
++            return land == First || id.StartsWith(land + ":", StringComparison.Ordinal) ? id : land + ":" + id;
++        }
++
++        /// <summary>
++        /// The list with every place told by its land. A place found before lands were written down goes to the land that has
++        /// it; where several have, to each of them the save shows they have been in, or to all of them when it cannot tell.
++        /// Names this build does not know stay as they are. `places`: the land and the id of every place.
++        /// </summary>
++        public static List<string> Settle(IList<string> was, IEnumerable<KeyValuePair<string, string>> places, JsonValue save)
++        {
++            var names = new HashSet<string>(); var lands = new Dictionary<string, List<string>>();
++            foreach (var p in places)
++            {
++                names.Add(Name(p.Key, p.Value));
++                List<string> of; if (!lands.TryGetValue(p.Value, out of)) lands[p.Value] = of = new List<string>();
++                if (!of.Contains(p.Key)) of.Add(p.Key);
++            }
++            var been = new HashSet<string>(); Action<JsonValue> trod = x => { var id = x?.AsString(); if (id != null) been.Add(id); };
++            var map = save?["map"]; var place = save?["steam"]?["place"];
++            var visited = map?["visited"]; if (visited != null && visited.Kind == JsonKind.Array) foreach (var x in visited.Items) trod(x);
++            trod(map?["regionId"]); trod(place?["regionId"]); trod(place?["counts"]);
++            // They may have walked into a land without the journey: what only that land has says so.
++            foreach (var f in was)
++            {
++                List<string> of; if (lands.TryGetValue(f, out of) && of.Count == 1) been.Add(of[0]);
++                int colon = f.IndexOf(':'); if (colon > 0 && names.Contains(f)) been.Add(f.Substring(0, colon));
++            }
++            var list = new List<string>(); Action<string> keep = n => { if (!list.Contains(n)) list.Add(n); };
++            foreach (var f in was)
++            {
++                List<string> of;
++                if (names.Contains(f) || !lands.TryGetValue(f, out of)) { keep(f); continue; }
++                var those = of.FindAll(been.Contains); if (those.Count == 0) those = of;
++                foreach (var land in those) keep(Name(land, f));
++            }
++            return list;
++        }
+     }
+ 
+     /// <summary>syncRules.ts: which copy of a cultivator to open.</summary>
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs
+index 3a05372..8c492da 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapTour.cs
+@@ -3,7 +3,8 @@
+ //   AscendantDao.exe -savecheck map -account <dir> -out <dir> [-shots]
+ //
+ // The save must be home in the Foothills with stones to spend (unity/out/handover/map/map-check.py makes one and reads what
+-// this writes). savecheck-map.txt: PASS or FAIL for each thing.
++// this writes). savecheck-map.txt: PASS or FAIL for each thing. With -twins or -twins-again it looks only at the places whose
++// ids two lands share (map-check.py -twins runs both): an old save's finds, a new find on foot, and all of it opened again.
+ using System;
+ using System.Collections;
+ using System.Collections.Generic;
+@@ -54,6 +55,8 @@ namespace AscendantDao.Game
+             yield return Until(() => k.Living && !k.rig.Holding, 120f);
+             if (!k.Living) { Done(file, "FAIL the engine is not running: " + (k.Engine != null ? k.Engine.Failure : "none")); yield break; }
+             yield return new WaitForSecondsRealtime(2f); k.Hud.CloseAll(); k.Engine.DismissAway(); yield return new WaitForSecondsRealtime(0.5f);
++            bool again = Array.IndexOf(Environment.GetCommandLineArgs(), "-twins-again") >= 0;
++            if (again || Array.IndexOf(Environment.GetCommandLineArgs(), "-twins") >= 0) { yield return Twins(again); k.Save(); yield return new WaitForSecondsRealtime(1f); k.Session.Flush(); Done(file, null); yield break; }
+             Say(k.Engine.Maps, "this build's engine knows the map (applymapengine.py was run before it was packed)");
+             yield return Shot("compass"); yield return Frames("closed");
+ 
+@@ -81,6 +84,23 @@ namespace AscendantDao.Game
+             k.Save(); yield return new WaitForSecondsRealtime(1f); k.Session.Flush(); Done(file, null);
+         }
+ 
++        void Twin(string region, string id, bool want)
++        {
++            var p = k.Spot(region, id); Say(p != null && k.Found(p) == want, region + "'s " + id + (p == null ? " is not in this build" : want ? " is found" : " is not found"));
++        }
++
++        /// <summary>The save says cliffPavilion and ridgePagoda with no land, a journey to Kunlun, and none to the lands that have a ridgePagoda.</summary>
++        IEnumerator Twins(bool again)
++        {
++            Twin("kunlun", "cliffPavilion", true); Twin("leviathanCoast", "cliffPavilion", false);
++            Twin("leviathanCoast", "ridgePagoda", true); Twin("mirageSands", "ridgePagoda", true);
++            Twin("soulValley", "gorgePavilion", again); Twin("southernWilds", "gorgePavilion", false);
++            if (again) yield break;
++            var p = k.Spot("soulValley", "gorgePavilion"); if (p == null) yield break;
++            k.rig.ReturnNear(p.at, p.facing); yield return null; yield return Until(() => !k.rig.Holding, 90f); yield return Until(() => k.Found(p), 15f);
++            Twin("soulValley", "gorgePavilion", true); Twin("southernWilds", "gorgePavilion", false); yield return Shot("twin");
++        }
++
+         void Done(string file, string fault)
+         {
+             if (fault != null) said.Add(fault);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
+index bd2e922..d445840 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
+@@ -97,7 +97,7 @@ namespace AscendantDao.Game
+             bool opened = Session.Open();
+             found.Add(Arrival);
+             if (!opened) { Told = Session.Note; return; }
+-            foreach (var id in Session.FoundInSave()) found.Add(id);
++            foreach (var id in Crossplay.Found.Settle(Session.FoundInSave(), Array.ConvertAll(places, p => new KeyValuePair<string, string>(p.region, p.id)), Session.Data)) found.Add(id);
+ 
+             bool woman = Session.Hero.Gender == "female" && female != null;
+             if (woman) Woman();
+@@ -214,8 +214,8 @@ namespace AscendantDao.Game
+             else if (!rig.walker.Flying) air = null; // asked again at each flight: they may have broken through
+         }
+ 
+-        /// <summary>What a place is called among those found. Every region has an arrival; the rest have ids of their own.</summary>
+-        static string Known(NamedPlace p) { return p.id == Arrival && p.region != Sect ? p.region + ":" + Arrival : p.id; }
++        /// <summary>What a place is called among those found: by its land too, since two lands may use one id.</summary>
++        public static string Known(NamedPlace p) { return Crossplay.Found.Name(p.region, p.id); }
+ 
+         static bool Reaches(NamedPlace p, Vector3 at)
+         {
+diff --git a/unity/Core.Tests/Program.cs b/unity/Core.Tests/Program.cs
+index 57adaf4..e6d6d40 100644
+--- a/unity/Core.Tests/Program.cs
++++ b/unity/Core.Tests/Program.cs
+@@ -173,6 +173,30 @@ static class Program
+             foreach (var v in new[] { before, after }) { v.Remove("steam"); v.Remove("csum"); }
+             Check("save: nothing else changed", after.StringifySorted(), before.StringifySorted());
+ 
++            // Places whose ids two lands share (Found.Settle): an old list settled once, by where the save shows they have been.
++            var world = new List<KeyValuePair<string, string>>();
++            foreach (var p in new[] { "azureFoothills arrival", "azureFoothills teahouse:door", "azureFoothills town:reed", "kunlun arrival", "kunlun cliffPavilion", "kunlun kunlun:mine", "kunlun haltDust",
++                "leviathanCoast arrival", "leviathanCoast cliffPavilion", "leviathanCoast town:ferry", "emberWastes haltDust", "emberWastes ashShrine" })
++            { var at = p.Split(' '); world.Add(new KeyValuePair<string, string>(at[0], at[1])); }
++            Func<string, string, string> settle = (found, save) => string.Join(",", Found.Settle(found.Split(','), world, JsonValue.Parse(save)));
++            const string both = "kunlun:cliffPavilion,leviathanCoast:cliffPavilion";
++            Check("twins: been to one land", settle("cliffPavilion", "{\"map\":{\"visited\":[\"azureFoothills\",\"kunlun\"]}}"), "kunlun:cliffPavilion");
++            Check("twins: been to both", settle("cliffPavilion", "{\"map\":{\"visited\":[\"kunlun\",\"leviathanCoast\"]}}"), both);
++            Check("twins: been to neither, so nothing is lost", settle("cliffPavilion", "{\"map\":{\"visited\":[\"azureFoothills\"]}}"), both);
++            Check("twins: a save with no map", settle("cliffPavilion", "{}"), both);
++            Check("twins: walked in, by what only that land has", settle("town:ferry,cliffPavilion", "{}"), "leviathanCoast:town:ferry,leviathanCoast:cliffPavilion");
++            Check("twins: walked in, by its town", settle("cliffPavilion,leviathanCoast:arrival", "{}"), "leviathanCoast:cliffPavilion,leviathanCoast:arrival");
++            Check("twins: walked in, by where they stand", settle("cliffPavilion", "{\"map\":{\"visited\":[\"kunlun\"]},\"steam\":{\"place\":{\"regionId\":\"leviathanCoast\"}}}"), both);
++            Check("twins: the first land's names, a land's own and unknown ones stand", settle("arrival,teahouse:door,town:reed,kunlun:mine,kunlun:arrival,somewhereNew", "{}"), "arrival,teahouse:door,town:reed,kunlun:mine,kunlun:arrival,somewhereNew");
++            Check("twins: a find is told by its land", Found.Name("kunlun", "cliffPavilion") + " " + Found.Name("kunlun", "kunlun:mine") + " " + Found.Name("kunlun", "arrival") + " " + Found.Name("azureFoothills", "arrival"), "kunlun:cliffPavilion kunlun:mine kunlun:arrival arrival");
++            // Saved, opened again after the journey to the other land, and settled again: the twin stays unfound.
++            var pair = open("twins", "{\"stamp\":\"" + JsonValue.Parse(Row(shared, version))["stamp"].AsString() + "\",\"slot\":0,\"data\":{\"version\":" + version + ",\"map\":{\"visited\":[\"kunlun\"]},\"steam\":{\"found\":[\"cliffPavilion\",\"haltDust\"]}}}");
++            var first = Found.Settle(pair.FoundInSave(), world, pair.Data); first.Add(Found.Name("emberWastes", "ashShrine"));
++            Check("twins: opened", string.Join(",", first), "kunlun:cliffPavilion,kunlun:haltDust,emberWastes:ashShrine");
++            pair.LeaveAt(At("one", 1), first); pair.Flush();
++            var reopened = open("twins", null); reopened.Data["map"]["visited"].Items.Add(JsonValue.Of("leviathanCoast"));
++            Check("twins: saved, opened again and still right", reopened.State + " " + string.Join(",", Found.Settle(reopened.FoundInSave(), world, reopened.Data)), "Synced kunlun:cliffPavilion,kunlun:haltDust,emberWastes:ashShrine");
++
+             // Cut short in the middle: the copy before it opens, the damaged one is put aside, and saving goes on.
+             var whole = File.ReadAllText(file("round"));
+             File.WriteAllText(file("round"), whole.Substring(0, whole.Length / 2));
+diff --git a/unity/out/handover/map/map-check.py b/unity/out/handover/map/map-check.py
+index 3ed20e9..f64a185 100644
+--- a/unity/out/handover/map/map-check.py
++++ b/unity/out/handover/map/map-check.py
+@@ -1,5 +1,6 @@
+ """Opens the map in the packaged game, zooms, and travels once, by key presses (Scripts/Game/MapTour.cs), on a throwaway save.
+    python map-check.py [-shots]        about a minute and a half
++   python map-check.py -twins          only the places whose ids two lands share: an old save, a new find, and opened again
+    python map-check.py --save <folder> only makes the save"""
+ import json, os, shutil, subprocess, sys, time
+ here = os.path.dirname(os.path.abspath(__file__)); repo = os.path.abspath(here + '/../../../..')
+@@ -10,9 +11,19 @@ row = json.load(open(repo + '/shared/fixtures/late-game-two-lives.json', encodin
+ # Home in the Foothills, at rest, with enough for one array.
+ d['action'] = None; d['activityQueue'] = type(d['activityQueue'])(); d['lastUpdate'] = int(time.time() * 1000); d['map'].update(regionId='azureFoothills', travellingTo=None); d['spiritStones'] = max(d['spiritStones'], 1e12)
+ for k in ('csum', 'sum', 'steam'): d.pop(k, None)
+-stones = d['spiritStones']
++stones = d['spiritStones']; twins = '-twins' in sys.argv
++if twins: d['map']['visited'] = ['azureFoothills', 'kunlun']; d['steam'] = {'found': ['arrival', 'cliffPavilion', 'ridgePagoda', 'teahouse:door']}
+ json.dump({'stamp': row['stamp'], 'slot': 0, 'data': d}, open(out + '/acc/slot0.json', 'w', encoding='utf8'))
+ if '--save' in sys.argv: sys.exit(print('made', out + '/acc/slot0.json'))
++if twins:
++    for flag in ('-twins', '-twins-again'):
++        if os.path.exists(out + '/savecheck-map.txt'): os.remove(out + '/savecheck-map.txt')
++        subprocess.run([exe, '-savecheck', 'map', flag, '-account', out + '/acc', '-out', out, '-logFile', out + '/map.log', '-screen-width', '1920', '-screen-height', '1080', '-screen-fullscreen', '0', *[a for a in sys.argv[1:] if a != '-twins']], timeout=600)
++        print(flag); print(open(out + '/savecheck-map.txt', encoding='utf8').read().strip())
++    found = json.load(open(out + '/acc/slot0.json', encoding='utf8'))['data']['steam']['found']
++    want = {'arrival', 'teahouse:door', 'kunlun:cliffPavilion', 'leviathanCoast:ridgePagoda', 'mirageSands:ridgePagoda', 'soulValley:gorgePavilion'}
++    print('PASS' if want <= set(found) and not {'cliffPavilion', 'ridgePagoda', 'gorgePavilion', 'leviathanCoast:cliffPavilion', 'southernWilds:gorgePavilion'} & set(found) else 'FAIL', 'the save tells each by its land:', found)
++    sys.exit()
+ before = set(d)
+ subprocess.run([exe, '-savecheck', 'map', '-account', out + '/acc', '-out', out, '-logFile', out + '/map.log', '-screen-width', '1920', '-screen-height', '1080', '-screen-fullscreen', '0', *sys.argv[1:]], timeout=600)
+ print(open(out + '/savecheck-map.txt', encoding='utf8').read().strip())

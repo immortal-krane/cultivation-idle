@@ -1,11 +1,12 @@
-# Faults that belong to no single land: nine drafts and one proposal
+# Faults that belong to no single land: ten drafts
 
-Drafted 2026-12-21 against the working files (with `ember-finish`'s uncommitted edits). Nothing is applied. No change to the save's shape.
+Drafted 2026-12-21 and 22 against the working files. Others apply them: see the git log and `git status` for which are in. No change to the save's shape.
 
-Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owner said yes to on 2026-12-21. Section 10 is a proposal, with no patch.
+Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owner said yes to on 2026-12-21. Section 10 is the shared names, which the owner said yes to on 2026-12-22.
 
 **Checked, 1 to 6:** each patch passes `git apply --check` alone, and all six together. All six together compile with Unity's own compiler (6000.6.7f1, Game and Editor, outputs outside the project): 0 errors, and the same warnings as without them.
 **Checked, 7 to 9:** each applies alone, and all nine apply together in two different orders. All nine together compile with Unity's own compiler (outputs outside the project): 0 errors, no new warnings.
+**Checked, 10:** see its section.
 **Not checked:** nothing has been run or seen in the game. No land was built.
 
 | Patch | Fault | Needs |
@@ -19,6 +20,7 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 | `safe-perch.patch` | Beasts can be shot from where they cannot come | pack |
 | `blow-warning.patch` | A beast's blow is hard to see coming | pack (new shader and script) |
 | `finds-on-foot.patch` | Places found over a border do not count | engine bundle (`node unity/tools/sync-shared.mjs --fresh`), then pack |
+| `namesakes.patch` | Finding a place marks its namesake in another land | pack |
 
 ## 1. Landing on a pier: `land-on-piers.patch`
 - **Player sees:** coming down over a pier or a low beach, they stop about 1.4 m over the water and never land.
@@ -91,21 +93,23 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 - **Website:** reads such a save as it is. A new test puts one through the website's loader.
 - **Risk:** small. A strong cultivator can collect landmarks along a walk without paying for the road.
 - **Check:** `npm test -- src/steam/folk.test.ts`. In the game, the folk check now walks over a border to a landmark. By hand: at a high enough realm, walk from the Foothills into the next land, step up to a landmark, then open the map: it still shows the Foothills.
-- **Test: not run yet.** The four new cases in `folk.test.ts` wait for a moment with the game closed and 5 GB free. Do not apply this patch until they pass.
+- **Tested:** `folk.test.ts` on a copy, 18 of 18, twelve times running. **Use the patch as it is from 2026-12-22**: the first one had a case that compared two cultivators with different born talents and so failed most of the time. The game code in it is the same.
 
-## 10. Proposal: finding one pavilion marks its namesake
-**What is wrong (proven):** `SaveKeeper.Known` keeps a found place by its id alone. Seven ids are used in two lands each, and the builder's log complains of the same seven: `pavilionEast` (Cloudpiercer, Isles), `seaPavilion` (Fens, Venom), `cliffPavilion` (Kunlun, Leviathan), `southPavilion` (Leviathan, Southern Wilds), `ridgePagoda` (Leviathan, Mirage), `gorgePavilion` (Soul Valley, Southern Wilds) and `northPavilion` (Southern Wilds, Isles). Finding one opens the other for travel too.
-
-**What I would do**, all in `SaveKeeper.cs`, about 15 lines, a pack and no rebuild:
-1. **Write:** those shared names get their land in front, as `kunlun:cliffPavilion`. Mines and arrivals are already written that way. Every other id stays as it is, so no other find is touched.
-2. **Read an old save:** a bare `cliffPavilion` cannot say which land was meant. Mark it in each of its lands where the save shows they have been (the land's arrival or another of its places found, or the map's `visited`). If neither shows it, mark both.
-3. **Nothing found is lost.** At worst an old save keeps a namesake it already had. New finds are exact.
-4. **Work the shared names out from the place list**, not from a written list, so an eighth is covered by itself.
-
-**Website:** nothing to change. `steam.found` is the Steam game's own list. The website keeps it and shows it nowhere, and it stays a list of texts, so the save's shape and version stay.
-**Not recommended:** renaming the places in the land plans. That needs seven or more lands rebuilt, and the old names would still have to be translated.
-**One catch:** an older copy of the Steam game would not know the new names and would show those seven as not found until updated. When such a copy saves, it keeps the names it does not know.
-**Check to add:** a save with bare `cliffPavilion` and only Kunlun visited opens with Kunlun's found and Leviathan's not; one with neither visited keeps both.
+## 10. One name, two lands: `namesakes.patch`
+The owner said "Fix them" on 2026-12-22.
+- **Player sees:** finding one pavilion also marked its namesake in another land, opened it for travel, and kept its "found" message from ever showing.
+- **Cause:** the save kept a place by its id alone (`SaveKeeper.Known`).
+- **Which:** seven in today's sixteen lands, checked again: `pavilionEast` (Cloudpiercer, Isles), `seaPavilion` (Fens, Venom), `cliffPavilion` (Kunlun, Leviathan), `southPavilion` (Leviathan, Southern Wilds), `ridgePagoda` (Leviathan, Mirage), `gorgePavilion` (Soul Valley, Southern Wilds), `northPavilion` (Southern Wilds, Isles).
+- **Eleven more are coming.** The plans in `prep/plans/` give the roadside halts the same names: `haltAzure`, `haltCloud`, `haltDust`, `haltEmber`, `haltFrost`, `haltJungle`, `haltKunlun`, `haltMarsh`, `haltMirage`, `haltSea`, `haltSouth`, in two to four lands each. So nothing is a written list of seven: every new find outside the Foothills is saved with its land (`kunlun:cliffPavilion`, the way arrivals already are). **It should be in the game no later than lands 6 to 8.**
+- **An old save**, settled once as it opens: a name one land has goes to that land. A shared name goes to each of its lands the save shows they have been in (the journeys made, where the save says they are or stand, or a find only that land has), or to all of them when it shows none.
+- **One edge:** journeyed to one land, found the other's on foot, and found nothing else there: the find goes to the land of the journey, and the other must be found again.
+- **Readers covered:** the found message, map marks, travel and the "heard of" marks all ask `SaveKeeper.Found`, and so go through `Known`. The builder's check for doubled ids asks `Known` too, so it stops complaining of the seven and still stops on a true double. Stories, wonders and secrets keep their finds in the website's own lists by ids of their own: not touched.
+- **Website:** no change, no new key, same save version. It passes the list through and reads no name in it.
+- **An older copy of the Steam game** would show the newly named places as not found until it is updated, and keeps their names when it saves.
+- **Tested, on copies:** compiles with 0 errors and no new warnings, together with `finds-on-foot.patch`; the two apply in either order. The core checks pass, 359 (348 before): been to one land, both, neither, walked in, saved and opened again. A new case in `roundtrip.test.ts` takes such a save to the website, plays, saves and brings it back to Steam: 9 pass (one skipped, as before, since it reads what a packaged game left).
+- **Not run:** the packaged game.
+- **Check after the pack:** `python unity/out/handover/map/map-check.py -twins` (its own made-up save): opens an old list, finds Soul Valley's `gorgePavilion` on foot, and opens it all again. Then plain `map-check.py`.
+- **Core checks on this PC:** `unity/Core.Tests` asks for .NET 9, which is not installed here. I ran a copy set to `net11.0`.
 
 ## Already closed, or waiting for a rebuild
 - **"Found from too far off", 13 places:** no patch. The list in `SECRETS.md` says the opposite: the place to stand was *outside* the finding distance. `Folk.Reach` now also counts standing at the builder's spot. The bell under the ice and the turtle island are found from their shore, about 62 to 64 m off, because nobody can walk to them.
