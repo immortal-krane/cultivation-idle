@@ -1,13 +1,15 @@
-# Faults that belong to no single land: thirteen drafts
+# Faults that belong to no single land: nineteen drafts
 
 Drafted 2026-12-21 and 22 against the working files. Others apply them: see the git log and `git status` for which are in. No change to the save's shape.
 
-Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owner said yes to on 2026-12-21. Section 10 is the shared names, which the owner said yes to on 2026-12-22. Sections 11 to 13 are the small faults left in lands 1 to 5.
+Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owner said yes to on 2026-12-21. Section 10 is the shared names, which the owner said yes to on 2026-12-22. Sections 11 to 13 are the small faults left in lands 1 to 5. Sections 14 to 21 are the top fixes of `SECOND-LOOK-1-5.md`.
 
 **Checked, 1 to 6:** each patch passes `git apply --check` alone, and all six together. All six together compile with Unity's own compiler (6000.6.7f1, Game and Editor, outputs outside the project): 0 errors, and the same warnings as without them.
 **Checked, 7 to 9:** each applies alone, and all nine apply together in two different orders. All nine together compile with Unity's own compiler (outputs outside the project): 0 errors, no new warnings.
 **Checked, 10:** see its section.
 **Checked, 11 to 13:** each applies over the working files of 2026-12-22. 11 and 12 together compile with Unity's own compiler (outputs outside the project): 0 errors, no new warnings. 13 is still a valid plan file. No dry run and no land build.
+**Already in the working files (2026-12-22):** `walks-by-goods` and `arch-trees`, put in by `lands-6-8`. They no longer apply, which is right.
+**Checked, 14 to 21:** the six new patches and `emberhook-pine` apply together, in two opposite orders. The Python was run through a small stand-in for Blender (no Blender was allowed), which counts the shapes and draws rough pictures. **Not compiled, no shader compiled, no Blender, no Unity.**
 **Not checked:** nothing has been run or seen in the game. No land was built.
 
 | Patch | Fault | Needs |
@@ -25,6 +27,12 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 | `walks-by-goods.patch` | People brush goods and lanterns, or start by walking into a house's stone foot | rebuild of each land, then pack |
 | `arch-trees.patch` | A bench's tree hides an arch over the road | rebuild of the land, then pack |
 | `emberhook-pine.patch` | A green pine in Emberhook | Ember rebuild, then pack |
+| `shop-keepers.patch` | Two people keep each open shop, one of them in front of it | rebuild of each land, then pack |
+| `shop-counter.patch` | Goods on the counter hide the keeper behind it | shared kit build and the house sets, then pack |
+| `cave-rock.patch` | Caves are bare inside | shared kit build and `--set caves`, a land rebuild or `RoomsAgain`, then pack (new shader) |
+| `ember-look.patch` | Flat fire; the Colossus, the First Furnace, the glass; gates one walks round | `--set ember` build, Ember rebuild, then pack (new shader) |
+| `ember-plan.patch` | The pill sect on bare ash; one gate on every road | with `ember-look`, never without it |
+| `poor-windows.patch` | Slagfoot, and every poor house, dark at night | any land rebuild, then pack |
 
 ## 1. Landing on a pier: `land-on-piers.patch`
 - **Player sees:** coming down over a pier or a low beach, they stop about 1.4 m over the water and never land.
@@ -139,6 +147,70 @@ Three causes were behind the open lines. The first is already mended in the work
 - **Cause (proven):** a hunters' village gets one great old tree, a Huangshan pine, at 6124 E, -1708 N. Ember's plan swaps the other pines away but not that kind.
 - **Change:** one more pair in the plan's "swap": it becomes a red maple in the same place. The wild woods keep their few (two stand 90 m or more from the village's middle).
 - **Risk:** very small. **Needs:** Ember's rebuild.
+
+## Order of applying, 14 to 21
+1. `shop-counter` and `cave-rock`, then one shared kit build, the eleven house sets and `--set caves`. Neither asks for a new colour name, so the shared sheet should print "SHEET kept as it was". **If it does not, stop:** lands not rebuilt would wear wrong colours.
+2. `ember-look`, then `ember-plan`, then `emberhook-pine`, then `--set ember`. The Ember sheet is laid out afresh, so Ember must be rebuilt after it. **Fallen Battlefield borrows Ember's pieces too:** build it after this, or again if it was built before.
+3. `shop-keepers` and `poor-windows`: any time before a land's build.
+4. Ember's build, the other lands as they come, then a pack.
+
+Look at the Blender pictures before any land build: the Colossus's face and hands, the furnace, the crater.
+
+## 14. The dead tree: no patch needed in Unity
+- **Found:** `Assets/Models/trees/deadTree.gltf` changed at 06:37 on 2026-12-22. It now has 2 parts (859 triangles) where it had 30, so the loose scraps are gone. Counted, not seen. Not my change; I asked `lands-6-8` and have no answer yet.
+- **Watch out:** the source, `art/models/trees/deadTree.glb`, still has all 30 parts. Importing it again would bring the scraps back. Mend the source too. The models folder is not in git, so the other PC still has the old tree.
+- **Far-off trees** are pictures made at a land's build, so those change at each land's next rebuild.
+
+## 15. Shopkeepers: `shop-keepers.patch` and `shop-counter.patch`
+- **Player sees:** the keeper stands in the street, in front of their own counter.
+- **Cause (read, and seen in `w-ford-counter.png`):** there are two. Every open shop already has a keeper behind its counter (`Household.cs`), hidden by barrels standing on it. The one in front is a second person from the older code. Moving that one back, as the sheet asks, would put two people behind a wall of goods.
+- **Change:** at an open shop the person in front becomes a customer: same spot, same way home, facing the counter, there for part of the day. The counter is kept clear of goods for 0.6 m each side of the keeper. A closed shop keeps its keeper in front, for nothing can stand inside it.
+- **Proven:** 8 shop kinds with 3 seeds each, at two distances: no shape added, and only goods on that stretch of counter gone. The people patch draws the same number of dice, so nobody else should move (read).
+- **Unproven:** how it looks, and that the keeper can be spoken to across the counter as before.
+- **Watch out:** `Bench.World.cs` finds its counter pictures by looking for a keeper. In a place with no stall it may now find none.
+
+## 16. Fire: in `ember-look.patch`
+- **Change:** a new `hotworks.py` with real tongues of flame over a heap of coals, and a new shader (`Fire.shader`) that makes flames lick and coals breathe. Used in the gate beacons, the palace bowls and slots, the smelters, the vents, the Widow's hole and the First Furnace.
+- **Far off** it is still a plain colour that glows after dark.
+- **Unproven:** the shader has never been compiled, and its brightness is a guess (`_Bright` in `FoothillsFire.cs`). No smoke was added to the smelters.
+
+## 17. The Ash Colossus, the First Furnace, the glass: in `ember-look.patch`
+- **Colossus:** a face with closed eyes, brows, nose, lips and long ears; hair; a crossed robe with a sash and folds; hands with fingers; cracks with the glow down between broken lips; layered rock with pale ash where it faces up. What one bumps into is unchanged.
+- **First Furnace:** soot and heat-blue on the belly, raised bands, a key pattern, a beast's face between each pair of windows, bars with fire behind, burning logs, and a broken court with eight standing stones round it. The court reaches 13.3 m, 1.3 m past the plan's size on the east and west sides. I left the plan's size alone, since a new size could move the place.
+- **Glass:** the blades shine and have pale edges. The big Glass Crater is now a crater: a wall 2.3 m high all round but at the way in, with a hollow inside. It is walked on as it lies. The Glass Field keeps its level floor and both marks exactly, because `Wonders.cs` lights its fire over them.
+- **Triangles, near model, before and after:** Colossus 1,542 to 6,738; First Furnace 1,875 to 10,145; Glass Crater 2,266 to 10,232; Glass Field 1,934 to 6,794.
+- **Not drafted:** the Colossus's viewing spot, which still cuts off his head from close by.
+- **Unproven:** how the shine looks, and walking in and out of the crater.
+
+## 18. Caves: `cave-rock.patch`
+- **Cause (proven in the code):** `build.py` gives real surfaces only to materials on its list, and cave rock is not on it. Walls and floor stay one flat colour from the sheet, and each triangle is shaded on its own.
+- **Change:** inside caverns only, walls and floor get a new shader (`Cave.shader`): broken blocks, packed earth with pebbles, wet streaks that shine by lamplight, moss where a wall leans back. Kilnrow's red mine is dry. Walls are shaded smoothly. The den's bones get knuckles, and its skulls a muzzle, sockets and curved horns.
+- **Unchanged:** the shape of every cave, so nothing in it moves and one bumps into the same rock.
+- **Unproven:** the shader has never been compiled. The rock is worked out for every point on screen, so check the frame rate in the mine.
+
+## 19. The Hundred Pills' court, and the gates: `ember-plan.patch` with `ember-look.patch`
+- **Court:** black paving in pale bands before the hall, a round in the middle, a low wall to the south with two bowls of fire, a tongue of paving to the hall's steps, and a paved way to the furnace. Set at 6333 E, -1637 N and 6309 E, -1630 N, worked out from where Ember's last build put the three buildings (all at 27 m). **If a rebuild moves the hall, move these too.** They are last in the list, so no earlier place moves for them.
+- **Gates:** every gate gets a broken wall and black needles on each side, 16 m out from the middle. Two of the eight become a ruined one, with a tower half down and one beam across: at the edge of the ash, and under the Kunlun cliffs. One can still walk round, further out.
+- **Unproven:** whether the wings sit well on sloping ground, whether a tree or house stands in them, and whether the footpath to the hall still runs clear over the court. Read the way check after the dry run.
+- **Not drafted:** variety in the halts, the smelters and the grey house sides.
+
+## 20. Slagfoot's windows: `poor-windows.patch`
+- **Cause (proven in the code):** only paper windows are lit after dark. A poor house has a barred window with nothing but dark behind it, and Slagfoot is nearly all poor houses.
+- **Change:** a small warm light behind the bars, about six tenths as strong as a paper window.
+- **Reach:** the shared sheet is used by every land, so poor houses everywhere light up after the next land build and pack. That is wanted, but look at Red Dust and a village in Azure too.
+- **Unproven:** the strength of the light.
+
+## 21. Two causes still not proven: no patch
+**Willowmere's landing (green ground through the paving).**
+- **Likely cause (read):** `QuayTile` in `LandWater.cs` takes the ground's height behind the quay every couple of metres, evens it out twelve times, and lays the stone at that height plus 8 cm. The ground under the stone is never pressed down to match. Where the bank rises quicker than the evened line, it comes through. The landing's steps are laid later by their own rule, and nothing cuts the ground there either.
+- **Check in the editor:** at the landing (by 1846 W, -1176 N), hide the terrain. If the green fins go and the paving is whole beneath, it is the ground. Then compare the ground's height with the stone's every half metre along the quay: the fins should be exactly where the ground is higher.
+- **Fix if so:** after the quay heights are known, press the ground under the stone to 10 cm below it. Willowmere rebuild.
+
+**The brown bar on the river to Frostpeak.**
+- **Likely cause (read):** `SeamTile` in `LandTint.cs` hangs a strip of earth-coloured ground along every border, its top at the land's own ground height, and never asks whether there is water. If either land's ground is not dug out for the river right at the border, the strip stands at or above the water.
+- **Other possible cause:** a gap between the two lands' water, with the river bed showing through.
+- **Check in the editor:** load both border tiles and switch off the objects called "Seam". If the bar goes, it is the strip. If it stays, it is the gap.
+- **Fix if it is the strip:** leave it out where there is water, and lower its top 3 cm on land, which should also end the dotted line across the grass. The lands on both sides need a rebuild.
 
 ## Already closed, or waiting for a rebuild
 - **"Found from too far off", 13 places:** no patch. The list in `SECRETS.md` says the opposite: the place to stand was *outside* the finding distance. `Folk.Reach` now also counts standing at the builder's spot. The bell under the ice and the turtle island are found from their shore, about 62 to 64 m off, because nobody can walk to them.
