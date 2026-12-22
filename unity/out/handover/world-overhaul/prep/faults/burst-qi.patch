@@ -1,0 +1,26 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
+@@ -187,12 +187,21 @@
+             if (swing != null && swing.spent && Time.time >= nextCut) swing = null; // the rest of a blow may run into the next
+             if (swing == null && walker.Drawn && world)
+             {
+-                if (c.Burst.WasPressedThisFrame() && Time.time >= nextBurst && !fig.Busy) Begin(Reach(you, 3.5f), true, -1);
++                if (c.Burst.WasPressedThisFrame() && Time.time >= nextBurst && !fig.Busy) { if (!Spent()) Begin(Reach(you, 3.5f), true, -1); }
+                 else if (buffered > Time.time && Time.time >= nextCut && (!fig.Busy || IsCut(fig.TargetClip) || fig.TargetClip == "Heavy")) { buffered = -1f; Begin(Reach(you, 3.5f), false, -1); }
+                 else if (!fig.Busy) for (int i = 0; i < c.Arts.Length; i++) if (c.Arts[i].WasPressedThisFrame()) { Begin(Reach(you, 5f), false, i); break; }
+             }
+             if (swing != null && swing.steps && !swing.spent) Near_(you);
+         }
++
++        /// <summary>Too little qi for a burst, by the engine's own word: said at once, instead of a great swing that comes to nothing. The engine still judges every burst that is thrown.</summary>
++        bool Spent()
++        {
++            var can = Engine.View?["hunt"]?["burst"]?["can"]; if (can == null || can.Kind != JsonKind.Bool || can.Bool) return false;
++            if (Time.unscaledTime >= spentSaid) { spentSaid = Time.unscaledTime + 1.5f; hud.Word("Not enough qi for a burst"); }
++            return true;
++        }
++        float spentSaid;
+ 
+         static bool IsCut(string clip) { return Array.IndexOf(Cuts, clip) >= 0; }
+ 

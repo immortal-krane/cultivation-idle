@@ -1,0 +1,63 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsGarden.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsGarden.cs
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsGarden.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsGarden.cs
+@@ -151,9 +151,59 @@
+             SiteDress(); ClearWays(); // what is gathered, sat on and found at the kept places (FoothillsSites.cs)
+             GrassMask();
+             PlanWilds(); // the woods and banks between the settlements (FoothillsWilds.cs)
++            RoadLanterns(); // after everything else is planted and put, so nothing moves for them
+             FellRoads(); // LandWays' rule for a tree in a way, for the plan's own paths; after the woods, so they grow as they did
+             report.Add("    gardens: " + homes + " courtyard homes, " + nobles + " noble estates (" + ponds + " ponds), " + halls + " cultivators' and government halls, " + rows +
+                        " terraces and workshops; " + streetTrees + " street trees, " + verge + " clumps along the walls; " + plants.Count + " plants in all");
++        }
++
++        /// <summary>
++        /// The way from Cloudrest's north gate up to the sect can be followed at night: a red lantern on a post every 32 m or so, to one side and the
++        /// other in turn, along the frost road as far as the fork and then the sect road. No dice, and nothing else gives way to them: a post that has
++        /// no room looks a few steps along and across the road, or is left out.
++        /// </summary>
++        static void RoadLanterns()
++        {
++            if (!Foothills) return;
++            var sect = roads.Find(r => r.id == "sectRoad"); var frost = roads.Find(r => r.id == "frostpeak"); if (sect == null || frost == null || sect.pts.Count < 3) return;
++            int fork = 0; for (int i = 1; i < frost.pts.Count; i++) if ((frost.pts[i] - sect.pts[0]).sqrMagnitude < (frost.pts[fork] - sect.pts[0]).sqrMagnitude) fork = i;
++            var ways = new List<Vector2[]>(); foreach (var w in walkedWays) ways.Add(w.Value);
++            int lit = 0, none = 0, side = 1;
++            foreach (var r in new[] { frost, sect })
++            {
++                int last = r == frost ? fork : r.pts.Count - 1;
++                for (int i = 8; i < last - 2; i += 16)
++                {
++                    if (InCity(r.pts[i])) continue; bool put = false;
++                    foreach (int step in new[] { 0, 2, -2, 4, -4 })
++                    {
++                        int k = i + step; if (k < 1 || k > last - 1) continue; var d = (r.pts[k + 1] - r.pts[k - 1]).normalized;
++                        foreach (int s in new[] { side, -side })
++                        {
++                            var sd = new Vector2(-d.y, d.x) * s; var q = r.pts[k] + sd * (r.width * 0.5f + 1.4f);
++                            if (!PostRoom(q, ways)) continue;
++                            Stand("postLanternRed", q, ArmYaw(-sd)); side = -s; lit++; put = true; break;
++                        }
++                        if (put) break;
++                    }
++                    if (!put) none++;
++                }
++            }
++            report.Add("  lanterns along the road from the north gate to the sect: " + lit + (none > 0 ? "; no room for " + none : ""));
++        }
++
++        /// <summary>Room for a lantern's post: open dry ground, out of every way and kept place, and not beside another lantern.</summary>
++        static bool PostRoom(Vector2 q, List<Vector2[]> ways)
++        {
++            if (InCity(q) || !Clear(q, 0.4f, null, false) || Blocked(q, 0.5f) || ByPlant(q, 0.5f) || Rise(q, 0.8f) > 0.7f || NearBridge(q, 5f)) return false;
++            foreach (var w in ways) if (OnLine(w, q, 1.3f)) return false;
++            foreach (var p in keptPlaces) if (Vector2.Distance(p.at, q) < Mathf.Min(p.room, 12f) + 1.5f) return false;
++            foreach (var d in dress)
++            {
++                float far = (new Vector2(d.at.x, d.at.z) - q).magnitude;
++                if (far < Mathf.Max(d.v.w, d.v.d) * 0.5f + 0.6f || far < 14f && d.v.name.StartsWith("postLantern")) return false;
++            }
++            return true;
+         }
+ 
+         /// <summary>FellWays clears the ways to doors and places. A plan's own road that is called a path or a way is trodden too (the path to Jade Mirror Lake had the hermit's bamboo in it).</summary>

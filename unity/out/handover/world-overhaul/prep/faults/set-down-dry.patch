@@ -1,0 +1,43 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
+@@ -101,6 +101,13 @@
+             return !Physics.CheckCapsule(floor + Vector3.up * 0.6f, floor + Vector3.up * 1.4f, 0.28f, Ground, QueryTriggerInteraction.Ignore);
+         }
+ 
++        /// <summary>A floor under more water than one can wade, or by molten rock: the sea's bed is no place to be set down. A cavern under a lake is: it has a roof between.</summary>
++        static bool Drowned(Vector3 floor)
++        {
++            bool hot; float deep = Waters.Over(floor, out hot) - floor.y; if (deep <= (hot ? -0.05f : Waters.Wade)) return false;
++            return hot && deep < 1.5f || !Physics.Raycast(floor + Vector3.up * 1f, Vector3.up, deep - 1f, Ground, QueryTriggerInteraction.Ignore);
++        }
++
+         /// <summary>Firm ground near a place whose own spot cannot be stood on: rings out to 40 m, each spot found from just above and stood on as any other, and not under deep water.</summary>
+         bool Round(Footing f, out Vector3 floor)
+         {
+@@ -152,11 +159,11 @@
+             var beast = mount != null ? mount.gameObject : null;
+             if (beast != null) beast.SetActive(false);
+             Vector3 floor;
+-            bool good = f.loose == 0 ? Stand(f.at, out floor) : Round(f, out floor);
++            bool good = f.loose == 0 ? Stand(f.at, out floor) && !Drowned(floor) : Round(f, out floor);
+             for (int k = 0; k < 16 && !good && f.loose == 0; k++)
+             {
+                 var beside = f.at + Quaternion.Euler(0, f.facing + k * 45f, 0) * Vector3.back * (k < 8 ? 1.2f : 2.4f);
+-                good = !Physics.Linecast(f.at + Vector3.up * 1.1f, beside + Vector3.up * 1.1f, Ground, QueryTriggerInteraction.Ignore) && Stand(beside, out floor);
++                good = !Physics.Linecast(f.at + Vector3.up * 1.1f, beside + Vector3.up * 1.1f, Ground, QueryTriggerInteraction.Ignore) && Stand(beside, out floor) && !Drowned(floor);
+             }
+             if (good && beast != null)
+             {
+@@ -218,7 +225,10 @@
+                 var capsule = walker.GetComponent<CharacterController>();
+                 bool enabledBefore = capsule.enabled;
+                 capsule.enabled = false;
+-                if (Physics.Raycast(new Vector3(p.x, 2000f, p.z), Vector3.down, out hit, 4000f, FollowCamera.Solid, QueryTriggerInteraction.Ignore))
++                // After a journey that found nowhere, once more round the start: from straight above it could be a roof or the sea's bed.
++                Vector3 firmly;
++                if (given > 0 && Round(new Footing { at = p, facing = walker.transform.eulerAngles.y }, out firmly)) walker.Teleport(firmly, walker.transform.eulerAngles.y);
++                else if (Physics.Raycast(new Vector3(p.x, 2000f, p.z), Vector3.down, out hit, 4000f, FollowCamera.Solid, QueryTriggerInteraction.Ignore))
+                     walker.Teleport(hit.point + Vector3.up * 0.05f, walker.transform.eulerAngles.y);
+                 capsule.enabled = enabledBefore;
+                 if (mount != null && !mount.Ridden)
