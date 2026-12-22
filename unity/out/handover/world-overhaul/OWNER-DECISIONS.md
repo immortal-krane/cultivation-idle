@@ -44,7 +44,7 @@ Pictures: `unity/out/overhaul/u1/s2-air.jpg`, `s2-street.jpg`, `s2-border.jpg`, 
 
 ## Decided
 - 2026-12-22, lands 9 to 12, asked by the coordinating session, the owner: "yes to all four, use your recommendations".
-  (1) The Island That Breathes rises and falls: build it with Thousand Isles (`prep/12-thousandIsles.md`, "Job 11"). Its code is not written yet.
+  (1) The Island That Breathes rises and falls: build it with Thousand Isles (`prep/12-thousandIsles.md`, "Job 11"). Its code is written, not yet applied: `prep/faults/island-breathes.patch`.
   (2) The Thousand Isles wreck stays reachable only by flying for now; no boardwalk.
   (3) Story chains C2 (the bells) and C3 (the ledger and the debt): yes, once the single stories have passed their check. `prep/stories-chains.patch`, drafted and not yet applied. C1 and C4 were not part of this.
   (4) The thirteenth stone in Soul Valley: add its one line of code (`prep/10-soulValley.md`), before that land's dry run. Not yet added.
