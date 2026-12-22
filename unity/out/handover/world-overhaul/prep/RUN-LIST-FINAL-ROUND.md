@@ -30,7 +30,7 @@ Then:
 
 ## 1. Patches, in four stages (20 min, Unity idle)
 Decided by the coordinator, 2026-12-22. **`lands-13-16` puts in every patch itself.** After each stage: let Unity compile (20 s), read the console, 0 errors, then the next. So a fault can be traced to its stage.
-All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 23 go on, and `rice-water` comes out again cleanly. **Only `ember-look` has been compiled, in a copy, and its shader never. Two shaders are new to Unity: `Fire.shader` and `Cave.shader`.**
+All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 23 go on, with the three for the granaries (step 1b) 26, and `rice-water` comes out again cleanly. **Only `ember-look` has been compiled, in a copy, and its shader never. Two shaders are new to Unity: `Fire.shader` and `Cave.shader`.**
 
 | Stage | Patches, in order | What the player gets |
 | --- | --- | --- |
@@ -43,6 +43,7 @@ All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 2
 | | `ember-look` | fire, the Colossus, the furnace, the court. Look for `Fire.shader` in the console |
 | | `seat-view` | a seat can keep more trees out of its view |
 | | `story-seats` (plans; after `seat-view`) | two seats face the Circle and the Mother Tree, as their stories say |
+| | `insides-plans` (plans; after `story-seats`; **only if step 1b is cleared**) | the beast tamers get their own hall in Venom; two report lines go |
 | | `long-carts` | no cart lies across a path |
 | | `poor-windows-wood` | poor houses glow at night in five lands |
 | | `mirage-ride` | barer sand, border ruins clear and not all alike |
@@ -50,6 +51,7 @@ All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 2
 | | `story-spots`, then `story-spots-check` | the beast stays back while one sits at the Mother Tree; "the water is down" is asked on dry ground; Mo Gang is out of the house |
 | | `cave-lines` | cave walls without fine stepped lines. Look for `Cave.shader` in the console |
 | | `ring-the-bell` (reviewed, no fault found) | one may strike the Bell of Frostpeak, for nothing but its sound |
+| | `insides-door` (**only if step 1b is cleared**) | the granaries have plank doors, not a hall's lattice |
 | **C. Places over water, shared** | `stand-on-planks`, `fens-over-water`, `find-over-water` | one stands on planks and floors, not on the sea bed; the shrine's reliquary can be seen and searched |
 | **D. Rice water, shared, last** | `rice-water` | terraces end in a smooth edge, with less water |
 
@@ -63,7 +65,7 @@ All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 2
 - Look in `prep/faults/` for anything newer.
 
 ## 1b. A place held for the rooms (before the kit is built)
-The owner wants the insides of the buildings finished (`OWNER-DECISIONS.md`, 2026-12-22). `structures` is drafting the granary's room (`countryStore`, 135 of the 141 shut buildings) and the missing sect rooms. **Not here yet on 12-22.** 77 of the shut granaries stand in the ten lands of this round, 58 in the other six, which get theirs later, together with Willowmere's mill.
+The owner wants the insides of the buildings finished (`OWNER-DECISIONS.md`, 2026-12-22). **Drafted** by `structures` (`cb948fca`, all steps in `prep/insides.md`): the open granary with steps and a room (`countryStore`, 135 of the 141 shut buildings). The missing sect rooms needed no new rooms, only words in the plans; Ember's are in its draft plan already. **Not yet reviewed, so not cleared.** Not built, not seen. 77 of the shut granaries stand in the ten lands of this round, 58 in the other six, which get theirs later, together with Willowmere's mill.
 
 **They go in only if all of this is true:**
 1. Drafted, and reviewed by `cleanup-1-4`.
@@ -73,8 +75,17 @@ The owner wants the insides of the buildings finished (`OWNER-DECISIONS.md`, 202
 5. **Added by `lands-13-16`: the six lands left alone stay as they are.** They link today's models. So the open granary and its rooms are models of their own (`countryStoreOpen`, `countryStoreRoom0`, as the other houses have), and `countryStore.glb`, the shared colour sheet and every other shared model come out of the build unchanged. Keep a copy before the build and compare after it; anything else that changed goes back.
 6. **Also added:** the granary's floor is 1.3 m up, with a ladder. One must be able to walk up to the door and back down.
 
+**How, once reviewed** (*est.* 15 min and 5 of looking, Blender, 5 GB free):
+1. `insides-kit`, then build in a private copy as `insides.md` step 2 says, **never over the real kit**. The log must say "SHEET kept as it was".
+2. Look at `countryStoreOpen.png` and `countryStoreRoom0_0.png` at full size.
+3. `insides-take.py`, first without `--do`, then with it. It adds two models and their two rows, and stops if the colours or the closed granary changed. Then see by `git status` that no other shared model changed. Unity copies the new files itself at the next build.
+4. Do not stage `art/blender/out/_granary`; delete it when all is well, that one folder by its full name.
+If the pictures look wrong, take none of it: `insides-plans` and `insides-door` come out too.
+
+**Staying shut:** five houses in Cloudrest whose doors nobody can reach, and Ember's restaurant, which **the coordinator decides** (`insides.md`). Making it an inn would take away a place players can find and that is kept in the save; not advised without the owner's yes.
+
 **Not ready when the owner has finished playing:** start without them, go as far as the point where the kit is built, **stop there and tell the coordinator.**
-**Proof after the land builds:** the report's lines "insides: ... can be gone into" no longer list `countryStore`; none says "no room for". In the game: walk into one granary and out again.
+**Proof after the land builds:** the report's lines "insides: ... can be gone into" no longer list `countryStore`; none says "no room for". "Check the insides" says `ok` for each `countryStore`; a `WRONG` one probably stands on a steep slope, so write down which. In the game: walk up into one, turn round, walk out and down, and watch the camera, as the room is the smallest there is.
 
 ## 2. Kit, in Blender (about 10 min, *est.*, and 20 min of looking)
 1. Copy `inwardCircle.glb` and `weepingStele.glb` from `unity/out/overhaul/n12/mends/` into **both** `art/models/steam/kit/` and `unity/AscendantDaoSteam/Assets/Models/steam/kit/`. `motherTree.glb` is done.
