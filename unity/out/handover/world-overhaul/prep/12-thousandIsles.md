@@ -7,7 +7,7 @@ Plan: `prep/plans/thousandIsles.json` (today's plan, edited). Views: `prep/views
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project** (by `ember-finish`, uncommitted until Ember is done). Do not apply them again.
 
 ## Run it, in this order
-**First, once for all lands:** put the two-line fix at the top of `prep/SCHEDULE.md` into `batch/harness/ready.py`. Without it `spans.py work` and `chain.py before` stop with "not whole in the kit", even after `install.py`.
+The two-line "not whole in the kit" fix **is in** `batch/harness/ready.py` (looked at, 2026-12-22): nothing to do for it.
 
 From the repo root:
 ```bash
@@ -111,7 +111,7 @@ Whole: 41 models in `art/blender/out/homes-thousandIsles/`, looked at from front
 - It costs no frame time from the harbour.
 
 **Size:** I would **not** make it bigger. In the 12-18 picture from Lotus Ring it reads clearly as a turtle. The complaint of a "tiny green dot" is from further off.
-**My recommendation: do it, in this land's rebuild.** It is small, and it is the whole point of the place.
+**The owner said yes, 2026-12-22: build it with this land.** Neither piece of code is written yet, and both must be in before this land is built.
 
 ## Other recorded faults
 - No rain shelters: harmless. A roof is 28 m away on average, 131 m at most (measured).
@@ -125,11 +125,11 @@ Whole: 41 models in `art/blender/out/homes-thousandIsles/`, looked at from front
 - `touchNose`: **ready to try.** The owner said yes; the wreck (`pearlWreck`) has a dragon figurehead with a bright nose just under the water, and a divers' stage beside it (`build.py -- --set isles`). Typed in `stories-models.patch`. The stage stands in 5 m of water, 21 m from shore: one flies there, unless a boardwalk is laid. Its middle is at about (9521, -3011); see `stories-models.md`.
 
 ## Sharing a pack
-Nothing stops it: no land border, its own set. If the owner wants job 11, its code must be in before this land's build. Without it, do not hold the pack for it.
+Nothing stops it: no land border, its own set. Job 11 is decided, so its code must be in before this land's build.
 
-## For the owner
-1. The island that rises and falls (job 11), in this build? **Recommend: yes.**
-2. The wreck's stage is reached only by flying. **Recommend: leave it so for now**; a boardwalk can be laid later with one line in the plan.
+## Decided by the owner, 2026-12-22
+1. The island rises and falls (job 11), in this build: **yes**.
+2. The wreck's stage is reached only by flying **for now**. A boardwalk can be laid later with one line in the plan.
 
 ## Unproven
 Everything in Unity. Most of all: whether Pearlhaven has enough shops, 20 of its houses that are stretched to fit, and the halt on the north shore, where the ground is steep.

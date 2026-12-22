@@ -43,6 +43,11 @@ Pictures: `unity/out/overhaul/u1/s2-air.jpg`, `s2-street.jpg`, `s2-border.jpg`, 
 - **Street walkers in every open town without named lanes** (new rule, used by Reedmoor). Recommend: keep.
 
 ## Decided
+- 2026-12-22, lands 9 to 12, asked by the coordinating session, the owner: "yes to all four, use your recommendations".
+  (1) The Island That Breathes rises and falls: build it with Thousand Isles (`prep/12-thousandIsles.md`, "Job 11"). Its code is not written yet.
+  (2) The Thousand Isles wreck stays reachable only by flying for now; no boardwalk.
+  (3) Story chains C2 (the bells) and C3 (the ledger and the debt): yes, once the single stories have passed their check. `prep/stories-chains.patch`, drafted and not yet applied. C1 and C4 were not part of this.
+  (4) The thirteenth stone in Soul Valley: add its one line of code (`prep/10-soulValley.md`), before that land's dry run. Not yet added.
 - 2026-12-22, the seven place names shared by two lands, asked by the coordinating session, the owner: "Fix them". New finds are saved with their land; an old find counts in the land the save shows they visited, or in both if it cannot tell; only the Steam game changes. `prep/faults/namesakes.patch` (section 10 of `faults.md`), drafted and not yet applied.
 - 2026-12-21, fights and finds, asked by the coordinating session, the owner: "yes to all three, use your recommendations". Patches in `prep/faults/` (sections 7 to 9 of `faults.md`), drafted and not yet applied:
   (1) Safe perches: a beast that cannot reach its attacker for 3 seconds goes home and heals.

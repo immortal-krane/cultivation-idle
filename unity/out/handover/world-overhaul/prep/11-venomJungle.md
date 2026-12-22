@@ -7,7 +7,7 @@ Plan: `prep/plans/venomJungle.json` (today's plan, edited). Views: `prep/views/v
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project** (by `ember-finish`, uncommitted until Ember is done). Do not apply them again.
 
 ## Run it, in this order
-**First, once for all lands:** put the two-line fix at the top of `prep/SCHEDULE.md` into `batch/harness/ready.py`. Without it `spans.py work` and `chain.py before` stop with "not whole in the kit", even after `install.py`.
+The two-line "not whole in the kit" fix **is in** `batch/harness/ready.py` (looked at, 2026-12-22): nothing to do for it.
 
 From the repo root:
 ```bash

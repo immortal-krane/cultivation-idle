@@ -7,7 +7,7 @@ Plan: `prep/plans/leviathanCoast.json` (today's plan, edited). Views: `prep/view
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project** (by `ember-finish`, uncommitted until Ember is done). Do not apply them again.
 
 ## Run it, in this order
-**First, once for all lands:** put the two-line fix at the top of `prep/SCHEDULE.md` into `batch/harness/ready.py`. Without it `spans.py work` and `chain.py before` stop with "not whole in the kit", even after `install.py`.
+The two-line "not whole in the kit" fix **is in** `batch/harness/ready.py` (looked at, 2026-12-22): nothing to do for it.
 
 From the repo root:
 ```bash
@@ -101,7 +101,7 @@ Whole: 41 models in `art/blender/out/homes-leviathanCoast/`, looked at from fron
 
 ## Side stories
 - **In the project:** `beforeStorm`, `hunterBack`, `lowestTide` (9 beats). The bell sight in `lowestTide` is optional and not made.
-- Owner's yes needed: chains C2 and C3. **My recommendation: yes**, after the single stories have passed their check.
+- **Chains C2 and C3: the owner said yes, 2026-12-22**, once the single stories have passed their check. Typed, not applied: `prep/stories-queue.patch`, then `prep/stories-chains.patch`, both after `stories-13-16` and `stories-models`; see `stories-chains.md`. This land gets `bellsTide` and `ledgerDebtHarbour`.
 
 ## Sharing a pack
 Nothing stops it. The arches and planting at the Kunlun and Cloudpiercer borders are only whole once those two lands are built with their own `border` entry.

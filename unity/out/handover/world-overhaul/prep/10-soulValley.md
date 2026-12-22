@@ -7,7 +7,7 @@ Plan: `prep/plans/soulValley.json` (today's plan, edited). Views: `prep/views/so
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project** (by `ember-finish`, uncommitted until Ember is done). Do not apply them again.
 
 ## Run it, in this order
-**First, once for all lands:** put the two-line fix at the top of `prep/SCHEDULE.md` into `batch/harness/ready.py`. Without it `spans.py work` and `chain.py before` stop with "not whole in the kit", even after `install.py`.
+The two-line "not whole in the kit" fix **is in** `batch/harness/ready.py` (looked at, 2026-12-22): nothing to do for it.
 
 From the repo root:
 ```bash
@@ -16,7 +16,7 @@ cp unity/out/handover/world-overhaul/prep/views/soulValley.txt unity/out/handove
 ```
 1. **House set.** `install.py` copies 41 models and `steamKit_homesSoul.png` (2048) into `art/models/steam/kit/`, `homesSoul.json` into its `sets/`, and joins `kit.json`. It must print `joined steamKit_homesSoul 41 models`. It refuses a set that is not whole and then copies nothing.
 2. **Kit export.** This land has no set of its own, so **the whole of today's kit is rebuilt, 4 to 8 minutes**. That also brings in `secretStone` (`art/models/steam/kit/secretStone.glb`), which is not in the kit yet. Nothing to run by hand: step 5 does it.
-   Optional, **before the dry runs**: the thirteenth stone. Code, not written: in `FoothillsSites.cs`, straight after line 267 (`s.prop = "secret" + …`), add
+   **Before the dry runs: the thirteenth stone. The owner said yes, 2026-12-22.** The building session adds it; not in the project yet: in `FoothillsSites.cs`, straight after line 267 (`s.prop = "secret" + …`), add
    ```csharp
                 if (s != null && id == "soulStones") s.prop = "secretStone"; // a hollow stone like the twelve
    ```
@@ -108,7 +108,7 @@ Whole: 41 models in `art/blender/out/homes-soulValley/`, looked at from front an
 - The Frostpeak road reads 25% at its steepest against a limit of 17% (report 12-19). Worth a look; not changed.
 
 ## Not in the plan
-1. **Thirteenth stone:** `secretStone` is made (2.4 x 1.7 m, 4.4 m tall) and needs the one code line above.
+1. **Thirteenth stone:** `secretStone` is made (2.4 x 1.7 m, 4.4 m tall) and needs the one code line above. **Decided: yes.**
 2. **The Pool:** needs a mirror surface in `stillPool` that shows sky and stones and never the player. The words of the story do not wait for it.
 3. **Wailing sound** near the stele: `Soundscape.cs`, no rebuild.
 

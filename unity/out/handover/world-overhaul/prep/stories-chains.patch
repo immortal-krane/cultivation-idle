@@ -1,0 +1,70 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
+index 9fef7f6..8b860a6 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
+@@ -71,6 +71,10 @@ namespace AscendantDao.Game
+                 new Beat { name = "house", found = "oldCustomsHouse", unless = "secret|customsChest", line = "The last page of the ledger is in two hands. The second one writes \"paid\" and nothing else." },
+                 new Beat { name = "end", found = "customsChest", line = "His last day's takings, counted and tied. He meant to hand them in.", note = End },
+             } },
++            new Story { id = "ledgerDebtWell", land = "redDust", title = "The Ledger and the Debt", beats = new[] // begins on Leviathan Coast: ledgerDebtHarbour
++            {
++                new Beat { name = "well", site = "hpDebtorsWell", within = 13f, verb = "look", ask = "Look at the coins", needs = "cast|duZhanhun", line = "The collector in Tidewatch would not take a coin out of this well. Not even him.", note = End },
++            } },
+ 
+             // ================================================================ Ember Wastes
+             new Story { id = "glassRemembers", land = "emberWastes", title = "What the Glass Remembers", beats = new[]
+@@ -131,6 +135,10 @@ namespace AscendantDao.Game
+                 new Beat { name = "night", site = "frozenSage", within = 15f, from = 21f, until = 4f, sky = "still", needs = "landmark|frozenSage", line = "On the inside of the ice, a little fog where his mouth is. It clears. It comes again." },
+                 new Beat { name = "pines", seat = "the seat among the snow pines", from = 21f, until = 4f, sky = "still", sat = 15f, after = "night", line = "The abbot is right. He is dead. You sit here until you believe it.", note = End },
+             } },
++            new Story { id = "bellsFrost", land = "frostpeak", title = "The Bells Nobody Rings", beats = new[] // then bellsTide, then bellsFen
++            {
++                new Beat { name = "lake", seat = "the seat by the frozen lake", from = 8f, until = 18f, sat = 15f, needs = "landmark|westwindBell", line = "The Westwind Bell rings for rain. The one in this ice, they say, rings for nothing anyone can name." },
++            } },
+ 
+             // ================================================================ Kunlun Highlands
+             new Story { id = "nameFaceDown", land = "kunlun", title = "The Name Face Down", beats = new[]
+@@ -227,6 +235,15 @@ namespace AscendantDao.Game
+                 new Beat { name = "found", found = "hpDrownedGate", line = "A city gate standing in the surf, and no city behind it." },
+                 new Beat { name = "low", site = "hpDrownedGate", within = 32f, from = 4f, until = 5.5f, verb = "look", ask = "Look at the lintel", needs = "hidden|hpDrownedGate", line = "The water is down. Barnacles on the lintel, grown in the shape of the old characters. You can nearly read them.", note = End },
+             } },
++            new Story { id = "bellsTide", land = "leviathanCoast", title = "The Bells Nobody Rings", beats = new[]
++            {
++                new Beat { name = "tide", site = "tideBell", within = 20f, needs = "hidden|hpFrozenBell", line = "First the bell in the ice, and now one hung between two ribs. Nobody rings this one either." },
++            } },
++            new Story { id = "ledgerDebtHarbour", land = "leviathanCoast", title = "The Ledger and the Debt", beats = new[] // ends at the well: ledgerDebtWell
++            {
++                new Beat { name = "du", spoke = "cast|duZhanhun", needs = "hidden|hpDebtorsWell", who = "Du Zhanhun", line = "You have stood at the Debtors' Well. Then you know a debt to the dead is still a debt. I only collect from the living." },
++                new Beat { name = "shang", spoke = "cast|shangYinniang", after = "du", needs = "cast|shangYinniang", who = "Shang Yinniang", line = "Salt from Saltgate, paid for in Saltgrass, owed in Tidewatch. Every road ends up in my book, sooner or later." },
++            } },
+ 
+             // ================================================================ Valley of Wailing Souls
+             new Story { id = "countStones", land = "soulValley", title = "Count the Stones", beats = new[]
+@@ -330,6 +347,10 @@ namespace AscendantDao.Game
+                 new Beat { name = "seat", seat = "the seat facing the white arches", from = 20.5f, until = 3.5f, sky = "still", sat = 20f, unless = "secret|fenUrn", line = "On the step, a fresh offering. Somebody still keeps the hours." },
+                 new Beat { name = "end", found = "fenUrn", line = "The offerings are kept. The bell keeps the rest.", note = End },
+             } },
++            new Story { id = "bellsFen", land = "ghostlightFens", title = "The Bells Nobody Rings", beats = new[]
++            {
++                new Beat { name = "shrine", seat = "the seat facing the white arches", from = 20.5f, until = 3.5f, sky = "still", sat = 20f, needs = "landmark|tideBell", line = "Of all the bells nobody rings, this is the only one that keeps the hours.", note = End },
++            } },
+             new Story { id = "followLights", land = "ghostlightFens", title = "Do Not Follow the Lights", beats = new[]
+             {
+                 new Beat { name = "told", spoke = "towns", unless = "secret|fenBones", line = "We tell travellers one thing here. Do not follow the lights." },
+diff --git a/unity/out/handover/stories/story-check.py b/unity/out/handover/stories/story-check.py
+index b2c3eb9..82ef1a8 100644
+--- a/unity/out/handover/stories/story-check.py
++++ b/unity/out/handover/stories/story-check.py
+@@ -14,9 +14,12 @@ stamp = json.load(open(repo + '/shared/fixtures/late-game-two-lives.json', encod
+ engine = repo + '/unity/Builds/World/AscendantDao_Data/StreamingAssets/engine/engine.js'
+ base = out; shutil.rmtree(base, ignore_errors=True); os.makedirs(base)
+ subprocess.run(['node', here + '/../folk/newborn.cjs', engine, base + '/new.json'], check=True)
++HAVE = {'frostpeak': ['landmark|westwindBell'], 'leviathanCoast': ['hidden|hpFrozenBell', 'hidden|hpDebtorsWell'], 'ghostlightFens': ['landmark|tideBell'], 'redDust': ['cast|duZhanhun']} # what a chain across lands needs from another land: the tour cannot walk there
++KEPT = {'landmark': ('walk', 'landmarks'), 'hidden': ('roads', 'found'), 'cast': ('companions', 'met')}
+ for land in lands:
+     out = base + '/' + land; os.makedirs(out + '/acc'); d = json.load(open(base + '/new.json', encoding='utf8'))
+     d['map']['regionId'] = land; d['roads']['revealed'] = sorted(set(d['roads'].get('revealed', []) + hidden))
++    for what in HAVE.get(land, []): kind, it = what.split('|'); part, field = KEPT[kind]; d[part][field] = sorted(set(d[part].get(field, []) + [it]))
+     json.dump({'stamp': stamp, 'slot': 0, 'data': d}, open(out + '/acc/slot0.json', 'w', encoding='utf8'))
+     subprocess.run([exe, '-savecheck', 'stories', '-stories', '-land', land, '-account', out + '/acc', '-out', out, '-logFile', out + '/log.txt', '-screen-width', '1600', '-screen-height', '900', '-screen-fullscreen', '0', *extra], timeout=3600)
+     print('==', land, open(out + '/savecheck-stories.txt', encoding='utf8').read().strip())

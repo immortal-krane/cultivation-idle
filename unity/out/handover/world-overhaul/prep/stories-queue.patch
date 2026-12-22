@@ -1,0 +1,31 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
+index 8b10f51..df2ba96 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
+@@ -66,7 +66,7 @@ namespace AscendantDao.Game
+         readonly List<KeyValuePair<float, Beat>> due = new List<KeyValuePair<float, Beat>>();
+         readonly List<Beat> here = new List<Beat>();
+         readonly Dictionary<string, Story> byId = new Dictionary<string, Story>();
+-        string land = "", lastFound = "", seatAt = "", lastNear = ""; float look, poll, seatSince; Beat asking;
++        string land = "", lastFound = "", seatAt = "", lastNear = ""; float look, poll, seatSince, busy; Beat asking;
+ 
+         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+         static void Boot()
+@@ -189,7 +189,7 @@ namespace AscendantDao.Game
+ 
+         void Pour(SaveKeeper keeper)
+         {
+-            if (due.Count == 0 || keeper.Hud.MenuOpen) return;
++            if (due.Count == 0 || keeper.Hud.MenuOpen || Time.unscaledTime < busy) return; // a line is read before the next takes its place
+             for (int i = 0; i < due.Count; i++)
+             {
+                 if (Time.unscaledTime < due[i].Key) continue;
+@@ -201,7 +201,7 @@ namespace AscendantDao.Game
+         {
+             if (!shown.Add(b.key)) return;
+             float wait = 0f;
+-            if (b.line.Length > 0) { string words = b.who.Length > 0 ? "<b>" + b.who + "</b>\n" + b.line : b.line; keeper.Hud.Toast(words, Reading(words)); wait = Reading(words); }
++            if (b.line.Length > 0) { string words = b.who.Length > 0 ? "<b>" + b.who + "</b>\n" + b.line : b.line; keeper.Hud.Toast(words, Reading(words)); wait = Reading(words); busy = Time.unscaledTime + (Loud ? 1f : wait); }
+             if (b.note.Length > 0) { Story s; if (byId.TryGetValue(b.story, out s)) { if (wait > 0f) StartCoroutine(Note(keeper, b.note, s.title, wait)); else keeper.Hud.Discovered(b.note, s.title); } }
+             Debug.Log("[Stories] beat " + b.key + (Loud ? " at " + (keeper.clock != null ? keeper.clock.hour.ToString("0.00") : "?") : ""));
+         }
