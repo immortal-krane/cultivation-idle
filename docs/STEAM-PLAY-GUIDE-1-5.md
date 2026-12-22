@@ -2,7 +2,7 @@
 
 **The pack is ready: made on 22 December at 11:22.** It holds lands 1 to 8 as reworked so far, and you may play it now.
 
-**Close the game before the next pack is made** (lands 9 to 12). You will be told when. The automatic checks use this same game, and two copies at once spoil them.
+**You have your own copy of it,** in `unity\Builds\World-owner-2026-12-22`. Making the next pack no longer overwrites it, so you need not close the game for that. But the automatic checks and your play still spoil each other if both run at once. If the start command says the game is already running, try again later. If you are told that checks are about to run, close the game first.
 
 This guide was written on 2026-12-22 from the code, the check records and the pictures. Nobody has walked these routes by hand or heard these sounds.
 
@@ -12,22 +12,26 @@ Skip what you like. "Too quiet" or "feels slow" is a full answer.
 
 **Your "xiao feng" save is not touched.** The game reads and writes its save only in the folder named after `-account` (`SaveKeeper.cs`, `Open`). Only when no folder is named does it use its normal one. The commands below always name `unity\out\playtest`, which holds made-up people. I found no sign-in and nothing that goes online in its code. Do not start it by double-clicking: that opens the normal folder.
 
-**Use only the made-up people below, never a copy of a website save.** This pack uses save version 170, and the made-up people are made to fit the pack you have.
+**Use only the made-up people below, never a copy of a website save.** Your copy uses save version 170, and the made-up people are made by that same copy, so they fit it.
 
-Paste this once into a PowerShell window, and keep that window open. It starts nothing yet.
+Paste this once into a PowerShell window, and keep that window open. It starts nothing yet. If you pasted an earlier version of it, paste this one over it: the old one starts a different copy.
 
 ```powershell
 function Play-Steam([ValidateSet('traveller','beginner','fighter')][string]$Who = 'traveller', [string[]]$More = @()) {
     $repo = "$env:USERPROFILE\Project\cultivation-idle"; $save = "$repo\unity\out\playtest\$Who"
-    if (Get-Process AscendantDao -ErrorAction SilentlyContinue) { Write-Warning 'The game is already running, perhaps for a check. Not started.'; return }
+    $game = "$repo\unity\Builds\World-owner-2026-12-22"; $tools = "$repo\unity\out\handover"
+    if (-not (Test-Path "$game\AscendantDao.exe")) { Write-Warning "Your copy of the game is missing: $game. Not started. Tell the coordinator."; return }
+    if (Get-Process AscendantDao -ErrorAction SilentlyContinue) { Write-Warning 'The game is already running. The automatic checks may be using it. Not started. Try again later, or ask the coordinator.'; return }
     if ($Who -ne 'traveller' -and -not (Test-Path "$save\acc\slot0.json")) {
-        $den = @(); if ($Who -eq 'fighter') { $den = @('-den') }
-        python "$repo\unity\out\handover\hunts\hunts-check.py" @den --save $save
-        if (-not (Test-Path "$save\acc\slot0.json")) { Write-Warning 'The made-up save could not be made. Not started.'; return }
+        New-Item -ItemType Directory -Force "$save\acc" | Out-Null
+        $engine = "$game\AscendantDao_Data\StreamingAssets\engine\engine.js"; $new = "$save\new.json"
+        if ($Who -eq 'fighter') { node "$tools\extras\terror-save.cjs" $engine $new strong } else { node "$tools\hunts\newborn.cjs" $engine $new }
+        if ($LASTEXITCODE -ne 0 -or -not (Test-Path $new)) { Write-Warning 'The made-up save could not be made. Not started.'; return }
+        [IO.File]::WriteAllText("$save\acc\slot0.json", '{"stamp":"2026-12-04T09:00:00.000123+00:00","slot":0,"data":' + [IO.File]::ReadAllText($new) + '}')
     }
     New-Item -ItemType Directory -Force "$save\acc" | Out-Null
     $start = @('-account', "$save\acc", '-testcultivator', '-logFile', "$save\log.txt", '-screen-width', '1600', '-screen-height', '900', '-screen-fullscreen', '0') + $More
-    Start-Process "$repo\unity\Builds\World\AscendantDao.exe" -ArgumentList $start
+    Start-Process "$game\AscendantDao.exe" -ArgumentList $start
 }
 ```
 
