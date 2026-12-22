@@ -16,6 +16,7 @@ cp unity/out/handover/world-overhaul/prep/views/thousandIsles.txt unity/out/hand
 ```
 1. **House set.** `install.py` copies 41 models and `steamKit_homesIsles.png` (2048) into `art/models/steam/kit/`, `homesIsles.json` into its `sets/`, and joins `kit.json`. It must print `joined steamKit_homesIsles 41 models`. It refuses a set that is not whole and then copies nothing.
 2. **Kit export.** The `isles` set (Blender, about 10 s). It brings the quay with its bare boards, both repainted lighthouses and the wreck with its figurehead. Nothing to run by hand: step 5 does it.
+   **Before Unity, the rising island:** `git apply` `prep/faults/island-breathes.patch` (see "Job 11").
    For the two newest stories, from the repo root and before Unity: `git apply` first `prep/stories-13-16.patch`, then `prep/stories-models.patch` (full paths under `unity/out/handover/world-overhaul/`). Skip either if another land's session has put it in already: `git apply --check -R <patch>` passing means it is in.
 
 From `unity/out/handover`:
@@ -94,24 +95,34 @@ Good, leave alone: the harbour shape, palace and stair, limestone stacks, divers
 Whole: 41 models in `art/blender/out/homes-thousandIsles/`, looked at from front and back (`sheet-front.jpg`, `sheet-back.jpg`). **Not installed, not seen in Unity.** White and shell-pink walls, pale thatch, turquoise glaze and doors. Roof edges are sun-bleached timber.
 
 ## Job 11: the island that rises and falls
-**Read in the code**
-- The island (`turtleIsle`, 42 x 48 m, at 9774 E, -3294 N) is a `posts` model, placed with the static buildings, so it cannot move.
-- Half the job exists: `BreathingIsle` in `Wonders.cs` (line 303) has one breath every 14 s, rings on the sea and a breathing sound. It has a `Phase` made for a `Breathing.cs` that does not exist.
-- The mill wheel shows how to do it: `WheelTile` in `LandPlaces.cs` (line 185) puts a kit piece down as its own moving object.
+**The owner said yes, 2026-12-22: build it with this land. The code is written: do not write it again.**
+It is `prep/faults/island-breathes.patch` (section 5 of `prep/faults/faults.md`), not applied yet. It must be in **before this land is built**, since the builder puts the movement on the island. From the repo root:
+```bash
+git apply unity/out/handover/world-overhaul/prep/faults/island-breathes.patch
+```
+Unity makes `Breathing.cs.meta` on import: commit it too. Then this land's rebuild and a pack; it needs no rebuild of its own.
 
-**What it takes**
-1. A small `Breathing.cs`: height = start + 0.4 m up and down, timed by `BreathingIsle.Phase`. That class is private inside `Wonders`, so the timing must be made reachable.
-2. In the builder: leave this one model out of the static pieces and place it the way the mill wheel is.
-3. One Thousand Isles rebuild, then pack. It can share the rebuild for this sheet.
+**Against what this sheet asked for** (read in the code, not seen)
+| Asked | In the patch |
+| --- | --- |
+| `Breathing.cs`: 0.4 m up and down, in time with the rings and the sound | yes. The timing now lives in `Breathing.cs`, and `Wonders.cs` reads it from there |
+| the builder leaves the island out of the static pieces | yes, another way than the mill wheel: it stays in its tile's scene, is made not static and moves by itself (`FoothillsKits.cs`) |
+| the player is carried | yes, and a waiting mount too. Not while flying |
+| no still copy in the far view | nothing needed: the far view is ground only, and I found no other place that puts the island down |
 
-**Must be checked**
-- A player standing on it rides up and down and is not dropped or pushed through.
-- The far view does not also hold a still copy, which would show as two islands.
-- The spot where the player finds it still counts. It is reached from the shore, 62 m off.
+**It lacks nothing this sheet needs.** No person or prop is planned on the island. Anything put there later would not move with it.
+
+**Checked, 2026-12-22, in a copy:** it applies to today's files by itself, and also last after `stories-13-16`, `stories-models`, `model-seats`, `stories-queue` and `stories-chains` (`stories` is already in). All together, the game and builder code compile with Unity's own compiler, 0 errors. Nothing was built or played.
+
+**Check in the game**
+- Watch two breaths from the seat across from it: the rings, the sound and the island keep time, and there is only one island.
+- Fly on. Stand, walk, jump down and save, a full breath each: no jitter, no sinking feet, no hovering mount, nobody dropped or pushed through.
+- Open the save made on it. It may be up to 0.8 m out, which the set-down allows for.
+- No gap opens at its edge. Its shape reaches 4 m under water, so none should.
+- Coming to the shore 62 m off still finds the place, and `islandBreathes` still ends.
 - It costs no frame time from the harbour.
 
 **Size:** I would **not** make it bigger. In the 12-18 picture from Lotus Ring it reads clearly as a turtle. The complaint of a "tiny green dot" is from further off.
-**The owner said yes, 2026-12-22: build it with this land.** Neither piece of code is written yet, and both must be in before this land is built.
 
 ## Other recorded faults
 - No rain shelters: harmless. A roof is 28 m away on average, 131 m at most (measured).
@@ -125,10 +136,10 @@ Whole: 41 models in `art/blender/out/homes-thousandIsles/`, looked at from front
 - `touchNose`: **ready to try.** The owner said yes; the wreck (`pearlWreck`) has a dragon figurehead with a bright nose just under the water, and a divers' stage beside it (`build.py -- --set isles`). Typed in `stories-models.patch`. The stage stands in 5 m of water, 21 m from shore: one flies there, unless a boardwalk is laid. Its middle is at about (9521, -3011); see `stories-models.md`.
 
 ## Sharing a pack
-Nothing stops it: no land border, its own set. Job 11 is decided, so its code must be in before this land's build.
+Nothing stops it: no land border, its own set. Job 11 is decided: `faults/island-breathes.patch` must be in before this land's build.
 
 ## Decided by the owner, 2026-12-22
-1. The island rises and falls (job 11), in this build: **yes**.
+1. The island rises and falls (job 11), in this build: **yes**. Written: `faults/island-breathes.patch`.
 2. The wreck's stage is reached only by flying **for now**. A boardwalk can be laid later with one line in the plan.
 
 ## Unproven
