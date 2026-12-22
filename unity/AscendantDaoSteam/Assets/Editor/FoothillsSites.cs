@@ -396,6 +396,30 @@ namespace AscendantDao.EditorTools
             report.Add("  " + s.name + ": NOWHERE TO STAND at it");
         }
 
+        /// <summary>A find hidden by a great landmark (the Elder of All Trees, a furnace's base) lies inside it, and is searched from its edge.
+        /// The find and where one searches stay as they are: only its model is stood by the searcher's feet, where it can be seen.</summary>
+        static void FindsAtTheEdge()
+        {
+            foreach (var s in keptPlaces)
+            {
+                if (s.kind != "secret" || s.prop == null || !float.IsNaN(s.y) || WaterHere(s.at.x, s.at.y)) continue;
+                StandClear(s); if (s.stand < 2.5f) continue;
+                var pick = dress.Find(d => d.v.name == s.prop && (new Vector2(d.at.x, d.at.z) - s.at).sqrMagnitude < 0.01f); if (pick == null) continue;
+                var stand = s.at + s.front * s.stand; if (WaterHere(stand.x, stand.y)) continue;
+                var spot = stand - s.front * 1.45f; // the nearest the landmark that is clear of it, else against it
+                for (int a = 0; a <= 120; a += 15)
+                {
+                    var one = stand + FwdOf(YawOfDir(-s.front) + a) * 1.45f; var two = stand + FwdOf(YawOfDir(-s.front) - a) * 1.45f;
+                    if (FindFits(one)) { spot = one; break; }
+                    if (FindFits(two)) { spot = two; break; }
+                }
+                pick.at = new Vector3(spot.x, Hat(spot.x, spot.y) - 0.03f, spot.y); pick.yaw = YawOfDir((stand - spot).normalized);
+                report.Add("  " + s.name + ": its model stands at the edge, " + (-spot.x).ToString("0") + " E, " + (-spot.y).ToString("0") + " N, where it is searched");
+            }
+        }
+
+        static bool FindFits(Vector2 p) { return !NearBlocked(p, 0.7f) && !ByTrunk(p, 0.7f) && !WaterHere(p.x, p.y) && Rise(p, 0.7f) < 0.8f; }
+
         static Sites PutSites(Transform root)
         {
             var crowd = root.GetComponentInChildren<Crowd>();

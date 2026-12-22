@@ -106,6 +106,8 @@ namespace AscendantDao.EditorTools
             var mat = new Material(Shader.Find("AscendantDao/GroundTerrain")) { name = land.title + " ground" }; mat.EnableKeyword("_TERRAIN_INSTANCED_PERPIXEL_NORMAL");
             AssetDatabase.CreateAsset(mat, Out + "Ground.mat");
 
+            FindsAtTheEdge(); // before the tiles take what stands in them (FoothillsSites.cs)
+
             // The heart opens first, so each tile can be made beside it and moved into its own scene.
             var heart = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             EditorSceneManager.SaveScene(heart, HeartScene(id)); // an untitled scene cannot have others opened beside it

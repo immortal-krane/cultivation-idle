@@ -111,12 +111,12 @@ namespace AscendantDao.EditorTools
         }
 
         static Growth grove, lone; // kind -1: none of its own
-        static float bareUnder, bladesHere, snowFrom;
+        static float bareUnder, bladesHere, snowFrom; static bool bushesOffBare;
 
         static void Stands(JsonValue woods, JsonValue look)
         {
             grove = StandIn(woods, "grove", noBlossom ? "willow" : "blossom", 5f, 7.5f); lone = StandIn(woods, "lone", "banyan", 8f, 11f);
-            bareUnder = Num(woods, "bare", 0f); bladesHere = Num(look, "blades", 1f); snowFrom = Num(look, "snow", float.MaxValue);
+            bareUnder = Num(woods, "bare", 0f); bushesOffBare = Num(woods, "bushes", 1f) == 0f; /* "bushes": 0 keeps green bushes off that ground too */ bladesHere = Num(look, "blades", 1f); snowFrom = Num(look, "snow", float.MaxValue);
         }
 
         static Growth StandIn(JsonValue woods, string key, string kind, float low, float high)

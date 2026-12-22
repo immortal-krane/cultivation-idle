@@ -13,7 +13,7 @@ index c2c9f3a..d39869e 100644
 +            foreach (var s in keptPlaces)
 +            {
 +                if (s.kind != "secret" || s.prop == null || !float.IsNaN(s.y) || WaterHere(s.at.x, s.at.y)) continue;
-+                StandClear(s); if (s.stand < 4f) continue;
++                StandClear(s); if (s.stand < 2.5f) continue;
 +                var pick = dress.Find(d => d.v.name == s.prop && (new Vector2(d.at.x, d.at.z) - s.at).sqrMagnitude < 0.01f); if (pick == null) continue;
 +                var stand = s.at + s.front * s.stand; if (WaterHere(stand.x, stand.y)) continue;
 +                var spot = stand - s.front * 1.45f; // the nearest the landmark that is clear of it, else against it

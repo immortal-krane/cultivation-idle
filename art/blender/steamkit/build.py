@@ -49,6 +49,7 @@ import soul  # noqa: E402
 import frost  # noqa: E402
 import streetlife  # noqa: E402
 import watertown  # noqa: E402
+import wide  # noqa: E402
 
 kits.PROPS.update(market.PROPS)
 
@@ -437,6 +438,7 @@ for kind, spec, objs, sockets, tris in built:
                               export_materials='EXPORT', export_cameras=False, export_lights=False, export_animations=False)
     with open(made, 'rb') as f:
         data = f.read()
+    data = wide.widen(data) or data  # a model past 65,535 points in one level of detail
     for tries in range(60):  # Unity holds a model for a moment while it reads it
         try:
             with open(path, 'wb') as f:
