@@ -100,6 +100,13 @@ so its redrawn red rocks must be exported by hand; the command is in `08-mirageS
 
 So inside a group: kept places, walks and pictures first, with the next group's `before` done earlier and its Unity build beside them. Then folk, hunts, den, caves and stories with Unity idle.
 
+## Group B: what must go in first
+From the session that wrote sheets 9 to 12. Nothing stops the four from sharing a join and a pack.
+- **Soul Valley** has no set of its own, so `before` rebuilds today's whole kit (4 to 8 min). That also brings in `secretStone`. The optional one-line code change for that stone (sheet 10) must go in before the build.
+- **Thousand Isles:** if the owner wants the island that rises and falls, its code must be in before the build. Apply `stories-13-16.patch`, then `stories-models.patch`, before the pack that carries this land.
+- **Venom Jungle** is the longest build (11.5 min last time). It shares the `wildwood` set with the Southern Wilds; building them in different groups only costs a second 10-second export.
+- **Borders are whole only when both sides are built with their `border` entry:** Leviathan with Kunlun and Cloudpiercer; Soul Valley with Azure, Willowmere and Frostpeak; Venom with Mirage and the Fallen Battlefield. Thousand Isles has no land border. So judge Leviathan's Cloudpiercer side and Venom's Battlefield side only after group C.
+
 ## Lands 9 to 16: a first dry run of the plans in `prep/plans/`
 Done 2026-12-21, 23:12 to 23:26, in a private copy with every house set in place. All eight run through. **No building stands on a road or, apart from piers, stilt houses and sea stacks, in water.** These need a look before their build; I changed nothing in those plans.
 
