@@ -782,6 +782,7 @@ namespace AscendantDao.EditorTools
                         float y = Hat(p.x, p.y); if (far < 99f && !OwnsRound(p, 12f) || y - Hat(c.x, c.y) > far * (r - rad * 0.8f)) continue;
                         if (y > bestY) { bestY = y; best = p; }
                     }
+                if (st["lookout"] != null) { best = U(EN(st["lookout"])); bestY = Hat(best.x, best.y); } // the plan names the place: the highest ground may be over a river
                 if (bestY == float.MinValue) continue;
                 var from = c + (best - c).normalized * rad * 0.8f;
                 roads.Add(new Road { id = st["id"].AsString() + "Trail", name = "the trail from " + st["name"].AsString() + " to its lookout", kind = "trail", width = 1.6f, grade = 0.25f, pts = Route(from, best, 0.25f, false) });

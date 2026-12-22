@@ -178,32 +178,32 @@
    1408,
    128
   ],
-  "timbera8845aX": [
+  "kitClothe9e1cd": [
    1152,
    1408,
    128
   ],
-  "kitClothd8cdb2": [
+  "timbera8845aX": [
    1280,
    1408,
    128
   ],
-  "stone8e877a_1.0_0.5_0": [
+  "kitClothd8cdb2": [
    1408,
    1408,
    128
   ],
-  "kitCloth5f6e7a": [
+  "stone8e877a_1.0_0.5_0": [
    1536,
    1408,
    128
   ],
-  "kitThatchEdgec9b574": [
+  "kitCloth5f6e7a": [
    1664,
    1408,
    128
   ],
-  "kitClothe9e1cd": [
+  "kitThatchEdgec9b574": [
    1792,
    1408,
    128
@@ -293,17 +293,17 @@
    1536,
    128
   ],
-  "flatc9b48a": [
+  "vat4a4740": [
    0,
    1664,
    128
   ],
-  "vat4a4740": [
+  "kitCloth8f6a4a": [
    128,
    1664,
    128
   ],
-  "kitCloth8f6a4a": [
+  "flatc9b48a": [
    256,
    1664,
    128
@@ -343,12 +343,12 @@
    1664,
    128
   ],
-  "jarLida83a2a": [
+  "lanternCap6f4827": [
    1280,
    1664,
    128
   ],
-  "lanternCap6f4827": [
+  "jarLida83a2a": [
    1408,
    1664,
    128
@@ -707,7 +707,7 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 3360,
-    "LOD1": 2628,
+    "LOD1": 2664,
     "LOD2": 28
    },
    "sockets": {
@@ -736,7 +736,7 @@
     "mm_roofTiles_2f8a8c": 734,
     "mm_stoneFoundation_c9bda6": 35
    },
-   "bytes": 363564
+   "bytes": 366104
   },
   {
    "name": "hmIslesLongHouse",
@@ -747,7 +747,7 @@
    "wealth": 1,
    "triangles": {
     "LOD0": 5168,
-    "LOD1": 3316,
+    "LOD1": 3352,
     "LOD2": 28
    },
    "sockets": {
@@ -777,7 +777,7 @@
     "mm_roofTiles_2f8a8c": 844,
     "mm_stoneFoundation_c9bda6": 40
    },
-   "bytes": 518260
+   "bytes": 520800
   },
   {
    "name": "hmIslesDeepHouse",
@@ -788,7 +788,7 @@
    "wealth": 1,
    "triangles": {
     "LOD0": 5180,
-    "LOD1": 3492,
+    "LOD1": 3528,
     "LOD2": 28
    },
    "sockets": {
@@ -817,7 +817,7 @@
     "mm_stoneFoundation_c9bda6": 15,
     "mm_stoneFoundation_d6cab5": 20
    },
-   "bytes": 524276
+   "bytes": 526816
   },
   {
    "name": "hmIslesTallHouse",
@@ -828,7 +828,7 @@
    "wealth": 1,
    "triangles": {
     "LOD0": 5276,
-    "LOD1": 3546,
+    "LOD1": 3582,
     "LOD2": 28
    },
    "sockets": {
@@ -860,7 +860,7 @@
     "mm_stoneFoundation_c9bda6": 15,
     "mm_stoneFoundation_d6cab5": 20
    },
-   "bytes": 547652
+   "bytes": 550192
   },
   {
    "name": "hmIslesHall",
@@ -871,7 +871,7 @@
    "wealth": 2,
    "triangles": {
     "LOD0": 6678,
-    "LOD1": 3962,
+    "LOD1": 3998,
     "LOD2": 28
    },
    "sockets": {
@@ -901,7 +901,7 @@
     "mm_roofTiles_2f8a8c": 1016,
     "mm_stoneFoundation_c9bda6": 50
    },
-   "bytes": 651296
+   "bytes": 653836
   },
   {
    "name": "hmIslesShopLow",
@@ -911,7 +911,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 9416,
+    "LOD0": 9056,
     "LOD1": 1344,
     "LOD2": 28
    },
@@ -942,7 +942,7 @@
     "mm_roofTiles_2f8a8c": 100,
     "mm_stoneFoundation_c9bda6": 25
    },
-   "bytes": 563484
+   "bytes": 550924
   },
   {
    "name": "hmIslesShopTall",
@@ -952,7 +952,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 11944,
+    "LOD0": 11554,
     "LOD1": 2002,
     "LOD2": 28
    },
@@ -985,7 +985,7 @@
     "mm_stoneFoundation_c9bda6": 10,
     "mm_stoneFoundation_d6cab5": 15
    },
-   "bytes": 795844
+   "bytes": 782048
   },
   {
    "name": "hmIslesBarn",
@@ -2399,7 +2399,7 @@
    "wealth": 0,
    "triangles": {
     "LOD0": 3382,
-    "LOD1": 2640,
+    "LOD1": 2676,
     "LOD2": 28
    },
    "sockets": {
@@ -2462,7 +2462,7 @@
     "mm_roofTiles_2f8a8c": 734,
     "mm_stoneFoundation_c9bda6": 35
    },
-   "bytes": 373368
+   "bytes": 375908
   },
   {
    "name": "hmIslesCottageRoom0",
@@ -2785,7 +2785,7 @@
    "wealth": 1,
    "triangles": {
     "LOD0": 5190,
-    "LOD1": 3328,
+    "LOD1": 3364,
     "LOD2": 28
    },
    "sockets": {
@@ -2889,7 +2889,7 @@
     "mm_roofTiles_2f8a8c": 844,
     "mm_stoneFoundation_c9bda6": 40
    },
-   "bytes": 528984
+   "bytes": 531520
   },
   {
    "name": "hmIslesLongHouseRoom0",
@@ -3687,7 +3687,7 @@
    "wealth": 1,
    "triangles": {
     "LOD0": 5202,
-    "LOD1": 3504,
+    "LOD1": 3540,
     "LOD2": 28
    },
    "sockets": {
@@ -3782,7 +3782,7 @@
     "mm_stoneFoundation_c9bda6": 15,
     "mm_stoneFoundation_d6cab5": 31
    },
-   "bytes": 535052
+   "bytes": 537592
   },
   {
    "name": "hmIslesDeepHouseRoom0",
@@ -4447,7 +4447,7 @@
    "wealth": 1,
    "triangles": {
     "LOD0": 5334,
-    "LOD1": 3594,
+    "LOD1": 3630,
     "LOD2": 28
    },
    "sockets": {
@@ -4585,7 +4585,7 @@
     "mm_stoneFoundation_c9bda6": 15,
     "mm_stoneFoundation_d6cab5": 31
    },
-   "bytes": 571340
+   "bytes": 573880
   },
   {
    "name": "hmIslesTallHouseRoom0",
@@ -5476,7 +5476,7 @@
    "wealth": 2,
    "triangles": {
     "LOD0": 6700,
-    "LOD1": 3974,
+    "LOD1": 4010,
     "LOD2": 28
    },
    "sockets": {
@@ -5604,7 +5604,7 @@
     "mm_roofTiles_2f8a8c": 1016,
     "mm_stoneFoundation_c9bda6": 50
    },
-   "bytes": 664164
+   "bytes": 666704
   },
   {
    "name": "hmIslesHallRoom0",
@@ -6681,7 +6681,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 9446,
+    "LOD0": 9086,
     "LOD1": 1344,
     "LOD2": 28
    },
@@ -6738,7 +6738,7 @@
     "mm_roofTiles_2f8a8c": 100,
     "mm_stoneFoundation_c9bda6": 40
    },
-   "bytes": 576184
+   "bytes": 563624
   },
   {
    "name": "hmIslesShopLowRoom0",
@@ -7244,7 +7244,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 12010,
+    "LOD0": 11620,
     "LOD1": 2038,
     "LOD2": 28
    },
@@ -7351,7 +7351,7 @@
     "mm_stoneFoundation_c9bda6": 25,
     "mm_stoneFoundation_d6cab5": 15
    },
-   "bytes": 821088
+   "bytes": 807292
   },
   {
    "name": "hmIslesShopTallRoom0",
@@ -8041,9 +8041,9 @@
   "mm_stoneFoundation_d6cab5"
  ],
  "seconds": {
-  "build": 17.1,
-  "atlasBake": 6.1,
-  "export": 2.5
+  "build": 12.1,
+  "atlasBake": 2.5,
+  "export": 1.9
  },
  "sheet": "steamKit_homesIsles",
  "size": 2048

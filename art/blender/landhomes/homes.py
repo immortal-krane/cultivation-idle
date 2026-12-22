@@ -176,12 +176,13 @@ def _roof(m, look, w, d, top_z, kind, lod, thatch=False, eave_reach=None, horns=
 
 def _clad(m, look, style, s, x0, x1, y0, y1, z0, z1, gaps, lod, sides='FBLR'):
     _clad0(m, look, style, s, x0, x1, y0, y1, z0, z1, gaps, lod, sides)
-    if style.get('hm') and s == 0 and lod == 0:
+    if style.get('hm') and s == 0 and lod < 2:  # the camera follows the middle model, so a cloth to walk under is in that one too
         spec = CUR['spec'] or {}
         rnd = random.Random(spec.get('seed', 1) + 7)
         B = dict(x0=x0, x1=x1, y0=y0, y1=y1, z0=z0, z1=z1, gaps=gaps, shop='F' not in sides, storeys=spec.get('storeys', 1))
         for name in style.get('extras', ()):
-            EXTRAS[name](m, look, style, B, rnd)
+            if lod == 0 or name == 'awning':
+                EXTRAS[name](m, look, style, B, rnd)
 
 
 def residence(spec, lod=0):

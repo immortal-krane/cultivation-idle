@@ -1,6 +1,6 @@
 {
  "atlas": "steamKit_coast.png",
- "atlasSlots": 75,
+ "atlasSlots": 77,
  "materialMakerOverrides": [],
  "materials": {
   "coastBasalt0": [
@@ -53,117 +53,132 @@
    1024,
    512
   ],
-  "stone7d7b76_1.3_0.6_0": [
-   1024,
-   1024,
-   256
-  ],
   "coastRed": [
-   1280,
+   1024,
    1024,
    256
   ],
   "planked86694a_0.3": [
-   1536,
+   1280,
    1024,
    256
   ],
   "plankeda8855a_0.3": [
-   1792,
+   1536,
    1024,
    256
   ],
   "coastBasalt": [
+   1792,
    1024,
-   1280,
    256
   ],
   "coastDrowned": [
-   1280,
+   1024,
    1280,
    256
   ],
   "coastWeed": [
-   1536,
+   1280,
    1280,
    256
   ],
   "kitLattice": [
-   1792,
+   1536,
    1280,
    256
   ],
   "coastLattice": [
+   1792,
+   1280,
+   256
+  ],
+  "coastBronze": [
    0,
    1536,
    256
   ],
-  "coastBronze": [
+  "coastRope": [
    256,
    1536,
    256
   ],
-  "coastRope": [
+  "coastDoor": [
    512,
    1536,
    256
   ],
-  "coastDoor": [
+  "stone7d7b76_1.3_0.6_0": [
    768,
-   1536,
-   256
-  ],
-  "stone97938a_0.9_0.34_0": [
-   1024,
    1536,
    128
   ],
   "timber6b4d36Y": [
-   1152,
+   896,
    1536,
    128
   ],
   "tile4c4138": [
-   1280,
+   1024,
    1536,
    128
   ],
   "roofUnder6f4827": [
-   1408,
+   1152,
    1536,
    128
   ],
-  "timber6f4827X": [
-   1536,
-   1536,
-   128
-  ],
-  "planked7d6145_0.34": [
-   1664,
+  "stone97938a_0.9_0.34_0": [
+   1280,
    1536,
    128
   ],
   "stone6f7870_1.2_0.55_0": [
-   1792,
+   1408,
    1536,
    128
   ],
   "timber33302cZ": [
-   1920,
+   1536,
    1536,
    128
   ],
   "timber6b4d36X": [
+   1664,
+   1536,
+   128
+  ],
+  "kitClothcbb58a": [
+   1792,
+   1536,
+   128
+  ],
+  "planked7d6145_0.34": [
+   1920,
+   1536,
+   128
+  ],
+  "coastGreen": [
+   768,
+   1664,
+   128
+  ],
+  "kitClotha4553c": [
+   896,
+   1664,
+   128
+  ],
+  "timber86694aY": [
    1024,
    1664,
    128
   ],
-  "kitClothcbb58a": [
+  "timber6f4827X": [
    1152,
    1664,
    128
   ],
-  "timber7d6145Y": [
+  "timber97352aZ": [
    1280,
    1664,
    128
@@ -173,208 +188,203 @@
    1664,
    128
   ],
-  "coastGreen": [
+  "timber7d6145Y": [
    1536,
    1664,
    128
   ],
-  "kitClotha4553c": [
+  "kitCloth97352a": [
    1664,
    1664,
    128
   ],
-  "timber86694aY": [
+  "timber6b4d36Z": [
    1792,
    1664,
    128
   ],
-  "timber97352aZ": [
+  "timber86694aX": [
    1920,
    1664,
    128
   ],
-  "timber9c3027X": [
-   0,
-   1792,
-   128
-  ],
-  "kitCloth97352a": [
-   128,
-   1792,
-   128
-  ],
-  "timber6b4d36Z": [
-   256,
-   1792,
-   128
-  ],
-  "timber86694aX": [
-   384,
-   1792,
-   128
-  ],
   "stone716d65_1.2_0.45_0": [
-   512,
-   1792,
-   128
-  ],
-  "timber9c3027Z": [
-   640,
+   0,
    1792,
    128
   ],
   "timbera8855aY": [
-   768,
+   128,
    1792,
    128
   ],
   "timbera8855aZ": [
-   896,
+   256,
+   1792,
+   128
+  ],
+  "timber9c3027X": [
+   384,
    1792,
    128
   ],
   "roofFascia6f4827": [
-   1024,
+   512,
    1792,
    128
   ],
   "timber86694aZ": [
-   1152,
+   640,
+   1792,
+   128
+  ],
+  "timber9c3027Z": [
+   768,
    1792,
    128
   ],
   "flat7b786f": [
-   1280,
+   896,
    1792,
    128
   ],
   "coastIron": [
-   1408,
+   1024,
    1792,
    128
   ],
   "timber6f4827Y": [
-   1536,
+   1152,
    1792,
    128
   ],
   "coastPine": [
-   1664,
+   1280,
    1792,
    128
   ],
   "timber5b5140X": [
-   1792,
+   1408,
    1792,
    128
   ],
   "kitCloth3a6b73": [
-   1920,
+   1536,
    1792,
    128
   ],
   "kitClothd8c79c": [
+   1664,
+   1792,
+   128
+  ],
+  "coastShell": [
+   1792,
+   1792,
+   128
+  ],
+  "kitClothEdge5b2019": [
+   1920,
+   1792,
+   128
+  ],
+  "timber6f4827Z": [
    0,
    1920,
    128
   ],
-  "kitClothEdge5b2019": [
+  "timber8a6f4eX": [
    128,
    1920,
    128
   ],
-  "timber6f4827Z": [
+  "kitClothEdge234045": [
    256,
    1920,
    128
   ],
-  "timber8a6f4eX": [
+  "kitClothEdge82775e": [
    384,
    1920,
    128
   ],
-  "kitClothEdge234045": [
+  "wickerb88f4f": [
    512,
    1920,
    128
   ],
-  "kitClothEdge82775e": [
+  "lanternPaperffb04a": [
    640,
    1920,
    128
   ],
-  "wickerb88f4f": [
+  "timber97352aX": [
    768,
    1920,
    128
   ],
-  "lanternPaperffb04a": [
+  "lanternPaperc2442f": [
    896,
    1920,
    128
   ],
-  "timber97352aX": [
+  "coastBark": [
    1024,
    1920,
    128
   ],
-  "lanternPaperc2442f": [
+  "coastShellGrey": [
    1152,
    1920,
    128
   ],
-  "coastBark": [
+  "kitGilt": [
    1280,
    1920,
    128
   ],
-  "kitGilt": [
+  "kitClothe3d3a8": [
    1408,
    1920,
    128
   ],
-  "kitClothe3d3a8": [
+  "lanternCap6f4827": [
    1536,
    1920,
    128
   ],
-  "lanternCap6f4827": [
-   1664,
-   1920,
-   128
-  ],
   "dot241f1a": [
-   1792,
+   1664,
    1920,
    64
   ],
   "dot22302b": [
-   1856,
+   1728,
    1920,
    64
   ],
   "dote7dfc9": [
-   1920,
+   1792,
    1920,
    64
   ],
   "dot97352a": [
-   1984,
+   1856,
    1920,
    64
   ],
   "dota08d58": [
-   1792,
-   1984,
+   1920,
+   1920,
    64
   ],
   "dotc8963a": [
-   1856,
    1984,
+   1920,
    64
   ],
   "dot231f1c": [
-   1920,
+   1664,
    1984,
    64
   ]
@@ -793,7 +803,7 @@
    "materials": {
     "mm_darkTimber_86694a": 6
    },
-   "bytes": 89900
+   "bytes": 89996
   },
   {
    "name": "drownedGate",
@@ -803,8 +813,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 2052,
-    "LOD1": 2028,
+    "LOD0": 9027,
+    "LOD1": 3108,
     "LOD2": 1380
    },
    "sockets": {
@@ -824,7 +834,7 @@
     "mm_roofTiles_4c4138": 522,
     "mm_stoneFoundation_6f7870": 68
    },
-   "bytes": 333036
+   "bytes": 971320
   },
   {
    "name": "seaStackA",
@@ -965,142 +975,6 @@
     "mm_stoneFoundation_a6a196": 20
    },
    "bytes": 619744
-  },
-  {
-   "name": "bridge_leviathanCoast_saltgrassTrail",
-   "kit": "land",
-   "w": 13.981,
-   "d": 2.6,
-   "storeys": 1,
-   "wealth": 0,
-   "triangles": {
-    "LOD0": 1888,
-    "LOD1": 792,
-    "LOD2": 452
-   },
-   "sockets": {
-    "doors": [],
-    "storeys": [
-     0
-    ],
-    "bays": [
-     1,
-     1
-    ],
-    "roofTop": 1.899,
-    "form": "bridge",
-    "eave": 0.0
-   },
-   "materials": {
-    "mm_darkTimber": 110,
-    "mm_darkTimber_7d6145": 246,
-    "mm_redLacquer": 480,
-    "mm_stoneFoundation_97938a": 12,
-    "mm_stoneFoundation_a6a196": 12
-   },
-   "bytes": 235668
-  },
-  {
-   "name": "bridge_leviathanCoast_saltgrassTrail2",
-   "kit": "land",
-   "w": 15.711,
-   "d": 2.6,
-   "storeys": 1,
-   "wealth": 0,
-   "triangles": {
-    "LOD0": 1948,
-    "LOD1": 792,
-    "LOD2": 452
-   },
-   "sockets": {
-    "doors": [],
-    "storeys": [
-     0
-    ],
-    "bays": [
-     1,
-     1
-    ],
-    "roofTop": 1.986,
-    "form": "bridge",
-    "eave": 0.0
-   },
-   "materials": {
-    "mm_darkTimber": 110,
-    "mm_darkTimber_7d6145": 276,
-    "mm_redLacquer": 480,
-    "mm_stoneFoundation_97938a": 12,
-    "mm_stoneFoundation_a6a196": 12
-   },
-   "bytes": 239972
-  },
-  {
-   "name": "bridge_leviathanCoast_saltgrassTrail3",
-   "kit": "land",
-   "w": 15.573,
-   "d": 2.6,
-   "storeys": 1,
-   "wealth": 0,
-   "triangles": {
-    "LOD0": 1948,
-    "LOD1": 792,
-    "LOD2": 452
-   },
-   "sockets": {
-    "doors": [],
-    "storeys": [
-     0
-    ],
-    "bays": [
-     1,
-     1
-    ],
-    "roofTop": 1.979,
-    "form": "bridge",
-    "eave": 0.0
-   },
-   "materials": {
-    "mm_darkTimber": 110,
-    "mm_darkTimber_7d6145": 276,
-    "mm_redLacquer": 480,
-    "mm_stoneFoundation_97938a": 12,
-    "mm_stoneFoundation_a6a196": 12
-   },
-   "bytes": 239852
-  },
-  {
-   "name": "bridge_leviathanCoast_saltgrassTrail4",
-   "kit": "land",
-   "w": 11.709,
-   "d": 2.6,
-   "storeys": 1,
-   "wealth": 0,
-   "triangles": {
-    "LOD0": 1588,
-    "LOD1": 672,
-    "LOD2": 380
-   },
-   "sockets": {
-    "doors": [],
-    "storeys": [
-     0
-    ],
-    "bays": [
-     1,
-     1
-    ],
-    "roofTop": 1.785,
-    "form": "bridge",
-    "eave": 0.0
-   },
-   "materials": {
-    "mm_darkTimber": 90,
-    "mm_darkTimber_7d6145": 204,
-    "mm_redLacquer": 404,
-    "mm_stoneFoundation_97938a": 12,
-    "mm_stoneFoundation_a6a196": 12
-   },
-   "bytes": 200472
   }
  ],
  "mmMaterials": [
@@ -1133,9 +1007,9 @@
   "mm_stoneFoundation_a6a196"
  ],
  "seconds": {
-  "build": 4.6,
-  "atlasBake": 2.4,
-  "export": 1.3
+  "build": 4.1,
+  "atlasBake": 2.3,
+  "export": 1.0
  },
  "sheet": "steamKit_coast",
  "size": 2048

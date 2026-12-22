@@ -58,7 +58,7 @@ python batch/chain.py before leviathanCoast
 | `b-cloud`, `b-kunlun`, `b-south` and their `-back` | a rib arch square over the road, both feet on the ground; the halt near it; trees and stones, not bare lawn |
 | `ferry-halt` | the halt by the ferry road, not on it |
 | `slip`, `towerBeach`, `pagoda`, `seaPavilion`, `drownedGate`, `bell` | things stand round each, none in the way or in the air |
-| `salt-trail` | the trail runs over the low mound without a step |
+| `salt-trail` | the lookout stands on the rise over the black beach, on the village's own side of the river (the old trail waded the river's mouth on four little bridges and stuck at one) |
 | `country1` to `country3` | farms in the set; roadsides with stones and benches, no flowers |
 
 ## Faults
@@ -87,7 +87,7 @@ Good, leave alone: arrival, pier, waterfall, sea stacks, the bones.
 - **Border country:** a `border` entry (pines, stones, scrub; ground fades over 120 m).
 - **Halts:** `haltCloud`, `haltKunlun`, `haltSouth`, `haltFerry`, added last in `places` so earlier places keep their dice. Only props that bring no person.
 - **Paths:** beach tower (35%), Sea Gate pavilion (35%) and ridge pagoda (34%) get `grade` 0.24, the shipwright's slip 0.16. All four were found.
-- **Saltgrass lookout trail**, cut short at 10581 E, 1663 N: a small mound raises its footing there. Unproven; if it still stops, the trail needs a code change.
+- **Saltgrass lookout trail**, cut short at 10581 E, 1663 N: the mound did not cure it: the bridge's end stopped short of the bank. The plan now names the lookout, on the village's own side of the river (`"lookout"` on the site).
 - **Moved off paths and slopes:** a lamp, bench, rock and pine by the ridge pagoda, the beach tower's tent, the waystones at `haltCloud` and `haltFerry`, and `haltFerry`'s baskets. They would have been left out without a word, or hung over a drop.
 - **Seats held in place:** `seatFerry` where it stands today (9161, -372). `seatNorth` moves from 10559,1570 to 10696,1375, 74 m from the slip: the slip's path now runs over the old spot.
 

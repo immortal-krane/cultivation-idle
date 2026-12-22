@@ -213,12 +213,12 @@
    1536,
    128
   ],
-  "flat3d3a36": [
+  "kitClothc2b28a": [
    896,
    1536,
    128
   ],
-  "kitClothc2b28a": [
+  "flat3d3a36": [
    1024,
    1536,
    128
@@ -293,12 +293,12 @@
    1664,
    128
   ],
-  "jarLida83a2a": [
+  "kitCloth7a4f5a": [
    1152,
    1664,
    128
   ],
-  "kitCloth7a4f5a": [
+  "jarLida83a2a": [
    1280,
    1664,
    128
@@ -865,7 +865,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 10442,
+    "LOD0": 10192,
     "LOD1": 1378,
     "LOD2": 28
    },
@@ -897,7 +897,7 @@
     "mm_doorsShutters": 12,
     "mm_stoneFoundation_5f6152": 10
    },
-   "bytes": 612336
+   "bytes": 602900
   },
   {
    "name": "hmJungleShopTall",
@@ -907,7 +907,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 12308,
+    "LOD0": 11586,
     "LOD1": 2046,
     "LOD2": 28
    },
@@ -941,7 +941,7 @@
     "mm_doorsShutters": 32,
     "mm_stoneFoundation_5f6152": 10
    },
-   "bytes": 799196
+   "bytes": 760144
   },
   {
    "name": "hmJungleBarn",
@@ -6635,7 +6635,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 10472,
+    "LOD0": 10222,
     "LOD1": 1378,
     "LOD2": 28
    },
@@ -6677,7 +6677,7 @@
     "mm_doorsShutters": 12,
     "mm_stoneFoundation_5f6152": 25
    },
-   "bytes": 625040
+   "bytes": 615604
   },
   {
    "name": "hmJungleShopLowRoom0",
@@ -7183,7 +7183,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 12374,
+    "LOD0": 11652,
     "LOD1": 2082,
     "LOD2": 28
    },
@@ -7291,7 +7291,7 @@
     "mm_doorsShutters": 32,
     "mm_stoneFoundation_5f6152": 25
    },
-   "bytes": 824440
+   "bytes": 785384
   },
   {
    "name": "hmJungleShopTallRoom0",
@@ -7979,9 +7979,9 @@
   "mm_stoneFoundation_8e877a"
  ],
  "seconds": {
-  "build": 14.2,
-  "atlasBake": 6.3,
-  "export": 2.1
+  "build": 10.1,
+  "atlasBake": 2.2,
+  "export": 1.7
  },
  "sheet": "steamKit_homesJungle",
  "size": 2048

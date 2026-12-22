@@ -223,22 +223,22 @@
    1536,
    128
   ],
-  "plankedb98a52_0.12": [
+  "kitClothc2b28a": [
    384,
    1536,
    128
   ],
-  "kitClothc2b28a": [
+  "plankedb98a52_0.12": [
    512,
    1536,
    128
   ],
-  "flat6f4827": [
+  "timber7a5a3eY": [
    640,
    1536,
    128
   ],
-  "timber7a5a3eY": [
+  "flat6f4827": [
    768,
    1536,
    128
@@ -338,12 +338,12 @@
    1664,
    128
   ],
-  "jarLida83a2a": [
+  "lanternCap6f4827": [
    1536,
    1664,
    128
   ],
-  "lanternCap6f4827": [
+  "jarLida83a2a": [
    1664,
    1664,
    128
@@ -891,7 +891,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 10286,
+    "LOD0": 9484,
     "LOD1": 1368,
     "LOD2": 28
    },
@@ -922,7 +922,7 @@
     "mm_roofTiles_5b6b66": 100,
     "mm_stoneFoundation_6f7876": 31
    },
-   "bytes": 637460
+   "bytes": 594824
   },
   {
    "name": "hmCoastShopTall",
@@ -932,7 +932,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 10996,
+    "LOD0": 10818,
     "LOD1": 2026,
     "LOD2": 28
    },
@@ -965,7 +965,7 @@
     "mm_stoneFoundation_6f7876": 16,
     "mm_stoneFoundation_7f8886": 15
    },
-   "bytes": 711808
+   "bytes": 701360
   },
   {
    "name": "hmCoastBarn",
@@ -6673,7 +6673,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 10316,
+    "LOD0": 9514,
     "LOD1": 1368,
     "LOD2": 28
    },
@@ -6738,7 +6738,7 @@
     "mm_roofTiles_5b6b66": 100,
     "mm_stoneFoundation_6f7876": 46
    },
-   "bytes": 650160
+   "bytes": 607524
   },
   {
    "name": "hmCoastShopLowRoom0",
@@ -7244,7 +7244,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 11062,
+    "LOD0": 10884,
     "LOD1": 2062,
     "LOD2": 28
    },
@@ -7367,7 +7367,7 @@
     "mm_stoneFoundation_6f7876": 31,
     "mm_stoneFoundation_7f8886": 15
    },
-   "bytes": 737052
+   "bytes": 726604
   },
   {
    "name": "hmCoastShopTallRoom0",
@@ -8056,9 +8056,9 @@
   "mm_stoneFoundation_8e877a"
  ],
  "seconds": {
-  "build": 15.3,
-  "atlasBake": 6.0,
-  "export": 2.5
+  "build": 15.0,
+  "atlasBake": 2.5,
+  "export": 1.7
  },
  "sheet": "steamKit_homesCoast",
  "size": 2048

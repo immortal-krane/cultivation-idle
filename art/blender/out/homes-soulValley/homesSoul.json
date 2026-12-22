@@ -884,7 +884,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 9494,
+    "LOD0": 9154,
     "LOD1": 1344,
     "LOD2": 28
    },
@@ -915,7 +915,7 @@
     "mm_roofTiles_3f3752": 100,
     "mm_stoneFoundation_5f5a62": 25
    },
-   "bytes": 567884
+   "bytes": 556180
   },
   {
    "name": "hmSoulShopTall",
@@ -925,7 +925,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 11866,
+    "LOD0": 11446,
     "LOD1": 2012,
     "LOD2": 28
    },
@@ -958,7 +958,7 @@
     "mm_roofTiles_3f3752": 107,
     "mm_stoneFoundation_5f5a62": 25
    },
-   "bytes": 755688
+   "bytes": 740272
   },
   {
    "name": "hmSoulBarn",
@@ -6667,7 +6667,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 9524,
+    "LOD0": 9184,
     "LOD1": 1344,
     "LOD2": 28
    },
@@ -6724,7 +6724,7 @@
     "mm_roofTiles_3f3752": 100,
     "mm_stoneFoundation_5f5a62": 40
    },
-   "bytes": 580584
+   "bytes": 568880
   },
   {
    "name": "hmSoulShopLowRoom0",
@@ -7230,7 +7230,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 11932,
+    "LOD0": 11512,
     "LOD1": 2048,
     "LOD2": 28
    },
@@ -7337,7 +7337,7 @@
     "mm_roofTiles_3f3752": 107,
     "mm_stoneFoundation_5f5a62": 40
    },
-   "bytes": 780924
+   "bytes": 765508
   },
   {
    "name": "hmSoulShopTallRoom0",
@@ -8028,9 +8028,9 @@
   "mm_stoneFoundation_8e877a"
  ],
  "seconds": {
-  "build": 17.6,
-  "atlasBake": 6.0,
-  "export": 2.4
+  "build": 12.4,
+  "atlasBake": 2.2,
+  "export": 1.7
  },
  "sheet": "steamKit_homesSoul",
  "size": 2048
