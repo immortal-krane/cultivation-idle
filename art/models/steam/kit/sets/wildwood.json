@@ -1068,42 +1068,6 @@
    "bytes": 502408
   },
   {
-   "name": "bridge_southernWilds_capePath",
-   "kit": "land",
-   "w": 44.754,
-   "d": 3.5,
-   "storeys": 1,
-   "wealth": 0,
-   "triangles": {
-    "LOD0": 7204,
-    "LOD1": 2960,
-    "LOD2": 1588
-   },
-   "sockets": {
-    "doors": [],
-    "storeys": [
-     0
-    ],
-    "bays": [
-     1,
-     1
-    ],
-    "roofTop": 2.8,
-    "form": "bridge",
-    "eave": -0.463
-   },
-   "materials": {
-    "glow_c2442f": 160,
-    "mm_darkTimber": 690,
-    "mm_darkTimber_7d6145": 792,
-    "mm_redLacquer": 1468,
-    "mm_stoneFoundation_716d65": 14,
-    "mm_stoneFoundation_97938a": 34,
-    "mm_stoneFoundation_a6a196": 28
-   },
-   "bytes": 840572
-  },
-  {
    "name": "bridge_venomJungle_mirage",
    "kit": "land",
    "w": 35.487,
@@ -1210,6 +1174,42 @@
     "mm_stoneFoundation_a6a196": 20
    },
    "bytes": 523356
+  },
+  {
+   "name": "bridge_southernWilds_capePath",
+   "kit": "land",
+   "w": 44.754,
+   "d": 3.5,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 7204,
+    "LOD1": 2960,
+    "LOD2": 1588
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.8,
+    "form": "bridge",
+    "eave": -0.463
+   },
+   "materials": {
+    "glow_c2442f": 160,
+    "mm_darkTimber": 690,
+    "mm_darkTimber_7d6145": 792,
+    "mm_redLacquer": 1468,
+    "mm_stoneFoundation_716d65": 14,
+    "mm_stoneFoundation_97938a": 34,
+    "mm_stoneFoundation_a6a196": 28
+   },
+   "bytes": 840572
   }
  ],
  "mmMaterials": [
@@ -1231,9 +1231,9 @@
   "mm_stoneFoundation_a6a196"
  ],
  "seconds": {
-  "build": 7.5,
-  "atlasBake": 2.1,
-  "export": 2.3
+  "build": 8.4,
+  "atlasBake": 2.5,
+  "export": 2.6
  },
  "sheet": "steamKit_wildwood",
  "size": 2048

@@ -4,12 +4,23 @@
   "about": "Cloudpiercer Peaks (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): needle peaks standing out of a sea of cloud. A farming town on the saddle between the basins, and from its north gate the Long Stair, in five flights, to a gold-roofed monastery on its own mountain, with chain bridges on to the pillars round it. What lies under the cloud can be walked to, down the gentler sides.",
   "edgeKeep": 96,
   "afoot": 1,
-  "look": {"grass": "6f9a52", "earth": "8f7f63", "rock": "7d7f78", "water": "4fa3a8", "haze": "d3e2ee", "hazeBy": 0.35, "near": 0.8, "far": 0.95,
+  "wayside": "green",
+  "border": {"thick": 0.9, "reach": 150, "trees": 0.45, "stones": 0.35, "boulder": "rock3", "floor": ["bushWild", "fern", "rock1"], "fade": 160, "mix": [{"kind": "huangshanPine", "share": 3, "height": [6, 11]}, {"kind": "greenPine", "share": 2, "height": [7, 12]}, {"kind": "greenPineTall", "share": 1, "height": [9, 14]}], "with": {"frostpeak": {"trees": 0.5, "stones": 0.4, "floor": ["rock1", "rock2", "bushWild"], "mix": [{"kind": "greenPineDark", "share": 2, "height": [8, 13]}, {"kind": "greenPine", "share": 2, "height": [8, 13]}, {"kind": "huangshanPine", "share": 1, "height": [6, 10]}, {"kind": "deadTree", "share": 0.6, "height": [4, 8]}]}, "kunlun": {"trees": 0.3, "stones": 0.5, "floor": ["bushWild", "rock1", "rock2"], "mix": [{"kind": "huangshanPine", "share": 3, "height": [6, 10]}, {"kind": "greenPine", "share": 1, "height": [7, 11]}, {"kind": "twisted", "share": 1, "height": [4, 7]}]}, "leviathanCoast": {"trees": 0.35, "stones": 0.4, "floor": ["bushWild", "plant"], "mix": [{"kind": "huangshanPine", "share": 3, "height": [5, 9]}, {"kind": "twisted", "share": 2, "height": [5, 7]}]}}},
+  "look": {"grass": "75925c", "earth": "94866c", "rock": "7d7f78", "water": "4fa3a8", "haze": "d3e2ee", "hazeBy": 0.35, "near": 0.8, "far": 0.95,
     "patches": [
-      {"at": [8520, 2610], "half": [300, 170], "grass": "ada04c", "earth": "a08a5c", "blades": 0.9, "thin": 0.1, "why": "the monastery's yellow fields south of the town"},
-      {"at": [8560, 3270], "half": [520, 170], "grass": "55803f", "rock": "6f746c", "thin": -0.04, "why": "dark pine green on the monastery's mountain and its pillars"},
-      {"at": [7100, 3120], "half": [560, 260], "grass": "55803f", "rock": "6f746c", "thin": -0.04, "why": "the western needles"},
-      {"at": [9600, 2760], "half": [560, 300], "grass": "5a8544", "rock": "6f746c", "thin": -0.03, "why": "the eastern needles, toward the sea"}
+      {"at": [8520, 2610], "half": [300, 170], "grass": "a89a5a", "earth": "a08a5c", "blades": 0.75, "thin": 0.1, "why": "the monastery's yellow fields south of the town"},
+      {"at": [8560, 3270], "half": [520, 170], "grass": "5b7a4b", "rock": "6f746c", "thin": -0.04, "why": "dark pine green on the monastery's mountain and its pillars"},
+      {"at": [7100, 3120], "half": [560, 260], "grass": "5b7a4b", "rock": "6f746c", "thin": -0.04, "why": "the western needles"},
+      {"at": [9600, 2760], "half": [560, 300], "grass": "62804f", "rock": "6f746c", "thin": -0.03, "why": "the eastern needles, toward the sea"},
+      {"at": [7780, 2920], "half": [420, 230], "grass": "8a9662", "earth": "938467", "blades": 0.8, "thin": 0.02, "why": "the open saddle by Starsilver: thin mountain grass, not one lawn"},
+      {"at": [9000, 2860], "half": [230, 200], "grass": "7e9168", "earth": "8f8468", "blades": 0.75, "thin": 0.05, "why": "the ledges over the cloud: short grass and bare rock"},
+      {"at": [6140, 2760], "half": [250, 320], "grass": "8a9472", "earth": "8f8577", "blades": 0.6, "thin": 0.02, "why": "toward Frostpeak: the green going grey before the snow"},
+      {"at": [8230, 1690], "half": [260, 210], "grass": "8b9063", "earth": "a59672", "blades": 0.65, "thin": 0.02, "why": "toward Kunlun: dry grass"},
+      {"at": [9700, 1680], "half": [260, 190], "grass": "76875a", "earth": "7b6f5b", "blades": 0.75, "thin": 0.02, "why": "toward the coast"},
+      {"at": [8480, 2915], "half": [125, 110], "grass": "98965f", "earth": "a08f6c", "blades": 0.4, "thin": 0.1, "why": "Cloudsaddle: trodden ground between the houses"},
+      {"at": [6690, 2640], "half": [95, 85], "grass": "7a8456", "earth": "8a7658", "blades": 0.45, "thin": 0.02, "why": "Pinegate: chips and needles"},
+      {"at": [7740, 2790], "half": [85, 80], "grass": "878a63", "earth": "8f8674", "blades": 0.35, "thin": 0.02, "why": "Starsilver Rest: miners' grey spoil"},
+      {"at": [9470, 2130], "half": [85, 75], "grass": "7f8a5c", "earth": "8d7f63", "blades": 0.45, "thin": 0.02, "why": "Seaward"}
     ]},
   "clouds": {"level": 92, "depth": 62, "basins": [{"at": [7095, 3175], "half": [980, 170]}, {"at": [7285, 2225], "half": [660, 215]}, {"at": [9500, 2780], "half": [470, 300]}, {"at": [10150, 2760], "half": [250, 300], "depth": 36}, {"at": [8580, 3205], "half": [470, 135], "depth": 52}]},
   "hills": {"jag": 22, "ridge": 20, "from": 125, "full": 280, "scale": 210},
@@ -104,20 +115,24 @@
     "lookout": 0.2,
     "kitDistrict": {"from": [8360, 2790], "to": [8600, 3040], "buildings": "everywhere", "why": "Cloudsaddle: grey roofs and white walls under the gold"},
     "towns": [
-      {"site": "cloudsaddle", "count": 84, "streets": 4, "form": "cluster"},
-      {"site": "pinegate", "count": 14, "streets": 2, "form": "line"},
-      {"site": "saddlefields", "count": 20, "streets": 2, "form": "line"},
-      {"site": "starsilver", "count": 14, "streets": 2, "form": "cluster"},
-      {"site": "seaward", "count": 12, "streets": 2, "form": "line"}
+      {"site": "cloudsaddle", "count": 84, "streets": 4, "form": "cluster", "style": "homesCloud", "keep": "market", "mud": 0.2, "things": ["goodsJars", "waterVat", "stoneBench", "stoneLantern", "handCart", "goodsBaskets"], "trees": ["trees/huangshanPine", "trees/greenPine"]},
+      {"site": "pinegate", "count": 14, "streets": 2, "form": "line", "style": "homesCloud", "mud": 0.3, "things": ["woodPile", "firewood", "chopBlock", "hideRack", "waterVat"], "trees": ["trees/huangshanPine", "trees/greenPine"]},
+      {"site": "saddlefields", "count": 20, "streets": 2, "form": "line", "style": "homesCloud", "mud": 0.2, "things": ["hayStack", "goodsBaskets", "handCart", "waterVat", "woodPile"], "trees": ["trees/huangshanPine", "trees/greenPine"]},
+      {"site": "starsilver", "count": 14, "streets": 2, "form": "cluster", "style": "homesCloud", "mud": 0.3, "things": ["oreHeap", "oreCart", "woodPile", "waterVat", "handCart"], "trees": ["trees/huangshanPine", "trees/greenPine"]},
+      {"site": "seaward", "count": 12, "streets": 2, "form": "line", "style": "homesCloud", "mud": 0.25, "things": ["netRack", "fishRack", "woodPile", "waterVat", "goodsJars"], "trees": ["trees/huangshanPine", "trees/greenPine"]}
     ],
-    "countryside": 24
+    "countryside": 24, "farmsteads": "homesCloud"
   },
+  "colours": {"3d6352": "5f7f9c", "48525e": "64809c", "4a443d": "6b7f92"},
   "gates": [
     {"road": "frost", "at": [6500, 2688], "model": "cloudGate", "why": "where the cloud begins"},
     {"road": "frost", "at": [7600, 2826], "model": "cloudGate"},
     {"road": "kunlun", "at": [8440, 2500], "model": "cloudGate"},
     {"road": "sea", "at": [9120, 2340], "model": "cloudGate", "why": "the gate that looks on the sea"},
-    {"road": "stairRoad", "at": [8482, 3000], "model": "cloudGate", "why": "the Foot of the Long Stair"}
+    {"road": "stairRoad", "at": [8482, 3000], "model": "cloudGate", "why": "the Foot of the Long Stair"},
+    {"road": "frost", "at": [5937, 2758], "model": "cloudGate", "why": "the border with Frostpeak"},
+    {"road": "kunlun", "at": [8202, 1584], "model": "cloudGate", "why": "the border with Kunlun"},
+    {"road": "sea", "at": [9753, 1587], "model": "cloudGate", "why": "the border with the Leviathan Coast"}
   ],
   "spires": [
     {"at": [7100, 3120], "groups": 8, "tall": 1.3, "from": 80, "to": 480},
@@ -127,15 +142,14 @@
   ],
   "woods": {
     "thin": 0.02,
-    "bamboo": 0.86,
+    "grove": {"kind": "huangshanPine", "height": [6, 9]}, "lone": {"kind": "huangshanPine", "height": [7, 11]},
+    "bamboo": 1, "blossom": 0, "swap": [["bamboo", ""], ["blossom", "huangshanPine"], ["plumBlossom", "huangshanPine"], ["roundLeaf", "huangshanPine"], ["roundLeafTall", "greenPineTall"], ["banyan", "huangshanPine"], ["willow", "greenPine"]],
     "mix": [
       {"kind": "huangshanPine", "share": 4, "height": [7, 13]},
       {"kind": "greenPine", "share": 2.5, "height": [8, 13]},
-      {"kind": "greenPineTall", "share": 1.5, "height": [10, 16]},
-      {"kind": "blossom", "share": 0.7, "height": [5, 7]}
+      {"kind": "greenPineTall", "share": 1.5, "height": [10, 16]}
     ],
     "shore": [
-      {"kind": "blossom", "share": 2, "height": [5, 7]},
       {"kind": "huangshanPine", "share": 3, "height": [7, 11]}
     ]
   },
@@ -154,16 +168,19 @@
     {"id": "skyWell", "name": "the Well Into the Sky", "keeps": "hpSkyWell", "model": "skyWell", "size": [9, 9, 2.4], "near": [8940, 3180], "to": 4, "rise": 4, "on": "level", "facing": 310},
     {"id": "stairFoot", "name": "the Foot of the Long Stair", "keeps": "stairFoot", "model": "stairStele", "size": [7, 7, 8], "near": [8466, 3040], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 180, "clear": 3},
     {"id": "stairBreaker", "name": "the last landing below the summit", "keeps": "terror_cloudpiercer", "model": "brokenLanding", "size": [11, 11, 5], "near": [8460, 3196], "to": 5, "rise": 4, "on": "level", "facing": 100},
-    {"id": "upstruckStone", "name": "the Upstruck Stone", "keeps": "upstruckStone", "model": "upstruckStone", "size": [13, 13, 7], "near": [8960, 2880], "to": 260, "rise": 3, "on": "level", "clear": 7, "path": 600},
-    {"id": "hermitage", "name": "the hermit's hut over the drop", "model": "cliffHermitage", "size": [8, 10, 7], "near": [7600, 2560], "to": 120, "rise": 5, "on": "any", "path": 400},
-    {"id": "cloudPavilionA", "name": "the cloud-watching pavilion", "model": "cloudPavilion", "size": [11, 13, 9], "near": [7750, 2960], "to": 160, "rise": 4, "on": "hill", "path": 500},
-    {"id": "cloudPavilionB", "name": "the pavilion over the east cloud", "model": "cloudPavilion", "size": [11, 13, 9], "near": [9150, 2650], "to": 120, "rise": 4, "on": "hill", "path": 500},
+    {"id": "upstruckStone", "name": "the Upstruck Stone", "keeps": "upstruckStone", "model": "upstruckStone", "size": [13, 13, 7], "near": [8960, 2880], "to": 260, "rise": 3, "on": "level", "clear": 7, "path": 600, "about": [{"what": "stoneLantern", "at": [-4.5, 9.5]}, {"what": "stoneBench", "at": [6.5, 10], "turn": 180}, {"what": "goodsJars", "at": [-6.6, 9]}, {"what": "nature/rock3", "at": [-10, -4], "size": 1.3}, {"what": "nature/rock1", "at": [9.5, -5], "size": 0.9}]},
+    {"id": "hermitage", "name": "the hermit's hut over the drop", "model": "cliffHermitage", "size": [8, 10, 7], "near": [7600, 2560], "to": 120, "rise": 5, "on": "any", "path": 400, "about": [{"what": "woodPile", "at": [6.4, 2.4]}, {"what": "waterVat", "at": [6.2, -1.4]}, {"what": "stoneBench", "at": [6.4, 7.6], "turn": 210}, {"what": "goodsJars", "at": [5.6, 6.2]}]},
+    {"id": "cloudPavilionA", "name": "the cloud-watching pavilion", "model": "cloudPavilion", "size": [11, 13, 9], "near": [7750, 2960], "to": 160, "rise": 4, "on": "hill", "path": 500, "about": [{"what": "stoneLantern", "at": [-6.8, 3.6]}, {"what": "stoneLantern", "at": [5, 8.4]}, {"what": "stoneBench", "at": [9, 8.4], "turn": 180}]},
+    {"id": "cloudPavilionB", "name": "the pavilion over the east cloud", "model": "cloudPavilion", "size": [11, 13, 9], "near": [9005, 2625], "to": 80, "rise": 4, "on": "hill", "facing": 190, "path": 300, "about": [{"what": "stoneLantern", "at": [-5, 8.4]}, {"what": "stoneLantern", "at": [5, 8.4]}, {"what": "nature/rock3", "at": [9, -5], "size": 1.1}]},
     {"id": "farPagoda0", "name": "a pagoda nobody has a bridge to", "model": "peakPagoda", "size": [11, 13, 19], "near": [7591, 2134], "to": 4, "rise": 9, "on": "level"},
     {"id": "farPagoda1", "name": "a pagoda nobody has a bridge to", "model": "sectPavilion", "size": [6, 6, 5], "near": [7594, 3152], "to": 4, "rise": 9, "on": "level"},
     {"id": "farPagoda2", "name": "a pagoda nobody has a bridge to", "model": "peakPagoda", "size": [11, 13, 19], "near": [9630, 2547], "to": 4, "rise": 9, "on": "level"},
     {"id": "farPagoda3", "name": "a pagoda nobody has a bridge to", "model": "sectPavilion", "size": [6, 6, 5], "near": [9761, 2708], "to": 4, "rise": 9, "on": "level"},
     {"id": "farPagoda4", "name": "a pagoda nobody has a bridge to", "model": "peakPagoda", "size": [11, 13, 19], "near": [9347, 2982], "to": 4, "rise": 9, "on": "level"},
-    {"id": "farPagoda5", "name": "a pagoda nobody has a bridge to", "model": "sectPavilion", "size": [6, 6, 5], "near": [9711, 2846], "to": 4, "rise": 9, "on": "level"}
+    {"id": "farPagoda5", "name": "a pagoda nobody has a bridge to", "model": "sectPavilion", "size": [6, 6, 5], "near": [9711, 2846], "to": 4, "rise": 9, "on": "level"},
+    {"id": "haltFrost", "name": "the pilgrims' halt under the snow", "model": "waysideShrine", "size": [5, 5, 4], "near": [5954, 2725], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "stoneBench", "at": [-6.4, 3.2]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-4.6, 6.4]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [4, 4.8]}, {"what": "stoneLantern", "at": [-4, 4.8]}, {"what": "waterVat", "at": [-7, -2.2]}, {"what": "trees/greenPine", "at": [-9.4, -6], "height": 7}]},
+    {"id": "haltKunlun", "name": "the pilgrims' halt on the Kunlun road", "model": "waysideShrine", "size": [5, 5, 4], "near": [8232, 1606], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "stoneBench", "at": [-6.4, 3.2]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [6.2, 5.2]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [4, 4.8]}, {"what": "stoneLantern", "at": [-4, 4.8]}, {"what": "waterVat", "at": [-7, -2.2]}, {"what": "trees/huangshanPine", "at": [-9.4, -6], "height": 6}]},
+    {"id": "haltSea", "name": "the pilgrims' halt above the coast", "model": "waysideShrine", "size": [5, 5, 4], "near": [9740, 1622], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "stoneBench", "at": [-6.4, 3.2]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [6.2, 5.2]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [4, 4.8]}, {"what": "stoneLantern", "at": [-4, 4.8]}, {"what": "waterVat", "at": [-7, -2.2]}, {"what": "trees/huangshanPine", "at": [-9.4, -6], "height": 6}]}
   ],
   "hunts": {"cloudLedges": [9120, 2620], "longStair": [8380, 3010]},
   "banks": [],

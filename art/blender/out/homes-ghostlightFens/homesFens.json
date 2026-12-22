@@ -228,12 +228,12 @@
    1536,
    128
   ],
-  "flat6f4827": [
+  "timber5e4a36Y": [
    1536,
    1536,
    128
   ],
-  "timber5e4a36Y": [
+  "flat6f4827": [
    1664,
    1536,
    128
@@ -253,17 +253,17 @@
    1664,
    128
   ],
-  "jar5a2f24": [
+  "wickerb88f4f": [
    128,
    1664,
    128
   ],
-  "wickerb88f4f": [
+  "vat4a4740": [
    256,
    1664,
    128
   ],
-  "vat4a4740": [
+  "jar5a2f24": [
    384,
    1664,
    128
@@ -328,12 +328,12 @@
    1664,
    128
   ],
-  "jarLida83a2a": [
+  "flat4f5d6a": [
    0,
    1792,
    128
   ],
-  "flat4f5d6a": [
+  "jarLida83a2a": [
    128,
    1792,
    128
@@ -874,7 +874,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 9614,
+    "LOD0": 9164,
     "LOD1": 1378,
     "LOD2": 28
    },
@@ -905,7 +905,7 @@
     "mm_plaster_c3c3ac": 45,
     "mm_stoneFoundation_63665c": 10
    },
-   "bytes": 588000
+   "bytes": 573748
   },
   {
    "name": "hmFensShopTall",
@@ -915,7 +915,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 11058,
+    "LOD0": 10790,
     "LOD1": 2056,
     "LOD2": 28
    },
@@ -948,7 +948,7 @@
     "mm_plaster_c3c3ac": 50,
     "mm_stoneFoundation_63665c": 10
    },
-   "bytes": 715416
+   "bytes": 702576
   },
   {
    "name": "hmFensBarn",
@@ -6623,7 +6623,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 9644,
+    "LOD0": 9194,
     "LOD1": 1378,
     "LOD2": 28
    },
@@ -6664,7 +6664,7 @@
     "mm_plaster_c3c3ac": 45,
     "mm_stoneFoundation_63665c": 25
    },
-   "bytes": 600704
+   "bytes": 586452
   },
   {
    "name": "hmFensShopLowRoom0",
@@ -7170,7 +7170,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 11124,
+    "LOD0": 10856,
     "LOD1": 2092,
     "LOD2": 28
    },
@@ -7293,7 +7293,7 @@
     "mm_plaster_c3c3ac": 50,
     "mm_stoneFoundation_63665c": 25
    },
-   "bytes": 740656
+   "bytes": 727816
   },
   {
    "name": "hmFensShopTallRoom0",
@@ -7982,9 +7982,9 @@
   "mm_stoneFoundation_8e877a"
  ],
  "seconds": {
-  "build": 14.0,
-  "atlasBake": 10.1,
-  "export": 2.4
+  "build": 14.3,
+  "atlasBake": 3.0,
+  "export": 3.5
  },
  "sheet": "steamKit_homesFens",
  "size": 2048

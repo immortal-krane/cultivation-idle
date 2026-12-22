@@ -1,12 +1,14 @@
 {
   "land": "fallenBattlefield",
-  "town": {"name": "Banner's Rest", "at": [2490, -3850], "reach": 70, "arrive": [2545, -3822], "facing": 270},
+  "town": {"name": "Banner's Rest", "at": [2490, -3850], "reach": 70, "arrive": [2440, -3880], "facing": 60},
   "about": "Fallen Battlefield (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a god came down here, and the war stopped. He lies in the hollow he made, his hand by a round court where people still burn incense; the walls both sides built stand in a ring about him, chained and hung with red. Scarlet scrub over brown earth, green only where the marsh and the jungle touch it, sand in the east.",
   "edgeKeep": 96,
   "afoot": 1,
+  "wayside": "dry",
+  "border": {"thick": 0.7, "reach": 150, "trees": 0.35, "stones": 0.45, "boulder": "rock3", "floor": ["bushWild", "rock1", "rock2"], "fade": 150, "mix": [{"kind": "deadTree", "share": 2.6, "height": [4, 8]}, {"kind": "twisted", "share": 2, "height": [5, 8]}, {"kind": "redTwisted", "share": 1, "height": [4, 7]}], "with": {"blackwindMarsh": {"trees": 0.45, "stones": 0.2, "boulder": "mossyBoulder", "floor": ["bushWild", "fern", "reedClump"], "mix": [{"kind": "willow", "share": 2, "height": [6, 9]}, {"kind": "deadTree", "share": 2, "height": [5, 8]}, {"kind": "twisted", "share": 1.6, "height": [5, 8]}]}, "ghostlightFens": {"trees": 0.4, "stones": 0.25, "boulder": "mossyBoulder", "floor": ["bushWild", "reedClump", "rock1"], "mix": [{"kind": "deadTree", "share": 2.4, "height": [5, 8]}, {"kind": "twisted", "share": 2, "height": [5, 8]}, {"kind": "willow", "share": 1.2, "height": [6, 9]}]}, "venomJungle": {"trees": 0.5, "stones": 0.15, "boulder": "mossyBoulder", "floor": ["fern", "plant", "bushGreen"], "mix": [{"kind": "roundLeaf", "share": 3, "height": [7, 11]}, {"kind": "twisted", "share": 2, "height": [6, 9]}, {"kind": "deadTree", "share": 1, "height": [5, 8]}]}, "mirageSands": {"trees": 0.15, "stones": 0.5, "floor": ["rock1", "rock2"], "mix": [{"kind": "deadTree", "share": 2, "height": [3, 6]}, {"kind": "twisted", "share": 1, "height": [4, 6]}]}}},
   "look": {
-    "grass": "9c4a34",
-    "earth": "a88a68",
+    "grass": "8c5240",
+    "earth": "90755a",
     "rock": "75695f",
     "water": "5e857f",
     "blades": 0.7,
@@ -15,12 +17,25 @@
     "near": 0.85,
     "far": 0.95,
     "patches": [
-      {"at": [1760, -3830], "half": [210, 190], "grass": "a8432f", "earth": "6f4a38", "rock": "6a6059", "blades": 0.45, "thin": 0.2, "mix": [{"kind": "redTwisted", "share": 5, "height": [3.5, 6.5]}, {"kind": "deadTree", "share": 1.6, "height": [4, 8]}, {"kind": "twisted", "share": 1, "height": [4, 6]}], "why": "where he fell"},
-      {"at": [180, -3560], "half": [300, 1000], "grass": "7c8a48", "earth": "6d5a40", "rock": "62665c", "blades": 0.85, "thin": -0.02, "mix": [{"kind": "roundLeaf", "share": 4, "height": [8, 14]}, {"kind": "greenPine", "share": 2, "height": [9, 14]}, {"kind": "blossom", "share": 1.5, "height": [5, 8]}, {"kind": "redTwisted", "share": 1, "height": [5, 7]}], "why": "the marsh's edge"},
-      {"at": [2900, -4260], "half": [620, 230], "grass": "5f8a3c", "earth": "5f5038", "rock": "666a5e", "blades": 1.0, "thin": -0.12, "mix": [{"kind": "roundLeaf", "share": 4, "height": [8, 14]}, {"kind": "greenPine", "share": 2, "height": [9, 14]}, {"kind": "blossom", "share": 1.5, "height": [5, 8]}, {"kind": "redTwisted", "share": 1, "height": [5, 7]}], "why": "the jungle coming up the river"},
-      {"at": [2880, -4000], "half": [260, 420], "grass": "7f8a45", "earth": "79583f", "rock": "6e665a", "blades": 0.85, "thin": -0.02, "mix": [{"kind": "roundLeaf", "share": 4, "height": [8, 14]}, {"kind": "greenPine", "share": 2, "height": [9, 14]}, {"kind": "blossom", "share": 1.5, "height": [5, 8]}, {"kind": "redTwisted", "share": 1, "height": [5, 7]}], "why": "down in the gorge"},
-      {"at": [4420, -3500], "half": [430, 1100], "grass": "cfa55c", "earth": "cfa35f", "rock": "a98257", "blades": 0.1, "thin": 0.2, "dunes": 4.5, "wave": 56, "wind": 250, "why": "the Mirage's sand, blowing in over the trenches"},
-      {"at": [1500, -2640], "half": [1400, 200], "grass": "a58a48", "earth": "a2694a", "rock": "8a6148", "blades": 0.6, "thin": 0.02, "mix": [{"kind": "redTwisted", "share": 5, "height": [3.5, 6.5]}, {"kind": "deadTree", "share": 1.6, "height": [4, 8]}, {"kind": "twisted", "share": 1, "height": [4, 6]}], "why": "the red country's grass"}
+      {"at": [1760, -3830], "half": [210, 190], "grass": "8f4433", "earth": "5e463a", "rock": "6a6059", "blades": 0.45, "thin": 0.3, "mix": [{"kind": "redTwisted", "share": 5, "height": [3.5, 6.5]}, {"kind": "deadTree", "share": 1.6, "height": [4, 8]}, {"kind": "twisted", "share": 1, "height": [4, 6]}], "why": "where he fell"},
+      {"at": [180, -3560], "half": [300, 1000], "grass": "767c4a", "earth": "6d5a40", "rock": "62665c", "blades": 0.85, "thin": -0.02, "mix": [{"kind": "roundLeaf", "share": 3, "height": [7, 12]}, {"kind": "willow", "share": 1.6, "height": [6, 10]}, {"kind": "twisted", "share": 2, "height": [5, 8]}, {"kind": "deadTree", "share": 1.4, "height": [5, 8]}], "why": "the marsh's edge"},
+      {"at": [2900, -4260], "half": [620, 230], "grass": "5f7a40", "earth": "5f5038", "rock": "666a5e", "blades": 1.0, "thin": -0.12, "mix": [{"kind": "roundLeaf", "share": 3, "height": [7, 12]}, {"kind": "willow", "share": 1.6, "height": [6, 10]}, {"kind": "twisted", "share": 2, "height": [5, 8]}, {"kind": "deadTree", "share": 1.4, "height": [5, 8]}], "why": "the jungle coming up the river"},
+      {"at": [2880, -4000], "half": [260, 420], "grass": "7e764a", "earth": "79583f", "rock": "6e665a", "blades": 0.85, "thin": -0.02, "mix": [{"kind": "roundLeaf", "share": 3, "height": [7, 12]}, {"kind": "willow", "share": 1.6, "height": [6, 10]}, {"kind": "twisted", "share": 2, "height": [5, 8]}, {"kind": "deadTree", "share": 1.4, "height": [5, 8]}], "why": "down in the gorge"},
+      {"at": [4420, -3500], "half": [430, 1100], "grass": "cfa55c", "earth": "cfa35f", "rock": "a98257", "blades": 0.1, "thin": 0.2, "dunes": 4.5, "wave": 56, "wind": 250, "clumps": 0.5, "why": "the Mirage's sand, blowing in over the trenches"},
+      {"at": [1500, -2640], "half": [1400, 200], "grass": "a07a4c", "earth": "a2694a", "rock": "8a6148", "blades": 0.6, "thin": 0.02, "mix": [{"kind": "redTwisted", "share": 5, "height": [3.5, 6.5]}, {"kind": "deadTree", "share": 1.6, "height": [4, 8]}, {"kind": "twisted", "share": 1, "height": [4, 6]}], "why": "the red country's grass"},
+      {"at": [1350, -3300], "half": [430, 170], "grass": "99704a", "earth": "8a6a4e", "blades": 0.55, "thin": 0.16, "clumps": 0.4, "why": "the north road: dry ochre grass, long since trampled"},
+      {"at": [2280, -3320], "half": [330, 240], "grass": "74594c", "earth": "65534a", "blades": 0.3, "thin": 0.16, "clumps": 0.45, "why": "the Revenant Lines: ash and churned clay"},
+      {"at": [1950, -4420], "half": [620, 190], "grass": "9a6240", "earth": "80604a", "blades": 0.6, "thin": 0.16, "clumps": 0.4, "why": "the south slope: rust and dry straw"},
+      {"at": [3150, -3150], "half": [420, 330], "grass": "7d4a3c", "earth": "6d5548", "blades": 0.4, "thin": 0.16, "clumps": 0.4, "why": "under the general's hill: scorched ground"},
+      {"at": [1050, -5500], "half": [480, 820], "grass": "93764e", "earth": "8b7356", "blades": 0.65, "thin": 0.16, "clumps": 0.35, "why": "the low country to the south sea: brown grass, the red going out of it"},
+      {"at": [330, -4760], "half": [330, 330], "grass": "82784a", "earth": "77654a", "blades": 0.7, "thin": 0.16, "why": "the fens' edge: green coming in by degrees"},
+      {"at": [820, -3440], "half": [130, 115], "grass": "6f5143", "earth": "574840", "blades": 0.3, "thin": 0.16, "why": "The Iron Line: black diggings"},
+      {"at": [2490, -3850], "half": [115, 105], "grass": "8d6a4e", "earth": "93785c", "blades": 0.35, "thin": 0.16, "why": "Banner's Rest: a camp's trodden ground"},
+      {"at": [3860, -4005], "half": [105, 95], "grass": "ab8a5a", "earth": "b39364", "blades": 0.25, "thin": 0.16, "why": "Last Well: sand on the doorstep"},
+      {"at": [2060, -3130], "half": [65, 60], "grass": "854c3b", "earth": "70483a", "blades": 0.4, "thin": 0.45, "why": "the Sword Grave: nothing stands before the swords"},
+      {"at": [1120, -3880], "half": [55, 55], "grass": "854c3b", "earth": "745040", "blades": 0.45, "thin": 0.4, "why": "the Last Banner on a clear hill"},
+      {"at": [3720, -3180], "half": [55, 55], "grass": "74493c", "earth": "60493f", "blades": 0.35, "thin": 0.4, "why": "the general's hill, kept bare"},
+      {"at": [3950, -3720], "half": [75, 65], "grass": "96593f", "earth": "9c6d4c", "blades": 0.3, "thin": 0.4, "why": "the banner that will not fall: the last red ground before the sand"}
     ]
   },
   "hills": {"jag": 4, "ridge": 6, "from": 50, "full": 130, "scale": 150},
@@ -63,26 +78,30 @@
     "lookout": 0.2,
     "kitDistrict": {"from": [2420, -3920], "to": [2560, -3780], "buildings": "everywhere", "why": "the hamlet where the roads meet"},
     "towns": [
-      {"site": "bannersRest", "count": 18, "streets": 2, "form": "cluster"},
-      {"site": "ironLine", "count": 14, "streets": 2, "form": "line"},
-      {"site": "lastWell", "count": 13, "streets": 2, "form": "line"}
+      {"site": "bannersRest", "count": 18, "streets": 2, "form": "cluster", "style": "homesField", "dust": 0.45, "things": ["outdoorWeaponRack", "hideRack", "firewood", "goodsJars", "handCart", "waterVat"], "trees": ["trees/deadTree", "trees/twisted", "trees/redTwisted"]},
+      {"site": "ironLine", "count": 14, "streets": 2, "form": "line", "style": "homesField", "dust": 0.5, "things": ["firewood", "handCart", "goodsJars", "waterVat", "chopBlock", "outdoorWeaponRack"], "trees": ["trees/deadTree", "trees/twisted", "trees/redTwisted"]},
+      {"site": "lastWell", "count": 13, "streets": 2, "form": "line", "style": "homesField", "dust": 0.55, "things": ["waterVat", "goodsJars", "hitchRail", "goodsBaskets", "handCart", "firewood"], "trees": ["trees/deadTree", "trees/twisted", "trees/redTwisted"]}
     ],
-    "countryside": 5
+    "countryside": 5, "farmsteads": "homesField"
   },
   "colours": {"3d6352": "4d4a48", "9c3027": "8a3428"},
   "bridges": "timber",
   "gates": [
-    {"road": "marsh", "at": [330, -3350], "model": "cinderGate", "why": "the way in from the marsh"},
-    {"road": "redDust", "at": [2420, -2800], "model": "cinderGate"},
-    {"road": "fens", "at": [1120, -4560], "model": "cinderGate"},
-    {"road": "mirage", "at": [4200, -4046], "model": "cinderGate"}
+    {"road": "marsh", "at": [46, -3428], "model": "warArch", "why": "the border with Blackwind Marsh"},
+    {"road": "redDust", "at": [2358, -2611], "model": "warArch", "why": "the border with the Red Dust"},
+    {"road": "jungle", "at": [2958, -4239], "model": "warArch", "why": "above the river, the last of the red ground"},
+    {"road": "mirage", "at": [4553, -3992], "model": "warArch", "why": "the border with the jungle and the sand"},
+    {"road": "fens", "at": [303, -4725], "model": "warArch", "why": "the border with Blackwind Marsh, on the Fens road"},
+    {"road": "southWay", "at": [552, -5482], "model": "warArch", "why": "the border with the Ghostlight Fens"},
+    {"road": "fensShore", "at": [1065, -6438], "model": "warArch", "why": "the border on the shore path"}
   ],
   "woods": {
     "thin": 0.16,
-    "bamboo": 1,
+    "grove": {"kind": "redTwisted", "height": [4, 6.5]}, "lone": {"kind": "deadTree", "height": [5, 8]}, "bare": 0.15,
+    "bamboo": 1, "blossom": 0, "swap": [["greenPine", "deadTree"], ["greenPineTall", "twistedTall"], ["greenPineDark", "twisted"], ["tallPine", "deadTree"], ["bamboo", ""], ["blossom", "redTwisted"], ["plumBlossom", "deadTree"], ["roundLeaf", "twisted"], ["roundLeafTall", "twistedTall"], ["banyan", "twisted"]],
     "mix": [
-      {"kind": "redTwisted", "share": 5, "height": [3.5, 6.5]},
-      {"kind": "deadTree", "share": 1.6, "height": [4, 8]},
+      {"kind": "redTwisted", "share": 3.2, "height": [3.5, 6.5]},
+      {"kind": "deadTree", "share": 2.4, "height": [4, 8]},
       {"kind": "twisted", "share": 1, "height": [4, 6]}
     ],
     "shore": [
@@ -96,13 +115,13 @@
   "mines": [[900, -3340], [3350, -3420]],
   "mineName": "the black-iron trenches",
   "places": [
-    {"id": "fallenGod", "name": "the Fallen God", "model": "fallenGod", "size": [148, 76, 30], "near": [1760, -3830], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 215, "keeps": "fallenGod"},
+    {"id": "fallenGod", "name": "the Fallen God", "model": "fallenGod", "size": [148, 76, 30], "near": [1760, -3830], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 215, "keeps": "fallenGod", "seat": {"id": "seatSkull", "name": "the seat in the skull", "at": [-57.6, 3.3], "up": 6.8}},
     {"id": "godCourt", "name": "the court at the god's hand", "model": "godCourt", "size": [38, 38, 6], "near": [1826, -3913], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 180},
-    {"id": "swordGrave", "name": "the Sword Grave", "model": "swordGrave", "size": [26, 26, 8], "near": [2060, -3130], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 150, "keeps": "swordGrave"},
-    {"id": "lastBanner", "name": "the Last Banner", "model": "lastBanner", "size": [8, 8, 18], "near": [1120, -3880], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 200, "keeps": "lastBanner"},
+    {"id": "swordGrave", "name": "the Sword Grave", "model": "swordGrave", "size": [26, 26, 8], "near": [2060, -3130], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 150, "keeps": "swordGrave", "about": [{"what": "stoneLantern", "at": [-4, 16]}, {"what": "stoneLantern", "at": [4, 16]}, {"what": "goodsJars", "at": [7, 16.4]}, {"what": "stoneBench", "at": [-10, 16.5], "turn": 180}, {"what": "spearLine", "at": [-18, 3], "turn": 90}, {"what": "spearLine", "at": [18, -4], "turn": -90}]},
+    {"id": "lastBanner", "name": "the Last Banner", "model": "lastBanner", "size": [8, 8, 18], "near": [1120, -3880], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 200, "keeps": "lastBanner", "about": [{"what": "stoneLantern", "at": [-3, 6.5]}, {"what": "goodsJars", "at": [3.4, 6.2]}, {"what": "spearLine", "at": [-10, -3], "turn": 60}, {"what": "nature/rock3", "at": [7, -4], "size": 1}]},
     {"id": "generalsSeat", "name": "the hill where his banner still stands", "model": "generalsSeat", "size": [14, 14, 15], "near": [3720, -3180], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 240, "keeps": "terror_fallenBattlefield"},
-    {"id": "generalsMound", "name": "the Generals' Mound", "model": "generalsMound", "size": [26, 28, 9], "near": [620, -3920], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 40},
-    {"id": "brokenBanner", "name": "the Banner That Will Not Fall", "model": "brokenBanner", "size": [5, 5, 7.5], "near": [3330, -4130], "to": 240, "rise": 2.5, "on": "level", "keeps": "hpBrokenBanner", "clear": 4},
+    {"id": "generalsMound", "name": "the Generals' Mound", "model": "generalsMound", "size": [26, 28, 9], "near": [620, -3920], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 40, "about": [{"what": "stoneLantern", "at": [-4, 17]}, {"what": "stoneLantern", "at": [4, 17]}, {"what": "trees/deadTree", "at": [17, 6], "height": 7}, {"what": "trees/deadTree", "at": [-18, -3], "height": 6}]},
+    {"id": "brokenBanner", "name": "the Banner That Will Not Fall", "model": "brokenBanner", "size": [5, 5, 7.5], "near": [3950, -3720], "to": 110, "rise": 2.5, "on": "level", "keeps": "hpBrokenBanner", "clear": 4, "about": [{"what": "spearLine", "at": [-9, -6], "turn": 20}, {"what": "nature/rock3", "at": [5, -4], "size": 1.1}, {"what": "nature/rock1", "at": [-5, 3.5], "size": 0.8}, {"what": "trees/deadTree", "at": [9.5, -7], "height": 5}, {"what": "goodsJars", "at": [4, 3.5]}]},
     {"id": "war01", "name": "a gatehouse with no wall", "model": "warKeep", "size": [21, 18, 16], "near": [1731, -3627], "to": 36, "rise": 3.5, "on": "level", "facing": 172, "clear": 2},
     {"id": "war02", "name": "the double arch", "model": "warArches", "size": [27, 8, 14], "near": [1826, -3626], "to": 36, "rise": 3.5, "on": "level", "facing": 198, "clear": 2},
     {"id": "war03", "name": "a piece of the old wall", "model": "warWall", "size": [16, 6, 7], "near": [1895, -3669], "to": 36, "rise": 3.5, "on": "level", "facing": 220, "clear": 2},
@@ -190,7 +209,14 @@
     {"id": "war85", "name": "a picker's tent", "model": "campTentRed", "size": [6.4, 6.4, 4.5], "near": [1354, -6140], "to": 22, "rise": 1.3, "on": "level"},
     {"id": "war86", "name": "a tent", "model": "campTentPlain", "size": [6, 6, 4.5], "near": [1320, -6126], "to": 22, "rise": 1.3, "on": "level"},
     {"id": "war87", "name": "a picker's tent", "model": "campTentRed", "size": [6.4, 6.4, 4.5], "near": [1306, -6160], "to": 22, "rise": 1.3, "on": "level"},
-    {"id": "war88", "name": "a tent", "model": "campTentPlain", "size": [6, 6, 4.5], "near": [1340, -6174], "to": 22, "rise": 1.3, "on": "level"}
+    {"id": "war88", "name": "a tent", "model": "campTentPlain", "size": [6, 6, 4.5], "near": [1340, -6174], "to": 22, "rise": 1.3, "on": "level"},
+    {"id": "haltMarsh", "name": "the halt where the marsh ends", "model": "waysideShrine", "size": [5, 5, 4], "near": [83, -3429], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-9.5, 2]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-4.6, 6.6]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "outdoorWeaponRack", "at": [6.6, -4.6]}, {"what": "waterVat", "at": [-5.6, -3.6]}, {"what": "campFire", "at": [-5, 3.8]}, {"what": "trees/deadTree", "at": [-10.5, -7], "height": 6}]},
+    {"id": "haltRedDust", "name": "the halt on the Red Dust road", "model": "waysideShrine", "size": [5, 5, 4], "near": [2361, -2648], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-9.5, 2]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-3.4, 5.2]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "outdoorWeaponRack", "at": [6.6, -4.6]}, {"what": "waterVat", "at": [-5.6, -3.6]}, {"what": "campFire", "at": [-5, 3.8]}, {"what": "trees/deadTree", "at": [-10.5, -7], "height": 6}]},
+    {"id": "haltJungle", "name": "the halt above the river", "model": "roadShrine", "size": [2.2, 2.2, 2.6], "near": [2973, -4205], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-9.5, 2]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-3.4, 5.2]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "outdoorWeaponRack", "at": [6.6, -4.6]}, {"what": "waterVat", "at": [-5.6, -3.6]}, {"what": "campFire", "at": [-5, 3.8]}, {"what": "trees/deadTree", "at": [-10.5, -7], "height": 6}]},
+    {"id": "haltMirage", "name": "the last halt before the trees", "model": "waysideShrine", "size": [5, 5, 4], "near": [4518, -3981], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-9.5, 2]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-3.4, 5.2]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "outdoorWeaponRack", "at": [6.6, -4.6]}, {"what": "waterVat", "at": [-5.6, -3.6]}, {"what": "campFire", "at": [-5, 3.8]}, {"what": "trees/deadTree", "at": [-10.5, -7], "height": 6}]},
+    {"id": "haltFens", "name": "the halt on the Fens road", "model": "waysideShrine", "size": [5, 5, 4], "near": [330, -4751], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-9.5, 2]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-4.6, 6.6]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "outdoorWeaponRack", "at": [6.6, -4.6]}, {"what": "waterVat", "at": [-5.6, -3.6]}, {"what": "campFire", "at": [-5, 3.8]}, {"what": "trees/deadTree", "at": [-10.5, -7], "height": 6}]},
+    {"id": "haltSouthWay", "name": "the halt under the battlefield", "model": "waysideShrine", "size": [5, 5, 4], "near": [585, -5498], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-9.5, 2]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-4.6, 6.6]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "outdoorWeaponRack", "at": [6.6, -4.6]}, {"what": "waterVat", "at": [-5.6, -3.6]}, {"what": "campFire", "at": [-5, 3.8]}, {"what": "trees/deadTree", "at": [-10.5, -7], "height": 6}]},
+    {"id": "haltFensShore", "name": "the halt on the shore path", "model": "roadShrine", "size": [2.2, 2.2, 2.6], "near": [1099, -6452], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-9.5, -1.4]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-4.6, 6.6]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "outdoorWeaponRack", "at": [6.6, -4.6]}, {"what": "waterVat", "at": [-5.6, -3.6]}, {"what": "campFire", "at": [-5.2, 0.6]}, {"what": "trees/deadTree", "at": [-10.5, -7], "height": 6}]}
   ],
   "hunts": {"revenantLines": [2240, -3400], "generalsMound": [620, -3880]},
   "banks": [
@@ -208,7 +234,7 @@
     {"id": "seatGod", "name": "the seat over the fallen god", "at": [1868, -4016], "within": 160, "on": "hill"},
     {"id": "seatGorge", "name": "the seat at the gorge's edge", "at": [2700, -3500], "within": 320, "on": "hill"},
     {"id": "seatScarlet", "name": "the seat in the scarlet wood", "at": [1000, -3700], "within": 420, "on": "wood"},
-    {"id": "seatCreek", "name": "the seat on Ash Creek", "at": [1300, -3260], "within": 420, "on": "shore"},
+    {"id": "seatCreek", "name": "the seat on Ash Creek", "at": [917, -3101], "within": 12, "on": "shore"},
     {"id": "seatShore", "name": "the seat that faces the sea", "at": [1420, -6330], "within": 260, "on": "shore"},
     {"id": "seatSand", "name": "the seat where the sand begins", "at": [4150, -3700], "within": 420, "on": "field"}
   ]

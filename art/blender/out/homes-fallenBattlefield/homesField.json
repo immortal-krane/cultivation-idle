@@ -13,12 +13,12 @@
    0,
    512
   ],
-  "flat6f4827": [
+  "plankedb98a52_0.12": [
    1024,
    0,
    512
   ],
-  "plankedb98a52_0.12": [
+  "flat6f4827": [
    1536,
    0,
    512
@@ -248,17 +248,17 @@
    1536,
    128
   ],
-  "flatc9b48a": [
+  "flat7b786f": [
    1664,
    1536,
    128
   ],
-  "flat7b786f": [
+  "timber4f3f34Z": [
    1792,
    1536,
    128
   ],
-  "timber4f3f34Z": [
+  "flatc9b48a": [
    1920,
    1536,
    128
@@ -884,7 +884,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 10588,
+    "LOD0": 10392,
     "LOD1": 1344,
     "LOD2": 28
    },
@@ -915,7 +915,7 @@
     "mm_roofTiles_4b4745": 100,
     "mm_stoneFoundation_55534f": 25
    },
-   "bytes": 690620
+   "bytes": 676900
   },
   {
    "name": "hmFieldShopTall",
@@ -925,7 +925,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 9778,
+    "LOD0": 9498,
     "LOD1": 1992,
     "LOD2": 28
    },
@@ -958,7 +958,7 @@
     "mm_stoneFoundation_55534f": 10,
     "mm_stoneFoundation_615f5c": 15
    },
-   "bytes": 608708
+   "bytes": 600500
   },
   {
    "name": "hmFieldBarn",
@@ -6658,7 +6658,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 10618,
+    "LOD0": 10422,
     "LOD1": 1344,
     "LOD2": 28
    },
@@ -6707,7 +6707,7 @@
     "mm_roofTiles_4b4745": 100,
     "mm_stoneFoundation_55534f": 40
    },
-   "bytes": 703320
+   "bytes": 689600
   },
   {
    "name": "hmFieldShopLowRoom0",
@@ -7213,7 +7213,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 9844,
+    "LOD0": 9564,
     "LOD1": 2028,
     "LOD2": 28
    },
@@ -7320,7 +7320,7 @@
     "mm_stoneFoundation_55534f": 25,
     "mm_stoneFoundation_615f5c": 15
    },
-   "bytes": 633952
+   "bytes": 625744
   },
   {
    "name": "hmFieldShopTallRoom0",
@@ -8010,9 +8010,9 @@
   "mm_stoneFoundation_8e877a"
  ],
  "seconds": {
-  "build": 20.0,
-  "atlasBake": 6.9,
-  "export": 2.5
+  "build": 17.5,
+  "atlasBake": 3.0,
+  "export": 2.1
  },
  "sheet": "steamKit_homesField",
  "size": 2048

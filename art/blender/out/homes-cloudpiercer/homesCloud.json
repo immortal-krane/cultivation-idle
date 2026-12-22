@@ -183,12 +183,12 @@
    1280,
    256
   ],
-  "flat6f4827": [
+  "kitClothc2b28a": [
    512,
    1280,
    256
   ],
-  "kitClothc2b28a": [
+  "flat6f4827": [
    768,
    1280,
    256
@@ -313,12 +313,12 @@
    1664,
    128
   ],
-  "jarLida83a2a": [
+  "kitClotheeeae0": [
    0,
    1792,
    128
   ],
-  "kitClotheeeae0": [
+  "jarLida83a2a": [
    128,
    1792,
    128
@@ -866,7 +866,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 9690,
+    "LOD0": 9040,
     "LOD1": 1440,
     "LOD2": 28
    },
@@ -898,7 +898,7 @@
     "mm_roofTiles_5b7590": 100,
     "mm_stoneFoundation_b5b3ac": 25
    },
-   "bytes": 614504
+   "bytes": 574444
   },
   {
    "name": "hmCloudShopTall",
@@ -908,7 +908,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 11094,
+    "LOD0": 10674,
     "LOD1": 2108,
     "LOD2": 28
    },
@@ -942,7 +942,7 @@
     "mm_stoneFoundation_b5b3ac": 10,
     "mm_stoneFoundation_c9c7c0": 15
    },
-   "bytes": 721272
+   "bytes": 705852
   },
   {
    "name": "hmCloudBarn",
@@ -6594,7 +6594,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 9720,
+    "LOD0": 9070,
     "LOD1": 1440,
     "LOD2": 28
    },
@@ -6652,7 +6652,7 @@
     "mm_roofTiles_5b7590": 100,
     "mm_stoneFoundation_b5b3ac": 40
    },
-   "bytes": 627204
+   "bytes": 587144
   },
   {
    "name": "hmCloudShopLowRoom0",
@@ -7158,7 +7158,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 11160,
+    "LOD0": 10740,
     "LOD1": 2144,
     "LOD2": 28
    },
@@ -7282,7 +7282,7 @@
     "mm_stoneFoundation_b5b3ac": 25,
     "mm_stoneFoundation_c9c7c0": 15
    },
-   "bytes": 746512
+   "bytes": 731096
   },
   {
    "name": "hmCloudShopTallRoom0",
@@ -7973,9 +7973,9 @@
   "mm_stoneFoundation_c9c7c0"
  ],
  "seconds": {
-  "build": 16.4,
-  "atlasBake": 6.7,
-  "export": 3.8
+  "build": 15.8,
+  "atlasBake": 3.0,
+  "export": 2.3
  },
  "sheet": "steamKit_homesCloud",
  "size": 2048

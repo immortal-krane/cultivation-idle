@@ -1,6 +1,6 @@
 {
  "atlas": "steamKit_fens.png",
- "atlasSlots": 57,
+ "atlasSlots": 66,
  "materialMakerOverrides": [],
  "materials": {
   "fenWhite": [
@@ -23,262 +23,307 @@
    0,
    512
   ],
-  "fenBlossom0": [
+  "fenDrownedStreet": [
    0,
+   512,
+   512
+  ],
+  "fenBlossom0": [
+   512,
+   512,
+   512
+  ],
+  "fenDrownedTile": [
+   1024,
+   512,
+   512
+  ],
+  "fenDrownedWall": [
+   1536,
    512,
    512
   ],
   "fenBlossom1": [
-   512,
-   512,
+   0,
+   1024,
    512
   ],
   "fenBlossom2": [
-   1024,
    512,
+   1024,
    512
   ],
   "mirePad": [
-   1536,
-   512,
-   512
-  ],
-  "fenSlate": [
-   0,
+   1024,
    1024,
    512
   ],
   "timber6f4827X": [
-   512,
-   1024,
-   256
-  ],
-  "stonedfe3df_0.9_0.42_0": [
-   768,
-   1024,
-   256
-  ],
-  "stone97938a_0.9_0.34_0": [
-   1024,
-   1024,
-   256
-  ],
-  "planked7d6145_0.34": [
-   1280,
-   1024,
-   256
-  ],
-  "tile46565f": [
    1536,
    1024,
-   256
-  ],
-  "roofUnder6f4827": [
-   1792,
-   1024,
-   256
-  ],
-  "stone716d65_1.2_0.45_0": [
-   512,
-   1280,
-   256
-  ],
-  "timber7d6145Y": [
-   768,
-   1280,
-   256
-  ],
-  "stonea6a196_1.6_0.6_0": [
-   1024,
-   1280,
-   256
-  ],
-  "flate6dfcd": [
-   1280,
-   1280,
-   256
-  ],
-  "timber9c3027X": [
-   1536,
-   1280,
-   256
-  ],
-  "timber8f2f2bX": [
-   1792,
-   1280,
-   256
-  ],
-  "timber6f4827Y": [
-   0,
-   1536,
-   256
-  ],
-  "timber9c3027Z": [
-   256,
-   1536,
-   256
-  ],
-  "timber6f4827Z": [
-   512,
-   1536,
    256
   ],
   "kitLattice": [
-   768,
-   1536,
+   1792,
+   1024,
    256
   ],
   "fenDark": [
-   1024,
    1536,
+   1280,
    256
   ],
   "fenCarved": [
+   1792,
    1280,
+   256
+  ],
+  "fenSlate": [
+   0,
    1536,
    256
   ],
   "kitDoor": [
-   1536,
+   256,
    1536,
    256
   ],
   "kitSign": [
-   1792,
+   512,
    1536,
    256
   ],
   "fenVeil": [
-   0,
-   1792,
+   768,
+   1536,
    256
   ],
-  "timber96673aX": [
-   256,
+  "stonedfe3df_0.9_0.42_0": [
+   1024,
+   1536,
+   128
+  ],
+  "stone97938a_0.9_0.34_0": [
+   1152,
+   1536,
+   128
+  ],
+  "planked7d6145_0.34": [
+   1280,
+   1536,
+   128
+  ],
+  "tile46565f": [
+   1408,
+   1536,
+   128
+  ],
+  "roofUnder6f4827": [
+   1536,
+   1536,
+   128
+  ],
+  "stone716d65_1.2_0.45_0": [
+   1664,
+   1536,
+   128
+  ],
+  "timber7d6145Y": [
    1792,
+   1536,
+   128
+  ],
+  "stonea6a196_1.6_0.6_0": [
+   1920,
+   1536,
+   128
+  ],
+  "flate6dfcd": [
+   1024,
+   1664,
+   128
+  ],
+  "timber9c3027X": [
+   1152,
+   1664,
+   128
+  ],
+  "timber8f2f2bX": [
+   1280,
+   1664,
+   128
+  ],
+  "timber6f4827Y": [
+   1408,
+   1664,
+   128
+  ],
+  "timber9c3027Z": [
+   1536,
+   1664,
+   128
+  ],
+  "timber6f4827Z": [
+   1664,
+   1664,
+   128
+  ],
+  "timber96673aX": [
+   1792,
+   1664,
    128
   ],
   "timber3d3730Z": [
-   384,
-   1792,
+   1920,
+   1664,
    128
   ],
   "roofFascia6f4827": [
-   512,
+   0,
    1792,
    128
   ],
   "timber74614cX": [
-   640,
+   128,
+   1792,
+   128
+  ],
+  "lanternPaperffcf7a": [
+   256,
    1792,
    128
   ],
   "timber8f2f2bZ": [
-   768,
+   384,
    1792,
    128
   ],
   "fenPaleBark": [
-   896,
+   512,
    1792,
    128
   ],
   "lanternPaper8ff0d2": [
-   1024,
+   640,
    1792,
    128
   ],
   "fenMoss": [
-   1152,
+   768,
    1792,
    128
   ],
   "flat7b786f": [
-   1280,
+   896,
    1792,
    128
   ],
   "kitClotha3342f": [
-   1408,
+   1024,
    1792,
    128
   ],
   "lanternPapere8d9b4": [
-   1536,
+   1152,
    1792,
    128
   ],
   "kitClothc8b7b4": [
-   1664,
+   1280,
    1792,
    128
   ],
   "lanternPaperc2442f": [
-   1792,
+   1408,
    1792,
    128
   ],
   "lanternCap6f4827": [
-   1920,
+   1536,
    1792,
    128
   ],
   "timber8e2f27Z": [
-   256,
-   1920,
+   1664,
+   1792,
    128
   ],
   "fenChair": [
-   384,
-   1920,
+   1792,
+   1792,
    128
   ],
   "lanternPaperb8402e": [
-   512,
    1920,
+   1792,
    128
   ],
   "timber8e2f27X": [
-   640,
+   0,
    1920,
    128
   ],
   "fenChairRoof": [
-   768,
+   128,
    1920,
    128
   ],
   "timber8e2f27Y": [
-   896,
+   256,
    1920,
    128
   ],
   "kitGilt": [
-   1024,
+   384,
    1920,
    128
   ],
   "wickerb88f4f": [
-   1152,
+   512,
    1920,
    128
   ],
   "timber8f2f2bY": [
-   1280,
+   640,
    1920,
    128
   ],
   "jar5a2f24": [
-   1408,
+   768,
    1920,
    128
   ],
   "jarLida83a2a": [
-   1536,
+   896,
+   1920,
+   128
+  ],
+  "fenDrownedRobe0": [
+   1024,
    1920,
    128
   ],
   "fenGilt": [
+   1152,
+   1920,
+   128
+  ],
+  "fenDrownedRobe2": [
+   1280,
+   1920,
+   128
+  ],
+  "fenDrownedRobe1": [
+   1408,
+   1920,
+   128
+  ],
+  "fenDrownedFace": [
+   1536,
+   1920,
+   128
+  ],
+  "fenDrownedHair": [
    1664,
    1920,
    128
@@ -336,7 +381,7 @@
     "mm_roofTiles_46565f": 2254,
     "mm_stoneFoundation_dfe3df": 151
    },
-   "bytes": 1410180
+   "bytes": 1410308
   },
   {
    "name": "fenArch",
@@ -473,7 +518,7 @@
     "mm_darkTimber": 1228,
     "mm_roofTiles_46565f": 1548
    },
-   "bytes": 949620
+   "bytes": 949748
   },
   {
    "name": "drownedPagodaLeaning",
@@ -502,7 +547,7 @@
     "mm_darkTimber": 1228,
     "mm_roofTiles_46565f": 1548
    },
-   "bytes": 956864
+   "bytes": 956992
   },
   {
    "name": "lanternTree",
@@ -542,9 +587,9 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 5802,
-    "LOD1": 3166,
-    "LOD2": 620
+    "LOD0": 11206,
+    "LOD1": 7175,
+    "LOD2": 1452
    },
    "sockets": {
     "doors": [],
@@ -558,9 +603,10 @@
     "roofTop": 7
    },
    "materials": {
-    "glow_8ff0d2": 532
+    "glow_8ff0d2": 532,
+    "glow_ffcf7a": 2218
    },
-   "bytes": 663712
+   "bytes": 1438424
   },
   {
    "name": "fenLantern",
@@ -618,7 +664,7 @@
     "glow_e8d9b4": 480,
     "mm_stoneFoundation_dfe3df": 48
    },
-   "bytes": 418392
+   "bytes": 419160
   },
   {
    "name": "brideShrine",
@@ -692,7 +738,7 @@
     "mm_plaster": 10,
     "mm_roofTiles_46565f": 1580
    },
-   "bytes": 1506088
+   "bytes": 1505832
   },
   {
    "name": "seawardGate",
@@ -702,8 +748,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 5948,
-    "LOD1": 4842,
+    "LOD0": 6038,
+    "LOD1": 4932,
     "LOD2": 3040
    },
    "sockets": {
@@ -724,7 +770,7 @@
     "mm_roofTiles_46565f": 1234,
     "mm_stoneFoundation_dfe3df": 56
    },
-   "bytes": 834636
+   "bytes": 856960
   },
   {
    "name": "causeway",
@@ -1132,6 +1178,7 @@
   "glow_b8402e",
   "glow_c2442f",
   "glow_e8d9b4",
+  "glow_ffcf7a",
   "mm_canopyFabric_a3342f",
   "mm_canopyFabric_c8b7b4",
   "mm_darkTimber",
@@ -1151,9 +1198,9 @@
   "mm_stoneFoundation_dfe3df"
  ],
  "seconds": {
-  "build": 7.9,
-  "atlasBake": 2.3,
-  "export": 2.0
+  "build": 9.1,
+  "atlasBake": 2.6,
+  "export": 1.9
  },
  "sheet": "steamKit_fens",
  "size": 2048

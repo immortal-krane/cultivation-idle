@@ -4,21 +4,28 @@
   "about": "Ghostlight Fens (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): a pale mire, clear green water over white stone. A shrine sank here with its arches and its covered ways, and what is left is joined by causeways just over the water. Lampwick makes lamps on posts in the middle of it.",
   "edgeKeep": 96,
   "afoot": 1,
+  "wayside": "green",
+  "border": {"thick": 0.9, "reach": 150, "trees": 0.4, "stones": 0.15, "boulder": "mossyBoulder", "floor": ["reedClump", "bushWild", "fern", "plant"], "fade": 150, "mix": [{"kind": "willow", "share": 3, "height": [6, 10]}, {"kind": "twisted", "share": 1.6, "height": [5, 8]}, {"kind": "deadTree", "share": 1.6, "height": [5, 8]}], "with": {"fallenBattlefield": {"trees": 0.35, "stones": 0.35, "boulder": "rock3", "floor": ["bushWild", "rock1", "rock2"], "mix": [{"kind": "deadTree", "share": 2.4, "height": [5, 8]}, {"kind": "twisted", "share": 2, "height": [5, 8]}, {"kind": "redTwisted", "share": 0.8, "height": [5, 8]}]}}},
   "look": {
-    "grass": "8aa074",
-    "earth": "605c4e",
+    "grass": "7f8f70",
+    "earth": "6d6a5b",
     "rock": "8f9690",
     "water": "35a0a6",
-    "blades": 0.85,
+    "blades": 0.75,
     "haze": "b7d0cd",
     "hazeBy": 0.45,
     "near": 0.65,
     "far": 0.75,
     "patches": [
-      {"at": [-1330, -4655], "half": [150, 150], "grass": "7d9462", "earth": "6b7352", "blades": 0.9, "thin": 0.0, "reeds": 0.6, "why": "moss and turf on Paleford's island, not bare mud, with reeds standing in it"},
-      {"at": [-3100, -5250], "half": [900, 600], "grass": "7f9c83", "earth": "55564c", "rock": "a2aaa6", "blades": 0.75, "thin": 0.06, "mix": [{"kind": "willow", "share": 5, "height": [7, 12]}, {"kind": "plumBlossom", "share": 2.6, "height": [5, 8]}, {"kind": "twisted", "share": 1.6, "height": [5, 9]}, {"kind": "deadTree", "share": 1.4, "height": [5, 9]}, {"kind": "blossom", "share": 1.2, "height": [5, 7]}], "why": "round the shrine, under mist"},
-      {"at": [300, -5500], "half": [620, 900], "grass": "8fa050", "earth": "84694a", "rock": "7c766c", "blades": 0.85, "thin": 0.0, "mix": [{"kind": "roundLeaf", "share": 3, "height": [6, 10]}, {"kind": "willow", "share": 2, "height": [7, 10]}, {"kind": "greenPine", "share": 1.5, "height": [8, 12]}, {"kind": "plumBlossom", "share": 1.2, "height": [5, 7]}], "why": "the dry country on the jungle's side"},
-      {"at": [-1200, -6200], "half": [1500, 170], "grass": "86a05a", "earth": "8c7f62", "rock": "7f837d", "blades": 0.8, "thin": 0.03, "mix": [{"kind": "roundLeaf", "share": 3, "height": [6, 10]}, {"kind": "willow", "share": 2, "height": [7, 10]}, {"kind": "greenPine", "share": 1.5, "height": [8, 12]}, {"kind": "plumBlossom", "share": 1.2, "height": [5, 7]}], "why": "the bank between the fens and the sea"}
+      {"at": [-1330, -4655], "half": [150, 150], "grass": "76855f", "earth": "6b7352", "blades": 0.65, "thin": 0.0, "reeds": 0.6, "why": "moss and turf on Paleford's island, not bare mud, with reeds standing in it"},
+      {"at": [-3100, -5250], "half": [900, 600], "grass": "7b907c", "earth": "66675b", "rock": "a2aaa6", "blades": 0.75, "thin": 0.06, "reeds": 0.08, "mix": [{"kind": "willow", "share": 5, "height": [7, 12]}, {"kind": "twisted", "share": 1.6, "height": [5, 9]}, {"kind": "deadTree", "share": 2.2, "height": [5, 9]}], "why": "round the shrine, under mist"},
+      {"at": [300, -5500], "half": [620, 900], "grass": "848757", "earth": "84694a", "rock": "7c766c", "blades": 0.7, "thin": 0.0, "mix": [{"kind": "twisted", "share": 2.4, "height": [6, 9]}, {"kind": "willow", "share": 2, "height": [7, 10]}, {"kind": "roundLeaf", "share": 1.4, "height": [6, 9]}, {"kind": "deadTree", "share": 1.4, "height": [5, 8]}], "why": "the dry country on the jungle's side"},
+      {"at": [-1200, -6200], "half": [1500, 170], "grass": "7d8a5e", "earth": "8c7f62", "rock": "7f837d", "blades": 0.7, "thin": 0.03, "mix": [{"kind": "willow", "share": 3, "height": [7, 10]}, {"kind": "twisted", "share": 2.4, "height": [5, 9]}, {"kind": "deadTree", "share": 1.4, "height": [5, 8]}], "why": "the bank between the fens and the sea"},
+      {"at": [-1250, -5420], "half": [820, 480], "grass": "7a8a6e", "earth": "68665a", "blades": 0.7, "thin": 0, "reeds": 0.08, "why": "the mud islets by the causeway: silt and standing reeds, not brown slabs"},
+      {"at": [-2124, -5120], "half": [100, 95], "grass": "737a62", "earth": "6a665a", "blades": 0.35, "thin": 0, "reeds": 0.15, "why": "Lampwick: trodden silt, reeds where nobody walks"},
+      {"at": [-150, -5300], "half": [105, 95], "grass": "82805a", "earth": "857a60", "blades": 0.5, "thin": 0, "why": "Tallow End: pale clay yards, not lawn"},
+      {"at": [-630, -6115], "half": [95, 80], "grass": "7a805c", "earth": "7f7862", "blades": 0.5, "thin": 0, "why": "Last Light: a fishers' village on trodden ground"},
+      {"at": [-905, -6458], "half": [60, 55], "grass": "77826a", "earth": "74705f", "blades": 0.7, "thin": 0, "reeds": 0.5, "why": "the bride's island: grass and reeds, not a bare disc"}
     ]
   },
   "hills": {"ridge": 4, "from": 9, "full": 60, "scale": 200},
@@ -37,7 +44,7 @@
     {"at": [-2790, -5700], "radius": 36, "level": 0.9, "ease": 14, "why": "firm ground among the drowned shrines"},
     {"at": [-3420, -5330], "radius": 20, "level": 1.2, "ease": 14, "why": "an islet behind the shrine, for whoever comes by water"}
   ],
-  "water": {"bank": 9, "lip": 1.6, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8},
+  "water": {"bank": 9, "lip": 1.6, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8, "clear": 5},
   "rivers": {"keepOut": 0.5},
   "marsh": {"still": true, 
     "areas": [
@@ -75,33 +82,36 @@
     "lookout": 0.2,
     "kitDistrict": {"from": [-2200, -5200], "to": [-2050, -5040], "buildings": "everywhere", "why": "the village"},
     "towns": [
-      {"site": "lampwick", "count": 26, "streets": 3, "form": "bank"},
-      {"site": "paleford", "count": 15, "streets": 2, "form": "line"},
-      {"site": "tallowEnd", "count": 17, "streets": 2, "form": "cluster"},
-      {"site": "lastLight", "count": 12, "streets": 2, "form": "line"}
+      {"site": "lampwick", "count": 26, "streets": 3, "form": "bank", "style": "homesFens", "mud": 0.35, "things": ["netRack", "fishRack", "goodsJars", "potClay", "waterVat", "woodPile"], "trees": ["trees/willow", "trees/twisted", "trees/deadTree"]},
+      {"site": "paleford", "count": 15, "streets": 2, "form": "line", "style": "homesFens", "mud": 0.35, "things": ["goodsJars", "potClay", "waterVat", "woodPile", "goodsBaskets", "handCart"], "trees": ["trees/willow", "trees/twisted", "trees/deadTree"]},
+      {"site": "tallowEnd", "count": 17, "streets": 2, "form": "cluster", "style": "homesFens", "mud": 0.3, "things": ["hayStack", "goodsJars", "firewood", "potClay", "hideRack", "chopBlock"], "trees": ["trees/willow", "trees/twisted", "trees/deadTree"]},
+      {"site": "lastLight", "count": 12, "streets": 2, "form": "line", "style": "homesFens", "mud": 0.35, "things": ["netRack", "fishRack", "goodsBaskets", "waterVat", "woodPile", "goodsJars"], "trees": ["trees/willow", "trees/twisted", "trees/deadTree"]}
     ],
-    "countryside": 9
+    "countryside": 9, "farmsteads": "homesFens"
   },
   "colours": {"9c3027": "6d6f7c", "80271f": "565a68"},
   "bridges": "timber",
   "gates": [
-    {"road": "marsh", "at": [-2062, -4790], "model": "reedGate", "why": "where the ground stops being ground"},
-    {"road": "tallow", "at": [-790, -4955], "model": "reedGate"},
-    {"road": "brides", "at": [-920, -6210], "model": "reedGate"}
+    {"road": "marsh", "at": [-2069, -4769], "model": "reedGate", "why": "where the ground stops being ground"},
+    {"road": "tallow", "at": [-736, -4905], "model": "reedGate", "why": "on level ground: further west the road runs along a bank 3 m high"},
+    {"road": "brides", "at": [-862, -6194], "model": "reedGate", "why": "before the turning to the bride's way, not on it: its post stood in that lane"},
+    {"road": "marsh", "at": [-2102, -4635], "model": "reedGate", "why": "the border with Blackwind Marsh, on the river road"},
+    {"road": "south", "at": [-1062, -4717], "model": "reedGate", "why": "the border with Blackwind Marsh, on the road under it"},
+    {"road": "tallow", "at": [470, -5466], "model": "reedGate", "why": "the last lamp before the battlefield"},
+    {"road": "southShore", "at": [989, -6454], "model": "paleArch", "why": "white stone over the lane, where the south shore ends"}
   ],
   "woods": {
     "thin": 0.06,
-    "bamboo": 1,
+    "grove": {"kind": "willow", "height": [5, 8]}, "lone": {"kind": "deadTree", "height": [6, 9]},
+    "bamboo": 1, "blossom": 0,
+    "swap": [["greenPine", "twistedTall"], ["greenPineTall", "twistedTall"], ["greenPineDark", "twisted"], ["tallPine", "deadTree"], ["bamboo", ""], ["blossom", "willow"], ["plumBlossom", "twisted"], ["roundLeafTall", "willow"], ["banyan", "willow"], ["redTwisted", "twisted"]],
     "mix": [
       {"kind": "willow", "share": 5, "height": [7, 12]},
-      {"kind": "plumBlossom", "share": 2.6, "height": [5, 8]},
       {"kind": "twisted", "share": 1.6, "height": [5, 9]},
-      {"kind": "deadTree", "share": 1.4, "height": [5, 9]},
-      {"kind": "blossom", "share": 1.2, "height": [5, 7]}
+      {"kind": "deadTree", "share": 2.2, "height": [5, 9]}
     ],
     "shore": [
       {"kind": "willow", "share": 6, "height": [7, 12]},
-      {"kind": "plumBlossom", "share": 2, "height": [5, 7]},
       {"kind": "deadTree", "share": 0.8, "height": [4, 7]}
     ]
   },
@@ -126,7 +136,7 @@
     {"model": "fenArch", "at": [-3206, -5452], "facing": 90, "pool": 13},
     {"model": "fenArch", "at": [-3014, -5452], "facing": 270, "pool": 13},
     {"model": "fenColumns", "at": [-3176, -5506], "facing": 20, "pool": 13},
-    {"model": "fenColumns", "at": [-3044, -5512], "facing": 340, "pool": 13},
+    {"model": "fenColumns", "at": [-3039, -5521], "facing": 340, "pool": 13},
     {"model": "fenArch", "at": [-3228, -5312], "facing": 30, "pool": 13},
     {"model": "fenColumns", "at": [-3060, -5296], "facing": 200, "pool": 13},
     {"model": "drownedPagoda", "at": [-3390, -5000], "facing": 130, "pool": 13},
@@ -142,7 +152,7 @@
     {"model": "fenColumns", "at": [-1660, -5560], "facing": 30, "pool": 13},
     {"model": "fenArch", "at": [-1600, -5900], "facing": 330, "pool": 13},
     {"model": "drownedPagodaLeaning", "at": [-2420, -5560], "facing": 200, "pool": 13},
-    {"id": "hpLanternBridge", "name": "the Bridge of Lanterns", "model": "lanternBridge", "at": [-3560, -5360], "facing": 70, "keeps": "hpLanternBridge", "pool": 22},
+    {"id": "hpLanternBridge", "name": "the Bridge of Lanterns", "model": "lanternBridge", "at": [-3560, -5360], "facing": 66, "keeps": "hpLanternBridge", "stand": 19.9, "pool": 22},
     {"model": "fenLantern", "at": [-2420, -4950], "facing": 0, "pool": 6},
     {"model": "fenLantern", "at": [-2700, -4850], "facing": 0, "pool": 6},
     {"model": "fenLantern", "at": [-2560, -5230], "facing": 0, "pool": 6},
@@ -246,12 +256,16 @@
   "mines": [[200, -5050]],
   "mineName": "the pale-clay pits",
   "places": [
-    {"id": "seaPavilion", "name": "the pavilion over the south sea", "model": "soulPavilion", "size": [6, 7, 5], "near": [330, -6440], "to": 150, "rise": 4, "on": "level", "facing": 180, "clear": 3, "path": 260},
-    {"id": "lanternTree", "name": "the lantern tree", "model": "lanternTree", "size": [30, 30, 19], "near": [-3040, -4800], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 120, "keeps": "lanternTree", "clear": 3},
-    {"id": "brideShrine", "name": "the bride's shrine", "model": "brideShrine", "size": [18, 17, 12], "near": [-905, -6459], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 0, "keeps": "terror_ghostlightFens", "clear": 3},
-    {"id": "seawardGate", "name": "the seaward gate", "model": "seawardGate", "size": [13, 15, 17], "near": [-905, -6296], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 0},
-    {"id": "shorePavilion", "name": "the pavilion on the south shore", "model": "sectPavilion", "size": [6, 6, 5], "near": [-350, -6060], "to": 160, "rise": 3, "on": "level", "clear": 3, "path": 260},
-    {"id": "tallowPavilion", "name": "the tallow carriers' rest", "model": "soulPavilion", "size": [6, 7, 5], "near": [-700, -4960], "to": 90, "rise": 1.4, "on": "level", "clear": 3, "path": 200}
+    {"id": "seaPavilion", "name": "the pavilion over the south sea", "model": "soulPavilion", "size": [6, 7, 5], "near": [330, -6440], "to": 150, "rise": 4, "on": "level", "facing": 180, "clear": 3, "path": 260, "about": [{"what": "stoneLantern", "at": [-4.4, 5]}, {"what": "goodsJars", "at": [5.2, 3.4]}, {"what": "trees/willow", "at": [7.5, -4], "height": 8}, {"what": "nature/reedClump", "at": [7.6, 0.4], "size": 1.4}]},
+    {"id": "lanternTree", "name": "the lantern tree", "model": "lanternTree", "size": [30, 30, 19], "near": [-3040, -4800], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 120, "keeps": "lanternTree", "clear": 3, "about": [{"what": "goodsJars", "at": [-6, 17.2]}, {"what": "potClay", "at": [-4.4, 17.6]}, {"what": "stoneBench", "at": [7, 18], "turn": 180}, {"what": "stoneLantern", "at": [-9, 17]}, {"what": "stoneLantern", "at": [10, 17]}, {"what": "nature/reedClump", "at": [16.6, 8], "size": 1.5}, {"what": "nature/reedClump", "at": [-17, 7], "size": 1.5}]},
+    {"id": "brideShrine", "name": "the bride's shrine", "model": "brideShrine", "size": [18, 17, 12], "near": [-905, -6459], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 0, "keeps": "terror_ghostlightFens", "clear": 3, "about": [{"what": "stoneLantern", "at": [-6, 16]}, {"what": "stoneLantern", "at": [6, 16]}, {"what": "stoneLantern", "at": [-6, 24]}, {"what": "stoneLantern", "at": [6, 24]}, {"what": "trees/deadTree", "at": [-13, 10], "height": 7}, {"what": "trees/willow", "at": [14, 8], "height": 8}, {"what": "trees/deadTree", "at": [15, -10], "height": 6}, {"what": "trees/willow", "at": [-16, -8], "height": 8}, {"what": "nature/reedClump", "at": [-19, 13], "size": 1.6}, {"what": "nature/reedClump", "at": [18, 16], "size": 1.5}, {"what": "nature/reedClump", "at": [-12, 20], "size": 1.4}, {"what": "nature/rock3", "at": [13, 14], "size": 1.0}]},
+    {"id": "seawardGate", "name": "the seaward gate", "model": "seawardGate", "size": [13, 15, 17], "near": [-905, -6296], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 0, "about": [{"what": "stoneLantern", "at": [-5.4, 10.5]}, {"what": "stoneLantern", "at": [4.2, 10.5]}, {"what": "stoneBench", "at": [9.4, 5], "turn": 90}, {"what": "goodsJars", "at": [-8.4, 5]}, {"what": "nature/reedClump", "at": [-10.5, -4], "size": 1.4}, {"what": "trees/deadTree", "at": [12, -6], "height": 6}]},
+    {"id": "shorePavilion", "name": "the pavilion on the south shore", "model": "sectPavilion", "size": [6, 6, 5], "near": [-350, -6060], "to": 160, "rise": 3, "on": "level", "clear": 3, "path": 260, "about": [{"what": "stoneLantern", "at": [4.4, 4.6]}, {"what": "netRack", "at": [-6.6, 1.5]}, {"what": "goodsBaskets", "at": [-5.4, 4.4]}, {"what": "trees/willow", "at": [7.4, -4.4], "height": 8}]},
+    {"id": "tallowPavilion", "name": "the tallow carriers' rest", "model": "soulPavilion", "size": [6, 7, 5], "near": [-700, -4960], "to": 90, "rise": 1.4, "on": "level", "clear": 3, "path": 200, "about": [{"what": "hitchRail", "at": [6.2, 3.4]}, {"what": "goodsJars", "at": [-5.4, 3.6]}, {"what": "handCart", "at": [-6.8, -1.4], "turn": 70}, {"what": "stoneLantern", "at": [4.4, -4.8]}, {"what": "trees/twisted", "at": [-7.4, -5.6], "height": 6}]},
+    {"id": "haltMarsh", "name": "the lamp carriers' halt on the river road", "model": "waysideShrine", "size": [5, 5, 4], "near": [-2118, -4646], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-4.2, 4.4]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "nature/reedClump", "at": [6.4, -5.2], "size": 1.5}, {"what": "trees/willow", "at": [-9.4, -6.4], "height": 7}]},
+    {"id": "haltSouth", "name": "the halt on the road under the marsh", "model": "roadShrine", "size": [2.2, 2.2, 2.6], "near": [-1090, -4732], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-4.2, 4.4]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "nature/reedClump", "at": [6.4, -5.2], "size": 1.5}, {"what": "trees/willow", "at": [-9.4, -6.4], "height": 7}]},
+    {"id": "haltTallow", "name": "the last lamp on the tallow road", "model": "waysideShrine", "size": [5, 5, 4], "near": [438, -5478], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-4.2, 4.4]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "nature/reedClump", "at": [6.4, -5.2], "size": 1.5}, {"what": "trees/willow", "at": [-9.4, -6.4], "height": 7}]},
+    {"id": "haltShore", "name": "the halt where the south shore ends", "model": "roadShrine", "size": [2.2, 2.2, 2.6], "near": [958, -6444], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-8.4, 0.8]}, {"what": "hitchRail", "at": [7.2, 1.4]}, {"what": "waystone", "at": [-4.0, 1.4]}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-6.6, -3.2]}, {"what": "nature/reedClump", "at": [6.4, -5.2], "size": 1.5}, {"what": "trees/willow", "at": [-9.4, -6.4], "height": 7}]}
   ],
   "hunts": {"drownedShrines": [-2790, -5700], "bridesCauseway": [-1500, -5930]},
   "banks": [
@@ -269,7 +283,7 @@
     {"id": "seatTree", "name": "the seat under the lanterns", "at": [-3010, -4780], "within": 200, "on": "shore"},
     {"id": "seatShrine", "name": "the seat facing the white arches", "at": [-3420, -5330], "within": 200, "on": "shore"},
     {"id": "seatWillows", "name": "the seat under the pale willows", "at": [-1700, -4760], "within": 420, "on": "wood"},
-    {"id": "seatSea", "name": "the seat on the south shore", "at": [-800, -6220], "within": 300, "on": "shore"},
+    {"id": "seatSea", "name": "the seat on the south shore", "at": [-400, -6500], "within": 130, "on": "shore"},
     {"id": "seatTallow", "name": "the seat over the fields", "at": [-20, -5460], "within": 360, "on": "hill"}
   ]
 }

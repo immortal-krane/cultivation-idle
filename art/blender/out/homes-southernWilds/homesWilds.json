@@ -203,22 +203,22 @@
    1536,
    128
   ],
-  "flat3d3a36": [
+  "timber6a4a32Y": [
    512,
    1536,
    128
   ],
-  "timber6a4a32Y": [
+  "flat3d3a36": [
    640,
    1536,
    128
   ],
-  "plankedb98a52_0.12": [
+  "kitClothc2b28a": [
    768,
    1536,
    128
   ],
-  "kitClothc2b28a": [
+  "plankedb98a52_0.12": [
    896,
    1536,
    128
@@ -228,12 +228,12 @@
    1536,
    128
   ],
-  "planked96673a_0.14": [
+  "kitCloth5d6b55": [
    1152,
    1536,
    128
   ],
-  "kitCloth5d6b55": [
+  "planked96673a_0.14": [
    1280,
    1536,
    128
@@ -885,7 +885,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 9418,
+    "LOD0": 9240,
     "LOD1": 1338,
     "LOD2": 28
    },
@@ -917,7 +917,7 @@
     "mm_doorsShutters": 12,
     "mm_stoneFoundation_8a7a62": 10
    },
-   "bytes": 558168
+   "bytes": 547724
   },
   {
    "name": "hmWildsShopTall",
@@ -927,7 +927,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 13534,
+    "LOD0": 12430,
     "LOD1": 2068,
     "LOD2": 28
    },
@@ -961,7 +961,7 @@
     "mm_plaster_8a5a3a": 15,
     "mm_stoneFoundation_8a7a62": 10
    },
-   "bytes": 906416
+   "bytes": 840016
   },
   {
    "name": "hmWildsBarn",
@@ -6629,7 +6629,7 @@
    "storeys": 1,
    "wealth": 1,
    "triangles": {
-    "LOD0": 9448,
+    "LOD0": 9270,
     "LOD1": 1338,
     "LOD2": 28
    },
@@ -6679,7 +6679,7 @@
     "mm_doorsShutters": 12,
     "mm_stoneFoundation_8a7a62": 25
    },
-   "bytes": 570872
+   "bytes": 560428
   },
   {
    "name": "hmWildsShopLowRoom0",
@@ -7185,7 +7185,7 @@
    "storeys": 2,
    "wealth": 1,
    "triangles": {
-    "LOD0": 13600,
+    "LOD0": 12496,
     "LOD1": 2104,
     "LOD2": 28
    },
@@ -7293,7 +7293,7 @@
     "mm_plaster_8a5a3a": 15,
     "mm_stoneFoundation_8a7a62": 25
    },
-   "bytes": 931660
+   "bytes": 865260
   },
   {
    "name": "hmWildsShopTallRoom0",
@@ -7982,9 +7982,9 @@
   "mm_stoneFoundation_8e877a"
  ],
  "seconds": {
-  "build": 11.7,
-  "atlasBake": 5.7,
-  "export": 2.0
+  "build": 12.1,
+  "atlasBake": 2.8,
+  "export": 1.9
  },
  "sheet": "steamKit_homesWilds",
  "size": 2048
