@@ -6,8 +6,8 @@
    Say which to keep, change or drop.
 2. (Answered by the standing rule.) `Wonders.cs` and the `Weather.cs` hook were committed, not pushed.
 3. **The mill's wheel** is on the wall away from the lane. Move the wheel to the lane side, or bend the lane round? (A
-   Willowmere rebuild either way.)
-4. **The Bell of Frostpeak:** should the player be able to strike it (a new interaction, no reward)?
+   Willowmere rebuild either way.) **Answered 2026-12-22: the wheel should be in the water. See Decided.**
+4. **The Bell of Frostpeak:** should the player be able to strike it (a new interaction, no reward)? **Answered 2026-12-22: yes.**
 5. **Side stories** (`QUESTS.md`): nothing will be written into the game until the owner agrees each one does not
    touch the main story.
 6. **People or creatures that would need new models or animation** (`ASSETS-NEEDED.md`, `ANIMATIONS-NEEDED.md`): the
@@ -26,7 +26,7 @@
 17. **Owner-made models some later stories want**: Queen's Watcher standing, camels at the Buried Caravan, a Hanging Garden tree-top. Recommend later; no first-build story needs them. **Answered 2026-12-19: as recommended.**
 18. **Sounds**: bells and wailing made by code for now, yours later? Recommend yes. **Answered 2026-12-19: as recommended.**
 
-19. **Willowmere mill wheel (session 13, 2026-12-20)**: the mill is approached from its wheel side so the wheel shows. Is that right, or should the wheel move to the front? (Replaces the open question in item 3 for the way it was built.) **Open.**
+19. **Willowmere mill wheel (session 13, 2026-12-20)**: the mill is approached from its wheel side so the wheel shows. Is that right, or should the wheel move to the front? (Replaces the open question in item 3 for the way it was built.) **Answered 2026-12-22: the wheel should be in the water.**
 20. **Moved seats, hunt and gather spots (session 13)**: the Willowmere rebuild moved 2 seats (old dyke, above the paddies), the Flooded Paddies hunt by about 40 m, about 8 herb/ore/wood spots and 1 meeting. Acceptable? **Open.**
 21. **More town house styles for Willowmere (session 13)**: the town needs more styles to reach standard. Build more town kits in Blender? **Open.**
 
@@ -43,6 +43,10 @@ Pictures: `unity/out/overhaul/u1/s2-air.jpg`, `s2-street.jpg`, `s2-border.jpg`, 
 - **Street walkers in every open town without named lanes** (new rule, used by Reedmoor). Recommend: keep.
 
 ## Decided
+- 2026-12-22, **Willowmere's mill**: "the wheel should be in the water". Not built; needs a Willowmere rebuild, which the last round does not have. The game's own words, on the website too, say the wheel "turns without water" (`src/data/hiddenPlaces.ts`, `hpMillersWheel`): the owner is told, and has not said whether the words change.
+- 2026-12-22, **the Bell of Frostpeak**: yes, the player may strike it (no reward, as asked). Not built.
+- 2026-12-22, **insides**: the owner would like to finish building the insides of the buildings. By the build reports 4,382 of 4,523 can be gone into. 135 of the 141 left are one model, the raised granary `countryStore`. Rooms are also missing for Soul Valley's scripture tower, Ember's two hall shapes and Venom's green hall and dormitory.
+- 2026-12-22, **ground textures**: the owner asked for a recommendation; given, not yet agreed. Steam: still waiting for Steam to approve the account.
 - 2026-12-22, lands 9 to 12, asked by the coordinating session, the owner: "yes to all four, use your recommendations".
   (1) The Island That Breathes rises and falls: build it with Thousand Isles (`prep/12-thousandIsles.md`, "Job 11"). Its code is written, not yet applied: `prep/faults/island-breathes.patch`.
   (2) The Thousand Isles wreck stays reachable only by flying for now; no boardwalk.
