@@ -44,7 +44,7 @@
     {"at": [-2790, -5700], "radius": 36, "level": 0.9, "ease": 14, "why": "firm ground among the drowned shrines"},
     {"at": [-3420, -5330], "radius": 20, "level": 1.2, "ease": 14, "why": "an islet behind the shrine, for whoever comes by water"}
   ],
-  "water": {"bank": 9, "lip": 1.6, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8},
+  "water": {"bank": 9, "lip": 1.6, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8, "clear": 5},
   "rivers": {"keepOut": 0.5},
   "marsh": {"still": true, 
     "areas": [

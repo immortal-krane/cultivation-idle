@@ -4,7 +4,7 @@
 `Assets/Scripts/Game/Stories.Book.cs` (50 entries before, 63 after: `tamerSouthLan` is Lan Ruoxi's closing word, kept as its own
 entry because she stands in Venom Jungle). Written 2026-12-21. Single side stories only; nothing of the main story is in them.
 
-**Order: last, after `stories.patch`.** It changes the same file and does not apply without it. Apply
+**Order: after `stories.patch`; then `stories-models.patch` and `model-seats.patch` (`stories-models.md`).** It changes the same file and does not apply without it. Apply
 them one after another; `git apply --check` with both named in one line reports a false failure, because it cannot check a file
 twice.
 
@@ -39,7 +39,7 @@ cliffs to the south-west?), `idol` (are the baskets there?), `tree` (hunters' kn
 
 | What | Why |
 | --- | --- |
-| `faceLooksUp` (13) | waits on the drowned town (owner). When it is typed, its reach must be 13 m, not 5 |
+| `faceLooksUp` (13) | was waiting on the drowned town; typed since in `stories-models.patch`, reach 13 m |
 | New words for `twoBanners` (14) | owner's question 1 on sheet 14 |
 | Chains C1 to C5 | owner |
 

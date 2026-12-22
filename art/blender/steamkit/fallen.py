@@ -7,7 +7,7 @@ the shape he is walked on, from his fingers up his arm to his chest.
 """
 import math
 
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Vector, noise
 
 import kit
 import kits
@@ -147,8 +147,9 @@ def _curl(x, o, r, way, turns=1.3, k=16):
     return [(x + way[0] * r * (1 - i / k * 0.8) * math.cos(2 * math.pi * turns * i / k), o + way[1] * r * (1 - i / k * 0.8) * math.sin(2 * math.pi * turns * i / k)) for i in range(k + 1)]
 
 
-def _face(m, at, half, mat, dark, lod, k=1.0):
-    """A great stone face, looking at the sky: X runs from its crown to its chin. k: how deep its features are cut."""
+def _face(m, at, half, mat, dark, lod, k=1.0, hollow=None):
+    """A great stone face, looking at the sky: X runs from its crown to its chin. k: how deep its features are cut.
+    hollow: the fallen god's own (its bone, its broken edge): cut open and with an inside, which it then gives back."""
     n, rows = (56, 40) if lod == 0 else (32, 22) if lod == 1 else (16, 10)
 
     def hill(u, v, cu, cv, su, sv):
@@ -163,7 +164,22 @@ def _face(m, at, half, mat, dark, lod, k=1.0):
         z += 0.8 * hill(u, w, 0.415, 0.0, 0.035, 0.20) + 0.95 * hill(u, w, 0.505, 0.0, 0.04, 0.16) - 0.5 * hill(u, w, 0.46, 0.0, 0.014, 0.24)
         return k * (z - 0.4 * hill(u, w, 0.59, 0.0, 0.04, 0.2) + 1.1 * hill(u, w, 0.74, 0.0, 0.10, 0.20))
     o, v, f, uv = Vector(at), [], [], []
-    for j in range(rows + 1):
+
+    def outer(polar, a):
+        d = _turned(polar, a)
+        p = Vector((d.x * half[0], d.y * half[1] * _jaw(d.x), d.z * half[2] * (0.94 if d.z > 0 else 1)))
+        if d.z > 0:
+            p.z += feature(d.x, d.y) * min(1.0, d.z * 2.2)
+        return o + p
+    if hollow:
+        polars = [math.pi * (0.5 + 0.5 * (0.72 * s + 0.28 * s ** 3)) for s in (-1 + 2 * j / rows for j in range(rows + 1))]
+        turns = [math.pi * (0.4 * t + 0.6 * t ** 3) for t in (-1 + 2 * i / n for i in range(n + 1))]
+        if lod == 0:  # a closer net where the way in is cut
+            turns = sorted(turns + [(a + b) / 2 for a, b in zip(turns, turns[1:]) if -2.45 < a < -1.5])
+        shell = _shell(polars, turns, outer)
+        m.add(shell[0], shell[2], mat, smooth=True, hint=lambda c: c - o)
+        _hollow(m, (*hollow, dark), shell, lod)
+    for j in range(0 if hollow else rows + 1):
         s = -1 + 2 * j / rows
         polar = math.pi * (0.5 + 0.5 * (0.72 * s + 0.28 * s ** 3))
         for i in range(n + 1):
@@ -178,14 +194,15 @@ def _face(m, at, half, mat, dark, lod, k=1.0):
             v.append(o + p)
             uv.append((a * half[1], polar * half[0]))
     w = n + 1
-    for j in range(rows):
+    for j in range(0 if hollow else rows):
         for i in range(n):
             q = (j * w + i, j * w + i + 1, (j + 1) * w + i + 1, (j + 1) * w + i)
             if max(v[k].z for k in q) > -1.5:
                 f.append(q)
-    m.add(v, f, mat, smooth=True, uv=uv, hint=lambda c: c - o)
+    if not hollow:
+        m.add(v, f, mat, smooth=True, uv=uv, hint=lambda c: c - o)
     if lod < 2:
-        for s in (-1, 1):  # the lids, shut
+        for s in (1,) if hollow else (-1, 1):  # the lids, shut
             top = [o + Vector((half[0] * (-0.045 + 0.02 * math.cos(math.pi * j / 4)), s * half[1] * (0.2 + 0.065 * j), 0)) for j in range(5)]
             pts = []
             for p in top:
@@ -193,6 +210,198 @@ def _face(m, at, half, mat, dark, lod, k=1.0):
                 u, e = q.x / half[0], q.y / half[1]
                 pts.append((tuple(o + Vector((q.x, q.y * (1 - 0.1 * max(0, u)), math.sqrt(max(0, 1 - u * u - e * e)) * half[2] * 0.94 + feature(u, e)))), 0.09 * k))
             m.tube(pts, dark, n=4)
+    return shell if hollow else None
+
+
+# -- the inside of his head ---------------------------------------------------------------------------------------
+# His skull is hollow, and has lain open since he fell: the eye on the side of his open hand is gone, and the bone is broken down
+# from it past the temple; under the ear on the same side there is a way in at the ground. A stair of fallen bone goes up inside
+# to a shelf, and whoever sits there (SEAT) has a roof over them and the battlefield in front of them, through the eye.
+
+HEAD, HALF, INNER = (-56.5, 4.0, 5.2), (10.2, 7.4, 7.6), (9.4, 6.5, 6.2, 6.8)  # the last: how far the hollow goes up, and down
+SHELF, STAIR, SEAT = 6.8, (-52.6, -62.4, 4.8, 6.8), (-57.6, 3.3, 6.8)  # the shelf's height; the stair: from x, to x, and between which y
+
+PROPS = ((-61.2, 3.95), (-56.8, 3.95), (-61.0, -0.4), (-57.6, -0.4))  # what the Stone Reader holds the shelf up with
+
+
+def _jaw(u):
+    return 1 - 0.2 * max(0.0, u) ** 2 - 0.10 * max(0.0, u)
+
+
+def _turned(polar, a):
+    return Vector((-math.cos(polar), math.sin(polar) * math.sin(a), math.sin(polar) * math.cos(a)))
+
+
+def _within(polar, a):
+    """The inner side of the bone, the same way from his head's middle."""
+    d = _turned(polar, a)
+    return Vector(HEAD) + Vector((d.x * INNER[0], d.y * INNER[1] * _jaw(d.x), d.z * (INNER[2] if d.z > 0 else INNER[3])))
+
+
+def _gap(polar, a):
+    """Under nothing where the bone is gone: the eye, the break down from it, and the way in under the ear."""
+    d = _turned(polar, a)
+    rough = 0.16 * noise.noise(Vector((d.x * 9, a * 5, 3.0)))
+    eye = ((d.x + 0.10) / 0.17) ** 2 + ((a + 0.48) / 0.19) ** 2 - 1
+    down = ((d.x + 0.125 - 0.05 * (a + 0.8)) / 0.125) ** 2 + ((a + 0.80) / 0.48) ** 2 - 1
+    gap = min(eye, down) + rough
+    if d.y < -0.1 and a < -1.2:
+        x, z = d.x * HALF[0], HEAD[2] + d.z * HALF[2]
+        gap = min(gap, ((x - 1.4) / 1.3) ** 2 + (max(0.0, z - 1.35) / 1.45) ** 2 - 1 + 0.8 * rough)
+    return gap
+
+
+def _shell(polars, turns, outer):
+    """The bone of his head with the gaps cut out of it: points of the outside and the inside, the outside's faces, the
+    broken edge, and the inside's faces (four to one where the bone is whole: nothing is carved there)."""
+    out, inn, faces, edge, whole, inside, seen = [], [], [], [], set(), [], {}
+    f = [[_gap(p, a) for a in turns] for p in polars]
+
+    def put(key, p, a):
+        if key not in seen:
+            seen[key] = len(out)
+            out.append(outer(p, a))
+            inn.append(_within(p, a))
+        return seen[key]
+
+    def cut(j, i, k, h):  # where the gap begins between two places of the net
+        key = tuple(sorted(((j, i), (k, h))))
+        if key in seen:
+            return seen[key]
+        (p, a), (q, b) = (polars[j], turns[i]), (polars[k], turns[h])
+        if f[j][i] < 0:
+            p, a, q, b = q, b, p, a
+        for _ in range(9):
+            r, c = (p + q) / 2, (a + b) / 2
+            if _gap(r, c) > 0:
+                p, a = r, c
+            else:
+                q, b = r, c
+        return put(key, p, a)
+    for j in range(len(polars) - 1):
+        for i in range(len(turns) - 1):
+            ring, poly, cuts = ((j, i), (j, i + 1), (j + 1, i + 1), (j + 1, i)), [], []
+            for n in range(4):
+                (a, b), (c, d) = ring[n], ring[(n + 1) % 4]
+                here, there = f[a][b] > 0, f[c][d] > 0
+                if here:
+                    poly.append(put((a, b), polars[a], turns[b]))
+                if here != there:
+                    k = cut(a, b, c, d)
+                    poly.append(k)
+                    cuts.append((k, here))  # `here`: the bone stops at this one
+            if len(poly) < 3 or max(out[k].z for k in poly) <= -1.5:
+                continue
+            some = [tuple(poly)] if len(poly) in (3, 4) else [(poly[0], poly[n], poly[n + 1]) for n in range(1, len(poly) - 1)]
+            faces += some
+            if cuts:
+                inside += some
+            else:
+                whole.add((j, i))
+            for n, (k, stops) in enumerate(cuts):
+                if stops:
+                    edge.append((k, cuts[(n + 1) % len(cuts)][0]))
+
+    def four(j, i):
+        return all(c in whole for c in ((j, i), (j, i + 1), (j + 1, i), (j + 1, i + 1)))
+    for j, i in sorted(whole):
+        a, b = j - j % 2, i - i % 2
+        if not four(a, b):
+            inside.append(tuple(seen[c] for c in ((j, i), (j, i + 1), (j + 1, i + 1), (j + 1, i))))
+        elif (j, i) == (a, b):  # with the places half way along its sides kept where what lies beside it is not so joined
+            ring = []
+            for corner, half, beside in (((a, b), (a, b + 1), (a - 2, b)), ((a, b + 2), (a + 1, b + 2), (a, b + 2)), ((a + 2, b + 2), (a + 2, b + 1), (a + 2, b)), ((a + 2, b), (a + 1, b), (a, b - 2))):
+                ring += [seen[corner]] + ([] if four(*beside) else [seen[half]])
+            if len(ring) == 4:
+                inside.append(tuple(ring))
+            else:
+                n = len(inn)
+                out.append(outer(polars[a + 1], turns[b + 1]))
+                inn.append(_within(polars[a + 1], turns[b + 1]))
+                inside += [(n, ring[k], ring[(k + 1) % len(ring)]) for k in range(len(ring))]
+    return out, inn, faces, edge, inside
+
+
+def _hollow(m, mats, shell, lod):
+    """What is inside: the bone's own inner side, the shelf, the stair up to it, and what the Stone Reader has left there."""
+    bone, pale, dark = mats
+    o = Vector(HEAD)
+    out, inn, _, edge, inside = shell
+    m.add(inn, inside, bone, smooth=True, hint=lambda c: o - c)
+    eye, door = Vector((-57.8, -0.2, 11.0)), Vector((-55.1, -2.2, 1.2))
+    for a, b in edge:  # the broken edge, as thick as the bone
+        mid = (out[a] + out[b] + inn[a] + inn[b]) / 4
+        to = door if mid.z < 4.2 else eye if mid.z > 10.6 else Vector((-57.6, mid.y - 0.2, 9.4))
+        m.add([out[a], out[b], inn[b], inn[a]], [(0, 1, 2, 3)], pale, smooth=False, hint=to - mid)
+    if lod == 2:
+        return
+
+    def side(x, z, s):  # how far the hollow goes at this height
+        u, h = (x - o.x) / INNER[0], (z - o.z) / (INNER[2] if z > o.z else INNER[3])
+        return o.y + s * INNER[1] * _jaw(u) * math.sqrt(max(0.0, 1 - u * u - h * h))
+    low, high = SHELF - 0.45, SHELF
+    x0, x1, y0, y1 = STAIR
+    xs = [-65.3, -64.6, -63.6, x1, -60.8, -59.2, -57.6, -56.0, -54.4, -52.8, -51.2, -49.8, -48.6, -47.9]
+    for a, b in zip(xs, xs[1:]):
+        left = [side(x, high, -1) - 0.25 for x in (a, b)]
+        right = [side(x, high, 1) + 0.25 if b <= x1 else y0 - 0.15 for x in (a, b)]
+        right = [max(r, l + 0.05) for l, r in zip(left, right)]
+        for z, way in ((high, 1), (low, -1)):
+            m.add([(a, left[0], z), (b, left[1], z), (b, right[1], z), (a, right[0], z)], [(0, 1, 2, 3)], pale if way > 0 else bone, smooth=False, hint=(0, 0, way))
+        if b > x1:
+            m.add([(a, right[0], low), (b, right[1], low), (b, right[1], high), (a, right[0], high)], [(0, 1, 2, 3)], pale, smooth=False, hint=(0, 1, 0))
+    m.add([(x1, y0 - 0.15, low), (x1, side(x1, high, 1) + 0.2, low), (x1, side(x1, high, 1) + 0.2, high), (x1, y0 - 0.15, high)], [(0, 1, 2, 3)], pale, smooth=False, hint=(1, 0, 0))
+    steps = 20 if lod == 0 else 10
+    for k in range(steps):  # the stair: slabs of him, laid by people
+        a, b = x0 + (x1 - x0) * k / steps, x0 + (x1 - x0) * (k + 1) / steps
+        top, off = SHELF * (k + 1) / steps, 0.09 * math.sin(k * 2.4)
+        m.box((b - 0.12, y0 + off * 0.5, max(-0.3, top - 1.1)), (a, y1 + off, top - (0.02 if k == steps - 1 else 0)), (pale, bone)[k % 2])
+    if lod:
+        return
+    wood = P.timber('#5f4835')
+    for x, y in PROPS:  # props under the shelf
+        m.box((x - 0.13, y - 0.13, -0.3), (x + 0.13, y + 0.13, low), wood['Z'])
+    for y in (3.95, -0.4):
+        m.box((-61.6, y - 0.12, low - 0.24), (-56.2, y + 0.12, low), wood['X'])
+    x, y, z = SEAT
+    m.box((x - 0.55, y - 0.55, z), (x + 0.55, y + 0.55, z + 0.05), P.flat('#a88f5e', name='godMat'))  # a mat of reeds
+    m.lathe([(0, 0), (0.17, 0), (0.2, 0.09), (0.07, 0.13)], dark, n=8, smooth=False, M=Matrix.Translation((x + 1.2, y + 0.75, z)))  # an oil lamp, lit
+    m.lathe([(0, 0.11), (0.05, 0.16), (0, 0.32)], G.lit(G.FIRE), n=6, smooth=False, M=Matrix.Translation((x + 1.2, y + 0.75, z)))
+    m.box((x - 1.75, y + 0.35, z), (x - 1.1, y + 0.95, z + 0.36), P.flat(OLD, name='godChest'))  # a small box of rubbings
+    m.box((x - 1.8, y + 0.3, z + 0.36), (x - 1.05, y + 1.0, z + 0.44), dark)
+    for cx, cy, r, t in ((-52.0, 1.2, 0.5, 20), (-60.6, 1.6, 0.7, 50), (-61.4, 2.7, 0.45, 10), (-57.6, 6.0, 0.6, 70)):  # what fell in
+        m.box((-r, -r * 0.7, -0.2), (r, r * 0.7, r * 0.7), bone, M=Matrix.Translation((cx, cy, 0)) @ kit.rot_z(t))
+
+
+def _skull_walk(shell):
+    """The same head as something solid: its bone from both sides, the shelf, and a slope where the stair is."""
+    out, inn, faces, edge, inside = shell
+    n, o = len(out), Vector(HEAD)
+    v, f = [tuple(p) for p in out + inn], []
+
+    def turn(q, to):  # its face the right way about
+        a, b, c = (Vector(v[k]) for k in q[:3])
+        return q if (b - a).cross(c - a).dot(to) > 0 else tuple(reversed(q))
+    for q in faces:
+        mid = sum((out[k] for k in q), Vector()) / len(q)
+        f.append(turn(q, mid - o))
+    for q in inside:
+        f.append(turn(tuple(k + n for k in q), o - sum((inn[k] for k in q), Vector()) / len(q)))
+    for a, b in edge:
+        f += [(a, b, b + n, a + n), (a + n, b + n, b, a)]
+    x0, x1, y0, y1 = STAIR
+
+    def slab(p, both=True):
+        k = len(v)
+        v.extend(p)
+        q = tuple(range(k, k + len(p)))
+        f.append(turn(q, Vector((0, 0, 1))))
+        if both:
+            f.append(turn(q, Vector((0, 0, -1))))
+    slab([(-66, -3, SHELF), (-47.5, -3, SHELF), (-47.5, y0 - 0.15, SHELF), (-66, y0 - 0.15, SHELF)])
+    slab([(-66, y0 - 0.15, SHELF), (x1, y0 - 0.15, SHELF), (x1, 11, SHELF), (-66, 11, SHELF)])
+    slab([(x0 + 0.15, y0 - 0.1, -0.1), (x0 + 0.15, y1 + 0.1, -0.1), (x1, y1 + 0.1, SHELF), (x1, y0 - 0.1, SHELF)])
+    return v, f
 
 
 def fallen_god(spec, lod=0):
@@ -237,8 +446,9 @@ def fallen_god(spec, lod=0):
     _skin(m, other, [(x, 0) for x in _spread(-36, 4, (2.4, 5, 10)[lod])], stone, n)
     _plates(m, other, (-34.0, -28.0, -22.0, -16.0), plate, gilt, n, lod)
     # His head. The crown is a band of gold over the brow with rays standing out from it.
-    head, half = (-56.5, 4, 5.2), (10.2, 7.4, 7.6)
-    _face(m, head, half, stone, dark, lod)
+    head, half = HEAD, HALF
+    bone, pale = P.flat('#a59a86', name='godBone', bands=True), P.flat('#bdb29c', name='godBoneBroken', bands=True)
+    shell = _face(m, head, half, stone, dark, lod, hollow=(bone, pale))
     H = Vector(head)
     k = (34, 18, 10)[lod]
     cap = [(0.0, 10.9), (3.0, 10.6), (5.4, 9.2), (7.0, 7.0), (7.7, 5.2), (7.9, 4.5)]  # the hair, swept back under the band
@@ -313,7 +523,10 @@ def fallen_god(spec, lod=0):
             base = len(verts)
             verts += [tuple(p) for p in v]
             faces += [tuple(base + i for i in reversed(q)) for q in f]
-    cols = [((-67.5, -3.2, -1), (-47.0, 11.2, 10.5)), ((-64.0, -1.0, 10.5), (-50.0, 9.0, 13.0))]
+        v, f = _skull_walk(shell)
+        faces += [tuple(len(verts) + i for i in q) for q in f]
+        verts += v
+    cols = [((-67.4, -0.5, -1), (-66.1, 8.5, 9.0))] + [((x - 0.15, y - 0.15, -0.3), (x + 0.15, y + 0.15, SHELF - 0.45)) for x, y in PROPS]  # his crown; the rest of his head is in the mesh, for one goes into it
     model, sockets = L._out(m, cols, 22)
     sockets['mesh'] = (verts, faces)
     return model, sockets

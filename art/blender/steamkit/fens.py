@@ -7,6 +7,7 @@ All ((spec, lod) to (model, sockets with 'cols')), front to -Y. What stands in t
 """
 import contextlib
 import math
+import random
 
 from mathutils import Matrix, Vector
 
@@ -267,9 +268,76 @@ def lantern_tree(spec, lod=0):
     return L._out(m, cols, 17)
 
 
+def _drowned_town(m, lod):
+    """The town on the bottom of the Pool of Lights, its lamps still lit: as small as a town looks from far above. The pool's bed
+    is 2.05 to 2.35 m under the water's skin (heights here are from the skin), so its streets lie at -1.2 on footings that go
+    down into the bed, and no roof comes nearer the air than 0.35. It lies in the ring between the islet and the kerb."""
+    rnd = random.Random(1307)
+    street, wall, tile = P.flat('#5d7274', name='fenDrownedStreet', bands=True), P.flat('#6b625c', name='fenDrownedWall'), P.flat('#33525c', name='fenDrownedTile', bands=True)
+    lamp, n, low = G.lit(G.GOLD), 24 if lod == 0 else 12 if lod == 1 else 8, -1.2
+    m.lathe([(10.0, -2.6), (9.9, low), (4.1, low), (4.0, -2.6)], street, n=n, smooth=False)
+
+    def house(r, a, w, d, wide, high, long=1.0):  # its front to the pool's middle or away from it, as the lane has it
+        T = Matrix.Translation((r * math.cos(a), r * math.sin(a), low)) @ kit.rot_z(math.degrees(a) + 90 + rnd.uniform(-7, 7))
+        m.box((-w / 2, -d / 2, 0), (w / 2, d / 2, wide), lamp if lod == 2 else wall, M=T, skip=('bottom',))
+        if lod < 2:  # lit windows, front and back, and a lit door
+            k = 3 if w > 1.0 else 2
+            for i in range(k):
+                x = (i - (k - 1) / 2) * w / k
+                m.box((x - w * 0.11, -d / 2 - 0.015, wide * 0.3), (x + w * 0.11, d / 2 + 0.015, wide * 0.86), lamp, M=T, skip=('bottom', 'top'))
+        e, u, h = w / 2 + 0.13, d / 2 + 0.17, wide + high
+        rise = wide - 0.05
+        v = [(-e, -u, rise), (e, -u, rise), (-e, -u * 0.45, wide + high * 0.42), (e, -u * 0.45, wide + high * 0.42), (-e * 0.96, 0, h), (e * 0.96, 0, h),
+             (-e, u * 0.45, wide + high * 0.42), (e, u * 0.45, wide + high * 0.42), (-e, u, rise), (e, u, rise)]
+        m.add(v, [(0, 1, 3, 2), (2, 3, 5, 4), (4, 5, 7, 6), (6, 7, 9, 8)], tile, smooth=False, hint=(0, 0, 1), M=T)
+        if lod < 2:
+            m.add(v, [(0, 2, 4, 6, 8), (1, 3, 5, 7, 9)], wall, smooth=False, hint=lambda c, T=T: T.to_3x3() @ Vector((1 if (T.inverted() @ Vector(c)).x > 0 else -1, 0, 0)), M=T)
+            m.box((-e, -0.035, h - 0.02), (e, 0.035, h + 0.035), tile, M=T, skip=('bottom',))
+            for x in (-e, 0, e) if lod == 0 else (0,):  # lamps along its ridge: this near the air their light comes through the water
+                m.lathe([(0, h - 0.03), (0.06, h + 0.02), (0.05, h + 0.07), (0, h + 0.1)], lamp, n=4, smooth=False, M=T @ Matrix.Translation((x, 0, 0)))
+    front = -math.pi / 2  # where one stands on the kerb and looks in: a square is left open there
+    for ring, (r, many, gap) in enumerate(((5.0, 10, 0.34), (6.9, 14, 0.30), (9.1, 18, 0.32))):
+        for k in range(many):
+            a = front + 2 * math.pi * (k + 0.5) / many
+            off = abs((a - front + math.pi) % (2 * math.pi) - math.pi)
+            if ring > 0 and off < gap or ring == 2 and abs(off - math.pi) < 0.2 or ring == 0 and off > 2.9:
+                continue
+            house(r + rnd.uniform(-0.12, 0.12), a, rnd.uniform(0.85, 1.35), rnd.uniform(0.6, 0.85), rnd.uniform(0.3, 0.38), rnd.uniform(0.27, 0.36))
+    x, y, z = 0.0, -5.1, low  # a small pagoda at the head of the square
+    T = Matrix.Translation((x, y, 0))
+    for k, (w, h) in enumerate(((0.42, 0.2), (0.32, 0.16), (0.23, 0.14))):
+        m.lathe([(w, z), (w, z + h)], lamp, n=6, smooth=False, M=T)
+        m.lathe([(w + 0.24, z + h - 0.03), (w + 0.08, z + h + 0.06), (w * 0.7, z + h + 0.1)], tile, n=6, smooth=False, M=T)
+        z += h + 0.09
+    m.lathe([(0.17, z - 0.01), (0.03, z + 0.07), (0, z + 0.09)], tile, n=6, smooth=False, M=T)
+    m.lathe([(0, z + 0.05), (0.07, z + 0.09), (0, z + 0.16)], lamp, n=5, smooth=False, M=T)
+    if lod == 2:
+        return
+    for k in range(34 if lod == 0 else 16):  # lamps along the lanes
+        ring = k % 2
+        a = 2 * math.pi * (k + 0.3) / (34 if lod == 0 else 16)
+        r = (5.95, 8.0)[ring]
+        x, y = r * math.cos(a), r * math.sin(a)
+        m.box((x - 0.018, y - 0.018, low), (x + 0.018, y + 0.018, low + 0.3), wall, skip=('bottom',))
+        m.lathe([(0, low + 0.27), (0.065, low + 0.33), (0.05, low + 0.42), (0, low + 0.46)], lamp, n=5, smooth=False, M=Matrix.Translation((x, y, 0)))
+    robes = [P.flat(c, name=f'fenDrownedRobe{i}') for i, c in enumerate(('#b9c9c4', '#8f7f9e', '#7f9a94'))]
+    skin = P.flat('#e9dcc6', name='fenDrownedFace')
+
+    def person(x, y, turn, robe, up=False):  # a hand and a half high
+        T = Matrix.Translation((x, y, low)) @ kit.rot_z(turn)
+        m.lathe([(0.075, 0), (0.05, 0.16), (0.058, 0.21), (0.02, 0.245)], robe, n=6, smooth=False, M=T)
+        lean = Matrix.Rotation(math.radians(-62 if up else 0), 4, 'X')  # a face tipped back to the air
+        H = T @ Matrix.Translation((0, 0.01 if up else 0, 0.275))
+        m.lathe([(0, -0.04), (0.035, -0.015), (0.035, 0.015), (0, 0.04)], skin, n=6, smooth=False, M=H)
+        m.lathe([(0.04, 0.0), (0.03, 0.035), (0, 0.055)], P.flat(BARK, name='fenBark') if lod else P.flat('#2d2b30', name='fenDrownedHair'), n=6, smooth=False, M=H @ lean)
+    for k, (x, y, turn) in enumerate(((-1.0, -7.4, 70), (-0.78, -7.62, 80), (1.25, -6.9, 200), (0.55, -6.1, 10), (-1.6, -8.3, 130), (1.9, -8.0, 250), (3.9, -4.6, 60), (-4.6, -3.9, 300), (-3.4, -6.9, 20))):
+        person(x, y, turn, robes[k % 3])
+    person(0.35, -8.75, 0, robes[0], up=True)  # and the one who has stopped, alone at the end of the square, looking up
+
+
 def pool_of_lights(spec, lod=0):
     """The Pool of Lights: a round white kerb under the water's skin, an islet in the middle with one pale tree in flower, and
-    lights that come up from the bottom, look about, and go down."""
+    lights that come up from the bottom, look about, and go down. On the bottom there is a town, lit."""
     _, m, rnd = _begin(spec, lod)
     cols, n, S = [], 24 if lod == 0 else 12 if lod == 1 else 8, _stones()
     m.lathe([(11.6, -2.6), (11.4, 0.25), (10.5, 0.25), (10.4, -2.6)], S.dressed, n=n, smooth=False)
@@ -294,9 +362,10 @@ def pool_of_lights(spec, lod=0):
         a, r = k * 2.399, 4.4 + 5.2 * ((k * 0.618) % 1)
         _light(m, (r * math.cos(a), r * math.sin(a), rnd.uniform(0.3, 3.0)), rnd.uniform(0.1, 0.24), lod)
     if lod < 2:
-        _pads(m, rnd, [(r * math.cos(a), r * math.sin(a)) for a, r in ((rnd.uniform(0, 6.28), rnd.uniform(5, 9.6)) for _ in range(12))], lod)
+        _pads(m, rnd, [(r * math.cos(a), r * math.sin(a)) for a, r in ((rnd.uniform(0, 6.28), rnd.uniform(5, 9.6)) for _ in range(12)) if math.sin(a) > -0.8], lod)  # none over the square
         for a in (45, 135, 225, 315):
             _stone_lantern(m, (10.95 * math.cos(math.radians(a)), 10.95 * math.sin(math.radians(a)), 0.25), 1.9, lod)
+    _drowned_town(m, lod)
     return L._out(m, cols, 7)
 
 

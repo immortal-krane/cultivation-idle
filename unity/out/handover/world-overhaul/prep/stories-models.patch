@@ -1,0 +1,37 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
+index aacb2c7..9fef7f6 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
+@@ -1,5 +1,5 @@
+ // The 31 side stories the owner said to build first (unity/out/handover/world-overhaul/QUESTS.md, "Build first") and,
+-// for lands 5 to 16, 31 more from QUEST-DRAFTS.md beside it, as data for Stories.cs.
++// for lands 5 to 16, 33 more from QUEST-DRAFTS.md beside it, as data for Stories.cs.
+ // Every find, search and meeting in them is the engine's own and pays what it always paid, once; these beats only add
+ // the words around it and the hour it is best seen at. The townsfolk already carry each secret's hint
+ // (src/data/explore.ts); a beat marked spoke = "towns" is the next thing they say after it.
+@@ -311,6 +311,12 @@ namespace AscendantDao.Game
+                 new Beat { name = "bare", site = "pearlQuay", within = 8f, verb = "look", ask = "Look at the bare boards", needs = "landmark|pearlQuay", line = "Bare wood, worn smooth. People step round the painted boards, and stand on these." },
+                 new Beat { name = "dusk", seat = "the seat over the harbour", from = 17.5f, until = 19.5f, sat = 10f, needs = "landmark|pearlQuay", line = "The boats come in under the bell. In spring somebody will paint, and somebody will not.", note = End },
+             } },
++            new Story { id = "touchNose", land = "thousandIsles", title = "Touch the Nose for Luck", beats = new[]
++            {
++                new Beat { name = "told", spoke = "towns", needs = "landmark|pearlQuay", unless = "landmark|wreckPool", line = "The children dive to touch its nose for luck. So do we. At night, when they can't see." },
++                // The nose is 13 m from the wreck's middle, off her bow, and the divers' stage beside it 12 m: 14 m reaches all of the stage, and not the shore (21 m).
++                new Beat { name = "night", site = "wreckPool", within = 14f, from = 22f, until = 4f, verb = "look", ask = "Reach down and touch the figurehead", needs = "landmark|wreckPool", line = "Cold, smooth, and worn bright by a great many hands. Nobody saw you.", note = End },
++            } },
+ 
+             // ================================================================ Ghostlight Fens
+             new Story { id = "lampOil", land = "ghostlightFens", title = "The Lamp-Maker's Oil", beats = new[]
+@@ -335,6 +341,12 @@ namespace AscendantDao.Game
+                 new Beat { name = "bride", site = "terror_ghostlightFens", within = 35f, from = 19f, until = 5f, unless = "lair|terror_ghostlightFens", line = "At the edge of the lights, a woman in red. She turns to you as if she has been waiting. Are you him?" },
+                 new Beat { name = "no", site = "terror_ghostlightFens", within = 12f, from = 19f, until = 5f, verb = "look", ask = "Shake your head", after = "bride", line = "She looks past you, down the causeway, and goes on waiting.", note = End },
+             } },
++            new Story { id = "faceLooksUp", land = "ghostlightFens", title = "The Face That Looks Up", beats = new[]
++            {
++                // One stands on the kerb, 11 m from the pool's middle.
++                new Beat { name = "look", site = "poolOfLights", within = 13f, from = 20f, until = 4f, verb = "look", ask = "Look into the pool", needs = "landmark|poolOfLights", line = "A lamp-lit town on the bottom, people walking in it. One of them stands still, looking up at you." },
++                new Beat { name = "bridge", found = "hpLanternBridge", line = "A bridge that ends in the middle of the fen. Its lamps point further on.", note = End },
++            } },
+ 
+             // ================================================================ Fallen Battlefield
+             new Story { id = "seatInSkull", land = "fallenBattlefield", title = "The Seat in the Skull", beats = new[]

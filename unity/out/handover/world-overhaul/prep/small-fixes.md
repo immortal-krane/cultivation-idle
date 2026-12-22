@@ -10,7 +10,7 @@ From the repo root, all four in one go (each also applies alone; no two touch th
     git apply --check unity/out/handover/world-overhaul/prep/shared-homes.patch unity/out/handover/world-overhaul/prep/border-country.patch unity/out/handover/world-overhaul/prep/small-fixes.patch unity/out/handover/world-overhaul/prep/stories.patch
 
 Then the same without `--check`. A fifth patch, `stories-13-16.patch`, goes on last, **by itself, after `stories`**: it changes the same
-file, so checking both in one line reports a false failure. Git writes touched files back with Windows line endings (`core.autocrlf`); four of the
+file, so checking both in one line reports a false failure. After it come `stories-models` and `model-seats` (`stories-models.md`). Git writes touched files back with Windows line endings (`core.autocrlf`); four of the
 files here are plain LF in the checkout now. `git diff` shows no difference from that.
 
 ## What it does

@@ -37,7 +37,7 @@ Updated 2026-12-19 (session 9, run s9): jobs 15 and 16 are done (the Reed Shrine
 | # | Job | Kind | Detail | State |
 | --- | --- | --- | --- | --- |
 | 18 | Three crowd beats that cannot set up (Willowmere x2, Thousand Isles): print the crowd stages in those towns | check or builder | `KNOWN-ISSUES.md` | Session 11: the check now goes to the nearest free person first; millGrinds and diversPearl pass. firstBowl still LOOK (no words come) |
-| 13b | Builder B: remodel the Fallen God's head with an opening and an eye (the head is solid, `fallen.py` `_face`), kit rebuild + Fallen rebuild | builder | `KNOWN-ISSUES.md` | Handed back, not started |
+| 13b | Builder B: remodel the Fallen God's head with an opening and an eye (the head is solid, `fallen.py` `_face`), kit rebuild + Fallen rebuild | builder | `KNOWN-ISSUES.md` | **Model done in Blender 2026-12-21** (`prep/14-fallenBattlefield.md`, `prep/stories-models.md`); kit rebuild, the seat patch and the Fallen rebuild are left |
 | 13c | Hollow stone prop for the 13th stone (Blender kit) instead of `secretHollow` | builder | `regions/10-soulValley.md` item 3 | Next |
 | 14 | Item 5: bowls by eye, idol 19:00 and 6:00, rice bowl 6:30 and 12:00 pictures, Two Banners dusk | run-time | `Stories.cs` RiceBowl/VenomBowl | Done in session 11: rice bowl Ahead 1.7 Side 0.7 (seen on the front step at 6:30); idol bowl Ahead 4.0 Side 1.2 (seen full at 19:00). Two Banners: the dusk light is right; the check sits at 17.7, the start of the window |
 | 12b | Azure spike at the east fall lip and the white lower fall sheets | builder | `JOURNEY-AUDIT.md` Part 5 | Not started (land rebuild, shader work) |

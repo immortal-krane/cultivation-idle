@@ -40,7 +40,10 @@ Whole: 41 models in `art/blender/out/homes-fallenBattlefield/`, looked at from f
 - Red Dust road 17% where the limit is 13%. Noted only.
 - Stand-offs: the god 38.5 m, the Sword Grave 13.5 m, the unrusted sword 9 m, the General 7.5 m. Look at the first after the build: that is far to "find" it from.
 - Least rain cover of any land, a roof every 101 m on average. The halts are shrines, and whether they count as cover is **unproven**.
-- **The skull is solid.** The built story The Seat in the Skull has two beats that cannot play. It needs a new head for `fallenGod` with a hollow and an eye. Kit work, not in the plan.
+- **The skull is hollow now** (Blender, 2026-12-21, owner said yes; `build.py -- --set fallen`; not seen in Unity). The way in is under the ear on the side of his open hand; a
+  stair goes up inside to a shelf 6.8 m over the ground, with a mat, a lamp and a roof, looking out through the broken eye over the field. Both stuck beats of The
+  Seat in the Skull need the seat itself, by name. That is `model-seats.patch` and one key in this land's plan, already there:
+  `"seat": {"id": "seatSkull", "name": "the seat in the skull", "at": [-57.6, 3.3], "up": 6.8}` on `fallenGod`. How to check it: `stories-models.md`.
 - The three secrets use the shared props. Kit work.
 
 ## Side stories
@@ -55,7 +58,7 @@ Typed in `stories-13-16.patch` (2026-12-21, compiles, not played): `unrustedSwor
 
 Owner questions:
 1. Reword Two Banners to match the standing banner? **My recommendation: yes.** Feng Xiao: "There is another one, east, where the sand starts. It has no business standing." The find: "Cut through at the knee, and still up. Two armies, and the field kept both."
-2. Make the hollow skull? **My recommendation: yes, in the same kit session as the drowned town.**
+2. The hollow skull: **answered yes and built, 2026-12-21.**
 
 ## Check after the dry run
 - Seven arches on their roads, clear of the Red Dust and jungle bends, each with its halt.

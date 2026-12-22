@@ -6,7 +6,7 @@ stairs and rooms, which repeat, a sample was looked at. A contact sheet shows a 
 shape, a gap or a wrong colour. It does not show how a thing looks in Unity's light, or whether a person can walk it.
 
 **In short:** nothing the land sheets call for is missing any more, except what waits on the owner (listed at the end). The eleven house sets
-ten redrawn kit pieces and one new one are made but **not in Unity yet**.
+thirteen redrawn kit pieces and one new one are made but **not in Unity yet**.
 
 
 ## Houses, shops, barns and sheds: lands 6 to 16
@@ -44,9 +44,9 @@ reaches the game when that set is rebuilt (`build.py -- --set <set>`, about 10 s
 | 8 Mirage Sands | `dunes` | 13 | `buriedCourt`, `halfBuriedGate`, `queensWatcher`, `kingsDial`, `buriedCaravan`, `tombMouth`, `sandColumns`, `redCragA`, `redCragB`, `redCragC`, `rockWindow`, `sunPagoda`, `nineWell` | **Redrawn:** `redCragA`, `redCragB`, `redCragC`, `rockWindow`, and the cliff of `buriedCourt` (sheet 8): they were striped brick drums. `queensWatcher` lies down: waits on the owner |
 | 9 Leviathan Coast | `coast` | 23 | `leviathanRibs`, `greatJaw`, `tailBones`, `ribGate`, `tideTower`, `seaGate`, `tidewatchPier`, `pier`, `junk`, `junkRed`, `junkReefed`, `shipSlip`, `tideBell`, `drownedGate`, `seaStackA`, `seaStackB`, `seaStackC`, `seaArch`; 5 x `bridge_...` | No fault seen. Letters on the Drowned Gate are only a proposal |
 | 11 Venom Jungle and 16 Southern Wilds | `wildwood` | 24 | `motherTree`, `perchA`, `perchB`, `coiledIdol`, `vineGate`, `beastPen`, `venomPoolA`, `venomPoolB`, `hangingGarden`, `mothersNest`, `hollowTree`, `elderOfTrees`, `watchersTree`, `lastRedCord`, `beastIdol`, `stockadeWall`, `stockadeGate`, `stockadeTower`, `stoneRing`, `eldestStump`; 4 x `bridge_...` | No fault seen. `hangingGarden` is a hill cave, not a garden in a tree: waits on the owner |
-| 12 Thousand Isles | `isles` | 23 | `karstA`, `karstB`, `karstC`, `karstArch`, `coralPink`, `coralViolet`, `reefLight`, `reefLightTall`, `lighthouseStele`, `harbourBell`, `pearlQuay`, `pearlPalace`, `diversHouse`, `pearlFloats`, `pirateHulk`, `pearlWreck`, `turtleIsle`, `grandfatherReef`; 4 x `bridge_...`; 1 x `thousandIslesStair_palaceStair_...` | **Redrawn:** `pearlQuay` has painted boards with four left bare; `reefLight` and `reefLightTall` lost their European red stripes (sheet 12). `pirateHulk` unchanged, as the sheet says |
-| 13 Ghostlight Fens | `fens` | 26 | `fenShrine`, `fenArch`, `fenArches`, `fenRing`, `fenColumns`, `drownedPagoda`, `drownedPagodaLeaning`, `lanternTree`, `poolOfLights`, `fenLantern`, `lanternBridge`, `brideShrine`, `lampHall`, `seawardGate`, `causeway`, `causewayLamp`, `causewayOpen`; 9 x `bridge_...` | **Redrawn:** `seawardGate` has a second stair on the sea side (sheet 13). `lanternBridge` is open in the middle on purpose |
-| 14 Fallen Battlefield | `fallen` | 20 | `generalsSeat`, `fallenGod`, `swordGrave`, `lastBanner`, `brokenBanner`, `warArch`, `warArches`, `warWall`, `warKeep`, `godCourt`, `generalsMound`, `campTentRed`, `campTentPlain`, `campPavilion`, `siegeBow`, `spearLine`; 4 x `bridge_...` | `fallenGod`'s head is solid, so two beats of a built story cannot play: waits on the owner (sheet 14, question 2). No other fault seen |
+| 12 Thousand Isles | `isles` | 23 | `karstA`, `karstB`, `karstC`, `karstArch`, `coralPink`, `coralViolet`, `reefLight`, `reefLightTall`, `lighthouseStele`, `harbourBell`, `pearlQuay`, `pearlPalace`, `diversHouse`, `pearlFloats`, `pirateHulk`, `pearlWreck`, `turtleIsle`, `grandfatherReef`; 4 x `bridge_...`; 1 x `thousandIslesStair_palaceStair_...` | **Redrawn:** `pearlQuay` has painted boards with four left bare; `reefLight` and `reefLightTall` lost their European red stripes (sheet 12). `pearlWreck` has a figurehead and a divers' stage. `pirateHulk` unchanged, as the sheet says |
+| 13 Ghostlight Fens | `fens` | 26 | `fenShrine`, `fenArch`, `fenArches`, `fenRing`, `fenColumns`, `drownedPagoda`, `drownedPagodaLeaning`, `lanternTree`, `poolOfLights`, `fenLantern`, `lanternBridge`, `brideShrine`, `lampHall`, `seawardGate`, `causeway`, `causewayLamp`, `causewayOpen`; 9 x `bridge_...` | **Redrawn:** `seawardGate` has a second stair on the sea side (sheet 13); `poolOfLights` has its drowned town. `lanternBridge` is open in the middle on purpose |
+| 14 Fallen Battlefield | `fallen` | 20 | `generalsSeat`, `fallenGod`, `swordGrave`, `lastBanner`, `brokenBanner`, `warArch`, `warArches`, `warWall`, `warKeep`, `godCourt`, `generalsMound`, `campTentRed`, `campTentPlain`, `campPavilion`, `siegeBow`, `spearLine`; 4 x `bridge_...` | **Redrawn:** `fallenGod`'s head is hollow, with a way in, a seat and an eye to look out of (sheet 14). No other fault seen |
 | 15 Cloudpiercer | `cloudland` | 19 | `peakPagoda`, `cloudGate`, `stairGate`, `cloudPavilion`, `stairStele`, `upstruckStone`, `skyWell`, `brokenLanding`, `cliffHermitage`; 5 x `cloudpiercerStair_longStair_...`; 5 x `cloudpiercerSpan_...` | No fault seen. A needle of its own for the Cloud-Sea Pine is noted in sheet 15, not asked for |
 
 ## The shared kit: lands 1 to 4, and pieces every land uses
@@ -78,13 +78,21 @@ rebuild of today's kit (`art/blender/steamkit/chain.py`) and needs one line of U
 The redrawn pieces and `secretStone` are pictured in `structures/changed.jpg`. Footprints are as before. The red rocks cost more triangles up close (one crag 652 before, 2,012 now;
 the pair 6,036; the rock window 4,172), still well under the other landmarks (up to about 20,000).
 
+## Built after the owner said yes, 2026-12-21
+
+Recipes done and looked at from several sides (`structures/models-12-13-14.jpg`). **Not in the kit or in Unity yet**: `build.py -- --set fallen`, `fens` and `isles`.
+The code and stories that go with them: `stories-models.md`.
+
+| What | Model | How it is | Triangles up close, before and now |
+| --- | --- | --- | --- |
+| The Fallen God's hollow skull | `fallenGod` | Same outline and footprint. A way in under the ear (2.6 m wide, 2.8 m high), a stair inside, a shelf 6.8 m up with a mat, and the broken eye to look out of. Walked with a player-sized body in Blender from outside to the seat: nothing in the way, steepest slope 35 degrees (the player climbs 40), 2.3 m headroom at the least. No rain reaches the mat | 27,166, now 29,820 |
+| The drowned town | `poolOfLights` | A ring of small lit houses, a pagoda, lamps and ten people, one looking up. The bed is 2.05 to 2.35 m down; the streets lie at 1.2 m, the highest lamp 0.27 m under the surface, the footings go into the bed | 5,802, now 11,206 |
+| The figurehead | `pearlWreck` | A sea dragon's head at the bow, its bright nose about 0.1 m under the water, and a divers' stage beside it, 0.5 m over the water, to reach it from | 1,600, now 2,833 |
+
 ## Waiting on the owner: not built
 
 | What | Where asked | Advice in the sheet |
 | --- | --- | --- |
-| The Fallen God's hollow skull, with an eye to look out of | sheet 14, question 2; `PRIORITIES.md` 13b | yes |
-| A drowned town under the Pool of Lights | sheet 13, question 1 | yes, as lit roofs under the water, after the land pass |
-| A figurehead for the story `touchNose` | sheet 12 | yes |
 | The Queen's Watcher standing up | sheet 8; decision 17 said later | later |
 | A garden up in a tree for `hangingGarden` | sheet 11; decision 17 said later | later |
 | Things for the story chains (the same cup, C4; the bells, C2) | sheets 6, 7, 9, 13 | after the single stories |

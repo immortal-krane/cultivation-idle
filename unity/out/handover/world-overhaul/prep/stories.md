@@ -36,7 +36,7 @@ place one stands is often farther out than that, so those lines could never have
 
 | What | Why |
 | --- | --- |
-| `lookUp`, `touchNose` | wait on models (a garden in a tree, a figurehead) |
+| `lookUp`, `touchNose` | `lookUp` waits on a model (a garden in a tree). `touchNose` is typed since, in `stories-models.patch` |
 | `unpaintedBoards` | the quay has no bare boards to look at. Its 6 m reach is also too short: one stands 21 m off |
 | Chains C1 to C4 | as asked |
 | Lands 13 to 16 | not in this task |

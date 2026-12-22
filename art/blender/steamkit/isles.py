@@ -415,6 +415,58 @@ def pirate_hulk(spec, lod=0):
     return L._out(m, cols, 15.5)
 
 
+def _figurehead(m, at, lod):
+    """The wreck's figurehead: a sea dragon's head on a long neck, its nose a hand under the water and rubbed bright.
+    at: the end of its nose. It looks out over the bow (-Y) and a little up."""
+    n = 9 if lod == 0 else 6 if lod == 1 else 4
+    old, dark, mane, bright = P.flat('#6d4f38', name='isleFigure', bands=True), P.flat('#3b2c22', name='isleFigureDark'), P.flat('#3f6f63', name='isleFigureMane', bands=True), P.flat('#e0b45c', name='isleFigureBright')
+    T = Matrix.Translation(at) @ Matrix.Rotation(math.radians(-16), 4, 'X')  # from here on: its nose at nothing, its head behind it to +Y
+    neck = [((0, 2.9, -2.9), 0.44), ((0, 2.55, -1.9), 0.42), ((0, 2.1, -1.05), 0.39), ((0, 1.6, -0.55), 0.38), ((0, 1.18, -0.38), 0.36)]
+    m.tube([(tuple(T @ Vector(p)), r) for p, r in neck], old, n=n, smooth=lod == 0, side_ref=(1, 0, 0))
+
+    def skull(rows, mat, k=n):  # (y, height of its middle, half width, half height)
+        v = [tuple(T @ Vector((w * math.cos(2 * math.pi * i / k), y, z + h * math.sin(2 * math.pi * i / k)))) for y, z, w, h in rows for i in range(k)]
+        f = [(j * k + i, j * k + (i + 1) % k, (j + 1) * k + (i + 1) % k, (j + 1) * k + i) for j in range(len(rows) - 1) for i in range(k)]
+        f += [tuple(range(k)), tuple((len(rows) - 1) * k + i for i in range(k))]
+        mid = sum((Vector(p) for p in v), Vector()) / len(v)
+        m.add(v, f, mat, smooth=lod == 0, hint=lambda c: c - mid)
+    skull([(1.45, -0.28, 0.30, 0.30), (1.15, -0.24, 0.40, 0.34), (0.85, -0.24, 0.37, 0.28), (0.60, -0.30, 0.27, 0.19), (0.30, -0.29, 0.25, 0.16), (0.10, -0.27, 0.23, 0.15)], old)
+    skull([(0.95, -0.56, 0.24, 0.08), (0.45, -0.60, 0.19, 0.07), (0.16, -0.60, 0.13, 0.05)], old)  # the lower jaw, a little open
+    skull([(0.24, -0.20, 0.17, 0.12), (0.08, -0.15, 0.19, 0.145), (-0.04, -0.15, 0.15, 0.12), (-0.09, -0.16, 0.07, 0.06)], bright, max(n, 6))  # its nose
+    if lod == 2:
+        return
+    for s in (-1, 1):
+        m.lathe([(0, -0.02), (0.045, 0), (0, 0.03)], dark, n=6, smooth=False, M=T @ Matrix.Translation((s * 0.075, -0.075, -0.13)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))  # nostrils
+        m.lathe([(0, -0.09), (0.085, -0.03), (0.085, 0.03), (0, 0.09)], P.flat('#e8dcc0', name='isleFigureEye'), n=8, smooth=lod == 0, M=T @ Matrix.Translation((s * 0.30, 0.86, -0.10)))
+        m.lathe([(0, -0.045), (0.045, 0), (0, 0.045)], dark, n=6, smooth=False, M=T @ Matrix.Translation((s * 0.365, 0.82, -0.10)))
+        m.tube([(tuple(T @ Vector((s * x, y, z))), r) for (x, y, z), r in (((0.18, 0.62, -0.02), 0.05), ((0.32, 0.82, 0.05), 0.075), ((0.36, 1.1, 0.03), 0.04))], mane, n=5, cap_start=True, cap_end=True, side_ref=(0, 0, 1))  # brows
+        m.tube([(tuple(T @ Vector((s * x, y, z))), r) for (x, y, z), r in (((0.17, 1.2, 0.03), 0.085), ((0.26, 1.6, 0.10), 0.07), ((0.30, 1.95, 0.02), 0.05), ((0.40, 2.2, 0.12), 0.015))], P.flat('#c9b48a', name='isleFigureHorn'), n=6, cap_end=True, side_ref=(0, 0, 1))  # horns, laid back
+        m.tube([(tuple(T @ Vector((s * x, y, z))), r) for (x, y, z), r in (((0.2, 0.18, -0.27), 0.035), ((0.42, 0.22, -0.38), 0.03), ((0.55, 0.55, -0.52), 0.022), ((0.62, 0.95, -0.5), 0.008))], old, n=4, cap_end=True, side_ref=(0, 0, 1))  # whiskers
+        if lod == 0:
+            for k in range(4):  # teeth
+                y = 0.22 + 0.15 * k
+                m.lathe([(0.028, 0), (0, -0.09)], P.flat('#e8dcc0', name='isleFigureEye'), n=4, smooth=False, hint=None, M=T @ Matrix.Translation((s * (0.17 + 0.012 * k), y, -0.41)))
+        for k in range(5 if lod == 0 else 3):  # the mane, in carved locks down its neck
+            y, z = 1.35 + 0.27 * k, -0.22 - 0.09 * k * k * 0.9
+            m.tube([(tuple(T @ Vector((s * 0.24, y, z + 0.05))), 0.13), (tuple(T @ Vector((s * 0.44, y + 0.32, z - 0.02))), 0.1), (tuple(T @ Vector((s * 0.50, y + 0.62, z + 0.08))), 0.015)], mane, n=5, smooth=False, cap_start=True, side_ref=(0, 0, 1))
+
+
+def _divers_stage(m, cols, lod):
+    """The divers' own stage of planks beside the wreck's bow: where one stands to reach down to the figurehead's nose."""
+    wood, plank = P.timber('#7a634a'), P.planked('#8a7354', 0.3)
+    x0, x1, y0, y1, top = -5.0, -1.65, -13.3, -11.0, 0.5
+    m.box((x0, y0, top - 0.09), (x1, y1, top), plank)
+    for x in (x0 + 0.2, x1 - 0.2):
+        m.box((x - 0.09, y0 - 0.05, top - 0.27), (x + 0.09, y1 + 0.05, top - 0.09), wood['Y'])
+        for y in (y0 + 0.55, y1 - 0.2):
+            m.tube([((x, y, -5.6), 0.1), ((x, y, top + (0.75 if x < -3 else 0.02)), 0.085)], wood['Z'], n=6 if lod == 0 else 4, smooth=False, cap_end=True, side_ref=(1, 0, 0))
+    cols.append(((x0, y0, top - 0.3), (x1, y1, top)))
+    if lod < 2:
+        m.lathe([(0.24, top), (0.3, top + 0.16), (0.27, top + 0.3), (0.22, top + 0.3), (0.2, top + 0.06), (0, top + 0.06)], P.flat('#a88f5e', name='isleBasket', bands=True), n=9, smooth=False, M=Matrix.Translation((x0 + 0.6, y1 - 0.5, 0)))  # a basket, a coil of line
+        for k in range(2):
+            m.tube([((x0 + 0.75 + (0.24 - 0.05 * k) * math.cos(a), y0 + 0.55 + (0.24 - 0.05 * k) * math.sin(a), top + 0.04 + 0.06 * k), 0.035) for a in (2 * math.pi * i / 10 for i in range(11))], P.flat('#c9b48a', name='isleFigureHorn'), n=4, smooth=False, side_ref=(0, 0, 1))
+
+
 def pearl_wreck(spec, lod=0):
     """What is in the Wreck Pool: the forward half of a treasure ship, down by the head, mast over the side, her ribs green."""
     _, m, rnd = _begin(spec, lod)
@@ -445,7 +497,11 @@ def pearl_wreck(spec, lod=0):
             x, y, z = shell(rnd.choice((-1, 1)), rnd.uniform(-0.8, 0.8), rnd.uniform(1.1, 1.5), 1.06)
             m.box((x - 0.12, y - 0.04, z - rnd.uniform(0.6, 1.4)), (x + 0.12, y + 0.04, z), weed)
         P.ball(m, (-1.8, -5.2, 0.3), 0.22, P.flat('#f4efe9', name='islePearl'), n=8)  # one the divers have left there
-    return L._out(m, [((-3.2, -11, -4), (3.2, 0, 2.4)), ((-2.6, 0, -4), (2.6, 10, 0.6))], 4)
+    cols = [((-3.2, -11, -4), (3.2, 0, 2.4)), ((-2.6, 0, -4), (2.6, 10, 0.6))]
+    _divers_stage(m, cols, lod)
+    _figurehead(m, (-0.75, -13.0, -0.12), lod)
+    m.tube([(tuple(M @ Vector((0, -half * 0.98, -0.8))), 0.3), (tuple(M @ Vector((0, -half * 1.0, 0.5))), 0.34), ((-0.1, -10.6, -2.4), 0.42), ((-0.75, -10.2, -2.75), 0.42)], wood['Z'], n=6, smooth=False, cap_end=True, side_ref=(1, 0, 0))  # her stem, that carries it
+    return L._out(m, cols, 4)
 
 
 # -- two islands -----------------------------------------------------------------------------------------------------

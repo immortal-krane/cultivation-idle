@@ -61,7 +61,7 @@ Whole: 41 models in `art/blender/out/homes-thousandIsles/`, looked at from front
 ## Side stories
 - `islandBreathes`: words ready, but **one beat is in the wrong place.** It uses "the seat by the coral", which stands at 9377 E, -2331 N, about 1,040 m from the island. Use the new "the seat across from the island" instead. Also its line says "a long breath"; the sea's rings already keep 14 s.
 - `unpaintedBoards`: **ready.** The quay now has 38 deck boards in old paint with four left bare (`build.py -- --set isles`), and the story is typed in `stories-13-16.patch`.
-- `touchNose`: waits on a figurehead model. Owner's answer needed: may it be built in Blender by code? **My recommendation: yes.**
+- `touchNose`: **ready to try.** The owner said yes; the wreck (`pearlWreck`) has a dragon figurehead with a bright nose just under the water, and a divers' stage beside it (`build.py -- --set isles`). Typed in `stories-models.patch`. The stage stands in 5 m of water, 21 m from shore: one flies there, unless a boardwalk is laid. Its middle is at about (9521, -3011); see `stories-models.md`.
 
 ## Shared code, not in the plan
 The `woods.grove` key from sheet 9. Here it should be `seaPalm`; until then, groves are willow.

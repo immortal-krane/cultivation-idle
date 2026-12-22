@@ -19,7 +19,7 @@ Pictures: `unity/out/batch-ghostlightFens-views-ghostlightFens/`, 2026-12-18 11:
 | to-fallenBattlefield, southShore | bright green stops at a hard red line | duller green on this side, dead trees and stones past the edge (`border`) |
 | the border views | nothing marks a border | arches and halts |
 | seaPavilion | alone on lawn | lantern, jars, a willow, reeds |
-| poolOfLights | lights show, but no drowned town | **not cured**: needs a sight or the owner's picture |
+| poolOfLights | lights show, but no drowned town | **made in Blender 2026-12-21**: a small lit town on the bottom (`build.py -- --set fens`), not seen in Unity |
 
 Good, leave alone: the Lamp Hall and street at dusk, the lit lantern bridge, the Sunken Shrine, the ring from the air, the long causeway.
 
@@ -54,11 +54,13 @@ Typed in `stories-13-16.patch` (2026-12-21, compiles, not played): `followLights
 | --- | --- |
 | Do Not Follow the Lights | **Ready with this plan**, once the seat is seen on the south shore. Not ready on today's land. |
 | Are You Him? | **Ready to type.** The lair is a real site at (-905, -6459), stood at from 9 m, and `no` asks 12 m. **Unproven:** the bride may already be attacking at that range. |
-| The Face That Looks Up | **Waits** on the drowned town. Also `within = 5f` can never fire: one stands 11 m from the middle. Use 13. |
+| The Face That Looks Up | **Ready to try**: the town is built, and the story is typed in `stories-models.patch` with a reach of 13 m. It needs the clearer water below to be seen. |
 | Chain C2, the fen bells | **Waits** on the owner. |
 
 Owner questions:
-1. Shall the drowned town be made? **My recommendation: yes, as lit roofs under the water built by code, after the land pass.** Until then leave the story out.
+1. The drowned town: **answered yes and built, 2026-12-21.** The plan now has `"clear": 5` in `water`, which works once `model-seats.patch` is in. By the game's own
+   water formula, worked out over a Blender picture at night: at today's 2.5 only the lamps along the roofs show; at 5 the windows, the people and the one looking
+   up show. It makes all the still water of this land clearer, so look at the rest of the fen too.
 2. The writing mentions pale-clay pits; there are none. **My recommendation: do not build one; the ore spot does the job.**
 3. Chain C2? **My recommendation: yes, after the single stories work.**
 
