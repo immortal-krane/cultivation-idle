@@ -319,7 +319,8 @@ Both are for the Coast's next rebuild. The plan patch changes only `Regions/levi
 - **Player sees:** a black trunk with a few dozen red and white shards the size of a head (`plum-st1.png`).
 - **Cause:** it is still the website's old solid model, 1,250 shapes in all. There is nothing in it to tune.
 - **Fix:** a plum of the Steam game's own in `trees.py`, beside the willow: crooked boughs, upright twigs, 575 small open flowers. The website keeps its old tree.
-- **Needs:** `trees.py -- plumBlossom` in Blender, `node unity/tools/sync-models.mjs`, then a rebuild of each land with plums (the far picture is baked per land), then a pack.
+- **Mended 2026-12-22 after `cleanup-1-4`'s review:** the new tree is its own model, `trees/plumTree`. Every built land links the old `plumBlossom` mesh, with a size written down for it; under the old name, lands not rebuilt would have lost their near plums or drawn them about five times too big. Now they keep the old tree, mesh and materials, until their own rebuild. Plans still say `plumBlossom`; `PlantOf` in `FoothillsPlants.cs` turns it into the new one.
+- **Needs:** `blender --background --factory-startup --python art/blender/steamkit/trees.py -- plumTree`, `node unity/tools/sync-models.mjs`, **both before any land build** (else the report says `missing plant model trees/plumTree` and that land has no plums), a compile, then a rebuild of each land with plums (the far picture is baked per land), then a pack.
 - **Cost:** 4,041 shapes near by, against 1,250 now and 5,154 for the willow. It is drawn so only within 62 m. **Measure the frame time in Soul Valley**, where it is the commonest tree.
 - **Checked:** applies; the Python compiles; drawn in the stand-in, where it reads as a tree in flower. **Unproven:** the baked colours, and the far picture.
 

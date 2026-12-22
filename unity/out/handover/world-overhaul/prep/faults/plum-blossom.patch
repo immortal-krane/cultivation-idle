@@ -50,7 +50,19 @@ diff --git a/art/blender/steamkit/trees.py b/art/blender/steamkit/trees.py
 +    spray(spine, 14, 0.75, 0.12)
 +
 +
-+TREES = {'plumBlossom': (plum_blossom, 1024), 'willow': (weeping_willow, 1024), 'seaPalm': (sea_palm, 1024), 'datePalm': (date_palm, 1024), 'fanPalm': (fan_palm, 1024), 'jungleGiant': (jungle_giant, 2048)}
++TREES = {'plumTree': (plum_blossom, 1024), 'willow': (weeping_willow, 1024), 'seaPalm': (sea_palm, 1024), 'datePalm': (date_palm, 1024), 'fanPalm': (fan_palm, 1024), 'jungleGiant': (jungle_giant, 2048)}
  
  
  def main(args):
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
+@@ -18,6 +18,8 @@
+ 
+         static PlantModel PlantOf(string name)
+         {
++            // The Steam game's own plum goes by its own name: lands built before it keep the old mesh, and the size they wrote down for it (steamkit/trees.py).
++            if (name == "trees/plumBlossom") name = "trees/plumTree";
+             PlantModel m;
+             if (plantModels.TryGetValue(name, out m)) return m;
+             var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/" + (name == "trees/blossom" || name == "trees/wisteriaBloom" ? "trees/twisted" : name == "nature/bushGreen" ? "nature/bush" : name == "nature/bushWild" ? "nature/bushFlowers" : name == "trees/greenPineDark" ? "trees/greenPineTall" : name) + ".gltf");
