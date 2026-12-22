@@ -1,0 +1,44 @@
+# cloudpiercer: for the land pass; road and street points from cloudpiercer-road-ways.txt, place points from cloudpiercer-place-ways.txt (2026-12-18)
+# name how east north up yaw pitch far [hour]
+# from the air, the same eyes as the 2026-12-17 pictures; black blocks were seen in seaward-air, dark red smears in cloudSea, longStair and wide
+town-air                   eye 8297 2928 55.0 94 19 0 hour=10
+pine-air                   eye 6769 2674 24.0 247 17 0 hour=10
+fields-air                 eye 8507 2540 24.0 7 17 0 hour=10
+star-air                   eye 7674 2832 24.0 122 14 0 hour=10
+seaward-air                eye 9398 2115 24.0 78 16 0 hour=10
+longStair                  eye 8463 2812 30.0 10 -9 0 hour=9
+cloudSea                   eye 8330 2896 30.0 52 -10 0 hour=7.5
+monastery                  eye 8482 3015 30.0 16 -24 0 hour=16
+wide                       eye 7978 2862 130.0 84 11 0 hour=16
+# streets
+arrive                     stand 8500.0 2895.0 0 0 9 6.5 hour=10
+saddle-st1                 stand 8488.1 2926.4 0 13 8 6 hour=10
+saddle-night               stand 8488.1 2926.4 0 13 8 6 hour=21
+saddle-st2                 stand 8470.7 2850.7 0 198 8 6 hour=10
+pine-st1                   stand 6664.5 2661.3 0 74 8 6 hour=10
+pine-st2                   stand 6700.6 2676.7 0 89 8 6 hour=10
+fields-st1                 stand 8544.0 2642.7 0 214 8 6 hour=10
+star-st1                   stand 7721.2 2800.9 0 122 8 6 hour=10
+sea-st1                    stand 9450.0 2122.4 0 149 8 6 hour=10
+# borders: each arch from inside its halt and from the border side
+b-frost                    stand 5964.0 2737.8 0 307 8 6 hour=10
+b-frost-back               stand 5908.0 2761.6 0 97 8 6 hour=10
+b-kunlun                   stand 8218.4 1613.4 0 209 8 6 hour=10
+b-kunlun-back              stand 8201.0 1554.1 0 2 8 6 hour=10
+b-sea                      stand 9728.8 1609.9 0 133 8 6 hour=10
+b-sea-back                 stand 9769.7 1561.8 0 327 8 6 hour=10
+country1                   stand 7457.1 2799.1 0 92 8 6 hour=10
+country2                   stand 8365.5 2174.8 0 154 8 6 hour=10
+country3                   stand 8862.0 2574.3 0 130 8 6 hour=10
+# lone places: from the end of the way to each
+stairFoot                  stand 8483.7 3022.3 0 315 8 6 hour=10
+upstruck                   stand 9024.3 3035.7 0 25 8 6 hour=10
+hermitage                  stand 7631.2 2580.2 0 12 8 6 hour=10
+pavilionA                  stand 7725.8 3032.3 0 352 8 6 hour=10
+pavilionB-road             stand 8985.8 2486.7 0 8 8 6 hour=10
+pineBridge                 stand 8828.8 3267.2 0 91 8 6 hour=10
+wellBridge                 stand 8932.3 3185.4 0 115 8 6 hour=10
+skyHall                    stand 8560.0 3252.0 0 358 8 6 hour=10
+seatEdge                   stand 8853.0 3095.5 0 70 8 6 hour=7
+seatSea                    stand 9392.9 2016.6 0 150 8 6 hour=10
+seatPines                  stand 7095.0 2925.3 0 0 8 6 hour=10

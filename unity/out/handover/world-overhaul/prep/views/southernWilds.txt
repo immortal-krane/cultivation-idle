@@ -1,0 +1,41 @@
+# southernWilds: for the land pass; road and street points from southernWilds-road-ways.txt, place points from southernWilds-place-ways.txt (2026-12-18)
+# name how east north up yaw pitch far [hour]
+# from the air, the same eyes as the 2026-12-18 pictures; stockade-air, elderFalls-air and cape-air hung inside treetops and are left out
+town-air                   eye 9158 -4905 55.0 267 23 0 hour=10
+cord-air                   eye 10539 -4912 24.0 14 22 0 hour=10
+reed-air                   eye 8264 -6417 24.0 226 14 0 hour=10
+gold-air                   eye 9895 -5007 30.0 236 2 0 hour=17
+fen-air                    eye 8325 -6334 30.0 207 7 0 hour=17
+wide                       eye 8069 -4163 130.0 128 11 0 hour=16
+# streets
+arrive                     stand 9030.0 -4830.0 0 180 9 6.5 hour=10
+watch-st1                  stand 9094.4 -4922.9 0 288 8 6 hour=10
+watch-st2                  stand 8991.1 -4903.4 0 269 8 6 hour=10
+watch-night                stand 9094.4 -4922.9 0 288 8 6 hour=21
+cord-st1                   stand 10545.2 -4836.2 0 255 8 6 hour=10
+reed-st1                   stand 8158.5 -6492.2 0 151 8 6 hour=10
+# gates and the border
+b-mirage                   stand 7756.7 -3972.7 0 283 8 6 hour=10
+b-mirage-back              stand 7691.0 -3969.8 0 81 8 6 hour=10
+gateNorth                  stand 8964.3 -4771.7 0 121 8 6 hour=10
+gateSea                    stand 9145.7 -4923.0 0 246 8 6 hour=10
+gateHollow                 stand 9032.0 -5055.9 0 0 8 6 hour=10
+country1                   stand 8479.2 -4081.8 0 67 8 6 hour=10
+country2                   stand 9901.1 -5001.1 0 64 8 6 hour=10
+country3                   stand 8019.5 -5249.9 0 152 8 6 hour=10
+country4                   stand 9540.8 -6290.0 0 245 8 6 hour=10
+country5                   stand 9467.9 -4051.0 0 145 8 6 hour=10
+# lone places
+elder-road                 stand 9602.1 -5075.3 0 195 2 6 hour=10
+stump                      stand 7856.4 -4939.4 0 247 2 6 hour=10
+idol                       stand 8059.9 -5565.6 0 88 2 6 hour=10
+idol-dawn                  stand 8059.9 -5565.6 0 88 2 6 hour=6
+watcher                    stand 8162.9 -4613.6 0 118 0 6 hour=10
+redCord                    stand 9112.5 -5234.6 0 112 8 6 hour=10
+stoneRing                  stand 9559.8 -5937.6 0 90 8 6 hour=10
+pavNorth                   stand 9443.2 -4049.8 0 207 8 6 hour=10
+pavGorge                   stand 8588.4 -4717.0 0 120 8 6 hour=10
+pavCape                    stand 10487.9 -5055.0 0 156 8 6 hour=10
+seatElder-spot             stand 9589.5 -5069.1 0 180 8 6 hour=10
+seatCape                   stand 10475.3 -5228.3 0 160 8 6 hour=10
+seatReeds                  stand 7942.4 -6431.7 0 200 8 6 hour=10

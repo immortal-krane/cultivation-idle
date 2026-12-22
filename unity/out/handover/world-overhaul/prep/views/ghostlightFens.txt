@@ -1,0 +1,51 @@
+# ghostlightFens: for the land pass; road and street points from ghostlightFens-road-ways.txt and place points from ghostlightFens-place-ways.txt (2026-12-18)
+# name how east north up yaw pitch far [hour]
+# from the air, the same eyes as the 2026-12-18 pictures, for before and after
+lamp-air                   eye   -2128 -5225 55.0 2 25 0 hour=10
+pale-air                   eye   -1318 -4733 24.0 351 15 0 hour=10
+tallow-air                 eye   -145 -5215 24.0 184 13 0 hour=10
+last-air                   eye   -565 -6074 24.0 230 14 0 hour=10
+causeway-air               eye   -1713 -5599 30.0 176 6 0 hour=10
+wide                       eye   -1370 -4714 130.0 242 11 0 hour=16
+# streets
+lamp-st1                   stand -2084.9 -5128.2 0 98 8 6 hour=10
+lamp-night                 stand -2084.9 -5128.2 0 98 8 6 hour=21
+lamp-front                 stand -2163.6 -5084.4 0 177 8 6 hour=10
+pale-st1                   stand -1348.6 -4665.4 0 117 8 6 hour=10
+pale-st2                   stand -1391.2 -4706.6 0 107 8 6 hour=10
+tallow-st1                 stand -140.0 -5306.6 0 102 8 6 hour=10
+tallow-st2                 stand -125.9 -5254.7 0 165 8 6 hour=10
+last-st1                   stand -608.9 -6094.0 0 226 8 6 hour=10
+last-st2                   stand -664.2 -6137.4 0 258 8 6 hour=10
+# borders: each arch from inside its halt and from the border side
+b-marsh                    stand -2098.6 -4665.1 0 354 8 6 hour=10
+b-marsh-back               stand -2097.0 -4611.9 0 191 8 6 hour=10
+b-south                    stand -1092.8 -4716.0 0 92 8 6 hour=10
+b-south-back               stand -1031.1 -4719.6 0 275 8 6 hour=10
+b-tallow                   stand 440.9 -5457.6 0 106 8 6 hour=10
+b-tallow-back              stand 506.5 -5480.5 0 291 8 6 hour=10
+b-shore                    stand 959.7 -6458.0 0 82 8 6 hour=10
+b-shore-back               stand 1019.3 -6443.2 0 251 8 6 hour=10
+country1                   stand -649.4 -4926.4 0 81 8 6 hour=10
+country2                   stand -249.6 -5749.5 0 199 8 6 hour=10
+country3                   stand -817.6 -6183.8 0 251 8 6 hour=10
+# lone places: from the end of the way that leads to each
+shrine                     stand -3122.3 -5353.6 0 342 6 6 hour=10
+shrine-night               stand -3122.3 -5353.6 0 342 6 6 hour=22
+pool                       stand -3108.0 -5468.9 0 0 6 6 hour=10
+pool-night                 stand -3108.0 -5468.9 0 0 6 6 hour=22
+lanternBridge              stand -3542.0 -5352.0 0 246 6 6 hour=10
+lanternBridge-night        stand -3542.0 -5352.0 0 246 6 6 hour=21
+ringEast                   stand -3040.7 -5506.2 0 239 6 6 hour=10
+tree                       stand -3000.2 -4808.5 0 282 6 6 hour=10
+tree-night                 stand -3000.2 -4808.5 0 282 6 6 hour=21
+bride                      stand -905.0 -6425.0 0 180 6 6 hour=10
+seawardNorth               stand -910.3 -6273.0 0 167 6 6 hour=10
+seawardSouth               stand -905.1 -6331.8 0 0 6 6 hour=10
+lampHall                   stand -2221.9 -5114.7 0 268 6 6 hour=18.8
+southLane                  stand -2198.7 -5157.2 0 72 6 6 hour=10
+seaPavilion                stand 390.0 -6464.5 0 0 6 6 hour=10
+tallowRest                 stand -692.7 -4894.0 0 357 6 6 hour=10
+seat-trees                 stand -3030.2 -4775.9 0 202 6 6 hour=10
+seat-arches                stand -3419.3 -5373.8 0 81 6 6 hour=10
+mudflats                   stand -2863.1 -5640.9 0 129 6 6 hour=10

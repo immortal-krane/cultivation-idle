@@ -1,0 +1,229 @@
+{
+  "land": "southernWilds",
+  "town": {"name": "Redcord Watch", "at": [9030, -4912], "reach": 112, "arrive": [9030, -4830], "facing": 180},
+  "about": "Southern Wilds (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): the oldest wood there is, on a high cape with the sea round three sides of it. Its giants have gold leaves and roots like hills, red cord is strung between them to say how far people may go, and one stockaded watch keeps the cord mended.",
+  "edgeKeep": 96,
+  "afoot": 1,
+  "wayside": "green",
+  "border": {"thick": 0.9, "reach": 150, "trees": 0.5, "stones": 0.2, "boulder": "mossyBoulder", "floor": ["fern", "plant", "bushGreen"], "fade": 160, "mix": [{"kind": "roundLeaf", "share": 2.4, "height": [7, 11]}, {"kind": "banyan", "share": 1.4, "height": [9, 14]}, {"kind": "fanPalm", "share": 2, "height": [2.5, 4]}], "with": {"mirageSands": {"trees": 0.35, "stones": 0.35, "boulder": "rock3", "floor": ["bushWild", "plant", "rock1"], "mix": [{"kind": "datePalm", "share": 3, "height": [6, 10]}, {"kind": "fanPalm", "share": 2, "height": [2.5, 4]}, {"kind": "roundLeaf", "share": 1.2, "height": [6, 9]}, {"kind": "twisted", "share": 0.8, "height": [5, 7]}]}}},
+  "look": {
+    "grass": "577a40",
+    "earth": "735b3c",
+    "rock": "7c8274",
+    "water": "2aa6a0",
+    "sand": "e8d7a8",
+    "blades": 1.0,
+    "haze": "cfdcae",
+    "hazeBy": 0.4,
+    "near": 0.65,
+    "far": 0.75,
+    "patches": [
+      {"at": [9560, -5230], "half": [330, 260], "grass": "99904a", "earth": "7f6538", "rock": "8a8568", "blades": 0.85, "thin": 0.02, "mix": [{"kind": "banyan", "share": 2, "height": [13, 19]}, {"kind": "roundLeafTall", "share": 2, "height": [11, 16]}], "why": "gold leaves lie here all the year"},
+      {"at": [8200, -6550], "half": [1250, 330], "grass": "859758", "earth": "857650", "rock": "80826e", "blades": 1.0, "thin": 0.12, "mix": [{"kind": "fanPalm", "share": 2, "height": [2.5, 4]}, {"kind": "datePalm", "share": 1.5, "height": [7, 11]}, {"kind": "willow", "share": 1.5, "height": [6, 10]}, {"kind": "roundLeaf", "share": 1.5, "height": [6, 9]}], "why": "the reed flats"},
+      {"at": [10500, -4650], "half": [330, 700], "grass": "8a9a5c", "earth": "c0a878", "rock": "8b8978", "blades": 0.8, "thin": 0.02, "mix": [{"kind": "seaPalm", "share": 4, "height": [7, 12]}, {"kind": "fanPalm", "share": 2, "height": [2.5, 4]}], "why": "the coast"},
+      {"at": [8600, -3700], "half": [620, 330], "grass": "979a56", "earth": "b3925f", "rock": "8d8066", "blades": 0.75, "thin": 0.03, "mix": [{"kind": "datePalm", "share": 2, "height": [7, 11]}, {"kind": "roundLeaf", "share": 2, "height": [6, 10]}, {"kind": "seaPalm", "share": 1.5, "height": [7, 11]}], "why": "the sands run out into palms"},
+      {"at": [7840, -3960], "half": [290, 260], "grass": "a09c5c", "earth": "b8975f", "blades": 0.65, "thin": 0.05, "mix": [{"kind": "datePalm", "share": 2.4, "height": [7, 11]}, {"kind": "fanPalm", "share": 2, "height": [2.5, 4]}, {"kind": "roundLeaf", "share": 1.6, "height": [6, 10]}, {"kind": "twisted", "share": 0.8, "height": [5, 8]}], "why": "the desert road comes in: dry grass and palms"},
+      {"at": [9030, -4912], "half": [118, 112], "grass": "78793f", "earth": "7d6242", "blades": 0.4, "thin": 0.2, "why": "Redcord Watch: trodden ground inside the stockade"},
+      {"at": [10560, -4830], "half": [80, 75], "grass": "8f905a", "earth": "b79d70", "blades": 0.4, "thin": 0.1, "why": "Cordhaven: sand between the houses"},
+      {"at": [8200, -6480], "half": [100, 90], "grass": "828a52", "earth": "7c6a47", "blades": 0.5, "thin": 0.12, "why": "Reedmere"},
+      {"at": [9585, -5150], "half": [80, 75], "grass": "9a8f48", "earth": "806740", "blades": 0.7, "thin": 0.4, "why": "a clearing from the road to the Elder, so she is seen"},
+      {"at": [7825, -4952], "half": [65, 55], "grass": "63723c", "earth": "6d5739", "blades": 0.6, "thin": 0.4, "why": "a clearing round the eldest stump"},
+      {"at": [8078, -5562], "half": [45, 38], "grass": "63763f", "earth": "6d5739", "blades": 0.7, "thin": 0.4, "why": "a clearing before the Beast Ancestor's Idol"},
+      {"at": [8203, -4634], "half": [48, 42], "grass": "6a783f", "earth": "6f5a3a", "blades": 0.7, "thin": 0.35, "why": "a clearing before the watcher's tree"},
+      {"at": [9112, -5232], "half": [60, 38], "grass": "5f763d", "earth": "70593a", "blades": 0.75, "thin": 0.35, "why": "the trail opens at the last red cord"}
+    ]
+  },
+  "hills": {"jag": 5, "ridge": 6, "from": 40, "full": 160, "scale": 190},
+  "erosion": {"drops": 200000, "steps": 64, "erode": 0.28, "deposit": 0.28, "capacity": 4.5, "inertia": 0.06, "evaporate": 0.015, "gravity": 4, "maxCut": 4, "maxFill": 2},
+  "grain": {"broad": 1.2, "fine": 0.24, "rock": 2.6},
+  "sites": [
+    {"id": "redcordWatch", "name": "Redcord Watch", "kind": "hunter", "at": [9030, -4912], "radius": 110, "height": 54, "ease": 50, "why": "the last watch before the old wood, behind its stockade above the gorge"},
+    {"id": "cordhaven", "name": "Cordhaven", "kind": "riverside", "at": [10560, -4830], "radius": 50, "height": 6, "ease": 50, "why": "the watch's harbour, on the only beach a boat can lie off"},
+    {"id": "reedmere", "name": "Reedmere", "kind": "farming", "at": [8200, -6480], "radius": 54, "height": 6, "ease": 40, "why": "wet fields on the flat ground south of the wood"}
+  ],
+  "mounds": [
+    {"at": [9560, -5230], "radius": 60, "level": 57, "ease": 50, "why": "the Elder's own ground"},
+    {"at": [7795, -4965], "radius": 34, "level": 46, "ease": 44, "why": "round the eldest stump"},
+    {"at": [8230, -4650], "radius": 30, "level": 48, "ease": 40, "why": "the watcher's hill"},
+    {"at": [9676, -5938], "radius": 70, "level": 4, "ease": 30, "why": "the floor of the Giants' Hollow"}
+  ],
+  "cliffs": {
+    "step": 15,
+    "lean": 0.36,
+    "swell": 17,
+    "from": 9,
+    "shelf": 0.35,
+    "half": 15,
+    "ease": 20,
+    "tables": [
+      {"at": [9600, -5400], "half": [150, 70], "turn": 5, "height": 36, "why": "behind the Elder, the rock its falls come off"},
+      {"at": [9380, -5230], "half": [60, 80], "turn": 0, "height": 26, "why": "west of the Elder"},
+      {"at": [8610, -5010], "half": [110, 90], "turn": 0, "height": 30, "why": "over the gorge, across from the watch"},
+      {"at": [8235, -5270], "half": [90, 90], "turn": 0, "height": 34, "why": "the falls over the reed road"},
+      {"at": [8200, -4830], "half": [90, 70], "turn": 0, "height": 28, "why": ""},
+      {"at": [8250, -4380], "half": [110, 90], "turn": 0, "height": 28, "why": ""},
+      {"at": [8560, -4420], "half": [110, 90], "turn": 0, "height": 30, "why": "over the desert road"},
+      {"at": [8240, -5900], "half": [60, 80], "turn": 0, "height": 26, "why": ""},
+      {"at": [9260, -5360], "half": [70, 80], "turn": 0, "height": 28, "why": "over the trackers' road"},
+      {"at": [8930, -5560], "half": [80, 90], "turn": 0, "height": 28, "why": ""},
+      {"at": [9330, -5700], "half": [90, 60], "turn": 0, "height": 28, "why": "over the Giants' Hollow"},
+      {"at": [9900, -5750], "half": [80, 90], "turn": 0, "height": 34, "why": "over the Giants' Hollow"},
+      {"at": [9450, -4660], "half": [110, 70], "turn": 0, "height": 28, "why": ""},
+      {"at": [9830, -4780], "half": [90, 80], "turn": 0, "height": 30, "why": ""},
+      {"at": [9300, -4250], "half": [130, 80], "turn": -25, "height": 30, "why": "over the north sea"},
+      {"at": [10200, -5150], "half": [110, 90], "turn": 0, "height": 34, "why": "the cape"},
+      {"at": [10040, -5350], "half": [90, 110], "turn": 0, "height": 32, "why": ""},
+      {"at": [10330, -5290], "half": [70, 70], "turn": 0, "height": 30, "why": ""},
+      {"at": [8560, -5700], "half": [100, 120], "turn": 0, "height": 30, "why": ""},
+      {"at": [9080, -6060], "half": [130, 80], "turn": 0, "height": 30, "why": ""}
+    ],
+    "ways": [[[7680, -3965], [7705, -3970], [7730, -3964], [7755, -3972], [7778, -3984], [7803, -3990], [7829, -3993], [7853, -4002], [7879, -4004], [7904, -4011], [7928, -4017], [7952, -4027], [7974, -4042], [7999, -4048], [8022, -4059], [8047, -4065], [8073, -4068], [8097, -4078], [8122, -4079], [8146, -4078], [8172, -4080], [8195, -4086], [8221, -4090], [8247, -4091], [8273, -4092], [8298, -4090], [8324, -4085], [8348, -4075], [8373, -4078], [8399, -4077], [8424, -4084], [8450, -4079], [8475, -4082], [8500, -4074], [8525, -4071], [8551, -4072], [8575, -4072], [8599, -4072], [8624, -4078], [8648, -4088], [8674, -4093], [8700, -4091], [8725, -4087], [8750, -4092], [8775, -4098], [8792, -4116], [8811, -4134], [8833, -4147], [8857, -4157], [8878, -4170], [8874, -4195], [8885, -4217], [8906, -4232], [8927, -4246], [8951, -4256], [8972, -4271], [8987, -4292], [9003, -4312], [9019, -4331], [9010, -4355], [8999, -4378], [9006, -4403], [9013, -4426], [9014, -4452], [9011, -4477], [9000, -4500], [9000, -4524], [8994, -4549], [8988, -4574], [8973, -4595], [8969, -4620], [8960, -4644], [8954, -4669], [8949, -4694], [8958, -4719], [8956, -4744], [8958, -4770], [8980, -4782], [9000, -4798], [9024, -4808], [9029, -4812]], [[9130, -4930], [9150, -4916], [9168, -4898], [9190, -4909], [9204, -4931], [9222, -4950], [9241, -4966], [9264, -4976], [9288, -4988], [9312, -4998], [9335, -5008], [9361, -5014], [9385, -5020], [9404, -5036], [9425, -5051], [9447, -5061], [9472, -5061], [9497, -5054], [9523, -5051], [9548, -5053], [9573, -5062], [9595, -5072], [9618, -5084], [9641, -5095], [9666, -5100], [9688, -5086], [9710, -5074], [9732, -5060], [9756, -5049], [9779, -5038], [9803, -5027], [9828, -5029], [9854, -5030], [9877, -5018], [9898, -5004], [9922, -4995], [9947, -4988], [9972, -4982], [9996, -4972], [10021, -4967], [10046, -4971], [10072, -4966], [10095, -4954], [10118, -4942], [10142, -4932], [10166, -4924], [10192, -4928], [10216, -4923], [10242, -4920], [10267, -4924], [10291, -4915], [10317, -4914], [10332, -4894], [10356, -4892], [10380, -4883], [10404, -4872], [10424, -4860], [10446, -4845], [10454, -4868], [10447, -4893], [10469, -4903], [10486, -4920], [10511, -4924], [10537, -4924], [10530, -4900], [10521, -4876], [10516, -4851], [10520, -4836]], [[9030, -5012], [9032, -5038], [9032, -5062], [9032, -5086], [9029, -5112], [9040, -5135], [9046, -5160], [9048, -5186], [9054, -5211], [9042, -5234], [9037, -5259], [9028, -5283], [9022, -5308], [9012, -5332], [9015, -5357], [9033, -5376], [9055, -5390], [9072, -5408], [9087, -5429], [9102, -5450], [9111, -5474], [9105, -5499], [9110, -5524], [9110, -5550], [9115, -5575], [9124, -5600], [9133, -5622], [9141, -5644], [9152, -5668], [9167, -5687], [9176, -5711], [9184, -5736], [9189, -5761], [9206, -5780], [9227, -5796], [9240, -5818], [9259, -5836], [9275, -5856], [9298, -5868], [9324, -5869], [9346, -5880], [9371, -5884], [9397, -5888], [9420, -5898], [9442, -5912], [9463, -5926], [9481, -5944], [9507, -5947], [9531, -5940], [9557, -5938], [9570, -5936]], [[8480, -4082], [8500, -4065], [8518, -4047], [8536, -4028], [8553, -4009], [8573, -3992], [8591, -3976], [8611, -3959], [8632, -3945], [8653, -3929], [8675, -3919], [8697, -3906], [8719, -3891], [8742, -3881], [8768, -3879], [8793, -3870], [8818, -3866], [8844, -3864], [8870, -3867], [8895, -3871], [8920, -3879], [8944, -3876], [8969, -3875], [8995, -3872], [9018, -3883], [9043, -3882], [9068, -3879], [9090, -3890], [9115, -3892], [9139, -3902], [9164, -3909], [9189, -3905], [9214, -3911], [9239, -3918], [9260, -3934], [9281, -3946], [9305, -3955], [9330, -3951], [9354, -3962], [9376, -3976], [9397, -3990], [9416, -4008], [9434, -4026], [9455, -4042], [9474, -4059], [9492, -4077], [9509, -4097], [9533, -4107], [9558, -4106], [9583, -4114], [9604, -4128], [9624, -4142], [9642, -4160], [9656, -4182], [9671, -4203], [9691, -4219], [9712, -4234], [9718, -4258], [9732, -4277], [9751, -4295], [9772, -4309], [9797, -4316], [9822, -4316], [9837, -4337], [9857, -4354], [9879, -4367], [9898, -4385], [9918, -4397], [9937, -4416], [9961, -4425], [9985, -4433], [10007, -4443], [10032, -4451], [10055, -4461], [10079, -4471], [10099, -4484], [10122, -4495], [10148, -4500], [10171, -4507], [10194, -4518], [10218, -4528], [10237, -4546], [10255, -4564], [10273, -4582], [10289, -4602], [10314, -4611], [10334, -4627], [10352, -4643], [10373, -4658], [10392, -4676], [10410, -4694], [10429, -4711], [10449, -4728], [10472, -4739], [10498, -4744], [10523, -4742], [10528, -4766], [10528, -4790], [10528, -4800]], [[9570, -5936], [9585, -5957], [9602, -5977], [9621, -5994], [9631, -6018], [9637, -6043], [9634, -6069], [9637, -6095], [9636, -6120], [9626, -6144], [9618, -6169], [9608, -6191], [9592, -6211], [9579, -6234], [9566, -6255], [9555, -6279], [9534, -6293], [9512, -6303], [9489, -6316], [9469, -6332], [9448, -6347], [9424, -6351], [9399, -6355], [9380, -6372], [9362, -6391], [9338, -6402], [9316, -6415], [9291, -6420], [9265, -6425], [9240, -6430], [9216, -6435], [9191, -6437], [9166, -6444], [9142, -6455], [9122, -6471], [9096, -6471], [9071, -6474], [9045, -6472], [9020, -6478], [8996, -6483], [8971, -6490], [8945, -6491], [8919, -6490], [8893, -6488], [8868, -6486], [8842, -6486], [8818, -6476], [8794, -6466], [8768, -6463], [8743, -6468], [8718, -6469], [8696, -6461], [8671, -6455], [8648, -6447], [8623, -6440], [8597, -6443], [8574, -6449], [8548, -6452], [8522, -6451], [8497, -6450], [8471, -6450], [8446, -6447], [8421, -6445], [8400, -6459], [8374, -6454], [8350, -6450], [8326, -6442], [8300, -6439], [8274, -6438], [8250, -6438], [8226, -6438], [8201, -6432], [8176, -6426], [8170, -6420]], [[8120, -4080], [8117, -4106], [8106, -4130], [8092, -4151], [8069, -4163], [8052, -4183], [8050, -4207], [8048, -4233], [8053, -4258], [8038, -4279], [8027, -4302], [8021, -4328], [8025, -4353], [8031, -4376], [8037, -4400], [8040, -4425], [8035, -4450], [8025, -4473], [8013, -4496], [7999, -4518], [8000, -4542], [7988, -4564], [7984, -4588], [7995, -4612], [7998, -4637], [7996, -4663], [7994, -4689], [7997, -4714], [8003, -4739], [7999, -4765], [7984, -4785], [7971, -4806], [7967, -4832], [7979, -4853], [8000, -4868], [7996, -4893], [7982, -4914], [7984, -4940], [7991, -4963], [8000, -4985], [8005, -5010], [8008, -5036], [8015, -5061], [8020, -5085], [8016, -5111], [8021, -5134], [8032, -5158], [8029, -5183], [8024, -5206], [8021, -5232], [8023, -5257], [8036, -5280], [8041, -5305], [8032, -5329], [8037, -5354], [8045, -5379], [8040, -5404], [8035, -5430], [8031, -5454], [8040, -5479], [8050, -5501], [8055, -5526], [8056, -5550], [8050, -5575], [8037, -5598], [8029, -5620], [8019, -5644], [8018, -5670], [8014, -5696], [8014, -5720], [8010, -5746], [8011, -5770], [8018, -5795], [8020, -5820], [8018, -5846], [8026, -5868], [8027, -5894], [8031, -5918], [8035, -5943], [8033, -5969], [8030, -5995], [8035, -6020], [8043, -6045], [8049, -6068], [8054, -6093], [8059, -6119], [8060, -6144], [8060, -6168], [8065, -6194], [8078, -6216], [8089, -6238], [8095, -6263], [8104, -6287], [8114, -6311], [8126, -6334], [8137, -6358], [8149, -6381], [8159, -6404], [8169, -6419]], [[8010, -4500], [8021, -4521], [8045, -4531], [8061, -4551], [8084, -4564], [8105, -4574], [8126, -4589], [8148, -4603], [8168, -4617], [8180, -4620]], [[7990, -4860], [7974, -4881], [7950, -4889], [7929, -4902], [7903, -4906], [7883, -4921], [7862, -4937], [7838, -4944]], [[9030, -4912], [9053, -4920], [9079, -4920], [9094, -4923]], [[9030, -4912], [9033, -4886], [9035, -4861], [9041, -4847]], [[9030, -4912], [9005, -4907], [8979, -4904], [8965, -4901]], [[9030, -4912], [9021, -4934], [9018, -4960], [9019, -4977]], [[10560, -4830], [10536, -4839], [10510, -4844], [10510, -4845]], [[8143, -6434], [8150, -6458], [8155, -6483], [8167, -6506], [8187, -6522], [8206, -6540], [8224, -6549]], [[9106, -4868], [9130, -4859], [9153, -4845], [9174, -4830], [9186, -4822]], [[10536, -4862], [10530, -4886], [10527, -4911], [10509, -4930], [10491, -4945], [10472, -4963], [10454, -4982], [10438, -5002], [10424, -5024], [10402, -5036]], [[8226, -6446], [8246, -6429], [8265, -6411], [8282, -6394], [8299, -6374], [8315, -6357], [8333, -6338], [8345, -6315], [8350, -6290], [8358, -6274]], [[8292, -6438], [8297, -6413], [8303, -6388], [8310, -6363], [8319, -6339], [8320, -6334]], [[9010, -5336], [8999, -5340]], [[8055, -5524], [8079, -5516], [8104, -5516], [8128, -5516], [8153, -5517], [8169, -5522]], [[9407, -4000], [9420, -3989]], [[8965, -6490], [8974, -6502]], [[8951, -4682], [8927, -4685], [8903, -4678], [8879, -4668], [8854, -4672], [8829, -4672], [8804, -4671], [8779, -4664], [8757, -4674], [8755, -4674]], [[10409, -5034], [10408, -5059], [10419, -5082], [10420, -5108], [10424, -5133], [10432, -5156], [10452, -5171], [10475, -5180], [10481, -5186]]]
+  },
+  "water": {"bank": 10, "lip": 2.5, "minDepth": 1.2, "maxDepth": 3.5, "fromBank": 0.8},
+  "rivers": {"keepOut": 0.5},
+  "marsh": {"areas": [{"at": [8060, -6620], "half": [560, 210], "wet": 0.5, "broad": 80, "high": 1.8}]},
+  "courses": [
+    {"id": "elderFalls", "points": [[9700, -4760, 6, 66], [9560, -4780, 6, 61], [9420, -4760, 6, 56], [9280, -4720, 6, 50], [9120, -4660, 6, 42], [8990, -4640, 6, 33]], "why": "the stream that comes down past the Elder"},
+    {"id": "gorgeFalls", "points": [[8560, -5005, 4, 130], [8640, -5010, 5, 120], [8720, -5012, 5, 90], [8780, -5010, 6, 60], [8835, -5005, 7, 30]], "why": "into the gorge, across from the watch"},
+    {"id": "elderVeil", "points": [[9570, -5410, 4, 130], [9590, -5355, 5, 125], [9640, -5322, 6, 110], [9720, -5335, 6, 90], [9790, -5400, 6, 80], [9795, -5500, 6, 70], [9775, -5620, 6, 60], [9775, -5740, 6, 50], [9785, -5840, 7, 20], [9800, -5950, 8, 2.4], [9815, -6060, 9, 1.2], [9850, -6170, 10, 0.1]], "why": "off the rock behind the Elder, round it and down into the Giants' Hollow to the sea"},
+    {"id": "reedFalls", "points": [[8270, -5250, 4, 130], [8200, -5270, 5, 120], [8165, -5340, 5, 100], [8175, -5460, 5, 80], [8180, -5580, 6, 60], [8170, -5720, 6, 40], [8180, -5860, 6, 20], [8200, -6000, 7, 12], [8270, -6140, 7, 9], [8370, -6260, 8, 6], [8478, -6350, 8, 1]], "why": "beside the reed road, shelf after shelf"}
+  ],
+  "roads": {
+    "flow": 30,
+    "kinds": {"imperial": {"width": 8, "grade": 0.083}, "avenue": {"width": 10, "grade": 0.083}, "street": {"width": 6, "grade": 0.125}, "country": {"width": 5, "grade": 0.125}, "mountain": {"width": 5, "grade": 0.167}, "lane": {"width": 2.5, "grade": 0.22}},
+    "list": [
+      {"id": "mirage", "name": "the desert road", "kind": "country", "points": [[7680, -3965], [7760, -3972], [7850, -4002], [7980, -4046], [8120, -4080], [8300, -4090], [8480, -4082], [8640, -4086], [8774, -4100], [8880, -4180], [8985, -4290], [9012, -4420], [8990, -4570], [8962, -4640], [8957, -4710], [8966, -4766], [8996, -4798], [9030, -4812]]},
+      {"id": "harbour", "name": "the harbour road", "kind": "country", "points": [[9130, -4930], [9230, -4965], [9340, -5010], [9470, -5060], [9610, -5080], [9750, -5050], [9900, -5000], [10060, -4970], [10200, -4930], [10330, -4890], [10440, -4850], [10520, -4836]]},
+      {"id": "hollow", "name": "the trackers' road", "kind": "mountain", "points": [[9030, -5012], [9030, -5120], [9035, -5250], [9070, -5400], [9110, -5540], [9160, -5680], [9230, -5800], [9340, -5880], [9460, -5920], [9570, -5936]]},
+      {"id": "northShore", "name": "the north shore path", "kind": "lane", "points": [[8480, -4082], [8580, -3985], [8700, -3905], [8850, -3862], [9000, -3872], [9150, -3908], [9290, -3950], [9390, -3985], [9470, -4050], [9560, -4104], [9655, -4180], [9720, -4240], [9785, -4312], [9865, -4355], [9960, -4420], [10050, -4460], [10150, -4500], [10250, -4560], [10330, -4620], [10410, -4690], [10485, -4745], [10528, -4800]]},
+      {"id": "capePath", "name": "the path round the cape", "kind": "lane", "points": [[9570, -5936], [9636, -6030], [9640, -6110], [9600, -6200], [9540, -6290], [9440, -6352], [9330, -6402], [9230, -6440], [9100, -6470], [8980, -6490], [8850, -6488], [8700, -6460], [8560, -6450], [8430, -6442], [8330, -6440], [8240, -6440], [8170, -6420]]},
+      {"id": "reeds", "name": "the reed road", "kind": "mountain", "points": [[8120, -4080], [8060, -4180], [8020, -4330], [8010, -4500], [7995, -4680], [7990, -4860], [8010, -5050], [8020, -5250], [8030, -5450], [8020, -5640], [8020, -5800], [8030, -5980], [8060, -6150], [8110, -6300], [8170, -6420]]},
+      {"id": "watcher", "name": "the watcher's path", "kind": "lane", "points": [[8010, -4500], [8050, -4530], [8110, -4575], [8180, -4620]]},
+      {"id": "stump", "name": "the path to the stump", "kind": "lane", "points": [[7990, -4860], [7940, -4895], [7880, -4925], [7838, -4944]]}
+    ]
+  },
+  "layout": {
+    "lookout": 0.2,
+    "kitDistrict": {"from": [8935, -5005], "to": [9125, -4820], "buildings": "everywhere", "why": "the watch"},
+    "towns": [
+      {"site": "redcordWatch", "count": 44, "streets": 4, "form": "cluster", "style": "homesWilds", "mud": 0.35, "things": ["hideRack", "chopBlock", "firewood", "outdoorWeaponRack", "waterVat", "goodsJars"], "trees": ["trees/roundLeaf", "trees/fanPalm"]},
+      {"site": "cordhaven", "count": 12, "streets": 2, "form": "bank", "style": "homesWilds", "mud": 0.25, "things": ["netRack", "fishRack", "goodsJars", "goodsBaskets", "waterVat", "firewood"], "trees": ["trees/seaPalm", "trees/fanPalm"]},
+      {"site": "reedmere", "count": 18, "streets": 2, "form": "line", "style": "homesWilds", "mud": 0.4, "things": ["hayStack", "goodsBaskets", "handCart", "waterVat", "fishRack", "firewood"], "trees": ["trees/roundLeaf", "trees/fanPalm"]}
+    ],
+    "countryside": 5, "farmsteads": "homesWilds"
+  },
+  "waterside": [
+    {"models": ["stiltHouseA", "stiltHouseB"], "near": [8180, -6600], "to": 220, "count": 5, "apart": 16, "over": 5}
+  ],
+  "colours": {"9c3027": "5b5148", "80271f": "463e37"},
+  "bridges": "timber",
+  "gates": [
+    {"road": "mirage", "at": [9030.0, -4818.0], "model": "stockadeGate", "why": "the north gate"},
+    {"road": "harbour", "at": [9122.6, -4928.3], "model": "stockadeGate", "why": "the sea gate"},
+    {"road": "hollow", "at": [9030.0, -5006.0], "model": "stockadeGate", "why": "the gate that is shut at dusk"},
+    {"road": "mirage", "at": [7722, -3965], "model": "stockadeGate", "why": "the border with the Mirage Sands: the hunters' outer gate"}
+  ],
+  "woods": {
+    "thin": -0.14,
+    "bamboo": 1, "blossom": 0, "swap": [["greenPine", "roundLeafTall"], ["greenPineTall", "roundLeafTall"], ["greenPineDark", "roundLeaf"], ["tallPine", "roundLeafTall"], ["huangshanPine", "roundLeaf"], ["bamboo", "fanPalm"], ["blossom", "fanPalm"], ["plumBlossom", "fanPalm"]],
+    "mix": [
+      {"kind": "jungleGiant", "share": 2.6, "height": [24, 36]},
+      {"kind": "banyan", "share": 2.4, "height": [12, 19]},
+      {"kind": "roundLeafTall", "share": 3, "height": [11, 16]},
+      {"kind": "roundLeaf", "share": 2, "height": [7, 11]},
+      {"kind": "fanPalm", "share": 1.4, "height": [2.5, 4]},
+      {"kind": "twisted", "share": 1, "height": [6, 9]}
+    ],
+    "shore": [
+      {"kind": "seaPalm", "share": 3, "height": [7, 12]},
+      {"kind": "fanPalm", "share": 2, "height": [2.5, 4]},
+      {"kind": "roundLeaf", "share": 1.5, "height": [6, 9]}
+    ]
+  },
+  "caravans": ["mirage", "harbour"],
+  "climb": 340,
+  "mines": [[8540, -5180]],
+  "mineName": "the old amber pits",
+  "places": [
+    {"id": "elderOfTrees", "name": "the Elder of All Trees", "model": "elderOfTrees", "size": [80, 44, 54], "near": [9560, -5236], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 10, "keeps": "elderOfTrees", "clear": 4, "path": 260, "about": [{"what": "stoneLantern", "at": [-7, 26]}, {"what": "stoneLantern", "at": [7, 26]}, {"what": "goodsJars", "at": [10, 25]}, {"what": "goodsBaskets", "at": [-10, 25.4]}, {"what": "stoneBench", "at": [15, 27], "turn": 180}]},
+    {"id": "stoneRing", "name": "the ring in the Giants' Hollow", "model": "stoneRing", "size": [24, 24, 6], "near": [9676, -5938], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 270, "clear": 5, "path": 160},
+    {"id": "eldestStump", "name": "the stump of the eldest tree", "model": "eldestStump", "size": [36, 36, 18], "near": [7795, -4965], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 60, "keeps": "terror_southernWilds", "clear": 6, "about": [{"what": "nature/mossyBoulder", "at": [-21, 8], "size": 1.6}, {"what": "nature/mossyBoulder", "at": [20, 11], "size": 1.3}, {"what": "stoneLantern", "at": [-6, 21]}, {"what": "goodsJars", "at": [6, 21]}]},
+    {"id": "watchersTree", "name": "the Watcher's Platform", "model": "watchersTree", "size": [28, 34, 28], "near": [8230, -4650], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 120, "keeps": "hpWatchersPlatform", "clear": 4, "path": 160},
+    {"id": "lastRedCord", "name": "the Last Red Cord", "model": "lastRedCord", "size": [30, 4, 7], "near": [9120, -5330], "to": 130, "rise": 3, "on": "level", "facing": 0, "keeps": "lastRedCord", "clear": 4, "path": 260, "grade": 0.24},
+    {"id": "beastIdol", "name": "the Beast Ancestor's Idol", "model": "beastIdol", "size": [12, 11, 18], "near": [8080, -5560], "to": 45, "rise": 4, "on": "level", "facing": 280, "keeps": "beastAncestorIdol", "clear": 8, "path": 400, "grade": 0.24, "about": [{"what": "goodsBaskets", "at": [-3, 7.6]}, {"what": "goodsJars", "at": [3.4, 7.8]}, {"what": "stoneLantern", "at": [-6.6, 6.8]}, {"what": "stoneLantern", "at": [6.6, 6.8]}, {"what": "nature/mossyBoulder", "at": [-9, -3], "size": 1.2}]},
+    {"id": "cordA", "name": "a red cord", "model": "lastRedCord", "size": [30, 4, 7], "near": [9330, -4900], "to": 130, "rise": 3, "on": "level", "facing": 200, "clear": 3},
+    {"id": "cordB", "name": "a red cord", "model": "lastRedCord", "size": [30, 4, 7], "near": [9820, -5120], "to": 130, "rise": 3, "on": "level", "facing": 240, "clear": 3},
+    {"id": "cordC", "name": "a red cord", "model": "lastRedCord", "size": [30, 4, 7], "near": [8840, -3900], "to": 130, "rise": 3, "on": "level", "facing": 180, "clear": 3},
+    {"id": "cordD", "name": "a red cord", "model": "lastRedCord", "size": [30, 4, 7], "near": [9180, -6420], "to": 130, "rise": 3, "on": "level", "facing": 10, "clear": 3},
+    {"id": "northPavilion", "name": "the pavilion over the north sea", "model": "sectPavilion", "size": [6, 6, 5], "near": [9500, -4080], "to": 150, "rise": 5, "on": "level", "facing": 30, "clear": 3, "path": 260, "grade": 0.24, "about": [{"what": "stoneLantern", "at": [4.4, 4.8]}, {"what": "trees/fanPalm", "at": [-6.6, -4], "height": 3.5}, {"what": "nature/rock3", "at": [6, -5], "size": 1}]},
+    {"id": "bayPavilion", "name": "the pavilion on the north bay", "model": "soulPavilion", "size": [6, 7, 5], "near": [10090, -4480], "to": 150, "rise": 5, "on": "level", "facing": 30, "clear": 3, "path": 260, "about": [{"what": "stoneLantern", "at": [4.4, 5.4]}, {"what": "hideRack", "at": [-6.6, 2]}, {"what": "trees/fanPalm", "at": [6.8, -4.6], "height": 3.5}]},
+    {"id": "southPavilion", "name": "the pavilion under the cape", "model": "soulPavilion", "size": [6, 7, 5], "near": [8960, -6460], "to": 150, "rise": 4, "on": "level", "facing": 180, "clear": 3, "path": 260, "about": [{"what": "stoneLantern", "at": [4.4, 5.4]}, {"what": "fishRack", "at": [-6.8, 2]}, {"what": "trees/fanPalm", "at": [6.8, -4.6], "height": 3.5}]},
+    {"id": "gorgePavilion", "name": "the pavilion over the gorge", "model": "soulPavilion", "size": [6, 7, 5], "near": [8760, -4760], "to": 160, "rise": 4, "on": "hill", "clear": 3, "path": 600, "grade": 0.24, "about": [{"what": "stoneLantern", "at": [4.4, 5.4]}, {"what": "nature/mossyBoulder", "at": [-6.4, -4.6], "size": 1.2}]},
+    {"id": "capePavilion", "name": "the pavilion on the cape", "model": "sectPavilion", "size": [6, 6, 5], "near": [10480, -5180], "to": 170, "rise": 4, "on": "hill", "clear": 3, "path": 600, "grade": 0.24, "about": [{"what": "stoneLantern", "at": [4.4, 4.8]}, {"what": "nature/rock3", "at": [-6, -4.6], "size": 1.1}]},
+    {"id": "stockade1", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9048.0, -4821.4], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 11.25, "clear": 0},
+    {"id": "stockade2", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9059.7, -4824.5], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 18.75, "clear": 0},
+    {"id": "stockade3", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9070.9, -4829.1], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 26.25, "clear": 0},
+    {"id": "stockade4", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9081.3, -4835.2], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 33.75, "clear": 0},
+    {"id": "stockade5", "name": "Redcord Watch's stockade", "model": "stockadeTower", "size": [6, 6, 11], "near": [9092.6, -4840.6], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 41.25, "clear": 0},
+    {"id": "stockade6", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9099.5, -4851.1], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 48.75, "clear": 0},
+    {"id": "stockade7", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9112.9, -4871.1], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 63.75, "clear": 0},
+    {"id": "stockade8", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9117.5, -4882.3], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 71.25, "clear": 0},
+    {"id": "stockade9", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9120.6, -4894.0], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 78.75, "clear": 0},
+    {"id": "stockade10", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9106.8, -4860.7], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 56.25, "clear": 0},
+    {"id": "stockade11", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9112.9, -4952.9], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 116.25, "clear": 0},
+    {"id": "stockade12", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9106.8, -4963.3], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 123.75, "clear": 0},
+    {"id": "stockade13", "name": "Redcord Watch's stockade", "model": "stockadeTower", "size": [6, 6, 11], "near": [9101.4, -4974.6], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 131.25, "clear": 0},
+    {"id": "stockade14", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9090.9, -4981.5], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 138.75, "clear": 0},
+    {"id": "stockade15", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9081.3, -4988.8], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 146.25, "clear": 0},
+    {"id": "stockade16", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9070.9, -4994.9], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 153.75, "clear": 0},
+    {"id": "stockade17", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9059.7, -4999.5], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 161.25, "clear": 0},
+    {"id": "stockade18", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9048.0, -5002.6], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 168.75, "clear": 0},
+    {"id": "stockade19", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9012.0, -5002.6], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 191.25, "clear": 0},
+    {"id": "stockade20", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9000.3, -4999.5], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 198.75, "clear": 0},
+    {"id": "stockade21", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8989.1, -4994.9], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 206.25, "clear": 0},
+    {"id": "stockade22", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8978.7, -4988.8], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 213.75, "clear": 0},
+    {"id": "stockade23", "name": "Redcord Watch's stockade", "model": "stockadeTower", "size": [6, 6, 11], "near": [8967.4, -4983.4], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 221.25, "clear": 0},
+    {"id": "stockade24", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8960.5, -4972.9], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 228.75, "clear": 0},
+    {"id": "stockade25", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8953.2, -4963.3], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 236.25, "clear": 0},
+    {"id": "stockade26", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8947.1, -4952.9], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 243.75, "clear": 0},
+    {"id": "stockade27", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8942.5, -4941.7], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 251.25, "clear": 0},
+    {"id": "stockade28", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8939.4, -4930.0], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 258.75, "clear": 0},
+    {"id": "stockade29", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8937.8, -4918.0], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 266.25, "clear": 0},
+    {"id": "stockade30", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8937.8, -4906.0], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 273.75, "clear": 0},
+    {"id": "stockade31", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8939.4, -4894.0], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 281.25, "clear": 0},
+    {"id": "stockade32", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8942.5, -4882.3], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 288.75, "clear": 0},
+    {"id": "stockade33", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8947.1, -4871.1], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 296.25, "clear": 0},
+    {"id": "stockade34", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8953.2, -4860.7], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 303.75, "clear": 0},
+    {"id": "stockade35", "name": "Redcord Watch's stockade", "model": "stockadeTower", "size": [6, 6, 11], "near": [8958.6, -4849.4], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 311.25, "clear": 0},
+    {"id": "stockade36", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8969.1, -4842.5], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 318.75, "clear": 0},
+    {"id": "stockade37", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8978.7, -4835.2], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 326.25, "clear": 0},
+    {"id": "stockade38", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [8989.1, -4829.1], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 333.75, "clear": 0},
+    {"id": "stockade39", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9000.3, -4824.5], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 341.25, "clear": 0},
+    {"id": "stockade40", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9012.0, -4821.4], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 348.75, "clear": 0},
+    {"id": "haltMirage", "name": "the hunters' halt where the sand ends", "model": "waysideShrine", "size": [5, 5, 4], "near": [7768, -3994], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-9.5, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waystone", "at": [-4.6, 6.4]}, {"what": "hideRack", "at": [7.6, -1.6], "turn": 80}, {"what": "outdoorWeaponRack", "at": [-6.4, -3]}, {"what": "waterVat", "at": [5.4, -4.6]}, {"what": "campFire", "at": [-5.4, 3.6]}, {"what": "trees/fanPalm", "at": [-9.6, -6], "height": 3.6}, {"what": "trees/datePalm", "at": [9.8, -6], "height": 8}]}
+  ],
+  "hunts": {"huntersTrails": [9130, -5480], "giantsHollow": [9620, -5890]},
+  "banks": [
+    {"name": "the beach at Cordhaven", "at": [10650, -4800]},
+    {"name": "the reed water", "at": [8260, -6620]},
+    {"name": "the gorge under the watch", "at": [8890, -4700]}
+  ],
+  "plots": [
+    {"name": "the plot outside the sea gate", "at": [9180, -4880]},
+    {"name": "the plot at Reedmere", "at": [8130, -6420]},
+    {"name": "the plot above the beach", "at": [10440, -4900]}
+  ],
+  "seats": [
+    {"id": "seatElder", "name": "the seat before the Elder", "at": [9580, -5150], "within": 70, "on": "field"},
+    {"id": "seatCape", "name": "the seat with the sea on three sides", "at": [10500, -5300], "within": 340, "on": "hill"},
+    {"id": "seatGorge", "name": "the seat over the gorge", "at": [8790, -5020], "within": 200, "on": "hill"},
+    {"id": "seatReeds", "name": "the seat in the reeds", "at": [8060, -6440], "within": 240, "on": "shore"},
+    {"id": "seatHollow", "name": "the seat above the Giants' Hollow", "at": [9470, -5830], "within": 240, "on": "hill"},
+    {"id": "seatPalms", "name": "the seat under the beach palms", "at": [10600, -4640], "within": 300, "on": "wood"}
+  ],
+  "spires": [
+    {"at": [8380, -5450], "groups": 4, "tall": 0.6, "from": 30, "to": 260},
+    {"at": [9960, -5600], "groups": 3, "tall": 0.6, "from": 30, "to": 220},
+    {"at": [10250, -4760], "groups": 3, "tall": 0.5, "from": 30, "to": 220}
+  ]
+}

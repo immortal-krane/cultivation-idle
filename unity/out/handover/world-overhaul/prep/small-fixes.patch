@@ -1,0 +1,121 @@
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
+@@ -523,7 +523,8 @@
+                 if (q.net != Vector2.zero) AddPerson("fisherman", Crowd.Act.Keep, rnd, YawOfDir(-back), Rand(rnd, 6f, 7f), Rand(rnd, 17f, 19f), false, OnGround(q.net + back * 1.1f));
+                 if (q.fish != Vector2.zero) AddPerson("fisherman", Crowd.Act.Keep, rnd, YawOfDir(-back), Rand(rnd, 7f, 9f), Rand(rnd, 15f, 18f), false, OnGround(q.fish + back * 1.1f));
+                 if (q.baskets != Vector2.zero) AddPerson("porter", Crowd.Act.Lift, rnd, YawOfDir(-side), Rand(rnd, 7f, 9f), Rand(rnd, 14f, 17f), false, OnGround(q.baskets + side * 1.2f));
+-                var tip = q.shore + q.into * (q.reach - 1.5f); // near the end of its planks, however long AddPerson("fisherman", Crowd.Act.Wait, rnd, YawOfDir(q.into), Rand(rnd, 5f, 6.5f), Rand(rnd, 18f, 20f), false, new Vector3(tip.x, q.y + 0.18f, tip.y));
++                var tip = q.shore + q.into * (q.reach - 1.5f); // near the end of its planks, however long
++                AddPerson("fisherman", Crowd.Act.Wait, rnd, YawOfDir(q.into), Rand(rnd, 5f, 6.5f), Rand(rnd, 18f, 20f), false, new Vector3(tip.x, q.y + 0.18f, tip.y));
+                 leaving[folk.Count - 1] = new[] { new Vector3(q.shore.x + q.into.x * 1.5f, q.y + 0.18f, q.shore.y + q.into.y * 1.5f), OnGround(q.shore + back * 2.5f) }; // back along the planks to the bank: there is no open ground out over the water to set off from
+                 var w = q.shore - side * 5.5f + back * 3f; float t = 0; while (t < 10f && float.IsNaN(waterAt[Cell(w.x + q.into.x * t, w.y + q.into.y * t)])) t += 0.3f;
+                 if (t < 10f) { var p = w + q.into * (t - 0.7f); AddPerson("washerwoman", Crowd.Act.Crouch, rnd, YawOfDir(q.into), Rand(rnd, 6f, 8f), Rand(rnd, 11f, 15f), false, OnGround(p)); }
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsGarden.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsGarden.cs
+@@ -151,10 +151,19 @@
+             SiteDress(); ClearWays(); // what is gathered, sat on and found at the kept places (FoothillsSites.cs)
+             GrassMask();
+             PlanWilds(); // the woods and banks between the settlements (FoothillsWilds.cs)
++            FellRoads(); // LandWays' rule for a tree in a way, for the plan's own paths; after the woods, so they grow as they did
+             report.Add("    gardens: " + homes + " courtyard homes, " + nobles + " noble estates (" + ponds + " ponds), " + halls + " cultivators' and government halls, " + rows +
+                        " terraces and workshops; " + streetTrees + " street trees, " + verge + " clumps along the walls; " + plants.Count + " plants in all");
+         }
+ 
++        /// <summary>FellWays clears the ways to doors and places. A plan's own road that is called a path or a way is trodden too (the path to Jade Mirror Lake had the hermit's bamboo in it).</summary>
++        static void FellRoads()
++        {
++            var ways = new List<Vector2[]>(); foreach (var r in roads) if (r.name != null && !Footpath(r) && Trodden(r.name)) ways.Add(r.pts.ToArray());
++            int felled = plants.RemoveAll(t => t.model.StartsWith("trees/") && ways.Exists(w => OnLine(w, new Vector2(t.at.x, t.at.z), TrunkRoom)));
++            if (felled > 0) report.Add("    trees felled for the plan's own paths: " + felled);
++        }
++
+         /// <summary>Which way a yard faces, and its free points with the room round each.</summary>
+         static void Frame(Yard y, string kind, Foot gate)
+         {
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsWilds.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsWilds.cs
+@@ -177,8 +177,8 @@
+                     float s = SlopeAt(p), y = Hat(p.x, p.y); if (s > 0.92f || ByWild(p, 0.8f) || Kept(p)) continue;
+                     if (y < 95f && Perlin(p, 62f, 203f) > Grove) continue; // a bamboo grove
+                     int kind = shoreMix.Count > 0 && water[k] < 34f && rnd.NextDouble() < 0.8 ? FromMix(shoreMix, p, rnd, out hgt) : TreeFor(p, y, rnd, out hgt);
+-                    if (y < 80f && Perlin(p, 48f, 411f) > (water[k] < 60f ? 0.6f : 0.73f) && rnd.NextDouble() < 0.7) { kind = WK(noBlossom ? "willow" : "blossom"); hgt = Rand(rnd, 5f, 7.5f); }
+-                    if (w < 0.15f && y < 70f && rnd.NextDouble() < 0.12) { kind = WK("banyan"); hgt = Rand(rnd, 8f, 11f); }
++                    if (y < 80f && Perlin(p, 48f, 411f) > (water[k] < 60f ? 0.6f : 0.73f) && rnd.NextDouble() < 0.7) StandOf(grove, rnd, ref kind, ref hgt); // LandLook.cs
++                    if (w < 0.15f && y < 70f && rnd.NextDouble() < 0.12) StandOf(lone, rnd, ref kind, ref hgt);
+                     AddTree(kind, p, y - 0.1f - 0.25f * s, hgt * (w > 0.15f && w < 0.5f ? 0.8f : 1f), rnd); trees++;
+                 }
+             rnd = inner;
+@@ -194,7 +194,7 @@
+                     AddTree(bamboo, p, y - 0.1f, Rand(rnd, 6f, 10f), rnd); groves++;
+                 }
+             // The wood's floor, the meadows, the banks and the scree.
+-            const float F3 = 3.1f; int bush = WK("bushGreen"), bushF = WK("bushWild"), fern = WK("fern"), plant = WK("plant"), fl = WK("flowers"), flT = WK("flowersTall"), r1 = WK("rock1"), r2 = WK("rock2"), r3 = WK("rock3"), moss = WK("mossyBoulder");
++            const float F3 = 3.1f; int bush = WK("bushGreen"), bushF = WK("bushWild"), fern = WK("fern"), plant = WK("plant"), fl = WK("flowers"), flT = WK("flowersTall"), r1 = WK("rock1"), r2 = WK("rock2"), r3 = WK("rock3"), moss = WK("mossyBoulder"); int left = 0;
+             for (float z = Z0 + 10; z < z1; z += F3)
+                 for (float x = X0 + 10; x < x1; x += F3)
+                 {
+@@ -212,12 +212,14 @@
+                     if (s > 0.85f) continue;
+                     if (r < 0.1f + 0.24f * w + 0.2f * edge && clump > 0.42f && (w > 0.05f || q < 0.12))
+                     {
++                        if (q < 0.6 && Bare(p, y)) { Rand(rnd, 0, 1); Rand(rnd, 0, 1); left++; continue; } // the same two throws, so what grows elsewhere stays put
+                         if (q < 0.42) AddWild(fern, p, y - 0.03f, Rand(rnd, 0.5f, 0.95f), rnd); else if (q < 0.6) AddWild(plant, p, y - 0.03f, Rand(rnd, 0.4f, 0.7f), rnd);
+                         else if (q < 0.9) AddWild(bush, p, y - 0.22f, Rand(rnd, 0.8f, 1.6f), rnd); else AddWild(bushF, p, y - 0.18f, Rand(rnd, 0.8f, 1.3f), rnd);
+                         floor++; continue;
+                     }
+-                    if (w < 0.3f && s < 0.5f && Perlin(p, 34f, 149f) > 0.62f && r < 0.4) { AddWild(q < 0.6 ? fl : flT, p, y - 0.03f, Rand(rnd, 0.35f, 0.7f), rnd); flowers++; }
++                    if (w < 0.3f && s < 0.5f && Perlin(p, 34f, 149f) > 0.62f && r < 0.4) { if (Bare(p, y)) { Rand(rnd, 0, 1); Rand(rnd, 0, 1); left++; continue; } AddWild(q < 0.6 ? fl : flT, p, y - 0.03f, Rand(rnd, 0.35f, 0.7f), rnd); flowers++; }
+                 }
++            if (left > 0) report.Add("    ferns, low plants and flowers kept off bare ground: " + left);
+             // Reeds in the shallows and at the brim, in stands; lotus on still water.
+             const float E = 1.35f; int reed = WK("reedClump"), lotus = WK("lotusPatch"), low = WK("plant"), sown = 0;
+             for (float z = Z0 + 10; z < z1; z += E)
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandLook.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandLook.cs
+@@ -5,6 +5,9 @@
+ //              in the near materials, so a roof keeps its colour as you walk up to it. Insides keep the shared colours.
+ //   "woods"    { thin, bamboo, mix, shore }: how much thinner the woods are than the Foothills' (0.06 is a lot), what grows in them,
+ //              what grows within 34 m of water, and where bamboo begins (0.77 is the Foothills', 2 is none): lists of { kind, share, height [low, high] }
++//              "grove" { kind, height } is what stands in groves on low ground (left out: cherries, or willows where "blossom" is 0),
++//              "lone" { kind, height } the big tree alone in the open (left out: banyans); kind "" keeps the wood's own trees there.
++//              "bare" (0 to 1): no ferns, low plants or wild flowers where fewer blades than this stand, nor above the snow line
+ using System.Collections.Generic;
+ using System.Globalization;
+ using AscendantDao.Crossplay;
+@@ -85,7 +88,7 @@
+         {
+             lentMix.Clear();
+             treeSwap.Clear(); if (land.plan["woods"] != null && land.plan["woods"]["swap"] != null) foreach (var s in land.plan["woods"]["swap"].Items) treeSwap["trees/" + s.Items[0].AsString()] = s.Items[1].AsString() == "" ? "" : "trees/" + s.Items[1].AsString();
+-            noBlossom = land.plan["woods"] != null && Num(land.plan["woods"], "blossom", 1) < 0.5f; woodMix.Clear(); shoreMix.Clear(); patches.Clear(); patches.AddRange(ReadPatches(land.plan["look"])); var w = land.plan["woods"]; woodThin = w == null ? 0f : Num(w, "thin", 0); Grove = w == null ? 0.77f : Num(w, "bamboo", 0.77f); if (w == null) return;
++            noBlossom = land.plan["woods"] != null && Num(land.plan["woods"], "blossom", 1) < 0.5f; Stands(land.plan["woods"], land.plan["look"]); woodMix.Clear(); shoreMix.Clear(); patches.Clear(); patches.AddRange(ReadPatches(land.plan["look"])); var w = land.plan["woods"]; woodThin = w == null ? 0f : Num(w, "thin", 0); Grove = w == null ? 0.77f : Num(w, "bamboo", 0.77f); if (w == null) return;
+             ReadMix(w["mix"], woodMix); ReadMix(w["shore"], shoreMix);
+         }
+ 
+@@ -107,6 +110,27 @@
+             foreach (var j in list.Items) { at += Num(j, "share", 1) / sum; var h = j["height"].Items; into.Add(new Growth { kind = WK(j["kind"].AsString()), upto = at, low = (float)h[0].Number, high = (float)h[1].Number }); }
+         }
+ 
++        static Growth grove, lone; // kind -1: none of its own
++        static float bareUnder, bladesHere, snowFrom;
++
++        static void Stands(JsonValue woods, JsonValue look)
++        {
++            grove = StandIn(woods, "grove", noBlossom ? "willow" : "blossom", 5f, 7.5f); lone = StandIn(woods, "lone", "banyan", 8f, 11f);
++            bareUnder = Num(woods, "bare", 0f); bladesHere = Num(look, "blades", 1f); snowFrom = Num(look, "snow", float.MaxValue);
++        }
++
++        static Growth StandIn(JsonValue woods, string key, string kind, float low, float high)
++        {
++            var j = woods == null ? null : woods[key]; if (j == null) return new Growth { kind = WK(kind), low = low, high = high };
++            string own = j["kind"].AsString(); var h = j["height"]; return new Growth { kind = own == "" ? -1 : WK(own), low = h == null ? low : (float)h.Items[0].Number, high = h == null ? high : (float)h.Items[1].Number };
++        }
++
++        /// <summary>The land's grove tree or lone tree in place of the wood's. Always one throw, whatever stands there.</summary>
++        static void StandOf(Growth g, System.Random rnd, ref int kind, ref float height) { float h = Rand(rnd, g.low, g.high); if (g.kind >= 0) { kind = g.kind; height = h; } }
++
++        /// <summary>Sand, ash or snow by the plan's "bare": nothing soft grows on it. Never, where the plan does not say.</summary>
++        static bool Bare(Vector2 p, float y) { return bareUnder > 0f && (y > snowFrom || BladesAt(p, bladesHere) < bareUnder); }
++
+         /// <summary>A plan's "woods" with "blossom": 0: no cherry or plum anywhere in the land, not in its yards and orchards either.</summary>
+         static bool noBlossom;
+         /// <summary>A plan's "woods" with "swap": [[kind, kind], ...]: every planted tree of the first kind (village, yard, orchard and wayside ones; not

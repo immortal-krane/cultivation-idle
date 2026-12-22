@@ -16,4 +16,11 @@ Written 2026-12-21, 19:50. Goal: as many lands finished as possible by 2026-12-2
    c. Clean-up of lands 1 to 4 in ONE run with one join and one pack (`prep/cleanup-1-4.md`), about an hour plus checks. Advice: before the
       new lands. The owner may say otherwise.
    d. Lands 6, 7, 8 and on, from their sheets. Install a land's house set only after b.
-4. Being written now: lands 13 to 16 (session prep-13-16) and the last two patches (session prep-code).
+4. All paper work is done (2026-12-21 evening): lands 5 to 16, the clean-up and four patches. Patch order: `shared-homes`, `border-country`,
+   `small-fixes`, `stories`. `git apply --check` accepts all four together; none has been compiled.
+   - `woods.grove`, `woods.lone` and `woods.bare` do nothing until pasted into the plans: lines are in `small-fixes.md`. First rebuild Willowmere
+     without them: its landing should have 5 people, not 4.
+   - Before step 2, change the house drafts as sheets 13, 15 and 16 say: Fens `HouseD` and `LongHouse` to pale clay, Cloudpiercer's
+     roof blue and the Wilds' thatch toned down. Read the other sheets' house notes too.
+   - Pictures of lands 13 to 16 are older than their last build (12-17, 12-18): look again first. Cloudpiercer's black blocks may be a shader fault.
+   - Stories for lands 13 to 16 are not typed in yet; the sheets say which are ready and what to change.
