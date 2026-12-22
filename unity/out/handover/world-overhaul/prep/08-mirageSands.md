@@ -1,5 +1,7 @@
 # 8 Mirage Sands: ready to build, 2026-12-21
 
+> **BUILT 2026-12-22, session 22.** What it is now: `../regions/08-mirageSands.md`, top. The rest of this sheet is the plan as it was before the build; do not follow it again.
+
 Plan: `plans/mirageSands.json` (today's plan, edited). Views: `views/mirageSands.txt`, 45.
 **Not built or seen in the game. The dry run was done, with today's code and this plan**, in a private copy. Marks: **seen** = in a picture, **read** = from a report or code, **dry run** = the builder's own layout without Unity, **unproven** = needs the build.
 **Checked in the dry run:** whole outlines of all 422 buildings and structures against each other, the roads and the water: 0 overlaps, 0 on a road, only the ferry pier, which belongs there, in water. Everything set round a place finds room. Every model is in the kit or the house set.

@@ -1,5 +1,19 @@
 # Session handover
 
+## Session 22 (2026-12-22, Claude Opus 5.6): lands 6 to 8, Frostpeak, Kunlun and Mirage Sands (BUILT; third build waits for a pack)
+**Commit `3c3a390d` on main, pushed, not deployed. Save version 170, no save-shape change.** Two packs. `unity/Builds/World` (11:22) holds the second build; the third is in the project and goes into the lands 9 to 12 pack.
+
+**Done**
+- Three house sets of 41 models, dressed borders and halts, redrawn landmarks, nine hidden finds, single side stories.
+- Patches now in as well: `finds`, `shop-keepers`, `stray-crags`. **Do not apply them again.**
+- Shared, for every land at its next build: seams smoothed at each join (`LandSeams.cs`); trees out from before gates and landmarks (`ShowFaces`); a stone where a hidden path leaves the road; a land's own house colours kept (`DropSheets`); the plan words `clumps` and `seen`.
+
+**How to repeat**: `batch/chain/unity-g6-round3.cs` builds, joins and checks, and stops before the pack. `out/overhaul/g6/final2.sh <folder>` runs all game checks (95 minutes). `g6/drycmp.py unity dryN <land>` compares kept places.
+
+**Traps**: prove a mend in the built files before a pack; two went in unproven and did not work. The first land built can cache a plain material for a later one. `execute_code` answers "failed" on a long run and goes on: read the batch log.
+
+**Open**: run `unity/out/overhaul/g6/NEXT-PACK.md` on the next pack, judged by this session; top of `KNOWN-ISSUES.md`. Owner's questions, not built: story chains, striking the Bell of Frostpeak, the Queen's Watcher standing up. **Next**: lands 9 to 12, their own session, which has Unity now.
+
 ## Session 21 (2026-12-22, Claude Opus 5.6): lands 1 to 4 tidied in one run (FINISHED but for one check)
 **Commit `67836a68` on main, pushed, not deployed. Save version 169, no save-shape change.** Two packs; the second is final.
 

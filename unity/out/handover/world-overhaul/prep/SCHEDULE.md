@@ -1,5 +1,7 @@
 # Build schedule for lands 6 to 16
 
+> **Real times, lands 6 to 8 (2026-12-22):** build 9.7 to 10, 6.6 and 6.6 to 6.7 min; join 4.0 to 4.2; checks in Unity 11; pack 31; kept places, walks and pictures 48; the other game checks 47. One round from build to all checks done: 2 h 35 as foretold. From the first build to the last check, 06:38 to 13:33: about 7 hours for two packs and a third build, inside the 6 to 7 foretold for two rounds. The third build was needed because two mends had been packed unproven.
+
 Written 2026-12-21, 23:30. Times are **read** from `batch/log/` unless marked **guess**. Nothing was built for this.
 
 ## The short answer

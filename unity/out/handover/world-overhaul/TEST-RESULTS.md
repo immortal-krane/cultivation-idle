@@ -2,6 +2,17 @@
 
 Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
 
+## 2026-12-22 twenty-second session, lands 6 to 8, runs g6a and g6b, two packs, then a third build (Claude Opus 5.6)
+Commit `3c3a390d`, pushed, not deployed; save version 170, shape unchanged by this work. **Game numbers are from the second build and pack. Unity numbers are from the third build, which is in no pack yet.** Order: Frostpeak, Kunlun, Mirage.
+- Third build, Unity: built in 9.7, 6.6, 6.6 min, joined 4.0, checks 11. Borders 386 edges, 0 over 2 cm, worst 1.0 cm. Roads 162, 106, 112 and lone places 168, 132, 140 walked, 0 cut short. Walks 562, 499, 729, 0 touch a thing. In every town and village 0 walk into something, 0 without a way home, 0 more than 30 cm off the ground (worst 0.21 m).
+- Kept places, second against third build: 75, 64, 66, none moved, gone or new. Dry run and build agree.
+- Read in the built files: Frostpeak's house material uses `Snowy.shader` and its tiles use that material; no empty materials in Kunlun or Mirage. Trees out 34, 17, 12,921 (were 28, 13, 12,916). Path stones 1, 3, 5.
+- Second pack 11:22:39, 31 min. Game, one at a time: kept places 0 wrong of 75, 64, 66. 19 walks clear. Folk 89 PASS. Hunts 24. Den 10. Caves 28. Stories 45 in the three lands. Shared names 15, map 16. 0 exceptions, 0 FAIL but one.
+- **1 FAIL: the burst without qi** (faults check, 3 PASS): nothing was tried, the save had qi enough. A fault of the check, changed since, not proven.
+- First pack (10:11): the same numbers but stories 44 PASS 1 FAIL (`sameWell/ferry`) and the same burst FAIL. The story one was a fault of the check and passes now.
+- Pictures of the second pack, **seen by me** at full size: all 125 of the lands (39, 41, 45) and 16 of night and weather. **Seen by a sub-agent** who did not know the plan: the same 125; each called its land close but not ready, and named the faults mended in the third build. 18 pictures of hidden finds missed their subject.
+- Not checked: the third build in the packaged game; the hidden finds; played by hand; heard.
+
 ## 2026-12-22 twenty-first session, lands 1 to 4 run x1, two packs (Claude Opus 5.6)
 Commit `67836a68`, pushed, not deployed; save version 169 (from the web release), shape unchanged by this work. Every number is from the final build and pack, from logs, unless marked "first". Final pack 05:53:41, 4128 MB, 1799 s, 0 errors. First pack 03:29:12, 4127 MB, 1632 s, 0 errors.
 - Azure was rebuilt for the final pack; Red Dust, Blackwind and Willowmere are the builds of the first.

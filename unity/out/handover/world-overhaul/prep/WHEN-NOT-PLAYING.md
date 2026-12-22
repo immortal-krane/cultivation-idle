@@ -1,5 +1,7 @@
 # When the owner says they are not playing
 
+> **2026-12-22, 13:40:** lands 6 to 8 are built, committed and pushed (`3c3a390d`). `unity/Builds/World` is a good pack of 11:22 (save 170) with their second build. Their third build goes into the lands 9 to 12 pack: run `unity/out/overhaul/g6/NEXT-PACK.md` on it. `finds`, `shop-keepers` and `stray-crags` are in: do not apply them again. Unity is with lands 9 to 12.
+
 > **2026-12-22, 07:30:** lands 1 to 4 are finished (`67836a68`); `unity/Builds/World` was a good pack at 05:53. Item 3c is done. The clean-up's three patches and `faults/` 1 to 4 and 6 to 10 are in: do not apply them again. Lands 6 to 8 are being built by their own session.
 >
 > **Earlier on 2026-12-22:** Ember Wastes is finished and `unity/Builds/World` is a good pack (2026-12-21 23:26). **In the project and committed: `shared-homes`, `border-country`, `small-fixes`, `stories`. Do not apply them again.** Not applied: `stories-13-16`, `stories-models`, `model-seats`, the clean-up's patches and those in `faults/`. Items 1, 3a and the first four patches of 3b below are done. Next is 3c, the clean-up of lands 1 to 4.

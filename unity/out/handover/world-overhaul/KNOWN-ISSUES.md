@@ -2,6 +2,21 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
+## Lands 6 to 8 (2026-12-22, session 22, runs g6a and g6b, third build after them)
+Mended in the third build, NOT yet seen in the packaged game (`unity/out/overhaul/g6/NEXT-PACK.md`):
+- Frostpeak's reed roofs without snow; a pine before the gates to Cloudpiercer and Kunlun's cliff border; a palm before the Buried Court's door and Mirage's jungle border; the Blank Stele hidden from its path; saw-tooth water at the rice terraces from the air; two keepers at an open shop (`shop-keepers`); a neighbour's crags (`stray-crags`).
+Not proven:
+- **A burst without qi.** 1 FAIL again, nothing was tried: a newborn's qi comes back faster than bursts can spend it. The check now holds the engine's time (`EngineHost.still`).
+- **The hidden finds of these lands**: my cameras stood too near. Only the two cairns and the hollow by the Thunder-Split Pine were seen, and look right. The others are found by the game, but not looked at.
+Still open, all three:
+- Road banks: Seafoot's road and `b-sea` in Kunlun lie in a trench, Saltferry's street in a shallow one.
+- Walks home with no way round something: one person in Frostpeak (4079 E, 2856 N), two in Kunlun (7089 E, 887 N; 7035 E, 836 N), two in Mirage (6632 E, -3820 N; 6496 E, -3909 N).
+- Rock painting too large close up; thin black outlines; clothes near the skin's colour; summer clothes in the snow.
+Still open, Frostpeak: ferns and green bushes in snow; the ice cave is plain blocks; a slight hollow under the falls pagoda's front corner; the Bell's path starts at a blank bank.
+Still open, Kunlun: Ramstone and Hornfold look much alike; the Vows and the Lesson are the same hall; a stone lantern close inside the fallen sect's stair; nobody works in the quarry. Against 18 December four more places moved than the sheet names: `seatFalls` 10 m, `spot_kunlun_0` 261 m, `_3` 1,619 m, `_19` 2,021 m.
+Still open, Mirage: Ninewells' lantern string hangs at camera height and hides the player's head; angular sand mounds at the buried caravan; sand columns at nine places; the caravan yard's red brick is too bright; no kiln or pots to be seen in Potters' Shade's street; the shore at `sandChest` is a one-metre staircase (`FoothillsGround.cs`, SeaWater, every flat coast); paving that ends in nothing at the arrival.
+Found in lands 1 to 4 on the way: pier lanterns under their arms (`pier-lantern.patch`); a flat dark wall in the den (`cave-door.patch`); spikes in Azure's west fall and a gap in the east one; guards walk through the player's tiger; Willowmere's mill wheel over dry ground; blank gate name boards.
+
 ## Lands 1 to 4 (2026-12-22, session 21, run x1)
 Closed this session:
 - Borders between the four lands and their neighbours: trees, stones and small plants along them, the ground's colour changing over 100 m. Seen by me, before beside after.
