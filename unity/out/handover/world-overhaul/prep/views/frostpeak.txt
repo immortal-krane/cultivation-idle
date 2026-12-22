@@ -4,7 +4,7 @@
 town-air                 eye   3892 2891 55 110 27 0 hour=10
 wide                     eye   4604 2918 130 260 11 0 hour=10
 # streets
-arrive                   stand 4080.0 2800.0 0 180 8 6 hour=10
+arrive                   stand 4100.0 2800.0 0 180 8 6 hour=10
 town-st1                 stand 4075.0 2839.9 0 0 8 6 hour=10
 town-st2                 stand 4080.9 2870.6 0 2 8 6 hour=10
 pine-st1                 stand 1660.4 2410.3 0 69 8 6 hour=10
@@ -32,7 +32,6 @@ b-cloud                  stand 5756.7 2758.0 0 72 8 6 hour=10
 b-cloud-back             stand 5833.2 2778.6 0 260 8 6 hour=10
 # lone places
 bell                     stand 4171.4 2931.4 0 323 6 6 hour=10
-bellHall                 stand 4081.1 2891.4 0 356 6 6 hour=10
 terraceW                 stand 3903.2 2949.5 0 355 6 6 hour=10
 terraceE                 stand 4574.7 2943.9 0 319 6 6 hour=10
 pagoda                   stand 4597.5 2847.5 0 71 6 6 hour=10
@@ -49,3 +48,5 @@ springPine               stand 1682.7 2360.2 0 185 6 6 hour=10
 springLow                stand 3936.0 2024.9 0 330 6 6 hour=10
 # no recorded way within reach: 22 m out along its recorded front
 iceWalk                  stand 4114.0 2669.1 0 150 6 6 hour=10
+# from the south, past the house that stands before it
+bellHall                 stand 4078.0 2912.0 0 0 4 5 hour=10
