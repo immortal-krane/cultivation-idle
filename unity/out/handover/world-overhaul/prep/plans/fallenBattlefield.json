@@ -97,6 +97,7 @@
   ],
   "woods": {
     "thin": 0.16,
+    "grove": {"kind": "redTwisted", "height": [4, 6.5]}, "lone": {"kind": "deadTree", "height": [5, 8]}, "bare": 0.15,
     "bamboo": 1, "blossom": 0, "swap": [["greenPine", "deadTree"], ["greenPineTall", "twistedTall"], ["greenPineDark", "twisted"], ["tallPine", "deadTree"], ["bamboo", ""], ["blossom", "redTwisted"], ["plumBlossom", "deadTree"], ["roundLeaf", "twisted"], ["roundLeafTall", "twistedTall"], ["banyan", "twisted"]],
     "mix": [
       {"kind": "redTwisted", "share": 3.2, "height": [3.5, 6.5]},

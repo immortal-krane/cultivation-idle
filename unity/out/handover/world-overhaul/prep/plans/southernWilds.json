@@ -125,6 +125,7 @@
   ],
   "woods": {
     "thin": -0.14,
+    "grove": {"kind": "fanPalm", "height": [2.5, 4.5]},
     "bamboo": 1, "blossom": 0, "swap": [["greenPine", "roundLeafTall"], ["greenPineTall", "roundLeafTall"], ["greenPineDark", "roundLeaf"], ["tallPine", "roundLeafTall"], ["huangshanPine", "roundLeaf"], ["bamboo", "fanPalm"], ["blossom", "fanPalm"], ["plumBlossom", "fanPalm"]],
     "mix": [
       {"kind": "jungleGiant", "share": 2.6, "height": [24, 36]},
@@ -157,9 +158,9 @@
     {"id": "cordD", "name": "a red cord", "model": "lastRedCord", "size": [30, 4, 7], "near": [9180, -6420], "to": 130, "rise": 3, "on": "level", "facing": 10, "clear": 3},
     {"id": "northPavilion", "name": "the pavilion over the north sea", "model": "sectPavilion", "size": [6, 6, 5], "near": [9500, -4080], "to": 150, "rise": 5, "on": "level", "facing": 30, "clear": 3, "path": 260, "grade": 0.24, "about": [{"what": "stoneLantern", "at": [4.4, 4.8]}, {"what": "trees/fanPalm", "at": [-6.6, -4], "height": 3.5}, {"what": "nature/rock3", "at": [6, -5], "size": 1}]},
     {"id": "bayPavilion", "name": "the pavilion on the north bay", "model": "soulPavilion", "size": [6, 7, 5], "near": [10090, -4480], "to": 150, "rise": 5, "on": "level", "facing": 30, "clear": 3, "path": 260, "about": [{"what": "stoneLantern", "at": [4.4, 5.4]}, {"what": "hideRack", "at": [-6.6, 2]}, {"what": "trees/fanPalm", "at": [6.8, -4.6], "height": 3.5}]},
-    {"id": "southPavilion", "name": "the pavilion under the cape", "model": "soulPavilion", "size": [6, 7, 5], "near": [8960, -6460], "to": 150, "rise": 4, "on": "level", "facing": 180, "clear": 3, "path": 260, "about": [{"what": "stoneLantern", "at": [4.4, 5.4]}, {"what": "fishRack", "at": [-6.8, 2]}, {"what": "trees/fanPalm", "at": [6.8, -4.6], "height": 3.5}]},
+    {"id": "southPavilion", "name": "the pavilion under the cape", "model": "soulPavilion", "size": [6, 7, 5], "near": [8960, -6460], "to": 150, "rise": 4, "on": "level", "facing": 180, "clear": 3, "path": 260, "about": [{"what": "stoneLantern", "at": [-4.4, 5.4]}, {"what": "fishRack", "at": [-6.8, 2]}, {"what": "trees/fanPalm", "at": [-7.2, -5], "height": 3.5}]},
     {"id": "gorgePavilion", "name": "the pavilion over the gorge", "model": "soulPavilion", "size": [6, 7, 5], "near": [8760, -4760], "to": 160, "rise": 4, "on": "hill", "clear": 3, "path": 600, "grade": 0.24, "about": [{"what": "stoneLantern", "at": [4.4, 5.4]}, {"what": "nature/mossyBoulder", "at": [-6.4, -4.6], "size": 1.2}]},
-    {"id": "capePavilion", "name": "the pavilion on the cape", "model": "sectPavilion", "size": [6, 6, 5], "near": [10480, -5180], "to": 170, "rise": 4, "on": "hill", "clear": 3, "path": 600, "grade": 0.24, "about": [{"what": "stoneLantern", "at": [4.4, 4.8]}, {"what": "nature/rock3", "at": [-6, -4.6], "size": 1.1}]},
+    {"id": "capePavilion", "name": "the pavilion on the cape", "model": "sectPavilion", "size": [6, 6, 5], "near": [10480, -5180], "to": 170, "rise": 4, "on": "hill", "clear": 3, "path": 600, "grade": 0.24, "about": [{"what": "stoneLantern", "at": [4.4, 4.8]}, {"what": "nature/rock3", "at": [6, -4.6], "size": 1.1}]},
     {"id": "stockade1", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9048.0, -4821.4], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 11.25, "clear": 0},
     {"id": "stockade2", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9059.7, -4824.5], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 18.75, "clear": 0},
     {"id": "stockade3", "name": "Redcord Watch's stockade", "model": "stockadeWall", "size": [12, 3, 5], "near": [9070.9, -4829.1], "to": 0, "rise": 0, "on": "level", "exact": true, "facing": 26.25, "clear": 0},
