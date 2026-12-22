@@ -1,0 +1,221 @@
+diff --git a/art/blender/steamkit/build.py b/art/blender/steamkit/build.py
+--- a/art/blender/steamkit/build.py
++++ b/art/blender/steamkit/build.py
+@@ -217,6 +217,12 @@
+     return ('mm_' + base if hexcol == REF.get(base) else 'mm_' + base + '_' + hexcol, size, axis)
+ 
+ 
++# Under the ground the rock and the floor are Unity's own (Cave.shader), each in its colour. By the building and not by a name of its
++# own: a new name would lay the shared sheet out afresh, and every land already built would wear the old places on the new one.
++CAVE = {'crag868b82': 'Rock_868b82', 'caveDark1': 'Rock_66675f', 'caveRed': 'Rock_8a4430', 'caveRedLoose': 'Rock_96503a',
++        'caveFloor': 'Floor_57503f', 'mineFloor': 'Floor_4a4036', 'caveRedFloor': 'Floor_6b3a28'}
++
++
+ def material_target(name):
+     """The Material Maker material a kit material becomes on a near model, with its size in metres and the grain
+     axis for timber; None to stay on the atlas."""
+@@ -304,7 +310,8 @@
+     me, out = obj.data, {}
+     for p in me.polygons:
+         mat = me.materials[p.material_index]
+-        hit = material_target(mat.name) if mat is not None else None
++        under = mat is not None and obj.name.startswith('cavern') and CAVE.get(mat.name)
++        hit = ('own_cave' + under, 1.0, None) if under else material_target(mat.name) if mat is not None else None
+         if hit is None:
+             continue
+         target, size, axis = hit
+diff --git a/art/blender/steamkit/caverns.py b/art/blender/steamkit/caverns.py
+--- a/art/blender/steamkit/caverns.py
++++ b/art/blender/steamkit/caverns.py
+@@ -179,7 +179,7 @@
+             own = sorted({i for t, _ in tris for i in t})
+             to = {i: k for k, i in enumerate(own)}
+             ways = iter([n for _, n in tris])
+-            self.m.add([tuple(verts[i]) for i in own], [tuple(to[i] for i in t) for t, _ in tris], m, smooth=False, hint=lambda q, ways=ways: Vector(next(ways)))
++            self.m.add([tuple(verts[i]) for i in own], [tuple(to[i] for i in t) for t, _ in tris], m, smooth=True, hint=lambda q, ways=ways: Vector(next(ways)))
+         self.shell = ([tuple(p) for p in verts], [t for tris in groups.values() for t, _ in tris])
+         return self
+ 
+@@ -467,6 +467,26 @@
+         gathering.sheet(c.m, [o, o + t * 0.08 + s * 0.045 + Vector((0, 0, 0.05)), tip, o + t * 0.08 - s * 0.045 + Vector((0, 0, 0.05))], [(0, 1, 2, 3)], mat('lanternPapere8d9b4'))
+ 
+ 
++def longbone(m, a, b, r, bone):
++    """A bone from `a` to `b`: a thin shaft with two knuckles at each end."""
++    a, b = Vector(a), Vector(b)
++    d = (b - a).normalized()
++    side = Vector((-d.y, d.x, 0)) * r * 0.75
++    P.pole(m, tuple(a), tuple(b), r * 0.72, bone, n=5)
++    for end in (a, b):
++        for s in (-1, 1):
++            P.ball(m, tuple(end + side * s), r * 1.15, bone, n=5, rings=3)
++
++
++def skull(m, x, y, z, bone, dark):
++    """A deer's or an ox's: a brow, a long muzzle, dark sockets, horns that curve."""
++    P.ball(m, (x, y, z), 0.16, bone, n=8, rings=5, squash=(1, 1.15, 0.85))
++    m.tube([((x, y - 0.08, z - 0.01), 0.125), ((x, y - 0.28, z - 0.05), 0.085), ((x, y - 0.44, z - 0.08), 0.06)], bone, n=7, cap_end=True)
++    for s in (-1, 1):
++        P.ball(m, (x + s * 0.105, y - 0.13, z + 0.035), 0.042, dark, n=6, rings=3)
++        m.tube([((x + s * 0.09, y + 0.04, z + 0.08), 0.035), ((x + s * 0.27, y + 0.08, z + 0.15), 0.028), ((x + s * 0.36, y + 0.02, z + 0.34), 0.01)], bone, n=5, cap_end=True)
++
++
+ def den(c):
+     """Behind the crag by Twin Falls: a low run the great wolves keep, two side hollows, and the den with its nest under
+     a crack of moonlight."""
+@@ -489,11 +509,9 @@
+         a, d = c.rnd.uniform(0, 6.28), 6.2 * math.sqrt(c.rnd.random())
+         x, y, ln, b = d * math.cos(a), 26.6 + d * math.sin(a), c.rnd.uniform(0.2, 0.6), c.rnd.uniform(0, 6.28)
+         if c.open(x, y, 0.7):
+-            P.pole(c.m, (x, y, 0.26), (x + ln * math.cos(b), y + ln * math.sin(b), 0.27 + c.rnd.uniform(0, 0.06)), 0.032, bone, n=5)
++            longbone(c.m, (x, y, 0.26), (x + ln * math.cos(b), y + ln * math.sin(b), 0.27 + c.rnd.uniform(0, 0.06)), 0.032, bone)
+     for x, y in ((-3.6, 25.0), (4.6, 28.8), (-1.2, 31.6)):  # skulls of deer and ox
+-        P.ball(c.m, (x, y, 0.34), 0.17, bone, n=8, rings=5, squash=(1, 1.3, 0.85))
+-        for s in (-1, 1):
+-            P.pole(c.m, (x + s * 0.08, y, 0.44), (x + s * 0.36, y + 0.12, 0.76), 0.022, bone, n=5)
++        skull(c.m, x, y, 0.34, bone, mat('hoopIron'))
+     c.light(0.4, 12.4, 2.2, 6)
+     c.light(0, 24.5, 3.2, 9)
+     c.spikes(9, (0, 27, 0.2, 6.4), 1.1)
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlants.cs
+@@ -231,10 +231,21 @@
+ 
+         static readonly Color DayOutside = new Color(1.15f, 1.3f, 1.42f);
+ 
++        /// <summary>A cavern's walls or its floor, in the colour its name ends in (build.py CAVE). Red ground is dry: little water, no moss.</summary>
++        static Material CaveRock(string name)
++        {
++            System.IO.Directory.CreateDirectory(MMDir + "own"); string path = MMDir + "own/" + name + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path);
++            if (m == null) { m = new Material(Shader.Find("AscendantDao/Cave")); AssetDatabase.CreateAsset(m, path); }
++            Color c; ColorUtility.TryParseHtmlString("#" + name.Substring(name.LastIndexOf('_') + 1), out c); bool dry = c.r > c.g * 1.4f;
++            m.SetColor("_BaseColor", c); m.SetFloat("_Floor", name.StartsWith("own_caveFloor_") ? 1f : 0f); m.SetFloat("_Damp", dry ? 0.12f : 0.7f); m.SetFloat("_Moss", dry ? 0f : 0.6f);
++            EditorUtility.SetDirty(m); mmMats[name] = m; return m;
++        }
++
+         /// <summary>The kit materials Unity makes itself: a pond's still water (and the grass, if a tuft is ever placed as a prop).</summary>
+         static Material OwnMaterial(string name)
+         {
+             if (name == "own_caveSky") return CaveSky(name);
++            if (name.StartsWith("own_caveRock_") || name.StartsWith("own_caveFloor_")) return CaveRock(name);
+             System.IO.Directory.CreateDirectory(MMDir + "own");
+             string path = MMDir + "own/" + name + ".mat"; bool crop = name.StartsWith("own_crop_"), paddy = name == "own_paddyWater", water = paddy || name == "own_pondWater";
+             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Cave.shader b/unity/AscendantDaoSteam/Assets/Shaders/Cave.shader
+new file mode 100644
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Cave.shader
+@@ -0,0 +1,112 @@
++// Rock under the ground: cave walls and trodden floors, worked out from where each point is, so no two stretches are alike and
++// nothing smears or shows a seam between the carved shell's triangles. Broken blocks and chips on the walls, packed earth and small
++// stones on the floor, dark wet streaks that shine where a lamp catches them, moss where a wall leans back. Lit by the lamps and by the
++// light down a shaft, for there is no sun here. Materials: Editor/FoothillsPlants.cs (OwnMaterial).
++Shader "AscendantDao/Cave"
++{
++    Properties
++    {
++        _BaseColor ("Rock", Color) = (0.53, 0.55, 0.51, 1)
++        _Floor ("A floor (1) or a wall (0)", Range(0, 1)) = 0
++        _Damp ("Damp", Range(0, 1)) = 0.6
++        _Moss ("Moss", Range(0, 1)) = 0.6
++    }
++    SubShader
++    {
++        Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Opaque" "Queue" = "Geometry" }
++        HLSLINCLUDE
++        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
++        CBUFFER_START(UnityPerMaterial)
++            float4 _BaseColor; float _Floor, _Damp, _Moss;
++        CBUFFER_END
++        struct A { float4 v : POSITION; float3 n : NORMAL; };
++        struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float fog : TEXCOORD2; };
++        V Vert(A i) { V o; o.ws = TransformObjectToWorld(i.v.xyz); o.cs = TransformWorldToHClip(o.ws); o.n = TransformObjectToWorldNormal(i.n); o.fog = ComputeFogFactor(o.cs.z); return o; }
++        ENDHLSL
++        Pass
++        {
++            Name "ForwardLit"
++            Tags { "LightMode" = "UniversalForward" }
++            HLSLPROGRAM
++            #pragma target 3.5
++            #pragma vertex Vert
++            #pragma fragment Frag
++            #pragma multi_compile _ _ADDITIONAL_LIGHTS
++            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
++            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
++            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
++            #include "Rock.hlsl"
++            #include "Shade.hlsl"
++
++            // How far the face stands out. x: the height, y: the number of the block it is on.
++            float2 Wall(float3 p, float3 bend)
++            {
++                float3 b = RockBlocks((p + bend) * float3(0.62, 0.45, 0.62)), s = RockBlocks(p.zyx * float3(2.1, 1.5, 2.1) + 7.7);
++                return float2(smoothstep(0, 0.2, b.x) * 0.34 + b.z * 0.55 + b.y * 0.16 + smoothstep(0, 0.22, s.x) * 0.09 + s.z * 0.14, b.y);
++            }
++            float2 Ground(float3 p)
++            {
++                float3 s = RockBlocks(float3(p.x * 3.4, 0.5, p.z * 3.4)); float stone = step(0.72, s.y) * smoothstep(0.06, 0.3, s.x); // one cell in four holds a pebble
++                return float2(stone * 0.1 + RockNoise(p * 2.3) * 0.12 + RockNoise(p * 7.1) * 0.03, stone);
++            }
++            float2 Face(float3 p, float3 bend) { return _Floor > 0.5 ? Ground(p) : Wall(p, bend); }
++
++            half4 Frag(V i) : SV_Target
++            {
++                float3 p = i.ws, n = normalize(i.n), view = GetWorldSpaceNormalizeViewDir(p), n0 = n; float away = distance(p, _WorldSpaceCameraPos);
++                float broad = RockNoise(p * 0.31 + 3.7), mid = RockNoise(p * 0.9 + 11.3), grain = RockNoise(p * 6.3);
++                float3 bend = float3(mid * 0.9, broad * 1.6, broad * 0.9 - mid * 0.6); float2 h = Face(p, bend);
++                float near = saturate(1.35 - away / 26);
++                if (near > 0.01)
++                {
++                    float e = 0.045; float3 side = abs(n.y) < 0.98 ? normalize(float3(n.z, 0, -n.x)) : float3(1, 0, 0), up = cross(side, n);
++                    float a = (Face(p + side * e, bend).x - h.x) / e, b = (Face(p + up * e, bend).x - h.x) / e;
++                    n = normalize(n - (side * clamp(a, -1.6, 1.6) + up * clamp(b, -1.6, 1.6)) * (_Floor > 0.5 ? 0.55 : 0.42) * near);
++                }
++                // Water comes down a wall in streaks, and lies about a floor in patches.
++                float2 across = float2(dot(p.xz, normalize(float2(n0.z, -n0.x) + 1e-4)), p.y);
++                float streak = RockNoise(float3(across.x * 1.1, across.y * 0.13, broad * 2)), pool = RockNoise(p * float3(0.42, 0.2, 0.42) + 19.1);
++                float wet = _Damp * lerp(smoothstep(0.52, 0.74, streak), smoothstep(0.5, 0.7, pool), _Floor);
++                float moss = _Moss * (1 - _Floor) * smoothstep(0.45, 0.75, broad * 0.6 + mid * 0.25 + n0.y * 0.45 + wet * 0.15);
++
++                float3 c = _BaseColor.rgb * (_Floor > 0.5 ? lerp(0.82, 1.18, broad) * lerp(1, 1.45, h.y) : lerp(0.72, 1.28, h.y * 0.6 + broad * 0.4) * lerp(0.5, 1.06, smoothstep(0.02, 0.36, h.x)));
++                c *= 0.86 + 0.28 * grain; c = lerp(c, RockMoss * (0.7 + 0.6 * grain), moss * 0.75); c *= lerp(1, 0.6, wet);
++                float gloss = wet * (1 - moss);
++
++                Light sun = GetMainLight(); half3 light = SampleSH(n) + sun.color * saturate(dot(n, sun.direction)), shine = 0;
++                #if defined(_ADDITIONAL_LIGHTS)
++                    InputData inputData = (InputData)0; inputData.positionWS = p; inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.cs);
++                    uint pixelLightCount = GetAdditionalLightsCount();
++                    LIGHT_LOOP_BEGIN(pixelLightCount)
++                        Light l = GetAdditionalLight(lightIndex, p); half3 comes = l.color * l.distanceAttenuation;
++                        light += comes * StepLight(dot(n, l.direction), _Shade.x * 0.4);
++                        shine += comes * pow(saturate(dot(n, normalize(l.direction + view))), 48) * 0.5;
++                    LIGHT_LOOP_END
++                #endif
++                return half4(MixFog(c * light + shine * gloss, i.fog), 1);
++            }
++            ENDHLSL
++        }
++        Pass
++        {
++            Name "DepthOnly"
++            Tags { "LightMode" = "DepthOnly" }
++            ColorMask R
++            HLSLPROGRAM
++            #pragma vertex Vert
++            #pragma fragment Frag
++            half Frag(V i) : SV_Target { return i.cs.z; }
++            ENDHLSL
++        }
++        Pass
++        {
++            Name "DepthNormals"
++            Tags { "LightMode" = "DepthNormals" }
++            HLSLPROGRAM
++            #pragma vertex Vert
++            #pragma fragment Frag
++            half4 Frag(V i) : SV_Target { return half4(normalize(i.n), 0); }
++            ENDHLSL
++        }
++    }
++}
