@@ -157,8 +157,9 @@ Three causes were behind the open lines. The first is already mended in the work
 Look at the Blender pictures before any land build: the Colossus's face and hands, the furnace, the crater.
 
 ## 14. The dead tree: no patch needed in Unity
-- **Found:** `Assets/Models/trees/deadTree.gltf` changed at 06:37 on 2026-12-22. It now has 2 parts (859 triangles) where it had 30, so the loose scraps are gone. Counted, not seen. Not my change; I asked `lands-6-8` and have no answer yet.
-- **Watch out:** the source, `art/models/trees/deadTree.glb`, still has all 30 parts. Importing it again would bring the scraps back. Mend the source too. The models folder is not in git, so the other PC still has the old tree.
+- **Found, and confirmed by `lands-6-8`, who mended it:** it now has 2 parts (859 triangles) where it had 30, so the loose scraps are gone. Counted; nobody has seen it in Unity yet.
+- **It should stay mended:** there is now a Steam-only master, `art/models/steam/trees/deadTree.glb`, which `sync-models.mjs` takes first (read, not run). It is not committed yet; it goes in with lands 6 to 8.
+- **The web game** very likely has the same scraps, since `art/models/trees/deadTree.glb` still has all 30 parts. A separate web change; nobody has it.
 - **Far-off trees** are pictures made at a land's build, so those change at each land's next rebuild.
 
 ## 15. Shopkeepers: `shop-keepers.patch` and `shop-counter.patch`
@@ -166,6 +167,9 @@ Look at the Blender pictures before any land build: the Colossus's face and hand
 - **Cause (read, and seen in `w-ford-counter.png`):** there are two. Every open shop already has a keeper behind its counter (`Household.cs`), hidden by barrels standing on it. The one in front is a second person from the older code. Moving that one back, as the sheet asks, would put two people behind a wall of goods.
 - **Change:** at an open shop the person in front becomes a customer: same spot, same way home, facing the counter, there for part of the day. The counter is kept clear of goods for 0.6 m each side of the keeper. A closed shop keeps its keeper in front, for nothing can stand inside it.
 - **Proven:** 8 shop kinds with 3 seeds each, at two distances: no shape added, and only goods on that stretch of counter gone. The people patch draws the same number of dice, so nobody else should move (read).
+- **The lands' own houses:** the same check on all 22 of their shops (`hm...ShopLow`, `hm...ShopTall`, 3 seeds each) gives the same result. They use the same counter and the same room.
+- **Room behind the counter:** every shop one can go into has it, since they all use one plan: about 0.95 m between the counter and the first rack, with the keeper's spot in the middle of it (read).
+- **Coming and going:** the keeper inside is not touched. The customer keeps the way out and home that the person in front had (read). No dry run has been made, so whether anybody or any place moves is **not shown yet**.
 - **Unproven:** how it looks, and that the keeper can be spoken to across the counter as before.
 - **Watch out:** `Bench.World.cs` finds its counter pictures by looking for a keeper. In a place with no stall it may now find none.
 
