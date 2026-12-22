@@ -60,6 +60,20 @@ All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 2
 - **The review is in** (`prep/REVIEW-FINAL-ROUND.md`), and its faults are mended here or in the patches: the plum's name, the reliquary's height, the short run, the plum's build, `cmp.py`, the pier boards, the story check's walking time. All 22 patches and the mends have now had a full read. **No fault is open.** The last one, a tide check that could never pass, was mended in `story-spots-check` (`1c76ad3c`); that mend was read by `lands-13-16`, and all 22 were tried in order again with it. `lowestTide/low` now writes two lines: asked on the shore, and not asked while standing in the water. "LOOK (could not set up)" on the second means it was not tested. **If `stories-check-reach` changes again, try the whole order again.**
 - Look in `prep/faults/` for anything newer.
 
+## 1b. A place held for the rooms (before the kit is built)
+The owner wants the insides of the buildings finished (`OWNER-DECISIONS.md`, 2026-12-22). `structures` is drafting the granary's room (`countryStore`, 135 of the 141 shut buildings) and the missing sect rooms. **Not here yet on 12-22.** 77 of the shut granaries stand in the ten lands of this round, 58 in the other six, which get theirs later, together with Willowmere's mill.
+
+**They go in only if all of this is true:**
+1. Drafted, and reviewed by `cleanup-1-4`.
+2. They look right in the Blender pictures.
+3. The outside size and the footprint are the same as today.
+4. The dry runs of step 3 show nothing moved.
+5. **Added by `lands-13-16`: the six lands left alone stay as they are.** They link today's models. So the open granary and its rooms are models of their own (`countryStoreOpen`, `countryStoreRoom0`, as the other houses have), and `countryStore.glb`, the shared colour sheet and every other shared model come out of the build unchanged. Keep a copy before the build and compare after it; anything else that changed goes back.
+6. **Also added:** the granary's floor is 1.3 m up, with a ladder. One must be able to walk up to the door and back down.
+
+**Not ready when the owner has finished playing:** start without them, go as far as the point where the kit is built, **stop there and tell the coordinator.**
+**Proof after the land builds:** the report's lines "insides: ... can be gone into" no longer list `countryStore`; none says "no room for". In the game: walk into one granary and out again.
+
 ## 2. Kit, in Blender (about 10 min, *est.*, and 20 min of looking)
 1. Copy `inwardCircle.glb` and `weepingStele.glb` from `unity/out/overhaul/n12/mends/` into **both** `art/models/steam/kit/` and `unity/AscendantDaoSteam/Assets/Models/steam/kit/`. `motherTree.glb` is done.
 2. One after another, under a minute each: `blender --background --factory-startup --python art/blender/steamkit/build.py -- --set coast`, then `wildwood`, then `ember`. Then the plum, which has its own script: `blender --background --factory-startup --python art/blender/steamkit/trees.py -- plumTree`.
@@ -121,7 +135,8 @@ Read the checks. Mend and rebuild now, not after the pack. Commit.
 78 views of the old lands from the owner's copy, `unity/Builds/World-owner-2026-12-22`. Read only, made-up `-account` folder. Can also be done first of all, while nothing else runs.
 
 ## 8. The one pack (about 35 min)
-1. Anything else that needs only a pack must be in now. `cave-lines` and `story-spots` need only the pack, and went in at stage B.
+1. **A place held for the Bell of Frostpeak:** striking it, no reward (the owner said yes, 2026-12-22). `prep-code` is drafting it. It goes in here, before the pack, if it is drafted and reviewed: compile, 0 errors. If it needs Frostpeak rebuilt it waits, as that land is not in this round. It must not change the shape of the save without a migration. Then in step 9: strike it once.
+   Anything else that needs only a pack must be in now. `cave-lines` and `story-spots` need only the pack, and went in at stage B.
 2. Look for an AscendantDao process no session started. If there is one, wait and tell the coordinator.
 3. Copy `unity/Builds/World` beside itself (4.2 GB; 116 GB free). Never touch `World-owner-2026-12-22`.
 4. Pack: 1820 s last time.
