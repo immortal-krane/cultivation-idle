@@ -4,7 +4,7 @@ Written 2026-12-22 by a session that built none of them. I looked at the newest 
 records. Only `VISUAL-STANDARDS.md` and the run logs beside the pictures were read first.
 
 - **Pictures:** Azure, Willowmere, Blackwind and Red Dust from `unity/out/overhaul/x1/` (2026-12-22, about 04:00 to 05:00, the first pack of the
-  clean-up). Ember Wastes from `unity/out/overhaul/w1/land/` (2026-12-21, 23:27 to 23:33). `x1/f/` was still empty, so **the second pack is not judged here**.
+  clean-up). Ember Wastes from `unity/out/overhaul/w1/land/` (2026-12-21, 23:27 to 23:33). `x1/f/` was still empty then; **the second pack is judged in the last section**.
 - **Nothing was run or changed.** No game, Unity, Blender or test. A still picture cannot show movement, sound or feel, so none is claimed.
 - Paths below start at `unity/out/overhaul/`. "Read" means I read the cause in the code or the model file. "Guess" means I did not.
 - **Weight:** *spoils* the place, *noticeable*, or *small*. **New** means I did not find it in the records.
@@ -161,3 +161,53 @@ Older pictures of some exist; these are missing from the newest sets.
 - **Settled by the owner:** Willowmere's guards, no new mines, no rooms in the Blood Moon halls, Red Dust's dust houses. The mill wheel's side is still an open question, so I took no side.
 - **The Cultivate button** looks unreadable in `x1/perch-shots/hunts-page-over-blow.png`. I think the picture caught the page while its colours were still fading in: the other buttons are not their proper colour either. Look once in the game; change nothing on this picture alone.
 - **The crash** noted in `x1/after.txt` during a walk from Azure to Blackwind is not a picture matter, but should not be forgotten.
+
+## 2026-12-22, the final pack of lands 1 to 4
+Pictures: `x1/f/` (`land` 53, `night` 7, `den-shots` 19, `landing` and `landing-trip` 2 each). `perch-shots` holds copies of six den pictures, and `under` holds
+only a log. All judged at full size before the maker's records (`244623e2`) and `prep/faults/faults.md` were opened. Nothing was run. "Drafted" means a patch
+or a mended model exists but is not in this pack.
+
+### 1. New, or worse
+**Nothing visible got worse.** Laid over the first pack's pictures at a small size, 51 of the 53 land pictures and all 7 night ones show no difference. The other
+two are Reedmoor's streets, which look the same but for light and passers-by. So the points below were in the first pack too; I missed them.
+
+| What the player sees | Where | Weight | Cause |
+| --- | --- | --- | --- |
+| The way into the Wolf's Den looks like a dead end from close by: a flat near-black wall with grass blades along its foot. Nothing says one can walk on | `den-shots/hunts-cave-refused.png` | noticeable | Read: the dark at the back is the doorway itself (`Underground.cs`, line 2). Guess: the grass belongs to the lawn the cave stands on. The cave draft does not mention either |
+| A green slab of ground stands up at the mouth of Willowmere's canal, by the stone bank | `land/t-air.png`, right edge | noticeable | Guess: the same as finding 8, ground higher than the stone |
+| The road turns back on itself in a sharp V at the Willowmere and Azure border, and has a kink at the Red Dust and Ember one | `land/xa-willow-azure.png`, `xa-dust-ember.png` | small | Guess: each land draws its own half, and only the ends are made to meet |
+| Greymane fills the screen and hides the player when they stand close to him | `den-shots/hunts-wall-terror_azureFoothills.png` | small | Guess: the camera does not draw back for a big beast |
+| The banyan's hanging roots break into loose drops under the crown | `land/x-azure-willow2.png` | small | Guess: the model, as with the dead tree |
+| A faint wide ring lies on the sand on Ember's side of the border | `land/xa-dust-ember.png`, left of the middle | small | Not known |
+| The bank beside the road at the sect bridge has a hard, straight edge | `land/sect-lantern.png` | small | Guess: the ground is cut coarsely there |
+
+### 2. The earlier findings
+| Finding | Now |
+| --- | --- |
+| 1 dead trees, 2 caves, 3 fire, 4 shopkeepers, 12 to 17 Ember | **Drafted.** 1, 2 and 4 still show here. No picture of fire or Ember's inside |
+| 5 dotted line on borders, brown bar on the river to Frostpeak | **Still there** (`land/x-dust-ember2.png`, `x-willow-soul.png`; bar: `x-dust-frost.png`, `xa-dust-frost.png`). No patch; a likely cause and an editor check are in `faults.md` section 21 |
+| 6 the falls | **Still there** by day, a flat white sheet (`land/sect-lantern.png`); better at night. The grey slab beside them **can't be judged** |
+| 7 blank signboards, jagged trees, repeating cracked patches, player black at night | **Still there** |
+| 7 rain bars; the sect showing the city's name | **Can't be judged.** In the streets pictured, the card names the right town |
+| 8 Willowmere's landing, ground through the paving | **Still there** (`land/land-willow.png`, `land-willow-air.png`). No patch; see section 21 |
+| 9 Willowmere's plain lawn and house rows | **Still there** (`land/t-air.png`) |
+| 10 Azure's landing, the step one stuck on | **Cured.** The planks now run down into the bank (`land/land-azure.png`), and `f/landing-trip.txt` passes there and back, stuck 0 times |
+| 10 bare banks, the bridge's end, the house on a blank grey foot | **Still there** (`land/land-azure.png`, `landing/road-0-0.png`) |
+| 11 cave mouths, the sect's bare lower courts, the lantern pole in the road at the sect bridge | **Still there** (`night/sect-gate.png`, `land/sect-lantern.png`) |
+| 11 the city looking empty from 1 km up | **Can't be judged** |
+| Blackwind: red strip through the mud, tree in the pond, posts in the street | **Still there** (`land/xa-marsh-field.png`, `reed-st2.png`). It is three posts in a row, not two |
+| Red Dust: three shops alike, the lone arch | **Still there** (`land/kiln-shop.png`, `cinn-shop.png`, `salt-shop.png`, `xa-dust-azure.png`) |
+| 18, 19 and the rest of Ember | **Can't be judged**, not in this pack |
+
+`f/landing.txt` says FAIL on the way back. That is the check, not the game: it started the player under the planks. The maker's records say the same.
+
+### 3. Pictures that matter most next
+Names in brackets are views already written in `../batch/views/<land>*.txt`, so they only need running. Take the drafted fixes first, or the pictures repeat old faults.
+1. **Inside the caves**, once the cave patch is in: the Spring Cave, the Hermit's, the den's lair, the Foothills mine and Kilnrow's red one. Add the den's doorway from 3 m, inside and out.
+2. **Willowmere on foot:** the main street by day and night (`t-bridgeSt`, `t-night`), the north quay (`t-northQuay`), the mill (`w-mill`), Grandmother Willow (`w-willow`), and one fenced yard close up. The town has only been seen from the air and at its landing.
+3. **Blackwind's middle:** the Nine Serpents (`stele-south`), the Blood Moon halls (`blackwindMarsh-bloodMoon`), the long walk (`blackwindMarsh-longWalk`), mist (`blackwindMarsh-fog`), Reedmoor at night (`reed-night`), and its piers on foot (no view yet).
+4. **Red Dust's city:** the main street by day and at dusk (`tea`, `redDust-street`), the gate (`redDust-gateOutside`), the caravan yard (`redDust-caravanYard`), Mapleford by day and night (`maple-st1`, `maple-night`).
+5. **Azure:** the falls from their foot and from the air beside the right-hand fall (the slab), the city from about 1 km up (`air-valley` is near it), the sect gate by day (`sect-gate`), the river at night (no view yet).
+6. **Rain**, once in any town street.
+
+For anything a player walks past, use a `stand` view at walking height. Most of what was wrong here showed only from there.
