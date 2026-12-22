@@ -1,0 +1,18 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json b/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/venomJungle.json
+@@ -141,10 +141,10 @@
+   "gates": [
+     {"road": "battlefield", "at": [4560, -5360], "model": "reedGate", "why": "the camp's own gate"},
+     {"road": "mother", "at": [4590, -5566], "model": "reedGate"},
+-    {"road": "battlefield", "at": [2992, -4428], "model": "reedGate", "why": "over the Dust River, where the battlefield ends"},
+-    {"road": "mirage", "at": [5590, -4120], "model": "reedGate", "why": "the last shade before the sand"},
+-    {"road": "warRoad", "at": [4660, -4002], "model": "reedGate", "why": "the war road comes in from the battlefield"},
+-    {"road": "warRoad", "at": [5066, -4010], "model": "reedGate", "why": "and goes out to the sand"}
++    {"road": "battlefield", "at": [2992, -4428], "model": "bambooGate", "why": "over the Dust River, where the battlefield ends"},
++    {"road": "mirage", "at": [5590, -4120], "model": "bambooGate", "why": "the last shade before the sand"},
++    {"road": "warRoad", "at": [4660, -4002], "model": "bambooGate", "why": "the war road comes in from the battlefield"},
++    {"road": "warRoad", "at": [5066, -4010], "model": "bambooGate", "why": "and goes out to the sand"}
+   ],
+   "woods": {
+     "thin": -0.16,

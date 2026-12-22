@@ -1,0 +1,59 @@
+diff --git a/art/blender/steamkit/coast.py b/art/blender/steamkit/coast.py
+--- a/art/blender/steamkit/coast.py
++++ b/art/blender/steamkit/coast.py
+@@ -50,10 +50,11 @@
+ 
+ # -- the beast ------------------------------------------------------------------------------------------------
+ 
+-def _vertebra(m, at, along, r, lod, spine=1.0):
+-    """One bone of a back: a drum, a spine standing on it, a wing either side."""
++def _vertebra(m, at, along, r, lod, spine=1.0, half=0.0):
++    """One bone of a back: a drum, a spine standing on it, a wing either side. `half` is half the drum's length, where the next bone lies further off."""
+     along = Vector(along).normalized()
+-    a, b, bone = Vector(at) - along * r * 0.62, Vector(at) + along * r * 0.62, _bone()
++    half = max(half, r * 0.62)
++    a, b, bone = Vector(at) - along * half, Vector(at) + along * half, _bone()
+     n = 9 if lod == 0 else 6
+     m.tube([(tuple(a), r * 0.98), (tuple(Vector(at)), r * 0.78), (tuple(b), r * 0.98)], bone, n=n, cap_start=True, cap_end=True, smooth=lod == 0)
+     if lod == 2:
+@@ -68,6 +69,17 @@
+         m.strut(tuple(Vector(at) + side * s * r * 0.6), tuple(Vector(at) + side * s * r * 1.75 + Vector((0, 0, r * 0.35))), r * 0.5, r * 0.26, bone)
+ 
+ 
++def _back(m, at, n, radius, lod, spine):
++    """A back of n bones along at(t), t from 0 to 1: each long enough to come within a hand of the next, and dried gristle in the gaps, so none hangs alone."""
++    on = [Vector(at(k / (n - 1))) for k in range(n)]
++    for k, p in enumerate(on):
++        t = k / (n - 1)
++        near = min((on[j] - p).length for j in (k - 1, k + 1) if 0 <= j < n)
++        _vertebra(m, p, on[min(n - 1, k + 1)] - on[max(0, k - 1)], radius(t), lod, spine=spine(t), half=near / 2 - 0.1)
++    if lod < 2:
++        m.tube([(tuple(p), radius(k / (n - 1)) * 0.7) for k, p in enumerate(on)], P.flat('#a08a5e', name='coastRope'), n=6, cap_start=True, cap_end=True)
++
++
+ def leviathan_ribs(spec, lod=0):
+     """The great cage of the leviathan's ribs, arched over the black sand as high as a four-storey house. People dry nets in
+     it, and walk through it to the boats."""
+@@ -77,10 +89,7 @@
+ 
+     def back(t):
+         return Vector((-half + 2 * half * t, 0, 9.0 + 6.4 * math.sin(math.pi * (0.1 + 0.8 * t))))
+-    for k in range(25 if lod < 2 else 13):
+-        t = k / (24 if lod < 2 else 12)
+-        p, q = back(t), back(min(1, t + 0.02)) if t < 1 else back(1) + (back(1) - back(0.98))
+-        _vertebra(m, p, q - p, 1.0, lod, spine=0.5 + math.sin(math.pi * t))
++    _back(m, back, 25 if lod < 2 else 13, lambda t: 1.0, lod, lambda t: 0.5 + math.sin(math.pi * t))
+     steps = 10 if lod == 0 else 6 if lod == 1 else 4
+     for k in range(count):
+         t = (k + 0.7) / (count + 0.4)
+@@ -180,9 +189,9 @@
+         t = k / (n - 1)
+         p = at(t)
+         r = 0.95 * (1 - 0.82 * t)
+-        _vertebra(m, p, at(min(1.0, t + 0.02)) - at(max(0.0, t - 0.02)), max(0.16, r), lod, spine=0.9 * (1 - t))
+         if r > 0.4:
+             cols.append(((p.x - r, p.y - r, -0.6), (p.x + r, p.y + r, p.z + r)))
++    _back(m, at, n, lambda t: max(0.16, 0.95 * (1 - 0.82 * t)), lod, lambda t: 0.9 * (1 - t))
+     return L._out(m, cols, 4.2)
+ 
+ 

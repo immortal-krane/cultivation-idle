@@ -1,4 +1,4 @@
-# Faults that belong to no single land: twenty-two drafts
+# Faults that belong to no single land: twenty-eight drafts
 
 Drafted 2026-12-21 and 22 against the working files. Others apply them: see the git log and `git status` for which are in. No change to the save's shape.
 
@@ -14,7 +14,7 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 **Memory for such a C# compile, measured:** 0.54 GB at most for one compiler, about 10 to 20 seconds for Core, Game and Editor together. 3.5 GB free is ample; the 5 GB margin is for Blender.
 **In the project, built and run in the game (2026-12-22, `67836a68`): 1 to 4 and 6 to 10.** They no longer apply, which is right. All passed but one point of 3: a burst without qi was not tried by its check, which was mended in `3c3a390d` and passed on the lands 9 to 12 pack.
 **In the project (2026-12-22, `3c3a390d`): `shop-keepers` and `stray-crags`**, put in by `lands-6-8`. They no longer apply, which is right. Reported from its build of Frostpeak, Kunlun and Mirage with `shop-keepers`: no kept place moved, 0 people walk into something, 0 without a way home. The other lands need their own rebuild for it. `stray-crags` is seen in the lands 9 to 12 pack: the rock over the side hall is gone. `shop-keepers`: the folk check passes there, but no picture shows it.
-**Not checked:** 5, 13 to 22, 25 and 26: nothing of them has been run or seen in the game (compiling is another matter: see above).
+**Not checked:** 5, 13 to 22 and 25 to 30: nothing of them has been run or seen in the game (compiling is another matter: see above).
 **`walks-by-goods` and `arch-trees`, reported by `lands-6-8` after its first build of lands 6 to 8 (2026-12-22):** `walks-by-goods` works: nobody walks into a thing. Walks with no way round went from 4 to 2 in Frostpeak, 2 to 4 in Kunlun and 0 to 2 in Mirage; a second build may change that. `arch-trees` is not enough alone: pines still stood before two gates. `lands-6-8` has added its own clearing (`ShowFaces`), not yet seen in the game.
 **3, a burst without qi:** proven. PASS on the lands 9 to 12 pack (2026-12-22), after the check was mended in `3c3a390d`.
 
@@ -42,6 +42,12 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 | `cave-door.patch` | A cave's way in looks like a dead end | kit build, land rebuild, pack |
 | `pier-lantern.patch` | Pier lanterns float under their arms | `--set mire` build, Blackwind rebuild, pack |
 | `stray-crags.patch` | Crags from one land stand in the next, one over a hall in the sect | Pack only |
+| `coast-backbone.patch` | The leviathan's back hangs in pieces | `--set coast` build, then pack |
+| `seat-view.patch` | A seat cannot ask for a longer clear view | goes in before `coast-plan`; that land's rebuild, pack |
+| `coast-plan.patch` | Stoneshelf's road, the green Coast, the seat facing trees | Coast rebuild, pack |
+| `plum-blossom.patch` | Plum blossom is big cut flakes | tree build, model sync, rebuild of each land with plums, pack |
+| `jungle-gate.patch` | The jungle's border has red town gates | `--set wildwood` build |
+| `jungle-gate-plan.patch` | The same: puts the new gate on the four border roads | after `jungle-gate`, never without it; Venom rebuild, pack |
 
 ## 1. Landing on a pier: `land-on-piers.patch`
 - **Player sees:** coming down over a pier or a low beach, they stop about 1.4 m over the water and never land.
@@ -276,6 +282,51 @@ In the usual form, for `-savecheck views`. **Run once by `lands-6-8`**; the note
 - **Others in the sect:** 612 E 723 N (partly inside a side hall), 762 E 776 N (buried under a hall), 870 E 932 N, 870 E 966 N and 845 E 868 N (hanging near dormitories). One stands on a road at 133 E 380 S.
 - **Fix:** the same rule hides the crags too. Nothing moves, and each land keeps its own. Kunlun hides the most needles near its borders (60 of 159), so look at its edges with Cloudpiercer and the Ember Wastes.
 - **Needs:** a pack. No land rebuild. **Checked:** applies and compiles. **Unproven:** not seen in the game. Take `fly-sect` again: the rock should be gone.
+
+## 27. The leviathan's back hangs in pieces: `coast-backbone.patch`
+- **Player sees:** the great skeleton's back bones float with sky between them (`bones.png`). The tail has the same gaps.
+- **Cause (read, and it matches the picture):** each bone is 1.24 m long and they stand about 2.6 m apart.
+- **Fix:** each bone is as long as its place, a hand short of the next, with dried gristle in the gaps. The ribs, the hung cloths and what one can walk into are unchanged.
+- **Needs:** `--set coast` build, then a pack. No new colour. It can go with `pier-lantern.patch` (another set).
+- **Checked:** applies; the Python compiles; drawn in the stand-in before and after, and the back and the tail read as one. Near model 5,790 to 6,078 shapes. **Unproven:** not seen in Blender or the game.
+- **Left as it is:** about 18 m between the back's end and the skull, and 16 m to the tail, have no bones at all.
+
+## 28. Three faults of the Coast's land: `seat-view.patch`, then `coast-plan.patch`
+Both are for the Coast's next rebuild. The plan patch changes only `Regions/leviathanCoast.json` (not its copy in `prep/plans/`), and nothing about the pier. The plan is safe without `seat-view`: the seat's view is then kept clear for 50 m only. The sums below use the last dry run's ground, not a new dry run.
+
+**Stoneshelf's road stands over a house.**
+- **Cause (from the dry run's numbers):** the Kunlun road crosses a hill 71 m high right before the village at 42 m. It cannot fall that fast, so it is still at 50 m by the first houses and is banked up nearly 4 m past them.
+- **Fix:** seven `mounds` lay the hill back along the road, as was done on the harbour's north road. The road's ground reaches 42.6 m before the houses. Steepest over 24 m: 17%, which is the road's limit.
+- **Houses:** only two buildings' ground moves, by 0.3 m (one of them the mine mouth).
+- **The slot:** the lookout trail ran through this same hill, so the lookout moves to 9550 E 424 N: 71 m high, about 165 m of trail and 1.4 m at the deepest cut by my sums, with a view slightly wider than today's. The old one had a slot 5.4 m deep.
+- **Look at:** `stone-st1`; the report's lines for the Kunlun road and the lookout trail; people in Stoneshelf. `stoneshelf-slot` must be aimed again.
+
+**The land is too green away from the shore.**
+- **Fix:** greyer, shorter grass (`787c5c`, `blades` 0.45), and `bare` 0.5, so ferns, low plants and flowers grow only where a patch asks for more grass: the north farms, Saltgrass, the gold plateau, and just about at Gullwatch. Green bushes stay; `"bushes": 0` would take them too. The border keeps wild bushes and drops the low plants.
+- **Judge by eye:** the colour is a choice between the greys already used at the villages. If it is now too bare, put `bare` back to 0.2 first.
+
+**The seat facing the bones faces a wood.**
+- **Cause (read):** the seat could be anywhere within 160 m and turned to the longest view, which was not the bones.
+- **Fix:** it goes to a knoll at 10612 E 914 N, side on to the skeleton and about 140 m off, faces it (`face`), and keeps trees out for 125 m (`view`, new). By the sums the ground hides none of it, and there is an easy way up from the beach road.
+- **Risk:** moving one kept place can move others placed after it. Compare the kept places after the dry run. `seat-bones` must be aimed again.
+- **Checked:** both apply; the plan is still a valid file. **`seat-view` is not compiled** (one line of C#).
+
+## 29. Plum blossom is big cut flakes: `plum-blossom.patch`
+- **Player sees:** a black trunk with a few dozen red and white shards the size of a head (`plum-st1.png`).
+- **Cause:** it is still the website's old solid model, 1,250 shapes in all. There is nothing in it to tune.
+- **Fix:** a plum of the Steam game's own in `trees.py`, beside the willow: crooked boughs, upright twigs, 575 small open flowers. The website keeps its old tree.
+- **Needs:** `trees.py -- plumBlossom` in Blender, `node unity/tools/sync-models.mjs`, then a rebuild of each land with plums (the far picture is baked per land), then a pack.
+- **Cost:** 4,041 shapes near by, against 1,250 now and 5,154 for the willow. It is drawn so only within 62 m. **Measure the frame time in Soul Valley**, where it is the commonest tree.
+- **Checked:** applies; the Python compiles; drawn in the stand-in, where it reads as a tree in flower. **Unproven:** the baked colours, and the far picture.
+
+## 30. The jungle's border has red town gates: `jungle-gate.patch`, then `jungle-gate-plan.patch`
+- **Cause (read):** the plan asks for `reedGate`, which is a red memorial gate made for Blackwind. It is left alone, since Blackwind and the Fens use it.
+- **Fix:** a new `bambooGate`: lashed bamboo, a thatched cap, creepers. About 8 m between the posts and nearly 5 m clear. It goes on the four border roads. The two gates inside the jungle, at the camp and on the Mother's road, stay red.
+- **Needs:** `--set wildwood` build, a Venom rebuild, a pack. No new colour, so the Southern Wilds' pieces should keep theirs (read).
+- **Checked:** both apply; the Python compiles; drawn in the stand-in. 4,708 / 1,388 / 100 shapes. **Unproven:** not seen in Blender or the game.
+
+## 31. Order for 27 to 30
+All six apply together, in the order of the table, with `pier-lantern` too. Kit and tree builds first, then the lands, then one pack. Nothing here was compiled, dry-run or built: the owner was playing.
 
 ## Already closed, or waiting for a rebuild
 - **"Found from too far off", 13 places:** no patch. The list in `SECRETS.md` says the opposite: the place to stand was *outside* the finding distance. `Folk.Reach` now also counts standing at the builder's spot. The bell under the ice and the turtle island are found from their shore, about 62 to 64 m off, because nobody can walk to them.
