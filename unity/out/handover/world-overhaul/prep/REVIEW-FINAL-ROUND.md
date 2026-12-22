@@ -105,3 +105,31 @@ By reading only, with places taken from the built Frostpeak. Not compiled, not r
 - **The hours** still strike as before, and by hand it waits until they are done. Nothing is saved or paid.
 - **The check** tests what a player does: offered, one stroke, none at once, offered again. It does not try the key while riding, or the beast called from the lower terrace: try both by hand once.
 - It applies to today's scripts on its own, too.
+
+## Fourth review: the open granary (`cb948fca`, `insides.md`)
+
+By reading and arithmetic only: nothing built, compiled or run. **Cleared for step 1b once mend 13 is in.** Everything else is sound or is a thing to look at.
+
+### 13. The step inside the door is too close under the lintel
+`granary.py`, `DEEP = -0.9`.
+- **Cause (worked out from the walker's own size: 1.8 m, radius 0.35, skin 0.04, step 0.3).** The 20 cm step stops the body when its middle is 0.20 m past the lintel's inner face, so its head is still partly under the lintel. There it can rise 0.18 m, and it needs 0.16. That leaves about 2 cm. The search copied from the room check does not see this: it looks at places to stand, not at the rise between them.
+- **What could go wrong:** the player sticks on the step in all 135 granaries, or bumps the lintel when running out. Not proven: by the sum it just passes.
+- **Mend:** `DEEP = -0.65`. The body is then clear of the lintel before it meets the step (0.45 m past it) and can rise the full 0.3. The room's floor follows the number by itself, and no furniture stands there. The door leaves gain 25 cm too (question 3).
+- **Proof:** "Check the insides" walks a real body in and out, so it will show either way.
+
+### The four questions
+1. **The ramp, 38.5 degrees against 40: enough.** The slope collider is made from exact corners. The builder makes the granary at 4 by 4 m and never stretches it (`Raise`, `NamedPick`; a `land` model's height is always 1), so the angle stays. The game's walker and the check's have the same 40. Doorway raises it to 50 only inside, which the ramp does not need.
+2. **The sill 20 cm under the floor: nothing breaks.** `Inside` looks 0.4 m over the feet, so sill and floor both count. "Shut" fills the doorway from sill to lintel. The door opens from 3.2 m, which takes in the foot of the steps. The room check looks for the place at the true floor's height. `FloorOf` gives people's paths the sill's height, 20 cm low, but nobody lives there.
+3. **The leaves: right.** Each is 0.55 m, hung on its own side, and both swing inward. At 84 degrees the tip is 5 cm short of the raised floor today, 30 cm after mend 13. At the hinge a leaf may cut some 5 mm into the cheek board, hidden by the post. The other halls' leaves come out as before.
+4. **The order of rows in `kit.json`: not relied on.** Models are found by name. Where the builder does pick from the list, it takes only houses, shops and stalls, and the two new rows are neither. Rooms go by the number in their name. The next whole build will write the rows a little earlier in the file, with no effect.
+
+### Also checked
+- **The private build is private.** `build.py` run from the copy finds the repo for its shared parts, but writes to `_granary/out`, never to `art/models`.
+- **Two files are called `granary.py`** (`art/blender/granary.py` is the web game's). `build.py` looks in its own folder first, so it takes the right one. Anything new that imports these parts must keep that order.
+- All three patches go onto today's files by themselves. The three words name rooms that are in the kit: `beastHall`, `dorm`, `scriptures`.
+- Nobody is put in the room: it has no bed, seat or named place.
+
+### To know at the check
+- **Use "Check the insides", not "Check again the insides found wrong".** The second cuts the name at the first bracket, and a hall's or granary's title has one, so it would skip them all. An old fault, not this draft's.
+- **A rider passing within about 2.7 m of a granary is set down,** as at any house one can enter. New for granaries; see that none stands that close to a road.
+- **The steps are solid, the ladder was not.** See that nobody of the village walks through them.
