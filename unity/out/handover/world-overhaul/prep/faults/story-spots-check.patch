@@ -1,22 +1,16 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
-@@ -120,7 +120,19 @@
+@@ -120,7 +120,13 @@
              {
                  var s = land.sites.Find(b.site); if (s == null) { said.Add("FAIL " + key + ": no place " + b.site); yield break; }
                  yield return Put(s.stand, s.yaw); how = "stood at " + s.id;
 -                if (b.verb.Length > 0) { yield return Up(() => s.at, 1.2f, 9f); yield return Until(() => Stories.Speaking, 3f); bool asked = Stories.Speaking;
-+                if (b.dry) // the nearest ground out of the water, as somebody walking there would be asked
++                if (b.dry) // first out into the water, where it must not be asked; then back to the stand on the shore, where it must
 +                {
-+                    bool found = false;
-+                    for (float r = 14f; r < b.within - 1f && !found; r += 2f)
-+                        for (int a = 0; a < 36 && !found; a++)
-+                        {
-+                            var q = s.at + Quaternion.Euler(0, a * 10f, 0) * Vector3.forward * r; RaycastHit hit;
-+                            if (!Physics.Raycast(q + Vector3.up * 12f, Vector3.down, out hit, 30f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || hit.point.y > s.at.y + 2f || Waters.Over(hit.point, out _) > hit.point.y - 0.02f) continue;
-+                            found = true; yield return Put(hit.point + Vector3.up * 0.1f, Yaw(Flat(s.at - hit.point)));
-+                        }
-+                    how = found ? "stood dry before " + s.id : "NO dry ground before " + s.id;
++                    yield return Up(() => s.at, 1.2f, 9f); var wet = w.transform.position; float deep = Waters.Over(wet, out _) - wet.y;
++                    said.Add((deep <= 0.1f ? "LOOK (could not set up) " : Stories.Speaking ? "FAIL " : "PASS ") + key + ": not asked while standing in " + deep.ToString("0.0") + " m of water");
++                    yield return Put(s.stand, s.yaw);
 +                }
 +                if (b.verb.Length > 0) { if (!b.dry) yield return Up(() => s.at, 1.2f, 9f); yield return Until(() => Stories.Speaking, 3f); bool asked = Stories.Speaking;
                      if (!asked && ByAir.Contains(key)) { w.Teleport(s.at + Vector3.up * 12f, s.yaw); w.Fly(); yield return Until(() => Stories.Speaking, 4f); asked = Stories.Speaking; how += ", flown over it"; }

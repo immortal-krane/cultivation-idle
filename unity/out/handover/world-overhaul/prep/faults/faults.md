@@ -412,16 +412,17 @@ All four are faults of the game. In the third the check made it look worse. No w
 
 | Story | Cause (read and measured) | Mend |
 | --- | --- | --- |
-| "Twelve stones" | The seat is 34 m from the Circle and faces 175 degrees away from it | `story-seats`: the seat stays and faces the Circle |
+| "Twelve stones" | The seat is 34 m from the Circle and faces 175 degrees away from it | `story-seats`: the seat faces the Circle. It is looked for again by its new view, so it may shift by up to about 8 m; harmless |
 | "No beast" | The seat faces 85 degrees away from the Mother Tree, into the wood; and nothing sends the beast off | `story-seats`: faces the tree, trees kept out of the view. `story-spots`: while one sits there the beast lies back 14 m behind |
-| "The water is down" | There is no tide. It was asked within 32 m, in the water too; the check also walks up to the gate | `story-spots`: asked only on dry ground, within 40 m (the nearest is 28 m off). `story-spots-check`: the check stands there |
+| "The water is down" | There is no tide. It was asked within 32 m, in the water too; the check also walks up to the gate | `story-spots`: asked only on dry ground, within 40 m (the nearest is 28 m off). `story-spots-check`: the check wades out first, where it must not be asked, then goes back to the gate's own stand on the shore, where it must |
 | Mo Gang | Their spot, written by hand, is inside a house of Frostpeak built since | `story-spots`: 6 m west, onto the lane, over 2 m from any house |
 
 - **Order:** `seat-view` before `story-seats` (without it the word `view` does nothing); `stories-check-reach` before `story-spots-check`, which does not apply without it.
 - **Needs:** `story-spots` and its check, a pack. `story-seats`, a rebuild of Soul Valley and Venom Jungle, then a pack.
 - **If Frostpeak is rebuilt,** see that no house lands on Mo Gang's new spot (4077.8 E, 2922.0 N).
 - **Checked:** these and `cave-lines` apply with the 18 patches of the run list, in its order, on a throwaway index; both plans are valid. **Not compiled, not dry-run, not built, not seen.**
-- **Proof:** a dry run with both seats where they are now; the four pictures again; the beast behind the player at the Mother Tree and back at their side on rising.
+- **Mended 2026-12-22 after `cleanup-1-4`'s review:** the check's first form looked for dry ground by the gate's height, which is the sea bed's (-6.0 m), so it could never have passed. The stand is at 0.07 m, over water at 0.05 m.
+- **Proof:** a dry run with `seatMother` where it is now and `seatCircle` within 8 m, and no "no room for" line naming either; the four pictures again; the beast behind the player at the Mother Tree and back at their side on rising.
 - **Same kind of fault, not drafted:** other seats named for a thing also face away from it: `seatShrine` (Fens, 126 degrees off the Sunken Shrine), `seatRibs` (Coast, 120 off the jaw; `coast-plan` may cover it).
 
 **The order to put everything in, with times:** `../RUN-LIST-FINAL-ROUND.md`.
