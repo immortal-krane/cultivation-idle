@@ -9,9 +9,11 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 **Checked, 10:** see its section.
 **Checked, 11 to 13:** each applies over the working files of 2026-12-22. 11 and 12 together compile with Unity's own compiler (outputs outside the project): 0 errors, no new warnings. 13 is still a valid plan file. No dry run and no land build.
 **Already in the working files (2026-12-22):** `walks-by-goods` and `arch-trees`, put in by `lands-6-8`. They no longer apply, which is right.
-**Checked, 14 to 21:** the six new patches and `emberhook-pine` apply together, in two opposite orders. The Python was run through a small stand-in for Blender (no Blender was allowed), which counts the shapes and draws rough pictures. **Not compiled, no shader compiled, no Blender, no Unity.**
+**Checked, 14 to 21:** the six new patches and `emberhook-pine` apply together, in two opposite orders. The Python was run through a small stand-in for Blender (no Blender was allowed), which counts the shapes and draws rough pictures. **No shader compiled, no Blender, no Unity.**
+**Compiled, 2026-12-22 12:47:** the seven drafts with C# still to go in (`shop-keepers`, `cave-door`, `stray-crags`, `cave-rock`, `ember-look`, `poor-windows`, `island-breathes`), with Unity's own compiler, on copies outside the project, over the working files of that minute. The first three together, all seven together in two opposite orders, and `cave-rock`, `ember-look` and `island-breathes` each alone: 0 errors, no new warnings. The new shaders (`Cave.shader`, `Fire.shader`) are not covered: only Unity can compile them.
+**Memory for such a C# compile, measured:** 0.54 GB at most for one compiler, about 10 to 20 seconds for Core, Game and Editor together. 3.5 GB free is ample; the 5 GB margin is for Blender.
 **In the project, built and run in the game (2026-12-22, `67836a68`): 1 to 4 and 6 to 10.** They no longer apply, which is right. All passed but one point of 3: a burst without qi was not tried by its check, which is mended and needs the next pack.
-**Not checked:** 5, 13 to 22, 25 and 26: nothing of them has been run or seen in the game.
+**Not checked:** 5, 13 to 22, 25 and 26: nothing of them has been run or seen in the game (compiling is another matter: see above).
 **`walks-by-goods` and `arch-trees`, reported by `lands-6-8` after its first build of lands 6 to 8 (2026-12-22):** `walks-by-goods` works: nobody walks into a thing. Walks with no way round went from 4 to 2 in Frostpeak, 2 to 4 in Kunlun and 0 to 2 in Mirage; a second build may change that. `arch-trees` is not enough alone: pines still stood before two gates. `lands-6-8` has added its own clearing (`ShowFaces`), not yet seen in the game.
 **3, a burst without qi:** still not proven. Its check is being run again by `lands-6-8`.
 
@@ -234,7 +236,7 @@ Look at the Blender pictures before any land build: the Colossus's face and hand
 - **Needs:** a shared kit build, then a rebuild of each land with a cave, then a pack. No new colour name, so today's sheet should stay as it is (read). One dark colour on it gets darker; only the caves and mines wear it.
 - **Order:** after `cave-rock.patch`, in the same kit build. It applies with or without it.
 - **Checked:** applies; the Python compiles; drawn in the stand-in before and after, and it reads as an opening. The bones and other things left in the caves use their old dice. The grass is left out where blades are planted, not in the shared mask, which also says where trees may stand.
-- **Unproven:** the C#, not compiled; how it looks in the game's light; the seam where the cave meets the crag.
+- **Compiled:** 0 errors. **Unproven:** how it looks in the game's light; the seam where the cave meets the crag.
 
 ## 23. The falls are a flat white sheet: no patch
 - **Player sees:** by day, one white sheet with a hard line across its top. Better at night.
@@ -270,9 +272,9 @@ In the usual form, for `-savecheck views`. **Run once by `lands-6-8`**; the note
 - **Player sees:** a mossy rock, about 10 m wide, that seems to block the sect's second stair. It is not on the stair: it hangs over the roof of a side hall at 657 E 701 N, its foot 12 m above the ground, and hides the stair from the air. The stair itself is clear.
 - **Cause (read, and found in the built scene):** it belongs to the Red Dust (`redDust/Heart.unity`). `Spires` in `FoothillsWilds.cs` scatters crags over a land's whole rectangle, and the rectangles overlap. The game hides a land's trees on a neighbour's ground (`LeaveNeighbours` in `Wilds.cs`), but not its crags.
 - **How many:** 262 of 2,640 in the built scenes, from 13 of the 16 lands (the Foothills, the Fens and the Venom Jungle have none astray). 35 stand on Azure's ground. Set against the foretold ground, 31 of the 262 hang 2 m or more clear and 51 are wholly buried. Most of the rest look like ordinary rocks.
-- **Others in the sect:** 612 E 723 N (over a side hall), 870 E 932 N, 870 E 966 N and 845 E 868 N (hanging near dormitories). One stands on a road at 133 E 380 S.
+- **Others in the sect:** 612 E 723 N (partly inside a side hall), 762 E 776 N (buried under a hall), 870 E 932 N, 870 E 966 N and 845 E 868 N (hanging near dormitories). One stands on a road at 133 E 380 S.
 - **Fix:** the same rule hides the crags too. Nothing moves, and each land keeps its own. Kunlun hides the most needles near its borders (60 of 159), so look at its edges with Cloudpiercer and the Ember Wastes.
-- **Needs:** a pack. No land rebuild. **Checked:** applies. **Unproven:** not compiled, not seen in the game. Take `fly-sect` again: the rock should be gone.
+- **Needs:** a pack. No land rebuild. **Checked:** applies and compiles. **Unproven:** not seen in the game. Take `fly-sect` again: the rock should be gone.
 
 ## Already closed, or waiting for a rebuild
 - **"Found from too far off", 13 places:** no patch. The list in `SECRETS.md` says the opposite: the place to stand was *outside* the finding distance. `Folk.Reach` now also counts standing at the builder's spot. The bell under the ice and the turtle island are found from their shore, about 62 to 64 m off, because nobody can walk to them.
