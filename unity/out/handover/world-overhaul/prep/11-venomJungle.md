@@ -1,7 +1,7 @@
 # 11 Myriad Venom Jungle: ready to build, 2026-12-21
 
 Plan: `prep/plans/venomJungle.json` (today's plan, edited). Views: `prep/views/venomJungle.txt`, 30.
-**Dry run without Unity, 2026-12-21**, this plan except two waystones and a hitch rail moved off the road since. This last version is **not measured yet**; I expect the same counts.
+**Dry run without Unity, 2026-12-21**, of an earlier version. **This version was never run:** two tries on 12-22 waited 13 hours in all and found no gap between Unity and the game. Changed since that run: ground laid back beside two deep road cuttings (`mounds`), the arrival, and the pieces at the three halts (`78f8b92e`, 12-22 11:47). So every count below is **expected** for this plan, and the mounds may move some kept places. **Do step 3 here before the build, and read the mirage road's steepness near 4975 E, -5289 N.** Checked by script on the ground of that run: nothing set round a place in this newest plan is on a road, in water or in a house.
 **Nothing was built in Unity or seen in the game.** Marks: **measured** = that dry run, **expected** = not run, **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
 **Checked by script, 2026-12-21** (no Unity): the plan parses, every model is in the kit or the set, no arch, halt, seat or walk stands in water, nothing set round a place is on a road, in water or in a house, and no house's middle lies in another. **Plot outlines:** one barn and farmhouse touch by 0.7 m near 4987 E, -4965 N in Fernwater. Those plots are today's, not new. Outlines used older ground (12-18 and 12-19).
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project** (by `ember-finish`, uncommitted until Ember is done). Do not apply them again.
@@ -25,7 +25,7 @@ cp world-overhaul/prep/plans/venomJungle.json ../../AscendantDaoSteam/Assets/Wor
 python batch/spans.py work venomJungle --force
 ```
 3. **Two dry runs**, 1 to 2 minutes and about 1 GB each, no Unity: first today's plan, saved as `dry0.json`, then the new plan. Never beside a pack or the game. It writes `batch/run-now/unity/out/venomJungle.json`, `-report.txt`, `-road-ways.txt`, `-place-ways.txt`. Compare the two with a copy of `unity/out/overhaul/v1/cmp.py` (change its two file names in line 2).
-4. **The second report should say** (measured, unless marked):
+4. **The second report should say** (measured on the 12-21 version, **expected** for this one):
    - Roads 25, bridges 3, the same as the first run. Nineleaf 46, Fernwater 18, Mistpen 16, Saltvine 16, countryside 6: all placed.
    - `a gate over` 6 times (was 2). New: 2993,-4428, 5591,-4119, 4659,-4002 and 5066,-4012. The 3 halts have a line each.
    - Kept places: 3 fish, 12 herb, 1 hidden, 2 hunt, 1 king, 1 lair, 3 land, 3 landmark, 17 meeting, 2 ore, 6 seat, 3 secret, 12 shelter, 10 wood. Same counts.

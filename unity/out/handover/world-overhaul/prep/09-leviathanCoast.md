@@ -1,7 +1,7 @@
 # 9 Leviathan Coast: ready to build, 2026-12-21
 
 Plan: `prep/plans/leviathanCoast.json` (today's plan, edited). Views: `prep/views/leviathanCoast.txt`, 41.
-**Dry run without Unity, 2026-12-22 01:05**, this plan except two seats moved since (`seatNorth`, `seatFerry`). Those two are **not measured yet**.
+**Dry run without Unity, 2026-12-22 05:02**, with all six seats found. **The plan changed after that run** (`78f8b92e`, 12-22 11:47): other pieces at the four halts, and trees kept clear of both harbour towers and the Tide Bell. The counts below are measured on the plan before that, and **expected** for this one. Checked by script on the ground of that run: nothing set round a place in this newest plan is on a road, in water or in a house.
 **Nothing was built in Unity or seen in the game.** Marks: **measured** = that dry run, **expected** = not run, **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
 **Checked by script, 2026-12-21** (no Unity): the plan parses, every model is in the kit or the set, no arch, halt, seat or walk stands in water, nothing set round a place is on a road, in water or in a house, and no house's middle lies in another. **Plot outlines:** two pairs touch, by 0.8 m at most, near 9807 E, 362 N in Tidewatch. Those plots are today's, not new. Outlines used older ground (12-18 and 12-19).
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project** (by `ember-finish`, uncommitted until Ember is done). Do not apply them again.
@@ -28,7 +28,7 @@ python batch/spans.py work leviathanCoast --force
 4. **The second report should say** (measured, unless marked):
    - Roads 25, bridges 5, the same as the first run. Tidewatch Harbour 93 of 96, Ribstead 18 of 18, Dewfield 18 of 18, Saltgrass 13 of 13, Stoneshelf 12 of 14, Gullwatch 13 of 13, countryside 12 of 12. The two missing at Stoneshelf gave their room to a new shop front. In all 186 footprints (was 188).
    - `a gate over` 6 times (was 4). New: Cloudpiercer 9802,1509 and south 8085,-379; the Kunlun one now at 9270,557. The 4 halts have a line each.
-   - Kept places: 3 fish, 10 herb, 1 hidden, 2 hunt, 1 king, 1 lair, 3 land, 3 landmark, 7 meeting, 6 ore, 6 seat, 3 secret, 10 shelter, 8 wood: 64, was 66. The last run had 5 seats; the sixth is `seatNorth`, moved since (**expected**). Two rain shelters go because the halts have roofs: a roof is 44 m away on average (was 45) and 154 m at most (was 166).
+   - Kept places: 3 fish, 10 herb, 1 hidden, 2 hunt, 1 king, 1 lair, 3 land, 3 landmark, 7 meeting, 6 ore, 6 seat, 3 secret, 10 shelter, 8 wood: 64, was 66. The sixth seat is `seatNorth`, at 10701 E, 1372 N; `seatFerry` is at 9160 E, -375 N. Two rain shelters go because the halts have roofs: a roof is 44 m away on average (was 45) and 154 m at most (was 166).
    - In **Unity's** report, not the dry run (expected): `ferns, low plants and flowers kept off bare ground: N`, with N over 0.
    - In **Unity's** report, not the dry run (expected): `models used` names `hmCoast…`. Town houses (`resCommon`, `resRich`) stay in Tidewatch only. No `no kit model fits`, no `with no model`.
    - Steepest on the paths: beach tower 28% (was 35), Sea Gate pavilion 32% (was 35), ridge pagoda 25% (was 34), slip 16% (was 12). The Saltgrass lookout trail is still 35%.

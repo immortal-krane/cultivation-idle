@@ -1,7 +1,7 @@
 # 10 Valley of Wailing Souls: ready to build, 2026-12-21
 
 Plan: `prep/plans/soulValley.json` (today's plan, edited). Views: `prep/views/soulValley.txt`, 27.
-**Dry run without Unity, 2026-12-22 01:18**, this plan as it is.
+**Dry run without Unity, 2026-12-22 01:18**. **The plan changed after that run** (`78f8b92e`, 12-22 11:47): the inner Willowmere gate, the Frostpeak gate and the arrival moved, other pieces at the three halts, and trees in groups. The counts below are measured on the plan before that, and **expected** for this one. Checked by script on the ground of that run: nothing set round a place in this newest plan is on a road, in water or in a house.
 **Nothing was built in Unity or seen in the game.** Marks: **measured** = that dry run, **expected** = not run, **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
 **Checked by script, 2026-12-21** (no Unity): the plan parses, every model is in the kit or the set, no arch, halt, seat or walk stands in water, nothing set round a place is on a road, in water or in a house, and no house's middle lies in another. **Plot outlines:** five pairs of Lantern Rest plots do at their edges, the worst by 2.8 m near -2581 E, 2042 N and 2.4 m near -2573 E, 2058 N; look there for a wall inside a wall. Those plots are today's, not new. Outlines used older ground (12-18 and 12-19).
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project** (by `ember-finish`, uncommitted until Ember is done). Do not apply them again.
@@ -32,7 +32,7 @@ python batch/spans.py work soulValley --force
 3. **Two dry runs**, 1 to 2 minutes and about 1 GB each, no Unity: first today's plan, saved as `dry0.json`, then the new plan. Never beside a pack or the game. It writes `batch/run-now/unity/out/soulValley.json`, `-report.txt`, `-road-ways.txt`, `-place-ways.txt`. Compare the two with a copy of `unity/out/overhaul/v1/cmp.py` (change its two file names in line 2).
 4. **The second report should say** (measured, unless marked):
    - Roads 18, bridges 3, the same as the first run. Lantern Rest 96, Gorgehead 14, Plumbank 18, Lampfold 12, countryside 18: all placed.
-   - `a gate over` 6 times (was 3). The three inner gates are today's and stand where they did. New: Azure -1313,1178, Willowmere -2209,306, Frostpeak -337,2287. The 3 halts have a line each.
+   - `a gate over` 6 times (was 3). Two of the three inner gates stand where they did; the inner Willowmere one is moved to about -2379,1171 (**expected**). New: Azure -1313,1178, Willowmere -2209,306, Frostpeak about -298,2305 (**expected**; the run had it at -337,2287, half buried). The 3 halts have a line each.
    - Kept places: 3 fish, 9 herb, 1 hidden, 2 hunt, 1 king, 1 lair, 3 land, 3 landmark, 13 meeting, 10 ore, 5 seat, 3 secret, 12 shelter, 5 wood. Same counts; some herbs, wood and clearings stand elsewhere.
    - The path to the Circle's west pavilion: 22% (was 28).
    - `no room for the long bank` is there today as well.
@@ -91,7 +91,7 @@ Good, leave alone: violet ground, stone needles, the Circle, the great bridge, t
 - **Ground:** the main violet stays. Five patches: a wide blend, the green country, Plumbank, Gorgehead, Lampfold.
 - **Trees:** plum and dead trees stay the land's look, so `blossom` is **not** set to 0: that would turn planted plums into willows. A swap list does the work, with plum groves and dead lone trees (`grove`, `lone`). Frostpeak's tall and dark firs are still borrowed at its border, on purpose, so the two woods mix.
 - **Houses:** `homesSoul` in four towns and the farms; Lantern Rest has `keep: "market"`.
-- **Arches:** `soulGate` near each border: Azure (-1313, 1178), Willowmere (-2214, 310), Frostpeak (-340, 2283). The three inner gates stay.
+- **Arches:** `soulGate` near each border: Azure (-1313, 1178), Willowmere (-2214, 310), Frostpeak (-298, 2305). Two inner gates stay; the inner Willowmere one moves to -2379, 1171.
 - **Border country:** a `border` entry (dead trees, plums, stones; ground fades over 160 m).
 - **Halts:** `haltAzure`, `haltWillow`, `haltFrost`, added last in `places`.
 - **Lone places:** things round the Circle, Last Word, Empty Armour, the three pavilions and two Nine Star halls. The Circle's own ring is left clear.

@@ -1,7 +1,7 @@
 # 12 The Thousand Isles: ready to build, 2026-12-21
 
 Plan: `prep/plans/thousandIsles.json` (today's plan, edited). Views: `prep/views/thousandIsles.txt`, 27.
-**Dry run without Unity, 2026-12-22 01:18**, this plan as it is.
+**Dry run without Unity, 2026-12-22 01:18**. **The plan changed after that run** (`78f8b92e`, 12-22 11:47): other pieces at the three halts, and trees kept clear of the palace, the lotus pavilion, the harbour bell and the lighthouse stele. The counts below are measured on the plan before that, and **expected** for this one. Checked by script on the ground of that run: nothing set round a place in this newest plan is on a road, in water or in a house.
 **Nothing was built in Unity or seen in the game.** Marks: **measured** = that dry run, **expected** = not run, **seen** = in a picture, **read** = from a report or code, **unproven** = needs the build.
 **Checked by script, 2026-12-21** (no Unity): the plan parses, every model is in the kit or the set, no arch, halt, seat or walk stands in water, nothing set round a place is on a road, in water or in a house, and no house's middle lies in another. **Plot outlines:** two pairs touch, by 0.9 m near 9160 E, -2054 N and 0.4 m near 9109 E, -2080 N in Pearlhaven. Those plots are today's, not new. Outlines used older ground (12-18 and 12-19).
 `shared-homes`, `border-country`, `small-fixes` and `stories` are **already in the project** (by `ember-finish`, uncommitted until Ember is done). Do not apply them again.
