@@ -2,6 +2,23 @@
 
 Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
 
+## 2026-12-22 twenty-first session, lands 1 to 4 run x1, two packs (Claude Opus 5.6)
+Commit `67836a68`, pushed, not deployed; save version 169 (from the web release), shape unchanged by this work. Every number is from the final build and pack, from logs, unless marked "first". Final pack 05:53:41, 4128 MB, 1799 s, 0 errors. First pack 03:29:12, 4127 MB, 1632 s, 0 errors.
+- Azure was rebuilt for the final pack; Red Dust, Blackwind and Willowmere are the builds of the first.
+- Kept places against the version before: 74, 69, 75, 65, none moved, none gone, none new. (The first four-land build moved 77: one land's woods settings carried into the next. Mended in `LandBuild.cs`, `Take`.)
+- Borders 386 edges, 0 over 2 cm, worst 1.0 cm. Lone places 150, 172, 170, 134 walked, 0 cut short. Roads 128, 80, 144, 138, 0 cut short. (Order: Red Dust, Blackwind, Azure, Willowmere.)
+- Walks touching a thing: 0 in all four. No way home: Azure 1, others 0. Walk into something: Cloudrest 1 of 1012, Reed Landing 1. More than 30 cm off the ground: Cloudrest 1 (0.31 m).
+- Border country, trees, boulders, small things: Red Dust 193, 47, 662; Blackwind 242, 53, 918; Azure 126, 20, 336; Willowmere 129, 11, 465.
+- Saves: a made-up version 168 and a version 169 cultivator each open, are walked, save as 169 and open again where they were left. 0 exceptions.
+- Game, one at a time: kept places 0 wrong of 74, 69, 75, 65. Twenty walks clear both ways. Folk 89 PASS 0 FAIL. Hunts 24, caves 28, shared names 15, map 16, perch 15 PASS, each 0 FAIL. Stories 0 wrong of 6, 8, 7, 7, 17 (with Ember). 0 exceptions.
+- **Greymane's den: 6 runs of 6 passed**, 10 PASS each; home in 9 to 16 s, and he fell in 116 to 150 s.
+- Azure's landing: walked from the bank onto the planks and back as one trip, twice, 0 stuck. The first form of this check **FAILED** on the way back: it set the player down on the riverbed under the planks, a fault of the check.
+- Faults check: 3 PASS, **1 FAIL**: the burst without qi was not tried, because the qi came back faster than the check spent it. Not proven in the game.
+- First pack only: 1 den run of 1 FAILED (Greymane, mended since); one caves run 1 FAIL (Hermit's Empty Cave, 4.5 m from its mouth), the next two 0; one walk crashed at its start and passed when run again.
+- Frame times, median ms: sect-gate 4.3, night on the sect road 4.1 to 4.4, night from the air 3.1; the 53 land views 2.4 to 5.5. Taken while Unity was building another land.
+- `npm test -- src/steam/folk.test.ts src/steam/roundtrip.test.ts src/steam/places.test.ts` on the merged code: 46 of 47. The one that failed ("the first pill", an uncommitted draft of another session) passes 2 times in 3: a brew can spoil.
+- Pictures: `unity/out/overhaul/x1/f/land` (53), sheets `x1/z1.jpg`, `z2.jpg`, fights `z3.jpg`, night `s-night.jpg`. Seen by me at sheet size. Not played by hand, not heard.
+
 ## 2026-12-22 twentieth session, Ember Wastes run w1, third rebuild (Claude Opus 5.6)
 Commit: see `SESSION-HANDOVER.md`. Not deployed; save version 168, shape unchanged. Every number is from the final build, from logs. Pack done 2026-12-21 23:26:55, 4127 MB, 1767 s, 0 errors.
 - Patches `shared-homes`, `border-country`, `small-fixes`, `stories`: applied, compiled, 0 errors. Red Dust dry run before and after: every output file the same.

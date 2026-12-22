@@ -1,5 +1,7 @@
 # 04 Red Dust Crossroads (`redDust`)
 
+Status (2026-12-22, session 21, run x1, commit `67836a68`): tidied with lands 1 to 4: the border country and the green roads, keepers at the three village shops, the porter clear of his barrels. Kept places 0 wrong of 74, 0 ways cut short, 0 walks touching a thing. Not played by hand. Detail: `SESSION-HANDOVER.md` session 21.
+
 ## For the next rebuild, made 2026-12-22, not in Unity
 - **Kilnrow's own cavern.** `blender --background --factory-startup --python art/blender/steamkit/build.py -- --set caves` (about 10 seconds), then `prep/finds.patch` (it looks for `cavern_kilnrow` behind that one mouth and changes
   no other), then "Make the rooms again" in Unity, then rebuild the land. Without the model the mouth opens on the Foothills' mine as today. Then run the caves check again: the way down has a new shape. Picture: `prep/structures/mine-kilnrow.jpg`.

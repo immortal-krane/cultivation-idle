@@ -1,5 +1,7 @@
 # Clean-up of lands 1 to 4: Azure, Willowmere, Blackwind, Red Dust
 
+**DONE 2026-12-22, commit `67836a68` (session 21): built, packed and checked. What is left is at the top of `../KNOWN-ISSUES.md`. Below is the plan as it was.**
+
 Written 2026-12-21 from the known issues, the check files, the code and the newest pictures. Nothing was run.
 "Seen" is a picture this session opened. "Check" is a line in a Unity check file. "Code" is read, not run.
 Lands were last built: Azure 12-19 18:23, Willowmere 12-20 15:34, Blackwind 12-21 02:11, Red Dust 12-21 08:10.

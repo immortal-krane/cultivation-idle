@@ -2,6 +2,24 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
+## Lands 1 to 4 (2026-12-22, session 21, run x1)
+Closed this session:
+- Borders between the four lands and their neighbours: trees, stones and small plants along them, the ground's colour changing over 100 m. Seen by me, before beside after.
+- Azure: the path to Jade Mirror Lake is open (bamboo stood in it), and the landing by the east gate can be stepped onto. The landing's bank was never graded, because it lies inside the city's wall. Walked there and back in the game.
+- Azure: two of three people with no way home now have one; 23 lanterns light the road from the north gate to the sect. Seen by me at night.
+- Willowmere: the fisherman stands on the planks again. Seen by me. 57 rim yards worn to earth (count from the build).
+- Blackwind: Reedmoor's lanes and yards are earth, not lawn. Seen by me.
+- Red Dust: a keeper behind the counter in Kilnrow, Cinnabar Cut and Saltgate; the porter clear of his barrels. Seen by me, and the check.
+- Walks touching a thing: 0 in all four (Azure had 7, Red Dust 1).
+Still open:
+- Azure: one old woman at -362 E, 1127 N (by the Spring Cave) has no way home; she leaves out of sight.
+- Cloudrest: person 485 (a farmer, -194.8 E, -55.8 N) walks into a house's stone foot; person 416 sits 0.31 m off the ground. 5 of the 28 lanterns to the sect found no room.
+- Reed Landing (Willowmere): one person walks into a house, as before.
+- **A burst without qi is not proven in the game.** The rule has a unit test; my check could not empty the qi in time and tried nothing. The check is mended in `67836a68` and needs the next pack.
+- The Hermit's Empty Cave set the player down 4.5 m from its mouth once in three cave runs (first pack). Cause not found.
+- The game crashed once in the first pack, 5 seconds after its start (0xc0000005 in `UnityPlayer.dll`). The same walk passed when run again, and nothing crashed on the final pack. Cause not found.
+- Nobody has played it by hand or heard it: the growl before a blow is not proven, only its ring is seen.
+
 ## Ember Wastes (2026-12-22, session 20, run w1)
 Closed this session:
 - Thatched and ochre houses, red tile, lawn in the villages: all four are flat ash-grey earth houses on dry ground. Seen by me.
@@ -20,11 +38,8 @@ Still open:
 - Nobody has played it by hand or heard it. Not looked at: insides of the new houses, anything at walking speed.
 
 ## Every land (found 2026-12-22, older than session 20)
-- Seven save ids are used by two lands each (`FoothillsKeeper.cs` logs them at every join). `SaveKeeper.Known` keeps found places by id alone, so finding one marks its twin found: no "found" message there, its map mark is filled, travel to it may open early, and the map shows that land's open places. Nothing is lost.
-  `cliffPavilion` Kunlun, Leviathan Coast; `pavilionEast` Cloudpiercer, Thousand Isles; `ridgePagoda` Leviathan Coast, Mirage Sands; `seaPavilion` Ghostlight Fens, Venom Jungle; `northPavilion` Southern Wilds, Thousand Isles; `southPavilion` Leviathan Coast, Southern Wilds; `gorgePavilion` Soul Valley, Southern Wilds.
-  Do not rename them: the ids are in players' saves. A fix has to read old saves. Owner's call.
-- **Greymane gets stuck on his way home (Azure).** On this pack 6 of 12 runs (4 full, 8 short); 1 of 21 full runs before it. He stops among the dead trees or behind his cave, 13 to 31 m from his place. In 2 of the 4 full runs the fight then never hurt him (67 strikes in 300 s, full health); in the other 2 he fell, but beside the cave, and the check could not walk from there into its mouth. Why it is more often now is not known: the Foothills' scenes (2026-12-19) and the hunt code are the same as in packs that passed; two dry runs of other sessions were open at the time.
-  Read from code, not proven: `Way` in `Herd.cs` tries his road in 1 m steps, once, as the ground lies when he wakes; `Step` walks it in centimetres. So a road can pass the try and still trap him, or be tried before everything has loaded. After 25 s he gives up and stays where he is.
+- CLOSED in session 21: seven save ids were used by two lands each. The save now keeps the land beside a shared name (`namesakes.patch`), and an old save is settled as it opens. 15 checks in the game, 0 failures.
+- CLOSED in session 21: Greymane got stuck on his way home (6 of 12 runs on the pack of 12-21 23:26). His road was tried from one spot, but he was then set down up to 3 m from it, sometimes in a dead end behind his cave. He now starts on the very spot that was tried (`King` in `Herd.cs`). 6 den runs of 6 passed on the final pack.
 
 ## Red Dust Crossroads (2026-12-21, session 19, run v1)
 Closed this session:

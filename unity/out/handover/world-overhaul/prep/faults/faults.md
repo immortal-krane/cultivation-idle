@@ -10,7 +10,8 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 **Checked, 11 to 13:** each applies over the working files of 2026-12-22. 11 and 12 together compile with Unity's own compiler (outputs outside the project): 0 errors, no new warnings. 13 is still a valid plan file. No dry run and no land build.
 **Already in the working files (2026-12-22):** `walks-by-goods` and `arch-trees`, put in by `lands-6-8`. They no longer apply, which is right.
 **Checked, 14 to 21:** the six new patches and `emberhook-pine` apply together, in two opposite orders. The Python was run through a small stand-in for Blender (no Blender was allowed), which counts the shapes and draws rough pictures. **Not compiled, no shader compiled, no Blender, no Unity.**
-**Not checked:** nothing has been run or seen in the game. No land was built.
+**In the project, built and run in the game (2026-12-22, `67836a68`): 1 to 4 and 6 to 10.** They no longer apply, which is right. All passed but one point of 3: a burst without qi was not tried by its check, which is mended and needs the next pack.
+**Not checked:** 5 and 11 to 21: nothing of them has been run or seen in the game.
 
 | Patch | Fault | Needs |
 | --- | --- | --- |

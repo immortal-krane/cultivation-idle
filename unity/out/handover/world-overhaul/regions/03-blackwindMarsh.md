@@ -1,5 +1,7 @@
 # 03 Blackwind Marsh (`blackwindMarsh`)
 
+Status (2026-12-22, session 21, run x1, commit `67836a68`): tidied with lands 1 to 4: the border country, Reedmoor's lanes and yards on earth. Kept places 0 wrong of 69, 0 ways cut short. 0 people without a way home. Not played by hand. Detail: `SESSION-HANDOVER.md` session 21.
+
 ## Work order (2026-12-19)
 Source marks: "seen" = on the 2026-12-18 build; "older, recheck in game" = from pictures or reports before the 2026-12-18 pack, or not seen today. Rebuild = the land must be rebuilt (about 7.5 min plus join and pack); run-time = script and pack only (about 80 s).
 

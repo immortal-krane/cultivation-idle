@@ -1,5 +1,20 @@
 # Session handover
 
+## Session 21 (2026-12-22, Claude Opus 5.6): lands 1 to 4 tidied in one run (FINISHED but for one check)
+**Commit `67836a68` on main, pushed, not deployed. Save version 169, no save-shape change.** Two packs; the second is final.
+
+**Done**
+- Azure, Willowmere, Blackwind and Red Dust: borders dressed and blended, Jade Mirror Lake's path and Azure's landing open, sect road lit, Reedmoor on earth, the fisherman and the shopkeepers there.
+- Patches now in: `plans-1-4`, `people`, `yard-earth`; from `prep/faults/` numbers 1 to 4 and 6 to 10. **Do not apply them again.**
+- Greymane walks home (`King` in `Herd.cs`), 6 den runs of 6.
+- `fade` 100 in all four plans; Ember keeps 90.
+
+**How to repeat**: `bash unity/out/overhaul/x1/final2.sh` runs the game checks one at a time (about 80 minutes); `x1/kept-cmp.py` compares kept places, before every pack; `x1/versions.py` opens one save of each version.
+
+**Traps**: a batch must not carry one land's settings into the next: compare kept places for every land. `-savecheck road` sets the player down at the ground's height, so a walk must never start on planks. A check save with no qi has it back before the world is loaded.
+
+**Open**: `KNOWN-ISSUES.md` top; the burst without qi needs `faults-check.py` on the next pack. The next pack needs save version 170 (`763a7d88`). **Next**: lands 6 to 8, already begun by their own session.
+
 ## Session 20 (2026-12-22, Claude Opus 5.6): Ember Wastes (FINISHED; at standard in my view but for the open list)
 **Commit `cd66b5c1` on main, pushed, not deployed. Save version 168, no save-shape change.** Three rebuilds, two packs; the third rebuild is final.
 

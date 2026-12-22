@@ -1,6 +1,8 @@
 # Clean-up of lands 1 to 4: ready to apply, build and check
 
-Written 2026-12-21, about 23:00. **On paper: nothing here is in the project, built or seen.** The items are in `../cleanup-1-4.md`.
+**All of it is in the project, built and checked since 2026-12-22 (`67836a68`). Do not apply it again.** `fade` ended at 100 in all four.
+
+Written 2026-12-21, about 23:00, on paper. The items are in `../cleanup-1-4.md`.
 Start only when Ember Wastes is finished and committed, and Unity is idle.
 
 | File | What |
