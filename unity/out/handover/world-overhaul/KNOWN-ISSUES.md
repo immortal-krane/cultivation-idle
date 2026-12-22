@@ -2,6 +2,20 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
+## Lands 9 to 12 (2026-12-22, run n12a, pack of 15:52)
+**Mends written as drafts, NOT tried, NOT built** (plans of Soul Valley, Venom Jungle, Thousand Isles; `prep/faults/leaning-stones.patch`): 
+- Venom: the Mother Tree drawn torn. Likely the pack joins models over 65,535 corners wrongly: `motherTree` has 73,838. Its mended file is in (`efdabe68`); proven only when a pack shows it whole. `cavernMine` is over the limit too: look at it.
+- Venom: the gift in the Mother Tree is hidden and the Coiled Idol's jar is sunk in the step; trees stand before the nest, the garden, the pools and the bones.
+- Soul: the Circle's stones look cut open (108 faces inside out; the mended model drawn whole in Blender); green bushes and firs on dead ground.
+- Isles: a tree before the palace steps; Netmend's halt crowded.
+**Open, no mend:**
+- **Tidewatch Pier cannot be stood on by the game's own check**, so its landmark and the end of "The Blank Planks" are not proven to work. First thing to look into.
+- "The Unpainted Boards" (look at the boards) and "Touch the Nose for Luck" (touch the figurehead) were not offered. "The Tamer Who Came South" not proven. Story chains C2 and C3 stay out until these pass.
+- The divers' walk may have a gap at its corner: closer views are written (`unity/out/overhaul/n12/extra.txt`), not taken.
+- Leviathan: the skeleton's back bones hang apart; Stoneshelf's road stands at the eaves; the land is green and flowery away from the shore; a seat faces trees; lotus on dry sand; a tree and a fern on Tidewatch's quay.
+- Venom: red town gates at the borders, not reed; even lawns in the sect. Soul: plum blossom is cut lumps close up; the armoury is plain blocks.
+- 4 of Venom's 404 people have no home near enough. Rooms are missing in Soul's scripture tower and in Venom's sect hall and dormitory.
+
 ## Lands 6 to 8 (2026-12-22, session 22, runs g6a and g6b, third build after them)
 Closed, seen by me in the lands 9 to 12 pack (15:52):
 - Snow on Frostpeak's reed roofs; the Cloudpiercer gate, the Buried Court's door and the Blank Stele stand open to view; the mossy crag over the sect's side hall is gone (`stray-crags`).
@@ -209,7 +223,7 @@ Session 14 closed or changed several of the session 13 lines below: more house s
 - The old "X found." map toast still shows with the new Discovered moment at landmarks (two "found" systems, `SECRETS.md` note 5).
 - No Pillow on this PC: contact sheets are made in the editor (see `SESSION-HANDOVER.md`).
 - A stone needle stands on the footpath to the Cliff Stair (Azure, about 762 E, 660 N), 20 m west of where the den's new path leaves it (`out/overhaul/afterA/p8views/stair-rock.png`). The walker in the game is stopped once and walks round. It was there before the rebuild. The crag rule should keep 5 m off any road; why it did not here is not found.
-- Leviathan Coast: the trail from Saltgrass to its lookout is cut short at 10581 E, 1663 N in Unity's road check (the same two lines as before the rebuild; the collider is named "c").
+- **Cured 2026-12-22 (`fb6b1ee7`), 0 cut short:** Leviathan Coast: the trail from Saltgrass to its lookout is cut short at 10581 E, 1663 N in Unity's road check (the same two lines as before the rebuild; the collider is named "c").
 - The Fens: 4 ways to places and 2 roads cut short, as before its rebuild. Not looked into. (Blackwind: 2 ways, 0 roads since session 16; see the top.)
 - The hunts check can fail on the luck of its animals: with two wolves in the ground the test cultivator is driven off mid-check and three later lines fail. A rerun passed 24 of 24.
 - The two terrors moved by `75fd635a` (Old Sunken-Eye to the bank, The Tide That Remembers to the beach) were seen at their stands but not fought.

@@ -2,6 +2,16 @@
 
 Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
 
+## 2026-12-22, lands 9 to 12, run n12a, pack of 15:52 (Claude Opus 5.6)
+Build commit `fb6b1ee7`, pushed, not deployed; save version 170, shape unchanged. Order: Leviathan, Soul Valley, Venom, Isles. Results in `unity/out/overhaul/n12a/`.
+- Unity: borders 386 edges, 0 over 2 cm. Village, way, place and road checks 0 faults, 0 cut short. The view is blocked in 2, 3, 3, 4 looks. Pack 4224 MB, 0 errors.
+- Kept places: **1 wrong of 62**, 0 of 71, 0 of 76, 0 of 51. 14 walks clear both ways. 0 exceptions in every run.
+- **FAIL: Tidewatch Pier**, 3 of 3 in this pack (the run and two more): asked to stand on the pier, the game puts the character in the water beside it, 35.0 m off. Older builds passed. Cause not known. Its picture: `n12a/pier/`.
+- **Stories: 58 PASS, 5 FAIL** (2 wrong of 20, 0 of 15, 1 of 15, 2 of 14). `blankPlanks/pier` and `/dusk` follow from the pier. `unpaintedBoards/bare` and `touchNose/night` were never offered at the Pearl Quay and the wreck. `tamerSouthLan/lan` needs a find in the Southern Wilds; whether the check or the story is at fault is not known.
+- Folk 89 PASS. Hunts 24. Den 10. Under the ground 28. Faults 4, the burst without qi among them. Shared names 15. Map 16. 0 FAIL in all of these.
+- Pictures **seen by me** at full size: 154 of the lands, 24 of the hidden finds, 12 of the people met (`n12a/SEEN-BY-ME.md`). **Seen by sub-agents**, blind: the first 178 (`n12a/SEEN-BY-SUBAGENTS.md`); another session looked too (`SECOND-LOOK-9-12.md`).
+- Not looked at: the pictures of the den, the caves, the stories, night and weather, and of the hunts. Frame times were taken while Unity was at work and do not count. Not played by hand, not heard.
+
 ## 2026-12-22, the third build of lands 6 to 8 in the lands 9 to 12 pack (15:52), run by that session, judged by session 22 (Claude Opus 5.6)
 - Kept places: 0 wrong of 75, 64, 66. Faults check 4 PASS, the burst without qi among them. Folk 89 PASS, 0 FAIL. 0 errors in the logs of these runs.
 - Pictures **seen by me** at full size: all 43 (18 of what changed, 18 of the hidden finds, 4 of Azure, 3 of the sect). What they show is at the top of `KNOWN-ISSUES.md`. No sub-agent has looked at them.

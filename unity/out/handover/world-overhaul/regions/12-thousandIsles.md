@@ -142,3 +142,8 @@ The faults of `SECOND-LOOK-6-8.md` looked for in this land's prepared plan (`pre
 - Gates and roads: clear, no trench. The divers' boards turn a square corner at 8690, -2512: view `divers-turn`.
 - Trees come out from before the palace, the lotus pavilion, the harbour bell and the lighthouse stele (`clear`). The ring island's trees stand in groups (`clumps` 0.38).
 - Arrival: the street up to the palace, very good in the old picture, not changed.
+
+## Built and played by the checks, 2026-12-22 (`fb6b1ee7`, pack of 15:52)
+Status: **Tested.** White and shell-pink houses, coral arches, the island that rises and falls (its story passes).
+- Kept places 0 wrong of 51, stories 2 wrong of 14 (`unpaintedBoards/bare`, `touchNose/night`: never offered). All 32 pictures seen by me.
+- Second round, **draft, not tried or built**: a clear forecourt before the palace steps, Netmend's halt out of the crowd. The divers' walk's corner is not settled.

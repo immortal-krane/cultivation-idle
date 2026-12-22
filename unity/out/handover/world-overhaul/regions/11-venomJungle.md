@@ -155,3 +155,8 @@ The faults of `SECOND-LOOK-6-8.md` looked for in this land's prepared plan (`pre
 - **Two road cuttings 4 to 5 m deep, sides laid back with `mounds`:** the mirage road out of Nineleaf (4934 to 4971 E) and the pens road (6066 to 6080 E). Tried on the old ground: the banks 9 m out come down from about 4 m to between 0.1 and 2 m. The mirage road is steeper near 4975, -5289: read the road check there.
 - **Arrival:** a plain gap between houses. Now 4788.4, -5395, looking at the camp's pavilion.
 - Gates: clear, but measured only on the 2026-12-18 dry run, as are the arrival and the cuttings. The three halts have never been measured: check them, and the finds' views, against the next dry run.
+
+## Built and played by the checks, 2026-12-22 (`fb6b1ee7`, pack of 15:52)
+Status: **Tested.** Palm-roofed houses of its own, dressed borders and halts.
+- Kept places 0 wrong of 76, stories 1 wrong of 15 (`tamerSouthLan`, not settled). All 37 pictures seen by me.
+- Second round, **draft, not tried or built**: the Mother Tree whole, its gift and the idol's jar in sight, trees cleared before the nest, the garden, the pools and the bones.

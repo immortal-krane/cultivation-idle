@@ -26,6 +26,10 @@
       {"at": [4560, -6590], "half": [110, 100], "grass": "838a55", "earth": "8f7a52", "blades": 0.55, "thin": 0, "why": "Saltvine: garden ground, salt in it"},
       {"at": [4400, -5600], "half": [80, 75], "grass": "4a6a3a", "earth": "5f4d34", "blades": 0.7, "thin": 0.3, "why": "before the Mother Tree: open enough to see it from the road"},
       {"at": [4735, -6215], "half": [55, 50], "grass": "5b6a3c", "earth": "5f4d34", "blades": 0.6, "thin": 0.3, "why": "the clearing before the nest"},
+      {"at": [6768, -5600], "half": [62, 26], "turn": -66, "clumps": 1, "why": "nothing between the garden trail's end and the garden"},
+      {"at": [4717, -6224], "half": [56, 22], "turn": -11, "clumps": 1, "why": "nothing between the path and the nest"},
+      {"at": [3738, -5606], "half": [30, 34], "clumps": 1, "why": "the pools seen from the trail"},
+      {"at": [6904, -4257], "half": [16, 16], "clumps": 1, "why": "the bones stand clear of the trunks"},
       {"at": [6770, -5622], "half": [60, 55], "grass": "4f7440", "earth": "5f4d34", "blades": 0.8, "thin": 0.3, "why": "before the hanging garden, so that one can look up"},
       {"at": [7105, -5066], "half": [70, 55], "grass": "59603c", "earth": "55452f", "blades": 0.4, "thin": 0.35, "why": "before the hollow tree: little grows"},
       {"at": [3960, -5296], "half": [55, 50], "grass": "4a6a3a", "earth": "5f4d34", "blades": 0.7, "thin": 0.25, "why": "before the Coiled Idol"}

@@ -4,7 +4,7 @@
   "about": "The Valley of Wailing Souls (docs/STEAM-WORLD-MASTERPLAN.md 2; the owner's painting): violet water falling through a gorge between stone needles, a circle of standing stones on its own terrace, gates of three roofs over the roads, plum blossom among dead trees, and green country only at its south edge. Few people live here: one small town that keeps the lamps on the road, and three hamlets. Read by Editor/LandBuild.cs. Positions are metres east and north of Cloudrest's plaza; heights in metres.",
   "edgeKeep": 96,
   "wayside": "dry",
-  "border": {"thick": 0.9, "reach": 170, "along": 60, "trees": 0.5, "stones": 0.3, "boulder": "rock3", "floor": ["bushWild", "plant"], "fade": 160, "mix": [{"kind": "deadTree", "share": 3, "height": [5, 8]}, {"kind": "plumBlossom", "share": 1.8, "height": [4.5, 7]}, {"kind": "huangshanPine", "share": 0.4, "height": [6, 9]}]},
+  "border": {"thick": 0.9, "reach": 170, "along": 60, "trees": 0.5, "stones": 0.3, "boulder": "rock3", "floor": ["plant"], "fade": 160, "mix": [{"kind": "deadTree", "share": 3, "height": [5, 8]}, {"kind": "plumBlossom", "share": 1.8, "height": [4.5, 7]}, {"kind": "huangshanPine", "share": 0.4, "height": [6, 9]}]},
   "look": { "grass": "5d5568", "earth": "a8967a", "rock": "464252", "water": "9a63f0", "blades": 0.55, "haze": "b9a8d8", "hazeBy": 0.55, "near": 0.35, "far": 0.5,
     "patches": [
       { "at": [-2304, 1792], "half": [2100, 1850], "thin": 0, "clumps": 0.42, "why": "the whole valley: its dead trees stand in groups with open violet ground between, not one every few metres" },
@@ -68,10 +68,10 @@
   "woods": {
     "thin": 0.1,
     "bamboo": 2,
-    "grove": {"kind": "plumBlossom", "height": [4.5, 7]}, "lone": {"kind": "deadTree", "height": [5, 8]}, "bare": 0.6,
-    "swap": [["greenPine", "deadTree"], ["bamboo", ""], ["blossom", "plumBlossom"], ["wisteriaBloom", "plumBlossom"], ["redTwisted", "deadTree"], ["banyan", "twisted"], ["tallPine", "huangshanPine"]],
+    "grove": {"kind": "plumBlossom", "height": [4.5, 7]}, "lone": {"kind": "deadTree", "height": [5, 8]}, "bare": 0.6, "bushes": 0,
+    "swap": [["greenPine", "deadTree"], ["greenPineTall", "deadTree"], ["bamboo", ""], ["blossom", "plumBlossom"], ["wisteriaBloom", "plumBlossom"], ["redTwisted", "deadTree"], ["banyan", "twisted"], ["tallPine", "huangshanPine"]],
     "mix": [{ "kind": "deadTree", "share": 4, "height": [5, 9] }, { "kind": "plumBlossom", "share": 1.8, "height": [4.5, 7] }, { "kind": "huangshanPine", "share": 0.35, "height": [7, 11] }],
-    "shore": [{ "kind": "plumBlossom", "share": 4, "height": [4.5, 7] }, { "kind": "willow", "share": 2, "height": [7, 10] }, { "kind": "deadTree", "share": 2, "height": [5, 8] }]
+    "shore": [{ "kind": "plumBlossom", "share": 4, "height": [4.5, 7] }, { "kind": "deadTree", "share": 3, "height": [5, 8] }]
   },
   "caravans": ["azure"],
   "mines": [[-1560, 2280]],

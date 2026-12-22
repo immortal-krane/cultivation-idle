@@ -158,3 +158,8 @@ The faults of `SECOND-LOOK-6-8.md` looked for in this land's prepared plan (`pre
 - The valley's trees stand in groups with open ground between (`clumps` 0.42 over the whole land).
 - The thirteenth stone is `find_soulStones` (`prep/finds.md`): do not add the older `secretStone` line as well.
 - Look at in the first pictures: whether trees hide the Circle's own face (no `clear` there: it would move where later things go).
+
+## Built and played by the checks, 2026-12-22 (`fb6b1ee7`, pack of 15:52)
+Status: **Tested.** Ash houses of its own, dressed borders and halts.
+- Kept places 0 wrong of 71, stories 0 wrong of 15. All 36 pictures seen by me.
+- Second round, **draft, not tried or built**: no green bushes or firs on dead ground; the Circle's stones made whole.

@@ -164,3 +164,8 @@ The faults of `SECOND-LOOK-6-8.md` looked for in this land's prepared plan (`pre
 - Gates: all six stand clear (banks under 2 m at 9 m). No border trench. The Stoneshelf lookout trail runs 38 m through a slot up to 5.4 m deep: left, with a view (`stoneshelf-slot`) to judge it.
 - Trees come out from before the two harbour towers and the Tide Bell (`clear`). The black sand's trees stand in groups (`clumps` 0.45).
 - Arrival: pier and boats in the old picture, good, not changed.
+
+## Built and played by the checks, 2026-12-22 (`fb6b1ee7`, pack of 15:52)
+Status: **Tested, with one fault open.** Own houses, dressed borders and halts; the Saltgrass trail no longer sticks.
+- Kept places 1 wrong of 62: Tidewatch Pier, 3 of 3 runs. Stories 2 wrong of 20, both from the pier. All 49 pictures seen by me.
+- Not in the second round. Its other faults are at the top of `KNOWN-ISSUES.md`.

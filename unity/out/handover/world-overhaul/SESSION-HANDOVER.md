@@ -1,5 +1,17 @@
 # Session handover
 
+## Lands 9 to 12 (2026-12-22, Claude Opus 5.6): built, packed and checked, second round NOT done. PAUSED for the owner at 17:26
+Leviathan Coast, Soul Valley, Venom Jungle, Thousand Isles: built and pushed in `fb6b1ee7`, in the pack of 15:52, not deployed. Save version 170. Results: top of `TEST-RESULTS.md`; faults: top of `KNOWN-ISSUES.md`.
+
+**Drafts, NOT tried and NOT built**: `soulValley.json`, `venomJungle.json`, `thousandIsles.json` (in `Regions/` and `prep/plans/`), `prep/faults/leaning-stones.patch`. What is in `Regions/` is therefore ahead of the built scenes.
+
+**When the owner resumes, in this order**
+1. Find why Tidewatch Pier cannot be stood on, and why two Isles stories are not offered. A pier mend means Leviathan Coast is rebuilt too.
+2. Dry-run the three plans and compare kept places: `python batch/spans.py work <land> --force`, then `g6/drycmp.py`.
+3. Apply `leaning-stones.patch`, and copy `inwardCircle.glb` and `weepingStele.glb` from `unity/out/overhaul/n12/mends/` (this PC only) over both `art/models/steam/kit/` and `Assets/Models/steam/kit/`.
+4. Build Soul Valley, Venom Jungle, Thousand Isles; join; check. No pack until Fallen Battlefield and Ember Wastes are rebuilt.
+5. After the pack: `n12/final.sh`, `n12/extra.txt`, and look at the Mother Tree.
+
 ## Session 22 (2026-12-22, Claude Opus 5.6): lands 6 to 8, Frostpeak, Kunlun and Mirage Sands (FINISHED)
 **Commit `3c3a390d` on main, pushed, not deployed. Save version 170, no save-shape change.** Two packs. The third build is in the lands 9 to 12 pack (15:52) and was judged there: nothing needs a rebuild now.
 
