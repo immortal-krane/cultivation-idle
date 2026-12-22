@@ -3,7 +3,7 @@
 Written 2026-12-22 evening by `lands-13-16`, on paper while the owner played. **Start nothing until the coordinator says the owner has finished.**
 Times are from the logs of 21 and 22 December. *Est.* marks a guess. One pack at the very end, nobody packs before it.
 
-**In short: about 6 hours 20 for steps one to 9 with ten lands, 7 to 8 hours with looking, mending and records.** Without the three least needed lands (Leviathan Coast, the Fens, Cloudpiercer), about 1 hour 10 less.
+**In short: about 6 hours 20 for steps one to 9 with ten lands, 7 to 8 hours with looking, mending and records.** Without the two least needed lands (the Fens, Cloudpiercer), about 45 minutes less.
 
 ## What may run side by side
 | While this runs | You may also |
@@ -47,7 +47,7 @@ All in `prep/faults/`. Tried in this order on a throwaway index on 12-22: every 
 | 12 | `coast-plan`, `jungle-gate-plan`, `lampwick-lane` | plans | land |
 
 - **`rice-water` is shared code** and unproven. Of the ten lands, all but Ember and the Battlefield have terraces and take it at this rebuild. Dry-run them **with it**; if a kept place moves anywhere, take it out for all and dry-run again. Never swap it between the two Unity runs.
-- **Came in while this was written (`887bd37b`), drafted by another session:** `pier-landings` (Coast and Isles plans), `stand-on-planks` (places on piers, shared code), `stories-check-reach` (the story check). Put them after number 12, in that order: all 17 go on together. Read that commit's notes first. `stand-on-planks` needs the same dry-run proof as `rice-water`. With `pier-landings`, the Coast is worth keeping in the round.
+- **Came in while this was written (`887bd37b`), drafted by another session:** `pier-landings` (Coast and Isles plans), `stand-on-planks` (places on piers, shared code), `stories-check-reach` (the story check). Put them after number 12, in that order: all 17 go on together. `stand-on-planks` needs the same dry-run proof as `rice-water`. Notes: `faults/piers-and-stories.md`. Look at one pier in the game before putting them in.
 - Look in `prep/faults/` for anything newer still.
 
 - **Do not apply `ember-plan` or `emberhook-pine`:** both are inside the Ember draft of step 3.
@@ -84,7 +84,7 @@ Give it every land of the list. It writes the Unity script; copy the shape of `c
 | Venom Jungle | 11.1 |
 | Soul Valley | 8.4 |
 | Thousand Isles | 6.2 |
-| Leviathan Coast (may be left out) | 6.2 |
+| Leviathan Coast (**needed**: on foot nobody can get onto its piers) | 6.2 |
 | Join, borders | 4.4 to 7, then 0.5 |
 | Checks | 13 for the four |
 
@@ -133,6 +133,6 @@ Every picture at full size by the session itself, then blind sub-agents, kept ap
 ## If the time is less
 | Time | Do |
 | --- | --- |
-| 5 h, and an hour of looking | leave out the Coast, the Fens and Cloudpiercer |
+| 5.5 h, and an hour of looking | leave out the Fens and Cloudpiercer |
 | 3.5 h | Ember, the Battlefield, Soul Valley, Jungle; pack; `sites` and pictures; walks later |
 | 1.5 h | step one to step 4 only. Safe to stop after any of them |
