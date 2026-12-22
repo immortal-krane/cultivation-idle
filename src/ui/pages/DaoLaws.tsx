@@ -25,7 +25,7 @@ export function DaoLawsSection() {
   const deed = lawDeedPreview(s);
   return (
     <section className="mt-4">
-      <div className="section-title">Dao Laws</div>
+      <h2 className="section-title">Dao Laws</h2>
       <p className="muted mb-3">
         {surplus
           ? 'Every Dao open to you stands at Unity and your own Dao is full: what you go on learning gathers here as surplus.'

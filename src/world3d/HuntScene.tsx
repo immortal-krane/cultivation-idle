@@ -248,7 +248,12 @@ function BeastModel({ url, foe, height, ramp, turnedBy, onFallsByClip, onFail }:
       loaded.root.traverse((o) => {
         const m = (o as THREE.Mesh).material;
         for (const one of Array.isArray(m) ? m : m ? [m] : []) {
+          // So it can fade as it falls. In one pass: a double-sided thing seen through is drawn twice, and
+          // marked as changed each time, so its shaders were asked for anew on every frame and never waited
+          // for (shaderGate.ts). Willowmere's beasts by the western road held a frame for 100 ms (2026-12-22).
           one.transparent = true;
+          one.forceSinglePass = true;
+          one.needsUpdate = true;
           list.push(one);
         }
       });

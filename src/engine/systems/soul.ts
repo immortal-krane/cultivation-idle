@@ -49,7 +49,7 @@ import { effectiveLuck, luckDraws } from './luck';
 import { nextFloat, randInt } from '../rng';
 import { ITEMS } from '../../data/items';
 import { MONSTERS, REGIONS } from '../../data/combat';
-import { theName } from '../numText';
+import { an, theName } from '../numText';
 import { localDateKey } from './time';
 import { ALL_DAO_ORDER, type DaoId } from '../../data/daos';
 import {
@@ -97,7 +97,7 @@ export function soulSealDetail(state: GameState): { body: string; lift: string }
   const ready = state.player.realm >= next.realmReq;
   return {
     body,
-    lift: `Climb the body to the ${next.name} rank on the Body page: choose a ${next.name} physique, temper it and pass its trial${ready ? ', open to you now' : `, open from ${realmTitle(next.realmReq)}`}. The new body leaves the ${body} and its seal behind.`,
+    lift: `Climb the body to the ${next.name} rank on the Body page: choose ${an(next.name)} physique, temper it and pass its trial${ready ? ', open to you now' : `, open from ${realmTitle(next.realmReq)}`}. The new body leaves the ${body} and its seal behind.`,
   };
 }
 
@@ -192,6 +192,8 @@ export function sittingCompare(state: GameState): { stillSec: number; deepSec: n
 export function sitForce(g: GameContext, seconds: number): number {
   const s = g.state;
   const soul = s.soul;
+  // At the peak of its rank the soul can take no more: no Essence is spent on it.
+  if (atPeak(s)) return 0;
   const mods = g.mods();
   if (!sittingDeep(s)) return soulRate(s, mods) * STILL_PACE * seconds;
   const rank = Math.max(1, soul.rank);
@@ -398,7 +400,7 @@ export function soulTrialBlocker(state: GameState): string | null {
   const s = state.soul;
   if (s.rank === 0) return 'Your soul has not yet been sensed.';
   const next = SOUL_RANK_BY[s.rank + 1];
-  if (!next) return 'There is no rank beyond the Eternal Soul.';
+  if (!next) return 'Your soul stands at the highest rank there is.';
   if (s.rank < AWAKENED_RANK) return 'The first realms have no trial: they go on by themselves.';
   if (!atPeak(state)) return `Nurture it to the peak of ${soulRankName(s.rank)} first.`;
   // A route under way on the Soul road holds its next trial (roadmap stage 64, systems/routes.ts).
@@ -529,7 +531,7 @@ export function attemptSoulTrial(g: GameContext, choiceIndex: number): { ok: boo
     return { ok: true, text: `${line} Your soul becomes ${soulRankName(toRank)}.` };
   }
   st.soul.clarity = 0;
-  st.soul.shaken = `Luck turned away: it was a ${Math.round(chance * 100)}% chance.`;
+  st.soul.shaken = `Luck turned away: it was ${an(`${Math.round(chance * 100)}%`)} chance.`;
   g.log(`👁️ ${choice.fail} Your soul is unsettled.`, 'warning');
   return {
     ok: false,

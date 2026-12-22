@@ -51,7 +51,7 @@ export const trialReady = (s: GameState, def: TrialDef) => trialProgress(s, def)
 /** Complete a trial whose three tasks are met. */
 export function claimTrial(g: GameContext, realm: number): boolean {
   const s = g.state;
-  const def = TRIAL_BY_REALM[realm];
+  const def = Number.isInteger(realm) ? TRIAL_BY_REALM[realm] : undefined;
   if (!def || realm > s.player.realm || s.trials.done.includes(realm) || !trialReady(s, def)) return false;
   s.trials.done.push(realm);
   g.log(`You pass the ${def.name}.`, 'realm');

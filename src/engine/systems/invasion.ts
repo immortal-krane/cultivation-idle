@@ -80,8 +80,9 @@ export function tickInvasion(g: GameContext, now = wallClock()): void {
   const inv = s.invasion;
   if (!invasionsOpen(s)) return;
 
-  for (const [townId, until] of Object.entries(inv.fallen)) {
-    if (until <= now) {
+  // Read in place: this is asked every step.
+  for (const townId in inv.fallen) {
+    if (inv.fallen[townId] <= now) {
       delete inv.fallen[townId];
       g.log(`${SETTLEMENT_BY_ID[townId]?.name ?? 'A town'} has been retaken, and its stalls are open again.`, 'info');
     }

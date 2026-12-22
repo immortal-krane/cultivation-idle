@@ -270,7 +270,7 @@ export function BloodlineSeal() {
   const blocker = sealBlocker(s, amount);
   return (
     <>
-      <div className="section-title">Sealed for your blood</div>
+      <h2 className="section-title">Sealed for your blood</h2>
       <section className="panel col mb-4" style={{ gap: 8 }}>
         {waiting && <SealStillHeld life={waiting.life} realm={waiting.realm} held={held.held} next={held.next} hall={s.clan.founded} />}
         {/* The Foundations audit, 8 Dec 2026 */}

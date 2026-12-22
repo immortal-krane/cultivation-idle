@@ -25,6 +25,52 @@ A change that is fast only on the main PC (RX 9060 XT) does not count.
 - **The pages:** never measured as a whole. Players have reported slow lists before (a full Storage Ring
   answered about ten times faster after an earlier fix).
 
+## The idle game left open, the walk and the abode (measured 2026-12-21 and 22)
+
+Part 1's "pages" had never been measured as a whole. Every page was opened on two saves, a middling one
+and one with everything unlocked, and left alone while the game ran. The number is how many of each
+second's 1,000 ms the processor spends on the page: low means a cool laptop and a phone that lasts.
+
+- **What was wrong.** Beast Taming on a full save froze: a food list for every beast was written out
+  whole ten times a second. Qi Cultivation and Meridians redrew the seated figure on every frame of the
+  screen, and Meridians had each of its gates look through the whole Storage Ring for pills, ten times a
+  second. The figure now keeps one beat of 30 a second, shared by its light, its breath and the qi
+  moving through it, and stops when it is out of sight. A list or a fold nobody has opened is not drawn.
+- **The numbers** are in the table below. The walk was left as it was: at the
+  screen's own rate all sixteen lands ran at 72 to 125 frames a second. The slowest 1% of frames took
+  14 to 28 ms, and 35 ms in Venom Jungle and the Kunlun Highlands (the target is 25).
+- **Hitches as things came into view, fixed.** Willowmere held one frame for about 100 ms when two beasts
+  by the western road were first drawn, and every land about 30 ms on the first steps. Three causes: beasts
+  were see-through all their lives (so they can fade when they fall), which had three.js ask for their
+  shaders anew on every frame; the shader gate checked only the last drawing of each material, not the
+  mirror's as well; and the first use of a built shader waits 20 to 40 ms on the graphics card, now asked
+  for as soon as it is built (`shaderGate.ts`, `HuntScene.tsx`). Walking, with the first 0.4 s after each
+  of the test's jumps left out, the worst frame is now 28 ms in Willowmere and Venom Jungle, 35 in Mirage
+  Sands and 56 in the Kunlun Highlands. The slowest 1% take 21 ms, under the target of 25.
+- **The test jumps you across the land**, which no player does and which brings everything into view at
+  once. Its slow frames all follow a jump by under a third of a second, or half a second in Kunlun, so it
+  made Willowmere look worse than a player would have found it.
+- **The abode** froze twice for about a quarter of a second as you stepped in, while its shaders were
+  built. It now has the walk's own gate (`GateShaders.tsx`), and the longest is about 130 ms.
+
+| Page, left open | Before | After |
+| --- | --- | --- |
+| Beast Taming, full save | 999 (frozen) | 127 |
+| Qi Cultivation, middling save | 674 | 404 |
+| Qi Cultivation, full save | 744 | 509 |
+| Meridians, middling save | 446 | 208 |
+| Meridians, full save | 576 | about 250 |
+| The middle page of all, middling and full | 56 and 71 | 60 and 82 (the laptop was busier that time) |
+
+  Six pages were timed at once, which makes every number higher than a player's. Alone, Qi Cultivation is
+  206 to 296 and Meridians 171 to 194. "About 250" is worked out: the gates were fixed after the big run,
+  and alone they took the page from 302 to 173. The Three Thousand (337) and the Storage Ring (279, full
+  save) are the dearest left: the galaxy is always turning, and the ring has 46,000 things on its page.
+
+- **Measuring a walk with the frame rate let loose** (over 100 a second) fills the graphics card's queue,
+  and showed freezes of 200 to 700 ms that were not there at the screen's own rate. Look for a hitch at
+  the screen's own rate before fixing it.
+
 ## What it covers, in four parts
 
 ### 1. Measure everything first

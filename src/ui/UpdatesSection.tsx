@@ -14,7 +14,7 @@ export function UpdatesSection() {
   return (
     <section className="panel col">
       <div className="spread wrap">
-        <h3>Version and updates</h3>
+        <h2 className="h3">Version and updates</h2>
         <span className="faint text-xs">
           Version {__APP_VERSION__} · built {day(__BUILD_DATE__)}
         </span>

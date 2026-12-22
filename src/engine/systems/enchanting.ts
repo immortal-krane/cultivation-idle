@@ -1,3 +1,4 @@
+import { an } from '../numText';
 import { GLYPH_KINDS, GLYPH_SOCKETS, THIRD_SOCKET_LEVEL } from '../../data/enchanting';
 import { GATHER_TOOL_KINDS, GATHER_TOOLS, type GatherToolKind } from '../../data/gatheringTools';
 import { ITEMS } from '../../data/items';
@@ -38,7 +39,7 @@ export function inscribeBlocker(state: GameState, holder: GlyphHolder, socket: n
   // One of each kind to a holder: the sockets ask for a choice.
   const set = slotGlyphs(state, holder);
   const clash = set.findIndex((id, i) => i !== socket && id && ITEMS[id]?.glyph?.kind === glyph.kind);
-  if (clash >= 0) return `It already holds a ${ITEMS[set[clash]!].name}. Set this one over it instead.`;
+  if (clash >= 0) return `It already holds ${an(ITEMS[set[clash]!].name)}. Set this one over it instead.`;
   if (set[socket] === itemId) return 'That socket already holds it.';
   return null;
 }
@@ -79,7 +80,10 @@ export function gatherToolBonus(state: GameState, skill: SkillId): { speedPct: n
   const tool = held ? ITEMS[held]?.tool?.gather : undefined;
   let speedPct = tool?.speedPct ?? 0;
   let yieldPct = tool?.yieldPct ?? 0;
-  for (const id of slotGlyphs(state, kind)) {
+  const set = state.enchantments[kind];
+  const sockets = set ? socketCount(state) : 0;
+  for (let i = 0; i < sockets; i++) {
+    const id = set![i];
     for (const m of (id && ITEMS[id]?.glyph?.modifiers) || []) {
       if (m.key === 'skillSpeedPct') speedPct += m.value;
       if (m.key === 'gatherYieldPct') yieldPct += m.value;

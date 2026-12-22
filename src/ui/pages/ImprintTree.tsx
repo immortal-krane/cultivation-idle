@@ -167,7 +167,7 @@ export function ImprintTree() {
   return (
     <section ref={section} className="panel col mb-4">
       <div className="spread wrap">
-        <h3>The Imprint Tree</h3>
+        <h2 className="h3">The Imprint Tree</h2>
         <span className="gold">
           {fmt(s.legacy.imprints)} Dao Imprints <span className="faint text-xs">· {engraved} of {tree.length} engraved</span>
         </span>
@@ -304,7 +304,7 @@ export function ImprintTree() {
         </div>
         {roomy && (
           <aside className="panel col imprint-inspector" aria-label={picked === 'soul' ? 'Your soul' : PERK_BY_ID[picked].name}>
-            <h4 className="imprint-inspector-title">{picked === 'soul' ? 'Your soul' : PERK_BY_ID[picked].name}</h4>
+            <h3 className="h4 imprint-inspector-title">{picked === 'soul' ? 'Your soul' : PERK_BY_ID[picked].name}</h3>
             {inspector}
           </aside>
         )}

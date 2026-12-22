@@ -72,14 +72,14 @@ export function LegalBody({ section }: { section: LegalSection }) {
 function Privacy() {
   return (
     <section className="panel col">
-      <h3>Privacy</h3>
+      <h2 className="h3">Privacy</h2>
       <p className="muted">
         This game is run by <Operator value={OPERATOR.name} />. If you have a question about your data, write to <Contact />.
         {OPERATOR.address ? ` Postal address: ${OPERATOR.address}.` : ''}
         {OPERATOR.companyNumber ? ` Company number: ${OPERATOR.companyNumber}.` : ''}
       </p>
 
-      <h4>What is stored, and why</h4>
+      <h3 className="h4">What is stored, and why</h3>
       <div className="legal-table" role="table" aria-label="Data stored by the game">
         <div role="row" className="legal-row legal-head">
           <span role="columnheader">What</span>
@@ -103,7 +103,7 @@ function Privacy() {
         is the cultivator name you invent.
       </p>
 
-      <h4>Who else can see it</h4>
+      <h3 className="h4">Who else can see it</h3>
       <ul className="mod-list">
         {SUBPROCESSORS.map((p) => (
           <li key={p.name}>
@@ -116,12 +116,12 @@ function Privacy() {
       </ul>
       <p className="muted">{NO_TRACKING_NOTE}</p>
 
-      <h4>Your rights</h4>
+      <h3 className="h4">Your rights</h3>
       <ul className="mod-list">
-        <li>See a copy of your data. Account and Saves exports your full save in one click.</li>
+        <li>See a copy of your data. Settings, Saves tab, exports your full save in one click.</li>
         <li>Correct anything wrong. Most of it you can change in game.</li>
         <li>
-          Delete it. Account and Saves deletes your cloud save immediately. To erase the account and its email as well, write
+          Delete it. Settings, Account tab, deletes your cloud save immediately. To erase the account and its email as well, write
           to <Contact />.
         </li>
         <li>Object to processing, or ask us to restrict it.</li>
@@ -136,7 +136,7 @@ function Privacy() {
         the same rights under the GDPR, and they are honoured the same way.
       </p>
 
-      <h4>Which law applies</h4>
+      <h3 className="h4">Which law applies</h3>
       <p className="muted">
         The operator is in Canada, so this policy follows PIPEDA, Canada’s federal privacy law. Because anyone can open the
         game, requests from players under the GDPR in the UK and the EU are treated the same way. Supabase and Cloudflare may
@@ -144,25 +144,25 @@ function Privacy() {
         access. If that matters to you, play without an account: nothing then leaves your own browser.
       </p>
 
-      <h4>Email</h4>
+      <h3 className="h4">Email</h3>
       <p className="muted">
         The only emails sent are the ones you ask for: confirming an account and resetting a password. There is no newsletter
         and no marketing, so there is nothing to unsubscribe from, in line with Canada’s anti-spam law.
       </p>
 
-      <h4>Security</h4>
+      <h3 className="h4">Security</h3>
       <p className="muted">
         Passwords are hashed by Supabase and cannot be read by anyone, the operator included. Saves sit behind row level
         security, so an account can only read and write its own row. The site is served over HTTPS.
       </p>
 
-      <h4>Children</h4>
+      <h3 className="h4">Children</h3>
       <p className="muted">
         The game is not aimed at children under 13 and does not knowingly collect their data. If you are below the age at
         which you can agree to this yourself, ask a parent or guardian first.
       </p>
 
-      <h4>Changes</h4>
+      <h3 className="h4">Changes</h3>
       <p className="muted">If this policy changes, the date at the top changes with it.</p>
     </section>
   );
@@ -171,7 +171,7 @@ function Privacy() {
 function Storage() {
   return (
     <section className="panel col">
-      <h3>Cookies and browser storage</h3>
+      <h2 className="h3">Cookies and browser storage</h2>
       <p className="muted">
         This game sets no cookies. It does use your browser’s local storage, and only for things the game cannot work without:
       </p>
@@ -188,7 +188,7 @@ function Storage() {
         say yes.
       </p>
       <p className="muted text-sm">
-        You can clear everything from your browser settings, or with Hard reset in Account and Saves. Clearing storage while
+        You can clear everything from your browser settings, or with Hard reset in Settings, Saves tab. Clearing storage while
         signed out deletes a local-only save for good.
       </p>
     </section>
@@ -198,20 +198,20 @@ function Storage() {
 function Terms() {
   return (
     <section className="panel col">
-      <h3>Terms of use</h3>
+      <h2 className="h3">Terms of use</h2>
       <p className="muted">
         By playing <strong>{OPERATOR.service}</strong> you agree to these terms, which are governed by the law of{' '}
         <Operator value={OPERATOR.jurisdiction} />.
       </p>
 
-      <h4>The deal</h4>
+      <h3 className="h4">The deal</h3>
       <ul className="mod-list">
-        <li>The game is free. There is nothing to buy and no advertising.</li>
+        <li>The game is free to play. The one thing for sale is the optional Supporter Pack, and there is no advertising.</li>
         <li>You need an account only for cloud saves. You can play without one.</li>
         <li>One person, one account. Do not share or sell an account.</li>
       </ul>
 
-      <h4>Fair play</h4>
+      <h3 className="h4">Fair play</h3>
       <ul className="mod-list">
         <li>Do not attack the service, its host or its database, and do not try to read another player’s data.</li>
         <li>Do not point automated or abusive traffic at the servers.</li>
@@ -219,20 +219,20 @@ function Terms() {
         <li>An account used to attack the service or harm other players can be closed.</li>
       </ul>
 
-      <h4>No promises about availability</h4>
+      <h3 className="h4">No promises about availability</h3>
       <p className="muted">
         This is a hobby project, provided as it is. It may go offline, lose data, change or end at any time. If a save matters
         to you, export a backup. So far as the law allows, the operator is not liable for lost saves, lost time or other
         damage.
       </p>
 
-      <h4>Ownership</h4>
+      <h3 className="h4">Ownership</h3>
       <p className="muted">
         The game’s code, text and artwork belong to <Operator value={OPERATOR.name} />. Your cultivator is yours to enjoy, but
         it lives inside the game and grants no ownership of anything else.
       </p>
 
-      <h4>Ending it</h4>
+      <h3 className="h4">Ending it</h3>
       <p className="muted">
         Stop whenever you like, delete your save in game, and ask for the account itself to be erased by writing to <Contact />.
       </p>
@@ -244,7 +244,7 @@ function Payments() {
   if (SUPPORTER_CHECKOUT) return <SupporterPayments />;
   return (
     <section className="panel col">
-      <h3>Payments and refunds</h3>
+      <h2 className="h3">Payments and refunds</h2>
       <p className="muted">
         There is nothing to pay for. The game sells no items, no currency, no subscriptions and no advantages, so there is
         nothing to refund. Spirit stones are earned in game, have no money value, cannot be bought and cannot be cashed out.
@@ -261,7 +261,7 @@ function Payments() {
 function SupporterPayments() {
   return (
     <section className="panel col">
-      <h3>Payments and refunds</h3>
+      <h2 className="h3">Payments and refunds</h2>
       <p className="muted">
         The one thing for sale is the Supporter Pack: a single payment, not a subscription. It sells no power and no currency. Spirit
         stones are earned in game, have no money value, cannot be bought and cannot be cashed out.
@@ -281,14 +281,14 @@ function SupporterPayments() {
 function Accessibility() {
   return (
     <section className="panel col">
-      <h3>Accessibility</h3>
+      <h2 className="h3">Accessibility</h2>
       <p className="muted">The target is WCAG 2.1 AA. What is in place today:</p>
       <ul className="mod-list">
         <li>Text and interface colours are held to AA contrast by an automated check.</li>
         <li>Everything works from the keyboard, with a visible focus ring and a skip link to the content.</li>
         <li>Dialogs trap focus, close with Escape, and hand focus back where it came from.</li>
         <li>Form controls have real labels, and progress bars report their value.</li>
-        <li>Animation follows your system’s reduced motion setting, and can be turned off in Account and Saves.</li>
+        <li>Animation follows your system’s reduced motion setting, and can be turned off in Settings, Sound and motion tab.</li>
         <li>Icons that carry meaning have text alternatives. Decorative ones are hidden from screen readers.</li>
       </ul>
       <p className="muted">

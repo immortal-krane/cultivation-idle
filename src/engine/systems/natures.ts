@@ -406,7 +406,7 @@ export function favourBlocker(state: GameState, id: string, kind: FavourKind): s
 /** Call a favour in. */
 export function callFavourOf(g: GameContext, id: string, kind: FavourKind): boolean {
   const s = g.state;
-  const def = COMPANION_BY_ID[id];
+  const def = Object.hasOwn(COMPANION_BY_ID, id) ? COMPANION_BY_ID[id] : undefined;
   if (!def || favourBlocker(s, id, kind)) return false;
   const n = natures(s);
   n.owed[id] = Math.max(0, (n.owed[id] ?? 0) - FAVOUR_EVERY);

@@ -122,7 +122,7 @@ export function readingLasts(sec: number): string {
 }
 
 export function attuneCheck(state: GameState, id: string): { ok: boolean; reason?: string; cost: { threads: number; fragments: number } | null } {
-  const m = MANSION_BY_ID[id];
+  const m = Object.hasOwn(MANSION_BY_ID, id) ? MANSION_BY_ID[id] : undefined;
   if (!m) return { ok: false, reason: 'Unknown mansion', cost: null };
   const rank = mansionRank(state, id);
   if (rank >= mansionCap(state)) return { ok: false, reason: 'Fully attuned', cost: null };

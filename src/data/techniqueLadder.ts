@@ -1,3 +1,4 @@
+import { amount } from '../engine/numText';
 import { gradeForRealm } from './grades';
 import { REALMS } from './realms';
 import type { BaseElement, PathId, TechniqueDef, TechniqueGrade } from './types';
@@ -362,7 +363,7 @@ function signatureFor(path: PathId, realm: number, l: PathLadder, resourceMax: n
         ...base,
         resourceGain: gain,
         buff: { id: base.id, name, durationSec, modifiers: [{ key: 'physiqueFlat', value: physique }, { key: 'qiShieldFlat', value: shield }] },
-        description: `+${physique} physique and +${shield} qi shield for ${durationSec}s, and +${gain} ${resourceName}.`,
+        description: `+${amount(physique)} physique and +${amount(shield)} qi shield for ${durationSec}s, and +${gain} ${resourceName}.`,
       };
     }
     case 'control': {
@@ -409,7 +410,7 @@ function signatureFor(path: PathId, realm: number, l: PathLadder, resourceMax: n
         ...base,
         resourceCost: cost,
         buff: { id: base.id, name, durationSec, modifiers: [{ key: 'physiqueFlat', value: physique }, { key: 'qiShieldFlat', value: shield }] },
-        description: `Spends ${cost} ${resourceName}: +${physique} physique and +${shield} qi shield for ${durationSec}s.`,
+        description: `Spends ${cost} ${resourceName}: +${amount(physique)} physique and +${amount(shield)} qi shield for ${durationSec}s.`,
       };
     }
     case 'gale': {
@@ -483,7 +484,7 @@ function signatureFor(path: PathId, realm: number, l: PathLadder, resourceMax: n
         resourceCost: 2,
         flagCost: { itemId: flagFor(realm), qty: 1 },
         buff: { id: base.id, name, durationSec, modifiers: [{ key: 'physiqueFlat', value: physique }, { key: 'qiShieldFlat', value: shield }] },
-        description: `Spends 2 ${resourceName} and a flag: +${physique} physique and +${shield} qi shield for ${durationSec}s.`,
+        description: `Spends 2 ${resourceName} and a flag: +${amount(physique)} physique and +${amount(shield)} qi shield for ${durationSec}s.`,
       };
     }
     case 'judgement': {

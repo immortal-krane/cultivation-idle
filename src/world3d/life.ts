@@ -23,7 +23,7 @@ export interface LifeLook {
 
 export const LIFE_LOOK: Record<LifeKind, LifeLook> = {
   fireflies: { count: 110, colours: ['#e8ff8a', '#c8f070'], size: 0.13, glow: true },
-  butterflies: { count: 26, colours: ['#f4f0e0', '#f2d36b', '#8fc4f0', '#e8a0c8'], size: 0.42, glow: false },
+  butterflies: { count: 26, colours: ['#f4f0e0', '#f2d36b', '#8fc4f0', '#e8a0c8'], size: 0.2, glow: false },
   petals: { count: 150, colours: ['#f4a6bd', '#ef93ad', '#f9cdd8'], size: 0.28, glow: false },
   leaves: { count: 110, colours: ['#d98a3a', '#c2562c', '#e0b048'], size: 0.3, glow: false },
   pollen: { count: 110, colours: ['#f4f0c0'], size: 0.06, glow: true },

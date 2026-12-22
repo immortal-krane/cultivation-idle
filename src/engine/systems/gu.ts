@@ -23,7 +23,7 @@ import type { BonusLayer, Modifier } from '../../data/types';
 import type { GameContext, GameState, GuInstance } from '../state';
 import { haveForCost, payCost } from './inventory';
 import { skillLevel } from './skills';
-import { amount } from '../numText';
+import { amount, an } from '../numText';
 
 // Gu cultivation. See docs/SPEC.md (M15) §2.
 
@@ -118,7 +118,7 @@ export function refineGu(ctx: GameContext, defId: string): boolean {
   for (const i of def.refineInputs) payCost(s, i.itemId, i.qty);
   s.gu.held.push({ uid: s.gu.nextUid++, defId, hungryDays: 0, fedTotal: 0, refinedAt: s.lastUpdate, grade: 0 });
   s.gu.refined++;
-  ctx.log(`${def.icon} You refine a ${def.name}. It is alive, and it is already hungry.`, 'realm');
+  ctx.log(`${def.icon} You refine ${an(def.name)}. It is alive, and it is already hungry.`, 'realm');
   ctx.invalidate();
   return true;
 }

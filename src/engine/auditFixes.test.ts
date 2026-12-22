@@ -9,10 +9,10 @@ const SQL = readFileSync('supabase/migrations/029_audit_fixes.sql', 'utf8');
 const WEBHOOK = readFileSync('supabase/functions/supporter-webhook/index.ts', 'utf8');
 
 /** The body of one function in the migration, from its `create` to the closing `$$;`. */
-function body(name: string): string {
-  const from = SQL.indexOf(`function public.${name}(`);
+function body(name: string, sql = SQL): string {
+  const from = sql.indexOf(`function public.${name}(`);
   expect(from, name).toBeGreaterThan(-1);
-  return SQL.slice(from, SQL.indexOf('$$;', SQL.indexOf('$$', from) + 2));
+  return sql.slice(from, sql.indexOf('$$;', sql.indexOf('$$', from) + 2));
 }
 
 describe('migration 029 is where these functions last change', () => {
@@ -20,6 +20,8 @@ describe('migration 029 is where these functions last change', () => {
     const later = readdirSync('supabase/migrations').filter((f) => /^\d{3}_/.test(f) && Number(f.slice(0, 3)) > 29);
     for (const f of later) {
       const text = readFileSync(`supabase/migrations/${f}`, 'utf8');
+      // 050 changes the speed limit and keeps 029's guard, proved below.
+      if (f.startsWith('050_')) continue;
       for (const name of ['ranking_speed_limit', 'claim_expedition_share', 'claim_sect_order_share', 'record_supporter_purchase', 'record_supporter_refund']) {
         expect(text.includes(`function public.${name}(`), `${f} redefines ${name}: carry 029's guard over`).toBe(false);
       }
@@ -55,8 +57,31 @@ describe('Supporter Pack: one order per payment', () => {
   });
 });
 
+// The speed limit was last written by 050 (security audit, 2026-12-22): what 029 found missing must stand there.
+const SQL50 = readFileSync('supabase/migrations/050_own_rows_and_season_store.sql', 'utf8').replace(/\r\n/g, '\n');
+
+describe('migration 050: rows are their own account’s', () => {
+  it('asks whose row it is before any other trigger on the two boards, as the asking role', () => {
+    for (const table of ['cultivators', 'player_sects']) expect(SQL50).toContain(`create trigger a_own_row before insert or update on public.${table}`);
+    expect(body('own_row_only', SQL50)).toMatch(/current_user in \('anon', 'authenticated'\) and new\.user_id is distinct from auth\.uid\(\)/);
+    expect(body('own_row_only', SQL50)).not.toMatch(/security definer/);
+  });
+
+  it('lets only the season’s server store play, each piece from where the last ended', () => {
+    for (const fn of ['ranked_load', 'ranked_store_piece', 'ranked_accept']) {
+      expect(SQL50).toMatch(new RegExp(`revoke all on function public\\.${fn}\\([^)]*\\) from public, anon, authenticated;`));
+      expect(SQL50).toMatch(new RegExp(`grant execute on function public\\.${fn}\\([^)]*\\) to service_role;`));
+    }
+    expect(body('ranked_store_piece', SQL50)).toContain('and revision = p_base and last_at = p_from;');
+  });
+
+  it('a refused standing leaves no numbers for the next to be measured by', () => {
+    expect(body('ranking_speed_limit', SQL50)).toContain('values (new.user_id, new.slot, new.realm, 0, 0, 0, null, 1,');
+  });
+});
+
 describe('kills on a slot’s first ranking row', () => {
-  const trigger = body('ranking_speed_limit');
+  const trigger = body('ranking_speed_limit', SQL50);
 
   it('holds the same ceiling as the game when the row says how long it has played', () => {
     expect(trigger).toContain(`${KILLS_FREE} + ${KILLS_PER_PLAYED_SEC} * new.played`);

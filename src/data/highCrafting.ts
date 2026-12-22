@@ -242,7 +242,7 @@ function lateConsumablesFor(tier: HighTier): ItemDef[] {
       category: 'pill',
       icon: '💊',
       sellPrice: Math.round(worth / 8),
-      description: `Closes wounds a ${realmTitle(tier.realm)} takes. (Restores about ${Math.round(LATE_HEAL_SHARE * 100)}% of that realm's vitality.)`,
+      description: `Closes the wounds of ${realmTitle(tier.realm)}. (Restores about ${Math.round(LATE_HEAL_SHARE * 100)}% of that realm's vitality.)`,
       pill: { toxicity: 8, heal: round3(hp * LATE_HEAL_SHARE) },
     },
     {

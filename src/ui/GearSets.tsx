@@ -29,7 +29,7 @@ export function GearSets() {
   const sets = s.gearSets;
   return (
     <section className="panel col mt-3">
-      <h3>Sets</h3>
+      <h2 className="h3">Sets</h2>
       <span className="faint text-xs detail-2">
         Keep what you have on as a set and change into it with one press: one for fighting, one for cultivating. Choose what each set
         changes, so one can be only your gear and another only your title. Up to {roomFor(GEAR_SETS_MAX)}.

@@ -7,6 +7,7 @@ import { FORMATION_SLOT_LEVELS, FORMATIONS, type FormationDef } from '../../data
 import { gradeMult, gradeNameOf, ITEMS } from '../../data/items';
 import type { Modifier } from '../../data/types';
 import type { GameContext, GameState } from '../state';
+import { stepStamp } from '../stepMemo';
 import { roomLevel } from './abode';
 import { addItem, itemCount, removeItem, returnToRing } from './inventory';
 import { skillLevel } from './skills';
@@ -35,14 +36,23 @@ export function installedFormations(state: GameState): FormationDef[] {
     .filter((f): f is FormationDef => !!f);
 }
 
+/** The upkeep of the discs last added up, before the garden's share. */
+let laid: { stamp: number; slots: GameState['formations']['slots'] | null; upkeep: number } = { stamp: -1, slots: null, upkeep: 0 };
+
 export function upkeepPerHour(state: GameState): number {
   // Asked every tick (tickFormations), so no lists are built; a disc's grade leaves its upkeep alone.
-  const count = formationSlotCount(state);
-  let sum = 0;
-  for (let i = 0; i < count; i++) {
-    const id = state.formations.slots[i];
-    const def = id ? FORMATIONS[ITEMS[id]?.formation ?? ''] : undefined;
-    if (def) sum += def.upkeepPerHour;
+  // Within a stretch of steps the discs lie where they lay (stepMemo.ts): laying one or lifting one is told to the game.
+  const stamp = stepStamp();
+  let sum = laid.upkeep;
+  if (stamp < 0 || laid.stamp !== stamp || laid.slots !== state.formations.slots) {
+    const count = formationSlotCount(state);
+    sum = 0;
+    for (let i = 0; i < count; i++) {
+      const id = state.formations.slots[i];
+      const def = id ? FORMATIONS[ITEMS[id]?.formation ?? ''] : undefined;
+      if (def) sum += def.upkeepPerHour;
+    }
+    laid = { stamp, slots: state.formations.slots, upkeep: sum };
   }
   // A full garden feeds the arrays: a fifth off their upkeep (roadmap stage 58, systems/garden.ts).
   return roomLevel(state, 'herbGarden') > 0 && gardenFull(state, plotCount(state)) ? sum * FULL_GARDEN_UPKEEP : sum;

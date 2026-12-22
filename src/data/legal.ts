@@ -17,7 +17,7 @@ export const OPERATOR = {
   companyNumber: '',
   /** The country whose law governs the terms, e.g. "England and Wales". */
   jurisdiction: 'Ontario',
-  lastUpdated: '2026-11-24',
+  lastUpdated: '2026-12-21',
 } as const;
 
 export const isPlaceholder = (value: string) => value.startsWith('TODO');

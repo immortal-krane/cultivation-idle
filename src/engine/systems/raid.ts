@@ -6,7 +6,7 @@ import type { BaseElement, DamageType, MonsterDef } from '../../data/types';
 import { critMultOf, playerStats } from '../stats';
 import { addStat, type GameContext, type GameState, type IncomingRaid } from '../state';
 import { blowAt, blowFrom, damageReduction, hitChance, killExperience, killSpoils, realmSuppression } from './combat';
-import { burstCost, type HandBlow } from './hunt';
+import { burstCost, handPace, type HandBlow } from './hunt';
 import { settleRaid } from './ownSect';
 import { amount } from '../numText';
 
@@ -182,6 +182,7 @@ export function cutDown(g: GameContext, i: number): { stones: number; left: numb
   const r = fighting(s);
   if (!r || !standing(r, i)) return null;
   const m = raiderDef(g, r, i);
+  if (!handPace(g, m)) return null;
   const before = s.spiritStones;
   killExperience(g, m);
   killSpoils(g, m);

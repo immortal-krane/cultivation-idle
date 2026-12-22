@@ -138,6 +138,10 @@ h3 {
   letter-spacing: var(--title-track);
   margin: 0;
 }
+/* A heading's level says where it stands in the page (a panel under the page's title is an h2), and
+   its class how big it is drawn: .h3 and .h4 keep the smaller faces. :where(), so any class wins. */
+h2:where(.h3) { font-family: var(--font-title); font-size: 1.17em; }
+h3:where(.h4) { font-family: inherit; font-size: 1em; letter-spacing: normal; font-weight: 700; margin: 1.33em 0; }
 
 /* The Chinese seals and headings (src/ui/han.ts). Never the only way something is said. */
 .han {
@@ -177,8 +181,9 @@ button {
 /* Pressing anything gives way slightly. The player circulates qi by hand, thousands of taps a
    run, and this is the difference between a button that responds and one that merely works. */
 button:active:not(:disabled) { transform: scale(0.97); }
+/* Still readable: what a press would do, and what it costs, is why the player is looking at it. */
 button:disabled {
-  opacity: 0.45;
+  opacity: 0.62;
   cursor: not-allowed;
 }
 button:where(:not([class]), [class=''], .small):where(:not([class*='walk-'])) {
@@ -434,10 +439,17 @@ button, input, select, textarea {
   button { transition: background 0.15s, border-color 0.15s; }
 }
 
+/* A fold's heading is a line of text; the smallest a pointer target may be is 24px (WCAG 2.5.8). */
+summary { padding-block: 4px; padding-block: max(0px, (24px - 1lh) / 2); }
+label:has(> input:is([type='checkbox'], [type='radio'])) { min-height: 24px; }
+
 /* A finger needs about 24px to land on. On a touch screen the small controls that are only a line
    of text tall get room to be tapped: a fold-out heading more height, a checkbox a bigger box. */
 @media (pointer: coarse) {
-  summary { padding-block: 5px; }
+  summary { padding-block: 8px; padding-block: max(0px, (34px - 1lh) / 2); }
+  label:has(> input:is([type='checkbox'], [type='radio'])) { min-height: 32px; }
+  /* An iPhone zooms the whole page in on a field lettered under 16px, and leaves it zoomed. */
+  :is(input, select, textarea):not([type='checkbox'], [type='radio'], [type='range']) { font-size: max(16px, 1em); min-height: 36px; }
   input[type='checkbox'],
   input[type='radio'] { width: 20px; height: 20px; }
   /* A small button keeps its look and takes a taller tap, as the favourite star does (layout.css):

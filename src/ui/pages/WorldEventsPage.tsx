@@ -1,3 +1,4 @@
+import { an } from '../../engine/numText';
 import { chancePct } from '../oddsText';
 import { useMemo, useState } from 'react';
 import { RemindMe } from '../RemindMe';
@@ -54,11 +55,11 @@ export function WorldEventsPanel({ opening }: { opening?: string } = {}) {
         label="World events"
         tabs={[
           ['overview', 'Overview'],
-          ['realms', '🌀 Secret Realms'],
-          ['boss', '🐉 World Boss'],
-          ['calamity', '⚡ Heaven’s Calamity'],
-          ['invasions', '🏯 Invasions'],
-          ['festivals', on ? `${on.def.icon} ${on.def.name}` : '🏮 Festivals'],
+          ['realms', 'Secret Realms'],
+          ['boss', 'World Boss'],
+          ['calamity', 'Heaven’s Calamity'],
+          ['invasions', 'Invasions'],
+          ['festivals', on ? on.def.name : 'Festivals'],
         ]}
         value={tab}
         onChange={setTab}
@@ -127,7 +128,7 @@ function EventsOverview({ onOpen }: { onOpen: (t: EventTab) => void }) {
   const list = (title: string, lines: EventLine[]) =>
     lines.length > 0 && (
       <section className="panel col">
-        <h3>{title}</h3>
+        <h2 className="h3">{title}</h2>
         <ul className="overview-list">
           {lines.map((l) => (
             <li key={l.key} className="spread wrap">
@@ -150,7 +151,7 @@ function EventsOverview({ onOpen }: { onOpen: (t: EventTab) => void }) {
       {under.length + ready.length + open.length === 0 && <div className="panel faint text-sm">Nothing is open to you right now.</div>}
       {coming.length > 0 && (
         <section className="panel col">
-          <h3>Opening next</h3>
+          <h2 className="h3">Opening next</h2>
           <ul className="overview-list">
             {coming.map(({ def, at }) => (
               <li key={def.id} className="spread wrap">
@@ -206,7 +207,7 @@ function GateWarden() {
   const stats = who ? puppetDuelStats(game, who) : null;
   return (
     <section className="panel col stack-1" aria-label="Gate warden">
-      <h3>Gate warden</h3>
+      <h2 className="h3">Gate warden</h2>
       <label className="col stack-1">
         <span className="faint text-xs">If a siege runs out and nobody went out to meet it, who stands at the gate</span>
         <select value={who ?? ''} onChange={(e) => game.setTownWarden(e.target.value === '' ? null : e.target.value)}>
@@ -279,7 +280,7 @@ function SecretRealms() {
               <div className="kv detail-2">
                 <span>Cultivation cap</span>
                 <span>
-                  {realmTitle(def.minRealm)} – {realmTitle(def.maxRealm)}
+                  {def.minRealm === def.maxRealm ? realmTitle(def.minRealm) : `${realmTitle(def.minRealm)} – ${realmTitle(def.maxRealm)}`}
                 </span>
                 <span>Floors</span>
                 <span>{def.floors}</span>
@@ -451,9 +452,9 @@ function RunPanel() {
       <div className="col stack-4">
         <section className="panel col" style={{ borderColor: 'var(--violet)' }}>
           <div className="spread wrap">
-            <h3>
+            <h2 className="h3">
               {def.icon} {def.name}
-            </h3>
+            </h2>
             <span className="faint text-xs">Closes in {duration((run.closesAt - Date.now()) / 1000)} <RealClock /></span>
           </div>
           <Bar kind="violet" value={run.floor} max={def.floors} label={`Floor ${run.floor} / ${def.floors}`} />
@@ -467,13 +468,13 @@ function RunPanel() {
 
         <section className="panel col">
           <div className="spread">
-            <h3>
+            <h2 className="h3">
               {info.icon} {ev.type === 'rival' && ev.rivalId ? `${RIVAL_BY_ID[ev.rivalId].name} Within` : info.title}
-            </h3>
+            </h2>
             {run.floor % 3 === 0 && <span className="tag jade">Safe point</span>}
           </div>
           <div className="muted">
-            {ev.monsterId ? `${info.text} It is a ${realmBeast(ev.monsterId).name}.` : info.text}
+            {ev.monsterId ? `${info.text} It is ${an(realmBeast(ev.monsterId).name)}.` : info.text}
           </div>
           {ev.result && <div className={ev.success === false ? 'warning-text' : 'jade'}>{ev.result}</div>}
           <div className="col" style={{ gap: 6 }}>
@@ -503,12 +504,12 @@ function RunPanel() {
 
       <div className="col stack-4">
         <section className="panel col">
-          <h3>Bag (unsecured)</h3>
+          <h2 className="h3">Bag (unsecured)</h2>
           <ItemList items={run.bag} stones={run.bagStones} />
           <div className="faint text-xs">Lost if you are struck down before a safe point or leaving.</div>
         </section>
         <section className="panel col">
-          <h3>Secured</h3>
+          <h2 className="h3">Secured</h2>
           <ItemList items={run.secured} stones={run.securedStones} />
         </section>
       </div>
@@ -541,9 +542,9 @@ function WorldBoss() {
     <div className="two-col">
       <section className="panel col" style={{ borderColor: slain ? 'var(--gold)' : 'var(--crimson)' }}>
         <div className="spread">
-          <h3>
+          <h2 className="h3">
             {def.icon} {def.name}
-          </h3>
+          </h2>
           <span className="tag">{realmTitle(def.realm)}</span>
         </div>
         <div className="muted">{def.description}</div>
@@ -587,7 +588,7 @@ function WorldBoss() {
       </section>
 
       <section className="panel col">
-        <h3>Your Contribution</h3>
+        <h2 className="h3">Your Contribution</h2>
         <div className="kv detail-3">
           <span>Damage dealt</span>
           <span>{fmt(wb.playerDamage)}</span>

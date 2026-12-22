@@ -1,3 +1,4 @@
+import { an, sentence } from '../numText';
 import { SPECIES_BY_EGG } from '../../data/beasts';
 import { parseForged, FAMILY_BY_ID, TRAIT_BY_ID } from '../../data/gearAffixes';
 import { ITEMS } from '../../data/items';
@@ -150,7 +151,7 @@ export function eggFacilityGap(state: GameState, eggItem: string): EggFacilityGa
   if (incubatorCount(state) === 0 || roomLevel(state, 'beastPen') <= 0) {
     const open = isUnlocked(state, 'abode');
     return {
-      why: `A ${species.name} egg hatches only in a Beast Pen's incubator, and you have no Beast Pen yet.${open ? ' Build one in your Cave Abode.' : ' Your Cave Abode opens later.'}`,
+      why: `${sentence(an(species.name))} egg hatches only in a Beast Pen's incubator, and you have no Beast Pen yet.${open ? ' Build one in your Cave Abode.' : ' Your Cave Abode opens later.'}`,
       ...(open ? { page: 'abode', focus: 'room:beastPen', go: 'Go to the Beast Pen' } : {}),
     };
   }

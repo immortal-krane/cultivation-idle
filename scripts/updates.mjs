@@ -29,7 +29,9 @@ function parse(file) {
     let m;
     if (!title && (m = line.match(/^#\s+(.*)$/) ?? line.match(/^\*\*Update:\s*(.*)\*\*$/))) {
       title = plain(m[1]);
-    } else if ((m = line.match(/^##\s+(.*)$/) ?? line.match(/^\*\*([^*]+)\*\*$/))) {
+    } else if ((m = line.match(/^##\s+(.*)$/) ?? line.match(/^\*\*([^*]+)\*\*(?:\s*\([^)]*\))?$/))) {
+      // "**Sects** (Sect page → mission board)": the place in brackets is kept with the heading.
+      if (line.endsWith(')') && line.startsWith('**')) m[1] = line;
       current = { heading: plain(m[1]), items: [] };
       sections.push(current);
     } else if ((m = line.match(/^[-*]\s+(.*)$/))) {

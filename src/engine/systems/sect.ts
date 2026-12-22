@@ -56,7 +56,7 @@ import { canPerform, skillLevel } from './skills';
 import { localDateKey } from './time';
 import { sectRemembers } from './finds';
 import { gateWaiting } from './carryRecords';
-import { amount } from '../numText';
+import { amount, an } from '../numText';
 import { witness } from './natures';
 import { libraryCost, treasuryRank } from './natures';
 
@@ -104,15 +104,11 @@ export function joinSect(g: GameContext, sectId: string): boolean {
   if (byName) g.log(gateWay(sect).log, 'realm');
   s.sect = { ...s.sect, id: sectId, rank, contribution: 0, totalContribution: 0, missions: [], stipendMonth: monthIndex(s) };
   fillMissions(g);
-  g.log(`You pass the entrance exam of the ${sect.name} and are accepted as ${article(SECT_RANKS[rank].name)} ${SECT_RANKS[rank].name}.`, 'realm');
+  g.log(`You pass the entrance exam of the ${sect.name} and are accepted as ${an(SECT_RANKS[rank].name)}.`, 'realm');
   // A sect an earlier life rose in remembers you (roadmap stage 57, systems/finds.ts).
   sectRemembers(g, sectId);
   g.invalidate();
   return true;
-}
-
-function article(word: string): string {
-  return /^[AEIOU]/.test(word) ? 'an' : 'a';
 }
 
 export function leaveSect(g: GameContext): void {
@@ -253,7 +249,8 @@ export function stipendAmount(state: GameState): number {
   return Math.round(STIPEND_BASE * Math.pow(4, state.player.realm) * sectStipendMult(state));
 }
 
-export function tickSect(g: GameContext): void {
+/** `now` is the moment being lived: while time away is replayed, a moment in the past, so a deadline is not judged by the hour you came back. */
+export function tickSect(g: GameContext, now = g.state.lastUpdate): void {
   const s = g.state;
   if (!s.sect.id) return;
   const month = monthIndex(s);
@@ -266,10 +263,10 @@ export function tickSect(g: GameContext): void {
   }
   // A perilous mission not done in time is failed.
   for (const m of s.sect.missions) {
-    if (m.perilous && m.deadline && s.lastUpdate > m.deadline && !missionProgress(s, m).done) failPerilous(g, m, 'Its time ran out.');
+    if (m.perilous && m.deadline && now > m.deadline && !missionProgress(s, m).done) failPerilous(g, m, 'Its time ran out.');
   }
   // A place left empty by an abandoned mission is posted again once its hour is up.
-  if (s.sect.missions.length < MISSION_SLOTS && s.lastUpdate >= s.sect.nextPostAt) fillMissions(g);
+  if (s.sect.missions.length < MISSION_SLOTS && now >= s.sect.nextPostAt) fillMissions(g);
 }
 
 // ── Perilous missions (O_foR_LiL_olD) ─────────────────────
@@ -536,7 +533,7 @@ export function buySectItem(g: GameContext, shop: 'treasury' | 'library', itemId
   const s = g.state;
   const sect = currentSect(s);
   if (!sect) return false;
-  const n = Math.max(1, Math.floor(times));
+  const n = Math.max(1, Math.floor(Number(times)) || 1);
   const entry = (shop === 'treasury' ? treasuryEntries(sect) : sect.library).find((e) => e.itemId === itemId);
   if (!entry) return false;
   const cost = shopCost(shop, entry);
@@ -645,7 +642,7 @@ export function tournamentsOpen(state: GameState, now: number): number {
 export function runTournament(g: GameContext, now: number, tier: TournamentTier = 'outer'): TournamentReport | null {
   const s = g.state;
   const sect = currentSect(s);
-  if (!sect || !tournamentAvailable(s, now, tier)) return null;
+  if (!sect || !Object.hasOwn(TOURNAMENT_BY_ID, tier) || !tournamentAvailable(s, now, tier)) return null;
   const def = TOURNAMENT_BY_ID[tier];
   if (tier === 'outer') s.sect.tournamentDate = localDateKey(now);
   else if (tier === 'inner') s.sect.innerWeek = weekIndex(now);

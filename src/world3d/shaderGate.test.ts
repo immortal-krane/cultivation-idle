@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { gateShaders, passKey } from './shaderGate';
 
 /** A renderer with only what the gate touches: one draw call, a target, the async compiler. */
-function fakeRenderer(ready: { program?: { isReady: () => boolean }; builtFor?: 'screen' | 'mirror' } = {}) {
+function fakeRenderer(ready: { program?: { isReady: () => boolean }; builtFor?: 'screen' | 'mirror'; programs?: Map<string, { isReady: () => boolean }> } = {}) {
   const drawn: THREE.Object3D[] = [];
   let target: THREE.WebGLRenderTarget | null = null;
   let finish: () => void = () => {};
@@ -26,6 +26,7 @@ function fakeRenderer(ready: { program?: { isReady: () => boolean }; builtFor?: 
     properties: {
       get: (m: THREE.Material) => ({
         currentProgram: ready.program,
+        programs: ready.programs,
         __version: m.version,
         outputColorSpace: ready.builtFor === 'mirror' ? THREE.LinearSRGBColorSpace : THREE.SRGBColorSpace,
         toneMapping: ready.builtFor === 'mirror' ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping,
@@ -132,6 +133,51 @@ describe('the shader gate', () => {
     gate.remove();
   });
 
+  it('holds back again a material that changed while its shaders were being built', async () => {
+    const f = fakeRenderer();
+    const scene = new THREE.Scene();
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshLambertMaterial());
+    const gate = gateShaders(f.gl, scene, () => new THREE.PerspectiveCamera());
+    draw(f.gl, scene, mesh);
+    gate.flush();
+    (mesh.material as THREE.Material).needsUpdate = true;
+    f.finish();
+    await new Promise((r) => setTimeout(r, 0));
+    draw(f.gl, scene, mesh);
+    expect(f.drawn).toEqual([]);
+    gate.flush();
+    expect(f.compiled.length).toBe(2);
+    gate.remove();
+  });
+
+  it('asks a built program for its parts before it is wanted, a few each frame, and once each', () => {
+    const asked: number[] = [];
+    let slow = 6;
+    const programs = [0, 1, 2].map((i) => ({
+      isReady: () => i !== 2,
+      getUniforms: () => {
+        const t = performance.now();
+        while (performance.now() - t < slow) {}
+        asked.push(i);
+      },
+      getAttributes: () => {},
+    }));
+    const f = fakeRenderer();
+    Object.assign(f.gl, { info: { programs } });
+    const gate = gateShaders(f.gl, new THREE.Scene(), () => new THREE.PerspectiveCamera());
+    gate.flush();
+    expect(asked).toEqual([0]);
+    // The walk is not shown with a built one still to ask.
+    expect(gate.waiting()).toBeGreaterThan(0);
+    gate.flush();
+    slow = 0;
+    gate.flush();
+    // The third is still being built, and is not asked: that would wait for it.
+    expect(asked).toEqual([0, 1]);
+    expect(gate.waiting()).toBe(0);
+    gate.remove();
+  });
+
   it('takes itself off the renderer', () => {
     const f = fakeRenderer();
     const own = f.gl.renderBufferDirect;
@@ -158,6 +204,30 @@ describe('the shader gate', () => {
     expect(first).toBeLessThan(60);
     for (let i = 0; i < 30; i++) gate.flush();
     expect(f.compiled.flatMap((c) => c.objects).length).toBe(60);
+    gate.remove();
+  });
+
+  it('waits for every drawing of a material to be built, not only the one asked for last', async () => {
+    // The figure drawn for the mirror and for the screen: the screen's is done, the mirror's is not.
+    let mirrorDone = false;
+    const screens = { isReady: () => true };
+    const f = fakeRenderer({ programs: new Map([['mirror', { isReady: () => mirrorDone }], ['screen', screens]]) });
+    const scene = new THREE.Scene();
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshLambertMaterial());
+    const gate = gateShaders(f.gl, scene, () => new THREE.PerspectiveCamera());
+    f.setTarget(new THREE.WebGLRenderTarget(1, 1));
+    draw(f.gl, scene, mesh);
+    gate.flush();
+    f.finish();
+    await new Promise((r) => setTimeout(r, 40));
+    draw(f.gl, scene, mesh);
+    expect(f.drawn).toEqual([]);
+    expect(gate.waiting()).toBe(1);
+    mirrorDone = true;
+    await new Promise((r) => setTimeout(r, 40));
+    draw(f.gl, scene, mesh);
+    expect(f.drawn).toEqual([mesh]);
+    expect(gate.waiting()).toBe(0);
     gate.remove();
   });
 

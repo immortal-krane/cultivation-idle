@@ -46,7 +46,7 @@ export function SectRanking() {
   if (!snap.cloudConfigured) {
     return (
       <section className="panel col">
-        <h3>The sects of the world</h3>
+        <h2 className="h3">The sects of the world</h2>
         <span className="text-sm">The ranking of players’ sects needs a cloud account, which this version of the game does not have. Play at ascendantdao.com to join it.</span>
       </section>
     );
@@ -57,7 +57,7 @@ export function SectRanking() {
     <div className="col" style={{ gap: 12 }}>
       <SectHallPanel />
       <section className="panel col" style={{ gap: 6 }}>
-        <h3 style={{ margin: 0 }}>The sects of the world</h3>
+        <h2 className="h3" style={{ margin: 0 }}>The sects of the world</h2>
         <span className="text-sm muted">
           Sects founded by real players, ranked by what they can field. A sect is here while its founder is on the Heavenly Ranking. Once a day your sect may
           fight a bout against one in your own tier of realms, for a purse. It changes nothing on their side.

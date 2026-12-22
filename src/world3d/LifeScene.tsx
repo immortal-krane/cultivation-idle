@@ -122,17 +122,33 @@ function Dots({ kind, count, still, ground, water }: { kind: LifeKind; count: nu
   );
 }
 
-/** A butterfly's two wings, hinged on the line of its body (local z). */
+/** One wing's outline, out from the body and round: the broad fore wing, then the small hind one. */
+const WING = [
+  [0, 0.1], [0.3, 0.46], [0.66, 0.66], [0.94, 0.62], [1, 0.42], [0.86, 0.14], [0.62, 0], [0.7, -0.2], [0.62, -0.46], [0.4, -0.56], [0.18, -0.4], [0, -0.1],
+] as const;
+
+/**
+ * A butterfly's two wings, hinged on the line of its body (local z). Rounded, with a dark rim, and
+ * darker again at the body: two bare triangles of one flat colour each, as they were, read as scraps
+ * of paper lying on the grass.
+ */
 function wings(size: number): THREE.BufferGeometry {
-  const s = size;
+  const at: number[] = [];
+  const shade: number[] = [];
+  const middle = [0.5, 0.12];
+  for (const side of [1, -1]) {
+    WING.forEach((p, i) => {
+      const q = WING[(i + 1) % WING.length];
+      for (const [x, z] of [middle, p, q]) {
+        at.push(x * size * side, 0, z * size);
+        const k = x === middle[0] && z === middle[1] ? 1 : x === 0 ? 0.03 : 0.1;
+        shade.push(k, k, k);
+      }
+    });
+  }
   const g = new THREE.BufferGeometry();
-  // Right wing on +x, left on -x; each a broad triangle and a smaller hind one.
-  const v = [0, 0, 0.35 * s, s, 0, 0.5 * s, 0.9 * s, 0, -0.1 * s, 0, 0, -0.1 * s, 0.7 * s, 0, -0.2 * s, 0.4 * s, 0, -0.6 * s];
-  const right = new Float32Array(v);
-  const left = new Float32Array(v.map((n, i) => (i % 3 === 0 ? -n : n)));
-  const both = new Float32Array([...right, ...left]);
-  g.setAttribute('position', new THREE.BufferAttribute(both, 3));
-  g.computeVertexNormals();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(shade, 3));
   return g;
 }
 
@@ -142,7 +158,7 @@ function Fliers({ kind, count, still, ground }: { kind: LifeKind; count: number;
   const look = LIFE_LOOK[kind];
   const list = useMemo(() => motes(kind, count), [kind, count]);
   const geometry = useMemo(() => (kind === 'butterflies' ? wings(look.size) : new THREE.PlaneGeometry(look.size, look.size * 0.6)), [kind, look.size]);
-  const material = useMemo(() => new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, vertexColors: false, transparent: true, opacity: 0.95, depthWrite: false, forceSinglePass: true }), []);
+  const material = useMemo(() => new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, vertexColors: kind === 'butterflies', transparent: true, opacity: 0.95, depthWrite: false, forceSinglePass: true }), [kind]);
   const mesh = useRef<THREE.InstancedMesh>(null);
   useEffect(() => () => {
     geometry.dispose();

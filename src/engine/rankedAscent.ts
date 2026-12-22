@@ -23,6 +23,7 @@ import type { TribulationReport } from './systems/tribulation';
 import { deserialize, serialize } from './save';
 import { BIO_MAX, createInitialState, type GameState } from './state';
 import { manualCompatibility } from './systems/cultivation';
+import { CHOICES, RANKED_ARGS, type ArgShape } from './rankedArgs';
 import { seasonMarks } from './seasonMarks';
 
 export { SEASON_DEEDS, firstWords, seasonMarks } from './seasonMarks';
@@ -87,6 +88,9 @@ const BLOCKED = new Set([
   'bindWorldseed',
   'chooseStar',
   'chooseOrigin',
+  // A shape carried from past lives, a bout with another player's sect, and the ladder's gift to a hall:
+  // each brings in what this season's play did not make (security audit, 2026-12-22).
+  'bringBackShape', 'fightSectBout', 'setHallLevel',
 ]);
 const BLOCKED_WORDS = /save|import|export|gift|receipt|friend|ranked|profile|supporter|reset|replace|reincarnat|legacy|perk/i;
 /**
@@ -109,7 +113,7 @@ const SEASON_OWN = new Set(['saveRoutine', 'saveFormationPreset', 'deleteFormati
 export const SEASON_CLOSED = new Set([
   'awakenNamedRoot', 'bindWorldseed', 'chooseStar', 'chooseOrigin',
   'chooseEcho', 'chooseVow', 'carryChoose', 'visitDisciple', 'rewriteFateRoot', 'rewriteFatePhysique', 'rewriteFateRace',
-  'strikeCalamity', 'challengeCultivator', 'hardReset', 'importSave',
+  'strikeCalamity', 'challengeCultivator', 'hardReset', 'importSave', 'bringBackShape', 'fightSectBout',
   'holdBreath', 'resumeBreath', 'answerDemon', 'setAsideSeed', 'readLetter', 'startTruthTrial', 'retargetAlmanac', 'answerIncense',
   'setHunt', 'setDaoPriority', 'chooseEnlightened', 'chooseBreath', 'chooseBones', 'pinChair', 'inheritOwnSect', 'setRiddleAuto', 'prepareAnswer', 'setMindAuto', 'chooseNotebook', 'setOrder', 'chooseSignature', 'makeMasterwork', 'bindRobe', 'keepBank', 'chooseFork', 'makeAppointment', 'recallRoad', 'chooseForNext', 'chooseMeridians', 'choosePrivilege', 'answerRetreat', 'useRestStop', 'setReplant', 'setDawn', 'armSpare', 'bindWorkshop', 'chooseShape', 'markSparPartner', 'spar', 'salvage', 'setApprentice', 'strikeBargain', 'chooseCustomer', 'holdListing', 'buyHeld', 'sealHeirloom',
 ]);
@@ -158,23 +162,71 @@ function plainArgs(v: unknown, depth: number): boolean {
   return entries.length <= 16 && entries.every(([, x]) => plainArgs(x, depth + 1));
 }
 
+/** Whether one argument is what the game's own types say it is (rankedArgs.ts). */
+function fits(v: unknown, shape: ArgShape): boolean {
+  if (typeof shape === 'number') return (CHOICES[shape] as unknown[]).includes(v);
+  if (typeof shape === 'string') {
+    if (shape === '0') return v === null;
+    if (shape === 'b') return typeof v === 'boolean';
+    // A name every object answers to ("constructor") finds something in any table.
+    if (shape === 's') return typeof v === 'string' && !(v in Object.prototype);
+    return typeof v === 'number' && Number.isFinite(v) && (shape !== 'w' || (Number.isInteger(v) && v >= 0));
+  }
+  if (Array.isArray(shape)) return shape[0] === '|' ? shape.slice(1).some((s) => fits(v, s)) : Array.isArray(v) && v.every((x) => fits(x, shape[1]));
+  if (v === null || typeof v !== 'object' || Array.isArray(v)) return false;
+  const parts = v as Record<string, unknown>;
+  return Object.entries(shape).every(([key, s]) => {
+    const optional = key[0] === '?';
+    const part = Object.hasOwn(parts, optional ? key.slice(1) : key) ? parts[optional ? key.slice(1) : key] : undefined;
+    return part === undefined || part === null ? optional || (part === null && fits(null, s)) : fits(part, s);
+  });
+}
+
+/** Whether these are the arguments the command takes. One left out arrives as null (JSON has no "missing"). */
+function fitsCommand(op: string, args: unknown[]): boolean {
+  const shapes = RANKED_ARGS[op];
+  return args.length <= shapes.length && shapes.every((s, i) => {
+    const optional = typeof s === 'object' && !Array.isArray(s) && '?' in s;
+    const v = args[i];
+    return v === undefined || v === null ? optional || (v === null && fits(null, s)) : fits(v, optional ? s['?'] : s);
+  });
+}
+
+/**
+ * Why this kind of command is never replayed, whatever it carries, or null. Only what a page itself
+ * calls can be sent: the list is made from the pages (scripts/ranked-args.mjs), so a method the game
+ * keeps for itself, such as the one that moves its clock, is refused without anyone having to think
+ * of it here (security audit, 2026-12-22).
+ */
+export function opBlocker(op: unknown): string | null {
+  if (typeof op !== 'string' || !/^[a-z][A-Za-z0-9]*$/.test(op)) return 'not a command';
+  if (!SEASON_WHEEL.has(op) && !SEASON_OWN.has(op) && (BLOCKED.has(op) || BLOCKED_WORDS.test(op))) return `${op} is not allowed in a ranked season`;
+  if (typeof (Game.prototype as unknown as Record<string, unknown>)[op] !== 'function') return `${op} is not a command`;
+  if (!Object.hasOwn(RANKED_ARGS, op)) return `${op} is not allowed in a ranked season`;
+  return null;
+}
+
 /** Why a command cannot be replayed, or null when it can. */
 export function commandBlocker(cmd: RankedCommand): string | null {
-  if (!cmd || typeof cmd.op !== 'string' || !/^[a-z][A-Za-z0-9]*$/.test(cmd.op)) return 'not a command';
-  if (!SEASON_WHEEL.has(cmd.op) && !SEASON_OWN.has(cmd.op) && (BLOCKED.has(cmd.op) || BLOCKED_WORDS.test(cmd.op))) return `${cmd.op} is not allowed in a ranked season`;
-  if (typeof (Game.prototype as unknown as Record<string, unknown>)[cmd.op] !== 'function') return `${cmd.op} is not a command`;
+  const op = opBlocker(cmd?.op);
+  if (op) return op;
   if (!Array.isArray(cmd.args) || cmd.args.length > 8) return 'bad arguments';
   if (JSON.stringify(cmd.args).length > 4_000) return 'arguments too long';
   // A profile's own words are longer than any other argument (BIO_MAX).
   const bio = cmd.op === 'setBio' && cmd.args.length === 1 && typeof cmd.args[0] === 'string' && cmd.args[0].length <= BIO_MAX;
   if (!bio && !plainArgs(cmd.args, 0)) return 'bad arguments';
+  if (!fitsCommand(cmd.op, cmd.args)) return 'bad arguments';
   if (!Number.isFinite(cmd.at)) return 'no time';
   return null;
 }
 
-/** A stable hash of the whole state (FNV-1a over its JSON). */
+/**
+ * A stable hash of the state (FNV-1a over its JSON), its seed left out. The page is told whether its
+ * hash agreed: with the seed in it, a page could try seeds against that answer until it knew the
+ * server's dice (security audit, 2026-12-22).
+ */
 export function hashState(state: GameState): string {
-  const json = JSON.stringify(state);
+  const json = JSON.stringify({ ...state, rng: { seed: 0 } });
   let h = 0x811c9dc5;
   for (let i = 0; i < json.length; i++) {
     h ^= json.charCodeAt(i);
@@ -186,6 +238,8 @@ export function hashState(state: GameState): string {
 /** Why a choice cannot begin a season character, or null. */
 export function choiceBlocker(c: RankedChoice): string | null {
   if (!c || typeof c.name !== 'string' || !c.name.trim() || c.name.trim().length > NAME_MAX) return 'a name of 1 to 24 letters';
+  // Everyone reads it on the board: no unseen characters, none that turn the line round, and something to see.
+  if (/[\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Zl}\p{Zp}]/u.test(c.name.replace(/\u200d/g, '')) || !/[\p{L}\p{N}\p{P}\p{S}]/u.test(c.name.replace(/[\u115f\u1160\u2800\u3164\uffa0]/g, ''))) return 'a name of 1 to 24 letters';
   if (c.gender !== 'male' && c.gender !== 'female') return 'a gender';
   if (!(MARTIAL_PATHS as readonly string[]).includes(c.path)) return 'a martial path';
   return null;
@@ -263,7 +317,7 @@ export interface SegmentResult {
  */
 export function segmentShapeBlocker(seg: unknown): string | null {
   const g = seg as Partial<RankedSegment> | null;
-  if (!g || typeof g !== 'object' || typeof g.id !== 'string' || g.id.length < 8 || g.id.length > 64) return 'a segment needs an id';
+  if (!g || typeof g !== 'object' || typeof g.id !== 'string' || !/^[A-Za-z0-9_-]{8,64}$/.test(g.id)) return 'a segment needs an id';
   if (!Number.isInteger(g.base) || (g.base as number) < 0) return 'a segment needs a revision';
   if (!Number.isFinite(g.endAt)) return 'a segment needs an end';
   if (g.hash !== undefined && (typeof g.hash !== 'string' || g.hash.length > 64)) return 'a segment needs a hash';
@@ -272,6 +326,24 @@ export function segmentShapeBlocker(seg: unknown): string | null {
     if (!c || typeof c !== 'object' || typeof c.op !== 'string' || c.op.length > 64 || !Number.isFinite(c.at) || !Array.isArray(c.args)) return 'not a command';
   }
   return null;
+}
+
+/** The most refusals one answer names: the page only needs to know there were some. */
+const REFUSED_MAX = 20;
+
+/** Totals a command must leave as numbers. Not one of them can be anything else in honest play. */
+function soundTotals(s: GameState): boolean {
+  return Number.isFinite(s.spiritStones) && Number.isFinite(s.player.cultivation) && Number.isFinite(s.player.qi) && Number.isFinite(s.legacy.imprints) && (!s.sect || Number.isFinite(s.sect.contribution)) && Object.values(s.bank).every(Number.isFinite);
+}
+
+/**
+ * The stored state with the server's own fresh dice. Asked anew each time, a request says nothing of
+ * how the next one will roll: play tried, seen to go badly and sent again otherwise is a new throw.
+ */
+function reseeded(json: string, seed: number | undefined): GameState {
+  const state = deserialize(json);
+  if (seed !== undefined) state.rng = { seed };
+  return state;
 }
 
 /** Why a segment cannot be replayed on this revision at all, or null. */
@@ -299,15 +371,18 @@ export function segmentBlocker(seg: RankedSegment, revision: number, lastAt: num
  * stores that and the page sends the same segment again. Four minutes of a strong cultivator's play was
  * past the CPU limit by itself, so it could never be taken (2026-12-15).
  */
-export function replaySegment(revisionJson: string, lastAt: number, seg: RankedSegment, budgetMs = Infinity, elapsed: () => number = () => performance.now()): SegmentResult {
+export function replaySegment(revisionJson: string, lastAt: number, seg: RankedSegment, budgetMs = Infinity, elapsed: () => number = () => performance.now(), seed?: number): SegmentResult {
   const started = elapsed();
   let now = lastAt;
   let doneTo = lastAt;
   // Only strictly after the last command done, so none is done twice, and on a whole millisecond, as it is stored.
   const spent = (at: number) => budgetMs !== Infinity && at > doneTo && at < seg.endAt && Number.isInteger(at) && elapsed() - started >= budgetMs;
   return onSeasonDays(() => withClock(() => now, () => {
-    const game = new Game(deserialize(revisionJson), 'ranked');
+    const game = new Game(reseeded(revisionJson, seed), 'ranked');
     const refused: SegmentResult['refused'] = [];
+    const refuse = (index: number, why: string) => {
+      if (refused.length < REFUSED_MAX) refused.push({ index, why });
+    };
     let stopped = false;
     for (const [index, cmd] of seg.commands.entries()) {
       now = stepTo(game, now, cmd.at, spent);
@@ -318,13 +393,20 @@ export function replaySegment(revisionJson: string, lastAt: number, seg: RankedS
       doneTo = cmd.at;
       const why = commandBlocker(cmd);
       if (why) {
-        refused.push({ index, why });
+        refuse(index, why);
         continue;
       }
       try {
         (game as unknown as Record<string, (...a: unknown[]) => unknown>)[cmd.op](...cmd.args);
       } catch (e) {
-        refused.push({ index, why: e instanceof Error ? e.message : 'failed' });
+        // Never the engine's own words: they can carry what the player is not shown.
+        void e;
+        refuse(index, 'failed');
+      }
+      if (!soundTotals(game.state)) {
+        // A command that leaves a purse or a pack as something other than a number is no play of ours:
+        // nothing after it can be trusted, so the segment stands as it began.
+        throw new Error('unsound');
       }
       game.update(now);
     }
@@ -363,14 +445,14 @@ export const RANKED_AWAY_BUDGET_MS = 300;
  * same segment again. Time past the most the game counts is passed over, not gathered piece by piece.
  * At least one piece is always done, so every request moves the character on. `elapsed` is for tests.
  */
-export function awayStep(full: string, lastAt: number, seg: RankedSegment, elapsed: () => number = () => performance.now()): { json: string; hash: string; lastAt: number } | null {
+export function awayStep(full: string, lastAt: number, seg: RankedSegment, elapsed: () => number = () => performance.now(), seed?: number): { json: string; hash: string; lastAt: number } | null {
   const until = seg.commands[0]?.at ?? seg.endAt;
   if (!(until - lastAt > RANKED_AWAY_CHUNK_MS)) return null;
   const from = Math.max(lastAt, until - MAX_OFFLINE_SEC * 1000);
   const started = elapsed();
   let now = from;
   return onSeasonDays(() => withClock(() => now, () => {
-    const state = deserialize(full);
+    const state = reseeded(full, seed);
     state.lastUpdate = Math.max(state.lastUpdate, from);
     const game = new Game(state, 'ranked');
     do {

@@ -34,6 +34,7 @@ function arenaState(state: GameState) {
 }
 
 export function arenaBlocker(state: GameState, trial: ArenaTrial): string | null {
+  if (trial !== 'gauntlet' && trial !== 'ward') return 'No such trial.';
   if (!arenaOpen(state)) return 'The Arena takes fighters from Core Formation.';
   const a = state.arena;
   if (a && a.day === state.daily.date && a.tried.includes(trial)) return 'Tried today. The Arena opens to you again tomorrow.';

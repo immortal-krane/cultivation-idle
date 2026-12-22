@@ -1,5 +1,5 @@
 import { summonDemons } from './systems/heartDemon';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { GUIDANCE_INTERVAL_DAYS, MAX_DISCIPLES, TAKE_DISCIPLE_REALM, TEACH_QI_SHARE } from '../data/lineage';
 import { playerStats } from './stats';
 import { EARLY_EXIT_DAO_HEART, SECLUSION_BY_ID } from '../data/seclusion';
@@ -503,10 +503,13 @@ describe('closeness with your own disciples', () => {
     const { game, uid } = withPupil();
     game.teachDisciple(uid);
     expect(pupil(game, uid).closeness).toBeGreaterThan(0);
+    vi.useFakeTimers();
     const day = new Date(2026, 9, 8, 12).getTime();
-    expect(game.spendTimeWithDisciple(uid, day)).toBeTruthy();
-    expect(game.spendTimeWithDisciple(uid, day + 3_600_000)).toBeNull();
-    expect(game.spendTimeWithDisciple(uid, day + 86_400_000)).toBeTruthy();
+    const at = (t: number) => (vi.setSystemTime(t), game.spendTimeWithDisciple(uid));
+    expect(at(day)).toBeTruthy();
+    expect(at(day + 3_600_000)).toBeNull();
+    expect(at(day + 86_400_000)).toBeTruthy();
+    vi.useRealTimers();
   });
 
   it('a chapter opens at each step, and the last asks you to choose', () => {

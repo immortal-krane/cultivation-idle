@@ -8,6 +8,7 @@
  * - a disciple's descendant, who waits at your door among the candidates, or the family's thanks;
  * - the art, still taught in your name, and a share of its old mastery in your hands.
  */
+import { an } from '../numText';
 import { TECHNIQUES } from '../../data/combat';
 import { ITEMS, ITEM_LIST } from '../../data/items';
 import { ART_MIN_USES, ART_REMEMBERED, ECHOES_KEPT, LINE_MIN_CLOSENESS, LINES_PER_LIFE } from '../../data/lifeEchoes';
@@ -139,7 +140,7 @@ export function meetEcho(g: GameContext, kind: LifeEcho['kind'], inst: Opportuni
     const old = e.weapon.deeds;
     s.weaponDeeds[itemId] = mine && mine.kills + mine.bosses + mine.storms > old.kills + old.bosses + old.storms ? mine : { ...old, namedAge: Math.floor(s.player.ageYears) };
     g.invalidate();
-    return [`${ITEMS[itemId].icon} ${old.name ?? ITEMS[itemId].name}, a ${ITEMS[itemId].name}`];
+    return [`${ITEMS[itemId].icon} ${old.name ?? ITEMS[itemId].name}, ${an(ITEMS[itemId].name)}`];
   }
   if (kind === 'line' && e.disciple) {
     const c = welcomeDescendant(g, e.disciple.name, e.disciple.grade);

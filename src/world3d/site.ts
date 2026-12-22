@@ -106,6 +106,8 @@ export interface Piece {
   mark?: string;
   /** A bridge's deck height, which the land under it does not decide. */
   top?: number;
+  /** A plank walk long past mending: drawn board by board, some broken and some gone (architecture.ts, wornPier). What you walk on is whole. */
+  worn?: boolean;
   /** A humped bridge: how much higher its deck is in the middle than at its ends. */
   rise?: number;
   /** A footbridge's water, under its arch (channels.ts): the channel's own, not the region's. */
@@ -575,7 +577,8 @@ const CITY_PLAN: Record<string, CityPlan> = {
     chimneys: [[-50, 16, 0], [42, -33, FACE_WEST], [22, -20, 0], [-12, 22, FACE_NORTH]],
     lanterns: [[-3.9, 30, FACE_EAST], [3.9, 30, FACE_WEST], [-3.9, 18, FACE_EAST], [3.9, 18, FACE_WEST], [-3.9, -18, FACE_EAST], [3.9, -18, FACE_WEST],
       [26.1, 20, FACE_EAST], [33.9, 10, FACE_WEST], [-30, -3.9, 0], [-48, 3.9, FACE_NORTH], [30, -3.9, 0], [46, 3.9, FACE_NORTH]],
-    spawn: { x: 101, z: 62, facing: Math.atan2(-7, -2), via: [[94, 60], [38, 49], [31, 39.5], [30, 28], [30, 1]] },
+    // At the bridge's foot, past the tower: beside it, its black wall filled a third of the first sight.
+    spawn: { x: 96, z: 60.6, facing: Math.atan2(-7, -2), via: [[94, 60], [38, 49], [31, 39.5], [30, 28], [30, 1]] },
     landings: [[33, 45, 6.5], [100, 62, 10], [101, 72, 6.5]],
     bridge: { a: [38, 49], b: [94, 60], width: 7, model: 'emberBridge', span: 15, name: 'The Ember Bridge' },
     lava: {
@@ -1209,6 +1212,16 @@ function grownTown(pieces: Piece[], places: Place[]): { pieces: Piece[]; places:
 const SECT_GATE: Record<string, string> = {
   // The Gate of Wailing, closing the sightline up the valley (docs/map-sheets/soul-valley.md, 1).
   nineStar: 'soulGate',
+  // Two living jungle trees with a serpent up each (docs/map-sheets/venom-jungle.md), on the shared gate's own plot.
+  myriadBeast: 'beastGate',
+};
+
+/**
+ * Where a gate of its own keeps its posts and its pair of stone lions, across and out, where the shared
+ * gate's places would be inside its stone: the lions sit before it, either side of the way.
+ */
+const GATE_STAND: Record<string, { post?: number; lion?: readonly [number, number] }> = {
+  soulGate: { post: 5, lion: [5.2, SECT_BASE + 2.6] },
 };
 
 function laySect(sectId: string): Piece[] {
@@ -1217,9 +1230,10 @@ function laySect(sectId: string): Piece[] {
   const R = SECT_BASE - 1;
   const G = GATE_SCALE;
   const gateModel = SECT_GATE[sectId];
+  const stand = { post: 2.8 * G, lion: [2.8 * G, R + 0.3] as const, ...(gateModel ? GATE_STAND[gateModel] : {}) };
   const out: Piece[] = [
     piece('gate', 0, R - 1, 0, 6.4 * G, 0.8 * G, style, { solid: false, sect: sectId, label: name, ...(gateModel ? { model: gateModel } : {}) }),
-    ...[-2.8 * G, 2.8 * G].map((x) => piece('post', x, R - 1, 0, 0.8 * G, 0.8 * G, style)),
+    ...[-stand.post, stand.post].map((x) => piece('post', x, R - 1, 0, 0.8 * G, 0.8 * G, style)),
     // A low wall round the compound, open at the gate.
     wall(-R, R, -3.4 * G, R, style, true), wall(3.4 * G, R, R, R, style, true), wall(-R, -R, R, -R, style, true), wall(-R, -R, -R, R, style, true), wall(R, -R, R, R, style, true),
     piece('hall', 0, -12, 0, 18, 11, style, { storeys: 2, label: name }),
@@ -1232,7 +1246,7 @@ function laySect(sectId: string): Piece[] {
   out.push(...sectProps(style));
   // A pair of stone lions guarding the gate, before its posts, looking out along the road: no wider
   // than the posts, so the way in and the path along the wall stay as open as they were.
-  for (const s of [-1, 1]) out.push(prop('stoneLion', s * 2.8 * G, R + 0.3, 0, style));
+  for (const s of [-1, 1]) out.push(prop('stoneLion', s * stand.lion[0], stand.lion[1], 0, style));
   return out.map(grow);
 }
 
@@ -1703,7 +1717,10 @@ const FOOT: Record<string, { of: number; eaves?: number; deep?: number; open?: b
   // A lantern's post, behind its arm; a gate's two pairs of pillars, the way between them clear; the pine's rocky knoll.
   lantern: { of: 0.3, eaves: 0.3, open: true, blocks: [[0, -0.43, 0.14, 0.14]] },
   gate: { of: 8.69, eaves: 1.4, open: true, blocks: [[-3.15, 0, 1.15, 0.4], [3.15, 0, 1.15, 0.4]] },
-  soulGate: { of: 8.69, eaves: 1.4, open: true, blocks: [[-3.15, 0, 1.15, 0.4], [3.15, 0, 1.15, 0.4]] },
+  // Its two trunks and the roots round them; the way between, as wide as the shared gate's.
+  beastGate: { of: 9.94, eaves: 5.09, open: true, blocks: [[-3.95, -0.25, 1.15, 0.95], [3.95, -0.25, 1.15, 0.95]] },
+  // The Gate of Wailing: its two stone halves, 8 m deep, and the arch between them.
+  soulGate: { of: 9.94, eaves: 13.57, open: true, blocks: [[-7.1, 0, 2.9, 4.08], [7.1, 0, 2.9, 4.08]] },
   pineKnoll: { of: 11, eaves: 2.08, open: true, blocks: [[0, 0, 5.4, 2.2], [0, 0, 2.2, 5.3], [0, 0, 4.1, 4.1], [0, 0, 5, 3.3], [0, 0, 3.3, 4.9]] },
   // The giant trees: trunk and roots, under a crown you walk beneath.
   canopyTree: { of: 21.94, open: true, blocks: GIANT_ROOTS },
@@ -2662,7 +2679,8 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
         const z = az + (bz - az) * tm;
         // A little longer than its share, so the lengths overlap at each turn.
         const len = (length / n) + 1.2;
-        pieces.push(piece('pier', x, z, rot, 2.4, len, walkStyle, { solid: false, top }));
+        // Mended only as far as anybody still goes: past its first stretch from the bridge it is a ruin.
+        pieces.push(piece('pier', x, z, rot, 2.4, len, walkStyle, { solid: false, top, ...(i > 0 ? { worn: true } : {}) }));
         decks.push({ x, z, hw: 1.2, hd: len / 2, rot, h: top });
       }
     }

@@ -1,4 +1,4 @@
-y-- Ascendant Dao: the Supporter Pack (2026-11-07).
+-- Ascendant Dao: the Supporter Pack (2026-11-07).
 --
 -- One row per account that has bought it, through Stripe. Only the payment webhook (supabase/functions/supporter-webhook)
 -- writes the purchase, with the service role key that lives on the server and never in the game. A

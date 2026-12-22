@@ -71,7 +71,7 @@ const QUESTIONS: { q: string; a: () => string }[] = [
   {
     q: 'How do I reach the Upper Lands, and what happens to my sect?',
     a: () =>
-      `At ${REALMS[UPPER_OPENS].name}, climb the long stair from the Cloudpiercer Peaks. ${UPPER_SECTS.length} sects stand up there and take a cultivator who has come up in as ${SECT_RANKS[UPPER_ENTRANCE_RANK].name} at least. A member of an old sect may leave it with its blessing once there, without losing karma.`,
+      `At ${REALMS[UPPER_OPENS].name}, climb the long stair from the Cloudpiercer Peaks. ${UPPER_SECTS.length} sects stand up there and take in a cultivator who has come up at the rank of ${SECT_RANKS[UPPER_ENTRANCE_RANK].name} or higher. A member of an old sect may leave it with its blessing once there, without losing karma.`,
   },
   {
     q: 'Can I move my clan’s seat?',

@@ -12,6 +12,7 @@ import './ui/pwa/InstallButton';
 import { registerUpdates } from './ui/pwa/updates';
 import { mendStylesAtStart } from './ui/pwa/styleMend';
 import { applyUiArt } from './ui/art/gameArt';
+import { keepChosenTabInView } from './ui/chosenTab';
 import { refuseContextMenu } from './ui/noContextMenu';
 import { CrashScreen } from './ui/CrashScreen';
 import { applyEmojiFallback } from './ui/emojiFallback';
@@ -43,6 +44,7 @@ atStart('the interface art', applyUiArt);
 // Emoji this device cannot draw (older Windows and phones) swapped for older ones that say the same.
 atStart('the emoji check', applyEmojiFallback);
 atStart('the context menu rule', refuseContextMenu);
+atStart('the chosen tab', keepChosenTabInView);
 // Browsers only allow audio after a user gesture; the engine creates its context on the first tap or key press.
 atStart('sound', () => audio.installUnlock());
 // Signing in is its own work and reports its own failures: a rejection here must not go unheard.

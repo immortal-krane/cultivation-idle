@@ -14,6 +14,11 @@ import * as THREE from 'three';
  * come back once the driver says the shaders are done. A new thing appears a frame or a few later
  * than it would have, instead of freezing the whole picture. Shadows are not gated: their few
  * depth shaders are shared by everything.
+ *
+ * A built shader has one more wait in it. The first time three uses one it asks the graphics card about
+ * it (its errors, its inputs), and the answer comes only when the card has cleared its queue: 20 to
+ * 40 ms, in the frame the thing comes into view. Two beasts together held Willowmere for
+ * 100 ms (2026-12-22). So each is asked as soon as it is built, a few milliseconds' worth a frame.
  */
 
 /** The ways one material is drawn, as its shaders differ: the target, the fog and the object's kind. */
@@ -49,6 +54,8 @@ const GIVE_UP_MS = 3000;
 /** What three keeps of a material's current program (its renderer's properties). */
 interface Built {
   currentProgram?: { isReady?: () => boolean };
+  /** Every program built for it so far, one for each way it is drawn. */
+  programs?: Map<string, { isReady?: () => boolean }>;
   __version?: number;
   outputColorSpace?: string;
   toneMapping?: number;
@@ -62,6 +69,14 @@ const REGATES = 3;
 /** How many objects are started together, and how long a frame may spend starting them. */
 const CHUNK = 6;
 const FLUSH_BUDGET_MS = 6;
+/** How long a frame may spend asking after built shaders. One question can take longer; no second follows it. */
+const ASK_BUDGET_MS = 4;
+/** A shader program as three keeps it: its first use is asking it for its parts. */
+interface Program {
+  isReady?: () => boolean;
+  getUniforms: () => unknown;
+  getAttributes: () => unknown;
+}
 
 /**
  * Puts the gate on a renderer. Returns `flush`, to call once a frame before the scene is drawn
@@ -79,6 +94,17 @@ export function gateShaders(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera:
     if (!id) ids.set(t, (id = nextId++));
     return id;
   };
+  // Every way these are drawn, built. compileAsync asks only after the program each material was given
+  // last: the figure's drawing for the mirror was let through as soon as the one for the screen was done,
+  // and the first steps of every walk stood still for the rest of it (2026-12-22).
+  const allBuilt = (entries: [THREE.Material, number][]) =>
+    new Promise<void>((resolve) => {
+      const look = () => {
+        for (const [m] of entries) for (const p of props.get(m).programs?.values() ?? []) if (p.isReady && !p.isReady()) return void setTimeout(look, 10);
+        resolve();
+      };
+      look();
+    });
   // Queued this frame, by pass.
   const queue = new Map<string, Waiting>();
   const own = gl.renderBufferDirect;
@@ -127,7 +153,25 @@ export function gateShaders(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera:
     w.entries.push([material, key]);
   };
 
+  const askedOf = new WeakSet<Program>();
+  let unasked = 0;
+  const ask = () => {
+    const start = performance.now();
+    unasked = 0;
+    for (const p of (gl.info?.programs ?? []) as unknown as Program[]) {
+      if (askedOf.has(p) || (p.isReady && !p.isReady())) continue;
+      if (performance.now() - start > ASK_BUDGET_MS) {
+        unasked++;
+        continue;
+      }
+      askedOf.add(p);
+      p.getUniforms();
+      p.getAttributes();
+    }
+  };
+
   const flush = () => {
+    ask();
     if (!queue.size) return;
     const before = gl.getRenderTarget();
     const fog = scene.fog;
@@ -158,7 +202,7 @@ export function gateShaders(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera:
           gl.setRenderTarget(before);
         }
         const giveUp = new Promise((r) => setTimeout(r, GIVE_UP_MS));
-        void Promise.race([p.catch(() => {}), giveUp]).then(done);
+        void Promise.race([p.catch(() => {}).then(() => allBuilt(entries)), giveUp]).then(done);
       }
       queue.delete(k);
     }
@@ -166,7 +210,7 @@ export function gateShaders(gl: THREE.WebGLRenderer, scene: THREE.Scene, camera:
 
   return {
     flush,
-    waiting: () => Math.max(0, held),
+    waiting: () => Math.max(0, held) + unasked,
     remove: () => {
       gl.renderBufferDirect = own;
       queue.clear();

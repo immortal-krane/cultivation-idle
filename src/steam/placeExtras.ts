@@ -204,7 +204,7 @@ export function extraPage(g: Game, id: string): ExtraPage | null {
 }
 
 /** Press one of those buttons. False when the id is none of these. */
-export function useExtra(g: Game, id: string): boolean {
+export function extraUsed(g: Game, id: string): boolean {
   const s = g.state;
   const [what, key, more] = id.split(':');
   const last = s.log.at(-1)?.id ?? -1;

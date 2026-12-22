@@ -1,3 +1,4 @@
+import { an } from '../numText';
 import { ROOM_BY_ID, type RoomId } from '../../data/abode';
 import { QUALITY_SKILLS } from '../../data/crafting';
 import { ITEMS } from '../../data/items';
@@ -103,7 +104,7 @@ export function pushHand(g: GameContext, skill: SkillId): boolean {
   const { def, hand } = handAt(s, skill)!;
   hand.quality += PUSH_QUALITY;
   hand.pushed = true;
-  g.log(`You push the ${def.name} past where it wants to stop: +${PUSH_QUALITY} quality, and a ${Math.round(PUSH_BURST * 100)}% chance it bursts.`, 'info');
+  g.log(`You push the ${def.name} past where it wants to stop: +${PUSH_QUALITY} quality, and ${an(`${Math.round(PUSH_BURST * 100)}%`)} chance it bursts.`, 'info');
   g.invalidate();
   return true;
 }

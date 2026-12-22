@@ -114,12 +114,19 @@ function Particles({ look, strength, still, ground }: { look: Look; strength: nu
   );
 }
 
-/** Mist lying low: big soft patches round you, drifting slowly. */
+/** How tall a patch of mist is for its width. */
+const MIST_TALL = 0.28;
+
+/**
+ * Mist lying low: big soft patches round you, drifting slowly. Each lies with its lower edge at the
+ * ground, where it has faded to nothing: sunk to its middle, as they were, the ground cut every patch
+ * off in a dead straight line across the grass.
+ */
 function Mist({ strength, still, colour, ground }: { strength: number; still: boolean; colour: string; ground: (x: number, z: number) => number }) {
   const { camera } = useThree();
   const dot = useMemo(() => softDot(), []);
   const count = Math.round(34 * strength);
-  const patches = useMemo(() => [...Array(count)].map((_, i) => ({ a: (i / count) * Math.PI * 2, r: 8 + ((i * 37) % 50), s: 14 + ((i * 13) % 12), h: 0.8 + ((i * 7) % 5) * 0.6 })), [count]);
+  const patches = useMemo(() => [...Array(count)].map((_, i) => ({ a: (i / count) * Math.PI * 2, r: 8 + ((i * 37) % 50), s: 14 + ((i * 13) % 12), h: (14 + ((i * 13) % 12)) * MIST_TALL * 0.5 + ((i * 7) % 5) * 0.3 })), [count]);
   const group = useRef<THREE.Group>(null);
   const clock = useRef(0);
   useEffect(() => () => dot.dispose(), [dot]);
@@ -138,7 +145,7 @@ function Mist({ strength, still, colour, ground }: { strength: number; still: bo
   return (
     <group ref={group}>
       {patches.map((p, i) => (
-        <sprite key={i} scale={[p.s, p.s * 0.35, 1]}>
+        <sprite key={i} scale={[p.s, p.s * MIST_TALL, 1]}>
           <spriteMaterial map={dot} color={colour} transparent opacity={0.28 * strength} depthWrite={false} />
         </sprite>
       ))}

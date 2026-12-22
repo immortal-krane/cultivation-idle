@@ -22,7 +22,7 @@ export function DoseCost({ itemId, compact = false }: { itemId: string; compact?
   if (compact) {
     return (
       <span className={`text-xs ${over || d.resistanceAtCap ? 'warning-text' : 'faint'}`}>
-        Another: body toxicity {tox} · resistance to this pill {res}
+        Another: body toxicity {tox} · {d.noResistance ? 'this pill builds no resistance' : `resistance to this pill ${res}`}
       </span>
     );
   }
@@ -34,7 +34,7 @@ export function DoseCost({ itemId, compact = false }: { itemId: string; compact?
         {over ? '. Over the limit, every pill works weaker.' : '.'}
       </span>
       <span className={d.resistanceAtCap ? 'warning-text' : 'faint'}>
-        Resistance to this pill only: {res}
+        {d.noResistance ? 'This pill builds no resistance' : `Resistance to this pill only: ${res}`}
         {!d.noResistance && d.resistanceTo > 0 ? `, gone in about ${duration(d.resistanceFadeSec)} if left alone` : ''}
         {d.resistanceAtCap ? '. Your body stops answering it.' : '.'}
       </span>

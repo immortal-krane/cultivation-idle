@@ -20,7 +20,9 @@ import {
   MASTERS,
   MAX_DISCIPLES,
   TAKE_DISCIPLE_REALM,
+  TEACH_GAINS_A_DAY,
   TEACH_PERCENT_COST,
+  TEACH_PERCENT_GAIN,
   TEACH_PERCENT_RETURN,
   TEACH_PROGRESS,
   TEACH_QI_SHARE,
@@ -52,6 +54,7 @@ import type { Modifier, RootGrade } from '../../data/types';
 import { chance, randInt, weightedPick } from '../rng';
 import { effectiveLuck, luckyRoll } from './luck';
 import { localDateKey } from './time';
+import { wallClock } from '../clock';
 import type { GameContext, GameState, PersonalDiscipleState } from '../state';
 import { addItem, removeItem } from './inventory';
 import { GIFT_WARMTH, isNurturing, nurtureStep } from './nurture';
@@ -338,6 +341,31 @@ function maxQi(state: GameState): number {
   return playerStats(state, computeTotals(state)).maxQi;
 }
 
+/** Breakthroughs today that have already taught you more than you spent. */
+function gainsToday(state: GameState): number {
+  const g = state.lineage.lessonGains;
+  return g?.day === localDateKey(wallClock()) ? g.n : 0;
+}
+
+/**
+ * What you get when this disciple breaks through in a lesson: all their lessons spent and a little
+ * more, or the return if that is greater; past the day's few, what was spent and no more.
+ */
+function lessonReturn(state: GameState, d: PersonalDiscipleState): number {
+  if (gainsToday(state) >= TEACH_GAINS_A_DAY) return d.given ?? 0;
+  return Math.max(TEACH_PERCENT_RETURN, (d.given ?? 0) + TEACH_PERCENT_GAIN);
+}
+
+/** What a lesson costs you and what their breakthrough gives back, for the line beside the Teach button. */
+export function lessonCostLine(state: GameState): string {
+  const from = lessonSource(state);
+  const free = atUnity(state, 'wisdom');
+  if (from.kind === 'qi') return free ? 'A lesson costs you nothing.' : 'A lesson spends half your qi.';
+  const dao = from.kind === 'dao' ? `the ${DAOS[from.id].name}` : 'your own Dao';
+  if (gainsToday(state) >= TEACH_GAINS_A_DAY) return `${free ? 'A lesson costs you nothing' : `Each lesson spends ${TEACH_PERCENT_COST}% comprehension in ${dao}`}. You have learned what teaching can show you today: until tomorrow, ${free ? 'a breakthrough gives you nothing more' : 'a breakthrough gives back what its lessons cost'}.`;
+  return `${free ? 'A lesson costs you nothing' : `Each lesson spends ${TEACH_PERCENT_COST}% comprehension in ${dao}`}. When a lesson brings them through, ${free ? `you gain at least ${TEACH_PERCENT_RETURN}% in ${dao}` : `you get back all their lessons spent and ${TEACH_PERCENT_GAIN}% more, never less than ${TEACH_PERCENT_RETURN}%`}.`;
+}
+
 export function teachBlocker(state: GameState, uid: number): string | null {
   const d = state.lineage.disciples.find((x) => x.uid === uid);
   if (!d) return 'Gone.';
@@ -369,8 +397,10 @@ export function teach(ctx: GameContext, uid: number): string | null {
   const held = from.kind === 'dao' ? s.daos[from.id] : from.kind === 'own' ? s.uniqueDao : null;
   // The Lesson Returned: what you give, you keep.
   if (!atUnity(s, 'wisdom')) {
-    if (held) held.percent = Math.max(0, held.percent - TEACH_PERCENT_COST);
-    else s.player.qi = Math.max(0, s.player.qi - maxQi(s) * TEACH_QI_SHARE);
+    if (held) {
+      held.percent = Math.max(0, held.percent - TEACH_PERCENT_COST);
+      d.given = (d.given ?? 0) + TEACH_PERCENT_COST;
+    } else s.player.qi = Math.max(0, s.player.qi - maxQi(s) * TEACH_QI_SHARE);
   }
   d.taughtCount++;
 
@@ -383,11 +413,14 @@ export function teach(ctx: GameContext, uid: number): string | null {
     discipleBreaksThrough(ctx, d);
     // You get back more than the lessons cost, which is the whole point of teaching.
     if (held) {
+      const back = lessonReturn(s, d);
+      if (back > (d.given ?? 0)) s.lineage.lessonGains = { day: localDateKey(wallClock()), n: gainsToday(s) + 1 };
+      d.given = 0;
       // Past 100% it waits in the bank for the next level rather than vanishing.
-      if (from.kind === 'dao') addComprehension(s, from.id, TEACH_PERCENT_RETURN);
-      else held.percent = Math.min(DAO_PERCENT_MAX, held.percent + TEACH_PERCENT_RETURN);
-      text = `${d.name} breaks through. Teaching it clarified it for you as well: +${TEACH_PERCENT_RETURN}% comprehension.`;
-      ctx.log(`🎓 Your disciple ${d.name} breaks through. +${TEACH_PERCENT_RETURN}% comprehension to you.`, 'realm');
+      if (from.kind === 'dao') addComprehension(s, from.id, back);
+      else held.percent = Math.min(DAO_PERCENT_MAX, held.percent + back);
+      text = back > 0 ? `${d.name} breaks through. Teaching it clarified it for you as well: +${back}% comprehension.` : `${d.name} breaks through.`;
+      ctx.log(`🎓 Your disciple ${d.name} breaks through.${back > 0 ? ` +${back}% comprehension to you.` : ''}`, 'realm');
     } else {
       text = `${d.name} breaks through. There is nothing left for it to teach you, only the pleasure of watching it land.`;
       ctx.log(`🎓 Your disciple ${d.name} breaks through.`, 'realm');

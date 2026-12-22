@@ -72,6 +72,12 @@ export const SIGN_AT: Partial<Record<string, SignAt>> = {
   restaurant: { up: 0.444, forward: 0.355 },
   // The board in the middle bay, under its roof; a sect's emblem just above the ridge.
   gate: { up: 0.669, forward: 0.035, emblemUp: 1.1 },
+  // The Nine Star sect's Gate of Wailing (art/blender/soulGate.py): across the front edge of its lower
+  // roof, over the arch; the emblem above the top roof's ridge.
+  soulGate: { up: 0.551, forward: 0.487, board: [6, 1.2], emblemUp: 1.08, emblemSize: 2 },
+  // The Myriad Beast sect's gate (art/blender/beastGate.py): the pale board between its two logs; the
+  // emblem over its ridge, between the two crowns.
+  beastGate: { up: 0.504, forward: -0.04, board: [3.7, 0.8], emblemUp: 0.82 },
   // A seat's gate hall (art/blender/gateHall.py): the dark board on the stone over the arch; the
   // sect's emblem on the plain middle bay of the upper storey's front, over its gallery.
   gateHall: { up: 0.347, forward: 0.487, board: [4.2, 0.8], emblemUp: 0.767, emblemForward: 0.228, emblemSize: 2 },
@@ -129,6 +135,8 @@ const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gateHall:
   // Tidewatch Harbour on its cliff top (art/blender/harbour.py), grey sea-worn stone under slate-blue tiles: the gate's arch roof, the pagodas' and the overlook's eaves reach past their plots.
   harbourGate: [0.3, 1.66], harbourPagoda: 1.42, overlook: 1.51,
   // The Valley of Wailing Souls (art/blender/soulvale.py), dusk-violet stone under near-black tiles: the Gate of Wailing stands far wider and deeper than the gate every sect shared, whose plot it keeps; the halls' and the tower's eaves reach past theirs.
+  // The Myriad Beast sect's gate (art/blender/beastGate.py): two trees whose crowns and roots reach well past the plot they keep.
+  beastGate: [5.09, 4.95],
   soulGate: [13.57, 10.27], starHall: [1.46, 1.46], starTower: 0.86,
   // Pearlhaven in the Thousand Isles (art/blender/tidePagoda.py, pearlHall.py, seaPavilion.py), pale walls in red-brown frames under slate-blue tiles: the pagoda's, the hall's and the pavilion's eaves reach past their plots.
   tidePagoda: [0.62, 1.26], pearlHall: [2.06, 1.78], seaPavilion: 1.91,
@@ -195,7 +203,7 @@ const SKY_LIGHT_OF: Record<string, number> = {
   // Tidewatch Harbour on its cliff top (art/blender/harbour.py), grey sea-worn stone under slate-blue tiles: the gate's arch roof, the pagodas' and the overlook's eaves reach past their plots.
   harbourGate: 3,
   // The Valley of Wailing Souls (art/blender/soulvale.py), dusk-violet stone under near-black tiles: the Gate of Wailing stands far wider and deeper than the gate every sect shared, whose plot it keeps; the halls' and the tower's eaves reach past theirs.
-  soulGate: 3, starTower: 3,
+  soulGate: 3, starTower: 3, beastGate: 3,
   // Lampwick in the Ghostlight Fens (art/blender/fens.py), weathered grey wood and lime-washed walls under moss-green tiles, each upright on its own black piles: the shrine's deck is its plot; the pavilion's, the tower's and the halls' eaves reach past theirs.
   fenWatchtower: 3,
   // Cloudsaddle in Cloudpiercer (art/blender/redcity.py's pale stone and red lacquer): the Sky Bridge's balustrade reaches a little past its deck; the Saddle Pagoda's lowest eaves past its 12 m terrace.
@@ -249,6 +257,8 @@ export interface Glow {
 export const GLOW_OF: Partial<Record<string, Glow[]>> = {
   // The incense smouldering in the censer on the altar.
   shrine: [{ shape: 'box', at: [0.5, 0.355, 0.399], size: [0.05, 0.02, 0.05], colour: '#ffb34a' }],
+  // The paper lantern hung from the post at the ferry's stern: the one warm light on the marsh's own water.
+  ferryBoat: [{ shape: 'box', at: [0.232, 0.802, 0.133], size: [0.124, 0.116, 0.036], colour: '#ffb45e' }],
   // The embers in the mouth of a forge's chimney, just showing over its rim.
   chimney: [{ shape: 'box', at: [0.5, 1, 0.5], size: [0.36, 0.06, 0.36], colour: '#ff7a2a' }],
   // The elixir filling the bowl just below the rim, and the fire under the belly, between the feet.
@@ -451,7 +461,7 @@ const FIXED = new Set(['swordMonument', 'cauldron', 'starArray', 'lantern', 'chi
   // Tidewatch Harbour on its cliff top (art/blender/harbour.py), grey sea-worn stone under slate-blue tiles: the gate's arch roof, the pagodas' and the overlook's eaves reach past their plots.
   'harbourGate', 'harbourPagoda', 'overlook',
   // The Valley of Wailing Souls (art/blender/soulvale.py), dusk-violet stone under near-black tiles: the Gate of Wailing stands far wider and deeper than the gate every sect shared, whose plot it keeps; the halls' and the tower's eaves reach past theirs.
-  'soulGate', 'starHall', 'starTower',
+  'soulGate', 'starHall', 'starTower', 'beastGate',
   // Pearlhaven in the Thousand Isles (art/blender/tidePagoda.py, pearlHall.py, seaPavilion.py), pale walls in red-brown frames under slate-blue tiles: the pagoda's, the hall's and the pavilion's eaves reach past their plots.
   'tidePagoda', 'pearlHall', 'seaPavilion',
   // Lampwick in the Ghostlight Fens (art/blender/fens.py), weathered grey wood and lime-washed walls under moss-green tiles, each upright on its own black piles: the shrine's deck is its plot; the pavilion's, the tower's and the halls' eaves reach past theirs.

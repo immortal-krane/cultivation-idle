@@ -21,6 +21,11 @@ import { slotCount } from './systems/treasures';
 import { TREASURES } from '../data/treasures';
 import { TUNE_SLOTS } from '../data/achievements';
 import { ROOMS } from '../data/abode';
+import { CROPS } from '../data/farming';
+import { DAYS_PER_MONTH, DAY_REAL_SEC } from '../data/time';
+import { achievementSetRule, setRuleLine } from './systems/setRule';
+import { calendar } from './systems/time';
+import { growthTarget, harvest } from './systems/farming';
 
 // The last eight of the achievement audit's waiting list (2026-12-10): each counted from the moment
 // the game sees it happen, kept over every life.
@@ -237,5 +242,36 @@ describe('the deed, the wards and the estate', () => {
     expect(ACHIEVEMENT_BY_ID.craftsmansEstate.missing?.(g.state)).toEqual(['Forge']);
     g.state.abode.rooms.forge += 1;
     expect(checkAchievements(g, 3)).toContain('craftsmansEstate');
+  });
+});
+
+describe('The Ring of Four Seasons', () => {
+  const ripen = (g: Game) => { g.state.farming.plots[0] = { crop: CROPS[0].id, growthSec: growthTarget(CROPS[0]), fertilized: false }; };
+  const season = (g: Game, n: number) => { g.state.time.worldSec = (n * 3 + 1) * DAYS_PER_MONTH * DAY_REAL_SEC; };
+
+  it('asks for a harvest by hand in every season, and one a field brings in itself does not count', () => {
+    const g = game();
+    // The farm's own harvest (tickFarming) is the system's, not yours.
+    season(g, 0);
+    ripen(g);
+    expect(harvest(g, 0)).toBe(true);
+    expect(ACHIEVEMENT_BY_ID.ringOfSeasons.missing?.(g.state)).toEqual(['Spring', 'Summer', 'Autumn', 'Winter']);
+    // A hand on an unripe field brings nothing in.
+    g.harvest(0);
+    expect(ACHIEVEMENT_BY_ID.ringOfSeasons.missing?.(g.state)).toHaveLength(4);
+    const seen: string[] = [];
+    for (let n = 0; n < 4; n++) {
+      season(g, n);
+      seen.push(calendar(g.state).season);
+      checkAchievements(g, 2 + n);
+      expect(has(g, 'ringOfSeasons')).toBe(false);
+      ripen(g);
+      g.harvest(0);
+    }
+    expect(new Set(seen).size).toBe(4);
+    checkAchievements(g, 9);
+    expect(has(g, 'ringOfSeasons')).toBe(true);
+    expect(achievementSetRule(g.state, 'ringOfSeasons')?.hold).toBe('everLives');
+    expect(setRuleLine(g.state, 'ringOfSeasons', 4, 4)).toMatch(/^Out of the 4 seasons\. /);
   });
 });

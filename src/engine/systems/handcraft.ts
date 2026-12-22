@@ -1,3 +1,4 @@
+import { an } from '../numText';
 import { FLAW_CAUGHT } from '../../data/soul';
 import { focusHeld } from './soul';
 import { SKILL_ACTIONS } from '../../data/skills';
@@ -84,7 +85,7 @@ function sayHand(g: GameContext, def: SkillActionDef, quality: number, double: n
     quality > 0
       ? `You work the ${def.name} by hand: +${quality} quality when it comes out.`
       : double > 0
-        ? `You work the ${def.name} by hand: a ${Math.round(double * 100)}% chance it comes out twice.`
+        ? `You work the ${def.name} by hand: ${an(`${Math.round(double * 100)}%`)} chance it comes out twice.`
         : `You work the ${def.name} by hand, but it gets away from you. It will come out as it would have.`,
     quality > 0 || double > 0 ? 'success' : 'info',
   );

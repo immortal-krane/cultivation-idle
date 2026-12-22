@@ -105,7 +105,7 @@ export function DaoPage() {
         {ownNeed > 0 && (
           <div className={ownDaoGateMet(s, ownNeed) ? 'jade text-sm' : 'warning-text text-sm'}>
             {realmTitle(s.player.realm + 1)} also asks for your own Dao at level {ownNeed}
-            {u.id ? ` (yours is at ${u.level})` : ', taken below from two Daos at Unity,'} or {unityInPlaceOfOwn(ownNeed)} Daos at Unity (you have {unityDaoCount(s)}).
+            {u.id ? ` (yours is at ${u.level}),` : ' (make it below from two Daos at Unity),'} or {unityInPlaceOfOwn(ownNeed)} Daos at Unity (you have {unityDaoCount(s)}).
           </div>
         )}
         <div className="col stack-1 text-sm">
@@ -278,7 +278,7 @@ function DaoComprehension({ id, active }: { id: DaoId; active: boolean }) {
       {eta !== null && eta > 1 && <div className="muted text-sm">Bottleneck in about {duration(eta)}, contemplating.</div>}
       {banked > 0 && (
         <div className="muted text-sm">
-          {banked >= 100 ? 'A whole level' : `${banked.toFixed(1)}%`} of the next level learned and waiting: it is paid in when you break through.
+          {banked >= 100 ? 'The whole next level' : `${banked.toFixed(1)}% of the next level`} is learned and waiting: it is paid in when you break through.
         </div>
       )}
     </>
@@ -453,18 +453,18 @@ function ReadyIdeas() {
   if (!ready.length) return null;
   return (
     <section className="panel col mb-4" aria-labelledby="ideas-ready">
-      <h3 id="ideas-ready">Ready to understand</h3>
+      <h2 className="h3" id="ideas-ready">Ready to understand</h2>
       <ul className="plain-list col stack-1">
         {ready.map((id) => (
           <li key={id} className="spread wrap text-sm">
             <span>
-              An idea of <strong>{DAOS[id].name}</strong>{' '}
+              An idea of the <strong>{DAOS[id].name}</strong>{' '}
               <span className="muted text-xs">
                 {understoodIdeas(s, id).length} of {DAO_IDEAS[id].length} understood
               </span>
             </span>
             <button type="button" className="small" onClick={() => go('dao', `dao:${id}`)}>
-              Choose it in {DAOS[id].name}
+              Choose it in the {DAOS[id].name}
             </button>
           </li>
         ))}
@@ -524,7 +524,7 @@ function MasteryPanel() {
   return (
     <section className="panel col" style={{ marginTop: 16 }}>
       <div className="spread wrap">
-        <h3>Dao Mastery</h3>
+        <h2 className="h3">Dao Mastery</h2>
         <span className={n ? '' : 'faint'}>
           {n} {n === 1 ? 'Dao' : 'Daos'} at Unity
         </span>

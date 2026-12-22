@@ -80,13 +80,13 @@ function JoinView() {
       <FacingWall />
       {s.player.realm >= UPPER_OPENS && (
         <>
-          <div className="section-title">The sects of the Upper Lands</div>
+          <h2 className="section-title">The sects of the Upper Lands</h2>
           <div className="muted text-sm mb-3 detail-2">
             Above the long stair stand sects stronger in their specialty than the old six, their shelves stocked for the immortal realms. They take in
             a cultivator who has come up as {SECT_RANKS[UPPER_ENTRANCE_RANK].name} at least.
           </div>
           <SectCards sects={UPPER_SECTS} />
-          <div className="section-title">The old sects</div>
+          <h2 className="section-title">The old sects</h2>
         </>
       )}
       <SectCards sects={MORTAL_SECTS} />
@@ -113,7 +113,7 @@ function SectCards({ sects }: { sects: SectDef[] }) {
                   and its motto beneath, as a sect hangs its colours over its gate. */}
               <div className="sect-card-head" style={{ '--banner': align.color } as CSSProperties}>
                 <SectEmblem id={sect.id} size={84} />
-                <h3>{sect.name}</h3>
+                <h2 className="h3">{sect.name}</h2>
                 <span className="tag" style={{ color: align.color, borderColor: align.color }}>
                   {align.name}
                 </span>
@@ -263,7 +263,7 @@ function MemberView({ sect }: { sect: SectDef }) {
         <div className="col stack-4">
           <section className="panel col">
             <div className="spread">
-              <h3>Mission Board</h3>
+              <h2 className="h3">Mission Board</h2>
               {lostOnReroll.length ? (
                 <ConfirmButton
                   className="small"
@@ -366,7 +366,7 @@ function MemberView({ sect }: { sect: SectDef }) {
           </section>
 
           <section className="panel col">
-            <h3>Fighting for the sect</h3>
+            <h2 className="h3">Fighting for the sect</h2>
             <div className="muted text-sm">
               The tournaments and the war front are fought on the <strong>Martial Stage</strong>, alongside the ranking stele and
               everyone cut into it.
@@ -382,7 +382,7 @@ function MemberView({ sect }: { sect: SectDef }) {
         <div className="col stack-4">
           <section className="panel col">
             <div className="spread">
-              <h3>{rank.name}</h3>
+              <h2 className="h3">{rank.name}</h2>
               <KarmaLine />
             </div>
             {source && <ModifierList modifiers={source.modifiers} />}
@@ -615,7 +615,7 @@ function FounderPanel({ sectId }: { sectId: string }) {
   if (!art) return null;
   return (
     <section className="panel col">
-      <h3>The founder&rsquo;s inheritance</h3>
+      <h2 className="h3">The founder&rsquo;s inheritance</h2>
       <span className="muted text-sm detail-2">
         The founder left an art and a treasure to whoever rises high enough in the sect to be tried for them: a guardian, a question, and a price in
         stones, cores and contribution.

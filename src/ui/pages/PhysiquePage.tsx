@@ -115,7 +115,7 @@ function SecretBodiesPanel() {
   return (
     <section className="panel col" aria-labelledby="secret-bodies">
       <div className="spread wrap">
-        <h3 id="secret-bodies">Bodies nobody is born with</h3>
+        <h2 className="h3" id="secret-bodies">Bodies nobody is born with</h2>
         <span className="text-sm">
           {earned.length} of {SECRET_BODIES.length} earned
         </span>
@@ -267,7 +267,7 @@ function OwnBodyPanel() {
   return (
     <section className="panel col own-body" aria-labelledby="own-body">
       <div className="spread wrap">
-        <h3 id="own-body">Your Body</h3>
+        <h2 className="h3" id="own-body">Your Body</h2>
         <span className="text-sm">
           Rank {body.rank} · {rank.name}{' '}
           <span className="han" aria-hidden="true">
@@ -355,12 +355,12 @@ function NextRank() {
   const preview = ascentPreview(game);
   return (
     <div className="col stack-2">
-      <div className="section-title">
+      <h2 className="section-title">
         Rise to {next.name}{' '}
         <span className="faint text-xs">
           trial at {realmTitle(next.realmReq)} · {chancePct(preview.chance)}
         </span>
-      </div>
+      </h2>
       <div className="faint text-xs detail-2">{next.trait}</div>
       {catchingUp(s) && (
         <div className="muted text-xs">
@@ -506,7 +506,7 @@ function BodiesPanel() {
   return (
     <section className="panel col">
       <div className="spread wrap">
-        <h3>Bodies You Carry</h3>
+        <h2 className="h3">Bodies You Carry</h2>
         <span className="muted text-sm">
           {used} of {slots} {slots === 1 ? 'slot' : 'slots'}
         </span>
@@ -521,7 +521,7 @@ function BodiesPanel() {
       ))}
       {Array.from({ length: empty }, (_, i) => (
         <div key={`empty-${i}`} className="card locked">
-          <span className="muted">An empty slot. Begin a body from the methods beside.</span>
+          <span className="muted">An empty slot. Begin a body from the forging methods on this page.</span>
         </div>
       ))}
       {next !== null && <div className="faint text-xs">Another slot opens at {realmTitle(next)}.</div>}
@@ -692,10 +692,10 @@ function MethodsPanel() {
   const s = useGame().state;
   return (
     <section className="panel col">
-      <h3>Forging Methods</h3>
-      <div className="section-title" style={{ marginTop: 4 }}>
+      <h2 className="h3">Forging Methods</h2>
+      <h2 className="section-title" style={{ marginTop: 4 }}>
         Element bodies
-      </div>
+      </h2>
       <div className="faint text-sm detail-2">
         Known to anyone whose spirit root holds the element. Thunder, Ice and Wind are also open through Metal, Water and Wood, at{' '}
         {Math.round(VARIANT_VIA_BASE * 100)}% of their strength. About half what the innate body of the same element gives.
@@ -703,7 +703,7 @@ function MethodsPanel() {
       {ELEMENT_PHYSIQUES.map((def) => (
         <MethodCard key={def.id} def={def} />
       ))}
-      <div className="section-title">Found methods</div>
+      <h2 className="section-title">Found methods</h2>
       <div className="faint text-sm">Found only through Opportunities, ruins and inheritances. Open to any root.</div>
       {ACQUIRED_PHYSIQUES.map((def) => (
         <MethodCard key={def.id} def={def} />
@@ -904,7 +904,7 @@ function BodyMethodPanel() {
   const def = s.bodyMethod ? BODY_METHOD_BY[s.bodyMethod] : null;
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3>Body method</h3>
+      <h2 className="h3">Body method</h2>
       {known.length === 0 ? (
         <span className="muted text-sm">
           None learned. The body refinement arts are found as scrolls on the bosses of their realm; each teaches an art for the fist path and a method

@@ -5,6 +5,7 @@ import { CROP_BY_ID } from '../../data/farming';
 import { SKILL_ACTIONS, SKILLS } from '../../data/skills';
 import type { Modifier, ModifierKey, SkillActionDef } from '../../data/types';
 import type { GameContext, GameState } from '../state';
+import { stepStamp } from '../stepMemo';
 import { bondLevel } from './companions';
 import { focusDao, gainInsightSpilling, grantEpiphany, highestOpenDaoPick } from './dao';
 import { addItem } from './inventory';
@@ -44,8 +45,19 @@ export function abilitySlotCount(state: GameState): number {
   return n;
 }
 
+/** Which abilities were found awake in this step, or this stretch of catching up (stepMemo.ts). */
+let awake: { stamp: number; state: GameState | null; of: Partial<Record<DaoId, boolean>> } = { stamp: -1, state: null, of: {} };
+
 /** Whether this Dao's ability is working now: at Dao Seed, and in a slot your realm holds or on the Dao Throne. */
 export function abilityAwake(state: GameState, id: DaoId): boolean {
+  // Combat and the clock ask this dozens of times a step, and only a change the game is told of can alter it.
+  const stamp = stepStamp();
+  if (stamp < 0) return awakeNow(state, id);
+  if (awake.stamp !== stamp || awake.state !== state) awake = { stamp, state, of: {} };
+  return (awake.of[id] ??= awakeNow(state, id));
+}
+
+function awakeNow(state: GameState, id: DaoId): boolean {
   const def = DAO_ABILITY_BY_DAO[id];
   if (!def || abilityTier(state, id) === null) return false;
   if (state.beyond?.throne?.includes(id)) return true;
@@ -154,13 +166,16 @@ export function setAbilitySlot(ctx: GameContext, slot: DaoAbilitySlot, index: nu
 
 /**
  * An ability that works from birth: The Wheel and Where Roads Begin belong to a new life, whose realm
- * cannot yet hold the Dao they come from. In a slot, and at Dao Seed in this life or any other.
+ * cannot yet hold the Dao they come from. In a slot, held by Enlightened Soul or on the Dao Throne, and at
+ * Dao Seed in this life or any other.
  */
 export function abilityFromBirth(state: GameState, id: DaoId): number {
   const def = DAO_ABILITY_BY_DAO[id];
   if (!def) return 0;
   const level = Math.max(state.daos[id]?.level ?? 0, state.legacy.remembered?.daos[id] ?? 0);
-  if (level < ABILITY_LEVEL || !state.legacy.daoBuild[def.slot].slice(0, abilitySlotCount(state)).includes(id)) return 0;
+  if (level < ABILITY_LEVEL) return 0;
+  const held = enlightenedDao(state) === id || !!state.beyond?.throne?.includes(id) || state.legacy.daoBuild[def.slot].slice(0, abilitySlotCount(state)).includes(id);
+  if (!held) return 0;
   return def.values[level === ABILITY_LEVEL ? 0 : level === ABILITY_LEVEL + 1 ? 1 : 2];
 }
 

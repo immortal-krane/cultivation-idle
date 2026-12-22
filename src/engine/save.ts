@@ -86,6 +86,18 @@ const migrations: Record<number, Migration> = {
   // 167 -> 168: "Keep my distance" per person (`companions.distant`) and the day a Jealous Heart last
   // ended (`companions.jealousDay`). Both optional; missing reads as none.
   167: (raw) => raw,
+  // 168 -> 169: what your lessons to a disciple have spent and not yet given back (`given`). For one
+  // partway to their next realm it is read from their progress, never for more lessons than they had.
+  // Also three that may be missing, which reads as none: `clockDebtMs`, `handPaidTo`, `lineage.lessonGains`.
+  168: (raw) => {
+    const disciples = raw.lineage?.disciples;
+    if (Array.isArray(disciples)) {
+      for (const d of disciples as { progress?: number; taughtCount?: number; given?: number }[]) {
+        d.given ??= 6 * Math.min(d.taughtCount ?? 0, Math.round((d.progress ?? 0) / 0.18));
+      }
+    }
+    return raw;
+  },
   // 69 -> 70: a rival left behind closes the gap at a pace, instead of at once.
   69: (raw) => {
     for (const r of Object.values((raw.rivals ?? {}) as Record<string, { chase?: number; chaseAt?: number }>)) {
@@ -1596,6 +1608,8 @@ function mergeDefaults(defaults: unknown, saved: unknown, replaced: string[], pa
     if (saved !== undefined) replaced.push(path);
     return defaults;
   }
+  // And text that came back as something else (nothing at all is left be: some text may be none).
+  if (typeof defaults === 'string' && saved !== null && typeof saved !== 'string') return defaults;
   if (!isObject(defaults) || !isObject(saved)) return saved === undefined ? defaults : saved;
   const out: Record<string, unknown> = { ...saved };
   for (const [k, v] of Object.entries(defaults)) {
@@ -1708,6 +1722,12 @@ function upgrade(input: unknown, source: SaveSource = 'stored'): { state: GameSt
  * This is repair, not anti-cheat. Anyone can still edit their own numbers; it is their game and
  * their save. What it guarantees is that whatever they edit them to, the thing still runs.
  */
+/** The most seconds a saved countdown may hold, either way. The longest real one is a day's work. */
+const CLOCK_MAX_SEC = 7 * 86_400;
+/** The Chronicle keeps this many lines (game.ts, LOG_LIMIT), and a cultivator's name this many letters, with room to spare. */
+const LOG_KEPT = 200;
+const NAME_KEPT = 40;
+
 function repair(state: GameState): void {
   const p = state.player;
   p.realm = clampIndex(p.realm, REALMS.length);
@@ -1749,6 +1769,18 @@ function repair(state: GameState): void {
     state.log = state.log.filter((e) => isObject(e));
     state.log.forEach((e, i) => (e.id = i + 1));
   }
+  // No clock of a fight or a piece of work is a day behind or ahead. One a million days behind (a
+  // hand-edited save) was made up blow by blow in a single tick, which never ended (security audit, 2026-12-22).
+  const sane = (o: object | null | undefined, keys: string[]) => {
+    const r = o as Record<string, unknown> | null | undefined;
+    if (!isObject(r)) return;
+    for (const k of keys) if (typeof r[k] === 'number') r[k] = Math.max(-CLOCK_MAX_SEC, Math.min(CLOCK_MAX_SEC, r[k] as number));
+  };
+  sane(state.action, ['progressSec']);
+  sane(state.combat, ['enemyAttackTimer', 'playerAttackTimer', 'enemyStunSec', 'respawnSec']);
+  for (const w of (Array.isArray(state.puppets?.workers) ? state.puppets.workers : []) as unknown[]) sane(w as object, ['progressSec']);
+  if (state.log.length > LOG_KEPT) state.log = state.log.slice(-LOG_KEPT);
+  if (p.name.length > NAME_KEPT) p.name = p.name.slice(0, NAME_KEPT);
   repairCarry(state);
   // The Imprint rework's records (systems/imprints.ts).
   repairImprints(state);

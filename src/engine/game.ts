@@ -65,7 +65,7 @@ import { MARTIAL_PATHS, type EquipSlot, type MartialPathId, type PathId, type Ro
 import { computeTotals, pathLevel } from './modifiers';
 import { newSeed } from './rng';
 import { clearStorage, exportString, importString, loadFromStorage, saveToStorage } from './save';
-import { BIO_MAX, createInitialState, type Blow, type GameContext, type GameState, type GearSetParts, type GlyphHolder, type LogEntry, type LogKind, type ModifierTotals, type TimedActivity, type IdleActivity, type ArtRule } from './state';
+import { addStat, BIO_MAX, createInitialState, type Blow, type GameContext, type GameState, type GearSetParts, type GlyphHolder, type LogEntry, type LogKind, type ModifierTotals, type TimedActivity, type IdleActivity, type ArtRule } from './state';
 import { activityKey, activityLabel, awayStory, stretchKind, stretchTotals, waitingReason, WORK_STRETCHES_MAX, type StretchKind, type WorkStretch } from './systems/away';
 import { ITEMS } from '../data/items';
 import { createCharacter, renameCharacter, type CharacterOptions } from './systems/character';
@@ -297,7 +297,7 @@ import { announceRealms, checkRealmClosing, chooseFloor, enterSecretRealm, enter
 import { fightWarBattle, tickSectWar, type WarBattleResult } from './systems/sectWar';
 import { assaultWorldBoss, claimWorldBoss, tickWorldBoss, type WorldBossAssault } from './systems/worldBoss';
 import { canPerform, tickSkill } from './systems/skills';
-import { checkDailyReset, claimDailyTask, claimDailyTasks, dailyRewardText, nextMidnight, tickTime } from './systems/time';
+import { calendar, checkDailyReset, claimDailyTask, claimDailyTasks, dailyRewardText, nextMidnight, tickTime } from './systems/time';
 import { plantArray, raiseTreasure, stormBoltTotal, type StormStrike, type TribulationReport } from './systems/tribulation';
 import { titleEarned } from '../data/titles';
 import { startDaoTrial, startTruthTrial } from './systems/daoTrials';
@@ -652,7 +652,7 @@ export class Game implements GameContext {
       tickPassives(this);
     });
     this.guard('tickCompanions', () => tickCompanions(this, dt));
-    this.guard('tickSect', () => tickSect(this));
+    this.guard('tickSect', () => tickSect(this, this.replayClock ?? wallClock()));
     this.guard('tickOwnSect', () => tickOwnSect(this, s.lastUpdate));
     this.guard('tickAuction', () => tickAuction(this));
     this.guard('tickStandingOrder', () => tickStandingOrder(this));
@@ -762,10 +762,37 @@ export class Game implements GameContext {
   }
 
   /**
-   * How far this device's clock has been put back under the running game and has not yet come
-   * forward again, in milliseconds. For this session only, never saved. See `update`.
+   * The device's clock, put back or come forward again over time it was put back across. What is
+   * still owed is kept in the save (`clockDebtMs`): kept for the session only, a day forward, a look
+   * at the game, a day back and a reload was a day's progress as often as wanted (security audit,
+   * 2026-12-22). Moves `lastUpdate`; what is left between it and `now` is real time gone by.
    */
-  private clockPutBackMs = 0;
+  private clockSteps(now: number): void {
+    const s = this.state;
+    const ms = now - s.lastUpdate;
+    if (ms < 0) {
+      // The device's clock went back under the game (set by hand, or a large sync). The game used
+      // to stand still, saying nothing, until the clock had caught up with where it had been (an
+      // audit, 2026-11-26, AD-0021). It goes on from the new time instead: nothing is counted for
+      // the gap, and nothing is taken away.
+      // Said when it is long enough to be noticed in the time away it holds back (below).
+      if (-ms >= OFFLINE_THRESHOLD_SEC * 1000) {
+        const gap = realTimeWords(-ms / 1000);
+        this.log(`The clock on this device went back ${gap}. The game carries on and nothing is lost, but the next ${gap} you spend away will not be counted.`, 'info');
+      }
+      s.clockDebtMs = (s.clockDebtMs ?? 0) - ms;
+      s.lastUpdate = now;
+    } else if ((s.clockDebtMs ?? 0) > 0 && ms > OFFLINE_THRESHOLD_SEC * 1000) {
+      // The clock coming forward again over time it was put back across is not time away. Counted,
+      // a day back and a day forward would be a day's cultivation for nothing, as often as wanted.
+      // Only what is left of the jump once that is made up is caught up. Play while the clock was
+      // back is ordinary play, and is counted as it happens.
+      const madeUp = Math.min(s.clockDebtMs!, ms);
+      s.clockDebtMs! -= madeUp;
+      if (s.clockDebtMs! <= 0) delete s.clockDebtMs;
+      s.lastUpdate += madeUp;
+    }
+  }
 
   /** Called by the UI loop with the wall clock. */
   update(now: number): void {
@@ -774,31 +801,9 @@ export class Game implements GameContext {
       s.lastUpdate = now;
       return;
     }
-    let ms = now - s.lastUpdate;
-    if (ms === 0) return;
-    if (ms < 0) {
-      // The device's clock went back under the running game (set by hand, or a large sync). The
-      // game used to stand still, saying nothing, until the clock had caught up with where it had
-      // been (an audit, 2026-11-26, AD-0021). It goes on from the new time instead: nothing is
-      // counted for the gap, and nothing is taken away.
-      // Said when it is long enough to be noticed in the time away it holds back (below).
-      if (-ms >= OFFLINE_THRESHOLD_SEC * 1000) {
-        const gap = realTimeWords(-ms / 1000);
-        this.log(`The clock on this device went back ${gap}. The game carries on and nothing is lost, but the next ${gap} you spend away will not be counted.`, 'info');
-      }
-      this.clockPutBackMs -= ms;
-      s.lastUpdate = now;
-      ms = 0;
-    } else if (this.clockPutBackMs > 0 && ms > OFFLINE_THRESHOLD_SEC * 1000) {
-      // The clock coming forward again over time it was put back across is not time away. Counted,
-      // a day back and a day forward would be a day's cultivation for nothing, as often as wanted.
-      // Only what is left of the jump once that is made up is caught up. Play while the clock was
-      // back is ordinary play, and is counted as it happens.
-      const madeUp = Math.min(this.clockPutBackMs, ms);
-      this.clockPutBackMs -= madeUp;
-      s.lastUpdate += madeUp;
-      ms -= madeUp;
-    }
+    if (now === s.lastUpdate) return;
+    this.clockSteps(now);
+    const ms = now - s.lastUpdate;
     if (ms > OFFLINE_THRESHOLD_SEC * 1000) {
       this.catchUp(now);
     } else {
@@ -842,6 +847,7 @@ export class Game implements GameContext {
    */
   startCatchUp(now: number): CatchUpRun | null {
     const s = this.state;
+    this.clockSteps(now);
     const seconds = Math.max(0, (now - s.lastUpdate) / 1000);
     s.lastUpdate = now;
     if (seconds < OFFLINE_THRESHOLD_SEC) return null;
@@ -888,6 +894,8 @@ export class Game implements GameContext {
     const advance = (budgetMs: number): boolean => {
       if (finished) return true;
       const until = performance.now() + budgetMs;
+      // One stretch for what is remembered (stepMemo.ts): nobody but the game acts between these steps.
+      stepMemoOpen();
       this.replayClock = now - (simulated - done) * 1000;
       try {
         while (done < simulated) {
@@ -920,6 +928,7 @@ export class Game implements GameContext {
           }
         }
       } finally {
+        stepMemoClose();
         this.replayClock = null;
       }
       if (done < simulated) return false;
@@ -1439,7 +1448,7 @@ export class Game implements GameContext {
   }
 
   contemplate(daoId: DaoId): void {
-    if (!DAOS[daoId]) return;
+    if (!DAOS[daoId] || this.sealedIn()) return;
     const blocked = contemplateBlocker(this.state, daoId);
     if (blocked) {
       this.log(`You cannot contemplate the ${DAOS[daoId].name} now: ${blocked}`, 'warning');
@@ -1649,6 +1658,12 @@ export class Game implements GameContext {
     if (!job) return;
     const running = index === 0 && queueRunning(s);
     const done = editJob(s, index, edit);
+    // The runs under way read their stops from the action, not the job.
+    if (running && !done && job.kind === 'dungeon' && s.action?.type === 'dungeon') {
+      s.action.runs = Math.max(0, job.qty - job.done - 1);
+      s.action.until = job.until && { ...job.until };
+      s.action.keepHeal = job.keepHeal;
+    }
     if (done && running) finishJob(this, `${jobName(job)} done: its count was lowered to what it had made.`);
     else if (done) s.activityQueue.splice(index, 1);
     this.commit();
@@ -1735,7 +1750,7 @@ export class Game implements GameContext {
 
   /** Enter a dungeon, for `runs` runs or (unset) for as long as you can pay. */
   startDungeon(dungeonId: string, runs?: number, stops: { until?: { itemId: string; qty: number }; keepHeal?: number; chaos?: boolean } = {}): void {
-    if (this.inSecretRealm()) return;
+    if (this.sealedIn() || this.inSecretRealm()) return;
     const previous = { action: this.state.action, combat: this.state.combat };
     const left = pauseDungeon(this.state);
     this.stopCombat();
@@ -2741,8 +2756,9 @@ export class Game implements GameContext {
     return n;
   }
 
+  /** Your own hand on a field, which the farm's own harvest is not: each season one is brought in is remembered (The Ring of Four Seasons). */
   harvest(plot: number): void {
-    harvest(this, plot);
+    if (harvest(this, plot)) addStat(this.state, `handHarvest_${calendar(this.state).season}`);
     this.commit();
   }
 
@@ -3791,8 +3807,8 @@ export class Game implements GameContext {
   }
 
   /** An afternoon with a disciple of your lineage: closeness, once a day. */
-  spendTimeWithDisciple(uid: number, now = wallClock()): string | null {
-    const r = spendTimeWithDisciple(this, uid, now);
+  spendTimeWithDisciple(uid: number): string | null {
+    const r = spendTimeWithDisciple(this, uid, wallClock());
     this.commit();
     return r;
   }

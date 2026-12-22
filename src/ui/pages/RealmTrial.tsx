@@ -15,7 +15,7 @@ export function RealmTrialPanel() {
   return (
     <section className="panel col">
       <div className="spread wrap">
-        <h3>{def.name}</h3>
+        <h2 className="h3">{def.name}</h2>
         <span className="faint text-xs">{realmTitle(def.realm)}</span>
       </div>
       <ul className="req-list">

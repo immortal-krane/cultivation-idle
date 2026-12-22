@@ -457,6 +457,7 @@
     color: var(--jade);
   }
 }
+@media (pointer: coarse) { .art-fold > summary { min-height: 36px; } }
 
 /* The Scripture Pavilion: a place with floors, so the floor control sits above
    the shelves rather than being one more row in a list. */

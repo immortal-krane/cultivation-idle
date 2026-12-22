@@ -118,6 +118,9 @@ describe('inventions', () => {
     expect(brewBlocker(game.state, ['copper_ingot', 'frost_jade_plate', 'lotus_ink'])).toMatch(/this year/);
     game.state.skills.alchemy.xp = 0;
     expect(game.brewInvention(three), 'known, at level 1').toBe(elixir);
+    // It teaches what its materials do, not an invention's worth again: three papers were 2,000 a brew.
+    expect(game.state.skills.alchemy.xp).toBeGreaterThan(0);
+    expect(game.state.skills.alchemy.xp).toBeLessThan(2000);
     game.state.time.worldSec += YEAR_REAL_SEC;
     atLevel(game, 'alchemy', 99);
     expect(brewBlocker(game.state, ['copper_ingot', 'frost_jade_plate', 'lotus_ink'])).toBeNull();

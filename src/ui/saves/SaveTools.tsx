@@ -100,7 +100,7 @@ export function ExportTools({ state, onMessage }: { state: GameState; onMessage:
   const [text, setText] = useState('');
   return (
     <section className="panel col">
-      <h3>Save as a file</h3>
+      <h2 className="h3">Save as a file</h2>
       <span className="muted text-sm">A file of this cultivator to keep anywhere, and bring back here or on another device.</span>
       <div className="row wrap">
         <button onClick={() => downloadText(exportString(state), state.player.name)}>Save as a file</button>
@@ -136,7 +136,7 @@ export function EarlierCopies({ target, onMessage }: { target: SaveTarget; onMes
   };
   return (
     <section className="panel col">
-      <h3>Earlier copies</h3>
+      <h2 className="h3">Earlier copies</h2>
       <div className="muted text-sm">
         This browser keeps a copy of your cultivator once an hour, the last {BACKUPS_KEPT}, one straight away if a save ever fails, and one
         of whatever is replaced here. They stay on this device.
@@ -218,7 +218,7 @@ export function ImportTools({ target, onMessage }: { target: SaveTarget; onMessa
   };
   return (
     <section className="panel col">
-      <h3>Bring a save in</h3>
+      <h2 className="h3">Bring a save in</h2>
       <label className="col stack-1">
         <span className="muted text-sm">Paste a save</span>
         <textarea rows={3} value={text} onChange={(e) => read(e.target.value)} />

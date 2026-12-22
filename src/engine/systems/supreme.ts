@@ -1,3 +1,4 @@
+import { an } from '../numText';
 import { spendStones } from '../state';
 import { grantTreasure } from './treasures';
 import { FOUNDER_TREASURES } from '../../data/treasures';
@@ -281,10 +282,10 @@ export function supremeEffectLine(state: GameState, def: SupremeArtDef, stage: n
   switch (def.shape) {
     case 'incarnation': {
       const e = incarnationEcho(probe)!;
-      return `${e.copies} ${e.copies === 1 ? 'copy' : 'copies'} of you strike beside every blow, each for ${Math.round(e.share * 100)}% of it.`;
+      return `${e.copies} ${e.copies === 1 ? 'copy of you strikes' : 'copies of you strike'} beside every blow, each for ${Math.round(e.share * 100)}% of it.`;
     }
     case 'arms':
-      return `Every technique has a ${Math.round(armsChance(probe) * 100)}% chance to come twice.`;
+      return `Every technique has ${an(`${Math.round(armsChance(probe) * 100)}%`)} chance to come twice.`;
     case 'dharma': {
       const d = dharmaForm(probe)!;
       return `Every ${d.everySec}s in a fight, a vast form for ${d.sec}s: +${d.attackPct}% attack and +${d.maxHpPct}% vitality.`;

@@ -1,3 +1,4 @@
+import { an } from '../numText';
 import { DISCIPLE_BACKGROUNDS } from '../../data/discipleStories';
 import { monsterFor, type Blueprint } from '../../data/highRealms';
 import { PRINCIPLE_BY_ID, PRINCIPLE_SLOTS } from '../../data/principles';
@@ -64,7 +65,7 @@ export function tributeOf(state: GameState, kind: Tribute): { items: { itemId: s
 
 /** Why your peoples cannot send this now, or null. */
 export function tributeBlocker(state: GameState, kind: Tribute, now: number): string | null {
-  if (state.player.realm < TRIBUTE_REALM) return `The peoples of your universe kneel to a ${realmTitle(TRIBUTE_REALM)}.`;
+  if (state.player.realm < TRIBUTE_REALM) return `The peoples of your universe kneel to ${an(realmTitle(TRIBUTE_REALM))}.`;
   if (state.beyond.tributeDay === localDateKey(now)) return 'They have sent their tribute today. Tomorrow.';
   if (kind === 'disciple' && state.lineage.candidates.length >= DOOR_LIMIT) return 'Enough are already waiting at your door to be taught.';
   return null;
@@ -137,7 +138,7 @@ export function chaosStorm(state: GameState): MonsterDef {
 }
 
 export function stormBlocker(state: GameState, now: number): string | null {
-  if (state.player.realm < CHAOS_STORM_REALM) return `Chaos sends its storm to a ${realmTitle(CHAOS_STORM_REALM)}.`;
+  if (state.player.realm < CHAOS_STORM_REALM) return `Chaos sends its storm to ${an(realmTitle(CHAOS_STORM_REALM))}.`;
   if (state.beyond.stormDay === localDateKey(now)) return 'You have faced it today. It will come again tomorrow.';
   return null;
 }
@@ -277,7 +278,7 @@ export function knownShapes(ids: unknown): { id: string; name: string; epoch: st
 }
 
 export function acrossBlocker(state: GameState, now: number): string | null {
-  if (state.player.realm < ACROSS_REALM) return `Only a ${realmTitle(ACROSS_REALM)} walks between universes.`;
+  if (state.player.realm < ACROSS_REALM) return `Only ${an(realmTitle(ACROSS_REALM))} walks between universes.`;
   if (state.beyond.acrossDay === localDateKey(now)) return 'You have crossed into another universe today. Tomorrow.';
   return null;
 }

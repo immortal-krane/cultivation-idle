@@ -218,7 +218,9 @@ const CLOUD_FIELD = 520;
 
 /**
  * Clouds, high and flat, drifting with the wind across the whole sky and round again. Their colour
- * is the hour's: white at noon, gold and rose at dawn and dusk, a dim blue-grey under the moon.
+ * is the hour's: white at noon, gold and rose at dawn and dusk, a dim blue-grey under the moon. And
+ * some of it is the land's own haze, which is nearly white under a blue sky and leaves those clouds as
+ * they were; under the Ember Wastes' red one, white clouds shone like holes in it.
  */
 export function Clouds({ land, worldSec, cover = 1 }: { land: LandProfile; worldSec: () => number; cover?: number }) {
   const textures = useMemo(() => [1, 2, 3].map((k) => cloudTexture(land.seed * 7 + k)), [land]);
@@ -251,10 +253,11 @@ export function Clouds({ land, worldSec, cover = 1 }: { land: LandProfile; world
   );
   const group = useRef<THREE.Group>(null);
   const tmp = useMemo(() => new THREE.Color(), []);
+  const haze = useMemo(() => new THREE.Color(land.colours.fog), [land]);
   useFrame(() => {
     const light = skyAt((worldSec() / DAY_REAL_SEC) % 1, land);
     // Day white, warmed at the golden hours, dimmed and cooled at night.
-    tmp.set('#ffffff').lerp(GOLDEN, light.golden * 0.75);
+    tmp.set('#ffffff').lerp(haze, 0.85).lerp(GOLDEN, light.golden * 0.75);
     tmp.lerp(NIGHT, light.night * 0.8);
     const g = group.current;
     if (!g) return;

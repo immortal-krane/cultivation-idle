@@ -153,9 +153,9 @@ export function ProjectionCard() {
   const why = def ? projectionBlocker(s, def) : null;
   return (
     <section className="panel col stack-2" aria-labelledby="projection-h">
-      <h3 id="projection-h" style={{ margin: 0 }}>
+      <h2 className="h3" id="projection-h" style={{ margin: 0 }}>
         Your soul projection
-      </h3>
+      </h2>
       {def ? (
         <>
           <div className="text-sm">

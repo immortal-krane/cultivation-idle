@@ -16,7 +16,7 @@ export function EpochAcrossLives({ wide = false, asPanel = false }: { wide?: boo
   if (asPanel)
     return (
       <section className="panel col mb-4" style={{ gap: 6 }}>
-        <h3 style={{ margin: 0 }}>Now, and in your next life</h3>
+        <h2 className="h3" style={{ margin: 0 }}>Now, and in your next life</h2>
         <EpochAcrossLives />
       </section>
     );

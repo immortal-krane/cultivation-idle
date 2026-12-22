@@ -524,6 +524,9 @@
   /* It takes the rest of the stones' row, or, when late-game numbers push it to a row of its own,
      the whole row, edge to edge with the bars under it. Pushed to the right with nothing beside it,
      it read as out of line (a player's screenshot, 2026-12-18). */
+  /* A story put aside goes beside the stones: before the search, it pushed that off the name's row
+     and left a hole in the corner (UI audit, 2026-12-21). */
+  .topbar .story-waiting { order: 3; }
   .topbar .time-widget { order: 4; flex: 1 1 auto; justify-content: space-between; min-width: 0; padding: 3px 8px; gap: 6px; font-size: 12px; }
   /* The brushed hour is the first thing to go: the stones and the clock then share one row. */
   .topbar .time-widget .han { display: none; }
@@ -1000,7 +1003,7 @@ button.card:active:not(:disabled) { transform: none; }
   .legal-row { grid-template-columns: 1fr; gap: var(--space-1); }
   .legal-head { display: none; }
 }
-.panel h4 {
+.panel :is(h4, h3:where(.h4)) {
   font-family: var(--font-title);
   font-size: var(--text-md);
   margin: var(--space-3) 0 0;
@@ -2190,7 +2193,7 @@ details > summary { transition: color 0.15s; }
   border-bottom: 1px solid rgba(201, 162, 74, 0.3);
 }
 .sect-card-head .sect-emblem { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6)); }
-.sect-card-head h3 { font-size: var(--text-lg); color: #f6e7bd; }
+.sect-card-head :is(h2, h3) { font-size: var(--text-lg); color: #f6e7bd; }
 .sect-motto { font-style: italic; color: var(--gold); font-size: var(--text-sm); }
 .sect-card > button:last-child { margin-top: auto; }
 
@@ -2990,9 +2993,10 @@ textarea.bio {
 /* A favourite's star (roadmap stage 40): small, beside a name; gold when marked. */
 .fav-star { position: relative; min-width: 0; min-height: 0; padding: 0 4px; border: 0; background: transparent; color: var(--text-muted); font-size: 1.15rem; line-height: 1; }
 .fav-star.on { color: var(--gold); }
-/* The star is 21 by 15: too small for a finger. On a touch screen it answers a tap a little way
-   around it, without taking any more room. */
-@media (pointer: coarse) { .fav-star::after { content: ''; position: absolute; inset: -6px; } }
+/* The star is 22 by 17: too small to hit. It answers a press a little way around it, further for a
+   finger, without taking any more room. */
+.fav-star::after { content: ''; position: absolute; inset: -4px; }
+@media (pointer: coarse) { .fav-star::after { inset: -8px -6px; } }
 @media (hover: hover) and (pointer: fine) { .fav-star:hover:not(:disabled) { color: var(--gold); filter: none; } }
 /* A favourite in the ring: a gold star at the slot's top (roadmap stage 40). */
 .bank-fav { position: absolute; top: 1px; left: 50%; translate: -50% 0; font-size: 11px; color: var(--gold); }
@@ -3204,7 +3208,9 @@ textarea.bio {
   display: block;
   max-width: 100%;
   min-height: 0;
-  padding: 0;
+  /* Taller to press than it is to look at: the padding is taken back in the margin. */
+  padding: 3px 0;
+  margin-block: -3px;
   border: 0;
   border-image: none;
   background: none;
@@ -3223,6 +3229,7 @@ textarea.bio {
 @media (hover: hover) and (pointer: fine) {
   .topbar .who .name-link:hover:not(:disabled) { filter: none; text-decoration: underline; text-underline-offset: 3px; }
 }
+@media (pointer: coarse) { .topbar .who .name-link { padding-block: 6px; margin-block: -6px; } }
 .topbar .who .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .who-realm { color: var(--text-dim); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .topbar-goal { display: flex; align-items: stretch; gap: 6px; min-width: 0; }

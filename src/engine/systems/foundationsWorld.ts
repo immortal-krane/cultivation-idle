@@ -18,7 +18,7 @@ import { FALLEN_H, INVASION_KINDS, invasionPurse } from '../../data/invasions';
 import { CALAMITY_POINTS_COUNTED, CALAMITY_STRIKES_A_DAY, calamityReward } from '../../data/heavenBoss';
 import { WORLD_BOSS_ATTEMPTS_PER_DAY, WORLD_BOSS_RESPAWN_HOURS, WORLD_BOSS_TIERS, WORLD_DAMAGE_PCT_PER_HOUR } from '../../data/worldBosses';
 import { realmTitle } from '../../data/realms';
-import { amount } from '../numText';
+import { amount, an } from '../numText';
 import type { GameState } from '../state';
 import { kingdomOf, throneHeld, throneTaxPerDay } from './arcs';
 import { regionName } from './place';
@@ -139,7 +139,7 @@ export function worldBossLabels(s: GameState, now: number, dur: Dur): EventLabel
   const respawnIn = slain ? Math.max(0, (wb.slainAt! + WORLD_BOSS_RESPAWN_HOURS * 3_600_000 - now) / 1000) : 0;
   const tiers = [...WORLD_BOSS_TIERS].reverse().map((t) => `${t.name} at ${pctText(t.share)}`).join(', ');
   return {
-    actor: `The ${def.name}, a ${realmTitle(def.realm)} beast. The world’s other cultivators (the game’s, not players) fight it beside you.`,
+    actor: `The ${def.name}, ${an(realmTitle(def.realm))} beast. The world’s other cultivators (the game’s, not players) fight it beside you.`,
     attempts: slain ? `It has fallen: no assaults needed. You used ${used} of ${WORLD_BOSS_ATTEMPTS_PER_DAY} today.` : `${used} of ${WORLD_BOSS_ATTEMPTS_PER_DAY} assaults used today, ${left} left. A failed assault still counts its damage.`,
     shared: slain ? `Everyone together brought it down. Your part: ${pctText(share)} of its vitality.` : `Everyone together: ${pctText(gone)} of its vitality gone, ${WORLD_DAMAGE_PCT_PER_HOUR}% more each hour. Your part: ${pctText(share)}.`,
     claim: slain

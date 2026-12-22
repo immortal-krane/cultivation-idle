@@ -26,7 +26,7 @@ export const DAO_UNITY: Record<DaoId, UnityEffect> = {
   wind: { name: 'Walking on Wind', says: 'A road of a day or less is no time at all.' },
   snow: { name: 'No Trace', says: 'You always feel an ambush on the road before it springs.' },
   cloud: { name: 'The Cloud Sea', says: 'A 10% chance that what a kill drops comes twice.' },
-  rain: { name: 'Monsoon', says: 'Every crop you bring in waters the rest: each grows a tenth nearer ready.' },
+  rain: { name: 'Monsoon', says: 'Every crop you bring in waters the rest: each grows on by a tenth of the time that crop took, up to a tenth of its own.' },
   stone: { name: 'Unmoved', says: 'Breaking a seclusion term early no longer costs Dao Heart.' },
   sand: { name: 'The Whole Desert', says: 'The ground gives up what only grows where you stand twice as often.' },
   magma: { name: 'The Earth\'s Heart', says: 'Your first rune of each day costs no spirit stones.' },
@@ -119,5 +119,5 @@ export const FUSED_EFFECTS: Record<string, UnityEffect> = {
   tribulationFire: { name: 'Heaven\'s Own Fire', says: 'Each new foe starts burning, the more for each bolt you took in your last storm.' },
   thunderSpear: { name: 'Before the Guard Rises', says: 'A crit stuns the foe for half a second, at most once every 6 seconds.' },
   boundlessSea: { name: 'The Deep Reserve', says: 'Below a quarter of your qi, it regenerates twice as fast in a fight.' },
-  myriadGrowth: { name: 'Everything Returns', says: 'Harvested plots grow back 25% more often.' },
+  myriadGrowth: { name: 'Everything Returns', says: 'A harvested plot has a further 25% chance to grow back by itself.' },
 };

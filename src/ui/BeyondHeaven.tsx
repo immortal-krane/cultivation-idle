@@ -1,3 +1,4 @@
+import { an } from '../engine/numText';
 import { chancePct } from './oddsText';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -161,7 +162,7 @@ function Defy() {
   const on = game.state.beyond.defy;
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>Defying heaven</h3>
+      <h2 className="h3" style={{ margin: 0 }}>Defying heaven</h2>
       <span className="text-sm">
         A {realmTitle(DEFY_REALM)} can strike back at the tribulation instead of only enduring it. Heaven takes offence and opens{' '}
         {pct(DEFY_ANGER - 1)} harder, but every bolt you stand through is answered, and each one after it comes {pct(DEFY_CUT)} weaker. Stand
@@ -191,7 +192,7 @@ function RewriteFate() {
   const thread = ITEMS.severed_thread.name;
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>Rewriting fate</h3>
+      <h2 className="h3" style={{ margin: 0 }}>Rewriting fate</h2>
       <span className="text-sm">
         Your thread is cut, and once in a life you can tie one thing you were born with differently: your race, your root (a grade better,
         letting its weakest element go), or your physique. It costs {FATE_COST} {thread}s; you have {itemCount(s, 'severed_thread')}.
@@ -223,7 +224,7 @@ function RewriteFate() {
                 </div>
               )}
               <button className="small" disabled={!!rootBlocked} title={rootBlocked ?? undefined} onClick={() => game.rewriteFateRoot()}>
-                {rootTo ? `Rewrite it as a ${ROOT_GRADES[rootTo].name}` : 'No higher root'}
+                {rootTo ? `Rewrite it as ${an(ROOT_GRADES[rootTo].name)}` : 'No higher root'}
               </button>
             </div>
           </details>
@@ -251,7 +252,7 @@ function OutsideTime() {
   const blocked = quickenBlocker(game.state, Date.now());
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>Outside time</h3>
+      <h2 className="h3" style={{ margin: 0 }}>Outside time</h2>
       <span className="text-sm">
         An {realmTitle(AGELESS_REALM)} no longer ages. Once a day you can step outside time, and one part of your life runs at twice the pace for
         two hours while the rest waits.
@@ -282,7 +283,7 @@ function PrimordialForge() {
   const wisp = ITEMS[PRIMORDIAL].name;
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>Primordial qi</h3>
+      <h2 className="h3" style={{ margin: 0 }}>Primordial qi</h2>
       <span className="text-sm">
         Around a {realmTitle(PRIMORDIAL_REALM)} who meditates, the qi from before heaven condenses: a {wisp} every {CONDENSE_SEC / 60} minutes. You
         have {itemCount(s, PRIMORDIAL)}. Temper what you wear in it, {pct(FORGE_PER_LEVEL)} more of all a piece gives each time, {FORGE_LEVELS} times
@@ -328,7 +329,7 @@ function OwnRealm() {
   const toggle = (id: string) => setMonsters((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]));
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>A realm of your own</h3>
+      <h2 className="h3" style={{ margin: 0 }}>A realm of your own</h2>
       <span className="text-sm">
         A {realmTitle(REALM_MAKER_REALM)} shapes realms like clay. Shape a secret realm of your own: {OWN_REALM_BEASTS.min} to {OWN_REALM_BEASTS.max} kinds of
         beast you have slain from the last few realms, a guardian you have slain, and how deep it goes. It yields what its beasts carry: their parts,
@@ -397,7 +398,7 @@ function ChaosBeasts() {
   const s = game.state;
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>The beasts of chaos</h3>
+      <h2 className="h3" style={{ margin: 0 }}>The beasts of chaos</h2>
       <span className="text-sm">
         The old perils of chaos bond with no one below a {realmTitle(CHAOS_BEAST_REALM)}. Their eggs come out of the Sea of Chaos, and they hatch in the
         Beast Pen like any other.
@@ -425,7 +426,7 @@ function Peoples() {
   const now = Date.now();
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>The peoples of your universe</h3>
+      <h2 className="h3" style={{ margin: 0 }}>The peoples of your universe</h2>
       <span className="text-sm">
         Your universe has peoples now, and they have raised sects that remember who made their world. Once a day they send what you ask of them, and
         spirit stones besides. The more of the universe you have forged ({s.legacy.universe.epoch} epochs), the more they have to send.
@@ -460,7 +461,7 @@ function ChaosStorm() {
   const each = CHAOS_TEMPER.map((m) => `+${m.value}${m.key === 'tribulationResistPct' ? '% tribulation resistance' : m.key === 'maxHpPct' ? '% vitality' : '% attack'}`).join(', ');
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>The Chaos Tribulation</h3>
+      <h2 className="h3" style={{ margin: 0 }}>The Chaos Tribulation</h2>
       <span className="text-sm">
         Heaven&rsquo;s storms are no match for a {realmTitle(CHAOS_STORM_REALM)}, so chaos sends its own, and it comes as something to fight. Once a
         day you can call it down. Beat it, and it tempers you ({each}), up to {CHAOS_TEMPER_MAX} times a life; each time it comes back stronger.
@@ -489,7 +490,7 @@ function OriginWell() {
   const toNext = WELL_FILL_SEC - (s.beyond.wellSec % WELL_FILL_SEC);
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>The Origin Well</h3>
+      <h2 className="h3" style={{ margin: 0 }}>The Origin Well</h2>
       <span className="text-sm">
         A little of the spring everything begins at wells up wherever an {realmTitle(WELL_REALM)} is. It fills a draw every {duration(WELL_FILL_SEC)},
         online and away, and holds {WELL_STORE}. Each draw is a little of every resource: what each of your gathering professions brings in over{' '}
@@ -520,7 +521,7 @@ function Principles() {
     setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : c.length < PRINCIPLE_SLOTS ? [...c, id] : c));
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>The world&rsquo;s principles</h3>
+      <h2 className="h3" style={{ margin: 0 }}>The world&rsquo;s principles</h2>
       <span className="text-sm">
         The first principles of the world are an {realmTitle(PRINCIPLE_REALM)}&rsquo;s to rewrite, for themselves. Choose up to {PRINCIPLE_SLOTS}: each bends
         the world your way and takes a little back. They can be rewritten once a day.
@@ -584,7 +585,7 @@ function AcrossUniverses() {
 
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>Across universes</h3>
+      <h2 className="h3" style={{ margin: 0 }}>Across universes</h2>
       <span className="text-sm">
         The walls between universes are rooms a {realmTitle(ACROSS_REALM)} has walked out of. Once a day you can step into a friend&rsquo;s universe and
         bring back one of the shapes it took, its bonus yours for a day.
@@ -635,7 +636,7 @@ function Echoes() {
   const echoes = pastLifeEchoes(game.state);
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>Echoes of past lives</h3>
+      <h2 className="h3" style={{ margin: 0 }}>Echoes of past lives</h2>
       <span className="text-sm">
         An {realmTitle(ECHO_REALM)} is where existence comes from, your own earlier lives included. Echoes of the three greatest of them fight
         beside you, each striking for a share of your attack, the higher that life climbed the more.
@@ -663,7 +664,7 @@ function NameInDao() {
   const blocked = nameBlocker(s, dao, name);
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>Your name in the Dao</h3>
+      <h2 className="h3" style={{ margin: 0 }}>Your name in the Dao</h2>
       <span className="text-sm">
         At the end of the Dao there is a blank page, and the {realmTitle(NAME_REALM)} can write their name on it beside one Dao. In every life after,
         that Dao gives from birth as if it had {NAME_LEVELS} levels more. One writing a life.
@@ -721,7 +722,7 @@ function VoidWalk() {
   const [said, setSaid] = useState<string | null>(null);
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>The gaps between universes</h3>
+      <h2 className="h3" style={{ margin: 0 }}>The gaps between universes</h2>
       {/* the Foundations audit, 8 Dec 2026: this realm's one decision */}
       <PathDecisionLead realm={VOID_REALM} />
       <span className="text-sm">
@@ -784,7 +785,7 @@ function Pacts() {
   const sworn = s.beyond.pact ? PACT_BY_ID[s.beyond.pact] : null;
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>Pacts in the abyss</h3>
+      <h2 className="h3" style={{ margin: 0 }}>Pacts in the abyss</h2>
       {/* the Foundations audit, 8 Dec 2026: this realm's one decision */}
       <PathDecisionLead realm={PACT_REALM} />
       <span className="text-sm">
@@ -826,7 +827,7 @@ function Unbinding() {
   const s = game.state;
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>A rule untied</h3>
+      <h2 className="h3" style={{ margin: 0 }}>A rule untied</h2>
       {/* the Foundations audit, 8 Dec 2026: this realm's one decision */}
       <PathDecisionLead realm={UNBIND_REALM} />
       <span className="text-sm">
@@ -867,7 +868,7 @@ function MadeBeing() {
   if (!being) {
     return (
       <section className="panel col" style={{ gap: 6 }}>
-        <h3 style={{ margin: 0 }}>Something of your own making</h3>
+        <h2 className="h3" style={{ margin: 0 }}>Something of your own making</h2>
         {/* the Foundations audit, 8 Dec 2026: this realm's one decision */}
         <PathDecisionLead realm={CREATION_REALM} />
         <span className="text-sm">
@@ -900,9 +901,9 @@ function MadeBeing() {
   const can = buildingParts().filter((id) => !being.parts.includes(id));
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>
+      <h2 className="h3" style={{ margin: 0 }}>
         {being.icon} {being.name}
-      </h3>
+      </h2>
       {/* the Foundations audit, 8 Dec 2026: this realm's one decision */}
       <PathDecisionLead realm={CREATION_REALM} />
       <span className="text-sm">
@@ -941,7 +942,7 @@ function Unwriting() {
   const can = unwritable(s);
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>Unwriting</h3>
+      <h2 className="h3" style={{ margin: 0 }}>Unwriting</h2>
       {/* the Foundations audit, 8 Dec 2026: this realm's one decision */}
       <PathDecisionLead realm={UNWRITE_REALM} />
       <span className="text-sm">
@@ -972,7 +973,7 @@ function EndlessLadder() {
   const [said, setSaid] = useState<string | null>(null);
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>The endless ladder</h3>
+      <h2 className="h3" style={{ margin: 0 }}>The endless ladder</h2>
       {/* the Foundations audit, 8 Dec 2026: this realm's one decision */}
       <PathDecisionLead realm={ETERNITY_REALM} />
       <span className="text-sm">

@@ -35,7 +35,7 @@ import { UPPER_MAP, UPPER_OPENS } from '../data/upperMap';
 import { BREAKTHROUGH_INJURY_SEC, BREAKTHROUGH_PER_TRY, BREAKTHROUGH_TRY_CAP } from '../engine/systems/cultivation';
 import { FALLEN_H, INVASION_LASTS_H, INVASION_WAVES } from '../data/invasions';
 import { MERCHANT_STAY_DAYS, MERCHANTS } from '../data/merchants';
-import { OPPORTUNITIES, OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX } from '../data/opportunities';
+import { OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX } from '../data/opportunities';
 import { UPPER_CHALLENGES_PER_DAY, UPPER_DEFEND_DAYS, UPPER_NAMES, UPPER_REACH, UPPER_TIERS } from '../data/upperSlab';
 import { OUTING_DAYS } from '../data/companionAsks';
 import { DAO_QUEUE_MAX } from '../data/daos';
@@ -546,8 +546,8 @@ export function CultivationGuide() {
           There are {GU_LIST.length} kinds of Gu to refine, up to the Immortal Gu of ranks 6 to 9 in the immortal realms. Each
           lives inside you and gives what it is for, but it eats from your storage ring once an in-game day (every four real
           minutes). An unfed Gu goes dormant and gives nothing until it is fed; left unfed a whole real day, it dies. The page
-          warns you when any Gu has under an hour of food left. A Gu can be refined upward twice, a rank heavier and half
-          again as strong each time, and certain Gu held together make a killer move on top of their own abilities.
+          warns you when any Gu has under an hour of food left. A Gu can be refined upward twice, a rank heavier each time: half
+          again its first strength, then twice it, and certain Gu held together make a killer move on top of their own abilities.
         </p>
       </PageSection>
 
@@ -737,7 +737,7 @@ export function DomainGuide() {
           the xp your own hands would instead of a tenth. They keep working while you are away and in seclusion.
         </p>
         <p>
-          Widen the grounds for stones and every room can go a level past what the place allows, five times at most, each ten
+          Widen the grounds for stones and every room can go a level past what the place allows, up to that room&rsquo;s own limit, five times at most, each ten
           times dearer than the last. From Foundation Establishment, once you have left the first hollow, raiders come now and
           then, seen twenty minutes ahead. The Guardian Array and a personal disciple set on guard hold the door; any who get
           in stay an hour, and you can go home and face their leader once. If they leave unbeaten they take a little of your
@@ -892,8 +892,8 @@ export function CombatGuide() {
             realm in the Storage Ring.
           </li>
           <li>
-            <strong>Enchanting and runes.</strong> Sockets take enchantments, and refinement runes raise a piece&rsquo;s grade. Both
-            stay on the piece, so they are worth spending on what you will keep.
+            <strong>Enchanting and runes.</strong> Sockets take glyphs, and refinement runes strengthen a gear slot. Both stay with
+            the slot, whatever you wear there.
           </li>
           <li>
             <strong>Your belt of arts.</strong> Your path teaches two arts at every rank; an art of your element and path does more,
@@ -947,7 +947,7 @@ export function CombatGuide() {
 
       <PageSection page="techniques">
         <p>
-          A technique is what you do in a fight. {TECHNIQUE_SLOTS} go into your loadout at a time; a technique matching your
+          A technique is what you do in a fight. {TECHNIQUE_SLOTS} go on your belt at a time; a technique matching your
           element and your path does more. Your path teaches two arts at every rank as you climb; the rest come from scrolls.
         </p>
         <p>
@@ -960,8 +960,8 @@ export function CombatGuide() {
           is an art&rsquo;s potential; mastery and your realm decide what you can do with it.
         </p>
         <p>
-          <strong>Hand-written arts.</strong> {catalogueTechniques().length} arts across the eleven paths, from Mortal to
-          Primordial grade, each a little stronger than the path&rsquo;s own art of its rank, and {CATALOGUE_MANUALS.length} cultivation
+          <strong>Hand-written arts.</strong> {catalogueTechniques().length} arts across {new Set(catalogueTechniques().map((t) => t.path)).size} paths, from the lowest grade to
+          the highest, each a little stronger than the path&rsquo;s own art of its rank, and {CATALOGUE_MANUALS.length} cultivation
           methods. Their scrolls fall from the bosses of their realm; up to Heaven grade, a sect&rsquo;s Scripture Pavilion teaches
           them too.
         </p>
@@ -1022,7 +1022,7 @@ export function FortuneGuide() {
           tasks, paid in the Almanac on the Character page.
         </p>
         <p>
-          Every realm has encounters of its own, {OPPORTUNITIES.filter((o) => !o.followUpOnly && !o.echo).length} in all, from a hidden
+          Every realm has encounters of its own, from a hidden
           spring to a thought the world never finished; the ones written for your realm come most often. Some choices are
           remembered, and the people in them come back a day or more later with a second part, shaped by what you did. The
           Record tab keeps every encounter you have met and what you chose.
@@ -1154,8 +1154,8 @@ export function WorldGuide() {
         <p>
           <strong>The sects of the Upper Lands.</strong> Above the long stair stand {UPPER_SECTS.map((x) => `the ${x.name}`).join(', ').replace(/, ([^,]*)$/, ' and $1')},
           each at its seat on the upper map and open from the realm of its land. They are stronger in their specialty than the
-          old six, sell what the immortal realms need, and take a cultivator who has come up in as{' '}
-          {SECT_RANKS[UPPER_ENTRANCE_RANK].name} at least. A member of one of the old sects who has reached {REALMS[UPPER_OPENS].name}{' '}
+          old six, sell what the immortal realms need, and take in a cultivator who has come up at the rank of{' '}
+          {SECT_RANKS[UPPER_ENTRANCE_RANK].name} or higher. A member of one of the old sects who has reached {REALMS[UPPER_OPENS].name}{' '}
           may leave it with its blessing, no karma lost; below that, leaving is still a betrayal. Their wars are fought among
           themselves, and an elder leads the last battle of each day.
         </p>

@@ -167,7 +167,7 @@ function RoadPanel() {
     <section className="panel col" aria-labelledby="body-road">
       {bodyRoadHeaderArt() && <img className="road-band" src={bodyRoadHeaderArt()} alt="" aria-hidden="true" />}
       <div className="spread wrap">
-        <h3 id="body-road">The Body Road</h3>
+        <h2 className="h3" id="body-road">The Body Road</h2>
         <span className="text-sm">
           {here ? (
             <>
@@ -337,13 +337,13 @@ function NextRealm() {
 
   return (
     <div className="col stack-2">
-      <div className="section-title">
+      <h2 className="section-title">
         Toward {next.name}{' '}
         <span className="han" aria-hidden="true">
           {next.han}
         </span>{' '}
         <span className="faint text-xs">from {realmTitle(next.qiRealm)}</span>
-      </div>
+      </h2>
       <div className="muted text-sm">{next.effect}</div>
       {qiShort && <div className="warning-text text-sm">Your {next.part} cannot take this tempering until {realmTitle(next.qiRealm)}.</div>}
       {retraining(s) && <div className="muted text-xs">A past life reached this realm: its stages retrain on half the tempering.</div>}
@@ -736,7 +736,7 @@ function StancePanel() {
   const kind = nextRoadRealm(s)?.trial?.kind ?? null;
   return (
     <section className="panel col" aria-labelledby="stances">
-      <h3 id="stances">Stances</h3>
+      <h2 className="h3" id="stances">Stances</h2>
       <div className="faint text-xs detail-2">
         {open
           ? 'Three weights, as a fighter has. Switch outside a fight. Each changes how you fight, and how you stand through a trial, and grows with use: a kill in it, or an impact guarded in it, teaches it. Mastery stays with you from life to life.'
@@ -810,7 +810,7 @@ export function BloodlineTab() {
     <div className="col stack-4">
       <section className="panel col" aria-labelledby="bloodline">
         <div className="spread wrap">
-          <h3 id="bloodline">Bloodline</h3>
+          <h2 className="h3" id="bloodline">Bloodline</h2>
           <span className="text-sm">{bloodlineStatus(chosen, born, r.awakened)}</span>
         </div>
         <div className="faint text-xs detail-2">
@@ -928,7 +928,7 @@ function AllBloodlines() {
   const hidden = BLOODLINES.filter((b) => b.find && !bloodlineFound(s, b));
   return (
     <section className="panel col" aria-labelledby="bloodlines-all">
-      <h3 id="bloodlines-all">The bloodlines</h3>
+      <h2 className="h3" id="bloodlines-all">The bloodlines</h2>
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 1fr))' }}>
         {bloodlineChoices(s).map((b) => (
           <BloodlineCard key={b.id} b={b}>
@@ -947,9 +947,9 @@ function AllBloodlines() {
       </div>
       {hidden.length > 0 && (
         <>
-          <h4>
+          <h3 className="h4">
             Still to be found ({hidden.length} of {BLOODLINES.length})
-          </h4>
+          </h3>
           <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 1fr))' }}>
             {hidden.map((b) => (
               <div key={b.id} className="card col stack-1">
@@ -1109,7 +1109,7 @@ function InheritancePanel() {
   return (
     <section className="panel col" aria-labelledby="inheritances">
       <div className="spread wrap">
-        <h3 id="inheritances">Inheritances</h3>
+        <h2 className="h3" id="inheritances">Inheritances</h2>
         <span className="text-sm">
           {practised.size} of {slots} practised
         </span>

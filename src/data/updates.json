@@ -1,11 +1,149 @@
 [
   {
-    "date": "2026-12-14",
-    "title": "Season fixes, faster loading and mended lands",
-    "intro": "Ranked Ascent (Main menu → Your Cultivators)",
+    "date": "2026-12-22",
+    "title": "A bug hunt and a faster game",
+    "intro": "",
     "sections": [
       {
-        "heading": "What changed",
+        "heading": "Faster",
+        "items": [
+          "Beast Taming no longer freezes on a full save, and Qi Cultivation and Meridians run much lighter.",
+          "Coming back after a long time away loads about a third faster again.",
+          "In the walk, your first steps in a land and beasts coming into view no longer cause a hitch.",
+          "Stepping into the cave abode freezes for about half as long.",
+          "On a slow connection, the walk keeps waiting while its models are still arriving."
+        ]
+      },
+      {
+        "heading": "The walk (World page → Walk)",
+        "items": [
+          "Two sect gates: living trees with jade serpents at the Myriad Beast sect in Venom Jungle, and the Gate of Wailing in the Valley of Wailing Souls.",
+          "Blackwind Marsh: the boardwalk to the sealed gate is broken with age, and the ferryman's lantern is lit.",
+          "Smoother edges, on computers that can spare it.",
+          "Butterflies are the right size, and fog no longer cuts a straight line across the ground.",
+          "On a phone, the cave abode's rooms sit in one sliding row with bigger buttons."
+        ]
+      },
+      {
+        "heading": "New",
+        "items": [
+          "An achievement, The Ring of Four Seasons: bring in a harvest with your own hands in every season (Achievements page).",
+          "Every flower now has a rare find when you harvest it."
+        ]
+      },
+      {
+        "heading": "Changed",
+        "items": [
+          "Teaching a disciple through a breakthrough gives back all the comprehension the lessons cost, and a little more for the first three each day. The cost shows beside Teach.",
+          "Brewing an elixir you already invented gives the Alchemy XP of its ingredients, not a new invention's 2,000, and it sells for what its ingredients are worth.",
+          "Monsoon (Dao of Rain): a harvest waters your other crops by a tenth of the time it took itself, so quick rice no longer rushes slow herbs.",
+          "Weak food no longer raises a treasure at the very top of the treasure ranks.",
+          "The painter's painted beast stays 2 minutes at a time.",
+          "Secret realms no longer open while you are in seclusion, and seclusion can't be sealed from inside one."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "The password reset link keeps its form open until you set a new password.",
+          "A cultivator that can't be opened takes you back to your list and says so, instead of loading forever.",
+          "Moving your device's clock forward and back no longer adds free time.",
+          "Several loopholes are closed, for fair rankings and a fair season.",
+          "A perilous sect mission finished in time no longer fails because you came back late.",
+          "Entering a secret realm keeps your place in the dungeon you left.",
+          "A soul at its peak no longer burns Soul Essence.",
+          "Changing a dungeon in the queue changes the runs already under way.",
+          "Rebirth keeps your place on the ranking, your bio and your status.",
+          "The Hunter's List follows the beast you go hunting.",
+          "Enlightened Soul now works with the Daos of Samsara and Origin (The Wheel and Where Roads Begin).",
+          "You can no longer pay for a dungeon from behind the seclusion door.",
+          "Many descriptions now match what the game does, and big numbers have their commas."
+        ]
+      }
+    ],
+    "next": "the bigger ideas from your reports."
+  },
+  {
+    "date": "2026-12-19",
+    "title": "Your reports, plainer words and a faster return",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Combat (Techniques page → an art's rule)",
+        "items": [
+          "A heal set to \"Whenever it is ready\" now casts whenever it is ready, even at full vitality. Left unset, it still waits until you are hurt.",
+          "Find a beast by what it drops (Combat page → Find a beast)."
+        ]
+      },
+      {
+        "heading": "Sects (Sect page → mission board)",
+        "items": [
+          "The board only asks for professions you have opened. An older mission for one you haven't opened is greyed out and says why.",
+          "Your own sect shows about how many spirit stones it brings in a month (your own sect's page → Tribute)."
+        ]
+      },
+      {
+        "heading": "Companions (Dao Companion page)",
+        "items": [
+          "Jealous Heart no longer comes once a partner's heart is fully won or the bond is at level 10, and comes at most once a week.",
+          "New \"Keep my distance\" switch on a person's card: your deeds warm them no further than Close. It appears once they are getting close."
+        ]
+      },
+      {
+        "heading": "Beasts and cooking",
+        "items": [
+          "Your Beasts: a search box, and an order by blood purity (Beast Taming → Your Beasts).",
+          "Spirit Cuisine has a Fish tab for the dishes that need fish."
+        ]
+      },
+      {
+        "heading": "Lives and legacy",
+        "items": [
+          "The Heirloom Chest gives forged gear back with its forge bonus.",
+          "Disciples who come back to visit now count for What They Left Behind."
+        ]
+      },
+      {
+        "heading": "Ranked Ascent (Main menu → Your Cultivators)",
+        "items": [
+          "Strong cultivators save again: the server takes long play in pieces instead of failing.",
+          "Play sends every 90 seconds, and the game says when the server is catching up.",
+          "Play the server never received is kept on your device and sent next time.",
+          "The four legacies seasons don't allow can no longer be bought there."
+        ]
+      },
+      {
+        "heading": "Plainer words",
+        "items": [
+          "The title screen, character creation, the first-time tour, the Cultivation page, the Overview, Settings and page subtitles were rewritten shorter and plainer.",
+          "New-page popups say only what the page really offers."
+        ]
+      },
+      {
+        "heading": "Faster and smoother",
+        "items": [
+          "Coming back after a day away loads about three times faster.",
+          "In the walk, people stand at their true height and blend smoothly from one move to the next."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "Soul seclusion moves your soul progress forward.",
+          "Town markets let you buy far more at once.",
+          "On a phone, the date box in the top bar fills its row."
+        ]
+      }
+    ],
+    "next": "the bigger ideas from this week's reports."
+  },
+  {
+    "date": "2026-12-14",
+    "title": "Season fixes, faster loading and mended lands",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Ranked Ascent (Main menu → Your Cultivators)",
         "items": [
           "Companion trades, Let it rest, sect gifts, companion picks and your profile no longer roll back in a season.",
           "A gamble in a season (breakthroughs, gates, Dao levels, body trials, refining, forging, Gu, rerolls) now waits a few seconds for the server's roll, so it can't succeed and then fail.",
@@ -19,10 +157,18 @@
       {
         "heading": "Faster loading",
         "items": [
-          "Each page now loads on its own, so the game opens sooner, about a second sooner on a phone.",
-          "A new look (the idle pages)",
-          "The idle screens are restyled, with a living cultivation field around your cultivator.",
-          "The Mortal World (World page → Walk)",
+          "Each page now loads on its own, so the game opens sooner, about a second sooner on a phone."
+        ]
+      },
+      {
+        "heading": "A new look (the idle pages)",
+        "items": [
+          "The idle screens are restyled, with a living cultivation field around your cultivator."
+        ]
+      },
+      {
+        "heading": "The Mortal World (World page → Walk)",
+        "items": [
           "Buildings that stood in water are raised out of it.",
           "Invisible walls are gone, and blocked paths are open.",
           "Buildings, gate pillars, lanterns, great trees, big stones and ruins are solid now: you no longer walk through them.",
@@ -60,20 +206,28 @@
   {
     "date": "2026-12-10",
     "title": "The Mortal World from its maps, and Ranked Ascent",
-    "intro": "Ranked Ascent (Main menu → Your Cultivators)",
+    "intro": "",
     "sections": [
       {
-        "heading": "What changed",
+        "heading": "Ranked Ascent (Main menu → Your Cultivators)",
         "items": [
           "Season 1 opens Saturday 12 December at 6:00 am Eastern and runs eight weeks. The main menu counts down to it.",
-          "Signed in, set up your season cultivator now. Begin opens for everyone at the same moment.",
-          "The Mortal World (World page → Walk)",
+          "Signed in, set up your season cultivator now. Begin opens for everyone at the same moment."
+        ]
+      },
+      {
+        "heading": "The Mortal World (World page → Walk)",
+        "items": [
           "All sixteen mortal lands are rebuilt from their paintings on the world map, with hamlets, inns, towers and farms round the towns.",
           "Red Dust is a walled city with its Market Tower square. Cinderforge stands on its rock over the Ember Bridge. The Blood Moon Palace sits on its island in Blackwind Marsh.",
           "Cloudpiercer's sky bridges, the Giant's Helm on the Fallen Battlefield, and the Elder Banyan in the Southern Wilds.",
           "Every spot, landmark and secret you already know stays where it was.",
-          "The walk runs faster, and the new controls are back: region card, map and skill bar.",
-          "People and models (the walk and the cave abode)",
+          "The walk runs faster, and the new controls are back: region card, map and skill bar."
+        ]
+      },
+      {
+        "heading": "People and models (the walk and the cave abode)",
+        "items": [
           "New player models with real sword moves: draw, sheathe, ten slashes and a form for Ten Thousand Swords.",
           "You jump, kneel to gather, pick things up, swim and talk with your hands.",
           "Townsfolk work at their trade, chat at the market and turn to talk with you. Eight new faces, like Fisherman Lu and Little Mei.",
@@ -88,8 +242,12 @@
           "Storms say what they cost before you face them, and why you lost after.",
           "Fights say who you face and what a loss costs. Crafting says what a batch surely spends and what a material is for.",
           "People say where you stand with them and what opens next. Legacy says what a burn, carry or vow really does.",
-          "New players start faster: the detail question waits until there's something to show. Change it from the creation screen.",
-          "Your asks (from the Discord batch)",
+          "New players start faster: the detail question waits until there's something to show. Change it from the creation screen."
+        ]
+      },
+      {
+        "heading": "Your asks (from the Discord batch)",
+        "items": [
           "Master of the 3000 Daos and Keeper of Legacies on the Imprint Tree. Child of Heaven picks your root at birth.",
           "Treasures Under Immortal and Heavenly Demon achievements.",
           "Queue Make, craft by hand beside your main action, take apart every one, recipes in unlock order.",
@@ -120,10 +278,10 @@
   {
     "date": "2026-12-07",
     "title": "Lives, legacy and the story",
-    "intro": "Legacy and the Imprint Tree (Legacy page)",
+    "intro": "",
     "sections": [
       {
-        "heading": "What changed",
+        "heading": "Legacy and the Imprint Tree (Legacy page)",
         "items": [
           "Every ranked Imprint node now opens its own mechanic that pays off on a life lived again, like First Mountain (the first 30 minutes of meditation run twice as fast) and The Hunter's List (a marked drop is sure after five dry kills).",
           "New Fortune and Life branches, and 28 new perks, from Borrowed Dawn to Guardian at the Gate.",
@@ -138,8 +296,12 @@
         "items": [
           "Big late rewards keep mattering. Bonuses no longer shrink into one pile, so the final gate, Kingdom, epochs and gold titles are felt again.",
           "New: Dao Laws, bonds of the heart and friend gifts.",
-          "Every point of luck counts, with no steps, and the odds shown are the odds rolled.",
-          "Spirit roots (Character page)",
+          "Every point of luck counts, with no steps, and the odds shown are the odds rolled."
+        ]
+      },
+      {
+        "heading": "Spirit roots (Character page)",
+        "items": [
           "21 named roots, like Magma, Thunderwood, Chaos and Starfall. Each is found through a deed, recorded in the Codex, and woken for one life.",
           "Roots that barely did anything now pull their weight."
         ]
@@ -148,8 +310,12 @@
         "heading": "The story",
         "items": [
           "Big choices (allegiance, fate, the gate, the ending) always wait for you, however far you climb before they come up.",
-          "Scenes a decision needs are always told. The Codex journal keeps the rest.",
-          "Combat and dungeons (Combat page)",
+          "Scenes a decision needs are always told. The Codex journal keeps the rest."
+        ]
+      },
+      {
+        "heading": "Combat and dungeons (Combat page)",
+        "items": [
           "Dungeon runs go on the activity queue, with a number of runs, stop-at-a-drop and keep-heal.",
           "Six Paths arts: six arts any martial path can use, grown by the Merit and Sin rings.",
           "\"Worth doing now\" on the Overview, and a \"Getting stronger\" section in the Combat guide.",
@@ -160,8 +326,12 @@
         "heading": "Achievements",
         "items": [
           "Treasures Under Heaven: hold all 24 places of the Heavenly Ranking across your lives. Achievements page.",
-          "36 new achievements.",
-          "Your cave abode (Abode page → Enter your abode)",
+          "36 new achievements."
+        ]
+      },
+      {
+        "heading": "Your cave abode (Abode page → Enter your abode)",
+        "items": [
           "Arranging furniture works on phones. A tap shows the piece, Place here sets it down, and a refused spot says why.",
           "Willowmere has a walkable ferry, a humped bridge and a turning mill wheel."
         ]
@@ -185,10 +355,10 @@
   {
     "date": "2026-12-05",
     "title": "Twelve new races",
-    "intro": "New races (found by deeds, chosen when you make a new life; your race's gift is on the Character page)",
+    "intro": "",
     "sections": [
       {
-        "heading": "What changed",
+        "heading": "New races (found by deeds, chosen when you make a new life; your race's gift is on the Character page)",
         "items": [
           "Ghost Cultivator: cross the Yellow Springs to the Naihe Bridge. Soul arts build Spiritual Sense; healing pills mend you 15% less.",
           "Phoenixkin: hatch a Vermilion Phoenix Chick. Ember feathers carry you through one killing blow, then take a day to grow back.",
@@ -233,10 +403,10 @@
   {
     "date": "2026-12-05",
     "title": "Ranked Ascent",
-    "intro": "Ranked Ascent (Your Cultivators, the Ranked Ascent card)",
+    "intro": "",
     "sections": [
       {
-        "heading": "What changed",
+        "heading": "Ranked Ascent (Your Cultivators, the Ranked Ascent card)",
         "items": [
           "Seasons of eight weeks, the first one open now until 30 January. A season cultivator is a fresh first life: you choose a name and a martial path, and the server rolls the rest of your fate.",
           "No legacy, gifts, trades or imports. Every few minutes the server replays what you did and keeps its own result, so the season board shows only what was earned.",
@@ -251,11 +421,19 @@
           "Early and late tiers of qi methods, each with a strength and a cost: Cinder Spark, Slow Spring Breathing, Reed-Bending Circulation, Heaven-Splitting Breath, Unending Tide Canon and Still Lake Mandate (Qi Cultivation page).",
           "A late tier of soul methods: Heaven-Pressing Will, Thousand-Mirror Reflection and Sovereign Sea Domain (Soul Cultivation page).",
           "Their scrolls come from bosses or the sect scripture pavilion, and each card says which.",
-          "Heaven-Splitting Breath steadies the Nine-Turn Core and Heaven-Pressing Will the Lantern in the Dreaming Sea, like the methods before them (Legacy page, Routes).",
-          "Martial arts (Techniques page)",
+          "Heaven-Splitting Breath steadies the Nine-Turn Core and Heaven-Pressing Will the Lantern in the Dreaming Sea, like the methods before them (Legacy page, Routes)."
+        ]
+      },
+      {
+        "heading": "Martial arts (Techniques page)",
+        "items": [
           "\"Compare with your belt\" on every art you know: pick a slot, see both arts side by side, and put it there. A full belt no longer stops you.",
-          "An art you have not learned has a Go button to where its scroll is found, and Back brings you to its card again.",
-          "Report a bug (bottom of the sidebar, and Settings, Community)",
+          "An art you have not learned has a Go button to where its scroll is found, and Back brings you to its card again."
+        ]
+      },
+      {
+        "heading": "Report a bug (bottom of the sidebar, and Settings, Community)",
+        "items": [
           "Writes a short note of your version, page, realm and what you were doing, with room for what happened. Read it, copy it and paste it in the Discord. Nothing is sent by itself, and it never holds your account or save."
         ]
       },
@@ -275,10 +453,10 @@
   {
     "date": "2026-12-04",
     "title": "Routes, ice and karma",
-    "intro": "Routes (Legacy page, Routes)",
+    "intro": "",
     "sections": [
       {
-        "heading": "What changed",
+        "heading": "Routes (Legacy page, Routes)",
         "items": [
           "Three routes, one for each road: the Nine-Turn Core (qi), the Unbroken Frame (body) and the Lantern in the Dreaming Sea (soul).",
           "Each is found once through three clues, then kept for every life. Taken up, it holds its road's next breakthrough until its three trials are done, or you set it aside.",
@@ -290,15 +468,27 @@
         "items": [
           "Fourteen new body methods, one for each combat path, carried by bosses or kept in the sect scripture pavilion (Physique page).",
           "New middle tiers of qi and soul methods (Qi Cultivation and Soul Cultivation pages). Each card says where its scroll is found.",
-          "Some story choices now open only to those who earned them.",
-          "Ice, karma and death (Combat)",
+          "Some story choices now open only to those who earned them."
+        ]
+      },
+      {
+        "heading": "Ice, karma and death (Combat)",
+        "items": [
           "Ice is its own element: strong on wood, melted by fire. Frost beasts and frost arts are ice now, and icy arts chill, freeze and shatter.",
           "A new soul art, Hoarfrost Thought, at Soul level 8 (Soul Cultivation page).",
-          "Karmic and death blows: the dead shrug off death, demons fear karma, and the heavens resist it.",
-          "The karmic and the demonic path (Character page, Karma tab)",
+          "Karmic and death blows: the dead shrug off death, demons fear karma, and the heavens resist it."
+        ]
+      },
+      {
+        "heading": "The karmic and the demonic path (Character page, Karma tab)",
+        "items": [
           "Rings of Karma: a gold ring for kind deeds and a red one for cruel ones, kept across lives, each turn a gift for its path.",
-          "Blood Refining for the Demonic: cultivate fast from what you slay, at a cost to your heart. Its switch is on the Combat page.",
-          "Life as a price (Character page)",
+          "Blood Refining for the Demonic: cultivate fast from what you slay, at a cost to your heart. Its switch is on the Combat page."
+        ]
+      },
+      {
+        "heading": "Life as a price (Character page)",
+        "items": [
           "Draw life essence from your own years, for three heaven-defying pills at the Alchemy furnace.",
           "Secrets of the Heavens at Divination: pay years for a Dao secret, a glimpse of the future or a kinder storm."
         ]
@@ -348,23 +538,35 @@
   {
     "date": "2026-12-03",
     "title": "Bloodlines found in the world, and storms you prepare for",
-    "intro": "Bloodlines (Physique → Bloodlines)",
+    "intro": "",
     "sections": [
       {
-        "heading": "What changed",
+        "heading": "Bloodlines (Physique → Bloodlines)",
         "items": [
           "Eighteen more bloodlines, twenty-four in all: the Azure Dragon, Vermilion Phoenix, Jade Qilin, Kun-Peng, the three chaos beasts, the Ferryman of the Yellow Springs, the Unwritten Ancestor and more.",
           "Each is found by something you do: hatching its beast, opening a past life's grave, climbing the Tower of the Last Bell, living three lives. Once found, it stays found in every life.",
           "Each has a trait your children can carry, an ability you awaken and gifts as its blood grows purer.",
-          "The tab lists the ones still hidden, with a hint and how close you are.",
-          "Tribulations (Qi Cultivation → Breakthrough)",
+          "The tab lists the ones still hidden, with a hint and how close you are."
+        ]
+      },
+      {
+        "heading": "Tribulations (Qi Cultivation → Breakthrough)",
+        "items": [
           "From Spirit Severing, a big body alone no longer carries you through a storm: bring wards, pills or a formation. The panel shows what you are and what you brought.",
           "Each bolt is harder than the last, and dodging in person counts for more than any one item.",
           "Losing late costs far less: a lost storm or a failed breakthrough now takes hours of meditation, not weeks, and the panel says how much before you try.",
-          "A steady soul keeps more of it, a little more each soul realm.",
-          "Burning life (Character → Lifespan)",
-          "Each burn in one life costs more than the last, and the question shows the next price.",
-          "Epochs and rebirth (Universe, and the end-of-life screen)",
+          "A steady soul keeps more of it, a little more each soul realm."
+        ]
+      },
+      {
+        "heading": "Burning life (Character → Lifespan)",
+        "items": [
+          "Each burn in one life costs more than the last, and the question shows the next price."
+        ]
+      },
+      {
+        "heading": "Epochs and rebirth (Universe, and the end-of-life screen)",
+        "items": [
           "An epoch you have begun keeps growing through rebirth, between lives and while you are away.",
           "Three works hurry a forming epoch, once each: stones, spoils or supplies.",
           "The Beast That Waits (Legacy → Life branch): one beast you choose returns in your next life as an egg."
@@ -399,8 +601,12 @@
           "A far-land deed only asks as many roads as the map open to you holds.",
           "Wheel-Worn Soul counts your reincarnations.",
           "You can drive raiders out of your abode while in seclusion.",
-          "The opened-pages count no longer reads 46 of 45.",
-          "Friends and companions (Fellow Daoists page)",
+          "The opened-pages count no longer reads 46 of 45."
+        ]
+      },
+      {
+        "heading": "Friends and companions (Fellow Daoists page)",
+        "items": [
           "Open all gifts at once, and send every friend a red envelope with one button.",
           "Friends who mind something kind you did no longer turn into sworn enemies over it.",
           "An automatic answer to a martial-stage challenge now says in the Chronicle who minded it.",
@@ -982,152 +1188,5 @@
       }
     ],
     "next": "the first ten minutes, with the wanderer, Heaven's Gift and a favourite fate."
-  },
-  {
-    "date": "2026-11-25",
-    "title": "Everything in reach",
-    "intro": "Your most-asked request, stones and vitality always on screen, plus a tidier Cultivation page, a better Storage Ring and a round of your bug reports.",
-    "sections": [
-      {
-        "heading": "Top bar",
-        "items": [
-          "Vitality, qi, spirit stones and power are always in the top bar on desktop, wherever you scroll.",
-          "On phones the goal line folds to one row, and tapping your name opens your Character page."
-        ]
-      },
-      {
-        "heading": "Qi, Body and Soul",
-        "items": [
-          "Qi, Body and Soul are now tabs at the top of one Cultivation place, not three sidebar entries.",
-          "Cultivation opens the road you used last, and a dot shows which road is busy."
-        ]
-      },
-      {
-        "heading": "Cultivation page",
-        "items": [
-          "The middle box shows your Cultivation Base: phase, purity, turbulence and stability.",
-          "\"Prepare the breakthrough\" sits right beside a full Stability bar.",
-          "New cultivators start with one clear step, Enter meditation, and no card to dismiss first."
-        ]
-      },
-      {
-        "heading": "Overview on phones",
-        "items": [
-          "It opens on what is running now, and an incoming raid is one row with its countdown and a button to meet it.",
-          "The daily fortune and first-visit help moved into \"Waiting for you\"."
-        ]
-      },
-      {
-        "heading": "Professions",
-        "items": [
-          "A running, paused or blocked job comes first, with why it stopped and how to fix it.",
-          "Furnace, flame and other settings fold into one Setup line with a Change button.",
-          "The level bar and its numbers now count within your current level.",
-          "Gathering pages no longer talk about recipes and ingredients."
-        ]
-      },
-      {
-        "heading": "Storage Ring",
-        "items": [
-          "Search, sort and a new List view sit at the top, and the ring remembers your choice.",
-          "Pills, Talismans, Food, Scrolls and Equipment come first, with the rest under \"More kinds\".",
-          "Worn gear folds into one line, and picking a piece compares it with what you wear.",
-          "Graded items read like \"Clear Mind Pill (Heaven Grade)\" and sort the same way in every list."
-        ]
-      },
-      {
-        "heading": "Clearer numbers",
-        "items": [
-          "Odds and percentages across the game now match what actually happens."
-        ]
-      },
-      {
-        "heading": "Fixes from your reports",
-        "items": [
-          "A clouded Sea of Consciousness can be cleared again while your soul is full.",
-          "A save from another device loads properly instead of saying the cloud is unreachable.",
-          "Farming now grows Dao of Life insight as well as Wood.",
-          "Switching off \"Fine crafts\" also silences the Beyond Peak gong.",
-          "A partner at their limit is no longer offered breakthroughs they can't take.",
-          "The Five Elements Primordial Sutra no longer looks like it has two penalties.",
-          "A treasure born at its potency limit says so, instead of \"+0% potency\".",
-          "Town plaques say \"what grows here\" means the wilds around the town, not the market.",
-          "Tempering and soul work no longer start by themselves while you travel. They start when you arrive.",
-          "The travelling alchemist no longer asks absurd prices at high realms."
-        ]
-      }
-    ],
-    "next": "more body cultivation, and more for rebirth and legacy."
-  },
-  {
-    "date": "2026-11-25",
-    "title": "A new look and a bug week",
-    "intro": "You asked for a week of only bugs, and for the game to show how its numbers are worked out. This release does both, and gives the main pages a calmer, clearer look.",
-    "sections": [
-      {
-        "heading": "A new look",
-        "items": [
-          "Cultivation, Physique and Soul show your road: the realm, the stages up to the next gate, and what is happening now, what just happened and what comes next.",
-          "The Overview starts with what to do next.",
-          "The Storage Ring remembers how you left it, marks each item's kind and grade, and points out gear better than what you wear.",
-          "The Chronicle can be shown as a single line (Settings, Appearance).",
-          "Your name and realm sit in the sidebar, so the top bar takes one row."
-        ]
-      },
-      {
-        "heading": "Coming back",
-        "items": [
-          "Coming back opens with one headline (finished, ran short, waiting or paused) and one button to act on it.",
-          "A quiet absence is a single line, not a window.",
-          "If an alchemy batch ran short, its plan opens with what is missing and what you hold."
-        ]
-      },
-      {
-        "heading": "Your first minutes",
-        "items": [
-          "New pages wait until you have guided qi for the first time, so the opening is calmer."
-        ]
-      },
-      {
-        "heading": "How the numbers add up",
-        "items": [
-          "Cultivation speed and combat stats fold open to show each part, in the order the game works them out.",
-          "The Guide explains how cultivation speed and combat power are calculated.",
-          "Bonuses say whether they last this life or carry on to the next.",
-          "Gear can be compared with what you wear at the market, merchants and the auction."
-        ]
-      },
-      {
-        "heading": "Friends and online",
-        "items": [
-          "Friends earn ranks together, and each player has a profile card and a status line.",
-          "Sign-in has a quick human check after a wave of fake accounts."
-        ]
-      },
-      {
-        "heading": "New",
-        "items": [
-          "Rivals, travellers and companions remember what you did and say so.",
-          "Miasma Cloud now lingers in a fight.",
-          "A rare find, the Hourglass of Borrowed Years, trades years of life for faster cultivation.",
-          "Later arts never hit softer than an earlier art of their kind."
-        ]
-      },
-      {
-        "heading": "Bug week",
-        "items": [
-          "Cloud saves and backups hold up when the connection fails, and a deleted or switched cultivator can't be written over.",
-          "Queue plans tell the truth: big plans split, no fight starts too wounded, and the healing reserve holds mid-fight.",
-          "Reminders arrive when they should and are cleared when you come back.",
-          "Ctrl+K, Escape and Tab reach what they should, and search follows your realm.",
-          "Gear sets switch Daos properly, and a set with a Dao slot you don't hold yet still shows as worn.",
-          "Yang's free fifth cast fires, and the loadout, seclusion and treasure-feeding forecasts match the game.",
-          "Teleporting keeps your activity, friends take any grade of the dish they love, and a spare natal treasure can be forged.",
-          "On phones: taps no longer leave things lit, bar numbers are readable, small text is bigger, and the page no longer bounces at the bottom as the top bar folds.",
-          "Smaller fixes: merchant prices, a merchant's stall no longer reshuffles mid-visit, toasts with reduced motion, and the rebirth ledger lists everything you keep."
-        ]
-      }
-    ],
-    "next": "more body cultivation, and more for rebirth and legacy."
   }
 ]

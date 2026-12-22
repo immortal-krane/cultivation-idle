@@ -27,10 +27,10 @@ const screenOf = (page: Page, x: number, z: number, y = 0) =>
   }, [x, y, z] as const);
 
 /** Seeds the test save once a tab, so a reload finds what was saved, not the seed again. */
-async function seed(page: Page, bank: Record<string, number> = {}) {
+async function seed(page: Page, bank: Record<string, number> = {}, rooms: Record<string, number> = {}) {
   const save = JSON.parse(readFileSync('e2e/.shot-save.json', 'utf8'));
   save.action = null;
-  save.abode.rooms = { ...save.abode.rooms, meditation: 1 };
+  save.abode.rooms = { ...save.abode.rooms, meditation: 1, ...rooms };
   save.bank = { ...save.bank, ...bank };
   await page.addInitScript(([k, v]) => {
     if (sessionStorage.getItem('seeded')) return;
@@ -174,4 +174,28 @@ test.describe('arranging the cave abode', () => {
     await mode.getByRole('button', { name: 'Arrange' }).click();
     await expect(mode.getByText(/Floor lantern ×1/)).toBeVisible();
   });
+});
+
+// The room's own controls under a thumb (2026-12-22): every room of a full abode in one sliding row, the
+// one you are in in view, nothing under 44px, and no keyboard key named.
+test('on a phone the rooms are one row that slides, and everything you press is big enough', async ({ page }, info) => {
+  test.skip(!info.project.name.startsWith('phone'), 'a finger only');
+  await seed(page, { furn_screen: 1 }, { spiritVein: 1, alchemyRoom: 1, forge: 1, herbGarden: 1, scriptureHall: 1, temperingPool: 1, spiritSpring: 1 });
+  await enter(page, true);
+  const mode = page.locator('.room-mode');
+  const tabs = page.getByRole('navigation', { name: 'Rooms' });
+  const view = page.viewportSize()!;
+  const last = tabs.getByRole('button').last();
+  await last.scrollIntoViewIfNeeded();
+  await last.click();
+  await expect(last).toHaveAttribute('aria-pressed', 'true');
+  const tops = await tabs.getByRole('button').evaluateAll((l) => l.map((b) => Math.round(b.getBoundingClientRect().top)));
+  expect(new Set(tops).size, 'the rooms stand in more than one row').toBe(1);
+  await expect.poll(async () => { const b = (await last.boundingBox())!; return b.x >= 0 && b.x + b.width <= view.width; }).toBe(true);
+  await mode.getByRole('button', { name: 'Arrange' }).click();
+  const small = await mode.locator('button, input').evaluateAll((l) => l.filter((e) => e.getClientRects().length && e.getBoundingClientRect().height < 43.5).map((e) => (e.getAttribute('aria-label') || e.textContent || '').trim()));
+  expect(small).toEqual([]);
+  await expect(mode.locator('kbd').filter({ visible: true })).toHaveCount(0);
+  const head = (await mode.locator('.walk-where').boundingBox())!;
+  expect(head.y + head.height).toBeLessThanOrEqual((await tabs.boundingBox())!.y + 1);
 });

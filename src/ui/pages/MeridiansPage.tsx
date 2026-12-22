@@ -7,7 +7,7 @@ import { ROOT_GRADES } from '../../data/roots';
 import { bornGenius, currentBody } from '../../engine/systems/ascent';
 import { acupointCost, availableRoutes, firstBlockedIndex, lapSeconds, qiPerLap, routeDef } from '../../engine/systems/circulation';
 import { realmTitle } from '../../data/realms';
-import { assaultSwitchLoss, BREACH_PER_TRY, BREACH_TRY_CAP, breachChance, breachPills, breachReady, gateCost, gateRequirements, isGateOpen, keptPressure, refineBlocker, refineCost, refinedRank, talentMultiplier } from '../../engine/systems/gates';
+import { assaultSwitchLoss, BREACH_PER_TRY, BREACH_TRY_CAP, breachChance, breachPills, breachReady, holdsBreachPill, gateCost, gateRequirements, isGateOpen, keptPressure, refineBlocker, refineCost, refinedRank, talentMultiplier } from '../../engine/systems/gates';
 import { BodyMap } from '../BodyMap';
 import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { describeModifier, duration, fmt, pct } from '../format';
@@ -97,7 +97,7 @@ export function MeridiansPage() {
 
       {nextGate && (
         <section className="panel col mb-4" aria-labelledby="next-gate">
-          <h3 id="next-gate">{s.gates.assault ? 'The gate under assault' : 'Your next gate'}</h3>
+          <h2 className="h3" id="next-gate">{s.gates.assault ? 'The gate under assault' : 'Your next gate'}</h2>
           <GateCard gateId={nextGate} />
         </section>
       )}
@@ -119,7 +119,7 @@ export function MeridiansPage() {
 
           <section className="panel col">
             <div className="spread">
-              <h3>Minor Acupoints</h3>
+              <h2 className="h3">Minor Acupoints</h2>
               <span className="muted">{opened} / {MINOR_POINTS.length} open</span>
             </div>
             <NextOnRoute />
@@ -152,7 +152,7 @@ export function MeridiansPage() {
 
         <div className="col stack-4">
           <section className="panel col detail-2">
-            <h3>Talent</h3>
+            <h2 className="h3">Talent</h2>
             <div className="kv">
               <span>Spirit root</span>
               <span>{ROOT_GRADES[s.player.root.grade].name}</span>
@@ -171,7 +171,7 @@ export function MeridiansPage() {
 
           <section className="panel col">
             <div className="spread">
-              <h3>The Eight Heavenly Gates</h3>
+              <h2 className="h3">The Eight Heavenly Gates</h2>
               <span className="gold" style={{ whiteSpace: 'nowrap' }}>
                 {HEAVENLY_GATES.filter((g) => s.gates.opened.includes(g.id)).length} / {HEAVENLY_GATES.length}
               </span>
@@ -183,7 +183,7 @@ export function MeridiansPage() {
           {s.player.realm >= 4 ? (
             <section className="panel col">
               <div className="spread">
-                <h3>The Immortal Gates</h3>
+                <h2 className="h3">The Immortal Gates</h2>
                 <span className="gold">
                   {IMMORTAL_GATES.filter((g) => s.gates.opened.includes(g.id)).length} / {IMMORTAL_GATES.length}
                 </span>
@@ -232,9 +232,12 @@ function GateCard({ gateId }: { gateId: string }) {
   const assault = s.gates.assault?.target === gate.id ? s.gates.assault : null;
   const switchLoss = assaultSwitchLoss(s, gate.id);
   const cost = gateCost(gate);
-  const available = breachPills(s);
-  const chosen = pills.filter((p) => available.includes(p));
+  // Looked for through the whole ring, so only for the one gate that lists them: eight gates looking ten
+  // times a second was most of this page's work on a full save (2026-12-22).
+  const available = assault ? breachPills(s) : [];
+  const chosen = pills.filter((p) => holdsBreachPill(s, p));
   const preview = breachChance(game, gate, chosen);
+  const bare = chosen.length ? breachChance(game, gate, []).raw : preview.raw;
   // Pressure a second of meditation builds: the gate's share of each lap's qi.
   const perSec = (qiPerLap(game) * ASSAULT_DIVERT) / lapSeconds(s);
 
@@ -300,7 +303,7 @@ function GateCard({ gateId }: { gateId: string }) {
             </div>
           )}
           {available.map((id) => {
-            const useless = !chosen.includes(id) && breachChance(game, gate, []).raw >= BREACH_MAX_CHANCE;
+            const useless = !chosen.includes(id) && bare >= BREACH_MAX_CHANCE;
             // What this pill changes on top of the others ticked, at the cap or not (the Foundations audit, 8 Dec 2026).
             const others = chosen.filter((x) => x !== id);
             const adds = breachChance(game, gate, [...others, id]).chance - breachChance(game, gate, others).chance;

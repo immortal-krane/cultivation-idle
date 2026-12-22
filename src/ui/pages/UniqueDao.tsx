@@ -17,7 +17,7 @@ export function UniqueDaoSection() {
   if (!s.uniqueDao.id && mastered.length === 0) return null;
   return (
     <section className="mt-4">
-      <div className="section-title">Your Own Dao</div>
+      <h2 className="section-title">Your Own Dao</h2>
       {s.uniqueDao.id ? <OwnDao /> : <ChooseDao />}
     </section>
   );
@@ -105,12 +105,12 @@ function OwnDao() {
   return (
     <div className="panel col" style={{ borderColor: 'var(--gold)' }}>
       <div className="spread wrap">
-        <h3>
+        <h2 className="h3">
           {u.name ?? def.name}{' '}
           <span className="han gold" aria-hidden="true" style={{ fontSize: 22 }}>
             {def.han}
           </span>
-        </h3>
+        </h2>
         <span className="gold">
           {UNIQUE_LEVEL_NAMES[u.level]} ({u.level}/{MAX_DAO_LEVEL})
         </span>

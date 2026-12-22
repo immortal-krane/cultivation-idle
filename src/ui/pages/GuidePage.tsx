@@ -66,7 +66,7 @@ export function GuidePage({ open, asked }: { open?: string; asked?: number }) {
   return (
     <div>
       <PageHeader
-        icon={<PageGlyph name="almanac" size={32} />}
+        icon={<PageGlyph name="codex" size={32} />}
         title="Guide"
         subtitle="How the game works, page by page, and the world and the people in it."
       />

@@ -195,7 +195,7 @@ function UpperSlab({ onDuel }: { onDuel: (d: DuelShow) => void }) {
     <>
       <section className="panel col mb-4">
         <div className="spread wrap">
-          <h3>{tier.name}</h3>
+          <h2 className="h3">{tier.name}</h2>
           <span className="gold">
             Place {upperPlace(s)} of {names.length + 1}
           </span>
@@ -310,7 +310,7 @@ function PendingChallenge({ onMessage, onDuel }: { onMessage: (m: string) => voi
 
   return (
     <section className="panel col mb-4">
-      <h3 className="warning-text">A challenge stands against your name</h3>
+      <h2 className="h3 warning-text">A challenge stands against your name</h2>
       <p className="muted">
         {rival?.icon} <strong>{who}</strong> has cut a challenge into the stele. The stake is <strong>{stakeName.name.toLowerCase()}</strong>:{' '}
         {/* The stake's own words say the loser does not forget, which is true of blood you demand, not of terms they named. */}
@@ -409,7 +409,7 @@ function SteleBoard({ onDuel }: { onDuel: (d: DuelShow) => void }) {
   return (
     <>
       <section className="panel col mb-4">
-        <h3>What you are willing to stake</h3>
+        <h2 className="h3">What you are willing to stake</h2>
         <span className="muted text-sm detail-2">
           Chosen before you challenge anyone. Demanding blood is remembered by the heavens as much as by the loser. Win and you take their
           place on the slab; lose to someone below you and they take yours. Each rival can be challenged once every {DUEL_COOLDOWN_DAYS} days.
@@ -447,7 +447,7 @@ function SteleBoard({ onDuel }: { onDuel: (d: DuelShow) => void }) {
         </div>
       </section>
 
-      <div className="section-title">The slab</div>
+      <h2 className="section-title">The slab</h2>
       {readyCount > 0 && (
         <div className="col stack-1 mb-3">
           <ConfirmButton
@@ -570,7 +570,7 @@ function ArenaPanel() {
   return (
     <>
       <section className="panel col mb-4">
-        <h3>The Arena</h3>
+        <h2 className="h3">The Arena</h2>
         <span className="muted text-sm detail-2">
           A walled ring below the stele, for fighters between Core Formation and the immortal realms. Each trial is tried once a day. It pays for each round won, never
           for a loss.
@@ -592,7 +592,7 @@ function ArenaPanel() {
         const blocked = arenaBlocker(s, t.id);
         return (
           <section key={t.id} className="panel col mb-4">
-            <h3>{t.name}</h3>
+            <h2 className="h3">{t.name}</h2>
             <span className="muted text-sm">{t.says}</span>
             {/* A protective bout, not a death match: the Foundations audit, 8 Dec 2026. */}
             {!blocked && <BoutStakes kind={t.id} />}
@@ -623,7 +623,7 @@ function ArenaPanel() {
       })}
       {run && (
         <section className="panel col mb-4" aria-live="polite">
-          <h3>{run.won ? 'All rounds won' : `${run.rounds} of ${run.trial === 'gauntlet' ? GAUNTLET_ROUNDS : WARD_ROUNDS} rounds`}</h3>
+          <h2 className="h3">{run.won ? 'All rounds won' : `${run.rounds} of ${run.trial === 'gauntlet' ? GAUNTLET_ROUNDS : WARD_ROUNDS} rounds`}</h2>
           {!run.won && <span className="muted text-sm">{fellText(run)}</span>}
           <span>{run.purse > 0 ? `${fmt(run.purse)} spirit stones` : 'No purse'}</span>
         </section>
@@ -646,7 +646,7 @@ function OpenTournament() {
   return (
     <>
       <section className="panel col mb-4">
-        <h3>The Open Tournament</h3>
+        <h2 className="h3">The Open Tournament</h2>
         <span className="muted text-sm detail-2">
           Once a week, eight fight on the sand for anyone who cares to watch: you, and the seven rivals nearest your strength. Win three bouts and it is yours. No
           sect needed, and nothing staked but your name.
@@ -672,7 +672,7 @@ function OpenTournament() {
 
       {report && (
         <section className="panel col mb-4" aria-live="polite">
-          <h3>{report.winner === 'you' ? 'Champion' : `${name(report.winner)} takes it`}</h3>
+          <h2 className="h3">{report.winner === 'you' ? 'Champion' : `${name(report.winner)} takes it`}</h2>
           {report.rounds.map((r, i) => (
             <div key={i} className="spread wrap">
               <span>
@@ -685,7 +685,7 @@ function OpenTournament() {
         </section>
       )}
 
-      <div className="section-title">This week's field</div>
+      <h2 className="section-title">This week's field</h2>
       <div className="col stack-1">
         {field.map((id) => {
           const c = rivalCultivation(s, RIVAL_BY_ID[id]);
@@ -724,7 +724,7 @@ function Wagers() {
   return (
     <>
       <section className="panel col mb-4">
-        <h3>The next round</h3>
+        <h2 className="h3">The next round</h2>
         <span className="muted text-sm">
           Every ten days the rivals fight their neighbours on the slab. These are the next round's bouts, {days > 0 ? `fought in ${days} ${days === 1 ? 'day' : 'days'}` : 'fought today'}.
           <span className="detail-2"> Back one fighter of one bout: win, and the stele's keeper pays you at the odds, keeping a tenth of your winnings. A bout not fought gives your stake back.</span>
@@ -943,7 +943,7 @@ function SectBouts() {
   if (!sect) {
     return (
       <section className="panel col">
-        <h3>No banner to fight under</h3>
+        <h2 className="h3">No banner to fight under</h2>
         <span className="muted text-sm">
           The stele and its duels belong to the region and are open to anyone. The tournament and the war front belong to a sect. Join one
           from the Sect page and both open here.
@@ -955,7 +955,7 @@ function SectBouts() {
   return (
     <div className="col stack-4">
       <section className="panel col">
-        <h3>Tournaments</h3>
+        <h2 className="h3">Tournaments</h2>
         <div className="muted text-sm detail-2">
           Spar with the rivals closest to your cultivation. Every victory earns contribution and spirit stones, and winning every
           bout makes you champion. The Outer is held each day, the Inner each week, the Elder each month, and in the Elder one of
@@ -1003,7 +1003,7 @@ function SectWarPanel() {
   return (
     <section className="panel col" style={{ borderColor: 'var(--crimson)' }}>
       <div className="spread wrap">
-        <h3>Sect War</h3>
+        <h2 className="h3">Sect War</h2>
         <span>
           vs {enemy.icon} <span style={{ color: align.color }}>{enemy.name}</span>
         </span>

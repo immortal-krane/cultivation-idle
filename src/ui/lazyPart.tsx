@@ -30,8 +30,12 @@ export function lazyPart<P extends object>(get: () => Promise<ComponentType<P>>)
   parts.push(async () => {
     if (!here && !coming) await withoutReload(get).then(arrived);
   });
+  // Once a draw has waited on use(), every draw goes on asking it: React replays a waiting draw and throws if the
+  // part, arrived in between, is handed over without it (the Overview logged that error once).
+  let waited = false;
   const Part = (props: P) => {
-    const C = here ?? use(fetch());
+    if (!here) waited = true;
+    const C = here && !waited ? here : use(fetch());
     return <C {...props} />;
   };
   return Object.assign(Part, { fetch });

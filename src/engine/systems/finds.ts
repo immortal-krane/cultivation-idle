@@ -174,7 +174,7 @@ export function masterBlocker(state: GameState, regionId: string): string | null
   if (masterTaught(state, regionId)) return 'They have taught you what they will this life.';
   if (isTravelling(state) || currentRegionId(state) !== regionId) return `Go to ${regionName(regionId)} first.`;
   const until = finds(state).refused[regionId] ?? -1;
-  if (until > today(state)) return `They will not see you for ${until - today(state)} more days.`;
+  if (until > today(state)) return `They will not see you for ${until - today(state) === 1 ? 'another day' : `${until - today(state)} more days`}.`;
   return null;
 }
 
@@ -286,7 +286,7 @@ export function openGrave(g: GameContext, life: number): boolean {
 export function sealBlocker(state: GameState, stones: number): string | null {
   if (!state.clan?.founded) return 'Only a clan can seal an inheritance for its blood. Found one first.';
   if (inheritance(state).sealed && inheritance(state).sealed!.life === state.legacy.lives) return 'You have sealed this life’s inheritance already.';
-  if (stones <= 0) return 'Seal something.';
+  if (!(stones > 0)) return 'Seal something.';
   if (stones > Math.floor(state.spiritStones * SEAL_MAX_SHARE)) return `At most half of what you hold: ${amount(Math.floor(state.spiritStones * SEAL_MAX_SHARE))}.`;
   return null;
 }

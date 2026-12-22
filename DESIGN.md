@@ -120,6 +120,10 @@ Rules that came out of running the design skills over this codebase.
 - **A placeholder is not a label.** It disappears the moment the player types. Every input and
   textarea gets a real visible label. Note that axe accepts a placeholder as an accessible name, so
   it will not catch this for you.
+- **A heading's level is its place, its class is its size.** A panel under the page's title is an `h2`;
+  `.h3` and `.h4` keep the smaller faces. Never skip a level (`e2e/ui-audit.spec.ts`).
+- **Fields are 16px or more on a touch screen** (`src/index.css`): an iPhone zooms the page in on
+  anything smaller and leaves it zoomed.
 - **Never dim text with opacity.** Dim with colour. Opacity drags text below AA, and axe will catch it.
 - **Tone travels on the title, not a bar down the edge.** A coloured left border is the most
   recognisable tell of generic AI UI. Colour the text that carries the meaning.

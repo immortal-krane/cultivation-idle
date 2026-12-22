@@ -159,7 +159,8 @@ export function planBatch(state: GameState, actionId: string, runs: number, keep
  */
 export function inJobs(actionId: string, qty: number): { actionId: string; qty: number }[] {
   const out: { actionId: string; qty: number }[] = [];
-  for (let left = Math.floor(qty); left > 0; left -= CRAFT_JOB_MAX) out.push({ actionId, qty: Math.min(CRAFT_JOB_MAX, left) });
+  // Far more than any queue holds is refused as too long, without listing it all first.
+  for (let left = Math.min(Math.floor(qty), CRAFT_JOB_MAX * 1000); left > 0; left -= CRAFT_JOB_MAX) out.push({ actionId, qty: Math.min(CRAFT_JOB_MAX, left) });
   return out;
 }
 

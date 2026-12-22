@@ -1,3 +1,4 @@
+import { andList } from '../engine/numText';
 import { TECHNIQUES } from '../data/combat';
 import { FORMATIONS } from '../data/formations';
 import { ITEMS } from '../data/items';
@@ -44,7 +45,7 @@ export function itemStatLines(id: string): string[] {
     if (pill.buff) out.push(`${pill.buff.name} for ${duration(pill.buff.durationSec)}: ${list(pill.buff.modifiers)}`);
     if (pill.lifespan) out.push(`Up to +${pill.lifespan} years of lifespan, less each time`);
     if (pill.rootPurity) out.push(`+${pill.rootPurity} purity to every spirit root`);
-    if (pill.cleanse?.length) out.push(`Cures ${pill.cleanse.map((c) => c.replace(/([A-Z])/g, ' $1').toLowerCase()).join(' and ')}`);
+    if (pill.cleanse?.length) out.push(`Cures ${andList(pill.cleanse.map((c) => c.replace(/([A-Z])/g, ' $1').toLowerCase()))}`);
     if (pill.toxicity) out.push(`${pill.toxicity} toxicity`);
   }
   if (def.food) {

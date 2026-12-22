@@ -8,7 +8,7 @@ import { earnStones, type GameContext, type GameState } from '../state';
 import { addItem } from './inventory';
 import { receiveGift } from './gifts';
 import { earnHallReward } from './sectHall';
-import { amount } from '../numText';
+import { amount, an } from '../numText';
 import { realmForWeek, sectWeekOf } from './weekRealm';
 
 // Rewards that can never go missing (supabase/migrations/019_reward_receipts.sql). The server hands a
@@ -109,7 +109,7 @@ export function payReceipt(ctx: GameContext, r: Receipt, now: number): string | 
       earnHallReward(ctx, stones);
       if (itemId) addItem(s, itemId, 1);
       const foe = r.form ? CALAMITY_BY_ID[r.form].name : 'Heaven’s Calamity';
-      said = `${foe} ${fell ? 'fell' : 'withstood the week'}. Your share: ${amount(stones)} spirit stones${itemId ? ` and a ${ITEMS[itemId].name}` : ''}.`;
+      said = `${foe} ${fell ? 'fell' : 'withstood the week'}. Your share: ${amount(stones)} spirit stones${itemId ? ` and ${an(ITEMS[itemId].name)}` : ''}.`;
       break;
     }
   }

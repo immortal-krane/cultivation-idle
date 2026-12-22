@@ -141,11 +141,52 @@ export function struck(g: GameContext, monsterId: string, foe?: string): (HandBl
   return { ...r, fell };
 }
 
+/** No two foes fall to one hand closer together than this, over any stretch (seconds). */
+const HAND_KILL_SEC = 2;
+/** How far kills by hand may run ahead of that: a pack cut down together (seconds). */
+const HAND_BANK_SEC = 20;
+/** The best a fight by hand can do (bursts, crits, everything landing), against its usual pace. */
+const HAND_BEST = 5;
+
+/** What your strikes and the arts on your belt usually take off this foe a second, by dice of their own. */
+function handDamagePerSec(g: GameContext, m: MonsterDef): number {
+  const s = g.state;
+  const still = { state: { ...s, rng: { seed: 20261222 } }, mods: () => g.mods() } as GameContext;
+  const usual = (blow: () => { amount: number }) => (blow().amount + blow().amount + blow().amount + blow().amount) / 4;
+  let perSec = usual(() => blowAt(still, m, 1)) / Math.max(STRIKE_SEC, playerStats(s, g.mods()).attackIntervalSec);
+  for (let slot = 0; slot < s.player.loadout.length; slot++) {
+    const t = beltArt(s, slot);
+    if (!t?.damageMult) continue;
+    const mult = (t.damageMult + (t.damagePerResource ?? 0) * PATHS.soul.resourceMax) * masteryEffectMult(masteryTier(s, t.id)) * (m.boss && t.bossMult ? t.bossMult : 1);
+    const hit = usual(() => artBlowAt(still, m, mult, t.damageType ?? PATHS[t.path].damageType, t.element ?? null, true, t.nature));
+    perSec += (hit * (t.hits ?? 1)) / Math.max(1, artCooldown(s, t));
+  }
+  return perSec;
+}
+
+/**
+ * Whether a foe can have fallen by hand yet, in a season (security audit, 2026-12-22). The walk says
+ * when a foe falls, and the server cannot see the fight, so a page could claim two thousand kills in
+ * one breath. This asks only that the time a fight like it takes has gone by since the last was paid,
+ * five times faster than your strikes and arts usually manage. Outside a season nobody is racing you, and nothing asks.
+ */
+export function handPace(g: GameContext, m: MonsterDef): boolean {
+  const s = g.state;
+  if (!s.legacy.seasonal) return true;
+  const need = Math.max(HAND_KILL_SEC, m.hp / Math.max(1e-9, handDamagePerSec(g, m) * HAND_BEST)) * 1000;
+  const now = wallClock();
+  const from = Math.max(s.handPaidTo ?? 0, now - Math.max(HAND_BANK_SEC * 1000, need));
+  if (!(from + need <= now)) return false;
+  s.handPaidTo = from + need;
+  return true;
+}
+
 /** A kill: the idle kill's experience and spoils. Returns what it left. */
 export function kill(g: GameContext, monsterId: string): { stones: number; items: { itemId: string; qty: number }[] } | null {
   const s = g.state;
   if (huntBlocker(s, monsterId)) return null;
   const m = MONSTERS[monsterId];
+  if (!handPace(g, m)) return null;
   const stones = s.spiritStones;
   const before = { ...s.bank };
   killExperience(g, m);

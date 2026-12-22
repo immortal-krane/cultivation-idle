@@ -306,9 +306,9 @@ export function RacePanel() {
   }
   return (
     <section className="panel col" style={{ gap: 4 }} aria-label={`${race.name}: what it does now`}>
-      <h3>
+      <h2 className="h3">
         {race.icon} {race.name}
-      </h3>
+      </h2>
       {body}
     </section>
   );

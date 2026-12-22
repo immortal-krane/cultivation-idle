@@ -9,6 +9,7 @@ import { LANDMARKS, SECRETS } from '../../data/explore';
 import { RACES } from '../../data/races';
 import { REACTIONS } from '../../data/moments';
 import { ROUTES } from '../../data/routes';
+import { SEASON_ORDER } from '../../data/time';
 import { DAO_TRIALS } from '../../data/daoTrials';
 import { HEAVENLY_COLLECTION, IMMORTAL_COLLECTION } from '../../data/treasures';
 import { REGION_MAP } from '../../data/map';
@@ -76,6 +77,8 @@ const ACHIEVEMENT_SET_RULES: Record<string, (s: GameState) => SetRule> = {
   atlasOfRoots: () => ({ set: 'named roots', gained: 'found', hold: 'everLives' }),
   // abode.rooms: a room's level is kept while the abode stands; a new life builds again.
   craftsmansEstate: () => ({ set: 'crafting rooms of your abode', gained: 'raised to its top level', hold: 'everLife' }),
+  // The handHarvest_<season> stat (Game.harvest): stats outlive a life.
+  ringOfSeasons: () => ({ set: 'seasons', gained: 'harvested in by hand', hold: 'everLives' }),
   codex250: () => ({ set: 'items in the Codex', gained: 'obtained', hold: 'everLives', note: 'a better grade counts as its base item' }),
 };
 
@@ -96,6 +99,7 @@ const SET_SIZE: Record<string, () => number> = {
   everyShore: () => REGION_MAP.length,
   atlasOfRoots: () => NAMED_ROOTS.length,
   craftsmansEstate: () => 4,
+  ringOfSeasons: () => SEASON_ORDER.length,
 };
 
 /** The set rule of an achievement, or null for one that is not a collection. */

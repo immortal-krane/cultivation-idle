@@ -102,7 +102,8 @@ Is this your map? If something should sit elsewhere, say which number and where.
   at either side; the valley floor behind it raised to one level. The Falls of the Valley Mouth drop
   off it beside the river into their pool; the Willowmere road comes down past them.
 - **The Gate of Wailing** is the Nine Star sect's front gate now, at the head of the Star Stair, its
-  door lit with soul-light.
+  door lit with soul-light. (It was not seen in the game until 2026-12-22: nothing said where its
+  name and emblem hang, so the walk drew the shared gate instead. Fixed, with a test over every land.)
 - **The West and East Star Halls** stand either side of the gate on terraces raised level with it,
   so you see the gate between them all the way up the approach.
 - **The star-watching tower** on the east slope, its lantern room glowing.

@@ -645,6 +645,8 @@ export function contestTown(ctx: GameContext, townId: string, now: number): { wo
   const sect = SECT_BY_ID[townHolder(townId)!];
   if (won) {
     s.clan.towns.push({ id: townId, takenDay: today(s) });
+    // Yours now, so no longer rented: held both ways it paid its tribute twice.
+    s.clan.leases = (s.clan.leases ?? []).filter((l) => l.id !== townId);
     addStat(s, 'townsTaken');
     ctx.log(`🏯 ${town.name} falls to the ${s.clan.name}. The ${sect.name}’s banners come down, and yours go up.`, 'realm');
   } else {

@@ -1,3 +1,4 @@
+import { an } from '../../engine/numText';
 import { chancePct } from '../oddsText';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { GameIcon } from '../art/GameIcon';
@@ -116,7 +117,7 @@ function AttunementSlots() {
   if (slots === 0) {
     return (
       <section className="panel col">
-        <h3>Attunement</h3>
+        <h2 className="h3">Attunement</h2>
         <span className="muted">
           A Foundation Establishment cultivator can hold one treasure. Below that, the qi of a treasure
           would simply burn through you.
@@ -129,7 +130,7 @@ function AttunementSlots() {
   if (subdued.length === 0) {
     return (
       <section className="panel col">
-        <h3>Attunement</h3>
+        <h2 className="h3">Attunement</h2>
         <span className="muted text-sm">
           {slots} {slots === 1 ? 'slot' : 'slots'} at your realm, and nothing subdued to put in them yet. Only an attuned treasure lends its strength.
         </span>
@@ -143,7 +144,7 @@ function AttunementSlots() {
   return (
     <section className="panel col">
       <div className="spread">
-        <h3>Attunement</h3>
+        <h2 className="h3">Attunement</h2>
         <span className="faint text-xs">
           {used} of {slots}
         </span>
@@ -228,7 +229,7 @@ function Vault({ onMessage }: { onMessage: (m: string | null) => void }) {
     return (
       <div className="two-col">
         <section className="panel col">
-          <h3>Nothing yet</h3>
+          <h2 className="h3">Nothing yet</h2>
           <p className="muted">
             Treasures are not bought. They are stumbled into: a vent of earth fire, the heart of a frozen
             lake, the floor of a secret realm nobody has reached. Explore, and one will find you.
@@ -265,13 +266,13 @@ function Vault({ onMessage }: { onMessage: (m: string | null) => void }) {
       <div className="col stack-4">
         {waiting.length > 0 && (
           <>
-            <div className="section-title">Waiting to be subdued</div>
+            <h2 className="section-title">Waiting to be subdued</h2>
             {waiting.map(card)}
           </>
         )}
         {attunedList.length > 0 && (
           <>
-            <div className="section-title">Attuned</div>
+            <h2 className="section-title">Attuned</h2>
             <section className="panel col stack-3">
               {attunedList.map((inst) => (
                 <VaultRow key={inst.uid} inst={inst} card={card(inst)} attuned />
@@ -281,7 +282,7 @@ function Vault({ onMessage }: { onMessage: (m: string | null) => void }) {
         )}
         {/* Find a treasure by what it gives (roadmap stage 40, Haru: "search treasure by stats"). */}
         {attunedList.length + rest.length > 3 && <TreasureFinder list={[...attunedList, ...rest]} attuned={attunedUids} card={card} query={find} onQuery={setFind} />}
-        {!find.stat && !find.text.trim() && rest.length > 0 && <div className="section-title">In the vault</div>}
+        {!find.stat && !find.text.trim() && rest.length > 0 && <h2 className="section-title">In the vault</h2>}
         {!find.stat && !find.text.trim() && groups
           .filter(([, list]) => list.length > 0)
           .map(([name, list]) => (
@@ -300,7 +301,7 @@ function Vault({ onMessage }: { onMessage: (m: string | null) => void }) {
       <div className="col stack-4">
         <AttunementSlots />
         <section className="panel col">
-          <h3>Devouring</h3>
+          <h2 className="h3">Devouring</h2>
           {/* Quieter panels (roadmap stage 34): the rules fold; the count stays in view. */}
           <details>
             <summary className="muted text-sm">How devouring works</summary>
@@ -312,8 +313,8 @@ function Vault({ onMessage }: { onMessage: (m: string | null) => void }) {
           <p className="muted text-sm">
             Food up to {MAX_DEVOUR_RANK_GAP} places below its own rank is worth most; anything further
             beneath is worth only {WEAK_DEVOUR_WORTH}, and an attuned treasure is never food. So every
-            place it climbs, the next place demands better food than the last, and the top{' '}
-            {DEVOUR_ONLY_TOP.mortal} places of the Ranking are reached only by feeding it something you raised yourself.
+            place it climbs, the next place demands better food than the last. From rank {DEVOUR_ONLY_TOP.mortal + 1} up (rank{' '}
+            {DEVOUR_ONLY_TOP.immortal + 1} on the Immortal Ranking) it will not touch weak food at all.
           </p>
           <p className="muted text-sm">
             Each meal also grows its potency, up to a ceiling: {POTENCY_CAP.heaven} on the Heavenly Ranking (what its first place
@@ -414,7 +415,7 @@ function VaultRow({ inst, card, attuned = false }: { inst: TreasureInstance; car
         <span style={{ minWidth: 0 }}>
           {def.icon} {def.name}{' '}
           <span className="faint text-xs">
-            · {def.rank ? `rank ${def.rank}` : 'unranked'} · <span style={{ color: el.color }}>{el.name}</span>
+            · <span className="nowrap">{def.rank ? `rank ${def.rank}` : 'unranked'}</span> · <span style={{ color: el.color }}>{el.name}</span>
           </span>
         </span>
         <span className="row" style={{ flexShrink: 0 }}>
@@ -789,7 +790,7 @@ function Ranking() {
   return (
     <>
       <section className="panel col mb-4" data-focus="treasures:heavenly" aria-labelledby="heavenly-ranking">
-        <h3 id="heavenly-ranking">The Heavenly Treasure Ranking</h3>
+        <h2 className="h3" id="heavenly-ranking">The Heavenly Treasure Ranking</h2>
         <p className="muted">
           Every treasure worth a name holds a number. The first four have never been found, only made, by a
           treasure that ate enough of its rivals to climb there.
@@ -814,7 +815,7 @@ function Ranking() {
         <RankingTable list={RANKED_TREASURES} label="Heavenly Treasure Ranking" held={held} before={before} realm={s.player.realm} devourOnly={DEVOUR_ONLY_TOP.mortal} />
       </section>
       <section className="panel col" data-focus="treasures:immortal" aria-labelledby="immortal-ranking">
-        <h3 id="immortal-ranking">The Immortal Ranking</h3>
+        <h2 className="h3" id="immortal-ranking">The Immortal Ranking</h2>
         <p className="muted">
           Past Spirit Severing the first Ranking runs out, and a second begins. The two stand apart: a treasure on one cannot
           devour a treasure on the other. Its top two are made by devouring, as the first&rsquo;s top four are.
@@ -866,7 +867,7 @@ function Leads() {
   const price = leadPrice(s);
   return (
     <section className="panel col">
-      <h3>Leads</h3>
+      <h2 className="h3">Leads</h2>
       <p className="muted">
         A rumour that a treasure lies somewhere in a region: hunt there to find it.
         <span className="detail-2">
@@ -943,12 +944,12 @@ function Refine({ onMessage }: { onMessage: (m: string | null) => void }) {
   return (
     <div>
       <section className="panel col mb-4">
-        <h3>Refining a Nascent Treasure</h3>
+        <h2 className="h3">Refining a Nascent Treasure</h2>
         <p className="muted detail-2">
           What the world makes over ten thousand years, you are attempting in a furnace. The result is real,
           and it is weaker: roughly half the strength of a middling true treasure, and no place on the
-          Ranking at all. It will serve until fortune finds you, and afterwards it makes excellent food for
-          something that can devour.
+          Ranking at all. It will serve until fortune finds you, and afterwards it feeds a treasure low on the
+          Ranking well, and one near the top hardly at all.
         </p>
       </section>
       <div className="grid">
@@ -1054,7 +1055,7 @@ function TemperButton({ inst, onMessage }: { inst: TreasureInstance; onMessage: 
   const def = treasureDef(inst);
   const next = rankingOf(def).find((t) => t.rank === def.rank - 1);
   if (!blocked && next && temperClimbs(s, inst.uid)) {
-    const element = next.element !== def.element ? `, a ${next.element} treasure in place of ${def.element}` : '';
+    const element = next.element !== def.element ? `, ${an(next.element)} treasure in place of ${def.element}` : '';
     return (
       <ConfirmButton
         className="small"

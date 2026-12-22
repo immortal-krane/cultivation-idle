@@ -35,9 +35,17 @@ const DAY_MS = 86_400_000;
 
 /** The date on the wall as a day number: the same number all day, whatever the time zone. */
 export function localDay(now: number): number {
-  const d = new Date(now);
-  return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY_MS;
+  // Every clock in the world turns its day on a quarter hour, so one quarter holds one day.
+  const quarter = Math.floor(now / QUARTER_MS);
+  if (quarter !== lastDay.quarter) {
+    const d = new Date(now);
+    lastDay = { quarter, day: Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY_MS };
+  }
+  return lastDay.day;
 }
+
+const QUARTER_MS = 15 * 60_000;
+let lastDay = { quarter: NaN, day: 0 };
 
 /** The local midnight that starts a day number. */
 function midnightOf(day: number): number {

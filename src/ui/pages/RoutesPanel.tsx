@@ -54,7 +54,7 @@ export function RoutesPanel() {
   if (!ROUTES.some((d) => roadReady(s, d) || routeFound(s, d.id) || (s.legacy.routes?.clues[d.id]?.step ?? 0) > 0)) return null;
   return (
     <section className="panel col mt-4" aria-labelledby="routes-title">
-      <h3 id="routes-title">Routes</h3>
+      <h2 className="h3" id="routes-title">Routes</h2>
       <span className="muted text-sm">
         One route for each road, found once through three clues and kept for every life. Taken up, it holds its road&rsquo;s next breakthrough until its
         three trials are done or you set it aside. One route a road a life.

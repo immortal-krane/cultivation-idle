@@ -273,8 +273,8 @@ export function toggleJunk(g: GameContext, itemId: string): void {
 export const PEDLAR_SHARE = 0.5;
 
 /** What a pedlar would pay for all your junk. */
-export function pedlarPays(state: GameState): number {
-  return junkForSale(state).reduce((sum, j) => sum + Math.floor(j.paid * PEDLAR_SHARE), 0);
+export function pedlarPays(state: GameState, junk = junkForSale(state)): number {
+  return junk.reduce((sum, j) => sum + Math.floor(j.paid * PEDLAR_SHARE), 0);
 }
 
 export function sellJunkToPedlar(g: GameContext): number {

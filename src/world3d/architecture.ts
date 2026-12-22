@@ -223,7 +223,55 @@ function lantern(out: Out, p: Piece) {
   void p;
 }
 
+/** A number from 0 to 1 that is always the same for the same board of the same walk. */
+function boardLuck(p: Piece, i: number, salt: number): number {
+  const v = Math.sin(p.x * 12.9898 + p.z * 78.233 + i * 37.719 + salt * 4.1414) * 43758.5453;
+  return v - Math.floor(v);
+}
+
+/** What has become of one board of a worn walk. */
+export type Board = 'whole' | 'broken' | 'gone';
+
+/** A worn walk's boards, end to end: about one in six gone and one in nine broken, never two gone together. */
+export function wornBoards(p: Piece): Board[] {
+  const boards: Board[] = [];
+  for (let i = 0; i < Math.max(1, Math.round(p.d / BOARD)); i++) {
+    const luck = boardLuck(p, i, 1);
+    boards.push(luck < 0.2 && boards[i - 1] !== 'gone' ? 'gone' : luck > 0.89 ? 'broken' : 'whole');
+  }
+  return boards;
+}
+
+/** How much of a walk's length each board takes, in metres. */
+const BOARD = 0.46;
+
+/** A plank walk nobody mends: two beams on leaning posts, and across them what is left of its boards. */
+function wornPier(out: Out, p: Piece) {
+  const { body } = out;
+  for (const x of [-0.75, 0.75]) body.box(0.2, 0.22, p.d, '#4a3626', x, 0.26, 0);
+  // A hair higher or lower than the next length, so two that overlap at a turn never flicker.
+  const lift = boardLuck(p, 0, 2) * 0.03;
+  const step = p.d / wornBoards(p).length;
+  wornBoards(p).forEach((board, i) => {
+    if (board === 'gone') return;
+    const z = -p.d / 2 + step * (i + 0.5);
+    const grey = ['#6f6556', '#5f574b', '#7a6e5c'][Math.floor(boardLuck(p, i, 3) * 3)];
+    const turn = (boardLuck(p, i, 4) - 0.5) * 0.09;
+    const side = boardLuck(p, i, 5) < 0.5 ? -1 : 1;
+    const wide = board === 'broken' ? p.w * 0.55 : p.w - boardLuck(p, i, 6) * 0.2;
+    body.box(wide, 0.09, step - 0.05, grey, board === 'broken' ? (side * (p.w - wide)) / 2 : 0, 0.42 + lift, z, turn, 0, board === 'broken' ? side * 0.05 : 0);
+  });
+  // Its posts stand clear of the way, some still tall enough to tie a boat to and some snapped low.
+  for (let z = -p.d / 2 + 1, i = 0; z < p.d / 2; z += 3, i++) {
+    for (const s of [-1, 1]) {
+      const over = boardLuck(p, i, 7 + s) < 0.45 ? 0.15 : 0.7 + boardLuck(p, i, 9 + s) * 0.5;
+      body.cylinder(0.1, 0.14, 3 + over, '#4a3626', s * (p.w / 2 + 0.12), (over - 2.4) / 2, z, 6);
+    }
+  }
+}
+
 function pier(out: Out, p: Piece) {
+  if (p.worn) return wornPier(out, p);
   const { body } = out;
   body.box(p.w, 0.3, p.d, '#7a5a3a', 0, 0.35, 0);
   // Posts from the seabed up to just under the planks.

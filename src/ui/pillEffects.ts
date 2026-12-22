@@ -1,3 +1,4 @@
+import { andList } from '../engine/numText';
 import { ITEMS } from '../data/items';
 import { potency } from '../data/resistance';
 import type { GameContext } from '../engine/state';
@@ -26,6 +27,6 @@ export function pillEffects(g: GameContext, itemId: string): { lines: string[]; 
   }
   if (pill.lifespan) lines.push(`Up to +${Math.round(pill.lifespan * efficacy)} years of lifespan, less each time`);
   if (pill.rootPurity) lines.push(`+${pill.rootPurity} purity to every spirit root`);
-  if (pill.cleanse?.length) lines.push(`Cures ${pill.cleanse.map((id) => id.replace(/([A-Z])/g, ' $1').toLowerCase()).join(' and ')}`);
+  if (pill.cleanse?.length) lines.push(`Cures ${andList(pill.cleanse.map((id) => id.replace(/([A-Z])/g, ' $1').toLowerCase()))}`);
   return { lines, efficacy, toxicity: pill.toxicity };
 }

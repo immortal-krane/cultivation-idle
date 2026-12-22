@@ -55,14 +55,14 @@ export function orderPieces(s: GameState, kind: OrderKind): { itemId: string; qt
 /** Why these pieces cannot be handed in, or null. */
 export function handInBlocker(s: GameState, kind: OrderKind, itemId: string, qty: number): string | null {
   if (!ORDER_BY_KIND[kind].categories.includes(ITEMS[itemId]?.category)) return `This week the hall wants ${ORDER_BY_KIND[kind].name}.`;
-  if (qty < 1) return 'Choose how many.';
+  if (!Number.isInteger(qty) || qty < 1) return 'Choose how many.';
   if (itemCount(s, itemId) < qty) return `You hold only ${itemCount(s, itemId)}.`;
   return partingBlocker(s, itemId, qty);
 }
 
 /** Pieces the server has counted: out of storage. */
 export function handIn(ctx: GameContext, itemId: string, qty: number): void {
-  removeItem(ctx.state, itemId, qty);
+  if (!removeItem(ctx.state, itemId, qty)) return;
   ctx.log(`You hand ${qty} ${ITEMS[itemId]?.name ?? itemId} to your sect hall's order.`, 'info');
   ctx.invalidate();
 }

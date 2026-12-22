@@ -75,7 +75,7 @@ export function LegacyPage() {
       <>
       <div className="grid mb-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))' }}>
         <section className="panel col">
-          <h3>The Wheel</h3>
+          <h2 className="h3">The Wheel</h2>
           {/* Imprints stay at every level: they are the currency this page spends, and a page that
               hides your purse while offering you things to buy is not a simpler page. */}
           <div className="kv">
@@ -155,7 +155,7 @@ export function LegacyPage() {
         </section>
 
         <section className="panel col">
-          <h3>Lifespan</h3>
+          <h2 className="h3">Lifespan</h2>
           {/* The last realm has no end to count toward: its years read as a death date and a pill hint (review, 2026-11-28). */}
           {ageless(s) ? (
             <span className="jade">Ageless. {fmtBar(Math.floor(p.ageYears))} years lived, and no year of them counted against you.</span>
@@ -186,7 +186,7 @@ export function LegacyPage() {
       {tab === 'wheel' && (
       <section className="panel col mb-4">
         <div className="spread wrap">
-          <h3>Reincarnate Now</h3>
+          <h2 className="h3">Reincarnate Now</h2>
           <span className="gold">Would earn {preview} Dao Imprints</span>
         </div>
         <Milestones />
@@ -233,7 +233,7 @@ export function LegacyPage() {
 
       {tab === 'life' && s.legacy.pastLives.length > 0 && (
         <section className="panel col mt-4">
-          <h3>Past Lives</h3>
+          <h2 className="h3">Past Lives</h2>
           {/* Every level of detail: a record of each life is what this list is for (roadmap stage 46). */}
           <div className="kv">
             {[...s.legacy.pastLives].reverse().map((life) => (

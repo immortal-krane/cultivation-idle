@@ -33,7 +33,7 @@ export function HeavensJealousyPanel() {
   return (
     <section className="panel col stack-1" data-focus="heavens-jealousy">
       <div className="spread wrap">
-        <h3>Heaven’s Jealousy</h3>
+        <h2 className="h3">Heaven’s Jealousy</h2>
         <Pips n={n} />
       </div>
       <span className="faint text-sm">

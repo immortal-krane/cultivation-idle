@@ -141,9 +141,9 @@ export function grudgeMult(state: GameState, rivalId: string): number {
 export const CHASE_REALMS_PER_DAY = 0.5;
 
 /** Where a rival stands behind you: their place behind you (rivalLag), or as near it as their chase has come. */
-function chaseFloor(state: GameState, rival: RivalDef): number {
+function chaseFloor(state: GameState, rival: RivalDef, you = playerProgress(state)): number {
   const r = state.rivals[rival.id];
-  const target = playerProgress(state) - rivalLag(rival.talent) - Math.min(0.5, r?.setback ?? 0) * 2;
+  const target = you - rivalLag(rival.talent) - Math.min(0.5, r?.setback ?? 0) * 2;
   if (!r || r.chaseAt < 0) return target;
   return Math.min(target, r.chase + (CHASE_REALMS_PER_DAY * Math.max(0, state.time.worldSec - r.chaseAt)) / YEAR_REAL_SEC);
 }
@@ -152,10 +152,11 @@ function chaseFloor(state: GameState, rival: RivalDef): number {
 export function tickRivalChase(ctx: GameContext): void {
   const s = ctx.state;
   if (!s.created) return;
+  const you = playerProgress(s);
   for (const rival of RIVALS) {
     const r = s.rivals[rival.id];
     if (!r) continue;
-    r.chase = chaseFloor(s, rival);
+    r.chase = chaseFloor(s, rival, you);
     r.chaseAt = s.time.worldSec;
   }
 }

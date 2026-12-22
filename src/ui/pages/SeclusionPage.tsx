@@ -137,7 +137,7 @@ function HeldTerm() {
   const why = resumeBlocker(s, game);
   return (
     <section className="panel col mb-4">
-      <h3>A held term</h3>
+      <h2 className="h3">A held term</h2>
       <p className="muted">
         {held.term.name}, {Math.floor(held.servedDays)} of {held.term.days} days served. It waits where you left it.
       </p>
@@ -171,10 +171,10 @@ function Choose() {
       <HeldTerm />
 
       <section className="panel col mb-4">
-        <h3>What it costs</h3>
+        <h2 className="h3">What it costs</h2>
         <p className="muted">
-          Behind a sealed door you cannot gather, forge, fight, temper or contemplate. Sect missions
-          expire. The auction house opens and closes. Rivals advance. If your sect is raided you will
+          Behind a sealed door you cannot gather, forge, fight, temper or contemplate. A perilous sect
+          mission can run out of time. The auction house opens and closes. Rivals advance. If your sect is raided you will
           read about it afterwards.
           {s.player.realm < AVATAR_REALM
             ? ` A shadow of you can gather outside the door, at ${Math.round(SHADOW_SPEED * 100)}% of your pace, until it opens.`
@@ -188,7 +188,7 @@ function Choose() {
       </section>
 
       <section className="panel col mb-4">
-        <h3>What the term is for</h3>
+        <h2 className="h3">What the term is for</h2>
         <div className="segmented">
           {(Object.keys(FOCUS) as SeclusionFocus[]).filter((id) => id !== 'soul' || soulOpen(s)).map((id) => (
             <button key={id} className={focus === id ? 'active' : ''} aria-pressed={focus === id} onClick={() => setFocus(id)}>
@@ -426,7 +426,7 @@ function Sealed() {
 
       {s.seclusion.missed.length > 0 && (
         <section className="panel col">
-          <h3>What you are missing</h3>
+          <h2 className="h3">What you are missing</h2>
           {s.seclusion.missed.map((m, i) => (
             <span key={`${m}-${i}`} className="muted text-sm">
               {m}
@@ -451,7 +451,7 @@ function Moment() {
   const hint = (c: { id: string; hint: string }) => (c.id === 'follow' && nowhere ? 'No Dao of yours can take insight now' : c.hint);
   return (
     <section className="panel col mb-4" aria-label="A moment behind the door" style={{ borderColor: 'var(--gold)' }}>
-      <h3 className="gold">🕯️ {def.title}</h3>
+      <h2 className="h3 gold">{def.title}</h2>
       <span className="muted">{def.text}</span>
       <div className="row wrap">
         {def.choices.map((c) => (

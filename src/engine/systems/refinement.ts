@@ -34,6 +34,7 @@ export function daoRefineCost(state: GameState, level: number): ReturnType<typeo
 
 export function canRefine(g: GameContext, slot: EquipSlot): { ok: boolean; reason?: string } {
   const s = g.state;
+  if (!Object.hasOwn(s.refinement, slot)) return { ok: false, reason: 'No such slot' };
   const level = s.refinement[slot];
   if (level >= MAX_REFINEMENT) return { ok: false, reason: 'Fully refined' };
   const cost = daoRefineCost(s, level);

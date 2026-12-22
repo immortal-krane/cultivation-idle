@@ -279,11 +279,20 @@ export class SessionController {
     }
     supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'PASSWORD_RECOVERY') {
-        this.set({ status: 'recovery', email: session?.user.email ?? null });
+        // Told to every open tab: one already playing this account goes on, the link's own tab asks.
+        if (this.snap.game && this.user?.id === session?.user.id) return;
+        // The link signs in first, so the account's cultivators are already on their way by now. Left
+        // to arrive, they took the place of the form for the new password (security audit, 2026-12-22).
+        this.flushLocal(false);
+        this.teardown('recovery');
+        this.user = null;
+        this.set({ email: session?.user.email ?? null });
       } else if (event === 'SIGNED_OUT') {
         if (this.snap.status !== 'signedOut') this.teardown('signedOut');
       } else if (session?.user && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
         if (this.user?.id !== session.user.id && this.snap.status !== 'recovery') {
+          // Someone else's sign-in took this browser over (a link can do it): what was being played is kept first.
+          this.flushLocal(false);
           void this.startForUser(session.user);
           if (openedBySignInLink && !this.linkShown) {
             this.linkShown = true;
@@ -704,10 +713,20 @@ export class SessionController {
    */
   private begin(state: GameState, key: string, fromCloud = false, slot: number | null = null): void {
     this.key = key;
-    const game = Game.fromState(state, key, Date.now(), { deferCatchUp: true });
-    const run = state.created ? game.startCatchUp(Date.now()) : null;
+    let game: Game;
+    let run: ReturnType<Game['startCatchUp']>;
+    try {
+      game = Game.fromState(state, key, Date.now(), { deferCatchUp: true });
+      run = state.created ? game.startCatchUp(Date.now()) : null;
+      if (!run) game.settleAfterAway(Date.now());
+    } catch (e) {
+      // A save too broken to open (pasted in, or damaged) used to leave the loading screen up for good.
+      console.error('Opening the cultivator failed', e);
+      this.teardown(this.user ? 'roster' : 'signedOut');
+      this.set({ message: 'This cultivator could not be opened. Nothing was changed. Try an earlier copy in Settings, or tell the developer.' });
+      return;
+    }
     if (!run) {
-      game.settleAfterAway(Date.now());
       this.ready(game, key, fromCloud, slot);
       return;
     }

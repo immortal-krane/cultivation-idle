@@ -357,9 +357,9 @@ function Collection({ lit, onPick, chosen = null }: { lit: Uint8Array; onPick: (
   }, [q, litFilter, kind, region, stage, offering, sort, lit, workedIds, growthKey]);
   return (
     <section className="panel col" style={{ gap: 8 }} aria-labelledby="collection-title">
-      <h3 id="collection-title" style={{ margin: 0 }}>
+      <h2 className="h3" id="collection-title" style={{ margin: 0 }}>
         Every Dao
-      </h3>
+      </h2>
       <NextWorld />
       <div className="row wrap" style={{ gap: 8 }}>
         <label className="row stack-1 text-sm">

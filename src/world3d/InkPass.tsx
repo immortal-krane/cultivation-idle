@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { GLOW_LAYER, NO_INK_LAYER, seenByGlow } from './glow';
 import { walkSkipped } from './skipped';
+import { smoothShader } from './smoothShader';
 
 /**
  * The whole-frame ink pass (docs/SPEC.md (M19), M19.7): brush lines where the land's silhouettes
@@ -129,6 +130,24 @@ function sizeGlow(t: { a: THREE.WebGLRenderTarget; b: THREE.WebGLRenderTarget },
   t.b.setSize(gw, gh);
 }
 
+const canvasSize = new THREE.Vector2();
+
+/** The texture the finished picture is copied into, made anew when the canvas changes size. */
+function pictureOf(gl: THREE.WebGLRenderer, edges: { material: THREE.ShaderMaterial; picture: THREE.FramebufferTexture | null }): THREE.FramebufferTexture {
+  const { x: w, y: h } = gl.getDrawingBufferSize(canvasSize);
+  const had = edges.picture;
+  if (had && had.image.width === w && had.image.height === h) return had;
+  had?.dispose();
+  const picture = new THREE.FramebufferTexture(w, h);
+  // Read between pixels, which is how the smoothing finds its half steps.
+  picture.minFilter = THREE.LinearFilter;
+  picture.magFilter = THREE.LinearFilter;
+  edges.picture = picture;
+  feed(edges.material, 'tDiffuse', picture);
+  (edges.material.uniforms.resolution.value as THREE.Vector2).set(1 / w, 1 / h);
+  return picture;
+}
+
 /** Sets a shader's input, for a pass made once and reused every frame. */
 function feed(material: THREE.ShaderMaterial, name: string, value: unknown): void {
   material.uniforms[name].value = value;
@@ -140,8 +159,12 @@ function feed(material: THREE.ShaderMaterial, name: string, value: unknown): voi
  * blocky pixels wide: the thing that made the walk look low-resolution (the December 2026 audit).
  * A desktop on the fuller drawing gets the full size; phones, the lighter path and a walk that has
  * eased itself keep the half, which costs a quarter as much.
+ *
+ * `smooth`: the stair-steps along roofs, branches and the ink's own lines softened (FXAA), last of all.
+ * It reads the finished picture off the canvas and draws it back, so no colour is worked out twice.
+ * The card's own smoothing (MSAA) cost three times as much here and left the ink's lines as they were.
  */
-export function InkPass({ strength = 1, glow = true, crisp = false }: { strength?: number; glow?: boolean; crisp?: boolean }) {
+export function InkPass({ strength = 1, glow = true, crisp = false, smooth = false }: { strength?: number; glow?: boolean; crisp?: boolean; smooth?: boolean }) {
   const size = useThree((st) => st.size);
   // The canvas's own pixels per point: the depth is sized from the picture drawn, not from the page.
   const dpr = useThree((st) => st.viewport.dpr);
@@ -189,6 +212,21 @@ export function InkPass({ strength = 1, glow = true, crisp = false }: { strength
     return { material, scene: s, camera: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1) };
   }, [target, strength]);
 
+  const edges = useMemo(() => {
+    const material = new THREE.ShaderMaterial({
+      vertexShader,
+      fragmentShader: smoothShader,
+      uniforms: { tDiffuse: { value: null }, resolution: { value: new THREE.Vector2() } },
+      depthTest: false,
+      depthWrite: false,
+    });
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+    quad.frustumCulled = false;
+    const s = new THREE.Scene();
+    s.add(quad);
+    return { material, scene: s, picture: null as THREE.FramebufferTexture | null };
+  }, []);
+
   // Depth at the page's size when crisp, or half the picture's: the half costs a quarter as much.
   // ('half ink' is the performance audit's switch, to measure the two side by side.)
   // Measured against the picture, not the page: on a phone drawing two pixels to the point, half
@@ -216,8 +254,11 @@ export function InkPass({ strength = 1, glow = true, crisp = false }: { strength
       glowTargets.b.dispose();
       glowPasses.blur.dispose();
       glowPasses.add.dispose();
+      edges.material.dispose();
+      edges.picture?.dispose();
+      edges.picture = null;
     },
-    [target, depthOnly, overlay, glowTargets, glowPasses],
+    [target, depthOnly, overlay, glowTargets, glowPasses, edges],
   );
 
   // Priority 1: after everything has moved, this draws the frame itself (the picture, then the ink).
@@ -307,6 +348,10 @@ export function InkPass({ strength = 1, glow = true, crisp = false }: { strength
     if (glowDrawn.current) {
       feed(glowPasses.add, 'tGlow', glowTargets.b.texture);
       gl.render(glowPasses.addScene, overlay.camera);
+    }
+    if (smooth && !walkSkipped('smooth edges')) {
+      gl.copyFramebufferToTexture(pictureOf(gl, edges));
+      gl.render(edges.scene, overlay.camera);
     }
     gl.autoClear = true;
   }, 1);

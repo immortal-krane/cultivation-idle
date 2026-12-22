@@ -3,6 +3,7 @@ import { addSoulForce, advanceFront, atPeak, nurtureBlocker, sitForce } from './
 import { onSeclusionDone } from './namedRoots';
 import { rehearsalServed } from './races';
 import { abilityValue, atUnity, waitSpeed } from './daoAbilities';
+import { coreTierOf } from '../../data/beastCores';
 import { DAY_REAL_SEC, DAYS_PER_YEAR } from '../../data/time';
 import { EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP, MOMENTS, momentsFor, SECLUSION_BY_ID, SECLUSION_REALM_REQ, WALL_TERM, WALL_TERM_ID, wallDays, type MomentKind, type SeclusionFocus, type SeclusionTermDef, heartAfter } from '../../data/seclusion';
 import { addKarma } from './karma';
@@ -50,6 +51,7 @@ export function wallBlocker(state: GameState): string | null {
   if (state.player.karma === 0) return 'Heaven keeps no count against you. There is nothing to face.';
   if (inSeclusion(state)) return 'You are already sealed in.';
   if (isTravelling(state)) return ON_THE_ROAD;
+  if (state.secretRealms.run) return 'You are inside a secret realm. Leave it first.';
   if (state.action && state.action.type !== 'meditate') return 'Finish what you are doing first.';
   return null;
 }
@@ -111,6 +113,7 @@ export function seclusionBlocker(state: GameState, ctx: GameContext, termId: str
   // The road is walked meditating, which the next check lets through: a door was sealed halfway
   // between two towns, while the road refused to be set out on from behind one (WhirlyKing, 2026-11-26).
   if (isTravelling(state)) return ON_THE_ROAD;
+  if (state.secretRealms.run) return 'You are inside a secret realm. Leave it first.';
   if (state.action && state.action.type !== 'meditate') return 'Finish what you are doing first.';
   // Sealed in for the soul only helps a soul that can still be nurtured.
   if (focus === 'soul') {
@@ -207,6 +210,7 @@ export function resumeBlocker(state: GameState, ctx: GameContext): string | null
   if (!held) return 'No term is held.';
   if (inSeclusion(state)) return 'You are already sealed in.';
   if (isTravelling(state)) return ON_THE_ROAD;
+  if (state.secretRealms.run) return 'You are inside a secret realm. Leave it first.';
   if (state.action && state.action.type !== 'meditate') return 'Finish what you are doing first.';
   const years = (held.term.days - held.servedDays) / DAYS_PER_YEAR / waitSpeed(state);
   const remaining = deathAge(state, ctx.mods()) - state.player.ageYears;
@@ -442,8 +446,7 @@ export function answerMoment(ctx: GameContext, choice: string, away = false): vo
       say('You keep breathing until the voice runs out of breath.');
       break;
     case 'open': {
-      const r = s.player.realm;
-      const tier = r <= 1 ? 1 : r <= 3 ? 2 : r <= 5 ? 3 : r <= 8 ? 4 : r <= 11 ? 5 : r <= 13 ? 6 : r <= 15 ? 7 : 8;
+      const tier = coreTierOf(s.player.realm);
       addItem(s, `beast_core_${tier}`, 2);
       say(`Nobody is there when the door opens, only two ${ITEMS[`beast_core_${tier}`].name}s on the step.`, 'success');
       break;

@@ -40,9 +40,9 @@ export function AlmanacPanel() {
                 seasons; the dailies run on yours and reset at your midnight. */}
             <span className="faint text-xs">World time · a day passes every 4 minutes</span>
             <div className="spread">
-              <h3>
+              <h2 className="h3">
                 Year {cal.year}, {cal.monthName}, Day {cal.day}
-              </h3>
+              </h2>
               <span className="gold text-xl" style={{ fontVariantNumeric: 'tabular-nums' }}>
                 {String(cal.hour).padStart(2, '0')}:{String(cal.minute).padStart(2, '0')}
               </span>
@@ -84,7 +84,7 @@ export function AlmanacPanel() {
   const dailies = (
           <section className="panel col">
             <div className="spread">
-              <h3>Daily Cultivation Tasks</h3>
+              <h2 className="h3">Daily Cultivation Tasks</h2>
               <span className="faint text-xs">Real time · {dailyResetText(now)} <RealClock /></span>
             </div>
             <div className="faint text-sm">
@@ -135,7 +135,7 @@ export function AlmanacPanel() {
 
         <div className="col stack-4">
           <section className="panel col" style={{ borderColor: almanac.color }}>
-            <h3 style={{ color: almanac.color }}>Today: {almanac.name}</h3>
+            <h2 className="h3" style={{ color: almanac.color }}>Today: {almanac.name}</h2>
             <div className="muted">{almanac.verdict}</div>
             <div className="kv detail-2">
               <span>Innate fortune</span>

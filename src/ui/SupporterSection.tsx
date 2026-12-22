@@ -59,7 +59,7 @@ export function SupporterSection() {
   const link = userId ? checkoutUrl(userId) : null;
   return (
     <section className="panel col">
-      <h3>Supporter Pack</h3>
+      <h2 className="h3">Supporter Pack</h2>
       <p className="muted text-sm">
         A one-time purchase that keeps the game going. It sells no power: everything that makes you stronger is earned in the game, and
         always will be.

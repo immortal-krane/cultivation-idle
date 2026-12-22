@@ -21,9 +21,9 @@ export function FestivalsPanel() {
     <div className="col" style={{ gap: 14 }}>
       {on ? <FestivalOn t={on} /> : <p className="muted text-sm" style={{ margin: 0 }}>No festival today. The next is below, on the real calendar.</p>}
       <section className="col" style={{ gap: 6 }} aria-label="Festivals to come">
-        <h3 style={{ margin: 0 }}>
+        <h2 className="h3" style={{ margin: 0 }}>
           The year’s festivals <RealClock />
-        </h3>
+        </h2>
         <ul className="col" style={{ gap: 4, margin: 0, padding: 0, listStyle: 'none' }}>
           {coming.map((t) => (
             <li key={t.def.id} className="spread text-sm">
@@ -62,18 +62,18 @@ function FestivalOn({ t }: { t: FestivalTime }) {
   return (
     <section className="panel col" style={{ gap: 10 }} aria-label={def.name}>
       <div className="spread">
-        <h3 style={{ margin: 0 }}>
+        <h2 className="h3" style={{ margin: 0 }}>
           <span className="han gold" aria-hidden="true">
             {def.han}
           </span>{' '}
           {def.name}
-        </h3>
+        </h2>
         <span className="jade text-sm">On until {new Date(t.end - 1).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })}</span>
       </div>
       <span className="text-sm">{def.description}</span>
 
       <div className="col" style={{ gap: 6 }}>
-        <h4 style={{ margin: 0 }}>{def.rite.name}</h4>
+        <h3 className="h4" style={{ margin: 0 }}>{def.rite.name}</h3>
         <span className="muted text-sm">{def.rite.description}</span>
         {def.rite.kind === 'riddles' ? <Riddles /> : def.rite.kind === 'race' ? <BoatRace /> : <OnePress def={def} />}
       </div>

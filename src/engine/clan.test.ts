@@ -227,12 +227,15 @@ describe('towns from the sects', () => {
       const held = SETTLEMENTS.find((t) => townHolder(t.id))!;
       g.state.ownSect.founded = true;
       g.state.ownSect.relations = { [townHolder(held.id)!]: { regard: -100, pact: 'war', giftDay: -1, strikeDay: -1, wins: 0 } };
+      g.state.clan.leases = [{ id: held.id, untilDay: 1e9 }];
       for (let day = 0; day < 10 && !g.state.clan.towns.length; day++) {
         contestTown(g, held.id, NOW);
         expect(contestTown(g, held.id, NOW)).toBeNull();
         live(g, 1);
       }
       if (!g.state.clan.towns.length) continue;
+      // Rented before it was stormed, it is no longer rented: it paid twice.
+      expect(g.state.clan.leases).toEqual([]);
       taken++;
       const kid = g.state.clan.children[0];
       const bare = holdChance(g.state, held.id);

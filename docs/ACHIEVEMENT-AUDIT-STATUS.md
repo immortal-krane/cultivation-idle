@@ -114,14 +114,18 @@ Fourth batch, same day (migration 047, 244 to 247, apply after 046):
 | 15 | Heaven Came Prepared | Live through a storm with wards at their full share, 45% (`wardedStorms`, from now on) | 8 |
 | 49 | Craftsman's Estate | Alchemy Room, Forge, Herb Garden and Puppet Workshop at their top level, this life | 10 |
 
-Every Shore, An Atlas of Roots and Craftsman's Estate also have set rules (systems/setRule.ts).
+Fifth batch, 2026-12-22 (migration 049, 247 to 248, apply after 048):
 
-Not built, and why: 48 (seasons are still hidden), 49 (a set
-rule), 57 to 59 (the story), 63 and 64 (online records the server must confirm).
+| # | Achievement | Rule | Imprints |
+|---:|---|---|---:|
+| 48 | The Ring of Four Seasons | Harvest a field by hand in spring, summer, autumn and winter, over any lives (`handHarvest_<season>`, from now on). A field that harvests itself does not count | 8 |
+
+Every Shore, An Atlas of Roots, Craftsman's Estate and The Ring of Four Seasons also have set rules (systems/setRule.ts).
+
+Not built, and why: 57 to 59 (the story), 63 and 64 (online records the server must confirm).
 
 ## Waiting: needs a new record (a save change)
 
-- 48 The Ring of Four Seasons: waits for seasons to be switched on.
 - 57 The One Who Returned, 58 One Story, Many Lives, 59 The Villages Remember: need the story outcomes named first.
 
 ## Waiting: other work first

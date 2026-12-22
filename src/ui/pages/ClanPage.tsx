@@ -92,7 +92,7 @@ function Family() {
   const today = Math.floor(s.time.worldSec / DAY_REAL_SEC);
   return (
     <>
-      <div className="section-title">Your family</div>
+      <h2 className="section-title">Your family</h2>
       <section className="panel col mb-4" style={{ gap: 10 }}>
         {/* Whose: your own, not the clan's (the Foundations audit, 8 Dec 2026). */}
         {s.clan.children.length > 0 && <HoldingTagLine asset={{ kind: 'child' }} />}
@@ -259,7 +259,7 @@ function Clan() {
     const blocked = foundBlocker(s, town);
     return (
       <>
-        <div className="section-title">Your clan</div>
+        <h2 className="section-title">Your clan</h2>
         <section className="panel col mb-4" style={{ gap: 8 }}>
           <span className="muted text-sm">
             A clan needs a child of your blood and a seat in a town. Its trading house sends caravans from there, and in a war it can take the
@@ -284,7 +284,7 @@ function Clan() {
   const next = CLAN_TIERS.find((t) => t.prestige > clanPrestige(s));
   return (
     <>
-      <div className="section-title">Your clan</div>
+      <h2 className="section-title">Your clan</h2>
       <section className="panel col mb-4" style={{ gap: 8 }}>
         <div className="spread">
           <span>
@@ -419,7 +419,7 @@ function TradingHouse() {
   const today = Math.floor(s.time.worldSec / DAY_REAL_SEC);
   return (
     <>
-      <div className="section-title">The trading house</div>
+      <h2 className="section-title">The trading house</h2>
       <section className="panel col mb-4" style={{ gap: 8 }}>
         <span className="muted text-sm">
           Caravans carry goods from {townOf(s.clan.seat!).name} to another town’s market and come home with the takings: more for a longer road
@@ -507,7 +507,7 @@ function Towns() {
   const sectTowns = SETTLEMENTS.filter((t) => townHolder(t.id));
   return (
     <>
-      <div className="section-title">Towns of the sects</div>
+      <h2 className="section-title">Towns of the sects</h2>
       <section className="panel col mb-4" style={{ gap: 10 }}>
         <span className="muted text-sm">
           {sectTowns.length} towns stand on ground a sect holds. While you are at war with one, through your own sect or your sect’s war of the

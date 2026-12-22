@@ -142,7 +142,7 @@ function GenderPanel() {
   return (
     <section className={`panel col ${p.gender ? '' : 'gender-prompt mb-4'}`}>
       <div className="spread wrap">
-        <h3>{p.gender ? 'Gender' : 'Choose your cultivator’s gender'}</h3>
+        <h2 className="h3">{p.gender ? 'Gender' : 'Choose your cultivator’s gender'}</h2>
         {/* A choice between two, not an action: a toggle pair rather than a gold button (quieter
             panels, roadmap stage 34). */}
         <div className="segmented" role="group" aria-label="Gender">
@@ -172,7 +172,7 @@ function NaturePanel() {
     const blocked = ownNatureBlocker(picked);
     return (
       <section className="panel col">
-        <h3>Your nature</h3>
+        <h2 className="h3">Your nature</h2>
         <span className="muted text-sm detail-2">
           Two traits. A deed true to them steadies your Dao Heart, one against them shakes it, and enough of those wear a trait away into the one your deeds show.
         </span>
@@ -186,7 +186,7 @@ function NaturePanel() {
   const against = s.natures?.against ?? {};
   return (
     <section className="panel col">
-      <h3>Your nature: {own.map((t) => t.name).join(' and ')}</h3>
+      <h2 className="h3">Your nature: {own.map((t) => t.name).join(' and ')}</h2>
       {own.map((t) => (
         <div key={t.id} className="col text-sm" style={{ gap: 2 }}>
           <span>
@@ -250,7 +250,7 @@ function RacesPanel() {
   return (
     <section className="panel col" aria-label="Races">
       <div className="spread wrap">
-        <h3>Races</h3>
+        <h2 className="h3">Races</h2>
         <span className="muted text-sm">
           {open.length} of {RACES.length} open to you
         </span>
@@ -290,7 +290,7 @@ function RootSection() {
   return (
     <>
       <div className="spread">
-        <h3>{ROOT_GRADES[p.root.grade].name}</h3>
+        <h2 className="h3">{ROOT_GRADES[p.root.grade].name}</h2>
         <span>×{rootPaceFor(s).toFixed(2)} cultivation pace</span>
       </div>
       <div className="faint text-xs">
@@ -631,7 +631,7 @@ function TitlePanel() {
   return (
     <section className="panel col">
       <div className="spread wrap">
-        <h3>Title</h3>
+        <h2 className="h3">Title</h2>
         <span className="faint text-sm">
           {titles.length} of {TITLES.length} earned
         </span>
@@ -659,7 +659,8 @@ function TitlePanel() {
               <optgroup key={g.label} label={g.label}>
                 {g.titles.map((t) => (
                   <option key={t.id} value={t.id}>
-                    the {titleName(t.id, p.gender)} ({t.achievement.name})
+                    the {titleName(t.id, p.gender)}
+                    {t.achievement.name.toLowerCase() === titleName(t.id, p.gender).toLowerCase() ? '' : ` (${t.achievement.name})`}
                     {titleBonus(t.id) ? `: ${sayTitle(titleBonus(t.id)!)}` : ''}
                   </option>
                 ))}
@@ -724,10 +725,10 @@ function CombatAttributes() {
   const rawCrit = BASE_CRIT_CHANCE + game.mods().critChancePct;
   return (
     <section className="panel col detail-2">
-      <h3>Combat Attributes</h3>
+      <h2 className="h3">Combat Attributes</h2>
       {/* In three groups, as a fight uses them (review topic 30): what you deal, what you
           turn aside, and what comes back to you. */}
-      <div className="section-title">Offence</div>
+      <h2 className="section-title">Offence</h2>
       <div className="kv">
         <span>Attack</span>
         <span>{fmt(stats.attack)}</span>
@@ -757,7 +758,7 @@ function CombatAttributes() {
         <StatWorking stat="attack" />
         <StatWorking stat="accuracy" />
       </StatSum>
-      <div className="section-title">Defence</div>
+      <h2 className="section-title">Defence</h2>
       <div className="kv">
         <span>Max vitality</span>
         <span>{fmtInt(stats.maxHp)}</span>
@@ -780,7 +781,7 @@ function CombatAttributes() {
         <StatWorking stat="qiDefense" />
         <StatWorking stat="soulDefense" />
       </StatSum>
-      <div className="section-title">Recovery</div>
+      <h2 className="section-title">Recovery</h2>
       <div className="kv">
         <span>Max qi</span>
         <span>{fmtInt(stats.maxQi)}</span>
@@ -812,7 +813,7 @@ function BonusesTab() {
   return (
     <div className="col stack-4">
       <section className="panel col">
-        <h3>All Bonuses</h3>
+        <h2 className="h3">All Bonuses</h2>
         <div className="faint text-xs">Click a bonus to see where it comes from.</div>
         {activeMods.length === 0 && <div className="faint">None yet.</div>}
         {activeMods.map((k) => (
@@ -858,7 +859,7 @@ function RecordsTab() {
       <StoneLedger />
       <section className="panel col">
         <div className="spread wrap">
-          <h3>Records</h3>
+          <h2 className="h3">Records</h2>
           <span className="faint text-xs">Across every life, except where it says this life</span>
         </div>
         <div className="kv">
@@ -901,7 +902,7 @@ function PowerPanel() {
   const p = duelPower(d);
   return (
     <section className="panel col">
-      <h3>Combat Power</h3>
+      <h2 className="h3">Combat Power</h2>
       <div className="spread">
         <strong className="gold text-xl">⚔ {fmt(p.power)}</strong>
         <span className="muted text-sm">the number rivals and beasts are held against</span>
@@ -933,7 +934,7 @@ function ResistancePanel() {
 
   return (
     <section className="panel col">
-      <h3>Pill Resistance</h3>
+      <h2 className="h3">Pill Resistance</h2>
       <span className="muted text-sm">
         A body that has seen the same medicine a hundred times stops answering it. Leave a pill alone
         and the resistance fades on its own.
@@ -956,7 +957,7 @@ function ResistancePanel() {
 
       {message && <span className="muted text-sm">{message}</span>}
 
-      <div className="section-title">Marrow purge</div>
+      <h2 className="section-title">Marrow purge</h2>
       <span className="muted text-sm">
         Drives the residue out and clears every resistance at once. It also strips {PURGE_CULTIVATION_LOSS_PCT}% of
         the qi in your current stage and {PURGE_PURITY_COST} purity, so it is not a chore you do weekly.
@@ -1008,7 +1009,7 @@ function BioPanel() {
       <RenameRow />
       <StatusPicker />
       <label className="col stack-2">
-        <h3>Your story</h3>
+        <h2 className="h3">Your story</h2>
         <span className="faint text-xs">Who your cultivator is, where they came from, what they climb for. Only you write it.</span>
         <textarea
           className="bio"
@@ -1037,7 +1038,7 @@ function CultivatorPanel() {
   const efficacy = pillEfficacy(p.toxicity, mods);
   return (
     <section className="panel col">
-      <h3>Cultivator</h3>
+      <h2 className="h3">Cultivator</h2>
       <div className="kv">
         <span><Term k="daoHeart" /></span>
         <span>{Math.round(p.daoHeart)}</span>
@@ -1233,7 +1234,7 @@ function StatusPicker() {
   const current = game.state.player.profileStatus;
   return (
     <label className="col stack-2">
-      <h3>Your status</h3>
+      <h2 className="h3">Your status</h2>
       <span className="faint text-xs">One line about what you are doing, from a fixed list. It will show on your profile card.</span>
       <select value={current === null ? '' : String(current)} onChange={(e) => game.setProfileStatus(e.target.value === '' ? null : Number(e.target.value))}>
         <option value="">None</option>
@@ -1254,7 +1255,7 @@ function RenameRow() {
   const [name, setName] = useState(current);
   return (
     <div className="col stack-2">
-      <h3>Your name</h3>
+      <h2 className="h3">Your name</h2>
       <div className="row wrap">
         <input aria-label="Your cultivator's name" maxLength={CHARACTER_NAME_MAX} value={name} onChange={(e) => setName(e.target.value)} />
         <button className="small" disabled={!name.trim() || name.trim() === current} onClick={() => game.renameCharacter(name)}>
@@ -1407,7 +1408,7 @@ function StandingAnswers() {
   if (list.length === 0) return null;
   return (
     <section className="panel col stack-1">
-      <h3>Standing answers</h3>
+      <h2 className="h3">Standing answers</h2>
       <span className="faint text-xs">Prompts answered for you when they come again. Undo one and it asks you again.</span>
       {list.map(([key, answer]) => (
         <span key={key} className="spread wrap text-sm">

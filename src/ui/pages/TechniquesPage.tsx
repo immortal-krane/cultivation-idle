@@ -98,7 +98,7 @@ export function TechniquesPage() {
       {tab === 'belt' && (
         <>
       {/* The ordered belt first (the UI review, 2026-12-09): it is what fights for you. The path it draws on follows. */}
-      <div className="section-title">Technique Loadout</div>
+      <h2 className="section-title">Technique Loadout</h2>
       {mismatch && <WeaponWarning mismatch={mismatch} />}
       <LoadoutPanel />
 
@@ -110,7 +110,7 @@ export function TechniquesPage() {
       </div>
       <SecondPathPanel />
 
-      <div className="section-title">What {PATHS[p.activePath].name} Knows</div>
+      <h2 className="section-title">What {PATHS[p.activePath].name} Knows</h2>
       <div className="muted text-sm mb-3 detail-2">
         Everything this path has taught you and your level allows. Belt one to put it in the first empty slot.
       </div>
@@ -152,7 +152,7 @@ export function TechniquesPage() {
         </div>
       </details>
 
-      <div className="section-title">Every Martial Art</div>
+      <h2 className="section-title">Every Martial Art</h2>
       <div className="muted text-sm mb-3 detail-2">
         By realm, for one path or all of them. Pick a role to see a family: each new art in it starts with half the mastery of the best earlier one.
       </div>
@@ -165,7 +165,7 @@ export function TechniquesPage() {
 
       {tab === 'methods' && (
         <>
-      <div className="section-title">Cultivation Manuals</div>
+      <h2 className="section-title">Cultivation Manuals</h2>
       {/* Which scroll does what (the Foundations audit, 8 Dec 2026). */}
       <div className="text-sm">A cultivation manual changes your meditation rate. A martial scroll teaches a combat art for your belt instead.</div>
       <div className="muted text-sm" style={{ marginBottom: 10 }}>
@@ -254,7 +254,7 @@ function PathSummary() {
       <div className="path-summary-head">
         <GameIcon src={pathArt(path.id)} fallback={path.icon} size={40} />
         <div>
-          <h3>{path.name}</h3>
+          <h2 className="h3">{path.name}</h2>
           <span className="muted text-sm">
             Level {lvl} / {cap} · {path.resourceName} · basic attacks deal {path.damageType} damage
           </span>
@@ -772,8 +772,9 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
           Requires {[s.player.realm < (t.realm ?? 0) && realmTitle(t.realm ?? 0), lvl < t.pathLevel && `path level ${t.pathLevel} (yours: ${lvl})`].filter(Boolean).join(' and ')}
         </div>
       )}
+      {/* An art whose words are only its damage says it once, in the lines below. */}
       <div className="muted text-sm">
-        {learned ? t.description : `Not yet comprehended. ${t.innate && !isPathAwakened(s, t.path) ? `${howToAwaken(t.path).replace('Unawakened. ', '')} ` : ''}${howToLearn(t)}`}
+        {learned ? (/^[\d,.]+% damage\.$/.test(t.description) ? '' : t.description) : `Not yet comprehended. ${t.innate && !isPathAwakened(s, t.path) ? `${howToAwaken(t.path).replace('Unawakened. ', '')} ` : ''}${howToLearn(t)}`}
       </div>
       {!learned && <ArtSource t={t} />}
       {!learned && <ArtBeltsNote t={t} />}
@@ -986,7 +987,7 @@ function Inheritances() {
   const held = Object.keys(s.supreme.owned).length;
   return (
     <>
-      <div className="section-title">Inheritances</div>
+      <h2 className="section-title">Inheritances</h2>
       <div className="muted text-sm mb-3">
         Arts that define a whole path, each won through a trial: a guardian, a question and a price.
         <span className="detail-2"> Hold one in the Supreme slot on any path; it begins Fragile and opens stage by stage as you fight with it and your realm rises.</span>

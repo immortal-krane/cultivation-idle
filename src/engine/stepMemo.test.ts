@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ALL_DAO_ORDER } from '../data/daos';
-import { ABILITY_LEVEL } from '../data/daoAbilities';
+import { REGIONS } from '../data/combat';
+import { ABILITY_LEVEL, DAO_ABILITY_BY_DAO } from '../data/daoAbilities';
 import { newSimGame } from './balance/sim';
+import { serialize } from './save';
 import { stepMemoClose, stepMemoForget, stepMemoOpen, stepStamp } from './stepMemo';
 import { enlightenedDao } from './systems/imprintDao';
 import { cultivationRate, cultivationTotal } from './systems/cultivation';
@@ -75,5 +77,40 @@ describe('the cultivation total', () => {
       expect(cultivationTotal(g.state, g.mods())).toBe(cultivationRate(g.state, g.mods()).total);
       g.step(60);
     }
+  });
+});
+
+describe('catching up a long absence', () => {
+  afterEach(() => vi.useRealTimers());
+
+  // What is remembered lasts a whole stretch of catching up (Game.startCatchUp), and is dropped at the
+  // end of each stretch. Cut into slices of a minute it is hardly remembered at all, so the two must agree.
+  it.each(['fighting', 'contemplating'] as const)('comes out the same in one stretch as in many small ones, %s', (work) => {
+    const now = Date.UTC(2026, 11, 22, 12);
+    vi.useFakeTimers({ now, toFake: ['Date'] });
+    const away = (slices: boolean) => {
+      const g = newSimGame(7);
+      g.state.player.realm = 6;
+      g.state.player.hp = 1e9;
+      g.state.daoAuto = 0.2;
+      for (const id of ALL_DAO_ORDER.slice(0, 40)) g.state.daos[id].level = 3 + (g.state.daos[id].level % 2);
+      g.state.daos[first].level = ABILITY_LEVEL;
+      g.state.legacy.daoBuild[DAO_ABILITY_BY_DAO[first]!.slot][0] = first;
+      g.invalidate();
+      if (work === 'fighting') g.startCombat('azureFoothills', REGIONS.find((r) => r.id === 'azureFoothills')!.monsters[0]);
+      else g.state.action = { type: 'contemplate', daoId: second };
+      g.state.lastUpdate = now - 2 * 3600_000;
+      const run = g.startCatchUp(now)!;
+      let turns = 1;
+      while (!run.advance(slices ? 0 : Infinity)) turns++;
+      return { turns, save: serialize(g.state), attempts: g.state.stats.daoAttempts ?? 0, kills: g.state.stats.kills ?? 0 };
+    };
+    const whole = away(false);
+    const cut = away(true);
+    expect(whole.turns).toBe(1);
+    expect(cut.turns).toBeGreaterThan(50);
+    // Something worth remembering wrongly did happen.
+    expect(work === 'fighting' ? whole.kills : whole.attempts).toBeGreaterThan(0);
+    expect(cut.save).toBe(whole.save);
   });
 });

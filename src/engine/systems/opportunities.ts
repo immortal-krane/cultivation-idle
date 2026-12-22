@@ -224,7 +224,7 @@ export function expireOpportunities(g: GameContext, now: number): void {
   const kept = inbox.filter((o) => o.id === KINDNESS_ID || now - o.foundAt < OPPORTUNITY_EXPIRE_MS);
   if (kept.length < inbox.length) {
     g.state.opportunities.inbox = kept;
-    g.log(`${inbox.length - kept.length} opportunity(s) slipped away while you hesitated.`, 'warning');
+    g.log(`${inbox.length - kept.length === 1 ? 'An opportunity' : `${inbox.length - kept.length} opportunities`} slipped away while you hesitated.`, 'warning');
   }
 }
 

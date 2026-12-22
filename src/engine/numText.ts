@@ -14,6 +14,24 @@ export function theName(name: string): string {
   return /^the /i.test(name) ? name : `the ${name}`;
 }
 
+/** "a Mist Hare", "an Azure Drake", "an 8% chance": a or an by how the name or number is said. A name with its own article keeps it. */
+export function an(what: string): string {
+  if (/^(the|an?) /i.test(what)) return what;
+  // 8, 11, 18 and the eighties begin with a vowel sound; "universe", "unique" and "one" do not.
+  const vowel = /^(8|1[18](?!\d))/.test(what) || (/^[aeiou]/i.test(what) && !/^(uni[^nm]|eu|one\b|us[ei])/i.test(what));
+  return `${vowel ? 'an' : 'a'} ${what}`;
+}
+
+/** The same words at the start of a sentence. */
+export function sentence(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** "poison", "poison and fear", "poison, fear and burns". */
+export function andList(words: string[]): string {
+  return words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
+}
+
 /** A short form from a thousand up: 270.0B. */
 export function shortNumber(n: number, digits = 1): string {
   if (!Number.isFinite(n)) return '∞';

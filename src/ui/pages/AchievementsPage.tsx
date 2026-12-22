@@ -73,7 +73,7 @@ export function AchievementsPage() {
 
       {closest.length > 0 && (
         <section className="panel col mb-4" aria-labelledby="ach-closest">
-          <h3 id="ach-closest">Closest to completion</h3>
+          <h2 className="h3" id="ach-closest">Closest to completion</h2>
           {closest.map(({ a, prog }) => (
             <div key={a.id} className="col" style={{ gap: 2 }}>
               <div className="spread">

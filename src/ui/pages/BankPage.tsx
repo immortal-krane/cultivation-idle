@@ -201,7 +201,7 @@ function NatalControl({ itemId }: { itemId: string }) {
       ) : (
         <>
           <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.temperNatal(bond)}>
-            Temper to {realmTitle(cost.realm)} (💠 {fmt(cost.stones)}, {cost.refiningStones} Refining Stones)
+            Temper to {realmTitle(cost.realm)} (💠 {fmt(cost.stones)}, {cost.refiningStones} {cost.refiningStones === 1 ? 'Refining Stone' : 'Refining Stones'})
           </button>
           {blocked && <span className="faint text-xs">{blocked}</span>}
         </>
@@ -251,7 +251,7 @@ function RefineControl({ slot }: { slot: EquipSlot }) {
   return (
     <div className="col" style={{ gap: 4, borderTop: '1px solid var(--border)', paddingTop: 6 }}>
       <span className="faint text-xs">
-        Runes +{level} → +{level + 1}: {pct(refineChance(game, slot))} · {fmt(cost.refiningStones)} Refining Stones · 💠 <Num n={cost.stones} />
+        Runes +{level} → +{level + 1}: {pct(refineChance(game, slot))} · {fmt(cost.refiningStones)} {cost.refiningStones === 1 ? 'Refining Stone' : 'Refining Stones'} · 💠 <Num n={cost.stones} />
         {level >= REFINE_DROP_FROM && <span className="danger-text"> · failure drops a level</span>}
       </span>
       <button className="small" disabled={!check.ok} onClick={() => game.refine(slot)} title={check.reason}>
@@ -827,9 +827,9 @@ function BetterGear() {
   if (list.length === 0) return null;
   return (
     <div className="ring-better" role="group" aria-labelledby="ring-better-h">
-      <h3 id="ring-better-h" className="ring-better-h">
+      <h2 id="ring-better-h" className="h3 ring-better-h">
         Better than what you wear
-      </h3>
+      </h2>
       <ul className="overview-list">
         {list.map(({ id, gain }) => (
           <li key={id} className="ring-better-row">
@@ -1177,7 +1177,7 @@ function JunkPedlar() {
   const s = useGame().state;
   const junk = junkForSale(s);
   if (junk.length === 0) return null;
-  const pays = pedlarPays(s);
+  const pays = pedlarPays(s, junk);
   const market = junk.reduce((sum, j) => sum + j.paid, 0);
   const kinds = `${junk.length} ${junk.length === 1 ? 'kind' : 'kinds'}`;
   return (

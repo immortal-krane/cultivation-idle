@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { dueFrame, onBeat } from '../svgPace';
 
 type Field = {
   road: 'qi' | 'body' | 'soul';
@@ -108,7 +109,9 @@ export function CultivationField({ children, enabled, ...field }: Field & { chil
     let visible = true;
     const draw = (now: number) => {
       const state = latest.current;
-      if (now - last >= 1000 / (state.active ? state.light ? 20 : 30 : 12) - 1) {
+      // Qi's light keeps time with the figure it is drawn on, which redraws the same picture (svgPace.ts).
+      const due = state.active && (state.road === 'qi' || !state.light) ? onBeat(now) : dueFrame(now, last, state.active ? 20 : 12);
+      if (due) {
         const dt = Math.min(0.1, (now - last) / 1000);
         time += dt;
         orbit += dt * (state.active ? state.deep ? 1.55 : 1 : 0.22);

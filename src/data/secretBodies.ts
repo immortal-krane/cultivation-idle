@@ -42,7 +42,7 @@ export const SECRET_BODIES: SecretBodyDef[] = [
   },
   {
     id: 'thunderTemperedBody',
-    name: 'Thunder-Tempered Body',
+    name: 'Thunder-Born Body',
     icon: '🌩️',
     description: 'Struck so many times the lightning feels like an old friend. A quarter of tribulation lightning turned aside.',
     deed: 'Stand through 300 bolts of tribulation lightning, across all your lives.',

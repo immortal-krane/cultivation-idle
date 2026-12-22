@@ -214,13 +214,23 @@ export function unseenTides(state: GameState): Tide[] {
 
 const KEEP_KEYS = 8;
 
+/** The tides last found right for a day (tickHeaven): asked again on every step of it. */
+let checked: { day: number; tides: Tide[] | null; count: number } = { day: NaN, tides: null, count: 0 };
+
 /** Keep the tides in force up to date with the calendar, and say when one begins or passes. */
 export function tickHeaven(g: GameContext, now: number): void {
   const s = g.state;
+  // The tides turn with the day: the ones in force were checked against this day already.
+  const day = localDay(now);
+  const held = s.heaven?.tides;
+  if (held && held === checked.tides && held.length === checked.count && day === checked.day) return;
   s.heaven ??= { tides: [], seen: [], read: [], overcome: [], jealousy: 0, quietSec: 0, huntDueSec: -1, hunt: null, fetters: {} };
   const fresh = tidesAt(now);
   const old = s.heaven.tides;
-  if (fresh.length === old.length && fresh.every((t, i) => t.key === old[i].key)) return;
+  if (fresh.length === old.length && fresh.every((t, i) => t.key === old[i].key)) {
+    checked = { day, tides: old, count: old.length };
+    return;
+  }
   for (const t of old) if (!fresh.some((f) => f.key === t.key)) g.log(`☯ The tide passes: heaven no longer ${t.favour ? 'favours' : 'turns against'} ${tideSubject(t.target)}.`, 'info');
   for (const t of fresh) if (!old.some((o) => o.key === t.key)) g.log(`☯ ${TIDE_TURN_LINE}. ${describeTide(t)}`, t.favour ? 'success' : 'warning');
   s.heaven.tides = fresh;

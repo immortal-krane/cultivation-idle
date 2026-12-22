@@ -94,7 +94,10 @@ export function longevityPillYears(state: GameState): number {
   const more = longevityScale(state.player.realm) - 1;
   if (more <= 0) return 0;
   let years = 0;
-  for (const [id, used] of Object.entries(state.player.longevityPills ?? {})) {
+  // Read in place: every step's cultivation asks how old you may grow.
+  const taken = state.player.longevityPills ?? {};
+  for (const id in taken) {
+    const used = taken[id];
     const first = ITEMS[id]?.pill?.lifespan ?? 0;
     // Each further pill of a kind works LONGEVITY_DIMINISH as well: the sum of what `used` of them gave.
     years += (first * (1 - Math.pow(LONGEVITY_DIMINISH, used))) / (1 - LONGEVITY_DIMINISH);
@@ -326,7 +329,7 @@ export function rebirthLedger(state: GameState): RebirthLedger {
   const mansions = Object.values(state.divination.mansions).filter((n) => n > 0).length;
   if (mansions) keep.push(`${plural(mansions, 'star mansion')} and their ranks`);
   keep.push(`Today's fortune and daily tasks (${state.daily.streak}-day streak), as they stand`);
-  if (state.gu.held.length) lose.push(`${plural(state.gu.held.length, 'Gu')} you raise`);
+  if (state.gu.held.length) lose.push(`${state.gu.held.length} Gu you raise`);
   (has('rememberedManuals') ? keep : lose).push(plural(p.learnedManuals.length, 'cultivation manual'));
   (has('rememberedTechniques') ? keep : lose).push(plural(p.learnedTechniques.length, 'combat technique'));
   if (state.physique.learned.length) (has('rememberedTechniques') ? keep : lose).push(plural(state.physique.learned.length, 'forging method') + ' for forged bodies');
@@ -495,7 +498,8 @@ export function rebirthState(old: GameState): GameState | null {
     // Your place in a hall of other players belongs to the account, not to this life.
     hallLevel: old.hallLevel,
     // So is what the server has already paid this cultivator: a reward handed back after rebirth is not paid twice.
-    online: { ...fresh.online, receipts: old.online.receipts, ...(old.online.weekRealm ? { weekRealm: { ...old.online.weekRealm } } : {}) },
+    // Your place on the Heavenly Ranking stays yours too, until you leave it.
+    online: { ...fresh.online, ranked: old.online.ranked, receipts: old.online.receipts, ...(old.online.weekRealm ? { weekRealm: { ...old.online.weekRealm } } : {}) },
     log: old.log,
     divination: old.divination,
     worldBoss: old.worldBoss,
@@ -545,6 +549,9 @@ export function rebirthState(old: GameState): GameState | null {
 
   // A title is earned by an achievement, and achievements outlive a life: so does the title worn.
   next.player.title = old.player.title;
+  // What you wrote about yourself and the line on your profile are yours to change, not the wheel's.
+  next.player.bio = old.player.bio;
+  next.player.profileStatus = old.player.profileStatus;
   // Favourite items, recipes and Daos are kept (Legion, 2026-11-29: starring the town's materials again
   // every life); a favourite beast, companion or the like belonged to the life that ended.
   next.favourites = (old.favourites ?? []).filter((k) => /^(item|recipe|dao):/.test(k));
@@ -660,7 +667,7 @@ export function visibleTree(state: GameState): TreeNode[] {
 }
 
 export function perkBuyCheck(state: GameState, id: string): { ok: boolean; reason?: string; cost: number | null } {
-  const perk = PERK_BY_ID[id];
+  const perk = Object.hasOwn(PERK_BY_ID, id) ? PERK_BY_ID[id] : undefined;
   if (!perk) return { ok: false, reason: 'Unknown perk', cost: null };
   const rank = perkRank(state, id);
   if (rank >= perk.maxRank) return { ok: false, reason: 'Mastered', cost: null };

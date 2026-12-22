@@ -1,3 +1,4 @@
+import { an } from '../../engine/numText';
 import { chancePct } from '../oddsText';
 import { usableSources } from '../../engine/systems/codex';
 import { SoulTrialStakesNote } from '../FoundationsBodySoulBeast'; // the Foundations audit, 8 Dec 2026
@@ -103,7 +104,7 @@ export function SoulPage() {
       />      <RoadLine outlook={soulOutlook(game)} />
       {!soulOpen(s) ? (
         <section className="panel col">
-          <h3>Not yet</h3>
+          <h2 className="h3">Not yet</h2>
           <span className="muted">{soulSealedByBody(s) ? soulClosedReason(s) : `The soul is yours to sit with from ${realmTitle(SOUL_REALM)}.`}</span>
         </section>
       ) : (
@@ -148,7 +149,7 @@ function SoulPanel() {
   return (
     <section className="panel col" style={{ gap: 8 }}>
       <div className="spread wrap">
-        <h3>{soulStageName(s)}</h3>
+        <h2 className="h3">{soulStageName(s)}</h2>
         <span className="faint text-sm">{strength}</span>
       </div>
       {soul.rank > 0 && <span className="muted text-sm">{SOUL_RANK_BY[soul.rank].trait}</span>}
@@ -357,12 +358,12 @@ function SeaPanel() {
       <img src={art} alt="" aria-hidden="true" width={1536} height={1024} decoding="async" />
       <div className="soul-sea-words col stack-2">
         <span className="text-xs gold">The Sea of Consciousness</span>
-        <h3 id="soul-sea">
+        <h2 className="h3" id="soul-sea">
           {shown.name}{' '}
           <span className="han" aria-hidden="true">
             {shown.han}
           </span>
-        </h3>
+        </h2>
         <p className="muted">{shown.trait}</p>
       </div>
     </section>
@@ -374,7 +375,7 @@ function AnchorPanel() {
   if (!needsAnchor(game.state)) return null;
   return (
     <section className="panel col" style={{ gap: 8 }}>
-      <h3>The Sea of Consciousness</h3>
+      <h2 className="h3">The Sea of Consciousness</h2>
       <p className="muted">Behind your eyes, a sea, dark and very still. Place one memory in it, to stand on. The trials ahead will answer from it.</p>
       <div className="col stack-2">
         {SOUL_ANCHORS.map((a) => (
@@ -401,9 +402,9 @@ function TrialPanel() {
   if (!trial || (!full && !shown)) return null;
   return (
     <section className="panel col" style={{ gap: 8 }}>
-      <h3>
+      <h2 className="h3">
         The trial of {soulRankName(trial.toRank)}: {trial.title}
-      </h3>
+      </h2>
       <p className="muted">{trial.text}</p>
       {shown && <span className={shown.ok ? 'jade' : 'warning-text'}>{shown.text}</span>}
       {full && !shown?.ok && <TrialAnswers toRank={trial.toRank} onAnswer={(r) => setResult({ ...r, toRank: trial.toRank })} />}
@@ -472,7 +473,7 @@ function TrialAnswer({
   const s = game.state;
   const chance = trialChance(game, toRank, index);
   const remembered = s.legacy.soulMemory?.toRank === toRank && s.legacy.soulMemory?.choice === index;
-  const said = remembered ? 'Remembered from another life: it passes' : `${line.text}${line.met === false ? ', not met' : line.met ? ', met' : `: a ${chancePct(chance)} chance`}`;
+  const said = remembered ? 'Remembered from another life: it passes' : `${line.text}${line.met === false ? ', not met' : line.met ? ', met' : `: ${an(chancePct(chance))} chance`}`;
   return (
     <div className="spread wrap">
       <button className="small" disabled={blocked || chance <= 0} onClick={() => onAnswer(game.attemptSoulTrial(index))}>
@@ -498,7 +499,7 @@ function PowersPanel() {
   const world = worldBlocker(s);
   return (
     <section className="panel col" style={{ gap: 8 }}>
-      <h3>What your soul can do</h3>
+      <h2 className="h3">What your soul can do</h2>
       {reached.map((r) => (
         <span key={r.rank} className="text-sm">
           <span className="violet">{r.name}:</span> <span className="muted">{r.gives}</span>
@@ -573,7 +574,7 @@ function MemoryPanel() {
   const chosen = m.toRank != null ? SOUL_TRIAL_TO[m.toRank] : null;
   return (
     <section className="panel col" style={{ gap: 8 }}>
-      <h3>Eternal Memory</h3>
+      <h2 className="h3">Eternal Memory</h2>
       <span className="muted text-sm">
         {chosen && m.choice != null
           ? `You carry “${chosen.choices[m.choice].label}” from ${chosen.title} into every life: that trial passes on that answer.`
@@ -608,7 +609,7 @@ function MethodPanel() {
   const method = s.soul.method ? SOUL_METHOD_BY[s.soul.method] : null;
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3>Soul Manual</h3>
+      <h2 className="h3">Soul Manual</h2>
       {known.length === 0 ? (
         <span className="muted text-sm">None yet. Everyone is given Still Pond Meditation at Spirit Gathering; the other Soul Arts are found as scrolls on the bosses of their realm, each teaching an art and the manual to hold.</span>
       ) : (
@@ -684,7 +685,7 @@ function MendPanel() {
   const talent = soulTalent(s);
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3>Mending the soul</h3>
+      <h2 className="h3">Mending the soul</h2>
       {!cost ? (
         <span className="muted text-sm">A Divine Nascent Soul has nothing to mend. It can reach the Eternal Soul.</span>
       ) : (
@@ -752,7 +753,7 @@ function SensePanel() {
   const nextTier = SENSE_TIERS.find((t) => t.min > sense);
   return (
     <section className="panel col">
-      <h3>Spiritual Sense</h3>
+      <h2 className="h3">Spiritual Sense</h2>
       <div className="spread">
         <strong className="violet">{fmtInt(sense)}</strong>
         <span className="muted">{senseTier(sense).name}</span>
@@ -780,7 +781,7 @@ function SensePanel() {
         ))}
       </div>
 
-      <div className="section-title">What it buys</div>
+      <h2 className="section-title">What it buys</h2>
       <div className="kv detail-2">
         <span>Extra treasure slots</span>
         <span>{senseTreasureSlots(s)}</span>

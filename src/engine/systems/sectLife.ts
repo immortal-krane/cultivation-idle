@@ -41,7 +41,7 @@ import { regionName } from './place';
 import { envoyReceived, relationOf } from './diplomacy';
 import { REGION_MAP_BY_ID } from '../../data/map';
 import { sectLog } from './sectChronicle';
-import { amount } from '../numText';
+import { amount, an } from '../numText';
 
 export { sectLog };
 
@@ -328,7 +328,7 @@ export function requestView(state: GameState): RequestView | null {
       return {
         asker,
         daysLeft,
-        text: f(`{name} has stalled at the edge of ${next}, and asks, not easily, for ${r.qty > 1 ? `{qty} ${item}s` : `a ${item}`} to break through.`),
+        text: f(`{name} has stalled at the edge of ${next}, and asks, not easily, for ${r.qty > 1 ? `{qty} ${item}s` : an(item)} to break through.`),
         choices: [
           { label: f(`Give ${r.qty > 1 ? `{qty} ${item}s` : `the ${item}`}`), blocker: lacking },
           { label: f('Tell {d:them} to find the way through alone'), blocker: null },

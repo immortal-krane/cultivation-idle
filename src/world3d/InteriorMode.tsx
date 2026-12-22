@@ -80,7 +80,7 @@ export default function InteriorMode({ venue, title, town, keeper, folk, colours
   useEffect(() => stage.current?.focus(), []);
 
   return createPortal(
-    <div className="walk-mode room-mode" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+    <div className={`walk-mode room-mode ${touch ? 'room-fingers' : ''}`} role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <div ref={stage} className="walk-stage" tabIndex={0} role="application" aria-label={`${title}. Walk with W A S D or the arrows.`}>
         <WebglGuard fallback={<NoWebgl />}>
         <Canvas camera={{ fov: 40, near: 0.1, far: 200 }} dpr={[1, 1.5]}>

@@ -2236,7 +2236,8 @@ level, and at 100 you need a breakthrough — combat, an opportunity, or a catal
   a Dao sitting on half its old bar arrives sitting at 50%. Nobody loses ground.
 - `gainInsight()` still takes absolute insight and converts internally, so every caller was
   unchanged. Seclusion and master's guidance route through it, and teaching a disciple spends
-  `TEACH_PERCENT_COST` comprehension and repays `TEACH_PERCENT_RETURN`.
+  `TEACH_PERCENT_COST` comprehension; when a lesson brings the disciple through, it repays all the lessons
+  spent plus `TEACH_PERCENT_GAIN`, never less than `TEACH_PERCENT_RETURN` (2026-12-21).
 
 `src/data/daos.ts` · `src/engine/systems/dao.ts`
 
@@ -4388,8 +4389,9 @@ herders bring it in beside the cores (`herding x (0.3 + 0.1 a level)` a day).
   marked the attuned copy and moved the eater into its slot; it was still one tap from the wrong one.)
 - **Weak treasures feed a little** (XjoeCZ: low-ranked treasures had no use; the owner agreed). Food
   further beneath than `MAX_DEVOUR_RANK_GAP` is worth `WEAK_DEVOUR_WORTH` (0.1, any element) instead
-  of being refused, up to the edge of the devour-only places (`DEVOUR_ONLY_TOP`: the Heavenly
-  Ranking's top four, the Immortal's top two), which are still reached only on food you raised.
+  of being refused, up to the place just below the devour-only ones (`DEVOUR_ONLY_TOP`: the Heavenly
+  Ranking's top four, the Immortal's top two). From rank 5 (Immortal rank 3) up, weak food is worth
+  nothing (2026-12-21: rank 4 could be entered on scraps).
 - **A master for every realm** (Max4 left his and found nobody would take him; nobody taught past
   Golden Immortal): the Sovereign of Cloud Crane Peak (Golden Immortal to Immortal King; a certain
   breakthrough, as the Mistress's) and the Ancestor Who Kept No Name (Immortal Emperor to Dao

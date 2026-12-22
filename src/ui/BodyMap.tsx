@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useReducer, useRef } from 'react';
 import { ACUPOINTS, MAJOR_ACUPOINTS, RESONANCE_WINDOW } from '../data/cycles';
 import { acupointCost, firstBlockedIndex, lapSeconds, routeDef } from '../engine/systems/circulation';
 import { useSettings } from '../platform/settings';
@@ -12,25 +12,21 @@ import { dantianLook } from '../data/dantian';
 import { DantianAura, DantianCore, QiMotes, RisingHalo } from './art/Dantian';
 import { currentRank } from '../engine/systems/ascent';
 import { ELEMENT_INFO } from '../data/roots';
+import { onBeat, stepAnimations } from './svgPace';
 
-/** Smoothly extrapolates the engine's lap progress between 100 ms engine updates. */
-function useDisplayProgress(progress: number, lapSec: number, running: boolean): number {
-  const sync = useRef({ progress, time: performance.now() });
-  const [, setFrame] = useState(0);
-  if (sync.current.progress !== progress) sync.current = { progress, time: performance.now() };
+/** How far behind the pulse each mote of its trail runs, as a share of a lap. */
+const TRAIL = [0.01, 0.02, 0.032, 0.046, 0.062];
 
-  useEffect(() => {
-    if (!running) return;
-    let id = requestAnimationFrame(function loop() {
-      setFrame((n) => (n + 1) % 1_000_000);
-      id = requestAnimationFrame(loop);
-    });
-    return () => cancelAnimationFrame(id);
-  }, [running]);
+/** The engine's lap progress, carried on between its 100 ms updates. */
+type Sync = { progress: number; time: number };
+const displayProgress = (sync: Sync, lapSec: number, running: boolean) =>
+  running ? (sync.progress + Math.min((performance.now() - sync.time) / 1000, 0.25) / lapSec) % 1 : sync.progress;
 
-  if (!running) return progress;
-  const elapsed = (performance.now() - sync.current.time) / 1000;
-  return (progress + Math.min(elapsed, 0.25) / lapSec) % 1;
+/** The acupoint the pulse is passing, where a press would resonate; -1 between points. */
+function pointInWindow(progress: number, n: number, guided: readonly number[]): number {
+  const seg = progress * n;
+  const nearest = Math.round(seg);
+  return nearest > 0 && Math.abs(seg - nearest) <= RESONANCE_WINDOW && !guided.includes(nearest) ? nearest % n : -1;
 }
 
 /** The figure's shapes, drawn twice by BodyMap: once blurred as an aura, once as the body. */
@@ -60,7 +56,10 @@ export function BodyMap({ seated: wantSeated = false }: { seated?: boolean } = {
   // The acupoint a resonant press just landed on, for a moment: a gold ring opens out from it, so the
   // timing feels caught where the eye was rather than only named in words under the figure.
   const struck = game.lastGuide?.point && settings.visualEffects && Date.now() - game.lastGuide.at < 400 ? game.lastGuide : null;
-  const display = useDisplayProgress(c.lapProgress, lapSeconds(s), meditating);
+  const lapSec = lapSeconds(s);
+  const sync = useRef<Sync>({ progress: c.lapProgress, time: performance.now() });
+  if (sync.current.progress !== c.lapProgress) sync.current = { progress: c.lapProgress, time: performance.now() };
+  const display = displayProgress(sync.current, lapSec, meditating);
   // The seated qi painting (art/cultivators/qi.png) where it is asked for and there; else the standing chart.
   const qiArt = wantSeated ? cultivatorArt('qi') : undefined;
   const seated = !!qiArt;
@@ -73,19 +72,65 @@ export function BodyMap({ seated: wantSeated = false }: { seated?: boolean } = {
   // an interpolated data point would make qi wander off the straight segment it is following.
   const pulseAt = (progress: number) => pointOnRoute(coords, progress, blocked);
   const pulse = pulseAt(display);
-  let nearIndex = -1;
-  if (blocked < 0) {
-    const seg = display * n;
-    const nearest = Math.round(seg);
-    if (nearest > 0 && Math.abs(seg - nearest) <= RESONANCE_WINDOW && !c.guided.includes(nearest)) nearIndex = nearest % n;
-  }
+  const nearIndex = blocked < 0 ? pointInWindow(display, n, c.guided) : -1;
   // Dual cultivation: your partner's qi circles the same route in the opposite direction.
   const dual = isDualCultivating(s);
   const partnerPulse = dual ? pulseAt((1 - display) % 1) : null;
   // A fading trail of qi motes behind the pulse.
   const trail = meditating && settings.visualEffects && !settings.reducedMotion
-    ? [0.01, 0.02, 0.032, 0.046, 0.062].map((lag) => pulseAt((display - lag + 1) % 1))
+    ? TRAIL.map((lag) => pulseAt((display - lag + 1) % 1))
     : [];
+
+  // Between the game's own updates the qi is moved straight on the drawing: redrawing the whole figure
+  // through React for each step of it was most of what an open page cost (svgPace.ts). React draws it
+  // again only when the pulse comes into an acupoint's window or leaves it, so the ring is on time.
+  const svg = useRef<SVGSVGElement>(null);
+  const [, redraw] = useReducer((x: number) => x + 1, 0);
+  const held = useRef(new WeakSet<Animation>());
+  const live = useRef({ lapSec, pulseAt, near: -1, guided: c.guided, blocked, n });
+  useEffect(() => { live.current = { lapSec, pulseAt, near: nearIndex, guided: c.guided, blocked, n }; });
+  useEffect(() => {
+    const root = svg.current;
+    if (!meditating || !root) return;
+    let frame = 0;
+    let last = performance.now();
+    let seen = true;
+    const put = (el: Element | null, p: Pt) => {
+      el?.setAttribute('cx', String(p.x));
+      el?.setAttribute('cy', String(p.y));
+    };
+    const step = (now: number) => {
+      frame = requestAnimationFrame(step);
+      if (!onBeat(now)) return;
+      const dt = Math.min(100, now - last);
+      last = now;
+      const v = live.current;
+      const at = displayProgress(sync.current, v.lapSec, true);
+      put(root.querySelector(':scope > .qi-pulse:not(.partner)'), v.pulseAt(at));
+      put(root.querySelector(':scope > .qi-pulse.partner'), v.pulseAt((1 - at) % 1));
+      root.querySelectorAll(':scope > .qi-trail').forEach((el, i) => put(el, v.pulseAt((at - TRAIL[i] + 1) % 1)));
+      stepAnimations(root, dt, held.current);
+      const near = v.blocked < 0 ? pointInWindow(at, v.n, v.guided) : -1;
+      if (near !== v.near) {
+        v.near = near;
+        redraw();
+      }
+    };
+    // Nothing moves on a figure scrolled out of sight.
+    const eye = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting === seen) return;
+      seen = entry.isIntersecting;
+      cancelAnimationFrame(frame);
+      last = performance.now();
+      if (seen) frame = requestAnimationFrame(step);
+    });
+    eye.observe(root);
+    frame = requestAnimationFrame(step);
+    return () => {
+      eye.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [meditating]);
 
   const opened = new Set(c.opened);
   const uid = useId().replace(/:/g, '');
@@ -120,6 +165,7 @@ export function BodyMap({ seated: wantSeated = false }: { seated?: boolean } = {
   return (
     <figure className="bodymap-figure">
     <svg
+      ref={svg}
       className={`bodymap ${seated ? 'seated' : ''} ${meditating ? 'meditating' : ''} ${art ? 'painted' : ''}`}
       viewBox={view}
       role="img"

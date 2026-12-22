@@ -24,7 +24,7 @@ export function StoneLedger() {
   const net = sum(earned) - sum(spent);
   return (
     <section className="panel col">
-      <h3>Spirit stones, the last day</h3>
+      <h2 className="h3">Spirit stones, the last day</h2>
       <span className="faint text-xs">Where your spirit stones came from and went in the last {LEDGER_HOURS} hours, away or not.</span>
       {!earned.length && !spent.length ? (
         <span className="faint">Nothing in or out yet.</span>

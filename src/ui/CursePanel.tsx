@@ -22,7 +22,7 @@ export function CursePanel() {
   const core = curseCore(s);
   return (
     <section className="panel col mb-4" aria-label={`Curse: ${c.name}`}>
-      <h3 className="danger-text">Curse: {c.name}</h3>
+      <h2 className="h3 danger-text">Curse: {c.name}</h2>
       <span className="text-sm">{c.effect}</span>
       <span className="muted text-sm">Laid by {c.caster}. It will not lift by itself.</span>
       <ol className="col text-sm" style={{ gap: 6, margin: 0, paddingLeft: 18 }}>

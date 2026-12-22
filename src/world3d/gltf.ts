@@ -11,11 +11,22 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 // builds code from text as it starts: the live site's policy forbids that, the transcoder's worker
 // failed where nobody heard, and every model waited for it forever. Players saw the stand-in figures
 // and the beasts' bare shadows, and nothing said why (Discord, 2026-11-17). So every load here says
-// when it fails, gives up after MODEL_PATIENCE instead of waiting forever, and is counted in
+// when it fails, gives up after MODEL_PATIENCE of silence instead of waiting forever, and is counted in
 // `modelLoads`, which the browser tests read (e2e/models.spec.ts).
 
-/** How long a model may take before the game draws its own figure instead, and says so. */
+/**
+ * How long a model may go with nothing arriving before the game draws its own figure instead, and
+ * says so. Counted from the last thing heard of any model, not from when this one was asked for: a
+ * town's models all come down the line together, and on a slow one your own figure was given up on
+ * at 60 s while it was still arriving, so the walk would not open (2026-12-22).
+ */
 export const MODEL_PATIENCE = 60_000;
+
+/** When any model was last heard from: a piece of one arriving, or one done. */
+let heardAt = 0;
+const heard = () => {
+  heardAt = performance.now();
+};
 
 /** Every model load of this visit, by address: the browser tests check that none failed. */
 export const modelLoads: { loaded: string[]; failed: { url: string; why: string }[] } = { loaded: [], failed: [] };
@@ -27,18 +38,25 @@ export function gltfLoader(): GLTFLoader {
 }
 
 /**
- * Loads a model, or fails out loud: a failure (or a load still waiting after MODEL_PATIENCE) is
+ * Loads a model, or fails out loud: a failure (or MODEL_PATIENCE gone by with nothing arriving) is
  * written to the console and counted in `modelLoads`, then the promise rejects so the caller draws
  * its own figure.
  */
 export function loadGltf(url: string, patience = MODEL_PATIENCE): Promise<GLTF> {
   let timer: ReturnType<typeof setTimeout> | undefined;
+  const asked = performance.now();
   const late = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`still not loaded after ${patience / 1000} s`)), patience);
+    const look = () => {
+      const left = Math.max(asked, heardAt) + patience - performance.now();
+      if (left > 0) timer = setTimeout(look, left);
+      else reject(new Error(`still not loaded, with nothing arriving for ${patience / 1000} s`));
+    };
+    look();
   });
-  return Promise.race([gltfLoader().loadAsync(url), late]).then(
+  return Promise.race([gltfLoader().loadAsync(url, heard), late]).then(
     (gltf) => {
       clearTimeout(timer);
+      heard();
       modelLoads.loaded.push(url);
       return gltf;
     },

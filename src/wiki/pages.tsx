@@ -281,7 +281,7 @@ export function GettingStarted() {
       <ul>
         <li>Keep meditating. It is the engine everything else runs on.</li>
         <li>Open acupoints on the Meridians page early. They get costlier, so the first ones are the best value you will ever get.</li>
-        <li>Pick one Dao and stay with it. Spreading yourself across several is how you end up with none.</li>
+        <li>Choose one Dao to contemplate and stay with it for a while. The one you choose grows fastest, and the others still learn from what you do.</li>
         <li>Read a sect’s alignment before you join. Leaving costs you.</li>
         <li>Your progress saves as you play, on this device. Sign in if you want it kept in the cloud as well.</li>
       </ul>

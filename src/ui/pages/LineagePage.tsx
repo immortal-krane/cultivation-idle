@@ -23,6 +23,7 @@ import {
   fillDisciple,
   guidanceReady,
   masterBlocker,
+  lessonCostLine,
   teachBlocker,
   timeBlocker,
   lineageGiftBlocker,
@@ -47,7 +48,7 @@ export function LineagePage() {
 
   const masterPart = (
     <>
-      <div className="section-title">Your master</div>
+      <h2 className="section-title">Your master</h2>
       {currentMaster(s) ? (
         <>
           <HasMaster onMessage={setMessage} />
@@ -60,7 +61,7 @@ export function LineagePage() {
   );
   const disciplePart = (
     <>
-      <div className="section-title">Your disciples</div>
+      <h2 className="section-title">Your disciples</h2>
       <Disciples onMessage={setMessage} />
     </>
   );
@@ -198,7 +199,7 @@ function HasMaster({ onMessage }: { onMessage: (m: string) => void }) {
     <div className="two-col">
       <section className="panel col">
         <div>
-          <h3>{m.name}</h3>
+          <h2 className="h3">{m.name}</h2>
           <div className="muted text-sm"><em>{m.title}</em></div>
         </div>
         <span className="muted text-sm">{m.description}</span>
@@ -218,7 +219,7 @@ function HasMaster({ onMessage }: { onMessage: (m: string) => void }) {
       </section>
 
       <section className="panel col">
-        <h3>Guidance</h3>
+        <h2 className="h3">Guidance</h2>
         {ready ? (
           <>
             <span className="muted text-sm">They have time for you.</span>
@@ -232,7 +233,7 @@ function HasMaster({ onMessage }: { onMessage: (m: string) => void }) {
           </span>
         )}
 
-        <div className="section-title">The favour</div>
+        <h2 className="section-title">The favour</h2>
         <span className="muted text-sm">
           <strong>{m.favour.name}.</strong> {m.favour.description}
         </span>
@@ -243,7 +244,7 @@ function HasMaster({ onMessage }: { onMessage: (m: string) => void }) {
           </span>
         ) : (
           <ConfirmButton
-            question={`Call in ${m.name}'s favour? You may do this once, ever.`}
+            question={`Call in ${m.name}'s favour? You may do this once with each master.`}
             confirm="Call it in"
             onConfirm={() => onMessage(game.callMasterFavour() ?? '')}
           >
@@ -271,7 +272,7 @@ function MasterBond({ onMessage }: { onMessage: (m: string) => void }) {
   return (
     <div className="two-col mt-4">
       <section className="panel col">
-        <h3>Spar</h3>
+        <h2 className="h3">Spar</h2>
         <span className="muted text-sm">Once a day. Lose, and they show you why: insight. Win, and they acknowledge you.</span>
         <DuelMatchup me={me} them={masterStats(m)} odds={masterOdds(game)} />
         <button className={sparBlocked ? 'small' : 'primary small'} disabled={!!sparBlocked} title={sparBlocked ?? undefined} onClick={() => onMessage(game.sparWithMaster()?.text ?? '')}>
@@ -290,7 +291,7 @@ function MasterBond({ onMessage }: { onMessage: (m: string) => void }) {
         </div>
       </section>
       <section className="panel col">
-        <h3>Their task</h3>
+        <h2 className="h3">Their task</h2>
         {task ? (
           <>
             <span className="text-sm">{task.text}</span>
@@ -305,7 +306,7 @@ function MasterBond({ onMessage }: { onMessage: (m: string) => void }) {
         ) : (
           <span className="muted text-sm">Nothing set. Masters set tasks when they think of them, a few times a month.</span>
         )}
-        <div className="section-title">The trial</div>
+        <h2 className="section-title">The trial</h2>
         <span className="muted text-sm">
           Acknowledged {MASTER_ACK_FOR_TRIAL} times and {MASTER_FAVOUR_FOR_TRIAL} tasks done, they will fight you without holding back. Win, and you
           leave with their blessing: no karma lost, half of what they gave you kept, and free to bow to a master for the road above.
@@ -377,9 +378,12 @@ function Disciples({ onMessage }: { onMessage: (m: string) => void }) {
               {blocked ? (
                 <span className="muted text-sm">{blocked}</span>
               ) : (
-                <button className="primary" onClick={() => onMessage(game.teachDisciple(d.uid) ?? '')}>
-                  Teach {d.name}
-                </button>
+                <>
+                  <button className="primary" onClick={() => onMessage(game.teachDisciple(d.uid) ?? '')}>
+                    Teach {d.name}
+                  </button>
+                  <span className="muted text-xs">{lessonCostLine(s)}</span>
+                </>
               )}
               <DiscipleExtras d={d} />
               <Closeness d={d} onMessage={onMessage} />
@@ -400,7 +404,7 @@ function Disciples({ onMessage }: { onMessage: (m: string) => void }) {
       <Gathering />
 
       <section className="panel col" data-focus="lineage:door">
-        <h3>At your door</h3>
+        <h2 className="h3">At your door</h2>
         <span className="muted text-sm">
           They come and go. Leave them standing and others will take their place.
         </span>
@@ -460,7 +464,7 @@ function Gathering() {
   const name = (uid: number) => s.lineage.disciples.find((d) => d.uid === uid)?.name ?? 'Your disciple';
   return (
     <section className="panel col">
-      <h3>The Gathering of Young Talents</h3>
+      <h2 className="h3">The Gathering of Young Talents</h2>
       <span className="muted text-sm">
         Once a month the six old sects send their most promising disciples to test each other, and a master may send theirs. Each of yours fights up to{' '}
         {GATHERING_BOUTS} young talents of their own realm. Every win brings them on and closer to you; a disciple who wins all three makes the elders ask

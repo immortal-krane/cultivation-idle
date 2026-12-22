@@ -68,7 +68,7 @@ import { localDateKey } from './time';
 import { stonesPerKill } from './map';
 import { inSeclusion, noteMissed } from './seclusion';
 import { breakThrough, dutyWorth, forget, guardWorth, lifeDay, newLife, noteMoment, sectLog, traitOf } from './sectLife';
-import { amount } from '../numText';
+import { amount, an } from '../numText';
 
 // Founding your own sect. See docs/SPEC.md (M9) §2.
 
@@ -542,6 +542,8 @@ export function ownShelfBlocker(state: GameState, itemId: string, times = 1): st
   const e = ownShelves(state).find((x) => x.itemId === itemId);
   if (!state.ownSect.founded || !e) return 'Not on your shelves.';
   if (hallLevel(state, e.hall) < e.level) return `Your ${HALL_BY_ID[e.hall].name} stocks it from level ${e.level}.`;
+  // Whole copies only: a count below one paid you to take nothing (security audit, 2026-12-22).
+  if (!Number.isInteger(times) || times < 1) return 'Choose how many.';
   if (state.spiritStones < e.price * times) return `Needs ${amount(e.price * times)} spirit stones.`;
   return null;
 }
@@ -863,7 +865,7 @@ function runDay(ctx: GameContext, now: number, day: number, today = false): void
         sect.disciples.push(d);
         sectLog(ctx, `${d.name} asks to be taken in, and is.`);
       } else {
-        sectLog(ctx, `${d.name} asks to be taken in, and is turned away at the gate: a ${ROOT_GRADES[d.grade].name}.`);
+        sectLog(ctx, `${d.name} asks to be taken in, and is turned away at the gate: ${an(ROOT_GRADES[d.grade].name)}.`);
       }
     }
   }

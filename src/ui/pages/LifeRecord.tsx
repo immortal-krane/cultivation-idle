@@ -12,7 +12,7 @@ import { lifeRecord, nameBonusPct, nameDeed, nameRank, nextRank } from '../../en
 import { Bar, ConfirmButton, ModifierList } from '../components';
 import { itemName } from '../../data/itemNames';
 import { fmt, fmtInt } from '../format';
-import { amount } from '../../engine/numText';
+import { amount, an } from '../../engine/numText';
 import { useGame } from '../useGame';
 
 /**
@@ -44,7 +44,7 @@ export function RecordLines({ record }: { record: LifeRecord }) {
   if (record.weapon && ITEMS[record.weapon.itemId]) {
     const w = record.weapon;
     const item = ITEMS[w.itemId].name;
-    lines.push(['Weapon', w.name ? `${w.name}, a ${item}${w.felled ? `, which ended ${foeName(w.felled)}` : ''}` : item]);
+    lines.push(['Weapon', w.name ? `${w.name}, ${an(item)}${w.felled ? `, which ended ${foeName(w.felled)}` : ''}` : item]);
   }
   const pieces = (record.masterpieces ?? []).filter((id) => ITEMS[id]);
   if (pieces.length) lines.push([pieces.length === 1 ? 'Masterpiece' : 'Masterpieces', pieces.map((id) => ITEMS[id].name).join(', ')]);
@@ -66,7 +66,7 @@ export function ThisLifeRecord() {
   const game = useGame();
   return (
     <section className="panel col mb-4">
-      <h3>What this life will be remembered by</h3>
+      <h2 className="h3">What this life will be remembered by</h2>
       <RecordLines record={lifeRecord(game.state)} />
       <span className="faint text-xs">Kept with the life when it ends, under Past Lives.</span>
     </section>
@@ -90,7 +90,7 @@ export function LeftInTheWorld() {
       : `${TECHNIQUES[e.art?.techniqueId ?? '']?.name ?? 'an art'}, as ${lifeOrdinal(e.life)} taught it`;
   return (
     <section className="panel col mb-4">
-      <h3>Left in the world</h3>
+      <h2 className="h3">Left in the world</h2>
       {weapons.length > 0 && (
         <div className="col stack-2">
           <span className="text-sm muted">
@@ -236,7 +236,7 @@ export function DeedsRecord() {
   ];
   return (
     <section className="panel col mb-4" aria-labelledby="deeds-record-h">
-      <h3 id="deeds-record-h">The record of your deeds</h3>
+      <h2 className="h3" id="deeds-record-h">The record of your deeds</h2>
       <span className="faint text-xs">Across every life you have lived.</span>
       <div className="kv">
         {rows.map(([k, v]) => (

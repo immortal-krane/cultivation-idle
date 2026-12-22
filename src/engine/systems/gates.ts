@@ -60,8 +60,13 @@ export function breachReady(state: GameState): boolean {
   return !!a && !!def && (a.pressure >= gateCost(def) || freeBreaches(state, def.id) > 0);
 }
 
+/** Whether this is a gate pill you hold: asked of one item, where the odds need no look through the whole ring. */
+export function holdsBreachPill(state: GameState, id: string): boolean {
+  return !!ITEMS[id]?.pill?.breachBonus && itemCount(state, id) > 0;
+}
+
 export function breachPills(state: GameState): string[] {
-  return Object.keys(state.bank).filter((id) => ITEMS[id]?.pill?.breachBonus && itemCount(state, id) > 0);
+  return Object.keys(state.bank).filter((id) => holdsBreachPill(state, id));
 }
 
 /**
@@ -93,9 +98,8 @@ export function breachChance(g: GameContext, def: MajorAcupointDef, pillIds: str
   const luck = effectiveLuck(s, mods);
   parts.push({ label: `Luck (${Math.round(luck)})`, value: (luck - 50) * 0.002 });
   if (mods.acupointChancePct) parts.push({ label: 'Gate breaching bonuses', value: mods.acupointChancePct / 100 });
-  const allowed = breachPills(s);
   for (const id of new Set(pillIds)) {
-    if (allowed.includes(id)) parts.push({ label: ITEMS[id].name, value: ITEMS[id].pill!.breachBonus! });
+    if (holdsBreachPill(s, id)) parts.push({ label: ITEMS[id].name, value: ITEMS[id].pill!.breachBonus! });
   }
   const tries = s.gates.failed?.[def.id] ?? 0;
   if (tries > 0) parts.push({ label: `Earlier tries (${tries})`, value: Math.min(BREACH_TRY_CAP, tries * BREACH_PER_TRY) });
@@ -108,10 +112,9 @@ export function breachChance(g: GameContext, def: MajorAcupointDef, pillIds: str
  * adds, and only while the odds are below the cap. A pill that would add nothing stays in the ring.
  */
 export function usefulBreachPills(g: GameContext, def: MajorAcupointDef, pillIds: string[]): string[] {
-  const allowed = breachPills(g.state);
   let odds = breachChance(g, def, []).raw;
   const out: string[] = [];
-  const ticked = [...new Set(pillIds)].filter((id) => allowed.includes(id)).sort((a, b) => ITEMS[b].pill!.breachBonus! - ITEMS[a].pill!.breachBonus!);
+  const ticked = [...new Set(pillIds)].filter((id) => holdsBreachPill(g.state, id)).sort((a, b) => ITEMS[b].pill!.breachBonus! - ITEMS[a].pill!.breachBonus!);
   for (const id of ticked) {
     if (odds >= BREACH_MAX_CHANCE) break;
     out.push(id);

@@ -123,11 +123,12 @@ Deno.serve(async (req) => {
     // Not a segment at all: refused before anything stored is read (fair-play audit F9).
     const shape = engine.segmentShapeBlocker(seg);
     if (shape) return json({ error: shape }, 400);
-    const [{ data: secret }, { data: char }] = await Promise.all([
-      db.from('ranked_secrets').select('state').eq('user_id', userId).eq('season', seasonId).maybeSingle(),
-      db.from('ranked_characters').select('revision, state, last_at').eq('user_id', userId).eq('season', seasonId).maybeSingle(),
-    ]);
-    if (!secret || !char) return json({ error: 'No character this season yet.' }, 404);
+    // Both halves in one read (migration 050): read apart, two requests at once could take the state of
+    // one moment with the clock of another, and be paid for the same hours twice.
+    const { data: char, error: unread } = await db.rpc('ranked_load', { p_user: userId, p_season: seasonId });
+    if (unread) return json({ error: 'Could not read the character.' }, 500);
+    if (!char) return json({ error: 'No character this season yet.' }, 404);
+    const secret = { state: char.full as string };
     const lastAt = Number(char.last_at);
     const stored = { revision: char.revision, lastAt, state: char.state };
 
@@ -139,18 +140,16 @@ Deno.serve(async (req) => {
     // Too much for one request is done over several. Each piece is stored under the same revision, and the
     // page is told the segment is early, so it sends it again as it is.
     const storePiece = async (piece: { json: string; hash: string }, reached: number) => {
-      const at = { user_id: userId, season: seasonId };
-      const { data: moved } = await db.from('ranked_characters')
-        .update({ state: engine.forPlayer(piece.json), state_hash: piece.hash, last_at: reached, updated_at: new Date().toISOString() })
-        .match({ ...at, revision: char.revision, last_at: char.last_at })
-        .select('revision');
-      if (moved?.length) await db.from('ranked_secrets').update({ state: piece.json }).match(at);
+      await db.rpc('ranked_store_piece', {
+        p_user: userId, p_season: seasonId, p_base: char.revision, p_from: lastAt, p_full: piece.json,
+        p_player: engine.forPlayer(piece.json), p_hash: piece.hash, p_last_at: reached,
+      });
     };
     if (seg!.base === char.revision && (seg!.endAt as number) <= now) {
       // Less what an earlier request already replayed of it.
       seg = engine.segmentLeft(seg, lastAt) as Record<string, unknown>;
       // A long time away first (rankedAscent.ts, awayStep).
-      const step = engine.awayStep(secret.state, lastAt, seg);
+      const step = engine.awayStep(secret.state, lastAt, seg, undefined, randomSeed());
       if (step) {
         await storePiece(step, step.lastAt);
         // "after the server" is what the page looks for (platform/rankedAscent.ts).
@@ -160,7 +159,13 @@ Deno.serve(async (req) => {
     const why = engine.segmentBlocker(seg, char.revision, lastAt, now);
     if (why) return json({ error: why, ...stored }, 409);
 
-    const r = engine.replaySegment(secret.state, lastAt, seg, engine.RANKED_PLAY_BUDGET_MS);
+    let r;
+    try {
+      r = engine.replaySegment(secret.state, lastAt, seg, engine.RANKED_PLAY_BUDGET_MS, undefined, randomSeed());
+    } catch {
+      // Play that cannot be replayed soundly (rankedAscent.ts, soundTotals): the character stays as it was.
+      return json({ error: 'It could not be replayed', ...stored }, 409);
+    }
     if (r.stoppedAt !== null) {
       await storePiece(r, r.stoppedAt);
       return json({ error: 'Part of the way through: this ends after the server has reached, so it goes again.' }, 409);
@@ -168,7 +173,7 @@ Deno.serve(async (req) => {
     const player = engine.forPlayer(r.json);
     const result = { revision: char.revision + 1, lastAt: seg!.endAt, matched: r.matched, refused: r.refused, tribulation: r.tribulation };
     const { data: done, error } = await db.rpc('ranked_accept', {
-      p_user: userId, p_season: seasonId, p_segment: seg!.id, p_base: char.revision, p_full: r.json, p_player: player,
+      p_user: userId, p_season: seasonId, p_segment: seg!.id, p_base: char.revision, p_from: lastAt, p_full: r.json, p_player: player,
       p_hash: r.hash, p_last_at: seg!.endAt, p_realm: r.realm, p_stage: r.stage, p_result: result,
     });
     if (error) return json({ error: 'Could not store the segment.' }, 500);

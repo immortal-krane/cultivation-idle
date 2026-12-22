@@ -1,3 +1,4 @@
+import { an } from '../numText';
 import { BEAST_KEEPERS } from '../../data/cast';
 import { BEAST_SPECIES, type BeastSpeciesDef } from '../../data/beasts';
 import { MONSTERS, PATHS, REGIONS } from '../../data/combat';
@@ -112,8 +113,8 @@ function deedWords(state: GameState, realm: number): Record<string, string> {
   const sect = MORTAL_SECTS[randInt(rng, 0, MORTAL_SECTS.length - 1)];
   return {
     region: land.name,
-    monster: beast ? `a ${beast.name}` : 'a beast nobody had a name for',
-    item: find ? `a ${find.name}` : 'something wrapped in oilcloth',
+    monster: beast ? an(beast.name) : 'a beast nobody had a name for',
+    item: find ? an(find.name) : 'something wrapped in oilcloth',
     sect: sect.name,
   };
 }

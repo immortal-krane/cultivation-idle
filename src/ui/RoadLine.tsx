@@ -11,6 +11,8 @@ import { about } from './format';
 export function RoadLine({ outlook, stopOnly = false }: { outlook: RoadOutlook | null; stopOnly?: boolean }) {
   if (!outlook) return null;
   const { training, next, stop } = outlook;
+  // With no "Next" on the line, "before then" would speak of nothing.
+  if (stopOnly && !stop) return null;
   const when = next.sec === null ? 'not known yet' : next.sec <= 0 ? 'now' : `in ${about(next.sec)}`;
   return (
     <div className="road-line text-sm" role="note" aria-label="Where this road stands">

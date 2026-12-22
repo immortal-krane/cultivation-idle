@@ -44,7 +44,7 @@ export const SECLUSION_TERMS: SeclusionTermDef[] = [
     qiMult: 1.75,
     calmPerDay: 5,
     insight: 140,
-    description: 'A month. You will come out to missions expired and at least one auction missed.',
+    description: 'A month. You will come out to at least one auction missed.',
   },
   // A player found the jump from a month (two hours of play) to a year (a whole day) too wide to
   // plan around. Three months sit between: about six hours, a working day or a night's sleep.

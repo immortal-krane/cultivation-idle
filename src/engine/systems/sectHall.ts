@@ -24,7 +24,9 @@ export function earnHallReward(g: GameContext, stones: number): void {
   g.log(`Your sect hall pays you ${amount(stones)} spirit stones.`, 'success');
 }
 
-export function setHallLevel(g: GameContext, level: number): void {
+/** As the server says it. A season's cultivator has no hall behind it: every one starts and climbs alike. */
+export function setHallLevel(g: GameContext, told: number): void {
+  const level = g.state.legacy.seasonal || !Number.isInteger(told) ? 0 : Math.max(0, told);
   if (g.state.hallLevel === level) return;
   g.state.hallLevel = level;
   g.invalidate();

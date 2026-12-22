@@ -335,6 +335,13 @@ export function daoOpen(realm: number, id: DaoId): boolean {
   return realm >= daoCategory(id).opensAt;
 }
 
+const OPEN_AT_REALM: DaoId[][] = [];
+
+/** Every Dao whose category is open at this realm, in the Dao order. Kept, since every kill asks. */
+export function openDaos(realm: number): readonly DaoId[] {
+  return (OPEN_AT_REALM[realm] ??= ALL_DAO_ORDER.filter((id) => daoOpen(realm, id)));
+}
+
 /**
  * Your own Dao (the unique Daos, below) at the level each immortal realm asks before you may break
  * into it: taken and at its first level for Earth Immortal, one level more for each realm after, to

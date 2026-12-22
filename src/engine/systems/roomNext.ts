@@ -1,3 +1,4 @@
+import { an } from '../numText';
 import { ARRAY_HOLD_PER_LEVEL, companionSlotsFor, HOLD_CEILING, ROOM_BY_ID, workerSlotsFor, type RoomId } from '../../data/abode';
 import { BEAST_SPECIES, SPECIES_BY_EGG } from '../../data/beasts';
 import { ITEMS } from '../../data/items';
@@ -21,7 +22,7 @@ export interface RoomNext {
 }
 
 const ORDINAL = ['a first', 'a second', 'a third', 'a fourth', 'a fifth', 'a sixth'];
-const ordinal = (n: number) => ORDINAL[n - 1] ?? `a ${n}th`;
+const ordinal = (n: number) => ORDINAL[n - 1] ?? an(`${n}th`);
 
 function heldEggs(state: GameState): string[] {
   return Object.keys(state.bank).filter((id) => (state.bank[id] ?? 0) > 0 && SPECIES_BY_EGG[id]);

@@ -123,7 +123,7 @@ function FoundSect() {
 
       <div className="two-col">
         <section className="panel col">
-          <h3>Your own mountain</h3>
+          <h2 className="h3">Your own mountain</h2>
           <p className="muted">
             A sect is not a building. It is disciples who believe you know something they do not, and a
             spirit vein deep enough to keep them fed. Raise it and you stop answering to elders; you start
@@ -173,7 +173,7 @@ function FoundSect() {
         </section>
 
         <section className="panel col">
-          <h3>What the sect will be known for</h3>
+          <h2 className="h3">What the sect will be known for</h2>
           <span className="muted text-sm">Chosen once, and it shapes everything after.</span>
           {SPECIALTIES.map((sp) => (
             <button
@@ -283,7 +283,7 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
 
       <div className="two-col mb-4">
         <section className="panel col">
-          <h3>Standing</h3>
+          <h2 className="h3">Standing</h2>
           <div className="kv detail-2">
             <span>Reputation</span>
             <span>{sect.reputation.toLocaleString()}</span>
@@ -295,7 +295,9 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
             <span>
               {sect.disciples.length >= discipleCap(hallLevel(s, 'discipleHall'), sect.grounds ?? 0)
                 ? 'Hall is full'
-                : `${Math.max(0, recruitIntervalDays(hallLevel(s, 'discipleHall'), sect.reputation) - sect.recruitDays)} days`}
+                : sect.gateOpen === false
+                  ? 'The gate is closed'
+                  : `${Math.max(0, recruitIntervalDays(hallLevel(s, 'discipleHall'), sect.reputation) - sect.recruitDays)} days`}
             </span>
             <span>Raids</span>
             <span>
@@ -307,7 +309,7 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
         </section>
 
         <section className="panel col">
-          <h3>Tribute</h3>
+          <h2 className="h3">Tribute</h2>
           <MonthlyStones />
           {hasPending ? (
             <>
@@ -479,7 +481,7 @@ function Grounds() {
   return (
     <section className="panel col mb-4">
       <div className="spread wrap">
-        <h3>The grounds</h3>
+        <h2 className="h3">The grounds</h2>
         <span className="faint text-xs">
           Expanded {done} of {MAX_GROUNDS}
         </span>
@@ -604,7 +606,7 @@ function SectRequest() {
   }
   return (
     <section className="panel col mb-4" aria-label={`${view.asker.name} asks`}>
-      <h3>{view.asker.name} asks something of you</h3>
+      <h2 className="h3">{view.asker.name} asks something of you</h2>
       <span>{view.text}</span>
       <div className="row wrap">
         {view.choices.map((c, i) => (
@@ -803,7 +805,7 @@ function Disciples() {
     return (
       <section className="panel col">
         {gate}
-        <h3>Nobody yet</h3>
+        <h2 className="h3">Nobody yet</h2>
         <p className="muted">
           Build the Disciple Hall and wait. Word travels slowly at first, and the ones who come early are
           rarely the ones with talent. They are the ones with nowhere else to go.
@@ -1056,7 +1058,7 @@ function LowerRealms() {
   return (
     <div className="col" style={{ gap: 12 }}>
       <section className="panel col">
-        <h3>Outer disciples</h3>
+        <h2 className="h3">Outer disciples</h2>
         <span className="muted text-sm">
           A headcount, not names. They come up the mountain on their own while your gate is open, rise as they serve, stand at your gate, work the lower realms you hold, and march on the next. Your Disciple Hall and grounds keep {outerRoom(s)}.
         </span>
@@ -1070,7 +1072,7 @@ function LowerRealms() {
         </div>
       </section>
       <section className="panel col">
-        <h3>The lower realms</h3>
+        <h2 className="h3">The lower realms</h2>
         <span className="muted text-sm">
           There are {LOWER_REALMS_TOTAL.toLocaleString()} lower realms, and yours was only ever one. Each one taken pays your stores while your outer disciples can work it, and every {SCRIPTURE_EVERY} give up a scripture.
         </span>
@@ -1132,7 +1134,7 @@ function Chronicle() {
   const log = game.state.ownSect.log;
   return (
     <section className="panel col">
-      <h3>Chronicle</h3>
+      <h2 className="h3">Chronicle</h2>
       {log.length ? (
         log.map((entry, i) => (
           <span key={`${entry.at}-${i}`} className="muted text-sm">
@@ -1156,7 +1158,7 @@ function Veins() {
   return (
     <div>
       <section className="panel col mb-4">
-        <h3>What your sect can field</h3>
+        <h2 className="h3">What your sect can field</h2>
         <div className="kv detail-2">
           <span>Might</span>
           <span className="jade">{Math.round(might)}</span>

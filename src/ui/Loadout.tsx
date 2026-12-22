@@ -39,7 +39,7 @@ export function LoadoutPanel() {
   const limit = toxicityThreshold(mods);
   return (
     <section className="panel col stack-2" aria-labelledby="loadout-h">
-      <h3 id="loadout-h">Loadout</h3>
+      <h2 className="h3" id="loadout-h">Loadout</h2>
       <span className="faint text-xs">Everything you carry into a fight, what it gives you now, and the rule it follows.</span>
 
       {(['weapon', 'robe', 'treasure'] as EquipSlot[]).map((slot) => {

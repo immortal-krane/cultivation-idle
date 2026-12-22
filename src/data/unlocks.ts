@@ -204,7 +204,7 @@ export const UNLOCKS: Unlock[] = [
     name: 'Techniques',
     when: realmStage(0, 3),
     requirement: stageText(0, 3),
-    blurb: 'What you actually do in a fight. Four go into your loadout at a time.',
+    blurb: 'What you actually do in a fight. Four go on your belt at a time.',
     first: 'Put a technique in each of your four slots before your next fight.',
   },
   profession(
@@ -340,7 +340,7 @@ export const UNLOCKS: Unlock[] = [
     when: realmStage(1, 8),
     requirement: stageText(1, 8),
     blurb: 'Your own mountain: rooms that improve while you are elsewhere, and somewhere to put beasts.',
-    first: 'Upgrade one room. The spirit gathering array pays for itself first.',
+    first: 'Upgrade one room. Start with the Spirit Vein.',
   },
 
   // ── Foundation Establishment ─────────────────────────

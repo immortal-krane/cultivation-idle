@@ -230,6 +230,10 @@ button.link-button {
   text-align: left;
 }
 button.link-button:active:not(:disabled) { transform: none; }
+/* A line of text to look at, 24px or more to press. */
+button.link-button { position: relative; }
+button.link-button::after { content: ''; position: absolute; inset: -5px 0; }
+@media (pointer: coarse) { button.link-button::after { inset: -9px 0; } }
 @media (hover: hover) and (pointer: fine) {
   button.link-button:hover:not(:disabled) { filter: none; text-decoration: underline; text-underline-offset: 3px; }
 }

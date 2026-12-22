@@ -77,6 +77,9 @@ export function keyOf(ids: string[]): string | null {
   return defs.length === 3 && defs.every(Boolean) ? inventionKey(defs.map((r) => r.property)) : null;
 }
 
+/** Alchemy XP for a new invention. */
+const INVENTION_XP = 2000;
+
 /** Why these three cannot be brewed into an elixir now, or null. */
 export function brewBlocker(state: GameState, ids: string[]): string | null {
   const key = keyOf(ids);
@@ -102,13 +105,16 @@ export function brewInvention(g: GameContext, ids: string[]): string | null {
   for (const id of ids) removeItem(s, id, 1);
   const elixir = elixirId(key);
   addItem(s, elixir, 1);
-  gainSkillXp(g, 'alchemy', 2000);
   if (!inventions(s).includes(key)) {
+    gainSkillXp(g, 'alchemy', INVENTION_XP);
     (s.legacy.inventions ??= []).push(key);
     s.crafting.inventedAt = s.time.worldSec;
     addStat(s, 'inventions');
     g.log(`💡 An invention of your own: the ${ITEMS[elixir].name}. Its recipe is yours in every life after this one.`, 'craft');
   } else {
+    // Brewed again, it teaches what its materials do, no more: at a new invention's worth each, a
+    // known recipe and cheap paper took Alchemy to 99 in minutes (security audit, 2026-12-22).
+    gainSkillXp(g, 'alchemy', ids.reduce((xp, id) => xp + REFINED_BY_ID[id].xp, 0));
     g.log(`You brew the ${ITEMS[elixir].name} from your own recipe.`, 'craft');
   }
   g.invalidate();

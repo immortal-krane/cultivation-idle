@@ -63,7 +63,7 @@ export function FriendsPanel() {
   if (!snap.cloudConfigured || !me) {
     return (
       <section className="panel col">
-        <h3>Friends</h3>
+        <h2 className="h3">Friends</h2>
         <span className="text-sm">
           {snap.cloudConfigured
             ? 'Sign in with a cloud save to add friends and send them gifts.'
@@ -136,7 +136,7 @@ export function FriendsPanel() {
   return (
     <div className="col" style={{ gap: 12 }}>
       <section className="panel col" style={{ gap: 8 }}>
-        <h3 style={{ margin: 0 }}>Friends</h3>
+        <h2 className="h3" style={{ margin: 0 }}>Friends</h2>
         <span className="muted text-sm">
           Give your friend code to another player, or enter theirs. Once you are friends you can send each other one gift a day; what is
           inside is chosen for whoever opens it, by their realm.
@@ -186,7 +186,7 @@ export function FriendsPanel() {
       {gifts.length > 0 && (
         <section className="panel col" style={{ gap: 6 }}>
           <div className="spread">
-            <h3 style={{ margin: 0 }}>Gifts waiting for you</h3>
+            <h2 className="h3" style={{ margin: 0 }}>Gifts waiting for you</h2>
             {gifts.length > 1 && left > 0 && (
               <button className="small" disabled={busy} onClick={() => void act(openAll)}>
                 Open {Math.min(left, gifts.length) === gifts.length ? 'all' : Math.min(left, gifts.length)}
@@ -212,7 +212,7 @@ export function FriendsPanel() {
 
       {waiting.length > 0 && (
         <section className="panel col" style={{ gap: 6 }}>
-          <h3 style={{ margin: 0 }}>Asking to be your friend</h3>
+          <h2 className="h3" style={{ margin: 0 }}>Asking to be your friend</h2>
           {waiting.map((f) => (
             <div key={f.id} className="spread text-sm">
               <span>{f.name}</span>
@@ -231,7 +231,7 @@ export function FriendsPanel() {
 
       <section className="panel col" style={{ gap: 6 }}>
         <div className="spread">
-          <h3 style={{ margin: 0 }}>Your friends</h3>
+          <h2 className="h3" style={{ margin: 0 }}>Your friends</h2>
           {unsent.length > 1 && (
             <button className="small" disabled={busy} onClick={() => void act(() => sendAll(unsent))}>
               Send each a red envelope ({unsent.length})

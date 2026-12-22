@@ -20,7 +20,7 @@ export function GuLarderPanel() {
   if (!larder.lines.length && !larder.protectedGu.length) return null;
   return (
     <section className="panel col stack-1 mb-4" aria-label="Your Gu's food">
-      <h3>Food left</h3>
+      <h2 className="h3">Food left</h2>
       {larder.lines.map((l) => (
         <div key={l.itemId} className="col" style={{ gap: 2 }}>
           <span className="text-sm">

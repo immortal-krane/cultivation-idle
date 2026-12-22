@@ -212,9 +212,9 @@ export function DiscipleReturn({ origin }: { origin: 'abode' | 'sect' }) {
   const task = DISCIPLE_TASK[d.who.task];
   return (
     <section className="panel col mb-4" aria-label="A disciple remembers">
-      <h3>
+      <h2 className="h3">
         <span aria-hidden="true">🪴</span> A disciple remembers
-      </h3>
+      </h2>
       {d.used ? (
         <span className="text-sm">{d.outcome}</span>
       ) : (

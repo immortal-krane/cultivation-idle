@@ -1,3 +1,4 @@
+import { an, sentence } from '../engine/numText';
 import type { DaoId } from './daos';
 import type { Modifier } from './types';
 
@@ -40,7 +41,7 @@ export const DEATH_STACKS = 10;
 export const SABER_PAUSE_SEC = 8;
 export const CHAOS_SEC = 30;
 export const LIFE_COOLDOWN_SEC = 1800;
-export const PAINTING_SEC = 300;
+export const PAINTING_SEC = 120;
 export const STORM_ATTACK_MAX_PCT = 30;
 /** The Only Moment holds for this many strikes against each foe. */
 export const BOW_STRIKES = 3;
@@ -73,7 +74,7 @@ export const DAO_ABILITIES: DaoAbilityDef[] = [
   combat('earth', 'Rooted', [10, 15, 20], (v) => `After ${ROOTED_AFTER_SEC} seconds of fighting you take ${v}% less, until you are knocked below half health.`),
   combat('metal', 'Severing Edge', [10, 15, 20], (v) => `Your blows ignore ${v}% of the enemy's defence.`),
   combat('lightning', 'Forked Strike', [30, 40, 50], (v, x) => `A crit jumps for ${v}% of its damage again, and you have +${x}% tribulation resistance.`, [5, 8, 12]),
-  combat('ice', 'Slowing Cold', [5, 7, 10], (v) => `Each hit delays the enemy's next attack by ${v}% of its time, up to ${SLOW_STACKS} times.`),
+  combat('ice', 'Slowing Cold', [5, 7, 10], (v) => `Each plain strike delays the enemy's next attack by ${v}% of its time, up to ${SLOW_STACKS} times.`),
   combat('mist', 'Half-There', [4, 6, 8], (v) => `A ${v}% chance that any hit misses you, even a sure one.`),
   combat('crystal', 'See Through', [5, 8, 12], (v) => `Blows of an element the enemy is weak to, or of one of your root's elements, do ${v}% more.`),
   combat('darkness', 'Before It Was Shown', [50, 65, 80], (v) => `Your first strike against each foe does ${v}% more damage.`),
@@ -98,7 +99,7 @@ export const DAO_ABILITIES: DaoAbilityDef[] = [
   combat('bow', 'The Only Moment', [40, 55, 70], (v, x) => `Your first ${BOW_STRIKES} strikes against each foe have +${v}% crit chance and +${x}% crit damage.`, [25, 35, 50]),
   combat('whip', 'The Crack at the End', [20, 30, 40], (v) => `When a plain strike crits, your next comes ${v}% of its time sooner.`),
   combat('fan', 'A Breath of Air', [2, 3, 4], (v) => `Each blow that misses you gives back ${v}% of your qi.`),
-  combat('staff', 'A Firm Stand', [25, 35, 50], (v) => `When hit, a ${v}% chance to answer at once with a strike.`),
+  combat('staff', 'A Firm Stand', [25, 35, 50], (v) => `When hit, ${an(`${v}%`)} chance to answer at once with a strike.`),
   combat('fist', 'Nothing Between', [20, 30, 40], (v) => `+${v}% attack while your hand is empty or holds a fist weapon.`),
   combat('palm', 'Strikes Inward', [4, 6, 8], (v) => `Each blow also sends ${v}% of your attack to the soul, past all armour.`),
   combat('shield', 'So Others Need Not', [5, 8, 12], (v) => `While a beast or puppet fights beside you, you take ${v}% less.`),
@@ -106,7 +107,7 @@ export const DAO_ABILITIES: DaoAbilityDef[] = [
   combat('soul', 'What Looks Out', [10, 18, 25], (v, x) => `Your soul blows do ${v}% more, and soul blows against you do ${x}% less.`, [10, 15, 20]),
   combat('blood', 'The River Inside', [3, 5, 7], (v, x) => `+${x}% lifesteal, and in a fight you also heal ${v}% of your lifesteal as a share of your health each second.`, [2, 3, 4]),
   combat('music', 'A Note Held True', [25, 35, 50], (v) => `Your beasts and puppets strike ${v}% faster.`),
-  combat('painting', 'The Mountain Moves', [30, 45, 60], (v) => `Once a day, the strongest beast you have killed this life is painted beside you for ${PAINTING_SEC / 60} minutes, striking for ${v}% of your attack.`),
+  combat('painting', 'The Mountain Moves', [30, 45, 60], (v) => `The strongest beast you have killed this life is painted beside you for ${PAINTING_SEC / 60} minutes, once each in-game day (four real minutes), striking for ${v}% of your attack.`),
 ];
 
 const utility = (dao: DaoId, name: string, values: DaoTiers, says: DaoAbilityDef['says'], extra?: DaoTiers): DaoAbilityDef => ({ dao, slot: 'utility', name, values, extra, says });
@@ -130,7 +131,7 @@ DAO_ABILITIES.push(
   utility('magma', 'The Earth\'s Blood', [15, 25, 35], (v) => `Refining gear costs ${v}% fewer spirit stones.`),
   utility('light', 'What Shows', [25, 40, 60], (v) => `Treasure leads cost ${v}% less.`),
   // Conceptual
-  utility('creation', 'Something New', [8, 12, 18], (v) => `A ${v}% chance that a graded craft comes out a grade higher.`),
+  utility('creation', 'Something New', [8, 12, 18], (v) => `${sentence(an(`${v}%`))} chance that a graded craft comes out a grade higher.`),
   utility('destruction', 'To Unmake', [25, 40, 60], (v) => `The market pays ${v}% more for gear you sell.`),
   utility('fate', 'Knotted Thread', [1, 1, 2], (v) => `${v === 1 ? 'Once' : 'Twice'} a day, a failed check in an opportunity passes instead.`),
   utility('fortune', 'Ready for It', [15, 25, 40], (v) => `Opportunities come ${v}% more often.`),
@@ -161,7 +162,7 @@ DAO_ABILITIES.push(
   utility('astral', 'Between the Stars', [10, 20, 30], (v) => `Your soul is nurtured ${v}% faster.`),
   // Specialized
   utility('alchemy', 'True to All of Them', [5, 8, 12], (v) => `A ${v}% chance that a pill comes out as two.`),
-  utility('forging', 'Beaten Into One', [5, 8, 12], (v, x) => `+${v}% chance to refine gear, and a ${x}% chance that a failure at a high level holds where it was.`, [25, 40, 60]),
+  utility('forging', 'Beaten Into One', [5, 8, 12], (v, x) => `+${v}% chance to refine gear, and ${an(`${x}%`)} chance that a failure at a high level holds where it was.`, [25, 40, 60]),
   utility('formation', 'Arranged', [10, 15, 25], (v) => `Your sect's gate is ${v}% stronger.`),
   utility('talisman', 'Holds a Storm', [10, 15, 25], (v) => `A ${v}% chance that a talisman on your belt is not used up.`),
   utility('medicine', 'How Much', [10, 20, 30], (v) => `Pills give ${v}% less toxicity.`),
@@ -170,7 +171,7 @@ DAO_ABILITIES.push(
   utility('gu', 'Kept and Fed', [25, 40, 50], (v) => `Your Gu eat ${v}% less, never below one.`),
   utility('strength', 'The Vessel', [20, 35, 50], (v) => `Tempering your body goes ${v}% faster. (It does not change a trial's odds.)`),
   utility('calligraphy', 'Means What It Says', [10, 15, 25], (v) => `+${v}% experience on your martial paths.`),
-  utility('cooking', 'The Right Moment', [25, 40, 60], (v, x) => `Meals last ${v}% longer, and a ${x}% chance that a dish comes out as two.`, [5, 8, 12]),
+  utility('cooking', 'The Right Moment', [25, 40, 60], (v, x) => `Meals last ${v}% longer, and ${an(`${x}%`)} chance that a dish comes out as two.`, [5, 8, 12]),
 );
 
 export const DAO_ABILITY_BY_DAO: Partial<Record<DaoId, DaoAbilityDef>> = Object.fromEntries(DAO_ABILITIES.map((a) => [a.dao, a]));

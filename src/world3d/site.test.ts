@@ -230,9 +230,15 @@ describe.each(REGIONS)('%s', (id) => {
     for (const p of site.pieces) {
       const what = `${p.id ?? p.model ?? p.kind} at ${p.x}, ${p.z}`;
       if (p.kind === 'lantern') expect(at(p, 0, -0.43), `${what}: its post`).toBe(true);
-      if (p.kind === 'gate' && (p.model ?? 'soulGate') === 'soulGate') {
+      if (p.kind === 'gate' && p.model === undefined) {
         for (const x of [-2.4, 2.4]) expect(at(p, (x * (p.w + 1.4)) / 10.09, 0), `${what}: a pillar`).toBe(true);
         expect(at(p, 0, 0), `${what}: the way through`).toBe(false);
+      }
+      // A sect's own gate: its stone halves, or its two trees, and the way between them open from front to back.
+      const own = ({ soulGate: { solid: [[-7, 3], [7, -3]], way: 3.4, deep: 4 }, beastGate: { solid: [[-3.9, 0], [3.9, 0]], way: 2.2, deep: 1.2 } } as Record<string, { solid: [number, number][]; way: number; deep: number }>)[p.kind === 'gate' ? (p.model ?? '') : ''];
+      if (own) {
+        for (const [x, z] of own.solid) expect(at(p, x, z), `${what}: solid at ${x}, ${z}`).toBe(true);
+        for (const x of [-own.way, 0, own.way]) for (const z of [-own.deep, 0, own.deep]) expect(at(p, x, z), `${what}: the way through at ${x}, ${z}`).toBe(false);
       }
       if (p.model === 'canopyTree' || p.model === 'motherTree') for (const [a, r] of [[50, 5.5], [105, 5.5], [165, 4.8], [285, 4.4]]) expect(at(p, Math.sin((a * Math.PI) / 180) * r, Math.cos((a * Math.PI) / 180) * r), `${what}: its root at ${a} degrees`).toBe(true);
       if (p.model === 'banyan') expect(at(p, 7.1, -3.1) && at(p, -7.6, 3.1), `${what}: its hanging roots`).toBe(true);

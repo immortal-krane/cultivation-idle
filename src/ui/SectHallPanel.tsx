@@ -77,14 +77,14 @@ export function SectHallPanel() {
   if (closed) {
     return (
       <section className="panel col">
-        <h3>Sect halls</h3>
+        <h2 className="h3">Sect halls</h2>
         <span className="muted text-sm">Sect halls, where players run a sect together, are not open yet.</span>
       </section>
     );
   }
   return (
     <section className="panel col" style={{ gap: 10 }}>
-      <h3 style={{ margin: 0 }}>Sect halls</h3>
+      <h2 className="h3" style={{ margin: 0 }}>Sect halls</h2>
       <span className="muted text-sm">A sect that real players run together, up to twenty strong. One sect to an account.</span>
       {hall === undefined ? (
         <span className="muted text-sm">Reading the halls…</span>

@@ -902,7 +902,7 @@ function HeavenChoice({ choice, onChange }: { choice: HeavenRoot | null; onChang
   };
   return (
     <section className="panel col" aria-label="Child of Heaven">
-      <h2>☀️ Child of Heaven</h2>
+      <h2>Child of Heaven</h2>
       <span className="text-sm">
         Name a spirit root and an element. Each test from now on has a {pct}% chance to give that root, with that element, in place of heaven’s own roll.
       </span>

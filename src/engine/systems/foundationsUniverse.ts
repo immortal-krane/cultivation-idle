@@ -1,6 +1,7 @@
 // Your universe on both sides of rebirth, and the three Dao counters told apart (the Foundations
 // audit, 8 Dec 2026). Words only: nothing here changes what an epoch costs, how a work hurries it,
 // or what any counter counts. Read from systems/universe.ts and systems/worlds.ts so it stays true.
+import { an } from '../numText';
 import { DAO_LEVEL_NAMES, DAOS, MAX_DAO_LEVEL } from '../../data/daos';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
@@ -10,10 +11,7 @@ import type { GameState } from '../state';
 import { currentEpoch, epochHours, epochLevels, epochOffering, epochProject, epochReady, REMAKE_REALM, shapingSpeed } from './universe';
 
 /** "a Dao Ancestor", "an Origin Emperor". */
-function aRealm(realm: number): string {
-  const name = realmTitle(realm);
-  return `${/^[AEIOU]/i.test(name) ? 'an' : 'a'} ${name}`;
-}
+const aRealm = (realm: number): string => an(realmTitle(realm));
 
 export interface EpochNow {
   which: UniverseKey;

@@ -1,3 +1,4 @@
+import { an } from '../numText';
 import { BLOODLINE_OVER } from '../../data/imprints';
 import { LINE_CORE_FEED_XP, LINE_CORE_PURITY, lineCoreId, lineCoreSpecies } from '../../data/lineCores';
 import { raceOf } from '../../data/races';
@@ -203,7 +204,7 @@ function hatch(g: GameContext, slot: number): void {
   if (blood.cross && BEAST_BY_ID[blood.cross]) beast.cross = blood.cross;
   welcomeBeast(g, species, beast);
   const gift = blood.gift ? BEAST_GIFT_BY_ID[blood.gift] : undefined;
-  g.log(`The egg cracks open, a ${species.name} ${species.icon} blinks up at you! Blood purity ${blood.purity}${gift ? `, and a gift of its own: ${gift.name}` : ''}.`, 'loot');
+  g.log(`The egg cracks open, ${an(species.name)} ${species.icon} blinks up at you! Blood purity ${blood.purity}${gift ? `, and a gift of its own: ${gift.name}` : ''}.`, 'loot');
 }
 
 /** A beast new to the pen, hatched or come back: counted, and at your side if it is your first. */
@@ -301,6 +302,7 @@ export function tickBeasts(g: GameContext, dt: number): void {
   const s = g.state;
   if (s.legacy.waitingBeast) settleWaiting(g);
   const count = incubatorCount(s);
+  let warmth = -1;
   for (let i = 0; i < count; i++) {
     const inc = s.beasts.incubators[i];
     if (!inc) continue;
@@ -311,7 +313,8 @@ export function tickBeasts(g: GameContext, dt: number): void {
     }
     // The Southern Wilds Beastcaller's Shared Breath: eggs hatch a quarter faster.
     // A bred egg hatches faster (hentaiko, 2026-12-05).
-    inc.progressSec += dt * waitSpeed(s) * tideBeastMult(s) * (bloodHeld(s, 'southernBeastcaller') ? BLOODLINE_NUMBERS.beastcallerHatch : 1) * (inc.blood?.bred ? BRED_HATCH_MULT : 1);
+    if (warmth < 0) warmth = dt * waitSpeed(s) * tideBeastMult(s) * (bloodHeld(s, 'southernBeastcaller') ? BLOODLINE_NUMBERS.beastcallerHatch : 1);
+    inc.progressSec += warmth * (inc.blood?.bred ? BRED_HATCH_MULT : 1);
     if (inc.progressSec >= species.hatchSec) hatch(g, i);
   }
   tickPair(g, dt);
@@ -345,8 +348,18 @@ function tamingXp(g: GameContext, amount: number): void {
 
 /** How much experience one of this food gives a beast now, with Beast Taming's ability, the tide, the leash, and half again for its favourite. */
 export function feedEach(state: GameState, itemId: string, species?: string): number {
+  return feedEachWith(feedGrowth(state), itemId, species);
+}
+
+/** What multiplies every food's worth just now, whatever the food and whichever beast: worked out once for a list of them. */
+export function feedGrowth(state: GameState): { ability: number; tide: number; leash: number } {
+  return { ability: 1 + abilityValue(state, 'beastTaming') / 100, tide: tideBeastMult(state), leash: 1 + leashBonus(state).growthPct / 100 };
+}
+
+/** feedEach with the growth already in hand (feedGrowth), multiplied in the same order so the two never differ. */
+export function feedEachWith(growth: ReturnType<typeof feedGrowth>, itemId: string, species?: string): number {
   const liked = species && likesDish(species, itemId) ? LIKED_FEED_MULT : 1;
-  return feedValue(itemId) * (1 + abilityValue(state, 'beastTaming') / 100) * tideBeastMult(state) * (1 + leashBonus(state).growthPct / 100) * liked;
+  return feedValue(itemId) * growth.ability * growth.tide * growth.leash * liked;
 }
 
 /** How many of a food bring a beast to `level` (at most your taming limit): what "to the next level" feeds. */
@@ -896,10 +909,13 @@ export function feelingWhy(state: GameState, beast: BeastInstance): string {
 /** Feeling drifts with time: up at your side, down in the pen (never under Wary), down when hungry. */
 function tickFeeling(state: GameState, dt: number): void {
   const hours = dt / 3600;
-  for (const b of state.beasts.owned) {
+  const { companions, owned } = state.beasts;
+  const slots = companionSlotCount(state);
+  for (const b of owned) {
     const f = beastFeeling(b);
     let next = f;
-    if (atSide(state, b.uid)) {
+    const at = companions.indexOf(b.uid);
+    if (at >= 0 && at < slots) {
       next = Math.min(100, f + FEELING_AT_SIDE_PER_HOUR * hours);
       if (hungry(state, b)) next = Math.max(0, f - FEELING_STARVE_PER_HOUR * hours);
     } else if (!inPair(state, b.uid) && f > PEN_FEELING_FLOOR) {
@@ -949,7 +965,7 @@ export function evolveNeeds(state: GameState, beast: BeastInstance): EvolveNeed[
     { label: `Level ${EVOLVE_LEVEL} (Sovereign)`, met: beastLevel(state, beast) >= EVOLVE_LEVEL },
     { label: `Blood purity ${EVOLVE_PURITY}${purityWay(beast)}`, met: beastPurity(beast) >= EVOLVE_PURITY },
     { label: `You at ${REALMS[realm]?.name ?? `realm ${realm + 1}`}`, met: state.player.realm >= realm },
-    { label: `${EVOLVE_CORES} ${ITEMS[core]?.name ?? core} (you hold ${itemCount(state, core)})`, met: itemCount(state, core) >= EVOLVE_CORES },
+    { label: `${EVOLVE_CORES} ${ITEMS[core]?.name ?? core} (you hold ${itemCount(state, core).toLocaleString()})`, met: itemCount(state, core) >= EVOLVE_CORES },
   ];
 }
 
@@ -969,7 +985,7 @@ export function evolveBeast(g: GameContext, uid: number): boolean {
   beast.form = 1;
   addStat(s, 'beastsEvolved');
   tamingXp(g, HATCH_TAMING_XP_PER_LEVEL * 4 * (species.tamingLevel + 1));
-  g.log(`✦ Your ${before} #${uid} sheds its old form and rises as a ${EVOLUTIONS[beast.species].name}.`, 'success');
+  g.log(`✦ Your ${before} #${uid} sheds its old form and rises as ${an(EVOLUTIONS[beast.species].name)}.`, 'success');
   g.invalidate();
   return true;
 }

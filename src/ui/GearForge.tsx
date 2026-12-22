@@ -30,7 +30,7 @@ export function GearForge() {
   const [lo, hi] = forgeBandRange(level);
   return (
     <section className="panel col stack-2" aria-labelledby="gear-forge-h">
-      <h3 id="gear-forge-h">Gear work</h3>
+      <h2 className="h3" id="gear-forge-h">Gear work</h2>
       {/* How the bands work is for Standard and up; Simple keeps the pickers and what they will do. */}
       <span className="faint text-xs detail-2">
         Bring a material and a piece from your ring: the material chooses the stat, your Forging level how well it takes. At level {level} you land
@@ -107,7 +107,7 @@ function PieceWork({ itemId, onSaid }: { itemId: string; onSaid: (m: string) => 
                   : `: ${(GEAR_TRAITS.find((t) => t.id === o.id)?.piece[def.equip!.slot] ?? []).map((m) => describeModifier(m.key, m.value)).join(', ')} and its set`}
               </span>
               <span className="faint text-xs">
-                {o.qty} {ITEMS[o.material]?.name} (you hold {o.held})
+                {o.qty} {ITEMS[o.material]?.name} (you hold {o.held.toLocaleString()})
                 {o.held < o.qty && ` · found: ${o.source ?? itemSources(o.material)[0]?.hint ?? 'unknown yet'}`}
                 {parts.family || parts.trait ? ' · replaces what it has now' : ''}
               </span>

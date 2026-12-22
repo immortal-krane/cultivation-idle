@@ -135,7 +135,7 @@ function MechanicsTab() {
     <div className="col stack-4">
       {mechanics(s.player.realm, stats.defense, reactionsFound(s).map((x) => x.id)).map((part) => (
         <section key={part.title} className="panel col" style={{ gap: 8 }}>
-          <h3 style={{ margin: 0 }}>{part.title}</h3>
+          <h2 className="h3" style={{ margin: 0 }}>{part.title}</h2>
           <ul className="text-sm" style={{ margin: 0, paddingLeft: '1.1em' }}>
             {part.lines.map((line) => (
               <li key={line}>{line}</li>
@@ -152,7 +152,7 @@ function ContributorsTab() {
   const rows = [...CONTRIBUTORS].sort((a, b) => b.shipped.localeCompare(a.shipped));
   return (
     <section className="panel col" style={{ gap: 8 }}>
-      <h3 style={{ margin: 0 }}>The Contributor Tablet</h3>
+      <h2 className="h3" style={{ margin: 0 }}>The Contributor Tablet</h2>
       <span className="muted text-sm">Players whose ideas are now part of the game, named as they asked to be. Suggest yours on the Discord.</span>
       <ul className="col" style={{ gap: 6, listStyle: 'none', margin: 0, padding: 0 }}>
         {rows.map((c) => (
@@ -708,7 +708,7 @@ function TravellersPanel() {
   if (!now.length && !ties.length && !held.length && !partner) return null;
   return (
     <section className="panel col" aria-labelledby="story-travel">
-      <h3 id="story-travel">Travelling with you</h3>
+      <h2 className="h3" id="story-travel">Travelling with you</h2>
       {partner && (
         <div className="col">
           <strong>
@@ -738,7 +738,7 @@ function TravellersPanel() {
       ))}
       {held.length > 0 && (
         <>
-          <h4>Keepsakes</h4>
+          <h3 className="h4">Keepsakes</h3>
           <ul className="text-sm">
             {held.map((k) => (
               <li key={k.id} title={k.description}>
@@ -750,7 +750,7 @@ function TravellersPanel() {
       )}
       {ties.length > 0 && (
         <>
-          <h4>Bonds and debts</h4>
+          <h3 className="h4">Bonds and debts</h3>
           <ul className="text-sm">
             {ties.map((b) => (
               <li key={`${b.def.beat}:${b.def.choice}`}>
@@ -831,7 +831,7 @@ function StoryTab() {
   return (
     <div className="col stack-4">
       <section className="panel col" aria-labelledby="story-leads">
-        <h3 id="story-leads">Leads</h3>
+        <h2 className="h3" id="story-leads">Leads</h2>
         {origin && (
           <span className="muted text-sm">
             Your origin: <strong>{origin.name}</strong>. {origin.line}
@@ -878,7 +878,7 @@ function StoryTab() {
 
       {choices.length > 0 && (
         <section className="panel col" aria-labelledby="story-choices">
-          <h3 id="story-choices">Your choices</h3>
+          <h2 className="h3" id="story-choices">Your choices</h2>
           {choices.map((c, i) => {
             const v = beatView(s, c.beat.id);
             // An answer the story took for an older save is told plainly: the scenes that would colour it
@@ -888,7 +888,7 @@ function StoryTab() {
             const firstOfAct = i === 0 || choices[i - 1].beat.act !== c.beat.act;
             return (
               <Fragment key={c.beat.id}>
-                {firstOfAct && <h4 className="story-act">{ACT_NAMES[c.beat.act]}</h4>}
+                {firstOfAct && <h3 className="h4 story-act">{ACT_NAMES[c.beat.act]}</h3>}
                 <details className="art-fold">
                   <summary>
                     {c.beat.title}: <strong>{fillView(v, label)}</strong> <span className="faint text-xs">· {c.asked ? '' : 'taken for you · '}{c.open ? 'still unfolding' : 'settled'}</span>
@@ -925,7 +925,7 @@ function StoryTab() {
       )}
 
       <section className="panel col" aria-labelledby="story-told">
-        <h3 id="story-told">Told in this life</h3>
+        <h2 className="h3" id="story-told">Told in this life</h2>
         {read.length === 0 && <span className="faint">Nothing told yet.</span>}
         {read.map((b) => (
           <details key={b.id} className="art-fold">
@@ -943,7 +943,7 @@ function StoryTab() {
       {/* Earlier lives, by life and act, as they were told (the story rework): read-only. */}
       {lives.length > 0 && (
         <section className="panel col" aria-labelledby="story-lives">
-          <h3 id="story-lives">Earlier lives</h3>
+          <h2 className="h3" id="story-lives">Earlier lives</h2>
           {lives
             .slice()
             .reverse()
@@ -955,7 +955,7 @@ function StoryTab() {
                 </summary>
                 {pastChoices(life).map(({ beat, label, asked }, i, all) => (
                   <Fragment key={beat.id}>
-                    {(i === 0 || all[i - 1].beat.act !== beat.act) && <h4 className="story-act">{ACT_NAMES[beat.act]}</h4>}
+                    {(i === 0 || all[i - 1].beat.act !== beat.act) && <h3 className="h4 story-act">{ACT_NAMES[beat.act]}</h3>}
                     <div className="spread wrap">
                       <span className="text-sm">
                         {beat.title}: <strong>{label}</strong>
@@ -977,7 +977,7 @@ function StoryTab() {
 
       {passed.length > 0 && (
         <section className="panel col" aria-labelledby="story-passed">
-          <h3 id="story-passed">Passed by</h3>
+          <h2 className="h3" id="story-passed">Passed by</h2>
           <span className="faint text-sm">Scenes whose moment came while you were already past them. They are part of your story all the same.</span>
           {passed.map((b) => (
             <div key={b.id} className="spread wrap">

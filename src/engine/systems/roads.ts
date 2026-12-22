@@ -175,7 +175,7 @@ export function hiddenPlaceShown(state: GameState, id: string): boolean {
 /** Reach a hidden place a map marked, standing in its land: once a life, a quarter level of its Dao. */
 export function reachHiddenPlace(g: GameContext, id: string): boolean {
   const s = g.state;
-  const p = HIDDEN_PLACE_BY_ID[id];
+  const p = typeof id === 'string' && Object.hasOwn(HIDDEN_PLACE_BY_ID, id) ? HIDDEN_PLACE_BY_ID[id] : undefined;
   if (!p || !hiddenPlaceShown(s, id) || s.roads.found.includes(id)) return false;
   if (isTravelling(s) || currentRegionId(s) !== p.regionId) return false;
   s.roads.found.push(id);

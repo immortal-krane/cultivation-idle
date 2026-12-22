@@ -20,9 +20,9 @@ export function FacingWall() {
   return (
     <section className="panel col stack-2 mb-4 facing-wall">
       <div className="spread wrap">
-        <h3>
+        <h2 className="h3">
           Facing the Wall <span className="han faint" aria-hidden="true">面壁</span>
-        </h3>
+        </h2>
         <span className="muted text-sm">
           {days} {days === 1 ? 'day' : 'days'} behind a sealed door
         </span>

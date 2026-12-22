@@ -60,7 +60,7 @@ function Scope({ of }: { of: Scope }) {
 function Head({ title, scope, danger }: { title: string; scope?: Scope; danger?: boolean }) {
   return (
     <div className="spread wrap">
-      <h3 className={danger ? 'danger-text' : undefined}>{title}</h3>
+      <h2 className={danger ? 'h3 danger-text' : 'h3'}>{title}</h2>
       {scope && <Scope of={scope} />}
     </div>
   );
@@ -590,7 +590,7 @@ export function SettingsPage() {
               <section className="panel col">
                 {/* "partly": the save loaded, with parts of it started afresh. No new game began, and restoring the
                     kept copy would only repair it the same way and forget it, so it is one to send in, not to restore. */}
-                <h3 className="danger-text">{lostStatus === 'partly' ? 'Parts of your save could not be read' : 'A save this browser could not read'}</h3>
+                <h2 className="h3 danger-text">{lostStatus === 'partly' ? 'Parts of your save could not be read' : 'A save this browser could not read'}</h2>
                 {lostStatus === 'partly' ? (
                   <>
                     <div className="muted text-sm">
@@ -716,7 +716,7 @@ export function SettingsPage() {
 
             {s.edited && (
               <section className="panel col">
-                <h3>This save has been edited</h3>
+                <h2 className="h3">This save has been edited</h2>
                 <div className="muted text-sm">
                   Its contents did not match its checksum when it was loaded, so it was changed outside the game at some
                   point: by hand, by a tool, or by a save string from somewhere else.
@@ -732,7 +732,7 @@ export function SettingsPage() {
 
             {snap.ranked ? (
               <section className="panel col">
-                <h3>A season cultivator</h3>
+                <h2 className="h3">A season cultivator</h2>
                 <div className="muted text-sm">
                   The server keeps this one, so it cannot be reset, deleted or replaced from a save here. Your other cultivators are yours to change as before.
                 </div>

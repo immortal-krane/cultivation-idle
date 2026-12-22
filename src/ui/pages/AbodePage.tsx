@@ -77,9 +77,9 @@ export function AbodePage() {
 
       <section className="panel col mb-4">
         <div className="spread wrap">
-          <h3>
+          <h2 className="h3">
             {loc.icon} {loc.name}
-          </h3>
+          </h2>
           {/* The density cultivation really uses, cave heaven and all (review F20). */}
           <span title={heaven > 1 ? `×${loc.qiDensity} here, ×${fmtMult(heaven)} from your cave heaven` : undefined}>
             Qi density ×{fmtMult(qiDensity(s))}
@@ -99,7 +99,7 @@ export function AbodePage() {
         {/* the Foundations audit, 8 Dec 2026: what only the rooms in 3D offer, and where leaving returns you. */}
         {walkOn && <OnFootNote place="abode" />}
         <span className="faint text-sm">
-          Rooms can reach level {roomCap(s, ROOMS.find((r) => r.id !== 'spiritVein')!)} here (Spirit Vein {roomCap(s, ROOMS.find((r) => r.id === 'spiritVein')!)}). {formationSlotCount(s)} formation slot(s) active.
+          Rooms can reach level {roomCap(s, ROOMS.find((r) => r.id !== 'spiritVein')!)} here (Spirit Vein {roomCap(s, ROOMS.find((r) => r.id === 'spiritVein')!)}). {formationSlotCount(s)} formation {formationSlotCount(s) === 1 ? 'slot' : 'slots'} active.
         </span>
         <Expansion />
         <div className="grid">
@@ -131,7 +131,7 @@ export function AbodePage() {
 
       {/* The rooms, what you build, before what you collect and tend (the UI review, 2026-12-09):
           they were under the pond, the town and the world inside you. */}
-      <div className="section-title">Rooms</div>
+      <h2 className="section-title">Rooms</h2>
       <NextRoom />
       <div className="grid mb-4">
         {ROOMS.map((room) => (
@@ -236,14 +236,14 @@ function Expansion() {
         className="small"
         disabled={!!blocked}
         title={blocked ?? undefined}
-        question={`Widen the grounds for 💠 ${fmt(cost)}? Every room can then go one level higher than this place allows (${done + 1} of ${MAX_EXPANSIONS}).`}
+        question={`Widen the grounds for 💠 ${fmt(cost)}? Every room can then go one level higher than this place allows, up to its own limit (${done + 1} of ${MAX_EXPANSIONS}).`}
         confirm="Widen them"
         onConfirm={() => game.expandGrounds()}
       >
         Widen the grounds (💠 {fmt(cost)})
       </ConfirmButton>
       <span className="faint text-xs">
-        {done} of {MAX_EXPANSIONS} done. Each lets every room go a level higher, the Spirit Vein two.
+        {done} of {MAX_EXPANSIONS} done. Each lets every room go a level higher, the Spirit Vein two, up to the room’s own limit.
       </span>
     </div>
   );
@@ -270,7 +270,7 @@ function RaidPanel() {
   return (
     <section className="panel col mb-4" aria-label="Your abode's defence">
       <div className="spread wrap">
-        <h3>Defence</h3>
+        <h2 className="h3">Defence</h2>
         <span className="text-sm">
           The door holds about <span className={hold >= 0.7 ? 'jade' : 'warning-text'}>{pct(hold, 0)}</span> of raids
         </span>
@@ -402,7 +402,7 @@ function AgeingPanel() {
   const blades = moonBlades(s);
   return (
     <section className="panel col stack-2 mb-4" aria-label="Left to change">
-      <h3>Left to change</h3>
+      <h2 className="h3">Left to change</h2>
       <span className="muted text-sm">Ore in the spring, herbs in the sun, wine in the cellar, a blade under the moon. Where you leave a thing decides what it becomes, and how long decides how far.</span>
       {slots.map((slot, i) => {
         if (slot) {
@@ -478,7 +478,7 @@ function PondPanel() {
   const pairs = FISH.filter((f) => f.spirit && (s.bank[f.id] ?? 0) >= 2);
   return (
     <section className="panel col stack-2 mb-4" aria-label="The pond">
-      <h3>The pond</h3>
+      <h2 className="h3">The pond</h2>
       {pond ? (
         <>
           <span className="text-sm">
@@ -515,7 +515,7 @@ function PondPanel() {
           <button className="small" disabled={!pick || !!pondBlocker(s, pick)} onClick={() => game.stockPond(pick)}>
             Let a pair in
           </button>
-          <span className="faint text-xs">{pairs.length ? 'A pair breeds one more every six hours, up to eight.' : 'Two spirit fish of a kind, caught at Fishing, breed here.'}</span>
+          <span className="faint text-xs">{pairs.length ? `Every pair breeds one more every ${duration(pondBreedSec(s))}, up to ${pondMax(s)} fish.` : 'Two spirit fish of a kind, caught at Fishing, breed here.'}</span>
         </div>
       )}
     </section>

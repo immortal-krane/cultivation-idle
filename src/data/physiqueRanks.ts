@@ -32,7 +32,7 @@ export interface PhysiqueRankDef {
 }
 
 export const PHYSIQUE_RANKS: PhysiqueRankDef[] = [
-  { rank: 1, name: 'Mortal', han: '凡体', realmReq: 0, trait: 'Minor physical advantages; cultivation depends heavily on effort and resources.', minutes: 0, trialChance: 1, trialCost: [], mult: 0.1 },
+  { rank: 1, name: 'Mortal', han: '凡体', realmReq: 0, trait: 'Few physical advantages, if any; cultivation depends heavily on effort and resources.', minutes: 0, trialChance: 1, trialCost: [], mult: 0.1 },
   { rank: 2, name: 'Tempered', han: '淬体', realmReq: 1, trait: 'Naturally strong skin, bones, blood or endurance.', minutes: 15, trialChance: 0.8, trialCost: [{ itemId: 'boar_tusk', qty: 5 }, { itemId: 'iron_ore', qty: 10 }], mult: 0.25 },
   { rank: 3, name: 'Spiritual', han: '灵体', realmReq: 2, trait: 'Better qi absorption, clearer meridians, or affinity with spiritual plants.', minutes: 30, trialChance: 0.75, trialCost: [{ itemId: 'spirit_jade', qty: 6 }, { itemId: 'beast_core_1', qty: 3 }], mult: 0.45 },
   { rank: 4, name: 'Earth', han: '地体', realmReq: 3, trait: 'Strong elemental affinity; draws strength from the land.', minutes: 45, trialChance: 0.7, trialCost: [{ itemId: 'black_iron', qty: 6 }, { itemId: 'beast_core_2', qty: 4 }], mult: 0.7 },

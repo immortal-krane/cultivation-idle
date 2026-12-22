@@ -16,7 +16,7 @@ import { DAY_REAL_SEC } from '../data/time';
 import { fitShadow, setUpShadow, useShadows } from './sunShadows';
 import { InkPass, NO_INK_LAYER } from './InkPass';
 import { compileForGlow, GLOW_LAYER } from './glow';
-import { gateShaders } from './shaderGate';
+import { GateShaders, type SceneGate } from './GateShaders';
 import { EntryContext, useAttempt, useExpect, type EntryWatch } from './entry';
 import { ModelFigure } from './ModelFigure';
 import { modelFor } from './playerModel';
@@ -1065,30 +1065,6 @@ export function PlayerFigure({ walker, gender, still, ramp, sword = true }: { wa
   );
 }
 
-/**
- * Compiles what the scene will draw before it is seen. Models arrive over the first seconds of a
- * walk, and three.js compiles a shader the first time a thing comes into view: turning round, or
- * walking to where a model stood out of sight, waited 100 to 200 ms on it (Cloudrest and Blackwind
- * Marsh, 2026-12-04). Whenever the scene has grown, everything in it is compiled in the background,
- * where the graphics card allows (KHR_parallel_shader_compile), one round at a time.
- */
-type Gate = ReturnType<typeof gateShaders>;
-
-/** Holds back what has just arrived until its shaders are built (shaderGate.ts). */
-function GateShaders({ gate }: { gate: React.RefObject<Gate | null> }) {
-  const { gl, scene, get } = useThree();
-  useEffect(() => {
-    const g = gateShaders(gl, scene, () => get().camera);
-    gate.current = g;
-    return () => {
-      g.remove();
-      gate.current = null;
-    };
-  }, [gl, scene, get, gate]);
-  useFrame(() => gate.current?.flush());
-  return null;
-}
-
 /** Frames drawn with everything in place, and no shader still being built, before the walk is shown. */
 const SETTLED_FRAMES = 3;
 
@@ -1096,7 +1072,7 @@ const SETTLED_FRAMES = 3;
  * Shows the walk (entry.ts) once everything waited for has come and been drawn: a few frames in a
  * row with nothing new held back by the shader gate, so the first frame seen is the finished one.
  */
-function Reveal({ entry, gate }: { entry: EntryWatch; gate: React.RefObject<Gate | null> }) {
+function Reveal({ entry, gate }: { entry: EntryWatch; gate: React.RefObject<SceneGate | null> }) {
   const settled = useRef(0);
   useFrame(() => {
     if (entry.state().phase !== 'ready') {
@@ -1109,6 +1085,13 @@ function Reveal({ entry, gate }: { entry: EntryWatch; gate: React.RefObject<Gate
   return null;
 }
 
+/**
+ * Compiles what the scene will draw before it is seen. Models arrive over the first seconds of a
+ * walk, and three.js compiles a shader the first time a thing comes into view: turning round, or
+ * walking to where a model stood out of sight, waited 100 to 200 ms on it (Cloudrest and Blackwind
+ * Marsh, 2026-12-04). Whenever the scene has grown, everything in it is compiled in the background,
+ * where the graphics card allows (KHR_parallel_shader_compile), one round at a time.
+ */
 function WarmShaders({ glow }: { /** The ink pass's glow is drawn (the full drawing): its own shaders too. */ glow: boolean }) {
   const { gl, scene, camera } = useThree();
   const state = useRef({ wait: 0.5, seen: new WeakSet<THREE.Material>(), busy: false });
@@ -1234,7 +1217,7 @@ export function WalkScene({ entry, walker, people, followers = [], gender, sword
   const focus = useCallback(() => walker.mover, [walker]);
   // Where the walk began: what stands near it is waited for before the walk is shown (entry.ts).
   const [start] = useState(() => ({ x: walker.mover.x, z: walker.mover.z }));
-  const gate = useRef<Gate | null>(null);
+  const gate = useRef<SceneGate | null>(null);
   // Contact shading (contact.ts): the moving patches are put each frame, the town's laid once.
   const marks = useMemo(() => new FootMarks(), []);
   const footings = useMemo(() => piecePatches([...site.pieces, ...people.props]).map((p) => ({ ...p, y: walker.rough(p.x, p.z) })), [site, people.props, walker]);
@@ -1349,7 +1332,7 @@ export function WalkScene({ entry, walker, people, followers = [], gender, sword
       {!walkSkipped('gate') && <GateShaders gate={gate} />}
       {entry && <Reveal entry={entry} gate={gate} />}
       {!walkSkipped('warm') && <WarmShaders glow={!light && glow} />}
-      {!light && <InkPass glow={glow} crisp={crispInk} />}
+      {!light && <InkPass glow={glow} crisp={crispInk} smooth={crispInk} />}
     </EntryContext.Provider>
   );
 }

@@ -1,3 +1,4 @@
+import { amount, an, sentence } from '../engine/numText';
 import { gradeForRealm, oldGradeForRealm, type OldGrade } from './grades';
 import { LADDER_TOP, STANCE_BOOST, STUN_STRIKE_SHARE, lateGrowth } from './techniqueLadder';
 import { REALMS } from './realms';
@@ -513,7 +514,7 @@ function build(path: PathId, row: Row, realm: number): TechniqueDef {
         ...base,
         cooldownSec: 26,
         buff: { id: base.id, name: row.name, durationSec, modifiers: [{ key: 'attackSpeedPct', value: speed }, { key: 'evasionFlat', value: evasion }] },
-        description: say(`+${speed}% attack speed and +${evasion} evasion for ${durationSec}s.`),
+        description: say(`+${speed}% attack speed and +${amount(evasion)} evasion for ${durationSec}s.`),
       };
     }
     case 'guard': {
@@ -524,7 +525,7 @@ function build(path: PathId, row: Row, realm: number): TechniqueDef {
         cooldownSec: 26,
         // A soul path's guard guards the soul (the Soul Road): its shield goes to soul defence.
         buff: { id: base.id, name: row.name, durationSec, modifiers: [{ key: 'physiqueFlat', value: physique }, { key: path === 'soul' ? 'soulDefenseFlat' : 'qiShieldFlat', value: shield }] },
-        description: say(`+${physique} physique and +${shield} ${path === 'soul' ? 'soul defence' : 'qi shield'} for ${durationSec}s.`),
+        description: say(`+${amount(physique)} physique and +${amount(shield)} ${path === 'soul' ? 'soul defence' : 'qi shield'} for ${durationSec}s.`),
       };
     }
     case 'mend': {
@@ -618,7 +619,7 @@ export function catalogueScrolls(): ItemDef[] {
     category: 'manual',
     icon: '📘',
     sellPrice: scrollPrice(t.realm ?? 0),
-    description: `Teaches a ${t.grade[0].toUpperCase()}${t.grade.slice(1)}-grade technique of the ${t.path === 'quan' ? 'fist' : t.path} path.`,
+    description: `Teaches ${an(sentence(t.grade))}-grade technique of the ${t.path === 'quan' ? 'fist' : t.path} path.`,
     teaches: { kind: 'technique', id: t.id },
   }));
   const methods: ItemDef[] = CATALOGUE_MANUALS.map((m) => ({

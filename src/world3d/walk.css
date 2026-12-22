@@ -130,7 +130,7 @@
   background: var(--panel-2);
   color: var(--text);
   font: inherit;
-  font-size: 0.85em;
+  font-size: max(12px, 0.85em);
   text-align: center;
 }
 .walk-nowebgl {
@@ -566,6 +566,19 @@
 .walk-mode:has(.room-touch) .walk-help,
 .walk-mode:has(.room-touch) .room-card { bottom: calc(186px + env(safe-area-inset-bottom)); }
 
+/* A room under a finger, a phone or a tablet (2026-12-22). The rooms are one row that slides
+   sideways, fading where it hides more (useScrollCue.ts): thirteen of them wrapped into five rows and
+   covered a third of the room. Everything you press is 44px tall, and no key is named. */
+.room-fingers kbd { display: none; }
+.room-fingers .walk-region { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.room-fingers :is(.walk-leave, .room-tabs button, .room-arrange button, .room-arrange input, .room-card button, .room-blocked button) { min-height: 44px; }
+.room-fingers .room-tabs { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; pointer-events: auto; }
+.room-fingers .room-tabs::-webkit-scrollbar { display: none; }
+.room-fingers .room-tabs button { flex: none; }
+.room-fingers .room-tabs[data-more='start'] { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px); mask-image: linear-gradient(to right, transparent 0, #000 28px); }
+.room-fingers .room-tabs[data-more='end'] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%); }
+.room-fingers .room-tabs[data-more='both'] { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%); }
+
 /* A piece in your hands (RoomMode.tsx): what it is, whether it can stand where it is shown and why
    not, and Turn, Place here and Cancel, along the bottom where a thumb reaches them. */
 .room-hold {
@@ -600,6 +613,7 @@
   color: var(--text);
 }
 .room-arrange-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.room-arrange-top button { flex: none; white-space: nowrap; }
 .room-arrange.folded { max-height: none; }
 /* On a phone the list is a sheet along the bottom, low enough that the room (drawn whole while you
    arrange) shows above it, and the bar of a piece in your hands takes its place there. */
@@ -987,7 +1001,7 @@
   bottom: 1px;
   padding: 0 3px;
   border-radius: 3px;
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   font-weight: 700;
   line-height: 14px;
   color: var(--text);

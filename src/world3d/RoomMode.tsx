@@ -17,6 +17,8 @@ import { growthTarget, isPlotReady, plotCount } from '../engine/systems/farming'
 import { batchInHand, byHandBatch, byHandProgress, HAND_DOUBLE_MAX, HAND_QUALITY_MAX, handBlocker } from '../engine/systems/handcraft';
 import { handTarget } from '../engine/systems/craftStakes'; // the Foundations audit, 8 Dec 2026
 import { isQualitySkill } from '../engine/systems/crafting';
+import { showTab } from '../ui/chosenTab';
+import { useScrollCue } from '../ui/useScrollCue';
 import { itemCount } from '../engine/systems/inventory';
 import { canPerform, skillLevel } from '../engine/systems/skills';
 import { MASTERPIECE_LEVEL, masterpieceNeeds, pillStormChance, pillStormGift, PUSH_BURST, PUSH_QUALITY, pushBlocker } from '../engine/systems/fineCraft';
@@ -31,6 +33,7 @@ import { angleDelta, step, type Ground, type Held, type Mover } from './controll
 import { useRoomKeys } from './roomKeys';
 import { RoomTouch } from './TouchControls';
 import { useFingers } from './pointer';
+import { GateShaders } from './GateShaders';
 import { InkPass } from './InkPass';
 import type { FigureWalker } from './walker';
 import { startPlay, type HandPlay } from './handGames';
@@ -162,6 +165,12 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
   }, [holding, talking]);
 
   useEffect(() => stage.current?.focus(), [room]);
+  // On a phone the rooms are one row that slides sideways: the one you are in is brought into view.
+  const tabs = useScrollCue<HTMLElement>();
+  useEffect(() => {
+    const on = tabs.current?.querySelector('[aria-pressed="true"]');
+    if (on) showTab(on);
+  }, [room, tabs]);
   // A piece in your hands goes back where it was, and a card closes, before Escape leaves the room;
   // R turns what you hold.
   const workingRef = useRef<number | null>(null);
@@ -194,7 +203,7 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
   };
 
   return createPortal(
-    <div className="walk-mode room-mode" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+    <div className={`walk-mode room-mode ${touch ? 'room-fingers' : ''}`} role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <div ref={stage} className="walk-stage" tabIndex={0} role="application" aria-label={`${roomName(room)}, in your cave abode. Walk with W A S D or the arrows.`}>
         <WebglGuard fallback={<NoWebgl />}>
         <Canvas camera={{ fov: 40, near: 0.1, far: 200 }} dpr={[1, 1.5]} shadows={canvasShadows(!settings.lightWalk)}>
@@ -250,7 +259,7 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
         </button>
       </header>
       {rooms.length > 1 && (
-        <nav className="walk-hud room-tabs" aria-label="Rooms">
+        <nav ref={tabs} className="walk-hud room-tabs" aria-label="Rooms">
           {rooms.map((r) => (
             <button
               key={r}
@@ -335,7 +344,7 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
               {owned.map((d) => (
                 <li key={d.itemId}>
                   <span>
-                    {d.icon} {FURNITURE[d.kind].name} ×{itemCount(s, d.itemId)}
+                    {d.icon} {FURNITURE[d.kind].name} ×{itemCount(s, d.itemId).toLocaleString()}
                   </span>
                   <button type="button" className="small" onClick={() => setHolding({ kind: d.kind, itemId: d.itemId, rot: 0 })}>
                     Place
@@ -557,6 +566,8 @@ export function RoomScene({ room, sky, garden, colours, pieces, residents, field
   // On a narrow screen (a phone held upright) the room is wider than the view: walking, the camera
   // keeps nearer over you so you stay in it; arranging, it draws back until the whole room shows, so
   // every piece can be reached with a finger (2026-12-06: the side pieces were off the screen).
+  const { lightWalk } = useSettings();
+  const fingers = useFingers();
   const aspect = size.width / Math.max(1, size.height);
   const halfWide = Math.atan(Math.tan(((camera as THREE.PerspectiveCamera).fov ?? 40) * (Math.PI / 360)) * aspect);
   const back = arranging ? Math.min(3, Math.max(1, (ROOM_W / 2 + 0.6) / (Math.hypot(10.5, 12.5) * Math.tan(halfWide)))) : 1;
@@ -613,6 +624,7 @@ export function RoomScene({ room, sky, garden, colours, pieces, residents, field
   return (
     <>
       <color attach="background" args={['#0b0e10']} />
+      <GateShaders />
       <RoomLight />
       <Shell ramp={ramp} sky={sky} garden={garden} colours={colours} still={still} />
       {/* The floor, for the pointer while arranging: where a held piece would go down. */}
@@ -682,7 +694,9 @@ export function RoomScene({ room, sky, garden, colours, pieces, residents, field
       <group visible={!at}>
         <PlayerFigure walker={walker} gender={gender} still={still} ramp={ramp} sword={false} />
       </group>
-      <InkPass glow={false} />
+      {/* The lines at the screen's own size, as in the walk: at half, every wall and figure had a staircase
+          for an edge, in a room that draws several times faster than it needs to. */}
+      <InkPass glow={false} crisp={!lightWalk && !fingers} />
     </>
   );
 }
@@ -1034,7 +1048,8 @@ function RoomLight() {
   const casting = useShadows(key, fitRoomShadow);
   return (
     <>
-      <hemisphereLight args={['#fff1dc', '#3a3f4a', 0.6]} />
+      {/* Enough of it that a lantern or a cabinet on the shaded side is a thing and not a black shape. */}
+      <hemisphereLight args={['#fff1dc', '#5a5a5e', 1.1]} />
       <directionalLight ref={key} castShadow={casting} position={[-6, 12, -8]} intensity={2} color="#fff4e2" />
       <pointLight position={[2.5, 3.2, 1.5]} intensity={4} distance={14} decay={1.6} color="#ffc98a" />
       {casting && (

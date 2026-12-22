@@ -104,9 +104,9 @@ function OpportunityCard({ inst }: { inst: OpportunityInstance }) {
       {/* A meeting painting's face sits near its top: a centred band cut it off (.scene-band.face). */}
       {art && <img className={`scene-band ${own ? '' : 'face'}`} src={art} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
       <div className="spread wrap">
-        <h3>
+        <h2 className="h3">
           {def.icon} {fillText(inst, def.title)}
-        </h3>
+        </h2>
         <span className="faint text-xs">
           Found in {realmTitle(inst.realm)}
           {def.carried ? ' · it waits for you' : <> · fades in {duration(remaining)} <RealClock /></>}
@@ -220,9 +220,9 @@ function Record() {
         const unseen = list.length - seen.length;
         return (
           <section key={band} className="panel col" style={{ gap: 6 }}>
-            <h3>
+            <h2 className="h3">
               From {realmTitle(band)} <span className="faint text-sm">· {seen.length} of {list.length}</span>
-            </h3>
+            </h2>
             {seen.map((o) => (
               <RecordRow key={o.id} def={o} />
             ))}
@@ -231,7 +231,7 @@ function Record() {
         );
       })}
       <section className="panel col" style={{ gap: 6 }}>
-        <h3>The ones that came back</h3>
+        <h2 className="h3">The ones that came back</h2>
         {returned.length === 0 && <span className="faint">None yet. Some choices are remembered, and the people in them return.</span>}
         {returned.map((o) => (
           <RecordRow key={o.id} def={o} />

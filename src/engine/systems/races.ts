@@ -1,3 +1,4 @@
+import { an } from '../numText';
 import { wallClock } from '../clock';
 import { RACE_BY_ID, RACE_NUMBERS, RACES, raceOf, type RaceDef, type RaceId } from '../../data/races';
 import { REFINED, type RefinedDef } from '../../data/refined';
@@ -416,7 +417,7 @@ export function stoneBlocker(state: GameState, oreId: string, loads: number): st
   if (state.raceLife.stoneOre) return 'Your body already holds ore until this stage is done';
   if (ref.realmReq !== undefined && state.player.realm < ref.realmReq) return 'Your realm is too low for this ore';
   if (!nextRoadRealm(state) || state.bodyRoad.stage >= BODY_STAGES) return 'No Body Road stage under way to hold it through';
-  if (loads < 1 || loads > RACE_NUMBERS.stoneLoads) return `From 1 to ${RACE_NUMBERS.stoneLoads} smelts`;
+  if (!Number.isInteger(loads) || loads < 1 || loads > RACE_NUMBERS.stoneLoads) return `From 1 to ${RACE_NUMBERS.stoneLoads} smelts`;
   if (itemCount(state, oreId) < loads * stoneSmelt(oreId)) return `Needs ${loads * stoneSmelt(oreId)} ${ITEMS[oreId]?.name ?? oreId}`;
   return null;
 }
@@ -735,7 +736,7 @@ export function chooseVessel(g: GameContext, kind: VesselKind): boolean {
   if (raceOf(s).id !== 'artifact' || s.raceLife.vessel || !VESSELS.some((v) => v.id === kind)) return false;
   s.raceLife.vessel = kind;
   s.raceLife.vesselStep = 0;
-  g.log(`🔔 You remember what you were: a ${kind}. Reforge yourself at the forge to wake its gift.`, 'info');
+  g.log(`🔔 You remember what you were: ${an(kind)}. Reforge yourself at the forge to wake its gift.`, 'info');
   g.invalidate();
   return true;
 }

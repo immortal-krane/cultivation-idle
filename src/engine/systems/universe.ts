@@ -13,7 +13,7 @@ import { isNatal } from './natal';
 import { isFavourite } from './presets';
 import { isLocked } from './settlement';
 import { localDateKey } from './time';
-import { amount } from '../numText';
+import { amount, an } from '../numText';
 
 // Your universe (data/universe.ts): kept in the legacy, so it outlives every life. Begun epoch by
 // epoch at Dao Ancestor, shaped by the hours that pass, and finished by choosing how it formed.
@@ -50,7 +50,7 @@ export function beginBlocker(state: GameState, which: UniverseKey = 'first'): st
   const epoch = currentEpoch(state, which);
   if (!epoch) return 'This universe is whole.';
   if (u.begun) return 'It is already taking shape.';
-  if (state.player.realm < def.realm) return `Only a ${realmTitle(def.realm)} can begin an epoch. The next one waits until you stand there again.`;
+  if (state.player.realm < def.realm) return `Only ${an(realmTitle(def.realm))} can begin an epoch. The next one waits until you stand there again.`;
   const have = epochLevels(state, epoch);
   if (have < epoch.levels) return `Needs ${epoch.levels} levels across its Daos; you have ${have}.`;
   if (itemCount(state, def.offering) < epochOffering(state, epoch)) return `Needs ${epochOffering(state, epoch)} ${ITEMS[def.offering].name}s; you have ${itemCount(state, def.offering)}.`;
@@ -349,7 +349,7 @@ export function remakeSpent(state: GameState, now: number): boolean {
 
 /** Why this epoch cannot be remade into this shape now, or null. */
 export function remakeBlocker(state: GameState, which: UniverseKey, index: number, shapeId: string, now: number): string | null {
-  if (state.player.realm < REMAKE_REALM) return `Unmaking and remaking is a ${realmTitle(REMAKE_REALM)}’s.`;
+  if (state.player.realm < REMAKE_REALM) return `Unmaking and remaking is ${an(realmTitle(REMAKE_REALM))}’s.`;
   const u = world(state, which);
   const epoch = UNIVERSES[which].epochs[index];
   if (!epoch || index >= u.shapes.length) return 'Only an epoch already formed can be unmade.';

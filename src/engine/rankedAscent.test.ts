@@ -3,7 +3,7 @@ import { deserialize, serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
 import { SEASON_CLOSED_CARRY } from '../data/rankedStart';
 import { perkBuyCheck } from './systems/legacy';
-import { awayStep, commandBlocker, forPlayer, RANKED_AWAY_BUDGET_MS, RANKED_AWAY_CHUNK_MS, newRankedCharacter, replaySegment, SEASON_CLOSED, segmentBlocker, segmentLeft, segmentShapeBlocker, type RankedSegment } from './rankedAscent';
+import { awayStep, commandBlocker, opBlocker, forPlayer, RANKED_AWAY_BUDGET_MS, RANKED_AWAY_CHUNK_MS, newRankedCharacter, replaySegment, SEASON_CLOSED, segmentBlocker, segmentLeft, segmentShapeBlocker, type RankedSegment } from './rankedAscent';
 
 // Ranked Ascent (docs/VERIFIED-RANKING-PLAN.md, step 2): the server makes the character from its own
 // seed and accepts play only by replaying it. These cases are what the Edge Function relies on.
@@ -104,7 +104,7 @@ describe('a ranked season character', () => {
     expect(commandBlocker({ at: 0, op: 'meditate', args: [1e400] })).toBe('bad arguments');
     expect(commandBlocker({ at: 0, op: 'meditate', args: ['x'.repeat(201)] })).toBe('bad arguments');
     expect(commandBlocker({ at: 0, op: 'meditate', args: [[[[[1]]]]] })).toBe('bad arguments');
-    expect(commandBlocker({ at: 0, op: 'startDungeon', args: ['wolfDen', { until: { itemId: 'x', qty: 3 }, chaos: false }] })).toBeNull();
+    expect(commandBlocker({ at: 0, op: 'startDungeon', args: ['wolfDen', null, { until: { itemId: 'x', qty: 3 }, chaos: false }] })).toBeNull();
   });
 
   it('the player’s copy keeps everything but the seed, so the rolls ahead cannot be foreseen', () => {
@@ -268,7 +268,7 @@ describe('a long time away', () => {
 
 describe('season choices the screens offer (players, 2026-12-14)', () => {
   it('takes trades, sect gifts, profile words and letting a past weapon rest', () => {
-    for (const op of ['tradeWithFriend', 'letEchoRest', 'pickBonusFriend', 'sendSectGift', 'setProfileStatus']) expect(commandBlocker({ at: 0, op, args: ['x'] }), op).toBeNull();
+    for (const op of ['tradeWithFriend', 'letEchoRest', 'pickBonusFriend', 'sendSectGift', 'setProfileStatus']) expect(opBlocker(op), op).toBeNull();
     expect(commandBlocker({ at: 0, op: 'setBio', args: ['a'.repeat(900)] })).toBeNull();
     expect(commandBlocker({ at: 0, op: 'setBio', args: ['a'.repeat(1001)] })).toBe('bad arguments');
     // Still not another player's gift.
@@ -280,12 +280,12 @@ describe('season choices the screens offer (players, 2026-12-14)', () => {
     // The game's own workings, the other players' things the server hands over, and lives the season ends another way.
     const notChoices = new Set([
       'createCharacter', 'emit', 'log', 'mods', 'update', 'save', 'saveNow', 'exportSave', 'startCatchUp', 'settleAfterAway', 'dispose', 'replaceState',
-      'giftSent', 'receiveGift', 'payReceipts', 'earnHallReward', 'payHallGift', 'setRanked', 'reincarnate',
+      'giftSent', 'receiveGift', 'payReceipts', 'earnHallReward', 'payHallGift', 'setHallLevel', 'setRanked', 'reincarnate',
     ]);
     const undone = new Set<string>();
     for (const code of Object.values(screens)) {
       for (const [, op] of code.matchAll(/\bgame\??\.([a-z]\w*)\(/g)) {
-        const why = commandBlocker({ at: 0, op, args: [] });
+        const why = opBlocker(op);
         if (why?.includes('not allowed') && !SEASON_CLOSED.has(op) && !notChoices.has(op)) undone.add(op);
       }
     }

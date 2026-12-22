@@ -18,7 +18,7 @@ export function KarmaTab() {
     <div className="col stack-4">
       <section className="panel col stack-2" aria-labelledby="karma-rings">
         <div className="spread wrap">
-          <h3 id="karma-rings">Rings of Karma</h3>
+          <h2 className="h3" id="karma-rings">Rings of Karma</h2>
           <span className="tag" style={{ color: align.color, borderColor: align.color }}>
             ☯ Karma {p.karma > 0 ? '+' : ''}
             {Math.round(p.karma)} · {align.name}
@@ -94,12 +94,12 @@ function BloodRefiningPanel() {
   const now = BLOOD_MODES.find((m) => m.id === mode)!;
   return (
     <section className="panel col stack-2" aria-labelledby="blood-refining">
-      <h3 id="blood-refining">
+      <h2 className="h3" id="blood-refining">
         Blood Refining{' '}
         <span className="han" aria-hidden="true">
           血炼
         </span>
-      </h3>
+      </h2>
       <div className="muted text-sm">
         The demonic road: what you slay feeds your dantian. Each kill gives qi worth {BLOOD_SEC} seconds of your meditation, never faster than sitting would, and
         {` ${Math.round(BLOOD_REALM_FALLOFF * 100)}%`} as much for each realm the beast stands below you. It stirs turbulence and costs karma, and the lower your karma the fiercer heaven's storms.

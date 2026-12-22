@@ -52,14 +52,14 @@ export const FERTILISERS: FertiliserDef[] = [
   { itemId: 'pill_dregs', yieldPct: 50, what: '+50% harvest on any crop' },
   { itemId: 'forge_ash', yieldPct: 0, speedPct: 50, what: 'the field grows half again as fast' },
   { itemId: 'beast_manure', yieldPct: 25, suits: 'root', suitedYieldPct: 100, what: 'roots bear twice as much; +25% on anything else' },
-  { itemId: 'spring_silt', yieldPct: 25, suits: 'flower', suitedYieldPct: 100, rareMult: 2, what: 'flowers bear twice as much and their rare find comes twice as often; +25% on anything else' },
+  { itemId: 'spring_silt', yieldPct: 25, suits: 'flower', suitedYieldPct: 100, rareMult: 2, what: 'flowers bear twice as much; +25% on anything else; a crop’s rare find comes twice as often, where it has one' },
 ];
 export const FERTILISER_BY_ID: Record<string, FertiliserDef> = Object.fromEntries(FERTILISERS.map((f) => [f.itemId, f]));
 
 export const GARDEN_ITEMS: ItemDef[] = [
   { id: 'forge_ash', name: 'Forge Ash', category: 'material', icon: '🌫️', sellPrice: 2, description: 'Spirit-wood ash from the forge. Worked into a field, it makes it grow half again as fast.' },
   { id: 'beast_manure', name: 'Spirit Beast Manure', category: 'material', icon: '💩', sellPrice: 2, description: 'What the Beast Pen gives, one every two hours. Roots bear twice as much on it.' },
-  { id: 'spring_silt', name: 'Spirit Spring Silt', category: 'material', icon: '🟫', sellPrice: 3, description: 'Silt from the Spirit Spring, one every two hours. Flowers bear twice as much on it, and their rare finds come twice as often.' },
+  { id: 'spring_silt', name: 'Spirit Spring Silt', category: 'material', icon: '🟫', sellPrice: 3, description: 'Silt from the Spirit Spring, one every two hours. Flowers bear twice as much on it, and any crop with a rare find gives it twice as often.' },
 ];
 
 export const gardenActions = (): SkillActionDef[] => [

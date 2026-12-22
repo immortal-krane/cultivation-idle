@@ -92,7 +92,7 @@ import { onPartnerKill } from './companions';
 import { onDiscipleKill } from './lineage';
 import { BEAST_BY_ID, COMPANION_STRIKE_SEC } from '../../data/beasts';
 import { activeCompanions, beastName, companionPower, onCompanionLoss } from './beasts';
-import { amount, theName } from '../numText';
+import { amount, an, sentence, theName } from '../numText';
 import { anchorHolds, soulGuardHeld, soulSpoils, soulTrigger } from './soul';
 import { markFightWon, markKill, markTalismanEscape } from './lifeMarks';
 import { bossRoadFind } from './roads';
@@ -1519,15 +1519,15 @@ export function dungeonBlocker(g: GameContext, dungeonId: string, chaos = false)
   const d = DUNGEON_BY_ID[dungeonId];
   if (!d) return 'No such dungeon';
   if (isTravelling(s)) return 'You are on the road.';
-  if (chaos && !chaosOpen(s, dungeonId)) return `The chaos of the ${d.name} opens after ${CHAOS_AFTER} clears.`;
+  if (chaos && !chaosOpen(s, dungeonId)) return `The chaos of ${theName(d.name)} opens after ${CHAOS_AFTER} clears.`;
   // A sealed vault (roadmap stage 46, data/roads.ts): a key turned in its door for each run. Run
   // again as any dungeon is, while the keys last (Laughterer: it stopped after one, keys or not).
   if (d.key) {
     const v = MONSTERS[d.monsters[d.monsters.length - 1]];
-    if (v && v.realm > s.player.realm) return `The ${d.name} is sealed beyond your realm.`;
-    if (itemCount(s, d.key) <= 0) return `The ${d.name} opens only to a ${ITEMS[d.key]?.name ?? 'key'}.`;
+    if (v && v.realm > s.player.realm) return `${sentence(theName(d.name))} is sealed beyond your realm.`;
+    if (itemCount(s, d.key) <= 0) return `${sentence(theName(d.name))} opens only to ${an(ITEMS[d.key]?.name ?? 'key')}.`;
   }
-  if (s.spiritStones < d.entryStones) return `Entering the ${d.name} costs ${amount(d.entryStones)} spirit stones.`;
+  if (s.spiritStones < d.entryStones) return `Entering ${theName(d.name)} costs ${amount(d.entryStones)} spirit stones.`;
   if (s.player.hp < playerStats(s, g.mods()).maxHp * 0.5) return 'Recover at least half your vitality before entering a dungeon.';
   return null;
 }
@@ -1539,7 +1539,7 @@ export function dungeonBlocker(g: GameContext, dungeonId: string, chaos = false)
  */
 export function startDungeon(g: GameContext, dungeonId: string, runs?: number, stops: { until?: { itemId: string; qty: number }; keepHeal?: number; chaos?: boolean } = {}): boolean {
   const s = g.state;
-  const d = DUNGEON_BY_ID[dungeonId];
+  const d = Object.hasOwn(DUNGEON_BY_ID, dungeonId) ? DUNGEON_BY_ID[dungeonId] : undefined;
   if (!d) return false;
   const blocked = dungeonBlocker(g, dungeonId, !!stops.chaos);
   if (blocked) {
@@ -1559,7 +1559,7 @@ export function startDungeon(g: GameContext, dungeonId: string, runs?: number, s
   const rec = s.dungeonRecords[dungeonId];
   if (rec) rec.paused = null;
   addStat(s, 'dungeonRuns');
-  g.log(`You enter the ${stops.chaos ? 'chaos of the ' : ''}${d.name}${total && total > 1 ? ` for ${total} runs` : ''}.`, 'info');
+  g.log(`You enter ${stops.chaos ? 'the chaos of ' : ''}${theName(d.name)}${total && total > 1 ? ` for ${total} runs` : ''}.`, 'info');
   return true;
 }
 
@@ -1636,7 +1636,7 @@ export function resumeDungeon(g: GameContext, dungeonId: string): boolean {
     restoreSaves(s.combat, p.spent);
   }
   rec.paused = null;
-  g.log(`You go back into the ${d.name}, at floor ${index + 1} of ${d.monsters.length}.`, 'info');
+  g.log(`You go back into ${theName(d.name)}, at floor ${index + 1} of ${d.monsters.length}.`, 'info');
   return true;
 }
 
@@ -1655,7 +1655,7 @@ export function rollTreatise(g: GameContext, boss: MonsterDef): void {
   const top = Math.max(...DUNGEONS.map((d) => MONSTERS[d.monsters[d.monsters.length - 1]].realm));
   if (boss.realm < Math.min(s.player.realm, top) - 1 || !chance(s.rng, TREATISE_CHANCE)) return;
   addItem(s, TREATISE_ITEM, 1);
-  g.log(`📜 In the chest, under the rest: a ${ITEMS[TREATISE_ITEM].name}.`, 'loot');
+  g.log(`📜 In the chest, under the rest: ${an(ITEMS[TREATISE_ITEM].name)}.`, 'loot');
 }
 
 export function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef): void {
@@ -1683,7 +1683,7 @@ export function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef)
   if (!rec.firstClearClaimed) {
     rec.firstClearClaimed = true;
     for (const it of d.firstClear) addItem(s, it.itemId, it.qty);
-    g.log(`First clear of the ${d.name}! Reward: ${d.firstClear.map((i) => `${i.qty}× ${ITEMS[i.itemId].name}`).join(', ')}.`, 'loot');
+    g.log(`First clear of ${theName(d.name)}! Reward: ${d.firstClear.map((i) => `${i.qty}× ${ITEMS[i.itemId].name}`).join(', ')}.`, 'loot');
   }
   addStat(s, 'dungeonClears');
   addStat(s, `dungeon_${d.id}`);
@@ -1701,7 +1701,7 @@ export function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef)
   const job = running?.kind === 'dungeon' ? running : null;
   if (job) job.done++;
   const leave = (line: string, done: boolean) => {
-    g.log(`You leave the ${d.name}: ${line}`, 'info');
+    g.log(`You leave ${theName(d.name)}: ${line}`, 'info');
     s.action = { type: 'meditate' };
     s.combat = null;
     if (!job) return;
@@ -1731,7 +1731,7 @@ export function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef)
   } else if (job) {
     leave(`another run costs ${amount(d.entryStones)} spirit stones.`, false);
   } else {
-    g.log(`You cannot afford another run of the ${d.name}.`, 'warning');
+    g.log(`You cannot afford another run of ${theName(d.name)}.`, 'warning');
     s.action = { type: 'meditate' };
     s.combat = null;
   }
@@ -2932,7 +2932,7 @@ function chaosCache(g: GameContext, d: DungeonDef, rec: DungeonRecord, stones: n
   if (prize && chance(s.rng, CHAOS_RARE_CHANCE)) {
     const qty = randInt(s.rng, prize.min, prize.max);
     addItem(s, prize.itemId, qty);
-    g.log(`🌀 The chaos cache holds ${amount(more)} more spirit stones and ${qty > 1 ? `${qty}× ` : ''}${ITEMS[prize.itemId]?.name ?? prize.itemId}, the rarest the ${d.name} gives.`, 'loot');
+    g.log(`🌀 The chaos cache holds ${amount(more)} more spirit stones and ${qty > 1 ? `${qty}× ` : ''}${ITEMS[prize.itemId]?.name ?? prize.itemId}, the rarest ${theName(d.name)} gives.`, 'loot');
   } else {
     g.log(`🌀 The chaos cache holds ${amount(more)} more spirit stones.`, 'loot');
   }

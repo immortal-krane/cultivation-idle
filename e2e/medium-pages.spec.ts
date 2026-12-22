@@ -57,7 +57,7 @@ test('Dao lists each Dao with an idea ready, and its press opens that Dao', asyn
   await go(page, 'Dao');
   const ready = page.getByRole('region', { name: 'Ready to understand' });
   await expect(ready.getByRole('listitem')).toHaveCount(2);
-  await ready.getByRole('button', { name: 'Choose it in Dao of the Sword' }).click();
+  await ready.getByRole('button', { name: 'Choose it in the Dao of the Sword' }).click();
   await expect(page.locator('[data-focus="dao:sword"]')).toBeInViewport();
 });
 

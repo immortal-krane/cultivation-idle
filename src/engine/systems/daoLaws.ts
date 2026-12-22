@@ -41,6 +41,7 @@ function readyCharges(state: GameState, id: DaoLawId): number {
 
 /** Why a Law cannot be learned now, or null. */
 export function learnLawBlocker(state: GameState, id: DaoLawId): string | null {
+  if (!Object.hasOwn(DAO_LAW_BY_ID, id)) return 'No such Law.';
   if (lawLearned(state, id)) return 'Already inscribed.';
   const cost = lawLearnCost(DAO_LAW_BY_ID[id]);
   if (lawSurplus(state) < cost) return `Needs ${Math.round(cost).toLocaleString()} surplus insight; you have ${Math.floor(lawSurplus(state)).toLocaleString()}.`;

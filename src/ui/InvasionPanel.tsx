@@ -32,9 +32,9 @@ export function InvasionPanel() {
   return (
     <section className="panel col mb-4 invasion-panel" style={{ gap: 8 }}>
       <div className="spread wrap">
-        <h3>
+        <h2 className="h3">
           {kind.icon} {kind.name} at {town?.name}
-        </h3>
+        </h2>
         <span className="warning-text text-sm">{duration(left)} before it falls</span>
       </div>
       <span className="muted text-sm">

@@ -105,7 +105,9 @@ Is this your map? If something should sit elsewhere, say which number and where.
 - **Stepping stones** cross the river at two cascades, one each side of the Vine-Eaten Gate. You
   walk across on their tops.
 - **Six wisteria trees** hang purple in the west of the region.
-- **The Myriad Beast sect stays on the ground**, where it was.
+- **The Myriad Beast sect stays on the ground**, where it was. Since 2026-12-22 it has a gate of its
+  own (`art/blender/beastGate.py`): two living trees with a jade serpent coiled up each, a log lintel
+  and a moss-green roof between them. The way in is where it was.
 - **New models (Blender, in `art/blender/`):** the canopy tree and the Mother Tree. In `props/`:
   the two rope bridges, the stepping stones and the wisteria.
 

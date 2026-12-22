@@ -85,7 +85,7 @@ import { ORDINARY_BODY, RANKED_BY_ID } from '../../data/physiqueRanks';
 import { MONSTERS } from '../../data/combat';
 import { realmTitle } from '../../data/realms';
 import type { Modifier } from '../../data/types';
-import { amount, theName } from '../numText';
+import { amount, an, theName } from '../numText';
 import { nextFloat } from '../rng';
 import { addStat, spendStones, type BodyTrialRun, type GameContext, type GameState, type GuardQuality, type TrialBlow } from '../state';
 import { playerStats } from '../stats';
@@ -257,7 +257,7 @@ export function bathBlocker(state: GameState): string | null {
   if (!next?.bath) return 'This realm needs no bath';
   if (r.bath) return 'A bath is already soaking in';
   if (r.stage >= BODY_STAGES) return 'The stages are done; the trial waits';
-  if (haveForCost(state, next.bath) < 1) return `Needs a ${ITEMS[next.bath].name}, brewed at alchemy`;
+  if (haveForCost(state, next.bath) < 1) return `Needs ${an(ITEMS[next.bath].name)}, brewed at alchemy`;
   return null;
 }
 
@@ -823,7 +823,8 @@ export function addGifts(a: TrialGifts, b: TrialGifts): TrialGifts {
     const l = [a.low, b.low].filter(Boolean) as { below: number; share: number }[];
     out.low = { below: Math.max(...l.map((x) => x.below)), share: l.reduce((m, x) => m + x.share, 0) };
   }
-  out.second = a.second ?? b.second;
+  if (a.second && b.second) out.second = b.second.share > a.second.share || (b.second.share === a.second.share && b.second.below > a.second.below) ? b.second : a.second;
+  else out.second = a.second ?? b.second;
   for (const k of Object.keys(out) as (keyof TrialGifts)[]) if (out[k] === undefined) delete out[k];
   return out;
 }

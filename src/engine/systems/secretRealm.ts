@@ -6,7 +6,7 @@ import { abilityValue, atUnity } from './daoAbilities';
 import { HEAVEN_RANK } from '../../data/physiqueRanks';
 import { feedDaos } from './dao';
 import { ITEMS } from '../../data/items';
-import { autoHealHolds, hitChance } from './combat';
+import { autoHealHolds, hitChance, pauseDungeon } from './combat';
 import { REALMS, realmTitle } from '../../data/realms';
 import { RIVAL_BY_ID } from '../../data/rivals';
 import { GIFT_PHYSIQUES } from '../../data/roots';
@@ -51,6 +51,7 @@ import { coreId, coreTierOf, GUARDIAN_CORE_QTY } from '../../data/beastCores';
 import { addStat, type FloorEvent, type GameContext, type GameState, type SecretRealmRun, earnStones } from '../state';
 import { playerStats } from '../stats';
 import { purityCap } from './circulation';
+import { inSeclusion } from './seclusion';
 import { talentMultiplier } from './gates';
 import { addItem, healAmount, itemCount, removeItem, takeDose } from './inventory';
 import { pronouns } from '../../data/pronouns';
@@ -58,7 +59,7 @@ import { effectiveLuck, luckyRoll } from './luck';
 import { luckCheckOdds } from './opportunities';
 import { fightOdds, monsterDuelStats, simulateFight } from './quickFight';
 import { changeRelation, duelOdds, livingRivals, duelRival, floorFighter, playerDuelStats, playerProgress, rivalCultivation, statsAtProgress } from './rivals';
-import { amount } from '../numText';
+import { amount, an } from '../numText';
 import { MARGIN_SEE_DOOR, SOUL_LAMP_RANK } from '../../data/soul';
 import { senseMargin } from './sense';
 import { sightManualHeld } from './soul';
@@ -127,6 +128,7 @@ export function entryRequirements(g: GameContext, def: SecretRealmDef, now: numb
     { label: def.festival ? 'The festival is on' : 'The realm is open', met: sched.open },
     { label: def.festival || def.own || def.oncePerDay ? 'Not yet entered today' : 'Not yet entered this opening', met: s.secretRealms.entered[entryKey(def)] !== entryOpening(def, sched.openingId) },
     { label: 'Not inside another realm', met: !s.secretRealms.run },
+    ...(inSeclusion(s) ? [{ label: 'Out of seclusion', met: false }] : []),
     { label: 'At least 50% vitality', met: s.player.hp >= playerStats(s, g.mods()).maxHp * ENTRY_MIN_HP_PCT },
   ];
 }
@@ -157,6 +159,7 @@ export function sealBlocker(g: GameContext, def: SecretRealmDef, now: number): s
   if (s.player.realm < def.minRealm) return `Its seal opens it from ${realmTitle(def.minRealm)}.`;
   if (s.secretRealms.entered[sealKey(def)] === sealDay(now)) return 'Its seal has opened it once today already.';
   if (s.secretRealms.run) return 'You are inside another realm.';
+  if (inSeclusion(s)) return 'You are sealed in seclusion. Break it first.';
   if (s.player.hp < playerStats(s, g.mods()).maxHp * ENTRY_MIN_HP_PCT) return 'You need at least half your vitality.';
   return null;
 }
@@ -184,6 +187,8 @@ function beginRun(g: GameContext, def: SecretRealmDef, openingId: number, closes
   // and the vitality it left you with is the vitality you carry in (review F35).
   const a = s.action;
   if (a && (a.type === 'combat' || a.type === 'dungeon' || a.type === 'invasion')) {
+    // A dungeon's floor and paid entry wait for you, as they do whenever a run is left.
+    pauseDungeon(s);
     s.action = null;
     s.combat = null;
     s.buffs = s.buffs.filter((b) => b.kind !== 'technique');
@@ -256,7 +261,7 @@ function pickFloor(g: GameContext, def: SecretRealmDef, run: SecretRealmRun, flo
 export function passageHint(ev: FloorEvent, i: number): string | null {
   const r = ev.routes?.[i];
   if (!r || !ev.seen?.[i] || r.type === 'fork' || r.type === 'guardian') return null;
-  if (r.type === 'beast' && r.monsterId) return `${FORK_HINTS.beast}: a ${realmBeast(r.monsterId).name}`;
+  if (r.type === 'beast' && r.monsterId) return `${FORK_HINTS.beast}: ${an(realmBeast(r.monsterId).name)}`;
   if (r.type === 'rival' && r.rivalId) return `${FORK_HINTS.rival}: ${RIVAL_BY_ID[r.rivalId]?.name ?? 'a rival'}`;
   return FORK_HINTS[r.type];
 }

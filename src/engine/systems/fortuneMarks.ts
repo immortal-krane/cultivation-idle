@@ -94,7 +94,9 @@ export function afterSpoils(g: GameContext, m: MonsterDef, held: number | null):
   // The Hunter's List watches by itself: unpinned, the rarest drop you lack of the beast you hunt now.
   if (owns(s, HUNT_PERK)) {
     const was = life(s)?.hunt;
-    if (!was || (!was.pinned && itemCount(s, was.itemId) > 0)) {
+    // A hunt you chose moves the watch to its beast: left on an older one, it waited there for good.
+    const moved = !!was && was.monsterId !== m.id && s.action?.type === 'combat' && s.action.monsterId === m.id;
+    if (!was || (!was.pinned && (moved || itemCount(s, was.itemId) > 0))) {
       const entry = rarestUnheld(s, m);
       if (entry) carryOf(s).life.hunt = { monsterId: m.id, itemId: entry.itemId, dry: 0 };
     }

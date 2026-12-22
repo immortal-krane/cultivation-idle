@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { wornBoards } from './architecture';
 import { besideTrunks, fits, keepTo, prominence, windBent, WIND } from './placement';
 import { PROP_KINDS, siteFor, TOWN_RADIUS, type Site } from './site';
 import { OUTSKIRTS } from './townPlan';
@@ -193,7 +194,7 @@ describe('the new town buildings', () => {
     thousandIsles: { shophouse: 2, fisherHut: 1 },
     cloudpiercer: { snowLodge: 2, mountainTemple: 1 },
     blackwindMarsh: { fisherHut: 1 },
-    venomJungle: { bambooHouse: 3 },
+    venomJungle: { bambooHouse: 3, beastGate: 1 },
     // Stage 62: the mill, its granary and house, and the ferry house joined the village.
     // The village, its farmstead, manor, hamlets and fishers from its map sheet (towns/willowmere.json).
     willowmere: { thatchCottage: 24, granary: 6, fisherHut: 5, inn: 1, apothecary: 1, smithy: 1, house: 2, wineShop: 2, farmhouse: 4 },
@@ -280,6 +281,26 @@ describe('the new town buildings', () => {
     }
   });
 
+  it('leaves the long walk to the sealed gate broken, but whole to walk on', () => {
+    const site = siteFor('blackwindMarsh');
+    const worn = site.pieces.filter((p) => p.worn);
+    expect(worn.length).toBeGreaterThan(10);
+    const boards = worn.flatMap(wornBoards);
+    // Some gone, some broken, most still there, and never a gap of two together.
+    const share = (b: string) => boards.filter((x) => x === b).length / boards.length;
+    expect(share('gone')).toBeGreaterThan(0.08);
+    expect(share('gone')).toBeLessThan(0.25);
+    expect(share('broken')).toBeGreaterThan(0.04);
+    for (const p of worn) {
+      const own = wornBoards(p);
+      expect(own.some((b, i) => b === 'gone' && own[i + 1] === 'gone')).toBe(false);
+      // The deck you stand on runs its whole length, gaps or not.
+      expect(site.decks.some((d) => d.x === p.x && d.z === p.z && d.hd * 2 >= p.d - 0.01)).toBe(true);
+    }
+    // The ways to people's own doors are kept mended.
+    expect(site.pieces.filter((p) => p.kind === 'pier' && p.id && p.worn)).toEqual([]);
+  });
+
   it('builds the Blood Moon Palace on its island as the map paints it, reached over the lantern bridge', () => {
     // docs/map-sheets/blackwind-marsh.md: the main hall, the moon gate, four towers, four halls, the altar.
     const site = siteFor('blackwindMarsh');
@@ -323,8 +344,8 @@ describe('the new town buildings', () => {
   it('keeps every venue, and every swapped building the house, hut or hall it was', () => {
     for (const regionId of Object.keys(GIVEN)) {
       const site = siteFor(regionId);
-      // (A landmark tree built as a model, the Mother Tree or the Elder Banyan, is no house.)
-      for (const p of townOf(site).filter((x) => x.model && x.kind !== 'prop' && x.kind !== 'stele' && x.kind !== 'oldTree')) {
+      // (A landmark tree built as a model, the Mother Tree or the Elder Banyan, is no house, nor is a sect's own gate.)
+      for (const p of townOf(site).filter((x) => x.model && x.kind !== 'prop' && x.kind !== 'stele' && x.kind !== 'oldTree' && x.kind !== 'gate')) {
         expect(['house', 'hut', 'hall'], `${regionId} ${p.model}`).toContain(p.kind);
         expect(p.venue, `${regionId} ${p.model}`).toBeUndefined();
         expect(p.solid).toBe(true);

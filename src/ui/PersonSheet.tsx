@@ -67,7 +67,7 @@ function PersonSheet({ id, onClose }: { id: string; onClose: () => void }) {
         </div>
       </div>
       {geniusEdge(id) > 0 && <span className="jade text-sm">A genius: fights as if well past the realm {def.name} stands at.</span>}
-      <div className="section-title">What {def.name} carries</div>
+      <h3 className="section-title">What {def.name} carries</h3>
       <div className="kv text-sm">
         <span>Weapon</span>
         <span>{gear.weapon ? `${gear.weapon.icon} ${gear.weapon.name}` : 'Bare hands'}</span>
@@ -76,7 +76,7 @@ function PersonSheet({ id, onClose }: { id: string; onClose: () => void }) {
         <span>Beast</span>
         <span>{beast ? `${beast.icon} ${beast.name}` : 'None'}</span>
       </div>
-      <div className="section-title">What {def.name} has been doing</div>
+      <h3 className="section-title">What {def.name} has been doing</h3>
       {(s.cast.deeds[id] ?? []).length ? (
         <ul className="col text-sm" style={{ gap: 4, margin: 0, paddingLeft: 18 }}>
           {[...(s.cast.deeds[id] ?? [])].reverse().map((d, i) => (
@@ -94,10 +94,10 @@ function PersonSheet({ id, onClose }: { id: string; onClose: () => void }) {
           {s.cast.feats[id]} {s.cast.feats[id] === 1 ? 'feat' : 'feats'} of their own: +{Math.round(FEAT_STRENGTH * Math.min(FEATS_COUNTED, s.cast.feats[id]) * 100)}% strength.
         </span>
       )}
-      <div className="section-title">Against you</div>
+      <h3 className="section-title">Against you</h3>
       <DuelMatchup me={me} them={them} />
       <PowerCompare mine={duelSide(me)} theirs={duelSide(them)} name={def.name} />
-      <div className="section-title">Between you</div>
+      <h3 className="section-title">Between you</h3>
       {/* Where you stand, what waits, what opens next (the Foundations audit, 8 Dec 2026). */}
       <PersonNext id={id} />
       <div className="kv text-sm">

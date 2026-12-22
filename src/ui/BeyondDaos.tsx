@@ -37,11 +37,11 @@ export function BeyondDaos() {
   if (s.player.realm < THRONE_REALM) return null;
   return (
     <>
-      <div className="section-title">Ruling the Daos</div>
+      <h2 className="section-title">Ruling the Daos</h2>
       <Throne />
       {s.player.realm >= PRESS_REALM && (
         <section className="panel col mb-4" style={{ gap: 4 }}>
-          <h3 style={{ margin: 0 }}>Suppression</h3>
+          <h2 className="h3" style={{ margin: 0 }}>Suppression</h2>
           <span className="text-sm">
             Every Dao you have mastered presses on every enemy, and their blows land softer: {pct(PRESS_PER_DAO)} for each, to {pct(PRESS_MAX)}.
           </span>
@@ -63,7 +63,7 @@ function Throne() {
   const changed = seats.join() !== s.beyond.throne.join();
   return (
     <section className="panel col mb-4" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>The Dao Throne</h3>
+      <h2 className="h3" style={{ margin: 0 }}>The Dao Throne</h2>
       {/* The Foundations audit, 8 Dec 2026: not the mortal kingdom's throne. */}
       <ThroneNotKingdom />
       <span className="text-sm">
@@ -184,7 +184,7 @@ function Supreme() {
   const [switching, setSwitching] = useState<DaoId | null>(null);
   return (
     <section className="panel col mb-4" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>The Supreme Dao</h3>
+      <h2 className="h3" style={{ margin: 0 }}>The Supreme Dao</h2>
       <span className="text-sm">
         One Dao you have mastered can go on past where every Dao stops: {SUPREME_LEVELS} levels more, each for {ITEMS.dao_seal.name}s. Choosing
         another starts the new one from the last level again, and half the seals spent come back.

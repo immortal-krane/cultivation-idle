@@ -51,13 +51,13 @@ export function AuctionHall() {
           refused, is the difference between a rule and a bug. */}
       {away && (
         <section className="panel col mb-4" style={{ borderColor: 'var(--gold)' }}>
-          <h3>You are not in the hall</h3>
+          <h2 className="h3">You are not in the hall</h2>
           <span className="muted">{away} The board below is what the criers are calling. You can read it from here, but bid only in the hall.</span>
         </section>
       )}
       <div className="two-col mb-4">
         <section className="panel col">
-          <h3>{open ? 'The hall is open' : 'The hall is shut'}</h3>
+          <h2 className="h3">{open ? 'The hall is open' : 'The hall is shut'}</h2>
           {open ? (
             <span className="muted">
               {hall ? <>The board is called in {hall.name}. </> : null}It closes at the end of the day. Anything you have not settled by then goes to
@@ -85,7 +85,7 @@ export function AuctionHall() {
         </section>
 
         <section className="panel col">
-          <h3>Renown</h3>
+          <h2 className="h3">Renown</h2>
           <span className="muted text-sm detail-2">
             Every lot you win in front of a full room is remembered. A name worth robbing is a name worth
             following home.
@@ -114,7 +114,7 @@ export function AuctionHall() {
 
       {open && s.auction.lots.length > 0 && (
         <>
-          <div className="section-title">Tonight's board</div>
+          <h2 className="section-title">Tonight's board</h2>
           <div className="grid">
             {s.auction.lots.map((lot) => (
               <Lot key={lot.uid} lot={lot} onMessage={setMessage} />
@@ -123,7 +123,7 @@ export function AuctionHall() {
         </>
       )}
 
-      <div className="section-title">Consignment</div>
+      <h2 className="section-title">Consignment</h2>
       <Consignment onMessage={setMessage} />
     </div>
   );
@@ -256,7 +256,7 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
   return (
     <div className="two-col">
       <section className="panel col">
-        <h3>Hand something to the house</h3>
+        <h2 className="h3">Hand something to the house</h2>
         <p className="muted text-sm detail-2">
           The auctioneer sells it at the next auction and keeps {CONSIGNMENT_FEE_PCT}%. Even after the
           cut it beats a shop, but you wait for your stones.
@@ -327,9 +327,9 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
       </section>
 
       <section className="panel col">
-        <h3>
+        <h2 className="h3">
           With the house ({s.auction.consignments.length}/{CONSIGN_SLOTS})
-        </h3>
+        </h2>
         {s.auction.consignments.length ? (
           s.auction.consignments.map((c, i) => (
             <div key={`${c.itemId}-${i}`} className="spread">

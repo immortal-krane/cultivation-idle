@@ -135,7 +135,7 @@ export function OwnTownPanel() {
   const name = ownTownName(s);
   return (
     <>
-      <div className="section-title">Your {town ? (tier.id === 'world' ? 'world' : tier.name.toLowerCase()) : 'town'}</div>
+      <h2 className="section-title">Your {town ? (tier.id === 'world' ? 'world' : tier.name.toLowerCase()) : 'town'}</h2>
       <section className="panel col mb-4" style={{ gap: 8 }}>
         <span className="muted text-sm">
           {town
@@ -180,7 +180,7 @@ export function InnerWorldPanel() {
   const harmony = innerHarmony(s);
   return (
     <>
-      <div className="section-title">The world inside you</div>
+      <h2 className="section-title">The world inside you</h2>
       <section className="panel col mb-4" style={{ gap: 8 }}>
         <span className="muted text-sm">
           Five lands, one for each phase. Each feeds the next as water feeds wood and wood feeds fire: a land counts half of the one before it. Keep all five within a level of each other for harmony.

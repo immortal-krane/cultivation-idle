@@ -69,6 +69,10 @@ test.describe('the Dao Companion page', () => {
 
   test('the page is a screen, not a scroll', async ({ page }) => {
     await openCompanions(page, cultivator('male'));
+    // The note of time away is not the page's: with a fixture save some days old it stands above it.
+    const away = page.getByRole('button', { name: 'Put this away' });
+    if (await away.isVisible()) await away.click();
+    await expect(away).toHaveCount(0);
     const height = await page.locator('#main').evaluate((el) => el.scrollHeight);
     // Six real cards tile two-up on a desktop and stack on a phone, so the bound has to know which
     // it is looking at. It was 3107px on a desktop when eight placeholders were padding it out.

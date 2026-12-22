@@ -36,7 +36,7 @@ export function MaskShut({ what, children }: { what: Parameters<typeof maskShut>
   if (!why) return <>{children}</>;
   return (
     <section className="panel col" style={{ gap: 8 }}>
-      <h3>🎭 In a mask</h3>
+      <h2 className="h3">In a mask</h2>
       <span className="text-sm">{why}</span>
       <button className="small primary" style={{ alignSelf: 'flex-start' }} onClick={() => game.wearMask(false)}>
         Take the mask off
@@ -71,7 +71,7 @@ export function YourNamePanel() {
   const blocked = maskBlocker(s, maskName);
   return (
     <section className="panel col stack-2" data-focus="your-name">
-      <h3>Your name in the world</h3>
+      <h2 className="h3">Your name in the world</h2>
       <span className="muted text-sm detail-2">
         Fame and infamy come from deeds, not your realm, land by land, and word spreads slowly to the lands a road away. Fame softens prices and brings a
         hero&rsquo;s requests; infamy bars some doors and opens the black stalls and the Ghost Market wider.

@@ -1,3 +1,4 @@
+import { an } from '../engine/numText';
 import type { GameState } from '../engine/state';
 import { professionCap } from './skills';
 import { levelFromXp } from '../engine/xp';
@@ -33,6 +34,8 @@ import { FIRST_HALLS, MAX_HALL_LEVEL, REPUTATION_TIERS } from './ownSect';
 import { DAO_TRIALS } from './daoTrials';
 import { SECT_RANKS } from './sects';
 import { FISH } from './fishing';
+import { SEASON_ORDER, SEASONS } from './time';
+import type { SeasonId } from './types';
 import { REACTIONS } from './moments';
 
 // Achievements. See docs/SPEC.md (M7) §3.
@@ -143,6 +146,8 @@ const IDEAS_IN_A_DAO = Math.min(...ALL_DAO_ORDER.map((id) => DAO_IDEAS[id]?.leng
 const KINGS = HUNTING_GROUNDS.flatMap((g) => (g.king ? [g.king] : []));
 /** Fish caught in any life (a lifelong count), or in this life's fish book (saves from before that count). */
 const fishCaught = (s: GameState, id: string) => stat(s, `caught_${id}`) > 0 || Object.values(s.fishing?.book ?? {}).some((seen) => seen.includes(id));
+/** Whether a harvest has been brought in by hand in this season, in any life (Game.harvest). */
+const handHarvestedIn = (s: GameState, season: SeasonId) => stat(s, `handHarvest_${season}`) > 0;
 const fishKnown = (s: GameState) => FISH.filter((f) => fishCaught(s, f.id)).length;
 const kingsHunted = (s: GameState) => KINGS.filter((id) => stat(s, `hunted_${id}`) > 0).length;
 const skillLevels = (s: GameState) =>
@@ -289,6 +294,8 @@ const LIST: AchievementDef[] = [
   statA('worthyDeed', 'A Worthy Deed', '🎖️', 'cultivation', 8, 'Break through five times with the deed your realm’s peak asked done.', 'deedBreakthroughs', 5),
   statA('heavenPrepared', 'Heaven Came Prepared', '🧿', 'cultivation', 8, 'Live through a tribulation storm with your wards brought to their full share.', 'wardedStorms', 1),
   a('craftsmansEstate', 'Craftsman’s Estate', '🏺', 'abode', 10, `Raise every crafting room of your abode to its top level: ${ESTATE_ROOMS.map((r) => r.name).join(', ')}.`, (s) => [ESTATE_ROOMS.filter((r) => (s.abode.rooms[r.id] ?? 0) >= r.maxLevel).length, ESTATE_ROOMS.length]),
+  // The seasons are the calendar's own (data/time.ts): counted by hand alone, since a field set to harvest itself passes through all four with nobody there.
+  a('ringOfSeasons', 'The Ring of Four Seasons', '🍂', 'artisan', 8, 'Bring in a harvest with your own hands in spring, in summer, in autumn and in winter. A field that harvests itself does not count.', (s) => [SEASON_ORDER.filter((x) => handHarvestedIn(s, x)).length, SEASON_ORDER.length]),
   a('groundToStand', 'Ground to Stand On', '🏞️', 'dao', 8, `Grow a world of the Three Thousand to ${WORLD_STAGES[HABITABLE]}.`, (s) => [grownTo(s, HABITABLE) ? 1 : 0, 1]),
   a('universeOwn', 'A Universe of One’s Own', '🌌', 'dao', 15, `Grow a world of the Three Thousand to ${WORLD_STAGES[SANCTUARY]}, its last stage.`, (s) => [grownTo(s, SANCTUARY) ? 1 : 0, 1]),
   a('treasuresInTune', 'Treasures in Tune', '🎐', 'fortune', 10, `Fill every attunement place, ${TUNE_SLOTS} or more, with treasures of one element.`, () => [0, 1]), // counted in engine/systems/achievements.ts (a load cycle otherwise)
@@ -454,11 +461,11 @@ const LIST: AchievementDef[] = [
   // Your sect (docs/SPEC.md, stage 3)
   a('sectFounded', 'A Mountain of Your Own', '⛰️', 'sect', 5, 'Found a sect of your own.', (s) => [s.ownSect.founded ? 1 : 0, 1]),
   a('halls10', 'Builder of Halls', '🏗️', 'sect', 4, 'Raise your sect’s halls 10 levels in all.', (s) => [hallLevels(s), 10]),
-  a('allHalls', 'The Mountain Complete', '🏯', 'sect', 10, 'Raise every hall of your sect to its full height.', (s) => [firstHallLevels(s), ALL_HALLS]),
+  a('allHalls', 'The Mountain Complete', '🏯', 'sect', 10, 'Raise each of your sect’s first six halls to level 5.', (s) => [firstHallLevels(s), ALL_HALLS]),
   a('fullHall', 'A Full Hall', '👥', 'sect', 6, 'Have 20 disciples in your sect at once.', (s) => [s.ownSect.disciples.length, 20]),
   a('discipleSevering', 'A Sect of Masters', '🧘', 'sect', 5, 'Have a sect disciple reach Spirit Severing.', (s) => [Math.max(-1, ...s.ownSect.disciples.map((d) => d.realm)) >= 5 ? 1 : 0, 1]),
-  a('greatSect', 'Among the Great', '🏮', 'sect', 6, `Make your sect a ${REPUTATION_TIERS[3].name}.`, (s) => [s.ownSect.reputation, REPUTATION_TIERS[3].min]),
-  a('dominantSect', 'The Region Follows', '🌄', 'sect', 10, `Make your sect a ${REPUTATION_TIERS[4].name}.`, (s) => [s.ownSect.reputation, REPUTATION_TIERS[4].min]),
+  a('greatSect', 'Among the Great', '🏮', 'sect', 6, `Make your sect ${an(REPUTATION_TIERS[3].name)}.`, (s) => [s.ownSect.reputation, REPUTATION_TIERS[3].min]),
+  a('dominantSect', 'The Region Follows', '🌄', 'sect', 10, `Make your sect ${an(REPUTATION_TIERS[4].name)}.`, (s) => [s.ownSect.reputation, REPUTATION_TIERS[4].min]),
   a('raids10', 'The Gate Holds', '🛡️', 'sect', 4, 'Turn back 10 raids on your sect.', (s) => [s.ownSect.raidsWon, 10]),
   statA('raidersCut', 'Wall of the Mountain', '🗻', 'sect', 6, 'Cut down 50 raiders at your gate yourself.', 'raidersCut', 50),
   statA('errands', 'Sent Out, Come Home', '📯', 'sect', 3, 'Have your disciples come back from 25 errands.', 'errandsDone', 25),
@@ -583,7 +590,7 @@ const COUNTS_OF: Record<string, AchievementCounts> = {
   madeByHand: 'lives', harderByChoice: 'lives', handsRemember: 'lives', wordOfWard: 'lives', rightCounter: 'lives', duetOfBlades: 'lives',
   worthyCompanion: 'lives', everyShore: 'lives',
   rootReborn: 'lives', fiveToOne: 'lives', atlasOfRoots: 'lives', formOwn: 'lives', lampsFirmament: 'best', threeRoadsOneLife: 'life', threeWays: 'lives',
-  groundToStand: 'lives', universeOwn: 'lives', treasuresInTune: 'life', worthyDeed: 'lives', heavenPrepared: 'lives', craftsmansEstate: 'life',
+  groundToStand: 'lives', universeOwn: 'lives', treasuresInTune: 'life', worthyDeed: 'lives', heavenPrepared: 'lives', craftsmansEstate: 'life', ringOfSeasons: 'lives',
 };
 
 /** The collections: what is still missing, by name (Many Forms of Life's is set in engine/systems/achievements.ts). */
@@ -596,6 +603,7 @@ const MISSING_OF: Record<string, (s: GameState) => string[]> = {
   elementsTalk: (s) => REACTIONS.filter((r) => !(s.fights?.reactions ?? []).includes(r.id)).map((r) => r.name),
   fishBook: (s) => FISH.filter((f) => !fishCaught(s, f.id)).map((f) => f.name),
   craftsmansEstate: (s) => ESTATE_ROOMS.filter((r) => (s.abode.rooms[r.id] ?? 0) < r.maxLevel).map((r) => r.name),
+  ringOfSeasons: (s) => SEASON_ORDER.filter((x) => !handHarvestedIn(s, x)).map((x) => SEASONS[x].name),
   atlasOfRoots: (s) => NAMED_ROOTS.filter((r) => !rootsFound(s).includes(r.id)).map((r) => r.name),
   everyShore: (s) => { const been = shoresVisited(s); return REGION_MAP.filter((r) => !been.has(r.id)).map((r) => REGIONS.find((x) => x.id === r.id)?.name ?? r.id); },
 };

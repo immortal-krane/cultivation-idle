@@ -1,3 +1,4 @@
+import { an, theName } from '../../engine/numText';
 import { combatAllies } from '../../engine/systems/allies';
 import { ProjectionCard } from '../BreakthroughCircle';
 import { BELOW_OPENS } from '../../data/worldBelow';
@@ -153,10 +154,10 @@ export function CombatPage({ region: opening }: { region?: string }) {
       <PageTabs
         label="Combat"
         tabs={[
-          ['hunting', '⚔️ Hunting'],
-          ['dungeons', '🏯 Dungeons'],
-          ['events', <>⚡ World Events{eventsWaiting(game) && <span className="nav-dot" aria-label="something is waiting" />}</>],
-          ['preparation', '🎒 Preparation'],
+          ['hunting', 'Hunting'],
+          ['dungeons', 'Dungeons'],
+          ['events', <>World Events{eventsWaiting(game) && <span className="nav-dot" aria-label="something is waiting" />}</>],
+          ['preparation', 'Preparation'],
         ]}
         value={section}
         onChange={setSection}
@@ -868,7 +869,7 @@ function DungeonList() {
           <span>Entry</span>
           {d.key ? (
             <span className={itemCount(s, d.key) <= 0 ? 'danger-text' : ''}>
-              {ITEMS[d.key].icon} one {ITEMS[d.key].name}, one run (you hold {itemCount(s, d.key)})
+              {ITEMS[d.key].icon} one {ITEMS[d.key].name}, one run (you hold {itemCount(s, d.key).toLocaleString()})
             </span>
           ) : (
             <span className={s.spiritStones < d.entryStones ? 'danger-text' : ''}>💠 {fmt(d.entryStones)}</span>
@@ -1059,7 +1060,7 @@ function DefeatPanel() {
   return (
     <section className="panel col mb-3 defeat-report" aria-label="Why you lost">
       <div className="spread wrap">
-        <h3 style={{ margin: 0 }}>Why you lost to {m?.name ?? 'your foe'}</h3>
+        <h2 className="h3" style={{ margin: 0 }}>Why you lost to {m?.name ?? 'your foe'}</h2>
         <button className="small" onClick={() => game.dismissDefeat()}>
           Put it away
         </button>
@@ -1163,17 +1164,20 @@ function AutoHealSettings() {
           </option>
         ))}
       </SteadySelect>
-      <span className="muted">below</span>
-      {/* Typed freely, kept once you leave the box or press Enter (ui/DraftNumber.tsx). */}
-      <DraftNumber
-        aria-label="Heal below this share of vitality"
-        min={5}
-        max={95}
-        value={s.autoHeal.thresholdPct}
-        onCommit={(n) => game.setAutoHeal(s.autoHeal.itemId, n)}
-        style={{ width: 70 }}
-      />
-      <span className="muted">% vitality</span>
+      {/* One group, so the number never wraps away from its words on a phone. */}
+      <span className="row nowrap" style={{ gap: 6 }}>
+        <span className="muted">below</span>
+        {/* Typed freely, kept once you leave the box or press Enter (ui/DraftNumber.tsx). */}
+        <DraftNumber
+          aria-label="Heal below this share of vitality"
+          min={5}
+          max={95}
+          value={s.autoHeal.thresholdPct}
+          onCommit={(n) => game.setAutoHeal(s.autoHeal.itemId, n)}
+          style={{ width: 70 }}
+        />
+        <span className="muted">% vitality</span>
+      </span>
       {ITEMS[s.autoHeal.itemId ?? '']?.pill?.toxicity ? (
         <span className="faint text-xs" style={{ flexBasis: '100%' }}>
           Each pill adds {ITEMS[s.autoHeal.itemId!].pill!.toxicity} toxicity. Once yours is over its limit, auto-heal holds off until it falls,
@@ -1300,7 +1304,7 @@ function TalismanTab() {
               </span>
               {t.talisman?.buff && held > 0 && (
                 <button className="small" onClick={() => game.usePill(kinds[0].id)}>
-                  Use {kinds[0].baseId ? `a ${gradeNameOf(kinds[0].id)} one` : 'one'}
+                  Use {kinds[0].baseId ? `${an(gradeNameOf(kinds[0].id))} one` : 'one'}
                 </button>
               )}
             </div>
@@ -1509,7 +1513,7 @@ function DungeonControls({ dungeonId, running }: { dungeonId: string; running: b
           <button className="primary" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.resumeDungeon(dungeonId)}>
             Go back in at floor {paused.index + 1}
           </button>
-          <ConfirmButton className="small" question={`Let go of the run in the ${d.name}? Its entry is not given back.`} confirm="Let it go" onConfirm={() => game.forgetDungeonRun(dungeonId)}>
+          <ConfirmButton className="small" question={`Let go of the run in ${theName(d.name)}? Its entry is not given back.`} confirm="Let it go" onConfirm={() => game.forgetDungeonRun(dungeonId)}>
             Let it go
           </ConfirmButton>
         </div>
@@ -1518,7 +1522,7 @@ function DungeonControls({ dungeonId, running }: { dungeonId: string; running: b
   }
   return (
     <div className="row wrap" style={{ gap: 6, alignItems: 'center' }}>
-      <select aria-label={`How many runs of the ${d.name}`} value={runs} onChange={(e) => setRuns(Number(e.target.value))}>
+      <select aria-label={`How many runs of ${theName(d.name)}`} value={runs} onChange={(e) => setRuns(Number(e.target.value))}>
         {RUN_CHOICES.map((n) => (
           <option key={n} value={n}>
             {n === 0 ? 'Keep going' : `${n} ${n === 1 ? 'run' : 'runs'}`}

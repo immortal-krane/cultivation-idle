@@ -1,3 +1,4 @@
+import { an } from '../../engine/numText';
 import { Fragment } from 'react';
 import { GameIcon } from '../art/GameIcon';
 import { guArt } from '../art/gameArt';
@@ -58,7 +59,7 @@ export function GuPage() {
 
       {!unlocked ? (
         <section className="panel col">
-          <h3>You do not know how yet</h3>
+          <h2 className="h3">You do not know how yet</h2>
           <p className="muted">
             Refining something that is alive, and keeping it alive inside you, wants Beast Taming{' '}
             {GU_UNLOCK_TAMING_LEVEL}. Until then the worms would simply eat you.
@@ -108,7 +109,7 @@ function Aperture() {
   return (
     <div className="two-col mb-4">
       <section className="panel col">
-        <h3>The aperture</h3>
+        <h2 className="h3">The aperture</h2>
         <Bar
           kind="violet"
           value={used(s)}
@@ -130,7 +131,7 @@ function Aperture() {
       </section>
 
       <section className="panel col">
-        <h3>Today's bill</h3>
+        <h2 className="h3">Today's bill</h2>
         {bill.length === 0 ? (
           <span className="muted">Nothing lives in you yet, so nothing is owed.</span>
         ) : (
@@ -294,7 +295,7 @@ function Refinery() {
             ) : (
               <ConfirmButton
                 className="primary"
-                question={`Refine a ${def.name}? It will eat ${def.upkeep.qty} ${ITEMS[def.upkeep.itemId]?.name ?? def.upkeep.itemId} every in-game day (four real minutes) for as long as it lives, and goes dormant without.`}
+                question={`Refine ${an(def.name)}? It will eat ${def.upkeep.qty} ${ITEMS[def.upkeep.itemId]?.name ?? def.upkeep.itemId} every in-game day (four real minutes) for as long as it lives, and goes dormant without.`}
                 confirm="Refine it"
                 onConfirm={() => game.refineGu(def.id)}
               >
@@ -325,7 +326,7 @@ function RefineUpward({ uid }: { uid: number }) {
       </summary>
       <div className="col stack-1" style={{ marginTop: 6 }}>
         <span className="faint text-xs">
-          Another of its kind refined into it: its ability half again as strong, a rank heavier in the aperture, and it eats one more a day.
+          Another of its kind refined into it: its ability stronger by half of what it first was, a rank heavier in the aperture, and it eats one more a day.
         </span>
         <div className="row wrap">
           <span className={`item-qty ${s.spiritStones < cost.stones ? 'short' : ''}`}>💠 {fmt(cost.stones)}</span>
@@ -360,7 +361,7 @@ function KillerMoves() {
   return (
     <section className="panel col mb-4">
       <div className="spread wrap">
-        <h3>Killer moves</h3>
+        <h2 className="h3">Killer moves</h2>
         <span className="text-sm">{active.size} active</span>
       </div>
       <span className="faint text-xs">Certain Gu held together, all awake, make a killer move on top of their own abilities. A killer move’s growth multiplies your other bonuses rather than adding to them.</span>

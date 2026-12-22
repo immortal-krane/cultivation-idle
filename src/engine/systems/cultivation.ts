@@ -8,7 +8,7 @@ import { carries, carryOf, wallRefund } from './carryRecords';
 import { MOUNTAIN_MULT, MOUNTAIN_SEC } from '../../data/carry';
 import { OVERFLOW_MIN, SECOND_ATTEMPT } from '../../data/imprints';
 import { impNow, impOf, noteGrades, onceIn, owns, prefsNow } from './imprints';
-import { amount } from '../numText';
+import { amount, an } from '../numText';
 import { seasonToxicityMult, weatherCultivation } from './weather';
 import { heldText, roadHeld } from './routes';
 import { healShare } from './aroundFights';
@@ -32,6 +32,7 @@ import { CORE_GRADES, FOUNDATION_GRADES, gradeForScore, REALMS, SOUL_STRENGTHS, 
 import { GENERATES, HAIRLINE_INJURY_MULT, HAIRLINE_JADE_ID, HARMONY_KEEP, HARMONY_PER_ELEMENT, MULTI_PER_ELEMENT, OVERCOMES, rootBinding, rootPace, VARIANT_BASE } from '../../data/roots';
 import type { BaseElement, Element } from '../../data/types';
 import { nextFloat, randRange } from '../rng';
+import { stepStamp } from '../stepMemo';
 import { addStat, type BreakthroughRecord, type GameContext, type GameState, type ModifierTotals, type SpiritRoot } from '../state';
 import { playerStats, toxicityThreshold } from '../stats';
 import { currentLocation, qiDensity } from './abode';
@@ -78,8 +79,17 @@ function baseOf(e: Element): BaseElement {
 }
 
 export function elementCompatibility(state: GameState): { mult: number; label: string } {
-  return manualCompatibility(state.player.root, state.player.manual, compatRoot(state), originElement(state));
+  // Every step's cultivation asks; within a stretch of steps only a change the game is told of can alter it (stepMemo.ts).
+  const stamp = stepStamp();
+  const { root, manual } = state.player;
+  if (stamp >= 0 && match.stamp === stamp && match.root === root && match.manual === manual) return match.found;
+  const found = manualCompatibility(root, manual, compatRoot(state), originElement(state));
+  match = { stamp, root, manual, found };
+  return found;
 }
+
+/** The last answer elementCompatibility gave. */
+let match: { stamp: number; root: GameState['player']['root'] | null; manual: string; found: { mult: number; label: string } } = { stamp: -1, root: null, manual: '', found: { mult: 1, label: '' } };
 
 /**
  * A multi-element manual demands every element it names, and runs slower for each one past the
@@ -521,7 +531,7 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
   if (own > 0) {
     const u = s.uniqueDao;
     requirements.push({
-      label: `${u.id ? `Your own Dao at level ${own} (yours: ${u.level})` : `Your own Dao at level ${own}: take one on the Dao page, from two Daos at Unity`}, or ${unityInPlaceOfOwn(own)} Daos at Unity (yours: ${unityDaoCount(s)})`,
+      label: `${u.id ? `Your own Dao at level ${own} (yours: ${u.level})` : `Your own Dao at level ${own} (make it on the Dao page from two Daos at Unity)`}, or ${unityInPlaceOfOwn(own)} Daos at Unity (yours: ${unityDaoCount(s)})`,
       met: ownDaoGateMet(s, own),
       go: 'dao',
     });
@@ -670,6 +680,8 @@ function enterRealm(g: GameContext, successChance: number, steadied = 0): void {
   const p = s.player;
   const c = s.circulation;
   const target = REALMS[p.realm + 1];
+  // A failure got past is behind you: struck out later, it gave the old realm's full bar to the new one.
+  s.beyond.lastFailure = null;
   const luck = luckyRoll(s.rng, effectiveLuck(s, g.mods()));
   const before = headlineFigures(s, g.mods());
 
@@ -677,11 +689,11 @@ function enterRealm(g: GameContext, successChance: number, steadied = 0): void {
     // Failing at the wall steadies the next try; it does not build a better foundation.
     p.foundationGrade = foundationGradeFor(successChance - steadied, luck, c.purity, c.flaws, fineness(s));
     const grade = FOUNDATION_GRADES.find((x) => x.id === p.foundationGrade)!;
-    g.log(`You have established a ${grade.name}.`, grade.cultivationPct < 0 ? 'warning' : 'success');
+    g.log(`You have established ${an(grade.name)}.`, grade.cultivationPct < 0 ? 'warning' : 'success');
   } else if (target.id === 'coreFormation') {
     const grade = gradeForScore(CORE_GRADES, coreScore(s, successChance, luck));
     p.coreGrade = grade.id;
-    g.log(`Your foundation condenses into a ${grade.name}.`, grade.minScore >= 49 ? 'success' : 'warning');
+    g.log(`Your foundation condenses into ${an(grade.name)}.`, grade.minScore >= 49 ? 'success' : 'warning');
   } else if (target.id === 'nascentSoul') {
     const grade = gradeForScore(SOUL_STRENGTHS, soulScore(s, luck));
     p.soulStrength = grade.id;
@@ -898,7 +910,9 @@ export function inPersonBlocker(state: GameState): string | null {
  */
 export function attemptBreakthrough(g: GameContext, pillIds: string[], inPerson: boolean | 'hand' = false): BreakthroughOutcome | null {
   const s = g.state;
-  if (!nextRealmAvailable(s)) return null;
+  // One storm at a time: a second breakthrough under the first entered two realms for one
+  // realm's cultivation (security audit, 2026-12-22). The page hides the button; this is the rule.
+  if (s.storm || !nextRealmAvailable(s)) return null;
   const preview = breakthroughChance(g, pillIds);
   if (preview.requirements.some((r) => !r.met)) return null;
   // The Spare Pill: what the roll would have needed without any pill.

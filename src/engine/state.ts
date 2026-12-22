@@ -28,7 +28,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, CombatElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 168;
+export const SAVE_VERSION = 169;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus' | 'rod';
 
@@ -2681,6 +2681,8 @@ export interface PersonalDiscipleState {
   prepared?: boolean;
   /** Breakthroughs of theirs you prepared: each makes them grow a little faster. */
   fine?: number;
+  /** Comprehension your lessons to them have spent and not yet given back (systems/lineage.ts, teach). */
+  given?: number;
 }
 
 export interface LineageState {
@@ -2691,6 +2693,8 @@ export interface LineageState {
   favourUsed: boolean;
   /** Called in but not yet spent on the thing it protects. */
   favourArmed: boolean;
+  /** The day lessons last gave more than they cost, and how many did (data/lineage.ts, TEACH_GAINS_A_DAY). */
+  lessonGains?: { day: string; n: number };
   disciples: PersonalDiscipleState[];
   candidates: PersonalDiscipleState[];
   candidateDay: number;
@@ -3395,6 +3399,10 @@ export interface GameState {
   soul: SoulState;
   /** Soul Energy in the hunt by hand (systems/hunt.ts): what it held, and when (real ms). */
   handSoul?: { energy: number; at: number };
+  /** How far this device's clock was put back and has not come forward again, in ms (game.ts, clockSteps). */
+  clockDebtMs?: number;
+  /** In a season: when the last foe felled by hand was paid for, in ms (systems/hunt.ts, handPace). */
+  handPaidTo?: number;
   /** The body method held (data/bodyMethods.ts), a learned body refinement art. */
   bodyMethod: string | null;
   /** The Body Road (data/bodyRoad.ts): body realms, Skin Tempering to Dao Body. */
@@ -3866,6 +3874,8 @@ function ledgerHour(s: GameState): StoneLedgerHour {
 
 /** Spirit stones in, and where from, for the ledger. */
 export function earnStones(s: GameState, amount: number, kind: string): void {
+  // One amount that is not a number would empty the purse at the next load (security audit, 2026-12-22).
+  if (!Number.isFinite(amount)) return;
   s.spiritStones += amount;
   if (!amount) return;
   // The richest you ever were, for the record of your deeds (roadmap stage 52).
@@ -3876,6 +3886,7 @@ export function earnStones(s: GameState, amount: number, kind: string): void {
 
 /** Spirit stones out, and where to. A negative amount is a refund: it comes back off the spending. */
 export function spendStones(s: GameState, amount: number, kind: string): void {
+  if (!Number.isFinite(amount)) return;
   s.spiritStones -= amount;
   if (!amount) return;
   const h = ledgerHour(s);

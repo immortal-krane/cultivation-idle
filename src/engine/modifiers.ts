@@ -1,3 +1,4 @@
+import { an } from './numText';
 import { forgedSources } from './systems/imprintCraft';
 import { ideaModifierSources } from './systems/daoIdeas';
 import { routeModifierSources } from './systems/routes';
@@ -186,7 +187,7 @@ export function collectSources(state: GameState): ModifierSource[] {
   sources.push(...beyondPathSources(state));
   sources.push(...immortalSources(state));
   const race = raceOf(state);
-  if (race.modifiers.length) sources.push({ source: `Born ${race.name === 'Divine' ? 'divine' : `a ${race.name.toLowerCase()}`}`, modifiers: race.modifiers });
+  if (race.modifiers.length) sources.push({ source: `Born ${race.name === 'Divine' ? 'divine' : an(race.name.toLowerCase())}`, modifiers: race.modifiers });
   // What a found race's state costs now: a Gu Spirit's swarm away (systems/races.ts).
   sources.push(...raceSources(state));
 

@@ -51,9 +51,9 @@ export function RankedBoard({ playing }: { playing: boolean }) {
   return (
     <section className="panel col" style={{ gap: 6 }} aria-labelledby="ranked-board-title">
       <div className="spread">
-        <h3 id="ranked-board-title" style={{ margin: 0 }}>
+        <h2 className="h3" id="ranked-board-title" style={{ margin: 0 }}>
           Ranked Ascent{ended ? ': final standings' : ''}
-        </h3>
+        </h2>
         <button className="small" onClick={() => setAsked((n) => n + 1)}>
           Refresh
         </button>

@@ -783,7 +783,7 @@ function StabilityMeter() {
         aria-valuemax={100}
         aria-valuenow={c.phase === 'accumulate' ? 0 : Math.round(c.stability)}
       >
-        <div className="fill" style={{ width: `${c.phase === 'accumulate' ? 0 : c.stability}%` }} />
+        <div className="fill" style={{ transform: `scaleX(${c.phase === 'accumulate' ? 0 : c.stability / 100})` }} />
         <div className="label">{c.phase === 'accumulate' ? '·' : `${c.stability.toFixed(0)} / 100`}</div>
       </div>
     </div>
@@ -803,7 +803,7 @@ function PurityMeter({ cap }: { cap: number }) {
         aria-valuemax={Math.max(100, cap)}
         aria-valuenow={Math.round(c.purity)}
       >
-        <div className="fill" style={{ width: `${Math.min(100, (c.purity / Math.max(100, cap)) * 100)}%` }} />
+        <div className="fill" style={{ transform: `scaleX(${Math.min(1, c.purity / Math.max(100, cap))})` }} />
         {cap < 100 && <div className="cap-mark" style={{ left: `${cap}%` }} title={`Cap ${cap} (flaws)`} />}
         <div className="label">
           {c.purity.toFixed(1)} / {cap} max
@@ -826,7 +826,7 @@ function TurbulenceMeter({ turbulent }: { turbulent: boolean }) {
         aria-valuemax={100}
         aria-valuenow={Math.round(c.turbulence)}
       >
-        <div className="fill" style={{ width: `${c.turbulence}%` }} />
+        <div className="fill" style={{ transform: `scaleX(${Math.min(1, c.turbulence / 100)})` }} />
         <div className="label">{c.turbulence.toFixed(0)}</div>
       </div>
     </div>
@@ -1811,16 +1811,18 @@ function PillsPanel() {
     key,
   );
   // A fold, closed by default like every other in the game, with the count in its summary so a
-  // shut panel still says whether there is anything inside it.
+  // shut panel still says whether there is anything inside it. Its rows are made only while it is
+  // open: shut, they were still worked out ten times a second, pill by pill, for nobody.
+  const [open, setOpen] = useState(false);
   return (
-    <details className="panel venue">
+    <details className="panel venue" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>
         <span className="venue-title">Cultivation Pills</span>
         <span className="faint text-xs">{pills.length === 0 ? 'none held' : `${pills.length} kind${pills.length === 1 ? '' : 's'} held`}</span>
       </summary>
       <div className="col stack-2">
         {pills.length === 0 && <div className="faint">Refine pills with Alchemy to support your cultivation.</div>}
-        {pills.map((id) => {
+        {open && pills.map((id) => {
           const fx = pillEffects(game, id);
           return (
           <div key={id} className="spread wrap item-row" style={{ alignItems: 'flex-start' }}>
@@ -1867,7 +1869,7 @@ function PurityCapLine({ cap }: { cap: number }) {
   const flaws = s.circulation.flaws;
   return (
     <div className="faint text-xs detail-2">
-      Max purity {cap}: 100
+      Max purity {cap}. Base 100
       {from.map((x) => `, ${x.value > 0 ? '+' : ''}${Math.round(x.value * 10) / 10} ${x.source}`).join('')}
       {flaws > 0 && `, −${5 * flaws} for ${flaws === 1 ? 'a flaw' : `${flaws} flaws`}`}. Raised by the Yuzhen Pass among the meridians, the Dao of Crystal, and
       some cultivation methods (the Jade River Circulation among the first).

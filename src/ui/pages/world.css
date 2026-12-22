@@ -489,7 +489,7 @@
   text-shadow: 0 1px 3px #000, 0 0 12px rgba(0, 0, 0, 0.9);
 }
 .place-head p { margin: 0; line-height: 1.55; }
-.modal.has-art h2 { text-shadow: 0 1px 3px #000, 0 0 14px rgba(0, 0, 0, 0.9); }
+.modal.has-art h2:not(.h3) { text-shadow: 0 1px 3px #000, 0 0 14px rgba(0, 0, 0, 0.9); }
 
 .wm-corner-button { display: inline-flex; align-items: center; gap: 6px; }
 /* Up to a tablet, icons only: written out they covered half the top of the painting, Cloudsaddle
@@ -800,7 +800,7 @@
   width: min(520px, calc(100% - 32px));
   padding: 26px 28px 22px;
 }
-.modal.has-art h2 { font-size: var(--text-2xl); line-height: 1.1; }
+.modal.has-art h2:not(.h3) { font-size: var(--text-2xl); line-height: 1.1; }
 .modal-title { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .modal-seal {
   flex: none;

@@ -135,7 +135,7 @@ export function unionMarket(skill: SkillId): { itemId: string; price: number }[]
 export function buyFromUnion(g: GameContext, skill: SkillId, itemId: string, qty: number): boolean {
   const s = g.state;
   const good = unionMarket(skill).find((x) => x.itemId === itemId);
-  const n = Math.max(1, Math.floor(qty));
+  const n = Math.max(1, Math.floor(Number(qty)) || 1);
   if (!union(s, skill).hallmark || !good || s.spiritStones < good.price * n) return false;
   spendStones(s, good.price * n, 'Craft unions');
   addItem(s, itemId, n);

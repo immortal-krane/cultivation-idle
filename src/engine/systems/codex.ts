@@ -141,9 +141,9 @@ function buildSources(): Record<string, ItemSource[]> {
     const focus = `dungeon:${d.id}`;
     for (const l of d.chest.loot) {
       const sure = l.chance >= 1;
-      add(l.itemId, { text: sure ? `Every clear of the ${d.name}: always in its chest` : `In the chest of the ${d.name}, ${Math.round(l.chance * 100)}% a clear`, hint: 'In a dungeon’s chest', page: 'combat', to: 'combat:dungeons', focus, chance: !sure });
+      add(l.itemId, { text: sure ? `Every clear of ${theName(d.name)}: always in its chest` : `In the chest of ${theName(d.name)}, ${Math.round(l.chance * 100)}% a clear`, hint: 'In a dungeon’s chest', page: 'combat', to: 'combat:dungeons', focus, chance: !sure });
     }
-    for (const f of d.firstClear) add(f.itemId, { text: `Once only: for clearing the ${d.name} the first time`, hint: 'For clearing a dungeon', page: 'combat', to: 'combat:dungeons', focus, firstClear: d.id });
+    for (const f of d.firstClear) add(f.itemId, { text: `Once only: for clearing ${theName(d.name)} the first time`, hint: 'For clearing a dungeon', page: 'combat', to: 'combat:dungeons', focus, firstClear: d.id });
   }
 
   // What a travelling merchant carries (data/merchants.ts). Where they are and what is on the stall is
@@ -271,7 +271,7 @@ function judgeMerchant(state: GameState, src: ItemSource, itemId: string): Usabl
     case 'otherStock':
       return { ...src, ...at, text: `${who}, ${st.where.here ? `in ${town.name}` : `on the road to ${town.name}`}, carries other goods this visit`, ok: true, now: false, wait: nextLine };
     case 'outOfBand':
-      return { ...src, ok: false, why: state.player.realm < st.band![0] ? `${m.name} carries it for cultivators from ${realmTitle(st.band![0])}` : `${m.name} carries it only for cultivators up to ${realmTitle(st.band![1])}` };
+      return { ...src, ok: false, why: state.player.realm < st.band![0] ? `${m.name} sells it only to cultivators from ${realmTitle(st.band![0])}` : `${m.name} sells it only to cultivators up to ${realmTitle(st.band![1])}` };
   }
 }
 

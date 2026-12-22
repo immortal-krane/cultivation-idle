@@ -517,10 +517,17 @@ export const MAX_DISCIPLES = 3;
 
 /**
  * Teaching spends comprehension from your highest Dao: you hand over certainty you had. Their
- * breakthrough hands back more than the lessons cost.
+ * breakthrough hands back all the lessons cost and a little more, and never less than the return: a
+ * flat return paid back less than four lessons spent. The gain stays small because lessons take no time.
  */
 export const TEACH_PERCENT_COST = 6;
 export const TEACH_PERCENT_RETURN = 18;
+export const TEACH_PERCENT_GAIN = 3;
+/**
+ * Breakthroughs a day that teach you more than you spent. After those a lesson gives back exactly its
+ * cost: disciples taken, taught and sent away by the dozen were ten times contemplation's pace.
+ */
+export const TEACH_GAINS_A_DAY = 3;
 export const TEACH_PROGRESS = 0.18;
 /**
  * Once every Dao you hold is at Unity, your own included, there is no comprehension left to give

@@ -15,12 +15,18 @@ export function weatherNow(state: GameState): Weather & { effect: WeatherEffect 
   return weatherAtSec(state, state.time.worldSec);
 }
 
+/** The last hour's sky worked out (weatherAtSec). */
+let sky: { regionId: string; day: number; hour: number; w: Weather } = { regionId: '', day: NaN, hour: -1, w: { kind: 'clear', strength: 0, label: '' } };
+
 /** The weather where you stand at a moment of the world's clock. */
 function weatherAtSec(state: GameState, sec: number): Weather & { effect: WeatherEffect } {
-  const cal = calendarAt(sec);
   const regionId = state.map?.regionId ?? 'azureFoothills';
   const day = Math.floor(sec / DAY_REAL_SEC);
-  const w = weatherAt(regionId, day, cal.hour, cal.season, LAND[regionId]?.seed ?? 1);
+  // The hour as the calendar tells it (calendarAt), without the rest of the calendar.
+  const hour = Math.floor(Math.floor((sec / DAY_REAL_SEC - day) * 24 * 60) / 60);
+  // The sky of one hour in one land never changes, and each step asks for it several times over.
+  if (sky.regionId !== regionId || sky.day !== day || sky.hour !== hour) sky = { regionId, day, hour, w: weatherAt(regionId, day, hour, calendarAt(sec).season, LAND[regionId]?.seed ?? 1) };
+  const w = sky.w;
   const calm = WEATHER_EFFECTS[w.kind] ?? WEATHER_EFFECTS.clear;
   return { ...w, effect: (w.violent && VIOLENT_EFFECTS[w.kind]) || calm };
 }

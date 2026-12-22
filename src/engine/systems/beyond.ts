@@ -1,3 +1,4 @@
+import { an } from '../numText';
 import { raceFound } from './races';
 import { MONSTERS } from '../../data/combat';
 import { DAOS, daoFruitFor, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
@@ -66,7 +67,7 @@ export function masteredDaos(state: GameState): DaoId[] {
 
 /** Why the throne cannot be seated with these Daos now, or null. */
 export function throneBlocker(state: GameState, ids: DaoId[], now: number): string | null {
-  if (state.player.realm < THRONE_REALM) return `The Dao Throne is a ${realmTitle(THRONE_REALM)}’s.`;
+  if (state.player.realm < THRONE_REALM) return `The Dao Throne is ${an(realmTitle(THRONE_REALM))}’s.`;
   if (ids.length > THRONE_SEATS) return `It has ${THRONE_SEATS} seats.`;
   if (new Set(ids).size !== ids.length) return 'A Dao can sit in one seat.';
   const mastered = new Set(masteredDaos(state));
@@ -98,7 +99,7 @@ export function daoPress(state: GameState): number {
 
 /** Why this Dao cannot be made your Supreme Dao now, or null. */
 export function supremeChoiceBlocker(state: GameState, id: DaoId): string | null {
-  if (state.player.realm < SUPREME_REALM) return `The Supreme Dao is a ${realmTitle(SUPREME_REALM)}’s.`;
+  if (state.player.realm < SUPREME_REALM) return `The Supreme Dao is ${an(realmTitle(SUPREME_REALM))}’s.`;
   if (!masteredDaos(state).includes(id)) return 'Only a Dao you have mastered.';
   if (state.beyond.supreme === id) return 'It is already your Supreme Dao.';
   return null;
@@ -175,7 +176,7 @@ export function setDefy(ctx: GameContext, on: boolean): boolean {
 export function heavenDefied(ctx: GameContext): void {
   addItem(ctx.state, DEFY_REWARD, 1);
   addStat(ctx.state, 'heavensDefied');
-  ctx.log(`🌩️ You struck back at heaven and stood. Where the last bolt fell lies a ${ITEMS[DEFY_REWARD].name}.`, 'success');
+  ctx.log(`🌩️ You struck back at heaven and stood. Where the last bolt fell lies ${an(ITEMS[DEFY_REWARD].name)}.`, 'success');
 }
 
 // ── Rewriting fate (Fate Severing) ───────────────────────
@@ -235,7 +236,7 @@ export function rewriteRoot(ctx: GameContext): boolean {
   const next = rewrittenRoot(root);
   if (fateBlocker(s) || !to || !next) return false;
   s.player.root = next;
-  return spendFate(ctx, 'root', `Your root is rewritten: a ${ROOT_GRADES[to].name} now, as if it had been one from birth.`);
+  return spendFate(ctx, 'root', `Your root is rewritten: ${an(ROOT_GRADES[to].name)} now, as if it had been one from birth.`);
 }
 
 export function rewritePhysique(ctx: GameContext, id: string): boolean {
@@ -313,7 +314,7 @@ export function forgeMult(state: GameState, slot: EquipSlot): number {
 
 /** Why the gear worn here cannot be tempered now, or null. */
 export function forgeBlocker(state: GameState, slot: EquipSlot): string | null {
-  if (state.player.realm < PRIMORDIAL_REALM) return `Primordial qi is a ${realmTitle(PRIMORDIAL_REALM)}’s.`;
+  if (state.player.realm < PRIMORDIAL_REALM) return `Primordial qi is ${an(realmTitle(PRIMORDIAL_REALM))}’s.`;
   if (!state.equipment[slot]) return 'Nothing is worn there.';
   const level = state.beyond.forged[slot] ?? 0;
   if (level >= FORGE_LEVELS) return 'It is tempered as far as primordial qi goes.';
@@ -372,7 +373,7 @@ export function ownRealmCandidates(state: GameState, boss: boolean): MonsterDef[
 
 /** Why a realm cannot be shaped this way now, or null. */
 export function shapeBlocker(state: GameState, d: OwnRealmDesign): string | null {
-  if (state.player.realm < REALM_MAKER_REALM) return `Shaping a realm is a ${realmTitle(REALM_MAKER_REALM)}’s.`;
+  if (state.player.realm < REALM_MAKER_REALM) return `Shaping a realm is ${an(realmTitle(REALM_MAKER_REALM))}’s.`;
   const name = d.name.trim();
   if (!name) return 'Give it a name.';
   if (name.length > OWN_REALM_NAME_MAX) return `A name of ${OWN_REALM_NAME_MAX} letters at most.`;

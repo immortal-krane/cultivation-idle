@@ -423,13 +423,20 @@ describe('Unity, and the fused Daos', () => {
     expect(dealt(g)).toBeGreaterThan(plain);
   });
 
-  it('Monsoon: bringing one crop in waters the rest a tenth nearer ready', () => {
+  it('Monsoon: bringing one crop in waters the rest by a tenth of the time it took, and quick rice no more than that', () => {
     const g = unity('rain');
     const crop = Object.values(CROP_BY_ID)[0];
     g.state.farming.plots[0] = { crop: crop.id, growthSec: growthTarget(crop), fertilized: false };
     g.state.farming.plots[1] = { crop: crop.id, growthSec: 0, fertilized: false };
     expect(harvest(g, 0)).toBe(true);
     expect(g.state.farming.plots[1].growthSec).toBeCloseTo(growthTarget(crop) * MONSOON_SHARE);
+    // Five-minute rice brought sixteen-hour ginseng in by the hour, when it was a tenth of the other's time.
+    const crops = Object.values(CROP_BY_ID).sort((x, y) => growthTarget(x) - growthTarget(y));
+    const [quick, slow] = [crops[0], crops[crops.length - 1]];
+    g.state.farming.plots[0] = { crop: quick.id, growthSec: growthTarget(quick), fertilized: false };
+    g.state.farming.plots[1] = { crop: slow.id, growthSec: 0, fertilized: false };
+    expect(harvest(g, 0)).toBe(true);
+    expect(g.state.farming.plots[1].growthSec).toBeCloseTo(growthTarget(quick) * MONSOON_SHARE);
   });
 
   it('Walking on Wind makes a short road no time at all', () => {

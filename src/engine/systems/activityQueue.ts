@@ -134,7 +134,7 @@ export function jobDoneLine(job: QueueJob): string {
   const name = jobName(job);
   if (job.kind === 'craft' && job.make !== undefined) return `${name} done, ${amount(job.produced ?? 0)} made.`;
   if (job.kind === 'craft' && job.until !== undefined) return `${name} done: you hold ${amount(job.until)}.`;
-  if (job.kind === 'craft') return `${name} done, ${amount(job.qty)} times.`;
+  if (job.kind === 'craft') return `${name} done, ${job.qty === 1 ? 'once' : `${amount(job.qty)} times`}.`;
   if (job.kind === 'fight' && job.make) return `${name} done: ${amount(job.got ?? 0)} ${ITEMS[job.make.itemId]?.name ?? ''} made, after ${amount(job.done)} ${job.done === 1 ? 'kill' : 'kills'}.`;
   if ((job.kind === 'fight' || job.kind === 'dungeon') && job.until) return `${name} done: you hold ${amount(job.until.qty)} ${ITEMS[job.until.itemId]?.name ?? ''}.`;
   return `${name} done.`;
@@ -371,6 +371,14 @@ export function unqueueMany(state: GameState, indices: number[]): boolean {
   return wasRunning;
 }
 
+/** A job the queue could have made itself: nothing else goes back in (security audit, 2026-12-22). */
+function jobKnown(job: QueueJob): boolean {
+  if (job.kind === 'craft') return !!SKILL_ACTIONS[job.actionId];
+  if (job.kind === 'fight') return !!REGIONS.find((r) => r.id === job.regionId)?.monsters.includes(job.monsterId);
+  if (job.kind === 'dungeon') return !!DUNGEON_BY_ID[job.dungeonId];
+  return job.kind === 'timed' && TIMED_ACTIVITIES.some((a) => a.id === job.activity);
+}
+
 /**
  * Put jobs just taken out back where they stood (roadmap stage 55: a line says what was taken out,
  * with Put it back). Each goes back at its old place, or at the end if the queue is shorter now, and
@@ -382,6 +390,7 @@ export function requeue(state: GameState, back: { index: number; job: QueueJob }
   const running = queueRunning(state);
   for (const { index, job } of [...back].sort((a, b) => a.index - b.index)) {
     if (queueRoom(state) <= 0) break;
+    if (!jobKnown(job)) continue;
     q.splice(Math.min(Math.max(0, index), q.length), 0, job);
   }
   return running && q[0] !== front;
@@ -412,7 +421,7 @@ function tryStart(g: GameContext, job: QueueJob): string | null {
   }
   if (job.kind === 'fight') {
     const region = REGIONS.find((r) => r.id === job.regionId);
-    if (!region || !MONSTERS[job.monsterId]) return 'That beast is not there';
+    if (!region?.monsters.includes(job.monsterId) || !MONSTERS[job.monsterId]) return 'That beast is not there';
     const below = belowBlocker(s, region) ?? realmFightBlocker(s) ?? woundBlocker(g);
     if (below) return below;
     if (s.combat) s.combat.nextMonsterId = job.monsterId;

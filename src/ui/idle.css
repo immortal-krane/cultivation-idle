@@ -290,7 +290,10 @@
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
-.app.page-guide .guide-body :is(p, ul, ol) { max-width: 76ch; }
+.app.page-guide .guide-body :is(p, ul, ol, dd), .app.page-legal .panel > :is(p, ul) { max-width: 76ch; }
+/* An explanation running the whole width of a desktop page was 200 letters a line: the eye loses its
+   place coming back. Lines laid out in a row or columns are not sentences, and keep their width. */
+.app .main :is(p, div):is(.muted, .faint):not(.row, .spread, .col, .grid, .stack-1, .stack-2, .stack-3, summary, details, table) { max-width: 96ch; }
 .app.page-guide .guide-body :is(h2,h3) { text-wrap: balance; }
 .app.page-galaxy .galaxy-filters { row-gap: 8px; }
 .app.page-galaxy .galaxy-list { font-variant-numeric: tabular-nums; }

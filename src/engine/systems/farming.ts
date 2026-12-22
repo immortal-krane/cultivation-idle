@@ -1,3 +1,4 @@
+import { an } from '../numText';
 import { takeWoodLaw } from './daoLaws';
 import { WOOD_LAW_MULT } from '../../data/daoLaws';
 import { onHarvested } from './namedRoots';
@@ -108,7 +109,7 @@ export function harvest(g: GameContext, index: number): boolean {
   // The Worldroot's rare propagation (systems/garden.ts): rare finds twice as often, and a seed back.
   if (crop.bonus && chance(s.rng, crop.bonus.chance * (fert?.rareMult ?? 1) * treeRareMult(s) * luckChanceMult(effectiveLuck(s, g.mods())))) {
     addItem(s, crop.bonus.itemId, 1);
-    g.log(`Your ${crop.name} harvest hides a ${ITEMS[crop.bonus.itemId].name}!`, 'loot');
+    g.log(`Your ${crop.name} harvest hides ${an(ITEMS[crop.bonus.itemId].name)}!`, 'loot');
   }
   const seedBack = treeSeedBack(s);
   if (seedBack > 0 && chance(s.rng, seedBack)) addItem(s, crop.seed, 1);
@@ -129,12 +130,13 @@ export function harvest(g: GameContext, index: number): boolean {
   onHarvested(g, plot);
   // Spirit Farming feeds the Dao of Wood and the Dao of Life (data/daos.ts: Life is fed by "Farming"), shared like any profession's.
   feedDaos(g, ['wood', 'life'], crop.growthMin * 0.5);
-  // Monsoon (Dao of Rain at Unity): what comes in waters the rest, each a tenth nearer ready. It used to
+  // Monsoon (Dao of Rain at Unity): what comes in waters the rest, a tenth of the time it took itself, and never
+  // more than a tenth of theirs: five-minute rice brought sixteen-hour ginseng in by the hour. It used to
   // harvest crops by themselves, which the farm's own auto-harvest already did (Aaru).
   if (atUnity(s, 'rain')) {
     s.farming.plots.forEach((other, i) => {
       const c = other.crop ? CROP_BY_ID[other.crop] : undefined;
-      if (i !== index && c) other.growthSec = Math.min(growthTarget(c), other.growthSec + growthTarget(c) * MONSOON_SHARE);
+      if (i !== index && c) other.growthSec = Math.min(growthTarget(c), other.growthSec + Math.min(growthTarget(c), growthTarget(crop)) * MONSOON_SHARE);
     });
   }
 

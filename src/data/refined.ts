@@ -185,7 +185,8 @@ export function buildElixir(id: string): ItemDef | undefined {
     name,
     category: 'pill',
     icon: '⚗️',
-    sellPrice: 400,
+    // What its cheapest materials sell for: at 400, three sheets of paper were a mint.
+    sellPrice: props.reduce((sum, p) => sum + Math.min(...REFINED.filter((r) => r.property === p).map((r) => r.sellPrice)), 0),
     description: `An elixir of your own invention, from ${props.map((p) => PROPERTIES[p].name.toLowerCase()).join(', ')}. No shop has its recipe.`,
     pill: { toxicity: ELIXIR_TOXICITY, buff: { id: `elixir:${key}`, name, modifiers: [...sums].map(([k, value]) => ({ key: k, value })), durationSec: ELIXIR_SECONDS } },
   };

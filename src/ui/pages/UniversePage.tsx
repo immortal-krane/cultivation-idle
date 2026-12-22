@@ -50,7 +50,7 @@ export function UniversePage() {
       />
       {s.player.realm >= REMAKE_REALM && (
         <section className="panel col mb-4" style={{ gap: 4 }}>
-          <h3 style={{ margin: 0 }}>Unmaking and remaking</h3>
+          <h2 className="h3" style={{ margin: 0 }}>Unmaking and remaking</h2>
           <span className="text-sm">
             A {realmTitle(REMAKE_REALM)} can unmake an epoch already formed, in either universe, and choose again how it formed: once a day, for{' '}
             {REMAKE_COST} {ITEMS.law_shard.name}s ({itemCount(s, 'law_shard')} in your ring). The choices are under each epoch below.
@@ -87,7 +87,7 @@ function MyriadDaos() {
   const latest = Array.from({ length: Math.min(3, small) }, (_, i) => smallDaoAt(small - 1 - i).name);
   return (
     <section className="panel col mb-4" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>The Three Thousand Daos</h3>
+      <h2 className="h3" style={{ margin: 0 }}>The Three Thousand Daos</h2>
       <Bar kind="gold" value={count} max={MYRIAD_DAOS_TOTAL} label={`${count.toLocaleString()} of ${MYRIAD_DAOS_TOTAL.toLocaleString()}`} ariaLabel="Small Daos in your universe" />
       <span className="text-sm">
         {small < SMALL_DAOS_TOTAL ? `Now filling: ${smallDaoAt(small).theme}. ` : ''}Lately: {latest.join(', ')}.
@@ -117,7 +117,7 @@ function Universe({ which }: { which: UniverseKey }) {
     <>
       {which === 'second' && (
         <section className="panel col mb-4" style={{ gap: 4 }}>
-          <h3 style={{ margin: 0 }}>A second universe</h3>
+          <h2 className="h3" style={{ margin: 0 }}>A second universe</h2>
           <span className="text-sm">
             An {realmTitle(def.realm)} can make another beside the first, with epochs of its own, begun with {ITEMS[def.offering].name}s instead of Dao
             Fragments. It takes shape as you cultivate, alongside the first.
@@ -128,14 +128,14 @@ function Universe({ which }: { which: UniverseKey }) {
         <EpochUnderway which={which} />
       ) : (
         <section className="panel col mb-4">
-          <h3>{def.name} is whole</h3>
+          <h2 className="h3">{def.name} is whole</h2>
           <span className="text-sm">Every epoch is shaped. It gives you everything below in every life.</span>
         </section>
       )}
 
-      <div className="section-title">
+      <h2 className="section-title">
         {which === 'first' ? 'The nine epochs' : 'The six epochs of the second universe'}
-      </div>
+      </h2>
       <ol className="col mb-4" style={{ gap: 8, margin: 0, padding: 0, listStyle: 'none' }}>
         {def.epochs.map((e, i) => {
           const done = shapes[i];
@@ -219,7 +219,7 @@ function EpochWorks({ which }: { which: UniverseKey }) {
   const each = duration(project.hoursEach * 3600);
   return (
     <div className="col" style={{ gap: 6 }} role="group" aria-label="Works for this epoch">
-      <h4 style={{ margin: 0 }}>Works for the forming world</h4>
+      <h3 className="h4" style={{ margin: 0 }}>Works for the forming world</h3>
       <span className="muted text-sm">
         It comes whole on its own, whatever you do. Three works can hurry it, each once an epoch and each shaping {PROJECT_WORK_PCT}% of it ({each}) at
         once. {left === 0 ? 'All three are given.' : `${left} still to give.`}
@@ -279,12 +279,12 @@ function EpochUnderway({ which }: { which: UniverseKey }) {
   return (
     <section className="panel col mb-4" style={{ gap: 8 }} aria-label={epoch.name}>
       <div className="spread">
-        <h3 style={{ margin: 0 }}>
+        <h2 className="h3" style={{ margin: 0 }}>
           <span className="han gold" aria-hidden="true">
             {epoch.han}
           </span>{' '}
           {epoch.name}
-        </h3>
+        </h2>
         <span className="muted text-sm">
           Epoch {u.epoch + 1} of {def.epochs.length}
         </span>

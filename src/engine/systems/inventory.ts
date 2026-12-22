@@ -27,7 +27,9 @@ import { potency, RESISTANCE_CAP, RESISTANCE_PER_DOSE } from '../../data/resista
 import { amount as amountText } from '../numText';
 
 export function itemCount(state: GameState, itemId: string): number {
-  return state.bank[itemId] ?? 0;
+  // A name every object answers to ("constructor") is no item (security audit, 2026-12-22).
+  const held = state.bank[itemId];
+  return typeof held === 'number' ? held : 0;
 }
 
 export function addItem(state: GameState, itemId: string, qty: number): void {

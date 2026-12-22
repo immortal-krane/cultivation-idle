@@ -455,7 +455,7 @@ export function FarmPanel() {
     <>
       <section className="panel col mb-4">
         <div className="spread wrap">
-          <h3>Spirit Fields</h3>
+          <h2 className="h3">Spirit Fields</h2>
           <label className="row" style={{ cursor: 'pointer' }}>
             <input type="checkbox" checked={s.farming.auto} onChange={(e) => game.setFarmAuto(e.target.checked)} />
             Auto-harvest & replant (uses seeds, and the fertiliser that suits each crop)
@@ -507,7 +507,7 @@ export function FarmPanel() {
       <GardenPanel />
 
       <section className="panel col">
-        <h3>Crops</h3>
+        <h2 className="h3">Crops</h2>
         {/* In the same twenty-level folds as every profession's recipes: twenty-one crops in one
             grid was a wall, and the ones worth reading are the ones near your level. */}
         {CROP_BANDS.map(([lo, hi]) => {
@@ -767,7 +767,7 @@ export function FormationSlots() {
   return (
     <section className="panel col mb-4">
       <div className="spread wrap">
-        <h3>Cave Abode Formations</h3>
+        <h2 className="h3">Cave Abode Formations</h2>
         <span className={s.formations.powered ? 'jade' : 'danger-text'}>{s.formations.powered ? 'Active' : 'Dark, no spirit stones'}</span>
       </div>
       <div className="faint text-sm">
@@ -869,7 +869,7 @@ function GardenPanel() {
   const feeds = "the garden feeds your spirit vein (+3% cultivation) and takes a fifth off your arrays' upkeep";
   return (
     <section className="panel col stack-2 mb-4" aria-label="The spirit garden">
-      <h3>The spirit garden</h3>
+      <h2 className="h3">The spirit garden</h2>
       <span className="muted text-sm">
         {garden <= 0
           ? 'Build a Herb Garden in your Cave Abode to plant a spirit tree and let a full garden feed the abode.'

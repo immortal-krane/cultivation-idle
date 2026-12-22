@@ -121,7 +121,7 @@ export function CompanionsPage() {
         <PartnerPanel partner={partner} />
       ) : (
         <section className="panel col mb-4">
-          <h3>No Dao companion</h3>
+          <h2 className="h3">No Dao companion</h2>
           <span className="muted text-sm">
             Win someone’s heart with gifts, time together and the choices you make in Opportunities. At {VOW_AFFINITY} affinity you may propose the Dao vow.
             Rivals must first warm to you; wandering cultivators must first be met.
@@ -139,7 +139,7 @@ export function CompanionsPage() {
         </section>
       )}
 
-      <div className="section-title">Kindred Spirits</div>
+      <h2 className="section-title">Kindred Spirits</h2>
       <div className="muted text-sm mb-3">
         Cultivators of the opposite sex to your own. A Dao vow is a lifelong pairing, and the game does not offer you
         people it will not let you walk that road with.
@@ -197,7 +197,7 @@ function AskPanel() {
   return (
     <section className="panel col mb-4" aria-label={`${def.name} asks`}>
       <div className="spread wrap">
-        <h3>{def.name} asks</h3>
+        <h2 className="h3">{def.name} asks</h2>
         <span className="faint text-xs">{left > 0 ? `${left} ${left === 1 ? 'day' : 'days'} to answer` : 'Last day to answer'}</span>
       </div>
       <span className="text-sm">{ask.text}</span>
@@ -299,9 +299,9 @@ function PartnerPanel({ partner }: { partner: CompanionDef }) {
       <div className="spread wrap">
         <div className="row stack-3">
           <Portrait gender={partner.gender} seed={partner.id} element={partner.element} alignment={partner.alignment} path={partner.path} size={88} title={partner.name} />
-          <h3>
+          <h2 className="h3">
             {partner.name} <span className="faint">{GENDER_INFO[partner.gender].icon}</span> <span className="faint text-base">{partner.title}</span>
-          </h3>
+          </h2>
         </div>
         <span className="tag" style={{ color: RANK[4], borderColor: RANK[4] }}>
           💞 Dao Companion

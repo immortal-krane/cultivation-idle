@@ -6,7 +6,7 @@ import { useGame } from './useGame';
 // What a batch surely spends, and apart from it what may come out (the Foundations audit, 8 Dec 2026).
 // Two lines beside the amount chosen, so the cost is never read as the reward.
 
-const named = (itemId: string, qty: number) => `${qty.toLocaleString()} ${ITEMS[itemId]?.name ?? itemId}`;
+const named = (itemId: string, qty: number) => `${qty.toLocaleString()}× ${ITEMS[itemId]?.name ?? itemId}`;
 
 export function CraftStakes({ actionId, mode, qty }: { actionId: string; mode: StakeMode; qty: number }) {
   const game = useGame();

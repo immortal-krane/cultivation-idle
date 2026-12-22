@@ -1,3 +1,4 @@
+import { an } from '../numText';
 import { HIDDEN_BY_ACTION } from '../../data/hiddenRecipes';
 import { ITEMS } from '../../data/items';
 import { SKILLS } from '../../data/skills';
@@ -45,7 +46,7 @@ export function startStudy(g: GameContext, itemId: string, mode: StudyMode, repe
   if (studyBlocker(s, itemId)) return false;
   removeItem(s, itemId, 1);
   s.crafting.study = { itemId, mode, endsAt: s.time.worldSec + (mode === 'study' ? STUDY_SEC : APART_SEC), ...(repeat && mode === 'apart' ? { repeat: true } : {}) };
-  g.log(mode === 'study' ? `You sit down to study a ${ITEMS[itemId].name}.` : `You start taking a ${ITEMS[itemId].name} apart.`, 'info');
+  g.log(mode === 'study' ? `You sit down to study ${an(ITEMS[itemId].name)}.` : `You start taking ${an(ITEMS[itemId].name)} apart.`, 'info');
   g.invalidate();
   return true;
 }
@@ -79,7 +80,7 @@ export function tickStudy(g: GameContext): void {
   const back = st.mode === 'apart' && def.inputs.length ? def.inputs[randInt(s.rng, 0, def.inputs.length - 1)] : null;
   if (back) addItem(s, back.itemId, 1);
   g.log(
-    `${st.mode === 'study' ? `You finish studying the ${name}` : `The ${name} lies in pieces${back ? `; a ${ITEMS[back.itemId].name} is still good` : ''}`}. You understand ${def.name} at ${SKILLS[def.skill].name} better.`,
+    `${st.mode === 'study' ? `You finish studying the ${name}` : `The ${name} lies in pieces${back ? `; ${an(ITEMS[back.itemId].name)} is still good` : ''}`}. You understand ${def.name} at ${SKILLS[def.skill].name} better.`,
     'success',
   );
   // A lost recipe behind it is learned, and a hidden one found.

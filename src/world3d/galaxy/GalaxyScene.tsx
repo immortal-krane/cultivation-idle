@@ -705,6 +705,18 @@ function Labels({ centres, show, onPick, holder }: { centres: Record<string, [nu
   const v = useMemo(() => new THREE.Vector3(), []);
   // Nearest first; a name that would sit on one already placed waits until the view turns or you come closer.
   const placed = useMemo(() => [] as { x: number; y: number; w: number; h: number }[], []);
+  // A name's size is measured once and only what changed is written: every name was measured and
+  // written again each frame, the hidden ones too, though the view turns a hair at a time.
+  const sizes = useMemo(() => new Map<string, { w: number; h: number }>(), []);
+  const wrote = useMemo(() => new Map<string, string>(), []);
+  // The lettering can change size with the picture (a phone turned on its side), and when its font arrives.
+  useEffect(() => {
+    sizes.clear();
+    wrote.clear();
+    let gone = false;
+    void document.fonts?.ready.then(() => { if (!gone) sizes.clear(); });
+    return () => { gone = true; };
+  }, [size.width, size.height, holder, sizes, wrote]);
   useFrame(() => {
     placed.length = 0;
     const order = WORLD_REGIONS.map((r) => {
@@ -717,20 +729,32 @@ function Labels({ centres, show, onPick, holder }: { centres: Record<string, [nu
     for (const p of order) {
       const el = refs.current[p.name];
       if (!el) continue;
-      const w = el.offsetWidth + 6;
-      const h = el.offsetHeight + 2;
+      let own = sizes.get(p.name);
+      if (!own) {
+        own = { w: el.offsetWidth, h: el.offsetHeight };
+        if (own.w) sizes.set(p.name, own);
+      }
+      const w = own.w + 6;
+      const h = own.h + 2;
       const onScreen = show && p.z < 1 && p.x > -20 && p.x < size.width + 20 && p.y > -10 && p.y < size.height + 10;
       // The whole name inside the picture. Centred on a region near the edge, the picture cut off
       // whatever hung over: on a phone half the names, "Thunder & Lightning" down to "UNDER &
       // LIGHTNING" (AD-0084). It is moved in by as much as would hang over, and that is the place
       // weighed against the names already laid.
-      const x = keepInside(p.x, el.offsetWidth, size.width);
-      const y = keepInside(p.y, el.offsetHeight, size.height);
+      const x = keepInside(p.x, own.w, size.width);
+      const y = keepInside(p.y, own.h, size.height);
       const clear = onScreen && !placed.some((q) => Math.abs(q.x - x) * 2 < q.w + w && Math.abs(q.y - y) * 2 < q.h + h);
       if (clear) placed.push({ x, y, w, h });
-      el.style.opacity = clear ? '1' : '0';
-      el.style.pointerEvents = clear ? 'auto' : 'none';
-      el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+      // A hidden name stays where it was: it is put in its place again as it comes back. A tenth
+      // of a pixel is finer than the eye and skips the frames where nothing moved.
+      const at = clear ? `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)` : '';
+      if (wrote.get(p.name) === at) continue;
+      if (!clear || !wrote.get(p.name)) {
+        el.style.opacity = clear ? '1' : '0';
+        el.style.pointerEvents = clear ? 'auto' : 'none';
+      }
+      if (clear) el.style.transform = at;
+      wrote.set(p.name, at);
     }
   });
   if (!holder) return null;

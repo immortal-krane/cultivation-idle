@@ -1,3 +1,4 @@
+import { an } from '../numText';
 import { marginQty, kilnDone, kilnPace, luckyFirst, makersLift, noteMade, notebookMult, orderGather } from './imprintCraft';
 import { workshopPace } from './imprintExtras';
 import { magmaForgeSpeedPct, onBrewed, onForged } from './namedRoots';
@@ -200,7 +201,7 @@ export function gainSkillXp(g: GameContext, skill: SkillId, amount: number): voi
     g.log(`${SKILLS[skill].name} reached level ${after}.`, 'success');
     // A new title, when a level crossed is one a title comes at.
     if (SKILL_TITLE_RANKS.some((r) => r.level > before && r.level <= after && r.level > 1)) {
-      g.log(`You are now a ${skillTitle(skill, after)}.`, 'realm');
+      g.log(`You are now ${an(skillTitle(skill, after))}.`, 'realm');
     }
     g.invalidate();
   }

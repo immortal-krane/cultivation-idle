@@ -1,3 +1,4 @@
+import { an } from '../numText';
 import type { CropDef } from '../../data/farming';
 import {
   BYPRODUCT_CAP, BYPRODUCT_SEC, CANOPY_PCT, CROP_KIND, DEEP_ROOTED_STAGE, FERTILISER_BY_ID, FERTILISERS, FULL_GARDEN, GARDEN_TOP_FROM, GARDEN_TOP_PCT, ROOT_HERB_HELD, ROOT_HERB_PER_EXPANSION,
@@ -81,7 +82,7 @@ export function feedTree(g: GameContext, crop: CropDef): void {
   const before = treeStage(s);
   tree.growth += crop.growthMin * TREE_GROWTH_PER_MIN;
   const after = treeStage(s);
-  if (after > before) g.log(`🌳 Your spirit tree grows into a ${TREE_STAGES[after].name}: ${TREE_STAGES[after].words}, for good.`, 'success');
+  if (after > before) g.log(`🌳 Your spirit tree grows into ${an(TREE_STAGES[after].name)}: ${TREE_STAGES[after].words}, for good.`, 'success');
 }
 
 // ── Past the Tree of Ages (the progression rework) ──

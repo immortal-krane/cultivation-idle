@@ -19,6 +19,7 @@ import {
   daoInsightBar,
   daoLevelRealmReq,
   daoOpen,
+  openDaos,
   daosIn,
   SAMSARA_PER_LIFE,
   insightToNext,
@@ -47,6 +48,7 @@ import { realmTitle } from '../../data/realms';
 import type { BaseElement, Modifier } from '../../data/types';
 import { chance, nextFloat, weightedPick } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
+import { stepStamp } from '../stepMemo';
 import { itemCount, removeItem } from './inventory';
 import { effectiveLuck } from './luck';
 
@@ -115,6 +117,9 @@ export function daoPower(state: GameState, id: DaoId): number {
   return daoStillWaking(state, id) ? d.level : daoEffectiveLevel(d.level, d.percent);
 }
 
+/** What each Dao last gave, kept while its standing is the same: the totals are worked out hundreds of times an hour. */
+const lastSources: Partial<Record<DaoId, { power: number; lent: boolean; level: number; tenth: number; source: { source: string; modifiers: Modifier[] } }>> = {};
+
 export function daoModifierSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
   const out: { source: string; modifiers: Modifier[] }[] = [];
   // One Breath, Two Truths: the two named Daos count as at least BREATH_LEVEL, open or not. A max, so
@@ -126,13 +131,21 @@ export function daoModifierSources(state: GameState): { source: string; modifier
     const power = lent ? BREATH_LEVEL : real;
     if (power > 0) {
       const d = state.daos[id];
+      const tenth = Math.floor(d.percent / 10);
+      const kept = lastSources[id];
+      if (kept && kept.power === power && kept.lent === lent && kept.level === d.level && kept.tenth === tenth) {
+        out.push(kept.source);
+        continue;
+      }
       const label = lent
         ? `${DAOS[id].name} ${BREATH_LEVEL} (One Breath, Two Truths)`
         : d.percent >= DAO_TENTH ? `${DAOS[id].name} ${d.level} (${Math.floor(d.percent / 10) * 10}%)` : `${DAOS[id].name} ${d.level}`;
-      out.push({
+      const source = {
         source: label,
         modifiers: DAOS[id].perLevel.map((m) => ({ key: m.key, value: Math.round(m.value * power * 100) / 100 })),
-      });
+      };
+      lastSources[id] = { power, lent, level: d.level, tenth, source };
+      out.push(source);
     }
   }
   return out;
@@ -360,13 +373,22 @@ export function gainInsightSpilling(g: GameContext, id: DaoId | null, amount: nu
  * on a tie. One pass, as a sort would pick it: this is asked on every kill and every step away.
  */
 function bestToLearn(s: GameState): DaoId | null {
+  const stamp = stepStamp();
+  const { realm } = s.player;
+  if (stamp >= 0 && noRoom.stamp === stamp && noRoom.daos === s.daos && noRoom.realm === realm) return null;
   let best: DaoId | null = null;
-  for (const x of ALL_DAO_ORDER) {
-    if (!canLearn(s, x)) continue;
+  for (const x of openDaos(realm)) {
+    // What rules most of them out, first: canLearn asks the same and more.
+    const d = s.daos[x];
+    if (!d || d.percent >= DAO_PERCENT_MAX || d.level >= MAX_DAO_LEVEL || !canLearn(s, x)) continue;
     if (best === null || daoLevel(s, x) - daoLevel(s, best) > 0 || (daoLevel(s, x) === daoLevel(s, best) && s.daos[x].percent > s.daos[best].percent)) best = x;
   }
+  if (best === null) noRoom = { stamp, daos: s.daos, realm };
   return best;
 }
+
+/** The stretch of steps in which no Dao had room to learn (bestToLearn): only a breakthrough, tried or made, gives one room again. */
+let noRoom: { stamp: number; daos: GameState['daos'] | null; realm: number } = { stamp: -1, daos: null, realm: -1 };
 
 /**
  * Whether insight that no Dao can take now is a genuine surplus: every Dao open to your realm stands
@@ -376,13 +398,24 @@ function bestToLearn(s: GameState): DaoId | null {
  */
 export function insightIsSurplus(state: GameState): boolean {
   if (ownDaoCanLearn(state)) return false;
-  // One pass (asked whenever insight finds no Dao): some Dao open, and every open one at Unity.
+  return allAtUnity(state);
+}
+
+/** The stretch of steps in which every open Dao was found at Unity (allAtUnity): none falls from it in one life. */
+let unity: { stamp: number; daos: GameState['daos'] | null; realm: number } = { stamp: -1, daos: null, realm: -1 };
+
+/** Whether some Dao is open to your realm, and every open one stands at Unity. Asked whenever insight finds no Dao. */
+function allAtUnity(state: GameState): boolean {
+  const stamp = stepStamp();
+  const { realm } = state.player;
+  if (stamp >= 0 && unity.stamp === stamp && unity.daos === state.daos && unity.realm === realm) return true;
   let any = false;
-  for (const id of ALL_DAO_ORDER) {
-    if (!state.daos[id] || !daoOpen(state.player.realm, id)) continue;
+  for (const id of openDaos(realm)) {
+    if (!state.daos[id]) continue;
     if (state.daos[id].level < MAX_DAO_LEVEL) return false;
     any = true;
   }
+  if (any) unity = { stamp, daos: state.daos, realm };
   return any;
 }
 
@@ -565,6 +598,8 @@ export function attemptDaoBreakthrough(g: GameContext, id: DaoId, catalystIds: s
   // A failure costs comprehension, not the whole level.
   d.percent = Math.max(0, d.percent - DAO_PERCENT_MAX * DAO_FAIL_INSIGHT_LOSS);
   d.confusionSec = atUnity(s, 'oblivion') ? 0 : DAO_CONFUSION_SEC;
+  calm.stamp = -1;
+  noRoom.stamp = -1;
   g.log(`The ${DAOS[id].name} slips through your fingers. Dao Confusion clouds your mind.`, 'danger');
   return false;
 }
@@ -598,12 +633,23 @@ export function contemplationGainPerSec(g: GameContext): number {
   return contemplationRate(g) * (1 + g.mods().insightPct / 100);
 }
 
+/** The stretch of catching up in which no Dao was found clouded, so none need be counted down (tickDaos). */
+let calm: { stamp: number; daos: GameState['daos'] | null } = { stamp: -1, daos: null };
+
 export function tickDaos(g: GameContext, dt: number): void {
   // Every Dao's confusion clears with time: this counted down only the first eight, and a new Dao
   // that failed a breakthrough stayed clouded for good (a player's Dao of Gu).
-  for (const id of ALL_DAO_ORDER) {
-    const d = g.state.daos[id];
-    if (d.confusionSec > 0) d.confusionSec = Math.max(0, d.confusionSec - dt);
+  const stamp = stepStamp();
+  if (stamp < 0 || calm.stamp !== stamp || calm.daos !== g.state.daos) {
+    let clouded = false;
+    for (const id of ALL_DAO_ORDER) {
+      const d = g.state.daos[id];
+      if (d.confusionSec > 0) {
+        d.confusionSec = Math.max(0, d.confusionSec - dt);
+        clouded = true;
+      }
+    }
+    if (!clouded) calm = { stamp, daos: g.state.daos };
   }
   const u = g.state.uniqueDao;
   if (u.confusionSec > 0) u.confusionSec = Math.max(0, u.confusionSec - dt);
@@ -661,9 +707,11 @@ export function masteredDaos(state: GameState): number {
   return ALL_DAO_ORDER.filter((id) => daoLevel(state, id) >= MAX_DAO_LEVEL).length + (u.id && u.level >= MAX_DAO_LEVEL ? 1 : 0);
 }
 
+const IN_CATEGORY: Partial<Record<(typeof DAO_CATEGORIES)[number]['id'], DaoId[]>> = {};
+
 /** The categories whose every Dao is at Unity. */
 export function masteredCategories(state: GameState): typeof DAO_CATEGORIES {
-  return DAO_CATEGORIES.filter((c) => daosIn(c.id).every((id) => daoLevel(state, id) >= MAX_DAO_LEVEL));
+  return DAO_CATEGORIES.filter((c) => (IN_CATEGORY[c.id] ??= daosIn(c.id)).every((id) => daoLevel(state, id) >= MAX_DAO_LEVEL));
 }
 
 /**

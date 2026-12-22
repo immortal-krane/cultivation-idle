@@ -9,7 +9,7 @@
 // replaces the page's.
 
 import { Game } from './game';
-import { commandBlocker, RANKED_MAX_COMMANDS, SEASON_CLOSED, SEASON_HELD, type RankedCommand } from './rankedAscent';
+import { opBlocker, RANKED_MAX_COMMANDS, SEASON_CLOSED, SEASON_HELD, type RankedCommand } from './rankedAscent';
 
 /** Methods the page calls only to read something: nothing to replay. */
 const READS = new Set(['roleStrength', 'getVersion', 'subscribe']);
@@ -96,7 +96,7 @@ export function recordCommands(game: Game, clock: () => number, floor: () => num
   for (const op of Object.getOwnPropertyNames(Game.prototype)) {
     if (op === 'constructor' || typeof proto[op] !== 'function') continue;
     if (Object.prototype.hasOwnProperty.call(own, op)) continue;
-    const noted = !READS.has(op) && !commandBlocker({ at: 0, op, args: [] });
+    const noted = !READS.has(op) && !opBlocker(op);
     const original = proto[op];
     own[op] = function (this: unknown, ...args: unknown[]) {
       // Not part of a season: said, and not done, so nothing is undone later.

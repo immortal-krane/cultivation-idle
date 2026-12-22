@@ -40,7 +40,8 @@ export function spotRegrowsIn(state: GameState, regionId: string, i: number): nu
 
 /** Why a spot cannot be picked now, or null if it can. */
 export function spotBlocker(state: GameState, regionId: string, i: number): string | null {
-  const def = SKILL_ACTIONS[spotAction(regionId, i) ?? ''];
+  // A whole number: '00' and '000' were each a spot never picked before (security audit, 2026-12-22).
+  const def = Number.isInteger(i) ? SKILL_ACTIONS[spotAction(regionId, i) ?? ''] : undefined;
   if (!def) return 'Nothing grows there.';
   if (!here(state, regionId)) return 'You are not there.';
   const days = spotRegrowsIn(state, regionId, i);
@@ -91,7 +92,7 @@ export function hasFoundLandmark(state: GameState, id: string): boolean {
  */
 export function reachLandmark(g: GameContext, id: string): boolean {
   const s = g.state;
-  const def = LANDMARK_BY_ID[id];
+  const def = typeof id === 'string' && Object.hasOwn(LANDMARK_BY_ID, id) ? LANDMARK_BY_ID[id] : undefined;
   if (!def || !here(s, def.regionId) || hasFoundLandmark(s, id)) return false;
   s.walk.landmarks.push(id);
   addStat(s, 'landmarksFound');
@@ -112,7 +113,8 @@ export function hasFoundSecret(state: GameState, id: string): boolean {
 /** Find a secret: what is in it, once in a lifetime. Returns true only the first time. */
 export function claimSecret(g: GameContext, id: string): boolean {
   const s = g.state;
-  const def = SECRET_BY_ID[id];
+  // Asked for as a name: ['azureCairn'] looked the secret up and was never found already claimed.
+  const def = typeof id === 'string' && Object.hasOwn(SECRET_BY_ID, id) ? SECRET_BY_ID[id] : undefined;
   if (!def || !here(s, def.regionId) || hasFoundSecret(s, id)) return false;
   s.walk.secrets.push(id);
   earnStones(s, def.spiritStones, 'Exploring');

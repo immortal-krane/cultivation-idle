@@ -1,3 +1,4 @@
+import { an } from '../engine/numText';
 import { buildForgedItem } from './gearAffixes';
 import { BEAST_SPECIES } from './beasts';
 import { BODY_ROAD_ITEMS } from './bodyRoad';
@@ -531,7 +532,7 @@ const list: ItemDef[] = [
     category: 'egg',
     icon: '🥚',
     sellPrice: b.eggPrice,
-    description: `Build a Beast Pen in your Cave Abode and place it in an incubator to hatch a ${b.name} (Beast Taming ${b.tamingLevel}).`,
+    description: `Build a Beast Pen in your Cave Abode and place it in an incubator to hatch ${an(b.name)} (Beast Taming ${b.tamingLevel}).`,
   })),
   { id: 'beast_feed', name: 'Beast Feed', category: 'material', icon: '🥣', sellPrice: 3, description: 'Mash of spirit grass and rice. Beasts grow on it. (+30 beast xp)' },
   { id: 'spirit_beast_feed', name: 'Spirit Beast Feed', category: 'material', icon: '🍖', sellPrice: 25, description: 'Ginseng-soaked meat. (+160 beast xp)' },
@@ -663,7 +664,7 @@ const list: ItemDef[] = [
   { id: 'void_crossing_pill', name: 'Void Crossing Pill', category: 'pill', icon: '🌫️', sellPrice: 20600, description: 'A step taken halfway into nothing, and back. (+12% breakthrough chance into Void Refinement)', pill: { toxicity: 35, breakthroughBonus: 0.12, breakthroughRealm: 6 } },
   { id: 'blood_jade_rebirth_pill', name: 'Blood Jade Rebirth Pill', category: 'pill', icon: '🫀', sellPrice: 3780, description: 'Restores 600,000 vitality and cures Meridian Injury, Torn Meridians, Cracked Meridians, Qi Deviation and Heart Demon.', pill: { toxicity: 10, heal: 600000, cleanse: ['meridianInjury', 'tornMeridians', 'crackedMeridians', 'qiDeviation', 'heartDemon'] } },
   { id: 'tribulation_lotus_pill', name: 'Tribulation Lotus Pill', category: 'pill', icon: '⚡', sellPrice: 8380, description: 'Lightning recognises its own. (+35% tribulation resistance for 60 min)', pill: { toxicity: 16, buff: { id: 'tribulationLotus', name: 'Lotus of Lightning', modifiers: [{ key: 'tribulationResistPct', value: 35 }], durationSec: 3600 } } },
-  { id: 'immortal_peach_pill', name: 'Immortal Peach Pill', category: 'pill', icon: '🌸', sellPrice: 16600, description: 'Adds 50 years of lifespan and 20 Qi Purity. Each further one adds half the years.', pill: { toxicity: 20, lifespan: 50, purity: 20 } },
+  { id: 'immortal_peach_pill', name: 'Immortal Peach Pill', category: 'pill', icon: '🌸', sellPrice: 16600, description: 'Adds 20 Qi Purity, and 50 years of lifespan at Qi Refining, or the same share of a longer life in every realm after. Each further one adds half the years.', pill: { toxicity: 20, lifespan: 50, purity: 20 } },
 ];
 
 // ── Grade variants ─────────────────────────────────────────
@@ -836,7 +837,7 @@ function buildDose(whole: ItemDef | undefined): ItemDef | undefined {
     ...whole,
     id: doseItemId(whole.id),
     name: `${whole.name}, one dose`,
-    description: `A third of a ${whole.name}, pounded apart in a jade mortar. ${Math.round(m * 100)}% as strong as the whole pill.`,
+    description: `A third of ${an(whole.name)}, pounded apart in a jade mortar. ${Math.round(m * 100)}% as strong as the whole pill.`,
     sellPrice: Math.floor(whole.sellPrice / RACE_NUMBERS.hareDoses),
     baseId: undefined,
     grade: undefined,

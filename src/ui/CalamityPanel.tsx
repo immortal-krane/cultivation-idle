@@ -1,3 +1,4 @@
+import { an } from '../engine/numText';
 import { useEffect, useState, type ReactNode } from 'react';
 import { CALAMITY_BY_ID, CALAMITY_POINTS_COUNTED, CALAMITY_STRIKE_SEC, CALAMITY_STRIKES_A_DAY, calamityReward } from '../data/heavenBoss';
 import { ITEMS } from '../data/items';
@@ -41,7 +42,7 @@ export function CalamityPanel({ habit }: { habit: (h: 'venomTide' | 'stoneShell'
   if (!snap.cloudConfigured || !me) {
     return (
       <section className="panel col">
-        <h3>Heaven’s Calamity</h3>
+        <h2 className="h3">Heaven’s Calamity</h2>
         <span className="text-sm">
           {snap.cloudConfigured
             ? 'Once a week a great foe descends that every player strikes together. Sign in with a cloud save to join them.'
@@ -54,7 +55,7 @@ export function CalamityPanel({ habit }: { habit: (h: 'venomTide' | 'stoneShell'
   if (t === null) {
     return (
       <section className="panel col">
-        <h3>Heaven’s Calamity</h3>
+        <h2 className="h3">Heaven’s Calamity</h2>
         <span className="muted text-sm">{said ?? 'The Calamity has not come yet. It arrives with the next update to the server.'}</span>
       </section>
     );
@@ -98,11 +99,11 @@ export function CalamityPanel({ habit }: { habit: (h: 'venomTide' | 'stoneShell'
     <div className="two-col">
       <section className="panel col" style={{ borderColor: fallen ? 'var(--gold)' : 'var(--crimson)' }}>
         <div className="spread">
-          <h3>
+          <h2 className="h3">
             {form.icon} {form.name}
             {/* One foe for every player (the Foundations audit, 8 Dec 2026). */}
             <OpponentTag kind="shared" />
-          </h3>
+          </h2>
           <span className="tag">Heaven’s Calamity</span>
         </div>
         <div className="muted">{form.says}</div>
@@ -143,18 +144,18 @@ export function CalamityPanel({ habit }: { habit: (h: 'venomTide' | 'stoneShell'
       </section>
 
       <section className="panel col">
-        <h3>Your part</h3>
+        <h2 className="h3">Your part</h2>
         <span className="text-sm">
           {fmt(t.my_points)} points from {t.my_strikes} {t.my_strikes === 1 ? 'strike' : 'strikes'} this week.
         </span>
         <span className="muted text-xs">
           {fallen
-            ? `Your share when the week ends, now that it has fallen: 💠 ${fmt(ifFalls.stones)} and a ${ITEMS[ifFalls.itemId!].name}.`
-            : `Your share when the week ends: 💠 ${fmt(now.stones)}. If it falls: 💠 ${fmt(ifFalls.stones)} and a ${ITEMS[ifFalls.itemId!].name}.`}{' '}
+            ? `Your share when the week ends, now that it has fallen: 💠 ${fmt(ifFalls.stones)} and ${an(ITEMS[ifFalls.itemId!].name)}.`
+            : `Your share when the week ends: 💠 ${fmt(now.stones)}. If it falls: 💠 ${fmt(ifFalls.stones)} and ${an(ITEMS[ifFalls.itemId!].name)}.`}{' '}
           Points past {CALAMITY_POINTS_COUNTED} still bring it down, but the share stops growing. Its vitality is set by what everyone dealt last week, so it falls only in a week the
           world does better.
         </span>
-        <h3>Who has dealt most</h3>
+        <h2 className="h3">Who has dealt most</h2>
         {t.top.length === 0 ? (
           <span className="muted text-sm">Nobody has struck it yet this week.</span>
         ) : (

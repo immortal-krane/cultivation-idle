@@ -291,7 +291,8 @@ export function beginBlocker(state: GameState, id: string): string | null {
   if (bodyOf(state, id)) return null;
   const slots = slotCount(state);
   if (slotsUsed(state) >= slots) {
-    return `Every body slot is taken (${slots} at your realm). Abandon one, or reach the next realm.`;
+    const more = bodySlots(state.player.realm + 1) > slots;
+    return `Every body slot is taken (${slots} at your realm). Abandon one${more ? ', or reach the next realm' : ''}.`;
   }
   return null;
 }

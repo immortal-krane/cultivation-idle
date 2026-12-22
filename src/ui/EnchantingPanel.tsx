@@ -22,7 +22,7 @@ export function EnchantingPanel() {
   const sockets = socketCount(game.state);
   return (
     <section className="panel col mb-4 jump-target" tabIndex={-1} id="ench-sockets">
-      <h3>Sockets</h3>
+      <h2 className="h3">Sockets</h2>
       <p className="muted text-sm">
         Each gear slot and gathering tool has {sockets} sockets{sockets < 3 ? `, and a third at Enchanting ${THIRD_SOCKET_LEVEL}` : ''}. A glyph
         stays where you set it, whatever you wear or hold there, and one of each kind goes in each. Setting a glyph over another loses the old one.
@@ -144,7 +144,7 @@ export function GatherToolPanel({ skill }: { skill: SkillId }) {
   const b = gatherToolBonus(game.state, skill);
   return (
     <section className="panel col mb-4">
-      <h3>Tool</h3>
+      <h2 className="h3">Tool</h2>
       <ToolRow kind={kind} />
       {b.speedPct > 0 || b.yieldPct > 0 ? (
         <span className="faint text-xs">

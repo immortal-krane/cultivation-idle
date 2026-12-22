@@ -3,6 +3,7 @@ import { DAY_REAL_SEC } from '../../data/time';
 import { ITEMS } from '../../data/items';
 import type { GameContext, GameState } from '../state';
 import { addItem, itemCount, removeItem } from './inventory';
+import { currentRegionId, isTravelling } from './map';
 
 // Buried caches and the Tally Exchange (data/caches.ts): what has been dug today, digging one up,
 // and spending the tallies. The caches' places are the walk's business (world3d/wilds.ts).
@@ -38,7 +39,8 @@ export function cachesLeft(state: GameState, regionId: string): number {
 /** Dig up cache `i` of the land you are walking: what it held, or null if it is gone already. */
 export function digCache(g: GameContext, regionId: string, i: number): { itemId: string; qty: number }[] | null {
   const s = g.state;
-  if (i < 0 || i >= CACHES_PER_REGION || isDug(s, regionId, i)) return null;
+  // One of the land's own caches, dug where you stand (security audit, 2026-12-22).
+  if (!Number.isInteger(i) || i < 0 || i >= CACHES_PER_REGION || isTravelling(s) || currentRegionId(s) !== regionId || isDug(s, regionId, i)) return null;
   const day = today(s);
   if (s.caches.day !== day) s.caches = { day, dug: [] };
   s.caches.dug.push(cacheId(regionId, i));

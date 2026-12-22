@@ -119,7 +119,7 @@ export function DailyFortune({ inline = false }: { inline?: boolean }) {
           </span>
         </div>
       </div>
-      <div className="section-title">Today’s tasks</div>
+      <h2 className="section-title">Today’s tasks</h2>
       <ul className="daily-tasks">
         {s.daily.tasks.map((t) => {
           const def = DAILY_TASKS.find((d) => d.id === t.id);

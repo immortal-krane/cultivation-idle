@@ -38,7 +38,7 @@ import { describeModifier, duration } from '../ui/format';
 import { byUnlockLevel, recipeKind, recipeKinds } from '../ui/recipeFind';
 import { recipeKnown, recipeOpen } from '../ui/recipeFound';
 import { farmLeave, farmPage, farmUse, farmView, farmWork, fieldsShort, forgetFarm, tendingShort } from './placeFarm';
-import { EXTRA_KINDS, extraPage, extras, extrasEmpty, extraWord, forgetWord, useExtra } from './placeExtras';
+import { EXTRA_KINDS, extraPage, extras, extrasEmpty, extraWord, forgetWord, extraUsed } from './placeExtras';
 
 /** A kept place as the world knows it (Sites.cs): its id, its kind, and the action or the craft done there. */
 export interface Place {
@@ -637,7 +637,7 @@ function spareUse(s: GameState, id: string): { verb: string; text: string; can: 
 
 /** Use one thing made here, by the website's own button for it. */
 export function useMade(g: Game, id: string): void {
-  if (id.includes(':') && (farmUse(g, id) || useExtra(g, id))) return;
+  if (id.includes(':') && (farmUse(g, id) || extraUsed(g, id))) return;
   const item = ITEMS[id];
   const s = g.state;
   if (!item || (s.bank[id] ?? 0) <= 0) return;

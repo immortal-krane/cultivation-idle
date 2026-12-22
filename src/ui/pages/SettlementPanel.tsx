@@ -186,7 +186,7 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
           const heading = !sectioned ? null : at === 0 ? 'Made here' : at === madeHere.length ? 'Everything else' : null;
           return (
             <Fragment key={e.itemId}>
-            {heading && <h4 className="faint text-xs" style={{ margin: at === 0 ? 0 : '8px 0 0' }}>{heading}</h4>}
+            {heading && <h3 className="h4 faint text-xs" style={{ margin: at === 0 ? 0 : '8px 0 0' }}>{heading}</h3>}
             <WithCompare itemId={e.itemId}>
               {(compareButton, comparePanel) => (
             <div className="spread wrap stall-row">

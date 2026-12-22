@@ -32,7 +32,7 @@ import { realmTitle } from '../../data/realms';
 import { SETTLEMENT_BY_REGION } from '../../data/settlements';
 import { DAY_REAL_SEC, YEAR_REAL_SEC } from '../../data/time';
 import type { BonusLayer, Modifier } from '../../data/types';
-import { amount } from '../numText';
+import { amount, an } from '../numText';
 import { randInt } from '../rng';
 import { addStat, earnStones, freshArcs, spendStones, type ArcsState, type GameContext, type GameState } from '../state';
 import { mirror } from './finds';
@@ -108,7 +108,7 @@ export function tierGateBlocker(state: GameState, tier: TownTierDef): string | n
   if (state.player.realm < tier.realm) need.push(realmTitle(tier.realm));
   const have = ALL_DAO_ORDER.filter((id) => daoLevel(state, id) >= tier.daoLevel).length;
   if (have < tier.daos) need.push(tier.daos === 1 ? `a Dao at level ${tier.daoLevel}` : `${tier.daos} Daos at level ${tier.daoLevel} (you have ${have})`);
-  return need.length ? `To become a ${tier.name.replace(/^A /, '').toLowerCase()}: ${need.join(' and ')}.` : null;
+  return need.length ? `To become ${an(tier.name.replace(/^An? /, '').toLowerCase())}: ${need.join(' and ')}.` : null;
 }
 
 /** What the tiers your town has reached add to your totals (each kept by those above it). */
@@ -302,6 +302,7 @@ export function innerCost(state: GameState, phase: PhaseId): number | null {
 
 export function raiseBlocker(state: GameState, phase: PhaseId): string | null {
   if (!innerWorldOpen(state)) return `The world inside you opens at ${realmTitle(INNER_WORLD_REALM)}.`;
+  if (!PHASES.some((p) => p.id === phase)) return 'No such land within you.';
   const cost = innerCost(state, phase);
   if (cost === null) return 'It is as deep as a land within you can grow.';
   if (state.spiritStones < cost) return `It costs ${amount(cost)} spirit stones.`;

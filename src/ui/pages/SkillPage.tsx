@@ -452,7 +452,7 @@ function FavouriteRecipes({ skill }: { skill: SkillId }) {
   if (!starred.length) return null;
   return (
     <section className="panel col mb-3" aria-label="Favourite recipes">
-      <h3>★ Favourites</h3>
+      <h2 className="h3">★ Favourites</h2>
       <div className="grid">
         {starred.map((a) => (
           <ActionCard key={a.id} skill={skill} action={a} />
@@ -760,7 +760,8 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
   const compXp = s.skills[skill].comprehension[a.id] ?? 0;
   const interval = effectiveInterval(game, a);
   const preserve = preserveChances(game, a);
-  const overflow = overflowChance(game, a);
+  // A cast at Fishing never comes out three times (systems/fishing.ts), so it shows no such chance.
+  const overflow = a.fishing ? 0 : overflowChance(game, a);
   const progress = active && s.action?.type === 'skill' ? s.action.progressSec / interval : 0;
 
   if (locked) {
@@ -810,7 +811,7 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
       <div className="spread faint text-xs detail-2">
         <span>{interval.toFixed(2)}s</span>
         <span>{fmt(a.xp)} xp</span>
-        <span className="detail-3" title={def.kind === 'gathering' ? 'Chance to double output. Past 80%, half of the rest is a chance of a triple, by your own hands.' : 'Chance to preserve ingredients. Past 80%, half of the rest is a chance of one more batch, by your own hands. Queued crafts add Clockwork, a separate 5%.'}>
+        <span className="detail-3" title={a.fishing ? 'Chance to double the catch.' : def.kind === 'gathering' ? 'Chance to double output. Past 80%, half of the rest is a chance of a triple, by your own hands.' : 'Chance to preserve ingredients. Past 80%, half of the rest is a chance of one more batch, by your own hands.' + (preserve.clockwork > 0 ? ' Queued crafts add Clockwork, a separate 5%.' : '')}>
           {def.kind === 'gathering' ? '×2' : 'Preserve'} {pct(bonusChance(game, a), 1)}
           {overflow > 0 && (def.kind === 'gathering' ? ' · ×3 ' : ' · one more ') + pct(overflow, 1)}
           {preserve.clockwork > 0 && ' · queued ' + pct(preserve.queued, 1)}

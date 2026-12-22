@@ -1,7 +1,7 @@
 import { ROOT_TIME } from '../data/roots';
 import { MISFORTUNE_PER_POINT } from '../engine/systems/luck';
 import { LIGHTNING_REFINEMENT_HP_PCT } from '../engine/modifiers';
-import { CRIT_MULT } from '../engine/stats';
+import { CRIT_KNEE, CRIT_MULT } from '../engine/stats';
 
 /**
  * Every number a cultivator has, in plain words: what it does, and how much of it counts (XjoeCZ: new
@@ -19,7 +19,7 @@ const GROUPS: { title: string; rows: [string, string][] }[] = [
       ['Qi shield', 'Your defence against qi blows.'],
       ['Soul defence', 'Your defence against blows to the soul.'],
       ['Attack interval', 'The seconds between your plain strikes. Lower is faster. Attack speed shortens it.'],
-      ['Crit chance', `The chance a blow is a crit, which does ${CRIT_MULT}× damage. It stops at 100%, and anything past that adds to crit damage instead.`],
+      ['Crit chance', `The chance a blow is a crit, which does ${CRIT_MULT}× damage. Points past ${CRIT_KNEE}% count half, and what still passes 100% adds to crit damage instead.`],
       ['Lifesteal', 'The share of the damage you deal that comes back as vitality.'],
       ['Sword intent, blood qi and the like', 'Each martial path\'s own resource, spent by its strongest techniques.'],
     ],
@@ -28,7 +28,7 @@ const GROUPS: { title: string; rows: [string, string][] }[] = [
     title: 'How a blow is worked out',
     rows: [
       ['Defence', 'A share of the blow is taken off, up to 75%. More defence always helps, by less and less. The higher the defender\'s realm, the more defence it takes to reach the same share.'],
-      ['Realm', 'Each realm you stand above a foe is +25% to your blows, and each realm below is the reverse, counted up to three realms.'],
+      ['Realm', 'Each realm you stand above a foe makes your blows 1.25 times as strong, up to three realms (nearly double). Each realm below divides them the same way.'],
       ['Elements', 'An element that overcomes the foe\'s does 30% more, and one that feeds it does 20% less.'],
     ],
   },

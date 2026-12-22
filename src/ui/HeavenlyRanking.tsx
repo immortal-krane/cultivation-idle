@@ -87,7 +87,7 @@ export function HeavenlyRanking() {
   if (!snap.cloudConfigured) {
     return (
       <section className="panel col">
-        <h3>The Heavenly Ranking</h3>
+        <h2 className="h3">The Heavenly Ranking</h2>
         <span className="text-sm">
           The ranking of real players, and duels against them, need a cloud account, which this version of the game does not have. Play at
           ascendantdao.com to join it.
@@ -134,7 +134,7 @@ export function HeavenlyRanking() {
     <div className="col" style={{ gap: 12 }}>
       <RankedBoard playing={!!snap.ranked} />
       <section className="panel col" style={{ gap: 6 }}>
-        <h3 style={{ margin: 0 }}>The Heavenly Ranking: open boards</h3>
+        <h2 className="h3" style={{ margin: 0 }}>The Heavenly Ranking: open boards</h2>
         <span className="text-sm muted">
           Real cultivators, on boards shared between every player who chose to be on them. A duel is fought by the build each of you last
           published, once a day against each cultivator. Nothing changes hands: it is for the standing.
@@ -196,9 +196,9 @@ export function HeavenlyRanking() {
         </button>
       </div>
       {/* What the list below is, said once in words as well as by the pressed buttons above it. */}
-      <h4 className="ranking-showing" style={{ margin: 0 }} aria-live="polite">
+      <h3 className="h4 ranking-showing" style={{ margin: 0 }} aria-live="polite">
         {def.name} · {tier === 'all' ? 'all realms' : `${RANKING_TIERS.find((t) => t.id === tier)?.name ?? ''} realms`}
-      </h4>
+      </h3>
       <span className="muted text-sm">
         {def.says} You duel only among your own realms, the {rankingTierOf(s.player.realm).name}.
         {place !== null && <span className="gold"> You stand {place}.</span>}

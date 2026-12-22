@@ -211,14 +211,14 @@ function deedSteps(state: GameState, def: NamedRootDef): string[] {
     const best = Math.max(0, ...Object.values(r?.vine ?? {}));
     steps.push(`harvest the same crop ${JADEVINE_HARVESTS} times (${best} of ${JADEVINE_HARVESTS} so far)`);
   }
-  if (def.id === 'blackIron') steps.push(`take ${IRON_BLOWS - (r?.ironBlows ?? 0)} more heavy blows in Mountain stance`);
+  if (def.id === 'blackIron') steps.push(`take ${IRON_BLOWS - (r?.ironBlows ?? 0)} more blows in Mountain stance`);
   if (def.id === 'tidal') steps.push(`meditate a full tide of two hours under the ${MANUALS[TIDE_MANUAL].name}`);
   if (def.id === 'steamVeil') steps.push(`win ${STEAM_WINS - (r?.steamWins ?? 0)} more fights in which you make Steam (water on a kindled foe)`);
   if (def.id === 'deepfrost') steps.push(`defeat the ${MONSTERS[FROST_FOE]?.name ?? 'Frostpeak Wyrm'}`);
-  if (def.id === 'mirrorLake') steps.push(`beat a boss or named foe ${MIRROR_WINS - (r?.mirrorWins ?? 0)} more times after taking a heavy blow from it`);
+  if (def.id === 'mirrorLake') steps.push(`beat a boss or named foe ${MIRROR_WINS - (r?.mirrorWins ?? 0)} more times, having beaten it before (it must land a blow on you)`);
   if (def.id === 'witheredSpring') steps.push('win a fight after falling below 15% vitality in it');
   if (def.id === 'thunderline') steps.push(`defeat the ${MONSTERS[THUNDERLINE_FOE]?.name ?? 'Thunder Roc'}`);
-  if (def.id === 'primordial') steps.push('cast a whole generating cycle in one fight: a Wood art, then Fire, Earth, Metal and Water');
+  if (def.id === 'primordial') steps.push('close the cycle in one fight: cast arts of four different elements among Wood, Fire, Earth, Metal and Water, then one more');
   if (def.id === 'starfall' && !bestMansion(state)) steps.push(`attune a mansion to rank ${STARFALL_RANK}`);
   if (def.id === 'karmicThread') steps.push('answer a companion’s ask before its time runs out');
   if (def.id === 'yellowSprings') steps.push('open the grave of one of your past lives');

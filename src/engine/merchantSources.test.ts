@@ -70,7 +70,7 @@ describe('a merchant as a source', () => {
     const g = game(6);
     expect(merchantItemStatus(g.state, HU, EGG)!.kind).toBe('outOfBand');
     expect(huLine(g)).toMatchObject({ ok: false });
-    expect(huLine(g).why).toMatch(/only for cultivators up to/);
+    expect(huLine(g).why).toMatch(/only to cultivators up to/);
   });
 });
 

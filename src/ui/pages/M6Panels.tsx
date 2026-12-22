@@ -1,15 +1,16 @@
+import { an } from '../../engine/numText';
 import { RACE_NUMBERS, raceOf } from '../../data/races';
 import { packMoveOf, packMoveText, packmateBlocker, packStep } from '../../engine/systems/races';
 import { BeastStakes } from '../FoundationsBodySoulBeast'; // the Foundations audit, 8 Dec 2026
 import { IdleHour } from '../IdleHour';
 import { PuppetPostNote } from '../FoundationsNotes'; // the Foundations audit, 8 Dec 2026
 import { beastKey } from '../../engine/systems/natures';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CarryTag } from '../CarryTag';
 import { itemCount } from '../../engine/systems/inventory';
 import { AmountPicker } from '../AmountPicker';
 import { LINE_CORE_PURITY, lineCoreSpecies } from '../../data/lineCores';
-import { feedEach, foodsToLevel, waitingEggLine } from '../../engine/systems/beasts';
+import { feedEachWith, feedGrowth, foodsToLevel, waitingEggLine } from '../../engine/systems/beasts';
 import { waitSpeed } from '../../engine/systems/daoAbilities';
 import { CROSS_SHARE, CROSS_TAMING_LEVEL, LIKED_DISH, BEAST_BY_ID, BEAST_GIFT_BY_ID, EVOLUTIONS, EVOLVE_CORES, EVOLVE_LEVEL, EVOLVE_PURITY, evolveCore, beastXpForLevel, BIND_BONUS, BIND_XP_SHARE, CORE_PURITY, FEED_PURITY_CAP, growthStage, MAX_BOUND, MAX_COMPANIONS, MAX_INCUBATORS, PAIR_EGG_SEC, PAIR_MIN_LEVEL, HUNT_KILL_SEC, PURITY_BONUS, PURITY_MAX, SPECIES_BY_EGG } from '../../data/beasts';
 import { CONSTELLATIONS, READINGS } from '../../data/divination';
@@ -55,7 +56,7 @@ import { BEAST_LAYOUTS_MAX, beastLayoutInUse, beastLayoutMissing, beastLayouts, 
 import type { BeastLayout } from '../../engine/state';
 import { Bar, ConfirmButton, Modal, ModifierList, SteadySelect } from '../components';
 import { describeModifier, duration, fmt, fmtInt, pct } from '../format';
-import type { BeastInstance } from '../../engine/state';
+import type { BeastInstance, GameState } from '../../engine/state';
 import { useGame } from '../useGame';
 import { TREATISE_ITEM } from '../../data/dungeons';
 import { FavStar } from '../FavStar';
@@ -87,7 +88,7 @@ export function BeastPanel() {
   if (pen === 0) {
     return (
       <section className="panel col mb-4">
-        <h3>Beast Pen</h3>
+        <h2 className="h3">Beast Pen</h2>
         <span className="faint">Build a Beast Pen in your Cave Abode to incubate eggs and keep companions. Eggs drop rarely from spirit beasts.</span>
         {waiting && <span className="text-sm">🥚 {waiting}</span>}
       </section>
@@ -98,7 +99,7 @@ export function BeastPanel() {
     <>
       <section className="panel col mb-4 jump-target" tabIndex={-1} id="beast-incubators">
         <div className="spread wrap">
-          <h3>Incubators</h3>
+          <h2 className="h3">Incubators</h2>
           <span className="faint">Eggs hatch in real time, even while you are away.</span>
         </div>
         {waiting && <span className="text-sm">🥚 {waiting}</span>}
@@ -113,7 +114,7 @@ export function BeastPanel() {
 
       <section className="panel col mb-4 jump-target" tabIndex={-1} id="beast-companions">
         <div className="spread wrap">
-          <h3>Companions</h3>
+          <h2 className="h3">Companions</h2>
           <span className="faint">Companions lend their bonuses, strike beside you every 2.5 s and grow from your kills.</span>
         </div>
         <div className="grid">
@@ -126,7 +127,7 @@ export function BeastPanel() {
 
       <section className="panel col mb-4 jump-target" tabIndex={-1} id="beast-beasts">
         <div className="spread wrap">
-          <h3>Your Beasts ({s.beasts.owned.length})</h3>
+          <h2 className="h3">Your Beasts ({s.beasts.owned.length})</h2>
           <span className="faint">Beasts cannot grow past your Beast Taming level ({beastLevelCap(s)}). Star a beast to keep it at the top, and use ↑ ↓ to set your own order.</span>
         </div>
         <div role="status" className="jade text-sm">
@@ -189,7 +190,7 @@ function BreedingPen() {
     return (
       <section className="panel col mb-4 jump-target" tabIndex={-1} id="beast-breeding" aria-label="Breeding pen">
         <div className="spread wrap">
-          <h3>Breeding</h3>
+          <h2 className="h3">Breeding</h2>
           <span className="faint">An egg every 8 hours, hatching four times faster than a wild one.</span>
         </div>
         <span>
@@ -228,7 +229,7 @@ function BreedingPen() {
   return (
     <section className="panel col mb-4 jump-target" tabIndex={-1} id="beast-breeding" aria-label="Breeding pen">
       <div className="spread wrap">
-        <h3>Breeding</h3>
+        <h2 className="h3">Breeding</h2>
         <span className="faint">
           Two Mature beasts of one kind lay an egg every 8 hours, and a bred egg hatches four times faster than a wild one.{crossing ? ' Two of different kinds cross.' : ` Different kinds cross from Beast Taming ${CROSS_TAMING_LEVEL}.`}
         </span>
@@ -327,7 +328,7 @@ function BreedPreviewLines({ a, b, onSwap, swapNote }: { a: BeastInstance; b: Be
       {other && <span className="faint">The {other.name} blood is the young's alone: its own young breed as its kind, the {kind.name}.</span>}
       {onSwap && (
         <span className="row wrap" style={{ gap: 6, alignItems: 'center' }}>
-          <button className="small" onClick={onSwap} title={`The young takes the first one's kind: a ${other?.name ?? ''} with ${kind.name} blood instead`}>
+          <button className="small" onClick={onSwap} title={`The young takes the first one's kind: ${an(other?.name ?? '')} with ${kind.name} blood instead`}>
             ⇄ Swap parents
           </button>
           {swapNote && <span className="faint">{swapNote}</span>}
@@ -548,6 +549,63 @@ function PackmateLine({ uid }: { uid: number }) {
   );
 }
 
+/**
+ * A beast's food list, filled when it is opened and steady while it is. It used to be sorted and
+ * written out ten times a second for every beast at once, closed or not: with a full pen and a full
+ * larder that was all the processor had, and the page stopped answering (measured 2026-12-21).
+ */
+function FoodSelect({ uid, value, onPick }: { uid: number; value: string; onPick: (food: string) => void }) {
+  const game = useGame();
+  const s = game.state;
+  const [foods, setFoods] = useState<ReactNode | null>(null);
+  const beast = findBeast(s, uid);
+  if (!beast) return null;
+  const fill = () => setFoods((had: ReactNode | null) => had ?? foodOptions(s, beast));
+  return (
+    <select
+      aria-label={`Food for ${BEAST_BY_ID[beast.species].name}`}
+      value={value}
+      onPointerDown={fill}
+      onFocus={fill}
+      onBlur={() => setFoods(null)}
+      onChange={(e) => onPick(e.target.value)}
+      style={{ flex: 1 }}
+    >
+      <option value="">Feed…</option>
+      {foods ?? (value && <option value={value}>{ITEMS[value].name}, have {s.bank[value] ?? 0}</option>)}
+    </select>
+  );
+}
+
+/** Its favourite first, then the rest by what each gives it. */
+function foodOptions(s: GameState, beast: BeastInstance): ReactNode {
+  const capped = beastLevel(s, beast) >= beastLevelCap(s);
+  const liked = LIKED_DISH[beast.species];
+  const growth = feedGrowth(s);
+  const purity = (id: string) => purityPerFeed(id, beast.species);
+  const each = (id: string) => feedEachWith(growth, id, beast.species);
+  const foods = Object.keys(s.bank)
+    .filter((id) => s.bank[id] > 0 && feedValue(id) > 0)
+    .sort((a, b) => (capped ? Number(purity(b) > 0) - Number(purity(a) > 0) : 0) || Number(b === liked) - Number(a === liked) || each(b) - each(a));
+  const option = (id: string) => (
+    <option key={id} value={id}>
+      {id === liked ? '★ ' : ''}
+      {ITEMS[id].name} ({capped ? (purity(id) > 0 ? `+${purity(id)} purity` : 'warms only') : `+${fmt(each(id))} xp`}, have {s.bank[id]}){id === liked ? ', its favourite' : ''}
+    </option>
+  );
+  // What helps this beast first, in a short group, the rest under its own heading (the UI review,
+  // 2026-12-09): late on, dozens of grades of food filled the list and most only warmed it.
+  const best = capped ? foods.filter((id) => purity(id) > 0) : foods.slice(0, BEST_FOODS);
+  const rest = foods.filter((id) => !best.includes(id));
+  if (!best.length || !rest.length) return foods.map(option);
+  return (
+    <>
+      <optgroup label={capped ? 'Raises its purity' : 'Best for it'}>{best.map(option)}</optgroup>
+      <optgroup label={capped ? 'Only warms it' : 'Other food'}>{rest.map(option)}</optgroup>
+    </>
+  );
+}
+
 function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolean; onBound: (r: BindResult) => void }) {
   const game = useGame();
   const s = game.state;
@@ -566,16 +624,12 @@ function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolea
   const evolved = isEvolved(beast);
   const name = beastName(beast);
   const liked = LIKED_DISH[beast.species];
-  // Its favourite first, then the rest by what each gives it.
   // The beast that took a spare in is brought into view, so it is found among many (a fresh bind
   // seemed to make a beast vanish when the one that took it in sat off-screen).
   const cardRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (justBound) cardRef.current?.scrollIntoView({ block: 'nearest' });
   }, [justBound]);
-  const foods = Object.keys(s.bank)
-    .filter((id) => s.bank[id] > 0 && feedValue(id) > 0)
-    .sort((a, b) => (capped ? Number(purityPerFeed(b, beast.species) > 0) - Number(purityPerFeed(a, beast.species) > 0) : 0) || Number(b === liked) - Number(a === liked) || feedEach(s, b, beast.species) - feedEach(s, a, beast.species));
 
   return (
     <div ref={cardRef} className={`card ${isCompanion ? 'active' : ''}`}>
@@ -653,28 +707,7 @@ function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolea
         </span>
       )}
       <div className="row wrap">
-        <SteadySelect aria-label={`Food for ${species.name}`} value={food} onChange={(e) => setFood(e.target.value)} style={{ flex: 1 }}>
-          <option value="">Feed…</option>
-          {/* What helps this beast first, in a short group, the rest under its own heading (the UI
-              review, 2026-12-09): late on, dozens of grades of food filled the list and most only warmed it. */}
-          {(() => {
-            const option = (id: string) => (
-              <option key={id} value={id}>
-                {id === liked ? '★ ' : ''}
-                {ITEMS[id].name} ({capped ? (purityPerFeed(id, beast.species) > 0 ? `+${purityPerFeed(id, beast.species)} purity` : 'warms only') : `+${fmt(feedEach(s, id, beast.species))} xp`}, have {s.bank[id]}){id === liked ? ', its favourite' : ''}
-              </option>
-            );
-            const best = capped ? foods.filter((id) => purityPerFeed(id, beast.species) > 0) : foods.slice(0, BEST_FOODS);
-            const rest = foods.filter((id) => !best.includes(id));
-            if (!best.length || !rest.length) return foods.map(option);
-            return (
-              <>
-                <optgroup label={capped ? 'Raises its purity' : 'Best for it'}>{best.map(option)}</optgroup>
-                <optgroup label={capped ? 'Only warms it' : 'Other food'}>{rest.map(option)}</optgroup>
-              </>
-            );
-          })()}
-        </SteadySelect>
+        <FoodSelect uid={uid} value={food} onPick={setFood} />
       </div>
       {food && <FeedAmount key={food} uid={uid} food={food} level={level} cap={cap} />}
       {/* A spare: bound into one of its own kind, it makes that one stronger (systems/beasts.ts). */}
@@ -928,7 +961,7 @@ export function PuppetPanel() {
   if (workshop === 0) {
     return (
       <section className="panel col mb-4">
-        <h3>Puppet Workshop</h3>
+        <h2 className="h3">Puppet Workshop</h2>
         <span className="faint">Build a Puppet Workshop in your Cave Abode to put your puppets to work.</span>
         {/* A puppeteer fights beside puppets from the first day, workshop or none (roadmap stage 41). */}
         {s.player.activePath === 'kuilei' && (
@@ -943,7 +976,7 @@ export function PuppetPanel() {
   return (
     <section className="panel col mb-4">
       <div className="spread wrap">
-        <h3>Puppet Workshop</h3>
+        <h2 className="h3">Puppet Workshop</h2>
         <span className="faint">
           Workers gather on their own, even offline, for {puppetXpMult(s) >= 0.2 ? 'a fifth' : 'a tenth'} of the xp you earn working it yourself
           {puppetXpMult(s) < 0.2 && ` (a fifth with the workshop at level ${SENSE_WORKERS_WORKSHOP})`}.
@@ -1115,7 +1148,7 @@ function TreatiseShelf() {
       <label className="spread" style={{ gap: 8 }}>
         <span>
           📜 Keep a {ITEMS[TREATISE_ITEM].name} open
-          <span className="faint text-xs"> · you hold {held}</span>
+          <span className="faint text-xs"> · you hold {held.toLocaleString()}</span>
         </span>
         <input type="checkbox" checked={s.puppets.readTreatise} onChange={(e) => game.setReadTreatise(e.target.checked)} />
       </label>
@@ -1235,7 +1268,7 @@ function WorkerSlot({ index }: { index: number }) {
       {/* Legion: the same puppet in every slot, on the same task, without choosing it slot by slot. */}
       {empties > 0 && spare > 0 && (
         <button className="small" onClick={() => game.fillEmptyWorkers(index)}>
-          Put a {puppet.name} in {Math.min(empties, spare) > 1 ? `each of ${Math.min(empties, spare)} empty slots` : 'an empty slot'}
+          Put {an(puppet.name)} in {Math.min(empties, spare) > 1 ? `each of ${Math.min(empties, spare)} empty slots` : 'an empty slot'}
           {def ? `, on ${def.name}` : ', idle'}
         </button>
       )}
@@ -1355,7 +1388,7 @@ export function DivinationPanel() {
     <>
       <section className="panel col mb-4 jump-target" tabIndex={-1} id="div-stalks">
         <div className="spread wrap">
-          <h3>Cast the Stalks</h3>
+          <h2 className="h3">Cast the Stalks</h2>
           <span className="muted">
             🪡 {fmtInt(threads)} Fate Threads · 🌟 {fmtInt(fragments)} Star Fragments
           </span>
@@ -1450,7 +1483,7 @@ function Readings() {
   const [said, setSaid] = useState<{ id: string; text: string } | null>(null);
   return (
     <section className="panel col mb-4 jump-target" tabIndex={-1} id="div-readings">
-      <h3>Read the Stars</h3>
+      <h2 className="h3">Read the Stars</h2>
       <span className="faint text-sm">Spend threads and fragments on what the heavens are about to do. Each reading once a day.</span>
       <div className="grid">
         {READINGS.map((r) => {

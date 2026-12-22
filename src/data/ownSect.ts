@@ -61,7 +61,7 @@ export const HALLS: HallDef[] = [
     name: 'Alchemy Hall',
     icon: '⚗️',
     description: 'Furnaces kept lit at all hours. The smell never quite leaves the stone.',
-    effect: 'Produces pills each day',
+    effect: 'Lets disciples on Alchemy duty make pills',
     baseCost: 18_000,
     baseInputs: [{ itemId: 'scorch_iron', qty: 10 }, { itemId: 'spirit_jade', qty: 10 }],
   },

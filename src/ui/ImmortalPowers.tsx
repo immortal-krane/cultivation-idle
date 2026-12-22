@@ -105,7 +105,7 @@ function VoidRifts() {
   const warden = riftBeasts(s)[RIFT_BEASTS - 1];
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>Void rifts</h3>
+      <h2 className="h3" style={{ margin: 0 }}>Void rifts</h2>
       <span className="text-sm">
         From {REALMS[RIFT_REALM].name} a cultivator sees where the void has worn thin. Today rifts are open in{' '}
         <strong>{open.map(regionName).join(' and ')}</strong>. Standing in one, step in once and fight its {RIFT_BEASTS} void beasts one after another,
@@ -138,7 +138,7 @@ export function Avatar() {
   const shadow = isShadow(s);
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>{shadow ? 'Your shadow' : 'Your avatar'}</h3>
+      <h2 className="h3" style={{ margin: 0 }}>{shadow ? 'Your shadow' : 'Your avatar'}</h2>
       {shadow ? (
         <span className="text-sm">
           Sealed in, you can leave a thin shadow of yourself outside the door. It works one gathering profession at {Math.round(SHADOW_SPEED * 100)}% of
@@ -175,7 +175,7 @@ function Lectures() {
   const blocked = chosen ? lectureBlocker(s, chosen, Date.now()) : `Bring a Dao to level ${LECTURE_MIN_LEVEL} to have something to lecture on.`;
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>Dao lectures</h3>
+      <h2 className="h3" style={{ margin: 0 }}>Dao lectures</h2>
       <span className="text-sm">
         Once a day a cultivator of {REALMS[LECTURE_REALM].name} can lecture on a Dao they know well. The better you know it, and the more Daos you have mastered, the
         bigger the crowd. You come away understanding it better, with their donations, and with renown for your sect if you lead one.
@@ -211,7 +211,7 @@ function CaveHeaven() {
   const cost = caveHeavenCost(level);
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>Your cave heaven</h3>
+      <h2 className="h3" style={{ margin: 0 }}>Your cave heaven</h2>
       <span className="text-sm">
         From {REALMS[CAVE_HEAVEN_REALM].name} your abode can grow into a small world of its own, a level a day, each thickening its qi by{' '}
         {Math.round(CAVE_HEAVEN_DENSITY * 100)}%, and everything you cultivate at home runs on that qi.
@@ -238,7 +238,7 @@ function Threads() {
   const threads = karmicThreads(s);
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>Karmic threads</h3>
+      <h2 className="h3" style={{ margin: 0 }}>Karmic threads</h2>
       <span className="text-sm">
         You see the threads that bind you to your rivals: gold to the ones who have become friends, red to the ones who have become enemies. Once a
         day, draw one tighter (its gift is yours for a day) or cut it. A golden thread cut teaches you karma, and costs you some calm. A red one cut
@@ -288,7 +288,7 @@ function Laws() {
   const slots = lawSlots(s);
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>Laws</h3>
+      <h2 className="h3" style={{ margin: 0 }}>Laws</h2>
       <span className="text-sm">
         Two Daos mastered to the last level can be fused into a Law, a tier above the Daos: it gives what both give again, as if each had{' '}
         {LAW_LEVELS} levels more. You can hold {slots} {slots === 1 ? 'Law' : 'Laws'} now{slots < 3 ? ' (a second at Immortal Lord, a third at Immortal Emperor)' : ''}. Each takes{' '}
@@ -357,7 +357,7 @@ function GoldenBody() {
   const ready = goldenBodyReady(game.state, Date.now());
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>Your golden body</h3>
+      <h2 className="h3" style={{ margin: 0 }}>Your golden body</h2>
       <span className="text-sm">
         Once a day, a blow in a fight that would have killed you breaks on your golden body instead, and leaves you standing with{' '}
         {Math.round(GOLDEN_HEAL * 100)}% of your vitality.
@@ -378,7 +378,7 @@ function Territory() {
   const blocked = landTributeBlocker(s, now);
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>Your territory</h3>
+      <h2 className="h3" style={{ margin: 0 }}>Your territory</h2>
       <span className="text-sm">
         From {REALMS[TERRITORY_REALM].name} you can rule a region of the Upper Lands: stand in it to claim it. Once a day it sends tribute, of
         what grows there and spirit stones. Every few days other immortals come for it. Until you meet them the tribute waits, and if they beat
@@ -423,7 +423,7 @@ function Retinue() {
   const cost = guardCost(s.immortal.retinue.length);
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>Your retinue</h3>
+      <h2 className="h3" style={{ margin: 0 }}>Your retinue</h2>
       <span className="text-sm">
         An Immortal King raises immortal guards, up to {RETINUE_MAX}. A guard at your side fights beside you, striking for{' '}
         {Math.round(GUARD_POWER * 100)}% of your attack. One sent on campaign rides out for eight hours and comes back with Dao Fragments and spirit
@@ -466,7 +466,7 @@ function Edicts() {
   const blocked = edictBlocker(game.state, Date.now());
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>Edicts</h3>
+      <h2 className="h3" style={{ margin: 0 }}>Edicts</h2>
       <span className="text-sm">Once a day an Immortal Emperor decrees one rule of their world changed, and for a day it is.</span>
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(220px, 100%), 1fr))' }}>
         {(Object.keys(EDICTS) as Edict[]).map((k) => (
@@ -492,7 +492,7 @@ function OwnArt() {
   const blocked = artBlocker(s, name, chosen, Date.now());
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3 style={{ margin: 0 }}>An art of your own</h3>
+      <h2 className="h3" style={{ margin: 0 }}>An art of your own</h2>
       <span className="text-sm">
         An Immortal Venerate writes an art of their own: named by you, built from {ART_DAOS} Daos you have mastered, and giving what each gives again,
         as if it had {ART_LEVELS} levels more. It takes {ART_COST} {ITEMS.dao_fragment.name}s to write, and a week to settle before it can be

@@ -885,8 +885,8 @@ export const WEAK_DEVOUR_WORTH = 0.1;
 
 /**
  * The top places of each Ranking are made only by devouring (none is ever found): the Heavenly's top
- * four, the Immortal's top two. Weak food carries a treasure up to their edge and no further, so the
- * peak is still reached only on something you raised yourself.
+ * four, the Immortal's top two. Weak food carries a treasure to the place just below them and no
+ * further: from there each step up takes real food.
  */
 export const DEVOUR_ONLY_TOP = { mortal: 4, immortal: 2 } as const;
 
@@ -911,7 +911,7 @@ export function devourWorth(eater: TreasureDef, food: TreasureDef): number {
   // A treasure of the other Ranking is nothing it knows how to eat.
   if (!sameRanking(eater, food)) return 0;
   const gap = Math.max(0, effectiveDevourRank(food) - eater.rank);
-  if (gap > MAX_DEVOUR_RANK_GAP) return eater.rank > DEVOUR_ONLY_TOP[eater.tier === 'immortal' ? 'immortal' : 'mortal'] ? WEAK_DEVOUR_WORTH : 0;
+  if (gap > MAX_DEVOUR_RANK_GAP) return eater.rank > DEVOUR_ONLY_TOP[eater.tier === 'immortal' ? 'immortal' : 'mortal'] + 1 ? WEAK_DEVOUR_WORTH : 0;
   const base = DEVOUR_WORTH_BY_GAP[gap];
   return food.element === eater.element ? base * SAME_ELEMENT_DEVOUR_BONUS : base;
 }

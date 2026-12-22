@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildingModelName, coloursFor, eavesOf, fitBuilding, glowingPaint, isGilt, keepsGilt, keptColours, NO_PART, paintedIn, paintParts, paintZones, PAINTED_IN, plinthOf, recolour, SIGN_AT, signOn, skyLightOf, ZONE } from './buildingModels';
-import { piece, SECT_STYLE, TOWN_STYLE, type Style } from './site';
+import { REGION_MAP } from '../data/map';
+import { piece, SECT_STYLE, siteFor, TOWN_STYLE, type Style } from './site';
 
 /** Buildings made as 3D models (buildingModels.ts): which, where, and in whose colours. */
 
@@ -324,5 +325,23 @@ describe('a sect’s seat built from the world map', () => {
   it('gives stone and dark needles more of the sky’s light, and plaster what it had', () => {
     for (const stone of ['gateHall', 'stoneTower', 'pineKnoll']) expect(skyLightOf(stone), stone).toBe(3);
     for (const pale of ['greatPagoda', 'sectPavilion']) expect(skyLightOf(pale), pale).toBe(1);
+  });
+});
+
+// The Gate of Wailing shipped on 8 Dec 2026 and was never seen until 22 Dec: it carries its sect's name
+// and emblem, nobody had said where they hang on it, and the shared gate was drawn in its place.
+describe('a building with a model of its own', () => {
+  it('is drawn by that model in every land, not by the shared one for its kind', () => {
+    let own = 0;
+    for (const { id } of REGION_MAP) {
+      for (const p of siteFor(id).pieces.filter((x) => x.model)) {
+        expect(buildingModelName(p, () => true), `${id}: the ${p.model} at ${p.x}, ${p.z}`).toBe(p.model);
+        own++;
+      }
+    }
+    expect(own).toBeGreaterThan(100);
+    const gates = (id: string) => siteFor(id).pieces.filter((p) => p.kind === 'gate' && p.sect).map((p) => p.model);
+    expect(gates('soulValley')).toEqual(['soulGate']);
+    expect(gates('venomJungle')).toEqual(['beastGate']);
   });
 });
