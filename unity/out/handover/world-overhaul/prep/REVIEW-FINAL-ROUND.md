@@ -91,3 +91,17 @@ No.
 - **`story-spots`:** touches no save and needs only the pack. Mo Gang's old spot is inside a house (0.0 m, by the built walls). The new one is 3.2 m from the nearest wall or fence, but at the edge of the path to the bell hall, so villagers may brush by. The beast's waiting ends on rising, on leaving the land and at the end of the game; only one beast is ever out.
 - **`cave-lines`:** the cause fits the code, and the new sum does not grow with the distance from the world's middle. The floor is unchanged, and nothing else used the line taken out. `Ice.shader:58` and `Lava.shader:66` hold the same old sum, as the note says: look at one icefall and one lava fall far out in the pictures of this pack.
 - **Mends read again:** `590b4a17` (all 11 landings are 2 cm lower, Pearl Quay as it was), `e64da539` (the plum) and `1b47e716` (only fits the 9 s). No fault found.
+
+## Third review: `ring-the-bell` (as of `869d937f`)
+
+By reading only, with places taken from the built Frostpeak. Not compiled, not run. **No fault found: it may go in at stage B.**
+
+- **Does it swallow another prompt?** No. Boats, hunts, crafts and stories are asked before it. Folk comes after it, but the press looks again at that moment whether Folk, a story, a craft or a hunt is asking, and leaves the key to them.
+- **Does it swallow mounting?** Only where the bell is offered: on foot, sword away, on the upper terrace, within 8 m of the bell's middle. There the key rings and never calls the beast. A rider's key still dismounts. Everywhere else no wonder answers `Ask`, so the key does what it did.
+- **Is it ever hidden by somebody else's line?** Not found. In the built land no kept place, person or path point lies within 14 m of the bell, and people talk from 2.7 m.
+- **Its line at the foot of the screen:** drawn last in the frame, and only when nobody else is asking. It is cleared only if the line is still its own.
+- **The place:** the built bell stands at -4150.34, 171.96, -2959.93, so the upper floor is at 179.16. The patch reckons with 179.2 and allows 1.7 m; the lower terrace is 3.6 m down, so it is not offered there. The rim hangs 3.7 m over the floor, so one can stand beneath it.
+- **The ring of light** grows to 11 m and the terrace is 11.2 m to its edge, so it stays on the floor. Whether it looks right needs the picture.
+- **The hours** still strike as before, and by hand it waits until they are done. Nothing is saved or paid.
+- **The check** tests what a player does: offered, one stroke, none at once, offered again. It does not try the key while riding, or the beast called from the lower terrace: try both by hand once.
+- It applies to today's scripts on its own, too.
