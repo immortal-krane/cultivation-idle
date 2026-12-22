@@ -23,7 +23,7 @@ Closed, seen by me in the lands 9 to 12 pack (15:52):
 - Hidden finds seen and right, as they lie before a search: `frostHollow`, `frostCairn`, all three of Kunlun, `sandBones`, `sandChest`.
 Better, not finished: a pine still hides one post of Kunlun's cliff gate; trees stand beside the Mirage border columns.
 Did not work:
-- **Rice terraces:** the water still ends in saw teeth from the air, the same as before at Hornfold and Ninewells. The sharper ground (`FoothillsBuilder.cs`) is not the cure.
+- **Rice terraces:** the water still ends in saw teeth from the air, the same as before at Hornfold and Ninewells. The sharper ground (`FoothillsBuilder.cs`) is not the cure. Cause found and a mend drafted, not built: `prep/faults/faults.md`, section 32. Drafts for Mirage and the list for Frostpeak and Kunlun: sections 33 and 34.
 - **The Blank Stele's path has no marker stone.** One was set in Frostpeak, but the nearest to that path is 600 m off: no room was found there (`FoothillsPlaces.cs`). The stones of Kunlun (3) and Mirage (5) were not looked at.
 Not proven:
 - **`sandUrn` stands inside the Queen's Watcher.** It can be searched from outside and the story can be finished, but nobody sees an urn. `prep/faults/finds-at-edge.patch` is drafted by lands 13 to 16, not compiled or tried; Mirage gets it only when it is rebuilt.

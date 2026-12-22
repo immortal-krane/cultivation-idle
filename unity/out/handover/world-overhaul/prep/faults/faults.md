@@ -328,6 +328,44 @@ Both are for the Coast's next rebuild. The plan patch changes only `Regions/levi
 ## 31. Order for 27 to 30
 All six apply together, in the order of the table, with `pier-lantern` too. Kit and tree builds first, then the lands, then one pack. Nothing here was compiled, dry-run or built: the owner was playing.
 
+## 32. Rice water ends in saw teeth: `rice-water.patch`
+- **Player sees:** from the air, the edge of every rice terrace's water is a row of teeth.
+- **Cause (proven from the built meshes):** the water is laid as whole 1 m squares, one for each ground point below the bank. The ground itself jumps from floor to bank between two such points. So the edge follows the squares.
+- **Why the last mend did nothing:** it made the ground's far-off detail sharper (`heightmapPixelError` 1, and it did reach the built tiles). The teeth are in the shape of the ground and water, so sharper detail only draws them faithfully. The line can stay; its comment gives a wrong cause.
+- **Change (`FoothillsFields.cs` only):** each terrace now slopes for about a metre where the water meets it, and the water runs on under the ground, which draws the edge. No water is left beside a drop: the bank is made up there first.
+- **Tried, on a small made-up hillside in Python, not in the game:** corners sharper than 30 degrees along the edge fall from 43% to under 1% on a common slope (1 in 4), and from 46% to 5% on a steep one (1 in 3). At 1 in 2.5, where terraces are very narrow, 27% stay (was 47%).
+- **Cost:** less water. The open water falls from about 83% to 50% of a common slope, and from 77% to 39% of a steep one. The rest is wider grass bank. If that looks too thin, lower `Crest` first.
+- **Not moved, by reading:** the ground is reshaped only inside the terraces and their rim, the marks that keep other things off are the same, and no shared dice are thrown. The land's kept-place check must still say so.
+- **Needs a rebuild of each land that has terraces, then a pack:** Azure Foothills, Red Dust (2), Frostpeak, Kunlun (Hornfold's), Mirage (2), Leviathan Coast, Soul Valley, Venom Jungle, Thousand Isles (2), Blackwind Marsh, Ghostlight Fens, Cloudpiercer, Southern Wilds. None in Ember, Willowmere or the Battlefield. Shared code: a land not rebuilt keeps its old water and nothing breaks, so let each take it at its next rebuild.
+- **Checked:** applies, alone and with every other waiting patch. **Not compiled, not built, not seen.**
+- **Look at after:** `k-hornfold` and `m-town-air`, and one terrace on foot: the water must not hang over a bank, and the two paths up must still be easy to run.
+- **Not covered:** level rice (Willowmere) and the square steps of the sea shore at `sandChest`. Both have a one-metre edge too; only read, not drafted.
+
+## 33. What should ride with Mirage's next rebuild: `mirage-ride.patch`
+**Trees strewn evenly over the sand.** Counted in the third build: the clearing works in the middle of the dunes (11 trees a hectare) but fades out at their edges, and the sand and ash between the two dune fields were never in it (26 a hectare, as many as the green country).
+- **Change:** one patch over all the open sand, the dunes' own `clumps` from 0.62 to 0.78, and the green patches and the towns' own ground say `"clumps": 0`, which now means "keep your trees". The last part is a small change in `LandPatches.cs`; no other plan says 0, so no other land changes by it.
+- **Reckoned from the built trees:** dunes 11 to about 2 a hectare, other sand and ash 26 to about 5, green country stays at about 25. The noise was copied into Python and is about 3% off the game's.
+- **If too bare:** lower 0.72 (all open sand) and 0.78 (dunes).
+
+**Trees before the border columns.** The cleared line of sight was 13 m wide and the ruin is 20 m, and before its front only 18 m was cleared.
+- **Change (`FoothillsWilds.cs`):** as wide as the ruin, and 32 m deep as at a gate. Only places marked `"seen"`, which are Mirage's five halts. By the built trees this takes the willow before `haltField` and three to four trees before `haltWilds`; trees well to the side stay as a frame.
+
+**One ruin nine times.** Four of the nine become sandstone arches the kit already has (`redArch`, `redArches`, from Red Dust): `columnsB`, `columnsD`, `haltWilds`, `haltJungle`. The two halts stand on grass, and the arches have no yellow sand heap. Their names say "arch" now; ids, sizes and spots are the same, and a place is put by its size, not its model.
+
+**The waystone before the Watcher's crown** moves to her other end.
+
+- **Not moved, by reading:** trees are taken out last, after everything is placed. **Prove it:** a dry run must show all 66 kept places where they were.
+- **Risk:** Mirage draws Red Dust's texture sheet too, a little more memory. The arches are redder than the columns.
+- **Checked:** applies, alone and with `rice-water` and every other waiting patch; the plan is still valid JSON. **Not compiled, not dry run, not built, not seen.** The older copy in `prep/plans/mirageSands.json` is not changed.
+- **Look at after:** `dunes`, `tomb`, `columns` and all five `b-` pairs.
+- **Left out, needs the kit:** the hard-edged sand round the buried caravan; clothes near skin colour.
+
+## 34. For a later rebuild of Frostpeak and Kunlun: a list, nothing drafted but the rice
+No rebuild is planned for them.
+- **Frostpeak:** `rice-water.patch` (the terraces at 3751 E, 1310 N). The Blank Stele's path has no marker stone: no spot in the path's first metres passed the tests for room and level ground, so it needs a spot written in the plan. `frostUrn` lies in a dense wood, 332 m from a road; its text says snow and the ground there is bare, so clear some trees and either lay snow or change the words (`src/data/explore.ts`, shared with the website).
+- **Kunlun:** `rice-water.patch` (Hornfold's terraces). A pine still hides one post of the cliff gate, seen from 7702 E, -138 N facing 221.
+- **Waiting for the owner:** may players strike the Bell of Frostpeak?
+
 ## Already closed, or waiting for a rebuild
 - **"Found from too far off", 13 places:** no patch. The list in `SECRETS.md` says the opposite: the place to stand was *outside* the finding distance. `Folk.Reach` now also counts standing at the builder's spot. The bell under the ice and the turtle island are found from their shore, about 62 to 64 m off, because nobody can walk to them.
 - **No way home:** the uncommitted `FoothillsWays.cs` should cover Azure's 3, Cloudpiercer's 1 and Venom's 7, and probably Mirage's porter, at their next rebuild. **Southern Wilds' porter** (8796 E, -4055 N) may stay: the nearest village is 888 m off in a straight line and the search stops at 1,100 m of walking. Read the `homes:` line after each rebuild before writing more code.
