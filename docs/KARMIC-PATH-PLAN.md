@@ -1,5 +1,7 @@
 # The karmic path and the demonic path
 
+**Status, 2026-12-22:** built and live, except part 5 (Blood Pearls), which waits for the next release.
+
 Asked by Adorian and flawzz (2026-12-03). Roadmap stage 65 holds karma. Written 2026-12-04; built the same day (worktree suggestions-and-fixes-306646, uncommitted, save 158).
 
 Karma today is one number per life, −100 to +100. It sets your alignment (±30), heaven's favour (+50 and
@@ -65,3 +67,22 @@ so nothing new opens in the sidebar. The Combat page shows the switch while you 
 Save 158 (unreleased): `legacy.karmaRings { merit, sin }`, `player.bloodRefining`. Tests: the rings
 fill from karma either way and survive a rebirth; only the walked road's ring burns; blood refining
 gives qi by realm, costs karma and turbulence, and is shut to a cultivator who is not Demonic.
+
+## 5. Blood Pearls (血珠): a reason to be evil
+
+**Built 2026-12-22, with the next release.** A player asked for one, and the owner said yes.
+
+What was missing: a good name makes every storm lighter (bolts 10% weaker at +50 and at +90), while a
+dark one makes them heavier and pays in Blood Refining, which is never faster than sitting. The demonic
+road cost more and gave nothing of its own.
+
+- **Earned by the road.** Blood refined also sets into a pearl: 60 full measures each, about fifteen
+  minutes of fighting things of your own realm. Weaker blood sets slower, by the same halving as its qi.
+- **Three at most**, so they are for spending and never a hoard. They end with the life.
+- **Spent by hand, one of two ways:** +15% attack for 5 minutes (one at a time), or 30 minutes off your
+  longest injury, which is what the heavier storms leave behind.
+- **Only while Demonic.** Climb out of it and the pearls wait, cold.
+
+Why it is small: a Burning Blood Pill gives +20% attack and speed besides, for toxicity. Swallowed the
+moment each one sets, pearls keep the attack up a third of the time and leave nothing for wounds. No
+achievement comes with them (the ranking's ceiling, as above).

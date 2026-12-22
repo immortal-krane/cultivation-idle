@@ -157,7 +157,7 @@ function Steward({ worldKey: key, region }: { worldKey: string; region: string }
         // page is called, to a sect master with 44 disciples and none of their own (a review, 2026-11-28).
         <div className="col" style={{ gap: 4 }}>
           <span className="text-sm muted">
-            A disciple of your own could tend this world while you do other things. A sect&rsquo;s disciples serve the sect: a steward is one you have taken on yourself,
+            A disciple of your own can tend this world as its steward while you do other things. Your sect&rsquo;s disciples cannot: take one on
             at your door on Master &amp; Disciples.
           </span>
           <div>
@@ -206,7 +206,7 @@ function Sanctuary({ worldKey: key }: { worldKey: string }) {
       <strong>{on ? 'An active sanctuary' : 'A sanctuary at rest'}</strong>
       <span className="text-sm">While active: {sanctuaryBonus(s, key).map((m) => describeModifier(m.key, m.value)).join(', ')}.</span>
       <span className="text-sm muted">
-        {active.length} of {sanctuarySlots(s)} sanctuaries active. Your realm allows more at Earth Immortal and at Dao Ancestor; changing them is free.
+        {active.length} of {sanctuarySlots(s)} sanctuaries active. The limit rises at Earth Immortal and at Dao Ancestor. Changing them is free.
       </span>
       <div className="row wrap" style={{ gap: 6 }}>
         <button type="button" className={`small ${on ? '' : 'primary'}`} disabled={!on && full} onClick={() => game.setSanctuary(key, !on)}>

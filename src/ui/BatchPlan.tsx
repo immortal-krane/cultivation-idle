@@ -12,6 +12,8 @@ import { duration } from './format';
 import { useGo } from './go';
 import { setReturnTrip } from './returnTrip';
 import { useGame } from './useGame';
+import { planGathering } from '../engine/systems/puppetGather';
+import { ConfirmButton } from './components';
 import { BatchFundingNote } from './PlanningClarity'; // the Foundations audit, 8 Dec 2026
 
 /**
@@ -131,6 +133,7 @@ export function BatchPlan({
             {l.uncertain && <span className="faint text-xs">A job already queued may give some, but not surely (a chance, or a fire that can ruin the batch); that is not counted.</span>}
           </div>
         ))}
+        {short.length > 0 && <GatherWithPuppets actionId={actionId} runs={runs} keep={keep} />}
         {runs > 0 && (
           <div>
             <button className="small" disabled={room < needs} onClick={queueAll}>
@@ -152,6 +155,49 @@ export function BatchPlan({
         )}
       </div>
     </details>
+  );
+}
+
+/** Sends the worker puppets for what the batch is short of (engine/systems/puppetGather.ts). */
+function GatherWithPuppets({ actionId, runs, keep }: { actionId: string; runs: number; keep: number }) {
+  const game = useGame();
+  const s = game.state;
+  const [sent, setSent] = useState<number | null>(null);
+  if (!s.puppets.workers.some((w) => w.puppet)) return null;
+  const plan = planGathering(game, planBatch(s, actionId, runs, keep));
+  if (!plan.posts.length && !plan.already) return null;
+  const taken = plan.posts.filter((p) => p.from);
+  const n = plan.posts.length;
+  const label = `Send ${n} ${n === 1 ? 'puppet' : 'puppets'} to gather what is missing`;
+  const send = () => setSent(game.gatherForBatch(actionId, runs, keep));
+  const names = (ids: string[]) => ids.map((id) => ITEMS[id]?.name ?? id).join(', ');
+  return (
+    <div className="col" style={{ gap: 2 }}>
+      {n > 0 && (
+        <span>
+          {taken.length > 0 ? (
+            <ConfirmButton
+              className="small"
+              question={`${taken.length} of them ${taken.length === 1 ? 'is' : 'are'} busy: ${[...new Set(taken.map((p) => SKILL_ACTIONS[p.from!]?.name ?? p.from!))].join(', ')}. Send them to gather ${names([...new Set(plan.posts.map((p) => p.itemId))])} instead?`}
+              confirm="Send them"
+              onConfirm={send}
+            >
+              {label}
+            </ConfirmButton>
+          ) : (
+            <button className="small" onClick={send}>
+              {label}
+            </button>
+          )}
+        </span>
+      )}
+      <span className="faint text-xs" role="status">
+        {sent ? `${sent} sent. They stay on it until you set them to something else. ` : ''}
+        {plan.already > 0 && `${plan.already} ${plan.already === 1 ? 'puppet is' : 'puppets are'} gathering for this batch. `}
+        {plan.waiting.length > 0 && `No puppet free for: ${names(plan.waiting)}. `}
+        {plan.left.length > 0 && `Not something your puppets can gather: ${names(plan.left)}.`}
+      </span>
+    </div>
   );
 }
 

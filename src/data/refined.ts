@@ -62,11 +62,11 @@ export const REFINED: RefinedDef[] = [
   { id: 'black_iron_ingot', name: 'Black Iron Ingot', icon: '🌑', property: 'hardness', realm: 3, usedIn: 'forging', quality: 12, madeBy: 'forging', level: 40, realmReq: 2, intervalSec: 8, xp: 90, inputs: [['black_iron', 3]], sellPrice: 140, description: 'Meteoric iron beaten into a bar that does not dent. A robe lined with it turns blows.' },
   { id: 'woven_silk', name: 'Woven Spirit Silk', icon: '🧵', property: 'swiftness', realm: 2, usedIn: 'forging', quality: 10, madeBy: 'forging', level: 28, realmReq: 1, intervalSec: 6, xp: 50, inputs: [['spider_silk', 4]], sellPrice: 60, description: 'Spider silk spun into a light cloth. What is made with it moves quickly.' },
   { id: 'frost_jade_plate', name: 'Frost Jade Plate', icon: '💠', property: 'clarity', realm: 3, usedIn: 'forging', quality: 12, madeBy: 'forging', level: 46, realmReq: 2, intervalSec: 8, xp: 110, inputs: [['frost_jade', 3]], sellPrice: 700, description: 'Frost jade ground flat and clear. A treasure set with it holds more qi.' },
-  { id: 'spirit_grass_extract', name: 'Spirit Grass Extract', icon: '🧴', property: 'potency', realm: 0, usedIn: 'alchemy', quality: 8, madeBy: 'alchemy', level: 5, intervalSec: 5, xp: 12, inputs: [['spirit_grass', 5]], sellPrice: 8, description: 'The green heart of spirit grass, boiled down. A pill brewed with it comes out finer.' },
+  { id: 'spirit_grass_extract', name: 'Spirit Grass Extract', icon: '🧴', property: 'potency', realm: 0, usedIn: 'alchemy', quality: 8, madeBy: 'alchemy', level: 5, intervalSec: 5, xp: 12, inputs: [['spirit_grass', 5]], sellPrice: 8, description: 'The green heart of spirit grass, boiled down.' },
   { id: 'ginseng_extract', name: 'Jade Ginseng Extract', icon: '🧪', property: 'potency', realm: 1, usedIn: 'alchemy', quality: 12, madeBy: 'alchemy', level: 24, realmReq: 1, intervalSec: 7, xp: 60, inputs: [['jade_ginseng', 4]], sellPrice: 70, description: 'Jade ginseng steeped for a day and a night. A strong base for any pill.' },
   { id: 'pressed_paper', name: 'Pressed Herb Paper', icon: '📃', property: 'fluency', realm: 0, usedIn: 'talismans', quality: 8, madeBy: 'talismans', level: 6, intervalSec: 5, xp: 8, inputs: [['spirit_grass', 3], ['spirit_wood', 1]], sellPrice: 6, description: 'Grass pulp pressed on spirit wood. Ink runs on it without blotting.' },
   { id: 'lotus_ink', name: 'Lotus Dew Ink', icon: '🫙', property: 'fluency', realm: 1, usedIn: 'talismans', quality: 12, madeBy: 'alchemy', level: 16, intervalSec: 6, xp: 36, inputs: [['dew_lotus', 3], ['spirit_grass', 2]], sellPrice: 30, description: 'An alchemist’s ink, brewed from morning dew lotus. A talisman written in it holds its shape.' },
-  { id: 'venom_extract', name: 'Venom Extract', icon: '🟢', property: 'toxicity', realm: 1, usedIn: 'alchemy', quality: 0, madeBy: 'alchemy', level: 20, intervalSec: 6, xp: 40, inputs: [['toad_venom', 2]], sellPrice: 40, description: 'Marsh toad venom thickened over a low fire. The base of every blade poison.' },
+  { id: 'venom_extract', name: 'Venom Extract', icon: '🟢', property: 'toxicity', realm: 1, usedIn: 'alchemy', quality: 0, madeBy: 'alchemy', level: 20, intervalSec: 6, xp: 40, inputs: [['toad_venom', 2]], sellPrice: 40, description: 'Marsh toad venom thickened over a low fire.' },
 ];
 
 export const REFINED_BY_ID: Record<string, RefinedDef> = Object.fromEntries(REFINED.map((r) => [r.id, r]));
@@ -114,12 +114,12 @@ export const BLADE_POISONS: (ItemDef & { level: number; inputs: [string, number]
   },
   {
     id: 'numbing_coating', name: 'Numbing Coating', category: 'talisman', icon: '🫧', sellPrice: 70, level: 26, xp: 60, inputs: [['venom_extract', 1], ['dew_lotus', 2]],
-    description: `A blade poison. Set it on the talisman belt: it coats your blade for ${COAT_BLOWS} blows, each holding the foe's next strike back a fifth of a second.`,
+    description: `A blade poison. Set it on the talisman belt: it coats your blade for ${COAT_BLOWS} blows, each holding the foe’s next strike back a fifth of a second.`,
     ...coat({ slowSec: 0.2 }),
   },
   {
     id: 'withering_coating', name: 'Withering Coating', category: 'talisman', icon: '🥀', sellPrice: 80, level: 30, xp: 70, inputs: [['venom_extract', 1], ['jade_ginseng', 1]],
-    description: `A blade poison. Set it on the talisman belt: it coats your blade for ${COAT_BLOWS} blows, each weakening the foe's attack by 12% for 4 seconds.`,
+    description: `A blade poison. Set it on the talisman belt: it coats your blade for ${COAT_BLOWS} blows, each weakening the foe’s attack by 12% for 4 seconds.`,
     ...coat({ weaken: { pct: 12, sec: 4 } }),
   },
 ];

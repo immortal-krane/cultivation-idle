@@ -1,6 +1,71 @@
 [
   {
     "date": "2026-12-22",
+    "title": "Things you asked for, and fairer seasons",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Crafting",
+        "items": [
+          "Short of herbs or ore for a batch? One button in the batch plan sends your puppets to gather what is missing.",
+          "Pushing a batch further now raises its chance of a masterpiece from 3% to 5%, if it holds.",
+          "Fishing teaches as much an hour as the other gathering crafts. It had fallen well behind them."
+        ]
+      },
+      {
+        "heading": "Storage Ring and Codex",
+        "items": [
+          "Find things by what they do: pick an effect, such as tribulation resistance, and see only what gives it.",
+          "Pills say which running pill they replace, and which of the two is stronger."
+        ]
+      },
+      {
+        "heading": "Treasures",
+        "items": [
+          "Hold a treasure at its rank while it keeps growing in potency.",
+          "One treasure can be tempered for you every day. You say how many beast cores are always kept back. It stops before a step that would make the treasure climb: that one is yours to press."
+        ]
+      },
+      {
+        "heading": "The World",
+        "items": [
+          "No 3D? Open the land you stand in and choose Walk by list. The same herbs, caches, landmarks and secrets as the walk, one short walk at a time."
+        ]
+      },
+      {
+        "heading": "The demonic road",
+        "items": [
+          "Blood you refine now also sets into Blood Pearls, up to three. Swallow one for 15% more attack in a hard fight, or use one to take 30 minutes off an injury."
+        ]
+      },
+      {
+        "heading": "Coming back",
+        "items": [
+          "One message at a time: what happened while you were away first, then the day's fortune, then the rest."
+        ]
+      },
+      {
+        "heading": "Wording",
+        "items": [
+          "The Guide, most pages and many item descriptions were read line by line. Repeats are gone, and several wrong numbers and rules are put right."
+        ]
+      },
+      {
+        "heading": "Ranked Ascent (seasons only; your other cultivators play as before)",
+        "items": [
+          "What you do by hand now counts as the same good result for everyone: the breakthrough scene, storm bolts, the body trial, crafting by hand, the boat race and the story's crafts. Each screen says what it gives.",
+          "Storm bolts you face yourself strike 32% weaker, dodged or not. The breakthrough scene adds 4%.",
+          "Play that reaches the server more than 15 minutes late still counts, up to 4 hours a day. Past that, those hours count as time away, and the page tells you.",
+          "Techniques cast by hand in a hunt keep to their cooldown, on the server too.",
+          "If you spent points in a season on the four Legacy perks that do nothing there, you have them back.",
+          "If you have a season open in an old tab, reload the page."
+        ]
+      }
+    ],
+    "next": "the bigger ideas from your reports."
+  },
+  {
+    "date": "2026-12-22",
     "title": "A bug hunt and a faster game",
     "intro": "",
     "sections": [
@@ -1114,76 +1179,6 @@
           "The Dungeons tab has a search box. It finds a dungeon by its name, its boss or any beast on its road, including the ones below you.",
           "The Proving Grounds is a fold that says how many are ready today.",
           "Face all fights every elite still open today in one press."
-        ]
-      }
-    ],
-    "next": "the first ten minutes, with the wanderer, Heaven's Gift and a favourite fate."
-  },
-  {
-    "date": "2026-11-25",
-    "title": "A storm worth watching",
-    "intro": "A round of your reports: the three roads back in the sidebar, selling that holds still, number boxes that let you type, clearer beast binding, a bigger Keep up, and a tribulation that keeps its verdict for the end.",
-    "sections": [
-      {
-        "heading": "Qi, Body and Soul",
-        "items": [
-          "Qi Cultivation, Body · Physique and Soul Cultivation each have their own sidebar entry again.",
-          "The Qi / Body / Soul switcher stays at the top of all three pages.",
-          "Qi always opens Qi, and only the page you're on is lit."
-        ]
-      },
-      {
-        "heading": "The tribulation",
-        "items": [
-          "The storm plays out in order: clouds gather, each bolt and whatever met it, the heart demon, a quiet beat, then the verdict.",
-          "Nothing gives the result away first: no gong, banner or new realm name until the verdict.",
-          "Your seated cultivator sits at the centre of the storm. A ward breaking a bolt looks different from a bolt hitting you, and the last bolt builds up longer.",
-          "Companions, pills and talismans only appear when they actually helped.",
-          "Skip goes straight to the verdict. Reloading mid-storm replays the same storm.",
-          "The new realm's story follows the storm instead of interrupting it."
-        ]
-      },
-      {
-        "heading": "Keep up",
-        "items": [
-          "Holds eight pills and talismans instead of four, and shows how many slots you're using.",
-          "Can be opened right from meditation on the Cultivation page.",
-          "A pill can pause at a resistance you choose and wait until it works at full potency again.",
-          "Each kept item says why it's waiting: buff active, recovering potency, toxicity too high, or out of stock."
-        ]
-      },
-      {
-        "heading": "Selling and the Storage Ring",
-        "items": [
-          "Market rows no longer reshuffle under your pointer as a stack shrinks.",
-          "An emptied row says \"None left\", so a quick extra click can't sell something else.",
-          "Each sale says what it fetched.",
-          "Selling junk asks first and lists exactly what will go.",
-          "Searching a grade in the ring opens that grade, and Use and junk marking act on it."
-        ]
-      },
-      {
-        "heading": "Typing",
-        "items": [
-          "Opening the search puts your first key straight into the box.",
-          "Combat and queue number boxes can be cleared and retyped. They save when you press Enter or leave the box."
-        ]
-      },
-      {
-        "heading": "Beasts and big choices",
-        "items": [
-          "Every beast has a number. Binding shows the spare and the beast it goes into, with \"Bound 2 → 3 of 5\", and binds into exactly that one.",
-          "Switching your Supreme Dao now asks first, says what ends, and gives back half the Dao Seals spent.",
-          "Restoring an older save keeps a copy of the current one first, and no confirm button acts twice."
-        ]
-      },
-      {
-        "heading": "Clearer pages",
-        "items": [
-          "The breakthrough road says what's still needed instead of \"open\" while a Dao is short.",
-          "Profession pages show recipes first, so a phone opens on something to press.",
-          "The night painting shows on wide screens, behind your seated figure on the Cultivation page.",
-          "The \"Back after…\" notice is a slim line, phone buttons are a finger tall, and the Character page's details read across."
         ]
       }
     ],

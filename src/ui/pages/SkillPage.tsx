@@ -161,7 +161,7 @@ export function SkillPage({ skill }: { skill: SkillId }) {
         )}
         {level >= MAX_LEVEL && (
           <div className="text-sm">
-            The highest level there is. What this craft would still teach you becomes Dao insight instead, so your XP bonuses keep paying.
+            The highest level there is. XP earned here now becomes Dao insight.
           </div>
         )}
         {capped && nextRealm && (
@@ -184,7 +184,6 @@ export function SkillPage({ skill }: { skill: SkillId }) {
           <span className="muted text-xs">{eta !== null ? `Level ${level + 1} in about ${duration(eta)}` : skillTitle(skill, level)}</span>
         </summary>
         <div className="col stack-1">
-          {eta !== null && <div className="muted text-sm">Level {level + 1} in about {duration(eta)} at this pace.</div>}
           {next && (
             <div className="faint text-sm">
               {next.title} at level {next.level}.
@@ -193,8 +192,7 @@ export function SkillPage({ skill }: { skill: SkillId }) {
           <LevelBonus skill={skill} />
           {capped && nextRealm && (
             <div className="muted text-sm">
-              Your realm limits your comprehension. Until you reach {realmTitle(nextRealm.index)} this skill banks only {Math.round(CAPPED_XP_RATE * 100)}% of what it
-              earns.
+              At its cap, this skill banks only {Math.round(CAPPED_XP_RATE * 100)}% of the XP it earns.
             </div>
           )}
         </div>

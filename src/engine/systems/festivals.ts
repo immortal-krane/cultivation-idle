@@ -16,6 +16,7 @@ import {
   type FestivalId,
   type RiddleDef,
 } from '../../data/festivals';
+import { SEASON_HAND } from '../../data/rankedStart';
 import { ITEMS } from '../../data/items';
 import { FESTIVAL_REALMS, type SecretRealmDef } from '../../data/secretRealms';
 import { wagerFor } from '../../data/stele';
@@ -288,7 +289,7 @@ export function rowRace(g: GameContext, strokes: number, now: number): { place: 
   const s = g.state;
   const on = festivalNow(now);
   if (!on || on.def.rite.kind !== 'race' || riteBlocker(s, now)) return null;
-  const hits = Math.max(0, Math.min(RACE_STROKES, Math.round(strokes)));
+  const hits = Math.max(0, Math.min(RACE_STROKES, Math.round(s.legacy.seasonal ? RACE_STROKES * SEASON_HAND : strokes)));
   const mine = 0.55 + (0.45 * hits) / RACE_STROKES + nextFloat(s.rng) * 0.05;
   const crews = [0, 1, 2].map(() => 0.7 + nextFloat(s.rng) * 0.25);
   const place = 1 + crews.filter((c) => c > mine).length;

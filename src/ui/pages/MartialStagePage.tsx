@@ -468,7 +468,7 @@ function SteleBoard({ onDuel }: { onDuel: (d: DuelShow) => void }) {
           >
             Challenge all {readyCount}, weakest first
           </ConfirmButton>
-          <span className="muted text-xs">Fights each rival who will take the field, top of the slab first, and stops at your first loss.</span>
+          <span className="muted text-xs">Fights every rival you can challenge, from the foot of the slab up, and stops at your first loss.</span>
         </div>
       )}
       <div className="col stack-2">

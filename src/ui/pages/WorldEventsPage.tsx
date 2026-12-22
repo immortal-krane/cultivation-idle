@@ -209,7 +209,7 @@ function GateWarden() {
     <section className="panel col stack-1" aria-label="Gate warden">
       <h2 className="h3">Gate warden</h2>
       <label className="col stack-1">
-        <span className="faint text-xs">If a siege runs out and nobody went out to meet it, who stands at the gate</span>
+        <span className="faint text-xs">Who holds the gate if a siege&rsquo;s time runs out and you have not met it</span>
         <select value={who ?? ''} onChange={(e) => game.setTownWarden(e.target.value === '' ? null : e.target.value)}>
           <option value="">Nobody: the town falls</option>
           {who && <option value={who}>{name(who)}</option>}
@@ -250,8 +250,7 @@ function SecretRealms() {
       <details className="mb-3">
         <summary className="muted text-sm">How secret realms work</summary>
         <div className="muted text-sm mt-2">
-          Each realm admits you once per opening (the Ancient Immortal’s Cave once a day, at either of its openings). Loot in your bag is only safe at every third floor or when you leave. Die, and the realm keeps what you
-          hadn’t secured. A realm&rsquo;s seal, found now and then in a dungeon&rsquo;s chest, opens it once a day whenever you choose, even after you
+          Each realm admits you once per opening (the Ancient Immortal’s Cave once a day, at either of its openings). Your bag is secured on every third floor and when you leave. Fall, and you lose what was not secured. A realm&rsquo;s seal, found now and then in a dungeon&rsquo;s chest, opens it once a day whenever you choose, even after you
           have outgrown it.
         </div>
       </details>
@@ -482,7 +481,7 @@ function RunPanel() {
               const label = (
                 <>
                   {c.label}
-                  {c.guaranteed ? <span>, Guaranteed</span> : c.odds !== null && <span className={c.odds >= 0.5 ? '' : 'danger-text'}>, {chancePct(c.odds)}</span>}
+                  {c.guaranteed ? <span>, guaranteed</span> : c.odds !== null && <span className={c.odds >= 0.5 ? '' : 'danger-text'}>, {chancePct(c.odds)}</span>}
                   {c.detail && <span className="faint text-xs"> · {c.detail}</span>}
                 </>
               );
@@ -528,7 +527,7 @@ function WorldBoss() {
   const last = game.lastWorldBossAssault;
 
   if (s.player.realm < 1 || !def) {
-    return <section className="panel muted">World bosses only reveal themselves to cultivators of Qi Refining or higher.</section>;
+    return <section className="panel muted">World bosses appear once you reach Qi Refining.</section>;
   }
   const share = playerShare(wb);
   const tier = rewardTier(share);

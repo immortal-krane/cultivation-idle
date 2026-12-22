@@ -1,5 +1,7 @@
 # Stage 65: ice, karma and death
 
+**Status, checked 2026-12-22:** built and live. Its two open questions were answered 2026-12-22 (at the end).
+
 Asked by players on 2026-11-21 (PLAYER-FEEDBACK item 17): "an Ice identity (an ice-infused sword art and an ice
 Soul art)", and "Karmic and Death damage types with resistances". The karmic and demonic roads were built
 first (KARMIC-PATH-PLAN.md). This plan and the build were done on 2026-12-04 in the worktree
@@ -96,6 +98,8 @@ Ice, "its blows (Ice) on you: ×1.30" for a Wood cultivator; with both rings lit
 ×1.25" on the wolf and "Death ×0.31" on the wraith; the Karma tab says "2% of every blow lands as karma".
 
 ## Open (the owner's calls)
+
+**Answered 2026-12-22** (owner: "go with what you recommend"): 1. The numbers stay. 2. No: Fate-Severing arts stay as they are.
 
 1. The numbers: the ×1.25 edge, 2% a turn (18% at most), and the resistances in the table.
 2. Whether Fate-Severing arts (every path's rank 22) should be karmic too. Left out: it would turn a whole

@@ -74,7 +74,7 @@ export function AlmanacPanel() {
             <EraLine />
             <AgeLine />
             <HeavenLine />
-            <div className="faint text-xs">One day passes every 4 minutes; a year every 24 hours. Time flows while you are away.</div>
+            <div className="faint text-xs">A year passes every 24 hours, and time goes on while you are away.</div>
           </section>
           {/* What is heading your way, and the rumours and requests you carry (roadmap stage 57). */}
           <OnTheRoads />

@@ -1,4 +1,4 @@
-import { ABILITY_LEVEL, ABILITY_SLOT_REALMS, ABILITY_SLOTS_MAX, DAO_ABILITY_BY_DAO, SHADOW_CLONE_POWER, SHADOW_CLONE_REALM, type DaoAbilityDef, type DaoAbilitySlot } from '../../data/daoAbilities';
+import { ABILITY_LEVEL, ABILITY_SLOT_REALMS, ABILITY_SLOTS_MAX, DAO_ABILITY_BY_DAO, SHADOW_CLONE_MAX, SHADOW_CLONE_PER_REALM, SHADOW_CLONE_POWER, SHADOW_CLONE_REALM, type DaoAbilityDef, type DaoAbilitySlot } from '../../data/daoAbilities';
 import { shadowClone } from '../../engine/systems/allies';
 import { DAO_LEVEL_NAMES, DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { DAO_UNITY } from '../../data/daoUnity';
@@ -187,8 +187,8 @@ export function DaoCardAbility({ id }: { id: DaoId }) {
           <span className={shadowClone(s) ? 'gold' : 'faint'}>
             Your shadow{!shadowClone(s) && ` (at ${DAO_LEVEL_NAMES[ABILITY_LEVEL]}, from ${realmTitle(SHADOW_CLONE_REALM)})`}:
           </span>{' '}
-          it stands up and strikes beside you as an ally, {Math.round(SHADOW_CLONE_POWER * 100)}% of your attack, a little more each realm after. Never a
-          crit, and nothing it does calls up another.
+          it stands up and strikes beside you as an ally, with {Math.round(SHADOW_CLONE_POWER * 100)}% of your attack, {Math.round(SHADOW_CLONE_PER_REALM * 100)}% more each realm
+          after, up to {Math.round(SHADOW_CLONE_MAX * 100)}%. It never crits.
         </div>
       )}
     </div>

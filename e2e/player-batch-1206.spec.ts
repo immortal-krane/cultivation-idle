@@ -140,7 +140,7 @@ test('the Combat page says when your weapon has fallen two realms behind, and wh
     s.bank.iron_sword = s.bank.iron_sword ?? 0;
   });
   await go(page, 'Combat');
-  await expect(page.getByRole('status').filter({ hasText: /hits like a weapon of then/ })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: /hits like a weapon of that realm/ })).toBeVisible();
   await page.getByRole('button', { name: 'How to get stronger' }).click();
   await expect(page.getByRole('heading', { name: 'Getting stronger' })).toBeInViewport();
 });

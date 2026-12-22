@@ -93,7 +93,7 @@ const list: ItemDef[] = [
   { id: 'law_shard', name: 'Shard of Chaos Law', category: 'material', icon: '⚖️', sellPrice: 8_400_000_000, description: 'A law once set down in chaos, broken off where it held. From Chaos Emperor, gear is forged from it.' },
   { id: 'genesis_spark', name: 'Spark of Genesis', category: 'material', icon: '✴️', sellPrice: 110_000_000_000, description: 'A spark struck off a universe as it was made. From Origin Sovereign, gear is forged from it.' },
   { id: 'boundless_mote', name: 'Mote of the Boundless', category: 'material', icon: '♾️', sellPrice: 1_450_000_000_000, description: 'A speck of what lies past space and time, with no edge anywhere. From Boundless Transcendent, gear is forged from it.' },
-  { id: 'abyss_pearl', name: 'Abyssal Pearl', category: 'material', icon: '🫧', sellPrice: 19_000_000_000_000, description: 'Grown around a grain of nothing, at a depth where nothing is all there is. It is cold, and it is heavier than it should be.' },
+  { id: 'abyss_pearl', name: 'Abyssal Pearl', category: 'material', icon: '🫧', sellPrice: 19_000_000_000_000, description: 'Grown around a grain of nothing, at a depth where nothing is all there is. Hold it to your ear and the sea goes quiet.' },
   { id: 'unwritten_ink', name: 'Unwritten Ink', category: 'material', icon: '🖋️', sellPrice: 245_000_000_000_000, description: 'Ink for a stroke that has not been made. Whatever you put it to has not quite happened yet.' },
   { id: 'ember_scale', name: 'Ember Scorpion Scale', category: 'material', icon: '🦂', sellPrice: 60, description: 'Hot enough to light paper.' },
   { id: 'frost_wolf_fang', name: 'Frost Wolf Fang', category: 'material', icon: '🐺', sellPrice: 95, description: 'Rimed with ice that never melts.' },
@@ -282,7 +282,7 @@ const list: ItemDef[] = [
 
   // Weapons for the styles beyond sword and fist. See src/data/weapons.ts.
   { id: 'willow_leaf_saber', name: 'Willow-Leaf Saber', category: 'weapon', icon: '🔪', sellPrice: 26, description: 'A single edge, curved so the cut carries on past the target.', equip: { slot: 'weapon', weaponType: 'dao', realmReq: 0, attackSpeedSec: 2.6, modifiers: [{ key: 'attackFlat', value: 11 }] } },
-  { id: 'nine_ring_saber', name: 'Nine-Ring Saber', category: 'weapon', icon: '🌗', sellPrice: 190, description: 'The rings ring. That is not decoration; it is so you cannot hear your own footwork.', equip: { slot: 'weapon', weaponType: 'dao', realmReq: 1, attackSpeedSec: 2.6, modifiers: [{ key: 'attackFlat', value: 31 }, { key: 'lifestealPct', value: 3 }] } },
+  { id: 'nine_ring_saber', name: 'Nine-Ring Saber', category: 'weapon', icon: '🌗', sellPrice: 190, description: 'The rings are there so you cannot hear your own footwork.', equip: { slot: 'weapon', weaponType: 'dao', realmReq: 1, attackSpeedSec: 2.6, modifiers: [{ key: 'attackFlat', value: 31 }, { key: 'lifestealPct', value: 3 }] } },
   { id: 'ember_tide_saber', name: 'Ember Tide Saber', category: 'weapon', icon: '🌋', sellPrice: 960, description: 'Quenched in earth-fire and never fully cooled since.', equip: { slot: 'weapon', weaponType: 'dao', realmReq: 2, attackSpeedSec: 2.5, modifiers: [{ key: 'attackFlat', value: 84 }, { key: 'lifestealPct', value: 5 }, { key: 'critChancePct', value: 3 }] } },
   { id: 'sky_severing_saber', name: 'Sky-Severing Saber', category: 'weapon', icon: '🌑', sellPrice: 4400, description: 'Heavy enough that stopping it is harder than swinging it.', equip: { slot: 'weapon', weaponType: 'dao', realmReq: 3, attackSpeedSec: 2.5, modifiers: [{ key: 'attackFlat', value: 228 }, { key: 'lifestealPct', value: 8 }, { key: 'attackPct', value: 6 }] } },
   { id: 'ash_shaft_spear', name: 'Ash Shaft Spear', category: 'weapon', icon: '🔱', sellPrice: 25, description: 'Plain ash, iron head, longer than you are tall.', equip: { slot: 'weapon', weaponType: 'qiang', realmReq: 0, attackSpeedSec: 2.3, modifiers: [{ key: 'attackFlat', value: 9 }, { key: 'accuracyFlat', value: 14 }] } },
@@ -336,19 +336,19 @@ const list: ItemDef[] = [
   { id: 'manual_water_fire', name: 'Scroll: Water and Fire Dual Canon', category: 'manual', icon: '📙', sellPrice: 2500, description: 'A Spiritual-grade manual for a water and fire root, held at once.', teaches: { kind: 'manual', id: 'waterFireDualCanon' } },
   { id: 'manual_metal_wood', name: 'Scroll: Metal and Wood Shearing Art', category: 'manual', icon: '📙', sellPrice: 2500, description: 'A Spiritual-grade manual for a metal and wood root, held at once.', teaches: { kind: 'manual', id: 'metalWoodShearArt' } },
   { id: 'manual_three_talent', name: 'Scroll: Three Talent Scripture', category: 'manual', icon: '📗', sellPrice: 9000, description: 'An Earth-grade manual for earth, water and wood, all three at once.', teaches: { kind: 'manual', id: 'threeTalentScripture' } },
-  { id: 'manual_five_elements', name: 'Jade Slip: Five Elements Primordial Sutra', category: 'manual', icon: '📜', sellPrice: 40000, description: 'A Heaven-grade manual for all five elements. Only a root that holds every one can read it.', teaches: { kind: 'manual', id: 'fiveElementsPrimordialSutra' } },
+  { id: 'manual_five_elements', name: 'Jade Slip: Five Elements Primordial Sutra', category: 'manual', icon: '📜', sellPrice: 40000, description: 'An Earth-grade manual for all five elements. Only a root that holds every one can read it.', teaches: { kind: 'manual', id: 'fiveElementsPrimordialSutra' } },
   { id: 'manual_mountain_sea', name: 'Scroll: Mountain and Sea Canon', category: 'manual', icon: '📙', sellPrice: 1500, description: 'A Spiritual-grade earth cultivation manual.', teaches: { kind: 'manual', id: 'mountainSeaCanon' } },
   { id: 'manual_azure_wood', name: 'Scroll: Azure Wood Scripture', category: 'manual', icon: '📜', sellPrice: 50, description: 'A Mortal-grade wood cultivation manual.', teaches: { kind: 'manual', id: 'azureWoodScripture' } },
   { id: 'manual_blazing_sun', name: 'Scroll: Blazing Sun Art', category: 'manual', icon: '📜', sellPrice: 50, description: 'A Mortal-grade fire cultivation manual.', teaches: { kind: 'manual', id: 'blazingSunArt' } },
   { id: 'manual_iron_mountain', name: 'Scroll: Iron Mountain Canon', category: 'manual', icon: '📜', sellPrice: 50, description: 'A Mortal-grade earth cultivation manual.', teaches: { kind: 'manual', id: 'ironMountainCanon' } },
   { id: 'manual_flowing_river', name: 'Scroll: Flowing River Sutra', category: 'manual', icon: '📜', sellPrice: 50, description: 'A Mortal-grade water cultivation manual.', teaches: { kind: 'manual', id: 'flowingRiverSutra' } },
   { id: 'manual_golden_edge', name: 'Scroll: Golden Edge Classic', category: 'manual', icon: '📜', sellPrice: 50, description: 'A Mortal-grade metal cultivation manual.', teaches: { kind: 'manual', id: 'goldenEdgeClassic' } },
-  { id: 'tech_sword_crescent', name: 'Martial Scroll: Sword Qi Crescent', category: 'manual', icon: '📘', sellPrice: 80, description: 'Teaches a Spiritual-grade sword technique.', teaches: { kind: 'technique', id: 'swordQiCrescent' } },
-  { id: 'tech_flowing_water', name: 'Martial Scroll: Flowing Water Sword', category: 'manual', icon: '📘', sellPrice: 80, description: 'Teaches a Spiritual-grade sword technique.', teaches: { kind: 'technique', id: 'flowingWaterSword' } },
-  { id: 'tech_ten_thousand', name: 'Martial Scroll: Ten Thousand Swords Return to One', category: 'manual', icon: '📕', sellPrice: 400, description: 'Teaches an Earth-grade sword technique.', teaches: { kind: 'technique', id: 'tenThousandSwords' } },
+  { id: 'tech_sword_crescent', name: 'Martial Scroll: Sword Qi Crescent', category: 'manual', icon: '📘', sellPrice: 80, description: 'Teaches a Mortal-grade sword technique.', teaches: { kind: 'technique', id: 'swordQiCrescent' } },
+  { id: 'tech_flowing_water', name: 'Martial Scroll: Flowing Water Sword', category: 'manual', icon: '📘', sellPrice: 80, description: 'Teaches a Mortal-grade sword technique.', teaches: { kind: 'technique', id: 'flowingWaterSword' } },
+  { id: 'tech_ten_thousand', name: 'Martial Scroll: Ten Thousand Swords Return to One', category: 'manual', icon: '📕', sellPrice: 400, description: 'Teaches a Spiritual-grade sword technique.', teaches: { kind: 'technique', id: 'tenThousandSwords' } },
   { id: 'tech_bronze_skin', name: 'Martial Scroll: Bronze Skin Tempering', category: 'manual', icon: '📘', sellPrice: 80, description: 'Teaches a Mortal-grade body technique.', teaches: { kind: 'technique', id: 'bronzeSkin' } },
-  { id: 'tech_blood_surge', name: 'Martial Scroll: Blood Qi Surge', category: 'manual', icon: '📘', sellPrice: 80, description: 'Teaches a Spiritual-grade body technique.', teaches: { kind: 'technique', id: 'bloodQiSurge' } },
-  { id: 'tech_vajra', name: 'Martial Scroll: Unbreakable Vajra Body', category: 'manual', icon: '📕', sellPrice: 400, description: 'Teaches an Earth-grade body technique.', teaches: { kind: 'technique', id: 'vajraUnbreakable' } },
+  { id: 'tech_blood_surge', name: 'Martial Scroll: Blood Qi Surge', category: 'manual', icon: '📘', sellPrice: 80, description: 'Teaches a Mortal-grade body technique.', teaches: { kind: 'technique', id: 'bloodQiSurge' } },
+  { id: 'tech_vajra', name: 'Martial Scroll: Unbreakable Vajra Body', category: 'manual', icon: '📕', sellPrice: 400, description: 'Teaches a Spiritual-grade body technique.', teaches: { kind: 'technique', id: 'vajraUnbreakable' } },
 
   // ── M5: secret realm treasures ───────────────────────────
   {
@@ -392,32 +392,32 @@ const list: ItemDef[] = [
   },
   ...(
     [
-      ['tech_soul_needle', 'soulNeedle', 'Soul Needle', 80],
-      ['tech_mind_shatter', 'mindShatter', 'Mind Shatter', 250],
-      ['tech_soul_ward', 'soulWard', 'Soul Ward', 300],
-      ['tech_soul_execution', 'soulExecution', 'Heavenly Soul Execution', 1200],
-      ['tech_fire_bolt', 'fireBolt', 'Fire Bolt', 60],
-      ['tech_earth_spike', 'earthSpike', 'Earth Spike', 90],
-      ['tech_metal_blades', 'metalBlades', 'Golden Blade Storm', 300],
-      ['tech_tidal_wave', 'tidalWave', 'Tidal Wave', 350],
-      ['tech_verdant_storm', 'verdantStorm', 'Verdant Storm', 400],
-      ['tech_cataclysm', 'fiveElementsCataclysm', 'Five Elements Cataclysm', 2000],
-      ['tech_venom_palm', 'venomPalm', 'Venom Palm', 80],
-      ['tech_miasma_cloud', 'miasmaCloud', 'Miasma Cloud', 300],
-      ['tech_corrosive_gu', 'corrosiveGu', 'Corrosive Gu', 350],
-      ['tech_venom_burst', 'myriadVenomBurst', 'Myriad Venom Burst', 1500],
-      ['tech_trapping_array', 'trappingArray', 'Trapping Array', 120],
-      ['tech_sword_qi_array', 'swordQiArray', 'Sword Qi Array', 500],
-      ['tech_heaven_locking', 'heavenLockingArray', 'Heaven-Locking Array', 900],
-      ['tech_myriad_killing', 'myriadKillingArray', 'Myriad Killing Array', 3000],
+      ['tech_soul_needle', 'soulNeedle', 'Soul Needle', 80, 'soul technique'],
+      ['tech_mind_shatter', 'mindShatter', 'Mind Shatter', 250, 'soul technique'],
+      ['tech_soul_ward', 'soulWard', 'Soul Ward', 300, 'soul technique'],
+      ['tech_soul_execution', 'soulExecution', 'Heavenly Soul Execution', 1200, 'soul technique'],
+      ['tech_fire_bolt', 'fireBolt', 'Fire Bolt', 60, 'fire spell'],
+      ['tech_earth_spike', 'earthSpike', 'Earth Spike', 90, 'earth spell'],
+      ['tech_metal_blades', 'metalBlades', 'Golden Blade Storm', 300, 'metal spell'],
+      ['tech_tidal_wave', 'tidalWave', 'Tidal Wave', 350, 'water spell'],
+      ['tech_verdant_storm', 'verdantStorm', 'Verdant Storm', 400, 'wood spell'],
+      ['tech_cataclysm', 'fiveElementsCataclysm', 'Five Elements Cataclysm', 2000, 'spell of all five elements'],
+      ['tech_venom_palm', 'venomPalm', 'Venom Palm', 80, 'poison technique'],
+      ['tech_miasma_cloud', 'miasmaCloud', 'Miasma Cloud', 300, 'poison technique'],
+      ['tech_corrosive_gu', 'corrosiveGu', 'Corrosive Gu', 350, 'Gu technique'],
+      ['tech_venom_burst', 'myriadVenomBurst', 'Myriad Venom Burst', 1500, 'poison technique'],
+      ['tech_trapping_array', 'trappingArray', 'Trapping Array', 120, 'formation technique'],
+      ['tech_sword_qi_array', 'swordQiArray', 'Sword Qi Array', 500, 'formation technique'],
+      ['tech_heaven_locking', 'heavenLockingArray', 'Heaven-Locking Array', 900, 'formation technique'],
+      ['tech_myriad_killing', 'myriadKillingArray', 'Myriad Killing Array', 3000, 'formation technique'],
     ] as const
-  ).map(([id, technique, name, sellPrice]): ItemDef => ({
+  ).map(([id, technique, name, sellPrice, teaches]): ItemDef => ({
     id,
     name: `Martial Scroll: ${name}`,
     category: 'manual',
     icon: sellPrice >= 1000 ? '📕' : '📘',
     sellPrice,
-    description: 'Comprehend it to learn a combat technique.',
+    description: `Teaches ${an(teaches)}.`,
     teaches: { kind: 'technique', id: technique },
   })),
 
@@ -532,7 +532,7 @@ const list: ItemDef[] = [
     category: 'egg',
     icon: '🥚',
     sellPrice: b.eggPrice,
-    description: `Build a Beast Pen in your Cave Abode and place it in an incubator to hatch ${an(b.name)} (Beast Taming ${b.tamingLevel}).`,
+    description: `Hatches into ${an(b.name)} in the incubator of a Beast Pen (Cave Abode). Needs Beast Taming ${b.tamingLevel}.`,
   })),
   { id: 'beast_feed', name: 'Beast Feed', category: 'material', icon: '🥣', sellPrice: 3, description: 'Mash of spirit grass and rice. Beasts grow on it. (+30 beast xp)' },
   { id: 'spirit_beast_feed', name: 'Spirit Beast Feed', category: 'material', icon: '🍖', sellPrice: 25, description: 'Ginseng-soaked meat. (+160 beast xp)' },
@@ -660,7 +660,7 @@ const list: ItemDef[] = [
   { id: 'dragon_root_marrow_pill', name: 'Dragon Root Marrow Pill', category: 'pill', icon: '🪢', sellPrice: 4710, description: 'The body coils like the root. (+25% vitality, +15% attack for 20 min)', pill: { toxicity: 12, buff: { id: 'dragonRootMarrow', name: 'Dragon Marrow', modifiers: [{ key: 'maxHpPct', value: 25 }, { key: 'attackPct', value: 15 }], durationSec: 1200 } } },
   { id: 'hourglass_borrowed_years', name: 'Hourglass of Borrowed Years', category: 'tool', icon: '⏳', sellPrice: 5000, description: 'Its sand runs upward when you turn it, and every grain is a year of your own. Turn it by hand (Character page, Burn lifespan) for a long boost to cultivation that grows with each turn. It will never take your last years. Found once, in the Tomb of the Fallen God. Lost with the life.' },
   { id: 'craft_treatise', name: 'Treatise on the Crafts', category: 'pill', icon: '📜', sellPrice: 500, description: 'Somebody wrote down what took them a lifetime. (Double experience in every profession for 30 min. Now and then in the chest of a dungeon at your own level.)', pill: { toxicity: 0, book: true, buff: { id: 'craftTreatise', name: 'Treatise on the Crafts', modifiers: [{ key: 'skillXpPct', value: 100 }], durationSec: 1800 } } },
-  { id: 'bodhi_insight_pill', name: 'Bodhi Insight Pill', category: 'pill', icon: '🍃', sellPrice: 4450, description: 'For half an hour every thought arrives finished. (+30% insight for 30 min)', pill: { toxicity: 10, buff: { id: 'bodhiInsight', name: 'Bodhi Insight', modifiers: [{ key: 'insightPct', value: 30 }], durationSec: 1800 } } },
+  { id: 'bodhi_insight_pill', name: 'Bodhi Insight Pill', category: 'pill', icon: '🍃', sellPrice: 4450, description: 'Every thought arrives finished. (+30% insight for 30 min)', pill: { toxicity: 10, buff: { id: 'bodhiInsight', name: 'Bodhi Insight', modifiers: [{ key: 'insightPct', value: 30 }], durationSec: 1800 } } },
   { id: 'void_crossing_pill', name: 'Void Crossing Pill', category: 'pill', icon: '🌫️', sellPrice: 20600, description: 'A step taken halfway into nothing, and back. (+12% breakthrough chance into Void Refinement)', pill: { toxicity: 35, breakthroughBonus: 0.12, breakthroughRealm: 6 } },
   { id: 'blood_jade_rebirth_pill', name: 'Blood Jade Rebirth Pill', category: 'pill', icon: '🫀', sellPrice: 3780, description: 'Restores 600,000 vitality and cures Meridian Injury, Torn Meridians, Cracked Meridians, Qi Deviation and Heart Demon.', pill: { toxicity: 10, heal: 600000, cleanse: ['meridianInjury', 'tornMeridians', 'crackedMeridians', 'qiDeviation', 'heartDemon'] } },
   { id: 'tribulation_lotus_pill', name: 'Tribulation Lotus Pill', category: 'pill', icon: '⚡', sellPrice: 8380, description: 'Lightning recognises its own. (+35% tribulation resistance for 60 min)', pill: { toxicity: 16, buff: { id: 'tribulationLotus', name: 'Lotus of Lightning', modifiers: [{ key: 'tribulationResistPct', value: 35 }], durationSec: 3600 } } },
@@ -670,6 +670,12 @@ const list: ItemDef[] = [
 // ── Grade variants ─────────────────────────────────────────
 const round3 = (n: number) => Math.round(n * 1000) / 1000;
 const NO_VARIANTS = new Set(['spirit_spring_water']);
+
+/** Whether a pill's description gives a number that its grade changes. */
+function writesStrength(base: ItemDef): boolean {
+  const p = base.pill!;
+  return /\d/.test(base.description) && !!(p.heal || p.cultivation || p.breakthroughBonus || p.breachBonus || p.purity || p.stability || p.turbulence || p.lifespan || p.buff);
+}
 
 function pillVariant(base: ItemDef, grade: GradeDef): ItemDef {
   const p = base.pill!;
@@ -681,6 +687,8 @@ function pillVariant(base: ItemDef, grade: GradeDef): ItemDef {
     sellPrice: Math.max(1, Math.round(base.sellPrice * grade.sellMult)),
     baseId: base.id,
     grade: grade.id,
+    // As in craftVariant: the numbers written in a description are the Mid-Grade pill's.
+    description: writesStrength(base) ? `${base.description} ${grade.name}: ${Math.abs(Math.round((m - 1) * 100))}% ${m < 1 ? 'weaker' : 'stronger'} than Mid-Grade.` : base.description,
     pill: {
       ...p,
       toxicity: round3(p.toxicity * grade.toxicity),
@@ -775,7 +783,7 @@ list.push(
     category: 'currency',
     icon: '🔏',
     sellPrice: 0,
-    description: `Opens the ${r.name} once a day, whenever you choose and however far you have climbed past it. Found in a dungeon's chest.`,
+    description: `Opens the ${r.name} once a day, whenever you choose and however far you have climbed past it. Found in a dungeon’s chest.`,
   })),
 );
 // Each sect's own gear (data/sectGear.ts), made to one standard and never graded by a forge.

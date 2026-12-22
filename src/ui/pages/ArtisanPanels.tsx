@@ -41,9 +41,9 @@ const TOOL_NOTES: Partial<Record<SkillId, string>> = {
   alchemy: 'Furnaces are forged; flames are found in the world. Your flame serves alchemy, forging and cuisine.',
   forging: 'Hammers are forged; flames are found in the world. Your flame serves alchemy, forging and cuisine.',
   cuisine: 'Woks are forged; flames are found in the world. Your flame serves alchemy, forging and cuisine.',
-  talismans: 'Brushes are made here, at the talisman bench. No flame: a brush counts for a furnace and a flame together.',
-  formations: 'Compasses are made here, at the array table. No flame: a compass counts for a furnace and a flame together.',
-  puppetry: 'Carving knives are forged. No flame: a knife counts for a furnace and a flame together.',
+  talismans: 'Brushes are made here, at the talisman bench. A brush does the work of both furnace and flame.',
+  formations: 'Compasses are made here, at the array table. A compass does the work of both furnace and flame.',
+  puppetry: 'Carving knives are forged. A knife does the work of both furnace and flame.',
 };
 
 /** What a tool is worth, as its rack shows it: quality, or a gathering tool's speed and haul. */
@@ -200,7 +200,7 @@ export function CraftingSetup({ skill }: { skill: SkillId }) {
       </div>
       <div className="faint text-sm">{named(s.crafting.fireMode).description}</div>
       <div className="faint text-xs detail-2">
-        Quality score thresholds: {QUALITY_THRESHOLDS.join(' / ')}. {TOOL_NOTES[skill]}
+        Quality needed for each higher grade: {QUALITY_THRESHOLDS.join(' / ')}. {TOOL_NOTES[skill]}
       </div>
       <label className="row wrap">
         <span className="muted text-sm">Make nothing better than</span>
@@ -217,7 +217,7 @@ export function CraftingSetup({ skill }: { skill: SkillId }) {
           ))}
         </SteadySelect>
       </label>
-      <span className="faint text-xs detail-2">Held to one grade, what you make stacks, and a recipe that wants a plain grade is easy to feed.</span>
+      <span className="faint text-xs detail-2">Items of one grade stack together, and some recipes ask for a lower grade.</span>
       <WorkedIn skill={skill} />
     </SetupFold>
   );

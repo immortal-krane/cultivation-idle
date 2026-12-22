@@ -5,8 +5,8 @@ and the save files. A player who chooses to can also put a cultivator on the Hea
 a title, realm, combat power, wealth and the build a duel fights with), add friends by code and send
 them small daily gifts, and found or join a sect hall with other players. A player who buys the
 Supporter Pack is recorded as a supporter against their account; the payment itself is taken by
-Stripe (merchant of record) on its own page, and the game never sees a card. There are no real names
-and no third-party scripts. The only statistics are an anonymous daily row of realm, life and hours
+Stripe (merchant of record) on its own page, and the game never sees a card. There are no real names,
+and the only third-party script is the human check on the account forms (Cloudflare Turnstile). The only statistics are an anonymous daily row of realm, life and hours
 played (`supabase/migrations/003_play_stats.sql`), with no identifier of any kind, sent only if a
 player agrees.
 This describes what protects that, what deliberately does not, and how to report a problem.
@@ -27,6 +27,9 @@ There is no bounty; there is a thank-you and a fix.
 | HTTPS only | `Strict-Transport-Security`, `upgrade-insecure-requests` | `scripts/check-dist.mjs` |
 | No camera, microphone, location or ad-topics access | `Permissions-Policy` | gate G9 |
 | A ranking row, a friend, a gift or a sect hall can only be changed by its owner, and the shared tables only through functions that check who is calling | row-level security and `security definer` functions | `supabase/migrations/005` to `017` |
+| A row on the two boards is written only by its own account, asked before anything else looks at it | trigger `a_own_row` | `supabase/migrations/050`, `src/engine/auditFixes.test.ts` |
+| A Ranked Ascent season takes only commands the game's own pages send, with sensible values, replayed on the server with its own dice | `src/engine/rankedAscent.ts`, `rankedArgs.ts` (`npm run ranked-args`) | `src/engine/rankedArgs.test.ts`, `src/engine/loopholes.test.ts` |
+| In a season, what is done by hand is worth the same for everyone, and play that reaches the server late is taken only up to a daily allowance | `SEASON_HAND` in `src/data/rankedStart.ts`, `LATE_PLAY_MS` in `src/engine/rankedAscent.ts` | `src/engine/seasonFair.test.ts` |
 | Nobody can mark themselves a supporter | the `supporters` table is written only by the Stripe webhook, which checks Stripe's signature | `supabase/migrations/012`, `014`, `supabase/functions/supporter-webhook` |
 | A ranking number too big for its realm, or reached too fast, is not written | ceilings and speed limits in the database; the owner can hide a row | `supabase/migrations/009`, `016`, `017` |
 | A pasted save cannot crash the game | `repair()` in `src/engine/save.ts`: realm and stage clamped, numbers scrubbed, and every name it points at (manual, path, techniques, gear, beasts, the activity and the queue) checked against the game's data. On load a section of the wrong kind is replaced by a new game's, and a version that is not a whole number the game has had is refused | `src/engine/security.test.ts`, `src/engine/reliability.test.ts`, `src/engine/saveHardening.test.ts` |
@@ -168,11 +171,8 @@ which supports Cloudflare Turnstile and hCaptcha and is on the free plan. It is 
 someone scripting sign-ups — which on the free tier matters less for the rows created than for the
 shared email quota they would burn, leaving real players unable to confirm their address.
 
-It has not been turned on, because it means a third-party script and frame in the page: `script-src`
-and `frame-src` in the CSP would have to be widened, and the Policies page promises the game loads
-nothing third-party. That promise is worth more than the protection until sign-up abuse actually
-happens. If it does, the order is: turn on Supabase CAPTCHA, widen the CSP for exactly that origin,
-and update the privacy policy to say so.
+It has been on since 2026-11-24, after 28 throwaway sign-ups: Cloudflare Turnstile, on the account
+forms only (`src/platform/turnstile.ts`). The CSP is widened for exactly that origin.
 
 ## Verifying the live site
 

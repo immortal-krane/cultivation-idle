@@ -381,7 +381,25 @@ export interface PillPreview {
   toxicityFrom: number;
   toxicityTo: number;
   gives: string[];
+  /** What it takes the place of, when an effect of the same kind is running now (pillReplaces). */
+  replaces?: string;
   refused?: string;
+}
+
+/**
+ * What a pill's effect would take the place of now, and whether that is a step up. Every grade of a
+ * pill shares one effect, and so do the Qi-Gathering Pills of all the late realms, so the last one
+ * taken is the one that counts, even when it is the weaker.
+ */
+export function pillReplaces(g: GameContext, itemId: string, efficacy: number): string | null {
+  const buff = ITEMS[itemId]?.pill?.buff;
+  const running = buff && g.state.buffs.find((b) => b.id === buff.id);
+  if (!buff || !running) return null;
+  const now = running.modifiers.reduce((n, m) => n + m.value, 0);
+  const then = buff.modifiers.reduce((n, m) => n + m.value * efficacy, 0);
+  const left = Math.max(1, Math.ceil(running.remainingSec / 60));
+  const step = Math.abs(then - now) < 0.05 ? 'the same strength, so only its time starts again' : then > now ? 'this one is stronger' : 'this one is weaker';
+  return `Takes the place of ${running.name}, ${left} min left: ${step}`;
 }
 
 export function pillPreview(g: GameContext, itemId: string): PillPreview | null {
@@ -418,7 +436,8 @@ export function pillPreview(g: GameContext, itemId: string): PillPreview | null 
   }
   if (pill.buff) gives.push(`${pill.buff.name} for ${Math.round((pill.buff.durationSec * (1 + abilityValue(s, 'eternity') / 100)) / 60)} min, at ${Math.round(efficacy * 100)}% strength`);
   const refused = pillRefusal(g, itemId) ?? undefined;
-  return { efficacy, nextEfficacy, toxicityFrom: s.player.toxicity, toxicityTo, gives, refused };
+  const replaces = pillReplaces(g, itemId, efficacy) ?? undefined;
+  return { efficacy, nextEfficacy, toxicityFrom: s.player.toxicity, toxicityTo, gives, replaces, refused };
 }
 
 export function consumePill(g: GameContext, itemId: string, silent = false): boolean {

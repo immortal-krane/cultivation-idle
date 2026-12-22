@@ -1,3 +1,4 @@
+import { SEASON_HAND } from '../../data/rankedStart';
 import { STORY_PLAYS, type FightPlay, type Stance } from '../../data/storyPlay';
 import { KEEPSAKE_BY_ID } from '../../data/storyPlay';
 import type { GameContext, GameState } from '../state';
@@ -67,7 +68,8 @@ export function playStoryFight(g: GameContext, beatId: string, stance: Stance | 
 export function playStoryCraft(g: GameContext, beatId: string, score: number): boolean | null {
   const play = pendingPlay(g.state, beatId);
   if (!play || play.kind !== 'craft') return null;
-  const good = score >= play.need;
+  // In a season every hand is a good one, whatever the page says of it (data/rankedStart.ts).
+  const good = (g.state.legacy.seasonal ? SEASON_HAND : score) >= play.need;
   settle(g, beatId, good);
   return good;
 }
@@ -77,5 +79,5 @@ export function autoPlay(g: GameContext, beatId: string): void {
   const play = pendingPlay(g.state, beatId);
   if (!play) return;
   if (play.kind === 'fight') playStoryFight(g, beatId, null);
-  else playStoryCraft(g, beatId, 0);
+  else settle(g, beatId, false);
 }

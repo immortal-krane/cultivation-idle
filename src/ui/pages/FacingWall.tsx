@@ -29,8 +29,7 @@ export function FacingWall() {
       </div>
       <p className="muted">
         Your karma stands at <strong style={{ color: align.color }}>{karma > 0 ? '+' : ''}{karma}</strong>. Sit before a bare
-        wall and do nothing else, a day for every {WALL_KARMA_PER_DAY} points, and heaven stops keeping count: it returns to
-        nothing, whichever side it was on.
+        wall and do nothing else, a day for every {WALL_KARMA_PER_DAY} points, and it returns to 0.
       </p>
       <p className="faint text-sm detail-2">
         It is a sealed door like any other: no gathering, fighting or tempering until it opens. Turn away early and only the share

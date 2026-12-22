@@ -39,8 +39,8 @@ export function DaoRiddlePanel() {
       <div className="col stack-2" style={{ marginTop: 8 }}>
         <div className="faint text-xs detail-2">
           Twelve tiles, five of them this Dao’s own ideas: set the five in their hidden order. Each guess marks every place: ● in its place, ◐ of this Dao but in another place, ○
-          not of this Dao. {RIDDLE_GUESSES} guesses. Solved in one, it gives half a level’s insight; each guess more gives less. Once a day, and a debate once a day with each
-          companion or rival who shares the Dao. Contemplation goes on by itself either way.
+          not of this Dao. You have {RIDDLE_GUESSES} guesses. Solved on the first, it gives half a level’s insight, and less for each guess after. One riddle a day, and one debate a day with each
+          companion or rival who shares the Dao. Contemplation goes on while you play.
         </div>
         {under && r ? <RiddleBoard r={r} /> : <RiddleChooser open={open} dao={dao} onPick={setPick} />}
       </div>

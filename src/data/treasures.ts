@@ -1,3 +1,4 @@
+import { an, sentence } from '../engine/numText';
 import { REALMS, statFollowed } from './realms';
 import type { Element, ItemQty, Modifier } from './types';
 
@@ -447,7 +448,7 @@ export const TREASURES: TreasureDef[] = [
     potency: 17,
     modifiers,
     artificial: true,
-    description: `A ${element} treasure coaxed into being by hand. It holds no place on the Ranking, and it knows.`,
+    description: `${sentence(an(element))} treasure coaxed into being by hand. It holds no place on the Ranking, and it knows.`,
   })),
 ];
 

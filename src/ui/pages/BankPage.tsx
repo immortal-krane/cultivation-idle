@@ -34,6 +34,8 @@ import { SaleRouteLine } from '../SaleRoute';
 import { useGame } from '../useGame';
 import { ScrollLead } from '../FoundationsScrolls'; // the Foundations audit, 8 Dec 2026
 import { setRingView, useRingView } from '../ringView';
+import { EffectPicker } from '../EffectPicker';
+import { itemEffects } from '../itemEffects';
 import './ring.css';
 import { useNarrow } from '../useNarrow';
 import { Comparison } from '../Comparison';
@@ -303,6 +305,7 @@ export function BankPage() {
   const { filter, search, selected, grade } = view;
   const setFilter = (f: string) => setRingView({ filter: f });
   const setSearch = (q: string) => setRingView({ search: q });
+  const effect = view.effect;
   const setGrade = (g: string | null) => setRingView({ grade: g });
   const [marking, setMarking] = useState(false);
   const [sort, setSortState] = useState<SortKey>(savedSort);
@@ -353,11 +356,12 @@ export function BankPage() {
     const sortedIds = [...groups.keys()]
       .filter((id) => inKind(state, groups, id, filter))
       .filter(found)
+      .filter((id) => !effect || itemEffects(id).includes(effect))
       .sort(order[sort]);
     // Favourites first, in the order chosen (roadmap stage 40, Haru).
     return favouritesFirst(state, sortedIds, (id) => `item:${id}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [groups, filter, search, sort, stamp]);
+  }, [groups, filter, search, sort, effect, stamp]);
 
   // New here (the roadmap's new items marked): a kind you have not looked at in the ring before is
   // marked until you select it or leave the page. Remembered per save on this device; a ring opened
@@ -616,6 +620,7 @@ export function BankPage() {
               ))}
             </select>
           </label>
+          <EffectPicker className="ring-sort" ids={groups.keys()} value={effect} onChange={(v) => setRingView({ effect: v })} />
           <div className="ring-layout" role="group" aria-label="Show the ring as">
             {(['grid', 'list'] as const).map((v) => (
               <button key={v} className={layout === v ? 'active' : ''} aria-pressed={layout === v} onClick={() => setLayout(v)}>
@@ -654,7 +659,7 @@ export function BankPage() {
 
           {/* A phone keeps the chosen item in a sheet, so the better gear stands over the ring. */}
           {narrow && <BetterGear />}
-          {ids.length === 0 && <div className="faint">{search || filter !== 'all' ? 'Nothing here matches.' : 'Nothing here yet.'}</div>}
+          {ids.length === 0 && <div className="faint">{search || effect || filter !== 'all' ? 'Nothing here matches.' : 'Nothing here yet.'}</div>}
           {grid}
           {/* The list: one line a grade, under the same search, kinds, order and selection as the grid. */}
           {list}
@@ -1318,6 +1323,7 @@ function PillPreviewLine({ itemId }: { itemId: string }) {
         <span className="muted">One now gives </span>
         {p.gives.join(', ')}.
       </span>
+      {p.replaces && <span className="muted text-xs">{p.replaces}.</span>}
       {/* Said before the press, from the same check the press makes (inventory.ts, pillRefusal). */}
       {p.refused && <span className="warning-text text-xs">Not taken now: {p.refused}.</span>}
       {/* The body's toxicity from every pill, apart from resistance to this one (the Foundations audit, 8 Dec 2026). */}

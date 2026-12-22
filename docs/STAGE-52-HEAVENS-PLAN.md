@@ -1,8 +1,10 @@
-# Stage 52: The heavens take notice (plan, waiting for the owner)
+# Stage 52: The heavens take notice (plan)
+
+**Status, checked 2026-12-22:** built and live (2026-11-22). The text below is the plan as it was written.
 
 Written 2026-11-21 from `ASCENSION-SANDBOX-PLAN.txt` part 1 and idea 2.4 (that file's ideas were
 folded into the roadmap page and the file removed on 2026-11-28). Mechanics only: our own
-names, words and numbers. Nothing is built yet.
+names, words and numbers. Nothing was built when this was written.
 
 ## What the game has today
 

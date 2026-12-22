@@ -11,8 +11,8 @@ import * as riddleSys from './systems/daoRiddle';
 import * as cultivationSys from './systems/cultivation';
 import type { FateFamily } from '../data/imprints';
 import { tickSeasonWarning, tickWeather } from './systems/weather';
-import { setBloodMode } from './systems/karmaRings';
-import type { BloodMode } from '../data/karmaRings';
+import { setBloodMode, spendPearl } from './systems/karmaRings';
+import type { BloodMode, PearlUse } from '../data/karmaRings';
 import { WOUNDS } from '../data/aroundFights';
 import { heldShare, seeDoctor, woundHealRate } from './systems/aroundFights';
 import { setSecondBelt, setSecondPath } from './systems/secondPath';
@@ -36,6 +36,7 @@ import { learnLaw, useLaw, wearLaw } from './systems/daoLaws';
 import type { DaoLawId } from '../data/daoLaws';
 import { emptyPond, stockPond, tickPond } from './systems/fishing';
 import { planBatch, queueFeeders, queuePlan } from './systems/batchPlan';
+import { sendGatherers } from './systems/puppetGather';
 import { deleteRoutine, loadPlanned, planRoutine, rememberJob, removeRestock, saveRoutine, setRestock } from './systems/routines';
 import { forgeAffix, mergeAllWeapons, mergeWeapons } from './systems/gearForge';
 import { letEchoRest } from './systems/lifeEchoes';
@@ -271,7 +272,10 @@ import {
   tickSpiritVein,
   type DevourResult,
   type SubdueResult,
+  setDailyTemper,
   temperTreasure,
+  tickDailyTemper,
+  toggleTreasureHold,
   toggleTreasureLock,
 } from './systems/treasures';
 import {
@@ -686,6 +690,7 @@ export class Game implements GameContext {
     if (onRoad && !isTravelling(this.state)) this.guard('arrival', () => resumeAfterRoad(this));
     this.guard('tickGu', () => tickGu(this));
     this.guard('tickSpiritVein', () => tickSpiritVein(this));
+    this.guard('tickDailyTemper', () => tickDailyTemper(this));
     // Your worlds: tended by you, by your stewards, and ships coming home (systems/worldGrowth.ts, expeditions.ts).
     this.guard('tickTending', () => tickTending(this, dt));
     this.guard('tickExpeditions', () => tickExpeditions(this));
@@ -1529,6 +1534,15 @@ export class Game implements GameContext {
       this.afterQueued(wasEmpty);
     }
     return added;
+  }
+
+  /** Set your worker puppets to gather what a batch is short of (systems/puppetGather.ts). Returns how many went. */
+  gatherForBatch(actionId: string, runs: number, keep: number): number {
+    const def = SKILL_ACTIONS[actionId];
+    if (!def) return 0;
+    const n = sendGatherers(this, planBatch(this.state, actionId, runs, keep), def.name);
+    if (n) this.commit();
+    return n;
   }
 
   /**
@@ -2416,7 +2430,8 @@ export class Game implements GameContext {
 
   /** The impact under way lands, met with a guard timed this well. */
   bodyTrialGuard(quality: GuardQuality): void {
-    trialGuard(this, quality);
+    // In a season every guard by hand is a good one, whatever the page says of it (data/rankedStart.ts).
+    trialGuard(this, this.state.legacy.seasonal ? 'good' : quality);
     this.commit();
     if (!this.state.bodyRoad.trial) this.save();
   }
@@ -2485,6 +2500,14 @@ export class Game implements GameContext {
   /** Refine the blood of what you slay, or stop (systems/karmaRings.ts). */
   setBloodMode(mode: BloodMode): void {
     if (setBloodMode(this, mode)) this.commit();
+  }
+
+  /** Swallow a Blood Pearl before a fight, or press it into a wound (systems/karmaRings.ts). */
+  spendPearl(use: PearlUse): boolean {
+    const ok = spendPearl(this, use);
+    if (ok) this.save();
+    this.commit();
+    return ok;
   }
 
   /** Post a combat puppet at the town gates, or call it home (systems/invasion.ts). */
@@ -4085,6 +4108,18 @@ export class Game implements GameContext {
   /** Mark a treasure as one you are looking for (systems/treasureLeads.ts): leads then only point to those. */
   setTreasureWanted(defId: string, on: boolean): void {
     setWanted(this.state, defId, on);
+    this.commit();
+  }
+
+  /** Keep a treasure at its rank while it grows, or let it climb again (systems/treasures.ts). */
+  toggleTreasureHold(uid: number): void {
+    toggleTreasureHold(this, uid);
+    this.commit();
+  }
+
+  /** Temper one treasure every day, always keeping `keep` cores; null stops (systems/treasures.ts). */
+  setDailyTemper(uid: number | null, keep: number): void {
+    setDailyTemper(this, uid, keep);
     this.commit();
   }
 

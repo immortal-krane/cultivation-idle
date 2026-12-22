@@ -688,7 +688,7 @@ export function raiseTreasure(g: GameContext): string | null {
 }
 
 /** The next bolt lands: a graze if you stepped out from under its mark. Null when there is no storm. */
-export function strikeStorm(g: GameContext, graze: boolean, at: { x: number; z: number } | null = null): StormStrike | null {
+export function strikeStorm(g: GameContext, graze: boolean, at: { x: number; z: number } | null = null, seasonHand?: number): StormStrike | null {
   const s = g.state;
   const storm = s.storm;
   if (!storm) return null;
@@ -698,9 +698,13 @@ export function strikeStorm(g: GameContext, graze: boolean, at: { x: number; z: 
   // Whatever happened between the bolts (a beast's claws) counts; the game's own healing does not.
   let hp = Math.min(storm.hp, Math.max(1, p.hp));
   let damage = boltDamage(st, i, storm.wrath * (1 - BOLT_JITTER + 2 * BOLT_JITTER * nextFloat(s.rng)));
-  if (graze) damage *= 1 - GRAZE;
+  // In a season every bolt faced by hand is turned by the same share, and a planted array always counts:
+  // where you stood is only what the page says (data/rankedStart.ts, SEASON_HAND).
+  const met = seasonHand !== undefined;
+  if (met) damage *= 1 - GRAZE * seasonHand;
+  else if (graze) damage *= 1 - GRAZE;
   // Inside your planted array.
-  const inArray = !!storm.array && !!at && Math.hypot(at.x - storm.array.x, at.z - storm.array.z) <= ARRAY_RADIUS;
+  const inArray = !!storm.array && (met || (!!at && Math.hypot(at.x - storm.array.x, at.z - storm.array.z) <= ARRAY_RADIUS));
   if (inArray) damage *= 1 - ARRAY_CUT;
   // A treasure held up against the sky takes its share, and is spent for this storm.
   let treasure: string | null = null;
@@ -753,7 +757,7 @@ export function strikeStorm(g: GameContext, graze: boolean, at: { x: number; z: 
     healed = Math.min(healed, st.maxHp - hp);
     hp += healed;
   }
-  const bolt = { index: i, damage: Math.round(damage), talisman, healed: Math.round(healed), hpAfter: Math.max(0, Math.round(hp)), graze, companion, inArray, treasure };
+  const bolt = { index: i, damage: Math.round(damage), talisman, healed: Math.round(healed), hpAfter: Math.max(0, Math.round(hp)), graze: graze || met, companion, inArray, treasure };
   storm.bolts.push(bolt);
   storm.bolt++;
   storm.hp = hp;

@@ -1,5 +1,7 @@
 # Verified rankings: a plan (not built)
 
+**Status, checked 2026-12-22:** built as Ranked Ascent: the server replays every season. Season 1 runs 2026-12-12 to 2027-02-06.
+
 Written 2026-11-30, after a player reported reaching the top of the Heavenly Ranking's reach by
 editing a save (Imprint Tree full on a first life, quadrillions of stones, professions and
 masteries maxed). The immediate patch is in the code; this is the proposal for what comes after.

@@ -9,7 +9,7 @@
 
 import { Game } from '../engine/game';
 import { setClock, setSeasonDays } from '../engine/clock';
-import { hashState, RANKED_AWAY_MS, RANKED_MAX_COMMANDS, segmentShapeBlocker, type RankedChoice, type RankedCommand, type RankedSegment } from '../engine/rankedAscent';
+import { hashState, LATE_PLAY, LATE_PLAY_MS, RANKED_AWAY_MS, RANKED_MAX_COMMANDS, segmentShapeBlocker, type RankedChoice, type RankedCommand, type RankedSegment } from '../engine/rankedAscent';
 import { recordCommands, type Recorder } from '../engine/rankedRecorder';
 import { deserialize } from '../engine/save';
 import type { TribulationReport } from '../engine/systems/tribulation';
@@ -36,6 +36,11 @@ export const CATCHING_UP = 'The server is catching up on your time away. Keep th
 export const PLAY_KEPT = 'What you did before the page closed was kept, and is on its way to the server.';
 /** Said when that play no longer fits: the server has taken other play since it was made. */
 export const PLAY_OUTDATED = 'Some play kept on this device was never sent, and your season cultivator has been played elsewhere since, so it could not be used.';
+const LATE_HOURS = LATE_PLAY_MS / 3_600_000;
+/** Said when play reached the server too late to be taken (engine, LATE_PLAY_MS). */
+export const PLAY_LATE = `Some of your play reached the server too late to be taken, so those hours were counted as time away. A season takes up to ${LATE_HOURS} hours a day of play sent late.`;
+/** Said when the server cannot be reached. */
+export const OFFLINE = `Could not reach the server. What you play is kept and sent when it can be: up to ${LATE_HOURS} hours of it a day, and the rest counts as time away.`;
 /** How often, at most, the unsent play is written to the device while notes are being made. */
 const KEEP_EVERY_MS = 1_000;
 
@@ -305,6 +310,8 @@ export class RankedPlay {
   private retrySoon = false;
   /** The outstanding segment got no verdict (offline, or the server fell over): wait before the next try. */
   private failed = false;
+  /** Some play of the backlog being sent was too late to be taken: said once the last of it is in. */
+  private late = false;
   /** The outstanding segment stops short of a backlog of play, and the rest should follow it. */
   private cut = false;
   private lastSent: number;
@@ -487,13 +494,16 @@ export class RankedPlay {
         // up hours for each piece would hold the page still again and again.
         if (status === 200 && this.cut) this.follow(answer);
         else this.adopt(answer);
+        const refused = answer.refused ?? [];
+        if (refused.some((r) => r.why === LATE_PLAY)) this.late = true;
         this.status = {
           checkedAt: this.deviceNow(),
-          problem: status === 200 ? (this.cut ? CATCHING_UP : null) : `The server did not take the last few minutes (${answer.error ?? 'refused'}), so the game is back where the server last checked it.`,
+          problem: status === 200 ? (this.cut ? CATCHING_UP : this.late ? PLAY_LATE : null) : `The server did not take the last few minutes (${answer.error ?? 'refused'}), so the game is back where the server last checked it.`,
           corrected: status === 200 && answer.matched === false,
-          refused: (answer.refused ?? []).map((r) => `${seg.commands[r.index]?.op ?? 'an action'}: ${r.why}`),
+          refused: refused.filter((r) => r.why !== LATE_PLAY).map((r) => `${seg.commands[r.index]?.op ?? 'an action'}: ${r.why}`),
           verdict: this.recorder.rolledAt() !== null,
         };
+        if (!this.cut) this.late = false;
       } else if (status === 400 || status === 413) {
         // It can never be taken as it is. Kept, it would hold back everything after it, reload after reload.
         this.outstanding = null;
@@ -509,7 +519,7 @@ export class RankedPlay {
       if (this.stopped) return;
       this.failed = true;
       // Offline: the same segment, with the same id, goes again later and is never counted twice.
-      this.status = { ...this.status, problem: 'Could not reach the server. What you play is kept and sent when it can be.' };
+      this.status = { ...this.status, problem: OFFLINE };
     } finally {
       this.sending = false;
       if (!this.stopped) {
@@ -541,16 +551,22 @@ export class RankedPlay {
     });
   }
 
-  /** Do noted commands again on the game as it is, then bring it to now. Called quietly. */
+  /**
+   * Do noted commands again on the game as it is, each at the time it was done, then bring it to now. All
+   * at one moment, casts and kills a season paces (systems/hunt.ts) would look too close together. Called quietly.
+   */
   private playAgain(cmds: readonly RankedCommand[]): void {
     const proto = Game.prototype as unknown as Record<string, (...a: unknown[]) => unknown>;
     for (const cmd of cmds) {
       // A gamble: still the server's to roll.
       if (this.recorder.isHeld(cmd)) continue;
+      setClock(() => cmd.at);
       try {
         proto[cmd.op].apply(this.game, cmd.args);
       } catch {
         // It may not apply to the server's state (a roll went otherwise); the server will say so too.
+      } finally {
+        setClock(this.clock);
       }
     }
     this.game.update(this.clock());

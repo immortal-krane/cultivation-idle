@@ -1,4 +1,4 @@
-import { MASTER_BY_ID } from '../data/lineage';
+import { ABANDON_MASTER_DAO_HEART, ABANDON_MASTER_KARMA, MASTER_BY_ID } from '../data/lineage';
 import { currentMaster } from '../engine/systems/lineage';
 import { lineageFirstStep, teachingOffer } from '../engine/systems/lineageFirstStep';
 import { ConfirmButton } from './components';
@@ -23,7 +23,7 @@ export function LineageFirstStep({ onMessage }: { onMessage: (m: string) => void
       {step.kind === 'takeMaster' && master && (
         <ConfirmButton
           className="primary small"
-          question={`Bow to ${master.name}? You may have only one master, and leaving later is remembered.`}
+          question={`Bow to ${master.name}? You may have only one master, and leaving them later costs ${-ABANDON_MASTER_KARMA} karma and ${-ABANDON_MASTER_DAO_HEART} Dao Heart.`}
           confirm="Bow"
           onConfirm={() => game.takeMaster(master.id)}
         >

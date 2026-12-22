@@ -93,7 +93,7 @@ export function MeridiansPage() {
 
   return (
     <div>
-      <PageHeader icon={<PageGlyph name="meridians" size={32} />} title="Meridians & Heavenly Gates" subtitle="Minor acupoints open to patient circulation, and refine further in the later realms. Only geniuses breach the Heavenly Gates." />
+      <PageHeader icon={<PageGlyph name="meridians" size={32} />} title="Meridians & Heavenly Gates" subtitle="Minor acupoints open as you circulate, and refine further in the later realms. Heavenly Gates must be breached, and talent weighs heavily on the odds." />
 
       {nextGate && (
         <section className="panel col mb-4" aria-labelledby="next-gate">

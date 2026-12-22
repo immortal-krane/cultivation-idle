@@ -235,7 +235,7 @@ function BreedingPen() {
         </span>
       </div>
       {mature.length < 2 ? (
-        <span className="faint">Raise two beasts of one kind to level {PAIR_MIN_LEVEL} (Mature) to breed them. Their young take their blood.</span>
+        <span className="faint">Raise two beasts{crossing ? '' : ' of one kind'} to level {PAIR_MIN_LEVEL} (Mature) to breed them. Their young take their blood.</span>
       ) : (
         <>
           <div className="row wrap">
@@ -283,7 +283,6 @@ function BreedingPen() {
           )}
           <span className="faint text-xs">
             The young takes its parents' blood purity, a little more or less; now and then one hatches with a gift of its own, which it can pass on.
-            {crossing ? '' : ` Two of different kinds cross from Beast Taming ${CROSS_TAMING_LEVEL}.`}
           </span>
         </>
       )}
@@ -728,7 +727,7 @@ function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolea
           )}
         </div>
         {!beast.hunt && huntBlocker(s, uid) && <span className="faint text-xs">{huntBlocker(s, uid)}</span>}
-        {beast.hunt && <span className="text-xs">Hunting: a kill's worth of game every {Math.round(HUNT_KILL_SEC / 60)} minute, nothing above its own grade, no bosses.</span>}
+        {beast.hunt && <span className="text-xs">Hunting: {Math.round(3600 / HUNT_KILL_SEC)} kills an hour, nothing above its own grade, no bosses.</span>}
         {(beast.brought?.length ?? 0) > 0 && <span className="faint text-xs">Brought home lately: {beast.brought!.join(', ')}.</span>}
       </div>
       {/* A Spirit Beastkin's packmate (roadmap stage 63, systems/races.ts): one at a time. */}

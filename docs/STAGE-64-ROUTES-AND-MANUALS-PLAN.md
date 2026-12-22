@@ -1,5 +1,7 @@
 # Stage 64: routes and new manuals (a draft for the owner)
 
+**Status, checked 2026-12-22:** built and live. "Nothing here is built" below was true only when it was drafted.
+
 Drafted on 2026-12-04 in the worktree suggestions-and-fixes-306646. **Nothing here is built.** It is a
 list of names, fantasies and mechanics for the owner to approve, change or cut. Asked by players on
 2026-11-21 (PLAYER-FEEDBACK items 13 and 14), with Adorian's "a body or a method for each path" from

@@ -1,64 +1,81 @@
-# What waits for the next stage
+# What is left to do
 
-Written 2026-12-03, checked against the game 2026-12-14. One list of everything not built, with a
-recommended answer where one is asked.
+Rewritten 2026-12-22. The one list of what is not built, for the website. Steam has its own:
+[STEAM-UNITY-PLAN.md](STEAM-UNITY-PLAN.md) and `unity/out/handover/world-overhaul/PRIORITIES.md`.
 
-**Built since this was written:** the sixteen mortal lands rebuilt from their maps, the races (stage 63),
-routes and their manuals (64), ice, karma and death (65), the loose ends and the Arena (66), the fairness
-rolls (67), verified rankings as Ranked Ascent (the server replays your play), and all eight small items
-left from the 11-28 review. The ancient seal stays unticked in stage 57 until the story is ready.
+Every question that waited for the owner was answered on 2026-12-22 with "go with what you recommend".
+"No" means closed: open it again only for a new reason.
 
-**Steam is built in Unity**, not Electron: [STEAM-UNITY-PLAN.md](STEAM-UNITY-PLAN.md). It also holds the
-larger Mortal World, the Upper Lands and the World Below walks. The website keeps today's lands.
+## 1. Yes: built, waiting for the next release
 
-## 1. 3D on the website
+All twelve things approved on 2026-12-22 were built the same day. None is live until the next
+`/ship-game`, which must also update the season server, since a season plays by the same rules there.
 
-| What | Where it is written up | Recommended |
-| --- | --- | --- |
-| The first seconds of the walk. The scroll now covers them until the town is drawn; short hitches remain | [PERFORMANCE-PLAN.md](PERFORMANCE-PLAN.md) (a proposal), [PERF_AUDIT.md](PERF_AUDIT.md) | Start with its part 1, measuring. |
-| Smoother 3D edges | [AUDIT_2026-12-03.md](AUDIT_2026-12-03.md) section 4 | A cheap pass after drawing. One attempt washed the colours out and was removed; try again with the colour space handled first. |
-| The sixteen lands checked for broken things: what you cannot walk through, what stands in the wrong place | [LANDS-FIX-PLAN.md](LANDS-FIX-PLAN.md) (checked; flooded buildings, invisible walls, blocked ways, floating pieces and walk-through all fixed, trees and big rocks solid, the view at town gates clear, and what the audit missed; the owner's walk is left) | The owner says when. |
-| New buildings, props and people | [NEW-BUILDINGS-PLACEMENT.md](NEW-BUILDINGS-PLACEMENT.md), [PROPS-PLACEMENT.md](PROPS-PLACEMENT.md), `art/NEW-MODEL-PROMPTS.txt` (51 reference pictures) | Pictures first (the owner's), then models. |
-| Allies fighting beside you in the walk (players, 11-17) | none yet | Your beasts and disciples walk with you and count in every fight, but do not swing. Not asked for again since. |
+| What | Where it is |
+| --- | --- |
+| The interface wording pass, finished | [WORDING-PASS-2026-12.md](WORDING-PASS-2026-12.md) |
+| Points back from the four Legacy perks that do nothing in a season | `src/engine/save.ts`, migration 169 |
+| Puppets sent for what a batch is short of | The batch plan, `src/engine/systems/puppetGather.ts` |
+| Storage Ring and Codex by effect | `src/ui/itemEffects.ts` |
+| A treasure held at its rank; one tempered every day | Treasures, Details. The daily one never takes the step that climbs a rank: that is left to the player. |
+| A pushed batch's masterpiece chance, 3% to 5% | `src/engine/systems/fineCraft.ts` |
+| Pills say what they replace and which is stronger | `src/ui/pillEffects.ts` |
+| Fishing level with the other gathering crafts | It was behind: about half as much a second at level 50, a fifth by 95. `src/data/fishing.ts`; a test holds them within 15%. |
+| The walk's finds without 3D | A land's sheet, Walk by list. `src/ui/onFoot.ts` |
+| A returning player's messages one at a time | `src/ui/noticeTurn.ts` |
+| A reason to be evil | Blood Pearls, [KARMIC-PATH-PLAN.md](KARMIC-PATH-PLAN.md), part 5 |
 
-## 2. Art (held; the owner paints)
+Nothing else is approved and unbuilt.
 
-| What | Count | Where |
-| --- | --- | --- |
-| Monster and boss portraits | done: all 463 painted and shipped (checked 2026-12-14) | |
-| Technique icons | 1,653, none made | `art/TECHNIQUE-PROMPTS.txt` |
-| Painted scenes (story moments, battlegrounds, encounters, towns, loading) | done, including the 13 story-rework scenes | |
-| The Cultivation backdrop at a larger size, for screens scaled to 150% (the six page banners are done) | 1, at about 2,430 wide | [PERF_AUDIT.md](PERF_AUDIT.md), "2D pictures on a screen scaled to 150%" |
-| Three Sea paintings for the Soul Road | done (art/soul-road) | |
-| The Beyond the Dao chart | done (art/world/beyond-map.png) | |
-| Achievement pictures and the other gaps | see the list | [ART-NEEDS-2026-11-25.md](ART-NEEDS-2026-11-25.md) |
+## 2. No: closed
 
-Run `npm run prompts` in the main checkout before starting, so the lists are current. `art/README.md`
-has the table of the five text files.
+| Asked | Why not |
+| --- | --- |
+| Temporary buffs as multipliers | They would multiply with everything else, and late numbers already compound. |
+| A slider for how much qi the meridians take | There would be one best setting, so it is a chore and not a choice. |
+| Hidden recipes 50% faster; challenging a master without their tasks | Both skip the part of the game they belong to. |
+| Stability back from fish meals | Rest and pills do this. Meals already heal and strengthen. |
+| Consumable groups | The automatic buffs do most of it. Look again if players still ask after 7. |
+| An easier food for the Fate Gu | It is meant to cost more than you can keep up. |
+| Life Essence at True Eternity | Your years no longer count there, so there are none to draw. |
+| Higher rune levels, more for the Dao of Puppetry, more for Left to Change | More power at the end, where power is not what is missing. |
+| Taking a weapon back counting for An Ancient Hand | It is for opening a past life's grave. The Heirloom Chest is a different thing. |
+| Evening out the starting body tier | It evens out within the first realms. |
+| A Yandere companion; a True Eternity world boss, "The Self" | New people and world bosses wait for the story. |
+| Echoes and vows in a season | Left out on purpose, so a season starts level. |
+| A full heal from the Dao of Cooking | Settled: a meal heals its own amount and a tenth of your health. |
+| Fate-Severing arts dealing karmic damage | It would turn a whole rank of every path karmic. |
+| Second tiers for the disciplines | Each is once and done. |
+| Fewer, longer steps while catching up on a long fight | It would change the dice. About 12 seconds after a day away is fine. |
+| The rest of the connections audit's proposals ([CONNECTIONS-AUDIT-2026-11-30.md](CONNECTIONS-AUDIT-2026-11-30.md)) | All touch balance and nobody has asked for them. |
+| Marking saves that have no checksum | It could accuse an honest player with an old save. |
+| Fewer pages opening in Qi Refining; a shorter wait before Spirit Woodcutting | Page reveals are permanent, and the longest wait is about 20 minutes. |
 
-## 3. Design-sized work (a stage of its own each)
+Already done when the lists were checked, so no longer questions: the combat Dao rebalance, Deep
+Contemplation needing Clarity, and sect shares paid at the realm they were earned in.
 
-| What | From | Recommended |
-| --- | --- | --- |
-| Qi Refining opening 13 pages in 30 minutes | [AUDIT_2026-12-03.md](AUDIT_2026-12-03.md) section 3 | Leave it. Moving pages players expect costs more than the crowding does, and reveals are permanent. |
-| The rest of the connections audit's proposals (the first, "safe to sell", came with stage 67) | [CONNECTIONS-AUDIT-2026-11-30.md](CONNECTIONS-AUDIT-2026-11-30.md) | Pick three at a time; each is small but all touch balance. |
-| The ancient seal wearing thin | [STAGE-57-WORLD-PLAN.md](STAGE-57-WORLD-PLAN.md) | Waits for the story. Nothing of the story goes in until the owner says it is ready. |
+## 3. Only the owner can do these
 
-## 4. Smaller things
+- **Walk the first five lands** and note what is wrong:
+  [lands-audit/OWNER-WALK-1.md](lands-audit/OWNER-WALK-1.md). It is the last step of
+  [LANDS-FIX-PLAN.md](LANDS-FIX-PLAN.md).
+- **Paint** (`npm run prompts` writes the current lists): 1,653 technique icons, the Cultivation
+  backdrop at about 2,430 wide, and the gaps in [ART-NEEDS-2026-11-25.md](ART-NEEDS-2026-11-25.md).
+- **Say when the story is ready.** The ancient seal ([STAGE-57-WORLD-PLAN.md](STAGE-57-WORLD-PLAN.md))
+  and three achievements wait for it. Nothing of the story goes in before then.
+- **Upload the itch build** and post the devlogs.
 
-- Marking local saves that have no checksum: left out of stage 67, because it could flag an honest
-  player's old save ([STAGE-67-FAIR-PLAY-PLAN.md](STAGE-67-FAIR-PLAY-PLAN.md), "Not built").
-- The achievements that wait on new records: [ACHIEVEMENT-AUDIT-STATUS.md](ACHIEVEMENT-AUDIT-STATUS.md).
-- Balance suggestions from the December reports:
-  [PLAYER-REPORTS-2026-12-14.md](PLAYER-REPORTS-2026-12-14.md), waiting for the owner.
+## 4. Needs a player or a device
 
-## 5. Performance, measured and left
+- One player's crash (needs their save), one slow load (their device and browser), and two reports
+  whose pictures were missing.
+- A real phone, a 4K or 150%-scaled screen, a slower PC. The target phone is a mid-range Android about
+  three years old.
+- How the realms above True Immortal feel. A bot reaches them, but only a person can say.
 
-- **Alchemy's first open on the maxed save, about 200 ms.** The time is the browser laying the page out for the first time. Only the maxed save misses the target, once per session. Left.
-- **The launch script.** 4 MB as written, 1.24 MB as sent (gzip; Cloudflare's own compression is a little smaller), and the service worker keeps it after the first visit. Splitting it by page touches every page's loading and belongs with a release, not an audit. Left.
+## 5. Measured, and left as it is
 
-## 6. Needs a device or a person
-
-- A real phone, a 4K or 150%-scaled screen, a slower PC, the live site over a real network.
-- CannonVulcan's crash (needs their save), Conc's slow load (their device and browser), the 11-28 picture that was missing, a screenshot for the unlock pacing complaint.
-- Past True Immortal by play: the playing bot now ascends and reaches it at about day 166 ([IDLE-PACING-REPORT.md](IDLE-PACING-REPORT.md)). How the realms above feel still needs a person.
+- **Alchemy's first open on the fullest save**, about 200 ms, once a session.
+- **The launch script**, about 1.24 MB as sent, kept after the first visit.
+- **New reference pictures for more buildings and props:** `art/NEW-MODEL-PROMPTS.txt`, when the owner
+  wants more models.

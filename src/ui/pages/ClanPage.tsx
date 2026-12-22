@@ -1,6 +1,6 @@
 import { bloodlineDef } from '../../engine/systems/bodyRoad';
 import { useState, type ReactNode } from 'react';
-import { CARAVAN_PRESTIGE_CAP, CARAVAN_SIZES, CHILD_BOND_LEVEL, CLAN_TIERS, CULTIVATE_AGE, GROWN_AGE, MAX_CHILDREN, PRESTIGE_PER_CARAVAN, PRESTIGE_PER_CHILD_REALM, PRESTIGE_PER_TOWN, type CaravanSize } from '../../data/clan';
+import { CARAVAN_PRESTIGE_CAP, CARAVAN_SIZES, CARAVANS_MAX, CHILD_BOND_LEVEL, CLAN_TIERS, CULTIVATE_AGE, GROWN_AGE, MAX_CHILDREN, PRESTIGE_PER_CARAVAN, PRESTIGE_PER_CHILD_REALM, PRESTIGE_PER_TOWN, type CaravanSize } from '../../data/clan';
 import { realmTitle } from '../../data/realms';
 import { ROOT_GRADES, VARIANT_BASE } from '../../data/roots';
 import { SECT_BY_ID } from '../../data/sects';
@@ -189,12 +189,12 @@ function ChildCard({ c }: { c: ChildState }) {
         <span className="muted text-sm">Too young to cultivate. From {CULTIVATE_AGE}.</span>
       )}
       {cultivating && c.realm >= childCeiling(s) && c.progress >= 0.999 && (
-        <span className="muted text-xs">A child of yours does not pass you: they go on when you do.</span>
+        <span className="muted text-xs">A child stops one realm below yours, and goes on when you break through.</span>
       )}
       <Bar value={c.closeness} max={100} label={`Closeness ${Math.round(c.closeness)}`} ariaLabel={`Closeness with ${c.name}`} />
       {grown && <Duty c={c} />}
       <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-        <button className="small" disabled={!!lesson} title={lesson ?? 'A step on their road, once a day'} onClick={() => game.teachChild(c.uid)}>
+        <button className="small" disabled={!!lesson} title={lesson ?? 'Once a day: moves their cultivation on and brings them closer to you'} onClick={() => game.teachChild(c.uid)}>
           Teach
         </button>
         <button className="small" disabled={timeTaken} title={timeTaken ? 'Tomorrow' : 'Closeness, once a day'} onClick={() => game.spendTimeWithChild(c.uid)}>
@@ -296,7 +296,7 @@ function Clan() {
         </div>
         <ModifierList modifiers={tier.modifiers} layered />
         <span className="muted text-sm">
-          Prestige comes from your children’s realms, the towns the clan holds and the caravans that come home.
+          Prestige comes from your children’s realms, the towns the clan holds and the caravans that get home unrobbed.
           {next ? ` ${next.name} at ${next.prestige}.` : ''}
         </span>
         {/* What it is made of, and that caravans stop counting at their cap: a player at 85 saw it stop
@@ -305,7 +305,7 @@ function Clan() {
           Children’s realms {s.clan.children.reduce((n, c) => n + c.realm, 0) * PRESTIGE_PER_CHILD_REALM} · towns held{' '}
           {s.clan.towns.length * PRESTIGE_PER_TOWN} · caravans {Math.min(CARAVAN_PRESTIGE_CAP, s.clan.caravansHome * PRESTIGE_PER_CARAVAN)} of{' '}
           {CARAVAN_PRESTIGE_CAP}
-          {s.clan.caravansHome * PRESTIGE_PER_CARAVAN >= CARAVAN_PRESTIGE_CAP ? ' (full: more comes from your children and your towns now)' : ''}
+          {s.clan.caravansHome * PRESTIGE_PER_CARAVAN >= CARAVAN_PRESTIGE_CAP ? ' (full)' : ''}
         </span>
         {clanLineModifiers(s).length > 0 && (
           <div className="col stack-1">
@@ -423,8 +423,8 @@ function TradingHouse() {
       <section className="panel col mb-4" style={{ gap: 8 }}>
         <span className="muted text-sm">
           Caravans carry goods from {townOf(s.clan.seat!).name} to another town’s market and come home with the takings: more for a longer road
-          and for a city, less if bandits find them. A grown child riding along keeps most bandits off. The house runs {caravanSlots(s)} at once,
-          one more for each town the clan holds. A grown child whose duty is running the trading house can send a caravan out again each time it comes home.
+          and for a city, less if bandits find them. A grown child riding along keeps most bandits off. A caravan earns 10%
+          more if the clan holds the seat or the town it goes to. The house runs {caravanSlots(s)} at once: one, and one more for each town you hold or rent, up to {CARAVANS_MAX}. A grown child whose duty is running the trading house can send a caravan out again each time it comes home.
         </span>
         {s.clan.caravans.length > 0 && (
           <ul className="col" style={{ gap: 4, margin: 0, padding: 0, listStyle: 'none' }}>
@@ -582,7 +582,7 @@ function TownDeals() {
     <details className="col stack-1">
       <summary className="muted text-sm">Buy or rent a town</summary>
       <span className="faint text-xs">
-        Bought, a town is the clan’s for the rest of this life, and no sect comes for it. Rented, it pays its tribute and runs a caravan for a month, with no prestige in it.
+        Bought, a town is the clan’s for the rest of this life, and no sect comes for it. Rented, it pays its tribute and runs a caravan for a month of the world (2 hours), but adds no prestige.
       </span>
       {towns.map((t) => {
         const lease = (s.clan.leases ?? []).find((l) => l.id === t.id);

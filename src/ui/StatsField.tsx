@@ -1,4 +1,6 @@
 import { updateSettings, useSettings } from '../platform/settings';
+import { isTurnOf, noticesUp } from './noticeTurn';
+import { useGame } from './useGame';
 
 /**
  * The one-time question, on the cultivation page, until it is answered. The privacy policy promised
@@ -6,7 +8,10 @@ import { updateSettings, useSettings } from '../platform/settings';
  */
 export function StatsAsk() {
   const settings = useSettings();
+  const game = useGame();
   if (import.meta.env.MODE === 'itch' || settings.statsAsked) return null;
+  // Asked once what came with the day has been read (ui/noticeTurn.ts).
+  if (!isTurnOf('statistics', noticesUp(game))) return null;
   return (
     <section className="panel col" aria-label="Anonymous play statistics">
       <strong>Help make the game better?</strong>

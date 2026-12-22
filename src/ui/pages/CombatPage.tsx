@@ -34,6 +34,7 @@ import { pathLevel } from '../../engine/modifiers';
 import { playerStats } from '../../engine/stats';
 import { DUNGEON_BY_ID, DUNGEON_SHOWN_AHEAD, DUNGEONS, VAULT_DUNGEONS } from '../../data/dungeons';
 import { AUTO_HEAL_DESPERATE, secondBeltArts, beastLore, chaosOpen, chaosPrize, elementMultiplier, fightHabit, enemyStrikeChance, natureReadout, realmSuppression, resourceValue, resumeBlocker, yourStrikeChance } from '../../engine/systems/combat';
+import { MISMATCH_POTENCY } from '../../data/weapons';
 import { weaponMismatch, type WeaponMismatch } from '../../engine/systems/weaponStyle';
 import { elementBase } from '../../engine/systems/character';
 import { levelProgress } from '../../engine/xp';
@@ -420,7 +421,7 @@ function MonsterCard({ regionId, monsterId, perJob = 50, keepHeal = 0, place }: 
           />
         <div className="col text-xs" style={{ gap: 2, marginTop: 4 }}>
           <strong className="muted">Drops</strong>
-          <span className="faint">Each chance is the beast&rsquo;s own, then fortune on rare drops (10% or less), then your loot chance.</span>
+          <span className="faint">The first figure is your chance. Brackets show how it was raised: the beast&rsquo;s own chance, times fortune (on drops of 10% or less), times your loot chance.</span>
           <span className="gold">💠 {fmt(m.spiritStones[0])}–{fmt(m.spiritStones[1])} spirit stones</span>
           {m.loot.map((l) => (
             <span key={l.itemId}>
@@ -724,7 +725,7 @@ function BattlePanel() {
               </span>
             )}
             {c.read?.heldBack !== undefined && (
-              <span className="tag" title="Fought at its measure: your blows land for less, and you get twice the insight and rare drops twice as often. Never more spirit stones.">
+              <span className="tag" title="Your blows land for less, and you get twice the insight and rare drops twice as often. Spirit stones stay the same.">
                 🤲 Holding back: blows at {c.read.heldBack < 0.01 ? 'under 1' : Math.round(c.read.heldBack * 100)}%
               </span>
             )}
@@ -887,7 +888,7 @@ function DungeonList() {
           <span>First clear only</span>
           <span className={rec?.firstClearClaimed ? 'faint' : ''}>
             {d.firstClear.map((i) => ITEMS[i.itemId].name).join(', ')}
-            {rec?.firstClearClaimed && ' ✓ given; later clears do not repeat it'}
+            {rec?.firstClearClaimed && ' ✓ claimed'}
           </span>
         </div>
         <details className="detail-2">
@@ -912,7 +913,7 @@ function DungeonList() {
       <details className="mb-3">
         <summary className="muted text-sm">How dungeons work</summary>
         <div className="muted text-sm mt-2">
-          Fixed gauntlets ending in a boss. Vitality carries between fights, and only the final chest pays out loot. Choose how many runs, or keep going while you can pay the entry; leave part-way and your place is kept, with the vitality you left with.
+          Each dungeon is a fixed line of fights ending in a boss. Vitality carries over between fights, and loot comes only at the end: the chest and the boss&rsquo;s own drops. Choose how many runs, or keep going while you can pay the entry. Leave part-way and your place is kept, with the vitality you left with.
         </div>
       </details>
       <WearForThis what="dungeons" />
@@ -1110,7 +1111,7 @@ function PracticePanel({ monsterId }: { monsterId: string }) {
   return (
     <div className="col stack-2 practice">
       <strong className="text-sm">Practise against {MONSTERS[monsterId].name}</strong>
-      <span className="faint text-xs">Fought again on a copy of you, by the usual rules and with the same opening blows for both. Free: nothing is spent, gained or changed.</span>
+      <span className="faint text-xs">The same fight on a copy of you, with the same luck for both ways to fight. Nothing is spent, gained or changed.</span>
       {/* The Foundations audit, 8 Dec 2026: practice is kept apart from what the season counts. */}
       {practiceSeasonNote(!!s.legacy.seasonal) && <span className="faint text-xs">{practiceSeasonNote(!!s.legacy.seasonal)}</span>}
       <div className="row wrap">
@@ -1152,7 +1153,7 @@ function AutoHealSettings() {
   const healing = Object.keys(s.bank).filter((id) => ITEMS[id]?.pill?.heal || ITEMS[id]?.food).sort(compareItems);
   return (
     <section className="panel row wrap">
-      <strong>Auto-consume healing pill</strong>
+      <strong>Auto-use healing item</strong>
       <SteadySelect aria-label="Healing item to use automatically" value={s.autoHeal.itemId ?? ''} onChange={(e) => game.setAutoHeal(e.target.value || null, s.autoHeal.thresholdPct)}>
         <option value="">None</option>
         {s.autoHeal.itemId && !healing.includes(s.autoHeal.itemId) && (
@@ -1210,7 +1211,7 @@ function WeaponBehind() {
   return (
     <div className="card row wrap text-sm mb-3" role="status" style={{ gap: 6 }}>
       <span>
-        Your {itemName(behind.itemId)} {behind.natal ? 'is tempered to' : 'was made for'} {realmTitle(behind.realm)}, and hits like a weapon of then.{' '}
+        Your {itemName(behind.itemId)} {behind.natal ? 'is tempered to' : 'was made for'} {realmTitle(behind.realm)}, and hits like a weapon of that realm.{' '}
         {behind.natal ? 'Temper your natal treasure to your realm.' : 'A weapon of your realm, forged or bought, hits far harder.'}
       </span>
       <span className="row" style={{ gap: 4 }}>
@@ -1234,8 +1235,8 @@ export function WeaponWarning({ mismatch }: { mismatch: WeaponMismatch }) {
         <strong>{mismatch.wants}</strong>.
       </div>
       <div className="muted text-xs detail-2">
-        Your weapon arts will not come out at all, and everything the path grants is worth a third of itself until you
-        change weapon. Your other techniques still work.
+        Until you change weapon, your weapon arts do not fire and the path&rsquo;s bonuses fall to {Math.round(MISMATCH_POTENCY * 100)}% of their
+        strength. Your other techniques still work.
       </div>
     </div>
   );
@@ -1353,7 +1354,7 @@ function SupremeTag() {
 function LoreLine({ monsterId }: { monsterId: string }) {
   const game = useGame();
   const lore = beastLore(game.state, monsterId);
-  if (!lore.tier && lore.kills === 0) return <span className="faint text-xs detail-2">Beast lore: none yet. Ten of them, and you start to see how they move.</span>;
+  if (!lore.tier && lore.kills === 0) return <span className="faint text-xs detail-2">Beast lore: none yet. Slay ten to start wearing down its guard and evasion.</span>;
   return (
     <span className="text-xs">
       <span className="muted">Beast lore: {lore.tier ? lore.tier.name : 'a few seen'}</span>
@@ -1651,7 +1652,7 @@ function HuntSupplies() {
       <span className={!heal || heals === 0 ? 'warning-text' : 'muted'}>
         {heal
           ? `Healing in a fight: ${itemName(heal)}, ${fmtInt(heals)} held, eaten below ${s.autoHeal.thresholdPct}% vitality.`
-          : 'No healing set for fights: a hard fight is lost rather than healed through (Preparation).'}
+          : 'No healing item set for fights. Choose one under Preparation.'}
       </span>
       {stop && <span className="faint">Last stop: {stop.text.replace(/^Queue: /, '')}</span>}
     </div>
@@ -1730,7 +1731,7 @@ function HoldBackSwitch() {
   const game = useGame();
   const on = !!game.state.holdBack;
   return (
-    <label className="row text-sm" style={{ gap: 6 }} title="Foes below your realm are fought at their measure: a longer, closer fight, for twice the insight and rare drops twice as often. Never more spirit stones.">
+    <label className="row text-sm" style={{ gap: 6 }} title="Your blows land for less on foes below your realm: a longer, closer fight, for twice the insight and rare drops twice as often. Spirit stones stay the same.">
       <input type="checkbox" checked={on} onChange={(e) => game.setHoldBack(e.target.checked)} />
       <span className="muted">Hold back against lesser foes</span>
     </label>
@@ -1757,8 +1758,8 @@ function BeforeTheFight({ monsterId }: { monsterId: string }) {
           Your Sense will feel it coming: its first blow waits {SENSE_DANGER_HOLD_SEC} s{shield ? `, and your ${ITEMS[shield].name} goes up` : '. A shield talisman on your belt would go up too'}.
         </span>
       )}
-      {danger && !sensed && <span className="muted">Your Sense is too dull to feel it coming. More Spiritual Sense would.</span>}
-      {held && <span className="muted">🤲 Held back: fought at its measure, for twice the insight and rare drops twice as often.</span>}
+      {danger && !sensed && <span className="muted">A dangerous foe. Your Spiritual Sense is too low to feel its first blow coming.</span>}
+      {held && <span className="muted">🤲 Held back: your blows land for less, for twice the insight and rare drops twice as often.</span>}
       {memory && <span className="warning-text">🧠 It remembers your {TECHNIQUES[memory].name} from your last life: it opens ready for it.</span>}
       {learner && !memory && <span className="muted">It learns: cast the same art at it too often and it guards against it.</span>}
     </div>

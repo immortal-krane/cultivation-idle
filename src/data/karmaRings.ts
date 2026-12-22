@@ -83,6 +83,24 @@ export const BLOOD_KARMA = -0.3;
 /** Restrained, the blood is let be while turbulence stands at this or above. */
 export const BLOOD_RESTRAINT = 85;
 
+// ── Blood Pearls ────────────────────────────────────────
+
+/**
+ * What the demonic road earns that no other does (docs/KARMIC-PATH-PLAN.md, 5): blood refined past what
+ * the dantian drinks sets into a pearl. Sixty full measures make one, a quarter of an hour of fighting
+ * things of your own realm, and three are all a body can carry, so they are for spending. Each is spent
+ * by hand: on a hard fight, or on a wound.
+ */
+export const PEARL_MEASURES = 60;
+export const PEARLS_MAX = 3;
+/** A pearl swallowed: this much attack, for this long. A Burning Blood Pill gives more and leaves toxicity. */
+export const FURY: Modifier = { key: 'attackPct', value: 15 };
+export const FURY_SEC = 300;
+/** A pearl pressed into a wound: this much sooner healed. */
+export const MEND_SEC = 1800;
+
+export type PearlUse = 'fury' | 'mend';
+
 export type BloodMode = 'off' | 'restrained' | 'unbound';
 
 export const BLOOD_MODES: { id: BloodMode; name: string; text: string }[] = [

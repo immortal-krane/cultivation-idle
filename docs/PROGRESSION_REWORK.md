@@ -1,5 +1,7 @@
 # Progression rework: big investments that keep mattering
 
+**Status, checked 2026-12-22:** built and live (2026-12-07). Its open question was answered 2026-12-22 (at the end of that section).
+
 Worktree `ascendant-dao-progression-rework-9aaca3`, on top of live `68fcc7c`. Uncommitted. Save version
 unchanged (every new field is optional and read as empty on an old save).
 
@@ -189,6 +191,8 @@ Tests: `src/engine/extraCases.test.ts` (6). Browser (max save): the luck line re
 The bots never grow worlds or train professions, so expedition goods and level-120 XP were checked from the code and on the max save, not on ordinary saves. The Dao Law prices come from bot saves forced to Unity; a real mastered player probably gathers faster. No browser playtest of a full life was run.
 
 ## For the owner to decide
+
+**Answered 2026-12-22** (owner: "go with what you recommend"): endgame power stays as it is. No player has said the end feels too fast. If they do, shrink one layer.
 
 - **Endgame power.** On the max save, total cultivation goes 3,193% → 3,809%, about ×1.19 the rate,
   because the layers now multiply each other. An ordinary late save gains 5-22 points on each

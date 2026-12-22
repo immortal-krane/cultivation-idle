@@ -1,4 +1,5 @@
 import { TownAnswers } from '../Renown';
+import { OnFootList } from '../OnFootList';
 import { OnFootNote } from '../OnFootNotes'; // the Foundations audit, 8 Dec 2026
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { rememberPlace } from '../recentPlaces';
@@ -243,6 +244,9 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
         </section>
       )}
 
+      {/* The walk's finds without the walk, for a machine that cannot draw it (the owner's list, 2026-12-22). */}
+      {isHere && mapLayerOf(regionId) === 'mortal' && <OnFootList key={regionId} regionId={regionId} />}
+
       {/* Inside the town: one tab per venue. Only open to somebody standing in it. */}
       {town && isHere && venue && (
         <section className="panel col stack-3">
@@ -299,15 +303,14 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
               </span>
             ))}
           </div>
-          <span className="faint text-sm">Open to somebody standing there.</span>
+          <span className="faint text-sm">Travel there to use them.</span>
         </section>
       )}
       {!town && isHere && (
         <section className="panel col stack-2">
           <strong>Nobody lives here</strong>
           <span className="muted text-sm">
-            No market, no kitchen, no auctioneer. Places like this are worth standing in for what grows here, not for
-            what can be bought.
+            There is no market, restaurant or auction here. Come for what grows here.
           </span>
         </section>
       )}
@@ -362,7 +365,7 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
             </div>
           </>
         ) : (
-          <span className="muted text-sm">You have not been here. Ask somebody who has, or go and look.</span>
+          <span className="muted text-sm">You have not been here yet. Go there once to learn what grows here.</span>
         )}
       </section>
     </Modal>
@@ -480,7 +483,7 @@ function OnTheRoad() {
         ariaLabel="Journey progress"
         tall
       />
-      <span className="muted text-sm">You cultivate as you walk. Everything else waits for the town at the end of the road.</span>
+      <span className="muted text-sm">You cultivate as you walk. Everything else waits until you arrive.</span>
     </section>
   );
 }

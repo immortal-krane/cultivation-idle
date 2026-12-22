@@ -38,6 +38,23 @@ export const RANKED_AWAY_MS = 60_000;
 /** A segment's most commands, and its longest span of play: segments are sent every few minutes. */
 export const RANKED_MAX_COMMANDS = 2_000;
 export const RANKED_MAX_SPAN_MS = MAX_OFFLINE_SEC * 1000 + 30 * 60_000;
+/**
+ * Play is late once it is this old when it reaches the server. A page in touch sends every minute and a
+ * half, and a long time away can take a few minutes to catch up first.
+ */
+export const LATE_AFTER_MS = 15 * 60_000;
+/**
+ * How much late play a season takes: this much, coming back over a day. Play the server could not take in
+ * an outage is kept on the device and is honest (nearly four hours of it, once: 2026-12-15). Without a
+ * limit, days away could be written up afterwards as if they had been played (security audit, 2026-12-22).
+ * Past it the hours still count, as time away.
+ */
+export const LATE_PLAY_MS = 4 * 3_600_000;
+const LATE_BACK_MS = 24 * 3_600_000;
+/** One late action costs the time since the one before it, but no more than this: a night away is not play. */
+const LATE_GAP_MS = 30 * 60_000;
+/** Why a command was left out for that. The page looks for these words (platform/rankedAscent.ts). */
+export const LATE_PLAY = 'sent too late';
 /** The longest name, as the game's own creation screen allows. */
 const NAME_MAX = 24;
 
@@ -346,6 +363,17 @@ function reseeded(json: string, seed: number | undefined): GameState {
   return state;
 }
 
+/** How much late play is still taken. The tally is in the season character's own state, which only the server keeps. */
+function lateLeft(state: GameState, serverNow: number): number {
+  const was = state.seasonLate;
+  return was ? Math.min(LATE_PLAY_MS, was.leftMs + (Math.max(0, serverNow - was.at) * LATE_PLAY_MS) / LATE_BACK_MS) : LATE_PLAY_MS;
+}
+
+/** A stretch of late play done: it comes off the allowance. */
+function spendLate(state: GameState, playedMs: number, serverNow: number): void {
+  state.seasonLate = { leftMs: lateLeft(state, serverNow) - Math.min(LATE_GAP_MS, Math.max(0, playedMs)), at: serverNow };
+}
+
 /** Why a segment cannot be replayed on this revision at all, or null. */
 export function segmentBlocker(seg: RankedSegment, revision: number, lastAt: number, serverNow: number): string | null {
   const shape = segmentShapeBlocker(seg);
@@ -370,8 +398,11 @@ export function segmentBlocker(seg: RankedSegment, revision: number, lastAt: num
  * With a `budgetMs`, a segment too heavy for one request stops part of the way (`stoppedAt`): the server
  * stores that and the page sends the same segment again. Four minutes of a strong cultivator's play was
  * past the CPU limit by itself, so it could never be taken (2026-12-15).
+ *
+ * `serverNow` is when it arrived: actions older than `LATE_AFTER_MS` by then are taken only as far as the
+ * allowance goes (`lateLeft`). Left out, as when the page replays its own, nothing is late.
  */
-export function replaySegment(revisionJson: string, lastAt: number, seg: RankedSegment, budgetMs = Infinity, elapsed: () => number = () => performance.now(), seed?: number): SegmentResult {
+export function replaySegment(revisionJson: string, lastAt: number, seg: RankedSegment, budgetMs = Infinity, elapsed: () => number = () => performance.now(), seed?: number, serverNow?: number): SegmentResult {
   const started = elapsed();
   let now = lastAt;
   let doneTo = lastAt;
@@ -384,13 +415,20 @@ export function replaySegment(revisionJson: string, lastAt: number, seg: RankedS
       if (refused.length < REFUSED_MAX) refused.push({ index, why });
     };
     let stopped = false;
+    let takenTo = lastAt;
     for (const [index, cmd] of seg.commands.entries()) {
-      now = stepTo(game, now, cmd.at, spent);
-      if (spent(now)) {
-        stopped = true;
-        break;
+      const isLate = serverNow !== undefined && serverNow - cmd.at > LATE_AFTER_MS;
+      // Before the time is stepped to it: what is not taken leaves a time away, not hours of being there.
+      if (isLate && !(lateLeft(game.state, serverNow) > 0)) {
+        refuse(index, LATE_PLAY);
+        continue;
       }
-      doneTo = cmd.at;
+      now = stepTo(game, now, cmd.at, spent);
+      stopped = spent(now);
+      // Only what was played of it: stopped part of the way, the rest is counted when it comes again.
+      if (isLate) spendLate(game.state, now - takenTo, serverNow);
+      if (stopped) break;
+      doneTo = takenTo = cmd.at;
       const why = commandBlocker(cmd);
       if (why) {
         refuse(index, why);

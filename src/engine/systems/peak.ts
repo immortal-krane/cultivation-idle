@@ -1,5 +1,6 @@
 import { MONSTERS } from '../../data/combat';
 import { ITEMS } from '../../data/items';
+import { SEASON_HAND } from '../../data/rankedStart';
 import { REALMS, stageRequirement } from '../../data/realms';
 import { SECLUSION_REALM_REQ } from '../../data/seclusion';
 import { SKILL_ACTIONS } from '../../data/skills';
@@ -292,7 +293,8 @@ export function sceneScore(state: GameState): number {
 export function playScene(g: GameContext, hits: number): boolean {
   const s = g.state;
   if (sceneBlocker(s)) return false;
-  const n = Math.max(0, Math.min(SCENE_BEATS, Math.round(hits)));
+  // In a season every hand is a good one, whatever the page says of it (data/rankedStart.ts).
+  const n = Math.max(0, Math.min(SCENE_BEATS, Math.round(s.legacy.seasonal ? SCENE_BEATS * SEASON_HAND : hits)));
   const theme = sceneTheme(s.player.realm + 1);
   s.player.scene = { realm: s.player.realm + 1, score: n / SCENE_BEATS };
   g.log(`${theme.title}: ${n} of ${SCENE_BEATS} in time. ${n / SCENE_BEATS >= SCENE_CLEAN ? theme.clean : theme.rough}`, n / SCENE_BEATS >= SCENE_CLEAN ? 'success' : 'info');

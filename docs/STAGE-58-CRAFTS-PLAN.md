@@ -1,5 +1,7 @@
 # Stage 58: Crafts that connect (plan)
 
+**Status, checked 2026-12-22:** built and live. The text below is the plan as it was written.
+
 Written 2026-11-30 from the fifteen items on the roadmap page's stage 58. Our own names, words and
 numbers. The aim: the professions feed each other, and there is more to do at the station for a
 player who wants it, while idle crafting stays exactly as good as it is today. Nothing here is ever

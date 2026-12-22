@@ -261,7 +261,7 @@ function Refinery() {
                 <GameIcon src={guArt(def.id)} fallback={def.icon} size={22} /> {def.name}
               </strong>
               <span className="muted text-sm">
-                Rank {def.rank} · weight {def.rank}
+                Rank {def.rank} · takes {def.rank} of the aperture
               </span>
             </div>
             <span className="muted text-sm">{def.description}</span>

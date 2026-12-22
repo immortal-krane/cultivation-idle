@@ -427,8 +427,8 @@ function CurrentMeal() {
         <span className="text-sm muted">No meal's blessing holds on you now.</span>
       )}
       <span className="faint text-xs">
-        One meal at a time, food or tea alike. Ordering the same again starts its time afresh; anything else takes its place, and what is left of
-        the old one is lost.
+        One meal at a time, food or tea alike. Ordering the same again refreshes its time; anything else replaces it, and the time left is
+        lost.
       </span>
     </div>
   );
@@ -459,8 +459,7 @@ export function RestaurantVenue({ town }: { town: SettlementDef }) {
       <PurseBar>
       <span className="faint text-xs">{menu.length} dishes · served at the table, not wrapped to take away</span>
       <div className="muted text-sm detail-2">
-        The kitchen in {town.name} charges a great deal more than the ingredients are worth, because you are buying the
-        part you did not have to do. Cooking it yourself is always cheaper, and always slower.
+        The kitchen in {town.name} charges far more than the ingredients are worth. Cooking the dish yourself is cheaper, but slower.
       </div>
       <CurrentMeal />
       {(() => {
@@ -525,10 +524,9 @@ export function TeahouseVenue() {
   return (
     <div className="col stack-3">
       <PurseBar>
-      <span className="faint text-xs">Tea helps cultivation, and takes the same slot as a meal</span>
+      <span className="faint text-xs">Tea helps cultivation</span>
       <div className="muted text-sm detail-2">
-        A pot stays with you for as long as it lasts. You have either a meal or a tea at a time, so choose what the next
-        hour is for.
+        A pot stays with you until it runs out, so choose for what you will do next.
       </div>
       <CurrentMeal />
       {/* Rumours over the cups (roadmap stage 57, systems/wilds.ts). */}

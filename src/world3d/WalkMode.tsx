@@ -76,13 +76,15 @@ import { WalkScene } from './WalkScene';
 import { Walker } from './walker';
 import { bearingWords, placeCaches, type CacheSpot, type GatherSpot, type SecretSpot, type Waystone } from './wilds';
 import { CacheScene } from './CacheScene';
-import { GlintScene, HiddenPlaceCard, HiddenPlacesScene, MeetingSheet, WandererScene } from './WildsFinds';
+import { MeetingSheet } from '../ui/MeetingSheet';
+import { GlintScene, HiddenPlaceCard, HiddenPlacesScene, WandererScene } from './WildsFinds';
 import { hiddenLayout } from './site';
 import { glintToday, glintWaiting, hiddenPlaceShown, wandererToday, wandererWaiting } from '../engine/systems/roads';
 import { isDug } from '../engine/systems/caches';
 import { NoWebgl, WebglGuard } from './WebglGuard';
 import { useFingers } from './pointer';
 import { canvasDpr, type SmoothMemory } from './smooth';
+import { boltWords, SEASON_BOLT_NOTE } from '../ui/seasonHand';
 import './walk.css';
 
 /**
@@ -415,7 +417,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
     if (!r) return;
     const b = r.bolt;
     const extras = [b.inArray ? ' Your array takes some of it.' : '', b.talisman ? ' A warding talisman burns away.' : ''].join('');
-    const hit = graze ? `Out from under it: a graze, −${fmtBar(b.damage)}.` : `A direct hit, −${fmtBar(b.damage)}.`;
+    const hit = boltWords(graze, game.state.legacy.seasonal, fmtBar(b.damage));
     setStormNote(
       b.companion
         ? `${partnerDef(game.state)?.name ?? 'Your companion'} throws themself in front of the bolt and takes it.`
@@ -1295,7 +1297,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       <strong>
         ⚡ The Tribulation of {REALMS[storm.target].name} · bolt {Math.min(storm.bolt + 1, stormTotal)} of {stormTotal}
       </strong>
-      <span role="status">{stormNote ?? 'Each bolt marks the ground first. Get out from under the mark before it strikes.'}</span>
+      <span role="status">{stormNote ?? (s.legacy.seasonal ? SEASON_BOLT_NOTE : 'Each bolt marks the ground first. Get out from under the mark before it strikes.')}</span>
       {(canPlant || storm.array || toRaise > 0 || storm.raised !== null) && (
         <div className="row wrap" style={{ justifyContent: 'center' }}>
           {canPlant && (

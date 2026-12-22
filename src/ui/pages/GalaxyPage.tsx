@@ -281,7 +281,7 @@ function RegionCard({ region, lit, onWorld }: { region: string; lit: Uint8Array;
           </div>
         </>
       )}
-      {great.length === 0 && <span className="muted text-sm">No great Dao stands here: only small ones, and what lies past them.</span>}
+      {great.length === 0 && <span className="muted text-sm">No great Dao stands here, only small ones.</span>}
     </div>
   );
 }

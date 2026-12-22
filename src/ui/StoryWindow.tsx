@@ -226,7 +226,7 @@ export function StoryScene({
               </div>
             )}
             {fight && <StoryFightShow fight={fight} onDone={() => setFight(null)} />}
-            {!fight && atPlay && <StoryPlayPanel play={play} onFight={(stance) => setFight(onFight!(stance))} onCraft={(score) => onCraft!(score)} />}
+            {!fight && atPlay && <StoryPlayPanel play={play} onFight={(stance) => setFight(onFight!(stance))} onCraft={(score) => onCraft!(score)} seasonal={state.legacy.seasonal} />}
             {!fight && asking && (
               <div
                 className="story-answers"

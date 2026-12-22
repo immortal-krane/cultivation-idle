@@ -698,7 +698,7 @@ function MethodsPanel() {
       </h2>
       <div className="faint text-sm detail-2">
         Known to anyone whose spirit root holds the element. Thunder, Ice and Wind are also open through Metal, Water and Wood, at{' '}
-        {Math.round(VARIANT_VIA_BASE * 100)}% of their strength. About half what the innate body of the same element gives.
+        {Math.round(VARIANT_VIA_BASE * 100)}% of their strength. Each gives about half what the innate body of its element does.
       </div>
       {ELEMENT_PHYSIQUES.map((def) => (
         <MethodCard key={def.id} def={def} />
@@ -923,8 +923,8 @@ function BodyMethodPanel() {
           {def && <span className="muted text-sm">{def.line}</span>}
           {def?.own && (
             <span className="faint text-xs">
-              {PATHS[def.own.path].name}&rsquo;s own method, {def.own.style}. On its own path it gives all of itself; on another, {PATH_METHOD_OFF_PATH * 100}%, cost
-              and all.
+              {PATHS[def.own.path].name}&rsquo;s own method, {def.own.style}. On its own path it works in full; on any other, its bonuses and its cost are
+              both {PATH_METHOD_OFF_PATH * 100}%.
             </span>
           )}
           <ModifierList modifiers={bodyMethodModifiers(s)} />
@@ -987,7 +987,7 @@ function BeyondGradeSix({ id }: { id: string }) {
     <div className="card col stack-1" style={{ background: 'var(--bg-2)' }}>
       <strong className="text-sm">Specialise it{b.spec ? `: ${b.spec.steps} of ${SPEC_MAX}` : ''}</strong>
       <span className="faint text-xs">
-        Deepen one of its bonuses, a body you keep for its cultivation speed say: each step adds {Math.round(SPEC_STEP * 100)}% of that bonus at full
+        Deepen one of its bonuses, such as cultivation speed: each step adds {Math.round(SPEC_STEP * 100)}% of that bonus at full
         strength. One bonus per body. A failed step spends its materials and nothing else.
       </span>
       {keys.map((k) => {

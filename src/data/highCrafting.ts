@@ -131,7 +131,7 @@ function weaponsFor(tier: HighTier): ItemDef[] {
     category: 'weapon' as const,
     icon: w.icon,
     sellPrice: worthOf(tier.realm),
-    description: `${realmTitle(tier.realm)} work. It answers to qi the way mortal steel answers to a hand.`,
+    description: `Made for ${realmTitle(tier.realm)}. It answers to qi the way mortal steel answers to a hand.`,
     equip: {
       slot: 'weapon' as const,
       weaponType: w.type,
@@ -180,7 +180,7 @@ function charmFor(tier: HighTier): ItemDef {
     category: 'treasure',
     icon: '🪬',
     sellPrice: worthOf(tier.realm),
-    description: 'It does nothing to your arms and a great deal to your progress.',
+    description: 'Worn for the climb: faster cultivation, clearer insight, better luck and a steadier stand under tribulation.',
     equip: {
       slot: 'treasure',
       realmReq: tier.realm,
@@ -206,7 +206,7 @@ function pillFor(tier: HighTier): ItemDef {
     category: 'pill',
     icon: '🌟',
     sellPrice: Math.round(worthOf(tier.realm) / 4),
-    description: 'Refined for a body that heaven has already looked at once. Swallowed at the attempt, not before.',
+    description: 'Refined for a body that heaven has already looked at once. Taken at a breakthrough, it raises your chance.',
     // A FRACTION added to the breakthrough roll, not a percentage: the existing pills sit between
     // 0.08 and 0.3, and these have to live in the same arithmetic or a single pill makes every
     // remaining breakthrough a formality. No heal and no buff, so it stays a breakthrough pill —
@@ -242,7 +242,7 @@ function lateConsumablesFor(tier: HighTier): ItemDef[] {
       category: 'pill',
       icon: '💊',
       sellPrice: Math.round(worth / 8),
-      description: `Closes the wounds of ${realmTitle(tier.realm)}. (Restores about ${Math.round(LATE_HEAL_SHARE * 100)}% of that realm's vitality.)`,
+      description: `Closes wounds at the realm of ${realmTitle(tier.realm)}. (Restores about ${Math.round(LATE_HEAL_SHARE * 100)}% of that realm’s vitality.)`,
       pill: { toxicity: 8, heal: round3(hp * LATE_HEAL_SHARE) },
     },
     {
@@ -251,7 +251,7 @@ function lateConsumablesFor(tier: HighTier): ItemDef[] {
       category: 'pill',
       icon: '🌀',
       sellPrice: Math.round(worth / 6),
-      description: 'Qi of the realm it was brewed in, held in one pill. (+60% cultivation and +20% insight for 60 min)',
+      description: 'Qi of the realm it was brewed in, held in one pill. (+60% cultivation and +20% insight for 60 min. Every realm\'s Qi-Gathering Pill gives the same, one at a time.)',
       pill: { toxicity: 25, buff: { id: 'lateGathering', name: `${tier.epithet} Qi-Gathering`, modifiers: [{ key: 'cultivationPct', value: 60 }, { key: 'insightPct', value: 20 }], durationSec: 3600 } },
     },
     {

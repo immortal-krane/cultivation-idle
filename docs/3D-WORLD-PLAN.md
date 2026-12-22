@@ -1,5 +1,7 @@
 # The 3D world: a real cultivation world to walk (plan, 2026-11-19)
 
+**Status, checked 2026-12-22:** built for the website as the sixteen mortal lands. The Upper Lands and the World Below moved to the Steam game in Unity ([STEAM-UNITY-PLAN.md](STEAM-UNITY-PLAN.md)). The text below is the plan as it was written.
+
 Not built. On the roadmap as stage 51, Next (owner, 2026-11-20), before the votes (stage 48). It comes from a long
 conversation the owner had with another assistant about the walk mode. Every claim that conversation
 made about the code was checked against the repo on 2026-11-19; where it was wrong, this says so.

@@ -18,6 +18,8 @@ import { REALMS } from '../data/realms';
 import { HEAVENLY_COLLECTION } from '../data/treasures';
 import { repairCarry } from './systems/carryRecords';
 import { createInitialState, newBodyRoad, newClan, newSoulState, SAVE_VERSION, type GameState, type PastLife } from './state';
+import { PERK_BY_ID, perkCost } from '../data/legacy';
+import { SEASON_CLOSED_PERKS } from '../data/rankedStart';
 import { RANKED_BY_ID } from '../data/physiqueRanks';
 import { BLOODLINE_REALM, BODY_STAGES, BODY_TOP, PURITY_GAIN, PURITY_MAX } from '../data/bodyRoad';
 import { ETERNAL_RANK, GATHERING_MANUAL, SOUL_STAGES } from '../data/soul';
@@ -94,6 +96,22 @@ const migrations: Record<number, Migration> = {
     if (Array.isArray(disciples)) {
       for (const d of disciples as { progress?: number; taughtCount?: number; given?: number }[]) {
         d.given ??= 6 * Math.min(d.taughtCount ?? 0, Math.round((d.progress ?? 0) / 0.18));
+      }
+    }
+    return raw;
+  },
+  // 169 -> 170: how much late play a season still takes (`seasonLate`; missing is the whole allowance), and
+  // when a season's techniques cast by hand are ready again (`handArtAt`; missing is all of them, now).
+  // Also optional: a treasure told to keep its rank (`hold`) and the one tempered daily (`treasures.daily`),
+  // and the Blood Pearls a Demonic cultivator carries (`player.bloodPearls`, `player.bloodSet`).
+  // And the imprints a season cultivator spent on the four perks that do nothing in a season come back.
+  169: (raw) => {
+    const legacy = raw.legacy;
+    if (legacy?.seasonal && legacy.perks) {
+      for (const id of SEASON_CLOSED_PERKS) {
+        const held = Math.min(PERK_BY_ID[id].maxRank, Math.max(0, Math.floor(Number(legacy.perks[id]) || 0)));
+        for (let r = 0; r < held; r++) legacy.imprints = (legacy.imprints ?? 0) + perkCost(PERK_BY_ID[id], r);
+        delete legacy.perks[id];
       }
     }
     return raw;

@@ -44,6 +44,8 @@ import { BEAST_SPECIES } from '../../data/beasts';
 import { MONSTERS, PATHS, REGIONS, TECHNIQUE_LIST, TECHNIQUES } from '../../data/combat';
 import { realmStageName } from '../../data/realms';
 import { CATEGORY_NAMES } from '../recipeFind';
+import { EffectPicker } from '../EffectPicker';
+import { itemEffects } from '../itemEffects';
 import { CODEX_ITEMS, codexCompletion, itemSources, itemUses, knownTechniques } from '../../engine/systems/codex';
 import { SourceLines, UseLines } from '../ItemConnections';
 import { CodexTabRule } from '../SetRule'; // the Foundations audit, 8 Dec 2026
@@ -271,6 +273,7 @@ function Unknown({ hint }: { hint?: string }) {
 export const CODEX_PAGE = 60;
 
 let lastQuery = '';
+let lastEffect = '';
 let lastBeastQuery = '';
 let lastArtQuery = '';
 /** The groups you opened, by name, for as long as the game is open. */
@@ -280,7 +283,13 @@ function ItemsTab() {
   const game = useGame();
   const s = game.state;
   const [query, setQueryState] = useState(lastQuery);
+  const [effect, setEffectState] = useState(lastEffect);
   const [shown, setShown] = useState(CODEX_PAGE);
+  const setEffect = (v: string) => {
+    lastEffect = v;
+    setEffectState(v);
+    setShown(CODEX_PAGE);
+  };
   const setQuery = (v: string) => {
     lastQuery = v;
     setQueryState(v);
@@ -294,31 +303,36 @@ function ItemsTab() {
     const [kind, id] = key.split(':');
     if (kind !== 'item' || !s.codex.items[id]) return;
     setQuery('');
+    setEffect('');
     setFocus(id);
   });
   // A search looks through what you have recorded, by name: an unknown item has no name to find.
   const q = query.trim().toLowerCase();
-  const matches = q ? CODEX_ITEMS.filter((i) => s.codex.items[i.id] && i.name.toLowerCase().includes(q)) : [];
+  const recorded = CODEX_ITEMS.filter((i) => s.codex.items[i.id]);
+  const matches = q || effect ? recorded.filter((i) => i.name.toLowerCase().includes(q) && (!effect || itemEffects(i.id).includes(effect))) : [];
   return (
     <>
-      <label className="row stack-1 text-sm mb-3">
-        Search
-        <input
-          type="search"
-          placeholder="Find something you have recorded…"
-          aria-label="Search the codex's items"
-          // Wide enough for its own hint: at the browser's width for a search box (157px) the hint
-          // ended "Find something you ha…" (a review, 2026-11-29).
-          style={{ flex: '1 1 16rem', maxWidth: '22rem', minWidth: 0 }}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-      </label>
-      {q ? (
+      <div className="ring-tools mb-3">
+        <label className="row stack-1 text-sm">
+          Search
+          <input
+            type="search"
+            placeholder="Find something you have recorded…"
+            aria-label="Search the codex's items"
+            // Wide enough for its own hint: at the browser's width for a search box (157px) the hint
+            // ended "Find something you ha…" (a review, 2026-11-29).
+            style={{ flex: '1 1 16rem', maxWidth: '22rem', minWidth: 0 }}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
+        <EffectPicker className="ring-sort" ids={recorded.map((i) => i.id)} value={effect} onChange={setEffect} />
+      </div>
+      {q || effect ? (
         <section className="panel col">
           <span className="faint text-xs">
             {matches.length === 0
-              ? 'Nothing you have recorded goes by that name.'
+              ? effect ? 'Nothing you have recorded matches.' : 'Nothing you have recorded goes by that name.'
               : matches.length > shown
                 ? `${matches.length} found · showing ${shown}`
                 : `${matches.length} found`}

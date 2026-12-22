@@ -971,17 +971,17 @@ export const BLOODLINE_BY_ID: Record<string, BloodlineDef> = Object.fromEntries(
 // ── Items: the baths and the rare materials ─────────────────────────────────────────────────────
 
 export const BODY_ROAD_ITEMS: ItemDef[] = [
-  { id: 'flesh_tempering_bath', name: 'Flesh-Tempering Bath', category: 'material', icon: '🛁', sellPrice: 120, description: 'A medicinal bath for a stage of Flesh Tempering. It soaks in for the whole stage: through rests, pauses and failed trials, until the stage is done.' },
-  { id: 'sinew_stretching_bath', name: 'Sinew-Stretching Bath', category: 'material', icon: '🛁', sellPrice: 900, description: 'A medicinal bath for a stage of Sinew Tempering. It soaks in for the whole stage.' },
-  { id: 'bone_forging_bath', name: 'Bone-Forging Bath', category: 'material', icon: '🛁', sellPrice: 5000, description: 'A medicinal bath for a stage of Bone Forging. It soaks in for the whole stage.' },
-  { id: 'blood_refining_bath', name: 'Blood-Refining Bath', category: 'material', icon: '🛁', sellPrice: 16_000, description: 'A medicinal bath for a stage of Blood Refining. It soaks in for the whole stage.' },
-  { id: 'organ_cleansing_bath', name: 'Organ-Cleansing Bath', category: 'material', icon: '🛁', sellPrice: 40_000, description: 'A medicinal bath for a stage of Organ Tempering. It soaks in for the whole stage.' },
-  { id: 'marrow_washing_bath', name: 'Marrow-Washing Bath', category: 'material', icon: '🛁', sellPrice: 90_000, description: 'A medicinal bath for a stage of Marrow Washing. It soaks in for the whole stage.' },
-  { id: 'golden_body_bath', name: 'Golden Body Bath', category: 'material', icon: '🛁', sellPrice: 200_000, description: 'A medicinal bath for a stage of Golden Body. It soaks in for the whole stage.' },
-  { id: 'indestructible_bath', name: 'Indestructible Bath', category: 'material', icon: '🛁', sellPrice: 450_000, description: 'A medicinal bath for a stage of the Indestructible Body. It soaks in for the whole stage.' },
-  { id: 'immortal_body_bath', name: 'Immortal Body Bath', category: 'material', icon: '🛁', sellPrice: 1_000_000, description: 'A medicinal bath for a stage of the Immortal Body. It soaks in for the whole stage.' },
-  { id: 'saint_body_bath', name: 'Saint Body Bath', category: 'material', icon: '🛁', sellPrice: 2_200_000, description: 'A medicinal bath for a stage of the Saint Body. It soaks in for the whole stage.' },
-  { id: 'dao_body_bath', name: 'Dao Body Bath', category: 'material', icon: '🛁', sellPrice: 5_000_000, description: 'A medicinal bath for a stage of the Dao Body. It soaks in for the whole stage.' },
+  { id: 'flesh_tempering_bath', name: 'Flesh-Tempering Bath', category: 'material', icon: '🛁', sellPrice: 120, description: 'The medicinal bath every stage of Flesh Tempering needs. It soaks in for the whole stage: through rests, pauses and failed trials, until the stage is done.' },
+  { id: 'sinew_stretching_bath', name: 'Sinew-Stretching Bath', category: 'material', icon: '🛁', sellPrice: 900, description: 'The medicinal bath every stage of Sinew Tempering needs. It soaks in for the whole stage.' },
+  { id: 'bone_forging_bath', name: 'Bone-Forging Bath', category: 'material', icon: '🛁', sellPrice: 5000, description: 'The medicinal bath every stage of Bone Forging needs. It soaks in for the whole stage.' },
+  { id: 'blood_refining_bath', name: 'Blood-Refining Bath', category: 'material', icon: '🛁', sellPrice: 16_000, description: 'The medicinal bath every stage of Blood Refining needs. It soaks in for the whole stage.' },
+  { id: 'organ_cleansing_bath', name: 'Organ-Cleansing Bath', category: 'material', icon: '🛁', sellPrice: 40_000, description: 'The medicinal bath every stage of Organ Tempering needs. It soaks in for the whole stage.' },
+  { id: 'marrow_washing_bath', name: 'Marrow-Washing Bath', category: 'material', icon: '🛁', sellPrice: 90_000, description: 'The medicinal bath every stage of Marrow Washing needs. It soaks in for the whole stage.' },
+  { id: 'golden_body_bath', name: 'Golden Body Bath', category: 'material', icon: '🛁', sellPrice: 200_000, description: 'The medicinal bath every stage of Golden Body needs. It soaks in for the whole stage.' },
+  { id: 'indestructible_bath', name: 'Indestructible Bath', category: 'material', icon: '🛁', sellPrice: 450_000, description: 'The medicinal bath every stage of the Indestructible Body needs. It soaks in for the whole stage.' },
+  { id: 'immortal_body_bath', name: 'Immortal Body Bath', category: 'material', icon: '🛁', sellPrice: 1_000_000, description: 'The medicinal bath every stage of the Immortal Body needs. It soaks in for the whole stage.' },
+  { id: 'saint_body_bath', name: 'Saint Body Bath', category: 'material', icon: '🛁', sellPrice: 2_200_000, description: 'The medicinal bath every stage of the Saint Body needs. It soaks in for the whole stage.' },
+  { id: 'dao_body_bath', name: 'Dao Body Bath', category: 'material', icon: '🛁', sellPrice: 5_000_000, description: 'The medicinal bath every stage of the Dao Body needs. It soaks in for the whole stage.' },
   // Won, never bought: no market or treasury carries them, and they sell for nothing.
   { id: 'moon_wolf_hide', name: 'Moon Wolf King’s Hide', category: 'material', icon: '🐺', sellPrice: 0, description: 'The hide of the Moonshadow Wolf King, still cold with moonlight. Absorbed at the trial into Skin Tempering.' },
   { id: 'croc_king_heart', name: 'Crocodile King’s Heart', category: 'material', icon: '🫀', sellPrice: 0, description: 'The heart of the Blackwater Crocodile King. It beats once a minute, slowly, for days. Absorbed at the trial into Flesh Tempering.' },
@@ -994,7 +994,7 @@ export const BODY_ROAD_ITEMS: ItemDef[] = [
   { id: 'unbroken_plate', name: 'The Marshal’s Unbroken Plate', category: 'material', icon: '🛡️', sellPrice: 0, description: 'A plate of the Jade Court Marshal’s armour that nothing has ever dented. Absorbed at the trial into the Indestructible Body.' },
   { id: 'undefeated_blood', name: 'Blood of the Undefeated', category: 'material', icon: '🩸', sellPrice: 0, description: 'The first blood the Undefeated ever lost. Absorbed at the trial into the Immortal Body.' },
   { id: 'kings_relic', name: 'An Immortal King’s Relic', category: 'material', icon: '👑', sellPrice: 0, description: 'What an Immortal King left of himself. Absorbed at the trial into the Saint Body.' },
-  { id: 'ancestor_heart', name: 'A Dao Ancestor’s Heart', category: 'material', icon: '☯️', sellPrice: 0, description: 'Not a heart as a body has one. Absorbed at the trial into the Dao Body.' },
+  { id: 'ancestor_heart', name: 'A Dao Ancestor’s Heart', category: 'material', icon: '☯️', sellPrice: 0, description: 'What beats in a Dao Ancestor where a body keeps its heart. Absorbed at the trial into the Dao Body.' },
 ];
 
 export const RARE_ITEM_IDS = new Set(BODY_REALMS.flatMap((r) => (r.rare ? [r.rare.itemId] : [])));

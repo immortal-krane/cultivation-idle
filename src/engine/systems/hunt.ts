@@ -217,6 +217,28 @@ export function artCooldown(state: GameState, t: TechniqueDef): number {
   return t.cooldownSec * masteryCooldownMult(masteryTier(state, t.id));
 }
 
+/** How far a page's clock and the server's may differ, in ms: a cast this early is taken, and its wait runs on from when it was due. */
+const ART_SLACK_MS = 2_000;
+
+/**
+ * Seconds a technique still waits, in a season. The walk keeps its own time (world3d/hunting.ts) and the
+ * server cannot see it, so a page could cast the same one a thousand times in a breath (2026-12-22).
+ * Outside a season nobody is racing you, and nothing asks.
+ */
+function seasonArtWait(state: GameState, t: TechniqueDef): number {
+  if (!state.legacy.seasonal) return 0;
+  const left = (state.handArtAt?.[t.id] ?? 0) - wallClock();
+  return left > ART_SLACK_MS ? left / 1000 : 0;
+}
+
+/** A technique cast in a season: it waits from now, or from when it was due if it came a moment early. */
+function startArtWait(state: GameState, t: TechniqueDef): void {
+  if (!state.legacy.seasonal) return;
+  const now = wallClock();
+  const waiting = Object.entries(state.handArtAt ?? {}).filter(([, at]) => at > now);
+  state.handArtAt = { ...Object.fromEntries(waiting), [t.id]: Math.max(now, state.handArtAt?.[t.id] ?? 0) + artCooldown(state, t) * 1000 };
+}
+
 /**
  * Why the art at this slot cannot be cast now, or null when it can. What the idle fight asks of an
  * art, as far as a fight by hand has it: qi, vitality and formation flags. The path's own resource
@@ -227,6 +249,8 @@ export function artBlocker(g: GameContext, slot: number, target: MonsterDef | nu
   const s = g.state;
   const t = beltArt(s, slot);
   if (!t) return 'Nothing on your belt there.';
+  const wait = seasonArtWait(s, t);
+  if (wait > 0) return `${t.name} is ready again in ${Math.ceil(wait)}s.`;
   const costMult = masteryCostMult(masteryTier(s, t.id));
   // Yang's discount counts as in the idle fight. The free fifth cast is the fight's own counter, so a hand cast never uses it.
   const qiCost = techniqueQiCost(s, t);
@@ -268,6 +292,7 @@ export function castByHand(g: GameContext, slot: number, target: MonsterDef | nu
   if (t.flagCost) payCost(s, t.flagCost.itemId, t.flagCost.qty);
   const arrowMult = t.ammo ? spendAmmo(s, t.path, t.ammo) : 1;
   s.techniqueMastery[baseArtId(t.id)] = masteryUses(s, t.id) + masteryStep(s, t.id);
+  startArtWait(s, t);
   const newTier = masteryTier(s, t.id);
   if (newTier > tier) g.log(`${t.name} reaches ${MASTERY_TIERS[newTier].name}!`, 'success');
   let healed = 0;

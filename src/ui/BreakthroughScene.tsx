@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { REALMS } from '../data/realms';
 import { SCENE_BEATS, sceneTheme } from '../data/breakthroughScenes';
+import { SEASON_HAND } from '../data/rankedStart';
+import { SEASON_HAND_NOTE } from './seasonHand';
 import { plainGraded, SCENE_CHANCE, SCENE_CLEAN, sceneBlocker, sceneScore } from '../engine/systems/peak';
 import { useSettings } from '../platform/settings';
 import { Modal } from './components';
@@ -49,7 +51,7 @@ export function SceneChoice() {
         <>
           <button onClick={() => setOpen(true)}>Play the breakthrough: {theme.title.toLowerCase()}</button>
           <div className="faint text-xs">
-            Five beats, each met by a press in time. Up to {Math.round(SCENE_CHANCE * 100)}% more chance and a finer result. Optional: Attempt without it is the usual try.
+            Five beats, each met by a press in time. {s.legacy.seasonal ? SEASON_HAND_NOTE : `Up to ${Math.round(SCENE_CHANCE * 100)}% more chance and a finer result.`} Optional: Attempt without it is the usual try.
           </div>
         </>
       )}
@@ -72,6 +74,9 @@ function SceneModal({ target, onClose }: { target: number; onClose: () => void }
   const beat = Math.min(results.length, SCENE_BEATS - 1);
   const mid = spanAt(target, beat);
   const hits = results.filter(Boolean).length;
+  // What the engine keeps of it (systems/peak.ts, playScene).
+  const seasonal = game.state.legacy.seasonal;
+  const counted = seasonal ? Math.round(SCENE_BEATS * SEASON_HAND) : hits;
 
   useEffect(() => {
     if (done || pause) return;
@@ -157,9 +162,10 @@ function SceneModal({ target, onClose }: { target: number; onClose: () => void }
           </>
         ) : (
           <div className="text-sm">
-            {hits} of {SCENE_BEATS} in time. {hits / SCENE_BEATS >= SCENE_CLEAN ? theme.clean : theme.rough}
+            {hits} of {SCENE_BEATS} in time. {counted / SCENE_BEATS >= SCENE_CLEAN ? theme.clean : theme.rough}
+            {seasonal && <div className="faint text-xs">{SEASON_HAND_NOTE}</div>}
             <div className="faint text-xs">
-              +{Math.round((hits / SCENE_BEATS) * SCENE_CHANCE * 100)}% chance for this try into {REALMS[target].name}, and a finer result.
+              +{Math.round((counted / SCENE_BEATS) * SCENE_CHANCE * 100)}% chance for this try into {REALMS[target].name}, and a finer result.
             </div>
           </div>
         )}

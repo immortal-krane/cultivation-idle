@@ -43,7 +43,7 @@ export function ImprintPanel({ className = '' }: { className?: string }) {
   return (
     <section className={`panel col ${className}`} aria-label="Your imprints at work">
       <h2>Your imprints at work</h2>
-      <span className="muted text-sm">What the nodes you engraved ask of you in this life. Each choice is yours to make, and to leave.</span>
+      <span className="muted text-sm">Engraved nodes that need a choice from you in this life.</span>
       {rows.map(({ id, perk, Body }) => (
         <div key={id} className="card col stack-1">
           <strong>
@@ -130,7 +130,7 @@ const ROWS: Row[] = [
             label="First hour away"
             value={way}
             options={[
-              { id: 'progress', text: 'Progress, as ever' },
+              { id: 'progress', text: 'Progress, as usual' },
               { id: 'stability', text: 'Stability: half its Qi for +5% on the next breakthrough' },
             ]}
             onPick={(v) => game.setDawn(v as 'progress' | 'stability')}
@@ -180,7 +180,7 @@ const ROWS: Row[] = [
       const held = enlightenedDao(s);
       return (
         <>
-          <Line>{held ? `${DAO_ABILITY_BY_DAO[held]?.name ?? DAOS[held].name} works from birth, outside your slots.` : 'Choose an ability a life before earned: it works from birth, outside your slots.'}</Line>
+          <Line>{held ? `${DAO_ABILITY_BY_DAO[held]?.name ?? DAOS[held].name} works from birth, outside your slots.` : 'Choose an ability you earned in an earlier life: it works from birth, outside your slots.'}</Line>
           <Pick label="Ability" value={held ?? ''} options={enlightenedOptions(s).map((id) => ({ id, text: `${DAO_ABILITY_BY_DAO[id]?.name ?? DAOS[id].name} (${DAOS[id].name})` }))} onPick={(id) => game.chooseEnlightened(id as DaoId)} />
         </>
       );

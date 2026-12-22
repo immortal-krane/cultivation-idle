@@ -1,5 +1,7 @@
 # Legacy rework: passive Imprint perks
 
+**Status, checked 2026-12-22:** built and live (2026-12-07). "No code is changed here" below was true only of the planning pass.
+
 A planning pass, read against revision 68fcc7c (`SAVE_VERSION` 164). No code is changed here. The goal
 the owner set: **buy a perk, feel it, and only open a menu again to change the build.** Rebirth
 should not open a checklist.

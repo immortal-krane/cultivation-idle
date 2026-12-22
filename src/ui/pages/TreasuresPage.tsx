@@ -40,6 +40,8 @@ import {
   burden,
   treasureDef,
   treasureModifiers,
+  dailyTemperBlocker,
+  temperingOver,
   temperBlocker,
   temperClimbs,
   temperCost,
@@ -53,6 +55,7 @@ import type { TreasureInstance } from '../../engine/state';
 import { PageGlyph } from '../art/Art';
 import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { useGame } from '../useGame';
+import { DraftNumber } from '../DraftNumber';
 import { describeModifier, fmt, modifierLabel, fmtInt } from '../format';
 import { REGIONS } from '../../data/combat';
 import { realmTitle } from '../../data/realms';
@@ -119,8 +122,8 @@ function AttunementSlots() {
       <section className="panel col">
         <h2 className="h3">Attunement</h2>
         <span className="muted">
-          A Foundation Establishment cultivator can hold one treasure. Below that, the qi of a treasure
-          would simply burn through you.
+          You can hold your first treasure at Foundation Establishment. Below that, its qi would burn
+          through you.
         </span>
       </section>
     );
@@ -231,8 +234,9 @@ function Vault({ onMessage }: { onMessage: (m: string | null) => void }) {
         <section className="panel col">
           <h2 className="h3">Nothing yet</h2>
           <p className="muted">
-            Treasures are not bought. They are stumbled into: a vent of earth fire, the heart of a frozen
+            Treasures are stumbled into: a vent of earth fire, the heart of a frozen
             lake, the floor of a secret realm nobody has reached. Explore, and one will find you.
+            No market sells them, though an auction house now and then does.
           </p>
           <p className="muted text-sm">
             If you would rather not wait on fortune, a Nascent Treasure can be refined by hand. It is
@@ -556,9 +560,11 @@ function TreasureCard({
                   Devour another treasure
                 </button>
                 <TemperButton inst={inst} onMessage={onMessage} />
+                <HoldRank inst={inst} />
               </div>
             )
           )}
+          {!choosingFood && !temperingOver(inst) && <DailyTemper inst={inst} />}
           {!choosingFood && <LockTreasure uid={inst.uid} />}
         </>
       ) : (
@@ -808,8 +814,8 @@ function Ranking() {
           <span className="muted text-sm">
             Hold each place at least once, in this life or any before it. Ranks 5 to 24 are found: in encounters on the road, by
             following a lead, at the auction house, or pushed up by your sect&rsquo;s spirit vein. Ranks 1 to 4 are only made, by
-            devouring: tempering takes a treasure no higher than rank 5. A place counts the moment the treasure is yours, wild or
-            subdued, or the moment one of yours climbs into it, and stays counted when it is eaten or left behind.
+            devouring: tempering takes a treasure no higher than rank 5. A place counts as soon as a treasure of yours
+            stands on it, wild or subdued, and stays counted when that treasure is eaten or left behind.
           </span>
         </div>
         <RankingTable list={RANKED_TREASURES} label="Heavenly Treasure Ranking" held={held} before={before} realm={s.player.realm} devourOnly={DEVOUR_ONLY_TOP.mortal} />
@@ -832,8 +838,8 @@ function Ranking() {
           <Bar kind="gold" value={immortalCount} max={IMMORTAL_COLLECTION.length} label={`${immortalCount} of ${IMMORTAL_COLLECTION.length} places held`} />
           <span className="muted text-sm">
             Hold each place at least once, in this life or any before it. Ranks 3 to {IMMORTAL_COLLECTION.length} are found, as the
-            first Ranking&rsquo;s are; ranks 1 and 2 are only made, by devouring. A place counts the moment the treasure is yours, wild
-            or subdued, or the moment one of yours climbs into it, and stays counted when it is eaten or left behind.
+            first Ranking&rsquo;s are; ranks 1 and 2 are only made, by devouring. A place counts as soon as a treasure of yours stands
+            on it, wild or subdued, and stays counted when that treasure is eaten or left behind.
           </span>
         </div>
         <RankingTable list={IMMORTAL_RANKED} label="Immortal Ranking" held={held} before={immortalBefore} realm={s.player.realm} devourOnly={DEVOUR_ONLY_TOP.immortal} />
@@ -946,10 +952,9 @@ function Refine({ onMessage }: { onMessage: (m: string | null) => void }) {
       <section className="panel col mb-4">
         <h2 className="h3">Refining a Nascent Treasure</h2>
         <p className="muted detail-2">
-          What the world makes over ten thousand years, you are attempting in a furnace. The result is real,
-          and it is weaker: roughly half the strength of a middling true treasure, and no place on the
-          Ranking at all. It will serve until fortune finds you, and afterwards it feeds a treasure low on the
-          Ranking well, and one near the top hardly at all.
+          What the world makes over ten thousand years, you are attempting in a furnace. The result has
+          roughly half the strength of a middling true treasure, and no place on the Ranking. Once you find
+          something better, it feeds a treasure low on the Ranking well, and one near the top hardly at all.
         </p>
       </section>
       <div className="grid">
@@ -1072,6 +1077,55 @@ function TemperButton({ inst, onMessage }: { inst: TreasureInstance; onMessage: 
     <button className="small" disabled={!!blocked} title={title} onClick={() => onMessage(game.temperTreasure(inst.uid)?.text ?? null)}>
       {label}
     </button>
+  );
+}
+
+/** Keep a treasure at its rank while it eats and grows (systems/treasures.ts, toggleTreasureHold). */
+function HoldRank({ inst }: { inst: TreasureInstance }) {
+  const game = useGame();
+  const held = !!inst.hold;
+  return (
+    <button
+      className="small ring-switch"
+      aria-pressed={held}
+      onClick={() => game.toggleTreasureHold(inst.uid)}
+      title="It still eats and grows in potency, but stays this treasure. Progress past a full bar is not kept."
+    >
+      {held ? `Held at rank ${treasureDef(inst).rank}` : 'Hold its rank'}
+    </button>
+  );
+}
+
+/** The day's tempering done for you, for one treasure, with cores always kept back (systems/treasures.ts, tickDailyTemper). */
+function DailyTemper({ inst }: { inst: TreasureInstance }) {
+  const game = useGame();
+  const s = game.state;
+  const daily = s.treasures.daily;
+  const on = daily?.uid === inst.uid;
+  const cost = temperCost(s, inst);
+  const core = ITEMS[cost.core].name;
+  const other = daily && !on ? s.treasures.owned.find((t) => t.uid === daily.uid) : undefined;
+  const why = on ? dailyTemperBlocker(s) : null;
+  return (
+    <div className="col" style={{ gap: 4 }}>
+      <label className="row text-sm" style={{ gap: 6 }}>
+        <input type="checkbox" checked={on} onChange={(e) => game.setDailyTemper(e.target.checked ? inst.uid : null, daily?.keep ?? 0)} />
+        <span>
+          Temper it every day ({cost.cores} {core}s and {fmt(cost.stones)} spirit stones)
+        </span>
+      </label>
+      {other && <span className="faint text-xs">Only one treasure at a time: this takes over from your {treasureDef(other).name}.</span>}
+      {on && (
+        <>
+          <span className="row wrap text-sm" style={{ gap: 6 }}>
+            <span className="muted">Always keep</span>
+            <DraftNumber value={daily.keep} min={0} onCommit={(n) => game.setDailyTemper(inst.uid, n)} aria-label={`${core}s to always keep`} style={{ width: '6rem' }} />
+            <span className="muted">{core}s</span>
+          </span>
+          {why && <span className="muted text-xs">Waiting: {why}</span>}
+        </>
+      )}
+    </div>
   );
 }
 

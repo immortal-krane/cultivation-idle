@@ -56,6 +56,7 @@ import { NoWebgl, WebglGuard } from './WebglGuard';
 import { windowView, type Weather, type WindowView } from './windowView';
 import { calendar } from '../engine/systems/time';
 import { CloseMark } from '../ui/CloseMark';
+import { SEASON_HAND_NOTE } from '../ui/seasonHand';
 
 /**
  * The cave abode, room by room (data/abodeRooms.ts): a room you have built, drawn in 3D and seen
@@ -489,7 +490,7 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
             setHandSaid(game.state.log.at(-1)?.text ?? null);
             setWorking(null);
           };
-          return <HandWork play={play} onDone={done} onCancel={() => setWorking(null)} />;
+          return <HandWork play={play} note={s.legacy.seasonal ? SEASON_HAND_NOTE : undefined} onDone={done} onCancel={() => setWorking(null)} />;
         })()
       )}
       {/* Put away while arranging, so a thumb placing a piece cannot walk you off as well (and the list has the bottom). */}
@@ -800,6 +801,7 @@ function StationCard({ name, skill, said, onTend, onStart, onClose }: { name: st
       </button>
       <span className="text-xs">
         +{PUSH_QUALITY} quality, and a {Math.round(PUSH_BURST * 100)}% chance the batch bursts. A burst loses this batch and nothing else.
+        {masterpieceNeeds(s, skill).length === 0 && ' If it holds, a masterpiece is more likely.'}
       </span>
     </>
   );

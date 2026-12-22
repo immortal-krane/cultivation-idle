@@ -82,8 +82,8 @@ function JoinView() {
         <>
           <h2 className="section-title">The sects of the Upper Lands</h2>
           <div className="muted text-sm mb-3 detail-2">
-            Above the long stair stand sects stronger in their specialty than the old six, their shelves stocked for the immortal realms. They take in
-            a cultivator who has come up as {SECT_RANKS[UPPER_ENTRANCE_RANK].name} at least.
+            Above the long stair stand sects stronger in their specialty than the old six, their shelves stocked for the immortal realms. They take
+            in anyone who has come up, as {SECT_RANKS[UPPER_ENTRANCE_RANK].name} or higher.
           </div>
           <SectCards sects={UPPER_SECTS} />
           <h2 className="section-title">The old sects</h2>
@@ -171,8 +171,8 @@ function RankTrial() {
   return (
     <div className="col stack-1" style={{ borderTop: '1px solid var(--border)', paddingTop: 8 }}>
       <span className="muted text-sm">
-        Or rise by strength: with {Math.round(RANK_TRIAL_SHARE * 100)}% of the contribution, best {title} in a duel before the hall. Once a day; losing
-        costs nothing but the day.
+        Or rise by strength: with {Math.round(RANK_TRIAL_SHARE * 100)}% of the contribution, best {title} in a duel before the hall. Once a day; a loss
+        costs nothing.
       </span>
       <ConfirmButton
         className="small"
@@ -368,8 +368,7 @@ function MemberView({ sect }: { sect: SectDef }) {
           <section className="panel col">
             <h2 className="h3">Fighting for the sect</h2>
             <div className="muted text-sm">
-              The tournaments and the war front are fought on the <strong>Martial Stage</strong>, alongside the ranking stele and
-              everyone cut into it.
+              The tournaments and the war front are fought on the <strong>Martial Stage</strong>.
             </div>
             <div className="faint text-xs">
               {boutsWaiting > 0 ? `${boutsWaiting} bout${boutsWaiting === 1 ? '' : 's'} waiting today.` : 'Nothing left to fight today.'}
@@ -574,7 +573,7 @@ function PavilionPanel({ entries }: { entries: ShopEntry[] }) {
             <summary className="muted">
               Floor {n}
               {n === floor && <span className="fold-here"> newest</span>}
-              <span className="faint text-xs"> · {here.length} scriptures{unread > 0 ? `, ${unread} unread` : ', all studied'}</span>
+              <span className="faint text-xs"> · {here.length} {here.length === 1 ? 'scripture' : 'scriptures'}{unread > 0 ? `, ${unread} unread` : ', all studied'}</span>
             </summary>
             {here.map((e) => {
               const known = knowsScripture(s, e);
@@ -749,7 +748,7 @@ function ClaimFinished() {
           Claim the {ready} finished missions
         </button>
       )}
-      {ready >= 2 && <span className="faint text-xs">Deliveries hand over items, so each stays yours to hand in.</span>}
+      {ready >= 2 && <span className="faint text-xs">Deliveries hand over items, so you hand those in one at a time.</span>}
       {said && (
         <span className="jade text-xs" role="status">
           {said}

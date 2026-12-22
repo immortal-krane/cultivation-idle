@@ -58,7 +58,7 @@ export function OpportunitiesPage() {
             </section>
           )}
           {inbox.length === 0 && (
-            <section className="panel muted">No opportunities await. Keep meditating, gathering and fighting, fortune finds those who keep moving.</section>
+            <section className="panel muted">No opportunities are waiting. You find them while you meditate, temper, gather or fight.</section>
           )}
 
           <div className="col stack-4">
@@ -128,7 +128,7 @@ function OpportunityCard({ inst }: { inst: OpportunityInstance }) {
         ))}
       </div>
       <div style={{ alignSelf: 'flex-end' }}>
-        <ConfirmButton className="small" question="Let this encounter pass? It may come your way again, or it may not." confirm="Let it pass" onConfirm={() => game.dismissOpportunity(inst.uid)}>
+        <ConfirmButton className="small" question="Let this encounter pass? You gain nothing from it, and it may not come again." confirm="Let it pass" onConfirm={() => game.dismissOpportunity(inst.uid)}>
           Let it pass
         </ConfirmButton>
       </div>

@@ -6,6 +6,7 @@ import { almanacFor } from '../data/time';
 import { dailyTaskTarget } from '../engine/systems/time';
 import { useSettings } from '../platform/settings';
 import { fmt } from './format';
+import { isTurnOf, noticesUp } from './noticeTurn';
 import { useGame } from './useGame';
 import { CarryTag } from './CarryTag';
 
@@ -64,7 +65,7 @@ export function DailyFortune({ inline = false }: { inline?: boolean }) {
   const s = game.state;
   const settings = useSettings();
   const [stage, setStage] = useState<'invite' | 'shaking' | 'read'>('invite');
-  if (s.daily.drawn || !s.tutorial.opened) return null;
+  if (s.daily.drawn || !s.tutorial.opened || !isTurnOf('fortune', noticesUp(game))) return null;
 
   const almanac = almanacFor(s.daily.fortune);
   const reward = dailyReward(s.player.realm);

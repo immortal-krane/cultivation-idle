@@ -1,5 +1,7 @@
 # Stage 67: fair starts and fair play
 
+**Status, checked 2026-12-22:** built and live.
+
 This stage covers the Phase 3 rolls, the connections proposals and verified rankings (roadmap version
 89). Planned and built on 2026-12-04 in the worktree suggestions-and-fixes-306646. Nothing is committed
 yet.

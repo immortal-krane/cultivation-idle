@@ -1,5 +1,7 @@
 # City expansion: town, city, kingdom, empire, world
 
+**Status, checked 2026-12-22:** built and live.
+
 Asked by Adorian (2026-12-03): "I like having a city, we need to expand this city! more levels! ... a
 city, a kingdom, an empire, a world!, with requirements of stage and daos." Owner chose it 2026-12-04.
 Built the same day (worktree suggestions-and-fixes-306646, uncommitted, save 158, no save change).

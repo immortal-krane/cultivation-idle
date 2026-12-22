@@ -1,5 +1,7 @@
 # Secret realm traps and violent weather
 
+**Status, checked 2026-12-22:** built and live.
+
 Asked by Adorian (2026-12-03): "Secret Realms: to make it more challenging, they need to have more traps
 that you can solve with your stats, like evasion, or sense, to be more fun!, like a proper dungeon!" and
 "Crazy Weather: some locations need more extreme weather, or random weather that gives you a debuff.

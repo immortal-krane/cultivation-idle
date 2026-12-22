@@ -4,6 +4,7 @@ import { currentRiddle, festivalNow, festivalRealmFor, riddlesToday, riteBlocker
 import { useSettings } from '../platform/settings';
 import { RealClock } from './components';
 import { describeModifier, fmtInt } from './format';
+import { SEASON_HAND_NOTE } from './seasonHand';
 import { ownKey } from './shortcuts';
 import { useGame } from './useGame';
 
@@ -280,6 +281,7 @@ function BoatRace() {
       <button onClick={() => finish(Math.floor(RACE_STROKES / 2))} title="Half the strokes in time, without the drum">
         Row steadily
       </button>
+      {game.state.legacy.seasonal && <span className="faint text-xs">{SEASON_HAND_NOTE}</span>}
     </div>
   );
 }

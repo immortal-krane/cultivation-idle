@@ -7,6 +7,7 @@ import { PATHS } from '../../data/combat';
 import {
   affinityStage,
   BOND_PERKS,
+  BREAKUP_DAO_HEART,
   OWN_GIFT_LEVEL,
   ownGift,
   COMPANION_BY_ID,
@@ -141,8 +142,7 @@ export function CompanionsPage() {
 
       <h2 className="section-title">Kindred Spirits</h2>
       <div className="muted text-sm mb-3">
-        Cultivators of the opposite sex to your own. A Dao vow is a lifelong pairing, and the game does not offer you
-        people it will not let you walk that road with.
+        Cultivators of the opposite sex to your own. Only they can swear a Dao vow with you, a lifelong pairing.
       </div>
       {known.length > 0 && (
         <section aria-label="Kindred spirits" className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))' }}>
@@ -162,7 +162,7 @@ export function CompanionsPage() {
             Friends <span className="faint text-sm">· {friends.filter((c) => friendTier(s, c.id) !== 'none').length} of {friends.length} close enough to trade</span>
           </summary>
           <div className="muted text-sm mb-3">
-            Everyone else you know. Gifts and time together work the same way, and a friend is worth having.
+            Everyone else you know. Gifts and time together work the same way, but friends swear no Dao vow.
           </div>
           <section aria-label="Friends" className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))' }}>
             {favouritesFirst(s, friends, (c) => `companion:${c.id}`).map((c) => (
@@ -198,7 +198,7 @@ function AskPanel() {
     <section className="panel col mb-4" aria-label={`${def.name} asks`}>
       <div className="spread wrap">
         <h2 className="h3">{def.name} asks</h2>
-        <span className="faint text-xs">{left > 0 ? `${left} ${left === 1 ? 'day' : 'days'} to answer` : 'Last day to answer'}</span>
+        <span className="faint text-xs">{left > 0 ? `${left} world ${left === 1 ? 'day' : 'days'} to answer` : 'Last world day to answer'}</span>
       </div>
       <span className="text-sm">{ask.text}</span>
       {blocked && <span className="muted text-sm">{blocked}</span>}
@@ -229,7 +229,7 @@ function Outing() {
       <div className="col stack-1">
         <strong className="text-sm">On the road</strong>
         <span className="muted text-sm">
-          In {regionName(out.regionId)} together, home in {left} {left === 1 ? 'day' : 'days'}. Dual cultivation waits until you are back.
+          In {regionName(out.regionId)} together, home in {left} world {left === 1 ? 'day' : 'days'}. Dual cultivation waits until you are back.
         </span>
       </div>
     );
@@ -240,7 +240,7 @@ function Outing() {
     <div className="col stack-1">
       <strong className="text-sm">An outing together</strong>
       <span className="faint text-xs detail-2">
-        {OUTING_DAYS} days in a region you know: you come home with its goods, a deeper bond, and sometimes a moment worth remembering. Dual cultivation waits while
+        {OUTING_DAYS} world days ({(OUTING_DAYS * DAY_REAL_SEC) / 60} minutes) in a region you know: you come home with its goods, a deeper bond, and sometimes a moment worth remembering. Dual cultivation waits while
         you are away.
       </span>
       <div className="row wrap">
@@ -270,8 +270,7 @@ function NotYetMet({ count, hints }: { count: number; hints: string[] }) {
         </span>
       </summary>
       <p className="muted text-sm">
-        Wandering cultivators are met by living the life that meets them: where you gather, what you fight, and which
-        Opportunities you take. You cannot seek them out directly.
+        Who you meet depends on where you gather, what you fight and which Opportunities you take. You cannot seek them out directly.
       </p>
       <ul className="meet-hints">
         {hints.map((hint, i) => (
@@ -368,7 +367,7 @@ function PartnerPanel({ partner }: { partner: CompanionDef }) {
           <Outing />
           <ConfirmButton
             className="small danger"
-            question={`Break your Dao vow with ${partner.name}? They will never accept another, and your Dao Heart will suffer.`}
+            question={`Break your Dao vow with ${partner.name}? They will never accept another, and you lose ${BREAKUP_DAO_HEART} Dao Heart.`}
             confirm="Break the vow"
             onConfirm={() => game.dissolveBond()}
           >
@@ -432,7 +431,7 @@ export function CandidateCard({ def, courtable = true }: { def: CompanionDef; co
         <span style={{ color: stage.color }}>{stage.name}</span>
         {/* A rival has a second measure, the rivalry, which the vow also asks for: named on the same
             line, so the two numbers are not read as one (a player at 97 affinity read 48 as a bug). */}
-        <span className="faint detail-2" title={def.kind === 'rival' ? `Affinity is how warm ${def.name} is to you. The rivalry is a second measure; the vow asks ${RIVAL_VOW_RELATION}.` : undefined}>
+        <span className="faint detail-2" title={def.kind === 'rival' ? `Affinity is how warm ${def.name} is to you. The Dao vow also needs your rivalry at ${RIVAL_VOW_RELATION}.` : undefined}>
           affinity {aff} / 100
           {def.kind === 'rival' && s.rivals[def.id] ? ` · rivalry ${s.rivals[def.id].relation} / ${RIVAL_VOW_RELATION}` : ''}
         </span>
@@ -661,7 +660,7 @@ function Friendship({ def }: { def: CompanionDef }) {
         <>
           <span>
             Will trade {offer.gives.qty > 1 ? `${offer.gives.qty}× ` : ''}
-            {ITEMS[offer.gives.itemId].icon} {ITEMS[offer.gives.itemId].name} for one {ITEMS[offer.wants].icon} {ITEMS[offer.wants].name}, once every {TRADE_EVERY_DAYS} days.
+            {ITEMS[offer.gives.itemId].icon} {ITEMS[offer.gives.itemId].name} for one {ITEMS[offer.wants].icon} {ITEMS[offer.wants].name}, once every {TRADE_EVERY_DAYS} world days.
           </span>
           <button className="small" disabled={!!blocked} onClick={() => game.tradeWithFriend(def.id)}>
             {blocked ? `🤝 ${blocked}` : `🤝 Trade with ${def.name}`}
@@ -758,8 +757,7 @@ function GiftAndTime({ def }: { def: CompanionDef }) {
       {open && <GiftChoices def={def} revealed={revealed} chosen={itemId} onChoose={choose} />}
       {itemId && (
         <span className="faint text-xs">
-          Up to {Math.max(1, giftableQty(s, itemId))} at once. Giving more counts for more, but
-          not in proportion: generosity is noticed, quantity is not.
+          Up to {Math.max(1, giftableQty(s, itemId))} at once. Each extra one adds less than the last.
         </span>
       )}
       <button className="small" disabled={!time.ok} title={time.reason} onClick={() => game.spendTimeWith(def.id)}>

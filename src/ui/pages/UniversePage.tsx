@@ -63,7 +63,7 @@ export function UniversePage() {
               You need {REMAKE_COST} {ITEMS.law_shard.name}s to remake an epoch.
             </span>
           ) : (
-            <span className="jade text-sm">Today&rsquo;s remake is still yours to use. You are asked before anything is spent.</span>
+            <span className="jade text-sm">You can remake one epoch today. You are asked before anything is spent.</span>
           )}
         </section>
       )}
@@ -221,7 +221,7 @@ function EpochWorks({ which }: { which: UniverseKey }) {
     <div className="col" style={{ gap: 6 }} role="group" aria-label="Works for this epoch">
       <h3 className="h4" style={{ margin: 0 }}>Works for the forming world</h3>
       <span className="muted text-sm">
-        It comes whole on its own, whatever you do. Three works can hurry it, each once an epoch and each shaping {PROJECT_WORK_PCT}% of it ({each}) at
+        It comes whole on its own. Three works can hurry it, each given once an epoch and each finishing {PROJECT_WORK_PCT}% of it ({each}) at
         once. {left === 0 ? 'All three are given.' : `${left} still to give.`}
       </span>
       <ul className="overview-list">

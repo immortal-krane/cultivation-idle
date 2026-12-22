@@ -1,4 +1,4 @@
-| 4 Small things | `starArray` | Formation sects, teleport arrays | Done || 4 Small things | `swordMonument` | Sword sects | Done || 4 Small things | `cauldron` | Pill sects | Done || 4 Small things | `boat` | Harbours | Done || 4 Small things | `chimney` | Forges in the wastes | Done || 4 Small things | `waystone` | Roads and unbuilt plots | Done || 4 Small things | `lantern` | Every street and sect path | Done |# Remaking the Meshy buildings in Blender
+# Remaking the Meshy buildings in Blender
 
 Asked for by the owner 2026-11-29: the 20 buildings made with Meshy are to be built in Blender the
 way the 16 newer ones were (`docs/NEW-BUILDINGS-PLACEMENT.md`), so a town is one style. The pilot

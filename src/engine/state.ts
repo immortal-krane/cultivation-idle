@@ -28,7 +28,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, CombatElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 169;
+export const SAVE_VERSION = 170;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus' | 'rod';
 
@@ -2159,6 +2159,9 @@ export interface PlayerState {
   bloodAt: number;
   /** Karma refining has cost and not yet written to the log (less than a whole point). */
   bloodOwed: number;
+  /** Blood Pearls carried, and the measures of blood set toward the next (systems/karmaRings.ts). */
+  bloodPearls?: number;
+  bloodSet?: number;
   /** Heaven Looks Away (a Secret of the Heavens, data/divination.ts): the next storm comes at its gentlest. */
   heavenAway: boolean;
   /** Qi gathered past a full peak toward its tenth level or Great Perfection (systems/peak.ts, release 3). */
@@ -2342,10 +2345,14 @@ export interface TreasureInstance {
   foundAt: number;
   /** The in-game day it was last tempered with materials (systems/treasures.ts, temperTreasure), or -1. */
   temperedDay: number;
+  /** Told to keep its place on the Ranking: it eats and grows, and does not climb. Missing is no. */
+  hold?: true;
 }
 
 export interface TreasureState {
   owned: TreasureInstance[];
+  /** The one treasure tempered for you each in-game day, and the cores never spent on it (systems/treasures.ts, tickDailyTemper). */
+  daily?: { uid: number; keep: number };
   nextUid: number;
   /** How many times the Hourglass of Borrowed Years has been turned this life, up to its top level (data/lifespan.ts). */
   hourglassLevel: number;
@@ -3403,6 +3410,13 @@ export interface GameState {
   clockDebtMs?: number;
   /** In a season: when the last foe felled by hand was paid for, in ms (systems/hunt.ts, handPace). */
   handPaidTo?: number;
+  /** In a season: when each technique cast by hand may be cast again, in ms (systems/hunt.ts). Only those still waiting. */
+  handArtAt?: Record<string, number>;
+  /**
+   * In a season: how much play may still arrive late, in ms, and when that was counted (server's clock).
+   * Missing is the whole allowance (rankedAscent.ts, LATE_PLAY_MS).
+   */
+  seasonLate?: { leftMs: number; at: number };
   /** The body method held (data/bodyMethods.ts), a learned body refinement art. */
   bodyMethod: string | null;
   /** The Body Road (data/bodyRoad.ts): body realms, Skin Tempering to Dao Body. */
