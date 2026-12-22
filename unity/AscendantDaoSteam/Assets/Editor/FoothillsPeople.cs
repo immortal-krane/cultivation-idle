@@ -337,6 +337,17 @@ namespace AscendantDao.EditorTools
             }
         }
 
+        /// <summary>
+        /// Somebody at goods stands at the pile's own height, on a shop's walk or level ground. Where the pile stands on the ground and that falls away in
+        /// front of it (a road's bank), they go to its other side, or down onto the ground when neither is level. Throws no dice.
+        /// </summary>
+        static void OffTheDrop(DressPick d, ref Vector2 n, ref Vector2 p, ref float floor)
+        {
+            var c = new Vector2(d.at.x, d.at.z); if (d.at.y - Hat(c.x, c.y) > 0.15f || Mathf.Abs(Hat(p.x, p.y) - d.at.y) <= 0.3f) return;
+            var q = c + c - p; if (!ByBuilding(q, 0.95f) && !ByPlant(q, 0.4f) && Mathf.Abs(Hat(q.x, q.y) - d.at.y) <= 0.3f) { p = q; n = -n; }
+            floor = Hat(p.x, p.y);
+        }
+
         static void Working(System.Random rnd)
         {
             foreach (var w in plants)
@@ -356,9 +367,10 @@ namespace AscendantDao.EditorTools
                 bool bed = d.v.name == "vegBed", goods = d.v.name.StartsWith("goods");
                 if (!bed && !goods || InCountry(c) && !InCity(c) || rnd.NextDouble() > (bed ? 0.45 : 0.14)) continue;
                 var n = FwdOf(d.yaw);
-                var p = c + n * (bed ? d.v.d * 0.5f + 0.35f : 0.95f);
+                var p = c + n * (bed ? d.v.d * 0.5f + 0.35f : d.v.name == "goodsBarrels" ? 1.04f : 0.95f); // the barrels reach 0.75 m out: any nearer and the lifter starts inside their room, and StepRound leaves them out of the way home
+                float floor = d.at.y; if (goods) OffTheDrop(d, ref n, ref p, ref floor);
                 if (bed && (ByBuilding(p, 0.35f) || ByPlant(p, 0.4f))) { p = c - n * (d.v.d * 0.5f + 0.35f); n = -n; if (ByBuilding(p, 0.35f) || ByPlant(p, 0.4f)) continue; }
-                AddPerson(bed ? Pick(rnd, "farmer", "oldWoman", "townswoman") : "porter", bed ? Crowd.Act.Crouch : Crowd.Act.Lift, rnd, YawOfDir(-n), Rand(rnd, 5.5f, 7.5f), Rand(rnd, 15f, 18f), false, new Vector3(p.x, bed ? Hat(p.x, p.y) : d.at.y, p.y));
+                AddPerson(bed ? Pick(rnd, "farmer", "oldWoman", "townswoman") : "porter", bed ? Crowd.Act.Crouch : Crowd.Act.Lift, rnd, YawOfDir(-n), Rand(rnd, 5.5f, 7.5f), Rand(rnd, 15f, 18f), false, new Vector3(p.x, bed ? Hat(p.x, p.y) : floor, p.y));
             }
         }
 

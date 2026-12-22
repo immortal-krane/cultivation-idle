@@ -281,6 +281,51 @@ namespace AscendantDao.Crossplay
             if (f != null && f.Kind == JsonKind.Array) foreach (var x in f.Items) if (x.AsString() != null) list.Add(x.AsString());
             return list;
         }
+
+        // ---- Steam's own from here: the website keeps the list as it stands and never reads a name in it.
+        /// <summary>The land whose places came first: their names stand in the save without it.</summary>
+        const string First = "azureFoothills";
+
+        /// <summary>What a place is called in the save: its land and its id, since two lands may use one id.</summary>
+        public static string Name(string land, string id)
+        {
+            return land == First || id.StartsWith(land + ":", StringComparison.Ordinal) ? id : land + ":" + id;
+        }
+
+        /// <summary>
+        /// The list with every place told by its land. A place found before lands were written down goes to the land that has
+        /// it; where several have, to each of them the save shows they have been in, or to all of them when it cannot tell.
+        /// Names this build does not know stay as they are. `places`: the land and the id of every place.
+        /// </summary>
+        public static List<string> Settle(IList<string> was, IEnumerable<KeyValuePair<string, string>> places, JsonValue save)
+        {
+            var names = new HashSet<string>(); var lands = new Dictionary<string, List<string>>();
+            foreach (var p in places)
+            {
+                names.Add(Name(p.Key, p.Value));
+                List<string> of; if (!lands.TryGetValue(p.Value, out of)) lands[p.Value] = of = new List<string>();
+                if (!of.Contains(p.Key)) of.Add(p.Key);
+            }
+            var been = new HashSet<string>(); Action<JsonValue> trod = x => { var id = x?.AsString(); if (id != null) been.Add(id); };
+            var map = save?["map"]; var place = save?["steam"]?["place"];
+            var visited = map?["visited"]; if (visited != null && visited.Kind == JsonKind.Array) foreach (var x in visited.Items) trod(x);
+            trod(map?["regionId"]); trod(place?["regionId"]); trod(place?["counts"]);
+            // They may have walked into a land without the journey: what only that land has says so.
+            foreach (var f in was)
+            {
+                List<string> of; if (lands.TryGetValue(f, out of) && of.Count == 1) been.Add(of[0]);
+                int colon = f.IndexOf(':'); if (colon > 0 && names.Contains(f)) been.Add(f.Substring(0, colon));
+            }
+            var list = new List<string>(); Action<string> keep = n => { if (!list.Contains(n)) list.Add(n); };
+            foreach (var f in was)
+            {
+                List<string> of;
+                if (names.Contains(f) || !lands.TryGetValue(f, out of)) { keep(f); continue; }
+                var those = of.FindAll(been.Contains); if (those.Count == 0) those = of;
+                foreach (var land in those) keep(Name(land, f));
+            }
+            return list;
+        }
     }
 
     /// <summary>syncRules.ts: which copy of a cultivator to open.</summary>

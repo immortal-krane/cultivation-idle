@@ -23,6 +23,10 @@ namespace AscendantDao.Game
         public enum Mode { Roam, Chase, Wind, Recover, Flee, Home, Dead }
         public string uid; public Breed breed; public Beast beast; public Mode mode; public float timer, part = 1f;
         public bool provoked; internal Vector3 goal, home; internal float room, yaw, until; internal bool feeds;
+        /// <summary>For how many seconds it has had no way to whoever it hunts, and whether it gave up on them and lets them be until it has one (Herd.NoWay).</summary>
+        public float Baffled { get { return lost; } }
+        public bool LetsBe { get { return wary; } }
+        internal float lost, since, nearest = float.MaxValue; internal List<Vector3> road; internal int along; internal float roadAt, stuck; internal int side; internal bool wary; internal Vector3 was, gaveAt;
         public Vector3 At { get { return beast.transform.position; } }
         public bool Alive { get { return beast != null && mode != Mode.Dead; } }
         public bool Fights { get { return Alive && (mode == Mode.Chase || mode == Mode.Wind || mode == Mode.Recover); } }
@@ -45,6 +49,8 @@ namespace AscendantDao.Game
         public Action<Quarry, bool> Blow;
         /// <summary>It has gone home and is whole again.</summary>
         public Action<Quarry> Healed;
+        /// <summary>It could not get to them: it has given up and gone home.</summary>
+        public Action<Quarry> GaveUp;
         static int next = 1;
         /// <summary>When the next comes in place of one that fell; the king's is the engine's to say.</summary>
         readonly List<float> due = new List<float>();
@@ -54,6 +60,10 @@ namespace AscendantDao.Game
         const float Alert = 0.8f, Roam = 1.4f, Chase = 3.9f, Flee = 4.6f, KingPace = 0.85f, LoseSight = 26f, GiveUp = 25f, Beyond = 18f;
         /// <summary>The website measures from middle to middle, between two bodies of about half a metre. Here it is from side to skin.</summary>
         public const float Bodies = 1f;
+        /// <summary>A little further than it begins a blow from: one hardly gets away from it by leaning back.</summary>
+        const float Slack = 0.4f;
+        /// <summary>How far from its side to the middle of whoever it strikes a blow lands: what the ring on the ground shows (BlowRings.cs).</summary>
+        public float Lands { get { return rules.foeReach + Slack - Bodies; } }
         /// <summary>Further off than this a beast is too small to be seen arriving; nearer than Close, it does not appear even behind their back.</summary>
         const float Notice = 140f, Close = 20f;
 
@@ -95,13 +105,16 @@ namespace AscendantDao.Game
         }
 
         static readonly float[] Round = { 0f, 35f, -35f, 70f, -70f };
+        /// <summary>Round a wall by one side only: turning to either, it would go back and forth before it for good.</summary>
+        static readonly float[] Right = { 0f, 35f, 70f, 105f }, Left = { 0f, -35f, -70f, -105f };
+        static float[] Turns(int side) { return side > 0 ? Right : side < 0 ? Left : Round; }
 
         /// <summary>A step towards a place, round what is in the way. How far is left, or 0 when there is no way on.</summary>
         float Step(Quarry q, Vector3 to, float speed, float dt)
         {
             var at = q.At; var d = to - at; d.y = 0f; float far = d.magnitude; if (far < 0.01f) return 0f;
             float step = Mathf.Min(far, speed * dt), facing = Yaw(d);
-            foreach (var turn in Round)
+            foreach (var turn in Turns(q.side))
             {
                 var way = Quaternion.Euler(0, facing + turn, 0) * Vector3.forward; var p = at + way * step; Vector3 up;
                 if (!Stand(q.beast, ref p, out up) || Wall(q.beast, at, way, step)) continue;
@@ -112,22 +125,91 @@ namespace AscendantDao.Game
         }
 
         /// <summary>Whether it could get from one place to within `within` of another on its own feet, by the steps it takes (Step), as the ground lies now.</summary>
-        static bool Way(Beast b, Vector3 from, Vector3 to, float within)
+        static bool Way(Beast b, Vector3 from, Vector3 to, float within, int side = 0, int steps = 200, List<Vector3> by = null)
         {
             var at = from;
-            for (int i = 0; i < 200; i++)
+            for (int i = 0; i < steps; i++)
             {
                 var d = to - at; d.y = 0f; if (d.magnitude < within) return true;
                 float facing = Yaw(d); bool went = false;
-                foreach (var turn in Round)
+                foreach (var turn in Turns(side))
                 {
                     var way = Quaternion.Euler(0, facing + turn, 0) * Vector3.forward; var p = at + way; Vector3 up;
                     if (!Stand(b, ref p, out up) || Wall(b, at, way, 1f)) continue;
-                    at = p; went = true; break;
+                    at = p; went = true; by?.Add(p); break;
                 }
                 if (!went) return false;
             }
             return false;
+        }
+
+        /// <summary>A road it could walk, metre by metre, straight on or keeping to one side of what is in the way; null when there is none.</summary>
+        static List<Vector3> Road(Beast b, Vector3 from, Vector3 to, float within)
+        {
+            foreach (var side in new[] { 0, 1, -1 }) { var by = new List<Vector3>(); if (Way(b, from, to, within, side, 200, by)) return by; }
+            return null;
+        }
+
+        /// <summary>
+        /// A step of its walk home, along a road that has been tried from end to end (Way). Finding its way step by step it stopped
+        /// among trees that road went round: a stride of a metre and one of a few centimetres do not turn at the same place.
+        /// Where it comes no further for a second it looks for a road again, from where it is and as the ground lies by then.
+        /// True when it moved.
+        /// </summary>
+        bool Homewards(Quarry q, float speed, float dt)
+        {
+            if ((q.road == null || q.stuck > 1f) && Time.time >= q.roadAt)
+            {
+                q.roadAt = Time.time + 1f; q.stuck = 0f; q.road = null; q.along = 0;
+                q.road = Road(q.beast, q.At, q.home, 2f + q.room * 0.4f);
+            }
+            var was = q.At;
+            while (q.road != null && q.along < q.road.Count && Flat(q.At, q.road[q.along]) < 0.05f) q.along++;
+            Step(q, q.road != null && q.along < q.road.Count ? q.road[q.along] : q.home, speed, dt);
+            bool moved = Flat(was, q.At) > 0.2f * speed * dt; q.stuck = moved ? 0f : q.stuck + dt; return moved;
+        }
+
+        // ------------------------------------------------------------ somebody it cannot get to
+
+        /// <summary>
+        /// How long it goes on without a way to them before it gives up, how often it looks for one, and how many metres of
+        /// a way it looks along. On a rock, a bridge or a roof one could cast at a beast for ever and never be struck.
+        /// </summary>
+        const float Patience = 3f, Look = 0.5f; const int Along = 60;
+
+        /// <summary>Whether it could walk to where its blow would reach them: straight, or round by one side, which it then keeps to.</summary>
+        bool CanReach(Quarry q, Vector3 you)
+        {
+            var b = q.beast; float within = rules.foeReach - 0.3f - Bodies + b.half + Mathf.Max(0f, b.deep * 0.5f - b.half); int first = q.side != 0 ? q.side : 1;
+            foreach (var side in new[] { 0, first, -first }) if (Way(b, q.At, you, within, side, Along)) { q.side = side; return true; }
+            return false;
+        }
+
+        /// <summary>It is at them, or has begun afresh: nothing is held against them.</summary>
+        static void Fresh(Quarry q) { q.lost = q.since = 0f; q.nearest = float.MaxValue; q.was = q.At; }
+
+        /// <summary>
+        /// Looked at while it runs at them, and at no other time (not while it strikes, is stunned, or a page is open). True
+        /// once for three seconds together it has had no way to them and come no nearer, or has a way and cannot move along
+        /// it. Whoever steps round it, circles it or stands where it can walk to starts the count again.
+        /// </summary>
+        bool NoWay(Quarry q, Vector3 you, float toYou, float dt)
+        {
+            if ((q.since += dt) < Look) return false;
+            bool moved = Flat(q.At, q.was) > 0.25f, nearer = toYou < q.nearest - 0.5f, way = CanReach(q, you); q.was = q.At;
+            if (way && moved || nearer) { q.lost = 0f; q.nearest = way ? float.MaxValue : toYou; } else q.lost += q.since;
+            q.since = 0f; return q.lost >= Patience;
+        }
+
+        /// <summary>Home, and whole, as when it is outrun; and it lets them be for as long as they stay where it cannot come.</summary>
+        void LetBe(Quarry q, Vector3 you) { q.wary = true; q.gaveAt = you; Homeward(q); GaveUp?.Invoke(q); }
+
+        /// <summary>One that gave up: whether they have moved to where it could get to them, or gone.</summary>
+        void Reconsider(Quarry q, Vector3 you, float toYou, float dt)
+        {
+            if ((q.since += dt) < Look) return; q.since = 0f;
+            if (toYou > LoseSight || Vector3.Distance(you, q.gaveAt) > 1.5f && CanReach(q, you)) q.wary = false;
+            q.side = 0; // that was only a look: it goes about its own ground as ever
         }
 
         static void Put(Quarry q, Vector3 p, float yaw, Vector3 up, float dt)
@@ -159,7 +241,8 @@ namespace AscendantDao.Game
         Quarry Come(Breed b, Vector3 middle, float room, Vector3? you)
         {
             var made = b.Made; if (made == null) return null; Vector3 at, up;
-            if (!Within(made, middle, b.king ? 3f : room * 0.8f, out at, out up)) return null;
+            if (room <= 0f) at = middle; // the spot itself, already tried
+            else if (!Within(made, middle, b.king ? 3f : room * 0.8f, out at, out up)) return null;
             // One that comes to fill a gap is never seen to appear.
             if (you.HasValue && Flat(at, you.Value) < 45f)
             {
@@ -204,9 +287,10 @@ namespace AscendantDao.Game
                 if (!Physics.Raycast(from + Vector3.up * 30f, Vector3.down, out hit, 70f, Solid, QueryTriggerInteraction.Ignore)) continue;
                 from.y = hit.point.y; if (Flat(from, you) < 30f || Seen(from, made.tall)) continue;
                 // Only from where it can walk the whole way: one set down behind a cliff stood there for good, 36 m short of its lair.
-                Vector3 foot = from, slope; if (!Stand(made, ref foot, out slope) || !Way(made, foot, lair.at, 2f + room * 0.4f)) continue;
-                var q = Come(k, foot, 0.5f, null); if (q == null) continue; q.room = room;
-                q.home = lair.at; q.mode = Quarry.Mode.Home; q.timer = 0f; kingTried = 0f;
+                // And from the very spot it is set down on: up to 3 m beside the one tried, it stood in a pocket behind its own cave.
+                Vector3 foot, slope; if (!Within(made, from, 3f, out foot, out slope)) continue; var road = Road(made, foot, lair.at, 2f + room * 0.4f); if (road == null) continue;
+                var q = Come(k, foot, 0f, null); if (q == null) continue; q.room = room;
+                q.home = lair.at; q.mode = Quarry.Mode.Home; q.timer = 0f; q.road = road; q.along = 0; kingTried = 0f;
                 Debug.Log("[Hunts] " + k.name + " comes home to its place from out of their sight, " + Flat(q.At, you).ToString("0") + " m from them"); return;
             }
             if (Time.time - kingTried > 20f && Time.time > kingSaid) { kingSaid = Time.time + 30f; Debug.Log("[Hunts] nowhere out of sight yet for " + k.name + " to come from: they are " + Flat(lair.at, you).ToString("0") + " m from its place"); }
@@ -230,7 +314,10 @@ namespace AscendantDao.Game
         /// <summary>Struck and still standing: it knows where you are now.</summary>
         public void Wounded(Quarry q, float stunned)
         {
-            q.provoked = true; q.beast.Flinch();
+            q.beast.Flinch();
+            // Struck at from where it still cannot come: no wound given from there lasts, or a perch would pay after all.
+            if (q.wary && last.HasValue && !CanReach(q, last.Value)) { LetBe(q, last.Value); return; }
+            q.wary = false; q.provoked = true; Fresh(q);
             if (stunned > 0f) { q.mode = Quarry.Mode.Recover; q.timer = stunned; q.beast.Still(); }
             else if (q.mode == Quarry.Mode.Roam || q.mode == Quarry.Mode.Flee || q.mode == Quarry.Mode.Home) { q.mode = Quarry.Mode.Chase; q.timer = 0f; }
             else if (q.mode == Quarry.Mode.Chase) q.timer = Mathf.Min(q.timer, 0f);
@@ -238,15 +325,17 @@ namespace AscendantDao.Game
 
         /// <summary>Everything goes home and heals: you were driven off, or left.</summary>
         public void Calm() { foreach (var q in all) if (q.Alive && (q.Fights || q.part < 1f)) Homeward(q); }
-        void Homeward(Quarry q) { q.mode = Quarry.Mode.Home; q.timer = 0f; q.provoked = false; q.part = 1f; q.beast.Still(); Healed?.Invoke(q); }
+        void Homeward(Quarry q) { q.mode = Quarry.Mode.Home; q.timer = 0f; q.provoked = false; q.part = 1f; q.side = 0; q.road = null; q.roadAt = q.stuck = 0f; Fresh(q); q.beast.Still(); Healed?.Invoke(q); }
 
         // ------------------------------------------------------------ a moment of it
 
         /// <param name="you">Where you stand, or null when you are not there to be hunted: in a menu, in the air, or not let hunt here.</param>
         /// <summary>A page is open over the fight: what fights stands and waits, neither struck wide nor gone home.</summary>
         public bool held;
+        Vector3? last; // where they last stood to be hunted
         public void Tick(float dt, Vector3? you, Vector3 eye)
         {
+            if (you.HasValue) last = you;
             if (Time.time >= look)
             {
                 look = Time.time + 0.2f; // one at a time, so a whole ground never wakes in one frame
@@ -275,10 +364,11 @@ namespace AscendantDao.Game
             float pace = q.breed.king ? KingPace : 1f, toYou = you.HasValue ? q.Edge(you.Value) + Bodies : 9999f; var yours = you ?? Vector3.zero;
             if (you.HasValue && Mathf.Abs(yours.y - q.At.y) > 6f + q.beast.tall) toYou = 9999f;
             bool hunts = !q.breed.shy || q.provoked; float leash = rules.radius + Beyond; q.timer -= dt;
+            if (q.wary && you.HasValue) Reconsider(q, yours, toYou, dt);
             switch (q.mode)
             {
                 case Quarry.Mode.Roam:
-                    if (hunts && toYou < rules.aggro && Flat(yours, q.home) < rules.radius + 12f) { q.mode = Quarry.Mode.Chase; q.timer = Alert; q.beast.Alert(); break; }
+                    if (hunts && !q.wary && toYou < rules.aggro && Flat(yours, q.home) < rules.radius + 12f) { q.mode = Quarry.Mode.Chase; Fresh(q); q.timer = Alert; q.beast.Alert(); break; }
                     if (!hunts && toYou < 7f) { q.mode = Quarry.Mode.Flee; break; }
                     if (q.timer > 0f) { q.beast.Travel(0f, q.feeds); break; }
                     // There, or no way there, or long enough about it.
@@ -298,23 +388,26 @@ namespace AscendantDao.Game
                     if (q.timer > 0f) { Face(q, yours, dt); break; }
                     if (toYou <= rules.foeReach - 0.3f)
                     {
+                        Fresh(q);
                         if (Mathf.Abs(Mathf.DeltaAngle(q.yaw, Yaw(yours - q.At))) > 50f) { Face(q, yours, dt); break; } // it turns to you first
                         q.mode = Quarry.Mode.Wind; q.timer = rules.windup; q.beast.Wind(rules.windup, q.breed.king); break;
                     }
                     if (Step(q, yours, Chase * pace, dt) <= 0f) Face(q, yours, dt);
+                    if (NoWay(q, yours, toYou, dt)) LetBe(q, yours);
                     break;
                 case Quarry.Mode.Wind:
                     q.beast.Travel(0f, false);
                     if (q.timer > 0f) break;
                     q.beast.Strike(); q.mode = Quarry.Mode.Recover; q.timer = Mathf.Max(0.3f, q.breed.every - rules.windup);
-                    Blow?.Invoke(q, toYou <= rules.foeReach + 0.4f);
+                    Blow?.Invoke(q, toYou <= rules.foeReach + Slack);
                     break;
                 case Quarry.Mode.Recover:
                     q.beast.Travel(0f, false); if (you.HasValue && q.timer < 0.6f) Face(q, yours, dt);
                     if (q.timer <= 0f) q.mode = Quarry.Mode.Chase;
                     break;
                 case Quarry.Mode.Home:
-                    float left = Step(q, q.home, Chase * pace, dt), there = 3f + q.room * 0.4f;
+                    bool on = Homewards(q, Chase * pace, dt); float left = on ? Flat(q.At, q.home) : 0f, there = 3f + q.room * 0.4f;
+                    if (on && q.road != null) q.timer = Mathf.Max(q.timer, -1f); // on a road that leads there: however long, it is not lost
                     if (left <= 0f && Flat(q.At, q.home) > there && q.timer >= -GiveUp)
                     {
                         // No way on from here. It waits; and once neither it nor its place can be seen, it is at its place.

@@ -461,7 +461,7 @@ namespace AscendantDao.EditorTools
                     if (sc < best) { best = sc; at = p; far = d; high = h; }
                 }
             int n = stages.Count;
-            if (best == float.MaxValue || !Jetty(at, -across) || stages.Count == n) { report.Add("  the landing by the east gate: no bank for it within 170 m of the bridge (of the places tried: " + no[0] + " in water, " + no[1] + " in a yard, " + no[2] + " by a bridge, " + no[3] + " on a road, " + no[4] + " by a building, " + no[5] + " with no water to be found, " + no[6] + " with too little water or a bridge over it; the bridge's far end " + (-outer.x).ToString("0") + " E, " + (-outer.y).ToString("0") + " N)"); return; }
+            if (best == float.MaxValue || !Jetty(at, -across, 11f, true) || stages.Count == n) { report.Add("  the landing by the east gate: no bank for it within 170 m of the bridge (of the places tried: " + no[0] + " in water, " + no[1] + " in a yard, " + no[2] + " by a bridge, " + no[3] + " on a road, " + no[4] + " by a building, " + no[5] + " with no water to be found, " + no[6] + " with too little water or a bridge over it; the bridge's far end " + (-outer.x).ToString("0") + " E, " + (-outer.y).ToString("0") + " N)"); return; }
             var st = stages[n]; var q0 = new GateQuay { into = -across, shore = new Vector2(st.x, st.z) + across * 5.5f, y = st.y }; quays.Add(q0);
             bool boat = false;
             foreach (int s in new[] { 1, -1 })

@@ -172,6 +172,16 @@ namespace AscendantDao.Game
             return true;
         }
 
+        /// <summary>
+        /// Too low over water to come down any further. Not where something dry lies right under them: a pier's planks or a
+        /// low bank stand little more than a metre out of the water, and could never be landed on. Never over molten rock.
+        /// </summary>
+        static bool NoFooting(Vector3 p, float to)
+        {
+            float water = Waters.Over(p, out bool hot); if (to >= water + 1.4f) return false;
+            return hot || !Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out var under, 3f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || under.point.y < water + 0.1f;
+        }
+
         void Fly(Vector2 input, bool fast, float rise)
         {
             float yaw = cam != null ? cam.eulerAngles.y : 0, most = fast ? flyFast : flySpeed;
@@ -190,7 +200,7 @@ namespace AscendantDao.Game
             var step = flight * Time.deltaTime;
             // The world ends where its tiles do; and where a tile is still on its way there is nothing to land on.
             if (!world.Has(p + new Vector3(step.x, 0, step.z) * 8f)) step.x = step.z = 0;
-            if (step.y < 0 && p.y + step.y < Waters.Over(p, out _) + 1.4f) { step.y = 0; Landing = false; } // nobody comes down on water
+            if (step.y < 0 && NoFooting(p, p.y + step.y)) { step.y = 0; Landing = false; } // nobody comes down on water
             if (over > flyCeiling && step.y > 0 || !world.Ready && over < 30f && step.y < 0) step.y = 0;
             if (input.sqrMagnitude > 0.01f)
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, Mathf.Atan2(want.x, want.z) * Mathf.Rad2Deg, 0), 1 - Mathf.Exp(-6 * Time.deltaTime));

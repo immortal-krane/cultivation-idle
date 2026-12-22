@@ -111,6 +111,20 @@ namespace AscendantDao.Game
                 Say(f.Near_ == "cast|huaLian" && !f.Line.Contains("Hua"), "a stranger first: " + f.Line); yield return Tap(Key.E, 1.5f); yield return Shot("meet"); yield return Press("introduce"); yield return Shot("met"); Say(f.PageOpen && Find("introduce") == null, "introduced, and they have something to say"); k.Hud.CloseAll(); yield return new WaitForSeconds(1.2f); Say(f.Line.Contains("Hua Lian"), "and a name after that: " + f.Line);
             }
 
+            // Over the border on foot: a landmark there is found too, where their realm lets them go, and the land the save counts them in stays as it was.
+            {
+                string counts = k.Engine.View["map"]["here"].AsString(); double realm = k.Session.Data["player"]["realm"].Number; int tried = 0;
+                foreach (var l in Folk.Lands.Where(l => l != counts && k.Spot(l, SaveKeeper.Arrival) != null).OrderBy(l => k.Shared.RealmReq[l]).Take(2).ToArray())
+                {
+                    var come = k.Spot(l, SaveKeeper.Arrival); yield return Put(come.at, come.facing); yield return Until(() => Land.Of(l) != null && Land.Of(l).sites != null, 60f);
+                    var sites = Land.Of(l) != null ? Land.Of(l).sites : null; var there = sites != null ? sites.sites.FirstOrDefault(s => s.kind == "landmark") : null; if (there == null) { said.Add("LOOK no landmark to walk to in " + l); continue; }
+                    bool open = realm >= k.Shared.RealmReq[l]; yield return Put(there.stand, there.yaw); yield return Until(() => f.Found == there.id, 15f); tried++;
+                    Say(f.Found == there.id == open, "over the border, " + there.name + " in " + l + (f.Found == there.id ? " is found" : " is not found") + (open ? "" : " (their realm does not open that land)"));
+                    yield return new WaitForSeconds(0.6f); Say(k.Engine.View["map"]["here"].AsString() == counts, "and the save still counts them in " + counts);
+                }
+                if (tried == 0) said.Add("LOOK no other land in this build has a landmark to walk to"); yield return Shot("over-the-border");
+            }
+
             // Everybody, in every land: there, on the ground, with room round them and facing whoever comes.
             foreach (var l in Folk.Lands.Where(l => k.Spot(l, SaveKeeper.Arrival) != null)) // the lands in this build
                 foreach (var p in Folk.Places(l).ToArray())

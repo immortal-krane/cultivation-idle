@@ -59,7 +59,7 @@ namespace AscendantDao.Game
 
         void Update()
         {
-            if (rig == null) { rig = keeper.rig; walker = rig.walker; ran = walker.runSpeed; hud = gameObject.AddComponent<HuntHud>(); hud.Build(rig.controls); hud.head = keeper.Hud; }
+            if (rig == null) { rig = keeper.rig; walker = rig.walker; ran = walker.runSpeed; hud = gameObject.AddComponent<HuntHud>(); gameObject.AddComponent<BlowRings>(); hud.Build(rig.controls); hud.head = keeper.Hud; }
             if (!keeper.Living || !Engine.Hunts) { waking = null; Sleep(); Hush(); return; } // an answer asked of an engine that has gone never comes
             Engine.Answer();
             var you = walker.transform.position;
@@ -129,7 +129,7 @@ namespace AscendantDao.Game
                 var rules = new Rules { strike = F(v, "strike"), burst = F(v, "burst"), reach = F(v, "reach"), foeReach = F(v, "foeReach"), windup = F(v, "windup"), aggro = F(v, "aggro"), radius = F(v, "radius"), herdBack = F(v, "herdBack"), kingBack = F(v, "kingBack"), herd = (int)F(v, "herd") };
                 var breeds = new List<Breed>(); foreach (var a in v["animals"].Items) breeds.Add(Read(a, new Breed()));
                 var at = s.kind == "lair" ? Den(s) : s;
-                herd = new Herd(at, s.kind == "lair" ? at : lair, rules, breeds, F(v, "kingIn")) { Blow = Blow, Healed = q => Engine.Calm(q.uid) };
+                herd = new Herd(at, s.kind == "lair" ? at : lair, rules, breeds, F(v, "kingIn")) { Blow = Blow, Healed = q => Engine.Calm(q.uid), GaveUp = q => hud.Word(q.breed.name + " cannot get to you, and goes home whole") };
                 Debug.Log("[Hunts] " + s.id + " wakes, " + Flat(s.at, walker.transform.position).ToString("0") + " m off: " + breeds.Count + " kinds" + (breeds.Exists(b => b.king) ? ", its lord in " + F(v, "kingIn").ToString("0") + " s" : ", no lord") + (Refused.Length > 0 ? ", refused: " + Refused : ""));
             });
         }
@@ -187,12 +187,21 @@ namespace AscendantDao.Game
             if (swing != null && swing.spent && Time.time >= nextCut) swing = null; // the rest of a blow may run into the next
             if (swing == null && walker.Drawn && world)
             {
-                if (c.Burst.WasPressedThisFrame() && Time.time >= nextBurst && !fig.Busy) Begin(Reach(you, 3.5f), true, -1);
+                if (c.Burst.WasPressedThisFrame() && Time.time >= nextBurst && !fig.Busy) { if (!Spent()) Begin(Reach(you, 3.5f), true, -1); }
                 else if (buffered > Time.time && Time.time >= nextCut && (!fig.Busy || IsCut(fig.TargetClip) || fig.TargetClip == "Heavy")) { buffered = -1f; Begin(Reach(you, 3.5f), false, -1); }
                 else if (!fig.Busy) for (int i = 0; i < c.Arts.Length; i++) if (c.Arts[i].WasPressedThisFrame()) { Begin(Reach(you, 5f), false, i); break; }
             }
             if (swing != null && swing.steps && !swing.spent) Near_(you);
         }
+
+        /// <summary>Too little qi for a burst, by the engine's own word: said at once, instead of a great swing that comes to nothing. The engine still judges every burst that is thrown.</summary>
+        bool Spent()
+        {
+            var can = Engine.View?["hunt"]?["burst"]?["can"]; if (can == null || can.Kind != JsonKind.Bool || can.Bool) return false;
+            if (Time.unscaledTime >= spentSaid) { spentSaid = Time.unscaledTime + 1.5f; hud.Word("Not enough qi for a burst"); }
+            return true;
+        }
+        float spentSaid;
 
         static bool IsCut(string clip) { return Array.IndexOf(Cuts, clip) >= 0; }
 

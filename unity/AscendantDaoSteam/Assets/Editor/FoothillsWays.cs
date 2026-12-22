@@ -605,7 +605,9 @@ namespace AscendantDao.EditorTools
                         float off = 0.7f + 0.75f * (m % 2); var back = dir * (m / 2) * 1.3f;
                         path[i] = OnRoadOrBridge(mine[i] + left * off - back); path[mine.Count * 2 - 1 - i] = OnRoadOrBridge(mine[i] - left * off + back);
                     }
-                    AddPerson(bands[g][m], Crowd.Act.Walk, rnd, 0, from, until, false, path);
+                    // Round whatever stands at the road's edge (a lantern by the sect's gate stood in five disciples' way). Throws no dice.
+                    var round = new List<Vector3>(path); StepRound(round, round.Count);
+                    AddPerson(bands[g][m], Crowd.Act.Walk, rnd, 0, from, until, false, round.ToArray());
                 }
             }
             report.Add("  the road to the sect: " + len.ToString("0") + " m each way" + (gap > 12f ? " (a gap of " + gap.ToString("0") + " m where it leaves the Frostpeak road)" : ""));

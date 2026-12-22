@@ -21,6 +21,7 @@
       {"at": [200, -2900], "half": [420, 900], "grass": "8d8a4a", "earth": "93603f", "rock": "82604a", "blades": 0.5, "thin": 0.04, "mix": [{"kind": "greenPineTall", "share": 2, "height": [9, 13]}, {"kind": "roundLeaf", "share": 3, "height": [6, 10]}, {"kind": "willow", "share": 1.5, "height": [7, 10]}, {"kind": "twisted", "share": 0.8, "height": [5, 7]}], "why": "the first red earth"},
       {"at": [-900, -2480], "half": [900, 240], "grass": "7f9a4a", "earth": "7a684a", "rock": "6f736a", "blades": 0.8, "thin": -0.02, "mix": [{"kind": "greenPineTall", "share": 2, "height": [9, 13]}, {"kind": "roundLeaf", "share": 3, "height": [6, 10]}, {"kind": "willow", "share": 1.5, "height": [7, 10]}, {"kind": "twisted", "share": 0.8, "height": [5, 7]}], "why": "the plains' last dry fields"},
       {"at": [-1010, -2740], "half": [145, 140], "grass": "66683a", "earth": "4a4031", "blades": 0.55, "reeds": 0.8, "mix": [{"kind": "willow", "share": 5, "height": [6, 10]}, {"kind": "twisted", "share": 2, "height": [5, 8]}, {"kind": "deadTree", "share": 0.5, "height": [4, 7]}], "why": "Rushlight's rush beds: mud and reed, not lawn (the owner, 2026-12-21)"},
+      {"at": [-1436, -3392], "half": [150, 140], "grass": "66683a", "earth": "4a4031", "blades": 0.55, "why": "Reedmoor's own mud and rush"},
       {"at": [-190, -2935], "half": [140, 135], "grass": "6c673a", "earth": "4d3f30", "blades": 0.55, "reeds": 0.8, "mix": [{"kind": "willow", "share": 5, "height": [6, 10]}, {"kind": "twisted", "share": 2, "height": [5, 8]}, {"kind": "deadTree", "share": 0.5, "height": [4, 7]}], "why": "Cinnabar Ford's trodden mud and reed (the owner, 2026-12-21)"},
       {"at": [-430, -3417], "half": [52, 48], "reeds": 0.7, "why": "reeds on the mud round the lamp-lighters' rest"}
     ]
@@ -79,7 +80,7 @@
     "lookout": 0.2,
     "kitDistrict": {"from": [-1520, -3475], "to": [-1350, -3310], "buildings": "everywhere", "why": "the landing"},
     "towns": [
-      {"site": "reedmoor", "count": 34, "streets": 3, "form": "bank", "style": "marshVillage", "keep": "market"},
+      {"site": "reedmoor", "count": 34, "streets": 3, "form": "bank", "style": "marshVillage", "keep": "market", "mud": 0.5},
       {"site": "wickhamlet", "count": 16, "streets": 2, "form": "cluster", "style": "marshVillage", "mud": 0.62},
       {"site": "cinnabarFord", "count": 15, "streets": 2, "form": "line", "style": "marshVillage", "mud": 0.62},
       {"site": "eelmarket", "count": 12, "streets": 2, "form": "line", "style": "marshVillage"}
@@ -94,6 +95,12 @@
     {"road": "battlefield", "at": [-300, -3439], "model": "reedGate"},
     {"road": "fens", "at": [-1940, -4250], "model": "reedGate"}
   ],
+  "border": {"thick": 1.1, "reach": 150, "fade": 100, "trees": 0.4, "stones": 0.2, "boulder": "mossyBoulder", "floor": ["reedClump", "bushWild", "fern", "plant"],
+    "with": {
+      "redDust": {"stones": 0.4, "boulder": "rock3", "floor": ["bushWild", "rock1", "rock2"]},
+      "fallenBattlefield": {"stones": 0.35, "boulder": "rock3", "floor": ["bushWild", "rock1", "rock2"]}
+    }
+  },
   "woods": {
     "thin": 0.05,
     "blossom": 0,

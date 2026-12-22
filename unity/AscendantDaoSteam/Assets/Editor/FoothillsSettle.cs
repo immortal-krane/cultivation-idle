@@ -378,16 +378,16 @@ namespace AscendantDao.EditorTools
         static bool Standing(float x, float z) { float w = waterAt[Cell(x, z)]; return !float.IsNaN(w) && w > Hat(x, z) + 0.3f; }
 
         /// <summary>The bank graded up (or down) to a landing's first plank, so that you walk onto it rather than climb.</summary>
-        static void Approach(Vector2 shore, Vector2 into, float y)
+        static void Approach(Vector2 shore, Vector2 into, float y, bool walled = false)
         {
             var side = new Vector2(-into.y, into.x); var done = new HashSet<int>();
             for (float t = -1f; t <= 16f; t += 0.5f) for (float l = -5f; l <= 5f; l += 0.5f)
                 {
                     var q = shore - into * t + side * l; int k = Cell(q.x, q.y);
-                    if (field[k] < waterAt[k] - 0.7f || InCity(q) || !done.Add(k) || feet.Exists(f => InFoot(f, q, 0.5f))) continue;
+                    if (field[k] < waterAt[k] - 0.7f || InCity(q) && (!walled || t > 5f) || !done.Add(k) || feet.Exists(f => InFoot(f, q, 0.5f))) continue;
                     float may = Mathf.Max(0f, t - 1f) * 0.28f, want = Mathf.Clamp(field[k], y - 0.06f - may, y - 0.06f + may);
                     field[k] = Mathf.Lerp(want, field[k], Mathf.SmoothStep(0, 1, (Mathf.Abs(l) - 1.7f) / 3.3f));
-                    if (Mathf.Abs(l) < 1.2f && t < 8f) roadAt[k] = Mathf.Max(roadAt[k], 0.6f);
+                    if (Mathf.Abs(l) < 1.2f && t < 8f && !InCity(q)) roadAt[k] = Mathf.Max(roadAt[k], 0.6f);
                 }
         }
 
@@ -395,7 +395,7 @@ namespace AscendantDao.EditorTools
 
         static Vector4 lastJetty; // the last landing's shore, deck height, and how far it reaches
         /// <summary>reach: the kit's stage is 11 m; a shorter one is drawn as plain planks on posts, with no kit stage over it.</summary>
-        static bool Jetty(Vector2 p, Vector2 into, float reach = 11f)
+        static bool Jetty(Vector2 p, Vector2 into, float reach = 11f, bool walled = false) // walled: its bank is inside a city's wall, and is graded up to the planks for a few metres all the same
         {
             Vector2 shore = Vector2.zero; bool found = false;
             if (Standing(p.x, p.y))
@@ -419,10 +419,10 @@ namespace AscendantDao.EditorTools
                     beams.Add(new Beam { c = new Vector3(q.x, (y + bed) * 0.5f, q.y), rot = Quaternion.identity, size = new Vector3(0.35f, Mathf.Max(0.5f, y - bed), 0.35f), mat = "bridge" });
                 }
             lastJetty = new Vector4(shore.x, y, shore.y, reach);
-            if (reach < 11f) { Approach(shore, into, y); Tally("landings"); return true; } // its own planks are what is drawn
+            if (reach < 11f) { Approach(shore, into, y, walled); Tally("landings"); return true; } // its own planks are what is drawn
             for (int i = first; i < beams.Count; i++) beams[i].bridge = "placeStage"; // what you stand on; the kit's stage is drawn over it
             var mid = shore + into * 5.5f; stages.Add(new Vector4(mid.x, y, mid.y, YawAlong(into)));
-            Approach(shore, into, y); Tally("landings");
+            Approach(shore, into, y, walled); Tally("landings");
             return true;
         }
 

@@ -409,7 +409,7 @@ namespace AscendantDao.EditorTools
             foreach (var b in boatAt) Stand("boat", b.Key, b.Value, waterAt[Cell(b.Key.x, b.Key.y)] - 0.18f);
             if (mineFoot != null) MineYard(mineFoot, rnd);
             { var more = new System.Random(7717); foreach (var m in moreMines) MineYard(m.Key, more); } // dice of their own, so the first mine's land does not move for them
-            TownGreens();
+            TownGreens(); WornYards();
         }
 
         /// <summary>
@@ -611,6 +611,32 @@ namespace AscendantDao.EditorTools
                 Grow(o.kind == "hunter" || o.kind == "mining" ? "trees/greenPine" : Pick(rnd, "trees/plumBlossom", "trees/roundLeaf", "trees/twisted", "trees/blossom"), at, CrownFits(y, at, Rand(rnd, 4.4f, 6.4f)), rnd);
             if (o.kind != "hunter" && rnd.NextDouble() < 0.3) Bamboo(y, rnd.Next(4, 8), rnd);
             Shrubs(y, rnd.Next(2, 6), rnd);
+        }
+
+        /// <summary>
+        /// A town whose plan says "yardEarth" (0 to 1, in "layout" "towns"): the grass of its fenced yards is worn to earth, most of all along the house, with
+        /// tufts left in it. Paint and blades only, after everything has been set down, without dice; paths, water and dug beds keep what they have.
+        /// </summary>
+        static void WornYards()
+        {
+            var towns = land.plan["layout"] == null ? null : land.plan["layout"]["towns"]; if (towns == null) return;
+            foreach (var tj in towns.Items)
+            {
+                float worn = Num(tj, "yardEarth", 0f); if (worn <= 0f || tj["site"] == null) continue;
+                string site = tj["site"].AsString(); var v = villages.Find(o => o.id == site); if (v == null) continue; int n = 0, bare = 0, all = 0;
+                foreach (var o in plots)
+                {
+                    if (!v.homes.Contains(o.house)) continue; n++; float reach = (o.w + o.d) * 0.5f;
+                    ForCells(RectAround(new Vector2(-o.c.x, -o.c.y), reach, reach), (k, en) =>
+                    {
+                        var p = new Vector2(-en.x, -en.y); var q = p - o.c; if (Mathf.Abs(Vector2.Dot(q, o.al)) > o.w * 0.5f - 0.3f || Mathf.Abs(Vector2.Dot(q, o.inw)) > o.d * 0.5f - 0.3f) return;
+                        if (roadAt[k] > 0.2f || !float.IsNaN(waterAt[k])) return; all++;
+                        float broad = Mathf.PerlinNoise(p.x / 4.3f + 23f, p.y / 4.3f + 47f) * 0.65f + Mathf.PerlinNoise(p.x / 1.9f + 7f, p.y / 1.9f + 31f) * 0.35f + 0.25f * (1f - Mathf.Clamp01(FootDist(o.house, p) / 3.5f));
+                        float s = Mathf.Lerp(0.15f, 0.85f, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.95f - worn, 1.15f - worn, broad))); if (s > soilAt[k]) soilAt[k] = s; if (soilAt[k] > 0.3f) bare++;
+                    });
+                }
+                report.Add("  " + v.name + "'s yards: " + n + ", " + bare + " of " + all + " square metres worn to earth");
+            }
         }
 
         static float YawOf2(Vector2 al) { return Mathf.Atan2(al.x, al.y) * Mathf.Rad2Deg; } // the yaw whose Az is `al`
