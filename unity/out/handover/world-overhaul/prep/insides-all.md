@@ -16,7 +16,10 @@ Kept by `cleanup-1-4`, who reviews and draws none of them. State: not started, d
 | `furnacePalace` (the pattern for the rest) | structures | not started | |
 | `crossTower` | structures | not started, after the palace | |
 | Unity hook-up; table of kept places and story spots inside each building | prep-code | not started | |
-| `bellTemple`, `buriedCourt`, `sunPagoda`, `caravanserai`, `peakPagoda` | lands-6-8 | not started | |
+| `sunPagoda`, `buriedCourt` | lands-6-8 | planned on paper (`insides-great/plans.md`) | plan **cleared** (`REVIEW-INSIDES.md`) |
+| `caravanserai` | lands-6-8 | planned on paper | plan **cleared, with change 4** |
+| `bellTemple` | lands-6-8 | planned on paper | plan **not cleared**: changes 1 to 3 |
+| `peakPagoda` | lands-6-8 | planned on paper | plan **not cleared**: change 5 |
 | `pearlPalace`, `diversHouse`, `motherTree`, `perchA`, `perchB` | lands-9-12 | not started, the build round comes first | |
 | `customsHouse`, `lampHall`, `reedmoorPavilion`, the rest of group 3, all of group 4, the five houses of Cloudrest | nobody yet | given out by the coordinator once the Furnace Palace shows the pattern works | |
 | `bloodHall`, `bloodTower` | nobody | untouched unless the owner says yes | |
