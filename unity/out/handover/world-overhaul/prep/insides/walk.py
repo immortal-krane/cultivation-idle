@@ -115,6 +115,29 @@ def heads(d, need=0.3, tall=1.94):
     return sorted(found.values())
 
 
+def landings(d, P, need=0.3, tall=1.94):
+    """Where one stands before a stair's foot, or comes down onto, with little over the head: `heads` sees only what hangs over the
+    stair itself. Of the spots `P` the search reached, up to 1.2 m before each foot. Gives (to spare, x, y, the floor's height)."""
+    B = [(b[0], b[1], len(b) > 2) for b in d['open']] + [((b['x0'], b['y0'], b['z0']), (b['x1'], b['y1'], b['z1']), False) for b in d['room']]
+    found = {}
+    for lo, hi, *r in d['open']:
+        if not r:
+            continue
+        k, up = (0 if r[0].startswith('rampx') else 1), r[0][-1] != '-'
+        q, foot = 1 - k, lo[k] if up else hi[k]
+        if any(e and e[0] == r[0] and abs((b[k] if up else a[k]) - foot) < 0.05 and abs(b[2] - lo[2]) < 0.05 and abs(a[q] - lo[q]) < 0.05 for a, b, *e in d['open']):
+            continue  # a flight is cut into lengths: this one goes on from another, and its low end is no foot
+        for p in P:
+            if not (lo[q] <= p[q] <= hi[q] and abs(p[2] - lo[2]) < 0.35 and 0 <= (foot - p[k]) * (1 if up else -1) <= 1.2):
+                continue
+            for a, b, ramp in B:
+                if a[2] > p[2] + 0.7 and a[0] <= p[0] <= b[0] and a[1] <= p[1] <= b[1]:
+                    spare, key = a[2] - p[2] - tall, (k, round(foot, 1), round(lo[2], 1), round(lo[q], 1))
+                    if spare < need and (key not in found or spare < found[key][0]):
+                        found[key] = (spare, p[0], p[1], p[2])
+    return sorted(found.values())
+
+
 if __name__ == '__main__':
     d = json.load(open(sys.argv[1]))
     P, shut = search(d)
@@ -157,6 +180,8 @@ if __name__ == '__main__':
         print(f"WRONG a head coming down catches at {axis} {edge:.2f} (the lane's middle {mid:.2f}, ceiling {z:.2f}): {spare:.2f} m to spare, 0.30 wanted. Move that edge of the opening {'back' if up > 0 else 'on'} to about {axis} "
               f"{edge - up * (0.3 - spare) * 1.3 - up * 0.02:.2f}")
         bad += 1
+    for spare, x, y, z in landings(d, P):
+        print(f"LOOK  little over the head at a stair's foot: {spare:.2f} m to spare at {x:.2f}, {y:.2f} on the floor at {z:.2f}, 0.30 wanted")
     low = [p for p in P if p[2] < 0.35]
     print('ok    one walks in from the ground' if low else f"LOOK  nobody walks to it from the ground: {d['apart']}" if d.get('apart') else 'WRONG nobody gets from the ground to the door')
     for k, v in shut.items():

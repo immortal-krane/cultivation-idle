@@ -25,7 +25,7 @@ h.windows = [w for w in storey_windows((A, A), 3, 3, Z, 3.3, door='F') if w[5] !
 
 W = 1.1                                                      # the stair is as narrow as a stair may be
 X0, X1, Y0 = -b + W, a - W, b - W                            # its two corners: at the back right, and at the back left
-Z1 = Z + 0.8
+Z1 = Z + 0.72
 Z2 = Z1 + (X1 - X0) * 0.77
 RUN = (U - Z2) / 0.775
 END = Y0 - RUN
@@ -37,7 +37,7 @@ CORNER, LID = (b, a, -0.15, b), Z + 2.9
 h.space(-a, a, -a, BACK, Z, TOP, wall=WALL, dado=DARK, shafts=[*PARTS, CORNER])
 h.shaft_round([*PARTS, CORNER], TOP, LID, wall=WALL)         # headroom at the first corner too, up to the roof's timbers
 h.shaft_round(PARTS, LID, U, wall=WALL)
-h.stairs('y', (X1, a), Y0 - 0.8 / 0.775, Y0, Z, Z1, rails=(-1,))
+h.stairs('y', (X1, a), Y0 - (Z1 - Z) / 0.775, Y0, Z, Z1, rails=(-1,))
 h.landing(X1, a, Y0, b, Z1)
 h.stairs('x', (Y0, b), X1, X0, Z1, Z2, rails=(-1,))
 h.landing(-b, X0, Y0, b, Z2)
