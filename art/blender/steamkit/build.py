@@ -50,6 +50,7 @@ import frost  # noqa: E402
 import streetlife  # noqa: E402
 import watertown  # noqa: E402
 import wide  # noqa: E402
+import insides  # noqa: E402
 
 kits.PROPS.update(market.PROPS)
 
@@ -61,6 +62,7 @@ SETS = {'cloudland': ('cloudpiercer',), 'redland': ('redDust',), 'highland': ('k
 SETS.update({s: () for s in ('homesFrost', 'homesKunlun', 'homesMirage', 'homesCoast', 'homesSoul', 'homesJungle', 'homesIsles', 'homesFens', 'homesField', 'homesCloud', 'homesWilds')})
 SETS['caves'] = ()  # what lies behind Kilnrow's mine in Red Dust (caves.py)
 SETS['finds'] = ()  # what the secrets are found in (finds.py), in every land
+SETS['mills'] = ()  # Willowmere's mill on the canal (mills.py)
 SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
 LATER = {r: s for s, regions in SETS.items() for r in regions}
 
@@ -148,7 +150,7 @@ VARIANTS = [
     *[('prop', n, w, d, 1, 0, x) for n, w, d, x, _ in streetlife.YARD],
 ]
 country.YARD_COLS.update({row[0]: row[4] for row in streetlife.YARD})
-GUESTS = {row[0] for row in streetlife.YARD}  # they take no part in sharing out the sheet
+GUESTS = {row[0] for row in streetlife.YARD} | {row[1] for row in insides.opened(None) + insides.rooms()}  # they take no part in sharing out the sheet
 ONLY = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None  # a look at a few, in a folder of their own: --only wt --to <folder>
 if ONLY:
     VARIANTS = [v for v in VARIANTS if any(v[1].startswith(o) for o in ONLY) and v[0] != 'room']  # a room wears materials the others make
@@ -162,7 +164,8 @@ if SET:
     own = importlib.import_module(SET)
     VARIANTS = [('land', n, w, d, 1, 0, x) for n, w, d, x in own.BUILDINGS + [r for r in landmarks.LANDMARKS if set_of(r) == SET]] + [('prop', n, w, d, 1, 0, x) for n, w, d, x, _ in getattr(own, 'PROPS', [])]
     VARIANTS += [('cavern', n, w, d, 1, 0, x) for n, w, d, x in getattr(own, 'CAVERNS', [])]
-    GUESTS = set()
+    VARIANTS += insides.opened(SET)  # the set's great buildings one can go into: guests, so that its sheet lies as it did
+    GUESTS = {row[1] for row in insides.opened(SET)}
 RECIPES = {'prop': kits.prop, 'res': kits.residence, 'shop': kits.shop, 'stall': market.stall, 'base': kits.gate_base, 'gate': kits.gatehouse, 'land': landmarks.landmark,
            'tea': lambda spec, lod=0: (lodging.inn if spec.get('house') == 'inn' else rooms.teahouse)(spec, lod), 'room': rooms.inside, 'leaf': rooms.leaf, 'cavern': caverns.cavern}
 
@@ -221,7 +224,9 @@ def _tinted(base, hexcol, size, axis=None):
 # Under the ground the rock and the floor are Unity's own (Cave.shader), each in its colour. By the building and not by a name of its
 # own: a new name would lay the shared sheet out afresh, and every land already built would wear the old places on the new one.
 CAVE = {'crag868b82': 'Rock_868b82', 'caveDark1': 'Rock_66675f', 'caveRed': 'Rock_8a4430', 'caveRedLoose': 'Rock_96503a',
-        'caveFloor': 'Floor_57503f', 'mineFloor': 'Floor_4a4036', 'caveRedFloor': 'Floor_6b3a28'}
+        'caveFloor': 'Floor_57503f', 'mineFloor': 'Floor_4a4036', 'caveRedFloor': 'Floor_6b3a28',
+        'caveTan': 'Rock_958d7a', 'caveTanLoose': 'Rock_a0967f', 'caveTanFloor': 'Floor_74695a', 'caveAsh': 'Rock_57504e', 'caveAshLoose': 'Rock_625a56',
+        'caveAshFloor': 'Floor_4a4139', 'caveGreen': 'Rock_5c7567', 'caveGreenLoose': 'Rock_6a8375', 'caveGreenFloor': 'Floor_4a5246'}
 
 
 def material_target(name):
@@ -269,8 +274,9 @@ def material_target(name):
 # One sheet for all of them.
 all_objs = [o for _, _, objs, _, _ in built for o in objs.values()]
 near_objs = [objs[0] for _, _, objs, _, _ in built]
+hosts = [objs[0] for _, spec, objs, _, _ in built if spec['name'] not in GUESTS]
 share = {}
-for o in near_objs if SET else []:
+for o in hosts if SET else []:
     cover = atlas.areas([o])
     for m, v in cover.items():
         share[m] = max(share.get(m, 0), v / sum(cover.values()))
@@ -421,11 +427,8 @@ for kind, spec, objs, sockets, tris in built:
         cols = [col_box(f'COL_{i}', *c) for i, c in enumerate(rooms.structure(spec, sockets, kind))]
     elif kind == 'stall':
         cols = [col_box('COL_0', (-w / 2, -d / 2, 0), (w / 2, -d / 2 + 1.0, 0.86))]
-    elif kind == 'gate':  # the passage stays open: only the side walls stop you
-        top = kits.PLINTH[spec['wealth']] + kits.STOREY
-        cols = [col_box(f'COL_{i}', (min(sx * w / 2, sx * (w / 2 - 0.3)), -d / 2, 0), (max(sx * w / 2, sx * (w / 2 - 0.3)), d / 2, top))
-                for i, sx in enumerate((-1, 1))]
-        cols += [col_box(f'COL_{2 + i}', (min(sx * 0.9, sx * w / 2), -0.25, 0), (max(sx * 0.9, sx * w / 2), 0.05, top)) for i, sx in enumerate((-1, 1))]
+    elif kind == 'gate':  # the passage stays open: its walls stop you, its floor and steps hold you up
+        cols = [col_box(f'COL_{i}', *c) for i, c in enumerate(kits.gate_cols(w, d, spec['wealth']))]
     else:
         ph = kits.PLINTH[spec['wealth']] * (0.7 if kind == 'shop' else 1)
         top = ph + spec['storeys'] * kits.STOREY

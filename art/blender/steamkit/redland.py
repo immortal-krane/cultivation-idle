@@ -309,6 +309,7 @@ def salt_tower(spec, lod=0):
     for lo, hi in (((-a - 0.8, -a - 0.8), (-1.2, -a + t)), ((1.2, -a - 0.8), (a + 0.8, -a + t)), ((-a - 0.8, a - t), (a + 0.8, a + 0.8)), ((-a - 0.8, -a), (-a + t, a)), ((a - t, -a), (a + 0.8, a))):
         m.box((*lo, 1.5), (*hi, 1.62), worn, skip=('bottom',))
         cols.append(((*lo, -1.5), (*hi, 1.6)))
+    _solid(m, cols, (-1.2, -a - 0.8, -1.5), (1.2, -a + t, 1.61), worn, skip=('bottom',))  # and the sill, from the head of the steps in through the door
     o = a - t / 2
     front, back, left, right = (10.5, 11.6, 11.9, 12.4), (12.6, 12.2, 9.0, 5.2), (12.4, 12.9, 12.7, 12.6), (10.5, 8.2, 6.0, 5.2)
     for x0, x1, hs in ((-o, -1.1, (12.4, 11.9, 11.6)), (1.1, o, (11.0, 10.8, 10.5))):

@@ -891,6 +891,23 @@ def gate_base(spec, lod=0):
 
 # -- the courtyard gate ------------------------------------------------------------------------------
 
+def gate_steps(w, d, wealth, door_w=1.8):
+    """The steps down into the yard from a gatehouse's floor, let into the back of it so that it takes no more ground: (x, inner y, outer y, boxes)."""
+    ph, x, out = PLINTH[wealth], door_w / 2 + 0.2, d / 2 + 0.35
+    n = max(1, math.ceil(ph / 0.16) - 1)
+    return x, out - 0.3 * n, out, [((-x, out - 0.3 * (n - k), 0), (x, out - 0.3 * (n - 1 - k), ph - (k + 1) * ph / (n + 1))) for k in range(n)]
+
+
+def gate_cols(w, d, wealth, door_w=1.8):
+    """What stops one at a gatehouse and what holds one up: its side walls and the wall either side of the doors, its floor, and the steps before and behind."""
+    ph, (x, a, b, back) = PLINTH[wealth], gate_steps(w, d, wealth, door_w)
+    top, hw, front, n = ph + STOREY, w / 2, -d / 2 - 0.35, len(back)
+    walls = [((min(s * hw, s * (hw - 0.3)), -d / 2, 0), (max(s * hw, s * (hw - 0.3)), d / 2, top)) for s in (-1, 1)]
+    walls += [((min(s * 0.9, s * hw), -0.25, 0), (max(s * 0.9, s * hw), 0.05, top)) for s in (-1, 1)]
+    floor = [((-hw - 0.35, front, 0), (hw + 0.35, a, ph)), ((-hw - 0.35, a, 0), (-x, b, ph)), ((x, a, 0), (hw + 0.35, b, ph))]
+    return walls + floor + back + [((-x, front - 0.3 * (k + 1), 0), (x, front - 0.3 * k, ph - (k + 1) * ph / (n + 1))) for k in range(n)]
+
+
 def gatehouse(spec, lod=0):
     """A courtyard home's gate: a roofed entry in the compound wall, plastered side walls in a timber frame,
     the double doors set halfway in and standing open to the courtyard, steps to the street, drum stones
@@ -907,7 +924,14 @@ def gatehouse(spec, lod=0):
     m = kit.Model(name)
     x0, x1, y0, y1 = -w / 2, w / 2, -d / 2, d / 2
     door_w, door_h = 1.8, 2.5
-    _plinth(m, look, w, d, ph, 0.0, door_w)
+    x, a, b, back = gate_steps(w, d, wealth, door_w)
+    for lo, hi in (((x0 - 0.35, y0 - 0.35), (x1 + 0.35, a)), ((x0 - 0.35, a), (-x, b)), ((x, a), (x1 + 0.35, b))):  # its floor, open at the back for the steps to the yard
+        m.box((*lo, 0), (*hi, ph - 0.07), look.stone, skip=('bottom',))
+    for lo, hi in (((x0 - 0.41, y0 - 0.41), (x1 + 0.41, a)), ((x0 - 0.41, a), (-x, b + 0.06)), ((x, a), (x1 + 0.41, b + 0.06))):
+        m.box((*lo, ph - 0.07), (*hi, ph), look.stone_dark, skip=('bottom',))
+    P.steps(m, 0.0, y0 - 0.35, door_w + 0.4, len(back), ph, look.stone, run=0.3, cheeks=look.stone_dark if wealth == 2 else None)
+    for lo, hi in back:
+        m.box(lo, hi, look.stone, skip=('bottom',))
     # The side walls, the posts at the four corners, a beam round the top: open front and back, the passage between.
     P.shell(m, x0, x1, y0, y1, ph, top_z, look.wall, look.frame, open_sides='FB', post=0.15 + 0.02 * wealth,
             round_posts=wealth > 0, beam=0.24, sill=lod == 0)

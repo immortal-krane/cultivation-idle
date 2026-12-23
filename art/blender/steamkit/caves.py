@@ -1,6 +1,7 @@
 """What lies behind a mine's mouth where it is not the Foothills' mine: Kilnrow's (Red Dust), a set with its own colour sheet, `--set caves`.
 Carved and lit as the Foothills' caverns are (caverns.py); `cavern_<village>` lies behind that village's mouth.
 """
+import importlib
 import math
 import sys
 
@@ -144,6 +145,8 @@ def red(plan):
 
 
 PLANS = {'kilnrow': (red(kilnrow), 'cavern_kilnrow', 0.24)}
+for land in ('kunlun', 'fallenBattlefield', 'soulValley'):  # a land's own mine, `cavern_<land>`, each in a file of its own
+    PLANS.update(importlib.import_module('cave_' + land).PLANS)
 caverns.PLANS.update({k: v[0] for k, v in PLANS.items()})
 CAVERNS = [(v[1], 10.0, 10.0, {'cavern': k, 'rough': v[2]}) for k, v in PLANS.items()]
 BUILDINGS = []

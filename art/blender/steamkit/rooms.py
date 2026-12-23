@@ -20,6 +20,7 @@ import country
 import eatery
 import granary
 import halls
+import insides
 import kit
 import kits
 import lodging
@@ -503,7 +504,7 @@ def leaf(spec, lod=0):
 
 
 def inside(spec, lod=0):
-    r = {'tea': tea_room, 'inn': lodging.inn_room, 'granary': granary.room, 'restaurant': eatery.room, 'sect': sectrooms.room, 'city': lambda s: sectrooms.room(s, cityrooms.PLANS)}.get(spec['room'], room)(spec)
+    r = {'tea': tea_room, 'inn': lodging.inn_room, 'granary': granary.room, 'restaurant': eatery.room, 'house': lambda s: insides.of(s).room(s), 'sect': sectrooms.room, 'city': lambda s: sectrooms.room(s, cityrooms.PLANS)}.get(spec['room'], room)(spec)
     boxes = [dict(zip(('x0', 'y0', 'z0', 'x1', 'y1', 'z1'), c)) for c in r.cols]
     use = spec.get('plan') or (spec.get('household') if spec.get('household') in ('guard', 'hall', 'office') else '')  # what the building is for, where that is not a home or a shop
     return r.m, {'boxes': boxes, 'spots': r.spots, 'lights': r.lights, 'use': use}
@@ -560,4 +561,4 @@ def variants():
         ('leaf', 'leafDouble', 0.9, 0.1, 1, 1, {'leaf': 'lattice', 'h': 2.5}),
         ('leaf', 'leafHall', 1.0, 0.1, 1, 2, {'leaf': 'lattice', 'h': 3.0}),  # a great hall's: Unity fits it to each doorway
         ('leaf', 'leafTea', 1.476, 0.1, 1, 1, {'leaf': 'lattice', 'h': 3.075}),
-    ] + granary.variants() + eatery.variants()
+    ] + granary.variants() + eatery.variants() + insides.opened(None) + insides.rooms()

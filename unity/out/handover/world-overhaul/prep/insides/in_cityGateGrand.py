@@ -20,8 +20,8 @@ FLOORS, TOPS = (0.12, 3.6, 7.0, 10.37), (3.3, 6.7, 9.6, 13.35)
 HX, HY = 8.74, 3.04                                           # the hall's
 UX, UY, UPPER, ROOF = 7.34, 2.04, 14.48, 16.75                 # its open middle, up into the second storey
 DOOR = 14.0
-A, WAY_A = (16.35, 17.55), (16.35, 17.55, -2.35, 0.9)         # the three stairs: each one's lane, and the opening it comes up in
-B, WAY_B = (-5.15, -3.95), (11.2, 14.4, -5.15, -3.95)
+A, WAY_A = (16.35, 17.55), (16.35, 17.55, -2.75, 0.9)         # the three stairs: each one's lane, and the opening it comes up in
+B, WAY_B = (-5.15, -3.95), (11.2, 14.95, -5.15, -3.95)  # long enough that a head coming down clears the floor's edge
 C, WAY_C = (7.5, 8.62), (7.5, 8.62, -2.35, 1.95)
 
 

@@ -341,6 +341,7 @@ def first_furnace(spec, lod=0):
             cols.append(((-abs(c) * r * 0.98, -s * r * 0.98, lo), (abs(c) * r * 0.98, s * r * 0.98, hi)))
     frost._flight(m, S, cols, -10.9, 0, 0.9, 4.0)
     frost._flight(m, S, cols, -8.5, 0.9, 1.8, 3.4)
+    cols += [((-2.0, -10.9, 0.3), (2.0, -10.5, 0.9)), ((-1.7, -8.5, 1.2), (1.7, -8.2, 1.8))]  # the round's edge, which the boxes above fall short of
     z = 1.8
     for k in range(3):  # legs like a beast's, with claws
         a = math.radians(90 + 120 * k)

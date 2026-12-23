@@ -58,9 +58,10 @@ def _wheel(m, at, r, half, lod):
 
 def mill(spec, lod=0):
     """A mill of two floors on a stone foot, its wheel on the water side (the back); a hoist under the gable for the sacks.
-    The silent one has no water to it: its wheel hangs over a dry stone race."""
+    The silent one has no water to it: its wheel hangs over a dry stone race. The canal one stands on a bank as high as the silent
+    one's, a metre and more over the water, so its axle is low and its wheel reaches down past the edge (LandPlaces.IntoCanal)."""
     look, m, rnd = _begin(spec, lod)
-    S, silent, cols = L.Stones(), spec.get('silent'), []
+    S, silent, canal, cols = L.Stones(), spec.get('silent'), spec.get('canal'), []
     a, b, H = 4.0, 2.9, 5.4
     y = -1.0  # the house stands to the front, the wheel behind it
     m.box((-a - 0.25, y - b - 0.25, -1.6), (a + 0.25, y + b + 0.25, 0.75), S.face, skip=('bottom',))
@@ -76,6 +77,7 @@ def mill(spec, lod=0):
         P.panel(m, look.door, (0, y - b - 0.02, 4.25), 1.2, 1.7, depth=0.06)
         for k in range(3):  # up to the door
             m.box((-1.2, y - b - 0.25 - 0.32 * (k + 1), -0.6), (1.2, y - b - 0.2, 0.75 - 0.19 * (k + 1)), S.dressed, skip=('bottom',))
+            cols.append(((-1.2, y - b - 0.25 - 0.32 * (k + 1), -0.6), (1.2, y - b - 0.2, 0.75 - 0.19 * (k + 1))))
         m.strut((0, y - b + 0.4, H - 0.15), (0, y - b - 1.35, H - 0.15), 0.16, 0.16, look.frame['Y'])
     if lod == 0:
         P.pole(m, (0, y - b - 1.2, H - 0.2), (0, y - b - 1.2, 2.2), 0.025, G.dot('#b39a6a'), n=5)
@@ -88,12 +90,15 @@ def mill(spec, lod=0):
     _open_roof(m, look, (a + 0.9, b + 0.85), H - 0.1, 2.1, lod, a - 0.6, at=(0, y))
     # The wheel, its race, and the wall the axle goes through on the far side.
     r, wy = 2.5, y + b + 1.3
-    hub = 2.0 if silent else 1.0  # FoothillsBuilder.WheelTile hangs millWheel there
+    hub = 0.35 if canal else 2.0 if silent else 1.0  # FoothillsBuilder.WheelTile hangs millWheel there
     for x in (-3.4, 3.4) if silent else ():
         m.box((x - 0.5, wy - 0.9, -1.0), (x + 0.5, wy + 1.2, 0.35), S.face, skip=('bottom',))
-    m.box((-0.45, wy + 0.95, -1.8), (0.45, wy + 1.55, hub + 0.45), S.face, skip=('bottom',))
-    m.box((-3.4, wy + 0.95, -1.8), (3.4, wy + 1.55, 0.15 if silent else -0.2), S.face, skip=('bottom',))
-    cols += [((-2.4, wy - 0.7, -1.8), (2.4, wy + 1.6, 4.2)), ((-3.4, wy + 0.9, -1.8), (3.4, wy + 1.6, 0.1))]
+    m.box((-0.45, wy + 0.95, -3.4 if canal else -1.8), (0.45, wy + 1.55, hub + 0.45), S.face, skip=('bottom',))
+    if canal:  # one pier in the canal, and the water free to go by
+        cols.append(((-2.4, wy - 0.7, -3.4), (2.4, wy + 1.6, hub + 2.5)))
+    else:
+        m.box((-3.4, wy + 0.95, -1.8), (3.4, wy + 1.55, 0.15 if silent else -0.2), S.face, skip=('bottom',))
+        cols += [((-2.4, wy - 0.7, -1.8), (2.4, wy + 1.6, 4.2)), ((-3.4, wy + 0.9, -1.8), (3.4, wy + 1.6, 0.1))]
     if lod == 0 and silent:
         for k in range(9):  # moss and dry leaves where the water was
             C._rock(m, rnd, (rnd.uniform(-2.8, 2.8), wy + rnd.uniform(-0.6, 0.7), -0.1), (0.3, 0.24, 0.14), G.dot('#6d7a4a'))

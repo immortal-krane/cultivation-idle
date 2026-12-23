@@ -30,8 +30,8 @@ W1, W1TOP, W2, W2TOP, W3, W3TOP = Z1 + 0.2, Z1 + 3.6, Z2 + 0.2, Z2 + 3.0, Z3 + 0
 h = HOUSE = House('crossTower', 'redland', frame='timber8f2f24', wall=0.2)
 h.windows = storey_windows((HALF[0],) * 2, 5, 5, Z1, HIGH[0], door='F') + storey_windows((HALF[1],) * 2, 5, 5, Z2, HIGH[1]) + storey_windows((HALF[2],) * 2, 3, 3, Z3, HIGH[2])
 
-UP1 = (-2.7, 0.8, 6.4, 7.9)                                  # the stairs' openings, one a floor
-UP2 = (-5.9, -4.5, -4.75, -0.8)
+UP1 = (-2.7, 0.95, 6.4, 7.9)                                  # the stairs' openings, one a floor
+UP2 = (-5.9, -4.5, -4.75, -0.35)
 UP3 = (-1.45, 3.5, 3.2, 4.5)
 UP4 = (-2.5, 2.45, 1.95, 3.1)
 
