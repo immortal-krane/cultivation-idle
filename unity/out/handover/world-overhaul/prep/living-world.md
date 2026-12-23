@@ -27,6 +27,7 @@ What players see most often comes first. None of them changes the save, a reward
 | 8 | Small secrets: a frog on the same stone in every rain; a disciple who practises one move badly and gets better | One place each | `Wonders.cs` | None | Pack | Frog model; a cat or a thieving monkey would need models too |
 
 Notes for whoever builds them:
+- **Release 2:** leave out the website's ghostlights in Ghostlight Fens. The lands 6 to 8 session is drafting pale lights over the water there (`FenLights.cs`, `prep/cheap-wins/`).
 - **Release 4:** a stalk must never kill, and the engine's numbers (4 animals, their reach, their blows) stay. The hunts check expects exactly 4.
 - **Release 6:** disciples and elders already have the clips. A meeting pays nothing. Without a save field it forgets who was met when the game closes.
 - **Fights and townsfolk rarely meet.** Most grounds lie 52 to 220 m from a road and beasts turn back at 38 m. Release 1 will mostly be seen by a sword cut in the street, a drawn sword, landing, and rain.
