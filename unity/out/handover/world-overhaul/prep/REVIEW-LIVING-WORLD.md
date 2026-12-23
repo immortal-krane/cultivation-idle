@@ -124,3 +124,9 @@ Only what changed was read. Not compiled, not run. **Seven of the eight findings
 - **The paint agrees.** A street's edge comes to 0.72, level rice to 0.85, and a street's paint pushes rock out. So 0.6, asked of the nine points round a place, holds on paper. No old sheets can mislead it: a land's folder is emptied before it is built.
 - **To run once in the editor, before the pack is judged:** `BirdsPaving.Run`; read `unity/out/birds-paving.txt`. If a land says FAIL, look at its worst piece first; do not just lower 0.6.
 - **Not needed first:** a tile is only boxes now, so `Known` may do all tiles in one call. In a big city, where nearly every tile has paving, one tile each 0.4 s still means 10 to 20 s before the first bird.
+
+## Wings, `3b-bird-wings` (`29b3ae35`), 2026-12-23
+One line, read against `sound-2-actions`. It goes on after that and `3-small-birds` (tried on copies of the working files). Not compiled, not heard. **Safe to go in; one small mend is worth making first.**
+- **To mend: the first flock to go up is silent.** `SoundBook` fetches a recording when it is first asked for and plays nothing that time. `SoundBook.Ready("birds.up")` where a flock settles puts that right.
+- **Heard to 22 m, not 30.** The list says 22 for `birds.up`, measured from the ear. Harmless; the 30 in the code only saves a call. To hear them farther off, change the list.
+- The three recordings are there (`flapL-0` to `-2`). How they sound is for the owner's ear.

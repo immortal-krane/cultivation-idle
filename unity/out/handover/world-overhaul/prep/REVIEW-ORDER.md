@@ -23,6 +23,8 @@ By `cleanup-1-4`, 2026-12-22. Only drafts not yet in the live code. Look again w
 5. fights 1, 2, 3, 4
 6. `cheap-wins`: `roof-smoke`, `fen-lights`, `noon-tomb`, `boat-leaves`, in any order; they share no file with any other
 7. `caves-and-crafts/caverns-kit` (the kit only: `build.py`, `caves.py`), after `insides-great`; also `mill-in-canal` and `insides-parts` before it. It needs `mine-rock-by-land` in the game. Cleared for Blender in a private copy, not yet for the kit: `REVIEW-INSIDES.md`, part 15
+8. `living-world/2-fireflies-butterflies`, `living-world/3-small-birds`, any time after `1-people-mind`
+9. `living-world/3b-bird-wings`, only after both `3-small-birds` and `home-and-sound/sound-2-actions`: it does not compile without them
 
 **Tried:** 1 to 4 and 6 in this order, on a throwaway index of HEAD: all go on. The fights were tried apart, on copies of the working files, with the first of life in the world: they go on too. They share no file with 1 to 3.
 
