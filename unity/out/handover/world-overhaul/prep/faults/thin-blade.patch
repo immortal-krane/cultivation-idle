@@ -1,6 +1,6 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/BladeLook.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/BladeLook.cs
 new file mode 100644
-index 0000000..45ee192
+index 0000000..7a7d19c
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/BladeLook.cs
 @@ -0,0 +1,59 @@
@@ -30,8 +30,8 @@ index 0000000..45ee192
 +            for (int i = 0; i < mesh.subMeshCount; i++) { var b = mesh.GetSubMesh(i).bounds; if (b.size.z > box.size.z) { box = b; steel = i; } }
 +            var paints = part.sharedMaterials; if (box.size.z <= 0f || steel >= paints.Length || paints[steel] == null) { mesh = null; return; }
 +            flatIsX = box.size.x < box.size.y; solid = paints[steel];
-+            // Drawn with what is laid on after the ink lines, at the same depth.
-+            after = new Material(solid) { name = solid.name + " after the ink", renderQueue = (int)RenderQueue.Transparent };
++            // Drawn after the ink lines, at the same depth, and always before the water, which dims what lies under it.
++            after = new Material(solid) { name = solid.name + " after the ink", renderQueue = (int)RenderQueue.Transparent - 10 };
 +        }
 +
 +        void LateUpdate()

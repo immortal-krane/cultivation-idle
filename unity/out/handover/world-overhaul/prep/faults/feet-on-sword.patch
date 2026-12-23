@@ -19,7 +19,7 @@ index a7a77c8..7692307 100644
              }
              File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0);
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SwordFlight.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SwordFlight.cs
-index f5ded1c..2bab11e 100644
+index f5ded1c..daeaf1d 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SwordFlight.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SwordFlight.cs
 @@ -22,10 +22,11 @@ namespace AscendantDao.Game
@@ -68,7 +68,7 @@ index f5ded1c..2bab11e 100644
                  tail.time = Mathf.Lerp(0.25f, 0.75f + 0.75f * grown, fast); tail.widthMultiplier = Mathf.Lerp(0.1f, 0.34f + 0.3f * grown, fast);
              }
              if (pose == null) return;
-+            board = transform.rotation * Quaternion.Euler(lean * 0.8f, 0, bank) * sway; if (blade != null) top = blade.position;
++            board = transform.rotation * Quaternion.Euler(lean * 0.8f, 0, bank) * sway; top = transform.TransformPoint(0, 0.015f, 0); // where the blade comes to rest, so that no foot goes up to meet it on its way
              pose.localRotation = Quaternion.Euler(lean, 0, bank) * sway * Quaternion.Euler(0, turned, 0) * poseRest;
              // The body stands side on; the shoulders come half way round and the eyes go where the sword goes.
              Bend(ease, fast, still, t);
