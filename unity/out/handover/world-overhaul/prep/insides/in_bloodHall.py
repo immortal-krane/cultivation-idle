@@ -30,7 +30,7 @@ h = HOUSE = House('bloodHall', 'mire', frame='timber8e2f27')
 h.windows = storey_windows(A, 7, 4, G, 4.4, door='F', win=(0.74, 0.55), at=(0, CY)) + storey_windows(B, 5, 3, E, 3.0, at=(0, CY))
 H, F, K = 4.7, 3.0, 6.6                                      # the walls: beside the oath hall, before the hallway and behind it
 LANE, FOOT, HEAD = (5.2, 6.45), 5.0, -2.5                    # the stair, up along the hallway's back
-UP = (HEAD, 2.7, *LANE)
+UP = (HEAD, 2.95, *LANE)
 
 h.wing('hall')
 h.way_in(0.0, CY - A[1], G, 1.9, 2.5, step=0.8)      # the steps begin a metre before it

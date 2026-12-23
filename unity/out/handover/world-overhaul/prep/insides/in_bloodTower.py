@@ -33,7 +33,7 @@ END = Y0 - RUN
 h.wing('house')
 h.way_in(0.0, -A, Z, 1.4, 2.3, step=1.0)
 PARTS = [(-b, X0, END, b), (X0, b, Y0, b)]                   # the way through the upper floor: the last flight, and the one before it
-CORNER, LID = (b, a, 0.0, b), Z + 2.9
+CORNER, LID = (b, a, -0.15, b), Z + 2.9
 h.space(-a, a, -a, BACK, Z, TOP, wall=WALL, dado=DARK, shafts=[*PARTS, CORNER])
 h.shaft_round([*PARTS, CORNER], TOP, LID, wall=WALL)         # headroom at the first corner too, up to the roof's timbers
 h.shaft_round(PARTS, LID, U, wall=WALL)

@@ -32,7 +32,7 @@ TOP, UTOP, TTOP = G + 5.05, U + 4.05, T + 3.65               # the ceilings, und
 h = HOUSE = House('furnacePalace', 'ember', frame='timber8f2f26', wall=0.2)
 h.windows = storey_windows(A, 7, 5, G, 5.4, door='F') + storey_windows(B, 5, 3, U, 4.4) + storey_windows(C, 3, 3, T, 4.0)
 
-DOWN, UP, LOFT = (-6.0, -1.6, 1.55, 3.15), (1.6, 7.5, 1.55, 4.85), (-1.5, 3.4, 1.55, 2.7)
+DOWN, UP, LOFT = (-6.2, -1.6, 1.55, 3.15), (1.6, 7.5, 1.55, 4.85), (-1.75, 3.4, 1.55, 2.7)
 WELL = (1.6, 5.5, 3.25, 4.85)                                # where the stair comes out into the throne room's passage
 
 # .. the palace floor, with the flight up to the next
