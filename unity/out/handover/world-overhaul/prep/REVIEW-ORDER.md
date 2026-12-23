@@ -4,7 +4,7 @@ By `cleanup-1-4`, 2026-12-22. Only drafts not yet in the live code. Look again w
 
 | File | Drafts that change it | Order |
 | --- | --- | --- |
-| `Underground.cs` | `insides-great`, `home-2-unity`, `mine-rock-by-land` | As written. **With `mine-rock-by-land` before it, `home-2-unity` does not go on** |
+| `Underground.cs` | `insides-great`, `home-2-unity`, `mine-rock-by-land` | Either way round since `88bdfed6` (tried both, with and without `insides-great`) |
 | `Acts.cs` | `insides-great`, `crafts-elsewhere`, `sit-in-caves` | As written |
 | `Rig.cs` | `insides-great`, `home-2-unity` | As written |
 | `Hunts.cs` | fights 1, fights 2 | As written |

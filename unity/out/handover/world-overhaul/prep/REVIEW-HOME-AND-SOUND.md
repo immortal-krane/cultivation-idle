@@ -48,3 +48,5 @@ Tried on a throwaway index of HEAD: `insides-great`, then these three, then cave
 - **Left:** the hitch when the hall is stood up. Only the game can measure it.
 
 **The mended check for mines** (`88bdfed6`, `a2b15936`) is right too: it now fails for a mine in the wrong land's rock, in every land. With that, `caves-and-crafts` is cleared by reading.
+
+**Later (`88bdfed6`):** `mine-rock-by-land` was made again and no longer stops `home-2-unity`. Either may go first.
