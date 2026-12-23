@@ -1,0 +1,260 @@
+diff --git a/src/steam/engine.ts b/src/steam/engine.ts
+index ce15639..47d774c 100644
+--- a/src/steam/engine.ts
++++ b/src/steam/engine.ts
+@@ -14,6 +14,7 @@ import { actionWhenClosed, craftPage, forgetPlaces, heat as setHeat, leavePlace,
+ import { byArray, byRoad, landPage, mapShort } from './travel';
+ import { calmFoe, castAt, foeStrikes, forgetHunt, huntGround, huntShort, leaveGround, strikeFoe } from './hunts';
+ import { folkIn, folkNear, folkPress, folkReach, folkUse, forgetFolk } from './folk';
++import { steamWords } from './words';
+ import type { DaoId } from '../data/daos';
+ import { PATHS } from '../data/combat';
+ import { ITEMS } from '../data/items';
+@@ -311,7 +312,7 @@ export function view(): string {
+       ? { time: span(away.seconds), counted: away.simulatedSeconds < away.seconds ? span(away.simulatedSeconds) : '', story: away.story, got: Object.entries(away.items).filter(([, n]) => n > 0).map(([id, n]) => `${ITEMS[id]?.name ?? id} +${amount(n)}`) }
+       : null,
+     // Each tenth of a Dao is good news on the website's Chronicle; told across the screen it would be one every few seconds.
+-    log: s.log.slice(-6).map((e) => ({ id: e.id, text: e.text, kind: e.text.endsWith('% comprehended.') ? 'info' : e.kind })),
++    log: s.log.slice(-6).map((e) => ({ id: e.id, text: steamWords(e.text), kind: e.text.endsWith('% comprehended.') ? 'info' : e.kind })),
+   });
+ }
+ 
+diff --git a/src/steam/folk.test.ts b/src/steam/folk.test.ts
+index 1c3499d..4d07c7e 100644
+--- a/src/steam/folk.test.ts
++++ b/src/steam/folk.test.ts
+@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
+ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+ import * as steam from './engine';
+ import { HOME, homeOf, STAGE_WORDS, type Came, type Near } from './folk';
++import { steamWords } from './words';
+ import { LANDMARKS, SECRET_BY_ID, SECRETS } from '../data/explore';
+ import { HIDDEN_PLACES } from '../data/hiddenPlaces';
+ import { HUNTING_GROUNDS } from '../data/hunt';
+@@ -287,8 +288,8 @@ describe('the people, landmarks and secrets of the Steam world', () => {
+     open();
+     for (const land of LANDS) {
+       const heard = new Set(Array.from({ length: 40 }, (_, i) => speak('towns', `${land}|farmer|${i}`).says));
+-      for (const l of TOWN_LINES[land]) expect(heard).toContain(`“${l}”`);
+-      for (const x of SECRETS.filter((q) => q.regionId === land)) expect(heard).toContain(`“${x.hint}”`);
++      for (const l of TOWN_LINES[land]) expect(heard).toContain(`“${steamWords(l)}”`);
++      for (const x of SECRETS.filter((q) => q.regionId === land)) expect(heard).toContain(`“${steamWords(x.hint)}”`);
+     }
+     expect(speak('towns', 'azureFoothills|guard|0').says).toContain('“');
+   });
+diff --git a/src/steam/folk.ts b/src/steam/folk.ts
+index 9217dfa..ab198ba 100644
+--- a/src/steam/folk.ts
++++ b/src/steam/folk.ts
+@@ -1,7 +1,7 @@
+ // The people, landmarks and secrets of the Steam world: what the client asks beside one of them, and the answer in text.
+ //
+ // It adds no rule and no story. Every word is the website's (data/explore.ts, hiddenPlaces.ts, terrors.ts, wanderers.ts,
+-// companions.ts, sectElders.ts and world3d/talk.ts), and every find, meeting and gift is the website's own button, with its
++// companions.ts, sectElders.ts and world3d/talk.ts), but for the few lines that would point the wrong way here (words.ts), and every find, meeting and gift is the website's own button, with its
+ // own limits: once a life, once a day, only in the land the save counts them in. The client says only what stands near.
+ // One limit is wider here: a landmark or a hidden place walked to over a border is found too (owner, 2026-12-21), and the
+ // land the save counts them in stays as it was. Secrets, which pay, and everything else still ask for the journey.
+@@ -36,6 +36,7 @@ import { isUnlocked } from '../engine/systems/tutorial';
+ import { terrorBlocker, terrorHabitLine, terrorOf, type TerrorStage } from '../engine/systems/wilds';
+ import { SEARCH_VERB } from '../world3d/finds';
+ import { CAST_LINES, DISCIPLE_LINES, GUARD_LINES, KEEPER_LINES, lineFor, titleLineFor, TOWN_LINES } from '../world3d/talk';
++import { steamWords } from './words';
+ 
+ /** Where each wanderer lives: world3d/people.ts, WANDERER_HOME (folk.test.ts holds the two together; that file brings a whole town's layout with it). */
+ export const HOME: Record<string, string> = {
+@@ -159,7 +160,7 @@ function townLine(s: GameState, id: string): string {
+   else if (look === 'host') lines = KEEPER_LINES.restaurant;
+   else if (look === 'auctioneer') lines = KEEPER_LINES.auction;
+   else lines = [...(TOWN_LINES[land] ?? []), ...SECRETS.filter((x) => x.regionId === land).map((x) => x.hint)];
+-  return titleLineFor(wornTitle(s), today(), salt) ?? lineFor(lines, today(), salt);
++  return titleLineFor(wornTitle(s), today(), salt) ?? steamWords(lineFor(lines, today(), salt));
+ }
+ 
+ /** What is told at the foot of the screen beside it. */
+@@ -240,7 +241,7 @@ export function folkUse(g: Game, kind: string, id: string): Came {
+     const d = SECRET_BY_ID[id];
+     if (!g.claimSecret(id)) return came({});
+     const got = [`${amount(d.spiritStones)} spirit stones`, ...d.items.map((x) => `${x.qty} ${ITEMS[x.itemId]?.name ?? x.itemId}`)];
+-    return came({ toast: `<b>${d.name}</b>\n${d.found}\n${got.join(', ')}.` });
++    return came({ toast: `<b>${d.name}</b>\n${steamWords(d.found)}\n${got.join(', ')}.` });
+   }
+   if (kind === 'lair') return came({ page: lairPage(g, id.replace(/^terror_/, '')) });
+   if (kind === 'cast') return came({ page: castPage(g, id) });
+diff --git a/src/steam/words.test.ts b/src/steam/words.test.ts
+new file mode 100644
+index 0000000..a9162a8
+--- /dev/null
++++ b/src/steam/words.test.ts
+@@ -0,0 +1,98 @@
++import { existsSync, readFileSync } from 'node:fs';
++import { describe, expect, it } from 'vitest';
++import { SECRETS } from '../data/explore';
++import { HIDDEN_PLACE_BY_ID, HIDDEN_PLACES } from '../data/hiddenPlaces';
++import { TOWN_LINES } from '../world3d/talk';
++import * as steam from './engine';
++import { STEAM_HINTS, STEAM_LINES, steamWords } from './words';
++
++// Every direction the Steam game gives, held against where the land really has the place; and the website's words, which the
++// owner wants left as they are (2026-12-23).
++
++type Spot = [east: number, north: number];
++
++/** From the middle of a land's town to its hidden place, in metres, read from the land reports of 22 December 2026. */
++const PLACED: Record<string, { town: Spot; at: Spot }> = {
++  hpHermitsCave: { town: [0, 0], at: [253, 684] },
++  hpReedShrine: { town: [-1436, -3392], at: [-1562, -3786] },
++  hpGlassField: { town: [6075, -505], at: [5443, -1897] },
++  hpFrozenBell: { town: [4070, 2825], at: [4215, 2640] },
++  hpDrownedGate: { town: [9868, 320], at: [10838, 700] },
++  hpLastWord: { town: [-2608, 1960], at: [-1107, 1962] },
++  hpHangedGarden: { town: [4800, -5392], at: [6792, -5652] },
++  hpBrokenBanner: { town: [2490, -3850], at: [3916, -3770] },
++  hpMillersWheel: { town: [-1840, -1232], at: [-1611, -996] },
++  hpDebtorsWell: { town: [2320, -1152], at: [1986, -1400] },
++  hpFirstStep: { town: [7110, 890], at: [8261, 1031] },
++  hpBuriedCaravan: { town: [6518, -3836], at: [5060, -2660] },
++  hpTurtleIsle: { town: [9202, -2003], at: [9774, -3294] },
++  hpLanternBridge: { town: [-2124, -5120], at: [-3560, -5360] },
++  hpSkyWell: { town: [8480, 2915], at: [8942, 3181] },
++  hpWatchersPlatform: { town: [9030, -4912], at: [8230, -4650] },
++};
++
++/** The website's hints as they were when the owner said "Steam only". */
++const WEBSITE: Record<string, string> = {
++  hpHermitsCave: 'Behind the sect, west of the plateau, where the cloud sits lowest.',
++  hpReedShrine: 'Far into the reeds, west, where the frogs go quiet.',
++  hpGlassField: 'East and far, where the sand was melted into a mirror.',
++  hpFrozenBell: 'Up on the western shoulder, where the wind rings.',
++  hpDrownedGate: 'Along the shore, east, at the lowest tide.',
++  hpLastWord: 'North-east, on the slope the mourners do not climb.',
++  hpHangedGarden: 'West, under the tallest canopy, look up.',
++  hpBrokenBanner: 'East, past the last of the swords, one banner standing.',
++  hpMillersWheel: 'Up the western brook, past where the willows end.',
++  hpDebtorsWell: 'East of the walls, where the city throws what it does not want.',
++  hpFirstStep: 'North, the highest ledge of the ruins, toward the sky.',
++  hpBuriedCaravan: 'West, under the dune that never moves.',
++  hpTurtleIsle: 'East, the smallest island, which is not always there.',
++  hpLanternBridge: 'West, across the black water, following the lights.',
++  hpSkyWell: 'North, on the saddle, where the clouds are below you.',
++  hpWatchersPlatform: 'East, the oldest tree the hunters will not cut.',
++};
++
++const WINDS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
++/** The nearest of the eight winds from one spot to another. */
++const wind = (from: Spot, to: Spot): string => WINDS[(Math.round(Math.atan2(to[0] - from[0], to[1] - from[1]) / (Math.PI / 4)) + 8) % 8];
++/** The first wind a line names. */
++const named = (line: string): string | undefined => /\b(?:north|south)(?:-(?:east|west))?\b|\b(?:east|west)\b/i.exec(line)?.[0].toLowerCase();
++
++/** Where the newest report on this PC puts it (unity/out is not in git), or null. */
++function reported(id: string): Spot | null {
++  const file = `unity/out/${HIDDEN_PLACE_BY_ID[id].regionId}-report.txt`;
++  if (!existsSync(file)) return null;
++  const m = new RegExp(`\\(${id}\\) at (-?\\d+) E, (-?\\d+) N`).exec(readFileSync(file, 'utf8'));
++  if (!m) throw new Error(`${file} does not say where ${id} is`);
++  return [Number(m[1]), Number(m[2])];
++}
++
++describe('the words of the Steam world', () => {
++  it('every direction of a hidden place agrees with the land, and the website’s text is unchanged', () => {
++    expect(Object.fromEntries(HIDDEN_PLACES.map((p) => [p.id, p.hint]))).toEqual(WEBSITE);
++    const shared = [...Object.values(TOWN_LINES).flat(), ...SECRETS.flatMap((x) => [x.hint, x.found])];
++    for (const { was } of STEAM_LINES) expect(shared.filter((l) => l.includes(was)), was).toHaveLength(1);
++
++    for (const p of HIDDEN_PLACES) {
++      const told = steamWords(`The map marks ${p.name}: ${p.hint}`);
++      expect(told).toBe(`The map marks ${p.name}: ${STEAM_HINTS[p.id] ?? p.hint}`);
++      const { town, at } = PLACED[p.id];
++      // The cave is told from the sect's entrance, not from the town (Regions/foothills.json).
++      const from: Spot = p.id === 'hpHermitsCave' ? [624, 640] : town;
++      for (const spot of [at, reported(p.id)]) if (spot) expect(named(STEAM_HINTS[p.id] ?? p.hint), p.id).toBe(wind(from, spot));
++    }
++  });
++
++  it('a map read on the website is told in Steam’s words, and the save keeps the website’s', () => {
++    steam.beginBirth('');
++    const birth = JSON.parse(steam.birthView()) as { manuals: { id: string }[] };
++    steam.createCultivator(JSON.stringify({ name: 'Wei Lan', gender: 'female', manual: birth.manuals[0].id, path: 'jian', race: 'human' }));
++    const s = JSON.parse(steam.stateJson());
++    const line = `The map marks the garden: ${WEBSITE.hpHangedGarden}`;
++    s.log.push({ ...s.log.at(-1), id: 9_000_000, text: line });
++    steam.open(JSON.stringify(s));
++    while (steam.catchUp(1000) < 1);
++    const texts = (v: string) => (JSON.parse(v) as { log: { text: string }[] }).log.map((e) => e.text);
++    expect(texts(steam.view())).toContain(`The map marks the garden: ${STEAM_HINTS.hpHangedGarden}`);
++    expect(texts(steam.stateJson())).toContain(line);
++  });
++});
+diff --git a/src/steam/words.ts b/src/steam/words.ts
+new file mode 100644
+index 0000000..72e5aad
+--- /dev/null
++++ b/src/steam/words.ts
+@@ -0,0 +1,36 @@
++// The few shared lines that point the wrong way in the Steam world, whose lands are laid out afresh, and what Steam says
++// instead (owner, 2026-12-23: corrected on Steam only). The website's text stays as it is, and so does the save: a line is
++// changed only as it is told. words.test.ts holds every direction here against where the land's report puts the place.
++import { HIDDEN_PLACE_BY_ID } from '../data/hiddenPlaces';
++
++/** What an old map says of a hidden place, where the website's own hint is not true here. */
++export const STEAM_HINTS: Record<string, string> = {
++  hpHermitsCave: 'West of the sect, where the cloud sits lowest.',
++  hpReedShrine: 'South into the reeds, where the frogs go quiet.',
++  hpGlassField: 'South-west and far, where the sand was melted into a mirror.',
++  hpFrozenBell: 'South-east, down in the old ice, where the wind rings.',
++  hpLastWord: 'East, on the slope the mourners do not climb.',
++  hpHangedGarden: 'East and far, under the tallest canopy. Look up.',
++  hpMillersWheel: 'North-east of the town, past where the willows end.',
++  hpDebtorsWell: 'South-west of the walls, where the city throws what it does not want.',
++  hpFirstStep: 'East, the highest ledge of the ruins, toward the sky.',
++  hpBuriedCaravan: 'North-west, under the dune that never moves.',
++  hpTurtleIsle: 'South-east and far, the smallest island, which is not always there.',
++  hpSkyWell: 'North-east, on the saddle, where the clouds are below you.',
++  hpWatchersPlatform: 'West, the oldest tree the hunters will not cut.',
++};
++
++/** The townsfolk's talk (world3d/talk.ts) and the secrets' words (data/explore.ts): the part that is wrong here, and what stands in its place. */
++export const STEAM_LINES: { was: string; now: string }[] = [
++  { was: 'went up the cliffs east of town with a rope', now: 'went up the cliffs north-west of town with a rope' },
++  { was: 'The Palace on the hill buys', now: 'The Palace on the water buys' },
++  { was: 'he keeps the west road safe', now: 'he keeps the salt road safe' },
++  { was: 'Smugglers watched the city gates from a hill', now: 'Smugglers watched the roads from a hill' },
++  { was: 'In the reeds at the oasis edge', now: 'In the reeds at the water’s edge' },
++  { was: 'and climbed the cliffs beside it instead', now: 'and went up the cliffs their own way instead' },
++];
++
++const CHANGES = [...Object.entries(STEAM_HINTS).map(([id, now]) => ({ was: HIDDEN_PLACE_BY_ID[id].hint, now })), ...STEAM_LINES];
++
++/** A line of the website's as Steam tells it: the same, but for the few above. */
++export const steamWords = (text: string): string => CHANGES.reduce((t, c) => (t.includes(c.was) ? t.replace(c.was, c.now) : t), text);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
+index 7d5f2d1..cee0cdb 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs
+@@ -47,7 +47,7 @@ namespace AscendantDao.Game
+             // ================================================================ Blackwind Marsh
+             new Story { id = "trimsLamp", land = "blackwindMarsh", title = "Who Trims the Lamp", beats = new[]
+             {
+-                new Beat { name = "ferryman", spoke = "cast|muChengfeng", needs = "cast|muChengfeng", unless = "hidden|hpReedShrine", who = "Mu Chengfeng", line = "There is a lamp in the reeds past the lookout. At the third hour it goes out, and then it does not." },
++                new Beat { name = "ferryman", spoke = "cast|muChengfeng", needs = "cast|muChengfeng", unless = "hidden|hpReedShrine", who = "Mu Chengfeng", line = "There is a lamp in the reeds, a little north-west of here. At the third hour it goes out, and then it does not." },
+                 new Beat { name = "dark", site = "hpReedShrine", within = 20f, from = 2.75f, until = 3.25f, line = "The lamp goes out. For a breath the marsh is black. Then it burns again, and nobody has come." },
+                 new Beat { name = "seat", seat = "the seat in the reeds", from = 2.5f, until = 4f, sat = 15f, needs = "hidden|hpReedShrine", line = "The lamp burns on across the water. Whoever trims it does it in the dark hour.", note = End },
+             } },
+@@ -61,7 +61,7 @@ namespace AscendantDao.Game
+             // ================================================================ Red Dust Crossroads
+             new Story { id = "coinForDebt", land = "redDust", title = "A Coin for a Debt", beats = new[]
+             {
+-                new Beat { name = "told", spoke = "towns", unless = "hidden|hpDebtorsWell", line = "Owe the city and you pay the city. Owe a dead man, and you walk out past the east gate." },
++                new Beat { name = "told", spoke = "towns", unless = "hidden|hpDebtorsWell", line = "Owe the city and you pay the city. Owe a dead man, and you walk out past the south-west gate." },
+                 new Beat { name = "end", found = "hpDebtorsWell", line = "Coins to the brim. The well asks nothing of your purse. It only keeps what was owed.", note = End },
+             } },
+             new Story { id = "tollKeeper", land = "redDust", title = "The Toll-Keeper's Last Day", beats = new[]
+@@ -380,7 +380,7 @@ namespace AscendantDao.Game
+             {
+                 new Beat { name = "blade", spoke = "cast|fengXiao", needs = "cast|fengXiao", unless = "hidden|hpBrokenBanner", who = "Feng Xiao", line = "This is the last banner standing. There is another one, east, where the sand starts. It is lying down." },
+                 new Beat { name = "found", found = "hpBrokenBanner", line = "The other side's banner, broken in the sand. Two armies, and the field kept both." },
+-                new Beat { name = "dusk", seat = "the seat where the sand begins", from = 17.5f, until = 19.5f, sat = 10f, needs = "hidden|hpBrokenBanner", line = "From here you can see both banners at once. Nobody alive could, the day they were carried." },
++                new Beat { name = "dusk", seat = "the seat where the sand begins", from = 17.5f, until = 19.5f, sat = 10f, needs = "hidden|hpBrokenBanner", line = "Two banners, one standing and one down. Nobody alive saw both, the day they were carried." },
+                 new Beat { name = "again", spoke = "cast|fengXiao", needs = "hidden|hpBrokenBanner", who = "Feng Xiao", line = "You found it. Then drink to both. I do.", note = End },
+             } },
+             new Story { id = "unrustedSword", land = "fallenBattlefield", title = "The Unrusted Sword", beats = new[]

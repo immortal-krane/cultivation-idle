@@ -621,3 +621,46 @@ Cleared by reading by `cleanup-1-4` (`REVIEW-INK.md`), for a pack of its own.
 3. By hand: finish a story, and open a page or press at a secret while its line is up.
 
 **Can go wrong:** a line meant for one moment ("The lamp goes out") can come some seconds late when another line is up.
+
+## Hints that point the right way on Steam: `steam-hints.patch` (drafted 2026-12-23)
+**The owner:** "Steam only". No file of the website's text is touched, and nothing is saved.
+
+**What it does.** A new small file, `src/steam/words.ts`, holds the few wrong lines and what Steam says instead. The change is made as a line is told: in what townsfolk say (`folk.ts`), in what is found at a secret (`folk.ts`) and in the Chronicle's last lines (`engine.ts`). The save keeps the website's words. Three side-story lines are changed in `Stories.Book.cs`.
+
+**Hidden places,** from the middle of the town, by the reports as they stand on 2026-12-23 (ten lands were built after `HINTS-CHECK.md` was written; no place changed its direction):
+
+| Place | Where it is | Steam says |
+| --- | --- | --- |
+| Hermit's Empty Cave | west of the sect's entrance, 370 m | West of the sect, where the cloud sits lowest. |
+| Shrine in the Reeds | 198 degrees, 414 m | South into the reeds, where the frogs go quiet. |
+| Glass Field | 204, 1.5 km | South-west and far, where the sand was melted into a mirror. |
+| Bell Under the Ice | 142, 235 m | South-east, down in the old ice, where the wind rings. |
+| Stone of the Last Word | 90, 1.5 km | East, on the slope the mourners do not climb. |
+| Hanging Garden | 97, 2 km | East and far, under the tallest canopy. Look up. |
+| Miller's Silent Wheel | 44, 330 m | North-east of the town, past where the willows end. |
+| Debtors' Well | 233, 416 m | South-west of the walls, where the city throws what it does not want. |
+| First Step | 83, 1.2 km | East, the highest ledge of the ruins, toward the sky. |
+| Caravan That Arrived | 309, 1.9 km | North-west, under the dune that never moves. |
+| Island That Breathes | 156, 1.4 km | South-east and far, the smallest island, which is not always there. |
+| Well Into the Sky | 60, 530 m | North-east, on the saddle, where the clouds are below you. |
+| Watcher's Platform | 288, 840 m | West, the oldest tree the hunters will not cut. |
+
+The other three (Drowned Gate, Banner, Bridge of Lanterns) are right and stay.
+**Two differ from `HINTS-CHECK.md`,** as every line now names the nearest of the eight winds: the Glass Field is nearer south-west than south, and the Caravan, called right there with "West", is nearer north-west.
+
+**The other lines**
+- Azure, the herbalist: "the cliffs north-west of town". Blackwind: "The Palace on the water". Red Dust: "keeps the salt road safe": the Toll Fort stands on the road the game calls the old salt road.
+- Secrets: the smugglers watched "the roads" from a hill, the robber's bundle lies "in the reeds at the water's edge", the climber went up the cliffs "their own way".
+- Side stories: the lamp is "a little north-west of here" (97 m from Mu Chengfeng); the well is past "the south-west gate"; the two banners no longer claim to be seen at once (one is 2.7 km from the seat).
+- The Toll King's description (`combat.ts:1030`) is not changed: the Steam game never shows it.
+- The other side-story lines that name a direction were read again against today's reports and are right.
+
+**The player sees the hidden places' lines only later.** The Steam game has no way yet to read an old map: nothing in `src/steam` calls it, and lines from a map read on the website are old by the time Steam opens and are not put on the screen. The new words are ready for when it can. The townsfolk, secret and story lines show at once.
+
+**Needs** the shared code packed again (`sync-shared.mjs --fresh`) and a pack. No land built for it. It goes on today's files with plain `git apply`, in any order among the patches of B1 to B3. `home-1-engine.patch`, which is left out of this round, also changes `engine.ts`: not tried together.
+
+**Checked, on a copy of the code:** `npm test -- src/steam/words.test.ts`: 2 passed. `npm test -- src/steam/folk.test.ts -t "the townsfolk of every land|opens a secret once"`: 2 passed. With one direction made wrong on purpose, the first case fails. `Stories.Book.cs` has only words changed; not compiled. **Not seen in the game.**
+- The first case pins the website's sixteen hints and asks that each changed townsfolk and secret line is still in the shared text, so a change there is noticed.
+- It holds each direction against the places of 22 December and, on a PC with `unity/out/<land>-report.txt`, against the newest report too.
+
+**Look again after a build:** run `npm test -- src/steam/words.test.ts` after B1, B2 and B3: it reads the new reports by itself. No waiting plan turns a hidden place to another side; the mill moves about 7 m. By hand only: the smugglers' hill and the Toll Fort after B1; Hua Lian, the Palace and the lamp's line after B2; the robber's bundle, the two banners and the climber after B3.
