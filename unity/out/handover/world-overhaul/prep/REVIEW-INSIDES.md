@@ -308,3 +308,40 @@ The palace's two outside flights read as one stair. Checked: all the new picture
 **In the game, look at** part 6's list, and at two things more: the palace's lamp beside the stair down, which fills the picture when the camera is close to it; and the short dark strips on the ceilings, which look like the boards' own joints but wider.
 
 **From structures, on the strips:** the shared ceiling used the kit's upright wall planking; laid flat, its joints come out as wide dark smears. It now has the plain brown boards of the ordinary houses (`boards` in `insides.py`). That mends every building at once. Built again in Blender at 21:58: the strips are gone in both, and the closed models are unchanged.
+
+## 15. Three new caverns: the Ramstone quarry, the war tunnels, the jade cleft (`c45ed424`), 2026-12-22
+
+**The quarry may be built in Blender in a private copy as it is; the other two after point 1.** None is cleared for the kit before its Blender pictures.
+
+**To mend first**
+1. **Two miners shut a way.** They are solid from about 6 or 8 in the morning to 18 or 20, and neither `try_cave.py` nor the game's own cavern checks count them.
+   - War tunnels: the miner at (-11.0, 30.2) stands in the middle of the west way. At (-11.4, 30.0) one gets by.
+   - Jade cleft: the miner at (12.2, 33.6) shuts the gallery, beside the cart. At (12.6, 33.8) one gets by.
+
+   Nobody is trapped, as the other way round stays open, but the loop is broken all day. Measured with a body of 0.26 m, a player of 0.35 m and 15 cm to spare; the places 2.4 m behind them stay free. Please walk it again with the miners in `try_cave.py`, as boxes among the furniture.
+
+**The four to look at hardest**
+- **`hew()`: right.** In the quarry's shell every edge has exactly two faces, each going the other way; all look into the hall; no sliver without area. The corners that lie on another's edge are taken up on both sides, so no seam can open. A few faces are very long and thin (the courses' ledges are 0.12 m). Harmless on paper; whether feet or the camera catch on them is for Unity to show.
+- **The filled path: holds.** It is wide enough, also with the miners there. The rail shuts off the drop. The stream's bed can be walked into from the spring, and one walks out again the same way.
+- **Camera room: tighter than the Foothills' mine, not by much.** Measured with the game's own numbers (3.4 m back, 24 degrees down, a ball of 0.25 m) from 350 places in each, looking down an open way:
+
+  | | How far back, middle value | Closer than 0.9 m, so the player is not drawn |
+  | --- | --- | --- |
+  | Foothills' mine (in the game) | 2.3 m | 13% |
+  | War tunnels | 2.2 m | 16% |
+  | Jade cleft | 2.5 m | 16% |
+  | Quarry | 3.4 m | 8% |
+
+  The low roof is at the edges only: 3% of the tunnels' floor has under 2.3 m. Leave the shapes. If it feels close in the game, a roof 0.2 m higher in the two side ways is the thing to try. The lantern at the wall's foot fills the picture when one stands behind it (picture 8).
+- **The quarry's walls: too plain on paper, and the rock's pattern may not be the answer.** `Cave.shader` paints broken natural blocks, which on a sawn wall may look wrong rather than plain. Judge it in the game first. If it needs more, cut it into the shape, not the shader: rows of wedge slots along some courses, one or two half-cut blocks standing out of the wall, and pick marks near the seams.
+
+**The ore marks: your claim holds.** `Household.cs` takes only `stand` in a cavern, `Underground.cs` only `arrive` and `leave`, and no waiting patch looks for `ore`. Only the two checks visit them (`CavernCheck.cs`, `CavernTour.cs`), and all the marks are reached.
+
+**The patch** goes on HEAD, also after `insides-great`, `mill-in-canal` and `insides-parts`, which touch the same kit files. It needs `mine-rock-by-land` in the game, or nobody ever sees these caverns. Each of the three lands has one mine, so none is seen twice.
+
+**Small**
+- In the jade cleft neither gallery miner looks at the jade; in the war tunnels only one of the two by the seams looks at the iron. They only stand, so it is a matter of looks.
+- **`art/blender/out/_dry_*` is not ignored by git.** The paper copies of all sessions show as untracked, so one `git add art/blender` would take them all in. An ignore line would end that; the coordinator's to decide.
+- `try_cave.sh` works only from a copy inside the repo: outside it `build.py` looks for the repo for ever.
+
+Checked: all the code and the 36 pictures; the walk again on all three, and on the Foothills' mine to compare (nothing WRONG). The numbers in the README are right. My walk tested the way back from about 25 places in each, not from every 25th as yours does. **No Blender, no Unity, nothing seen in the game.**
