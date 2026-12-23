@@ -39,3 +39,24 @@ The rooms inside keep the shared colours, as the author says.
 **"bare" at 0.27** catches what it should: the ash strip (0.25), Potters' Shade (0.2), Ninewells and Palm Gate (0.12), Saltferry (0.1). The oasis (0.65), the jungle's edge (0.4), the coast and Green Edge (0.35) keep their plants, but for a rim where they run out into sand. The dice are thrown as before, so trees, bushes and all else stay where they are.
 
 **For whoever builds:** new `.mat` files will appear (Mirage's copies, and `stoneFoundation_b08256`). Do not stage them.
+
+# A fourth: `saltferry-level` (`97749784`)
+Read 2026-12-23, by reading and by working out the coast road's last steps on level ground. Nothing was dry-run or built.
+
+**Verdict: not yet, for one point in the plan.** The code is right; the street would not run where the draft says.
+
+**1. Other lands: nothing changes.** No plan has "swept" or "back". Without "swept" the list stays empty and the dune sum is the same, figure for figure. `Spare` counts its cells the same way as `Dunes`.
+
+**2. The side is right, the direction is not.** `line` takes the street's direction from the last steps of the nearest road, here the coast road, before it is smoothed. Today the dunes bend that end to run nearly north to south. Without them it takes the short way from 7950, -2750 to 7976, -2800, south-east. Worked out on the code's 4 m grid, the street would then lie **20 to 45 degrees aslant**, not along 8005 E. At the worst its north end lies on the coast road itself.
+- **Way out, in the plan only:** one more point at the end of the coast road, `[7976, -2784]` before `[7976, -2800]`. The last steps then run straight south, and the street stays within about 18 degrees of north to south, its middle at 8004 to 8005 E.
+
+**3. Near Saltferry nothing in the game names the old street.** The one story beat there asks for a townsperson within 200 m of the town's middle. The pier, the ferry and the start of the ferry lane are fixed points of the plan. The passengers' shade (111 m) and the caravan yard (148 m) are looked for on the ground, so they may shift a little. The two view lines must be moved, as the author says.
+
+**But further off something does change.** All towns and farms are laid with one set of dice, in the plan's order, and Saltferry will throw them a different number of times. So **Green Edge, which comes after it, and the ten farmsteads all over Mirage are laid afresh too.** What is looked for after the houses (lone places, plots, herbs, seats) may have to make way. In the dry run:
+- lay the new report beside today's `mirageSands-report.txt`: "The lone places" and "The kept places". Whatever has moved far is judged by eye; the plot for sale at Green Edge above all;
+- Green Edge 18 of 18, and the countryside no fewer than today;
+- `green-st1` and `green-st2` moved as well, if its street has.
+
+**4. 75 m, running out over 40, is enough.** Houses stand at most 78 m from the middle, in the corners of the town's strip, and the street ends at 63. At 85 m, the far side of such a house, 15% of a dune is left: some 0.3 m, which the house's own pad evens out.
+
+It goes on with `mirage-ferns-and-yard`, and the plan still reads with both.
