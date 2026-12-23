@@ -1,0 +1,14 @@
+# Smoke over the roofs (living-world/smoke-seen.patch). Homes cook about 5:24 to 7:42, 10:54 to 12:24 and 16:36 to 19:30: 14:00 shows only inns and teahouses.
+# Run it twice: as it is, and with -nosmoke, for the frame time. The street views first: they are how a player sees it.
+# name how east north up compass pitch far more
+smoke-avenue-noon eye 55 0 1.7 90 -12 0 hour=11.6
+smoke-avenue-dusk eye 55 0 1.7 90 -12 0 hour=18
+smoke-lane-noon stand 55 0 0 90 -4 6 hour=11.6
+smoke-froststreet-noon stand 4075 2839.9 0 0 -4 6 hour=11.6
+smoke-froststreet-dusk stand 4075 2839.9 0 0 -4 6 hour=18
+smoke-cloudrest-07 eye 60 -60 45 300 18 0 hour=7
+smoke-cloudrest-noon eye 60 -60 45 300 18 0 hour=11.6
+smoke-cloudrest-dusk eye 60 -60 45 300 18 0 hour=18
+smoke-frost-07 eye 3892 2891 55 110 27 0 hour=7
+smoke-frost-noon eye 3892 2891 55 110 27 0 hour=11.6
+smoke-frost-dusk eye 3892 2891 55 110 27 0 hour=18

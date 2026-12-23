@@ -67,6 +67,19 @@ Not applied, not compiled. Releases 1 to 3 are in the pack of 2026-12-23; this m
 - **Frame time:** by day 4.53 ms with them and 3.78 without, by night 4.39 and 3.98; birds 4.73 and 4.62. The small life was always measured with them first, so part of that may be the order. The check now measures with, without, and with again.
 - **With the ink in the same pack:** this changes the picture only in meadows and where birds stand. Judge the ink elsewhere, or take this out of the pack.
 
+## Smoke that can be seen (drafted, `living-world/smoke-seen.patch`)
+Fault 9 of `SECOND-LOOK-A1-A5.md`. Not applied, not compiled, not seen in the game. It changes `Hearths.cs` and `Smoke.shader` only, leans on nothing else, and comes out alone. No other waiting patch changes those two files.
+- **Why it was not seen, from the nine pictures and the code:**
+  - From above, the smoke was elsewhere. Only the 16 burning houses nearest the camera smoke, all round it. At 7 and 18 those are the homes below and behind it. At 14, no mealtime, only inns and teahouses burn: that fits the two smudges being the only ones.
+  - Each puff was thin (a fifth solid at best) and one flat pale tone: at dusk that is the tone of the walls and the rock, over snow the tone of the snow.
+  - Distance is not the reason: it fades from 190 to 240 m, and stays so.
+  - Frostpeak's houses have stone chimneys, and the smoke came out beside them.
+- **Now:** the 48 nearest that burn (24 on Lighter); 24 puffs in a line instead of 14, about 40% wider and twice as solid near the roof; lumps in them, a bright side to the sun and a grey one away from it. It climbs 11 m instead of 9 and is gone at the top. Kilns and smelters stay dark: a little wider, hardly thicker. In Frostpeak and on the Coast it comes out of the chimneys (their places measured on the models).
+- **Unchanged:** the hours, which houses burn, and rain: it did not stop for rain before and does not now.
+- **Cost:** still one draw. At most 1,152 soft squares instead of 224, and more work in each. Not measured: the pictures twice, the second time with `-nosmoke`, give it.
+- **What was tried:** `living-world/smoke-drawn.jpg`, old left and new right, drawn from the shader's sums over our own pictures: Cloudrest at noon and dusk, Frostpeak at 7 and dusk. **It is a drawing, not the game:** the light's strength and the places of the smoke in it are guessed. The old smoke in it comes out as faint as in the game.
+- **Pictures:** `prep/views/smoke.txt`. Look for: smoke that reads as smoke from the street, clean sky, no hard line where a puff meets a roof (it was too faint to show one before), smoke from the chimneys and not beside them, one kiln. If there is too much of it, lower `0.8` in the shader's last line of `Vert`; if it costs too much, lower `Most` in `Hearths.cs` and `MOST` in the shader together.
+
 ## Release 3: small birds (drafted, `living-world/3-small-birds.patch`)
 Not applied, not compiled, not seen. It stands alone and applies with or without releases 1 and 2. No Blender: the shape is written in code.
 - **The player sees:** flocks of 3 to 8 that peck, look about and hop in market squares, earth streets, lanes, yards and fields, on bare ground first and on grass only where there is none. They let you near if you stand still (about 2 m), are off at 5 m when you walk and at 9 m when you run, and leave for a fight, for rain and at dusk. After about 40 to 60 s another flock comes down. Townsfolk who walk through them only make them flutter aside.
