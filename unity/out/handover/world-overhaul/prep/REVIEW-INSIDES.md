@@ -101,3 +101,30 @@
 **New, small**
 10. **The word `apart` is taken.** In the same plans it is a number, the distance between the houses of a group (`southernWilds.json:116`, `thousandIsles.json:194`, `venomJungle.json:137`). The code reads only `places` and `posts`, so nothing breaks today. Another word, such as `cutOff`, keeps the next author from mixing them up.
 11. **`RoomTour.Up` waits for `Loaded`,** which is one wing; the door now waits for all of them. On a slow machine the tour may walk against a shut door and call it a fault. Let it wait for `Ready`.
+
+## 5. The door code, mended (`cde4540a`), 2026-12-22
+
+**Verdict: cleared on paper.** All eleven points of parts 2 and 4 are answered, and I found no new fault that must be mended first. It applies on `insides-door` and `restaurant-door`. **Not compiled, not run:** that is the next proof, and it waits for the owner.
+
+| Point | Seen in the code |
+| --- | --- |
+| 1 Buried court | `Leads()` says no until the kit has `cavernCourt`; the map mark, the plants and the cavern all ask it |
+| 2 Cavern tour | walks to the far side of the mouth's own entry |
+| 3 Squashed people | bodies hang on the tile, which has no scale |
+| 4 Stairs in the tour | every flight in every wing, up and down, with their number in the report |
+| 5 People upstairs | nobody is put in a place you are looking at, in any wing, while you are anywhere in the building |
+| 6 Way kept clear | a door upstairs, or one that faces its own yard, no longer sweeps across the plot |
+| 7 to 9 | reported or guarded, as asked |
+| 10, 11 | the word is now `cutOff`; the tour waits for every wing |
+
+**`cutOff` is accepted:** all three conditions are met. The four places are listed in `insides-all.md`.
+
+**Small, need not hold it up**
+- `RoomCheck.cs:82`: a building one cannot get far enough away from is WRONG on its own line, but is not in the first line's count ("n not reached"). It was so before this patch, for ordinary houses too. Read the WRONG lines, not only the first; or count it there as well.
+- The tour is set down at the foot of each flight. That one can walk from the door to the stair is proved only by "Check the insides", so both must be run.
+
+**When it is compiled, in this order:**
+1. It compiles, with no new warning.
+2. A dry run with no `insides` in the kit: the same buildings, rails, vats and plants as before.
+3. "Check the insides" and the packaged tour on the first great building, before a second one goes in.
+4. How long the check takes on the Furnace Palace.
