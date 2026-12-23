@@ -60,15 +60,17 @@ Not applied, not compiled, not seen. It stands alone: it touches no script but o
 
 ## Release 3: small birds (drafted, `living-world/3-small-birds.patch`)
 Not applied, not compiled, not seen. It stands alone and applies with or without releases 1 and 2. No Blender: the shape is written in code.
-- **The player sees:** flocks of 3 to 8 that peck, look about and hop in streets, yards and fields. They let you near if you stand still (about 2 m), are off at 5 m when you walk and at 9 m when you run, and leave for a fight, for rain and at dusk. After about 40 to 60 s another flock comes down. Townsfolk who walk through them only make them flutter aside.
+- **The player sees:** flocks of 3 to 8 that peck, look about and hop in market squares, earth streets, lanes, yards and fields, on bare ground first and on grass only where there is none. They let you near if you stand still (about 2 m), are off at 5 m when you walk and at 9 m when you run, and leave for a fight, for rain and at dusk. After about 40 to 60 s another flock comes down. Townsfolk who walk through them only make them flutter aside.
 - **Kinds, by colour and size, none over 30 cm:** sparrow, dove, wagtail, jackdaw, lark, snow finch, sandpiper, parakeet, mynah, one or two to a land; none in Ember. Wagtails and sandpipers keep near water. Crows, gulls and magpies are left out as not small.
 - **Cap:** 3 flocks of 8 (2 on Lighter), within about 60 m.
+- **Not on paving:** the city's stone paving is a sheet over the ground with nothing solid, and birds would sink into it, so they keep off it, and out of rice water. Both are known by their names in the built land: whoever renames "Paving", "Fields and fences" or "Water ..." has to change `Birds.cs` too. Each tile is looked over once as it comes in; the check says how many pieces it read.
+- **Walls:** each bird tries its own way before it flies; one with no way goes straight up.
 - **Not prey:** no name over them, nothing can strike them, nothing is paid or saved.
 - **An owner's model later:** the shape is only in `BirdShape.cs`. A model must fill the same lists: each point with wings spread and folded, its part and its colour.
 - **Cost (reckoned, not measured):** one draw of about 2,500 points, a few rays a second. The check measures it.
-- **Sound:** `Birds.Here.Bursts` goes up by one when a flock bursts up; `BurstAt` and `BurstKind` say where and which.
-- **Check:** `bash unity/out/handover/game.sh birds -savecheck birds -shots`, 4 to 8 minutes (an estimate): they stand on open ground, are off before you reach them, come back, and stay away by night and in rain; frame time with and without. With `-only <land>` it does the same in another land.
-- **Pictures** (the check takes them): two of them pecking from 8 m, two of the burst. Take Azure, Frostpeak, the Coast and the Jungle, for the kinds. Look for: birds that read as birds, feet on the ground, no bird flying through a wall. They throw no shadow, which may make them seem to float.
+- **Sound:** `Birds.Here.Bursts` goes up by one when a flock goes up, for dusk and rain too, so a sound must ask how far off it is; `BurstAt` and `BurstKind` say where and which.
+- **Check:** `bash unity/out/handover/game.sh birds -savecheck birds -shots`, 6 to 12 minutes (an estimate): the shader runs, they stand on open ground and not in paving or rice, come back after a fast flight, are off before you reach them, come back, and stay away by night and in rain; frame time with and without. With `-only <land>` it does the same in another land; in Ember it only looks that there are none.
+- **Pictures** (the check takes them): two of them pecking from 8 m, two of the burst, and the same view with and without them. If those two are alike, nothing is drawn. Take Azure, Frostpeak, the Coast and the Jungle, for the kinds. Look for: birds that read as birds, feet on the ground, no bird flying through a wall. They throw no shadow, which may make them seem to float.
 
 ## Questions for the owner
 1. **May small birds be made by code?** Answered 2026-12-23: "Yes, make them". Small birds only, no other creature.

@@ -134,17 +134,17 @@ index 0000000..1288784
 +guid: 950fd3b350334851879f375193b519e8
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/BirdTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/BirdTour.cs
 new file mode 100644
-index 0000000..9116879
+index 0000000..c75d9d2
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/BirdTour.cs
-@@ -0,0 +1,66 @@
+@@ -0,0 +1,95 @@
 +// Whether the small birds behave, in the packaged game (Birds.cs):
 +//
 +//   AscendantDao.exe -savecheck birds -account <dir> -out <dir> [-shots] [-only <land>]
 +//
 +// Four to eight minutes. savecheck-birds.txt: PASS or FAIL: they stand on open ground, are off before you reach them, come back, and
-+// stay away by night and in rain; never more than there is room for. TIME: the frames with and without. -only goes to a land of that name and
-+// takes its pictures there.
++// stay away by night and in rain, and come back after a fast flight too; never more than there is room for. TIME: the frames with and without.
++// -only goes to a land of that name and takes its pictures there; in the burnt land, where none live, it only looks that there are none.
 +using System;
 +using System.Collections;
 +using System.Collections.Generic;
@@ -173,20 +173,39 @@ index 0000000..9116879
 +        }
 +        int Standing() { Vector3 at; float off; return Standing(out at, out off); }
 +
++        /// <summary>Not by the rule the birds go by: how many stand within 0.7 m of a point of the paving, or over a box of rice water.</summary>
++        int OnSheets()
++        {
++            var sheets = new List<MeshFilter>(); foreach (var f in FindObjectsByType<MeshFilter>(FindObjectsInactive.Exclude)) { var up = f.transform.parent; if (up != null && up.name == "Paving" || f.name.StartsWith("Water paddy") || f.name.StartsWith("Water level")) sheets.Add(f); }
++            int n = 0; Vector3 at;
++            for (int i = 0; i < birds.Room; i++)
++            {
++                if (!birds.Stands(i, out at)) continue;
++                foreach (var f in sheets)
++                {
++                    var r = f.GetComponent<Renderer>(); if (r == null) continue; var b = r.bounds; if (at.x < b.min.x || at.x > b.max.x || at.z < b.min.z || at.z > b.max.z) continue;
++                    bool on = f.sharedMesh == null || !f.sharedMesh.isReadable; if (!on) foreach (var v in f.sharedMesh.vertices) if (Flat(f.transform.TransformPoint(v), at) < 0.7f) { on = true; break; }
++                    if (on) { n++; break; }
++                }
++            }
++            return n;
++        }
++
 +        public IEnumerator Run(SaveKeeper keeper, string file)
 +        {
 +            k = keeper; w = k.rig.walker; dir = Path.GetDirectoryName(file); shots = Array.IndexOf(Environment.GetCommandLineArgs(), "-shots") >= 0; birds = Birds.Here; var sky = Weather.Here; string only = Route.Arg("-only");
 +            k.Hud.CloseAll(); k.clock.running = false; k.clock.hour = 10f; if (birds == null || sky == null) { File.WriteAllText(file, "FAIL no birds or no weather in this world\n"); Application.Quit(1); yield break; }
 +            sky.Hold("clear"); var gate = Array.Find(k.places, q => only != null ? q.region == only : q.region == "azureFoothills" && q.id == SaveKeeper.Arrival); if (gate == null) { File.WriteAllText(file, "FAIL no such land: " + only + "\n"); Application.Quit(1); yield break; }
 +            k.rig.ReturnNear(gate.at, gate.facing); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true;
++            if (Birds.Of(gate.region) == null) { yield return new WaitForSeconds(25f); Say(birds.Awake == 0, "no birds live in " + gate.region + ", by design: " + birds.Awake + " after 25 s"); End(file); yield break; }
 +
 +            yield return Until(() => Standing() >= 3, 90f); yield return new WaitForSeconds(3f); Vector3 at, there; float off; int down = Standing(out at, out off), bad = 0;
 +            for (int i = 0; i < birds.Room; i++) { Vector3 b; if (birds.Stands(i, out b) && (!Birds.Ground(b, out there) || Mathf.Abs(there.y - b.y) > 0.06f)) bad++; }
-+            Say(down >= 3 && bad == 0, "birds in " + TileStreamer.HereId + ": " + down + " stand, " + bad + " of them not on open ground"); if (down < 3) { End(file); yield break; }
++            Say(down >= 3 && bad == 0, "birds in " + TileStreamer.HereId + ": " + down + " stand, " + bad + " of them not on open ground"); int sheets = OnSheets(); Say(sheets == 0, sheets + " stand in paving or rice water (read point by point " + Birds.Pieces + ", as boxes " + Birds.Boxes + ": many boxes keep them out of whole quarters)"); if (down < 3) { End(file); yield break; }
 +
 +            // Up to within eight metres for the picture, then on at a walk until they are off.
 +            var back = w.transform.position - at; back.y = 0f; back = back.sqrMagnitude > 1f ? back.normalized : Vector3.forward; k.rig.ReturnNear(at + back * 8f, Quaternion.LookRotation(-back).eulerAngles.y); yield return null; yield return Until(() => !k.rig.Holding, 60f); w.enabled = true; yield return new WaitForSeconds(3f);
-+            yield return Shot("1-pecking"); yield return new WaitForSeconds(0.6f); yield return Shot("2-pecking"); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; yield return Frames(); float with = middle;
++            yield return Shot("1-pecking"); yield return new WaitForSeconds(0.6f); yield return Shot("2-pecking"); Say(birds.Drawn, "their shader is in the game and runs on this machine"); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; yield return Frames(); float with = middle;
 +            if (Standing(out at, out off) < 1) { yield return Until(() => Standing() >= 3, 120f); Standing(out at, out off); }
 +            int before = birds.Bursts; float least = off, end = Time.time + 25f; w.steerRun = false;
 +            while (birds.Bursts == before && Time.time < end) { if (Standing(out at, out off) == 0) break; least = Mathf.Min(least, off); w.steerTo = at; yield return null; }
@@ -196,6 +215,16 @@ index 0000000..9116879
 +
 +            birds.none = true; yield return Until(() => birds.Awake == 0, 10f); yield return Frames(); said.Add("TIME middle frame " + with.ToString("0.00") + " ms with them, " + middle.ToString("0.00") + " ms without"); birds.none = false;
 +            float asked = Time.time; yield return Until(() => Standing() >= 3, 150f); Say(Standing() >= 3, "back again after " + (Time.time - asked).ToString("0") + " s: " + Standing() + " stand");
++            // The same view with them and without: if the two are alike, nothing is drawn, whatever the counts say.
++            if (Standing(out at, out off) > 0)
++            {
++                back = w.transform.position - at; back.y = 0f; back = back.sqrMagnitude > 1f ? back.normalized : Vector3.forward; k.rig.ReturnNear(at + back * 8f, Quaternion.LookRotation(-back).eulerAngles.y); yield return null; yield return Until(() => !k.rig.Holding, 60f); w.enabled = true; yield return new WaitForSeconds(3f);
++                yield return Shot("5-with"); yield return new WaitForSeconds(0.5f); birds.none = true; yield return Until(() => birds.Awake == 0, 10f); yield return Shot("6-without"); yield return new WaitForSeconds(0.5f); birds.none = false;
++            }
++            // Fast through the air until the last is left behind, then down again: they must come as before.
++            var start = w.transform.position; var ahead = w.transform.forward; w.Fly(); w.steerRun = true; w.steerTo = start + ahead * 5000f; yield return Until(() => Flat(start, w.transform.position) > 200f && birds.Awake == 0, 40f);
++            float flown = Flat(start, w.transform.position); w.steerTo = null; w.steerRun = false; w.Fly(); yield return Until(() => !w.Flying, 30f); k.rig.ReturnNear(start, 0f); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; asked = Time.time; yield return Until(() => Standing() >= 3, 150f);
++            Say(flown > 200f && Standing() >= 3, "after a flight of " + flown.ToString("0") + " m: " + Standing() + " stand after " + (Time.time - asked).ToString("0") + " s");
 +            sky.Hold("violent:rain"); yield return Until(() => birds.Awake == 0, 12f); yield return new WaitForSeconds(5f); Say(birds.Awake == 0, "in a downpour: " + birds.Awake);
 +            sky.Hold("clear"); yield return Until(() => Standing() >= 3, 150f); int day = Standing(); k.clock.hour = 23f; yield return Until(() => birds.Awake == 0, 12f); yield return new WaitForSeconds(5f); Say(day >= 3 && birds.Awake == 0, "by night: " + birds.Awake + " (" + day + " before)");
 +            Say(most <= birds.Room, "never more awake than " + most + ", room for " + birds.Room); End(file);
@@ -214,17 +243,19 @@ index 0000000..f064ac5
 +guid: f0b46f520fdc49f492a28b6341512e30
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Birds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Birds.cs
 new file mode 100644
-index 0000000..4715ca0
+index 0000000..c79cc75
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Birds.cs
-@@ -0,0 +1,225 @@
+@@ -0,0 +1,298 @@
 +// Small birds that come down to peck in streets, yards and fields, and burst up when somebody comes near. A flock is of one kind, and
 +// the kinds are those of the land. They come by day and in dry weather, and some time after they were scared off they are back.
 +//
 +// The owner allowed small birds made by code (2026-12-23): none here is longer than 30 cm. They are no prey: nothing can strike, catch or
 +// name them, nothing is paid and nothing is saved. At most three flocks of eight are awake, one draw for all. It starts itself.
 +using System;
++using System.Collections.Generic;
 +using UnityEngine;
++using UnityEngine.SceneManagement;
 +
 +namespace AscendantDao.Game
 +{
@@ -264,7 +295,7 @@ index 0000000..4715ca0
 +        }
 +
 +        struct Bird { public bool on, away; public Vector3 at, from, mid, to; public float yaw, begins, lasts, next, dips, size, own; }
-+        sealed class Flock { public Kind kind; public Vector3 spot; public bool here; public float again; }
++        sealed class Flock { public Kind kind; public Vector3 spot; public bool here; public float again; public int tries; }
 +
 +        const int Flocks = 3, Each = 8, Most = Flocks * Each; const float Gone = 62f, Quiet = 45f;
 +        static readonly int AtId = Shader.PropertyToID("_At"), HowId = Shader.PropertyToID("_How"), CoatsId = Shader.PropertyToID("_Coats");
@@ -273,13 +304,15 @@ index 0000000..4715ca0
 +        Mesh mesh; Material paint; MaterialPropertyBlock block; Walker walker; Kind[] kinds; string land; bool welcome; float look, people, pace; Vector3 was;
 +
 +        public static Birds Here { get; private set; }
-+        /// <summary>For the checks and for sounds: how many are to be seen; how often a flock has burst up, where the last did and of what kind.</summary>
++        /// <summary>For the checks and for sounds: how many are awake; how often a flock has gone up (for dusk, rain and caves too, so a sound asks how far off), where the last did and of what kind.</summary>
 +        public int Awake { get; private set; }
 +        public int Bursts { get; private set; }
 +        public Vector3 BurstAt { get; private set; }
 +        public Kind BurstKind { get; private set; }
 +        /// <summary>For the checks: none at all.</summary>
 +        [NonSerialized] public bool none;
++        /// <summary>For the checks: their shader is in the game and runs on this machine.</summary>
++        public bool Drawn { get { return paint != null && paint.shader != null && paint.shader.isSupported && paint.shader.name == "AscendantDao/Birds"; } }
 +
 +        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
 +        static void Boot()
@@ -305,10 +338,73 @@ index 0000000..4715ca0
 +            return sky == null || !(sky.Falling > 0.15f && (sky.Now.falls == Weather.Falls.Rain || sky.Now.falls == Weather.Falls.Snow || sky.Now.falls == Weather.Falls.Dust)) && sky.Wind < 0.6f;
 +        }
 +
-+        /// <summary>The open ground at a place: nothing over it, dry, and not steep.</summary>
++        // Paving is a sheet laid a few centimetres over the ground, with nothing solid, and rice water is only drawn: both are known by their
++        // names (FoothillsKits.PavingTile, FoothillsFields.VillageTile) and kept as metre squares, or as boxes where a mesh cannot be read.
++        sealed class Covers { public readonly HashSet<long> cells = new HashSet<long>(); public readonly List<Bounds> boxes = new List<Bounds>(); }
++        static readonly Dictionary<Scene, Covers> covered = new Dictionary<Scene, Covers>(); static readonly List<Scene> left = new List<Scene>();
++        /// <summary>For the checks: how many pieces were read point by point, and how many only as a box.</summary>
++        public static int Pieces { get; private set; }
++        public static int Boxes { get; private set; }
++
++        static long Cell(float x, float z) { return ((long)Mathf.FloorToInt(x) << 32) ^ (uint)Mathf.FloorToInt(z); }
++
++        /// <summary>One tile a call that has not been looked over yet; true when all are. Those that have gone are forgotten.</summary>
++        static bool Known()
++        {
++            left.Clear(); left.AddRange(covered.Keys); Scene fresh = default(Scene); bool all = true;
++            for (int i = 0; i < SceneManager.sceneCount; i++) { var s = SceneManager.GetSceneAt(i); if (!s.isLoaded) continue; if (covered.ContainsKey(s)) left.Remove(s); else if (all) { all = false; fresh = s; } }
++            foreach (var s in left) covered.Remove(s); if (all) return true;
++            var c = new Covers(); covered[fresh] = c;
++            foreach (var root in fresh.GetRootGameObjects())
++            {
++                bool paving = root.name == "Paving"; if (!paving && root.name != "Fields and fences") continue;
++                foreach (var f in root.GetComponentsInChildren<MeshFilter>()) if (paving || f.name.StartsWith("Water", StringComparison.Ordinal)) Cover(c, f);
++            }
++            return false;
++        }
++
++        static void Cover(Covers c, MeshFilter f)
++        {
++            var mesh = f.sharedMesh; if (mesh == null) return;
++            if (!mesh.isReadable || mesh.name.StartsWith("Combined", StringComparison.Ordinal)) { var r = f.GetComponent<Renderer>(); if (r != null) { c.boxes.Add(r.bounds); Boxes++; } return; }
++            Pieces++; var at = f.transform.localToWorldMatrix; var v = mesh.vertices; for (int i = 0; i < v.Length; i++) { v[i] = at.MultiplyPoint3x4(v[i]); c.cells.Add(Cell(v[i].x, v[i].z)); }
++            var t = mesh.triangles;
++            for (int i = 0; i < t.Length; i += 3)
++            {
++                Vector3 a = v[t[i]], b = v[t[i + 1]] - a, d = v[t[i + 2]] - a; float longest = Mathf.Max(b.magnitude, d.magnitude, (b - d).magnitude); if (longest < 1.8f) continue; // its corners are near enough together
++                int n = Mathf.CeilToInt(longest / 0.7f); for (int j = 0; j <= n; j++) for (int k = 0; k <= n - j; k++) { var q = a + b * (j / (float)n) + d * (k / (float)n); c.cells.Add(Cell(q.x, q.z)); }
++            }
++        }
++
++        static bool Covered(Vector3 p)
++        {
++            foreach (var c in covered.Values)
++            {
++                for (int i = 0; i < 9; i++) if (c.cells.Contains(Cell(p.x + (i % 3 - 1) * 0.6f, p.z + (i / 3 - 1) * 0.6f))) return true;
++                foreach (var b in c.boxes) if (p.x > b.min.x && p.x < b.max.x && p.z > b.min.z && p.z < b.max.z) return true;
++            }
++            return false;
++        }
++
++        /// <summary>Trodden or bare ground, where a small bird is seen: the paint's fourth layer.</summary>
++        static bool Bare(Vector3 p)
++        {
++            RaycastHit hit; if (!Solid(p + Vector3.up, p - Vector3.up, out hit)) return false; var ground = hit.collider as TerrainCollider; if (ground == null) return false; var d = ground.terrainData; if (d.alphamapLayers < 4) return false;
++            var q = p - ground.transform.position; return d.GetAlphamaps(Mathf.Clamp((int)(q.x / d.size.x * d.alphamapWidth), 0, d.alphamapWidth - 1), Mathf.Clamp((int)(q.z / d.size.z * d.alphamapHeight), 0, d.alphamapHeight - 1), 1, 1)[0, 0, 3] > 0.4f;
++        }
++
++        /// <summary>Whether a bird can fly this bend with nothing in its way.</summary>
++        static bool Free(Vector3 from, Vector3 mid, Vector3 to)
++        {
++            RaycastHit hit; var up = Vector3.up * 0.2f; var last = from + up;
++            for (int i = 1; i <= 5; i++) { float s = i / 5f; var p = Vector3.Lerp(Vector3.Lerp(from, mid, s), Vector3.Lerp(mid, to, s), s) + up; if (Solid(last, p, out hit)) return false; last = p; }
++            return true;
++        }
++
++        /// <summary>The open ground at a place: nothing over it, dry, not steep, and neither paved nor under rice.</summary>
 +        public static bool Ground(Vector3 p, out Vector3 at)
 +        {
-+            at = p; RaycastHit hit; if (!Solid(p + Vector3.up * 16f, p - Vector3.up * 16f, out hit)) return false;
++            at = p; if (Covered(p)) return false; RaycastHit hit; if (!Solid(p + Vector3.up * 16f, p - Vector3.up * 16f, out hit)) return false;
 +            var ground = hit.collider as TerrainCollider; if (ground == null || hit.normal.y < 0.9f) return false; at = hit.point; bool hot; if (Waters.Over(at, out hot) > at.y - 0.03f) return false;
 +            var data = ground.terrainData; var local = at - ground.transform.position; return Mathf.Abs(data.GetInterpolatedHeight(local.x / data.size.x, local.z / data.size.z) - local.y) < 0.3f; // not the shape of a tree
 +        }
@@ -320,7 +416,8 @@ index 0000000..4715ca0
 +        /// <summary>One place looked at for a flock that has none. In view they come down out of the sky; elsewhere they have been there all along.</summary>
 +        void Settle(int f, Vector3 you)
 +        {
-+            var o = flocks[f]; Vector3 spot; if (!Ground(you + Quaternion.Euler(0f, UnityEngine.Random.value * 360f, 0f) * Vector3.forward * UnityEngine.Random.Range(14f, 34f), out spot)) return;
++            var o = flocks[f]; o.tries++; Vector3 spot; if (!Ground(you + Quaternion.Euler(0f, UnityEngine.Random.value * 360f, 0f) * Vector3.forward * UnityEngine.Random.Range(14f, 34f), out spot)) return;
++            if (o.tries < 30 && !Bare(spot)) return; // grass only where nothing better is found
 +            foreach (var other in flocks) if (other != o && other.here && Flat(other.spot, spot) < 14f) return;
 +            var kind = kinds[UnityEngine.Random.Range(0, kinds.Length)]; if (kind.shore && !Shore(spot)) return;
 +            bool seen = InView(spot); var way = Vector3.zero; if (seen && !Sky(spot, you, out way)) return;
@@ -329,11 +426,11 @@ index 0000000..4715ca0
 +            {
 +                all[first + i].on = false; Vector3 at; var off = UnityEngine.Random.insideUnitCircle * 2.4f; if (n >= many || !Ground(spot + new Vector3(off.x, 0f, off.y), out at) || Mathf.Abs(at.y - spot.y) > 0.8f) continue;
 +                var b = new Bird { on = true, at = at, yaw = UnityEngine.Random.value * 6.28f, size = kind.length * UnityEngine.Random.Range(0.92f, 1.08f), own = UnityEngine.Random.value, next = Time.time + UnityEngine.Random.value * 2f };
-+                if (seen) { b.to = at; b.at = b.from = at + way; b.mid = at + new Vector3(way.x * 0.35f, way.y * 0.25f, way.z * 0.35f); b.begins = Time.time + 0.5f * b.own; b.lasts = 3f + 0.6f * b.own; }
++                if (seen) { b.to = at; b.at = b.from = at + way; b.mid = at + new Vector3(way.x * 0.35f, way.y * 0.25f, way.z * 0.35f); b.begins = Time.time + 0.5f * b.own; b.lasts = 3f + 0.6f * b.own; if (!Free(b.from, b.mid, b.to)) continue; }
 +                all[first + i] = b; for (int c = 0; c < 4; c++) coats[(first + i) * 4 + c] = kind.coat[c]; n++;
 +            }
 +            if (n < 3) { for (int i = 0; i < Each; i++) all[first + i].on = false; return; }
-+            o.kind = kind; o.spot = spot; o.here = true;
++            o.kind = kind; o.spot = spot; o.here = true; o.tries = 0;
 +        }
 +
 +        /// <summary>A way up and off with nothing in it, away from `from` as far as may be.</summary>
@@ -353,7 +450,8 @@ index 0000000..4715ca0
 +            for (int i = f * Each; i < f * Each + Each; i++)
 +            {
 +                if (!all[i].on || all[i].away) continue; var b = all[i]; var to = b.at + way + UnityEngine.Random.insideUnitSphere * 5f;
-+                b.from = b.at; b.to = to; b.mid = b.at + new Vector3(way.x * 0.25f, way.y * 0.45f, way.z * 0.25f); b.away = true; b.begins = Time.time + (b.lasts > 0f ? 0f : 0.3f * b.own); b.lasts = 3f + b.own; all[i] = b; n++;
++                b.from = b.at; b.to = to; b.mid = b.at + new Vector3(way.x * 0.25f, way.y * 0.45f, way.z * 0.25f); if (!Free(b.from, b.mid, b.to)) { b.to = b.at + new Vector3(UnityEngine.Random.Range(-1.5f, 1.5f), 26f, UnityEngine.Random.Range(-1.5f, 1.5f)); b.mid = Vector3.Lerp(b.at, b.to, 0.5f); } // straight up: the ground they stand on has nothing over it
++                b.away = true; b.begins = Time.time + (b.lasts > 0f ? 0f : 0.3f * b.own); b.lasts = 3f + b.own; all[i] = b; n++;
 +            }
 +            o.here = false; o.again = Time.time + Quiet * UnityEngine.Random.Range(0.8f, 1.4f); if (n == 0) return;
 +            Bursts++; BurstAt = o.spot; BurstKind = o.kind;
@@ -366,11 +464,12 @@ index 0000000..4715ca0
 +            {
 +                look = now + 0.4f; if (land != TileStreamer.HereId) { land = TileStreamer.HereId; kinds = Of(land); }
 +                welcome = Welcome(); if (walker == null) walker = FindAnyObjectByType<Walker>();
-+                if (walker != null && welcome && pace < 12f && !walker.Flying) for (int f = 0; f < (Settings.Preset == 0 ? Flocks : 2); f++) if (!flocks[f].here && now >= flocks[f].again && !Any(f)) { Settle(f, walker.transform.position); break; }
++                if (walker != null && welcome && Known() && pace < 12f && !walker.Flying) for (int f = 0; f < (Settings.Preset == 0 ? Flocks : 2); f++) if (!flocks[f].here && now >= flocks[f].again && !Any(f)) { Settle(f, walker.transform.position); break; }
 +            }
-+            if (walker == null || Awake == 0 && !Any()) return;
++            if (walker == null) return;
 +            float dt = Time.deltaTime; var you = walker.transform.position; if (dt <= 0f) { Draw(you); return; }
 +            float step = (you - was).magnitude; pace = step > 4f ? 0f : Mathf.Lerp(pace, step / dt, 1f - Mathf.Exp(-5f * dt)); was = you; // set down somewhere else is not running
++            if (Awake == 0 && !Any()) return; // only now: how fast one goes has to be known while there are none, too
 +            // One who stands still is let near; one who runs is not.
 +            float shy = Mathf.Lerp(2.2f, 5.5f, Mathf.InverseLerp(0.3f, 2f, pace)) + Mathf.Lerp(0f, 4f, Mathf.InverseLerp(3f, 7f, pace)); if (walker.Flying) shy = 11f; bool fight = Hunts.Here != null && Hunts.Here.Threatened;
 +            for (int f = 0; f < Flocks; f++)
@@ -405,9 +504,12 @@ index 0000000..4715ca0
 +        /// <summary>To a place close by, if there is open ground there.</summary>
 +        static void Hop(ref Bird b, Vector3 by, float lasts)
 +        {
-+            Vector3 at; if (!Ground(b.at + by, out at) || Mathf.Abs(at.y - b.at.y) > 0.8f) return;
++            Vector3 at; if (!Ground(b.at + by, out at) || Mathf.Abs(at.y - b.at.y) > 0.8f) return; RaycastHit hit; if (Solid(b.at + Vector3.up * 0.2f, at + Vector3.up * 0.2f, out hit)) return;
 +            b.from = b.at; b.to = at; b.mid = (b.at + at) * 0.5f + Vector3.up * (0.1f + by.magnitude * 0.4f); b.begins = Time.time; b.lasts = lasts; b.dips = 0f;
 +        }
++
++        /// <summary>Not there before it sets out from the sky, and smaller and smaller as it goes off into it.</summary>
++        static float Seen(Bird b) { if (b.lasts <= 0f) return 1f; float t = (Time.time - b.begins) / b.lasts; return b.away ? Mathf.Clamp01((1f - t) * 5f) : t < 0f ? 0f : 1f; }
 +
 +        static void Live(ref Bird b, int i, float dt)
 +        {
@@ -430,7 +532,7 @@ index 0000000..4715ca0
 +                    else { b.next = now + 0.5f + 1.5f * UnityEngine.Random.value; float turn = b.yaw + UnityEngine.Random.Range(-1.1f, 1.1f); if (c < 0.75f) b.yaw = turn; else Hop(ref b, new Vector3(Mathf.Sin(turn), 0f, Mathf.Cos(turn)) * UnityEngine.Random.Range(0.12f, 0.35f), 0.2f); }
 +                }
 +            }
-+            Here.ats[i] = new Vector4(b.at.x, b.at.y, b.at.z, b.yaw); Here.hows[i] = new Vector4(open, bend, b.size, beat);
++            Here.ats[i] = new Vector4(b.at.x, b.at.y, b.at.z, b.yaw); Here.hows[i] = new Vector4(open, bend, b.size * Seen(b), beat);
 +        }
 +
 +        void Draw(Vector3 you)
