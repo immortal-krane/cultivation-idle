@@ -237,6 +237,57 @@ Do not use the Park Service's arrowhead badge. The game has no credits page that
 3. New voices (gulls, wolves, wagon, ravens…) need their own lines in `LandSound.cs`: a small second patch, `sound-2-recordings`. I will draft it from the owner's answers.
 4. Whether to ship the originals or only the cuts: only the cuts, some 20 MB before Unity packs them.
 
+## Part 4. Sounds for deeds, beasts, people and places (2026-12-23)
+
+The owner approved more sounds. **Nobody has listened to any of this, and nothing was compiled or tried in Unity.** I cannot hear. I chose by file name, by measuring, and for some by pictures of the sound, so some will be wrong.
+
+### The drafts
+
+| Patch | What it is for |
+| --- | --- |
+| `sound-2-actions` | Work by hand by craft; sword, techniques, breakthrough, flying, landing, steps in water, doors, pages, map, spirit stones, eating, pills, hidden things opened |
+| `sound-3-monsters` | The 77 kinds and 16 terrors of the hunting grounds: at ease, sees you, attacks, hurt, falls |
+| `sound-4-folk` | Townsfolk by man, woman, old man, old woman, child; 40 named people |
+| `sound-5-nature` | Market murmur, surf, sea caves, jungle nights, camels, a wagon and other calls, by land and hour |
+
+In that order, after `sound-1-lands`; the last three need `sound-2`. The folder `sounds/Assets` is copied over `unity/AscendantDaoSteam/Assets` first.
+
+### One place for every sound
+
+`Assets/Sounds/Resources/Sounds/book.txt`: one line a sound, with its recordings, loudness, pitch and distance. `#` before a line drops it; another file name changes it. Then run `node check-book.mjs`. `arts.txt` beside it says which technique sounds like what.
+
+### How it is meant to behave
+
+- The new scripts only look at what the game already shows. No blow, timing, reward or save hangs on a sound.
+- At most 12 voices out in the world, of them 5 for beasts at ease or hurt and 2 for people. Attacks and falls come first, people last.
+- A roof between you and a voice makes it dull and quiet. The Effects slider covers all.
+- A recording is fetched when first wanted and never waited for. Until then the old sound plays, or none.
+- Townsfolk rest some seconds between any two voices, and 40 to 80 before the same person again. Named people greet you as you come up, not twice in two minutes.
+- Most techniques have no element in the game's data. Those sound by their path: sword, fist, bow and so on.
+
+### Size and rights
+
+736 cuts, 38.8 MB as plain files. The size in the build is not measured. `sounds/SOURCES.csv` gives file, seconds, author, licence and page: 711 are marked CC0 on their pages, 25 are the Park Service's. **Those 25 are public domain, not CC0, and the go-ahead was for CC0, so they are not in git.** They lie in this folder on the main PC. Without them their lines are silent.
+
+### Left out
+
+- The Ghost and Lich voice pack: may be machine-made, and may hold words.
+- The spoken spell names in the women's voice pack.
+- Not drafted: a sound for reading apart from the page, paying on the map, a temple chant, plunging into deep water, oxen.
+- `birds.up` is in the list, and nothing plays it yet. Offered to living-world for its small birds.
+
+### Checked
+
+- `check-book.mjs`: 686 lines, 0 wrong. Every line has its recordings and each recording a source. No two kinds share a recording for the same event within 10% in pitch. A terror's recordings are used by nothing else. No two named people share a recording within 3% in pitch. Whether 3% can be heard is for an ear to say.
+- Every monster of `hunt.ts` and every person with a place in `Folk.cs` has lines.
+- `listen.html`, in a browser without a net: all 736 cuts load, the first 25 play, no sideways scroll at 375 wide.
+- The patches went on in order over `home-1`, `home-2` and `sound-1` on a throwaway index, and `living-world` 1 to 3 went on after them.
+- Not mine, found on the way: `fights-and-movement/1` does not go on to today's code even alone; 2 and 4 failed too, tried after mine. prep-code has been told.
+
+### To try in the game
+
+A market at noon and at night; a hunt with several beasts; a terror; each craft; a door from inside and outside; a technique of each element; the frame time as a town is entered.
+
 ## What was checked, and what was not
 
 | Check | Result |

@@ -1,0 +1,742 @@
+# Every sound that can be changed without code. One line, one thing heard:
+#   name | recordings | how loud | how high | heard from how many metres | more
+# Recordings are the files beside this list, without .wav; with several, one is picked each time.
+# How loud: 0 to 1. How high: 1 is as recorded, 0.8 lower, 1.2 higher. Metres: 0 for the cultivator's own sounds.
+# "more" is for places only: wild, town, any or loop; from hour-to hour; seconds between two.
+# Put # before a line to silence it: hand work and swords then go back to what they had before.
+
+# ACTIONS: work done by hand. "hand.<the work>.<the sound>" is used first, then "hand.<the sound>".
+hand.Rock | pick-0 pick-1 pick-2 pick-3 pick-4 pick-5 pick-6 pick-7 | 0.9 | 1 | 0
+hand.Crack | rock rp-stones_01 rp-stones_04 cm-explosion_crunch_002 | 0.9 | 1 | 0
+hand.Wood | axe-0 mw-wood_hit_07 mw-wood_hit_09 mw-wood_hammer_01 | 0.9 | 1 | 0
+hand.Split | mw-wood_breaking_01 mw-wood_breaking_02 fell-0 mw-wood_falling_01 | 0.9 | 1 | 0
+hand.Snip | rp-blade_01 rp-blade_02 rp-blade_03 mw-tools_07 | 0.8 | 1 | 0
+hand.Rustle | ru-01 ru-05 ru-08 ru-10 ru-12 ru-16 ru-18 ru-20 | 0.8 | 1 | 0
+hand.Ring | forger smith cm-Impact_01 sc-4 | 0.8 | 1 | 0
+hand.Hiss | s2-air_01 s2-air_02 | 0.6 | 1 | 0
+hand.Plop | s1-plop_01 s1-plop_02 wt-splash_09 wt-splash_10 | 0.8 | 1 | 0
+hand.Splash | wt-splash_08 wt-splash_11 fsplash ws-04 | 0.9 | 1 | 0
+hand.Blow | flame s2-air_03 | 0.6 | 1 | 0
+hand.Reel | reel-0 reel-1 reel-2 | 0.8 | 1 | 0
+hand.Tap | rp-item_wood_01 rp-item_wood_02 rp-item_wood_03 mw-wood_hit_04 mw-wood_hit_05 | 0.8 | 1 | 0
+hand.Chime | rp-item_gem_04 bd-2 bd-3 | 0.5 | 1 | 0
+hand.Pot.Tap | s1-pot_01 s1-pot_02 s1-dishes_02 cu-fork_on_dish_01 | 0.6 | 1 | 0
+hand.Pot.Plop | wt-bubble_01 wt-bubble_02 bub-single1 | 0.8 | 1 | 0
+hand.Paper.Tap | s1-paper_01 s1-paper_02 s1-paper_04 | 1 | 1 | 0
+hand.Paper.Rustle | bk-3 bk-6 rp-book_01 | 0.7 | 1 | 0
+hand.Glyph.Rock | rp-item_stone_02 rp-item_stone_03 rp-item_stone_04 | 0.8 | 1 | 0
+hand.Array.Tap | rp-item_stone_01 s2-stones_02 rp-item_gem_01 | 0.8 | 1 | 0
+hand.Forge.Tap | rp-metal_01 rp-metal_02 mw-hammer_04 | 0.6 | 1 | 0
+hand.Puppet.Reel | mw-wood_squeak_01 mw-wood_squeak_02 | 0.8 | 1 | 0
+hand.Puppet.Tap | mw-wood_hit_01 mw-wood_hit_03 mw-hammer_03 | 0.7 | 1 | 0
+hand.Bowl.Plop | wt-slime_10 wt-slime_16 sl-3 | 0.6 | 1 | 0
+hand.Star.Tap | rp-item_gem_02 rp-item_gem_03 bo-3 | 0.8 | 1 | 0
+hand.Reap.Rustle | ru-03 ru-07 ru-13 ru-19 | 0.8 | 1 | 0
+hand.Sow.Rustle | dig s2-stones_01 s2-stones_03 | 0.6 | 1 | 0
+
+# ACTIONS: what the cultivator does.
+act.draw | ri-sword-unsheathe ri-sword-unsheathe2 ri-sword-unsheathe3 ri-sword-unsheathe5 | 0.45 | 1 | 0
+act.sheathe | rp-metal_03 mw-metal_close_01 | 0.3 | 1 | 0
+act.swing | sw-1 sw-2 sw-3 sw-4 sw-5 sw-6 sw-7 sw-8 | 0.28 | 1 | 0
+act.land | cm-impact_punch_medium_000 cm-impact_punch_medium_002 cm-impact_punch_medium_004 | 0.35 | 0.8 | 0
+act.takeoff | sp-Wind_Spell_Impact_1 sp-Wind_Spell_Impact_3 | 0.35 | 1 | 0
+act.touchdown | sp-Wind_Spell_Impact_2 | 0.25 | 1 | 0
+act.wade | s2-footstep_wet_01 s2-footstep_wet_02 s2-footstep_wet_03 ws-02 wt-splash_14 wt-splash_15 | 0.45 | 1 | 0
+act.breakthrough | s1-gong_01 sp-Healing_Spell_Impact_3 | 0.6 | 0.8 | 0
+act.breakthrough.hold | thunder-0 | 0.3 | 0.8 | 0
+act.breakthrough.fail | s1-gong_02 cavein-0 | 0.35 | 0.7 | 0
+act.page | bk-1 bk-2 bk-5 bk-7 bk-9 rp-book_04 | 0.35 | 1 | 0
+act.map.open | mapopen | 0.4 | 1 | 0
+act.map.shut | mapshut | 0.35 | 1 | 0
+act.coins | rp-item_coins_01 rp-item_coins_02 rp-item_coins_03 coin-1 coin-3 coin-4 ri-coin2 | 0.4 | 1 | 0
+act.eat | cr-1 cr-2 cr-4 cr-5 cr-7 c1-eat_01 | 0.35 | 1 | 0
+act.drink | li-swallow-01 li-swallow-04 li-swallow-05 li-bottle-open-03 | 0.4 | 1 | 0
+act.puton | ri-cloth ri-cloth-heavy | 0.35 | 1 | 0
+act.chest | chest mw-lock_open_01 rp-lock_01 | 0.55 | 1 | 0
+
+# ACTIONS: doors. Heard from the door itself.
+door.open | s1-door_01 s1-door_02 mw-door_open_01 creak-0 | 0.45 | 1 | 24
+door.shut | s1-door_close_01 s1-door_close_02 s1-door_close_03 s1-door_close_04 mw-wood_close_01 | 0.5 | 1 | 26
+
+# ACTIONS: techniques, by their element; "art.none" for the rest.
+art.fire | sp-Fire_Spell_Impact_1 sp-Fire_Spell_Impact_3 sp-Fire_Spell_Impact_5 | 0.42 | 1 | 0
+art.ice | sp-Ice_Spell_Impact_1 sp-Ice_Spell_Impact_4 coldsnap ic-LedasLuzta4 | 0.42 | 1 | 0
+art.water | sp-Water_Spell_Impact_1 sp-Water_Spell_Impact_2 sp-Water_Spell_Impact_3 | 0.42 | 1 | 0
+art.wood | sp-Plant_Spell_Impact_1 sp-Plant_Spell_Impact_3 sp-Plant_Spell_Impact_5 | 0.42 | 1 | 0
+art.earth | sp-Earth_Spell_Impact_1 sp-Earth_Spell_Impact_3 earth3 | 0.42 | 1 | 0
+art.metal | sc-1 sc-6 sc-9 sw-9 | 0.42 | 1 | 0
+art.lightning | sp-Lightning_Spell_Impact_1 sp-Lightning_Spell_Impact_3 zap-1 | 0.42 | 1 | 0
+art.wind | sp-Wind_Spell_Impact_4 sp-Wind_Spell_Impact_5 | 0.42 | 1 | 0
+art.dark | dk-01 dk-02 dk-03 | 0.42 | 1 | 0
+art.light | cure-1 cure-4 cure-7 | 0.42 | 1 | 0
+art.none | ri-magic1 | 0.42 | 1 | 0
+art.jian | sw-10 sw-9 | 0.4 | 1 | 0
+art.dao | sw-2 sw-5 | 0.5 | 0.75 | 0
+art.qiang | sw-1 sw-6 | 0.4 | 1.25 | 0
+art.gun | sw-10 sw-3 | 0.5 | 0.7 | 0
+art.bian | sw-1 sw-8 | 0.4 | 1.5 | 0
+art.shan | sp-Wind_Spell_Impact_4 sp-Wind_Spell_Impact_5 | 0.35 | 1.2 | 0
+art.gong | sw-6 sw-4 | 0.4 | 1.8 | 0
+art.quan | cm-impact_punch_medium_001 cm-impact_punch_medium_003 | 0.4 | 0.9 | 0
+art.soul | dk-01 dk-03 | 0.35 | 1.3 | 0
+art.poison | sl-1 bub1-0 | 0.4 | 1 | 0
+art.formation | cure-1 cure-4 | 0.35 | 0.65 | 0
+art.spell | ri-magic1 | 0.42 | 1 | 0
+art.kuilei | rp-chain_01 mw-wood_squeak_01 | 0.4 | 1 | 0
+art.hua | ru-07 ru-13 | 0.5 | 1.1 | 0
+art.shu | ru-03 ru-19 | 0.5 | 0.9 | 0
+
+# MONSTERS. monster.<kind>.<idle|warn|attack|hurt|die>. The terrors have recordings nobody else uses.
+
+# Azure Foothills
+monster.spiritRabbit.idle | c1-cute_01 c1-cute_02 | 0.17 | 1.35 | 37.5
+monster.spiritRabbit.warn | c1-cute_03 | 0.3 | 1.35 | 49.5
+monster.spiritRabbit.attack | c1-cute_04 | 0.3 | 1.35 | 37.5
+monster.spiritRabbit.hurt | c1-cute_05 | 0.24 | 1.35 | 37.5
+monster.spiritRabbit.die | c1-cute_06 | 0.3 | 1.35 | 42.5
+monster.greyWolf.idle | an-Growl_1 | 0.28 | 1 | 42.5
+monster.greyWolf.warn | sn5-0 sn5-1 | 0.5 | 1 | 54.5
+monster.greyWolf.attack | sna-0 sna-1 | 0.5 | 1 | 42.5
+monster.greyWolf.hurt | c1-barking_02 | 0.4 | 1 | 42.5
+monster.greyWolf.die | c1-howl | 0.5 | 1 | 47.5
+monster.greenSerpent.idle | c2-monster_14 | 0.22 | 1.05 | 40
+monster.greenSerpent.warn | c1-monster_02 | 0.4 | 1.05 | 52
+monster.greenSerpent.attack | c2-attack_03 rp-creature_monster_02 | 0.4 | 1.05 | 40
+monster.greenSerpent.hurt | c1-spit_01 | 0.32 | 1.05 | 40
+monster.greenSerpent.die | c2-die_04 | 0.4 | 1.05 | 45
+monster.ironbackBoar.idle | boar | 0.33 | 1 | 45
+monster.ironbackBoar.warn | c1-grunt_05 c1-grunt_04 | 0.6 | 1 | 57
+monster.ironbackBoar.attack | ba-Squeal | 0.6 | 1 | 45
+monster.ironbackBoar.hurt | c1-hurt_01 | 0.48 | 1 | 45
+monster.ironbackBoar.die | c2-monster_10 | 0.6 | 1 | 50
+monster.rogueCultivator.idle | c1-cough_01 c1-grunt_03 | 0.28 | 1 | 42.5
+monster.rogueCultivator.warn | c2-human_01 zs-humanYell1 | 0.5 | 1 | 54.5
+monster.rogueCultivator.attack | ss-01 ss-06 ss-04 | 0.5 | 1 | 42.5
+monster.rogueCultivator.hurt | ss-02 ss-09 | 0.4 | 1 | 42.5
+monster.rogueCultivator.die | zs-humanDeath1 | 0.5 | 1 | 47.5
+monster.moonshadowWolfKing.idle | an-Growl | 0.41 | 0.88 | 48.75
+monster.moonshadowWolfKing.warn | wolf6 | 0.75 | 0.88 | 60.75
+monster.moonshadowWolfKing.attack | sna-2 sna-3 | 0.75 | 0.88 | 48.75
+monster.moonshadowWolfKing.hurt | be-wolfman | 0.6 | 0.88 | 48.75
+monster.moonshadowWolfKing.die | sn3-0 | 0.75 | 0.88 | 53.75
+
+# Willowmere
+monster.paddyCrab.idle | c1-bug_01 | 0.19 | 1 | 38.75
+monster.paddyCrab.warn | c1-bug_02 | 0.35 | 1 | 50.75
+monster.paddyCrab.attack | c1-bug_03 | 0.35 | 1 | 38.75
+monster.paddyCrab.hurt | c1-bug_04 | 0.28 | 1 | 38.75
+monster.paddyCrab.die | c2-bug_11 | 0.35 | 1 | 43.75
+monster.willowGoose.idle | c2-misc_20 | 0.22 | 0.72 | 40
+monster.willowGoose.warn | c2-misc_17 | 0.4 | 0.72 | 52
+monster.willowGoose.attack | c2-misc_22 c2-misc_17 | 0.4 | 0.72 | 40
+monster.willowGoose.hurt | ba-Peeps | 0.32 | 0.72 | 40
+monster.willowGoose.die | c2-monster_13 | 0.4 | 0.72 | 45
+monster.waterBuffalo.idle | ba-Moo | 0.33 | 0.8 | 45
+monster.waterBuffalo.warn | yak | 0.6 | 0.8 | 57
+monster.waterBuffalo.attack | c2-grunt_07 | 0.6 | 0.8 | 45
+monster.waterBuffalo.hurt | c2-grunt_09 | 0.48 | 0.8 | 45
+monster.waterBuffalo.die | c2-grunt_06 | 0.6 | 0.8 | 50
+monster.walkingScarecrow.idle | ru-02 ru-11 | 0.25 | 1 | 41.25
+monster.walkingScarecrow.warn | mw-wood_cracking_02 mw-wood_cracking_04 | 0.45 | 1 | 53.25
+monster.walkingScarecrow.attack | mw-wood_hit_02 mw-wood_falling_06 | 0.45 | 1 | 41.25
+monster.walkingScarecrow.hurt | mw-wood_cracking_01 mw-wood_cracking_03 | 0.36 | 1 | 41.25
+monster.walkingScarecrow.die | mw-wood_falling_05 | 0.45 | 1 | 46.25
+monster.goldenCarpKing.idle | wt-bubble_01 bub1-0 | 0.41 | 0.9 | 48.75
+monster.goldenCarpKing.warn | wt-splash_01 | 0.75 | 0.9 | 60.75
+monster.goldenCarpKing.attack | m2-13 m2-7 | 0.75 | 0.9 | 48.75
+monster.goldenCarpKing.hurt | wt-slime_09 | 0.6 | 0.9 | 48.75
+monster.goldenCarpKing.die | wt-splash_05 | 0.75 | 0.9 | 53.75
+
+# Blackwind Marsh
+monster.marshToad.idle | c1-burp_01 | 0.25 | 0.95 | 41.25
+monster.marshToad.warn | c1-burp_02 | 0.45 | 0.95 | 53.25
+monster.marshToad.attack | c1-spit_02 | 0.45 | 0.95 | 41.25
+monster.marshToad.hurt | c1-burble_01 | 0.36 | 0.95 | 41.25
+monster.marshToad.die | sl-1 | 0.45 | 0.95 | 46.25
+monster.blackwindPython.idle | c2-breath_02 | 0.3 | 0.75 | 43.75
+monster.blackwindPython.warn | c1-monster_01 | 0.55 | 0.75 | 55.75
+monster.blackwindPython.attack | c2-monster_16 | 0.55 | 0.75 | 43.75
+monster.blackwindPython.hurt | c2-misc_16 | 0.44 | 0.75 | 43.75
+monster.blackwindPython.die | c2-monster_17 | 0.55 | 0.75 | 48.75
+monster.corpseSpider.idle | c2-bug_05 c2-bug_07 | 0.25 | 0.9 | 41.25
+monster.corpseSpider.warn | c2-bug_06 | 0.45 | 0.9 | 53.25
+monster.corpseSpider.attack | c2-attack_04 | 0.45 | 0.9 | 41.25
+monster.corpseSpider.hurt | c2-bug_08 | 0.36 | 0.9 | 41.25
+monster.corpseSpider.die | c2-bug_10 | 0.45 | 0.9 | 46.25
+monster.bloodMoonDisciple.idle | c1-cough_02 c1-nose | 0.28 | 1 | 42.5
+monster.bloodMoonDisciple.warn | c2-human_02 zs-humanYell3 | 0.5 | 1 | 54.5
+monster.bloodMoonDisciple.attack | ss-03 ss-08 ss-07 | 0.5 | 1 | 42.5
+monster.bloodMoonDisciple.hurt | ss-05 ss-12 | 0.4 | 1 | 42.5
+monster.bloodMoonDisciple.die | zs-humanDeath2 | 0.5 | 1 | 47.5
+monster.blackwaterCrocKing.idle | mb-Beast_Growl_4 | 0.44 | 0.85 | 50
+monster.blackwaterCrocKing.warn | c1-monster_04 | 0.8 | 0.85 | 62
+monster.blackwaterCrocKing.attack | gm-1 gm-3 | 0.8 | 0.85 | 50
+monster.blackwaterCrocKing.hurt | m2-2 | 0.64 | 0.85 | 50
+monster.blackwaterCrocKing.die | rp-creature_roar_02 | 0.8 | 0.85 | 55
+
+# Ember Wastes
+monster.emberScorpion.idle | c2-bug_09 | 0.25 | 1.1 | 41.25
+monster.emberScorpion.warn | c2-bug_12 | 0.45 | 1.1 | 53.25
+monster.emberScorpion.attack | c2-bug_13 | 0.45 | 1.1 | 41.25
+monster.emberScorpion.hurt | rp-creature_misc_04 | 0.36 | 1.1 | 41.25
+monster.emberScorpion.die | rp-creature_misc_06 | 0.45 | 1.1 | 46.25
+monster.flameWisp.idle | rp-spell_fire_01 | 0.22 | 1.2 | 40
+monster.flameWisp.warn | rp-spell_fire_03 | 0.4 | 1.2 | 52
+monster.flameWisp.attack | rp-spell_fire_04 rp-spell_fire_05 | 0.4 | 1.2 | 40
+monster.flameWisp.hurt | rp-spell_fire_06 | 0.32 | 1.2 | 40
+monster.flameWisp.die | rp-spell_fire_02 | 0.4 | 1.2 | 45
+monster.scorchGolem.idle | rp-stones_02 | 0.39 | 0.75 | 47.5
+monster.scorchGolem.warn | rp-stones_03 | 0.7 | 0.75 | 59.5
+monster.scorchGolem.attack | cm-explosion_crunch_004 | 0.7 | 0.75 | 47.5
+monster.scorchGolem.hurt | s2-stones_03 | 0.56 | 0.75 | 47.5
+monster.scorchGolem.die | cm-explosion_crunch_001 | 0.7 | 0.75 | 52.5
+monster.ashenCultivator.idle | c1-cough_03 c1-grunt_02 | 0.28 | 1 | 42.5
+monster.ashenCultivator.warn | c2-human_04 zs-humanYell5 | 0.5 | 1 | 54.5
+monster.ashenCultivator.attack | ss-14 ss-11 ss-13 | 0.5 | 1 | 42.5
+monster.ashenCultivator.hurt | ss-10 ss-15 | 0.4 | 1 | 42.5
+monster.ashenCultivator.die | c2-die_02 | 0.5 | 1 | 47.5
+monster.salamanderKing.idle | mb-Beast_Growl_1 | 0.44 | 0.8 | 50
+monster.salamanderKing.warn | c2-roar_05 | 0.8 | 0.8 | 62
+monster.salamanderKing.attack | gm-10 gm-5 | 0.8 | 0.8 | 50
+monster.salamanderKing.hurt | m2-4 | 0.64 | 0.8 | 50
+monster.salamanderKing.die | c2-roar_06 | 0.8 | 0.8 | 55
+
+# Frostpeak
+monster.frostWolf.idle | an-Growl_2 | 0.28 | 1.12 | 42.5
+monster.frostWolf.warn | sn5-2 sn5-3 | 0.5 | 1.12 | 54.5
+monster.frostWolf.attack | sna-4 sna-5 | 0.5 | 1.12 | 42.5
+monster.frostWolf.hurt | c1-barking_01 | 0.4 | 1.12 | 42.5
+monster.frostWolf.die | sn3-3 | 0.5 | 1.12 | 47.5
+monster.thunderEagle.idle | caw | 0.3 | 1 | 43.75
+monster.thunderEagle.warn | c2-monster_19 | 0.55 | 1 | 55.75
+monster.thunderEagle.attack | mb-Pixie | 0.55 | 1 | 43.75
+monster.thunderEagle.hurt | mb-Dieing_pixie | 0.44 | 1 | 43.75
+monster.thunderEagle.die | c1-scream_01 | 0.55 | 1 | 48.75
+monster.iceWraith.idle | gv-01 | 0.28 | 1.1 | 42.5
+monster.iceWraith.warn | gv-05 | 0.5 | 1.1 | 54.5
+monster.iceWraith.attack | icesp ic-LedasLuzta2 | 0.5 | 1.1 | 42.5
+monster.iceWraith.hurt | ic-LedasLuzta | 0.4 | 1.1 | 42.5
+monster.iceWraith.die | freeze | 0.5 | 1.1 | 47.5
+monster.yetiElder.idle | be-giant1 be-giant3 | 0.41 | 0.85 | 48.75
+monster.yetiElder.warn | be-giant2 | 0.75 | 0.85 | 60.75
+monster.yetiElder.attack | be-giant4 | 0.75 | 0.85 | 48.75
+monster.yetiElder.hurt | be-giant5 | 0.6 | 0.85 | 48.75
+monster.yetiElder.die | c2-roar_04 | 0.75 | 0.85 | 53.75
+monster.frostWyrm.idle | mb-Beast_Growl_5 | 0.5 | 0.75 | 52.5
+monster.frostWyrm.warn | mb-Beast_Growl_3 | 0.9 | 0.75 | 64.5
+monster.frostWyrm.attack | mb-Beast_Growl_2 | 0.9 | 0.75 | 52.5
+monster.frostWyrm.hurt | m2-14 | 0.72 | 0.75 | 52.5
+monster.frostWyrm.die | c2-monster_20 | 0.9 | 0.75 | 57.5
+
+# Leviathan Coast
+monster.tideSerpent.idle | wt-slime_03 wt-slime_08 | 0.33 | 0.9 | 45
+monster.tideSerpent.warn | gm-7 | 0.6 | 0.9 | 57
+monster.tideSerpent.attack | gm-11 gm-16 | 0.6 | 0.9 | 45
+monster.tideSerpent.hurt | wt-slime_14 | 0.48 | 0.9 | 45
+monster.tideSerpent.die | gm-8 | 0.6 | 0.9 | 50
+monster.demonicElder.idle | c1-cough_01 c1-grunt_03 | 0.33 | 0.8 | 45
+monster.demonicElder.warn | c2-human_01 zs-humanYell1 | 0.6 | 0.8 | 57
+monster.demonicElder.attack | ss-01 ss-06 ss-04 | 0.6 | 0.8 | 45
+monster.demonicElder.hurt | ss-02 ss-09 | 0.48 | 0.8 | 45
+monster.demonicElder.die | zs-humanDeath1 | 0.6 | 0.8 | 50
+monster.abyssalLeviathan.idle | moan-0 moan-2 | 0.55 | 0.7 | 55
+monster.abyssalLeviathan.warn | moan-3 | 1 | 0.7 | 67
+monster.abyssalLeviathan.attack | m2-1 m2-5 | 1 | 0.7 | 55
+monster.abyssalLeviathan.hurt | m2-11 | 0.8 | 0.7 | 55
+monster.abyssalLeviathan.die | moan-6 | 1 | 0.7 | 60
+
+# Soul Valley
+monster.wailingGhost.idle | gv-02 | 0.28 | 1 | 42.5
+monster.wailingGhost.warn | gms-0 | 0.5 | 1 | 54.5
+monster.wailingGhost.attack | mb-Spirit_Shout | 0.5 | 1 | 42.5
+monster.wailingGhost.hurt | kid-1 | 0.4 | 1 | 42.5
+monster.wailingGhost.die | gms-1 | 0.5 | 1 | 47.5
+monster.soulMoth.idle | ins-2 | 0.17 | 1.2 | 37.5
+monster.soulMoth.warn | ins-4 | 0.3 | 1.2 | 49.5
+monster.soulMoth.attack | c1-misc_06 | 0.3 | 1.2 | 37.5
+monster.soulMoth.hurt | c1-misc_07 | 0.24 | 1.2 | 37.5
+monster.soulMoth.die | ins-5 | 0.3 | 1.2 | 42.5
+monster.hollowArmor.idle | rp-chain_01 | 0.3 | 0.9 | 43.75
+monster.hollowArmor.warn | rp-chain_02 | 0.55 | 0.9 | 55.75
+monster.hollowArmor.attack | ri-chainmail2 mw-metal_hit_02 | 0.55 | 0.9 | 43.75
+monster.hollowArmor.hurt | rp-chain_03 | 0.44 | 0.9 | 43.75
+monster.hollowArmor.die | mw-metal_falling_01 | 0.55 | 0.9 | 48.75
+monster.ghostKing.idle | gv-03 | 0.47 | 0.75 | 51.25
+monster.ghostKing.warn | gv-04 | 0.85 | 0.75 | 63.25
+monster.ghostKing.attack | be-shade13 be-shade12 | 0.85 | 0.75 | 51.25
+monster.ghostKing.hurt | be-shade11 | 0.68 | 0.75 | 51.25
+monster.ghostKing.die | gms-2 | 0.85 | 0.75 | 56.25
+
+# Venom Jungle
+monster.venomFrog.idle | bc-frog | 0.22 | 1.3 | 40
+monster.venomFrog.warn | c1-burble_02 | 0.4 | 1.3 | 52
+monster.venomFrog.attack | c1-spit_03 | 0.4 | 1.3 | 40
+monster.venomFrog.hurt | sl-4 | 0.32 | 1.3 | 40
+monster.venomFrog.die | sl-7 | 0.4 | 1.3 | 45
+monster.guCentipede.idle | hopp-0 | 0.25 | 1 | 41.25
+monster.guCentipede.warn | ins-1 | 0.45 | 1 | 53.25
+monster.guCentipede.attack | rp-creature_misc_08 | 0.45 | 1 | 41.25
+monster.guCentipede.hurt | rp-creature_misc_07 | 0.36 | 1 | 41.25
+monster.guCentipede.die | c2-misc_14 | 0.45 | 1 | 46.25
+monster.jungleShaman.idle | c1-cough_02 c1-nose | 0.3 | 0.8 | 43.75
+monster.jungleShaman.warn | c2-human_02 zs-humanYell3 | 0.55 | 0.8 | 55.75
+monster.jungleShaman.attack | ss-03 ss-08 ss-07 | 0.55 | 0.8 | 43.75
+monster.jungleShaman.hurt | ss-05 ss-12 | 0.44 | 0.8 | 43.75
+monster.jungleShaman.die | zs-humanDeath2 | 0.55 | 0.8 | 48.75
+monster.venomMother.idle | rp-creature_misc_03 | 0.47 | 0.8 | 51.25
+monster.venomMother.warn | c2-monster_18 | 0.85 | 0.8 | 63.25
+monster.venomMother.attack | be-bite-small2 be-bite-small3 | 0.85 | 0.8 | 51.25
+monster.venomMother.hurt | rp-creature_slime_03 | 0.68 | 0.8 | 51.25
+monster.venomMother.die | c1-scream_02 | 0.85 | 0.8 | 56.25
+
+# Fallen Battlefield
+monster.revenantSoldier.idle | zs-zombieYell2 zs-zombieYell3 | 0.3 | 1 | 43.75
+monster.revenantSoldier.warn | zs-zombieYell1 | 0.55 | 1 | 55.75
+monster.revenantSoldier.attack | zs-zombieYell4 zs-zombieYell10 | 0.55 | 1 | 43.75
+monster.revenantSoldier.hurt | zs-zombieYell6 | 0.44 | 1 | 43.75
+monster.revenantSoldier.die | zs-zombieDeath1 | 0.55 | 1 | 48.75
+monster.godbloodWraith.idle | be-shade8 | 0.3 | 0.9 | 43.75
+monster.godbloodWraith.warn | be-shade9 | 0.55 | 0.9 | 55.75
+monster.godbloodWraith.attack | be-shade1 be-shade2 | 0.55 | 0.9 | 43.75
+monster.godbloodWraith.hurt | be-shade3 | 0.44 | 0.9 | 43.75
+monster.godbloodWraith.die | be-shade7 | 0.55 | 0.9 | 48.75
+monster.fallenGeneral.idle | skel1 | 0.39 | 0.8 | 47.5
+monster.fallenGeneral.warn | zs-zombieYell8 | 0.7 | 0.8 | 59.5
+monster.fallenGeneral.attack | m2-15 m2-16 | 0.7 | 0.8 | 47.5
+monster.fallenGeneral.hurt | zs-zombieYell7 | 0.56 | 0.8 | 47.5
+monster.fallenGeneral.die | zs-zombieDeath3 | 0.7 | 0.8 | 52.5
+monster.godCorpse.idle | moan-1 | 0.55 | 0.6 | 55
+monster.godCorpse.warn | an-Voice_3 | 1 | 0.6 | 67
+monster.godCorpse.attack | trr-4 | 1 | 0.6 | 55
+monster.godCorpse.hurt | m2-17 | 0.8 | 0.6 | 55
+monster.godCorpse.die | moan-7 | 1 | 0.6 | 60
+
+# Red Dust
+monster.dustJackal.idle | c2-weird_08 | 0.25 | 1.25 | 41.25
+monster.dustJackal.warn | ba-Bark | 0.45 | 1.25 | 53.25
+monster.dustJackal.attack | m1-1 m1-3 | 0.45 | 1.25 | 41.25
+monster.dustJackal.hurt | m1-4 | 0.36 | 1.25 | 41.25
+monster.dustJackal.die | c2-weird_07 | 0.45 | 1.25 | 46.25
+monster.roadBandit.idle | c1-cough_03 c1-grunt_02 | 0.28 | 0.86 | 42.5
+monster.roadBandit.warn | c2-human_04 zs-humanYell5 | 0.5 | 0.86 | 54.5
+monster.roadBandit.attack | ss-14 ss-11 ss-13 | 0.5 | 0.86 | 42.5
+monster.roadBandit.hurt | ss-10 ss-15 | 0.4 | 0.86 | 42.5
+monster.roadBandit.die | c2-die_02 | 0.5 | 0.86 | 47.5
+monster.sandViper.idle | c1-breath | 0.22 | 1.25 | 40
+monster.sandViper.warn | rp-creature_slime_04 | 0.4 | 1.25 | 52
+monster.sandViper.attack | rp-creature_monster_01 | 0.4 | 1.25 | 40
+monster.sandViper.hurt | c2-misc_21 | 0.32 | 1.25 | 40
+monster.sandViper.die | s2-air_03 | 0.4 | 1.25 | 45
+monster.counterfeitImmortal.idle | c1-cough_01 c1-grunt_03 | 0.28 | 1.14 | 42.5
+monster.counterfeitImmortal.warn | c2-human_01 zs-humanYell1 | 0.5 | 1.14 | 54.5
+monster.counterfeitImmortal.attack | ss-01 ss-06 ss-04 | 0.5 | 1.14 | 42.5
+monster.counterfeitImmortal.hurt | ss-02 ss-09 | 0.4 | 1.14 | 42.5
+monster.counterfeitImmortal.die | zs-humanDeath1 | 0.5 | 1.14 | 47.5
+monster.banditCaptain.idle | c1-cough_02 c1-nose | 0.3 | 0.89 | 43.75
+monster.banditCaptain.warn | c2-human_02 zs-humanYell3 | 0.55 | 0.89 | 55.75
+monster.banditCaptain.attack | ss-03 ss-08 ss-07 | 0.55 | 0.89 | 43.75
+monster.banditCaptain.hurt | ss-05 ss-12 | 0.44 | 0.89 | 43.75
+monster.banditCaptain.die | zs-humanDeath2 | 0.55 | 0.89 | 48.75
+monster.tollKing.idle | c1-cough_03 c1-grunt_02 | 0.39 | 0.72 | 47.5
+monster.tollKing.warn | c2-human_04 zs-humanYell5 | 0.7 | 0.72 | 59.5
+monster.tollKing.attack | ss-14 ss-11 ss-13 | 0.7 | 0.72 | 47.5
+monster.tollKing.hurt | ss-10 ss-15 | 0.56 | 0.72 | 47.5
+monster.tollKing.die | c2-die_02 | 0.7 | 0.72 | 52.5
+
+# Kunlun
+monster.stonehornRam.idle | sheep | 0.28 | 0.9 | 42.5
+monster.stonehornRam.warn | ba-Baa | 0.5 | 0.9 | 54.5
+monster.stonehornRam.attack | c1-misc_02 c1-misc_05 | 0.5 | 0.9 | 42.5
+monster.stonehornRam.hurt | ba-Bleat | 0.4 | 0.9 | 42.5
+monster.stonehornRam.die | c2-misc_11 | 0.5 | 0.9 | 47.5
+monster.ruinSentinel.idle | s2-stones_01 | 0.33 | 0.8 | 45
+monster.ruinSentinel.warn | cm-explosion_crunch_003 | 0.6 | 0.8 | 57
+monster.ruinSentinel.attack | cm-explosion_crunch_000 | 0.6 | 0.8 | 45
+monster.ruinSentinel.hurt | rock | 0.48 | 0.8 | 45
+monster.ruinSentinel.die | cavein-0 | 0.6 | 0.8 | 50
+monster.highlandVulture.idle | crow | 0.25 | 0.8 | 41.25
+monster.highlandVulture.warn | c1-roar_03 | 0.45 | 0.8 | 53.25
+monster.highlandVulture.attack | c1-hurt_02 | 0.45 | 0.8 | 41.25
+monster.highlandVulture.hurt | c2-die_01 | 0.36 | 0.8 | 41.25
+monster.highlandVulture.die | crows-0 | 0.45 | 0.8 | 46.25
+monster.unquietDisciple.idle | c1-cough_02 c1-nose | 0.28 | 1.14 | 42.5
+monster.unquietDisciple.warn | c2-human_02 zs-humanYell3 | 0.5 | 1.14 | 54.5
+monster.unquietDisciple.attack | ss-03 ss-08 ss-07 | 0.5 | 1.14 | 42.5
+monster.unquietDisciple.hurt | ss-05 ss-12 | 0.4 | 1.14 | 42.5
+monster.unquietDisciple.die | zs-humanDeath2 | 0.5 | 1.14 | 47.5
+monster.brokenSwordPatriarch.idle | c1-cough_01 c1-grunt_03 | 0.36 | 0.71 | 46.25
+monster.brokenSwordPatriarch.warn | c2-human_01 zs-humanYell1 | 0.65 | 0.71 | 58.25
+monster.brokenSwordPatriarch.attack | ss-01 ss-06 ss-04 | 0.65 | 0.71 | 46.25
+monster.brokenSwordPatriarch.hurt | ss-02 ss-09 | 0.52 | 0.71 | 46.25
+monster.brokenSwordPatriarch.die | zs-humanDeath1 | 0.65 | 0.71 | 51.25
+
+# Mirage Sands
+monster.glassScorpion.idle | s1-glass_01 | 0.25 | 1.2 | 41.25
+monster.glassScorpion.warn | ins-0 | 0.45 | 1.2 | 53.25
+monster.glassScorpion.attack | s1-glass_03 s1-glass_04 | 0.45 | 1.2 | 41.25
+monster.glassScorpion.hurt | ins-3 | 0.36 | 1.2 | 41.25
+monster.glassScorpion.die | ic-LedasLuzta5 | 0.45 | 1.2 | 46.25
+monster.mirageFox.idle | c1-misc_08 | 0.22 | 1.15 | 40
+monster.mirageFox.warn | cat-mewfood | 0.4 | 1.15 | 52
+monster.mirageFox.attack | m1-5 m1-7 | 0.4 | 1.15 | 40
+monster.mirageFox.hurt | cat-softmew | 0.32 | 1.15 | 40
+monster.mirageFox.die | ba-Meow | 0.4 | 1.15 | 45
+monster.duneWurm.idle | c2-monster_08 | 0.5 | 0.7 | 52.5
+monster.duneWurm.warn | rp-creature_roar_03 | 0.9 | 0.7 | 64.5
+monster.duneWurm.attack | rp-creature_roar_01 | 0.9 | 0.7 | 52.5
+monster.duneWurm.hurt | c1-hurt_05 | 0.72 | 0.7 | 52.5
+monster.duneWurm.die | rp-creature_die_01 | 0.9 | 0.7 | 57.5
+monster.tombGuardian.idle | zs-zombieYell5 | 0.33 | 0.75 | 45
+monster.tombGuardian.warn | zs-zombieYell9 | 0.6 | 0.75 | 57
+monster.tombGuardian.attack | m2-3 m2-8 | 0.6 | 0.75 | 45
+monster.tombGuardian.hurt | zs-zombieDeath2 | 0.48 | 0.75 | 45
+monster.tombGuardian.die | zs-zombieDeath4 | 0.6 | 0.75 | 50
+monster.sandQueen.idle | rp-creature_misc_05 | 0.44 | 1 | 50
+monster.sandQueen.warn | c2-alien_07 | 0.8 | 1 | 62
+monster.sandQueen.attack | c1-alien_01 c1-alien_02 | 0.8 | 1 | 50
+monster.sandQueen.hurt | c1-alien_03 | 0.64 | 1 | 50
+monster.sandQueen.die | c2-alien_08 | 0.8 | 1 | 55
+
+# Thousand Isles
+monster.coralCrab.idle | c1-bug_01 | 0.22 | 0.8 | 40
+monster.coralCrab.warn | c1-bug_02 | 0.4 | 0.8 | 52
+monster.coralCrab.attack | c1-bug_03 | 0.4 | 0.8 | 40
+monster.coralCrab.hurt | c1-bug_04 | 0.32 | 0.8 | 40
+monster.coralCrab.die | c2-bug_11 | 0.4 | 0.8 | 45
+monster.reefShark.idle | wt-splash_02 | 0.33 | 0.8 | 45
+monster.reefShark.warn | bigsplash | 0.6 | 0.8 | 57
+monster.reefShark.attack | gm-13 gm-14 | 0.6 | 0.8 | 45
+monster.reefShark.hurt | wt-slime_15 | 0.48 | 0.8 | 45
+monster.reefShark.die | wt-splash_07 | 0.6 | 0.8 | 50
+monster.pearlDiver.idle | c1-cough_03 c1-grunt_02 | 0.25 | 1.14 | 41.25
+monster.pearlDiver.warn | c2-human_04 zs-humanYell5 | 0.45 | 1.14 | 53.25
+monster.pearlDiver.attack | ss-14 ss-11 ss-13 | 0.45 | 1.14 | 41.25
+monster.pearlDiver.hurt | ss-10 ss-15 | 0.36 | 1.14 | 41.25
+monster.pearlDiver.die | c2-die_02 | 0.45 | 1.14 | 46.25
+monster.islePirate.idle | c1-cough_01 c1-grunt_03 | 0.28 | 0.9 | 42.5
+monster.islePirate.warn | c2-human_01 zs-humanYell1 | 0.5 | 0.9 | 54.5
+monster.islePirate.attack | ss-01 ss-06 ss-04 | 0.5 | 0.9 | 42.5
+monster.islePirate.hurt | ss-02 ss-09 | 0.4 | 0.9 | 42.5
+monster.islePirate.die | zs-humanDeath1 | 0.5 | 0.9 | 47.5
+monster.isleTurtle.idle | c1-snore | 0.47 | 0.7 | 51.25
+monster.isleTurtle.warn | c1-monster_06 | 0.85 | 0.7 | 63.25
+monster.isleTurtle.attack | c2-monster_12 | 0.85 | 0.7 | 51.25
+monster.isleTurtle.hurt | m2-10 | 0.68 | 0.7 | 51.25
+monster.isleTurtle.die | c1-monster_07 | 0.85 | 0.7 | 56.25
+
+# Ghostlight Fens
+monster.fenLight.idle | kid-2 | 0.17 | 1.5 | 37.5
+monster.fenLight.warn | kid-0 | 0.3 | 1.5 | 49.5
+monster.fenLight.attack | c2-weird_06 | 0.3 | 1.5 | 37.5
+monster.fenLight.hurt | c1-weird_02 | 0.24 | 1.5 | 37.5
+monster.fenLight.die | kid-3 | 0.3 | 1.5 | 42.5
+monster.mireLeech.idle | c2-slime_01 | 0.22 | 0.85 | 40
+monster.mireLeech.warn | c2-slime_02 | 0.4 | 0.85 | 52
+monster.mireLeech.attack | c2-slime_03 c2-slime_04 | 0.4 | 0.85 | 40
+monster.mireLeech.hurt | rp-creature_slime_01 | 0.32 | 0.85 | 40
+monster.mireLeech.die | rp-creature_slime_02 | 0.4 | 0.85 | 45
+monster.bogCorpse.idle | zs-zombieYell2 zs-zombieYell3 | 0.3 | 0.85 | 43.75
+monster.bogCorpse.warn | zs-zombieYell1 | 0.55 | 0.85 | 55.75
+monster.bogCorpse.attack | zs-zombieYell4 zs-zombieYell10 | 0.55 | 0.85 | 43.75
+monster.bogCorpse.hurt | zs-zombieYell6 | 0.44 | 0.85 | 43.75
+monster.bogCorpse.die | zs-zombieDeath1 | 0.55 | 0.85 | 48.75
+monster.paleBride.idle | hum-3 hum-4 | 0.28 | 1.05 | 42.5
+monster.paleBride.warn | fem-3 | 0.5 | 1.05 | 54.5
+monster.paleBride.attack | fv-1__attack1 fv-1__attack2 | 0.5 | 1.05 | 42.5
+monster.paleBride.hurt | fv-1__damaged2 fv-1__damaged3 | 0.4 | 1.05 | 42.5
+monster.paleBride.die | fem-5 | 0.5 | 1.05 | 47.5
+monster.lanternKeeper.idle | gv-02 | 0.39 | 0.75 | 47.5
+monster.lanternKeeper.warn | an-Voice_1 | 0.7 | 0.75 | 59.5
+monster.lanternKeeper.attack | an-Voice_2 | 0.7 | 0.75 | 47.5
+monster.lanternKeeper.hurt | c2-monster_15 | 0.56 | 0.75 | 47.5
+monster.lanternKeeper.die | gms-4 | 0.7 | 0.75 | 52.5
+
+# Cloudpiercer
+monster.cloudCrane.idle | c1-weird_01 | 0.22 | 1.3 | 40
+monster.cloudCrane.warn | c2-misc_12 | 0.4 | 1.3 | 52
+monster.cloudCrane.attack | c2-weird_09 | 0.4 | 1.3 | 40
+monster.cloudCrane.hurt | c2-misc_19 | 0.32 | 1.3 | 40
+monster.cloudCrane.die | c2-misc_15 | 0.4 | 1.3 | 45
+monster.snowLeopard.idle | cat-purrsleepy_loop | 0.3 | 1 | 43.75
+monster.snowLeopard.warn | sn5-4 sn5-5 | 0.55 | 1 | 55.75
+monster.snowLeopard.attack | sna-6 sna-7 | 0.55 | 1 | 43.75
+monster.snowLeopard.hurt | sn5-8 | 0.44 | 1 | 43.75
+monster.snowLeopard.die | sn3-5 | 0.55 | 1 | 48.75
+monster.failedAscendant.idle | c1-cough_03 c1-grunt_02 | 0.3 | 1.27 | 43.75
+monster.failedAscendant.warn | c2-human_04 zs-humanYell5 | 0.55 | 1.27 | 55.75
+monster.failedAscendant.attack | ss-14 ss-11 ss-13 | 0.55 | 1.27 | 43.75
+monster.failedAscendant.hurt | ss-10 ss-15 | 0.44 | 1.27 | 43.75
+monster.failedAscendant.die | c2-die_02 | 0.55 | 1.27 | 48.75
+monster.cliffApe.idle | c1-troll_01 | 0.33 | 1.1 | 45
+monster.cliffApe.warn | c1-troll_03 | 0.6 | 1.1 | 57
+monster.cliffApe.attack | be-ogre1 be-ogre3 | 0.6 | 1.1 | 45
+monster.cliffApe.hurt | be-ogre5 | 0.48 | 1.1 | 45
+monster.cliffApe.die | c1-troll_02 | 0.6 | 1.1 | 50
+monster.stairGatekeeper.idle | c1-cough_02 c1-nose | 0.39 | 0.71 | 47.5
+monster.stairGatekeeper.warn | c2-human_02 zs-humanYell3 | 0.7 | 0.71 | 59.5
+monster.stairGatekeeper.attack | ss-03 ss-08 ss-07 | 0.7 | 0.71 | 47.5
+monster.stairGatekeeper.hurt | ss-05 ss-12 | 0.56 | 0.71 | 47.5
+monster.stairGatekeeper.die | zs-humanDeath2 | 0.7 | 0.71 | 52.5
+
+# Southern Wilds
+monster.ancientTusker.idle | c1-misc_09 | 0.47 | 0.65 | 51.25
+monster.ancientTusker.warn | ba-Whinny | 0.85 | 0.65 | 63.25
+monster.ancientTusker.attack | trr-3 | 0.85 | 0.65 | 51.25
+monster.ancientTusker.hurt | c1-weird_05 | 0.68 | 0.65 | 51.25
+monster.ancientTusker.die | c2-monster_09 | 0.85 | 0.65 | 56.25
+monster.canopyWeaver.idle | c2-bug_05 c2-bug_07 | 0.25 | 1.15 | 41.25
+monster.canopyWeaver.warn | c2-bug_06 | 0.45 | 1.15 | 53.25
+monster.canopyWeaver.attack | c2-attack_04 | 0.45 | 1.15 | 41.25
+monster.canopyWeaver.hurt | c2-bug_08 | 0.36 | 1.15 | 41.25
+monster.canopyWeaver.die | c2-bug_10 | 0.45 | 1.15 | 46.25
+monster.shadowTiger.idle | an-Growl_1 | 0.41 | 0.8 | 48.75
+monster.shadowTiger.warn | sn5-6 sn5-7 | 0.75 | 0.8 | 60.75
+monster.shadowTiger.attack | sna-8 sna-9 | 0.75 | 0.8 | 48.75
+monster.shadowTiger.hurt | sn2-0 | 0.6 | 0.8 | 48.75
+monster.shadowTiger.die | sn3-1 | 0.75 | 0.8 | 53.75
+monster.walkingElder.idle | mw-wood_squeak_01 mw-wood_squeak_02 | 0.41 | 0.6 | 48.75
+monster.walkingElder.warn | creak-0 | 0.75 | 0.6 | 60.75
+monster.walkingElder.attack | mw-wood_falling_03 mw-wood_falling_04 | 0.75 | 0.6 | 48.75
+monster.walkingElder.hurt | mw-wood_breaking_02 | 0.6 | 0.6 | 48.75
+monster.walkingElder.die | fell-1 | 0.75 | 0.6 | 53.75
+monster.whiteStag.idle | camel2-1 | 0.33 | 1 | 45
+monster.whiteStag.warn | c2-misc_18 | 0.6 | 1 | 57
+monster.whiteStag.attack | c1-grunt_01 | 0.6 | 1 | 45
+monster.whiteStag.hurt | c1-hurt_04 | 0.48 | 1 | 45
+monster.whiteStag.die | camel2-0 | 0.6 | 1 | 50
+
+# The sixteen terrors, each fitted to its tale
+monster.terror_azureFoothills.idle | sn0-0 | 0.55 | 0.8 | 55
+monster.terror_azureFoothills.warn | sn0-1 | 1 | 0.8 | 67
+monster.terror_azureFoothills.attack | sn3-2 sn3-4 | 1 | 0.8 | 55
+monster.terror_azureFoothills.hurt | sn2-1 | 0.8 | 0.8 | 55
+monster.terror_azureFoothills.die | sn0-2 | 1 | 0.8 | 60
+monster.terror_willowmere.idle | bgb-1 bgb-2 | 0.55 | 0.65 | 55
+monster.terror_willowmere.warn | bgb-0 | 1 | 0.65 | 67
+monster.terror_willowmere.attack | m2-6 m2-12 | 1 | 0.65 | 55
+monster.terror_willowmere.hurt | c2-misc_10 | 0.8 | 0.65 | 55
+monster.terror_willowmere.die | bgb-3 | 1 | 0.65 | 60
+monster.terror_blackwindMarsh.idle | bear-1 | 0.55 | 0.7 | 55
+monster.terror_blackwindMarsh.warn | bear-2 | 1 | 0.7 | 67
+monster.terror_blackwindMarsh.attack | mb-Yucky_Beast_4 mb-Yucky_Beast_6 | 1 | 0.7 | 55
+monster.terror_blackwindMarsh.hurt | mb-Yucky_Beast_5 | 0.8 | 0.7 | 55
+monster.terror_blackwindMarsh.die | tri-3 | 1 | 0.7 | 60
+monster.terror_redDust.idle | lau-1 | 0.55 | 0.75 | 55
+monster.terror_redDust.warn | lau-4 | 1 | 0.75 | 67
+monster.terror_redDust.attack | zs-humanYell2 zs-humanYell4 | 1 | 0.75 | 55
+monster.terror_redDust.hurt | c1-hurt_03 | 0.8 | 0.75 | 55
+monster.terror_redDust.die | c2-die_03 | 1 | 0.75 | 60
+monster.terror_emberWastes.idle | bga-0 | 0.55 | 0.75 | 55
+monster.terror_emberWastes.warn | sfx | 1 | 0.75 | 67
+monster.terror_emberWastes.attack | gm-6 gm-15 | 1 | 0.75 | 55
+monster.terror_emberWastes.hurt | gm-4 | 0.8 | 0.75 | 55
+monster.terror_emberWastes.die | bga-2 | 1 | 0.75 | 60
+monster.terror_frostpeak.idle | tri-0 | 0.55 | 0.7 | 55
+monster.terror_frostpeak.warn | trr-0 | 1 | 0.7 | 67
+monster.terror_frostpeak.attack | trr-1 trr-2 | 1 | 0.7 | 55
+monster.terror_frostpeak.hurt | trr-5 | 0.8 | 0.7 | 55
+monster.terror_frostpeak.die | roar | 1 | 0.7 | 60
+monster.terror_kunlun.idle | ghostbreath | 0.55 | 0.8 | 55
+monster.terror_kunlun.warn | sc-10 | 1 | 0.8 | 67
+monster.terror_kunlun.attack | sc-2 sc-3 sc-5 | 1 | 0.8 | 55
+monster.terror_kunlun.hurt | sc-7 | 0.8 | 0.8 | 55
+monster.terror_kunlun.die | sc-8 | 1 | 0.8 | 60
+monster.terror_mirageSands.idle | mb-Yucky_Beast_2 | 0.55 | 0.8 | 55
+monster.terror_mirageSands.warn | alienshort | 1 | 0.8 | 67
+monster.terror_mirageSands.attack | gm-2 gm-12 | 1 | 0.8 | 55
+monster.terror_mirageSands.hurt | mb-Yucky_Beast_3 | 0.8 | 0.8 | 55
+monster.terror_mirageSands.die | gm-9 | 1 | 0.8 | 60
+monster.terror_leviathanCoast.idle | moan-5 | 0.55 | 0.6 | 55
+monster.terror_leviathanCoast.warn | moan-9 | 1 | 0.6 | 67
+monster.terror_leviathanCoast.attack | moan-4 | 1 | 0.6 | 55
+monster.terror_leviathanCoast.hurt | moan-8 | 0.8 | 0.6 | 55
+monster.terror_leviathanCoast.die | dem-3 | 1 | 0.6 | 60
+monster.terror_soulValley.idle | gms-5 | 0.55 | 0.85 | 55
+monster.terror_soulValley.warn | gms-3 | 1 | 0.85 | 67
+monster.terror_soulValley.attack | dem1-0 dem1-2 | 1 | 0.85 | 55
+monster.terror_soulValley.hurt | dem1-1 | 0.8 | 0.85 | 55
+monster.terror_soulValley.die | dem1-3 | 1 | 0.85 | 60
+monster.terror_venomJungle.idle | c2-alien_09 c2-alien_10 | 0.55 | 0.75 | 55
+monster.terror_venomJungle.warn | c2-alien_11 | 1 | 0.75 | 67
+monster.terror_venomJungle.attack | be-bite-small c1-alien_04 | 1 | 0.75 | 55
+monster.terror_venomJungle.hurt | c1-alien_05 | 0.8 | 0.75 | 55
+monster.terror_venomJungle.die | c2-alien_12 | 1 | 0.75 | 60
+monster.terror_thousandIsles.idle | silent | 0.55 | 0.6 | 55
+monster.terror_thousandIsles.warn | sil-2 | 1 | 0.6 | 67
+monster.terror_thousandIsles.attack | sil-1 | 1 | 0.6 | 55
+monster.terror_thousandIsles.hurt | m2-9 | 0.8 | 0.6 | 55
+monster.terror_thousandIsles.die | sil-3 | 1 | 0.6 | 60
+monster.terror_ghostlightFens.idle | hum-0 hum-1 hum-6 | 0.55 | 1 | 55
+monster.terror_ghostlightFens.warn | fem-6 | 1 | 1 | 67
+monster.terror_ghostlightFens.attack | fv-2__attack1 fv-2__attack3 | 1 | 1 | 55
+monster.terror_ghostlightFens.hurt | fv-2__damaged2 fv-2__damaged3 | 0.8 | 1 | 55
+monster.terror_ghostlightFens.die | hum-5 | 1 | 1 | 60
+monster.terror_fallenBattlefield.idle | drum-0 | 0.55 | 0.8 | 55
+monster.terror_fallenBattlefield.warn | drum-1 | 1 | 0.8 | 67
+monster.terror_fallenBattlefield.attack | dem-0 | 1 | 0.8 | 55
+monster.terror_fallenBattlefield.hurt | mw-metal_hit_04 | 0.8 | 0.8 | 55
+monster.terror_fallenBattlefield.die | dem-2 | 1 | 0.8 | 60
+monster.terror_cloudpiercer.idle | tra-3 | 0.55 | 0.8 | 55
+monster.terror_cloudpiercer.warn | tra-4 | 1 | 0.8 | 67
+monster.terror_cloudpiercer.attack | tra-0 tra-2 | 1 | 0.8 | 55
+monster.terror_cloudpiercer.hurt | tri-6 | 0.8 | 0.8 | 55
+monster.terror_cloudpiercer.die | tra-1 | 1 | 0.8 | 60
+monster.terror_southernWilds.idle | camel1 | 0.55 | 0.75 | 55
+monster.terror_southernWilds.warn | an-Voice | 1 | 0.75 | 67
+monster.terror_southernWilds.attack | c1-roar_02 | 1 | 0.75 | 55
+monster.terror_southernWilds.hurt | c2-grunt_08 | 0.8 | 0.75 | 55
+monster.terror_southernWilds.die | mb-Dieing_Beast | 1 | 0.75 | 60
+
+# TOWNSFOLK. folk.<who>.<greet|laugh|cough|oh>. Short and wordless.
+folk.man.greet | c1-ooh c1-misc_09 | 0.22 | 0.9 | 24
+folk.man.laugh | lau-5 lau-0 | 0.2 | 0.9 | 27
+folk.man.cough | c1-cough_01 c1-cough_03 | 0.18 | 0.9 | 24
+folk.man.oh | c1-ooh | 0.24 | 0.9 | 26
+folk.woman.greet | fv-1__healed2 fv-2__healed2 fv-3__healed1 | 0.22 | 1 | 24
+folk.woman.laugh | lau-8 lau-9 | 0.2 | 1 | 27
+folk.woman.oh | fv-1__healed1 fv-2__healed1 | 0.24 | 1 | 26
+folk.oldman.greet | c1-ooh c1-misc_09 | 0.22 | 0.75 | 24
+folk.oldman.laugh | lau-6 | 0.2 | 0.75 | 27
+folk.oldman.cough | cough-0 cough-1 | 0.18 | 0.75 | 24
+folk.oldman.oh | c1-grunt_02 | 0.24 | 0.75 | 26
+folk.oldwoman.greet | fv-3__healed3 fv-3__healed1 | 0.22 | 0.85 | 24
+folk.oldwoman.laugh | lau-8 | 0.2 | 0.85 | 27
+folk.oldwoman.oh | fv-3__healed3 | 0.24 | 0.85 | 26
+folk.child.greet | fv-1__healed3 c1-cute_09 c1-cute_08 | 0.22 | 1.3 | 24
+folk.child.laugh | tiny-laugh lau-2 | 0.2 | 1.3 | 27
+folk.child.oh | c1-cute_07 c1-cute_10 | 0.24 | 1.3 | 26
+
+# NAMED PEOPLE. cast.<name>.<greet|laugh>. The voice stays theirs: no two share both recording and pitch.
+cast.yunQingxuan.greet | fv-1__healed2 fv-1__healed3 | 0.3 | 0.86 | 24
+cast.yunQingxuan.laugh | lau-8 | 0.24 | 0.86 | 27
+cast.huaLian.greet | fv-2__healed2 fv-2__healed1 | 0.3 | 0.86 | 24
+cast.huaLian.laugh | lau-9 | 0.24 | 0.86 | 27
+cast.lanRuoxi.greet | fv-3__healed1 fv-3__healed3 | 0.3 | 0.86 | 24
+cast.lanRuoxi.laugh | lau-0 | 0.24 | 0.86 | 27
+cast.heiYao.greet | fv-1__healed2 fv-1__healed3 | 0.3 | 0.93 | 24
+cast.heiYao.laugh | lau-8 | 0.24 | 0.93 | 27
+cast.weiZhaoyan.greet | fv-2__healed2 fv-2__healed1 | 0.3 | 0.93 | 24
+cast.weiZhaoyan.laugh | lau-9 | 0.24 | 0.93 | 27
+cast.shangYinniang.greet | fv-3__healed1 fv-3__healed3 | 0.3 | 0.93 | 24
+cast.shangYinniang.laugh | lau-0 | 0.24 | 0.93 | 27
+cast.baiLuoxue.greet | fv-1__healed2 fv-1__healed3 | 0.3 | 1 | 24
+cast.baiLuoxue.laugh | lau-8 | 0.24 | 1 | 27
+cast.qiaoWanqing.greet | fv-2__healed2 fv-2__healed1 | 0.3 | 1 | 24
+cast.qiaoWanqing.laugh | lau-9 | 0.24 | 1 | 27
+cast.qiuLan.greet | fv-3__healed1 fv-3__healed3 | 0.3 | 1 | 24
+cast.qiuLan.laugh | lau-0 | 0.24 | 1 | 27
+cast.wenShuyi.greet | fv-1__healed2 fv-1__healed3 | 0.3 | 1.07 | 24
+cast.wenShuyi.laugh | lau-8 | 0.24 | 1.07 | 27
+cast.peiRuolan.greet | fv-2__healed2 fv-2__healed1 | 0.3 | 1.07 | 24
+cast.peiRuolan.laugh | lau-9 | 0.24 | 1.07 | 27
+cast.ningXiu.greet | fv-3__healed1 fv-3__healed3 | 0.3 | 1.07 | 24
+cast.ningXiu.laugh | lau-0 | 0.24 | 1.07 | 27
+cast.jingYuan.greet | fv-1__healed2 fv-1__healed3 | 0.3 | 1.15 | 24
+cast.jingYuan.laugh | lau-8 | 0.24 | 1.15 | 27
+cast.xuanJi.greet | fv-2__healed2 fv-2__healed1 | 0.3 | 1.15 | 24
+cast.xuanJi.laugh | lau-9 | 0.24 | 1.15 | 27
+cast.huaMian.greet | fv-3__healed1 fv-3__healed3 | 0.3 | 1.15 | 24
+cast.huaMian.laugh | lau-0 | 0.24 | 1.15 | 27
+cast.hongLingxi.greet | fv-1__healed2 fv-1__healed3 | 0.3 | 1.24 | 24
+cast.hongLingxi.laugh | lau-8 | 0.24 | 1.24 | 27
+cast.qinMuyao.greet | fv-2__healed2 fv-2__healed1 | 0.3 | 1.24 | 24
+cast.qinMuyao.laugh | lau-9 | 0.24 | 1.24 | 27
+cast.yanHongluan.greet | fv-3__healed1 fv-3__healed3 | 0.3 | 1.24 | 24
+cast.yanHongluan.laugh | lau-0 | 0.24 | 1.24 | 27
+cast.muChengfeng.greet | c1-ooh c1-misc_09 | 0.3 | 0.7 | 24
+cast.muChengfeng.laugh | lau-5 | 0.24 | 0.8 | 27
+cast.anQiyue.greet | c2-misc_15 c1-ooh | 0.3 | 0.6 | 24
+cast.anQiyue.laugh | lau-10 | 0.24 | 0.69 | 27
+cast.luoQingtian.greet | c1-weird_01 c1-misc_09 | 0.3 | 0.5 | 24
+cast.luoQingtian.laugh | lau-6 | 0.24 | 0.57 | 27
+cast.duZhanhun.greet | c1-troll_01 c1-grunt_02 | 0.3 | 0.6 | 24
+cast.duZhanhun.laugh | lau-7 | 0.24 | 0.69 | 27
+cast.shenYue.greet | c1-ooh c1-misc_09 | 0.3 | 0.77 | 24
+cast.shenYue.laugh | lau-5 | 0.24 | 0.89 | 27
+cast.gengWuyou.greet | c2-misc_15 c1-ooh | 0.3 | 0.66 | 24
+cast.gengWuyou.laugh | lau-10 | 0.24 | 0.76 | 27
+cast.tuobaYe.greet | c1-weird_01 c1-misc_09 | 0.3 | 0.545 | 24
+cast.tuobaYe.laugh | lau-6 | 0.24 | 0.63 | 27
+cast.fengXiao.greet | c1-troll_01 c1-grunt_02 | 0.3 | 0.66 | 24
+cast.fengXiao.laugh | lau-7 | 0.24 | 0.76 | 27
+cast.luChangfeng.greet | c1-ooh c1-misc_09 | 0.3 | 0.85 | 24
+cast.luChangfeng.laugh | lau-5 | 0.24 | 0.98 | 27
+cast.fangYuqing.greet | c2-misc_15 c1-ooh | 0.3 | 0.73 | 24
+cast.fangYuqing.laugh | lau-10 | 0.24 | 0.84 | 27
+cast.kongJue.greet | c1-weird_01 c1-misc_09 | 0.3 | 0.595 | 24
+cast.kongJue.laugh | lau-6 | 0.24 | 0.68 | 27
+cast.moGang.greet | c1-troll_01 c1-grunt_02 | 0.3 | 0.73 | 24
+cast.moGang.laugh | lau-7 | 0.24 | 0.84 | 27
+cast.yeWushuang.greet | c1-ooh c1-misc_09 | 0.3 | 0.93 | 24
+cast.yeWushuang.laugh | lau-5 | 0.24 | 0.93 | 27
+cast.zhaoYin.greet | c2-misc_15 c1-ooh | 0.3 | 0.8 | 24
+cast.zhaoYin.laugh | lau-10 | 0.24 | 0.92 | 27
+cast.gaoBai.greet | c1-weird_01 c1-misc_09 | 0.3 | 0.65 | 24
+cast.gaoBai.laugh | lau-6 | 0.24 | 0.75 | 27
+cast.linShou.greet | c1-troll_01 c1-grunt_02 | 0.3 | 0.8 | 24
+cast.linShou.laugh | lau-7 | 0.24 | 0.92 | 27
+cast.baTieshan.greet | c1-ooh c1-misc_09 | 0.3 | 1.02 | 24
+cast.baTieshan.laugh | lau-5 | 0.24 | 1.02 | 27
+cast.shanHu.greet | c2-misc_15 c1-ooh | 0.3 | 0.88 | 24
+cast.shanHu.laugh | lau-10 | 0.24 | 1.01 | 27
+cast.linTian.greet | c1-weird_01 c1-misc_09 | 0.3 | 0.735 | 24
+cast.linTian.laugh | lau-6 | 0.24 | 0.85 | 27
+cast.guWenshu.greet | c1-troll_01 c1-grunt_02 | 0.3 | 0.88 | 24
+cast.guWenshu.laugh | lau-7 | 0.24 | 1.01 | 27
+cast.meiQingshan.greet | c1-ooh c1-misc_09 | 0.3 | 1.1 | 24
+cast.meiQingshan.laugh | lau-5 | 0.24 | 1.1 | 27
+cast.xueWuhen.greet | c2-misc_15 c1-ooh | 0.3 | 0.97 | 24
+cast.xueWuhen.laugh | lau-10 | 0.24 | 0.97 | 27
+
+# NATURE AND PLACES. land.<voice> takes the place of a sound that was made by code. place.<land>.<n> is heard there: hours, seconds between, where.
+town.murmur | loop-crowd | 0.16 | 1 | 0 | loop
+land.surf-loop | loop-surf | 0.8 | 1 | 0 | loop
+land.drip | drip-0 drip-1 drip-2 drip-3 | 0.8 | 1 | 0
+land.hammer | forger smith | 0.7 | 1 | 0
+land.creak | mw-wood_squeak_01 s1-door_02 | 0.7 | 1 | 0
+land.clank | rp-chain_01 mw-metal_hit_01 | 0.6 | 1 | 0
+land.stone | rp-stones_02 s2-stones_01 | 0.7 | 1 | 0
+land.crack | nps-ice | 0.8 | 1 | 0
+land.vent | nps-rumble | 0.7 | 1 | 0
+land.frog | nps-bullfrog bc-frog | 0.6 | 1 | 0
+place.azureFoothills.1 | nps-dawn | 0.2 | 1 | 0 | loop 5-9
+place.azureFoothills.2 | nps-thrush | 0.3 | 1 | 60 | wild 5-19 40-110
+place.azureFoothills.3 | bird-0 bird-1 | 0.2 | 1 | 60 | wild 6-18 50-120
+place.willowmere.1 | nps-pond nps-landing | 0.25 | 1 | 60 | wild 6-19 60-150
+place.willowmere.2 | nps-geese | 0.25 | 1 | 60 | wild 6-19 120-260
+place.willowmere.3 | nps-hens | 0.18 | 1 | 60 | town 6-18 50-130
+place.willowmere.4 | loop-river-night | 0.14 | 1 | 0 | loop 19-5
+place.blackwindMarsh.1 | nps-frogs | 0.2 | 1 | 0 | loop 18-5
+place.blackwindMarsh.2 | crows-0 crow | 0.2 | 1 | 60 | wild 6-20 40-120
+place.redDust.1 | nps-wagon | 0.22 | 1 | 60 | town 7-19 90-220
+place.redDust.2 | camel2-1 camel2-0 | 0.2 | 1 | 60 | town 6-20 60-160
+place.redDust.3 | horse-0 | 0.22 | 1 | 60 | town 7-19 70-180
+place.emberWastes.1 | nps-steam | 0.1 | 1 | 0 | loop 0-24
+place.emberWastes.2 | nps-mud | 0.08 | 1 | 0 | loop 0-24
+place.emberWastes.3 | thunder-0 | 0.12 | 0.7 | 60 | wild 0-24 120-300
+place.frostpeak.1 | nps-wolves | 0.28 | 1 | 60 | wild 19-5 120-300
+place.kunlun.1 | nps-eagle | 0.25 | 1 | 60 | wild 6-19 70-190
+place.kunlun.2 | nps-clash | 0.2 | 1 | 60 | wild 7-18 120-300
+place.kunlun.3 | sheep ba-Baa | 0.15 | 1 | 60 | town 6-19 60-150
+place.mirageSands.1 | camel2-0 camel2-1 | 0.2 | 0.92 | 60 | town 6-20 60-160
+place.leviathanCoast.1 | nps-gulls | 0.25 | 1 | 60 | any 5-19 25-80
+place.leviathanCoast.2 | nps-whale | 0.22 | 1 | 60 | wild 0-24 150-400
+place.soulValley.1 | nps-loon | 0.22 | 1 | 60 | wild 19-5 70-190
+place.soulValley.2 | loop-dread | 0.07 | 1 | 0 | loop 20-4
+place.venomJungle.1 | loop-jungle-night | 0.22 | 1 | 0 | loop 17-6
+place.venomJungle.2 | nps-growl | 0.22 | 1 | 60 | wild 18-6 120-300
+place.venomJungle.3 | bc-bird2 bird-2 | 0.2 | 1 | 60 | wild 6-18 30-90
+place.fallenBattlefield.1 | nps-raven | 0.25 | 1 | 60 | wild 6-20 40-120
+place.fallenBattlefield.2 | crows-1 crows-2 | 0.18 | 1 | 60 | wild 6-20 60-160
+place.thousandIsles.1 | nps-gulls | 0.22 | 1.08 | 60 | any 5-19 30-90
+place.ghostlightFens.1 | nps-ghost | 0.22 | 1 | 60 | wild 19-5 60-160
+place.ghostlightFens.2 | loop-dread | 0.06 | 0.8 | 0 | loop 19-5
+place.cloudpiercer.1 | nps-cranes | 0.25 | 1 | 60 | wild 6-19 70-190
+place.cloudpiercer.2 | nps-highwind | 0.12 | 1 | 0 | loop 0-24
+place.southernWilds.1 | loop-forest | 0.2 | 1 | 0 | loop 5-19
+place.southernWilds.2 | nps-bellow | 0.22 | 1 | 60 | wild 6-20 120-300
+place.southernWilds.3 | loop-jungle-night | 0.15 | 0.94 | 0 | loop 18-5
+cave.sea | loop-seacave | 0.25 | 1 | 0 | loop
+cave.drip | loop-drip | 0.2 | 1 | 0 | loop
+birds.up | flapL-0 flapL-1 flapL-2 | 0.25 | 1.5 | 22
+wings.beat | flap flapL-0 | 0.4 | 0.9 | 30
