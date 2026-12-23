@@ -20,6 +20,10 @@ def furnish(h, r):
     for v, hint in (([(x0, y0, Z), (x1, y0, Z), (x1, y0, z1), (x0, y0, z1)], (0, 1, 0)), ([(x0, y1, Z), (x1, y1, Z), (x1, y1, z1), (x0, y1, z1)], (0, -1, 0)),
                     ([(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)], (0, 0, -1)), ([(x0, y0, Z), (x1, y0, Z), (x1, y1, Z), (x0, y1, Z)], (0, 0, 1))):
         m.add(v, [(0, 1, 2, 3)], mat(HULL), smooth=False, hint=hint)
+    m.box((-4.56, -3.6, -0.42), (x0, -1.4, Z), r.dark['Y'])   # a plank for a sill, and thin boards round the way, over the
+    m.box((-4.56, -3.6, z1), (x0, -1.4, z1 + 0.12), r.dark['Y'])  # dark that the closed door has behind it
+    for a, b in ((-3.6, y0), (y1, -1.4)):
+        m.box((-4.56, a, Z), (x0, b, z1), r.dark['Z'], skip=('bottom', 'top'))
     for y in (-1.2, 4.2):                                    # her ribs
         for s in (-1, 1):
             m.box((s * 2.12 - 0.08, y - 0.1, Z), (s * 2.12 + 0.08, y + 0.1, TOP), r.dark['Z'], skip=('bottom',))
