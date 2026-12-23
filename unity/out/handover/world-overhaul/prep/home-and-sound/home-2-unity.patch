@@ -1,0 +1,498 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/AbodeHall.cs b/unity/AscendantDaoSteam/Assets/Editor/AbodeHall.cs
+new file mode 100644
+index 0000000..03084fe
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Editor/AbodeHall.cs
+@@ -0,0 +1,90 @@
++// The cave abode's hall as a prefab the game brings in (Scripts/Game/AbodeHome.cs): the website's own room and doorway
++// (shared/layout/abode.json), and one of every furniture kind at its real size. A kind with no model stands as a plain
++// block and is named in unity/out/abode-hall.txt. No land is built again for it.
++using System.Collections.Generic;
++using System.IO;
++using AscendantDao.Crossplay;
++using AscendantDao.Game;
++using UnityEditor;
++using UnityEngine;
++
++namespace AscendantDao.EditorTools
++{
++    public static class AbodeHall
++    {
++        const string Home = "Assets/World/Abode/";
++
++        [MenuItem("Ascendant Dao/World/Make the cave abode")]
++        public static void Make()
++        {
++            var report = new List<string>(); var shared = JsonValue.Parse(File.ReadAllText("Assets/StreamingAssets/shared/layout/abode.json"));
++            float w = (float)shared["room"]["w"].Number, d = (float)shared["room"]["d"].Number, h = (float)shared["room"]["h"].Number, ez = (float)shared["room"]["entry"]["z"].Number;
++            Directory.CreateDirectory(Home + "Resources/Rooms"); AssetDatabase.Refresh();
++            Material plaster = Paint("abode-plaster", "#cfc6b4", 0.1f), wood = Paint("abode-wood", "#6b4428", 0.25f), dark = Paint("abode-dark", "#0c0b0a", 0f), plain = Paint("abode-no-model", "#8a7a66", 0.1f);
++
++            var root = new GameObject("abodeHall"); var solid = new GameObject("Solid"); solid.transform.SetParent(root.transform, false);
++            // The website's door is in the wall at -z; a cavern is left towards +z (Underground.cs). So the room is turned about.
++            var room = new GameObject("Room").transform; room.SetParent(root.transform, false); room.localRotation = Quaternion.Euler(0, 180f, 0);
++            Wall(root.transform, solid, "Floor", new Vector3(0, -0.1f, 0), new Vector3(w + 0.6f, 0.2f, d + 3f), wood);
++            Wall(root.transform, solid, "Ceiling", new Vector3(0, h + 0.1f, 0), new Vector3(w + 0.6f, 0.2f, d + 3f), wood);
++            Wall(root.transform, solid, "Back wall", new Vector3(0, h / 2, -d / 2 - 0.15f), new Vector3(w + 0.6f, h, 0.3f), plaster);
++            foreach (var s in new[] { -1f, 1f })
++            {
++                Wall(root.transform, solid, "Side wall", new Vector3(s * (w / 2 + 0.15f), h / 2, 0.75f), new Vector3(0.3f, h, d + 1.5f), plaster);
++                Wall(root.transform, solid, "Door wall", new Vector3(s * (w / 4 + 0.5f), h / 2, d / 2 + 0.15f), new Vector3(w / 2 - 1f, h, 0.3f), plaster);
++                for (int k = 0; k < 3; k++) Wall(root.transform, null, "Pillar", new Vector3(s * (w / 2 - 0.12f), h / 2, (k - 1) * d * 0.36f), new Vector3(0.24f, h, 0.24f), wood);
++            }
++            Wall(root.transform, solid, "Lintel", new Vector3(0, h - 0.7f, d / 2 + 0.15f), new Vector3(2f, 1.4f, 0.3f), wood);
++            Wall(root.transform, solid, "Dark beyond", new Vector3(0, h / 2, d / 2 + 1.4f), new Vector3(3f, h, 0.1f), dark);
++
++            var lamps = new List<Light>();
++            foreach (var x in new[] { -4f, 0f, 4f })
++            {
++                var l = new GameObject("Lamp").AddComponent<Light>(); l.transform.SetParent(root.transform, false); l.transform.localPosition = new Vector3(x, h - 0.9f, 0.5f);
++                l.type = LightType.Point; l.range = 9f; l.color = new Color(1f, 0.8f, 0.55f); l.shadows = LightShadows.None; lamps.Add(l);
++            }
++
++            var store = new GameObject("Furniture").transform; store.SetParent(room, false); var kinds = new List<string>(); var templates = new List<GameObject>();
++            foreach (var kind in shared["furniture"].Keys)
++            {
++                var def = shared["furniture"][kind]; var size = new Vector3((float)def["w"].Number, (float)def["h"].Number, (float)def["d"].Number);
++                var t = new GameObject(kind); t.transform.SetParent(store, false); var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/" + (kind == "cauldron" ? "buildings/" : "furniture/") + kind + ".gltf");
++                if (model == null) { Wall(t.transform, null, "No model yet", Vector3.up * size.y / 2, size, plain); report.Add("no model: " + kind); }
++                else
++                {
++                    // Fitted inside its footprint and height, on the floor, as the website fits it (RoomMode.tsx, loadModel): not by its height alone.
++                    var inst = (GameObject)PrefabUtility.InstantiatePrefab(model); inst.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity); var box = SceneBuilder.BoundsOf(inst);
++                    float s = Mathf.Min(size.x / Mathf.Max(0.01f, box.size.x), size.z / Mathf.Max(0.01f, box.size.z), size.y / Mathf.Max(0.01f, box.size.y));
++                    inst.transform.SetParent(t.transform, false); inst.transform.localScale = Vector3.one * s; inst.transform.localPosition = new Vector3(-box.center.x * s, -box.min.y * s, -box.center.z * s);
++                }
++                // What stops them is the footprint the website counts, so the way through is the same way.
++                if (def["solid"].Bool) { var c = t.AddComponent<BoxCollider>(); c.size = size; c.center = Vector3.up * size.y / 2; }
++                t.SetActive(false); kinds.Add(kind); templates.Add(t);
++            }
++
++            solid.SetActive(false); var plan = root.AddComponent<RoomPlan>(); plan.solid = solid; plan.lamps = lamps.ToArray();
++            plan.places = new[]
++            {
++                new RoomPlan.Place { act = "arrive", at = new Vector3(0, 0, -ez), facing = Vector3.back, way = new Vector3[0] },
++                new RoomPlan.Place { act = "leave", at = new Vector3(0, 0, d / 2 + 0.2f), facing = Vector3.forward, way = new Vector3[0] }
++            };
++            var abode = root.AddComponent<Abode>(); abode.room = room; abode.kinds = kinds.ToArray(); abode.templates = templates.ToArray();
++            PrefabUtility.SaveAsPrefabAsset(root, Home + "Resources/Rooms/abodeHall.prefab"); Object.DestroyImmediate(root); AssetDatabase.SaveAssets();
++            report.Insert(0, "The cave abode's hall: " + kinds.Count + " furniture kinds, " + report.Count + " with no model"); File.WriteAllLines("../out/abode-hall.txt", report); Debug.Log("[AbodeHall] " + report[0]);
++        }
++
++        static void Wall(Transform parent, GameObject solid, string name, Vector3 at, Vector3 size, Material m)
++        {
++            var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = name; go.transform.SetParent(parent, false); go.transform.localPosition = at; go.transform.localScale = size;
++            go.GetComponent<MeshRenderer>().sharedMaterial = m; Object.DestroyImmediate(go.GetComponent<BoxCollider>());
++            if (solid != null) { var c = solid.AddComponent<BoxCollider>(); c.center = at; c.size = size; }
++        }
++
++        static Material Paint(string name, string hex, float smooth)
++        {
++            string path = Home + name + ".mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path); if (m != null) return m;
++            Color c; ColorUtility.TryParseHtmlString(hex, out c); m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = name, enableInstancing = true }; m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", smooth);
++            AssetDatabase.CreateAsset(m, path); return m;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Abode.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Abode.cs
+index a6edb55..d88962b 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Abode.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Abode.cs
+@@ -65,6 +65,47 @@ namespace AscendantDao.Game
+             if (kept != null && kept.IsArray) foreach (var l in kept.Items) layouts.Add(l["name"]?.AsString() ?? "a layout");
+         }
+ 
++        // ---- At home in the streamed world (AbodeHome.cs): what stands here is what the engine says, piece for piece.
++
++        /// <summary>Stand the room's pieces, in the engine's own order.</summary>
++        public void Stand(JsonValue pieces)
++        {
++            foreach (var g in stood) if (g != null) Destroy(g);
++            stood.Clear();
++            foreach (var p in pieces.Items)
++            {
++                var go = Shape(p["kind"].AsString());
++                stood.Add(go); // a kind this build does not know keeps its place in the line
++                if (go == null) continue;
++                Put(go.transform, p["x"].Number, p["z"].Number, p["rot"].Number, 0f);
++                foreach (var c in go.GetComponentsInChildren<Collider>()) c.enabled = true;
++            }
++            Pieces = stood.Count;
++        }
++
++        /// <summary>One of a kind, in nobody's way yet. Null for a kind this build does not know.</summary>
++        public GameObject Shape(string kind)
++        {
++            int i = System.Array.IndexOf(kinds, kind);
++            if (i < 0 || templates[i] == null) return null;
++            var go = Instantiate(templates[i], room);
++            go.name = kind;
++            foreach (var c in go.GetComponentsInChildren<Collider>(true)) c.enabled = false;
++            foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.enabled = true; // RoomPlan.Show may have put its pattern out
++            go.SetActive(true);
++            return go;
++        }
++
++        /// <summary>A web point and turn, seen through the mirror on x.</summary>
++        public static void Put(Transform t, double x, double z, double rot, float up)
++        {
++            t.localPosition = new Vector3((float)-x, up, (float)z);
++            t.localRotation = Quaternion.Euler(0, (float)(-rot * Mathf.Rad2Deg), 0);
++        }
++
++        /// <summary>The piece is in hand: it is not standing there meanwhile.</summary>
++        public void Hide(int index) { if (index < stood.Count && stood[index] != null) stood[index].SetActive(false); }
++
+         /// <summary>What the room holds, in a line or two: said when you look it over.</summary>
+         public string Summary()
+         {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/AbodeHome.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/AbodeHome.cs
+new file mode 100644
+index 0000000..2890508
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/AbodeHome.cs
+@@ -0,0 +1,179 @@
++// The way home, and arranging it. Home is gone into from the cultivation card, from wherever they stand, as the website
++// opens it from its own page: the hall lies far below their feet (Underground.cs does the going and the coming back, and a
++// save made there is made where they left from). What stands in it, and whether a piece may stand somewhere, is asked of
++// the website's engine every time (src/steam/abode.ts): no rule of it is written here, and nothing here writes a save.
++//
++// Walk up to a piece and press the use key: move it, put it away, or set down one from the Storage Ring. What is in hand
++// stands before them on the room's quarter-metre grid: use sets it down, R or X turns it, Esc or B leaves it as it was.
++// It stands on the floor where it may, and hangs a hand above it where it may not, with the reason in words.
++using System;
++using System.Globalization;
++using AscendantDao.Crossplay;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class AbodeHome : MonoBehaviour
++    {
++        const string Hall = "hall", Prefab = "Rooms/abodeHall";
++        const float Down = -400f, Near = 2.4f, Ahead = 0.9f, Lift = 0.25f;
++
++        static AbodeHome here;
++        /// <summary>They are at home: the use key is this room's.</summary>
++        public static bool Inside { get { return here != null && here.room != null; } }
++        /// <summary>A piece is in hand: Esc lets go of it and opens nothing.</summary>
++        public static bool InHand { get { return Inside && here.held != null; } }
++
++        SaveKeeper keeper; Rig rig; Underground way; Abode room; JsonValue told;
++        sealed class Held { public JsonValue what; public GameObject shape; public string name, why = "…"; public float half; public int turns; public Vector2 aim = new Vector2(float.NaN, 0f); public bool asking, dirty = true, may; public double x, z, rot; }
++        Held held; float ready; int page;
++
++        Hud hud { get { return keeper.Hud; } }
++        EngineHost Engine { get { return keeper.Engine; } }
++
++        /// <summary>Go home, if they can from here; what stops them is said.</summary>
++        public static void Go()
++        {
++            if (here == null)
++            {
++                var k = FindAnyObjectByType<SaveKeeper>(); if (k == null) return;
++                here = k.gameObject.AddComponent<AbodeHome>(); here.keeper = k; here.rig = k.rig;
++            }
++            here.Begin();
++        }
++
++        void Begin()
++        {
++            hud.CloseAll();
++            var w = rig.walker; string no = way != null || Underground.Now != null ? "Come out from under the ground first." : rig.Holding || !w.enabled ? "Not yet: the ground is still coming in." : Ferry.Sailing ? "Not from a boat."
++                : w.Flying ? "Land first." : w.riding != null ? "Get down first." : Hunts.Pinned() ? "Not in the middle of a fight." : null;
++            if (no != null) { hud.Toast(no); return; }
++            Engine.Home(Hall, v =>
++            {
++                if (v == null || v["lock"].AsString().Length > 0) { hud.Toast(v == null ? "Your cave abode could not be read." : "You have no cave abode yet. " + v["lock"].AsString(), 7f); return; }
++                if (way != null || Underground.Now != null || w.Flying || w.riding != null || rig.Holding) return;
++                told = v; if (w.Drawn) w.ToggleSword();
++                var go = new GameObject("The way home"); go.transform.SetPositionAndRotation(w.transform.position, Quaternion.Euler(0, w.transform.eulerAngles.y, 0));
++                way = go.AddComponent<Underground>(); way.title = "Your cave abode"; way.room = Prefab; way.outside = Vector3.zero; way.below = new Vector3(0, Down - go.transform.position.y, 0);
++                way.entry = new Bounds(Vector3.down * 5000f, Vector3.zero); // nobody walks into it
++                way.Enter();
++            });
++        }
++
++        void Update()
++        {
++            if (way == null) return;
++            if (Engine != null) Engine.Answer();
++            if (Underground.Now == way && room == null) { room = way.Plan.GetComponent<Abode>(); if (room != null) { room.Stand(told["pieces"]); ready = Time.unscaledTime + 0.5f; } }
++            if (room != null && Underground.Now != way) { LetGo(); room = null; }
++            if (room == null) { if (way.Left && !way.Moving) { Destroy(way.gameObject); way = null; } return; }
++            if (held == null) return;
++            var c = rig.controls; if (c == null || !c.World.enabled) return;
++            if (c.Back.WasPressedThisFrame()) { LetGo(); room.Stand(told["pieces"]); return; }
++            if (c.Turn.WasPressedThisFrame()) { held.turns = (held.turns + 1) % 4; held.dirty = true; }
++            Aim();
++        }
++
++        void LateUpdate()
++        {
++            if (room == null || hud.MenuOpen || way.Moving) return;
++            if (held == null) { hud.Say("Arrange your hall", null, true); return; }
++            hud.Say((held.may ? "Set down the " : "The ") + held.name.ToLowerInvariant() + (held.may ? "" : " cannot stand there"), (held.may ? "" : held.why + "   ") + rig.controls.Label(rig.controls.Turn) + " turns it, " + rig.controls.Label(rig.controls.Back) + " leaves it be", held.may);
++        }
++
++        // ---- What is in hand.
++
++        /// <summary>Where they stand and what lies before them, as the website counts a room's floor (AbodeEdit.cs: a mirror on x).</summary>
++        Vector2 Web(Vector3 world) { var l = room.room.InverseTransformPoint(world); return new Vector2(-l.x, l.z); }
++
++        void Aim()
++        {
++            var me = Web(rig.walker.transform.position); var ahead = Quaternion.Euler(0, rig.follow != null ? rig.follow.yaw : rig.walker.transform.eulerAngles.y, 0) * Vector3.forward;
++            var at = Web(rig.walker.transform.position + ahead * (Ahead + held.half)); at.x = Mathf.Round(at.x * 4f) / 4f; at.y = Mathf.Round(at.y * 4f) / 4f;
++            if (at != held.aim) { held.aim = at; held.dirty = true; }
++            if (!held.dirty || held.asking) return;
++            held.dirty = false; held.asking = true; var h = held; Ask(h, me);
++            Engine.Arrange(h.what.Stringify(), false, v => { h.asking = false; if (h != held || v == null) return; Show(v); });
++        }
++
++        static void Ask(Held h, Vector2 me)
++        {
++            h.what["x"] = JsonValue.Of((double)h.aim.x); h.what["z"] = JsonValue.Of((double)h.aim.y); h.what["turns"] = JsonValue.Of((double)h.turns);
++            var m = JsonValue.NewObject(); m["x"] = JsonValue.Of((double)me.x); m["z"] = JsonValue.Of((double)me.y); h.what["me"] = m;
++        }
++
++        void Show(JsonValue v)
++        {
++            held.why = v["why"].AsString() ?? ""; held.may = held.why.Length == 0; held.x = v["x"].Number; held.z = v["z"].Number; held.rot = v["rot"].Number;
++            if (held.shape != null) Abode.Put(held.shape.transform, held.x, held.z, held.rot, held.may ? 0f : Lift);
++        }
++
++        /// <summary>The use key, at home: always this room's. True when it was taken.</summary>
++        public static bool Press()
++        {
++            if (!Inside) return false; if (Time.unscaledTime < here.ready || here.hud.MenuOpen) return true;
++            if (here.held == null) here.Menu(); else here.SetDown(); return true;
++        }
++
++        void SetDown()
++        {
++            // Only what they have been shown: the answer for this very spot is in, and it is yes.
++            if (held.dirty || held.asking) return; if (!held.may) { hud.Toast(held.why); return; }
++            var h = held; h.asking = true; Ask(h, Web(rig.walker.transform.position));
++            Engine.Arrange(h.what.Stringify(), true, v => { h.asking = false; if (h != held) return; if (v == null || !v["done"].Bool) { if (v != null) Show(v); held.dirty = true; return; } LetGo(); Again(); Sound(0.5f); });
++        }
++
++        void Sound(float loud) { if (Soundscape.Here != null) Soundscape.Here.Play("step-wood", loud, 0.7f); }
++
++        void LetGo() { if (held != null && held.shape != null) Destroy(held.shape); held = null; }
++
++        /// <summary>The room looked at again, as the engine has it now.</summary>
++        void Again() { Engine.Home(Hall, v => { if (v == null || room == null) return; told = v; if (held == null) room.Stand(told["pieces"]); }); }
++
++        void Take(JsonValue what, string kind, string name, double half, int index)
++        {
++            hud.CloseAll(); LetGo(); if (index >= 0) room.Hide(index);
++            held = new Held { what = what, name = name, half = (float)half, shape = room.Shape(kind) }; ready = Time.unscaledTime + 0.25f; Sound(0.25f);
++        }
++
++        // ---- What can be done here.
++
++        void Menu()
++        {
++            var m = hud.OpenMenu("Arrange your hall", "What stands here is the same on the website.");
++            int near = -1; float best = Near; var me = Web(rig.walker.transform.position); int i = 0;
++            foreach (var p in told["pieces"].Items) { float d = Vector2.Distance(me, new Vector2((float)p["x"].Number, (float)p["z"].Number)) - (float)p["half"].Number; if (d < best) { best = d; near = i; } i++; }
++            if (near < 0) hud.Aside(m, "Walk up to a piece to move it.");
++            else
++            {
++                var p = told["pieces"].Items[near]; string kind = p["kind"].AsString(), name = p["name"].AsString(); int index = near;
++                hud.Button(m, "Move the " + name.ToLowerInvariant(), () => Take(One("move", index, kind), kind, name, p["half"].Number, index));
++                if (p["own"].Bool) hud.Button(m, "Put away the " + name.ToLowerInvariant(), () => { hud.CloseAll(); Do(One("store", index, kind)); });
++            }
++            var ring = told["ring"].Items; bool full = told["own"].Number >= told["most"].Number;
++            if (ring.Count == 0) hud.Aside(m, "Your Storage Ring holds no furniture.");
++            else if (full) hud.Aside(m, "The hall holds " + told["most"].Number.ToString("0", CultureInfo.InvariantCulture) + " pieces of your own. Put one away to set down another.");
++            else
++            {
++                const int Some = 5; if (page * Some >= ring.Count) page = 0;
++                for (int k = page * Some; k < ring.Count && k < (page + 1) * Some; k++)
++                {
++                    var r = ring[k]; string kind = r["kind"].AsString(), name = r["name"].AsString(); var what = One("place", -1, null); what["item"] = JsonValue.Of(r["item"].AsString());
++                    hud.Button(m, "Set down: " + name + "   (" + r["have"].Number.ToString("0", CultureInfo.InvariantCulture) + " in your Storage Ring)", () => Take(what, kind, name, r["half"].Number, -1));
++                }
++                if (ring.Count > Some) hud.Button(m, "More from your Storage Ring", () => { page++; hud.CloseAll(); Menu(); });
++            }
++            if (told["cut"].Items.Count > 0) hud.Button(m, "Clear the way to the door", () => { hud.CloseAll(); Do(One("clear", -1, null)); });
++            hud.Button(m, "Go back out", () => { hud.CloseAll(); way.Leave(); });
++            hud.Button(m, "Done", () => hud.Close());
++        }
++
++        static JsonValue One(string act, int index, string kind)
++        {
++            var o = JsonValue.NewObject(); o["room"] = JsonValue.Of(Hall); o["do"] = JsonValue.Of(act);
++            if (index >= 0) { o["index"] = JsonValue.Of((double)index); o["kind"] = JsonValue.Of(kind); } return o;
++        }
++
++        void Do(JsonValue what) { Engine.Arrange(what.Stringify(), true, v => { if (v != null && v["why"].AsString().Length > 0) hud.Toast(v["why"].AsString()); else Sound(0.4f); Again(); }); }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Controls.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Controls.cs
+index 0e1a220..8a73eaf 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Controls.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Controls.cs
+@@ -14,7 +14,7 @@ namespace AscendantDao.Game
+     {
+         public readonly InputActionMap World = new InputActionMap("World");
+         public readonly InputActionMap Menus = new InputActionMap("Menus");
+-        public readonly InputAction Move, Look, Run, Interact, Draw, Strike, Zoom, ZoomHold, Fly, Rise;
++        public readonly InputAction Move, Look, Run, Interact, Draw, Strike, Zoom, ZoomHold, Fly, Rise, Turn;
+         public readonly InputAction IdleMenu, Map, Settings, Back;
+         /// <summary>For a fight (Hunts.cs): the heavy blow, a step aside, and the four arts on the belt.</summary>
+         public readonly InputAction Burst, Dodge;
+@@ -61,6 +61,11 @@ namespace AscendantDao.Game
+                 Arts[i].AddBinding("<Gamepad>/" + pad[i]);
+             }
+ 
++            // A piece of furniture in hand (AbodeHome.cs). The step aside in a fight is on the same button: nobody fights at home.
++            Turn = World.AddAction("Turn", InputActionType.Button);
++            Turn.AddBinding("<Keyboard>/r");
++            Turn.AddBinding("<Gamepad>/buttonWest");
++
+             Zoom = World.AddAction("Zoom", InputActionType.Value);
+             Zoom.AddBinding("<Mouse>/scroll/y").WithProcessor("scale(factor=0.01)");
+             // Held, on a controller: the right shoulder brings the camera in, the left takes it out.
+@@ -120,6 +125,7 @@ namespace AscendantDao.Game
+             yield return new KeyValuePair<string, InputAction>("Heavy blow", Burst);
+             yield return new KeyValuePair<string, InputAction>("Step aside in a fight", Dodge);
+             yield return new KeyValuePair<string, InputAction>("Run", Run);
++            yield return new KeyValuePair<string, InputAction>("Turn furniture", Turn);
+             yield return new KeyValuePair<string, InputAction>("Cultivation card", IdleMenu);
+             yield return new KeyValuePair<string, InputAction>("Map", Map);
+             yield return new KeyValuePair<string, InputAction>("Settings", Settings);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs
+index ba8cd37..bd27b2c 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs
+@@ -138,6 +138,7 @@ namespace AscendantDao.Game
+             herbBar = hud.Bar(menu, 0);
+             herbNext = hud.Aside(menu, "");
+             ring = hud.Line(menu, "");
++            if (engine.Homes) hud.Button(menu, AbodeHome.Inside ? "You are at home" : "Go home to your cave abode", () => { if (AbodeHome.Inside) hud.Close(); else AbodeHome.Go(); });
+             hud.Button(menu, "Back to the world", () => hud.Close());
+             Refresh(engine.View);
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
+index a32fa79..b62e59f 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
+@@ -125,6 +125,16 @@ namespace AscendantDao.Game
+         public void Speak(string kind, string id, Action<JsonValue> then) { FolkThen(() => Text("speak", kind, id), then); }
+         public void Reply(string kind, string id, string button, Action<JsonValue> then) { FolkThen(() => Text("answer", kind, id, button), then); }
+ 
++        // ---- The player's home (abode.ts, AbodeHome.cs). Answered on the main thread by Answer.
++
++        volatile bool homes;
++        /// <summary>This engine knows the cave abode's rooms. One packed before does not, and nobody is offered the way home.</summary>
++        public bool Homes { get { return homes; } }
++        public void Home(string room, Action<JsonValue> then) { HomeThen(() => Text("home", room), then); }
++        /// <summary>Move, turn, set down or put away a piece. Without `commit`: only whether it may be.</summary>
++        public void Arrange(string what, bool commit, Action<JsonValue> then) { HomeThen(() => Text("arrange", what, commit), then); }
++        void HomeThen(Func<string> ask, Action<JsonValue> then) { if (homes) Ask(() => { var s = ask(); var v = s.Length > 0 ? JsonValue.Parse(s) : null; answers.Enqueue(() => then(v)); }); }
++
+         /// <summary>Where V8's own library lies: beside the plugins in the editor, in the data folder once built. Main thread.</summary>
+         public static void FindV8()
+         {
+@@ -166,6 +176,7 @@ namespace AscendantDao.Game
+                 v8 = Load(script, out api);
+                 folk = !(api.GetProperty("beside") is Undefined); if (!folk) Debug.LogWarning("[Engine] this engine does not know the folk: run H/folk/engine/applyfolkengine.py, then node unity/tools/sync-shared.mjs");
+                 hunts = !(api.GetProperty("struck") is Undefined); if (!hunts) Debug.LogWarning("[Engine] this engine does not know the hunts: run H/hunts/applyhuntsengine.py, then node unity/tools/sync-shared.mjs");
++                homes = !(api.GetProperty("arrange") is Undefined); if (!homes) Debug.LogWarning("[Engine] this engine does not know the cave abode: run node unity/tools/sync-shared.mjs --fresh");
+                 maps = !(api.GetProperty("region") is Undefined); if (!maps) Debug.LogWarning("[Engine] this engine does not know the map: run H/map/applymapengine.py, then node unity/tools/sync-shared.mjs");
+                 places = !(api.GetProperty("place") is Undefined);
+                 if (!places) Debug.LogWarning("[Engine] this engine does not know the places of the world: run H/acts/applyengine.py, then node unity/tools/sync-shared.mjs");
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
+index 6a879d0..f67ff4e 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
+@@ -248,7 +248,7 @@ namespace AscendantDao.Game
+                     firm.Add(new Footing { at = under.point + Vector3.up * 0.05f, facing = walker.transform.eulerAngles.y }); if (firm.Count > 4) firm.RemoveAt(0);
+                 }
+             }
+-            if (controls != null && controls.World.enabled && controls.Interact.WasPressedThisFrame()) { if (Ferry.Near != null && !Acts.Working) Ferry.Board(); else if (!Ferry.Sailing && !Hunts.Press() && !Acts.Press() && !Stories.Before() && !Wonders.Press() && !Folk.Press()) ToggleMount(); }
++            if (controls != null && controls.World.enabled && controls.Interact.WasPressedThisFrame()) { if (Ferry.Near != null && !Acts.Working) Ferry.Board(); else if (!AbodeHome.Press() && !Ferry.Sailing && !Hunts.Press() && !Acts.Press() && !Stories.Before() && !Wonders.Press() && !Folk.Press()) ToggleMount(); }
+             if (controls != null && controls.World.enabled && controls.Strike.WasPressedThisFrame() && !Hunts.Strike()
+                 && walker.enabled && !walker.frozen && walker.Drawn && walker.figure && !walker.figure.Busy)
+             {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
+index d445840..26f6453 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
+@@ -184,7 +184,7 @@ namespace AscendantDao.Game
+             if (Hud.controls == null) Hud.controls = rig.controls;
+             // The settings: their own key, or Esc with nothing open. The same press that closed a menu does not open them.
+             var keys = UnityEngine.InputSystem.Keyboard.current; bool asked = rig.controls.Settings.WasPressedThisFrame() || keys != null && keys.escapeKey.wasPressedThisFrame && !menuWas;
+-            if (asked && !Hud.MenuOpen && !rig.Holding) Menus.SettingsMenu(Hud, rig.controls, rig.follow, () => { Hud.CloseAll(); Application.Quit(); });
++            if (asked && !Hud.MenuOpen && !rig.Holding && !AbodeHome.InHand) Menus.SettingsMenu(Hud, rig.controls, rig.follow, () => { Hud.CloseAll(); Application.Quit(); });
+             menuWas = Hud.MenuOpen; if (rig.streamer != null) rig.streamer.Page = menuWas;
+             if (Engine != null && !engineStopped)
+             {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
+index baa0036..8221a9e 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
+@@ -34,11 +34,19 @@ namespace AscendantDao.Game
+         Household people;
+         RoomPlan.Place arrive, leave;
+         float next, sight;
+-        bool moving;
++        bool moving, called;
+         static Rig rig;
+         Crowd crowd; // of its own land: two can be there at once at a border
+ 
+         public bool Loaded { get { return plan != null; } }
++        /// <summary>On the way in or out, behind the fade.</summary>
++        public bool Moving { get { return moving; } }
++        /// <summary>They have been in, and are out again.</summary>
++        public bool Left { get; private set; }
++        /// <summary>Gone into without being walked into, as soon as it is in (the way home, AbodeHome.cs).</summary>
++        public void Enter() { called = true; }
++        /// <summary>Out again, without walking to the door.</summary>
++        public void Leave() { if (Now == this && !moving) StartCoroutine(Go(false)); }
+         public RoomPlan Plan { get { return plan; } }
+         /// <summary>The cavern's own frame.</summary>
+         public Transform Frame { get { return plan != null ? plan.transform : transform; } }
+@@ -66,7 +74,7 @@ namespace AscendantDao.Game
+             if (Now == this)
+             {
+                 // Carried off by something else (a check, a later way to travel): no longer down here.
+-                if (you.y > plan.transform.position.y + 40f) { Now = null; Light(false); return; }
++                if (you.y > plan.transform.position.y + 40f) { Now = null; Left = true; Light(false); return; }
+                 if (InFrame(plan.transform, you).z > leave.at.z) StartCoroutine(Go(false));
+                 return;
+             }
+@@ -74,6 +82,7 @@ namespace AscendantDao.Game
+             if (plan == null && coming == null && far < Reach) coming = Resources.LoadAsync<GameObject>(room);
+             else if (plan != null && far > Reach + 20f) { if (people != null) people.Gone(); people = null; Destroy(plan.gameObject); plan = null; }
+             if (plan != null && Now == null && !rig.Holding && rig.walker.riding == null && !rig.walker.Flying && entry.Contains(InFrame(transform, you)) && !Hunts.Pinned()) StartCoroutine(Go(true));
++            else if (called && plan != null && Now == null && !rig.Holding && rig.walker.riding == null && !rig.walker.Flying && !Hunts.Pinned()) { called = false; StartCoroutine(Go(true)); }
+         }
+ 
+         static Vector3 InFrame(Transform t, Vector3 at) { return t.InverseTransformPoint(at + Vector3.up * 0.5f); }
+@@ -101,7 +110,7 @@ namespace AscendantDao.Game
+                 else { Put(Mouth, MouthFacing); if (people != null) people.Tick(false, false); }
+             }
+             yield return null; yield return null; // the camera has come round behind them
+-            w.frozen = held;
++            w.frozen = held; if (!down) Left = true;
+             yield return Curtain.Draw(0f, Fade);
+             moving = false;
+         }
+diff --git a/unity/tools/sync-models.mjs b/unity/tools/sync-models.mjs
+index 5b7ab28..3651725 100644
+--- a/unity/tools/sync-models.mjs
++++ b/unity/tools/sync-models.mjs
+@@ -50,6 +50,9 @@ for (const m of [
+   // The marsh benchmark's foe.
+   'monsters/marshToad',
+ ]) want.add(m);
++// Every piece of the cave abode's furniture (Editor/AbodeHall.cs): the website's own models. The cauldron is the towns' one.
++for (const f of readdirSync(join(SRC, 'furniture'))) if (f.endsWith('.glb')) want.add(`furniture/${f.slice(0, -4)}`);
++want.add('buildings/cauldron');
+ // Every monster of the hunting grounds (Editor/Monsters.cs).
+ for (const f of readdirSync(join(SRC, 'monsters'))) if (f.endsWith('.glb')) want.add(`monsters/${f.slice(0, -4)}`);
+ // The people with a name (Editor/Cast.cs).
