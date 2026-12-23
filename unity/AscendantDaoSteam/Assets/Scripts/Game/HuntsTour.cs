@@ -89,7 +89,7 @@ namespace AscendantDao.Game
             var land = Land.Of("azureFoothills"); var near = land != null && land.sites != null ? land.sites.Find("lowerTerraces") : null; var far = near != null ? land.sites.Find("moonshadowRidge") : null; var lair = near != null ? land.sites.Find("moonshadowRidgeKing") : null;
             if (near == null || far == null || lair == null) { Done(file, "FAIL the Foothills' hunting grounds are not in this build"); yield break; }
             Say(h.Herd == null, "no animals away from a ground");
-            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-feel") >= 0) { yield return Feel(file, near, gate.at, gate.facing); yield break; }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-feel") >= 0) { yield return Feel(file, near, land.sites.Find("terror_azureFoothills"), gate.at, gate.facing); yield break; }
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-perch") >= 0) { yield return Perch(file, land, near); yield break; }
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-den") >= 0) { yield return Den(file, land, gate.at, gate.facing); yield break; }
 
@@ -421,13 +421,16 @@ namespace AscendantDao.Game
         // out of the ground, its lunge inside its blow's reach. Then a fight with nothing felt and one with all of it: blows
         // meet as far apart in both, or it has changed how hard a fight is. And people and beasts by night.
 
-        IEnumerator Feel(string file, Sites.Site near, Vector3 gate, float gateYaw)
+        IEnumerator Feel(string file, Sites.Site near, Sites.Site den, Vector3 gate, float gateYaw)
         {
             yield return Put(near.stand, near.yaw); yield return Until(() => h.Herd != null && h.Herd.all.Count > 0, 40f); if (h.Herd == null) { Done(file, "FAIL the ground is asleep"); yield break; }
             float lands = h.Herd.Lands, windup = h.Herd.rules.windup;
             // The bodies are looked at where nothing hunts, and nothing else walks into the pictures.
             yield return Put(gate, gateYaw); yield return Until(() => h.Herd == null, 20f); Say(h.Herd == null, "nothing hunts them while the bodies are looked at"); yield return Kinds(lands, windup);
-            yield return Put(near.stand, near.yaw); yield return Until(() => h.Herd != null && h.Herd.all.Count > 0, 40f); if (h.Herd == null) { Done(file, "FAIL the ground did not wake again"); yield break; }
+            // Against the terror, which stands over two hundred blows: the terraces' beasts fall to this cultivator in one or two, and too few followed on each other to judge by.
+            if (den == null) { Done(file, "FAIL the terror's lair has its place"); yield break; }
+            yield return Put(den.stand + Quaternion.Euler(0, den.yaw, 0) * Vector3.back * 14f, den.yaw); yield return Until(() => h.Herd != null && h.Herd.all.Any(q => q.breed.king && q.Alive && q.mode != Quarry.Mode.Home), 60f);
+            if (h.Herd == null || !h.Herd.all.Any(q => q.breed.king)) { Done(file, "FAIL the terror did not come"); yield break; }
 
             var bare = new List<float>(); var felt = new List<float>(); float stood = 0f, stop = 0f, push = 0f; int bites = h.Bites;
             h.plain = true; yield return Cuts_(bare, (s, p) => stood = Mathf.Max(stood, s)); h.plain = false; Say(h.Bites == bites && stood <= 0f, "with nothing felt, nothing is felt, and no blow stands still: " + (h.Bites - bites) + ", " + stood.ToString("0.000") + " s");

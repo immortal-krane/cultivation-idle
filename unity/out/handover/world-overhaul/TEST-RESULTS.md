@@ -2,6 +2,18 @@
 
 Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
 
+## 2026-12-23, part A of the next round, run a1, pack of 06:27 (Claude Opus 5.6)
+No land rebuilt. Commits `afc05d8d` to `83b74d6c`, pushed, not deployed; save version 170. Results in `unity/out/overhaul/a1/`. Pack 4,293 MB, 0 errors, joined meshes: torn none.
+- Small life 10 PASS, birds 9, older saves 9, people and danger 10, weather 15, hunts 24, den 10, perch 15, steps 14, crafts in other lands 10, under the ground 28. 0 exceptions.
+- Stories of Frostpeak, Leviathan Coast, the Fens, Red Dust and Venom Jungle: 0 wrong.
+- **Named people: 1 FAIL, a real fault of this pack.** Gao Bai in Ember could not be spoken to: the new furnace beside them took the line. Mended in the code, in no pack yet.
+- **Thousand Isles: 1 FAIL, a real fault, older than this pack.** On Pearl Quay the screen says "Look at the bare boards" but the key took the boat. Mended in the code, in no pack yet.
+- **The feel of a blow: 8 PASS, 5 FAIL, not proven.** The check fought beasts that fall in one or two blows and had 2 and 0 blows to judge by. It now fights Greymane; to be run on the next pack.
+- Frame times, 29 points twice (`frames1`, `frames2`): the second run is 0 to 0.2 ms over the last round's (Soul's plum street 0.6), 2.9 to 6.0 ms, worst frame 30.9. The first run had other work beside it. 37 more points in `pics.log`: 2.3 to 6.4 ms, worst 35.5 over Cloudrest at dusk.
+- Pictures **seen by me**, on contact sheets, some at full size: small life, birds, weather (33), people and danger, rain in three towns before and after, smoke, the noon tomb at six hours, ten boat landings, the jungle's giants, the crafts, the stories, the steps of the female player, fights and den, and ten mines before and after. **The Mother Tree is whole close under her deck.** No sub-agent has looked at any of them.
+- Not seen: a beast of the "Lift" kind drawing back (it stands hidden behind the player in the picture); the male player's steps up close.
+- Not played by hand, not heard.
+
 ## 2026-12-23, the last round, ten lands, run n16a, pack of 01:46 (Claude Opus 5.6)
 Thousand Isles, Venom Jungle, Soul Valley, Leviathan Coast, Ember Wastes, Fallen Battlefield, Southern Wilds, Mirage Sands, Ghostlight Fens and Cloudpiercer built again. Save version 170, no change of shape. Pushed, not deployed. Results in `unity/out/overhaul/n16a/`.
 - Unity: borders 386 edges, 0 over 2 cm. In the ten lands 0 people walk into something and 0 roads are cut short. Insides: 78 rooms newly reached; Azure 12 of 1,027 buildings still wrong. Rice water flat. Pack 4,293 MB, 0 errors.

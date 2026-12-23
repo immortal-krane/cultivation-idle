@@ -1,5 +1,10 @@
 # Session handover
 
+## Part A of the next round (2026-12-23, session lands-13-16, Claude Opus 5.6): packed and checked
+The quick pack of `prep/RUN-LIST-NEXT-ROUND.md` is in (06:27), pushed, **not deployed**. **Do not apply its patches again** (groups 1 to 7). Results: top of `TEST-RESULTS.md`. Three things are mended in the code and wait for the next pack: Gao Bai, the key on Pearl Quay, and the check of blows.
+
+**Next**: part A5 of the same list, then B1. **Trap**: pictures of the mines of nine lands were written into hidden streams of empty files, because the names held a colon; mended in `CavernTour.cs`.
+
 ## The last round (2026-12-23, session lands-13-16, Claude Opus 5.6): ten lands built, packed and checked
 Thousand Isles, Venom Jungle, Soul Valley, Leviathan Coast, Ember Wastes, Fallen Battlefield, Southern Wilds, Mirage Sands, Ghostlight Fens, Cloudpiercer. Pack of 01:46, pushed, **not deployed**. Save version 170, no change of shape. **All 16 lands are now built to their plans.** Results: top of `TEST-RESULTS.md`; faults: top of `KNOWN-ISSUES.md`.
 

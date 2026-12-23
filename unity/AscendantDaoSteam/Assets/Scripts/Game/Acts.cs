@@ -112,7 +112,7 @@ namespace AscendantDao.Game
                 }
             var beds = Fields.Sites; for (int i = 0; i < beds.Count; i++) { float r = Reach(beds[i], p); if (r < most) { most = r; best = beds[i]; } }
             if (Underground.Now != null) { var s = Below(Underground.Now); if (s != null) { float r = Reach(s, p); if (r < most) best = s; } return best; } // the land's own places are far overhead
-            foreach (var s in Stations(keeper, TileStreamer.HereId)) { float r = Reach(s, p); if (r < most) { most = r; best = s; } }
+            foreach (var s in Stations(keeper, TileStreamer.HereId)) { float r = Reach(s, p); if (r < most && !Someone(p, Flat(s.stand, p))) { most = r; best = s; } }
             // Indoors: the stove of a teahouse or an inn, and in the sect's halls what nobody sits at.
             foreach (var d in Doorway.All)
             {
@@ -121,6 +121,14 @@ namespace AscendantDao.Game
                 float r = Reach(s, p); if (r < most) { most = r; best = s; }
             }
             return best;
+        }
+
+        /// <summary>Whether somebody one can speak to is nearer than that. Gao Bai stands 2.4 m before the Hundred Pills' furnace, and its line hid them.</summary>
+        static bool Someone(Vector3 p, float than)
+        {
+            var f = Folk.Here; if (f == null) return false; than = Mathf.Min(than, 2.7f);
+            for (int i = 0; i < f.People.Count; i++) if (f.People[i].go != null && Flat(f.People[i].at, p) < than) return true;
+            return false;
         }
 
         Underground belowOf; Sites.Site below_;

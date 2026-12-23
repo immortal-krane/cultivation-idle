@@ -2,9 +2,18 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
+## Part A of the next round (2026-12-23, run a1, pack of 06:27)
+**Closed by this pack:** the Mother Tree is no longer drawn torn; the ten mines are each in their own land's rock.
+**Mended in the code, in no pack yet:** Gao Bai (Ember) could not be spoken to beside the furnace; on Pearl Quay the use key took the boat when the screen offered the bare boards.
+**Open:**
+- Butterflies are there by day but can hardly be seen (`living-world/2b-seen-better`, for the next pack).
+- Red ore on red rock is hard to make out in the mines of Red Dust and Ember.
+- Goldsteps (Thousand Isles) offers its boat in the middle of a field, with no pier or boat in sight.
+- Whether a blow is felt is not proven: see `TEST-RESULTS.md`.
+
 ## The last round, ten lands (2026-12-23, run n16a, pack of 01:46)
 **Closed by this pack:** piers and quays can be stood on and walked onto; the noon tomb is good; the five Mirage borders blend.
-**Seen, plain to see: Venom's Mother Tree is STILL drawn torn.** Sheets of stretched wood hang under her deck (`storycheck/n16a-venomJungle/venomJungle/story-barefoot-end.png`). The mended file of `efdabe68` did not cure it. Her nearest level holds 73,838 points, and just the parts past 65,535 (dark timber, lamps) are torn; the model has long numbers and the importer keeps them, and the joining at the pack shortens them: proven in the pack itself (`prep/faults/joined.cjs`), where hers is the only torn one of 3,151. `KitStreet.cs` now leaves so big a model out of the joining, and her saved tile is mended by hand. In no pack yet.
+**(Closed by the pack of 06:27, see above.) Seen, plain to see: Venom's Mother Tree is STILL drawn torn.** Sheets of stretched wood hang under her deck (`storycheck/n16a-venomJungle/venomJungle/story-barefoot-end.png`). The mended file of `efdabe68` did not cure it. Her nearest level holds 73,838 points, and just the parts past 65,535 (dark timber, lamps) are torn; the model has long numbers and the importer keeps them, and the joining at the pack shortens them: proven in the pack itself (`prep/faults/joined.cjs`), where hers is the only torn one of 3,151. `KitStreet.cs` now leaves so big a model out of the joining, and her saved tile is mended by hand. In no pack yet.
 **Seen, small, mended only in drafts (`prep/`), in no pack:**
 - Thin black lines on the folds of bare ground in most lands (the outline shader).
 - Saltferry's street lies about a metre lower than the houses on one side.
