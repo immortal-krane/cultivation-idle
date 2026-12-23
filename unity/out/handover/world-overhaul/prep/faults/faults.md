@@ -507,3 +507,14 @@ Suggested for the Isles plan: `"at": [9203.4, -2135.1]`, on the planks. Not in a
 
 ## The three questions, answered
 On 2026-12-21 the owner was asked about safe perches, the warning before a blow, and which land the save counts a walker in. The answer: "yes to all three, use your recommendations". They are sections 7, 8 and 9. For the third that means "only finds count on foot": not hunts, and the save's land stays.
+
+## Standing in front, not behind: `stand-in-front.patch` (drafted 2026-12-23)
+**The new places are not measured yet.** The dry runs were held because the PC was short of memory. Until they are done, do not put this in.
+
+Sixteen landmarks and lairs are come to from straight behind, because `StandClear` takes the nearest free spot in any direction. With the patch, where today's answer is more than 135 degrees round, it looks again up to 10 m further out: the front first (to 45 degrees), then the sides (to 90). If neither has room, one stands behind as now.
+- Left as they are by the rule: great trees (kind `oldTree`: the Elder of All Trees, the Mother Tree, the Hanging Garden), finds, and every place whose answer is 135 degrees or less. No id is changed.
+- It touches `FoothillsSites.cs` only. It goes on the working files (`git apply --check`) and compiles in a private copy; it is not compiled in Unity.
+- Today's places, from Unity's own reports: the Fallen God 38.5 m; Whitefang 6; the Bride of the Lanterns 9; the Gate of the Fallen Sect 7.5; the Sword-Planted Cliff 6.5; the Hollow Swordsman 17; the Half-Buried Gate 11.5; the Queen's Watcher 17.5; the Caravan That Arrived 7.5; the Thirst That Walks 11.5; the Old Customs House 7; the Weeping Magistrate 7.5; the Elder of All Trees 22.5; the Beast Ancestor's Idol 6; the Mother Tree 23.5; the Hanging Garden 12.5.
+- Lands that may need rebuilding, by reading only: fallenBattlefield, frostpeak, ghostlightFens, kunlun, mirageSands, redDust, soulValley, southernWilds. Not venomJungle: both of its places are great trees.
+- To go on, when the coordinator says so: `batch/x-front/run.py <land>`, one land at a time, then `batch/x-front/read.py`. Believe the new places only where the old code first gives Unity's own answers. The first Mirage Sands run did not (it left out the houses' true shapes) and was thrown away; the copy is mended but has not finished a run since.
+- Still to check: whether it goes on beside `finds-at-edge.patch`, `stand-on-planks.patch` and `model-seats.patch`, which touch the same file.
