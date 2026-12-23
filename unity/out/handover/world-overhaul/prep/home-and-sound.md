@@ -142,11 +142,100 @@ A call comes from a random side, 22 to 65 m off, with rests of seconds to minute
 
 ### What I would ask the owner for, most useful first
 
+**Changed on 23 December: see Part 3 for what has since been found.**
+
 1. Gulls, ducks, jungle birds, one or two large beasts.
 2. A wagon passing, sword practice shouts, wailing for Soul Valley.
 3. Music, or a yes to hiding the Music slider until there is some.
 
 Each needs a licence that allows a paid game. 10 to 60 seconds each is plenty.
+
+## Part 3. Real recordings for the lands (2026-12-23)
+
+The owner allowed a download of 149 nature recordings from the US National Park Service: `unity/out/sounds/nps/`, not in git. **I cannot hear. I chose by measuring, by looking at pictures of the sound, and by reading each recording's own page. Nobody has listened yet, and none are in the game.**
+
+**For the owner to do:** open `unity/out/sounds/listen.html` with a double click. It plays 25 cuts, works offline, and gives "keep" and "drop" answers to copy back.
+
+### The 25 choices
+
+"Seconds" are where to cut in the original file. If the game's words ever name one of these, they must name what it really is, or nothing.
+
+| | Land | Call | What it really is | File | Seconds | Doubts |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Azure Foothills | Morning birds, dawn to mid morning | many small birds at sunrise | `yell-YELLDawnChorus.mp3` | 8 to 28.2 (loop) | soft hiss under it |
+| 2 | Azure Foothills | A lone songbird in the bamboo, day | a thrush, two phrases | `nri-HermitThrushYOSE.mp3` | 1 to 6.7 | none found |
+| 3 | Willowmere | Geese passing over, morning and dusk | a flock of geese | `yell-YELLCAGE20160914T04ms.mp3` | 4.6 to 18.2 | some wind on the microphone |
+| 4 | Willowmere | Water birds on the lake, by a lake | the park says birds and ducks | `yell-YELLLakeSoundscape20160914T03ms.mp3` | 27 to 38.2 | made 28 dB louder: hiss |
+| 5 | Willowmere | Birds landing on the water, by a lake | a small flock comes down on a lake | `yell-YELLLakeSoundscape20160914T06ms.mp3` | 59.2 to 66.5 | mostly rush and splash |
+| 6 | Willowmere | Hens in a yard, in villages, day | chickens | `nri-ChickensMIMA.mp3` | 0.35 to 4.95 | 1 overloaded sample; steady whine near 5 kHz |
+| 7 | Blackwind Marsh | A marsh full of frogs, at night | chorus frogs | `yell-ChorusFrogs.mp3` | 12.6 to 28 (loop) | none found |
+| 8 | Blackwind Marsh | One big frog, close by | a pig frog | `nri-PigFrogEvergladesNP.mp3` | 0.58 to 1.5 | 3 overloaded samples |
+| 9 | Red Dust | A wagon going by, on roads | a horse-drawn wagon: chains, hooves, wood | `yell-YELLhorsebackriders20150616T06.mp3` | 6 to 18 | people may be aboard: listen for talk |
+| 10 | Ember Wastes | Steam from the ground, by a vent | a large steam vent | `yell-NorrisPorcelainBasinFumerole.mp3` | 5 to 33 (loop) | very even, may tire |
+| 11 | Ember Wastes | Boiling mud, by a hot pool | a mud pot | `yell-FountainPaintPot.mp3` | 40 to 60 (loop) | small birds behind it |
+| 12 | Ember Wastes | A far eruption | bubbles bursting deep in a hot pool | `yell-YELLBlackSandPool20150323T11ms01.mp3` | 10.2 to 17.9 | needs speakers with some bass |
+| 13 | Frostpeak | The ice singing | a frozen lake as the cold moves in it | `yell-YellowstoneLakeSings.mp3` | 1.2 to 10.4 | none found |
+| 14 | Frostpeak | Wolves far off, at night | a pack of wolves | `yell-YELLWolves20160111T20ms2.mp3` | 63.6 to 74.6 | none found |
+| 15 | Kunlun | A crack that rings off the cliffs | two rams butting heads, with the echo | `nri-BighornSheepRammingHeadsZION.mp3` | 4.95 to 8.4 | low throb under the echo, perhaps an engine: filtered out |
+| 16 | Kunlun | An eagle, day, high up | a bald eagle | `yell-YELLBAEA20160912T07ms.mp3` | 24.6 to 28 | rain drops |
+| 17 | Leviathan Coast and the Thousand Isles | Gulls, shore, day | a western gull | `588a7add-3839-4eb9-86f1-66cfd867224a.mp3` | 0.15 to 4.45 | only 4 s, so it will repeat; 2 overloaded samples |
+| 18 | Leviathan Coast | Something large under the sea, shore, rare | a humpback whale | `nri-HumpbackGLBA.mp3` | 2.6 to 7.2 | steady noise, only 13 dB below the call; 3 overloaded samples |
+| 19 | Soul Valley | Wailing over the water, at night | loons | `yell-YELLCOLO20160913T18ms.mp3` | 41.5 to 46.8 | made 24 dB louder: hiss |
+| 20 | Ghostlight Fens | A flutter in the mist, at night | a snipe: the wind in its wings and tail | `yell-Snipe.mp3` | 110.6 to 114.4 | none found |
+| 21 | Fallen Battlefield | A raven | a raven | `yell-RavenBlackSandBasin.mp3` | 3.75 to 9.1 | none found |
+| 22 | Cloudpiercer | Cranes calling from above, day, high up | cranes in flight | `yell-YELLFLBCSACR20075171.mp3` | 9 to 14.9 | none found |
+| 23 | Cloudpiercer | Wind round the high halls, always | wind round a wooden cabin | `yell-YELLCabinSoundsWind20160912T032.mp3` | 1.4 to 24.6 (loop) | none found |
+| 24 | Venom Jungle | A beast in hiding | an alligator | `nri-AlligatorEVER1.mp3` | 8.5 to 11.3 | nothing above 3 kHz, so dull |
+| 25 | Southern Wilds | A great beast, far off, dusk to dawn | a bison bull | `yell-YELLMM8K2005918Bison.mp3` | 26.1 to 28.35 | none found |
+
+Two serve more than one land: the frogs also suit Willowmere at dusk and Venom Jungle at night, and the gulls both sea lands. **Mirage Sands gets nothing on purpose:** the brief asks for eerie silence there.
+
+### What these answer from the brief, and what is still missing
+
+| Asked for | Now |
+| --- | --- |
+| Wagon wheels | **found**: the file called "horsebackriders" is really a horse-drawn wagon. Its page lists chains, hooves and creaking wood |
+| Ducks | **half**: choice 4. Its page says "birds and ducks", so nothing proves which calls are ducks |
+| Wing flaps | **half**: choice 5 is a flock landing on water. Nothing for one large bird or a flying mount |
+| Gulls, large beasts, wailing, crows | found, to be judged by ear |
+| Surf | **missing**: the one ocean recording is 6 s long with gulls in it, too short to repeat. The made surf stays |
+| Jungle birds | **missing**. The anhinga is left out: its page likens it to a garden strimmer |
+| Market talk without words | **missing** |
+| Sword practice, sailcloth, chanting, music | **missing**: not nature sounds |
+| Moving sand | the Park Service has a page on "singing sands", but only as a link to a video. Not downloaded |
+
+**In reserve**, good but not among the 25: elk (`yell-ElkBugle2.mp3`, 12.8 to 16.3, very clean), an owl (`nri-SpottedOwlYOSE.mp3`), thunder (`nri-Thunder.mp3`, 2 to 40), an axe on wood (`yell-YELLSplitLogs20160913T002.mp3`, 18.3 to 20.8), a wood stove (hum at 86 Hz to filter out), strong wind in trees (`yell-040201LowerGeyserBasinWindInTreesBinaural01011.mp3`), a roaring steam vent (`yell-NorrisBlackGrowler.mp3`).
+
+**Left out for cause:** the wolf with a car passing, the osprey and the short raven (heavy low noise), the crickets (more hiss than cricket), and the long geyser recordings (they may well have visitors talking).
+
+### How they were measured
+
+- All 149 were decoded and measured: loudness, quietest and loudest parts, overloaded samples, steady hums, and where the sound lies from low to high. 71 were then drawn as pictures.
+- **Overload:** the 25 cuts have at most 3 overloaded samples each. The first stretch chosen from the mud pot had 19, so I moved it.
+- **Engines:** looked for as steady low lines. Found one doubtful, the rams (15), now filtered.
+- **Voices:** I saw no pattern like speech in the 25, and no page mentions any in them. That is weak proof. **Only listening settles it**, for the wagon above all.
+- Each cut had low rumble filtered out, was levelled, and has soft ends or a joined loop. All 25 play in the page with the network off.
+
+### Rights and credit
+
+Both libraries say their files are in the public domain and may be downloaded, and Yellowstone's says "used without limitation". Both ask for credit. I read the page of each of the 25: all credit the Park Service, some with a named person or the MSU Acoustic Atlas, except the gull's page, which has no credit line. The files carry no notes of their own inside.
+
+**Short line for the game's credits:**
+
+> Nature recordings: U.S. National Park Service, and the Acoustic Atlas at Montana State University Library.
+
+**Full line**, if there is room (cut the names whose sounds are dropped):
+
+> Nature recordings courtesy of the U.S. National Park Service and the Acoustic Atlas at Montana State University Library. Recorded by Jennifer Jerrett, Shan Burson, Neal Herbert, David Restivo and National Park Service staff. The recordings have been edited. Their use does not mean that the National Park Service endorses this game.
+
+Do not use the Park Service's arrowhead badge. The game has no credits page that I could find, so one is needed.
+
+### After the owner has listened
+
+1. Only kept sounds go on. Unity takes the finished cuts (`unity/out/sounds/cuts/*.wav`) as they are and packs them itself, so **nothing has to be installed**.
+2. Frogs, ice and others that replace a made voice need only the right file name (`land-frog-0`). `sync-models.mjs` copies only `.ogg` today, so it needs one small change.
+3. New voices (gulls, wolves, wagon, ravens…) need their own lines in `LandSound.cs`: a small second patch, `sound-2-recordings`. I will draft it from the owner's answers.
+4. Whether to ship the originals or only the cuts: only the cuts, some 20 MB before Unity packs them.
 
 ## What was checked, and what was not
 
@@ -157,6 +246,7 @@ Each needs a licence that allows a paid game. 10 to 60 seconds each is plenty.
 | `node check-voices.mjs`: reads the C# itself, runs its sums, measures them | all 14 voices and all 16 lands good. It caught blunted strikes in the first draft, now mended |
 | `git apply --check`, each patch by itself on today's files | all three apply |
 | Unity compile, the prefab, any picture, frame time, a controller | **not done** |
+| `listen.html`, opened from disk with the network off | all 25 play, one at a time; answers are remembered; no error |
 | Any sound heard by anyone | **no** |
 
 `check-voices.mjs` proves a voice is clean, not that it is pleasant.
