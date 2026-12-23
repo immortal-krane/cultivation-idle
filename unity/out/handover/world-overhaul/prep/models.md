@@ -205,3 +205,5 @@ Steam sets no limit on a model's file. The 6 MB limit is the website's alone.
 
 **Checked against the files:** both of today's players have 67 bones and 40,000 triangles.
 **By sums, not measured:** the file's size says little about the graphics memory. One 4096 texture takes about 22 MB there (compressed, with its smaller copies), a 2048 one a quarter of that. A player with a 4096 body and 2048 hair and face, three textures each, comes to about 100 MB. Twenty players who share the sheets cost that once; twenty with sheets of their own, some 2 GB. So sharing matters more than the triangles.
+
+**The two Mortal players against this** (read from `<who>-mortal.glb`, 2026-12-23): about 117,500 triangles each, so past the 100,000. The clothes are 61,000 of them, the body 28,000, the hair 23,000, eyes and brows 5,000. Five materials, just inside. The same 67 bones, in the same order. 4.7 and 4.9 MB, as they were packed for the website's limit too. Whether to thin the clothes or let the limit give way is for after the owner's verdict.
