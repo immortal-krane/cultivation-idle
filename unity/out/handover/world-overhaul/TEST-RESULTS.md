@@ -2,6 +2,15 @@
 
 Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
 
+## 2026-12-23, part A5 of the next round, run a5, pack of 08:25 (Claude Opus 5.6)
+No land rebuilt. Commits `a496af34` to `61502f50`, pushed, not deployed; save version 170. Results in `unity/out/overhaul/a5/`. Pack 4,297 MB, 0 errors, joined meshes: torn none.
+- **Lines on bare ground gone**: 18 views with and without (`ink-new`, `ink-old`), 6 of hills (`hills-new`, `hills-old`). Outlines of houses, trees, rocks and people stay. Far hills look the same; at walking height a bare hill loses its thin rim against the sky. Walks over ice, paving, Ember's street and four borders: no flicker in the still pictures. The owner has been sent both sets.
+- **The three faults of part A are proven mended**: named people 91 PASS (Gao Bai too); Thousand Isles 18 of 18, the bare boards on Pearl Quay too; the feel of a blow 13 PASS, 0 FAIL, against Greymane (a blow answered in the middle of a step aside did not come up, so that is untried).
+- Stories of five lands 96 PASS, the Battlefield's 11 PASS (lines in turn). Crafts 10, small life 10, birds 9, hunts 24, people and danger 10, older saves 9, under the ground 28. 0 FAIL, 0 exceptions.
+- Frame times, 29 points, two runs against part A's pack: +0.02 ms in the middle, worst rise 0.4 ms (market stalls), worst single frame 30.8.
+- Pictures **seen by me**, on sheets: lines, flicker, hills, the caravan's round heaps, small life, birds, hunts and a part of the feel. **No sub-agent has looked.** Not looked at: the pictures of the stories.
+- The sounds: 711 recordings play without an error, **nobody has listened to them**. Not played by hand.
+
 ## 2026-12-23, part A of the next round, run a1, pack of 06:27 (Claude Opus 5.6)
 No land rebuilt. Commits `afc05d8d` to `83b74d6c`, pushed, not deployed; save version 170. Results in `unity/out/overhaul/a1/`. Pack 4,293 MB, 0 errors, joined meshes: torn none.
 - Small life 10 PASS, birds 9, older saves 9, people and danger 10, weather 15, hunts 24, den 10, perch 15, steps 14, crafts in other lands 10, under the ground 28. 0 exceptions.

@@ -2,20 +2,26 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
+## Part A5 (2026-12-23, run a5, pack of 08:25)
+**Closed by this pack:** the thin black lines on bare ground; Gao Bai; the bare boards on Pearl Quay; the caravan's angular sand heaps; whether a blow is felt.
+**Open:**
+- In a wood the camera can end in the leaves of a tree or bush, which then hide the player and the beast through a whole fight (`a5/hunts-pics/hunts-burst.png`). Older than this pack; it depends on where one stands.
+- Butterflies are plain close by, but still easy to miss from the usual camera.
+- 25 sound cuts of the Park Service stay out of git until the owner agrees, so a pack made from a fresh checkout has not got them.
+
 ## Part A of the next round (2026-12-23, run a1, pack of 06:27)
 **Closed by this pack:** the Mother Tree is no longer drawn torn; the ten mines are each in their own land's rock.
-**Mended in the code, in no pack yet:** Gao Bai (Ember) could not be spoken to beside the furnace; on Pearl Quay the use key took the boat when the screen offered the bare boards.
+**(Closed by the pack of 08:25.)** Gao Bai (Ember) could not be spoken to beside the furnace; on Pearl Quay the use key took the boat when the screen offered the bare boards.
 **Open:**
 - (Closed: butterflies. The larger ones are in A5's pack, and the owner said "Yes, keep them", 2026-12-23.)
 - Red ore on red rock is hard to make out in the mines of Red Dust and Ember.
 - Goldsteps (Thousand Isles) offers its boat in the middle of a field, with no pier or boat in sight.
-- Whether a blow is felt is not proven: see `TEST-RESULTS.md`.
 
 ## The last round, ten lands (2026-12-23, run n16a, pack of 01:46)
 **Closed by this pack:** piers and quays can be stood on and walked onto; the noon tomb is good; the five Mirage borders blend.
 **(Closed by the pack of 06:27, see above.) Seen, plain to see: Venom's Mother Tree is STILL drawn torn.** Sheets of stretched wood hang under her deck (`storycheck/n16a-venomJungle/venomJungle/story-barefoot-end.png`). The mended file of `efdabe68` did not cure it. Her nearest level holds 73,838 points, and just the parts past 65,535 (dark timber, lamps) are torn; the model has long numbers and the importer keeps them, and the joining at the pack shortens them: proven in the pack itself (`prep/faults/joined.cjs`), where hers is the only torn one of 3,151. `KitStreet.cs` now leaves so big a model out of the joining, and her saved tile is mended by hand. In no pack yet.
 **Seen, small, mended only in drafts (`prep/`), in no pack:**
-- Thin black lines on the folds of bare ground in most lands (the outline shader).
+- (Closed by the pack of 08:25.) Thin black lines on the folds of bare ground.
 - Saltferry's street lies about a metre lower than the houses on one side.
 - Soul Valley: two smeared purple patches of rock paint at the Green Gate; the armoury ruin's side wall is one plain grey face.
 - Thousand Isles: the lost diver lies on a hill (`faults/isles-halt-and-diver.patch`); Netmend's halt is cramped.
