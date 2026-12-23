@@ -70,3 +70,15 @@
 ### Good to know
 - "Check the insides" floods the whole building again for each wing, two or three times over. One flood per front door would do for all its wings, if the palace takes too long.
 - A side door inside a gate's passage sets down anybody who rides within about 2 m of it. Keep such doors out of the passage, or look at it.
+
+## 3. Second look at the five plans (`b1de19b2`), 2026-12-22
+
+**All five are cleared on paper.** `bellTemple`, `peakPagoda` and `caravanserai` join the Sun Pagoda and the buried court. `plans.py` run again: all ok. Checked against `frost.py`, `cloudland.py` and `redland.py`. Nothing built or seen.
+
+- **Bell temple, piers:** 1.8 m thick with the middle at 7.4 is fine. They reach from 6.5 to 8.3, so the post's middle (7.7) stands on them. The post passes the pier by 0.28 m on the outer side, and 0.5 m of stone lies between, so nobody sees both at once.
+- **Bell temple, 1.1 m beside the stair openings:** enough. A body needs 0.78, and one can go round either side. Keep the hand rails on the opening's side, and look at the camera there.
+- **Bell temple, `within`:** the hall's and gallery's box must start at z 0.3 and take in both stairs (x to 9.5). If it starts at the gallery floor, one is "outside" halfway up, and the slope limit drops back.
+- **Bell temple, beams** under the upper terrace's wall: at least 2.4 m clear over the corridor.
+- **Peak pagoda:** the stair fits. As planned, look at the camera first.
+- **Caravanserai, doors:** a door to each room is better than what I suggested. Agreed.
+- **Caravanserai, stair:** I withdraw the change to the closed model. Widening only the open one by 0.25 m is right. The drawn steps' left strip (x 7.9 to 8.15) has nothing solid under it: put the stair's hand rail at x 8.15, so that nobody steps there. It needs mend 6 of the door code (part 2) before a land is built with it.

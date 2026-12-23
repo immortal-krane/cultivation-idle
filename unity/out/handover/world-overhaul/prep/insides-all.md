@@ -18,9 +18,9 @@ Kept by `cleanup-1-4`, who reviews and draws none of them. State: not started, d
 | Unity hook-up; table of kept places and story spots inside each building | prep-code | not started | |
 | door code for great buildings (`faults/insides-great.patch`) | prep-code | drafted | **not cleared**: faults 1 to 5 (`REVIEW-INSIDES.md`, 2) |
 | `sunPagoda`, `buriedCourt` | lands-6-8 | planned on paper (`insides-great/plans.md`) | plan **cleared** (`REVIEW-INSIDES.md`) |
-| `caravanserai` | lands-6-8 | planned on paper | plan **cleared, with change 4** |
-| `bellTemple` | lands-6-8 | planned on paper | plan **not cleared**: changes 1 to 3 |
-| `peakPagoda` | lands-6-8 | planned on paper | plan **not cleared**: change 5 |
+| `caravanserai` | lands-6-8 | planned on paper (`b1de19b2`) | plan **cleared** (`REVIEW-INSIDES.md`, 3) |
+| `bellTemple` | lands-6-8 | planned on paper (`b1de19b2`) | plan **cleared** (`REVIEW-INSIDES.md`, 3) |
+| `peakPagoda` | lands-6-8 | planned on paper (`b1de19b2`) | plan **cleared** (`REVIEW-INSIDES.md`, 3) |
 | `pearlPalace`, `diversHouse`, `motherTree`, `perchA`, `perchB` | lands-9-12 | not started, the build round comes first | |
 | `customsHouse`, `lampHall`, `reedmoorPavilion`, the rest of group 3, all of group 4, the five houses of Cloudrest | nobody yet | given out by the coordinator once the Furnace Palace shows the pattern works | |
 | `bloodHall`, `bloodTower` | nobody | untouched unless the owner says yes | |
