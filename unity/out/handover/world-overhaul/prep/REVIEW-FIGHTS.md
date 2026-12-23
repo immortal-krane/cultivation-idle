@@ -48,3 +48,7 @@ By `cleanup-1-4`, by reading only: the patches, the code they touch, and the siz
 - The check now asks the clip itself whether it stood still, tries a step aside and a burst after a hit, and looks at the bodies away from the hunting ground.
 
 **Still only the game can say:** whether it compiles, whether a mixer at speed 0 holds its clips, and how it feels. Read every LOOK line, above all the one that says no answer came in the middle of a step aside: then that was not tried.
+
+**The two spots asked about afterwards:**
+- `Figure.Update` against the graph: right. A blow meets in `Hunts.LateUpdate`, after the clips have moved, so the stop begins with the next `Update` and every frame of it is counted. It would lose one frame only if `Halt` were ever called from an `Update` that runs after the figure's own. Say so beside `Halt`.
+- `Free` and `Aside`: both measure what they say. `Aside` can end without having tried anything; its LOOK line says so, and must be read.

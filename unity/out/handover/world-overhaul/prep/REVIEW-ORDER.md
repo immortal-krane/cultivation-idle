@@ -17,9 +17,10 @@ By `cleanup-1-4`, 2026-12-22. Only drafts not yet in the live code. Look again w
 1. `insides-great`
 2. `home-1-engine`, `home-2-unity`, `sound-1-lands`
 3. `crafts-elsewhere`, `star-terrace-name`, `mine-rock-by-land`, `sit-in-caves`
-4. `living-world/1-people-mind` (its mended patch is still to come)
+4. `living-world/1-people-mind`
 5. fights 1, 2, 3, 4
+6. `cheap-wins`: `roof-smoke`, `fen-lights`, `noon-tomb`, `boat-leaves`, in any order; they share no file with any other
 
-**Tried:** 1 to 4 in this order, on a throwaway index of HEAD: all go on. The fights were tried apart, on copies of the working files, with the first of life in the world: they go on too. They share no file with 1 to 3.
+**Tried:** 1 to 4 and 6 in this order, on a throwaway index of HEAD: all go on. The fights were tried apart, on copies of the working files, with the first of life in the world: they go on too. They share no file with 1 to 3.
 
 This says only that the patches fit. It does not say that they compile together, or that they are cleared: see each review.

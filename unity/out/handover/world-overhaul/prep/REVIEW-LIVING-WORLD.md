@@ -38,3 +38,14 @@ No other draft touches `Crowd.cs` or `SaveCheck.cs`, so this one may go in at an
 ### The plan
 - Nothing in it goes against `OWNER-DECISIONS.md`. Question 1 (small birds made by code) must be asked: by point 6 there, creatures are the owner's to make or to order.
 - **Not judged from paper:** whether feet slide, how it looks when a whole street runs, and the frame time.
+
+## 2. Patch 1 read again, mended (`c2cfc31f`), 2026-12-22
+
+**Cleared, by reading.** All six points are mended. Never compiled or run.
+
+- **`Back(Live)`:** the sums are right. Leg `L` on the way out is leg `n - 2 - L` on the way home, and what is left of it is the new `along`: they turn on the very spot. The side they had stepped to is turned over too.
+- **`Held`:** right up to the end of the way home; past the last point it looks at nothing. Somebody already beside you who is going away is let go. Nobody can flicker between held and running while you stand still.
+- **The alarm between two cuts:** a cut is seen four times a second and lasts 3 s; the check waits 0.4 s after each. It lapses only if one motion stays `Busy` for some 2.5 s without being a cut. If the check ever says that somebody went out, look there first.
+- **Turning for home at the start of a round** (`along < 0.4`): a runner covers 0.34 m at most in a frame, so it cannot be stepped over.
+
+**Still only the game can say:** feet, how a running street looks, the frame time.
