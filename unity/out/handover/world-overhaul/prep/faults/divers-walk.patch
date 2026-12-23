@@ -1,0 +1,20 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json b/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json
+@@ -162,4 +162,4 @@
+     {"id": "bellEast", "name": "the walk under the headland", "points": [[9300, -2266], [9322, -2276], [9350, -2281]], "deck": 1.7, "red": true},
+-    {"id": "diversWalk", "name": "the divers' walk", "points": [[8690, -2490], [8690, -2512], [8702, -2512]], "deck": 1.7},
+-    {"id": "diversWalk2", "name": "the divers' west walk", "points": [[8690, -2512], [8659, -2516]], "deck": 1.7}
++    {"id": "diversWalk", "name": "the divers' walk", "points": [[8690, -2486.3], [8690, -2512], [8702, -2512]], "deck": 1.68},
++    {"id": "diversWalk2", "name": "the divers' west walk", "points": [[8690, -2512], [8654.3, -2516]], "deck": 1.68}
+   ],
+diff --git a/unity/out/handover/world-overhaul/prep/plans/thousandIsles.json b/unity/out/handover/world-overhaul/prep/plans/thousandIsles.json
+--- a/unity/out/handover/world-overhaul/prep/plans/thousandIsles.json
++++ b/unity/out/handover/world-overhaul/prep/plans/thousandIsles.json
+@@ -162,4 +162,4 @@
+     {"id": "bellEast", "name": "the walk under the headland", "points": [[9300, -2266], [9322, -2276], [9350, -2281]], "deck": 1.7, "red": true},
+-    {"id": "diversWalk", "name": "the divers' walk", "points": [[8690, -2490], [8690, -2512], [8702, -2512]], "deck": 1.7},
+-    {"id": "diversWalk2", "name": "the divers' west walk", "points": [[8690, -2512], [8659, -2516]], "deck": 1.7}
++    {"id": "diversWalk", "name": "the divers' walk", "points": [[8690, -2486.3], [8690, -2512], [8702, -2512]], "deck": 1.68},
++    {"id": "diversWalk2", "name": "the divers' west walk", "points": [[8690, -2512], [8654.3, -2516]], "deck": 1.68}
+   ],

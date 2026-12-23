@@ -34,3 +34,6 @@ It needs the egg box found in the Southern Wilds. The check looks for the box on
 | `stories-check-reach` | compile and pack |
 
 **To ride along with the Coast**, drafted by another session (`55e3d3ff`): `seat-view`, then `coast-plan` (Stoneshelf's road, the green land, the seat facing trees), and `coast-backbone` (the bones, needs `--set coast`). They fit together with these patches, tried on copies. Without a draft: the jar in the jaw bone, lotus on dry sand, the tree and fern on Tidewatch's quay, the view point behind a tree. Low lanterns are a fault of many lands: leave them.
+
+## Also: the divers' walks stop short of their decks
+By the plan's numbers, 2.5 m at the house and 3.5 m at the boat house. Draft: `divers-walk.patch`, after `pier-landings`. Not tried; see `../insides/plans-9-12.md`.
