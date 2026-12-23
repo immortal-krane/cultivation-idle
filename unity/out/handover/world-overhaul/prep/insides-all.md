@@ -12,8 +12,8 @@ Kept by `cleanup-1-4`, who reviews and draws none of them. State: not started, d
 | --- | --- | --- | --- |
 | `countryStore` (granary) | structures | built in a copy (`art/blender/out/_insides/out`) | **cleared** |
 | `restaurant` | structures | built in the same copy, mends 14 and 15 in (`6ab24e13`) | **cleared** |
-| shared hallway, stair and floor parts | structures | not started | |
-| `furnacePalace` (the pattern for the rest) | structures | not started | |
+| shared hallway, stair and floor parts | structures | drawn (`insides/insides.py`, "The shared parts" below) | |
+| `furnacePalace` (the pattern for the rest) | structures | drawn, being built in a copy (`art/blender/out/_great`) | |
 | `crossTower` | structures | not started, after the palace | |
 | Unity hook-up; table of kept places and story spots inside each building | prep-code | not started | |
 | `sunPagoda`, `buriedCourt` | lands-6-8 | planned on paper (`insides-great/plans.md`) | plan **cleared** (`REVIEW-INSIDES.md`) |
@@ -23,6 +23,41 @@ Kept by `cleanup-1-4`, who reviews and draws none of them. State: not started, d
 | `pearlPalace`, `diversHouse`, `motherTree`, `perchA`, `perchB` | lands-9-12 | not started, the build round comes first | |
 | `customsHouse`, `lampHall`, `reedmoorPavilion`, the rest of group 3, all of group 4, the five houses of Cloudrest | nobody yet | given out by the coordinator once the Furnace Palace shows the pattern works | |
 | `bloodHall`, `bloodTower` | nobody | untouched unless the owner says yes | |
+
+## The shared parts
+Written by `structures`. The code is `insides/insides.py`; the pattern to copy is `insides/in_furnacePalace.py`. Tried on paper with the Furnace Palace; the Blender pictures come next.
+
+**One building, one new file:** `prep/insides/in_<name>.py`, with `HOUSE = House(...)`. It is found by its name, so nobody edits another file. The closed building is drawn by its own recipe and your rooms are **cut out of it**, so the outside, the footprint and the far shape cannot change. `insides-parts.patch` (after `insides-kit` and `restaurant-kit`) is the only change to the shared kit code. What comes out is what `insides-great.patch` reads.
+
+**Try it without Blender,** so nobody waits for a turn: `sh unity/out/handover/world-overhaul/prep/insides/try.sh <name>` in Git Bash. It counts triangles, people and lamps, finds colours that are not on the sheet, and walks from the door to every place, up and down the stairs. Add `look` for plain pictures from the views in `<name>.views.json`.
+
+| Part | What it does |
+| --- | --- |
+| `wing(use, entry, hours)` | Begins a wing, a room model of its own. Two to four in a palace. Only one with a door outside has no `entry` |
+| `way_in(x, y, z, w, h, face, step, leaf)` | A door outside, on any side. Call it before the `space` it opens into |
+| `space(x0, x1, y0, y1, z0, z1, ...)` | A hollow with its walls, floor and ceiling. `wells`: openings in its floor. `shafts`: in its ceiling |
+| `shaft(...)` | A stair's way through a floor or the loft between two storeys, boarded on its sides |
+| `slab(..., holes)` | A floor to stand on, wherever the closed building is empty below |
+| `stairs(axis, lane, start, end, z0, z1, rails)`, `landing`, `rail`, `rails_round` | Straight flights along x or y; two and a landing make a turn. Rails stop you |
+| `wall_x`, `wall_y`, `leaf` | Inner walls with doorways, and a door standing open against a wall |
+| `hallway(x0, x1, y0, y1, z0, z1)` | Runner, beams and lamps down a passage. Its walls are yours |
+| `roof_end`, `storey_windows` | A storey's height and windows from the recipe's own numbers |
+
+Then `furnish`, one function a wing, puts in what `furniture.py` and `sectpieces.py` have.
+
+**Limits**
+
+| | |
+| --- | --- |
+| Stairs | 38 degrees at most (the walker's limit is 40): 1.28 m along for each metre up. 1.1 m wide or more, 1.5 is better. Steeper is refused |
+| Headroom | 2.1 m everywhere one walks, under stairs and beams too. Above a flight, the opening begins 2.7 m before the top end, and 1.3 m more for each metre the floor or loft is thick |
+| Doorways and hallways | Doorway 1.2 m wide, 2.2 m high. Hallway 2 m between its walls. Round furniture 0.9 m |
+| Wall | Rooms begin 0.2 to 0.26 m inside the outer face, `House(wall=...)` |
+| Triangles | 35,000 a wing, 60,000 a building. The palace is 45,700 in three wings |
+| Lamps and people | 16 lamps and 12 people with a `look` in a wing. At least one place a wing with a `way` from its door or entry |
+| Colours | Rooms wear the shared sheet only. **Never run the closed building's recipe or its colours from a room**: they are on its land's own sheet |
+
+**It does not do** round or sloping walls (line them yourself, or draw a square room in a round tower), nor cut a recipe's own slopes out of what stops you: keep rooms clear of the building's outside stairs.
 
 ## Order
 
