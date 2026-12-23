@@ -1,0 +1,53 @@
+# Life in the world: the plan (2026-12-22)
+Part 7 of the brief, with small things from Part 10. Read from the code as it stands at `bed2816f`; nothing here has been seen in the game. **Release 1 is drafted (`living-world/1-people-mind.patch`), not applied, and not compiled:** Unity was in use. `git apply --check` passes.
+
+## What already works
+- **People:** hours, walks to work and home through their own door, meals and beds indoors, stalls that shut, talk in pairs, children's games, drill and sparring at the sects. Named people keep hours or wander.
+- **Weather:** idle people with a home go in when it pours, at a walking pace.
+- **Animals at the hunting grounds:** they roam, graze for long spells, shy ones flee at 7 m, others warn before they charge, and go home after.
+
+## What is missing
+- Nobody minds a fight, a drawn sword or somebody landing from the sky. In the rain nobody hurries.
+- There are no small creatures at all: no birds, fireflies or butterflies (the website's walk has the last two).
+- Animals do not drink, do not start when one beside them is struck, do not stalk and are the same by night.
+- Nothing happens on the roads.
+
+## The releases, in order
+What players see most often comes first. None of them changes the save, a reward, or how many animals a ground holds. "Pack" means compile and pack, with no land rebuilt.
+
+| # | What the player sees | Where | Script | Cost a frame | Needs | From the owner |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | People run home from a downpour. A sword cut in the street, or a beast that follows you in, sends those with a home behind their doors for about a minute; keepers and guards stay and watch. Heads turn when you draw a sword, take off or land | Every town and village | `Crowd.cs` | Next to nothing: one loop over at most 90 drawn people, 4 times a second | Pack | Nothing |
+| 2 | Fireflies at dusk, butterflies by day, with the website's own rules for where and when; none in rain or barren lands | Meadows, water, gardens | New, starts itself as `Wonders.cs` does | 1 or 2 draws, one mesh each | Pack | Nothing |
+| 3 | Small birds pecking on the ground that burst up as you come near, and come back later | Squares, fields, shores | Same script | 1 draw for a flock of up to 12 | Pack | Yes to a small bird made by code (question 1) |
+| 4 | Animals go to drink; the herd starts when one is struck; hunters creep up on grazers and give up; some sleep at night | Hunting grounds | `Herd.cs` | None to speak of: 4 animals | Pack | Nothing |
+| 5 | People on the road wait out a storm in the roadside shelters | Roads, 5 to 12 shelters a land (none in the Thousand Isles) | `Crowd.cs` | None | Pack | Nothing |
+| 6 | Meetings on the road, at most one in a game day and never during a fight, a story or work: two disciples sparring, then a master travelling with a pupil | Roads | New | 2 or 3 people | Pack | Words to be read by the owner |
+| 7 | An injured traveller; a caravan in trouble; a herd crossing the land | Roads | As 6 | Up to 8 bodies | Pack; the caravan perhaps a rebuild | A lying or limping clip (question 3) |
+| 8 | Small secrets: a frog on the same stone in every rain; a disciple who practises one move badly and gets better | One place each | `Wonders.cs` | None | Pack | Frog model; a cat or a thieving monkey would need models too |
+
+Notes for whoever builds them:
+- **Release 4:** a stalk must never kill, and the engine's numbers (4 animals, their reach, their blows) stay. The hunts check expects exactly 4.
+- **Release 6:** disciples and elders already have the clips. A meeting pays nothing. Without a save field it forgets who was met when the game closes.
+- **Fights and townsfolk rarely meet.** Most grounds lie 52 to 220 m from a road and beasts turn back at 38 m. Release 1 will mostly be seen by a sword cut in the street, a drawn sword, landing, and rain.
+
+## Release 1: what the patch does
+- **Rain:** the same people as now go in, at a run (3.4 m a second). The old and slow walk briskly. The last 5 m are walked, so the door has time to open.
+- **Fright:** a cut frightens within 9 m, a fight with a beast within 24 m. Each gives a start, then goes home, and stays in 45 to 90 s. Nobody runs towards the danger.
+- **Who stays:** keepers, guards, monks, disciples, elders, travellers on long roads, those on benches with no home. Drill and meditation go on.
+- **Looking:** most of those standing or strolling within 12 m of a drawn sword, or 18 m of a landing, look for 2 to 5 s.
+- **No new animation:** every townsperson has a running clip. I measured how far its feet carry each of them and slowed it to match; whether the feet slide must be judged in the game.
+- One old fault goes with it: somebody turning for home from a round could jump up to 2 m.
+
+### To prove it, once Unity is free
+1. Apply, then `drycompile.sh`, then the pack.
+2. The new check: `bash unity/out/handover/game.sh life -savecheck life -shots`, 4 to 8 minutes (an estimate). It stands in the busiest spot near ten in the morning. PASS or FAIL: heads turn for the sword and nobody flees it; a cut sends people home at 2.3 to 3.8 m a second; keepers and guards stay; nobody jumps or vanishes in view; they come out again; rain makes them run. It also writes the frame time before and during.
+3. Again: `-savecheck weather`, `folk`, `stories`, `hunts`. They stand among the same people.
+4. **Pictures** (the check takes them): before; sword drawn; 1, 3 and 6 s after the cut; after; rain. Look for sliding feet, people running through each other, somebody stuck facing you.
+5. By hand, as no check covers it: land among people, and lead a beast to a road.
+
+## Questions for the owner
+1. **May small birds be made by code**, as the buildings are? The rule is that creatures come from you or from Meshy. I recommend yes for tiny ones seen from a few metres; release 3 waits for it.
+2. **Should people run from a sword swung in the street?** I recommend yes: it passes in about a minute and shuts no shop. If not, one line comes out and only real fights frighten them.
+3. **Later, when you like:** a lying or limping clip for the injured traveller, a frog, a cat and a monkey, and the sounds of birds taking off. Nothing before release 7 waits for these.
+4. **Should people remember that you helped them?** That needs a new field in the save. I recommend leaving it until the meetings have been played.
