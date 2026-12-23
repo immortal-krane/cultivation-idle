@@ -19,9 +19,12 @@ Three sets were tried, each in full: **B1's (1 to 7)**, **B2's without 9 and 10*
 | 8 | `faults/ink-off-knolls` `8d6d0911` | `Shaders/Ink.shader` | yes | no C# in it; shader by the author only, outside Unity | `views/ink.txt`; `cliffPavilion`, `swords` and a cliff with a sloping top keep their line |
 | 9 | `faults/seen-when-speaking` `8d6d0911` | `FollowCamera.cs`, `Folk.cs`, `FolkTour.cs` | code yes; **waits for the owner's yes** | 0 errors | Folk with `-shots`: `folk-peiRuolan` |
 | 10 | `faults/tiger-keeps-clear` `640c898d` | `Mount.cs`, `Rig.cs`, `ActsTour.cs`, `FolkTour.cs` | yes | 0 errors | Folk and craft checks, one line each; `market-night`, `folk-tuobaYe`; get off beside a wall and mount again |
+| 14 | `faults/weather-at-once` (goes on here, after 10; or after 7 in B1's set) | `Weather.cs`, `EngineHost.cs`, `Walker.cs`, `Crowd.cs`, `SkyClouds.cs`, `Soundscape.cs`, `WeatherTour.cs` | **not cleared yet** | 0 errors, no shader in it | `-savecheck weather -shots`: its last two lines and `weather-jump.png`. An array out of rain, listening |
 | 11 | `faults/cloudrest-five` `72168972` | `Editor/FoothillsKits.cs` | for the dry run | 0 errors | As the run list says, part B2 |
 | 12 | `faults/grass-trial` `514ad763` | `LandBuild.cs`, `TurfTrial.cs`, `Turf.cs`, `ViewTour.cs`; `GroundTerrain.shader`; `turf.mjs`; `.gitignore` | yes | 0 errors; **shader compiled by nobody**; bought pictures not part of this | As the run list says, part B2 |
 | 13 | `sky-and-beyond/3-land-beyond` `a1cdcf2d` | `FoothillsFar.cs`, `LandBeyond.cs` (new) | yes | 0 errors | Checks 4 and 5; the frame at the northern edge |
+
+**Added later the same day: 14.** Tried in full with B1's seven, and with all the others: 0 errors, each comes out alone.
 
 **Shaders cannot be proven this way.** After the import of 3, 7, 8 and 12, read Unity's console: a shader error shows there and not in the compile. A wrong shader is taken out with its own draft alone.
 

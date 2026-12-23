@@ -1,0 +1,234 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.cs
+index 43e9a47..ec1931b 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Crowd.cs
+@@ -100,7 +100,7 @@ namespace AscendantDao.Game
+         Walker walker; bool aloft, drawn; float alarm, alarmReach; // until when there is danger by you, and how far it is felt
+         readonly List<int> wanted = new List<int>(128);
+         Comparison<int> byDistance;
+-        float nextLook, began, lastLook;
++        float nextLook, began, lastLook; int settled = -1;
+         Camera eye;
+         Vector3 me;
+ 
+@@ -192,6 +192,13 @@ namespace AscendantDao.Game
+             return idle && Weather.Here.Soaking > 0.25f + 0.3f * Chance(i, 811);
+         }
+ 
++        /// <summary>Who comes by an array or a ferry into rain finds those it drives in already gone, not just setting off for home.</summary>
++        void Indoors()
++        {
++            var sky = Weather.Here; if (sky == null || sky.Settled == settled) return; settled = sky.Settled;
++            for (int i = 0; i < people.Length; i++) { if (way[i].stage == Stage.Home || !RainedOff(i)) continue; if (liveOf[i] != null) Away(liveOf[i]); way[i] = new Way { stage = Stage.Home }; }
++        }
++
+         /// <summary>How many are out and about anywhere now, for the checks.</summary>
+         public int Abroad { get { int n = 0; foreach (var w in way) if (w.stage != Stage.Home) n++; return n; } }
+ 
+@@ -202,7 +209,7 @@ namespace AscendantDao.Game
+             if (focus == null) return;
+             if (eye == null) eye = Camera.main;
+             me = focus.position;
+-            if (Time.time >= nextLook) { nextLook = Time.time + 0.25f; Notice(); LookRound(); }
++            if (Time.time >= nextLook) { nextLook = Time.time + 0.25f; Indoors(); Notice(); LookRound(); }
+             Bring(Time.time - began < 4f ? 6 : 1);
+             float dt = Mathf.Min(Time.deltaTime, 0.1f);
+             for (int i = live.Count - 1; i >= 0; i--) Move(live[i], dt);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
+index a32fa79..4db62c6 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/EngineHost.cs
+@@ -29,7 +29,9 @@ namespace AscendantDao.Game
+         volatile string failure;
+         volatile bool stop, wantsSave;
+         volatile string wanted = "";
+-        volatile JsonValue panel, outcome, sky, place;
++        volatile JsonValue panel, outcome, place;
++        sealed class Weathered { public string land; public JsonValue told; }
++        volatile Weathered sky; // which land it is said of goes with it: after a jump the last answer is still the old land's
+         volatile string[] by; volatile string word; volatile bool places; int begun, done;
+         volatile string land = ""; volatile float hour = 12f;
+         float caughtUp;
+@@ -52,10 +54,10 @@ namespace AscendantDao.Game
+         /// <summary>What came of a breakthrough just tried, once.</summary>
+         public JsonValue TakeOutcome() { var o = outcome; if (o != null) outcome = null; return o; }
+         public string Failure { get { return failure; } }
+-        /// <summary>The weather over the land asked about (engine.ts, sky); null until it has been asked.</summary>
+-        public JsonValue Sky { get { return sky; } }
+-        /// <summary>Which land to tell the weather of, and the walk's hour there.</summary>
+-        public void Under(string region, float at) { land = region; hour = at; }
++        /// <summary>The weather over a land (engine.ts, sky); null until it has been told of that one.</summary>
++        public JsonValue SkyOver(string region) { var s = sky; return s != null && s.land == region ? s.told : null; }
++        /// <summary>Which land to tell the weather of, and the walk's hour there. Another land is told of at once.</summary>
++        public void Under(string region, float at) { bool other = land != region; hour = at; land = region; if (other) Ask(() => { }); }
+ 
+         // ---- What is done at a place of the world (places.ts, Acts.cs).
+ 
+@@ -197,7 +199,7 @@ namespace AscendantDao.Game
+                     {
+                         if (!still) api.InvokeMethod("tick");
+                         if ((bool)api.InvokeMethod("takeWantsSave")) wantsSave = true;
+-                        if (acted || clock.ElapsedMilliseconds - lastView >= ViewMs) { view = JsonValue.Parse(Text("view")); Beside(); if (wanted.Length > 0) panel = Panelled(); if (land.Length > 0) sky = JsonValue.Parse(Text("sky", land, (double)hour)); lastView = clock.ElapsedMilliseconds; }
++                        if (acted || clock.ElapsedMilliseconds - lastView >= ViewMs) { view = JsonValue.Parse(Text("view")); Beside(); if (wanted.Length > 0) panel = Panelled(); string over = land; if (over.Length > 0) sky = new Weathered { land = over, told = JsonValue.Parse(Text("sky", over, (double)hour)) }; lastView = clock.ElapsedMilliseconds; }
+                     }
+                     Complain();
+                     wake.WaitOne(TickMs);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SkyClouds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SkyClouds.cs
+index 7f1de15..ff5be32 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SkyClouds.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SkyClouds.cs
+@@ -28,7 +28,7 @@ namespace AscendantDao.Game
+         readonly Vector4[,] made = new Vector4[Kinds, Full]; // a puff's place in its cloud (each way -1 to 1) and its width
+         readonly Puff[] puffs = new Puff[Room]; readonly float[] far = new float[Room]; readonly Plane[] planes = new Plane[6];
+         GraphicsBuffer buffer; Material paint; Vector2 blown; float cover = -1f, stormy, deep, dry; int seen;
+-        AudioLowPassFilter dull; Rig rig; float look;
++        AudioLowPassFilter dull; Rig rig; float look; int settled;
+ 
+         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+         static void Boot()
+@@ -67,6 +67,7 @@ namespace AscendantDao.Game
+ 
+             // The sky as it is: more of them as it closes, few over sand and ash.
+             var sky = Weather.Here; string land = TileStreamer.HereId; bool arid = land == "mirageSands" || land == "redDust" || land == "emberWastes";
++            if (sky != null && sky.Settled != settled) { settled = sky.Settled; cover = -1f; } // another land's sky, all at once
+             float closed = sky != null ? sky.Cloud : 0.2f, want = Mathf.Lerp(0.3f, 0.85f, closed); bool first = cover < 0f; float slow = first ? 1f : dt / 20f;
+             cover = Mathf.MoveTowards(first ? want : cover, want, slow); dry = Mathf.MoveTowards(dry, arid ? 1f : 0f, slow); stormy = Mathf.MoveTowards(stormy, Ease(0.55f, 1f, closed), slow);
+             var wind = Shader.GetGlobalVector(WindId); var along = new Vector2(wind.x, wind.y); if (along.sqrMagnitude < 0.01f) along = new Vector2(0.8f, 0.6f);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs
+index bb377b8..5c23434 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs
+@@ -29,6 +29,8 @@ namespace AscendantDao.Game
+         public static void Remove(WaterSound w) { waters.Remove(w); }
+         public static Soundscape Here { get; private set; }
+ 
++        int settled; float quick; // the weather's last standing at once, and until when its loops keep up with it
++
+         void Awake()
+         {
+             Here = this; if (Application.isBatchMode) { enabled = false; return; }
+@@ -86,15 +88,17 @@ namespace AscendantDao.Game
+             float rain = sky != null && sky.Soaking > 0f && sky.Now.falls == Weather.Falls.Rain ? sky.Falling : 0f, wind = sky != null ? sky.Wind : 0f;
+             float over = w.world != null && w.Flying ? Mathf.Max(0f, at.y - w.world.CoarseHeight(at.x, at.z)) : 0f, low = 1f - Over(30f, 130f, over);
+             var crowd = Land.Now != null ? Land.Now.crowd : null; float street = crowd != null && crowd.isActiveAndEnabled ? Over(3f, 34f, crowd.LiveCount) * low : 0f;
++            if (sky != null && sky.Settled != settled) { settled = sky.Settled; quick = Time.unscaledTime + 1.5f; } // another land's weather: the old rain is not heard out
++            bool soon = Time.unscaledTime < quick;
+             float wild = (1f - 0.75f * street) * low * open * (1f - 0.8f * rain) * (1f - 0.6f * wind);
+             string land = TileStreamer.HereId; var air = LandSound.Of(land); // what this land has of it, beside the others
+             Want("amb-birds", 0.34f * wild * Mathf.Max(dawn, day * 0.45f) * wall * air.birds, cut);
+             Want("amb-country", 0.3f * wild * day * wall * air.country, cut);
+             Want("amb-night", 0.28f * wild * (1f - day) * wall * air.night, cut);
+             Want("amb-town", 0.3f * street * open * wall * (1f - 0.5f * rain), roofed ? 900f : 9000f);
+-            Want("amb-rain", 0.6f * rain * open * (roofed ? 0.6f : 1f), roofed ? 1500f : 22000f, 1f, 0.3f);
++            Want("amb-rain", 0.6f * rain * open * (roofed ? 0.6f : 1f), roofed ? 1500f : 22000f, 1f, soon ? 3f : 0.3f);
+             float rush = w.Flying ? Mathf.Clamp01(w.Flight.magnitude / Mathf.Max(1f, w.flyFast)) : 0f, high = Over(60f, 260f, w.world != null ? over : 0f);
+-            Want("amb-wind", below ? 0.05f : Mathf.Max(Mathf.Max(wind * 0.5f * wall, air.wind * wall), Mathf.Max(rush * 0.55f, high * 0.22f)), below ? 400f : roofed ? 900f : Mathf.Max(air.dull, 6000f * wind) + 14000f * rush, 0.85f + 0.5f * rush, 0.8f);
++            Want("amb-wind", below ? 0.05f : Mathf.Max(Mathf.Max(wind * 0.5f * wall, air.wind * wall), Mathf.Max(rush * 0.55f, high * 0.22f)), below ? 400f : roofed ? 900f : Mathf.Max(air.dull, 6000f * wind) + 14000f * rush, 0.85f + 0.5f * rush, soon ? 3f : 0.8f);
+             Made("insects-loop", air.insects * wild * (0.55f + 0.45f * day) * wall, cut);
+             Made("surf-loop", air.sea && !below ? 0.5f * lands.Sea(at) * low * wall * (1f + 0.5f * wind) : 0f, cut);
+             bool cave = below && LandSound.Drips(land, Underground.Now.room);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
+index bef7bde..85f6650 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
+@@ -157,8 +157,12 @@ namespace AscendantDao.Game
+             visual.position += Vector3.up * (GroundOffset - soleOffset);
+         }
+ 
++        /// <summary>The frame they were last set down somewhere else and not walked there: an array, a ferry, a save come back to (Weather.cs).</summary>
++        public int Jumped { get; private set; } = -100;
++
+         public void Teleport(Vector3 at, float facingDeg)
+         {
++            if ((at - transform.position).sqrMagnitude > 30f * 30f) Jumped = Time.frameCount;
+             if (body == null) body = GetComponent<CharacterController>();
+             body.enabled = false;
+             transform.SetPositionAndRotation(at, Quaternion.Euler(0, facingDeg, 0));
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs
+index adca14f..e1d4a6f 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Weather.cs
+@@ -9,6 +9,9 @@
+ // ground is, a metre a cell, kept up by a few rays a frame: nothing is drawn under it, so a porch, a bridge, a cave mouth
+ // and a pavilion all keep the rain off without being told to.
+ //
++// Over a border on foot, astride or in the air the one weather turns softly into the other. After a jump (an array, a
++// ferry, a save come back to) the new land's own stands at once, and `Settled` tells the clouds, the crowd and the sound.
++//
+ // -weather rain, or violent:rain, holds one kind. Without a cultivator (a -bench run) the sky is clear.
+ using System;
+ using AscendantDao.Crossplay;
+@@ -52,6 +55,9 @@ namespace AscendantDao.Game
+         /// <summary>What the engine last said it is, by the website's name; null before it has.</summary>
+         public string Told { get { return told != null ? told["kind"].AsString() : null; } }
+ 
++        /// <summary>How often the weather has stood there at once, in full, as after a jump to another land. Whatever follows it slowly looks whether this has changed.</summary>
++        public int Settled { get; private set; }
++
+         const float Turn = 40f; // seconds from one weather to another
+         const int Overhead = ~(1 << 2 | 1 << 7); // the camera's own shapes too: they are the roofs, awnings and stalls' cloths
+         const int Cells = 64, Rays = 96;
+@@ -60,7 +66,7 @@ namespace AscendantDao.Game
+         static readonly int FallId = Shader.PropertyToID("_Fall"), WetId = Shader.PropertyToID("_Wet"), WindId = Shader.PropertyToID("_Wind"), BlownId = Shader.PropertyToID("_Blown"), CeilId = Shader.PropertyToID("_Ceil"),
+             LookId = Shader.PropertyToID("_Look"), TintId = Shader.PropertyToID("_Tint"), RainId = Shader.PropertyToID("_RainOnWater"), SmoothId = Shader.PropertyToID("_Smoothness"), BaseId = Shader.PropertyToID("_BaseColor");
+ 
+-        Texture2D ceiling; float[] high; int next; Vector3 blown; Mesh mesh; Falls falling; float shownWet = -1f; string held; SaveKeeper keeper; JsonValue told;
++        Texture2D ceiling; float[] high; int next; Vector3 blown; Mesh mesh; Falls falling; float shownWet = -1f; string held; SaveKeeper keeper; JsonValue told; bool arrived = true; // come by no road, and the weather here not told yet
+ 
+         void Awake() { Here = this; Hold(Route.Arg("-weather") ?? "clear"); held = Route.Arg("-weather"); }
+ 
+@@ -71,6 +77,9 @@ namespace AscendantDao.Game
+             Falling = 0f; Take(1f); Take(1f); Wet = Now.falls == Falls.Rain ? 1f : 0f;
+         }
+ 
++        /// <summary>For the checks: held no longer. What the engine says comes on softly, as over a border.</summary>
++        public void Let() { held = null; told = null; arrived = false; }
++
+         void OnDestroy()
+         {
+             if (Here == this) Here = null;
+@@ -100,16 +109,18 @@ namespace AscendantDao.Game
+         /// <summary>Asks the engine what it is now, for the hour here.</summary>
+         void Ask()
+         {
+-            if (held != null) return; if (TileStreamer.HereId != null) region = TileStreamer.HereId;
++            if (held != null) return; string here = TileStreamer.HereId;
++            // The streamer sees the new land in the frame after the jump, or the one after that.
++            if (here != null && here != region) { region = here; if (rig != null && rig.walker != null && Time.frameCount - rig.walker.Jumped <= 3) arrived = true; }
+             if (keeper == null) { keeper = FindAnyObjectByType<SaveKeeper>(); if (keeper == null) return; }
+             var engine = keeper.Engine; if (engine == null) return;
+             engine.Under(region, DayClock.Now != null ? DayClock.Now.hour : 12f);
+-            var sky = engine.Sky; if (sky == null || sky == told) return;
+-            bool first = told == null; told = sky; var violent = sky["violent"];
++            var sky = engine.SkyOver(region); if (sky == null || sky == told) return;
++            told = sky; var violent = sky["violent"];
+             var look = Looks(sky["kind"].AsString(), (float)sky["strength"].Number, violent != null && violent.Bool, (int)sky["day"].Number);
+             if (look.kind == "mist" && DayClock.Now != null) look.mist *= Mathf.Lerp(1f, 0.4f, Mathf.InverseLerp(8f, 12f, DayClock.Now.hour) * Mathf.InverseLerp(18f, 14f, DayClock.Now.hour)); // the sun thins it
+             Now = look;
+-            if (first) { Take(1f); Take(1f); } // as it already was when you came
++            if (arrived) { arrived = false; Take(1f); Take(1f); Wet = Now.falls == Falls.Rain && Falling > 0.05f ? 1f : 0f; Settled++; } // as it already was when you came
+         }
+ 
+         /// <summary>A part of the way from what it is doing to what it will be doing.</summary>
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/WeatherTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/WeatherTour.cs
+index 0ddd019..b7311e2 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/WeatherTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/WeatherTour.cs
+@@ -60,6 +60,17 @@ namespace AscendantDao.Game
+                 }
+                 if (fault != "") bad++; said.Add((fault == "" ? "PASS " : "FAIL ") + kind + ", " + fps.ToString("0") + " frames a second, " + (clear > 0f ? (1000f / fps - 1000f / clear).ToString("0.0") : "?") + " ms more than clear" + fault);
+             }
++            // Last, that the old weather is left behind by a jump, and only by a jump. By itself it goes softly; the same snow is gone at once in another land.
++            var there = k.Spot("redDust", SaveKeeper.Arrival);
++            if (only == null && there != null)
++            {
++                k.clock.hour = 10f; yield return Stand(k, open, yaw + 90f); sky.Hold("violent:snow"); sky.Let(); yield return new WaitForSeconds(2f);
++                bool soft = sky.Told != null && sky.Told != "snow" && sky.Falling > 0.8f; if (!soft) bad++; said.Add((soft ? "PASS " : "FAIL ") + "without a jump: the engine says " + (sky.Told ?? "nothing") + ", and " + sky.Falling.ToString("0.00") + " of the snow still falls after 2 s");
++                int before = sky.Settled; yield return Stand(k, there.at, there.facing); yield return null; yield return null; // as long as an array's curtain stays shut
++                bool gone = TileStreamer.HereId == "redDust" && sky.Settled == before + 1 && sky.Told == sky.Now.kind && sky.Now.falls != Weather.Falls.Snow && Mathf.Abs(sky.Falling - sky.Now.fall) < 0.05f && Mathf.Abs(sky.Cloud - sky.Now.cloud) < 0.05f && Mathf.Abs(sky.Mist - sky.Now.mist) < 0.05f; if (!gone) bad++;
++                said.Add((gone ? "PASS " : "FAIL ") + "after a jump to " + (TileStreamer.HereId ?? "nowhere") + ": the engine says " + (sky.Told ?? "nothing") + ", falling " + sky.Falling.ToString("0.00") + " of " + sky.Now.fall.ToString("0.00") + ", cloud " + sky.Cloud.ToString("0.00") + " of " + sky.Now.cloud.ToString("0.00"));
++                if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "weather-jump.png")); yield return new WaitForSeconds(0.4f); }
++            }
+             File.WriteAllText(file, bad + " wrong of " + said.Count + "\n" + string.Join("\n", said) + "\n"); Application.Quit();
+         }
+ 

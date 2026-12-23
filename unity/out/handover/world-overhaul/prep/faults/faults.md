@@ -811,3 +811,26 @@ It does this for people with a name, elders, the traveller and townsfolk. Story 
 **Files:** `FollowCamera.cs`, `Folk.cs`, `FolkTour.cs`. Compiled. It works with `checks-hold-camera` in, which stops only the mouse.
 **Can go wrong:** the owner may not like the view moving by itself; then keep only the `FolkTour.cs` part, without its line about "whoever speaks".
 **Proof:** the folk check with `-shots`: `folk-peiRuolan`, Yan Hongluan, Hua Mian, Wen Shuyi, Xuan Ji.
+
+## The old weather does not travel along: `weather-at-once.patch` (drafted 2026-12-23)
+Row 12 of the run list. The weather is told by the website's rule for each land, but the game only ever turned one into the next over 40 s, however one came there. So an array or a ferry took snow along into Red Dust.
+
+**For the player:** after an array, a ferry, a walked road that ends elsewhere, or a save come back to, the new land's own weather stands at once, behind the curtain. Over a border on foot, astride or in the air it changes softly, as today.
+
+**How it tells a jump:** the player was set down more than 30 m from where they were (`Walker.Teleport`) and the land changed within three frames. All these ways go through that one place.
+
+**A second cause, mended too:** the engine's word on the weather did not say which land it was for. Right after a jump the last word is still the old land's, and it would have been taken at once in place of the new one. Now the land goes with it, and a new land is asked about right away and not up to a quarter of a second later.
+
+**What follows it:**
+- Mist, wind, wet stones, birds, fireflies and butterflies read the weather itself: nothing to change in them.
+- The clouds in the sky took 20 s: now at once.
+- The sound of rain and wind took 1 to 2 s: now a fraction of a second, but not cut off.
+- People: whoever the rain drives in is already gone when one arrives in rain, and not just setting off. After a jump into the dry they walk out by themselves, as after any rain.
+
+**Files:** `Weather.cs`, `EngineHost.cs`, `Walker.cs`, `Crowd.cs`, `SkyClouds.cs`, `Soundscape.cs`, `WeatherTour.cs`. No shader, no save change, nothing more to draw. A pack only. `-weather` and `violent:` are as before.
+
+**The check:** two new lines at the end of `-savecheck weather`. Snow over the Foothills, let go: after 2 s it must still fall (the soft change). Then a jump to Red Dust: its own weather in full as soon as one stands there, and no snow. **Tried on paper** with the same sums: today's rule fails it, the mended one passes, and so does it fail if the land is not named or if one walks.
+**Compiled** with all the other waiting drafts, 0 errors; comes out alone. **Never run in the game.**
+
+**Can go wrong:** at a game's start in the rain the stones are now wet at once, and people indoors at once. The colour of a land's own haze still turns over some seconds after a jump: that is the land's air and not its weather, and is left as it was.
+**Look at after a pack:** the check's two lines and `weather-jump.png`. By hand: an array out of rain or snow, listening; a ferry; and once over a border on foot in bad weather, which must stay soft.
