@@ -45,7 +45,8 @@ h.shaft_round([WELL, OVER], CEIL0, F1)
 
 # .. the moot room; the lamp stair starts in its right front corner and climbs to the left, over the first
 LANE, HEAD, LOW = (-2.34, -1.2), -1.5, F1 + 0.62
-WAY, FOOT = (HEAD, C, -C, LANE[1]), (C, 3.45, -C, LANE[1])
+UNDER = C + 0.12  # the way runs on under the lamp room's wall: coming down, one's head is still there while the feet are lower
+WAY, FOOT = (HEAD, UNDER, -C, LANE[1]), (UNDER, 3.6, -C, LANE[1])
 h.space(-B, B, -B, B, F1, CEIL1, wells=[WELL, OVER], shafts=[WAY, FOOT])
 h.rail((OVER[0], WELL[3]), (OVER[0], A), F1)
 h.rail((OVER[0], A), (A, A), F1)
@@ -69,8 +70,9 @@ h.rail((HEAD, LANE[1]), (C, LANE[1]), F2)
 
 
 def lid(r):
-    """Boards over the low end of the stair's way, where it lies under the roof."""
+    """Boards over the low end of the stair's way, where it lies under the roof and under the lamp room's wall."""
     r.m.box((FOOT[0], FOOT[2], UP + 3.7), (FOOT[1], FOOT[3], UP + 3.73), mat(insides.BOARDS), skip=('top',))
+    r.m.box((C, -C, F2 - 0.03), (UNDER, LANE[1], F2), mat(insides.BOARDS), skip=('top',))  # and under the lamp room's wall
 
 
 h._draw(lid)
