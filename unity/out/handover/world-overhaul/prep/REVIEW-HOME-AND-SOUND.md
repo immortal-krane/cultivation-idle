@@ -34,3 +34,17 @@ Otherwise sound:
 Tried on a throwaway index of HEAD: `insides-great`, then these three, then caves and crafts: all go on. With `mine-rock-by-land` in before it, **`home-2-unity` fails** in `Underground.cs` (the fields at the top). So home goes first, or its patch is made again. No other draft I have read changes `Soundscape.cs`.
 
 **Not judged from paper:** whether any made sound is pleasant, how the hall looks, a controller, the size of the pack.
+
+## Read again, mended (`3a5e8b59`), 2026-12-22
+
+**Cleared, by reading.** All five things to mend are mended, and the small ones but one.
+
+- Furniture is turned half round before it is measured, so it faces the door and stays in the middle of its place.
+- They go home the moment the hall is there or not at all: what stops them is asked again on every picture, and after 10 s they are told that it could not be opened.
+- A hall that does not come in no longer blocks the next try.
+- "Arrange your hall" is wiped when they leave, open a menu or pass the door.
+- Caves drip only in wet lands. A spring drips anywhere, a buried court nowhere.
+- A piece put back where somebody stands holds nobody until they have stepped out. An old list is not chosen from, and a question to the engine is given up after 5 s.
+- **Left:** the hitch when the hall is stood up. Only the game can measure it.
+
+**The mended check for mines** (`88bdfed6`, `a2b15936`) is right too: it now fails for a mine in the wrong land's rock, in every land. With that, `caves-and-crafts` is cleared by reading.

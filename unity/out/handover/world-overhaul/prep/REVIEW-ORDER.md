@@ -24,3 +24,5 @@ By `cleanup-1-4`, 2026-12-22. Only drafts not yet in the live code. Look again w
 **Tried:** 1 to 4 and 6 in this order, on a throwaway index of HEAD: all go on. The fights were tried apart, on copies of the working files, with the first of life in the world: they go on too. They share no file with 1 to 3.
 
 This says only that the patches fit. It does not say that they compile together, or that they are cleared: see each review.
+
+**Cleared by reading, 2026-12-22:** fights 1 to 4, `living-world/1-people-mind`, `home-and-sound`, `caves-and-crafts`, and of `cheap-wins` all but `noon-tomb`.
