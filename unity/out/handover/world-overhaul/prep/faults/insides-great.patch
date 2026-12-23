@@ -383,7 +383,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Editor/RoomCheck.cs b/unity/Ascendan
          static void Check(bool look, HashSet<string> only = null)
          {
 -            var report = new List<string>(); int bad = 0, seats = 0, doors = 0;
-+            var alone = new HashSet<Transform>(); var report = new List<string>(); int bad = 0, seats = 0, doors = 0;
++            var alone = new HashSet<Transform>(); var wrong = new HashSet<Transform>(); /* each building once, however many wings and faults */ var report = new List<string>(); int bad = 0, seats = 0, doors = 0;
              var tiles = FoothillsBuilder.OpenWorld();
              foreach (var q in tiles) if (File.ReadAllText(q.scene).Contains("Rooms/")) EditorSceneManager.OpenScene(q.scene, OpenSceneMode.Additive); foreach (var q in tiles) if (q.far != null) q.far.enabled = false; // as the game does once a tile is in
              var all = Object.FindObjectsByType<Doorway>(FindObjectsSortMode.None).OrderBy(d => d.title).ToArray();
@@ -414,7 +414,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Editor/RoomCheck.cs b/unity/Ascendan
                  for (int i = 0; i < plan.places.Length; i++)
                  {
                      seats++; var want = d.transform.TransformPoint(plan.places[i].at); if (plan.places[i].act == "sleep") want.y -= 0.5f;
-@@ -70,21 +73,26 @@
+@@ -70,21 +73,27 @@
                      if (fault != null) { bad++; faults.Add(name + ": " + fault); } else got++;
                  }
                  // And from the door a body gets away into the open, or the house is shut in by what stands round it.
@@ -427,7 +427,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Editor/RoomCheck.cs b/unity/Ascendan
 +                if (d.Great && d.cutOff != "" && !cutOff) { bad++; faults.Add("the plan sets it apart (" + d.cutOff + ") and does not say how far one must get: `cutOffReach`"); }
 +                if (away < must) { var f3 = new Dictionary<Vector3Int, Vector3Int>(); var a3 = new Dictionary<Vector3Int, Vector3>(); Flood(d, false, start, f3, a3, 0.36f); foreach (var p in a3.Values) if (!d.Under(p)) away = Mathf.Max(away, Flat(p - d.transform.position)); } // a narrow lane: just the player's own width
 +                if (cutOff) { alone.Add(d.transform.parent); report.Add("LOOK   " + d.title + ": stands apart, says the plan (" + d.cutOff + "); one gets " + away.ToString("0.0") + " m from its middle and must get " + must.ToString("0.0")); }
-+                if (away < must) { bad++; var ends = at.Values.Where(p => !d.Inside(p)).OrderByDescending(p => Flat(p - d.transform.position)).ToList(); var l = new List<string>(); foreach (int s in new[] { 1, -1 }) { var e = ends.OrderByDescending(p => s * Vector3.Dot(p - d.DoorAt, d.transform.right)).First(); var g = e + d.transform.right * s * 0.45f; RaycastHit h; l.Add((s > 0 ? "right" : "left") + " end " + Flat(e - d.DoorAt).ToString("0.0") + " m from the door at " + e.ToString("0.0") + ", against " + Near(e, d.transform.right * s) + ", the ground on from it " + (Physics.Raycast(g + Vector3.up * 1.6f, Vector3.down, out h, 4f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) ? (h.point.y - e.y).ToString("0.00") + " " + h.collider.name : "none")); } faults.Add("from the door one gets only " + away.ToString("0.0") + " m away: " + string.Join("; ", l)); }
++                if (away < must) { var ends = at.Values.Where(p => !d.Inside(p)).OrderByDescending(p => Flat(p - d.transform.position)).ToList(); var l = new List<string>(); foreach (int s in new[] { 1, -1 }) { var e = ends.OrderByDescending(p => s * Vector3.Dot(p - d.DoorAt, d.transform.right)).First(); var g = e + d.transform.right * s * 0.45f; RaycastHit h; l.Add((s > 0 ? "right" : "left") + " end " + Flat(e - d.DoorAt).ToString("0.0") + " m from the door at " + e.ToString("0.0") + ", against " + Near(e, d.transform.right * s) + ", the ground on from it " + (Physics.Raycast(g + Vector3.up * 1.6f, Vector3.down, out h, 4f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) ? (h.point.y - e.y).ToString("0.00") + " " + h.collider.name : "none")); } faults.Add("from the door one gets only " + away.ToString("0.0") + " m away: " + string.Join("; ", l)); }
 +                foreach (var b in d.Great ? new[] { d.within }.Concat(d.also).ToArray() : new[] { new Bounds(new Vector3(d.within.center.x, d.door.y, d.within.center.z), new Vector3(d.within.size.x, 0f, d.within.size.z)) })
                  foreach (float fx in new[] { -0.85f, -0.5f, 0f, 0.5f, 0.85f })
                      foreach (float fz in new[] { -0.9f, -0.5f, 0f, 0.5f, 0.9f })
@@ -436,6 +436,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Editor/RoomCheck.cs b/unity/Ascendan
 +                        var p = d.transform.TransformPoint(new Vector3(b.center.x + fx * b.extents.x, b.min.y, b.center.z + fz * b.extents.z));
                          foreach (var t in Terrain.activeTerrains) { var l = p - t.transform.position; if (l.x < 0 || l.z < 0 || l.x > t.terrainData.size.x || l.z > t.terrainData.size.z) continue; float over = t.SampleHeight(p) + t.transform.position.y - p.y; if (over > -0.02f) faults.Add("the ground comes " + over.ToString("0.00") + " m up through the floor at " + fx + ", " + fz); }
                      }
++                if (faults.Count > 0) wrong.Add(d.Great ? d.transform.parent : d.transform);
                  report.Add((faults.Count == 0 ? "ok     " : "WRONG  ") + d.title + " (" + d.room.Substring(6) + "): sill " + (sill - start.y).ToString("0.00") + " m over the street, " + got + " of " + plan.places.Length + " places walked to and back, " + (inside * Cell * Cell).ToString("0") + " sq m of floor to walk on" + (up > 0 ? ", " + (up * Cell * Cell).ToString("0") + " of it upstairs" : ""));
                  foreach (var f in faults) report.Add("         " + f);
                  if (faults.Count > 0) { var before = new List<string>(); foreach (float m in new[] { 0.6f, 1.2f, 1.8f }) { var p = d.DoorAt + fwd * m; RaycastHit g; string ground = Physics.Raycast(p + Vector3.up * 1.6f, Vector3.down, out g, 5f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) ? (g.point.y - sill).ToString("0.00") + " " + g.collider.name : "none"; p.y = g.point.y; before.Add(m + " m out: ground " + ground + ", against " + Near(p + Vector3.up * 0.1f, fwd)); } report.Add("         before the door: " + string.Join("; ", before)); }
@@ -443,11 +444,11 @@ diff --git a/unity/AscendantDaoSteam/Assets/Editor/RoomCheck.cs b/unity/Ascendan
 +                if (look && (pictured.Add(d.room) || cutOff)) Pictures(d, plan, report);
              }
 -            report.Insert(0, "Insides: " + doors + " open buildings, " + seats + " places, " + bad + " not reached");
-+            report.Insert(0, "Insides: " + doors + " open buildings, " + seats + " places, " + bad + " not reached" + (alone.Count > 0 ? "; " + alone.Count + " stand apart, to be looked at" : ""));
++            report.Insert(0, "Insides: " + doors + " open buildings, " + seats + " places, " + bad + " not reached" + (alone.Count > 0 ? "; " + alone.Count + " stand apart, to be looked at" : "") + "; " + wrong.Count + " buildings WRONG");
              File.WriteAllLines(only != null ? "../out/room-check-again.txt" : "../out/room-check.txt", report);
              Debug.Log("[RoomCheck] done: " + report[0]);
              EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
-@@ -93,7 +101,7 @@
+@@ -93,7 +102,7 @@
          static float Away(Vector3 p, Vector3 a, Vector3 along) { float t = along.sqrMagnitude < 0.01f ? 0f : Mathf.Clamp01(Vector3.Dot(p - a, along) / along.sqrMagnitude); return Flat(p - a - along * t); }
          static float Flat(Vector3 v) { v.y = 0; return v.magnitude; }
          /// <summary>How far from a building's middle the check looks: 12 m, or a little past the corners of a great hall.</summary>
@@ -456,7 +457,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Editor/RoomCheck.cs b/unity/Ascendan
  
          /// <summary>Every spot a body can get to from `start`, a step of 0.3 m up or down at a time, in and just before the building.</summary>
          static void Flood(Doorway d, bool clear, Vector3 start, Dictionary<Vector3Int, Vector3Int> from, Dictionary<Vector3Int, Vector3> at, float wide = 0.4f)
-@@ -109,7 +117,7 @@
+@@ -109,7 +118,7 @@
                      if (Flat(q - d.transform.position) > reach) continue;
                      if (!Physics.SphereCast(q + Vector3.up * 0.75f, 0.12f, Vector3.down, out h, 1.2f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) || Mathf.Abs(h.point.y - p.y) > (h.collider.name.Contains("_RAMP") ? 0.2f : 0.31f)) continue; // up a stair from its foot, not over its side
                      q.y = h.point.y;
@@ -465,7 +466,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Editor/RoomCheck.cs b/unity/Ascendan
                      if (clear && !h.collider.name.Contains("_RAMP") && Physics.OverlapCapsule(q + Vector3.up * 0.47f, q + Vector3.up * 1.45f, 0.37f, FollowCamera.Solid, QueryTriggerInteraction.Ignore).Any(o => o.name.Contains("_RAMP"))) continue; // beside a stair, against it
                      var key = new Vector3Int(c.x + s.x, Mathf.RoundToInt((q.y - start.y) / 1.5f), c.z + s.y); if (from.ContainsKey(key)) continue;
                      from[key] = c; at[key] = q; queue.Enqueue(key);
-@@ -136,7 +144,7 @@
+@@ -136,7 +145,7 @@
                  {
                      var to = way[i] - go.transform.position; to.y = 0; if (to.magnitude < 0.12f) break;
                      if (s > 60) { fault = "stuck " + to.magnitude.ToString("0.0") + " m short of step " + i + " of " + way.Count + " at " + go.transform.position.ToString("0.00") + " against " + Near(go.transform.position, to.normalized); break; }
@@ -474,7 +475,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Editor/RoomCheck.cs b/unity/Ascendan
                      body.Move(Vector3.ClampMagnitude(to, 0.08f) + Vector3.down * 0.1f);
                  }
              if (fault == null && Mathf.Abs(go.transform.position.y - way[way.Count - 1].y) > 0.4f) fault = "ended on another floor";
-@@ -155,8 +163,9 @@
+@@ -155,8 +164,9 @@
                  var t = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); t.Apply();
                  File.WriteAllBytes(Out + d.room.Substring(6) + "_" + d.seed % 1000 + "_" + tag + ".png", t.EncodeToPNG()); Object.DestroyImmediate(t);
              };
