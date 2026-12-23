@@ -1,0 +1,39 @@
+# Four faults of the second look: rows 1, 4, 6 and 7 (`8d6d0911`)
+By `cleanup-1-4`, 2026-12-23. By reading against today's code. The author compiled all of them outside Unity; I compiled and ran nothing. All eight waiting drafts of `prep/faults` go on together, forwards and backwards, and `smoke-seen` and `steam-hints` go on after them.
+
+| | Draft | Verdict |
+| --- | --- | --- |
+| 1 | `window-through-leaves` | **Cleared.** `-nowindow` run first |
+| 4 | `ink-off-knolls` | **Cleared.** Two pictures to look at |
+| 6 | `tiger-keeps-clear` | **Not cleared: it changes a script the open world does not use** |
+| 7 | `seen-when-speaking` | **Cleared as code. The owner decides** whether the view may turn by itself |
+
+## 6. The tiger: the wrong script
+`Companion.cs` is only in the first street scene, `Scenes/Cloudrest.unity` (made by `SceneBuilder.cs:641`). The open world is made by `LandBuild.cs:213`, which calls `FoothillsBuilder.Cultivator(…, withMount: true)`. That puts a **`Mount`** there, "Mount (qiongqi, a stand-in)", and no `Companion`. No code adds one while the game runs. So the patch would change nothing a player sees, and its check would say "no beast went with them".
+
+What really happens in the world:
+- The tiger **does not follow**. `Rig.SetDown` stands it 2.4 m to the right (or left) of where the player is set down, and `Rig` does the same after a flight. `Mount.Leave` stands it 1.8 m to the right, with no look at what is there.
+- `Rig.Stand` looks for room with a shape 28 cm in radius, made for a person. The tiger is far longer and broader, so it can stand in a wall, a door frame or somebody. It then stays, and people and the player walk into it: it has no shape of its own when nobody rides it.
+- `Companion.Waits`, by which a story asks the beast to lie back, reaches nobody in the open world either.
+
+**For the mend:** find its place in `Rig` (both spots) and in `Mount.Leave`, with the beast's own length and breadth; try more places round the player; move it off when a craft or a talk begins beside it. It must stay within 4 m, or the player cannot mount (`Rig.ToggleMount`). The searching in this draft (`Places`, `Free`) can be used again. The street scene needs no change.
+
+## 1. Leaves cut open
+- **The ink and the shade follow the cut.** I looked hardest here, since the plants' own depth passes are not cut. They are not used: the picture's depth is copied after the solid world is drawn, in both settings. The contact shade reads depth alone, and nothing asks for it earlier. **If anything later asks for normals, or for depth before the solid world is done, outlines of leaves that are not there would appear.**
+- **The second picture should hold the trees.** `Seen` runs at 2000, after the woods have asked for their trees (1000), in the same frame and for the same camera. Only a run proves it, so the author's test stands: **first the hunts check with `-nowindow`; `fight` must FAIL. If it passes, the check is not to be trusted.**
+- The white and black shader is in every build (`GraphicsSettings`). The figure's own materials and layers are put back even if the drawing fails.
+- **While it waits, up to 3 s, the player stands still before a beast that strikes.** If a hunts run ends badly right after `fight`, look here first.
+- The cut is worked out at the corners of each piece. A long trunk with few corners may stay whole or open unevenly.
+- **Time the same wood with and without `-nowindow`**, in both settings.
+
+## 4. Lines on grass crests
+- On level ground the new measure is 1, so an ordinary cliff keeps its line. Nothing can be divided by nought: it counts only from 10 degrees down.
+- **It can take the line from a real cliff whose top slopes down towards the edge.** By the sum, ground that falls 10 degrees, looked at 17 degrees down, keeps none; looked at 30 degrees down, about two thirds. The author tried cliffs with a level top. Look at `cliffPavilion`, `swords`, and one cliff with a sloping top.
+
+## 7. The view goes round when somebody speaks
+- It turns once for each talk, stops at a step or a hand on the mouse, and does nothing with the calm camera or with walls on both sides. It works with `checks-hold-camera`.
+- **What the check proves:** named people are looked at from one side by the check itself, so only elders try the game's own turn. That is enough for the code, but `folk-peiRuolan` and the like show the check's view, not the game's.
+- The menu calls the setting "Calm camera in flight". If this goes in, the words should no longer say "in flight".
+- **If the owner says no:** only the part of `FolkTour.cs` that looks from one side is kept.
+
+`steam-hints` was cleared earlier today (`REVIEW-STEAM-HINTS.md`, `b58a2532`).
