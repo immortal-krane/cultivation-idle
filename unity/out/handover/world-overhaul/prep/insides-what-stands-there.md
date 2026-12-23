@@ -51,6 +51,25 @@ For the authors of the insides in `insides-all.md`, groups 2 and 3. Written 2026
 
 No story spot and no seat lies in or against any of these. The stories only name the kept places above.
 
+## The Blood Moon's halls (Blackwind)
+Measured the same way, in the marsh as built on 22 December. All stand at scale 1, on the spots in the plan.
+
+| Building | What stands there | What it means |
+| --- | --- | --- |
+| `bloodHall` | **Three named people on the front deck** (z 2.6), all facing the water: Ye Wushuang (4.1, -7.8), Zhao Yin (9.5, -7.2), Hong Lingxi (-9.5, -7.2). Walks come in at the front, left and right | The door at the front is free: the steps are x -3.2 to 3.2. Put nothing solid on the front deck |
+| `bloodStage` | **Three named people on the planks** (z 2.6), facing the middle: Xue Wuhen (-4.3, 4.3), Qin Muyao (4.3, 4.3), Yan Hongluan (-4.3, -4.3). Walks come in on all four sides | Open to the sky. Leave it as it is |
+| `bloodTower` (-2542, -3290) | Nothing. Walks at the front, left and right | Free |
+| `bloodTower` (-2458, -3290) | Nothing. Walks at the front, left and right | Free |
+| `bloodTower` (-2538, -3345) | Nothing. Walks at the back and right | Free. One goes round the deck, 1.8 m wide, to a door at the front |
+| `bloodTower` (-2462, -3345) | Nothing. Walks at the back and left | The same |
+| `bloodTower` (-2404, -3466), turned 45 degrees | Nothing. Walks at the left and right | The same |
+| `bloodTower` (-2232, -3306) | Nothing. Walks at the left and right | The same |
+
+- **Nobody there walks about or comes after the player.** The six are to talk to, and stand on one spot each. The land has no other townspeople or walkers within 330 m of the hall.
+- **The six find their floor from 2.2 m above it,** within 5.6 m of their spot (`Folk.cs`). Rooms inside the closed walls do not disturb that. A new solid thing on their spot would push them aside.
+- **Blood Moon disciples are fought elsewhere:** the hunting ground The Black Water, 24 m round (2754.7 W, 3453.2 S), is over 200 m from the nearest of these, and its king's clearing too. They give up long before.
+- No lair, find, seat, kept place, meeting or story spot is on the decks or within 6 m.
+
 ## Two faults of today, found while measuring
 - **Cinderforge's square:** the tea table (20.2, 5.6), the herb trays, two sitters and the notice board are placed for a small tower in the middle, so they stand inside the Furnace Palace's lower terrace.
 - **Ember's arch at the edge of the ash:** the house in its tower, above. Three people live there.
