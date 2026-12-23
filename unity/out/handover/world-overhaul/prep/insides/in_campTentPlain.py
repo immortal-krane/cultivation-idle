@@ -11,7 +11,7 @@ def two(h, r):
     chest(r, r.at(0.45, 1.75, Z, 0), w=0.7)
     stores(r, r.at(-0.55, 1.7, Z, 0), w=0.9)
     r.spot('sit', r.at(0.0, 0.9, Z), 0, 0, 0, way=way, look='pilgrim')
-    lamp(r, 0.0, 0.1, 2.95, drop=1.6, reach=4.5)
+    lamp(r, 0.0, 0.1, 3.2, drop=0.5, reach=4.5)
 
 
 HOUSE = tent('campTentPlain', 2.3, 'kitClothd8cdb2', '#d8c7a3', two)

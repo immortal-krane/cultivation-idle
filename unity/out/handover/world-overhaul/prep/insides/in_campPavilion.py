@@ -139,7 +139,7 @@ def pavilion(h, r):
     stores(r, r.at(2.6, -1.25, Z, 40), w=1.5)
     M = r.at(2.9, 0.1, Z, -90)
     bench(r, M, 1.1)
-    r.spot('sit', M, 0, -0.05, 0, way=[*way, (1.4, -0.9), (1.7, 0.1)], look='petitioner')
+    r.spot('sit', M, 0, -0.05, 0, way=[*way, (1.4, -0.4), (1.7, 0.1)], look='petitioner')
     lamp(r, 0.0, 1.2, 4.75, drop=5.5, reach=8.0)
     # .. the right tent: beds
     for x, y, f in ((6.2, 3.05, 90), (6.2, 0.55, 90)):

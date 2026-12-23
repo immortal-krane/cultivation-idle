@@ -17,9 +17,9 @@ So two are turned and moved, one is mirrored, and two stay as they stand.
 **Kept places, seats and stories:** none of the land's 75 kept places, seats and story spots is within 25 m of any of the five, and nobody's daily way comes within 8 m. Nobody's day ends at four of them. One townsperson's day ends inside `shopPoorB`; the builder picks that spot again at every rebuild, so look that they still get home.
 
 ## What the builder needs
-The houses are chosen and turned in `FoothillsKits.cs`. All of it fits in one small list by position, read where `TooTight` is read now, and then the four lines of `TooTight` go:
+The houses are chosen and turned in `FoothillsKits.cs`. All of it fits in one small list by position, read where `TooTight` is read now, and then the four lines of `TooTight` go. **They must really go:** the list shuts whatever stands within 1.41 m of a point, and `resRichC` moves only 1.4 m:
 - **mirrored:** `KitPick.mirror` turned round for `resPoorC`;
-- **turned:** `face` of the footprint set to the other side, for `resRichC` and `shopPoorB`. Set it before `Fit`, so the same kind of house is picked. For `shopPoorB` check first that its front lies along the footprint's own x; `face` can only turn it that way;
+- **turned:** `face` of the footprint set to the other side, for `resRichC` and `shopPoorB`. Set it before `Fit`, so the same kind of house is picked. For both, check first that the front lies along the footprint's own x; `face` can only turn it that way;
 - **moved:** the footprint's middle, before anything else reads it (gateways, grass, people);
 - **the wall:** `Gateway` with its middle at 244.25 W in the yard's north wall. The piece left over is under 0.6 m, and `Gateway` drops it.
 

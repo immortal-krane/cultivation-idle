@@ -42,7 +42,7 @@ def ledgers(h, r):
         books(r, r.at(x, Y1 - 0.2, Z), w=1.1, h=2.1)
     chest(r, r.at(4.2, Y1 - 0.3, Z), w=0.8)
     bed(r, r.at(X0 + 1.06, 1.68, Z, 90), w=0.9, cloth='kitCloth8f6a4a', way=[*way, (2.6, 2.6)])
-    r.spot('stand', r.at(2.9, 2.62, Z, 150), 0, 0, 0, way=way, look='petitioner')
+    r.spot('stand', r.at(2.9, 2.55, Z, 150), 0, 0, 0, way=way, look='petitioner')
     lamp(r, 2.6, 2.7, TOP - 0.07, reach=6.0)
 
 

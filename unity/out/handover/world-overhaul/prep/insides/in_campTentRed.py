@@ -67,7 +67,7 @@ def picker(h, r):
     tea_things(r, M, h=0.42, cups=2)
     stores(r, r.at(1.5, -0.75, Z, -60), w=0.9)
     r.spot('meditate', r.at(0.6, 0.35, Z, 90), 0, 0, 0, way=way, look='petitioner')
-    lamp(r, 0.0, 0.2, 2.95, drop=1.6, reach=4.5)
+    lamp(r, 0.0, 0.2, 3.2, drop=0.5, reach=4.5)
 
 
 HOUSE = tent('campTentRed', 2.5, 'kitCloth8f4a3c', '#a8473a', picker)

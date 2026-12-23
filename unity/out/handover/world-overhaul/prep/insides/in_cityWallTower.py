@@ -31,7 +31,7 @@ def watch(name, set_, wide, grand):
         tea_things(r, M, cups=2)
         r.spots[-1]['look'] = 'guard'
         r.spot('stand', r.at(-0.45, 0.5, z, 180), 0, 0, 0, way=way, look='guard')
-        lamp(r, 0.3, -0.3, top, drop=0.4, reach=5.5)
+        lamp(r, 1.25, -b + 0.95, top, drop=0.4, reach=6.0)  # over the table, out of the way
     h.furnish = [furnish]
     return h
 

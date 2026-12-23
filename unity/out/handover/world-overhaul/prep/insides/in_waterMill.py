@@ -91,7 +91,7 @@ def furnish(r, still):
     T = r.at(-2.75, -2.6, G0)
     table(r, T, w=1.1, d=0.7, seats=0, woods=r.dark)
     P.basket(r.m, (-2.95, -2.6, G0 + 0.76), r=0.17, h=0.14)
-    lamp(r, -0.9, -1.4, C0, drop=0.2, reach=5.5)
+    lamp(r, -2.75, -2.6, C0, drop=0.2, reach=6.5)  # over the table: the floors are too low for a lamp where one walks
     if still:
         bench(r, r.at(-X + 0.2, -0.6, G0, 90), 1.3)
         r.spot('sit', r.at(-X + 0.2, -0.6, G0, 90), 0, -0.05, 0, way=[*way, (-1.8, -0.9)])
@@ -117,7 +117,7 @@ def furnish(r, still):
         sacks(r, -X + 0.32, 0.6, G1, 3, 90)
         sacks(r, 0.9, -3.4, G1, 2)
         r.spot('stand', r.at(gx, -0.72, G1, 180), 0, 0, 0, look='petitioner')
-    lamp(r, 0.6, -1.5, C1, drop=0.2, reach=5.5)
+    lamp(r, -1.9, -2.9, C1, drop=0.2, reach=6.5)  # over the foot of the bed
 
 
 HOUSE = mill('waterMill', None, False)

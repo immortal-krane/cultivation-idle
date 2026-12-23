@@ -45,20 +45,25 @@ h.shaft_round([WELL, OVER], CEIL0, F1)
 
 # .. the moot room; the lamp stair starts in its right front corner and climbs to the left, over the first
 LANE, HEAD, LOW = (-2.34, -1.2), -1.5, F1 + 0.62
-WAY, FOOT = (HEAD, C, -C, LANE[1]), (C, 3.3, -C, LANE[1])
+WAY, FOOT = (HEAD, C, -C, LANE[1]), (C, 3.45, -C, LANE[1])
 h.space(-B, B, -B, B, F1, CEIL1, wells=[WELL, OVER], shafts=[WAY, FOOT])
 h.rail((OVER[0], WELL[3]), (OVER[0], A), F1)
 h.rail((OVER[0], A), (A, A), F1)
 h.rail((A, LANE[1]), (A, A), F1)
 h.rail((-A, -A), (-A, WELL[3]), F1)
-h.rail((-A, -A), (0.5, -A), F1)
+h.rail((-A, -A), (A, -A), F1)
 h.stairs('y', (3.3, 4.42), -3.2, LANE[0], F1, LOW, rails=(-1, 1))
 h.landing(3.3, 4.42, *LANE, LOW, rails='BR')
 h.stairs('x', LANE, 3.3, HEAD, LOW, F2)
+SKIRT = 3.3 - 2.1 * (3.3 - HEAD) / (F2 - LOW)  # as far as the flight itself is boarded in: its foot is 0.62 m over the floor
+BOARDED = [((SKIRT - 0.1, LANE[0] + 0.03, F1), (3.3, LANE[0] + 0.07, LOW + 0.04)),
+           ((1.0, LANE[1] - 0.07, F1), (3.3, LANE[1] - 0.03, LOW + 0.04)),  # the back one hangs over the well: one's head goes by before it begins
+           ((SKIRT - 0.12, LANE[0] + 0.03, F1), (SKIRT - 0.08, -A, LOW + 0.04))]
+h.cols += BOARDED
 h.shaft_round([WAY, FOOT], CEIL1, UP + 3.7)
 h.shaft_round([WAY], UP + 3.7, F2)
 
-h.space(-C, C, -C, C, F2, CEIL2, wells=[WAY])
+h.space(-C, C, -C, C, F2, CEIL2, wells=[WAY], dark=True)  # no beams: there is no height for them
 h.rail((HEAD, LANE[1]), (C, LANE[1]), F2)
 
 
@@ -68,6 +73,7 @@ def lid(r):
 
 
 h._draw(lid)
+h._draw(lambda r: [r.m.box(lo, hi, r.brown['X']) for lo, hi in BOARDED])
 
 
 
@@ -93,6 +99,9 @@ def nets(r, x, y, z, face, w=1.8):
 def moot(h, r):
     lamp_stand(r, r.at(0.0, 0.2, F))
     r.spot('stand', r.at(1.15, -1.05, F, -90), 0, 0, 0, way=[(0.0, -1.3), (0.4, -1.1)], look='petitioner')  # who sweeps the stair
+    for x, y, high in ((0.95, 0.0, 0.9), (1.42, 0.12, 0.75), (0.98, 0.62, 0.75), (1.42, 0.72, 0.9)):  # under the third flight, where one would knock one's head
+        vat(r, r.at(x, y, F), high)
+    r.solid(r.at(0, 0, F), (0.66, -0.35, 0), (A, A, 1.0))
     # .. the back: the table everyone sits down to, and the channels laid out beside it
     long_table(r, r.at(1.9, 3.1, F1), 3.6, 'clerk', ())
     map_table(r, r.at(-3.1, 3.55, F1), w=2.2, d=1.3)
