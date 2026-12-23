@@ -262,3 +262,7 @@ Checked: the code against the closed recipes; the stand-in pictures of seven (no
 - `face` turns a house only along its footprint's own x. The note says to check that for `shopPoorB`; check it for `resRichC` as well.
 - `TooTight` finds its houses within 1.41 m of a point. `resRichC` moves 1.4 m, so it would still be found and shut. Its line must really go, as the note says.
 - Hold the model and the mirroring of the two moved houses, as the note says: both are picked from the footprint's position.
+
+**Corrected the same evening, after structures read `reedmoorPavilion`.** My mend for its lamp stair was given without looking at what lies under those boards. Carried down along their whole length, they hang 1.97 m over the stair from below, and nobody gets upstairs. They must begin at x 0.9, not 0.49. Walked by me both ways on the result saved at 20:44: as saved, ten of the eleven people's places are cut off; with the boards begun at 0.9, every place is reached. I had also missed that the lamp room is only 1.97 m high under its beams. So: **may be built in Blender in a private copy once the boards are shortened and those beams left out;** the two small points in its row of `insides-all.md` are structures' and I agree.
+
+**Part 11's points are done** (`2cecd241`), read and walked again: the watch pavilion's lamp, its low corner and the lattice line, and the hall's lamps to either side of the moon. Nothing WRONG in either.
