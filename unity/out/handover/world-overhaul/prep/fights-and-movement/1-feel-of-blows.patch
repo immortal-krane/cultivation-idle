@@ -1,0 +1,183 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Figure.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Figure.cs
+index 30ea07b..75a298e 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Figure.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Figure.cs
+@@ -110,6 +110,7 @@ namespace AscendantDao.Game
+         {
+             int i;
+             if (!index.TryGetValue(name, out i)) return false;
++            GoOn();
+             if (once < 0) resume = target >= 0 ? target :
+                 index.TryGetValue("Idle", out int idle) ? idle :
+                 index.TryGetValue("Stand", out int stand) ? stand : i;
+@@ -129,7 +130,7 @@ namespace AscendantDao.Game
+         public void BeginLoop(string name, float phase)
+         {
+             if (!index.TryGetValue(name, out int i)) return;
+-            once = resume = -1;
++            GoOn(); once = resume = -1;
+             target = i;
+             fade = 0;
+             for (int k = 0; k < weight.Length; k++)
+@@ -150,7 +151,21 @@ namespace AscendantDao.Game
+         public bool Busy { get { return once >= 0; } }
+         internal string TargetClip => target < 0 ? null : clips[target].name;
+ 
+-        void Update() => Blend(Time.deltaTime);
++        float halt; bool halted;
++        /// <summary>The whole figure stops for a blink, as a blade does when it bites. A new motion begun meanwhile ends it: nothing is ever made to wait for it.</summary>
++        public void Halt(float seconds)
++        {
++            if (!graph.IsValid() || seconds <= 0f) return;
++            halt = Mathf.Max(halt, seconds); if (!halted) { halted = true; mixer.SetSpeed(0); }
++        }
++        public bool Halted { get { return halted; } }
++        void GoOn() { if (!halted) return; halted = false; halt = 0f; mixer.SetSpeed(1); }
++
++        void Update()
++        {
++            if (halted) { halt -= Time.deltaTime; if (halt > 0f) return; GoOn(); }
++            Blend(Time.deltaTime);
++        }
+ 
+         internal void SampleBlend(float seconds)
+         {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
+index 4bfc886..129f2a5 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
+@@ -39,6 +39,11 @@ namespace AscendantDao.Game
+         Walker flier;
+         Camera lens;
+         bool hidden;
++        Vector3 nudge;
++        /// <summary>A blow felt in the picture: it gives a few centimetres that way and is back in a fifth of a second. Not in the calm setting.</summary>
++        public void Nudge(Vector3 push) { if (!calm) nudge = Vector3.ClampMagnitude(nudge + push, 0.12f); }
++        /// <summary>How far the picture is pushed now (for the checks).</summary>
++        public float Nudged { get { return nudge.magnitude; } }
+         readonly List<Renderer> skins = new List<Renderer>();
+         static readonly RaycastHit[] hits = new RaycastHit[32];
+ 
+@@ -108,6 +113,7 @@ namespace AscendantDao.Game
+             float dist = Mathf.Lerp(distance, Mathf.Min(distance, 3.4f), inside);
+             var focus = target.position + Vector3.up * height; float tilt = Mathf.Lerp(pitch, Mathf.Max(pitch, 24f), inside);
+             InFlight(ref focus, ref dist, ref tilt);
++            if (nudge != Vector3.zero) { focus += nudge; nudge *= Mathf.Exp(-16f * Time.deltaTime); if (calm || nudge.sqrMagnitude < 0.000001f) nudge = Vector3.zero; }
+             var rot = Quaternion.Euler(tilt, yaw, 0);
+             var back = rot * Vector3.back;
+             float free = Clear(focus, back, dist, target);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntHud.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntHud.cs
+index 3edf86c..174170f 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntHud.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntHud.cs
+@@ -52,14 +52,35 @@ namespace AscendantDao.Game
+ 
+         public void Word(string line) { word.text = line; wordAt = Time.unscaledTime; }
+         public void Blow(string amount, bool crit) { blow.text = crit ? "<b>" + amount + "</b>, a telling blow" : amount; blowAt = Time.unscaledTime; }
+-        /// <summary>A wound taken: told at once, before the next full look comes from the engine.</summary>
+-        public void Hurt(float part, string amount) { mineTo = part; hurtAt = Time.unscaledTime; Word("−" + amount); }
++        /// <summary>A wound taken: told at once, before the next full look comes from the engine. `from`: which way the blow came, degrees round from where the picture looks, right of it above 0.</summary>
++        public void Hurt(float part, string amount, float from) { mineTo = part; hurtAt = Time.unscaledTime; Word("−" + amount + Side(from)); Mark(from); }
++
++        /// <summary>In words too, and only when they could not see it: a colour at the edge alone would tell some nothing.</summary>
++        internal static string Side(float from) { float off = Mathf.Abs(from); return off > 125f ? ", from behind" : off > 50f ? from > 0f ? ", from the right" : ", from the left" : ""; }
++
++        /// <summary>A stain at the edge of the picture on that side, gone again in half a second.</summary>
++        void Mark(float from)
++        {
++            if (stain == null)
++            {
++                var g = new GameObject("Struck from", typeof(RectTransform), typeof(Image)); g.transform.SetParent(foe.transform.parent, false); g.transform.SetAsFirstSibling();
++                stain = g.GetComponent<Image>(); Paper.AsWash(stain); stain.rectTransform.sizeDelta = new Vector2(620, 150);
++            }
++            var all = ((RectTransform)foe.transform.parent).rect; float a = from * Mathf.Deg2Rad; stain.rectTransform.anchoredPosition = new Vector2(Mathf.Sin(a) * all.width * 0.47f, Mathf.Cos(a) * all.height * 0.45f);
++            stain.rectTransform.localRotation = Quaternion.Euler(0, 0, -from); stained = 1f; stain.gameObject.SetActive(true);
++        }
++
++        void Fade()
++        {
++            if (stained <= 0f) return; stained -= Time.unscaledDeltaTime / 0.5f; var c = Paper.Cinnabar; c.a = 0.7f * Mathf.Clamp01(stained); stain.color = c; if (stained <= 0f) stain.gameObject.SetActive(false);
++        }
++        Image stain; float stained;
+ 
+         static string Part(string t, float left) { return left > 0.5f ? t + " (" + Mathf.CeilToInt(left) + " s)" : t; }
+ 
+         public void Show(JsonValue v, Quarry q, Herd herd, bool fight)
+         {
+-            if (foe == null) return; float dt = Time.unscaledDeltaTime, now = Time.unscaledTime; scaler.referenceResolution = new Vector2(1920, 1080) / Settings.TextScale;
++            if (foe == null) return; Fade(); float dt = Time.unscaledDeltaTime, now = Time.unscaledTime; scaler.referenceResolution = new Vector2(1920, 1080) / Settings.TextScale;
+             want = fight && q != null && herd != null; foe.alpha = Mathf.MoveTowards(foe.alpha, want ? 1f : 0f, dt * 4f);
+             var plate = (RectTransform)foe.transform; float down = head != null && head.ToastFoot > 0f ? Mathf.Min(Head, -(head.ToastFoot + 62f)) : Head, stands = plate.anchoredPosition.y;
+             if (stands != down) plate.anchoredPosition = new Vector2(0, foe.alpha <= 0f ? down : Mathf.MoveTowards(stands, down, dt * 700f)); // below what is told there
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
+index 5e7972e..4471b9a 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
+@@ -48,7 +48,7 @@ namespace AscendantDao.Game
+         public bool Threatened { get { if (herd != null) foreach (var q in herd.all) if (q.Fights) return true; return false; } }
+ 
+         void Awake() { Here = this; }
+-        void OnDestroy() { if (Here == this) Here = null; if (herd != null) herd.Leave(); Loose(); }
++        void OnDestroy() { if (Here == this) Here = null; if (herd != null) herd.Leave(); Loose(); if (bits != null) bits.Forget(); }
+ 
+         internal static string S(JsonValue v, string key) { return v?[key]?.AsString() ?? ""; }
+         internal static float F(JsonValue v, string key) { var x = v?[key]; return x != null && x.Kind == JsonKind.Number ? (float)x.Number : 0f; }
+@@ -274,13 +274,39 @@ namespace AscendantDao.Game
+             if (Soundscape.Here != null) Soundscape.Here.Play("cloth", 0.5f, 0.85f);
+         }
+ 
++        // ------------------------------------------------------------ what a blow feels like: looks alone, the engine has spoken already
++
++        HandBits bits;
++        /// <summary>For the checks: when the last blow came to where its blade is, and nothing felt at all, to set beside it.</summary>
++        public float MetAt { get; private set; }
++        public int Bites { get; private set; }
++        [NonSerialized] public bool plain;
++        static readonly Color Hot = new Color(1.7f, 1.45f, 1f, 0.9f), Cooler = new Color(1.3f, 0.95f, 0.55f, 0.8f);
++
++        /// <summary>The blade has bitten: a blink's stop, a small give of the picture, and light off the wound. `hard` 0 to 1.</summary>
++        void Bite(Quarry q, float hard)
++        {
++            if (plain) return; Bites++;
++            var you = walker.transform.position; var b = q.beast; var along = b.transform.forward; along.y = 0f; along.Normalize(); var to = you - q.At; to.y = 0f; float spine = Mathf.Max(0f, b.deep * 0.5f - b.half);
++            var near = q.At + along * Mathf.Clamp(Vector3.Dot(to, along), -spine, spine); var way = near - you; way.y = 0f; way = way.sqrMagnitude > 0.01f ? way.normalized : walker.transform.forward;
++            // Not the blow after this one, if the answer came late.
++            if (walker.figure != null && (swing == null || swing.spent)) walker.figure.Halt(Mathf.Lerp(0.035f, 0.07f, hard));
++            if (rig.follow != null) rig.follow.Nudge(way * Mathf.Lerp(0.03f, 0.08f, hard));
++            if (bits == null) bits = new HandBits();
++            bits.Throw(HandBits.Sort.Sparks, near - way * b.half + Vector3.up * (b.hover + Mathf.Clamp(b.tall * 0.55f, 0.3f, 1.4f)), way * 1.6f + Vector3.up * 1.3f, 0.65f, Mathf.Lerp(0.2f, 0.55f, hard), Mathf.Lerp(0.010f, 0.016f, hard), 0.38f, Hot, Cooler, q.At.y);
++        }
++
++        /// <summary>Which way it lies from where the picture looks, degrees, to the right above 0.</summary>
++        float From(Quarry q) { var d = q.At - walker.transform.position; return Mathf.DeltaAngle(rig.follow != null ? rig.follow.yaw : walker.transform.eulerAngles.y, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg); }
++
+         // After the clips have moved: the blade is where the picture shows it.
+         void LateUpdate()
+         {
++            if (bits != null) bits.Draw(0);
+             if (swing == null || swing.spent || herd == null) { if (swing != null && !walker.figure.Busy) Done(); return; }
+             if (walker.figure.TargetClip != swing.clip) { Done(); return; } // cut short: no blow at all
+             if (walker.figure.Through(swing.clip) < swing.at) return;
+-            swing.spent = true; Hold(false); Land(swing);
++            swing.spent = true; MetAt = Time.time; Hold(false); Land(swing);
+         }
+ 
+         void Land(Swing s)
+@@ -309,7 +335,7 @@ namespace AscendantDao.Game
+             if (!B(v, "hit")) { hud.Blow("missed", false); if (snd != null) snd.Play("slice", 0.15f, 0.8f); herd.Wounded(q, 0f); return; }
+             hud.Blow(S(v, "amount"), B(v, "crit"));
+             float low = 1.15f / q.beast.Weight; if (snd != null) { snd.Play(loud > 0.6f ? "heavy" : "hit", loud, low); if (B(v, "crit")) snd.Play("slice", 0.35f, 1.1f); }
+-            q.part = F(v, "part");
++            q.part = F(v, "part"); Bite(q, loud > 0.6f || B(v, "crit") ? 1f : 0.35f);
+             if (!B(v, "fell")) { if (q.Alive) herd.Wounded(q, F(v, "stun")); return; }
+             herd.Fell(q); Felled++; LastGot = S(v, "got"); preyUntil = Time.time + 2.5f; if (snd != null) snd.Play("body", 0.6f, low * 0.8f);
+             keeper.Hud.Toast(q.breed.name + " falls" + (LastGot.Length > 0 ? ": " + LastGot : "") + ".", 6f);
+@@ -326,7 +352,7 @@ namespace AscendantDao.Game
+             {
+                 if (v == null || driven) return;
+                 if (!B(v, "hit")) { hud.Word(q.breed.name + " misses"); return; }
+-                hud.Hurt(F(v, "part"), S(v, "amount")); if (S(v, "absorbed").Length > 0) hud.Word("Your tempered skin takes " + S(v, "absorbed") + " of it");
++                hud.Hurt(F(v, "part"), S(v, "amount"), q.beast != null ? From(q) : 0f); if (S(v, "absorbed").Length > 0) hud.Word("Your tempered skin takes " + S(v, "absorbed") + " of it");
+                 if (snd != null) snd.Play("body", 0.55f, 0.9f);
+                 // Not in the middle of their own blow: one who has begun to strike strikes.
+                 if (swing == null && walker.figure != null && !walker.figure.Busy) walker.figure.Once("Flinch", 0.06f);

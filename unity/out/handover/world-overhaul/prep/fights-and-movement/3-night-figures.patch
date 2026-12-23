@@ -1,0 +1,78 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
+index 2c3622c..2d7824a 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
+@@ -141,6 +141,7 @@ namespace AscendantDao.Game
+             RenderSettings.fogColor = Color.Lerp(haze, DeepHaze, deep);
+             RenderSettings.fogStartDistance = Mathf.Lerp(now.hazeFrom * land.near * Mathf.Lerp(1f, 0.45f, cloud) * Mathf.Lerp(1f, 0.04f, Mathf.Sqrt(mist)), 8f, deep);
+             RenderSettings.fogEndDistance = Mathf.Lerp(1f / Mathf.Lerp(1f / (now.hazeTo * land.far * Mathf.Lerp(1f, 0.6f, cloud)), 1f / 170f, mist), 75f, deep);
++            Shader.SetGlobalVector(NightId, NightEye * (Dark(now) * (1f - deep)));
+             Mist(now, haze);
+             if (sky != null)
+             {
+@@ -162,6 +163,15 @@ namespace AscendantDao.Game
+ 
+         static readonly int MistId = Shader.PropertyToID("_AirMist"), SunId = Shader.PropertyToID("_AirSun"), FarId = Shader.PropertyToID("_AirFar"), TowardsId = Shader.PropertyToID("_AirTowards");
+ 
++        /// <summary>
++        /// By night the light in the shade is a fortieth of white, and dark cloth or fur gives back a twelfth of that: people and
++        /// beasts were black shapes before bright snow. This much is added to them alone (Shaders/Shade.hlsl), already linear.
++        /// </summary>
++        static readonly int NightId = Shader.PropertyToID("_Night");
++        static readonly Vector4 NightEye = new Vector4(0.045f, 0.055f, 0.085f, 0f);
++        /// <summary>0 while the shade is as light as by day, 1 in the dead of night.</summary>
++        internal static float Dark(Look now) { return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.38f, 0.19f, Bright(now.wallShade))); }
++
+         /// <summary>The mist in the low ground and the colour of far hills (Shaders/Air.shader). None underground.</summary>
+         void Mist(Look now, Color haze)
+         {
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Beast.shader b/unity/AscendantDaoSteam/Assets/Shaders/Beast.shader
+index 7f9aadf..6cc46d8 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Beast.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Beast.shader
+@@ -32,7 +32,7 @@ Shader "AscendantDao/Beast"
+             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+             #include "Beast.hlsl"
+             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+-            float4 _Shade;
++            float4 _Shade, _Night; // Shade.hlsl's own, said here too
+             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; };
+             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float3 normalWS : TEXCOORD1; float3 uv : TEXCOORD2; };
+ 
+@@ -51,7 +51,7 @@ Shader "AscendantDao/Beast"
+                 float3 n = i.normalWS; n = dot(n, n) > 0.0001 ? normalize(n) : float3(0, 1, 0); if (!front) n = -n;
+                 float3 view = GetWorldSpaceNormalizeViewDir(i.positionWS); float far = distance(i.positionWS, _WorldSpaceCameraPos);
+                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS), i.positionWS, 1); half3 day = sun.color * sun.shadowAttenuation, sky = SampleSH(n);
+-                half3 light = sky + day * Fall(dot(n, sun.direction), _Shade.x);
++                half3 light = sky + day * Fall(dot(n, sun.direction), _Shade.x) + _Night.rgb * (0.55 + 0.45 * saturate(dot(n, view)));
+                 #if defined(_ADDITIONAL_LIGHTS)
+                     InputData inputData = (InputData)0; inputData.positionWS = i.positionWS; inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
+                     uint pixelLightCount = GetAdditionalLightsCount();
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Figure.shader b/unity/AscendantDaoSteam/Assets/Shaders/Figure.shader
+index 481cd0b..057b9a3 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Figure.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Figure.shader
+@@ -135,7 +135,7 @@ Shader "AscendantDao/Figure"
+                 float3 n = i.normalWS; n = dot(n, n) > 0.0001 ? normalize(n) : float3(0, 1, 0); if (!front) n = -n;
+                 float3 view = GetWorldSpaceNormalizeViewDir(i.positionWS); float far = distance(i.positionWS, _WorldSpaceCameraPos);
+                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS), i.positionWS, 1); half3 day = sun.color * sun.shadowAttenuation, sky = SampleSH(n);
+-                half3 light = sky + day * StepLight(dot(n, sun.direction), _Shade.x);
++                half3 light = sky + day * StepLight(dot(n, sun.direction), _Shade.x) + NightEye(n, view);
+                 #if defined(_ADDITIONAL_LIGHTS)
+                     InputData inputData = (InputData)0; inputData.positionWS = i.positionWS; inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
+                     uint pixelLightCount = GetAdditionalLightsCount();
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Shade.hlsl b/unity/AscendantDaoSteam/Assets/Shaders/Shade.hlsl
+index 31c2b55..659cdbd 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Shade.hlsl
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Shade.hlsl
+@@ -4,6 +4,10 @@
+ #define ASCENDANT_SHADE
+ float4 _Shade; // how far the light falls in steps (0 evenly, as everywhere else), and how strong the edge light is
+ 
++// What the eye makes out of a dark thing by night: a little light on people and beasts alone, most on what faces the lens. None by day (DayLight.cs).
++float4 _Night;
++half3 NightEye(float3 n, float3 view) { return _Night.rgb * (0.55 + 0.45 * saturate(dot(n, view))); }
++
+ // The light on a face turned c (the cosine) to its source. As bright over a whole figure as the even kind.
+ float StepLight(float c, float much)
+ {
