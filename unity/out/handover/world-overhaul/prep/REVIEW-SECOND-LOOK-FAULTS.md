@@ -37,3 +37,19 @@ What really happens in the world:
 - **If the owner says no:** only the part of `FolkTour.cs` that looks from one side is kept.
 
 `steam-hints` was cleared earlier today (`REVIEW-STEAM-HINTS.md`, `b58a2532`).
+
+# 2. The Mother Tree's lanterns: `mother-lanterns.patch` (`f2989bb2`)
+By `cleanup-1-4`, 2026-12-23. By reading against the real kit code (`kit.py`, `parts.py`, `landmarks.py`), and the author's paper picture looked at. I ran nothing; the author's own check passes. **Verdict: cleared for B3a, before structures builds `motherTree`, `perchA` and `perchB`, closed and open.**
+
+- **`_under` works on the real model as it does on paper.** Each part is put into the mesh at its place at once, so the heights it reads are the finished ones. A face is cut in triangles from its first corner, whatever its shape.
+- **The eave cannot be missed by the other split of a bent face.** The hook ends 2 cm over the height it reads, and between there and the tiles lie the 6 cm of the roof. A face would have to be bent by more than 2 cm to leave a gap, and then by less than a finger's breadth.
+- **It finds the eave and not something else:** at the moment it looks, the boughs and leaves of that tree are not drawn yet. For the boughs it asks for bark alone, so leaves and vines do not count.
+- **No lamp hangs past its bough's end:** at the shortest each bough can be, it still reaches 0.4 m further than its outermost lamp. If that ever changes, the build stops with words that say so.
+- **Nothing else in the model moves:** no chance is drawn anew, so boughs, leaves and vines lie as before. Only `wildwood.py` calls `_hall`, for these three models.
+- **The open models follow by themselves:** they are made from the closed ones and then cut.
+- **If no eave is over a corner lamp, the build stops with an unclear error** (`None` and a number). It cannot happen with today's three; whoever adds a hall there should know.
+- `tree-rails` and `jungle-gate`, which touch the same file, are in already. No other waiting draft does.
+
+**After the build:** near and middle models, a lamp at each hall's corner, and the walk under the lowest lamps: they end about 2 m over the deck, as before.
+
+`lamps-hang.md` lists the same slip in many other models. **Not in this round:** each needs the kit and its land. The large gaps first, if the owner wants them.

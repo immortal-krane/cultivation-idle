@@ -34,3 +34,6 @@ It goes on today's files, and `home-1-engine` still fits after it. Of the waitin
 4. After the builds of B1, B2 and B3: `words.test.ts` again. By hand, the places the author lists at the end of the section in `faults.md`.
 
 It can be taken out alone (then sync again).
+
+## Eased (`279c05fe`)
+The test now fails only when a place lies more than 30 degrees from the wind its hint names. Read: the turn is counted right across north, and a hint without a wind fails. The author ran it with this PC's reports, Red Dust's newest among them: 2 passed; with the Caravan's old "West" it fails. The patch still goes on. **Stays cleared; use this version.** For later: when reading old maps is drafted, `followRoad`'s line must go through `steamWords`.
