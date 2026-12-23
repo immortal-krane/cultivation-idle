@@ -7,7 +7,8 @@ from insides import House
 from sectpieces import banner, bench, chair, long_table, sword_rack
 
 Z, TOP, HULL = 0.05, 2.95, 'planked7d6145_0.34'
-h = HOUSE = House('pirateHulk', 'isles', wall=2.0)
+# Her side curves in under the way, so its frame shows from outside behind the posts: the posts' own dark timber, not the deck's.
+h = HOUSE = House('pirateHulk', 'isles', frame='timber5b4433', wall=2.0)
 h.wing('hall')
 h.way_in(-4.2, -2.5, Z, 2.0, 2.15, face=270, step=1.4, leaf='none')
 h.space(-2.2, 2.2, -5.0, 6.2, Z, TOP, wall=HULL, gaps=[('F', 0, Z, 1.4, 2.2)])
