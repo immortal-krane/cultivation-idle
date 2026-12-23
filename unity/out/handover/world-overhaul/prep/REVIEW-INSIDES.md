@@ -411,3 +411,12 @@ By `cleanup-1-4`, 2026-12-23. **Cleared for B2.** It replaces the tower's part o
 - **A wish, not a condition:** let the rail begin at `END + 0.45` instead of `0.35`. That gives the 0.10 m back.
 - **Try it in the pack:** no place is set in the lookout, so "Check the insides" does not say whether one gets round the rail. Walk up one of the six towers by hand, to the horn, and back down.
 - **The check for low landings is right now.** It counts only spots the walk reached and joins the lengths of a flight. Run on nine drafts: none of the false lines is left. `pearlPalace` 0.26 and `reedmoorPavilion` 0.29 may stay. `lakePagoda` 0.06 and `canalMill` 0.18 are real and are mended by their authors before they are built.
+
+## 22. Both mills: the stair opening runs to the front wall (`93b3adc7`)
+By `cleanup-1-4`, 2026-12-23. **`waterMill` and `canalMill` stay cleared for B2.** Copies built in Blender before this still have the old opening.
+
+- **Over the head:** nothing hangs over the foot of the stair any more. The walk prints no `WRONG` and no `LOOK` for either, and every place is reached.
+- **The front wall** is one plane from the meal floor to the upper ceiling, in one colour; no hole or step in `canalMill`'s three new pictures. The lower window ends 0.32 m under the lower ceiling, so nothing cuts it.
+- **The opening is closed all round:** two walls, the rail, the stair's own head. Nothing stood on the lost strip, in the working mill either: its nearest sacks are more than a metre away.
+- **The rail's end** crosses the lowest 0.27 m of the upstairs window. That looks like a rail before a window, no fault. **In Blender look once** whether its end post sticks in the window's sill.
+- **`waterMill`** has no new pictures. It is the same house by the same code, so one look at its stair when it is built is enough.
