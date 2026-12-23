@@ -13,8 +13,8 @@ Kept by `cleanup-1-4`, who reviews and draws none of them. State: not started, d
 | `countryStore` (granary) | structures | built in a copy (`art/blender/out/_insides/out`) | **cleared** |
 | `restaurant` | structures | built in the same copy, mends 14 and 15 in (`6ab24e13`) | **cleared** |
 | shared hallway, stair and floor parts | structures | drawn (`insides/insides.py`, "The shared parts" below) | |
-| `furnacePalace` (the pattern for the rest) | structures | built in a copy, pictures in `structures/furnacePalace-inside.jpg` (2026-12-22, 21:48, with the review's mends) | **cleared for the kit** (`REVIEW-INSIDES.md`, 14), once the door code is in and tried |
-| `crossTower` | structures | built in a copy, pictures in `structures/crossTower-inside.jpg` (2026-12-22, 21:48, with the review's mends) | **cleared for the kit** (`REVIEW-INSIDES.md`, 14), once the door code is in and tried |
+| `furnacePalace` (the pattern for the rest) | structures | built in a copy, pictures in `structures/furnacePalace-inside.jpg` (2026-12-22, 21:59, with the review's mends and the new ceilings) | **cleared for the kit** (`REVIEW-INSIDES.md`, 14), once the door code is in and tried |
+| `crossTower` | structures | built in a copy, pictures in `structures/crossTower-inside.jpg` (2026-12-22, 21:59, with the review's mends and the new ceilings) | **cleared for the kit** (`REVIEW-INSIDES.md`, 14), once the door code is in and tried |
 | table of kept places and story spots inside each building (`insides-what-stands-there.md`) | prep-code | done | |
 | door code for great buildings (`faults/insides-great.patch`) | prep-code | drafted | **cleared on paper** (`cde4540a`; `REVIEW-INSIDES.md`, 5); not compiled |
 | `sunPagoda`, `buriedCourt` | lands-6-8 | drafted (`0f55991e`, `30e886a5`; the review's mends `8b4846ea`), pictures with stand-ins only | draft **cleared to build in Blender** (`REVIEW-INSIDES.md`, 7) after small mends |
