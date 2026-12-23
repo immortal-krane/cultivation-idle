@@ -33,7 +33,7 @@ The table "What may run side by side" in `RUN-LIST-FINAL-ROUND.md` still holds: 
 | --- | --- | --- | --- |
 | **`stories-chains`**, cut again (`3230e93c`), and `stories-chains-check` | A, group 7 | **drafted and cleared by reading**: the words are the old ones, both go on after `story-check-quay`. `lan-story-save` is in the live check already | |
 | **The 16 places come to from behind**: `faults/stand-in-front` | on at the start of B1, after `crafts-elsewhere`. B1 Red Dust; B2 Frostpeak, Kunlun; B3 Mirage, Fens, Battlefield, Southern Wilds, Soul Valley | drafted and cleared (`REVIEW-CHEAP-WINS.md`, last section). 13 places move to the front, three great trees stay | |
-| **The grass trial's code**: `faults/grass-trial` (`514ad763`), living-world | B2, Azure | drafted, **not yet read**. It goes on after the ink draft, which changes the same shader | left out; see "The grass trial" |
+| **The grass trial's code**: `faults/grass-trial` (`514ad763`), living-world | B2, Azure | drafted and **cleared by reading** (`REVIEW-GRASS.md`). It goes on with or without the ink draft | left out; see "The grass trial" |
 | **Cloudrest's five**: the small list that replaces `TooTight` (`insides-cloudrest-five.md`), prep-code | B2, Azure | being drafted | the five stay shut |
 
 Each needs a reader who did not write it.
@@ -199,8 +199,9 @@ The door code runs for the first time here, so one land carries it before five d
 
 ### The grass trial
 It costs least here. The Azure Foothills must be built for Cloudrest anyway, so it adds no build and no pack: about 15 minutes to put in and 10 for the pictures. With the start option `-turf 0`, one pack gives both rounds of the eight spots in `views/turf.txt`.
-- **Before any file is copied:** the `.gitignore` rule in and committed, `git check-ignore` answers for all three paths.
-- **Before every commit:** `git ls-files unity/AscendantDaoSteam/Assets/World/Bought` prints nothing.
+- **The order** (`ground-trial.md`, box at the top): apply `faults/grass-trial`; commit `unity/.gitignore` with it; `git check-ignore` answers for all three paths; `node unity/tools/turf.mjs`; build Azure, whose report must say "Grass trial: ... is on the ground round Cloudrest"; the pack; then the views with `-turf 0` and `-turf 0.5`, into two folders.
+- **Before every commit, both must print nothing:** `git ls-files unity/AscendantDaoSteam/Assets/World/Bought` and `git ls-files unity/out/poliigon`.
+- Every ground pixel pays a little with `-turf 0` too: hold `turf-far-land` against B1's pack.
 - Only round Cloudrest. The owner has not agreed to more, and decides from the pictures.
 - If anything in it fails, set its strength to 0 and go on. It must not delay the round.
 
