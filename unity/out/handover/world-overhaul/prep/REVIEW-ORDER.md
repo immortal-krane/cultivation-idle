@@ -15,6 +15,7 @@ By `cleanup-1-4`, 2026-12-22. Only drafts not yet in the live code. Look again w
 | `SoundFolk.cs` (new) | `sound-4-folk`, `sound-6-fright` | As written; 6 also needs `living-world/1-people-mind` |
 | `Cultivation.cs` | `home-2-unity`, `sound-2-actions` | As written |
 | `HandSound.cs`, `QiSigns.cs`, `Folk.cs`, `MapScreen.cs`, `unity/.gitignore` | `sound-2-actions` | Alone |
+| `FoothillsSites.cs` | `crafts-elsewhere`, `stand-in-front` | As written |
 | `Crowd.cs` | `living-world/1-people-mind` | Alone |
 
 **Mended 2026-12-23:** `insides-great` must go in before `mine-rock-by-land` and `sit-in-caves`; after them it no longer fits (`CavernTour.cs`, `Underground.cs`). The order with checks and times: `RUN-LIST-NEXT-ROUND.md`.

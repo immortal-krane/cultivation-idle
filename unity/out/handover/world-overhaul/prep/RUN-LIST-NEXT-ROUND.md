@@ -22,7 +22,7 @@ Nobody has written these yet. They are paper work and can be done while tonight'
 
 | Missing | Needed for | If it is not ready |
 | --- | --- | --- |
-| **The 16 places come to from behind**: `StandClear` in `FoothillsSites.cs` takes the nearest free spot, even at the back | B1 (one place), B2 (four), B3 (eleven) | the land is built, the place stays as it is |
+| **The 16 places come to from behind**: `faults/stand-in-front.patch`, **drafted and cleared** (`REVIEW-CHEAP-WINS.md`, last section). 13 places move to the front, three great trees stay | on at the start of B1, after `crafts-elsewhere`. B1 Red Dust; B2 Frostpeak, Kunlun; B3 Mirage, Fens, Battlefield, Southern Wilds, Soul Valley | the land is built, the place stays as it is |
 | **Cloudrest's five**: the small list that replaces `TooTight` (`insides-cloudrest-five.md`) | B2, Azure | the five stay shut |
 | **The grass trial's code** (`ground-trial.md` is a plan with a piece of shader) and the `.gitignore` rule | B2, Azure | left out; see "The grass trial" |
 | **`stories-chains`** no longer goes on (`Stories.Book.cs`, line 227): cut it again | A, group 7 | waits for the next pack |
@@ -101,12 +101,12 @@ Read from tonight's reports. Every land has something waiting, but not equally m
 | **B3** Mirage Sands | 9.6 | done | buried court, sun pagoda, caravanserai, peak pagoda | Half-Buried Gate, Queen's Watcher, Caravan That Arrived, Thirst That Walks |
 | Ember Wastes | 9.6 | done | Furnace Palace, cinder gate, red gate, caravanserai | nothing else: **the rebuild is only for these insides** |
 | Thousand Isles | 6.6 | done | Pearl Palace, divers' house, both pagodas, hulk, junks, stilt houses | |
-| Venom Jungle | 11 | done | Mother Tree, two perches, stilt houses | the Mother Tree and the Hanging Garden |
+| Venom Jungle | 11 | done | Mother Tree, two perches, stilt houses | |
 | Ghostlight Fens | 9.2 | done | lamp hall, seaward gate, reed hut, stilt houses | Bride of the Lanterns |
 | Fallen Battlefield | 10.3 | done | camp pavilion, two tents | the Fallen God |
 | Leviathan Coast | 6.9 | done | tide tower, peak pagoda | |
 | Cloudpiercer | 9.4 | done | cliff hermitage, peak pagoda | |
-| Southern Wilds | 9.5 | done | stilt houses | Elder of All Trees, Beast Ancestor's Idol |
+| Southern Wilds | 9.5 | done | stilt houses | Beast Ancestor's Idol |
 | Soul Valley | 9.3 | done | none | the Weeping Magistrate |
 
 **Truly needed:** the six of B1 and B2: granaries, the mill, Cloudrest, the Blood Moon halls. **Worth it:** Mirage, Ember, the Isles, Venom, the Fens, the Battlefield. **Can wait, in this order from the last:** Soul Valley (one standing spot), Southern Wilds, Cloudpiercer, the Coast.
@@ -127,7 +127,7 @@ The door code runs for the first time here, so one land carries it before five d
 
 | Step | Time |
 | --- | --- |
-| `insides-parts`, then `mill-in-canal`, `pier-lantern`, `caverns-kit`. The spot for the Customs House, if drafted | 5 |
+| `insides-parts`, then `mill-in-canal`, `pier-lantern`, `caverns-kit`. `stand-in-front` | 5 |
 | Kit: copy `insides.py`, the **passed** `in_*.py` and the four `cave_*.py`; build the shared kit, Red Dust's sets and `caves`. The log must say "SHEET kept as it was". Compare the kit with a copy from before: only new models may differ | 15 |
 | Dry run; compare the kept places | 4 |
 | "Make the rooms again"; "Check the caverns" | 5, *est.* |
@@ -155,7 +155,7 @@ The door code runs for the first time here, so one land carries it before five d
 | Look, mend, record | 60 |
 
 **Must hold:** borders 0 steps over 2 cm; no kept place moved, but for the mill (7 m, the owner's wish) and the turned standing spots; 0 people without a way home; "Check the insides" 643 of 643 in Cloudrest; Willowmere's report says "its wheel dips", 0.5 to 1.4 m.
-**The turned spots** change where finds, terrors and paths begin: run those three checks for Frostpeak and Kunlun, and look at each place from where one now stands.
+**The turned spots** change where finds, terrors and paths begin: run those three checks for each land that has one, and look at each place from where one now stands. The report must say "0 degrees round" for it. **The five terrors** (Whitefang, the Hollow Swordsman, the Thirst, the Bride, the Magistrate) now wait in front of their lairs, three of them right at the path's end: walk the path up, fight there, and get away again. Look twice at Whitefang, the Sword-Planted Cliff and the Beast Ancestor's Idol: the ground falls about 1 m just past the spot.
 **Drop first if time is short:** Kunlun, then Frostpeak.
 
 ### The grass trial

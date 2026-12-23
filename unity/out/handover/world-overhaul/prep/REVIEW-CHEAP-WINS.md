@@ -39,3 +39,16 @@ By the build reports on disk, `StandClear` (`FoothillsSites.cs`) set the standin
 - **What it does:** the key for a place is offered before "its face", which is counted from this spot (`Folk.Find`), and a terror's lair is this spot (`Hunts.Den`). The path leads to the true front. So at the tomb the terror waits behind it. At a large place the key may not be offered in front.
 - **Not seen in the game.** Some of these may have no real front (a tree, a cliff).
 - **A mend to weigh:** try the front half first, out to some 10 m further, and only then the rest. It changes where things are in those lands, so it needs them built again, and the checks for finds, terrors and paths. Whoever holds the build decides.
+
+## The mend for the 16 places: `faults/stand-in-front.patch`, 2026-12-23
+By `cleanup-1-4`, by reading and by measuring the built lands' files. **Cleared.** Not compiled in Unity, not run. It goes on after `crafts-elsewhere`.
+- **It does what it says.** It looks again only where today's answer is 150 degrees round or more, so no other place can change. The front is tried before the sides. If neither has room, today's answer stands.
+- **The 10 m limit** is generous: every one of the 13 needs half a metre.
+- **The 135 degree line** is right. The Drowned Shrine stands exactly on it and stays; at 29 m off it is a case of its own.
+- **The great trees:** the Elder, the Mother Tree and the Hanging Garden are all of the kind `oldTree` in the site data, so they stay.
+- **What else reads where one stands:**
+  - Terrors wait there (`Hunts.Den`). The path to a lair leads to its front, so Whitefang, the Thirst and the Magistrate will wait 1 to 2 m from the path's end, not 14 to 25 m off behind the lair as now. That is better, but one meets them sooner: **walk each path up and see that the fight can be left again.**
+  - Stories and wonders take their front from it (`Stories.cs`, `Wonders.cs`), so what they set down moves to the front as well. Run the stories' check for these lands.
+  - Cairns and folk by a landmark do too (`Folk.cs`). Run the folk check.
+  - The noon tomb's sand does not: it goes by the tomb's own door.
+  - The finds near by stay reachable: the nearest are 5 to 6 m from the new spots.
