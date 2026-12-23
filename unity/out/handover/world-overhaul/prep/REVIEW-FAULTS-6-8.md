@@ -90,3 +90,17 @@ By `cleanup-1-4`, 2026-12-23. By reading, and by running the draft's lump rule i
 - **Kilnrow** has clay and no ore, and is left alone, rightly.
 
 **After the pack:** the author's list in `faults.md`. I would look at Ember first: glowing scorch iron on dark red rock is the nearest thing left to the old fault.
+
+# Willowmere's quays: `quay-stone.patch` (`85630052`)
+By `cleanup-1-4`, 2026-12-23. By reading, and by measuring the author's two saved runs with my own sums; I did not run the builder again. **Verdict: YES, for B2, before Willowmere's dry run.** It fits today's files, also with `rock-specks`, `cloudrest-five` and `grass-trial`. Not built or seen in Unity.
+
+**The three questions**
+1. **Things that hang over the stone: less than feared, for goods and lamps.** The pressing keeps 1.9 m away from each of them (`Blocked` asks `dress` too), so their ground stays. The dry run has none of them, so **the real build presses less than its numbers say**, and grass may stay over the stone round some lamp posts. At the landing that does no harm: with its lamps, barrels, jars and baskets put in by sum, no ground stands over the stone there. Even with nothing pressed anywhere, the raised stone alone leaves 195 of 14,210 points over 15 cm (69 cm at the most, by the water mill). People, who are not in `dress`, can still stand up to 14 cm off, as the author says.
+2. **Bridge ends: enough.** From a road up to the stone it is never over 30 cm, which is what the player can step (24 cm at the most, by 1656 W, -1289 N; was 19). Four of the 50 closed gaps lie on a road, and are within that. The ground beside a road falls by up to 0.7 m in a metre, under the 40 degrees one can walk.
+3. **Once for each land: right.** `Field()` makes a new array for each land, and the old one is held, so it cannot be mistaken for the next. The first tile asks after all ground, houses and roads are laid. Nothing changes the ground after that.
+
+**Worse than before, and accepted:** the stone now stands more than 30 cm over the ground behind it along 231 pieces of 1,421 (was 97 of 1,371). One cannot step up there from the town's side; one goes round. The longest is about 40 m, by the town canal, ending near 1748 W, -1207 N. Elsewhere it is 12 m or less.
+
+**Borders:** the pressed ground lies between 1592 and 2093 W, 933 and 1432 S, all in and round the town. No border is touched.
+
+**After the build:** the report's new line should say somewhat under 2,776 m2. Look at `land-willow`, `land-willow-air`, both canal mouths, the water mill (2052 W, -1086 N) and a lamp post on the quay. Walk both ends of each bridge, and the 40 m by the town canal from the town's side: if it feels like a wall, the bank behind it wants raising, later.

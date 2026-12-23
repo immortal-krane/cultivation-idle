@@ -184,7 +184,7 @@ The door code runs for the first time here, so one land carries it before five d
 
 | Step | Time |
 | --- | --- |
-| The patches, one at a time, compiled: `faults/cloudrest-five`, `faults/grass-trial` (the standing spots are in since B1) | 15 |
+| The patches, one at a time, compiled: `faults/cloudrest-five`, `faults/quay-stone`, `faults/grass-trial` (the standing spots are in since B1) | 15 |
 | Kit: the sets of the passed buildings and `--set mills`; look at each | 30 |
 | Dry runs of all five, two at a time; compare | 15 |
 | Build: Blackwind 7, Willowmere 9.5, Frostpeak 10, Kunlun 7, Azure 10 | 44 |
@@ -257,6 +257,7 @@ None of this holds up part A. Each goes in when it is drafted, read by somebody 
 | **No ferns on bare sand, no red caravan yards**, `faults/mirage-ferns-and-yard` | lands-6-8 | cleared by reading (`REVIEW-FAULTS-6-8.md`) | B3a, before Mirage's dry run. The lands must be joined after it. `b-ember`, `yard`, `well1`; read memory and download size |
 | **Caravan Rest's street level with its houses**, `faults/swept-towns` (code), then `faults/caravan-rest-level` (Red Dust's plan) | lands-6-8 | both cleared for the dry run, compared with the right trial (`REVIEW-FAULTS-6-8.md`, "A fifth") | B1, after `stand-in-front`, before the dry run. After the build: `village` on Red Dust with 0 blocked fronts and 0 with no way home; walk the old salt road from end to end; `rest-air`, `rest-low`, `rest-st1`, `rest-st2` moved onto the new street (`AFTER-16-LANDS.md`); the carriers' shade at its western end, near 3320 E, -1768 N |
 | **Saltferry's street level with its houses**, `faults/saltferry-level` | lands-6-8 | cleared for the dry run, as mended in `6dd55200` (`REVIEW-FAULTS-6-8.md`, "A fourth") | B3a. **Needs `faults/swept-towns` on first** (on since B1; the patch now holds Mirage's plan alone). Before Mirage's dry run. The street must run near north to south at about 8005 E. Green Edge and the ten farmsteads are laid afresh too: lay the new report beside today's. Then `village` on Mirage, `salt-st1`, `salt-st2`, `saltferry-air`, `greenEdge-air` |
+| **Willowmere's quays without grass through the paving**, `faults/quay-stone` | lands-6-8 | **cleared** (`85630052`; `REVIEW-FAULTS-6-8.md`, at the end); compiled in the dry-run harness, never built | **B2, before Willowmere's dry run.** Before or after `rock-specks`. No kit build; comes out alone. The report says "quays: the ground pressed down", somewhat under 2,776 m2. `land-willow`, `land-willow-air`, both canal mouths, the water mill; walk both ends of each bridge, and the 40 m of the town canal by 1748 W, -1207 N from the town's side |
 
 What each of the drafts from `faults/` mends, and why: `AFTER-16-LANDS.md`, lands 6 to 8 and lands 9 to 12.
 
@@ -292,7 +293,7 @@ Butterflies are closed: the owner said "Yes, keep them". The second look's words
 - Polydex models; grass or any bought ground beyond Cloudrest.
 - Uploading to itch; Steam's approval.
 
-**Not ready, for other reasons:** home (its hall); Willowmere's paving and the green slab at the canal (`faults.md`, 21: not drafted); `exact-paths` (it moves paths in four other lands).
+**Not ready, for other reasons:** home (its hall); `exact-paths` (it moves paths in four other lands).
 
 ## If the time is less
 
