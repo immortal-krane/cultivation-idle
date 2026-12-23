@@ -42,4 +42,6 @@ Read by `cleanup-1-4`; the count was not run again. **No new fault, and the two 
 - **The body on paper is a little smaller than the player.** `reach.py` walks one 0.3 m round that needs 1.72 m of height; the player is 0.35 m round, with a skin of 0.04, and 1.8 m high. A way 0.6 to 0.78 m wide would pass on paper and stop one in the game. Longer flights were walked at 0.35 m before. *Way out:* walk the 436 once more at 0.4 m round and 1.8 m high, and look only at those that then fail.
 - **The eight rows name ten models, not eleven,** and 102 of them stand in the lands, not about 110.
 
-The four things for the game are in the run list.
+**The larger body is walked since (`6e1b0588`):** 422 of 436 pass. 13 of the rest are a board at the foot of a wall and no stair; the last is the Cloud Pagoda's upper stair, where by numbers the player's round head passes with 0.19 m to spare. No new fault. Walk that stair in the game.
+
+The things for the game are in the run list.

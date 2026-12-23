@@ -375,4 +375,4 @@ By `cleanup-1-4`, from the pictures, the doubtful places enlarged and made brigh
 
 **Still open, holds nothing up:** `pirateHulk` out0, a light corner of the way in's wall sticks out through the hull, right of the door post (found by the author, who tells lands-9-12).
 
-**Not covered by this:** the stricter walk of the 436 stairs, still running; if it finds a stair among these, that building comes back here. `cinderGate`'s stair foot (in1) and landing door (in3) are seen from too near to judge more than that nothing is broken; walk them in the game.
+**Not covered by this:** the stricter walk of the 436 stairs of today's kit. It is done since (`6e1b0588`) and found no new fault. The new insides are not in it. `cinderGate`'s stair foot (in1) and landing door (in3) are seen from too near to judge more than that nothing is broken; walk them in the game.
