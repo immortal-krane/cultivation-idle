@@ -39,8 +39,6 @@ h.wing('hall', hours=(6, 21))
 h.way_in(0.0, -IY, G, 3.07, 3.3, step=2.0)
 h.space(-ax, ax, -ay, ay, G, TOP, shafts=[UP])
 h.shaft(*UP, TOP, U - 0.33)
-h.voids.append(((-ax, -ay, G - 0.04), (ax, ay, G + 0.01)))          # the terrace's white stone, or it shows between the boards
-h.slab(-ax, ax, -ay, ay, G, thick=0.04)
 h.stairs('y', LOW, FOOT, TURN, G, MID, rails=(-1,))
 h.landing(HIGH[0], LOW[1], -1.32, TURN, MID, rails='L')
 h.stairs('y', HIGH, TURN, HEAD, MID, U, rails=(-1, 1))
@@ -103,7 +101,7 @@ def zither(r, M):
 
 def ground(h, r):
     boards(r, UP, U - 0.33, [WELL], beams=False)              # under the upper floor, over the stair
-    z, door = G, [(0, -ay + 0.3), (0, -ay + 1.4)]
+    z, door = G, [(0, -ay + 0.3), (0, -ay + 2.3)]  # past the open doors before one turns
     hall = [*door, (0, -2.0)]
 
     # .. the audience hall
@@ -119,7 +117,7 @@ def ground(h, r):
             pillar(r, r.at(s * 3.5, y, z), TOP - z, radius=0.25)
             banner(r, r.at(s * 3.5, y - 0.4, TOP - 0.5), w=0.8, h=2.4, cloth=BLUE)
         pot(r, r.at(s * 5.1, 2.6, z), 1.5)
-        r.spot('stand', r.at(s * 2.2, -5.9, z, -60 * s), 0, 0, 0, way=door, look='guard')
+        r.spot('stand', r.at(s * 2.4, -5.2, z, -60 * s), 0, 0, 0, way=[*door, (s * 2.4, -4.6)], look='guard')
         r.spot('stand', r.at(s * 2.9, 1.1, z, 0), 0, 0, 0, way=[*hall, (s * 2.7, 0.4)], look='guard' if s > 0 else 'elder')
     r.spot('stand', r.at(-0.7, -0.7, z, 180), 0, 0, 0, way=hall, look='pilgrim')
     for y in (-5.0, -1.4):
@@ -130,7 +128,7 @@ def ground(h, r):
     # .. the petition room, left of the doors
     way = [*door, (0, -4.2), (-6.4, -4.2)]
     bench(r, r.at(-12.55, -4.6, z, 90), 2.8)
-    r.spot('sit', r.at(-12.47, -5.2, z, 90), 0, 0, 0, way=[*way, (-11.4, -5.6)], look='petitioner')
+    r.spot('sit', r.at(-12.47, -5.2, z, 90), 0, 0, 0, way=[*way, (-11.4, -5.2)], look='petitioner')
     r.spot('sit', r.at(-12.47, -4.0, z, 90), 0, 0, 0, way=[*way, (-11.4, -3.0)], look='petitioner')
     desk(r, r.at(-8.6, -2.9, z), way=way)
     r.spots[-1]['look'] = 'clerk'

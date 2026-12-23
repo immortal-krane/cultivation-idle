@@ -2,7 +2,8 @@
 
   the great hall    a hearth and mats for the sick, and a stair along the back wall to the loft under the second roof
   the side halls    herbs drying in the one, a small shrine in the other
-The two lesser trees' halls stay shut until the owner says whether they may have another door: nobody can use the one they have.
+  the watch rooms   one on each lesser tree, over the rope bridges. Their drawn doors cannot be reached past the rail, so one goes in
+                    at the side, toward the bridge; the drawn ones stay shut, as they look now
 It needs faults/tree-rails.patch: without it the deck has no floor at the rim, and one falls on the way to the great hall's door.
 """
 from furniture import altar, bed, chest, lamp, mat, pot, rack, rug, shift, stove, table, tea_things
@@ -35,6 +36,14 @@ for s in (-1, 1):
     h.way_in(s * 7.6, 3.4 - 1.64, Z, 1.9, 1.95)
     h.space(s * 7.6 - 1.44, s * 7.6 + 1.44, 3.4 - 1.44, 3.4 + 1.44, Z, Z + 2.15)
     h.windows += storey_windows((1.7, 1.7), 1, 1, Z, 2.5, door='F', at=(s * 7.6, 3.4))
+
+K = Z - 0.9                                                  # the lesser trees' decks
+for s in (-1, 1):
+    h.wing('house', hours=(5, 22))
+    h.way_in(s * 26.56, -3.8, K, 1.2, 1.95, face=270 if s > 0 else 90, step=1.2, leaf='single')
+    h.space(s * 28.4 - 1.64, s * 28.4 + 1.64, -5.04, -2.56, K, K + 2.1)
+    beside = [w for w in storey_windows((1.9, 1.5), 1, 1, K, 2.4, door='F', at=(s * 28.4, -3.8)) if w[5] != -90 * s]
+    h.windows += beside + [[s * 26.55, -3.8 + t * 0.87, K + 2.4 * 0.48, 0.4, 1.2, -90 * s] for t in (-1, 1)]  # what the door leaves of its lattice
 
 
 def great(h, r):
@@ -75,4 +84,14 @@ def side(s):
     return furnish
 
 
-h.furnish = [great, side(-1), side(1)]
+def watch(s):
+    def furnish(h, r):
+        x, z = s * 28.4, K
+        bed(r, r.at(x + s * 1.15, -3.8 + 0.18, z, 180), w=0.9, cloth='kitCloth5d6b4a')
+        chest(r, r.at(x - s * 0.2, -5.04 + 0.28, z, 180), w=0.8)
+        r.spot('stand', r.at(x - s * 0.3, -3.5, z, -90 * s), 0, 0, 0, way=[(s * 27.1, -3.8)], look='guard')
+        lamp(r, x + s * 1.2, -4.7, z + 2.1, drop=0.1, reach=4.5)
+    return furnish
+
+
+h.furnish = [great, side(-1), side(1), watch(-1), watch(1)]

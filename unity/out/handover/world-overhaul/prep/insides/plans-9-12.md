@@ -44,7 +44,7 @@ One room, 4.7 x 3.3: bed, stove, chest.
 The rails of all these round decks stop a body only at spots about 2.4 m apart (`_deck` in `wildwood.py`), so a player can walk through the rail and fall. Read in the code, not seen. The mend is one long box a side in place of each short one; it is shared kit code, so not mine to make.
 
 ## Needed before kit code
-1. **A yes or no: may the tree houses and the two daughter halls have a side door?** "Same outside" forbids it, and without it 12 houses and 2 halls cannot be gone into on foot. The unused front doors would stay as they look.
+1. **Answered: yes** (the coordinator, 2026-12-22, for the insides that follow the last round). The question was: may the tree houses and the two daughter halls have a side door?** "Same outside" forbids it, and without it 12 houses and 2 halls cannot be gone into on foot. The unused front doors would stay as they look.
 2. From structures: walls with a door between rooms, a stair in two flights with a landing, a stair along the long side, a floor with an opening, a roof's timbers with an opening, and one open model with several front doors.
 3. From prep-code: kept places and story spots in or by these buildings. Known here: the Mother Tree is a kept place, stood at outside; the divers' landing is on the first house's deck.
 4. In Unity: does the camera behave in rooms 2.1 to 2.8 m high, and who may be put in these rooms.
@@ -87,11 +87,12 @@ A draft there, not compiled, so names may change. Doors that were 1.1 m wide are
 | --- | --- | --- | --- | --- |
 | Palace | 2 | 16,034 and 8,874 | 13, 23 | every place, both floors |
 | Divers' house | 3 | 1,968, 2,016 and 1,112 | 3, 3 | every place |
-| Mother Tree | 3 | 5,614, 2,048 and 944 | 4, 5 | every place, the loft too |
+| Mother Tree | 5 | 5,614, 2,048, 944, 786 and 786 | 6, 7 | every place, the loft too |
+| `perchA` | 1 | 2,254 | 1, 1 | every place |
+| `perchB` | 1 | 1,668 | 1, 1 | every place |
 
 - The palace is two wings (a floor each), not four: the Furnace Palace does the same with a floor of that size, and it is within the limits.
 - The family room has two beds, so that one can walk between them.
-- The Mother Tree's two lesser halls and `perchA`, `perchB` are not drafted: they wait for the answer on side doors.
 - The seat in the audience hall is empty on purpose: nobody has said who rules there.
 
 **Tried again with the mended tool (`6f04d481`), which starts on the ground.** The palace is clean, from its steps to the upper floor.
@@ -100,8 +101,6 @@ A draft there, not compiled, so names may change. Doors that were 1.1 m wide are
 
 **The round decks have holes, in the game as it is now.** By the kit's numbers the solid floor under a round deck is four rectangles. On the Mother Tree about 25 square metres of the planks one can walk on have nothing under them, and about 1.4 to 2.3 on each small deck. The way past the great hall's front corners is one such place. The rail also has gaps one can slip through. The patch fills the floor and closes the rail; what is drawn does not change. Worked out from the code, tried only on paper, not seen in the game. It adds 136 stopping boxes to the Mother Tree. Shared kit code: for structures to take in or refuse.
 
-The two lesser halls were tried with their own front doors and the mended rail: still too tight at the corners. A side door, or they stay shut.
+**Side doors, drafted.** The two lesser halls have theirs toward the bridge, the 12 tree houses on their right side (+x), each 1.2 x 1.95 m through the middle of that side's lattice. The drawn front doors stay shut, as they look now. The higher tree houses hold a cook with herbs drying, the lower ones a weaver, so the two kinds differ. **All of these need `tree-rails.patch` too.** They are not for the last round.
 
-`try.sh` takes a building's own set file (`wildwood.py`, `isles.py`) from the live kit, not from its private copy, so a patch to one of those is not seen by it. For structures.
-
-**To look at in Blender:** the thatch over the gear room's 2.4 m ceiling; the edges of the two stair openings; the paper in the lattices; the palace floor, where the terrace's stone is cut out under the boards.
+**To look at in Blender:** the thatch over the gear room's 2.4 m ceiling; the edges of the two stair openings; the paper in the lattices; the palace floor; what is left of the lattice either side of each new side door.
