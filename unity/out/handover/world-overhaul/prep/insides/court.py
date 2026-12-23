@@ -211,6 +211,7 @@ def rope(c, x, y, z=0.0):
 
 
 def buried(c):
+    P.flat('#d8cdb2', name='scroll')  # the shared kit's places.py makes it there; this set has to make its own, for the desk
     dig(c, D._block(), P.stone(1.2, 1.2, hexcol='#a98a58'))
     pale, dark = D._pale(), D._dark()
 
