@@ -23,7 +23,7 @@ Sheets: `unity/out/models/*.jpg` (this PC only, not in git).
 | player-female | the player | 67 | 42 | 5.21 | 40,000 | Good. Same |
 
 Missing: a guard and parry block pose (they borrow a sword idle and an attack), a sword-riding pose, a riding pose.
-A draft swappable-clothes player is in `art/modular/cultivators-v2/`. In its last pictures it is well behind the ones in the game (smooth shapeless robe, torn edges, dark spots). Leave it aside.
+A draft swappable-clothes player (`art/modular/cultivators-v2`) was behind the ones in the game and never used. The owner had it removed on 2026-12-22.
 
 ## Townsfolk (`art/models/townsfolk`, `children`; Steam copies in `Assets/Models/people`)
 
