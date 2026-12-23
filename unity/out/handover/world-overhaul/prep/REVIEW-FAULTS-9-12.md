@@ -42,3 +42,27 @@ The lamp post is used the same way in Soul Valley's towns. The places stay the s
 
 ## Second reading (`bf206947`)
 Both mends are in as asked, and both patches go on today's files. What is said above of `fire-light` and `story-check-quay` is about their first draft. Still to be seen in the game: the night pictures and the quay's PASS, as `AFTER-16-LANDS.md` lists them.
+
+# Two more, for Soul Valley (`21dcf680`)
+Read 2026-12-23. By reading, and by throwing the wall's dice again on paper. Nothing was built or run by this session.
+
+| Draft | Verdict |
+| --- | --- |
+| `rock-specks` | **cleared by reading** |
+| `armoury-walls` | **not yet**: the plaster flickers at the walls' open ends; and one cannot step through the low lengths |
+
+## `rock-specks`
+- **Every other land is painted as before.** The sum was only moved into `SteepRock`. It now stops early at a slope of 0.4 or less, where both its parts were nought already. Without "specks" the list is empty.
+- **It cannot leak into the next land.** `Specks()` empties the list first, and nothing asks `Paint` between a land's start and that line: only the tiles, the grass, the seams and the far ground do, all later. When the lands are joined there is no field, and `Paint` is not asked.
+- **The flood is sound.** Each cell is taken once. A spot that touches a neighbour's tile, or the last row or column, is left as it is, so no seam changes. The two lists take some 30 MB while the land is built, no more.
+- **The number may differ**, as its author says. The size also counts the faint rim of a spot (anything over 5% rock), so what goes is a little smaller than 80 m2 of dark rock.
+- **To look at:** the small banks get ground colour and, where they were bare rock, some grass. `green-gate-back`, and one road bank near by.
+
+## `armoury-walls`
+The shape is good, and the picture shows the ranks from the side as meant. The posts keep their dice, near and far.
+
+**1. To mend: flicker.** The plaster stands 2.5 cm proud of the wall's faces, but **ends in the very plane where the stone ends**. Wherever a length ends in the open, two colours lie in one plane and flicker. With the draft's own dice that is 9 ends. The corner posts hide five; **four show**: three beside the low lengths (up to 0.64 m high) and one at the doorway, on its east side (0.59 m). The paper drawing cannot show this. Way out: let the plaster stop 2 cm short at the two ends of each length, as the loose top course does already. No dice are touched.
+
+**2. To put right in the text: nobody steps through.** The low lengths are 0.68 m high, and the terrace before them another 0.5 m. The player steps up 0.3 m and cannot jump. So the proof "one can step through the low length" would fail, though nothing is broken. A low wall one looks over is fine; the way in is the front steps. The kit and the land still belong together, or an unseen wall stands over the gap.
+
+**Order:** Blender, `sync-models.mjs`, then Soul Valley's build, as in the run list.
