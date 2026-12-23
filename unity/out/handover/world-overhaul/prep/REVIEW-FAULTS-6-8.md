@@ -66,13 +66,13 @@ It goes on with `mirage-ferns-and-yard`, and the plan still reads with both.
 ## A fifth: `swept-towns` and `caravan-rest-level` (`58323d96`)
 By `cleanup-1-4`, 2026-12-23. By reading, and by comparing the author's saved dry run again. Nothing compiled, built or seen in the game here.
 
-**Verdict: `swept-towns` (code) is cleared. `caravan-rest-level` (plan) is OPEN.** The dry run in `batch/x-rest` was made with other points on the salt road than the patch has: the author's last trial had overwritten it, and I had compared only the code, not the plan. So the figures below (places, town, 4.2 m) are **not** those of the patch. The author runs the pushed patch again; then it is compared again here.
+**Verdict: both cleared for B1's dry run.** Build Red Dust only if that dry run agrees with `batch/x-rest`. (The first comparison was made on a trial with other road points and did not count. The trial of 04:33 was compared again: its plan and its code are those of the patch, letter for letter.)
 
 - **Fit:** both go on, in this order, and `saltferry-level` after them. Mirage's plan is the same as reviewed before. The code is what `saltferry-level` held, plus "along".
 - **Other lands:** nothing changes where a plan does not use the new words. All other "line" towns take the same way as before. Every plan the builder reads has its sites (Azure is built from `foothills.json`).
-- **The kept places, compared again:** of 74, only one fishing bank (197 m) and 23 gathering spots, meetings and shelters move. No landmark, lair, hunt, seat, secret or plot. Of 22 places only the carriers' shade moves, 49 m.
+- **The kept places:** of 74, only one fishing bank (197 m) and 24 gathering spots, meetings and shelters move. No landmark, lair, hunt, seat, secret or plot. Of 22 places only the carriers' shade moves, 49 m.
 - **The town:** worst house 0.74 m off its way, 12 of 12 stand, the watchtower too. Shade, street and road keep 10 m from each other.
-- **The salt road's 4.2 m** belongs to the other trial. The author's 3.0 m may be right for the patch; to be measured again.
+- **The salt road** strays at most 3.0 m from the built one and lies at most 1.8 m higher or lower, as `AFTER-16-LANDS.md` says.
 - **What the trial did not have on:** `stairs-gates`, `insides-great`, `giant-roots`, `3-land-beyond`, and the kit with the new insides. All but the last patch may be on before Red Dust is built. That is why the dry run must be compared once more, with everything on.
 - **`stand-in-front` and git's own copy:** line endings, as guessed. The patch and the working file have Windows endings, git's copy does not. It goes on the working files; leave it.
 - **To look at:** the shade's western end, about 3320 E, -1768 N. Its jars and hitching rail stand 1 to 2 m from a shed and a house corner.
