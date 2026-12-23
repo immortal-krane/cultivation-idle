@@ -52,6 +52,11 @@ Unity's own walks through all 16 lands (22 December) were never cut short, and w
 **Ladders, by design not climbed:** `shipSlip`, `quarryCrane`, `reedHut`, the pearl divers' house, the hay loft of `countryBarn`, the loft inside the granary, the lookouts.
 **By design rough:** the steps of `brokenHall` (one of 0.40 m) and the Fallen God's stair (0.32 to 0.34 m). What is solid under them is a slope, and one walks up.
 
+**Walked again with a larger body (2026-12-23):** the 436 flights that pass were walked once more at 0.4 m round and 1.8 m high, the player's size with the skin (`ROUND=4 TALL=1.8 python reach.py`). 422 pass, 14 do not, and none of the 14 is a fault:
+
+- **13 are one spot in the tall house** (`wtLoftHouseOpen` and its 12 land copies): no stair, but the 12 cm board along the foot of the outer wall, beside the loft stair. The loft stair itself passes.
+- **`cloudPagodaOpen`, the upper stair** (1.2 m wide): the walk's body is a post with a flat top, set at the height of the highest step it touches, and its edge meets the upper floor. The player is a capsule, round at head and foot: the middle of its head passes 0.58 m from that floor's edge and needs 0.39 m, so 0.19 m is left. By numbers, not walked in the game: add it to what is pictured below.
+
 ## Tried without Blender
 
 `sh stairs/try_stairs.sh` builds the eight models as they are and as mended, and walks them. Before: 10 of 15 ways were shut. After: all 15 are open, and every model has the same outline as before.
@@ -72,6 +77,6 @@ Unity's own walks through all 16 lands (22 December) were never cut short, and w
 ## Not to be judged on paper: picture these in the game
 
 1. **Azure's sect:** the two stair bridges, from the sword hall and from the alchemy hall up to the supreme hall, and its chain bridges. No check walks them by name.
-2. **The scripture tower's stair to its top floor.** By numbers the head clears the floor above by 0.26 m, the least of all stairs.
+2. **The scripture tower's stair to its top floor** (by numbers the head clears the floor above by 0.26 m) and **the Cloud Pagoda's upper stair** (0.19 m).
 3. **Stairs that work but look wrong,** and rails that cross or are missing. Rails were judged only where they shut a way.
 4. **The bridges at Red Dust's upper edges** (`emberUp2`, `kunlunUp`): a stone edge of 0.3 m is drawn where the deck begins. One walks over it, but it may look like a kerb.
