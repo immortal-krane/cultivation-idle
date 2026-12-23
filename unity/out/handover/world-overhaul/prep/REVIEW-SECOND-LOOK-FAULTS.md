@@ -79,3 +79,18 @@ By `cleanup-1-4`, 2026-12-23, by reading, and the count copied out and tried on 
 - **In a busy market** several people stopping in it within five seconds of each other can add up to a FAIL. Look before calling it a fault.
 
 **After the pack:** the folk and craft checks, their last line; the four pictures the author names; by hand, get off beside a wall, in a lane and under an awning, land in a market, and mount again each time. Time the market with it standing close.
+
+# 12. The old weather that travels along: `weather-at-once.patch` (`70429af5`)
+By `cleanup-1-4`, 2026-12-23, by reading. **Verdict: cleared for B2's pack. Never run.** It goes on together with the other fourteen waiting drafts on today's files.
+
+**It needs the clouds in.** `SkyClouds.cs` came with B1 and is not committed yet. If the clouds are taken out again, this patch does not go on as it is: leave out its `SkyClouds.cs` part.
+
+**The four questions**
+1. **Every way to another land goes through `Walker.Teleport`:** the array and the road (`MapScreen`), the ferry, a save come back to, being driven off by a beast, and the border's turning back all end in `Rig.Return`. The boat's own small moves do not cross a border. The streamer looks at the land under the player in every frame, before it waits for any loading, so it sees the new land in the same frame or the next. Three frames are enough. They are frames and not seconds, so a slow load does no harm.
+2. **The weather with its land's name: right.** The land is read once for each answer, so name and weather cannot belong to two lands. The question asked at once runs an empty job, as the pages and places do already, and only when the land changes.
+3. **People put at home: right.** They are the same ones who would have walked home, in the same state, and they come out again by the same rule. It also runs once for each crowd that wakes, so somebody walking into a land in the rain finds them in already. That happens far off, as the land comes in.
+4. **The two new check lines: right, and last is the right place.** The first would fail if the soft change were lost, the second if the jump did nothing.
+
+**From snow to dust at once:** the weather is moved on twice in one go, the first time to stop the old fall and the second to start the new. Read: that is enough.
+
+**After the pack:** `-savecheck weather -shots`, its last two lines and `weather-jump.png`; an array out of rain, listening; a ferry; and a border on foot in bad weather, which must stay soft.
