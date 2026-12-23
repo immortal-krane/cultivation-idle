@@ -86,6 +86,35 @@ def search(d, cell=0.15, body=0.4, within=0.37):
     return P, {k: v for k, v in shut.items() if v > 4}
 
 
+def heads(d, need=0.3, tall=1.94):
+    """The edges a head catches on coming DOWN a stair: the body goes forward first and falls after, so under the low edge of the
+    opening above it needs more than its own height. Found in the packed game (Dec 2026): 0.13 and 0.16 m to spare stuck, 0.23 passed.
+    Gives (to spare, axis, where the edge is, the lane's middle, the ceiling's height, which way is up)."""
+    B = [(b[0], b[1], b[2] if len(b) > 2 else '') for b in d['open']] + [((b['x0'], b['y0'], b['z0']), (b['x1'], b['y1'], b['z1']), '') for b in d['room']]
+    found = {}
+    for lo, hi, r in B:
+        if not r:
+            continue
+        k, up = (0 if r.startswith('rampx') else 1), r[-1] != '-'
+        q = 1 - k
+        mid = (lo[q] + hi[q]) / 2
+        for a, b, kind in B:
+            if a is lo or not a[q] < mid < b[q]:
+                continue
+            edge = b[k] if up else a[k]  # its side toward the stair's head
+            if not lo[k] < edge <= hi[k] + 1e-6:
+                continue
+            t = (edge - lo[k]) / (hi[k] - lo[k])
+            z = lo[2] + (hi[2] - lo[2]) * (t if up else 1 - t)
+            spare = a[2] - z - tall
+            if a[2] < z + 0.7 or spare >= need:  # it is walked on, or it is a step or a wall: the search above sees those
+                continue
+            key = (k, round(edge, 1), round(mid, 1), round(a[2], 1))
+            if key not in found or spare < found[key][0]:
+                found[key] = (spare, 'xy'[k], edge, mid, a[2], 1 if up else -1)
+    return sorted(found.values())
+
+
 if __name__ == '__main__':
     d = json.load(open(sys.argv[1]))
     P, shut = search(d)
@@ -124,6 +153,10 @@ if __name__ == '__main__':
             gap, x, y = min(tight)
             print('WRONG the way to', sp['act'], (sp['x'], sp['y'], sp['z']), 'passes', round(gap, 2), 'm from something solid at', (round(x, 1), round(y, 1)), '(a body needs 0.39)')
             bad += 1
+    for spare, axis, edge, mid, z, up in heads(d):
+        print(f"WRONG a head coming down catches at {axis} {edge:.2f} (the lane's middle {mid:.2f}, ceiling {z:.2f}): {spare:.2f} m to spare, 0.30 wanted. Move that edge of the opening {'back' if up > 0 else 'on'} to about {axis} "
+              f"{edge - up * (0.3 - spare) * 1.3 - up * 0.02:.2f}")
+        bad += 1
     low = [p for p in P if p[2] < 0.35]
     print('ok    one walks in from the ground' if low else f"LOOK  nobody walks to it from the ground: {d['apart']}" if d.get('apart') else 'WRONG nobody gets from the ground to the door')
     for k, v in shut.items():

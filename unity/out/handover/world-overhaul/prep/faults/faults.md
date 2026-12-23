@@ -844,3 +844,21 @@ Row 12 of the run list. The weather is told by the website's rule for each land,
 
 **Can go wrong:** at a game's start in the rain the stones are now wet at once, and people indoors at once. The colour of a land's own haze still turns over some seconds after a jump: that is the land's air and not its weather, and is left as it was.
 **Look at after a pack:** the check's two lines and `weather-jump.png`. By hand: an array out of rain or snow, listening; a ferry; and once over a border on foot in bad weather, which must stay soft.
+
+## Upper floors nobody can climb to: `tall-houses.patch` (kit) and `room-check-start.patch` (the check) (drafted 2026-12-23)
+Found from Red Dust's 30 WRONG houses in B1. Worked out on paper from the built scenes' own solid boxes, by RoomCheck's rules. **Not built in Blender, not compiled, not run in Unity.**
+
+**For the player:** in the narrow two-storeyed village houses one can go in, but not up. 104 such houses stand in the lands as built now: Willowmere 27, Mirage 25, Thousand Isles 19, Ghostlight Fens 11, Ember 5, Fallen Battlefield 4, Red Dust 3, Blackwind 3, Kunlun 3, Leviathan Coast 2, Southern Wilds 2. And 9 tall shops: Mirage 5, Venom Jungle 2, Fallen Battlefield 1, Kunlun 1.
+
+**Two causes, both in the model:**
+- They all stand at 0.88 of their depth. The front room's table then leaves 0.69 m before the altar on the way to the stair, and a body needs 0.74 m. The table goes 0.27 m further back (`rooms.py`, only in homes with a stair).
+- In seven of the tall houses and six of the tall shops the stair stands on the door's side, while the room is laid out for the other side. Whether the door comes left or right is drawn from the name, and nobody looked. Their stair changes sides (`watertown.py`, `landhomes/homes.py`), and the kit's build now stops if it is ever wrong again (`kits.py`).
+
+**Tried:** the mended recipes built with stand-ins and walked at the sizes that stand in the lands (a sample where there are many). `wtDustTallHouse` and `wtLoftHouse` went from failing to every place reached. `wtTallHouse`, `resCommonG`, `resCommonB`, `shopPoorB`, `wtDustShopTall` came out as before. The lands' own `hm*` houses are the same sizes and layout as the dust ones, but were **not** built with the mend themselves.
+
+**What it changes:** only `...Open` and `...Room` models. Closed models and outsides stay. The seats at that table move 0.27 m with it.
+**To build:** the shared kit's two-storeyed homes, and with `landhomes/build_land.py` and `install.py` the eleven lands' own sets. Willowmere, Blackwind, Ember and Red Dust need only the shared kit.
+
+**The check (`room-check-start.patch`):** eleven houses (ten `resPoorC`, one `shopPoorA`) are WRONG only because the check begins on top of a neighbour's stone foot. If it gets not one step indoors it now begins nearer the door or half a step aside; that one gets out into the open is still asked for. On paper all eleven then reach 6 of 6 places and 12 m out. And a place that is missed is looked for again on a grid of 0.05 m. No limit is loosened. It goes on top of lands-13-16's uncommitted `RoomCheck.cs` of 13:40.
+
+**Left as it is, will still say WRONG:** stretched houses, where a bed or seat is just past the check's fixed 1.6 or 1.25 m: three inns and `resCommonG` at 2327 and 2372 E in Red Dust, and the seven wide `wtTallHouse` of Willowmere (6) and Blackwind (1). Four more there are not settled: `resCommonE` 2083, `resCommonI` 2057, `resCommonG` 2226 (the walking body sticks on one way, on paper all is reached) and `resCommonI` 2607.
