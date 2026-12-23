@@ -17,10 +17,10 @@ Kept by `cleanup-1-4`, who reviews and draws none of them. State: not started, d
 | `crossTower` | structures | built in a copy, pictures in `structures/crossTower-inside.jpg` (from before the review's mends, which are in on paper and not built again yet) | **cleared as a pattern** (`REVIEW-INSIDES.md`, 6); small points 2 to 5 before the kit |
 | table of kept places and story spots inside each building (`insides-what-stands-there.md`) | prep-code | done | |
 | door code for great buildings (`faults/insides-great.patch`) | prep-code | drafted | **cleared on paper** (`cde4540a`; `REVIEW-INSIDES.md`, 5); not compiled |
-| `sunPagoda`, `buriedCourt` | lands-6-8 | drafted (`0f55991e`, `30e886a5`), pictures with stand-ins only | draft **cleared to build in Blender** (`REVIEW-INSIDES.md`, 7) after small mends |
-| `caravanserai` | lands-6-8 | drafted (`0f55991e`, `30e886a5`), pictures with stand-ins only | draft **cleared to build in Blender** (`REVIEW-INSIDES.md`, 7) |
+| `sunPagoda`, `buriedCourt` | lands-6-8 | drafted (`0f55991e`, `30e886a5`; the review's mends `8b4846ea`), pictures with stand-ins only | draft **cleared to build in Blender** (`REVIEW-INSIDES.md`, 7) after small mends |
+| `caravanserai` | lands-6-8 | drafted (`0f55991e`, `30e886a5`; the review's mends `8b4846ea`), pictures with stand-ins only | draft **cleared to build in Blender** (`REVIEW-INSIDES.md`, 7) |
 | `bellTemple` | lands-6-8 | drafted (`0f55991e`, `30e886a5`), pictures with stand-ins only | draft **cleared to build in Blender** (`REVIEW-INSIDES.md`, 7) |
-| `peakPagoda` | lands-6-8 | drafted (`0f55991e`, `30e886a5`), pictures with stand-ins only | draft **cleared to build in Blender** (`REVIEW-INSIDES.md`, 7) after small mends |
+| `peakPagoda` | lands-6-8 | drafted (`0f55991e`, `30e886a5`; the review's mends `8b4846ea`), pictures with stand-ins only | draft **cleared to build in Blender** (`REVIEW-INSIDES.md`, 7) after small mends |
 | `pearlPalace`, `diversHouse`, `motherTree`, `perchA`, `perchB` | lands-9-12 | drafted, tried on paper | **may be built in Blender in a copy** after two small mends (`REVIEW-INSIDES.md`, 9); the trees need `tree-rails.patch` |
 | `pirateHulk`, `tideTower`, `seawardGate`, `stiltHouseA`, `stiltHouseB`, `reedHut`, `junk`, `junkRed`, `junkReefed` | lands-9-12 | drafted, tried on paper (`insides/plans-9-12.md`, last part) | **may be built in Blender in a copy** (`REVIEW-INSIDES.md`, 10); the hulk too: its hall now fits inside the ship |
 | `saltTower`, `brideShrine` | lands-9-12 | **left open, nobody draws them**: one walks into both already, and a terror is fought on their middle. Anything more in there would be in the way | |
@@ -35,7 +35,15 @@ Kept by `cleanup-1-4`, who reviews and draws none of them. State: not started, d
 | **Struck off:** `redWallTower` | | stands nowhere | |
 | **Struck off:** the upper floor of the two corner towers | | 2.4 m high before it has a ceiling, and no room for a stair | |
 | the five houses of Cloudrest | prep-code | worked out on paper (`insides-cloudrest-five.md`): all five can be opened. For the land's next rebuild, not this round | the note is sound (`REVIEW-INSIDES.md`, 12); waits for the land's next rebuild |
-| `lampHall` | see its file `insides/in_lampHall.py` | has a draft from another session | |
+| `lampHall` | lands-6-8 | drafted (`8b4846ea`), tried on paper, nobody shut out. Workshop, counter, store and kitchen below; the drying loft and three beds above. It stands in water, so `try.sh` says LOOK | wants a review |
+| `lakePagoda` | lands-6-8 | drafted (`8b4846ea`), tried on paper, nobody shut out. The hall stays open; a stair in its back corner goes up to one room over the water, open to the top storey. No third floor: 3.4 m wide, and its stair would fill the room below. `try.sh` says a floor lies across a stair: that is the ceiling of the light well | wants a review |
+| `drumTower` | lands-6-8 | drafted (`8b4846ea`), tried on paper, nobody shut out. The hall stays open; a stair round the great drum up to the room of the watch | wants a review |
+| `wardBellTower` | lands-6-8 | drafted (`8b4846ea`), tried on paper, nobody shut out. The ward's office, and over it the ringer's room with the rope; one looks up at the bell. The belfry itself stays out of reach | wants a review |
+| `cityGateGrand`, `redGate` | lands-6-8 | drafted (`8b4846ea`), tried on paper, nobody shut out. One inside for both, in grey stone and in brick. Door on the city's side of the right bastion; guardroom, barracks, arsenal, the hall over the arch, and a door out on the top of the wall. **New for the game: one can stand on a gate without flying.** Boxes 1.6 m high at the parapets stop one there | wants a review |
+| `cinderGate` | lands-6-8 | drafted (`8b4846ea`), tried on paper, nobody shut out. A winding stair in the LEFT tower (a town house stands in a right one) and the gallery over the road. Door at the back | wants a review |
+| `cliffHermitage` | lands-6-8 | drafted (`8b4846ea`), tried on paper, nobody shut out. One room | wants a review |
+| **Struck off:** `wardShrine` | | an open pavilion: one walks in between its posts already, up to the altar | |
+| **Struck off:** `resRichB`, `resPoorD` | | they stand nowhere: `FoothillsKits.cs` leaves out any house without an open twin. Giving them one would put them in the draw and move every city's houses at its next build | |
 | `bloodHall`, `bloodTower` | structures | drawn on paper; the owner said yes on 2026-12-22 ("Yes, them too"). They go into the kit with `reedmoorPavilion` and Blackwind's granaries, so that the marsh is built once | **may be built in Blender in a copy** (`REVIEW-INSIDES.md`, 11); the pavilion's lamp is moved, its low corner filled |
 
 ## The shared parts
