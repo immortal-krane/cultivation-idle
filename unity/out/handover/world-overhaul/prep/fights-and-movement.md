@@ -111,11 +111,14 @@ All are pack only unless it says otherwise. Each ends with a check and something
 4. **The fourteen lines for lands whose terror is dead:** may I draft them for you to read? *Advice: yes.*
 
 ## Who changes what
-Proposed to the living-world session on 22 December; **it has not answered yet.** Its own plan fits: its first release touches neither `Herd.cs` nor `Beast.cs`, and its release 4 (drinking, creeping up, sleeping) is on its side of the line. Release 1 here leaves `Herd.cs` alone, so nothing waits on the answer until release 5.
+Agreed with the living-world session on 22 December:
 - **Theirs:** beasts nobody is fighting. In `Herd.cs`: roaming, fleeing, resting. In `Beast.cs`: `Travel`, the grazing. All of `BeastMotion.cs`.
 - **Mine:** from the moment a beast turns on the player. In `Herd.cs`: chase, wind-up, recovery. In `Beast.cs`: alert, wind-up, strike, flinch, fall. All of `Hunts.cs`, `HuntHud.cs`, `BlowRings.cs`, `FollowCamera.cs`.
 - **Shared, ask first:** stepping, standing, going home, the list of modes, the numbers at the top.
-- Theirs go in first. Mine are cut again on top.
+- Mine are cut on the live files and go in first; its animals (its release 4, not drafted yet) are cut on top of mine.
+- A beast that ever stalks the player ends by setting `Mode.Chase`, so a fight begins in one place. Its small birds and fireflies are a class of their own.
+- It will ask for one call in `Wounded`, so the herd starts when one is struck. Nothing is added for it now.
+- Its townspeople read `Hunts.Threatened`, `Figure.Busy` and `TargetClip`, and count `SwordCut*`, `SwordThrust`, `Heavy` and `Attack` as a cut. **Tell it before renaming one, changing what `Threatened` means or adding an attack clip.** Release 1 does none of these.
 
 ## Release 1 as drafted
 Four patches in `fights-and-movement/`, put on in order, each after the last. **Not applied, not compiled, not seen.**
