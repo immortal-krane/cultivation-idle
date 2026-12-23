@@ -345,3 +345,5 @@ The palace's two outside flights read as one stair. Checked: all the new picture
 - `try_cave.sh` works only from a copy inside the repo: outside it `build.py` looks for the repo for ever.
 
 Checked: all the code and the 36 pictures; the walk again on all three, and on the Foothills' mine to compare (nothing WRONG). The numbers in the README are right. My walk tested the way back from about 25 places in each, not from every 25th as yours does. **No Blender, no Unity, nothing seen in the game.**
+
+**Point 1 is done (`24e2072a`), 2026-12-23. All three may now be built in Blender in a private copy.** Read, and walked again with the miners counted as solid: nothing WRONG in any of the three, both ways round each. The three miners that were turned do look at their ore. Still to come before the kit: the Blender pictures. The quarry's walls and the camera in the war tunnels are judged in the game.
