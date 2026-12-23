@@ -1,8 +1,8 @@
 diff --git a/art/blender/steamkit/soul.py b/art/blender/steamkit/soul.py
-index 46f0199..16c47e4 100644
+index 46f0199..42312d3 100644
 --- a/art/blender/steamkit/soul.py
 +++ b/art/blender/steamkit/soul.py
-@@ -407,6 +407,28 @@ def _armour(m, at, yaw, rnd, lod, spear):
+@@ -407,6 +407,29 @@ def _armour(m, at, yaw, rnd, lod, spear):
          m.lathe([(0.0, 2.5), (0.05, 2.58), (0, 2.86)], iron, n=4, smooth=False, M=M @ Matrix.Translation((0.46, -0.24, 0)))
  
  
@@ -25,13 +25,14 @@ index 46f0199..16c47e4 100644
 +        if rise:  # a course or two that still stand on it
 +            put(k * step + 0.02, (k + 1) * step - 0.02, z + tall, z + tall + rise, -0.02, S.face, ('bottom',))
 +        if tall > 0.8 and rnd.random() < 0.8:
-+            put(k * step, (k + 1) * step, z, z + tall * rnd.uniform(0.3, 0.85), 0.025, plaster, ('bottom',))
++            # short of the wall's own ends, or the two faces lie in one plane there and flicker
++            put(max(0.02, k * step), min(long - 0.02, (k + 1) * step), z, z + tall * rnd.uniform(0.3, 0.85), 0.025, plaster, ('bottom',))
 +
 +
  def empty_armoury(spec, lod=0):
      """A long hall without a roof. Two ranks of armour face each other down the middle, at attention, and nobody is in it."""
      look, m, rnd = _begin(spec, lod)
-@@ -419,14 +441,27 @@ def empty_armoury(spec, lod=0):
+@@ -419,14 +442,27 @@ def empty_armoury(spec, lod=0):
          m.box(*box, S.dressed, skip=('bottom',))
          cols.append(box)
      wall = P.flat('#8d8592', name='soulPlaster', bands=True)
