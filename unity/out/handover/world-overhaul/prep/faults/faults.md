@@ -662,6 +662,7 @@ The other three (Drowned Gate, Banner, Bridge of Lanterns) are right and stay.
 
 **Checked, on a copy of the code:** `npm test -- src/steam/words.test.ts`: 2 passed. `npm test -- src/steam/folk.test.ts -t "the townsfolk of every land|opens a secret once"`: 2 passed. With one direction made wrong on purpose, the first case fails. `Stories.Book.cs` has only words changed; not compiled. **Not seen in the game.**
 - The first case pins the website's sixteen hints and asks that each changed townsfolk and secret line is still in the shared text, so a change there is noticed.
+- **Eased after the review:** a hint fails only when its place lies more than 30 degrees from the wind it names (all are within 22.5 today). Three places stand near the line between two winds, and moving one 20 to 51 m would have stopped a release though the hint stayed true. The Caravan's old "West" (39) still fails.
 - It holds each direction against the places of 22 December and, on a PC with `unity/out/<land>-report.txt`, against the newest report too.
 
 **Look again after a build:** run `npm test -- src/steam/words.test.ts` after B1, B2 and B3: it reads the new reports by itself. No waiting plan turns a hidden place to another side; the mill moves about 7 m. By hand only: the smugglers' hill and the Toll Fort after B1; Hua Lian, the Palace and the lamp's line after B2; the robber's bundle, the two banners and the climber after B3.

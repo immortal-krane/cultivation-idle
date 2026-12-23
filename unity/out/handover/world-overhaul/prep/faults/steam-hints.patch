@@ -83,10 +83,10 @@ index 9217dfa..ab198ba 100644
    if (kind === 'cast') return came({ page: castPage(g, id) });
 diff --git a/src/steam/words.test.ts b/src/steam/words.test.ts
 new file mode 100644
-index 0000000..a9162a8
+index 0000000..e14d4a0
 --- /dev/null
 +++ b/src/steam/words.test.ts
-@@ -0,0 +1,98 @@
+@@ -0,0 +1,105 @@
 +import { existsSync, readFileSync } from 'node:fs';
 +import { describe, expect, it } from 'vitest';
 +import { SECRETS } from '../data/explore';
@@ -141,8 +141,15 @@ index 0000000..a9162a8
 +};
 +
 +const WINDS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
-+/** The nearest of the eight winds from one spot to another. */
-+const wind = (from: Spot, to: Spot): string => WINDS[(Math.round(Math.atan2(to[0] - from[0], to[1] - from[1]) / (Math.PI / 4)) + 8) % 8];
++/** How many degrees a place lies from the wind that is named for it. */
++function off(from: Spot, to: Spot, wind: string | undefined): number {
++  const i = WINDS.indexOf(wind ?? '');
++  if (i < 0) return Infinity;
++  const turn = (Math.atan2(to[0] - from[0], to[1] - from[1]) * 180) / Math.PI - i * 45;
++  return Math.abs(((((turn + 180) % 360) + 360) % 360) - 180);
++}
++/** Every hint names the nearest of the eight winds today (22.5 at most). A place near the line between two may be moved some metres and the hint still be true. */
++const TRUE_WITHIN = 30;
 +/** The first wind a line names. */
 +const named = (line: string): string | undefined => /\b(?:north|south)(?:-(?:east|west))?\b|\b(?:east|west)\b/i.exec(line)?.[0].toLowerCase();
 +
@@ -167,7 +174,7 @@ index 0000000..a9162a8
 +      const { town, at } = PLACED[p.id];
 +      // The cave is told from the sect's entrance, not from the town (Regions/foothills.json).
 +      const from: Spot = p.id === 'hpHermitsCave' ? [624, 640] : town;
-+      for (const spot of [at, reported(p.id)]) if (spot) expect(named(STEAM_HINTS[p.id] ?? p.hint), p.id).toBe(wind(from, spot));
++      for (const spot of [at, reported(p.id)]) if (spot) expect(off(from, spot, named(STEAM_HINTS[p.id] ?? p.hint)), p.id).toBeLessThanOrEqual(TRUE_WITHIN);
 +    }
 +  });
 +
