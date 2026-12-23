@@ -2,7 +2,7 @@
 
 The owner, 2026-12-23: "there are some buildings that the stairs needs fixing", and then: "Check them all". This is what measuring found, by `structures`.
 
-**In short:** every kit model and every stair Unity lays was checked. **Eleven models have a stair that is wrong** (the eight rows below; about 110 of them stand in the lands). All eleven have a mend, on paper. Everything else holds, or is a ladder. Four things could not be judged on paper and must be seen in the game (last part).
+**In short:** every kit model and every stair Unity lays was checked. **Ten models have a stair that is wrong** (the eight rows below; 102 of them stand in the lands). All ten have a mend, on paper. Everything else holds, or is a ladder. Four things could not be judged on paper and must be seen in the game (last part).
 
 - **How:** all 1,069 sets of models in the kit were read: 5,444 flights of steps, drawn and solid. Every one of them was walked on paper, foot to top, by a body of the player's size (1.8 m high, 0.3 m a step up; `reach.py`). The front door of every open house was walked to as well.
 - **Not done:** nothing was looked at in the game, and nothing built in Blender or Unity.

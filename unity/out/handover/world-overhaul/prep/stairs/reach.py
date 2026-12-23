@@ -7,7 +7,8 @@ import sys
 from collections import deque
 import numpy as np
 from measure import load, normals
-G, DISC = 0.1, [(i, j) for i in range(-3, 4) for j in range(-3, 4) if i * i + j * j <= 9]
+G, R, TALL = 0.1, int(os.environ.get('ROUND', 3)), float(os.environ.get('TALL', 1.72))  # ROUND=4 TALL=1.8: a little more than the player, to find the tight places
+DISC = [(i, j) for i in range(-R, R + 1) for j in range(-R, R + 1) if i * i + j * j <= R * R]
 
 
 def columns(T, o, way, side, ns, no, s0, o0):
@@ -71,15 +72,15 @@ def judge(f, seen, S):
             return None
         for a, b in DISC:  # nothing solid from the knee to the crown, and not inside something
             over = [q for q in hard.get((i + a, j + b), ()) if q[0] > best + 0.31]
-            if over and (over[0][1] > 0 or over[0][0] < best + 1.72):
+            if over and (over[0][1] > 0 or over[0][0] < best + TALL):
                 return None
         memo[key] = best
         return best
-    foot = range(0, int(1.5 / G)); lanes = range(3, no - 3)
+    foot = range(0, int(1.5 / G)); lanes = range(R, no - R)
     todo, got = deque(), set()
     for i in foot:
         for j in lanes:
-            if i < 3 or abs(o0 + j * G) > half + 0.3:
+            if i < R or abs(o0 + j * G) > half + 0.3:
                 continue
             h = stand(i, j, f['z0'])
             if h is not None and f['z0'] - 0.75 < h < f['z0'] + 0.05 and (i, j, round(h, 2)) not in got:
@@ -94,7 +95,7 @@ def judge(f, seen, S):
             break
         for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             p, q = i + a, j + b
-            if not (3 <= p < ns - 3 and 3 <= q < no - 3):
+            if not (R <= p < ns - R and R <= q < no - R):
                 continue
             h = stand(p, q, z)
             if h is not None and (p, q, round(h, 2)) not in got:
