@@ -68,3 +68,14 @@ By `cleanup-1-4`, 2026-12-23, by reading; its counting was also tried on paper. 
 - `Breathing` only lifts it, and it takes its height from the floor as it walks. The boat and the map get the player off first and end in `Rig.SetDown`. `Bench.World` and `RoomTour` place it and mount within half a second.
 - While somebody is getting on or off (`posing`), flies, or is held for the ground, it does nothing.
 - Every place is within 3.4 m, so the mount key reaches it.
+
+## The third draft (`640c898d`)
+By `cleanup-1-4`, 2026-12-23, by reading, and the count copied out and tried on paper. **Verdict: cleared for B2's pack. Never seen in the game.** It fits together with the other nine waiting drafts.
+
+- **The check can fail now.** On paper: from one person into the next, FAIL; clear after one walk, brushed for one look, PASS. Nowhere at first and then places that do not help: FAIL too. The checks set the player down through `Rig.Return`, so the tiger comes along and there is something to count.
+- **Getting off** keeps the height that was found. The old ray is left for the old places only.
+- **A craft or talk** makes it step aside once, looked at in the first 3 s.
+- **"Nowhere else" does not fail the check, which is right:** in a narrow lane staying put is what we want. **But look at any number above 0, not only a high one:** it counts how often that began, not how long it lasted. A tiger stuck in somebody from start to end shows as 1. Look then at the pictures of that run, and find out where.
+- **In a busy market** several people stopping in it within five seconds of each other can add up to a FAIL. Look before calling it a fault.
+
+**After the pack:** the folk and craft checks, their last line; the four pictures the author names; by hand, get off beside a wall, in a lane and under an awning, land in a market, and mount again each time. Time the market with it standing close.
