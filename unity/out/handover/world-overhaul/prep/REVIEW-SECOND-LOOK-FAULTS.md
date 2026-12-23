@@ -94,3 +94,10 @@ By `cleanup-1-4`, 2026-12-23, by reading. **Verdict: cleared for B2's pack. Neve
 **From snow to dust at once:** the weather is moved on twice in one go, the first time to stop the old fall and the second to start the new. Read: that is enough.
 
 **After the pack:** `-savecheck weather -shots`, its last two lines and `weather-jump.png`; an array out of rain, listening; a ferry; and a border on foot in bad weather, which must stay soft.
+
+# 7, second look. The view goes round when somebody speaks: `seen-when-speaking.patch` (`8d6d0911`)
+By `cleanup-1-4`, 2026-12-23, by reading, after the owner's yes. **Verdict: one small mend, then B2's pack.** The first review said that a hand on the mouse stops the turn. That is true only of a quick hand.
+
+- **The mouse, to mend.** The turn stops when `look` is over 0.2 in one frame. `look` is 0.05 for each count of the mouse, times the sensitivity, so it takes more than 4 counts in a single frame. At 144 frames a second that is some 580 counts a second; with the sensitivity at its lowest (0.2) it is 20 counts a frame, five times as much. Below that the view pulls against the hand until the turn is done. It also depends on the frame rate. Better: add up how far the hand has moved since the turn began, before the sensitivity, and stop at a small sum. A knock on the desk then still does nothing.
+- **A fight.** Nobody can be spoken to while a beast fights (`Folk.Tell` takes the line away, and `Use` needs it), so no turn begins in a fight, save when the beast starts in the instant the answer is on its way. A turn already begun does run on. Asked for with the same mend: no turn begins, and one under way stops, while `Hunts.Here.Threatened`.
+- **The menu's words** "Calm camera in flight" lose "in flight" (`Menus.cs`), as that setting stops this turn too.
