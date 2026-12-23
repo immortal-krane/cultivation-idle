@@ -62,3 +62,4 @@ Pictures: `unity/out/overhaul/u1/s2-air.jpg`, `s2-street.jpg`, `s2-border.jpg`, 
 - 2026-12-19: the owner said "build the 31 and use your recommendations for the rest": the 31 build-first side stories are approved, and items 7 to 18 take the recommendation beside each.
 - 2026-12-17: only the look lane may use Fable; every sub-agent stays on Opus or cheaper.
 - Earlier: commit allowed after each finished thing, never push. Used today for the Wonders commit.
+- 2026-12-22, evening, **insides for every building** (owner, typed): "i want to create the insides for every building, no matter the size also the larger ones can have hallways and anything else." This goes past the 141 houses of the entry above: the landmarks count too. The list and order: `prep/insides-all.md`. The Blood Moon halls (left without rooms on 2026-12-19) are asked about, not assumed.
