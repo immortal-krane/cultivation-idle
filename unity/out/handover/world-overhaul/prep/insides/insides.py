@@ -164,6 +164,7 @@ class House:
         set_ = None if set_ in ('country', 'frost', 'places', 'soul', 'willow') else set_  # modules of the shared kit, no sets of their own: their open buildings would never be made
         self.name, self.set, self.frame, self.wall = name, set_, frame, wall
         self.voids, self.cols, self.windows, self.wings, self.furnish = [], [], [], [], []
+        self.landed = []  # how high the landings are: a flight that starts on one hangs over the room
         self.mend = lambda m, cols: cols  # what must be put right on the closed model's way in; gives back what stops you
 
     def wing(self, use, entry=None, hours=None):
@@ -265,7 +266,8 @@ class House:
 
     def stairs(self, axis, lane, start, end, z0, z1, rails=(-1, 1), woods='brown'):
         """One straight flight along 'x' or 'y' from `start` to `end` (either way), `lane` its two sides across. rails: which
-        sides (-1 the lower, 1 the higher coordinate) are open and get one. Refuses what a walker could not climb."""
+        sides (-1 the lower, 1 the higher coordinate) are open and get one. Refuses what a walker could not climb.
+        One that starts on a landing (`landing` first, then the flight) is not boxed in: its underside follows the steps."""
         if z1 < z0:  # given from its head: the same flight from its foot
             start, end, z0, z1 = end, start, z1, z0
         long, high, s = abs(end - start), z1 - z0, 1 if end > start else -1
@@ -278,7 +280,10 @@ class House:
         a, b = sorted((start - s * run, end))
         lo, hi = ((a, lane[0], z0), (b, lane[1], z1)) if axis == 'x' else ((lane[0], a, z0), (lane[1], b, z1))
         k, name = (0 if axis == 'x' else 1), ('rampx' if axis == 'x' else 'ramp') + ('' if s > 0 else '-')
+        hung = any(abs(z0 - z) < 0.01 for z in self.landed)
         cuts = [0.0, *([2.1 / high + (1 - 2.1 / high) * j / max(1, math.ceil((high - 2.1) / 1.2)) for j in range(math.ceil((high - 2.1) / 1.2))] if high > 2.6 else []), 1.0]
+        if hung:
+            cuts = [j / math.ceil(high / 0.5) for j in range(math.ceil(high / 0.5) + 1)]
         for u, v in zip(cuts, cuts[1:]):  # one slope in lengths, each no lower than its foot: past head height one walks under the stair
             ends = sorted(((start - s * run) + (end - start + s * run) * w for w in (u, v)))
             self.cols.append((tuple(ends[0] if j == k else lo[j] if j < 2 else z0 + high * u for j in range(3)), tuple(ends[1] if j == k else hi[j] if j < 2 else z0 + high * v for j in range(3)), name))
@@ -305,14 +310,21 @@ class House:
                 box(u + s * (run - 0.02), u + s * run, lane[0] + 0.02, lane[1] - 0.02, z - rise, z - 0.05, dark[across])
             for q in (lane[0] + 0.03, lane[1] - 0.03):
                 m.strut(pt(start - s * 0.1, q, z0 - 0.02), pt(end, q, z1 - 0.12), 0.06, 0.26, dark[along])
-            far = 2.1 / high if high > 2.6 else 1.0  # boarded in as far as it stops you: past that one walks under it
-            e, top = start - s * run + (end - start + s * run) * far, z0 + high * far - 0.1
-            for side in rails:
-                q = lane[side > 0] - side * 0.05
-                m.add([pt(start, q, z0), pt(e, q, z0), pt(e, q, top)], [(0, 1, 2)], tread[along], smooth=False, hint=pt(0, side, 0))
-            m.add([pt(e, lane[0], z0), pt(e, lane[1], z0), pt(e, lane[1], top), pt(e, lane[0], top)], [(0, 1, 2, 3)], tread[across], smooth=False, hint=pt(s, 0, 0))
-            m.add([pt(start, lane[0], z0), pt(e, lane[0], z0), pt(e, lane[1], z0), pt(start, lane[1], z0)], [(0, 1, 2, 3)], tread[along], smooth=False,
-                  hint=(0, 0, -1))  # and from below: a flight that begins on a landing is seen from under it
+            if hung:
+                under = [(start, z0), (end, z1 - 0.1), (end, z1 - 0.3), (start, z0 - 0.2)]
+                for side in (-1, 1):
+                    q = lane[side > 0] - side * 0.05
+                    m.add([pt(u, q, z) for u, z in under], [(0, 1, 2, 3)], tread[along], smooth=False, hint=pt(0, side, 0))
+                m.add([pt(u, q, z) for u, z in under[2:] for q in lane], [(0, 1, 3, 2)], tread[along], smooth=False, hint=(0, 0, -1))
+            else:
+                far = 2.1 / high if high > 2.6 else 1.0  # boarded in as far as it stops you: past that one walks under it
+                e, top = start - s * run + (end - start + s * run) * far, z0 + high * far - 0.1
+                for side in rails:
+                    q = lane[side > 0] - side * 0.05
+                    m.add([pt(start, q, z0), pt(e, q, z0), pt(e, q, top)], [(0, 1, 2)], tread[along], smooth=False, hint=pt(0, side, 0))
+                m.add([pt(e, lane[0], z0), pt(e, lane[1], z0), pt(e, lane[1], top), pt(e, lane[0], top)], [(0, 1, 2, 3)], tread[across], smooth=False, hint=pt(s, 0, 0))
+                m.add([pt(start, lane[0], z0), pt(e, lane[0], z0), pt(e, lane[1], z0), pt(start, lane[1], z0)], [(0, 1, 2, 3)], tread[along], smooth=False,
+                      hint=(0, 0, -1))
             for side in rails:
                 q = lane[side > 0]
                 for k in range(0, n + 1, 4):
@@ -323,6 +335,7 @@ class House:
 
     def landing(self, x0, x1, y0, y1, z, rails=''):
         """A floor between two flights, on posts. rails: its open sides ('F' the low y, 'B', 'L' the low x, 'R')."""
+        self.landed.append(z)
         self.cols.append(((x0, y0, z - 0.2), (x1, y1, z)))
 
         def draw(r):
