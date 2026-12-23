@@ -35,9 +35,12 @@ namespace AscendantDao.EditorTools
                 for (int i = 0; i < own.Length; i++) mats[i] = PlantMaterial(name, own[i], mf.sharedMesh.colors32.Length > 0);
                 m.mats.Add(mats);
             }
+            float foot; if (Buried.TryGetValue(name, out foot) && m.box.min.y < foot) m.box.min = new Vector3(m.box.min.x, foot, m.box.min.z);
             plantModels[name] = m;
             return m;
         }
+        /// <summary>Models with roots that go on under the ground, and the height in the model that stands on it. Any other stands on its lowest point.</summary>
+        static readonly Dictionary<string, float> Buried = new Dictionary<string, float> { { "trees/jungleGiant", -1.02f } };
 
         /// <summary>A plant's own material, its leaves' bright green brought down to the city's quieter colours.</summary>
         static Material PlantMaterial(string model, Material src, bool painted)

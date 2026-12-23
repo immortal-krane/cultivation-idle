@@ -236,13 +236,24 @@ namespace AscendantDao.Game
                     {
                         used[next] = true;
                         held[i] = chosen[next];
-                        pool[i].transform.position = held[i];
-                        pool[i].range = range;
+                        bool low; pool[i].transform.position = OffTheGround(held[i], out low);
+                        pool[i].range = low ? range * 1.5f : range;
                         pool[i].intensity = Mathf.Max(0.06f, Full(held[i]) * ease);
                     }
                 }
                 pool[i].enabled = pool[i].intensity > 0f;
             }
+        }
+
+        /// <summary>
+        /// Where a lantern's light goes. A quarter of a metre under the paper is right for one that hangs, but the embers of a camp's fire lie on the
+        /// ground, so theirs was under it and lit nothing but the stones round it: such a light stands over its fire, and reaches further. Only a light
+        /// that lies under something is moved: the look goes no lower than the light itself, so a stone lantern's or glowing ore's stays where it is.
+        /// </summary>
+        static Vector3 OffTheGround(Vector3 at, out bool low)
+        {
+            RaycastHit hit; low = Physics.Raycast(at + Vector3.up * 0.35f, Vector3.down, out hit, 0.35f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore);
+            return low ? new Vector3(at.x, hit.point.y + 0.9f, at.z) : at;
         }
 
         /// <summary>A lantern's full strength now: more for a few hung together.</summary>

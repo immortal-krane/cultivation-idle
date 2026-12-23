@@ -137,16 +137,28 @@ def jungle_giant(m, rnd):
     vine = P.flat('#56753a', scale=4, depth=0.2)
     spine = [(0, 0, -1), (0.1, 0, 3), (0.35, 0.1, 8), (0.1, 0.2, 13), (0.3, 0, 17.5)]
     m.tube([(_curve(spine, k / 9)[0], (1.15, 0.85, 0.72, 0.66, 0.62, 0.6, 0.57, 0.52, 0.42, 0.28)[k]) for k in range(10)], bark, n=10, smooth=True, cap_end=True, side_ref=(0, 1, 0))
+    m.tube([((0, 0, -2.5), 1.5), ((0, 0, -1.0), 1.17), ((0, 0, -0.7), 1.1)], bark, n=10, smooth=True, side_ref=(0, 1, 0))  # and on down, for a tree on a slope
     for k in range(6):  # the wings
         a = k * math.pi / 3 + rnd.uniform(-0.2, 0.2)
         d, s, far, high = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0)), rnd.uniform(2.4, 3.3), rnd.uniform(2.6, 4.0)
-        edge = [(0.3, high), (0.75, high * 0.55), (1.3, high * 0.28), (far * 0.72, high * 0.1), (far, -0.5)]
         bend = rnd.uniform(-0.5, 0.5)
-        for (x0, z0), (x1, z1) in zip(edge, edge[1:]):
-            t0, t1 = 0.2 * (1 - x0 / far) + 0.06, 0.2 * (1 - x1 / far) + 0.06
-            b0, b1 = s * bend * (x0 / far) ** 2, s * bend * (x1 / far) ** 2
-            v = [tuple(d * x + b + s * t * q + UP * z) for x, z, t, b in ((x0, z0, t0, b0), (x1, z1, t1, b1)) for q in (-1, 1)] + [tuple(d * x + b + s * t * 1.5 * q + UP * -0.6) for x, t, b in ((x0, t0, b0), (x1, t1, b1)) for q in (-1, 1)]
-            m.add(v, [(0, 2, 6, 4), (1, 5, 7, 3), (0, 1, 3, 2)], bark, smooth=False, hint=lambda c, o=d * (x0 + x1) / 2: (Vector(c) - o))
+        # The ground is at -1 (the game stands the model there: Buried, FoothillsPlants.cs). Each wing comes down in a curve, thins, and dives under it.
+        edge = [(0.3, high), (0.75, high * 0.55), (1.3, high * 0.28), (far * 0.72, high * 0.06 - 0.25), (far, -0.72), (far + 0.8, -1.2), (far + 1.7, -2.4)]
+        out, v, f = far + 1.7, [], []
+        mid = lambda x: d * x + s * bend * (x / far) ** 2
+        for x, z in edge:
+            t = 0.24 * (1 - x / out) + 0.07
+            for side, h in ((-2.0, -2.5), (-1.0, z - 0.28), (-0.45, z), (0.45, z), (1.0, z - 0.28), (2.0, -2.5)):  # a rounded back, and a foot that spreads
+                v.append(tuple(mid(x) + s * t * side + UP * min(z, h)))
+        for j in range(len(edge) - 1):
+            f += [(6 * j + q, 6 * j + q + 1, 6 * j + q + 7, 6 * j + q + 6) for q in range(5)]
+
+        def off(c, d=d, s=s, bend=bend, far=far):  # out from the wing's own middle, and up on its back
+            c = Vector(c)
+            x = c.dot(d)
+            aside = c.dot(s) - bend * (x / far) ** 2
+            return s * aside * 8 + UP * 0.3
+        m.add(v, f, bark, smooth=True, hint=off)
     crowns = []
     for k in range(9):
         a, t = k * 2.399 + 0.4, 0.62 + 0.045 * k
