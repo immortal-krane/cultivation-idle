@@ -7,14 +7,18 @@ By `cleanup-1-4`, 2026-12-22. Only drafts not yet in the live code. Look again w
 | `Underground.cs` | `insides-great`, `home-2-unity`, `mine-rock-by-land` | `insides-great` first; the other two either way round |
 | `Acts.cs` | `insides-great`, `crafts-elsewhere`, `sit-in-caves` | As written |
 | `Rig.cs` | `insides-great`, `home-2-unity` | As written |
-| `Hunts.cs` | fights 1, fights 2 | As written |
+| `Hunts.cs` | fights 1, fights 2, `player-motions/2-idle-jobs` | As written |
+| `Figure.cs` | fights 1, `player-motions` 1 and 2 | As written; without fights 1 the second does not go on |
+| `Walker.cs` | `sky-and-beyond/2-soft-edge`, `player-motions` 1 and 2 | Either way round |
+| `SaveCheck.cs` | `living-world` 1, 2 and 3, `player-motions/3-check` | 3-check and the fireflies clash until 3-check is mended; then any order |
 | `Beast.cs` | fights 2; later life in the world, release 4 | Fights first |
 | `Herd.cs` | none now; later life in the world, release 4 | After fights |
 | `Soundscape.cs` | `sound-1-lands`, `sound-2-actions` | As written |
 | `LandSound.cs` (new) | `sound-1-lands`, `sound-5-nature` | As written |
 | `SoundFolk.cs` (new) | `sound-4-folk`, `sound-6-fright` | As written; 6 also needs `living-world/1-people-mind` |
 | `Cultivation.cs` | `home-2-unity`, `sound-2-actions` | As written |
-| `HandSound.cs`, `QiSigns.cs`, `Folk.cs`, `MapScreen.cs`, `unity/.gitignore` | `sound-2-actions` | Alone |
+| `Folk.cs` | `sound-2-actions`, `player-motions/2-idle-jobs` | Either way round |
+| `HandSound.cs`, `QiSigns.cs`, `MapScreen.cs`, `unity/.gitignore` | `sound-2-actions` | Alone |
 | `FoothillsSites.cs` | `crafts-elsewhere`, `stand-in-front` | As written |
 | `Crowd.cs` | `living-world/1-people-mind` | Alone |
 
@@ -25,7 +29,7 @@ By `cleanup-1-4`, 2026-12-22. Only drafts not yet in the live code. Look again w
 2. `home-1-engine`, `home-2-unity`, `sound-1-lands`
 3. `crafts-elsewhere`, `star-terrace-name`, `mine-rock-by-land`, `sit-in-caves`
 4. `living-world/1-people-mind`
-5. fights 1, 2, 3, 4
+5. fights 1, 2, 3, 4, then `player-motions` 1, 2, 3 once mended (`REVIEW-PLAYER-MOTIONS.md`)
 6. `cheap-wins`: `roof-smoke`, `fen-lights`, `noon-tomb`, `boat-leaves`, in any order; they share no file with any other
 7. `caves-and-crafts/caverns-kit` (the kit only: `build.py`, `caves.py`), after `insides-great`; also `mill-in-canal` and `insides-parts` before it. It needs `mine-rock-by-land` in the game. Cleared for Blender in a private copy, not yet for the kit: `REVIEW-INSIDES.md`, part 15
 8. `living-world/2-fireflies-butterflies`, `living-world/3-small-birds`, any time after `1-people-mind`

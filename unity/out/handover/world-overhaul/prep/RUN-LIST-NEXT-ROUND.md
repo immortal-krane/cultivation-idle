@@ -47,6 +47,7 @@ Put in one group, let Unity compile, read the console: 0 errors. Then the next. 
 | **1. Door code** | `faults/insides-great` | Nothing should change yet, as no model in the kit asks for it. In the editor: "Check the insides" gives the same count as before, and a dry run of Red Dust the same buildings, props and plants. After the pack: "folk" passes |
 | **2. Life in the world** | `living-world/1-people-mind` | `bash unity/out/handover/game.sh life -savecheck life -shots`, then `weather`, `folk`, `stories`, `hunts`. Pictures: before; sword drawn; 1, 3 and 6 s after the cut; after; rain. Look for sliding feet and people through each other. By hand: land among people; lead a beast to a road. A LOOK line about shopkeepers is expected (eight in Azure) |
 | **3. Fights** | `fights-and-movement/1-feel-of-blows`, `2-kinds-draw-back`, `3-night-figures`, `4-check` | `python unity/out/handover/hunts/hunts-check.py -den -feel -shots`; then as it was, with `-den`, with `-perch`. Pictures: the eight ways of drawing back and striking, noon and night. Look for glowing robes, a stuck blade, a beast in the air. Read every LOOK line, above all "no answer in the middle of a step aside" |
+| **3b. The player's motions**, once mended (`REVIEW-PLAYER-MOTIONS.md`: two small mends open) | `player-motions/1-walk-and-run`, `2-idle-jobs`, `3-check` | `node --test unity/tools/player-gaits.test.mjs unity/tools/player-surface.test.mjs`. **Before the pack: `node unity/tools/sync-models.mjs --players-only`, which must say 2 copied**; let Unity read the two models, 0 errors. After it: `bash unity/out/handover/game.sh gaits -savecheck gaits -shots`. Look at the strips: feet through the ground, the hem, the knees and the trailing arm on the sword. By hand: run down a steep hill, stop, walk into a run. The `-feel` hunt of group 3 comes after these, once for both |
 | **4. Cheap wins** | `cheap-wins/roof-smoke`, `fen-lights`, `noon-tomb`, `boat-leaves` | `cheap-wins/plan.md`, "Checks". Pictures: Frostpeak and Cloudrest at 7, 14 and 18; the Fens at 21; the tomb at 10, 11:15, 12, 13:10 and 21; all ten landings. Measure the frame in which a boat looks for its berth |
 | **5. Caves and crafts** | `caves-and-crafts/mine-rock-by-land`, `crafts-elsewhere`, `star-terrace-name`, `sit-in-caves` | `npm test -- src/steam/places.test.ts -t "star terrace beyond the Foothills"`: 1 passed. `python unity/out/handover/acts/acts-check.py -only elsewhere -shots`: seven PASS. `AscendantDao.exe -savecheck under -shots`: all PASS. All ten mines at full size; Frostpeak and Mirage may be too bright |
 | **6. Land sounds** | `home-and-sound/sound-1-lands` | `node check-voices.mjs` before the pack. Frame time at a border and at the first beach. In and out of a house and a cave. **Then the owner listens**: no session can hear it |
@@ -54,7 +55,7 @@ Put in one group, let Unity compile, read the console: 0 errors. Then the next. 
 
 **Tried on copies of today's files, 2026-12-23:** groups 1 to 6 go on in this order, and the kit patches of part B after them.
 
-**Taking a group out:** 2, 3, 4, 5 and 6 each come out alone (`git apply -R`, last patch first). **Group 1 does not**, once group 5 is in: take 5 out, then 1, and put 5 back; it fits without 1.
+**Taking a group out:** 2, 3, 4, 5 and 6 each come out alone (`git apply -R`, last patch first); 3b comes out before 3, and its two copied models are made again (its README). **Group 1 does not**, once group 5 is in: take 5 out, then 1, and put 5 back; it fits without 1.
 
 **Why the door code goes in now,** although it belongs to part B:
 - It must go in before group 5. The other way round it no longer fits and would have to be cut again.
@@ -74,6 +75,7 @@ Put in one group, let Unity compile, read the console: 0 errors. Then the next. 
 | 1 | An older save, opened from a copy | 5 |
 | 2 | `life`, then `weather`, `folk`, `stories`, `hunts` | 45 |
 | 3 | The four hunts runs | 35 |
+| 3b | The player's motions | 5 |
 | 4 | Crafts, then under the ground | 20 |
 | 5 | Cheap wins | 35 |
 | 6 | Frame times, with nothing else running: Cloudrest at 18:00, a fight at night, Pearlhaven's piers, a border, a beach | 20 |
