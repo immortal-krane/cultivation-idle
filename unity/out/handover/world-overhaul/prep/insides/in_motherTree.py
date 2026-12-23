@@ -64,7 +64,7 @@ def great(h, r):
     bed(r, r.at(-cx + 1.06, f1 + 0.6, U, 90), w=1.0, cloth='kitCloth5d6b4a')
     chest(r, r.at(cx - 0.32, f1 + 0.6, U, -90))
     table(r, r.at(0.6, f1 + 0.36, U), w=1.0, d=0.55, h=0.45, seats=0)
-    lamp(r, 0.4, Y - 0.9, UTOP, drop=0.2, reach=5.0)
+    lamp(r, 0.6, f1 + 0.4, UTOP, drop=0.2, reach=5.0)
 
 
 def side(s):

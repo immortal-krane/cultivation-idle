@@ -62,7 +62,7 @@ def gear(h, r):
     r.solid(r.at(2.1, -2.95, z), (-0.6, -0.3, 0), (0.6, 0.3, 0.25))
     bench(r, r.at(1.6, -4.4, z, 90), 1.2)
     r.spot('stand', r.at(4.4, -4.0, z, 180), 0, 0, 0, way=way, look='miner')
-    lamp(r, 5.3, -5.0, G + 2.2, drop=0.2, reach=4.5)
+    lamp(r, 5.6, -5.4, G + 2.2, drop=0.2, reach=4.5)
 
 
 h.furnish = [family, drying, gear]

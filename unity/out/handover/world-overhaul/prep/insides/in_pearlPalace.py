@@ -113,12 +113,12 @@ def ground(h, r):
     for s in (-1, 1):
         lamp_stand(r, r.at(s * 1.9, 2.9, z + 0.18))
         censer(r, r.at(s * 1.8, 0.95, z), 1.2)
-        for y in (-4.1, -0.1):
+        for y in (-2.9, -0.1):  # clear of the side doorways at -4.2
             pillar(r, r.at(s * 3.5, y, z), TOP - z, radius=0.25)
             banner(r, r.at(s * 3.5, y - 0.4, TOP - 0.5), w=0.8, h=2.4, cloth=BLUE)
         pot(r, r.at(s * 5.1, 2.6, z), 1.5)
         r.spot('stand', r.at(s * 2.4, -5.2, z, -60 * s), 0, 0, 0, way=[*door, (s * 2.4, -4.6)], look='guard')
-        r.spot('stand', r.at(s * 2.9, 1.1, z, 0), 0, 0, 0, way=[*hall, (s * 2.7, 0.4)], look='guard' if s > 0 else 'elder')
+        r.spot('stand', r.at(s * 2.9, 1.1, z, 0), 0, 0, 0, way=[*hall, (s * 2.7, -0.9), (s * 2.7, 0.6)], look='guard' if s > 0 else 'elder')
     r.spot('stand', r.at(-0.7, -0.7, z, 180), 0, 0, 0, way=hall, look='pilgrim')
     for y in (-5.0, -1.4):
         for s in (-1, 1):
@@ -129,7 +129,7 @@ def ground(h, r):
     way = [*door, (0, -4.2), (-6.4, -4.2)]
     bench(r, r.at(-12.55, -4.6, z, 90), 2.8)
     r.spot('sit', r.at(-12.47, -5.2, z, 90), 0, 0, 0, way=[*way, (-11.4, -5.2)], look='petitioner')
-    r.spot('sit', r.at(-12.47, -4.0, z, 90), 0, 0, 0, way=[*way, (-11.4, -3.0)], look='petitioner')
+    r.spot('sit', r.at(-12.47, -4.0, z, 90), 0, 0, 0, way=[*way, (-10.8, -4.4), (-11.4, -3.6)], look='petitioner')
     desk(r, r.at(-8.6, -2.9, z), way=way)
     r.spots[-1]['look'] = 'clerk'
     books(r, r.at(-11.4, MIDW - 0.28, z), w=1.8, h=2.1)
@@ -150,7 +150,7 @@ def ground(h, r):
     lamp(r, 9.2, -4.4, TOP - 0.2, drop=3.2, reach=7.5)
 
     # .. behind the petition room: the weighing room, and the vault whose one door is in there
-    way = [*hall, (-4.4, 0.6), (-4.4, 5.5), (-11.1, 5.5), (-11.1, 3.2)]
+    way = [*hall, (-4.3, -1.5), (-4.3, 5.5), (-11.1, 5.5), (-11.1, 3.2)]
     M = r.at(-12.3, 1.4, z, 90)
     counter(r, M, 2.4)
     scales(r, M), pearls(r, shift(M, 0.8), 0.6, 0.4, 1.0), pearls(r, shift(M, -0.8), 0.6, 0.4, 1.0)
@@ -171,7 +171,7 @@ def ground(h, r):
     lamp(r, 7.3, 1.6, TOP - 0.2, drop=3.2, reach=6.0)
     cabinet(r, r.at(-12.55, 5.6, z, 90))
     pot(r, r.at(12.4, 6.4, z), 1.4)
-    r.spot('stand', r.at(6.6, 6.4, z, 0), 0, 0, 0, way=[*hall, (4.4, 0.6), (4.4, 5.5)], look='guard')
+    r.spot('stand', r.at(6.6, 6.4, z, 0), 0, 0, 0, way=[*hall, (4.3, -1.5), (4.3, 5.5)], look='guard')
 
 
 def upper(h, r):
