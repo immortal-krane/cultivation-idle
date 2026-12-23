@@ -238,3 +238,27 @@ Checked: the code against the closed models' own numbers (storeys, roofs, lattic
 **To look at in the game:** the camera on the pavilion's stair and in its lookout, the tightest rooms so far; and whether roaming enemies come up on the decks, which nobody has checked.
 
 **Answers from structures:** the flight that was open from below (part 9, point 2) is closed in the shared part; read, and right. The pale strip over the tower's lattices (part 8) is the closed model's white plaster in the shade, by its measured colour. Accepted; there is no picture of the closed tower from that spot.
+
+## 12. Ten drafts of prep-code, the wall towers in the door code, and Cloudrest's five, 2026-12-22
+
+As committed in `d3f6c886`. **All ten may be built in Blender in a private copy: `customsHouse` and `campPavilion` as they are, the others after the point that names them.** None is cleared for the kit before its Blender pictures. `reedmoorPavilion` was also given to structures to read; this does not stand in for their word on it.
+
+Checked: the code against the closed recipes; the stand-in pictures of seven (not looked at: `campTentPlain`, `cityCornerTower`, `redCornerTower`, which share their code with ones I saw); `walk.py` again on all ten (no place unreached, nothing WRONG); every person's way. Triangle counts are the author's. No Blender, no Unity.
+
+**To mend first: lamps at head height again** (part 9, point 1). Heights are of the light over the floor; the lantern reaches lower.
+1. **Mills:** both hang 1.6 m up where one walks, and the lower one is 0.4 m from the clerk's way. The lower over the table, about (-2.75, -2.6); the upper over the foot of the bed, about (-1.9, -2.9). Both spots are furnished in both mills.
+2. **Wall towers:** 1.73 m up in `cityWallTower`, 1.93 in the two corner towers, in the middle of the room, and the sleeper's way ends 0.2 m from it. Over the table: x 1.25, y `-b + 0.95`.
+3. **Camp tents:** 1.89 m up, straight in from the door. The cloth is 3.2 m high there, so hang it shorter: top 3.2, drop 0.5 gives about 2.6.
+
+**`reedmoorPavilion`: one thing to mend.** The lamp stair starts on a landing 0.62 m over the floor, so its side boards end 0.62 m over the floor too. From the front of the moot room one looks under them into the open stairwell (fourth picture: the pale strip). Nobody can fall in, as a body does not fit under. Carry the boards down to the floor, and the rail on to x 1.74 instead of 0.5. The rest holds: both stairs under 38 degrees, the lamps 2.2 m up.
+
+**Small, not in the way:** two people brush the furniture (a body is 0.35 m): the customs house's petitioner at (2.9, 2.62), 0.34 m from the counter, better at y 2.55; the pavilion's, 0.35 m from the stores, if the way goes by (1.4, -0.4) instead of (1.4, -0.9).
+
+**In Blender, look first at** the lifted flap over the tents' door: in the stand-in picture it is a loose flat sheet with sky between it and the frame. Then the camera in the mills, whose rooms are 2.1 m high.
+
+**`CutOffOf` in `insides-great.patch`: yes, it loosens nothing.** By reading, not compiled. It answers only for the three names and only for a piece of the wall; gates, water gates and every other building go on to the plan as before. The names are the closed models' own, which is what a pick carries. The distance asked for is real: half the tower's width is 4.95 m (5.5 at the corners), the parapet stops a body about 4.1 m (4.7) out along a side, so only getting round to a corner of the deck, about 5.8 m (6.6), passes. The report still names each tower with LOOK. `redWallTower` is rightly not in it: it stands nowhere.
+
+**`insides-cloudrest-five.md`: sound, for the land's next rebuild.** The mirroring, the list and the wall agree with the code: `Gateway` at 244.25 W cuts 245.35 to 243.15, and drops the 0.6 m left. The walking on paper is the author's; I did not repeat it. For whoever writes it:
+- `face` turns a house only along its footprint's own x. The note says to check that for `shopPoorB`; check it for `resRichC` as well.
+- `TooTight` finds its houses within 1.41 m of a point. `resRichC` moves 1.4 m, so it would still be found and shut. Its line must really go, as the note says.
+- Hold the model and the mirroring of the two moved houses, as the note says: both are picked from the footprint's position.
