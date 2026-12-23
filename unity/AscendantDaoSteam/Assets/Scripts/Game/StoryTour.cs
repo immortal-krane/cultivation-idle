@@ -2,6 +2,7 @@
 // sky the beat asks for, sits, talks or presses, and says which beats showed. Start it with -stories so seat waits are short.
 //
 //   AscendantDao.exe -savecheck stories -stories -account <dir> -out <dir> [-only <part of a story id>] [-shots]
+//   ... -turns: only this, with lines as long as in play: two tales that speak in the same moment each have their turn.
 //
 // savecheck-stories.txt: PASS when the beat showed ([Stories] beat line), FAIL when it did not, LOOK when the tour could not
 // set the beat up (nobody of the town close by, a person not at their place). It never shows a beat itself.
@@ -69,6 +70,7 @@ namespace AscendantDao.Game
             var st = Stories.Here; string only = Route.Arg("-only"), onLand = Route.Arg("-land");
             if (f == null || st == null || !k.Engine.Folk) { Done(file, "FAIL no folk or no stories in this build"); yield break; }
             said.Add((Stories.Loud ? "PASS" : "FAIL") + " started with -stories");
+            if (Route.Flag("-turns")) { yield return Turns(st); Done(file, null); yield break; }
             foreach (var story in Stories.Book)
             {
                 if (only != null && !story.id.Contains(only) || onLand != null && story.land != onLand) continue;
@@ -81,6 +83,7 @@ namespace AscendantDao.Game
                 foreach (var b in story.beats) yield return Beat(story, b, land, st);
                 Weather.Here?.Hold("clear"); k.clock.hour = 10f;
             }
+            yield return InTurn(st);
             k.Save(); yield return new WaitForSeconds(1f); k.Session.Flush(); Done(file, null);
         }
 
@@ -131,7 +134,7 @@ namespace AscendantDao.Game
                     if (!asked && ByAir.Contains(key)) { w.Teleport(s.at + Vector3.up * 12f, s.yaw); w.Fly(); yield return Until(() => Stories.Speaking, 4f); asked = Stories.Speaking; how += ", flown over it"; }
                     yield return Tap(Key.E, 1f); how += asked ? ", asked to " + b.verb + " and pressed" : ", NOT asked to " + b.verb; }
             }
-            yield return Until(() => Showed(st, b), b.found.Length > 0 ? 12f : 25f);
+            yield return Until(() => Showed(st, b), 30f); // the engine's own words are read first
             bool ok = Showed(st, b), unset = b.spoke.Length > 0 && how.StartsWith("nobody") || b.spoke == "towns" && how.EndsWith(": "); said.Add((ok ? "PASS " : unset ? "LOOK (could not set up) " : "FAIL ") + key + ": " + how + " at " + k.clock.hour.ToString("0.0") + (b.sky.Length > 0 ? ", sky " + b.sky : ""));
             if (ok && (b.verb.Length > 0 || b.seat.Length > 0 || b.note.Length > 0)) yield return Shot(story.id + "-" + b.name);
             // Things a story sets out at an hour (the rice bowl, the idol's bowl): with -shots, a picture from the stand and one close, at each hour asked.
@@ -142,6 +145,36 @@ namespace AscendantDao.Game
                     yield return Shot(story.id + "-" + b.name + "-" + at + "-stand"); yield return Up(() => s.at, 4f, 6f); k.rig.follow.yaw = Yaw(Flat(s.at - w.transform.position)); yield return new WaitForSeconds(1f); yield return Shot(story.id + "-" + b.name + "-" + at + "-near"); }
             }
             if (Acts.Here != null && Acts.Here.At != null) { yield return Tap(Key.E, 1f); } k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f);
+        }
+
+        /// <summary>Once nothing waits any more: every line that began was told to its end, none twice, and each could be seen as long as it asked.</summary>
+        IEnumerator InTurn(Stories st)
+        {
+            yield return Until(() => !st.Busy_, 60f); said.Add(st.Busy_ ? "FAIL lines still wait after a minute, now at " + st.Telling_ : "PASS no line waits any more");
+            var lost = Stories.Book.SelectMany(s => s.beats).Where(b => b.line.Length > 0 && Showed(st, b) && !st.Told_.Any(t => t.key == b.story + "/" + b.name)).Select(b => b.story + "/" + b.name).ToArray();
+            said.Add(lost.Length == 0 ? "PASS every line that began was told to its end" : "FAIL begun and never told to the end: " + string.Join(", ", lost));
+            var twice = st.Told_.GroupBy(t => t.key).Where(g => g.Count() > 1).Select(g => g.Key).ToArray(); var brief = st.Told_.Where(t => t.had < t.asked - 1.1f).Select(t => t.key + " " + t.had.ToString("0.0") + " of " + t.asked.ToString("0.0") + " s").ToArray();
+            said.Add((st.Told_.Count > 0 && twice.Length == 0 ? "PASS " : "FAIL ") + st.Told_.Count + " lines told, none twice" + (twice.Length > 0 ? ", BUT " + string.Join(", ", twice) : ""));
+            said.Add((brief.Length == 0 ? "PASS " : "FAIL ") + "each could be read to its end" + (brief.Length > 0 ? ", BUT " + string.Join(", ", brief) : ""));
+        }
+
+        /// <summary>
+        /// Wei Zhaoyan has two things to say at once to who has met them and laid the Hollow Swordsman down (the save of `story-check.py <name> turns`): the end of
+        /// that tale first, then the unrusted sword. The first is covered by another word, and the listener goes to another land meanwhile.
+        /// </summary>
+        IEnumerator Turns(Stories st)
+        {
+            const string id = "fallenBattlefield", first = "generalStands/laid", second = "unrustedSword/wei", away = "southernWilds"; if (Land.Now == null || Land.Now.id != id) yield return Arrive(id);
+            var land = Land.Of(id); if (land == null) { said.Add("FAIL " + id + " is not there"); yield break; }
+            yield return new WaitForSeconds(6f); var how = new string[1]; yield return Talk("cast|weiZhaoyan", land, how);
+            yield return Until(() => st.Telling_.Length > 0, 20f); said.Add((st.Telling_ == first ? "PASS " : "FAIL ") + "the end of a tale speaks first: " + st.Telling_ + " (" + how[0] + ")");
+            yield return Until(() => st.Waits_(second), 3f); said.Add((st.Waits_(second) ? "PASS " : "FAIL ") + "and the other line waits"); yield return Shot("turns-1");
+            const string other = "A word of the game's own."; k.Hud.Toast(other, 2f); yield return new WaitForSeconds(0.5f); said.Add((k.Hud.Toasted == other ? "PASS " : "FAIL ") + "the game's own word may cover it");
+            yield return Until(() => k.Hud.Toasted.Contains("You laid him down"), 6f); said.Add((k.Hud.Toasted.Contains("You laid him down") ? "PASS " : "FAIL ") + "and then the line comes back"); yield return Shot("turns-2");
+            yield return Arrive(away); yield return Until(() => st.Told_.Any(t => t.key == second), 60f);
+            int a = st.Told_.FindIndex(t => t.key == first), b = st.Told_.FindIndex(t => t.key == second);
+            said.Add((a >= 0 && b > a && st.Told_[b].began >= st.Told_[a].ended ? "PASS " : "FAIL ") + "the second is told after the first has ended, though the listener has walked on: " + string.Join(", ", st.Told_.Select(t => t.key + " in " + t.land)));
+            said.Add((b >= 0 && st.Told_[b].land == away ? "PASS " : "FAIL ") + "and over the border, in " + (b >= 0 ? st.Told_[b].land : "no land")); yield return InTurn(st);
         }
 
         int Discovered() { return k.Hud.Discoveries; }

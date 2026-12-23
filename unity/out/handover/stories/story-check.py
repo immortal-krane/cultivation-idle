@@ -1,6 +1,8 @@
 """The side stories in the packaged game (Scripts/Game/StoryTour.cs), on a throwaway save of a young cultivator, one run per land:
    the save stands in that land with every hidden place marked by a map, as the engine needs before a hidden place can be found.
-   python story-check.py <name> [land ...] [-- -only <story> -shots]   results in unity/out/storycheck/<name>/<land>/"""
+   python story-check.py <name> [land ...] [-- -only <story> -shots]
+   python story-check.py <name> turns [-- -shots]   two tales that speak in the same moment, with lines as long as in play
+     results in unity/out/storycheck/<name>/<land>/"""
 import json, os, shutil, subprocess, sys
 here = os.path.dirname(os.path.abspath(__file__)); repo = os.path.abspath(here + '/../../../..')
 out = repo + '/unity/out/storycheck/' + sys.argv[1]; exe = repo + '/unity/Builds/World/AscendantDao.exe'
@@ -8,6 +10,7 @@ if 'fortnite' in subprocess.run(['tasklist'], capture_output=True, text=True).st
 import re
 args = sys.argv[2:]; extra = args[args.index('--') + 1:] if '--' in args else []; lands = args[:args.index('--')] if '--' in args else args
 # "slain" among the lands: the land's terror is fought to the end first, by the packed engine's own blows (slay.cjs), for the steps that wait for it.
+turns = 'turns' in lands; lands = ['slain', 'fallenBattlefield'] if turns else lands; extra += ['-turns'] if turns else []
 slain = 'slain' in lands; lands = [l for l in lands if l != 'slain']
 book = open(repo + '/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs', encoding='utf8').read()
 lands = lands or list(dict.fromkeys(re.findall(r'land = "([a-zA-Z]+)"', book)))
@@ -18,6 +21,7 @@ base = out; shutil.rmtree(base, ignore_errors=True); os.makedirs(base)
 subprocess.run(['node', here + '/../folk/newborn.cjs', engine, base + '/new.json'], check=True)
 # What a chain of stories needs from another land: the tour finds things only in the land it stands in, so this save has them already.
 HAVE = {'frostpeak': ['landmark|westwindBell'], 'leviathanCoast': ['hidden|hpFrozenBell', 'hidden|hpDebtorsWell'], 'ghostlightFens': ['landmark|tideBell'], 'redDust': ['cast|duZhanhun']}
+if turns: HAVE['fallenBattlefield'] = ['cast|weiZhaoyan'] # met before, so that both lines wait for the same word
 KEPT = {'landmark': ('walk', 'landmarks'), 'hidden': ('roads', 'found'), 'cast': ('companions', 'met')}
 for land in lands:
     out = base + '/' + land; os.makedirs(out + '/acc'); d = json.load(open(base + '/new.json', encoding='utf8'))

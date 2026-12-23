@@ -116,6 +116,9 @@ namespace AscendantDao.Game
         /// <summary>How far down from the top the words there reach, with the wash behind them; 0 when there are none.</summary>
         public float ToastFoot { get { return toast != null && toast.gameObject.activeSelf ? 64f + toast.rectTransform.sizeDelta.y : 0f; } }
 
+        /// <summary>The words at the head of the screen now, or "".</summary>
+        public string Toasted { get { return toast != null && toast.gameObject.activeSelf ? toast.text : ""; } }
+
         public void Toast(string text, float seconds = 5f)
         {
             toast.text = text;
