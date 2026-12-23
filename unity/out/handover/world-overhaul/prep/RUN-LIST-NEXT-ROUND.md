@@ -200,8 +200,11 @@ None of this holds up part A. Each goes in when it is drafted, read by somebody 
 | **Two story checks**, `faults/story-check-quay` (pack) and `faults/lan-story-save` (no pack) | lands-9-12 | both cleared by reading, the quay as mended in `bf206947` (`REVIEW-FAULTS-9-12.md`) | part A, before `stories` is run. `lan-story-save` can be used at once |
 | **Netmend's halt and the lost diver**, `faults/isles-halt-and-diver` | lands-9-12 | cleared for the dry run (`REVIEW-FAULTS-9-12.md`): halt and diver both in the report, the diver at least 80 m from Grandfather Reef | B3, run 3a, before the Isles' dry run |
 | **Lamps in the jungle's villages**, `faults/jungle-lamps` | lands-9-12 | cleared by reading (`REVIEW-FAULTS-9-12.md`) | B3, run 3a, before Venom's dry run; leave it out if `fire-light` is enough |
+| **Lanterns that hide the head**, `faults/lantern-strings` | lands-6-8 | cleared by reading (`REVIEW-FAULTS-6-8.md`) | part A, with group 4. Pack only, all lands. `bazaar-st1` and `bazaar-st2`; walk the bazaar and turn the camera under a string |
+| **Round heaps at the buried caravan**, `faults/caravan-mounds` | lands-6-8 | **not yet**: back to its author for one line (`REVIEW-FAULTS-6-8.md`) | once mended and read again: a pack after `fen-lights` and `sound-2-actions`. Pack only. `caravan`, at noon and at 18; `facesOasis/caravan` must still pass |
+| **No ferns on bare sand, no red caravan yards**, `faults/mirage-ferns-and-yard` | lands-6-8 | cleared by reading (`REVIEW-FAULTS-6-8.md`) | B3, run 3a, before Mirage's dry run. The lands must be joined after it. `b-ember`, `yard`, `well1`; read memory and download size |
 
-What each of the last five mends, and why: `AFTER-16-LANDS.md`, lands 9 to 12.
+What each of the drafts from `faults/` mends, and why: `AFTER-16-LANDS.md`, lands 6 to 8 and lands 9 to 12.
 
 # Waiting on the owner: not in this round
 - **Listening:** the land sounds of group 6 may be in the pack, but are not finished until heard. The 25 nature recordings (`unity/out/sounds/listen.html`): keep or drop each.
