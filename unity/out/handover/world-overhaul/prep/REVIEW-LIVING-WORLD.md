@@ -49,3 +49,24 @@ No other draft touches `Crowd.cs` or `SaveCheck.cs`, so this one may go in at an
 - **Turning for home at the start of a round** (`along < 0.4`): a runner covers 0.34 m at most in a frame, so it cannot be stepped over.
 
 **Still only the game can say:** feet, how a running street looks, the frame time.
+
+## Fireflies and butterflies (`2-fireflies-butterflies.patch`, `8c0e7df6`)
+Read by `cleanup-1-4`, 2026-12-23. By reading only: not compiled, not run. **Not cleared yet: mend 1 to 3 first.** No fault found that would stop it compiling; every name it uses exists in the game with the right shape. It applies to today's files.
+
+**To mend**
+1. **They sink into slopes.** `Meadow` lets a place lie on ground up to 32 degrees steep, and the shader then moves them level: up to 1.7 m each way (2.4 m on the diagonal) for butterflies, 1.4 m for fireflies. The lowest butterfly flies 0.4 m up, the lowest firefly 0.25 m. So they can go under the grass from about 13 and 10 degrees. Mend: give the shader the ground's lean at each place and let the height follow it, or take only nearly level ground.
+2. **The place is clear, the way round it is not.** One ray looks at one point. A place 0.3 m from a wall, trunk, road or bank passes, and the butterfly then flies through the wall and out over the road. Mend: ask the same of four points 1.7 m round it. Trees need it most: `Wilds.cs` gives only the nearest 48 trunks something solid, so in a dense wood a place further off can lie in a trunk.
+3. **The check passes while nothing is drawn.** `Butterflies` and `Fireflies` count places taken, on the processor. With a broken shader every line still says PASS. Mend: FAIL if the material's shader is not `isSupported`, and take one more picture from the same spot with `none` on, to compare.
+4. **"Over dry open grass" asks the same function that chose the places,** so a wrong rule passes. Mend: test points round each place, and compare with something else, such as `Land`'s roads or the names of what is near.
+5. **"None on Frostpeak" proves little:** it is snow there, so `Meadow` refuses with or without the list of barren lands. Use a green barren place, or ask `Lives` for all six by name as well.
+
+**Small**
+- `Grounds` starts its ray 16 m over the place, `Seek` 16 m over the player. Under a branch, bridge or roof edge the two can disagree: a FAIL by chance. So can a beast standing there. Allow one or two, or keep the first ray's height.
+- By the website's rule Red Dust has them too, over its red ground, as the paint's first two layers are "grass" in every land whatever their colour. Look at a picture; leave Red Dust out if it looks wrong.
+- The Fens have fireflies over the grass and `fen-lights` over the water on the same night. Look at both together: the lights that answer must stay the special ones.
+
+**Asked, and in order**
+- **Roads, roofs, snow, water, rice fields:** the point itself is right. Roads and paved lanes are painted as earth (0.8 and more), and rice fields as soil (0.8), so both are refused. In a town the trodden ground is a mix, so about half of it may pass.
+- **Cost:** no worry. One small array and one ray, 20 times a second at most, also in a paved town. Four more rays change nothing. If wanted: wait half a second after 40 misses.
+- **By chance:** seven butterflies within 15 s at one of six seats is a low bar, about 300 tries for 7 places. On Lighter it needs all seven, still likely.
+- **Without asking the owner:** right to draft it. Fireflies are lights. Butterflies are the website's own, drawn by code in the owner's game already. But the question about small birds is open and close to this, so **tell the owner before it goes in**, with a picture, and do not take it as a yes for birds.
