@@ -46,7 +46,7 @@ h.cols.append(((X0, Y0, Z), (a, b, Z1 - 0.2)))               # closed in under t
 
 h.space(-b, b, -b, b, U, UTOP, wall=WALL, dado=DARK, wells=PARTS)
 h.slab(-b, b, -b, b, U, holes=PARTS, thick=0.3)
-h.rail((X0, END + 0.35), (X0, Y0), U)
+h.rail((X0, END + 0.45), (X0, Y0), U)
 h.rail((X0, Y0), (b, Y0), U)
 
 
