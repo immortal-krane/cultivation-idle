@@ -1,0 +1,68 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSettle.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSettle.cs
+index 9b9fc00..90cd797 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSettle.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSettle.cs
+@@ -505,11 +505,12 @@ namespace AscendantDao.EditorTools
+                 case "line":
+                 {
+                     float d; var dir = ThroughRoad(c, out d); var nrm = new Vector2(-dir.y, dir.x);
+-                    // A back street beside the road, on the higher side, the length of the hamlet.
++                    // A back street beside the road, the length of the hamlet: on the higher side, or where the plan has it ("back": a point on that side).
+                     float side = Hat(c.x + nrm.x * 20f, c.y + nrm.y * 20f) >= Hat(c.x - nrm.x * 20f, c.y - nrm.y * 20f) ? 1f : -1f;
++                    if (tj["back"] != null) side = Vector2.Dot(U(EN(tj["back"])) - c, nrm) >= 0f ? 1f : -1f;
+                     var a = c + nrm * side * 20f - dir * rad * 1.3f; var b = c + nrm * side * 20f + dir * rad * 1.3f;
+                     roads.Add(new Road { id = id + "Street" + "Back", name = "the back street in " + nm, kind = "street", width = 4f, grade = 0.125f, pts = Route(a, b, 0.125f, false) });
+-                    report.Add("  " + nm + ": strung along its road (" + d.ToString("0") + " m from the middle), a back street on the higher side");
++                    report.Add("  " + nm + ": strung along its road (" + d.ToString("0") + " m from the middle), a back street " + (tj["back"] != null ? "on the side its plan names" : "on the higher side"));
+                     break;
+                 }
+                 case "gate":
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandPatches.cs b/unity/AscendantDaoSteam/Assets/Editor/LandPatches.cs
+index 0cd1ed1..0a277ef 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandPatches.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandPatches.cs
+@@ -73,12 +73,21 @@ namespace AscendantDao.EditorTools
+         static void Dunes()
+         {
+             patches.Clear(); patches.AddRange(ReadPatches(land.plan["look"]));
++            // A site with "swept": 1 is kept clear of them: its ground was levelled before, and dunes laid over it put a street in a trough and its houses on the crest.
++            // As far as a town strung along its road reaches (one and a half times its radius), and 40 m more to run out in.
++            float[] free = null;
++            foreach (var s in land.plan["sites"].Items)
++            {
++                if (s["at"] == null || Num(s, "swept", 0f) <= 0f) continue;
++                if (free == null) { free = new float[FW * FH]; for (int k = 0; k < free.Length; k++) free[k] = 1f; }
++                Spare(free, EN(s["at"]), EN(s["at"]), Num(s, "radius", 60f) * 1.5f + 6f, 40f);
++            }
+             foreach (var p in patches)
+             {
+                 if (p.dunes <= 0f) continue; float reach = Mathf.Max(p.half.x, p.half.y) * 1.25f; var across = new Vector2(-p.wind.y, p.wind.x);
+                 ForCells(RectAround(p.at, reach, reach), (k, u) =>
+                 {
+-                    var en = u; float here = p.Here(en); if (here <= 0f) return; float a = Vector2.Dot(en, p.wind), b = Vector2.Dot(en, across);
++                    var en = u; float here = p.Here(en); if (free != null) here *= free[k]; if (here <= 0f) return; float a = Vector2.Dot(en, p.wind), b = Vector2.Dot(en, across);
+                     float bend = (Mathf.PerlinNoise(b / 120f + 9.1f, a / 260f + 3.3f) - 0.5f) * 1.5f, t = Mathf.Repeat(a / p.wave + bend, 1f);
+                     float rise = t < 0.7f ? Mathf.SmoothStep(0, 1, t / 0.7f) : Mathf.SmoothStep(1, 0, (t - 0.7f) / 0.3f), tall = 0.25f + 1.1f * Mathf.PerlinNoise(en.x / 95f + 51f, en.y / 95f + 77f);
+                     field[k] += here * p.dunes * (rise * tall - 0.35f) + here * 0.09f * Mathf.Sin((a + bend * 14f) * 2.1f); // and ripples a foot apart on them
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json b/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json
+index d6ce869..27541dc 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json
+@@ -13,7 +13,7 @@
+     {"id": "palmgate", "name": "Palm Gate", "kind": "merchant", "at": [6286.9, -3579.8], "radius": 50, "height": 5, "ease": 55, "why": "where the Ember road comes down to the water: camels are seen to here"},
+     {"id": "pottersShade", "name": "Potters' Shade", "kind": "farming", "at": [6739.1, -3553.0], "radius": 46, "height": 5, "ease": 50, "why": "clay from the lake's edge, gardens behind it"},
+     {"id": "glasswind", "name": "Glasswind", "kind": "mining", "at": [5990, -2230], "radius": 44, "height": 12, "ease": 60, "why": "diggers for sun-gold, on the edge of the ash"},
+-    {"id": "saltferry", "name": "Saltferry", "kind": "merchant", "at": [7985, -2830], "radius": 46, "height": 14, "ease": 60, "why": "over the island boat's landing"},
++    {"id": "saltferry", "name": "Saltferry", "kind": "merchant", "at": [7985, -2830], "radius": 46, "height": 14, "ease": 60, "swept": 1, "why": "over the island boat's landing"},
+     {"id": "greenEdge", "name": "Green Edge", "kind": "farming", "at": [6180, -4000], "radius": 50, "height": 9, "ease": 60, "why": "the first fields on the jungle's side, with rain enough for rice"}
+   ],
+   "mounds": [
+@@ -31,7 +31,7 @@
+   "isles": [
+     {"id": "sunPagoda", "name": "the Sun Pagoda", "model": "sunPagoda", "size": 18, "near": [6530, -3586], "radius": 14}
+   ],
+-  "layout": {"lookout": 0.2, "kitDistrict": {"from": [6400, -3960], "to": [6640, -3740], "buildings": "everywhere", "why": "the bazaar of Ninewells"}, "towns": [{"site": "ninewells", "count": 140, "streets": 0, "form": "canals", "lanes": [{"name": "Bazaar Street", "width": 7, "points": [[6400.4, -3761.8], [6424.1, -3776.6], [6449.6, -3787.9], [6476.4, -3795.6], [6504.0, -3799.5], [6532.0, -3799.5], [6559.6, -3795.6], [6586.4, -3787.9], [6611.9, -3776.6], [6635.6, -3761.8]]}, {"name": "Lamp Street", "width": 5, "points": [[6388.7, -3806.9], [6415.3, -3821.3], [6443.5, -3832.3], [6472.8, -3839.8], [6502.9, -3843.5], [6533.1, -3843.5], [6563.2, -3839.8], [6592.5, -3832.3], [6620.7, -3821.3], [6647.3, -3806.9]]}, {"name": "Dyers' Street", "width": 4.5, "points": [[6390.9, -3860.7], [6417.8, -3872.1], [6445.7, -3880.8], [6474.3, -3886.7], [6503.4, -3889.6], [6532.6, -3889.6], [6561.7, -3886.7], [6590.3, -3880.8], [6618.2, -3872.1], [6645.1, -3860.7]]}, {"name": "Pagoda Street", "width": 6, "points": [[6518.0, -3760.0], [6518.0, -3930.0]]}, {"name": "Spice Lane", "width": 3.4, "points": [[6463.3, -3750.4], [6415.4, -3881.9]]}, {"name": "Tea Lane", "width": 3.4, "points": [[6572.7, -3750.4], [6620.6, -3881.9]]}], "style": "homesMirage", "dust": 0.45, "things": ["goodsJars", "waterVat", "goodsBaskets", "potClay", "handCart", "goodsMat"], "trees": ["trees/datePalm"]}, {"site": "palmgate", "count": 26, "streets": 3, "form": "cluster", "style": "homesMirage", "dust": 0.62, "things": ["hitchRail", "waterTrough", "goodsJars", "waterVat", "hayStack", "goodsCartSacks"], "trees": ["trees/datePalm"]}, {"site": "pottersShade", "count": 20, "streets": 2, "form": "cluster", "style": "homesMirage", "dust": 0.6, "things": ["potClay", "goodsJars", "waterVat", "woodPile", "goodsCartPots"], "trees": ["trees/datePalm"]}, {"site": "glasswind", "count": 14, "streets": 2, "form": "line", "style": "homesMirage", "dust": 0.66, "things": ["oreHeap", "waterVat", "goodsJars", "handCart"], "trees": ["trees/deadTree"]}, {"site": "saltferry", "count": 18, "streets": 2, "form": "line", "style": "homesMirage", "dust": 0.62, "things": ["netRack", "fishRack", "goodsJars", "waterVat", "goodsBaskets"], "trees": ["trees/datePalm"]}, {"site": "greenEdge", "count": 18, "streets": 2, "form": "line", "style": "homesMirage", "dust": 0.4, "things": ["hayStack", "goodsBaskets", "waterVat", "woodPile", "handCart"], "trees": ["trees/datePalm"]}], "countryside": 10, "farmsteads": "homesMirage"},
++  "layout": {"lookout": 0.2, "kitDistrict": {"from": [6400, -3960], "to": [6640, -3740], "buildings": "everywhere", "why": "the bazaar of Ninewells"}, "towns": [{"site": "ninewells", "count": 140, "streets": 0, "form": "canals", "lanes": [{"name": "Bazaar Street", "width": 7, "points": [[6400.4, -3761.8], [6424.1, -3776.6], [6449.6, -3787.9], [6476.4, -3795.6], [6504.0, -3799.5], [6532.0, -3799.5], [6559.6, -3795.6], [6586.4, -3787.9], [6611.9, -3776.6], [6635.6, -3761.8]]}, {"name": "Lamp Street", "width": 5, "points": [[6388.7, -3806.9], [6415.3, -3821.3], [6443.5, -3832.3], [6472.8, -3839.8], [6502.9, -3843.5], [6533.1, -3843.5], [6563.2, -3839.8], [6592.5, -3832.3], [6620.7, -3821.3], [6647.3, -3806.9]]}, {"name": "Dyers' Street", "width": 4.5, "points": [[6390.9, -3860.7], [6417.8, -3872.1], [6445.7, -3880.8], [6474.3, -3886.7], [6503.4, -3889.6], [6532.6, -3889.6], [6561.7, -3886.7], [6590.3, -3880.8], [6618.2, -3872.1], [6645.1, -3860.7]]}, {"name": "Pagoda Street", "width": 6, "points": [[6518.0, -3760.0], [6518.0, -3930.0]]}, {"name": "Spice Lane", "width": 3.4, "points": [[6463.3, -3750.4], [6415.4, -3881.9]]}, {"name": "Tea Lane", "width": 3.4, "points": [[6572.7, -3750.4], [6620.6, -3881.9]]}], "style": "homesMirage", "dust": 0.45, "things": ["goodsJars", "waterVat", "goodsBaskets", "potClay", "handCart", "goodsMat"], "trees": ["trees/datePalm"]}, {"site": "palmgate", "count": 26, "streets": 3, "form": "cluster", "style": "homesMirage", "dust": 0.62, "things": ["hitchRail", "waterTrough", "goodsJars", "waterVat", "hayStack", "goodsCartSacks"], "trees": ["trees/datePalm"]}, {"site": "pottersShade", "count": 20, "streets": 2, "form": "cluster", "style": "homesMirage", "dust": 0.6, "things": ["potClay", "goodsJars", "waterVat", "woodPile", "goodsCartPots"], "trees": ["trees/datePalm"]}, {"site": "glasswind", "count": 14, "streets": 2, "form": "line", "style": "homesMirage", "dust": 0.66, "things": ["oreHeap", "waterVat", "goodsJars", "handCart"], "trees": ["trees/deadTree"]}, {"site": "saltferry", "count": 18, "streets": 2, "form": "line", "back": [8005, -2830], "style": "homesMirage", "dust": 0.62, "things": ["netRack", "fishRack", "goodsJars", "waterVat", "goodsBaskets"], "trees": ["trees/datePalm"]}, {"site": "greenEdge", "count": 18, "streets": 2, "form": "line", "style": "homesMirage", "dust": 0.4, "things": ["hayStack", "goodsBaskets", "waterVat", "woodPile", "handCart"], "trees": ["trees/datePalm"]}], "countryside": 10, "farmsteads": "homesMirage"},
+   "gates": [
+     {"road": "ember", "at": [6222, -3300], "model": "tollFort", "why": "the old toll house on the dune road"}
+   ],
