@@ -1,0 +1,585 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/KitStreet.cs b/unity/AscendantDaoSteam/Assets/Editor/KitStreet.cs
+--- a/unity/AscendantDaoSteam/Assets/Editor/KitStreet.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/KitStreet.cs
+@@ -143,7 +143,11 @@
+         /// <summary>The version of a building with a real doorway: FoothillsRooms.cs puts it in its closed one's place.</summary>
+         internal static bool Opens(Variant v) { return v.name.EndsWith("Open"); }
+ 
+-        [System.Serializable] internal sealed class KitSockets { public KitDoor[] doors; public string form; public float eave, roofTop; public KitBox[] boxes; public KitSpot[] spots; public KitLight[] lights; /* a room: what its building is for, where that is no home or shop */ public string use; /* an open building whose inside is not centred */ public KitBox[] within; }
++        [System.Serializable] internal sealed class KitSockets { public KitDoor[] doors; public string form; public float eave, roofTop; public KitBox[] boxes; public KitSpot[] spots; public KitLight[] lights; /* a room: what its building is for, where that is no home or shop */ public string use; /* an open building whose inside is not centred */ public KitBox[] within; /* a great building's ways in, rooms and hallways (GreatInsides.cs), and why nobody can walk away from its door, where that is so */ public KitInside[] insides; public string apart; }
++        /// <summary>One inside of a great building: its room model's number, its hours (none: always open), its boxes from wall to wall (they overlap where one walks from one to the next), its ways in; or, `joined`, where a neighbour's hallway comes in.</summary>
++        [System.Serializable] internal sealed class KitInside { public int room; public string kind, use; public float from, until; public bool joined; public KitBox[] within; public KitWay[] doors; public KitWay entry; }
++        /// <summary>`face`: which way it opens, 0 the front, 90 the drawing's +x side, 180 the back, 270 its -x side. `step`: how far out one stands before it.</summary>
++        [System.Serializable] internal sealed class KitWay { public float x, y, z, w, h, face, step; public string leaf; }
+         [System.Serializable] internal sealed class KitBox { public float x0, y0, z0, x1, y1, z1; }
+         [System.Serializable] internal sealed class KitSpot { public string act, look; public float x, y, z, face; public float[] way; }
+         [System.Serializable] internal sealed class KitLight { public float x, y, z, reach; /* not a lamp: the sky's own light */ public bool day; }
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsRooms.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsRooms.cs
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsRooms.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsRooms.cs
+@@ -116,7 +116,12 @@
+         }
+ 
+         /// <summary>The ground floor of the building a room belongs to.</summary>
+-        static float FloorOf(KitStreet.Variant room) { var v = kitVars.Find(o => o.name == room.name.Substring(0, room.name.IndexOf("Room")) + "Open"); return v != null ? v.floor : 0f; }
++        static float FloorOf(KitStreet.Variant room)
++        {
++            int at = room.name.IndexOf("Room"); var v = kitVars.Find(o => o.name == room.name.Substring(0, at) + "Open");
++            if (Deep(v)) foreach (var s in v.sockets.insides) if (s.room == int.Parse(room.name.Substring(at + 4))) return EntryOf(s).z;
++            return v != null ? v.floor : 0f;
++        }
+ 
+         /// <summary>The room a building keeps: one made for what it is (a barracks, a hall, an office), otherwise one of the ordinary ones.</summary>
+         static int RoomOf(string of, Foot f, int seed)
+@@ -133,6 +138,8 @@
+         static bool OpenBuilding(Transform root, KitPick p)
+         {
+             var v = OpenOf(p); if (v == null) return false;
++            if (Deep(v)) return GreatBuilding(root, p, v);
++            if (v.sockets.doors == null || v.sockets.doors.Length == 0) { report.Add("    insides: " + v.name + " has no door: drawn closed"); return false; }
+             string of = v.name.Substring(0, v.name.Length - 4);
+             bool tea = of == "teahouse", inn = of == "inn", eat = of == "restaurant", shop = v.kit == "shop", great = v.kit == "land"; string same; if (SameInside.TryGetValue(of, out same)) of = same;
+             var go = KitStreet.Place(root, v, kitMat, p.at, p.yaw, false);
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsKits.cs
+@@ -201,7 +201,9 @@
+         {
+             foreach (var k in kitPicks)
+             {
+-                if ((p - k.f.c).sqrMagnitude > 400f || FarFrom(k, p, r + 2.5f) || OpenOf(k) == null) continue;
++                bool far = (p - k.f.c).sqrMagnitude > 400f; if (far && (k.v == null || k.v.kit != "land") || FarFrom(k, p, r + 2.5f)) continue;
++                var way = OpenOf(k); if (way == null) continue; if (Deep(way)) { if (AtGreatDoor(k, way, p, r)) return true; continue; }
++                if (far) continue;
+                 float hw, hd, walk; PickSize(k, out hw, out hd, out walk); var l = PickLocal(k, p);
+                 if (Mathf.Abs(l.x - DoorX(k)) < 0.8f + r && l.y > hd - 0.5f && l.y < hd + walk + 1.6f + r) return true;
+             }
+@@ -261,7 +263,7 @@
+             int lowered = 0;
+             foreach (var k in kitPicks)
+             {
+-                if (OpenOf(k) == null) continue;
++                var within = OpenOf(k); if (within == null) continue; if (Deep(within)) { if (GroundUnder(k, within)) lowered++; continue; }
+                 float hw, hd, walk; PickSize(k, out hw, out hd, out walk); bool did = false; int reach = Mathf.CeilToInt(hw + hd) + 2;
+                 int cx = Mathf.RoundToInt(k.f.c.x - X0), cz = Mathf.RoundToInt(k.f.c.y - Z0);
+                 for (int gz = cz - reach; gz <= cz + reach; gz++)
+@@ -319,7 +321,7 @@
+                 foreach (var k in kitPicks)
+                 {
+                     k.closed = false; foreach (var t in TooTight) if ((k.f.c + t).sqrMagnitude < 2f) k.closed = true;
+-                    if (OpenOf(k) == null || !InCity(k.f.c)) continue;
++                    if (OpenOf(k) == null || !InCity(k.f.c) || Deep(OpenOf(k))) continue; // a great building's doors are gone to by "Check the insides"
+                     float hw, hd, walk; PickSize(k, out hw, out hd, out walk); var n = FwdOf(k.yaw); int best = -1; total++;
+                     float stand = k.v == null ? walk + 1.6f : k.v.kit == "shop" ? walk + 0.5f : k.v.wealth == 2 ? 1.8f : 1.35f; foreach (float o in new[] { stand, stand + 0.25f }) { var q = k.f.c + n * (hd + o) + new Vector2(n.y, -n.x) * DoorX(k); int ix = Mathf.RoundToInt((-q.x - cityBox.xMin) / C), iz = Mathf.RoundToInt((-q.y - cityBox.yMin) / C); if (ix < 0 || iz < 0 || ix >= w || iz >= h) continue; int i = iz * w + ix; if (cost[i] < int.MaxValue && (best < 0 || cost[i] < cost[best])) best = i; }
+                     if (best < 0) { k.closed = true; cut.Add((k.v != null ? k.v.name : k.f.model) + " " + (-k.f.c.x).ToString("0") + " E " + (-k.f.c.y).ToString("0") + " N"); }
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsPlaces.cs
+@@ -174,7 +174,7 @@
+         static readonly Dictionary<string, KeyValuePair<string, Vector2>> Behind = new Dictionary<string, KeyValuePair<string, Vector2>>
+         {
+             { "mineMouth", new KeyValuePair<string, Vector2>("cavernMine", new Vector2(-1.7f, 1.6f)) }, { "caveSpring", new KeyValuePair<string, Vector2>("cavernSpring", new Vector2(-4.9f, -2.2f)) },
+-            { "caveDen", new KeyValuePair<string, Vector2>("cavernDen", new Vector2(-4.9f, -2.2f)) }, { "caveHermit", new KeyValuePair<string, Vector2>("cavernHermit", new Vector2(-4.9f, -2.2f)) }
++            { "buriedCourt", new KeyValuePair<string, Vector2>("cavernCourt", new Vector2(-11f, -8f)) }, { "caveDen", new KeyValuePair<string, Vector2>("cavernDen", new Vector2(-4.9f, -2.2f)) }, { "caveHermit", new KeyValuePair<string, Vector2>("cavernHermit", new Vector2(-4.9f, -2.2f)) }
+         };
+ 
+         /// <summary>A mouth opens on its cavern, which lies clear below the lowest ground and water there is (Underground.cs).</summary>
+@@ -183,6 +183,7 @@
+             KeyValuePair<string, Vector2> to; if (!Behind.TryGetValue(p.v.name, out to)) return;
+             // A second mining village may have a cavern of its own (caves.py): Kilnrow's. Every other mouth opens on what it always did.
+             string own = null; foreach (var mm in moreMines) if (mm.Key == p.f) own = "cavern_" + mm.Value.id; if (own != null && caverns.Contains(own)) to = new KeyValuePair<string, Vector2>(own, to.Value);
++            if (to.Key == "cavernCourt" && !caverns.Contains(to.Key)) return; // a face in the rock and no more, until its chambers are drawn
+             if (!caverns.Contains(to.Key)) { report.Add("    no cavern " + to.Key + " behind " + p.v.name + " (run art/blender/steamkit/build.py)"); return; }
+             var u = mouth.gameObject.AddComponent<Underground>(); u.room = "Rooms/" + to.Key; u.seed = Mathf.Abs(Mathf.RoundToInt(p.at.x * 13f + p.at.z * 7f));
+             u.title = p.f == mineFoot ? MineTitle : p.v.name; foreach (var mm in moreMines) if (mm.Key == p.f) u.title = MoreMineTitle(mm.Value); foreach (var o in places) if (o.foot == p.f) u.title = o.name;
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandGorge.cs b/unity/AscendantDaoSteam/Assets/Editor/LandGorge.cs
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandGorge.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandGorge.cs
+@@ -113,7 +113,9 @@
+             foreach (var g in gateways)
+             {
+                 if (!InTile(new Vector2(g.at.x, g.at.z), a, b)) continue; var v = kitVars.Find(o => o.name == g.model); if (v == null) { report.Add("    no model for a gate: " + g.model); continue; }
+-                if (root == null) root = new GameObject("Gates over the roads"); var go = KitStreet.Place(root.transform, v, kitMat, g.at, g.yaw, false); CameraShape(go.transform, v);
++                if (root == null) root = new GameObject("Gates over the roads");
++                if (Deep(kitVars.Find(o => o.name == g.model + "Open")) && OpenBuilding(root.transform, new KitPick { f = new Foot { c = new Vector2(g.at.x, g.at.z), yaw = g.yaw, w = v.w, d = v.d, cat = "", model = "kit:" + g.model }, v = v, at = g.at, yaw = g.yaw, sx = 1f, sz = 1f })) continue; // the rooms in its towers
++                var go = KitStreet.Place(root.transform, v, kitMat, g.at, g.yaw, false); CameraShape(go.transform, v);
+             }
+         }
+     }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs
+@@ -35,6 +35,33 @@
+         public Collider shut;
+         public int seed;
+ 
++        // ---- A great building (Editor/GreatInsides.cs) has several insides, each a Doorway of its own. None of this is set on any other.
++        /// <summary>A way in: its sill's own frame, +z out of the building; no leaves: an opening nothing shuts. `step`: how far out one stands before it.</summary>
++        [System.Serializable] public struct Way { public Transform at; public Transform[] leaves; public Collider shut; public float step; }
++        public Way[] ways = new Way[0];
++        /// <summary>The rest of this inside: a hallway's bends, the floors above.</summary>
++        public Bounds[] also = new Bounds[0];
++        /// <summary>No way in from outside: a neighbour's hallway leads here.</summary>
++        public bool joined;
++        /// <summary>Every inside of the building, this one too.</summary>
++        public Doorway[] house = new Doorway[0];
++        /// <summary>From the building's middle to its corners.</summary>
++        public float about;
++        /// <summary>Why nobody can walk away from its door ("on its own rock in the sea"), or "".</summary>
++        public string apart = "";
++        public bool Great { get { return ways.Length > 0 || joined; } }
++        /// <summary>The great inside the cultivator is in, or null: under a roof however high it is (Rig.cs).</summary>
++        public static Doorway Hall { get; private set; }
++        /// <summary>The cultivator is somewhere in the building.</summary>
++        public bool In { get { if (Occupied) return true; foreach (var d in house) if (d != null && d.Occupied) return true; return false; } }
++        /// <summary>Where one comes in from outside: this, or for a joined one the first of its neighbours with a door.</summary>
++        public Doorway Front { get { if (joined) foreach (var d in house) if (d != null && d.ways.Length > 0) return d; return this; } }
++        /// <summary>Straight out of the first door.</summary>
++        public Vector3 Outward { get { var d = Front; return d.ways.Length > 0 ? d.ways[0].at.forward : transform.forward; } }
++        /// <summary>In any of the building's insides.</summary>
++        public bool Under(Vector3 at) { if (Inside(at)) return true; foreach (var d in house) if (d != null && d != this && d.Inside(at)) return true; return false; }
++        float[] swung = new float[0], held = new float[0]; bool[] by = new bool[0]; Quaternion[][] hung = new Quaternion[0][]; bool glimpsed;
++
+         public bool Loaded { get { return plan != null; } }
+         public RoomPlan Plan { get { return plan; } }
+         /// <summary>How far open the door is, 0 to 1.</summary>
+@@ -59,18 +86,64 @@
+         {
+             All.Remove(this); if (family != null) family.Gone();
+             if (Occupied && hills > 0f && rig != null && rig.walker != null) { var body = rig.walker.GetComponent<CharacterController>(); if (body != null) body.slopeLimit = hills; }
+-            Occupied = false;
++            Occupied = false; if (Hall == this) Hall = null;
+         }
+ 
+         void Awake()
+         {
++            swung = new float[ways.Length]; held = new float[ways.Length]; by = new bool[ways.Length]; hung = new Quaternion[ways.Length][];
++            for (int k = 0; k < ways.Length; k++) hung[k] = System.Array.ConvertAll(ways[k].leaves, l => l.localRotation);
+             closed = new Quaternion[leaves.Length];
+             for (int i = 0; i < leaves.Length; i++) closed[i] = leaves[i].localRotation;
+         }
+ 
+         public Vector3 DoorAt { get { return transform.TransformPoint(door); } }
+ 
+-        public bool Inside(Vector3 at) { return within.Contains(transform.InverseTransformPoint(at + Vector3.up * 0.4f)); }
++        public bool Inside(Vector3 at)
++        {
++            var p = transform.InverseTransformPoint(at + Vector3.up * 0.4f); if (within.Contains(p)) return true;
++            foreach (var b in also) if (b.Contains(p)) return true;
++            return false;
++        }
++
++        /// <summary>How far off a great inside is: from its nearest door, or for a joined one from its walls. In it: 0.</summary>
++        float Off(Vector3 you)
++        {
++            if (Occupied) return 0f; float off = float.MaxValue;
++            foreach (var w in ways) off = Mathf.Min(off, Vector3.Distance(you, w.at.position));
++            if (joined || In) { var p = transform.InverseTransformPoint(you); off = Mathf.Min(off, Mathf.Sqrt(within.SqrDistance(p))); foreach (var b in also) off = Mathf.Min(off, Mathf.Sqrt(b.SqrDistance(p))); }
++            return off;
++        }
++
++        /// <summary>Which of a great inside's doors somebody is at.</summary>
++        void AtDoors(Vector3 you, float far)
++        {
++            for (int k = 0; k < ways.Length; k++)
++            {
++                var at = ways[k].at.position; float m = Vector3.Distance(you, at); by[k] = Trading && m < 3.2f || In && m < 3f || Force > 0;
++                if (ways[k].leaves.Length > 0 && far < 40f && crowd != null && crowd.AnyoneAt(at, 1.5f)) held[k] = Time.time + 1f;
++            }
++        }
++
++        /// <summary>Its doors, each for itself, and whether its room is to be seen: from inside the building, or through a door that is open.</summary>
++        void Doors()
++        {
++            Ajar = 0f; glimpsed = false; var eye = Camera.main;
++            for (int k = 0; k < ways.Length; k++)
++            {
++                var w = ways[k]; bool bare = w.leaves.Length == 0, open = plan != null && (bare || by[k] || Time.time < held[k]);
++                swung[k] = bare ? open ? 1f : 0f : Mathf.MoveTowards(swung[k], open ? 1f : 0f, Time.deltaTime * 1.6f);
++                float swing = Mathf.SmoothStep(0f, 84f, swung[k]);
++                for (int i = 0; i < w.leaves.Length; i++) w.leaves[i].localRotation = hung[k][i] * Quaternion.Euler(0, i == 0 ? -swing : swing, 0);
++                if (w.shut != null) w.shut.enabled = swung[k] < 0.45f;
++                Ajar = Mathf.Max(Ajar, swung[k]);
++                glimpsed |= swung[k] > 0f && (eye == null || Vector3.Dot(eye.transform.position - w.at.position, w.at.forward) > -0.6f);
++            }
++            if (plan == null) return;
++            bool seen = In; foreach (var d in house) seen |= d != null && d.glimpsed;
++            plan.Show(seen && away < 36f, away < 14f);
++            if (family != null && (away < 12f || family.Count > 0)) family.Tick(In, plan.Shown);
++        }
+ 
+         public bool Trading { get { var c = DayClock.Now; return c == null || DayClock.Within(c.hour, from, until); } }
+ 
+@@ -85,8 +158,9 @@
+                 next = Time.time + 0.2f;
+                 bool was = Occupied; Occupied = Inside(you);
+                 // A house squeezed onto a narrow plot has a steeper stair than the hillsides one may walk up.
+-                if (was != Occupied) { var body = rig.walker.GetComponent<CharacterController>(); if (body != null) { if (hills <= 0f) hills = body.slopeLimit; body.slopeLimit = Occupied ? 50f : hills; } }
+-                float far = Occupied ? 0f : Vector3.Distance(you, DoorAt), reach = kind == Kind.Home ? 18f : 34f; // a shop's front is open: its room must be there before you can look in
++                if (was != Occupied && Great) { if (Occupied) Hall = this; else if (Hall == this) { Hall = null; foreach (var d in house) if (d != null && d.Occupied) Hall = d; } } // back out of where two overlap: still in the other
++                if (was != Occupied && !(Great && !Occupied && Hall != null)) { var body = rig.walker.GetComponent<CharacterController>(); if (body != null) { if (hills <= 0f) hills = body.slopeLimit; body.slopeLimit = Occupied ? 50f : hills; } }
++                float far = Great ? Off(you) : Occupied ? 0f : Vector3.Distance(you, DoorAt), reach = Great ? (System.Array.Exists(ways, w => w.leaves.Length == 0) ? 34f : 18f) : kind == Kind.Home ? 18f : 34f; // a shop's front is open: its room must be there before you can look in
+                 if (Force < 0) far = 1000f;
+                 away = far;
+                 if (plan == null && coming == null && far < reach) coming = Resources.LoadAsync<GameObject>(room);
+@@ -95,9 +169,11 @@
+                 near = Trading && far < 3.2f || Occupied && far < 4f && (you - DoorAt).sqrMagnitude < 9f || Force > 0;
+                 asleep = plan == null && coming == null && far > 60f && Ajar <= 0f; if (asleep) next = Time.time + 1f + seed % 10 * 0.03f;
+                 if (leaves.Length > 0 && far < 40f && crowd != null && crowd.AnyoneAt(DoorAt, 1.5f)) holdOpen = Time.time + 1f;
++                if (Great) AtDoors(you, far);
+                 if (plan != null) plan.Shine(DayClock.Now != null ? DayClock.Evening(DayClock.Now.hour) : 0f);
+             }
+             if (coming != null && coming.isDone && Time.frameCount > lastIn + 2) { lastIn = Time.frameCount; Arrive(); } // one at a time, down a street of them
++            if (Great) { Doors(); return; }
+ 
+             bool open = plan != null && (kind == Kind.Shop ? Trading || Occupied : near || Time.time < holdOpen);
+             Ajar = Mathf.MoveTowards(Ajar, open ? 1f : 0f, Time.deltaTime * 1.6f);
+@@ -123,7 +199,7 @@
+             go.name = "Room";
+             plan = go.GetComponent<RoomPlan>(); plan.Solidify();
+             plan.Show(false, false);
+-            if (crowd != null) family = new Household(new Household.House { frame = transform, kind = kind, use = use, from = from, until = until, door = door, seed = seed, inside = Inside }, plan, crowd);
++            if (crowd != null) family = new Household(new Household.House { frame = transform, kind = kind, use = use, from = from, until = until, door = door, seed = seed, inside = Inside, still = joined }, plan, crowd);
+         }
+ 
+         void Leave()
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Household.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Household.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Household.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Household.cs
+@@ -26,6 +26,8 @@
+             public Vector3 door;
+             /// <summary>Whether a place in the world is inside it; null: nobody of the crowd lives here.</summary>
+             public System.Func<Vector3, bool> inside;
++            /// <summary>No door of its own to come in by (a palace's wing): nobody comes or goes there while you look.</summary>
++            public bool still;
+         }
+ 
+         readonly House door; readonly RoomPlan plan; readonly Crowd crowd;
+@@ -169,7 +171,7 @@
+             }
+         }
+ 
+-        bool Ground(int i) { return plan.places[i].way.Length > 1 && plan.places[i].at.y < door.door.y + 1f; }
++        bool Ground(int i) { return !door.still && plan.places[i].way.Length > 1 && plan.places[i].at.y < door.door.y + 1f; }
+ 
+         /// <summary>To another place: on foot by the door while you are in there and it is on the ground floor, otherwise unseen.</summary>
+         void Change(Person p, int want, bool youAreIn)
+@@ -184,6 +186,7 @@
+             }
+             if (youAreIn && p.at < 0 && Ground(want)) { Body(p); p.going = want; p.leg = 0; p.go.transform.position = World(plan.places[want].way[0]); Stand(p); return; }
+             if (youAreIn && p.at >= 0 && (InView(p.at) || InView(want))) return; // not in front of you
++            if (youAreIn && door.still && InView(want)) return;
+             Settle(p, want);
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
+@@ -271,7 +271,7 @@
+             if (follow != null)
+             {
+                 // Under a roof: the camera comes in close and keeps inside the walls.
+-                follow.indoors = Underground.Now != null || Physics.Raycast(walker.transform.position + Vector3.up * 1.2f, Vector3.up, 6f, FollowCamera.Solid, QueryTriggerInteraction.Ignore);
++                follow.indoors = Underground.Now != null || Doorway.Hall != null || Physics.Raycast(walker.transform.position + Vector3.up * 1.2f, Vector3.up, 6f, FollowCamera.Solid, QueryTriggerInteraction.Ignore);
+             }
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/RoomCheck.cs b/unity/AscendantDaoSteam/Assets/Editor/RoomCheck.cs
+--- a/unity/AscendantDaoSteam/Assets/Editor/RoomCheck.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/RoomCheck.cs
+@@ -36,7 +36,8 @@
+             {
+                 var room = (GameObject)PrefabUtility.InstantiatePrefab(Resources.Load<GameObject>(d.room), d.transform);
+                 room.GetComponent<RoomPlan>().Solidify();
+-                d.shut.enabled = false;
++                if (d.shut != null) d.shut.enabled = false;
++                foreach (var w in d.ways) { if (w.shut != null) w.shut.enabled = false; for (int i = 0; i < w.leaves.Length; i++) w.leaves[i].localRotation *= Quaternion.Euler(0, i == 0 ? -84f : 84f, 0); }
+                 foreach (var l in d.leaves) l.localRotation *= Quaternion.Euler(0, l == d.leaves[0] ? -84f : 84f, 0);
+             }
+             foreach (var c in Object.FindObjectsByType<Collider>(FindObjectsSortMode.None)) if (!(c is TerrainCollider) && !VillageCheck.Solid(c)) c.enabled = false; // the camera's own shapes
+@@ -47,12 +48,14 @@
+             {
+                 if (only != null && !only.Contains(d.title)) continue;
+                 doors++;
+-                var plan = d.GetComponentInChildren<RoomPlan>(); var fwd = d.transform.forward;
+-                float sill = d.DoorAt.y; var start = d.DoorAt + fwd * (d.kind == Doorway.Kind.Shop ? 2.4f : d.kind == Doorway.Kind.Teahouse ? 3f : d.kind == Doorway.Kind.Inn ? 5.6f * d.transform.localScale.z : 1.8f);
++                var plan = d.GetComponentInChildren<RoomPlan>(); var fwd = d.Outward; var front = d.Front;
++                float sill = d.DoorAt.y; var start = front.DoorAt + fwd * (d.Great ? front.ways[0].step : d.kind == Doorway.Kind.Shop ? 2.4f : d.kind == Doorway.Kind.Teahouse ? 3f : d.kind == Doorway.Kind.Inn ? 5.6f * d.transform.localScale.z : 1.8f);
+                 RaycastHit hit; if (Physics.Raycast(start + Vector3.up * 1.6f, Vector3.down, out hit, 5f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) start.y = hit.point.y;
+                 var from = new Dictionary<Vector3Int, Vector3Int>(); var at = new Dictionary<Vector3Int, Vector3>(); Flood(d, false, start, from, at);
+                 var from2 = new Dictionary<Vector3Int, Vector3Int>(); var at2 = new Dictionary<Vector3Int, Vector3>(); Flood(d, true, start, from2, at2);
+                 float reach = Reach(d); int inside = at.Values.Count(p => d.Inside(p)), up = at.Values.Count(p => d.Inside(p) && p.y > sill + 2f); int got = 0; var faults = new List<string>();
++                for (int k = 0; k < d.ways.Length; k++) if (!at.Values.Any(p => Flat(p - d.ways[k].at.position) < 0.5f && Mathf.Abs(p.y - d.ways[k].at.position.y) < 0.4f)) { bad++; faults.Add("door " + k + " at " + d.transform.InverseTransformPoint(d.ways[k].at.position).ToString("0.0") + " cannot be walked through"); }
++                if (d.Great && plan.places.Length == 0) { bad++; faults.Add("no places in its room, so nothing shows that one can walk in it"); }
+                 for (int i = 0; i < plan.places.Length; i++)
+                 {
+                     seats++; var want = d.transform.TransformPoint(plan.places[i].at); if (plan.places[i].act == "sleep") want.y -= 0.5f;
+@@ -70,13 +73,16 @@
+                     if (fault != null) { bad++; faults.Add(name + ": " + fault); } else got++;
+                 }
+                 // And from the door a body gets away into the open, or the house is shut in by what stands round it.
+-                float away = 0f; foreach (var p in at.Values) if (!d.Inside(p)) away = Mathf.Max(away, Flat(p - d.transform.position));
+-                if (away < reach - 0.5f) { var f3 = new Dictionary<Vector3Int, Vector3Int>(); var a3 = new Dictionary<Vector3Int, Vector3>(); Flood(d, false, start, f3, a3, 0.36f); foreach (var p in a3.Values) if (!d.Inside(p)) away = Mathf.Max(away, Flat(p - d.transform.position)); } // a narrow lane: just the player's own width
+-                if (away < reach - 0.5f) { var ends = at.Values.Where(p => !d.Inside(p)).OrderByDescending(p => Flat(p - d.transform.position)).ToList(); var l = new List<string>(); foreach (int s in new[] { 1, -1 }) { var e = ends.OrderByDescending(p => s * Vector3.Dot(p - d.DoorAt, d.transform.right)).First(); var g = e + d.transform.right * s * 0.45f; RaycastHit h; l.Add((s > 0 ? "right" : "left") + " end " + Flat(e - d.DoorAt).ToString("0.0") + " m from the door at " + e.ToString("0.0") + ", against " + Near(e, d.transform.right * s) + ", the ground on from it " + (Physics.Raycast(g + Vector3.up * 1.6f, Vector3.down, out h, 4f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) ? (h.point.y - e.y).ToString("0.00") + " " + h.collider.name : "none")); } faults.Add("from the door one gets only " + away.ToString("0.0") + " m away: " + string.Join("; ", l)); }
++                float away = 0f; foreach (var p in at.Values) if (!d.Under(p)) away = Mathf.Max(away, Flat(p - d.transform.position));
++                // On a rock in the sea, or up a tree, the kit says so: that it can be left is then for the eye to judge, and the report names it.
++                bool apart = d.Great && d.apart != ""; if (apart) report.Add("LOOK   " + d.title + ": nobody walks away from it, says the kit (" + d.apart + "); one gets " + away.ToString("0.0") + " m from its middle");
++                if (!apart && away < reach - 0.5f) { var f3 = new Dictionary<Vector3Int, Vector3Int>(); var a3 = new Dictionary<Vector3Int, Vector3>(); Flood(d, false, start, f3, a3, 0.36f); foreach (var p in a3.Values) if (!d.Under(p)) away = Mathf.Max(away, Flat(p - d.transform.position)); } // a narrow lane: just the player's own width
++                if (!apart && away < reach - 0.5f) { var ends = at.Values.Where(p => !d.Inside(p)).OrderByDescending(p => Flat(p - d.transform.position)).ToList(); var l = new List<string>(); foreach (int s in new[] { 1, -1 }) { var e = ends.OrderByDescending(p => s * Vector3.Dot(p - d.DoorAt, d.transform.right)).First(); var g = e + d.transform.right * s * 0.45f; RaycastHit h; l.Add((s > 0 ? "right" : "left") + " end " + Flat(e - d.DoorAt).ToString("0.0") + " m from the door at " + e.ToString("0.0") + ", against " + Near(e, d.transform.right * s) + ", the ground on from it " + (Physics.Raycast(g + Vector3.up * 1.6f, Vector3.down, out h, 4f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) ? (h.point.y - e.y).ToString("0.00") + " " + h.collider.name : "none")); } faults.Add("from the door one gets only " + away.ToString("0.0") + " m away: " + string.Join("; ", l)); }
++                foreach (var b in d.Great ? new[] { d.within }.Concat(d.also).ToArray() : new[] { new Bounds(new Vector3(d.within.center.x, d.door.y, d.within.center.z), new Vector3(d.within.size.x, 0f, d.within.size.z)) })
+                 foreach (float fx in new[] { -0.85f, -0.5f, 0f, 0.5f, 0.85f })
+                     foreach (float fz in new[] { -0.9f, -0.5f, 0f, 0.5f, 0.9f })
+                     {
+-                        var p = d.transform.TransformPoint(new Vector3(d.within.center.x + fx * d.within.extents.x, d.door.y, d.within.center.z + fz * d.within.extents.z));
++                        var p = d.transform.TransformPoint(new Vector3(b.center.x + fx * b.extents.x, b.min.y, b.center.z + fz * b.extents.z));
+                         foreach (var t in Terrain.activeTerrains) { var l = p - t.transform.position; if (l.x < 0 || l.z < 0 || l.x > t.terrainData.size.x || l.z > t.terrainData.size.z) continue; float over = t.SampleHeight(p) + t.transform.position.y - p.y; if (over > -0.02f) faults.Add("the ground comes " + over.ToString("0.00") + " m up through the floor at " + fx + ", " + fz); }
+                     }
+                 report.Add((faults.Count == 0 ? "ok     " : "WRONG  ") + d.title + " (" + d.room.Substring(6) + "): sill " + (sill - start.y).ToString("0.00") + " m over the street, " + got + " of " + plan.places.Length + " places walked to and back, " + (inside * Cell * Cell).ToString("0") + " sq m of floor to walk on" + (up > 0 ? ", " + (up * Cell * Cell).ToString("0") + " of it upstairs" : ""));
+@@ -93,7 +99,7 @@
+         static float Away(Vector3 p, Vector3 a, Vector3 along) { float t = along.sqrMagnitude < 0.01f ? 0f : Mathf.Clamp01(Vector3.Dot(p - a, along) / along.sqrMagnitude); return Flat(p - a - along * t); }
+         static float Flat(Vector3 v) { v.y = 0; return v.magnitude; }
+         /// <summary>How far from a building's middle the check looks: 12 m, or a little past the corners of a great hall.</summary>
+-        static float Reach(Doorway d) { return Mathf.Max(12f, Flat(d.within.extents) + 3f); }
++        static float Reach(Doorway d) { return Mathf.Max(12f, (d.Great ? d.about : Flat(d.within.extents)) + 3f); }
+ 
+         /// <summary>Every spot a body can get to from `start`, a step of 0.3 m up or down at a time, in and just before the building.</summary>
+         static void Flood(Doorway d, bool clear, Vector3 start, Dictionary<Vector3Int, Vector3Int> from, Dictionary<Vector3Int, Vector3> at, float wide = 0.4f)
+@@ -109,7 +115,7 @@
+                     if (Flat(q - d.transform.position) > reach) continue;
+                     if (!Physics.SphereCast(q + Vector3.up * 0.75f, 0.12f, Vector3.down, out h, 1.2f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) || Mathf.Abs(h.point.y - p.y) > (h.collider.name.Contains("_RAMP") ? 0.2f : 0.31f)) continue; // up a stair from its foot, not over its side
+                     q.y = h.point.y;
+-                    if (Physics.CheckCapsule(q + Vector3.up * (h.collider.name.Contains("_RAMP") ? 0.75f : 0.69f), q + Vector3.up * (h.collider.name.Contains("_RAMP") ? 1.58f : 1.45f), d.Inside(q) ? 0.37f : wide, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) continue; // on a slope a body stands a little higher
++                    if (Physics.CheckCapsule(q + Vector3.up * (h.collider.name.Contains("_RAMP") ? 0.75f : 0.69f), q + Vector3.up * (h.collider.name.Contains("_RAMP") ? 1.58f : 1.45f), d.Under(q) ? 0.37f : wide, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) continue; // on a slope a body stands a little higher
+                     if (clear && !h.collider.name.Contains("_RAMP") && Physics.OverlapCapsule(q + Vector3.up * 0.47f, q + Vector3.up * 1.45f, 0.37f, FollowCamera.Solid, QueryTriggerInteraction.Ignore).Any(o => o.name.Contains("_RAMP"))) continue; // beside a stair, against it
+                     var key = new Vector3Int(c.x + s.x, Mathf.RoundToInt((q.y - start.y) / 1.5f), c.z + s.y); if (from.ContainsKey(key)) continue;
+                     from[key] = c; at[key] = q; queue.Enqueue(key);
+@@ -136,7 +142,7 @@
+                 {
+                     var to = way[i] - go.transform.position; to.y = 0; if (to.magnitude < 0.12f) break;
+                     if (s > 60) { fault = "stuck " + to.magnitude.ToString("0.0") + " m short of step " + i + " of " + way.Count + " at " + go.transform.position.ToString("0.00") + " against " + Near(go.transform.position, to.normalized); break; }
+-                    body.slopeLimit = d.Inside(go.transform.position) ? 50f : 40f; // as Doorway.cs
++                    body.slopeLimit = d.Under(go.transform.position) ? 50f : 40f; // as Doorway.cs
+                     body.Move(Vector3.ClampMagnitude(to, 0.08f) + Vector3.down * 0.1f);
+                 }
+             if (fault == null && Mathf.Abs(go.transform.position.y - way[way.Count - 1].y) > 0.4f) fault = "ended on another floor";
+@@ -155,8 +161,9 @@
+                 var t = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); t.Apply();
+                 File.WriteAllBytes(Out + d.room.Substring(6) + "_" + d.seed % 1000 + "_" + tag + ".png", t.EncodeToPNG()); Object.DestroyImmediate(t);
+             };
+-            take(d.DoorAt + d.transform.forward * 6f + Vector3.up * 2f + d.transform.right * 1.5f, d.DoorAt + Vector3.up * 1.4f, "front");
+-            take(d.DoorAt - d.transform.forward * 0.4f + Vector3.up * 2.1f, d.DoorAt - d.transform.forward * 4f + Vector3.up * 0.9f, "in");
++            var fore = d.Outward; var side = d.Great ? Vector3.Cross(Vector3.up, fore) : d.transform.right;
++            if (!d.joined) take(d.DoorAt + fore * 6f + Vector3.up * 2f + side * 1.5f, d.DoorAt + Vector3.up * 1.4f, "front");
++            if (!d.joined) take(d.DoorAt - fore * 0.4f + Vector3.up * 2.1f, d.DoorAt - fore * 4f + Vector3.up * 0.9f, "in");
+             foreach (var l in plan.lamps)
+             {
+                 var c = l.transform.position; var best = Vector3.back; float far = 0;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/RoomTour.cs
+@@ -59,15 +59,15 @@
+ 
+         Vector3 Street(Doorway d, float out_)
+         {
+-            var p = d.DoorAt + d.transform.forward * out_; RaycastHit h;
++            var p = d.DoorAt + d.Outward * out_; RaycastHit h;
+             return Physics.Raycast(p + Vector3.up * 1.6f, Vector3.down, out h, 5f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) ? h.point + Vector3.up * 0.06f : p;
+         }
+ 
+-        float Out(Doorway d) { return d.kind == Doorway.Kind.Shop ? 2.2f : d.kind == Doorway.Kind.Teahouse || d.kind == Doorway.Kind.Inn ? (d.kind == Doorway.Kind.Inn ? 5.6f : 3.2f) * d.transform.localScale.z : 1.9f; }
++        float Out(Doorway d) { return d.Great ? d.Front.ways[0].step : d.kind == Doorway.Kind.Shop ? 2.2f : d.kind == Doorway.Kind.Teahouse || d.kind == Doorway.Kind.Inn ? (d.kind == Doorway.Kind.Inn ? 5.6f : 3.2f) * d.transform.localScale.z : 1.9f; }
+ 
+         /// <summary>A building of the round: its tile goes when one is far off, and its door with it.</summary>
+-        sealed class Stop { public string title, room; public Doorway.Kind kind; public Vector3 at; public float yaw; }
+-        static Stop StopOf(Doorway d) { return new Stop { title = d.title, room = d.room, kind = d.kind, at = d.DoorAt + d.transform.forward * 4f, yaw = Quaternion.LookRotation(-d.transform.forward).eulerAngles.y }; }
++        sealed class Stop { public string title, room; public bool great; public Doorway.Kind kind; public Vector3 at; public float yaw; }
++        static Stop StopOf(Doorway d) { return new Stop { title = d.title, room = d.room, great = d.Great, kind = d.kind, at = d.DoorAt + d.Outward * 4f, yaw = Quaternion.LookRotation(-d.Outward).eulerAngles.y }; }
+         static Doorway Find(Stop s) { return Doorway.All.Find(d => d != null && d.title == s.title); }
+ 
+         /// <summary>The door of a building, its tile brought in first where one has come from far off; null when it never came.</summary>
+@@ -84,7 +84,7 @@
+ 
+         IEnumerator Up(Doorway d)
+         {
+-            k.rig.follow.yaw = Quaternion.LookRotation(-d.transform.forward).eulerAngles.y; w.Teleport(Street(d, Out(d)), k.rig.follow.yaw);
++            k.rig.follow.yaw = Quaternion.LookRotation(-d.Outward).eulerAngles.y; w.Teleport(Street(d, Out(d)), k.rig.follow.yaw);
+             float until = Time.time + 15f; while (!d.Loaded && Time.time < until) yield return null;
+             yield return new WaitForSeconds(1.2f);
+         }
+@@ -136,6 +136,7 @@
+             bool each = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-each") >= 0;
+             var all = new List<Doorway>(Doorway.All); all.Sort((a, b) => string.CompareOrdinal(a.title, b.title));
+             said.Add(all.Count + " doors in"); var names = (Route.Arg("-only") ?? "").Split(','); System.Predicate<Doorway> wanted = d => System.Array.Exists(names, n => d.title.StartsWith(n)); all.RemoveAll(d => !wanted(d));
++            int wings = all.RemoveAll(d => d.joined); if (wings > 0) said.Add(wings + " wings of great buildings have no door of their own: \"Check the insides\" walks those");
+             if (each) { var had = new HashSet<string>(); all.RemoveAll(d => !had.Add(d.room)); said.Add(all.Count + " kinds of room, one door of each"); }
+             if (Route.Arg("-speed") != null)
+             {
+@@ -146,13 +147,14 @@
+             foreach (var d in Doorway.All) met.Add(d.title); foreach (var s in round) rooms.Add(s.room);
+             for (int at = 0; at < round.Count; at++)
+             {
+-                var stop = round[at]; if (stop.kind == Doorway.Kind.Teahouse) teahouse = stop; else if (stop.kind == Doorway.Kind.Home && house == null) house = stop;
++                var stop = round[at]; if (stop.kind == Doorway.Kind.Teahouse) teahouse = stop; else if (stop.kind == Doorway.Kind.Home && !stop.great && house == null) house = stop;
+                 k.clock.hour = 10f; Doorway d = null; yield return To(stop, o => d = o);
+                 if (d == null) { Say(false, stop.title + ": its tile never came in"); continue; }
+-                foreach (var o in Doorway.All) if (met.Add(o.title) && wanted(o) && (rooms.Add(o.room) || !each)) round.Add(StopOf(o)); // of tiles that were not in at the start
++                foreach (var o in Doorway.All) if (!o.joined && met.Add(o.title) && wanted(o) && (rooms.Add(o.room) || !each)) round.Add(StopOf(o)); // of tiles that were not in at the start
+                 if (!d.Loaded) { Say(false, d.title + ": its room never came"); continue; }
+                 string people = d.People.ToString(); k.clock.hour = 18f; yield return new WaitForSeconds(1.2f); people += ", " + d.People; k.clock.hour = 22.5f; yield return new WaitForSeconds(1.2f); people += ", " + d.People; k.clock.hour = 10f; yield return new WaitForSeconds(1.5f);
+                 var to = default(RoomPlan.Place); foreach (var p in d.Plan.places) if (p.at.y < d.door.y + 1f && p.way.Length > 1 && p.act != "sleep" && (to.way == null || p.way.Length > to.way.Length)) to = p;
++                if (to.way == null) { Say(false, d.title + ": nobody has a place there with a way to it from the door"); continue; }
+                 nearest = 99f; blocked = looked = hid = 0f; against.Clear(); string fault = null;
+                 foreach (var q in to.way) if (fault == null) { yield return Go(d.transform.TransformPoint(q)); if (!there) fault = "stopped on the way in, " + N(Flat(w.transform.position - d.transform.TransformPoint(q))) + " m short"; }
+                 yield return new WaitForSeconds(0.6f);
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/GreatInsides.cs b/unity/AscendantDaoSteam/Assets/Editor/GreatInsides.cs
+new file mode 100644
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Editor/GreatInsides.cs
+@@ -0,0 +1,147 @@
++// Great buildings one can go into: halls, towers, palaces and gates with several ways in, several insides, hallways and
++// upper floors. The kit says what a building has in its open model's sockets, `insides` (KitStreet.cs, KitInside); a
++// building without that is a house, a shop or a hall of the sect, and FoothillsRooms.cs opens it as it always did.
++//
++// Each inside is a room model of its own (`<name>Room<n>`) with a Doorway of its own, so a palace costs only the wings
++// you are near. A `joined` one has no way in from outside: a hallway of its neighbour leads to it.
++using System.Collections.Generic;
++using AscendantDao.Game;
++using UnityEngine;
++
++namespace AscendantDao.EditorTools
++{
++    public static partial class FoothillsBuilder
++    {
++        internal static bool Deep(KitStreet.Variant v) { return v != null && v.sockets != null && v.sockets.insides != null && v.sockets.insides.Length > 0; }
++
++        static bool HasDoors(KitStreet.KitInside s) { return s.doors != null && s.doors.Length > 0; }
++
++        /// <summary>Where one comes into an inside: its first door, or for a joined one the hallway's end.</summary>
++        static KitStreet.KitWay EntryOf(KitStreet.KitInside s) { return HasDoors(s) ? s.doors[0] : s.entry; }
++
++        /// <summary>What the kit has not got right yet for this building, or null.</summary>
++        static string NotReady(string of, KitStreet.Variant v)
++        {
++            bool any = false;
++            foreach (var s in v.sockets.insides)
++            {
++                string room = of + "Room" + s.room;
++                if (!roomsOf.ContainsKey(of) || !kitVars.Exists(o => o.name == room)) return "no " + room;
++                if (s.within == null || s.within.Length == 0) return "no `within` for " + room;
++                if (!HasDoors(s) && !s.joined) return room + " has no door and is not `joined`";
++                if (HasDoors(s) && s.joined) return room + " is `joined` and has a door: it is one or the other";
++                any |= HasDoors(s);
++            }
++            return any ? null : "no door";
++        }
++
++        /// <summary>A great building with its doors and insides; false: draw it closed.</summary>
++        static bool GreatBuilding(Transform root, KitPick p, KitStreet.Variant v)
++        {
++            string of = v.name.Substring(0, v.name.Length - 4), title = of, same; if (SameInside.TryGetValue(of, out same)) of = same;
++            string wrong = NotReady(of, v); if (wrong != null) { report.Add("    insides: " + title + " stays shut: " + wrong); return false; }
++            var go = KitStreet.Place(root, v, kitMat, p.at, p.yaw, false);
++            go.transform.localScale = new Vector3(p.mirror ? -p.sx : p.sx, HeightOf(p), p.sz);
++            go.GetComponent<LODGroup>().RecalculateBounds();
++            CameraShape(go.transform, v);
++            if (p.v != null) Cavern(go.transform, p);
++
++            var insides = v.sockets.insides; var all = new Doorway[insides.Length]; var hung = new List<Renderer>(); int doors = 0;
++            int seed = Mathf.Abs(Mathf.RoundToInt(p.f.c.x * 10f) * 31 + Mathf.RoundToInt(p.f.c.y * 10f) * 17);
++            for (int i = 0; i < insides.Length; i++)
++            {
++                var s = insides[i]; var inner = new GameObject("Inside " + i).transform; inner.SetParent(go.transform, false);
++                var door = all[i] = inner.gameObject.AddComponent<Doorway>(); var entry = EntryOf(s);
++                door.seed = Mathf.Abs(seed + i * 7919); door.room = "Rooms/" + of + "Room" + s.room; door.use = !string.IsNullOrEmpty(s.use) ? s.use : roomsOf[of][s.room];
++                door.kind = s.kind == "inn" ? Doorway.Kind.Inn : Doorway.Kind.Home;
++                door.title = title + " at " + (-p.f.c.x).ToString("0") + " E, " + (-p.f.c.y).ToString("0") + " N" + (insides.Length > 1 ? ", inside " + i : "");
++                door.from = s.from; door.until = s.until; // the same hour twice, or none: always open
++                door.door = ToUnity(entry.x, entry.y, entry.z); door.joined = s.joined; door.house = all; door.about = Mathf.Sqrt(v.w * v.w + v.d * v.d) * 0.5f; door.apart = v.sockets.apart ?? "";
++                var boxes = new List<Bounds>(); foreach (var b in s.within) { var box = new Bounds(ToUnity(b.x0, b.y0, b.z0), Vector3.zero); box.Encapsulate(ToUnity(b.x1, b.y1, b.z1)); boxes.Add(box); }
++                door.within = boxes[0]; boxes.RemoveAt(0); door.also = boxes.ToArray();
++                NoRiding(inner, door.within); foreach (var b in boxes) NoRiding(inner, b);
++
++                var ways = new List<Doorway.Way>();
++                if (HasDoors(s)) foreach (var d in s.doors) { ways.Add(WayIn(inner, d, hung)); doors++; }
++                door.ways = ways.ToArray();
++            }
++            // Far off, where the plain model has no doorway, the leaves go with the rest of the near one.
++            var group = go.GetComponent<LODGroup>(); var lods = group.GetLODs();
++            for (int i = 0; i < 2 && i < lods.Length; i++) { var rs = new List<Renderer>(lods[i].renderers); rs.AddRange(hung); lods[i].renderers = rs.ToArray(); }
++            group.SetLODs(lods);
++            opened++; report.Add("  insides: " + title + " at " + (-p.f.c.x).ToString("0") + " E, " + (-p.f.c.y).ToString("0") + " N: " + insides.Length + " insides, " + doors + " ways in");
++            return true;
++        }
++
++        /// <summary>One way in, in a frame of its own: its sill in the middle, +z out of the building. `leaf`: "" a pair of doors, "single" one, "none" an opening nothing shuts.</summary>
++        static Doorway.Way WayIn(Transform on, KitStreet.KitWay d, List<Renderer> hung)
++        {
++            var at = new GameObject("Way in").transform; at.SetParent(on, false);
++            at.localPosition = ToUnity(d.x, d.y, d.z); at.localRotation = Quaternion.Euler(0, -d.face, 0);
++            var leaves = new List<Transform>(); BoxCollider stop = null;
++            if (d.leaf != "none")
++            {
++                bool one = d.leaf == "single"; string leaf = one ? "leafSingle" : "leafHall";
++                var size = one ? new Vector3(d.w / 1.1f, d.h / 2.3f, 1f) : new Vector3(d.w * 0.5f, d.h / 3f, 1f); // one pattern of leaf, made to each doorway
++                var a = Leaf(at, leaf, new Vector3(d.w * 0.5f, 0, -0.1f), 0f); if (a != null) leaves.Add(a);
++                var b = one ? null : Leaf(at, leaf, new Vector3(-d.w * 0.5f, 0, -0.1f), 180f); if (b != null) leaves.Add(b);
++                foreach (var l in leaves) { l.localScale = size; hung.AddRange(l.GetComponentsInChildren<Renderer>()); }
++                // What keeps you out while it is shut.
++                stop = new GameObject("Shut").AddComponent<BoxCollider>(); stop.transform.SetParent(at, false);
++                stop.center = new Vector3(0, d.h * 0.5f, -0.12f); stop.size = new Vector3(d.w, d.h, 0.16f);
++            }
++            var no = new GameObject("Off the beast here"); no.transform.SetParent(at, false);
++            var zone = no.AddComponent<BoxCollider>(); zone.isTrigger = true; zone.center = new Vector3(0, 1.6f, -0.2f); zone.size = new Vector3(d.w, 3.2f, 1.2f);
++            no.AddComponent<NoRide>().why = "a door";
++            return new Doorway.Way { at = at, leaves = leaves.ToArray(), shut = stop, step = d.step > 0f ? d.step : 1.8f };
++        }
++
++        /// <summary>Nobody rides inside. Kept a metre in from the walls, so whoever rides by outside, or through under a gate, is not set down.</summary>
++        static void NoRiding(Transform on, Bounds box)
++        {
++            var no = new GameObject("Off the beast here"); no.transform.SetParent(on, false);
++            var zone = no.AddComponent<BoxCollider>(); zone.isTrigger = true; zone.center = box.center;
++            zone.size = new Vector3(Mathf.Max(0.4f, box.size.x - 2f), box.size.y, Mathf.Max(0.4f, box.size.z - 2f));
++            no.AddComponent<NoRide>().why = "a door";
++        }
++
++        /// <summary>Whether `p` is on the way in to one of a great building's doors: from the sill straight out to a little past its steps and terraces.</summary>
++        static bool AtGreatDoor(KitPick k, KitStreet.Variant v, Vector2 p, float r)
++        {
++            float hw, hd, walk; PickSize(k, out hw, out hd, out walk); var l = PickLocal(k, p); if (k.mirror) l.x = -l.x;
++            foreach (var s in v.sockets.insides)
++            {
++                if (!HasDoors(s)) continue;
++                foreach (var d in s.doors)
++                {
++                    float f = d.face * Mathf.Deg2Rad; var to = new Vector2(-Mathf.Sin(f), Mathf.Cos(f)); var q = l - new Vector2(-d.x * k.sx, -d.y * k.sz);
++                    float edge = float.MaxValue, on = Vector2.Dot(q, to), off = Mathf.Abs(q.x * to.y - q.y * to.x);
++                    if (Mathf.Abs(to.x) > 0.01f) edge = Mathf.Min(edge, (hw + d.x * k.sx * Mathf.Sign(to.x)) / Mathf.Abs(to.x));
++                    if (Mathf.Abs(to.y) > 0.01f) edge = Mathf.Min(edge, (hd + d.y * k.sz * Mathf.Sign(to.y)) / Mathf.Abs(to.y));
++                    if (off < d.w * 0.5f + r && on > -0.5f && on < Mathf.Max(0f, edge) + walk + 1.6f + r) return true;
++                }
++            }
++            return false;
++        }
++
++        /// <summary>No ground comes up through the floors of a great building: only there, for sand and rock may lie against the rest of it.</summary>
++        static bool GroundUnder(KitPick k, KitStreet.Variant v)
++        {
++            bool did = false;
++            foreach (var s in v.sockets.insides)
++                foreach (var b in s.within)
++                {
++                    float x0 = -Mathf.Max(b.x0, b.x1) * k.sx - 0.8f, x1 = -Mathf.Min(b.x0, b.x1) * k.sx + 0.8f, y0 = -Mathf.Max(b.y0, b.y1) * k.sz - 0.8f, y1 = -Mathf.Min(b.y0, b.y1) * k.sz + 0.8f;
++                    float most = k.at.y + Mathf.Min(b.z0, b.z1) - 0.05f; int reach = Mathf.CeilToInt(Mathf.Sqrt(k.v.w * k.v.w * k.sx * k.sx + k.v.d * k.v.d * k.sz * k.sz) * 0.5f) + 2;
++                    int cx = Mathf.RoundToInt(k.f.c.x - X0), cz = Mathf.RoundToInt(k.f.c.y - Z0);
++                    for (int gz = cz - reach; gz <= cz + reach; gz++)
++                        for (int gx = cx - reach; gx <= cx + reach; gx++)
++                        {
++                            var l = PickLocal(k, new Vector2(X0 + gx, Z0 + gz)); if (k.mirror) l.x = -l.x; if (l.x < x0 || l.x > x1 || l.y < y0 || l.y > y1) continue;
++                            int c = gz * FW + gx; if (field[c] > most) { if (field[c] > most + 0.1f) did = true; field[c] = most; }
++                        }
++                }
++            return did;
++        }
++    }
++}

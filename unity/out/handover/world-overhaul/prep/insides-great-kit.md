@@ -1,0 +1,49 @@
+# Great insides: what the kit must give, and what the code then does
+
+Goes with `faults/insides-great.patch` (`faults/faults.md`, section 45) and `insides-what-stands-there.md`. **A draft: not compiled, not run.** Never for the last round.
+
+## The switch
+A building is a great one only if its open model's sockets have **`insides`**. Without that, everything goes through the old code, unchanged.
+
+```python
+('land', 'pearlPalaceOpen', w, d, floors, 2, {...})      # sockets:
+{'insides': [
+   {'room': 0, 'use': 'hall', 'from': 6, 'until': 21,
+    'doors': [{'x': 0, 'y': -7.1, 'z': 1.8, 'w': 2.8, 'h': 3.2, 'face': 0, 'step': 2.0}],
+    'within': [{'x0': -5, 'y0': -7, 'z0': 1.8, 'x1': 5, 'y1': 7, 'z1': 6.8},      # the hall
+               {'x0': -9, 'y0': 4.5, 'z0': 1.8, 'x1': -4.8, 'y1': 7, 'z1': 5.0}]}, # the hallway off it
+   {'room': 1, 'use': 'quarters', 'joined': True,
+    'entry': {'x': -9, 'y': 5.7, 'z': 1.8},
+    'within': [{...}]}],
+ 'cols': [...], 'roofTop': ...}
+```
+The numbers are only an example. Each inside is a room model `<name>Room<n>`, of kind `room`, as today.
+
+## Each part
+| Field | What it is |
+| --- | --- |
+| `room` | The number of its room model |
+| `within` | Boxes from wall to wall, floor to ceiling. **Let two boxes overlap by about 0.3 m where one walks from one to the next.** Upper floors: one tall box, or a box each |
+| `doors` | Ways in from **outside**. `x, y, z`: the middle of the sill, on the outer face of the wall. `w`, `h`: the opening |
+| `face` | Which way the door opens out: 0 front (minus y), 90 the +x side, 180 the back, 270 the -x side |
+| `step` | How far out one can stand before it. On a terrace: before the terrace ends. 1.8 if left out |
+| `leaf` | Nothing: a pair of hall doors. `single`: one leaf. `none`: an opening nothing shuts (a tent, a cave) |
+| `from`, `until` | Its hours. Left out: always open |
+| `joined`, `entry` | A wing with no door outside, and where the hallway comes into it |
+| `use` | As for the sect's halls: `hall`, `office`, `quarters`, `guard`, `study`... `kind: 'inn'` for guest rooms |
+| `apart` (beside `insides`) | Why nobody can walk away from the door: "on its own rock in the sea". Only where that is true: the inside check then reports it instead of failing it |
+
+## Rules for the drawing
+1. **The building's own model** holds walls, floors, stairs and their solid boxes (`cols`). **The room model** holds only furniture, lamps and people's places.
+2. The middle model (LOD1) must be hollow inside too: the camera keeps off its walls.
+3. A hallway at least 2 m wide between solid boxes, a doorway 1.2 m or more wide and 2.2 m high. Stairs as `_RAMP` boxes, as the teahouse's.
+4. **One room model per wing.** A wing's furniture comes in at 18 m and its lamps light within 14 m, so split a palace into two to four wings, not one big room.
+5. At most 12 people with a `look` in one wing. Only those on the door's floor walk in and out. People upstairs or in a `joined` wing are put in their places while you are not looking.
+6. Every room model needs at least one place (`spots`) with a `way` from its door or entry: the check walks to every place, there and back.
+7. Huts on one deck (`diversHouse`) are simply three insides, each with its own door.
+
+## Special ones
+- **`buriedCourt`:** no open model. A cavern model named **`cavernCourt`**, made as the mines' (`caverns.py`), is hooked up by itself behind the arched way: one goes in at y 11 and comes out at y 8. The way's end should look dark.
+- **Gates over the roads (`cinderGate`):** hooked up, same `insides`.
+- **City gates, towers, perches, the hulk:** same `insides`. They needed no code of their own.
+- **Camp tents, boats and mills' wheelhouses** are set down as scenery by other code and **do not open yet.** Say if you draw one, and I will add it.

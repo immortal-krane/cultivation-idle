@@ -14,7 +14,7 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 **Memory for such a C# compile, measured:** 0.54 GB at most for one compiler, about 10 to 20 seconds for Core, Game and Editor together. 3.5 GB free is ample; the 5 GB margin is for Blender.
 **In the project, built and run in the game (2026-12-22, `67836a68`): 1 to 4 and 6 to 10.** They no longer apply, which is right. All passed but one point of 3: a burst without qi was not tried by its check, which was mended in `3c3a390d` and passed on the lands 9 to 12 pack.
 **In the project (2026-12-22, `3c3a390d`): `shop-keepers` and `stray-crags`**, put in by `lands-6-8`. They no longer apply, which is right. Reported from its build of Frostpeak, Kunlun and Mirage with `shop-keepers`: no kept place moved, 0 people walk into something, 0 without a way home. The other lands need their own rebuild for it. `stray-crags` is seen in the lands 9 to 12 pack: the rock over the side hall is gone. `shop-keepers`: the folk check passes there, but no picture shows it.
-**Not checked:** 5, 13 to 22, 25 to 30 and 40 to 43: nothing of them has been run or seen in the game (compiling is another matter: see above).
+**Not checked:** 5, 13 to 22, 25 to 30, 40 to 43 and 45: nothing of them has been run or seen in the game (compiling is another matter: see above).
 **`walks-by-goods` and `arch-trees`, reported by `lands-6-8` after its first build of lands 6 to 8 (2026-12-22):** `walks-by-goods` works: nobody walks into a thing. Walks with no way round went from 4 to 2 in Frostpeak, 2 to 4 in Kunlun and 0 to 2 in Mirage; a second build may change that. `arch-trees` is not enough alone: pines still stood before two gates. `lands-6-8` has added its own clearing (`ShowFaces`), not yet seen in the game.
 **3, a burst without qi:** proven. PASS on the lands 9 to 12 pack (2026-12-22), after the check was mended in `3c3a390d`.
 
@@ -54,6 +54,7 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 | `story-seats.patch` | Two story seats face away from what they name | after `seat-view`; Soul Valley and Venom rebuild, then pack |
 | `ring-the-bell.patch` | The Bell of Frostpeak can be struck by the player (owner, 2026-12-22) | pack only |
 | `mill-in-canal.patch` | The silent mill's wheel stands over dry grass (owner: "the wheel should be in the water") | `--set mills`, Willowmere rebuild, pack. **Not the last round** |
+| `insides-great.patch` | Great buildings: several doors, rooms, hallways, upper floors (owner: insides for every building) | After `insides-door` and `restaurant-door`. Compile, pack; then `--set` and a land rebuild for each building drawn. **Not the last round.** Not compiled |
 
 ## 1. Landing on a pier: `land-on-piers.patch`
 - **Player sees:** coming down over a pier or a low beach, they stop about 1.4 m over the water and never land.
@@ -464,6 +465,28 @@ All four are faults of the game. In the third the check made it look worse. No w
 | Ground through the paving of the landing | cause in section 21, tried on paper, not drafted |
 | The green slab at the canal's mouth | same cause, section 21, not drafted |
 | Plum trees with flowers | comes by itself with the rebuild, once `plum-blossom` is in (section 29) |
+
+## 45. Great buildings one can go into: `insides-great.patch`
+The owner wants an inside for every building, with hallways in the larger ones. What the kit must give is in `../insides-great-kit.md`; what stands in the way is in `../insides-what-stands-there.md`.
+
+**What I expected was mostly wrong.** Landmarks, palaces and city gates do go through the door code today. Only the gates over the roads, boats, camp tents and wheelhouses do not. The real trouble was what that code did with them: one door, in the front wall only; one box for the whole inside; no caves behind; a crash of the build where the kit has no door.
+
+**What the draft does,** for a building whose open model has `insides`:
+- **Rooms and hallways:** several insides, each with its own room, doors, hours and people. A wing can hang on a hallway, with no door outside.
+- **Doors** on any side, each opening for itself, or openings nothing shuts.
+- **Upper floors** count as inside, by as many boxes as needed.
+- **Camera:** indoors by being in the building, not only by a low ceiling.
+- **Riders:** set down at each door and inside, but not when riding by or through under a gate.
+- **People:** nobody pops up before your eyes in a wing. Lamps burn only in the wings near you.
+- **Nothing is put before the doors,** also where the building is over 20 m from middle to door. Ground is cleared only under its floors, not under the whole plot.
+- **The inside check** goes through every door and wing, over terraces, and into every floor. The tour of the packaged game goes in by the front doors, and says how many wings it leaves to the check.
+- **Gates over the roads** open too. **The Buried Court** gets chambers behind its arch once the kit has `cavernCourt`.
+
+**Without `insides`** a building takes the old way, and the build comes out as it does today. One thing is new for all: an open model with no door is drawn closed and reported, where the build used to stop.
+
+**Checked:** it applies after everything in the run list, then `insides-door` and `restaurant-door`; brackets balance; no name is used twice.
+**Not checked:** not compiled, not built, not seen. The new code runs for the first time when the first great building is in the kit. The check of a 45 m palace may take minutes.
+**Not covered:** boats, camp tents, wheelhouses. Neighbours' eaves are not cut out of a great building, as they are for row houses.
 
 **The order to put everything in, with times:** `../RUN-LIST-FINAL-ROUND.md`.
 
