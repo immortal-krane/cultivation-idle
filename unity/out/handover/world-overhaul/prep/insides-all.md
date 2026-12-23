@@ -21,7 +21,7 @@ Kept by `cleanup-1-4`, who reviews and draws none of them. State: not started, d
 | `caravanserai` | lands-6-8 | drafted (`0f55991e`, `30e886a5`), pictures with stand-ins only | draft **cleared to build in Blender** (`REVIEW-INSIDES.md`, 7) |
 | `bellTemple` | lands-6-8 | drafted (`0f55991e`, `30e886a5`), pictures with stand-ins only | draft **cleared to build in Blender** (`REVIEW-INSIDES.md`, 7) |
 | `peakPagoda` | lands-6-8 | drafted (`0f55991e`, `30e886a5`), pictures with stand-ins only | draft **cleared to build in Blender** (`REVIEW-INSIDES.md`, 7) after small mends |
-| `pearlPalace`, `diversHouse`, `motherTree`, `perchA`, `perchB` | lands-9-12 | not started, the build round comes first | |
+| `pearlPalace`, `diversHouse`, `motherTree`, `perchA`, `perchB` | lands-9-12 | drafted, tried on paper | **may be built in Blender in a copy** after two small mends (`REVIEW-INSIDES.md`, 9); the trees need `tree-rails.patch` |
 | `customsHouse`, `lampHall`, `reedmoorPavilion`, the rest of group 3, all of group 4, the five houses of Cloudrest | nobody yet | given out by the coordinator once the Furnace Palace shows the pattern works | |
 | `bloodHall`, `bloodTower` | structures | not started; the owner said yes on 2026-12-22 ("Yes, them too") | plan to be read by cleanup-1-4 |
 

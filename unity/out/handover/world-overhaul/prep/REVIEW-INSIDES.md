@@ -196,3 +196,14 @@
 In my sums the gap is then 0, a body can walk round the bend without leaving the boards, and no rail comes nearer than 0.9 m. 1.66, so that its boards do not lie level with the other's 1.68 where they cross. Any walk that starts at the bend of another has the same fault.
 
 **The palace and tower at `1fc7e8b4`:** the new pictures looked at; part 6 stands, points 2 to 5 included. One question for the author: in the tower's picture of the upper door, a strip the colour of the sky shows over the lattices. Is it in the closed model too?
+
+## 9. The five drafts of lands 9 to 12, 2026-12-22
+
+`pearlPalace` (as saved at 20:17, not committed yet), `diversHouse`, `motherTree`, `perchA`, `perchB`. **Cleared to be built in Blender in a private copy, after points 1 and 2.** Not cleared for the kit: that needs their Blender pictures. The trees need `tree-rails.patch` in the kit first; the divers' houses need `divers-walk.patch` to be reached on foot.
+
+Checked: the code against the closed models' own numbers; the authors' stand-in pictures; `walk.py` run again on their saved results (no place unreached, nothing WRONG, in all five); every person's way measured (none nearer than 0.37 m to anything solid). Not checked: triangle counts, which are the author's. No Blender, no Unity.
+
+1. **Lamps at head height.** `lamp` hangs its light 0.45 m and a third of `drop` under the ceiling, so in a low room it is about 1.7 m above the floor. Two hang where one walks: the gear room's (5.3, -5.0) and the loft's (0.4, -9.1). Move the first into the corner by the front wall, the second over the table (y about -9.45). The tree houses' lamps are as low; look at them in Blender.
+2. **The palace's upper flight is open from below.** It starts on the landing, 3.7 m up, and one walks under it. `stairs` boards in its sides down to the landing's height and puts no board under them, so from below one looks into a hollow box. Read in the code, not seen. The mend belongs in the shared part (structures): a flight that starts above a floor needs a flat board underneath, or no side boards. Any other stair with a landing has the same.
+3. **Look at in Blender,** besides the author's own list: the palace's upper floor, of which there is no picture yet; and the Mother Tree's stair, drawn before stairs were boarded in.
+4. **For the owner's eye, not a fault:** the three divers' houses get the same furniture, though one is the drying house and one the boat house.
