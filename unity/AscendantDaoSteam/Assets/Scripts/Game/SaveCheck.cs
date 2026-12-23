@@ -234,17 +234,20 @@ namespace AscendantDao.Game
             if (mode == "fly") { yield return Aloft(k, dir, file); yield break; }
             if (mode == "rooms") { yield return gameObject.AddComponent<RoomTour>().Run(k, file); yield break; }
             if (mode == "weather") { yield return gameObject.AddComponent<WeatherTour>().Run(k, file); yield break; }
+            if (mode == "life") { yield return gameObject.AddComponent<LifeTour>().Run(k, file); yield break; }
             if (mode == "folk") { yield return gameObject.AddComponent<FolkTour>().Run(k, file); yield break; }
             if (mode == "faults") { yield return gameObject.AddComponent<FaultTour>().Run(k, file); yield break; }
             if (mode == "hunts") { yield return gameObject.AddComponent<HuntsTour>().Run(k, file); yield break; }
             if (mode == "acts") { yield return gameObject.AddComponent<ActsTour>().Run(k, file); yield break; }
             if (mode == "proof") { yield return gameObject.AddComponent<ProofTour>().Run(k, file); yield break; }
+            if (mode == "birds") { yield return gameObject.AddComponent<BirdTour>().Run(k, file); yield break; }
             if (mode == "map") { yield return gameObject.AddComponent<MapTour>().Run(k, file); yield break; }
             if (mode == "sites") { yield return gameObject.AddComponent<SiteTour>().Run(k, file); yield break; }
             if (mode == "road") { yield return gameObject.AddComponent<RoadTour>().Run(k, file); yield break; }
             if (mode == "views") { yield return gameObject.AddComponent<ViewTour>().Run(k, file); yield break; }
             if (mode == "under") { yield return gameObject.AddComponent<CavernTour>().Run(k, file); yield break; }
             if (mode == "stories") { yield return gameObject.AddComponent<StoryTour>().Run(k, file); yield break; }
+            if (mode == "smalllife") { yield return gameObject.AddComponent<SmallLifeTour>().Run(k, file); yield break; }
             if (mode == "dao") { yield return Dao(k, file); yield break; }
             if (mode == "through") { yield return Through(k, file); yield break; }
             if (mode == "frames") { yield return Frames(k, file); yield break; }
