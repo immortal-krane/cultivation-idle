@@ -42,7 +42,7 @@ The Buried Court (Mirage, `cavernCourt`) is drafted elsewhere and is not counted
 
 **What it does not do:** the shape, the timbers and the seams stay as they are. Copper is still copper colour in the frost-jade mine. It is a first step, not the answer.
 
-**It also opens the door for step two.** A mine first looks for `cavern_<land>`, for example `cavern_frostpeak`, and takes the shared one only if there is none. So a new cavern needs Blender, "Make the rooms again" and a pack, and no land build.
+**It also opens the door for step two.** A mine first looks for `cavern_<land>`, for example `cavern_frostpeak`, and takes the shared one only if there is none. So a new cavern needs Blender, "Make the rooms again" and a pack, and no land build. It takes its rock, floor, damp, moss and lamplight from the same table in the patch, so rock of a second colour inside it would be painted over.
 **One exception:** make no `cavern_redDust` before Red Dust is rebuilt. Until then both its mouths ask for the same thing, and Kilnrow would show the cinnabar cavern.
 
 ## 3. Step two: a shape and a history for each (Blender by code, then "Make the rooms again" and a pack)
