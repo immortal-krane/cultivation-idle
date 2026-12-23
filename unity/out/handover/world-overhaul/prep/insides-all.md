@@ -53,7 +53,9 @@ Then `furnish`, one function a wing, puts in what `furniture.py` and `sectpieces
 | | |
 | --- | --- |
 | Stairs | 38 degrees at most (the walker's limit is 40): 1.28 m along for each metre up. 1.1 m wide or more, 1.5 is better. Steeper is refused |
-| Headroom | 2.1 m everywhere one walks, under stairs and beams too. Above a flight, the opening begins 2.7 m before the top end, and 1.3 m more for each metre the floor or loft is thick |
+| Headroom | 2.1 m everywhere one walks, under stairs and beams too. Above a flight, the opening begins 2.7 m before the top end, and 1.3 m more for each metre the floor or loft is thick. A low hut's outside door may be 1.95 |
+| Open door leaves | They stand inward, each half as wide as the door (a `single` one the whole width). A `way` turns only 0.4 m past their tips; `try.sh` says WRONG where it does not |
+| Ceiling over a stair | Where its opening is bigger than the well in the floor above, draw that floor's underside yourself: `boards(r, rect, z, holes, beams=False)` |
 | Doorways and hallways | Doorway 1.2 m wide, 2.2 m high. Hallway 2 m between its walls. Round furniture 0.9 m |
 | Wall | Rooms begin 0.2 to 0.26 m inside the outer face, `House(wall=...)`. A thicker wall at one door: `way_in(wall=...)` |
 | Ceiling | 0.4 m under the top of the storey's wall, or it lies in one plane with the roof's own timbers and flickers |
@@ -66,7 +68,8 @@ Then `furnish`, one function a wing, puts in what `furniture.py` and `sectpieces
 **Putting a cleared building in the kit** (not for the last round)
 1. Apply `insides-kit`, `restaurant-kit`, `insides-parts`. Copy `insides/insides.py` and the cleared `insides/in_*.py` into `art/blender/steamkit/`. Leave out the files that are not cleared: every one that lies there is built.
 2. Build the shared kit, then the set of each building (`--set ember`, `--set redland`). The log must say `SHEET kept as it was`. The open building is a guest on its set's sheet: it moves no colour.
-3. `insides-great.patch` goes in Unity before its models do. Then the kit is packed, the land rebuilt, and "Check the insides" run.
+   `motherTree`, `perchA` and `perchB` also need `faults/tree-rails.patch` (`try.sh` puts it in by itself).
+3. `insides-great.patch` goes in Unity before its models do: today's game picks up any `<name>Open` it finds, and one without the doors it expects stops the build. Then the kit is packed, the land rebuilt, and "Check the insides" run.
 
 **Seen from inside in Blender:** `insides/inside_look.py`, with the same views as `try.sh ... look`.
 
@@ -92,6 +95,8 @@ Sizes are the whole model's outside in metres, with steps and terraces. The wall
 | `caravanserai` | Mirage, Red Dust | 30 x 26 | guest rooms along the yard |
 
 **3. Middle-sized:** `diversHouse`, `artifactForge`, `peakPagoda` (four lands), `lakePagoda`, `saltTower`, `tideTower`, `seawardGate`, `brideShrine`, `emptyArmoury`, `ruinedYamen`, `campPavilion`, `pirateHulk`, the halls in the trees (`motherTree`, `perchA`, `perchB`), `cityGateGrand` and `redGate` (the room over the gate), `cinderGate`, `drumTower`, `wardBellTower`.
+
+What stands where a wall, door or floor would come: `insides-what-stands-there.md`. `artifactForge`, `emptyArmoury` and `ruinedYamen` are walked into already (an open shed, and two ruins open to the sky), so nobody draws them unless the owner wants more in them. `saltTower` and `brideShrine` hold a terror on the middle: no solid ceiling or upper floor there.
 
 **4. Small:** `resRichB` and `resPoorD` (houses with no open twin), `reedHut`, `stiltHouseA`, `stiltHouseB`, the two mills, `cliffHermitage`, `wardShrine`, the camp tents, wall and corner towers, `tollFort`'s towers, `stockadeTower`, `watchTower`, a junk's cabin.
 

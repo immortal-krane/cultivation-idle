@@ -99,6 +99,22 @@ if __name__ == '__main__':
         ok = near < (1.6 if sp['act'] == 'sleep' else 1.0)
         bad += not ok
         print('ok   ' if ok else 'WRONG', sp['act'], sp['look'] or '-', (sp['x'], sp['y'], sp['z']), round(near, 2))
+    for g in d['insides']:  # the open leaves stand inward at both sides of a door, as far as each is wide
+        for q in g['doors']:
+            if q['leaf'] == 'none':
+                continue
+            ox, oy = {0: (0, 1), 90: (-1, 0), 180: (0, -1), 270: (1, 0)}[q['face']]
+            long = 0.1 + (q['w'] if q['leaf'] == 'single' else q['w'] / 2)
+            for sp in d['spots']:
+                w = sp.get('way') or []
+                w = [((x - q['x']) * oy - (y - q['y']) * ox, (x - q['x']) * ox + (y - q['y']) * oy) for x, y in [*zip(w[::2], w[1::2]), (sp['x'], sp['y'])]]
+                if len(w) < 2 or abs(sp['z'] - q['z']) > 1 or math.hypot(*w[0]) > 2.5:
+                    continue
+                for (a, b), (e, f) in zip(w, w[1:]):
+                    if any(abs(a + (e - a) * t / 20) > q['w'] / 2 - 0.15 and 0 < b + (f - b) * t / 20 < long + 0.15 for t in range(21)):
+                        print('LOOK  (its one leaf hangs on one side only) the way to' if q['leaf'] == 'single' else 'WRONG the way to', sp['act'], (sp['x'], sp['y'], sp['z']), 'goes through an open door leaf: turn', round(long + 0.4, 1), 'm in, or later')
+                        bad += q['leaf'] != 'single'
+                        break
     low = [p for p in P if p[2] < 0.35]
     print('ok    one walks in from the ground' if low else f"LOOK  nobody walks to it from the ground: {d['apart']}" if d.get('apart') else 'WRONG nobody gets from the ground to the door')
     for k, v in shut.items():

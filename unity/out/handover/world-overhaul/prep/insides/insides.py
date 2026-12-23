@@ -194,7 +194,7 @@ class House:
         """A hollow with its walls' inner faces, its floor and its ceiling. wells: openings in the floor, shafts: in the ceiling,
         (x0, x1, y0, y1). gaps: openings in its outer walls, (side 'FBLR', middle, sill, width, height); a `way_in`'s is made
         for you: call that first. floor: 'wood', 'stone', 'earth' or None. dado: a material for the lowest metre."""
-        self.voids.append(((x0, y0, z0), (x1, y1, z1 + 0.04)))  # past the ceiling's boards: nothing of the old may lie in one plane with them
+        self.voids.append(((x0, y0, z0 - (0.025 if floor else 0)), (x1, y1, z1 + 0.04)))  # past the ceiling's boards and under the floor's: nothing of the old may lie in one plane with them
         self.wings[-1]['spaces'].append(((x0, y0, z0), (x1, y1, z1)))
         self.wings[-1]['levels'].append((round(z0, 2), round(min(z1, z0 + 3.2), 2)))
         gaps = list(gaps)

@@ -1,7 +1,7 @@
 from dry import *
 import bpy, json
 src=open(COPY+'/build.py',encoding='utf8').read(); a=src.index('for o in list(bpy.data.objects)'); src=src[:a]
-sys.argv=['x']; ns={'__file__':LIVE+'/steamkit/build.py','__name__':'b'}; exec(compile(src,'build','exec'),ns)
+sys.argv=['x']; ns={'__file__':COPY+'/build.py','__name__':'b'}; exec(compile(src,'build','exec'),ns)
 V,R=ns['VARIANTS'],ns['RECIPES']
 def build(v,lod=0):
     kind,name,w,d,st,wl,roof=v; extra=roof if isinstance(roof,dict) else {}; roof=None if extra else roof
