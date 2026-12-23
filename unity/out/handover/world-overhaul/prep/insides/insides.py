@@ -161,6 +161,7 @@ class House:
     walls to your rooms. frame: the first letters of the timber in the closed model that doors are framed with."""
 
     def __init__(self, name, set_, frame='timber', wall=0.26):
+        set_ = None if set_ in ('country', 'frost', 'places', 'soul', 'willow') else set_  # modules of the shared kit, no sets of their own: their open buildings would never be made
         self.name, self.set, self.frame, self.wall = name, set_, frame, wall
         self.voids, self.cols, self.windows, self.wings, self.furnish = [], [], [], [], []
         self.mend = lambda m, cols: cols  # what must be put right on the closed model's way in; gives back what stops you
