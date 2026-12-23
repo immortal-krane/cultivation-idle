@@ -3,9 +3,9 @@ By `cleanup-1-4`, 2026-12-23. By reading, by trying the patches on copies, and b
 
 | Draft | Verdict |
 | --- | --- |
-| `fire-light` | **back to the author**: it lifts the light out of stone lanterns too |
+| `fire-light` | **cleared by reading**, as mended in `bf206947`. The first draft lifted the light out of stone lanterns too |
 | `giant-roots` | **cleared by reading**; look at the tree in Blender before the kit takes it |
-| `story-check-quay` | **one small mend**: give the height of the boards |
+| `story-check-quay` | **cleared by reading**, as mended in `bf206947` (the height of the boards) |
 | `lan-story-save` | **cleared**, can be used at once |
 | `isles-halt-and-diver` | **cleared for the dry run**, with two things to read in its report |
 | `jungle-lamps` | **cleared**, but only if the camp is still too dark after `fire-light` |
@@ -39,3 +39,6 @@ Not a weaker check: that the box can be found is still proved in the Southern Wi
 
 ## `jungle-lamps`
 The lamp post is used the same way in Soul Valley's towns. The places stay the same, only which thing stands there changes.
+
+## Second reading (`bf206947`)
+Both mends are in as asked, and both patches go on today's files. What is said above of `fire-light` and `story-check-quay` is about their first draft. Still to be seen in the game: the night pictures and the quay's PASS, as `AFTER-16-LANDS.md` lists them.
