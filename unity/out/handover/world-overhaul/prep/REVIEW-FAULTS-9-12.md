@@ -49,7 +49,7 @@ Read 2026-12-23. By reading, and by throwing the wall's dice again on paper. Not
 | Draft | Verdict |
 | --- | --- |
 | `rock-specks` | **cleared by reading** |
-| `armoury-walls` | **not yet**: the plaster flickers at the walls' open ends; and one cannot step through the low lengths |
+| `armoury-walls` | **cleared by reading**, as mended in `cbdab28b`; look at Blender's picture before the kit takes it |
 
 ## `rock-specks`
 - **Every other land is painted as before.** The sum was only moved into `SteepRock`. It now stops early at a slope of 0.4 or less, where both its parts were nought already. Without "specks" the list is empty.
@@ -61,7 +61,9 @@ Read 2026-12-23. By reading, and by throwing the wall's dice again on paper. Not
 ## `armoury-walls`
 The shape is good, and the picture shows the ranks from the side as meant. The posts keep their dice, near and far.
 
-**1. To mend: flicker.** The plaster stands 2.5 cm proud of the wall's faces, but **ends in the very plane where the stone ends**. Wherever a length ends in the open, two colours lie in one plane and flicker. With the draft's own dice that is 9 ends. The corner posts hide five; **four show**: three beside the low lengths (up to 0.64 m high) and one at the doorway, on its east side (0.59 m). The paper drawing cannot show this. Way out: let the plaster stop 2 cm short at the two ends of each length, as the loose top course does already. No dice are touched.
+**Mended in `cbdab28b`, read again:** the plaster stops 2 cm short at both ends of every length, the dice are as before, and the proof no longer asks for a way through. Its author searched the paper model for faces in one plane and found none left on the walls. What was said of the first draft:
+
+**1. Flicker.** The plaster stands 2.5 cm proud of the wall's faces, but **ends in the very plane where the stone ends**. Wherever a length ends in the open, two colours lie in one plane and flicker. With the draft's own dice that is 9 ends. The corner posts hide five; **four show**: three beside the low lengths (up to 0.64 m high) and one at the doorway, on its east side (0.59 m). The paper drawing cannot show this. Way out: let the plaster stop 2 cm short at the two ends of each length, as the loose top course does already. No dice are touched.
 
 **2. To put right in the text: nobody steps through.** The low lengths are 0.68 m high, and the terrace before them another 0.5 m. The player steps up 0.3 m and cannot jump. So the proof "one can step through the low length" would fail, though nothing is broken. A low wall one looks over is fine; the way in is the front steps. The kit and the land still belong together, or an unseen wall stands over the gap.
 
