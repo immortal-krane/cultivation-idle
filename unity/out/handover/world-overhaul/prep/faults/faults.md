@@ -227,7 +227,7 @@ Look at the Blender pictures before any land build: the Colossus's face and hand
 - **Reach:** the shared sheet is used by every land, so poor houses everywhere light up after the next land build and pack. That is wanted, but look at Red Dust and a village in Azure too.
 - **Unproven:** the strength of the light.
 
-## 21. Two causes written down: no patch
+## 21. Willowmere's quays: `quay-stone.patch`; the brown bar: no patch
 **Willowmere's landing, and the green slab at the canal's mouth.** One cause, shown in numbers against the foretold ground (2026-12-22); not looked at in the editor.
 - **Cause:** `QuayTile` in `LandWater.cs` takes the ground's height behind the quay every 2 m, evens it out twelve times, and lays the stone 8 cm over that line. The ground under the stone is never pressed down to match.
 - **The landing:** the ground stands up to 20 cm over the stone there, on both sides of the canal.
@@ -235,13 +235,28 @@ Look at the Blender pictures before any land build: the Colossus's face and hand
 - **All of Willowmere's quays:** 3,394 of 28,600 points tried have ground over the stone, 1,414 of them by more than 15 cm.
 - **Also seen in the numbers:** the ring's quay leaves gaps 2 to 8 m long, because the test for "another water comes in here" catches the canal's own edge. Not yet seen in a picture.
 - **Check in the editor:** hide the terrain at both places. The green should go, with whole paving under it at the landing and stone running down into the water at the mouth.
-- **A fix was tried on paper, not drafted.** It skips wet ground in the line, lifts the stone to the highest ground under it, and tests for other water from 2.2 m out. That leaves 188 points of 33,450, 14 of them over 15 cm, and halves the gaps. But the stone then stands up to 2.3 m over the low ground at its back edge in places, where it was 1.1 m. It needs a deeper back face, or the ground pressed down instead, and someone looking at it. `QuayTile` only, so nothing kept would move. Willowmere rebuild.
+- **Fix, drafted 2026-12-23: `quay-stone.patch`** (`LandWater.cs`, and one line in `FoothillsBuilder.cs`).
+  - The ground is pressed down under the stone, but only in the ground the tiles are made with. The builder's own ground stays as it was, so what is placed by it stays put.
+  - The stone lies between the ground at its back and the highest ground under it (it was the back only). Each run is evened out by itself, so a canal's bed no longer pulls it down at a mouth.
+  - "Another water comes in here" is asked from 2.2 m out, which closes the false gaps. The back face goes 1 m down, was 0.6.
+  - Not pressed: under a road (it crosses to its bridge on its own ground) and within 1 m of a house, wall or fence (the town's houses end at their floor, so a gap would open under them).
+- **Checked with the real builder in a private copy** (`batch/x-quay`, today's files with and without the patch): it compiles. Kept places, houses, roads, bridges, water and the builder's ground are the same, byte for byte; so is the report, but for seconds.
+  | | before | after |
+  |---|---|---|
+  | points of stone with ground over them | 6,338 of 54,840 | 782 of 56,840 |
+  | of these by more than 15 cm | 2,451 | 110 |
+  | the most | 1.91 m | 0.37 m |
+  | most the stone stands over the ground behind it | 0.57 m | 0.74 m |
+  Of the 110 left, 89 are where a road crosses the quay, 21 beside the water mill (by 2052 W, -1086 N).
+- **Other lands: unchanged.** Only Willowmere's plan has canals; without them the new code gives the old ground back at once.
+- **Needs:** a Willowmere rebuild (B2). No kit build. Comes out alone; goes on before or after `rock-specks`.
+- **Unproven:** not built or seen. The dry run leaves out the town's props: by numbers, a thing set on the old ground by the landing now hangs over the stone by 4 cm or less at 95 spots in 100, and 14 cm at the worst. Along all the quays 2 in 100 spots are over 10 cm. Unity's report will have one new line, "quays: the ground pressed down...". Look at `land-willow`, `land-willow-air`, both canal mouths, and walk each bridge's two ends.
 
-**The brown bar on the river to Frostpeak.**
-- **Likely cause (read):** `SeamTile` in `LandTint.cs` hangs a strip of earth-coloured ground along every border, its top at the land's own ground height, and never asks whether there is water. If either land's ground is not dug out for the river right at the border, the strip stands at or above the water.
-- **Other possible cause:** a gap between the two lands' water, with the river bed showing through.
-- **Check in the editor:** load both border tiles and switch off the objects called "Seam". If the bar goes, it is the strip. If it stays, it is the gap.
-- **Fix if it is the strip:** leave it out where there is water, and lower its top 3 cm on land, which should also end the dotted line across the grass. The lands on both sides need a rebuild.
+**The brown bar on the river to Frostpeak.** Cause not found; no patch. Measured 2026-12-23 on the built meshes at 1024 N, 3222 to 3251 E:
+- **It is not the strip under the border** (the cause guessed here before). Its top lies on the river's bed, up to 1.6 m under the water. It meets the water only at the two shores.
+- **It is not a gap or step between the two lands' water.** Both sheets reach the border with no holes and match to 1 cm, here and on all 18 borders that share water. (The dry runs show a 14 cm step here. The built land does not have it.)
+- By the picture the bar lies at about the water's own height. No water, seam, far-ground, tree or small-thing mesh of the two tiles stands there.
+- **Next, in the editor:** load both tiles, stand at `x-dust-frost`, and switch off one thing at a time: Seam, Water of each land, the coarse ground, then the sky's mirror in the water (`_WaterMirror`).
 
 ## 22. A cave's way in looks like a dead end: `cave-door.patch`
 - **Player sees:** at the back of the Wolf's Den, a flat near-black wall with grass along its foot.
@@ -463,7 +478,7 @@ All four are faults of the game. In the third the check made it look worse. No w
 | What | State |
 | --- | --- |
 | The mill's wheel in the canal | drafted, section 43 |
-| Ground through the paving of the landing | cause in section 21, tried on paper, not drafted |
+| Ground through the paving of the landing, and along all the quays | `quay-stone.patch`, section 21; Willowmere rebuild |
 | The green slab at the canal's mouth | same cause, section 21, not drafted |
 | Plum trees with flowers | comes by itself with the rebuild, once `plum-blossom` is in (section 29) |
 
