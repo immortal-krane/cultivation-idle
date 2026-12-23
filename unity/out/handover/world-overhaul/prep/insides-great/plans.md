@@ -3,15 +3,15 @@
 By the lands 6 to 8 session, 2026-12-22. **Plans only: no kit code, and nothing built or seen in Blender or the game.** Sizes come from the kit's own code; what stands round each building comes from `../insides-what-stands-there.md`.
 
 - The drawings are the five pictures beside this file, also together in `plans.html`.
-- `python plans.py` checks and draws them again. It walks a body 0.8 m wide (the player is 0.7) from the way in to every room. It checks that each stair comes up inside the walls above, through its opening, under 50 degrees, with 2 m over the head.
+- `python plans.py` checks and draws them again. It walks a body 0.8 m wide (the player is 0.7) from the way in to every room. It checks that each stair comes up inside the walls above, through its opening, under 50 degrees, with 2 m over the head. Doorways are at least 1.2 m wide and hallways 2 m clear, as `../insides-great-kit.md` asks.
 - It does **not** check climbing itself, the camera, roof timbers or how anything looks.
 
 | Building | Rooms | Doors to hang | New model |
 | --- | --- | --- | --- |
-| `bellTemple` | hall, gallery, corridor and ten rooms on two floors | 1 outside | `bellTempleOpen`, `bellTempleRoom0` |
+| `bellTemple` | hall, gallery, corridor and ten rooms on two floors | 1 outside | `bellTempleOpen`, `bellTempleRoom0` to `Room2` |
 | `buriedCourt` | passage, hall, two side rooms, hallway, tomb, tunnel | none, a mouth | `cavernCourt` only |
 | `sunPagoda` | four floors, one room each | 1 | `sunPagodaOpen`, `sunPagodaRoom0` |
-| `caravanserai` | gallery and eleven rooms | none, see below | `caravanseraiOpen`, `caravanseraiRoom0` |
+| `caravanserai` | eleven rooms off the open gallery | 11, one leaf each | `caravanseraiOpen`, `caravanseraiRoom0` to `Room2` |
 | `peakPagoda` | two floors, one room each | 1 | `peakPagodaOpen`, `peakPagodaRoom0` |
 
 ## 1. The bell temple, Frostpeak (`bellTemple.png`)
@@ -23,11 +23,11 @@ By the lands 6 to 8 session, 2026-12-22. **Plans only: no kit code, and nothing 
 | --- | --- | --- |
 | Gallery (z 3.6) | 21 x 21, 3.5 wide | rail, offerings, a bench, boards with the keepers' names |
 | Prayer hall (z 0.3) | 14 x 14, 6.4 high | altar, mats, a ring of nine bronze bowls under the bell, four pillars |
-| Corridor | 2.2 wide | lamps; the two stairs |
-| Four cells | 4.7 x 4 | bed, chest, one thing of its keeper's own |
-| Wash room | 4.7 x 4 | tubs, towels |
-| Common room | 4.7 x 11 | long table, brazier, shelves |
-| Sick room | 4.7 x 9.6 | three beds, medicine: climbers come in frozen |
+| Corridor | 2.2 wide, 3.2 at the sides | lamps; the two stairs, against the hall, with 2 m left beside them |
+| Four cells | 3.7 x 4 | bed, chest, one thing of its keeper's own |
+| Wash room | 3.7 x 4 | tubs, towels |
+| Common room | 3.7 x 11 | long table, brazier, shelves |
+| Sick room | 3.7 x 9.6 | three beds, medicine: climbers come in frozen |
 | Rope and timber | 10.5 x 4.7 | a spare striking trunk, rope |
 | Count of strokes | 10 x 4.7 | a desk, and a tally of every stroke by year |
 | Store | 10.5 x 4.7 | jars, firewood |
@@ -36,7 +36,9 @@ By the lands 6 to 8 session, 2026-12-22. **Plans only: no kit code, and nothing 
 - **People:** two at prayer, one at the tally, one in the sick room, two at the table in the evening.
 - **Light:** no windows. Lamps in the corridor and round the gallery, one shaft of warm light on the bowls.
 - **Left alone:** both outer stairs, the rails, the censer, the bell, its trunk and the whole upper terrace. "Ring the bell" asks for feet within 1.7 m of the terrace's height, so it will not be offered in the hall or gallery below.
-- **To settle in Blender:** the bell's four posts stand at 7.7 m from the middle. Their piers are drawn in the wall between hall and corridor, and stand free on the gallery.
+- **To settle in Blender:** the bell's four posts stand at 7.7 m from the middle. Their piers are drawn in the wall between hall and corridor, and stand free on the gallery. The upper terrace's own wall crosses the side corridors overhead, so it needs a row of arches or beams there.
+- **One place under the 2 m rule:** upstairs, each stair opening leaves 1.1 m on either side of it. One can go round by the back or by the other side; the reviewer should say whether that is enough.
+- **Three wings:** `Room0` the hall, gallery and corridor, with the door; `Room1` the cells, wash room and rope; `Room2` the common room, sick room, tally and store. The last two are `joined`.
 - The other session suggested a door in the lower terrace's front. This one is a storey higher: it is nearer the bell, clear of the icicles, and opens on the best view first.
 
 ## 2. The buried court, Mirage Sands (`buriedCourt.png`)
@@ -55,12 +57,13 @@ By the lands 6 to 8 session, 2026-12-22. **Plans only: no kit code, and nothing 
 | Behind the seat | 12 x 2.2 | bare; the judge's own way in |
 | Hall of guards | 4 x 19 | eight stone guards, 2.6 m clear between them |
 | Tomb | 10 x 7.4 | stone bed, empty; lid on the floor; ropes, a basket |
-| Robbers' tunnel | 1.6 wide | rough, propped with timber |
+| Robbers' tunnel | 2 wide | rough, propped with timber |
 
 - **People:** one tomb guardian in the hall, one copyist. Nobody in the tomb.
 - **Light:** lamps up to the seat, very few after it, one robbers' lamp in the tomb.
 - **Kept small on purpose:** nothing to win and no fight. The hunt outside and its king stay where they are.
-- **In Unity later:** one line in `Behind` (`FoothillsPlaces.cs`) with the mouth's depth, about 11 m in from the model's middle. That table holds caves and mines today, so whoever adds it must check that this face goes through the same code, and that nobody rides in.
+- **In Unity:** the draft door code hooks up a cavern named `cavernCourt` by itself: in at y 11, out at y 8. The way's end should look dark.
+- **To ask when it is drawn:** lamps in a room light within 14 m, and this cavern is 45 m long. See how the mines' lamps do it.
 
 ## 3. The Sun Pagoda, Ninewells (`sunPagoda.png`)
 **The idea:** the lamp that brings caravans in at night. Each floor is one step of keeping it.
@@ -97,8 +100,9 @@ By the lands 6 to 8 session, 2026-12-22. **Plans only: no kit code, and nothing 
 
 - Every room is 3.3 m deep, and each takes one of the doors already drawn on the gallery.
 - **The steps are drawn today but nothing holds a body up on them.** They need a solid ramp: 3.3 m up in 4.2 m, 38 degrees.
-- **The front stays open.** The arch must let beasts through, so this building has no one door. Unity's door code expects one in the sockets, and stops the build without it. **This needs the door code's author to choose:** the gallery's head as the "door", or a room that comes in with the yard.
-- **One room model for all eight,** to keep memory down. Some stand mirrored in the city; that must be looked at.
+- **The arch and yard stay open.** The gallery is out of doors, so each room is entered from it by its own door: `insides` allows many. Each has one leaf (`single`), 1.2 m wide where today's painted panels are 1.1, and `step` 1.0, because the gallery is only 1.3 m deep.
+- **Three wings,** back, left and right, all `kind: 'inn'`. The same three serve all eight buildings. Some stand mirrored in the city; that must be looked at.
+- **To look at:** the gallery is narrower than the 2 m asked of hallways. It is drawn so today and cannot grow without changing the outside.
 - **People:** keeper by day, sleepers at night, two or three in the common room in the evening.
 
 ## 5. The peak pagoda, eight of them (`peakPagoda.png`)
@@ -113,11 +117,12 @@ By the lands 6 to 8 session, 2026-12-22. **Plans only: no kit code, and nothing 
 - **The three storeys above stay shut.** They are 1.9 m high, too low for a body and a camera.
 - **The door** is 1.4 m wide in the middle of the front, where the closed model has a post between two windows. The open one replaces that post. The windows move apart or go: a change to the open model's front that shows up close.
 - **The risk is the camera.** This is the smallest room of the five. Build and look at it first of the pagodas; if it is bad, keep only the ground floor.
-- **People:** nobody. Three of Cloudpiercer's have no bridge and are reached by flying.
+- **People:** nobody. Three of Cloudpiercer's have no bridge and are reached by flying. The same model also stands where one can walk, so its sockets do **not** say `apart`; the inside check needs to excuse those three places another way (door code).
+- `insides` still wants one place with a way to it: the window seat.
 
 ## What waits, and on whom
 1. **Kit code:** the shared hallway, stair and floor parts (structures).
-2. **The caravanserai's door,** as above (door code).
+2. **The door code** (`../insides-great-kit.md`): drafted, not compiled, under review; names may change.
 3. **Review** of these plans (cleanup-1-4).
 4. **Order when it starts:** Sun Pagoda, bell temple, buried court, caravanserai, peak pagoda. The pagoda uses the stair and floor parts most plainly, so it tests them.
 

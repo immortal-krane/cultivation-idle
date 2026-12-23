@@ -18,33 +18,33 @@ def bell_gallery():
     ring = [('gallery, front', -10.6, -10.6, 10.6, -7.1), ('gallery, back', -10.6, 7.1, 10.6, 10.6), ('', -10.6, -7.2, -7.1, 7.2), ('', 7.1, -7.2, 10.6, 7.2)]
     piers = [('pier', x - .6, y - .6, x + .6, y + .6) for x in (-7.7, 7.7) for y in (-7.7, 7.7)]
     rail = [('rail', -7.1, -7.2, 7.1, -7.1), ('rail', -7.1, 7.1, 7.1, 7.2), ('rail', -7.2, -7.1, -7.1, 7.1), ('rail', 7.1, -7.1, 7.2, 7.1)]
-    wells = [('stair opening', 9.3, -3.6, 10.5, 1.2), ('stair opening', -9.5, -3.6, -8.3, 1.2)]
+    wells = [('stair opening', 8.3, -3.6, 9.5, 1.2), ('stair opening', -9.5, -3.6, -8.3, 1.2)]
     return F('Gallery, level with the lower terrace', 3.6, (-11.2, -11.2, 11.2, 11.2), ring, [('DOOR', -7.4, -11.4, -5.4, -10.5)],
              piers + rail + wells + [('names of the keepers', -4.6, -10.6, 9.4, -10.35), ('bench', -4, 10.1, 4, 10.6), ('offerings', -1, -7.75, 1, -7.25)],
-             (-6.4, -11.1), {'look down into the hall': (0, -8.4), 'right stair, top': (9.9, 1.9), 'left stair, top': (-8.9, 1.9), 'bench': (0, 9.5)},
-             [(9.3, -4.2, 10.5, 1.2, 'down to the front'), (-9.5, -4.2, -8.3, 1.2, 'down to the front')])
+             (-6.4, -11.1), {'look down into the hall': (0, -8.4), 'right stair, top': (8.9, 1.9), 'left stair, top': (-8.9, 1.9), 'bench': (0, 9.5)},
+             [(8.3, -4.2, 9.5, 1.2, 'down to the front'), (-9.5, -4.2, -8.3, 1.2, 'down to the front')])
 
 
 def bell_hall():
-    rooms = [('PRAYER HALL, 6.4 m high', -7.1, -7.1, 7.1, 7.1), ('corridor', -10.5, 8.3, 10.5, 10.5), ('', -10.5, -10.5, -8.3, 8.4), ('', 8.3, -10.5, 10.5, 8.4), ('corridor', -10.5, -10.5, 10.5, -8.3)]
+    rooms = [('PRAYER HALL, 6.4 m high', -7.1, -7.1, 7.1, 7.1), ('corridor', -11.5, 8.3, 11.5, 10.5), ('', -11.5, -10.5, -8.3, 8.4), ('', 8.3, -10.5, 11.5, 8.4), ('corridor', -11.5, -10.5, 11.5, -8.3)]
     gaps = [('', -1.4, -8.4, 1.4, -7.0), ('', -8.4, 3.4, -7.0, 5.4), ('', 7.0, 3.4, 8.4, 5.4)]
     y = -10.5
     for k in range(5):
-        rooms.append((('cell 1', 'cell 2', 'cell 3', 'cell 4', 'wash room')[k], -15.9, y, -11.2, y + 4.04))
-        gaps.append(('', -11.3, y + 1.5, -10.4, y + 2.6)); y += 4.24
-    rooms += [('common room', 11.2, -10.5, 15.9, 0.6), ('sick room', 11.2, 0.9, 15.9, 10.5), ('rope and timber', -15.9, 11.2, -5.4, 15.9), ('the count of strokes', -5.0, 11.2, 5.0, 15.9), ('store', 5.4, 11.2, 15.9, 15.9)]
-    gaps += [('', 10.4, -5.6, 11.3, -4.4), ('', 10.4, 7.4, 11.3, 8.6), ('', -9.6, 10.4, -8.0, 11.3), ('', -0.8, 10.4, 0.8, 11.3), ('', 8.0, 10.4, 9.6, 11.3)]
+        rooms.append((('cell 1', 'cell 2', 'cell 3', 'cell 4', 'wash room')[k], -15.9, y, -12.2, y + 4.04))
+        gaps.append(('', -12.3, y + 1.5, -11.4, y + 2.7)); y += 4.24
+    rooms += [('common room', 12.2, -10.5, 15.9, 0.6), ('sick room', 12.2, 0.9, 15.9, 10.5), ('rope and timber', -15.9, 11.2, -5.4, 15.9), ('the count of strokes', -5.0, 11.2, 5.0, 15.9), ('store', 5.4, 11.2, 15.9, 15.9)]
+    gaps += [('', 11.4, -5.6, 12.3, -4.4), ('', 11.4, 7.2, 12.3, 8.4), ('', -9.6, 10.4, -8.0, 11.3), ('', -0.8, 10.4, 0.8, 11.3), ('', 8.0, 10.4, 9.6, 11.3)]
     things = [('pillar', x - .3, yy - .3, x + .3, yy + .3) for x in (-3.8, 3.8) for yy in (-3.8, 3.8)]
     things += [('altar', -1.6, 5.4, 1.6, 6.6), ('ring of 9 bowls', -1.3, -1.3, 1.3, 1.3)] + [('mat', s * 2.4 - .35, yy - .35, s * 2.4 + .35, yy + .35) for s in (-1, 1) for yy in (-5.2, -2.4, 2.6)]
-    things += [('stair', 9.3, -4.2, 10.5, 1.2), ('stair', -9.5, -4.2, -8.3, 1.2)]
+    things += [('stair', 8.3, -4.2, 9.5, 1.2), ('stair', -9.5, -4.2, -8.3, 1.2)]
     y = -10.5
     for k in range(4):
         things += [('bed', -15.9, y, -13.9, y + 1.1), ('chest', -15.9, y + 3.4, -15.0, y + 4.0)]; y += 4.24
-    things += [('tubs', -15.9, 6.5, -14.4, 10.5), ('long table', 13.0, -8.6, 14.2, -3.0), ('brazier', 13.0, -1.6, 14.0, -.6), ('shelves', 15.4, -10.5, 15.9, .6)]
+    things += [('tubs', -15.9, 6.5, -14.4, 10.5), ('long table', 13.4, -8.6, 14.5, -3.0), ('brazier', 13.4, -1.6, 14.4, -.6), ('shelves', 15.4, -10.5, 15.9, .6)]
     things += [('bed', 14.0, 1.4 + 2.6 * k, 15.9, 2.5 + 2.6 * k) for k in range(3)] + [('spare trunk', -14.6, 13.2, -10.2, 14.0), ('rope', -15.9, 15.0, -5.4, 15.9)]
     things += [('desk', -1.0, 13.6, 1.0, 14.4), ('strokes, year by year', -5.0, 15.4, 5.0, 15.9), ('jars and wood', 5.4, 14.6, 15.9, 15.9)]
-    goals = {'altar': (0, 4.9), 'cell 1': (-13.2, -8.4), 'cell 4': (-13.2, 4.2), 'wash room': (-12.6, 8.6), 'table': (12.2, -6), 'sick bed': (13.2, 4.6), 'trunk': (-9, 12.6), 'desk': (0, 12.9), 'store': (9, 13.2)}
-    return F('Lower floor, inside the lower terrace', 0.3, (-16.5, -16.5, 16.5, 16.5), rooms, gaps, things, (9.9, -4.8), goals, [(9.3, -4.2, 10.5, 1.2, 'up to the gallery'), (-9.5, -4.2, -8.3, 1.2, 'up to the gallery')], 'the four piers stand in the walls between hall and corridor')
+    goals = {'altar': (0, 4.9), 'cell 1': (-13.2, -8.4), 'cell 4': (-13.2, 4.2), 'wash room': (-13.2, 8.6), 'table': (12.8, -6), 'sick bed': (13.2, 4.6), 'trunk': (-9, 12.6), 'desk': (0, 12.9), 'store': (9, 13.2)}
+    return F('Lower floor, inside the lower terrace', 0.3, (-16.5, -16.5, 16.5, 16.5), rooms, gaps, things, (8.9, -4.8), goals, [(8.3, -4.2, 9.5, 1.2, 'up to the gallery'), (-9.5, -4.2, -8.3, 1.2, 'up to the gallery')], 'the four piers stand in the walls between hall and corridor') | {'halls': [('front', -11.5, -10.5, 11.5, -8.3), ('back', -11.5, 8.3, 11.5, 10.5), ('left', -11.5, -10.5, -9.5, 10.5), ('right', 9.5, -10.5, 11.5, 10.5)]}
 
 
 def court():
@@ -52,14 +52,14 @@ def court():
     rooms = [('entry', -1.5, 0.0, 1.5, 6.0), ('LAMP PASSAGE', -14.8, 6.0, 14.8, 8.2), ('HALL OF AUDIENCE, 5.2 m high', -6.0, 8.8, 6.0, 14.6), ('scribes', -14.8, 8.8, -6.6, 14.2), ('jar store', 6.6, 8.8, 14.8, 14.2)]
     rooms += [('behind the seat', -6.0, 15.2, 6.0, 17.4), ('HALL OF GUARDS, 19 m long', -2.0, 18.0, 2.0, 37.0), ('TOMB, robbed', -5.0, 37.6, 5.0, 45.0)]
     gaps = [('', -1.4, 8.1, 1.4, 8.9), ('', -11.3, 8.1, -10.1, 8.9), ('', 10.1, 8.1, 11.3, 8.9), ('', -3.2, 14.5, -1.8, 15.3), ('', 1.8, 14.5, 3.2, 15.3), ('', -1.0, 17.3, 1.0, 18.1), ('', -1.0, 36.9, 1.0, 37.7)]
-    gaps += [('', 10.0, 14.1, 11.6, 42.2), ('', 4.9, 40.6, 11.6, 42.2)]
+    gaps += [('', 9.8, 14.1, 11.8, 42.4), ('', 4.9, 40.4, 11.8, 42.4)]
     things = [('empty seat', -1.3, 12.6, 1.3, 14.6)] + [('pillar', x - .4, y - .4, x + .4, y + .4) for x in (-4.4, 4.4) for y in (10.2, 13.0)] + [('petition stone', -.6, 10.8, .6, 11.3)]
     things += [('tablet shelves', -14.8, 13.6, -6.6, 14.2), ('desk', -12.0, 11.0, -10.4, 11.8), ('desk', -9.2, 11.0, -7.6, 11.8), ('lamp', -13.9, 11.1, -13.3, 11.7)]
     things += [('jars', 6.6, 12.7, 9.8, 14.2), ('jars', 11.8, 12.7, 14.8, 14.2), ('jars', 13.5, 8.8, 14.8, 12.7), ('sand', -14.8, 6.0, -13.2, 8.2), ('sand', 13.4, 6.0, 14.8, 8.2)]
     things += [('guard', s * 1.65 - .35, y - .4, s * 1.65 + .35, y + .4) for s in (-1, 1) for y in (20.5, 24.5, 28.5, 32.5)]
     things += [('stone bed, open', -1.2, 41.0, 1.2, 43.4), ('lid, thrown down', -3.6, 41.4, -2.0, 43.2), ("robbers' ropes", 3.4, 38.0, 4.8, 39.4)]
     goals = {'before the seat': (0, 12.0), 'tablets': (-10, 13.0), 'desk': (-11.2, 10.4), 'jars': (9, 12.0), 'passage, left': (-12.6, 7.1), 'passage, right': (12.8, 7.1), 'guards, end': (0, 36), 'stone bed': (0, 40.4), "robbers' tunnel": (10.8, 30)}
-    return F('One floor: a cavern below the face', 0.0, (-16, 0.0, 16, 46.0), rooms, gaps, things, (0, 1), goals, (), "the narrow way on the right, from the jar store round to the tomb, is the robbers' tunnel; the drawn face and rock are not touched")
+    return F('One floor: a cavern below the face', 0.0, (-16, 0.0, 16, 46.0), rooms, gaps, things, (0, 1), goals, (), "the narrow way on the right, from the jar store round to the tomb, is the robbers' tunnel; the drawn face and rock are not touched") | {'halls': [('lamp passage', -13.2, 6.0, 13.4, 8.2), ('behind the seat', -6, 15.2, 6, 17.4), ('guards', -1.3, 18, 1.3, 37), ('tunnel', 9.8, 14.2, 11.8, 42.4)]}
 
 
 def sun():
@@ -89,10 +89,10 @@ def yard():
     names = ("master's room", 'drivers, six beds', 'COMMON ROOM', 'keeper, by the stair', 'strong room')
     cut = (-14.3, -8.06, -1.61, 4.83, 11.28, 14.3)
     for k in range(5):
-        x = -14.5 + 29 / 9 * (2 * k + .5); rooms.append((names[k], cut[k] + (.1 if k else 0), 9.0, cut[k + 1] - (.1 if k < 4 else 0), 12.3)); gaps.append(('', x - .55, 8.7, x + .55, 9.1)); goals[names[k]] = (x, 9.6)
+        x = -14.5 + 29 / 9 * (2 * k + .5); rooms.append((names[k], cut[k] + (.1 if k else 0), 9.0, cut[k + 1] - (.1 if k < 4 else 0), 12.3)); gaps.append(('', x - .6, 8.7, x + .6, 9.1)); goals[names[k]] = (x, 9.6)
     for s, nn in ((-1, ('two beds', 'drivers, four beds', 'saddles')), (1, ('merchant', 'two beds ', 'linen'))):
         for k, (a, b) in enumerate(((-9.8, -3.1), (-2.9, 3.9), (4.1, 7.4))):
-            y = -10 + 3.5 * (2 * k + .5); x0, x1 = sorted((s * 11.0, s * 14.3)); rooms.append((nn[k], x0, a, x1, b)); g = sorted((s * 10.7, s * 11.1)); gaps.append(('', g[0], y - .55, g[1], y + .55)); goals[nn[k]] = (s * 11.6, y)
+            y = -10 + 3.5 * (2 * k + .5); x0, x1 = sorted((s * 11.0, s * 14.3)); rooms.append((nn[k], x0, a, x1, b)); g = sorted((s * 10.7, s * 11.1)); gaps.append(('', g[0], y - .6, g[1], y + .6)); goals[nn[k]] = (s * 11.6, y)
             if k < 2:
                 things += [('bed', *sorted((s * 14.3, s * 12.4))[:1], b - 1.0, sorted((s * 14.3, s * 12.4))[1], b), ('bed', sorted((s * 14.3, s * 12.4))[0], a + (2.9 if k else 0.0) - (0 if k else 0), sorted((s * 14.3, s * 12.4))[1], a + (3.9 if k else 1.0))]
     things += [('bed', -14.3, 11.0, -12.3, 12.3), ('desk', -10.4, 11.6, -8.8, 12.3)] + [('bunks', -7.9 + 2.1 * k, 11.3, -5.9 + 2.1 * k, 12.3) for k in range(3)]
@@ -145,6 +145,10 @@ def check(f):
         a, b, c, d = (*cell(r[1:3]), *cell(r[3:5]))
         if not any(a + 8 <= i <= c - 8 and b + 8 <= j <= d - 8 for i, j in seen):
             bad.append('cannot get into ' + r[0])
+    bad += ['doorway under 1.2 m at %.1f, %.1f' % r[1:3] for r in f['gaps'] if max(r[3] - r[1], r[4] - r[2]) < 1.199]
+    for t, a, b, c, d in f.get('halls', ()):  # the clear part of each hallway: 2 m wide, and nothing solid in it
+        if min(c - a, d - b) < 1.999 or any(min(c, o[3]) - max(a, o[1]) > .01 and min(d, o[4]) - max(b, o[2]) > .01 for o in f['things']):
+            bad.append('hallway not 2 m clear: ' + t)
     return bad
 
 
