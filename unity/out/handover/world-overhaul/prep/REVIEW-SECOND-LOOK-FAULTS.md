@@ -101,3 +101,12 @@ By `cleanup-1-4`, 2026-12-23, by reading, after the owner's yes. **Verdict: one 
 - **The mouse, to mend.** The turn stops when `look` is over 0.2 in one frame. `look` is 0.05 for each count of the mouse, times the sensitivity, so it takes more than 4 counts in a single frame. At 144 frames a second that is some 580 counts a second; with the sensitivity at its lowest (0.2) it is 20 counts a frame, five times as much. Below that the view pulls against the hand until the turn is done. It also depends on the frame rate. Better: add up how far the hand has moved since the turn began, before the sensitivity, and stop at a small sum. A knock on the desk then still does nothing.
 - **A fight.** Nobody can be spoken to while a beast fights (`Folk.Tell` takes the line away, and `Use` needs it), so no turn begins in a fight, save when the beast starts in the instant the answer is on its way. A turn already begun does run on. Asked for with the same mend: no turn begins, and one under way stops, while `Hunts.Here.Threatened`.
 - **The menu's words** "Calm camera in flight" lose "in flight" (`Menus.cs`), as that setting stops this turn too.
+
+# 7, third look: `seen-when-speaking.patch` (`b0adfb50`)
+By `cleanup-1-4`, 2026-12-23, by reading. **Verdict: cleared for B2's pack. Never run.** It goes on today's live files, which already hold B1's six fault drafts, and comes out alone. It must come off before `window-through-leaves`.
+
+- **The mouse: mended.** The hand's way is added up since the turn began, before the sensitivity, so neither the frame rate nor the setting matters. Up and down count too.
+- **A fight: mended.** No turn begins and one under way stops. It is not made up for afterwards.
+- **`SlowHand`, read hardest:** an elder can be spoken to again at once, for the engine always offers it. The mouse event is queued after `Update` and read by the camera in the next frame, and never more than 3 counts go in one frame. Left alone the turn takes about a second (worked out from its smoothing, not measured), so the limit of half a second tells the two apart. If the events never arrive, the line fails, as it should.
+- **If that line fails in the pack,** look first whether the queued mouse reached the game: "0 degrees" or a full turn of about 36 points there, and not at the camera.
+- **No check of its own:** the fight. Speak with somebody as a beast comes.
