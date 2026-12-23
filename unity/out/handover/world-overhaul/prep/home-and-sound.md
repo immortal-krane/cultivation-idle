@@ -250,7 +250,7 @@ The owner approved more sounds. **Nobody has listened to any of this, and nothin
 | `sound-4-folk` | Townsfolk by man, woman, old man, old woman, child; 40 named people |
 | `sound-5-nature` | Market murmur, surf, sea caves, jungle nights, camels, a wagon and other calls, by land and hour |
 
-In that order, after `sound-1-lands`; the last three need `sound-2`. The folder `sounds/Assets` is copied over `unity/AscendantDaoSteam/Assets` first.
+In that order, after `sound-1-lands`; the last three need `sound-2`. The folder `sounds/Assets` is copied over `unity/AscendantDaoSteam/Assets` **after `sound-2` is on**: the rule that keeps the Park Service cuts out of git is in that patch.
 
 `sound-6-fright` goes on **after `living-world/1-people-mind`**, whose `Crowd.Frightened` it reads: when a street takes fright, two people at most cry out, then nobody for 8 seconds.
 
@@ -288,6 +288,8 @@ In that order, after `sound-1-lands`; the last three need `sound-2`. The folder 
 - **Compiled once, in a private copy outside Unity**, with leave from lands-13-16: home, sound 1 to 6, living-world 1 to 3b and fights 1 to 4 together, 0 errors; after the mends below again, with `insides-great` too, 0 errors. Not with `caves-and-crafts` or `cheap-wins`. Still never run.
 
 ### Mended after the review by cleanup-1-4
+
+Cleared by reading, 2026-12-23 (66b524c5). For later: a shop that is open has no wall in front, so its keeper need not sound muffled from the street.
 
 - The roof rule asked the weather's map, which is wrong far off and counts eaves as a wall. It now asks the buildings.
 - The map's own sounds could never play; a small `Up` on `MapScreen` puts that right.
