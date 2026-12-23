@@ -41,7 +41,8 @@ def cut(c):
         out, y = plain(p), p[..., 1]
         mid, edge, path, bed = (np.interp(y, [q[0] for q in line], [q[1] for q in line]) for line in (MID, EDGE, PATH, BED))
         near = np.abs(p[..., 0] - mid) < HALF + 1.2  # in the cleft only: the gallery and the graves have floors of their own
-        lip = np.minimum(mid + edge + 0.16 * np.sin(1.7 * y) + 0.1 * np.sin(3.9 * y) - p[..., 0], path - p[..., 2])
+        slant = 1.8 * np.clip(y - 39.4, 0, 1) * (path - p[..., 2])  # where the bed comes up to it, its side is a slope and no step
+        lip = np.minimum(mid + edge + 0.16 * np.sin(1.7 * y) + 0.1 * np.sin(3.9 * y) - p[..., 0] + slant, path - p[..., 2])
         rock = np.maximum(lip, bed - p[..., 2])
         return np.where(near & (y > 6.0), np.maximum(out, rock), out)
     c.field = with_path
