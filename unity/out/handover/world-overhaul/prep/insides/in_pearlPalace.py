@@ -32,7 +32,7 @@ h.windows += storey_windows((UX, UY), 7, 4, V, 2.3, win=(0.78, 0.42))
 # The stair: up toward the front, a landing, and back. 6.2 m of it.
 LOW, HIGH, FOOT, TURN, HEAD = (10.05, 11.3), (8.75, 10.0), 4.5, -0.2, 3.05
 MID = G + (U - G) * (FOOT - TURN) / (FOOT - TURN + HEAD - TURN)
-UP, WELL = (8.7, bx, -1.34, HEAD), (8.7, 10.05, -0.4, HEAD)
+UP, WELL = (8.7, bx, -1.34, HEAD), (8.7, 10.05, -0.55, HEAD)  # the well: long enough for a head coming down
 
 # .. the ground floor
 h.wing('hall', hours=(6, 21))
