@@ -43,7 +43,8 @@ The numbers are only an example. Each inside is a room model `<name>Room<n>`, of
 7. Huts on one deck (`diversHouse`) are simply three insides, each with its own door.
 
 ## Special ones
-- **`buriedCourt`:** no open model. A cavern model named **`cavernCourt`**, made as the mines' (`caverns.py`), is hooked up by itself behind the arched way: one goes in at y 11 and comes out at y 8. The way's end should look dark.
+- **`buriedCourt`:** no open model. A cavern model named **`cavernCourt`**, made as the mines' (`caverns.py`), is hooked up by itself behind the arched way: one goes in at y 11 and comes out at y 8. The solid rock begins at y 11.1. It needs the spots `arrive` and `leave`, as the mines have. **People come only if one of its places has the look `miner`:** say if you want others, and I will change that line. The way's end should look dark.
+- **`caravanserai`:** one inside, `kind: 'inn'`, one room model for all eleven rooms. **Each room has its own door on the gallery** (`leaf: 'single'`; `face` 90 for the left range, 0 for the back, 270 for the right; `step` 0.8) and its own box in `within`. The yard, the arch and the gallery stay outside: no door there, and beasts go in and out as today. Each person's `way` starts at the door of their own room. Few lamps: one open door brings in the furniture of all eleven, and all their lamps when you are within 14 m.
 - **Gates over the roads (`cinderGate`):** hooked up, same `insides`.
 - **City gates, towers, perches, the hulk:** same `insides`. They needed no code of their own.
 - **Camp tents, boats and mills' wheelhouses** are set down as scenery by other code and **do not open yet.** Say if you draw one, and I will add it.

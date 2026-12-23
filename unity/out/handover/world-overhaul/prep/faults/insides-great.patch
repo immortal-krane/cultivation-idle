@@ -115,7 +115,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs b/unity/Asce
  
 +        // ---- A great building (Editor/GreatInsides.cs) has several insides, each a Doorway of its own. None of this is set on any other.
 +        /// <summary>A way in: its sill's own frame, +z out of the building; no leaves: an opening nothing shuts. `step`: how far out one stands before it.</summary>
-+        [System.Serializable] public struct Way { public Transform at; public Transform[] leaves; public Collider shut; public float step; }
++        [System.Serializable] public struct Way { public Transform at; public Transform[] leaves; public Collider shut; public float step; /* its +z as it lies in the world, in a mirrored building too */ public Vector3 Out { get { return at.TransformVector(Vector3.forward).normalized; } } }
 +        public Way[] ways = new Way[0];
 +        /// <summary>The rest of this inside: a hallway's bends, the floors above.</summary>
 +        public Bounds[] also = new Bounds[0];
@@ -135,7 +135,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs b/unity/Asce
 +        /// <summary>Where one comes in from outside: this, or for a joined one the first of its neighbours with a door.</summary>
 +        public Doorway Front { get { if (joined) foreach (var d in house) if (d != null && d.ways.Length > 0) return d; return this; } }
 +        /// <summary>Straight out of the first door.</summary>
-+        public Vector3 Outward { get { var d = Front; return d.ways.Length > 0 ? d.ways[0].at.forward : transform.forward; } }
++        public Vector3 Outward { get { var d = Front; return d.ways.Length > 0 ? d.ways[0].Out : transform.forward; } }
 +        /// <summary>In any of the building's insides.</summary>
 +        public bool Under(Vector3 at) { if (Inside(at)) return true; foreach (var d in house) if (d != null && d != this && d.Inside(at)) return true; return false; }
 +        float[] swung = new float[0], held = new float[0]; bool[] by = new bool[0]; Quaternion[][] hung = new Quaternion[0][]; bool glimpsed;
@@ -200,7 +200,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs b/unity/Asce
 +                for (int i = 0; i < w.leaves.Length; i++) w.leaves[i].localRotation = hung[k][i] * Quaternion.Euler(0, i == 0 ? -swing : swing, 0);
 +                if (w.shut != null) w.shut.enabled = swung[k] < 0.45f;
 +                Ajar = Mathf.Max(Ajar, swung[k]);
-+                glimpsed |= swung[k] > 0f && (eye == null || Vector3.Dot(eye.transform.position - w.at.position, w.at.forward) > -0.6f);
++                glimpsed |= swung[k] > 0f && (eye == null || Vector3.Dot(eye.transform.position - w.at.position, w.Out) > -0.6f);
 +            }
 +            if (plan == null) return;
 +            bool seen = In; foreach (var d in house) seen |= d != null && d.glimpsed;
