@@ -128,8 +128,8 @@
     {"model": "reedHut", "at": [-2352, -5186], "facing": 30},
     {"model": "reedHut", "at": [-2360, -5080], "facing": 110},
     {"model": "fishPens", "at": [-2372, -5134], "facing": 90},
-    {"id": "sunkenShrine", "name": "the Sunken Shrine", "model": "fenShrine", "at": [-3130, -5330], "facing": 180, "keeps": "sunkenShrine", "stand": 6, "pool": 30},
-    {"id": "poolOfLights", "name": "the Pool of Lights", "model": "poolOfLights", "at": [-3108, -5452], "facing": 180, "keeps": "poolOfLights", "stand": 10.95, "pool": 24},
+    {"id": "sunkenShrine", "name": "the Sunken Shrine", "model": "fenShrine", "at": [-3130, -5330], "facing": 180, "keeps": "sunkenShrine", "stand": 4.6, "floor": 0.82, "pool": 30},
+    {"id": "poolOfLights", "name": "the Pool of Lights", "model": "poolOfLights", "at": [-3108, -5452], "facing": 180, "keeps": "poolOfLights", "stand": 10.95, "floor": 0.25, "pool": 24},
     {"model": "fenRing", "at": [-3108, -5526], "facing": 180, "pool": 13},
     {"model": "fenArches", "at": [-3190, -5392], "facing": 60, "pool": 13},
     {"model": "fenArches", "at": [-3040, -5392], "facing": 300, "pool": 13},
@@ -152,7 +152,7 @@
     {"model": "fenColumns", "at": [-1660, -5560], "facing": 30, "pool": 13},
     {"model": "fenArch", "at": [-1600, -5900], "facing": 330, "pool": 13},
     {"model": "drownedPagodaLeaning", "at": [-2420, -5560], "facing": 200, "pool": 13},
-    {"id": "hpLanternBridge", "name": "the Bridge of Lanterns", "model": "lanternBridge", "at": [-3560, -5360], "facing": 66, "keeps": "hpLanternBridge", "stand": 19.9, "pool": 22},
+    {"id": "hpLanternBridge", "name": "the Bridge of Lanterns", "model": "lanternBridge", "at": [-3560, -5360], "facing": 66, "keeps": "hpLanternBridge", "stand": 21.5, "floor": 1.0, "pool": 22},
     {"model": "fenLantern", "at": [-2420, -4950], "facing": 0, "pool": 6},
     {"model": "fenLantern", "at": [-2700, -4850], "facing": 0, "pool": 6},
     {"model": "fenLantern", "at": [-2560, -5230], "facing": 0, "pool": 6},
@@ -234,7 +234,7 @@
   "walks": [
     {"id": "hallWalk", "name": "the hall walk", "points": [[-2178, -5118], [-2210, -5114], [-2254, -5116]], "deck": 1.6, "wide": 3.4},
     {"id": "northWalk", "name": "the north lane of Lampwick", "points": [[-2180, -5088], [-2214, -5074], [-2258, -5070], [-2300, -5080], [-2319, -5104]], "deck": 1.6},
-    {"id": "southWalk", "name": "the south lane of Lampwick", "points": [[-2176, -5150], [-2214, -5162], [-2254, -5176], [-2290, -5172], [-2314, -5150], [-2319, -5116]], "deck": 1.6},
+    {"id": "southWalk", "name": "the south lane of Lampwick", "points": [[-2176, -5146.5], [-2186, -5148.5], [-2214, -5162], [-2254, -5176], [-2290, -5172], [-2314, -5150], [-2319, -5116]], "deck": 1.6},
     {"id": "treeWalk", "name": "the walk to the lantern tree", "points": [[-2300, -5074], [-2348, -5030], [-2440, -4990], [-2560, -4960], [-2660, -4890], [-2780, -4880], [-2900, -4830], [-3012, -4806]], "deck": 1.6},
     {"id": "shrineWalk", "name": "the long walk to the shrine", "points": [[-2340, -5112], [-2430, -5140], [-2520, -5110], [-2630, -5170], [-2740, -5200], [-2840, -5270], [-2930, -5330], [-2990, -5400], [-3018, -5410]], "deck": 1.6, "ends": [1.6, 1.0]},
     {"id": "ringEast", "name": "the white causeway, its east side", "points": [[-3018, -5410], [-3002, -5450], [-3020, -5494], [-3064, -5520], [-3092, -5526]], "deck": 1.0, "of": "causeway"},
@@ -244,7 +244,8 @@
     {"id": "backWalk", "name": "the causeway behind the shrine", "points": [[-3214, -5404], [-3290, -5376], [-3360, -5350], [-3408, -5334]], "deck": 1.0, "of": "causeway"},
     {"id": "bridgeWalk", "name": "the causeway that stops", "points": [[-3432, -5332], [-3490, -5336], [-3542, -5352]], "deck": 1.0, "of": "causeway"},
     {"id": "drownedWalk", "name": "the walk to the drowned shrines", "points": [[-3010, -5490], [-2960, -5560], [-2890, -5620], [-2800, -5690]], "deck": 1.2},
-    {"id": "brideWalk", "name": "the bride's walk", "points": [[-905, -6334], [-905, -6360], [-905, -6396], [-905, -6425]], "deck": 1.8, "wide": 3.4, "of": "causeway"}
+    {"id": "brideWalk", "name": "the bride's walk", "points": [[-905, -6334], [-905, -6360], [-905, -6396], [-905, -6425]], "deck": 1.8, "wide": 3.4, "of": "causeway"},
+    {"id": "shrineSteps", "name": "the causeway down to the shrine's steps", "points": [[-3130, -5352], [-3130, -5337.2]], "deck": 1.0, "ends": [1.0, 0.16], "of": "causeway"}
   ],
   "afloat": [
     {"model": "junkReefed", "at": [-975, -6475], "facing": 60},
@@ -281,7 +282,7 @@
   "seats": [
     {"id": "seatLampwick", "name": "the seat over the lamplit water", "at": [-2170, -5070], "within": 160, "on": "shore"},
     {"id": "seatTree", "name": "the seat under the lanterns", "at": [-3010, -4780], "within": 200, "on": "shore"},
-    {"id": "seatShrine", "name": "the seat facing the white arches", "at": [-3420, -5330], "within": 200, "on": "shore"},
+    {"id": "seatShrine", "name": "the seat facing the white arches", "at": [-3420, -5300], "within": 8, "on": "shore", "face": [-3130, -5330]},
     {"id": "seatWillows", "name": "the seat under the pale willows", "at": [-1700, -4760], "within": 420, "on": "wood"},
     {"id": "seatSea", "name": "the seat on the south shore", "at": [-400, -6500], "within": 130, "on": "shore"},
     {"id": "seatTallow", "name": "the seat over the fields", "at": [-20, -5460], "within": 360, "on": "hill"}
