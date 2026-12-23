@@ -1,0 +1,185 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Resources/CaveWater.shader b/unity/AscendantDaoSteam/Assets/Resources/CaveWater.shader
+new file mode 100644
+index 0000000..1e774d2
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Resources/CaveWater.shader
+@@ -0,0 +1,78 @@
++// Still water under the ground: dark, with the lamps in it and a little of the lit rock round it, and no sky. The ponds outside wear
++// Unity's own shiny material, which mirrors the day's sky wherever it lies: down here that shone like a hole into daylight.
++// Put on by CaveWater.cs as a cavern comes in.
++Shader "AscendantDao/CaveWater"
++{
++    Properties { _BaseColor ("Water", Color) = (0.18, 0.28, 0.26, 1) }
++    SubShader
++    {
++        Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Opaque" "Queue" = "Geometry" }
++        HLSLINCLUDE
++        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
++        CBUFFER_START(UnityPerMaterial)
++            float4 _BaseColor;
++        CBUFFER_END
++        struct A { float4 v : POSITION; };
++        struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float fog : TEXCOORD1; };
++        V Vert(A i) { V o; o.ws = TransformObjectToWorld(i.v.xyz); o.cs = TransformWorldToHClip(o.ws); o.fog = ComputeFogFactor(o.cs.z); return o; }
++        ENDHLSL
++        Pass
++        {
++            Name "ForwardLit"
++            Tags { "LightMode" = "UniversalForward" }
++            HLSLPROGRAM
++            #pragma target 3.5
++            #pragma vertex Vert
++            #pragma fragment Frag
++            #pragma multi_compile _ _ADDITIONAL_LIGHTS
++            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
++            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
++            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
++            #include "Assets/Shaders/Rock.hlsl"
++
++            half4 Frag(V i) : SV_Target
++            {
++                float3 p = i.ws, view = GetWorldSpaceNormalizeViewDir(p); float away = distance(p, _WorldSpaceCameraPos);
++                // Hardly a ripple, and none far off, where it would only flicker.
++                float3 q = float3(p.x * 1.7 + _Time.y * 0.11, _Time.y * 0.16, p.z * 1.7); float e = 0.12, h = RockNoise(q), calm = 0.05 * saturate(1.3 - away / 24);
++                float3 n = normalize(float3((h - RockNoise(q + float3(e, 0, 0))) / e * calm, 1, (h - RockNoise(q + float3(0, 0, e))) / e * calm));
++                float mirror = 0.02 + 0.98 * pow(1 - saturate(dot(n, view)), 5); // how much of what is over it shows in it, more the flatter one looks
++                half3 light = SampleSH(n), about = light, shine = 0;
++                #if defined(_ADDITIONAL_LIGHTS)
++                    InputData inputData = (InputData)0; inputData.positionWS = p; inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.cs);
++                    uint pixelLightCount = GetAdditionalLightsCount();
++                    LIGHT_LOOP_BEGIN(pixelLightCount)
++                        Light l = GetAdditionalLight(lightIndex, p); half3 comes = l.color * l.distanceAttenuation; float glint = saturate(dot(n, normalize(l.direction + view)));
++                        light += comes * saturate(dot(n, l.direction)) * 0.5; about += comes * 0.5;
++                        shine += comes * (pow(glint, 420) * 3 + pow(glint, 60) * 0.12);
++                    LIGHT_LOOP_END
++                #endif
++                // `about`: the rock round it, as bright as the lamps make it here. The 0.12 is what keeps a pool from being a black hole where no lamp reaches.
++                half3 c = _BaseColor.rgb * (light + 0.12) + RockMid * about * mirror + min(shine, 4);
++                return half4(MixFog(c, i.fog), 1);
++            }
++            ENDHLSL
++        }
++        Pass
++        {
++            Name "DepthOnly"
++            Tags { "LightMode" = "DepthOnly" }
++            ColorMask R
++            HLSLPROGRAM
++            #pragma vertex Vert
++            #pragma fragment Frag
++            half Frag(V i) : SV_Target { return i.cs.z; }
++            ENDHLSL
++        }
++        Pass
++        {
++            Name "DepthNormals"
++            Tags { "LightMode" = "DepthNormals" }
++            HLSLPROGRAM
++            #pragma vertex Vert
++            #pragma fragment Frag
++            half4 Frag(V i) : SV_Target { return half4(0, 1, 0, 0); }
++            ENDHLSL
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Resources/CaveWater.shader.meta b/unity/AscendantDaoSteam/Assets/Resources/CaveWater.shader.meta
+new file mode 100644
+index 0000000..380a241
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Resources/CaveWater.shader.meta
+@@ -0,0 +1,9 @@
++fileFormatVersion: 2
++guid: 86d0e840620e4238b354d4c8068dfd48
++ShaderImporter:
++  externalObjects: {}
++  defaultTextures: []
++  nonModifiableTextures: []
++  userData: 
++  assetBundleName: 
++  assetBundleVariant: 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/CaveWater.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/CaveWater.cs
+new file mode 100644
+index 0000000..fce2334
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/CaveWater.cs
+@@ -0,0 +1,36 @@
++// The water in a cavern (caverns.py, `water`) wears the ponds' material, which mirrors the day's sky: in the dark it shone pale blue, like
++// a hole into daylight. As a cavern comes in, its water alone gets a dark one of its own (Resources/CaveWater.shader). The sky is not
++// turned off for all that lies underground: carts, rails and timber out of the lamps' reach are seen by that little sheen.
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public static class CaveWater
++    {
++        const string Pond = "own_pondWater"; // FoothillsPlants.cs, OwnMaterial
++        static Material still;
++
++        /// <summary>Gives a cavern's water its own look. `-skywater` leaves it as it was, to see that the check can fail.</summary>
++        public static void Dress(RoomPlan plan)
++        {
++            if (Route.Flag("-skywater")) return;
++            foreach (var r in plan.GetComponentsInChildren<Renderer>(true))
++            {
++                var own = r.sharedMaterials; bool wet = false;
++                for (int i = 0; i < own.Length; i++) if (Mirrors(own[i])) { if (still == null && !Make(own[i])) return; own[i] = still; wet = true; }
++                if (wet) r.sharedMaterials = own;
++            }
++        }
++
++        /// <summary>For the checks: water in a cavern that still mirrors the sky.</summary>
++        public static bool Amiss(RoomPlan plan) { foreach (var r in plan.GetComponentsInChildren<Renderer>(true)) foreach (var m in r.sharedMaterials) if (Mirrors(m)) return true; return false; }
++
++        static bool Mirrors(Material m) { return m != null && m.name.StartsWith(Pond); }
++
++        static bool Make(Material pond)
++        {
++            var shader = Resources.Load<Shader>("CaveWater"); if (shader == null || !shader.isSupported) { Debug.LogError("[CaveWater] its shader is not in this pack"); return false; }
++            still = new Material(shader) { name = "Water underground" }; still.SetColor("_BaseColor", pond.GetColor("_BaseColor")); return true;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/CaveWater.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/CaveWater.cs.meta
+new file mode 100644
+index 0000000..a7e919d
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/CaveWater.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: b7526487bde24700b7ef7af47b36ea0c
+\ No newline at end of file
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+index 957d6a4..fe678b5 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+@@ -33,6 +33,7 @@ namespace AscendantDao.Game
+                 string rock = p.region == "azureFoothills" ? "" : p.region;
+                 if (u.Mine && u.RockOf != rock) { bad++; said.Add("FAIL " + p.title + " (" + inside + "): in the rock of " + (u.RockOf == "" ? "the Foothills" : u.RockOf) + ", and it lies in " + p.region); }
+                 if (u.OreAmiss) { bad++; said.Add("FAIL " + p.title + " (" + inside + "): its seams are not its land's own ore"); }
++                if (u.WaterAmiss) { bad++; said.Add("FAIL " + p.title + " (" + inside + "): its water mirrors the day's sky"); }
+                 w.Teleport(u.transform.TransformPoint(new Vector3(0, 0.3f, 7f)), u.transform.eulerAngles.y + 180f); k.rig.follow.yaw = u.transform.eulerAngles.y + 180f; yield return new WaitForSeconds(1.5f);
+                 if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "under-" + p.id.Replace(":", "-") + "-mouth.png")); yield return new WaitForSeconds(0.5f); }
+                 w.steerTo = u.transform.TransformPoint(new Vector3(0, 0, Mathf.Min(-9f, u.entry.min.z))); yield return Until(() => Underground.Now == u, 60f); w.steerTo = null; yield return new WaitForSeconds(1.5f);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
+index ce969d9..78bdb0c 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
+@@ -85,7 +85,7 @@ namespace AscendantDao.Game
+             if (prefab == null && !common) { common = true; coming = Resources.LoadAsync<GameObject>(room); return; }
+             if (prefab == null) { Debug.LogError("[Underground] no cavern " + room); enabled = false; return; }
+             var go = Instantiate(prefab, transform, false); go.name = "Cavern"; go.transform.localPosition = below;
+-            plan = go.GetComponent<RoomPlan>(); plan.Solidify(); ores = ""; if (Mine) Ores(prefab.name); plan.Show(false, false); came = prefab.name; dressed = false; if (Mine) Dress();
++            plan = go.GetComponent<RoomPlan>(); plan.Solidify(); ores = ""; if (Mine) Ores(prefab.name); CaveWater.Dress(plan); plan.Show(false, false); came = prefab.name; dressed = false; if (Mine) Dress();
+             foreach (var p in plan.places) { if (p.act == "arrive") arrive = p; else if (p.act == "leave") leave = p; }
+             bool court = room.EndsWith("cavernCourt"); // the buried court has a guardian and a copyist, not miners
+             if (crowd != null && System.Array.Exists(plan.places, p => court ? !string.IsNullOrEmpty(p.look) : p.look == "miner")) people = new Household(new Household.House { frame = go.transform, use = court ? "court" : "cavern", seed = seed, from = 6f, until = 20f }, plan, crowd);
+@@ -121,6 +121,9 @@ namespace AscendantDao.Game
+         /// <summary>For the checks: a mine whose seams should have become its land's own ore, and did not.</summary>
+         public bool OreAmiss { get { return Mine && plan != null && ores == "" && MineOre.Asked(plan, LandId); } }
+ 
++        /// <summary>For the checks: its water mirrors the day's sky (CaveWater.cs).</summary>
++        public bool WaterAmiss { get { return plan != null && CaveWater.Amiss(plan); } }
++
+         /// <summary>The seams, in the ore of the land (MineOre.cs), set off from its rock.</summary>
+         void Ores(string cavern)
+         {

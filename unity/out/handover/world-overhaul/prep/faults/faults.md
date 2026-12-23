@@ -904,3 +904,26 @@ Found from Red Dust's 30 WRONG houses in B1. Worked out on paper from the built 
 3. `sync-models.mjs`, then "Ascendant Dao / World / Make the rooms again", then the pack.
 
 **Proof:** `-savecheck under -shots`. `under-redDust-mineKilnrow-3-stand` (the player's back has colour, the burnt bricks are red), `-4-stand` (both stacks at the back plain to see, a lantern above them, not over the miner) and `-6-stand` (the jars' own colours). The line for the Kilnrow diggings must still say PASS, 7 places, and a frame about as long as before (3.2 ms in B1): three more lights.
+
+## The water in the caves shines pale blue (fault 13): `dark-cave-water.patch` (drafted 2026-12-23)
+**Seen in pictures:** Soul Valley's stream (`b1/under/under-soulValley-mine-0-arrive`: about 84, 103, 127 in a mine lit by one lamp). The Spring Cave's pool does the same, larger (`a5/under/under-springCave-1-meditate` and `-3-pool`): a flat blue sheet in the dark.
+
+**Cause, from the code and those pictures:** the caves' water wears the ponds' material (`own_pondWater`: Unity's Lit, smoothness 0.9), and Lit mirrors the scene's day sky wherever a thing lies. `DayLight.Apply` darkens light and haze underground, never that mirror.
+
+**Not done the way the run list says** (`RenderSettings.reflectionIntensity` to 0 with `deep`), for two reasons:
+- It is not certain to work. In our URP that number is multiplied in only for materials with their reflections switched off (`UniversalRenderPipeline.cs` 2545). For the rest a value from inside Unity is used, and whether the number is in it cannot be read.
+- If it works, it darkens carts, rails, timber and tools as well, just when Kilnrow's mine is called too dark (fault 14).
+
+**The mend:** as a cavern comes in, its water alone gets a dark material (`Resources/CaveWater.shader`, put on by `CaveWater.cs`): the pond's own colour, the lamps glinting in it, a little of the lit rock at a flat angle, hardly a ripple, no sky. The ponds' material is not changed, so water outside stays as it is.
+
+**Files:** new `Scripts/Game/CaveWater.cs` and `Resources/CaveWater.shader`, both with their `.meta`; one call in `Underground.cs`; one line in `CavernTour.cs`. No kit, no rooms, no land: a pack only. Nothing in the save.
+
+**The proof:** `-savecheck under -shots`.
+1. First once with `-skywater`, which leaves the water as it was: every cavern with water must say FAIL, "its water mirrors the day's sky" (Soul Valley's mine, the shared mine wherever it is used, the Spring Cave, the Hermit's Cave).
+2. Then without: none may say it. The line proves only that the material was changed. **How it looks is for the eye:** `under-soulValley-mine-0-arrive` (no pale patch behind the lamp), `under-springCave-1-meditate` and `-3-pool` (dark water with the lamps in it, not a black hole).
+3. Any pond outside, as before.
+4. Unity's console after the import: no error in `CaveWater.shader`.
+
+**Tried:** `together.cjs` with the seven other drafts still waiting (`ink-off-knolls`, `seen-when-speaking`, `tiger-keeps-clear`, `weather-at-once`, `cloudrest-five`, `grass-trial`, `3-land-beyond`): ALL PASS, and it comes out alone. The shader compiles outside Unity, all passes, with and without lamps. **Not seen in the game, no frame timed.** If it is too dark or too bright: the `0.12` in the shader.
+
+**On the way:** `seen-when-speaking.patch` no longer went on, as a line beside its own in `Settings.cs` has changed since. It is made anew for today's files. The lines it changes are the same as those cleared in `b0adfb50`.
