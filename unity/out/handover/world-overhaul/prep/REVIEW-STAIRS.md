@@ -28,3 +28,11 @@ By `cleanup-1-4`, 2026-12-23. By reading, and by measuring the built lands' file
 - `saltTower`, `firstFurnace`, the mills: right.
 - **The sets are right:** `frost.py` and `willow.py` are in the shared kit; `redland`, `mire` and `ember` are sets.
 - **The patch goes on** after `insides-parts`, `pier-lantern` and `caverns-kit`, and `mill-in-canal` goes on after it.
+
+## The gates' missing mend, `stairs-gates.patch` (`7abe3ce7`), 2026-12-23
+**Cleared by reading.** With it, all stair mends are cleared. The two patches go in together or not at all. Not compiled or run.
+- **Tried on the measured ground:** I walked a body 0.35 m round up to all 85 gates, with the numbers from both patches (now in `stairs/gates.cjs`). With the new kit alone, 21 gates have a step over 0.3 m; my first count of 13 left out the body's width. With this patch: none, and no step is over 0.18 m.
+- **What the reports should say:** steps at 24 gates: Azure 8, Red Dust 11, Ember 5. Not 4, 6 and 3.
+- Houses and shops get the same steps as before: only the code was moved.
+- **To look at:** Azure's gate at 171 east, -100 north gets 8 steps, 2.4 m out into its lane.
+- **Villagers and gates, as today, not made worse:** yes, `TooHigh` keeps them out of all 18 rich gates, and of 33 of the 67 plain ones too, for a gate is drawn up to 8% taller than its model and any small drop does the rest. Nobody lives in those courtyards. Now that gates have steps, the limit could be higher for them: a wish for later, and not part of this.
