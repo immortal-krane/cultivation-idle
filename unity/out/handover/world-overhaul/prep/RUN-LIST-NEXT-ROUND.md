@@ -39,6 +39,12 @@ Each needs a reader who did not write it.
 3. Copy `unity/Builds/World` beside itself once it has passed (4.2 GB). That is the way back.
 4. Take the "before" pictures of a fight, a street in the rain and the ten mines from tonight's pack.
 
+**The torn Mother Tree, before group 1** (`faults/too-big-to-join.patch`, in `KitStreet.cs`, read and cleared by `cleanup-1-4`, not compiled):
+1. The cause is proven from the pack of 01:46 (`1458178b`): the joined mesh of her nearest level, 73,838 points, has short point numbers, and just its last two parts have run over. Of 3,151 joined meshes hers is the only one.
+2. Her saved tile is mended by hand, 2026-12-23: `Built/venomJungle/Tiles/T-18_22.unity`, `motherTree_LOD0` has lost Batching Static alone. The builder does the same when Venom is built again.
+3. After the pack: `node unity/out/handover/world-overhaul/prep/faults/joined.cjs unity/Builds/World/AscendantDao_Data/data.unity3d` must say "torn: none". Then a close picture under her deck (story `barefoot`, last step).
+4. **Count the new insides against 65,535 points in one level before they go in.** Near it today: `cavern_kilnrow` 62,416, `furnacePalace` 61,026.
+
 ## A1. The patches, group by group (45 min, *est.*)
 Put in one group, let Unity compile, read the console: 0 errors. Then the next. Commit after each good group.
 
@@ -129,9 +135,9 @@ The door code runs for the first time here, so one land carries it before five d
 
 | Step | Time |
 | --- | --- |
-| `insides-parts`, then `mill-in-canal`, `pier-lantern`, `caverns-kit`. `stand-in-front` | 5 |
+| `insides-parts`, then `mill-in-canal`, `pier-lantern`, `caverns-kit`. `stand-in-front`. Then `faults/swept-towns`, `faults/caravan-rest-level` | 5 |
 | Kit: copy `insides.py`, the **passed** `in_*.py` and the four `cave_*.py`; build the shared kit, Red Dust's sets and `caves`. The log must say "SHEET kept as it was". Compare the kit with a copy from before: only new models may differ | 15 |
-| Dry run; compare the kept places | 4 |
+| Dry run **with every patch on that Red Dust will be built with**; compare the kept places with `batch/x-rest` (`cmp.py` there shows how). **Red Dust's places are sensitive: any change to its plan or to the builder after this means the dry run again.** Above all `redDustUrn`, `land_redDust_0`, `customsHouse`, `terror_redDust`, `seatArches`. If one of them moves, take `caravan-rest-level` off, run it again and build without it; `swept-towns` may stay | 4, and 2 for each further run |
 | "Make the rooms again"; "Check the caverns" | 5, *est.* |
 | Build 12, join 5, checks 5 | 22 |
 | "Check the insides". Note how long the tower takes | 5 to 10, *est.* |
@@ -206,7 +212,9 @@ None of this holds up part A. Each goes in when it is drafted, read by somebody 
 | **Lanterns that hide the head**, `faults/lantern-strings` | lands-6-8 | cleared by reading (`REVIEW-FAULTS-6-8.md`) | part A, with group 4. Pack only, all lands. `bazaar-st1` and `bazaar-st2`; walk the bazaar and turn the camera under a string |
 | **Round heaps at the buried caravan**, `faults/caravan-mounds` | lands-6-8 | cleared by reading, as mended in `b9688dd4` (`REVIEW-FAULTS-6-8.md`) | part A or a later pack, after `fen-lights` and `sound-2-actions`. Pack only. `caravan`, at noon and at 18; `facesOasis/caravan` must still pass |
 | **No ferns on bare sand, no red caravan yards**, `faults/mirage-ferns-and-yard` | lands-6-8 | cleared by reading (`REVIEW-FAULTS-6-8.md`) | B3, run 3a, before Mirage's dry run. The lands must be joined after it. `b-ember`, `yard`, `well1`; read memory and download size |
-| **Saltferry's street level with its houses**, `faults/saltferry-level` | lands-6-8 | cleared for the dry run, as mended in `6dd55200` (`REVIEW-FAULTS-6-8.md`, "A fourth") | B3, run 3a, before Mirage's dry run. The street must run near north to south at about 8005 E. Green Edge and the ten farmsteads are laid afresh too: lay the new report beside today's. Then `village` on Mirage, `salt-st1`, `salt-st2`, `saltferry-air`, `greenEdge-air` |
+| **The black lines on bare ground**, `faults/ink-off-bare-ground` | cleanup-1-4 read it | cleared, nothing to mend (`3d4784c5`) | a pack of its own after part A's first, and not with the clouds. Proof: `faults/faults.md`. Keep both sets of pictures for the owner, above all green hills against the sky |
+| **Caravan Rest's street level with its houses**, `faults/swept-towns` (code), then `faults/caravan-rest-level` (Red Dust's plan) | lands-6-8 | cleared for the dry run (`REVIEW-FAULTS-6-8.md`, "A fifth") | B1, after `stand-in-front`, before the dry run. After the build: `village` on Red Dust with 0 blocked fronts and 0 with no way home; walk the old salt road from end to end; `rest-air`, `rest-low`, `rest-st1`, `rest-st2` moved onto the new street (`AFTER-16-LANDS.md`); the carriers' shade at its western end, near 3320 E, -1768 N |
+| **Saltferry's street level with its houses**, `faults/saltferry-level` | lands-6-8 | cleared for the dry run, as mended in `6dd55200` (`REVIEW-FAULTS-6-8.md`, "A fourth") | B3, run 3a. **Needs `faults/swept-towns` on first** (on since B1; the patch now holds Mirage's plan alone). Before Mirage's dry run. The street must run near north to south at about 8005 E. Green Edge and the ten farmsteads are laid afresh too: lay the new report beside today's. Then `village` on Mirage, `salt-st1`, `salt-st2`, `saltferry-air`, `greenEdge-air` |
 
 What each of the drafts from `faults/` mends, and why: `AFTER-16-LANDS.md`, lands 6 to 8 and lands 9 to 12.
 

@@ -62,3 +62,17 @@ What was said of the first draft:
 **4. 75 m, running out over 40, is enough.** Houses stand at most 78 m from the middle, in the corners of the town's strip, and the street ends at 63. At 85 m, the far side of such a house, 15% of a dune is left: some 0.3 m, which the house's own pad evens out.
 
 It goes on with `mirage-ferns-and-yard`, and the plan still reads with both.
+
+## A fifth: `swept-towns` and `caravan-rest-level` (`58323d96`)
+By `cleanup-1-4`, 2026-12-23. By reading, and by comparing the author's saved dry run again. Nothing compiled, built or seen in the game here.
+
+**Verdict: both cleared for B1's dry run.** Build Red Dust only if that dry run agrees with `batch/x-rest`.
+
+- **Fit:** both go on, in this order, and `saltferry-level` after them. Mirage's plan is the same as reviewed before. The code is what `saltferry-level` held, plus "along".
+- **Other lands:** nothing changes where a plan does not use the new words. All other "line" towns take the same way as before. Every plan the builder reads has its sites (Azure is built from `foothills.json`).
+- **The kept places, compared again:** of 74, only one fishing bank (197 m) and 23 gathering spots, meetings and shelters move. No landmark, lair, hunt, seat, secret or plot. Of 22 places only the carriers' shade moves, 49 m.
+- **The town:** worst house 0.74 m off its way, 12 of 12 stand, the watchtower too. Shade, street and road keep 10 m from each other.
+- **A number to put right in `AFTER-16-LANDS.md`:** the salt road strays up to **4.2 m** from the built one, not 3.0 (at 3273 E, -1718 N). It does no harm.
+- **What the trial did not have on:** `stairs-gates`, `insides-great`, `giant-roots`, `3-land-beyond`, and the kit with the new insides. All but the last patch may be on before Red Dust is built. That is why the dry run must be compared once more, with everything on.
+- **`stand-in-front` and git's own copy:** line endings, as guessed. The patch and the working file have Windows endings, git's copy does not. It goes on the working files; leave it.
+- **To look at:** the shade's western end, about 3320 E, -1768 N. Its jars and hitching rail stand 1 to 2 m from a shed and a house corner.
