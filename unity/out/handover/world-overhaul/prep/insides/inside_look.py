@@ -12,6 +12,7 @@ import bpy
 from mathutils import Vector
 
 KIT, NAME, VIEWS, TO = sys.argv[sys.argv.index('--') + 1:]
+KIT, TO = os.path.abspath(KIT), os.path.abspath(TO)
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(KIT)), 'steamkit'), os.path.abspath('art/blender')]
 import kit  # noqa: E402
 

@@ -205,7 +205,8 @@ def palace_floor(h, r):
     for s in (-1, 1):
         for k, x in enumerate((3.0, 6.2)):  # tables in a row, a stool at either end of each, room to pass before and behind
             M = r.at(s * x, 6.88, z)
-            table(r, M, w=1.7, d=0.9, woods=r.dark, only=(2, 3), sitters=[(2 + (s > 0), way)] if k == 0 else [])
+            seat = 2 + ((s > 0) == (k == 1))
+            table(r, M, w=1.7, d=0.9, woods=r.dark, only=(seat,), sitters=[(seat, way)] if k == 0 else [])
             r.spots[-1]['look'] = 'disciple' if k == 0 else r.spots[-1].get('look')
             tea_things(r, M)
         pot(r, r.at(s * 1.2, ay - 0.4, z), 1.3)
@@ -279,4 +280,27 @@ def upstairs(h, r):
     lamp_stand(r, r.at(-cx + 0.4, 0.2, z))
 
 
+IN = 1.35
+
+
+def meet(m, cols):
+    """The two flights before the palace do not meet: the upper one is 1 m longer than the lower terrace is deep, and ends 0.8 m over
+    the steps below. Here it starts 1.35 m further in, in a notch of the upper terrace; both flights and the footprint stay."""
+    ours = [v for v in m.bm.verts if min(abs(abs(v.co.x) - 2.75), abs(abs(v.co.x) - 3.2)) < 1e-3 and -18.6 < v.co.y < -11.9 and 3.5 < v.co.z < 8.8]
+    for v in ours:  # out of the way of the knife, then back, further in
+        v.co.y += 100.0 + IN
+    notch = ((-3.2, -12.4, 4.2), (3.2, -12.0 + IN, 8.44))
+    insides.carve(m, [notch])
+    for v in ours:
+        v.co.y -= 100.0
+    stone = next(q for q in m.mats if q.name == 'emberTrim')
+    for s in (-1, 1):  # the notch's sides, over the stair's cheeks
+        m.box(*zip(*(sorted(p) for p in ((s * 3.2, s * 3.24), (-12.0, -12.0 + IN), (7.0, 8.4)))), stone, skip=('bottom', 'back'))
+    m.box((-3.2, -12.0 + IN - 0.001, 7.8), (3.2, -12.0 + IN + 0.04, 8.399), stone, skip=('bottom', 'back'))  # and its last riser
+    out = [c for c in cols if not (abs(c[0][0]) < 3.21 and abs(c[1][0]) < 3.21 and -18.6 < c[0][1] and c[1][1] < -11.9 and abs(c[0][2] - 3.6) < 0.01)]
+    flight = [((c[0][0], c[0][1] + IN, c[0][2]), (c[1][0], c[1][1] + IN, c[1][2])) for c in cols if c not in out]
+    return insides.boxes_less(out, [((-3.2, -12.4, 4.2), (3.2, -12.0 + IN, 8.4))]) + flight
+
+
+h.mend = meet
 h.furnish = [palace_floor, furnace_hall, upstairs]

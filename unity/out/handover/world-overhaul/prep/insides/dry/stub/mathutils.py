@@ -100,3 +100,12 @@ class Matrix:
     def transposed(s): return Matrix([list(c) for c in zip(*s.r)])
     def determinant(s):
         import numpy as np; return float(np.linalg.det(np.array(s.r)))
+class noise:
+    """Something as uneven as Blender's noise and as steady; not the same numbers."""
+    @staticmethod
+    def noise(p,**k):
+        import math
+        x,y,z=Vector(p).d; return .5*math.sin(1.7*x+2.3*math.sin(1.1*y))*math.cos(1.3*y+1.9*z)+.3*math.sin(2.9*z+1.3*x)
+    @staticmethod
+    def noise_vector(p,**k):
+        q=Vector(p); return Vector([noise.noise(q+Vector((a,a*2,a*3))) for a in (0,7.1,13.7)])

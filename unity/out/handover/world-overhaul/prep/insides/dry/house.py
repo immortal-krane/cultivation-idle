@@ -20,5 +20,12 @@ for lod in (0,1,2):
     if lod==0: C=cm
 sk=O[0][1]
 for q in sk['insides']: print(json.dumps(q))
-json.dump({'open':[list(q) for q in sk['cols']],'room':rk['boxes'],'spots':rk['spots'],'insides':sk['insides']},open(NAME+'.boxes.json','w'))
+json.dump({'open':[list(q) for q in sk['cols']],'room':rk['boxes'],'spots':rk['spots'],'insides':sk['insides'],'apart':sk.get('apart','')},open(NAME+'.boxes.json','w'))
 import pickle; pickle.dump({'C':C,'O':O[0][0],'R':Rm,'lights':rk['lights'],'levels':[list(l) for g in H.wings for l in g['levels']]},open(NAME+'.pkl','wb'))
+for g in H.wings:
+    for a,b in g['shafts']:
+        T=O[0][0][0]; c=T.mean(1); lid=(np.ptp(T[:,:,2],axis=1)<.01)&(abs(c[:,2]-b[2])<.05)&(T[:,:,0].min(1)<b[0]-.05)&(T[:,:,0].max(1)>a[0]+.05)&(T[:,:,1].min(1)<b[1]-.05)&(T[:,:,1].max(1)>a[1]+.05)
+        mid=np.array([(a[0]+b[0])/2,(a[1]+b[1])/2]); inside=0
+        for t in T[lid][:,:,:2]:
+            s=[(t[(i+1)%3]-t[i])@np.array([[0,1],[-1,0]])@(mid-t[i]) for i in range(3)]; inside+=all(q>=0 for q in s) or all(q<=0 for q in s)
+        if inside: print('  A FLOOR LIES ACROSS THE STAIR that comes up at',[round(float(v),2) for v in (*mid,b[2])])

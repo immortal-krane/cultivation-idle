@@ -163,17 +163,20 @@ class House:
     def __init__(self, name, set_, frame='timber', wall=0.26):
         self.name, self.set, self.frame, self.wall = name, set_, frame, wall
         self.voids, self.cols, self.windows, self.wings, self.furnish = [], [], [], [], []
+        self.apart = ''  # why nobody can walk to it from the ground, where that is so ('on its own rock in the sea')
+        self.mend = lambda m, cols: cols  # what must be put right on the closed model's way in; gives back what stops you
 
     def wing(self, use, entry=None, hours=None):
         """Begins a wing: all that is added after this is its. entry: (x, y, z) where one comes in from the wing before, on the
         floor; a wing with a door outside (`way_in`) has none. hours: (from, until); none: always open."""
         self.wings.append({'use': use, 'entry': entry, 'hours': hours, 'doors': [], 'spaces': [], 'shafts': [], 'draws': [], 'levels': []})
 
-    def way_in(self, x, y, z, w, h, face=0, step=1.8, leaf=''):
+    def way_in(self, x, y, z, w, h, face=0, step=1.8, leaf='', wall=None):
         """A door outside: the middle of its sill on the wall's outer face. face: 0 the front, 90 the +x side, 180 the back, 270 the
-        -x side. step: how far out one can stand before it. leaf: '' a pair of doors, 'single', or 'none' for an open way."""
-        self.wings[-1]['doors'].append({'x': x, 'y': y, 'z': z, 'w': w, 'h': h, 'face': face, 'step': step, 'leaf': leaf})
-        self.voids.append(self._through(self.wings[-1]['doors'][-1], -w / 2, w / 2, -0.45, self.wall + 0.001, 0, h))
+        -x side. step: how far out one can stand before it. leaf: '' a pair of doors, 'single', or 'none' for an open way.
+        wall: how thick the wall is just here, where it is not the house's."""
+        self.wings[-1]['doors'].append({'x': x, 'y': y, 'z': z, 'w': w, 'h': h, 'face': face, 'step': step, 'leaf': leaf, 'wall': self.wall if wall is None else wall})
+        self.voids.append(self._through(self.wings[-1]['doors'][-1], -w / 2, w / 2, -0.45, self.wings[-1]['doors'][-1]['wall'] + 0.001, 0, h))
 
     @staticmethod
     def _through(d, a, b, out, inn, z0, z1):
@@ -191,13 +194,13 @@ class House:
         """A hollow with its walls' inner faces, its floor and its ceiling. wells: openings in the floor, shafts: in the ceiling,
         (x0, x1, y0, y1). gaps: openings in its outer walls, (side 'FBLR', middle, sill, width, height); a `way_in`'s is made
         for you: call that first. floor: 'wood', 'stone', 'earth' or None. dado: a material for the lowest metre."""
-        self.voids.append(((x0, y0, z0), (x1, y1, z1)))
-        self.wings[-1]['spaces'].append(self.voids[-1])
+        self.voids.append(((x0, y0, z0), (x1, y1, z1 + 0.04)))  # past the ceiling's boards: nothing of the old may lie in one plane with them
+        self.wings[-1]['spaces'].append(((x0, y0, z0), (x1, y1, z1)))
         self.wings[-1]['levels'].append((round(z0, 2), round(min(z1, z0 + 3.2), 2)))
         gaps = list(gaps)
         for d in self.wings[-1]['doors']:
-            side, off, at, lo, hi = {0: ('F', d['y'] + self.wall - y0, d['x'], x0, x1), 180: ('B', d['y'] - self.wall - y1, d['x'], x0, x1),
-                                     90: ('R', d['x'] - self.wall - x1, d['y'], y0, y1), 270: ('L', d['x'] + self.wall - x0, d['y'], y0, y1)}[d['face']]
+            side, off, at, lo, hi = {0: ('F', d['y'] + d['wall'] - y0, d['x'], x0, x1), 180: ('B', d['y'] - d['wall'] - y1, d['x'], x0, x1),
+                                     90: ('R', d['x'] - d['wall'] - x1, d['y'], y0, y1), 270: ('L', d['x'] + d['wall'] - x0, d['y'], y0, y1)}[d['face']]
             if abs(off) < 0.06 and lo < at < hi and z0 - 0.01 <= d['z'] < z1:
                 gaps.append((side, at, d['z'], d['w'], d['h']))
 
@@ -219,8 +222,8 @@ class House:
 
     def shaft(self, x0, x1, y0, y1, z0, z1, wall=WALLS):
         """The way of a stair through a thickness (a floor, the loft between two storeys): cut, and boarded on its four sides."""
-        self.voids.append(((x0, y0, z0), (x1, y1, z1)))
-        self.wings[-1]['shafts'].append(self.voids[-1])
+        self.voids.append(((x0, y0, z0), (x1, y1, z1 + 0.02)))  # and past the floor it comes up in, or that floor would lie over the stair
+        self.wings[-1]['shafts'].append(((x0, y0, z0), (x1, y1, z1)))
         t = 0.08
         self.cols += [((x0 - t, y0 - t, z0), (x0, y1 + t, z1)), ((x1, y0 - t, z0), (x1 + t, y1 + t, z1)), ((x0, y0 - t, z0), (x1, y0, z1)), ((x0, y1, z0), (x1, y1 + t, z1))]
 
@@ -250,7 +253,11 @@ class House:
             raise RuntimeError(f'insides.py: {self.name}: a stair {lane[1] - lane[0]:.2f} m wide is too narrow')
         a, b = sorted((start - s * run, end))
         lo, hi = ((a, lane[0], z0), (b, lane[1], z1)) if axis == 'x' else ((lane[0], a, z0), (lane[1], b, z1))
-        self.cols.append((lo, hi, ('rampx' if axis == 'x' else 'ramp') + ('' if s > 0 else '-')))
+        k, name = (0 if axis == 'x' else 1), ('rampx' if axis == 'x' else 'ramp') + ('' if s > 0 else '-')
+        cuts = [0.0, *([2.1 / high + (1 - 2.1 / high) * j / max(1, math.ceil((high - 2.1) / 1.2)) for j in range(math.ceil((high - 2.1) / 1.2))] if high > 2.6 else []), 1.0]
+        for u, v in zip(cuts, cuts[1:]):  # one slope in lengths, each no lower than its foot: past head height one walks under the stair
+            ends = sorted(((start - s * run) + (end - start + s * run) * w for w in (u, v)))
+            self.cols.append((tuple(ends[0] if j == k else lo[j] if j < 2 else z0 + high * u for j in range(3)), tuple(ends[1] if j == k else hi[j] if j < 2 else z0 + high * v for j in range(3)), name))
         for side in rails:  # a rail stops you all the way up
             q = lane[side > 0]
             for k in range(4):
@@ -382,32 +389,34 @@ class House:
         m, sk = self.closed(spec, lod)
         if lod == 2:
             return m, sk
+        sk = dict(sk, cols=self.mend(m, [list(c) for c in sk['cols']]))
         carve(m, self.voids)
         frame = {q.name[-1]: q for q in m.mats if q.name.startswith(self.frame)}
         doors, insides_ = [d for g in self.wings for d in g['doors']], []
         for d in doors:
             along = frame['Y' if d['face'] % 180 else 'X']
             for s in (-1, 1):
-                m.box(*self._through(d, s * d['w'] / 2 - 0.06, s * d['w'] / 2 + 0.06, -0.1, self.wall + 0.03, 0, d['h']), frame['Z'], skip=('bottom',))
-            m.box(*self._through(d, -d['w'] / 2 - 0.12, d['w'] / 2 + 0.12, -0.12, self.wall + 0.05, d['h'] - 0.015, d['h'] + 0.16), along)
+                m.box(*self._through(d, s * d['w'] / 2 - 0.06, s * d['w'] / 2 + 0.06, -0.1, d['wall'] + 0.03, 0, d['h']), frame['Z'], skip=('bottom',))
+            m.box(*self._through(d, -d['w'] / 2 - 0.12, d['w'] / 2 + 0.12, -0.12, d['wall'] + 0.05, d['h'] - 0.015, d['h'] + 0.16), along)
         for k, g in enumerate(self.wings):
             within = []
             for (a, b), high in [(q, 0.0) for q in g['spaces']] + [(q, 0.35) for q in g['shafts']]:  # a stair's way reaches into the rooms at its ends
                 a, b = [*a[:2], a[2] - high], [*b[:2], b[2] + high]
                 for d in g['doors'] if not high else ():
-                    p, q = self._through(d, -d['w'] / 2, d['w'] / 2, 0, self.wall + 0.1, 0, 1)
+                    p, q = self._through(d, -d['w'] / 2, d['w'] / 2, 0, d['wall'] + 0.1, 0, 1)
                     if all(p[j] < b[j] and q[j] > a[j] for j in range(3)):  # the room its door opens into goes out to the sill
                         a[:2], b[:2] = [min(a[j], p[j]) for j in (0, 1)], [max(b[j], q[j]) for j in (0, 1)]
                 within.append({n: round(v, 3) for n, v in zip(('x0', 'y0', 'z0', 'x1', 'y1', 'z1'), (*a, *b))})
-            one = {'room': k, 'use': g['use'], 'within': within, 'doors': [{n: round(v, 3) if isinstance(v, float) else v for n, v in d.items()} for d in g['doors']]}
+            one = {'room': k, 'use': g['use'], 'within': within, 'doors': [{n: round(v, 3) if isinstance(v, float) else v for n, v in d.items() if n != 'wall'} for d in g['doors']]}
             if not g['doors']:
                 one.update(joined=True, entry=dict(zip('xyz', (round(v, 3) for v in g['entry']))))
             if g['hours']:
                 one.update({'from': g['hours'][0], 'until': g['hours'][1]})
             insides_.append(one)
+        hollow = [self._through(d, -d['w'] / 2, d['w'] / 2, -0.45, d['wall'], 0, d['h']) for d in doors] + [v for g in self.wings for v in (*g['spaces'], *g['shafts'])]
         z = doors[0]['z']
         storeys = sorted({round(v[0][2], 3) for g in self.wings for v in g['spaces'] if v[0][2] >= z - 0.01})
-        return m, dict(sk, cols=boxes_less(sk['cols'], self.voids) + self.cols, insides=insides_,
+        return m, dict(sk, cols=boxes_less(sk['cols'], hollow) + self.cols, insides=insides_, **({'apart': self.apart} if self.apart else {}),
                        doors=[{n: round(d[n], 3) for n in 'xyzwh'} for d in doors], storeys=storeys, windows=[[round(q, 3) for q in v] for v in self.windows])
 
     def room(self, spec):

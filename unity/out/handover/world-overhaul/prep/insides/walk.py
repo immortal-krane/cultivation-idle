@@ -17,6 +17,8 @@ def outside(d):
 
 def search(d, cell=0.15, body=0.4, within=0.37):
     B = [(b[0], b[1], b[2] if len(b) > 2 else '') for b in d['open']] + [((b['x0'], b['y0'], b['z0']), (b['x1'], b['y1'], b['z1']), '') for b in d['room']]
+    B.append(((-40, -40, -9), (40, 40, 0), ''))  # the ground
+    about = max(math.hypot(b[k][0], b[k][1]) for b in d['open'] for k in (0, 1)) + 3
     bins = defaultdict(list)
     for b in B:
         for i in range(math.floor(b[0][0] - 0.7), math.floor(b[1][0] + 0.7) + 1):
@@ -67,18 +69,26 @@ def search(d, cell=0.15, body=0.4, within=0.37):
             if k in at or abs(t - z) > (0.2 if slope else 0.31):
                 continue
             ins = any(w['x0'] < x < w['x1'] and w['y0'] < y < w['y1'] and w['z0'] < t + 0.4 < w['z1'] for w in W)
-            if not ins and min(math.hypot(x - q[0], y - q[1]) for q in starts) > 6:
+            if not ins and math.hypot(x, y) > about:
                 continue
             if hit(x, y, t + (0.75 if slope else 0.69), t + (1.58 if slope else 1.45), within if ins else body):
                 continue
             at[k] = t
             q.append(k)
-    return [(s[0] + k[0] * cell, s[1] + k[1] * cell, z) for k, z in at.items()]
+    P = [(s[0] + k[0] * cell, s[1] + k[1] * cell, z) for k, z in at.items()]
+    near, shut = {(round(p[0] / 0.3) + i, round(p[1] / 0.3) + j, round(p[2])) for p in P for i in (-1, 0, 1) for j in (-1, 0, 1)}, defaultdict(int)
+    for w in W:  # where one could stand on a room's floor, and never came to
+        for i in range(math.ceil((w['x0'] + 0.4) / 0.3), math.floor((w['x1'] - 0.4) / 0.3) + 1):
+            for j in range(math.ceil((w['y0'] + 0.4) / 0.3), math.floor((w['y1'] - 0.4) / 0.3) + 1):
+                x, y, z = i * 0.3, j * 0.3, w['z0']
+                if (i, j, round(z)) not in near and abs(ground(x, y, z)[0] - z) < 0.05 and not hit(x, y, z + 0.4, z + 1.45, within):
+                    shut[round(x / 3) * 3, round(y / 3) * 3, round(z, 1)] += 1
+    return P, {k: v for k, v in shut.items() if v > 4}
 
 
 if __name__ == '__main__':
     d = json.load(open(sys.argv[1]))
-    P = search(d)
+    P, shut = search(d)
     bad = 0
     for k, q in [(k, q) for k, g in enumerate(d['insides']) for q in [*g['doors'], *([g['entry']] if 'entry' in g else [])]]:
         near = min((math.hypot(p[0] - q['x'], p[1] - q['y']) for p in P if abs(p[2] - q['z']) < 0.4), default=99)
@@ -89,6 +99,10 @@ if __name__ == '__main__':
         ok = near < (1.6 if sp['act'] == 'sleep' else 1.0)
         bad += not ok
         print('ok   ' if ok else 'WRONG', sp['act'], sp['look'] or '-', (sp['x'], sp['y'], sp['z']), round(near, 2))
+    low = [p for p in P if p[2] < 0.35]
+    print('ok    one walks in from the ground' if low else f"LOOK  nobody walks to it from the ground: {d['apart']}" if d.get('apart') else 'WRONG nobody gets from the ground to the door')
+    for k, v in shut.items():
+        print('WRONG a corner nobody can get to, about', k, '|', v, 'places')
     levels = defaultdict(int)
     for p in P:
         levels[round(p[2], 1)] += 1

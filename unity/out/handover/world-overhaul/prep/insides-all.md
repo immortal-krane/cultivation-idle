@@ -14,7 +14,7 @@ Kept by `cleanup-1-4`, who reviews and draws none of them. State: not started, d
 | `restaurant` | structures | built in the same copy, mends 14 and 15 in (`6ab24e13`) | **cleared** |
 | shared hallway, stair and floor parts | structures | drawn (`insides/insides.py`, "The shared parts" below) | |
 | `furnacePalace` (the pattern for the rest) | structures | drawn, being built in a copy (`art/blender/out/_great`) | |
-| `crossTower` | structures | not started, after the palace | |
+| `crossTower` | structures | drawn, being built in the same copy | |
 | Unity hook-up; table of kept places and story spots inside each building | prep-code | not started | |
 | door code for great buildings (`faults/insides-great.patch`) | prep-code | drafted | **cleared on paper** (`cde4540a`; `REVIEW-INSIDES.md`, 5); not compiled |
 | `sunPagoda`, `buriedCourt` | lands-6-8 | planned on paper (`insides-great/plans.md`) | plan **cleared** (`REVIEW-INSIDES.md`) |
@@ -30,7 +30,7 @@ Written by `structures`. The code is `insides/insides.py`; the pattern to copy i
 
 **One building, one new file:** `prep/insides/in_<name>.py`, with `HOUSE = House(...)`. It is found by its name, so nobody edits another file. The closed building is drawn by its own recipe and your rooms are **cut out of it**, so the outside, the footprint and the far shape cannot change. `insides-parts.patch` (after `insides-kit` and `restaurant-kit`) is the only change to the shared kit code. What comes out is what `insides-great.patch` reads.
 
-**Try it without Blender,** so nobody waits for a turn: `sh unity/out/handover/world-overhaul/prep/insides/try.sh <name>` in Git Bash. It counts triangles, people and lamps, finds colours that are not on the sheet, and walks from the door to every place, up and down the stairs. Add `look` for plain pictures from the views in `<name>.views.json`.
+**Try it without Blender,** so nobody waits for a turn: `sh unity/out/handover/world-overhaul/prep/insides/try.sh <name>` in Git Bash. It counts triangles, people and lamps, finds colours that are not on the sheet and old floors left lying across a stair, and walks from the ground outside through the door to every place and corner, up and down the stairs. A corner nobody can get to is reported with its position. Add `look` for plain pictures from the views in `<name>.views.json`.
 
 | Part | What it does |
 | --- | --- |
@@ -43,6 +43,8 @@ Written by `structures`. The code is `insides/insides.py`; the pattern to copy i
 | `wall_x`, `wall_y`, `leaf` | Inner walls with doorways, and a door standing open against a wall |
 | `hallway(x0, x1, y0, y1, z0, z1)` | Runner, beams and lamps down a passage. Its walls are yours |
 | `roof_end`, `storey_windows` | A storey's height and windows from the recipe's own numbers |
+| `HOUSE.mend` | Puts right what is wrong on the closed model's way in, in the open one only. See `meet` in the palace |
+| `HOUSE.apart` | Why nobody can walk to it from the ground, only where that is true ("on its own rock in the sea") |
 
 Then `furnish`, one function a wing, puts in what `furniture.py` and `sectpieces.py` have.
 
@@ -53,8 +55,9 @@ Then `furnish`, one function a wing, puts in what `furniture.py` and `sectpieces
 | Stairs | 38 degrees at most (the walker's limit is 40): 1.28 m along for each metre up. 1.1 m wide or more, 1.5 is better. Steeper is refused |
 | Headroom | 2.1 m everywhere one walks, under stairs and beams too. Above a flight, the opening begins 2.7 m before the top end, and 1.3 m more for each metre the floor or loft is thick |
 | Doorways and hallways | Doorway 1.2 m wide, 2.2 m high. Hallway 2 m between its walls. Round furniture 0.9 m |
-| Wall | Rooms begin 0.2 to 0.26 m inside the outer face, `House(wall=...)` |
-| Triangles | 35,000 a wing, 60,000 a building. The palace is 45,700 in three wings |
+| Wall | Rooms begin 0.2 to 0.26 m inside the outer face, `House(wall=...)`. A thicker wall at one door: `way_in(wall=...)` |
+| Ceiling | 0.4 m under the top of the storey's wall, or it lies in one plane with the roof's own timbers and flickers |
+| Triangles | 35,000 a wing, 60,000 a building. The palace is 45,700 in three wings, the Cross Tower 53,000 |
 | Lamps and people | 16 lamps and 12 people with a `look` in a wing. At least one place a wing with a `way` from its door or entry |
 | Colours | Rooms wear the shared sheet only. **Never run the closed building's recipe or its colours from a room**: they are on its land's own sheet |
 
