@@ -23,3 +23,12 @@ The gaits check with pictures (`-savecheck gaits … -shots`, the whole line is 
 
 ## Mended (`b8edda5d`)
 Both notes are taken in, and I read the changed lines: the second steel is drawn before the water, and the feet aim at where the blade comes to rest, so the hop is gone. **Both stay cleared; use these versions.** They go on today's files, and all three (`mine-ore`, `thin-blade`, `feet-on-sword`) go on one after the other.
+
+# The checks hold the camera: `checks-hold-camera.patch` (`7910e847`, row 11)
+By `cleanup-1-4`, 2026-12-23. By reading; I compiled and ran nothing. **Cleared, nothing to mend.**
+- **The tilt is safe, as the author thought.** The check is made right after the scene has loaded, and its `Start` runs up to its first wait before the camera's first `LateUpdate`. The mouse never gets a frame, so the tilt begins at 16 degrees.
+- **It lasts the whole run.** Nothing sets it back, and no `-savecheck` run loads the scene again, which would bring a new camera.
+- **Every tour is covered:** all of them are started further down in the same `Start`.
+- **No check needs the mouse's movement:** the ones that use a mouse queue only its buttons. Turn and tilt set by number work as before.
+- **Ordinary play is not touched:** the script is made only with `-savecheck`.
+- It goes on after `mine-ore`, `thin-blade` and `feet-on-sword`, and on today's files alone.
