@@ -14,7 +14,7 @@ from mathutils import Matrix
 
 import insides
 import parts as P
-from furniture import altar, books, chest, desk, lamp, mat, pot, rack, rug, shift, stores
+from furniture import altar, books, chest, desk, lamp, lamp_stand, mat, pot, rack, rug, shift, stores
 from insides import House, roof_end, storey_windows
 from sectpieces import RED, banner, bench, censer, cushion, pillar
 
@@ -37,7 +37,7 @@ CORNER = (-D, -0.97, -1.0, D)                                # the last stair's:
 LEG = (-0.97, 1.25, 0.85, D)                                  # ... and its lower flight
 
 h.wing('hall', hours=(5, 23))
-h.way_in(0.0, -(HALF[0] - 0.06), Z, 2.3, 2.7)
+h.way_in(0.0, -(HALF[0] - 0.06), Z, 2.3, 2.7, wall=0.2)  # to the shrine's own wall, or that is drawn across the door
 
 # .. the shrine, the wall behind its altar, and the first stair along the back, up to the left
 h.space(-A, A, -A, A, Z, TOP[0], floor='stone', shafts=[ONE])
@@ -156,7 +156,7 @@ def pagoda(h, r):
         books(r, r.at(B - 0.2, y, z, -90), w=1.25, h=1.9)
     chest(r, r.at(-0.9, 1.75, z), w=1.0)
     bench(r, r.at(-B + 0.25, -0.4, z, 90), 1.5)
-    lamp(r, 0.4, 0.0, TOP[1] - 0.15, drop=0.3, reach=6.5)
+    lamp(r, 0.9, 0.3, TOP[1] - 0.15, drop=0.3, reach=6.5)
 
     # .. the lamp store
     z = F2
@@ -164,7 +164,7 @@ def pagoda(h, r):
     for x, y, s in ((-2.45, 2.4, 0.9), (-2.5, 0.3, 0.95), (-2.5, -0.35, 0.8)):
         oil_jar(r, x, y, z, s)
     stores(r, r.at(1.9, C - 0.32, z), w=1.3)
-    lamp(r, 0.6, -0.4, TOP[2] - 0.15, drop=0.3, reach=6.0)
+    lamp_stand(r, r.at(C - 0.25, -0.35, z))
 
     # .. the great lamp
     z = F3

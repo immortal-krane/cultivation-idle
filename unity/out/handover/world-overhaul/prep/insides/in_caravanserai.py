@@ -175,7 +175,7 @@ def rooms(h, r):
     lamp(r, -4.6, 9.9, TOP, drop=0.3, reach=5.5)
 
     # .. the common room: the one fire up here, and a table for whoever is still awake
-    stove(r, r.at(-0.62, y - 0.44, Z), w=1.25, way=[*door(2), (-0.9, 10.6)])
+    stove(r, r.at(-0.62, y - 0.44, Z), w=1.25, way=[*door(2), (-0.5, 10.6)])
     long_table(r, r.at(2.65, 10.45, Z), 2.4, None, [*door(2), (0.9, 10.4)])
     rack(r, r.at(-1.25, 10.1, Z, 90), 1.0, 'pottery', h=1.7)
     lamp(r, 0.4, 10.4, TOP, drop=0.3, reach=6.5)

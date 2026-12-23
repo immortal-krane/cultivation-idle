@@ -38,6 +38,7 @@ DOORS = [
     (-3.2, -1.8, 14.6, 15.2, 0.0, 2.5), (1.8, 3.2, 14.6, 15.2, 0.0, 2.5), (-1.0, 1.0, 17.4, 18.0, 0.0, 2.7), (-1.0, 1.0, 37.0, 37.6, 0.0, 2.7),
 ]
 HOLES = [(9.8, 11.8, 14.2, 15.7, 0.0, 2.2), (5.0, 6.5, 40.4, 42.4, 0.0, 2.2)]  # where the robbers broke through
+SILLS = [(8.5, 13.1, 15.3, 16.3), (6.1, 7.1, 39.1, 43.7)]  # trodden, over the join of the holes' floor and the tunnel's
 GUARDS = [20.6, 24.8, 29.0, 33.2]
 NICHES = [(s * 2.35 - 0.35, s * 2.35 + 0.35, y - 0.6, y + 0.6, 0.0, 3.0) for s in (-1, 1) for y in GUARDS]
 LAMPS = [-12.2, -8.4, -4.4, 4.4, 8.4, 12.2]
@@ -111,6 +112,7 @@ def dig(c, walls, floor):
     def at_end(b, p):
         return p.y > b[3] - 0.3 if b is HOLES[0] else p.x > b[1] - 0.3
     for verts, faces, m, looks in rock:
+        verts = [Vector((v[0], v[1], -0.04)) if v[2] < 0.35 and any(b[0] < v[0] < b[1] and b[2] < v[1] < b[3] for b in HOLES + SILLS) else Vector(v) for v in verts]  # its floor goes under theirs: it came up through the sills
         kept = [(f, n) for f, n in zip(faces, looks) if not broken(sum((Vector(verts[i]) for i in f), Vector((0, 0, 0))) / 3, n.normalized().z > 0.97)]
         ways = iter([n for _, n in kept])
         c.m.add(verts, [f for f, _ in kept], m, smooth=True, hint=lambda q, ways=ways: next(ways))
@@ -303,8 +305,8 @@ def buried(c):
         c.m.box((x0, y0, -0.2), (x1, y1, 3.7), dark)
     c.m.box((8.5, 15.0, 2.2), (13.1, 15.7, 3.7), dark)
     c.m.box((6.0, 39.1, 2.2), (6.5, 43.7, 3.7), dark)
-    c.m.box((8.5, 15.3, -0.2), (13.1, 16.3, 0.07), dark)  # a trodden sill, over the join of the two floors
-    c.m.box((6.1, 39.1, -0.2), (7.1, 43.7, 0.07), dark)
+    for x0, x1, y0, y1 in SILLS:
+        block(c, (x0, y0, -0.2), (x1, y1, 0.07), dark)
     c.sets(TUNNEL[1:4], 1.12, 2.24, every=3.6, light=4, ends=False)
 
 

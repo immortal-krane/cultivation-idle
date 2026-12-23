@@ -77,16 +77,17 @@ def umbrellas(r, x, y, z):
 def pagoda(h, r):
     altar(r, r.at(1.5, A - 0.24, Z))
     cushion(r, r.at(1.45, 1.05, Z, 180), RED)
+    r.spot('meditate', r.at(1.45, 1.05, Z, 180), 0, 0, 0, z=0.11, way=[(0, -2.2), (0, -1.2)])
     umbrellas(r, 1.2, -A + 0.28, Z)
     lamp(r, 0.7, 0.1, TOP0 - 0.02, drop=0.3, reach=5.5)
     # .. the look-out
     bench(r, r.at(B - 0.2, -0.35, F1, -90), 1.7)
-    r.spot('sit', r.at(B - 0.2, -0.35, F1, -90), 0, -0.05, 0, way=[(0, -2.2), (-0.5, -1.9), (-1.5, -2.0), (-1.55, 1.5), (0.95, 1.5), (0.95, 0.0)])
+    r.spot('sit', r.at(B - 0.2, -0.35, F1, -90), 0, -0.05, 0)
     M = r.at(1.7, -1.68, F1)
     table(r, M, w=0.62, d=0.62, h=0.6, seats=0)
     tea_things(r, M, h=0.6, cups=1)
     chest(r, r.at(1.62, B - 0.28, F1), w=0.85)
-    lamp(r, 0.7, -0.5, TOP1 - 0.02, drop=0.3, reach=5.0)
+    lamp(r, 1.62, B - 0.4, TOP1 - 0.02, drop=0.3, reach=5.0)
 
 
 h.furnish = [pagoda]
