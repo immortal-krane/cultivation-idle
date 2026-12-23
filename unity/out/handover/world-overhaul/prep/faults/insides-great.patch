@@ -592,7 +592,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Editor/GreatInsides.cs b/unity/Ascen
 new file mode 100644
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Editor/GreatInsides.cs
-@@ -0,0 +1,172 @@
+@@ -0,0 +1,174 @@
 +// Great buildings one can go into: halls, towers, palaces and gates with several ways in, several insides, hallways and
 +// upper floors. The kit says what a building has in its open model's sockets, `insides` (KitStreet.cs, KitInside); a
 +// building without that is a house, a shop or a hall of the sect, and FoothillsRooms.cs opens it as it always did.
@@ -643,7 +643,7 @@ new file mode 100644
 +            CameraShape(go.transform, v);
 +            if (p.v != null) Cavern(go.transform, p);
 +
-+            var insides = v.sockets.insides; var all = new Doorway[insides.Length]; var hung = new List<Renderer>(); int doors = 0; float reach; string cutOff = CutOffOf(p.f, out reach);
++            var insides = v.sockets.insides; var all = new Doorway[insides.Length]; var hung = new List<Renderer>(); int doors = 0; float reach; string cutOff = CutOffOf(p, out reach);
 +            bool joined = System.Array.Exists(insides, s => s.joined); // wings joined by hallways are one house; huts on a deck, or rooms along a gallery, are not
 +            int seed = Mathf.Abs(Mathf.RoundToInt(p.f.c.x * 10f) * 31 + Mathf.RoundToInt(p.f.c.y * 10f) * 17);
 +            for (int i = 0; i < insides.Length; i++)
@@ -682,9 +682,11 @@ new file mode 100644
 +        static bool Leads(string name) { KeyValuePair<string, Vector2> to; return Leads(name, out to); }
 +
 +        /// <summary>Why nobody can walk away from this one building, where its entry in the land's plan has a `cutOff`; or "". `reach`: how far from its middle one must still get.</summary>
-+        static string CutOffOf(Foot f, out float reach)
++        static string CutOffOf(KitPick p, out float reach)
 +        {
-+            reach = 0f; var here = places.Find(o => o.foot == f); if (here == null || land == null || land.plan == null) return "";
++            reach = 0f; var f = p.f;
++            if (walls.Contains(f) && (p.v.name == "cityWallTower" || p.v.name == "cityCornerTower" || p.v.name == "redCornerTower")) { reach = f.w * 0.5f; return "its deck is over the wall, and nothing climbs to it"; } // no place of the plan; a gate in the wall is walked into like any other
++            var here = places.Find(o => o.foot == f); if (here == null || land == null || land.plan == null) return "";
 +            foreach (var list in new[] { land.plan["places"], land.plan["posts"] })
 +                if (list != null) foreach (var j in list.Items) if (j["id"] != null && j["id"].AsString() == here.id && j["cutOff"] != null) { reach = Num(j, "cutOffReach", 0f); return j["cutOff"].AsString(); }
 +            return "";

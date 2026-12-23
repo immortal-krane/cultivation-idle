@@ -490,7 +490,8 @@ The owner wants an inside for every building, with hallways in the larger ones. 
 **Not checked:** not compiled, not built, not seen. The new code runs for the first time when the first great building is in the kit. The check of a 45 m palace may take minutes.
 **When the owner allows it, in this order:** compile; a dry run with no `insides` in the kit, which must give the same buildings, props and plants as before; then "Check the insides" **and** the tour of the packaged game on the first great building, before a second goes in (the tour starts at the foot of each flight, so neither is enough alone). Note how long the check takes on the palace.
 **Still to measure:** `cutOffReach` for `farPagoda0`, `farPagoda2`, `farPagoda4` and `diversHouse2`.
-**Not covered:** boats, camp tents, wheelhouses. Neighbours' eaves are not cut out of a great building, as they are for row houses.
+**Added after the review:** `cityWallTower`, `cityCornerTower` and `redCornerTower` are said to stand apart by the code itself, because a wall tower is no place of a plan. One must still get half the tower's width from its middle, so its own room is walked. A gate in the wall is not excused. Not compiled; wants a look from `cleanup-1-4`.
+**Not covered:** boats. Neighbours' eaves are not cut out of a great building, as they are for row houses.
 
 **The order to put everything in, with times:** `../RUN-LIST-FINAL-ROUND.md`.
 

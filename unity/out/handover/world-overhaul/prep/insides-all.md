@@ -15,7 +15,7 @@ Kept by `cleanup-1-4`, who reviews and draws none of them. State: not started, d
 | shared hallway, stair and floor parts | structures | drawn (`insides/insides.py`, "The shared parts" below) | |
 | `furnacePalace` (the pattern for the rest) | structures | built in a copy, pictures in `structures/furnacePalace-inside.jpg` (from before the review's mends, which are in on paper and not built again yet) | **cleared as a pattern** (`REVIEW-INSIDES.md`, 6); small points 2 to 5 before the kit |
 | `crossTower` | structures | built in a copy, pictures in `structures/crossTower-inside.jpg` (from before the review's mends, which are in on paper and not built again yet) | **cleared as a pattern** (`REVIEW-INSIDES.md`, 6); small points 2 to 5 before the kit |
-| Unity hook-up; table of kept places and story spots inside each building | prep-code | not started | |
+| table of kept places and story spots inside each building (`insides-what-stands-there.md`) | prep-code | done | |
 | door code for great buildings (`faults/insides-great.patch`) | prep-code | drafted | **cleared on paper** (`cde4540a`; `REVIEW-INSIDES.md`, 5); not compiled |
 | `sunPagoda`, `buriedCourt` | lands-6-8 | drafted (`0f55991e`, `30e886a5`), pictures with stand-ins only | draft **cleared to build in Blender** (`REVIEW-INSIDES.md`, 7) after small mends |
 | `caravanserai` | lands-6-8 | drafted (`0f55991e`, `30e886a5`), pictures with stand-ins only | draft **cleared to build in Blender** (`REVIEW-INSIDES.md`, 7) |
@@ -24,8 +24,19 @@ Kept by `cleanup-1-4`, who reviews and draws none of them. State: not started, d
 | `pearlPalace`, `diversHouse`, `motherTree`, `perchA`, `perchB` | lands-9-12 | drafted, tried on paper | **may be built in Blender in a copy** after two small mends (`REVIEW-INSIDES.md`, 9); the trees need `tree-rails.patch` |
 | `pirateHulk`, `tideTower`, `seawardGate`, `stiltHouseA`, `stiltHouseB`, `reedHut`, `junk`, `junkRed`, `junkReefed` | lands-9-12 | drafted, tried on paper (`insides/plans-9-12.md`, last part) | **may be built in Blender in a copy** (`REVIEW-INSIDES.md`, 10); the hulk too: its hall now fits inside the ship |
 | `saltTower`, `brideShrine` | lands-9-12 | **left open, nobody draws them**: one walks into both already, and a terror is fought on their middle. Anything more in there would be in the way | |
-| `customsHouse`, `lampHall`, `reedmoorPavilion`, the rest of group 3, all of group 4, the five houses of Cloudrest | nobody yet | given out by the coordinator once the Furnace Palace shows the pattern works | |
-| `bloodHall`, `bloodTower` | structures | drawn on paper; the owner said yes on 2026-12-22 ("Yes, them too"). They go into the kit with `reedmoorPavilion` and Blackwind's granaries, so that the marsh is built once | with cleanup-1-4 |
+| `reedmoorPavilion` | prep-code | drafted, tried on paper, nobody shut out. A stair in the closed middle up to a moot room, a second one to a lamp room | wants a review |
+| `customsHouse` | prep-code | drafted, tried on paper, nobody shut out. The counting room was open already; the roofed corner is boarded off as the clerk's office | wants a review |
+| `campPavilion`, `campTentRed`, `campTentPlain` | prep-code | drafted, tried on paper, nobody shut out. The flap over the tents' door is lifted in the open model only | wants a review |
+| `cityWallTower`, `cityCornerTower`, `redCornerTower` | prep-code | drafted, tried on paper, nobody shut out. A watch house on the deck. Only a flier gets there, as today | wants a review |
+| `waterMill`, `canalMill` | prep-code | drafted, tried on paper, nobody shut out. The gears by the wheel, a stair, the stones and the miller's bed above. One inside for both; `canalMill` needs `mill-in-canal.patch` first, so Willowmere is rebuilt once | wants a review |
+| **Struck off:** `silentMill` | | `canalMill` takes its place in Willowmere | |
+| **Struck off:** `tollFort`'s towers, `stockadeTower`, `watchTower` | | open lookouts without walls: there is no inside to shut | |
+| **Struck off:** `campTentA`, `campTentB` | | 2.0 m high at the ridge: too low to stand in | |
+| **Struck off:** `redWallTower` | | stands nowhere | |
+| **Struck off:** the upper floor of the two corner towers | | 2.4 m high before it has a ceiling, and no room for a stair | |
+| the five houses of Cloudrest | prep-code | worked out on paper (`insides-cloudrest-five.md`): all five can be opened. For the land's next rebuild, not this round | wants a review |
+| `lampHall` | see its file `insides/in_lampHall.py` | has a draft from another session | |
+| `bloodHall`, `bloodTower` | structures | drawn on paper; the owner said yes on 2026-12-22 ("Yes, them too"). They go into the kit with `reedmoorPavilion` and Blackwind's granaries, so that the marsh is built once | **may be built in Blender in a copy** (`REVIEW-INSIDES.md`, 11), the pavilion after its lamp is moved |
 
 ## The shared parts
 Written by `structures`. The code is `insides/insides.py`; the pattern to copy is `insides/in_furnacePalace.py`. Built in Blender in a copy with the Furnace Palace and the Cross Tower: the closed models and the colour sheets come out the same, byte for byte, as without it. Not tried in Unity.
