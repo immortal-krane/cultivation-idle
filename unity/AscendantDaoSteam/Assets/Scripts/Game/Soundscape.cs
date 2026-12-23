@@ -74,8 +74,8 @@ namespace AscendantDao.Game
             foreach (var l in loops.Values) Run(l, dt);
             foreach (var l in rivers) Run(l, dt);
             Feet(w, dt);
-            if (w.Drawn != wasDrawn) { wasDrawn = w.Drawn; Play("slice", 0.35f, 1.15f); Play("cloth", 0.3f); }
-            if (w.Flying != wasFlying) { wasFlying = w.Flying; Play("cloth", 0.5f, 0.9f); if (w.Flying) Play("slice", 0.4f, 0.8f); else Play("body", 0.25f, 0.8f); }
+            if (w.Drawn != wasDrawn) { wasDrawn = w.Drawn; if (!SoundBook.Play(w.Drawn ? "act.draw" : "act.sheathe")) Play("slice", 0.35f, 1.15f); Play("cloth", 0.3f); }
+            if (w.Flying != wasFlying) { wasFlying = w.Flying; Play("cloth", 0.5f, 0.9f); if (SoundBook.Play(w.Flying ? "act.takeoff" : "act.touchdown")) { } else if (w.Flying) Play("slice", 0.4f, 0.8f); else Play("body", 0.25f, 0.8f); }
         }
 
         /// <summary>What there is to hear, looked at a few times a second.</summary>
@@ -153,7 +153,12 @@ namespace AscendantDao.Game
             else if (up && h < 0.085f) { up = false; most = 0; if (quiet > 0f) return; quiet = 0.16f; Step(w, speed > 3.5f ? 0.42f : 0.24f, 1f); }
         }
 
-        void Step(Walker w, float loud, float pitch) { Play("step-" + Under(w), loud, pitch); if (w.riding != null) Play("body", loud * 0.5f, 0.6f); }
+        void Step(Walker w, float loud, float pitch)
+        {
+            bool hot; var p = w.transform.position; float deep = Waters.Over(p, out hot) - p.y;
+            if (deep > 0.06f && !hot && SoundBook.Play("act.wade", loud * 2f * Mathf.Lerp(0.6f, 1f, deep / 0.6f), pitch)) return;
+            Play("step-" + Under(w), loud, pitch); if (w.riding != null) Play("body", loud * 0.5f, 0.6f);
+        }
 
         /// <summary>What is underfoot: grass, concrete (earth and stone), wood or snow.</summary>
         static string Under(Walker w)

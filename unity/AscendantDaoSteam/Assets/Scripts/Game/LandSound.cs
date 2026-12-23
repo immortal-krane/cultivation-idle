@@ -74,6 +74,7 @@ namespace AscendantDao.Game
         {
             AudioClip c; if (made.TryGetValue(name, out c)) return c;
             c = recorded("land-" + name + "-0"); if (c != null) return made[name] = c;
+            bool waits; c = SoundBook.Take("land." + name, out waits); if (c != null || waits) return c; // one take or another, so it is not kept here
             if (making.Add(name)) Task.Run(() => { var d = new LandVoice().Make(name); var f = new float[d.Length]; for (int i = 0; i < d.Length; i++) f[i] = (float)d[i]; lock (done) done.Enqueue(new KeyValuePair<string, float[]>(name, f)); });
             return null;
         }

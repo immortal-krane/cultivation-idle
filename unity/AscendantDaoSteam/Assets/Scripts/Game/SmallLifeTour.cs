@@ -21,6 +21,25 @@ namespace AscendantDao.Game
         IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "smalllife-" + what + ".png")); yield return new WaitForSeconds(0.5f); }
         IEnumerator Put(Vector3 at, float yaw) { k.rig.ReturnNear(at, yaw); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; yield return new WaitForSeconds(1f); }
         IEnumerator Frames() { var ms = new List<float>(); float end = Time.realtimeSinceStartup + 4f; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); } ms.Sort(); middle = ms[ms.Count / 2]; }
+        IEnumerator Again(string when, float with, Func<bool> back) { float without = middle; yield return Until(back, 20f); yield return new WaitForSeconds(2f); yield return Frames(); said.Add("TIME " + when + ": middle frame " + with.ToString("0.00") + " ms with them, " + without.ToString("0.00") + " ms without, " + middle.ToString("0.00") + " ms with them again (the first may only be slower for being first)"); }
+
+        /// <summary>From three and a half metres off, where one can see what it is: the whole round it flies is in the picture. Whoever plays stays where they are.</summary>
+        IEnumerator Near(SmallLife l, string what)
+        {
+            if (!shots) yield break; var follow = k.rig.follow; int mask = FollowCamera.Solid & ~(1 << 2); Vector3 at; Vector2 lean;
+            for (int i = 0; i < 64; i++)
+            {
+                if (!l.Place(true, i, out at, out lean)) continue; var off = at - w.transform.position; off.y = 0f; if (off.magnitude > 8f) continue; // further off they are drawn smaller
+                for (int c = 0; c < 8; c++)
+                {
+                    var to = at + Vector3.up * 1.1f; var eye = to + Quaternion.Euler(0f, c * 45f, 0f) * Vector3.forward * 3.4f + Vector3.up * 0.8f; if (Physics.Linecast(to, eye, mask, QueryTriggerInteraction.Ignore) || Physics.CheckSphere(eye, 0.3f, mask, QueryTriggerInteraction.Ignore)) continue;
+                    follow.enabled = false; follow.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(to - eye)); yield return new WaitForSeconds(0.5f);
+                    for (int n = 1; n <= 3; n++) { yield return Shot(what + "-" + n); yield return new WaitForSeconds(0.4f); }
+                    follow.enabled = true; yield return new WaitForSeconds(0.5f); yield break;
+                }
+            }
+            said.Add("LOOK no butterfly with a clear view of it: no near picture was taken");
+        }
         static string Both(SmallLife l) { return l.Butterflies + " butterflies, " + l.Fireflies + " fireflies"; }
 
         /// <summary>Not by the rule that chose the places: what is really there on the round each flies. A beast or a passer-by may stand in one or two.</summary>
@@ -65,13 +84,13 @@ namespace AscendantDao.Game
                 if (life.Butterflies >= 7) { where = s.id; break; }
             }
             Say(where != "", "a meadow with butterflies at noon: " + (where != "" ? where : "none") + " after " + tried + " seats, " + Both(life)); if (where == "") { yield return End(file); yield break; }
-            yield return new WaitForSeconds(4f); Say(life.Fireflies == 0, "at noon: " + Both(life)); Grounds(life, true); yield return Shot("1-noon"); Say(life.Drawn, "their shader is in the game and runs on this machine");
+            yield return new WaitForSeconds(4f); Say(life.Fireflies == 0, "at noon: " + Both(life)); Grounds(life, true); yield return Shot("1-noon"); yield return Near(life, "1-noon-near"); Say(life.Drawn, "their shader is in the game and runs on this machine");
             QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; yield return Frames(); float with = middle;
-            life.none = true; yield return Until(() => life.Butterflies == 0, 8f); yield return Shot("1-noon-without"); yield return Frames(); said.Add("TIME by day: middle frame " + with.ToString("0.00") + " ms with them, " + middle.ToString("0.00") + " ms without"); life.none = false;
+            life.none = true; yield return Until(() => life.Butterflies == 0, 8f); yield return Shot("1-noon-without"); yield return Frames(); life.none = false; yield return Again("by day", with, () => life.Butterflies >= 14);
 
             k.clock.hour = 22f; yield return Until(() => life.Fireflies >= 20 && life.Butterflies == 0, 30f); yield return new WaitForSeconds(3f);
             Say(life.Fireflies >= 20 && life.Butterflies == 0, "at ten at night: " + Both(life)); Grounds(life, false); yield return Shot("2-night"); yield return new WaitForSeconds(1.2f); yield return Shot("3-night");
-            yield return Frames(); with = middle; life.none = true; yield return Until(() => life.Fireflies == 0, 8f); yield return Shot("3-night-without"); yield return Frames(); said.Add("TIME by night: middle frame " + with.ToString("0.00") + " ms with them, " + middle.ToString("0.00") + " ms without"); life.none = false;
+            yield return Frames(); with = middle; life.none = true; yield return Until(() => life.Fireflies == 0, 8f); yield return Shot("3-night-without"); yield return Frames(); life.none = false; yield return Again("by night", with, () => life.Fireflies >= 40);
 
             yield return Until(() => life.Fireflies >= 20, 20f); int before = life.Fireflies; sky.Hold("violent:rain"); yield return Until(() => life.Fireflies == 0, 15f); int night = life.Fireflies;
             k.clock.hour = 12f; yield return new WaitForSeconds(10f); Say(before >= 20 && night == 0 && life.Butterflies == 0, "in a downpour: " + before + " fireflies before, " + night + " in it, and at noon " + Both(life));

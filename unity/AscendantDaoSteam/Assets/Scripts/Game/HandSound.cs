@@ -1,5 +1,6 @@
 // The sounds of the work, made by code: a pick on rock, an axe in wood, iron ringing, a quench, a float going under. The sound pack has
-// none of these (Soundscape.cs has footsteps, cloth and blows). Each is made the first time it is heard and kept.
+// none of these (Soundscape.cs has footsteps, cloth and blows). Each is made the first time it is heard and kept. Where the list of
+// recordings has one (SoundBook.cs), that is heard instead; these remain for a line that is taken out, or not in yet.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -17,13 +18,13 @@ namespace AscendantDao.Game
 
         public static void Play(Of what, float loud, float pitch = 1f)
         {
-            if (Application.isBatchMode) return;
+            if (Application.isBatchMode || SoundBook.Hand(what.ToString(), loud, pitch)) return;
             if (source == null) { source = new GameObject("Hand sounds").AddComponent<AudioSource>(); source.playOnAwake = false; source.spatialBlend = 0f; UnityEngine.Object.DontDestroyOnLoad(source.gameObject); }
             source.pitch = pitch * UnityEngine.Random.Range(0.95f, 1.05f); source.PlayOneShot(Clip(what), loud * UnityEngine.Random.Range(0.85f, 1f));
         }
 
         /// <summary>Made before it is wanted, as the work is begun, so that no stroke waits for it.</summary>
-        public static void Ready(params Of[] all) { if (!Application.isBatchMode) foreach (var o in all) Clip(o); }
+        public static void Ready(params Of[] all) { if (!Application.isBatchMode) foreach (var o in all) { SoundBook.ReadyHand(o.ToString()); Clip(o); } }
 
         static AudioClip Clip(Of what)
         {

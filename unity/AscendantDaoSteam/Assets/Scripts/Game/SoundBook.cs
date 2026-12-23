@@ -1,0 +1,172 @@
+// The one list of sounds: Assets/Sounds/Resources/Sounds/book.txt. Each line says what is heard for one thing, how loud, how high and
+// how far off. To change a sound, change its line. To drop it, put a # before it. No code and no scene has to be built again.
+//
+// A recording is fetched the first time it is wanted and never waited for: until it is in, whoever asked is told no and may
+// play what it had before. At most Voices are heard at once out in the world; the least of them gives way to a greater one.
+// The Effects slider covers all of it (AudioListener.volume, Settings.cs).
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using UnityEngine;
+
+namespace AscendantDao.Game
+{
+    public sealed class SoundBook : MonoBehaviour
+    {
+        /// <summary>One line of the list.</summary>
+        public sealed class Entry { public string name; public string[] takes; public float loud = 1f, pitch = 1f, reach; public string extra = ""; internal int last = -1; }
+
+        /// <summary>Who gives way to whom when too many would be heard at once.</summary>
+        public enum Rank { Folk, Place, Beast, Fight }
+
+        sealed class Mouth { public AudioSource source; public AudioLowPassFilter dull; public Transform follow; public Rank rank; public bool follows; }
+
+        const int Voices = 12, MostFolk = 2, MostBeasts = 5;
+        static readonly Dictionary<string, Entry> lines = new Dictionary<string, Entry>();
+        static readonly Dictionary<string, string> arts = new Dictionary<string, string>();
+        static readonly Dictionary<string, AudioClip> kept = new Dictionary<string, AudioClip>();
+        static readonly Dictionary<string, ResourceRequest> coming = new Dictionary<string, ResourceRequest>();
+        static readonly HashSet<string> missing = new HashSet<string>();
+        static readonly List<string> arrived = new List<string>();
+        static SoundBook here;
+        readonly List<Mouth> mouths = new List<Mouth>(); AudioSource[] own; int turn; Transform ear;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Boot()
+        {
+            lines.Clear(); arts.Clear(); kept.Clear(); coming.Clear(); missing.Clear(); here = null;
+            if (Application.isBatchMode) return;
+            var text = Resources.Load<TextAsset>("Sounds/book"); if (text == null) return;
+            Read(text.text); var art = Resources.Load<TextAsset>("Sounds/arts"); if (art != null) ReadArts(art.text);
+            var go = new GameObject("Sound book"); DontDestroyOnLoad(go); here = go.AddComponent<SoundBook>();
+        }
+
+        /// <summary>name | takes | loud | pitch | reach in metres | more. A line that cannot be read is passed over and said in the log.</summary>
+        public static void Read(string text)
+        {
+            foreach (var raw in text.Split('\n'))
+            {
+                var line = raw.Trim(); if (line.Length == 0 || line[0] == '#') continue;
+                var p = line.Split('|'); if (p.Length < 2) { Debug.LogWarning("[Sounds] cannot read: " + line); continue; }
+                for (int i = 0; i < p.Length; i++) p[i] = p[i].Trim();
+                var takes = p[1].Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); if (takes.Length == 0) continue;
+                lines[p[0]] = new Entry { name = p[0], takes = takes, loud = Number(p, 2, 1f), pitch = Mathf.Clamp(Number(p, 3, 1f), 0.3f, 2.5f), reach = Number(p, 4, 0f), extra = p.Length > 5 ? p[5] : "" };
+            }
+        }
+
+        static float Number(string[] p, int i, float otherwise) { float f; return p.Length > i && float.TryParse(p[i], NumberStyles.Float, CultureInfo.InvariantCulture, out f) ? f : otherwise; }
+
+        /// <summary>Which techniques sound like what: fire | Name; Name; Name.</summary>
+        static void ReadArts(string text)
+        {
+            foreach (var raw in text.Split('\n')) { int bar = raw.IndexOf('|'); if (bar < 1 || raw[0] == '#') continue; string kind = raw.Substring(0, bar).Trim(); foreach (var n in raw.Substring(bar + 1).Split(';')) { var name = n.Trim(); if (name.Length > 0) arts[name] = kind; } }
+        }
+
+        public static Entry Line(string name) { Entry e; return lines.TryGetValue(name, out e) ? e : null; }
+        public static bool Has(string name) { return lines.ContainsKey(name); }
+
+        /// <summary>The line for a technique by its name; the plain one when nobody has said what it is made of.</summary>
+        public static string Art(string technique) { string kind; if (technique == null || !arts.TryGetValue(technique, out kind)) kind = "none"; return Has("art." + kind) ? "art." + kind : "art.none"; }
+
+        // ------------------------------------------------------------ fetching
+
+        /// <summary>Fetched before they are wanted.</summary>
+        public static void Ready(params string[] names) { foreach (var n in names) { var e = Line(n); if (e != null) foreach (var t in e.takes) Clip(t); } }
+
+        /// <summary>A recording that is in and can be played now, or null: then it has been sent for.</summary>
+        static AudioClip Clip(string take)
+        {
+            AudioClip c;
+            if (kept.TryGetValue(take, out c)) { if (c == null) { kept.Remove(take); return null; } if (c.loadState == AudioDataLoadState.Failed) { kept.Remove(take); missing.Add(take); Debug.LogWarning("[Sounds] cannot be read: " + take); return null; } if (c.loadState == AudioDataLoadState.Unloaded) c.LoadAudioData(); return c.loadState == AudioDataLoadState.Loaded ? c : null; }
+            if (here != null && !coming.ContainsKey(take) && !missing.Contains(take)) coming[take] = Resources.LoadAsync<AudioClip>("Sounds/" + take);
+            return null;
+        }
+
+        void Update()
+        {
+            if (coming.Count > 0)
+            {
+                arrived.Clear(); foreach (var c in coming) if (c.Value.isDone) arrived.Add(c.Key);
+                foreach (var t in arrived) { var c = coming[t].asset as AudioClip; coming.Remove(t); if (c == null) { missing.Add(t); Debug.LogWarning("[Sounds] no recording " + t); } else { kept[t] = c; if (c.loadState == AudioDataLoadState.Unloaded) c.LoadAudioData(); } }
+            }
+            foreach (var m in mouths) if (m.follows && m.source.isPlaying) { if (m.follow != null) m.source.transform.position = m.follow.position; else m.follows = false; }
+        }
+
+        /// <summary>One of its takes that is in, never the same twice running where there is another; the others are sent for.</summary>
+        static AudioClip Pick(Entry e)
+        {
+            int n = e.takes.Length, from = UnityEngine.Random.Range(0, n), only = -1;
+            for (int i = 0; i < n; i++)
+            {
+                int k = (from + i) % n; var c = Clip(e.takes[k]); if (c == null) continue;
+                if (k == e.last) { only = k; continue; }
+                e.last = k; return c;
+            }
+            return only >= 0 ? Clip(e.takes[only]) : null;
+        }
+
+        // ------------------------------------------------------------ playing
+
+        /// <summary>The cultivator's own sounds, heard from nowhere but themselves. False when there is none to play yet: then play what there was.</summary>
+        public static bool Play(string name, float loud = 1f, float pitch = 1f)
+        {
+            var e = Line(name); if (e == null || here == null) return false; var c = Pick(e); if (c == null) return false;
+            if (here.own == null) { here.own = new AudioSource[4]; for (int i = 0; i < 4; i++) { var s = here.own[i] = here.gameObject.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 0f; } }
+            // Each source has one pitch for all it plays: four of them in turn, so a new sound does not bend the last.
+            var o = here.own[here.turn++ % here.own.Length]; o.pitch = e.pitch * pitch * UnityEngine.Random.Range(0.95f, 1.05f); o.PlayOneShot(c, e.loud * loud * UnityEngine.Random.Range(0.85f, 1f)); return true;
+        }
+
+        /// <summary>Work done by hand: the sound of this craft, or the sound any work makes.</summary>
+        public static bool Hand(string what, float loud, float pitch)
+        {
+            string craft = Craft(); pitch = 1f + (pitch - 1f) * 0.3f; // the callers' pitches were for sounds made by code: a real one bears less
+            return craft != null && Has("hand." + craft + "." + what) ? Play("hand." + craft + "." + what, loud, pitch) : Play("hand." + what, loud, pitch);
+        }
+        public static void ReadyHand(string what) { if (here == null) return; string end = "." + what; foreach (var e in lines) if (e.Key.StartsWith("hand.", StringComparison.Ordinal) && e.Key.EndsWith(end, StringComparison.Ordinal)) foreach (var t in e.Value.takes) Clip(t); }
+
+        static string Craft() { var a = Acts.Here; var s = a != null && a.Hands != null ? a.Hands.Scene : null; if (s == null) return null; var n = s.GetType().Name; return n.EndsWith("Scene", StringComparison.Ordinal) ? n.Substring(0, n.Length - 5) : n; }
+
+        /// <summary>Something out in the world, heard from where it is. `own` is that one's own height of voice, over the line's. `open`: no wall is ever between (a door is in the wall itself). False when it was not played.</summary>
+        public static bool At(string name, Vector3 at, Rank rank, float loud = 1f, float own = 1f, Transform follow = null, bool open = false)
+        {
+            var e = Line(name); if (e == null || here == null || e.reach <= 0f) return false;
+            var ear = here.Ear(); if (ear == null || (ear.position - at).sqrMagnitude > e.reach * e.reach) return false;
+            var c = Pick(e); if (c == null) return false; var m = here.Free(rank); if (m == null) return false;
+            var s = m.source; s.Stop(); m.rank = rank; m.follow = follow; m.follows = follow != null; s.transform.position = at;
+            s.minDistance = Mathf.Max(1.5f, e.reach * 0.12f); s.maxDistance = e.reach; s.pitch = e.pitch * own * UnityEngine.Random.Range(0.96f, 1.04f);
+            bool wall = !open && Behind(at); m.dull.cutoffFrequency = wall ? 1400f : 22000f; s.volume = Mathf.Clamp01(e.loud * loud * UnityEngine.Random.Range(0.85f, 1f)) * (wall ? 0.35f : 1f);
+            s.clip = c; s.Play(); return true;
+        }
+
+        /// <summary>The cultivator is in a building the sound is not in, or the other way round. Asked of the buildings, not of the
+        /// weather's map of roofs: that one is only good near by, and eaves or an awning are a roof but no wall.</summary>
+        static bool Behind(Vector3 at)
+        {
+            if (Underground.Now != null) return false; Doorway you = null, it = null;
+            foreach (var d in Doorway.All) { if (d.Occupied) you = d; if (it == null && (d.transform.position - at).sqrMagnitude < 3600f && d.Inside(at)) it = d; }
+            return you != it;
+        }
+
+        Transform Ear() { if (ear == null) { var l = FindAnyObjectByType<AudioListener>(); ear = l != null ? l.transform : null; } return ear; }
+
+        /// <summary>A mouth nobody is using, or the least of those that matter less. Null: this one is not heard.</summary>
+        Mouth Free(Rank rank)
+        {
+            Mouth free = null, least = null; int same = 0;
+            foreach (var m in mouths) { if (!m.source.isPlaying) { free = m; continue; } if (m.rank == rank) same++; if (m.rank < rank && (least == null || m.rank < least.rank)) least = m; }
+            if (rank == Rank.Folk && same >= MostFolk || rank == Rank.Beast && same >= MostBeasts) return null;
+            if (free != null) return free; if (mouths.Count >= Voices) return least;
+            var go = new GameObject("Mouth " + mouths.Count); go.transform.SetParent(transform, false); var s = go.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 1f; s.dopplerLevel = 0f; s.spread = 30f; s.rolloffMode = AudioRolloffMode.Linear;
+            free = new Mouth { source = s, dull = go.AddComponent<AudioLowPassFilter>() }; mouths.Add(free); return free;
+        }
+
+        /// <summary>A recording by the name of its line, for one who plays it themselves (a loop, a land's call). `waits`: there is one, and it is on its way.</summary>
+        public static AudioClip Take(string name, out bool waits) { waits = false; var e = Line(name); if (e == null || here == null) return null; var c = Pick(e); if (c == null) foreach (var t in e.takes) if (!missing.Contains(t)) waits = true; return c; }
+
+        /// <summary>Every line whose name begins so, in the order of the list.</summary>
+        public static List<Entry> Under(string begins) { var found = new List<Entry>(); foreach (var e in lines) if (e.Key.StartsWith(begins, StringComparison.Ordinal)) found.Add(e.Value); return found; }
+
+        /// <summary>For the checks: how many are heard out in the world now.</summary>
+        public static int Heard { get { int n = 0; if (here != null) foreach (var m in here.mouths) if (m.source.isPlaying) n++; return n; } }
+    }
+}

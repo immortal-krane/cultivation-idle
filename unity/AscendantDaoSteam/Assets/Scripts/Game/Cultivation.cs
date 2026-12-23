@@ -441,7 +441,7 @@ namespace AscendantDao.Game
             Some(p, S(d, "why"));
             foreach (var u in d["use"].Items)
             {
-                var id = S(u, "id"); var b = hud.Button(p, "", () => engine.Use(id)); b.name = id; b.interactable = B(u, "can");
+                var id = S(u, "id"); string verb = S(u, "verb"); var b = hud.Button(p, "", () => { engine.Use(id); SoundBook.Play(verb == "Eat" ? "act.eat" : verb == "Take" ? "act.drink" : "act.puton"); }); b.name = id; b.interactable = B(u, "can");
                 live["use" + id] = b.GetComponentInChildren<Text>();
                 if (S(u, "text").Length > 0) hud.Aside(p, S(u, "text"));
             }

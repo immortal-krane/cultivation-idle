@@ -24,6 +24,18 @@ namespace AscendantDao.Game
         static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
         void Update() { if (birds != null) most = Mathf.Max(most, birds.Awake); }
 
+        /// <summary>The nearest from two metres off. They heed whoever walks, not the camera.</summary>
+        IEnumerator Near()
+        {
+            Vector3 at; float off; if (!shots || Standing(out at, out off) < 1) yield break; var follow = k.rig.follow; int mask = ~(1 << 2); /* awnings too: they have shapes for the camera alone */ var to = at + Vector3.up * 0.15f;
+            for (int c = 0; c < 8; c++)
+            {
+                var eye = to + Quaternion.Euler(0f, c * 45f, 0f) * Vector3.forward * 2f + Vector3.up * 0.8f; if (Physics.Linecast(to, eye, mask, QueryTriggerInteraction.Ignore) || Physics.CheckSphere(eye, 0.3f, mask, QueryTriggerInteraction.Ignore)) continue;
+                follow.enabled = false; follow.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(to - eye)); yield return new WaitForSeconds(0.3f); yield return Shot("2-pecking-near"); yield return new WaitForSeconds(0.5f); follow.enabled = true; yield return new WaitForSeconds(0.5f); yield break;
+            }
+            said.Add("LOOK no clear view of a bird: no near picture was taken");
+        }
+
         /// <summary>The nearest that stands on the ground, and how many do.</summary>
         int Standing(out Vector3 nearest, out float off)
         {
@@ -47,7 +59,7 @@ namespace AscendantDao.Game
 
             // Up to within eight metres for the picture, then on at a walk until they are off.
             var back = w.transform.position - at; back.y = 0f; back = back.sqrMagnitude > 1f ? back.normalized : Vector3.forward; k.rig.ReturnNear(at + back * 8f, Quaternion.LookRotation(-back).eulerAngles.y); yield return null; yield return Until(() => !k.rig.Holding, 60f); w.enabled = true; yield return new WaitForSeconds(3f);
-            yield return Shot("1-pecking"); yield return new WaitForSeconds(0.6f); yield return Shot("2-pecking"); Say(birds.Drawn, "their shader is in the game and runs on this machine"); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; yield return Frames(); float with = middle;
+            yield return Shot("1-pecking"); yield return new WaitForSeconds(0.6f); yield return Shot("2-pecking"); yield return new WaitForSeconds(0.5f); yield return Near(); Say(birds.Drawn, "their shader is in the game and runs on this machine"); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; yield return Frames(); float with = middle;
             if (Standing(out at, out off) < 1) { yield return Until(() => Standing() >= 3, 120f); Standing(out at, out off); }
             int before = birds.Bursts; float least = off, end = Time.time + 25f; w.steerRun = false;
             while (birds.Bursts == before && Time.time < end) { if (Standing(out at, out off) == 0) break; least = Mathf.Min(least, off); w.steerTo = at; yield return null; }

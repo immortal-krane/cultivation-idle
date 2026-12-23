@@ -41,7 +41,7 @@ Shader "AscendantDao/SmallLife"
                     float beat = 0.5 + 0.5 * sin(t * 13 * quick + phase), glide = smoothstep(0.75, 0.95, sin(t * 0.6 * quick + phase * 3)), up = lerp(-0.25 + 1.45 * beat, 0.25, glide);
                     float2 way = normalize(float2(cos(a), 0.7 * cos(a * 0.7)) + 0.0001); float3 fore = float3(way.x, 0, way.y), side = float3(way.y, 0, -way.x); float s = _Sort.y * (0.8 + 0.4 * own2) * seen;
                     p += (side * v.at.x * v.more.x * cos(up) + float3(0, 1, 0) * v.at.x * sin(up) + fore * v.at.z) * s;
-                    half3 day = SampleSH(float3(0, 1, 0)) + GetMainLight().color * 0.45; o.colour = half4(tint * day * v.more.y, 1);
+                    half3 day = SampleSH(float3(0, 1, 0)) + GetMainLight().color * 0.45; o.colour = half4(tint * day * max(v.more.y, 0.55 * smoothstep(5, 12, lens)), 1); // far off the dark rim would swallow the colour
                 }
                 else
                 {

@@ -19,9 +19,9 @@ namespace AscendantDao.Game
             public Kind(string name, float length, float beat, bool shore, string back, string belly, string head, string wing) { this.name = name; this.length = length; this.beat = beat; this.shore = shore; coat = Array.ConvertAll(new[] { back, belly, head, wing }, h => { Color c; ColorUtility.TryParseHtmlString(h, out c); return (Vector4)c.linear; }); }
         }
 
-        static readonly Kind Sparrow = new Kind("sparrow", 0.15f, 11f, false, "#8a6644", "#c9bda6", "#7a4a2c", "#5f452e"), Dove = new Kind("dove", 0.3f, 6f, false, "#a89c94", "#d3c4ba", "#b6aaa6", "#857a74"),
+        static readonly Kind Sparrow = new Kind("sparrow", 0.19f, 11f, false, "#6b4a2e", "#c9bda6", "#6a3a20", "#46301f"), Dove = new Kind("dove", 0.3f, 6f, false, "#5e5652", "#a88f88", "#7d7880", "#443d3b"),
             Wagtail = new Kind("wagtail", 0.19f, 9f, true, "#6f767c", "#eeeeea", "#2b2d30", "#3c4146"), Jackdaw = new Kind("jackdaw", 0.3f, 6f, false, "#26282c", "#34363b", "#5a5e66", "#1c1d21"),
-            Lark = new Kind("lark", 0.17f, 10f, false, "#b08a5c", "#e6d8bc", "#a67c4e", "#7d6040"), SnowFinch = new Kind("snow finch", 0.17f, 10f, false, "#8f8478", "#f4f3ee", "#8a8e94", "#e8e6e0"),
+            Lark = new Kind("lark", 0.2f, 10f, false, "#7a5a38", "#e6d8bc", "#74502e", "#523a24"), SnowFinch = new Kind("snow finch", 0.17f, 10f, false, "#8f8478", "#f4f3ee", "#8a8e94", "#e8e6e0"),
             Sandpiper = new Kind("sandpiper", 0.2f, 9f, true, "#8b7a64", "#f1eee6", "#94846e", "#66594a"), Parakeet = new Kind("parakeet", 0.28f, 8f, false, "#5f9a3a", "#a9c25a", "#c98a3a", "#3e7440"),
             Mynah = new Kind("mynah", 0.24f, 7f, false, "#3b2e28", "#6b5546", "#1f1c1c", "#2a211d");
 
@@ -170,12 +170,13 @@ namespace AscendantDao.Game
             for (int i = 0; i < Each; i++)
             {
                 all[first + i].on = false; Vector3 at; var off = UnityEngine.Random.insideUnitCircle * 2.4f; if (n >= many || !Ground(spot + new Vector3(off.x, 0f, off.y), out at) || Mathf.Abs(at.y - spot.y) > 0.8f) continue;
-                var b = new Bird { on = true, at = at, yaw = UnityEngine.Random.value * 6.28f, size = kind.length * UnityEngine.Random.Range(0.92f, 1.08f), own = UnityEngine.Random.value, next = Time.time + UnityEngine.Random.value * 2f };
+                var b = new Bird { on = true, at = at, yaw = UnityEngine.Random.value * 6.28f, size = Mathf.Min(0.3f, kind.length * UnityEngine.Random.Range(0.92f, 1.08f)), own = UnityEngine.Random.value, next = Time.time + UnityEngine.Random.value * 2f };
                 if (seen) { b.to = at; b.at = b.from = at + way; b.mid = at + new Vector3(way.x * 0.35f, way.y * 0.25f, way.z * 0.35f); b.begins = Time.time + 0.5f * b.own; b.lasts = 3f + 0.6f * b.own; if (!Free(b.from, b.mid, b.to)) continue; }
                 all[first + i] = b; for (int c = 0; c < 4; c++) coats[(first + i) * 4 + c] = kind.coat[c]; n++;
             }
             if (n < 3) { for (int i = 0; i < Each; i++) all[first + i].on = false; return; }
             o.kind = kind; o.spot = spot; o.here = true; o.tries = 0;
+            SoundBook.Ready("birds.up"); // fetched now, or the first flock to go up would be silent
         }
 
         /// <summary>A way up and off with nothing in it, away from `from` as far as may be.</summary>
@@ -200,6 +201,7 @@ namespace AscendantDao.Game
             }
             o.here = false; o.again = Time.time + Quiet * UnityEngine.Random.Range(0.8f, 1.4f); if (n == 0) return;
             Bursts++; BurstAt = o.spot; BurstKind = o.kind;
+            if (Flat(o.spot, from) < 30f) SoundBook.At("birds.up", o.spot + Vector3.up, SoundBook.Rank.Place); // one sound for the flock; silent while there is no recording
         }
 
         void Update()

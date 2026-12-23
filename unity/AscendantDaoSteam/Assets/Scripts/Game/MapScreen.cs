@@ -77,6 +77,9 @@ namespace AscendantDao.Game
 
         // ------------------------------------------------------------ open and close
 
+        /// <summary>The map has been opened, drawn yet or not.</summary>
+        public bool Up { get { return root != null; } }
+
         /// <summary>The map is up and drawn.</summary>
         public bool Showing { get { return root != null && sheet != null && !Carried; } }
 

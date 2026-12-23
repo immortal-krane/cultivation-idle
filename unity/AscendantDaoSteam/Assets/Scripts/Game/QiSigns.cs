@@ -21,7 +21,7 @@ namespace AscendantDao.Game
         void Start() { walker = GetComponent<Walker>(); keeper = FindAnyObjectByType<SaveKeeper>(); block = new MaterialPropertyBlock(); }
 
         /// <summary>A breakthrough was just tried.</summary>
-        public void Tried(bool success) { tried = 0f; held = success; rang = false; Marks.Fade(circle, 0.5f); circle = Marks.Circle(transform.position, 5.2f); }
+        public void Tried(bool success) { SoundBook.Play("act.breakthrough"); tried = 0f; held = success; rang = false; Marks.Fade(circle, 0.5f); circle = Marks.Circle(transform.position, 5.2f); }
 
         void LateUpdate()
         {
@@ -34,8 +34,8 @@ namespace AscendantDao.Game
                 tried += dt; float t = tried / Rush;
                 if (t < 1f) { want = 1f; bright = 1f + 0.6f * t; many = Mathf.Max(many, t); }
                 else if (held && t < 1f + Ring / Rush) { ring = (tried - Rush) / Ring; want = 0.5f; bright = 1.6f - 0.6f * ring; if (!rang) { rang = true; Marks.Fade(circle, 12f); // it held: the circle stays a while, going out slowly
-                        if (Soundscape.Here != null) Soundscape.Here.Play("heavy", 0.35f, 0.6f); } }
-                else { if (!held) { many *= 0.2f; Marks.Fade(circle, 0.7f); Marks.Scorch(transform.position, 1.6f); } tried = -1f; } // it did not hold: the air lets go
+                        if (!SoundBook.Play("act.breakthrough.hold") && Soundscape.Here != null) Soundscape.Here.Play("heavy", 0.35f, 0.6f); } }
+                else { if (!held) { SoundBook.Play("act.breakthrough.fail"); many *= 0.2f; Marks.Fade(circle, 0.7f); Marks.Scorch(transform.position, 1.6f); } tried = -1f; } // it did not hold: the air lets go
             }
             many = Mathf.MoveTowards(many, want, dt * (tried >= 0f ? 1.5f : 0.25f));
             if (many <= 0.002f && ring < 0f) return;

@@ -361,6 +361,7 @@ namespace AscendantDao.Game
         {
             string toast = S(v, "toast"), says = S(v, "says"); var p = v["page"]; bool more = p != null && p.IsObject;
             if (toast.Length > 0 && !more) keeper.Hud.Toast(toast, Reading(toast));
+            if (toast.IndexOf("spirit stone", StringComparison.Ordinal) >= 0) SoundBook.Play("act.coins");
             if (t == null) return; // found by walking up to it: whatever is open stays open
             if (page != null) { keeper.Hud.Close(); page = null; }
             if (says.Length > 0) { spoke = says; spokeOf = t.Key; spokeUntil = Time.unscaledTime + Reading(says); }

@@ -24,6 +24,8 @@ AscendantDaoSteam/Assets/StreamingAssets/engine.meta
 # The .NET test runner's output
 Core.Tests/bin/
 Core.Tests/obj/
+# The Park Service's recordings: public domain, not CC0, so not kept in git until the owner says so (prep/home-and-sound)
+AscendantDaoSteam/Assets/Sounds/Resources/Sounds/nps-*
 # Windows builds, logs and benchmark output
 Builds/
 out/

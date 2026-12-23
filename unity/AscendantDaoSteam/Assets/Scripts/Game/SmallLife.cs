@@ -49,7 +49,7 @@ namespace AscendantDao.Game
         {
             paint = new Material(Resources.Load<Shader>("SmallLife")) { name = "Small life" };
             flies = new Kind { name = "Fireflies", most = 60, size = 0.09f, near = 5f, far = 26f, gone = 30f, tints = Tints("#e8ff8a", "#c8f070", "#e8ff8a", "#c8f070") };
-            wings = new Kind { name = "Butterflies", wings = true, most = 14, size = 0.075f, near = 3.5f, far = 15f, gone = 19f, tints = Tints("#f4f0e0", "#f2d36b", "#8fc4f0", "#e8a0c8") };
+            wings = new Kind { name = "Butterflies", wings = true, most = 14, size = 0.11f, near = 2.5f, far = 10f, gone = 14f, tints = Tints("#f4f0e0", "#f2d36b", "#8fc4f0", "#e8a0c8") };
             Shape(flies); Shape(wings);
         }
 
