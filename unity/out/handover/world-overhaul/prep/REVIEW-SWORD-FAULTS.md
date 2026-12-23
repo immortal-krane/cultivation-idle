@@ -20,3 +20,6 @@ Both go on today's files, alone and one after the other, and `mine-ore` goes on 
 
 ## After the pack
 The gaits check with pictures (`-savecheck gaits … -shots`, the whole line is at the top of `GaitTour.cs`): "both feet on the blade" must say PASS for both bodies. Pictures: `gaits-*-flight-*`, `gaits-*-way-back-0` to `-3`, and one of the landing. The blade also once at night and once on the lighter setting.
+
+## Mended (`b8edda5d`)
+Both notes are taken in, and I read the changed lines: the second steel is drawn before the water, and the feet aim at where the blade comes to rest, so the hop is gone. **Both stay cleared; use these versions.** They go on today's files, and all three (`mine-ore`, `thin-blade`, `feet-on-sword`) go on one after the other.
