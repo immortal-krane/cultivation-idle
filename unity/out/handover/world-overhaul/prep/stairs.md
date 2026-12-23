@@ -1,8 +1,10 @@
 # Stairs that need mending
 
-The owner, 2026-12-23: "there are some buildings that the stairs needs fixing". Which ones was not said yet. This is what measuring found, by `structures`.
+The owner, 2026-12-23: "there are some buildings that the stairs needs fixing", and then: "Check them all". This is what measuring found, by `structures`.
 
-- **How:** all 1,069 sets of models in the kit were read: 5,444 flights of steps, drawn and solid. Each longer flight was walked on paper by a body of the player's size (1.8 m high, 0.35 m round, 0.3 m a step up). The front door of every open house was walked to as well.
+**In short:** every kit model and every stair Unity lays was checked. **Eleven models have a stair that is wrong** (the eight rows below; about 110 of them stand in the lands). All eleven have a mend, on paper. Everything else holds, or is a ladder. Four things could not be judged on paper and must be seen in the game (last part).
+
+- **How:** all 1,069 sets of models in the kit were read: 5,444 flights of steps, drawn and solid. Every one of them was walked on paper, foot to top, by a body of the player's size (1.8 m high, 0.3 m a step up; `reach.py`). The front door of every open house was walked to as well.
 - **Not done:** nothing was looked at in the game, and nothing built in Blender or Unity.
 - **The patch:** `stairs.patch`. Same names, doors and outlines. `stairs/mended.png` shows four of the mends, drawn with stand-ins.
 
@@ -23,9 +25,32 @@ The owner, 2026-12-23: "there are some buildings that the stairs needs fixing". 
 - `shopRichA`, `shopRichB` (Azure 23, Red Dust 19, Ember 9, Willowmere 2): the top step is 0.25 m, the others 0.17. One walks it without a hitch, and the change would touch every rich shop.
 - Ladders one cannot climb: `reedHut` (its inside brings a way up), `shipSlip`, `quarryCrane`.
 
-**Measured and right:** the stairs inside all two-storey houses, inns, the teahouse, pagodas and scripture towers; the drum tower; the great halls; the trees' stairs; the stilt houses' ramps; the Fallen God's stair. **Right by reading only:** the long hillside stairs, whose solid steps Unity lays itself (`StairBeams`).
+**Measured and right:** the stairs inside all two-storey houses, inns, the teahouse, pagodas and scripture towers; the drum tower; the great halls; the trees' stairs; the stilt houses' ramps; the Fallen God's stair. 
 
-**Not covered:** rails were judged only where they close a stair. Stairs that work but look wrong were looked for only in the pictures of the models above. If the owner means another building, it goes to the top of this list.
+## How many
+
+| | Flights | |
+| --- | --- | --- |
+| Found by measuring, in 592 of the 1,069 models | 5,444 | anything drawn like two steps or more |
+| Walked from foot to top | 436, in 291 models | right |
+| On long stairs and bridges between lands or halls | 2,420 | right: see the next table |
+| On the closed twin of a house that stands open in the game | 520 | never stood in a land, but for a few walled in on every side, whose door stays shut |
+| No stairs at all: mouldings, shelves, benches, roof edges, the boats of the Pool of Lights | 1,972 | sorted out by rule, the bigger ones looked at |
+| Left over, looked at one by one | 96 | the eight rows above; ladders; the rest furniture. Nothing new |
+
+**The stairs the land builder makes**
+
+| | How many | Steps | |
+| --- | --- | --- | --- |
+| Pieces of the long stairs: the sects' grand stairs, Cloud-Washing Steps, Cliff Stair, Palace Stair, Long Stair, Kunlun's fallen stair | 25 | 0.16 m high, 0.27 to 0.33 m deep, 26 to 31 degrees | right; Unity lays the solid steps itself (`StairBeams`) |
+| Chain bridges | 13 | none; 29 in 100 at the steepest | right |
+| Road bridges | 84 | none; 16 degrees at the steepest | right |
+| Steps from a house down to a lower street (`Doorsteps`) | as each street needs | 0.18 m high, 0.30 m deep, solid | right. Gates got none: row 1 |
+
+Unity's own walks through all 16 lands (22 December) were never cut short, and went by name over most of these.
+
+**Ladders, by design not climbed:** `shipSlip`, `quarryCrane`, `reedHut`, the pearl divers' house, the hay loft of `countryBarn`, the loft inside the granary, the lookouts.
+**By design rough:** the steps of `brokenHall` (one of 0.40 m) and the Fallen God's stair (0.32 to 0.34 m). What is solid under them is a slope, and one walks up.
 
 ## Tried without Blender
 
@@ -43,3 +68,10 @@ The owner, 2026-12-23: "there are some buildings that the stairs needs fixing". 
 4. If Ember's or Red Dust's insides are put off, rows 2 and 3 stay broken: say so to the owner, for the palace is the worst single stair in the game.
 
 **Look at in the game:** walk through one plain and one rich gate both ways, on level ground and on a slope; the 24 gates over a lower street, above all Azure's at 171 east, -100 north (1.28 m; its 8 steps come 2.4 m out into the lane); villagers who pass a plain gate (they walk at the floor's height, and now go down its back steps); a save made while standing in a gate; the salt tower's door and its terror; the bell's lower terrace.
+
+## Not to be judged on paper: picture these in the game
+
+1. **Azure's sect:** the two stair bridges, from the sword hall and from the alchemy hall up to the supreme hall, and its chain bridges. No check walks them by name.
+2. **The scripture tower's stair to its top floor.** By numbers the head clears the floor above by 0.26 m, the least of all stairs.
+3. **Stairs that work but look wrong,** and rails that cross or are missing. Rails were judged only where they shut a way.
+4. **The bridges at Red Dust's upper edges** (`emberUp2`, `kunlunUp`): a stone edge of 0.3 m is drawn where the deck begins. One walks over it, but it may look like a kerb.
