@@ -7,7 +7,7 @@ Drafted 2026-12-23 by the models session, for today's two players and for the ne
 | Patch | Today | After |
 | --- | --- | --- |
 | `1-walk-and-run` | The feet slide at every step. The run is a sprint made for 9.7 m/s, played at 6.2 | The run is the townsfolk's jog. The walk has a longer, quicker step. A foot that is down stays where it was put. A walk becomes a run on the same foot. **The player travels exactly as fast as before** |
-| `2-idle-jobs` | One standing clip also serves falling, landing, speaking and flying, and the sword drops to rest after a cut | Falling more than 1.6 m has its own motion, and landing too. The hands move when they speak to somebody. On the flying sword the knees give and the arms balance. After the last cut comes the owner's own way back (`SwordRecover1` to `4`), which a step, a cut, a burst or a dodge breaks off at once |
+| `2-idle-jobs` | One standing clip also serves falling, landing, speaking and flying, and the sword drops to rest after a cut | A drop of more than about 2.5 m has its own motion, and landing too; running down a steep hill does not count. The hands move when they speak to somebody. On the flying sword the knees give and the arms balance. After the last cut comes the owner's own way back (`SwordRecover1` to `4`), which a step, a cut, a burst or a dodge breaks off at once |
 | `3-check` | | `-savecheck gaits`: the numbers and the picture strips |
 
 ## Clips used, and their licences
@@ -27,7 +27,7 @@ Drafted 2026-12-23 by the models session, for today's two players and for the ne
 ## Proved, without the game
 
 `python check.py`, all PASS:
-- The three go on, on copies of today's files: after life in the world, the fights and the border; without the border; with home; and after the fights alone.
+- The three go on, on copies of today's files: after life in the world, the fights and the border; without the border or before it; with home; after the fights alone; and with the fireflies and the small birds, before or after them.
 - How far a planted foot slides, metres a second, over the ground. The "before" is at today's playing speed, on the clips as they lie in the file:
 
 | Body | Walk before | after | Run before | after |
@@ -49,7 +49,7 @@ Besides: all the game's scripts, with these and the patches before them, were co
 
 ## Putting them in
 
-1. After `living-world/1-people-mind` and `fights-and-movement` 1 to 4, in this order. `sky-and-beyond/2-soft-edge` goes before them or not at all in that round.
+1. After `living-world/1-people-mind` and `fights-and-movement` 1 to 4, in this order. They need the first of the fights. `sky-and-beyond/2-soft-edge`, the fireflies and the small birds may go on before or after.
 2. **Then `node unity/tools/sync-models.mjs --players-only`, before the pack.** It must say 2 copied. Without it the old clips would play at the new pace.
 3. `node --test unity/tools/player-gaits.test.mjs unity/tools/player-surface.test.mjs`.
 4. Unity reads the two models again: 0 errors. Then the pack. No land is rebuilt.

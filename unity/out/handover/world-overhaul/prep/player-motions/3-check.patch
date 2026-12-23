@@ -1,6 +1,6 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/GaitTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/GaitTour.cs
 new file mode 100644
-index 0000000..64229ae
+index 0000000..a7a77c8
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/GaitTour.cs
 @@ -0,0 +1,131 @@
@@ -105,7 +105,7 @@ index 0000000..64229ae
 +                w.Teleport(from + Vector3.up * 5f, yaw); bool fell = false, landed = false; float end = Time.time + 2.5f; bool taken = false;
 +                while (Time.time < end)
 +                {
-+                    fell |= w.figure.TargetClip == "JumpAir"; landed |= fell && w.figure.TargetClip == "JumpLand"; if (fell && !taken) { taken = true; yield return Strip("fall", 0.8f); }
++                    fell |= w.figure.TargetClip == "JumpAir"; landed |= fell && w.figure.TargetClip == "JumpLand"; if (fell && !taken) { taken = true; yield return Strip("fall", 0.5f); }
 +                    yield return null;
 +                }
 +                Say(fell && landed && w.figure.TargetClip == "Idle", "a fall of 5 m: " + (fell ? "falls" : "does NOT fall") + ", " + (landed ? "lands" : "does NOT land") + ", then " + w.figure.TargetClip);
@@ -145,14 +145,14 @@ index 0000000..03079c0
 +guid: 00660b464c4dfe88bfce87c2b6248fcc
 \ No newline at end of file
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
-index 4ae7ea4..0d30a6e 100644
+index 4ae7ea4..1572f46 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
-@@ -245,6 +245,7 @@ namespace AscendantDao.Game
-             if (mode == "road") { yield return gameObject.AddComponent<RoadTour>().Run(k, file); yield break; }
-             if (mode == "views") { yield return gameObject.AddComponent<ViewTour>().Run(k, file); yield break; }
-             if (mode == "under") { yield return gameObject.AddComponent<CavernTour>().Run(k, file); yield break; }
-+            if (mode == "gaits") { yield return gameObject.AddComponent<GaitTour>().Run(k, file); yield break; }
-             if (mode == "stories") { yield return gameObject.AddComponent<StoryTour>().Run(k, file); yield break; }
+@@ -249,6 +249,7 @@ namespace AscendantDao.Game
              if (mode == "dao") { yield return Dao(k, file); yield break; }
              if (mode == "through") { yield return Through(k, file); yield break; }
+             if (mode == "frames") { yield return Frames(k, file); yield break; }
++            if (mode == "gaits") { yield return gameObject.AddComponent<GaitTour>().Run(k, file); yield break; }
+             var text = "engine " + (k.Engine == null ? "none" : k.Engine.State.ToString()) + "\nshowing " + (k.Cultivation == null ? "nothing" : k.Cultivation.Showing) + "\n" + Life(k);
+             if (k.Hud.MenuOpen) { yield return Shot("away"); k.Engine.DismissAway(); k.Hud.CloseAll(); }
+             text += "state " + k.Session.State + "\nopened " + At(w.transform.position) + ", facing " + w.transform.eulerAngles.y.ToString("0", CultureInfo.InvariantCulture)

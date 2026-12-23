@@ -9,6 +9,7 @@ read = lambda p: open(p, encoding='utf-8', newline='').read().replace('\r\n', '\
 mine = [here + '/' + n for n in ('1-walk-and-run.patch', '2-idle-jobs.patch', '3-check.patch')]
 of = lambda *names: [prep + '/' + n + '.patch' for n in names]
 life, edge, home = of('living-world/1-people-mind'), of('sky-and-beyond/2-soft-edge'), of('home-and-sound/home-2-unity')
+small = of('living-world/2-fireflies-butterflies', 'living-world/3-small-birds')
 fights = of(*['fights-and-movement/' + n for n in ('1-feel-of-blows', '2-kinds-draw-back', '3-night-figures', '4-check')])
 
 def goes_on(patches, t):
@@ -22,6 +23,8 @@ def goes_on(patches, t):
     return ''
 for what, before in (('after life, the fights and the border', life + fights + edge), ('after life and the fights, without the border', life + fights), ('after all of them and home', life + fights + edge + home), ('after the fights alone', fights)):
     with tempfile.TemporaryDirectory() as t: no = goes_on(before + mine, t); say(not no, 'the three go on ' + what + ' ' + no)
+for what, order in (('after the fireflies and the birds', life + small + fights + edge + mine), ('before the fireflies and the birds', life + fights + edge + mine + small), ('before the border', life + fights + mine + edge)):
+    with tempfile.TemporaryDirectory() as t: no = goes_on(order, t); say(not no, 'the three go on ' + what + ' ' + no)
 
 # The fitting itself, on today's players and, where they are, on the new bodies.
 with tempfile.TemporaryDirectory(dir=repo + '/unity/out') as t: # inside the repository, so that node finds its packages
