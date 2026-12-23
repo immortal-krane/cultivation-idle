@@ -17,10 +17,10 @@ Kept by `cleanup-1-4`, who reviews and draws none of them. State: not started, d
 | `crossTower` | structures | built in a copy, pictures in `structures/crossTower-inside.jpg` | **cleared as a pattern** (`REVIEW-INSIDES.md`, 6); small points 2 to 5 before the kit |
 | Unity hook-up; table of kept places and story spots inside each building | prep-code | not started | |
 | door code for great buildings (`faults/insides-great.patch`) | prep-code | drafted | **cleared on paper** (`cde4540a`; `REVIEW-INSIDES.md`, 5); not compiled |
-| `sunPagoda`, `buriedCourt` | lands-6-8 | planned on paper (`insides-great/plans.md`) | plan **cleared** (`REVIEW-INSIDES.md`) |
-| `caravanserai` | lands-6-8 | planned on paper (`b1de19b2`) | plan **cleared** (`REVIEW-INSIDES.md`, 3) |
-| `bellTemple` | lands-6-8 | planned on paper (`b1de19b2`) | plan **cleared** (`REVIEW-INSIDES.md`, 3) |
-| `peakPagoda` | lands-6-8 | planned on paper (`b1de19b2`) | plan **cleared** (`REVIEW-INSIDES.md`, 3) |
+| `sunPagoda`, `buriedCourt` | lands-6-8 | drafted (`0f55991e`, `30e886a5`), pictures with stand-ins only | draft **cleared to build in Blender** (`REVIEW-INSIDES.md`, 7) after small mends |
+| `caravanserai` | lands-6-8 | drafted (`0f55991e`, `30e886a5`), pictures with stand-ins only | draft **cleared to build in Blender** (`REVIEW-INSIDES.md`, 7) |
+| `bellTemple` | lands-6-8 | drafted (`0f55991e`, `30e886a5`), pictures with stand-ins only | draft **cleared to build in Blender** (`REVIEW-INSIDES.md`, 7) |
+| `peakPagoda` | lands-6-8 | drafted (`0f55991e`, `30e886a5`), pictures with stand-ins only | draft **cleared to build in Blender** (`REVIEW-INSIDES.md`, 7) after small mends |
 | `pearlPalace`, `diversHouse`, `motherTree`, `perchA`, `perchB` | lands-9-12 | not started, the build round comes first | |
 | `customsHouse`, `lampHall`, `reedmoorPavilion`, the rest of group 3, all of group 4, the five houses of Cloudrest | nobody yet | given out by the coordinator once the Furnace Palace shows the pattern works | |
 | `bloodHall`, `bloodTower` | nobody | untouched unless the owner says yes | |

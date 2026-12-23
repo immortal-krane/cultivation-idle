@@ -152,3 +152,35 @@
 ### Seen by the author, in today's kit
 - The tower's name signs are buried in its stone foot on all four sides (seen in the picture: a strip of one shows over the door). Later, with the closed stair.
 - The live Ember set is older than its code. Whoever builds that set next will change its colour sheet: for the coordinator, before the last build round.
+
+## 7. The five drafts of lands 6 to 8 (`0f55991e`, `30e886a5`), 2026-12-22
+
+**Verdict: all five may be built in Blender, in a private copy.** Three small mends first (1 to 3). Not cleared for the kit: that needs a look at the Blender pictures.
+
+**How it was checked:** the pictures looked at, the five files read. `walk.py` run on the saved boxes of the four houses: every place is reached from the ground. Each person's way was measured against walls and furniture, each lamp and place against its wing's boxes. **Not checked by me:** triangles against the limits and the buried court's walk. I tried to run those again, but they did not finish in the time I gave them; for them the author's report stands.
+
+### Mend before building
+1. **Lamps at face height.** The lights sit 1.62 m over the floor in the Sun Pagoda's register (0.4, 0.0) and lamp store (0.6, -0.4), and 1.83 m in the peak pagoda's upper room (0.7, -0.5). A walker is 1.8 m tall and the camera follows at head height. The ceiling is too low to hang them higher: hang them over the desk, the chest or a stair's opening, or use `lamp_stand` by a wall.
+2. **Peak pagoda: the window seat's way starts at the front door and goes on upstairs.** A way has no heights, so it runs through the upper walls (the newer `walk.py` says WRONG). Give the mat before the altar the one way that is needed, `(0, -2.2), (0, -1.2)`, and the window seat none.
+3. **Buried court: the tunnel's red floor comes up through both sills,** in jagged patches (pictures, rows 4 and 5). Cut the rock's floor away under the sills, or lay them higher, a step of at most 0.3 m.
+
+### The redrawn stairs: good
+- **Sun Pagoda:** the short flight is about 35 degrees as drawn and 38 at 0.9 of the depth, so it is at the limit but inside it. Do not shorten it. Storeys two to four are 2.32 m high, 2.12 m under the beams: the limit is 2.1.
+- **Peak pagoda:** turns well, and leaves the room usable.
+
+### The bell temple's conditions: met
+- Both boxes are as asked. 2.65 m is clear under the corridor's beams (3.25 less 0.3, over a floor at 0.3); 2.4 was asked. The beams end at x 9.56, so none crosses a stair.
+- `Room0` has 16 lamps, which is the most a wing may have. Add none.
+
+### Small
+- **Caravanserai:** the stove's way passes 0.14 m from the pot rack at (-0.9, 10.6). Go by (-0.5, 10.6).
+- **The caravanserai's stair** still jumps a quarter of a metre as one comes near. Accepted in part 3.
+- **The question about the court's lamps:** a cavern lights what is within 34 m, not 14. So nearly all of them burn at once: look at the frame time there.
+- **The court's copyist** sits at a desk. In other caverns only people who stand appear; the door code gives the court a use of its own, so the copyist will be there.
+
+### In Blender, look first at
+1. The camera in the peak pagoda, then on the Sun Pagoda's top floor beside the great lamp.
+2. The caravanserai's stair from the yard, and its rail at the corners.
+3. The bell temple's hall seen from the gallery: the best room of the five.
+
+`corner_way` stands twice, nearly word for word. It should be a shared part: for structures, not before these are built.
