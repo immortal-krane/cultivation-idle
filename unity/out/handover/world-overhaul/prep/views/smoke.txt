@@ -12,3 +12,9 @@ smoke-cloudrest-dusk eye 60 -60 45 300 18 0 hour=18
 smoke-frost-07 eye 3892 2891 55 110 27 0 hour=7
 smoke-frost-noon eye 3892 2891 55 110 27 0 hour=11.6
 smoke-frost-dusk eye 3892 2891 55 110 27 0 hour=18
+# A kiln (Smiths' Quarter, about 198 W 70 S: read off the old picture and the ward map), the Coast's harbour, and low among Cloudrest's roofs at dusk, the worst case for the frame time.
+# Never tried: if a view stands wrong, move it.
+smoke-kiln-noon eye -150 -68 12 270 -8 0 hour=11.6
+smoke-coast-noon eye 9980 180 30 0 18 0 hour=11.6
+smoke-coast-dusk eye 9980 180 30 0 18 0 hour=18
+smoke-roofs-dusk eye 100 -62 14 250 4 0 hour=18
