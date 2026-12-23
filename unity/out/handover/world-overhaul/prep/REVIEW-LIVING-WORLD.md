@@ -117,3 +117,10 @@ Only what changed was read. Not compiled, not run. **Seven of the eight findings
 - The rest is right: `pace` before the early return, each bird's own bend, straight up when that is shut, not drawn before it sets out, shrinking at the end.
 
 **Fireflies and butterflies, `d9b09ff6`:** cleared by reading as it now stands. `Clear` also tests the four sides, and the corners are paired rightly. Not compiled, not run.
+
+## Small birds, third version (`b9b584d6`), 2026-12-23
+**Cleared by reading.** All four points are mended. Read: `Known`, `Earth`, `Covered`, the check's flight and all of `BirdsPaving.cs`. Not compiled, not run, not seen.
+- **Coordinates agree.** The builder writes the sheets' points in the world's metres with their roots at zero, and lays "Ground a_b" at a x 256, b x 256 with one paint sample a metre, east first. That is how `BirdsPaving` reads them.
+- **The paint agrees.** A street's edge comes to 0.72, level rice to 0.85, and a street's paint pushes rock out. So 0.6, asked of the nine points round a place, holds on paper. No old sheets can mislead it: a land's folder is emptied before it is built.
+- **To run once in the editor, before the pack is judged:** `BirdsPaving.Run`; read `unity/out/birds-paving.txt`. If a land says FAIL, look at its worst piece first; do not just lower 0.6.
+- **Not needed first:** a tile is only boxes now, so `Known` may do all tiles in one call. In a big city, where nearly every tile has paving, one tile each 0.4 s still means 10 to 20 s before the first bird.
