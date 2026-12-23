@@ -27,7 +27,7 @@ The numbers are only an example. Each inside is a room model `<name>Room<n>`, of
 | `doors` | Ways in from **outside**. `x, y, z`: the middle of the sill, on the outer face of the wall. `w`, `h`: the opening |
 | `face` | Which way the door opens out: 0 front (minus y), 90 the +x side, 180 the back, 270 the -x side |
 | `step` | How far out one can stand before it. On a terrace: before the terrace ends. 1.8 if left out |
-| `leaf` | Nothing: a pair of hall doors. `single`: one leaf. `none`: an opening nothing shuts (a tent, a cave) |
+| `leaf` | Nothing: a pair of hall doors. `single`: one leaf. `none`: an opening nothing shuts (a tent, a cave). **A `single` leaf hangs on the left, seen from outside, and opens inward.** In the drawing its hinge is at the -x end of a door with `face` 0, the -y end at 90, the +x end at 180, the +y end at 270. Open, it stands 84 degrees in: it reaches the door's width plus 0.1 m into the room and leans a tenth of that width into the opening. The right side is free |
 | `from`, `until` | Its hours. Left out: always open |
 | `joined`, `entry` | A wing with no door outside, and where the hallway comes into it |
 | `use` | As for the sect's halls: `hall`, `office`, `quarters`, `guard`, `study`... `kind: 'inn'` for guest rooms |
