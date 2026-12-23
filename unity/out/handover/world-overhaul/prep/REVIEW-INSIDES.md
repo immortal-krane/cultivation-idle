@@ -221,3 +221,20 @@ Checked: the code against the closed recipes; the stand-in pictures (none exist 
 **The mend: the hulk's hall is wider than the ship at its ends.** By the hull's own sums (its inner planks) the room stands out through her side at the floor: 0.23 m at the back corners (y 7), up to about 0.4 m above the floor; 0.11 m at y -5; 0.08 m at the front corners of the store. The room also cuts the planks there, so it would show from outside. A hall 2.2 m to each side instead of 2.4, ending at y 6.2 instead of 7, and a store 1.8 to each side, stay inside by about 0.1 m; the furniture along the walls and the chair move with them.
 
 **The Pearl Palace again:** the moved pillars and the rerouted ways were already in the version of 20:17 that part 9 read and measured. Part 9 stands. Its two lamps are moved and are right.
+
+## 11. The Blood Moon's hall and watch pavilion, 2026-12-22
+
+`bloodHall` and `bloodTower` as committed in `7dd019cc`. **Both cleared to be built in Blender in a private copy, the pavilion after point 1.** Not cleared for the kit before their Blender pictures.
+
+Checked: the code against the closed models' own numbers (storeys, roofs, lattices); the stand-in pictures; `walk.py` again on both (no place unreached, nothing WRONG); every person's way. Triangle counts are the author's. No Blender, no Unity. No blood and nothing of the main story in them: the strips with oath-breakers' names are the ones the oath willow has already.
+
+**The pavilion, looked at hardest.** The stair holds on paper: about 37.5 degrees, 1.1 m wide, 2.1 m of headroom at the first corner, and the raised ceiling there stays under the roof's timbers. The lower floor is right too: it is hidden from outside, and the sills come out 1.25 m high. The lookout is small, about 2 x 2 m beside the stair and a strip 0.7 m wide before its head.
+1. **The lamp hangs inside the last flight.** It is at (-1.35, -0.75), and the flight's new flat underside (y -0.86 to 0.44, 2.1 m above the floor) cuts through the lantern; the third picture shows it half out of the boards. At y -1.1 it is clear, and still over the table's edge.
+2. Under the upper landing (x -1.54 to -0.44, y 0.44 to 1.54) there are only 1.89 m to its underside. A body passes, but the rule is 2.1. Best to fill that corner with jars or crates, so that nobody walks there.
+3. Small: the line that should leave out the back lattices tests the window's height, not its side (`w[4]`, meant `w[5]`). It does no harm now, since they lie too far behind the room to be drawn.
+
+**The hall:** nothing to mend. A wish: seen from the door, the two lamps in the middle of the oath hall hang in front of the red moon. One to each side would leave it free.
+
+**To look at in the game:** the camera on the pavilion's stair and in its lookout, the tightest rooms so far; and whether roaming enemies come up on the decks, which nobody has checked.
+
+**Answers from structures:** the flight that was open from below (part 9, point 2) is closed in the shared part; read, and right. The pale strip over the tower's lattices (part 8) is the closed model's white plaster in the shade, by its measured colour. Accepted; there is no picture of the closed tower from that spot.
