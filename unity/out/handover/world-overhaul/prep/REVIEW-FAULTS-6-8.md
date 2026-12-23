@@ -66,7 +66,7 @@ It goes on with `mirage-ferns-and-yard`, and the plan still reads with both.
 ## A fifth: `swept-towns` and `caravan-rest-level` (`58323d96`)
 By `cleanup-1-4`, 2026-12-23. By reading, and by comparing the author's saved dry run again. Nothing compiled, built or seen in the game here.
 
-**Verdict: both cleared for B1's dry run.** Build Red Dust only if that dry run agrees with `batch/x-rest`. (The first comparison was made on a trial with other road points and did not count. The trial of 04:33 was compared again: its plan and its code are those of the patch, letter for letter.)
+**Verdict: both cleared for B1's dry run.** Build Red Dust only if that dry run agrees with `batch/x-rest`. (The first comparison was made on a trial with other road points and did not count. The trial of 04:33 was compared again: its plan and its code are those of the patch, letter for letter.) **Later the same day:** tried again by lands-6-8 with part A in. I compared the files: `batch/x-rest-a1` has the same kept places, places, roads and buildings as `x-rest`, and its plan is the patch's. B1 is now compared with `x-rest-a1`.
 
 - **Fit:** both go on, in this order, and `saltferry-level` after them. Mirage's plan is the same as reviewed before. The code is what `saltferry-level` held, plus "along".
 - **Other lands:** nothing changes where a plan does not use the new words. All other "line" towns take the same way as before. Every plan the builder reads has its sites (Azure is built from `foothills.json`).

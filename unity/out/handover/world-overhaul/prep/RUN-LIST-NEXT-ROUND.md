@@ -166,7 +166,7 @@ The door code runs for the first time here, so one land carries it before five d
 | --- | --- |
 | `insides-parts`, then `mill-in-canal`, `pier-lantern`, `caverns-kit`. `stand-in-front`. Then `faults/swept-towns`, `faults/caravan-rest-level` | 5 |
 | Kit: copy `insides.py`, the **passed** `in_*.py` and the four `cave_*.py`; build the shared kit, Red Dust's sets and `caves`. The log must say "SHEET kept as it was". Compare the kit with a copy from before: only new models may differ | 15 |
-| Dry run **with every patch on that Red Dust will be built with**; compare the kept places with `batch/x-rest` (`cmp.py` there shows how). **Red Dust's places are sensitive: any change to its plan or to the builder after this means the dry run again.** Above all `redDustUrn`, `land_redDust_0`, `customsHouse`, `terror_redDust`, `seatArches`. If one of them moves, take `caravan-rest-level` off, run it again and build without it; `swept-towns` may stay | 4, and 2 for each further run |
+| Dry run **with every patch on that Red Dust will be built with**; compare the kept places with `batch/x-rest-a1` (`cmp.py` there shows how; made with part A in, but without `stairs-gates`, `giant-roots` and the new kit models). **Red Dust's places are sensitive: any change to its plan or to the builder after this means the dry run again.** Above all `redDustUrn`, `land_redDust_0`, `customsHouse`, `terror_redDust`, `seatArches`. If one of them moves, take `caravan-rest-level` off, run it again and build without it; `swept-towns` may stay | 4, and 2 for each further run |
 | "Make the rooms again"; "Check the caverns" | 5, *est.* |
 | Build 12, join 5, checks 5 | 22 |
 | "Check the insides". Note how long the tower takes | 5 to 10, *est.* |
