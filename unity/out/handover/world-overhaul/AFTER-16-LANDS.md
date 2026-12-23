@@ -115,9 +115,11 @@ Each goes on and comes off a copy of today's files cleanly and fits the working 
 | Landmarks, lairs, hunts, seats, secrets, the plot at Ochre Wells | | not moved |
 | The carriers' shade | 3284 E, -1754 N | 3331 E, -1768 N (49 m on), between road and street |
 
-**Also moved, as all towns and farms share one row of dice:** 62 of 1171 buildings (Caravan Rest and farms), one bank for fishing (below Mapleford, 197 m), and 24 gathering spots, meeting clearings and rain shelters. The trail from Mapleford to its lookout starts 2 m later, clear of a farm.
+**Also moved, as all towns and farms share one row of dice:** 53 of 1171 buildings (Caravan Rest and farms), one bank for fishing (below Mapleford, 197 m), and 24 gathering spots, meeting clearings and rain shelters. The trail from Mapleford to its lookout starts 2 m later, clear of a farm.
 
 **The places are sensitive.** Of ten settings tried, others moved the smugglers' jar by up to 1.1 km, the plot at Ochre Wells by 210 m, or the customs house by 295 m. So **if anything else in Red Dust's plan or the builder changes before B1, the dry run must be compared again**, above all `redDustUrn`, `land_redDust_0`, `customsHouse`, `terror_redDust`, `seatArches`. To compare: `batch/x-rest/run.py`, then `cmp.py` there.
+
+**Tried again with part A in** (2026-12-23, from commit `83b74d6c`, without and with the mend: `batch/x-rest-a0`, `batch/x-rest-a1`). Part A moves nothing in Red Dust: without the mend every road, place and kept place is as built, and with it the result is the same as in `batch/x-rest`. Still not in any trial: `stairs-gates`, `giant-roots`, and the new kit models. B1's own dry run must still be compared.
 
 **Not proven yet:** doors are not walked, and nothing is built in Unity or seen in a picture. After B1: `village` on Red Dust with 0 blocked fronts and 0 with no way home at Caravan Rest; walk the salt road from end to end; pictures `rest-air`, `rest-low`, and `rest-st1`, `rest-st2` moved onto the new street (near 3323 E, -1779 N looking 85, and 3246 E, -1780 N looking 126).
 
