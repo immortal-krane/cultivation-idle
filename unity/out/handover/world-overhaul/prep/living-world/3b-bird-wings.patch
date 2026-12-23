@@ -1,0 +1,12 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Birds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Birds.cs
+index a338eb2..b0895ad 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Birds.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Birds.cs
+@@ -200,6 +200,7 @@ namespace AscendantDao.Game
+             }
+             o.here = false; o.again = Time.time + Quiet * UnityEngine.Random.Range(0.8f, 1.4f); if (n == 0) return;
+             Bursts++; BurstAt = o.spot; BurstKind = o.kind;
++            if (Flat(o.spot, from) < 30f) SoundBook.At("birds.up", o.spot + Vector3.up, SoundBook.Rank.Place); // one sound for the flock; silent while there is no recording
+         }
+ 
+         void Update()
