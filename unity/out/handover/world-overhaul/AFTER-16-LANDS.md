@@ -71,6 +71,7 @@ Checks of the same run, read, not run by this session: stories 0 wrong of 17, no
 - The grey paving at the arrival ends in a straight edge on the sand (`arrive`).
 - Potters' Shade shows clay jars but no kiln (`pot-st1`). The kit has only a chimney, so a kiln would be a new model.
 - A bright green box-shaped patch in the water under the pagoda's walk (`pagoda`). Cause unknown.
+- A thin dark ink line runs over bare sand where one dune ends before the next (`halfGate`, right; `yard`, left). This session first passed over it; a blind second look at other pictures found the like. Here it may be only the drawn outline of a dune's crest: *not worked out*.
 - Small: grey-blue waystones, dark blue tiles on the wells, round green trees among the palms of Palm Gate, Potters' Shade and Saltferry.
 - Not in these pictures, so still open from before: the stepped shore at `sandChest`; anything at night.
 
