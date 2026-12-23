@@ -7,11 +7,14 @@ A picture proves nothing about movement or sound. Paths are under `unity/out/`.
 ## The two answers
 
 **Can butterflies be noticed at noon? No, not in ordinary play (me).** In `overhaul/a5/smalllife/smalllife-1-noon` there is one small blue one by the player's head and a few specks, though the check counts 14. The pale lights of qi round the player are brighter and hide them. Down in the grass (`-near-1` to `-3`) one to three read well as butterflies. *Guess:* this pack already has the larger ones (the near pictures come with that change), so making them larger was not enough. Movement may help; not seen.
+**Closed since:** `cleanup-1-4` reports that the owner saw the near noon picture and is keeping them. This stays as an observation only.
 
 **Do houses, people and hills keep their outlines? Houses and people yes, far hills no (me).**
 - Houses close up, stalls, people, the tiger, trees and stones: the same with the new ink as with the old.
 - Houses seen from the air show no clear outline in either set, so nothing was lost.
-- Far hills show only haze and colour, in both sets. The six hill pictures (`a5/hills-new`, `hills-old`) were not there at 09:26, so **the green hills against the sky are not judged**.
+- Far hills never had a line: only haze and colour, in both sets. In the four views from the air (`hills-new` against `hills-old`, 1, 2, 3 and 6) a point-by-point comparison finds no difference but the clock.
+- **A near hill does lose its line against the sky** (`hill-4`, the pale hill in Soul Valley). It still stands out by its colour, and I think it looks better without. This was meant.
+- `hill-5` (Kunlun) shows trees and no hill. **No picture shows a near green hill against the sky**, the case the draft worried about, so that one is still open.
 - Bare ground: the lines are gone at the sand, snow and grass spots I compared. **Not everywhere:** see 4.
 
 **Flicker:** the change from picture to picture in seven walking views is nearly the same with old and new ink. No sign that it got worse. Not proof that nothing shimmers.
@@ -29,7 +32,7 @@ A picture proves nothing about movement or sound. Paths are under `unity/out/`.
 | 7 | **The person spoken to is hidden behind the player** in nearly every meeting | `folk-peiRuolan`; also Yan Hongluan, Hua Mian, Wen Shuyi, Xuan Ji | me one, agent rest | Stand or look from one side. Same as the finds in lands 9 to 12. Pack |
 | 8 | **Every mine has the same ore.** The Starsilver mine holds orange, red and green lumps, none silver; the sun-gold cuttings show red-brown. The lumps have no outline and look stuck on | `under-cloudpiercer-mine-1-ore` to `-5-ore`, `under-mirageSands-mine-8-stand` | me | Colour the ore by land, as the rock is; sink it in. Pack, perhaps kit |
 | 9 | **Smoke cannot be seen as smoke.** Two faint smudges at Cloudrest, only haze at Frostpeak | `smoke-cloudrest-14`, `smoke-frost-07` | me; none in all nine, agent | Paler, thicker, wider. Pack |
-| 10 | **Snowfall whitens nothing,** even a violent one: bare ground, roofs and grass | `weather-violent-snow`, `-far` | me | May be meant. Pack |
+| 10 | **Not a fault after all.** Snowfall whitens nothing | `weather-violent-snow`, `-far` | me | `docs/STEAM-BUILDING-KITS.md` says snow does not lie yet, and the check forced snow on Cloudrest |
 
 ## Smaller, new
 - **Words that do not fit what one sees (me):**
@@ -62,4 +65,4 @@ A picture proves nothing about movement or sound. Paths are under `unity/out/`.
 Market streets, Cinderforge at dusk, fireflies on the night knoll, the ten mines' own rock colours, the forge, rain with wet ground and none indoors. Birds at the player's feet read clearly as sparrows. Story text is easy to read. No broken limbs.
 
 ## Not judged
-Movement and sound; the six hill pictures; 44 of 135 mine and cave pictures; 40 of 82 walking ones; most of `frames-old`; `a5/frames2`, `a5/lighter` and `a5/under`.
+Movement and sound; a near green hill against the sky; 44 of 135 mine and cave pictures; 40 of 82 walking ones; most of `frames-old`; `a5/frames2`, `a5/lighter` and `a5/under`.
