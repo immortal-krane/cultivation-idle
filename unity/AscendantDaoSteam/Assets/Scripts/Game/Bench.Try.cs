@@ -40,7 +40,7 @@ namespace AscendantDao.Game
                     foreach (var data in urp.rendererDataList)
                         if (data != null)
                             foreach (var f in data.rendererFeatures)
-                                if (f != null && (t == "noao" ? f is ScreenSpaceAmbientOcclusion : f is FullScreenPassRendererFeature && f.name.Contains("Air") == (t == "noair"))) f.SetActive(false);
+                                if (f != null && (t == "noao" ? f is ScreenSpaceAmbientOcclusion : f.name.Contains(t == "noair" ? "Air" : "Ink"))) f.SetActive(false);
                 }
                 else if (t == "notrail") Trail.Off = true;
                 else if (t == "nodense") NearGrass.Off = true;

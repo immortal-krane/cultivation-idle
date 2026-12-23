@@ -51,12 +51,15 @@ Shader "AscendantDao/GroundTerrain"
 
     SubShader
     {
-        Tags { "Queue" = "Geometry-100" "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "UniversalMaterialType" = "Lit" "IgnoreProjector" = "False" "TerrainCompatible" = "True"}
+        // Drawn after every other solid thing, not before them: so the mark below stays only where the ground itself is seen,
+        // and what stands in front of it is not worked out twice. Grass and the drawn marks come later still (2505, 2510).
+        Tags { "Queue" = "AlphaTest+49" "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "UniversalMaterialType" = "Lit" "IgnoreProjector" = "False" "TerrainCompatible" = "True"}
 
         Pass
         {
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
+            Stencil { Ref 1 WriteMask 1 Comp Always Pass Replace } // the ink keeps off bare ground (Ink.shader)
             HLSLPROGRAM
             #pragma target 3.0
 

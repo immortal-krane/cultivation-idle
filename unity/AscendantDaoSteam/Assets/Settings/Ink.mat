@@ -25,6 +25,7 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _GroundInk: 0
     - _Strength: 1
     m_Colors:
     - _Ink: {r: 0.042999983, g: 0.049999982, b: 0.054999977, a: 1}

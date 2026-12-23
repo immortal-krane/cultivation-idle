@@ -42,8 +42,7 @@ namespace AscendantDao.EditorTools
             var mat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Settings/Ink.mat"); if (mat == null) return;
             foreach (var f in data.rendererFeatures) if (f != null && f.name == "Ink lines") return;
             foreach (var f in data.rendererFeatures) { var p = f as FullScreenPassRendererFeature; if (p != null && p.name == "Ink") { p.requirements = ScriptableRenderPassInput.None; EditorUtility.SetDirty(p); } }
-            var ink = ScriptableObject.CreateInstance<FullScreenPassRendererFeature>(); ink.name = "Ink lines"; ink.passMaterial = mat; ink.passIndex = 1;
-            ink.injectionPoint = FullScreenPassRendererFeature.InjectionPoint.BeforeRenderingTransparents; ink.requirements = ScriptableRenderPassInput.Depth; ink.fetchColorBuffer = false;
+            var ink = ScriptableObject.CreateInstance<AscendantDao.Game.InkLines>(); ink.name = "Ink lines"; ink.material = mat;
             Feature(data, ink);
         }
 
