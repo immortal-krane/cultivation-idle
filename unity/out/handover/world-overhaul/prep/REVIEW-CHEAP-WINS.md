@@ -26,3 +26,16 @@ Take the direction from the plan instead (`tombMouth`, `facing` 170), or from th
 ## Order
 
 On a throwaway index of HEAD all four go on after everything in `REVIEW-ORDER.md`, groups 1 to 4. They share no file with each other or with any other draft.
+
+## Read again, mended (`11d83eb1`), 2026-12-22
+
+**All four are cleared, by reading.** Tomb: place and direction now come from the model itself (its name is kept by `KitStreet.Place`, it stands at its own size, and it is looked for again when its tile comes back). Without it there is no sand and one warning. Boat: the middle line is looked at too, and one distance at a time, for some 19 s at the most.
+
+## Found on the way: 16 places are come to from behind (not part of these drafts)
+
+By the build reports on disk, `StandClear` (`FoothillsSites.cs`) set the standing place 180 degrees round, straight behind, at: the Fallen God; Whitefang of the High Pass; the Bride of the Lanterns; the Gate of the Fallen Sect, the Sword-Planted Cliff and the Hollow Swordsman; the Half-Buried Gate, the Queen's Watcher, the Caravan That Arrived and the Thirst That Walks (the noon tomb); the Old Customs House; the Weeping Magistrate; the Elder of All Trees and the Beast Ancestor's Idol; the Mother Tree and the Hanging Garden.
+
+- **Why:** it tries every direction at one distance before it goes half a metre further, so a free spot close behind wins over one a little further out in front.
+- **What it does:** the key for a place is offered before "its face", which is counted from this spot (`Folk.Find`), and a terror's lair is this spot (`Hunts.Den`). The path leads to the true front. So at the tomb the terror waits behind it. At a large place the key may not be offered in front.
+- **Not seen in the game.** Some of these may have no real front (a tree, a cliff).
+- **A mend to weigh:** try the front half first, out to some 10 m further, and only then the rest. It changes where things are in those lands, so it needs them built again, and the checks for finds, terrors and paths. Whoever holds the build decides.

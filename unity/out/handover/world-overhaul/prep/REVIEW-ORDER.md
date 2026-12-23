@@ -25,4 +25,4 @@ By `cleanup-1-4`, 2026-12-22. Only drafts not yet in the live code. Look again w
 
 This says only that the patches fit. It does not say that they compile together, or that they are cleared: see each review.
 
-**Cleared by reading, 2026-12-22:** fights 1 to 4, `living-world/1-people-mind`, `home-and-sound`, `caves-and-crafts`, and of `cheap-wins` all but `noon-tomb`.
+**Cleared by reading, 2026-12-22:** fights 1 to 4, `living-world/1-people-mind`, `home-and-sound`, `caves-and-crafts`, `cheap-wins`.
