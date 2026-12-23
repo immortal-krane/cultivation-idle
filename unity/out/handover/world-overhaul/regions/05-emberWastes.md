@@ -172,3 +172,9 @@ Held by: Hundred Pills Valley (hundredPills). Neighbours (src/data/map.ts): redD
 - "4 with no way round" on the walks set on the finished ground: person 196 and others go home through something.
 
 Status: Reviewed (from reports and plans only; not seen in game)
+
+## The last round (2026-12-23, run n16a)
+Built 2026-12-23, in the pack of 01:46, pushed, not deployed. Unity and game checks: `TEST-RESULTS.md`, top. Pictures seen by me and, blind, by a sub-agent: no broken place.
+- Stories pass. The Ash Colossus, the First Furnace, the glass crater and the border pairs are right.
+- The restaurant has its inside; seen from outside, not yet sat in.
+- Open: no room was found for 10 shelters. The chest at the First Furnace passes its check but no picture shows it.

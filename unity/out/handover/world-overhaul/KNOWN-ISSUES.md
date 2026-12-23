@@ -2,6 +2,26 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
+## The last round, ten lands (2026-12-23, run n16a, pack of 01:46)
+**Closed by this pack:** piers and quays can be stood on and walked onto; the noon tomb is good; the five Mirage borders blend.
+**Seen, plain to see: Venom's Mother Tree is STILL drawn torn.** Sheets of stretched wood hang under her deck (`storycheck/n16a-venomJungle/venomJungle/story-barefoot-end.png`). The mended file of `efdabe68` did not cure it. Her nearest level holds 73,838 points, and just the parts past 65,535 (dark timber, lamps) are torn; the model has long numbers and the importer keeps them, and the joining at the pack shortens them: proven in the pack itself (`prep/faults/joined.cjs`), where hers is the only torn one of 3,151. `KitStreet.cs` now leaves so big a model out of the joining, and her saved tile is mended by hand. In no pack yet.
+**Seen, small, mended only in drafts (`prep/`), in no pack:**
+- Thin black lines on the folds of bare ground in most lands (the outline shader).
+- Saltferry's street lies about a metre lower than the houses on one side.
+- Soul Valley: two smeared purple patches of rock paint at the Green Gate; the armoury ruin's side wall is one plain grey face.
+- Thousand Isles: the lost diver lies on a hill (`faults/isles-halt-and-diver.patch`); Netmend's halt is cramped.
+**Open, no mend in hand or not decided:**
+- 16 landmarks and lairs where one stands straight behind them (`prep/REVIEW-CHEAP-WINS.md`, end; 13 are mended in `faults/stand-in-front.patch`).
+- Cloudpiercer's terrace foot squeezes past a farmhouse corner (8488 E, 2557 N).
+- Azure: 12 buildings wrong inside, five of Cloudrest's houses with doors nobody can reach.
+- Venom: giant roots end in flat grey plates; the camp is dark at night.
+- No room was found for some shelters and clearings: Isles 4, Soul's long bank, Coast 10, Ember 10, Cloudpiercer 5.
+- Fine lines in the ice falls and the lava (`Ice.shader:58`, `Lava.shader:66`).
+- Left out on purpose: lanterns on pier arms, the mill in the canal, granaries of the other six lands, story chains C2 and C3.
+- Old camera points that look at nothing (`longestBridge`, `needles0`, `towerBeach`, `stoneshelf-slot`, `seatSand`, `seatScarlet`, `seatReeds`): the places are right, the points are not.
+- Two stories can speak in the same moment, and the second line covers the first: Wei Zhaoyan's "You laid him down" is hidden at once by the line about the unrusted sword, for who has not heard that yet (`n16c-general`, seen by me).
+**Not looked at:** whether plums in Willowmere and Azure look as before.
+
 ## Lands 9 to 12 (2026-12-22, run n12a, pack of 15:52)
 **Mends written as drafts, NOT tried, NOT built** (plans of Soul Valley, Venom Jungle, Thousand Isles; `prep/faults/leaning-stones.patch`): 
 - Venom: the Mother Tree drawn torn. Likely the pack joins models over 65,535 corners wrongly: `motherTree` has 73,838. Its mended file is in (`efdabe68`); proven only when a pack shows it whole. `cavernMine` is over the limit too: look at it.

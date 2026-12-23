@@ -1,0 +1,31 @@
+"""The side stories in the packaged game (Scripts/Game/StoryTour.cs), on a throwaway save of a young cultivator, one run per land:
+   the save stands in that land with every hidden place marked by a map, as the engine needs before a hidden place can be found.
+   python story-check.py <name> [land ...] [-- -only <story> -shots]   results in unity/out/storycheck/<name>/<land>/"""
+import json, os, shutil, subprocess, sys
+here = os.path.dirname(os.path.abspath(__file__)); repo = os.path.abspath(here + '/../../../..')
+out = repo + '/unity/out/storycheck/' + sys.argv[1]; exe = repo + '/unity/Builds/World/AscendantDao.exe'
+if 'fortnite' in subprocess.run(['tasklist'], capture_output=True, text=True).stdout.lower(): sys.exit('Fortnite is open: not now')
+import re
+args = sys.argv[2:]; extra = args[args.index('--') + 1:] if '--' in args else []; lands = args[:args.index('--')] if '--' in args else args
+# "slain" among the lands: the land's terror is fought to the end first, by the packed engine's own blows (slay.cjs), for the steps that wait for it.
+slain = 'slain' in lands; lands = [l for l in lands if l != 'slain']
+book = open(repo + '/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs', encoding='utf8').read()
+lands = lands or list(dict.fromkeys(re.findall(r'land = "([a-zA-Z]+)"', book)))
+hidden = re.findall(r"id: '(hp[A-Za-z]+)'", open(repo + '/src/data/hiddenPlaces.ts', encoding='utf8').read())
+stamp = json.load(open(repo + '/shared/fixtures/late-game-two-lives.json', encoding='utf8'))['stamp']
+engine = repo + '/unity/Builds/World/AscendantDao_Data/StreamingAssets/engine/engine.js'
+base = out; shutil.rmtree(base, ignore_errors=True); os.makedirs(base)
+subprocess.run(['node', here + '/../folk/newborn.cjs', engine, base + '/new.json'], check=True)
+for land in lands:
+    out = base + '/' + land; os.makedirs(out + '/acc'); d = json.load(open(base + '/new.json', encoding='utf8'))
+    d['map']['regionId'] = land; d['roads']['revealed'] = sorted(set(d['roads'].get('revealed', []) + hidden))
+    # Lan Ruoxi's line in the jungle wants the tamer's box of the Southern Wilds found. The engine lets nobody search a land they have not made the journey to, which
+    # is right, and this save stands in the jungle: so here it has found the box before. That the box can be found is the Southern Wilds' own run (its story ends there).
+    if land == 'venomJungle': d['walk']['secrets'] = sorted(set(d['walk'].get('secrets', []) + ['wildsChest']))
+    if slain:
+        json.dump(d, open(out + '/before.json', 'w', encoding='utf8')); subprocess.run(['node', here + '/slay.cjs', engine, out + '/before.json', land, out + '/slain.json'], check=True); d = json.load(open(out + '/slain.json', encoding='utf8'))
+    json.dump({'stamp': stamp, 'slot': 0, 'data': d}, open(out + '/acc/slot0.json', 'w', encoding='utf8'))
+    subprocess.run([exe, '-savecheck', 'stories', '-stories', '-land', land, '-account', out + '/acc', '-out', out, '-logFile', out + '/log.txt', '-screen-width', '1600', '-screen-height', '900', '-screen-fullscreen', '0', *extra], timeout=3600)
+    print('==', land, open(out + '/savecheck-stories.txt', encoding='utf8').read().strip())
+    log = open(out + '/log.txt', encoding='utf8', errors='replace').read()
+    print('exceptions in the log:', log.count('Exception')); print('\n'.join(l for l in log.splitlines() if l.startswith('[Stories]')), flush=True)

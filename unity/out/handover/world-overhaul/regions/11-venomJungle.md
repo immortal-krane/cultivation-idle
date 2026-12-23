@@ -160,3 +160,8 @@ The faults of `SECOND-LOOK-6-8.md` looked for in this land's prepared plan (`pre
 Status: **Tested.** Palm-roofed houses of its own, dressed borders and halts.
 - Kept places 0 wrong of 76, stories 1 wrong of 15 (`tamerSouthLan`, not settled). All 37 pictures seen by me.
 - Second round, **draft, not tried or built**: the Mother Tree whole, its gift and the idol's jar in sight, trees cleared before the nest, the garden, the pools and the bones.
+
+## The last round (2026-12-23, run n16a)
+Built 2026-12-23, in the pack of 01:46, pushed, not deployed. Unity and game checks: `TEST-RESULTS.md`, top. Pictures seen by me and, blind, by a sub-agent: no broken place but the one below.
+- **The Mother Tree is still drawn torn**: sheets of stretched wood under her deck, seen from close by.
+- Open: giant roots end in flat grey plates (`giant-roots.patch`); the camp is dark at night (`jungle-lamps.patch`, `fire-light.patch`).

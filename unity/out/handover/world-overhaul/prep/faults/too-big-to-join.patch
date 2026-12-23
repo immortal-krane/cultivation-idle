@@ -1,0 +1,16 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/KitStreet.cs b/unity/AscendantDaoSteam/Assets/Editor/KitStreet.cs
+index 5ec4e308..824fac20 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/KitStreet.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/KitStreet.cs
+@@ -267,6 +267,11 @@ namespace AscendantDao.EditorTools
+                 for (int i = 0; i < own.Length; i++) mats[i] = (own[i] != null && Resolve != null ? Resolve(own[i].name) : null) ?? mat;
+                 r.sharedMaterials = mats;
+                 c.gameObject.isStatic = true;
++                // Past 65,535 points the pack joins a mesh with short point numbers and draws its last parts between the wrong points (the
++                // Mother Tree's timbers, 2026-12-23; long numbers in the model did not help). Such a one stands by itself.
++                var shape = c.GetComponent<MeshFilter>();
++                if (shape != null && shape.sharedMesh != null && shape.sharedMesh.vertexCount > 65535)
++                    GameObjectUtility.SetStaticEditorFlags(c.gameObject, GameObjectUtility.GetStaticEditorFlags(c.gameObject) & ~StaticEditorFlags.BatchingStatic);
+                 int k = c.name.EndsWith("_LOD0") ? 0 : c.name.EndsWith("_LOD1") ? 1 : c.name.EndsWith("_LOD2") ? 2 : -1;
+                 if (k < 0 && v.kit == "prop") k = 0; // a prop is one model, and its file names it without the LOD
+                 if (k < 0) continue;

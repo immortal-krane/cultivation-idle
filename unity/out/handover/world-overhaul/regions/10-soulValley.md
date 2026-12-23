@@ -163,3 +163,8 @@ The faults of `SECOND-LOOK-6-8.md` looked for in this land's prepared plan (`pre
 Status: **Tested.** Ash houses of its own, dressed borders and halts.
 - Kept places 0 wrong of 71, stories 0 wrong of 15. All 36 pictures seen by me.
 - Second round, **draft, not tried or built**: no green bushes or firs on dead ground; the Circle's stones made whole.
+
+## The last round (2026-12-23, run n16a)
+Built 2026-12-23, in the pack of 01:46, pushed, not deployed. Unity and game checks: `TEST-RESULTS.md`, top. Pictures seen by me and, blind, by a sub-agent: no broken place.
+- The Circle's stones are whole. Stories pass.
+- Open: two purple smears of rock paint at the Green Gate (`prep/faults/rock-specks.patch`); the armoury ruin's side wall is one plain grey face (`armoury-walls.patch`); the long bank has no shelter.

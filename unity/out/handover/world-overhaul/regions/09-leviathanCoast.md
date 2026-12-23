@@ -169,3 +169,8 @@ The faults of `SECOND-LOOK-6-8.md` looked for in this land's prepared plan (`pre
 Status: **Tested, with one fault open.** Own houses, dressed borders and halts; the Saltgrass trail no longer sticks.
 - Kept places 1 wrong of 62: Tidewatch Pier, 3 of 3 runs. Stories 2 wrong of 20, both from the pier. All 49 pictures seen by me.
 - To be rebuilt in the second round, for the pier (`prep/faults/piers-and-stories.md`). Its other faults are at the top of `KNOWN-ISSUES.md`.
+
+## The last round (2026-12-23, run n16a)
+Built 2026-12-23, in the pack of 01:46, pushed, not deployed. Unity and game checks: `TEST-RESULTS.md`, top. Pictures seen by me and, blind, by a sub-agent: no broken place.
+- Tidewatch Pier passes: one stands on the pier, not in the sea.
+- Open: no room for 10 shelters; trees stand before two old camera points.

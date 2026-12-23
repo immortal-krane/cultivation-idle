@@ -1,5 +1,14 @@
 # Session handover
 
+## The last round (2026-12-23, session lands-13-16, Claude Opus 5.6): ten lands built, packed and checked
+Thousand Isles, Venom Jungle, Soul Valley, Leviathan Coast, Ember Wastes, Fallen Battlefield, Southern Wilds, Mirage Sands, Ghostlight Fens, Cloudpiercer. Pack of 01:46, pushed, **not deployed**. Save version 170, no change of shape. **All 16 lands are now built to their plans.** Results: top of `TEST-RESULTS.md`; faults: top of `KNOWN-ISSUES.md`.
+
+**How to repeat**: `unity/out/overhaul/n16/final3.sh` runs the game checks one at a time (this PC only; it waits while under 10 GB of memory can be given out). `handover/stories/story-check.py <name> <land> slain -- -only <story>` first beats the land's terror by the game's own rules, for a step that needs it beaten.
+
+**Do not apply again**: everything in `RUN-LIST-FINAL-ROUND.md` but these, left out on purpose: `exact-paths`, `ember-plan`, `emberhook-pine`, `finds-at-edge`, `bare-bushes`, `pier-lantern`, `mill-in-canal`, `stories-chains` (the last must be cut again first).
+
+**Next**: `prep/RUN-LIST-NEXT-ROUND.md`, part A. **Waiting for the owner**: the climber's bones, the wording of the Two Banners, the hint for the Watcher's Platform, clay pits in the Fens, story chain C4, and listening to the sounds.
+
 ## Lands 9 to 12 (2026-12-22, Claude Opus 5.6): built, packed and checked, second round NOT done. PAUSED for the owner at 17:26
 Leviathan Coast, Soul Valley, Venom Jungle, Thousand Isles: built and pushed in `fb6b1ee7`, in the pack of 15:52, not deployed. Save version 170. Results: top of `TEST-RESULTS.md`; faults: top of `KNOWN-ISSUES.md`.
 

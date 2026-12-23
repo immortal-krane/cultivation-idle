@@ -2,6 +2,21 @@
 
 Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
 
+## 2026-12-23, the last round, ten lands, run n16a, pack of 01:46 (Claude Opus 5.6)
+Thousand Isles, Venom Jungle, Soul Valley, Leviathan Coast, Ember Wastes, Fallen Battlefield, Southern Wilds, Mirage Sands, Ghostlight Fens and Cloudpiercer built again. Save version 170, no change of shape. Pushed, not deployed. Results in `unity/out/overhaul/n16a/`.
+- Unity: borders 386 edges, 0 over 2 cm. In the ten lands 0 people walk into something and 0 roads are cut short. Insides: 78 rooms newly reached; Azure 12 of 1,027 buildings still wrong. Rice water flat. Pack 4,293 MB, 0 errors.
+- Kept places: **658, 0 wrong**, Tidewatch Pier and the piers among them.
+- **Stories, 11 lands: 165 PASS, 4 not.** None was a fault of the story; what became of the four is in "The four steps" below.
+- Hidden finds, caves and the rest: faults 4 PASS, folk 91, hunts 24, den 10, under the ground 28, older saves 9, shared names 15, map 16. 0 FAIL, 0 exceptions.
+- Perch 8 PASS, but **Greymane never came to somebody on a perch**, so nothing was tried with it. The wolf and the serpent do give up and go home whole.
+- Walks: 46 over the borders and through the towns, all clear both ways. In the ten towns 0 people without a way home, worst 0.25 m off the ground.
+- **The four steps, each played again on the same pack, all now proven:** `tamerSouthLan/lan` (the save has found the tamer's box); `unpaintedBoards/bare` (one stands on Pearl Quay and is offered "Look at the bare boards", seen by me; the check's own walk misses the quay until `faults/story-check-quay` is packed); `generalStands/laid` and `stairBreaker/after` (`n16c-general`, `n16c-stair`: the terror is first beaten by the engine's own blows, 17 and 11, with a cultivator made strong for it). This proves the steps after the kill. It proves neither the feel of those fights nor that one can find the lair.
+- Frame times, nothing else running, 29 points twice (`n16a/frames1`, `frames2`), 1600x900, High, median ms: Azure air-valley 4.3 and 3.8, air-evening 3.6 and 3.5, sect-gate 4.3 and 4.4, market 5.0 to 5.9, market at night 5.0; the ten lands 2.8 to 5.8 (Ember arrival the heaviest). 99% under 7.2. Worst single frame 30.7 (market stalls).
+- Pictures **seen by me**: 393 of the ten lands, 42 of finds, 25 of caves, 79 of folk, hunts and the den. **Seen by sub-agents**, blind: the 393. They found small faults that I had passed over (`KNOWN-ISSUES.md`).
+- Also seen by me: 77 pictures of the stories, which showed **the Mother Tree still torn** (`KNOWN-ISSUES.md`), and Pearl Quay.
+- Seen by nobody: Ember's chest and Mirage's urn (the camera stood in the landmark; both pass the kept-places check).
+- Not played by hand, not heard.
+
 ## 2026-12-22, lands 9 to 12, run n12a, pack of 15:52 (Claude Opus 5.6)
 Build commit `fb6b1ee7`, pushed, not deployed; save version 170, shape unchanged. Order: Leviathan, Soul Valley, Venom, Isles. Results in `unity/out/overhaul/n12a/`.
 - Unity: borders 386 edges, 0 over 2 cm. Village, way, place and road checks 0 faults, 0 cut short. The view is blocked in 2, 3, 3, 4 looks. Pack 4224 MB, 0 errors.

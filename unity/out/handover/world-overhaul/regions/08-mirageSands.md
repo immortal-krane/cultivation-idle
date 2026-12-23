@@ -164,3 +164,8 @@ Status: **Tested** by the builder's report, Unity's checks and the game's kept-p
 - People with no way home: 33 -> 1. The 32 gone were the tea-house company and street-bench sitters of a city this land does not have, kept at a point off the map (`e9f0e770`).
 - Unity: ways 140, 1 cut short (the lake walk, as before); roads 112, 2 cut short (the back street in Glasswind at the mine, as before); people walking into something 0 -> 1 (a merchant at 6615 E, -3835 N whose way home touches an open-fronted house). Game: kept places 0 wrong of 66. One porter at 6166 E, -2762 N has no way home.
 - Children's play rings in the town and the villages keep off fences (three children ran through a field fence on the first rebuild). The mine at Glasswind: see `TEST-RESULTS.md`.
+
+## The last round (2026-12-23, run n16a)
+Built 2026-12-23, in the pack of 01:46, pushed, not deployed. Unity and game checks: `TEST-RESULTS.md`, top. Pictures seen by me and, blind, by a sub-agent: no broken place.
+- Stories pass. The five border pairs blend; dunes, columns and the buried court are right.
+- Open: Saltferry's street lies about a metre lower than the houses on one side (`prep/faults/saltferry-level.patch`); hard sand heaps, lantern strings and the red yard have drafts too. The urn at the Queen's Watcher passes its check but no picture shows it.

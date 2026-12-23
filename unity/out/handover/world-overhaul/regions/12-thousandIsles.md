@@ -147,3 +147,8 @@ The faults of `SECOND-LOOK-6-8.md` looked for in this land's prepared plan (`pre
 Status: **Tested.** White and shell-pink houses, coral arches, the island that rises and falls (its story passes).
 - Kept places 0 wrong of 51, stories 2 wrong of 14 (`unpaintedBoards/bare`, `touchNose/night`: never offered). All 32 pictures seen by me.
 - Second round, **draft, not tried or built**: a clear forecourt before the palace steps, Netmend's halt out of the crowd. The divers' walk's corner is not settled.
+
+## The last round (2026-12-23, run n16a)
+Built 2026-12-23, in the pack of 01:46, pushed, not deployed. Unity and game checks: `TEST-RESULTS.md`, top. Pictures seen by me and, blind, by a sub-agent: no broken place.
+- The divers' boardwalk meets at its corner and the rice water lies flat.
+- Open: the lost diver lies on a hill and Netmend's halt is cramped (`isles-halt-and-diver.patch`); 4 clearings and shelters found no room.
