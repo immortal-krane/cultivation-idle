@@ -25,7 +25,7 @@ B, WAY_B = (-5.15, -3.95), (11.2, 14.4, -5.15, -3.95)
 C, WAY_C = (7.5, 8.62), (7.5, 8.62, -2.35, 1.95)
 
 
-def gate(name, set_, stone, cloths, foot='#a6a196'):  # `foot`: the dressed stone the hall stands on, and the step to it
+def gate(name, set_, stone, cloths, step='stonea6a196_1.6_0.6_0'):  # `step`: the stone of the step outside. It must be on the shared sheet, as every colour of a room
     h = House(name, set_, wall=0.26)
     h.windows += [w for w in storey_windows((9.0, 3.3), 5, 2, 10.35, 3.4, door='B') if not (w[5] == -90 and w[1] > 0)]
     h.windows += storey_windows((7.6, 2.3), 5, 2, UPPER, 2.7)
@@ -63,11 +63,11 @@ def gate(name, set_, stone, cloths, foot='#a6a196'):  # `foot`: the dressed ston
         h.cols += [((a, -5.5, 10.0), (b, -4.05, 11.6)), ((a, 4.05, 10.0), (b, 5.5, 11.6))]
         h.cols.append(((s * 14.1 - 1.95, -1.95, 10.0), (s * 14.1 + 1.95, 1.95, 12.7)))
     h.cols += [((-7.0, -4.5, 10.0), (7.0, -4.05, 11.6)), ((-7.0, 4.05, 10.0), (7.0, 4.5, 11.6))]
-    h.furnish = [lambda h, r: guard(h, r, cloths, foot)]
+    h.furnish = [lambda h, r: guard(h, r, cloths, step)]
     return h
 
 
-def guard(h, r, cloths, foot):
+def guard(h, r, cloths, step):
     Z, F1, F2, F3 = FLOORS
     door = [(DOOR, 6.9), (DOOR, 3.2)]
 
@@ -137,7 +137,7 @@ def guard(h, r, cloths, foot):
     for x in (-5.4, 0.0, 5.4):
         lamp(r, x, 0, ROOF, drop=3.6, reach=7.5)
     insides.boards(r, (-UX, UX, -UY, UY), ROOF)
-    r.m.box((-9.95, 0.8, 10.0), (-9.5, 2.5, 10.18), P.stone(1.6, 0.6, hexcol=foot))  # the step outside
+    r.m.box((-9.95, 0.8, 10.0), (-9.5, 2.5, 10.18), mat(step))  # the step outside
 
 
 HOUSE = gate('cityGateGrand', None, 'stone97938a_0.9_0.34_0', ('kitCloth3f5873', BLUE))
