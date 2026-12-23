@@ -2,6 +2,18 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
+## Part B1 (2026-12-23, run b1, pack of 14:27)
+**Closed by this pack:** one can enter the Tower of Six Roads, the Red Gate, the caravanserai, the customs house, the corner tower and Kilnrow's mine; the feet stand on the flying sword; the leaves of a tree let one see the fight; ores can be told apart, red ones on red rock too; chimney smoke can be seen.
+**Open:**
+- Fair-day clouds dark like smoke. Mended in the code, in no pack yet.
+- Three tall dust houses in Red Dust whose stair cannot be climbed (`faults/tall-houses-dust`, with B3a). The same narrow house stands in other lands: 104 of them, and 9 shops (`faults/tall-houses`, B2 on).
+- Every town gate: the pale stones of the arch stop in mid-wall with nothing under them; the name board over the arch is blank; thin white slivers where the parapet meets the side towers. Found by a sub-agent.
+- The lantern inside the Red Gate stays grey at dusk; all other lanterns glow.
+- The mines of Kilnrow and Ramstone are dark in places; the light at the mine mouths is grainy; the tall kiln's smoke rises beside its chimney.
+- Snow over Red Dust's desert after a jump from Frostpeak: the old weather travels along (`weather-at-once`, B2).
+- Cloudpiercer: beyond the peaks the world ends in a straight line (`3-land-beyond`, B2, is for that).
+- In heavy rain from the air the land is nearly all flat grey.
+
 ## Part A5 (2026-12-23, run a5, pack of 08:25)
 **Closed by this pack:** the thin black lines on bare ground; Gao Bai; the bare boards on Pearl Quay; the caravan's angular sand heaps; whether a blow is felt.
 **Open:**

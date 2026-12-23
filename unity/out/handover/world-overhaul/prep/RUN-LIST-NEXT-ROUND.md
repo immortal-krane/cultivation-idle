@@ -162,6 +162,7 @@ All 39 insides, the three caverns, the buried court and the armoury ruin are bui
 A building that is not passed when its land's turn comes stays as it is today, and goes on the list for later. **Do not hold a land for one tower.** The three junks may show nothing at first: the door code does not cover boats.
 
 ## B1. Red Dust alone: the trial (about 2 h 45 with the clouds, *est.*)
+**Done 2026-12-23, pack of 14:27** (`SESSION-HANDOVER.md`, top). It took from about 09:30 to 16:05. Do not apply its patches again. In B2, look first at the clouds on a fair day over Frostpeak (`b1/clouds.txt`), at the frame times once more in peace, and run any view list with `-lighter` too.
 The door code runs for the first time here, so one land carries it before five do.
 
 | Step | Time |

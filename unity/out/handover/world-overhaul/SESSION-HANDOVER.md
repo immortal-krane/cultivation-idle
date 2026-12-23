@@ -1,5 +1,11 @@
 # Session handover
 
+## Part B1 (2026-12-23, session lands-13-16, Claude Opus 5.6): Red Dust, its insides and the clouds, packed and checked
+Pack of 14:27, pushed, **not deployed**. **Do not apply again**: `insides-parts`, `mill-in-canal`, `pier-lantern`, `caverns-kit`, `stand-in-front`, `swept-towns`, `caravan-rest-level`, `stairs-gates`, `stairs`, `1-sky-clouds`, `steam-hints`, `checks-hold-camera`, `smoke-seen`, `mine-ore`, `feet-on-sword`, `thin-blade`, `window-through-leaves`. **In the code but after the pack** (they come with B2's): lighter fair-day clouds, the mended picture check, `-lighter` and `-calm` for any `-savecheck`. **Red Dust is built once more in B3a**, together with Ember, for the tall houses. **Next**: B2.
+
+**Trying changed game code without a pack** (a few minutes): copy a pack, let Unity's `PlayerBuildInterface.CompilePlayerScripts` write the code to `Temp/dll`, and put `AscendantDao.Game.dll` and `AscendantDao.Core.dll` into the copy's `AscendantDao_Data/Managed`. Code only: no shader, model or land; and a new method that is to run at the start must be added to the copy's `RuntimeInitializeOnLoads.json` by hand.
+**Trap**: "Check the insides" looks at one land only, `LandCheck.Id`; set it first, and put it back.
+
 ## Part A5 (2026-12-23, session lands-13-16, Claude Opus 5.6): packed and checked
 Second quick pack, 08:25, pushed, **not deployed**. **Do not apply again**: `ink-off-bare-ground`, `sound-2` to `sound-6`, `3b-bird-wings`, `2b-seen-better`, `caravan-mounds`, `lines-in-turn`. `-groundink` draws the lines as before. **Next**: B1, Red Dust alone.
 

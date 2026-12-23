@@ -1,0 +1,610 @@
+# cloudpiercer: made by batch/views.py from the foretold ground. name how east north up yaw pitch far [hour]
+# where one arrives in Cloudsaddle
+cloudpiercer-arrive                stand 8500 2895 0.0 0 9 6.5 hour=10
+# Cloudsaddle from the air
+cloudpiercer-town                  eye   8297 2928 55.0 94 19 0 hour=10
+# a street of Cloudsaddle at dusk
+cloudpiercer-street                eye   8538 2904 3.2 276 4 0 hour=18.6
+# Pinegate
+cloudpiercer-pinegate              eye   6769 2674 24.0 247 17 0 hour=10
+# Saddlefields
+cloudpiercer-saddlefields          eye   8507 2540 24.0 7 17 0 hour=10
+# Starsilver Rest
+cloudpiercer-starsilver            eye   7674 2832 24.0 122 14 0 hour=10
+# Seaward
+cloudpiercer-seaward               eye   9398 2115 24.0 78 16 0 hour=10
+# the Upstruck Stone
+cloudpiercer-upstruckStone         eye   9018 3025 2.5 28 -2 0 hour=10
+# the Foot of the Long Stair
+cloudpiercer-stairFoot             eye   8484 3022 5.0 315 1 0 hour=10
+# the last landing below the summit
+cloudpiercer-stairBreaker          eye   8488 3197 2.5 270 0 0 hour=10
+# the Cloud-Sea Pine
+cloudpiercer-cloudSeaPine          eye   8834 3279 2.5 128 5 0 hour=10
+# the Hall Above the Cloud
+cloudpiercer-skyHall               eye   8558 3244 2.5 0 -7 0 hour=10
+# the pagoda of the west pillars
+cloudpiercer-pagodaWest            eye   8321 3295 2.5 225 -10 0 hour=10
+# the monks' west hall
+cloudpiercer-westCell              eye   8555 3285 2.5 270 -2 0 hour=10
+# the cloud-watching pavilion
+cloudpiercer-cloudPavilionA        eye   7706 3021 2.5 37 -5 0 hour=10
+# the hermit's hut over the drop
+cloudpiercer-hermitage             eye   7616 2572 2.5 45 -2 0 hour=10
+# the longest bridge or stair, cloudpiercerSpan_well_0, 92 m
+cloudpiercer-longestBridge         eye   8837 3243 2.5 113 -7 0 hour=10
+# the border with frostpeak on the Frostpeak road
+cloudpiercer-to-frostpeak          eye   5953 2747 12.0 288 9 0 hour=10
+# the border with kunlun on the Kunlun road
+cloudpiercer-to-kunlun             eye   8209 1598 12.0 205 9 0 hour=10
+# the border with leviathanCoast on the road down to the sea
+cloudpiercer-to-leviathanCoast     eye   9745 1598 12.0 154 9 0 hour=10
+# the Long Stair from the town side, whole: white flights with red and gold gates, the monastery over it
+cloudpiercer-longStair             eye   8463 2812 30.0 10 -9 0 hour=9
+# the summit from the air, the chain bridges on both sides and cloud under them
+cloudpiercer-monastery             eye   8482 3015 30.0 16 -24 0 hour=16
+# pillar tops over the sea of cloud, soon after sunrise
+cloudpiercer-cloudSea              eye   8330 2896 30.0 52 -10 0 hour=7.5
+# the country, with Cloudsaddle in it
+cloudpiercer-wide                  eye   7978 2862 130.0 84 11 0 hour=16
+# redDust: made by batch/views.py from the foretold ground. name how east north up yaw pitch far [hour]
+# where one arrives in Red Dust City
+redDust-arrive                     stand 2320 -1330 0.0 0 9 6.5 hour=10
+# Red Dust City from the air
+redDust-town                       eye   2325 -857 55.0 181 9 0 hour=10
+# a street of Red Dust City at dusk
+redDust-street                     eye   2234 -1150 3.2 90 4 0 hour=18.6
+# Ochre Wells
+redDust-ochreWells                 eye   1556 -634 24.0 124 11 0 hour=10
+# Mapleford
+redDust-mapleford                  eye   2683 124 24.0 233 10 0 hour=10
+# Kilnrow
+redDust-kilnrow                    eye   2354 -1858 24.0 189 13 0 hour=10
+# Cinnabar Cut
+redDust-cinnabarCut                eye   1290 -1628 24.0 98 13 0 hour=10
+# Saltgate
+redDust-saltgate                   eye   3448 -1054 24.0 60 10 0 hour=10
+# Caravan Rest
+redDust-caravanRest                eye   3308 -1719 24.0 196 13 0 hour=10
+# the gutted watchtower on the old salt road
+redDust-saltTower                  eye   3495 -1968 2.5 160 6 0 hour=10
+# the Old Customs House
+redDust-customsHouse               eye   3236 -1068 2.5 239 -5 0 hour=10
+# the Caravan Banners
+redDust-caravanBanners             eye   2573 -1259 2.5 225 -6 0 hour=10
+# the Milestone of All Roads
+redDust-milestone                  eye   2273 -1215 2.5 52 -5 0 hour=10
+# the arches above the plain
+redDust-redArch0                   eye   2915 -500 9.0 83 -7 0 hour=10
+# the caravan yard at Saltgate
+redDust-caravanYard                eye   3466 -944 2.5 183 -0 0 hour=10
+# the Debtors' Well
+redDust-debtorsWell                eye   1968 -1391 2.5 118 -0 0 hour=10
+# the longest bridge or stair, bridge_redDust_kunlunUp, 50 m
+redDust-longestBridge              eye   3784 -337 2.5 150 -1 0 hour=10
+# the border with azureFoothills on the Foothills road
+redDust-to-azureFoothills          eye   1318 -286 12.0 326 9 0 hour=10
+# the border with frostpeak on the Frostpeak road
+redDust-to-frostpeak               eye   3225 965 12.0 34 9 0 hour=10
+# the border with emberWastes on the Kunlun road
+redDust-to-emberWastes             eye   4264 -41 12.0 54 9 0 hour=10
+# the border with emberWastes on the Ember road
+redDust-to-emberWastes-emberUp     eye   4799 -906 12.0 68 9 0 hour=10
+# the border with fallenBattlefield on the Battlefield road
+redDust-to-fallenBattlefield       eye   2387 -2494 12.0 196 9 0 hour=10
+# the border with blackwindMarsh on the Blackwind road
+redDust-to-blackwindMarsh          eye   571 -2291 12.0 239 9 0 hour=10
+# a city gate from its own road, wall and towers
+redDust-gateOutside                eye   2325 -857 2.5 186 -10 0 hour=10
+# the dunes and the wells in the south-east
+redDust-dunes                      eye   3432 -1912 30.0 355 10 0 hour=17
+# red tables of rock and the arches, north-east
+redDust-tables                     eye   3597 -541 30.0 273 2 0 hour=17
+# the country, with Red Dust City in it
+redDust-wide                       eye   1745 -1477 130.0 61 11 0 hour=16
+# kunlun: made by batch/views.py from the foretold ground. name how east north up yaw pitch far [hour]
+# where one arrives in Ramstone Camp
+kunlun-arrive                      stand 7110 868 0.0 0 9 6.5 hour=10
+# Ramstone Camp from the air
+kunlun-town                        eye   6939 916 55.0 99 17 0 hour=10
+# a street of Ramstone Camp at dusk
+kunlun-street                      eye   7117 936 3.2 199 4 0 hour=18.6
+# Hornfold
+kunlun-hornfold                    eye   5864 677 24.0 4 21 0 hour=10
+# Underfall
+kunlun-underfall                   eye   5735 1697 24.0 275 12 0 hour=10
+# Seafoot
+kunlun-seafoot                     eye   8971 629 24.0 88 19 0 hour=10
+# the hall where the sword sect fell
+kunlun-brokenHall                  eye   7937 1033 2.5 42 -4 0 hour=10
+# the Gate of the Fallen Sect
+kunlun-fallenGate                  eye   8006 920 2.5 341 -8 0 hour=10
+# the Westwind Bell
+kunlun-westwindBell                eye   7860 1088 2.5 79 -17 0 hour=10
+# the Sword-Planted Cliff
+kunlun-swordCliff                  eye   7611 991 2.5 51 -12 0 hour=10
+# the sword court
+kunlun-swordCourt                  eye   7971 962 2.5 16 -1 0 hour=10
+# an arch of the covered ways
+kunlun-archNorth                   eye   8062 1026 2.5 335 -4 0 hour=10
+# the quarry crane
+kunlun-craneFloor                  eye   7400 732 2.5 22 -5 0 hour=10
+# the First Step
+kunlun-firstStep                   eye   8252 1014 2.5 28 4 0 hour=10
+# the longest bridge or stair, kunlunStair_sectStair_0, 63 m
+kunlun-longestBridge               eye   7965 843 2.5 17 -8 0 hour=10
+# the border with emberWastes on the Red Dust road
+kunlun-to-emberWastes              eye   4665 295 12.0 235 9 0 hour=10
+# the border with emberWastes on the Ember road
+kunlun-to-emberWastes-ember        eye   6466 486 12.0 252 9 0 hour=10
+# the border with frostpeak on the Frostpeak road
+kunlun-to-frostpeak                eye   5502 1762 12.0 296 9 0 hour=10
+# the border with cloudpiercer on the Cloudpiercer road
+kunlun-to-cloudpiercer             eye   8123 1499 12.0 57 9 0 hour=10
+# the border with emberWastes on the road under the cliffs
+kunlun-to-emberWastes-underCliffs  eye   7655 -197 12.0 211 9 0 hour=10
+# the border with leviathanCoast on the road under the cliffs
+kunlun-to-leviathanCoast           eye   8006 -186 12.0 185 9 0 hour=10
+# the great stair up to the broken halls
+kunlun-sectStair                   eye   7985 836 2.5 360 -7 0 hour=10
+# the quarry cut in steps, with its cranes
+kunlun-quarry                      eye   7353 850 30.0 162 -1 0 hour=10
+# the falls off the north cliff
+kunlun-longFalls                   eye   5867 1670 30.0 199 -12 0 hour=10
+# the falls at the plateau's east end, from Leviathan Coast's side
+kunlun-goldFalls                   eye   9684 1116 30.0 315 25 0 hour=10
+# the country, with Ramstone Camp in it
+kunlun-wide                        eye   7604 992 130.0 258 11 0 hour=16
+# leviathanCoast: made by batch/views.py from the foretold ground. name how east north up yaw pitch far [hour]
+# where one arrives in Tidewatch Harbour
+leviathanCoast-arrive              stand 9934 274 0.0 128 9 6.5 hour=10
+# Tidewatch Harbour from the air
+leviathanCoast-town                eye   9751 478 55.0 143 27 0 hour=10
+# a street of Tidewatch Harbour at dusk
+leviathanCoast-street              eye   9845 351 3.2 217 4 0 hour=18.6
+# Ribstead
+leviathanCoast-ribstead            eye   10574 1065 24.0 334 16 0 hour=10
+# Dewfield
+leviathanCoast-dewfield            eye   10233 1448 24.0 251 13 0 hour=10
+# Saltgrass
+leviathanCoast-saltgrass           eye   10462 1565 24.0 232 14 0 hour=10
+# Stoneshelf
+leviathanCoast-stoneshelf          eye   9507 487 24.0 251 23 0 hour=10
+# Gullwatch
+leviathanCoast-gullwatch           eye   9764 -96 24.0 203 15 0 hour=10
+# the Great Jaw
+leviathanCoast-greatJaw            eye   10735 740 2.5 352 -3 0 hour=10
+# the Tide Bell
+leviathanCoast-tideBell            eye   10840 1060 7.4 90 -6 0 hour=10
+# the leviathan's ribs
+leviathanCoast-leviathanRibs       eye   10801 936 2.5 218 -4 0 hour=10
+# Tidewatch Pier
+leviathanCoast-tidewatchPier       eye   9960 340 2.5 181 1 0 hour=10
+# the pagoda on the ridge
+leviathanCoast-ridgePagoda         eye   10392 847 2.5 15 -13 0 hour=10
+# the north tide tower
+leviathanCoast-northTower          eye   10154 116 2.5 135 -21 0 hour=10
+# the leviathan's tail
+leviathanCoast-tailBones           eye   10786 870 2.5 315 0 0 hour=10
+# the shipwright's slip
+leviathanCoast-shipSlip            eye   10670 1438 2.5 240 -3 0 hour=10
+# the longest bridge or stair, bridge_leviathanCoast_cloudpiercer, 33 m
+leviathanCoast-longestBridge       eye   9853 1483 2.7 225 2 0 hour=10
+# the border with cloudpiercer on the Cloudpiercer road
+leviathanCoast-to-cloudpiercer     eye   9818 1482 12.0 322 9 0 hour=10
+# the border with kunlun on the Kunlun road
+leviathanCoast-to-kunlun           eye   9281 553 12.0 290 9 0 hour=10
+# the border with kunlun on the road under the hills
+leviathanCoast-to-kunlun-southRoad eye   8025 -321 12.0 339 9 0 hour=10
+# the Sea Gate over the harbour mouth, from inside
+leviathanCoast-seaGate             eye   10084 142 6.6 143 -3 0 hour=10
+# Tidewatch Pier
+leviathanCoast-pier                eye   9944 307 2.5 166 1 0 hour=10
+# the black beach and all the bones on it
+leviathanCoast-bones               eye   10652 727 30.0 34 12 0 hour=16
+# basalt stacks and the white water round them
+leviathanCoast-stacks              eye   10690 380 56.5 180 32 0 hour=10
+# the Drowned Gate
+leviathanCoast-drownedGate         eye   10838 755 11.2 180 10 0 hour=10
+# the country, with Tidewatch Harbour in it
+leviathanCoast-wide                eye   9479 -470 130.0 26 11 0 hour=16
+# emberWastes: made by batch/views.py from the foretold ground. name how east north up yaw pitch far [hour]
+# where one arrives in Cinderforge City
+emberWastes-arrive                 stand 6075 -635 0.0 0 9 6.5 hour=10
+# Cinderforge City from the air
+emberWastes-town                   eye   5883 -505 55.0 90 9 0 hour=10
+# a street of Cinderforge City at dusk
+emberWastes-street                 eye   6134 -562 3.2 312 4 0 hour=18.6
+# Slagfoot
+emberWastes-slagfoot               eye   5139 -824 24.0 242 17 0 hour=10
+# Cooling Ford
+emberWastes-coolingFord            eye   4557 135 24.0 101 12 0 hour=10
+# Emberhook
+emberWastes-emberhook              eye   6096 -1786 24.0 3 12 0 hour=10
+# Saltash
+emberWastes-saltash                eye   6687 -1904 24.0 287 13 0 hour=10
+# the Ash Colossus
+emberWastes-ashColossus            eye   6129 -789 2.5 89 -17 0 hour=10
+# the Glass Crater
+emberWastes-glassCrater            eye   7329 -712 2.5 19 -1 0 hour=10
+# the Furnace of the First Pill
+emberWastes-firstFurnace           eye   6121 36 2.5 344 -14 0 hour=10
+# the crater where the earth-fire breaks the surface
+emberWastes-widowCrater            eye   6982 -1668 2.5 123 1 0 hour=10
+# the black needles
+emberWastes-needles0               eye   6152 -258 2.5 128 6 0 hour=10
+# the black needles
+emberWastes-needles5               eye   6307 -422 2.5 345 -10 0 hour=10
+# the smelter on the crater's edge
+emberWastes-smelterWest            eye   5827 -560 2.5 233 -9 0 hour=10
+# the Glass Field
+emberWastes-glassField             eye   5468 -1873 2.5 227 -1 0 hour=10
+# the black needles
+emberWastes-needles10              eye   6309 -371 2.5 180 -3 0 hour=10
+# the longest bridge or stair, bridge_emberWastes_kunlun, 60 m
+emberWastes-longestBridge          eye   6027 -359 2.5 25 -3 0 hour=10
+# the border with redDust on the Red Dust road
+emberWastes-to-redDust             eye   4933 -882 12.0 272 9 0 hour=10
+# the border with kunlun on the Kunlun road
+emberWastes-to-kunlun              eye   6349 419 12.0 49 9 0 hour=10
+# the border with mirageSands on the Mirage road
+emberWastes-to-mirageSands         eye   6106 -1979 12.0 175 9 0 hour=10
+# the border with mirageSands on the island road
+emberWastes-to-mirageSands-isles   eye   7308 -2024 12.0 110 9 0 hour=10
+# the border with kunlun on the road under the Kunlun cliffs
+emberWastes-to-kunlun-rainy        eye   7600 -322 12.0 17 9 0 hour=10
+# the border with kunlun on the road round the mountain
+emberWastes-to-kunlun-kunlunRedDust eye   4562 203 12.0 41 9 0 hour=10
+# the border with redDust on the road round the mountain
+emberWastes-to-redDust-kunlunRedDust eye   4381 31 12.0 243 9 0 hour=10
+# the city on its rock, the ring of lava, the red bridges
+emberWastes-crater                 eye   6059 -109 30.0 192 6 0 hour=17
+# the same after dark: what glows
+emberWastes-craterNight            eye   6059 -109 30.0 192 6 0 hour=21
+# a red bridge over the lava
+emberWastes-bridge                 eye   6091 -844 30.0 354 8 0 hour=10
+# lava over the broken lip to the south
+emberWastes-lavaLip                eye   6060 -982 30.0 332 14 0 hour=18.6
+# the young flow and the salamanders' pool
+emberWastes-southRun               eye   5555 -1370 30.0 180 14 0 hour=18.6
+# the country, with Cinderforge City in it
+emberWastes-wide                   eye   6772 -860 130.0 297 11 0 hour=16
+# blackwindMarsh: made by batch/views.py from the foretold ground. name how east north up yaw pitch far [hour]
+# where one arrives in Reedmoor Landing
+blackwindMarsh-arrive              stand -1412 -3350 0.0 200 9 6.5 hour=10
+# Reedmoor Landing from the air
+blackwindMarsh-town                eye   -1392 -3485 55.0 335 26 0 hour=10
+# a street of Reedmoor Landing at dusk
+blackwindMarsh-street              eye   -1442 -3392 3.2 266 4 0 hour=18.6
+# Rushlight
+blackwindMarsh-wickhamlet          eye   -1097 -2726 24.0 99 12 0 hour=10
+# Cinnabar Ford
+blackwindMarsh-cinnabarFord        eye   -245 -2997 24.0 42 12 0 hour=10
+# Eelgrass
+blackwindMarsh-eelmarket           eye   -1571 -3907 24.0 70 14 0 hour=10
+# the Blood Moon's hall
+blackwindMarsh-bloodHall           eye   -2463 -3226 2.5 210 -5 0 hour=10
+# the lamp-lighters' rest
+blackwindMarsh-marshPavilion       eye   -451 -3437 2.5 63 -0 0 hour=10
+# the longest bridge or stair, bridge_blackwindMarsh_fens3, 62 m
+blackwindMarsh-longestBridge       eye   -1751 -4095 4.3 300 0 0 hour=10
+# the border with willowmere on the marsh road
+blackwindMarsh-to-willowmere       eye   -1192 -2373 12.0 353 9 0 hour=10
+# the border with redDust on the Red Dust road
+blackwindMarsh-to-redDust          eye   460 -2373 12.0 48 9 0 hour=10
+# the border with fallenBattlefield on the battlefield road
+blackwindMarsh-to-fallenBattlefield eye   -70 -3435 12.0 94 9 0 hour=10
+# the border with ghostlightFens on the Fens road
+blackwindMarsh-to-ghostlightFens   eye   -2082 -4540 12.0 192 9 0 hour=10
+# the border with fallenBattlefield on the road under the marsh
+blackwindMarsh-to-fallenBattlefield-southRoad eye   188 -4733 12.0 79 9 0 hour=10
+# the border with ghostlightFens on the road under the marsh
+blackwindMarsh-to-ghostlightFens-southRoad eye   -955 -4726 12.0 276 9 0 hour=10
+# Reedmoor's pavilion over its lagoon
+blackwindMarsh-pavilion            eye   -1491 -3387 2.5 271 -3 0 hour=10
+# the boardwalk to the Blood Moon's halls
+blackwindMarsh-longWalk            eye   -1840 -3246 32.3 210 8 0 hour=10
+# the Blood Moon's halls among the mangroves
+blackwindMarsh-bloodMoon           eye   -2500 -3395 4.8 0 -5 0 hour=10
+# the same from the air
+blackwindMarsh-bloodMoonAir        eye   -2500 -3140 30.0 180 7 0 hour=17
+# the Drowned Shrine
+blackwindMarsh-drownedShrine       eye   -2290 -3595 4.8 180 -1 0 hour=10
+# the Oath Willow
+blackwindMarsh-oathWillow          eye   -1190 -3677 4.8 180 -1 0 hour=10
+# the Stele of the Nine Serpents
+blackwindMarsh-serpentStele        eye   -762 -3364 2.5 180 3 0 hour=10
+# the pavilion in mist at dusk
+blackwindMarsh-fog                 eye   -1481 -3434 2.5 302 -2 0 hour=18.6 weather=mist
+# the country, with Reedmoor Landing in it
+blackwindMarsh-wide                eye   -941 -3464 130.0 278 11 0 hour=16
+# fallenBattlefield: made by batch/views.py from the foretold ground. name how east north up yaw pitch far [hour]
+# where one arrives in Banner's Rest
+fallenBattlefield-arrive           stand 2547 -3822 0.0 270 9 6.5 hour=10
+# Banner's Rest from the air
+fallenBattlefield-town             eye   2420 -3902 55.0 53 29 0 hour=10
+# a street of Banner's Rest at dusk
+fallenBattlefield-street           eye   2466 -3848 3.2 94 4 0 hour=18.6
+# The Iron Line
+fallenBattlefield-ironLine         eye   900 -3463 24.0 286 12 0 hour=10
+# Last Well
+fallenBattlefield-lastWell         eye   3812 -3940 24.0 144 14 0 hour=10
+# the Fallen God
+fallenBattlefield-fallenGod        eye   1848 -4001 2.5 333 -1 0 hour=10
+# the Last Banner
+fallenBattlefield-lastBanner       eye   1103 -3922 2.5 22 -14 0 hour=10
+# the hill where his banner still stands
+fallenBattlefield-generalsSeat     eye   3686 -3200 2.5 60 -12 0 hour=10
+# the Sword Grave
+fallenBattlefield-swordGrave       eye   2079 -3175 2.5 338 -3 0 hour=10
+# a gatehouse with no wall
+fallenBattlefield-war01            eye   1751 -3699 2.5 352 -10 0 hour=10
+# the court at the god's hand
+fallenBattlefield-godCourt         eye   1838 -3970 2.5 348 5 0 hour=10
+# the Generals' Mound
+fallenBattlefield-generalsMound    eye   652 -3879 2.5 217 1 0 hour=10
+# the mourners' pavilion
+fallenBattlefield-war53            eye   1833 -3955 2.5 126 -10 0 hour=10
+# the Banner That Will Not Fall
+fallenBattlefield-brokenBanner     eye   3327 -4138 2.5 195 -4 0 hour=10
+# the longest bridge or stair, bridge_fallenBattlefield_mirage2, 68 m
+fallenBattlefield-longestBridge    eye   3067 -3726 2.6 353 -4 0 hour=10
+# the border with blackwindMarsh on the battlefield road
+fallenBattlefield-to-blackwindMarsh eye   65 -3418 12.0 252 9 0 hour=10
+# the border with redDust on the Red Dust road
+fallenBattlefield-to-redDust       eye   2369 -2630 12.0 359 9 0 hour=10
+# the border with venomJungle on the jungle road
+fallenBattlefield-to-venomJungle   eye   2959 -4286 12.0 198 9 0 hour=10
+# the border with venomJungle on the Mirage road
+fallenBattlefield-to-venomJungle-mirage eye   4538 -3998 12.0 92 9 0 hour=10
+# the border with blackwindMarsh on the Fens road
+fallenBattlefield-to-blackwindMarsh-fens eye   324 -4731 12.0 279 9 0 hour=10
+# the border with ghostlightFens on the road under the battlefield
+fallenBattlefield-to-ghostlightFens eye   582 -5483 12.0 273 9 0 hour=10
+# the border with ghostlightFens on the path along the south sea
+fallenBattlefield-to-ghostlightFens-fensShore eye   1092 -6437 12.0 268 9 0 hour=10
+# the god in his hollow, his hand by the round court, the ring of walls
+fallenBattlefield-godAir           eye   1538 -3721 30.0 120 3 0 hour=16
+# the broken walls and what hangs on them, from the court
+fallenBattlefield-ring             eye   1848 -4001 2.5 346 -3 0 hour=10
+# red scrub and tents, the generals' hills behind
+fallenBattlefield-red              eye   1550 -4215 30.0 323 3 0 hour=17
+# the country, with Banner's Rest in it
+fallenBattlefield-wide             eye   3284 -3638 130.0 255 11 0 hour=16
+# thousandIsles: made by batch/views.py from the foretold ground. name how east north up yaw pitch far [hour]
+# where one arrives in Pearlhaven
+thousandIsles-arrive               stand 9199 -2103 0.0 0 9 6.5 hour=10
+# Pearlhaven from the air
+thousandIsles-town                 eye   9229 -1812 55.0 188 21 0 hour=10
+# a street of Pearlhaven at dusk
+thousandIsles-street               eye   9200 -2007 3.2 180 4 0 hour=18.6
+# Goldsteps
+thousandIsles-goldsteps            eye   9701 -2045 24.0 218 13 0 hour=10
+# Netmend
+thousandIsles-netmend              eye   8815 -1941 24.0 163 17 0 hour=10
+# Lotus Ring
+thousandIsles-lotusRing            eye   9685 -3093 24.0 201 15 0 hour=10
+# the Lighthouse Stele
+thousandIsles-lighthouseStele      eye   9463 -2050 2.5 22 6 0 hour=10
+# the Pearl Palace
+thousandIsles-pearlPalace          eye   9249 -1889 9.0 318 -12 0 hour=10
+# the Island That Breathes
+thousandIsles-hpTurtleIsle         eye   9679 -3171 9.0 142 6 0 hour=10
+# the harbour bell
+thousandIsles-harbourBell          eye   9341 -2234 2.5 240 -9 0 hour=10
+# the pagoda over the steps
+thousandIsles-pagodaEast           eye   9627 -1792 2.5 165 -10 0 hour=10
+# the pirates' hall
+thousandIsles-pirateHulk           eye   8445 -2755 2.5 300 -7 0 hour=10
+# the pavilion in the ring
+thousandIsles-lotusPavilion        eye   9600 -3038 2.5 328 -3 0 hour=10
+# the pavilion on the south isle
+thousandIsles-pavilionSouth        eye   8908 -3422 2.5 262 -8 0 hour=10
+# the longest bridge or stair, thousandIslesStair_palaceStair_0, 57 m
+thousandIsles-longestBridge        eye   9200 -1965 2.5 0 -10 0 hour=10
+# the horseshoe harbour under the gold palace, from the sea
+thousandIsles-harbour              eye   9376 -2290 30.0 328 3 0 hour=10
+# green rocks and an arch in the turquoise
+thousandIsles-karst                eye   9091 -2199 2.5 148 2 0 hour=10
+# the red and white lights on the reef, coral at their feet
+thousandIsles-lighthouses          eye   9950 -2180 67.2 180 6 0 hour=10
+# the ring island and its lotus pavilion
+thousandIsles-ring                 eye   9788 -3111 30.0 286 3 0 hour=10
+# coral from just over the water
+thousandIsles-coral                eye   9600 -2212 7.5 180 2 0 hour=10
+# the divers' houses
+thousandIsles-divers               eye   8690 -2590 30.4 0 13 0 hour=10
+# the country, with Pearlhaven in it
+thousandIsles-wide                 eye   9572 -3114 130.0 342 11 0 hour=16
+# ghostlightFens: made by batch/views.py from the foretold ground. name how east north up yaw pitch far [hour]
+# where one arrives in Lampwick
+ghostlightFens-arrive              stand -2112 -5074 0.0 200 9 6.5 hour=10
+# Lampwick from the air
+ghostlightFens-town                eye   -2128 -5225 55.0 2 25 0 hour=10
+# a street of Lampwick at dusk
+ghostlightFens-street              eye   -2101 -5125 3.2 282 4 0 hour=18.6
+# Paleford
+ghostlightFens-paleford            eye   -1318 -4733 24.0 351 15 0 hour=10
+# Tallow End
+ghostlightFens-tallowEnd           eye   -145 -5215 24.0 184 13 0 hour=10
+# Last Light
+ghostlightFens-lastLight           eye   -565 -6074 24.0 230 14 0 hour=10
+# the lantern tree
+ghostlightFens-lanternTree         eye   -3001 -4839 2.5 315 -9 0 hour=10
+# the bride's shrine
+ghostlightFens-brideShrine         eye   -905 -6422 2.5 180 -5 0 hour=10
+# the seaward gate
+ghostlightFens-seawardGate         eye   -911 -6257 2.5 171 -5 0 hour=10
+# the Bridge of Lanterns
+ghostlightFens-hpLanternBridge     eye   -3495 -5333 2.5 248 -5 0 hour=10
+# the pavilion over the south sea
+ghostlightFens-seaPavilion         eye   390 -6479 2.5 0 1 0 hour=10
+# the longest bridge or stair, bridge_ghostlightFens_causeway6, 157 m
+ghostlightFens-longestBridge       eye   -1616 -5961 3.9 90 0 0 hour=10
+# the border with blackwindMarsh on the Lampwick road
+ghostlightFens-to-blackwindMarsh   eye   -2099 -4677 12.0 3 9 0 hour=10
+# the border with blackwindMarsh on the road under the marsh
+ghostlightFens-to-blackwindMarsh-south eye   -1093 -4716 12.0 92 9 0 hour=10
+# the border with fallenBattlefield on the tallow road
+ghostlightFens-to-fallenBattlefield eye   447 -5460 12.0 107 9 0 hour=10
+# the border with fallenBattlefield on the path along the south sea
+ghostlightFens-to-fallenBattlefield-southShore eye   958 -6458 12.0 75 9 0 hour=10
+# Lampwick's hall and houses on posts, lamps lit
+ghostlightFens-lampHall            eye   -2178 -5108 2.5 265 -4 0 hour=18.8
+# the Sunken Shrine: white gate and arches in pale water
+ghostlightFens-sunkenShrine        eye   -3130 -5405 7.1 0 -4 0 hour=10
+# its whole ring from the air
+ghostlightFens-shrineAir           eye   -3108 -5200 32.3 180 5 0 hour=10
+# the Pool of Lights at night
+ghostlightFens-poolOfLights        eye   -3108 -5397 4.6 180 -3 0 hour=22
+# the Bridge of Lanterns
+ghostlightFens-lanternBridge       eye   -3560 -5300 3.1 180 -6 0 hour=19
+# the Brides' Causeway, its long span
+ghostlightFens-causeway            eye   -1713 -5599 30.0 176 6 0 hour=10
+# the country, with Lampwick in it
+ghostlightFens-wide                eye   -1370 -4714 130.0 242 11 0 hour=16
+# mirageSands: made by batch/views.py from the foretold ground. name how east north up yaw pitch far [hour]
+# where one arrives in Ninewells Oasis
+mirageSands-arrive                 stand 6518 -3766 0.0 0 9 6.5 hour=10
+# Ninewells Oasis from the air
+mirageSands-town                   eye   6346 -3731 55.0 122 16 0 hour=10
+# a street of Ninewells Oasis at dusk
+mirageSands-street                 eye   6514 -3844 3.2 274 4 0 hour=18.6
+# Palm Gate
+mirageSands-palmgate               eye   6358 -3626 24.0 303 13 0 hour=10
+# Potters' Shade
+mirageSands-pottersShade           eye   6676 -3604 24.0 51 12 0 hour=10
+# Glasswind
+mirageSands-glasswind              eye   5994 -2307 24.0 357 15 0 hour=10
+# Saltferry
+mirageSands-saltferry              eye   8002 -2908 24.0 348 16 0 hour=10
+# Green Edge
+mirageSands-greenEdge              eye   6108 -3952 24.0 124 17 0 hour=10
+# the Queen's Watcher
+mirageSands-queensWatcher          eye   7434 -3232 2.5 22 3 0 hour=10
+# the Dead King's Sundial
+mirageSands-kingsDial              eye   7060 -2608 2.5 0 4 0 hour=10
+# the Half-Buried Gate
+mirageSands-halfBuriedGate         eye   5520 -3714 2.5 338 -2 0 hour=10
+# the tomb that shows at noon
+mirageSands-tombMouth              eye   5415 -3432 2.5 351 -2 0 hour=10
+# the Buried Court
+mirageSands-courtFace              eye   6146 -3008 2.5 304 -3 0 hour=10
+# the window in the rock
+mirageSands-windowRock             eye   5631 -2367 2.5 260 -4 0 hour=10
+# red rock
+mirageSands-crag1                  eye   4530 -2705 2.5 352 -2 0 hour=10
+# red rock
+mirageSands-crag2                  eye   4912 -3155 2.5 105 -11 0 hour=10
+# the pagoda above the coast
+mirageSands-ridgePagoda            eye   7915 -3367 2.5 309 -19 0 hour=10
+# the border with emberWastes on the Ember road
+mirageSands-to-emberWastes         eye   6118 -2116 12.0 355 9 0 hour=10
+# the border with venomJungle on the old war road
+mirageSands-to-venomJungle         eye   5188 -3992 12.0 265 9 0 hour=10
+# the border with venomJungle on the jungle road
+mirageSands-to-venomJungle-jungle  eye   5718 -4074 12.0 251 9 0 hour=10
+# the border with southernWilds on the road to the Southern Wilds
+mirageSands-to-southernWilds       eye   7614 -3987 12.0 72 9 0 hour=10
+# the border with emberWastes on the coast road
+mirageSands-to-emberWastes-coast   eye   7434 -2081 12.0 298 9 0 hour=10
+# the green bowl: lake, gold pagoda, bazaar, palms
+mirageSands-lake                   eye   6234 -3362 30.0 135 7 0 hour=10
+# the gold pagoda on its island
+mirageSands-pagoda                 eye   6641 -3694 2.5 314 -2 0 hour=10
+# long dunes, low sun
+mirageSands-dunes                  eye   6743 -3306 30.0 40 4 0 hour=17.5
+# the red mesas in the west
+mirageSands-redRocks               eye   4700 -2600 30.0 180 4 0 hour=17
+# the country, with Ninewells Oasis in it
+mirageSands-wide                   eye   7395 -3967 130.0 279 11 0 hour=16
+# venomJungle: made by batch/views.py from the foretold ground. name how east north up yaw pitch far [hour]
+# where one arrives in Nineleaf Camp
+venomJungle-arrive                 stand 4746 -5383 0.0 90 9 6.5 hour=10
+# Nineleaf Camp from the air
+venomJungle-town                   eye   4920 -5366 55.0 258 22 0 hour=10
+# a street of Nineleaf Camp at dusk
+venomJungle-street                 eye   4807 -5365 3.2 188 4 0 hour=18.6
+# Fernwater
+venomJungle-fernwater              eye   4894 -4994 24.0 102 29 0 hour=10
+# Mistpen
+venomJungle-mistpen                eye   6157 -5107 24.0 166 18 0 hour=10
+# Saltvine
+venomJungle-saltvine               eye   4499 -6531 24.0 134 19 0 hour=10
+# the Mother Tree
+venomJungle-motherTree             eye   4497 -5584 2.5 234 -1 0 hour=10
+# the hollow tree
+venomJungle-hollowTree             eye   7088 -5070 2.5 80 -1 0 hour=10
+# the Vine-Eaten Gate
+venomJungle-vineGate               eye   3606 -4925 2.5 225 -9 0 hour=10
+# the Coiled Idol
+venomJungle-coiledIdol             eye   3976 -5298 2.5 242 -9 0 hour=10
+# the Hanging Garden
+venomJungle-hangingGarden          eye   6771 -5597 2.5 159 -0 0 hour=10
+# the Mother's Nest
+venomJungle-mothersNest            eye   4723 -6210 2.5 120 -1 0 hour=10
+# a house in the trees
+venomJungle-perch1                 eye   4685 -5382 2.5 9 -7 0 hour=10
+# a house in the trees
+venomJungle-perch2                 eye   4807 -5347 2.5 358 -7 0 hour=10
+# the beast pens above the camp
+venomJungle-penA                   eye   4578 -5370 2.5 318 2 0 hour=10
+# the longest bridge or stair, bridge_venomJungle_mirage, 35 m
+venomJungle-longestBridge          eye   5153 -4373 2.5 158 3 0 hour=10
+# the border with fallenBattlefield on the old war road
+venomJungle-to-fallenBattlefield   eye   2982 -4406 12.0 322 9 0 hour=10
+# the border with mirageSands on the desert road
+venomJungle-to-mirageSands         eye   5589 -4120 12.0 70 9 0 hour=10
+# the border with fallenBattlefield on the old war road
+venomJungle-to-fallenBattlefield-warRoad eye   4676 -4008 12.0 276 9 0 hour=10
+# the border with mirageSands on the old war road
+venomJungle-to-mirageSands-warRoad eye   5052 -4011 12.0 79 9 0 hour=10
+# the green table over the sea, the Mother Tree standing out of it
+venomJungle-canopy                 eye   4125 -5256 30.0 145 2 0 hour=9
+# the venom pools
+venomJungle-venomPools             eye   3851 -5623 30.0 262 8 0 hour=10
+# a gorge and its falls
+venomJungle-gorge                  eye   4915 -5036 30.0 253 12 0 hour=10
+# the country, with Nineleaf Camp in it
+venomJungle-wide                   eye   4316 -5267 130.0 104 11 0 hour=16
+# southernWilds: made by batch/views.py from the foretold ground. name how east north up yaw pitch far [hour]
+# where one arrives in Redcord Watch
+southernWilds-arrive               stand 9030 -4830 0.0 180 9 6.5 hour=10
+# Redcord Watch from the air
+southernWilds-town                 eye   9158 -4905 55.0 267 23 0 hour=10
+# a street of Redcord Watch at dusk
+southernWilds-street               eye   9030 -4912 3.2 9 4 0 hour=18.6
+# Cordhaven
+southernWilds-cordhaven            eye   10539 -4912 24.0 14 22 0 hour=10
+# Reedmere
+southernWilds-reedmere             eye   8264 -6417 24.0 226 14 0 hour=10
+# the Elder of All Trees
+southernWilds-elderOfTrees         eye   9614 -5082 2.5 199 -3 0 hour=10
+# the stump of the eldest tree
+southernWilds-eldestStump          eye   7851 -4941 2.5 247 -9 0 hour=10
+# the Beast Ancestor's Idol
+southernWilds-beastIdol            eye   8059 -5560 2.5 96 5 0 hour=10
+# the Last Red Cord
+southernWilds-lastRedCord          eye   9096 -5227 2.5 113 0 0 hour=10
+# the Watcher's Platform
+southernWilds-watchersTree         eye   8293 -4672 2.5 289 3 0 hour=10
+# the ring in the Giants' Hollow
+southernWilds-stoneRing            eye   9630 -5938 2.5 90 -1 0 hour=10
+# the pavilion on the north bay
+southernWilds-bayPavilion          eye   10140 -4499 2.5 259 -2 0 hour=10
+# the longest bridge or stair, bridge_southernWilds_capePath, 45 m
+southernWilds-longestBridge        eye   8440 -6483 2.7 8 -2 0 hour=10
+# the border with mirageSands on the desert road
+southernWilds-to-mirageSands       eye   7749 -3970 12.0 274 9 0 hour=10
+# the gold crowns and the red cord between them
+southernWilds-gold                 eye   9895 -5007 30.0 236 2 0 hour=17
+# the round stockade by the bay
+southernWilds-stockade             eye   9259 -4894 30.0 266 6 0 hour=10
+# the falls past the Elder
+southernWilds-elderFalls           eye   9266 -4896 30.0 23 11 0 hour=10
+# the reed fen in the south-west
+southernWilds-fen                  eye   8325 -6334 30.0 207 7 0 hour=17
+# the cape with the sea round it
+southernWilds-cape                 eye   9503 -6308 30.0 26 -1 0 hour=16
+# the country, with Redcord Watch in it
+southernWilds-wide                 eye   8069 -4163 130.0 128 11 0 hour=16

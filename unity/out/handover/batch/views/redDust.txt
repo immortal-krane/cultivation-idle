@@ -1,0 +1,55 @@
+# redDust: made by batch/views.py from the foretold ground. name how east north up yaw pitch far [hour]
+# where one arrives in Red Dust City
+redDust-arrive                     stand 2320 -1330 0.0 0 9 6.5 hour=10
+# Red Dust City from the air
+redDust-town                       eye   2325 -857 55.0 181 9 0 hour=10
+# a street of Red Dust City at dusk
+redDust-street                     eye   2234 -1150 3.2 90 4 0 hour=18.6
+# Ochre Wells
+redDust-ochreWells                 eye   1556 -634 24.0 124 11 0 hour=10
+# Mapleford
+redDust-mapleford                  eye   2683 124 24.0 233 10 0 hour=10
+# Kilnrow
+redDust-kilnrow                    eye   2354 -1858 24.0 189 13 0 hour=10
+# Cinnabar Cut
+redDust-cinnabarCut                eye   1290 -1628 24.0 98 13 0 hour=10
+# Saltgate
+redDust-saltgate                   eye   3448 -1054 24.0 60 10 0 hour=10
+# Caravan Rest
+redDust-caravanRest                eye   3308 -1719 24.0 196 13 0 hour=10
+# the gutted watchtower on the old salt road
+redDust-saltTower                  eye   3495 -1968 2.5 160 6 0 hour=10
+# the Old Customs House
+redDust-customsHouse               eye   3236 -1068 2.5 239 -5 0 hour=10
+# the Caravan Banners
+redDust-caravanBanners             eye   2573 -1259 2.5 225 -6 0 hour=10
+# the Milestone of All Roads
+redDust-milestone                  eye   2273 -1215 2.5 52 -5 0 hour=10
+# the arches above the plain
+redDust-redArch0                   eye   2915 -500 9.0 83 -7 0 hour=10
+# the caravan yard at Saltgate
+redDust-caravanYard                eye   3466 -944 2.5 183 -0 0 hour=10
+# the Debtors' Well
+redDust-debtorsWell                eye   1968 -1391 2.5 118 -0 0 hour=10
+# the longest bridge or stair, bridge_redDust_kunlunUp, 50 m
+redDust-longestBridge              eye   3784 -337 2.5 150 -1 0 hour=10
+# the border with azureFoothills on the Foothills road
+redDust-to-azureFoothills          eye   1318 -286 12.0 326 9 0 hour=10
+# the border with frostpeak on the Frostpeak road
+redDust-to-frostpeak               eye   3225 965 12.0 34 9 0 hour=10
+# the border with emberWastes on the Kunlun road
+redDust-to-emberWastes             eye   4264 -41 12.0 54 9 0 hour=10
+# the border with emberWastes on the Ember road
+redDust-to-emberWastes-emberUp     eye   4799 -906 12.0 68 9 0 hour=10
+# the border with fallenBattlefield on the Battlefield road
+redDust-to-fallenBattlefield       eye   2387 -2494 12.0 196 9 0 hour=10
+# the border with blackwindMarsh on the Blackwind road
+redDust-to-blackwindMarsh          eye   571 -2291 12.0 239 9 0 hour=10
+# a city gate from its own road, wall and towers
+redDust-gateOutside                eye   2325 -857 2.5 186 -10 0 hour=10
+# the dunes and the wells in the south-east
+redDust-dunes                      eye   3432 -1912 30.0 355 10 0 hour=17
+# red tables of rock and the arches, north-east
+redDust-tables                     eye   3597 -541 30.0 273 2 0 hour=17
+# the country, with Red Dust City in it
+redDust-wide                       eye   1745 -1477 130.0 61 11 0 hour=16
