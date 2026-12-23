@@ -767,16 +767,20 @@ Four patches, worst first. Each goes on alone, comes out alone, and goes on in a
 **Can go wrong:** if the edge in a picture is a sharp terrace and not a round crest, its line stays. A cliff whose lip is well rounded loses some of its line.
 **Proof:** `story-beforeStorm-wait`, `story-hunterBack-ferry`, `sand-halfGate`, `cliff-gate`, `grass-green-edge2` again; `cliffPavilion` and `swords` must keep their lines.
 
-### 6. The tiger stands in people, door frames and the player: `tiger-keeps-clear.patch`
-**In the game itself.** It walked straight to one spot beside the player and looked at nothing on the way.
+### 6. The tiger stands in people, door frames and the player: `tiger-keeps-clear.patch` (second draft)
+The first draft changed `Companion.cs`, which only the old street scene uses; `cleanup-1-4` caught it. **In the open world the tiger does not follow.** It is a `Mount`: `Rig` stands it beside the player where they are set down and after a flight, and `Mount.Leave` where they get off. It looked for room with a person's shape, 28 cm, or not at all. The beast is 2.6 m long and 2 m broad over its wings (measured in its model).
 
-**For the player:** it has five places on each side and takes the first where nobody and nothing stands. It goes round people, walls and the player, and moves off when somebody walks into it. During a craft, and now also while somebody speaks or a story asks something, it stands off to one side of the picture. In a small room with no place for it, it waits outside as long as they are within 12 m. Where there is no way round for a second and a half, it comes through as it always did, so it is never left behind. It also looks for the floor from just above itself, so it no longer steps onto a roof it walks under.
+**For the player:**
+- Set down, landed or dismounted, the tiger stands where all of it has room: a level floor under both ends, no deep water, no wall between, nobody in its body or wings. Thirteen places are tried, all within 3.4 m, so the mount key (4 m) still reaches. Set down or landed, it is also tried turned sideways. Where nothing fits, it is as today.
+- Left standing, it stays put as before. It walks a few steps to a clear place in two cases only: somebody or the player has stood in it for half a second, or a craft or a talk begins with it in the middle of the picture. It never walks through a wall. If there is nowhere else, it stays.
 
-**The check:** the folk check adds up the time it stood in somebody or something, and fails at 3 s.
-**Frame cost, not measured:** a few small searches for bodies near it, up to eight a frame while it walks, and five times a second while it stands.
-**Files:** `Companion.cs`, `FolkTour.cs`. Compiled.
-**Can go wrong:** its nose or tail may still touch somebody, as it counts as round. In a crowded market it may change places often. A runner can brush through it for a moment.
-**Proof:** `hpFurnace-hand0`, `rain-reedmoor`, `market-night`, `folk-tuobaYe`. By hand: in and out of a house, across a bridge, through the market.
+It still does not follow. That would be a new feature, not this mend.
+
+**The check:** the folk and craft checks each end with one line. It fails if the beast stood in somebody or something for over three seconds while there was another place for it, and says how often there was none.
+**Frame cost, not measured:** four looks a second for bodies in it while it stands within 6 m of the player; up to some 90 small searches in the one frame in which it picks a new place.
+**Files:** `Mount.cs`, `Rig.cs`, `FolkTour.cs`, `ActsTour.cs`. A pack only; nothing saved. Goes on in any order with the other three. It is made on today's `Rig.cs`, which has the door code in. `home-2-unity`, not in this round, also changes `Rig.cs` and no longer goes on by itself, with or without this. Compiled together with the other waiting quick mends. **Not seen in the game.**
+**Can go wrong:** a wall thinner than the search, or people walking up while it moves, can still touch it for a moment. In a narrow lane it may have nowhere, and stays where it is. Somebody walking through it makes it step aside, which may look restless in a busy market.
+**Proof:** `hpFurnace-hand0`, `rain-reedmoor`, `market-night`, `folk-tuobaYe`. By hand: get off beside a wall and in a lane, land in a market, start a craft with the tiger close, and mount again each time.
 
 ### 7. The player hides whoever they speak with: `seen-when-speaking.patch`
 **Partly the check, partly the game.** The check puts eye, player and person exactly in line, but a player who walks straight up to somebody has the same view.
