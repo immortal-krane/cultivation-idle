@@ -86,7 +86,7 @@ def ground(h, r):
             banner(r, r.at(s * 3.3 if y < 0 else s * 2.45, y - 0.32, TOP - 0.4), w=0.6, h=2.0, cloth=CLOTH)
         strips(r, 0.25, 2.6, s * (H - 0.2), z + 2.9, s)
         r.spot('stand', r.at(s * 2.1, -3.2, z), 0, 0, 180, way=door, look='guard')
-        lamp(r, 0, -2.6 if s < 0 else 0.3, TOP - 0.2, drop=2.6, reach=7.0, paper=LAMP)
+        lamp(r, s * 2.1, -0.9, TOP - 0.2, drop=2.6, reach=7.0, paper=LAMP)
     cushion(r, r.at(0, -1.2, z + 0.04), CLOTH, look='disciple', way=door[:1] + [(0, y0 + 1.6)])
 
     # .. the arms room

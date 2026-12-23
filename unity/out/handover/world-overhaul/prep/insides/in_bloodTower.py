@@ -6,7 +6,7 @@
 The upper floor lies 0.6 m under the upper windows' own floor, in the timbers one cannot see from outside: only so is there
 headroom on the stair, and the sills come out a metre and a quarter high, right to look out over.
 """
-from furniture import chest, lamp, mat, stool, table, tea_things
+from furniture import chest, lamp, mat, stool, stores, table, tea_things, vat
 from insides import BOARDS, House, roof_end, storey_windows
 from sectpieces import banner, sword_rack
 
@@ -21,7 +21,7 @@ BACK = b                                                     # the room ends beh
 
 h = HOUSE = House('bloodTower', 'mire', frame='timber8e2f27')
 h.apart = 'it stands on posts in the water; one comes to its deck by the land\'s boardwalk, or by boat'
-h.windows = [w for w in storey_windows((A, A), 3, 3, Z, 3.3, door='F') if w[4] != 180] + storey_windows((B, B), 3, 3, E, 2.4, win=(0.8, 0.6))
+h.windows = [w for w in storey_windows((A, A), 3, 3, Z, 3.3, door='F') if w[5] != 180] + storey_windows((B, B), 3, 3, E, 2.4, win=(0.8, 0.6))
 
 W = 1.1                                                      # the stair is as narrow as a stair may be
 X0, X1, Y0 = -b + W, a - W, b - W                            # its two corners: at the back right, and at the back left
@@ -61,7 +61,9 @@ def watch(h, r):
     tea_things(r, T, cups=2)
     sword_rack(r, r.at(-1.55, -a + 0.22, z, 180), w=1.2, n=4)
     chest(r, r.at(-1.95, 0.9, z, 90), w=0.8)
-    lamp(r, -1.35, -0.75, TOP - 0.2, drop=0.3, reach=5.0, paper=LAMP)
+    stores(r, r.at(-0.99, BACK - 0.34, z), w=1.0)               # the corner under the landing is too low to stand in
+    vat(r, r.at(-1.05, 0.78, z), 0.85)
+    lamp(r, -1.35, -1.15, TOP - 0.2, drop=0.3, reach=5.0, paper=LAMP)
     # .. the lookout
     stool(r, r.at(0.9, -0.9, U), r.dark)
     r.m.lathe([(0.03, 0), (0.05, 0.3), (0.13, 0.62), (0.11, 0.62), (0.04, 0.3), (0.0, 0.05)], mat('kitBronze'), n=10, M=r.at(b - 0.1, 0.1, U + 1.3))
