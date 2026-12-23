@@ -4,7 +4,7 @@ By `cleanup-1-4`, 2026-12-22. Only drafts not yet in the live code. Look again w
 
 | File | Drafts that change it | Order |
 | --- | --- | --- |
-| `Underground.cs` | `insides-great`, `home-2-unity`, `mine-rock-by-land` | Either way round since `88bdfed6` (tried both, with and without `insides-great`) |
+| `Underground.cs` | `insides-great`, `home-2-unity`, `mine-rock-by-land` | `insides-great` first; the other two either way round |
 | `Acts.cs` | `insides-great`, `crafts-elsewhere`, `sit-in-caves` | As written |
 | `Rig.cs` | `insides-great`, `home-2-unity` | As written |
 | `Hunts.cs` | fights 1, fights 2 | As written |
@@ -12,6 +12,8 @@ By `cleanup-1-4`, 2026-12-22. Only drafts not yet in the live code. Look again w
 | `Herd.cs` | none now; later life in the world, release 4 | After fights |
 | `Soundscape.cs` | `sound-1-lands` | Alone |
 | `Crowd.cs` | `living-world/1-people-mind` | Alone |
+
+**Mended 2026-12-23:** `insides-great` must go in before `mine-rock-by-land` and `sit-in-caves`; after them it no longer fits (`CavernTour.cs`, `Underground.cs`). The order with checks and times: `RUN-LIST-NEXT-ROUND.md`.
 
 **One order that works for the files above:**
 1. `insides-great`

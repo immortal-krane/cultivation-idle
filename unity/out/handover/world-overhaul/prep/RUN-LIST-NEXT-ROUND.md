@@ -1,0 +1,200 @@
+# The next round: a quick pack, then the insides
+
+Written 2026-12-23, 01:30, by `cleanup-1-4`, on paper. The owner: "okay keep on going the overhaul." **Start nothing until tonight's pack is checked** (`batch-n16-pack`, begun 00:56) and the coordinator says go.
+Times are from the logs of 21 to 23 December. *Est.* marks a guess. None of the drafts in part A has been compiled, run or seen; all were cleared by reading.
+
+**In short**
+
+| Part | What the player gets | Machine time |
+| --- | --- | --- |
+| **A. Quick pack**, no land rebuilt | people who run from rain and danger, blows one can feel, smoke, Fen lights, crafts in more lands, mines in their own rock, land sounds | about 5 h, *est.* |
+| **B1. Red Dust alone**, the trial of the great insides, and the three caverns | the Tower of Six Roads and Kilnrow's mine to walk into | about 2 h |
+| **B2. The five other early lands** | the last 45 granaries, the mill in the water, Cloudrest, the Blood Moon halls, the grass trial | about 6 h, *est.* |
+| **B3. Up to ten later lands** | palaces, pagodas, ships, tree halls | about 8 h, *est.* |
+| Blender for the 39 insides | | about 10 h, *est.*; **this decides the pace** |
+
+About 32 hours one after another. From 05:00 on the 23rd to the end of the 24th there are 43, less the owner's playing and any stop for the weekly usage (93% used). **A, B1 and B2 should fit before the 25th. Of B3 only a part, if any.** Every part ends in a good pack, so one can stop after each.
+
+The table "What may run side by side" in `RUN-LIST-FINAL-ROUND.md` still holds: one Blender, one Unity, one game; no Blender while Unity builds or packs or the game is checked. Under 1.5 GB of free memory: stop.
+
+## To be drafted before its part starts
+Nobody has written these yet. They are paper work and can be done while tonight's pack is checked.
+
+| Missing | Needed for | If it is not ready |
+| --- | --- | --- |
+| **The 16 places come to from behind**: `StandClear` in `FoothillsSites.cs` takes the nearest free spot, even at the back | B1 (one place), B2 (four), B3 (eleven) | the land is built, the place stays as it is |
+| **Cloudrest's five**: the small list that replaces `TooTight` (`insides-cloudrest-five.md`) | B2, Azure | the five stay shut |
+| **The grass trial's code** (`ground-trial.md` is a plan with a piece of shader) and the `.gitignore` rule | B2, Azure | left out; see "The grass trial" |
+| **`stories-chains`** no longer goes on (`Stories.Book.cs`, line 227): cut it again | A, group 7 | waits for the next pack |
+
+Each needs a reader who did not write it.
+
+---
+
+# Part A. The quick pack
+
+## A0. Before anything (20 min)
+1. Tonight's results are in `TEST-RESULTS.md`, and what they found is mended or written down. A fault that needs a pack rides in this one.
+2. No game and no other session in the editor. Unity compiles with 0 errors **before** the first patch.
+3. Copy `unity/Builds/World` beside itself once it has passed (4.2 GB). That is the way back.
+4. Take the "before" pictures of a fight, a street in the rain and the ten mines from tonight's pack.
+
+## A1. The patches, group by group (45 min, *est.*)
+Put in one group, let Unity compile, read the console: 0 errors. Then the next. Commit after each good group.
+
+| Group | Patches in `prep/`, in order | What proves it, after the pack |
+| --- | --- | --- |
+| **1. Door code** | `faults/insides-great` | Nothing should change yet, as no model in the kit asks for it. In the editor: "Check the insides" gives the same count as before, and a dry run of Red Dust the same buildings, props and plants. After the pack: "folk" passes |
+| **2. Life in the world** | `living-world/1-people-mind` | `bash unity/out/handover/game.sh life -savecheck life -shots`, then `weather`, `folk`, `stories`, `hunts`. Pictures: before; sword drawn; 1, 3 and 6 s after the cut; after; rain. Look for sliding feet and people through each other. By hand: land among people; lead a beast to a road. A LOOK line about shopkeepers is expected (eight in Azure) |
+| **3. Fights** | `fights-and-movement/1-feel-of-blows`, `2-kinds-draw-back`, `3-night-figures`, `4-check` | `python unity/out/handover/hunts/hunts-check.py -den -feel -shots`; then as it was, with `-den`, with `-perch`. Pictures: the eight ways of drawing back and striking, noon and night. Look for glowing robes, a stuck blade, a beast in the air. Read every LOOK line, above all "no answer in the middle of a step aside" |
+| **4. Cheap wins** | `cheap-wins/roof-smoke`, `fen-lights`, `noon-tomb`, `boat-leaves` | `cheap-wins/plan.md`, "Checks". Pictures: Frostpeak and Cloudrest at 7, 14 and 18; the Fens at 21; the tomb at 10, 11:15, 12, 13:10 and 21; all ten landings. Measure the frame in which a boat looks for its berth |
+| **5. Caves and crafts** | `caves-and-crafts/mine-rock-by-land`, `crafts-elsewhere`, `star-terrace-name`, `sit-in-caves` | `npm test -- src/steam/places.test.ts -t "star terrace beyond the Foothills"`: 1 passed. `python unity/out/handover/acts/acts-check.py -only elsewhere -shots`: seven PASS. `AscendantDao.exe -savecheck under -shots`: all PASS. All ten mines at full size; Frostpeak and Mirage may be too bright |
+| **6. Land sounds** | `home-and-sound/sound-1-lands` | `node check-voices.mjs` before the pack. Frame time at a border and at the first beach. In and out of a house and a cave. **Then the owner listens**: no session can hear it |
+| **7. Story chains C2, C3**, only if tonight's single stories passed and the patch is cut again | `stories-chains` | `python stories/story-check.py chains frostpeak leviathanCoast ghostlightFens redDust`: six new beats PASS, the old ones still pass |
+
+**Tried on copies of today's files, 2026-12-23:** groups 1 to 6 go on in this order, and the kit patches of part B after them.
+
+**Taking a group out:** 2, 3, 4, 5 and 6 each come out alone (`git apply -R`, last patch first). **Group 1 does not**, once group 5 is in: take 5 out, then 1, and put 5 back; it fits without 1.
+
+**Why the door code goes in now,** although it belongs to part B:
+- It must go in before group 5. The other way round it no longer fits and would have to be cut again.
+- A fault in it shows a pack earlier, with no land hanging on it.
+- If it does not compile within half an hour, leave it out and go on. It must then be cut again before B1.
+
+**Left out: home**, both patches. A player could reach the unfinished hall: "Go home" is a button on the cultivation card, and the hall is plain boxes. Leaving out only the button would ship 71 MB of models for nothing one can see. It goes in when the hall is built in Blender.
+
+## A2. The engine, then the pack (45 min)
+1. `node unity/tools/sync-shared.mjs --fresh`. `star-terrace-name` changes the engine; without this the game keeps the old one.
+2. The pack: about 31 min.
+
+## A3. The checks, one game at a time (about 2 h 45, *est.*)
+
+| Order | Check | Time |
+| --- | --- | --- |
+| 1 | An older save, opened from a copy | 5 |
+| 2 | `life`, then `weather`, `folk`, `stories`, `hunts` | 45 |
+| 3 | The four hunts runs | 35 |
+| 4 | Crafts, then under the ground | 20 |
+| 5 | Cheap wins | 35 |
+| 6 | Frame times, with nothing else running: Cloudrest at 18:00, a fight at night, Pearlhaven's piers, a border, a beach | 20 |
+
+No walks and no kept places: no land moved.
+
+## A4. Look, mend, record (45 min)
+Every picture at full size. If one group is bad, take it out and pack again (31 min) rather than hold back the rest. Commit and push. **Show the owner:** a fight, a street in the rain, one mine before and after; and ask them to listen.
+
+---
+
+# Part B. The insides
+
+## Which lands need it
+Read from tonight's reports. Every land has something waiting, but not equally much.
+
+| Land | Build | Granaries | Great insides | Also |
+| --- | --- | --- | --- | --- |
+| **B1** Red Dust | 12 | 13 | Tower of Six Roads, customs house, caravanserai, red gate | Kilnrow's own mine; the Old Customs House stood behind |
+| **B2** Azure Foothills | 10 | 10 | city gate, drum tower, ward bell tower, wall towers | Cloudrest's five; the grass trial |
+| Willowmere | 9.5 | 12 | canal mill, lake pagoda, stilt houses | the wheel in the water |
+| Blackwind Marsh | 7 | 4 | Blood Moon hall and tower, pavilion, reed hut, stilt houses | lanterns that hang on their arms (`pier-lantern`) |
+| Frostpeak | 10 | 11 | bell temple | Whitefang |
+| Kunlun | 7 | 8 | | Gate of the Fallen Sect, Sword-Planted Cliff, Hollow Swordsman |
+| **B3** Mirage Sands | 9.6 | done | buried court, sun pagoda, caravanserai, peak pagoda | Half-Buried Gate, Queen's Watcher, Caravan That Arrived, Thirst That Walks |
+| Ember Wastes | 9.6 | done | Furnace Palace, cinder gate, red gate, caravanserai | nothing else: **the rebuild is only for these insides** |
+| Thousand Isles | 6.6 | done | Pearl Palace, divers' house, both pagodas, hulk, junks, stilt houses | |
+| Venom Jungle | 11 | done | Mother Tree, two perches, stilt houses | the Mother Tree and the Hanging Garden |
+| Ghostlight Fens | 9.2 | done | lamp hall, seaward gate, reed hut, stilt houses | Bride of the Lanterns |
+| Fallen Battlefield | 10.3 | done | camp pavilion, two tents | the Fallen God |
+| Leviathan Coast | 6.9 | done | tide tower, peak pagoda | |
+| Cloudpiercer | 9.4 | done | cliff hermitage, peak pagoda | |
+| Southern Wilds | 9.5 | done | stilt houses | Elder of All Trees, Beast Ancestor's Idol |
+| Soul Valley | 9.3 | done | none | the Weeping Magistrate |
+
+**Truly needed:** the six of B1 and B2: granaries, the mill, Cloudrest, the Blood Moon halls. **Worth it:** Mirage, Ember, the Isles, Venom, the Fens, the Battlefield. **Can wait, in this order from the last:** Soul Valley (one standing spot), Southern Wilds, Cloudpiercer, the Coast.
+
+**Not a rebuild:** the three caverns. "Make the rooms again" and a pack are enough.
+
+## B0. Blender (about 10 h for all 39, *est.* 15 min each to build, look and mend)
+`structures` builds in a private copy; `cleanup-1-4` looks at every picture before anything goes in the kit. Whenever Unity and the game are idle, and during the patches of A1. In this order, so that no land waits for a building it does not have:
+
+1. **For B1 (about 2 h):** the three caverns; `customsHouse`, `caravanserai`, `redGate`, `redCornerTower`. `crossTower` is done.
+2. **For B2 (about 4 h, 15 of them):** `bloodHall`, `bloodTower`, `reedmoorPavilion`, `canalMill`, `cityGateGrand`, `drumTower`, `wardBellTower`, `bellTemple`, `lakePagoda`, `cityWallTower`, `cityCornerTower`, `stiltHouseA`, `stiltHouseB`, `reedHut`, `waterMill`.
+3. **For B3 (about 5 h, 20 of them):** `pearlPalace`, `buriedCourt`, `sunPagoda`, `peakPagoda`, `cinderGate`, `motherTree`, `perchA`, `perchB`, `lampHall`, `seawardGate`, `diversHouse`, `pirateHulk`, the three tents, the three junks, `tideTower`, `cliffHermitage`. `furnacePalace` is done.
+
+A building that is not passed when its land's turn comes stays as it is today, and goes on the list for later. **Do not hold a land for one tower.** The three junks may show nothing at first: the door code does not cover boats.
+
+## B1. Red Dust alone: the trial (about 2 h)
+The door code runs for the first time here, so one land carries it before five do.
+
+| Step | Time |
+| --- | --- |
+| `insides-parts`, then `mill-in-canal`, `pier-lantern`, `caverns-kit`. The spot for the Customs House, if drafted | 5 |
+| Kit: copy `insides.py`, the **passed** `in_*.py` and the four `cave_*.py`; build the shared kit, Red Dust's sets and `caves`. The log must say "SHEET kept as it was". Compare the kit with a copy from before: only new models may differ | 15 |
+| Dry run; compare the kept places | 4 |
+| "Make the rooms again"; "Check the caverns" | 5, *est.* |
+| Build 12, join 5, checks 5 | 22 |
+| "Check the insides". Note how long the tower takes | 5 to 10, *est.* |
+| Pack | 31 |
+| Game: `under`; the tour through the tower (every stair, every wing); the kept places; up and down one granary by hand; Kilnrow's mine | 30, *est.* |
+
+- **`mine-rock-by-land` must be in** (group 5), or the new caverns have the wrong rock.
+- **Rebuilt for the first time since `rice-water`, `plum-blossom`, `long-carts` and others went in.** So the six early lands change in more than the insides. Expect moved field hands and new plums; a moved **kept place** is a fault.
+- **`faults.md`, 45, asks for the packaged tour on the first great building before a second goes in.** Red Dust has four. If the tower fails, the other three wait with it, and only this one land is built again.
+- **Stop here if** the tower cannot be walked, the view goes through its walls, or people stand in its doors. The later lands then get their granaries, places and mill, but no great insides.
+
+## B2. The five other early lands (about 6 h, *est.*)
+
+| Step | Time |
+| --- | --- |
+| The patches for Cloudrest, the standing spots and the grass, one at a time, compiled | 15 |
+| Kit: the sets of the passed buildings and `--set mills`; look at each | 30 |
+| Dry runs of all five, two at a time; compare | 15 |
+| Build: Blackwind 7, Willowmere 9.5, Frostpeak 10, Kunlun 7, Azure 10 | 44 |
+| Join 6, borders 1, checks 20, "Check the insides" 20 | 47 |
+| Pack | 31 |
+| Game: kept places 8, stories 20, pictures 25, town walks 20, tour of the insides 30, folk and hunts 20, the grass 10 | 133 |
+| Look, mend, record | 60 |
+
+**Must hold:** borders 0 steps over 2 cm; no kept place moved, but for the mill (7 m, the owner's wish) and the turned standing spots; 0 people without a way home; "Check the insides" 643 of 643 in Cloudrest; Willowmere's report says "its wheel dips", 0.5 to 1.4 m.
+**The turned spots** change where finds, terrors and paths begin: run those three checks for Frostpeak and Kunlun, and look at each place from where one now stands.
+**Drop first if time is short:** Kunlun, then Frostpeak.
+
+### The grass trial
+It costs least here. The Azure Foothills must be built for Cloudrest anyway, so it adds no build and no pack: about 15 minutes to put in and 10 for the pictures. With the start option `-turf 0`, one pack gives both rounds of the eight spots in `views/turf.txt`.
+- **Before any file is copied:** the `.gitignore` rule in and committed, `git check-ignore` answers for all three paths.
+- **Before every commit:** `git ls-files unity/AscendantDaoSteam/Assets/World/Bought` prints nothing.
+- Only round Cloudrest. The owner has not agreed to more, and decides from the pictures.
+- If anything in it fails, set its strength to 0 and go on. It must not delay the round.
+
+## B3. The later lands (about 8 h for all ten, *est.*)
+Two runs with one pack between them, so that a stop loses little.
+
+| Run | Lands, in order | Build | With join, checks, pack and game |
+| --- | --- | --- | --- |
+| 3a | Mirage, Ember, Thousand Isles, Venom | 37 | about 4 h |
+| 3b | Fens, Battlefield, Coast, Cloudpiercer, Wilds, Soul Valley | 55 | about 4 h 30 |
+
+- `buriedCourt` is a cavern with a set of its own (`insides-all.md`, "Putting a cleared building in the kit").
+- Measure `cutOffReach` for the divers' drying house and Cloudpiercer's three far pagodas, or the check calls them shut.
+- Mirage: the tomb's sand must still lie on the door's side when the Thirst That Walks is come to from the front.
+- If only 3a fits, 3b is the first work after the 25th. The game is whole without it.
+
+---
+
+# Waiting on the owner: not in this round
+- **Listening:** the land sounds of group 6 may be in the pack, but are not finished until heard. The 25 nature recordings (`unity/out/sounds/listen.html`): keep or drop each.
+- **The mill's words.** With the wheel in the water, "A mill whose wheel turns without water" is no longer true, here and on the website. Ready lines: `faults.md`, 43. The mill can be built before they choose, but the words will be wrong until then.
+- Willowmere's moved seats and extra house styles.
+- The lines for a dead terror's land; the words of new meetings; small birds made by code.
+- Polydex models; grass or any bought ground beyond Cloudrest.
+- Uploading to itch; Steam's approval.
+
+**Not ready, for other reasons:** home (its hall); Willowmere's paving and the green slab at the canal (`faults.md`, 21: not drafted); `exact-paths` (it moves paths in four other lands).
+
+## If the time is less
+
+| Time left | Do |
+| --- | --- |
+| 5 h | Part A |
+| 2 h | groups 2 and 3 of part A, the pack, and their own checks |
+| 8 h after A | B1, then B2 without Kunlun and Frostpeak |
+| 2 h after A | B1 |
