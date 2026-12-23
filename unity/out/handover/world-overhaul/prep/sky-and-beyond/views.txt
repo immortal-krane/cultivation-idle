@@ -1,0 +1,30 @@
+# Clouds and the outer land, from eyes just inside the border. The same columns as the other lists in prep/views. Not tried yet: check that each eye is clear of trees and rock.
+# name how east north up yaw pitch far [hour]
+# out over the northern edge (yaw 180), low and high
+soul-north-low           eye   -2000 3450 12 180 2 0 hour=10
+soul-north-high          eye   -2000 3450 300 180 14 0 hour=10
+frost-north-low          eye   3600 3420 12 180 2 0 hour=10
+frost-north-high         eye   3600 3420 400 180 10 0 hour=17.3
+cloud-north-high         eye   8600 3420 300 180 12 0 hour=7
+# out over the western edge (yaw 90)
+soul-west-high           eye   -4220 1900 250 90 12 0 hour=10
+willow-west-low          eye   -4220 -1150 12 90 2 0 hour=10
+willow-west-high         eye   -4220 -1150 300 90 16 0 hour=17.3
+blackwind-west-high      eye   -4220 -2950 250 90 14 0 hour=10
+fens-west-high           eye   -4220 -4350 250 90 14 0 hour=21
+corner-high              eye   -4220 3450 450 135 14 0 hour=10
+# where land meets sea at the edge
+north-coast-high         eye   10900 3420 400 200 14 0 hour=10
+# the sea, for comparison: must look as before
+wilds-south-high         eye   7800 -6800 250 0 12 0 hour=10
+# clouds: from the ground, from among them, from over them
+cloud-from-street        eye   3892 2891 3 110 -8 0 hour=10
+cloud-among              eye   3892 2500 240 110 2 0 hour=10
+cloud-over               eye   3892 2500 480 110 18 0 hour=17.3
+cloud-night              eye   3892 2500 240 110 2 0 hour=22
+# straight at the edge: each must come to rest on the ground, or hang in the air 5 to 20 m short of it
+edge-run-soul            run   -2000 3540 0 180 8 6 hour=10
+edge-run-willow          run   -4310 -1150 0 90 8 6 hour=10
+edge-run-wilds           run   7800 -6860 0 0 8 6 hour=10
+edge-fly-frost           fly   3600 3300 60 180 8 8 hour=10
+edge-fly-corner          fly   -4150 3400 60 135 8 8 hour=10

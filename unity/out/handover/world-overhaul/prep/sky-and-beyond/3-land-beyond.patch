@@ -1,0 +1,118 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsFar.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsFar.cs
+index 0d1f8a0..acfb845 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsFar.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsFar.cs
+@@ -60,7 +60,7 @@ namespace AscendantDao.EditorTools
+             float y = RoughAt(x, z), way = Soft(x, z, k => (flags[k] & 15) != 0 ? 1f : 0f); // rivers, lakes, fords and passes keep their shape
+             float steep = Step01(0.15f, 0.7f, FarSlope(x, z)) * Step01(0f, 220f, o) * (1 - way) * Step01(20f, 150f, Shore(x, z, out _));
+             if (steep > 0) y += steep * ((20f + 62f * Step01(60f, 300f, y)) * (Ridged(x / 190f + 7.7f, z / 190f + 2.3f, 4) - 0.62f) * 2f + (5f + 11f * Step01(60f, 300f, y)) * (Ridged(x / 47f + 1.9f, z / 47f - 4.1f, 2) - 0.6f) * 2f);
+-            return Mathf.Max(y, -40f);
++            return Mathf.Max(PastEdge(x, z, y), -40f);
+         }
+ 
+         static FarPoint FarPointAt(float x, float z, float e)
+@@ -69,7 +69,7 @@ namespace AscendantDao.EditorTools
+             f.n = new Vector3(FarAt(x - e, z) - FarAt(x + e, z), 2 * e, FarAt(x, z - e) - FarAt(x, z + e)).normalized;
+             float o = Outside(x, z), mi = ox - x / step, mj = oy + z / step;
+             int ti = Mathf.Clamp(Mathf.RoundToInt(mi), 0, W - 1), tj = Mathf.Clamp(Mathf.RoundToInt(mj), 0, H - 1);
+-            var t = farTint[(H - 1 - tj) * W + ti];
++            var t = farTint[(H - 1 - Mathf.Max(tj, RimSand)) * W + Mathf.Max(ti, RimSand)]; // the map's own northern and western edge is painted as a beach, though no sea is there
+             ColorUtility.TryParseHtmlString(LayerColours[0], out var grass); ColorUtility.TryParseHtmlString(LayerColours[1], out var meadow); ColorUtility.TryParseHtmlString(LayerColours[3], out var earth);
+             grass = Lent(0, grass, x, z); meadow = Lent(0, meadow, x, z, 1.12f); earth = Lent(1, earth, x, z);
+             if (o <= 0 && field != null)
+@@ -91,7 +91,7 @@ namespace AscendantDao.EditorTools
+             f.c = Color.Lerp(f.c, new Color(0.46f, 0.55f, 0.40f), frost * 0.45f * Step01(60f, 400f, o));
+             float wood = Mathf.Max(WoodNoise(new Vector2(x, z)), 0.8f * Step01(0.25f, 0.5f, FarSlope(x, z))) * Step01(WildRing * 0.45f, WildRing * 1.05f, o);
+             // Sand, the Highlands' bare rock, lava, ash and water keep the rough world's own colour.
+-            bool water = (flags[tj * W + ti] & 3) != 0, ash = Mathf.Max(t.r, Mathf.Max(t.g, t.b)) < 0.36f && t.r >= t.b, bare = t.r >= t.g && t.r - t.b > 0.15f;
++            bool water = (flags[tj * W + ti] & 3) != 0 && (y < 0.3f || PastRim(x, z, out _, out _) <= 0f), ash = Mathf.Max(t.r, Mathf.Max(t.g, t.b)) < 0.36f && t.r >= t.b, bare = t.r >= t.g && t.r - t.b > 0.15f;
+             if (water || ash || bare || y < 0.6f) { f.c = water ? FarWater : t; wood = 0; if (ash) dark = 1f; }
+             f.c.a = wood; f.land = new Vector2(line, dark);
+             return f;
+@@ -174,7 +174,7 @@ namespace AscendantDao.EditorTools
+             for (float z = Mathf.Floor(wz0 / P) * P; z < wz1; z += P) for (float x = Mathf.Floor(wx0 / P) * P; x < wx1; x += P) put(x, z, P);
+             report.Add("Far land: " + tiles.Count + " built tiles, " + pieces + " pieces for the rest of the world, " + tris.ToString("N0") + " triangles in all (" + (System.DateTime.Now - t0).TotalSeconds.ToString("0") + " s)");
+ 
+-            PutSea(root);
++            PutBeyond(farRoot, mat, dir); PutSea(root);
+             farSteep = null; farTint = null; builtTiles = null; worldCoarse = null;
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandBeyond.cs b/unity/AscendantDaoSteam/Assets/Editor/LandBeyond.cs
+new file mode 100644
+index 0000000..b191e3d
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandBeyond.cs
+@@ -0,0 +1,64 @@
++// What is seen past the northern and western edge of the world, where its map stops in the middle of dry land. The regions'
++// woods already go on for some 900 m there (FoothillsWilds.cs, RingTrees), but nothing lay under them, and they stood in the sea.
++// This lays the ground: first just as those trees were planted on it, then rising, by what the land inside is like, into snow
++// ranges behind Frostpeak, dark hills behind Soul Valley, wooded mountains behind Cloudpiercer, and low country in the west.
++// Where the map ends in the sea, the sea goes on as before (PutSea). It is only seen: nothing here can be stood on.
++//
++// Made when the lands are joined; no land has to be built for it.
++using UnityEngine;
++
++namespace AscendantDao.EditorTools
++{
++    public static partial class FoothillsBuilder
++    {
++        /// <summary>How far it goes: past where the haze closes (4,600 m; at sunset 5,060).</summary>
++        const float BeyondReach = 6144f;
++        /// <summary>The rows of the map's northern and western edge that are painted as a beach.</summary>
++        const int RimSand = 2;
++
++        /// <summary>Metres past the map's northern or western edge; 0 inside it.</summary>
++        static float PastRim(float x, float z, out float west, out float north)
++        {
++            west = Mathf.Max(0f, x - ox * step); north = Mathf.Max(0f, -oy * step - z); return Mathf.Sqrt(west * west + north * north);
++        }
++
++        /// <summary>
++        /// The ground's height out there; `y` is the map's edge drawn straight on outward. For the first 860 m that is left as it is, for the
++        /// regions' trees stand on it: only the rivers and canals the map cuts off, where no tree stands, break up into pools instead of
++        /// running on as straight as a ruler. Then the land rises.
++        /// </summary>
++        static float PastEdge(float x, float z, float y)
++        {
++            float west, north, past = PastRim(x, z, out west, out north); if (past <= 0f) return y;
++            float wet = Step01(0.05f, 0.5f, Wet(x, z)) * Step01(30f, 200f, past); if (wet > 0f) y = Mathf.Lerp(y, (Mathf.PerlinNoise(x / 140f + 17.9f, z / 140f + 3.3f) - 0.42f) * 5f, wet);
++            if (past <= 860f) return y;
++            float up = Step01(860f, 2600f, past) * Step01(-20f, -9f, y); if (up <= 0f) return y; // never out of the open sea
++            // What the land inside is like, along the edge: the map's columns, west to east, and its rows, north to south.
++            float mi = ox - x / step, mj = oy + z / step, frost = Step01(215f, 275f, mi) * Step01(700f, 640f, mi), cloud = Step01(640f, 700f, mi), low = Step01(215f, 275f, mj);
++            float lift = Mathf.Lerp(Mathf.Lerp(Mathf.Lerp(45f, 130f, frost), 70f, cloud), 5f, low), tall = Mathf.Lerp(Mathf.Lerp(Mathf.Lerp(270f, 620f, frost), 340f, cloud), 60f, low);
++            float ridge = Mathf.Max(0f, Ridged(x / 1150f + 3.1f, z / 1150f + 8.7f, 4) - 0.38f) / 0.62f, broad = 0.45f + 0.9f * Mathf.PerlinNoise(x / 2700f + 41.3f, z / 2700f + 6.1f);
++            return y + up * (lift + tall * ridge * broad);
++        }
++
++        /// <summary>The ground itself, in squares that grow with the distance: 16 m a step for the first 512 m, 32 to 2 km, then 64.</summary>
++        static void PutBeyond(Transform farRoot, Material mat, string dir)
++        {
++            float x1 = ox * step, z0 = -oy * step, across = (W - 1) * step, down = (H - 1) * step; long tris = 0; int pieces = 0;
++            System.Action<float, float, float> put = null;
++            put = (u, v, size) => // u: metres west of the western edge, v: north of the northern
++            {
++                if (u + size <= 0f && v + size <= 0f || u >= BeyondReach || v >= BeyondReach || u + size <= -across || v + size <= -down) return;
++                float past = Mathf.Max(u, v);
++                if (size > 512f && past < size) { float h = size * 0.5f; put(u, v, h); put(u + h, v, h); put(u, v + h, h); put(u + h, v + h, h); return; }
++                float xa = x1 + Mathf.Max(u, -across), xb = x1 + u + size, za = z0 - v - size, zb = Mathf.Min(z0 - v, z0 + down); if (xb - xa < 1f || zb - za < 1f) return;
++                bool dry = false; for (int q = 0; q <= 8 && !dry; q++) for (int p = 0; p <= 8 && !dry; p++) dry = FarAt(Mathf.Lerp(xa, xb, p / 8f), Mathf.Lerp(za, zb, q / 8f)) > -9f;
++                if (!dry) return; // open sea
++                float every = past < 512f ? 16f : past < 2048f ? 32f : 64f;
++                FarObject(FarPiece("Beyond " + xa.ToString("0") + "_" + za.ToString("0"), xa, za, xb, zb, every, every < 20f ? 14f : 40f, dir, ref tris), farRoot, mat); pieces++;
++            };
++            const float S = 2048f;
++            for (float v = -Mathf.Ceil(down / S) * S; v < BeyondReach; v += S) for (float u = -Mathf.Ceil(across / S) * S; u < BeyondReach; u += S) put(u, v, S);
++            report.Add("Beyond the edge: " + pieces + " pieces, " + tris.ToString("N0") + " triangles, " + BeyondReach.ToString("0") + " m out to the north and west");
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandBeyond.cs.meta b/unity/AscendantDaoSteam/Assets/Editor/LandBeyond.cs.meta
+new file mode 100644
+index 0000000..23526be
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandBeyond.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 2365d273ae054b3dbd32a0b769512007

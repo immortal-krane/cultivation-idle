@@ -1,0 +1,135 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Outskirts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Outskirts.cs
+new file mode 100644
+index 0000000..d6b644b
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Outskirts.cs
+@@ -0,0 +1,51 @@
++// The edge of the world, as the player meets it. Walker.cs brings them gently to rest there, on foot, on a mount and in flight;
++// this says why, once in a while, and fetches back anyone who has got past the last of the ground after all.
++// It starts itself and keeps nothing.
++using System.Collections.Generic;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public sealed class Outskirts : MonoBehaviour
++    {
++        const float Pressing = 1.2f, Quiet = 90f; // how long they push against it before it is said, and how long before it is said again
++        Rig rig; SaveKeeper keeper; CharacterController body; float pushed, said = -999f, look; Vector3 firm; float facing; bool has;
++
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
++        static void Boot() { var go = new GameObject("Outskirts"); DontDestroyOnLoad(go); go.AddComponent<Outskirts>(); }
++
++        void Update()
++        {
++            if (rig == null || rig.walker == null || rig.streamer == null)
++            {
++                if (Time.unscaledTime < look) return; look = Time.unscaledTime + 1f; has = false;
++                rig = FindAnyObjectByType<Rig>(); keeper = FindAnyObjectByType<SaveKeeper>(); body = rig != null && rig.walker != null ? rig.walker.GetComponent<CharacterController>() : null; return;
++            }
++            var w = rig.walker; if (!w.enabled || rig.Holding || Ferry.Sailing || MapScreen.Carried || Underground.Now != null) { pushed = 0f; return; }
++            var p = w.transform.position; var world = rig.streamer;
++            pushed = w.Turned > 0.7f ? pushed + Time.deltaTime : 0f;
++            if (pushed > Pressing && Time.unscaledTime - said > Quiet && keeper != null && keeper.Hud != null)
++            {
++                said = Time.unscaledTime; pushed = 0f;
++                keeper.Hud.Toast(world.CoarseHeight(p.x, p.z) > 0.3f && Dry(world, p) ? "No path leads on from here. Beyond is wild land." : "There is only open water that way.", 5f);
++            }
++            if (world.Has(p)) { if (body != null && body.isGrounded && !w.Flying) { firm = p; facing = w.transform.eulerAngles.y; has = true; } return; }
++            if (!has || w.Flying || p.y > world.CoarseHeight(p.x, p.z) - 12f) return;
++            has = false; Debug.LogWarning("[Outskirts] past the last of the ground at " + p.ToString("0") + ": set back at " + firm.ToString("0"));
++            rig.Return(new List<Rig.Footing> { new Rig.Footing { at = firm, facing = facing + 180f } });
++        }
++
++        /// <summary>Whether what lies past the nearest missing tile is land.</summary>
++        static bool Dry(TileStreamer world, Vector3 p)
++        {
++            for (int k = 0; k < 4; k++)
++            {
++                var d = Quaternion.Euler(0f, k * 90f, 0f) * Vector3.forward; if (world.Has(p + d * 116f)) continue;
++                var q = p + d * 170f; float x1 = world.coarseX0 + (world.coarseW - 1) * world.coarseStep;
++                if (q.x > x1 - 80f || q.z < world.coarseZ0 + 80f) return true; // the map's own edge, north and west
++                if (world.CoarseHeight(q.x, q.z) < 0f) return false;
++            }
++            return true;
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Outskirts.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/Outskirts.cs.meta
+new file mode 100644
+index 0000000..9017093
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Outskirts.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 1a08c8abc6c144eb9a71ad45b66e8457
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/TileStreamer.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/TileStreamer.cs
+index e3be37c..fefe1ce 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/TileStreamer.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/TileStreamer.cs
+@@ -192,6 +192,15 @@ namespace AscendantDao.Game
+         /// <summary>Whether a point is on the streamed square at all.</summary>
+         public bool Has(Vector3 p) { return At(p) != null; }
+ 
++        /// <summary>How freely one may go on along x or along z, the way `towards` points: 1 with ground enough ahead, 0 within `stop` metres of where the last tile ends, and gently from the one to the other over `ease` metres.</summary>
++        public float Way(Vector3 p, bool alongX, float towards, float stop, float ease)
++        {
++            if (towards == 0f || !Has(p)) return 1f; // whoever is out already may come back
++            float at = alongX ? p.x : p.z, edge = (Mathf.Floor(at / size) + (towards > 0f ? 1f : 0f)) * size, left = Mathf.Abs(edge - at); if (left >= stop + ease) return 1f;
++            float past = edge + Mathf.Sign(towards); if (Has(alongX ? new Vector3(past, p.y, p.z) : new Vector3(p.x, p.y, past))) return 1f;
++            return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(stop, stop + ease, left));
++        }
++
+         /// <summary>Every tile within r of a point is in (the focus has to be there for them to come).</summary>
+         public bool ReadyRound(Vector3 p, float r)
+         {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
+index 51f557b..0692f37 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
+@@ -196,10 +196,17 @@ namespace AscendantDao.Game
+                 float left = Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out hit, 700f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) ? hit.distance : over;
+                 want = new Vector3(want.x * 0.3f, -Mathf.Clamp(left * 1.2f, 3f, 40f), want.z * 0.3f);
+             }
++            want = Within(want, 5f, 110f);
+             flight = Vector3.Lerp(flight, want, 1 - Mathf.Exp(-4 * Time.deltaTime));
+             var step = flight * Time.deltaTime;
+             // The world ends where its tiles do; and where a tile is still on its way there is nothing to land on.
+-            if (!world.Has(p + new Vector3(step.x, 0, step.z) * 8f)) step.x = step.z = 0;
++            // They are slowed long before it (Within); this is the last of it, and leaves them the way along the border.
++            if (world.Has(p))
++            {
++                if (!world.Has(p + new Vector3(step.x, 0, 0) * 8f)) step.x = 0;
++                if (!world.Has(p + new Vector3(0, 0, step.z) * 8f)) step.z = 0;
++                if (!world.Has(p + new Vector3(step.x, 0, step.z) * 8f)) step.x = step.z = 0;
++            }
+             if (step.y < 0 && NoFooting(p, p.y + step.y)) { step.y = 0; Landing = false; } // nobody comes down on water
+             if (over > flyCeiling && step.y > 0 || !world.Ready && over < 30f && step.y < 0) step.y = 0;
+             if (input.sqrMagnitude > 0.01f)
+@@ -246,7 +253,7 @@ namespace AscendantDao.Game
+             }
+             fallSpeed = body.isGrounded ? -2f : fallSpeed - 20f * Time.deltaTime;
+             var step = move.normalized * speed * Time.deltaTime;
+-            if (speed > 0f) step = Ashore(step);
++            step = Within(step, 2.5f, 6f); speed *= 1f - Turned; if (speed > 0f) step = Ashore(step);
+             body.Move(step + Vector3.up * (fallSpeed * Time.deltaTime));
+             if (figure != null && riding != null)
+             {
+@@ -261,6 +268,17 @@ namespace AscendantDao.Game
+             }
+         }
+ 
++        /// <summary>How much of the way they want to go the border of the world is keeping them from: 0 none, 1 all of it (Outskirts.cs says so).</summary>
++        public float Turned { get; private set; }
++
++        /// <summary>A way to go, less the part of it that leads off the last of the ground: they come to rest there gently, and can go along it. On foot nothing held them, and they fell.</summary>
++        Vector3 Within(Vector3 go, float stop, float ease)
++        {
++            Turned = 0f; float all = new Vector2(go.x, go.z).magnitude; if (world == null || Underground.Now != null || all < 1e-5f) return go;
++            var p = transform.position; go.x *= world.Way(p, true, go.x, stop, ease); go.z *= world.Way(p, false, go.z, stop, ease);
++            Turned = 1f - new Vector2(go.x, go.z).magnitude / all; return go;
++        }
++
+         /// <summary>A step, or what is left of it along the bank where the whole of it would go in over the chest (Waters.cs).</summary>
+         Vector3 Ashore(Vector3 step)
+         {
