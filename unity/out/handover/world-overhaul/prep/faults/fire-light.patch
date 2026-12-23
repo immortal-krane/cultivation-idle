@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
-index 2c3622c..0d79df9 100644
+index 2c3622c..9fbcdf0 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
 @@ -225,8 +225,8 @@ namespace AscendantDao.Game
@@ -13,17 +13,18 @@ index 2c3622c..0d79df9 100644
                          pool[i].intensity = Mathf.Max(0.06f, Full(held[i]) * ease);
                      }
                  }
-@@ -234,6 +234,16 @@ namespace AscendantDao.Game
+@@ -234,6 +234,17 @@ namespace AscendantDao.Game
              }
          }
  
 +        /// <summary>
 +        /// Where a lantern's light goes. A quarter of a metre under the paper is right for one that hangs, but the embers of a camp's fire lie on the
-+        /// ground, so theirs was under it and lit nothing but the stones round it: such a light stands over its fire, and reaches further.
++        /// ground, so theirs was under it and lit nothing but the stones round it: such a light stands over its fire, and reaches further. Only a light
++        /// that lies under something is moved: the look goes no lower than the light itself, so a stone lantern's or glowing ore's stays where it is.
 +        /// </summary>
 +        static Vector3 OffTheGround(Vector3 at, out bool low)
 +        {
-+            RaycastHit hit; low = Physics.Raycast(at + Vector3.up * 0.7f, Vector3.down, out hit, 1.4f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore);
++            RaycastHit hit; low = Physics.Raycast(at + Vector3.up * 0.35f, Vector3.down, out hit, 0.35f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore);
 +            return low ? new Vector3(at.x, hit.point.y + 0.9f, at.z) : at;
 +        }
 +
