@@ -1,4 +1,4 @@
-// Measures the ground before and behind every courtyard gate in the built lands, from their scenes and terrain files. Reads only. From the repo root: node unity/out/handover/world-overhaul/prep/stairs/gates.js
+// Measures the ground before and behind every courtyard gate in the built lands, from their scenes and terrain files. Reads only. From the repo root: node unity/out/handover/world-overhaul/prep/stairs/gates.cjs
 const fs=require('fs');const B='unity/AscendantDaoSteam/Assets/World/Built/';
 const out=[];
 for(const land of ['emberWastes','redDust','azureFoothills']){

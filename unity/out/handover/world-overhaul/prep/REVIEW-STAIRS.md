@@ -5,7 +5,7 @@ By `cleanup-1-4`, 2026-12-23. By reading, and by measuring the built lands' file
 **Verdict: all cleared but the gates.** The gates' own mend is right, but it must not go in without mend 1 below.
 
 ## Mend first
-**1. Thirteen of the 85 gates could no longer be entered from their street.** I measured the ground before and behind every gate as built (`node .../prep/stairs/gates.js`).
+**1. Thirteen of the 85 gates could no longer be entered from their street.** I measured the ground before and behind every gate as built (`node .../prep/stairs/gates.cjs`).
 - Behind, the ground is level with the gate. In front, the street often lies lower: a lot is levelled as a whole, and `Doorsteps` in `FoothillsKits.cs` passes gates by, since they are no `Open` building.
 - Today that does no harm, for nothing there is solid. With solid steps, the lowest is 0.14 to 0.15 m above the gate's foot, so a street more than about 0.15 m lower makes a first step of over 0.3 m.
 - Azure 4 (1.28 m at 171 east, -100 north; the others 0.34 to 0.39), Red Dust 6 (0.17 to 0.55), Ember 3 (0.16 to 0.39). The two smallest are at the edge of what can be measured.
