@@ -13,6 +13,10 @@ willow-west-high         eye   -4220 -1150 300 90 16 0 hour=17.3
 blackwind-west-high      eye   -4220 -2950 250 90 14 0 hour=10
 fens-west-high           eye   -4220 -4350 250 90 14 0 hour=21
 corner-high              eye   -4220 3450 450 135 14 0 hour=10
+# where two lands meet at the edge: do trees float or sink?
+meet-soul-frost          eye   -510 3450 60 180 14 0 hour=10
+meet-frost-cloud         eye   5890 3450 60 180 14 0 hour=10
+meet-soul-willow         eye   -4220 0 60 90 14 0 hour=10
 # where land meets sea at the edge
 north-coast-high         eye   10900 3420 400 200 14 0 hour=10
 # the sea, for comparison: must look as before

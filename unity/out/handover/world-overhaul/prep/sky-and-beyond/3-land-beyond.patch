@@ -40,10 +40,10 @@ index 0d1f8a0..acfb845 100644
  
 diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandBeyond.cs b/unity/AscendantDaoSteam/Assets/Editor/LandBeyond.cs
 new file mode 100644
-index 0000000..b191e3d
+index 0000000..af05854
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Editor/LandBeyond.cs
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,75 @@
 +// What is seen past the northern and western edge of the world, where its map stops in the middle of dry land. The regions'
 +// woods already go on for some 900 m there (FoothillsWilds.cs, RingTrees), but nothing lay under them, and they stood in the sea.
 +// This lays the ground: first just as those trees were planted on it, then rising, by what the land inside is like, into snow
@@ -86,10 +86,21 @@ index 0000000..b191e3d
 +            return y + up * (lift + tall * ridge * broad);
 +        }
 +
-+        /// <summary>The ground itself, in squares that grow with the distance: 16 m a step for the first 512 m, 32 to 2 km, then 64.</summary>
++        const float WoodsPast = 896f; // the regions' own trees go no further
++
++        /// <summary>Whether steps of 16 m would miss the ground by more than half a metre anywhere in a square: trees would float there, or sink.</summary>
++        static bool Folded(float x0, float z0, float x1, float z1)
++        {
++            for (float z = z0; z < z1 - 8f; z += 16f)
++                for (float x = x0; x < x1 - 8f; x += 16f)
++                    if (Mathf.Abs(FarAt(x + 8f, z + 8f) - (FarAt(x, z) + FarAt(x + 16f, z) + FarAt(x, z + 16f) + FarAt(x + 16f, z + 16f)) * 0.25f) > 0.5f) return true;
++            return false;
++        }
++
++        /// <summary>The ground itself, in squares that grow with the distance: where trees stand 8 m a step, as in the far land inside, or 16 where the ground is even; then 32 to 2 km, and 64.</summary>
 +        static void PutBeyond(Transform farRoot, Material mat, string dir)
 +        {
-+            float x1 = ox * step, z0 = -oy * step, across = (W - 1) * step, down = (H - 1) * step; long tris = 0; int pieces = 0;
++            float x1 = ox * step, z0 = -oy * step, across = (W - 1) * step, down = (H - 1) * step; long tris = 0; int pieces = 0, fine = 0;
 +            System.Action<float, float, float> put = null;
 +            put = (u, v, size) => // u: metres west of the western edge, v: north of the northern
 +            {
@@ -99,12 +110,12 @@ index 0000000..b191e3d
 +                float xa = x1 + Mathf.Max(u, -across), xb = x1 + u + size, za = z0 - v - size, zb = Mathf.Min(z0 - v, z0 + down); if (xb - xa < 1f || zb - za < 1f) return;
 +                bool dry = false; for (int q = 0; q <= 8 && !dry; q++) for (int p = 0; p <= 8 && !dry; p++) dry = FarAt(Mathf.Lerp(xa, xb, p / 8f), Mathf.Lerp(za, zb, q / 8f)) > -9f;
 +                if (!dry) return; // open sea
-+                float every = past < 512f ? 16f : past < 2048f ? 32f : 64f;
-+                FarObject(FarPiece("Beyond " + xa.ToString("0") + "_" + za.ToString("0"), xa, za, xb, zb, every, every < 20f ? 14f : 40f, dir, ref tris), farRoot, mat); pieces++;
++                bool wooded = past < WoodsPast; float every = wooded ? (Folded(xa, za, xb, zb) ? 8f : 16f) : past < 2048f ? 32f : 64f; if (every < 12f) fine++;
++                FarObject(FarPiece("Beyond " + xa.ToString("0") + "_" + za.ToString("0"), xa, za, xb, zb, every, wooded ? 14f : 40f, dir, ref tris), farRoot, mat); pieces++;
 +            };
 +            const float S = 2048f;
 +            for (float v = -Mathf.Ceil(down / S) * S; v < BeyondReach; v += S) for (float u = -Mathf.Ceil(across / S) * S; u < BeyondReach; u += S) put(u, v, S);
-+            report.Add("Beyond the edge: " + pieces + " pieces, " + tris.ToString("N0") + " triangles, " + BeyondReach.ToString("0") + " m out to the north and west");
++            report.Add("Beyond the edge: " + pieces + " pieces, " + fine + " of them fine, " + tris.ToString("N0") + " triangles, " + BeyondReach.ToString("0") + " m out to the north and west");
 +        }
 +    }
 +}

@@ -103,7 +103,7 @@ index 2c3622c..a391d5f 100644
              Light(1f - Mathf.Exp(-5f * Time.deltaTime));
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SkyClouds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SkyClouds.cs
 new file mode 100644
-index 0000000..78684a0
+index 0000000..7f1de15
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SkyClouds.cs
 @@ -0,0 +1,141 @@
@@ -185,10 +185,10 @@ index 0000000..78684a0
 +            int a0 = Mathf.FloorToInt((eye.x - reach - blown.x) / Net), a1 = Mathf.FloorToInt((eye.x + reach - blown.x) / Net), b0 = Mathf.FloorToInt((eye.z - reach - blown.y) / Net), b1 = Mathf.FloorToInt((eye.z + reach - blown.y) / Net);
 +            for (int b = b0; b <= b1; b++) for (int a = a0; a <= a1; a++) One(world, eye, a, b, reach, each, ref most);
 +            deep = Mathf.Lerp(deep, most, 1f - Mathf.Exp(-2.2f * dt));
-+            // In flight one goes into them; on foot, on a high road, they only thicken the air a little.
-+            bool flying = rig != null && rig.walker != null && rig.walker.Flying; Inside = deep * (calm ? 0.42f : 0.75f) * (flying ? 1f : 0.45f); if (Inside < 0.004f) Inside = 0f;
-+            if (!calm && deep > 0.03f) Past(eye, light ? Wisps / 2 : Wisps);
-+            Hush(cam, deep * (flying ? 1f : 0.3f));
++            // In flight one goes into them; on foot, on a high road, they only thicken the air a little, and under a roof not at all.
++            var w = rig != null ? rig.walker : null; float open = w == null ? 0f : w.Flying ? 1f : sky != null && sky.Sheltered(w.transform.position) ? 0f : 0.2f; Inside = deep * (calm ? 0.42f : 0.75f) * open; if (Inside < 0.004f) Inside = 0f;
++            if (!calm && deep > 0.03f && open > 0f) Past(eye, light ? Wisps / 2 : Wisps);
++            Hush(cam, deep * open);
 +
 +            Puffs = seen; if (seen == 0) return;
 +            Array.Sort(far, puffs, 0, seen); buffer.SetData(puffs, 0, 0, seen); paint.SetBuffer(PuffsId, buffer); paint.SetFloat(StormyId, stormy); paint.SetVector(AboveId, RenderSettings.ambientSkyColor.linear); paint.SetVector(BelowId, RenderSettings.ambientEquatorColor.linear);

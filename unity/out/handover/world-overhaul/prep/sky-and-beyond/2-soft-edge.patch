@@ -1,6 +1,6 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Outskirts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Outskirts.cs
 new file mode 100644
-index 0000000..d6b644b
+index 0000000..e2edbac
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Outskirts.cs
 @@ -0,0 +1,51 @@
@@ -36,7 +36,7 @@ index 0000000..d6b644b
 +                keeper.Hud.Toast(world.CoarseHeight(p.x, p.z) > 0.3f && Dry(world, p) ? "No path leads on from here. Beyond is wild land." : "There is only open water that way.", 5f);
 +            }
 +            if (world.Has(p)) { if (body != null && body.isGrounded && !w.Flying) { firm = p; facing = w.transform.eulerAngles.y; has = true; } return; }
-+            if (!has || w.Flying || p.y > world.CoarseHeight(p.x, p.z) - 12f) return;
++            if (!has || !w.Flying && p.y > world.CoarseHeight(p.x, p.z) - 12f) return; // in flight at once: nothing out there would stop them
 +            has = false; Debug.LogWarning("[Outskirts] past the last of the ground at " + p.ToString("0") + ": set back at " + firm.ToString("0"));
 +            rig.Return(new List<Rig.Footing> { new Rig.Footing { at = firm, facing = facing + 180f } });
 +        }
