@@ -20,12 +20,12 @@ By `cleanup-1-4`, by reading only: the patch, the code it touches or is read by,
 - That people come out during a fight (1) or run past you (2). It makes one cut and never has a beast. Two more cuts at 40 and 80 s, and a look at who is `Out` meanwhile, would show 1.
 - "Went" counts whoever has set off. That they reach their door is only seen later, by "out again".
 - The rain part may count somebody still running from the cut: it goes on when 8 of 10 are out again. Wait until nobody is `Frightened`.
-- **60% home or on the way after 25 s is safe enough:** I worked it out for the busiest spot of all 15 lands from the phases in the files, and it comes to 76 to 100%. The lowest is Mirage Sands. In 11 of the 15 spots no keeper or guard stands within 9 m, so that line will say LOOK; Azure has 8.
+- **60% home or on the way after 25 s is safe enough:** I worked it out for the busiest spot of all 15 lands from the phases in the files, and it comes to 76 to 100%. The lowest is Mirage Sands. In 10 of the 15 spots no keeper or guard stands still within 9 m, so that line will say LOOK; Azure has 8.
 
 ### Looked at and sound
 - **Rounds:** walkers get round to the turning before the fright is over in 95 to 99 of 100 cases.
 - **Clips:** every figure has `Run`, `Walk` and `Stand`, the children too.
-- **Ways home** begin where the person stands, in every land. A few are very long, up to 889 m (at most 5% over 150 m in the four lands I counted): those stay away for ten minutes or more, as they do in rain today.
+- **Ways home** begin where the person stands, in every land. A few are very long, up to 889 m (1 to 5% of a land's people have more than 150 m): those are away for five to ten minutes and more, as they are in rain today.
 - **"About a minute" is nearer two:** by the numbers the middle person is back at their place after about 100 s.
 - **Household:** `Called` and `kept` follow `Due`, so whoever is kept in by a fright sits down inside and goes out after it. **Doorway.AnyoneAt** is unchanged, in `insides-great.patch` as well.
 - **Folk and Stories:** `Beside` and `Free` still find those who stay. After a cut in a street there may be only keepers to talk to for a minute or two. `StoryTour` calls `SettleAll`, which clears a fright.
