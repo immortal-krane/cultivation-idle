@@ -1,0 +1,36 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundFolk.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundFolk.cs
+index f7e4754..7364500 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundFolk.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundFolk.cs
+@@ -20,8 +20,8 @@ namespace AscendantDao.Game
+         {
+             if (Time.time < look) return; look = Time.time + 0.2f;
+             if (rig == null) { rig = FindAnyObjectByType<Rig>(); if (rig == null || rig.walker == null) { rig = null; look = Time.time + 1f; return; } SoundBook.Ready("folk.man.greet", "folk.woman.greet", "folk.oldman.greet", "folk.oldwoman.greet", "folk.child.greet"); }
+-            var you = rig.walker.transform.position; var c = Land.Now != null ? Land.Now.crowd : null; if (c != crowd) { crowd = c; rested.Clear(); figures.Clear(); }
+-            Spoken(); Named(you); bool now = rig.walker.Drawn; if (now && !drawn) Startle(you); drawn = now;
++            var you = rig.walker.transform.position; var c = Land.Now != null ? Land.Now.crowd : null; if (c != crowd) { crowd = c; rested.Clear(); figures.Clear(); afraid = null; }
++            Spoken(); Named(you); bool now = rig.walker.Drawn; if (now && !drawn) Startle(you); drawn = now; Fright(you);
+             if (Time.time >= next && Time.time >= seek && (Hunts.Here == null || !Hunts.Here.Threatened) && !rig.walker.Flying) { seek = Time.time + 0.8f; Street(you); }
+         }
+ 
+@@ -70,6 +70,20 @@ namespace AscendantDao.Game
+             if (said > 0) next = Time.time + 5f;
+         }
+ 
++        bool[] afraid; float cried;
++
++        /// <summary>Those who have just taken fright (Crowd.Frightened): a street starts as one, so two at most cry out, and then nobody for a while.</summary>
++        void Fright(Vector3 you)
++        {
++            if (crowd == null || crowd.people == null) return; int n = crowd.people.Length, said = 0; bool first = afraid == null || afraid.Length != n; if (first) afraid = new bool[n];
++            for (int i = 0; i < n; i++)
++            {
++                bool now = crowd.Frightened(i), was = afraid[i]; afraid[i] = now; if (!now || was || first || said >= 2 || Time.time < cried) continue;
++                var t = crowd.Shown(i); if (t == null || (t.position - you).sqrMagnitude > 400f) continue; rested.Remove(i); if (Say(i, "oh", 1.2f)) said++;
++            }
++            if (said > 0) { cried = Time.time + 8f; next = Time.time + 8f; }
++        }
++
+         /// <summary>Somebody has just been spoken to (the line at the foot of the screen): they are heard as it comes.</summary>
+         void Spoken()
+         {

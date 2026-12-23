@@ -252,6 +252,8 @@ The owner approved more sounds. **Nobody has listened to any of this, and nothin
 
 In that order, after `sound-1-lands`; the last three need `sound-2`. The folder `sounds/Assets` is copied over `unity/AscendantDaoSteam/Assets` first.
 
+`sound-6-fright` goes on **after `living-world/1-people-mind`**, whose `Crowd.Frightened` it reads: when a street takes fright, two people at most cry out, then nobody for 8 seconds. Not compiled.
+
 ### One place for every sound
 
 `Assets/Sounds/Resources/Sounds/book.txt`: one line a sound, with its recordings, loudness, pitch and distance. `#` before a line drops it; another file name changes it. Then run `node check-book.mjs`. `arts.txt` beside it says which technique sounds like what.
