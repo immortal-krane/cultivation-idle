@@ -81,3 +81,5 @@ By `cleanup-1-4`: `sound-2-actions`, `sound-3-monsters`, `sound-4-folk`, `sound-
 - `sound-6-fright`: right as it stands, after `1-people-mind`.
 
 **Tried** on copies of the working files, all go on in this order: `insides-great`, `home-1`, `home-2`, `sound-1`, `living-world` 1, 2, 3, `sound-2` to `sound-6`, `3b-bird-wings`. `check-book.mjs`: 686 lines, 736 recordings, 0 wrong.
+
+**Later, from the author:** `home-1` and `home-2`, `sound-1` to `sound-6`, `living-world` 1 to 3b and fights 1 to 4 were compiled together in a private copy outside Unity: 0 errors. Not with `insides-great`, `caves-and-crafts` or `cheap-wins`. The four mends above are about behaviour and stay.

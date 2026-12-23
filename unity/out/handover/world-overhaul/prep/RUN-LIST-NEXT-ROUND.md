@@ -188,10 +188,11 @@ None of this holds up part A. Each goes in when it is drafted, read by somebody 
 | **Fireflies and butterflies**, `living-world/2-fireflies-butterflies` | living-world | cleared by reading; the owner is being told | part A, a group of its own after group 2, if the owner has nothing against it. Pack only. Check: `-savecheck smalllife -shots`, 4 to 8 min |
 | **Small birds**, `living-world/3-small-birds` (owner: "Yes, make them") | living-world | cleared by reading (`b9b584d6`) | part A, together with the fireflies. Pack only, but first run `BirdsPaving.Run` once in the editor and read `unity/out/birds-paving.txt`. Check: `-savecheck birds -shots`, 4 to 8 min |
 | **Sounds for deeds, beasts, people and places**, `sound-2` to `sound-6` | lands-9-12 | read; four things to mend | a quick pack of their own, after group 6. Pack only, with `sounds/Assets` copied in; the ignore rule for the 25 Park Service cuts first. The owner listens |
-| **Their wings**, `living-world/3b-bird-wings` | living-world | read; one small mend asked for | not in part A: it waits for `home-and-sound/sound-2-actions`, which has four things to mend (`REVIEW-HOME-AND-SOUND.md`), and goes in with it. Pack only. The owner listens |
+| **Their wings**, `living-world/3b-bird-wings` | living-world | cleared by reading (`399402ad`) | not in part A: it waits for `home-and-sound/sound-2-actions`, which has four things to mend (`REVIEW-HOME-AND-SOUND.md`), and goes in with it. Pack only. The owner listens |
 | **Stairs that need fixing** (owner) | structures | being looked for | a mended model needs its kit set and its lands built again: with that land in B1, B2 or B3 |
-| **Clouds one can fly through** (owner) | lands-6-8 | being drafted | to be said by its author |
-| **The land beyond the border**, to be seen and not entered (owner) | lands-6-8 | being drafted | to be said by its author |
+| **A border nobody falls off**, `sky-and-beyond/2-soft-edge` | lands-6-8 | cleared by reading; one small mend asked for | **part A, early.** Pack only. By the code one can walk off the world's last tile today and fall. Checks 1 to 3 of `sky-and-beyond.md` |
+| **Clouds one can fly through** (owner), `sky-and-beyond/1-sky-clouds` | lands-6-8 | cleared by reading | a pack of its own after part A's first, so that its frame time is measured alone. Pack only. Checks 6 to 8 |
+| **The land beyond the border**, to be seen and not entered (owner), `sky-and-beyond/3-land-beyond` | lands-6-8 | one thing to mend: trees on steep ground | with the first of B1 to B3 that joins the lands again. No land rebuilt for it. Checks 4 and 5 |
 
 # Waiting on the owner: not in this round
 - **Listening:** the land sounds of group 6 may be in the pack, but are not finished until heard. The 25 nature recordings (`unity/out/sounds/listen.html`): keep or drop each.

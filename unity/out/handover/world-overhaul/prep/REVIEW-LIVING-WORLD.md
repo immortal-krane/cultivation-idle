@@ -130,3 +130,5 @@ One line, read against `sound-2-actions`. It goes on after that and `3-small-bir
 - **To mend: the first flock to go up is silent.** `SoundBook` fetches a recording when it is first asked for and plays nothing that time. `SoundBook.Ready("birds.up")` where a flock settles puts that right.
 - **Heard to 22 m, not 30.** The list says 22 for `birds.up`, measured from the ear. Harmless; the 30 in the code only saves a call. To hear them farther off, change the list.
 - The three recordings are there (`flapL-0` to `-2`). How they sound is for the owner's ear.
+
+**Mended (`399402ad`):** the recording is fetched when a flock settles. Cleared by reading; it still waits for `sound-2-actions`.

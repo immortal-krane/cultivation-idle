@@ -29,6 +29,7 @@ By `cleanup-1-4`, 2026-12-22. Only drafts not yet in the live code. Look again w
 8. `living-world/2-fireflies-butterflies`, `living-world/3-small-birds`, any time after `1-people-mind`
 9. `sound-2-actions`, `sound-3-monsters`, `sound-4-folk`, `sound-5-nature`, `sound-6-fright`, in that order, once mended
 10. `living-world/3b-bird-wings`, only after both `3-small-birds` and `home-and-sound/sound-2-actions`: it does not compile without them
+11. `sky-and-beyond` 1, 2 and 3, in any order; `DayLight.cs` is also changed by fights 3 (`3-night-figures`), and that goes on after the clouds too. See `REVIEW-SKY-AND-BEYOND.md`
 
 **Tried:** 1 to 4 and 6 in this order, on a throwaway index of HEAD: all go on. The fights were tried apart, on copies of the working files, with the first of life in the world: they go on too. They share no file with 1 to 3.
 
