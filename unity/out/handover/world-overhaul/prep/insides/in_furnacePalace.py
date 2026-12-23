@@ -238,6 +238,9 @@ def furnace_hall(h, r):
     bench(r, r.at(-11.4, -1.0, z, 90), 2.4)
     for x, y in ((-9.6, 2.4), (-5.0, -5.8), (9.8, 4.6), (1.0, 5.4)):
         lamp(r, x, y, UNDER - 0.2, drop=5.0, reach=8.0, paper='#b8402e')
+    for x in (-0.4, -3.0):  # the melt lights the floor along its channel
+        r.light(x, -1.2, z + 0.7, 6.0)
+    lamp_stand(r, r.at(-1.3, 5.2, z))  # and one stands at the foot of the stair
 
 
 def upstairs(h, r):
@@ -252,7 +255,7 @@ def upstairs(h, r):
         for y in (-3.6, -0.6):
             pillar(r, r.at(s * 3.4, y, z), UTOP - z, radius=0.22)
             banner(r, r.at(s * 3.4, y - 0.34, UTOP - 0.4), w=0.8, h=2.2, cloth=RED)
-        r.spot('stand', r.at(s * 2.6, -1.9, z, -40 * s), 0, 0, 0, way=[(1.0, 4.05), (-6.2, 4.05), (-6.2, -3.2), (s * 2.4, -3.2)], look='guard')
+        r.spot('stand', r.at(s * 2.6, -1.9, z, -40 * s), 0, 0, 0, way=[(1.0, 4.05), (-6.2, 4.05), (-6.2, -2.6), (s * 2.4, -2.6)], look='guard')
         for k, x in enumerate((5.0, 6.4)):
             chair(r, r.at(s * x, -4.6, z, 180), look='elder' if k == (s > 0) else None)
     map_table(r, r.at(5.9, -0.9, z), w=2.6, d=1.5)

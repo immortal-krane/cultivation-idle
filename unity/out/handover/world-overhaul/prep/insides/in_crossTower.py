@@ -119,7 +119,7 @@ def hall(h, r):
     r.spot('sit', r.at(3.77, -0.6, z, -90), 0, 0, 0, way=door + [(1.8, -2.2)], look='petitioner')
 
     # .. the counting room and, behind it, the strongroom
-    way = door + [(-3.4, -5.0), (-5.0, -5.0)]
+    way = door + [(-1.8, -4.4), (-3.4, -4.4), (-4.2, -5.0), (-5.0, -5.0)]
     for y in (-6.7, -3.4):
         desk(r, r.at(-6.3, y, z, 90), way=way)
         r.spots[-1]['look'] = 'clerk'
@@ -133,7 +133,7 @@ def hall(h, r):
     lamp(r, -6.1, 0.2, GTOP - 0.2, drop=1.4, reach=5.0)
 
     # .. the letter room, and the drovers' tea room
-    way = door + [(3.4, -5.0), (5.0, -5.0)]
+    way = door + [(1.8, -4.4), (3.4, -4.4), (4.2, -5.0), (5.0, -5.0)]
     counter(r, r.at(6.0, -6.6, z, 90), 1.8)
     r.spot('stand', r.at(6.75, -6.6, z, -90), 0, 0, 0, way=way + [(6.0, -5.0), (6.75, -5.4)], look='clerk')
     for y in (-6.5, -3.6):
@@ -158,7 +158,7 @@ def hall(h, r):
 
 
 def map_room(h, r):
-    z, way = M, [(-3.4, 7.1), (-3.4, 4.0)]
+    z, way = M, [(-3.4, 7.1), (-3.0, 5.6), (-3.0, 3.6)]
     dial(r, r.at(0, -Q, z + 2.3, 180))
     dial(r, r.at(0, Q, z + 2.3))
     dial(r, r.at(Q, 0, z + 2.3, -90))

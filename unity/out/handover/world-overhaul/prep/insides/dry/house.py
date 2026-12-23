@@ -20,7 +20,7 @@ for lod in (0,1,2):
     if lod==0: C=cm
 sk=O[0][1]
 for q in sk['insides']: print(json.dumps(q))
-json.dump({'open':[list(q) for q in sk['cols']],'room':rk['boxes'],'spots':rk['spots'],'insides':sk['insides'],'apart':sk.get('apart','')},open(NAME+'.boxes.json','w'))
+json.dump({'open':[list(q) for q in sk['cols']],'room':rk['boxes'],'spots':rk['spots'],'insides':sk['insides'],'apart':getattr(H,'apart','')},open(NAME+'.boxes.json','w'))
 import pickle; pickle.dump({'C':C,'O':O[0][0],'R':Rm,'lights':rk['lights'],'levels':[list(l) for g in H.wings for l in g['levels']]},open(NAME+'.pkl','wb'))
 for g in H.wings:
     for a,b in g['shafts']:

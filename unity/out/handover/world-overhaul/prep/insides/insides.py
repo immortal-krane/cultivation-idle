@@ -163,7 +163,6 @@ class House:
     def __init__(self, name, set_, frame='timber', wall=0.26):
         self.name, self.set, self.frame, self.wall = name, set_, frame, wall
         self.voids, self.cols, self.windows, self.wings, self.furnish = [], [], [], [], []
-        self.apart = ''  # why nobody can walk to it from the ground, where that is so ('on its own rock in the sea')
         self.mend = lambda m, cols: cols  # what must be put right on the closed model's way in; gives back what stops you
 
     def wing(self, use, entry=None, hours=None):
@@ -281,6 +280,12 @@ class House:
                 box(u + s * (run - 0.02), u + s * run, lane[0] + 0.02, lane[1] - 0.02, z - rise, z - 0.05, dark[across])
             for q in (lane[0] + 0.03, lane[1] - 0.03):
                 m.strut(pt(start - s * 0.1, q, z0 - 0.02), pt(end, q, z1 - 0.12), 0.06, 0.26, dark[along])
+            far = 2.1 / high if high > 2.6 else 1.0  # boarded in as far as it stops you: past that one walks under it
+            e, top = start - s * run + (end - start + s * run) * far, z0 + high * far - 0.1
+            for side in rails:
+                q = lane[side > 0] - side * 0.05
+                m.add([pt(start, q, z0), pt(e, q, z0), pt(e, q, top)], [(0, 1, 2)], tread[along], smooth=False, hint=pt(0, side, 0))
+            m.add([pt(e, lane[0], z0), pt(e, lane[1], z0), pt(e, lane[1], top), pt(e, lane[0], top)], [(0, 1, 2, 3)], tread[across], smooth=False, hint=pt(s, 0, 0))
             for side in rails:
                 q = lane[side > 0]
                 for k in range(0, n + 1, 4):
@@ -416,7 +421,7 @@ class House:
         hollow = [self._through(d, -d['w'] / 2, d['w'] / 2, -0.45, d['wall'], 0, d['h']) for d in doors] + [v for g in self.wings for v in (*g['spaces'], *g['shafts'])]
         z = doors[0]['z']
         storeys = sorted({round(v[0][2], 3) for g in self.wings for v in g['spaces'] if v[0][2] >= z - 0.01})
-        return m, dict(sk, cols=boxes_less(sk['cols'], hollow) + self.cols, insides=insides_, **({'apart': self.apart} if self.apart else {}),
+        return m, dict(sk, cols=boxes_less(sk['cols'], hollow) + self.cols, insides=insides_,
                        doors=[{n: round(d[n], 3) for n in 'xyzwh'} for d in doors], storeys=storeys, windows=[[round(q, 3) for q in v] for v in self.windows])
 
     def room(self, spec):
