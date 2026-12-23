@@ -110,7 +110,7 @@ Drafted in code (`in_<name>.py`), walked and looked at in stand-in pictures. **N
 
 | Building | Rooms | Triangles | To know |
 | --- | --- | --- | --- |
-| `pirateHulk` | the pirates' hall in her hold, 4.8 x 12, and a plunder store forward | 3,414 | Her sides slope, so the hall is as wide as she is at the floor, and the way in is 1.8 m deep. The deck stays shut |
+| `pirateHulk` | the pirates' hall in her hold, 4.4 x 11.2, and a plunder store forward | 3,384 | Her sides slope, so the hall is as wide as she is at the floor, and the way in is 2 m deep. The deck stays shut |
 | `tideTower` | stove and stores below; beds, a table and the watch above | 3,675 and 1,724 | **Its door is drawn 1.2 m up with nothing before it.** The open model gets five steps, 1.5 m out, about 0.9 m past its 9 x 9 plot. The gallery with the fire is not reached |
 | `seawardGate` | a watchman's cell in one foot, lamp oil in the other, 1.8 x 6.7 each | 552 and 3,304 | The recipe speaks of a landward door and draws none: these two are new. The arch stays open. No stair fits to the lamp room |
 | `stiltHouseA`, `stiltHouseB` | one room each: one bed, or two beds and a table | 2,378 and 2,384 | Ceiling 2.12 m. They stand in six lands. The walk starts on the gangway: where it meets the shore is the land's doing |
@@ -120,5 +120,5 @@ Drafted in code (`in_<name>.py`), walked and looked at in stand-in pictures. **N
 - `saltTower` and `brideShrine` are left open. One walks into both, and their terrors need the floor.
 - Lamps in low rooms hang over beds, desks and stoves, not where one walks (`REVIEW-INSIDES.md`, 9). The divers' gear room and the Mother Tree's loft are mended the same way.
 - The Pearl Palace's front pillars moved 1.2 m back, off the line of the side doorways, so that people pass them.
-- **For the reviewer to say yes or no:** the tide tower's steps and the seaward gate's two doors are not on the closed models.
+- Not on the closed models, and the reviewer said yes to both: the tide tower's steps and the seaward gate's two doors.
 - **To look at in Blender:** the reed hut's eave and lintel under the thatch; dark strips beside the hulk's door; the hull's planks where the junk's cabin cuts them.
