@@ -30,7 +30,7 @@ for k, (axis, lane, a, b) in enumerate(flights):
     h.landing(*corners[k % 4], up)
     z = up
 h.landing(x1 - W, x1, y0 + W, 0.75, F1, rails='LB')  # along the wall to the gallery's door
-h.space(-GX, GX, -GY, GY, F1, GTOP, gaps=[('L', 0.0, F1, 1.2, 2.0)])
+h.space(-GX, GX, -GY, GY, F1, GTOP, dark=True, gaps=[('L', 0.0, F1, 1.2, 2.0)])
 h.voids.append(((x1 - 0.01, -0.6, F1 - 0.025), (-GX + 0.01, 0.6, F1 + 2.0)))  # through both walls
 h.wings[-1]['spaces'].append(((x1 - 0.05, -0.6, F1), (-GX + 0.05, 0.6, F1 + 2.0)))
 
@@ -56,7 +56,7 @@ def watch(h, r):
 
     z, up = F1, [(-3.2, 0.0)]  # from the gallery's door
     bench(r, r.at(-1.6, GY - 0.24, z), 2.0)
-    r.spot('sit', r.at(-1.4, GY - 0.24, z, 0), 0, -0.05, 0, way=[*up, (-1.4, 0.1)], look='')
+    r.spot('sit', r.at(-0.8, GY - 0.24, z, 0), 0, -0.05, 0, way=[*up, (-0.8, 0.1)], look='')
     sword_rack(r, r.at(0.9, GY - 0.26, z), w=1.4)
     for k in range(4):  # fire powder: thrown on the coals it burns blue, and the next gate sees it
         P.jar(r.m, (2.2 + 0.4 * k, GY - 0.26, z), 0.62)

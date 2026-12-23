@@ -153,17 +153,17 @@ def works(h, r):
     z = F1
     up = [(3.6, 2.3)]  # from the stair's head: nobody but the player climbs it
     for j, y in enumerate((-2.35, -0.55, 0.7)):
-        P.pole(r.m, (-2.1, y, TOP1 - 0.36), (4.6, y, TOP1 - 0.36), 0.03, mat('flata08a5c'), n=6)
-        for k in range(8 if j != 1 else 7):
+        P.pole(r.m, (-2.1, y, TOP1 - 0.08), (3.4, y, TOP1 - 0.08), 0.03, mat('flata08a5c'), n=6)
+        for k in range(6):
             x = -1.75 + 0.84 * k + 0.4 * (j % 2)
-            P.lantern(r.m, (x, y, TOP1 - 0.33), r=0.17, paper=(CREAM, CREAM, RED, CREAM, GREEN)[(k + 2 * j) % 5])
+            P.lantern(r.m, (x, y, TOP1 - 0.05), r=0.17, paper=(CREAM, CREAM, RED, CREAM, GREEN)[(k + 2 * j) % 5])
     rack(r, r.at(BX - 0.26, -0.9, z, -90), 2.6, 'basket', h=1.7)
     for k in range(5):
         papered(r, 0.0 + 0.6 * k, -BY + 0.36, z, 0.9 - 0.1 * (k % 3), ('flate6dcc6', 'flatd8cdb2', 'flatc27a3a')[k % 3])
     r.cols.append([-0.35, -BY, z, 2.7, -BY + 0.65, z + 0.45])
     r.spot('stand', r.at(1.2, -1.4, z, 0), 0, 0, 0, way=[*up, (4.0, 1.0), (4.0, -1.4)], look='')
-    r.light(-0.9, -0.6, TOP1 - 0.8, 6.0)
-    r.light(2.8, -0.6, TOP1 - 0.8, 6.0)
+    r.light(-0.9, -0.6, TOP1 - 0.55, 6.0)
+    r.light(2.8, -0.6, TOP1 - 0.55, 6.0)
 
     # .. where the apprentices sleep
     rest = [*up, (4.0, 1.0), (0.0, 0.1), (-1.6, -1.2), (-2.75, -1.2)]

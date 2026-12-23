@@ -31,7 +31,7 @@ def gate(name, set_, stone, cloths):
     h.windows += storey_windows((7.6, 2.3), 5, 2, UPPER, 2.7)
     Z, F1, F2, F3 = FLOORS
 
-    h.wing('hall', hours=(5, 23))
+    h.wing('hall')  # no hours: whoever stands on the wall's top would be locked out up there
     h.way_in(DOOR, 6.08, Z, 1.8, 2.5, face=180, wall=6.08 - Y)
     h.space(X0, X1, -Y, Y, Z, TOPS[0], wall=stone, floor='stone', shafts=[WAY_A])
     h.wall_y(-Y, Y, 11.6, Z, TOPS[0], gaps=[(2.6, 1.3)])
@@ -74,7 +74,7 @@ def guard(h, r, cloths):
     # .. the guardroom
     z = Z
     T = r.at(13.9, -0.7, z)
-    table(r, T, w=1.5, d=1.1, seats=4, sitters=[(0, [*door, (15.4, 1.6), (15.4, -1.7), (13.9, -2.0)]), (1, door)])
+    table(r, T, w=1.5, d=1.1, seats=4, sitters=[(0, [*door, (15.7, 1.6), (15.7, -1.7), (13.9, -2.0)]), (1, door)])
     tea_things(r, T)
     sword_rack(r, r.at(11.95, -1.2, z, 90))
     stove(r, r.at(13.4, -Y + 0.45, z, 180), w=1.4)

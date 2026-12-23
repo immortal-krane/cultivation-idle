@@ -70,9 +70,9 @@ def watch(h, r):
     r.spot('stand', r.at(-1.9, -0.9, Z, 0), 0, 0, 0, way=[(0, -5.0), (0, -2.6), (-1.9, -2.2)], look='guard')
     lamp(r, -2.4, 0.6, BEAM, drop=0.5, reach=7.0)
     z = F1
-    up = [(-2.4, 1.5)]  # from the stair's head: nobody but the player climbs it
+    up = [(-2.1, 1.5)]  # from the stair's head: nobody but the player climbs it
     clock(r, 1.6, -B + 0.42, z)
-    desk(r, r.at(-1.5, -B + 0.75, z, 0), way=[*up, (-2.4, -1.0), (-1.5, -1.3)])
+    desk(r, r.at(-1.5, -B + 0.75, z, 0), way=[*up, (-2.1, -1.0), (-1.5, -1.3)])
     r.spots[-1]['look'] = 'clerk'
     notices(r, r.at(-B + 0.12, -0.9, z, 90), w=1.9)
     sword_rack(r, r.at(B - 0.25, -1.3, z, -90))
