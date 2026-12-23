@@ -109,7 +109,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandGorge.cs b/unity/Ascendan
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs
-@@ -35,6 +35,33 @@
+@@ -35,6 +35,35 @@
          public Collider shut;
          public int seed;
  
@@ -121,7 +121,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs b/unity/Asce
 +        public Bounds[] also = new Bounds[0];
 +        /// <summary>No way in from outside: a neighbour's hallway leads here.</summary>
 +        public bool joined;
-+        /// <summary>Every inside of the building, this one too.</summary>
++        /// <summary>The insides that are one house, this one too: every wing, where hallways join them. Their inner walls are in their rooms, so they come, show and go together. Huts and rooms with doors of their own stand alone.</summary>
 +        public Doorway[] house = new Doorway[0];
 +        /// <summary>From the building's middle to its corners.</summary>
 +        public float about;
@@ -138,12 +138,14 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs b/unity/Asce
 +        public Vector3 Outward { get { var d = Front; return d.ways.Length > 0 ? d.ways[0].Out : transform.forward; } }
 +        /// <summary>In any of the building's insides.</summary>
 +        public bool Under(Vector3 at) { if (Inside(at)) return true; foreach (var d in house) if (d != null && d != this && d.Inside(at)) return true; return false; }
-+        float[] swung = new float[0], held = new float[0]; bool[] by = new bool[0]; Quaternion[][] hung = new Quaternion[0][]; bool glimpsed;
++        float[] swung = new float[0], held = new float[0]; bool[] by = new bool[0]; Quaternion[][] hung = new Quaternion[0][]; bool glimpsed; float lastSeen = -10f;
++        /// <summary>Every wing's room is in: until then its doors stay shut, for there would be no walls between the wings.</summary>
++        bool Ready { get { foreach (var d in house) if (d != null && d.plan == null) return false; return plan != null; } }
 +
          public bool Loaded { get { return plan != null; } }
          public RoomPlan Plan { get { return plan; } }
          /// <summary>How far open the door is, 0 to 1.</summary>
-@@ -59,18 +86,64 @@
+@@ -59,18 +88,69 @@
          {
              All.Remove(this); if (family != null) family.Gone();
              if (Occupied && hills > 0f && rig != null && rig.walker != null) { var body = rig.walker.GetComponent<CharacterController>(); if (body != null) body.slopeLimit = hills; }
@@ -178,6 +180,10 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs b/unity/Asce
 +            return off;
 +        }
 +
++        /// <summary>How far off the nearest of the house's wings is.</summary>
++        float HouseOff(Vector3 you) { float off = Off(you); foreach (var d in house) if (d != null && d != this) off = Mathf.Min(off, d.Off(you)); return off; }
++        bool Bare { get { foreach (var d in house) if (d != null) foreach (var w in d.ways) if (w.leaves.Length == 0) return true; return false; } }
++
 +        /// <summary>Which of a great inside's doors somebody is at.</summary>
 +        void AtDoors(Vector3 you, float far)
 +        {
@@ -191,10 +197,10 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs b/unity/Asce
 +        /// <summary>Its doors, each for itself, and whether its room is to be seen: from inside the building, or through a door that is open.</summary>
 +        void Doors()
 +        {
-+            Ajar = 0f; glimpsed = false; var eye = Camera.main;
++            Ajar = 0f; glimpsed = false; var eye = Camera.main; bool ready = Ready;
 +            for (int k = 0; k < ways.Length; k++)
 +            {
-+                var w = ways[k]; bool bare = w.leaves.Length == 0, open = plan != null && (bare || by[k] || Time.time < held[k]);
++                var w = ways[k]; bool bare = w.leaves.Length == 0, open = ready && (bare || by[k] || Time.time < held[k]);
 +                swung[k] = bare ? open ? 1f : 0f : Mathf.MoveTowards(swung[k], open ? 1f : 0f, Time.deltaTime * 1.6f);
 +                float swing = Mathf.SmoothStep(0f, 84f, swung[k]);
 +                for (int i = 0; i < w.leaves.Length; i++) w.leaves[i].localRotation = hung[k][i] * Quaternion.Euler(0, i == 0 ? -swing : swing, 0);
@@ -204,13 +210,14 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs b/unity/Asce
 +            }
 +            if (plan == null) return;
 +            bool seen = In; foreach (var d in house) seen |= d != null && d.glimpsed;
-+            plan.Show(seen && away < 36f, away < 14f);
++            if (seen) lastSeen = Time.time; // and a moment longer: on a sill between two rooms one may be in neither
++            plan.Show(Time.time - lastSeen < 0.7f, away < 14f);
 +            if (family != null && (away < 12f || family.Count > 0)) family.Tick(In, plan.Shown);
 +        }
  
          public bool Trading { get { var c = DayClock.Now; return c == null || DayClock.Within(c.hour, from, until); } }
  
-@@ -85,8 +158,9 @@
+@@ -85,8 +165,9 @@
                  next = Time.time + 0.2f;
                  bool was = Occupied; Occupied = Inside(you);
                  // A house squeezed onto a narrow plot has a steeper stair than the hillsides one may walk up.
@@ -218,15 +225,15 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs b/unity/Asce
 -                float far = Occupied ? 0f : Vector3.Distance(you, DoorAt), reach = kind == Kind.Home ? 18f : 34f; // a shop's front is open: its room must be there before you can look in
 +                if (was != Occupied && Great) { if (Occupied) Hall = this; else if (Hall == this) { Hall = null; foreach (var d in house) if (d != null && d.Occupied) Hall = d; } } // back out of where two overlap: still in the other
 +                if (was != Occupied && !(Great && !Occupied && Hall != null)) { var body = rig.walker.GetComponent<CharacterController>(); if (body != null) { if (hills <= 0f) hills = body.slopeLimit; body.slopeLimit = Occupied ? 50f : hills; } }
-+                float far = Great ? Off(you) : Occupied ? 0f : Vector3.Distance(you, DoorAt), reach = Great ? (System.Array.Exists(ways, w => w.leaves.Length == 0) ? 34f : 18f) : kind == Kind.Home ? 18f : 34f; // a shop's front is open: its room must be there before you can look in
++                float far = Great ? HouseOff(you) : Occupied ? 0f : Vector3.Distance(you, DoorAt), reach = Great ? (Bare ? 34f : 18f) : kind == Kind.Home ? 18f : 34f; // a shop's front is open: its room must be there before you can look in
                  if (Force < 0) far = 1000f;
                  away = far;
                  if (plan == null && coming == null && far < reach) coming = Resources.LoadAsync<GameObject>(room);
-@@ -95,9 +169,11 @@
+@@ -95,9 +176,11 @@
                  near = Trading && far < 3.2f || Occupied && far < 4f && (you - DoorAt).sqrMagnitude < 9f || Force > 0;
                  asleep = plan == null && coming == null && far > 60f && Ajar <= 0f; if (asleep) next = Time.time + 1f + seed % 10 * 0.03f;
                  if (leaves.Length > 0 && far < 40f && crowd != null && crowd.AnyoneAt(DoorAt, 1.5f)) holdOpen = Time.time + 1f;
-+                if (Great) AtDoors(you, far);
++                if (Great) { AtDoors(you, far); if (Force >= 0) away = Off(you); }
                  if (plan != null) plan.Shine(DayClock.Now != null ? DayClock.Evening(DayClock.Now.hour) : 0f);
              }
              if (coming != null && coming.isDone && Time.frameCount > lastIn + 2) { lastIn = Time.frameCount; Arrive(); } // one at a time, down a street of them
@@ -234,7 +241,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs b/unity/Asce
  
              bool open = plan != null && (kind == Kind.Shop ? Trading || Occupied : near || Time.time < holdOpen);
              Ajar = Mathf.MoveTowards(Ajar, open ? 1f : 0f, Time.deltaTime * 1.6f);
-@@ -123,7 +199,7 @@
+@@ -123,7 +206,7 @@
              go.name = "Room";
              plan = go.GetComponent<RoomPlan>(); plan.Solidify();
              plan.Show(false, false);
@@ -448,13 +455,13 @@ diff --git a/unity/AscendantDaoSteam/Assets/Editor/GreatInsides.cs b/unity/Ascen
 new file mode 100644
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Editor/GreatInsides.cs
-@@ -0,0 +1,156 @@
+@@ -0,0 +1,157 @@
 +// Great buildings one can go into: halls, towers, palaces and gates with several ways in, several insides, hallways and
 +// upper floors. The kit says what a building has in its open model's sockets, `insides` (KitStreet.cs, KitInside); a
 +// building without that is a house, a shop or a hall of the sect, and FoothillsRooms.cs opens it as it always did.
 +//
-+// Each inside is a room model of its own (`<name>Room<n>`) with a Doorway of its own, so a palace costs only the wings
-+// you are near. A `joined` one has no way in from outside: a hallway of its neighbour leads to it.
++// Each inside is a room model of its own (`<name>Room<n>`) with a Doorway of its own: its own hours, people and lamps. A
++// `joined` one has no way in from outside: a hallway of its neighbour leads to it, and the two come in and go together.
 +using System.Collections.Generic;
 +using AscendantDao.Game;
 +using UnityEngine;
@@ -498,6 +505,7 @@ new file mode 100644
 +            if (p.v != null) Cavern(go.transform, p);
 +
 +            var insides = v.sockets.insides; var all = new Doorway[insides.Length]; var hung = new List<Renderer>(); int doors = 0; string apart = ApartOf(p.f);
++            bool joined = System.Array.Exists(insides, s => s.joined); // wings joined by hallways are one house; huts on a deck, or rooms along a gallery, are not
 +            int seed = Mathf.Abs(Mathf.RoundToInt(p.f.c.x * 10f) * 31 + Mathf.RoundToInt(p.f.c.y * 10f) * 17);
 +            for (int i = 0; i < insides.Length; i++)
 +            {
@@ -507,8 +515,8 @@ new file mode 100644
 +                door.kind = s.kind == "inn" ? Doorway.Kind.Inn : Doorway.Kind.Home;
 +                door.title = title + " at " + (-p.f.c.x).ToString("0") + " E, " + (-p.f.c.y).ToString("0") + " N" + (insides.Length > 1 ? ", inside " + i : "");
 +                door.from = s.from; door.until = s.until; // the same hour twice, or none: always open
-+                door.door = ToUnity(entry.x, entry.y, entry.z); door.joined = s.joined; door.house = all; door.about = Mathf.Sqrt(v.w * v.w + v.d * v.d) * 0.5f; door.apart = apart;
-+                var boxes = new List<Bounds>(); foreach (var b in s.within) { var box = new Bounds(ToUnity(b.x0, b.y0, b.z0), Vector3.zero); box.Encapsulate(ToUnity(b.x1, b.y1, b.z1)); boxes.Add(box); }
++                door.door = ToUnity(entry.x, entry.y, entry.z); door.joined = s.joined; door.house = joined ? all : new[] { door }; door.about = Mathf.Sqrt(v.w * v.w + v.d * v.d) * 0.5f; door.apart = apart;
++                var boxes = new List<Bounds>(); foreach (var b in s.within) { var box = new Bounds(ToUnity(b.x0, b.y0, b.z0), Vector3.zero); box.Encapsulate(ToUnity(b.x1, b.y1, b.z1)); box.Expand(new Vector3(0.4f, 0f, 0.4f)); /* into its walls, so a doorway between two rooms is in one of them */ boxes.Add(box); }
 +                door.within = boxes[0]; boxes.RemoveAt(0); door.also = boxes.ToArray();
 +                NoRiding(inner, door.within); foreach (var b in boxes) NoRiding(inner, b);
 +

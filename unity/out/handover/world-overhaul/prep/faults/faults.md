@@ -484,7 +484,7 @@ The owner wants an inside for every building, with hallways in the larger ones. 
 
 **Without `insides`** a building takes the old way, and the build comes out as it does today. One thing is new for all: an open model with no door is drawn closed and reported, where the build used to stop.
 
-**Checked:** it applies after everything in the run list, then `insides-door` and `restaurant-door`; brackets balance; no name is used twice.
+**Checked:** it applies after everything in the run list, then `insides-door` and `restaurant-door`; on paper, the Furnace Palace's three wings from `insides.py` fit it: every place stands inside its own wing, and no stair passes through a gap between them; brackets balance; no name is used twice.
 **Not checked:** not compiled, not built, not seen. The new code runs for the first time when the first great building is in the kit. The check of a 45 m palace may take minutes.
 **Not covered:** boats, camp tents, wheelhouses. Neighbours' eaves are not cut out of a great building, as they are for row houses.
 
