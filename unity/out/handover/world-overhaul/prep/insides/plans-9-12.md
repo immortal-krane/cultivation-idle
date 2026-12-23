@@ -70,11 +70,12 @@ A draft there, not compiled, so names may change. Doors that were 1.1 m wide are
 | | 1 drying room | 4.8, -0.2, 1.7, 1.2, 1.95, front, 1.2 |
 | | 2 gear room | 3.6, -6.0, 1.7, 1.2, 1.95, front, 0.9 (the rail is 1.4 m off) |
 | `motherTree` | 0 great hall and loft | 0, -10.84, 8.4, 1.47, 2.4, front, 1.8 |
-| | 1, 2 side halls | +-7.6, 1.76, 8.4, 1.9, 1.9, front, 1.8 |
+| | 1, 2 side halls | +-7.6, 1.76, 8.4, 1.9, 1.95, front, 1.8 |
 | | 3, 4 watch rooms, **if a side door is allowed** | +-26.56, -3.8, 7.5, 1.2, 2.2, toward the bridge (270 east, 90 west), 1.8 |
 | `perchA`, `perchB` | 0 the one room, **if a side door is allowed** | 2.54, -2.6, 4.6 or 3.8, 1.2, 2.2, face 90, 1.8 |
 
-- **Low doors.** The rules ask for 2.2 m. The divers' doors and the Mother Tree's side halls are drawn 1.85 and 1.9 m high, and the gear room is only 2.2 m to its ceiling. The draft's own check needs about 1.82 m. Wanted from prep-code: may these stand at 1.9 to 1.95 m, or do they stay shut?
+- **Low doors: answered.** 1.95 m clear from floor to solid lintel, with no sill, is allowed (a body needs about 1.84). So the divers' doors and the Mother Tree's side halls are opened to 1.95; the drawn 1.85 and 1.9 are too tight.
+- **The gear room's ceiling** goes to 2.4 m, or the camera sits only 1.5 m behind the head. By the roof's sums there is room: its curve is about 2.5 m up at the inner face of the front wall, and higher further in. That leaves about 0.1 m for the thatch: look at it in Blender.
 - **Hallways.** The palace's two corridors are 2.5 and 2.6 m wide, over the 2 m asked.
-- **`apart`.** The divers' drying house has no walk to it, but it is the same model as the other two, so the reason cannot be written on the model without excusing all three. It has to be said per place in the plan, or a walk built. For the tree houses `apart` is not needed: each has a stair.
+- **`apart`: answered.** It is said per place in the land's plan: `"apart": "no walk to it"` on `diversHouse2` only. Not in the live plan yet: it goes in with the great insides.
 - Each room model needs one place at least, and people upstairs are put there unseen: one clerk at the scales, one guard in the stair hall, one attendant upstairs is enough to begin with.
