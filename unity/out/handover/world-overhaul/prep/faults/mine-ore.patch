@@ -12,7 +12,7 @@ index c4755c1..957d6a4 100644
                  w.steerTo = u.transform.TransformPoint(new Vector3(0, 0, Mathf.Min(-9f, u.entry.min.z))); yield return Until(() => Underground.Now == u, 60f); w.steerTo = null; yield return new WaitForSeconds(1.5f);
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MineOre.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MineOre.cs
 new file mode 100644
-index 0000000..2900248
+index 0000000..de12507
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MineOre.cs
 @@ -0,0 +1,170 @@
@@ -46,7 +46,7 @@ index 0000000..2900248
 +
 +        const string Pale = "#e2d6bd", Dark = "#26221f";
 +        const float Shine = 0.35f; // how much of its own light an ore that has any gives off
-+        const int Tris = 56; // a lump of rock as the kit makes one (country.py _rock): seven sides, six rings
++        const int Tris = 56, Corners = 30; // a lump of rock as the kit makes one (country.py _rock): seven sides, four rings and two tips. By its faces alone an old shield's rim would pass for one
 +        const float Near = 2.5f; // how far from where one stands to work a seam its lumps lie
 +
 +        /// <summary>A cavern's mesh without its lumps of ore, and the lumps, in the cavern's own frame.</summary>
@@ -122,18 +122,18 @@ index 0000000..2900248
 +            return null;
 +        }
 +
-+        /// <summary>Where each lump begins among the corners: a piece that hangs together, of as many faces as a lump has, one after another.</summary>
++        /// <summary>Where each lump begins among the corners: a piece that hangs together, of as many faces and corners as a lump has, one after another.</summary>
 +        static List<int> Lumps(Vector3[] at, int[] tri)
 +        {
 +            var root = new int[at.Length]; for (int i = 0; i < root.Length; i++) root[i] = i;
 +            var same = new Dictionary<Vector3, int>(tri.Length);
 +            for (int i = 0; i < tri.Length; i++) { int v = tri[i], o; if (same.TryGetValue(at[v], out o)) Join(root, v, o); else same[at[v]] = v; }
 +            for (int i = 0; i < tri.Length; i += 3) { Join(root, tri[i], tri[i + 1]); Join(root, tri[i + 1], tri[i + 2]); }
-+            var starts = new List<int>(); int run = 0;
++            var starts = new List<int>(); var corners = new HashSet<Vector3>(); int run = 0;
 +            for (int i = 0; i < tri.Length; i += 3)
 +            {
-+                bool last = i + 3 >= tri.Length || Root(root, tri[i + 3]) != Root(root, tri[i]); run++;
-+                if (last) { if (run == Tris) starts.Add(i + 3 - Tris * 3); run = 0; }
++                bool last = i + 3 >= tri.Length || Root(root, tri[i + 3]) != Root(root, tri[i]); run++; for (int k = 0; k < 3; k++) corners.Add(at[tri[i + k]]);
++                if (last) { if (run == Tris && corners.Count == Corners) starts.Add(i + 3 - Tris * 3); run = 0; corners.Clear(); }
 +            }
 +            return starts;
 +        }
