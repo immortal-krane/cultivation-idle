@@ -207,3 +207,17 @@ Checked: the code against the closed models' own numbers; the authors' stand-in 
 2. **The palace's upper flight is open from below.** It starts on the landing, 3.7 m up, and one walks under it. `stairs` boards in its sides down to the landing's height and puts no board under them, so from below one looks into a hollow box. Read in the code, not seen. The mend belongs in the shared part (structures): a flight that starts above a floor needs a flat board underneath, or no side boards. Any other stair with a landing has the same.
 3. **Look at in Blender,** besides the author's own list: the palace's upper floor, of which there is no picture yet; and the Mother Tree's stair, drawn before stairs were boarded in.
 4. **For the owner's eye, not a fault:** the three divers' houses get the same furniture, though one is the drying house and one the boat house.
+
+## 10. The second lot of lands 9 to 12: nine small buildings by the water, 2026-12-22
+
+As committed in `b7382ec7`. **Eight cleared to be built in Blender in a private copy: `tideTower`, `seawardGate`, `stiltHouseA`, `stiltHouseB`, `reedHut`, `junk`, `junkRed`, `junkReefed`. `pirateHulk` after one mend.** None is cleared for the kit before its Blender pictures.
+
+Checked: the code against the closed recipes; the stand-in pictures (none exist for `junkRed` and `junkReefed`; they are `junk`'s room with other goods); `walk.py` again on all nine (no place unreached, nothing WRONG); every person's way (none nearer than 0.37 m to anything solid). Triangle counts are the author's. No Blender, no Unity.
+
+**The two questions:**
+- **The tide tower's five steps: yes.** Without them nobody gets in. They are 0.2 m high and 0.3 deep, and reach 0.6 m into the ground, enough for the slope at the beach tower. By the plans nothing is set down before the door of any of the four towers. In the game, look at where the ground meets the lowest step.
+- **The seaward gate's two doors: yes.** The recipe's own words promise a door on the side away from the sea, and the front does look to the land. The arch stays free.
+
+**The mend: the hulk's hall is wider than the ship at its ends.** By the hull's own sums (its inner planks) the room stands out through her side at the floor: 0.23 m at the back corners (y 7), up to about 0.4 m above the floor; 0.11 m at y -5; 0.08 m at the front corners of the store. The room also cuts the planks there, so it would show from outside. A hall 2.2 m to each side instead of 2.4, ending at y 6.2 instead of 7, and a store 1.8 to each side, stay inside by about 0.1 m; the furniture along the walls and the chair move with them.
+
+**The Pearl Palace again:** the moved pillars and the rerouted ways were already in the version of 20:17 that part 9 read and measured. Part 9 stands. Its two lamps are moved and are right.
