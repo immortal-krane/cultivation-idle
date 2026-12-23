@@ -124,7 +124,7 @@ By the lands 6 to 8 session, 2026-12-22. **Plans only: no kit code, and nothing 
 - **The three storeys above stay shut.** They are 1.9 m high, too low for a body and a camera.
 - **The door** is 1.4 m wide in the middle of the front, where the closed model has a post between two windows. The open one replaces that post. Both windows stay and move apart: a change to the open model's front that shows up close.
 - **The risk is the camera.** This is the smallest room of the five. Build and look at it first of the pagodas; if it is bad, keep only the ground floor.
-- **People:** nobody. Three of Cloudpiercer's have no bridge and are reached by flying. The same model also stands where one can walk, so its sockets do **not** say `apart`; the inside check needs to excuse those three places another way (door code).
+- **People:** nobody. Three of Cloudpiercer's have no bridge and are reached by flying. The same model also stands where one can walk, so its sockets do **not** say `apart`; the door code draft says it for those three places in the plan of the land (`06070101`).
 - `insides` still wants one place with a way to it: the window seat.
 
 ## What waits, and on whom
