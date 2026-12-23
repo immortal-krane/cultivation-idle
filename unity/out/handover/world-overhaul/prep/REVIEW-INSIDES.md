@@ -371,7 +371,7 @@ By `cleanup-1-4`, from the pictures, the doubtful places enlarged and made brigh
 - **The ten with a turning stair** (`bloodTower`, `cinderGate`, `drumTower`, `furnacePalace`, `lakePagoda`, `peakPagoda`, `pearlPalace`, `reedmoorPavilion`, `sunPagoda`, `wardBellTower`): the upper flight has a sloped underside and joins its landing. No box hangs in a room any more. Openings railed, rooms furnished as drafted.
 - **`campPavilion`**: the side tents are open from within, no black sheet. From outside the dark flaps of the closed tents are as in today's kit.
 - **`crossTower`**: nothing new to say, still cleared.
-- **Part 16's list:** 1 to 5 are mended and seen: no stumps under 0.5 m, the red gate's step in its own stone, no shards in the buried court's doorways, no rock across Soul Valley's path, a plank under the hulk's door. 6 (`bellTemple`'s bare upper rooms) stays open until B2.
+- **Part 16's list:** 1 to 5 are mended and seen: no stumps under 0.5 m, the red gate's step in its own stone, no shards in the buried court's doorways, no rock across Soul Valley's path, a plank under the hulk's door. 6 (`bellTemple`'s bare gallery) is furnished since (`4e5336db`) and seen in its new sheet (`62bc8131`): hangings, scrolls, old bowls, a rug with a brazier. **Still cleared, with B2 and not before.** With that the list is empty.
 
 **Mended since (`e19a8e54`) and seen in the new sheet (`735d5e15`), still cleared:** `pirateHulk` out0, a light corner of the way in's wall sticks out through the hull, right of the door post (found by the author, who tells lands-9-12).
 
