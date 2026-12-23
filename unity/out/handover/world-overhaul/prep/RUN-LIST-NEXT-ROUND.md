@@ -187,7 +187,8 @@ None of this holds up part A. Each goes in when it is drafted, read by somebody 
 | --- | --- | --- | --- |
 | **Fireflies and butterflies**, `living-world/2-fireflies-butterflies` | living-world | cleared by reading; the owner is being told | part A, a group of its own after group 2, if the owner has nothing against it. Pack only. Check: `-savecheck smalllife -shots`, 4 to 8 min |
 | **Small birds**, `living-world/3-small-birds` (owner: "Yes, make them") | living-world | cleared by reading (`b9b584d6`) | part A, together with the fireflies. Pack only, but first run `BirdsPaving.Run` once in the editor and read `unity/out/birds-paving.txt`. Check: `-savecheck birds -shots`, 4 to 8 min |
-| **Their wings**, `living-world/3b-bird-wings` | living-world | read; one small mend asked for | not in part A: it waits for `home-and-sound/sound-2-actions`, which has no review yet, and goes in with it. Pack only. The owner listens |
+| **Sounds for deeds, beasts, people and places**, `sound-2` to `sound-6` | lands-9-12 | read; four things to mend | a quick pack of their own, after group 6. Pack only, with `sounds/Assets` copied in; the ignore rule for the 25 Park Service cuts first. The owner listens |
+| **Their wings**, `living-world/3b-bird-wings` | living-world | read; one small mend asked for | not in part A: it waits for `home-and-sound/sound-2-actions`, which has four things to mend (`REVIEW-HOME-AND-SOUND.md`), and goes in with it. Pack only. The owner listens |
 | **Stairs that need fixing** (owner) | structures | being looked for | a mended model needs its kit set and its lands built again: with that land in B1, B2 or B3 |
 | **Clouds one can fly through** (owner) | lands-6-8 | being drafted | to be said by its author |
 | **The land beyond the border**, to be seen and not entered (owner) | lands-6-8 | being drafted | to be said by its author |
