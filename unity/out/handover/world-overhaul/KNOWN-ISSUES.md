@@ -6,7 +6,7 @@ One line each; the audit named holds the detail. "Seen today" means on the 2026-
 **Closed by this pack:** the Mother Tree is no longer drawn torn; the ten mines are each in their own land's rock.
 **Mended in the code, in no pack yet:** Gao Bai (Ember) could not be spoken to beside the furnace; on Pearl Quay the use key took the boat when the screen offered the bare boards.
 **Open:**
-- Butterflies are there by day but can hardly be seen (`living-world/2b-seen-better`, for the next pack).
+- (Closed: butterflies. The larger ones are in A5's pack, and the owner said "Yes, keep them", 2026-12-23.)
 - Red ore on red rock is hard to make out in the mines of Red Dust and Ember.
 - Goldsteps (Thousand Isles) offers its boat in the middle of a field, with no pier or boat in sight.
 - Whether a blow is felt is not proven: see `TEST-RESULTS.md`.

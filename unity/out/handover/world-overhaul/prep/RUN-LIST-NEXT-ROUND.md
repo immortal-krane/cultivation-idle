@@ -259,6 +259,24 @@ None of this holds up part A. Each goes in when it is drafted, read by somebody 
 
 What each of the drafts from `faults/` mends, and why: `AFTER-16-LANDS.md`, lands 6 to 8 and lands 9 to 12.
 
+# Faults seen in the pictures of A1 and A5
+From `SECOND-LOOK-A1-A5.md`, 2026-12-23. Drafters named by the coordinating session. **None holds up B1, and no land is rebuilt for one of these alone.** Nothing below is drafted or cleared yet. A cleared draft that needs only a pack goes into the next pack not yet begun.
+
+| | What the player sees | Who drafts | Where it may go, once cleared |
+| --- | --- | --- | --- |
+| 1 | A fight seen from inside a tree (looked at by me too: `hunts-fight` is trunk and leaves, neither player nor wolf). The check must also fail when they are not in view | prep-code | B2's pack, or B1's if in time. Check: the hunts run |
+| 2 | Lantern strings that end in the air, lanterns sunk in roofs, at the Mother Tree | lands-9-12 | B3a, before Venom's dry run |
+| 3 | The player floats over the flying sword | models | the next pack; `gaits`, the flight pictures |
+| 4 | Black lines left on grass crests (looked at by me too: `story-beforeStorm-wait`, a line round the seat's knoll and one down the slope) | prep-code | the next pack, but **not together with the clouds** if their pictures and frame time cannot be told apart. `views/ink.txt`, and the cliffs must keep their edge |
+| 5 | The thin drawn sword breaks into squares | models | the next pack |
+| 6 | The tiger stands in people, door frames and the player | prep-code | the next pack; after `1-people-mind`, which is in |
+| 7 | The player hides the person spoken to | prep-code | the next pack, tried together with 1: both turn the camera |
+| 8 | Every mine has the same ore colours; red ore on red rock | lands-6-8 | the next pack; if it needs the kit, with that run's Blender step |
+| 9 | Chimney smoke cannot be seen as smoke | living-world | the next pack; the same pictures as `cheap-wins/roof-smoke` |
+| 10 | Falling snow whitens nothing | nobody | **Not a fault: left out on purpose.** `docs/STEAM-BUILDING-KITS.md`, "Weather": "Snow does not lie yet". Snow that lies is the cold lands' own, by height. By the weather rule (`src/world3d/sky.ts`) it snows only in Frostpeak, Kunlun and Cloudpiercer; the bare street in the picture is Cloudrest, where the check forced it. Letting it settle would be new work, for later and only if the owner wants it |
+
+Butterflies are closed: the owner said "Yes, keep them". The second look's words on them stand as an observation only.
+
 # Waiting on the owner: not in this round
 - **Listening:** the land sounds of group 6 may be in the pack, but are not finished until heard. The 25 nature recordings (`unity/out/sounds/listen.html`): keep or drop each.
 - **The mill's words.** With the wheel in the water, "A mill whose wheel turns without water" is no longer true, here and on the website. Ready lines: `faults.md`, 43. The mill can be built before they choose, but the words will be wrong until then.
