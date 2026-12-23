@@ -892,7 +892,7 @@ Found from Red Dust's 30 WRONG houses in B1. Worked out on paper from the built 
 - a small lantern set down against the wall where the way comes into the hall. It is what lights the player's back;
 - the hall's right lamp hangs 1.8 m nearer the burnt bricks.
 
-**Clear of things:** the undersides of the hanging ones are about 2.4 m or more over the floor (the player is 1.8). The one set down stands where the roof is only 1.7 m high, so nobody walks there, and it is under the camera. No ore, bricks or jar within 2 m of any. Lanterns stop nobody, here as before.
+**Clear of things:** the undersides of the hanging ones are 2.0 to 2.1 m over the floor (the player is 1.8). The one set down stands where the roof is only 1.7 m high, so nobody walks there, and it is under the camera. No ore, bricks or jar within 2 m of any. Lanterns stop nobody, here as before.
 
 **Tried:** built with stand-ins, no Blender. Triangles 26,948 before, as in the kit, and 27,464 after. The rock, all 28 solid boxes and all 8 places are the same to the number.
 
@@ -900,7 +900,7 @@ Found from Red Dust's 30 WRONG houses in B1. Worked out on paper from the built 
 
 **Steps for lands-13-16** (no land build):
 1. `git apply unity/out/handover/world-overhaul/prep/faults/mine-lamps.patch`. It keeps the three lines already changed in `caves.py`.
-2. Build the kit with `--set caves`. The set holds four mines (Kilnrow, Kunlun, the Battlefield, Soul Valley) and writes all four again. Only `cavern_kilnrow` may differ in shape; no new colour, so the sheet `steamKit_caves.png` should stay as it is.
+2. Build the kit with `--set caves`. It writes `kit.json` too, so never at the same time as another kit build or an `install.py`. The set holds four mines (Kilnrow, Kunlun, the Battlefield, Soul Valley) and writes all four again. Only `cavern_kilnrow` may differ in shape; no new colour, so the sheet `steamKit_caves.png` should stay as it is.
 3. `sync-models.mjs`, then "Ascendant Dao / World / Make the rooms again", then the pack.
 
 **Proof:** `-savecheck under -shots`. `under-redDust-mineKilnrow-3-stand` (the player's back has colour, the burnt bricks are red), `-4-stand` (both stacks at the back plain to see, a lantern above them, not over the miner) and `-6-stand` (the jars' own colours). The line for the Kilnrow diggings must still say PASS, 7 places, and a frame about as long as before (3.2 ms in B1): three more lights.
