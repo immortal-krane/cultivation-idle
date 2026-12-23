@@ -101,3 +101,17 @@ Read by `cleanup-1-4`, 2026-12-23. By reading only: not compiled, not run. **Not
 **Cleared by reading.** All five findings are mended; only what changed was read. Not compiled, not run, not seen. It goes in only after the owner has been told, with a picture.
 - The height follows the ground's lean, also when they give way. The corners are asked, and the lines to them. The check now fails without a working shader, looks at the round with its own eyes, and wants none in a barren land that has grass.
 - **One small thing, not needed first:** a post or trunk 1.6 m straight along x or z is missed, as only the diagonals are tested, while the check does look there and allows two. With 60 fireflies near a wood it may say FAIL by chance. Four more lines, from corner to corner, close that.
+
+## Small birds, mended (`b5262012`), 2026-12-23
+Only what changed was read. Not compiled, not run. **Seven of the eight findings are mended. Not cleared yet: one fault is left, in how paving is known.**
+
+1. **To mend: in the packaged game the paving cannot be read point by point.** Static batching is on (`CURRENT-STATE.md`; the list in `ProjectSettings` is empty, so the default holds), and the paving and the rice water are marked static. So their `MeshFilter`s hold a "Combined Mesh", and `Cover` takes each piece's box. A street that slants through a tile of 256 m then shuts out a whole quarter. It works in the editor and fails in the pack.
+   **A way out that needs no mesh and no land rebuilt: box and paint together.** Inside a box of "Paving" or of rice water, refuse only where the earth paint is over about 0.6; elsewhere in the box, allow. Worked out from the builder's numbers, not seen: paved lanes are painted 0.82, streets 0.97 and still about 0.7 at the paving's edge, rice 0.78, a city's trodden ground 0.3 to 0.7. It costs the part of a market square that an avenue's box covers. Country roads are in no box and stay allowed.
+2. **"Garden paths" is a third root** with the same kind of sheet, 3 cm up (`FoothillsPlants.cs`). They are short: their boxes alone will do.
+3. **The check's `OnSheets` has the same trouble:** a mesh it cannot read counts as its whole box, so with mend 1 it would say FAIL for birds that stand well. Compare the rule with the real meshes once in the editor, where they can be read, and let the pictures judge the pack.
+4. **The flight can FAIL by chance.** It sets off level from the ground beside a town, straight ahead, and may stop at a wall. Set the player 40 m up first, as `StoryTour` does.
+
+**Asked**
+- **Hitch in the big city:** no. The largest tile's paving is under about 8,000 points by the size of its files. `Scene` as a key is fine. But one tile each 0.4 s means 10 to 20 s before the first bird where 25 to 50 tiles are loaded: go on to the next tile at once when one has nothing to keep.
+- **0.4 of earth paint:** enough. A city's trodden ground is 0.3 to 0.7, so about three quarters or more of it passes, and yards and squares too.
+- The rest is right: `pace` before the early return, each bird's own bend, straight up when that is shut, not drawn before it sets out, shrinking at the end.
