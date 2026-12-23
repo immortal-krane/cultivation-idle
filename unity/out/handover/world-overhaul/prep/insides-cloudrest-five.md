@@ -2,6 +2,8 @@
 
 For Azure Foothills' **next rebuild, not this round.** Nothing here is built, compiled or walked in the game.
 
+**Drafted 2026-12-23:** `faults/cloudrest-five.patch`; see its section at the end of `faults/faults.md`. It turns and moves the houses after they are chosen, so "What the builder needs" below is done in a simpler way.
+
 **How it was worked out:** every solid box and the height of the ground were read from the built city, 14 to 16 m round each house. A body 0.7 m wide was then walked over them, from a neighbour's door that is known to be reached to the spot before the shut one. Slopes over 40 degrees stop it. Metres are E and N, as in the reports.
 
 | House | Why it is shut today | The way to open it | Walked on paper |

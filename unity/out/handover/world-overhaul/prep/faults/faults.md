@@ -574,3 +574,26 @@ Cliffs keep their line in two cases: the near side is steeper than about 40 to 5
 6. The owner sees both sets, above all the green hills against the sky.
 
 Cleared by reading by `cleanup-1-4` (`REVIEW-INK.md`), for a pack of its own.
+
+## Cloudrest's five shut houses: `cloudrest-five.patch` (drafted 2026-12-23)
+**For the player:** five houses in Cloudrest that are scenery today can be gone into. The measuring behind it is in `../insides-cloudrest-five.md`.
+
+**What it does.** The list `TooTight` in `FoothillsKits.cs` goes. In its place a small list, `Tights`, gives four doors room: `resPoorC` mirrored; `shopPoorB` turned to face south and moved 1.6 m north; `resRichC` turned to face west and moved 1.4 m east; the last 2.8 m of the yard wall before `shopCommonA` cut away. `resCommonI` only needed its line gone.
+**One change from the notes:** the houses are turned and moved after every house has been chosen, not by `face` before. So the same models stand there and beside them, with nothing to hold by hand.
+
+**Needs** Azure Foothills built again (B2). It touches `FoothillsKits.cs` only and does nothing in other lands. **It goes on after `insides-great`**, and not without it; before or after `stairs-gates` is the same.
+
+**Checked, without Unity:** it compiles, and the land was worked out twice in a dry run, with and without it, both with `insides-great` and `stairs-gates` in:
+- on foot from the streets **636 of 636 doors, before 631 of 632**. The dry run leaves out the inns and the teahouse, whose models it cannot read, so Unity's count is higher: 643 of 643;
+- of all the houses only these five differ. The kept places read the same;
+- two stone tables and some garden plants stand elsewhere, and gateways in the yard walls round `shopPoorB` and `resRichC` fall elsewhere. `shopPoorB` now has a gateway in the wall before its door.
+
+**Not checked:** the player's own body at the doors, how the houses look, and the townspeople, whom the dry run does not place.
+
+**Proof after the build**
+1. The land's report says "its door given room" four times, and neither "NOT FOUND" nor "NO YARD WALL".
+2. "Check the insides": 643 of 643 in Cloudrest, and these five "ok".
+3. Look at `resRichC` from the lane: its eaves against the neighbour's to the east (about 0.2 m between the stone bases), and its steps (about 1 m to the wall). At `shopCommonA`: the cut end of the wall.
+4. 0 people without a way home; one townsperson's day used to end in `shopPoorB`.
+
+**If one looks wrong:** take its line out of `Tights` and set the house shut again. Taking the line out alone leaves the house open with its door in the way. In `FromTheStreets`, `k.closed = false;` becomes `k.closed = (k.f.c + new Vector2(73, 179)).sqrMagnitude < 2f;` with that house's place.
