@@ -90,10 +90,10 @@ index 4e183b6..3070ffa 100644
              if (mode == "frames") { yield return Frames(k, file); yield break; }
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SmallLife.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SmallLife.cs
 new file mode 100644
-index 0000000..024e5b7
+index 0000000..310718d
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SmallLife.cs
-@@ -0,0 +1,146 @@
+@@ -0,0 +1,150 @@
 +// The small life of a meadow: butterflies on a fair day, fireflies after dusk, by the website's own rule for where and when
 +// (src/world3d/life.ts). None in the burnt, dead, high and frozen lands, none in rain or snow, none under the ground.
 +//
@@ -217,6 +217,8 @@ index 0000000..024e5b7
 +            return true;
 +        }
 +
++        static readonly Vector3[] corners = new Vector3[4];
++
 +        /// <summary>A place with room round it: grass at its four corners too, on one even slope, and nothing standing between.</summary>
 +        public static bool Clear(Vector3 p, out Vector3 at, out Vector2 lean)
 +        {
@@ -224,10 +226,12 @@ index 0000000..024e5b7
 +            for (int c = 0; c < 4; c++)
 +            {
 +                float x = (c & 1) == 0 ? -Round : Round, z = c < 2 ? -Round : Round, rise = x * lean.x + z * lean.y; Vector3 corner, its; if (!Meadow(new Vector3(p.x + x, p.y, p.z + z), out corner, out its) || Mathf.Abs(corner.y - at.y - rise) > 0.3f) return false;
-+                if (Physics.Linecast(at + Vector3.up * 0.8f, corner + Vector3.up * 0.8f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) return false;
++                if (Between(at, corner)) return false; corners[c] = corner;
 +            }
-+            return true;
++            return !Between(corners[0], corners[1]) && !Between(corners[2], corners[3]) && !Between(corners[0], corners[2]) && !Between(corners[1], corners[3]); // and along its four sides
 +        }
++
++        static bool Between(Vector3 a, Vector3 b) { return Physics.Linecast(a + Vector3.up * 0.8f, b + Vector3.up * 0.8f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore); }
 +
 +        /// <summary>Grass with nothing over it: the ground itself, not steep, not snowy, not under water, and not a road or a yard.</summary>
 +        static bool Meadow(Vector3 p, out Vector3 at, out Vector3 up)
