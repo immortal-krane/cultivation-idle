@@ -25,7 +25,7 @@ Kept by `cleanup-1-4`, who reviews and draws none of them. State: not started, d
 | `pirateHulk`, `tideTower`, `seawardGate`, `stiltHouseA`, `stiltHouseB`, `reedHut`, `junk`, `junkRed`, `junkReefed` | lands-9-12 | drafted, tried on paper (`insides/plans-9-12.md`, last part) | **may be built in Blender in a copy** (`REVIEW-INSIDES.md`, 10); the hulk too: its hall now fits inside the ship |
 | `saltTower`, `brideShrine` | lands-9-12 | **left open, nobody draws them**: one walks into both already, and a terror is fought on their middle. Anything more in there would be in the way | |
 | `customsHouse`, `lampHall`, `reedmoorPavilion`, the rest of group 3, all of group 4, the five houses of Cloudrest | nobody yet | given out by the coordinator once the Furnace Palace shows the pattern works | |
-| `bloodHall`, `bloodTower` | structures | not started; the owner said yes on 2026-12-22 ("Yes, them too") | plan to be read by cleanup-1-4 |
+| `bloodHall`, `bloodTower` | structures | drawn on paper; the owner said yes on 2026-12-22 ("Yes, them too"). They go into the kit with `reedmoorPavilion` and Blackwind's granaries, so that the marsh is built once | with cleanup-1-4 |
 
 ## The shared parts
 Written by `structures`. The code is `insides/insides.py`; the pattern to copy is `insides/in_furnacePalace.py`. Built in Blender in a copy with the Furnace Palace and the Cross Tower: the closed models and the colour sheets come out the same, byte for byte, as without it. Not tried in Unity.
@@ -61,6 +61,7 @@ Then `furnish`, one function a wing, puts in what `furniture.py` and `sectpieces
 | Open door leaves | They stand inward, each half as wide as the door (a `single` one the whole width). A `way` turns only 0.4 m past their tips; `try.sh` says WRONG where it does not |
 | People's ways | 0.39 m clear of pillars and walls; `try.sh` says WRONG where one passes nearer |
 | Under a stair | Solid until 2.1 m, and boarded in just as far: put nothing there |
+| A lamp's height | Its light hangs `0.35 * drop + 0.45` under the `top` you give: keep it 2.1 m over the floor where one walks, or hang it over a table |
 | Ceiling over a stair | Where its opening is bigger than the well in the floor above, draw that floor's underside yourself: `boards(r, rect, z, holes, beams=False)` |
 | Doorways and hallways | Doorway 1.2 m wide, 2.2 m high. Hallway 2 m between its walls. Round furniture 0.9 m |
 | Wall | Rooms begin 0.2 to 0.26 m inside the outer face, `House(wall=...)`. A thicker wall at one door: `way_in(wall=...)` |

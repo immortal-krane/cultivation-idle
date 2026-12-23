@@ -128,7 +128,7 @@ if __name__ == '__main__':
     print('ok    one walks in from the ground' if low else f"LOOK  nobody walks to it from the ground: {d['apart']}" if d.get('apart') else 'WRONG nobody gets from the ground to the door')
     for k, v in shut.items():
         print('WRONG a corner nobody can get to, about', k, '|', v, 'places')
-    levels = defaultdict(int)
+    levels, floors = defaultdict(int), {round(w['z0'], 1) for g in d['insides'] for w in g['within']}
     for p in P:
         levels[round(p[2], 1)] += 1
-    print('floors reached (height: places):', {k: v for k, v in sorted(levels.items()) if v > 60}, '| places nobody reaches:', bad)
+    print('floors reached (height: places):', {k: v for k, v in sorted(levels.items()) if v > 60 or k in floors}, '| places nobody reaches:', bad)

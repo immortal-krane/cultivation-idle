@@ -310,6 +310,8 @@ class House:
                 q = lane[side > 0] - side * 0.05
                 m.add([pt(start, q, z0), pt(e, q, z0), pt(e, q, top)], [(0, 1, 2)], tread[along], smooth=False, hint=pt(0, side, 0))
             m.add([pt(e, lane[0], z0), pt(e, lane[1], z0), pt(e, lane[1], top), pt(e, lane[0], top)], [(0, 1, 2, 3)], tread[across], smooth=False, hint=pt(s, 0, 0))
+            m.add([pt(start, lane[0], z0), pt(e, lane[0], z0), pt(e, lane[1], z0), pt(start, lane[1], z0)], [(0, 1, 2, 3)], tread[along], smooth=False,
+                  hint=(0, 0, -1))  # and from below: a flight that begins on a landing is seen from under it
             for side in rails:
                 q = lane[side > 0]
                 for k in range(0, n + 1, 4):
