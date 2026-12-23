@@ -294,3 +294,15 @@ Checked: the code; the closed recipes of the two gates; the pictures of all eigh
 - `reedHut`: the thatch before its door, which its author names. It hangs to 1.5 m over the deck, a metre out, so one's head goes through it. The closed hut has it already.
 
 **`reedmoorPavilion` as mended by prep-code (20:49):** walked again, all is reached, nothing WRONG; the beams are out. The lamps of the mills, wall towers and tents are moved, and those eight walk clean too. **All ten of part 12 may now be built in Blender in a private copy.**
+
+## 14. The Furnace Palace and the Tower of Six Roads, built again with the mends (`12fd575e`), 2026-12-22
+
+**Both are cleared for the kit, after the door code is in and tried.** Nothing is left from part 6, points 2 to 5:
+- **2, the stairs:** boarded in where one cannot walk under them; seen in the pictures of both.
+- **3, the forge:** the melt lights the floor along its channel and a lamp stands at the stair's foot. The far side is still dim, as asked. Whether it is bright enough to walk in is for the game to show.
+- **4, people and pillars:** every way that is walked from a door measured again; none comes nearer than 0.37 m to anything solid.
+- **5, `HOUSE.apart`:** it stays, and the table in `insides-all.md` now says that only `try.sh` reads it. That settles it.
+
+The palace's two outside flights read as one stair. Checked: all the new pictures; `walk.py` and the ways again on both, on the paper results of 20:37 (no place unreached, nothing WRONG). That the 37 closed models and sheets come out byte for byte the same is the author's check. **Not tried in Unity.**
+
+**In the game, look at** part 6's list, and at two things more: the palace's lamp beside the stair down, which fills the picture when the camera is close to it; and the short dark strips on the ceilings, which look like the boards' own joints but wider.
