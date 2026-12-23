@@ -68,7 +68,10 @@ It borrows the caves' way in and out (`Underground.cs`), so the fade, the light,
 4. Try to wall in the door: refused, with the reason.
 5. Quit while at home, and while a piece is in hand: nothing is lost, and the game opens where they left from.
 6. All of it again with a controller only.
-7. Look at every kind once: right way round, not sunk, not floating. **Facing is the likeliest fault**: the website turns each model half round and this keeps the turn of the old town's hall.
+7. Look at every kind once: right way round, not sunk, not floating. Each model is now turned half round, as the website turns it.
+8. Press "Go home", then mount, fly or start a fight at once: they stay where they are and are told why.
+9. Pick up the bed, walk into its old place, press Esc: they can walk out of it.
+10. Measure the longest frame as the hall comes in (all 41 kinds, before the fade).
 
 **Weak spots I know of:** the hall's shell is plain boxes, good enough to prove it works and **not good enough to show the owner**. Boxes for the footprint stop the player, so a thin piece may feel wider than it looks. The hall lies at 400 m below the sea, which no cave has tried.
 
@@ -115,7 +118,7 @@ It borrows the caves' way in and out (`Underground.cs`), so the fade, the light,
 | Fallen Battlefield | wind through metal, banners, echoes | the Banner's creak | dull metal, old poles creaking | far battle, crows |
 | Cloudpiercer | high wind, birds, temple resonance | wind only in bad weather | steady high wind, a low bell | eagles |
 | Southern Wilds | deep forest, branches, beast calls | the common mix | breaking branches, a far call at night | **real beast calls** |
-| Caves | echoes | faint wind | dripping, with its own echo | none needed first |
+| Caves | echoes | faint wind | dripping, with its own echo; none in the mines of Mirage, Ember, Red Dust and the Battlefield | none needed first |
 
 ### First release: `sound-1-lands.patch`
 
@@ -157,6 +160,22 @@ Each needs a licence that allows a paid game. 10 to 60 seconds each is plenty.
 | Any sound heard by anyone | **no** |
 
 `check-voices.mjs` proves a voice is clean, not that it is pleasant.
+
+## After the review
+
+`cleanup-1-4` read the first draft (`REVIEW-HOME-AND-SOUND.md`) and found five faults, all real and all mended in the patches, with its smaller points:
+
+| Found | Now |
+| --- | --- |
+| Every piece of furniture faced backwards | turned half round before it is measured |
+| "Go home" could take them much later, out of a ride or a fight | the hall comes in within ten seconds and they may still go, or it is called off |
+| A missing hall shut the way home until a restart | they are told, and may try again |
+| "Arrange your hall" stayed on the screen | wiped on the way out |
+| Dry caves dripped | the land says; a spring always drips |
+| Esc could put a piece back on the player | it stops nobody until they have stepped out |
+| The menu could go by an old list; a lost answer held the piece | no menu until the new list is in; five seconds, then asked again |
+
+**Order:** after `insides-great`, these three and the three caves-and-crafts patches that touch code go on in either order. Tried on a throwaway index, not compiled.
 
 ## Questions, none of them urgent
 

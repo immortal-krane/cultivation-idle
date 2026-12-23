@@ -1,9 +1,9 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Editor/AbodeHall.cs b/unity/AscendantDaoSteam/Assets/Editor/AbodeHall.cs
 new file mode 100644
-index 0000000..03084fe
+index 0000000..1616757
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Editor/AbodeHall.cs
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,92 @@
 +// The cave abode's hall as a prefab the game brings in (Scripts/Game/AbodeHome.cs): the website's own room and doorway
 +// (shared/layout/abode.json), and one of every furniture kind at its real size. A kind with no model stands as a plain
 +// block and is named in unity/out/abode-hall.txt. No land is built again for it.
@@ -59,9 +59,11 @@ index 0000000..03084fe
 +                else
 +                {
 +                    // Fitted inside its footprint and height, on the floor, as the website fits it (RoomMode.tsx, loadModel): not by its height alone.
-+                    var inst = (GameObject)PrefabUtility.InstantiatePrefab(model); inst.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity); var box = SceneBuilder.BoundsOf(inst);
++                    var inst = (GameObject)PrefabUtility.InstantiatePrefab(model); inst.transform.SetPositionAndRotation(Vector3.zero, Quaternion.Euler(0, 180f, 0) * inst.transform.rotation);
++                    // A generator's model faces +z and the room's pieces face the door, at -z: turned half round before it is measured, as the website does.
++                    var box = SceneBuilder.BoundsOf(inst);
 +                    float s = Mathf.Min(size.x / Mathf.Max(0.01f, box.size.x), size.z / Mathf.Max(0.01f, box.size.z), size.y / Mathf.Max(0.01f, box.size.y));
-+                    inst.transform.SetParent(t.transform, false); inst.transform.localScale = Vector3.one * s; inst.transform.localPosition = new Vector3(-box.center.x * s, -box.min.y * s, -box.center.z * s);
++                    inst.transform.SetParent(t.transform, false); inst.transform.localScale *= s; inst.transform.localPosition = new Vector3(-box.center.x * s, -box.min.y * s, -box.center.z * s);
 +                }
 +                // What stops them is the footprint the website counts, so the way through is the same way.
 +                if (def["solid"].Bool) { var c = t.AddComponent<BoxCollider>(); c.size = size; c.center = Vector3.up * size.y / 2; }
@@ -95,29 +97,50 @@ index 0000000..03084fe
 +    }
 +}
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Abode.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Abode.cs
-index a6edb55..d88962b 100644
+index a6edb55..e6d1f24 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Abode.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Abode.cs
-@@ -65,6 +65,47 @@ namespace AscendantDao.Game
+@@ -65,6 +65,68 @@ namespace AscendantDao.Game
              if (kept != null && kept.IsArray) foreach (var l in kept.Items) layouts.Add(l["name"]?.AsString() ?? "a layout");
          }
  
 +        // ---- At home in the streamed world (AbodeHome.cs): what stands here is what the engine says, piece for piece.
 +
-+        /// <summary>Stand the room's pieces, in the engine's own order.</summary>
-+        public void Stand(JsonValue pieces)
++        readonly List<BoxCollider> open = new List<BoxCollider>();
++
++        /// <summary>Stand the room's pieces, in the engine's own order. A piece put back where somebody now stands holds nobody until they have stepped out of it.</summary>
++        public void Stand(JsonValue pieces, Vector3 who)
 +        {
 +            foreach (var g in stood) if (g != null) Destroy(g);
 +            stood.Clear();
++            open.Clear();
 +            foreach (var p in pieces.Items)
 +            {
 +                var go = Shape(p["kind"].AsString());
 +                stood.Add(go); // a kind this build does not know keeps its place in the line
 +                if (go == null) continue;
 +                Put(go.transform, p["x"].Number, p["z"].Number, p["rot"].Number, 0f);
-+                foreach (var c in go.GetComponentsInChildren<Collider>()) c.enabled = true;
++                open.AddRange(go.GetComponents<BoxCollider>());
 +            }
 +            Pieces = stood.Count;
++            Shut(who);
++        }
++
++        /// <summary>Every piece nobody stands in stops them again.</summary>
++        public void Shut(Vector3 who)
++        {
++            const float Body = 0.45f;
++            for (int i = open.Count - 1; i >= 0; i--)
++            {
++                var c = open[i];
++                if (c != null)
++                {
++                    var at = c.transform.InverseTransformPoint(who) - c.center;
++                    if (Mathf.Abs(at.x) < c.size.x * 0.5f + Body && Mathf.Abs(at.z) < c.size.z * 0.5f + Body) continue;
++                    c.enabled = true;
++                }
++                open.RemoveAt(i);
++            }
 +        }
 +
 +        /// <summary>One of a kind, in nobody's way yet. Null for a kind this build does not know.</summary>
@@ -148,10 +171,10 @@ index a6edb55..d88962b 100644
          {
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/AbodeHome.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/AbodeHome.cs
 new file mode 100644
-index 0000000..2890508
+index 0000000..4656079
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/AbodeHome.cs
-@@ -0,0 +1,179 @@
+@@ -0,0 +1,227 @@
 +// The way home, and arranging it. Home is gone into from the cultivation card, from wherever they stand, as the website
 +// opens it from its own page: the hall lies far below their feet (Underground.cs does the going and the coming back, and a
 +// save made there is made where they left from). What stands in it, and whether a piece may stand somewhere, is asked of
@@ -179,11 +202,14 @@ index 0000000..2890508
 +        public static bool InHand { get { return Inside && here.held != null; } }
 +
 +        SaveKeeper keeper; Rig rig; Underground way; Abode room; JsonValue told;
-+        sealed class Held { public JsonValue what; public GameObject shape; public string name, why = "…"; public float half; public int turns; public Vector2 aim = new Vector2(float.NaN, 0f); public bool asking, dirty = true, may; public double x, z, rot; }
-+        Held held; float ready; int page;
++        sealed class Held { public JsonValue what; public GameObject shape; public string name, why = "…"; public float half; public int turns, asks; public Vector2 aim = new Vector2(float.NaN, 0f); public bool asking, doing, dirty = true, may; public float asked; public double x, z, rot; }
++        Held held; float ready, begun, stale = -1f; int page; bool calling, went, shown;
++        /// <summary>How long the engine, and the hall itself, are waited for.</summary>
++        const float Patience = 5f, Coming = 10f;
 +
 +        Hud hud { get { return keeper.Hud; } }
 +        EngineHost Engine { get { return keeper.Engine; } }
++        Vector3 Feet { get { return rig.walker.transform.position; } }
 +
 +        /// <summary>Go home, if they can from here; what stops them is said.</summary>
 +        public static void Go()
@@ -196,41 +222,74 @@ index 0000000..2890508
 +            here.Begin();
 +        }
 +
++        /// <summary>Why they cannot go home from where they are, or null.</summary>
++        string Stopped()
++        {
++            var w = rig.walker;
++            return Underground.Now != null ? "Come out from under the ground first." : rig.Holding || !w.enabled ? "Not yet: the ground is still coming in." : Ferry.Sailing ? "Not from a boat."
++                : w.Flying ? "Land first." : w.riding != null ? "Get down first." : Hunts.Pinned() ? "Not in the middle of a fight." : null;
++        }
++
 +        void Begin()
 +        {
 +            hud.CloseAll();
-+            var w = rig.walker; string no = way != null || Underground.Now != null ? "Come out from under the ground first." : rig.Holding || !w.enabled ? "Not yet: the ground is still coming in." : Ferry.Sailing ? "Not from a boat."
-+                : w.Flying ? "Land first." : w.riding != null ? "Get down first." : Hunts.Pinned() ? "Not in the middle of a fight." : null;
-+            if (no != null) { hud.Toast(no); return; }
++            if (way != null || calling && Time.unscaledTime < begun + Patience) { hud.Toast("You are on your way."); return; }
++            string no = Stopped(); if (no != null) { hud.Toast(no); return; }
++            calling = true; float mine = begun = Time.unscaledTime;
 +            Engine.Home(Hall, v =>
 +            {
++                if (mine != begun) return; calling = false; if (Time.unscaledTime > mine + Patience) return; // too late: they are about something else
 +                if (v == null || v["lock"].AsString().Length > 0) { hud.Toast(v == null ? "Your cave abode could not be read." : "You have no cave abode yet. " + v["lock"].AsString(), 7f); return; }
-+                if (way != null || Underground.Now != null || w.Flying || w.riding != null || rig.Holding) return;
-+                told = v; if (w.Drawn) w.ToggleSword();
-+                var go = new GameObject("The way home"); go.transform.SetPositionAndRotation(w.transform.position, Quaternion.Euler(0, w.transform.eulerAngles.y, 0));
++                string stops = Stopped(); if (stops != null) { hud.Toast(stops); return; }
++                told = v; went = false; begun = Time.unscaledTime;
++                var go = new GameObject("The way home"); Here(go.transform);
 +                way = go.AddComponent<Underground>(); way.title = "Your cave abode"; way.room = Prefab; way.outside = Vector3.zero; way.below = new Vector3(0, Down - go.transform.position.y, 0);
 +                way.entry = new Bounds(Vector3.down * 5000f, Vector3.zero); // nobody walks into it
-+                way.Enter();
 +            });
++        }
++
++        /// <summary>The way out again is where they stand now.</summary>
++        void Here(Transform t) { t.SetPositionAndRotation(Feet, Quaternion.Euler(0, rig.walker.transform.eulerAngles.y, 0)); }
++
++        /// <summary>They do not go after all.</summary>
++        void NoWay(string why) { if (why != null) hud.Toast(why, 7f); Destroy(way.gameObject); way = null; }
++
++        /// <summary>The hall is coming in. They go the moment it is there, or not at all: never later, out of something else.</summary>
++        void Setting()
++        {
++            string no = Stopped();
++            if (no != null) NoWay(no);
++            else if (!way.enabled || Time.unscaledTime > begun + Coming) NoWay("Your hall could not be opened. Please tell the developer.");
++            else if (way.Loaded) { Here(way.transform); if (!way.Pass(true)) return; went = true; if (rig.walker.Drawn) rig.walker.ToggleSword(); }
 +        }
 +
 +        void Update()
 +        {
++            if (Engine != null && (way != null || calling)) Engine.Answer();
 +            if (way == null) return;
-+            if (Engine != null) Engine.Answer();
-+            if (Underground.Now == way && room == null) { room = way.Plan.GetComponent<Abode>(); if (room != null) { room.Stand(told["pieces"]); ready = Time.unscaledTime + 0.5f; } }
-+            if (room != null && Underground.Now != way) { LetGo(); room = null; }
-+            if (room == null) { if (way.Left && !way.Moving) { Destroy(way.gameObject); way = null; } return; }
++            if (!went) { Setting(); return; }
++            if (Underground.Now == way && room == null)
++            {
++                room = way.Plan.GetComponent<Abode>(); stale = -1f; ready = Time.unscaledTime + 0.5f;
++                if (room != null) room.Stand(told["pieces"], Feet);
++            }
++            if (Underground.Now != way) { LetGo(); room = null; if (!way.Moving) NoWay(null); return; }
++            if (room == null) return;
++            room.Shut(Feet);
++            if (stale >= 0f && Time.unscaledTime > stale + Patience) Again();
 +            if (held == null) return;
++            if (held.doing) { if (Time.unscaledTime > held.asked + Patience) { LetGo(); Again(); hud.Toast("That was not answered. Look whether it stands there."); } return; }
 +            var c = rig.controls; if (c == null || !c.World.enabled) return;
-+            if (c.Back.WasPressedThisFrame()) { LetGo(); room.Stand(told["pieces"]); return; }
++            if (c.Back.WasPressedThisFrame()) { LetGo(); room.Stand(told["pieces"], Feet); return; }
 +            if (c.Turn.WasPressedThisFrame()) { held.turns = (held.turns + 1) % 4; held.dirty = true; }
 +            Aim();
 +        }
 +
 +        void LateUpdate()
 +        {
-+            if (room == null || hud.MenuOpen || way.Moving) return;
++            if (keeper == null || hud == null) return;
++            if (room == null || hud.MenuOpen || way == null || way.Moving) { if (shown) { shown = false; hud.Say(null, null, false); } return; } // nobody else wipes these words
++            shown = true;
 +            if (held == null) { hud.Say("Arrange your hall", null, true); return; }
 +            hud.Say((held.may ? "Set down the " : "The ") + held.name.ToLowerInvariant() + (held.may ? "" : " cannot stand there"), (held.may ? "" : held.why + "   ") + rig.controls.Label(rig.controls.Turn) + " turns it, " + rig.controls.Label(rig.controls.Back) + " leaves it be", held.may);
 +        }
@@ -242,18 +301,26 @@ index 0000000..2890508
 +
 +        void Aim()
 +        {
-+            var me = Web(rig.walker.transform.position); var ahead = Quaternion.Euler(0, rig.follow != null ? rig.follow.yaw : rig.walker.transform.eulerAngles.y, 0) * Vector3.forward;
-+            var at = Web(rig.walker.transform.position + ahead * (Ahead + held.half)); at.x = Mathf.Round(at.x * 4f) / 4f; at.y = Mathf.Round(at.y * 4f) / 4f;
++            var ahead = Quaternion.Euler(0, rig.follow != null ? rig.follow.yaw : rig.walker.transform.eulerAngles.y, 0) * Vector3.forward;
++            var at = Web(Feet + ahead * (Ahead + held.half)); at.x = Mathf.Round(at.x * 4f) / 4f; at.y = Mathf.Round(at.y * 4f) / 4f;
 +            if (at != held.aim) { held.aim = at; held.dirty = true; }
-+            if (!held.dirty || held.asking) return;
-+            held.dirty = false; held.asking = true; var h = held; Ask(h, me);
-+            Engine.Arrange(h.what.Stringify(), false, v => { h.asking = false; if (h != held || v == null) return; Show(v); });
++            if (held.asking && Time.unscaledTime > held.asked + Patience) { held.asking = false; held.dirty = true; }
++            if (held.dirty && !held.asking) Ask(false);
 +        }
 +
-+        static void Ask(Held h, Vector2 me)
++        /// <summary>Asked of the engine; with `commit`, done if it may be. An answer to an older asking is not listened to.</summary>
++        void Ask(bool commit)
 +        {
++            var h = held; var me = Web(Feet); h.dirty = false; h.asking = true; h.doing = commit; h.asked = Time.unscaledTime; int mine = ++h.asks;
 +            h.what["x"] = JsonValue.Of((double)h.aim.x); h.what["z"] = JsonValue.Of((double)h.aim.y); h.what["turns"] = JsonValue.Of((double)h.turns);
 +            var m = JsonValue.NewObject(); m["x"] = JsonValue.Of((double)me.x); m["z"] = JsonValue.Of((double)me.y); h.what["me"] = m;
++            Engine.Arrange(h.what.Stringify(), commit, v =>
++            {
++                if (h != held || mine != h.asks) { if (commit) Again(); return; }
++                h.asking = h.doing = false;
++                if (commit && v != null && v["done"].Bool) { LetGo(); Again(); Sound(0.5f); return; }
++                if (v == null) h.dirty = true; else Show(v);
++            });
 +        }
 +
 +        void Show(JsonValue v)
@@ -265,24 +332,28 @@ index 0000000..2890508
 +        /// <summary>The use key, at home: always this room's. True when it was taken.</summary>
 +        public static bool Press()
 +        {
-+            if (!Inside) return false; if (Time.unscaledTime < here.ready || here.hud.MenuOpen) return true;
-+            if (here.held == null) here.Menu(); else here.SetDown(); return true;
++            if (!Inside) return false; if (Time.unscaledTime < here.ready || here.hud.MenuOpen || here.way == null || here.way.Moving) return true;
++            if (here.held != null) here.SetDown(); else if (here.stale < 0f) here.Menu(); // never by a list that is out of date
++            return true;
 +        }
 +
 +        void SetDown()
 +        {
 +            // Only what they have been shown: the answer for this very spot is in, and it is yes.
 +            if (held.dirty || held.asking) return; if (!held.may) { hud.Toast(held.why); return; }
-+            var h = held; h.asking = true; Ask(h, Web(rig.walker.transform.position));
-+            Engine.Arrange(h.what.Stringify(), true, v => { h.asking = false; if (h != held) return; if (v == null || !v["done"].Bool) { if (v != null) Show(v); held.dirty = true; return; } LetGo(); Again(); Sound(0.5f); });
++            Ask(true);
 +        }
 +
 +        void Sound(float loud) { if (Soundscape.Here != null) Soundscape.Here.Play("step-wood", loud, 0.7f); }
 +
 +        void LetGo() { if (held != null && held.shape != null) Destroy(held.shape); held = null; }
 +
-+        /// <summary>The room looked at again, as the engine has it now.</summary>
-+        void Again() { Engine.Home(Hall, v => { if (v == null || room == null) return; told = v; if (held == null) room.Stand(told["pieces"]); }); }
++        /// <summary>The room looked at again, as the engine has it now. Until it is, nothing is chosen from the old list.</summary>
++        void Again()
++        {
++            if (room == null) return; float mine = stale = Time.unscaledTime;
++            Engine.Home(Hall, v => { if (v == null || room == null || mine != stale) return; stale = -1f; told = v; if (held == null) room.Stand(told["pieces"], Feet); });
++        }
 +
 +        void Take(JsonValue what, string kind, string name, double half, int index)
 +        {
@@ -318,7 +389,7 @@ index 0000000..2890508
 +                if (ring.Count > Some) hud.Button(m, "More from your Storage Ring", () => { page++; hud.CloseAll(); Menu(); });
 +            }
 +            if (told["cut"].Items.Count > 0) hud.Button(m, "Clear the way to the door", () => { hud.CloseAll(); Do(One("clear", -1, null)); });
-+            hud.Button(m, "Go back out", () => { hud.CloseAll(); way.Leave(); });
++            hud.Button(m, "Go back out", () => { hud.CloseAll(); way.Pass(false); });
 +            hud.Button(m, "Done", () => hud.Close());
 +        }
 +
@@ -328,7 +399,7 @@ index 0000000..2890508
 +            if (index >= 0) { o["index"] = JsonValue.Of((double)index); o["kind"] = JsonValue.Of(kind); } return o;
 +        }
 +
-+        void Do(JsonValue what) { Engine.Arrange(what.Stringify(), true, v => { if (v != null && v["why"].AsString().Length > 0) hud.Toast(v["why"].AsString()); else Sound(0.4f); Again(); }); }
++        void Do(JsonValue what) { stale = Time.unscaledTime; Engine.Arrange(what.Stringify(), true, v => { if (v != null && v["why"].AsString().Length > 0) hud.Toast(v["why"].AsString()); else Sound(0.4f); Again(); }); }
 +    }
 +}
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Controls.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Controls.cs
@@ -432,56 +503,21 @@ index d445840..26f6453 100644
              if (Engine != null && !engineStopped)
              {
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
-index baa0036..8221a9e 100644
+index baa0036..e570dd1 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Underground.cs
-@@ -34,11 +34,19 @@ namespace AscendantDao.Game
-         Household people;
-         RoomPlan.Place arrive, leave;
-         float next, sight;
--        bool moving;
-+        bool moving, called;
-         static Rig rig;
-         Crowd crowd; // of its own land: two can be there at once at a border
- 
-         public bool Loaded { get { return plan != null; } }
-+        /// <summary>On the way in or out, behind the fade.</summary>
-+        public bool Moving { get { return moving; } }
-+        /// <summary>They have been in, and are out again.</summary>
-+        public bool Left { get; private set; }
-+        /// <summary>Gone into without being walked into, as soon as it is in (the way home, AbodeHome.cs).</summary>
-+        public void Enter() { called = true; }
-+        /// <summary>Out again, without walking to the door.</summary>
-+        public void Leave() { if (Now == this && !moving) StartCoroutine(Go(false)); }
-         public RoomPlan Plan { get { return plan; } }
-         /// <summary>The cavern's own frame.</summary>
-         public Transform Frame { get { return plan != null ? plan.transform : transform; } }
-@@ -66,7 +74,7 @@ namespace AscendantDao.Game
-             if (Now == this)
-             {
-                 // Carried off by something else (a check, a later way to travel): no longer down here.
--                if (you.y > plan.transform.position.y + 40f) { Now = null; Light(false); return; }
-+                if (you.y > plan.transform.position.y + 40f) { Now = null; Left = true; Light(false); return; }
-                 if (InFrame(plan.transform, you).z > leave.at.z) StartCoroutine(Go(false));
-                 return;
-             }
-@@ -74,6 +82,7 @@ namespace AscendantDao.Game
-             if (plan == null && coming == null && far < Reach) coming = Resources.LoadAsync<GameObject>(room);
-             else if (plan != null && far > Reach + 20f) { if (people != null) people.Gone(); people = null; Destroy(plan.gameObject); plan = null; }
-             if (plan != null && Now == null && !rig.Holding && rig.walker.riding == null && !rig.walker.Flying && entry.Contains(InFrame(transform, you)) && !Hunts.Pinned()) StartCoroutine(Go(true));
-+            else if (called && plan != null && Now == null && !rig.Holding && rig.walker.riding == null && !rig.walker.Flying && !Hunts.Pinned()) { called = false; StartCoroutine(Go(true)); }
-         }
- 
-         static Vector3 InFrame(Transform t, Vector3 at) { return t.InverseTransformPoint(at + Vector3.up * 0.5f); }
-@@ -101,7 +110,7 @@ namespace AscendantDao.Game
-                 else { Put(Mouth, MouthFacing); if (people != null) people.Tick(false, false); }
-             }
-             yield return null; yield return null; // the camera has come round behind them
--            w.frozen = held;
-+            w.frozen = held; if (!down) Left = true;
-             yield return Curtain.Draw(0f, Fade);
+@@ -106,6 +106,11 @@ namespace AscendantDao.Game
              moving = false;
          }
+ 
++        /// <summary>On the way in or out, behind the fade.</summary>
++        public bool Moving { get { return moving; } }
++        /// <summary>In, or out again, without walking there (the way home, AbodeHome.cs, which first asks whether they may). False when it cannot be now.</summary>
++        public bool Pass(bool down) { if (plan == null || moving || (down ? Now != null : Now != this)) return false; StartCoroutine(Go(down)); return true; }
++
+         void Put(Vector3 at, float facing)
+         {
+             RaycastHit h; if (Physics.Raycast(at + Vector3.up * 1.2f, Vector3.down, out h, 3f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore)) at = h.point;
 diff --git a/unity/tools/sync-models.mjs b/unity/tools/sync-models.mjs
 index 5b7ab28..3651725 100644
 --- a/unity/tools/sync-models.mjs

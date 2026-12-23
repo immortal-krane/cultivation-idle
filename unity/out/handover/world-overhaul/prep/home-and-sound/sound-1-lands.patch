@@ -1,9 +1,9 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/LandSound.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/LandSound.cs
 new file mode 100644
-index 0000000..879ffa5
+index 0000000..4c5a25e
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/LandSound.cs
-@@ -0,0 +1,117 @@
+@@ -0,0 +1,125 @@
 +// What each land sounds like beside the others: how much of the common birds, fields, night insects and wind it has, and what
 +// is heard there now and then, from somewhere about. The voices are made by code (LandVoice.cs) until there are recordings:
 +// put one in Assets/Models/sounds as land-<voice>-0.ogg and it is used instead, with nothing here changed.
@@ -50,6 +50,14 @@ index 0000000..879ffa5
 +        static readonly Air Plain = A(1f, 1f, 1f, 0f, 0.03f, 6000f, false);
 +        static readonly Call Dripping = C("drip", Where.Any, 0, 24, 5, 18, 0.22f, 0.75f, 1.2f);
 +
++        /// <summary>Lands whose mines are dry. A spring drips anywhere; what is no cave (the cave abode, a buried court) nowhere.</summary>
++        static readonly HashSet<string> Dry = new HashSet<string> { "mirageSands", "emberWastes", "redDust", "fallenBattlefield" };
++        public static bool Drips(string land, string room)
++        {
++            if (room == null || !room.StartsWith("Rooms/cavern")) return false;
++            return room.EndsWith("cavernSpring") || !Dry.Contains(land ?? "") && !room.Contains("Court");
++        }
++
 +        public static Air Of(string land) { Air a; return land != null && Lands.TryGetValue(land, out a) ? a : Plain; }
 +
 +        readonly Transform under; readonly System.Func<string, AudioClip> recorded;
@@ -83,7 +91,7 @@ index 0000000..879ffa5
 +            var c = AudioClip.Create("land-" + d.Key, d.Value.Length, 1, LandVoice.Rate, false); c.SetData(d.Value, 0); made[d.Key] = c;
 +        }
 +
-+        /// <summary>Looked at a few times a second. `cave`: under the ground, in rock. `still`: nothing calls now (a roof, a fight, high up, at home).</summary>
++        /// <summary>Looked at a few times a second. `cave`: under the ground, where water drips. `still`: nothing calls now (a roof, a fight, high up, at home).</summary>
 +        public void Look(string id, Vector3 at, float hour, float street, float rain, bool cave, bool still)
 +        {
 +            Fill(); string here = cave ? "cave" : id ?? "";
@@ -321,7 +329,7 @@ index 0000000..11a0dba
 +    }
 +}
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs
-index 1718823..77fb778 100644
+index 1718823..fab947f 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs
 @@ -20,7 +20,7 @@ namespace AscendantDao.Game
@@ -360,7 +368,7 @@ index 1718823..77fb778 100644
 +            Want("amb-wind", below ? 0.05f : Mathf.Max(Mathf.Max(wind * 0.5f * wall, air.wind * wall), Mathf.Max(rush * 0.55f, high * 0.22f)), below ? 400f : roofed ? 900f : Mathf.Max(air.dull, 6000f * wind) + 14000f * rush, 0.85f + 0.5f * rush, 0.8f);
 +            Made("insects-loop", air.insects * wild * (0.55f + 0.45f * day) * wall, cut);
 +            Made("surf-loop", air.sea && !below ? 0.5f * lands.Sea(at) * low * wall * (1f + 0.5f * wind) : 0f, cut);
-+            bool cave = below && Underground.Now.room.Contains("cavern"); // the cave abode is no cave: nothing drips at home
++            bool cave = below && LandSound.Drips(land, Underground.Now.room);
 +            lands.Look(land, at, hour, street, rain, cave, below && !cave || roofed || over > 25f || Hunts.Pinned());
  
              // The two nearest waters, each from its own side. A source keeps its water until a much nearer one comes.

@@ -49,6 +49,8 @@ for (const r of rows) for (const c of r.calls) {
   if (!voices.includes(c.voice) || !(a >= 0 && b <= 24 && a !== b && least >= 4 && most > least && loud > 0 && loud <= 0.3 && low <= high && low >= 0.5 && high <= 1.7)) say(false, `${r.id}: ${c.voice} ${c.n}`);
 }
 say(rows.every((r) => r.calls.length > 0), 'every land has at least one call of its own');
+const dry = [...table.match(/ Dry = [^{]*\{([^}]*)\}/)[1].matchAll(/"(\w+)"/g)].map((m) => m[1]);
+say(dry.length > 0 && dry.every((d) => ids.includes(d)), `caves are dry in ${dry.join(', ')}`);
 const same = rows.map((r) => r.head.join() + r.calls.map((c) => c.voice + c.n).join());
 say(new Set(same).size === rows.length, 'no two lands are alike');
 console.log(bad ? `${bad} BAD` : 'all good, and nobody has heard any of it');
