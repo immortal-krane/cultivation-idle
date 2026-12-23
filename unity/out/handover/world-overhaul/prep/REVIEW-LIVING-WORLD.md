@@ -148,3 +148,16 @@ One line, read against `sound-2-actions`. It goes on after that and `3-small-bir
 - The bird check still measures its time once with and once without. Only the small life is measured with, without and with again.
 
 **Worth doing, not needed:** the birds' near view does not heed awnings (`FollowCamera.Solid` leaves them out), and birds come down in markets. A picture full of cloth means that. `~(1 << 2)` as the mask in `BirdTour.Near` avoids it. **Done in `78e91ca7`:** that one line changed and nothing else; still cleared.
+
+# Smoke that can be seen: `living-world/smoke-seen.patch` (`3e330550`)
+By `cleanup-1-4`, 2026-12-23. By reading; not compiled by anybody, not run. **Verdict: cleared. Compile it before the pack.**
+
+- **The chimneys are right, in Frostpeak too.** I held the draft against the Blender code and the exported houses in `kit.json`. All eighteen homes of the two lands (nine each) have a chimney and no `within` box of their own, so adding 0.2 and 0.3 m back gives exactly the model's width and depth. The usual chimney (0.55, 0.35) comes to -0.275 and -0.175 in Unity, and only Frostpeak's `HouseF` has another (-0.5, 0.3), which comes to 0.25 and -0.15. The Coast's `HouseF` has the usual one, as the draft has it.
+- **Mirrored houses** are mirrored by their scale, and the place goes through the same transform: right.
+- **The array:** 48 in the shader and in `Most`; no other place names the number. The mesh has 4,608 points, far under the limit. On Lighter the cap is 24, and the extra ones die down when the setting is changed.
+- **Hard lines at the roof:** little to fear. A puff is nearly clear while it is still in the roof, and by the time it is solid (half a second) it has climbed about 1.3 m. Look all the same where the wind drives it along a ridge.
+- **The outlines** are drawn before the smoke, so no ink line shows on top of it.
+- **To look at first: noon.** The white is now 1.10 times the light, so in full sun it may glow. If so, lower 1.10 before 0.8.
+- **Frame time:** up to 1,152 larger puffs, each with more work. The worst place is not the street but flying low through a town's smoke at 18:00. Take that view with and without `-nosmoke`.
+
+**Advised, not needed for the pack:** `views/smoke.txt` has no view of the Coast and none of a kiln, though both are changed. One of each, and one from low in the air among the roofs at dusk.

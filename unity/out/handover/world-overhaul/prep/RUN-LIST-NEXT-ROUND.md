@@ -260,7 +260,7 @@ None of this holds up part A. Each goes in when it is drafted, read by somebody 
 What each of the drafts from `faults/` mends, and why: `AFTER-16-LANDS.md`, lands 6 to 8 and lands 9 to 12.
 
 # Faults seen in the pictures of A1 and A5
-From `SECOND-LOOK-A1-A5.md`, 2026-12-23. Drafters named by the coordinating session. **None holds up B1, and no land is rebuilt for one of these alone.** Nothing below is drafted or cleared yet. A cleared draft that needs only a pack goes into the next pack not yet begun.
+From `SECOND-LOOK-A1-A5.md`, 2026-12-23. Drafters named by the coordinating session. **None holds up B1, and no land is rebuilt for one of these alone.** Only what says so below is drafted and cleared. A cleared draft that needs only a pack goes into the next pack not yet begun.
 
 | | What the player sees | Who drafts | Where it may go, once cleared |
 | --- | --- | --- | --- |
@@ -272,7 +272,7 @@ From `SECOND-LOOK-A1-A5.md`, 2026-12-23. Drafters named by the coordinating sess
 | 6 | The tiger stands in people, door frames and the player | prep-code | the next pack; after `1-people-mind`, which is in |
 | 7 | The player hides the person spoken to | prep-code | the next pack, tried together with 1: both turn the camera |
 | 8 | Every mine has the same ore colours; red ore on red rock | lands-6-8 | the next pack; if it needs the kit, with that run's Blender step |
-| 9 | Chimney smoke cannot be seen as smoke | living-world | the next pack; the same pictures as `cheap-wins/roof-smoke` |
+| 9 | Chimney smoke cannot be seen as smoke | living-world | **Drafted and cleared by reading** (`living-world/smoke-seen`, `REVIEW-LIVING-WORLD.md`, at the end); **not compiled by anybody: compile before the pack**. B2's pack. B1's only if it compiles before that pack begins, and then the clouds are measured with `-nosmoke`. Pack only; comes out alone. `views/smoke.txt` twice, the second time with `-nosmoke`; look at noon first |
 | 10 | Falling snow whitens nothing | nobody | **Not a fault: left out on purpose.** `docs/STEAM-BUILDING-KITS.md`, "Weather": "Snow does not lie yet". Snow that lies is the cold lands' own, by height. By the weather rule (`src/world3d/sky.ts`) it snows only in Frostpeak, Kunlun and Cloudpiercer; the bare street in the picture is Cloudrest, where the check forced it. Letting it settle would be new work, for later and only if the owner wants it |
 
 Butterflies are closed: the owner said "Yes, keep them". The second look's words on them stand as an observation only.
