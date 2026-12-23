@@ -2,7 +2,8 @@
 
   Room0  the lower terrace: entrance hall, sledges, a corridor right round the prayer hall, four cells, the wash room, the common room,
          the sick room, rope and timber, the count of strokes, the store; two stairs
-  Room1  the prayer hall, two storeys high under the bell, and the gallery that looks down into it
+  Room1  the prayer hall, two storeys high under the bell, and the gallery that looks down into it: the keepers' names, old counts, old
+         bowls, and embers to sit at
 
 The way in is in the lower terrace's front, on the ground, left of the great stair: the lower terrace cannot be walked to. All that is
 above stays as it is: both outer stairs, the rails, the bell and the whole upper terrace, where it is struck. Under each of the bell's
@@ -14,7 +15,7 @@ from mathutils import Matrix
 
 import landmarks as L
 import parts as P
-from furniture import altar, bed, books, chest, desk, lamp, lamp_stand, mat, pot, rack, stores, stove, vat
+from furniture import altar, bed, books, chest, desk, lamp, lamp_stand, mat, pot, rack, rug, stores, stove, vat
 from insides import House
 from sectpieces import BLUE, RED, banner, bench, censer, cushion, dais, drawers, long_table, pillar
 
@@ -157,6 +158,29 @@ def bowl(r, x, y, z, s):
     r.m.lathe([(0, 0.1), (0.1 * s, 0.1), (0.2 * s, 0.2), (0.23 * s, 0.36), (0.205 * s, 0.36), (0.17 * s, 0.2), (0, 0.13)], mat('kitBronze'), n=14, M=M)
 
 
+def brazier(r, x, y, z):
+    """A bronze bowl of embers, low enough to warm one's hands at sitting down."""
+    M = r.at(x, y, z)
+    r.m.lathe([(0, 0), (0.3, 0), (0.24, 0.12), (0.42, 0.34), (0.44, 0.42), (0.36, 0.42), (0.3, 0.34), (0, 0.32)], mat('kitBronze'), n=12, M=M, smooth=False)
+    r.m.lathe([(0.3, 0.36), (0.18, 0.44), (0, 0.47)], mat('lanternPaperffa040'), n=8, M=M, smooth=False)
+    r.solid(M, (-0.4, -0.4, 0), (0.4, 0.4, 0.45))
+    r.light(x, y, z + 0.9, 5.0)
+
+
+def bowl_shelf(r, x, y, z):
+    """Along the left wall: the bowls that have rung themselves thin, kept because they were listened to."""
+    t = r.dark
+    for v in (-1.3, 0.0, 1.3):
+        r.m.box((x - 0.2, y + v - 0.03, z), (x + 0.2, y + v + 0.03, z + 1.5), t['Z'])
+    for k in range(3):
+        top = z + 0.4 + 0.52 * k
+        r.m.box((x - 0.22, y - 1.36, top - 0.04), (x + 0.22, y + 1.36, top), t['Y'])
+        for i, v in enumerate((-1.02, -0.66, -0.28, 0.3, 0.68, 1.02)):
+            if (i + 2 * k) % 5 != 4:  # a gap here and there
+                bowl(r, x, y + v, top, 0.55 + 0.12 * ((i + k) % 3))
+    r.cols.append([x - 0.22, y - 1.36, z, x + 0.22, y + 1.36, z + 1.6])
+
+
 def lower(h, r):
     door = [(-7.0, -17.3), (-7.0, -14.6)]
     into = [*door, (0.0, -13.4), (0.0, -9.4)]
@@ -207,11 +231,7 @@ def lower(h, r):
     way = [*right, (10.5, -5.0), (12.9, -5.0)]
     long_table(r, r.at(14.2, -6.4, Z, 90), 4.6, 'monk', way)
     del r.spots[-4:]  # two of them sit down in the evening, not the whole house
-    P_ = r.at(14.0, -1.6, Z)
-    r.m.lathe([(0, 0), (0.3, 0), (0.24, 0.12), (0.42, 0.34), (0.44, 0.42), (0.36, 0.42), (0.3, 0.34), (0, 0.32)], mat('kitBronze'), n=12, M=P_, smooth=False)
-    r.m.lathe([(0.3, 0.36), (0.18, 0.44), (0, 0.47)], mat('lanternPaperffa040'), n=8, M=P_, smooth=False)
-    r.solid(P_, (-0.4, -0.4, 0), (0.4, 0.4, 0.45))
-    r.light(14.0, -1.6, Z + 0.9, 5.0)
+    brazier(r, 14.0, -1.6, Z)
     rack(r, r.at(15.66, -1.4, Z, -90), 2.2, 'pottery', h=1.7)
     lamp(r, 13.6, -6.4, TOP, drop=0.4, reach=7.0)
 
@@ -294,6 +314,18 @@ def hall(h, r):
     r.spot('sit', r.at(-1.0, 10.3, Z1), 0, -0.05, 0, way=[])
     for x in (-3.2, 3.2):
         pot(r, r.at(x, 10.25, Z1), 1.2)
+    # Where the old ones sit when the bell is struck: a rug, embers, and two seats at them.
+    rug(r, r.at(0, 8.75, Z1 + 0.016), 4.2, 1.9, cloth=BLUE)
+    brazier(r, 0, 8.75, Z1)
+    for s in (-1, 1):
+        cushion(r, r.at(s * 1.3, 8.75, Z1 + 0.03), RED)
+        banner(r, r.at(s * 5.3, 10.56, Z1 + 2.7), w=0.9, h=2.1, cloth='kitClothd8cdb2')
+        for y, cloth in ((-6.6, 'kitClothd8cdb2'), (-3.8, BLUE), (-1.0, 'kitClothd8cdb2'), (1.8, BLUE), (7.0, BLUE)):
+            banner(r, r.at(s * 10.56, y, Z1 + 2.7, -s * 90), w=0.9, h=2.1, cloth=cloth)
+    # Against the side walls, past the heads of the stairs: the years' counts that no longer fit below, and the old bowls.
+    for y in (3.75, 5.0):
+        books(r, r.at(10.38, y, Z1, -90), w=1.15, h=1.9)
+    bowl_shelf(r, -10.36, 4.4, Z1)
     for x in (-8.9, 8.9):
         for y in (-8.9, 8.9):
             lamp(r, x * 1.05, y * 1.05, HIGH, drop=1.0, reach=8.0)
