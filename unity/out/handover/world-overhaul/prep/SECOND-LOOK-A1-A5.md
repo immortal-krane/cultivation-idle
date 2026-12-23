@@ -65,4 +65,23 @@ A picture proves nothing about movement or sound. Paths are under `unity/out/`.
 Market streets, Cinderforge at dusk, fireflies on the night knoll, the ten mines' own rock colours, the forge, rain with wet ground and none indoors. Birds at the player's feet read clearly as sparrows. Story text is easy to read. No broken limbs.
 
 ## Not judged
-Movement and sound; a near green hill against the sky; 44 of 135 mine and cave pictures; 40 of 82 walking ones; most of `frames-old`; `a5/frames2`, `a5/lighter` and `a5/under`.
+Movement and sound; a near green hill against the sky; 40 of 82 walking ones; most of `frames-old`; `a5/frames2` and `a5/lighter`.
+
+# The rest of the mines and caves, looked at 2026-12-23, about 10:00
+All of A1's 135 mine and cave pictures have now been seen, and A5's too. I compared the two packs point by point: about half of A5's pictures match A1's. I looked at the other 65 or so, and at A1's 42 left over, four to a page at half size, with four opened in full. All **(me)**.
+
+**In short:** nothing is broken, missing or floating in any mine. The mood and the rock of each land are good. Two things are new, and one of them is in the check, not the game.
+
+| | What | Pictures | Idea |
+| --- | --- | --- | --- |
+| 11 | **For the check: from about 09:23:36 the view tips down from above.** Kunlun, the Coast, Ember, the Battlefield and Mirage show heads and floor, and four of the five mouths lose their gate. The check still says 28 PASS. Cause, read in the code: the camera obeys the mouse while this check runs (`CavernTour.cs` never sets `handsOff`, as `Bench` and `CharacterCheck` do). *Guess:* somebody used the mouse. A1's pictures of these mines are straight and can be used | `a5/under`, those five lands; also `cloudpiercer-mine-6`, `-7`, `mineKilnrow-7` to `-9` | Set `handsOff` in the tours, and the tilt with the turn. Pack. Until then, hands off the mouse during a check |
+| 12 | **It snows on Red Dust's red desert.** Small | `under-redDust-mine-mouth` (A5) | The check had just come from Cloudpiercer, where it snowed, and weather takes 40 s to change (`Weather.cs`). *Guess:* a player crossing by ferry could see the same. Start afresh when the land changes at a jump. Pack |
+
+**Small, new**
+- The carts and heaps outside the mouths hold the same blue-white stones in every land, whatever is dug inside: seen at Cloudpiercer, Red Dust, Kilnrow, Ember, the Battlefield, Kunlun, the Coast and Mirage. To check: whether `mine-ore` reaches the yard, or only the mine.
+- Mossy green rocks and ferns stand round the mouths in the red desert, `under-redDust-mineKilnrow-mouth`.
+- Black cracks, some as wide as an arm, run where two pieces of rock meet: `under-fallenBattlefield-mine-5-ore`, `under-leviathanCoast-mine-0-arrive`.
+- The beam at the way in fills the top quarter of the view on arriving, and its grain breaks in the middle: `under-leviathanCoast-mine-0-arrive` (A1).
+- Miners only stand, all in the same clothes, beside the ore. Nobody digs.
+
+**Known, seen again:** ore colours, dark ore on dark rock, lanterns standing on the floor by their hanging rod, blank boards over the mouths.
