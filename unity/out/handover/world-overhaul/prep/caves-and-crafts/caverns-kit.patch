@@ -1,0 +1,36 @@
+diff --git a/art/blender/steamkit/build.py b/art/blender/steamkit/build.py
+index eb6beea..e084cde 100644
+--- a/art/blender/steamkit/build.py
++++ b/art/blender/steamkit/build.py
+@@ -221,7 +221,9 @@ def _tinted(base, hexcol, size, axis=None):
+ # Under the ground the rock and the floor are Unity's own (Cave.shader), each in its colour. By the building and not by a name of its
+ # own: a new name would lay the shared sheet out afresh, and every land already built would wear the old places on the new one.
+ CAVE = {'crag868b82': 'Rock_868b82', 'caveDark1': 'Rock_66675f', 'caveRed': 'Rock_8a4430', 'caveRedLoose': 'Rock_96503a',
+-        'caveFloor': 'Floor_57503f', 'mineFloor': 'Floor_4a4036', 'caveRedFloor': 'Floor_6b3a28'}
++        'caveFloor': 'Floor_57503f', 'mineFloor': 'Floor_4a4036', 'caveRedFloor': 'Floor_6b3a28',
++        'caveTan': 'Rock_958d7a', 'caveTanLoose': 'Rock_a0967f', 'caveTanFloor': 'Floor_74695a', 'caveAsh': 'Rock_57504e', 'caveAshLoose': 'Rock_625a56',
++        'caveAshFloor': 'Floor_4a4139', 'caveGreen': 'Rock_5c7567', 'caveGreenLoose': 'Rock_6a8375', 'caveGreenFloor': 'Floor_4a5246'}
+ 
+ 
+ def material_target(name):
+diff --git a/art/blender/steamkit/caves.py b/art/blender/steamkit/caves.py
+index 29f73b4..6755f4b 100644
+--- a/art/blender/steamkit/caves.py
++++ b/art/blender/steamkit/caves.py
+@@ -1,6 +1,7 @@
+ """What lies behind a mine's mouth where it is not the Foothills' mine: Kilnrow's (Red Dust), a set with its own colour sheet, `--set caves`.
+ Carved and lit as the Foothills' caverns are (caverns.py); `cavern_<village>` lies behind that village's mouth.
+ """
++import importlib
+ import math
+ import sys
+ 
+@@ -144,6 +145,8 @@ def red(plan):
+ 
+ 
+ PLANS = {'kilnrow': (red(kilnrow), 'cavern_kilnrow', 0.24)}
++for land in ('kunlun', 'fallenBattlefield', 'soulValley'):  # a land's own mine, `cavern_<land>`, each in a file of its own
++    PLANS.update(importlib.import_module('cave_' + land).PLANS)
+ caverns.PLANS.update({k: v[0] for k, v in PLANS.items()})
+ CAVERNS = [(v[1], 10.0, 10.0, {'cavern': k, 'rough': v[2]}) for k, v in PLANS.items()]
+ BUILDINGS = []
