@@ -1,0 +1,18 @@
+# the grass trial round Cloudrest (faults/grass-trial.patch): one pack, the same list twice, the first time with -turf 0, then with -turf 0.5 (and -turf 0.8 if it is too quiet)
+# the grass places were read from the ground paint of the land as built on 2026-12-22; up to 290 m from the square it is whole, at 380 m it has ended
+# must change: grass
+turf-south        eye -130 -250 1.7 60 8 0 hour=10
+turf-feet         eye -130 -250 1.7 60 45 0 hour=10
+turf-low-sun      eye -130 -250 1.7 60 8 0 hour=17
+turf-rain         eye -130 -250 1.7 60 25 0 hour=10 weather=rain
+turf-repeat       eye -130 -250 12 60 40 0 hour=10
+turf-person       stand -70 265 0 240 5 12 hour=10
+# the edge of the trial: six pictures on a run outwards through it
+turf-edge         run -275 -25 0 270 7 14 hour=10 burst=6 every=2.5
+# the town: earth and stone, hardly any change
+turf-gate         stand 0 215 0 0 6 6.5 hour=10
+turf-square       stand 38 2 0 270 9 6.5 hour=10
+turf-air          eye -130 -330 60 30 30 0 hour=10
+# must be the same in both
+turf-just-outside eye -380 -100 1.7 270 20 0 hour=10
+turf-far-land     eye 1249 -249 2 59 8 0 hour=10

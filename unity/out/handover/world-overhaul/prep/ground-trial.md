@@ -1,4 +1,29 @@
-# Grass trial round Cloudrest (draft on paper, 2026-12-22)
+# Grass trial round Cloudrest (plan 2026-12-22, code 2026-12-23)
+
+> **The code is written: `faults/grass-trial.patch`, with the views `views/turf.txt`. Not applied, not compiled, not seen in the game.** Where this section and the plan below differ, this section holds.
+>
+> **To put it in, in this order (B2, before the Azure Foothills are built):**
+> 1. Apply the patch. Commit `unity/.gitignore` with it, before anything else is done.
+> 2. `git check-ignore -v unity/AscendantDaoSteam/Assets/World/Bought/turf.png unity/AscendantDaoSteam/Assets/World/Bought/turf.png.meta unity/AscendantDaoSteam/Assets/World/Bought.meta` must answer three times.
+> 3. `node unity/tools/turf.mjs` makes the two pictures. It asks git itself, and writes nothing if the rule is missing or not committed, or if git tracks anything in that folder.
+> 4. Build the Azure Foothills. The report must say "Grass trial: ... is on the ground round Cloudrest". Without the pictures it says LEFT OUT and the grass is today's.
+> 5. Pack. Then the views twice, `-turf 0` and `-turf 0.5`, into two folders. Each line of `savecheck-views.txt` says how strong it was and on how many tiles the picture is.
+> 6. Before every commit: `git ls-files unity/AscendantDaoSteam/Assets/World/Bought` prints nothing.
+>
+> **The switch:** `Turf.Strength` in `Scripts/Game/Turf.cs`. 0 is off, everywhere, and needs a pack but no land rebuilt.
+>
+> **Changed from the plan:**
+> - The strength is set by the game (`Turf.cs`), not kept in `Ground.mat`. So one pack shows both, and also stronger (`-turf 0.8`) or with the photo's bumps (`-turf 0.5,0.3`; off otherwise).
+> - Only the Azure Foothills' ground gets the pictures. In every other land they are missing, which changes nothing, and the circle is not there either.
+> - It is laid on after the land's own colour, so the green stays the same on average.
+> - **Views:** in this tour a downward look is a positive number, so the plan's `-8` and `-45` looked up into the sky. Its grass places at 330 m were in the part that fades. The new ones were read from the built ground's own paint: whole grass at 282 m (130 W, 250 S) and by the north wall.
+>
+> **Tried outside the game:** the pictures come out with an average of 1.000, and at half strength 98 of 100 points lie between 0.84 and 1.23 times the land's colour.
+>
+> **Frame cost, reckoned and not measured:** two more picture reads and one noise for each grass pixel within 40 m of the eye and round Cloudrest; four reads with the bumps. Elsewhere a few sums for each ground pixel, also with `-turf 0`, so the two rounds do not show that part: hold `turf-far-land` against the pack before. It may cost 0.3 ms at most.
+>
+> **Known limits:** the city wall stands 216 to 256 m out, so whole-strength grass outside it is a strip of 35 to 75 m; then it fades. If the owner wants to judge more of it, `Turf.Reach` is one number, but that is a wider trial than was agreed.
+
 
 **Agreed by the owner:** a trial with three free Poliigon ground textures. **Not agreed:** using them in all lands.
 **This trial:** grass only, within Cloudrest's reach. Soil and sand wait. It is separate from the last build round and starts only when the coordinating session says the owner has finished playing. Nothing here is applied, compiled or seen in the game.

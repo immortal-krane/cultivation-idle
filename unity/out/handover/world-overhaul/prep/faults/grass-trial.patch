@@ -1,0 +1,261 @@
+diff --git a/unity/.gitignore b/unity/.gitignore
+index 63ccc79..3b19c68 100644
+--- a/unity/.gitignore
++++ b/unity/.gitignore
+@@ -1,4 +1,8 @@
+ # The Unity prototype keeps its own ignore rules, apart from the website's.
++# Bought textures and everything made from them: their licence bans sharing the files, and this repo is public.
++# Never stage anything from here by force. tools/turf.mjs asks git for this rule before it writes.
++AscendantDaoSteam/Assets/World/Bought/
++AscendantDaoSteam/Assets/World/Bought.meta
+ # Unity's generated folders
+ AscendantDaoSteam/[Ll]ibrary/
+ AscendantDaoSteam/[Tt]emp/
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandBuild.cs b/unity/AscendantDaoSteam/Assets/Editor/LandBuild.cs
+index bed6a5a..06863d6 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandBuild.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandBuild.cs
+@@ -103,7 +103,7 @@ namespace AscendantDao.EditorTools
+             GrassKinds();
+             sharedSheets = true; try { Rooms(); } finally { sharedSheets = false; } // shared by every region: before the region's own colours
+             RegionalColours(); DropSheets(); // a house set's sheet made for the rooms had neither this land's colours nor its snow
+-            var mat = new Material(Shader.Find("AscendantDao/GroundTerrain")) { name = land.title + " ground" }; mat.EnableKeyword("_TERRAIN_INSTANCED_PERPIXEL_NORMAL");
++            var mat = new Material(Shader.Find("AscendantDao/GroundTerrain")) { name = land.title + " ground" }; mat.EnableKeyword("_TERRAIN_INSTANCED_PERPIXEL_NORMAL"); TurfTrial.Put(mat, id, report);
+             AssetDatabase.CreateAsset(mat, Out + "Ground.mat");
+ 
+             FindsAtTheEdge(); // before the tiles take what stands in them (FoothillsSites.cs)
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/TurfTrial.cs b/unity/AscendantDaoSteam/Assets/Editor/TurfTrial.cs
+new file mode 100644
+index 0000000..5bacdd6
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Editor/TurfTrial.cs
+@@ -0,0 +1,29 @@
++// Gives the Azure Foothills' ground the two pictures of the grass trial (Scripts/Game/Turf.cs), when they are there. They are made by hand from a
++// bought photo (unity/tools/turf.mjs) and never leave this PC but inside a packed game: on a PC without them the ground is what it was.
++using System.Collections.Generic;
++using UnityEditor;
++using UnityEngine;
++
++namespace AscendantDao.EditorTools
++{
++    public static class TurfTrial
++    {
++        const string Land = "azureFoothills", Grain = "Assets/World/Bought/turf.png", Bumps = "Assets/World/Bought/turfNormal.png";
++
++        public static void Put(Material ground, string land, List<string> report)
++        {
++            if (land != Land) return; // the owner agreed to Cloudrest only
++            var grain = Read(Grain, false); var bumps = Read(Bumps, true);
++            if (grain == null) { report.Add("Grass trial: LEFT OUT, no " + Grain + "; the grass is as it was"); return; }
++            ground.SetTexture("_Turf", grain); if (bumps != null) ground.SetTexture("_TurfNormal", bumps);
++            report.Add("Grass trial: " + Grain + " is on the ground round Cloudrest" + (bumps == null ? ", without its bumps: no " + Bumps : "") + " (off: Turf.Strength 0)");
++        }
++
++        static Texture2D Read(string path, bool normal)
++        {
++            var i = AssetImporter.GetAtPath(path) as TextureImporter; if (i == null) return null;
++            i.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default; i.sRGBTexture = false; i.wrapMode = TextureWrapMode.Repeat; i.mipmapEnabled = true; i.maxTextureSize = 1024; i.textureCompression = TextureImporterCompression.CompressedHQ;
++            i.SaveAndReimport(); return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/TurfTrial.cs.meta b/unity/AscendantDaoSteam/Assets/Editor/TurfTrial.cs.meta
+new file mode 100644
+index 0000000..1f3261f
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Editor/TurfTrial.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: c7f485a2c2d2414fa4563ddcb3088245
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Turf.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Turf.cs
+new file mode 100644
+index 0000000..da76722
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Turf.cs
+@@ -0,0 +1,35 @@
++// The grass trial: a photo's light and dark laid over the grass round Cloudrest, and nowhere else (GroundTerrain.shader). The owner agreed to
++// this trial only (2026-12-22); any other land is a new question. The colour stays the land's own green.
++//
++// THE SWITCH is Strength: at 0 every bit of ground is what it was. For pictures of both in one pack, start the game with
++//   -turf 0          without it
++//   -turf 0.8        stronger
++//   -turf 0.5,0.3    and with the photo's bumps too, at 0.3 (they are off otherwise)
++using System.Globalization;
++using UnityEngine;
++
++namespace AscendantDao.Game
++{
++    public static class Turf
++    {
++        public const float Strength = 0.5f, Bumps = 0f, Reach = 290f, Ends = 90f; // Cloudrest's reach (Regions/foothills.json, "town"), and the metres over which it ends
++        static readonly int How = Shader.PropertyToID("_TurfHow"), Picture = Shader.PropertyToID("_Turf");
++        static string asked; static float strength, bumps;
++
++        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
++        static void Boot()
++        {
++            strength = Strength; bumps = Bumps; asked = Route.Arg("-turf");
++            if (asked != null) { var t = asked.Split(','); float v; strength = float.TryParse(t[0], NumberStyles.Float, CultureInfo.InvariantCulture, out v) ? Mathf.Clamp01(v) : 0f; bumps = t.Length > 1 && float.TryParse(t[1], NumberStyles.Float, CultureInfo.InvariantCulture, out v) ? Mathf.Clamp01(v) : 0f; }
++            Shader.SetGlobalVector(How, new Vector4(strength, bumps, Reach, Ends));
++        }
++
++        /// <summary>For the views (ViewTour.cs), when -turf was asked for: how strong it is, and whether the ground here has the picture at all.</summary>
++        public static string Said()
++        {
++            if (asked == null) return ""; int with = 0, all = 0;
++            foreach (var t in Terrain.activeTerrains) { var m = t.materialTemplate; if (m == null || !m.HasProperty(Picture)) continue; all++; if (m.GetTexture(Picture) != null) with++; }
++            return "; turf " + strength.ToString("0.##", CultureInfo.InvariantCulture) + ", bumps " + bumps.ToString("0.##", CultureInfo.InvariantCulture) + ", its picture on " + with + " of " + all + " tiles";
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Turf.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/Turf.cs.meta
+new file mode 100644
+index 0000000..dd32e02
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Turf.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: a66ee9f4e12143cdaf02058f3327cb4b
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/ViewTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/ViewTour.cs
+index 5766bd6..1fb555d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/ViewTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/ViewTour.cs
+@@ -70,7 +70,7 @@ namespace AscendantDao.Game
+                     while (Time.realtimeSinceStartup < next) yield return null;
+                 }
+                 yield return new WaitForSeconds(0.4f); w.steerTo = null; ms.Sort(); var eye = follow.transform.position;
+-                said.Add(t[0] + ": " + string.Format(CultureInfo.InvariantCulture, "median {0:0.0} ms, 99% under {1:0.0}, worst {2:0.0}; eye {3:0.0} E {4:0.0} N {5:0.0} m up", ms[ms.Count / 2], ms[(int)(ms.Count * 0.99f)], ms[ms.Count - 1], -eye.x, -eye.z, eye.y));
++                said.Add(t[0] + ": " + string.Format(CultureInfo.InvariantCulture, "median {0:0.0} ms, 99% under {1:0.0}, worst {2:0.0}; eye {3:0.0} E {4:0.0} N {5:0.0} m up", ms[ms.Count / 2], ms[(int)(ms.Count * 0.99f)], ms[ms.Count - 1], -eye.x, -eye.z, eye.y) + Turf.Said());
+             }
+             File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit();
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/GroundTerrain.shader b/unity/AscendantDaoSteam/Assets/Shaders/GroundTerrain.shader
+index fdb23b1..2a27ecb 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/GroundTerrain.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/GroundTerrain.shader
+@@ -40,6 +40,10 @@ Shader "AscendantDao/GroundTerrain"
+ 
+         [HideInInspector] _TerrainHolesTexture("Holes Map (RGB)", 2D) = "white" {}
+ 
++        // The grass trial round Cloudrest (Turf.cs, Editor/TurfTrial.cs): both change nothing where they are not set.
++        [HideInInspector] _Turf("Turf", 2D) = "linearGrey" {}
++        [HideInInspector] _TurfNormal("Turf Normal", 2D) = "bump" {}
++
+         [ToggleUI] _EnableInstancedPerPixelNormal("Enable Instanced per-pixel normal", Float) = 1.0
+     }
+ 
+@@ -105,6 +109,28 @@ Shader "AscendantDao/GroundTerrain"
+             #include "LandTint.hlsl"
+             #include "Shade.hlsl"
+             float _Wet; // Weather.cs
++            float4 _TurfHow; // Turf.cs: the grain's strength, the normal's, how far round the world's middle, and over how many metres it ends there; all 0: off
++            TEXTURE2D(_Turf); TEXTURE2D(_TurfNormal);
++
++            // Light and dark in the grass near the eye, round Cloudrest, which stands at the world's middle. x: what the colour is multiplied by; yz: how the ground leans.
++            half3 Turf(float3 p, half green)
++            {
++                half much = _TurfHow.x + _TurfHow.y > 0 ? green * (1 - smoothstep(_TurfHow.z, _TurfHow.z + _TurfHow.w, length(p.xz))) * (1 - smoothstep(12, 40, distance(p, _WorldSpaceCameraPos))) : 0;
++                float2 a = p.xz / 2.5, dx = ddx(a), dy = ddy(a); half3 turf = half3(1, 0, 0); // 2.5 m: the photo's own size
++                [branch] if (much > 0.01)
++                {
++                    // Read twice, turned and larger, in patches of a few metres, so that no square shows.
++                    const float2x2 turn = float2x2(0.8, -0.6, 0.6, 0.8); float2 b = mul(turn, a) * 0.73 + 0.37, bx = mul(turn, dx) * 0.73, by = mul(turn, dy) * 0.73;
++                    half pick = smoothstep(0.35, 0.65, SnowNoise(p.xz * 0.35));
++                    turf.x = lerp(1, lerp(SAMPLE_TEXTURE2D_GRAD(_Turf, sampler_Splat0, a, dx, dy).r, SAMPLE_TEXTURE2D_GRAD(_Turf, sampler_Splat0, b, bx, by).r, pick) * 2, much * _TurfHow.x);
++                    [branch] if (_TurfHow.y > 0)
++                    {
++                        half2 na = UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_TurfNormal, sampler_Splat0, a, dx, dy)).xy, nb = mul(UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_TurfNormal, sampler_Splat0, b, bx, by)).xy, (half2x2)turn); // turned back again
++                        turf.yz = lerp(na, nb, pick) * much * _TurfHow.y;
++                    }
++                }
++                return turf;
++            }
+ 
+             half4 GroundFragment(Varyings IN) : SV_Target
+             {
+@@ -130,6 +156,7 @@ Shader "AscendantDao/GroundTerrain"
+                     diffuse.rgb += splat.a * _DiffuseRemapScale3.rgb * (lerp(fine, lerp(fine * (whole / max(blot, 0.02)), average, far) * broad, even) - fine);
+                 }
+                 half3 albedo = LandGround(diffuse.rgb, splat, IN.positionWS);
++                half3 turf = Turf(IN.positionWS, splat.r + splat.g); albedo *= turf.x; normalTS = normalize(normalTS + half3(turf.yz, 0));
+                 half smoothness = dot(splat, lerp(shine, half4(masks[0].a, masks[1].a, masks[2].a, masks[3].a), hasMask));
+                 half4 open4 = half4(_MaskMapRemapScale0.g + _MaskMapRemapOffset0.g, _MaskMapRemapScale1.g + _MaskMapRemapOffset1.g, _MaskMapRemapScale2.g + _MaskMapRemapOffset2.g, _MaskMapRemapScale3.g + _MaskMapRemapOffset3.g);
+                 half occlusion = dot(splat, lerp(open4, half4(masks[0].g, masks[1].g, masks[2].g, masks[3].g), hasMask));
+diff --git a/unity/tools/turf.mjs b/unity/tools/turf.mjs
+new file mode 100644
+index 0000000..e785f13
+--- /dev/null
++++ b/unity/tools/turf.mjs
+@@ -0,0 +1,72 @@
++// The grass trial round Cloudrest: makes its two pictures from the bought photo, by hand, once:
++//
++//   node unity/tools/turf.mjs          writes Assets/World/Bought/turf.png and turfNormal.png
++//   node unity/tools/turf.mjs --try <folder outside the repo>   writes them there instead, to look at
++//
++// The photo's licence bans sharing the files or anything made from them, and this repo is public. So it writes nothing into the repo until git
++// itself says that the folder is ignored, that the rule is committed, and that nothing in it is tracked.
++//
++// turf.png is light and dark only (0.5: no change), without the photo's own colour and without its blotches, which are what repeat.
++import { execFileSync, spawnSync } from 'node:child_process'
++import { existsSync, mkdirSync } from 'node:fs'
++import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
++import { fileURLToPath } from 'node:url'
++import sharp from 'sharp'
++
++const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
++const from = join(root, 'unity/out/poliigon/FlatGrass/Poliigon_GrassPatchyGround_4585_')
++const bought = 'unity/AscendantDaoSteam/Assets/World/Bought'
++const stop = (why) => { console.error('STOPPED, nothing written: ' + why); process.exit(1) }
++
++const trying = process.argv.indexOf('--try')
++let to = join(root, bought)
++if (trying > 0) {
++  if (!process.argv[trying + 1]) stop('--try needs a folder')
++  to = resolve(process.argv[trying + 1])
++  const inside = relative(root, to)
++  if (!isAbsolute(inside) && !inside.startsWith('..')) stop('--try is for a folder outside the repo')
++} else {
++  for (const f of [bought + '/turf.png', bought + '/turf.png.meta', bought + '/turfNormal.png', bought + '/turfNormal.png.meta', bought + '.meta'])
++    if (spawnSync('git', ['check-ignore', '-q', '--no-index', f], { cwd: root }).status !== 0) stop('git does not ignore ' + f + ' (unity/.gitignore)')
++  if (execFileSync('git', ['ls-files', '--', bought, bought + '.meta'], { cwd: root, encoding: 'utf8' }).trim()) stop('git tracks something in ' + bought)
++  if (!spawnSync('git', ['show', 'HEAD:unity/.gitignore'], { cwd: root, encoding: 'utf8' }).stdout.includes('AscendantDaoSteam/Assets/World/Bought/')) stop('the ignore rule is not committed yet: commit unity/.gitignore first')
++}
++for (const f of ['BaseColor.jpg', 'Normal.jpg']) if (!existsSync(from + f)) stop('no ' + from + f + ' (only the main PC has the photo)')
++
++const read = async (f) => { const { data, info } = await sharp(from + f).removeAlpha().raw().toBuffer({ resolveWithObject: true }); if (info.width !== info.height || info.channels !== 3) stop(f + ' is not a square colour picture'); return { data, n: info.width } }
++
++/** A soft blur that runs on over the edges, as the picture does on the ground. */
++function blur(src, n, wide) {
++  const r = Math.ceil(wide * 3), k = []; let sum = 0
++  for (let i = -r; i <= r; i++) { const w = Math.exp(-(i * i) / (2 * wide * wide)); k.push(w); sum += w }
++  const pass = (a, sx, sy) => {
++    const out = new Float32Array(n * n)
++    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let t = 0; for (let i = -r; i <= r; i++) t += a[(((y + i * sy) % n + n) % n) * n + ((x + i * sx) % n + n) % n] * k[i + r]; out[y * n + x] = t / sum }
++    return out
++  }
++  return pass(pass(src, 1, 0), 0, 1)
++}
++const spread = (a) => { const s = Float32Array.from(a).sort(); return [s[Math.floor(s.length * 0.01)], s[Math.floor(s.length * 0.99)]] }
++const mean = (a) => a.reduce((t, v) => t + v, 0) / a.length
++
++const colour = await read('BaseColor.jpg'), n = colour.n, light = new Float32Array(n * n)
++const linear = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }
++for (let i = 0; i < n * n; i++) light[i] = 0.2126 * linear(colour.data[i * 3]) + 0.7152 * linear(colour.data[i * 3 + 1]) + 0.0722 * linear(colour.data[i * 3 + 2])
++const px = n / 1024, broad = blur(light, n, 24 * px), grain = blur(light.map((v, i) => v / Math.max(broad[i], 1e-4)), n, 1.5 * px)
++const level = mean(grain), turf = Buffer.alloc(n * n); let cut = 0
++for (let i = 0; i < n * n; i++) { const v = grain[i] / level * 0.5; if (v > 1) cut++; turf[i] = Math.round(Math.min(1, v) * 255) }
++
++const photo = await read('Normal.jpg'); if (photo.n !== n) stop('the two pictures are not the same size')
++const nx = new Float32Array(n * n), ny = new Float32Array(n * n)
++for (let i = 0; i < n * n; i++) { nx[i] = photo.data[i * 3] / 127.5 - 1; ny[i] = photo.data[i * 3 + 1] / 127.5 - 1 }
++const ax = blur(nx, n, 1.5 * px), ay = blur(ny, n, 1.5 * px), mx = mean(ax), my = mean(ay)
++// Which way green points: on a real surface the change of x going up is the change of y going right. Unity wants green up.
++let same = 0; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) same += (ax[((y + n - 1) % n) * n + x] - ax[((y + 1) % n) * n + x]) * (ay[y * n + (x + 1) % n] - ay[y * n + (x + n - 1) % n])
++const up = same >= 0 ? 1 : -1, bump = Buffer.alloc(n * n * 3)
++for (let i = 0; i < n * n; i++) { const x = ax[i] - mx, y = (ay[i] - my) * up, z = Math.sqrt(Math.max(0.05, 1 - x * x - y * y)), l = Math.hypot(x, y, z); bump[i * 3] = Math.round((x / l * 0.5 + 0.5) * 255); bump[i * 3 + 1] = Math.round((y / l * 0.5 + 0.5) * 255); bump[i * 3 + 2] = Math.round((z / l * 0.5 + 0.5) * 255) }
++
++mkdirSync(to, { recursive: true })
++await sharp(turf, { raw: { width: n, height: n, channels: 1 } }).toColourspace('b-w').png().toFile(join(to, 'turf.png'))
++await sharp(bump, { raw: { width: n, height: n, channels: 3 } }).png().toFile(join(to, 'turfNormal.png'))
++const [low, high] = spread(turf.map ? Float32Array.from(turf, (v) => v / 127.5) : [])
++console.log(`${n} px, into ${to}\nturf: average ${(mean(Float32Array.from(turf)) / 127.5).toFixed(3)} (1 changes nothing), 98 of 100 points from ${low.toFixed(2)} to ${high.toFixed(2)}; at half strength ${(1 + (low - 1) / 2).toFixed(2)} to ${(1 + (high - 1) / 2).toFixed(2)}; ${cut} points cut off\nnormal: green ${up > 0 ? 'was up already' : 'was down and is turned over'}`)
