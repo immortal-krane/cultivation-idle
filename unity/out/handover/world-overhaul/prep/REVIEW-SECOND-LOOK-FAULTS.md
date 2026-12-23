@@ -110,3 +110,18 @@ By `cleanup-1-4`, 2026-12-23, by reading. **Verdict: cleared for B2's pack. Neve
 - **`SlowHand`, read hardest:** an elder can be spoken to again at once, for the engine always offers it. The mouse event is queued after `Update` and read by the camera in the next frame, and never more than 3 counts go in one frame. Left alone the turn takes about a second (worked out from its smoothing, not measured), so the limit of half a second tells the two apart. If the events never arrive, the line fails, as it should.
 - **If that line fails in the pack,** look first whether the queued mouse reached the game: "0 degrees" or a full turn of about 36 points there, and not at the camera.
 - **No check of its own:** the fight. Speak with somebody as a beast comes.
+
+# Upper floors nobody can climb to: `tall-houses.patch` and `room-check-start.patch` (`c88e416a`)
+By `cleanup-1-4`, 2026-12-23, by reading. **Verdict: both cleared; the kit only with the rule below.** Both fit today's files. Neither was built, compiled or run.
+
+**The four questions**
+1. **`DOOR_RIGHT`: right.** All 32 two-storeyed models in today's `kit.json` were compared, door against stair. With the patch none is on the same side, and the 13 names are exactly those that needed it. So `kits.apart` stops nothing that is built today.
+2. **The table's seats: nothing depends on them.** Only `Household` sits people there, and it reads the place and the way from the model, which move along. `Acts.Workplace` takes its seats and stoves by other uses (inns, the sect), and no kept place or story names a home's table.
+3. **A shut house still fails.** The new start counts only if a body gets indoors from it, and from that same spot it must still get out into the open. The fine grid is used for places only, and the walking body must still go there and back. When all twelve tries fail, the figures printed are of the last try: a small thing, no wrong pass.
+4. **`RoomCheck.cs`: I see nothing that would not compile,** by reading only.
+
+**The sum:** altar to front stool 0.79 m, at 0.88 of the depth 0.69; with the patch 1.06 and 0.93, where a body needs 0.74. Behind the table 1.31 m are left.
+
+**The rule for the kit.** A built land keeps its own copy of the walls and of the upper floor's opening (`KitStreet.Place` unpacks them), but takes the drawn house from the kit. So a model whose **stair changes sides** goes into the kit only when its lands are built next. Otherwise the new stair ends under the old floor. That is `wtDustTallHouse` (Red Dust, Ember) and the thirteen `hm*`. The **table** lies in the room alone: it needs "Make the rooms again" and a pack, and no land. That alone helps wherever the stair is right already, Willowmere's and Blackwind's among them.
+
+**Not explained in the draft:** seven of Red Dust's 30 WRONG are in neither list: `resCommonG` at 2297, 2354 and 2407 E, `resCommonI` at 2221 and 2232 E, `shopPoorB` at 2309 E (two). The three `resCommonG` have the same table and altar, so the patch should cure them if they stand at 0.88. The other four are open.
