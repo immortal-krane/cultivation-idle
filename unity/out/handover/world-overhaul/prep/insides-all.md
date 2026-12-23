@@ -16,7 +16,7 @@ Kept by `cleanup-1-4`, who reviews and draws none of them. State: not started, d
 | `furnacePalace` (the pattern for the rest) | structures | drawn, being built in a copy (`art/blender/out/_great`) | |
 | `crossTower` | structures | not started, after the palace | |
 | Unity hook-up; table of kept places and story spots inside each building | prep-code | not started | |
-| door code for great buildings (`faults/insides-great.patch`) | prep-code | drafted | **not cleared**: second version read, faults 1 to 5 still open (`REVIEW-INSIDES.md`, 2 and 4) |
+| door code for great buildings (`faults/insides-great.patch`) | prep-code | drafted | **cleared on paper** (`cde4540a`; `REVIEW-INSIDES.md`, 5); not compiled |
 | `sunPagoda`, `buriedCourt` | lands-6-8 | planned on paper (`insides-great/plans.md`) | plan **cleared** (`REVIEW-INSIDES.md`) |
 | `caravanserai` | lands-6-8 | planned on paper (`b1de19b2`) | plan **cleared** (`REVIEW-INSIDES.md`, 3) |
 | `bellTemple` | lands-6-8 | planned on paper (`b1de19b2`) | plan **cleared** (`REVIEW-INSIDES.md`, 3) |
@@ -95,6 +95,7 @@ Marked `cutOff` in the land's plan (`insides-great-kit.md`). Each is finished on
 | Place | Land | Why | `cutOffReach` | Looked at |
 | --- | --- | --- | --- | --- |
 | `diversHouse2`, the drying house | Thousand Isles | No walk to it: its deck stands alone in the water, and one flies there | 7.5 m, the front edge of its deck | no |
+| `farPagoda0`, `farPagoda2`, `farPagoda4` | Cloudpiercer | No bridge to it; one flies there | still to be measured | no |
 
 ## Asked of the owner
 - The Blood Moon halls (`bloodHall`, `bloodTower`). On 2026-12-19 the owner left them without rooms on purpose. "Every building" may change that; it is not assumed.
