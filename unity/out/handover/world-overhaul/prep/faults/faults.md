@@ -48,6 +48,7 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 | `plum-blossom.patch` | Plum blossom is big cut flakes | tree build, model sync, rebuild of each land with plums, pack |
 | `jungle-gate.patch` | The jungle's border has red town gates | `--set wildwood` build |
 | `jungle-gate-plan.patch` | The same: puts the new gate on the four border roads | after `jungle-gate`, never without it; Venom rebuild, pack |
+| `mine-ore.patch` | Every mine has the same ore; red ore on red rock | pack only |
 | `cave-lines.patch` | Fine lines over the cave walls | pack (shader) |
 | `story-spots.patch` | Mo Gang in a wall; "the water is down" said in the water; the beast at "no beast" | pack |
 | `story-spots-check.patch` | The story check wades to the Drowned Gate | after `stories-check-reach`, pack |
@@ -664,3 +665,63 @@ The other three (Drowned Gate, Banner, Bridge of Lanterns) are right and stay.
 - It holds each direction against the places of 22 December and, on a PC with `unity/out/<land>-report.txt`, against the newest report too.
 
 **Look again after a build:** run `npm test -- src/steam/words.test.ts` after B1, B2 and B3: it reads the new reports by itself. No waiting plan turns a hidden place to another side; the mill moves about 7 m. By hand only: the smugglers' hill and the Toll Fort after B1; Hua Lian, the Palace and the lamp's line after B2; the robber's bundle, the two banners and the climber after B3.
+
+## Each mine shows its own ore: `mine-ore.patch` (drafted 2026-12-23, fault 8 of `SECOND-LOOK-A1-A5.md`)
+**Cause.** The lands share one mine model, made with the Foothills' orange copper, red-brown iron and green jade in its walls. Part A gave each land its own rock, but the ore stayed. By the mine's own lamps the old lumps, and also cinnabar's right colour, are hardly lighter or darker than red rock (1.4 to 1).
+
+**What the player sees.** Each seam is an ore that the game gives in that land (`src/data/explore.ts`), in the colours it already has when one works it (`HandColours.cs`). It lies in a bed of pale or dark stone that shows all round it, some faces catch the light, ores with a light of their own glow a little, and crystals stand out in points. So cinnabar on red rock is told by its pale bed, not by its red.
+
+| Mine | First gallery (what it is named for), and the carts | Second gallery | Deep seam |
+| --- | --- | --- | --- |
+| Foothills | Spirit Copper | Cold Iron | Spirit Jade |
+| Red Dust, cinnabar diggings | Spirit Cinnabar, pale bed | Cold Iron, pale bed | Spirit Jade |
+| Ember, scorch-iron diggings | Scorch Iron, dark bed, glows | Earth Marrow Crystal | Black Meteoric Iron, pale bed |
+| Mirage, sun-gold cuttings | Divine Sun Gold | Spirit Cinnabar | Scorch Iron |
+| Frostpeak, Coldforge | Frost Jade | Thunder Crystal | Eternal Frost Iron |
+| Cloudpiercer, Starsilver mine | Starsilver | Eternal Frost Iron | Thunder Crystal |
+| Leviathan Coast, dragonvein cuttings | Dragonvein Jade | Golden Essence Ore | Minor Spirit Vein |
+| Kunlun, Ramstone diggings * | Black Meteoric Iron | Violet Gold Ore | Starsilver |
+| Soul Valley, Gorgehead * | Spirit Jade | Earth Marrow Crystal | Spirit Jade |
+| Battlefield, black-iron trenches * | Black Meteoric Iron | Golden Essence Ore | Starfall Core Iron |
+
+\* In the A5 pictures these three still show the shared mine. Their own models are made: once they are in a pack, Gorgehead has jade in every seam and the trenches black iron, each in the new bed; Ramstone is a quarry of plain building stone and is left as it is made. Kilnrow's own mine has potters' clay, no ore, and is not touched; until it is in, Kilnrow shows Red Dust's three.
+
+**Needs a pack only:** no kit build, no land build, no plan changed, nothing saved. It holds up nothing in B1 and can go into any pack. One new file, `MineOre.cs`, a few lines in `Underground.cs` and one in `CavernTour.cs`. **To take it out:** `git apply -R`. No other waiting patch of this round changes the same lines.
+
+**How.** As a mine comes in, the game finds the lumps of ore in its model (pieces of 56 faces), takes them out of a copy of the mesh and puts the new seams there. The copy is made once per mine shape, about 3 MB. If the mesh could not be read in the pack, the mine stays as it is today and the check below fails.
+
+**Checked, on paper:** the rule finds all the ore and nothing else in the five mine models: 26, 26, 26, 26 and 18 lumps at the shared mine's five seams and 27 in its carts and heaps. `mine-ore-1.png` is a plain sketch of the real model by its lamps (left before, middle and right after; rows Red Dust, Cloudpiercer, Ember, Mirage, Frostpeak), drawn by `mine-ore-draw.py`. It has no real shaders. The patch goes on today's files. **Not compiled, not run, not seen in the game.**
+
+**After the pack**
+1. The tour of the caves, with pictures: each mine's line now ends "with cinnabar, iron, spirit jade" and so on, and it says FAIL where the seams did not change. Compare the longest frames with A5's (up to 62 ms).
+2. Look at `under-redDust-mine-1-ore`, `-3-ore`, `under-emberWastes-mine-1-ore`, `under-cloudpiercer-mine-1-ore`, `under-frostpeak-mine-1-ore`: the ore clear at a glance, its bed sitting in the wall and not hanging before it, crystals not in the player's way.
+
+## Feet on the flying sword: `feet-on-sword.patch` (drafted 2026-12-23)
+Fault 3 of `SECOND-LOOK-A1-A5.md`. Two causes, both measured:
+- **Too high, 8 to 9 cm.** The sword was hung by the top of its hilt, and the blade is far flatter, so the steel lay 5 cm under where they stand. The boots' own small gap, which the ground takes away and the air does not, is the rest.
+- **Beside it.** The standing clip has the feet 60 cm apart and turned. Side on, the front foot's middle was 12 cm (man) and 15 cm (woman) off the blade's middle, and the blade is 12 cm wide.
+
+With the patch the top of the steel is where they stand. Each boot is set down on it with its middle over the blade's; the hips go along and the knees bend to suit. It leans and banks with the blade. No new clip, and none is changed.
+
+**Measured on paper on both of today's bodies, blade level:** soles within 0.3 cm of the steel, middles on the blade's middle, knees 54 to 55 degrees, legs not stretched. The feet still reach past the blade at heel and toe, as on any narrow board. The man's rear boot ends 2 cm before the guard.
+
+`SwordFlight.cs`, and one more line in `-savecheck gaits` (`GaitTour.cs`): "both feet on the blade", at most 2 cm over or in it and 3 cm beside its middle.
+
+**Look at after a pack:** `gaits-male-flight-*` and `gaits-female-flight-*`; a fast turn; and the landing, where the hilt's lower half may dip into the ground (less than before).
+
+## The thin sword in one piece: `thin-blade.patch` (drafted 2026-12-23)
+Fault 5. The jian's blade is 7.5 mm thick. Edge on, at the check's distance, that is under one point of the picture: it is caught in some points and missed in others, and the ink draws a small square round each one caught. Where the blade is two points wide, the ink covers the steel and it turns black.
+
+With the patch a drawn blade is never thinner on the picture than a point and a half (at most 12 times its own thickness), and its steel is laid on once more after the ink. So the line goes round the blade and not over it. Close to, or from its flat side, it keeps its shape. The model, the hits, the ink's shader and its settings are untouched.
+
+New file `BladeLook.cs`, and one line in `Walker.cs`. Two small draws while the sword is out, none while it is in its scabbard. The flying sword gets the same.
+
+**Tried on paper only:** a small copy of the game's drawing (4 samples a point, the nearest depth, the ink's own sums) shows the row of squares without the patch and one light line with it, at 6 turns and slopes and 2 distances.
+
+**Not covered:** swords carried by other people and by foes; only the player's own.
+
+**Look at after a pack:** `gaits-*-way-back-0` to `-3`, the sword before the sky and at night, and the lighter setting, which has no edge smoothing.
+
+**Both:** each goes on today's files alone, in either order, and comes out alone. They touch no file in common. No land or kit build, only a pack. Compiled in a private copy, each alone and both together: 0 errors. **Not seen in Unity or the game.**
+
+**The other motion strips of part A** (`unity/out/overhaul/a1/gaits`, looked at 2026-12-23): walk, run, fall and landing, the way back after a cut, and speaking look right on both bodies, with no broken limb. The tiger hides most of the man's walk and stands under the woman in her fall and flight: send it away in this check.
