@@ -33,10 +33,12 @@ Checks of the same run, read, not run by this session: stories 0 wrong of 20 (Co
 
 **8. The armoury's plain wall** (found by `lands-13-16`). All its walls were smooth boxes of plaster. In `armoury-walls.patch` they are stone in courses with the plaster still on in patches; one length of each side wall is down to its lowest courses, with the fallen stones at its foot, so the ranks of armour show from the side. No new colour; 4,184 triangles near by instead of 2,988. Posts and armour stand as before; from afar the ruin now keeps the same posts and wall lengths as near by. Built by structures in a private copy, not in the kit yet (`prep/structures/emptyArmoury.jpg`). **Blender for one building (structures), then Soul Valley rebuilt**, because the solid parts are set down with the land: with a pack alone an unseen wall would stand over the low lengths. They are low walls, not ways in: at 0.68 m the player does not step over them.
 
+**9. The Mother Tree's lanterns** (fault 2 of `prep/SECOND-LOOK-A1-A5.md`). The kit model places them, not the land. Ten stood in an even ring, whatever was there: four in roofs, the cord of each starting half a metre over the lamp and stopping in the air. The six at the halls' corners hung 45 to 57 cm under their eaves, and those of the camp's tree houses 60 cm. In `mother-lanterns.patch` nine are let down from boughs that pass clear of the roofs, the cord going into the bough, and the corner ones hook into the eave. The west bridge head loses its own lamp, as only a roof lies under the bough there. **Points: 252 fewer near by, none added; she stays over 65,535, so `too-big-to-join` is needed as before.** No new colour, the same solid parts. **Blender for the wildwood set, then Venom rebuilt.** Other lanterns that hang on nothing, by land: `prep/faults/lamps-hang.md`.
+
 ### Camera points
 Thirteen corrected in both copies of the view files, from the last build's own numbers; **not yet tried**. Coast: `seat-bones`, `stoneshelf-slot`, `towerBeach`. Soul: `arrive`, `lantern-night`, `gorge-st2`. Venom: `cut-mirage-back`, `jungleBones`, `jungleHollow`. Isles: `halt-net`, `divers-turn`, `isleChest`, `isleBones`. Still poor and left: `pools` and `nest` (partly behind bushes), `coral-seat` (does not show the turtle island).
 
-### The eight drafts
+### The nine drafts
 All in `prep/faults/`. Each fits today's files. The four files of game and editor code were compiled together in a private copy outside Unity: 0 errors. Not run, not built, not seen.
 
 | Draft | Needs | Proof |
@@ -49,6 +51,7 @@ All in `prep/faults/`. Each fits today's files. The four files of game and edito
 | `jungle-lamps` | Venom rebuilt | `camp-night`; the report's number of lanterns goes up |
 | `rock-specks` | Soul Valley rebuilt | the report has a line "steep spots smaller than 80 m2 are not painted as rock" (about 6,000, some 6 ha); `green-gate-back` without the two smears; the needles and gorge walls still rock. Compiled later than the others, also 0 errors |
 | `armoury-walls` | Blender (`emptyArmoury`), `node unity/tools/sync-models.mjs`, Soul Valley rebuilt | Blender's picture is made and looks right (`prep/structures/emptyArmoury.jpg`); in the game `armoury`, and two things to judge there: do the walls jump from lilac to plain stone as one walks away (the far model has no plaster; a few flat patches in LOD 2 would hide it), and do the plaster's stepped edges look like blocks from close by (slanting breaks would mend it); over the low length of each side wall one sees and nothing unseen stands there; no flicker where a wall ends; the way in is the front, as before |
+| `mother-lanterns` | Blender (`--set wildwood`), `node unity/tools/sync-models.mjs`, Venom rebuilt | on paper `sh unity/out/handover/world-overhaul/prep/faults/lamps-hang.sh -p unity/out/handover/world-overhaul/prep/faults/mother-lanterns.patch --set wildwood motherTree perchA perchB` ends with "wrong 0" (without the patch it fails); in the game `mother-under` and `mother-under2` again: every cord goes up into a bough, none stands in a roof; a tree house of the camp; at night, light on the deck |
 
 ## Lands 6 to 8: Mirage Sands
 
