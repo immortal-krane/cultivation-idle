@@ -70,7 +70,7 @@ Known, or not proven: the game's own hint says the Watcher's tree is east, but i
 ☐ good ☐ something wrong: ______________________________
 
 ## Which stories finish
-**No story of these four lands is proven in the new build.** Seven are older and were checked on 19 December, in the old lands: all their steps passed but two of The Seat in the Skull. The other eleven have never been played at all. The last column is what the records allow one to expect.
+**No story of these four lands is proven in the new build.** Seven are older and were checked on 19 December, in the old lands: all their steps passed but two of The Seat in the Skull. The other twelve have never been played at all. The last column is what the records allow one to expect.
 
 | Land | Story | What to expect |
 | --- | --- | --- |
