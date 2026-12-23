@@ -11,7 +11,9 @@ for p in insides-kit restaurant-kit insides-parts; do git apply --cached "$HERE/
 git apply --cached "$HERE/../faults/tree-rails.patch" 2>/dev/null || true  # the great trees' decks, until it is in the kit
 for f in $(git diff --cached --name-only HEAD -- art/blender/steamkit); do git show ":$f" > $C/steamkit/$(basename $f); done
 unset GIT_INDEX_FILE
-rm -f $C/steamkit/in_*.py; cp "$HERE"/insides.py "$HERE"/in_$1.py $C/steamkit/; cp -r "$HERE"/dry/. $C/
+rm -f $C/steamkit/in_*.py; cp "$HERE"/insides.py "$HERE"/in_$1.py $C/steamkit/
+for k in 1 2 3; do for f in $(grep -ohE "\bin_[A-Za-z0-9]+" $C/steamkit/in_*.py | sort -u); do [ -f "$HERE/$f.py" ] && cp "$HERE/$f.py" $C/steamkit/; done; done  # and the buildings it borrows from
+ cp -r "$HERE"/dry/. $C/
 cd $C; export COPY="$ROOT/$C/steamkit" MATS=mats.json PYTHONDONTWRITEBYTECODE=1 PYTHONIOENCODING=utf8
 PY="/c/Program Files/Blender Foundation/Blender 5.3/5.3/python/bin/python.exe"
 "$PY" house.py $1; "$PY" "$HERE/walk.py" $1.boxes.json

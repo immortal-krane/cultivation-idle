@@ -232,6 +232,30 @@ class House:
                 r.m.add([(ax, ay, z0), (bx, by, z0), (bx, by, z1), (ax, ay, z1)], [(0, 1, 2, 3)], mat(wall), smooth=False, hint=hint)
         self._draw(draw)
 
+    def shaft_round(self, parts, z0, z1, wall=WALLS):
+        """The way of a stair that turns: several openings (x0, x1, y0, y1) that touch, boarded round the outside of them all.
+        Give the same openings as `shafts` of the room below and `wells` of the room above."""
+        t, sides = 0.08, []
+        for k, (x0, x1, y0, y1) in enumerate(parts):
+            self.voids.append(((x0, y0, z0), (x1, y1, z1 + 0.02)))
+            self.wings[-1]['shafts'].append(((x0, y0, z0), (x1, y1, z1)))
+            for axis, q, a, b, out in ((0, x0, y0, y1, -1), (0, x1, y0, y1, 1), (1, y0, x0, x1, -1), (1, y1, x0, x1, 1)):
+                left = [(a, b)]
+                for j, o in enumerate(parts):  # not where the next opening goes on
+                    near, far, c, d = (o[0], o[1], o[2], o[3]) if axis == 0 else (o[2], o[3], o[0], o[1])
+                    if j != k and near - 1e-4 < q + out * 0.01 < far + 1e-4:
+                        left = [(u, v) for p, r in left for u, v in ((p, min(r, c)), (max(p, d), r)) if v - u > 1e-3]
+                sides += [(axis, q, u, v, out) for u, v in left]
+        for axis, q, u, v, out in sides:
+            lo, hi = sorted((q, q + out * t))
+            self.cols.append(((lo, u, z0), (hi, v, z1)) if axis == 0 else ((u, lo, z0), (v, hi, z1)))
+
+        def draw(r):
+            for axis, q, u, v, out in sides:
+                pts = [(q, u, z0), (q, v, z0), (q, v, z1), (q, u, z1)] if axis == 0 else [(u, q, z0), (v, q, z0), (v, q, z1), (u, q, z1)]
+                r.m.add(pts, [(0, 1, 2, 3)], mat(wall), smooth=False, hint=(-out, 0, 0) if axis == 0 else (0, -out, 0))
+        self._draw(draw)
+
     # .. what one stands on
 
     def slab(self, x0, x1, y0, y1, z, holes=(), thick=0.33):

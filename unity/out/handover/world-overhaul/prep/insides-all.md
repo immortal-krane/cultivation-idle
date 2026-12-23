@@ -46,7 +46,7 @@ Written by `structures`. The code is `insides/insides.py`; the pattern to copy i
 | `HOUSE.mend` | Puts right what is wrong on the closed model's way in, in the open one only. See `meet` in the palace |
 | `HOUSE.apart` | For `try.sh` only: why nobody can walk to it from the ground. The game does not read it; there it is `cutOff` with `cutOffReach` in the land's plan (`insides-great-kit.md`) |
 | An inn | `kind` is not in the shared house yet: copy the small `Inn` class from `in_caravanserai.py` |
-| A stairwell round a corner | Copy `corner_way` from `in_peakPagoda.py` |
+| `shaft_round([(x0, x1, y0, y1), ...], z0, z1)` | A stairwell that turns: openings that touch, cut and boarded round the outside of them all |
 
 Then `furnish`, one function a wing, puts in what `furniture.py` and `sectpieces.py` have.
 
