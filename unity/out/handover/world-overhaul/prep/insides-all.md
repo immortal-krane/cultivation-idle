@@ -89,6 +89,13 @@ Sizes are the whole model's outside in metres, with steps and terraces. The wall
 
 **No inside to make:** bridges, stairs, walls, arches, wells, stones, trees. Open sheds, barns and pavilions are walked into already. Ruins with no roof stay open to the sky.
 
+## Places nobody can walk away from
+Marked `cutOff` in the land's plan (`insides-great-kit.md`). Each is finished only when somebody has looked at it.
+
+| Place | Land | Why | `cutOffReach` | Looked at |
+| --- | --- | --- | --- | --- |
+| `diversHouse2`, the drying house | Thousand Isles | No walk to it: its deck stands alone in the water, and one flies there | 7.5 m, the front edge of its deck | no |
+
 ## Asked of the owner
 - The Blood Moon halls (`bloodHall`, `bloodTower`). On 2026-12-19 the owner left them without rooms on purpose. "Every building" may change that; it is not assumed.
 

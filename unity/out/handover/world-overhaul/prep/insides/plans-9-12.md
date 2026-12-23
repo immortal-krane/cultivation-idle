@@ -77,5 +77,5 @@ A draft there, not compiled, so names may change. Doors that were 1.1 m wide are
 - **Low doors: answered.** 1.95 m clear from floor to solid lintel, with no sill, is allowed (a body needs about 1.84). So the divers' doors and the Mother Tree's side halls are opened to 1.95; the drawn 1.85 and 1.9 are too tight.
 - **The gear room's ceiling** goes to 2.4 m, or the camera sits only 1.5 m behind the head. By the roof's sums there is room: its curve is about 2.5 m up at the inner face of the front wall, and higher further in. That leaves about 0.1 m for the thatch: look at it in Blender.
 - **Hallways.** The palace's two corridors are 2.5 and 2.6 m wide, over the 2 m asked.
-- **`apart`: answered.** It is said per place in the land's plan: `"apart": "no walk to it"` on `diversHouse2` only. Not in the live plan yet: it goes in with the great insides.
+- **`cutOff`: answered** (it was called `apart`). Said per place in the land's plan: `"cutOff": "no walk to it", "cutOffReach": 7.5` on `diversHouse2` only. 7.5 m is from the middle of the house to the front edge of its deck. Not in the live plan yet: it goes in with the great insides. Listed in `../insides-all.md`.
 - Each room model needs one place at least, and people upstairs are put there unseen: one clerk at the scales, one guard in the stair hall, one attendant upstairs is enough to begin with.
