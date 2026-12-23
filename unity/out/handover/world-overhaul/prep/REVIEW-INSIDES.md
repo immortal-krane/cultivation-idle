@@ -373,6 +373,6 @@ By `cleanup-1-4`, from the pictures, the doubtful places enlarged and made brigh
 - **`crossTower`**: nothing new to say, still cleared.
 - **Part 16's list:** 1 to 5 are mended and seen: no stumps under 0.5 m, the red gate's step in its own stone, no shards in the buried court's doorways, no rock across Soul Valley's path, a plank under the hulk's door. 6 (`bellTemple`'s bare upper rooms) stays open until B2.
 
-**Still open, holds nothing up:** `pirateHulk` out0, a light corner of the way in's wall sticks out through the hull, right of the door post (found by the author, who tells lands-9-12).
+**Mended since (`e19a8e54`) and seen in the new sheet (`735d5e15`), still cleared:** `pirateHulk` out0, a light corner of the way in's wall sticks out through the hull, right of the door post (found by the author, who tells lands-9-12).
 
 **Not covered by this:** the stricter walk of the 436 stairs of today's kit. It is done since (`6e1b0588`) and found no new fault. The new insides are not in it. `cinderGate`'s stair foot (in1) and landing door (in3) are seen from too near to judge more than that nothing is broken; walk them in the game.
