@@ -29,10 +29,14 @@ Checks of the same run, read, not run by this session: stories 0 wrong of 20 (Co
 
 **6. New: the lost diver lies on a hill.** The tale says she "went out to the farthest reef alone" and "swam out past the last reef". The build put her 55 m up on a hill (9038 E, -1882 N), because her find is only told "far from a road". The mend sends her to the shore over against Grandfather Reef (9180 E, -2948 N, 1 m up, about 600 m on foot from a road by this session's own reckoning). In `isles-halt-and-diver.patch`. **Isles rebuilt.** Grandfather Reef's terror is some 100 m away: see that it does not come for somebody searching.
 
+**7. Two purple smears by the Green Gate** (found by `lands-13-16`). The game paints rock wherever the ground is steep. These are three bits of steep bank of about 10, 21 and 60 m2, too small to look like rock, so they are dark smears on the sand. By this session's count on the last built ground the valley has some 6,000 spots under 80 m2, against about 600 larger ones; the small ones are 1.7% of its rock. `rock-specks.patch`: a land may say `"specks": 80` in its "look", and steep spots smaller than that keep the ground's own colour. Only Soul Valley says it; every other land stays as it is. **Soul Valley rebuilt.**
+
+**8. The armoury's plain wall** (found by `lands-13-16`). All its walls were smooth boxes of plaster. In `armoury-walls.patch` they are stone in courses with the plaster still on in patches; one length of each side wall is down to its lowest courses, with the fallen stones at its foot, so the ranks of armour show from the side. No new colour; 4,184 triangles near by instead of 2,988. Posts and armour stand as before; from afar the ruin now keeps the same posts and wall lengths as near by. Drawn on paper only (`prep/faults/armoury-walls.png`). **Blender for one building (structures), then Soul Valley rebuilt**, because the solid parts are set down with the land: with a pack alone the gaps would still stop the player.
+
 ### Camera points
 Thirteen corrected in both copies of the view files, from the last build's own numbers; **not yet tried**. Coast: `seat-bones`, `stoneshelf-slot`, `towerBeach`. Soul: `arrive`, `lantern-night`, `gorge-st2`. Venom: `cut-mirage-back`, `jungleBones`, `jungleHollow`. Isles: `halt-net`, `divers-turn`, `isleChest`, `isleBones`. Still poor and left: `pools` and `nest` (partly behind bushes), `coral-seat` (does not show the turtle island).
 
-### The six drafts
+### The eight drafts
 All in `prep/faults/`. Each fits today's files. The four files of game and editor code were compiled together in a private copy outside Unity: 0 errors. Not run, not built, not seen.
 
 | Draft | Needs | Proof |
@@ -43,6 +47,8 @@ All in `prep/faults/`. Each fits today's files. The four files of game and edito
 | `giant-roots` | Blender (`trees.py -- jungleGiant`), `node unity/tools/sync-models.mjs`, a pack | `cut-pens`: roots go into the ground; a giant on a slope; the crown as before; in Blender's picture, the foot of the trunk |
 | `isles-halt-and-diver` | Isles rebuilt | dry run: both in the report (without room they are left out with only a line): the halt near 8798 E, -2026 N, the diver near 9180 E, -2948 N and 80 m or more from Grandfather Reef's terror, which wakes at 70 (else `within` 15); no other kept place moved but by the usual shuffle; then `halt-net`, `isleBones`, finds |
 | `jungle-lamps` | Venom rebuilt | `camp-night`; the report's number of lanterns goes up |
+| `rock-specks` | Soul Valley rebuilt | the report has a line "steep spots smaller than 80 m2 are not painted as rock" (about 6,000, some 6 ha); `green-gate-back` without the two smears; the needles and gorge walls still rock. Compiled later than the others, also 0 errors |
+| `armoury-walls` | Blender (`emptyArmoury`), `node unity/tools/sync-models.mjs`, Soul Valley rebuilt | Blender's picture from both sides; `armoury`; one can step through the low length of each side wall |
 
 ## Lands 6 to 8: Mirage Sands
 

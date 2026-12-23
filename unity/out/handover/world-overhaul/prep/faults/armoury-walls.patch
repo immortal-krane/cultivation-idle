@@ -1,0 +1,63 @@
+diff --git a/art/blender/steamkit/soul.py b/art/blender/steamkit/soul.py
+index 46f0199..16c47e4 100644
+--- a/art/blender/steamkit/soul.py
++++ b/art/blender/steamkit/soul.py
+@@ -407,6 +407,28 @@ def _armour(m, at, yaw, rnd, lod, spear):
+         m.lathe([(0.0, 2.5), (0.05, 2.58), (0, 2.86)], iron, n=4, smooth=False, M=M @ Matrix.Translation((0.46, -0.24, 0)))
+ 
+ 
++def _bare_wall(m, lo, hi, side, S, plaster, rnd):
++    """One length of a wall that has lost most of its plaster: stone in courses, a top broken in steps, and the plaster still on in patches."""
++    i, (x, y, z) = (1 if side else 0), lo
++    long, tall, cells = hi[i] - lo[i], hi[2] - z, 4
++    m.box(lo, hi, S.face, skip=('bottom',))
++
++    def put(s0, s1, z0, z1, thick, mat, skip=()):  # a box along the wall, standing `thick` proud of both faces
++        p, q = [lo[0], lo[1], z0], [hi[0], hi[1], z1]
++        p[i], q[i] = lo[i] + s0, lo[i] + s1
++        p[1 - i] -= thick
++        q[1 - i] += thick
++        m.box(tuple(p), tuple(q), mat, skip=skip)
++
++    step = long / cells
++    for k in range(cells):
++        rise = rnd.choice((0.0, 0.0, 0.17, 0.17, 0.34)) if k in (0, cells - 1) else 0.0
++        if rise:  # a course or two that still stand on it
++            put(k * step + 0.02, (k + 1) * step - 0.02, z + tall, z + tall + rise, -0.02, S.face, ('bottom',))
++        if tall > 0.8 and rnd.random() < 0.8:
++            put(k * step, (k + 1) * step, z, z + tall * rnd.uniform(0.3, 0.85), 0.025, plaster, ('bottom',))
++
++
+ def empty_armoury(spec, lod=0):
+     """A long hall without a roof. Two ranks of armour face each other down the middle, at attention, and nobody is in it."""
+     look, m, rnd = _begin(spec, lod)
+@@ -419,14 +441,27 @@ def empty_armoury(spec, lod=0):
+         m.box(*box, S.dressed, skip=('bottom',))
+         cols.append(box)
+     wall = P.flat('#8d8592', name='soulPlaster', bands=True)
++    own = random.Random(spec['seed'] + 7)  # the walls' own dice for what is new on them: the posts keep theirs
+     for x0, y0, x1, y1, h in ((-a, b, a, b, 2.9), (-a, -b, -a, b, 2.4), (a, -b, a, b, 1.5), (-a, -b, -2.2, -b, 1.9), (2.2, -b, a, -b, 1.1)):
+-        n = 5 if lod == 0 else 2
++        n, side = 5, x0 == x1  # the same lengths at every distance, so the ruin keeps its shape and its posts as one walks up
+         for k in range(n):  # in lengths, each broken off at its own height
+             p, q = (Vector((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 0)) for t in (k / n, (k + 1) / n))
+             hh = h * rnd.uniform(0.62, 1.08)
++            if side and k == (1 if x0 < 0 else 3):  # one length of each side wall is down to its lowest courses
++                hh = 0.68
+             lo, hi = (min(p.x, q.x) - (0.15 if x0 == x1 else 0), min(p.y, q.y) - (0.15 if y0 == y1 else 0), z), (max(p.x, q.x) + (0.15 if x0 == x1 else 0), max(p.y, q.y) + (0.15 if y0 == y1 else 0), z + hh)
+-            m.box(lo, hi, wall, skip=('bottom',))
++            if lod < 2:
++                _bare_wall(m, lo, hi, side, S, wall, own)
++            else:
++                m.box(lo, hi, S.face, skip=('bottom',))
+             cols.append((lo, hi))
++        if side and lod == 0:  # what fell out of it, at its foot on the terrace and just inside
++            fell = random.Random(spec['seed'] + (8 if x0 < 0 else 9))
++            y, out = -b + (b * 2) * (0.3 if x0 < 0 else 0.7), -1 if x0 < 0 else 1
++            for j in range(9):
++                w, d, t = fell.uniform(0.14, 0.27), fell.uniform(0.1, 0.17), fell.uniform(0.08, 0.14)
++                M = Matrix.Translation((x0 + (out * fell.uniform(0.32, 0.42) if j % 3 else -out * fell.uniform(0.4, 0.8)), y + fell.uniform(-1.1, 1.1), z + t - 0.02)) @ kit.rot_z(fell.uniform(0, 180))
++                m.box((-w * 0.6, -d * 0.6, -t), (w * 0.6, d * 0.6, t), S.dressed, M=M)
+     for x in (-a, -a / 3, a / 3, a):
+         for y in (-b, b):
+             h = rnd.uniform(2.6, 4.4)
