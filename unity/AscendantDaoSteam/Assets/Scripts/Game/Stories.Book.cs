@@ -71,6 +71,10 @@ namespace AscendantDao.Game
                 new Beat { name = "house", found = "oldCustomsHouse", unless = "secret|customsChest", line = "The last page of the ledger is in two hands. The second one writes \"paid\" and nothing else." },
                 new Beat { name = "end", found = "customsChest", line = "His last day's takings, counted and tied. He meant to hand them in.", note = End },
             } },
+            new Story { id = "ledgerDebtWell", land = "redDust", title = "The Ledger and the Debt", beats = new[] // begins on Leviathan Coast: ledgerDebtHarbour
+            {
+                new Beat { name = "well", site = "hpDebtorsWell", within = 13f, verb = "look", ask = "Look at the coins", needs = "cast|duZhanhun", line = "The collector in Tidewatch would not take a coin out of this well. Not even him.", note = End },
+            } },
 
             // ================================================================ Ember Wastes
             new Story { id = "glassRemembers", land = "emberWastes", title = "What the Glass Remembers", beats = new[]
@@ -130,6 +134,10 @@ namespace AscendantDao.Game
                 new Beat { name = "abbot", spoke = "elder|kongJue", needs = "secret|frostHollow", unless = "landmark|frozenSage", who = "Kong Jue", line = "The man in the ice is dead. I have said so for forty years. Do not go and look on a clear night." },
                 new Beat { name = "night", site = "frozenSage", within = 15f, from = 21f, until = 4f, sky = "still", needs = "landmark|frozenSage", line = "On the inside of the ice, a little fog where his mouth is. It clears. It comes again." },
                 new Beat { name = "pines", seat = "the seat among the snow pines", from = 21f, until = 4f, sky = "still", sat = 15f, after = "night", line = "The abbot is right. He is dead. You sit here until you believe it.", note = End },
+            } },
+            new Story { id = "bellsFrost", land = "frostpeak", title = "The Bells Nobody Rings", beats = new[] // then bellsTide, then bellsFen
+            {
+                new Beat { name = "lake", seat = "the seat by the frozen lake", from = 8f, until = 18f, sat = 15f, needs = "landmark|westwindBell", line = "The Westwind Bell rings for rain. The one in this ice, they say, rings for nothing anyone can name." },
             } },
 
             // ================================================================ Kunlun Highlands
@@ -226,6 +234,15 @@ namespace AscendantDao.Game
                 new Beat { name = "du", spoke = "cast|duZhanhun", needs = "cast|duZhanhun", unless = "hidden|hpDrownedGate", who = "Du Zhanhun", line = "There is a gate in the surf south of the black sand. No city. Go before dawn, when the water is lowest, and read what it still says." },
                 new Beat { name = "found", found = "hpDrownedGate", line = "A city gate standing in the surf, and no city behind it." },
                 new Beat { name = "low", site = "hpDrownedGate", within = 40f, dry = true, from = 4f, until = 5.5f, verb = "look", ask = "Look at the lintel", needs = "hidden|hpDrownedGate", line = "The water is down. Barnacles on the lintel, grown in the shape of the old characters. You can nearly read them.", note = End },
+            } },
+            new Story { id = "bellsTide", land = "leviathanCoast", title = "The Bells Nobody Rings", beats = new[]
+            {
+                new Beat { name = "tide", site = "tideBell", within = 20f, needs = "hidden|hpFrozenBell", line = "First the bell in the ice, and now one hung between two ribs. Nobody rings this one either." },
+            } },
+            new Story { id = "ledgerDebtHarbour", land = "leviathanCoast", title = "The Ledger and the Debt", beats = new[] // ends at the well: ledgerDebtWell
+            {
+                new Beat { name = "du", spoke = "cast|duZhanhun", needs = "hidden|hpDebtorsWell", who = "Du Zhanhun", line = "You have stood at the Debtors' Well. Then you know a debt to the dead is still a debt. I only collect from the living." },
+                new Beat { name = "shang", spoke = "cast|shangYinniang", after = "du", needs = "cast|shangYinniang", who = "Shang Yinniang", line = "Salt from Saltgate, paid for in Saltgrass, owed in Tidewatch. Every road ends up in my book, sooner or later." },
             } },
 
             // ================================================================ Valley of Wailing Souls
@@ -329,6 +346,10 @@ namespace AscendantDao.Game
                 new Beat { name = "night", site = "sunkenShrine", within = 30f, from = 20.5f, until = 3.5f, sky = "still", needs = "landmark|sunkenShrine", unless = "secret|fenUrn", line = "Under the water, a bell keeps time for a service nobody comes to." },
                 new Beat { name = "seat", seat = "the seat facing the white arches", from = 20.5f, until = 3.5f, sky = "still", sat = 20f, unless = "secret|fenUrn", line = "On the step, a fresh offering. Somebody still keeps the hours." },
                 new Beat { name = "end", found = "fenUrn", line = "The offerings are kept. The bell keeps the rest.", note = End },
+            } },
+            new Story { id = "bellsFen", land = "ghostlightFens", title = "The Bells Nobody Rings", beats = new[]
+            {
+                new Beat { name = "shrine", seat = "the seat facing the white arches", from = 20.5f, until = 3.5f, sky = "still", sat = 20f, needs = "landmark|tideBell", line = "Of all the bells nobody rings, this is the only one that keeps the hours.", note = End },
             } },
             new Story { id = "followLights", land = "ghostlightFens", title = "Do Not Follow the Lights", beats = new[]
             {

@@ -16,12 +16,16 @@ stamp = json.load(open(repo + '/shared/fixtures/late-game-two-lives.json', encod
 engine = repo + '/unity/Builds/World/AscendantDao_Data/StreamingAssets/engine/engine.js'
 base = out; shutil.rmtree(base, ignore_errors=True); os.makedirs(base)
 subprocess.run(['node', here + '/../folk/newborn.cjs', engine, base + '/new.json'], check=True)
+# What a chain of stories needs from another land: the tour finds things only in the land it stands in, so this save has them already.
+HAVE = {'frostpeak': ['landmark|westwindBell'], 'leviathanCoast': ['hidden|hpFrozenBell', 'hidden|hpDebtorsWell'], 'ghostlightFens': ['landmark|tideBell'], 'redDust': ['cast|duZhanhun']}
+KEPT = {'landmark': ('walk', 'landmarks'), 'hidden': ('roads', 'found'), 'cast': ('companions', 'met')}
 for land in lands:
     out = base + '/' + land; os.makedirs(out + '/acc'); d = json.load(open(base + '/new.json', encoding='utf8'))
     d['map']['regionId'] = land; d['roads']['revealed'] = sorted(set(d['roads'].get('revealed', []) + hidden))
     # Lan Ruoxi's line in the jungle wants the tamer's box of the Southern Wilds found. The engine lets nobody search a land they have not made the journey to, which
     # is right, and this save stands in the jungle: so here it has found the box before. That the box can be found is the Southern Wilds' own run (its story ends there).
     if land == 'venomJungle': d['walk']['secrets'] = sorted(set(d['walk'].get('secrets', []) + ['wildsChest']))
+    for what in HAVE.get(land, []): kind, it = what.split('|'); part, field = KEPT[kind]; d[part][field] = sorted(set(d[part].get(field, []) + [it]))
     if slain:
         json.dump(d, open(out + '/before.json', 'w', encoding='utf8')); subprocess.run(['node', here + '/slay.cjs', engine, out + '/before.json', land, out + '/slain.json'], check=True); d = json.load(open(out + '/slain.json', encoding='utf8'))
     json.dump({'stamp': stamp, 'slot': 0, 'data': d}, open(out + '/acc/slot0.json', 'w', encoding='utf8'))

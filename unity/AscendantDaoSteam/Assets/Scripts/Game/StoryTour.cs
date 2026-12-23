@@ -119,7 +119,8 @@ namespace AscendantDao.Game
             else if (b.site.Length > 0)
             {
                 var s = land.sites.Find(b.site); if (s == null) { said.Add("FAIL " + key + ": no place " + b.site); yield break; }
-                yield return Put(s.stand, s.yaw); how = "stood at " + s.id;
+                yield return Put(s.stand, s.yaw); how = "stood at " + s.id; Vector2 onto;
+                if (Onto.TryGetValue(key, out onto)) { yield return Near(new Vector3(-onto.x, 1.35f, -onto.y), s.yaw); how += ", went out by its boards from " + onto; }
                 if (b.dry) // first out into the water, where it must not be asked; then back to the stand on the shore, where it must
                 {
                     yield return Up(() => s.at, 1.2f, 9f); var wet = w.transform.position; float deep = Waters.Over(wet, out _) - wet.y;
@@ -149,6 +150,11 @@ namespace AscendantDao.Game
 
         /// <summary>Come to only by flying (owner, 2026-12-22: no boardwalk to the wreck). Everything else has to be reached on foot, or it fails.</summary>
         static readonly HashSet<string> ByAir = new HashSet<string> { "touchNose/night" };
+        /// <summary>
+        /// Where a player steps onto a place that stands in the water, east and north. The check walks in a straight line, and from Pearl Quay's stand on the
+        /// shore (3.6 m beside the boards) that line goes into the harbour; the boards begin at 9205 E, -2115 N, 1.3 m up (from 0 the game would look for ground under them).
+        /// </summary>
+        static readonly Dictionary<string, Vector2> Onto = new Dictionary<string, Vector2> { { "unpaintedBoards/bare", new Vector2(9205f, -2119f) } };
         /// <summary>What a beat needs that lies in another land, and which.</summary>
         static readonly Dictionary<string, string> Abroad = new Dictionary<string, string> { { "secret|wildsChest", "southernWilds" } };
 
