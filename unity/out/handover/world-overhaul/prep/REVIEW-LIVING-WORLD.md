@@ -147,4 +147,4 @@ One line, read against `sound-2-actions`. It goes on after that and `3-small-bir
 - **The pale specks round the player in the pictures are qi,** not butterflies. Do not count them.
 - The bird check still measures its time once with and once without. Only the small life is measured with, without and with again.
 
-**Worth doing, not needed:** the birds' near view does not heed awnings (`FollowCamera.Solid` leaves them out), and birds come down in markets. A picture full of cloth means that. `~(1 << 2)` as the mask in `BirdTour.Near` avoids it.
+**Worth doing, not needed:** the birds' near view does not heed awnings (`FollowCamera.Solid` leaves them out), and birds come down in markets. A picture full of cloth means that. `~(1 << 2)` as the mask in `BirdTour.Near` avoids it. **Done in `78e91ca7`:** that one line changed and nothing else; still cleared.
