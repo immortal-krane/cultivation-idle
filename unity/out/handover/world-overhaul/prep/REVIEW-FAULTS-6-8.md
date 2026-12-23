@@ -4,20 +4,22 @@ By `cleanup-1-4`, 2026-12-23. By reading, and by trying the patches on a throwaw
 | Draft | Verdict |
 | --- | --- |
 | `lantern-strings` | **cleared by reading** |
-| `caravan-mounds` | **back to its author**: one statement is swallowed by a comment |
+| `caravan-mounds` | **cleared by reading**, as mended in `b9688dd4`. The first draft had a statement swallowed by a comment |
 | `mirage-ferns-and-yard` | **cleared by reading**, for Mirage's rebuild |
 
 All three go on today's files together, after `fen-lights` and `sound-2-actions`.
 
 ## `caravan-mounds`
-**To mend.** In `Wonders.cs` the new comment "// with the slope, so that no edge of its sand stands clear" was put in the middle of the line. All that follows it is now comment too, and that is `t.localScale = …`. It still compiles, so nothing would warn: all twelve staves would be exactly the same size. Put the comment at the end of the line, or on a line of its own.
+**Mended in `b9688dd4`, read again:** the comment stands on its own line and the sizes are back; the lean stops at 20 degrees; no ground is refused that was allowed before. It still goes on after `fen-lights` and `sound-2-actions`.
+
+**What was wrong in the first draft.** In `Wonders.cs` the new comment "// with the slope, so that no edge of its sand stands clear" was put in the middle of the line. All that follows it is now comment too, and that is `t.localScale = …`. It still compiles, so nothing would warn: all twelve staves would be exactly the same size. Put the comment at the end of the line, or on a line of its own.
 
 Right as it is:
 - **The triangles face outwards**, all three kinds, the same way round as `Turned`.
 - **No dark ring at the edge.** The skirt does bend the shading of the outermost corners, but on level ground those lie under the sand: the heaps come out of it at about 0.82 and 0.76 of their width.
 - The stave's foot stays in the sand (0.2 m, under a heap 0.34 m high). The bell's place follows the lean, and will follow the size once that is mended.
 
-**To look at:** the whole piece leans with the slope, stave too, and ground up to 37 degrees is allowed. On a steep dune the staves would lie over a good way, all to one side. If the picture shows that, lean by half the slope, or refuse ground steeper than about 20 degrees.
+**To look at:** ground up to 37 degrees is allowed, and the piece leans 20 at most. The skirt hides the difference up to a slope of about 33 degrees. On steeper ground the lower edge of a heap could stand up to some 12 cm clear.
 
 ## `lantern-strings`
 - **The geometry is right.** Both crossings were worked out again by hand, with their signs. At the usual camera (6.5 m back, 16 degrees) a string at 3 m goes just after the player has passed under it and comes back once the camera has. With the camera low and looking up, strings overhead stay.
