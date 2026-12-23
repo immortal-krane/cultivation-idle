@@ -53,3 +53,18 @@ By `cleanup-1-4`, 2026-12-23. By reading against the real kit code (`kit.py`, `p
 **After the build:** near and middle models, a lamp at each hall's corner, and the walk under the lowest lamps: they end about 2 m over the deck, as before.
 
 `lamps-hang.md` lists the same slip in many other models. **Not in this round:** each needs the kit and its land. The large gaps first, if the owner wants them.
+
+# 6 again. The tiger, second draft: `tiger-keeps-clear.patch` (`3d43da81`)
+By `cleanup-1-4`, 2026-12-23, by reading; its counting was also tried on paper. **Verdict: the right script now, and nearly there. Not cleared: two mends first, both small.** It fits today's files, together with the other nine waiting drafts.
+
+**To mend**
+1. **Its check can never fail.** `Stuck` counts at the twelfth look in a row with `nowhere` false. But from the second look on, each one either sends the beast off (`going`, and the count starts at 0 after) or finds no place (`nowhere` is true). Copied out and driven at random 4,000 times: `Stuck` stayed 0, while the beast stood in somebody for up to 737 looks. A beast that walks off, arrives in somebody and walks off again for ever also passes. Count the time it stands in somebody by itself, not set back by a walk, and show once that the line can fail.
+2. **Getting off under an awning or an eave can put it on top.** `Mount.Leave` finds a clear floor, then the old ray from 3 m above replaces that height with the first thing it meets. `Fits` looks only 1.5 m up, so a cover 2 to 3 m high is not noticed. Keep the height `Find` gave, and use the old ray only for the old places.
+
+**Better, while it is open**
+- The notes say it steps aside when a craft or talk **begins**. The code asks four times a second for as long as it lasts, and "the middle of the picture" turns with the camera. Looking round during a craft can make the beast walk to and fro. Once for each craft or talk is enough.
+
+**Asked: does anything else move or read it while nobody rides?** Nothing that does harm.
+- `Breathing` only lifts it, and it takes its height from the floor as it walks. The boat and the map get the player off first and end in `Rig.SetDown`. `Bench.World` and `RoomTour` place it and mount within half a second.
+- While somebody is getting on or off (`posing`), flies, or is held for the ground, it does nothing.
+- Every place is within 3.4 m, so the mount key reaches it.
