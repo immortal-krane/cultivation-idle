@@ -10,9 +10,13 @@ rent. You see each other walk, ride and fly, then fight beasts together, then bo
 
 **What stays yours.** Your cultivation, save, stories, finds and time away. Your own game goes on working
 out every reward you get. A friend's PC can never send you an item, a level or a save, so it has no way
-to reset or damage yours. A cheating friend could at most make your fights easier.
+to reset or damage yours. A cheating friend could make your fights easier, harder or
+pointless while you are together. Leave the visit and it stops.
 
 **What is shared.** Where everyone stands, the time of day, the weather, and the beasts you fight together.
+
+**Talking.** You hear friends by how near they are: clear beside you, fading as they walk away. The microphone is off
+until you turn it on, and then only while you hold a key. Nothing is ever recorded.
 
 **If the host leaves,** the visit ends gently. Everyone stays where they stand and carries on alone.
 
@@ -23,7 +27,7 @@ proof does not need Steam at all.
 **The order.**
 
 1. *A private proof:* two copies of the game on this PC, two players who see each other walk and fly.
-2. *Walk together:* up to 4 players, emotes, one sky.
+2. *Walk together:* up to 4 players, emotes, one sky, and voices heard by nearness.
 3. *Fight together:* the hunting grounds.
 4. *Bosses, friendly duels, and up to 8 players.*
 5. *Sect halls and gifts,* then *bigger servers,* each with its own plan later.
@@ -32,7 +36,7 @@ proof does not need Steam at all.
 draw 8 players. The fights were built for one player and are the largest piece of work; I expect the walking
 part to be much easier. And flying today is only a tool for looking round while the world is built.
 
-**What I need from you:** five answers, in part 9. None is urgent before the overhaul ends.
+**What I need from you:** five answers, in part 10. None is urgent before the overhaul ends.
 
 ---
 
@@ -90,7 +94,7 @@ such package). The world is loaded in pieces around one player, and about twenty
 - **Sudden jumps.** Map travel, ferries, caves and being driven off all move a player at once. The message must say
   "jumped", or a friend's figure will streak across the land.
 - **Flying is not a player's power yet.** The code calls it a way to look round while the world is built, free and
-  asking no realm, "kept apart from the flight a player will earn" (`Walker.cs:170-174`). See part 9.
+  asking no realm, "kept apart from the flight a player will earn" (`Walker.cs:170-174`). See part 10.
 - **One-player shortcuts** (`Here`, `Now`) sit in `Acts`, `Folk`, `Hunts`, `Stories`, `Ferry`, `Underground`,
   `Weather`, `DayClock`, `TileStreamer` and more. They can stay, because they mean "the player at this PC".
   Friends are a new, separate list. That avoids rewriting twenty systems.
@@ -116,21 +120,29 @@ With a keeper, friends can hunt in Azure while the host walks in Frostpeak.
 
 **Rewards in a shared fight.** This is the most important rule in the plan.
 
-- *Ordinary beasts:* your engine adds up the health **you** took off. Each time that makes one whole beast
-  of a kind, you are paid one ordinary kill. Nobody can be carried.
-- *Three limits make that safe,* all kept by your own PC. A blow counts for no more than the health the beast had left.
-  A part you earned on a beast is lost if it goes home and heals, as when alone. And you are paid for no more beasts than one
-  ground could give you alone: four, each back after 25 s (`src/data/hunt.ts:71-73`).
+- *Ordinary beasts:* when a beast falls, the part **you** took off it goes onto your tally for that kind. A full tally pays
+  one ordinary kill. A beast that goes home and heals first pays nobody. Nobody can be carried.
+- *Never more beasts than alone:* at most four paid kills in any 25 seconds, which is what one ground gives alone
+  (`src/data/hunt.ts:71-73`). It is one allowance for each player, over all grounds, and your own PC keeps it. A kill over it waits its turn.
+- *Your part is counted twice over:* the keeper says how much of each blow it accepted, and your PC counts the smaller
+  number. Your part of one beast can never pass its full health.
 - *Friends share the herd.* With four strong players on four beasts, each would earn **less** than alone. So a
   ground needs more beasts, or quicker ones, when more people are there. How many must be tuned by measuring.
-- *Ground lords and terrors:* waiting for "a whole one" would feel bad, so everyone who did a fair part is
-  paid once. Fair part: at least half of an equal share, so an eighth with four players, a sixteenth with eight **(guess, to be
-  tuned)**. A lord still pays no more often than its own return time on your PC. A terror still pays once a life.
-  This does make bosses easier to earn in company than alone. That is a choice, and it is question 2 in part 9.
-- *You have already slain that terror, or have not found its lair:* you may help, and are paid nothing. Today's
-  engine refuses such a player outright (`src/steam/terror.ts:106, :124-130`), so this is new work.
+- *Ground lords and terrors:* waiting for a full tally would feel bad, so everyone who did a fair part is paid once, in
+  full. Fair part: one eighth **(guess, to be tuned)**. The number is fixed in the game, never worked out from how many
+  players another PC says there are. Below it you are paid nothing, and the game says so.
+- *A lord pays no more often than its own return time* on your PC (as alone, restarting the game clears that wait). *A terror
+  pays once a life,* which the save itself remembers.
+- *Already paid, or not allowed yet:* a lord you were paid for a moment ago, a terror you have slain, or one whose lair you
+  have not found. You may help, and are paid nothing, and the screen says so. Today's engine refuses such blows outright
+  (`src/steam/hunts.ts:113`, `src/steam/terror.ts:106, :124-130`), so this is new work.
+- *Studying a terror* makes it weaker alone, but not in company, so that work is worth nothing with friends. If the others leave
+  in the middle, the fight goes on at the number it has.
 
-The part-kills are kept in memory, as wounds are today, so quitting loses at most part of one beast.
+This makes bosses easier to earn in company than alone: an eighth of the work for the whole reward. That is a choice, and it is
+question 2 in part 10.
+
+Tallies are kept in memory, as wounds are today. Quitting loses at most part of one beast of each kind, and your part in a boss.
 
 **When things go wrong.**
 
@@ -140,10 +152,10 @@ The part-kills are kept in memory, as wounds are today, so quitting loses at mos
 | The keeper of a ground leaves | The next player there takes over; the beasts carry on from where they were last seen |
 | A slow connection | Friends are drawn about a fifth of a second late and smoothed **(guess)**. After about 2 s of silence the figure stands still; after about 15 s it fades and that player has left **(guess)** |
 | Players in different lands | No figure is drawn, only a name and land in the list and a dot on the map. Few messages are sent. Fights are separate |
-| Very different power | Nothing is scaled. A strong friend ends a beast quickly and earns their own share; a weak one earns what their own blows did. The engine's own rule about lands still decides where each may hunt |
+| Very different power | Nothing is scaled. A strong friend ends a beast quickly and earns their own share; a weak one earns what their own blows did, and nothing from a boss if they fell short of a fair part. The engine's own rule about lands still decides where each may hunt |
 | A weak friend in a deadly land | They may walk and watch if they got there themselves. Their engine refuses the hunt, as now |
-| Someone opens a page in a fight | The fight goes on, for them too: beasts keep after them and blows can land. Otherwise any menu key would be a free escape, which the solo game closed on purpose (`Herd.cs:349-356`, `Hunts.cs:257-262`) |
-| Someone falls | They are driven off to where they came in, as now (`Hunts.cs:367-378`). The fight goes on. Today that also calms the whole herd (`Hunts.cs:369`) and wipes every wound in the engine (`src/steam/hunts.ts:176`). Both must change |
+| Someone opens a page in a fight | The fight goes on, for them too: beasts keep after them and blows can land. Otherwise any menu key would be a free escape, which the solo game closed on purpose (`Herd.cs:349-356`, `Hunts.cs:257-262`). The herd must still be told where they stand; today a page hides it (`Hunts.cs:69-71`). Someone alone at a ground keeps the solo pause |
+| Someone falls | They are driven off to where they came in, as now (`Hunts.cs:367-378`). The fight goes on, and their part still counts if the beast falls without healing. Today a fall heals the whole herd (`Hunts.cs:369`, `Herd.cs:327-328`), wipes every wound (`src/steam/hunts.ts:176`), ends a terror's fight (`src/steam/terror.ts:250-253`), and walking 215 m off wipes it all again (`Hunts.cs:22`). All of these must change |
 
 ## 3. Saves
 
@@ -151,18 +163,28 @@ The part-kills are kept in memory, as wounds are today, so quitting loses at mos
 
 **What travels between PCs is a short, fixed list:** hello and game version, name and look, position and
 animation (or "jumped"), emote, hour/day/season, "this beast is here, doing this, after this player", "I took this share
-off it and stunned it this long", "this much is left", "it fell", "you keep this ground now", "you are removed", and later the
-blows of a friendly duel. There is **no message** for an item, a reward, a save, a level or a piece of code. A
+off it and stunned it this long", "this much is left", "it fell", "you keep this ground now", "you are removed", a scrap of
+voice, a short typed line, and later the blows of a friendly duel. There is **no message** for an item, a reward, a save, a level or a piece of code. A
 message of any other kind, too long, too frequent or out of range is dropped, and a player who keeps
 sending them is removed.
 
 **What a friend with a cheating PC could still do.** They could lie about where they stand, or say a boss
-is nearly dead or never dies. The worst that gives you:
+is nearly dead or never dies. What that could do to you:
 
-- on ordinary beasts, tame ones that never fight back and never run short. You would earn at the best speed one ground
-  allows alone, without the danger;
-- on a lord, a quicker kill, no more often than its return time, and only after your own fair part;
+*In your favour:*
+
+- on ordinary beasts, tame ones that never run short. You would still be paid for no more **beasts** than one ground gives
+  alone, but they could all be the best kind. On the grounds worked out so far that is up to about twice the usual stones and experience, and more of that kind's own drops;
+- on a lord, a quicker kill, no more often than its return time;
 - on a terror, an easier kill, once a life.
+
+*Against you:*
+
+- claiming every wound as their own, so you earn nothing;
+- making a beast swing without rest until you are driven off. Your PC must refuse blows that come faster than that beast's own
+  pace; today only the herd keeps that pace, not the engine (`src/engine/systems/hunt.ts:111-142`).
+
+Neither can touch what you already have, beyond what losing a fight costs today. Leaving the visit ends it.
 
 They can cheat on their **own** PC and save, exactly as today. This plan makes that neither better nor worse.
 
@@ -174,20 +196,21 @@ visit needs.
 
 **The website's shared account and ranking checks.** The website limits how fast a realm, power or fortune
 may grow (`supabase/migrations/017_ranking_speed_limits.sql`), caps kills against time played (`025`), caps
-wealth by realm (`023`) and keeps edited saves off the boards (`027`). Ordinary beasts give no new way to earn beyond the
-best solo pace. Bosses come easier, but only at their own return time or once a life. I expect none of these checks to need
-changing; the pacing reports should confirm it before release 2. One rule to add:
+wealth by realm (`023`) and keeps edited saves off the boards (`027`). Ordinary beasts pay
+for no more kills than one ground gives alone. Bosses come easier, but only at their own return time or once a life. I expect none
+of these checks to need changing **(guess)**; bosses also count toward the "most feared" board
+(`src/engine/systems/heavenlyRanking.ts:84`), so the pacing reports must confirm it before release 2. One rule to add:
 
 - **Season cultivators (Ranked Ascent) cannot join.** The season pays by hand-kill time
   (`src/engine/systems/hunt.ts:173-182`) and is replayed by the server; it is not in the first Steam release
   anyway (`docs/STEAM-UNITY-PLAN.md:443`).
 
 **Why not reuse the season's pace guard** (`hunt.ts:173-182`)? It asks for time to fight the foe's *whole* health, so it
-would silently refuse someone who fairly did an eighth of a boss. It also writes into the save. The limits in part 2
+could sometimes refuse, without a word, someone who fairly did an eighth of a boss. It also writes into the save. The limits in part 2
 do the job in memory instead.
 
 **The engine needs additions** in `src/steam/`: tell it what share of a beast is left, let it count your own part, pay by
-the rules above, let someone help with a terror they cannot be paid for, and take the host's day and season for the
+the rules above, let someone help with a boss they cannot be paid for, refuse blows that come too fast, and take the host's day and season for the
 weather. That is new code with its own tests, and nothing new in the save.
 Any bonus your cultivation takes from the weather stays with your own save's weather, so during a visit it may not match
 the sky you see.
@@ -319,7 +342,7 @@ Sizes are **guesses** in weeks of work at the overhaul's pace, with nothing else
 | | What the player gets | Main risks | Size (guess) |
 | --- | --- | --- | --- |
 | **0. The proof** (not released) | Nothing yet | FishNet and our Unity disagree | 1 week |
-| **1. Walk together** | Up to 4 players, the host included. Walk, ride and fly together, names over heads, six or so emotes, one sky and one hour, friends on the map | Steam approval. The laptop's speed. Figures in caves and doorways | 3 to 4 weeks |
+| **1. Walk together** | Up to 4 players, the host included. Walk, ride and fly together, names over heads, six or so emotes, one sky and one hour, friends on the map, voices by nearness, a short typed line | Steam approval. The laptop's speed. Figures in caves and doorways. Voice arriving late or echoing | 4 to 6 weeks, voice being 1 to 2 of them |
 | **2. Hunt together** | The hunting grounds with friends: one herd, shared wounds, your own spoils | The biggest change: beasts that know several players, handing over a ground, fair pay | 4 to 6 weeks |
 | **3. Bosses and duels, up to 8** | Ground lords and terrors together. Friendly duels with nothing at stake. 8 players if the laptop passes | Terrors differ by save. Balance: bosses may fall too fast | 3 to 4 weeks |
 | **4. Sect halls and gifts** | Meet in your sect's hall; hand a friend the daily gift face to face | Needs real accounts in the Steam game first | Own plan |
@@ -354,7 +377,7 @@ must judge fights itself. That needs the ground and the beasts running on it, an
   game says so before you go in.
 - **Names:** the Steam name, passed through Steam's own word filter [24], cut to a fixed length and shown as plain
   text. The cultivator's name may stand beneath it, treated the same way.
-- **Talk:** no text or voice chat of ours. Emotes from a fixed list only. Friends can already talk through Steam.
+- **Talk:** voices by nearness and short typed lines, between friends in the visit only. The microphone is off until you turn it on. See part 9.
 - **Addresses:** all traffic through Steam's relays, direct connections turned off (part 4). The game never shows,
   stores or logs an address.
 - **What friends can see:** your name, look, mount, realm and where you stand. Not your bag, stones, story, account or email.
@@ -362,13 +385,118 @@ must judge fights itself. That needs the ground and the beasts running on it, an
 - **Same version only:** a friend on another version of the game is told to update, and does not join.
 - **Nothing kept:** no record of visits is sent to us.
 
-## 9. Questions for the owner
+## 9. Voices heard by nearness
+
+Added 2026-12-23, when the owner asked for it. For friends in a visit only.
+
+### Which tool
+
+**My pick: Steam's own voice recording,** sent over the connection we already have. The game asks Steam for the
+packed sound, sends it, and the friend's game asks Steam to unpack it [25]. Steam does not send it for us [25].
+
+| | Steam Voice | MetaVoiceChat | Dissonance | Vivox (Unity) |
+| --- | --- | --- | --- | --- |
+| Price | No price stated; part of the Steam tools we need anyway | Free | $60, shown as half of $120 [28] | Free to 5,000 players at once, then $2,000 for each 5,000 [29] |
+| Licence | Steam's own terms | MIT [27] | Unity Asset Store [28] | Not found |
+| Newest | Not stated | Last change 28 Aug 2026 [27] | 9.0.9, 27 Apr 2026 [28] | 16.13.0, date not shown [30] |
+| Works with FishNet | We send it ourselves, about one file | Yes, built in [27] | Through a community add-on, last changed 30 Apr 2026 [31] | Has its own service |
+| Heard by nearness | We place the sound on the friend's figure | Yes [27] | Yes | Yes [30] |
+| Needs another company's service | No, only Steam | No [27] | No | Yes, a Unity account and service |
+| Works without Steam running | No | Yes | Yes | Yes |
+
+**Why Steam.** Nothing to buy and no new account. It respects Steam's own punishments: someone who is chat
+restricted gets the answer "The user is chat restricted" instead of sound [26]. It keeps recording briefly after the
+key is let go, so last words are not cut off [32].
+
+**Second choice: MetaVoiceChat,** if Steam's sound is poor or too late. It is free, made for exactly this, and FishNet's
+own list names it [33]. It would also let the two-copies test on one PC include voice. Its page says about a fifth of a
+second of delay and no echo removal [27]. **Not Vivox:** a second company's service is not worth it for eight friends.
+
+### What the player hears
+
+All distances are **(guesses)**, to be tuned by ear.
+
+| | Clear within | Silent beyond |
+| --- | --- | --- |
+| On foot | 5 m | 40 m |
+| Either one riding | 8 m | 60 m |
+| Both flying | 15 m | 120 m |
+
+- **Measure from the player, not the camera.** The game's ears sit on the camera, up to 12 m behind
+  (`Game/FollowCamera.cs:24`), so loudness must be worked out from the two figures.
+- **Walls:** cheap, because the game does it already. Sounds in another building are dulled and cut to about a third
+  (`Game/SoundBook.cs:137-148`). Voices should use the same rule.
+- **Caves:** two friends in the same cave hear each other with a light echo. One inside and one outside hear nothing. Great
+  halls can have the echo too. The game has no echo today, so this is new but small. It is the first thing to drop.
+- **Different lands:** silence. The host does not pass the sound on at all.
+- **A channel for the whole party?** I would leave it out at first. Steam friends can already call each other through
+  Steam at any distance, and hearing everyone everywhere would spoil the nearness. It is easy to add later.
+
+### Controls
+
+- **Off until turned on.** The first time, one plain page says who will hear you and that nothing is kept.
+- **Hold to talk** by default, on V, which nothing uses today (`Game/Controls.cs`). The key can be changed. An open
+  microphone is a choice in Settings, never the default.
+- **A mark** over the head of whoever is speaking, and beside their name in the list. Your own mark shows when you are sending.
+- **For each friend:** a volume slider and a mute. Mutes are remembered on this PC only.
+- **"Do not hear voices"** is one switch, separate from your microphone. Someone who only wants to listen simply never
+  turns the microphone on.
+- **Its own volume.** Today "Effects volume" turns down everything the game plays (`Game/Settings.cs:41`,
+  `Game/Menus.cs:55`). Voices must be set apart from it, or turning down effects would silence friends.
+- **A page or a fight does not cut you off.** Hold to talk works while a page is open, except while typing.
+
+**A typed line for people without a microphone.** Press Enter, type up to about 100 letters **(guess)**; it shows over your
+head for a few seconds and in a short list, to friends as near as a voice would carry. It passes Steam's word filter [24],
+is shown as plain text, and is gone when the visit ends. It is small, and it also helps people who cannot hear or speak. I would include it.
+
+### Safety
+
+- **Never recorded, never stored, by us or by the game.** No sound is written to disk.
+- **It never passes through a server of ours.** It goes through Steam's relays to the host's PC, which passes it on to those near
+  enough. So **the host's PC receives every voice**, even one the host is too far away to hear. A cheating host could
+  listen, and any friend could record with other software. The first-time page should say so honestly.
+- **Mute** is by the player's own PC and works at once. Removing someone from the visit ends their voice too.
+- **Limits:** voice is held to a fair amount each second, like every other message, so nobody can flood the others.
+- **The privacy text** on the website (`src/ui/pages/LegalPage.tsx`) needs a new paragraph before release: voice and typed lines go to the
+  friends in your visit, through Steam, are not kept, and the microphone is off until turned on.
+- **The store page** should say: online co-op for friends, voice chat by nearness, a microphone is optional, and what
+  friends say is not moderated. That is my advice; I found no Steam rule with this wording.
+
+**Steam's rules, as they stand today.**
+
+- A Content Survey must be filled in before review. It has three parts, general, mature and AI content, and makes the age ratings [34].
+  Its public page does not mention voice or text chat. The real questions are only seen once our app exists; answer
+  them then with voice in mind. A few answers cannot be changed after approval without asking Steam [34].
+- Nobody under 13 may have a Steam account [35], and players agree not to harass, threaten or use abusive language [36].
+- I found no Steam page that demands our own reporting tool or a privacy text for voice. That is not proof that no
+  rule exists: the full agreement you sign with Steam was not read.
+
+**Before strangers may speak to each other** on bigger servers, all of this must exist: a way to report someone with a person
+who answers, blocking that lasts, removal and bans, an age check or voice off for the young, voice off by default toward
+strangers, and advice from someone who knows the law on children's safety online. Until then, **big servers have no
+voice between strangers.** That belongs in their own plan.
+
+### When, and how big
+
+**In "Walk together", after the private proof,** as its last piece. Being heard is half the joy of walking together, and it needs
+only what that release already has: a connection, friends' figures and their places. If it is late, the release can go out without it.
+Size: about **1 to 2 weeks (guess)**, typed line included.
+
+It works when, between this PC and the laptop: words are clear at 5 m and gone at 40 m; the delay feels natural, under about a third of a
+second **(guess)**; walls dull it; mute is instant; nothing is sent while the key is up; and the frame time does not change
+noticeably with everyone talking. Steam's recorder needs Steam running, so this waits for the second half of the proof.
+
+**Could not be confirmed:** how much data Steam's voice uses (I expect a few kilobytes a second for each speaker, a guess); whether it removes
+echo or noise; whether Steam charges for it; whether Dissonance's FishNet add-on works with today's versions.
+
+## 10. Questions for the owner
 
 1. **When the host leaves, may the visit simply end, with everyone carrying on alone?**
    *I recommend yes.* Passing the visit to another player is a lot of work for a small gain. It can come later.
 2. **Should friends earn together about what they would earn alone?**
    *I recommend about the same on ordinary beasts, and one full reward each for bosses, for everyone who did a fair
-   part.* Bosses would then be easier to earn with friends than alone. The strict choice is to split a boss's reward, but that
+   part.* Bosses would then be easier to earn with friends than alone. A lord also leaves things you need for the next
+   body or soul realm, so friends could speed that up. The strict choice is to split a boss's reward, but that
    feels mean.
 3. **May a friend join you in a land their own cultivator has not reached?**
    *I recommend: yes if they walk or fly there, but no jumping straight to you, and no hunting there until they
@@ -411,3 +539,15 @@ All read on 2026-12-23.
 22. Steam session tickets: <https://partner.steamgames.com/doc/features/auth>
 23. Mirror's Steam add-on page: <https://mirror-networking.gitbook.io/docs/manual/transports/fizzysteamworks-transport>
 24. Steam text filter: <https://partner.steamgames.com/doc/api/ISteamUtils>
+25. Steam Voice: <https://partner.steamgames.com/doc/features/voice>
+26. Steam's voice answers (`EVoiceResult`): <https://partner.steamgames.com/doc/api/steam_api>
+27. MetaVoiceChat: <https://github.com/Metater/MetaVoiceChat>
+28. Dissonance: <https://assetstore.unity.com/packages/tools/audio/dissonance-voice-chat-70078>
+29. Unity's prices for Vivox: <https://unity.com/products/gaming-services/pricing>
+30. Vivox: <https://docs.unity.com/en-us/vivox-unity/release-notes> and <https://docs.unity.com/en-us/vivox-unity/developer-guide/channels/positional-channels>
+31. Dissonance for FishNet: <https://github.com/LambdaTheDev/DissonanceVoiceForFishNet>
+32. Steam's voice functions: <https://partner.steamgames.com/doc/api/ISteamUser>
+33. FishNet's list of add-ons: <https://fish-networking.gitbook.io/docs/overview/asset-integrations>
+34. Steam Content Survey: <https://partner.steamgames.com/doc/gettingstarted/contentsurvey>
+35. Steam Subscriber Agreement: <https://store.steampowered.com/subscriber_agreement/english/>
+36. Steam Online Conduct: <https://store.steampowered.com/online_conduct/>
