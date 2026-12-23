@@ -190,9 +190,9 @@ None of this holds up part A. Each goes in when it is drafted, read by somebody 
 | **Sounds for deeds, beasts, people and places**, `sound-2` to `sound-6` | lands-9-12 | cleared by reading (`d6201d99`) | a quick pack of their own, after group 6. Pack only, with `sounds/Assets` copied in **after** `sound-2` is on: that patch holds the ignore rule for the 25 Park Service cuts. Check it with `git check-ignore`. Measure a town and a hunt's start. The owner listens |
 | **Their wings**, `living-world/3b-bird-wings` | living-world | cleared by reading (`399402ad`) | not in part A: it waits for `home-and-sound/sound-2-actions`, and goes in with it. Pack only. The owner listens |
 | **Stairs that need fixing** (owner) | structures | being looked for | a mended model needs its kit set and its lands built again: with that land in B1, B2 or B3 |
-| **A border nobody falls off**, `sky-and-beyond/2-soft-edge` | lands-6-8 | cleared by reading; one small mend asked for | **part A, early.** Pack only. By the code one can walk off the world's last tile today and fall. Checks 1 to 3 of `sky-and-beyond.md` |
+| **A border nobody falls off**, `sky-and-beyond/2-soft-edge` | lands-6-8 | cleared by reading (`a1cdcf2d`) | **part A, early.** Pack only. By the code one can walk off the world's last tile today and fall. Checks 1 to 3 of `sky-and-beyond.md` |
 | **Clouds one can fly through** (owner), `sky-and-beyond/1-sky-clouds` | lands-6-8 | cleared by reading | a pack of its own after part A's first, so that its frame time is measured alone. Pack only. Checks 6 to 8 |
-| **The land beyond the border**, to be seen and not entered (owner), `sky-and-beyond/3-land-beyond` | lands-6-8 | one thing to mend: trees on steep ground | with the first of B1 to B3 that joins the lands again. No land rebuilt for it. Checks 4 and 5 |
+| **The land beyond the border**, to be seen and not entered (owner), `sky-and-beyond/3-land-beyond` | lands-6-8 | cleared by reading (`a1cdcf2d`); up to some 1,000,000 triangles, so measure the frame time at the northern edge | with the first of B1 to B3 that joins the lands again. No land rebuilt for it. Checks 4 and 5 |
 
 # Waiting on the owner: not in this round
 - **Listening:** the land sounds of group 6 may be in the pack, but are not finished until heard. The 25 nature recordings (`unity/out/sounds/listen.html`): keep or drop each.

@@ -32,3 +32,10 @@ By `cleanup-1-4`, 2026-12-23. By reading only: nothing compiled, run or seen. Al
 4. **On foot it is more than "a little":** on a high road inside a cloud, sight closes at about 500 m instead of 4,600. It also whitens the air inside a house up there. Perhaps 0.2 instead of 0.45, and none under a roof.
 5. **Frame time among the puffs**, on the laptop above all: up to 20 wide soft squares lie over one another.
 6. The first compile is the real test of the shader. lands-9-12 has a way to compile the C# outside Unity; the shader needs Unity.
+
+## Mended (`a1cdcf2d`), 2026-12-23
+**All three are cleared by reading.** Only what changed was read. On copies of the working files they still go on after the other waiting drafts, and fights 3 after them. Not compiled, run or seen.
+- **1:** flyers past the border are set back at once.
+- **2:** the ground under the outer trees has a point every 8 m wherever 16 m would miss it by more than half a metre. The price is up to some 1,000,000 triangles and an estimated 40 MB. The join's report gives the true count; measure the frame time at the northern edge before it is kept.
+- **3:** not mended, only given three `meet-` views. If trees float there, that is still to be put right.
+- **4:** clouds on foot are fainter (sight closes at about 1 km), and there are none under a roof.
