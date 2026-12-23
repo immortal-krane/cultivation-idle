@@ -9,7 +9,7 @@
      else:
          m.box((-side, -cd, dk - 0.5), (side, cd, dk), S.face)
      if lod == 0:
-@@ -534,12 +532,53 @@
+@@ -534,12 +532,54 @@
          else:
              m.box((at[0] - 1.95, -1.95, dk), (at[0] + 1.95, 1.95, dk + 2.7), look.wall, skip=('bottom',))
          _hip(m, look, at, (1.95, 1.95), dk + 2.7, 0.8, 1.7, lod, horn=0.9, ball=True)
@@ -33,12 +33,13 @@
 +    broader one where the arch springs. Only of stones the band is made of."""
 +    n = max(1, round((spring - 0.3 - foot) / 0.5))
 +    step = (spring - 0.3 - foot) / n
++    inner = span - 0.02  # not in the plane of the way's own wall: two colours in one plane flicker
 +    for y in (y0 - 0.07, y1 + 0.07):
 +        for s in (-1, 1):
 +            for i in range(n):
-+                xa, xb = sorted((s * span, s * (span + 0.6)))
++                xa, xb = sorted((s * inner, s * (span + 0.6)))
 +                m.box((xa, y - 0.14, foot + i * step), (xb, y + 0.14, foot + (i + 1) * step), S.dressed if i % 2 else S.dark)
-+            xa, xb = sorted((s * span, s * (span + 0.72)))
++            xa, xb = sorted((s * inner, s * (span + 0.72)))
 +            m.box((xa, y - 0.2, spring - 0.3), (xb, y + 0.2, spring + 0.02), S.dressed)
 +
 +

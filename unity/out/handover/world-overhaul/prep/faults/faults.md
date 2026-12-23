@@ -942,7 +942,7 @@ Four faults named by a sub-agent, each looked for in B1's pictures and in the co
 
 **Kit and a pack only. No land has to be built again for this.** A built land shows the kit's own gate model, and the solid boxes it keeps are the same to the number. The new pieces wear only colours the gates have already, in the same order, at every distance; otherwise a built land would paint them wrongly.
 - **Cloudrest, built in B2 with the present gates:** gets the new look from B3a's kit and pack, as it stands.
-- **Red Dust and Ember:** both are built again in B3a in any case. That matters: `redGate` is on the set's own sheet (`redland`), which is laid out afresh at every build and may shift.
+- **Red Dust and Ember:** both are built again in B3a in any case. That matters: `redGate` is on the set's own sheet (`redland`), which is laid out afresh at every build and may shift. Mirage Sands wears that sheet too (toll fort, red arches, caravanserai, awnings), and is built in B3a as well. No other land does.
 - **Stays as it is:** the gates' far model (beyond some hundred metres), which has no board, band or slot worth seeing.
 
 **Tried:** all four models (`cityGateGrand`, `redGate`, each closed and open) built with stand-ins at all three distances, before and after, and looked at. Near model 18,024 to 18,604 triangles, middle 9,294 to 9,730, far one the same. No Blender, no Unity.
@@ -950,8 +950,8 @@ Four faults named by a sub-agent, each looked for in B1's pictures and in the co
 **Steps for lands-13-16, in B3a:**
 1. After B2's pack, before B3a's kit build: `git apply unity/out/handover/world-overhaul/prep/faults/city-gates.patch`.
 2. The shared kit. It must print `SHEET kept as it was`: if not, stop, for the lands already built would wear the old places on a new sheet.
-3. The kit with `--set redland`, before Red Dust and Ember are built. Never two kit builds at once.
-4. Red Dust and Ember as planned; Azure is not built. Then the pack.
-If Red Dust or Ember is dropped from B3a, and `materials` in `sets/redland.json` differs from before: put back the old `redland` files and leave the red gates for later. Cloudrest's gates can still go in.
+3. The kit with `--set redland`, before Mirage, Ember and Red Dust are built: Mirage comes first of the three. Never two kit builds at once.
+4. Mirage, Ember and Red Dust as planned; Azure is not built. Then the pack.
+If Mirage, Ember or Red Dust is dropped from B3a, and `materials` in `sets/redland.json` differs from before: put back the old `redland` files and leave the red gates for later. Cloudrest's gates can still go in.
 
 **Proof:** the same views as `b1/gates`: `gate-south-out` (arch down to the foot, the gilt board, no white beside the towers), `gate-south-side` and `gate-north-in`. And one of Cloudrest's gates from the road, to see that a land not built again has them with the right colours. By hand: along the top of a gate's wall, past the four new corners.
