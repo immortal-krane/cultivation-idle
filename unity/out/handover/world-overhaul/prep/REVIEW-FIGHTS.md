@@ -36,3 +36,15 @@ By `cleanup-1-4`, by reading only: the patches, the code they touch, and the siz
 - The other unapplied drafts that touch `Beast.cs` or `Hunts.cs` are still to come (life in the world, release 4). These four go first; the two plans already say so.
 
 **Not judged from paper:** whether the stop feels like weight, whether people glow at night, and the frame time.
+
+## Release 1 read again, mended (`43ed8def`, `aacccd3b`), 2026-12-22
+
+**Cleared, by reading.** All four things to mend are mended, and both small ones. `check.py` run again: nothing wrong.
+
+- The drawn-back pose fades over 0.15 s or a little more, also at a stun and a death. By the check's sums a body now comes down by 5.6% of its height in one frame at the most.
+- The four upright ones leave the ground by 0.08 m at the most.
+- After a stop the clip runs up to 1.75 times as fast until it has caught up, so a burst or an art is held up no longer than before. A new motion ends that too.
+- Only the blow that met is stopped, never a step aside.
+- The check now asks the clip itself whether it stood still, tries a step aside and a burst after a hit, and looks at the bodies away from the hunting ground.
+
+**Still only the game can say:** whether it compiles, whether a mixer at speed 0 holds its clips, and how it feels. Read every LOOK line, above all the one that says no answer came in the middle of a step aside: then that was not tried.
