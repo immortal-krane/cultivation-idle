@@ -6,7 +6,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Editor/KitStreet.cs b/unity/Ascendan
          internal static bool Opens(Variant v) { return v.name.EndsWith("Open"); }
  
 -        [System.Serializable] internal sealed class KitSockets { public KitDoor[] doors; public string form; public float eave, roofTop; public KitBox[] boxes; public KitSpot[] spots; public KitLight[] lights; /* a room: what its building is for, where that is no home or shop */ public string use; /* an open building whose inside is not centred */ public KitBox[] within; }
-+        [System.Serializable] internal sealed class KitSockets { public KitDoor[] doors; public string form; public float eave, roofTop; public KitBox[] boxes; public KitSpot[] spots; public KitLight[] lights; /* a room: what its building is for, where that is no home or shop */ public string use; /* an open building whose inside is not centred */ public KitBox[] within; /* a great building's ways in, rooms and hallways (GreatInsides.cs), and why nobody can walk away from its door, where that is so */ public KitInside[] insides; public string apart; }
++        [System.Serializable] internal sealed class KitSockets { public KitDoor[] doors; public string form; public float eave, roofTop; public KitBox[] boxes; public KitSpot[] spots; public KitLight[] lights; /* a room: what its building is for, where that is no home or shop */ public string use; /* an open building whose inside is not centred */ public KitBox[] within; /* a great building's ways in, rooms and hallways (GreatInsides.cs) */ public KitInside[] insides; }
 +        /// <summary>One inside of a great building: its room model's number, its hours (none: always open), its boxes from wall to wall (they overlap where one walks from one to the next), its ways in; or, `joined`, where a neighbour's hallway comes in.</summary>
 +        [System.Serializable] internal sealed class KitInside { public int room; public string kind, use; public float from, until; public bool joined; public KitBox[] within; public KitWay[] doors; public KitWay entry; }
 +        /// <summary>`face`: which way it opens, 0 the front, 90 the drawing's +x side, 180 the back, 270 its -x side. `step`: how far out one stands before it.</summary>
@@ -125,7 +125,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Doorway.cs b/unity/Asce
 +        public Doorway[] house = new Doorway[0];
 +        /// <summary>From the building's middle to its corners.</summary>
 +        public float about;
-+        /// <summary>Why nobody can walk away from its door ("on its own rock in the sea"), or "".</summary>
++        /// <summary>Why nobody can walk away from its door, where the land's plan says so of this one building ("on its own rock in the sea"), or "".</summary>
 +        public string apart = "";
 +        public bool Great { get { return ways.Length > 0 || joined; } }
 +        /// <summary>The great inside the cultivator is in, or null: under a roof however high it is (Rig.cs).</summary>
@@ -335,8 +335,8 @@ diff --git a/unity/AscendantDaoSteam/Assets/Editor/RoomCheck.cs b/unity/Ascendan
 -                if (away < reach - 0.5f) { var f3 = new Dictionary<Vector3Int, Vector3Int>(); var a3 = new Dictionary<Vector3Int, Vector3>(); Flood(d, false, start, f3, a3, 0.36f); foreach (var p in a3.Values) if (!d.Inside(p)) away = Mathf.Max(away, Flat(p - d.transform.position)); } // a narrow lane: just the player's own width
 -                if (away < reach - 0.5f) { var ends = at.Values.Where(p => !d.Inside(p)).OrderByDescending(p => Flat(p - d.transform.position)).ToList(); var l = new List<string>(); foreach (int s in new[] { 1, -1 }) { var e = ends.OrderByDescending(p => s * Vector3.Dot(p - d.DoorAt, d.transform.right)).First(); var g = e + d.transform.right * s * 0.45f; RaycastHit h; l.Add((s > 0 ? "right" : "left") + " end " + Flat(e - d.DoorAt).ToString("0.0") + " m from the door at " + e.ToString("0.0") + ", against " + Near(e, d.transform.right * s) + ", the ground on from it " + (Physics.Raycast(g + Vector3.up * 1.6f, Vector3.down, out h, 4f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) ? (h.point.y - e.y).ToString("0.00") + " " + h.collider.name : "none")); } faults.Add("from the door one gets only " + away.ToString("0.0") + " m away: " + string.Join("; ", l)); }
 +                float away = 0f; foreach (var p in at.Values) if (!d.Under(p)) away = Mathf.Max(away, Flat(p - d.transform.position));
-+                // On a rock in the sea, or up a tree, the kit says so: that it can be left is then for the eye to judge, and the report names it.
-+                bool apart = d.Great && d.apart != ""; if (apart) report.Add("LOOK   " + d.title + ": nobody walks away from it, says the kit (" + d.apart + "); one gets " + away.ToString("0.0") + " m from its middle");
++                // On a rock in the sea, or up a tree, the land's plan says so of that one building: that it can be left is then for the eye to judge, and the report names it.
++                bool apart = d.Great && d.apart != ""; if (apart) report.Add("LOOK   " + d.title + ": nobody walks away from it, says the plan (" + d.apart + "); one gets " + away.ToString("0.0") + " m from its middle");
 +                if (!apart && away < reach - 0.5f) { var f3 = new Dictionary<Vector3Int, Vector3Int>(); var a3 = new Dictionary<Vector3Int, Vector3>(); Flood(d, false, start, f3, a3, 0.36f); foreach (var p in a3.Values) if (!d.Under(p)) away = Mathf.Max(away, Flat(p - d.transform.position)); } // a narrow lane: just the player's own width
 +                if (!apart && away < reach - 0.5f) { var ends = at.Values.Where(p => !d.Inside(p)).OrderByDescending(p => Flat(p - d.transform.position)).ToList(); var l = new List<string>(); foreach (int s in new[] { 1, -1 }) { var e = ends.OrderByDescending(p => s * Vector3.Dot(p - d.DoorAt, d.transform.right)).First(); var g = e + d.transform.right * s * 0.45f; RaycastHit h; l.Add((s > 0 ? "right" : "left") + " end " + Flat(e - d.DoorAt).ToString("0.0") + " m from the door at " + e.ToString("0.0") + ", against " + Near(e, d.transform.right * s) + ", the ground on from it " + (Physics.Raycast(g + Vector3.up * 1.6f, Vector3.down, out h, 4f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) ? (h.point.y - e.y).ToString("0.00") + " " + h.collider.name : "none")); } faults.Add("from the door one gets only " + away.ToString("0.0") + " m away: " + string.Join("; ", l)); }
 +                foreach (var b in d.Great ? new[] { d.within }.Concat(d.also).ToArray() : new[] { new Bounds(new Vector3(d.within.center.x, d.door.y, d.within.center.z), new Vector3(d.within.size.x, 0f, d.within.size.z)) })
@@ -448,7 +448,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/Editor/GreatInsides.cs b/unity/Ascen
 new file mode 100644
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Editor/GreatInsides.cs
-@@ -0,0 +1,147 @@
+@@ -0,0 +1,156 @@
 +// Great buildings one can go into: halls, towers, palaces and gates with several ways in, several insides, hallways and
 +// upper floors. The kit says what a building has in its open model's sockets, `insides` (KitStreet.cs, KitInside); a
 +// building without that is a house, a shop or a hall of the sect, and FoothillsRooms.cs opens it as it always did.
@@ -497,7 +497,7 @@ new file mode 100644
 +            CameraShape(go.transform, v);
 +            if (p.v != null) Cavern(go.transform, p);
 +
-+            var insides = v.sockets.insides; var all = new Doorway[insides.Length]; var hung = new List<Renderer>(); int doors = 0;
++            var insides = v.sockets.insides; var all = new Doorway[insides.Length]; var hung = new List<Renderer>(); int doors = 0; string apart = ApartOf(p.f);
 +            int seed = Mathf.Abs(Mathf.RoundToInt(p.f.c.x * 10f) * 31 + Mathf.RoundToInt(p.f.c.y * 10f) * 17);
 +            for (int i = 0; i < insides.Length; i++)
 +            {
@@ -507,7 +507,7 @@ new file mode 100644
 +                door.kind = s.kind == "inn" ? Doorway.Kind.Inn : Doorway.Kind.Home;
 +                door.title = title + " at " + (-p.f.c.x).ToString("0") + " E, " + (-p.f.c.y).ToString("0") + " N" + (insides.Length > 1 ? ", inside " + i : "");
 +                door.from = s.from; door.until = s.until; // the same hour twice, or none: always open
-+                door.door = ToUnity(entry.x, entry.y, entry.z); door.joined = s.joined; door.house = all; door.about = Mathf.Sqrt(v.w * v.w + v.d * v.d) * 0.5f; door.apart = v.sockets.apart ?? "";
++                door.door = ToUnity(entry.x, entry.y, entry.z); door.joined = s.joined; door.house = all; door.about = Mathf.Sqrt(v.w * v.w + v.d * v.d) * 0.5f; door.apart = apart;
 +                var boxes = new List<Bounds>(); foreach (var b in s.within) { var box = new Bounds(ToUnity(b.x0, b.y0, b.z0), Vector3.zero); box.Encapsulate(ToUnity(b.x1, b.y1, b.z1)); boxes.Add(box); }
 +                door.within = boxes[0]; boxes.RemoveAt(0); door.also = boxes.ToArray();
 +                NoRiding(inner, door.within); foreach (var b in boxes) NoRiding(inner, b);
@@ -522,6 +522,15 @@ new file mode 100644
 +            group.SetLODs(lods);
 +            opened++; report.Add("  insides: " + title + " at " + (-p.f.c.x).ToString("0") + " E, " + (-p.f.c.y).ToString("0") + " N: " + insides.Length + " insides, " + doors + " ways in");
 +            return true;
++        }
++
++        /// <summary>Why nobody can walk away from this one building, where its entry in the land's plan has an `apart`; or "".</summary>
++        static string ApartOf(Foot f)
++        {
++            var here = places.Find(o => o.foot == f); if (here == null || land == null || land.plan == null) return "";
++            foreach (var j in new[] { land.plan["places"], land.plan["posts"] })
++                if (j != null) foreach (var o in j.Items) if (o["id"] != null && o["id"].AsString() == here.id && o["apart"] != null) return o["apart"].AsString();
++            return "";
 +        }
 +
 +        /// <summary>One way in, in a frame of its own: its sill in the middle, +z out of the building. `leaf`: "" a pair of doors, "single" one, "none" an opening nothing shuts.</summary>

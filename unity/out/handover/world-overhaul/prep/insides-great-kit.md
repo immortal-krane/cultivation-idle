@@ -31,12 +31,13 @@ The numbers are only an example. Each inside is a room model `<name>Room<n>`, of
 | `from`, `until` | Its hours. Left out: always open |
 | `joined`, `entry` | A wing with no door outside, and where the hallway comes into it |
 | `use` | As for the sect's halls: `hall`, `office`, `quarters`, `guard`, `study`... `kind: 'inn'` for guest rooms |
-| `apart` (beside `insides`) | Why nobody can walk away from the door: "on its own rock in the sea". Only where that is true: the inside check then reports it instead of failing it |
+
+**Where nobody can walk away from a door,** that is said of the one place, not of the model: `"apart": "no bridge to it"` in its entry in the land's plan (`places` or `posts`). The inside check then names it in the report instead of failing it. Known so far: `farPagoda0`, `farPagoda2`, `farPagoda4` (Cloudpiercer), `diversHouse2` (Isles). Every place inside must still be walked to.
 
 ## Rules for the drawing
 1. **The building's own model** holds walls, floors, stairs and their solid boxes (`cols`). **The room model** holds only furniture, lamps and people's places.
 2. The middle model (LOD1) must be hollow inside too: the camera keeps off its walls.
-3. A hallway at least 2 m wide between solid boxes, a doorway 1.2 m or more wide and 2.2 m high. Stairs as `_RAMP` boxes, as the teahouse's.
+3. A hallway at least 2 m wide between solid boxes, a doorway 1.2 m or more wide and 2.2 m high. **Low doors may be 1.95 m,** measured clear from the floor to the solid lintel, with no sill: the body needs 1.84. A ceiling of 2.2 m can be walked under, but the camera then sits only about 1.5 m behind the head; 2.4 m is better. Stairs as `_RAMP` boxes, as the teahouse's.
 4. **One room model per wing.** A wing's furniture comes in at 18 m and its lamps light within 14 m, so split a palace into two to four wings, not one big room.
 5. At most 12 people with a `look` in one wing. Only those on the door's floor walk in and out. People upstairs or in a `joined` wing are put in their places while you are not looking.
 6. Every room model needs at least one place (`spots`) with a `way` from its door or entry: the check walks to every place, there and back.
@@ -44,7 +45,7 @@ The numbers are only an example. Each inside is a room model `<name>Room<n>`, of
 
 ## Special ones
 - **`buriedCourt`:** no open model. A cavern model named **`cavernCourt`**, made as the mines' (`caverns.py`), is hooked up by itself behind the arched way: one goes in at y 11 and comes out at y 8. The solid rock begins at y 11.1. It needs the spots `arrive` and `leave`, as the mines have. Its people are the places with a `look`: `guard` for the guardian, `clerk` for the copyist (a scholar). They are there from about 6 to 8 in the morning until 18 to 21. The way's end should look dark.
-- **`caravanserai`:** one inside, `kind: 'inn'`, one room model for all eleven rooms. **Each room has its own door on the gallery** (`leaf: 'single'`; `face` 90 for the left range, 0 for the back, 270 for the right; `step` 0.8) and its own box in `within`. The yard, the arch and the gallery stay outside: no door there, and beasts go in and out as today. Each person's `way` starts at the door of their own room. Few lamps: one open door brings in the furniture of all eleven, and all their lamps when you are within 14 m.
+- **`caravanserai`:** `kind: 'inn'`, as one inside or as three wings (left, back, right), each its own room model. A wing may have as many doors as it needs. **Each room has its own door on the gallery** (`leaf: 'single'`; `face` 90 for the left range, 0 for the back, 270 for the right; `step` 0.8, for the gallery is 1.3 m deep and a body is 0.35 to each side) and its own box in `within`. The yard, the arch and the gallery stay outside: no door there, and beasts go in and out as today. Each person's `way` starts at the door of their own room. Few lamps: one open door shows the furniture of its whole wing, and all its lamps when you are within 14 m.
 - **Gates over the roads (`cinderGate`):** hooked up, same `insides`.
 - **City gates, towers, perches, the hulk:** same `insides`. They needed no code of their own.
 - **Camp tents, boats and mills' wheelhouses** are set down as scenery by other code and **do not open yet.** Say if you draw one, and I will add it.
