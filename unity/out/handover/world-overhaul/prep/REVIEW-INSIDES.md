@@ -184,3 +184,15 @@
 3. The bell temple's hall seen from the gallery: the best room of the five.
 
 `corner_way` stands twice, nearly word for word. It should be a shared part: for structures, not before these are built.
+
+## 8. Two patches for the build round, and the palace and tower again, 2026-12-22
+
+**`faults/tree-rails.patch`: yes.** Summed up from the code, not seen in Unity. Of 169,920 sampled points inside the rail of the Mother Tree's big deck, 4,752 have no floor today and 16 with the patch; the perches have none left. The widest slip between rail boxes goes from 1.8 m to 0.5. All gateways stay 2.8 m wide or more. Look at in the game: up the stair, and out on both bridges.
+
+**`faults/divers-walk.patch`: yes, with one change.** Both ends are right: they reach 1.2 m inside the decks, in the middle of the openings in their rails. The ferry's landing at the house stays on the deck. But **the two walks do not meet.** `Boardwalks()` rounds off the bend at (8690, -2512), so the boards pass inside it, and the west walk starts 0.9 m away from them over water (1.07 m with the patch as drafted). The west walk must be:
+
+`{"id": "diversWalk2", "name": "the divers' west walk", "points": [[8691.5, -2509], [8654.3, -2516]], "deck": 1.66}`
+
+In my sums the gap is then 0, a body can walk round the bend without leaving the boards, and no rail comes nearer than 0.9 m. 1.66, so that its boards do not lie level with the other's 1.68 where they cross. Any walk that starts at the bend of another has the same fault.
+
+**The palace and tower at `1fc7e8b4`:** the new pictures looked at; part 6 stands, points 2 to 5 included. One question for the author: in the tower's picture of the upper door, a strip the colour of the sky shows over the lattices. Is it in the closed model too?

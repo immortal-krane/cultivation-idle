@@ -132,7 +132,7 @@ Still open:
 - Borders: the ground fades from green to Red Dust's red over a stretch, no hard band in the two border pictures taken. The other borders were not pictured, and the border country is still bare lawn with a path and a rest shelter.
 - Reedmoor's own lawn is still bright green from the air (no mud there: it was not asked for).
 - Eelgrass was not pictured this session (nothing meant to change there but its trees).
-- Blood Moon hall rooms and the bog-iron mine: left on purpose.
+- The bog-iron mine: left out on purpose. The Blood Moon halls have no rooms yet; the owner said yes to them on 2026-12-22 (`OWNER-DECISIONS.md`).
 - Nobody has played it by hand or heard it.
 
 ## Blackwind Marsh (2026-12-20, session 16, run s1)

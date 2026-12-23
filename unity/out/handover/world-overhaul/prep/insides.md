@@ -20,7 +20,7 @@ Checked in plain Python only. **Reviewed by reading by `cleanup-1-4` (`REVIEW-FI
 | Venom | `mbDorm` | `dorm` | nothing: it has its right room already, the line only goes from the report |
 | Soul Valley | `nsPavilion` | `scriptures` | nothing: the same |
 
-Not counted by the reports at all: barns and sheds (open in front, one walks in), watch towers, shrines and the memorial arch. The Blood Moon halls and new mines stay as the owner settled them.
+Not counted by the reports at all: barns and sheds (open in front, one walks in), watch towers, shrines and the memorial arch. New mines stay as the owner settled them. The Blood Moon halls get insides after all (owner, 2026-12-22).
 
 **The restaurant.** Decided by the coordinator (2026-12-22): a restaurant of the kit's own, on the same plot, with the same place name and key. Not an inn.
 

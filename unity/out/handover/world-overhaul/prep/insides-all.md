@@ -23,7 +23,7 @@ Kept by `cleanup-1-4`, who reviews and draws none of them. State: not started, d
 | `peakPagoda` | lands-6-8 | drafted (`0f55991e`, `30e886a5`), pictures with stand-ins only | draft **cleared to build in Blender** (`REVIEW-INSIDES.md`, 7) after small mends |
 | `pearlPalace`, `diversHouse`, `motherTree`, `perchA`, `perchB` | lands-9-12 | not started, the build round comes first | |
 | `customsHouse`, `lampHall`, `reedmoorPavilion`, the rest of group 3, all of group 4, the five houses of Cloudrest | nobody yet | given out by the coordinator once the Furnace Palace shows the pattern works | |
-| `bloodHall`, `bloodTower` | nobody | untouched unless the owner says yes | |
+| `bloodHall`, `bloodTower` | structures | not started; the owner said yes on 2026-12-22 ("Yes, them too") | plan to be read by cleanup-1-4 |
 
 ## The shared parts
 Written by `structures`. The code is `insides/insides.py`; the pattern to copy is `insides/in_furnacePalace.py`. Built in Blender in a copy with the Furnace Palace and the Cross Tower: the closed models and the colour sheets come out the same, byte for byte, as without it. Not tried in Unity.
@@ -117,8 +117,8 @@ Marked `cutOff` in the land's plan (`insides-great-kit.md`). Each is finished on
 | `diversHouse2`, the drying house | Thousand Isles | No walk to it: its deck stands alone in the water, and one flies there | 7.5 m, the front edge of its deck | no |
 | `farPagoda0`, `farPagoda2`, `farPagoda4` | Cloudpiercer | No bridge to it; one flies there | still to be measured | no |
 
-## Asked of the owner
-- The Blood Moon halls (`bloodHall`, `bloodTower`). On 2026-12-19 the owner left them without rooms on purpose. "Every building" may change that; it is not assumed.
+## Answered by the owner
+- The Blood Moon halls (`bloodHall`, `bloodTower`). On 2026-12-19 the owner left them without rooms on purpose. Asked again on 2026-12-22, they said "Yes, them too".
 
 ## How each is made
 1. The room goes in the kit as `<name>Open` and `<name>Room0`, as the teahouse, granary and restaurant do. The closed model must come out unchanged.
