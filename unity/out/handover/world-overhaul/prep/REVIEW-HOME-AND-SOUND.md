@@ -83,3 +83,9 @@ By `cleanup-1-4`: `sound-2-actions`, `sound-3-monsters`, `sound-4-folk`, `sound-
 **Tried** on copies of the working files, all go on in this order: `insides-great`, `home-1`, `home-2`, `sound-1`, `living-world` 1, 2, 3, `sound-2` to `sound-6`, `3b-bird-wings`. `check-book.mjs`: 686 lines, 736 recordings, 0 wrong.
 
 **Later, from the author:** `home-1` and `home-2`, `sound-1` to `sound-6`, `living-world` 1 to 3b and fights 1 to 4 were compiled together in a private copy outside Unity: 0 errors. Not with `insides-great`, `caves-and-crafts` or `cheap-wins`. The four mends above are about behaviour and stay.
+
+## The sound drafts, mended (`d6201d99`), 2026-12-23
+**`sound-2` to `sound-6` are cleared by reading.** All nine points are mended; only what changed was read. The author compiled them outside Unity with the other waiting drafts, 0 errors. Never run or heard.
+- Walls are now asked of the buildings themselves (`Doorway.Inside`), which is better than what I proposed: it holds at any distance, and eaves and awnings no longer count.
+- **Not needed first:** a shop's front stands open by day, yet its keeper would sound as if behind a wall from the street. No wall for a `Kind.Shop` that is `Trading` would put that right.
+- **Order on the day:** put `sound-2-actions` on **before** `sounds/Assets` is copied in. The rule that keeps the 25 Park Service cuts out of git is in that patch.
