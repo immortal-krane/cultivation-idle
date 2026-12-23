@@ -613,7 +613,7 @@ Cleared by reading by `cleanup-1-4` (`REVIEW-INK.md`), for a pack of its own.
 
 **Needs a pack only.** `Stories.cs`, `Hud.cs` (one small addition), `StoryTour.cs`, `stories/story-check.py`. Nothing is saved, so the save's shape is the same. It goes on after part A. No patch waiting for A5 touches these files, so its order there does not matter. The story chains keep their words and conditions; people who run from danger and the sounds on speech are not touched.
 
-**Checked:** it goes on today's files, and the check's script reads without error. **Not yet compiled** (Unity was packing) and never run.
+**Checked:** it goes on today's files, the check's script reads without error, and the game's code of part A compiles with it, outside Unity. **Never run.**
 
 **How the story check proves it**
 1. `python unity/out/handover/stories/story-check.py a5-turns turns -- -shots`, about 3 minutes. Lines last as long as in play. The save has met Wei Zhaoyan and laid the Swordsman down, so both lines are due at the same word. It must say PASS that: the end of the tale speaks first; the other waits; another word covers it and it comes back; the second is told after the first has ended, and in the Southern Wilds, where the player has gone meanwhile; no line waits any more; every line that began was told to its end; none twice. Look at `story-turns-1.png` and `-2.png`.
