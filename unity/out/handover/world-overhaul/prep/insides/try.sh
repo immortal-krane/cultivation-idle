@@ -1,6 +1,6 @@
 # Draft an inside without Blender, so that nobody waits for a turn. From Git Bash, anywhere:
 #   sh unity/out/handover/world-overhaul/prep/insides/try.sh <name> [look]      e.g. try.sh furnacePalace look
-# It makes a private copy of the kit's code in art/blender/out/_dry_<name> with the three patches and every in_*.py in it, builds the
+# It makes a private copy of the kit's code in art/blender/out/_dry_<name> with the three patches and in_<name>.py in it, builds the
 # open building and its room with stand-ins, and walks them. `look` also draws the pictures asked for in <name>.views.json (a minute or two).
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd); cd "$HERE/../../../../../.."; ROOT=$(pwd -W 2>/dev/null || pwd)
@@ -10,7 +10,7 @@ export GIT_INDEX_FILE="$ROOT/$C/index"; rm -f "$GIT_INDEX_FILE"; git read-tree H
 for p in insides-kit restaurant-kit insides-parts; do git apply --cached "$HERE/../$p.patch" 2>/dev/null || echo "$p.patch: in the kit already, or it does not fit"; done
 for f in $(git diff --cached --name-only HEAD -- art/blender/steamkit); do git show ":$f" > $C/steamkit/$(basename $f); done
 unset GIT_INDEX_FILE
-cp "$HERE"/insides.py "$HERE"/in_*.py $C/steamkit/; cp -r "$HERE"/dry/. $C/
+rm -f $C/steamkit/in_*.py; cp "$HERE"/insides.py "$HERE"/in_$1.py $C/steamkit/; cp -r "$HERE"/dry/. $C/
 cd $C; export COPY="$ROOT/$C/steamkit" MATS=mats.json PYTHONDONTWRITEBYTECODE=1 PYTHONIOENCODING=utf8
 PY="/c/Program Files/Blender Foundation/Blender 5.3/5.3/python/bin/python.exe"
 "$PY" house.py $1; "$PY" "$HERE/walk.py" $1.boxes.json
