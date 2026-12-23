@@ -36,3 +36,10 @@ By `cleanup-1-4`, 2026-12-23. By reading, and by measuring the built lands' file
 - Houses and shops get the same steps as before: only the code was moved.
 - **To look at:** Azure's gate at 171 east, -100 north gets 8 steps, 2.4 m out into its lane.
 - **Villagers and gates, as today, not made worse:** yes, `TooHigh` keeps them out of all 18 rich gates, and of 33 of the 67 plain ones too, for a gate is drawn up to 8% taller than its model and any small drop does the rest. Nobody lives in those courtyards. Now that gates have steps, the limit could be higher for them: a wish for later, and not part of this.
+
+## All stairs checked (`bb3a1147`), 2026-12-23
+Read by `cleanup-1-4`; the count was not run again. **No new fault, and the two patches stay as cleared.** The five groups add up to the 5,444 flights. Two small things for the author:
+- **The body on paper is a little smaller than the player.** `reach.py` walks one 0.3 m round that needs 1.72 m of height; the player is 0.35 m round, with a skin of 0.04, and 1.8 m high. A way 0.6 to 0.78 m wide would pass on paper and stop one in the game. Longer flights were walked at 0.35 m before. *Way out:* walk the 436 once more at 0.4 m round and 1.8 m high, and look only at those that then fail.
+- **The eight rows name ten models, not eleven,** and 102 of them stand in the lands, not about 110.
+
+The four things for the game are in the run list.
