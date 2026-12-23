@@ -134,7 +134,7 @@ Four patches in `fights-and-movement/`, put on in order, each after the last. **
 **On paper:** `python check.py`, a few seconds, finds nothing wrong. It covers: the patches go on in order, also after living-world's first; all 61 have a way of their own; no end more than 0.18 m into the ground (2.07 m today by the same sum) and no body further out than 1.00 m, where a blow reaches 2.30; at night a dark robe's shaded side is 3 times lighter and still far darker than lit snow. The models' true heights are not in that sum, only a range of likely ones.
 
 **To prove it, once Unity is free**
-1. Apply the four in order, `drycompile.sh`, then the pack. No land is rebuilt. Unity makes no new material: the new light is one number for the whole picture.
+1. Apply the four in order, `drycompile.sh`, then the pack. The files as they lie on this PC go on, and so do git's own copies (`git show HEAD:<patch> | git apply`). A fresh Windows checkout gives them other line endings, and those were refused when tried. No land is rebuilt. Unity makes no new material: the new light is one number for the whole picture.
 2. `python unity/out/handover/hunts/hunts-check.py -den -feel -shots`. A guess: 6 to 8 minutes, most of it the 61 bodies one after another. PASS or FAIL: every kind moves, keeps its feet and stays inside its reach; blows meet as far apart with the new things on as with them off (within 0.04 s); the stop, the give and the calm setting; the night's light at noon and at half past eleven.
 3. Again, unchanged: `hunts-check.py`, `-den` and `-perch`.
 4. **Pictures:** each of the eight ways, drawn back and striking; noon and night. Look for robes that glow, a blade that seems to stick, a beast that floats when it rears.
