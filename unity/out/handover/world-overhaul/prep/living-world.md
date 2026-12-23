@@ -47,6 +47,16 @@ Notes for whoever builds them:
 4. **Pictures** (the check takes them): before; sword drawn; 1, 3 and 6 s after the cut; after; rain. Look for sliding feet, people running through each other, somebody stuck facing you.
 5. By hand, as no check covers it: land among people, and lead a beast to a road.
 
+## Release 2: fireflies and butterflies (drafted, `living-world/2-fireflies-butterflies.patch`)
+Not applied, not compiled, not seen. It stands alone: it touches no script but one line of `SaveCheck.cs`, and applies with or without release 1.
+- **The player sees:** by day up to 14 butterflies looping over the grass; from dusk up to 60 fireflies, each blinking in its own time. They drift aside when walked into. Half as many on Lighter.
+- **Where:** open grass within 26 m, never on roads, roofs, snow or water. None in Ember, Battlefield, Soul Valley, Frostpeak, Mirage or Cloudpiercer, and none in rain, snow or a gale: the website's rule.
+- **Different from the website:** butterflies are a third of its size (about 15 cm across), as this world is drawn to real measure. They will show within about 15 m only. Petals, leaves and pollen are left out for now.
+- **Cost (reckoned, not measured):** one draw for each kind, moved by the graphics card; one ray at most 20 times a second while places are being filled, then none. The check measures it.
+- **They are not animals to hunt:** nothing is caught, paid or saved. No sound of their own; the crickets the game has already belong to the night.
+- **Check:** `bash unity/out/handover/game.sh smalllife -savecheck smalllife -shots`, 3 to 5 minutes (an estimate): butterflies at noon, fireflies at ten at night, all over dry open grass, none in rain, none on Frostpeak, frame time with and without.
+- **Pictures** (the check takes them): noon, and two at night a moment apart. Look for: butterflies that read as butterflies and not scraps of paper, fireflies that are not a swarm, any sunk in a slope. By hand: walk through them and see them give way.
+
 ## Questions for the owner
 1. **May small birds be made by code**, as the buildings are? The rule is that creatures come from you or from Meshy. I recommend yes for tiny ones seen from a few metres; release 3 waits for it.
 2. **Should people run from a sword swung in the street?** I recommend yes: it passes in about two minutes and shuts no shop. If not, one line comes out and only real fights frighten them.
