@@ -115,3 +115,5 @@ Only what changed was read. Not compiled, not run. **Seven of the eight findings
 - **Hitch in the big city:** no. The largest tile's paving is under about 8,000 points by the size of its files. `Scene` as a key is fine. But one tile each 0.4 s means 10 to 20 s before the first bird where 25 to 50 tiles are loaded: go on to the next tile at once when one has nothing to keep.
 - **0.4 of earth paint:** enough. A city's trodden ground is 0.3 to 0.7, so about three quarters or more of it passes, and yards and squares too.
 - The rest is right: `pace` before the early return, each bird's own bend, straight up when that is shut, not drawn before it sets out, shrinking at the end.
+
+**Fireflies and butterflies, `d9b09ff6`:** cleared by reading as it now stands. `Clear` also tests the four sides, and the corners are paired rightly. Not compiled, not run.
