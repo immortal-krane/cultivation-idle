@@ -157,3 +157,5 @@ By `cleanup-1-4`, 2026-12-23, by reading and from B1's pictures. **Verdict: clea
 - **The board** fits between the arch's band (ends at 8.0 m) and the pale course (begins at 9.5 m): it takes 8.09 to 9.41. Its field is the dark red of the roof's underside, not black, so on Red Dust's red brick the gilt frame has to carry it. No words is right: one model, several cities.
 - **Asked for, small:** the new stones' inner side lies exactly in the plane of the way's wall (x 5.0) for 7 cm behind each mouth, two colours in one plane, which can flicker as one walks through. Start them 1 to 2 cm further in.
 - **To look at in the picture:** the stones stand out 21 cm from the wall and the pale foot only 10, so they overhang it by 11 cm. The band above does the same today.
+
+**Mended in `017c35fb` and compared: still cleared.** The stones now begin 2 cm further in, towards the way; nothing else in the patch changed. The steps in `faults.md` name Mirage.
