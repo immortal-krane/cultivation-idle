@@ -19,7 +19,7 @@ Z, HALL, BEAM = 0.32, 4.38, 4.76        # the hall: its floor, its edge within t
 F1, B, TOP = 5.45, 3.34, 8.5            # the watch room: its floor, its half width inside, its ceiling
 RIGHT, BACK = (1.9, 3.05), (0.95, 2.15)  # the two flights' lanes
 HEAD = -1.4
-WAY = (HEAD, RIGHT[1], 0.7, BACK[1])
+WAY = (HEAD, RIGHT[1], 0.44, BACK[1])  # far enough forward for a head coming down the first flight
 MID = F1 - (RIGHT[0] - HEAD) * 0.7808   # the landing between them
 
 h = HOUSE = House('drumTower', None)
@@ -76,10 +76,10 @@ def watch(h, r):
     r.spots[-1]['look'] = 'clerk'
     notices(r, r.at(-B + 0.12, -0.9, z, 90), w=1.9)
     sword_rack(r, r.at(B - 0.25, -1.3, z, -90))
-    skin(r, r.at(B - 0.04, 0.1, z, -90), 0.5)
-    r.cols.append([B - 0.35, -0.4, z, B, 0.6, z + 1.0])
+    skin(r, r.at(B - 0.04, -0.12, z, -90), 0.5)
+    r.cols.append([B - 0.35, -0.62, z, B, 0.38, z + 1.0])
     T = r.at(0.7, -0.75, z)
-    table(r, T, w=1.1, d=0.8, seats=2, sitters=[(0, [*up, (-2.0, 0.25), (-0.6, 0.0)])])
+    table(r, T, w=1.1, d=0.8, seats=2, sitters=[(0, [*up, (-2.1, -0.1), (-0.6, -0.15)])])
     tea_things(r, T)
     bed(r, r.at(0.9, B - 0.5, z, 90), w=0.95, cloth='kitCloth5f6e7a', way=[*up, (-1.8, 2.5), (-0.5, 2.65)])
     chest(r, r.at(-B + 0.35, 2.6, z, 90), w=0.8)

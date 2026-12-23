@@ -32,9 +32,9 @@ h = HOUSE = House('sunPagoda', 'dunes', wall=0.32)
 for k in range(4):
     h.windows += storey_windows((HALF[k], HALF[k]), 3, 3, BASE[k], TALL[k], door='F' if k == 0 else None)
 
-ONE, TWO = (-2.6, 1.35, 2.3, 3.55), (-1.9, 1.9, -2.8, -1.55)  # the two straight stairs' ways up
+ONE, TWO = (-2.6, 1.35, 2.3, 3.55), (-2.12, 1.9, -2.8, -1.55)  # the two straight stairs' ways up
 CORNER = (-D, -0.97, -1.0, D)                                # the last stair's: its upper flight and the landing ...
-LEG = (-0.97, 1.25, 0.85, D)                                  # ... and its lower flight
+LEG = (-0.97, 1.35, 0.85, D)                                  # ... and its lower flight
 
 h.wing('hall', hours=(5, 23))
 h.way_in(0.0, -(HALF[0] - 0.06), Z, 2.3, 2.7, wall=0.2)  # to the shrine's own wall, or that is drawn across the door
@@ -86,8 +86,8 @@ corner_way(h)
 h.space(-D, D, -D, D, F3, TOP[3], wells=[CORNER, LEG])
 h.slab(-D, D, -D, D, F3, holes=[CORNER, LEG])
 h.rail((-0.97, -1.0), (-0.97, 0.85), F3)
-h.rail((-0.97, 0.85), (1.25, 0.85), F3)
-h.rail((1.25, 0.85), (1.25, D), F3)
+h.rail((-0.97, 0.85), (LEG[1], 0.85), F3)
+h.rail((LEG[1], 0.85), (LEG[1], D), F3)
 
 
 def gilt_sun(r, x, y, z, s):
