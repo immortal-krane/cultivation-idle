@@ -43,7 +43,9 @@ The rooms inside keep the shared colours, as the author says.
 # A fourth: `saltferry-level` (`97749784`)
 Read 2026-12-23, by reading and by working out the coast road's last steps on level ground. Nothing was dry-run or built.
 
-**Verdict: not yet, for one point in the plan.** The code is right; the street would not run where the draft says.
+**Verdict: cleared for the dry run**, as mended in `6dd55200` and read again: the coast road has its point at `[7976, -2784]`, the code is as it was, and with `mirage-ferns-and-yard` the plan differs from today's in the five places meant and nowhere else. The dry run must show the street near north to south, at about 8005 E.
+
+What was said of the first draft:
 
 **1. Other lands: nothing changes.** No plan has "swept" or "back". Without "swept" the list stays empty and the dune sum is the same, figure for figure. `Spare` counts its cells the same way as `Dunes`.
 
