@@ -1,10 +1,10 @@
 # Play all 16 lands: a guide for the owner
 
-**Play the newest checked build,** in `unity\Builds\World-a5`. It has all 16 lands and both quick updates. It is a kept copy, so you can play it at any time: no new build replaces it.
+**Play the newest checked build,** in `unity\Builds\World-b1`. It has all 16 lands, both quick updates, and now Red Dust's: great buildings you can walk through, a new mine, and clouds you can fly into. It is a kept copy, so you can play it at any time: no new build replaces it.
 
-The start commands in section 2 open it for you. If it is ever missing, they start `unity\Builds\World-a1` instead, the first quick update. That one lacks the sounds for blows, beasts, people and crafts, and has thin black lines on bare ground. Do not play from `unity\Builds\World`: it is where new builds are made. `World-owner-2026-12-22` is your older copy. It has none of this, and nothing here touches it.
+The start commands in section 2 open it for you. If it is ever missing, they start `unity\Builds\World-a5` instead, the build before it, without what is new in Red Dust and the sky. Start no other folder in `unity\Builds`: `World` is where new builds are made, and `World-b1a` and `World-b1b` are trials. `World-owner-2026-12-22` is your older copy. It has none of this, and nothing here touches it.
 
-**What the checks say:** both updates passed, with no errors logged. Nobody has played them by hand, and **nobody has listened to a single new sound.**
+**What the checks say:** the checks of this build logged no errors. They walked the great buildings of Red Dust and all the mines. **Nobody has played this build by hand, and nobody has listened to a single new sound.** Three faults you will meet: some clouds on a fair day are dark like smoke, three tall houses in Red Dust have a stair you cannot climb, and the mines are dark in places.
 
 ## Play this first (about 30 minutes)
 
@@ -18,13 +18,11 @@ Play-Steam fighter -More '-hour','11'
 
 1. **Birds and people, in Cloudrest.** Walk the streets. Small birds should peck on open ground and burst up as you come near. Draw your sword (Q) among people: heads turn. Strike the air beside them (left mouse): most run home, while keepers and guards stay.
    ☐ good ☐ odd: ____________________
-2. **Flying.** Press F and fly 690 m south-east to the Pine on the Knoll. Try fast (Shift), slow, a turn and a landing.
+2. **Flying.** Press F and fly 690 m south-east to the Pine on the Knoll. Try fast (Shift), slow, a turn and a landing. Do your feet stand on the sword now?
    ☐ good ☐ odd: ____________________
-3. **Butterflies,** in the grass by that pine. Stand still and look down near your feet. You said to keep them, from a picture. How do they move?
-   ☐ good ☐ odd: ____________________
-4. **A common beast.** Fly to the Lower Terraces, 870 m south-south-west of the start (about 930 m west-south-west of the pine), and land. Let a wolf strike first: do you see it draw back? Then hit it.
+3. **A common beast.** Fly to the Lower Terraces, 870 m south-south-west of the start (about 930 m west-south-west of the pine), and land. Let a wolf strike first: do you see it draw back? Then hit it.
    ☐ I see it coming ☐ I do not. The hit: ☐ too weak ☐ right ☐ too much
-5. **Greymane.** His den is 1 km north-east of the start. The best place to judge a hit, as he lasts longest: the blade stops for a blink, light flies off the wound, he gives way. Step aside with Space.
+4. **Greymane.** His den is 1 km north-east of the start. The best place to judge a hit, as he lasts longest: the blade stops for a blink, light flies off the wound, he gives way. Step aside with Space.
    ☐ too weak ☐ right ☐ too much. Remark: ____________________
 
 **Start 2, about 15 minutes.** Close the game, then:
@@ -33,10 +31,16 @@ Play-Steam fighter -More '-hour','11'
 Play-Steam traveller -More '-hour','11'
 ```
 
-6. **Rain.** Open the map (M) and go to Leviathan Coast, where it always rains. Stand among people at once. The rain should begin within about half a minute, and those out for pleasure should run home.
+Keep to this order: the weather of one land can travel along to the next, so Red Dust comes first.
+
+5. **The Tower of Six Roads.** Open the map (M) and go to Red Dust Crossroads. The tower stands 180 m north of the start. Go in, climb as high as the stairs lead, and come down again. Does it feel like a great building, or like empty rooms?
+   ☐ good ☐ I got stuck ☐ odd: ____________________
+6. **Kilnrow's mine.** Fly 700 m south of the start. The mine's mouth is just south-west of the village. Walk in to the end and out again. Can you tell the ores apart? Is it a place of its own, not just another mine? It is too dark away from the lamps: known.
+   ☐ good ☐ far too dark ☐ odd: ____________________
+7. **Into a cloud.** Map to Frostpeak. Press F, go up with Space, and fly to the clouds round the peaks in the east and south-east. Go right through one. The air should whiten and the sounds grow softer. Some clouds are dark like smoke: known.
+   ☐ good ☐ too thick ☐ too thin ☐ odd: ____________________
+8. **Rain.** Map to Leviathan Coast, where it always rains. Stand among people at once. The rain should begin within about half a minute, and those out for pleasure should run home.
    ☐ good ☐ odd ☐ nobody ran: ____________________
-7. **A mine.** In the same land, fly 480 m west-north-west of the start to the Dragonvein cuttings and walk in. Then map to Kunlun: the Ramstone diggings are 150 m north-east of the start. Are they two different places now?
-   ☐ yes ☐ too alike. Remark: ____________________
 
 **All the time, listen.** Turn "effects" up in settings (F10). Blows, beasts, voices, doors, steps in water, taking off and landing, work by hand, the sea at the Coast.
 
@@ -51,18 +55,23 @@ Play-Steam traveller -More '-hour','11'
 
 **Already known. No need to report these.**
 
-Mends are written and wait for a coming build:
-- You float beside the flying sword instead of standing on it.
-- The drawn sword breaks into small squares when seen from its thin side.
-- Every mine shows the same mixed lumps of ore.
-- Smoke over the roofs can hardly be seen.
+In the sky, and in Red Dust:
+- Some clouds on a fair day are dark like smoke. The mend is made, but in no build yet.
+- Three tall houses, one in Ochre Wells and two in Saltgate, have a stair that stops you about 1.5 m up. Other lands have the same narrow house.
+- The mines of Kilnrow and Ramstone are dark in places, and the light at the mine mouths is grainy.
+- After a jump on the map the old weather can travel along, such as snow over Red Dust.
+- In heavy rain, seen from the air, the land is nearly all flat grey.
+- Beyond Cloudpiercer's peaks the world ends in a straight line.
 
-Known, with no mend ready yet:
-- In a wood, leaves can hide a whole fight. Move to open ground.
+Older:
 - Your tiger stands in people, doors and sometimes in you.
 - You hide the person you are talking to.
 - Some thin black lines are left on grassy crests.
 - Butterflies are easy to miss from the usual camera.
+
+**Mended in this build. Do report these if you still see them:** you stand on the flying sword; the leaves of a tree let you see a fight; each ore has its own look, red ore on red rock too; chimney smoke can be seen; the hints for hidden places point the right way.
+
+**Mended, but not proven:** the drawn sword broke into small squares when seen from its thin side. Does it still? ☐ no ☐ yes
 
 ## 1. What only you can judge
 
@@ -96,12 +105,12 @@ Paste this once into a PowerShell window, and keep that window open. It starts n
 function Play-Steam([ValidateSet('traveller','beginner','fighter','general','stairbreaker')][string]$Who = 'traveller', [string[]]$More = @(), [switch]$Easy) {
     $repo = "$env:USERPROFILE\Project\cultivation-idle"; $name = $Who; if ($Easy) { $name = "$Who-easy" }; $save = "$repo\unity\out\playtest\$name"
     $tools = "$repo\unity\out\handover"; $game = $null
-    foreach ($b in @(@('World-a5', 4350709527), @('World-a1', 4350833833))) {
+    foreach ($b in @(@('World-b1', 4364272357), @('World-a5', 4350709527))) {
         $pack = Get-Item "$repo\unity\Builds\$($b[0])\AscendantDao_Data\data.unity3d" -ErrorAction SilentlyContinue
         if ($pack -and $pack.Length -eq $b[1]) { $game = "$repo\unity\Builds\$($b[0])"; break }
     }
     if (-not $game) { Write-Warning 'Neither checked build is there. Not started. Tell the coordinator.'; return }
-    if ($game -like '*World-a1') { Write-Warning 'World-a5 is missing or changed. Starting World-a1, the first quick update.' }
+    if ($game -like '*World-a5') { Write-Warning 'World-b1 is missing or changed. Starting World-a5, the build before it.' }
     if (Get-Process AscendantDao -ErrorAction SilentlyContinue) { Write-Warning 'The game is already running. The automatic checks may be using it. Not started. Try again later, or ask the coordinator.'; return }
     if ($Who -ne 'traveller' -and -not (Test-Path "$save\acc\slot0.json")) {
         New-Item -ItemType Directory -Force "$save\acc" | Out-Null
@@ -153,9 +162,9 @@ The top left should show that name. The window also says which build it starts. 
 
 **In every land, look for:** do walking and running feel right, does the camera behave, do people move like people? **Listen for:** footsteps on each kind of ground, water, wind, the town. **Always wrong:** getting stuck, falling through, floating things, people walking through walls, a hard line where two lands meet, a stutter you notice.
 
-**Hints:** 11 of the 16 hints for hidden places still point the wrong way. As you chose, they are being put right in this game only. The mend waits for a coming build.
+**Hints:** the hints for hidden places that pointed the wrong way are put right, in this game only, as you chose. If one still sends you wrong, write down which.
 
-**Known everywhere, no need to report:** what is listed under "Play this first". Some lanterns hang too large and low. The water's edge shows square steps in places. Some signs are blank. Some big rocks look coarse close up. The ten mines outside Azure have their own rock and light, but still one shape. In the six early lands (1 to 4, 6 and 7) the raised granaries are still shut.
+**Known everywhere, no need to report:** what is listed under "Play this first". Some lanterns hang too large and low. The water's edge shows square steps in places. Some signs are blank. Some big rocks look coarse close up. The mines outside Azure have their own rock and light. Those of Kilnrow, Kunlun, Soul Valley and the Battlefield now have a shape of their own too; the others still share one. In five early lands (1 to 3, 6 and 7) the raised granaries are still shut.
 
 **Land 1, Azure Foothills**
 1. Walk Cloudrest City for two minutes: streets, a shop, an inn.
@@ -191,7 +200,9 @@ Known: one person at Reed Landing walks into a house.
 3. Fly to Mapleford and walk it: a dry river village with red maples. Wrong: green lawn or pink blossom.
 4. Go to the Toll Fort, 690 m east of the start, and fight people instead of beasts.
 
-Known: the street at Caravan Rest does not lie level with its houses.
+Then see what is new here: 8.9 in section 8.
+
+Known: what is listed under 8.9. One end of the longest bridge hangs over its bank, seen from the river only.
 
 ☐ good ☐ something wrong: ______________________________
 
@@ -327,8 +338,6 @@ Known: a farmhouse corner is in the way at the foot of the rice steps. A fir sta
 
 Listen for: one drum beat as you come up to the Watcher's Platform, and the turn of a page after it; the falls in the gorge 170 m south-south-west of the start.
 
-Known: the game's hint says the Watcher's tree is east. It is **west** of Redcord Watch.
-
 ☐ good ☐ something wrong: ______________________________
 
 ## 5. The fights and lairs only you can judge
@@ -423,9 +432,10 @@ The checks played them, but nobody has read them while playing. Do they come at 
 
 ## 8. The updates
 
-**8.1 to 8.8 are in the game now.** The rest is marked "not in the game yet" and is opened when its build has passed its checks. "The start" means where the map sets you down.
+**8.1 to 8.9 are in the game now.** The rest is marked "not in the game yet" and is opened when its build has passed its checks. "The start" means where the map sets you down.
 
-**8.1 People, birds, butterflies and fireflies.** The first three are in "Play this first".
+**8.1 People, birds, butterflies and fireflies.** Birds and people are in "Play this first".
+- Butterflies: in the grass by the Pine on the Knoll, by day. Stand still and look down near your feet. You said to keep them, from a picture. How do they move?
 - Fireflies: Azure, by the Pine on the Knoll, 690 m south-east of the start, at ten in the evening. None in rain, and none in the barren lands.
 - After you strike the air in a street, those who fled come out again after about a minute or two.
 
@@ -445,15 +455,16 @@ Known: a crouching wolf can look like a stone, and a lowered boar like a hump.
 - Ghostlight Fens after dark, by open water: walk at the pale lights, then run, then stand still for half a minute. They keep off, go out, and then come nearer.
 - Mirage Sands, the noon tomb: the sand in its door runs down just before 11:30 and comes back after 13:00.
 - Take a boat from any landing. You should see it sail for a few seconds. E cuts it short.
-- Smoke rises at dawn, noon and evening, but can hardly be seen: known.
+- Smoke rises from the roofs at dawn, noon and evening. It is plainer now: is it right, or too much?
 
 ☐ good ☐ odd: ____________________
 
 **8.4 Mines, crafts and seats in caves.**
 - Work by hand in other lands: the Hundred Pills' furnace (Ember, 1 km south-south-east of the start) makes pills; the Slagfoot smelter (Ember, 1 km west-south-west) forges; the Myriad Beast kennels (Venom Jungle, 290 m north-west) make beast feed; the star terraces (Frostpeak, 270 m north-west; Soul Valley, 400 m north-north-west) read the stars.
+- Two mines with the same shape: the Dragonvein cuttings (Leviathan Coast, 480 m west-north-west of the start) and the cinnabar diggings (Red Dust, 890 m west-south-west of the start). Do they feel like two places?
 - In Azure, sit on the mat in the Hermit's Empty Cave, 720 m north-north-east of the start.
 
-Known: red ore on red rock is hard to see in the mines of Red Dust and Ember. At the star terraces two numbers on the screen seem to disagree. At the kennels you are told to knead, with nothing there to knead.
+Known: at the star terraces two numbers on the screen seem to disagree. At the kennels you are told to knead, with nothing there to knead.
 
 ☐ good ☐ odd: ____________________
 
@@ -498,7 +509,19 @@ A hammer may sound where no forge stands: known.
 
 ☐ good ☐ too loud ☐ too many ☐ odd: ____________________
 
-**8.9 Red Dust: the Tower of Six Roads and Kilnrow's own mine to walk into, a level Caravan Rest, clouds to fly through.** *Not in the game yet.*
+**8.9 Red Dust, three new mines, and the clouds.** The Tower of Six Roads, Kilnrow's mine and the clouds are in "Play this first". All distances are from Red Dust's start, but where another land is named.
+- **More great buildings to walk through:** the red south gate, 70 m south, with stairs up inside; a caravanserai, 90 m east-north-east; the Old Customs House, 920 m east-north-east. The corner towers stand on the city wall, so fly up: the nearest is 90 m south-east. Is there enough in them to look at? Do you get stuck on a stair, or does the camera go wrong?
+- **Caravan Rest,** 1.1 km east-south-east. Its street now lies level with its houses. No picture shows it, so you are the first to see it.
+- **Three more mines with a shape of their own:** Kunlun, the Ramstone diggings, 150 m north-east of that start: a quarry with cut blocks. Soul Valley, the Gorgehead jade workings, 1.1 km east-north-east: a cleft of jade. The Fallen Battlefield, the black-iron trenches, 1.8 km west-north-west: old war tunnels.
+- **The clouds:** also try them at dawn or in the evening. Hold T to make time run.
+
+Known, besides what is listed under "Play this first":
+- At every town gate the pale stones of the arch stop in mid-wall, the board over the arch is blank, and thin white slivers show beside the towers.
+- The lantern inside the Red Gate stays grey at dusk.
+- The smoke of Kilnrow's tall kiln rises beside its chimney.
+- The stream in Soul Valley's mine shines sky blue in the dark.
+
+☐ good ☐ too empty ☐ I got stuck ☐ odd: ____________________
 
 **8.10 The other early lands: open granaries, Willowmere's wheel in the water, Cloudrest's shut houses, the Blood Moon halls, land to see beyond the border, and a trial of new grass round Cloudrest.** *Not in the game yet.*
 
