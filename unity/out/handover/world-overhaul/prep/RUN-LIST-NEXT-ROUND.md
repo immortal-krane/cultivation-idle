@@ -34,7 +34,7 @@ The table "What may run side by side" in `RUN-LIST-FINAL-ROUND.md` still holds: 
 | **`stories-chains`**, cut again (`3230e93c`), and `stories-chains-check` | A, group 7 | **drafted and cleared by reading**: the words are the old ones, both go on after `story-check-quay`. `lan-story-save` is in the live check already | |
 | **The 16 places come to from behind**: `faults/stand-in-front` | on at the start of B1, after `crafts-elsewhere`. B1 Red Dust; B2 Frostpeak, Kunlun; B3 Mirage, Fens, Battlefield, Southern Wilds, Soul Valley | drafted and cleared (`REVIEW-CHEAP-WINS.md`, last section). 13 places move to the front, three great trees stay | |
 | **The grass trial's code**: `faults/grass-trial` (`514ad763`), living-world | B2, Azure | drafted and **cleared by reading** (`REVIEW-GRASS.md`). It goes on with or without the ink draft | left out; see "The grass trial" |
-| **Cloudrest's five**: the small list that replaces `TooTight` (`insides-cloudrest-five.md`), prep-code | B2, Azure | being drafted | the five stay shut |
+| **Cloudrest's five**: `faults/cloudrest-five`, prep-code | B2, before Azure's dry run, and only after `insides-great` | drafted and **cleared for the dry run** (`REVIEW-INSIDES.md`, 18) | the five stay shut |
 
 Each needs a reader who did not write it.
 
@@ -183,7 +183,7 @@ The door code runs for the first time here, so one land carries it before five d
 
 | Step | Time |
 | --- | --- |
-| The patches for Cloudrest, the standing spots and the grass, one at a time, compiled | 15 |
+| The patches, one at a time, compiled: `faults/cloudrest-five`, `faults/grass-trial` (the standing spots are in since B1) | 15 |
 | Kit: the sets of the passed buildings and `--set mills`; look at each | 30 |
 | Dry runs of all five, two at a time; compare | 15 |
 | Build: Blackwind 7, Willowmere 9.5, Frostpeak 10, Kunlun 7, Azure 10 | 44 |
@@ -194,6 +194,7 @@ The door code runs for the first time here, so one land carries it before five d
 
 **`3-land-beyond` goes in with this join** (no land built for it): checks 4 and 5, and the frame time at the northern edge against B1's pack.
 **Must hold:** borders 0 steps over 2 cm; no kept place moved, but for the mill (7 m, the owner's wish) and the turned standing spots; 0 people without a way home; "Check the insides" 643 of 643 in Cloudrest; Willowmere's report says "its wheel dips", 0.5 to 1.4 m.
+**Cloudrest's five:** Azure's report says "its door given room" four times, and neither "NOT FOUND" nor "NO YARD WALL". Read "Check the insides" **before the pack**: if one of the five fails there, shut that house again as `faults/faults.md` says at its end, and build Azure once more (10 min). Then look at `resRichC`'s eaves and steps, and at the cut end of the wall by `shopCommonA`.
 **The turned spots** change where finds, terrors and paths begin: run those three checks for each land that has one, and look at each place from where one now stands. The report must say "0 degrees round" for it. **The five terrors** (Whitefang, the Hollow Swordsman, the Thirst, the Bride, the Magistrate) now wait in front of their lairs, three of them right at the path's end: walk the path up, fight there, and get away again. Look twice at Whitefang, the Sword-Planted Cliff and the Beast Ancestor's Idol: the ground falls about 1 m just past the spot.
 **Drop first if time is short:** Kunlun, then Frostpeak.
 

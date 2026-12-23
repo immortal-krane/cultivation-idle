@@ -376,3 +376,11 @@ By `cleanup-1-4`, from the pictures, the doubtful places enlarged and made brigh
 **Mended since (`e19a8e54`) and seen in the new sheet (`735d5e15`), still cleared:** `pirateHulk` out0, a light corner of the way in's wall sticks out through the hull, right of the door post (found by the author, who tells lands-9-12).
 
 **Not covered by this:** the stricter walk of the 436 stairs of today's kit. It is done since (`6e1b0588`) and found no new fault. The new insides are not in it. `cinderGate`'s stair foot (in1) and landing door (in3) are seen from too near to judge more than that nothing is broken; walk them in the game.
+
+## 18. Cloudrest's five shut houses (`faults/cloudrest-five.patch`, `72168972`), 2026-12-23
+**Cleared for B2's dry run.** Nothing to mend. Read, and tried on a copy: it goes on after `insides-great` and `stairs-gates`. Not compiled or run by me; the 636 of 636 doors are the author's own dry run.
+
+- **The place in the code is right.** The houses change after all are chosen and before doorsteps, gateways, dressing and people, which read the new place and side. The town and village code that asks for a house's front again does not run on these.
+- **Each goes the right way:** `shopPoorB` north and then facing south, `resRichC` east and then facing west. The door of `resPoorC` follows its mirroring.
+- **With `TooTight` gone, a house that streets cannot reach still shuts by itself.** One that is only too narrow for a body does not: "Check the insides" alone shows it. So that check is read before the pack.
+- **Expect a few townspeople of Cloudrest to stand elsewhere.** They are placed one after another by one row of chances, so one moved house can shift those after it. A person without a way home is a fault.
