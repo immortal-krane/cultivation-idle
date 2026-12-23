@@ -1,0 +1,65 @@
+--- a/art/blender/steamkit/landmarks.py
++++ b/art/blender/steamkit/landmarks.py
+@@ -500,8 +500,6 @@
+         leaf = kit.decal('kitGateLeaf', P.RED_DARK, P.door(P.RED_DARK, leaves=1, planks=5, studs=True, w=256, h=320))
+         for s in (-1, 1):
+             P.panel(m, leaf, (s * (span - 0.11), 1.9, 2.75), 4.6, 5.3, face=-s * 90, depth=0.16, back=True)
+-        for y, face in ((-cd - 0.1, 0), (cd + 0.1, 180)):  # the name over the arch
+-            P.panel(m, look.sign, (0, y, 8.75), 4.6, 1.15, face=face, depth=0.12)
+     else:
+         m.box((-side, -cd, dk - 0.5), (side, cd, dk), S.face)
+     if lod == 0:
+@@ -534,12 +532,53 @@
+         else:
+             m.box((at[0] - 1.95, -1.95, dk), (at[0] + 1.95, 1.95, dk + 2.7), look.wall, skip=('bottom',))
+         _hip(m, look, at, (1.95, 1.95), dk + 2.7, 0.8, 1.7, lod, horn=0.9, ball=True)
++    if lod < 2:  # last, so that every colour is one the gate has had before: the lands already built keep their list of them
++        for s in (-1, 1):
++            for f in (-1, 1):  # the parapet's return, where the bastion stands a metre further out than the middle
++                (xa, xb), (ya, yb) = sorted((s * (side - 0.18), s * (side + 0.12))), sorted((f * (cd - 0.02), f * (hd - 0.44)))
++                m.box((xa, ya, dk - 0.2), (xb, yb, dk + 0.85), S.face, skip=('bottom',))
++        for y, face in ((-cd, 0), (cd, 180)):
++            _gate_board(m, look, y, 8.75, face)
++    if lod == 0:
++        _arch_feet(m, S, span, spring, -cd, cd, 1.1)
+     cols = [((min(s * span, s * side), -cd, -3), (max(s * span, s * side), cd, dk)) for s in (-1, 1)]
+     cols += [((min(s * side, s * hw), -hd - 0.4, -3), (max(s * side, s * hw), hd + 0.4, dk)) for s in (-1, 1)]
+     cols += [((-span, -cd, slab - 0.5), (span, cd, dk)), ((-a[0], -a[1], dk), (a[0], a[1], zz + 2.7))]
+     return _out(m, cols, top)
+ 
+ 
++def _arch_feet(m, S, span, spring, y0, y1, foot):
++    """What the dressed band round an arch stands on: its stones carried on down both sides of the mouth to the wall's foot, a
++    broader one where the arch springs. Only of stones the band is made of."""
++    n = max(1, round((spring - 0.3 - foot) / 0.5))
++    step = (spring - 0.3 - foot) / n
++    for y in (y0 - 0.07, y1 + 0.07):
++        for s in (-1, 1):
++            for i in range(n):
++                xa, xb = sorted((s * span, s * (span + 0.6)))
++                m.box((xa, y - 0.14, foot + i * step), (xb, y + 0.14, foot + (i + 1) * step), S.dressed if i % 2 else S.dark)
++            xa, xb = sorted((s * span, s * (span + 0.72)))
++            m.box((xa, y - 0.2, spring - 0.3), (xb, y + 0.2, spring + 0.02), S.dressed)
++
++
++def _gate_board(m, look, y, z, face):
++    """The board over a gate's arch, finished without a word on it (one model stands in more than one city): dark lacquer in a
++    gilt frame, a gilt sun between gilt lozenges."""
++    M = Matrix.Translation((0, y, z)) @ kit.rot_z(face)
++    gilt, field = P.flat(P.BRASS, name='kitGilt'), look.roof(1)['under']
++    a, b = 2.42, 0.66
++    m.box((-a + 0.06, -0.16, -b + 0.06), (a - 0.06, 0.0, b - 0.06), field, M=M)
++    for s in (-1, 1):
++        m.box((-a, -0.24, s * (b - 0.06) - 0.06), (a, 0.0, s * (b - 0.06) + 0.06), gilt, M=M)
++        m.box((s * (a - 0.06) - 0.06, -0.24, -b + 0.12), (s * (a - 0.06) + 0.06, 0.0, b - 0.12), gilt, M=M)
++    flat = M @ Matrix.Rotation(math.pi / 2, 4, 'X')  # turned on an axis that looks out of the wall
++    m.lathe([(0.2, 0.16), (0.2, 0.21), (0.3, 0.21), (0.3, 0.16)], gilt, n=16, M=flat, smooth=False)
++    m.lathe([(0.12, 0.16), (0.09, 0.22), (0, 0.24)], gilt, n=12, M=flat)
++    for s in (-1, 1):
++        for cx, w, h in ((s * 1.05, 0.52, 0.2), (s * 1.78, 0.14, 0.14)):
++            m.add([(cx - w, -0.16, 0), (cx, -0.16, -h), (cx + w, -0.16, 0), (cx, -0.16, h), (cx, -0.23, 0)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], gilt, smooth=False, hint=(0, -1, 0), M=M)
++
++
+ # -- the governor's compound ------------------------------------------------------------------------------
+ 
+ def great_hall(spec, lod=0):

@@ -927,3 +927,31 @@ Found from Red Dust's 30 WRONG houses in B1. Worked out on paper from the built 
 **Tried:** `together.cjs` with the seven other drafts still waiting (`ink-off-knolls`, `seen-when-speaking`, `tiger-keeps-clear`, `weather-at-once`, `cloudrest-five`, `grass-trial`, `3-land-beyond`): ALL PASS, and it comes out alone. The shader compiles outside Unity, all passes, with and without lamps. **Not seen in the game, no frame timed.** If it is too dark or too bright: the `0.12` in the shader.
 
 **On the way:** `seen-when-speaking.patch` no longer went on, as a line beside its own in `Settings.cs` has changed since. It is made anew for today's files. The lines it changes are the same as those cleared in `b0adfb50`.
+
+## The town gates (KNOWN-ISSUES, "Part B1") `city-gates.patch`
+Four faults named by a sub-agent, each looked for in B1's pictures and in the code. Three are real, one is not.
+
+| | Real? | Why | Mend |
+| --- | --- | --- | --- |
+| The arch's pale stones stop in mid-wall | yes, `b1/gates/gate-south-out`, `-side` | the band begins where the arch springs, 2.4 m up; the pale foot of the wall ends at 1.1 m | its stones go on down to the foot, with a broader one where the arch springs |
+| The name board is blank | yes, the same two | the picture is an empty board, meant for a name that nothing ever put there | dark lacquer in a gilt frame, a gilt sun between gilt lozenges, no words. One model stands in more than one city, so a name would need a model for each or text laid on by Unity |
+| White slivers beside the side towers | yes, `gate-south-out`, both sides | the towers' parapet stands 1 m further out than the middle's, and the slot between is open: one sees the hall's plaster through it | a short piece of parapet closes each of the four slots |
+| The lantern in the Red Gate stays grey at dusk | **no** | it glows. In all three dusk pictures it hangs behind the dark panel with the player's name, which dims whatever lies behind it: the lantern reads 117, 102, 80, a lit window behind the same panel in another house 119, 114, 87, and that window 250, 239, 186 just below it | none |
+
+**Where they stand:** Cloudrest (`cityGateGrand`), Red Dust City and Cinderforge (`redGate`). No other town has such a gate.
+
+**Kit and a pack only. No land has to be built again for this.** A built land shows the kit's own gate model, and the solid boxes it keeps are the same to the number. The new pieces wear only colours the gates have already, in the same order, at every distance; otherwise a built land would paint them wrongly.
+- **Cloudrest, built in B2 with the present gates:** gets the new look from B3a's kit and pack, as it stands.
+- **Red Dust and Ember:** both are built again in B3a in any case. That matters: `redGate` is on the set's own sheet (`redland`), which is laid out afresh at every build and may shift.
+- **Stays as it is:** the gates' far model (beyond some hundred metres), which has no board, band or slot worth seeing.
+
+**Tried:** all four models (`cityGateGrand`, `redGate`, each closed and open) built with stand-ins at all three distances, before and after, and looked at. Near model 18,024 to 18,604 triangles, middle 9,294 to 9,730, far one the same. No Blender, no Unity.
+
+**Steps for lands-13-16, in B3a:**
+1. After B2's pack, before B3a's kit build: `git apply unity/out/handover/world-overhaul/prep/faults/city-gates.patch`.
+2. The shared kit. It must print `SHEET kept as it was`: if not, stop, for the lands already built would wear the old places on a new sheet.
+3. The kit with `--set redland`, before Red Dust and Ember are built. Never two kit builds at once.
+4. Red Dust and Ember as planned; Azure is not built. Then the pack.
+If Red Dust or Ember is dropped from B3a, and `materials` in `sets/redland.json` differs from before: put back the old `redland` files and leave the red gates for later. Cloudrest's gates can still go in.
+
+**Proof:** the same views as `b1/gates`: `gate-south-out` (arch down to the foot, the gilt board, no white beside the towers), `gate-south-side` and `gate-north-in`. And one of Cloudrest's gates from the road, to see that a land not built again has them with the right colours. By hand: along the top of a gate's wall, past the four new corners.
