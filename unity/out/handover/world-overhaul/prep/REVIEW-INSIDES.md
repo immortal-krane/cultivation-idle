@@ -401,4 +401,13 @@ By `cleanup-1-4`, 2026-12-23. **All three stay cleared.** Drum tower and pavilio
 - **Drum tower:** the moved drum skin ends beside the sword rack, the hilts hang 0.3 m in front of it: they do not touch. Both seats and the bunk are still reached.
 - **Pagoda:** the lamp room's rail moved with the opening, 0.1 m; nothing stands there.
 - **Pavilion:** seen in the paper pictures, from below and from above. The board closes the wall's underside, no hole. The lid's top is 6 cm under the roof by the author's measure: **in Blender, look at the roof from outside over the stair's foot**, that nothing comes through.
-- **The new `LOOK a low landing` lines are mostly false.** `stairs` cuts a flight into lengths, and the check takes each length's low end for the stair's foot; it also counts walls past the landing's far side. None of those printed for these three is a real low place. The `WRONG` lines are not affected.
+- **The new `LOOK a low landing` lines are mostly false.** `stairs` cuts a flight into lengths, and the check takes each length's low end for the stair's foot; it also counts walls past the landing's far side. None of those printed for these three is a real low place. The `WRONG` lines are not affected. (Mended before it was committed: part 21.)
+
+## 21. `bloodTower`'s lower corner, and the check for low landings (`8e0f50ac`)
+By `cleanup-1-4`, 2026-12-23. **Cleared for B2.** It replaces the tower's part of 19.
+
+- **Over the head** at the first corner: 0.24 m, 0.16 before. Under the 0.30 wanted, over the 0.23 that passed in the game, and flat there. It cannot go much lower: a lower corner makes the last flight longer, and it then eats the floor of the lookout.
+- **The way into the lookout is narrow:** between the end of the rail and the wall 0.88 m, 0.10 less than before. On a fine grid a body gets round with a radius of up to 0.43 m; the player's is 0.39 with its skin. So it holds, with 4 cm on each side.
+- **A wish, not a condition:** let the rail begin at `END + 0.45` instead of `0.35`. That gives the 0.10 m back.
+- **Try it in the pack:** no place is set in the lookout, so "Check the insides" does not say whether one gets round the rail. Walk up one of the six towers by hand, to the horn, and back down.
+- **The check for low landings is right now.** It counts only spots the walk reached and joins the lengths of a flight. Run on nine drafts: none of the false lines is left. `pearlPalace` 0.26 and `reedmoorPavilion` 0.29 may stay. `lakePagoda` 0.06 and `canalMill` 0.18 are real and are mended by their authors before they are built.
