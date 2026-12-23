@@ -239,7 +239,7 @@ Do not use the Park Service's arrowhead badge. The game has no credits page that
 
 ## Part 4. Sounds for deeds, beasts, people and places (2026-12-23)
 
-The owner approved more sounds. **Nobody has listened to any of this, and nothing was compiled or tried in Unity.** I cannot hear. I chose by file name, by measuring, and for some by pictures of the sound, so some will be wrong.
+The owner approved more sounds. **Nobody has listened to any of this, and nothing was tried in Unity.** I cannot hear. I chose by file name, by measuring, and for some by pictures of the sound, so some will be wrong.
 
 ### The drafts
 
@@ -252,7 +252,7 @@ The owner approved more sounds. **Nobody has listened to any of this, and nothin
 
 In that order, after `sound-1-lands`; the last three need `sound-2`. The folder `sounds/Assets` is copied over `unity/AscendantDaoSteam/Assets` first.
 
-`sound-6-fright` goes on **after `living-world/1-people-mind`**, whose `Crowd.Frightened` it reads: when a street takes fright, two people at most cry out, then nobody for 8 seconds. Not compiled.
+`sound-6-fright` goes on **after `living-world/1-people-mind`**, whose `Crowd.Frightened` it reads: when a street takes fright, two people at most cry out, then nobody for 8 seconds.
 
 ### One place for every sound
 
@@ -276,7 +276,7 @@ In that order, after `sound-1-lands`; the last three need `sound-2`. The folder 
 - The Ghost and Lich voice pack: may be machine-made, and may hold words.
 - The spoken spell names in the women's voice pack.
 - Not drafted: a sound for reading apart from the page, paying on the map, a temple chant, plunging into deep water, oxen.
-- `birds.up` is in the list, and nothing plays it yet. Offered to living-world for its small birds.
+- `birds.up` is played by `living-world/3b-bird-wings`, not by mine. No chirps for birds pecking on the ground yet.
 
 ### Checked
 
@@ -284,7 +284,8 @@ In that order, after `sound-1-lands`; the last three need `sound-2`. The folder 
 - Every monster of `hunt.ts` and every person with a place in `Folk.cs` has lines.
 - `listen.html`, in a browser without a net: all 736 cuts load, the first 25 play, no sideways scroll at 375 wide.
 - The patches went on in order over `home-1`, `home-2` and `sound-1` on a throwaway index, and `living-world` 1 to 3 went on after them.
-- Not mine, found on the way: `fights-and-movement/1` does not go on to today's code even alone; 2 and 4 failed too, tried after mine. prep-code has been told.
+- They also go on together with `living-world/3b` and fights 1 to 4. My first word, that the fights drafts no longer fit, was **wrong**: only the line endings differed (take the CR off first).
+- **Compiled once, in a private copy outside Unity**, with leave from lands-13-16: home, sound 1 to 6, living-world 1 to 3b and fights 1 to 4 together, 0 errors. Not with `insides-great`, `caves-and-crafts` or `cheap-wins`. Still never run.
 
 ### To try in the game
 
