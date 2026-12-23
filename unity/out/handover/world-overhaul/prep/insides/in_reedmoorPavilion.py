@@ -58,7 +58,8 @@ h.stairs('x', LANE, 3.3, HEAD, LOW, F2)
 SKIRT = 3.3 - 2.1 * (3.3 - HEAD) / (F2 - LOW)  # as far as the flight itself is boarded in: its foot is 0.62 m over the floor
 BOARDED = [((SKIRT - 0.1, LANE[0] + 0.03, F1), (3.3, LANE[0] + 0.07, LOW + 0.04)),
            ((1.0, LANE[1] - 0.07, F1), (3.3, LANE[1] - 0.03, LOW + 0.04)),  # the back one hangs over the well: one's head goes by before it begins
-           ((SKIRT - 0.12, LANE[0] + 0.03, F1), (SKIRT - 0.08, -A, LOW + 0.04))]
+           ((SKIRT - 0.12, LANE[0] + 0.03, F1), (SKIRT - 0.08, -A, LOW + 0.04)),
+           ((3.3, LANE[1] - 0.05, F1), (4.42, LANE[1] - 0.01, LOW - 0.04)), ((4.37, LANE[0], F1), (4.41, LANE[1], LOW - 0.04))]  # and under the landing, at its back and its right
 h.cols += BOARDED
 h.shaft_round([WAY, FOOT], CEIL1, UP + 3.7)
 h.shaft_round([WAY], UP + 3.7, F2)
