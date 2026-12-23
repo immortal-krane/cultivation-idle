@@ -29,6 +29,13 @@ namespace AscendantDao.Game
         IEnumerator Until(Func<bool> so, float seconds) { float end = Time.realtimeSinceStartup + seconds; while (!so() && Time.realtimeSinceStartup < end) yield return null; }
         IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "folk-" + what + ".png")); yield return new WaitForSeconds(0.5f); }
         void Say(bool good, string what) { said.Add((good ? "PASS " : "FAIL ") + what); }
+
+        /// <summary>The picture, and whether leaves or a wall hide the player in it. What a page covers does not count.</summary>
+        IEnumerator Shows(string what)
+        {
+            if (Seen.Can) { bool good = false; string told = ""; yield return Seen.Both(w.figure.transform, 0.4f, null, 1f, 2f, (g, t) => { good = g; told = t; }); Say(good, "the picture \"" + what + "\" is not filled by what stands before the eye: " + told); }
+            yield return Shot(what);
+        }
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
         static float Yaw(Vector3 d) { return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
 
@@ -108,7 +115,7 @@ namespace AscendantDao.Game
             if (hua != null)
             {
                 yield return Put(hua.at + Quaternion.Euler(0, hua.yaw, 0) * Vector3.forward * 4f, hua.yaw + 180f); yield return Until(() => hua.go != null, 30f); yield return Up(() => hua.at, 1.7f, 10f);
-                Say(f.Near_ == "cast|huaLian" && !f.Line.Contains("Hua"), "a stranger first: " + f.Line); yield return Tap(Key.E, 1.5f); yield return Shot("meet"); yield return Press("introduce"); yield return Shot("met"); Say(f.PageOpen && Find("introduce") == null, "introduced, and they have something to say"); k.Hud.CloseAll(); yield return new WaitForSeconds(1.2f); Say(f.Line.Contains("Hua Lian"), "and a name after that: " + f.Line);
+                Say(f.Near_ == "cast|huaLian" && !f.Line.Contains("Hua"), "a stranger first: " + f.Line); yield return Tap(Key.E, 1.5f); yield return Shows("meet"); yield return Press("introduce"); yield return Shot("met"); Say(f.PageOpen && Find("introduce") == null, "introduced, and they have something to say"); k.Hud.CloseAll(); yield return new WaitForSeconds(1.2f); Say(f.Line.Contains("Hua Lian"), "and a name after that: " + f.Line);
             }
 
             // Over the border on foot: a landmark there is found too, where their realm lets them go, and the land the save counts them in stays as it was.
@@ -141,7 +148,7 @@ namespace AscendantDao.Game
                     { var from = Quaternion.Euler(0, side * 45f, 0) * new Vector3(2.2f, 0.3f, 2.2f); yield return Put(who.at + from, Yaw(-from)); if (Flat(w.transform.position - who.at).magnitude > 12f) continue; yield return Up(() => who.at, 1.7f, 8f); gap = Flat(who.at - w.transform.position).magnitude; line = f.Line; }
                     if (gap > 2.5f) said.Add("LOOK could not walk up to " + p.Key + " in " + l + ": " + gap.ToString("0.0") + " m off");
                     else if (who.kind == "elder" && line.Length > 0) { yield return Tap(Key.E, 1.2f); word = f.Spoke; Say(word.Length > 4, p.Key + " has a word to say: " + word); }
-                    Say(on && off < 6f && (gap > 2.5f || line.Length > 0), p.Key + " in " + l + ", " + off.ToString("0.0") + " m from the place worked out" + (on ? "" : ", not on the ground") + "; told: " + line); yield return Shot(p.Key);
+                    Say(on && off < 6f && (gap > 2.5f || line.Length > 0), p.Key + " in " + l + ", " + off.ToString("0.0") + " m from the place worked out" + (on ? "" : ", not on the ground") + "; told: " + line); yield return Shows(p.Key);
                 }
             // The Bell of Frostpeak, rung by hand: offered under it, one stroke a press, and no second while the first still sounds.
             if (k.Spot("frostpeak", SaveKeeper.Arrival) != null)

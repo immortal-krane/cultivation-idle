@@ -100,6 +100,7 @@ namespace AscendantDao.Game
             sword.SetParent(at, false);
             sword.localPosition = Vector3.zero;
             sword.localRotation = GearRotation;
+            if (!sword.GetComponent<BladeLook>()) sword.gameObject.AddComponent<BladeLook>();
             if (scabbard != null && hip != null)
             {
                 scabbard.SetParent(hip, false);

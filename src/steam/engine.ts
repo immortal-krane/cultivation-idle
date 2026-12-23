@@ -14,6 +14,7 @@ import { actionWhenClosed, craftPage, forgetPlaces, heat as setHeat, leavePlace,
 import { byArray, byRoad, landPage, mapShort } from './travel';
 import { calmFoe, castAt, foeStrikes, forgetHunt, huntGround, huntShort, leaveGround, strikeFoe } from './hunts';
 import { folkIn, folkNear, folkPress, folkReach, folkUse, forgetFolk } from './folk';
+import { steamWords } from './words';
 import type { DaoId } from '../data/daos';
 import { PATHS } from '../data/combat';
 import { ITEMS } from '../data/items';
@@ -311,7 +312,7 @@ export function view(): string {
       ? { time: span(away.seconds), counted: away.simulatedSeconds < away.seconds ? span(away.simulatedSeconds) : '', story: away.story, got: Object.entries(away.items).filter(([, n]) => n > 0).map(([id, n]) => `${ITEMS[id]?.name ?? id} +${amount(n)}`) }
       : null,
     // Each tenth of a Dao is good news on the website's Chronicle; told across the screen it would be one every few seconds.
-    log: s.log.slice(-6).map((e) => ({ id: e.id, text: e.text, kind: e.text.endsWith('% comprehended.') ? 'info' : e.kind })),
+    log: s.log.slice(-6).map((e) => ({ id: e.id, text: steamWords(e.text), kind: e.text.endsWith('% comprehended.') ? 'info' : e.kind })),
   });
 }
 

@@ -29,6 +29,7 @@ namespace AscendantDao.EditorTools
             /// <summary>How high over the water one stands there, or NaN: on the ground.</summary>
             public float floor = float.NaN;
             public bool own; // one stands on the thing itself (a pier's planks, a shrine's step): the plan says how far out front
+            public bool round; // a great tree: no side of it is its front
             public bool Sat { get { return kind == "seat" || kind == "fish"; } }
             /// <summary>The side one comes from: the front of a thing, the back of a seat.</summary>
             public Vector2 Near { get { return Sat ? -front : front; } }
@@ -96,7 +97,7 @@ namespace AscendantDao.EditorTools
                 {
                     Vector2[] w; string id = l["id"].AsString(); if (!known.TryGetValue(id, out w)) { report.Add("  " + l["name"].AsString() + " has no place in the world yet"); continue; }
                     float on; bool own = standOn.TryGetValue(id, out on);
-                    keptPlaces.Add(new Reserved { id = id, kind = part[1], name = l["name"].AsString(), look = "", at = w[0], front = w[1], room = 6f, stand = own ? on : 6f, own = own, floor = own && floorOn.ContainsKey(id) ? floorOn[id] : float.NaN });
+                    keptPlaces.Add(new Reserved { id = id, kind = part[1], name = l["name"].AsString(), look = "", at = w[0], front = w[1], room = 6f, stand = own ? on : 6f, own = own, round = l["kind"] != null && l["kind"].AsString() == "oldTree", floor = own && floorOn.ContainsKey(id) ? floorOn[id] : float.NaN });
                 }
         }
 
@@ -377,6 +378,7 @@ namespace AscendantDao.EditorTools
                 for (int a = 0; a <= 180; a += 15) foreach (int side in new[] { 1, -1 })
                     {
                         var d = FwdOf(YawOfDir(s.front) + a * side).normalized; var p = s.at + d * r; if (Mathf.Abs(Hat(p.x, p.y) - y) > 2.5f || !room(p)) continue;
+                        if (a > 135 && s.kind != "secret" && !s.round && InFront(s, y, r + 10f, room)) return;
                         report.Add("  " + s.name + " is come to from " + r.ToString("0.0") + " m off, " + a + " degrees round: there is no room nearer"); s.front = d; s.stand = r; return;
                     }
             // Out in the water or ringed by it (a quay, a wreck): come to it from the nearest dry shore, whatever its height.
@@ -396,6 +398,19 @@ namespace AscendantDao.EditorTools
                     report.Add("  " + s.name + " is come to from where " + o.name + " is, " + d.magnitude.ToString("0.0") + " m off"); s.front = d.normalized; s.stand = d.magnitude; s.floor = o.floor; return;
                 }
             report.Add("  " + s.name + ": NOWHERE TO STAND at it");
+        }
+
+        /// <summary>The nearest room is behind it: a little further out in front is better, or else at its side. False: neither has any, and it is come to from behind.</summary>
+        static bool InFront(Reserved s, float y, float reach, System.Func<Vector2, bool> room)
+        {
+            foreach (var part in new[] { new[] { 0, 45 }, new[] { 60, 90 } })
+                for (float r = 4f; r <= reach; r += 0.5f)
+                    for (int a = part[0]; a <= part[1]; a += 15) foreach (int side in new[] { 1, -1 })
+                        {
+                            var d = FwdOf(YawOfDir(s.front) + a * side).normalized; var p = s.at + d * r; if (Mathf.Abs(Hat(p.x, p.y) - y) > 2.5f || !room(p)) continue;
+                            report.Add("  " + s.name + " is come to from " + r.ToString("0.0") + " m off, " + a + " degrees round: what is nearer lies behind it"); s.front = d; s.stand = r; return true;
+                        }
+            return false;
         }
 
         /// <summary>A find hidden by a great landmark (the Elder of All Trees, a furnace's base) lies inside it, and is searched from its edge.

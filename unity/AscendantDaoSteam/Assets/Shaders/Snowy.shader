@@ -164,6 +164,7 @@ Shader "AscendantDao/Snowy"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "LandTint.hlsl"
             #include "Breeze.hlsl"
+            #include "Through.hlsl"
 
             // URP's own LitPassVertex, with a leaf moved by the wind first: the whole bough a little, each leaf a little more.
             Varyings StirVertex(Attributes input)
@@ -180,8 +181,8 @@ Shader "AscendantDao/Snowy"
                 return LitPassVertex(input);
             }
 
-            struct SnowVaryings { Varyings lit; half3 tint : COLOR0; };
-            SnowVaryings SnowVertex(Attributes input, half4 colour : COLOR) { SnowVaryings o; o.lit = StirVertex(input); o.tint = _DetailAlbedoMapScale > 1.5 ? colour.rgb : half3(1, 1, 1); return o; }
+            struct SnowVaryings { Varyings lit; half3 tint : COLOR0; float through : SV_ClipDistance0; }; // cut by the card itself, not in the fragment: what is hidden is still thrown out early
+            SnowVaryings SnowVertex(Attributes input, half4 colour : COLOR) { SnowVaryings o; o.lit = StirVertex(input); o.tint = _DetailAlbedoMapScale > 1.5 ? colour.rgb : half3(1, 1, 1); o.through = _ClearCoatMask > 0.5 ? Through(o.lit.positionWS) : 1; return o; }
 
             // URP's own LitPassFragment, with snow laid on the surface before it is lit.
             half4 SnowFragment(SnowVaryings i, bool front : SV_IsFrontFace) : SV_Target

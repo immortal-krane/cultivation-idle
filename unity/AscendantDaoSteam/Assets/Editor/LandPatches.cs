@@ -73,12 +73,21 @@ namespace AscendantDao.EditorTools
         static void Dunes()
         {
             patches.Clear(); patches.AddRange(ReadPatches(land.plan["look"]));
+            // A site with "swept": 1 is kept clear of them: its ground was levelled before, and dunes laid over it put a street in a trough and its houses on the crest.
+            // As far as a town strung along its road reaches (one and a half times its radius), and 40 m more to run out in.
+            float[] free = null;
+            foreach (var s in land.plan["sites"].Items)
+            {
+                if (s["at"] == null || Num(s, "swept", 0f) <= 0f) continue;
+                if (free == null) { free = new float[FW * FH]; for (int k = 0; k < free.Length; k++) free[k] = 1f; }
+                Spare(free, EN(s["at"]), EN(s["at"]), Num(s, "radius", 60f) * 1.5f + 6f, 40f);
+            }
             foreach (var p in patches)
             {
                 if (p.dunes <= 0f) continue; float reach = Mathf.Max(p.half.x, p.half.y) * 1.25f; var across = new Vector2(-p.wind.y, p.wind.x);
                 ForCells(RectAround(p.at, reach, reach), (k, u) =>
                 {
-                    var en = u; float here = p.Here(en); if (here <= 0f) return; float a = Vector2.Dot(en, p.wind), b = Vector2.Dot(en, across);
+                    var en = u; float here = p.Here(en); if (free != null) here *= free[k]; if (here <= 0f) return; float a = Vector2.Dot(en, p.wind), b = Vector2.Dot(en, across);
                     float bend = (Mathf.PerlinNoise(b / 120f + 9.1f, a / 260f + 3.3f) - 0.5f) * 1.5f, t = Mathf.Repeat(a / p.wave + bend, 1f);
                     float rise = t < 0.7f ? Mathf.SmoothStep(0, 1, t / 0.7f) : Mathf.SmoothStep(1, 0, (t - 0.7f) / 0.3f), tall = 0.25f + 1.1f * Mathf.PerlinNoise(en.x / 95f + 51f, en.y / 95f + 77f);
                     field[k] += here * p.dunes * (rise * tall - 0.35f) + here * 0.09f * Mathf.Sin((a + bend * 14f) * 2.1f); // and ripples a foot apart on them

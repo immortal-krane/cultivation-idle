@@ -59,7 +59,7 @@ namespace AscendantDao.Game
         float shown = -1f, shownHour = -1f, shownDeep, shownCloud, shownMist, nextLook;
         ColorAdjustments exposure;
         Light[] pool;
-        float under; // how far down in a sea of cloud the eye is (CloudSea.cs)
+        float under; // how far down in a sea of cloud the eye is, or into a cloud in the sky (CloudSea.cs, SkyClouds.cs)
         float Thick { get { return Mathf.Max(mist, under * 0.9f); } }
         readonly List<Vector4> chosen = new List<Vector4>(16); // place and weight
         Vector4[] held;
@@ -85,7 +85,7 @@ namespace AscendantDao.Game
             Breathe(1f - Mathf.Exp(-0.35f * Time.deltaTime));
             if (!Same(land, shownLand) || !Mathf.Approximately(evening, shown) || hour != shownHour || !Mathf.Approximately(deep, shownDeep) || Moved(cloud, shownCloud) || Moved(Thick, shownMist)) Apply(evening);
             if (focus == null) { var c = Camera.main; if (c != null) focus = c.transform; else return; }
-            under = Mathf.Lerp(under, CloudSea.Depth(focus.position), 1f - Mathf.Exp(-3f * Time.deltaTime));
+            under = Mathf.Lerp(under, Mathf.Max(CloudSea.Depth(focus.position), SkyClouds.Inside), 1f - Mathf.Exp(-3f * Time.deltaTime));
             if (evening <= 0.02f || deep > 0.5f) { if (pool != null && pool[0].enabled) foreach (var l in pool) l.enabled = false; return; }
             if (Time.time >= nextLook) { nextLook = Time.time + 0.2f; Choose(focus.position + focus.forward * 8f); }
             Light(1f - Mathf.Exp(-5f * Time.deltaTime));

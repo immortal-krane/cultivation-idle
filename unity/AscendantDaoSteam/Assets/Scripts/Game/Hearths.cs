@@ -3,7 +3,7 @@
 // The old houses had no chimney: the smoke finds its way out under the ridge, so a home needs nothing built on it. Where a model has a
 // chimney, it comes out of that.
 //
-// It starts itself. Nothing is saved and nothing depends on it. The sixteen nearest that burn are drawn, in one draw (Resources/Smoke.shader).
+// It starts itself. Nothing is saved and nothing depends on it. The forty-eight nearest that burn are drawn (twenty-four on Lighter), in one draw (Resources/Smoke.shader).
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -13,7 +13,7 @@ namespace AscendantDao.Game
 {
     public sealed class Hearths : MonoBehaviour
     {
-        const int Most = 16, Puffs = 14; const float Far = 240f;
+        const int Most = 48, Puffs = 24; const float Far = 240f;
         static readonly int MouthId = Shader.PropertyToID("_Mouth"), BurnId = Shader.PropertyToID("_Burn"), NowId = Shader.PropertyToID("_SmokeNow");
 
         /// <summary>Where a model's chimneys open, in its own frame (art/blender/steamkit: x turned round, z up, y back), and how high its smoke climbs.</summary>
@@ -35,7 +35,7 @@ namespace AscendantDao.Game
         readonly Dictionary<Doorway, Mouth> homes = new Dictionary<Doorway, Mouth>();
         struct Work { public Transform of; public int nth; public Mouth m; }
         readonly List<Work> works = new List<Work>(); readonly List<LODGroup> found = new List<LODGroup>(); readonly List<GameObject> roots = new List<GameObject>();
-        readonly Slot[] slots = new Slot[Most]; readonly Slot[] best = new Slot[Most]; readonly float[] off = new float[Most]; int many;
+        readonly Slot[] slots = new Slot[Most]; readonly Slot[] best = new Slot[Most]; readonly float[] off = new float[Most]; int many, cap = Most;
         readonly Vector4[] at = new Vector4[Most], burn = new Vector4[Most];
         Material paint; Mesh mesh; float look;
 
@@ -79,7 +79,7 @@ namespace AscendantDao.Game
         /// <summary>Where a building's smoke comes out; Sort.None where it has no hearth of its own (a guard house, a hall, a shop, a rich house with its kitchen at the back).</summary>
         static Mouth Of(Doorway d)
         {
-            var m = new Mouth { seed = Mathf.Abs(d.seed), own = Own(d.transform.position, 0), high = 9f }; string title = d.title ?? "";
+            var m = new Mouth { seed = Mathf.Abs(d.seed), own = Own(d.transform.position, 0), high = 11f }; string title = d.title ?? "";
             if (d.kind == Doorway.Kind.Teahouse && Is(title, "restaurant")) { m.sort = Sort.Stove; m.at = d.transform.TransformPoint(Eatery); return m; }
             if (d.kind == Doorway.Kind.Inn || d.kind == Doorway.Kind.Teahouse) m.sort = Sort.Stove;
             else if (d.kind == Doorway.Kind.Home && string.IsNullOrEmpty(d.use) && !Is(title, "resRich")) m.sort = Sort.Home;
@@ -87,7 +87,15 @@ namespace AscendantDao.Game
             // Just under the ridge, towards one end, a little to the back.
             var group = d.GetComponent<LODGroup>(); var lods = group != null ? group.GetLODs() : null; var r = lods != null && lods.Length > 0 && lods[0].renderers.Length > 0 ? lods[0].renderers[0] : null;
             if (r == null) { m.sort = Sort.None; return m; }
-            m.at = d.transform.TransformPoint(new Vector3((m.seed % 2 == 0 ? 0.16f : -0.16f) * d.within.size.x, 0f, -0.35f)); m.at.y = r.bounds.max.y - 0.6f; return m;
+            m.at = d.transform.TransformPoint(new Vector3((m.seed % 2 == 0 ? 0.16f : -0.16f) * d.within.size.x, 0f, -0.35f)); m.at.y = r.bounds.max.y - 0.6f;
+            // Frostpeak's and the Coast's own houses have a stone chimney, the highest thing on them (art/blender/landhomes/homes.py, _chimney): out of that.
+            // The box within is 0.2 m narrower than the walls and 0.3 m shallower (FoothillsRooms.cs).
+            if (Is(title, "hmFrost") || Is(title, "hmCoast"))
+            {
+                bool other = Is(title, "hmFrostHouseF"); float wide = d.within.size.x + 0.2f, deep = d.within.size.z + 0.3f;
+                m.at = d.transform.TransformPoint(new Vector3((other ? 0.25f : -0.275f) * wide, 0f, (other ? -0.15f : -0.175f) * deep)); m.at.y = r.bounds.max.y - 0.05f;
+            }
+            return m;
         }
 
         /// <summary>1 through the hours from one to another, coming and going over a third of an hour.</summary>
@@ -111,7 +119,7 @@ namespace AscendantDao.Game
             {
                 var s = slots[i]; s.now = Mathf.MoveTowards(s.now, s.of == null ? 0f : s.want, dt * 0.25f); slots[i] = s; if (s.now > 0.01f) lit++;
                 bool works_ = s.m.sort == Sort.Works; at[i] = new Vector4(s.m.at.x, s.m.at.y, s.m.at.z, s.m.own);
-                burn[i] = new Vector4(s.now, works_ ? 0.7f : 0.38f, works_ ? 0.75f : 0.12f, s.m.high);
+                burn[i] = new Vector4(s.now, works_ ? 0.9f : 0.53f, works_ ? 0.75f : 0.05f, s.m.high);
             }
             Smoking = lit; if (lit == 0 || Underground.Now != null) return;
             paint.SetVectorArray(MouthId, at); paint.SetVectorArray(BurnId, burn); paint.SetFloat(NowId, Mathf.Repeat(Time.time, 9000f));
@@ -121,7 +129,7 @@ namespace AscendantDao.Game
         /// <summary>The nearest that burn now. One that is no longer among them dies down before its place is given away.</summary>
         void Look(Vector3 eye)
         {
-            float hour = DayClock.Now != null ? DayClock.Now.hour : 10f; bool snow = TileStreamer.HereId == "frostpeak"; many = 0;
+            float hour = DayClock.Now != null ? DayClock.Now.hour : 10f; bool snow = TileStreamer.HereId == "frostpeak"; many = 0; cap = Settings.Preset == 0 ? Most : Most / 2;
             foreach (var d in Doorway.All)
             {
                 if (d == null) continue; float far = (d.transform.position - eye).sqrMagnitude; if (far > Far * Far) continue;
@@ -141,7 +149,7 @@ namespace AscendantDao.Game
 
         void Put(Slot s, float far)
         {
-            if (many == Most && far >= off[Most - 1]) return; int k = many < Most ? many++ : Most - 1;
+            if (many == cap && far >= off[cap - 1]) return; int k = many < cap ? many++ : cap - 1;
             while (k > 0 && off[k - 1] > far) { off[k] = off[k - 1]; best[k] = best[k - 1]; k--; }
             off[k] = far; best[k] = s;
         }

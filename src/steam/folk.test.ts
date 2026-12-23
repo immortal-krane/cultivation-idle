@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as steam from './engine';
 import { HOME, homeOf, STAGE_WORDS, type Came, type Near } from './folk';
+import { steamWords } from './words';
 import { LANDMARKS, SECRET_BY_ID, SECRETS } from '../data/explore';
 import { HIDDEN_PLACES } from '../data/hiddenPlaces';
 import { HUNTING_GROUNDS } from '../data/hunt';
@@ -287,8 +288,8 @@ describe('the people, landmarks and secrets of the Steam world', () => {
     open();
     for (const land of LANDS) {
       const heard = new Set(Array.from({ length: 40 }, (_, i) => speak('towns', `${land}|farmer|${i}`).says));
-      for (const l of TOWN_LINES[land]) expect(heard).toContain(`“${l}”`);
-      for (const x of SECRETS.filter((q) => q.regionId === land)) expect(heard).toContain(`“${x.hint}”`);
+      for (const l of TOWN_LINES[land]) expect(heard).toContain(`“${steamWords(l)}”`);
+      for (const x of SECRETS.filter((q) => q.regionId === land)) expect(heard).toContain(`“${steamWords(x.hint)}”`);
     }
     expect(speak('towns', 'azureFoothills|guard|0').says).toContain('“');
   });

@@ -121,6 +121,31 @@ namespace AscendantDao.Game
             held = held < 0f || free < held ? free : Mathf.Lerp(held, free, 1f - Mathf.Exp(-3.5f * Time.deltaTime));
             transform.SetPositionAndRotation(focus + back * held, rot);
             Hide(held < (hidden ? 1.05f : 0.9f));
+            Window();
+        }
+
+        // ------------------------------------------------------------ the window through leaves (Shaders/Through.hlsl)
+
+        static readonly int ThroughEye = Shader.PropertyToID("_ThroughEye"), ThroughTo = Shader.PropertyToID("_ThroughTo"), ThroughLow = Shader.PropertyToID("_ThroughLow");
+        readonly Vector4[] windows = new Vector4[2];
+        Vector4 lows;
+        float opened, wideAt;
+        static bool walled, askedWalled;
+
+        void OnDisable() { Shader.SetGlobalVector(ThroughEye, Vector4.zero); }
+
+        /// <summary>Leaves have no shape to stop the camera, and a crown is too wide to step out of: they are cut open instead, towards the cultivator and the nearest beast that is on them.</summary>
+        void Window()
+        {
+            if (!askedWalled) { askedWalled = true; walled = Route.Flag("-nowindow"); }
+            if (walled) return;
+            var feet = target.position; windows[0] = new Vector4(feet.x, feet.y + 1.2f, feet.z, 2.2f); lows.x = feet.y + 0.9f;
+            Quarry foe = null; float near = 12f; var herd = Hunts.Here != null ? Hunts.Here.Herd : null;
+            if (herd != null) foreach (var q in herd.all) if (q.Fights) { float d = q.Edge(feet); if (d < near) { near = d; foe = q; } }
+            opened = Mathf.MoveTowards(opened, foe != null ? 1f : 0f, Time.deltaTime * 2.5f);
+            if (foe != null) { var at = foe.At; float tall = foe.beast.tall; windows[1] = new Vector4(at.x, at.y + tall * 0.5f, at.z, 0f); lows.y = at.y + Mathf.Min(0.6f, tall * 0.4f); wideAt = Mathf.Clamp(foe.beast.half + tall * 0.5f + 0.4f, 1.2f, 3f); }
+            windows[1].w = opened * wideAt;
+            var eye = transform.position; Shader.SetGlobalVectorArray(ThroughTo, windows); Shader.SetGlobalVector(ThroughLow, lows); Shader.SetGlobalVector(ThroughEye, new Vector4(eye.x, eye.y, eye.z, 1f));
         }
 
         /// <summary>

@@ -12,7 +12,10 @@ namespace AscendantDao.Game
         public static float LookSensitivity { get { return PlayerPrefs.GetFloat("look", 1f); } set { PlayerPrefs.SetFloat("look", Mathf.Clamp(value, 0.2f, 3f)); } }
         public static bool InvertY { get { return PlayerPrefs.GetInt("invertY", 0) == 1; } set { PlayerPrefs.SetInt("invertY", value ? 1 : 0); } }
         /// <summary>The camera keeps its width and its place in flight, for those whom a moving view makes ill.</summary>
-        public static bool CalmCamera { get { return PlayerPrefs.GetInt("calmCamera", 0) == 1; } set { PlayerPrefs.SetInt("calmCamera", value ? 1 : 0); } }
+        static bool calmForTest;
+        /// <summary>For the checks: as if the player had chosen it, and nothing is kept.</summary>
+        public static void CalmForTest() { calmForTest = true; }
+        public static bool CalmCamera { get { return calmForTest || PlayerPrefs.GetInt("calmCamera", 0) == 1; } set { PlayerPrefs.SetInt("calmCamera", value ? 1 : 0); } }
         /// <summary>The work at a forge, a seam or a bank goes on without a key being pressed. It comes to the same either way.</summary>
         public static bool WorkByItself { get { return PlayerPrefs.GetInt("workByItself", 0) == 1; } set { PlayerPrefs.SetInt("workByItself", value ? 1 : 0); } }
         /// <summary>The small dial in the corner (Compass.cs).</summary>

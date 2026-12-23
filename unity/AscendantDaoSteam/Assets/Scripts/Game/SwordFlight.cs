@@ -22,10 +22,11 @@ namespace AscendantDao.Game
         Quaternion poseRest;
         Renderer[] worn = new Renderer[0];
         Transform spine, neck, head, hips, front, rear;
-        readonly Transform[] legs = new Transform[6];
+        readonly Transform[] legs = new Transform[6], toes = new Transform[2];
         const float Knees = 0.075f; // how far they sink into them, metres
         float under, bank, lean, turned, lastYaw;
-        Vector3 size;
+        Vector3 size, top;
+        Quaternion board; // how the blade lies, without the spin it rises with
 
         void Start() { walker = GetComponent<Walker>(); lastYaw = transform.eulerAngles.y; }
 
@@ -36,21 +37,23 @@ namespace AscendantDao.Game
             blade = new GameObject("Flying sword").transform; blade.SetParent(transform, false);
             var copy = Instantiate(walker.sword.gameObject, blade).transform; copy.localPosition = Vector3.zero; copy.localRotation = Quaternion.identity; copy.localScale = Vector3.one;
             foreach (var c in copy.GetComponentsInChildren<Collider>(true)) Destroy(c);
-            Bounds b = new Bounds(); bool first = true;
+            Bounds b = new Bounds(); bool first = true; float longest = 0f, flat = -1f;
             foreach (var f in copy.GetComponentsInChildren<MeshFilter>(true))
             {
                 var m = copy.worldToLocalMatrix * f.transform.localToWorldMatrix; var e = f.sharedMesh.bounds;
+                // The blade is the longest part, and far flatter than the hilt.
+                for (int i = 0; i < f.sharedMesh.subMeshCount; i++) { var part = f.sharedMesh.GetSubMesh(i).bounds.size; if (part.z > longest) { longest = part.z; flat = Mathf.Min(part.x, part.y); } }
                 for (int i = 0; i < 8; i++)
                 {
                     var p = m.MultiplyPoint3x4(e.center + Vector3.Scale(e.extents, new Vector3((i & 1) * 2 - 1, (i >> 1 & 1) * 2 - 1, (i >> 2) * 2 - 1)));
                     if (first) { b = new Bounds(p, Vector3.zero); first = false; } else b.Encapsulate(p);
                 }
             }
-            // The mesh runs along -Z, point last: point forward, its flat side up, the middle of it under the feet.
+            // The mesh runs along -Z, point last: point forward, its flat side up, the middle of it under the feet, and the top of the blade itself, not of the hilt, where they stand.
             float s = length / Mathf.Max(0.01f, b.size.z); var turn = Quaternion.Euler(0, 0, b.size.x < b.size.y ? 90f : 0f) * Quaternion.Euler(0, 180f, 0);
             copy.localScale = Vector3.one * s; copy.localRotation = turn; size = new Vector3(Mathf.Max(b.size.x, b.size.y), Mathf.Min(b.size.x, b.size.y), b.size.z) * s;
-            copy.localPosition = -(turn * b.center * s) + new Vector3(0, -size.y * 0.5f, 0.12f);
-            tail = new GameObject("Light").AddComponent<TrailRenderer>(); tail.transform.SetParent(blade, false); tail.transform.localPosition = new Vector3(0, -0.05f, -length * 0.46f);
+            copy.localPosition = -(turn * b.center * s) + new Vector3(0, flat >= 0f ? -flat * s * 0.5f : -size.y * 0.5f, 0.12f);
+            tail = new GameObject("Light").AddComponent<TrailRenderer>(); tail.transform.SetParent(blade, false); tail.transform.localPosition = new Vector3(0, -0.02f, -length * 0.46f);
             tail.sharedMaterial = light; tail.minVertexDistance = 0.35f; tail.numCapVertices = 0; tail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; tail.receiveShadows = false;
             tail.widthCurve = new AnimationCurve(new Keyframe(0, 0.35f), new Keyframe(0.08f, 1f), new Keyframe(1, 0.05f)); tail.emitting = false;
             var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(new Color(0.75f, 0.9f, 1f), 1) }, new[] { new GradientAlphaKey(0.85f, 0), new GradientAlphaKey(0.4f, 0.35f), new GradientAlphaKey(0, 1) });
@@ -84,6 +87,7 @@ namespace AscendantDao.Game
                 tail.time = Mathf.Lerp(0.25f, 0.75f + 0.75f * grown, fast); tail.widthMultiplier = Mathf.Lerp(0.1f, 0.34f + 0.3f * grown, fast);
             }
             if (pose == null) return;
+            board = transform.rotation * Quaternion.Euler(lean * 0.8f, 0, bank) * sway; top = transform.TransformPoint(0, 0.015f, 0); // where the blade comes to rest, so that no foot goes up to meet it on its way
             pose.localRotation = Quaternion.Euler(lean, 0, bank) * sway * Quaternion.Euler(0, turned, 0) * poseRest;
             // The body stands side on; the shoulders come half way round and the eyes go where the sword goes.
             Bend(ease, fast, still, t);
@@ -99,7 +103,17 @@ namespace AscendantDao.Game
             float size = walker.figure.transform.lossyScale.y, sink = (Knees + 0.035f * fast + 0.012f * still * Mathf.Sin(t * 1.7f)) * size * ease;
             var was = new Vector3[2]; var sole = new Quaternion[2];
             for (int i = 0; i < 2; i++) if (legs[i * 3 + 2] != null) { was[i] = legs[i * 3 + 2].position; sole[i] = legs[i * 3 + 2].rotation; }
-            hips.position -= pose.up * sink;
+            // Each boot down onto the blade, its middle over the blade's: the standing clip has them well apart, and one beside it.
+            // The hips go with them. Measured on both bodies: the ankle is 10.7 cm over the sole, the ball of the foot 3.2.
+            var moved = Vector3.zero; var level = Quaternion.Inverse(board);
+            for (int i = 0; i < 2 && blade != null; i++)
+            {
+                if (legs[i * 3 + 2] == null || toes[i] == null) continue;
+                Vector3 ankle = level * (was[i] - top), ball = level * (toes[i].position - top);
+                var go = board * new Vector3(-(ankle.x + ball.x) * 0.5f, -Mathf.Min(ankle.y - 0.107f * size, ball.y - 0.032f * size), 0) * ease;
+                was[i] += go; moved += go * 0.5f;
+            }
+            hips.position += moved - pose.up * sink;
             for (int i = 0; i < 2; i++)
             {
                 Transform thigh = legs[i * 3], shin = legs[i * 3 + 1], foot = legs[i * 3 + 2]; if (thigh == null || shin == null || foot == null) continue;
@@ -123,6 +137,7 @@ namespace AscendantDao.Game
             spine = Figure.Find(root, "Spine2") ?? Figure.Find(root, "Spine1") ?? Figure.Find(root, "Spine"); neck = Figure.Find(root, "Neck"); head = Figure.Find(root, "Head");
             hips = Figure.Find(root, "Hips"); front = Figure.Find(root, "LeftArm"); rear = Figure.Find(root, "RightArm"); string[] names = { "LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot" };
             for (int i = 0; i < 6; i++) legs[i] = Figure.Find(root, names[i]);
+            toes[0] = Figure.Find(root, "LeftToeBase"); toes[1] = Figure.Find(root, "RightToeBase");
         }
 
         /// <summary>The sword at the hip is the one underfoot: it is in one place at a time.</summary>

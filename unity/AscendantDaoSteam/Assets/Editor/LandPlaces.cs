@@ -53,8 +53,9 @@ namespace AscendantDao.EditorTools
                 if (j["facing"] != null) { float to = Num(j, "facing", 180) * Mathf.Deg2Rad; var look = (U(new Vector2(Mathf.Sin(to), Mathf.Cos(to))) - U(Vector2.zero)).normalized; faces = p => look; }
                 var f = Raise(j["model"] != null ? j["model"].AsString() : "pineSeat", "shrine", w, d, h, U(EN(j["near"])), Num(j, "from", 0), Num(j, "to", 120), Num(j, "rise", 2f), rnd, score, faces, false); if (f != null && j["use"] != null) f.use = j["use"].AsString();
                 var pl = Put(id, name, f, f == null ? Vector2.up : FrontOf(f)); if (pl == null) continue;
+                bool turned = j["wheelIn"] != null && IntoCanal(pl);
                 if (j["clear"] != null) Open(pl.c, big * 0.5f + Num(j, "clear", 6), 0.2f);
-                float out_ = d * 0.5f + 2.5f; if (on == "shore") out_ = -out_; // one comes to the waterside from the land
+                float out_ = d * 0.5f + 2.5f; if (on == "shore" && !turned) out_ = -out_; // one comes to the waterside from the land, where a turned mill has its door
                 if (j["path"] != null) { float was = pathGrade; pathGrade = Num(j, "grade", was); PathTo(id, name, pl.c + pl.front * out_, Num(j, "path", 400), Num(j, "wide", 1.8f)); pathGrade = was; } // "grade": a gentler footpath where the plan asks
             }
         }
@@ -181,15 +182,38 @@ namespace AscendantDao.EditorTools
             }
         }
 
+        /// <summary>
+        /// A mill that found its place on a canal's bank with its door to the water (the plan's "wheelIn"): turned about, squared to the edge and moved up to it,
+        /// until the wheel at its back hangs in the canal and the house still stands on the bank. After the search and without dice, so nothing else is sought differently for it.
+        /// </summary>
+        static bool IntoCanal(Place p)
+        {
+            var f = p.foot; float[] along = { -3.4f, -1.7f, 0f, 1.7f, 3.4f }; Vector2 to = p.front; float least = float.MaxValue, far = 0f;
+            foreach (float turn in new[] { 0f, 2.5f, -2.5f, 5f, -5f, 7.5f, -7.5f, 10f, -10f, 12.5f, -12.5f, 15f, -15f })
+            {
+                var o = FwdOf(YawOfDir(p.front) + turn).normalized; var x = new Vector2(o.y, -o.x); float near = float.MaxValue, most = 0f;
+                foreach (float a in along) { float t = 0f; while (t < 16f && !Standing(p.c.x + x.x * a + o.x * t, p.c.y + x.y * a + o.y * t)) t += 0.25f; near = Mathf.Min(near, t); most = Mathf.Max(most, t); }
+                if (most < 16f && most - near < least - 0.01f) { least = most - near; to = o; far = most; }
+            }
+            if (least > 2f) { report.Add("    " + p.name + ": no straight bank before it, so its wheel stays out of the water"); return false; }
+            var c = p.c + to * (far - 2.5f); var side = new Vector2(to.y, -to.x); // the wheel hangs from 2.65 to 3.75 m behind the mill's middle, its pier to 4.75
+            for (float a = -2.5f; a <= 2.5f; a += 1.25f) for (float b = 2.7f; b <= 4.8f; b += 0.7f) { var q = c + side * a + to * b; if (!Standing(q.x, q.y)) { report.Add("    " + p.name + ": the water is too narrow for its wheel"); return false; } }
+            if (feet.Exists(o => o != f && (o.c - c).magnitude < (o.w + o.d) * 0.5f + 6f)) { report.Add("    " + p.name + ": something stands where its wheel would go in"); return false; }
+            var door = c - to * 3.9f; var wheel = c + to * 3.2f; float moved = (c - p.c).magnitude, w = waterAt[Cell(wheel.x, wheel.y)];
+            f.c = c; f.yaw = Mathf.Atan2(to.y, -to.x) * Mathf.Rad2Deg; f.fixedY = true; f.y = Hat(door.x, door.y); p.c = c; p.front = -to;
+            report.Add("  " + p.name + " moved " + moved.ToString("0.0") + " m, to " + (-c.x).ToString("0") + " E, " + (-c.y).ToString("0") + " N, its door away from the water; its wheel dips " + (w - (f.y + 0.35f - 2.5f)).ToString("0.0") + " m into it (0.5 to 1.4 is right)");
+            return true;
+        }
+
         /// <summary>The mills' wheels, hung on their axles (art/blender/steamkit/willow.py) and turning; the silent one has no water to turn it, and turns.</summary>
         static void WheelTile(int a, int b)
         {
             GameObject root = null; var wheel = kitVars.Find(v => v.name == "millWheel"); if (wheel == null) return;
             foreach (var f in feet)
             {
-                if (f.model == null || !f.model.EndsWith("Mill") || !InTile(f.c, a, b)) continue; bool silent = f.model.EndsWith("silentMill");
+                if (f.model == null || !f.model.EndsWith("Mill") || !InTile(f.c, a, b)) continue; bool canal = f.model.EndsWith("canalMill"), silent = canal || f.model.EndsWith("silentMill"); // willow.py: how high the axle is
                 if (root == null) root = new GameObject("Mill wheels"); var front = FrontOf(f); var at = f.c - front * 3.2f;
-                var go = KitStreet.Place(root.transform, wheel, kitMat, new Vector3(at.x, f.y + (silent ? 2f : 1f), at.y), YawOfDir(front), false);
+                var go = KitStreet.Place(root.transform, wheel, kitMat, new Vector3(at.x, f.y + (canal ? 0.35f : silent ? 2f : 1f), at.y), YawOfDir(front), false);
                 foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
                 var turn = go.AddComponent<AscendantDao.Game.Turning>(); turn.degreesASecond = silent ? 6f : 16f;
             }

@@ -122,7 +122,14 @@ namespace AscendantDao.Game
                 w.Teleport(from + Vector3.up * 0.05f, yaw); yield return new WaitForSeconds(0.5f); w.Fly(); yield return new WaitForSeconds(2f); yield return new WaitForEndOfFrame();
                 Transform hip = Figure.Find(w.figure.transform, "LeftUpLeg"), knee = Figure.Find(w.figure.transform, "LeftLeg"), foot = Figure.Find(w.figure.transform, "LeftFoot");
                 float bend = Vector3.Angle(knee.position - hip.position, foot.position - knee.position), over = foot.position.y - w.transform.position.y;
-                Say(w.Flying && bend > 25f && bend < 80f && over > 0f && over < 0.25f, "on the sword the knee is bent " + bend.ToString("0") + " degrees, the ankle " + over.ToString("0.00") + " m over the blade"); yield return Strip("flight", 2f);
+                Say(w.Flying && bend > 25f && bend < 80f && over > 0f && over < 0.25f, "on the sword the knee is bent " + bend.ToString("0") + " degrees, the ankle " + over.ToString("0.00") + " m over the blade");
+                var plank = w.transform.Find("Flying sword"); float size = w.figure.transform.lossyScale.y, gap = plank != null ? 0 : 9f, beside = gap;
+                foreach (var side in new[] { "Left", "Right" })
+                {
+                    if (plank == null) break; Vector3 ankle = plank.InverseTransformPoint(Figure.Find(w.figure.transform, side + "Foot").position), ball = plank.InverseTransformPoint(Figure.Find(w.figure.transform, side + "ToeBase").position);
+                    gap = Mathf.Max(gap, Mathf.Abs(Mathf.Min(ankle.y - 0.107f * size, ball.y - 0.032f * size))); beside = Mathf.Max(beside, Mathf.Abs(ankle.x + ball.x) * 0.5f);
+                }
+                Say(gap < 0.02f && beside < 0.03f, "both feet on the blade: at most " + (gap * 100f).ToString("0.0") + " cm over or in it, " + (beside * 100f).ToString("0.0") + " cm beside its middle"); yield return Strip("flight", 2f);
                 w.Fly(); yield return Until(() => !w.Flying, 20f); yield return new WaitForSeconds(0.5f);
             }
             File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0);

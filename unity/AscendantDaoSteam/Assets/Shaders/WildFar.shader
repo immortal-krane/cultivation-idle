@@ -18,6 +18,7 @@ Shader "AscendantDao/WildFar"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "LandTint.hlsl"
+        #include "Through.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_Normals);
         CBUFFER_START(UnityPerMaterial)
             float _Rows;
@@ -80,7 +81,7 @@ Shader "AscendantDao/WildFar"
             V Vert(A i) { return Place(i, false); }
             half4 Frag(V i) : SV_Target
             {
-                half3 c = Picture(i).rgb; float3 n = Facing(i); c = lerp(c, SnowWhite, LandSnowPads(i.at, n, 0.45, 1.1, 0.52) * 0.92);
+                clip(Through(i.at)); half3 c = Picture(i).rgb; float3 n = Facing(i); c = lerp(c, SnowWhite, LandSnowPads(i.at, n, 0.45, 1.1, 0.52) * 0.92);
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.lit));
                 half3 lit = c * (sun.color * saturate(dot(n, sun.direction)) * sun.shadowAttenuation + SampleSH(n));
                 return half4(MixFog(lit * i.blend.y, i.side.w), 1);
@@ -117,7 +118,7 @@ Shader "AscendantDao/WildFar"
             #pragma vertex Vert
             #pragma fragment Frag
             V Vert(A i) { return Place(i, false); }
-            half Frag(V i) : SV_Target { Picture(i); return i.cs.z; }
+            half Frag(V i) : SV_Target { clip(Through(i.at)); Picture(i); return i.cs.z; }
             ENDHLSL
         }
         Pass
@@ -128,7 +129,7 @@ Shader "AscendantDao/WildFar"
             #pragma vertex Vert
             #pragma fragment Frag
             V Vert(A i) { return Place(i, false); }
-            half4 Frag(V i) : SV_Target { Picture(i); return half4(Facing(i), 0); }
+            half4 Frag(V i) : SV_Target { clip(Through(i.at)); Picture(i); return half4(Facing(i), 0); }
             ENDHLSL
         }
     }

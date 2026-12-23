@@ -474,6 +474,12 @@ namespace AscendantDao.EditorTools
             return best;
         }
 
+        /// <summary>Which way a town of the form "line" is strung: as its road runs, or by the bearing its plan gives ("along").</summary>
+        static Vector2 StrungAlong(JsonValue tj, Vector2 c, out float dist)
+        {
+            var dir = ThroughRoad(c, out dist); return tj["along"] != null ? -Bearing(Num(tj, "along", 0f)) : dir;
+        }
+
         /// <summary>A town's own streets, shaped by its form; the old radial streets for towns without one.</summary>
         static void TownStreets(JsonValue tj, JsonValue st, System.Random rnd)
         {
@@ -504,12 +510,13 @@ namespace AscendantDao.EditorTools
                 }
                 case "line":
                 {
-                    float d; var dir = ThroughRoad(c, out d); var nrm = new Vector2(-dir.y, dir.x);
-                    // A back street beside the road, on the higher side, the length of the hamlet.
+                    float d; var dir = StrungAlong(tj, c, out d); var nrm = new Vector2(-dir.y, dir.x);
+                    // A back street beside the road, the length of the hamlet: on the higher side, or where the plan has it ("back": a point on that side).
                     float side = Hat(c.x + nrm.x * 20f, c.y + nrm.y * 20f) >= Hat(c.x - nrm.x * 20f, c.y - nrm.y * 20f) ? 1f : -1f;
+                    if (tj["back"] != null) side = Vector2.Dot(U(EN(tj["back"])) - c, nrm) >= 0f ? 1f : -1f;
                     var a = c + nrm * side * 20f - dir * rad * 1.3f; var b = c + nrm * side * 20f + dir * rad * 1.3f;
                     roads.Add(new Road { id = id + "Street" + "Back", name = "the back street in " + nm, kind = "street", width = 4f, grade = 0.125f, pts = Route(a, b, 0.125f, false) });
-                    report.Add("  " + nm + ": strung along its road (" + d.ToString("0") + " m from the middle), a back street on the higher side");
+                    report.Add("  " + nm + ": strung along its road (" + d.ToString("0") + " m from the middle), a back street " + (tj["back"] != null ? "on the side its plan names" : "on the higher side"));
                     break;
                 }
                 case "gate":
@@ -563,7 +570,7 @@ namespace AscendantDao.EditorTools
                 }
                 case "line":
                 {
-                    float d; var dir = ThroughRoad(c, out d); var nrm = new Vector2(-dir.y, dir.x);
+                    float d; var dir = StrungAlong(tj, c, out d); var nrm = new Vector2(-dir.y, dir.x);
                     inside = p => { var o = p - c; return Mathf.Abs(Vector2.Dot(o, dir)) < rad * 1.5f && Mathf.Abs(Vector2.Dot(o, nrm)) < 36f; };
                     break;
                 }

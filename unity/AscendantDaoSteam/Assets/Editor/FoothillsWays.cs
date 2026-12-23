@@ -106,7 +106,7 @@ namespace AscendantDao.EditorTools
             System.Func<float, float, Vector3> at = (fwd, y) => { var p = c + n * fwd; return new Vector3(p.x, y, p.y); };
             System.Func<float, Vector3> ground = fwd => { var p = c + n * fwd; return new Vector3(p.x, Hat(p.x, p.y), p.y); };
             var d = new Door { foot = k.f, shop = k.v.kit == "shop" };
-            if (k.v.kit == "gate") { d.step = ground(hd + 0.7f); d.inside = new[] { at(hd, floor), at(-hd, floor), ground(-hd - 1.2f) }; }
+            if (k.v.kit == "gate") { d.step = ground(hd + 0.7f); d.inside = new[] { at(hd, floor), at((k.v.wealth == 2 ? 0.85f : 0.25f) * k.sz - hd, floor), ground(-hd - 0.45f) }; } // down the steps let into the back of its floor
             else if (d.shop) { d.step = ground(hd + walk + 0.4f); d.inside = new[] { at(hd + walk - 0.35f, floor), at(hd + 0.2f, floor), at(hd - 2.4f, floor) }; }
             else { d.step = ground(hd + 0.9f); d.inside = new[] { at(hd + 0.3f, floor), at(hd - 0.15f, floor) }; }
             return d;

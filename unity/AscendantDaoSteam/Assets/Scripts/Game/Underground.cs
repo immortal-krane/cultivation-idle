@@ -85,7 +85,7 @@ namespace AscendantDao.Game
             if (prefab == null && !common) { common = true; coming = Resources.LoadAsync<GameObject>(room); return; }
             if (prefab == null) { Debug.LogError("[Underground] no cavern " + room); enabled = false; return; }
             var go = Instantiate(prefab, transform, false); go.name = "Cavern"; go.transform.localPosition = below;
-            plan = go.GetComponent<RoomPlan>(); plan.Solidify(); plan.Show(false, false); came = prefab.name; dressed = false; if (Mine) Dress();
+            plan = go.GetComponent<RoomPlan>(); plan.Solidify(); ores = ""; if (Mine) Ores(prefab.name); plan.Show(false, false); came = prefab.name; dressed = false; if (Mine) Dress();
             foreach (var p in plan.places) { if (p.act == "arrive") arrive = p; else if (p.act == "leave") leave = p; }
             bool court = room.EndsWith("cavernCourt"); // the buried court has a guardian and a copyist, not miners
             if (crowd != null && System.Array.Exists(plan.places, p => court ? !string.IsNullOrEmpty(p.look) : p.look == "miner")) people = new Household(new Household.House { frame = go.transform, use = court ? "court" : "cavern", seed = seed, from = 6f, until = 20f }, plan, crowd);
@@ -99,7 +99,7 @@ namespace AscendantDao.Game
         /// <summary>A land's mine is `cavern_<land>` where one has been made (caves.py); until then, and in the Foothills, the one they share.</summary>
         string Wanted { get { return !common && Mine && LandId != "" && LandId != "azureFoothills" ? "Rooms/cavern_" + LandId : room; } }
         /// <summary>Which cavern came, for the checks.</summary>
-        public string Came { get { return came + (dressed ? " in the rock of " + rock : ""); } }
+        public string Came { get { return came + (dressed ? " in the rock of " + rock : "") + (ores != "" ? ", with " + ores : ""); } }
         string came = "", rock = ""; bool dressed;
         bool common; // no cavern of its land's own was found: the one every land shares
         /// <summary>For the checks: the land whose rock it is in; nothing where it keeps the rock it was made in.</summary>
@@ -116,6 +116,17 @@ namespace AscendantDao.Game
             { "soulValley", new Rock("#5c7567", "#4a5246", "#ffd9a0", 0.8f, 0.8f) }, { "leviathanCoast", new Rock("#526469", "#5c5b50", "#ffd9a0", 1f, 0.9f) },
             { "fallenBattlefield", new Rock("#57504e", "#4a4139", "#ffbf80", 0.2f, 0f) }
         };
+
+        string ores = "";
+        /// <summary>For the checks: a mine whose seams should have become its land's own ore, and did not.</summary>
+        public bool OreAmiss { get { return Mine && plan != null && ores == "" && MineOre.Asked(plan, LandId); } }
+
+        /// <summary>The seams, in the ore of the land (MineOre.cs), set off from its rock.</summary>
+        void Ores(string cavern)
+        {
+            Rock look; bool own = rocks.TryGetValue(LandId, out look);
+            ores = MineOre.Dress(plan, LandId, cavern, Hex(own ? look.wall : "#66675f"), Hex(own ? look.lamp : "#ffcc8c"));
+        }
 
         void Dress()
         {

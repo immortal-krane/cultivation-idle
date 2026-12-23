@@ -23,6 +23,10 @@ namespace AscendantDao.Game
 {
     public sealed class SaveCheck : MonoBehaviour
     {
+        /// <summary>`-lighter` and `-calm`: any check with the lighter drawing, or the calm camera, and the player's own choice left as it is.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Chosen() { if (Route.Arg("-savecheck") == null) return; if (Route.Flag("-lighter")) Settings.PresetForTest(1); if (Route.Flag("-calm")) Settings.CalmForTest(); Debug.Log("[Settings] for this check: drawing " + QualitySettings.names[QualitySettings.GetQualityLevel()] + ", calm camera " + (Settings.CalmCamera ? "on" : "off")); }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot() { if (Route.Arg("-savecheck") != null) new GameObject("Save check").AddComponent<SaveCheck>(); }
 
@@ -221,6 +225,8 @@ namespace AscendantDao.Game
             var k = FindAnyObjectByType<SaveKeeper>();
             if (mode == "proof" && !ProofTour.Fresh()) { if (k != null) k.enabled = false; File.WriteAllText(file, "failed  it runs only on a new folder made by proof/proof-check.py\n"); Application.Quit(1); yield break; }
             if (k == null || k.Session == null) { File.WriteAllText(file, "no save keeper in this scene\n"); Application.Quit(1); yield break; }
+            // A check steers the camera itself: a mouse moved in another window must not turn what the pictures show.
+            if (k.rig.follow != null) k.rig.follow.handsOff = true;
             var w = k.rig.walker;
             float until = Time.realtimeSinceStartup + 60f;
             name = Path.Combine(dir, "savecheck-" + (Route.Arg("-name") ?? mode));

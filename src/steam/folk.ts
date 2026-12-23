@@ -1,7 +1,7 @@
 // The people, landmarks and secrets of the Steam world: what the client asks beside one of them, and the answer in text.
 //
 // It adds no rule and no story. Every word is the website's (data/explore.ts, hiddenPlaces.ts, terrors.ts, wanderers.ts,
-// companions.ts, sectElders.ts and world3d/talk.ts), and every find, meeting and gift is the website's own button, with its
+// companions.ts, sectElders.ts and world3d/talk.ts), but for the few lines that would point the wrong way here (words.ts), and every find, meeting and gift is the website's own button, with its
 // own limits: once a life, once a day, only in the land the save counts them in. The client says only what stands near.
 // One limit is wider here: a landmark or a hidden place walked to over a border is found too (owner, 2026-12-21), and the
 // land the save counts them in stays as it was. Secrets, which pay, and everything else still ask for the journey.
@@ -36,6 +36,7 @@ import { isUnlocked } from '../engine/systems/tutorial';
 import { terrorBlocker, terrorHabitLine, terrorOf, type TerrorStage } from '../engine/systems/wilds';
 import { SEARCH_VERB } from '../world3d/finds';
 import { CAST_LINES, DISCIPLE_LINES, GUARD_LINES, KEEPER_LINES, lineFor, titleLineFor, TOWN_LINES } from '../world3d/talk';
+import { steamWords } from './words';
 
 /** Where each wanderer lives: world3d/people.ts, WANDERER_HOME (folk.test.ts holds the two together; that file brings a whole town's layout with it). */
 export const HOME: Record<string, string> = {
@@ -159,7 +160,7 @@ function townLine(s: GameState, id: string): string {
   else if (look === 'host') lines = KEEPER_LINES.restaurant;
   else if (look === 'auctioneer') lines = KEEPER_LINES.auction;
   else lines = [...(TOWN_LINES[land] ?? []), ...SECRETS.filter((x) => x.regionId === land).map((x) => x.hint)];
-  return titleLineFor(wornTitle(s), today(), salt) ?? lineFor(lines, today(), salt);
+  return titleLineFor(wornTitle(s), today(), salt) ?? steamWords(lineFor(lines, today(), salt));
 }
 
 /** What is told at the foot of the screen beside it. */
@@ -240,7 +241,7 @@ export function folkUse(g: Game, kind: string, id: string): Came {
     const d = SECRET_BY_ID[id];
     if (!g.claimSecret(id)) return came({});
     const got = [`${amount(d.spiritStones)} spirit stones`, ...d.items.map((x) => `${x.qty} ${ITEMS[x.itemId]?.name ?? x.itemId}`)];
-    return came({ toast: `<b>${d.name}</b>\n${d.found}\n${got.join(', ')}.` });
+    return came({ toast: `<b>${d.name}</b>\n${steamWords(d.found)}\n${got.join(', ')}.` });
   }
   if (kind === 'lair') return came({ page: lairPage(g, id.replace(/^terror_/, '')) });
   if (kind === 'cast') return came({ page: castPage(g, id) });

@@ -49,6 +49,7 @@ namespace AscendantDao.EditorTools
                 {
                     var k = c.Key + s; var q = new Vector3(start.x + k.x * Cell, c.Value.y, start.z + k.y * Cell); RaycastHit h;
                     if (!Physics.SphereCast(q + Vector3.up * 0.8f, 0.12f, Vector3.down, out h, 1.3f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) { stops.Add(new KeyValuePair<Vector3, string>(q, "no floor")); continue; }
+                    RaycastHit under; if (h.normal.y < 0.7f && Physics.Raycast(q + Vector3.up * 0.8f, Vector3.down, out under, 1.3f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) && under.normal.y >= 0.7f) h = under; // the ball lies on a step's edge, which leans whatever way it was touched: the step itself is flat
                     if (Mathf.Abs(h.point.y - c.Value.y) > 0.34f || h.normal.y < 0.7f) { stops.Add(new KeyValuePair<Vector3, string>(q, "a step of " + (h.point.y - c.Value.y).ToString("0.00") + " m, slope " + Mathf.Acos(Mathf.Clamp01(h.normal.y)) * Mathf.Rad2Deg + " on " + h.collider.name)); continue; }
                     q.y = h.point.y; var by = Physics.OverlapCapsule(q + Vector3.up * 0.72f, q + Vector3.up * 1.45f, 0.36f, FollowCamera.Solid, QueryTriggerInteraction.Ignore); if (by.Length > 0) { stops.Add(new KeyValuePair<Vector3, string>(q, by[0].name)); continue; }
                     if (!seen.Add(new Vector3Int(k.x, Mathf.RoundToInt(q.y / 2f), k.y))) continue;

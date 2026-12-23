@@ -1,11 +1,12 @@
 // The sea of cloud that fills a region's basins (Editor/LandClouds.cs): billows that rise and drift slowly, in three
-// skins, the lowest thick and the upper ones torn, soft wherever a peak or a slope comes up through them.
+// skins, the lowest thick and the upper ones torn, soft wherever a peak or a slope comes up through them. Drawn right after
+// the water, and before the clouds in the sky over it (Resources/SkyCloud.shader), smoke, steam and the sword's light.
 Shader "AscendantDao/CloudSea"
 {
     Properties { _White ("Cloud", Color) = (0.93, 0.96, 1.0, 1) }
     SubShader
     {
-        Tags { "RenderPipeline" = "UniversalPipeline" "Queue" = "Transparent+20" "RenderType" = "Transparent" "IgnoreProjector" = "True" }
+        Tags { "RenderPipeline" = "UniversalPipeline" "Queue" = "Transparent+1" "RenderType" = "Transparent" "IgnoreProjector" = "True" }
         Pass
         {
             Name "CloudSea"

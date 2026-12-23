@@ -47,7 +47,7 @@ namespace AscendantDao.Game
             // ================================================================ Blackwind Marsh
             new Story { id = "trimsLamp", land = "blackwindMarsh", title = "Who Trims the Lamp", beats = new[]
             {
-                new Beat { name = "ferryman", spoke = "cast|muChengfeng", needs = "cast|muChengfeng", unless = "hidden|hpReedShrine", who = "Mu Chengfeng", line = "There is a lamp in the reeds past the lookout. At the third hour it goes out, and then it does not." },
+                new Beat { name = "ferryman", spoke = "cast|muChengfeng", needs = "cast|muChengfeng", unless = "hidden|hpReedShrine", who = "Mu Chengfeng", line = "There is a lamp in the reeds, a little north-west of here. At the third hour it goes out, and then it does not." },
                 new Beat { name = "dark", site = "hpReedShrine", within = 20f, from = 2.75f, until = 3.25f, line = "The lamp goes out. For a breath the marsh is black. Then it burns again, and nobody has come." },
                 new Beat { name = "seat", seat = "the seat in the reeds", from = 2.5f, until = 4f, sat = 15f, needs = "hidden|hpReedShrine", line = "The lamp burns on across the water. Whoever trims it does it in the dark hour.", note = End },
             } },
@@ -61,7 +61,7 @@ namespace AscendantDao.Game
             // ================================================================ Red Dust Crossroads
             new Story { id = "coinForDebt", land = "redDust", title = "A Coin for a Debt", beats = new[]
             {
-                new Beat { name = "told", spoke = "towns", unless = "hidden|hpDebtorsWell", line = "Owe the city and you pay the city. Owe a dead man, and you walk out past the east gate." },
+                new Beat { name = "told", spoke = "towns", unless = "hidden|hpDebtorsWell", line = "Owe the city and you pay the city. Owe a dead man, and you walk out past the south-west gate." },
                 new Beat { name = "end", found = "hpDebtorsWell", line = "Coins to the brim. The well asks nothing of your purse. It only keeps what was owed.", note = End },
             } },
             new Story { id = "tollKeeper", land = "redDust", title = "The Toll-Keeper's Last Day", beats = new[]
@@ -380,7 +380,7 @@ namespace AscendantDao.Game
             {
                 new Beat { name = "blade", spoke = "cast|fengXiao", needs = "cast|fengXiao", unless = "hidden|hpBrokenBanner", who = "Feng Xiao", line = "This is the last banner standing. There is another one, east, where the sand starts. It is lying down." },
                 new Beat { name = "found", found = "hpBrokenBanner", line = "The other side's banner, broken in the sand. Two armies, and the field kept both." },
-                new Beat { name = "dusk", seat = "the seat where the sand begins", from = 17.5f, until = 19.5f, sat = 10f, needs = "hidden|hpBrokenBanner", line = "From here you can see both banners at once. Nobody alive could, the day they were carried." },
+                new Beat { name = "dusk", seat = "the seat where the sand begins", from = 17.5f, until = 19.5f, sat = 10f, needs = "hidden|hpBrokenBanner", line = "Two banners, one standing and one down. Nobody alive saw both, the day they were carried." },
                 new Beat { name = "again", spoke = "cast|fengXiao", needs = "hidden|hpBrokenBanner", who = "Feng Xiao", line = "You found it. Then drink to both. I do.", note = End },
             } },
             new Story { id = "unrustedSword", land = "fallenBattlefield", title = "The Unrusted Sword", beats = new[]

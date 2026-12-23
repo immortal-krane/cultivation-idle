@@ -35,6 +35,14 @@ namespace AscendantDao.Game
         IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "hunts-" + what + ".png")); yield return new WaitForSeconds(0.5f); }
         void Say(bool good, string what) { said.Add((good ? "PASS " : "FAIL ") + what); }
 
+        /// <summary>The picture, and whether it shows what it is of: a whole fight was once filmed inside a tree, and passed. With a beast, both must be in it at one moment.</summary>
+        IEnumerator Shows(string what, Quarry q, float yours, float theirs, float seconds)
+        {
+            if (Seen.Can) { bool good = false; string told = ""; yield return Seen.Both(w.figure.transform, yours, q != null ? () => q.beast != null ? q.beast.transform : null : (Func<Transform>)null, theirs, seconds, (g, t) => { good = g; told = t; }); Say(good, "the picture \"" + what + "\" shows it: " + told); }
+            else said.Add("LOOK nothing is drawn in this run: whether " + what + " can be seen was not judged");
+            yield return Shot(what);
+        }
+
         /// <summary>Where Put last stood them, when it could not stand them where it was asked; null when it could.</summary>
         string strayed;
 
@@ -69,7 +77,7 @@ namespace AscendantDao.Game
             while (q != null && q.Alive && h.Herd != null && Time.realtimeSinceStartup < end)
             {
                 if (q.Edge(w.transform.position) > 1.6f) yield return Up(q, 1.2f, 4f);
-                if (q == null) break; // it went with its herd while they were walking up to it
+                if (q == null || q.beast == null) break; // it went with its herd while they were walking up to it
                 var d = Flat(q.At - w.transform.position); k.rig.follow.yaw = Yaw(d); yield return Click(MouseButton.Left); presses[0]++;
                 yield return new WaitForSeconds(0.35f);
             }
@@ -122,8 +130,8 @@ namespace AscendantDao.Game
             bool told = h.Says; yield return Shot("prompt"); Say(told, "the foot of the screen says what it is: " + prey.breed.name + ", " + prey.breed.rank + ", " + prey.breed.strength + " (" + first + "; then " + prey.Edge(w.transform.position).ToString("0.0") + " m)");
             if (!w.Drawn) yield return Tap(Key.E, 1.6f); Say(w.Drawn, "the use key draws the sword beside an animal");
             yield return Until(() => prey.Fights || !prey.Alive, 6f); Say(prey.Fights || prey.breed.shy, prey.breed.name + " stands up to them");
-            yield return Shot("fight"); var presses = new int[1]; float began = Time.realtimeSinceStartup; int felled = h.Felled; yield return Fight(prey, 150f, presses);
-            Say(h.Felled > felled, prey.breed.name + " falls after " + presses[0] + " strikes and " + (Time.realtimeSinceStartup - began).ToString("0") + " s: " + h.LastGot); yield return Shot("fallen");
+            yield return Shows("fight", prey, 0.4f, 0.25f, 3f); var presses = new int[1]; float began = Time.realtimeSinceStartup; int felled = h.Felled; yield return Fight(prey, 150f, presses);
+            Say(h.Felled > felled, prey.breed.name + " falls after " + presses[0] + " strikes and " + (Time.realtimeSinceStartup - began).ToString("0") + " s: " + h.LastGot); yield return Shows("fallen", null, 0.4f, 1f, 2f);
 
             // The heavy blow and an art, at whatever comes next.
             Say(h.Herd != null, "the ground stays awake while they stand in it, after the first is down");
@@ -139,9 +147,9 @@ namespace AscendantDao.Game
             if (next == null) said.Add("FAIL nothing left in the ground for the heavy blow and the art");
             if (next != null)
             {
-                if (!w.Drawn) yield return Tap(Key.Q, 1.6f); yield return Up(next, 1.1f, 15f); float had = next.part; yield return Click(MouseButton.Right); yield return new WaitForSeconds(0.2f); yield return Shot("burst"); yield return new WaitForSeconds(1.4f);
+                if (!w.Drawn) yield return Tap(Key.Q, 1.6f); yield return Up(next, 1.1f, 15f); float had = next.part; yield return Click(MouseButton.Right); yield return new WaitForSeconds(0.2f); yield return Shows("burst", null, 0.3f, 1f, 0f); yield return new WaitForSeconds(1.4f);
                 var wait = k.Engine.View?["hunt"]?["burst"]; Say(wait != null && Hunts.F(wait, "wait") > 0f, "the heavy blow is paid for and waits its time; it left " + next.breed.name + " at " + next.part.ToString("0.00") + " of " + had.ToString("0.00"));
-                yield return Up(next, 1.1f, 8f); yield return Tap(Key.Digit1, 1f); var arts = k.Engine.View?["hunt"]?["arts"]; Say(arts != null && arts.Items.Any(a => Hunts.F(a, "wait") > 0f) || !next.Alive, "the art on the first key is cast, and waits"); yield return Shot("art");
+                yield return Up(next, 1.1f, 8f); yield return Tap(Key.Digit1, 1f); var arts = k.Engine.View?["hunt"]?["arts"]; Say(arts != null && arts.Items.Any(a => Hunts.F(a, "wait") > 0f) || !next.Alive, "the art on the first key is cast, and waits"); yield return Shows("art", null, 0.3f, 1f, 0f);
                 yield return Fight(next, 120f, presses);
             }
 
@@ -402,7 +410,7 @@ namespace AscendantDao.Game
             for (int i = 0; i < 9; i++) { float y = Earth(middle + Quaternion.Euler(0, Yaw(to), 0) * new Vector3((i % 3 - 1) * Wide * 0.5f, 0, (i / 3 - 1) * Wide * 0.5f)); high = Mathf.Max(high, y); low = Mathf.Min(low, y); }
             if (high - low > 3f) { said.Add("LOOK the ground by " + who + " is too steep to set a block on: the perch was not tried"); yield break; }
             middle.y = (high + 1.6f + low - 1f) * 0.5f; var block = Block("A perch", middle, Yaw(to), new Vector3(Wide, high + 1.6f - (low - 1f), Wide)); Physics.SyncTransforms();
-            w.Teleport(new Vector3(middle.x, high + 1.7f, middle.z), Yaw(-to)); t0 = now(); yield return Until(() => q.mode == Quarry.Mode.Home || lost(), 15f); float took = now() - t0; var did = q.mode; bool lets = q.LetsBe; yield return Shot("perch-" + q.breed.id); // read before the picture: a terror by its own lair is home, and roams, within it
+            w.Teleport(new Vector3(middle.x, high + 1.7f, middle.z), Yaw(-to)); t0 = now(); yield return Until(() => q.mode == Quarry.Mode.Home || lost(), 15f); float took = now() - t0; var did = q.mode; bool lets = q.LetsBe; yield return Shows("perch-" + q.breed.id, null, 0.4f, 1f, 0f); // read before the picture: a terror by its own lair is home, and roams, within it
             Say(did == Quarry.Mode.Home && lets && took >= 2.9f && took < 9f, who + ", with them on a block it cannot climb, " + (did == Quarry.Mode.Home ? "gives up after " + took.ToString("0.0") + " s" : "is still at it after " + took.ToString("0.0") + " s (" + did + ")"));
             Say(q.part >= 1f, "and is whole again: " + q.part.ToString("0.00"));
             bool back = false; end = now() + 6f; while (now() < end && !lost()) { back |= q.Fights; yield return null; } Say(!back, "it lets them be while they stay up there");

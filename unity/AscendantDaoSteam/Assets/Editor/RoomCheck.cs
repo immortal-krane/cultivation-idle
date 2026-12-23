@@ -24,7 +24,7 @@ namespace AscendantDao.EditorTools
 
         /// <summary>Only those the last report found wrong; writes unity/out/room-check-again.txt.</summary>
         [MenuItem("Ascendant Dao/World/Check again the insides found wrong")]
-        public static void Again() { Check(false, new HashSet<string>(File.ReadAllLines("../out/room-check.txt").Where(l => l.StartsWith("WRONG")).Select(l => l.Substring(7, l.IndexOf(" (") - 7)))); }
+        public static void Again() { Check(false, new HashSet<string>(File.ReadAllLines("../out/room-check.txt").Where(l => l.StartsWith("WRONG")).Select(l => l.Substring(7, l.LastIndexOf(" (", l.IndexOf("): sill")) - 7)))); }
 
         static void Check(bool look, HashSet<string> only = null)
         {
@@ -49,7 +49,7 @@ namespace AscendantDao.EditorTools
                 if (only != null && !only.Contains(d.title)) continue;
                 doors++;
                 var plan = d.GetComponentInChildren<RoomPlan>(); var fwd = d.Outward; var front = d.Front;
-                float sill = d.DoorAt.y; var start = front.DoorAt + fwd * (d.Great ? front.ways[0].step : d.kind == Doorway.Kind.Shop ? 2.4f : d.kind == Doorway.Kind.Teahouse ? 3f : d.kind == Doorway.Kind.Inn ? 5.6f * d.transform.localScale.z : 1.8f);
+                float sill = d.DoorAt.y; var start = front.DoorAt + fwd * (d.Great ? front.ways[0].step : d.kind == Doorway.Kind.Shop ? 2.4f : d.kind == Doorway.Kind.Teahouse ? 3f : d.kind == Doorway.Kind.Inn ? 5.6f * d.transform.localScale.z : 1.8f); if (d.Great) for (float s = front.ways[0].step; s > 0.35f && Physics.CheckCapsule(start + Vector3.up * 0.69f, start + Vector3.up * 1.45f, 0.4f, FollowCamera.Solid, QueryTriggerInteraction.Ignore); s -= 0.1f) start = front.DoorAt + fwd * (s - 0.1f); // a door on a gallery: begin on its boards, not in its rail
                 RaycastHit hit; if (Physics.Raycast(start + Vector3.up * 1.6f, Vector3.down, out hit, 5f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) start.y = hit.point.y;
                 var from = new Dictionary<Vector3Int, Vector3Int>(); var at = new Dictionary<Vector3Int, Vector3>(); Flood(d, false, start, from, at);
                 var from2 = new Dictionary<Vector3Int, Vector3Int>(); var at2 = new Dictionary<Vector3Int, Vector3>(); Flood(d, true, start, from2, at2);
@@ -87,6 +87,7 @@ namespace AscendantDao.EditorTools
                         var p = d.transform.TransformPoint(new Vector3(b.center.x + fx * b.extents.x, b.min.y, b.center.z + fz * b.extents.z));
                         foreach (var t in Terrain.activeTerrains) { var l = p - t.transform.position; if (l.x < 0 || l.z < 0 || l.x > t.terrainData.size.x || l.z > t.terrainData.size.z) continue; float over = t.SampleHeight(p) + t.transform.position.y - p.y; if (over > -0.02f) faults.Add("the ground comes " + over.ToString("0.00") + " m up through the floor at " + fx + ", " + fz); }
                     }
+                if (d.Great) Flights(d, faults);
                 if (faults.Count > 0) wrong.Add(d.Great ? d.transform.parent : d.transform);
                 report.Add((faults.Count == 0 ? "ok     " : "WRONG  ") + d.title + " (" + d.room.Substring(6) + "): sill " + (sill - start.y).ToString("0.00") + " m over the street, " + got + " of " + plan.places.Length + " places walked to and back, " + (inside * Cell * Cell).ToString("0") + " sq m of floor to walk on" + (up > 0 ? ", " + (up * Cell * Cell).ToString("0") + " of it upstairs" : ""));
                 foreach (var f in faults) report.Add("         " + f);
@@ -150,6 +151,35 @@ namespace AscendantDao.EditorTools
                 }
             if (fault == null && Mathf.Abs(go.transform.position.y - way[way.Count - 1].y) > 0.4f) fault = "ended on another floor";
             Object.DestroyImmediate(go); return fault;
+        }
+
+        /// <summary>Every flight of stairs in a great building, up and down again with the game's own step (Walker.cs): along first and the fall after it, 60 times a second.
+        /// `Walk` falls faster than one walks, so it came down where a player's head caught on the edge of the floor above.</summary>
+        static void Flights(Doorway d, List<string> faults)
+        {
+            foreach (var c in d.transform.parent.GetComponentsInChildren<MeshCollider>())
+            {
+                if (!c.name.Contains("_RAMP") || !d.Inside(c.bounds.center)) continue;
+                var b = c.sharedMesh.bounds; var t = c.transform; Vector3 foot = Vector3.zero, head = Vector3.zero; float most = 0.2f; // which way it climbs, as RoomTour.cs
+                foreach (var along in new[] { new Vector3(b.extents.x - 0.05f, 0, 0), new Vector3(0, 0, b.extents.z - 0.05f) })
+                {
+                    Vector3 p = t.TransformPoint(b.center + along), q = t.TransformPoint(b.center - along); RaycastHit hp, hq; float over = c.bounds.max.y + 1f;
+                    if (!c.Raycast(new Ray(new Vector3(p.x, over, p.z), Vector3.down), out hp, 60f) || !c.Raycast(new Ray(new Vector3(q.x, over, q.z), Vector3.down), out hq, 60f)) continue;
+                    float rise = Mathf.Abs(hp.point.y - hq.point.y); if (rise <= most) continue; most = rise; bool up = hp.point.y > hq.point.y; foot = up ? hq.point : hp.point; head = up ? hp.point : hq.point;
+                }
+                if (most <= 0.2f) continue;
+                var on = head - foot; on.y = 0; on = on.normalized * 0.4f; var go = new GameObject("walker"); go.transform.position = foot - on + Vector3.up * 0.1f;
+                var body = go.AddComponent<CharacterController>(); body.height = 1.8f; body.radius = 0.35f; body.center = Vector3.up * 0.9f; body.skinWidth = 0.04f; body.slopeLimit = 50f; body.stepOffset = 0.3f; // as indoors (Doorway.cs)
+                Physics.SyncTransforms(); for (int i = 0; i < 30; i++) body.Move(Vector3.down * 0.03f);
+                float fall = -2f; bool down = false;
+                foreach (var to in new[] { head + on, foot - on })
+                {
+                    int n = 0; for (; n < 900; n++) { var w = to - go.transform.position; w.y = 0; if (w.magnitude < 0.15f) break; fall = body.isGrounded ? -2f : fall - 20f / 60f; body.Move(w.normalized * 2.4f / 60f + Vector3.up * fall / 60f); }
+                    if (n == 900) { faults.Add("the flight at " + d.transform.InverseTransformPoint(foot).ToString("0.0") + ": stuck going " + (down ? "down" : "up") + " at " + d.transform.InverseTransformPoint(go.transform.position).ToString("0.0") + ", against " + Near(go.transform.position, (to - go.transform.position).normalized)); break; }
+                    down = true;
+                }
+                Object.DestroyImmediate(go);
+            }
         }
 
         /// <summary>From over the player's shoulder, as the game's own camera would stand, in each room the lamps light.</summary>
