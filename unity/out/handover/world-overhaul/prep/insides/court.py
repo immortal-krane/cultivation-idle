@@ -302,10 +302,11 @@ def buried(c):
         bigjar(c, x, y, 0, 0.6, glaze[0])
 
     # .. the robbers' tunnel: stone broken out round both its mouths, and a few old props
-    for x0, x1, y0, y1 in ((8.5, 9.8, 15.0, 15.7), (11.8, 13.1, 15.0, 15.7), (6.0, 6.5, 39.1, 40.4), (6.0, 6.5, 42.4, 43.7)):
+    # each stands 3 cm into its hole: with their faces in one plane with the hole's own, the two showed through each other in shards
+    for x0, x1, y0, y1 in ((8.5, 9.83, 15.0, 15.7), (11.77, 13.1, 15.0, 15.7), (6.0, 6.5, 39.1, 40.43), (6.0, 6.5, 42.37, 43.7)):
         c.m.box((x0, y0, -0.2), (x1, y1, 3.7), dark)
-    c.m.box((8.5, 15.0, 2.2), (13.1, 15.7, 3.7), dark)
-    c.m.box((6.0, 39.1, 2.2), (6.5, 43.7, 3.7), dark)
+    c.m.box((9.83, 15.0, 2.17), (11.77, 15.7, 3.7), dark)
+    c.m.box((6.0, 40.43, 2.17), (6.5, 42.37, 3.7), dark)
     for x0, x1, y0, y1 in SILLS:
         block(c, (x0, y0, -0.2), (x1, y1, 0.07), dark)
     c.sets(TUNNEL[1:4], 1.12, 2.24, every=3.6, light=4, ends=False)
