@@ -142,7 +142,7 @@ Four patches in `fights-and-movement/`, put on in order, each after the last. **
 - At night a dark robe's shaded side is 3 times lighter and still far darker than lit snow.
 
 **Mended after the review**
-1. The drawn-back pose is let go over 0.15 s (a great beast a little longer) instead of dropped in one frame. Birds rise 28% of their height, not 35%.
+1. The drawn-back pose is let go over 0.15 s (a great beast a little longer) instead of dropped in one frame. Birds rise 25% of their height, not 35%, and spiders and scorpions 5%, not 8%.
 2. The four upright ones are hardly raised.
 3. The stop is made up, as above.
 4. Only the motion of the blow that met is stopped, never a step aside or the next blow.
