@@ -81,10 +81,14 @@ PASS = [((min(s * 3.9, s * 4.8), 1.4, 0), (max(s * 3.9, s * 4.8), 2.6, 2.05)) fo
 
 def tied_back(m, cols):
     """The way in was a dark sheet: that goes, and the cloth is closed again round the door. The tents stop you as they are round."""
+    import fallen
     import market
     cloth = market.cloth('#d8c7a3')
     for x0, x1, z0, z1 in ((-1.03, -0.75, 0, 2.7), (0.75, 1.03, 0, 2.7), (-0.75, 0.75, 2.1, 2.7)):
         m.box((x0, DOOR[1] + 0.02, z0), (x1, DOOR[1] + 0.06, z1), cloth)
+    for s in (-1, 1):  # the side tents' dark sheets hung inside their rooms: they hang behind the tied flaps instead, out to the wall
+        x0, x1 = s * SIDE - 0.94, s * SIDE + 0.94
+        m.add([(x0, -0.26, 0), (x1, -0.26, 0), (x1, -0.26, 1.9), (x0, -0.26, 1.9)], [(0, 1, 2, 3)], fallen.G.dot('#2b211d'), smooth=False, hint=(0, -1, 0))
     cols = [c for c in cols if c[1][2] < 2.0 or c[0][2] > 0.1]  # what is laid out before the door stays
     cols += ring(BIG, Q, 2.7) + lid(BIG, Q, 3.2, 4.7)
     for s in (-1, 1):
@@ -98,6 +102,7 @@ h.mend = tied_back
 h.wing('hall')
 h.way_in(DOOR[0], DOOR[1], 0.0, 1.5, 2.1, leaf='none')
 h.voids += [((-1.05, -2.99, -0.1), (1.05, -2.88, 2.8)), *PASS,
+            *(((s * SIDE - 0.95, 0.0, -0.1), (s * SIDE + 0.95, 0.05, 1.95)) for s in (-1, 1)),  # the side tents' sheets: see tied_back
             *(((min(s * 4.9, s * 5.35), 1.2, 1.9), (max(s * 4.9, s * 5.35), 2.6, 2.45)) for s in (-1, 1))]  # the great tent's hem, where it hung inside the next one
 hall(h, BIG, Q, 2.6, 4.4)
 for s in (-1, 1):
