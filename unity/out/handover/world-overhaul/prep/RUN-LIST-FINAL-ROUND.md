@@ -30,7 +30,7 @@ Then:
 
 ## 1. Patches, in four stages (20 min, Unity idle)
 Decided by the coordinator, 2026-12-22. **`lands-13-16` puts in every patch itself.** After each stage: let Unity compile (20 s), read the console, 0 errors, then the next. So a fault can be traced to its stage.
-All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 23 go on, with the three for the granaries (step 1b) 26, and `rice-water` comes out again cleanly. **Only `ember-look` has been compiled, in a copy, and its shader never. Two shaders are new to Unity: `Fire.shader` and `Cave.shader`.**
+All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 23 go on, with the three for the granaries (step 1b) 26, with the two for the restaurant 28, and `rice-water` comes out again cleanly. **Only `ember-look` has been compiled, in a copy, and its shader never. Two shaders are new to Unity: `Fire.shader` and `Cave.shader`.**
 
 | Stage | Patches, in order | What the player gets |
 | --- | --- | --- |
@@ -84,7 +84,13 @@ If the pictures look wrong, take none of it: `insides-door` comes out too. `insi
 
 **Staying shut:** five houses in Cloudrest whose doors nobody can reach.
 
-**Ember's restaurant** (decided by the coordinator, 2026-12-22): it keeps its place and its name, and does not become an inn. `structures` is drafting a restaurant of the kit's own, with a room, on the same plot of 18 by 14 m. **Not here yet.** It goes in only if `cleanup-1-4` has reviewed it before the kit is built, and under the same six conditions as the granary. **Do not wait for it:** otherwise it stays shut this round and goes to the later rebuild. If it goes in: "the city's restaurant" must still be found at the same spot, as that is kept in the save.
+**Ember's restaurant** (decided by the coordinator, 2026-12-22): it keeps its place and its name, and does not become an inn. **Drafted** by `structures` (`86f748e6`; steps in `prep/insides.md`, last part): a restaurant of the kit's own with a room, on the same plot of 18 by 14 m. **Not reviewed yet, so not cleared.** It goes in only if `cleanup-1-4` clears it before the kit is built, and under the same six conditions as the granary. **Do not wait for it:** otherwise it stays shut this round and goes to the later rebuild; leaving it out breaks nothing.
+If it is cleared:
+- `restaurant-door` at stage B after `insides-door`; `restaurant-kit` after `insides-kit`. **Both or neither:** with the models in the kit and no `restaurant-door`, the builder stops.
+- The same one build in the private copy makes both pairs. `insides-take.py` must then name **four** models, not two.
+- Look at `restaurantOpen.png` and `restaurantRoom0_0.png` too. If they look wrong and the granary is right: take out both restaurant patches, build the copy again (about 4 min), take two.
+- After Ember is built: no "still scenery in the city: restaurant 1", and "Check the insides" says `ok` for `restaurant`. In the game: walk in, sit, cook at the free range, see the keeper and the cook, walk out. "The city's restaurant" must be found at the same spot, and a **copy** of a save that had found it must still know it.
+- It also changes `Household.cs`, which every teahouse uses: look into one teahouse, its keeper must be as before.
 
 **Not ready when the owner has finished playing:** start without them, go as far as the point where the kit is built, **stop there and tell the coordinator.**
 **Proof after the land builds:** the report's lines "insides: ... can be gone into" no longer list `countryStore`; none says "no room for". The menu **"Check the insides"** says `ok` for each `countryStore`; a `WRONG` one probably stands on a steep slope, so write down which. **Not "Check again the insides found wrong":** it skips every hall and granary, because of the bracket in their titles. See that no granary stands within about 2.7 m of a road, as a rider passing there is set down, and that no villager walks through the new steps, which are solid. In the game: walk up into one, turn round, walk out and down, and watch the camera, as the room is the smallest there is.
