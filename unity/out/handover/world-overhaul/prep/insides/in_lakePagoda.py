@@ -18,7 +18,10 @@ from sectpieces import BLUE, RED, bench, cushion
 Z, HALL, F1, TOP1, TOP2 = 0.7, 3.24, 4.75, 7.55, 10.5  # the terrace, the hall within its posts; the lake room's floor and ceiling, the top storey's
 B, C, Y = 2.36, 1.72, 1.22                            # the half widths of the two closed storeys inside; the back stair's near side
 BEAM = Z + 3.4                                        # the timbers over the open hall
-WAY = (-2.35, 1.4, Y, B)
+SIDE = (-3.2, -2.1)      # the first flight's lane, and the landing's
+LAND = BEAM - 2.19       # the landing: low enough for a head under the opening's side, which cannot go further out than the wall above
+HEAD = SIDE[1] + (F1 - LAND) / 0.7808  # where the upper flight ends; past 1.55 its rail shuts the way into the room
+WAY = (-2.35, HEAD, Y, B)
 
 h = HOUSE = House('lakePagoda', None, wall=0.1)
 for half, z0, tall in ((2.6, Z + 4.5, 2.3), (1.95, Z + 7.7, 2.1)):  # its two closed storeys (willow.py)
@@ -33,10 +36,10 @@ hall = ((-HALL, -HALL, Z), (HALL, HALL, BEAM))
 h.wings[-1]['spaces'].append(hall)
 h.wings[-1]['levels'].append((Z, BEAM))
 h.cols.append(((-0.75, -0.75, Z), (0.75, 0.75, Z + 0.7)))  # the round stone in the middle stands where it did
-mid = F1 - 3.4 * 0.7808
-h.stairs('y', (-3.14, -2.0), Y - (mid - Z) / 0.7808, Y, Z, mid)
-h.landing(-3.14, -2.0, Y, B, mid, rails='LB')
-h.stairs('x', (Y, B), -2.0, 1.4, mid, F1)
+mid = LAND
+h.stairs('y', SIDE, Y - (mid - Z) / 0.7808, Y, Z, mid)
+h.landing(*SIDE, Y, B, mid, rails='LB')
+h.stairs('x', (Y, B), SIDE[1], HEAD, mid, F1)
 h.shaft(*WAY, BEAM, F1)
 
 h.space(-B, B, -B, B, F1, TOP1, wells=[WAY], shafts=[(-C, C, -C, C)])
@@ -62,9 +65,9 @@ def lake(h, r):
     lamp(r, 1.9, -0.2, BEAM, drop=0.5, reach=6.0)
 
     # .. the lake room
-    up = [(1.9, 1.75)]  # from the stair's head: nobody but the player climbs it
+    up = [(1.95, 1.75)]  # from the stair's head: nobody but the player climbs it
     bench(r, r.at(0, -B + 0.24, F1, 180), 2.6)
-    r.spot('sit', r.at(-0.4, -B + 0.24, F1, 180), 0, -0.05, 0, way=[*up, (1.9, 0.5), (0.3, -1.4)])
+    r.spot('sit', r.at(-0.4, -B + 0.24, F1, 180), 0, -0.05, 0, way=[*up, (1.95, 0.5), (0.3, -1.4)])
     T = r.at(1.6, -1.15, F1)
     rug(r, r.at(0.0, -0.3, F1 + 0.016), 2.4, 1.9, cloth='kitCloth3f5873')
     table(r, T, w=0.7, d=0.7, h=0.6, seats=0)
