@@ -64,3 +64,10 @@ Pictures: `unity/out/overhaul/u1/s2-air.jpg`, `s2-street.jpg`, `s2-border.jpg`, 
 - Earlier: commit allowed after each finished thing, never push. Used today for the Wonders commit.
 - 2026-12-22, evening, **insides for every building** (owner, typed): "i want to create the insides for every building, no matter the size also the larger ones can have hallways and anything else." This goes past the 141 houses of the entry above: the landmarks count too. The list and order: `prep/insides-all.md`. The Blood Moon halls were left without rooms on 2026-12-19. Asked the same evening whether they should get insides too, the owner said: "Yes, them too" (typed in the coordinator's session).
 - 2026-12-22, evening, **what comes after the insides**: asked by the coordinating session which should come first, "life in the world" or "fights and flying", the owner answered: "Life in the world" (in the coordinator's session; written down here at its request). It is being planned on paper by the session living-world, in `prep/living-world.md`. The order of work only: it says yes to no single patch, and fights and flying are not struck off. The build round and the insides are reviewed first.
+- 2026-12-22, late evening, **caves and crafts**: asked by the coordinating session with the five recommendations of `prep/caves-and-crafts.md`, part 6, the owner answered: "Yes, as recommended" (in the coordinator's session; written down here at its request).
+  (1) Each mine gets its own land's rock and light: yes.
+  (2) Three new cave insides for existing places first: the Ramstone quarry, the war tunnels at the Fallen Battlefield, the jade cleft in Soul Valley. Then more, if the owner likes them: yes.
+  (3) Alchemy, forging, beast taming, divination and formations open at the fitting places outside Azure, with the same costs and rewards: yes.
+  (4) Sit and cultivate on the Hermit's mat: yes.
+  (5) Rooms behind the ice cave and the tomb: not yet.
+  This approves the work, not the drafts: the review still decides whether a patch is fit to go in, after the build round and the insides. No mines beyond the existing places were approved.
