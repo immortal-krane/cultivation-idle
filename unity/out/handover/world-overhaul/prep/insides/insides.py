@@ -484,6 +484,8 @@ def boards(r, rect, z, holes=(), beams=True):
     for k in range(1, n) if beams else ():
         y = y0 + (y1 - y0) * k / n
         for a, b, _, _ in rects_less((x0, x1, y - 0.08, y + 0.08), [(h[0], h[1], y - 0.2, y + 0.2) for h in holes if h[2] - 0.1 < y < h[3] + 0.1]):
+            if b - a < 0.5:
+                continue  # a stump left between an opening and the wall
             r.m.box((a, y - 0.08, z - 0.2), (b, y + 0.08, z), r.dark['X'], skip=('top',))
 
 
