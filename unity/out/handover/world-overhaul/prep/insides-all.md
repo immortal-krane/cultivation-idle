@@ -13,8 +13,8 @@ Kept by `cleanup-1-4`, who reviews and draws none of them. State: not started, d
 | `countryStore` (granary) | structures | built in a copy (`art/blender/out/_insides/out`) | **cleared** |
 | `restaurant` | structures | built in the same copy, mends 14 and 15 in (`6ab24e13`) | **cleared** |
 | shared hallway, stair and floor parts | structures | drawn (`insides/insides.py`, "The shared parts" below) | |
-| `furnacePalace` (the pattern for the rest) | structures | built in a copy, pictures in `structures/furnacePalace-inside.jpg` | **cleared as a pattern** (`REVIEW-INSIDES.md`, 6); small points 2 to 5 before the kit |
-| `crossTower` | structures | built in a copy, pictures in `structures/crossTower-inside.jpg` | **cleared as a pattern** (`REVIEW-INSIDES.md`, 6); small points 2 to 5 before the kit |
+| `furnacePalace` (the pattern for the rest) | structures | built in a copy, pictures in `structures/furnacePalace-inside.jpg` (from before the review's mends, which are in on paper and not built again yet) | **cleared as a pattern** (`REVIEW-INSIDES.md`, 6); small points 2 to 5 before the kit |
+| `crossTower` | structures | built in a copy, pictures in `structures/crossTower-inside.jpg` (from before the review's mends, which are in on paper and not built again yet) | **cleared as a pattern** (`REVIEW-INSIDES.md`, 6); small points 2 to 5 before the kit |
 | Unity hook-up; table of kept places and story spots inside each building | prep-code | not started | |
 | door code for great buildings (`faults/insides-great.patch`) | prep-code | drafted | **cleared on paper** (`cde4540a`; `REVIEW-INSIDES.md`, 5); not compiled |
 | `sunPagoda`, `buriedCourt` | lands-6-8 | drafted (`0f55991e`, `30e886a5`), pictures with stand-ins only | draft **cleared to build in Blender** (`REVIEW-INSIDES.md`, 7) after small mends |
@@ -44,7 +44,9 @@ Written by `structures`. The code is `insides/insides.py`; the pattern to copy i
 | `hallway(x0, x1, y0, y1, z0, z1)` | Runner, beams and lamps down a passage. Its walls are yours |
 | `roof_end`, `storey_windows` | A storey's height and windows from the recipe's own numbers |
 | `HOUSE.mend` | Puts right what is wrong on the closed model's way in, in the open one only. See `meet` in the palace |
-| `HOUSE.apart` | Why nobody can walk to it from the ground, only where that is true ("on its own rock in the sea") |
+| `HOUSE.apart` | For `try.sh` only: why nobody can walk to it from the ground. The game does not read it; there it is `cutOff` with `cutOffReach` in the land's plan (`insides-great-kit.md`) |
+| An inn | `kind` is not in the shared house yet: copy the small `Inn` class from `in_caravanserai.py` |
+| A stairwell round a corner | Copy `corner_way` from `in_peakPagoda.py` |
 
 Then `furnish`, one function a wing, puts in what `furniture.py` and `sectpieces.py` have.
 
@@ -55,6 +57,8 @@ Then `furnish`, one function a wing, puts in what `furniture.py` and `sectpieces
 | Stairs | 38 degrees at most (the walker's limit is 40): 1.28 m along for each metre up. 1.1 m wide or more, 1.5 is better. Steeper is refused |
 | Headroom | 2.1 m everywhere one walks, under stairs and beams too. Above a flight, the opening begins 2.7 m before the top end, and 1.3 m more for each metre the floor or loft is thick. A low hut's outside door may be 1.95 |
 | Open door leaves | They stand inward, each half as wide as the door (a `single` one the whole width). A `way` turns only 0.4 m past their tips; `try.sh` says WRONG where it does not |
+| People's ways | 0.39 m clear of pillars and walls; `try.sh` says WRONG where one passes nearer |
+| Under a stair | Solid until 2.1 m, and boarded in just as far: put nothing there |
 | Ceiling over a stair | Where its opening is bigger than the well in the floor above, draw that floor's underside yourself: `boards(r, rect, z, holes, beams=False)` |
 | Doorways and hallways | Doorway 1.2 m wide, 2.2 m high. Hallway 2 m between its walls. Round furniture 0.9 m |
 | Wall | Rooms begin 0.2 to 0.26 m inside the outer face, `House(wall=...)`. A thicker wall at one door: `way_in(wall=...)` |
@@ -69,6 +73,7 @@ Then `furnish`, one function a wing, puts in what `furniture.py` and `sectpieces
 1. Apply `insides-kit`, `restaurant-kit`, `insides-parts`. Copy `insides/insides.py` and the cleared `insides/in_*.py` into `art/blender/steamkit/`. Leave out the files that are not cleared: every one that lies there is built.
 2. Build the shared kit, then the set of each building (`--set ember`, `--set redland`). The log must say `SHEET kept as it was`. The open building is a guest on its set's sheet: it moves no colour.
    `motherTree`, `perchA` and `perchB` also need `faults/tree-rails.patch` (`try.sh` puts it in by itself).
+   The buried court is a cavern in a set of its own: `SETS['court'] = ()` in `build.py`, then `--set court`; on paper `insides/try_court.sh`.
 3. `insides-great.patch` goes in Unity before its models do: today's game picks up any `<name>Open` it finds, and one without the doors it expects stops the build. Then the kit is packed, the land rebuilt, and "Check the insides" run.
 
 **Seen from inside in Blender:** `insides/inside_look.py`, with the same views as `try.sh ... look`.
