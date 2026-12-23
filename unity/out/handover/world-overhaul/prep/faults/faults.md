@@ -800,16 +800,26 @@ It still does not follow. That would be a new feature, not this mend.
 **Can go wrong:** a wall thinner than the search, or people walking up while it moves, can still touch it for a moment. In a narrow lane it may have nowhere, and stays where it is. Somebody walking through it makes it step aside, which may look restless in a busy market.
 **Proof:** `hpFurnace-hand0`, `rain-reedmoor`, `market-night`, `folk-tuobaYe`. By hand: get off beside a wall and in a lane, land in a market, start a craft with the tiger close, and mount again each time.
 
-### 7. The player hides whoever they speak with: `seen-when-speaking.patch`
+### 7. The player hides whoever they speak with: `seen-when-speaking.patch` (second draft)
+**The owner said yes to the turning view** (`OWNER-DECISIONS.md`, 2026-12-23), as long as it never fights the player's own mouse and never turns in a fight. The second draft makes sure of both, as `cleanup-1-4` asked:
+- **The mouse.** The first draft let go only for a quick hand. Now it adds up how far the hand has come since the turn began, before the sensitivity: 12 counts of the mouse and the view is theirs. A knock that shakes the mouse by a few counts does nothing.
+- **A fight.** While a beast is on the player no turn begins, and one under way stops. It is not made up for afterwards.
+- **The menu** says "Calm camera", without "in flight", as it stops this turn too.
+
 **Partly the check, partly the game.** The check puts eye, player and person exactly in line, but a player who walks straight up to somebody has the same view.
 
 **For the player:** when somebody speaks, the view goes round once, in about half a second, to the side with more room, until it is 36 degrees off the line. A hand on the mouse or the stick stops it, and so does a step. It stays where it is afterwards. If both can be seen already, or there is a wall on both sides, it does not move. **With the calm camera on it never does,** so those players may still have to turn it by hand.
 It does this for people with a name, elders, the traveller and townsfolk. Story scenes are not touched.
 
 **The check:** people who say nothing in it are looked at from one side. For those who speak, the game must do it: the check fails if one of them ends up behind the player's back though there was room.
+**A slow hand, two checks:**
+- Outside Unity, with the class taken from the patched file: a hand of 100 counts a second stops the turn after 0.13 s at 30 to 240 frames a second and at every sensitivity; one of 30 counts after 0.4 s; a knock of up to 8 counts never. The old rule never let go in 9 of the same 12 cases.
+- In the folk check: one elder is spoken to twice, the second time with real mouse events at 100 counts a second. It fails if the turn is not over within half a second, and also if no elder could be tried. The fight has no check of its own: read only.
+
 **Frame cost:** next to nothing: one comparison a frame, and two camera searches when somebody begins to speak.
-**Files:** `FollowCamera.cs`, `Folk.cs`, `FolkTour.cs`. Compiled. It works with `checks-hold-camera` in, which stops only the mouse.
-**Can go wrong:** the owner may not like the view moving by itself; then keep only the `FolkTour.cs` part, without its line about "whoever speaks".
+**Files:** `FollowCamera.cs`, `Folk.cs`, `FolkTour.cs`, `Menus.cs`, `Settings.cs` (a comment). **Goes on after `window-through-leaves`, and comes off before it.** In any order with the other waiting drafts tried (`ink-off-knolls`, `tiger-keeps-clear`, `weather-at-once`). Compiled with them on today's files. **Not seen in the game.** It works with `checks-hold-camera` in, which stops only the mouse.
+**Can go wrong:** somebody who moves the mouse all the time while talking will hardly ever see the view go round: that is meant. Nobody touches the mouse during the folk check, or its slow hand is not slow.
+**By hand:** speak with somebody and move the mouse very slowly; speak and do nothing; read the menu's line.
 **Proof:** the folk check with `-shots`: `folk-peiRuolan`, Yan Hongluan, Hua Mian, Wen Shuyi, Xuan Ji.
 
 ## The old weather does not travel along: `weather-at-once.patch` (drafted 2026-12-23)

@@ -21,10 +21,10 @@ index 3b01b2e..2a70585 100644
              if (more) Open(p, t, toast); else ask = 0f;
          }
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
-index 8933b57..df33845 100644
+index d4afbcf..6ca7fd3 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
-@@ -44,6 +44,14 @@ namespace AscendantDao.Game
+@@ -51,9 +51,33 @@ namespace AscendantDao.Game
              float end = Time.realtimeSinceStartup + seconds;
              while (Flat(to() - w.transform.position).magnitude > gap && Time.realtimeSinceStartup < end) { w.steerTo = to(); k.rig.follow.yaw = Yaw(Flat(to() - w.transform.position)); yield return null; }
              w.steerTo = null; yield return new WaitForSeconds(1.2f);
@@ -39,7 +39,36 @@ index 8933b57..df33845 100644
          }
  
          Button Find(string name) { return FindObjectsByType<Button>(FindObjectsSortMode.None).FirstOrDefault(b => b.name == name); }
-@@ -151,6 +159,7 @@ namespace AscendantDao.Game
++        bool handTried;
++        /// <summary>Spoken to once more, with a slow hand on the mouse, 100 counts a second: the view must be left to it at once, not only when it is quick.</summary>
++        IEnumerator SlowHand(Func<Vector3> to)
++        {
++            var view = k.rig.follow; yield return Until(() => f.Speaker == null, 25f); float line = Yaw(Flat(to() - w.transform.position)); view.yaw = line; yield return new WaitForSeconds(0.7f);
++            StartCoroutine(Tap(Key.E, 0f)); yield return Until(() => view.Turning, 3f); if (!view.Turning) yield break; // no room to go round here: the next elder
++            handTried = true; bool was = view.handsOff; view.handsOff = false; float began = Time.realtimeSinceStartup, from = view.yaw, counts = 0.99f;
++            while (view.Turning && Time.realtimeSinceStartup - began < 3f)
++            {
++                counts += 100f * Time.unscaledDeltaTime; int now = Mathf.Min((int)counts, 3); counts -= (int)counts; // never quick: under the 4 a frame that the first draft let pass
++                InputSystem.QueueStateEvent(Mouse.current, new UnityEngine.InputSystem.LowLevel.MouseState { position = Mouse.current.position.ReadValue(), delta = new Vector2(now, 0f) }); yield return null;
++            }
++            float took = Time.realtimeSinceStartup - began, gone = Mathf.Abs(Mathf.DeltaAngle(from, view.yaw)); InputSystem.QueueStateEvent(Mouse.current, new UnityEngine.InputSystem.LowLevel.MouseState { position = Mouse.current.position.ReadValue() }); view.handsOff = was;
++            Say(took < 0.5f && Mathf.Abs(Mathf.DeltaAngle(line, view.yaw)) < 30f, "a slow hand on the mouse stops the view going round: after " + took.ToString("0.00") + " s and " + gone.ToString("0") + " degrees");
++        }
++
+         IEnumerator Press(string name) { var b = Find(name); if (b != null && b.interactable) b.onClick.Invoke(); else Say(false, "there is a button " + name); yield return new WaitForSeconds(1.2f); }
+ 
+         public IEnumerator Run(SaveKeeper keeper, string file)
+@@ -149,7 +173,9 @@ namespace AscendantDao.Game
+                     if (gap > 2.5f) said.Add("LOOK could not walk up to " + p.Key + " in " + l + ": " + gap.ToString("0.0") + " m off");
+                     else if (who.kind == "elder" && line.Length > 0) { yield return Tap(Key.E, 1.2f); word = f.Spoke; Say(word.Length > 4, p.Key + " has a word to say: " + word); }
+                     Say(on && off < 6f && (gap > 2.5f || line.Length > 0), p.Key + " in " + l + ", " + off.ToString("0.0") + " m from the place worked out" + (on ? "" : ", not on the ground") + "; told: " + line); yield return Shows(p.Key);
++                    if (!handTried && word.Length > 0) yield return SlowHand(() => who.at);
+                 }
++            Say(handTried, "a slow hand on the mouse was tried while the view went round");
+             // The Bell of Frostpeak, rung by hand: offered under it, one stroke a press, and no second while the first still sounds.
+             if (k.Spot("frostpeak", SaveKeeper.Arrival) != null)
+             {
+@@ -158,6 +184,7 @@ namespace AscendantDao.Game
                  Say(offered && one == 1 && two == 1 && w.riding == null, "the Bell of Frostpeak: " + (offered ? "offered" : "not offered, " + (w.transform.position - under).magnitude.ToString("0.0") + " m off") + ", " + one + " stroke for a press, " + (two - one) + " more for a second one at once");
                  yield return Shot("frostpeak-bell"); yield return Until(() => Wonders.Here.Offered.Length > 0, 9f); Say(Wonders.Here.Offered.Length > 0, "the bell is offered again when its note has gone");
              }
@@ -48,15 +77,25 @@ index 8933b57..df33845 100644
              k.Save(); yield return new WaitForSeconds(1f); k.Session.Flush(); Done(file, null);
          }
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
-index 129f2a5..c7e2472 100644
+index 21efc05..3d23f54 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
-@@ -104,11 +104,12 @@ namespace AscendantDao.Game
+@@ -32,7 +32,7 @@ namespace AscendantDao.Game
+         [System.NonSerialized] public bool handsOff;
+         /// <summary>In a room: the camera comes in close and looks down a little, so it stays inside the walls.</summary>
+         [HideInInspector] public bool indoors;
+-        /// <summary>For those whom a moving view makes ill: in flight the picture keeps its width and does not lead.</summary>
++        /// <summary>For those whom a moving view makes ill: in flight the picture keeps its width and does not lead, and it does not go round to whoever speaks.</summary>
+         [HideInInspector] public bool calm;
+         float inside, held = -1f, aloft, raised, wide;
+         Vector3 ahead;
+@@ -103,12 +103,13 @@ namespace AscendantDao.Game
+             if (target == null) return;
              if (controls != null && controls.World.enabled && !handsOff)
              {
-                 var look = controls.Look.ReadValue<Vector2>() * sensitivity;
--                yaw += look.x;
-+                yaw += look.x; if (look.sqrMagnitude > 0.04f) aside = 0f;
+-                var look = controls.Look.ReadValue<Vector2>() * sensitivity;
++                var hand = controls.Look.ReadValue<Vector2>(); var look = hand * sensitivity; if (aside > 0f && hold.Moves(hand)) aside = judge = 0f;
+                 yaw += look.x;
                  pitch = Mathf.Clamp(pitch + (invertY ? look.y : -look.y), -10f, 70f);
                  distance = Mathf.Clamp(distance - controls.Zoom.ReadValue<float>() * 2f - controls.ZoomHold.ReadValue<float>() * 6f * Time.unscaledDeltaTime, minDistance, maxDistance);
              }
@@ -65,32 +104,48 @@ index 129f2a5..c7e2472 100644
              inside = Mathf.MoveTowards(inside, indoors ? 1f : 0f, Time.deltaTime * 3f);
              float dist = Mathf.Lerp(distance, Mathf.Min(distance, 3.4f), inside);
              var focus = target.position + Vector3.up * height; float tilt = Mathf.Lerp(pitch, Mathf.Max(pitch, 24f), inside);
-@@ -145,6 +146,41 @@ namespace AscendantDao.Game
+@@ -170,6 +171,57 @@ namespace AscendantDao.Game
              if (aloft <= 0f) { ahead = Vector3.zero; raised = 0f; if (lens != null) lens.fieldOfView = wide; }
          }
  
 +        // ------------------------------------------------------------ whoever they speak with
 +
 +        const float Beside = 36f;
-+        Transform speaker; Vector3 stood; float asideTo, aside, turn, judge;
++        Transform speaker; Vector3 stood; float asideTo, aside, turn, judge; readonly Hold hold = new Hold();
++        /// <summary>The view is going round to somebody just now.</summary>
++        public bool Turning { get { return aside > 0f; } }
++
++        /// <summary>
++        /// Whether the hand wants the view: how far it has come from where it was when the turn began, before the sensitivity
++        /// and however many frames that took. 0.6 is 12 counts of the mouse, half a millimetre or less: a slow hand is there in a
++        /// moment, and a knock that shakes it by a few counts is not. The stick is there with its first push.
++        /// </summary>
++        public sealed class Hold
++        {
++            Vector2 moved;
++            public void Begin() { moved = Vector2.zero; }
++            public bool Moves(Vector2 by) { moved += by; return moved.sqrMagnitude >= 0.36f; }
++        }
++
 +        /// <summary>For the checks: words had with somebody, and how many of them with the cultivator's back before their face although there was room to see past it.</summary>
 +        [System.NonSerialized] public int talks, hid, noRoom;
 +
 +        /// <summary>
 +        /// Walked straight up to, somebody stands right behind the cultivator's back. When they speak the view goes round, once,
-+        /// to the side with more room, until both can be seen. A hand on the mouse or the stick stops it, and so does a step, and it stays where it is afterwards.
++        /// to the side with more room, until both can be seen. A hand on the mouse or the stick stops it, however slow, and so do a step and a beast that attacks, and it stays where it is afterwards.
 +        /// </summary>
 +        void StepAside()
 +        {
-+            var who = Folk.Here != null ? Folk.Here.Speaker : null;
++            var who = Folk.Here != null ? Folk.Here.Speaker : null; bool fight = (who != speaker || aside > 0f || judge > 0f) && Hunts.Here != null && Hunts.Here.Threatened;
++            if (fight) aside = judge = 0f; // the view is theirs while a beast is on them
 +            if (who != speaker)
 +            {
-+                speaker = who; aside = 0f; judge = 0f; if (who == null || calm) return;
++                speaker = who; aside = 0f; judge = 0f; if (who == null || calm || fight) return;
 +                talks++; judge = Time.unscaledTime + 1.1f; float off = Off(); if (Mathf.Abs(off) >= Beside - 4f) return;
 +                var focus = target.position + Vector3.up * height; float line = yaw - off, want = indoors ? Mathf.Min(distance, 3.4f) : distance;
 +                float right = Clear(focus, Quaternion.Euler(pitch, line + Beside, 0) * Vector3.back, want, target) + (off > 0f ? 0.8f : 0f), left = Clear(focus, Quaternion.Euler(pitch, line - Beside, 0) * Vector3.back, want, target) + (off < 0f ? 0.8f : 0f);
 +                if (Mathf.Max(right, left) < 1.8f) { noRoom++; judge = 0f; return; } // against a wall on both sides: better behind them than in their hair
-+                asideTo = line + (right >= left ? Beside : -Beside); aside = 1f; turn = 0f; stood = target.position;
++                asideTo = line + (right >= left ? Beside : -Beside); aside = 1f; turn = 0f; hold.Begin(); stood = target.position;
 +            }
 +            if (aside > 0f && speaker != null)
 +            {
@@ -107,3 +162,29 @@ index 129f2a5..c7e2472 100644
          void Hide(bool on)
          {
              if (on == hidden) return;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Menus.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Menus.cs
+index 65289cc..c18056d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Menus.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Menus.cs
+@@ -48,7 +48,7 @@ namespace AscendantDao.Game
+             hud.Slider(m, "Text size", 0.8f, 1.6f, Settings.TextScale, v => { Settings.TextScale = v; hud.ApplyTextScale(); });
+             hud.Slider(m, "Look sensitivity", 0.2f, 3f, Settings.LookSensitivity, v => { Settings.LookSensitivity = v; cam.sensitivity = v; });
+             hud.Button(m, "Invert look up and down: " + (Settings.InvertY ? "on" : "off"), () => { Settings.InvertY = !Settings.InvertY; cam.invertY = Settings.InvertY; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
+-            hud.Button(m, "Calm camera in flight: " + (Settings.CalmCamera ? "on" : "off"), () => { Settings.CalmCamera = !Settings.CalmCamera; cam.calm = Settings.CalmCamera; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
++            hud.Button(m, "Calm camera: " + (Settings.CalmCamera ? "on" : "off"), () => { Settings.CalmCamera = !Settings.CalmCamera; cam.calm = Settings.CalmCamera; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
+             hud.Button(m, "Work at places: " + (Settings.WorkByItself ? "by itself" : "by hand"), () => { Settings.WorkByItself = !Settings.WorkByItself; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
+             hud.Button(m, "Compass in the corner: " + (Settings.Compass ? "on" : "off"), () => { Settings.Compass = !Settings.Compass; hud.Close(); SettingsMenu(hud, controls, cam, leave); });
+             hud.Slider(m, "Music volume", 0, 1, Settings.Music, v => Settings.Music = v);
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Settings.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Settings.cs
+index 261600a..71c6661 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Settings.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Settings.cs
+@@ -11,7 +11,7 @@ namespace AscendantDao.Game
+         public static float TextScale { get { return PlayerPrefs.GetFloat("textScale", 1f); } set { PlayerPrefs.SetFloat("textScale", Mathf.Clamp(value, 0.8f, 1.6f)); } }
+         public static float LookSensitivity { get { return PlayerPrefs.GetFloat("look", 1f); } set { PlayerPrefs.SetFloat("look", Mathf.Clamp(value, 0.2f, 3f)); } }
+         public static bool InvertY { get { return PlayerPrefs.GetInt("invertY", 0) == 1; } set { PlayerPrefs.SetInt("invertY", value ? 1 : 0); } }
+-        /// <summary>The camera keeps its width and its place in flight, for those whom a moving view makes ill.</summary>
++        /// <summary>The camera keeps its width and its place in flight, and does not go round to whoever speaks, for those whom a moving view makes ill.</summary>
+         public static bool CalmCamera { get { return PlayerPrefs.GetInt("calmCamera", 0) == 1; } set { PlayerPrefs.SetInt("calmCamera", value ? 1 : 0); } }
+         /// <summary>The work at a forge, a seam or a bank goes on without a key being pressed. It comes to the same either way.</summary>
+         public static bool WorkByItself { get { return PlayerPrefs.GetInt("workByItself", 0) == 1; } set { PlayerPrefs.SetInt("workByItself", value ? 1 : 0); } }
