@@ -364,3 +364,15 @@ By `cleanup-1-4`, from the 32 sheets in `structures/insides/`, the doubtful plac
 **For the game's pictures:** paper lamps look grey in Blender though the light is on; if they do in Unity too, that is a fault. The quarry's plain walls are to be judged there, as said in part 15.
 
 **Not here yet:** the ten buildings with a turning stair, and `campPavilion`.
+
+## 17. The last twelve sheets, and the mends of part 16 (`a4732b17`, `f22807e8`), 2026-12-23
+By `cleanup-1-4`, from the pictures, the doubtful places enlarged and made brighter; the mends read in the drafts too. **All cleared for the kit, each with its land's round.** With these, all 40 insides, the three caverns and the buried court have been seen. `bellTemple` still waits for B2.
+
+- **The ten with a turning stair** (`bloodTower`, `cinderGate`, `drumTower`, `furnacePalace`, `lakePagoda`, `peakPagoda`, `pearlPalace`, `reedmoorPavilion`, `sunPagoda`, `wardBellTower`): the upper flight has a sloped underside and joins its landing. No box hangs in a room any more. Openings railed, rooms furnished as drafted.
+- **`campPavilion`**: the side tents are open from within, no black sheet. From outside the dark flaps of the closed tents are as in today's kit.
+- **`crossTower`**: nothing new to say, still cleared.
+- **Part 16's list:** 1 to 5 are mended and seen: no stumps under 0.5 m, the red gate's step in its own stone, no shards in the buried court's doorways, no rock across Soul Valley's path, a plank under the hulk's door. 6 (`bellTemple`'s bare upper rooms) stays open until B2.
+
+**Still open, holds nothing up:** `pirateHulk` out0, a light corner of the way in's wall sticks out through the hull, right of the door post (found by the author, who tells lands-9-12).
+
+**Not covered by this:** the stricter walk of the 436 stairs, still running; if it finds a stair among these, that building comes back here. `cinderGate`'s stair foot (in1) and landing door (in3) are seen from too near to judge more than that nothing is broken; walk them in the game.
