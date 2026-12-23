@@ -1,0 +1,70 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSettle.cs b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSettle.cs
+index 9b9fc00..20831ac 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/FoothillsSettle.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/FoothillsSettle.cs
+@@ -474,6 +474,12 @@ namespace AscendantDao.EditorTools
+             return best;
+         }
+ 
++        /// <summary>Which way a town of the form "line" is strung: as its road runs, or by the bearing its plan gives ("along").</summary>
++        static Vector2 StrungAlong(JsonValue tj, Vector2 c, out float dist)
++        {
++            var dir = ThroughRoad(c, out dist); return tj["along"] != null ? -Bearing(Num(tj, "along", 0f)) : dir;
++        }
++
+         /// <summary>A town's own streets, shaped by its form; the old radial streets for towns without one.</summary>
+         static void TownStreets(JsonValue tj, JsonValue st, System.Random rnd)
+         {
+@@ -504,12 +510,13 @@ namespace AscendantDao.EditorTools
+                 }
+                 case "line":
+                 {
+-                    float d; var dir = ThroughRoad(c, out d); var nrm = new Vector2(-dir.y, dir.x);
+-                    // A back street beside the road, on the higher side, the length of the hamlet.
++                    float d; var dir = StrungAlong(tj, c, out d); var nrm = new Vector2(-dir.y, dir.x);
++                    // A back street beside the road, the length of the hamlet: on the higher side, or where the plan has it ("back": a point on that side).
+                     float side = Hat(c.x + nrm.x * 20f, c.y + nrm.y * 20f) >= Hat(c.x - nrm.x * 20f, c.y - nrm.y * 20f) ? 1f : -1f;
++                    if (tj["back"] != null) side = Vector2.Dot(U(EN(tj["back"])) - c, nrm) >= 0f ? 1f : -1f;
+                     var a = c + nrm * side * 20f - dir * rad * 1.3f; var b = c + nrm * side * 20f + dir * rad * 1.3f;
+                     roads.Add(new Road { id = id + "Street" + "Back", name = "the back street in " + nm, kind = "street", width = 4f, grade = 0.125f, pts = Route(a, b, 0.125f, false) });
+-                    report.Add("  " + nm + ": strung along its road (" + d.ToString("0") + " m from the middle), a back street on the higher side");
++                    report.Add("  " + nm + ": strung along its road (" + d.ToString("0") + " m from the middle), a back street " + (tj["back"] != null ? "on the side its plan names" : "on the higher side"));
+                     break;
+                 }
+                 case "gate":
+@@ -563,7 +570,7 @@ namespace AscendantDao.EditorTools
+                 }
+                 case "line":
+                 {
+-                    float d; var dir = ThroughRoad(c, out d); var nrm = new Vector2(-dir.y, dir.x);
++                    float d; var dir = StrungAlong(tj, c, out d); var nrm = new Vector2(-dir.y, dir.x);
+                     inside = p => { var o = p - c; return Mathf.Abs(Vector2.Dot(o, dir)) < rad * 1.5f && Mathf.Abs(Vector2.Dot(o, nrm)) < 36f; };
+                     break;
+                 }
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandPatches.cs b/unity/AscendantDaoSteam/Assets/Editor/LandPatches.cs
+index 0cd1ed1..0a277ef 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandPatches.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandPatches.cs
+@@ -73,12 +73,21 @@ namespace AscendantDao.EditorTools
+         static void Dunes()
+         {
+             patches.Clear(); patches.AddRange(ReadPatches(land.plan["look"]));
++            // A site with "swept": 1 is kept clear of them: its ground was levelled before, and dunes laid over it put a street in a trough and its houses on the crest.
++            // As far as a town strung along its road reaches (one and a half times its radius), and 40 m more to run out in.
++            float[] free = null;
++            foreach (var s in land.plan["sites"].Items)
++            {
++                if (s["at"] == null || Num(s, "swept", 0f) <= 0f) continue;
++                if (free == null) { free = new float[FW * FH]; for (int k = 0; k < free.Length; k++) free[k] = 1f; }
++                Spare(free, EN(s["at"]), EN(s["at"]), Num(s, "radius", 60f) * 1.5f + 6f, 40f);
++            }
+             foreach (var p in patches)
+             {
+                 if (p.dunes <= 0f) continue; float reach = Mathf.Max(p.half.x, p.half.y) * 1.25f; var across = new Vector2(-p.wind.y, p.wind.x);
+                 ForCells(RectAround(p.at, reach, reach), (k, u) =>
+                 {
+-                    var en = u; float here = p.Here(en); if (here <= 0f) return; float a = Vector2.Dot(en, p.wind), b = Vector2.Dot(en, across);
++                    var en = u; float here = p.Here(en); if (free != null) here *= free[k]; if (here <= 0f) return; float a = Vector2.Dot(en, p.wind), b = Vector2.Dot(en, across);
+                     float bend = (Mathf.PerlinNoise(b / 120f + 9.1f, a / 260f + 3.3f) - 0.5f) * 1.5f, t = Mathf.Repeat(a / p.wave + bend, 1f);
+                     float rise = t < 0.7f ? Mathf.SmoothStep(0, 1, t / 0.7f) : Mathf.SmoothStep(1, 0, (t - 0.7f) / 0.3f), tall = 0.25f + 1.1f * Mathf.PerlinNoise(en.x / 95f + 51f, en.y / 95f + 77f);
+                     field[k] += here * p.dunes * (rise * tall - 0.35f) + here * 0.09f * Mathf.Sin((a + bend * 14f) * 2.1f); // and ripples a foot apart on them

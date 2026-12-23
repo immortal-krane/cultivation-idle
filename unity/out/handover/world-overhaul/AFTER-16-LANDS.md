@@ -75,7 +75,7 @@ Checks of the same run, read, not run by this session: stories 0 wrong of 17, no
 **5. Saltferry's street in a trough** (`salt-st1`; lands-13-16's second look found it too). Measured on the built ground: along some 50 m of the back street the houses on its west side stand 1.2 to 1.5 m higher than the street. **Cause:** the town is levelled to 14 m, and then the dunes, 2.4 m high and 34 m from crest to crest, are laid over it as well. The houses got a crest (8002 E), the street a trough (8013 E). The dunes worked out again on paper give the same crests and troughs as the built ground.
 **The mend levels street and plots together:** a site may say `"swept": 1` and is then kept clear of dunes, and Saltferry does. A terrace wall is not needed. On paper the ground then differs by about 0.4 m at most between street and house fronts, as in the land's other towns. With the dunes gone the code would have put the street on the other side, on top of the coast road, so the plan now names its side (`"back"`). The street also takes its direction from the coast road's last steps, which would have slanted without the dunes, so that road gets one more point and comes in from due north (found in review). `saltferry-level.patch`. **Mirage rebuilt.** The town is laid out afresh, so houses, people and stalls there will stand elsewhere, and so will Green Edge's and the ten farmsteads; the street should run near 8005 E instead of 8013 E.
 **The other towns, measured the same way:** Ninewells, Palm Gate, Potters' Shade, Glasswind and Green Edge have no such step in their own streets (0.5 m at most; only the outer ends of three of Ninewells' lanes, where the levelled ground stops, have 0.9 to 1.7 m). No other town of this land lies among the dunes. The country roads beside the towns have ordinary banks.
-**Another land:** Caravan Rest in Red Dust also lies in a dune field (6 m high). The built ground there has a step of about 2 m beside its back street near 3268 E, -1779 N. The same word in its plan would clear it when Red Dust is built (B1), but its street's side must be checked first. Not drafted.
+**Another land:** Caravan Rest in Red Dust also lies in a dune field (6 m high). The built ground there has a step of about 2 m beside its back street near 3268 E, -1779 N. Drafted and dry-run since: "Caravan Rest" below.
 
 ### Seen, not drafted
 - The grey paving at the arrival ends in a straight edge on the sand (`arrive`).
@@ -92,6 +92,50 @@ Checks of the same run, read, not run by this session: stories 0 wrong of 17, no
 | `lantern-strings` | pack | `bazaar-st2` and `bazaar-st1` again; then walk the bazaar and turn the camera |
 | `caravan-mounds` | pack | `caravan` again, and at 18; story beat `facesOasis/caravan` still passes |
 | `mirage-ferns-and-yard` | Mirage rebuilt (B3) | `b-ember`, `yard`, `well1`; the report's count of plants kept off bare ground rises above 62815 |
-| `saltferry-level` | Mirage rebuilt (B3) | dry run: the report says "a back street on the side its plan names" and 18 of 18 houses; then `village` on Mirage: Saltferry 0 with a blocked front, 0 with no way home, 0 off the ground. **All towns share one row of dice**, so Green Edge and the ten farmsteads are laid out afresh too: Green Edge 18 of 18, and "The lone places" and "The kept places" compared with today's `mirageSands-report.txt`, above all the plot at Green Edge. Move `green-st1` and `green-st2` too if their street has moved. `salt-st1`, `salt-st2`, `saltferry-air`: move the first two onto the new street first, from `mirageSands-roads.txt` |
+| `saltferry-level` (since 2026-12-23 only the plan; its code is in `swept-towns`, which goes on first, at B1) | Mirage rebuilt (B3) | dry run: the report says "a back street on the side its plan names" and 18 of 18 houses; then `village` on Mirage: Saltferry 0 with a blocked front, 0 with no way home, 0 off the ground. **All towns share one row of dice**, so Green Edge and the ten farmsteads are laid out afresh too: Green Edge 18 of 18, and "The lone places" and "The kept places" compared with today's `mirageSands-report.txt`, above all the plot at Green Edge. Move `green-st1` and `green-st2` too if their street has moved. `salt-st1`, `salt-st2`, `saltferry-air`: move the first two onto the new street first, from `mirageSands-roads.txt` |
 
 Each goes on and comes off a copy of today's files cleanly and fits the working tree; `saltferry-level` and `mirage-ferns-and-yard` share the land's plan and go on in either order; `caravan-mounds` goes on after `fen-lights` and `sound-2-actions`, which share `Wonders.cs`.
+
+## Caravan Rest in Red Dust, and the same step in other lands (lands-6-8, 2026-12-23)
+
+**Fault and cause.** The back street lay in a trough: 12 of its 21 buildings stood 1 to 2.1 m above or below their street. The town is levelled to 30 m and then a field of 6 m dunes is laid over it, as at Saltferry. Worked out on paper, the dunes match the built ground.
+
+**The mend, two patches in `prep/faults/`:**
+- `swept-towns.patch` (code): a site may say `"swept": 1` and is kept clear of dunes; a town strung along a road may name its street's side (`"back"`) and its bearing (`"along"`). It holds the code that was in `saltferry-level`. Nothing changes for a land whose plan does not use these words. **On at B1.**
+- `caravan-rest-level.patch` (Red Dust's plan): the three words for Caravan Rest; thirteen more points on the old salt road, taken from where it runs today; the caravan yard told to stay where it is. **On at B1, after `swept-towns`.**
+
+**Dry-run in a private copy** (`batch/x-rest`, Red Dust, with `crafts-elsewhere`, `stand-in-front` and `mill-in-canal` on; compared with the land as built):
+
+| | Today | With the mend |
+| --- | --- | --- |
+| Worst building against its street | 2.1 m | 0.74 m |
+| Houses of Caravan Rest | 12 of 12 | 12 of 12 |
+| The old salt road | | at most 3.0 m to the side of today's; up to 1.8 m lower or higher where the dunes were |
+| Customs house, caravan yards, red gate, Tower of Six Roads, all arches | | not moved |
+| Landmarks, lairs, hunts, seats, secrets, the plot at Ochre Wells | | not moved |
+| The carriers' shade | 3284 E, -1754 N | 3331 E, -1768 N (49 m on), between road and street |
+
+**Also moved, as all towns and farms share one row of dice:** 62 of 1171 buildings (Caravan Rest and farms), one bank for fishing (below Mapleford, 197 m), and 24 gathering spots, meeting clearings and rain shelters. The trail from Mapleford to its lookout starts 2 m later, clear of a farm.
+
+**The places are sensitive.** Of ten settings tried, others moved the smugglers' jar by up to 1.1 km, the plot at Ochre Wells by 210 m, or the customs house by 295 m. So **if anything else in Red Dust's plan or the builder changes before B1, the dry run must be compared again**, above all `redDustUrn`, `land_redDust_0`, `customsHouse`, `terror_redDust`, `seatArches`. To compare: `batch/x-rest/run.py`, then `cmp.py` there.
+
+**Not proven yet:** doors are not walked, and nothing is built in Unity or seen in a picture. After B1: `village` on Red Dust with 0 blocked fronts and 0 with no way home at Caravan Rest; walk the salt road from end to end; pictures `rest-air`, `rest-low`, and `rest-st1`, `rest-st2` moved onto the new street (near 3323 E, -1779 N looking 85, and 3246 E, -1780 N looking 126).
+
+### The other lands
+
+Measured on the built ground: every building within 16 m of a town street, its floor against that street. A gate, wall or stall is left out. Only Caravan Rest and Saltferry have dunes for a cause. The rest stand on a hillside or a river bank, or where the levelled ground stops. **None of these is drafted.** Whether each door can be reached was not looked at here.
+
+| Round | Land | Where | How much |
+| --- | --- | --- | --- |
+| B2 | Azure Foothills | the city's south-east hillside, about 149 to 237 E, -34 to -207 N | 16 houses, 1.2 to 3.8 m, one of them 6.6 m (188 E, -34 N); drops of 1 to 5 m within 2 m |
+| B2 | Azure Foothills | Riverside, by the waterfront street | 3 farmhouses, 3.2 to 4.4 m, and 3 sheds, 1.4 to 4 m |
+| B2 | Azure Foothills | the farming village | 3 sheds and stores, 1.6 to 3 m |
+| B2 | Willowmere | Millrace, waterfront | 2 houses and a shed, 1.4 to 2.1 m |
+| B2 | Kunlun | Seafoot, 9101 E, 618 N | 1 long house, 1.8 m |
+| B2 | Frostpeak | Frostmarch, 4044 E, 2755 N | 1 barn, 2.6 m, over 16 m |
+| B3 | Leviathan Coast | Tidewatch, 9910 to 9950 E, 321 to 414 N | 2 houses, 3 and 3.9 m, a barn 4.1 m, a shed 2.4 m |
+| B3 | Southern Wilds | Cordhaven; Reedmere | a shed, 3.5 m; a house, 1.1 m |
+| B3 | Venom Jungle | Fernwater | 2 houses, 1.3 and 1.6 m |
+
+**Worst for a player:** the city hillside, Riverside and Tidewatch. **Slopes, not steps** (long and gentle, or level with another way beside them): Pinegate and Saddlefields in Cloudpiercer, Saltvine in Venom Jungle, Underfall in Kunlun. **None:** Red Dust's other towns, Blackwind Marsh, Ember Wastes, Thousand Isles, Ghostlight Fens, Fallen Battlefield, Soul Valley, and Mirage's other towns.
+
