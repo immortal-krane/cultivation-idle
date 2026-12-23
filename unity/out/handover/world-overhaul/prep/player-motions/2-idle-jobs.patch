@@ -1,0 +1,230 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Figure.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Figure.cs
+index 10bd1cd..feef11b 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Figure.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Figure.cs
+@@ -24,6 +24,9 @@ namespace AscendantDao.Game
+         int once = -1;
+         bool hold;
+         int resume = -1;
++        /// <summary>The one-shot playing is only a way back to rest, which anything may break off, and how long it takes to leave.</summary>
++        float leave;
++        int next = -1; float nextLeave, nextSpeed;
+ 
+         public bool Has(string name) { return index.ContainsKey(name); }
+ 
+@@ -115,7 +118,7 @@ namespace AscendantDao.Game
+             if (once < 0) resume = target >= 0 ? target :
+                 index.TryGetValue("Idle", out int idle) ? idle :
+                 index.TryGetValue("Stand", out int stand) ? stand : i;
+-            once = i; hold = false;
++            once = i; hold = false; leave = 0f; next = -1;
+             target = i;
+             fade = Mathf.Min(blend, clips[i].length * .45f);
+             var p = mixer.GetInput(i);
+@@ -124,6 +127,28 @@ namespace AscendantDao.Game
+             return true;
+         }
+ 
++        /// <summary>A way back to rest: played once, but the body is free all the while (Busy is false), and Yield breaks it off.</summary>
++        public bool Settle(string name, float blend, float leaving, float speed = 1f)
++        {
++            if (!Once(name, blend, speed)) return false;
++            leave = leaving; return true;
++        }
++
++        /// <summary>After the clip just begun, if they rest and nothing else is asked for: the way back from it.</summary>
++        public void Then(string name, float leaving, float speed = 1f)
++        {
++            int i; if (once < 0 || !index.TryGetValue(name, out i)) return;
++            next = i; nextLeave = leaving; nextSpeed = speed;
++        }
++
++        public bool Settling { get { return once >= 0 && leave > 0f; } }
++        /// <summary>They have somewhere to go: no more of the way back.</summary>
++        public void Yield()
++        {
++            if (!Settling) return;
++            once = -1; target = resume; fade = 0.18f; leave = 0f;
++        }
++
+         /// <summary>The clip just begun stays at its end: one who has fallen does not get up again.</summary>
+         public void Hold() { hold = once >= 0; }
+ 
+@@ -131,7 +156,7 @@ namespace AscendantDao.Game
+         public void BeginLoop(string name, float phase)
+         {
+             if (!index.TryGetValue(name, out int i)) return;
+-            GoOn(); once = resume = -1;
++            GoOn(); once = resume = next = -1; leave = 0f;
+             target = i;
+             fade = 0;
+             for (int k = 0; k < weight.Length; k++)
+@@ -149,7 +174,7 @@ namespace AscendantDao.Game
+             return Mathf.Repeat((float)mixer.GetInput(i).GetTime() / Mathf.Max(0.01f, clips[i].length), 1f);
+         }
+ 
+-        public bool Busy { get { return once >= 0; } }
++        public bool Busy { get { return once >= 0 && leave <= 0f; } }
+         internal string TargetClip => target < 0 ? null : clips[target].name;
+ 
+         float halt, owed; bool halted, quick;
+@@ -189,10 +214,13 @@ namespace AscendantDao.Game
+         void Blend(float seconds)
+         {
+             if (hold && once >= 0) { var last = mixer.GetInput(once); if (last.GetTime() >= clips[once].length - 0.06f) last.SetSpeed(0); }
+-            else if (once >= 0 && mixer.GetInput(once).GetTime() >= clips[once].length - fade)
++            else if (once >= 0 && mixer.GetInput(once).GetTime() >= clips[once].length - Mathf.Max(fade, leave))
+             {
+-                once = -1;
++                int then = resume >= 0 && clips[resume].name == "Idle" ? next : -1;
++                if (leave > 0f) fade = leave;
++                once = next = -1; leave = 0f;
+                 target = resume;
++                if (then >= 0) Settle(clips[then].name, 0.05f, nextLeave, nextSpeed);
+             }
+             float step = fade <= 0 ? 1 : seconds / fade;
+             float total = 0;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
+index 7c18c4f..e87f4d5 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Folk.cs
+@@ -340,7 +340,7 @@ namespace AscendantDao.Game
+             if (!said || near == null || told == null || toldOf != near.Key) return false;
+             if (busy || Time.unscaledTime < spokeUntil && spokeOf == near.Key) return true;
+             if (!B(told, "key")) return false;
+-            var t = near; busy = true; busySince = Time.unscaledTime;
++            var t = near; busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks();
+             Engine.Speak(t.kind, t.id, v => { busy = false; if (v == null) return; if (t.kind == "secret" && S(v, "toast").Length > 0) { Found = t.id; var sites = Sites.Here; var site = sites != null ? sites.Find(t.id) : null; if (site != null) Discovered(site); } Show(v, t); });
+             return true;
+         }
+@@ -389,7 +389,7 @@ namespace AscendantDao.Game
+ 
+         void Answer(Thing t, string button)
+         {
+-            if (busy) return; busy = true; busySince = Time.unscaledTime;
++            if (busy) return; busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks();
+             Engine.Reply(t.kind, t.id, button, v => { busy = false; if (v != null) Show(v, t); });
+         }
+     }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
+index 97c7a6e..531b8e5 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
+@@ -223,6 +223,8 @@ namespace AscendantDao.Game
+                 combo = Time.time < lastCut + 1.3f ? (combo + 1) % Cuts.Length : 0; clip = Cuts[combo]; speed = 1.24f; contact = CutAt; lastCut = Time.time; nextCut = Time.time + herd.rules.strike;
+             }
+             if (!f.Once(clip, 0.07f, speed) && !f.Once(clip = "Attack", 0.07f, 1.2f)) return;
++            // The owner's own way back from each cut, for one who stands: a further cut, a step or a dodge breaks it off.
++            if (!burst && art < 0 && clip == Cuts[combo]) f.Then("SwordRecover" + (combo + 1), 0.3f, 1.24f);
+             swing = new Swing { clip = clip, at = contact, began = Time.time, prey = at, burst = burst, art = art };
+             if (Soundscape.Here != null) Soundscape.Here.Play("cloth", burst ? 0.4f : 0.22f, burst ? 0.8f : 1.05f);
+             if (at == null || walker.riding != null) return;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SwordFlight.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SwordFlight.cs
+index a7f70c0..f5ded1c 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SwordFlight.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SwordFlight.cs
+@@ -1,6 +1,6 @@
+ // The cultivator on the flying sword: it leaves the hip, grows under their feet, banks with them, and leaves a tail of
+ // light that lengthens with speed and realm. Only looks: where they go is Walker.cs. The pose is the standing one, turned
+-// side on to the blade; a riding clip made for it can take its place.
++// side on to the blade with its knees soft; a riding clip made for it can take its place.
+ using UnityEngine;
+ 
+ namespace AscendantDao.Game
+@@ -21,7 +21,9 @@ namespace AscendantDao.Game
+         TrailRenderer tail;
+         Quaternion poseRest;
+         Renderer[] worn = new Renderer[0];
+-        Transform spine, neck, head;
++        Transform spine, neck, head, hips, front, rear;
++        readonly Transform[] legs = new Transform[6];
++        const float Knees = 0.075f; // how far they sink into them, metres
+         float under, bank, lean, turned, lastYaw;
+         Vector3 size;
+ 
+@@ -84,16 +86,43 @@ namespace AscendantDao.Game
+             if (pose == null) return;
+             pose.localRotation = Quaternion.Euler(lean, 0, bank) * sway * Quaternion.Euler(0, turned, 0) * poseRest;
+             // The body stands side on; the shoulders come half way round and the eyes go where the sword goes.
++            Bend(ease, fast, still, t);
+             float back = -turned * ease; Turn(spine, back * 0.35f); Turn(neck, back * 0.25f); Turn(head, back * 0.3f);
+         }
+ 
+         void Turn(Transform bone, float by) { if (bone != null) bone.rotation = Quaternion.AngleAxis(by, pose.up) * bone.rotation; }
+ 
++        /// <summary>Soft knees and the arms a little out, as one stands on something that moves: the feet stay on the blade and the body rides over them.</summary>
++        void Bend(float ease, float fast, float still, float t)
++        {
++            if (hips == null) return;
++            float size = walker.figure.transform.lossyScale.y, sink = (Knees + 0.035f * fast + 0.012f * still * Mathf.Sin(t * 1.7f)) * size * ease;
++            var was = new Vector3[2]; var sole = new Quaternion[2];
++            for (int i = 0; i < 2; i++) if (legs[i * 3 + 2] != null) { was[i] = legs[i * 3 + 2].position; sole[i] = legs[i * 3 + 2].rotation; }
++            hips.position -= pose.up * sink;
++            for (int i = 0; i < 2; i++)
++            {
++                Transform thigh = legs[i * 3], shin = legs[i * 3 + 1], foot = legs[i * 3 + 2]; if (thigh == null || shin == null || foot == null) continue;
++                float a = Vector3.Distance(thigh.position, shin.position), b = Vector3.Distance(shin.position, foot.position);
++                var way = was[i] - thigh.position; float far = Mathf.Min(way.magnitude, (a + b) * 0.999f); way.Normalize();
++                float along = (a * a - b * b + far * far) / (2f * far), outward = Mathf.Sqrt(Mathf.Max(0f, a * a - along * along));
++                var knee = Vector3.ProjectOnPlane(pose.forward + pose.right * (i == 0 ? -0.35f : 0.35f), way).normalized;
++                thigh.rotation = Quaternion.FromToRotation(shin.position - thigh.position, way * along + knee * outward) * thigh.rotation;
++                shin.rotation = Quaternion.FromToRotation(foot.position - shin.position, was[i] - shin.position) * shin.rotation;
++                foot.rotation = sole[i];
++            }
++            // Side on, the left arm leads and the right one trails.
++            if (front != null) front.rotation = Quaternion.AngleAxis(-(10f + 8f * fast) * ease, pose.forward) * front.rotation;
++            if (rear != null) rear.rotation = Quaternion.AngleAxis((16f + 20f * fast) * ease, pose.forward) * rear.rotation;
++        }
++
+         void Take(Transform visual)
+         {
+             pose = visual; if (pose == null) return;
+             poseRest = pose.localRotation; var root = walker.figure.transform;
+             spine = Figure.Find(root, "Spine2") ?? Figure.Find(root, "Spine1") ?? Figure.Find(root, "Spine"); neck = Figure.Find(root, "Neck"); head = Figure.Find(root, "Head");
++            hips = Figure.Find(root, "Hips"); front = Figure.Find(root, "LeftArm"); rear = Figure.Find(root, "RightArm"); string[] names = { "LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot" };
++            for (int i = 0; i < 6; i++) legs[i] = Figure.Find(root, names[i]);
+         }
+ 
+         /// <summary>The sword at the hip is the one underfoot: it is in one place at a time.</summary>
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
+index a0ca16f..1068c31 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
+@@ -51,7 +51,12 @@ namespace AscendantDao.Game
+         string transfer;
+         // Gear meshes extend along -Z. The player's sockets use +Y.
+         static readonly Quaternion GearRotation = Quaternion.Euler(90f, 0f, 0f);
+-        float fallSpeed;
++        float fallSpeed, saying;
++        /// <summary>Falling this fast they have dropped more than a step or a wall: a metre and a half.</summary>
++        const float Falling = -8f;
++
++        /// <summary>They speak to somebody: their hands go with it for a moment, if they stand and are free.</summary>
++        public void Speaks(float seconds = 1.8f) { saying = Time.time + seconds; }
+ 
+         void Awake()
+         {
+@@ -247,6 +252,7 @@ namespace AscendantDao.Game
+             if (Flying) { Fly(input, run, rise); return; }
+             float yaw = cam != null ? cam.eulerAngles.y : 0;
+             var move = Quaternion.Euler(0, yaw, 0) * new Vector3(input.x, 0, input.y);
++            bool landed = body.isGrounded && fallSpeed < Falling;
+             float speed = move.magnitude * (riding != null ? (run ? rideSpeed : trotSpeed) : (run ? runSpeed : walkSpeed));
+             if (move.sqrMagnitude > 0.0004f)
+             {
+@@ -264,10 +270,14 @@ namespace AscendantDao.Game
+             }
+             else if (figure != null)
+             {
++                if (speed > 0.1f) figure.Yield();
++                else if (landed && !figure.Busy) figure.Settle("JumpLand", 0.08f, 0.35f, 1.5f);
+                 // At the pace that keeps a planted foot where it was put: the clips are made for these speeds (unity/tools/player-gaits.mjs) at the model's own size.
+                 float pace = speed / Mathf.Max(0.1f, figure.transform.lossyScale.y);
+-                if (speed > 3.5f) figure.Loop("Run", 0.18f, Mathf.Clamp(pace / RunMade, 0.5f, 1.6f), figure.TargetClip == "Walk");
++                if (fallSpeed < Falling && figure.Has("JumpAir")) figure.Loop("JumpAir", 0.2f);
++                else if (speed > 3.5f) figure.Loop("Run", 0.18f, Mathf.Clamp(pace / RunMade, 0.5f, 1.6f), figure.TargetClip == "Walk");
+                 else if (speed > 0.1f) figure.Loop("Walk", 0.18f, Mathf.Clamp(pace / WalkMade, 0.3f, 1.8f), figure.TargetClip == "Run");
++                else if (pose == null && !Drawn && Time.time < saying && figure.Has("Talk")) figure.Loop("Talk", 0.3f);
+                 else figure.Loop(pose != null && !Drawn && figure.Has(pose) ? pose : "Idle", 0.25f);
+             }
+         }
