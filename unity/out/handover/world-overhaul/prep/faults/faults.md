@@ -484,10 +484,12 @@ The owner wants an inside for every building, with hallways in the larger ones. 
 
 **Without `insides`** a building takes the old way, and the build comes out as it does today. One thing is new for all: an open model with no door is drawn closed and reported, where the build used to stop.
 
-**Reviewed by `cleanup-1-4`** (`../REVIEW-INSIDES.md`, part 2): five faults and four small ones, all mended here; the mended parts are to be read again. The Buried Court stays as it is today until the kit has `cavernCourt`. The tour of the packaged game now walks every flight of stairs, set down at each one's foot, and says how many.
+**Reviewed by `cleanup-1-4`** (`../REVIEW-INSIDES.md`, part 2): **cleared on paper** as of `cde4540a` (part 5), after eleven mends. Since then one word: a building one cannot get away from is now also counted in the first line of the inside check, ordinary houses too, so that number may rise. The Buried Court stays as it is today until the kit has `cavernCourt`. The tour of the packaged game now walks every flight of stairs, set down at each one's foot, and says how many.
 
 **Checked:** it applies after everything in the run list, then `insides-door` and `restaurant-door`; on paper, the Furnace Palace's three wings from `insides.py` fit it: every place stands inside its own wing, and no stair passes through a gap between them; brackets balance; no name is used twice.
 **Not checked:** not compiled, not built, not seen. The new code runs for the first time when the first great building is in the kit. The check of a 45 m palace may take minutes.
+**When the owner allows it, in this order:** compile; a dry run with no `insides` in the kit, which must give the same buildings, props and plants as before; then "Check the insides" **and** the tour of the packaged game on the first great building, before a second goes in (the tour starts at the foot of each flight, so neither is enough alone). Note how long the check takes on the palace.
+**Still to measure:** `cutOffReach` for `farPagoda0`, `farPagoda2`, `farPagoda4` and `diversHouse2`.
 **Not covered:** boats, camp tents, wheelhouses. Neighbours' eaves are not cut out of a great building, as they are for row houses.
 
 **The order to put everything in, with times:** `../RUN-LIST-FINAL-ROUND.md`.
