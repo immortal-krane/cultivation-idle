@@ -1,10 +1,68 @@
 # Play all 16 lands: a guide for the owner
 
-**Play the build in `unity\Builds\World-n16`,** packed on 23 December at 01:46. It is the checked one, with all 16 lands. The start commands below open it for you. Do not use `unity\Builds\World`: it is being replaced. Your older copy, `World-owner-2026-12-22`, is untouched.
+**Play the newest checked build,** in `unity\Builds\World`, packed on 23 December at 08:24. It has all 16 lands and both quick updates. **Close the game by about noon:** that folder will then be replaced by the build with the new Red Dust.
 
-**What the checks say:** 658 kept places stand where they should, 46 walks between lands and through towns are clear both ways, and every step of the side stories in the eleven lands checked can be played. No errors were logged. **What no check can say is whether it is good.** Nobody has played this build by hand or heard it. That is what this guide is for.
+The start commands in section 2 pick the build for you. If `World` has changed, they start `unity\Builds\World-a1` instead: the first quick update of 06:27, a copy kept beside it. It lacks the sounds for blows, beasts, people and crafts, and has thin black lines on bare ground. `World-owner-2026-12-22` is your older copy. It has none of this, and nothing here touches it.
 
-Skip what you like. "Too quiet" or "feels slow" is a full answer.
+**What the checks say:** both updates passed, with no errors logged. Nobody has played them by hand, and **nobody has listened to a single new sound.**
+
+## Play this first (about 30 minutes)
+
+Paste the block in section 2 once, then use the two starts below. You need not finish. "Feels wrong" is a full answer. The 30 minutes are a guess.
+
+**Start 1, about 15 minutes, in Azure:**
+
+```powershell
+Play-Steam fighter -More '-hour','11'
+```
+
+1. **Birds and people, in Cloudrest.** Walk the streets. Small birds should peck on open ground and burst up as you come near. Draw your sword (Q) among people: heads turn. Strike the air beside them (left mouse): most run home, while keepers and guards stay.
+   ☐ good ☐ odd: ____________________
+2. **Flying.** Press F and fly 690 m south-east to the Pine on the Knoll. Try fast (Shift), slow, a turn and a landing.
+   ☐ good ☐ odd: ____________________
+3. **Butterflies,** in the grass by that pine. Stand still and look down near your feet. You said to keep them, from a picture. How do they move?
+   ☐ good ☐ odd: ____________________
+4. **A common beast.** Fly to the Lower Terraces, 870 m south-south-west of the start (about 930 m west-south-west of the pine), and land. Let a wolf strike first: do you see it draw back? Then hit it.
+   ☐ I see it coming ☐ I do not. The hit: ☐ too weak ☐ right ☐ too much
+5. **Greymane.** His den is 1 km north-east of the start. The best place to judge a hit, as he lasts longest: the blade stops for a blink, light flies off the wound, he gives way. Step aside with Space.
+   ☐ too weak ☐ right ☐ too much. Remark: ____________________
+
+**Start 2, about 15 minutes.** Close the game, then:
+
+```powershell
+Play-Steam traveller -More '-hour','11'
+```
+
+6. **Rain.** Open the map (M) and go to Leviathan Coast, where it always rains. Stand among people at once. The rain should begin within about half a minute, and those out for pleasure should run home.
+   ☐ good ☐ odd ☐ nobody ran: ____________________
+7. **A mine.** In the same land, fly 480 m west-north-west of the start to the Dragonvein cuttings and walk in. Then map to Kunlun: the Ramstone diggings are 150 m north-east of the start. Are they two different places now?
+   ☐ yes ☐ too alike. Remark: ____________________
+
+**All the time, listen.** Turn "effects" up in settings (F10). Blows, beasts, voices, doors, steps in water, taking off and landing, work by hand, the sea at the Coast.
+
+| | Keep | Change | Drop | Remark |
+| --- | --- | --- | --- | --- |
+| Sword and blows | ☐ | ☐ | ☐ | |
+| Beasts | ☐ | ☐ | ☐ | |
+| People's voices | ☐ | ☐ | ☐ | |
+| Flying and landing | ☐ | ☐ | ☐ | |
+| Rain, sea and gulls | ☐ | ☐ | ☐ | |
+| The mines | ☐ | ☐ | ☐ | |
+
+**Already known. No need to report these.**
+
+Mends are written and wait for a coming build:
+- You float beside the flying sword instead of standing on it.
+- The drawn sword breaks into small squares when seen from its thin side.
+- Every mine shows the same mixed lumps of ore.
+- Smoke over the roofs can hardly be seen.
+
+Known, with no mend ready yet:
+- In a wood, leaves can hide a whole fight. Move to open ground.
+- Your tiger stands in people, doors and sometimes in you.
+- You hide the person you are talking to.
+- Some thin black lines are left on grassy crests.
+- Butterflies are easy to miss from the usual camera.
 
 ## 1. What only you can judge
 
@@ -13,8 +71,8 @@ If you do only a few things, do these, from the top.
 | | What | Where in this guide |
 | --- | --- | --- |
 | 1 | **The General and the Stair-Breaker.** Can you find each lair on foot, and is the fight good? The checks won both with a far too strong person, so they prove nothing about either | Section 5 |
-| 2 | **Greymane, with you on a high perch.** Does he come, give up, and go home healed? In the check he never came | Section 5 |
-| 3 | **Everything you hear.** Nobody has heard one sound of this game's new ones | Section 6 |
+| 2 | **How a hit feels,** and Greymane with you on a high perch: does he give up and go home healed? | Play this first, and section 5 |
+| 3 | **Everything you hear.** Over 700 new sounds, and nobody has heard one | Play this first, and section 6 |
 | 4 | **How it feels in the hand:** walking, running, flying, the camera, the weight of a blow | Everywhere |
 | 5 | **Whether each land has a mood of its own,** and whether you would want to stay | Section 4 |
 
@@ -22,17 +80,28 @@ If you do only a few things, do these, from the top.
 
 ## 2. Start it safely
 
-**Your "xiao feng" save is not touched.** The game reads and writes its save only in the folder named after `-account`. The commands below always name `unity\out\playtest`, which holds made-up people. Do not start the game by double-clicking: that opens the normal folder. **Never use a copy of a website save here.**
+**Your real saves are safe with these commands.** This was read in the game's own code, not guessed:
+- **Your "xiao feng" save on the website:** this game has no code that goes online, so it cannot reach it.
+- **The Steam game's normal save,** in your Windows user folder: the game uses that folder only when it is started without `-account`. The commands below always give `-account`, so it neither reads nor writes it.
+- **What is written instead:** made-up people in `unity\out\playtest`. That folder is made at the first start. Throw it away whenever you like.
+- **What is shared:** settings only, such as volume and keys.
+
+**Do not start the game by double-clicking.** That opens the normal save. **Never put a copy of a website save in the playtest folder.**
 
 **One game at a time.** The automatic checks and your play spoil each other. If the start command says the game is already running, try again later. If you are told that checks are about to run, close the game first.
 
-Paste this once into a PowerShell window, and keep that window open. It starts nothing yet. If you pasted an earlier version, paste this one over it: the old one starts the old copy.
+Paste this once into a PowerShell window, and keep that window open. It starts nothing yet. If you pasted an earlier version, paste this one over it: the old one starts an older build. It starts only a build it knows by its exact size.
 
 ```powershell
 function Play-Steam([ValidateSet('traveller','beginner','fighter','general','stairbreaker')][string]$Who = 'traveller', [string[]]$More = @(), [switch]$Easy) {
     $repo = "$env:USERPROFILE\Project\cultivation-idle"; $name = $Who; if ($Easy) { $name = "$Who-easy" }; $save = "$repo\unity\out\playtest\$name"
-    $game = "$repo\unity\Builds\World-n16"; $tools = "$repo\unity\out\handover"
-    if (-not (Test-Path "$game\AscendantDao.exe")) { Write-Warning "The checked game is missing: $game. Not started. Tell the coordinator."; return }
+    $tools = "$repo\unity\out\handover"; $game = $null
+    foreach ($b in @(@('World', 4350709527), @('World-a1', 4350833833))) {
+        $pack = Get-Item "$repo\unity\Builds\$($b[0])\AscendantDao_Data\data.unity3d" -ErrorAction SilentlyContinue
+        if ($pack -and $pack.Length -eq $b[1]) { $game = "$repo\unity\Builds\$($b[0])"; break }
+    }
+    if (-not $game) { Write-Warning 'Neither checked build is there. Not started. Tell the coordinator.'; return }
+    if ($game -like '*World-a1') { Write-Warning 'The newest checked build has been replaced. Starting World-a1, the first quick update.' }
     if (Get-Process AscendantDao -ErrorAction SilentlyContinue) { Write-Warning 'The game is already running. The automatic checks may be using it. Not started. Try again later, or ask the coordinator.'; return }
     if ($Who -ne 'traveller' -and -not (Test-Path "$save\acc\slot0.json")) {
         New-Item -ItemType Directory -Force "$save\acc" | Out-Null
@@ -44,6 +113,7 @@ function Play-Steam([ValidateSet('traveller','beginner','fighter','general','sta
     }
     New-Item -ItemType Directory -Force "$save\acc" | Out-Null
     $start = @('-account', "$save\acc", '-testcultivator', '-logFile', "$save\log.txt", '-screen-width', '1600', '-screen-height', '900', '-screen-fullscreen', '0') + $More
+    "Starting $game"
     Start-Process "$game\AscendantDao.exe" -ArgumentList $start
 }
 ```
@@ -58,7 +128,7 @@ Then start one of these people. Each carries on where you left them.
 | `Play-Steam general` | "Check", in the Fallen Battlefield | the General |
 | `Play-Steam stairbreaker` | "Check", in Cloudpiercer | the Stair-Breaker |
 
-The top left should show that name. To stop: Esc, then quit. Volume, keys and other settings are shared with your normal game.
+The top left should show that name. The window also says which build it starts. To stop: Esc, then quit.
 
 ## 3. Controls
 
@@ -83,7 +153,9 @@ The top left should show that name. To stop: Esc, then quit. Volume, keys and ot
 
 **In every land, look for:** do walking and running feel right, does the camera behave, do people move like people? **Listen for:** footsteps on each kind of ground, water, wind, the town. **Always wrong:** getting stuck, falling through, floating things, people walking through walls, a hard line where two lands meet, a stutter you notice.
 
-**Known everywhere, no need to report:** thin black lines on the folds of bare ground. Some lanterns hang too large and low. The water's edge shows square steps in places. Some signs are blank. Some big rocks look coarse close up. The ten mines outside Azure all look alike inside. In the six early lands (1 to 4, 6 and 7) the raised granaries are still shut.
+**Hints:** 11 of the 16 hints for hidden places still point the wrong way. As you chose, they are being put right in this game only. The mend waits for a coming build.
+
+**Known everywhere, no need to report:** what is listed under "Play this first". Some lanterns hang too large and low. The water's edge shows square steps in places. Some signs are blank. Some big rocks look coarse close up. The ten mines outside Azure have their own rock and light, but still one shape. In the six early lands (1 to 4, 6 and 7) the raised granaries are still shut.
 
 **Land 1, Azure Foothills**
 1. Walk Cloudrest City for two minutes: streets, a shop, an inn.
@@ -161,7 +233,7 @@ Known: Ramstone and Hornfold look much alike. Nobody works in the quarry. The ro
 4. Fly 1.3 km north-north-east of the start to the Dead King's Sundial, or 1.2 km north-east to the Queen's Watcher, a giant statue in the sand.
 5. Look at the open sand from the air. Does it feel like a desert?
 
-Known: a string of lanterns in Ninewells hides your head. Saltferry's street lies about a metre below the houses on one side. Hard sand heaps at the buried caravan. The urn at the Queen's Watcher can be searched, but perhaps not seen.
+Known: Saltferry's street lies about a metre below the houses on one side. The urn at the Queen's Watcher can be searched, but perhaps not seen.
 
 ☐ good ☐ something wrong: ______________________________
 
@@ -189,12 +261,12 @@ Known: two purple smears of paint on the rock at the Green Gate. One side of the
 
 **Land 11, Venom Jungle** (built again)
 1. Walk Nineleaf Camp. Do the palm roofs and trodden earth feel like a jungle camp?
-2. Go 470 m south-west of the start to the Mother Tree. Is she as great as she should be, apart from the fault below?
+2. Go 470 m south-west of the start to the Mother Tree. Is she as great as she should be?
 3. Fly 570 m north-west of her to the Coiled Idol. The Frog Pools are 350 m south-west of the idol: fight there.
 4. Fly to Fernwater, by the river, 430 m north-north-east of the start.
 5. Fly 2 km east of the start to the Hanging Garden, under the tallest trees. Can you see it before you are in it?
 
-Known: **the Mother Tree is still drawn torn,** with stretched sheets of wood under her deck. The mend is made and comes with the next build. The camp is dark at night. The giants' roots end in flat grey plates. Four people near Fernwater have no home near enough.
+Known: the Mother Tree is whole now, but some lantern strings under her end in the air and two or three lanterns are half sunk in roofs. The camp was dark at night; its fires now light the ground, so say if it is still too dark. Four people near Fernwater have no home near enough.
 
 ☐ good ☐ something wrong: ______________________________
 
@@ -205,7 +277,7 @@ Known: **the Mother Tree is still drawn torn,** with stretched sheets of wood un
 4. Fly 630 m south-west of the start to the pearl divers' houses and walk their boards over the water, up to each door.
 5. Fly 1.3 km south-south-east of the start to the seat across from the Island That Breathes. Does it look like a turtle? Does it rise and fall?
 
-Known: the lost diver lies on a hill, not by the sea. The halt at Netmend is cramped. The Wreck Pool can only be reached by flying, as you chose.
+Known: the lost diver lies on a hill, not by the sea. The halt at Netmend is cramped. Goldsteps offers its boat in the middle of a field. The Wreck Pool can only be reached by flying, as you chose.
 
 ☐ good ☐ something wrong: ______________________________
 
@@ -265,7 +337,7 @@ Known: the game's hint says the Watcher's tree is east. It is **west** of Redcor
 - If you give up, here it is: 1.46 km east-north-east of the start. No path leads up to it.
 - Do you see the banner from far enough off? Does he appear out of nothing as you come near, or are you led up to him?
 - Fight him. **He hits hard: step aside.** Standing still and trading blows, you lose.
-- Afterwards, tell Wei Zhaoyan, 1 km west of the start, near the road to the Last Banner. You should get one last line. It may be hidden by his line about an unrusted sword: known.
+- Afterwards, tell Wei Zhaoyan, 1 km west of the start, near the road to the Last Banner. You should get one last line. He may have a second line, about an unrusted sword: each should now wait its turn.
 
 ☐ found it on foot ☐ needed help. Fight: ☐ too easy ☐ hard but fair ☐ unfair ☐ dull. Remark: ____________________
 
@@ -291,9 +363,9 @@ Known: the game's hint says the Watcher's tree is east. It is **west** of Redcor
 **A heavy blow with no qi** (while you fight Greymane). Use heavy blows (right mouse) and arts until the Qi bar is nearly empty, then press right mouse again once its wait is over. "Not enough qi for a burst" should show at once, with no swing. Checks have passed this; does it feel clear?
 ☐ clear ☐ confusing. Remark: ____________________
 
-## 6. If you only have 30 minutes: the sounds
+## 6. Eight sounds of single places (30 minutes)
 
-Eight new sounds made by code, and nobody has heard them. Turn "effects" up in settings (F10). The 30 minutes are a guess. **Short of time? Do start 2 only:** it has five of the eight. Close the game between the starts.
+These are eight older sounds made by code. Do "Play this first" before them. Nobody has heard these either. Turn "effects" up in settings (F10). The 30 minutes are a guess. **Short of time? Do start 2 only:** it has five of the eight. Close the game between the starts.
 
 The clock stands still until you hold T. "No found message" at these places is not a fault.
 
@@ -349,25 +421,82 @@ The checks played them, but nobody has read them while playing. Do they come at 
 
 ☐ good ☐ too much text ☐ came at the wrong moment. Which, and why: ____________________
 
-## 8. Coming updates
+## 8. The updates
 
-**None of these is in the game yet.** Do not look for them in `World-n16`. Each part is opened, with what to do and where, when the checks of its build have passed.
+**8.1 to 8.8 are in the game now.** The rest is marked "not in the game yet" and is opened when its build has passed its checks. "The start" means where the map sets you down.
 
-**8.1 People who run from rain and danger, small birds, fireflies and butterflies.** *Not in the game yet.*
+**8.1 People, birds, butterflies and fireflies.** The first three are in "Play this first".
+- Fireflies: Azure, by the Pine on the Knoll, 690 m south-east of the start, at ten in the evening. None in rain, and none in the barren lands.
+- After you strike the air in a street, those who fled come out again after about a minute or two.
 
-**8.2 Blows you can feel, beasts that each draw back in their own way, better walking, running and falling.** *Not in the game yet.*
+☐ good ☐ odd: ____________________
 
-**8.3 Smoke over the roofs, lights over the Fens, sand in the noon tomb, boats that sail off, lanterns out of your face, fires that light the ground.** *Not in the game yet.*
+**8.2 Blows, beasts and your own steps.**
+- Beasts draw back in eight ways: a snake rears, a boar lowers its head, a cat crouches. Fight in three lands. Can you tell when the blow comes?
+- When you are hit from out of sight, does the screen say from which side?
+- Run, stop, run down a steep hill, and drop about 3 m from a wall. Do your feet slide?
+- Is it too much? The calm camera in settings (F10) stops the picture from moving at a hit.
 
-**8.4 Mines in their land's own rock, crafts in four more lands, a seat in the caves.** *Not in the game yet.*
+Known: a crouching wolf can look like a stone, and a lowered boar like a hump.
 
-**8.5 A sound of its own for every land.** *Not in the game yet.* Your ears decide this one.
+☐ good ☐ odd: ____________________
 
-**8.6 Two stories that run from land to land: the bells, and the ledger and the debt.** *Not in the game yet.*
+**8.3 Smoke, lights, sand and boats.**
+- Ghostlight Fens after dark, by open water: walk at the pale lights, then run, then stand still for half a minute. They keep off, go out, and then come nearer.
+- Mirage Sands, the noon tomb: the sand in its door runs down just before 11:30 and comes back after 13:00.
+- Take a boat from any landing. You should see it sail for a few seconds. E cuts it short.
+- Smoke rises at dawn, noon and evening, but can hardly be seen: known.
 
-**8.7 The Mother Tree whole, and a border nobody falls off.** *Not in the game yet.*
+☐ good ☐ odd: ____________________
 
-**8.8 No black lines on bare ground; sounds for deeds, beasts, people and places.** *Not in the game yet.*
+**8.4 Mines, crafts and seats in caves.**
+- Work by hand in other lands: the Hundred Pills' furnace (Ember, 1 km south-south-east of the start) makes pills; the Slagfoot smelter (Ember, 1 km west-south-west) forges; the Myriad Beast kennels (Venom Jungle, 290 m north-west) make beast feed; the star terraces (Frostpeak, 270 m north-west; Soul Valley, 400 m north-north-west) read the stars.
+- In Azure, sit on the mat in the Hermit's Empty Cave, 720 m north-north-east of the start.
+
+Known: red ore on red rock is hard to see in the mines of Red Dust and Ember. At the star terraces two numbers on the screen seem to disagree. At the kennels you are told to knead, with nothing there to knead.
+
+☐ good ☐ odd: ____________________
+
+**8.5 A sound of its own for every land.** Stand still for two minutes in a few lands, in town and outside. What to expect:
+
+| Land | Listen for | Keep | Change | Drop |
+| --- | --- | --- | --- | --- |
+| Azure | bamboo knocking, a far bell in town | ☐ | ☐ | ☐ |
+| Willowmere | frogs from dusk | ☐ | ☐ | ☐ |
+| Blackwind Marsh | frogs, creaking timber | ☐ | ☐ | ☐ |
+| Red Dust | caravan bells | ☐ | ☐ | ☐ |
+| Ember Wastes | hammers in town, steam outside | ☐ | ☐ | ☐ |
+| Frostpeak | cracking ice | ☐ | ☐ | ☐ |
+| Kunlun | steady wind, ringing stone | ☐ | ☐ | ☐ |
+| Mirage Sands | near silence, a bell far off | ☐ | ☐ | ☐ |
+| Leviathan Coast | surf, ropes and timber | ☐ | ☐ | ☐ |
+| Soul Valley | at night, a breath with nearly a voice in it | ☐ | ☐ | ☐ |
+| Venom Jungle | insects, dripping, night frogs | ☐ | ☐ | ☐ |
+| Thousand Isles | surf, harbour bells, ropes | ☐ | ☐ | ☐ |
+| Ghostlight Fens | slow drips, a low bell at night | ☐ | ☐ | ☐ |
+| Fallen Battlefield | dull metal, creaking poles | ☐ | ☐ | ☐ |
+| Cloudpiercer | high wind, a low bell | ☐ | ☐ | ☐ |
+| Southern Wilds | breaking branches, a far call at night | ☐ | ☐ | ☐ |
+
+A hammer may sound where no forge stands: known.
+
+**8.6 Two stories that run from land to land.** They pay nothing. Each part waits until you have found what the part before it speaks of.
+- **The Bells Nobody Rings:** find the Westwind Bell in Kunlun. Then sit by the frozen lake in Frostpeak, 360 m south of the start, by day. Then the Tide Bell at Leviathan Coast. Then the seat facing the white arches in the Fens, at night.
+- **The ledger and the debt:** find the Debtors' Well in Red Dust. Then speak with Du Zhanhun and Shang Yinniang in Tidewatch Harbour, both close to the start of Leviathan Coast. Then go back to the well and look at the coins.
+
+☐ good ☐ I got lost ☐ dull. Remark: ____________________
+
+**8.7 The Mother Tree and the border.**
+- The Mother Tree is whole now. Stand under her deck and look up.
+- Walk, ride and fly at the outer edge of the world. You should be slowed and stopped gently, and told why. Wrong: falling off.
+
+☐ good ☐ odd: ____________________
+
+**8.8 Clean bare ground, and sounds for what you do.**
+- The thin black lines are gone from sand, snow and grass, but for some grassy crests: known.
+- Sounds to try: a door from both sides, a market at noon and at night, one craft, a breakthrough, one technique of each kind, the map.
+
+☐ good ☐ too loud ☐ too many ☐ odd: ____________________
 
 **8.9 Red Dust: the Tower of Six Roads and Kilnrow's own mine to walk into, a level Caravan Rest, clouds to fly through.** *Not in the game yet.*
 
@@ -382,6 +511,5 @@ The checks played them, but nobody has read them while playing. Do they come at 
 3. **Two Banners:** Feng Xiao says the far banner is lying down, but it stands. Change the words? Recommended: yes. ☐ yes ☐ no
 4. **The Climber Without the Stair:** the bones lie 1.4 km from the stair, at the foot of the cliffs. Leave them there? Recommended: yes. ☐ yes ☐ no
 5. **The mill's words.** Once the wheel is in the water, "a mill whose wheel turns without water" is no longer true, here and on the website. Change the line? Suggested: yes. ☐ yes ☐ no
-6. **Hints that point the wrong way.** 11 of the 16 hints for hidden places are wrong in this game, such as the Watcher's tree. New lines that are true here and on the website are ready. Use them? Suggested: yes. ☐ yes ☐ no
 
 **The one thing I most want changed:** ________________________________________
