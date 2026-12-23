@@ -1,0 +1,158 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Companion.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Companion.cs
+index b2e0c24..9eaf219 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Companion.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Companion.cs
+@@ -2,7 +2,11 @@ using UnityEngine;
+ 
+ namespace AscendantDao.Game
+ {
+-    /// <summary>The beast at your side: keeps a little behind and to one side, and turns to where it goes.</summary>
++    /// <summary>
++    /// The beast at your side: keeps a little behind and to one side, and turns to where it goes. It never stands in somebody,
++    /// in a wall or in the cultivator: where its place is taken it has others, and it goes round what is in its way. Where there
++    /// is no way round it comes through after a moment, as it always did, rather than be left behind.
++    /// </summary>
+     public sealed class Companion : MonoBehaviour
+     {
+         public Transform owner;
+@@ -14,6 +18,14 @@ namespace AscendantDao.Game
+         public static bool Waits;
+ 
+         Walker walker;
++        const float Look = 0.2f, Patience = 1.5f, Own = 1.15f;
++        static readonly Collider[] touched = new Collider[24];
++        static readonly float[] Round = { 0f, 35f, -35f, 70f, -70f, 105f, -105f };
++        /// <summary>Its places, from the cultivator, best first: metres to the right (the left is tried as well) and ahead.</summary>
++        static readonly Vector2[] Places = { new Vector2(1.6f, -1.4f), new Vector2(2.3f, -0.6f), new Vector2(0.9f, -2.6f), new Vector2(2.2f, -3f), new Vector2(3f, -1.6f) };
++        int place; float look, stuck, wide, until; bool through, nowhere, still;
++        /// <summary>For the checks: how many seconds it has stood in somebody or something.</summary>
++        public static float Stood;
+ 
+         void OnEnable() { Breeze.Walks(transform, 1.5f); }
+         void OnDisable() { Breeze.Leaves(transform); }
+@@ -21,29 +33,100 @@ namespace AscendantDao.Game
+         void LateUpdate()
+         {
+             if (owner == null) return;
+-            var want = owner.TransformPoint(offset);
+             if (walker == null) walker = owner.GetComponentInParent<Walker>();
+-            var eye = Camera.main;
+-            if (Waits) want = owner.position - owner.forward * 14f + owner.right * 3f; // behind the eye too, which stands about 6 m back
+-            else if (walker != null && walker.handsFull && eye != null)
+-            {
+-                // While they work it keeps out of the picture's middle: off to whichever side it already is.
+-                var right = eye.transform.right; right.y = 0f; right.Normalize(); want = owner.position + right * (Vector3.Dot(transform.position - owner.position, right) < 0f ? -2.9f : 2.9f);
+-            }
++            if (wide <= 0f) wide = Broad();
++            if (Time.time >= look) { look = Time.time + Look; Choose(); if (still && !Free(transform.position, 0.3f)) Stood += Look; }
++            var want = Place(place);
+             var pos = transform.position;
+             var to = want - pos;
+             to.y = 0;
+             float dist = to.magnitude;
++            // Nowhere to stand by them (a small room): it waits where it is, as long as they are near.
++            if (nowhere && dist < 12f && Free(pos, wide)) dist = 0f;
+             float speed = dist > 6 ? 9f : dist > 0.5f ? 4.5f : 0;
+-            var step = Vector3.ClampMagnitude(to, speed * Time.deltaTime);
++            var step = Step(pos, to, Mathf.Min(dist, speed * Time.deltaTime));
++            stuck = speed > 0f && step == Vector3.zero ? stuck + Time.deltaTime : 0f;
++            if (stuck > Patience) { stuck = 0f; until = Time.time + 1.2f; }
++            through = Time.time < until;
+             pos += step;
+-            RaycastHit hit;
+-            if (Physics.Raycast(pos + Vector3.up * groundProbe * 0.5f, Vector3.down, out hit, groundProbe, FollowCamera.Solid, QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(owner))
+-                pos.y = hit.point.y;
++            float floor; if (Ground(pos, out floor)) pos.y = floor;
+             if (dist > 25) pos = want;
+             transform.position = pos;
+             if (step.sqrMagnitude > 0.00001f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(step.normalized), 1 - Mathf.Exp(-8 * Time.deltaTime));
++            still = step == Vector3.zero; if (still) speed = 0f;
+             if (figure != null) figure.Loop(speed > 5 ? "Running" : speed > 0 ? "Walking" : "Idle");
+         }
++
++        // ------------------------------------------------------------ where it stands
++
++        /// <summary>They work with their hands, or somebody is speaking with them: it keeps out of the picture's middle.</summary>
++        bool Aside { get { var f = Folk.Here; return walker != null && walker.handsFull || Stories.Speaking || f != null && (f.PageOpen || f.Spoke.Length > 0); } }
++
++        /// <summary>The `i`th of its places as things are now: even ones to the right, odd to the left.</summary>
++        Vector3 Place(int i)
++        {
++            float side = i % 2 == 0 ? 1f : -1f; int k = i / 2; var eye = Camera.main;
++            if (Waits) return owner.position - owner.forward * 14f + owner.right * side * (3f + k * 1.5f); // behind the eye too, which stands about 6 m back
++            if (Aside && eye != null)
++            {
++                var right = eye.transform.right; right.y = 0f; right.Normalize(); var ahead = Vector3.Cross(right, Vector3.up);
++                return owner.position + right * side * (2.9f + (k % 3) * 0.6f) - ahead * (k > 2 ? 1.5f : 0f);
++            }
++            return owner.TransformPoint(k == 0 ? new Vector3(offset.x * side, 0f, offset.z) : new Vector3(Places[k].x * side, 0f, Places[k].y));
++        }
++
++        bool wasAside, waited;
++
++        /// <summary>Keeps the place it has for as long as that is free; else the first that is, on the side of the picture or of them where it already is.</summary>
++        void Choose()
++        {
++            bool aside = Aside; float room = wide * 1.35f; // standing, it is longer than it is wide
++            if (aside == wasAside && waited == Waits && !nowhere && Free(Place(place), room)) { if (!aside && !Waits && place > 1 && Free(Place(place % 2), room * 1.15f)) place %= 2; return; }
++            wasAside = aside; waited = Waits;
++            int first = (Place(0) - transform.position).sqrMagnitude <= (Place(1) - transform.position).sqrMagnitude ? 0 : 1;
++            for (int k = 0; k < Places.Length; k++) for (int s = 0; s < 2; s++) { int i = k * 2 + (first + s) % 2; if (Free(Place(i), room)) { place = i; nowhere = false; return; } }
++            place = first; nowhere = true;
++        }
++
++        /// <summary>Half as broad as it is: a third of its height, about.</summary>
++        float Broad() { var r = GetComponentInChildren<Renderer>(); return r == null ? 0.6f : Mathf.Clamp(r.bounds.size.y * 0.35f, 0.3f, 0.75f); }
++
++        /// <summary>Whether nobody and nothing is within `r` of a place: people and walls have shapes, and the ground and low steps do not count.</summary>
++        bool Free(Vector3 p, float r)
++        {
++            var d = p - owner.position; d.y = 0f; if (d.magnitude < Own) return false;
++            float floor; if (Ground(p, out floor)) p.y = floor;
++            int n = Physics.OverlapCapsuleNonAlloc(p + Vector3.up * (0.35f + r), p + Vector3.up * Mathf.Max(1.2f, 0.36f + r), r, touched, FollowCamera.Solid, QueryTriggerInteraction.Ignore);
++            for (int i = 0; i < n; i++) if (!(touched[i] is TerrainCollider) && !touched[i].transform.IsChildOf(owner) && !touched[i].transform.IsChildOf(transform)) return false;
++            return true;
++        }
++
++        /// <summary>A step towards its place, round what stands in the way; none when there is no way.</summary>
++        Vector3 Step(Vector3 pos, Vector3 to, float far)
++        {
++            if (far <= 0f || to.sqrMagnitude < 0.0001f) return Vector3.zero; to.Normalize();
++            // Already in the thick of it (somebody has walked into it), or tired of waiting: straight out.
++            if (through || !Free(pos, wide * 0.9f)) return Clear(pos, to * far);
++            foreach (var turn in Round) { var way = Quaternion.Euler(0, turn, 0) * to; if (Free(pos + way * (far + 0.15f), wide * 0.9f)) return way * far; }
++            return Vector3.zero;
++        }
++
++        /// <summary>Out of the cultivator's own body by the side, never across it.</summary>
++        Vector3 Clear(Vector3 pos, Vector3 step)
++        {
++            var d = pos + step - owner.position; d.y = 0f; if (d.magnitude >= Own) return step;
++            var from = pos - owner.position; from.y = 0f; if (from.sqrMagnitude < 0.0001f) return step;
++            var side = Vector3.Cross(Vector3.up, from.normalized); if (Vector3.Dot(side, step) < 0f) side = -side;
++            return (from.normalized * 0.7f + side * 0.7f) * step.magnitude;
++        }
++
++        /// <summary>The floor under a place: the one it walks on, and only failing that whatever lies below the sky there, which may be a roof.</summary>
++        bool Ground(Vector3 p, out float y)
++        {
++            y = p.y; RaycastHit hit; const int Floor = FollowCamera.Solid & ~(1 << 2);
++            if (!Physics.Raycast(p + Vector3.up * 1.6f, Vector3.down, out hit, 4f, Floor, QueryTriggerInteraction.Ignore) && !Physics.Raycast(p + Vector3.up * groundProbe * 0.5f, Vector3.down, out hit, groundProbe, Floor, QueryTriggerInteraction.Ignore)) return false;
++            if (hit.transform.IsChildOf(owner)) return false;
++            y = hit.point.y; return true;
++        }
+     }
+ }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
+index 8933b57..5688a1f 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
+@@ -158,6 +158,8 @@ namespace AscendantDao.Game
+         IEnumerator Frames(string where)
+         {
+             var t = new List<float>(); float end = Time.realtimeSinceStartup + 6f; while (Time.realtimeSinceStartup < end) { t.Add(Time.unscaledDeltaTime * 1000f); yield return null; }
++            if (FindAnyObjectByType<Companion>() == null) said.Add("LOOK no beast went with them: whether it keeps clear of people was not judged");
++            else Say(Companion.Stood < 3f, "the beast at their side keeps clear of people, walls and them: it stood in one for " + Companion.Stood.ToString("0.0") + " s in all this walk");
+             t.Sort(); said.Add("TIME " + where + ": middle " + t[t.Count / 2].ToString("0.0") + " ms, 99th " + t[(int)(t.Count * 0.99f)].ToString("0.0") + " ms, longest " + t[t.Count - 1].ToString("0.0") + " ms");
+         }
+ 

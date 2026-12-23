@@ -1,0 +1,300 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
+index 8933b57..d4afbcf 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FolkTour.cs
+@@ -29,6 +29,13 @@ namespace AscendantDao.Game
+         IEnumerator Until(Func<bool> so, float seconds) { float end = Time.realtimeSinceStartup + seconds; while (!so() && Time.realtimeSinceStartup < end) yield return null; }
+         IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "folk-" + what + ".png")); yield return new WaitForSeconds(0.5f); }
+         void Say(bool good, string what) { said.Add((good ? "PASS " : "FAIL ") + what); }
++
++        /// <summary>The picture, and whether leaves or a wall hide the player in it. What a page covers does not count.</summary>
++        IEnumerator Shows(string what)
++        {
++            if (Seen.Can) { bool good = false; string told = ""; yield return Seen.Both(w.figure.transform, 0.4f, null, 1f, 2f, (g, t) => { good = g; told = t; }); Say(good, "the picture \"" + what + "\" is not filled by what stands before the eye: " + told); }
++            yield return Shot(what);
++        }
+         static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
+         static float Yaw(Vector3 d) { return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
+ 
+@@ -108,7 +115,7 @@ namespace AscendantDao.Game
+             if (hua != null)
+             {
+                 yield return Put(hua.at + Quaternion.Euler(0, hua.yaw, 0) * Vector3.forward * 4f, hua.yaw + 180f); yield return Until(() => hua.go != null, 30f); yield return Up(() => hua.at, 1.7f, 10f);
+-                Say(f.Near_ == "cast|huaLian" && !f.Line.Contains("Hua"), "a stranger first: " + f.Line); yield return Tap(Key.E, 1.5f); yield return Shot("meet"); yield return Press("introduce"); yield return Shot("met"); Say(f.PageOpen && Find("introduce") == null, "introduced, and they have something to say"); k.Hud.CloseAll(); yield return new WaitForSeconds(1.2f); Say(f.Line.Contains("Hua Lian"), "and a name after that: " + f.Line);
++                Say(f.Near_ == "cast|huaLian" && !f.Line.Contains("Hua"), "a stranger first: " + f.Line); yield return Tap(Key.E, 1.5f); yield return Shows("meet"); yield return Press("introduce"); yield return Shot("met"); Say(f.PageOpen && Find("introduce") == null, "introduced, and they have something to say"); k.Hud.CloseAll(); yield return new WaitForSeconds(1.2f); Say(f.Line.Contains("Hua Lian"), "and a name after that: " + f.Line);
+             }
+ 
+             // Over the border on foot: a landmark there is found too, where their realm lets them go, and the land the save counts them in stays as it was.
+@@ -141,7 +148,7 @@ namespace AscendantDao.Game
+                     { var from = Quaternion.Euler(0, side * 45f, 0) * new Vector3(2.2f, 0.3f, 2.2f); yield return Put(who.at + from, Yaw(-from)); if (Flat(w.transform.position - who.at).magnitude > 12f) continue; yield return Up(() => who.at, 1.7f, 8f); gap = Flat(who.at - w.transform.position).magnitude; line = f.Line; }
+                     if (gap > 2.5f) said.Add("LOOK could not walk up to " + p.Key + " in " + l + ": " + gap.ToString("0.0") + " m off");
+                     else if (who.kind == "elder" && line.Length > 0) { yield return Tap(Key.E, 1.2f); word = f.Spoke; Say(word.Length > 4, p.Key + " has a word to say: " + word); }
+-                    Say(on && off < 6f && (gap > 2.5f || line.Length > 0), p.Key + " in " + l + ", " + off.ToString("0.0") + " m from the place worked out" + (on ? "" : ", not on the ground") + "; told: " + line); yield return Shot(p.Key);
++                    Say(on && off < 6f && (gap > 2.5f || line.Length > 0), p.Key + " in " + l + ", " + off.ToString("0.0") + " m from the place worked out" + (on ? "" : ", not on the ground") + "; told: " + line); yield return Shows(p.Key);
+                 }
+             // The Bell of Frostpeak, rung by hand: offered under it, one stroke a press, and no second while the first still sounds.
+             if (k.Spot("frostpeak", SaveKeeper.Arrival) != null)
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
+index 129f2a5..21efc05 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
+@@ -121,6 +121,31 @@ namespace AscendantDao.Game
+             held = held < 0f || free < held ? free : Mathf.Lerp(held, free, 1f - Mathf.Exp(-3.5f * Time.deltaTime));
+             transform.SetPositionAndRotation(focus + back * held, rot);
+             Hide(held < (hidden ? 1.05f : 0.9f));
++            Window();
++        }
++
++        // ------------------------------------------------------------ the window through leaves (Shaders/Through.hlsl)
++
++        static readonly int ThroughEye = Shader.PropertyToID("_ThroughEye"), ThroughTo = Shader.PropertyToID("_ThroughTo"), ThroughLow = Shader.PropertyToID("_ThroughLow");
++        readonly Vector4[] windows = new Vector4[2];
++        Vector4 lows;
++        float opened, wideAt;
++        static bool walled, askedWalled;
++
++        void OnDisable() { Shader.SetGlobalVector(ThroughEye, Vector4.zero); }
++
++        /// <summary>Leaves have no shape to stop the camera, and a crown is too wide to step out of: they are cut open instead, towards the cultivator and the nearest beast that is on them.</summary>
++        void Window()
++        {
++            if (!askedWalled) { askedWalled = true; walled = Route.Flag("-nowindow"); }
++            if (walled) return;
++            var feet = target.position; windows[0] = new Vector4(feet.x, feet.y + 1.2f, feet.z, 2.2f); lows.x = feet.y + 0.9f;
++            Quarry foe = null; float near = 12f; var herd = Hunts.Here != null ? Hunts.Here.Herd : null;
++            if (herd != null) foreach (var q in herd.all) if (q.Fights) { float d = q.Edge(feet); if (d < near) { near = d; foe = q; } }
++            opened = Mathf.MoveTowards(opened, foe != null ? 1f : 0f, Time.deltaTime * 2.5f);
++            if (foe != null) { var at = foe.At; float tall = foe.beast.tall; windows[1] = new Vector4(at.x, at.y + tall * 0.5f, at.z, 0f); lows.y = at.y + Mathf.Min(0.6f, tall * 0.4f); wideAt = Mathf.Clamp(foe.beast.half + tall * 0.5f + 0.4f, 1.2f, 3f); }
++            windows[1].w = opened * wideAt;
++            var eye = transform.position; Shader.SetGlobalVectorArray(ThroughTo, windows); Shader.SetGlobalVector(ThroughLow, lows); Shader.SetGlobalVector(ThroughEye, new Vector4(eye.x, eye.y, eye.z, 1f));
+         }
+ 
+         /// <summary>
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs
+index a02a24f..d45f413 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs
+@@ -35,6 +35,14 @@ namespace AscendantDao.Game
+         IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "hunts-" + what + ".png")); yield return new WaitForSeconds(0.5f); }
+         void Say(bool good, string what) { said.Add((good ? "PASS " : "FAIL ") + what); }
+ 
++        /// <summary>The picture, and whether it shows what it is of: a whole fight was once filmed inside a tree, and passed. With a beast, both must be in it at one moment.</summary>
++        IEnumerator Shows(string what, Quarry q, float yours, float theirs, float seconds)
++        {
++            if (Seen.Can) { bool good = false; string told = ""; yield return Seen.Both(w.figure.transform, yours, q != null ? () => q.beast != null ? q.beast.transform : null : (Func<Transform>)null, theirs, seconds, (g, t) => { good = g; told = t; }); Say(good, "the picture \"" + what + "\" shows it: " + told); }
++            else said.Add("LOOK nothing is drawn in this run: whether " + what + " can be seen was not judged");
++            yield return Shot(what);
++        }
++
+         /// <summary>Where Put last stood them, when it could not stand them where it was asked; null when it could.</summary>
+         string strayed;
+ 
+@@ -122,8 +130,8 @@ namespace AscendantDao.Game
+             bool told = h.Says; yield return Shot("prompt"); Say(told, "the foot of the screen says what it is: " + prey.breed.name + ", " + prey.breed.rank + ", " + prey.breed.strength + " (" + first + "; then " + prey.Edge(w.transform.position).ToString("0.0") + " m)");
+             if (!w.Drawn) yield return Tap(Key.E, 1.6f); Say(w.Drawn, "the use key draws the sword beside an animal");
+             yield return Until(() => prey.Fights || !prey.Alive, 6f); Say(prey.Fights || prey.breed.shy, prey.breed.name + " stands up to them");
+-            yield return Shot("fight"); var presses = new int[1]; float began = Time.realtimeSinceStartup; int felled = h.Felled; yield return Fight(prey, 150f, presses);
+-            Say(h.Felled > felled, prey.breed.name + " falls after " + presses[0] + " strikes and " + (Time.realtimeSinceStartup - began).ToString("0") + " s: " + h.LastGot); yield return Shot("fallen");
++            yield return Shows("fight", prey, 0.4f, 0.25f, 3f); var presses = new int[1]; float began = Time.realtimeSinceStartup; int felled = h.Felled; yield return Fight(prey, 150f, presses);
++            Say(h.Felled > felled, prey.breed.name + " falls after " + presses[0] + " strikes and " + (Time.realtimeSinceStartup - began).ToString("0") + " s: " + h.LastGot); yield return Shows("fallen", null, 0.4f, 1f, 2f);
+ 
+             // The heavy blow and an art, at whatever comes next.
+             Say(h.Herd != null, "the ground stays awake while they stand in it, after the first is down");
+@@ -139,9 +147,9 @@ namespace AscendantDao.Game
+             if (next == null) said.Add("FAIL nothing left in the ground for the heavy blow and the art");
+             if (next != null)
+             {
+-                if (!w.Drawn) yield return Tap(Key.Q, 1.6f); yield return Up(next, 1.1f, 15f); float had = next.part; yield return Click(MouseButton.Right); yield return new WaitForSeconds(0.2f); yield return Shot("burst"); yield return new WaitForSeconds(1.4f);
++                if (!w.Drawn) yield return Tap(Key.Q, 1.6f); yield return Up(next, 1.1f, 15f); float had = next.part; yield return Click(MouseButton.Right); yield return new WaitForSeconds(0.2f); yield return Shows("burst", null, 0.3f, 1f, 0f); yield return new WaitForSeconds(1.4f);
+                 var wait = k.Engine.View?["hunt"]?["burst"]; Say(wait != null && Hunts.F(wait, "wait") > 0f, "the heavy blow is paid for and waits its time; it left " + next.breed.name + " at " + next.part.ToString("0.00") + " of " + had.ToString("0.00"));
+-                yield return Up(next, 1.1f, 8f); yield return Tap(Key.Digit1, 1f); var arts = k.Engine.View?["hunt"]?["arts"]; Say(arts != null && arts.Items.Any(a => Hunts.F(a, "wait") > 0f) || !next.Alive, "the art on the first key is cast, and waits"); yield return Shot("art");
++                yield return Up(next, 1.1f, 8f); yield return Tap(Key.Digit1, 1f); var arts = k.Engine.View?["hunt"]?["arts"]; Say(arts != null && arts.Items.Any(a => Hunts.F(a, "wait") > 0f) || !next.Alive, "the art on the first key is cast, and waits"); yield return Shows("art", null, 0.3f, 1f, 0f);
+                 yield return Fight(next, 120f, presses);
+             }
+ 
+@@ -402,7 +410,7 @@ namespace AscendantDao.Game
+             for (int i = 0; i < 9; i++) { float y = Earth(middle + Quaternion.Euler(0, Yaw(to), 0) * new Vector3((i % 3 - 1) * Wide * 0.5f, 0, (i / 3 - 1) * Wide * 0.5f)); high = Mathf.Max(high, y); low = Mathf.Min(low, y); }
+             if (high - low > 3f) { said.Add("LOOK the ground by " + who + " is too steep to set a block on: the perch was not tried"); yield break; }
+             middle.y = (high + 1.6f + low - 1f) * 0.5f; var block = Block("A perch", middle, Yaw(to), new Vector3(Wide, high + 1.6f - (low - 1f), Wide)); Physics.SyncTransforms();
+-            w.Teleport(new Vector3(middle.x, high + 1.7f, middle.z), Yaw(-to)); t0 = now(); yield return Until(() => q.mode == Quarry.Mode.Home || lost(), 15f); float took = now() - t0; var did = q.mode; bool lets = q.LetsBe; yield return Shot("perch-" + q.breed.id); // read before the picture: a terror by its own lair is home, and roams, within it
++            w.Teleport(new Vector3(middle.x, high + 1.7f, middle.z), Yaw(-to)); t0 = now(); yield return Until(() => q.mode == Quarry.Mode.Home || lost(), 15f); float took = now() - t0; var did = q.mode; bool lets = q.LetsBe; yield return Shows("perch-" + q.breed.id, null, 0.4f, 1f, 0f); // read before the picture: a terror by its own lair is home, and roams, within it
+             Say(did == Quarry.Mode.Home && lets && took >= 2.9f && took < 9f, who + ", with them on a block it cannot climb, " + (did == Quarry.Mode.Home ? "gives up after " + took.ToString("0.0") + " s" : "is still at it after " + took.ToString("0.0") + " s (" + did + ")"));
+             Say(q.part >= 1f, "and is whole again: " + q.part.ToString("0.00"));
+             bool back = false; end = now() + 6f; while (now() < end && !lost()) { back |= q.Fights; yield return null; } Say(!back, "it lets them be while they stay up there");
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Seen.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Seen.cs
+new file mode 100644
+index 0000000..01b0699
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Seen.cs
+@@ -0,0 +1,77 @@
++// For the checks: how much of somebody the picture really shows. A ray cannot say, as leaves have no shape to hit, so they are
++// drawn: all white, then all black, small and in the same moment. Where the two pictures differ, they are seen. The same again
++// with nothing else in the world says how much there was to see. What the page or the words on the screen cover is not counted.
++using System;
++using System.Collections;
++using System.Collections.Generic;
++using UnityEngine;
++using UnityEngine.Rendering;
++
++namespace AscendantDao.Game
++{
++    [DefaultExecutionOrder(2000)] // after the camera and the woods (Wilds, 1000): their trees are asked for frame by frame, and are gone when it ends
++    public sealed class Seen : MonoBehaviour
++    {
++        const int Wide = 480, Alone = 31; // the last layer: nothing uses it
++        static Seen here;
++        Transform who; float part; bool asked; Texture2D sheet; Material white, black;
++
++        /// <summary>False in a run that draws nothing: then there is nothing to judge.</summary>
++        public static bool Can { get { return SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null; } }
++
++        /// <summary>Tells the share of their body that can be seen, 0 to 1; 0 too when they are out of the picture, or a speck in it.</summary>
++        public static IEnumerator Of(Transform who, Action<float> tell)
++        {
++            if (here == null) here = new GameObject("Seen").AddComponent<Seen>();
++            here.who = who; here.part = 0f; here.asked = who != null; while (here.asked) yield return null;
++            tell(here.part);
++        }
++
++        /// <summary>Waits, for up to `seconds`, for a moment in which this much of both can be seen; tells the best there was. A beast steps behind them now and then: that alone is no fault.</summary>
++        public static IEnumerator Both(Transform you, float yours, Func<Transform> them, float theirs, float seconds, Action<bool, string> tell)
++        {
++            float end = Time.realtimeSinceStartup + seconds, a = 0f, b = 0f, bestA = 0f, bestB = 0f, most = -1f; bool good = false;
++            while (true)
++            {
++                yield return Of(you, v => a = v); var other = them != null ? them() : null; b = 1f; if (them != null) yield return Of(other, v => b = v);
++                float worst = Mathf.Min(a / yours, them != null ? b / theirs : 9f); if (worst > most) { most = worst; bestA = a; bestB = b; }
++                good = worst >= 1f; if (good || Time.realtimeSinceStartup > end) break; yield return new WaitForSeconds(0.15f);
++            }
++            tell(good, "the player " + (bestA * 100f).ToString("0") + "%" + (them != null ? ", the other " + (bestB * 100f).ToString("0") + "%" : "") + " in view");
++        }
++
++        void LateUpdate()
++        {
++            if (!asked) return; asked = false; var eye = Camera.main; if (eye == null || who == null || !Can) return;
++            if (white == null) { white = Flat(Color.white); black = Flat(Color.black); }
++            var skins = new List<Renderer>(); foreach (var r in who.GetComponentsInChildren<Renderer>()) if (r.enabled && (r is MeshRenderer || r is SkinnedMeshRenderer)) skins.Add(r);
++            var mats = new List<Material[]>(); var layers = new List<int>(); foreach (var r in skins) { mats.Add(r.sharedMaterials); layers.Add(r.gameObject.layer); }
++            int tall = Mathf.Max(1, Wide * Screen.height / Mathf.Max(1, Screen.width)), mask = eye.cullingMask; var film = RenderTexture.GetTemporary(Wide, tall, 24, RenderTextureFormat.ARGB32);
++            if (sheet == null || sheet.height != tall) sheet = new Texture2D(Wide, tall, TextureFormat.RGBA32, false);
++            try
++            {
++                Paint(skins, white); var a = Take(eye, film); Paint(skins, black); var b = Take(eye, film);
++                foreach (var r in skins) r.gameObject.layer = Alone; eye.cullingMask = 1 << Alone;
++                var d = Take(eye, film); Paint(skins, white); var c = Take(eye, film);
++                int whole = 0, seen = 0; for (int i = 0; i < a.Length; i++) if (Differ(c[i], d[i])) { whole++; if (Differ(a[i], b[i])) seen++; }
++                part = whole < 60 ? 0f : seen / (float)whole;
++            }
++            finally
++            {
++                eye.cullingMask = mask; for (int i = 0; i < skins.Count; i++) { skins[i].sharedMaterials = mats[i]; skins[i].gameObject.layer = layers[i]; }
++                RenderTexture.ReleaseTemporary(film);
++            }
++        }
++
++        // The sprites' own shader is in every build. Drawn last of all, against the depth of the world: behind leaves it does not show.
++        static Material Flat(Color c) { return new Material(Shader.Find("Sprites/Default")) { color = c, renderQueue = 3999 }; }
++        static void Paint(List<Renderer> skins, Material with) { foreach (var r in skins) { var all = new Material[r.sharedMaterials.Length]; for (int i = 0; i < all.Length; i++) all[i] = with; r.sharedMaterials = all; } }
++        static bool Differ(Color32 a, Color32 b) { return Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) > 150; }
++
++        Color32[] Take(Camera eye, RenderTexture film)
++        {
++            RenderPipeline.SubmitRenderRequest(eye, new RenderPipeline.StandardRequest { destination = film });
++            var was = RenderTexture.active; RenderTexture.active = film; sheet.ReadPixels(new Rect(0, 0, sheet.width, sheet.height), 0, 0); RenderTexture.active = was; return sheet.GetPixels32();
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Snowy.shader b/unity/AscendantDaoSteam/Assets/Shaders/Snowy.shader
+index 206fdc5..3063f9a 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Snowy.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Snowy.shader
+@@ -164,6 +164,7 @@ Shader "AscendantDao/Snowy"
+             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
+             #include "LandTint.hlsl"
+             #include "Breeze.hlsl"
++            #include "Through.hlsl"
+ 
+             // URP's own LitPassVertex, with a leaf moved by the wind first: the whole bough a little, each leaf a little more.
+             Varyings StirVertex(Attributes input)
+@@ -180,8 +181,8 @@ Shader "AscendantDao/Snowy"
+                 return LitPassVertex(input);
+             }
+ 
+-            struct SnowVaryings { Varyings lit; half3 tint : COLOR0; };
+-            SnowVaryings SnowVertex(Attributes input, half4 colour : COLOR) { SnowVaryings o; o.lit = StirVertex(input); o.tint = _DetailAlbedoMapScale > 1.5 ? colour.rgb : half3(1, 1, 1); return o; }
++            struct SnowVaryings { Varyings lit; half3 tint : COLOR0; float through : SV_ClipDistance0; }; // cut by the card itself, not in the fragment: what is hidden is still thrown out early
++            SnowVaryings SnowVertex(Attributes input, half4 colour : COLOR) { SnowVaryings o; o.lit = StirVertex(input); o.tint = _DetailAlbedoMapScale > 1.5 ? colour.rgb : half3(1, 1, 1); o.through = _ClearCoatMask > 0.5 ? Through(o.lit.positionWS) : 1; return o; }
+ 
+             // URP's own LitPassFragment, with snow laid on the surface before it is lit.
+             half4 SnowFragment(SnowVaryings i, bool front : SV_IsFrontFace) : SV_Target
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Through.hlsl b/unity/AscendantDaoSteam/Assets/Shaders/Through.hlsl
+new file mode 100644
+index 0000000..0abce81
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Through.hlsl
+@@ -0,0 +1,26 @@
++// A window through leaves: what grows between the eye and the cultivator, or whoever they fight, is not drawn there, nor
++// what would press against the lens. Leaves have no shape the camera could be stopped by, so without this a fight under a tree
++// was a picture of its twigs. FollowCamera.cs says where; with another camera, or -nowindow, nothing is cut.
++#ifndef ASCENDANT_THROUGH
++#define ASCENDANT_THROUGH
++float4 _ThroughEye;   // where the eye is, and whether there is a window at all
++float4 _ThroughTo[2]; // the middle of who is to be seen, and how wide the window is there, metres (0: nobody)
++float4 _ThroughLow;   // what grows lower than this (x for the first, y for the second) stays: grass and bushes at their feet
++
++// Over 0: drawn. Under 0: in the window. In metres, about, so it can be handed from corner to corner.
++float Through(float3 p)
++{
++    if (_ThroughEye.w < 0.5) return 1;
++    float3 e = p - _ThroughEye.xyz; float keep = length(e) - 1.1;
++    for (int i = 0; i < 2; i++)
++    {
++        float4 to = _ThroughTo[i]; if (to.w <= 0) continue;
++        float3 d = to.xyz - _ThroughEye.xyz; float far = max(length(d), 0.01); d /= far;
++        float along = dot(e, d), aside = length(e - d * along);
++        // A cone, half a metre at the lens, that ends just short of them.
++        float into = max(aside - lerp(0.5, to.w, saturate(along / far)), along - (far - 0.7));
++        keep = min(keep, max(into, _ThroughLow[i] - p.y));
++    }
++    return keep + (sin(p.x * 5.1 + p.y * 3.3) + sin(p.z * 5.7 - p.y * 4.1)) * 0.12; // a ragged edge, that stays with the leaf
++}
++#endif
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/WildFar.shader b/unity/AscendantDaoSteam/Assets/Shaders/WildFar.shader
+index 6b4171e..191426b 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/WildFar.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/WildFar.shader
+@@ -18,6 +18,7 @@ Shader "AscendantDao/WildFar"
+         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+         #include "LandTint.hlsl"
++        #include "Through.hlsl"
+         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_Normals);
+         CBUFFER_START(UnityPerMaterial)
+             float _Rows;
+@@ -80,7 +81,7 @@ Shader "AscendantDao/WildFar"
+             V Vert(A i) { return Place(i, false); }
+             half4 Frag(V i) : SV_Target
+             {
+-                half3 c = Picture(i).rgb; float3 n = Facing(i); c = lerp(c, SnowWhite, LandSnowPads(i.at, n, 0.45, 1.1, 0.52) * 0.92);
++                clip(Through(i.at)); half3 c = Picture(i).rgb; float3 n = Facing(i); c = lerp(c, SnowWhite, LandSnowPads(i.at, n, 0.45, 1.1, 0.52) * 0.92);
+                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.lit));
+                 half3 lit = c * (sun.color * saturate(dot(n, sun.direction)) * sun.shadowAttenuation + SampleSH(n));
+                 return half4(MixFog(lit * i.blend.y, i.side.w), 1);
+@@ -117,7 +118,7 @@ Shader "AscendantDao/WildFar"
+             #pragma vertex Vert
+             #pragma fragment Frag
+             V Vert(A i) { return Place(i, false); }
+-            half Frag(V i) : SV_Target { Picture(i); return i.cs.z; }
++            half Frag(V i) : SV_Target { clip(Through(i.at)); Picture(i); return i.cs.z; }
+             ENDHLSL
+         }
+         Pass
+@@ -128,7 +129,7 @@ Shader "AscendantDao/WildFar"
+             #pragma vertex Vert
+             #pragma fragment Frag
+             V Vert(A i) { return Place(i, false); }
+-            half4 Frag(V i) : SV_Target { Picture(i); return half4(Facing(i), 0); }
++            half4 Frag(V i) : SV_Target { clip(Through(i.at)); Picture(i); return half4(Facing(i), 0); }
+             ENDHLSL
+         }
+     }

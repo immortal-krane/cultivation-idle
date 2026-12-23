@@ -736,3 +736,55 @@ Row 11 of the run list. A mouse moved in any window turned and tipped the view w
 
 One file, `SaveCheck.cs`, two lines. Goes on before or after `mine-ore`, `thin-blade` and `feet-on-sword`. Only a pack. Compiled in a private copy: 0 errors. **Not seen in the game.**
 **Proof after the pack:** the mine pictures (`-savecheck under`), taken while the mouse is moved about, look straight ahead.
+
+## Four faults seen in the pictures of A1 to A5 (rows 1, 4, 6 and 7 of `SECOND-LOOK-A1-A5.md`, drafted 2026-12-23)
+Four patches, worst first. Each goes on alone, comes out alone, and goes on in any order with the other three (all 24 orders tried). Together they also go on after `checks-hold-camera`, `thin-blade`, `feet-on-sword` and `mine-ore`, and the game's code of all eight compiles outside Unity. **A pack only, no land built again, nothing saved. None has been seen in the game, and no frame has been timed.**
+
+### 1. A fight inside a tree: `window-through-leaves.patch`
+**A player meets this too.** Leaves have no shape, so nothing stops the camera from backing into a crown. The only help was that the woods leave out a tree when the eye is near the middle of its crown.
+
+**For the player:** leaves and trunks are cut open between the eye and the cultivator, and towards the nearest beast that is on them. What would press against the lens, within about 1.1 m, is not drawn. Grass and bushes lower than 0.9 m stay, and so do all shadows. The cut has a ragged edge that stays with the leaf. It does nothing to houses.
+
+**The check:** `Seen.cs` draws the player all white and then all black, small, in one moment, and counts where the two differ. So leaves, walls and beasts all count as hiding them. The words on the screen do not.
+- Hunts: `fight` fails unless 40% of the player and 25% of the beast can be seen in one moment within 3 s. `fallen` and the perches need 40% of the player; `burst` and `art`, which are taken at a set moment, 30%.
+- Folk: every person's picture and `meet` need 40% of the player.
+- These shares are my choice, not measured. If a good picture fails, read the number it gives before changing one.
+
+**Frame cost, not measured.** Each corner of a plant or a kit wall: 48 more steps for the graphics card (148 to 196). Nothing more for each dot of the near trees. For the flat far trees, 50 more steps a dot. `-nowindow` turns it off: time the same wood with and without.
+
+**Files:** `FollowCamera.cs`, `HuntsTour.cs`, `FolkTour.cs`, `Snowy.shader`, `WildFar.shader`; new `Seen.cs` and `Through.hlsl` (Unity writes their `.meta`: commit them).
+**Compiled:** the C#, and both shaders with Windows' own shader compiler.
+**Can go wrong:** a trunk close to the eye shows a hole with its hollow inside. While running through a wood, holes open and close. The check asks Unity to draw the picture again in the middle of a frame: if the trees were missing from that second picture, it would pass wrongly. **So first run the hunts check once with `-nowindow`: at the old spot `fight` must FAIL.** If it passes there, do not trust the check.
+**Proof:** that run, then the usual hunts and folk checks with `-shots`; look at `hunts-fight`, `-art`, `-burst`, `-fallen`, `folk-meet`, `folk-muChengfeng`, `hunts-perch-greyWolf`.
+
+### 4. Black lines on grass crests: `ink-off-knolls.patch`
+**In the game itself,** and my own rule's doing: it keeps a line where one looks down over a drop of 5 to 10 m, and a knoll has such a drop too. Asking for a steeper drop would not help: seen from above, both look the same past the edge. What differs is the ground before it. At a cliff's lip it is still seen from above; on a knoll it rolls away until the eye only grazes it. The line now asks for the first.
+
+**Tried on made-up ground with the land's 1 m grid** (`ink-off-bare-ground/knolls.py`; amount of line, today and new): cliffs 467 to 458, 460 to 432, 412 to 412; four knolls, from gentle to tight, 398, 404, 408 and 412, all to 0.
+**Frame cost, not measured:** 11 more steps (313 to 324), used only at dots that have a line on bare ground.
+**File:** `Ink.shader`, compiled with Windows' shader compiler.
+**Can go wrong:** if the edge in a picture is a sharp terrace and not a round crest, its line stays. A cliff whose lip is well rounded loses some of its line.
+**Proof:** `story-beforeStorm-wait`, `story-hunterBack-ferry`, `sand-halfGate`, `cliff-gate`, `grass-green-edge2` again; `cliffPavilion` and `swords` must keep their lines.
+
+### 6. The tiger stands in people, door frames and the player: `tiger-keeps-clear.patch`
+**In the game itself.** It walked straight to one spot beside the player and looked at nothing on the way.
+
+**For the player:** it has five places on each side and takes the first where nobody and nothing stands. It goes round people, walls and the player, and moves off when somebody walks into it. During a craft, and now also while somebody speaks or a story asks something, it stands off to one side of the picture. In a small room with no place for it, it waits outside as long as they are within 12 m. Where there is no way round for a second and a half, it comes through as it always did, so it is never left behind. It also looks for the floor from just above itself, so it no longer steps onto a roof it walks under.
+
+**The check:** the folk check adds up the time it stood in somebody or something, and fails at 3 s.
+**Frame cost, not measured:** a few small searches for bodies near it, up to eight a frame while it walks, and five times a second while it stands.
+**Files:** `Companion.cs`, `FolkTour.cs`. Compiled.
+**Can go wrong:** its nose or tail may still touch somebody, as it counts as round. In a crowded market it may change places often. A runner can brush through it for a moment.
+**Proof:** `hpFurnace-hand0`, `rain-reedmoor`, `market-night`, `folk-tuobaYe`. By hand: in and out of a house, across a bridge, through the market.
+
+### 7. The player hides whoever they speak with: `seen-when-speaking.patch`
+**Partly the check, partly the game.** The check puts eye, player and person exactly in line, but a player who walks straight up to somebody has the same view.
+
+**For the player:** when somebody speaks, the view goes round once, in about half a second, to the side with more room, until it is 36 degrees off the line. A hand on the mouse or the stick stops it, and so does a step. It stays where it is afterwards. If both can be seen already, or there is a wall on both sides, it does not move. **With the calm camera on it never does,** so those players may still have to turn it by hand.
+It does this for people with a name, elders, the traveller and townsfolk. Story scenes are not touched.
+
+**The check:** people who say nothing in it are looked at from one side. For those who speak, the game must do it: the check fails if one of them ends up behind the player's back though there was room.
+**Frame cost:** next to nothing: one comparison a frame, and two camera searches when somebody begins to speak.
+**Files:** `FollowCamera.cs`, `Folk.cs`, `FolkTour.cs`. Compiled. It works with `checks-hold-camera` in, which stops only the mouse.
+**Can go wrong:** the owner may not like the view moving by itself; then keep only the `FolkTour.cs` part, without its line about "whoever speaks".
+**Proof:** the folk check with `-shots`: `folk-peiRuolan`, Yan Hongluan, Hua Mian, Wen Shuyi, Xuan Ji.
