@@ -71,3 +71,4 @@ Pictures: `unity/out/overhaul/u1/s2-air.jpg`, `s2-street.jpg`, `s2-border.jpg`, 
   (4) Sit and cultivate on the Hermit's mat: yes.
   (5) Rooms behind the ice cave and the tomb: not yet.
   This approves the work, not the drafts: the review still decides whether a patch is fit to go in, after the build round and the insides. No mines beyond the existing places were approved.
+- 2026-12-23, **small birds made by code**: asked by the coordinating session "May small birds be made by code, the way the buildings are?", the owner answered: "Yes, make them" (in the coordinator's session; written down here at its request). They were told: small, simple birds that peck in the streets and fly off when you come near, no Meshy credits, and the owner's own model can take their place later. It covers small birds only, no other creature.

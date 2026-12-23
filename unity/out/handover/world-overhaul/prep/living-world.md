@@ -19,7 +19,7 @@ What players see most often comes first. None of them changes the save, a reward
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | People run home from a downpour. A sword cut in the street, or a beast that follows you in, sends those with a home behind their doors, and back at their places about two minutes later; keepers and guards stay and watch. Heads turn when you draw a sword, take off or land | Every town and village | `Crowd.cs` | Next to nothing: one loop over at most 90 drawn people, 4 times a second | Pack | Nothing |
 | 2 | Fireflies at dusk, butterflies by day, with the website's own rules for where and when; none in rain or barren lands | Meadows, water, gardens | New, starts itself as `Wonders.cs` does | 1 or 2 draws, one mesh each | Pack | Nothing |
-| 3 | Small birds pecking on the ground that burst up as you come near, and come back later | Squares, fields, shores | Same script | 1 draw for a flock of up to 12 | Pack | Yes to a small bird made by code (question 1) |
+| 3 | Small birds pecking on the ground that burst up as you come near, and come back later | Squares, fields, shores | `Birds.cs`, `BirdShape.cs` | 1 draw for all, 24 birds at most | Pack | Nothing: allowed 2026-12-23 |
 | 4 | Animals go to drink; the herd starts when one is struck; hunters creep up on grazers and give up; some sleep at night | Hunting grounds | `Herd.cs` | None to speak of: 4 animals | Pack | Nothing |
 | 5 | People on the road wait out a storm in the roadside shelters | Roads, 5 to 12 shelters a land (none in the Thousand Isles) | `Crowd.cs` | None | Pack | Nothing |
 | 6 | Meetings on the road, at most one in a game day and never during a fight, a story or work: two disciples sparring, then a master travelling with a pupil | Roads | New | 2 or 3 people | Pack | Words to be read by the owner |
@@ -57,8 +57,20 @@ Not applied, not compiled, not seen. It stands alone: it touches no script but o
 - **Check:** `bash unity/out/handover/game.sh smalllife -savecheck smalllife -shots`, 3 to 5 minutes (an estimate): butterflies at noon, fireflies at ten at night, all over dry open grass, none in rain, none on Frostpeak, frame time with and without.
 - **Pictures** (the check takes them): noon, and two at night a moment apart. Look for: butterflies that read as butterflies and not scraps of paper, fireflies that are not a swarm, any sunk in a slope. By hand: walk through them and see them give way.
 
+## Release 3: small birds (drafted, `living-world/3-small-birds.patch`)
+Not applied, not compiled, not seen. It stands alone and applies with or without releases 1 and 2. No Blender: the shape is written in code.
+- **The player sees:** flocks of 3 to 8 that peck, look about and hop in streets, yards and fields. They let you near if you stand still (about 2 m), are off at 5 m when you walk and at 9 m when you run, and leave for a fight, for rain and at dusk. After about 40 to 60 s another flock comes down. Townsfolk who walk through them only make them flutter aside.
+- **Kinds, by colour and size, none over 30 cm:** sparrow, dove, wagtail, jackdaw, lark, snow finch, sandpiper, parakeet, mynah, one or two to a land; none in Ember. Wagtails and sandpipers keep near water. Crows, gulls and magpies are left out as not small.
+- **Cap:** 3 flocks of 8 (2 on Lighter), within about 60 m.
+- **Not prey:** no name over them, nothing can strike them, nothing is paid or saved.
+- **An owner's model later:** the shape is only in `BirdShape.cs`. A model must fill the same lists: each point with wings spread and folded, its part and its colour.
+- **Cost (reckoned, not measured):** one draw of about 2,500 points, a few rays a second. The check measures it.
+- **Sound:** `Birds.Here.Bursts` goes up by one when a flock bursts up; `BurstAt` and `BurstKind` say where and which.
+- **Check:** `bash unity/out/handover/game.sh birds -savecheck birds -shots`, 4 to 8 minutes (an estimate): they stand on open ground, are off before you reach them, come back, and stay away by night and in rain; frame time with and without. With `-only <land>` it does the same in another land.
+- **Pictures** (the check takes them): two of them pecking from 8 m, two of the burst. Take Azure, Frostpeak, the Coast and the Jungle, for the kinds. Look for: birds that read as birds, feet on the ground, no bird flying through a wall. They throw no shadow, which may make them seem to float.
+
 ## Questions for the owner
-1. **May small birds be made by code**, as the buildings are? The rule is that creatures come from you or from Meshy. I recommend yes for tiny ones seen from a few metres; release 3 waits for it.
+1. **May small birds be made by code?** Answered 2026-12-23: "Yes, make them". Small birds only, no other creature.
 2. **Should people run from a sword swung in the street?** I recommend yes: it passes in about two minutes and shuts no shop. If not, one line comes out and only real fights frighten them.
 3. **Later, when you like:** a lying or limping clip for the injured traveller, a frog, a cat and a monkey, and the sounds of birds taking off. Nothing before release 7 waits for these.
 4. **Should people remember that you helped them?** That needs a new field in the save. I recommend leaving it until the meetings have been played.
