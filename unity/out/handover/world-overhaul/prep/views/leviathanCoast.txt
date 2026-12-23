@@ -36,12 +36,12 @@ country2                   stand 10181.2 1205 0 83 8 6 hour=10
 country3                   stand 8619.2 -701.5 0 83 8 6 hour=10
 # lone places
 slip                       stand 10615.8 1415.6 0 83 6 6 hour=10
-towerBeach                 stand 10590.6 735.2 0 252 6 6 hour=10
+towerBeach                 stand 10601.2 728.4 0 270 6 6 hour=10
 pagoda                     stand 10393.5 888.5 0 72 6 6 hour=10
 seaPavilion                stand 10306.1 240.4 0 128 6 6 hour=10
 bones                      stand 10677.9 870.4 0 110 8 6 hour=10
 jaw                        stand 10785.5 795.8 0 264 6 6 hour=10
-seat-bones                 stand 10593.2 1023.4 0 141 6 6 hour=10
+seat-bones                 stand 10605.6 916.1 0 117 6 6 hour=10
 drownedGate                stand 10790.8 730.4 0 123 6 6 hour=10
 bell                       stand 10768.5 1169.6 0 138 6 6 hour=10
 salt-trail                 stand 10487 1423 0 135 8 6 hour=10
@@ -50,7 +50,8 @@ halt-cloud                 stand 9796.3 1517 0 47 8 6 hour=10
 halt-kunlun                stand 9299.5 540.4 0 219 8 6 hour=10
 halt-south                 stand 8111.2 -395.6 0 18 8 6 hour=10
 halt-ferry                 stand 9174.6 -686.9 0 136 8 6 hour=10
-stoneshelf-slot            stand 9556 511 0 62 8 6 hour=10
+stoneshelf-slot            stand 9547.2 469.1 0 12 8 6 hour=10
 coastChest                 stand 10174.5 171.1 0 198 14 3 hour=10
 coastUrn                   stand 10723.8 783.3 0 18 14 3 hour=10
 coastBones                 stand 8464 -318.5 0 168 14 3 hour=10
+# moved 2026-12-23 to where the last build stands (judging the n16a pictures); not yet tried in the game: seat-bones, stoneshelf-slot, towerBeach

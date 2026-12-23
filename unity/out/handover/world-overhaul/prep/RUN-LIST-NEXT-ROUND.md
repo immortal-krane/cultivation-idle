@@ -195,6 +195,13 @@ None of this holds up part A. Each goes in when it is drafted, read by somebody 
 | **A border nobody falls off**, `sky-and-beyond/2-soft-edge` | lands-6-8 | cleared by reading (`a1cdcf2d`) | **part A, early.** Pack only. By the code one can walk off the world's last tile today and fall. Checks 1 to 3 of `sky-and-beyond.md` |
 | **Clouds one can fly through** (owner), `sky-and-beyond/1-sky-clouds` | lands-6-8 | cleared by reading | a pack of its own after part A's first, so that its frame time is measured alone. Pack only. Checks 6 to 8 |
 | **The land beyond the border**, to be seen and not entered (owner), `sky-and-beyond/3-land-beyond` | lands-6-8 | cleared by reading (`a1cdcf2d`); up to some 1,000,000 triangles, so measure the frame time at the northern edge | with the first of B1 to B3 that joins the lands again. No land rebuilt for it. Checks 4 and 5 |
+| **Camp fires that light the ground**, `faults/fire-light` | lands-9-12 | drafted, compiled privately; waits for a reader | part A, with group 4. Pack only. `camp-night` |
+| **The giants' roots go into the ground**, `faults/giant-roots` | lands-9-12 | drafted, compiled privately; waits for a reader | part A if Blender is free for one tree: `trees.py -- jungleGiant`, `sync-models.mjs`, then the pack. Both halves together. `cut-pens` |
+| **Two story checks**, `faults/story-check-quay` (pack) and `faults/lan-story-save` (no pack) | lands-9-12 | drafted; waits for a reader | part A, before `stories` is run. `lan-story-save` can be used at once |
+| **Netmend's halt and the lost diver**, `faults/isles-halt-and-diver` | lands-9-12 | drafted; waits for a reader | B3, run 3a, before the Isles' dry run |
+| **Lamps in the jungle's villages**, `faults/jungle-lamps` | lands-9-12 | drafted; waits for a reader | B3, run 3a, before Venom's dry run; leave it out if `fire-light` is enough |
+
+What each of the last five mends, and why: `AFTER-16-LANDS.md`, lands 9 to 12.
 
 # Waiting on the owner: not in this round
 - **Listening:** the land sounds of group 6 may be in the pack, but are not finished until heard. The 25 nature recordings (`unity/out/sounds/listen.html`): keep or drop each.

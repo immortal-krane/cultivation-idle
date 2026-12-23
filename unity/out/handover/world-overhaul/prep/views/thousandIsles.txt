@@ -17,7 +17,7 @@ arch-west                  stand 9087.7 -2200.8 0 249 8 6 hour=10
 arch-east                  stand 9428.9 -2270.7 0 80 8 6 hour=10
 arch-ring                  stand 9788.5 -3111.3 0 239 8 6 hour=10
 halt-north                 stand 9358.5 -1588.1 0 80 8 6 hour=10
-halt-net                   stand 8823.1 -2024.5 0 113 8 6 hour=10
+halt-net                   stand 8816 -2030 0 294 8 6 hour=10
 country1                   stand 8805.6 -1825.5 0 17 8 6 hour=10
 # lone places and the sea
 stair                      stand 9200 -1864 0 0 6 6 hour=10
@@ -33,7 +33,9 @@ isle-near                  eye   9700 -3288 4 95 4 0 hour=10
 coral-seat                 stand 9375.4 -2330.9 0 158 6 6 hour=10
 # added 2026-12-22 (second look): the ring halt from its road, the turn on the divers' boards, and each hidden find from 3 m off, a little to one side
 halt-ring                  stand 9736.9 -3138.6 0 142 8 6 hour=10
-divers-turn                stand 8690 -2512 0 180 10 6 hour=10
-isleChest                  stand 9810.6 -2918.3 0 18 14 3 hour=10
+divers-turn                stand 8690 -2505 0 180 10 5 hour=10
+isleChest                  stand 9782.2 -2887.1 0 15 14 3 hour=10
 isleUrn                    stand 9474.6 -2014.2 0 18 14 3 hour=10
-isleBones                  stand 8463.4 -2502.2 0 303 14 3 hour=10
+isleBones                  stand 9041.1 -1882.7 0 278 14 3 hour=10
+# moved 2026-12-23 to where the last build stands (judging the n16a pictures); not yet tried in the game: halt-net, divers-turn, isleChest, isleBones
+# once isles-halt-and-diver is built: halt-net stand 8806 -2029.5 0 294 8 6; isleBones from the new report (near 9180 E, -2948 N)

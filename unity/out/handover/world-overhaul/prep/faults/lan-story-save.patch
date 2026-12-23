@@ -1,0 +1,14 @@
+diff --git a/unity/out/handover/stories/story-check.py b/unity/out/handover/stories/story-check.py
+index b2c3eb9..ff60d6d 100644
+--- a/unity/out/handover/stories/story-check.py
++++ b/unity/out/handover/stories/story-check.py
+@@ -17,6 +17,9 @@ subprocess.run(['node', here + '/../folk/newborn.cjs', engine, base + '/new.json
+ for land in lands:
+     out = base + '/' + land; os.makedirs(out + '/acc'); d = json.load(open(base + '/new.json', encoding='utf8'))
+     d['map']['regionId'] = land; d['roads']['revealed'] = sorted(set(d['roads'].get('revealed', []) + hidden))
++    # Lan Ruoxi's line in the jungle wants the tamer's box of the Southern Wilds found. The engine lets nobody search a land they have not made the journey to, which
++    # is right, and this save stands in the jungle: so here it has found the box before. That the box can be found is the Southern Wilds' own run (its story ends there).
++    if land == 'venomJungle': d['walk']['secrets'] = sorted(set(d['walk'].get('secrets', []) + ['wildsChest']))
+     json.dump({'stamp': stamp, 'slot': 0, 'data': d}, open(out + '/acc/slot0.json', 'w', encoding='utf8'))
+     subprocess.run([exe, '-savecheck', 'stories', '-stories', '-land', land, '-account', out + '/acc', '-out', out, '-logFile', out + '/log.txt', '-screen-width', '1600', '-screen-height', '900', '-screen-fullscreen', '0', *extra], timeout=3600)
+     print('==', land, open(out + '/savecheck-stories.txt', encoding='utf8').read().strip())
