@@ -49,7 +49,7 @@ namespace AscendantDao.Game
         public HandWork Hands { get { return hands; } }
 
         void Awake() { Here = this; hands = gameObject.AddComponent<HandWork>(); fields = gameObject.AddComponent<Fields>(); }
-        void OnDestroy() { if (Here == this) Here = null; bare.Clear(); }
+        void OnDestroy() { if (Here == this) Here = null; bare.Clear(); stationsOf = null; stationSites = new Sites.Site[0]; }
 
         static string S(JsonValue v, string key) { return v?[key]?.AsString() ?? ""; }
         static bool B(JsonValue v, string key) { var x = v?[key]; return x != null && x.Kind == JsonKind.Bool && x.Bool; }
@@ -111,6 +111,8 @@ namespace AscendantDao.Game
                     float r = Reach(s, p); if (r < most) { most = r; best = s; }
                 }
             var beds = Fields.Sites; for (int i = 0; i < beds.Count; i++) { float r = Reach(beds[i], p); if (r < most) { most = r; best = beds[i]; } }
+            if (Underground.Now != null) { var s = Below(Underground.Now); if (s != null) { float r = Reach(s, p); if (r < most) best = s; } return best; } // the land's own places are far overhead
+            foreach (var s in Stations(keeper, TileStreamer.HereId)) { float r = Reach(s, p); if (r < most) { most = r; best = s; } }
             // Indoors: the stove of a teahouse or an inn, and in the sect's halls what nobody sits at.
             foreach (var d in Doorway.All)
             {
@@ -119,6 +121,47 @@ namespace AscendantDao.Game
                 float r = Reach(s, p); if (r < most) { most = r; best = s; }
             }
             return best;
+        }
+
+        Underground belowOf; Sites.Site below_;
+        /// <summary>Where one may sit down in a cave, or null: the mat, or the stone by the pool (caverns.py, "meditate").</summary>
+        Sites.Site Below(Underground u)
+        {
+            if (u == belowOf || u.Plan == null) return u == belowOf ? below_ : null; belowOf = u; below_ = null;
+            foreach (var q in u.Plan.places)
+            {
+                if (q.act != "meditate" || !string.IsNullOrEmpty(q.look)) continue;
+                var stand = u.Plan.transform.TransformPoint(q.at); var face = u.Plan.transform.TransformDirection(q.facing);
+                below_ = new Sites.Site { id = "seat_" + u.room.Substring(u.room.LastIndexOf('/') + 1), kind = "seat", look = "", name = u.title, stand = stand, at = stand, yaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg, room = 1f, way = new Vector3[0] }; break;
+            }
+            return below_;
+        }
+
+        /// <summary>Named places of the lands beyond the Foothills that are a craft's own ground: the craft, and where one stands for it from the
+        /// middle of the place: metres out front, metres to the side (its own right as it looks out), metres up. The Foothills' own are kept places (FoothillsSites.cs, Benches).</summary>
+        struct Station { public string land, place, craft; public float ahead, side, up; public Station(string land, string place, string craft, float ahead, float side = 0f, float up = 0f) { this.land = land; this.place = place; this.craft = craft; this.ahead = ahead; this.side = side; this.up = up; } }
+        static readonly Station[] stations =
+        {
+            new Station("emberWastes", "hpFurnace", "alchemy", 8f), // before the great furnace of the Hundred Pills, as before the Foothills' own
+            new Station("emberWastes", "smelterSlagfoot", "forging", 7.2f, -4.6f), // beside the runs of slag, on the side away from the still
+            new Station("venomJungle", "mbYard", "beastTaming", 8f), // before the gateway of the kennels
+            new Station("soulValley", "nsTerrace", "divination", 4.4f, 0f, 1.4f), // up on the terrace, before the bronze sphere
+            new Station("frostpeak", "westTerrace", "divination", 4.4f, 0f, 1.4f), new Station("frostpeak", "eastTerrace", "divination", 4.4f, 0f, 1.4f)
+        };
+        static string stationsOf; static Sites.Site[] stationSites = new Sites.Site[0];
+
+        /// <summary>The stations of one land, from where its named places stand.</summary>
+        public static Sites.Site[] Stations(SaveKeeper keeper, string land)
+        {
+            if (land == stationsOf) return stationSites;
+            var list = new List<Sites.Site>();
+            foreach (var q in stations)
+            {
+                if (q.land != land) continue; var p = keeper.Spot(q.land, q.place); if (p == null) continue;
+                var front = p.at - p.centre; front.y = 0f; front.Normalize(); var stand = p.centre + front * q.ahead + Vector3.Cross(Vector3.up, front) * q.side + Vector3.up * q.up;
+                list.Add(new Sites.Site { id = "bench_" + q.craft + "_" + q.place, kind = "bench", look = q.craft, name = p.title, stand = stand, at = stand, yaw = Mathf.Atan2(-front.x, -front.z) * Mathf.Rad2Deg, room = 3f, way = new Vector3[0] });
+            }
+            stationsOf = land; return stationSites = list.ToArray();
         }
 
         /// <summary>The place to work in a room, or null. Its people keep theirs, so it is worked out from where they are (sectrooms.py): a desk
@@ -138,6 +181,8 @@ namespace AscendantDao.Game
                 { if (q.act == "sit" && q.look == "elder") { craft = "formations"; name = "the array desk"; at = q.at + q.facing * 1.3f; facing = -q.facing; } }
                 else if (d.use == "armoury") // across the table the blades are laid out on
                 { if (q.act == "stand" && q.look == "sword") { craft = "enchanting"; name = "the glyph table"; at = q.at + q.facing * 1.5f; facing = -q.facing; } }
+                else if (d.use == "starHall") // the Nine Star hall's map table: its disciple reads at one end, the other is free
+                { if (q.act == "stand" && q.look == "disciple") { craft = "formations"; name = "the star map's table"; at = new Vector3(-q.at.x, q.at.y, q.at.z); facing = -q.facing; } }
                 if (craft != null) break;
             }
             if (craft == null) return null;

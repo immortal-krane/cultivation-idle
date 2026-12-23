@@ -284,6 +284,15 @@ describe('what is done at the places of the Steam world', () => {
       }
   });
 
+  it('the stars are read on a star terrace beyond the Foothills, with the same recipes', () => {
+    open(formed);
+    const terrace: Site = ['bench_divination_nsTerrace', 'bench', 'divination'];
+    expect(told(ALTAR).title).toBe('The Heaven-Worship Altar');
+    expect(told(terrace).title).toBe('The star terrace');
+    expect(page(told(terrace).page)).toMatchObject({ title: 'The star terrace' });
+    expect(page(told(terrace).page).recipes.map((r) => r.id)).toEqual(page(told(ALTAR).page).recipes.map((r) => r.id));
+  }, 30_000);
+
   it('the six other crafts say what opens them, then have their page; farming is done at beds of its own, not a bench', () => {
     open();
     for (const k of CRAFTS) {

@@ -29,7 +29,9 @@ namespace AscendantDao.Game
                 yield return Until(() => !k.rig.Holding, 60f); yield return new WaitForSeconds(1f); w.enabled = true;
                 Underground u = null; foreach (var o in Underground.All) if (u == null || Vector3.Distance(o.transform.position, p.centre) < Vector3.Distance(u.transform.position, p.centre)) u = o;
                 if (u == null || Vector3.Distance(u.transform.position, p.centre) > 40f) { bad++; said.Add("FAIL " + p.title + ": no way in"); continue; }
-                yield return Until(() => u.Loaded, 20f);
+                yield return Until(() => u.Loaded, 20f); var inside = u.Came;
+                string rock = p.region == "azureFoothills" ? "" : p.region;
+                if (u.Mine && u.RockOf != rock) { bad++; said.Add("FAIL " + p.title + " (" + inside + "): in the rock of " + (u.RockOf == "" ? "the Foothills" : u.RockOf) + ", and it lies in " + p.region); }
                 w.Teleport(u.transform.TransformPoint(new Vector3(0, 0.3f, 7f)), u.transform.eulerAngles.y + 180f); k.rig.follow.yaw = u.transform.eulerAngles.y + 180f; yield return new WaitForSeconds(1.5f);
                 if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "under-" + p.id + "-mouth.png")); yield return new WaitForSeconds(0.5f); }
                 w.steerTo = u.transform.TransformPoint(new Vector3(0, 0, Mathf.Min(-9f, u.entry.min.z))); yield return Until(() => Underground.Now == u, 60f); w.steerTo = null; yield return new WaitForSeconds(1.5f);
@@ -43,6 +45,7 @@ namespace AscendantDao.Game
                     if (place.look == "miner" || u.room.EndsWith("cavernCourt") && !string.IsNullOrEmpty(place.look)) at += u.Plan.transform.TransformDirection(place.facing) * -2.4f; // not on top of somebody
                     w.Teleport(at + Vector3.up * 0.2f, face); k.rig.follow.yaw = face; yield return new WaitForSeconds(1.2f);
                     if (Mathf.Abs(w.transform.position.y - at.y) > 0.7f) fault += " no floor at " + place.act + " " + place.look + " (" + N(w.transform.position.y - at.y) + " m);";
+                    if (place.act == "meditate" && k.Living && string.IsNullOrEmpty(place.look) && (Acts.Here == null || Acts.Here.Beside == null || Acts.Here.Beside.kind != "seat")) fault += " one is not asked to sit there;";
                     float end = Time.realtimeSinceStartup + 1f; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); }
                     if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "under-" + p.id + "-" + n + "-" + place.act + ".png")); yield return new WaitForSeconds(0.4f); }
                     n++;
@@ -54,7 +57,7 @@ namespace AscendantDao.Game
                 if (Underground.Now != null) fault += " could not walk out;"; else if (Vector3.Distance(w.transform.position, u.Mouth) > 2.5f) fault += " came out " + N(Vector3.Distance(w.transform.position, u.Mouth)) + " m from the mouth;";
                 yield return new WaitForSeconds(0.6f); if (Underground.Now != null) fault += " was taken in again;";
                 ms.Sort(); if (fault != "") bad++;
-                said.Add((fault == "" ? "PASS " : "FAIL ") + p.title + ":" + (fault == "" ? " in, past " + n + " places, and out" : fault) + "; a frame below " + N(ms[ms.Count / 2]) + " ms, longest " + N(ms[ms.Count - 1]));
+                said.Add((fault == "" ? "PASS " : "FAIL ") + p.title + " (" + inside + "):" + (fault == "" ? " in, past " + n + " places, and out" : fault) + "; a frame below " + N(ms[ms.Count / 2]) + " ms, longest " + N(ms[ms.Count - 1]));
                 File.WriteAllLines(Path.Combine(dir, "savecheck-under-sofar.txt"), said);
             }
             File.WriteAllText(file, bad + " wrong\n" + string.Join("\n", said) + "\n"); Application.Quit();

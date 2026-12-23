@@ -286,8 +286,8 @@ export function placeView(g: Game, p: Place): object {
     if (!here) told.note = days > 0 ? `Picked by hand: whole again in ${days} ${days === 1 ? 'day' : 'days'}. What is left can still be gathered.` : `One every ${effectiveInterval(g, def).toFixed(1)} s. ${level(g, skill).text}.`;
     return told;
   }
-  const [press, title] = p.kind === 'fish' ? ['Fish here', WATER_BY_ID[waterOf(p)].name] : BENCHES[skill]!;
-  told.title ||= title;
+  const press = p.kind === 'fish' ? 'Fish here' : BENCHES[skill]![0];
+  told.title ||= title(p);
   // With nothing ready to make, the first real list, so the page is never opened on an empty one.
   const first = needs || p.kind === 'fish' || offered(g, p).all.some((d) => canPerform(s, d).ok) ? 0 : 1;
   told.page = needs ? '' : `craft|${p.id}|${p.kind}|${p.look}|list|${first}|0`;
@@ -419,7 +419,8 @@ function offered(g: Game, p: Place): { kinds: string[]; all: SkillActionDef[]; k
 /** How many times over what is held would do it: without end where it takes nothing. */
 const enough = (s: GameState, def: SkillActionDef): number => Math.min(...def.inputs.map((i) => Math.floor(haveForCost(s, i.itemId) / marginQty(s, def, i))));
 
-const title = (p: Place): string => (p.kind === 'fish' ? WATER_BY_ID[waterOf(p)].name : (BENCHES[p.look as SkillId]?.[1] ?? ''));
+/** The altar is the Foothills' own: elsewhere the stars are read on a sect's star terrace. */
+const title = (p: Place): string => (p.kind === 'fish' ? WATER_BY_ID[waterOf(p)].name : p.look === 'divination' && p.id !== 'bench_divination' ? 'The star terrace' : (BENCHES[p.look as SkillId]?.[1] ?? ''));
 const label = (def: SkillActionDef): string => (def.fishing ? name(def.fishing.bait) : def.name);
 
 /** craft|<id>|<kind>|<look>|list|<group>|<page>, or craft|<id>|<kind>|<look>|one|<recipe>. Null when there is none. */

@@ -67,9 +67,29 @@ namespace AscendantDao.Game
             foreach (var e in new[] { new[] { "talismans", "ins_paper" }, new[] { "study", "arr_flag" }, new[] { "armoury", "ench_keen_1" }, new[] { "refectory", "cook_rice" } })
                 if (only == null || e[0].Contains(only)) yield return Hall(land, e[0], e[1]);
             if (only == null || "field".Contains(only)) yield return Field(land);
+            // Beyond the Foothills: the same work at places that were built for it.
+            foreach (var e in new[] { new[] { "emberWastes", "hpFurnace", "brew_minor_healing" }, new[] { "emberWastes", "smelterSlagfoot", "forge_refining_stone" }, new[] { "venomJungle", "mbYard", "mix_beast_feed" },
+                new[] { "soulValley", "nsTerrace", "div_azure_dragon" }, new[] { "frostpeak", "westTerrace", "div_azure_dragon" }, new[] { "frostpeak", "eastTerrace", "div_azure_dragon" } })
+                if (only == null || e[1].Contains(only) || "elsewhere".Contains(only)) yield return Station(e[0], e[1], e[2]);
+            if (only == null || "starHall".Contains(only) || "elsewhere".Contains(only))
+            {
+                var hall = k.Spot("soulValley", "nsHall"); if (hall == null) said.Add("FAIL starHall: the Nine Star hall is not in this build");
+                else { yield return Put(hall.at, hall.facing); yield return Until(() => Land.Of("soulValley") != null && Doorway.All.Any(o => o.use == "starHall"), 90f); var there = Land.Of("soulValley"); if (there == null) said.Add("FAIL starHall: Soul Valley is not in"); else yield return Hall(there, "starHall", "arr_flag"); }
+            }
             k.Hud.CloseAll(); yield return Tap(Key.Tab); said.Add((k.Cultivation.Showing == "cultivation" ? "PASS" : "FAIL") + " the cultivation menu still opens: " + k.Cultivation.Showing); k.Hud.CloseAll();
             k.Save(); yield return new WaitForSeconds(1f); k.Session.Flush();
             Done(file, null);
+        }
+
+        /// <summary>A craft's place in another land (Acts.Stations): on open ground one can stand on, and used as the Foothills' own are.</summary>
+        IEnumerator Station(string land, string place, string recipe)
+        {
+            var p = k.Spot(land, place); if (p == null) { said.Add("FAIL " + place + " is not in this build"); yield break; }
+            yield return Put(p.at, p.facing); yield return Until(() => Land.Of(land) != null, 90f);
+            var s = Acts.Stations(k, land).FirstOrDefault(o => o.id.EndsWith("_" + place)); if (s == null) { said.Add("FAIL " + place + ": no place to work"); yield break; }
+            Vector3 floor; if (!HandWork.Floor(s.stand, out floor)) said.Add("FAIL " + s.id + ": no floor to stand on");
+            else if (!HandWork.Room(floor)) said.Add("FAIL " + s.id + ": something stands where one is to work");
+            else yield return Once(s, recipe);
         }
 
         /// <summary>The work place of one of the sect's halls, found by what the hall is for.</summary>
