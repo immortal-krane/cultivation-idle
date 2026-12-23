@@ -82,3 +82,22 @@
 - **Peak pagoda:** the stair fits. As planned, look at the camera first.
 - **Caravanserai, doors:** a door to each room is better than what I suggested. Agreed.
 - **Caravanserai, stair:** I withdraw the change to the closed model. Widening only the open one by 0.25 m is right. The drawn steps' left strip (x 7.9 to 8.15) has nothing solid under it: put the stair's hand rail at x 8.15, so that nobody steps there. It needs mend 6 of the door code (part 2) before a land is built with it.
+
+## 4. The door code, second version (`25da72f6`), 2026-12-22
+
+**Verdict: still not cleared.** What is new is right. All nine points of part 2 are still open: this version was written before that review arrived. Read against the first version (`a5d3db09`); it still applies on `insides-door` and `restaurant-door`. Not compiled, not run.
+
+**New, and right**
+- **Wings come in, show and go together** (`HouseOff`, `Ready`, `lastSeen`). The doors stay shut until every wing is in, also in the "all doors open" measuring. Lamps and people still go by the distance to their own wing.
+- **Huts and rooms with doors of their own** stand alone, since `house` is then only itself.
+- **Boxes 0.2 m into the walls** close the gap in a doorway between two rooms. The ground is still cleared by the drawn boxes.
+- **`apart` in the land's plan**, for one place, is better than in the model.
+- **The court's guardian and copyist** get their places; the mines keep their miners only.
+
+**Still to mend:** part 2, faults 1 to 5, and the small ones 6 to 9. Line numbers in `Doorway.cs` have moved; the others hold, but for a few lines in `GreatInsides.cs`.
+
+**`apart`, what is left of the three conditions:** it is now named place by place. Still missing: how far one must get all the same (less is WRONG), and a count in the report's first line.
+
+**New, small**
+10. **The word `apart` is taken.** In the same plans it is a number, the distance between the houses of a group (`southernWilds.json:116`, `thousandIsles.json:194`, `venomJungle.json:137`). The code reads only `places` and `posts`, so nothing breaks today. Another word, such as `cutOff`, keeps the next author from mixing them up.
+11. **`RoomTour.Up` waits for `Loaded`,** which is one wing; the door now waits for all of them. On a slow machine the tour may walk against a shut door and call it a fault. Let it wait for `Ready`.
