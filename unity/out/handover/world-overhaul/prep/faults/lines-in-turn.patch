@@ -1,0 +1,269 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs
+index 1e34d91..261dc9e 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hud.cs
+@@ -116,6 +116,9 @@ namespace AscendantDao.Game
+         /// <summary>How far down from the top the words there reach, with the wash behind them; 0 when there are none.</summary>
+         public float ToastFoot { get { return toast != null && toast.gameObject.activeSelf ? 64f + toast.rectTransform.sizeDelta.y : 0f; } }
+ 
++        /// <summary>The words at the head of the screen now, or "".</summary>
++        public string Toasted { get { return toast != null && toast.gameObject.activeSelf ? toast.text : ""; } }
++
+         public void Toast(string text, float seconds = 5f)
+         {
+             toast.text = text;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
+index 9a7d728..89c1ad2 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.cs
+@@ -49,7 +49,7 @@ namespace AscendantDao.Game
+             public bool dry, alone;
+             /// <summary>Whose words (a name over the line), and the line. `note`: the small word over the story's name across the screen.</summary>
+             public string who = "", line = "", note = "";
+-            internal string key, story, land;
++            internal string key, story, land; internal int place;
+         }
+ 
+         public sealed class Story { public string id, land, title; public Beat[] beats; }
+@@ -57,10 +57,17 @@ namespace AscendantDao.Game
+         public static Stories Here { get; private set; }
+         /// <summary>For the checks (-stories): every beat is written to the log as it shows, and the seat waits are short.</summary>
+         public static bool Loud;
++        /// <summary>For the checks (-stories without -turns): each line stands only a moment, but still has its turn.</summary>
++        public static bool Hurry;
+         /// <summary>A story is asking the use key now; Folk leaves the foot of the screen to it (see INTEGRATE.md, Folk.Tell).</summary>
+         public static bool Speaking { get { return Here != null && Here.asking != null; } }
+         /// <summary>For the checks: the beats shown in this sitting.</summary>
+         public IEnumerable<string> Shown_ { get { return shown; } }
++        /// <summary>For the checks (kept only with -stories): each line told to its end, when it began and ended, and how long of the time it asked for it could be read.</summary>
++        public sealed class Told { public string key; public float began, ended, asked, had; }
++        public readonly List<Told> Told_ = new List<Told>();
++        public string Telling_ { get { return telling != null ? telling.beat.key : ""; } }
++        public bool Waits_(string key) { foreach (var d in due) if (d.Value.key == key) return true; return false; }
+ 
+         readonly HashSet<string> shown = new HashSet<string>();
+         readonly Dictionary<string, bool> done = new Dictionary<string, bool>();
+@@ -68,14 +75,18 @@ namespace AscendantDao.Game
+         readonly List<KeyValuePair<float, Beat>> due = new List<KeyValuePair<float, Beat>>();
+         readonly List<Beat> here = new List<Beat>();
+         readonly Dictionary<string, Story> byId = new Dictionary<string, Story>();
+-        string land = "", lastFound = "", seatAt = "", lastNear = ""; float look, poll, seatSince, busy; Beat asking;
++        string land = "", lastFound = "", seatAt = "", lastNear = ""; float look, poll, seatSince; Beat asking;
++
++        /// <summary>A line at the head of the screen, and the seconds it must still be seen.</summary>
++        sealed class Turn { public Beat beat; public string words; public float asked, left, had, began; }
++        Turn telling; readonly List<Turn> cut = new List<Turn>(); // cut short by a line the player asked for: they come back after it
+ 
+         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+         static void Boot()
+         {
+             if (Application.isBatchMode || Here != null) return;
+             var go = new GameObject("Stories"); DontDestroyOnLoad(go); Here = go.AddComponent<Stories>();
+-            Loud = Route.Flag("-stories");
++            Loud = Route.Flag("-stories"); Hurry = Loud && !Route.Flag("-turns");
+         }
+ 
+         void Awake()
+@@ -83,7 +94,7 @@ namespace AscendantDao.Game
+             foreach (var s in Book)
+             {
+                 byId[s.id] = s;
+-                foreach (var b in s.beats) { b.story = s.id; b.land = s.land; b.key = s.id + "/" + b.name; }
++                for (int i = 0; i < s.beats.Length; i++) { var b = s.beats[i]; b.story = s.id; b.land = s.land; b.key = s.id + "/" + b.name; b.place = i; }
+             }
+         }
+ 
+@@ -100,9 +111,10 @@ namespace AscendantDao.Game
+             var now = Land.Now; string id = now != null ? now.id : "";
+             if (id != land)
+             {
+-                Quiet(keeper); LetSights(); land = id; poll = 0f; done.Clear(); here.Clear(); due.Clear();
++                Quiet(keeper); LetSights(); land = id; poll = 0f; done.Clear(); here.Clear(); // what waits to be told is told in the next land
+                 foreach (var s in Book) if (s.land == land) here.AddRange(s.beats);
+             }
++            Pour(keeper);
+             if (land.Length == 0) return;
+             float hour = keeper.clock != null ? keeper.clock.hour : 10f;
+             Sights(hour);
+@@ -111,7 +123,6 @@ namespace AscendantDao.Game
+             if (folk.Found != lastFound) { lastFound = folk.Found; poll = 0f; foreach (var b in here) if (b.found.Length > 0 && b.found == lastFound) Later(b, 6.5f); } // after the engine's own words and the Discovered moment
+             if (Time.unscaledTime >= poll) { poll = Time.unscaledTime + 5f; Ask(keeper.Engine); }
+             if (Time.unscaledTime >= look) { look = Time.unscaledTime + 0.25f; Look(folk, keeper, hour); }
+-            Pour(keeper);
+         }
+ 
+         void LateUpdate()
+@@ -189,28 +200,55 @@ namespace AscendantDao.Game
+             return b.seat.Length > 0; // a seat is found by Acts, wherever it is
+         }
+ 
+-        void Later(Beat b, float wait) { due.Add(new KeyValuePair<float, Beat>(Time.unscaledTime + wait, b)); }
++        void Later(Beat b, float wait) { if (!shown.Contains(b.key) && !Waiting(b)) due.Add(new KeyValuePair<float, Beat>(Time.unscaledTime + wait, b)); }
+ 
++        /// <summary>One line at a time, each until it could be read. A word of the game's own may cover one (it can be urgent): the line comes back after it.</summary>
+         void Pour(SaveKeeper keeper)
+         {
+-            if (due.Count == 0 || keeper.Hud.MenuOpen || Time.unscaledTime < busy) return; // a line is read before the next takes its place
+-            for (int i = 0; i < due.Count; i++)
++            var hud = keeper.Hud; if (hud.MenuOpen) return; // nothing is read behind a page
++            string on = hud.Toasted;
++            if (telling != null)
+             {
+-                if (Time.unscaledTime < due[i].Key) continue;
+-                var b = due[i].Value; due.RemoveAt(i); Show(keeper, b); return; // one at a time: the next waits a frame, and its own time
++                if (on == telling.words) { telling.left -= Time.unscaledDeltaTime; telling.had += Time.unscaledDeltaTime; if (telling.left <= 0f) Over(keeper); return; }
++                if (on.Length > 0) return;
++                if (telling.left > 1f) { telling.left = Mathf.Max(telling.left, 3f); hud.Toast(telling.words, telling.left); return; }
++                Over(keeper); return;
+             }
++            if (on.Length > 0) return;
++            if (cut.Count > 0) { telling = cut[cut.Count - 1]; cut.RemoveAt(cut.Count - 1); return; }
++            int best = -1;
++            for (int i = 0; i < due.Count; i++)
++                if (Time.unscaledTime >= due[i].Key && !Earlier(due[i].Value) && (best < 0 || Weight(due[i].Value) < Weight(due[best].Value))) best = i;
++            if (best < 0) return;
++            var b = due[best].Value; due.RemoveAt(best); Show(keeper, b);
+         }
+ 
++        /// <summary>Which of those waiting goes first: a tale's end, then what a find is, then what somebody says, then the rest; of a kind, who waits longest.</summary>
++        static int Weight(Beat b) { return b.note.Length > 0 ? 0 : b.found.Length > 0 ? 1 : b.who.Length > 0 ? 2 : 3; }
++
++        /// <summary>A tale is told in its own order: an earlier line of it still waits.</summary>
++        bool Earlier(Beat b) { foreach (var d in due) if (d.Value.story == b.story && d.Value.place < b.place) return true; return false; }
++
+         void Show(SaveKeeper keeper, Beat b)
+         {
+             if (!shown.Add(b.key)) return;
+-            float wait = 0f;
+-            if (b.line.Length > 0) { string words = b.who.Length > 0 ? "<b>" + b.who + "</b>\n" + b.line : b.line; keeper.Hud.Toast(words, Reading(words)); wait = Reading(words); busy = Time.unscaledTime + (Loud ? 1f : wait); }
+-            if (b.note.Length > 0) { Story s; if (byId.TryGetValue(b.story, out s)) { if (wait > 0f) StartCoroutine(Note(keeper, b.note, s.title, wait)); else keeper.Hud.Discovered(b.note, s.title); } }
+             Debug.Log("[Stories] beat " + b.key + (Loud ? " at " + (keeper.clock != null ? keeper.clock.hour.ToString("0.00") : "?") : ""));
++            if (b.line.Length == 0) { Named(keeper, b); return; }
++            string words = b.who.Length > 0 ? "<b>" + b.who + "</b>\n" + b.line : b.line; float asks = Hurry ? 1.2f : Reading(words);
++            telling = new Turn { beat = b, words = words, asked = asks, left = asks, began = Time.unscaledTime }; keeper.Hud.Toast(words, asks);
++        }
++
++        /// <summary>A line has been read: the name of its tale, if it was the last, and room for the next.</summary>
++        void Over(SaveKeeper keeper)
++        {
++            var t = telling; if (t.beat.note.Length > 0 && keeper.Hud.DiscoveryUp) return; // one name across the screen at a time as well
++            telling = null; Named(keeper, t.beat);
++            if (!Loud) return;
++            Told_.Add(new Told { key = t.beat.key, began = t.began, ended = Time.unscaledTime, asked = t.asked, had = t.had });
++            Debug.Log("[Stories] read " + t.beat.key + " " + t.had.ToString("0.0") + " of " + t.asked.ToString("0.0") + " s");
+         }
+ 
+-        static System.Collections.IEnumerator Note(SaveKeeper keeper, string over, string title, float wait) { yield return new WaitForSecondsRealtime(wait); keeper.Hud.Discovered(over, title); }
++        void Named(SaveKeeper keeper, Beat b) { Story s; if (b.note.Length > 0 && byId.TryGetValue(b.story, out s)) keeper.Hud.Discovered(b.note, s.title); }
+ 
+         void Quiet(SaveKeeper keeper) { Companion.Waits = false; if (asking != null && keeper != null) keeper.Hud.Say(null, null, false); asking = null; }
+ 
+@@ -222,7 +260,7 @@ namespace AscendantDao.Game
+         bool Use()
+         {
+             var folk = Folk.Here; if (folk == null || folk.keeper == null) return false;
+-            if (asking != null) { var b = asking; asking = null; folk.keeper.Hud.Say(null, null, false); Show(folk.keeper, b); return true; }
++            if (asking != null) { var b = asking; asking = null; folk.keeper.Hud.Say(null, null, false); if (telling != null) { cut.Add(telling); telling = null; } Show(folk.keeper, b); return true; } // an answer is given at once
+             if (!folk.Says) return false;
+             string near = folk.Near_;
+             foreach (var b in here)
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
+index 591aee2..ce48f36 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/StoryTour.cs
+@@ -2,6 +2,7 @@
+ // sky the beat asks for, sits, talks or presses, and says which beats showed. Start it with -stories so seat waits are short.
+ //
+ //   AscendantDao.exe -savecheck stories -stories -account <dir> -out <dir> [-only <part of a story id>] [-shots]
++//   ... -turns: only this, with lines as long as in play: two tales that speak in the same moment each have their turn.
+ //
+ // savecheck-stories.txt: PASS when the beat showed ([Stories] beat line), FAIL when it did not, LOOK when the tour could not
+ // set the beat up (nobody of the town close by, a person not at their place). It never shows a beat itself.
+@@ -69,6 +70,7 @@ namespace AscendantDao.Game
+             var st = Stories.Here; string only = Route.Arg("-only"), onLand = Route.Arg("-land");
+             if (f == null || st == null || !k.Engine.Folk) { Done(file, "FAIL no folk or no stories in this build"); yield break; }
+             said.Add((Stories.Loud ? "PASS" : "FAIL") + " started with -stories");
++            if (Route.Flag("-turns")) { yield return Turns(st); Done(file, null); yield break; }
+             foreach (var story in Stories.Book)
+             {
+                 if (only != null && !story.id.Contains(only) || onLand != null && story.land != onLand) continue;
+@@ -81,6 +83,7 @@ namespace AscendantDao.Game
+                 foreach (var b in story.beats) yield return Beat(story, b, land, st);
+                 Weather.Here?.Hold("clear"); k.clock.hour = 10f;
+             }
++            yield return Until(() => st.Telling_.Length == 0, 30f); InTurn(st);
+             k.Save(); yield return new WaitForSeconds(1f); k.Session.Flush(); Done(file, null);
+         }
+ 
+@@ -131,7 +134,7 @@ namespace AscendantDao.Game
+                     if (!asked && ByAir.Contains(key)) { w.Teleport(s.at + Vector3.up * 12f, s.yaw); w.Fly(); yield return Until(() => Stories.Speaking, 4f); asked = Stories.Speaking; how += ", flown over it"; }
+                     yield return Tap(Key.E, 1f); how += asked ? ", asked to " + b.verb + " and pressed" : ", NOT asked to " + b.verb; }
+             }
+-            yield return Until(() => Showed(st, b), b.found.Length > 0 ? 12f : 25f);
++            yield return Until(() => Showed(st, b), 30f); // the engine's own words are read first
+             bool ok = Showed(st, b), unset = b.spoke.Length > 0 && how.StartsWith("nobody") || b.spoke == "towns" && how.EndsWith(": "); said.Add((ok ? "PASS " : unset ? "LOOK (could not set up) " : "FAIL ") + key + ": " + how + " at " + k.clock.hour.ToString("0.0") + (b.sky.Length > 0 ? ", sky " + b.sky : ""));
+             if (ok && (b.verb.Length > 0 || b.seat.Length > 0 || b.note.Length > 0)) yield return Shot(story.id + "-" + b.name);
+             // Things a story sets out at an hour (the rice bowl, the idol's bowl): with -shots, a picture from the stand and one close, at each hour asked.
+@@ -144,6 +147,32 @@ namespace AscendantDao.Game
+             if (Acts.Here != null && Acts.Here.At != null) { yield return Tap(Key.E, 1f); } k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f);
+         }
+ 
++        /// <summary>No line told twice, none begun before the one before it had ended, and each to be seen as long as it asked.</summary>
++        void InTurn(Stories st)
++        {
++            var twice = st.Told_.GroupBy(t => t.key).Where(g => g.Count() > 1).Select(g => g.Key).ToArray(); var brief = st.Told_.Where(t => t.had < t.asked - 1.1f).Select(t => t.key + " " + t.had.ToString("0.0") + " of " + t.asked.ToString("0.0") + " s").ToArray();
++            said.Add((st.Told_.Count > 0 && twice.Length == 0 ? "PASS " : "FAIL ") + st.Told_.Count + " lines told, none twice" + (twice.Length > 0 ? ", BUT " + string.Join(", ", twice) : ""));
++            said.Add((brief.Length == 0 ? "PASS " : "FAIL ") + "each could be read to its end" + (brief.Length > 0 ? ", BUT " + string.Join(", ", brief) : ""));
++        }
++
++        /// <summary>
++        /// Wei Zhaoyan has two things to say at once to who has met them and laid the Hollow Swordsman down (the save of `story-check.py <name> turns`): the end of
++        /// that tale first, then the unrusted sword. The first is covered by another word and the listener goes away over the land meanwhile.
++        /// </summary>
++        IEnumerator Turns(Stories st)
++        {
++            const string id = "fallenBattlefield", first = "generalStands/laid", second = "unrustedSword/wei"; if (Land.Now == null || Land.Now.id != id) yield return Arrive(id);
++            var land = Land.Of(id); if (land == null) { said.Add("FAIL " + id + " is not there"); yield break; }
++            yield return new WaitForSeconds(6f); var how = new string[1]; yield return Talk("cast|weiZhaoyan", land, how);
++            yield return Until(() => st.Telling_.Length > 0, 20f); said.Add((st.Telling_ == first ? "PASS " : "FAIL ") + "the end of a tale speaks first: " + st.Telling_ + " (" + how[0] + ")");
++            yield return Until(() => st.Waits_(second), 3f); said.Add((st.Waits_(second) ? "PASS " : "FAIL ") + "and the other line waits"); yield return Shot("turns-1");
++            const string other = "A word of the game's own."; k.Hud.Toast(other, 2f); yield return new WaitForSeconds(0.5f); said.Add((k.Hud.Toasted == other ? "PASS " : "FAIL ") + "the game's own word may cover it");
++            yield return Until(() => k.Hud.Toasted.Contains("You laid him down"), 6f); said.Add((k.Hud.Toasted.Contains("You laid him down") ? "PASS " : "FAIL ") + "and then the line comes back"); yield return Shot("turns-2");
++            yield return Arrive(id); yield return Until(() => st.Told_.Any(t => t.key == second), 60f);
++            int a = st.Told_.FindIndex(t => t.key == first), b = st.Told_.FindIndex(t => t.key == second);
++            said.Add((a >= 0 && b > a && st.Told_[b].began >= st.Told_[a].ended ? "PASS " : "FAIL ") + "the second is told after the first has ended, though the listener has walked on: " + string.Join(", ", st.Told_.Select(t => t.key))); InTurn(st);
++        }
++
+         int Discovered() { return k.Hud.Discoveries; }
+         readonly Dictionary<string, bool> known = new Dictionary<string, bool>();
+         bool Done(string id) { bool d; return known.TryGetValue(id, out d) && d; }
+diff --git a/unity/out/handover/stories/story-check.py b/unity/out/handover/stories/story-check.py
+index 817e565..8d43c18 100644
+--- a/unity/out/handover/stories/story-check.py
++++ b/unity/out/handover/stories/story-check.py
+@@ -1,6 +1,8 @@
+ """The side stories in the packaged game (Scripts/Game/StoryTour.cs), on a throwaway save of a young cultivator, one run per land:
+    the save stands in that land with every hidden place marked by a map, as the engine needs before a hidden place can be found.
+-   python story-check.py <name> [land ...] [-- -only <story> -shots]   results in unity/out/storycheck/<name>/<land>/"""
++   python story-check.py <name> [land ...] [-- -only <story> -shots]
++   python story-check.py <name> turns [-- -shots]   two tales that speak in the same moment, with lines as long as in play
++     results in unity/out/storycheck/<name>/<land>/"""
+ import json, os, shutil, subprocess, sys
+ here = os.path.dirname(os.path.abspath(__file__)); repo = os.path.abspath(here + '/../../../..')
+ out = repo + '/unity/out/storycheck/' + sys.argv[1]; exe = repo + '/unity/Builds/World/AscendantDao.exe'
+@@ -8,6 +10,7 @@ if 'fortnite' in subprocess.run(['tasklist'], capture_output=True, text=True).st
+ import re
+ args = sys.argv[2:]; extra = args[args.index('--') + 1:] if '--' in args else []; lands = args[:args.index('--')] if '--' in args else args
+ # "slain" among the lands: the land's terror is fought to the end first, by the packed engine's own blows (slay.cjs), for the steps that wait for it.
++turns = 'turns' in lands; lands = ['slain', 'fallenBattlefield'] if turns else lands; extra += ['-turns'] if turns else []
+ slain = 'slain' in lands; lands = [l for l in lands if l != 'slain']
+ book = open(repo + '/unity/AscendantDaoSteam/Assets/Scripts/Game/Stories.Book.cs', encoding='utf8').read()
+ lands = lands or list(dict.fromkeys(re.findall(r'land = "([a-zA-Z]+)"', book)))
+@@ -18,6 +21,7 @@ base = out; shutil.rmtree(base, ignore_errors=True); os.makedirs(base)
+ subprocess.run(['node', here + '/../folk/newborn.cjs', engine, base + '/new.json'], check=True)
+ # What a chain of stories needs from another land: the tour finds things only in the land it stands in, so this save has them already.
+ HAVE = {'frostpeak': ['landmark|westwindBell'], 'leviathanCoast': ['hidden|hpFrozenBell', 'hidden|hpDebtorsWell'], 'ghostlightFens': ['landmark|tideBell'], 'redDust': ['cast|duZhanhun']}
++if turns: HAVE['fallenBattlefield'] = ['cast|weiZhaoyan'] # met before, so that both lines wait for the same word
+ KEPT = {'landmark': ('walk', 'landmarks'), 'hidden': ('roads', 'found'), 'cast': ('companions', 'met')}
+ for land in lands:
+     out = base + '/' + land; os.makedirs(out + '/acc'); d = json.load(open(base + '/new.json', encoding='utf8'))

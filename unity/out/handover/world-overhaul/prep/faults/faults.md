@@ -597,3 +597,27 @@ Cleared by reading by `cleanup-1-4` (`REVIEW-INK.md`), for a pack of its own.
 4. 0 people without a way home; one townsperson's day used to end in `shopPoorB`.
 
 **If one looks wrong:** take its line out of `Tights` and set the house shut again. Taking the line out alone leaves the house open with its door in the way. In `FromTheStreets`, `k.closed = false;` becomes `k.closed = (k.f.c + new Vector2(73, 179)).sqrMagnitude < 2f;` with that house's place.
+
+## Story lines each have their turn: `lines-in-turn.patch` (drafted 2026-12-23)
+**What was seen.** In `n16c-general` "You laid him down" was hidden at once by the line about the unrusted sword. That run had `-stories` on, which let a line be replaced after **one second** so that the check goes faster. In play the second line already waited until the first could be read. But three things did go wrong in play too:
+- a word of the game's own ("... falls", "You arrive at ..."), or a line the player asked for with the use key, covered a story's line for good;
+- lines still waiting were dropped when the player crossed into another land;
+- lines came in the order they were noticed, not by what matters.
+
+**What it does**
+- One line at a time, for as long as it takes to read. The time stops while a page is open.
+- The game's own words may still cover a line, as they can be urgent, and so may an answer the player asked for. The line then comes back for the time it had left, at least 3 seconds. A new line waits until such words are gone.
+- First the end of a tale, then what a find is, then what somebody says, then the rest. Within one tale the order stays.
+- Waiting lines are told in the next land too. None is told twice in a sitting, as before.
+- Two tales that end together do not cover each other's name.
+
+**Needs a pack only.** `Stories.cs`, `Hud.cs` (one small addition), `StoryTour.cs`, `stories/story-check.py`. Nothing is saved, so the save's shape is the same. It goes on after part A. No patch waiting for A5 touches these files, so its order there does not matter. The story chains keep their words and conditions; people who run from danger and the sounds on speech are not touched.
+
+**Checked:** it goes on today's files, and the check's script reads without error. **Not yet compiled** (Unity was packing) and never run.
+
+**How the story check proves it**
+1. `python unity/out/handover/stories/story-check.py a5-turns turns -- -shots`, about 3 minutes. Lines last as long as in play. The save has met Wei Zhaoyan and laid the Swordsman down, so both lines are due at the same word. It must say PASS that: the end of the tale speaks first; the other waits; another word covers it and it comes back; the second is told after the first has ended, though the player has gone away; none twice; each could be read to its end. Look at `story-turns-1.png` and `-2.png`.
+2. The usual run of the four chain lands and `fallenBattlefield slain`: no story may fail that passed before. Lines there last 1.2 seconds but still take turns. Two new lines at the end say that none was told twice or cut short.
+3. By hand: finish a story, and open a page or press at a secret while its line is up.
+
+**Can go wrong:** a line meant for one moment ("The lamp goes out") can come some seconds late when another line is up.
