@@ -1,5 +1,5 @@
 # Life in the world: the plan (2026-12-22)
-Part 7 of the brief, with small things from Part 10. Read from the code as it stands at `bed2816f`; nothing here has been seen in the game. **Release 1 is drafted (`living-world/1-people-mind.patch`), not applied, and not compiled:** Unity was in use. `git apply --check` passes.
+Part 7 of the brief, with small things from Part 10. Read from the code as it stands at `bed2816f`; nothing here has been seen in the game. **Release 1 is drafted (`living-world/1-people-mind.patch`), not applied, and not compiled:** Unity was in use. `git apply --check` passes. It was read by a second session (`REVIEW-LIVING-WORLD.md`), and all six of its findings are mended.
 
 ## What already works
 - **People:** hours, walks to work and home through their own door, meals and beds indoors, stalls that shut, talk in pairs, children's games, drill and sparring at the sects. Named people keep hours or wander.
@@ -17,7 +17,7 @@ What players see most often comes first. None of them changes the save, a reward
 
 | # | What the player sees | Where | Script | Cost a frame | Needs | From the owner |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | People run home from a downpour. A sword cut in the street, or a beast that follows you in, sends those with a home behind their doors for about a minute; keepers and guards stay and watch. Heads turn when you draw a sword, take off or land | Every town and village | `Crowd.cs` | Next to nothing: one loop over at most 90 drawn people, 4 times a second | Pack | Nothing |
+| 1 | People run home from a downpour. A sword cut in the street, or a beast that follows you in, sends those with a home behind their doors, and back at their places about two minutes later; keepers and guards stay and watch. Heads turn when you draw a sword, take off or land | Every town and village | `Crowd.cs` | Next to nothing: one loop over at most 90 drawn people, 4 times a second | Pack | Nothing |
 | 2 | Fireflies at dusk, butterflies by day, with the website's own rules for where and when; none in rain or barren lands | Meadows, water, gardens | New, starts itself as `Wonders.cs` does | 1 or 2 draws, one mesh each | Pack | Nothing |
 | 3 | Small birds pecking on the ground that burst up as you come near, and come back later | Squares, fields, shores | Same script | 1 draw for a flock of up to 12 | Pack | Yes to a small bird made by code (question 1) |
 | 4 | Animals go to drink; the herd starts when one is struck; hunters creep up on grazers and give up; some sleep at night | Hunting grounds | `Herd.cs` | None to speak of: 4 animals | Pack | Nothing |
@@ -33,21 +33,21 @@ Notes for whoever builds them:
 
 ## Release 1: what the patch does
 - **Rain:** the same people as now go in, at a run (3.4 m a second). The old and slow walk briskly. The last 5 m are walked, so the door has time to open.
-- **Fright:** a cut frightens within 9 m, a fight with a beast within 24 m. Each gives a start, then goes home, and stays in 45 to 90 s. Nobody runs towards the danger.
-- **Who stays:** keepers, guards, monks, disciples, elders, travellers on long roads, those on benches with no home. Drill and meditation go on.
+- **Fright:** a cut frightens within 9 m, a fight with a beast within 24 m. Each gives a start, then goes home. The fright ends 45 to 90 s after the danger does. While it lasts nobody comes out near it, those on their way to work turn back, and whoever's way leads within 4 m of you stands and waits.
+- **Who stays:** keepers, hosts at teahouse and inn doors, guards, monks, disciples, elders, travellers on long roads, those on benches with no home. Drill and meditation go on.
 - **Looking:** most of those standing or strolling within 12 m of a drawn sword, or 18 m of a landing, look for 2 to 5 s.
 - **No new animation:** every townsperson has a running clip. I measured how far its feet carry each of them and slowed it to match; whether the feet slide must be judged in the game.
-- One old fault goes with it: somebody turning for home from a round could jump up to 2 m.
+- Two old faults go with it: somebody turning for home from a round could jump up to 2 m, and one who had stepped aside for you could jump sideways at a corner.
 
 ### To prove it, once Unity is free
 1. Apply, then `drycompile.sh`, then the pack.
-2. The new check: `bash unity/out/handover/game.sh life -savecheck life -shots`, 4 to 8 minutes (an estimate). It stands in the busiest spot near ten in the morning. PASS or FAIL: heads turn for the sword and nobody flees it; a cut sends people home at 2.3 to 3.8 m a second; keepers and guards stay; nobody jumps or vanishes in view; they come out again; rain makes them run. It also writes the frame time before and during.
+2. The new check: `bash unity/out/handover/game.sh life -savecheck life -shots`, 6 to 10 minutes (an estimate). It stands in the busiest spot near ten in the morning. PASS or FAIL: heads turn for the sword and nobody flees it; a cut sends people home at 2.3 to 3.8 m a second; keepers and guards stay; nobody jumps or vanishes in view; in 110 s of cuts nobody comes out into it or runs close by; they come out again; rain makes them run. It also writes the frame time before and during.
 3. Again: `-savecheck weather`, `folk`, `stories`, `hunts`. They stand among the same people.
 4. **Pictures** (the check takes them): before; sword drawn; 1, 3 and 6 s after the cut; after; rain. Look for sliding feet, people running through each other, somebody stuck facing you.
 5. By hand, as no check covers it: land among people, and lead a beast to a road.
 
 ## Questions for the owner
 1. **May small birds be made by code**, as the buildings are? The rule is that creatures come from you or from Meshy. I recommend yes for tiny ones seen from a few metres; release 3 waits for it.
-2. **Should people run from a sword swung in the street?** I recommend yes: it passes in about a minute and shuts no shop. If not, one line comes out and only real fights frighten them.
+2. **Should people run from a sword swung in the street?** I recommend yes: it passes in about two minutes and shuts no shop. If not, one line comes out and only real fights frighten them.
 3. **Later, when you like:** a lying or limping clip for the injured traveller, a frog, a cat and a monkey, and the sounds of birds taking off. Nothing before release 7 waits for these.
 4. **Should people remember that you helped them?** That needs a new field in the save. I recommend leaving it until the meetings have been played.
