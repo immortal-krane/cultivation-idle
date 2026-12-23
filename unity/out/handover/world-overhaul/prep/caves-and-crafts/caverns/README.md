@@ -17,7 +17,7 @@ In each, two red lanterns hang beside the way out. `cave_parts.py` holds what th
 4. "Check the caverns", then `-savecheck under -shots`.
 
 ## Checked
-`sh try_cave.sh <land> [look]` builds a cavern in a private copy without Blender and walks it: every place reached with a way back, both ways round the loop each walked with the other shut, a miner's back free where the game's check stands the player, no unlit floor, no hole in the rock.
+`sh try_cave.sh <land> [look]` builds a cavern in a private copy without Blender and walks it: every place reached with a way back, both ways round the loop each walked with the other shut and the miners at their places (they are solid by day), a miner's back free where the game's check stands the player, no unlit floor, no hole in the rock.
 
 | | Triangles | Floor | Lowest roof | Wrong |
 | --- | --- | --- | --- | --- |

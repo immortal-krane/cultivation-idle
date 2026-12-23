@@ -99,9 +99,17 @@ while q:
 pts = np.array([(o[0] + a * STEP, o[1] + b * STEP, z) for a, b, z in at.values()])
 
 
-def climbs(frm, to, shut=None):
-    """From one place to another on foot, up steps too, with a piece shut or not."""
-    near = lambda p: min(at.items(), key=lambda kv: math.dist((o[0] + kv[1][0] * STEP, o[1] + kv[1][1] * STEP, kv[1][2]), p))[0]
+def miner(x, y, z):
+    """Whether somebody at work is in the way here. They are solid by day: 0.26 m to each side, and the player 0.35 m."""
+    return any(math.hypot(max(abs(x - s['x']) - 0.26, 0), max(abs(y - s['y']) - 0.26, 0)) < 0.35 and abs(z - s['z']) < 1.6 for s in sk['spots'] if s['act'] == 'stand')
+
+
+held = {k for k, (a, b, z) in at.items() if miner(o[0] + a * STEP, o[1] + b * STEP, z)}
+
+
+def climbs(frm, to, shut=None, day=False):
+    """From one place to another on foot, up steps too, with a piece shut or not, and by day with the miners at their places."""
+    near = lambda p: min((kv for kv in at.items() if not day or kv[0] not in held), key=lambda kv: math.dist((o[0] + kv[1][0] * STEP, o[1] + kv[1][1] * STEP, kv[1][2]), p))[0]
     inside = lambda k: shut and shut[0] < o[0] + at[k][0] * STEP < shut[1] and shut[2] < o[1] + at[k][1] * STEP < shut[3]
     s, e = near(frm), near(to)
     seen, w = {s}, deque([s])
@@ -113,7 +121,7 @@ def climbs(frm, to, shut=None):
         for da, db in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             for lv in (-1, 0, 1):
                 j = (a + da, b + db, k[2] + lv)
-                if j in at and j not in seen and abs(at[j][2] - z) <= 0.32 and not inside(j):
+                if j in at and j not in seen and abs(at[j][2] - z) <= 0.32 and not inside(j) and not (day and j in held):
                     seen.add(j); w.append(j)
     return False
 
@@ -129,10 +137,11 @@ for s in sk['spots']:
 for s in sk['spots']:  # CavernTour.cs sets the player down 2.4 m behind each miner
     if s['act'] == 'stand':
         f = math.radians(s['face']); X, Y = s['x'] - 2.4 * math.sin(f), s['y'] + 2.4 * math.cos(f)
-        r = np.where(np.abs(pts[:, 2] - s['z']) < 0.7, np.hypot(pts[:, 0] - X, pts[:, 1] - Y), 99).min(); bad += r > 0.3
-        print('ok   ' if r <= 0.3 else 'WRONG', 'behind the miner at', (s['x'], s['y']), 'near', round(float(r), 2))
+        r = np.where(np.abs(pts[:, 2] - s['z']) < 0.7, np.hypot(pts[:, 0] - X, pts[:, 1] - Y), 99).min()
+        ok = r <= 0.3 and climbs(home, (X, Y, s['z']), day=True); bad += not ok
+        print('ok   ' if ok else 'WRONG', 'behind the miner at', (s['x'], s['y']), 'near', round(float(r), 2))
 for what, (shut, a, b) in V['cuts'].items():
-    ok = climbs(a, b, shut); bad += not ok
+    ok = climbs(a, b, shut, True); bad += not ok
     print('ok   ' if ok else 'WRONG', what)
 head = []
 for x, y, z in pts:
