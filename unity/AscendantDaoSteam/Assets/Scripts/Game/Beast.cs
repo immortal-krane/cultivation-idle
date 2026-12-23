@@ -23,7 +23,7 @@ namespace AscendantDao.Game
         /// <summary>How high over the ground it floats or flies.</summary>
         public float hover;
 
-        static readonly int Go = Shader.PropertyToID("_Go");
+        static readonly int Go = Shader.PropertyToID("_Go"), Glow = Shader.PropertyToID("_Glow");
         Renderer skin;
         Material own;
         Animator bones;
@@ -34,6 +34,20 @@ namespace AscendantDao.Game
         public float Weight { get { return Mathf.Sqrt(Mathf.Clamp(Mathf.Max(tall, deep * 0.6f) / 1.6f, 0.6f, 5f)); } }
         public bool Seen { get { return skin != null && skin.isVisible; } }
         public bool Gone { get { return faded >= 1f; } }
+        /// <summary>How it shows what it is about to do (BeastManner.cs): by its prefab's name, which it has only once it stands in the world.</summary>
+        public Manner Kind { get; private set; }
+        Vector3 shoved; float hard, flash; Color ownLight; bool lit;
+        BeastManner.Pose back; float left; // how it stood drawn back, and how much of that is left once it lets go
+        void LetGo() { if (wind >= 0f) left = 1f; wind = -1f; }
+
+        void Start() { Kind = BeastManner.Of(name); if (own != null) ownLight = own.GetColor(Glow); }
+
+        /// <summary>Struck, along `way` over the ground, `much` 0 to 1: it gives that way and comes back. Its feet, and where Herd.cs has it, stay.</summary>
+        public void Shove(Vector3 way, float much) { way.y = 0f; shoved = transform.InverseTransformDirection(way.normalized); hard = much; hit = 0f; flash = 1f; }
+
+        /// <summary>How far it gives now, in its own frame, metres.</summary>
+        Vector3 Gives(float w) { return hit >= 0f && hard > 0f ? shoved * (Mathf.Sin(hit / 0.4f * Mathf.PI) * Mathf.Lerp(0.07f, 0.2f, hard) / w) : Vector3.zero; }
+
         public bool Dying { get { return dying >= 0f; } }
 
         void Awake()
@@ -59,15 +73,15 @@ namespace AscendantDao.Game
             var clip = great && figure.Has("Heavy") ? "Heavy" : figure.Has("Attack") ? "Attack" : "Cast"; float half_ = clip == "Heavy" ? 0.55f : clip == "Cast" ? 0.6f : 0.4f;
             figure.Once(clip, 0.1f, half_ / after);
         }
-        public void Strike() { wind = -1f; lunge = 0f; }
-        public void Still() { wind = -1f; }
+        public void Strike() { LetGo(); lunge = 0f; }
+        public void Still() { LetGo(); }
 
         public void Flinch() { hit = 0f; if (figure != null && wind < 0f) figure.Once("Flinch", 0.08f); }
 
         public void Die()
         {
             if (dying >= 0f) return;
-            dying = 0f; wind = lunge = alert = -1f; speed = 0f;
+            LetGo(); dying = 0f; lunge = alert = -1f; speed = 0f;
             foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
             if (figure != null && figure.Once("Die", 0.15f, 1.3f)) figure.Hold();
         }
@@ -76,15 +90,17 @@ namespace AscendantDao.Game
         {
             float dt = Time.deltaTime;
             if (alert >= 0f && (alert += dt) > 0.9f) alert = -1f;
-            if (wind >= 0f) wind += dt;
+            if (wind >= 0f) wind += dt; else if (left > 0f) left = Mathf.MoveTowards(left, 0f, dt / (0.1f * Mathf.Max(1.5f, Weight))); // not in one frame: 0.15 seconds, a great one a little longer
             if (lunge >= 0f && (lunge += dt) > 0.35f) lunge = -1f;
-            if (hit >= 0f && (hit += dt) > 0.4f) hit = -1f;
+            if (hit >= 0f && (hit += dt) > 0.4f) { hit = -1f; hard = 0f; }
             if (dying >= 0f) { dying += dt; if (dying > 5f) faded = Mathf.Clamp01(faded + dt / 1.6f); }
             going = Mathf.MoveTowards(going, Mathf.Clamp01(speed / 4f), dt * 2.5f); graze = Mathf.MoveTowards(graze, grazing, dt * 1.2f);
             float w = Weight; turn += dt * Rate(going) / w;
-            if (figure != null) { Bones(w); if (faded > 0f) body.localPosition = Vector3.down * (faded * tall * 0.35f); return; }
+            if (figure != null) { Bones(w); body.localPosition = Gives(w); if (faded > 0f) body.localPosition = Vector3.down * (faded * tall * 0.35f); return; }
             if (own == null || !Seen) return;
             own.SetVector(Go, new Vector4(turn, going, faded, (int)plan));
+            // The wound is a breath lighter for a tenth of a second.
+            if (flash > 0f || lit) { flash = Mathf.MoveTowards(flash, 0f, dt / 0.12f); lit = flash > 0f; own.SetColor(Glow, ownLight + new Color(0.45f, 0.42f, 0.36f, 0f) * (flash * Mathf.Lerp(0.4f, 1f, hard))); }
             Lean(w);
         }
 
@@ -106,7 +122,7 @@ namespace AscendantDao.Game
 
         void Lean(float w)
         {
-            float pitch = 0f, roll = 0f, up = hover, fore = 0f, high = 1f;
+            float pitch = 0f, roll = 0f, up = hover, fore = 0f, high = 1f, tip = 0f, side = 0f, reach = Mathf.Min(deep, 2.5f);
             float step = Mathf.Sin(turn), rest = Mathf.Sin(seed + Time.time * 1.6f / w);
             if (plan == Plan.Legs) { up += Mathf.Abs(step) * 0.035f * tall * going; pitch += step * 2.2f * going; roll += Mathf.Cos(turn) * 1.4f * going; }
             else if (plan == Plan.Wings) up += (hover > 0f ? rest * 0.12f : 0f) + step * 0.05f * going;
@@ -114,17 +130,24 @@ namespace AscendantDao.Game
             high += rest * 0.012f * (1f - going);
             // Nose to the grass: the whole body tips a little, which is as near as a beast without a neck bone comes.
             pitch += graze * (8f + 3f * Mathf.Sin(seed * 3f + Time.time * 2.1f / w));
-            if (alert >= 0f) { float a = Mathf.Sin(Mathf.Clamp01(alert / 0.9f) * Mathf.PI); pitch -= 13f * a; up += 0.05f * tall * a; }
-            if (wind >= 0f) { float a = Mathf.SmoothStep(0f, 1f, wind / windFor); pitch -= 15f * a; fore -= 0.16f * Mathf.Min(deep, 2.5f) * a; }
-            if (lunge >= 0f) { float a = Mathf.Sin(Mathf.Clamp01(lunge / 0.35f) * Mathf.PI); pitch += 11f * a; fore += 0.3f * Mathf.Min(deep, 2.5f) * a; }
-            if (hit >= 0f) { float a = Mathf.Sin(hit / 0.4f * Mathf.PI); pitch -= 5f * a; fore -= 0.1f * a; roll += 4f * a; }
+            if (alert >= 0f) { float a = Mathf.Sin(Mathf.Clamp01(alert / 0.9f) * Mathf.PI); tip -= 13f * a; up += 0.05f * tall * a; }
+            if (wind >= 0f) { back = BeastManner.Wind(Kind, Mathf.SmoothStep(0f, 1f, wind / windFor), tall, reach); tip += back.pitch; fore += back.fore; up += back.up; high *= back.high; }
+            else if (left > 0f) { float a = Mathf.SmoothStep(0f, 1f, left); tip += back.pitch * a; fore += back.fore * a; up += back.up * a; high *= Mathf.Lerp(1f, back.high, a); }
+            if (lunge >= 0f) { var p = BeastManner.Lunge(Kind, Mathf.Sin(Mathf.Clamp01(lunge / 0.35f) * Mathf.PI), tall, reach); tip += p.pitch; fore += p.fore; up += p.up; high *= p.high; }
+            if (hit >= 0f) 
+            {
+                float a = Mathf.Sin(hit / 0.4f * Mathf.PI);
+                if (hard <= 0f) { tip -= 5f * a; fore -= 0.1f * a; roll += 4f * a; } // a blow that missed: it only starts
+                else { var g = Gives(w); fore += g.z; side = g.x; tip += shoved.z * Mathf.Lerp(4f, 8f, hard) * a; roll -= shoved.x * Mathf.Lerp(4f, 9f, hard) * a; }
+            }
+            if (tip != 0f) { float lift; tip = BeastManner.Tip(Kind, tip, tall, deep, out lift); pitch += tip; if (plan != Plan.Hem) up += lift; }
             if (dying >= 0f)
             {
                 float t = Mathf.Clamp01(dying / (0.9f * w)); t *= t; up *= 1f - t;
                 // What has no weight goes out rather than falls.
                 if (plan == Plan.Hem) high *= 1f - 0.75f * t; else if (plan == Plan.Slither) { roll += 60f * t; up += half * 0.4f * t; } else { roll += 86f * t; up += half * 0.8f * t; }
             }
-            body.localPosition = new Vector3(0, up, fore); body.localRotation = Quaternion.Euler(pitch, 0, roll); body.localScale = new Vector3(1, high, 1);
+            body.localPosition = new Vector3(side, up, fore); body.localRotation = Quaternion.Euler(pitch, 0, roll); body.localScale = new Vector3(1, high, 1);
         }
     }
 }

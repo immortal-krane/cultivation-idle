@@ -15,6 +15,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { prepareCharacter } from '../../scripts/character-rig.mjs';
 import { preparePerson } from './person-far.mjs';
+import { fitGaits } from './player-gaits.mjs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -71,6 +72,8 @@ for (const n of ['childBoy', 'childGirl', 'youthMale', 'youthFemale']) PEOPLE[`p
 for (const n of Object.keys(PEOPLE)) want.add(n);
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+// The figure the player's run is taken from (player-gaits.mjs).
+const JOG = join(SRC, 'townsfolk/discipleMale.glb');
 let copied = 0;
 let kept = 0;
 const missing = [];
@@ -89,12 +92,15 @@ for (const name of [...want].sort()) {
   rmSync(join(DEST, `${name}.glb.meta`), { force: true });
   const tool = player ? 'player-surface.mjs' : PEOPLE[name] ? 'person-far.mjs' : null;
   const character = player || PEOPLE[name] || /^(townsfolk|cast|monsters|beasts)\//.test(name);
-  const changed = Math.max(statSync(from).mtimeMs, character ? statSync(join(here, '../../scripts/character-rig.mjs')).mtimeMs : 0, tool ? statSync(join(here, tool)).mtimeMs : 0);
+  const changed = Math.max(statSync(from).mtimeMs, character ? statSync(join(here, '../../scripts/character-rig.mjs')).mtimeMs : 0, tool ? statSync(join(here, tool)).mtimeMs : 0,
+    ...(player ? [statSync(join(here, 'player-gaits.mjs')).mtimeMs, statSync(JOG).mtimeMs] : []));
   if (existsSync(to) && statSync(to).mtimeMs >= changed) {
     kept++;
     continue;
   }
   const doc = await io.read(from);
+  // Before the posture, which is set right on the walk and the run as they will be.
+  if (player) fitGaits(doc, await io.read(JOG));
   if (character) prepareCharacter(doc, PEOPLE[name] ?? name);
   if (PEOPLE[name]) preparePerson(doc, name);
   const base = name.split('/').pop();

@@ -32,7 +32,7 @@ Shader "AscendantDao/Beast"
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
             #include "Beast.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            float4 _Shade;
+            float4 _Shade, _Night; // Shade.hlsl's own, said here too
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float3 normalWS : TEXCOORD1; float3 uv : TEXCOORD2; };
 
@@ -51,7 +51,7 @@ Shader "AscendantDao/Beast"
                 float3 n = i.normalWS; n = dot(n, n) > 0.0001 ? normalize(n) : float3(0, 1, 0); if (!front) n = -n;
                 float3 view = GetWorldSpaceNormalizeViewDir(i.positionWS); float far = distance(i.positionWS, _WorldSpaceCameraPos);
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS), i.positionWS, 1); half3 day = sun.color * sun.shadowAttenuation, sky = SampleSH(n);
-                half3 light = sky + day * Fall(dot(n, sun.direction), _Shade.x);
+                half3 light = sky + day * Fall(dot(n, sun.direction), _Shade.x) + _Night.rgb * (0.55 + 0.45 * saturate(dot(n, view)));
                 #if defined(_ADDITIONAL_LIGHTS)
                     InputData inputData = (InputData)0; inputData.positionWS = i.positionWS; inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
                     uint pixelLightCount = GetAdditionalLightsCount();

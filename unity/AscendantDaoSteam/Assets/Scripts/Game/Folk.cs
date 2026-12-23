@@ -340,7 +340,7 @@ namespace AscendantDao.Game
             if (!said || near == null || told == null || toldOf != near.Key) return false;
             if (busy || Time.unscaledTime < spokeUntil && spokeOf == near.Key) return true;
             if (!B(told, "key")) return false;
-            var t = near; busy = true; busySince = Time.unscaledTime;
+            var t = near; busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks();
             Engine.Speak(t.kind, t.id, v => { busy = false; if (v == null) return; if (t.kind == "secret" && S(v, "toast").Length > 0) { Found = t.id; var sites = Sites.Here; var site = sites != null ? sites.Find(t.id) : null; if (site != null) Discovered(site); } Show(v, t); });
             return true;
         }
@@ -389,7 +389,7 @@ namespace AscendantDao.Game
 
         void Answer(Thing t, string button)
         {
-            if (busy) return; busy = true; busySince = Time.unscaledTime;
+            if (busy) return; busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks();
             Engine.Reply(t.kind, t.id, button, v => { busy = false; if (v != null) Show(v, t); });
         }
     }

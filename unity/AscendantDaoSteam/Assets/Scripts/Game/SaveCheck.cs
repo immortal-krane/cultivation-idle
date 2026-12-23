@@ -251,6 +251,7 @@ namespace AscendantDao.Game
             if (mode == "dao") { yield return Dao(k, file); yield break; }
             if (mode == "through") { yield return Through(k, file); yield break; }
             if (mode == "frames") { yield return Frames(k, file); yield break; }
+            if (mode == "gaits") { yield return gameObject.AddComponent<GaitTour>().Run(k, file); yield break; }
             var text = "engine " + (k.Engine == null ? "none" : k.Engine.State.ToString()) + "\nshowing " + (k.Cultivation == null ? "nothing" : k.Cultivation.Showing) + "\n" + Life(k);
             if (k.Hud.MenuOpen) { yield return Shot("away"); k.Engine.DismissAway(); k.Hud.CloseAll(); }
             text += "state " + k.Session.State + "\nopened " + At(w.transform.position) + ", facing " + w.transform.eulerAngles.y.ToString("0", CultureInfo.InvariantCulture)

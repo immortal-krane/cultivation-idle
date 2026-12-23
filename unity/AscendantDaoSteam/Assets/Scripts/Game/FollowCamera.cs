@@ -39,6 +39,11 @@ namespace AscendantDao.Game
         Walker flier;
         Camera lens;
         bool hidden;
+        Vector3 nudge;
+        /// <summary>A blow felt in the picture: it gives a few centimetres that way and is back in a fifth of a second. Not in the calm setting.</summary>
+        public void Nudge(Vector3 push) { if (!calm) nudge = Vector3.ClampMagnitude(nudge + push, 0.12f); }
+        /// <summary>How far the picture is pushed now (for the checks).</summary>
+        public float Nudged { get { return nudge.magnitude; } }
         readonly List<Renderer> skins = new List<Renderer>();
         static readonly RaycastHit[] hits = new RaycastHit[32];
 
@@ -108,6 +113,7 @@ namespace AscendantDao.Game
             float dist = Mathf.Lerp(distance, Mathf.Min(distance, 3.4f), inside);
             var focus = target.position + Vector3.up * height; float tilt = Mathf.Lerp(pitch, Mathf.Max(pitch, 24f), inside);
             InFlight(ref focus, ref dist, ref tilt);
+            if (nudge != Vector3.zero) { focus += nudge; nudge *= Mathf.Exp(-16f * Time.deltaTime); if (calm || nudge.sqrMagnitude < 0.000001f) nudge = Vector3.zero; }
             var rot = Quaternion.Euler(tilt, yaw, 0);
             var back = rot * Vector3.back;
             float free = Clear(focus, back, dist, target);

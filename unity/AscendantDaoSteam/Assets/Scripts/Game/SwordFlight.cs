@@ -1,6 +1,6 @@
 // The cultivator on the flying sword: it leaves the hip, grows under their feet, banks with them, and leaves a tail of
 // light that lengthens with speed and realm. Only looks: where they go is Walker.cs. The pose is the standing one, turned
-// side on to the blade; a riding clip made for it can take its place.
+// side on to the blade with its knees soft; a riding clip made for it can take its place.
 using UnityEngine;
 
 namespace AscendantDao.Game
@@ -21,7 +21,9 @@ namespace AscendantDao.Game
         TrailRenderer tail;
         Quaternion poseRest;
         Renderer[] worn = new Renderer[0];
-        Transform spine, neck, head;
+        Transform spine, neck, head, hips, front, rear;
+        readonly Transform[] legs = new Transform[6];
+        const float Knees = 0.075f; // how far they sink into them, metres
         float under, bank, lean, turned, lastYaw;
         Vector3 size;
 
@@ -84,16 +86,43 @@ namespace AscendantDao.Game
             if (pose == null) return;
             pose.localRotation = Quaternion.Euler(lean, 0, bank) * sway * Quaternion.Euler(0, turned, 0) * poseRest;
             // The body stands side on; the shoulders come half way round and the eyes go where the sword goes.
+            Bend(ease, fast, still, t);
             float back = -turned * ease; Turn(spine, back * 0.35f); Turn(neck, back * 0.25f); Turn(head, back * 0.3f);
         }
 
         void Turn(Transform bone, float by) { if (bone != null) bone.rotation = Quaternion.AngleAxis(by, pose.up) * bone.rotation; }
+
+        /// <summary>Soft knees and the arms a little out, as one stands on something that moves: the feet stay on the blade and the body rides over them.</summary>
+        void Bend(float ease, float fast, float still, float t)
+        {
+            if (hips == null) return;
+            float size = walker.figure.transform.lossyScale.y, sink = (Knees + 0.035f * fast + 0.012f * still * Mathf.Sin(t * 1.7f)) * size * ease;
+            var was = new Vector3[2]; var sole = new Quaternion[2];
+            for (int i = 0; i < 2; i++) if (legs[i * 3 + 2] != null) { was[i] = legs[i * 3 + 2].position; sole[i] = legs[i * 3 + 2].rotation; }
+            hips.position -= pose.up * sink;
+            for (int i = 0; i < 2; i++)
+            {
+                Transform thigh = legs[i * 3], shin = legs[i * 3 + 1], foot = legs[i * 3 + 2]; if (thigh == null || shin == null || foot == null) continue;
+                float a = Vector3.Distance(thigh.position, shin.position), b = Vector3.Distance(shin.position, foot.position);
+                var way = was[i] - thigh.position; float far = Mathf.Min(way.magnitude, (a + b) * 0.999f); way.Normalize();
+                float along = (a * a - b * b + far * far) / (2f * far), outward = Mathf.Sqrt(Mathf.Max(0f, a * a - along * along));
+                var knee = Vector3.ProjectOnPlane(pose.forward + pose.right * (i == 0 ? -0.35f : 0.35f), way).normalized;
+                thigh.rotation = Quaternion.FromToRotation(shin.position - thigh.position, way * along + knee * outward) * thigh.rotation;
+                shin.rotation = Quaternion.FromToRotation(foot.position - shin.position, was[i] - shin.position) * shin.rotation;
+                foot.rotation = sole[i];
+            }
+            // Side on, the left arm leads and the right one trails.
+            if (front != null) front.rotation = Quaternion.AngleAxis(-(10f + 8f * fast) * ease, pose.forward) * front.rotation;
+            if (rear != null) rear.rotation = Quaternion.AngleAxis((16f + 20f * fast) * ease, pose.forward) * rear.rotation;
+        }
 
         void Take(Transform visual)
         {
             pose = visual; if (pose == null) return;
             poseRest = pose.localRotation; var root = walker.figure.transform;
             spine = Figure.Find(root, "Spine2") ?? Figure.Find(root, "Spine1") ?? Figure.Find(root, "Spine"); neck = Figure.Find(root, "Neck"); head = Figure.Find(root, "Head");
+            hips = Figure.Find(root, "Hips"); front = Figure.Find(root, "LeftArm"); rear = Figure.Find(root, "RightArm"); string[] names = { "LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot" };
+            for (int i = 0; i < 6; i++) legs[i] = Figure.Find(root, names[i]);
         }
 
         /// <summary>The sword at the hip is the one underfoot: it is in one place at a time.</summary>

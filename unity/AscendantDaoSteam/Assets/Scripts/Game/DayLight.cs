@@ -75,6 +75,7 @@ namespace AscendantDao.Game
         void OnDestroy()
         {
 #if UNITY_EDITOR
+            Shader.SetGlobalVector(NightId, Vector4.zero);
             if (shown > 0f) Apply(0f); // leave the project's own materials as they were
 #endif
         }
@@ -141,6 +142,7 @@ namespace AscendantDao.Game
             RenderSettings.fogColor = Color.Lerp(haze, DeepHaze, deep);
             RenderSettings.fogStartDistance = Mathf.Lerp(now.hazeFrom * land.near * Mathf.Lerp(1f, 0.45f, cloud) * Mathf.Lerp(1f, 0.04f, Mathf.Sqrt(mist)), 8f, deep);
             RenderSettings.fogEndDistance = Mathf.Lerp(1f / Mathf.Lerp(1f / (now.hazeTo * land.far * Mathf.Lerp(1f, 0.6f, cloud)), 1f / 170f, mist), 75f, deep);
+            Shader.SetGlobalVector(NightId, NightEye * (Dark(now) * (1f - deep)));
             Mist(now, haze);
             if (sky != null)
             {
@@ -161,6 +163,15 @@ namespace AscendantDao.Game
         }
 
         static readonly int MistId = Shader.PropertyToID("_AirMist"), SunId = Shader.PropertyToID("_AirSun"), FarId = Shader.PropertyToID("_AirFar"), TowardsId = Shader.PropertyToID("_AirTowards");
+
+        /// <summary>
+        /// By night the light in the shade is a fortieth of white, and dark cloth or fur gives back a twelfth of that: people and
+        /// beasts were black shapes before bright snow. This much is added to them alone (Shaders/Shade.hlsl), already linear.
+        /// </summary>
+        static readonly int NightId = Shader.PropertyToID("_Night");
+        static readonly Vector4 NightEye = new Vector4(0.045f, 0.055f, 0.085f, 0f);
+        /// <summary>0 while the shade is as light as by day, 1 in the dead of night.</summary>
+        internal static float Dark(Look now) { return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.38f, 0.19f, Bright(now.wallShade))); }
 
         /// <summary>The mist in the low ground and the colour of far hills (Shaders/Air.shader). None underground.</summary>
         void Mist(Look now, Color haze)

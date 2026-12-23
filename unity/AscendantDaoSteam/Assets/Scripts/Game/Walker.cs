@@ -13,6 +13,8 @@ namespace AscendantDao.Game
         public Transform sword;      // the jian
         public Transform scabbard;   // stays at the hip
         public float walkSpeed = 2.4f, runSpeed = 6.2f;
+        /// <summary>The speeds the walk and the run in the player's model were made for. The dodge changes runSpeed; these stay.</summary>
+        const float WalkMade = 2.4f, RunMade = 6.2f;
         /// <summary>On a mount: a trot, and the gallop with the run key (the masterplan's 11.16 m/s).</summary>
         public float trotSpeed = 4.5f, rideSpeed = 11.16f;
         /// <summary>The mount being ridden, or null on foot (Mount.Ride and Mount.Leave set it).</summary>
@@ -49,7 +51,13 @@ namespace AscendantDao.Game
         string transfer;
         // Gear meshes extend along -Z. The player's sockets use +Y.
         static readonly Quaternion GearRotation = Quaternion.Euler(90f, 0f, 0f);
-        float fallSpeed;
+        float fallSpeed, saying;
+        /// <summary>A real fall: this fast, and nothing under the feet. Running down a steep hill they leave the ground at every other step, as fast, but never far from it.</summary>
+        const float Falling = -8f, Clear = 0.9f;
+        bool falling;
+
+        /// <summary>They speak to somebody: their hands go with it for a moment, if they stand and are free.</summary>
+        public void Speaks(float seconds = 1.8f) { saying = Time.time + seconds; }
 
         void Awake()
         {
@@ -155,7 +163,7 @@ namespace AscendantDao.Game
             body.enabled = false;
             transform.SetPositionAndRotation(at, Quaternion.Euler(0, facingDeg, 0));
             body.enabled = true;
-            fallSpeed = 0;
+            fallSpeed = 0; falling = false;
             Flying = Landing = false;
         }
 
@@ -213,7 +221,7 @@ namespace AscendantDao.Game
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, Mathf.Atan2(want.x, want.z) * Mathf.Rad2Deg, 0), 1 - Mathf.Exp(-6 * Time.deltaTime));
             body.Move(step);
             // Coming down onto something, on purpose or by holding the down key: standing again.
-            if (step.y < 0 && body.isGrounded) { Flying = Landing = false; fallSpeed = 0; }
+            if (step.y < 0 && body.isGrounded) { Flying = Landing = false; fallSpeed = 0; falling = false; }
             if (figure != null) figure.Loop("Idle", 0.25f);
         }
 
@@ -245,6 +253,8 @@ namespace AscendantDao.Game
             if (Flying) { Fly(input, run, rise); return; }
             float yaw = cam != null ? cam.eulerAngles.y : 0;
             var move = Quaternion.Euler(0, yaw, 0) * new Vector3(input.x, 0, input.y);
+            bool landed = body.isGrounded && falling, sinks = body.velocity.y < Falling * 0.5f; // one caught between two rocks is not grounded, and does not fall either
+            falling = !body.isGrounded && sinks && (falling || fallSpeed < Falling && !Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, 0.3f + Clear, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore));
             float speed = move.magnitude * (riding != null ? (run ? rideSpeed : trotSpeed) : (run ? runSpeed : walkSpeed));
             if (move.sqrMagnitude > 0.0004f)
             {
@@ -262,8 +272,14 @@ namespace AscendantDao.Game
             }
             else if (figure != null)
             {
-                if (speed > 3.5f) figure.Loop("Run", 0.18f, 1f);
-                else if (speed > 0.1f) figure.Loop("Walk", 0.18f, Mathf.Clamp(speed / walkSpeed, 0.6f, 1.4f));
+                if (speed > 0.1f) figure.Yield();
+                else if (landed && !figure.Busy) figure.Settle("JumpLand", 0.08f, 0.35f, 1.5f);
+                // At the pace that keeps a planted foot where it was put: the clips are made for these speeds (unity/tools/player-gaits.mjs) at the model's own size.
+                float pace = speed / Mathf.Max(0.1f, figure.transform.lossyScale.y);
+                if (falling && figure.Has("JumpAir")) figure.Loop("JumpAir", 0.2f);
+                else if (speed > 3.5f) figure.Loop("Run", 0.18f, Mathf.Clamp(pace / RunMade, 0.5f, 1.6f), figure.TargetClip == "Walk");
+                else if (speed > 0.1f) figure.Loop("Walk", 0.18f, Mathf.Clamp(pace / WalkMade, 0.3f, 1.8f), figure.TargetClip == "Run");
+                else if (pose == null && !Drawn && Time.time < saying && figure.Has("Talk")) figure.Loop("Talk", 0.3f);
                 else figure.Loop(pose != null && !Drawn && figure.Has(pose) ? pose : "Idle", 0.25f);
             }
         }

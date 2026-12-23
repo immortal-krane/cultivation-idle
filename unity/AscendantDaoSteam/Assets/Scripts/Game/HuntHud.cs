@@ -50,10 +50,33 @@ namespace AscendantDao.Game
             var r = fill.rectTransform; r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; return r;
         }
 
+        void Update() { Fade(); } // by itself: nobody calls Show while a page or another life is on
+
         public void Word(string line) { word.text = line; wordAt = Time.unscaledTime; }
         public void Blow(string amount, bool crit) { blow.text = crit ? "<b>" + amount + "</b>, a telling blow" : amount; blowAt = Time.unscaledTime; }
-        /// <summary>A wound taken: told at once, before the next full look comes from the engine.</summary>
-        public void Hurt(float part, string amount) { mineTo = part; hurtAt = Time.unscaledTime; Word("−" + amount); }
+        /// <summary>A wound taken: told at once, before the next full look comes from the engine. `from`: which way the blow came, degrees round from where the picture looks, right of it above 0.</summary>
+        public void Hurt(float part, string amount, float from) { mineTo = part; hurtAt = Time.unscaledTime; Word("−" + amount + Side(from)); Mark(from); }
+
+        /// <summary>In words too, and only when they could not see it: a colour at the edge alone would tell some nothing.</summary>
+        internal static string Side(float from) { float off = Mathf.Abs(from); return off > 125f ? ", from behind" : off > 50f ? from > 0f ? ", from the right" : ", from the left" : ""; }
+
+        /// <summary>A stain at the edge of the picture on that side, gone again in half a second.</summary>
+        void Mark(float from)
+        {
+            if (stain == null)
+            {
+                var g = new GameObject("Struck from", typeof(RectTransform), typeof(Image)); g.transform.SetParent(foe.transform.parent, false); g.transform.SetAsFirstSibling();
+                stain = g.GetComponent<Image>(); Paper.AsWash(stain); stain.rectTransform.sizeDelta = new Vector2(620, 150);
+            }
+            var all = ((RectTransform)foe.transform.parent).rect; float a = from * Mathf.Deg2Rad; stain.rectTransform.anchoredPosition = new Vector2(Mathf.Sin(a) * all.width * 0.47f, Mathf.Cos(a) * all.height * 0.45f);
+            stain.rectTransform.localRotation = Quaternion.Euler(0, 0, -from); stained = 1f; stain.gameObject.SetActive(true);
+        }
+
+        void Fade()
+        {
+            if (stained <= 0f) return; stained -= Time.unscaledDeltaTime / 0.5f; var c = Paper.Cinnabar; c.a = 0.7f * Mathf.Clamp01(stained); stain.color = c; if (stained <= 0f) stain.gameObject.SetActive(false);
+        }
+        Image stain; float stained;
 
         static string Part(string t, float left) { return left > 0.5f ? t + " (" + Mathf.CeilToInt(left) + " s)" : t; }
 
