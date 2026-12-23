@@ -51,7 +51,8 @@ All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 2
 | | `story-spots`, then `story-spots-check` | the beast stays back while one sits at the Mother Tree; "the water is down" is asked on dry ground; Mo Gang is out of the house |
 | | `cave-lines` | cave walls without fine stepped lines. Look for `Cave.shader` in the console |
 | | `ring-the-bell` (reviewed, no fault found) | one may strike the Bell of Frostpeak, for nothing but its sound |
-| | `insides-door` (only if the granary is taken, step 1b) | the granaries have plank doors, not a hall's lattice |
+| | `insides-door` (with step 1b) | the granaries have plank doors, not a hall's lattice |
+| | `restaurant-door`, after `insides-door` (with step 1b; **must be in before any land is built**) | Ember's restaurant can be walked into, with a keeper, a cook and guests |
 | **C. Places over water, shared** | `stand-on-planks`, `fens-over-water`, `find-over-water` | one stands on planks and floors, not on the sea bed; the shrine's reliquary can be seen and searched |
 | **D. Rice water, shared, last** | `rice-water` | terraces end in a smooth edge, with less water |
 
@@ -65,7 +66,7 @@ All in `prep/faults/`. This order was tried on a throwaway index on 12-22: all 2
 - Look in `prep/faults/` for anything newer.
 
 ## 1b. A place held for the rooms (before the kit is built)
-The owner wants the insides of the buildings finished (`OWNER-DECISIONS.md`, 2026-12-22). **Drafted** by `structures` (`cb948fca`, all steps in `prep/insides.md`): the open granary with steps and a room (`countryStore`, 135 of the 141 shut buildings). The missing sect rooms needed no new rooms, only words in the plans; Ember's are in its draft plan already. **Reviewed and cleared on paper** (`REVIEW-FINAL-ROUND.md`, fourth review), with its one mend in: use `insides-kit.patch` from `6a51374f` or later (`DEEP = -0.65`), not from `cb948fca`. Points 2 and 4 below still have to be shown. Not built, not seen. 77 of the shut granaries stand in the ten lands of this round, 58 in the other six, which get theirs later, together with Willowmere's mill.
+The owner wants the insides of the buildings finished (`OWNER-DECISIONS.md`, 2026-12-22). **Drafted** by `structures` (`cb948fca`, all steps in `prep/insides.md`): the open granary with steps and a room (`countryStore`, 135 of the 141 shut buildings). The missing sect rooms needed no new rooms, only words in the plans; Ember's are in its draft plan already. **Reviewed and cleared on paper** (`REVIEW-FINAL-ROUND.md`, fourth review), with its one mend in: use `insides-kit.patch` from `6a51374f` or later (`DEEP = -0.65`), not from `cb948fca`. Built in Blender in a private copy and seen. Point 4 below still has to be shown. 77 of the shut granaries stand in the ten lands of this round, 58 in the other six, which get theirs later, together with Willowmere's mill.
 
 **They go in only if all of this is true:**
 1. Drafted, and reviewed by `cleanup-1-4`.
@@ -75,24 +76,21 @@ The owner wants the insides of the buildings finished (`OWNER-DECISIONS.md`, 202
 5. **Added by `lands-13-16`: the six lands left alone stay as they are.** They link today's models. So the open granary and its rooms are models of their own (`countryStoreOpen`, `countryStoreRoom0`, as the other houses have), and `countryStore.glb`, the shared colour sheet and every other shared model come out of the build unchanged. Keep a copy before the build and compare after it; anything else that changed goes back.
 6. **Also added:** the granary's floor is 1.3 m up, with a ladder. One must be able to walk up to the door and back down.
 
-**How** (*est.* 15 min and 5 of looking, Blender, 5 GB free):
-1. `insides-kit`, then build in a private copy as `insides.md` step 2 says, **never over the real kit**. The log must say "SHEET kept as it was".
-2. Look at `countryStoreOpen.png` and `countryStoreRoom0_0.png` at full size.
-3. `insides-take.py`, first without `--do`, then with it. It adds two models and their two rows, and stops if the colours or the closed granary changed. Then see by `git status` that no other shared model changed. Unity copies the new files itself at the next build.
-4. Do not stage `art/blender/out/_granary`; delete it when all is well, that one folder by its full name.
-If the pictures look wrong, take none of it: `insides-door` comes out too. `insides-plans` stays, as it does not hang on the granary.
+**How** (5 min; the models are made already):
+1. Apply `insides-kit`, then `restaurant-kit` (as of `6ab24e13` or later), so that a later kit build has them too.
+2. The built models lie in `art/blender/out/_insides/out`, made by `cleanup-1-4` from exactly those two patches. Pictures: `prep/structures/granary-built.jpg` and `restaurant-built.jpg`, seen at full size by `cleanup-1-4` and by `lands-13-16`. So no first build and no picture step here.
+3. `python unity/out/handover/world-overhaul/prep/insides-take.py art/blender/out/_insides/out`, then the same with `--do`. It must name **four** models. Tried without `--do` on 12-22: right. Then see by `git status` that no other shared model changed. Unity copies the new files itself at the next build.
+4. **Build a copy afresh** (`insides.md`, step 2; about 4 min) only if that folder is gone, or if `granary.py`, `eatery.py`, `rooms.py` or `country.py` has changed since, other than by these two patches. The log must say "SHEET kept as it was"; the number of colours after it is no fault.
+5. Do not stage `art/blender/out/_insides`; delete it when all is well, that one folder by its full name.
+If the granary has to come out, `insides-door` comes out too. `insides-plans` stays, as it does not hang on the granary.
 
 **Staying shut:** five houses in Cloudrest whose doors nobody can reach.
 
-**Ember's restaurant** (decided by the coordinator, 2026-12-22): it keeps its place and its name, and does not become an inn. **Drafted** by `structures` (`86f748e6`; steps in `prep/insides.md`, last part): a restaurant of the kit's own with a room, on the same plot of 18 by 14 m. **Not reviewed yet, so not cleared.** It goes in only if `cleanup-1-4` clears it before the kit is built, and under the same six conditions as the granary. **Do not wait for it:** otherwise it stays shut this round and goes to the later rebuild; leaving it out breaks nothing.
-If it is cleared:
+**Ember's restaurant** (decided by the coordinator, 2026-12-22): it keeps its place and its name, and does not become an inn. **Drafted** by `structures` (`86f748e6`; steps in `prep/insides.md`, last part): a restaurant of the kit's own with a room, on the same plot of 18 by 14 m. **Cleared** (`b944763f`, fifth review), with its two mends in. It goes in with the granary, under the same six conditions. Leaving it out breaks nothing.
 - `restaurant-door` at stage B after `insides-door`; `restaurant-kit` after `insides-kit`. **Both or neither:** with the models in the kit and no `restaurant-door`, the builder stops.
-- The same one build in the private copy makes both pairs. `insides-take.py` must then name **four** models, not two.
-- Look at `restaurantOpen.png` and `restaurantRoom0_0.png` too. If they look wrong and the granary is right: take out both restaurant patches, build the copy again (about 4 min), take two.
-- After Ember is built: no "still scenery in the city: restaurant 1", and "Check the insides" says `ok` for `restaurant`. In the game: walk in, sit, cook at the free range, see the keeper and the cook, walk out. "The city's restaurant" must be found at the same spot, and a **copy** of a save that had found it must still know it.
+- After Ember is built: no "still scenery in the city: restaurant 1", and "Check the insides" says `ok` for `restaurant`. In the game: walk in, sit, cook at the free range, see the keeper and the cook, walk out, and go up and down the outer steps by hand, as the check hardly does. Look for flicker round the door posts and the paper slips on the back wall. "The city's restaurant" must be found at the same spot, and a **copy** of a save that had found it must still know it.
 - It also changes `Household.cs`, which every teahouse uses: look into one teahouse, its keeper must be as before.
 
-**Not ready when the owner has finished playing:** start without them, go as far as the point where the kit is built, **stop there and tell the coordinator.**
 **Proof after the land builds:** the report's lines "insides: ... can be gone into" no longer list `countryStore`; none says "no room for". The menu **"Check the insides"** says `ok` for each `countryStore`; a `WRONG` one probably stands on a steep slope, so write down which. **Not "Check again the insides found wrong":** it skips every hall and granary, because of the bracket in their titles. See that no granary stands within about 2.7 m of a road, as a rider passing there is set down, and that no villager walks through the new steps, which are solid. In the game: walk up into one, turn round, walk out and down, and watch the camera, as the room is the smallest there is.
 
 ## 2. Kit, in Blender (about 10 min, *est.*, and 20 min of looking)
