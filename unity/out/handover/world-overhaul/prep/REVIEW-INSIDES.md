@@ -266,3 +266,31 @@ Checked: the code against the closed recipes; the stand-in pictures of seven (no
 **Corrected the same evening, after structures read `reedmoorPavilion`.** My mend for its lamp stair was given without looking at what lies under those boards. Carried down along their whole length, they hang 1.97 m over the stair from below, and nobody gets upstairs. They must begin at x 0.9, not 0.49. Walked by me both ways on the result saved at 20:44: as saved, ten of the eleven people's places are cut off; with the boards begun at 0.9, every place is reached. I had also missed that the lamp room is only 1.97 m high under its beams. So: **may be built in Blender in a private copy once the boards are shortened and those beams left out;** the two small points in its row of `insides-all.md` are structures' and I agree.
 
 **Part 11's points are done** (`2cecd241`), read and walked again: the watch pavilion's lamp, its low corner and the lattice line, and the hall's lamps to either side of the moon. Nothing WRONG in either.
+
+## 13. The second lot of lands 6 to 8: gates, towers, the lamp makers, the hermit, 2026-12-22
+
+`lampHall`, `lakePagoda`, `drumTower`, `wardBellTower`, `cityGateGrand`, `redGate`, `cinderGate`, `cliffHermitage`, as committed in `8b4846ea`. **All eight may be built in Blender in a private copy: `lakePagoda`, `drumTower`, `wardBellTower` and `cliffHermitage` as they are, the others after points 1 to 3.** None is cleared for the kit before its Blender pictures.
+
+Checked: the code; the closed recipes of the two gates; all sixteen pictures; `walk.py` again on all eight (no place unreached, nothing WRONG); every person's way that is walked from a door; `doors.py`. Not checked: the closed recipes of the other five, and triangle counts. No Blender, no Unity.
+
+**To mend first**
+1. **The city gates lock one out on the wall at night.** The gate has hours, 5 to 23, and by the door code its leaves then open only for someone inside. Whoever stands on the wall's top at 23 stays there till 5: the parapets hold them in, and the F key that flies is only for looking round while the world is built. Give the gate no hours; a guard is there all night anyway.
+2. **The cinder gate's gallery is too low under its beams.** It is 2.03 m to the ceiling, and the beams take about 0.2 more; a body is 1.8. Leave the beams out (`dark=True`), as in Reedmoor's lamp room. And its lamp over the bench hangs 1.5 m up, 0.2 m from the head of whoever sits there: seat them at x -0.8, or stand a lamp on the floor.
+3. **The lamp makers' loft hangs its drying lamps at head height,** about 1.9 m up and lower at their foot, in three rows of up to 3.5 m past the stair's head. One walks through them to get to the middle. Hang them right under the ceiling (about 0.28 m higher), and end the rows at x 3.3, so that a lane stays free on the stair's side.
+
+**The three to look at hardest**
+- **The door on top of the wall:** right in the code. The boxes stand where the closed gate's merlons are and are as high (1.55 m drawn, 1.6 solid); one gets round the left bastion and nowhere else. But no picture shows this door from outside: the watch house is in the way in the one taken. Take one from about (-11, -3, 12). That one can stand up there at all is new for the game, so it goes to the owner with the pictures.
+- **The winding stair:** holds on paper, about 36 degrees, 4 m of headroom from one turn to the next. The lanes are 1.12 m wide round an open middle of 1.2 x 1.9 m, so the camera has little room. That can only be judged in the game.
+- **The lake pagoda's stair:** holds. From outside, the boarded end of the upper flight hangs in the open hall like a crate, and so does the drum tower's, larger. For the drum tower the boards are not needed: its landing is already 2.5 m up, and one walks under the whole flight. A wish for the shared part (structures): no side boards on a flight that begins higher than one's head.
+
+**In the game, look at** the two open halls from afar: their stairs belong to the room, not to the open building, so they may appear only as one comes near.
+
+**Small:** the gate guard's way brushes a stool (0.16 m): x 15.7 in place of 15.4. In the drum tower three ways pass 0.29 m from the stores: x -2.1 in place of -2.4.
+
+**The mends to the first five:** in, and right: the lamps, the peak pagoda's way, the court's sills, the caravanserai's stove. The Sun Pagoda's wall across its own door was a fault my reading of part 7 had missed; good that it was found. The three walked again (`sunPagoda`, `peakPagoda`, `caravanserai`): nothing WRONG. Part 7 stands for them.
+
+**`doors.py` run on all the drafts on this PC,** the other sessions' too. No wall lies across any door. It speaks up for two kinds, and neither is a wall:
+- `junk`, `junkRed`, `junkReefed`: the sail's boom ends 0.45 m before the cabin door, 1.1 m over the deck. Nothing solid, so one walks through it. Look at it in Blender.
+- `reedHut`: the thatch before its door, which its author names. It hangs to 1.5 m over the deck, a metre out, so one's head goes through it. The closed hut has it already.
+
+**`reedmoorPavilion` as mended by prep-code (20:49):** walked again, all is reached, nothing WRONG; the beams are out. The lamps of the mills, wall towers and tents are moved, and those eight walk clean too. **All ten of part 12 may now be built in Blender in a private copy.**
