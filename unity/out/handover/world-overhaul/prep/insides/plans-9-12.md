@@ -48,3 +48,11 @@ The rails of all these round decks stop a body only at spots about 2.4 m apart (
 2. From structures: walls with a door between rooms, a stair in two flights with a landing, a stair along the long side, a floor with an opening, a roof's timbers with an opening, and one open model with several front doors.
 3. From prep-code: kept places and story spots in or by these buildings. Known here: the Mother Tree is a kept place, stood at outside; the divers' landing is on the first house's deck.
 4. In Unity: does the camera behave in rooms 2.1 to 2.8 m high, and who may be put in these rooms.
+
+## What stands there: answered (point 3 above)
+From prep-code's `../insides-what-stands-there.md`, 2026-12-22. Measured from the built lands, not seen in the game.
+- Palace, divers' houses, tree houses: nothing stands in them. The plans above stay as drawn.
+- Mother Tree: its find (-4.8, -2.8, at the ground) and its kept place (0, 23.5, behind) are clear of the hall on the deck. Leave the foot of the tree and the stair alone.
+- Later buildings: `ruinedYamen` has a lair on its middle, so no solid ceiling or upper floor there. `emptyArmoury` has no roof and is walked into already. `lakePagoda`, `pirateHulk`, `tideTower` and `peakPagoda` are free.
+- **One difference:** the table says a tree house's trunk goes through the back of the house. By the recipe it does not: the trunk is that wide (y -1) only at the ground. From the deck to the house's ceiling its front is at y -0.10 to 0.26, and the back wall is at y -0.70, so 0.6 m or more is free. The whole room can be used. To be looked at in Blender.
+- Keep every `<name>Open` out of the real kit until the shared code is in: the game picks up those it finds.
