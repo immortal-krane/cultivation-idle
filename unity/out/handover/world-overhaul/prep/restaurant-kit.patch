@@ -75,10 +75,10 @@ index 00000000..a4c2bd36
 +    for s in (-1, 1):
 +        a, b = sorted((s * (DOOR / 2 + 0.12), s * (x - 0.05)))
 +        m.box((a, yw - 0.03, fl), (b, yw + 0.1, fl + 1.0 * K - 0.07), mat(BRICK), skip=('bottom',))  # brick under the windows
-+        m.box((s * (DOOR / 2 + 0.07) - 0.08, yw - 0.12, fl), (s * (DOOR / 2 + 0.07) + 0.08, yw + IN + 0.03, fl + HIGH), red['Z'])
++        m.box((s * (DOOR / 2 + 0.07) - 0.08, yw - 0.15, fl), (s * (DOOR / 2 + 0.07) + 0.08, yw + IN + 0.03, fl + HIGH), red['Z'])
 +        window((s * (x + 0.03), 2.35 * K, fl + 1.75 * K), 1.5 * K, 1.25 * K, s * 90)
 +        window((s * 2.7 * K, yw - 0.03, fl + 1.72 * K), 1.75 * K, 1.1 * K)
-+    m.box((-DOOR / 2 - 0.2, yw - 0.13, fl + HIGH - 0.015), (DOOR / 2 + 0.2, yw + IN + 0.05, fl + HIGH + 0.2), red['X'])
++    m.box((-DOOR / 2 - 0.2, yw - 0.16, fl + HIGH - 0.015), (DOOR / 2 + 0.2, yw + IN + 0.05, fl + HIGH + 0.2), red['X'])
 +
 +    # the row of pillars, the beam over it, and the porch's closed sides
 +    for px in bays:
@@ -166,7 +166,7 @@ index 00000000..a4c2bd36
 +    m, z, x, f, b = r.m, FLOOR, X - IN, WALL + IN, BACK - IN
 +    R.floor(r, -x, x, f, b, z)
 +    R.ceiling(r, -x, x, f, b, CEILING)
-+    way = [(0, WALL - 0.6), (0, WALL + 1.0)]
++    way = [(0, WALL - 0.6), (0, WALL + 2.3)]
 +
 +    # The keeper's counter, wine behind it, and the slips that say what there is today.
 +    cx, by = -0.75, b - 1.7

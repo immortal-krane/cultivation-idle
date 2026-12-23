@@ -9,7 +9,7 @@ Checked in plain Python only. **Reviewed by reading by `cleanup-1-4` (`REVIEW-FI
 | --- | --- | --- |
 | 135 | the raised granary `countryStore`, in all 16 lands (77 in the ten lands of this round, 58 in the other six) | **drafted here** |
 | 5 | houses in Cloudrest: `resCommonI`, `resPoorC`, `resRichC`, `shopCommonA`, `shopPoorB` | stay shut. One has houses on every side; the other four are on the builder's list of doors a body cannot get to (a neighbour's wall or a cliff). Their rooms exist and are used in every other house of the kind |
-| 1 | Ember's city restaurant | **drafted, waits for its review.** See "Ember's restaurant" at the end |
+| 1 | Ember's city restaurant | **drafted, read, and mended.** See "Ember's restaurant" at the end |
 
 **The "no room for" lines need no new room.** Those buildings can be entered today; every room they want is already in the kit. Only a word was missing in the plans:
 
@@ -64,7 +64,7 @@ Picture, drawn without Blender: `structures/granary-draft.jpg` (above: today's, 
 
 ## Ember's restaurant
 
-Drafted by `structures`, 2026-12-22, on paper. **Not built in Blender, not compiled, not walked in the game. Not reviewed yet.** It joins this round only if `cleanup-1-4` clears it before the kit is built. Otherwise it goes to the later rebuild, with Willowmere's mill and the other six lands' granaries. Leaving it out breaks nothing: the restaurant then stays the closed model it is today.
+Drafted by `structures`, 2026-12-22, on paper. **Not built in Blender, not compiled, not walked in the game. Reviewed by reading by `cleanup-1-4`; its three small mends (how far in guests turn aside, and the red door frame 3 cm further out) are in the patch.** It joins this round only if `cleanup-1-4` clears it before the kit is built. Otherwise it goes to the later rebuild, with Willowmere's mill and the other six lands' granaries. Leaving it out breaks nothing: the restaurant then stays the closed model it is today.
 
 Picture, drawn without Blender: `structures/restaurant-draft.jpg` (colours flat, windows blank; Blender's will have the lattice).
 
