@@ -7,7 +7,7 @@ The upper floor lies 0.6 m under the upper windows' own floor, in the timbers on
 headroom on the stair, and the sills come out a metre and a quarter high, right to look out over.
 """
 from furniture import chest, lamp, mat, stool, stores, table, tea_things, vat
-from insides import BOARDS, House, roof_end, storey_windows
+from insides import House, roof_end, storey_windows
 from sectpieces import banner, sword_rack
 
 CLOTH, DARK, WALL, LAMP = 'kitCloth7a3b34', 'timber4a4136X', 'flat74473f', '#b8402e'
@@ -53,7 +53,7 @@ h.rail((X0, Y0), (b, Y0), U)
 def watch(h, r):
     z = Z
     r.m.box((X0, Y0 + 0.04, z), (a, b, Z1 + 0.01), r.brown['X'], skip=('bottom', 'top'))
-    r.m.box((CORNER[0], CORNER[2], LID), (CORNER[1], CORNER[3], LID + 0.03), mat(BOARDS), skip=('top',))
+    r.m.box((CORNER[0], CORNER[2], LID), (CORNER[1], CORNER[3], LID + 0.03), r.brown['X'], skip=('top',))
     way = [(0, -a + 0.35), (0, -1.0)]
     T = r.at(-1.35, -0.75, z)
     table(r, T, w=0.8, d=0.8, woods=r.dark, only=(3,), sitters=[(3, way)])
