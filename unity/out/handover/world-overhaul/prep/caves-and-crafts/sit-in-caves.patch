@@ -1,0 +1,33 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
+index e096478..4337303 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Acts.cs
+@@ -113,2 +113,3 @@ namespace AscendantDao.Game
+             var beds = Fields.Sites; for (int i = 0; i < beds.Count; i++) { float r = Reach(beds[i], p); if (r < most) { most = r; best = beds[i]; } }
++            if (Underground.Now != null) { var s = Below(Underground.Now); if (s != null) { float r = Reach(s, p); if (r < most) best = s; } return best; } // the land's own places are far overhead
+             foreach (var s in Stations(keeper, TileStreamer.HereId)) { float r = Reach(s, p); if (r < most) { most = r; best = s; } }
+@@ -124,2 +125,16 @@ namespace AscendantDao.Game
+ 
++        Underground belowOf; Sites.Site below_;
++        /// <summary>Where one may sit down in a cave, or null: the mat, or the stone by the pool (caverns.py, "meditate").</summary>
++        Sites.Site Below(Underground u)
++        {
++            if (u == belowOf || u.Plan == null) return u == belowOf ? below_ : null; belowOf = u; below_ = null;
++            foreach (var q in u.Plan.places)
++            {
++                if (q.act != "meditate" || !string.IsNullOrEmpty(q.look)) continue;
++                var stand = u.Plan.transform.TransformPoint(q.at); var face = u.Plan.transform.TransformDirection(q.facing);
++                below_ = new Sites.Site { id = "seat_" + u.room.Substring(u.room.LastIndexOf('/') + 1), kind = "seat", look = "", name = u.title, stand = stand, at = stand, yaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg, room = 1f, way = new Vector3[0] }; break;
++            }
++            return below_;
++        }
++
+         /// <summary>Named places of the lands beyond the Foothills that are a craft's own ground: the craft, and where one stands for it from the
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+index 1a170d4..08c436e 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/CavernTour.cs
+@@ -46,2 +46,3 @@ namespace AscendantDao.Game
+                     if (Mathf.Abs(w.transform.position.y - at.y) > 0.7f) fault += " no floor at " + place.act + " " + place.look + " (" + N(w.transform.position.y - at.y) + " m);";
++                    if (place.act == "meditate" && k.Living && string.IsNullOrEmpty(place.look) && (Acts.Here == null || Acts.Here.Beside == null || Acts.Here.Beside.kind != "seat")) fault += " one is not asked to sit there;";
+                     float end = Time.realtimeSinceStartup + 1f; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); }
