@@ -1,3 +1,58 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/BirdsPaving.cs b/unity/AscendantDaoSteam/Assets/Editor/BirdsPaving.cs
+new file mode 100644
+index 0000000..6d1854f
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Editor/BirdsPaving.cs
+@@ -0,0 +1,41 @@
++// Whether the small birds know paving and rice water when they see them (Birds.Covered), held against the real sheets. The packed game cannot
++// read those meshes, so this asks here, of the files the builder wrote: under every point of a sheet the paint must be earth enough. Opens no
++// scene and changes nothing:
++//
++//   Unity.exe -batchmode -quit -projectPath <project> -executeMethod AscendantDao.EditorTools.BirdsPaving.Run
++//
++// unity/out/birds-paving.txt: for each land how many points of its sheets birds would take for open ground. PASS under 1 in 100 for paving.
++// The rim of a rice field may count, as its water runs half a metre in under the bank.
++using System.Collections.Generic;
++using System.IO;
++using UnityEditor;
++using UnityEngine;
++using AscendantDao.Game;
++
++namespace AscendantDao.EditorTools
++{
++    public static class BirdsPaving
++    {
++        public static void Run()
++        {
++            var points = new SortedDictionary<string, int[]>(); var worst = new Dictionary<string, string>(); var most = new Dictionary<string, float>(); var grounds = new Dictionary<string, TerrainData>(); int size = Lands.Size;
++            foreach (var guid in AssetDatabase.FindAssets("t:Mesh", new[] { "Assets/World" }))
++            {
++                string path = AssetDatabase.GUIDToAssetPath(guid), file = Path.GetFileName(path), dir = Path.GetDirectoryName(path).Replace('\\', '/'); bool paving = file.StartsWith("Paving ") && !file.StartsWith("Paving garden"), water = file.StartsWith("Water paddy") || file.StartsWith("Water level"); if (!paving && !water) continue;
++                var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path); if (mesh == null) continue; string key = dir + (paving ? " paving" : " rice water"); int[] n; if (!points.TryGetValue(key, out n)) points[key] = n = new int[3];
++                var at = new List<Vector3>(); if (paving) at.AddRange(mesh.vertices);
++                else { var v = mesh.vertices; var t = mesh.triangles; for (int i = 0; i < t.Length; i += 3) { Vector3 a = v[t[i]], b = v[t[i + 1]] - a, c = v[t[i + 2]] - a; int k = Mathf.Max(1, Mathf.CeilToInt(Mathf.Max(b.magnitude, c.magnitude))); for (int x = 0; x < k; x++) for (int y = 0; y < k - x; y++) at.Add(a + b * ((x + 0.33f) / k) + c * ((y + 0.33f) / k)); } }
++                int wrong = 0;
++                foreach (var p in at)
++                {
++                    int a = Mathf.FloorToInt(p.x / size), b = Mathf.FloorToInt(p.z / size); string of = dir + "/Ground " + a + "_" + b + ".asset"; TerrainData d; if (!grounds.TryGetValue(of, out d)) grounds[of] = d = AssetDatabase.LoadAssetAtPath<TerrainData>(of);
++                    if (d == null) { n[2]++; continue; } n[0]++; if (Birds.Earth(d, p.x / size - a, p.z / size - b, true) <= Birds.Paved) wrong++;
++                }
++                n[1] += wrong; float share = at.Count == 0 ? 0f : wrong / (float)at.Count, best; if (!most.TryGetValue(key, out best) || share > best) { most[key] = share; worst[key] = file + " " + (share * 100f).ToString("0") + "%"; }
++            }
++            var said = new List<string>(); if (points.Count == 0) said.Add("FAIL no paving and no rice water found: have the names changed?");
++            foreach (var k in points) { var n = k.Value; bool paving = k.Key.EndsWith(" paving"); said.Add((!paving ? "LOOK " : n[0] > 0 && n[1] < n[0] * 0.01f ? "PASS " : "FAIL ") + k.Key + ": of " + n[0] + " points " + n[1] + " look like open ground; the worst piece " + worst[k.Key] + (n[2] > 0 ? "; " + n[2] + " points with no ground file" : "")); }
++            string to = Path.GetFullPath(Path.Combine(Application.dataPath, "../../out/birds-paving.txt")); Directory.CreateDirectory(Path.GetDirectoryName(to)); File.WriteAllText(to, string.Join("\n", said) + "\n"); Debug.Log("[BirdsPaving]\n" + string.Join("\n", said));
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/BirdsPaving.cs.meta b/unity/AscendantDaoSteam/Assets/Editor/BirdsPaving.cs.meta
+new file mode 100644
+index 0000000..7221a2e
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Editor/BirdsPaving.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 30fa9ad65aaf4c7c919b4659381319da
 diff --git a/unity/AscendantDaoSteam/Assets/Resources/Birds.shader b/unity/AscendantDaoSteam/Assets/Resources/Birds.shader
 new file mode 100644
 index 0000000..3e06708
@@ -134,10 +189,10 @@ index 0000000..1288784
 +guid: 950fd3b350334851879f375193b519e8
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/BirdTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/BirdTour.cs
 new file mode 100644
-index 0000000..c75d9d2
+index 0000000..20851c9
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/BirdTour.cs
-@@ -0,0 +1,95 @@
+@@ -0,0 +1,77 @@
 +// Whether the small birds behave, in the packaged game (Birds.cs):
 +//
 +//   AscendantDao.exe -savecheck birds -account <dir> -out <dir> [-shots] [-only <land>]
@@ -173,24 +228,6 @@ index 0000000..c75d9d2
 +        }
 +        int Standing() { Vector3 at; float off; return Standing(out at, out off); }
 +
-+        /// <summary>Not by the rule the birds go by: how many stand within 0.7 m of a point of the paving, or over a box of rice water.</summary>
-+        int OnSheets()
-+        {
-+            var sheets = new List<MeshFilter>(); foreach (var f in FindObjectsByType<MeshFilter>(FindObjectsInactive.Exclude)) { var up = f.transform.parent; if (up != null && up.name == "Paving" || f.name.StartsWith("Water paddy") || f.name.StartsWith("Water level")) sheets.Add(f); }
-+            int n = 0; Vector3 at;
-+            for (int i = 0; i < birds.Room; i++)
-+            {
-+                if (!birds.Stands(i, out at)) continue;
-+                foreach (var f in sheets)
-+                {
-+                    var r = f.GetComponent<Renderer>(); if (r == null) continue; var b = r.bounds; if (at.x < b.min.x || at.x > b.max.x || at.z < b.min.z || at.z > b.max.z) continue;
-+                    bool on = f.sharedMesh == null || !f.sharedMesh.isReadable; if (!on) foreach (var v in f.sharedMesh.vertices) if (Flat(f.transform.TransformPoint(v), at) < 0.7f) { on = true; break; }
-+                    if (on) { n++; break; }
-+                }
-+            }
-+            return n;
-+        }
-+
 +        public IEnumerator Run(SaveKeeper keeper, string file)
 +        {
 +            k = keeper; w = k.rig.walker; dir = Path.GetDirectoryName(file); shots = Array.IndexOf(Environment.GetCommandLineArgs(), "-shots") >= 0; birds = Birds.Here; var sky = Weather.Here; string only = Route.Arg("-only");
@@ -201,7 +238,7 @@ index 0000000..c75d9d2
 +
 +            yield return Until(() => Standing() >= 3, 90f); yield return new WaitForSeconds(3f); Vector3 at, there; float off; int down = Standing(out at, out off), bad = 0;
 +            for (int i = 0; i < birds.Room; i++) { Vector3 b; if (birds.Stands(i, out b) && (!Birds.Ground(b, out there) || Mathf.Abs(there.y - b.y) > 0.06f)) bad++; }
-+            Say(down >= 3 && bad == 0, "birds in " + TileStreamer.HereId + ": " + down + " stand, " + bad + " of them not on open ground"); int sheets = OnSheets(); Say(sheets == 0, sheets + " stand in paving or rice water (read point by point " + Birds.Pieces + ", as boxes " + Birds.Boxes + ": many boxes keep them out of whole quarters)"); if (down < 3) { End(file); yield break; }
++            Say(down >= 3 && bad == 0, "birds in " + TileStreamer.HereId + ": " + down + " stand, " + bad + " of them not on open ground"); said.Add("LOOK " + Birds.Sheets + " pieces of paving and rice water known here: do any stand sunk in stones? (whether the rule finds the paving is proved in the editor: Editor/BirdsPaving.cs)"); if (down < 3) { End(file); yield break; }
 +
 +            // Up to within eight metres for the picture, then on at a walk until they are off.
 +            var back = w.transform.position - at; back.y = 0f; back = back.sqrMagnitude > 1f ? back.normalized : Vector3.forward; k.rig.ReturnNear(at + back * 8f, Quaternion.LookRotation(-back).eulerAngles.y); yield return null; yield return Until(() => !k.rig.Holding, 60f); w.enabled = true; yield return new WaitForSeconds(3f);
@@ -222,7 +259,7 @@ index 0000000..c75d9d2
 +                yield return Shot("5-with"); yield return new WaitForSeconds(0.5f); birds.none = true; yield return Until(() => birds.Awake == 0, 10f); yield return Shot("6-without"); yield return new WaitForSeconds(0.5f); birds.none = false;
 +            }
 +            // Fast through the air until the last is left behind, then down again: they must come as before.
-+            var start = w.transform.position; var ahead = w.transform.forward; w.Fly(); w.steerRun = true; w.steerTo = start + ahead * 5000f; yield return Until(() => Flat(start, w.transform.position) > 200f && birds.Awake == 0, 40f);
++            var start = w.transform.position; var ahead = w.transform.forward; w.Teleport(start + Vector3.up * 40f, w.transform.eulerAngles.y); w.Fly(); w.steerRun = true; w.steerTo = start + ahead * 5000f; yield return Until(() => Flat(start, w.transform.position) > 200f && birds.Awake == 0, 40f);
 +            float flown = Flat(start, w.transform.position); w.steerTo = null; w.steerRun = false; w.Fly(); yield return Until(() => !w.Flying, 30f); k.rig.ReturnNear(start, 0f); yield return null; yield return Until(() => !k.rig.Holding, 90f); w.enabled = true; asked = Time.time; yield return Until(() => Standing() >= 3, 150f);
 +            Say(flown > 200f && Standing() >= 3, "after a flight of " + flown.ToString("0") + " m: " + Standing() + " stand after " + (Time.time - asked).ToString("0") + " s");
 +            sky.Hold("violent:rain"); yield return Until(() => birds.Awake == 0, 12f); yield return new WaitForSeconds(5f); Say(birds.Awake == 0, "in a downpour: " + birds.Awake);
@@ -243,10 +280,10 @@ index 0000000..f064ac5
 +guid: f0b46f520fdc49f492a28b6341512e30
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Birds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Birds.cs
 new file mode 100644
-index 0000000..c79cc75
+index 0000000..a338eb2
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Birds.cs
-@@ -0,0 +1,298 @@
+@@ -0,0 +1,292 @@
 +// Small birds that come down to peck in streets, yards and fields, and burst up when somebody comes near. A flock is of one kind, and
 +// the kinds are those of the land. They come by day and in dry weather, and some time after they were scared off they are back.
 +//
@@ -338,59 +375,53 @@ index 0000000..c79cc75
 +            return sky == null || !(sky.Falling > 0.15f && (sky.Now.falls == Weather.Falls.Rain || sky.Now.falls == Weather.Falls.Snow || sky.Now.falls == Weather.Falls.Dust)) && sky.Wind < 0.6f;
 +        }
 +
-+        // Paving is a sheet laid a few centimetres over the ground, with nothing solid, and rice water is only drawn: both are known by their
-+        // names (FoothillsKits.PavingTile, FoothillsFields.VillageTile) and kept as metre squares, or as boxes where a mesh cannot be read.
-+        sealed class Covers { public readonly HashSet<long> cells = new HashSet<long>(); public readonly List<Bounds> boxes = new List<Bounds>(); }
-+        static readonly Dictionary<Scene, Covers> covered = new Dictionary<Scene, Covers>(); static readonly List<Scene> left = new List<Scene>();
-+        /// <summary>For the checks: how many pieces were read point by point, and how many only as a box.</summary>
-+        public static int Pieces { get; private set; }
-+        public static int Boxes { get; private set; }
++        // Paving is a sheet laid a few centimetres over the ground, with nothing solid, and rice water is only drawn. The packed game joins such
++        // meshes together, so their points cannot be read there: only the box round each piece is known, by its name (FoothillsKits.PavingTile,
++        // FoothillsPlants, FoothillsFields.VillageTile). In such a box the ground's paint tells: what is paved or planted is nearly all earth.
++        struct Sheet { public Bounds box; public bool whole; } // whole: the box alone will do
++        static readonly Dictionary<Scene, List<Sheet>> covered = new Dictionary<Scene, List<Sheet>>(); static readonly List<Scene> left = new List<Scene>();
++        /// <summary>For the checks: how many pieces of paving and rice water are known, and how much earth in the paint means one of them.</summary>
++        public static int Sheets { get { int n = 0; foreach (var l in covered.Values) n += l.Count; return n; } }
++        public const float Paved = 0.6f;
 +
-+        static long Cell(float x, float z) { return ((long)Mathf.FloorToInt(x) << 32) ^ (uint)Mathf.FloorToInt(z); }
-+
-+        /// <summary>One tile a call that has not been looked over yet; true when all are. Those that have gone are forgotten.</summary>
++        /// <summary>The tiles that have come in are looked over, up to the first that has something to keep off; true when none is left. Those that have gone are forgotten.</summary>
 +        static bool Known()
 +        {
-+            left.Clear(); left.AddRange(covered.Keys); Scene fresh = default(Scene); bool all = true;
-+            for (int i = 0; i < SceneManager.sceneCount; i++) { var s = SceneManager.GetSceneAt(i); if (!s.isLoaded) continue; if (covered.ContainsKey(s)) left.Remove(s); else if (all) { all = false; fresh = s; } }
-+            foreach (var s in left) covered.Remove(s); if (all) return true;
-+            var c = new Covers(); covered[fresh] = c;
-+            foreach (var root in fresh.GetRootGameObjects())
++            left.Clear(); left.AddRange(covered.Keys); bool all = true;
++            for (int i = 0; i < SceneManager.sceneCount; i++)
 +            {
-+                bool paving = root.name == "Paving"; if (!paving && root.name != "Fields and fences") continue;
-+                foreach (var f in root.GetComponentsInChildren<MeshFilter>()) if (paving || f.name.StartsWith("Water", StringComparison.Ordinal)) Cover(c, f);
++                var s = SceneManager.GetSceneAt(i); if (!s.isLoaded) continue; if (covered.ContainsKey(s)) { left.Remove(s); continue; }
++                if (!all) continue; var sheets = new List<Sheet>(); covered[s] = sheets;
++                foreach (var root in s.GetRootGameObjects())
++                {
++                    bool paving = root.name == "Paving", garden = root.name == "Garden paths"; if (!paving && !garden && root.name != "Fields and fences") continue;
++                    foreach (var r in root.GetComponentsInChildren<Renderer>()) if (paving || garden || r.name.StartsWith("Water", StringComparison.Ordinal)) sheets.Add(new Sheet { box = r.bounds, whole = garden });
++                }
++                if (sheets.Count > 0) all = false;
 +            }
-+            return false;
++            foreach (var s in left) covered.Remove(s); return all;
 +        }
 +
-+        static void Cover(Covers c, MeshFilter f)
++        /// <summary>How much of the paint is earth, its fourth layer: at a place of the tile, from 0 to 1 along each side, or the most of the nine points round it.</summary>
++        public static float Earth(TerrainData d, float u, float v, bool round)
 +        {
-+            var mesh = f.sharedMesh; if (mesh == null) return;
-+            if (!mesh.isReadable || mesh.name.StartsWith("Combined", StringComparison.Ordinal)) { var r = f.GetComponent<Renderer>(); if (r != null) { c.boxes.Add(r.bounds); Boxes++; } return; }
-+            Pieces++; var at = f.transform.localToWorldMatrix; var v = mesh.vertices; for (int i = 0; i < v.Length; i++) { v[i] = at.MultiplyPoint3x4(v[i]); c.cells.Add(Cell(v[i].x, v[i].z)); }
-+            var t = mesh.triangles;
-+            for (int i = 0; i < t.Length; i += 3)
-+            {
-+                Vector3 a = v[t[i]], b = v[t[i + 1]] - a, d = v[t[i + 2]] - a; float longest = Mathf.Max(b.magnitude, d.magnitude, (b - d).magnitude); if (longest < 1.8f) continue; // its corners are near enough together
-+                int n = Mathf.CeilToInt(longest / 0.7f); for (int j = 0; j <= n; j++) for (int k = 0; k <= n - j; k++) { var q = a + b * (j / (float)n) + d * (k / (float)n); c.cells.Add(Cell(q.x, q.z)); }
-+            }
++            if (d.alphamapLayers < 4) return 0f; int wide = d.alphamapWidth, high = d.alphamapHeight, x = Mathf.Clamp((int)(u * wide), 0, wide - 1), y = Mathf.Clamp((int)(v * high), 0, high - 1), r = round ? 1 : 0;
++            int x0 = Mathf.Max(0, x - r), y0 = Mathf.Max(0, y - r), nx = Mathf.Min(wide - 1, x + r) - x0 + 1, ny = Mathf.Min(high - 1, y + r) - y0 + 1; var mix = d.GetAlphamaps(x0, y0, nx, ny); float most = 0f;
++            for (int j = 0; j < ny; j++) for (int i = 0; i < nx; i++) most = Mathf.Max(most, mix[j, i, 3]); return most;
 +        }
 +
-+        static bool Covered(Vector3 p)
++        static bool Covered(Vector3 p, TerrainCollider ground)
 +        {
-+            foreach (var c in covered.Values)
-+            {
-+                for (int i = 0; i < 9; i++) if (c.cells.Contains(Cell(p.x + (i % 3 - 1) * 0.6f, p.z + (i / 3 - 1) * 0.6f))) return true;
-+                foreach (var b in c.boxes) if (p.x > b.min.x && p.x < b.max.x && p.z > b.min.z && p.z < b.max.z) return true;
-+            }
-+            return false;
++            bool near = false;
++            foreach (var l in covered.Values) foreach (var s in l) { if (p.x < s.box.min.x || p.x > s.box.max.x || p.z < s.box.min.z || p.z > s.box.max.z) continue; if (s.whole) return true; near = true; }
++            if (!near) return false; var d = ground.terrainData; var q = p - ground.transform.position; return Earth(d, q.x / d.size.x, q.z / d.size.z, true) > Paved;
 +        }
 +
-+        /// <summary>Trodden or bare ground, where a small bird is seen: the paint's fourth layer.</summary>
++        /// <summary>Trodden or bare ground, where a small bird is seen.</summary>
 +        static bool Bare(Vector3 p)
 +        {
-+            RaycastHit hit; if (!Solid(p + Vector3.up, p - Vector3.up, out hit)) return false; var ground = hit.collider as TerrainCollider; if (ground == null) return false; var d = ground.terrainData; if (d.alphamapLayers < 4) return false;
-+            var q = p - ground.transform.position; return d.GetAlphamaps(Mathf.Clamp((int)(q.x / d.size.x * d.alphamapWidth), 0, d.alphamapWidth - 1), Mathf.Clamp((int)(q.z / d.size.z * d.alphamapHeight), 0, d.alphamapHeight - 1), 1, 1)[0, 0, 3] > 0.4f;
++            RaycastHit hit; if (!Solid(p + Vector3.up, p - Vector3.up, out hit)) return false; var ground = hit.collider as TerrainCollider; if (ground == null) return false;
++            var d = ground.terrainData; var q = p - ground.transform.position; return Earth(d, q.x / d.size.x, q.z / d.size.z, false) > 0.4f;
 +        }
 +
 +        /// <summary>Whether a bird can fly this bend with nothing in its way.</summary>
@@ -404,9 +435,9 @@ index 0000000..c79cc75
 +        /// <summary>The open ground at a place: nothing over it, dry, not steep, and neither paved nor under rice.</summary>
 +        public static bool Ground(Vector3 p, out Vector3 at)
 +        {
-+            at = p; if (Covered(p)) return false; RaycastHit hit; if (!Solid(p + Vector3.up * 16f, p - Vector3.up * 16f, out hit)) return false;
++            at = p; RaycastHit hit; if (!Solid(p + Vector3.up * 16f, p - Vector3.up * 16f, out hit)) return false;
 +            var ground = hit.collider as TerrainCollider; if (ground == null || hit.normal.y < 0.9f) return false; at = hit.point; bool hot; if (Waters.Over(at, out hot) > at.y - 0.03f) return false;
-+            var data = ground.terrainData; var local = at - ground.transform.position; return Mathf.Abs(data.GetInterpolatedHeight(local.x / data.size.x, local.z / data.size.z) - local.y) < 0.3f; // not the shape of a tree
++            if (Covered(at, ground)) return false; var data = ground.terrainData; var local = at - ground.transform.position; return Mathf.Abs(data.GetInterpolatedHeight(local.x / data.size.x, local.z / data.size.z) - local.y) < 0.3f; // not the shape of a tree
 +        }
 +
 +        static bool Shore(Vector3 p) { bool hot; for (int i = 0; i < 6; i++) { var q = p + Quaternion.Euler(0f, i * 60f, 0f) * Vector3.forward * 7f; if (Waters.Over(q, out hot) > p.y - 1.5f && !hot) return true; } return false; }
