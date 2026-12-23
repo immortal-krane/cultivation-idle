@@ -76,3 +76,17 @@ By `cleanup-1-4`, 2026-12-23. By reading, and by comparing the author's saved dr
 - **What the trial did not have on:** `stairs-gates`, `insides-great`, `giant-roots`, `3-land-beyond`, and the kit with the new insides. All but the last patch may be on before Red Dust is built. That is why the dry run must be compared once more, with everything on.
 - **`stand-in-front` and git's own copy:** line endings, as guessed. The patch and the working file have Windows endings, git's copy does not. It goes on the working files; leave it.
 - **To look at:** the shade's western end, about 3320 E, -1768 N. Its jars and hitching rail stand 1 to 2 m from a shed and a house corner.
+
+# Each mine shows its own ore: `mine-ore.patch` (`54a67b7a`)
+By `cleanup-1-4`, 2026-12-23. By reading, and by running the draft's lump rule in a script of my own over the five models as they are in the project today. Not compiled by anybody, not run. **Verdict: cleared. Compile it before the pack.** One small mend is advised.
+
+- **The rule finds the ore.** Shared mine 149 lumps (52 copper, 52 iron, 18 jade, 27 in carts and heaps), Gorgehead 75, the trenches 80, Kunlun's quarry 8 (its carts, left alone, since it has no seam). The loose rock lies in lumps too, but under the cave's own rock paint, which the draft passes over. The ore is in the first part of each model, so only that part is searched.
+- **One piece is not ore.** In the black-iron trenches the 80th lump is the iron rim of the old shield at the foundation (2.2 E, 48 N of the cavern's own frame): a ring of fourteen sides also has 56 faces. It would be painted as black ore with a few light faces. Hardly to be seen, but the write-up says "nothing else". **Mend:** ask also for 30 different corners. A lump of rock has 30 (four rings of seven and two tips), the rim 42.
+- **Every ore in the table is one its land gives** (held against `src/data/explore.ts` by script), and every one has its colours.
+- **Readable in the pack:** the importer leaves the meshes readable (`UploadMeshData(false)` in glTFast's `MeshGenerator` too, not only for packed models), and the rooms use those meshes as they are. Still not proven in a pack. If it is wrong nothing breaks: the mine stays as it is and the cave tour says FAIL.
+- **The order is right:** the seams are made before `Show` lists the cavern's parts, so they are hidden and shown with it. What stops the player is a shape of its own and does not change.
+- **The ink will now go round the ore:** its paint has the pass the outlines are drawn from.
+- **A short hitch** is possible the first time one comes near a mine (some 25,000 points gone through and up to 50,000 made). It happens at the mouth, before the fade. Read the longest frame there.
+- **Kilnrow** has clay and no ore, and is left alone, rightly.
+
+**After the pack:** the author's list in `faults.md`. I would look at Ember first: glowing scorch iron on dark red rock is the nearest thing left to the old fault.
