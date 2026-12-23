@@ -277,7 +277,7 @@ Tell the living-world session before a new attack clip goes in: its people count
 
 ## 5. Getting them onto the new bodies
 
-Read from the owner's model session's newest game files (2026-12-23 01:38, still being worked on): `art/blender/out/likeness/players/male/mortal/male-mortal.glb` and `female/mortal/female-mortal.glb`. I asked that session to confirm; no answer yet.
+Read from the owner's model session's newest game files (2026-12-23 02:03): `art/blender/out/likeness/players/male/mortal/male-mortal.glb` and `female/mortal/female-mortal.glb`. That session has confirmed the table. **They are drafts: the owner has not approved them**, and they have not been in Unity or held a sword. Plan motions against `<sex>-mortal-game.blend`; the detailed `<sex>-mortal.blend` rests in another pose and has no sword sockets.
 
 | | Today's players | New bodies |
 | --- | --- | --- |
@@ -285,8 +285,8 @@ Read from the owner's model session's newest game files (2026-12-23 01:38, still
 | Rest turns | | the same |
 | Bone lengths and places | | different (the hips by 15 and 18 cm at rest) |
 | Clips | 42 | the same 42 names |
-| Triangles | 40,000 | about 110,000 |
-| Size | 4.91 / 5.21 MB | 5.06 / 5.14 MB, of 6 allowed on the website |
+| Triangles | 40,000 | about 118,000 (man) |
+| Size | 4.91 / 5.21 MB | 4.72 / 4.91 MB, of 6 allowed on the website |
 | Bones for robe, hair, sleeves | none | none |
 | Face | none | 10 shapes: blink, jaw, smile, frown, brows, mouth |
 
@@ -297,11 +297,13 @@ So **one clip can serve all four bodies, but the finished file cannot simply be 
 3. Check on each body: lowest foot against the floor, planted foot against speed, hand to sword at the draw, the two ends of a loop. `unity/out/models/clips.mjs` and `stride.mjs` measure most of it in seconds, without Blender or Unity.
 4. Look at it moving in the game before calling it done.
 
-**Four traps**
+**Six traps**
 - **The website reads the same player files** (`art/models/player-male.glb`, `player-female.glb`). New motions for Steam must go in a copy for Steam alone, or the website's players change too. The copying step needs one line for that.
 - **`Idle` is a measuring stick.** When models are copied to Unity, `player-surface.mjs` corrects the posture of every clip by the first frame of `Idle`. Swap `Idle` and all the others shift. Put the new standing clip under its own name (`Calm`) and let the game ask for it.
 - **The same step knows the woman by her paint's name** (`Warrior2_matmat`). The new woman has other names, so she would get the man's sash width and sheathing moment. To be mended when the new bodies go in.
 - **The boots' height** in `Walker.cs` is set for today's boots. Measure again on the new ones.
+- **The skirt stretches between the legs** at the back when the new bodies kneel or stand wide. This touches the seat, herbs, the flying sword, riding and the horse stance. Try each of those on the new body before calling it done. Nobody has yet sat one cross-legged.
+- **Blender's own export thins the clips**, up to 23 degrees off in fast ones (`Slash2`, `Dodge`). Compare after every export: `art/blender/likeness/clips.mjs` does it, and `pack.mjs` beside it copies clips key for key, with the step between the two hip heights.
 
 **Order:** new clips go on today's players first, in the Steam copy, and are tried there. When a new body replaces an old one, the same masters are fitted again. No clip is taken out until its replacement has been seen in the game. The `Sword*` clips keep every keyframe.
 
