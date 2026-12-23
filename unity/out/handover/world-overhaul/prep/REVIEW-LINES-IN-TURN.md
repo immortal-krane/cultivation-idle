@@ -1,7 +1,7 @@
 # Review: story lines each have their turn (`faults/lines-in-turn.patch`, `b29b8d46`)
 By `cleanup-1-4`, 2026-12-23, by reading and by trying the patch on a copy. Nothing compiled, nothing run.
 
-**Verdict: not cleared yet.** It waits on two things: the compile, and mend 1. Mend 2 is advised. No fault was found that stops the queue.
+**Verdict: cleared for A5, as mended in `6a6033fa`** (second reading at the foot). Below is the first reading, of `b29b8d46`: no fault that stops the queue, one mend needed, one advised.
 
 ## Can the queue get stuck? I found no way
 - **A line that is up** counts down only while its own words are on the screen. Covered, it waits; when the screen is free it is shown again for at least 3 seconds, or ends if a second or less was left. The game's own words all have an end, so the screen does come free.
@@ -38,3 +38,9 @@ With `id.Length > 0`, a moment without a land drops nothing. A line already up g
 
 ## Where it goes
 Part A5, after part A. It goes on today's files, where the story chains and the quay check already are. I found no other waiting patch that changes these four files. Pack only; nothing in the save changes.
+
+## Second reading: `6a6033fa` and `6d49d24f`
+Only what changed was read. The author compiled it outside Unity with part A's game code, exit 0; I did not repeat that. It still goes on today's files. Never run.
+- **Mend 1 is in.** Both runs wait until nothing is up, cut or due, and fail after a minute. A line that began and was not told to its end is now named as a FAIL.
+- **Mend 2 is in, with a difference I agree with:** what somebody said is kept over a border too, not only finds. It still makes sense a few seconds later. Lines about a place, a seat or an hour are dropped before they begin, and come again there. A moment without a land drops nothing.
+- **The border is now tested.** The `turns` run goes to the Southern Wilds during the first line, and the second must be told there. The game counts the land by where the player stands, not by what has loaded, so a slow load cannot make this step fail wrongly.
