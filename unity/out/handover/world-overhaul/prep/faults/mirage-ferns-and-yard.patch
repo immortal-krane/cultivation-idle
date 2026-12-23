@@ -1,0 +1,14 @@
+diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json b/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json
+index d6ce869..c3a4e73 100644
+--- a/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json
++++ b/unity/AscendantDaoSteam/Assets/World/Regions/mirageSands.json
+@@ -35,7 +35,8 @@
+   "gates": [
+     {"road": "ember", "at": [6222, -3300], "model": "tollFort", "why": "the old toll house on the dune road"}
+   ],
+-  "woods": {"thin": 0.2, "bamboo": 2, "mix": [{"kind": "deadTree", "share": 2.4, "height": [3, 6]}, {"kind": "datePalm", "share": 1.2, "height": [6, 9]}, {"kind": "twisted", "share": 0.5, "height": [4, 6]}], "shore": [{"kind": "datePalm", "share": 6, "height": [7, 12]}, {"kind": "fanPalm", "share": 2, "height": [2, 3.6]}], "blossom": 0, "swap": [["blossom", "datePalm"], ["plumBlossom", "datePalm"], ["bamboo", ""], ["greenPine", "datePalm"], ["greenPineTall", "datePalm"], ["greenPineDark", "deadTree"], ["tallPine", "datePalm"], ["huangshanPine", "twisted"], ["banyan", "datePalm"], ["roundLeafTall", "datePalm"], ["redTwisted", "datePalm"]], "grove": {"kind": "datePalm", "height": [6, 10]}, "lone": {"kind": "datePalm", "height": [6, 9]}, "bare": 0.1},
++  "colours": {"93432f": "b08256"},
++  "woods": {"thin": 0.2, "bamboo": 2, "mix": [{"kind": "deadTree", "share": 2.4, "height": [3, 6]}, {"kind": "datePalm", "share": 1.2, "height": [6, 9]}, {"kind": "twisted", "share": 0.5, "height": [4, 6]}], "shore": [{"kind": "datePalm", "share": 6, "height": [7, 12]}, {"kind": "fanPalm", "share": 2, "height": [2, 3.6]}], "blossom": 0, "swap": [["blossom", "datePalm"], ["plumBlossom", "datePalm"], ["bamboo", ""], ["greenPine", "datePalm"], ["greenPineTall", "datePalm"], ["greenPineDark", "deadTree"], ["tallPine", "datePalm"], ["huangshanPine", "twisted"], ["banyan", "datePalm"], ["roundLeafTall", "datePalm"], ["redTwisted", "datePalm"]], "grove": {"kind": "datePalm", "height": [6, 10]}, "lone": {"kind": "datePalm", "height": [6, 9]}, "bare": 0.27},
+   "posts": [
+     {"id": "mirageFerry", "name": "the Pearlhaven boat's pier", "model": "pier", "at": [8170, -2862], "facing": 285, "pool": 10}
+   ],

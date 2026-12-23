@@ -43,3 +43,43 @@ All in `prep/faults/`. Each fits today's files. The four files of game and edito
 | `giant-roots` | Blender (`trees.py -- jungleGiant`), `node unity/tools/sync-models.mjs`, a pack | `cut-pens`: roots go into the ground; a giant on a slope; the crown as before; in Blender's picture, the foot of the trunk |
 | `isles-halt-and-diver` | Isles rebuilt | dry run: both in the report (without room they are left out with only a line): the halt near 8798 E, -2026 N, the diver near 9180 E, -2948 N and 80 m or more from Grandfather Reef's terror, which wakes at 70 (else `within` 15); no other kept place moved but by the usual shuffle; then `halt-net`, `isleBones`, finds |
 | `jungle-lamps` | Venom rebuilt | `camp-night`; the report's number of lanterns goes up |
+
+## Lands 6 to 8: Mirage Sands
+
+`lands-6-8`, 2026-12-23. All 45 pictures of run `n16a` were looked at by this session: every one on the contact sheets, 13 at full size. Nothing below has been compiled or tried in the game; Unity, Blender and the game were in use.
+
+| Land | Does it read as itself? | What a player would notice first as wrong |
+| --- | --- | --- |
+| **Mirage Sands** | Yes: mud-brick towns with domes round the lake, open dunes with trees only in clumps, red rock that is rock, bleached ruins, the great sundial, the lying Watcher, the buried court with its lions. All five borders change softly | In Ninewells' bazaar a lantern hangs in front of the player's head (`bazaar-st2`). Then the hard, pale heaps of sand at the buried caravan. Then the caravan yard's loud red walls |
+
+Checks of the same run, read, not run by this session: stories 0 wrong of 17, no exceptions; sites 0 wrong of 66; every way to a lone place and every road walked to its end; nobody walks into anything. The camera is blocked in 0.5% of its looks, but that check does not see lanterns, which have nothing solid.
+
+**Mended since the second look, seen:** the dunes are no longer thin woodland; no brick drums, tiled town houses, blossom, or palms before the court's door; the way to the pagoda is clean; two borders have arches instead of columns. The Half-Buried Gate, the court and the Watcher look right from the front.
+
+### The open points
+
+**1. Lanterns before the player's head. Cause found, drafted.** Strings hang 3 m up and sag, right on the line from the camera to the player. Hung higher they would still cross that line a step later, so the mend leaves a string undrawn while it hangs between the camera and the player. `lantern-strings.patch`, a small new file. **Pack only, all lands.** Look for: strings that flicker, or go too early.
+
+**2. The heaps at the buried caravan. Cause found, drafted.** The heaps under the bell-staves are made in the game's code with flat sides and a paler yellow than the ground. The mend makes them round, in a colour nearer the ground's (measured on the picture), and leaning with the slope. `caravan-mounds.patch`. **Pack only.** The colour is an estimate: judge it at noon and in the evening. The hard piece of sand at the left edge of the same picture is not explained and not mended.
+
+**3. Ferns and flowers on bare sand** (`b-ember`; a few at `b-coast`, `b-field-back`). Cause worked out: the plan keeps them off ground with under a tenth of full grass, and the ash strip by the Ember Wastes has a quarter. The mend raises the limit to 0.27. That also clears ferns and flowers from the ground of Ninewells, Palm Gate, Potters' Shade and Saltferry; the oasis, Green Edge, the coast strip and the jungle's edge keep theirs. `mirage-ferns-and-yard.patch`. **Mirage rebuilt.** Green bushes stay.
+
+**4. The caravan yards' red walls** (`yard`). The model is Red Dust's. The same patch gives Mirage its first line of "colours", as eleven other lands have: this one red becomes a sandy brown, on the two yards only. **Mirage rebuilt.** The rooms inside are shared by all lands and keep Red Dust's colours. The raw red bank at the yard's corner is the land's own rock colour on a steep slope, and stays.
+
+### Seen, not drafted
+- Saltferry's street runs along the foot of a bank about 1.5 m high (`salt-st1`): the town stands on a level circle and the street runs at its rim. Needs the plan changed and a dry run.
+- The grey paving at the arrival ends in a straight edge on the sand (`arrive`).
+- Potters' Shade shows clay jars but no kiln (`pot-st1`). The kit has only a chimney, so a kiln would be a new model.
+- A bright green box-shaped patch in the water under the pagoda's walk (`pagoda`). Cause unknown.
+- Small: grey-blue waystones, dark blue tiles on the wells, round green trees among the palms of Palm Gate, Potters' Shade and Saltferry.
+- Not in these pictures, so still open from before: the stepped shore at `sandChest`; anything at night.
+
+### The drafts
+
+| Patch, in `prep/faults/` | Needs | Proof |
+| --- | --- | --- |
+| `lantern-strings` | pack | `bazaar-st2` and `bazaar-st1` again; then walk the bazaar and turn the camera |
+| `caravan-mounds` | pack | `caravan` again, and at 18; story beat `facesOasis/caravan` still passes |
+| `mirage-ferns-and-yard` | Mirage rebuilt (B3) | `b-ember`, `yard`, `well1`; the report's count of plants kept off bare ground rises above 62815 |
+
+Each goes on and comes off a copy of today's files cleanly and fits the working tree; the three touch different files and go on after `fen-lights` and `sound-2-actions`, which share `Wonders.cs`.
