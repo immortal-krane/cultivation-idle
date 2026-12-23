@@ -13,8 +13,8 @@ Kept by `cleanup-1-4`, who reviews and draws none of them. State: not started, d
 | `countryStore` (granary) | structures | built in a copy (`art/blender/out/_insides/out`) | **cleared** |
 | `restaurant` | structures | built in the same copy, mends 14 and 15 in (`6ab24e13`) | **cleared** |
 | shared hallway, stair and floor parts | structures | drawn (`insides/insides.py`, "The shared parts" below) | |
-| `furnacePalace` (the pattern for the rest) | structures | built in a copy, pictures in `structures/furnacePalace-inside.jpg` | asked of cleanup-1-4 |
-| `crossTower` | structures | built in a copy, pictures in `structures/crossTower-inside.jpg` | asked of cleanup-1-4 |
+| `furnacePalace` (the pattern for the rest) | structures | built in a copy, pictures in `structures/furnacePalace-inside.jpg` | **cleared as a pattern** (`REVIEW-INSIDES.md`, 6); small points 2 to 5 before the kit |
+| `crossTower` | structures | built in a copy, pictures in `structures/crossTower-inside.jpg` | **cleared as a pattern** (`REVIEW-INSIDES.md`, 6); small points 2 to 5 before the kit |
 | Unity hook-up; table of kept places and story spots inside each building | prep-code | not started | |
 | door code for great buildings (`faults/insides-great.patch`) | prep-code | drafted | **cleared on paper** (`cde4540a`; `REVIEW-INSIDES.md`, 5); not compiled |
 | `sunPagoda`, `buriedCourt` | lands-6-8 | planned on paper (`insides-great/plans.md`) | plan **cleared** (`REVIEW-INSIDES.md`) |

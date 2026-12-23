@@ -128,3 +128,27 @@
 2. A dry run with no `insides` in the kit: the same buildings, rails, vats and plants as before.
 3. "Check the insides" and the packaged tour on the first great building, before a second one goes in.
 4. How long the check takes on the Furnace Palace.
+
+## 6. The Furnace Palace and the Tower of Six Roads, built in Blender (`b0e89fe0`), 2026-12-22
+
+**Verdict: both are cleared as patterns.** Others may copy them. The five small points below should be mended before they go into the kit; none needs a new plan.
+
+**How it was checked:** all pictures looked at, the code read, and the author's walk (`walk.py`) run again on both: every place, door and corner is reached from the ground. By a check of my own on the built models: every person's place and lamp lies inside its wing, no person's straight way goes through a wall, and the far shape (`LOD2`) and height equal the closed model's. **Not tried in Unity.** That the closed models and colour sheets come out byte for byte the same is the author's check; I did not repeat it.
+
+### The three questions
+1. **The outside stair, mended in the open palace only: allowed.** Today nobody can climb to that door: the upper flight ends 0.8 m over the lower. Footprint, door and terraces stay, and in the picture the two now read as one stair. The far shape still shows the old one, so look once in the game at the distance where they change. The closed model may get the same mend later, not in the last build round.
+2. **Stairs that look open and are solid below head height: mend it.** One would walk into nothing. Board the open sides from the floor to about 2.1 m, or put stores there. It costs a few triangles.
+3. **The forge is too dark.** The fire lights only its own mouth. It has 5 of its 16 lamps: add two or three warm ones low along the melt and at the stair's foot, and keep the far corners dark.
+
+### Small, to mend
+4. **People brush the pillars.** Tower, ground floor: the clerks' ways at x ±3.4, y -5.0 pass 0.2 to 0.3 m from the pillars that end at y -5.3. The tour's body needs 0.39 m. Turn at y -4.4 instead. The guards' way in the throne room (y -3.2, pillar to -3.3) and the map room's (x -3.4, pillar to -3.6) do the same; nobody walks those while the wing has no door, but copies of them might.
+5. **`HOUSE.apart` is read by nobody now.** It is `cutOff` with `cutOffReach` in the land's plan (`insides-great-kit.md`). Take it out of `insides.py` and the table in `insides-all.md`, or the next author will trust it.
+
+### To look at in the game
+- **Lamps:** all of the palace's 24 can be lit at once, since its wings lie over each other. Measure the frame time in the hallway in the evening.
+- **"Check the insides"** wants one to get about 34 m from the palace's middle. If something stands nearer, the fault lies in the plan of the place, not in the rooms.
+- **The tower's second door** opens on the battlements, 13 m up. The tour starts there and not in the street: look at its first picture.
+
+### Seen by the author, in today's kit
+- The tower's name signs are buried in its stone foot on all four sides (seen in the picture: a strip of one shows over the door). Later, with the closed stair.
+- The live Ember set is older than its code. Whoever builds that set next will change its colour sheet: for the coordinator, before the last build round.
