@@ -10,7 +10,7 @@ The owner, 2026-12-23: "there are some buildings that the stairs needs fixing". 
 
 | | Model | What is wrong | Where | Sure? | The mend | Needs |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `compoundGate`, `compoundGateRich`: the gates of courtyard homes | The raised floor (0.45 m, the rich one 0.70 m) and its steps are only drawn. One wades through them up to the shin or knee. At the back there are no steps at all | **85**: Azure 26 + 5, Red Dust 31 + 10, Ember 10 + 3 | Sure, by the code (`build.py` gives a gate only its walls) | In the patch: floor and steps hold one up, and steps to the yard are let into the back of the floor, on no more ground | shared kit, three lands |
+| 1 | `compoundGate`, `compoundGateRich`: the gates of courtyard homes | The raised floor (0.45 m, the rich one 0.70 m) and its steps are only drawn. One wades through them up to the shin or knee. At the back there are no steps at all | **85**: Azure 26 + 5, Red Dust 31 + 10, Ember 10 + 3 | Sure, by the code (`build.py` gives a gate only its walls) | In the patch: floor and steps hold one up, and steps to the yard are let into the back of the floor, on no more ground. `stairs-gates.patch` (Unity) lays more steps down to a street that lies lower: `cleanup-1-4` found 13 gates that would have been shut without them | shared kit, three lands. **Both patches or neither** |
 | 2 | `furnacePalace` | The upper stair starts 1 m further out than its terrace, over the top of the lower stair. One is stopped at 3.4 m: **nobody can climb to the palace** | Ember 1 | Sure, by numbers and in the kit's picture | Already in its cleared inside (`meet` in `in_furnacePalace.py`), not in this patch | comes with that inside |
 | 3 | `caravanserai` | The stair to the gallery is only drawn: one walks through it, and the gallery cannot be reached | **9**: Red Dust 6, Ember 1, Mirage 2 | Sure | Already in its cleared inside, not in this patch | comes with that inside |
 | 4 | `saltTower` | A hole 1.5 m deep between the head of the steps and the floor inside. One falls into the foot of the tower | Red Dust 1 | Sure, by numbers and in the kit's picture | In the patch: a sill | set `redland`, Red Dust |
@@ -37,8 +37,9 @@ The owner, 2026-12-23: "there are some buildings that the stairs needs fixing". 
 ## Putting it in
 
 1. `git apply` `stairs.patch` with the other kit patches at the start of B1, before Blender runs.
-2. Build the shared kit and the sets named in the table, in the same run as the insides. Only the models in the patch may differ from the copy made before.
+2. Build the shared kit and the sets named in the table, in the same run as the insides. Only the models in the patch may differ from the copy made before. `bellTemple` goes in the kit with B2, or the old burner's solid box stands unseen on Frostpeak's stair until that land is built.
+   `stairs-gates.patch` goes in with the Unity patches, before Red Dust is built. It fits before or after `insides-great`. The land's report then says how many gates were given steps: about 6 in Red Dust, 4 in Azure, 3 in Ember.
 3. **No land is built only for this.** Red Dust is B1; Azure, Willowmere, Blackwind and Frostpeak are B2; Ember is B3.
 4. If Ember's or Red Dust's insides are put off, rows 2 and 3 stay broken: say so to the owner, for the palace is the worst single stair in the game.
 
-**Look at in the game:** walk through one plain and one rich gate both ways, on level ground and on a slope; villagers who pass a gate (they may walk at the ground's height, through the floor, as today); a save made while standing in a gate; the salt tower's door and its terror; the bell's lower terrace.
+**Look at in the game:** walk through one plain and one rich gate both ways, on level ground and on a slope; the 13 gates over a lower street, the deepest at 171 east, -100 north in Azure (1.28 m); villagers who pass a plain gate (they walk at the floor's height, and now go down its back steps); a save made while standing in a gate; the salt tower's door and its terror; the bell's lower terrace.
