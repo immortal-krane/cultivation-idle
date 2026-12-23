@@ -49,7 +49,7 @@ Read 2026-12-23. By reading, and by throwing the wall's dice again on paper. Not
 | Draft | Verdict |
 | --- | --- |
 | `rock-specks` | **cleared by reading** |
-| `armoury-walls` | **cleared by reading**, as mended in `cbdab28b`; look at Blender's picture before the kit takes it |
+| `armoury-walls` | **cleared by reading**, as mended in `cbdab28b`. Blender's picture (`structures/emptyArmoury.jpg`, `a6f65f01`) looked at: no fault, the kit may take it. In the game: the plaster is left out of the far model, so see whether the walls change colour noticeably on walking up |
 
 ## `rock-specks`
 - **Every other land is painted as before.** The sum was only moved into `SteepRock`. It now stops early at a slope of 0.4 or less, where both its parts were nought already. Without "specks" the list is empty.
