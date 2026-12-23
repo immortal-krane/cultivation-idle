@@ -875,3 +875,32 @@ Found from Red Dust's 30 WRONG houses in B1. Worked out on paper from the built 
 **Walked in the game (lands-13-16, 2026-12-23, A5's pack):** all 30, in, to one place or up the stair, and out. 27 pass, the four not settled below among them; only the three `wtDustTallHouse` fail, 1.5 to 1.6 m up the stair. So the fault is older than B1.
 
 **Left as it is, will still say WRONG:** stretched houses, where a bed or seat is just past the check's fixed 1.6 or 1.25 m: three inns and `resCommonG` at 2327 and 2372 E in Red Dust, and the seven wide `wtTallHouse` of Willowmere (6) and Blackwind (1). Four more there are not settled: `resCommonE` 2083, `resCommonI` 2057, `resCommonG` 2226 (the walking body sticks on one way, on paper all is reached) and `resCommonI` 2607.
+
+## The dark hall in Kilnrow's mine (run list 14) `mine-lamps.patch`
+**Is one lamp enough? No.** I worked out how much light falls on each thing from the lamps' places and the game's own formula; it fits B1's pictures well (a lit brick top: 109 worked out, 113 in the picture). One lamp by the back wall mends only the two brick stacks there.
+
+| Light that falls on it | Now | One lamp | This patch |
+| --- | --- | --- | --- |
+| The two stacks at the back, front | 0.10, 0.13 | 0.22, 0.33 | 0.21, 0.30 |
+| The burnt bricks at the right, top | 0.14 | 0.14 | 0.34 |
+| Jars in the middle of the vault | 0.04 | 0.04 | 0.17 to 0.35 |
+| The player's back at the hall's mouth | 0.00 | 0.00 | 0.72 |
+
+**What it does** (`caves.py`, only in `kilnrow`):
+- a lamp in front of the back bricks, 1.1 m beside the miner, not over them;
+- a lamp in the middle of the vault, between two that hung 11 m apart;
+- a small lantern set down against the wall where the way comes into the hall. It is what lights the player's back;
+- the hall's right lamp hangs 1.8 m nearer the burnt bricks.
+
+**Clear of things:** the hanging ones are 2.5 m or more over the floor at their underside (the player is 1.8). The one set down stands where the roof is only 1.7 m high, so nobody walks there, and it is under the camera. No ore, bricks or jar within 2 m of any. Lanterns stop nobody, here as before.
+
+**Tried:** built with stand-ins, no Blender. Triangles 26,948 before, as in the kit, and 27,464 after. The rock, all 28 solid boxes and all 8 places are the same to the number.
+
+**Not mended:** where the player stands with their back to a wall and the lamp in front, their back stays dark (pictures 5 and 6), as in every mine. The grey cast on dark bricks and jars is most likely the day sky mirrored in them, which run list 13 turns down: they get darker still where no lamp reaches, so it is best to take 14 with 13.
+
+**Steps for lands-13-16** (no land build):
+1. `git apply unity/out/handover/world-overhaul/prep/faults/mine-lamps.patch`. It keeps the three lines already changed in `caves.py`.
+2. Build the kit with `--set caves`. The set holds four mines (Kilnrow, Kunlun, the Battlefield, Soul Valley) and writes all four again. Only `cavern_kilnrow` may differ in shape; no new colour, so the sheet `steamKit_caves.png` should stay as it is.
+3. `sync-models.mjs`, then "Ascendant Dao / World / Make the rooms again", then the pack.
+
+**Proof:** `-savecheck under -shots`. `under-redDust-mineKilnrow-3-stand` (the player's back has colour, the burnt bricks are red), `-4-stand` (both stacks at the back plain to see, a lantern above them, not over the miner) and `-6-stand` (the jars' own colours). The line for the Kilnrow diggings must still say PASS, 7 places, and a frame about as long as before (3.2 ms in B1): three more lights.
