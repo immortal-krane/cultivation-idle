@@ -1,8 +1,8 @@
 # Play all 16 lands: a guide for the owner
 
-**Play the newest checked build,** in `unity\Builds\World`, packed on 23 December at 08:24. It has all 16 lands and both quick updates. **Close the game by about noon:** that folder will then be replaced by the build with the new Red Dust.
+**Play the newest checked build,** in `unity\Builds\World-a5`. It has all 16 lands and both quick updates. It is a kept copy, so you can play it at any time: no new build replaces it.
 
-The start commands in section 2 pick the build for you. If `World` has changed, they start `unity\Builds\World-a1` instead: the first quick update of 06:27, a copy kept beside it. It lacks the sounds for blows, beasts, people and crafts, and has thin black lines on bare ground. `World-owner-2026-12-22` is your older copy. It has none of this, and nothing here touches it.
+The start commands in section 2 open it for you. If it is ever missing, they start `unity\Builds\World-a1` instead, the first quick update. That one lacks the sounds for blows, beasts, people and crafts, and has thin black lines on bare ground. Do not play from `unity\Builds\World`: it is where new builds are made. `World-owner-2026-12-22` is your older copy. It has none of this, and nothing here touches it.
 
 **What the checks say:** both updates passed, with no errors logged. Nobody has played them by hand, and **nobody has listened to a single new sound.**
 
@@ -86,7 +86,7 @@ If you do only a few things, do these, from the top.
 - **What is written instead:** made-up people in `unity\out\playtest`. That folder is made at the first start. Throw it away whenever you like.
 - **What is shared:** settings only, such as volume and keys.
 
-**Do not start the game by double-clicking.** That opens the normal save. **Never put a copy of a website save in the playtest folder.**
+**Your own character** is not in these starts: they use separate test characters. Yours opens only when the game is started without `-account`, for example by double-clicking it. Do not do that with a build you are only trying out. **Never put a copy of a website save in the playtest folder.**
 
 **One game at a time.** The automatic checks and your play spoil each other. If the start command says the game is already running, try again later. If you are told that checks are about to run, close the game first.
 
@@ -96,12 +96,12 @@ Paste this once into a PowerShell window, and keep that window open. It starts n
 function Play-Steam([ValidateSet('traveller','beginner','fighter','general','stairbreaker')][string]$Who = 'traveller', [string[]]$More = @(), [switch]$Easy) {
     $repo = "$env:USERPROFILE\Project\cultivation-idle"; $name = $Who; if ($Easy) { $name = "$Who-easy" }; $save = "$repo\unity\out\playtest\$name"
     $tools = "$repo\unity\out\handover"; $game = $null
-    foreach ($b in @(@('World', 4350709527), @('World-a1', 4350833833))) {
+    foreach ($b in @(@('World-a5', 4350709527), @('World-a1', 4350833833))) {
         $pack = Get-Item "$repo\unity\Builds\$($b[0])\AscendantDao_Data\data.unity3d" -ErrorAction SilentlyContinue
         if ($pack -and $pack.Length -eq $b[1]) { $game = "$repo\unity\Builds\$($b[0])"; break }
     }
     if (-not $game) { Write-Warning 'Neither checked build is there. Not started. Tell the coordinator.'; return }
-    if ($game -like '*World-a1') { Write-Warning 'The newest checked build has been replaced. Starting World-a1, the first quick update.' }
+    if ($game -like '*World-a1') { Write-Warning 'World-a5 is missing or changed. Starting World-a1, the first quick update.' }
     if (Get-Process AscendantDao -ErrorAction SilentlyContinue) { Write-Warning 'The game is already running. The automatic checks may be using it. Not started. Try again later, or ask the coordinator.'; return }
     if ($Who -ne 'traveller' -and -not (Test-Path "$save\acc\slot0.json")) {
         New-Item -ItemType Directory -Force "$save\acc" | Out-Null
