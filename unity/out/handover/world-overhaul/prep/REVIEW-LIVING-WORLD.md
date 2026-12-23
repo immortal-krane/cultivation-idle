@@ -96,3 +96,8 @@ Read by `cleanup-1-4`, 2026-12-23. By reading only: not compiled, not run. **Not
 - **States:** no bird can hang for ever: every `lasts` ends, and one that goes off is put out. A flock does come back after a burst, but for fault 1.
 - **Shader:** the turning, the bend and the wing's hinge are right, and the beak just meets the ground at the deepest dip. The shape's faces and the 2,496 points are right. It has no depth pass, which does no harm with today's settings (`m_DepthPrimingMode: 0`).
 - **No shadow:** agreed, they may seem to float. The pictures decide; a soft dark spot under each would do.
+
+## Fireflies and butterflies, mended (`a203a0c9`), 2026-12-23
+**Cleared by reading.** All five findings are mended; only what changed was read. Not compiled, not run, not seen. It goes in only after the owner has been told, with a picture.
+- The height follows the ground's lean, also when they give way. The corners are asked, and the lines to them. The check now fails without a working shader, looks at the round with its own eyes, and wants none in a barren land that has grass.
+- **One small thing, not needed first:** a post or trunk 1.6 m straight along x or z is missed, as only the diagonals are tested, while the check does look there and allows two. With 60 fireflies near a wood it may say FAIL by chance. Four more lines, from corner to corner, close that.

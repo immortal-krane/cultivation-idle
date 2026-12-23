@@ -180,6 +180,17 @@ Two runs with one pack between them, so that a stop loses little.
 
 ---
 
+# Room for what is being drafted
+None of this holds up part A. Each goes in when it is drafted, read by somebody else and cleared; its author says what it needs.
+
+| What | Who | State, 2026-12-23 | Where it may go |
+| --- | --- | --- | --- |
+| **Fireflies and butterflies**, `living-world/2-fireflies-butterflies` | living-world | cleared by reading; the owner is being told | part A, a group of its own after group 2, if the owner has nothing against it. Pack only. Check: `-savecheck smalllife -shots`, 4 to 8 min |
+| **Small birds**, `living-world/3-small-birds` (owner: "Yes, make them") | living-world | read, four things to mend | part A if mended in time, else the pack of B1. Pack only. Check: `-savecheck birds -shots`, 4 to 8 min |
+| **Stairs that need fixing** (owner) | structures | being looked for | a mended model needs its kit set and its lands built again: with that land in B1, B2 or B3 |
+| **Clouds one can fly through** (owner) | lands-6-8 | being drafted | to be said by its author |
+| **The land beyond the border**, to be seen and not entered (owner) | lands-6-8 | being drafted | to be said by its author |
+
 # Waiting on the owner: not in this round
 - **Listening:** the land sounds of group 6 may be in the pack, but are not finished until heard. The 25 nature recordings (`unity/out/sounds/listen.html`): keep or drop each.
 - **The mill's words.** With the wheel in the water, "A mill whose wheel turns without water" is no longer true, here and on the website. Ready lines: `faults.md`, 43. The mill can be built before they choose, but the words will be wrong until then.
