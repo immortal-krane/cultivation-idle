@@ -16,6 +16,7 @@ Kept by `cleanup-1-4`, who reviews and draws none of them. State: not started, d
 | `furnacePalace` (the pattern for the rest) | structures | drawn, being built in a copy (`art/blender/out/_great`) | |
 | `crossTower` | structures | not started, after the palace | |
 | Unity hook-up; table of kept places and story spots inside each building | prep-code | not started | |
+| door code for great buildings (`faults/insides-great.patch`) | prep-code | drafted | **not cleared**: faults 1 to 5 (`REVIEW-INSIDES.md`, 2) |
 | `sunPagoda`, `buriedCourt` | lands-6-8 | planned on paper (`insides-great/plans.md`) | plan **cleared** (`REVIEW-INSIDES.md`) |
 | `caravanserai` | lands-6-8 | planned on paper | plan **cleared, with change 4** |
 | `bellTemple` | lands-6-8 | planned on paper | plan **not cleared**: changes 1 to 3 |

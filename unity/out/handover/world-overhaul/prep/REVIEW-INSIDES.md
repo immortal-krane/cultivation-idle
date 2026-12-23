@@ -38,3 +38,35 @@
 
 ### Seen in passing, not part of this
 - The censer on the bell temple's lower terrace stands in the middle of the second outer stair (y -14.8; the stair runs out to -15.8). One can pass on either side. A mend for whoever draws `bellTempleOpen`, in both models.
+
+## 2. The door code for great buildings, by prep-code (`faults/insides-great.patch`, `a5d3db09`), 2026-12-22
+
+**Verdict: not cleared yet.** 1 to 5 must be mended; 6 to 9 are small. The design is sound. A building without `insides` comes out as today, with one exception (1).
+
+**How it was read:** every line, in a private copy of the scripts with `insides-door` and `restaurant-door` under it; all three apply. **Not compiled, not run.** Line numbers are those of the patched files.
+
+### To mend
+1. **The Buried Court changes before it has any chambers.** The new line in `Behind` (`FoothillsPlaces.cs:177`) is read in two more places that do not ask whether `cavernCourt` exists: `FoothillsKeeper.cs:62` marks the court as a way underground on the map and in the saves' list of places, and `FoothillsPlants.cs:206` clears plants before it as before a cave. `CavernTour` would then fail it: "no way in". So the next build of Mirage is not as today. Ask `caverns.Contains(...)` in one shared helper, or put the line in with the cavern.
+2. **The cavern tour cannot enter the court once it has them.** `CavernTour.cs:35` walks to z -9. The court's entry box is z -10.35 to -11.65. Walk to a point past that mouth's own entry instead.
+3. **People in the Sun Pagoda come out squashed.** `Household.cs:207` puts a body under `door.frame.parent`. That was the tile's root; now the frame is "Inside n", so its parent is the building, with the building's scale: 0.9 in depth there. Bodies are thinned one way and skewed as they turn. Give `House` the root to put bodies under.
+4. **The tour of the packaged game skips every stair in a great building and does not say so.** `RoomTour.cs:166` looks for `_RAMP` under the Doorway. The ramps hang on the building, one step up. It then reports "in and out" as a pass. Search from the building, or say "its stair was not walked".
+5. **People upstairs appear before your eyes** in a wing that has a door. `insides-great-kit.md`, rule 5, says they do not. `Household.cs:189` refuses it only for `still`. Refuse it for every great inside where the place is not on the door's floor. Leave ordinary houses as they are.
+
+### Small
+6. **A door's way in is kept clear right across the plot** (`GreatInsides.cs:121`). For the caravanserai's rooms that is over the yard, through the other wall and 1.6 m beyond, where rails and vats stand by plan. A door on an upper floor facing its own yard should keep clear only its `step`. Look at the dry run for things that go missing.
+7. **`NotReady` lets two slips through:** a `joined` wing without `entry` (it is then read as 0, 0, 0, never as missing), and a door with `w` or `h` of 0. Report both.
+8. **Mirrored buildings:** `Household.cs:201` and `Acts.cs:145` turn people and the workbench by the sign of `localScale.x`, which is always 1 on "Inside n". Use `lossyScale.x`. No landmark is mirrored today (`FoothillsLandmarks.cs:25`), so nobody would see it yet.
+9. **A building without a kit variant** (`k.v` null) would stop the build in `GroundUnder` (line 135) and `HeightOf` (line 44). None has `insides` today. One guard in `Deep`'s callers is enough.
+
+### Your four questions
+1. **As today without `insides`:** yes for `Doorway.Update`, `RoomCheck`, `RoomTour`, `AtDoor`, `Doorsteps` and `FromTheStreets`, read branch by branch. The exception is fault 1.
+2. **Compile:** I found nothing that should fail. That is reading, not proof.
+3. **Two insides that overlap:** right. Going from A to B, `Hall` moves to B and the 50 degrees stay; stepping back does the same the other way. If the boxes do not overlap, there is up to 0.2 s at 40 degrees, so keep the rule of 0.3 m. Loading, showing and lamps by wing are right.
+4. **`apart`:** not refused, but not as it stands. Any text in the kit now turns a failure into a line that the headline does not count. Three conditions:
+   - The kit also gives **how far one must get** (`apartReach`, metres from the middle: the edge of the deck or rock), and less than that is still WRONG.
+   - The report's first line counts them: "n stand apart, to be looked at".
+   - Each is named in `insides-all.md` with its reason, and somebody has looked at it before it counts as finished.
+
+### Good to know
+- "Check the insides" floods the whole building again for each wing, two or three times over. One flood per front door would do for all its wings, if the palace takes too long.
+- A side door inside a gate's passage sets down anybody who rides within about 2 m of it. Keep such doors out of the passage, or look at it.
