@@ -46,7 +46,7 @@ The Buried Court (Mirage, `cavernCourt`) is drafted elsewhere and is not counted
 **One exception:** make no `cavern_redDust` before Red Dust is rebuilt. Until then both its mouths ask for the same thing, and Kilnrow would show the cinnabar cavern.
 
 ## 3. Step two: a shape and a history for each (Blender by code, then "Make the rooms again" and a pack)
-All go into the `caves` set, which has its own colour sheet: the shared kit is not built again and nothing that stands changes. The mouths stay. Each keeps places to stand for ore and miners, so the household and the checks work as they are.
+All go into the `caves` set, which has its own colour sheet: the shared kit is not built again and nothing that stands changes. The mouths stay. Each keeps places to stand for ore and miners, so the household and the checks work as they are. **People come only where the plan has `stand` places with the look `miner`:** without one a new cavern is empty.
 
 Rules for all: a loop, so nobody walks the same way back; one side chamber one can miss; one thing seen from the hall that says where one is; daylight or a marked way at the exit. The histories are small ones about the people who dug there. None touches the main story.
 
@@ -109,15 +109,17 @@ Today one can only cook in other lands (inns and teahouses). Every other craft m
 | `star-terrace-name` | `places.ts`, `places.test.ts` | with the one above. The engine must be put into the game before the pack, as always |
 | `mine-rock-by-land` | `Underground.cs`, `CavernTour.cs` | any |
 | `sit-in-caves` | `Acts.cs`, `CavernTour.cs` | **after `crafts-elsewhere`** |
+| `dry-mines-quiet` | one line of `Soundscape.cs` | **after `mine-rock-by-land` and `home-and-sound/sound-1-lands`**. Without it the dry mines (Mirage, Ember, Red Dust, Battlefield) drip |
 
 **Tried:** on throwaway indexes of today's HEAD all four go on in this order and come out again, both with `insides-great` in first and without it. The first three also fit the working files as they are now.
+**Mended after `REVIEW-CAVES-AND-CRAFTS.md`:** the check now compares the rock's land with the mine's own, and `mine-rock-by-land` goes on before or after the home patches. The four and home and sound were tried in both orders, with and without `insides-great`, and `dry-mines-quiet` last.
 **Not tried:** no compile, no test run, nothing seen in the game. The standing places come from the drawings and the built lands' positions, not from walking there.
 
 ### Checks
 1. After applying: Unity's console, 0 errors.
 2. `npm test -- src/steam/places.test.ts -t "star terrace beyond the Foothills"`: 1 passed.
 3. After the pack: `python unity/out/handover/acts/acts-check.py -only elsewhere -shots`. Seven lines must say PASS. It says FAIL by name if there is no floor, if something stands in the way, or if the craft is not offered. Look at the pictures: is the kneeling figure clear of the sphere, and the smith clear of the slag?
-4. `AscendantDao.exe -savecheck under -shots`: every line PASS, with the cavern's name. Each mine outside the Foothills must say "in the rock of" its land, or its own cavern. Azure's four must read as before. **Look at all ten mines at full size**: the colours were chosen on paper, and Frostpeak and Mirage are the likeliest to be too bright.
+4. `AscendantDao.exe -savecheck under -shots`: every line PASS, with the cavern's name. A mine in another land's rock says FAIL and names both lands. Azure's four must read as before. **Look at all ten mines at full size**: the colours were chosen on paper, and Frostpeak and Mirage are the likeliest to be too bright.
 5. The Spring Cave and the Hermit's cave are asked to be sat in, in the same check.
 
 **Likeliest faults:** people of the sect standing where one is to work, or the smelter's ground falling away at its side. No kept place (seat, spot, find) lies within 40 m of any of the six, by today's reports, so none can take the prompt.
