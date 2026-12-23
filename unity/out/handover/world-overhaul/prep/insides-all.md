@@ -13,8 +13,8 @@ Kept by `cleanup-1-4`, who reviews and draws none of them. State: not started, d
 | `countryStore` (granary) | structures | built in a copy (`art/blender/out/_insides/out`) | **cleared** |
 | `restaurant` | structures | built in the same copy, mends 14 and 15 in (`6ab24e13`) | **cleared** |
 | shared hallway, stair and floor parts | structures | drawn (`insides/insides.py`, "The shared parts" below) | |
-| `furnacePalace` (the pattern for the rest) | structures | drawn, being built in a copy (`art/blender/out/_great`) | |
-| `crossTower` | structures | drawn, being built in the same copy | |
+| `furnacePalace` (the pattern for the rest) | structures | built in a copy, pictures in `structures/furnacePalace-inside.jpg` | asked of cleanup-1-4 |
+| `crossTower` | structures | built in a copy, pictures in `structures/crossTower-inside.jpg` | asked of cleanup-1-4 |
 | Unity hook-up; table of kept places and story spots inside each building | prep-code | not started | |
 | door code for great buildings (`faults/insides-great.patch`) | prep-code | drafted | **cleared on paper** (`cde4540a`; `REVIEW-INSIDES.md`, 5); not compiled |
 | `sunPagoda`, `buriedCourt` | lands-6-8 | planned on paper (`insides-great/plans.md`) | plan **cleared** (`REVIEW-INSIDES.md`) |
@@ -26,7 +26,7 @@ Kept by `cleanup-1-4`, who reviews and draws none of them. State: not started, d
 | `bloodHall`, `bloodTower` | nobody | untouched unless the owner says yes | |
 
 ## The shared parts
-Written by `structures`. The code is `insides/insides.py`; the pattern to copy is `insides/in_furnacePalace.py`. Tried on paper with the Furnace Palace; the Blender pictures come next.
+Written by `structures`. The code is `insides/insides.py`; the pattern to copy is `insides/in_furnacePalace.py`. Built in Blender in a copy with the Furnace Palace and the Cross Tower: the closed models and the colour sheets come out the same, byte for byte, as without it. Not tried in Unity.
 
 **One building, one new file:** `prep/insides/in_<name>.py`, with `HOUSE = House(...)`. It is found by its name, so nobody edits another file. The closed building is drawn by its own recipe and your rooms are **cut out of it**, so the outside, the footprint and the far shape cannot change. `insides-parts.patch` (after `insides-kit` and `restaurant-kit`) is the only change to the shared kit code. What comes out is what `insides-great.patch` reads.
 
@@ -62,6 +62,13 @@ Then `furnish`, one function a wing, puts in what `furniture.py` and `sectpieces
 | Colours | Rooms wear the shared sheet only. **Never run the closed building's recipe or its colours from a room**: they are on its land's own sheet |
 
 **It does not do** round or sloping walls (line them yourself, or draw a square room in a round tower), nor cut a recipe's own slopes out of what stops you: keep rooms clear of the building's outside stairs.
+
+**Putting a cleared building in the kit** (not for the last round)
+1. Apply `insides-kit`, `restaurant-kit`, `insides-parts`. Copy `insides/insides.py` and the cleared `insides/in_*.py` into `art/blender/steamkit/`. Leave out the files that are not cleared: every one that lies there is built.
+2. Build the shared kit, then the set of each building (`--set ember`, `--set redland`). The log must say `SHEET kept as it was`. The open building is a guest on its set's sheet: it moves no colour.
+3. `insides-great.patch` goes in Unity before its models do. Then the kit is packed, the land rebuilt, and "Check the insides" run.
+
+**Seen from inside in Blender:** `insides/inside_look.py`, with the same views as `try.sh ... look`.
 
 ## Order
 

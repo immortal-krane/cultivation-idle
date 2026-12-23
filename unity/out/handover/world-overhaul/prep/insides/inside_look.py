@@ -58,6 +58,7 @@ lamps = []
 for q in [q for n in ROOMS for q in rows[n]['sockets']['lights']]:
     d = bpy.data.lights.new('lamp', 'POINT')
     d.energy, d.color, d.shadow_soft_size = 14 * q['reach'], (1, 0.78, 0.52), 0.25
+    d.use_shadow = False  # it hangs inside its own paper
     o = bpy.data.objects.new('lamp', d)
     o.location = (q['x'], q['y'], q['z'])
     scn.collection.objects.link(o)
