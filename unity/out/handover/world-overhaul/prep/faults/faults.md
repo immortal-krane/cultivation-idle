@@ -892,7 +892,7 @@ Found from Red Dust's 30 WRONG houses in B1. Worked out on paper from the built 
 - a small lantern set down against the wall where the way comes into the hall. It is what lights the player's back;
 - the hall's right lamp hangs 1.8 m nearer the burnt bricks.
 
-**Clear of things:** the hanging ones are 2.5 m or more over the floor at their underside (the player is 1.8). The one set down stands where the roof is only 1.7 m high, so nobody walks there, and it is under the camera. No ore, bricks or jar within 2 m of any. Lanterns stop nobody, here as before.
+**Clear of things:** the undersides of the hanging ones are about 2.4 m or more over the floor (the player is 1.8). The one set down stands where the roof is only 1.7 m high, so nobody walks there, and it is under the camera. No ore, bricks or jar within 2 m of any. Lanterns stop nobody, here as before.
 
 **Tried:** built with stand-ins, no Blender. Triangles 26,948 before, as in the kit, and 27,464 after. The rock, all 28 solid boxes and all 8 places are the same to the number.
 
