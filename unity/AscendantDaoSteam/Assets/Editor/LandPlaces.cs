@@ -9,7 +9,7 @@
 //              `over` is how far its middle is out from the shore, `rides` how high its foot is over the water
 //   "isles"    { id, name, model, size, near, radius, keeps, walk }: an island made in a lake, a building on it and a stone walk
 //              out to it; with walk false, a thing frozen into the lake's own ice
-//   "seats"    quiet places to sit: { id, name, at, within, on }, where `on` is "shore", "hill", "wood" or "field"; "face": [east, north] is what one sits down to look at
+//   "seats"    quiet places to sit: { id, name, at, within, on }, where `on` is "shore", "hill", "wood" or "field"; "face": [east, north] is what one sits down to look at, "view" how many metres of trees are kept out of the way (50, or 9 in a wood)
 //   "climb"    how far from a road a secret of the heights may lie, in metres
 //   "hunts"    the website's hunting grounds, by id; "banks" and "plots" { name, at }; "mines" where the ore is thickest
 //
@@ -215,13 +215,15 @@ namespace AscendantDao.EditorTools
         /// <summary>The website's landmarks, hidden place and lair, where the plan has put them.</summary>
         /// <summary>Kept places one stands on (the plan's "stand": metres out front of its middle), by the id they keep.</summary>
         static readonly Dictionary<string, float> standOn = new Dictionary<string, float>();
+        /// <summary>And how high over the water the floor there is (the plan's "floor"): the ground under it is the sea's bed, which nobody is set down on.</summary>
+        static readonly Dictionary<string, float> floorOn = new Dictionary<string, float>();
 
         static void KnownPlanned(Dictionary<string, Vector2[]> known)
         {
             var list = land.plan["places"]; if (list == null) return;
             var kept = new List<JsonValue>(list.Items); if (land.plan["isles"] != null) kept.AddRange(land.plan["isles"].Items); if (land.plan["posts"] != null) kept.AddRange(land.plan["posts"].Items);
-            standOn.Clear();
-            foreach (var j in kept) { if (j["keeps"] == null) continue; var p = places.Find(q => q.id == j["id"].AsString()); if (p != null) known[j["keeps"].AsString()] = new[] { p.c, p.front }; if (p != null && j["stand"] != null) standOn[j["keeps"].AsString()] = Num(j, "stand", 6f); }
+            standOn.Clear(); floorOn.Clear();
+            foreach (var j in kept) { if (j["keeps"] == null) continue; var p = places.Find(q => q.id == j["id"].AsString()); if (p != null) known[j["keeps"].AsString()] = new[] { p.c, p.front }; if (p != null && j["stand"] != null) standOn[j["keeps"].AsString()] = Num(j, "stand", 6f); if (p != null && j["floor"] != null) floorOn[j["keeps"].AsString()] = Num(j, "floor", 0f); }
         }
 
         /// <summary>A named list of points in the plan ("banks", "plots"); empty where it has none.</summary>
@@ -243,7 +245,7 @@ namespace AscendantDao.EditorTools
             var list = land.plan["seats"]; if (list == null) return;
             foreach (var j in list.Items)
             {
-                string on = j["on"].AsString(); float view = on == "wood" ? 9f : 50f; System.Func<Vector2, Vector2> front = on == "shore" ? (System.Func<Vector2, Vector2>)(p => ToWater(p, 14f)) : on == "wood" ? (System.Func<Vector2, Vector2>)Down : BestOutlook;
+                string on = j["on"].AsString(); float view = Num(j, "view", on == "wood" ? 9f : 50f); System.Func<Vector2, Vector2> front = on == "shore" ? (System.Func<Vector2, Vector2>)(p => ToWater(p, 14f)) : on == "wood" ? (System.Func<Vector2, Vector2>)Down : BestOutlook;
                 bool faces = j["face"] != null; if (faces) { var to = U(EN(j["face"])); front = p => (to - p).normalized; }
                 seat(Reserve(rnd, "seat", j["id"].AsString(), j["name"].AsString(), "", room, new Rule { near = U(EN(j["at"])), within = Num(j, "within", 300), tries = 9000, front = front, score = (p, k) =>
                 {

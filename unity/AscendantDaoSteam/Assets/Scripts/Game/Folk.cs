@@ -47,7 +47,7 @@ namespace AscendantDao.Game
             { "fangYuqing", new Stand("azureFoothills", -906.0f, 240.0f, -1202.0f, 0) },
             { "kongJue", new Stand("frostpeak", -4144.7f, 171.99f, -2933.5f, 25) },
             { "jingYuan", new Stand("frostpeak", -4161.3f, 171.99f, -2935.3f, 25) },
-            { "moGang", new Stand("frostpeak", -4083.3f, 143.23f, -2919.6f, 0) },
+            { "moGang", new Stand("frostpeak", -4077.8f, 143.03f, -2922.0f, 0) },
             { "yeWushuang", new Stand("blackwindMarsh", 2495.9f, 2.65f, 3297.8f, 0) },
             { "hongLingxi", new Stand("blackwindMarsh", 2509.5f, 2.65f, 3297.2f, 0) },
             { "zhaoYin", new Stand("blackwindMarsh", 2490.5f, 2.65f, 3297.2f, 0) },

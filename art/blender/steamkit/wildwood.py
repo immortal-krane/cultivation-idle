@@ -163,7 +163,9 @@ def _deck(m, cols, at, r, z, lod, inner=0.0, gaps=()):
     wood, dark, n = P.flat('#9a7a50', name='woodDeck', bands=True), G.dot('#5f452d'), (24, 14, 8)[lod]
     M = Matrix.Translation((at[0], at[1], 0))
     m.lathe([(0 if not inner else inner, z - 0.02), (r, z), (r, z - 0.3), (0 if not inner else inner, z - 0.32)], wood, n=n, smooth=False, M=M)
-    for wx, wy in ((0.94, 0.34), (0.82, 0.57), (0.57, 0.82), (0.34, 0.94)):
+    steps = 4 if lod == 2 else max(10, round(r * 1.3))
+    for k in range(steps):  # its floor, in boxes that fill the round out to where the rail stops you: four left holes at the rim
+        wx, wy = math.cos(math.pi / 2 * (k + 0.5) / steps), math.sin(math.pi / 2 * (k + 0.5) / steps)
         cols.append(((at[0] - r * wx, at[1] - r * wy, z - 0.3), (at[0] + r * wx, at[1] + r * wy, z)))
     if lod == 2:
         return
@@ -177,8 +179,10 @@ def _deck(m, cols, at, r, z, lod, inner=0.0, gaps=()):
         m.strut((*pa, z + 0.95), (*pb, z + 0.95), 0.09, 0.09, dark)
         if lod == 0:
             m.strut((*pa, z + 0.5), (*pb, z + 0.5), 0.05, 0.05, dark)
-        x, y = (pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2
-        cols.append(((x - 0.3, y - 0.3, z), (x + 0.3, y + 0.3, z + 1.0)))
+        near = math.ceil(math.dist(pa, pb) / 0.8)
+        for j in range(near):  # what stops you, close enough together that nobody slips between, and no thicker than the rail needs
+            x, y = [c + (e - c) * (j + 0.5) / near for c, e in zip(pa, pb)]
+            cols.append(((x - 0.15, y - 0.15, z), (x + 0.15, y + 0.15, z + 1.0)))
 
 
 def _flight(m, cols, x, y0, z1, wide, lod, way=1):
@@ -388,6 +392,69 @@ def vine_gate(spec, lod=0):
     m.tube([((0, 0, 8.6), 0.8), ((0.3, 0.2, 11), 0.6), ((-0.2, 0.3, 13), 0.35)], bark, n=(8, 6, 4)[lod], smooth=True, cap_end=True)
     _boughs(m, rnd, [(0, 0, 8.6), (0.3, 0.2, 11), (-0.2, 0.3, 13)], [0.8, 0.6, 0.4], 5, 0.3, 4.6, 1.4, 2.6, bark, _leaf(JUNGLE), lod, vines=2, drapes=10)
     return L._out(m, cols, 16)
+
+
+def bamboo_gate(spec, lod=0):
+    """The gate where a road goes under the leaves: bamboo in bundles, lashed, a thatched cap to keep the rain off whoever waits there, and the
+    creepers that have found it. A road of six metres goes through."""
+    _, m, rnd = _begin(spec, lod)
+    cols, cane, node, thatch = [], P.flat('#c2a758', name='woodHay'), P.flat('#8f6d44', name='woodStake', bands=True), G.dot('#8f7a4c')
+    sides = (7, 5, 4)[lod]
+
+    def culm(a, b, r, joints=True):
+        """One cane, with the rings it grew by."""
+        a, b = Vector(a), Vector(b)
+        m.tube([(tuple(a), r), (tuple(b), r * 0.86)], cane, n=sides, cap_start=lod < 2, cap_end=True, smooth=lod == 0, side_ref=(0, 1, 0) if abs((b - a).normalized().z) > 0.7 else (0, 0, 1))
+        if joints and lod == 0:
+            way, n = (b - a).normalized(), max(2, int((b - a).length / 0.95))
+            for k in range(1, n):
+                p = a.lerp(b, k / n)
+                m.tube([(tuple(p - way * 0.03), r * 1.13), (tuple(p + way * 0.03), r * 1.13)], node, n=sides, cap_start=True, cap_end=True, smooth=False, side_ref=(0, 1, 0) if abs(way.z) > 0.7 else (0, 0, 1))
+
+    for s in (-1, 1):
+        for y in (-0.75, 0.75):  # two bundles of three to a side
+            for k in range(3 if lod < 2 else 1):
+                a = 2.094 * k + 0.5
+                x, r = s * 4.0 + 0.17 * math.cos(a) * (lod < 2), 0.17 if lod < 2 else 0.32
+                culm((x, y + 0.17 * math.sin(a) * (lod < 2), -1.2), (x - s * 0.05, y * 0.92, 5.35 + 0.16 * k), r)
+            if lod < 2:
+                for z in (0.9, 2.7, 4.7):
+                    m.tube([((s * 4.0, y * 0.97, z - 0.13), 0.4), ((s * 4.0, y * 0.97, z + 0.13), 0.4)], node, n=8, cap_start=True, cap_end=True, smooth=False)
+            cols.append(((s * 4.0 - 0.4, y - 0.4, -1), (s * 4.0 + 0.4, y + 0.4, 5.4)))
+        if lod < 2:
+            culm((s * 4.0, -0.75, 1.0), (s * 4.0, 0.75, 4.4), 0.09, False)
+            culm((s * 4.0, 0.75, 1.0), (s * 4.0, -0.75, 4.4), 0.09, False)
+    for y in (-0.75, 0.75):  # what lies across, over a cart's load
+        culm((-5.1, y, 5.0), (5.1, y, 5.0), 0.17)
+        if lod < 2:
+            culm((-4.7, y, 5.42), (4.7, y, 5.42), 0.13)
+            for s in (-1, 1):
+                culm((s * 3.95, y, 3.7), (s * 2.6, y, 4.95), 0.1, False)
+    cols.append(((-5.1, -1.0, 4.8), (5.1, 1.0, 5.6)))
+    # The thatch: bundles laid in three courses down either side, ragged at the foot, and a roll along the top.
+    long_, courses = 5.5, ((2.0, 5.35, 1.15, 6.15), (1.42, 5.85, 0.62, 6.65), (0.85, 6.35, 0.0, 7.1)) if lod < 2 else ((2.0, 5.35, 0.0, 7.1),)
+    n = (18, 9, 1)[lod]
+    for s in (-1, 1):
+        for y0, z0, y1, z1 in courses:
+            for k in range(n):
+                xa, xb = -long_ + 2 * long_ * k / n, -long_ + 2 * long_ * (k + 1) / n
+                drop, out = (rnd.uniform(0, 0.22), rnd.uniform(0, 0.1)) if lod == 0 else (0.1, 0.05)
+                low, top = (s * (y0 + out), z0 - drop), (s * y1, z1)
+                v = [(xa, *low), (xb, *low), (xb, *top), (xa, *top), (xa, s * (y0 - 0.12), z0 - drop - 0.16), (xb, s * (y0 - 0.12), z0 - drop - 0.16), (xb, s * y1, z1 - 0.3), (xa, s * y1, z1 - 0.3)]
+                m.add(v, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (0, 3, 7, 4), (1, 2, 6, 5)], thatch if lod == 2 or (k + int(y0 * 10)) % 3 else node, smooth=False, hint=lambda c, o=Vector(((xa + xb) / 2, s * (y0 + y1) / 2, (z0 - drop + z1) / 2 - 0.15)): c - o)
+    m.tube([((-long_ - 0.15, 0, 7.05), 0.24), ((0, 0, 7.12), 0.27), ((long_ + 0.15, 0, 7.05), 0.24)], node, n=(8, 6, 4)[lod], cap_start=True, cap_end=True, smooth=lod == 0)
+    if lod < 2:
+        leaf, vine = _leaf(JUNGLE), P.flat('#56753a', name='woodVine')
+        for s in (-1, 1):  # creepers: up a bundle, along under the eave, and down again
+            m.tube([((s * 4.5, -1.1, -0.2), 0.09), ((s * 3.6, -1.2, 1.6), 0.08), ((s * 4.4, -1.15, 3.4), 0.07), ((s * 3.7, -1.1, 4.9), 0.07), ((s * 2.2, -1.1, 5.1), 0.05)], vine, n=4, smooth=True, side_ref=(0, 1, 0))
+            for k in range(16 if lod == 0 else 8):
+                t = rnd.random()
+                at = Vector((s * (4.1 + 0.4 * math.cos(9 * t)) if t < 0.72 else s * (4.1 - 9 * (t - 0.72)), -1.22, 0.4 + 6.4 * t if t < 0.72 else 5.05))
+                w, d = rnd.uniform(0.16, 0.3), rnd.uniform(0.35, 0.6)
+                m.add([tuple(at + Vector((-w, 0, 0))), tuple(at + Vector((0, -0.1, -d))), tuple(at + Vector((w, 0, 0))), tuple(at + Vector((0, -0.06, d * 0.3)))], [(0, 1, 2, 3)], leaf[k % 3], smooth=False, hint=(0, -1, 0.2))
+        for x in (-3.0, 2.7, 4.6):
+            _vines(m, rnd, (x, -1.4, 5.5), 0.5, 2, lod, long_=(1.0, 1.9))
+    return L._out(m, cols, 8)
 
 
 def beast_pen(spec, lod=0):
@@ -885,6 +952,7 @@ BUILDINGS = [
     ('perchB', 14.0, 22.0, {'land': 'perch', 'up': 3.8, 'drapes': 0}),
     ('coiledIdol', 13.0, 13.0, {'land': 'coiledIdol'}),
     ('vineGate', 16.0, 6.0, {'land': 'vineGate'}),
+    ('bambooGate', 11.0, 4.0, {'land': 'bambooGate'}),
     ('beastPen', 34.0, 26.0, {'land': 'beastPen'}),
     ('venomPoolA', 20.0, 16.0, {'land': 'venomPool'}),
     ('venomPoolB', 12.0, 10.0, {'land': 'venomPool'}),
@@ -901,6 +969,6 @@ BUILDINGS = [
     ('stoneRing', 24.0, 24.0, {'land': 'stoneRing'}),
     ('eldestStump', 36.0, 36.0, {'land': 'eldestStump'}),
 ]
-L.RECIPES.update({'motherTree': mother_tree, 'perch': perch, 'coiledIdol': coiled_idol, 'vineGate': vine_gate, 'beastPen': beast_pen, 'venomPool': venom_pool, 'hangingGarden': hanging_garden,
+L.RECIPES.update({'motherTree': mother_tree, 'perch': perch, 'coiledIdol': coiled_idol, 'vineGate': vine_gate, 'bambooGate': bamboo_gate, 'beastPen': beast_pen, 'venomPool': venom_pool, 'hangingGarden': hanging_garden,
                   'mothersNest': mothers_nest, 'hollowTree': hollow_tree, 'elderOfTrees': elder_of_trees, 'watchersTree': watchers_tree, 'lastRedCord': last_red_cord, 'beastIdol': beast_idol,
                   'stockade': stockade, 'stoneRing': stone_ring, 'eldestStump': eldest_stump})

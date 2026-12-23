@@ -225,7 +225,7 @@ namespace AscendantDao.Game
             {
                 new Beat { name = "du", spoke = "cast|duZhanhun", needs = "cast|duZhanhun", unless = "hidden|hpDrownedGate", who = "Du Zhanhun", line = "There is a gate in the surf south of the black sand. No city. Go before dawn, when the water is lowest, and read what it still says." },
                 new Beat { name = "found", found = "hpDrownedGate", line = "A city gate standing in the surf, and no city behind it." },
-                new Beat { name = "low", site = "hpDrownedGate", within = 32f, from = 4f, until = 5.5f, verb = "look", ask = "Look at the lintel", needs = "hidden|hpDrownedGate", line = "The water is down. Barnacles on the lintel, grown in the shape of the old characters. You can nearly read them.", note = End },
+                new Beat { name = "low", site = "hpDrownedGate", within = 40f, dry = true, from = 4f, until = 5.5f, verb = "look", ask = "Look at the lintel", needs = "hidden|hpDrownedGate", line = "The water is down. Barnacles on the lintel, grown in the shape of the old characters. You can nearly read them.", note = End },
             } },
 
             // ================================================================ Valley of Wailing Souls
@@ -267,7 +267,7 @@ namespace AscendantDao.Game
             new Story { id = "barefoot", land = "venomJungle", title = "Barefoot to the Mother Tree", beats = new[]
             {
                 new Beat { name = "ba", spoke = "elder|baTieshan", unless = "secret|jungleHollow", who = "Ba Tieshan", line = "Leave the beast at the edge of the clearing. The Mother Tree gives to those who walk up to her." },
-                new Beat { name = "seat", seat = "the seat facing the Mother Tree", sat = 12f, unless = "secret|jungleHollow", line = "No beast, no saddle. The roots in front of you are warm, and one of them is hollow." },
+                new Beat { name = "seat", seat = "the seat facing the Mother Tree", sat = 12f, alone = true, unless = "secret|jungleHollow", line = "No beast, no saddle. The roots in front of you are warm, and one of them is hollow." },
                 new Beat { name = "end", found = "jungleHollow", line = "She gives to those who come on foot.", note = End },
             } },
             new Story { id = "grandchildren", land = "venomJungle", title = "The Grandmother's Grandchildren", beats = new[]

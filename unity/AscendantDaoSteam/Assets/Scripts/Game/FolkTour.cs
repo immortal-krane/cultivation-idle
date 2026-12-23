@@ -143,6 +143,14 @@ namespace AscendantDao.Game
                     else if (who.kind == "elder" && line.Length > 0) { yield return Tap(Key.E, 1.2f); word = f.Spoke; Say(word.Length > 4, p.Key + " has a word to say: " + word); }
                     Say(on && off < 6f && (gap > 2.5f || line.Length > 0), p.Key + " in " + l + ", " + off.ToString("0.0") + " m from the place worked out" + (on ? "" : ", not on the ground") + "; told: " + line); yield return Shot(p.Key);
                 }
+            // The Bell of Frostpeak, rung by hand: offered under it, one stroke a press, and no second while the first still sounds.
+            if (k.Spot("frostpeak", SaveKeeper.Arrival) != null)
+            {
+                var under = new Vector3(-4150.3f, 179.3f, -2959.9f); k.clock.hour = 10f; yield return Put(under, 0f); yield return Until(() => Wonders.Here != null && Wonders.Here.Offered.Length > 0, 60f);
+                bool offered = Wonders.Here.Offered.Length > 0; int was = Wonders.Here.Strikes; yield return Tap(Key.E, 0.5f); int one = Wonders.Here.Strikes - was; yield return Tap(Key.E, 0.5f); int two = Wonders.Here.Strikes - was;
+                Say(offered && one == 1 && two == 1 && w.riding == null, "the Bell of Frostpeak: " + (offered ? "offered" : "not offered, " + (w.transform.position - under).magnitude.ToString("0.0") + " m off") + ", " + one + " stroke for a press, " + (two - one) + " more for a second one at once");
+                yield return Shot("frostpeak-bell"); yield return Until(() => Wonders.Here.Offered.Length > 0, 9f); Say(Wonders.Here.Offered.Length > 0, "the bell is offered again when its note has gone");
+            }
             yield return Put(gate.at, gate.facing); yield return Frames("in the town afterwards");
             k.Save(); yield return new WaitForSeconds(1f); k.Session.Flush(); Done(file, null);
         }

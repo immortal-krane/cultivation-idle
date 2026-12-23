@@ -154,7 +154,9 @@ def shed(spec, lod=0):
 
 
 def store(spec, lod=0):
-    """A granary raised off the damp on stone-footed posts: plank walls, a deep thatch, a ladder to its door."""
+    """A granary raised off the damp on stone-footed posts: plank walls, a deep thatch, a ladder to its door.
+    `open`: a real doorway, with steps in the ladder's place (granary.py)."""
+    opens = spec.get('open') and lod < 2
     look, m, wood = _look(0), kit.Model(L._name(spec, lod)), P.timber(P.WOOD)
     a, f, H = spec['w'] / 2 - 0.4, 1.15, 3.35
     at = [(x, y) for x in (-a + 0.2, a - 0.2) for y in (-a + 0.2, a - 0.2)]
@@ -164,12 +166,18 @@ def store(spec, lod=0):
             P.foot(m, x, y, -0.1, look.stone_dark, size=0.24, height=0.3)
             m.lathe([(0.1, f - 0.3), (0.34, f - 0.24), (0.34, f - 0.18), (0.1, f - 0.14)], look.stone_dark, n=10,
                     M=Matrix.Translation((x, y, 0)))  # a stone collar no rat climbs past
-    m.box((-a - 0.25, -a - 0.25, f), (a + 0.25, a + 0.25, f + 0.14), wood['X'])
-    P.shell(m, -a, a, -a, a, f + 0.14, H, wood['X'], look.frame, post=0.11, round_posts=False, beam=0.2, sill=lod == 0)
-    if lod < 2:
+    if opens:
+        import granary
+        walls = granary.way_up(m, look, wood, a, f, H, lod)
+    else:
+        m.box((-a - 0.25, -a - 0.25, f), (a + 0.25, a + 0.25, f + 0.14), wood['X'])
+    P.shell(m, -a, a, -a, a, f + 0.14, H, wood['X'], look.frame, post=0.11, round_posts=False, beam=0.2, sill=lod == 0,
+            doorway=(0.0, granary.DOOR, granary.HEAD - f - 0.14) if opens else None)
+    if lod < 2 and not opens:
         P.panel(m, look.door, (0, -a - 0.01, f + 0.14 + 0.85), 0.95, 1.6, depth=0.06)
     if lod == 0:
-        P.ladder(m, (0, -a - 1.15, 0), (0, -a - 0.25, f + 0.14), 0.7, look.wood, rungs=4)
+        if not opens:
+            P.ladder(m, (0, -a - 1.15, 0), (0, -a - 0.25, f + 0.14), 0.7, look.wood, rungs=4)
         for y in (-a + 0.6, 0, a - 0.6):
             for s in (-1, 1):
                 m.box((min(s * a, s * (a + 0.05)), y - 0.04, f + 0.2), (max(s * a, s * (a + 0.05)), y + 0.04, H - 0.2), look.frame['Z'])
@@ -177,7 +185,10 @@ def store(spec, lod=0):
     rise = 0.75 * ry + 0.2
     eave = P.eave_for(H, a, ry, rise)
     P.roof(m, (ry, ry), (0.35, 0), eave, eave + rise, look.roof(1, True), sides='FBLR', lift=0.12, cover='courses', courses=4 if lod == 0 else 1, horns=False)
-    return L._out(m, [((-a, -a, f), (a, a, H))] + [((x - .16, y - .16, 0), (x + .16, y + .16, f)) for x, y in at], eave + rise)
+    posts = [((x - .16, y - .16, 0), (x + .16, y + .16, f)) for x, y in at]
+    if opens:
+        return L._out(m, walls + posts, eave + rise, **granary.sockets(a, H))
+    return L._out(m, [((-a, -a, f), (a, a, H))] + posts, eave + rise)
 
 
 def road_shrine(spec, lod=0):

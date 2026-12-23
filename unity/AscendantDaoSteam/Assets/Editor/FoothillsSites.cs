@@ -26,6 +26,8 @@ namespace AscendantDao.EditorTools
             /// <summary>Metres that belong to it, how far out in front one stands, and how far a seat sees.</summary>
             public float room, stand, sight, treeHeight;
             public List<Vector2> way;
+            /// <summary>How high over the water one stands there, or NaN: on the ground.</summary>
+            public float floor = float.NaN;
             public bool own; // one stands on the thing itself (a pier's planks, a shrine's step): the plan says how far out front
             public bool Sat { get { return kind == "seat" || kind == "fish"; } }
             /// <summary>The side one comes from: the front of a thing, the back of a seat.</summary>
@@ -94,7 +96,7 @@ namespace AscendantDao.EditorTools
                 {
                     Vector2[] w; string id = l["id"].AsString(); if (!known.TryGetValue(id, out w)) { report.Add("  " + l["name"].AsString() + " has no place in the world yet"); continue; }
                     float on; bool own = standOn.TryGetValue(id, out on);
-                    keptPlaces.Add(new Reserved { id = id, kind = part[1], name = l["name"].AsString(), look = "", at = w[0], front = w[1], room = 6f, stand = own ? on : 6f, own = own });
+                    keptPlaces.Add(new Reserved { id = id, kind = part[1], name = l["name"].AsString(), look = "", at = w[0], front = w[1], room = 6f, stand = own ? on : 6f, own = own, floor = own && floorOn.ContainsKey(id) ? floorOn[id] : float.NaN });
                 }
         }
 
@@ -391,7 +393,7 @@ namespace AscendantDao.EditorTools
                 {
                     if (o == s || o.kind != "landmark" || Vector2.Distance(o.at, s.at) > 12f) continue;
                     var q = o.Sat ? o.at : o.at + o.front * o.stand; var d = q - s.at; if (d.magnitude < 1f) continue;
-                    report.Add("  " + s.name + " is come to from where " + o.name + " is, " + d.magnitude.ToString("0.0") + " m off"); s.front = d.normalized; s.stand = d.magnitude; return;
+                    report.Add("  " + s.name + " is come to from where " + o.name + " is, " + d.magnitude.ToString("0.0") + " m off"); s.front = d.normalized; s.stand = d.magnitude; s.floor = o.floor; return;
                 }
             report.Add("  " + s.name + ": NOWHERE TO STAND at it");
         }
@@ -402,6 +404,12 @@ namespace AscendantDao.EditorTools
         {
             foreach (var s in keptPlaces)
             {
+                if (s.kind == "secret" && s.prop != null && float.IsNaN(s.y) && WaterHere(s.at.x, s.at.y)) // in a landmark out in the water: on its floor by the searcher, not on the lake's bed under it (the reliquary in the Sunken Shrine)
+                {
+                    StandClear(s); if (float.IsNaN(s.floor)) continue; var sunk = dress.Find(d => d.v.name == s.prop && (new Vector2(d.at.x, d.at.z) - s.at).sqrMagnitude < 0.01f); if (sunk == null) continue;
+                    var by = s.at + s.front * (s.stand - 1.45f); float level = waterAt[Cell(by.x, by.y)]; sunk.at = new Vector3(by.x, (float.IsNaN(level) ? SeaLevel : level) + s.floor, by.y); sunk.yaw = YawOfDir(s.front);
+                    report.Add("  " + s.name + ": its model stands on the floor over the water, " + (-by.x).ToString("0") + " E, " + (-by.y).ToString("0") + " N, where it is searched"); continue;
+                }
                 if (s.kind != "secret" || s.prop == null || !float.IsNaN(s.y) || WaterHere(s.at.x, s.at.y)) continue;
                 StandClear(s); if (s.stand < 2.5f) continue;
                 var pick = dress.Find(d => d.v.name == s.prop && (new Vector2(d.at.x, d.at.z) - s.at).sqrMagnitude < 0.01f); if (pick == null) continue;
@@ -433,7 +441,9 @@ namespace AscendantDao.EditorTools
             foreach (var s in keptPlaces)
             {
                 if (s.kind == "landmark" || s.kind == "hidden" || s.kind == "lair" || s.kind == "secret") StandClear(s);
-                list.Add(new Sites.Site { id = s.id, kind = s.kind, name = s.name, look = s.look, at = float.IsNaN(s.y) ? on(s.at) : new Vector3(s.at.x, s.y, s.at.y), stand = s.kind == "seat" && !float.IsNaN(s.y) ? new Vector3(s.at.x, s.y, s.at.y) : on(s.Sat ? s.at : s.at + s.front * s.stand), yaw = YawOfDir(s.Sat ? s.front : -s.front), room = s.room, way = s.way == null ? new Vector3[0] : s.way.ConvertAll(on).ToArray() });
+                var foot = on(s.Sat ? s.at : s.at + s.front * s.stand);
+                if (!float.IsNaN(s.floor)) { float level = waterAt[Cell(foot.x, foot.z)]; foot.y = (float.IsNaN(level) ? SeaLevel : level) + s.floor; }
+                list.Add(new Sites.Site { id = s.id, kind = s.kind, name = s.name, look = s.look, at = !float.IsNaN(s.y) ? new Vector3(s.at.x, s.y, s.at.y) : s.kind == "secret" && !float.IsNaN(s.floor) ? new Vector3(s.at.x, foot.y, s.at.y) : on(s.at), stand = s.kind == "seat" && !float.IsNaN(s.y) ? new Vector3(s.at.x, s.y, s.at.y) : foot, yaw = YawOfDir(s.Sat ? s.front : -s.front), room = s.room, way = s.way == null ? new Vector3[0] : s.way.ConvertAll(on).ToArray() });
             }
             var go = new GameObject("Sites"); go.transform.SetParent(root, false); var c = go.AddComponent<Sites>(); c.region = Region; c.sites = list.ToArray();
             return c;

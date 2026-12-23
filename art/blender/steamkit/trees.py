@@ -250,7 +250,51 @@ def weeping_willow(m, rnd):
         streamer(p, d, rnd.uniform(1.0, 2.4), rnd.uniform(0.5, 0.66))
 
 
-TREES = {'willow': (weeping_willow, 1024), 'seaPalm': (sea_palm, 1024), 'datePalm': (date_palm, 1024), 'fanPalm': (fan_palm, 1024), 'jungleGiant': (jungle_giant, 2048)}
+def plum_blossom(m, rnd):
+    """An old plum: a black, bent trunk, crooked boughs that go out and then up, and along every twig small open flowers and buds,
+    many and little, so that close by it is flowers and not flakes. About five and a half metres."""
+    bark = P.flat('#4a3b36', scale=4, depth=0.4)
+    petal = [P.flat(c, scale=5, depth=0.12) for c in ('#f6e4e2', '#eebfc4', '#d98a98')]
+    spine = [(0, 0, -0.12), (0.10, 0.03, 0.7), (-0.16, 0.06, 1.5), (0.14, -0.05, 2.4), (-0.05, 0.05, 3.3), (0.12, 0, 4.2)]
+    m.tube([(_curve(spine, k / 8)[0], (0.36, 0.27, 0.24, 0.21, 0.18, 0.15, 0.115, 0.08, 0.045)[k]) for k in range(9)], bark, n=8, smooth=True, cap_end=True, side_ref=(0, 1, 0))
+    for k in range(4):  # roots
+        a = k * 1.571 + rnd.uniform(-0.3, 0.3)
+        d = Vector((math.cos(a), math.sin(a), 0))
+        m.tube([(d * 0.12 + UP * 0.3, 0.13), (d * 0.38 + UP * 0.03, 0.09), (d * rnd.uniform(0.6, 0.8) - UP * 0.1, 0.03)], bark, n=4, smooth=True, side_ref=(0, 0, 1))
+
+    def flower(p, out, r, tone):
+        """Five petals round a low heart: one little cup, open to `out`."""
+        x = out.orthogonal().normalized()
+        y, turn = out.cross(x), rnd.uniform(0, 6.283)
+        rim = [p + (x * math.cos(turn + k * 1.2566) + y * math.sin(turn + k * 1.2566)) * r * rnd.uniform(0.85, 1.15) + out * r * 0.35 for k in range(5)]
+        m.add([tuple(p)] + [tuple(q) for q in rim], [(0, 1 + k, 1 + (k + 1) % 5) for k in range(5)], petal[tone], smooth=False, hint=tuple(out))
+
+    def spray(bow, count, start, spread):
+        for j in range(count):
+            t = start + (1 - start) * (j + rnd.random()) / count
+            p, along = _curve(bow, min(1, t))
+            out = Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0.35, 1)))
+            out = (out - along * out.dot(along) * 0.7).normalized()
+            flower(p + out * rnd.uniform(0.04, spread), out, rnd.uniform(0.085, 0.15), (0, 0, 1, 1, 1, 2)[int(rnd.random() * 6)])
+
+    for k in range(11):
+        a, low = k * 2.399 + 0.4, _curve(spine, 0.30 + 0.062 * k)[0]
+        d, s = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+        far, bend = (1.75 - 0.095 * k) * rnd.uniform(0.88, 1.1), rnd.choice((-1, 1)) * rnd.uniform(0.18, 0.34)
+        bow = [tuple(low), tuple(low + d * far * 0.42 + s * bend + UP * 0.12), tuple(low + d * far * 0.74 - s * bend * 0.6 + UP * 0.55), tuple(low + d * far + s * bend * 0.4 + UP * rnd.uniform(0.95, 1.3))]
+        m.tube([(_curve(bow, j / 4)[0], (0.085, 0.066, 0.048, 0.03, 0.012)[j]) for j in range(5)], bark, n=5, smooth=True, side_ref=(0, 0, 1))
+        spray(bow, 15, 0.3, 0.13)
+        for j in range(4):  # twigs, nearly straight up, as a plum's are
+            at, _ = _curve(bow, 0.36 + 0.19 * j)
+            way = (d * rnd.uniform(-0.2, 0.6) + s * rnd.uniform(-0.8, 0.8) + UP * rnd.uniform(0.5, 1.1)).normalized()
+            long_ = rnd.uniform(0.5, 0.85)
+            twig = [tuple(at), tuple(at + way * long_ * 0.5 + s * rnd.uniform(-0.07, 0.07)), tuple(at + way * long_ + UP * 0.08)]
+            m.tube([(q, r) for q, r in zip(twig, (0.026, 0.018, 0.007))], bark, n=3, smooth=True, side_ref=(1, 0, 0) if abs(way.x) < 0.8 else (0, 1, 0))
+            spray(twig, 9, 0.12, 0.1)
+    spray(spine, 14, 0.75, 0.12)
+
+
+TREES = {'plumTree': (plum_blossom, 1024), 'willow': (weeping_willow, 1024), 'seaPalm': (sea_palm, 1024), 'datePalm': (date_palm, 1024), 'fanPalm': (fan_palm, 1024), 'jungleGiant': (jungle_giant, 2048)}
 
 
 def main(args):

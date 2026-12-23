@@ -221,7 +221,7 @@ def _face(m, at, half, mat, dark, lod, k=1.0, hollow=None):
 HEAD, HALF, INNER = (-56.5, 4.0, 5.2), (10.2, 7.4, 7.6), (9.4, 6.5, 6.2, 6.8)  # the last: how far the hollow goes up, and down
 SHELF, STAIR, SEAT = 6.8, (-52.6, -62.4, 4.8, 6.8), (-57.6, 3.3, 6.8)  # the shelf's height; the stair: from x, to x, and between which y
 
-PROPS = ((-61.2, 3.95), (-56.8, 3.95), (-61.0, -0.4), (-57.6, -0.4))  # what the Stone Reader holds the shelf up with
+SHELF_POSTS = ((-61.2, 3.95), (-56.8, 3.95), (-61.0, -0.4), (-57.6, -0.4))  # what the Stone Reader holds the shelf up with
 
 
 def _jaw(u):
@@ -359,7 +359,7 @@ def _hollow(m, mats, shell, lod):
     if lod:
         return
     wood = P.timber('#5f4835')
-    for x, y in PROPS:  # props under the shelf
+    for x, y in SHELF_POSTS:  # props under the shelf
         m.box((x - 0.13, y - 0.13, -0.3), (x + 0.13, y + 0.13, low), wood['Z'])
     for y in (3.95, -0.4):
         m.box((-61.6, y - 0.12, low - 0.24), (-56.2, y + 0.12, low), wood['X'])
@@ -526,7 +526,7 @@ def fallen_god(spec, lod=0):
         v, f = _skull_walk(shell)
         faces += [tuple(len(verts) + i for i in q) for q in f]
         verts += v
-    cols = [((-67.4, -0.5, -1), (-66.1, 8.5, 9.0))] + [((x - 0.15, y - 0.15, -0.3), (x + 0.15, y + 0.15, SHELF - 0.45)) for x, y in PROPS]  # his crown; the rest of his head is in the mesh, for one goes into it
+    cols = [((-67.4, -0.5, -1), (-66.1, 8.5, 9.0))] + [((x - 0.15, y - 0.15, -0.3), (x + 0.15, y + 0.15, SHELF - 0.45)) for x, y in SHELF_POSTS]  # his crown; the rest of his head is in the mesh, for one goes into it
     model, sockets = L._out(m, cols, 22)
     sockets['mesh'] = (verts, faces)
     return model, sockets

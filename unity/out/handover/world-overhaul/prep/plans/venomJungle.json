@@ -224,7 +224,7 @@
   ],
   "finds": { "jungleBones": { "at": [6960, -4276], "within": 60, "why": "'past the pens the paths give out': the story sends one on from the seat above the pens" } },
   "seats": [
-    {"id": "seatMother", "name": "the seat facing the Mother Tree", "at": [4471, -5623], "within": 12, "on": "wood"},
+    {"id": "seatMother", "name": "the seat facing the Mother Tree", "at": [4471, -5623], "within": 12, "on": "wood", "face": [4400, -5655], "view": 45},
     {"id": "seatGorge", "name": "the seat over the gorge", "at": [5330, -5220], "within": 240, "on": "hill"},
     {"id": "seatWisteria", "name": "the seat under the wisteria", "at": [4560, -5250], "within": 260, "on": "wood"},
     {"id": "seatSea", "name": "the seat where the jungle stops", "at": [4480, -6440], "within": 260, "on": "hill"},

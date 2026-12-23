@@ -243,6 +243,10 @@ def material_target(name):
             return _tinted('roofTiles', name[len(pre):len(pre) + 6], 2.0)
     if name in ('pondWater', 'grassBlade', 'caveSky'):  # Unity's own: still water, and grass in the ground's colour
         return ('own_' + name, 1.0, None)
+    if name.startswith(('lanternPaperFlame', 'lanternPaperCoals')):  # hotworks.py: fire that moves, coals, glass that shines, rock under ash
+        return ('own_flame' if 'Flame' in name else 'own_coals', 1.0, None)
+    if name.startswith(('glassShine', 'ashRock')):
+        return ('own_' + ('glass_' if name[0] == 'g' else 'ashRock_') + name[-6:], 1.0, None)
     if name.startswith('lanternPaper'):  # paper lit from inside: Unity makes it glow
         return ('glow_' + name[12:18], 1.0, None)
     if name.startswith('stone' + landmarks.bridges.PAVING.lstrip('#')):  # a bridge's deck wears the avenues' paving

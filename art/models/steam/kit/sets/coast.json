@@ -53,52 +53,52 @@
    1024,
    512
   ],
-  "coastRed": [
+  "coastRope": [
    1024,
+   1024,
+   256
+  ],
+  "coastRed": [
+   1280,
    1024,
    256
   ],
   "planked86694a_0.3": [
-   1280,
+   1536,
    1024,
    256
   ],
   "plankeda8855a_0.3": [
-   1536,
+   1792,
    1024,
    256
   ],
   "coastBasalt": [
-   1792,
    1024,
+   1280,
    256
   ],
   "coastDrowned": [
-   1024,
+   1280,
    1280,
    256
   ],
   "coastWeed": [
-   1280,
+   1536,
    1280,
    256
   ],
   "kitLattice": [
-   1536,
-   1280,
-   256
-  ],
-  "coastLattice": [
    1792,
    1280,
    256
   ],
-  "coastBronze": [
+  "coastLattice": [
    0,
    1536,
    256
   ],
-  "coastRope": [
+  "coastBronze": [
    256,
    1536,
    256
@@ -415,8 +415,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 5790,
-    "LOD1": 4236,
+    "LOD0": 6086,
+    "LOD1": 4532,
     "LOD2": 1230
    },
    "sockets": {
@@ -439,7 +439,7 @@
     "mm_canopyFabric_d8c79c": 30,
     "mm_darkTimber": 90
    },
-   "bytes": 668312
+   "bytes": 706396
   },
   {
    "name": "greatJaw",
@@ -475,8 +475,8 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 1806,
-    "LOD1": 1428,
+    "LOD0": 2054,
+    "LOD1": 1676,
     "LOD2": 352
    },
    "sockets": {
@@ -491,7 +491,7 @@
     "roofTop": 4.2
    },
    "materials": {},
-   "bytes": 238896
+   "bytes": 270796
   },
   {
    "name": "ribGate",
@@ -803,7 +803,7 @@
    "materials": {
     "mm_darkTimber_86694a": 6
    },
-   "bytes": 89996
+   "bytes": 89900
   },
   {
    "name": "drownedGate",
@@ -1007,8 +1007,8 @@
   "mm_stoneFoundation_a6a196"
  ],
  "seconds": {
-  "build": 4.1,
-  "atlasBake": 2.3,
+  "build": 4.2,
+  "atlasBake": 2.2,
   "export": 1.0
  },
  "sheet": "steamKit_coast",

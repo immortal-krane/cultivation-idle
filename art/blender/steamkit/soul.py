@@ -56,7 +56,13 @@ def _standing(m, rnd, at, tall, wide, mat, lod, lean=(0.0, 0.0), yaw=0.0, thick=
             a, b = j * n + i, j * n + (i + 1) % n
             faces.append((a, b, b + n, a + n))
     faces.append(tuple(rows * n + i for i in range(n)))
-    m.add(v, faces, mat, smooth=False, M=M, hint=lambda c, o=Vector(at): (c - o) * Vector((1, 1, 0)) + Vector((0, 0, 0.2 if c.z > o.z + tall * 0.9 else 0)))
+    turn, back = M.to_3x3(), M.inverted()
+
+    def out(c):  # away from the stone's own line, which leans: measured from upright, the upper faces of a leaning stone turned inside out
+        q = back @ c
+        return turn @ Vector((q.x - lean[0] * q.z, q.y - lean[1] * q.z, 0.2 if q.z > tall * 0.9 else 0))
+
+    m.add(v, faces, mat, smooth=False, M=M, hint=out)
 
 
 def _ring(m, r, w, z, mat, lod, sweep=(0.0, 1.0), n=48):

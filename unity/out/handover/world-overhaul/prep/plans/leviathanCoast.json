@@ -124,8 +124,16 @@
       {"kind": "twisted", "share": 1.5, "height": [4, 6]}
     ]
   },
+  "walks": [
+    {"id": "tidewatchPierLanding", "name": "the way onto Tidewatch Pier", "points": [[9938.1, 265.7], [9943.2, 261.7]], "deck": 1.48, "wide": 5.2},
+    {"id": "pier268Landing", "name": "the way onto a fishing pier", "points": [[9907.1, 185.5], [9918.6, 185.9]], "deck": 1.18, "wide": 2.6},
+    {"id": "pier288Landing", "name": "the way onto a fishing pier", "points": [[9918.0, 228.0], [9924.2, 226.0]], "deck": 1.18, "wide": 2.6},
+    {"id": "pier328Landing", "name": "the way onto a fishing pier", "points": [[9969.8, 294.3], [9973.2, 288.8]], "deck": 1.18, "wide": 2.6},
+    {"id": "pier348Landing", "name": "the way onto a fishing pier", "points": [[10008.3, 315.2], [10010.7, 303.9]], "deck": 1.18, "wide": 2.6},
+    {"id": "ferryPierLanding", "name": "the way onto the Pearlhaven boat's pier", "points": [[9125.2, -719.6], [9118.6, -738.0]], "deck": 1.18, "wide": 2.6}
+  ],
   "posts": [
-    {"id": "tidewatchPier", "name": "Tidewatch Pier", "model": "tidewatchPier", "at": [9958.6, 249.7], "facing": 308, "keeps": "tidewatchPier", "stand": 6, "pool": 24},
+    {"id": "tidewatchPier", "name": "Tidewatch Pier", "model": "tidewatchPier", "at": [9958.6, 249.7], "facing": 308, "keeps": "tidewatchPier", "stand": 6, "floor": 1.5, "pool": 24},
     {"id": "seaGate", "name": "the Sea Gate", "model": "seaGate", "at": [10151.8, 55.7], "facing": 319, "pool": 17},
     {"id": "pier268", "name": "a fishing pier", "model": "pier", "at": [9926.1, 186.2], "facing": 268, "pool": 10},
     {"id": "pier288", "name": "a fishing pier", "model": "pier", "at": [9931.3, 223.7], "facing": 288, "pool": 10},
@@ -211,6 +219,6 @@
     {"id": "seatSeaGate", "name": "the seat over the harbour", "at": [10120, 330], "within": 200, "on": "hill"},
     {"id": "seatPines", "name": "the seat in the cliff pines", "at": [9553, -220], "within": 12, "on": "wood"},
     {"id": "seatNorth", "name": "the seat on the north shore", "at": [10696, 1375], "within": 12, "on": "shore"},
-    {"id": "seatFerry", "name": "the seat above the ferry", "at": [9161, -372], "within": 12, "on": "hill"}
+    {"id": "seatFerry", "name": "the seat above the ferry", "at": [9161, -372], "within": 90, "on": "hill"}
   ]
 }

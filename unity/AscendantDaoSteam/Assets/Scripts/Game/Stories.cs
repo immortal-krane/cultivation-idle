@@ -45,6 +45,8 @@ namespace AscendantDao.Game
             public string verb = "", ask = "";
             /// <summary>Presses of the use key at this secret that are answered with `line` before the search goes through.</summary>
             public int hold;
+            /// <summary>`dry`: only with their feet out of the water. `alone`: the beast at their side goes off behind them while they sit there.</summary>
+            public bool dry, alone;
             /// <summary>Whose words (a name over the line), and the line. `note`: the small word over the story's name across the screen.</summary>
             public string who = "", line = "", note = "";
             internal string key, story, land;
@@ -85,7 +87,7 @@ namespace AscendantDao.Game
             }
         }
 
-        void OnDestroy() { LetSights(); if (Here == this) Here = null; }
+        void OnDestroy() { Companion.Waits = false; LetSights(); if (Here == this) Here = null; }
 
         static float Reading(string s) { return Mathf.Clamp(2.5f + s.Length * 0.055f, 4f, 18f); } // as Folk.Reading
         static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
@@ -143,6 +145,7 @@ namespace AscendantDao.Game
             var you = rig.walker.transform.position; var sites = Sites.Here;
             var acts = Acts.Here; var sitting = acts != null && acts.At != null && acts.At.kind == "seat" ? acts.At.name ?? "" : "";
             if (sitting != seatAt) { seatAt = sitting; seatSince = Time.unscaledTime; }
+            Companion.Waits = sitting.Length > 0 && here.Exists(b => b.alone && string.Equals(sitting, b.seat, StringComparison.OrdinalIgnoreCase) && (shown.Contains(b.key) || !Done(b.unless)));
             Beat ask = null; if (folk.Near_.Length > 0) lastNear = folk.Near_; else if (!folk.PageOpen && folk.Spoke.Length == 0) lastNear = ""; // Folk forgets who is beside while their page is open
             foreach (var b in here)
             {
@@ -151,6 +154,7 @@ namespace AscendantDao.Game
                 if (b.after.Length > 0 && !shown.Contains(b.story + "/" + b.after)) continue;
                 if (b.from >= 0f && !DayClock.Within(hour, b.from, b.until)) continue;
                 if (!Sky(b.sky)) continue;
+                if (b.dry && Waters.Over(you, out _) - you.y > 0.1f) continue;
                 if (b.seat.Length > 0 && (!string.Equals(seatAt, b.seat, StringComparison.OrdinalIgnoreCase) || Time.unscaledTime - seatSince < (Loud ? 1f : b.sat))) continue;
                 bool anywhere = b.seat.Length > 0 || b.spoke.Length > 0 && b.site.Length == 0 && b.cast.Length == 0 && !b.point; // a seat is found by Acts, a talk by Folk: wherever they are
                 Vector3 at; if (!anywhere && (!Where(b, sites, out at) || Flat(at, you) > b.within)) continue;
@@ -208,7 +212,7 @@ namespace AscendantDao.Game
 
         static System.Collections.IEnumerator Note(SaveKeeper keeper, string over, string title, float wait) { yield return new WaitForSecondsRealtime(wait); keeper.Hud.Discovered(over, title); }
 
-        void Quiet(SaveKeeper keeper) { if (asking != null && keeper != null) keeper.Hud.Say(null, null, false); asking = null; }
+        void Quiet(SaveKeeper keeper) { Companion.Waits = false; if (asking != null && keeper != null) keeper.Hud.Say(null, null, false); asking = null; }
 
         // ------------------------------------------------------------ the use key
 

@@ -18,6 +18,8 @@ namespace AscendantDao.EditorTools
 
         static PlantModel PlantOf(string name)
         {
+            // The Steam game's own plum goes by its own name: lands built before it keep the old mesh, and the size they wrote down for it (steamkit/trees.py).
+            if (name == "trees/plumBlossom") name = "trees/plumTree";
             PlantModel m;
             if (plantModels.TryGetValue(name, out m)) return m;
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/" + (name == "trees/blossom" || name == "trees/wisteriaBloom" ? "trees/twisted" : name == "nature/bushGreen" ? "nature/bush" : name == "nature/bushWild" ? "nature/bushFlowers" : name == "trees/greenPineDark" ? "trees/greenPineTall" : name) + ".gltf");

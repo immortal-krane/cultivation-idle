@@ -134,9 +134,10 @@ namespace AscendantDao.EditorTools
         {
             var v = OpenOf(p); if (v == null) return false;
             string of = v.name.Substring(0, v.name.Length - 4);
-            bool tea = of == "teahouse", inn = of == "inn", shop = v.kit == "shop", great = v.kit == "land"; string same; if (SameInside.TryGetValue(of, out same)) of = same;
+            bool tea = of == "teahouse", inn = of == "inn", eat = of == "restaurant", shop = v.kit == "shop", great = v.kit == "land"; string same; if (SameInside.TryGetValue(of, out same)) of = same;
             var go = KitStreet.Place(root, v, kitMat, p.at, p.yaw, false);
             if (inn) go.transform.localScale = Vector3.one * (p.sx / 1.19f); // lodging.py K
+            else if (eat) go.transform.localScale = Vector3.one * (p.sx * 9.1f / 14f); // eatery.py K
             else if (!tea) go.transform.localScale = new Vector3(p.mirror ? -p.sx : p.sx, HeightOf(p), p.sz);
             go.GetComponent<LODGroup>().RecalculateBounds();
             CameraShape(go.transform, v);
@@ -145,7 +146,7 @@ namespace AscendantDao.EditorTools
             var door = go.AddComponent<Doorway>();
             door.seed = Mathf.Abs(Mathf.RoundToInt(p.f.c.x * 10f) * 31 + Mathf.RoundToInt(p.f.c.y * 10f) * 17);
             int room = RoomOf(of, p.f, door.seed); door.room = "Rooms/" + of + "Room" + room; door.use = roomsOf[of][room];
-            door.kind = tea ? Doorway.Kind.Teahouse : inn ? Doorway.Kind.Inn : shop ? Doorway.Kind.Shop : Doorway.Kind.Home;
+            door.kind = tea || eat ? Doorway.Kind.Teahouse /* a keeper, and a guest to every seat */ : inn ? Doorway.Kind.Inn : shop ? Doorway.Kind.Shop : Doorway.Kind.Home;
             door.title = v.name.Substring(0, v.name.Length - 4) + (great ? " (" + door.use + ")" : "") + " at " + (-p.f.c.x).ToString("0") + " E, " + (-p.f.c.y).ToString("0") + " N";
             door.door = new Vector3(-d.x, d.z, half);
             float w = tea ? 9.84f : v.w, depth = half * 2f, top = v.sockets.roofTop > 0f ? v.sockets.roofTop : 3.6f * v.storeys + d.z;
@@ -155,7 +156,7 @@ namespace AscendantDao.EditorTools
                 var b = v.sockets.within[0]; Vector3 lo = ToUnity(b.x0, b.y0, b.z0), hi = ToUnity(b.x1, b.y1, b.z1);
                 door.within = new Bounds((lo + hi) * 0.5f, new Vector3(Mathf.Abs(hi.x - lo.x) - 0.2f, hi.y - lo.y, Mathf.Abs(hi.z - lo.z) - 0.3f));
             }
-            if (tea) { door.from = 7f; door.until = 23f; } else if (inn) { door.from = 5f; door.until = 23.95f; } else if (shop) { door.from = Hours(p).x; door.until = Hours(p).y; } else if (great) { door.from = 5f; door.until = 22f; } // the sect rises early
+            if (tea || eat) { door.from = 7f; door.until = 23f; } else if (inn) { door.from = 5f; door.until = 23.95f; } else if (shop) { door.from = Hours(p).x; door.until = Hours(p).y; } else if (great) { door.from = 5f; door.until = 22f; } // the sect rises early
 
             // What keeps you out while it is shut.
             var stop = new GameObject("Shut").AddComponent<BoxCollider>(); stop.transform.SetParent(go.transform, false);
@@ -165,10 +166,10 @@ namespace AscendantDao.EditorTools
             if (shop) door.boards = Boards(go.transform, v, half);
             else
             {
-                string leaf = great ? "leafHall" : tea ? "leafTea" : inn ? "leafInn" : d.w < 1.4f ? "leafSingle" : "leafDouble";
+                string leaf = of == "countryStore" ? "leafSingle" /* a granary's are of plank */ : great ? "leafHall" : tea ? "leafTea" : inn ? "leafInn" : d.w < 1.4f ? "leafSingle" : "leafDouble";
                 var leaves = new List<Transform> { Leaf(go.transform, leaf, new Vector3(-d.x + d.w * 0.5f, d.z, half - 0.1f), 0f) };
-                if (leaf != "leafSingle") leaves.Add(Leaf(go.transform, leaf, new Vector3(-d.x - d.w * 0.5f, d.z, half - 0.1f), 180f));
-                if (great) foreach (var l in leaves) l.localScale = new Vector3(d.w * 0.5f, d.h / 3f, 1f); // one pattern of leaf, made to each doorway
+                if (leaf != "leafSingle" || great) leaves.Add(Leaf(go.transform, leaf, new Vector3(-d.x - d.w * 0.5f, d.z, half - 0.1f), 180f));
+                if (great) foreach (var l in leaves) l.localScale = leaf == "leafSingle" ? new Vector3(d.w * 0.5f / 1.1f, d.h / 2.3f, 1f) : new Vector3(d.w * 0.5f, d.h / 3f, 1f); // one pattern of leaf, made to each doorway
                 door.leaves = leaves.ToArray();
                 // Far off, where the plain model has no doorway, the leaves go with the rest of the near one.
                 var group = go.GetComponent<LODGroup>(); var lods = group.GetLODs(); var hung = new List<Renderer>(); foreach (var l in leaves) hung.AddRange(l.GetComponentsInChildren<Renderer>());

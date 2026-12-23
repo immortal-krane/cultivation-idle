@@ -267,29 +267,29 @@ namespace AscendantDao.EditorTools
             if (list != null) foreach (var j in list.Items)
             {
                 if (j["clear"] == null || j["model"] == null) continue; string id = j["id"].AsString(); var pl = places.Find(p => p.id == id); if (pl == null || pl.foot == null) continue;
-                faces.Add(new KeyValuePair<Vector2, Vector2>(pl.c, pl.front.normalized)); room.Add(new Vector2(Mathf.Clamp(pl.foot.w * 0.5f, 3f, 14f), pl.foot.d * 0.5f + Mathf.Max(14f, pl.foot.w * 0.5f))); // a great front is looked at from farther off
+                faces.Add(new KeyValuePair<Vector2, Vector2>(pl.c, pl.front.normalized)); room.Add(new Vector2(Mathf.Clamp(pl.foot.w * 0.5f, 3f, 14f), pl.foot.d * 0.5f + Mathf.Max(j["seen"] != null ? 32f : 14f, pl.foot.w * 0.5f))); // a great front is looked at from farther off
             }
-            var looks = new List<KeyValuePair<Vector2, Vector2>>(); // from the road, to the gate
+            var looks = new List<KeyValuePair<Vector2, Vector2>>(); var wide = new List<float>(); // from the road, to the gate; half the width there
             foreach (var g in gateways)
             {
                 var c = new Vector2(g.at.x, g.at.z);
                 foreach (var r in roads)
                 {
                     int at = r.pts.FindIndex(p => (p - c).sqrMagnitude < 1f); if (at < 0) continue;
-                    foreach (int s in new[] { 1, -1 }) { float gone = 0f; for (int i = at + s; i >= 0 && i < r.pts.Count && gone < 55f; i += s) { gone += Vector2.Distance(r.pts[i], r.pts[i - s]); if (gone > 12f) looks.Add(new KeyValuePair<Vector2, Vector2>(r.pts[i], c)); } }
+                    foreach (int s in new[] { 1, -1 }) { float gone = 0f; for (int i = at + s; i >= 0 && i < r.pts.Count && gone < 55f; i += s) { gone += Vector2.Distance(r.pts[i], r.pts[i - s]); if (gone > 12f) { looks.Add(new KeyValuePair<Vector2, Vector2>(r.pts[i], c)); wide.Add(6.5f); } } }
                 }
             }
             if (list != null) foreach (var j in list.Items) // and to a border's columns beside the road
             {
-                if (j["seen"] == null) continue; string id = j["id"].AsString(); var pl = places.Find(p => p.id == id); if (pl == null) continue;
-                foreach (var r in roads) foreach (var p in r.pts) { float far = Vector2.Distance(p, pl.c); if (far > 12f && far < 55f) looks.Add(new KeyValuePair<Vector2, Vector2>(p, pl.c)); }
+                if (j["seen"] == null) continue; string id = j["id"].AsString(); var pl = places.Find(p => p.id == id); if (pl == null) continue; float half = pl.foot == null ? 6.5f : Mathf.Clamp(pl.foot.w * 0.5f + 1.5f, 6.5f, 14f);
+                foreach (var r in roads) foreach (var p in r.pts) { float far = Vector2.Distance(p, pl.c); if (far > 12f && far < 55f) { looks.Add(new KeyValuePair<Vector2, Vector2>(p, pl.c)); wide.Add(half); } }
             }
             int n = wilds.RemoveAll(w =>
             {
                 var kind = wildKinds[w.kind]; if (kind.small || kind.stone) return false; var p = new Vector2(w.at.x, w.at.z); if (BetweenClumps(p)) return true;
                 for (int i = 0; i < faces.Count; i++) { var o = p - faces[i].Key; var f = faces[i].Value; float on = Vector2.Dot(o, f); if (on > 0f && on < room[i].y && Mathf.Abs(o.x * f.y - o.y * f.x) < room[i].x) return true; }
-                foreach (var l in looks) // as wide as the gate where it stands, narrowing to the eye
-                { var o = p - l.Key; var f = l.Value - l.Key; float far = f.magnitude, on = Vector2.Dot(o, f) / far; if (on > 0f && on < far && Mathf.Abs(o.x * f.y - o.y * f.x) / far < Mathf.Lerp(2f, 6.5f, on / far)) return true; }
+                for (int i = 0; i < looks.Count; i++) // as wide as the gate where it stands, narrowing to the eye
+                { var l = looks[i]; var o = p - l.Key; var f = l.Value - l.Key; float far = f.magnitude, on = Vector2.Dot(o, f) / far; if (on > 0f && on < far && Mathf.Abs(o.x * f.y - o.y * f.x) / far < Mathf.Lerp(2f, wide[i], on / far)) return true; }
                 return false;
             });
             if (n > 0) report.Add("    trees taken from before landmarks and gates, and between the clumps: " + n);

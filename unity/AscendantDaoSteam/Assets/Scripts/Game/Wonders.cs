@@ -28,6 +28,11 @@ namespace AscendantDao.Game
             /// <summary>Every frame while awake: `near` is how far the player's eye is.</summary>
             public abstract void Tick(float dt, float near, float hour);
             public virtual void End() { }
+            /// <summary>The words beside the use key when they stand where this can be struck or rung; null where it cannot. Asked only on foot and with nothing else in hand (Free).</summary>
+            public virtual string Ask(Vector3 feet) { return null; }
+            /// <summary>Whether it will answer now: a bell is let sound before it is struck again.</summary>
+            public virtual bool Ready { get { return true; } }
+            public virtual void Struck(Vector3 feet) { }
 
             protected AudioSource Voice(AudioClip clip, float from, float to, bool loop)
             {
@@ -95,7 +100,7 @@ namespace AscendantDao.Game
         /// <summary>Things that are not kept places: the land they stand in and where (east and north as the plans write them, metres up).</summary>
         static readonly Fixed[] Others =
         {
-            new Fixed { land = "frostpeak", at = new Vector3(-4150f, 186f, -2962f), make = () => new TempleBell() }, // the Bell of Frostpeak on its knoll (Regions/frostpeak.json, bellTemple)
+            new Fixed { land = "frostpeak", at = new Vector3(-4150.3f, 186f, -2959.9f), make = () => new TempleBell() }, // the Bell of Frostpeak on its knoll (Regions/frostpeak.json, bellTemple)
         };
 
         public static Wonders Here { get; private set; }
@@ -126,7 +131,40 @@ namespace AscendantDao.Game
             foreach (var w in awake.Values) w.Tick(dt, Vector3.Distance(eye, w.at), hour);
         }
 
-        void LateUpdate() { if (bits != null) bits.Draw(0); }
+        void LateUpdate() { if (bits != null) bits.Draw(0); Offer(); }
+
+        // ================================================================ rung by hand (the use key: Rig.cs)
+
+        Wonder by; string words; bool told;
+        /// <summary>For the checks: what is offered now, and how often something was struck by hand.</summary>
+        public string Offered { get { return told ? words : ""; } }
+        public int Strikes { get; private set; }
+
+        /// <summary>On their own feet, hands empty, and nobody else asking for the key.</summary>
+        static bool Free(SaveKeeper k)
+        {
+            if (k == null || !k.Living || k.rig == null || k.rig.walker == null || k.Hud.MenuOpen) return false;
+            var w = k.rig.walker; var acts = Acts.Here; var hunts = Hunts.Here; var folk = Folk.Here;
+            return w.enabled && !k.rig.Holding && !w.Flying && w.riding == null && !w.Drawn && !Ferry.Sailing && Ferry.Near == null && Underground.Now == null && !Acts.Working && !Stories.Speaking
+                && (acts == null || !acts.Says) && (hunts == null || !hunts.Says && !hunts.Threatened) && (folk == null || !folk.Says);
+        }
+
+        void Offer()
+        {
+            var folk = Folk.Here; var k = folk != null ? folk.keeper : null; by = null; words = null;
+            if (Free(k)) { var feet = k.rig.walker.transform.position; foreach (var w in awake.Values) { words = w.Ask(feet); if (words != null) { by = w; break; } } }
+            if (by != null && by.Ready) { told = true; k.Hud.Say(words, null, true); return; }
+            if (!told) return; told = false;
+            if (k != null && (folk == null || !folk.Says) && !Stories.Speaking && (Acts.Here == null || !Acts.Here.Says) && (Hunts.Here == null || !Hunts.Here.Says)) k.Hud.Say(null, null, false); // or the line is theirs now
+        }
+
+        /// <summary>The use key, pressed in the world. While a note still sounds the press is taken and nothing done, so that a second one does not call the beast.</summary>
+        public static bool Press()
+        {
+            var h = Here; var folk = Folk.Here; if (h == null || h.by == null || folk == null || !Free(folk.keeper)) return false;
+            if (h.by.Ready) { h.Strikes++; h.by.Struck(folk.keeper.rig.walker.transform.position); }
+            return true;
+        }
 
         void Look(Vector3 eye)
         {
@@ -248,12 +286,23 @@ namespace AscendantDao.Game
 
         // ================================================================ the Bell of Frostpeak (the Heavenly Thunder Monastery)
 
-        /// <summary>The great bell on the knoll over Frostmarch Hold is struck at dawn, at noon and at dusk: three slow strokes heard across the valley.</summary>
+        /// <summary>The great bell on the knoll over Frostmarch Hold is struck at dawn, at noon and at dusk: three slow strokes heard across the valley.
+        /// Whoever stands under it may strike it too (owner, 2026-12-22): one stroke, for nothing but the sound of it.</summary>
         sealed class TempleBell : Wonder
         {
             static readonly float[] Hours = { 6f, 12f, 18f };
-            AudioSource voice; float last = -1f; int left; float strike;
+            /// <summary>Between two strokes by hand, seconds: as slow as the hours are struck. How near its middle, and how far under `at` the upper terrace lies.</summary>
+            const float Wait = 6.5f, Near = 8f, Under = 6.8f;
+            AudioSource voice; float last = -1f; int left; float strike, hand = -100f;
             public override float Reach { get { return 1500f; } }
+
+            public override string Ask(Vector3 feet) { return Flat(feet, at) <= Near && Mathf.Abs(feet.y - (at.y - Under)) < 1.7f ? "Ring the bell" : null; }
+            public override bool Ready { get { return left == 0 && Time.time - hand >= Wait && Time.time - strike >= 0f; } }
+            public override void Struck(Vector3 feet)
+            {
+                hand = Time.time; voice.PlayOneShot(voice.clip, 1f);
+                all.bits.Throw(HandBits.Sort.Rings, new Vector3(at.x, feet.y + 0.07f, at.z), Vector3.zero, 0f, 1f, 11f, 4f, new Color(1f, 0.9f, 0.62f, 0.5f), new Color(1f, 0.96f, 0.82f, 0.35f), feet.y);
+            }
 
             public override void Begin() { voice = Voice(Tone.Bell("temple-bell", 11f, 62f, 1f), 60f, 1500f, false); last = DayClock.Now != null ? DayClock.Now.hour : -1f; }
 

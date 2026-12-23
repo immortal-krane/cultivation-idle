@@ -63,12 +63,13 @@ namespace AscendantDao.Game
             var rnd = new System.Random(door.seed);
             if (door.kind == Doorway.Kind.Teahouse)
             {
-                Add(rnd, "teaMaster", door.from, door.until).keeps = true;
+                Add(rnd, counter >= 0 && !string.IsNullOrEmpty(plan.places[counter].look) ? plan.places[counter].look : "teaMaster", door.from, door.until).keeps = true;
                 for (int i = 0; i < seats.Count; i++)
                 {
                     float came = door.from + 0.5f + (float)rnd.NextDouble() * 8f;
                     Add(rnd, Guests[rnd.Next(Guests.Length)], came, Mathf.Min(door.until - 0.3f, came + 3f + (float)rnd.NextDouble() * 5f));
                 }
+                foreach (int i in stoves) if (!string.IsNullOrEmpty(plan.places[i].look)) Add(rnd, plan.places[i].look, door.from, door.until).own = i; // a restaurant's cook, at one range; the other is for whoever comes to cook
                 return;
             }
             if (door.kind == Doorway.Kind.Inn)

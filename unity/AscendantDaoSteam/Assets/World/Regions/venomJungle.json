@@ -141,10 +141,10 @@
   "gates": [
     {"road": "battlefield", "at": [4560, -5360], "model": "reedGate", "why": "the camp's own gate"},
     {"road": "mother", "at": [4590, -5566], "model": "reedGate"},
-    {"road": "battlefield", "at": [2992, -4428], "model": "reedGate", "why": "over the Dust River, where the battlefield ends"},
-    {"road": "mirage", "at": [5590, -4120], "model": "reedGate", "why": "the last shade before the sand"},
-    {"road": "warRoad", "at": [4660, -4002], "model": "reedGate", "why": "the war road comes in from the battlefield"},
-    {"road": "warRoad", "at": [5066, -4010], "model": "reedGate", "why": "and goes out to the sand"}
+    {"road": "battlefield", "at": [2992, -4428], "model": "bambooGate", "why": "over the Dust River, where the battlefield ends"},
+    {"road": "mirage", "at": [5590, -4120], "model": "bambooGate", "why": "the last shade before the sand"},
+    {"road": "warRoad", "at": [4660, -4002], "model": "bambooGate", "why": "the war road comes in from the battlefield"},
+    {"road": "warRoad", "at": [5066, -4010], "model": "bambooGate", "why": "and goes out to the sand"}
   ],
   "woods": {
     "thin": -0.16,
@@ -204,9 +204,9 @@
     {"id": "perch10", "name": "a house in the trees", "model": "perchB", "size": [14, 22, 16], "near": [3720, -6500], "to": 46, "rise": 4, "on": "level", "facing": 180, "clear": 2},
     {"id": "perch11", "name": "a house in the trees", "model": "perchA", "size": [14, 24, 16], "near": [3250, -6470], "to": 46, "rise": 4, "on": "level", "facing": 170, "clear": 2},
     {"id": "perch12", "name": "a house in the trees", "model": "perchB", "size": [14, 22, 16], "near": [6700, -5900], "to": 46, "rise": 4, "on": "level", "facing": 200, "clear": 2},
-    {"id": "mbHall", "name": "the hall of Myriad Beast Mountain", "model": "sectHallGreen", "size": [30, 19, 13], "near": [4630, -5168], "to": 18, "rise": 3, "on": "level", "facing": 170, "clear": 6, "path": 260, "about": [{"what": "bannerGreen", "at": [-9, 11.4]}, {"what": "bannerGreen", "at": [9, 11.4]}, {"what": "stoneLantern", "at": [-5, 11.8]}, {"what": "stoneLantern", "at": [5, 11.8]}]},
+    {"id": "mbHall", "name": "the hall of Myriad Beast Mountain", "model": "sectHallGreen", "use": "beastHall", "size": [30, 19, 13], "near": [4630, -5168], "to": 18, "rise": 3, "on": "level", "facing": 170, "clear": 6, "path": 260, "about": [{"what": "bannerGreen", "at": [-9, 11.4]}, {"what": "bannerGreen", "at": [9, 11.4]}, {"what": "stoneLantern", "at": [-5, 11.8]}, {"what": "stoneLantern", "at": [5, 11.8]}]},
     {"id": "mbYard", "name": "the Myriad Beast kennels", "model": "beastYard", "size": [18, 13, 4.3], "near": [4582, -5180], "to": 14, "rise": 3, "on": "level", "facing": 90, "clear": 3},
-    {"id": "mbDorm", "name": "the Myriad Beast dormitory", "model": "sectDormGreen", "size": [19, 8.4, 6], "near": [4682, -5180], "to": 14, "rise": 3, "on": "level", "facing": 270, "clear": 3},
+    {"id": "mbDorm", "name": "the Myriad Beast dormitory", "model": "sectDormGreen", "use": "dorm", "size": [19, 8.4, 6], "near": [4682, -5180], "to": 14, "rise": 3, "on": "level", "facing": 270, "clear": 3},
     {"id": "haltBattle", "name": "the tamers' halt on the Dust River", "model": "waysideShrine", "size": [5, 5, 4], "near": [3040, -4500], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentA", "at": [-7.8, 2.5]}, {"what": "hitchRail", "at": [7.2, 2.6]}, {"what": "waterTrough", "at": [7.2, 0.8]}, {"what": "hayStack", "at": [8.2, -2.6]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waystone", "at": [-5.6, 5.8]}, {"what": "trees/fanPalm", "at": [-8.6, -6], "height": 3.5}]},
     {"id": "haltMirage", "name": "the last shade on the desert road", "model": "waysideShrine", "size": [5, 5, 4], "near": [5545, -4139], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "handCart", "at": [-7.8, 2.5], "turn": 20}, {"what": "goodsJars", "at": [7.8, -1.4]}, {"what": "stoneBench", "at": [5.4, -3.8]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waterVat", "at": [-7.8, -2.2]}, {"what": "trees/fanPalm", "at": [8.8, -6], "height": 3}, {"what": "waystone", "at": [-5.2, 4.4]}, {"what": "trees/fanPalm", "at": [-8.6, -6], "height": 3.5}]},
     {"id": "haltWar", "name": "the tamers' halt on the old war road", "model": "roadShrine", "size": [2.2, 2.2, 2.6], "near": [4850, -3983], "to": 34, "rise": 3, "on": "level", "clear": 3, "about": [{"what": "campTentB", "at": [-8.4, -2.4]}, {"what": "hitchRail", "at": [7.6, 0.8]}, {"what": "potClay", "at": [7.8, -1.6]}, {"what": "bannerRed", "at": [-6.8, 1.6]}, {"what": "stoneLantern", "at": [-4.4, -4.4]}, {"what": "waystone", "at": [-4.0, 2.4]}, {"what": "trees/fanPalm", "at": [-8.6, -6], "height": 3.5}]}
@@ -224,7 +224,7 @@
   ],
   "finds": { "jungleBones": { "at": [6960, -4276], "within": 60, "why": "'past the pens the paths give out': the story sends one on from the seat above the pens" } },
   "seats": [
-    {"id": "seatMother", "name": "the seat facing the Mother Tree", "at": [4471, -5623], "within": 12, "on": "wood"},
+    {"id": "seatMother", "name": "the seat facing the Mother Tree", "at": [4471, -5623], "within": 12, "on": "wood", "face": [4400, -5655], "view": 45},
     {"id": "seatGorge", "name": "the seat over the gorge", "at": [5330, -5220], "within": 240, "on": "hill"},
     {"id": "seatWisteria", "name": "the seat under the wisteria", "at": [4560, -5250], "within": 260, "on": "wood"},
     {"id": "seatSea", "name": "the seat where the jungle stops", "at": [4480, -6440], "within": 260, "on": "hill"},
