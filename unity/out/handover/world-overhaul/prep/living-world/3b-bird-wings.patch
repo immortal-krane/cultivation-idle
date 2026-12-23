@@ -1,8 +1,16 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Birds.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Birds.cs
-index a338eb2..b0895ad 100644
+index a338eb2..557c3c4 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Birds.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Birds.cs
-@@ -200,6 +200,7 @@ namespace AscendantDao.Game
+@@ -176,6 +176,7 @@ namespace AscendantDao.Game
+             }
+             if (n < 3) { for (int i = 0; i < Each; i++) all[first + i].on = false; return; }
+             o.kind = kind; o.spot = spot; o.here = true; o.tries = 0;
++            SoundBook.Ready("birds.up"); // fetched now, or the first flock to go up would be silent
+         }
+ 
+         /// <summary>A way up and off with nothing in it, away from `from` as far as may be.</summary>
+@@ -200,6 +201,7 @@ namespace AscendantDao.Game
              }
              o.here = false; o.again = Time.time + Quiet * UnityEngine.Random.Range(0.8f, 1.4f); if (n == 0) return;
              Bursts++; BurstAt = o.spot; BurstKind = o.kind;
