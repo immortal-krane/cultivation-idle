@@ -10,8 +10,8 @@ Kept by `cleanup-1-4`, who reviews and draws none of them. State: not started, d
 
 | Building | Who | State | Verdict |
 | --- | --- | --- | --- |
-| `countryStore` (granary) | structures | being built in a copy | code cleared, pictures to be judged |
-| `restaurant` | structures | being built in a copy, mends 14 and 15 in (`6ab24e13`) | code cleared, pictures to be judged |
+| `countryStore` (granary) | structures | built in a copy (`art/blender/out/_insides/out`) | **cleared** |
+| `restaurant` | structures | built in the same copy, mends 14 and 15 in (`6ab24e13`) | **cleared** |
 | shared hallway, stair and floor parts | structures | not started | |
 | `furnacePalace` (the pattern for the rest) | structures | not started | |
 | `crossTower` | structures | not started, after the palace | |

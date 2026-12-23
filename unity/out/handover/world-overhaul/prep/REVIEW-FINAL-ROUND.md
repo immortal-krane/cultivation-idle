@@ -133,3 +133,44 @@ By reading and arithmetic only: nothing built, compiled or run. **Cleared for st
 - **Use "Check the insides", not "Check again the insides found wrong".** The second cuts the name at the first bracket, and a hall's or granary's title has one, so it would skip them all. An old fault, not this draft's.
 - **A rider passing within about 2.7 m of a granary is set down,** as at any house one can enter. New for granaries; see that none stands that close to a road.
 - **The steps are solid, the ladder was not.** See that nobody of the village walks through them.
+
+## Fifth review: Ember's restaurant (`86f748e6`, `insides.md`)
+
+The code was read; no Unity, nothing compiled or walked. The model was then built in Blender at the owner's word (see "Built" below).
+
+### 14. People walk through the open door leaves
+`eatery.py`, `room()`, `way`: its second point is 1.0 m past the wall.
+- **Cause:** the leaves are 1.48 m wide and swing inward, so their tips stand 1.57 m past the front of the wall, at 1.32 m to each side. A guest turns aside at 1.0 m. The way to the left tables crosses the last 30 cm of the leaf, the way to the right table the last 12. The teahouse's people turn at a point where their line clears the leaf.
+- **It is only to look at.** A leaf stops nobody, so the player and the checks pass either way.
+- **Mend:** `WALL + 1.0` becomes `WALL + 2.3`. All lines then pass the tips by 0.35 m or more, and no table or stool stands near the new point.
+
+### 15. The door posts flicker where the rail meets them
+`eatery.py`, `restaurant()`: the rail's front face stands 1.2 mm before the red post's, on a patch of 15 by 14 cm each side of the door. The brown sill also shows through the post's foot.
+- **Mend:** the post's front from `yw - 0.12` to `yw - 0.15`, the lintel's from `yw - 0.13` to `yw - 0.16`.
+
+### The four questions
+1. **The size: right.** The old model measures 10.19 by 9.10 m, so on 18 by 14 it is drawn at 1.538, and the new one at 0.9995. If the builder ever turned the front to the plot's short side, it would come out at 0.89, even in all directions, with a doorway of 2.75 m: still sound. `HeightOf`, which would stop on a missing kit variant, is not reached. Its walls are found through `within`, so the plot's 18 m is never taken for the house's width.
+2. **The people: right.** The teahouse's counter already asks for `teaMaster` and its range for nobody, so it gets the same people from the same draws. The cook has a place of their own (`own`), which is asked before the seats are counted out. `Workplace` skips the first range because it asks for somebody, and takes the second. Both looks are in Ember's crowd.
+3. **Starting on the porch: does no harm, but the steps are then hardly checked.** The search does go down the steps, as it must get 12 m away from the house. No body walks them there and back, though. `RoomTour` starts on the top step. The steps are 18 cm high and 28 cm deep, which the walker climbs. Try them once by hand.
+4. **Flicker and touching: only fault 15.** The kitchen wall's end is inside its post, and no beam meets it. The paper slips stand 4 mm before a wall post: look at them from across the room.
+
+### To know at the check
+- Its title has a bracket, as the teahouse's has, so "Check again the insides found wrong" skips it. Use "Check the insides".
+- The weather and craft tours take the first or nearest teahouse, and a restaurant now counts as one. Both places they stand at are free in it.
+- `restaurant-door` must be in before any land is built with the new models in the kit, as `insides.md` says.
+- The two kit patches and the two door patches go onto today's files in the order given.
+
+## Built in Blender and judged (2026-12-22, 19:13)
+
+| Building | Verdict |
+| --- | --- |
+| Raised granary, `countryStore` | **cleared** |
+| Ember's restaurant, `restaurant` | **cleared**, with mends 14 and 15, which are in `restaurant-kit.patch` since `6ab24e13` |
+
+- **Pictures:** `structures/restaurant-built.jpg`, `structures/granary-built.jpg`. Building, room and open door leaves together, at a walker's eye height. The colours of wood, wall and tile are flat stand-ins: Unity's own materials are not in them.
+- **The copy:** `art/blender/out/_insides/out`. Built from `insides-kit` and `restaurant-kit` as they now stand. Its `eatery.py` differs from the patch's only by a comment. The real kit was not written.
+- **`insides-take.py`, tried without `--do`:** the sheet lies as it did, the closed granary is unchanged, four models named. The build log says "SHEET kept as it was; 377 colours would have moved", so the second half of that line is not 0. The kept sheet is what counts.
+- **Seen, restaurant:** the front wall meets the tiles, the chimney comes out behind the ridge, dishes stand on the tables, the curtains hang behind the lanterns, the leaves open clear of tables and stools. Lanterns hang 2.3 m over the floor.
+- **Seen, granary:** steps meet sill and stone, no gap at the let-down floor, the cats' hole is dark, sacks and bins stand on the floor, the ladder meets the hatch. The lamp hangs over the bins, not where one walks.
+- **Not seen:** flicker (a still picture cannot show it), the real walker, the game's camera, Unity's materials, the people. Those stay with step 5 of `insides.md`.
+- `build.py`'s own room picture shows only the granary's ceiling. To see inside a room, use pictures like these.
