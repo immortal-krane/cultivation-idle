@@ -109,10 +109,9 @@ Today one can only cook in other lands (inns and teahouses). Every other craft m
 | `star-terrace-name` | `places.ts`, `places.test.ts` | with the one above. The engine must be put into the game before the pack, as always |
 | `mine-rock-by-land` | `Underground.cs`, `CavernTour.cs` | any |
 | `sit-in-caves` | `Acts.cs`, `CavernTour.cs` | **after `crafts-elsewhere`** |
-| `dry-mines-quiet` | one line of `Soundscape.cs` | **after `mine-rock-by-land` and `home-and-sound/sound-1-lands`**. Without it the dry mines (Mirage, Ember, Red Dust, Battlefield) drip |
 
 **Tried:** on throwaway indexes of today's HEAD all four go on in this order and come out again, both with `insides-great` in first and without it. The first three also fit the working files as they are now.
-**Mended after `REVIEW-CAVES-AND-CRAFTS.md`:** the check now compares the rock's land with the mine's own, and `mine-rock-by-land` goes on before or after the home patches. The four and home and sound were tried in both orders, with and without `insides-great`, and `dry-mines-quiet` last.
+**Mended after `REVIEW-CAVES-AND-CRAFTS.md`:** the check now compares the rock's land with the mine's own, and `mine-rock-by-land` goes on before or after the home patches. The four and home and sound were tried in both orders, with and without `insides-great`. Which mines are too dry to drip is kept in `LandSound.cs` (`sound-1-lands`): if a mine's damp changes here, change its `Dry` list there.
 **Not tried:** no compile, no test run, nothing seen in the game. The standing places come from the drawings and the built lands' positions, not from walking there.
 
 ### Checks

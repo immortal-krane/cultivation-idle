@@ -1,9 +1,0 @@
-diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs
-index 77fb778..10d20ff 100644
---- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs
-+++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Soundscape.cs
-@@ -100,3 +100,3 @@ namespace AscendantDao.Game
-             bool cave = below && Underground.Now.room.Contains("cavern"); // the cave abode is no cave: nothing drips at home
--            lands.Look(land, at, hour, street, rain, cave, below && !cave || roofed || over > 25f || Hunts.Pinned());
-+            lands.Look(land, at, hour, street, rain, cave, below && (!cave || Underground.Now.Dry) || roofed || over > 25f || Hunts.Pinned());
- 
