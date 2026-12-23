@@ -134,4 +134,16 @@ By `cleanup-1-4`, 2026-12-23, by reading. **Verdict: cleared.** It fits today's 
 - **The camera.** The notes say the hanging ones end 2.5 m over the floor. **It is 2.0 to 2.1 m:** 0.68 m of lantern under the point given. A body passes (1.8 m). The eye hangs at about 3 m, 3.1 m behind, so a lamp over a way crosses the view of the head for a moment, 1 to 2.5 m after one has walked under it. The new one in the vault does that, like the two that hang there already. At the places where people stand neither new one is between the eye and the player. No fault.
 - **More lights at once:** the game draws with Forward+, so no lamp is dropped for being the ninth. Read the frame time all the same (3.2 ms in B1).
 - **The steps are right, with one thing to add:** `--set caves` writes `kit.json` too. Never at the same time as another kit build or a land's `install.py`.
-- **With 13 or after it,** as the author says. If 14 goes in alone it does no harm.
+- **On its own.** The author wanted it together with 13, which was to turn down the mirrored sky on bricks and jars too. As drafted, 13 changes only the water, so neither needs the other.
+
+# The shining water in the caves (13): `dark-cave-water.patch` (`960ffb30`)
+By `cleanup-1-4`, 2026-12-23, by reading. **Verdict: cleared.** It fits today's files. Not seen in the game, no frame timed.
+
+- **Not my `reflectionIntensity`: the author is right.** URP multiplies that number in only for materials with reflections off; for the rest nobody can read whether it counts. And it would have taken the sheen off carts, rails and tools as well.
+- **Only the water changes.** The new material is put on the cavern's own copy as it comes in. The ponds' material is read, never written. If the shader is missing, the old water stays and the log says so.
+- **How bright, on paper:** where no lamp reaches about 15 to 18, 27 to 29, 25 to 27 of 255, where unlit rock is 2 to 5 and the picture's blue is 84, 103, 127. Near a lamp 35 to 75, a little warm, like the rock beside it (35 to 68 in the same picture). So dark green water, neither a hole nor a light. Halving or nearly doubling the `0.12` moves the darkest part by about 10 steps: safe to turn by eye.
+- **What to look for:** the lamps' glints are small and strong and ride on a slow ripple. Watch for a moment whether they flicker or bloom.
+- **The check** proves that the material was changed, no more, and says so itself. First with `-skywater`: it must FAIL in Soul Valley's mine, the shared mine, the Spring Cave and the Hermit's Cave. Then the pictures by eye.
+- **Shader:** the author compiled it outside Unity. Read Unity's console after the import.
+
+**On the way: `seen-when-speaking.patch`, made anew in the same commit.** Compared line by line with `b0adfb50`: every changed line is the same, only what stands beside them moved. **Still cleared,** now as of `960ffb30`.

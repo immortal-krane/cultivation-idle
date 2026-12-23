@@ -17,16 +17,17 @@ Three sets were tried, each in full: **B1's (1 to 7)**, **B2's without 9 and 10*
 | 7 | `faults/window-through-leaves` `8d6d0911` | `Seen.cs` (new), `FollowCamera.cs`, `HuntsTour.cs`, `FolkTour.cs`; `Shaders`: `Through.hlsl` (new), `Snowy`, `WildFar` | yes | 0 errors; shaders by the author only, outside Unity | **First hunts with `-nowindow`: `fight` must FAIL.** Then hunts and folk with `-shots`. Time one wood with and without. Commit the `.meta` files Unity writes |
 | | **B2's pack only** | | | | |
 | 8 | `faults/ink-off-knolls` `8d6d0911` | `Shaders/Ink.shader` | yes | no C# in it; shader by the author only, outside Unity | `views/ink.txt`; `cliffPavilion`, `swords` and a cliff with a sloping top keep their line |
-| 9 | `faults/seen-when-speaking` `b0adfb50` (off before `window-through-leaves`) | `FollowCamera.cs`, `Folk.cs`, `FolkTour.cs`, `Menus.cs`, `Settings.cs` | yes, and the owner said yes | 0 errors | Folk with `-shots`: `folk-peiRuolan`; the lines "a slow hand on the mouse" and "whoever speaks is not hidden" |
+| 9 | `faults/seen-when-speaking` `960ffb30` (off before `window-through-leaves`) | `FollowCamera.cs`, `Folk.cs`, `FolkTour.cs`, `Menus.cs`, `Settings.cs` | yes, and the owner said yes | 0 errors | Folk with `-shots`: `folk-peiRuolan`; the lines "a slow hand on the mouse" and "whoever speaks is not hidden" |
 | 10 | `faults/tiger-keeps-clear` `640c898d` | `Mount.cs`, `Rig.cs`, `ActsTour.cs`, `FolkTour.cs` | yes | 0 errors | Folk and craft checks, one line each; `market-night`, `folk-tuobaYe`; get off beside a wall and mount again |
 | 14 | `faults/weather-at-once` `70429af5` (goes on here, after 10; needs B1's clouds in) | `Weather.cs`, `EngineHost.cs`, `Walker.cs`, `Crowd.cs`, `SkyClouds.cs`, `Soundscape.cs`, `WeatherTour.cs` | yes, for B2 | 0 errors, no shader in it | `-savecheck weather -shots`: its last two lines and `weather-jump.png`. An array out of rain, listening |
 | 11 | `faults/cloudrest-five` `72168972` | `Editor/FoothillsKits.cs` | for the dry run | 0 errors | As the run list says, part B2 |
 | 12 | `faults/grass-trial` `514ad763` | `LandBuild.cs`, `TurfTrial.cs`, `Turf.cs`, `ViewTour.cs`; `GroundTerrain.shader`; `turf.mjs`; `.gitignore` | yes | 0 errors; **shader compiled by nobody**; bought pictures not part of this | As the run list says, part B2 |
 | 13 | `sky-and-beyond/3-land-beyond` `a1cdcf2d` | `FoothillsFar.cs`, `LandBeyond.cs` (new) | yes | 0 errors | Checks 4 and 5; the frame at the northern edge |
+| 15 | `faults/dark-cave-water` `960ffb30` (B2's pack if that has not begun, else B3a's) | `CaveWater.cs` (new), `Underground.cs`, `CavernTour.cs`; `Resources/CaveWater.shader` (new) | yes | 0 errors, by its author with the seven others still waiting; shader by the author only, outside Unity | `-savecheck under -skywater` must FAIL where there is water; then without, with `-shots`: Soul Valley's stream, the Spring Cave's pool |
 
 **Added later the same day: 14.** Tried in full with B1's seven, and with all the others: 0 errors, each comes out alone.
 
-**Shaders cannot be proven this way.** After the import of 3, 7, 8 and 12, read Unity's console: a shader error shows there and not in the compile. A wrong shader is taken out with its own draft alone.
+**Shaders cannot be proven this way.** After the import of 3, 7, 8, 12 and 15, read Unity's console: a shader error shows there and not in the compile. A wrong shader is taken out with its own draft alone.
 
 **Not in the table:** `faults/mother-lanterns` changes only a Blender script. It has nothing to compile and goes with the Mother Tree's build in B3a.
 
