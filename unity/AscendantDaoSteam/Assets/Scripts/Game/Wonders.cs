@@ -793,9 +793,9 @@ namespace AscendantDao.Game
                 to = Oasis - at; to.y = 0f; to.Normalize();
                 mesh = HandMesh.Get("wonder-bellstave", h =>
                 {
-                    Color sand = HandMesh.Ink("#d9bb6c"), sand2 = HandMesh.Ink("#c9a95c"), wood = HandMesh.Ink("#6a4a30"), brass = HandMesh.Ink("#b08a3c", 0.12f), cord = HandMesh.Ink("#8f2c25");
-                    h.Turned(new Vector3(0, -0.12f, 0), sand, 9, new Vector2(1.5f, 0f), new Vector2(1.15f, 0.2f), new Vector2(0.6f, 0.38f), new Vector2(0.001f, 0.44f)); // the sand over a head
-                    h.Turned(new Vector3(0.5f, -0.1f, -0.9f), sand2, 8, new Vector2(1.1f, 0f), new Vector2(0.7f, 0.2f), new Vector2(0.001f, 0.28f)); // and drifted behind it
+                    Color sand = HandMesh.Ink("#c3a15e"), wood = HandMesh.Ink("#6a4a30"), brass = HandMesh.Ink("#b08a3c", 0.12f), cord = HandMesh.Ink("#8f2c25");
+                    h.Mound(new Vector3(0, -0.03f, 0), 1.8f, 0.37f, sand); // the sand over a head, the colour of the sand it lies on
+                    h.Mound(new Vector3(0.5f, -0.03f, -0.9f), 1.35f, 0.22f, sand); // and drifted behind it
                     Vector3 foot = new Vector3(0f, 0.2f, 0.1f), head = new Vector3(0f, 1.25f, 0.62f); h.Rod(foot, head, 0.035f, 0.03f, wood); // the stave, leaning the way they were going
                     h.Rod(head, head + new Vector3(0f, 0.02f, 0.2f), 0.03f, 0.02f, wood); var hang = head + new Vector3(0f, 0f, 0.17f);
                     h.Rod(hang, hang + Vector3.down * 0.16f, 0.008f, 0.008f, cord); h.Turned(hang + Vector3.down * 0.36f, brass, 8, new Vector2(0.085f, 0f), new Vector2(0.08f, 0.1f), new Vector2(0.05f, 0.18f), new Vector2(0.001f, 0.2f)); // its bell
@@ -814,7 +814,8 @@ namespace AscendantDao.Game
                     {
                         var p = at + to * (13f + row * 3.6f + (file > 0 ? 0.9f : 0f)) + side * (file * 1.7f + 0.4f * Mathf.Sin(row * 2.1f + file)); RaycastHit hit;
                         if (!Physics.Raycast(p + Vector3.up * 30f, Vector3.down, out hit, 60f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || !(hit.collider is TerrainCollider) || hit.normal.y < 0.8f) continue;
-                        var t = Thing("bell stave", mesh, hit.point, Color.black); t.rotation = Quaternion.LookRotation(to) * Quaternion.Euler(0f, 9f * Mathf.Sin(row * 3.3f + file), 0f); t.localScale = Vector3.one * (0.9f + 0.2f * Mathf.Abs(Mathf.Sin(row * 1.7f + file * 0.6f)));
+                        // It leans with the slope, 20 degrees at most, so that no edge of its sand stands clear.
+                        var t = Thing("bell stave", mesh, hit.point, Color.black); t.rotation = Quaternion.RotateTowards(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, hit.normal), 20f) * Quaternion.LookRotation(to) * Quaternion.Euler(0f, 9f * Mathf.Sin(row * 3.3f + file), 0f); t.localScale = Vector3.one * (0.9f + 0.2f * Mathf.Abs(Mathf.Sin(row * 1.7f + file * 0.6f)));
                         bell.Add(t.TransformPoint(new Vector3(0f, 0.9f, 0.8f)));
                     }
                 if (WakeAll) Debug.Log("[Wonders] the caravan's bell-staves: " + bell.Count + " of 12 found ground, towards " + to.ToString("0.00"));

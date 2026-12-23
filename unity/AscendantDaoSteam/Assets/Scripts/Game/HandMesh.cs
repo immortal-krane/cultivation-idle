@@ -89,6 +89,27 @@ namespace AscendantDao.Game
             return this;
         }
 
+        /// <summary>A soft heap, of sand or snow: round to the eye (its corners are shared), running out level at `wide`, with a skirt under the ground.</summary>
+        public HandMesh Mound(Vector3 foot, float wide, float tall, Color col, int sides = 24, int rings = 7)
+        {
+            int top = at.Count; at.Add(foot + Vector3.up * tall); colour.Add(col);
+            for (int j = 1; j <= rings + 1; j++) for (int i = 0; i < sides; i++)
+                {
+                    float q = Mathf.Min(1f, j / (float)rings), s = i * Mathf.PI * 2f / sides, y = j > rings ? -0.4f : tall * (0.5f + 0.5f * Mathf.Cos(Mathf.PI * q));
+                    at.Add(foot + new Vector3(Mathf.Cos(s) * wide * q, y, Mathf.Sin(s) * wide * q)); colour.Add(col);
+                }
+            for (int i = 0; i < sides; i++)
+            {
+                int n = (i + 1) % sides; tri.Add(top); tri.Add(top + 1 + n); tri.Add(top + 1 + i);
+                for (int j = 0; j < rings; j++)
+                {
+                    int a = top + 1 + j * sides + i, b = top + 1 + j * sides + n, c = a + sides, d = b + sides;
+                    tri.Add(a); tri.Add(b); tri.Add(c); tri.Add(b); tri.Add(d); tri.Add(c);
+                }
+            }
+            return this;
+        }
+
         /// <summary>A rough lump; `sharp` draws it out into a crystal.</summary>
         public HandMesh Lump(Vector3 mid, Vector3 size, Color col, int seed, bool sharp = false)
         {
