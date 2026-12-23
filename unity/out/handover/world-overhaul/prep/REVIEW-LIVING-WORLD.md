@@ -70,3 +70,29 @@ Read by `cleanup-1-4`, 2026-12-23. By reading only: not compiled, not run. **Not
 - **Cost:** no worry. One small array and one ray, 20 times a second at most, also in a paved town. Four more rays change nothing. If wanted: wait half a second after 40 misses.
 - **By chance:** seven butterflies within 15 s at one of six seats is a low bar, about 300 tries for 7 places. On Lighter it needs all seven, still likely.
 - **Without asking the owner:** right to draft it. Fireflies are lights. Butterflies are the website's own, drawn by code in the owner's game already. But the question about small birds is open and close to this, so **tell the owner before it goes in**, with a picture, and do not take it as a yes for birds.
+
+## Small birds (`3-small-birds.patch`, `73e8390e`)
+Read by `cleanup-1-4`, 2026-12-23. By reading only: not compiled, not run. **Not cleared yet: mend 1 to 4 first.** Nothing found that would stop the C# or the shader compiling. It applies to today's files. The owner's yes is in `OWNER-DECISIONS.md`.
+
+**To mend**
+1. **After a fast flight they never come back, until the game is started again.** `Update` returns early when no bird is awake, before `pace` is worked out. Fly at 30 m/s until the last bird is gone, and `pace` stays over 12 for good; `Settle` asks for less than 12. Mend: work out `pace` and `was` before that return. The check never flies, so it would not notice.
+2. **In paved streets they stand inside the stones.** The city's paving (`FoothillsKits.cs`, `Ribbon`) is a sheet laid 3.5 to 4.5 cm over the ground, up to 10 cm more beside a bank, and it has nothing solid. The ray goes through it to the ground below. So birds do come down there, but a sparrow's legs are 3 cm long: it is sunk to the belly, or deeper. Market squares, earth roads, village lanes and yards are the ground itself and are right. Mend: keep off paving, or find its height. The builder does the second for people (`OnGround` in `FoothillsPeople.cs`, with a lift). The check calls these birds right, as it asks the same `Ground`.
+3. **They fly through walls and eaves.** `Sky` tries one line from the flock's middle. Each bird starts up to 2.4 m beside it and ends up to 5 m beside it. Coming down, the curve also runs up to about 0.9 m **under** that line; going off, it runs over it, which is well. Mend: a line for each bird, in two pieces by way of its own `mid`; who has none stays out of the flock, or goes straight up. That is 16 lines, once a flock. Flutters of 1.6 to 3 m can cross a wall or fence: one line at 0.2 m from place to place is enough. Hops can do with the same.
+4. **They come down in rice water and in deep grass.** `Waters` does not know the rice terraces, so birds would stand under the water among the rice. And most open ground is grass, where a sparrow of 15 cm is hardly seen. Mend both at once: ask the ground's paint, as the fireflies do, but the other way round. Prefer earth (the fourth layer), refuse it where rice stands. Paint alone cannot tell rice from a road, as both are earth: look for the paddy's name or its height beside the lane.
+
+**The check**
+5. **It passes with nothing drawn,** as the fireflies' does: the counts are the processor's. FAIL if the shader is not `isSupported`; compare a picture with `none` on.
+6. **It asks the birds' own `Ground`** whether the ground is right. Test against something else: the paving's sheets by name, and a line from each bird's place to its next.
+7. **Add:** fly fast for 200 m, land, and wait for a flock (fault 1).
+8. `-only emberWastes` fails by design, as no bird lives there: say so by name.
+   Otherwise little fails by chance: 90 s give about 225 tries for one flock.
+
+**Small**
+- Coming down, a bird hangs still with shut wings for up to half a second, 38 m off in the sky, until `begins`. Do not draw it before.
+- Going off, it vanishes at full size after 3 to 4 s, 38 m from where it rose. A dove may be seen to go out. Let it shrink over the last fifth.
+- `Bursts` also goes up when they leave for dusk, rain or a cave. A sound hung on it must ask how far `BurstAt` is.
+
+**Asked, and in order**
+- **States:** no bird can hang for ever: every `lasts` ends, and one that goes off is put out. A flock does come back after a burst, but for fault 1.
+- **Shader:** the turning, the bend and the wing's hinge are right, and the beak just meets the ground at the deepest dip. The shape's faces and the 2,496 points are right. It has no depth pass, which does no harm with today's settings (`m_DepthPrimingMode: 0`).
+- **No shadow:** agreed, they may seem to float. The pictures decide; a soft dark spot under each would do.
