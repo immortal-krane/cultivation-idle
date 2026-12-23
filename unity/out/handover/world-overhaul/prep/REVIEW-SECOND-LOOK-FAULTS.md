@@ -147,3 +147,13 @@ By `cleanup-1-4`, 2026-12-23, by reading. **Verdict: cleared.** It fits today's 
 - **Shader:** the author compiled it outside Unity. Read Unity's console after the import.
 
 **On the way: `seen-when-speaking.patch`, made anew in the same commit.** Compared line by line with `b0adfb50`: every changed line is the same, only what stands beside them moved. **Still cleared,** now as of `960ffb30`.
+
+# The town gates (16): `city-gates.patch` (`6e88419b`)
+By `cleanup-1-4`, 2026-12-23, by reading and from B1's pictures. **Verdict: cleared for B3a, with one change to the steps** and one small mend asked for. Not built in Blender, not seen in the game.
+
+- **Change to the steps: Mirage Sands wears the red set too** (`tollFort`, `redArch`, `redArches`, `caravanserai`, `awningRow` in its plan). It is built second in B3a, before Ember and Red Dust. So **`--set redland` comes before Mirage is built**, and if Mirage, Ember or Red Dust drops out of B3a, the author's rule for a dropped land holds for it as well. No other land's plan names a model of that set.
+- **Cloudrest needs no land build: holds.** Two of Azure's built tiles (`T0_-1`, `T0_0`) point to `cityGateGrand` by its id. Only small dressing is melted into meshes of its own (`FoothillsDress`), not gates. The near model has twelve colour slots, the two others one each; every colour the patch uses is one the gate has had before.
+- **The four parapet pieces are in nobody's way.** They reach 12 cm past the solid boxes (x 7.0 to 7.12), but only at y 4.48 to 5.06, in the corner between two parapets that are solid already. The player's middle stays 39 cm off those.
+- **The board** fits between the arch's band (ends at 8.0 m) and the pale course (begins at 9.5 m): it takes 8.09 to 9.41. Its field is the dark red of the roof's underside, not black, so on Red Dust's red brick the gilt frame has to carry it. No words is right: one model, several cities.
+- **Asked for, small:** the new stones' inner side lies exactly in the plane of the way's wall (x 5.0) for 7 cm behind each mouth, two colours in one plane, which can flicker as one walks through. Start them 1 to 2 cm further in.
+- **To look at in the picture:** the stones stand out 21 cm from the wall and the pale foot only 10, so they overhang it by 11 cm. The band above does the same today.
