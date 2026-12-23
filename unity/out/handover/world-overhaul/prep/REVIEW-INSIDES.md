@@ -420,3 +420,12 @@ By `cleanup-1-4`, 2026-12-23. **`waterMill` and `canalMill` stay cleared for B2.
 - **The opening is closed all round:** two walls, the rail, the stair's own head. Nothing stood on the lost strip, in the working mill either: its nearest sacks are more than a metre away.
 - **The rail's end** crosses the lowest 0.27 m of the upstairs window. That looks like a rail before a window, no fault. **In Blender look once** whether its end post sticks in the window's sill.
 - **`waterMill`** has no new pictures. It is the same house by the same code, so one look at its stair when it is built is enough.
+
+## 23. The lake pagoda's stair turns lower down (`e5fed6fa`)
+By `cleanup-1-4`, 2026-12-23. **Stays cleared: B2 (Willowmere), and B3a for the Isles.** Copies built in Blender before this have the old stair.
+
+- **Over the head** at the turn: 0.25 m, 0.06 before. Under the 0.30 wanted, over the 0.23 that passed in the game, and flat there. More would shut the lake room.
+- **The way from the stair's head into the lake room: 0.82 m.** The player with its skin needs 0.78. On a grid of 0.05 m a body gets through up to a radius of 0.40 m, not with 0.41. It holds, but nothing more may be taken from it, and the pagoda may not be squeezed in width.
+- **For "Check the insides":** the seat in the lake room is behind this gap, and the check's 0.1 m grid can step over it. If the seat is called not reached, run it with `room-check-start` (it looks again at 0.05 m) before anybody changes the stair.
+- **In the pack** walk up into the lake room and back by hand, once in Willowmere.
+- **Seen in the paper pictures:** the stair, the turn and the room are whole. The first flight's rail touches the hall's posts and does not enter them.
