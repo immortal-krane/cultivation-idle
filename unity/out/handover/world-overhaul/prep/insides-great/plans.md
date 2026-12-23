@@ -1,8 +1,9 @@
 # Insides on paper: bell temple, buried court, Sun Pagoda, caravanserai, peak pagoda
 
-By the lands 6 to 8 session, 2026-12-22. **Plans only: no kit code, and nothing built or seen in Blender or the game.** Sizes come from the kit's own code; what stands round each building comes from `../insides-what-stands-there.md`.
+By the lands 6 to 8 session, 2026-12-22. **All five now have draft kit code** (`../insides/in_<name>.py`, the court's `../insides/court.py`), walked and drawn on paper. Nothing is built or seen in Blender or the game. Sizes come from the kit's own code; what stands round each building comes from `../insides-what-stands-there.md`.
 
 - **Corrected after the first review** (`../REVIEW-INSIDES.md`): the bell temple's door, the peak pagoda's stair, the caravanserai's stair.
+- **Where a draft and a drawing differ, the draft is right.** Pictures of the drafts are in `drafts/` on the main PC (not in git; `try.sh` draws them again). Two drawings are old: `sunPagoda.png` and `peakPagoda.png` show stairs too steep for the shared parts (38 degrees at most).
 - The drawings are the five pictures beside this file, also together in `plans.html`.
 - `python plans.py` checks and draws them again. It walks a body 0.8 m wide (the player is 0.7) from the way in to every room. It checks that each stair comes up inside the walls above, through its opening, under 50 degrees, with 2 m over the head. Stairs are at least 0.95 m wide, doorways 1.2 m and hallways 2 m clear, as `../insides-great-kit.md` asks.
 - It does **not** check climbing itself, the camera, roof timbers or how anything looks.
@@ -80,13 +81,13 @@ By the lands 6 to 8 session, 2026-12-22. **Plans only: no kit code, and nothing 
 | Third, z 8.54 | 5.7 | oil, wicks, spare glass |
 | Top, z 11.51 | 4.2 | the great lamp, a seat, windows on four sides |
 
-- **The walk:** each stair starts on the other side from the last, so one crosses every room.
-- **It is built at 0.9 of its drawn depth.** The plans were checked both ways. Built, the last stair is 48 degrees; the game allows 50 indoors, so it must not get steeper.
-- **Each stair stands about a metre in from the outer wall,** because the storey above is narrower. Against the wall, one would climb into stone.
+- **The walk, redrawn for the shared stair (38 degrees, 1.1 m wide):** the first stair runs along the back, behind the wall with the gilt sun, up to the left. The second runs along the front, up to the right. The third turns in two flights round the back left corner. So one crosses every room.
+- **It is built at 0.9 of its drawn depth.** The long flights run along x, where nothing is squeezed. The draft was walked at both depths, to the top.
+- **Each stair keeps inside the walls of the storey above,** which is narrower.
 - **The door:** the closed model draws none, though its code asks for one. The open one needs a real opening, 2.4 m wide.
 - **People:** a shrine keeper by day, a lamp keeper at the top from dusk.
 - **Not the city pagoda again:** that one has cushions, tea and a map.
-- **In the shrine,** let the gilt sun and the oil jars lead: altar and mats alone would look like the city pagoda. The last stair is 0.95 m wide, so its hand rail stands outside that.
+- **In the shrine,** let the gilt sun and the oil jars lead: altar and mats alone would look like the city pagoda. 
 - **To look at:** the camera on the top floor, and whether the windows show the lake.
 
 ## 4. The caravanserai, eight of them (`caravanserai.png`)
@@ -118,22 +119,27 @@ By the lands 6 to 8 session, 2026-12-22. **Plans only: no kit code, and nothing 
 | Floor | Inside, m | What it holds, and why |
 | --- | --- | --- |
 | Ground, z 0.9 | 4.9 | small altar, one mat, umbrellas left for the next person |
-| Upper, z 4.04 | 4.2, 1.9 high at the walls | window seat over the drop, tea table, chest |
+| Upper, z 4.04 | 4.2, 2.4 high: its ceiling goes up into the hollow roof above it | window seat over the drop, tea table, chest |
 
-- **The stair** turns once round the back left corner: 3.1 m up in 3.7 m, 40 degrees, 1 m wide. Its hand rail stands outside that width.
+- **The stair** turns once round the back left corner: 3.05 m up in 4.0 m, 37 degrees, 1.1 m wide (redrawn: the cleared one was 40 degrees and 1 m).
 - **The three storeys above stay shut.** They are 1.9 m high, too low for a body and a camera.
-- **The door** is 1.4 m wide in the middle of the front, where the closed model has a post between two windows. The open one replaces that post. Both windows stay and move apart: a change to the open model's front that shows up close.
+- **The door** is 1.4 m wide in the middle of the front, where the closed model has a post between two windows. The open one replaces that post. Both windows stay where they are; the door cuts a strip off the inner edge of each.
 - **The risk is the camera.** This is the smallest room of the five. Build and look at it first of the pagodas; if it is bad, keep only the ground floor.
 - **People:** nobody. Three of Cloudpiercer's have no bridge and are reached by flying. The same model also stands where one can walk, so its sockets do **not** say `apart`; the door code draft says it for those three places in the plan of the land (`06070101`).
 - `insides` still wants one place with a way to it: the window seat.
 
 ## What waits, and on whom
-1. **Kit code:** the shared hallway, stair and floor parts (structures).
-2. **The door code** (`../insides-great-kit.md`): drafted, not compiled, under review; names may change.
-3. **Review:** Sun Pagoda and buried court are cleared for Blender. The bell temple, peak pagoda and the caravanserai's stair go back to cleanup-1-4.
-4. **The last build round,** which comes first.
-5. **Order when it starts:** Sun Pagoda, bell temple, buried court, caravanserai, peak pagoda. The pagoda uses the stair and floor parts most plainly, so it tests them.
+1. **A read of the drafts** (cleanup-1-4), above all the two pagodas' new stairs.
+2. **For structures:**
+   - The paper try has no stand-in for Blender's `noise`, so nothing of the `dunes`, `fallen` or `isles` sets can be tried. `../insides/noise_stub.py` holds one; `dry/stub/mathutils.py` needs it.
+   - A stair's way through a loft that turns a corner (`corner_way`) is written out in both pagodas. It could be a shared part.
+   - `kind: 'inn'` is set by a small class in `in_caravanserai.py`, for the shared house has no field for it.
+   - The court is a set of its own. `build.py` needs `SETS['court'] = ()`, and it is built with `--set court`.
+3. **Blender,** one run at a time, in a private copy. Look at the camera first in the peak pagoda and on the Sun Pagoda's top floor.
+4. **The door code** (`../insides-great-kit.md`): cleared on paper, not compiled.
 
-None of the five goes into the real kit before the shared code is in: the game takes any `<name>Open` it finds.
+None of the five goes into the real kit before the door code is in the game: it takes any `<name>Open` it finds.
+
+**What the drafts were tried for:** each place reached on foot from the ground, doors, triangles, lamps, people and colours, with stand-ins for Blender. `sh ../insides/try.sh <name> look`, and `sh ../insides/try_court.sh look` for the court.
 
 **Seen in passing, not changed:** the censer on the bell temple's lower terrace stands in the middle of the second outer stair. One can pass on either side. Moving it would change the closed model.
