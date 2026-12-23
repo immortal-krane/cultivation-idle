@@ -570,3 +570,7 @@ Cliffs keep their line in two cases: the near side is steeper than about 40 to 5
 2. Sand `halfGate`, `yard`, `dunes`; dark beach `bones`, `jaw`; snow `terraceW`, `pavilionFalls`; grass `green-edge`, `green-edge2`, `woods`, `roadside`; city `market-west`, `market-stalls`, `fly-town`; cliffs `cliffPavilion`, `gate`, `swords`. The lines on open ground gone; every line on houses, trees, rocks and people, and at their feet, the same in both.
 3. Both drawing levels, High and Lighter: they have separate renderer files.
 4. Frame time: the bench once plain, once with `-groundink`, once with `-try noink`, in Cloudrest and on open sand, nothing else running. This shows the cost of the new step only; for the changed drawing order, compare with the pack before.
+5. Flicker too must be compared with the pack before: `-groundink` brings back the ink, not the old drawing order.
+6. The owner sees both sets, above all the green hills against the sky.
+
+Cleared by reading by `cleanup-1-4` (`REVIEW-INK.md`), for a pack of its own.
