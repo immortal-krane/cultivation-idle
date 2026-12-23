@@ -187,3 +187,21 @@ Total 224 for one try each; allow about 350 with retries. A remake is tried besi
 ## Not checked
 
 Movement of any model, the cast and most monsters up close, the Meshy balance, and whether Meshy's four-legged bones suit this wolf.
+
+## Size limits for the Steam game (advice, 2026-12-23)
+The owner asked for these to be passed on. They are the coordinator's advice, not measured. They change nothing already baked, and the verdict on the two Mortal players is still the owner's.
+Steam sets no limit on a model's file. The 6 MB limit is the website's alone.
+
+| | Triangles, nearest level | Textures | Materials | File |
+| --- | --- | --- | --- | --- |
+| Player | 60,000 to 80,000, not past 100,000 (today 40,000) | body 4096, hair and face 2048; colour, normal and roughness, one set for each material | 2 to 4, 5 at most (today 1) | 20 to 50 MB, about 100 at most |
+| Townsfolk, common monsters | 10,000 to 30,000: many show at once | | | |
+| Great bosses | up to 80,000 | | | |
+
+- **Bones:** players keep the same 67 bones, names and order, so that today's motions and new ones carry over.
+- **Further off:** three lower levels, at about 50%, 20% and 5% of the triangles.
+- **Many players together:** the owner is thinking of multiplayer. A crowd mostly shows the lower levels, so plan them well, and share materials and texture sheets where possible.
+- **The website** gets its own smaller copy, under 6 MB. Never cut the Steam one down for it.
+
+**Checked against the files:** both of today's players have 67 bones and 40,000 triangles.
+**By sums, not measured:** the file's size says little about the graphics memory. One 4096 texture takes about 22 MB there (compressed, with its smaller copies), a 2048 one a quarter of that. A player with a 4096 body and 2048 hair and face, three textures each, comes to about 100 MB. Twenty players who share the sheets cost that once; twenty with sheets of their own, some 2 GB. So sharing matters more than the triangles.

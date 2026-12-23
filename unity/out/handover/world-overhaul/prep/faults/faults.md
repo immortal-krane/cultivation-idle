@@ -725,3 +725,14 @@ New file `BladeLook.cs`, and one line in `Walker.cs`. Two small draws while the 
 **Both:** each goes on today's files alone, in either order, and comes out alone. They touch no file in common. No land or kit build, only a pack. Compiled in a private copy, each alone and both together: 0 errors. **Not seen in Unity or the game.**
 
 **The other motion strips of part A** (`unity/out/overhaul/a1/gaits`, looked at 2026-12-23): walk, run, fall and landing, the way back after a cut, and speaking look right on both bodies, with no broken limb. The tiger hides most of the man's walk and stands under the woman in her fall and flight: send it away in this check.
+
+## The checks no longer obey the mouse: `checks-hold-camera.patch` (drafted 2026-12-23)
+Row 11 of the run list. A mouse moved in any window turned and tipped the view while a check took its pictures, because most checks also listen when the game is not in front. One mend for every `-savecheck` run: `SaveCheck.cs` sets the camera's own `handsOff` as it starts, before the first picture is drawn. The seventeen tours all start from there.
+
+- **Ordinary play is not touched:** that script only exists when the game is started with `-savecheck`.
+- **No check turns the view by the mouse or the wheel.** Read in all of them: the mouse they play themselves only presses its buttons. The checks set the turn and the tilt by number, which still works.
+- **The tilt needs no putting back:** the mouse has no moment to change it first, so it starts at its usual 16 degrees.
+- **Not covered:** a real click or key still reaches a check (a blow, a menu). So the mouse may be moved in another window, but nobody clicks in the game's window or types while a check runs.
+
+One file, `SaveCheck.cs`, two lines. Goes on before or after `mine-ore`, `thin-blade` and `feet-on-sword`. Only a pack. Compiled in a private copy: 0 errors. **Not seen in the game.**
+**Proof after the pack:** the mine pictures (`-savecheck under`), taken while the mouse is moved about, look straight ahead.
