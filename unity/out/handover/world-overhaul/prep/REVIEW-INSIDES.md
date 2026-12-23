@@ -384,3 +384,12 @@ By `cleanup-1-4`, from the pictures, the doubtful places enlarged and made brigh
 - **Each goes the right way:** `shopPoorB` north and then facing south, `resRichC` east and then facing west. The door of `resPoorC` follows its mirroring.
 - **With `TooTight` gone, a house that streets cannot reach still shuts by itself.** One that is only too narrow for a body does not: "Check the insides" alone shows it. So that check is read before the pack.
 - **Expect a few townspeople of Cloudrest to stand elsewhere.** They are placed one after another by one row of chances, so one moved house can shift those after it. A person without a way home is a fault.
+
+## 19. Longer stair openings, so that no head catches coming down
+By `cleanup-1-4`, 2026-12-23: `furnacePalace` (two), `bloodHall`, `bloodTower` (`990cac9b`), `pearlPalace` (`d745b086`). **All four stay cleared.** Only the length of the opening changed. The pictures and private copies from before still show the short ones.
+
+- **What is left over the head,** by `walk.py` on today's drafts: Furnace Palace 0.35 m at both, Blood Moon hall 0.34, its tower 0.34. 0.30 is wanted; in the game 0.16 stuck and 0.23 passed.
+- **`pearlPalace`: 0.26 m, worked out by hand,** 0.23 before. `heads` no longer names it, for the edge now lies past the stair's foot, over the landing, and it looks only at edges over a stair. A longer opening would not add height there: the landing itself is that far under the floor. It is flat there, so nobody is still falling. Good enough to build, but the first to look at in the check.
+- **Nothing stands in the way:** each opening, its shaft, the hole in the floor and its rail read the same number. No wall, bed or desk is touched, and every place is still reached.
+- **The proof** is `Flights` in "Check the insides", which walks every flight of a great building up and down with the game's own step. Read it for these four before the pack.
+- **When they are built for the kit,** look at one picture of each opening from the stair's foot.
