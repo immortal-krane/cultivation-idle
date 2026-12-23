@@ -42,7 +42,7 @@ By the lands 6 to 8 session, 2026-12-22. **All five now have draft kit code** (`
 - **People:** two at prayer, one at the tally, one in the sick room, two at the table in the evening.
 - **Light:** no windows. Lamps in the corridor and round the gallery, one shaft of warm light on the bowls.
 - **Left alone:** both outer stairs, the rails, the censer, the bell, its trunk and the whole upper terrace. "Ring the bell" asks for feet within 1.7 m of the terrace's height, so it will not be offered in the hall or gallery below.
-- **To settle in Blender:** a pier 1.8 m thick stands under each of the bell's four posts, its middle 7.4 m out so that the corridor stays clear; the posts are at 7.7. The upper terrace's own wall crosses the side corridors overhead and needs arches or beams there.
+- **To settle in Blender:** a pier 1.8 m thick stands under each of the bell's four posts, its middle 7.4 m out so that the corridor stays clear; the posts are at 7.7. The upper terrace's own wall crosses the side corridors overhead and needs arches or beams there. In the draft the corridor is 2.95 m high and 2.65 m clear under its beams.
 - **One place under the 2 m rule:** upstairs, each stair opening leaves 1.1 m on either side of it.
 - **Two room models:** `Room0` the entrance hall, corridor and rooms, with the door; `Room1` the prayer hall and gallery, `joined`.
 - **"Inside" is several boxes:** the lower floor up to z 3.3, the prayer hall and gallery only within the upper terrace's walls (11.2) and up to z 6.7. So nobody who climbs outside to ring the bell counts as indoors.
@@ -125,13 +125,12 @@ By the lands 6 to 8 session, 2026-12-22. **All five now have draft kit code** (`
 - **The three storeys above stay shut.** They are 1.9 m high, too low for a body and a camera.
 - **The door** is 1.4 m wide in the middle of the front, where the closed model has a post between two windows. The open one replaces that post. Both windows stay where they are; the door cuts a strip off the inner edge of each.
 - **The risk is the camera.** This is the smallest room of the five. Build and look at it first of the pagodas; if it is bad, keep only the ground floor.
-- **People:** nobody. Three of Cloudpiercer's have no bridge and are reached by flying. The same model also stands where one can walk, so its sockets do **not** say `apart`; the door code draft says it for those three places in the plan of the land (`06070101`).
+- **People:** nobody. Three of Cloudpiercer's have no bridge and are reached by flying. The same model also stands where one can walk, so the model itself does **not** say so. In the land's plan `farPagoda0`, `farPagoda2` and `farPagoda4` each get `"cutOff": "no bridge to it", "cutOffReach": <metres>`, how far from the middle one must still get: the edge of its rock. Not measured yet. The plan draws each rock's flat top 17 m in radius, but the pagoda need not stand in its middle. Goes in with the great insides, not before; the three are listed in `../insides-all.md`.
 - `insides` still wants one place with a way to it: the window seat.
 
 ## What waits, and on whom
 1. **A read of the drafts** (cleanup-1-4), above all the two pagodas' new stairs.
 2. **For structures:**
-   - The paper try has no stand-in for Blender's `noise`, so nothing of the `dunes`, `fallen` or `isles` sets can be tried. `../insides/noise_stub.py` holds one; `dry/stub/mathutils.py` needs it.
    - A stair's way through a loft that turns a corner (`corner_way`) is written out in both pagodas. It could be a shared part.
    - `kind: 'inn'` is set by a small class in `in_caravanserai.py`, for the shared house has no field for it.
    - The court is a set of its own. `build.py` needs `SETS['court'] = ()`, and it is built with `--set court`.

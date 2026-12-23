@@ -142,11 +142,12 @@ def saddle(r, x, y, z, along, cloth):
 
 
 def rooms(h, r):
+    # one turns only when past the open leaf, 1.5 m in
     def door(k):
-        return [(B_DOOR[2 * k], BACK - 0.6), (B_DOOR[2 * k], BACK + 0.8)]
+        return [(B_DOOR[2 * k], BACK - 0.6), (B_DOOR[2 * k], BACK + 1.5)]
 
     def side(s, k):
-        return [(s * (SIDE - 0.6), S_DOOR[2 * k]), (s * (SIDE + 0.8), S_DOOR[2 * k])]
+        return [(s * (SIDE - 0.6), S_DOOR[2 * k]), (s * (SIDE + 1.5), S_DOOR[2 * k])]
     y = FAR_Y
 
     # .. the keeper, by the stair: a counter across the way in, and the bed behind it
@@ -159,8 +160,9 @@ def rooms(h, r):
     lamp(r, 7.0, 10.6, TOP, drop=0.3, reach=6.0)
 
     # .. the master of a caravan: a bed to himself and somewhere to write
-    bed(r, r.at(-13.2, y - 1.06, Z), w=1.4, cloth='kitCloth7a3b34', canopy=True, way=door(0))
-    desk(r, r.at(-10.3, 11.1, Z, 0), way=[*door(0), (-12.0, 9.9), (-11.5, 11.7)])
+    master = [door(0)[0], (B_DOOR[0] + 0.3, BACK + 0.6), (-12.4, BACK + 1.55)]
+    bed(r, r.at(-13.55, y - 1.06, Z), w=1.4, cloth='kitCloth7a3b34', canopy=True, way=master)
+    desk(r, r.at(-10.3, 11.1, Z, 0), way=[*master, (-11.5, 11.7)])
     rug(r, r.at(-11.6, 10.1, Z + 0.016), 2.2, 1.3)
     chest(r, r.at(-8.55, 11.5, Z, -90), w=1.0)
     lamp(r, -11.2, 10.4, TOP, drop=0.3, reach=5.5)
@@ -208,7 +210,7 @@ def rooms(h, r):
     r.cols.append([-14.1, 4.2, Z, -13.45, 7.2, Z + 1.8])
 
     # .. the right: a merchant's, two beds, the linen
-    bed(r, r.at(FAR_X - 1.06, -9.0, Z, -90), w=1.4, cloth='kitCloth3f5873', way=side(1, 0))
+    bed(r, r.at(FAR_X - 1.06, -9.0, Z, -90), w=1.4, cloth='kitCloth3f5873', way=[side(1, 0)[0], (SIDE + 0.6, S_DOOR[0] + 0.3), (SIDE + 1.55, S_DOOR[0] + 0.35)])
     rug(r, r.at(12.5, -6.2, Z + 0.016), 2.0, 2.4, cloth='kitCloth3f5873')
     table(r, r.at(12.6, -5.9, Z), w=0.8, d=0.8, seats=2, woods=r.dark)
     tea_things(r, r.at(12.6, -5.9, Z), cups=2)
