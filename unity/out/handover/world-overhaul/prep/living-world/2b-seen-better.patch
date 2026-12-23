@@ -12,7 +12,7 @@ index 0ee28c1..4e4ec37 100644
                  else
                  {
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/BirdTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/BirdTour.cs
-index 20851c9..0f614a1 100644
+index 20851c9..82150b3 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/BirdTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/BirdTour.cs
 @@ -24,6 +24,18 @@ namespace AscendantDao.Game
@@ -22,7 +22,7 @@ index 20851c9..0f614a1 100644
 +        /// <summary>The nearest from two metres off. They heed whoever walks, not the camera.</summary>
 +        IEnumerator Near()
 +        {
-+            Vector3 at; float off; if (!shots || Standing(out at, out off) < 1) yield break; var follow = k.rig.follow; int mask = ~(1 << 2); /* awnings too, which the camera of play looks through */ var to = at + Vector3.up * 0.15f;
++            Vector3 at; float off; if (!shots || Standing(out at, out off) < 1) yield break; var follow = k.rig.follow; int mask = ~(1 << 2); /* awnings too: they have shapes for the camera alone */ var to = at + Vector3.up * 0.15f;
 +            for (int c = 0; c < 8; c++)
 +            {
 +                var eye = to + Quaternion.Euler(0f, c * 45f, 0f) * Vector3.forward * 2f + Vector3.up * 0.8f; if (Physics.Linecast(to, eye, mask, QueryTriggerInteraction.Ignore) || Physics.CheckSphere(eye, 0.3f, mask, QueryTriggerInteraction.Ignore)) continue;
