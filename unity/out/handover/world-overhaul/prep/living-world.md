@@ -50,12 +50,13 @@ Notes for whoever builds them:
 ## Release 2: fireflies and butterflies (drafted, `living-world/2-fireflies-butterflies.patch`)
 Not applied, not compiled, not seen. It stands alone: it touches no script but one line of `SaveCheck.cs`, and applies with or without release 1.
 - **The player sees:** by day up to 14 butterflies looping over the grass; from dusk up to 60 fireflies, each blinking in its own time. They drift aside when walked into. Half as many on Lighter.
-- **Where:** open grass within 26 m, never on roads, roofs, snow or water. None in Ember, Battlefield, Soul Valley, Frostpeak, Mirage or Cloudpiercer, and none in rain, snow or a gale: the website's rule.
+- **Where:** open grass within 26 m, never on roads, roofs, snow or water. The round each flies is looked at too: grass at its four corners, nothing standing in it, and they follow the slope. In a dense wood a firefly far off may still pass through a trunk, as the game makes only the nearest 48 solid. None in Ember, Battlefield, Soul Valley, Frostpeak, Mirage or Cloudpiercer, and none in rain, snow or a gale: the website's rule.
 - **Different from the website:** butterflies are a third of its size (about 15 cm across), as this world is drawn to real measure. They will show within about 15 m only. Petals, leaves and pollen are left out for now.
 - **Cost (reckoned, not measured):** one draw for each kind, moved by the graphics card; one ray at most 20 times a second while places are being filled, then none. The check measures it.
+- **Before it goes in:** tell the owner, with a picture. Their yes of 2026-12-23 was for small birds only.
 - **They are not animals to hunt:** nothing is caught, paid or saved. No sound of their own; the crickets the game has already belong to the night.
-- **Check:** `bash unity/out/handover/game.sh smalllife -savecheck smalllife -shots`, 3 to 5 minutes (an estimate): butterflies at noon, fireflies at ten at night, all over dry open grass, none in rain, none on Frostpeak, frame time with and without.
-- **Pictures** (the check takes them): noon, and two at night a moment apart. Look for: butterflies that read as butterflies and not scraps of paper, fireflies that are not a swarm, any sunk in a slope. By hand: walk through them and see them give way.
+- **Check:** `bash unity/out/handover/game.sh smalllife -savecheck smalllife -shots`, 4 to 8 minutes (an estimate): butterflies at noon, fireflies at ten at night, nothing standing in the round they fly and no slope over it, none in rain, none in the barren lands, that the shader runs, and the frame time with and without.
+- **Pictures** (the check takes them): noon and night, each with and without them from the same spot. If the two are alike, nothing is drawn, whatever the counts say. Take Red Dust too, whose red ground counts as grass (leave the land out if it looks wrong), and the Fens at night beside `fen-lights`, whose lights must stay the special ones. Look for: butterflies that read as butterflies and not scraps of paper, fireflies that are not a swarm, any sunk in a slope. By hand: walk through them and see them give way.
 
 ## Release 3: small birds (drafted, `living-world/3-small-birds.patch`)
 Not applied, not compiled, not seen. It stands alone and applies with or without releases 1 and 2. No Blender: the shape is written in code.
