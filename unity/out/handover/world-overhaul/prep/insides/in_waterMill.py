@@ -40,13 +40,12 @@ def mill(name, set_, still):
     h.mend = steps
     h.wing('shop' if not still else 'house', hours=(6, 20) if not still else None)
     h.way_in(0.0, -3.9, G0, 1.4, 2.08, step=0.5)
-    well = (STAIR[0], STAIR[1], FOOT - 0.35, HEAD)
+    well = (STAIR[0], STAIR[1], Y0, HEAD)  # open to the front wall: with a ceiling this low, an edge near the foot would catch one's head coming down
     h.space(-X, X, Y0, Y1, G0, C0, shafts=[well], wall='flate6dfcd', dark=True)
     h.stairs('y', STAIR, FOOT, HEAD, G0, G1, rails=(-1,))
-    h.shaft(*well, C0, G1)
+    h.shaft(*well, C0, G1, wall='flate6dfcd')  # its front and right sides are the room's own walls going on
     h.space(-X, X, Y0, Y1, G1, C1, wells=[well], wall='flate6dfcd', dark=True)
-    h.rail((STAIR[0], FOOT - 0.35), (STAIR[0], HEAD), G1)
-    h.rail((STAIR[0], FOOT - 0.35), (STAIR[1], FOOT - 0.35), G1)
+    h.rail((STAIR[0], Y0), (STAIR[0], HEAD), G1)
     h.furnish = [lambda h, r: furnish(r, still)]
     return h
 
