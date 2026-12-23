@@ -1,5 +1,5 @@
 # Rooms for the Pearl Palace, the divers' houses and the halls in the trees
-By the lands 9 to 12 session, 2026-12-22. **Plans on paper: no kit code, nothing built or seen in Blender.** Sizes are read from the kit's own code. The drawings are beside this file; `python plans-9-12.py` draws them again and walks a body 0.7 m wide from the way in to every room. All are reached. Stairs are drawn as solid blocks: climbing them is not tested.
+By the lands 9 to 12 session, 2026-12-22. **Plans on paper first; the palace, the divers' house and the Mother Tree are now drafted in code too (last part). Nothing built or seen in Blender.** Sizes are read from the kit's own code. The drawings are beside this file; `python plans-9-12.py` draws them again and walks a body 0.7 m wide from the way in to every room. All are reached. Stairs are drawn as solid blocks: climbing them is not tested.
 
 None of these is open today. The palace's `"use": "throne"` finds no open palace, and that room was drawn for a hall 8 m wider, so it cannot be used as it is.
 
@@ -79,3 +79,21 @@ A draft there, not compiled, so names may change. Doors that were 1.1 m wide are
 - **Hallways.** The palace's two corridors are 2.5 and 2.6 m wide, over the 2 m asked.
 - **`cutOff`: answered** (it was called `apart`). Said per place in the land's plan: `"cutOff": "no walk to it", "cutOffReach": 7.5` on `diversHouse2` only. 7.5 m is from the middle of the house to the front edge of its deck. Not in the live plan yet: it goes in with the great insides. Listed in `../insides-all.md`.
 - Each room model needs one place at least, and people upstairs are put there unseen: one clerk at the scales, one guard in the stair hall, one attendant upstairs is enough to begin with.
+
+## Drafted in code (2026-12-22)
+`in_pearlPalace.py`, `in_diversHouse.py`, `in_motherTree.py`, with their views, on the shared parts. **Tried without Blender only.** Where these differ from the plans above, the code is right.
+
+| Building | Wings | Triangles in the rooms | People, lamps | Paper walk |
+| --- | --- | --- | --- | --- |
+| Palace | 2 | 16,034 and 8,874 | 13, 23 | every place, both floors |
+| Divers' house | 3 | 1,968, 2,016 and 1,112 | 3, 3 | every place |
+| Mother Tree | 3 | 5,614, 2,048 and 944 | 4, 5 | every place, the loft too |
+
+- The palace is two wings (a floor each), not four: the Furnace Palace does the same with a floor of that size, and it is within the limits.
+- The family room has two beds, so that one can walk between them.
+- The Mother Tree's two lesser halls and `perchA`, `perchB` are not drafted: they wait for the answer on side doors.
+- The seat in the audience hall is empty on purpose: nobody has said who rules there.
+
+**The walk was run on a private copy of the tool with two gaps filled.** `try.sh` as it is stops on `isles.py` (its stand-in for `mathutils` has no `noise`), and `walk.py` starts only from the first door, so doors more than about 6 m apart are called WRONG (the Mother Tree's side halls). Both belong to structures.
+
+**To look at in Blender:** the thatch over the gear room's 2.4 m ceiling; the edges of the two stair openings; the paper in the lattices; the palace floor, where the terrace's stone is cut out under the boards.
