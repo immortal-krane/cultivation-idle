@@ -306,3 +306,5 @@ Checked: the code; the closed recipes of the two gates; the pictures of all eigh
 The palace's two outside flights read as one stair. Checked: all the new pictures; `walk.py` and the ways again on both, on the paper results of 20:37 (no place unreached, nothing WRONG). That the 37 closed models and sheets come out byte for byte the same is the author's check. **Not tried in Unity.**
 
 **In the game, look at** part 6's list, and at two things more: the palace's lamp beside the stair down, which fills the picture when the camera is close to it; and the short dark strips on the ceilings, which look like the boards' own joints but wider.
+
+**From structures, on the strips:** the shared ceiling used the kit's upright wall planking; laid flat, its joints come out as wide dark smears. It now has the plain brown boards of the ordinary houses (`boards` in `insides.py`). That mends every building at once. Tried on paper; not built again in Blender yet.

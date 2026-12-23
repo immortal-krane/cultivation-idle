@@ -464,7 +464,7 @@ class House:
 def boards(r, rect, z, holes=(), beams=True):
     """A ceiling with openings: boards, and beams under them."""
     for x0, x1, y0, y1 in rects_less(rect, holes):
-        r.m.box((x0, y0, z), (x1, y1, z + 0.03), mat(BOARDS), skip=('top',))
+        r.m.box((x0, y0, z), (x1, y1, z + 0.03), r.brown['X'], skip=('top',))  # as in the houses: the walls' planking shows wide dark joints when it lies flat
     x0, x1, y0, y1 = rect
     n = max(2, round((y1 - y0) / 1.8))
     for k in range(1, n) if beams else ():
