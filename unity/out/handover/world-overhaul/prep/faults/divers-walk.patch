@@ -6,7 +6,7 @@ diff --git a/unity/AscendantDaoSteam/Assets/World/Regions/thousandIsles.json b/u
 -    {"id": "diversWalk", "name": "the divers' walk", "points": [[8690, -2490], [8690, -2512], [8702, -2512]], "deck": 1.7},
 -    {"id": "diversWalk2", "name": "the divers' west walk", "points": [[8690, -2512], [8659, -2516]], "deck": 1.7}
 +    {"id": "diversWalk", "name": "the divers' walk", "points": [[8690, -2486.3], [8690, -2512], [8702, -2512]], "deck": 1.68},
-+    {"id": "diversWalk2", "name": "the divers' west walk", "points": [[8690, -2512], [8654.3, -2516]], "deck": 1.68}
++    {"id": "diversWalk2", "name": "the divers' west walk", "points": [[8691.5, -2509], [8654.3, -2516]], "deck": 1.66}
    ],
 diff --git a/unity/out/handover/world-overhaul/prep/plans/thousandIsles.json b/unity/out/handover/world-overhaul/prep/plans/thousandIsles.json
 --- a/unity/out/handover/world-overhaul/prep/plans/thousandIsles.json
@@ -16,5 +16,5 @@ diff --git a/unity/out/handover/world-overhaul/prep/plans/thousandIsles.json b/u
 -    {"id": "diversWalk", "name": "the divers' walk", "points": [[8690, -2490], [8690, -2512], [8702, -2512]], "deck": 1.7},
 -    {"id": "diversWalk2", "name": "the divers' west walk", "points": [[8690, -2512], [8659, -2516]], "deck": 1.7}
 +    {"id": "diversWalk", "name": "the divers' walk", "points": [[8690, -2486.3], [8690, -2512], [8702, -2512]], "deck": 1.68},
-+    {"id": "diversWalk2", "name": "the divers' west walk", "points": [[8690, -2512], [8654.3, -2516]], "deck": 1.68}
++    {"id": "diversWalk2", "name": "the divers' west walk", "points": [[8691.5, -2509], [8654.3, -2516]], "deck": 1.66}
    ],
