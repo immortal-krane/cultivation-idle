@@ -896,7 +896,7 @@ Found from Red Dust's 30 WRONG houses in B1. Worked out on paper from the built 
 
 **Tried:** built with stand-ins, no Blender. Triangles 26,948 before, as in the kit, and 27,464 after. The rock, all 28 solid boxes and all 8 places are the same to the number.
 
-**Not mended:** where the player stands with their back to a wall and the lamp in front, their back stays dark (pictures 5 and 6), as in every mine. The grey cast on dark bricks and jars is most likely the day sky mirrored in them, which run list 13 turns down: they get darker still where no lamp reaches, so it is best to take 14 with 13.
+**Not mended:** where the player stands with their back to a wall and the lamp in front, their back stays dark (pictures 5 and 6), as in every mine. The grey cast on dark bricks and jars is most likely the day sky mirrored in them, and it stays: run list 13 as drafted (`960ffb30`) changes only the caves' water. So this patch can go in with or without 13.
 
 **Steps for lands-13-16** (no land build):
 1. `git apply unity/out/handover/world-overhaul/prep/faults/mine-lamps.patch`. It keeps the three lines already changed in `caves.py`.
