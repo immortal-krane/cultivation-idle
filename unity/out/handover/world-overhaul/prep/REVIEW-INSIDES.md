@@ -408,7 +408,7 @@ By `cleanup-1-4`, 2026-12-23. **Cleared for B2.** It replaces the tower's part o
 
 - **Over the head** at the first corner: 0.24 m, 0.16 before. Under the 0.30 wanted, over the 0.23 that passed in the game, and flat there. It cannot go much lower: a lower corner makes the last flight longer, and it then eats the floor of the lookout.
 - **The way into the lookout is narrow:** between the end of the rail and the wall 0.88 m, 0.10 less than before. On a fine grid a body gets round with a radius of up to 0.43 m; the player's is 0.39 with its skin. So it holds, with 4 cm on each side.
-- **A wish, not a condition:** let the rail begin at `END + 0.45` instead of `0.35`. That gives the 0.10 m back.
+- **A wish, not a condition:** let the rail begin at `END + 0.45` instead of `0.35`. That gives the 0.10 m back. **Done (`463b362a`), read, cleared:** 0.98 m again.
 - **Try it in the pack:** no place is set in the lookout, so "Check the insides" does not say whether one gets round the rail. Walk up one of the six towers by hand, to the horn, and back down.
 - **The check for low landings is right now.** It counts only spots the walk reached and joins the lengths of a flight. Run on nine drafts: none of the false lines is left. `pearlPalace` 0.26 and `reedmoorPavilion` 0.29 may stay. `lakePagoda` 0.06 and `canalMill` 0.18 are real and are mended by their authors before they are built.
 
