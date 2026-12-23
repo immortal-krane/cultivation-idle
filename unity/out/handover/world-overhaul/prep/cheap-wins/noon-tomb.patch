@@ -1,9 +1,9 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/NoonTomb.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/NoonTomb.cs
 new file mode 100644
-index 0000000..5353440
+index 0000000..ef48721
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/NoonTomb.cs
-@@ -0,0 +1,95 @@
+@@ -0,0 +1,105 @@
 +// The tomb in the Mirage Sands that shows at noon. Its doorway lies under sand; as noon comes near the sand runs down and the black door
 +// stands open to be seen, and an hour after it is covered again.
 +//
@@ -17,10 +17,10 @@ index 0000000..5353440
 +{
 +    public sealed class NoonTomb : MonoBehaviour
 +    {
-+        const string Where = "mirageSands", Id = "terror_mirageSands";
++        const string Where = "mirageSands", Id = "terror_mirageSands", Model = "tombMouth";
 +        const float Near = 170f, Deep = 4.1f, From = 11.5f, Until = 13f, Slow = 0.3f; // Slow: hours the sand takes to run (18 s of ours)
 +
-+        Vector3 at; Quaternion frame; Transform sand; HandBits dust; float down, look, puff; bool set;
++        Vector3 at; Quaternion frame; Transform sand; HandBits dust; float down, look, puff; bool set, told;
 +
 +        public static NoonTomb Here { get; private set; }
 +        /// <summary>For the checks: 0 covered, 1 open to be seen.</summary>
@@ -44,12 +44,22 @@ index 0000000..5353440
 +            if (land != null && land.sites != null && cam != null)
 +                foreach (var s in land.sites.sites)
 +                {
-+                    if (s.id != Id) continue; var fore = s.stand - s.at; fore.y = 0f; var w = TileStreamer.World;
-+                    if (fore.sqrMagnitude < 1f || (s.at - cam.transform.position).sqrMagnitude > Near * Near || w == null || !w.ReadyRound(s.at, 20f)) break;
-+                    at = s.at; frame = Quaternion.LookRotation(fore); here = true; break; // one stands straight before its door
++                    if (s.id != Id) continue; var w = TileStreamer.World;
++                    if ((s.at - cam.transform.position).sqrMagnitude > Near * Near || w == null || !w.ReadyRound(s.at, 20f)) break;
++                    if (set) { here = true; break; }
++                    var tomb = Tomb(s.at); if (tomb == null) { if (!told) { told = true; Debug.LogWarning("[NoonTomb] no " + Model + " stands at " + s.at.ToString("0.0") + ": no sand over its door"); } break; }
++                    at = tomb.position; frame = Quaternion.Euler(0f, tomb.eulerAngles.y, 0f); here = true; break;
 +                }
 +            if (here && !set) { down = Shows(Hour); if (sand == null) Heap(); sand.rotation = frame; }
 +            set = here; if (sand != null && !here) sand.gameObject.SetActive(false);
++        }
++
++        /// <summary>The tomb itself, by its walls: it says which way its door faces. Not where one stands before it, which the builder moves aside when something is in the way.</summary>
++        static Transform Tomb(Vector3 p)
++        {
++            foreach (var c in Physics.OverlapSphere(p + Vector3.up * 2f, 8f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore))
++                for (var t = c.transform; t != null; t = t.parent) if (t.name == Model) return t;
++            return null;
 +        }
 +
 +        static float Hour { get { return DayClock.Now != null ? DayClock.Now.hour : 10f; } }
@@ -63,7 +73,7 @@ index 0000000..5353440
 +                System.Func<int, int, Vector3> p = (i, j) =>
 +                {
 +                    float x = -1.75f + 3.5f * i / Wide, t = j / (float)Long, side = Mathf.Abs(x) / 1.75f; // t: 0 at the door, 1 at the foot of the heap
-+                    float high = j == Long ? -0.3f : 3.55f * Mathf.Pow(1f - t, 1.25f) * (0.94f + 0.06f * side) + 0.05f * Mathf.Sin(x * 3.1f + t * 9f);
++                    float high = j == Long ? -0.3f : 3.55f * Mathf.Pow(1f - t, 1.25f) + 0.05f * Mathf.Sin(x * 3.1f + t * 9f);
 +                    if (j == Long - 1) high = Mathf.Lerp(high, -0.2f, side * side); // clear of the pillars it runs out to the ground at its sides too
 +                    return new Vector3(x, high, -0.88f + 3.3f * t * (1f - 0.12f * side));
 +                };

@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Ferry.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Ferry.cs
-index a18d532..4d55eca 100644
+index a18d532..e6ecbd0 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Ferry.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Ferry.cs
 @@ -2,6 +2,9 @@
@@ -20,7 +20,7 @@ index a18d532..4d55eca 100644
  
          /// <summary>Nobody sails to a place that is not in this build of the world.</summary>
          bool Sails { get { var w = TileStreamer.World; return w != null && w.LandAt(over) != null; } }
-@@ -38,7 +42,87 @@ namespace AscendantDao.Game
+@@ -38,7 +42,86 @@ namespace AscendantDao.Game
              if (rig == null) { rig = FindAnyObjectByType<Rig>(); if (rig == null) return; }
              bool here = !Sailing && !rig.Holding && !rig.walker.frozen && !rig.walker.Flying && (rig.walker.transform.position - transform.position).sqrMagnitude < Reach * Reach && Sails;
              if (here) Near = this; else if (Near == this) Near = null;
@@ -34,7 +34,7 @@ index a18d532..4d55eca 100644
 +
 +        void Lie(bool near)
 +        {
-+            if (boat == null && near && looked < 8 && Time.time >= again && Sails) { again = Time.time + 2.5f; looked++; if (Berth()) boat = Build(); }
++            if (boat == null && near && looked < 32 && Time.time >= again && Sails) { again = Time.time + 0.6f; if (Berth(4.5f + 1.5f * (looked++ % 4))) boat = Build(); } // one distance at a time: it is some hundreds of rays
 +            if (boat == null) return;
 +            if (boat.gameObject.activeSelf != near) boat.gameObject.SetActive(near); if (near) Float(berth);
 +        }
@@ -45,18 +45,17 @@ index a18d532..4d55eca 100644
 +        }
 +
 +        /// <summary>Beside the landing, bow out, with nothing in its way: straight off the end of the pier first, then further and further round.</summary>
-+        bool Berth()
++        bool Berth(float off)
 +        {
-+            for (float off = 4.5f; off < 9.1f; off += 1.5f)
-+                for (int k = 0; k < 16; k++)
-+                {
-+                    var way = Quaternion.Euler(0f, (k % 2 == 0 ? 1 : -1) * ((k + 1) / 2) * 22.5f, 0f) * -transform.forward; var p = transform.position + way * off; float level; bool open = true;
-+                    if (!Afloat(p, float.NaN, out level) || transform.position.y - level > 4f) continue;
-+                    var side = Vector3.Cross(Vector3.up, way) * 1.3f; float same;
-+                    for (float s = -2.8f; s <= Run && open; s += 2f) open = Afloat(p + way * s + side, level, out same) && Afloat(p + way * s - side, level, out same);
-+                    if (!open) continue;
-+                    berth = new Vector3(p.x, level, p.z); course = way; return true;
-+                }
++            for (int k = 0; k < 16; k++)
++            {
++                var way = Quaternion.Euler(0f, (k % 2 == 0 ? 1 : -1) * ((k + 1) / 2) * 22.5f, 0f) * -transform.forward; var p = transform.position + way * off; float level; bool open = true;
++                if (!Afloat(p, float.NaN, out level) || transform.position.y - level > 4f) continue;
++                var side = Vector3.Cross(Vector3.up, way) * 1.3f; float same;
++                for (float s = -2.8f; s <= Run && open; s += 2f) open = Afloat(p + way * s, level, out same) && Afloat(p + way * s + side, level, out same) && Afloat(p + way * s - side, level, out same);
++                if (!open) continue;
++                berth = new Vector3(p.x, level, p.z); course = way; return true;
++            }
 +            return false;
 +        }
 +
@@ -108,7 +107,7 @@ index a18d532..4d55eca 100644
  
          /// <summary>Away, from the landing one stands at (Rig's use key).</summary>
          public static void Board() { if (Near != null && !Sailing) rig.StartCoroutine(Near.Sail()); }
-@@ -50,7 +134,9 @@ namespace AscendantDao.Game
+@@ -50,7 +133,9 @@ namespace AscendantDao.Game
              var back = new Rig.Footing { at = transform.position, facing = transform.eulerAngles.y + 180f };
              if (w.riding != null) w.riding.Leave();
              w.frozen = true;

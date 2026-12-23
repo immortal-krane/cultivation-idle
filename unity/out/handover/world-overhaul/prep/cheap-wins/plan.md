@@ -37,7 +37,7 @@ Left alone: water that stirs (prep-code), people and animals (living-world).
 | Smoke | 1 draw, 224 soft squares; none when nothing burns | the doors gone through every 0.9 s; Azure's and Ember's tiles looked through once as they load |
 | Fens | up to 7 small draws and 1 light without shadow, Fens at night only | up to 7 short rays a frame |
 | Tomb | 1 draw, 84 triangles, within 170 m; up to 3 bursts of dust for 18 s | next to nothing |
-| Boat | 1 draw per landing within 110 m, plus its shadow | a search for a berth, up to 8 times as a landing comes near: **the likeliest hitch, measure it** |
+| Boat | 1 draw per landing within 110 m, plus its shadow | a search for a berth as a landing comes near, one distance each 0.6 s until one is found, 32 tries at most; under 700 rays in its worst frame: **the likeliest hitch, measure it** |
 
 ## Putting them on
 
@@ -47,12 +47,13 @@ Left alone: water that stirs (prep-code), people and animals (living-world).
 
 1. **Smoke:** Frostpeak town and Cloudrest at 7:00, 14:00 and 18:00; one kiln, one smelter, the restaurant. It must rise from the ridge or chimney, not beside it, lean with the wind, and not flicker at the edge of sight. Hipped and round roofs are the ones to doubt.
 2. **Fens at 21:00 by water:** walk at the lights, run, then stand still 30 s. None on land, in a tree or over a deck; none by the Lantern Bridge; none by day or in another land.
-3. **Tomb at 10:00, 11:15, 12:00, 13:10 and 21:00:** doorway filled, running, bare, returning, filled, with no gap or floating edge and the sand's colour right. Stand in the doorway through 13:00 and walk out. Find the place at 10:00. Start the terror at 21:00. Finish *noonTomb* at noon.
+3. **Tomb at 10:00, 11:15, 12:00, 13:10 and 21:00:** doorway filled, running, bare, returning, filled, **the sand on the door's side**, with no gap or floating edge and the sand's colour right. Stand in the doorway through 13:00 and walk out. Find the place at 10:00. Start the terror at 21:00. Finish *noonTomb* at noon.
 4. **Boats, all ten landings, both ways:** the boat sits in water and clear of piers and junks; list the landings with none. Cross once without a key, once cut short, once with the mount, once opening the menu while sailing. At the other side: walking, fighting and the use key all work. Close the game in mid-sail and open it again: one stands at the landing.
 5. **Frame time** with each on and off, in Cloudrest at 18:00 and at Pearlhaven's piers (`-nosmoke` turns the smoke off).
 
 ## For whoever reviews
 
 - Smoke starts 0.6 m under the top of the building's nearest model. A tall ridge ornament would put it too high.
-- The tomb's sand is placed from the kept place's `at` and `stand`: it is right only if one stands straight before the door. The numbers in the built land say so (170 degrees, as in the plan).
+- **Mended after `REVIEW-CHEAP-WINS.md`:** the tomb's sand now takes its place and direction from the model `tombMouth` itself. It took them from where one stands, and I had called that right. It was wrong: the last build moved that place 180 degrees round (`mirageSands-report.txt`, line 334), so the sand would have lain on the tomb's back. If no such model stands there, there is no sand and one warning in the log.
+- Also mended: the sand reaches the lintel; the boat's berth is looked for along the middle too, one distance at a time.
 - In `Ferry.cs`, look hardest at `Leave`: the player's `CharacterController` is off from boarding until `Teleport`.
