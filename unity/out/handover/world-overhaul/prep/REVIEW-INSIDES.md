@@ -393,3 +393,12 @@ By `cleanup-1-4`, 2026-12-23: `furnacePalace` (two), `bloodHall`, `bloodTower` (
 - **Nothing stands in the way:** each opening, its shaft, the hole in the floor and its rail read the same number. No wall, bed or desk is touched, and every place is still reached.
 - **The proof** is `Flights` in "Check the insides", which walks every flight of a great building up and down with the game's own step. Read it for these four before the pack.
 - **When they are built for the kit,** look at one picture of each opening from the stair's foot.
+
+## 20. The same for `drumTower`, `sunPagoda` (`edf3aaf6`) and `reedmoorPavilion` (`ab89863e`)
+By `cleanup-1-4`, 2026-12-23. **All three stay cleared.** Drum tower and pavilion: B2. Pagoda: B3a. Pictures and private copies from before still show the short openings.
+
+- **Left over the head at the changed edges:** drum tower 0.32 m; pagoda 0.32 and 0.33 (its first flight, not changed, 0.30); pavilion 0.32 at the upper opening. 0.30 is wanted.
+- **Drum tower:** the moved drum skin ends beside the sword rack, the hilts hang 0.3 m in front of it: they do not touch. Both seats and the bunk are still reached.
+- **Pagoda:** the lamp room's rail moved with the opening, 0.1 m; nothing stands there.
+- **Pavilion:** seen in the paper pictures, from below and from above. The board closes the wall's underside, no hole. The lid's top is 6 cm under the roof by the author's measure: **in Blender, look at the roof from outside over the stair's foot**, that nothing comes through.
+- **The new `LOOK a low landing` lines are mostly false.** `stairs` cuts a flight into lengths, and the check takes each length's low end for the stair's foot; it also counts walls past the landing's far side. None of those printed for these three is a real low place. The `WRONG` lines are not affected.
