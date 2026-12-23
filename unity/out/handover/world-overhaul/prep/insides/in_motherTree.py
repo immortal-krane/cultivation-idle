@@ -3,6 +3,7 @@
   the great hall    a hearth and mats for the sick, and a stair along the back wall to the loft under the second roof
   the side halls    herbs drying in the one, a small shrine in the other
 The two lesser trees' halls stay shut until the owner says whether they may have another door: nobody can use the one they have.
+It needs faults/tree-rails.patch: without it the deck has no floor at the rim, and one falls on the way to the great hall's door.
 """
 from furniture import altar, bed, chest, lamp, mat, pot, rack, rug, shift, stove, table, tea_things
 from insides import House, boards, roof_end, storey_windows

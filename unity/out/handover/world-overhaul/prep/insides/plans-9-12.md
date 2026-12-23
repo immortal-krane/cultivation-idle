@@ -94,6 +94,14 @@ A draft there, not compiled, so names may change. Doors that were 1.1 m wide are
 - The Mother Tree's two lesser halls and `perchA`, `perchB` are not drafted: they wait for the answer on side doors.
 - The seat in the audience hall is empty on purpose: nobody has said who rules there.
 
-**The walk was run on a private copy of the tool with two gaps filled.** `try.sh` as it is stops on `isles.py` (its stand-in for `mathutils` has no `noise`), and `walk.py` starts only from the first door, so doors more than about 6 m apart are called WRONG (the Mother Tree's side halls). Both belong to structures.
+**Tried again with the mended tool (`6f04d481`), which starts on the ground.** The palace is clean, from its steps to the upper floor.
+- **Divers' house:** the front line of drying fish shut off the back of the room. It is shorter now and every corner is reached. The deck stands in water, so nobody comes to it from the ground: that is said in `HOUSE.apart`. The land's boardwalk is what must reach it.
+- **Mother Tree: it needs `../faults/tree-rails.patch`.** With that, one walks from the ground up the stair to every room and the loft. Without it nobody gets to the great hall's door.
+
+**The round decks have holes, in the game as it is now.** By the kit's numbers the solid floor under a round deck is four rectangles. On the Mother Tree about 25 square metres of the planks one can walk on have nothing under them, and about 1.4 to 2.3 on each small deck. The way past the great hall's front corners is one such place. The rail also has gaps one can slip through. The patch fills the floor and closes the rail; what is drawn does not change. Worked out from the code, tried only on paper, not seen in the game. It adds 136 stopping boxes to the Mother Tree. Shared kit code: for structures to take in or refuse.
+
+The two lesser halls were tried with their own front doors and the mended rail: still too tight at the corners. A side door, or they stay shut.
+
+`try.sh` takes a building's own set file (`wildwood.py`, `isles.py`) from the live kit, not from its private copy, so a patch to one of those is not seen by it. For structures.
 
 **To look at in Blender:** the thatch over the gear room's 2.4 m ceiling; the edges of the two stair openings; the paper in the lattices; the palace floor, where the terrace's stone is cut out under the boards.

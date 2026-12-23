@@ -8,6 +8,7 @@ G = 1.7
 HUTS = [((-4.6, 1.8), (3.6, 3.2), 2.55, 'house', 1.8), ((4.8, 2.4), (3.0, 2.6), 2.4, 'house', 1.2), ((3.6, -4.2), (2.6, 1.8), 2.4, 'house', 0.9)]
 
 h = HOUSE = House('diversHouse', 'isles', wall=0.2)
+h.apart = 'its deck stands in the water; the divers\' boardwalk, which the land builds, comes to the deck and not to the ground'
 for (x, y), (a, b), high, use, step in HUTS:
     h.wing(use, hours=(6, 21))
     h.way_in(x, y - b, G, 1.2, 1.95, step=step, leaf='single')
@@ -37,14 +38,14 @@ def family(h, r):
 def drying(h, r):
     z, way = G, [(4.8, 0.3), (4.8, 1.2)]
     m = r.m
-    for y in (3.2, 4.5):  # two lines of split fish and weed over poles
-        for x in (2.3, 7.3):
+    for y, end in ((3.2, 5.7), (4.5, 7.3)):  # two lines of split fish and weed over poles; one walks round the end of the first
+        for x in (2.3, end):
             m.box((x - 0.04, y - 0.04, z), (x + 0.04, y + 0.04, z + 1.85), r.brown['Z'], skip=('bottom',))
-        m.box((2.2, y - 0.03, z + 1.8), (7.4, y + 0.03, z + 1.86), r.brown['X'])
-        for k in range(16):
+        m.box((2.2, y - 0.03, z + 1.8), (end + 0.1, y + 0.03, z + 1.86), r.brown['X'])
+        for k in range(round((end - 2.5) / 0.3)):
             x = 2.55 + 0.3 * k
             m.box((x, y - 0.02, z + 1.25 - 0.08 * (k % 3)), (x + 0.16, y + 0.02, z + 1.8), mat(('kitClothc2b28a', 'kitCloth5d6b4a', 'kitClothd8cdb2')[k % 3]))
-        r.solid(r.at(0, y, z), (2.2, -0.1, 0), (7.4, 0.1, 1.86))
+        r.solid(r.at(0, y, z), (2.2, -0.1, 0), (end + 0.1, 0.1, 1.86))
     rack(r, r.at(7.3, 1.7, z, -90), 1.9, 'basket', h=1.7, levels=3)
     vat(r, r.at(2.5, 0.6, z), 1.1)
     r.spot('stand', r.at(4.2, 2.3, z, 180), 0, 0, 0, way=way, look='miner')
