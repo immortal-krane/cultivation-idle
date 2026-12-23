@@ -298,7 +298,7 @@ In that order, after `sound-1-lands`; the last three need `sound-2`. The folder 
 
 ### To try in the game
 
-A market at noon and at night; a hunt with several beasts; a terror; each craft; a door from inside and outside; a technique of each element; the frame time as a town is entered.
+A market at noon and at night; a hunt with several beasts; a terror; each craft; a door from inside and outside; a technique of each element; the frame time as a town is entered and as a hunt starts.
 
 ## What was checked, and what was not
 
