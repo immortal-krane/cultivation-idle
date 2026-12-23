@@ -32,7 +32,7 @@ namespace AscendantDao.Game
                 yield return Until(() => u.Loaded, 20f);
                 w.Teleport(u.transform.TransformPoint(new Vector3(0, 0.3f, 7f)), u.transform.eulerAngles.y + 180f); k.rig.follow.yaw = u.transform.eulerAngles.y + 180f; yield return new WaitForSeconds(1.5f);
                 if (shots) { ScreenCapture.CaptureScreenshot(Path.Combine(dir, "under-" + p.id + "-mouth.png")); yield return new WaitForSeconds(0.5f); }
-                w.steerTo = u.transform.TransformPoint(new Vector3(0, 0, -9f)); yield return Until(() => Underground.Now == u, 60f); w.steerTo = null; yield return new WaitForSeconds(1.5f);
+                w.steerTo = u.transform.TransformPoint(new Vector3(0, 0, Mathf.Min(-9f, u.entry.min.z))); yield return Until(() => Underground.Now == u, 60f); w.steerTo = null; yield return new WaitForSeconds(1.5f);
                 if (Underground.Now != u) { bad++; said.Add("FAIL " + p.title + ": walked to " + u.transform.InverseTransformPoint(w.transform.position).ToString("0.0") + " of its mouth and was not taken in"); continue; }
                 var fault = ""; if (!k.rig.follow.indoors) fault += " the camera does not know it is underground;"; if (w.Fly()) { fault += " could fly;"; w.Teleport(w.transform.position, 0f); }
                 int n = 0; var ms = new List<float>();
@@ -40,7 +40,7 @@ namespace AscendantDao.Game
                 {
                     if (place.act == "leave") continue;
                     var at = u.Plan.transform.TransformPoint(place.at); var face = Quaternion.LookRotation(u.Plan.transform.TransformDirection(place.facing)).eulerAngles.y;
-                    if (place.look == "miner") at += u.Plan.transform.TransformDirection(place.facing) * -2.4f; // not on top of somebody
+                    if (place.look == "miner" || u.room.EndsWith("cavernCourt") && !string.IsNullOrEmpty(place.look)) at += u.Plan.transform.TransformDirection(place.facing) * -2.4f; // not on top of somebody
                     w.Teleport(at + Vector3.up * 0.2f, face); k.rig.follow.yaw = face; yield return new WaitForSeconds(1.2f);
                     if (Mathf.Abs(w.transform.position.y - at.y) > 0.7f) fault += " no floor at " + place.act + " " + place.look + " (" + N(w.transform.position.y - at.y) + " m);";
                     float end = Time.realtimeSinceStartup + 1f; while (Time.realtimeSinceStartup < end) { yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); }

@@ -205,7 +205,7 @@ namespace AscendantDao.EditorTools
             data.SetDetailScatterMode(DetailScatterMode.InstanceCountMode);
             data.detailPrototypes = grassKinds;
             // A cave's floor runs back further than its foot (places.py): no blades through it. Not in grassOff, which also says where trees may stand.
-            var mouths = kitPicks.FindAll(k => k.v != null && Behind.ContainsKey(k.v.name));
+            var mouths = kitPicks.FindAll(k => k.v != null && Leads(k.v.name));
             var lush = new int[n, n]; var dry = new int[n, n]; float blades = land.plan["look"] != null ? Num(land.plan["look"], "blades", 1f) : 1f;
             for (int z = 0; z < n; z++)
                 for (int x = 0; x < n; x++)

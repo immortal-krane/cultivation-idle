@@ -116,7 +116,12 @@ namespace AscendantDao.EditorTools
         }
 
         /// <summary>The ground floor of the building a room belongs to.</summary>
-        static float FloorOf(KitStreet.Variant room) { var v = kitVars.Find(o => o.name == room.name.Substring(0, room.name.IndexOf("Room")) + "Open"); return v != null ? v.floor : 0f; }
+        static float FloorOf(KitStreet.Variant room)
+        {
+            int at = room.name.IndexOf("Room"); var v = kitVars.Find(o => o.name == room.name.Substring(0, at) + "Open");
+            if (Deep(v)) foreach (var s in v.sockets.insides) if (s.room == int.Parse(room.name.Substring(at + 4))) return EntryOf(s).z;
+            return v != null ? v.floor : 0f;
+        }
 
         /// <summary>The room a building keeps: one made for what it is (a barracks, a hall, an office), otherwise one of the ordinary ones.</summary>
         static int RoomOf(string of, Foot f, int seed)
@@ -133,6 +138,8 @@ namespace AscendantDao.EditorTools
         static bool OpenBuilding(Transform root, KitPick p)
         {
             var v = OpenOf(p); if (v == null) return false;
+            if (Deep(v)) return GreatBuilding(root, p, v);
+            if (v.sockets.doors == null || v.sockets.doors.Length == 0) { report.Add("    insides: " + v.name + " has no door: drawn closed"); return false; }
             string of = v.name.Substring(0, v.name.Length - 4);
             bool tea = of == "teahouse", inn = of == "inn", eat = of == "restaurant", shop = v.kit == "shop", great = v.kit == "land"; string same; if (SameInside.TryGetValue(of, out same)) of = same;
             var go = KitStreet.Place(root, v, kitMat, p.at, p.yaw, false);

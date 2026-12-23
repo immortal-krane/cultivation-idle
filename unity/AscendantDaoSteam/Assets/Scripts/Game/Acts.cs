@@ -142,7 +142,7 @@ namespace AscendantDao.Game
             }
             if (craft == null) return null;
             var stand = d.transform.TransformPoint(at); // a mirrored house mirrors this with it
-            var face = d.transform.TransformDirection(Vector3.Scale(facing, new Vector3(Mathf.Sign(d.transform.localScale.x), 1, 1)));
+            var face = d.transform.TransformDirection(Vector3.Scale(facing, new Vector3(Mathf.Sign(d.transform.lossyScale.x), 1, 1)));
             return new Sites.Site { id = (craft == "cuisine" ? "stove_" : "desk_" + craft + "_") + Mathf.RoundToInt(stand.x) + "_" + Mathf.RoundToInt(stand.z), kind = "bench", look = craft, name = name, stand = stand, at = stand, yaw = Mathf.Atan2(face.x, face.z) * Mathf.Rad2Deg, room = 1f, way = new Vector3[0] };
         }
 

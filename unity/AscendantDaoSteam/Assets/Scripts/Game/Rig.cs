@@ -271,7 +271,7 @@ namespace AscendantDao.Game
             if (follow != null)
             {
                 // Under a roof: the camera comes in close and keeps inside the walls.
-                follow.indoors = Underground.Now != null || Physics.Raycast(walker.transform.position + Vector3.up * 1.2f, Vector3.up, 6f, FollowCamera.Solid, QueryTriggerInteraction.Ignore);
+                follow.indoors = Underground.Now != null || Doorway.Hall != null || Physics.Raycast(walker.transform.position + Vector3.up * 1.2f, Vector3.up, 6f, FollowCamera.Solid, QueryTriggerInteraction.Ignore);
             }
         }
 

@@ -85,7 +85,8 @@ namespace AscendantDao.Game
             var go = Instantiate(prefab, transform, false); go.name = "Cavern"; go.transform.localPosition = below;
             plan = go.GetComponent<RoomPlan>(); plan.Solidify(); plan.Show(false, false);
             foreach (var p in plan.places) { if (p.act == "arrive") arrive = p; else if (p.act == "leave") leave = p; }
-            if (crowd != null && System.Array.Exists(plan.places, p => p.look == "miner")) people = new Household(new Household.House { frame = go.transform, use = "cavern", seed = seed, from = 6f, until = 20f }, plan, crowd);
+            bool court = room.EndsWith("cavernCourt"); // the buried court has a guardian and a copyist, not miners
+            if (crowd != null && System.Array.Exists(plan.places, p => court ? !string.IsNullOrEmpty(p.look) : p.look == "miner")) people = new Household(new Household.House { frame = go.transform, use = court ? "court" : "cavern", seed = seed, from = 6f, until = 20f }, plan, crowd);
         }
 
         /// <summary>Into the dark, or out of it.</summary>

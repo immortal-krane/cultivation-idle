@@ -59,15 +59,15 @@ namespace AscendantDao.Game
 
         Vector3 Street(Doorway d, float out_)
         {
-            var p = d.DoorAt + d.transform.forward * out_; RaycastHit h;
+            var p = d.DoorAt + d.Outward * out_; RaycastHit h;
             return Physics.Raycast(p + Vector3.up * 1.6f, Vector3.down, out h, 5f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) ? h.point + Vector3.up * 0.06f : p;
         }
 
-        float Out(Doorway d) { return d.kind == Doorway.Kind.Shop ? 2.2f : d.kind == Doorway.Kind.Teahouse || d.kind == Doorway.Kind.Inn ? (d.kind == Doorway.Kind.Inn ? 5.6f : 3.2f) * d.transform.localScale.z : 1.9f; }
+        float Out(Doorway d) { return d.Great ? d.Front.ways[0].step : d.kind == Doorway.Kind.Shop ? 2.2f : d.kind == Doorway.Kind.Teahouse || d.kind == Doorway.Kind.Inn ? (d.kind == Doorway.Kind.Inn ? 5.6f : 3.2f) * d.transform.localScale.z : 1.9f; }
 
         /// <summary>A building of the round: its tile goes when one is far off, and its door with it.</summary>
-        sealed class Stop { public string title, room; public Doorway.Kind kind; public Vector3 at; public float yaw; }
-        static Stop StopOf(Doorway d) { return new Stop { title = d.title, room = d.room, kind = d.kind, at = d.DoorAt + d.transform.forward * 4f, yaw = Quaternion.LookRotation(-d.transform.forward).eulerAngles.y }; }
+        sealed class Stop { public string title, room; public bool great; public Doorway.Kind kind; public Vector3 at; public float yaw; }
+        static Stop StopOf(Doorway d) { return new Stop { title = d.title, room = d.room, great = d.Great, kind = d.kind, at = d.DoorAt + d.Outward * 4f, yaw = Quaternion.LookRotation(-d.Outward).eulerAngles.y }; }
         static Doorway Find(Stop s) { return Doorway.All.Find(d => d != null && d.title == s.title); }
 
         /// <summary>The door of a building, its tile brought in first where one has come from far off; null when it never came.</summary>
@@ -82,10 +82,36 @@ namespace AscendantDao.Game
             var d = Find(s); found(d); if (d != null) yield return Up(d);
         }
 
+        /// <summary>Every flight of stairs inside a great building, in all its wings, walked up and down again. One is set down at each flight's
+        /// foot: that the rooms between them can be walked through is for "Check the insides".</summary>
+        IEnumerator Flights(Doorway d, System.Action<int, string> done)
+        {
+            int walked = 0; string wrong = null;
+            foreach (var c in d.transform.parent.GetComponentsInChildren<MeshCollider>())
+            {
+                if (wrong != null) break; if (!c.name.Contains("_RAMP") || !d.Under(c.bounds.center)) continue;
+                // Which way it climbs: its height near each end, both ways across it.
+                var b = c.sharedMesh.bounds; var t = c.transform; Vector3 foot = Vector3.zero, head = Vector3.zero; float most = 0.2f;
+                foreach (var along in new[] { new Vector3(b.extents.x - 0.05f, 0, 0), new Vector3(0, 0, b.extents.z - 0.05f) })
+                {
+                    Vector3 p = t.TransformPoint(b.center + along), q = t.TransformPoint(b.center - along); RaycastHit hp, hq; float over = c.bounds.max.y + 1f;
+                    if (!c.Raycast(new Ray(new Vector3(p.x, over, p.z), Vector3.down), out hp, 60f) || !c.Raycast(new Ray(new Vector3(q.x, over, q.z), Vector3.down), out hq, 60f)) continue;
+                    float rise = Mathf.Abs(hp.point.y - hq.point.y); if (rise <= most) continue; most = rise; bool up = hp.point.y > hq.point.y; foot = up ? hq.point : hp.point; head = up ? hp.point : hq.point;
+                }
+                if (most <= 0.2f) { wrong = "a slope at " + d.transform.InverseTransformPoint(c.bounds.center).ToString("0.0") + " climbs nowhere"; break; }
+                var on = head - foot; on.y = 0; on = on.normalized * 0.4f; string name = "the flight at " + d.transform.InverseTransformPoint(foot).ToString("0.0");
+                w.Teleport(foot - on + Vector3.up * 0.1f, Quaternion.LookRotation(on).eulerAngles.y); k.rig.follow.yaw = Quaternion.LookRotation(on).eulerAngles.y; yield return new WaitForSeconds(0.5f);
+                yield return Go(head + on, 20f); if (w.transform.position.y < head.y - 0.4f) { wrong = "did not get up " + name + " (" + N(w.transform.position.y - foot.y) + " of " + N(most) + " m), against " + Near(); break; }
+                yield return Go(foot - on, 20f); if (w.transform.position.y > foot.y + 0.5f) { wrong = "did not get down " + name + ", against " + Near(); break; }
+                walked++;
+            }
+            done(walked, wrong);
+        }
+
         IEnumerator Up(Doorway d)
         {
-            k.rig.follow.yaw = Quaternion.LookRotation(-d.transform.forward).eulerAngles.y; w.Teleport(Street(d, Out(d)), k.rig.follow.yaw);
-            float until = Time.time + 15f; while (!d.Loaded && Time.time < until) yield return null;
+            k.rig.follow.yaw = Quaternion.LookRotation(-d.Outward).eulerAngles.y; w.Teleport(Street(d, Out(d)), k.rig.follow.yaw);
+            float until = Time.time + 15f; while (!d.Ready && Time.time < until) yield return null;
             yield return new WaitForSeconds(1.2f);
         }
 
@@ -136,6 +162,7 @@ namespace AscendantDao.Game
             bool each = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-each") >= 0;
             var all = new List<Doorway>(Doorway.All); all.Sort((a, b) => string.CompareOrdinal(a.title, b.title));
             said.Add(all.Count + " doors in"); var names = (Route.Arg("-only") ?? "").Split(','); System.Predicate<Doorway> wanted = d => System.Array.Exists(names, n => d.title.StartsWith(n)); all.RemoveAll(d => !wanted(d));
+            int wings = all.RemoveAll(d => d.joined); if (wings > 0) said.Add(wings + " wings of great buildings have no door of their own: \"Check the insides\" walks those");
             if (each) { var had = new HashSet<string>(); all.RemoveAll(d => !had.Add(d.room)); said.Add(all.Count + " kinds of room, one door of each"); }
             if (Route.Arg("-speed") != null)
             {
@@ -146,13 +173,14 @@ namespace AscendantDao.Game
             foreach (var d in Doorway.All) met.Add(d.title); foreach (var s in round) rooms.Add(s.room);
             for (int at = 0; at < round.Count; at++)
             {
-                var stop = round[at]; if (stop.kind == Doorway.Kind.Teahouse) teahouse = stop; else if (stop.kind == Doorway.Kind.Home && house == null) house = stop;
+                var stop = round[at]; if (stop.kind == Doorway.Kind.Teahouse) teahouse = stop; else if (stop.kind == Doorway.Kind.Home && !stop.great && house == null) house = stop;
                 k.clock.hour = 10f; Doorway d = null; yield return To(stop, o => d = o);
                 if (d == null) { Say(false, stop.title + ": its tile never came in"); continue; }
-                foreach (var o in Doorway.All) if (met.Add(o.title) && wanted(o) && (rooms.Add(o.room) || !each)) round.Add(StopOf(o)); // of tiles that were not in at the start
-                if (!d.Loaded) { Say(false, d.title + ": its room never came"); continue; }
+                foreach (var o in Doorway.All) if (!o.joined && met.Add(o.title) && wanted(o) && (rooms.Add(o.room) || !each)) round.Add(StopOf(o)); // of tiles that were not in at the start
+                if (!d.Ready) { Say(false, d.title + ": its room never came"); continue; }
                 string people = d.People.ToString(); k.clock.hour = 18f; yield return new WaitForSeconds(1.2f); people += ", " + d.People; k.clock.hour = 22.5f; yield return new WaitForSeconds(1.2f); people += ", " + d.People; k.clock.hour = 10f; yield return new WaitForSeconds(1.5f);
                 var to = default(RoomPlan.Place); foreach (var p in d.Plan.places) if (p.at.y < d.door.y + 1f && p.way.Length > 1 && p.act != "sleep" && (to.way == null || p.way.Length > to.way.Length)) to = p;
+                if (to.way == null) { Say(false, d.title + ": nobody has a place there with a way to it from the door"); continue; }
                 nearest = 99f; blocked = looked = hid = 0f; against.Clear(); string fault = null;
                 foreach (var q in to.way) if (fault == null) { yield return Go(d.transform.TransformPoint(q)); if (!there) fault = "stopped on the way in, " + N(Flat(w.transform.position - d.transform.TransformPoint(q))) + " m short"; }
                 yield return new WaitForSeconds(0.6f);
@@ -177,6 +205,12 @@ namespace AscendantDao.Game
                     if (shots) { k.clock.hour = 22.5f; yield return new WaitForSeconds(0.5f); k.rig.follow.yaw += 180f; yield return new WaitForSeconds(1.5f); yield return Shot(d.title.Split(' ')[0] + "-" + at + "-up-night"); k.clock.hour = 10f; yield return new WaitForSeconds(0.5f); }
                     if (fault == null) { yield return Go(foot, 14f); if (w.transform.position.y > d.DoorAt.y + 0.6f) fault = "did not get down again"; }
                     for (int i = to.way.Length - 1; i >= 0; i--) yield return Go(d.transform.TransformPoint(to.way[i]), 8f);
+                }
+                else if (fault == null && d.Great)
+                {
+                    int flights = 0; yield return Flights(d, (n, wrong) => { flights = n; fault = wrong; }); up = flights > 0 ? ", up and down " + flights + " flights of stairs" : ", no stairs in it";
+                    w.Teleport(d.transform.TransformPoint(to.way[to.way.Length - 1]) + Vector3.up * 0.1f, k.rig.follow.yaw); yield return new WaitForSeconds(0.5f);
+                    for (int i = to.way.Length - 1; i >= 0; i--) yield return Go(d.transform.TransformPoint(to.way[i]));
                 }
                 else for (int i = to.way.Length - 1; i >= 0; i--) yield return Go(d.transform.TransformPoint(to.way[i]));
                 yield return Go(Street(d, Out(d)));

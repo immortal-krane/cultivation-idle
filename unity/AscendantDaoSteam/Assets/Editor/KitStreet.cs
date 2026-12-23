@@ -143,7 +143,11 @@ namespace AscendantDao.EditorTools
         /// <summary>The version of a building with a real doorway: FoothillsRooms.cs puts it in its closed one's place.</summary>
         internal static bool Opens(Variant v) { return v.name.EndsWith("Open"); }
 
-        [System.Serializable] internal sealed class KitSockets { public KitDoor[] doors; public string form; public float eave, roofTop; public KitBox[] boxes; public KitSpot[] spots; public KitLight[] lights; /* a room: what its building is for, where that is no home or shop */ public string use; /* an open building whose inside is not centred */ public KitBox[] within; }
+        [System.Serializable] internal sealed class KitSockets { public KitDoor[] doors; public string form; public float eave, roofTop; public KitBox[] boxes; public KitSpot[] spots; public KitLight[] lights; /* a room: what its building is for, where that is no home or shop */ public string use; /* an open building whose inside is not centred */ public KitBox[] within; /* a great building's ways in, rooms and hallways (GreatInsides.cs) */ public KitInside[] insides; }
+        /// <summary>One inside of a great building: its room model's number, its hours (none: always open), its boxes from wall to wall (they overlap where one walks from one to the next), its ways in; or, `joined`, where a neighbour's hallway comes in.</summary>
+        [System.Serializable] internal sealed class KitInside { public int room; public string kind, use; public float from, until; public bool joined; public KitBox[] within; public KitWay[] doors; public KitWay entry; }
+        /// <summary>`face`: which way it opens, 0 the front, 90 the drawing's +x side, 180 the back, 270 its -x side. `step`: how far out one stands before it.</summary>
+        [System.Serializable] internal sealed class KitWay { public float x, y, z, w, h, face, step; public string leaf; }
         [System.Serializable] internal sealed class KitBox { public float x0, y0, z0, x1, y1, z1; }
         [System.Serializable] internal sealed class KitSpot { public string act, look; public float x, y, z, face; public float[] way; }
         [System.Serializable] internal sealed class KitLight { public float x, y, z, reach; /* not a lamp: the sky's own light */ public bool day; }
@@ -267,6 +271,11 @@ namespace AscendantDao.EditorTools
                 for (int i = 0; i < own.Length; i++) mats[i] = (own[i] != null && Resolve != null ? Resolve(own[i].name) : null) ?? mat;
                 r.sharedMaterials = mats;
                 c.gameObject.isStatic = true;
+                // Past 65,535 points the pack joins a mesh with short point numbers and draws its last parts between the wrong points (the
+                // Mother Tree's timbers, 2026-12-23; long numbers in the model did not help). Such a one stands by itself.
+                var shape = c.GetComponent<MeshFilter>();
+                if (shape != null && shape.sharedMesh != null && shape.sharedMesh.vertexCount > 65535)
+                    GameObjectUtility.SetStaticEditorFlags(c.gameObject, GameObjectUtility.GetStaticEditorFlags(c.gameObject) & ~StaticEditorFlags.BatchingStatic);
                 int k = c.name.EndsWith("_LOD0") ? 0 : c.name.EndsWith("_LOD1") ? 1 : c.name.EndsWith("_LOD2") ? 2 : -1;
                 if (k < 0 && v.kit == "prop") k = 0; // a prop is one model, and its file names it without the LOD
                 if (k < 0) continue;

@@ -113,7 +113,9 @@ namespace AscendantDao.EditorTools
             foreach (var g in gateways)
             {
                 if (!InTile(new Vector2(g.at.x, g.at.z), a, b)) continue; var v = kitVars.Find(o => o.name == g.model); if (v == null) { report.Add("    no model for a gate: " + g.model); continue; }
-                if (root == null) root = new GameObject("Gates over the roads"); var go = KitStreet.Place(root.transform, v, kitMat, g.at, g.yaw, false); CameraShape(go.transform, v);
+                if (root == null) root = new GameObject("Gates over the roads");
+                if (Deep(kitVars.Find(o => o.name == g.model + "Open")) && OpenBuilding(root.transform, new KitPick { f = new Foot { c = new Vector2(g.at.x, g.at.z), yaw = g.yaw, w = v.w, d = v.d, cat = "", model = "kit:" + g.model }, v = v, at = g.at, yaw = g.yaw, sx = 1f, sz = 1f })) continue; // the rooms in its towers
+                var go = KitStreet.Place(root.transform, v, kitMat, g.at, g.yaw, false); CameraShape(go.transform, v);
             }
         }
     }

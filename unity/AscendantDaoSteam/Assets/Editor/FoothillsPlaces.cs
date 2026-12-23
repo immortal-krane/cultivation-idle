@@ -180,7 +180,7 @@ namespace AscendantDao.EditorTools
         /// <summary>A mouth opens on its cavern, which lies clear below the lowest ground and water there is (Underground.cs).</summary>
         static void Cavern(Transform mouth, KitPick p)
         {
-            KeyValuePair<string, Vector2> to; if (!Behind.TryGetValue(p.v.name, out to)) return;
+            KeyValuePair<string, Vector2> to; if (!Leads(p.v.name, out to)) return;
             // A second mining village may have a cavern of its own (caves.py): Kilnrow's. Every other mouth opens on what it always did.
             string own = null; foreach (var mm in moreMines) if (mm.Key == p.f) own = "cavern_" + mm.Value.id; if (own != null && caverns.Contains(own)) to = new KeyValuePair<string, Vector2>(own, to.Value);
             if (!caverns.Contains(to.Key)) { report.Add("    no cavern " + to.Key + " behind " + p.v.name + " (run art/blender/steamkit/build.py)"); return; }

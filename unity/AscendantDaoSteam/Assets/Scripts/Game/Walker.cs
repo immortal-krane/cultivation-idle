@@ -196,10 +196,17 @@ namespace AscendantDao.Game
                 float left = Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out hit, 700f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) ? hit.distance : over;
                 want = new Vector3(want.x * 0.3f, -Mathf.Clamp(left * 1.2f, 3f, 40f), want.z * 0.3f);
             }
+            want = Within(want, 5f, 110f);
             flight = Vector3.Lerp(flight, want, 1 - Mathf.Exp(-4 * Time.deltaTime));
             var step = flight * Time.deltaTime;
             // The world ends where its tiles do; and where a tile is still on its way there is nothing to land on.
-            if (!world.Has(p + new Vector3(step.x, 0, step.z) * 8f)) step.x = step.z = 0;
+            // They are slowed long before it (Within); this is the last of it, and leaves them the way along the border.
+            if (world.Has(p))
+            {
+                if (!world.Has(p + new Vector3(step.x, 0, 0) * 8f)) step.x = 0;
+                if (!world.Has(p + new Vector3(0, 0, step.z) * 8f)) step.z = 0;
+                if (!world.Has(p + new Vector3(step.x, 0, step.z) * 8f)) step.x = step.z = 0;
+            }
             if (step.y < 0 && NoFooting(p, p.y + step.y)) { step.y = 0; Landing = false; } // nobody comes down on water
             if (over > flyCeiling && step.y > 0 || !world.Ready && over < 30f && step.y < 0) step.y = 0;
             if (input.sqrMagnitude > 0.01f)
@@ -246,7 +253,7 @@ namespace AscendantDao.Game
             }
             fallSpeed = body.isGrounded ? -2f : fallSpeed - 20f * Time.deltaTime;
             var step = move.normalized * speed * Time.deltaTime;
-            if (speed > 0f) step = Ashore(step);
+            step = Within(step, 2.5f, 6f); speed *= 1f - Turned; if (speed > 0f) step = Ashore(step);
             body.Move(step + Vector3.up * (fallSpeed * Time.deltaTime));
             if (figure != null && riding != null)
             {
@@ -259,6 +266,17 @@ namespace AscendantDao.Game
                 else if (speed > 0.1f) figure.Loop("Walk", 0.18f, Mathf.Clamp(speed / walkSpeed, 0.6f, 1.4f));
                 else figure.Loop(pose != null && !Drawn && figure.Has(pose) ? pose : "Idle", 0.25f);
             }
+        }
+
+        /// <summary>How much of the way they want to go the border of the world is keeping them from: 0 none, 1 all of it (Outskirts.cs says so).</summary>
+        public float Turned { get; private set; }
+
+        /// <summary>A way to go, less the part of it that leads off the last of the ground: they come to rest there gently, and can go along it. On foot nothing held them, and they fell.</summary>
+        Vector3 Within(Vector3 go, float stop, float ease)
+        {
+            Turned = 0f; float all = new Vector2(go.x, go.z).magnitude; if (world == null || Underground.Now != null || all < 1e-5f) return go;
+            var p = transform.position; go.x *= world.Way(p, true, go.x, stop, ease); go.z *= world.Way(p, false, go.z, stop, ease);
+            Turned = 1f - new Vector2(go.x, go.z).magnitude / all; return go;
         }
 
         /// <summary>A step, or what is left of it along the bank where the whole of it would go in over the chest (Waters.cs).</summary>

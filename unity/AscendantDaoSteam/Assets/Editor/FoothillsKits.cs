@@ -201,7 +201,9 @@ namespace AscendantDao.EditorTools
         {
             foreach (var k in kitPicks)
             {
-                if ((p - k.f.c).sqrMagnitude > 400f || FarFrom(k, p, r + 2.5f) || OpenOf(k) == null) continue;
+                bool far = (p - k.f.c).sqrMagnitude > 400f; if (far && (k.v == null || k.v.kit != "land") || FarFrom(k, p, r + 2.5f)) continue;
+                var way = OpenOf(k); if (way == null) continue; if (Deep(way)) { if (AtGreatDoor(k, way, p, r)) return true; continue; }
+                if (far) continue;
                 float hw, hd, walk; PickSize(k, out hw, out hd, out walk); var l = PickLocal(k, p);
                 if (Mathf.Abs(l.x - DoorX(k)) < 0.8f + r && l.y > hd - 0.5f && l.y < hd + walk + 1.6f + r) return true;
             }
@@ -261,7 +263,7 @@ namespace AscendantDao.EditorTools
             int lowered = 0;
             foreach (var k in kitPicks)
             {
-                if (OpenOf(k) == null) continue;
+                var within = OpenOf(k); if (within == null) continue; if (Deep(within)) { if (GroundUnder(k, within)) lowered++; continue; }
                 float hw, hd, walk; PickSize(k, out hw, out hd, out walk); bool did = false; int reach = Mathf.CeilToInt(hw + hd) + 2;
                 int cx = Mathf.RoundToInt(k.f.c.x - X0), cz = Mathf.RoundToInt(k.f.c.y - Z0);
                 for (int gz = cz - reach; gz <= cz + reach; gz++)
@@ -319,7 +321,7 @@ namespace AscendantDao.EditorTools
                 foreach (var k in kitPicks)
                 {
                     k.closed = false; foreach (var t in TooTight) if ((k.f.c + t).sqrMagnitude < 2f) k.closed = true;
-                    if (OpenOf(k) == null || !InCity(k.f.c)) continue;
+                    if (OpenOf(k) == null || !InCity(k.f.c) || Deep(OpenOf(k))) continue; // a great building's doors are gone to by "Check the insides"
                     float hw, hd, walk; PickSize(k, out hw, out hd, out walk); var n = FwdOf(k.yaw); int best = -1; total++;
                     float stand = k.v == null ? walk + 1.6f : k.v.kit == "shop" ? walk + 0.5f : k.v.wealth == 2 ? 1.8f : 1.35f; foreach (float o in new[] { stand, stand + 0.25f }) { var q = k.f.c + n * (hd + o) + new Vector2(n.y, -n.x) * DoorX(k); int ix = Mathf.RoundToInt((-q.x - cityBox.xMin) / C), iz = Mathf.RoundToInt((-q.y - cityBox.yMin) / C); if (ix < 0 || iz < 0 || ix >= w || iz >= h) continue; int i = iz * w + ix; if (cost[i] < int.MaxValue && (best < 0 || cost[i] < cost[best])) best = i; }
                     if (best < 0) { k.closed = true; cut.Add((k.v != null ? k.v.name : k.f.model) + " " + (-k.f.c.x).ToString("0") + " E " + (-k.f.c.y).ToString("0") + " N"); }

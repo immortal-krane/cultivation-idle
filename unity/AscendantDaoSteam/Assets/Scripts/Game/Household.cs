@@ -26,6 +26,12 @@ namespace AscendantDao.Game
             public Vector3 door;
             /// <summary>Whether a place in the world is inside it; null: nobody of the crowd lives here.</summary>
             public System.Func<Vector3, bool> inside;
+            /// <summary>No door of its own to come in by (a palace's wing): nobody comes or goes there while you look.</summary>
+            public bool still;
+            /// <summary>A great building: nobody is put in a place upstairs before your eyes.</summary>
+            public bool great;
+            /// <summary>What bodies are put under; null: the frame's parent. A great building's frame lies under the building, with its scale.</summary>
+            public Transform root;
         }
 
         readonly House door; readonly RoomPlan plan; readonly Crowd crowd;
@@ -169,7 +175,7 @@ namespace AscendantDao.Game
             }
         }
 
-        bool Ground(int i) { return plan.places[i].way.Length > 1 && plan.places[i].at.y < door.door.y + 1f; }
+        bool Ground(int i) { return !door.still && plan.places[i].way.Length > 1 && plan.places[i].at.y < door.door.y + 1f; }
 
         /// <summary>To another place: on foot by the door while you are in there and it is on the ground floor, otherwise unseen.</summary>
         void Change(Person p, int want, bool youAreIn)
@@ -184,6 +190,7 @@ namespace AscendantDao.Game
             }
             if (youAreIn && p.at < 0 && Ground(want)) { Body(p); p.going = want; p.leg = 0; p.go.transform.position = World(plan.places[want].way[0]); Stand(p); return; }
             if (youAreIn && p.at >= 0 && (InView(p.at) || InView(want))) return; // not in front of you
+            if (youAreIn && door.great && InView(want)) return;
             Settle(p, want);
         }
 
@@ -195,13 +202,13 @@ namespace AscendantDao.Game
         }
 
         Vector3 World(Vector3 local) { return door.frame.TransformPoint(local); }
-        Vector3 Facing(int i) { var d = door.frame.TransformDirection(Vector3.Scale(plan.places[i].facing, new Vector3(Mathf.Sign(door.frame.localScale.x), 1, 1))); d.y = 0; return d.normalized; }
+        Vector3 Facing(int i) { var d = door.frame.TransformDirection(Vector3.Scale(plan.places[i].facing, new Vector3(Mathf.Sign(door.frame.lossyScale.x), 1, 1))); d.y = 0; return d.normalized; }
 
         void Body(Person p)
         {
             if (p.go != null) { p.go.SetActive(true); return; }
             var look = crowd.looks[p.look];
-            p.go = Object.Instantiate(look.prefab, door.frame.parent);
+            p.go = Object.Instantiate(look.prefab, door.root != null ? door.root : door.frame.parent);
             p.go.name = "Inside: " + look.name;
             p.go.transform.localScale = Vector3.one * p.scale;
             p.figure = p.go.GetComponentInChildren<Figure>(); p.solid = p.go.GetComponent<CapsuleCollider>();

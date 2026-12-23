@@ -192,6 +192,15 @@ namespace AscendantDao.Game
         /// <summary>Whether a point is on the streamed square at all.</summary>
         public bool Has(Vector3 p) { return At(p) != null; }
 
+        /// <summary>How freely one may go on along x or along z, the way `towards` points: 1 with ground enough ahead, 0 within `stop` metres of where the last tile ends, and gently from the one to the other over `ease` metres.</summary>
+        public float Way(Vector3 p, bool alongX, float towards, float stop, float ease)
+        {
+            if (towards == 0f || !Has(p)) return 1f; // whoever is out already may come back
+            float at = alongX ? p.x : p.z, edge = (Mathf.Floor(at / size) + (towards > 0f ? 1f : 0f)) * size, left = Mathf.Abs(edge - at); if (left >= stop + ease) return 1f;
+            float past = edge + Mathf.Sign(towards); if (Has(alongX ? new Vector3(past, p.y, p.z) : new Vector3(p.x, p.y, past))) return 1f;
+            return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(stop, stop + ease, left));
+        }
+
         /// <summary>Every tile within r of a point is in (the focus has to be there for them to come).</summary>
         public bool ReadyRound(Vector3 p, float r)
         {
