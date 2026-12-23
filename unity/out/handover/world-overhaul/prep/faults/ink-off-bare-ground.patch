@@ -1,0 +1,312 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandMist.cs b/unity/AscendantDaoSteam/Assets/Editor/LandMist.cs
+index 0f6f656..9e29ef8 100644
+--- a/unity/AscendantDaoSteam/Assets/Editor/LandMist.cs
++++ b/unity/AscendantDaoSteam/Assets/Editor/LandMist.cs
+@@ -42,8 +42,7 @@ namespace AscendantDao.EditorTools
+             var mat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Settings/Ink.mat"); if (mat == null) return;
+             foreach (var f in data.rendererFeatures) if (f != null && f.name == "Ink lines") return;
+             foreach (var f in data.rendererFeatures) { var p = f as FullScreenPassRendererFeature; if (p != null && p.name == "Ink") { p.requirements = ScriptableRenderPassInput.None; EditorUtility.SetDirty(p); } }
+-            var ink = ScriptableObject.CreateInstance<FullScreenPassRendererFeature>(); ink.name = "Ink lines"; ink.passMaterial = mat; ink.passIndex = 1;
+-            ink.injectionPoint = FullScreenPassRendererFeature.InjectionPoint.BeforeRenderingTransparents; ink.requirements = ScriptableRenderPassInput.Depth; ink.fetchColorBuffer = false;
++            var ink = ScriptableObject.CreateInstance<AscendantDao.Game.InkLines>(); ink.name = "Ink lines"; ink.material = mat;
+             Feature(data, ink);
+         }
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Bench.Try.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Bench.Try.cs
+index a0e0ade..1742238 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Bench.Try.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Bench.Try.cs
+@@ -40,7 +40,7 @@ namespace AscendantDao.Game
+                     foreach (var data in urp.rendererDataList)
+                         if (data != null)
+                             foreach (var f in data.rendererFeatures)
+-                                if (f != null && (t == "noao" ? f is ScreenSpaceAmbientOcclusion : f is FullScreenPassRendererFeature && f.name.Contains("Air") == (t == "noair"))) f.SetActive(false);
++                                if (f != null && (t == "noao" ? f is ScreenSpaceAmbientOcclusion : f.name.Contains(t == "noair" ? "Air" : "Ink"))) f.SetActive(false);
+                 }
+                 else if (t == "notrail") Trail.Off = true;
+                 else if (t == "nodense") NearGrass.Off = true;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/InkLines.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/InkLines.cs
+new file mode 100644
+index 0000000..9259a30
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/InkLines.cs
+@@ -0,0 +1,90 @@
++using UnityEngine;
++using UnityEngine.Experimental.Rendering;
++using UnityEngine.Rendering;
++using UnityEngine.Rendering.RenderGraphModule;
++using UnityEngine.Rendering.Universal;
++
++namespace AscendantDao.Game
++{
++    /// <summary>
++    /// The ink lines over the solid world (Shaders/Ink.shader, "Lines"), kept off the folds of bare ground.
++    /// The ground marks itself in the stencil as it is drawn (GroundTerrain.shader). Here that mark is laid out as a small
++    /// picture the ink can look at all round a point, so that a wall or a foot on the ground keeps its whole line.
++    /// _GroundInk in Settings/Ink.mat is the one number: 1, and the picture is not made and the ink is as it was.
++    /// </summary>
++    public class InkLines : ScriptableRendererFeature
++    {
++        public Material material;
++
++        /// <summary>Started with -groundink the game draws the ink as it was: for measuring, and for pictures before and after from one pack.</summary>
++        static bool AsBefore;
++
++        const int LinesPass = 1, GroundPass = 2, FarPass = 3;
++        static readonly int GroundInk = Shader.PropertyToID("_GroundInk"), GroundMask = Shader.PropertyToID("_GroundMask"), ScaleBias = Shader.PropertyToID("_BlitScaleBias");
++
++        Lines pass;
++
++        public override void Create()
++        {
++            AsBefore = Route.Flag("-groundink");
++            pass = new Lines { renderPassEvent = RenderPassEvent.BeforeRenderingTransparents };
++        }
++
++        public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
++        {
++            var kind = renderingData.cameraData.cameraType; var target = renderingData.cameraData.targetTexture;
++            if (material == null || kind == CameraType.Preview || kind == CameraType.Reflection || target != null && target.format == RenderTextureFormat.Depth) return;
++            pass.material = material; pass.ConfigureInput(ScriptableRenderPassInput.Depth);
++            renderer.EnqueuePass(pass);
++        }
++
++        class Lines : ScriptableRenderPass
++        {
++            public Material material;
++            readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
++
++            class Data { public Material material; public MaterialPropertyBlock block; public TextureHandle mask; }
++
++            public Lines() { profilingSampler = new ProfilingSampler("Ink lines"); }
++
++            public override void RecordRenderGraph(RenderGraph graph, ContextContainer frame)
++            {
++                var seen = frame.Get<UniversalResourceData>();
++                var mask = TextureHandle.nullHandle;
++                if (!AsBefore && material.GetFloat(GroundInk) < 0.999f && !seen.isActiveTargetBackBuffer)
++                {
++                    // As many samples a pixel as the picture has, as it shares the picture's stencil.
++                    var size = graph.GetTextureDesc(seen.activeColorTexture);
++                    size.name = "_GroundMask"; size.format = GraphicsFormat.R8_UNorm; size.bindTextureMS = false; size.clearBuffer = true; size.clearColor = Color.clear;
++                    mask = graph.CreateTexture(size);
++                    using (var b = graph.AddRasterRenderPass<Data>("Ink: where the ground is", out var data))
++                    {
++                        data.material = material;
++                        b.SetRenderAttachment(mask, 0, AccessFlags.Write);
++                        b.SetRenderAttachmentDepth(seen.activeDepthTexture, AccessFlags.Read);
++                        b.SetRenderFunc(static (Data d, RasterGraphContext c) =>
++                        {
++                            c.cmd.DrawProcedural(Matrix4x4.identity, d.material, GroundPass, MeshTopology.Triangles, 3, 1);
++                            c.cmd.DrawProcedural(Matrix4x4.identity, d.material, FarPass, MeshTopology.Triangles, 3, 1);
++                        });
++                    }
++                }
++                using (var b = graph.AddRasterRenderPass<Data>("Ink lines", out var data, profilingSampler))
++                {
++                    data.material = material; data.block = block; data.mask = mask;
++                    b.UseTexture(seen.cameraDepthTexture);
++                    if (mask.IsValid()) b.UseTexture(mask);
++                    b.SetRenderAttachment(seen.activeColorTexture, 0, AccessFlags.Write);
++                    b.SetRenderFunc(static (Data d, RasterGraphContext c) =>
++                    {
++                        d.block.Clear(); d.block.SetVector(ScaleBias, new Vector4(1, 1, 0, 0));
++                        // Without the mask nothing counts as ground, and every line is drawn as before.
++                        if (d.mask.IsValid()) { RTHandle m = d.mask; d.block.SetTexture(GroundMask, m); }
++                        else d.block.SetTexture(GroundMask, Texture2D.blackTexture);
++                        c.cmd.DrawProcedural(Matrix4x4.identity, d.material, LinesPass, MeshTopology.Triangles, 3, 1, d.block);
++                    });
++                }
++            }
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/InkLines.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/InkLines.cs.meta
+new file mode 100644
+index 0000000..bb372ef
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/InkLines.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: 7c1e5b0a94d24f6f8a3b61d2e07f59c4
+\ No newline at end of file
+diff --git a/unity/AscendantDaoSteam/Assets/Settings/Ink.mat b/unity/AscendantDaoSteam/Assets/Settings/Ink.mat
+index 6523a54..84b2268 100644
+--- a/unity/AscendantDaoSteam/Assets/Settings/Ink.mat
++++ b/unity/AscendantDaoSteam/Assets/Settings/Ink.mat
+@@ -25,6 +25,7 @@ Material:
+     m_TexEnvs: []
+     m_Ints: []
+     m_Floats:
++    - _GroundInk: 0
+     - _Strength: 1
+     m_Colors:
+     - _Ink: {r: 0.042999983, g: 0.049999982, b: 0.054999977, a: 1}
+diff --git a/unity/AscendantDaoSteam/Assets/Settings/URP-High-Renderer.asset b/unity/AscendantDaoSteam/Assets/Settings/URP-High-Renderer.asset
+index d6ebc85..eb413c0 100644
+--- a/unity/AscendantDaoSteam/Assets/Settings/URP-High-Renderer.asset
++++ b/unity/AscendantDaoSteam/Assets/Settings/URP-High-Renderer.asset
+@@ -49,17 +49,11 @@ MonoBehaviour:
+   m_GameObject: {fileID: 0}
+   m_Enabled: 1
+   m_EditorHideFlags: 0
+-  m_Script: {fileID: 11500000, guid: b00045f12942b46c698459096c89274e, type: 3}
++  m_Script: {fileID: 11500000, guid: 7c1e5b0a94d24f6f8a3b61d2e07f59c4, type: 3}
+   m_Name: Ink lines
+-  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.FullScreenPassRendererFeature
++  m_EditorClassIdentifier: AscendantDao.Game::AscendantDao.Game.InkLines
+   m_Active: 1
+-  injectionPoint: 450
+-  fetchColorBuffer: 0
+-  requirements: 1
+-  passMaterial: {fileID: 2100000, guid: c4bd993a9867a93488fc2fe3288dab85, type: 2}
+-  passIndex: 1
+-  bindDepthStencilAttachment: 0
+-  m_Version: 1
++  material: {fileID: 2100000, guid: c4bd993a9867a93488fc2fe3288dab85, type: 2}
+ --- !u!114 &11400000
+ MonoBehaviour:
+   m_ObjectHideFlags: 0
+diff --git a/unity/AscendantDaoSteam/Assets/Settings/URP-Lighter-Renderer.asset b/unity/AscendantDaoSteam/Assets/Settings/URP-Lighter-Renderer.asset
+index 5cc5778..4cf24b5 100644
+--- a/unity/AscendantDaoSteam/Assets/Settings/URP-Lighter-Renderer.asset
++++ b/unity/AscendantDaoSteam/Assets/Settings/URP-Lighter-Renderer.asset
+@@ -29,17 +29,11 @@ MonoBehaviour:
+   m_GameObject: {fileID: 0}
+   m_Enabled: 1
+   m_EditorHideFlags: 0
+-  m_Script: {fileID: 11500000, guid: b00045f12942b46c698459096c89274e, type: 3}
++  m_Script: {fileID: 11500000, guid: 7c1e5b0a94d24f6f8a3b61d2e07f59c4, type: 3}
+   m_Name: Ink lines
+-  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.FullScreenPassRendererFeature
++  m_EditorClassIdentifier: AscendantDao.Game::AscendantDao.Game.InkLines
+   m_Active: 1
+-  injectionPoint: 450
+-  fetchColorBuffer: 0
+-  requirements: 1
+-  passMaterial: {fileID: 2100000, guid: c4bd993a9867a93488fc2fe3288dab85, type: 2}
+-  passIndex: 1
+-  bindDepthStencilAttachment: 0
+-  m_Version: 1
++  material: {fileID: 2100000, guid: c4bd993a9867a93488fc2fe3288dab85, type: 2}
+ --- !u!114 &11400000
+ MonoBehaviour:
+   m_ObjectHideFlags: 0
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/GroundTerrain.shader b/unity/AscendantDaoSteam/Assets/Shaders/GroundTerrain.shader
+index fdb23b1..fb3581b 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/GroundTerrain.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/GroundTerrain.shader
+@@ -51,12 +51,15 @@ Shader "AscendantDao/GroundTerrain"
+ 
+     SubShader
+     {
+-        Tags { "Queue" = "Geometry-100" "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "UniversalMaterialType" = "Lit" "IgnoreProjector" = "False" "TerrainCompatible" = "True"}
++        // Drawn after every other solid thing, not before them: so the mark below stays only where the ground itself is seen,
++        // and what stands in front of it is not worked out twice. Grass and the drawn marks come later still (2505, 2510).
++        Tags { "Queue" = "AlphaTest+49" "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "UniversalMaterialType" = "Lit" "IgnoreProjector" = "False" "TerrainCompatible" = "True"}
+ 
+         Pass
+         {
+             Name "ForwardLit"
+             Tags { "LightMode" = "UniversalForward" }
++            Stencil { Ref 1 WriteMask 1 Comp Always Pass Replace } // the ink keeps off bare ground (Ink.shader)
+             HLSLPROGRAM
+             #pragma target 3.0
+ 
+diff --git a/unity/AscendantDaoSteam/Assets/Shaders/Ink.shader b/unity/AscendantDaoSteam/Assets/Shaders/Ink.shader
+index 1116c0b..cdd67bd 100644
+--- a/unity/AscendantDaoSteam/Assets/Shaders/Ink.shader
++++ b/unity/AscendantDaoSteam/Assets/Shaders/Ink.shader
+@@ -7,6 +7,9 @@ Shader "AscendantDao/Ink"
+     {
+         _Strength ("Strength", Range(0, 1)) = 1
+         _Ink ("Ink", Color) = (0.043, 0.05, 0.055, 1)
++        // How much of the ink the bare ground's own folds keep: 0 none, 1 as strong as on everything else, as it was
++        // before 2026-12-23. The one number to turn back (Settings/Ink.mat).
++        _GroundInk ("Ink on the ground's folds", Range(0, 1)) = 0
+     }
+     SubShader
+     {
+@@ -17,7 +20,7 @@ Shader "AscendantDao/Ink"
+         #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
+         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+ 
+-        float _Strength;
++        float _Strength, _GroundInk;
+         float4 _Ink;
+ 
+         float Dist(float2 uv)
+@@ -25,6 +28,23 @@ Shader "AscendantDao/Ink"
+             return LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
+         }
+ 
++        // InkLines.cs: 1 where the ground is seen, or something too far off to be drawn round; 0 on every other thing.
++        TEXTURE2D_X(_GroundMask);
++        float Ground(float2 uv) { return SAMPLE_TEXTURE2D_X_LOD(_GroundMask, sampler_PointClamp, uv, 0).r; }
++        float3 At(float2 uv) { return ComputeWorldSpacePosition(uv, SampleSceneDepth(uv), UNITY_MATRIX_I_VP); }
++
++        // How much of a cliff a fold in the ground is: 1 when its near side is itself steep (a face seen from below), or
++        // when one looks down over it and what is seen past it lies many metres lower (a cliff's lip). `away` is the
++        // step on the picture from the far side to the near one.
++        float Cliff(float2 uv, float2 away, float drop)
++        {
++            float2 shape = _ScreenParams.xy / _ScreenParams.yx, side = float2(-away.y, away.x) * shape.yx, a = uv + away * 2;
++            float3 p = At(a), along = At(uv + away * 4) - p;
++            float flat_ = max(abs(normalize(cross(along, At(a + side * 2) - p)).y), abs(normalize(cross(along, At(a - side * 2) - p)).y));
++            float down = -normalize(p - _WorldSpaceCameraPos).y;
++            return max(1 - smoothstep(0.6, 0.76, flat_), smoothstep(0.17, 0.3, down) * smoothstep(5.0, 10.0, drop)); // steeper than 40 to 53 degrees; or looking 10 to 17 degrees down over a drop of 5 to 10 m
++        }
++
+         ENDHLSL
+         // Over the finished frame: the paper's grain, and the corners a little darker.
+         Pass
+@@ -77,9 +97,49 @@ Shader "AscendantDao/Ink"
+                 // and real ridges keep their line, the low swells of rolling ground don't draw cracks over it.
+                 float soft = smoothstep(5.0, 25.0, c);
+                 float line_ = smoothstep(lerp(0.18, 0.8, soft), lerp(0.45, 1.3, soft), edge) * (1 - smoothstep(70.0, 190.0, c)) * step(c, far * 0.98);
++                // Bare ground on every side: a dune's crest or a low bank, not the edge of a thing. Where a house, a rock, a tree or
++                // a person is on either side, some of these nine are not ground, and the line is left as it is.
++                [branch] if (line_ > 0.003 && _GroundInk < 0.999)
++                {
++                    float bare = Ground(uv);
++                    float2 away = 0; float least = log(c), most = least, d; float2 near = 0, off = 0;
++                    #define ROUND(x, y, v) bare = min(bare, Ground(uv + texel * float2(x, y))); d = v; if (d < least) { least = d; near = float2(x, y); } if (d > most) { most = d; off = float2(x, y); }
++                    ROUND(-1, 1, tl) ROUND(0, 1, t) ROUND(1, 1, tr) ROUND(-1, 0, l) ROUND(1, 0, r) ROUND(-1, -1, bl) ROUND(0, -1, b) ROUND(1, -1, br)
++                    #undef ROUND
++                    if (bare > 0.99)
++                    {
++                        away = normalize(near - off + float2(0, -0.001)) * texel;
++                        line_ *= lerp(_GroundInk, 1, Cliff(uv, away, At(uv + texel * near).y - At(uv + texel * off).y));
++                    }
++                }
+                 return half4(_Ink.rgb, line_ * 0.85 * _Strength);
+             }
+             ENDHLSL
+         }
++        // The two halves of the ground's mask (InkLines.cs), one after the other into the same small picture.
++        // First, where the ground is seen: GroundTerrain.shader leaves a 1 in the stencil there.
++        Pass
++        {
++            Name "Ground"
++            Stencil { Ref 1 ReadMask 1 Comp Equal }
++            HLSLPROGRAM
++            #pragma vertex Full
++            #pragma fragment One
++            float4 Full(uint id : SV_VertexID) : SV_POSITION { return GetFullScreenTriangleVertexPosition(id); }
++            half4 One() : SV_Target { return 1; }
++            ENDHLSL
++        }
++        // Then the sky and all that lies past 150 m: a crest with only those behind it is bare ground too.
++        Pass
++        {
++            Name "Far"
++            ZTest LEqual
++            HLSLPROGRAM
++            #pragma vertex Full
++            #pragma fragment One
++            float4 Full(uint id : SV_VertexID) : SV_POSITION { return GetFullScreenTriangleVertexPosition(id, (1.0 / 150.0 - _ZBufferParams.w) / _ZBufferParams.z); }
++            half4 One() : SV_Target { return 1; }
++            ENDHLSL
++        }
+     }
+ }

@@ -1,0 +1,24 @@
+# the ink off bare ground (faults/ink-off-bare-ground.patch): one pack, run twice, the second time with -groundink (the ink as it was)
+# sand
+sand-dunes                    eye   6743 -3306 30 40 4 0 hour=17.5
+sand-halfGate                 stand 5520.4 -3694.7 0 320 6 6 hour=10
+sand-yard                     stand 6229.7 -3442.7 0 254 6 6 hour=10
+# dark beach
+beach-bones                      stand 10677.9 870.4 0 110 8 6 hour=10
+beach-jaw                        stand 10785.5 795.8 0 264 6 6 hour=10
+# snow
+snow-terraceW                 stand 3903.2 2949.5 0 355 6 6 hour=10
+snow-pavilionFalls            stand 4262.4 2870.9 0 35 6 6 hour=10
+# grass
+grass-green-edge                 stand -2391 1193.7 0 153 8 6 hour=10
+grass-green-edge2                stand -2285.9 814 0 291 8 6 hour=10
+grass-roadside        walk -330 -122 0 207 10 6 hour=10
+grass-woods           eye -365 -240 1.7 200 2 0 hour=8
+# city
+city-market-west     stand 38 2 0 270 9 6.5 hour=10
+city-market-stalls   eye -22 -15 1.7 60 3 0 hour=10
+city-fly-town        fly -420 -260 60 55 14 6.5 hour=10 burst=2 every=1.2
+# cliffs, which must still read
+cliff-gate                     stand 7990.0 938.0 0 0 6 6 hour=10
+cliff-swords                   stand 7651.0 996.0 0 0 6 6 hour=10
+cliff-cliffPavilion            stand 7846.0 -27.9 0 41 6 6 hour=10

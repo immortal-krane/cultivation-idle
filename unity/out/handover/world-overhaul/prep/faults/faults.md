@@ -540,3 +540,33 @@ With the patch, where today's answer is more than 135 degrees round, it looks ag
 - Look twice at Whitefang, the Sword-Planted Cliff and the Beast Ancestor's Idol: the ground falls about 1 m in the 2 or 3 m past where one stands.
 - To run again: `bash batch/x-front/lands.sh <land>`, then `python batch/x-front/read.py`.
 - Not part of this: the Drowned Shrine in Blackwind Marsh is come to from 135 degrees round, 29 m off. The draft leaves it.
+
+## The ink off bare ground: `ink-off-bare-ground.patch` (drafted 2026-12-23)
+The thin black "cables" on open ground are the ink outline. `Ink.shader`, pass "Lines", draws a line wherever the distance jumps, and cannot tell a dune's crest from a wall. Seen in existing pictures: `halfGate` (sand), `bones` (dark beach), `terraceW` (snow), `green-edge` (dry grass).
+
+**What the patch does.** The ground marks itself as it is drawn, and a new small step (`InkLines.cs`) lays that mark out as a picture for the ink to look at. A line goes only where all nine points round it are bare ground, or sky, or more than 150 m off. If a house, rock, tree or person is among them, the line is as today, where it meets the ground too.
+Cliffs keep their line in two cases: the near side is steeper than about 40 to 53 degrees, or one looks at least 10 to 17 degrees down over a drop of 5 to 10 m.
+
+**The one number:** `_GroundInk` in `Assets/Settings/Ink.mat`. 0 (the draft): none on bare ground. 1: as today, and the extra step is not run. Between: fainter. The game started with `-groundink` draws the ink as today, so one pack gives both sets of pictures.
+
+**Needs a pack only**, no land rebuilt. It touches `Ink.shader`, `GroundTerrain.shader`, `Ink.mat`, both `URP-*-Renderer.asset`, `LandMist.cs`, `Bench.Try.cs`, and adds `InkLines.cs`. No other waiting patch touches these files. The grass trial, not yet written as a patch, also changes `GroundTerrain.shader`, in another place.
+
+**What it costs a frame: not measured.** Added: one picture of the screen's size, one byte a sample (about 8 MB at 1920 x 1080 with High's four samples, and 2 MB for its resolved copy), filled by two full-screen triangles; and about 15 more look-ups at the few points that have a line. The world is not drawn a second time. Against that, the ground is now drawn after the houses and trees instead of before, so ground hidden behind them is no longer worked out. *My guess:* a tenth or two of a millisecond at most, perhaps a gain in towns.
+
+**Checked, without Unity**
+- The C# of the game and of the editor compiles against the project's own libraries, and every pass of `Ink.shader` compiles with Windows' own shader compiler and URP's real files. `GroundTerrain.shader` was not compiled: only its drawing order and one stencil line change.
+- The rule was copied into a script and tried on made-up ground, `ink-off-bare-ground/sim.py`; today left, patch right in `made-up-ground.png`. Amount of line left on the ground: dunes 0 of 1022, low bank 2 of 1386, hills 3 of 900, snow bank 3 of 1465. Cliff from below 735 of 818, cliff looked over 1637 of 1650. The lines of the house and the rock are unchanged in all.
+- The script proves the rule, not the drawing: the mark and the new step have never run.
+
+**Where it can go wrong**
+- The ground's place in the drawing order changes for every land. Look for flicker where flat things lie almost level with the ground: floors, paving, ice, lava, the strips along borders.
+- If the step fails, ALL outlines go, or none do. That shows in the first picture.
+- Hills lose their line against the sky too. This is meant, or the line would stop where the sky begins; it may look too soft in green lands. If so, try 0.3 before 1.
+- Ground made of a model, not of the land's tiles, keeps its lines. If the line across the road at `green-edge` stays, it is the strip along the border.
+- A cliff's lip seen from far back, at a flat angle, loses its line.
+
+**Proof after the pack** (`views/ink.txt`)
+1. `bash unity/out/handover/game.sh overhaul/ink-new -savecheck views -views <full path>/prep/views/ink.txt`, then the same into `overhaul/ink-old` with `-groundink` at the end.
+2. Sand `halfGate`, `yard`, `dunes`; dark beach `bones`, `jaw`; snow `terraceW`, `pavilionFalls`; grass `green-edge`, `green-edge2`, `woods`, `roadside`; city `market-west`, `market-stalls`, `fly-town`; cliffs `cliffPavilion`, `gate`, `swords`. The lines on open ground gone; every line on houses, trees, rocks and people, and at their feet, the same in both.
+3. Both drawing levels, High and Lighter: they have separate renderer files.
+4. Frame time: the bench once plain, once with `-groundink`, once with `-try noink`, in Cloudrest and on open sand, nothing else running. This shows the cost of the new step only; for the changed drawing order, compare with the pack before.
