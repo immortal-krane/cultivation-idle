@@ -256,6 +256,7 @@ Look at the Blender pictures before any land build: the Colossus's face and hand
 - **It is not the strip under the border** (the cause guessed here before). Its top lies on the river's bed, up to 1.6 m under the water. It meets the water only at the two shores.
 - **It is not a gap or step between the two lands' water.** Both sheets reach the border with no holes and match to 1 cm, here and on all 18 borders that share water. (The dry runs show a 14 cm step here. The built land does not have it.)
 - By the picture the bar lies at about the water's own height. No water, seam, far-ground, tree or small-thing mesh of the two tiles stands there.
+- **The dotted line across the grass at borders** is another fault, and there the strip is still the likely cause: on land its top is level with the ground. To try: its top 3 cm lower on land. Switch off "Seam" first and see if the line goes. The lands on both sides need a rebuild.
 - **Next, in the editor:** load both tiles, stand at `x-dust-frost`, and switch off one thing at a time: Seam, Water of each land, the coarse ground, then the sky's mirror in the water (`_WaterMirror`).
 
 ## 22. A cave's way in looks like a dead end: `cave-door.patch`
