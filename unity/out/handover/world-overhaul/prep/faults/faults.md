@@ -508,13 +508,35 @@ Suggested for the Isles plan: `"at": [9203.4, -2135.1]`, on the planks. Not in a
 ## The three questions, answered
 On 2026-12-21 the owner was asked about safe perches, the warning before a blow, and which land the save counts a walker in. The answer: "yes to all three, use your recommendations". They are sections 7, 8 and 9. For the third that means "only finds count on foot": not hunts, and the save's land stays.
 
-## Standing in front, not behind: `stand-in-front.patch` (drafted 2026-12-23)
-**The new places are not measured yet.** The dry runs were held because the PC was short of memory. Until they are done, do not put this in.
+## Standing in front, not behind: `stand-in-front.patch` (drafted and measured 2026-12-23)
+Sixteen landmarks and lairs are come to from straight behind, because `StandClear` takes the nearest free spot in any direction. A house's front step counts on its front side only, so the front is free a few centimetres later than the back, and the back wins.
+With the patch, where today's answer is more than 135 degrees round, it looks again up to 10 m further out: the front first (to 45 degrees), then the sides (to 90). If neither has room, one stands behind as now.
 
-Sixteen landmarks and lairs are come to from straight behind, because `StandClear` takes the nearest free spot in any direction. With the patch, where today's answer is more than 135 degrees round, it looks again up to 10 m further out: the front first (to 45 degrees), then the sides (to 90). If neither has room, one stands behind as now.
-- Left as they are by the rule: great trees (kind `oldTree`: the Elder of All Trees, the Mother Tree, the Hanging Garden), finds, and every place whose answer is 135 degrees or less. No id is changed.
-- It touches `FoothillsSites.cs` only. It goes on the working files (`git apply --check`) and compiles in a private copy; it is not compiled in Unity.
-- Today's places, from Unity's own reports: the Fallen God 38.5 m; Whitefang 6; the Bride of the Lanterns 9; the Gate of the Fallen Sect 7.5; the Sword-Planted Cliff 6.5; the Hollow Swordsman 17; the Half-Buried Gate 11.5; the Queen's Watcher 17.5; the Caravan That Arrived 7.5; the Thirst That Walks 11.5; the Old Customs House 7; the Weeping Magistrate 7.5; the Elder of All Trees 22.5; the Beast Ancestor's Idol 6; the Mother Tree 23.5; the Hanging Garden 12.5.
-- Lands that may need rebuilding, by reading only: fallenBattlefield, frostpeak, ghostlightFens, kunlun, mirageSands, redDust, soulValley, southernWilds. Not venomJungle: both of its places are great trees.
-- To go on, when the coordinator says so: `batch/x-front/run.py <land>`, one land at a time, then `batch/x-front/read.py`. Believe the new places only where the old code first gives Unity's own answers. The first Mirage Sands run did not (it left out the houses' true shapes) and was thrown away; the copy is mended but has not finished a run since.
-- Still to check: whether it goes on beside `finds-at-edge.patch`, `stand-on-planks.patch` and `model-seats.patch`, which touch the same file.
+**Measured in a private copy, all nine lands** (`batch/x-front`): the old code there gives exactly the answers in Unity's own reports. With the patch, 13 places move to straight in front (0 degrees), each half a metre further out than it is behind today. No other place in those lands moves.
+
+| Land | Place | Behind today | In front, with the patch | Stands at (east, north) |
+| --- | --- | --- | --- | --- |
+| fallenBattlefield | the Fallen God | 38.5 m | 39 m | 1737.6, -3861.9 |
+| frostpeak | Whitefang of the High Pass (lair) | 6 | 6.5 | 3038.6, 2691.8 |
+| ghostlightFens | the Bride of the Lanterns (lair) | 9 | 9.5 | -905.0, -6449.5 |
+| kunlun | the Gate of the Fallen Sect | 7.5 | 8 | 7989.7, 959.2 |
+| kunlun | the Sword-Planted Cliff | 6.5 | 7 | 7651.1, 1016.0 |
+| kunlun | the Hollow Swordsman (lair) | 17 | 17.5 | 7993.1, 1076.2 |
+| mirageSands | the Half-Buried Gate | 11.5 | 12 | 5511.0, -3682.7 |
+| mirageSands | the Queen's Watcher | 17.5 | 18 | 7473.8, -3136.9 |
+| mirageSands | the Caravan That Arrived | 7.5 | 8 | 5066.9, -2664.0 |
+| mirageSands | the Thirst That Walks (lair, the noon tomb) | 11.5 | 12 | 5410.2, -3397.8 |
+| redDust | the Old Customs House | 7 | 7.5 | 3205.4, -1079.1 |
+| soulValley | the Weeping Magistrate (lair) | 7.5 | 8 | -3156.2, 2145.8 |
+| southernWilds | the Beast Ancestor's Idol | 6 | 6.5 | 8095.1, -5563.2 |
+| southernWilds | the Elder of All Trees | 22.5 | stays: a great tree | 9556.1, -5258.2 |
+| venomJungle | the Mother Tree | 23.5 | stays: a great tree | 4395.9, -5678.1 |
+| venomJungle | the Hanging Garden | 12.5 | stays: a great tree | 6798.3, -5662.8 |
+
+- **Lands to rebuild, eight:** fallenBattlefield, frostpeak, ghostlightFens, kunlun, mirageSands, redDust, soulValley, southernWilds. Venom Jungle needs none for this, and the other seven lands have no place more than 135 degrees round. A land not rebuilt stays as it is.
+- Places and ids are not changed, only where one stands. The five lairs' terrors move with it, as a terror waits where one stands (`Hunts.Den`).
+- It touches `FoothillsSites.cs` only, and goes on after `caves-and-crafts/crafts-elsewhere`, the only other waiting patch on that file. It compiles in the private copy; not compiled in Unity, and nothing is seen in the game.
+- After each rebuild: the land's report says "0 degrees round: what is nearer lies behind it" for its places; every kept place can be walked to; the five terrors stand in front of their lairs and can be fought there; the key for a place is offered in front.
+- Look twice at Whitefang, the Sword-Planted Cliff and the Beast Ancestor's Idol: the ground falls about 1 m in the 2 or 3 m past where one stands.
+- To run again: `bash batch/x-front/lands.sh <land>`, then `python batch/x-front/read.py`.
+- Not part of this: the Drowned Shrine in Blackwind Marsh is come to from 135 degrees round, 29 m off. The draft leaves it.
