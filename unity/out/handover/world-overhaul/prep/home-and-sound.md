@@ -262,7 +262,7 @@ In that order, after `sound-1-lands`; the last three need `sound-2`. The folder 
 
 - The new scripts only look at what the game already shows. No blow, timing, reward or save hangs on a sound.
 - At most 12 voices out in the world, of them 5 for beasts at ease or hurt and 2 for people. Attacks and falls come first, people last.
-- A roof between you and a voice makes it dull and quiet. The Effects slider covers all.
+- When one of you is in a building and the other is not, the voice comes dull and quiet. Doors never do. The Effects slider covers all.
 - A recording is fetched when first wanted and never waited for. Until then the old sound plays, or none.
 - Townsfolk rest some seconds between any two voices, and 40 to 80 before the same person again. Named people greet you as you come up, not twice in two minutes.
 - Most techniques have no element in the game's data. Those sound by their path: sword, fist, bow and so on.
@@ -285,7 +285,16 @@ In that order, after `sound-1-lands`; the last three need `sound-2`. The folder 
 - `listen.html`, in a browser without a net: all 736 cuts load, the first 25 play, no sideways scroll at 375 wide.
 - The patches went on in order over `home-1`, `home-2` and `sound-1` on a throwaway index, and `living-world` 1 to 3 went on after them.
 - They also go on together with `living-world/3b` and fights 1 to 4. My first word, that the fights drafts no longer fit, was **wrong**: only the line endings differed (take the CR off first).
-- **Compiled once, in a private copy outside Unity**, with leave from lands-13-16: home, sound 1 to 6, living-world 1 to 3b and fights 1 to 4 together, 0 errors. Not with `insides-great`, `caves-and-crafts` or `cheap-wins`. Still never run.
+- **Compiled once, in a private copy outside Unity**, with leave from lands-13-16: home, sound 1 to 6, living-world 1 to 3b and fights 1 to 4 together, 0 errors; after the mends below again, with `insides-great` too, 0 errors. Not with `caves-and-crafts` or `cheap-wins`. Still never run.
+
+### Mended after the review by cleanup-1-4
+
+- The roof rule asked the weather's map, which is wrong far off and counts eaves as a wall. It now asks the buildings.
+- The map's own sounds could never play; a small `Up` on `MapScreen` puts that right.
+- Being set down after a journey no longer counts as a fall.
+- The traveller is heard when spoken to.
+- A pill or meal is taken before its sound; the old hand sounds are made ready as before; a recording that cannot be read is given up; 1.5 seconds between two doors.
+- `unity/.gitignore` keeps the Park Service cuts out of git once they are copied in.
 
 ### To try in the game
 

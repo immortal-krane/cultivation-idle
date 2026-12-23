@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundFolk.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundFolk.cs
-index f7e4754..7364500 100644
+index 6d7277a..049c169 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundFolk.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundFolk.cs
 @@ -20,8 +20,8 @@ namespace AscendantDao.Game

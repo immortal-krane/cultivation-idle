@@ -1,3 +1,16 @@
+diff --git a/unity/.gitignore b/unity/.gitignore
+index 63ccc79..a22ab23 100644
+--- a/unity/.gitignore
++++ b/unity/.gitignore
+@@ -24,6 +24,8 @@ AscendantDaoSteam/Assets/StreamingAssets/engine.meta
+ # The .NET test runner's output
+ Core.Tests/bin/
+ Core.Tests/obj/
++# The Park Service's recordings: public domain, not CC0, so not kept in git until the owner says so (prep/home-and-sound)
++AscendantDaoSteam/Assets/Sounds/Resources/Sounds/nps-*
+ # Windows builds, logs and benchmark output
+ Builds/
+ out/
 diff --git a/unity/AscendantDaoSteam/Assets/Editor/SoundImport.cs b/unity/AscendantDaoSteam/Assets/Editor/SoundImport.cs
 new file mode 100644
 index 0000000..4d87257
@@ -21,7 +34,7 @@ index 0000000..4d87257
 +    }
 +}
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs
-index bd27b2c..8fd3e03 100644
+index bd27b2c..50e218d 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Cultivation.cs
 @@ -442,7 +442,7 @@ namespace AscendantDao.Game
@@ -29,7 +42,7 @@ index bd27b2c..8fd3e03 100644
              foreach (var u in d["use"].Items)
              {
 -                var id = S(u, "id"); var b = hud.Button(p, "", () => engine.Use(id)); b.name = id; b.interactable = B(u, "can");
-+                var id = S(u, "id"); string verb = S(u, "verb"); var b = hud.Button(p, "", () => { SoundBook.Play(verb == "Eat" ? "act.eat" : verb == "Take" ? "act.drink" : "act.puton"); engine.Use(id); }); b.name = id; b.interactable = B(u, "can");
++                var id = S(u, "id"); string verb = S(u, "verb"); var b = hud.Button(p, "", () => { engine.Use(id); SoundBook.Play(verb == "Eat" ? "act.eat" : verb == "Take" ? "act.drink" : "act.puton"); }); b.name = id; b.interactable = B(u, "can");
                  live["use" + id] = b.GetComponentInChildren<Text>();
                  if (S(u, "text").Length > 0) hud.Aside(p, S(u, "text"));
              }
@@ -46,7 +59,7 @@ index 7c18c4f..b74bbe5 100644
              if (page != null) { keeper.Hud.Close(); page = null; }
              if (says.Length > 0) { spoke = says; spokeOf = t.Key; spokeUntil = Time.unscaledTime + Reading(says); }
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HandSound.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HandSound.cs
-index 9a61fbb..594f3c6 100644
+index 9a61fbb..c85f8a1 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HandSound.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HandSound.cs
 @@ -1,5 +1,6 @@
@@ -69,10 +82,24 @@ index 9a61fbb..594f3c6 100644
  
          /// <summary>Made before it is wanted, as the work is begun, so that no stroke waits for it.</summary>
 -        public static void Ready(params Of[] all) { if (!Application.isBatchMode) foreach (var o in all) Clip(o); }
-+        public static void Ready(params Of[] all) { if (!Application.isBatchMode) foreach (var o in all) { SoundBook.ReadyHand(o.ToString()); if (!SoundBook.Has("hand." + o)) Clip(o); } }
++        public static void Ready(params Of[] all) { if (!Application.isBatchMode) foreach (var o in all) { SoundBook.ReadyHand(o.ToString()); Clip(o); } }
  
          static AudioClip Clip(Of what)
          {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs
+index 9130cc6..8cd6d67 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MapScreen.cs
+@@ -77,6 +77,9 @@ namespace AscendantDao.Game
+ 
+         // ------------------------------------------------------------ open and close
+ 
++        /// <summary>The map has been opened, drawn yet or not.</summary>
++        public bool Up { get { return root != null; } }
++
+         /// <summary>The map is up and drawn.</summary>
+         public bool Showing { get { return root != null && sheet != null && !Carried; } }
+ 
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/QiSigns.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/QiSigns.cs
 index 8602365..5674b85 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/QiSigns.cs
@@ -99,10 +126,10 @@ index 8602365..5674b85 100644
              if (many <= 0.002f && ring < 0f) return;
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundActs.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundActs.cs
 new file mode 100644
-index 0000000..90a2a00
+index 0000000..27bddf7
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundActs.cs
-@@ -0,0 +1,82 @@
+@@ -0,0 +1,83 @@
 +// What the cultivator does, heard: blades drawn back for a cut, a technique by its element, doors, pages, a find. It only looks at
 +// what others already show, and changes none of it: no blow, timing, reward or save hangs on a sound.
 +using System.Collections.Generic;
@@ -116,7 +143,7 @@ index 0000000..90a2a00
 +        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
 +        static void Boot() { if (Application.isBatchMode || !SoundBook.Has("act.swing")) return; var go = new GameObject("Sounds of deeds"); DontDestroyOnLoad(go); go.AddComponent<SoundActs>(); }
 +
-+        Rig rig; SaveKeeper keeper; float look, doors; string clip = "", found, casting; int slot = -1; bool page, map, begun; float aloft; MapScreen chart; CharacterController body;
++        Rig rig; SaveKeeper keeper; float look, doors; string clip = "", found, casting; int slot = -1; bool page, map, begun; float aloft, doorNext; MapScreen chart; CharacterController body;
 +        readonly Dictionary<Doorway, float> ajar = new Dictionary<Doorway, float>(); readonly List<Doorway> gone = new List<Doorway>();
 +
 +        void Update()
@@ -152,14 +179,14 @@ index 0000000..90a2a00
 +
 +        void Pages()
 +        {
-+            bool open = keeper.Hud != null && keeper.Hud.MenuOpen; if (open == page) return; page = open; if (chart == null) chart = FindAnyObjectByType<MapScreen>(); bool was = map; map = open && chart != null && chart.Showing;
++            bool open = keeper.Hud != null && keeper.Hud.MenuOpen; if (open == page) return; page = open; if (chart == null) chart = FindAnyObjectByType<MapScreen>(); bool was = map; map = open && chart != null && chart.Up;
 +            if (begun) { if (map || was) SoundBook.Play(open ? "act.map.open" : "act.map.shut"); else SoundBook.Play("act.page", open ? 1f : 0.6f); } begun = true;
 +        }
 +
 +        /// <summary>Down off a ledge or a wall: louder the longer the fall. Coming down out of the air has its own (Soundscape.cs).</summary>
 +        void Fall(Walker w)
 +        {
-+            if (body == null) body = w.GetComponent<CharacterController>(); if (body == null || !body.enabled || w.Flying || w.riding != null) { aloft = 0f; return; }
++            if (body == null) body = w.GetComponent<CharacterController>(); if (body == null || !body.enabled || !w.enabled || w.frozen || rig.Holding || w.Flying || w.riding != null) { aloft = 0f; return; }
 +            if (!body.isGrounded) { aloft += Time.deltaTime; return; } if (aloft > 0.3f) SoundBook.Play("act.land", Mathf.Clamp(aloft, 0.4f, 1f)); aloft = 0f;
 +        }
 +
@@ -177,9 +204,10 @@ index 0000000..90a2a00
 +            {
 +                if (d.leaves.Length == 0) continue; var at = d.DoorAt; float was; bool known = ajar.TryGetValue(d, out was);
 +                if ((at - you).sqrMagnitude > 400f) { if (known) ajar.Remove(d); continue; }
-+                float now = d.Ajar; ajar[d] = now; if (!known) continue;
++                float now = d.Ajar; ajar[d] = now; if (!known || Time.time < doorNext) continue; // a street of doors does not creak all the way down
 +                float voice = 0.9f + 0.2f * Mathf.Repeat(d.seed * 0.37f, 1f); // each door its own
-+                if (was <= 0f && now > 0f) SoundBook.At("door.open", at + Vector3.up, SoundBook.Rank.Place, 1f, voice); else if (was > 0f && now <= 0f) SoundBook.At("door.shut", at + Vector3.up, SoundBook.Rank.Place, 1f, voice);
++                string what = was <= 0f && now > 0f ? "door.open" : was > 0f && now <= 0f ? "door.shut" : null;
++                if (what != null && SoundBook.At(what, at + Vector3.up, SoundBook.Rank.Place, 1f, voice, null, true)) doorNext = Time.time + 1.5f;
 +            }
 +            if (ajar.Count == 0) return; gone.Clear(); foreach (var d in ajar.Keys) if (d == null) gone.Add(d); foreach (var d in gone) ajar.Remove(d);
 +        }
@@ -187,10 +215,10 @@ index 0000000..90a2a00
 +}
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundBook.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundBook.cs
 new file mode 100644
-index 0000000..38e5605
+index 0000000..483a8cb
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundBook.cs
-@@ -0,0 +1,166 @@
+@@ -0,0 +1,172 @@
 +// The one list of sounds: Assets/Sounds/Resources/Sounds/book.txt. Each line says what is heard for one thing, how loud, how high and
 +// how far off. To change a sound, change its line. To drop it, put a # before it. No code and no scene has to be built again.
 +//
@@ -270,7 +298,7 @@ index 0000000..38e5605
 +        static AudioClip Clip(string take)
 +        {
 +            AudioClip c;
-+            if (kept.TryGetValue(take, out c)) { if (c == null) { kept.Remove(take); return null; } if (c.loadState == AudioDataLoadState.Unloaded) c.LoadAudioData(); return c.loadState == AudioDataLoadState.Loaded ? c : null; }
++            if (kept.TryGetValue(take, out c)) { if (c == null) { kept.Remove(take); return null; } if (c.loadState == AudioDataLoadState.Failed) { kept.Remove(take); missing.Add(take); Debug.LogWarning("[Sounds] cannot be read: " + take); return null; } if (c.loadState == AudioDataLoadState.Unloaded) c.LoadAudioData(); return c.loadState == AudioDataLoadState.Loaded ? c : null; }
 +            if (here != null && !coming.ContainsKey(take) && !missing.Contains(take)) coming[take] = Resources.LoadAsync<AudioClip>("Sounds/" + take);
 +            return null;
 +        }
@@ -319,20 +347,26 @@ index 0000000..38e5605
 +
 +        static string Craft() { var a = Acts.Here; var s = a != null && a.Hands != null ? a.Hands.Scene : null; if (s == null) return null; var n = s.GetType().Name; return n.EndsWith("Scene", StringComparison.Ordinal) ? n.Substring(0, n.Length - 5) : n; }
 +
-+        /// <summary>Something out in the world, heard from where it is. `own` is that one's own height of voice, over the line's. False when it was not played.</summary>
-+        public static bool At(string name, Vector3 at, Rank rank, float loud = 1f, float own = 1f, Transform follow = null)
++        /// <summary>Something out in the world, heard from where it is. `own` is that one's own height of voice, over the line's. `open`: no wall is ever between (a door is in the wall itself). False when it was not played.</summary>
++        public static bool At(string name, Vector3 at, Rank rank, float loud = 1f, float own = 1f, Transform follow = null, bool open = false)
 +        {
 +            var e = Line(name); if (e == null || here == null || e.reach <= 0f) return false;
 +            var ear = here.Ear(); if (ear == null || (ear.position - at).sqrMagnitude > e.reach * e.reach) return false;
 +            var c = Pick(e); if (c == null) return false; var m = here.Free(rank); if (m == null) return false;
 +            var s = m.source; s.Stop(); m.rank = rank; m.follow = follow; m.follows = follow != null; s.transform.position = at;
 +            s.minDistance = Mathf.Max(1.5f, e.reach * 0.12f); s.maxDistance = e.reach; s.pitch = e.pitch * own * UnityEngine.Random.Range(0.96f, 1.04f);
-+            bool wall = Behind(at, ear.position); m.dull.cutoffFrequency = wall ? 1400f : 22000f; s.volume = Mathf.Clamp01(e.loud * loud * UnityEngine.Random.Range(0.85f, 1f)) * (wall ? 0.35f : 1f);
++            bool wall = !open && Behind(at); m.dull.cutoffFrequency = wall ? 1400f : 22000f; s.volume = Mathf.Clamp01(e.loud * loud * UnityEngine.Random.Range(0.85f, 1f)) * (wall ? 0.35f : 1f);
 +            s.clip = c; s.Play(); return true;
 +        }
 +
-+        /// <summary>One of the two is under a roof and the other is not: a wall between them (as Soundscape.cs has it for the whole street).</summary>
-+        static bool Behind(Vector3 at, Vector3 ear) { var sky = Weather.Here; return Underground.Now == null && sky != null && sky.Sheltered(at) != sky.Sheltered(ear - Vector3.up * 1.5f); }
++        /// <summary>The cultivator is in a building the sound is not in, or the other way round. Asked of the buildings, not of the
++        /// weather's map of roofs: that one is only good near by, and eaves or an awning are a roof but no wall.</summary>
++        static bool Behind(Vector3 at)
++        {
++            if (Underground.Now != null) return false; Doorway you = null, it = null;
++            foreach (var d in Doorway.All) { if (d.Occupied) you = d; if (it == null && (d.transform.position - at).sqrMagnitude < 3600f && d.Inside(at)) it = d; }
++            return you != it;
++        }
 +
 +        Transform Ear() { if (ear == null) { var l = FindAnyObjectByType<AudioListener>(); ear = l != null ? l.transform : null; } return ear; }
 +

@@ -1,6 +1,6 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundFolk.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundFolk.cs
 new file mode 100644
-index 0000000..f7e4754
+index 0000000..6d7277a
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SoundFolk.cs
 @@ -0,0 +1,101 @@
@@ -83,7 +83,7 @@ index 0000000..f7e4754
 +            var key = f.Near_.Split('|'); if (key.Length < 2) return;
 +            if (key[0] == "towns") { int i; if (crowd != null && key.Length > 3 && int.TryParse(key[3], out i) && i >= 0 && i < crowd.people.Length) { rested.Remove(i); if (Say(i, "greet", 1.3f)) next = Time.time + 6f; } return; }
 +            foreach (var p in f.People) if (p.id == key[1]) { Cast(p, "greet", 1.2f); return; }
-+            var t = f.Traveller; if (t != null && t.go != null && t.id == key[1]) SoundBook.At("folk." + Voice(t.look) + ".greet", t.go.transform.position + Vector3.up * 1.5f, SoundBook.Rank.Folk, 1.2f, 1f, t.go.transform);
++            var t = f.Traveller; if (key[0] == "traveller" && t != null && t.go != null) SoundBook.At("folk." + Voice(t.look) + ".greet", t.go.transform.position + Vector3.up * 1.5f, SoundBook.Rank.Folk, 1.2f, 1f, t.go.transform);
 +        }
 +
 +        void Cast(Folk.Person p, string what, float loud)
