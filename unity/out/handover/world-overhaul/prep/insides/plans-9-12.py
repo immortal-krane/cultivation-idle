@@ -26,13 +26,13 @@ P['pearlPalace'] = [
          rooms=[('Audience hall', 0, -2.4), ('Petition room', -10.4, -2.6), ('Robing room', 8.4, -4.6), ('Weighing room', -10.4, 3.2), ('Pearl vault', -7.4, 1.3), ('Back corridor', 0, 5.6), ('Stair hall', 7.2, 1.8), ('foot of stair', 10.6, 5.0)]),
     dict(name='Upper floor, 2.8 m high', view=(-12.8, -7, 12.8, 7), start=(9.4, 5.0),
          walls=ring(-11.4, 11.4, -5.6, 5.6) + [h(2.9, -11.4, 8.29), v(-4.97, -5.6, 2.9), v(4.97, -5.6, 2.9), v(8.29, -5.6, 2.9), h(-1.5, 8.29, 11.4)],
-         doors=[(-8.2, 2.9, 1.2, 'h'), (0, 2.9, 1.6, 'h'), (6.6, 2.9, 1.2, 'h'), (8.29, -3.6, 1.1, 'v'), (-4.97, -2.0, 1.2, 'v')],
+         doors=[(-8.2, 2.9, 1.2, 'h'), (0, 2.9, 1.6, 'h'), (6.6, 2.9, 1.2, 'h'), (8.29, -3.6, 1.2, 'v'), (-4.97, -2.0, 1.2, 'v')],
          solid=[('stair opening', 8.75, -1.32, 11.3, 4.42), ('bed', -11.2, -3.2, -9.0, -0.8), ('chests', -8.6, -5.5, -6.2, -4.9), ('raised window seat', -4.8, -5.5, 4.8, -4.3), ('low table', -1.0, -3.2, 1.0, -2.0), ('zither', 2.8, -1.0, 4.4, -0.4), ('two beds', 5.2, -5.4, 7.0, -4.2), ('linen', 9.0, -5.5, 11.3, -4.9)],
          rooms=[('Bedroom', -7.6, 0.6), ('Pearl room, over the harbour', 0, 0.4), ('Attendants', 6.6, -1.0), ('Linen', 9.8, -3.4), ('Upper corridor', 0, 4.3)])]
 P['diversHouse'] = [
     dict(name='One deck, three rooms: 2.7, 2.4 and 2.2 m high', view=(-11.5, -9, 11.5, 8.5), start=(0, -7),
          walls=ring(-8.0, -1.2, -1.2, 4.8) + ring(2.0, 7.6, 0.0, 4.8) + ring(1.2, 6.0, -5.8, -2.6),
-         doors=[(-4.6, -1.3, 1.1, 'h'), (4.8, -0.1, 1.1, 'h'), (3.6, -5.9, 1.1, 'h')],
+         doors=[(-4.6, -1.3, 1.2, 'h'), (4.8, -0.1, 1.2, 'h'), (3.6, -5.9, 1.2, 'h')],
          solid=[('rail', -10, -7.6, -2, -7.4), ('rail', 2, -7.6, 10, -7.4), ('rail', -10, 7.4, -2, 7.6), ('rail', 2, 7.4, 10, 7.6), ('rail', -10.1, -7.5, -9.9, -1.6), ('rail', -10.1, 1.6, -9.9, 7.5), ('rail', 9.9, -7.5, 10.1, -1.6), ('rail', 9.9, 1.6, 10.1, 7.5),
                 ('shell heaps', -8.8, -6.0, -5.7, -4.6), ('hearth', -5.1, 1.6, -4.1, 2.6), ('mats', -7.9, 3.4, -3.4, 4.7), ('table', -2.6, 0.2, -1.3, 1.8), ('drying racks', 2.1, 3.6, 7.5, 4.7), ('rack', 6.6, 0.6, 7.5, 3.0), ('ropes and weights', 1.3, -3.5, 5.9, -2.7)],
          rooms=[('Family room', -6.3, 1.2), ('Drying room', 4.4, 2.0), ('Gear room', 3.6, -4.6)])]
@@ -47,10 +47,10 @@ P['motherTree'] = [
     dict(name='A side hall, 2.5 m high (one either side)', view=(4.5, -1, 10.7, 6.5), start=(7.6, 0.8), walls=ring(6.16, 9.04, 1.96, 4.84), doors=[(7.6, 1.86, 1.9, 'h')],
          solid=[('drying herbs / shrine', 6.2, 4.2, 9.0, 4.8), ('chest', 8.3, 2.6, 9.0, 3.6)], rooms=[('Side hall', 7.2, 3.4)]),
     dict(name='A daughter tree\'s hall, 2.4 m high, DOOR MOVED', view=(21.5, -6.8, 34.8, 6.8), start=(23, 0), deck=((28, 0), 6.2),
-         walls=ring(26.76, 30.04, -5.04, -2.56), doors=[(26.66, -3.8, 1.1, 'v')], solid=[('bole', 26.6, -1.2, 29.4, 1.6), ('hammock', 29.0, -4.9, 29.9, -2.7)], rooms=[('Watch room', 28, -3.8)])]
+         walls=ring(26.76, 30.04, -5.04, -2.56), doors=[(26.66, -3.8, 1.2, 'v')], solid=[('bole', 26.6, -1.2, 29.4, 1.6), ('hammock', 29.0, -4.9, 29.9, -2.7)], rooms=[('Watch room', 28, -3.8)])]
 P['perchA and perchB'] = [
     dict(name='A house in the trees, 2.5 m high, DOOR MOVED to the side', view=(-6.8, -6.8, 6.8, 7.4), start=(0, 5.2), deck=((0, 0), 5.8),
-         walls=ring(-2.34, 2.34, -4.24, -0.96), doors=[(2.44, -2.6, 1.1, 'v')], solid=[('bole', -1.35, -0.1, 1.45, 2.8), ('bed', -2.3, -3.1, -1.1, -1.0), ('stove', 0.9, -1.6, 1.9, -1.0), ('chest', -0.8, -4.2, 0.4, -3.7)],
+         walls=ring(-2.34, 2.34, -4.24, -0.96), doors=[(2.44, -2.6, 1.2, 'v')], solid=[('bole', -1.35, -0.1, 1.45, 2.8), ('bed', -2.3, -3.1, -1.1, -1.0), ('stove', 0.9, -1.6, 1.9, -1.0), ('chest', -0.8, -4.2, 0.4, -3.7)],
          rooms=[('One room', 0.6, -2.8)])]
 P['perch as it is drawn now'] = [
     dict(name='The front door as it is: the rail shuts the way at both corners', view=(-6.8, -6.8, 6.8, 7.4), start=(0, 5.2), deck=((0, 0), 5.8), expect=False,

@@ -26,8 +26,8 @@ Way through: the great stair, the middle doors, the audience hall, a door either
 - The back doors stay shut, as they look now.
 
 ## The divers' house (`diversHouse.svg`)
-Three rooms on one deck, each with its own front door: family room 6.8 x 6, drying room 5.6 x 4.8, gear room 4.8 x 3.2. One model stands three times (house, drying house, boat house), so three sets of furniture would let each be itself.
-- The drawn doors are 1.05 x 1.85 m. A body is 1.8 m tall: open them 1.1 x 1.95. The gear room's eave hangs at about 1.95 m, so look at it first.
+Three rooms on one deck, each with its own front door: family room 6.8 x 6, drying room 5.6 x 4.8, gear room 4.8 x 3.2. One model stands three times (house, drying house, boat house), but the room models go by the building's name, so all three get the same furniture.
+- The drawn doors are 1.05 x 1.85 m. A body is 1.8 m tall: open them 1.2 x 1.95 (see the last part). The gear room's eave hangs at about 1.95 m, so look at it first.
 - **The boardwalks do not reach the decks**, by the plan's own numbers: 2.5 m short at the house, 3.5 m at the boat house. Draft: `../faults/divers-walk.patch` (goes after `pier-landings`; Isles rebuild; not tried).
 - The drying house has no walk at all: one flies there.
 
@@ -56,3 +56,25 @@ From prep-code's `../insides-what-stands-there.md`, 2026-12-22. Measured from th
 - Later buildings: `ruinedYamen` has a lair on its middle, so no solid ceiling or upper floor there. `emptyArmoury` has no roof and is walked into already. `lakePagoda`, `pirateHulk`, `tideTower` and `peakPagoda` are free.
 - **One difference:** the table says a tree house's trunk goes through the back of the house. By the recipe it does not: the trunk is that wide (y -1) only at the ground. From the deck to the house's ceiling its front is at y -0.10 to 0.26, and the back wall is at y -0.70, so 0.6 m or more is free. The whole room can be used. To be looked at in Blender.
 - Keep every `<name>Open` out of the real kit until the shared code is in: the game picks up those it finds.
+
+## Fitted to the kit's rules (`../insides-great-kit.md`)
+A draft there, not compiled, so names may change. Doors that were 1.1 m wide are now 1.2, and the paper walk was run again: every room is reached.
+
+| Building | Its insides (one room model each) | Doors from outside: x, y, z, w, h, face, step |
+| --- | --- | --- |
+| `pearlPalace` | 0 `hall`: audience hall, petition room, robing room | 0, -7.1, 1.8, 3.07, 3.3, front, 2.0 |
+| | 1 `office`, joined: weighing room and vault | in from the back corridor at -11.1, 4.26 |
+| | 2 `guard`, joined: back corridor and stair hall | in from the hall at 4.4, 4.26 |
+| | 3 `quarters`, joined: the upper floor | in at the stair's head, about 9.4, 3.0, 8.0 |
+| `diversHouse` | 0 family room | -4.6, -1.4, 1.7, 1.2, 1.95, front, 1.8 |
+| | 1 drying room | 4.8, -0.2, 1.7, 1.2, 1.95, front, 1.2 |
+| | 2 gear room | 3.6, -6.0, 1.7, 1.2, 1.95, front, 0.9 (the rail is 1.4 m off) |
+| `motherTree` | 0 great hall and loft | 0, -10.84, 8.4, 1.47, 2.4, front, 1.8 |
+| | 1, 2 side halls | +-7.6, 1.76, 8.4, 1.9, 1.9, front, 1.8 |
+| | 3, 4 watch rooms, **if a side door is allowed** | +-26.56, -3.8, 7.5, 1.2, 2.2, toward the bridge (270 east, 90 west), 1.8 |
+| `perchA`, `perchB` | 0 the one room, **if a side door is allowed** | 2.54, -2.6, 4.6 or 3.8, 1.2, 2.2, face 90, 1.8 |
+
+- **Low doors.** The rules ask for 2.2 m. The divers' doors and the Mother Tree's side halls are drawn 1.85 and 1.9 m high, and the gear room is only 2.2 m to its ceiling. The draft's own check needs about 1.82 m. Wanted from prep-code: may these stand at 1.9 to 1.95 m, or do they stay shut?
+- **Hallways.** The palace's two corridors are 2.5 and 2.6 m wide, over the 2 m asked.
+- **`apart`.** The divers' drying house has no walk to it, but it is the same model as the other two, so the reason cannot be written on the model without excusing all three. It has to be said per place in the plan, or a walk built. For the tree houses `apart` is not needed: each has a stair.
+- Each room model needs one place at least, and people upstairs are put there unseen: one clerk at the scales, one guard in the stair hall, one attendant upstairs is enough to begin with.
