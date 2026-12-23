@@ -132,3 +132,19 @@ One line, read against `sound-2-actions`. It goes on after that and `3-small-bir
 - The three recordings are there (`flapL-0` to `-2`). How they sound is for the owner's ear.
 
 **Mended (`399402ad`):** the recording is fetched when a flock settles. Cleared by reading; it still waits for `sound-2-actions`.
+
+## Seen better, `2b-seen-better` (`4ae869cb`), 2026-12-23
+**Cleared by reading for A5.** It goes on the live files, and in one go with `sound-2-actions`, `3b-bird-wings`, the ink, the caravan's mounds and the story lines (tried on a throwaway index). Not compiled, not run. I looked at two of the first pack's pictures: at noon no butterfly can be made out, and the doves are pale on the sand, as the author says.
+
+**The three questions**
+- **The camera is always given back.** Between switching the follow camera off and on there is no way out of either `Near`: every wait is by the clock, and nothing there stops the clock. Once on, it puts itself behind the player in the next frame. Only the checks do this, never play.
+- **On a slope it is safe, not always pretty.** Butterflies keep to ground no steeper than about 32 degrees. Uphill the eye would be in the ground there; the line from the butterfly then meets the ground, and the next of the eight sides is tried. The eye may end up low, with grass before it. If all three near pictures are only grass, take them again before the butterflies are blamed.
+- **It may share the pack with the ink.** The ink is judged by two runs of the SAME pack, with and without `-groundink`, and these creatures are in both. Butterflies write no depth, so the ink draws no line round them. But they never stand alike twice: in `grass-*` and `city-market-*`, small things in other places are not the ink. In the flicker test against the pack before, leave meadows and markets out.
+
+**To know**
+- **A butterfly is now wider than a sparrow is long:** 18 to 26 cm across against 19 cm. Needed to be seen at all, but it is the owner's eye that decides. Show them `1-noon` first, not only the near ones.
+- **They take their places nearer,** so more of them grow out of nothing within 10 m as one walks. Look at that once by hand, walking through a meadow.
+- **The pale specks round the player in the pictures are qi,** not butterflies. Do not count them.
+- The bird check still measures its time once with and once without. Only the small life is measured with, without and with again.
+
+**Worth doing, not needed:** the birds' near view does not heed awnings (`FollowCamera.Solid` leaves them out), and birds come down in markets. A picture full of cloth means that. `~(1 << 2)` as the mask in `BirdTour.Near` avoids it.
