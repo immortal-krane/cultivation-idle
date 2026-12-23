@@ -667,7 +667,7 @@ The other three (Drowned Gate, Banner, Bridge of Lanterns) are right and stay.
 **Look again after a build:** run `npm test -- src/steam/words.test.ts` after B1, B2 and B3: it reads the new reports by itself. No waiting plan turns a hidden place to another side; the mill moves about 7 m. By hand only: the smugglers' hill and the Toll Fort after B1; Hua Lian, the Palace and the lamp's line after B2; the robber's bundle, the two banners and the climber after B3.
 
 ## Each mine shows its own ore: `mine-ore.patch` (drafted 2026-12-23, fault 8 of `SECOND-LOOK-A1-A5.md`)
-**Cause.** The lands share one mine model, made with the Foothills' orange copper, red-brown iron and green jade in its walls. Part A gave each land its own rock, but the ore stayed. By the mine's own lamps the old lumps, and also cinnabar's right colour, are hardly lighter or darker than red rock (1.4 to 1).
+**Cause.** The lands share one mine model, made with the Foothills' orange copper, red-brown iron and green jade in its walls. Part A gave each land its own rock, but the ore stayed. The right colour alone would not be enough: by the mine's lamps cinnabar is hardly lighter than red rock (1.4 to 1).
 
 **What the player sees.** Each seam is an ore that the game gives in that land (`src/data/explore.ts`), in the colours it already has when one works it (`HandColours.cs`). It lies in a bed of pale or dark stone that shows all round it, some faces catch the light, ores with a light of their own glow a little, and crystals stand out in points. So cinnabar on red rock is told by its pale bed, not by its red.
 
