@@ -118,7 +118,7 @@ Read from tonight's reports. Every land has something waiting, but not equally m
 ## B0. Blender (about 10 h for all 39, *est.* 15 min each to build, look and mend)
 `structures` builds in a private copy; `cleanup-1-4` looks at every picture before anything goes in the kit. Whenever Unity and the game are idle, and during the patches of A1. In this order, so that no land waits for a building it does not have:
 
-1. **For B1 (about 2 h):** the three caverns; `customsHouse`, `caravanserai`, `redGate`, `redCornerTower`. `crossTower` is done.
+1. **For B1 (about 2 h):** the three caverns; `customsHouse`, `caravanserai`, `redGate`, `redCornerTower`. `crossTower` is done. **Built in a copy and cleared for the kit, 2026-12-23** (`REVIEW-INSIDES.md`, 16), and with them 24 more insides and the buried court for B2 and B3.
 2. **For B2 (about 4 h, 15 of them):** `bloodHall`, `bloodTower`, `reedmoorPavilion`, `canalMill`, `cityGateGrand`, `drumTower`, `wardBellTower`, `bellTemple`, `lakePagoda`, `cityWallTower`, `cityCornerTower`, `stiltHouseA`, `stiltHouseB`, `reedHut`, `waterMill`.
 3. **For B3 (about 5 h, 20 of them):** `pearlPalace`, `buriedCourt`, `sunPagoda`, `peakPagoda`, `cinderGate`, `motherTree`, `perchA`, `perchB`, `lampHall`, `seawardGate`, `diversHouse`, `pirateHulk`, the three tents, the three junks, `tideTower`, `cliffHermitage`. `furnacePalace` is done.
 

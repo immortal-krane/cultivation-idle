@@ -347,3 +347,20 @@ The palace's two outside flights read as one stair. Checked: all the new picture
 Checked: all the code and the 36 pictures; the walk again on all three, and on the Foothills' mine to compare (nothing WRONG). The numbers in the README are right. My walk tested the way back from about 25 places in each, not from every 25th as yours does. **No Blender, no Unity, nothing seen in the game.**
 
 **Point 1 is done (`24e2072a`), 2026-12-23. All three may now be built in Blender in a private copy.** Read, and walked again with the miners counted as solid: nothing WRONG in any of the three, both ways round each. The three miners that were turned do look at their ore. Still to come before the kit: the Blender pictures. The quarry's walls and the camera in the war tunnels are judged in the game.
+
+## 16. Blender's pictures of 28 insides, three caverns and the buried court (`375626ad`), 2026-12-23
+By `cleanup-1-4`, from the 32 sheets in `structures/insides/`, the doubtful places enlarged. **All 32 are cleared for the kit, each with its land's round; `bellTemple` not before B2.** No room without a floor, wall or ceiling, nothing hanging in the air, no way blocked that I can see. A picture shows only where its camera looks; the walks on paper cover the rest. How the rooms look in Unity's light is still to be seen.
+
+**Small, none of them holds up B1.** Mend them where a building is built again anyway:
+1. **Beam ends left over at stair openings.** Where a stairwell cuts a beam near a wall, a stub of a hand's length stays: `redGate` and `cityGateGrand` in5, `lampHall` in6. It is in the shared `boards()` (`insides.py`), so perhaps in the ten being built now too. *Way out:* leave out any piece of beam shorter than 0.5 m.
+2. **`redGate`: the step out to the wall's top is grey** on red brick (out3). `gate()` has the city's grey written into it for both; give it the gate's own `stone` or the cream of its foot.
+3. **`cavernCourt`: thin shards of the cave's rock** stick out of the door frames between court and cave (in10 to in13). Looks only.
+4. **`cavern_soulValley`: the rock comes up through the path in a thin strip** along the rail at one place (in6). Looks only; see in the game whether it catches a foot.
+5. **`pirateHulk`: a black face under the door's sill** (out0). A plank over it would do, if the sand does not hide it.
+6. **`bellTemple`'s upper rooms are bare**, as the author says: some hangings, a shelf, a brazier. There is time until B2.
+
+**Looked wrong and is not:** the boards over the war tunnels' timbers seem to float; by the code they lie on the beam and stand out 0.9 m on both sides.
+
+**For the game's pictures:** paper lamps look grey in Blender though the light is on; if they do in Unity too, that is a fault. The quarry's plain walls are to be judged there, as said in part 15.
+
+**Not here yet:** the ten buildings with a turning stair, and `campPavilion`.
