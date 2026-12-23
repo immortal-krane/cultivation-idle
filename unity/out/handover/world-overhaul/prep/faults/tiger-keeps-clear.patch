@@ -24,20 +24,23 @@ index 8933b57..4adbfff 100644
          }
  
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs
-index e103726..d1ef10b 100644
+index e103726..0e2990e 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs
-@@ -63,7 +63,8 @@ namespace AscendantDao.Game
+@@ -63,9 +63,10 @@ namespace AscendantDao.Game
              var body = w.GetComponent<CharacterController>();
              body.radius = oldRadius; body.height = oldHeight; body.center = oldCentre;
              transform.SetParent(w.transform.parent, true);
 -            var at = parkAt ?? (w.transform.position + w.transform.right * 1.8f);
 +            Vector3 clear; bool room = Find(w.transform.position, w.transform.eulerAngles.y, false, out clear, out _);
-+            var at = parkAt ?? (room ? clear : w.transform.position + w.transform.right * 1.8f);
++            bool found = room && parkAt == null; var at = parkAt ?? (room ? clear : w.transform.position + w.transform.right * 1.8f);
              RaycastHit hit;
-             if (Physics.Raycast(at + Vector3.up * 3f, Vector3.down, out hit, 10f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) at.y = hit.point.y;
+-            if (Physics.Raycast(at + Vector3.up * 3f, Vector3.down, out hit, 10f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) at.y = hit.point.y;
++            if (!found && Physics.Raycast(at + Vector3.up * 3f, Vector3.down, out hit, 10f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) at.y = hit.point.y;
              landing = at;
-@@ -78,6 +79,123 @@ namespace AscendantDao.Game
+             approach = transform.position;
+         }
+@@ -78,6 +79,148 @@ namespace AscendantDao.Game
              transform.SetPositionAndRotation(at, rotation);
          }
  
@@ -52,9 +55,30 @@ index e103726..d1ef10b 100644
 +        static readonly Vector2[] Spots = { new Vector2(2.4f, 0.5f), new Vector2(-2.4f, 0.5f), new Vector2(1.8f, 0f), new Vector2(-1.8f, 0f), new Vector2(2.6f, -1.2f), new Vector2(-2.6f, -1.2f), new Vector2(3f, 1.4f), new Vector2(-3f, 1.4f), new Vector2(1.2f, -3f), new Vector2(-1.2f, -3f), new Vector2(0f, -3.3f), new Vector2(3.4f, 0f), new Vector2(-3.4f, 0f) };
 +        static readonly Collider[] touched = new Collider[24];
 +        static readonly RaycastHit[] met = new RaycastHit[8];
-+        Vector3 goal; bool going, nowhere; float look, gaveUp, rested; int crowded;
-+        /// <summary>For the checks: how often it stood in somebody or something for over three seconds, and how often there was nowhere else by them.</summary>
++        Vector3 goal; bool going, nowhere, stepped; float look, gaveUp, rested, began, lastBusy = -99f; readonly Standing standing = new Standing();
++        /// <summary>For the checks: how often it stood in somebody or something for three seconds in all, and how often there was nowhere else by them.</summary>
 +        public static int Stuck, NoRoom;
++
++        /// <summary>
++        /// How long it has stood in somebody or something. A walk does not set it back, only five seconds clear of everybody:
++        /// walking from one person into the next, for ever, counts too. Someone who only brushes by (one look) does not, nor
++        /// the time in which there is nowhere else for it (NoRoom).
++        /// </summary>
++        public sealed class Standing
++        {
++            float stood, clear; bool said; int row;
++            public void Forget() { stood = clear = 0f; said = false; row = 0; }
++            /// <summary>One look: how many in a row it has been in somebody, and whether this is the one to report.</summary>
++            public int Look(bool inside, bool nowhere, float dt, out bool stuck)
++            {
++                stuck = false;
++                if (!inside) { row = 0; clear += dt; if (clear >= 5f) { stood = 0f; said = false; } return 0; }
++                clear = 0f; row++;
++                if (row > 1 && !nowhere) stood += dt;
++                if (stood >= 3f && !said) { said = true; stuck = true; }
++                return row;
++            }
++        }
 +
 +        /// <summary>One line for a check's list.</summary>
 +        public static string Told() { return (Stuck == 0 ? "PASS " : "FAIL ") + "the beast does not stay standing in people, walls or them: " + Stuck + " times, and " + NoRoom + " times there was nowhere else for it"; }
@@ -63,7 +87,7 @@ index e103726..d1ef10b 100644
 +        public bool Beside(Vector3 you, float yaw)
 +        {
 +            Vector3 at; float turned; if (!Find(you, yaw, true, out at, out turned)) return false;
-+            transform.SetPositionAndRotation(at, Quaternion.Euler(0, turned, 0)); going = false; crowded = 0; return true;
++            transform.SetPositionAndRotation(at, Quaternion.Euler(0, turned, 0)); going = false; standing.Forget(); return true;
 +        }
 +
 +        bool Find(Vector3 you, float yaw, bool anyWay, out Vector3 at, out float turned)
@@ -119,16 +143,20 @@ index e103726..d1ef10b 100644
 +        /// </summary>
 +        void Update()
 +        {
-+            if (master == null || rider != null || posing != null || !master.enabled && !master.handsFull || master.Flying) { going = false; crowded = 0; return; }
++            if (master == null || rider != null || posing != null || !master.enabled && !master.handsFull || master.Flying) { going = false; standing.Forget(); return; }
 +            var you = master.transform.position;
-+            if (going) { Go(you); return; }
++            if (going) Go(you);
 +            if (Time.time < look) return; look = Time.time + Look;
-+            var at = transform.position; var off = at - you; off.y = 0f; if (off.magnitude > 6f) { crowded = 0; return; }
++            var at = transform.position; var off = at - you; off.y = 0f; if (off.magnitude > 6f) { standing.Forget(); return; }
 +            var along = transform.forward; along.y = 0f; along.Normalize(); bool inside = Inside(at, along, new Vector3(along.z, 0, -along.x), you, 0.6f);
-+            crowded = inside ? crowded + 1 : 0; if (crowded == 12 && !nowhere) Stuck++; // three seconds
++            bool stuck; int crowded = standing.Look(inside, nowhere, Look, out stuck); if (stuck) Stuck++;
 +            var eye = Camera.main; bool busy = eye != null && Busy; var right = busy ? eye.transform.right : master.transform.right; right.y = 0f; right.Normalize(); var ahead = Vector3.Cross(right, Vector3.up);
-+            bool inTheWay = busy && Mathf.Abs(Vector3.Dot(off, right)) < 1.7f && Vector3.Dot(off, ahead) < 3f;
++            // Asked only as a craft or a talk begins, and one walk for each: looking round afterwards does not send it to and fro.
++            if (busy) { if (Time.time - lastBusy > 2f) { began = Time.time; stepped = false; } lastBusy = Time.time; }
++            if (going) return;
++            bool inTheWay = busy && !stepped && Time.time - began < 3f && Mathf.Abs(Vector3.Dot(off, right)) < 1.7f && Vector3.Dot(off, ahead) < 3f;
 +            if (!inside && !inTheWay) nowhere = false; if (crowded < 2 && !inTheWay || Time.time < rested) return;
++            if (inTheWay) stepped = true;
 +            // The nearest clear place with nothing on the way there; when busy, only those to the side of the picture.
 +            float best = float.MaxValue; bool found = false;
 +            foreach (var s in Spots)
@@ -137,7 +165,7 @@ index e103726..d1ef10b 100644
 +                if (far < 0.4f || far >= best) continue; Vector3 floor; if (!Fits(p, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, you, out floor) || !Open(you, floor) || !Way(at, floor, you)) continue;
 +                best = far; goal = floor; found = true;
 +            }
-+            if (found) { going = true; gaveUp = Time.time + 6f; } else { if (!nowhere) NoRoom++; nowhere = true; rested = Time.time + 3f; }
++            if (found) { going = true; nowhere = false; gaveUp = Time.time + 6f; } else { if (!nowhere) NoRoom++; nowhere = true; rested = Time.time + 3f; }
 +        }
 +
 +        /// <summary>Whether it can walk straight there: no wall, and not over the cultivator, unless it is in them already.</summary>
@@ -153,7 +181,7 @@ index e103726..d1ef10b 100644
 +        void Go(Vector3 you)
 +        {
 +            var at = transform.position; var d = goal - at; d.y = 0f; float far = d.magnitude;
-+            if (far < 0.08f || Time.time > gaveUp || (you - goal).sqrMagnitude > 36f) { going = false; crowded = 0; rested = Time.time + 1f; look = 0f; return; }
++            if (far < 0.08f || Time.time > gaveUp || (you - goal).sqrMagnitude > 36f) { going = false; rested = Time.time + 1f; return; }
 +            var way = d / far; at += way * Mathf.Min(far, Pace * Time.deltaTime); float y; if (Floor(at, out y)) at.y = y;
 +            transform.SetPositionAndRotation(at, Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(way), 1f - Mathf.Exp(-6f * Time.deltaTime)));
 +        }
