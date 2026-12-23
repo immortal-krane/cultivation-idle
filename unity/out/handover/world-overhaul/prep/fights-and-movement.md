@@ -121,7 +121,7 @@ Agreed with the living-world session on 22 December:
 - Its townspeople read `Hunts.Threatened`, `Figure.Busy` and `TargetClip`, and count `SwordCut*`, `SwordThrust`, `Heavy` and `Attack` as a cut. **Tell it before renaming one, changing what `Threatened` means or adding an attack clip.** Release 1 does none of these.
 
 ## Release 1 as drafted
-Four patches in `fights-and-movement/`, put on in order, each after the last. **Not applied, not compiled, not seen.**
+Four patches in `fights-and-movement/`, put on in order, each after the last. **Not applied, not compiled, not seen.** Read by cleanup-1-4 (`REVIEW-FIGHTS.md`), and mended after it: see "Mended after the review" below.
 
 | Patch | What it does |
 | --- | --- |
@@ -130,15 +130,27 @@ Four patches in `fights-and-movement/`, put on in order, each after the last. **
 | `3-night-figures.patch` | A little light on people and beasts alone, by night, none by day or underground. Stands alone |
 | `4-check.patch` | The check in the packaged game. Needs 1, 2 and 3 |
 
-**Why a fight stays as hard as it was:** the stop comes after the blow has met, and the next blow ends it at once. The game's clock is never slowed. When a blow comes and how far it reaches are in `Herd.cs` and the engine, which no patch touches.
+**Why a fight stays as hard as it was:** the stop comes after the blow has met, and the next cut ends it at once. A burst or an art waits for the end of the motion, so the rest of it goes quicker until the stop is made up. The game's clock is never slowed. When a blow comes and how far it reaches are in `Herd.cs` and the engine, which no patch touches.
 
 **Beasts with bones** keep their clips. They get the push, the light and the stop, not the new ways of drawing back.
 
-**On paper:** `python check.py`, a few seconds, finds nothing wrong. It covers: the patches go on in order, also after living-world's first; all 61 have a way of their own; no end more than 0.18 m into the ground (2.07 m today by the same sum) and no body further out than 1.00 m, where a blow reaches 2.30; at night a dark robe's shaded side is 3 times lighter and still far darker than lit snow. The models' true heights are not in that sum, only a range of likely ones.
+**On paper:** `python check.py`, a few seconds, finds nothing wrong. It takes the bodies' real sizes from the built prefabs.
+- The patches go on in order, also after living-world's first, and all 61 have a way of their own.
+- No end goes more than 0.31 m into the ground (1.29 m today by the same sum). No body leans further out than 1.00 m, where a blow reaches 2.30.
+- No body comes down by more than 6% of its height in one frame as it strikes, at 60 frames a second. The upright ones leave the ground by 0.08 m at the most.
+- After a stop the motion is where it would have been within 0.18 s of the hit, at any frame rate tried.
+- At night a dark robe's shaded side is 3 times lighter and still far darker than lit snow.
+
+**Mended after the review**
+1. The drawn-back pose is let go over 0.15 s (a great beast a little longer) instead of dropped in one frame. Birds rise 28% of their height, not 35%.
+2. The four upright ones are hardly raised.
+3. The stop is made up, as above.
+4. Only the motion of the blow that met is stopped, never a step aside or the next blow.
+5. "From behind" is also in the tempered skin line, the stain fades by itself, and the night's light is cleared when play stops in the editor.
 
 **To prove it, once Unity is free**
 1. Apply the four in order, `drycompile.sh`, then the pack. The files as they lie on this PC go on, and so do git's own copies (`git show HEAD:<patch> | git apply`). A fresh Windows checkout gives them other line endings, and those were refused when tried. No land is rebuilt. Unity makes no new material: the new light is one number for the whole picture.
-2. `python unity/out/handover/hunts/hunts-check.py -den -feel -shots`. A guess: 6 to 8 minutes, most of it the 61 bodies one after another. PASS or FAIL: every kind moves, keeps its feet and stays inside its reach; blows meet as far apart with the new things on as with them off (within 0.04 s); the stop, the give and the calm setting; the night's light at noon and at half past eleven.
+2. `python unity/out/handover/hunts/hunts-check.py -den -feel -shots`. A guess: 8 to 11 minutes. The 61 bodies are looked at by the land's arrival place, where nothing hunts. PASS or FAIL: every kind moves, keeps its feet, stays inside its reach, does not float and does not drop in one frame; blows meet as far apart with the new things on as off (within 0.04 s); a burst can follow as soon (within 0.025 s); the clip itself stands still, asked of the clip and not of a flag; a step aside is never stopped; the give and the calm setting; the night's light at noon and at half past eleven. **Read the LOOK lines too:** they name what was not tried.
 3. Again, unchanged: `hunts-check.py`, `-den` and `-perch`.
 4. **Pictures:** each of the eight ways, drawn back and striking; noon and night. Look for robes that glow, a blade that seems to stick, a beast that floats when it rears.
 5. By eye, as no check covers it: whether the stop feels like weight or like a stutter. If it stutters, the two numbers in `Hunts.Bite` are the only ones to change.

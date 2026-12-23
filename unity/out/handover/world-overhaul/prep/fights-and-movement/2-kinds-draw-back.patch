@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Beast.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Beast.cs
-index 4593a95..4173b13 100644
+index 4593a95..a53dbd1 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Beast.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Beast.cs
 @@ -23,7 +23,7 @@ namespace AscendantDao.Game
@@ -11,13 +11,15 @@ index 4593a95..4173b13 100644
          Renderer skin;
          Material own;
          Animator bones;
-@@ -34,6 +34,18 @@ namespace AscendantDao.Game
+@@ -34,6 +34,20 @@ namespace AscendantDao.Game
          public float Weight { get { return Mathf.Sqrt(Mathf.Clamp(Mathf.Max(tall, deep * 0.6f) / 1.6f, 0.6f, 5f)); } }
          public bool Seen { get { return skin != null && skin.isVisible; } }
          public bool Gone { get { return faded >= 1f; } }
 +        /// <summary>How it shows what it is about to do (BeastManner.cs): by its prefab's name, which it has only once it stands in the world.</summary>
 +        public Manner Kind { get; private set; }
 +        Vector3 shoved; float hard, flash; Color ownLight; bool lit;
++        BeastManner.Pose back; float left; // how it stood drawn back, and how much of that is left once it lets go
++        void LetGo() { if (wind >= 0f) left = 1f; wind = -1f; }
 +
 +        void Start() { Kind = BeastManner.Of(name); if (own != null) ownLight = own.GetColor(Glow); }
 +
@@ -30,9 +32,31 @@ index 4593a95..4173b13 100644
          public bool Dying { get { return dying >= 0f; } }
  
          void Awake()
-@@ -78,13 +90,15 @@ namespace AscendantDao.Game
+@@ -59,15 +73,15 @@ namespace AscendantDao.Game
+             var clip = great && figure.Has("Heavy") ? "Heavy" : figure.Has("Attack") ? "Attack" : "Cast"; float half_ = clip == "Heavy" ? 0.55f : clip == "Cast" ? 0.6f : 0.4f;
+             figure.Once(clip, 0.1f, half_ / after);
+         }
+-        public void Strike() { wind = -1f; lunge = 0f; }
+-        public void Still() { wind = -1f; }
++        public void Strike() { LetGo(); lunge = 0f; }
++        public void Still() { LetGo(); }
+ 
+         public void Flinch() { hit = 0f; if (figure != null && wind < 0f) figure.Once("Flinch", 0.08f); }
+ 
+         public void Die()
+         {
+             if (dying >= 0f) return;
+-            dying = 0f; wind = lunge = alert = -1f; speed = 0f;
++            LetGo(); dying = 0f; lunge = alert = -1f; speed = 0f;
+             foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
+             if (figure != null && figure.Once("Die", 0.15f, 1.3f)) figure.Hold();
+         }
+@@ -76,15 +90,17 @@ namespace AscendantDao.Game
+         {
+             float dt = Time.deltaTime;
              if (alert >= 0f && (alert += dt) > 0.9f) alert = -1f;
-             if (wind >= 0f) wind += dt;
+-            if (wind >= 0f) wind += dt;
++            if (wind >= 0f) wind += dt; else if (left > 0f) left = Mathf.MoveTowards(left, 0f, dt / (0.1f * Mathf.Max(1.5f, Weight))); // not in one frame: 0.15 seconds, a great one a little longer
              if (lunge >= 0f && (lunge += dt) > 0.35f) lunge = -1f;
 -            if (hit >= 0f && (hit += dt) > 0.4f) hit = -1f;
 +            if (hit >= 0f && (hit += dt) > 0.4f) { hit = -1f; hard = 0f; }
@@ -48,7 +72,7 @@ index 4593a95..4173b13 100644
              Lean(w);
          }
  
-@@ -106,7 +120,7 @@ namespace AscendantDao.Game
+@@ -106,7 +122,7 @@ namespace AscendantDao.Game
  
          void Lean(float w)
          {
@@ -57,7 +81,7 @@ index 4593a95..4173b13 100644
              float step = Mathf.Sin(turn), rest = Mathf.Sin(seed + Time.time * 1.6f / w);
              if (plan == Plan.Legs) { up += Mathf.Abs(step) * 0.035f * tall * going; pitch += step * 2.2f * going; roll += Mathf.Cos(turn) * 1.4f * going; }
              else if (plan == Plan.Wings) up += (hover > 0f ? rest * 0.12f : 0f) + step * 0.05f * going;
-@@ -114,17 +128,23 @@ namespace AscendantDao.Game
+@@ -114,17 +130,24 @@ namespace AscendantDao.Game
              high += rest * 0.012f * (1f - going);
              // Nose to the grass: the whole body tips a little, which is as near as a beast without a neck bone comes.
              pitch += graze * (8f + 3f * Mathf.Sin(seed * 3f + Time.time * 2.1f / w));
@@ -66,7 +90,8 @@ index 4593a95..4173b13 100644
 -            if (lunge >= 0f) { float a = Mathf.Sin(Mathf.Clamp01(lunge / 0.35f) * Mathf.PI); pitch += 11f * a; fore += 0.3f * Mathf.Min(deep, 2.5f) * a; }
 -            if (hit >= 0f) { float a = Mathf.Sin(hit / 0.4f * Mathf.PI); pitch -= 5f * a; fore -= 0.1f * a; roll += 4f * a; }
 +            if (alert >= 0f) { float a = Mathf.Sin(Mathf.Clamp01(alert / 0.9f) * Mathf.PI); tip -= 13f * a; up += 0.05f * tall * a; }
-+            if (wind >= 0f) { var p = BeastManner.Wind(Kind, Mathf.SmoothStep(0f, 1f, wind / windFor), tall, reach); tip += p.pitch; fore += p.fore; up += p.up; high *= p.high; }
++            if (wind >= 0f) { back = BeastManner.Wind(Kind, Mathf.SmoothStep(0f, 1f, wind / windFor), tall, reach); tip += back.pitch; fore += back.fore; up += back.up; high *= back.high; }
++            else if (left > 0f) { float a = Mathf.SmoothStep(0f, 1f, left); tip += back.pitch * a; fore += back.fore * a; up += back.up * a; high *= Mathf.Lerp(1f, back.high, a); }
 +            if (lunge >= 0f) { var p = BeastManner.Lunge(Kind, Mathf.Sin(Mathf.Clamp01(lunge / 0.35f) * Mathf.PI), tall, reach); tip += p.pitch; fore += p.fore; up += p.up; high *= p.high; }
 +            if (hit >= 0f) 
 +            {
@@ -74,7 +99,7 @@ index 4593a95..4173b13 100644
 +                if (hard <= 0f) { tip -= 5f * a; fore -= 0.1f * a; roll += 4f * a; } // a blow that missed: it only starts
 +                else { var g = Gives(w); fore += g.z; side = g.x; tip += shoved.z * Mathf.Lerp(4f, 8f, hard) * a; roll -= shoved.x * Mathf.Lerp(4f, 9f, hard) * a; }
 +            }
-+            if (tip != 0f) { float lift; tip = BeastManner.Tip(tip, tall, deep, out lift); pitch += tip; if (plan != Plan.Hem) up += lift; }
++            if (tip != 0f) { float lift; tip = BeastManner.Tip(Kind, tip, tall, deep, out lift); pitch += tip; if (plan != Plan.Hem) up += lift; }
              if (dying >= 0f)
              {
                  float t = Mathf.Clamp01(dying / (0.9f * w)); t *= t; up *= 1f - t;
@@ -88,10 +113,10 @@ index 4593a95..4173b13 100644
  }
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/BeastManner.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/BeastManner.cs
 new file mode 100644
-index 0000000..8dbb591
+index 0000000..920ba6b
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/BeastManner.cs
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,89 @@
 +// How each kind of beast without bones shows what it is about to do: a snake rears, a boar lowers its head, a cat crouches, a
 +// bird rises, a spirit swells, a scorpion lifts itself, a crocodile sinks back. Looks alone: when a blow comes and how far it
 +// reaches is Herd.cs's, the same for all of them, and none of it is read from here. Beast.cs lays the pose on the body.
@@ -141,7 +166,7 @@ index 0000000..8dbb591
 +                case Manner.Crouch: return P(6f * a, -0.14f * reach * a, 0f, 1f - 0.14f * a);
 +                case Manner.Lower: return P(11f * a, -0.18f * reach * a, 0f, 1f);
 +                case Manner.Rear: return P(-20f * a, -0.20f * reach * a, 0f, 1f + 0.12f * a);
-+                case Manner.Rise: return P(-12f * a, -0.10f * reach * a, 0.35f * tall * a, 1f);
++                case Manner.Rise: return P(-12f * a, -0.10f * reach * a, 0.28f * tall * a, 1f);
 +                case Manner.Swell: return P(0f, -0.12f * reach * a, 0f, 1f + 0.22f * a);
 +                case Manner.Lift: return P(-9f * a, -0.12f * reach * a, 0.08f * tall * a, 1f + 0.06f * a);
 +                case Manner.Gape: return P(3f * a, -0.22f * reach * a, 0f, 1f - 0.08f * a);
@@ -169,12 +194,13 @@ index 0000000..8dbb591
 +
 +        /// <summary>
 +        /// How far it may tip, and how far it is raised for it: turned about its middle, a long beast put its tail a metre into the
-+        /// ground. It tips no more than lifts its end by a third of its height, and stands on the end that is down.
++        /// ground. It tips no more than lifts its end by a third of its height, and stands on the end that is down. One that stands
++        /// upright has its feet under its middle, and is hardly raised: it would float.
 +        /// </summary>
-+        public static float Tip(float pitch, float tall, float deep, out float up)
++        public static float Tip(Manner m, float pitch, float tall, float deep, out float up)
 +        {
 +            float half = deep * 0.5f, most = Mathf.Asin(Mathf.Clamp01((0.35f * tall + 0.05f) / Mathf.Max(0.1f, half))) * Mathf.Rad2Deg;
-+            pitch = Mathf.Clamp(pitch, -most, most); up = Mathf.Sin(Mathf.Abs(pitch) * Mathf.Deg2Rad) * half * 0.9f; return pitch;
++            pitch = Mathf.Clamp(pitch, -most, most); up = Mathf.Sin(Mathf.Abs(pitch) * Mathf.Deg2Rad) * half * (m == Manner.Stamp ? 0.2f : 0.9f); return pitch;
 +        }
 +
 +        static Pose P(float pitch, float fore, float up, float high) { return new Pose { pitch = pitch, fore = fore, up = up, high = high }; }
@@ -189,13 +215,13 @@ index 0000000..00531d5
 +fileFormatVersion: 2
 +guid: 77a1675fd4235fc9b2902fe3c7aa9b76
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
-index 4471b9a..c022eac 100644
+index 184e90f..98dd67a 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Hunts.cs
 @@ -291,6 +291,7 @@ namespace AscendantDao.Game
              var near = q.At + along * Mathf.Clamp(Vector3.Dot(to, along), -spine, spine); var way = near - you; way.y = 0f; way = way.sqrMagnitude > 0.01f ? way.normalized : walker.transform.forward;
-             // Not the blow after this one, if the answer came late.
-             if (walker.figure != null && (swing == null || swing.spent)) walker.figure.Halt(Mathf.Lerp(0.035f, 0.07f, hard));
+             // The answer comes a moment later: by then they may be stepping aside, or in their next blow. Neither is stopped.
+             if (walker.figure != null && walker.figure.Busy && walker.figure.TargetClip == s.clip && (swing == null || swing == s)) walker.figure.Halt(Mathf.Lerp(0.035f, 0.07f, hard));
 +            b.Shove(way, hard);
              if (rig.follow != null) rig.follow.Nudge(way * Mathf.Lerp(0.03f, 0.08f, hard));
              if (bits == null) bits = new HandBits();

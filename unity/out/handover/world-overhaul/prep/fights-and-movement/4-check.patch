@@ -1,16 +1,16 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs
-index e905944..f3a35eb 100644
+index e905944..886807a 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/HuntsTour.cs
 @@ -89,6 +89,7 @@ namespace AscendantDao.Game
              var land = Land.Of("azureFoothills"); var near = land != null && land.sites != null ? land.sites.Find("lowerTerraces") : null; var far = near != null ? land.sites.Find("moonshadowRidge") : null; var lair = near != null ? land.sites.Find("moonshadowRidgeKing") : null;
              if (near == null || far == null || lair == null) { Done(file, "FAIL the Foothills' hunting grounds are not in this build"); yield break; }
              Say(h.Herd == null, "no animals away from a ground");
-+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-feel") >= 0) { yield return Feel(file, near); yield break; }
++            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-feel") >= 0) { yield return Feel(file, near, gate.at, gate.facing); yield break; }
              if (Array.IndexOf(Environment.GetCommandLineArgs(), "-perch") >= 0) { yield return Perch(file, land, near); yield break; }
              if (Array.IndexOf(Environment.GetCommandLineArgs(), "-den") >= 0) { yield return Den(file, land, gate.at, gate.facing); yield break; }
  
-@@ -412,6 +413,73 @@ namespace AscendantDao.Game
+@@ -412,6 +413,120 @@ namespace AscendantDao.Game
              Say(q.Fights || h.DrivenOff > off, "down on its own ground, it hunts them again (" + q.mode + ")");
          }
  
@@ -22,18 +22,21 @@ index e905944..f3a35eb 100644
 +        // out of the ground, its lunge inside its blow's reach. Then a fight with nothing felt and one with all of it: blows
 +        // meet as far apart in both, or it has changed how hard a fight is. And people and beasts by night.
 +
-+        IEnumerator Feel(string file, Sites.Site near)
++        IEnumerator Feel(string file, Sites.Site near, Vector3 gate, float gateYaw)
 +        {
 +            yield return Put(near.stand, near.yaw); yield return Until(() => h.Herd != null && h.Herd.all.Count > 0, 40f); if (h.Herd == null) { Done(file, "FAIL the ground is asleep"); yield break; }
-+            float lands = h.Herd.Lands, windup = h.Herd.rules.windup; yield return Kinds(lands, windup);
++            float lands = h.Herd.Lands, windup = h.Herd.rules.windup;
++            // The bodies are looked at where nothing hunts, and nothing else walks into the pictures.
++            yield return Put(gate, gateYaw); yield return Until(() => h.Herd == null, 20f); Say(h.Herd == null, "nothing hunts them while the bodies are looked at"); yield return Kinds(lands, windup);
++            yield return Put(near.stand, near.yaw); yield return Until(() => h.Herd != null && h.Herd.all.Count > 0, 40f); if (h.Herd == null) { Done(file, "FAIL the ground did not wake again"); yield break; }
 +
-+            var bare = new List<float>(); var felt = new List<float>(); float stop = 0f, push = 0f; int bites = h.Bites;
-+            h.plain = true; yield return Cuts_(bare, null); h.plain = false; Say(h.Bites == bites, "with nothing felt, nothing is felt: " + (h.Bites - bites));
-+            yield return Cuts_(felt, (s, p) => { stop = Mathf.Max(stop, s); push = Mathf.Max(push, p); });
-+            if (bare.Count < 4 || felt.Count < 4) said.Add("LOOK too few blows one after another to set side by side: " + bare.Count + " and " + felt.Count);
-+            else { float a = Middle(bare), b = Middle(felt); Say(Mathf.Abs(a - b) < 0.04f, "blows meet " + a.ToString("0.000") + " s apart with nothing felt and " + b.ToString("0.000") + " s with it: a fight is no slower and no faster"); }
-+            if (h.Bites == bites) said.Add("LOOK no blow landed: the stop and the give were not tried");
-+            else { Say(stop > 0.02f && stop < 0.13f, "the longest stop of the blade: " + stop.ToString("0.000") + " s"); Say(push > 0.01f && push <= 0.121f, "the picture gives " + (push * 100f).ToString("0.0") + " cm at the most"); }
++            var bare = new List<float>(); var felt = new List<float>(); float stood = 0f, stop = 0f, push = 0f; int bites = h.Bites;
++            h.plain = true; yield return Cuts_(bare, (s, p) => stood = Mathf.Max(stood, s)); h.plain = false; Say(h.Bites == bites && stood <= 0f, "with nothing felt, nothing is felt, and no blow stands still: " + (h.Bites - bites) + ", " + stood.ToString("0.000") + " s");
++            yield return Cuts_(felt, (s, p) => { stop = Mathf.Max(stop, s); push = Mathf.Max(push, p); }); int hits = h.Bites - bites;
++            Say(bare.Count >= 4 && felt.Count >= 4 && hits > 0, "enough blows to judge by: " + bare.Count + " and " + felt.Count + ", " + hits + " of the second lot met");
++            if (bare.Count > 0 && felt.Count > 0) { float a = Middle(bare), b = Middle(felt); Say(Mathf.Abs(a - b) < 0.04f, "blows meet " + a.ToString("0.000") + " s apart with nothing felt and " + b.ToString("0.000") + " s with it: a fight is no slower and no faster"); }
++            Say(stop > 0.015f && stop < 0.13f, "the longest the clip itself stood still: " + stop.ToString("0.000") + " s"); Say(push > 0.01f && push <= 0.121f, "the picture gives " + (push * 100f).ToString("0.0") + " cm at the most");
++            yield return Free(); yield return Aside();
 +
 +            var follow = k.rig.follow; bool calm = follow.calm; follow.calm = true; yield return null; yield return null; follow.Nudge(Vector3.right * 0.1f); Say(follow.Nudged <= 0f, "in the calm setting the picture does not give"); follow.calm = calm;
 +            Say(HuntHud.Side(0f) == "" && HuntHud.Side(170f) == ", from behind" && HuntHud.Side(-170f) == ", from behind" && HuntHud.Side(90f) == ", from the right" && HuntHud.Side(-90f) == ", from the left", "a wound from out of sight says which side it came from");
@@ -46,39 +49,83 @@ index e905944..f3a35eb 100644
 +
 +        static float Middle(List<float> of) { of.Sort(); return of[of.Count / 2]; }
 +
++        /// <summary>Whether the clip under way has moved since the last frame's end: asked of the clip, not of Halted, which would only say what was meant.</summary>
++        string clipWas; float throughWas;
++        bool Stands() { var f = w.figure; string clip = f.Busy ? f.TargetClip : null; float now = clip != null ? f.Through(clip) : 0f; bool same = clip != null && clip == clipWas && Mathf.Abs(now - throughWas) < 0.00001f && Time.deltaTime > 0f; clipWas = clip; throughWas = now; return same; }
++
++        Quarry Foe() { return h.Herd == null ? null : h.Herd.all.Where(o => o.Alive && !o.breed.shy).OrderBy(o => o.Edge(w.transform.position)).FirstOrDefault() ?? h.Herd.all.FirstOrDefault(o => o.Alive); }
++
++        /// <summary>One blow at a time: how long after it has met a burst or an art could follow. No longer for having been stopped.</summary>
++        IEnumerator Free()
++        {
++            var bare = new List<float>(); var felt = new List<float>(); float give = Time.time + 75f;
++            while ((bare.Count < 4 || felt.Count < 4) && Time.time < give)
++            {
++                var q = Foe(); if (q == null) { yield return new WaitForSeconds(1f); continue; }
++                h.plain = bare.Count <= felt.Count; yield return Up(q, 1.1f, 8f); yield return new WaitForSeconds(1.4f); if (!q.Alive) continue; // after that long it is the first cut again, each time
++                k.rig.follow.yaw = Yaw(Flat(q.At - w.transform.position)); float met = h.MetAt; int bites = h.Bites; yield return Click(MouseButton.Left); yield return Until(() => h.MetAt != met, 2f); if (h.MetAt == met) continue;
++                var clip = w.figure.TargetClip; yield return Until(() => !w.figure.Busy || w.figure.TargetClip != clip, 3f); if (w.figure.Busy) continue; // struck, and flinching
++                float took = Time.time - h.MetAt; if (h.plain) bare.Add(took); else if (h.Bites > bites) felt.Add(took);
++            }
++            h.plain = false; if (bare.Count < 4 || felt.Count < 4) { Say(false, "too few single blows to say when a burst could follow: " + bare.Count + " and " + felt.Count); yield break; }
++            float a = Middle(bare), b = Middle(felt); Say(b - a < 0.025f, "a burst or an art can follow " + a.ToString("0.000") + " s after a blow has met with nothing felt, " + b.ToString("0.000") + " s with it");
++        }
++
++        /// <summary>A step aside in the very moment a blow meets: the answer comes in the middle of it, and must not stop it.</summary>
++        IEnumerator Aside()
++        {
++            int late = 0; float froze = 0f, give = Time.time + 60f;
++            for (int tries = 0; tries < 12 && late < 3 && Time.time < give; tries++)
++            {
++                var q = Foe(); if (q == null) { yield return new WaitForSeconds(1f); continue; }
++                yield return Up(q, 1.1f, 8f); yield return new WaitForSeconds(1.2f); if (!q.Alive) continue;
++                k.rig.follow.yaw = Yaw(Flat(q.At - w.transform.position)); float met = h.MetAt; StartCoroutine(Click(MouseButton.Left)); while (w.figure.Through("SwordCut1") < 0.6f || !w.figure.Busy) { if (Time.time > give) break; yield return null; }
++                yield return Until(() => h.MetAt != met, 2f); int bites = h.Bites; StartCoroutine(Tap(Key.Space, 0f)); float end = Time.time + 0.8f, stood = 0f; bool seen = false; clipWas = null;
++                while (Time.time < end) { yield return new WaitForEndOfFrame(); bool stands = Stands(); if (!h.Dodging) { bites = seen ? bites : h.Bites; continue; } seen = true; if (stands) stood += Time.deltaTime; if (h.Bites > bites) { bites = h.Bites; late++; } }
++                froze = Mathf.Max(froze, stood);
++            }
++            Say(froze <= 0f, "a step aside is never stopped by the blow before it: " + froze.ToString("0.000") + " s"); if (late == 0) said.Add("LOOK no answer came in the middle of a step aside, so that was not tried");
++        }
++
 +        /// <summary>The strike key as fast as it is taken, for ten seconds: how far apart the blows meet, while one follows on another.</summary>
 +        IEnumerator Cuts_(List<float> apart, Action<float, float> watch)
 +        {
-+            if (h.Herd == null) yield break; var q = h.Herd.all.Where(o => o.Alive && !o.breed.shy).OrderBy(o => o.Edge(w.transform.position)).FirstOrDefault() ?? h.Herd.all.FirstOrDefault(o => o.Alive); if (q == null) yield break;
-+            if (!w.Drawn) yield return Tap(Key.Q, 1.6f); yield return Up(q, 1.1f, 20f); float end = Time.time + 10f, met = h.MetAt, press = 0f, still = 0f; bool first = true;
++            if (h.Herd == null) yield break; var q = Foe(); if (q == null) yield break;
++            if (!w.Drawn) yield return Tap(Key.Q, 1.6f); yield return Up(q, 1.1f, 20f); float end = Time.time + 10f, met = h.MetAt, press = 0f, still = 0f; bool first = true; clipWas = null;
 +            while (Time.time < end && h.Herd != null)
 +            {
 +                if (!q.Alive) { q = h.Herd.Nearest(w.transform.position, 30f); if (q == null) break; first = true; yield return Up(q, 1.1f, 8f); end += 2f; met = h.MetAt; continue; }
 +                if (Time.time >= press) { press = Time.time + 0.15f; k.rig.follow.yaw = Yaw(Flat(q.At - w.transform.position)); StartCoroutine(Click(MouseButton.Left)); }
-+                still = w.figure.Halted ? still + Time.deltaTime : 0f; watch?.Invoke(still, k.rig.follow.Nudged);
++                still = Stands() ? still + Time.deltaTime : 0f; watch?.Invoke(still, k.rig.follow.Nudged);
 +                if (h.MetAt != met) { if (!first && h.MetAt - met < 1f) apart.Add(h.MetAt - met); first = false; met = h.MetAt; }
-+                yield return null;
++                yield return new WaitForEndOfFrame(); // the clips have moved by then
 +            }
 +        }
 +
 +        IEnumerator Kinds(float lands, float windup)
 +        {
-+            var ahead = w.transform.forward; ahead.y = 0f; ahead.Normalize(); var pictured = new HashSet<Manner>(); int n = 0, wrong = 0, missing = 0; float deepest = 0f, furthest = 0f; string worst = "";
++            var ahead = w.transform.forward; ahead.y = 0f; ahead.Normalize(); var pictured = new HashSet<Manner>(); int n = 0, wrong = 0, missing = 0, unjudged = 0; float deepest = 0f, furthest = 0f, drop = 0f; string worst = "", dropper = "";
 +            foreach (var id in BeastManner.Known)
 +            {
-+                var load = Resources.LoadAsync<GameObject>("Monsters/" + id); yield return load; var made = load.asset as GameObject; if (made == null) { missing++; said.Add("LOOK no body for " + id); continue; }
-+                var at = w.transform.position + ahead * 7f; at.y = Earth(at); var go = Instantiate(made, at, Quaternion.LookRotation(-ahead)); var b = go.GetComponent<Beast>(); yield return null; yield return null;
++                var load = Resources.LoadAsync<GameObject>("Monsters/" + id); yield return load; var made = load.asset as GameObject; if (made == null) { missing++; said.Add("FAIL no body for " + id); continue; }
++                var at = w.transform.position + ahead * Mathf.Max(7f, made.GetComponent<Beast>().deep + 3f); at.y = Earth(at); var go = Instantiate(made, at, Quaternion.LookRotation(-ahead)); var b = go.GetComponent<Beast>(); yield return new WaitForEndOfFrame(); yield return new WaitForEndOfFrame();
 +                if (b.figure != null) { said.Add("FAIL " + id + " has bones, and a way of its own beside them"); wrong++; }
-+                bool shot = shots && pictured.Add(b.Kind); float low = 0f, far = 0f; b.Wind(windup, false); float end = Time.time + windup; bool taken = false;
-+                System.Action look = () => { foreach (var z in new[] { -0.5f, 0.5f }) low = Mathf.Min(low, b.body.TransformPoint(new Vector3(0f, 0f, z * b.deep)).y - at.y); far = Mathf.Max(far, Mathf.Abs(b.body.localPosition.z)); };
-+                while (Time.time < end) { yield return new WaitForEndOfFrame(); look(); if (shot && !taken && Time.time > end - 0.12f) { taken = true; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "hunts-kind-" + b.Kind + "-back.png")); } yield return null; }
-+                b.Strike(); end = Time.time + 0.4f; taken = false;
-+                while (Time.time < end) { yield return new WaitForEndOfFrame(); look(); if (shot && !taken && Time.time > end - 0.22f) { taken = true; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "hunts-kind-" + b.Kind + "-strike.png")); } yield return null; }
-+                bool stays = Flat(go.transform.position - at).magnitude < 0.001f; n++; if (low < deepest) { deepest = low; worst = id; } furthest = Mathf.Max(furthest, far);
-+                if (!stays || low < -0.35f || far < 0.05f || far > lands || b.Kind == Manner.Plain) { wrong++; said.Add("FAIL " + id + " (" + b.Kind + "): its end " + (-low).ToString("0.00") + " m into the ground, " + far.ToString("0.00") + " m out" + (stays ? "" : ", and its feet moved")); }
++                // `middle`: over the ground, past where it floats of itself. `fell`: the most it comes down from one frame to the next.
++                bool shot = shots && pictured.Add(b.Kind), taken = false, slow = false; float low = 0f, far = 0f, middle = 0f, fell = 0f, rest = b.body.localPosition.y, was = rest;
++                System.Action look = () =>
++                {
++                    foreach (var z in new[] { -0.5f, 0.5f }) low = Mathf.Min(low, b.body.TransformPoint(new Vector3(0f, 0f, z * b.deep)).y - at.y);
++                    var p = b.body.localPosition; far = Mathf.Max(far, Mathf.Abs(p.z)); middle = Mathf.Max(middle, p.y - rest); if (Time.deltaTime > 0.025f) slow = true; else fell = Mathf.Max(fell, was - p.y); was = p.y;
++                };
++                b.Wind(windup, false); float end = Time.time + windup; while (Time.time < end) { yield return new WaitForEndOfFrame(); look(); if (shot && !taken && Time.time > end - 0.12f) { taken = true; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "hunts-kind-" + b.Kind + "-back.png")); } }
++                b.Strike(); end = Time.time + 0.4f; taken = false; while (Time.time < end) { yield return new WaitForEndOfFrame(); look(); if (shot && !taken && Time.time > end - 0.22f) { taken = true; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "hunts-kind-" + b.Kind + "-strike.png")); } }
++                bool stays = Flat(go.transform.position - at).magnitude < 0.001f, floats = b.Kind == Manner.Stamp && middle > 0.12f; float part = fell / b.tall; n++;
++                if (slow) unjudged++; if (part > drop) { drop = part; dropper = id; } if (low < deepest) { deepest = low; worst = id; } furthest = Mathf.Max(furthest, far);
++                if (!stays || floats || part > 0.08f || low < -0.35f || far < 0.05f || far > lands || b.Kind == Manner.Plain) { wrong++; said.Add("FAIL " + id + " (" + b.Kind + "): its end " + (-low).ToString("0.00") + " m into the ground, its middle raised " + middle.ToString("0.00") + ", down by " + (part * 100f).ToString("0.0") + "% of its height in one frame, " + far.ToString("0.00") + " m out" + (stays ? "" : ", and its feet moved")); }
 +                Destroy(go); yield return null;
 +            }
-+            Say(wrong == 0 && n > 40, n + " kinds draw back and strike in " + pictured.Count + " pictured ways: at the most " + (-deepest).ToString("0.00") + " m of an end in the ground (" + worst + "), " + furthest.ToString("0.00") + " m out, where a blow lands at " + lands.ToString("0.00") + (missing > 0 ? "; no body for " + missing : ""));
++            Say(wrong == 0 && missing == 0 && n > 40, n + " kinds draw back and strike, " + pictured.Count + " ways pictured: at the most " + (-deepest).ToString("0.00") + " m of an end in the ground (" + worst + "), " + (drop * 100f).ToString("0.0") + "% of its height down in one frame (" + dropper + "), " + furthest.ToString("0.00") + " m out, where a blow lands at " + lands.ToString("0.00"));
++            if (unjudged > 0) said.Add("LOOK " + unjudged + " of them had a frame of over 25 ms, whose drop was not judged");
 +        }
 +
          IEnumerator Frames(string where)

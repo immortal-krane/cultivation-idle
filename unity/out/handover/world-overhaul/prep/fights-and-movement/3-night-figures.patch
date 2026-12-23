@@ -1,8 +1,16 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
-index 2c3622c..2d7824a 100644
+index 2c3622c..e6a8138 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/DayLight.cs
-@@ -141,6 +141,7 @@ namespace AscendantDao.Game
+@@ -75,6 +75,7 @@ namespace AscendantDao.Game
+         void OnDestroy()
+         {
+ #if UNITY_EDITOR
++            Shader.SetGlobalVector(NightId, Vector4.zero);
+             if (shown > 0f) Apply(0f); // leave the project's own materials as they were
+ #endif
+         }
+@@ -141,6 +142,7 @@ namespace AscendantDao.Game
              RenderSettings.fogColor = Color.Lerp(haze, DeepHaze, deep);
              RenderSettings.fogStartDistance = Mathf.Lerp(now.hazeFrom * land.near * Mathf.Lerp(1f, 0.45f, cloud) * Mathf.Lerp(1f, 0.04f, Mathf.Sqrt(mist)), 8f, deep);
              RenderSettings.fogEndDistance = Mathf.Lerp(1f / Mathf.Lerp(1f / (now.hazeTo * land.far * Mathf.Lerp(1f, 0.6f, cloud)), 1f / 170f, mist), 75f, deep);
@@ -10,7 +18,7 @@ index 2c3622c..2d7824a 100644
              Mist(now, haze);
              if (sky != null)
              {
-@@ -162,6 +163,15 @@ namespace AscendantDao.Game
+@@ -162,6 +164,15 @@ namespace AscendantDao.Game
  
          static readonly int MistId = Shader.PropertyToID("_AirMist"), SunId = Shader.PropertyToID("_AirSun"), FarId = Shader.PropertyToID("_AirFar"), TowardsId = Shader.PropertyToID("_AirTowards");
  

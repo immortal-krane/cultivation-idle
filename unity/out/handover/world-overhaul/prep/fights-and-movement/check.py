@@ -35,26 +35,55 @@ for part in ('Wind', 'Lunge'):
     body = code[code.index('public static Pose %s(' % part):]; body = body[:body.index('default:') + 90]
     for name, e in re.findall(r'case Manner\.(\w+): return P\((.*?)\);', body): pose[part, name] = re.sub(r'(?<=\d)f', '', e)
 say(len(pose) == 16, 'eight ways to draw back and eight to strike')
-LIFT = float(re.search(r'\* half \* ([\d.]+)f; return pitch', code)[1])
-def tip(pitch, tall, deep):
-    half = deep * .5; most = math.degrees(math.asin(min(1, (.35 * tall + .05) / max(.1, half)))); pitch = max(-most, min(most, pitch)); return pitch, math.sin(math.radians(abs(pitch))) * half * LIFT
-low, far, was = 0, 0, 0
+STAMP, LIFT = map(float, re.search(r'\* half \* \(m == Manner\.Stamp \? ([\d.]+)f : ([\d.]+)f\); return pitch', code).groups())
+def tip(way, pitch, tall, deep):
+    half = deep * .5; most = math.degrees(math.asin(min(1, (.35 * tall + .05) / max(.1, half)))); pitch = max(-most, min(most, pitch)); return pitch, math.sin(math.radians(abs(pitch))) * half * (STAMP if way == 'Stamp' else LIFT)
+low, far, was, floats, falls, fell, unread = 0, 0, 0, 0, (0, ''), (0, ''), []; smooth = lambda x: max(0, min(1, x)) ** 2 * (3 - 2 * max(0, min(1, x)))
 for kind, way in kinds.items():
-    p, args = plan[kind if kind in plan else terror[kind[7:]]]; n = [float(x[:-1]) for x in re.findall(r'\d[\d.]*f', args)]; old = 1.3 if kind.startswith('terror_') else 1
-    if p == 'Spirit': continue # they float, and do not tip
-    known_deep = p in ('Legs', 'Coils') and len(n) > 1; size = (n[1] if known_deep else n[0]) * old
-    for ratio in ((.25, .45, .8) if p == 'Coils' else (.4, .6, 1.0)):   # height beside length: the models themselves are not measured here
-        tall, deep = (size * ratio, size) if known_deep else (size, size / ratio)
-        for part in ('Wind', 'Lunge'):
-            pitch, fore, up, high = eval(pose[part, way], {'P': lambda *a: a, 'a': 1.0, 'tall': tall, 'reach': min(deep, 2.5)}); pitch, lift = tip(pitch, tall, deep)
-            low = max(low, math.sin(math.radians(abs(pitch))) * deep * .5 - lift - up); far = max(far, abs(fore))
-        was = max(was, math.sin(math.radians(15)) * deep * .5)
+    try: body = read(A + 'World/Built/Common/Resources/Monsters/' + kind + '.prefab') # its real size, as it was built
+    except OSError: unread.append(kind); continue
+    tall, deep, hover = (float(re.search(r'^  %s: ([-\d.e]+)' % k, body, re.M)[1]) for k in ('tall', 'deep', 'hover')); at = {}
+    for part in ('Wind', 'Lunge'): at[part] = lambda a, e=pose[part, way]: eval(e, {'P': lambda *p: p, 'a': a, 'tall': tall, 'reach': min(deep, 2.5)})
+    if way == 'Swell': far = max(far, abs(at['Lunge'](1)[1])); continue # they float, and do not tip
+    def stand(back, out): # how high its middle is, and how far down its lower end
+        b, l = at['Wind'](back), at['Lunge'](out); pitch, lift = tip(way, b[0] + l[0], tall, deep); y = lift + b[2] + l[2]; return y, math.sin(math.radians(abs(pitch))) * deep * .5 - y - hover, b[1] + l[1]
+    for s in (stand(1, 0), stand(0, 1)): low = max(low, s[1]); far = max(far, abs(s[2]))
+    if way == 'Stamp': floats = max(floats, stand(1, 0)[0], stand(0, 1)[0])
+    # The strike, sixty frames a second: the most it comes down from one to the next, beside its own height. Then the same if the pose were dropped at once.
+    fell = max(fell, ((stand(1, 0)[0] - stand(0, 0)[0]) / tall, '%s, %.2f m' % (kind, stand(1, 0)[0] - stand(0, 0)[0])))
+    weight = math.sqrt(max(.6, min(5, max(tall, deep * .6) / 1.6))); y = stand(1, 0)[0]
+    for f in range(1, 24):
+        now = stand(smooth(1 - f / 60 / (.1 * max(1.5, weight))), math.sin(min(1, f / 60 / .35) * math.pi))[0]
+        falls = max(falls, ((y - now) / tall, '%s, %.2f m' % (kind, y - now)))
+        y = now
+    was = max(was, math.sin(math.radians(15)) * deep * .5)
+say(not unread, 'all their bodies are here to be measured ' + ', '.join(unread))
+say('left = Mathf.MoveTowards(left, 0f, dt / (0.1f * Mathf.Max(1.5f, Weight)))' in code and code.count('LetGo();') == 3, 'a strike, a stun and a death all let the drawn-back pose go bit by bit')
+say(falls[0] < .06 < fell[0], 'the most a body comes down in one frame as it strikes: %.1f%% of its height (%s); if the pose were dropped at once, %.1f%% (%s)' % (falls[0] * 100, falls[1], fell[0] * 100, fell[1]))
+say(floats < .12, 'the upright ones leave the ground by %.2f m at the most' % floats)
 say(low < .35, 'the deepest an end goes into the ground: %.2f m (today, by the same sum: %.2f m)' % (low, was))
 reach = float(re.search(r'FOE_REACH = ([\d.]+)', read(repo + '/src/data/hunt.ts'))[1]); say(far < reach, 'the furthest a body leans out: %.2f m; a blow reaches %.2f m' % (far, reach))
 
+# 3b. The stop and its making up, as Figure.Update does it, at even and uneven frame times: the clip ends when it would have.
+fig = added(mine[0]); fast = float(re.search(r'Mathf\.Min\(owed, dt \* ([\d.]+)f\)', fig)[1]); import random; rnd = random.Random(5); worst = longest = 0
+for trial in range(400):
+    halt, owed, t, clip, frame = .035 + .035 * rnd.random(), 0, 0, 0, rnd.choice((1 / 144, 1 / 60, 1 / 30))
+    halted = True; began = halt; paid = None
+    while t < .4:
+        dt = frame * rnd.uniform(.7, 1.3); t += dt; speed = 1
+        if halted:
+            halt -= dt
+            if halt > 0: owed += dt; continue
+            halted = False
+        more = min(owed, dt * fast); owed -= more; clip += dt + more
+        if paid is None and owed <= 1e-9: paid = t
+    worst = max(worst, abs(t - clip)); longest = max(longest, paid)
+say(worst < 1e-6, 'after a stop the clip is where it would have been (out by %.6f s), at the latest %.2f s after the hit' % (worst, longest))
+
 # 4. Nothing that decides a fight is touched.
 say(not any(re.search(r'^\+\+\+ .*(Herd|BlowRings)\.cs|^\+\+\+ .*src/', read(p), re.M) for p in mine), 'Herd.cs, BlowRings.cs and the engine are not in any of them')
-gone = [l for p in mine[:3] for l in read(p).splitlines() if re.match(r'-.*(windup|STRIKE|nextCut|nextBurst|foeReach|Struck\()', l)]; say(not gone, 'no line about when or how far a blow lands is taken out')
+new = '\n'.join(map(added, mine[:3])); told = [x for p in mine[:3] for l in read(p).splitlines() if l.startswith('-') and not l.startswith('---') for x in re.findall(r'(?:nextCut|nextBurst|buffered|q\.timer) = [^;]*;|Engine\.\w+\([^=]*=>|.*(?:windup|foeReach|rules\.).*', l)]
+gone = [x for x in told if x not in new]; say(told and not gone, 'every word about when or how far a blow lands that a patch takes out, it puts back as it was (%d) %s' % (len(told), gone))
 say('timeScale' not in ''.join(map(added, mine)), 'the clock of the game is not slowed')
 
 # 5. The night: nothing at noon, seen at night, and never brighter than lit snow.
