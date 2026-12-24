@@ -66,7 +66,7 @@ Still open: when building may start in Unity, new figures and their cost, exclus
 - **Errands that work:** seven of the Lamp's eight, and a thing to bring for eleven orders. They pay nothing.
 - **Orders that only talk:** Straw Raft, Two Scales, Plain Cloud, Broken Oar, Red Ladle, Nightwater, Paper Knife.
 - **What Unity has to tell later**, as `answer('lore', id, ...)`; none of these does anything yet: `lamp.lampwright` `shelf:first|second|third`; `lamp.bell` `rang`; `lamp.incense` `night`, then `smell:0-3`; `lamp.boy` `walked`; `order.<id>` `did:<deed>` for the ox, rope, kite, reed, winter, barley, cloud and oar.
-- **Words still to be written and approved:** the four answers to He Anran's question about the smell, and what Luan Shuigen says of how the bed is doing.
+- **Words written, waiting for the owner:** the four answers to He Anran's question about the smell, and what Luan Shuigen says of how the bed is doing (end of [LORE-TO-READ.md](LORE-TO-READ.md)); and the 258 new places ([PLACES-TO-READ.md](PLACES-TO-READ.md)).
 
 - **Buildings:** eight buildings, two bridges, twelve lamps and small things and seven rooms are written in Blender code and drawn once ([lampsect-kit.md](lampsect-kit.md)). They wait for the owner's eye, then the kit build, then Unity.
 
