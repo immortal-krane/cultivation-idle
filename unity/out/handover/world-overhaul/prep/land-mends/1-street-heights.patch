@@ -15,10 +15,10 @@ index 130b9e5..daf03b3 100644
              GovernorsRamp();
 diff --git a/unity/AscendantDaoSteam/Assets/Editor/LandStreets.cs b/unity/AscendantDaoSteam/Assets/Editor/LandStreets.cs
 new file mode 100644
-index 0000000..7e1a50c
+index 0000000..1aa59de
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Editor/LandStreets.cs
-@@ -0,0 +1,120 @@
+@@ -0,0 +1,165 @@
 +using System.Collections.Generic;
 +using UnityEngine;
 +
@@ -43,21 +43,31 @@ index 0000000..7e1a50c
 +                if (f.fixedY || f.cat == "wall" || f.cat == "gate" || f.model != null && f.model.StartsWith("kit:pier")) continue;
 +                foreach (var j in list.Items) if (Vector2.Distance(f.c, U(EN(j["at"]))) < Num(j, "radius", 50)) { here.Add(f); break; }
 +            }
-+            int moved = 0, none = 0; float most = 0f; var of = new Vector2(); var done = new List<KeyValuePair<Foot, Vector4>>();
++            int none = 0, held = 0; float most = 0f; var of = new Vector2(); var way = new Dictionary<Foot, Vector4>(); var first = new Dictionary<Foot, float>(); var want = new Dictionary<Foot, float>();
 +            foreach (var f in here)
 +            {
 +                Vector2 from, kerb; if (!Kerb(f, out from, out kerb)) { none++; continue; }
-+                float street = Hat(kerb.x, kerb.y), gap = Vector2.Distance(from, kerb), was = f.y;
-+                float to = Mathf.Clamp(was, street - 0.15f - 0.05f * gap, street + Mathf.Min(1.2f, 0.25f + 0.12f * gap));
-+                to = Mathf.Max(to, WaterBy(f) + 0.5f);
-+                done.Add(new KeyValuePair<Foot, Vector4>(f, new Vector4(from.x, from.y, kerb.x, kerb.y)));
-+                if (Mathf.Abs(to - was) < 0.1f) continue;
-+                if (Mathf.Abs(to - was) > Mathf.Abs(most)) { most = to - was; of = f.c; }
-+                f.y = to; Relevel(f, all, bare); moved++;
++                float street = Hat(kerb.x, kerb.y), gap = Vector2.Distance(from, kerb);
++                way[f] = new Vector4(from.x, from.y, kerb.x, kerb.y); first[f] = f.y;
++                want[f] = Mathf.Max(Mathf.Clamp(f.y, street - 0.15f - 0.05f * gap, street + Mathf.Min(1.2f, 0.25f + 0.12f * gap)), WaterBy(f) + 0.5f);
++            }
++            // Three rounds: one held back by its neighbour may come on once that has moved.
++            for (int round = 0; round < 3; round++)
++                foreach (var f in here)
++                {
++                    if (!want.ContainsKey(f)) continue;
++                    float to = NoCliff(f, want[f], all); if (Mathf.Abs(to - f.y) < 0.1f) continue;
++                    f.y = to; Relevel(f, all, bare);
++                }
++            int moved = 0;
++            foreach (var kv in first)
++            {
++                float by = kv.Key.y - kv.Value; if (Mathf.Abs(kv.Key.y - want[kv.Key]) > 0.3f) held++;
++                if (Mathf.Abs(by) < 0.1f) continue; moved++; if (Mathf.Abs(by) > Mathf.Abs(most)) { most = by; of = kv.Key.c; }
 +            }
 +            // The way to the door last, over every bank there is.
-+            foreach (var kv in done) DoorSlope(kv.Key, new Vector2(kv.Value.x, kv.Value.y), new Vector2(kv.Value.z, kv.Value.w), all);
-+            report.Add("  at the street: " + moved + " of " + here.Count + " houses and yards brought to their street, " + none + " with no street before them; the most " + most.ToString("0.0") + " m at (" + (-of.x).ToString("0") + " E, " + (-of.y).ToString("0") + " N)");
++            foreach (var kv in way) DoorSlope(kv.Key, new Vector2(kv.Value.x, kv.Value.y), new Vector2(kv.Value.z, kv.Value.w), all);
++            report.Add("  at the street: " + moved + " of " + here.Count + " houses and yards brought to their street, " + none + " with no street before them, " + held + " held back by what stands or runs beside them; the most " + most.ToString("0.0") + " m at (" + (-of.x).ToString("0") + " E, " + (-of.y).ToString("0") + " N)");
 +        }
 +
 +        /// <summary>From the middle of a house's front to the first of the street before it.</summary>
@@ -98,6 +108,29 @@ index 0000000..7e1a50c
 +            return most;
 +        }
 +
++        /// <summary>
++        /// How far toward `to` a pad can go: a bank may not touch water, a street or another's pad, so where one of those lies beside it the drop
++        /// to it stays under a metre, and 0.7 m more for each metre between, or no greater than it is.
++        /// </summary>
++        static float NoCliff(Foot f, float to, List<Foot> all)
++        {
++            var ex = Ax(f.yaw); var ez = Az(f.yaw); const float look = 8f; float r = (f.w + f.d) * 0.5f + look + 2f, y = to, was = f.y; bool up = to > was;
++            var near = all.FindAll(o => o != f && !o.fixedY && Vector2.Distance(o.c, f.c) < r + (o.w + o.d) * 0.5f);
++            int x0 = Mathf.Max(0, Mathf.FloorToInt(f.c.x - r - X0)), x1 = Mathf.Min(FW - 1, Mathf.CeilToInt(f.c.x + r - X0));
++            int z0 = Mathf.Max(0, Mathf.FloorToInt(f.c.y - r - Z0)), z1 = Mathf.Min(FH - 1, Mathf.CeilToInt(f.c.y + r - Z0));
++            for (int gz = z0; gz <= z1; gz++)
++                for (int gx = x0; gx <= x1; gx++)
++                {
++                    int k = gz * FW + gx; var p = new Vector2(X0 + gx, Z0 + gz); var o = p - f.c;
++                    float away = Mathf.Max(Mathf.Abs(Vector2.Dot(o, ex)) - f.d * 0.5f - StreetMargin, Mathf.Abs(Vector2.Dot(o, ez)) - f.w * 0.5f - StreetMargin);
++                    if (away > look || InFoot(f, p, 0.1f)) continue;
++                    if (float.IsNaN(waterAt[k]) && !(away > -1f && roadAt[k] > 0.5f) && !near.Exists(q => InFoot(q, p, StreetMargin))) continue;
++                    float drop = 1f + 0.7f * Mathf.Max(0f, away);
++                    y = up ? Mathf.Min(y, Mathf.Max(was, field[k] + drop)) : Mathf.Max(y, Mathf.Min(was, field[k] - drop));
++                }
++            return y;
++        }
++
 +        /// <summary>The pad again at the height it now has: its bank as wide as it is high, over the ground as it was before any pad, and never into another's.</summary>
 +        static void Relevel(Foot f, List<Foot> all, float[] bare)
 +        {
@@ -116,8 +149,20 @@ index 0000000..7e1a50c
 +                    float wide = Mathf.Clamp(Mathf.Abs(f.y - bare[k]) * 1.5f, 3f, widest); if (away > wide) continue;
 +                    // Within the old bank the ground is what it was before; past it, whatever a neighbour has made of it.
 +                    float rest = away <= 3f ? Mathf.Lerp(bare[k], field[k], away / 3f) : field[k];
-+                    field[k] = Mathf.Lerp(f.y, rest, Mathf.SmoothStep(0, 1, away / wide));
++                    field[k] = Beside(k, Mathf.Lerp(f.y, rest, Mathf.SmoothStep(0, 1, away / wide)));
 +                }
++        }
++
++        /// <summary>The same for one spot of a bank or a slope: never a new drop to water or a street within three metres of it.</summary>
++        static float Beside(int k, float y)
++        {
++            float was = field[k]; int cx = k % FW, cz = k / FW;
++            for (int b = -3; b <= 3; b++) for (int a = -3; a <= 3; a++)
++                {
++                    int gx = cx + a, gz = cz + b; if (gx < 0 || gz < 0 || gx >= FW || gz >= FH) continue; int o = gz * FW + gx; if (float.IsNaN(waterAt[o]) && roadAt[o] <= 0.5f) continue;
++                    float drop = 0.3f + 0.7f * new Vector2(a, b).magnitude; y = y > was ? Mathf.Min(y, Mathf.Max(was, field[o] + drop)) : Mathf.Max(y, Mathf.Min(was, field[o] - drop));
++                }
++            return y;
 +        }
 +
 +        /// <summary>One even slope from the foot of the wall to the kerb, wide enough to walk, its sides let down into the bank.</summary>
@@ -134,7 +179,7 @@ index 0000000..7e1a50c
 +                    var p = new Vector2(X0 + gx, Z0 + gz); var o = p - from; float t = Vector2.Dot(o, n), off = Mathf.Abs(Vector2.Dot(o, side)) - half;
 +                    if (t < 0f || t > len || off > soft || near.Exists(q => InFoot(q, p, StreetMargin))) continue;
 +                    float y = Mathf.Lerp(f.y, street, Mathf.Clamp01((t - StreetMargin) / Mathf.Max(0.5f, len - StreetMargin)));
-+                    field[k] = off <= 0f ? y : Mathf.Lerp(y, field[k], Mathf.SmoothStep(0, 1, off / soft));
++                    field[k] = Beside(k, off <= 0f ? y : Mathf.Lerp(y, field[k], Mathf.SmoothStep(0, 1, off / soft)));
 +                }
 +        }
 +    }
