@@ -87,3 +87,5 @@ Voice, page limits and machine rules: `../HOW-TO-WRITE-A-PLACE.md`, all of it. S
 - `LibraryDef.keeper` is the id of a person of the place, when there is one. Leaving `COPY_USES` empty, a copy costs one Talisman Paper a page and one Spirit Ink for four. A damaged book is mended before it can be studied.
 - Orders are dear for graded gear (about 2.9 times its shop price, less the materials) and fair for plain things. A maker does not take currencies as material.
 - A bed (`grow`) yields goods, so Willowmere has none. A house takes one delivery a week.
+- A bath of heat 2 is borne by anybody, one degree more for each body realm or two qi realms. A room somebody may not have yet is not shown at all. What a house's definition gives is given once ever, in whichever town.
+- `skill` of an eye gives the day's one lesson in that profession.
