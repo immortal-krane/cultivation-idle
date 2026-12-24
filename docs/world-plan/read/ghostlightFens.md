@@ -18,7 +18,7 @@ She keeps the rule here. The others left; she had already died.
 - *After 2 days of speaking with Sister Heng:* You again. I have swept since you were here. You will have to take my word for it.
 - *After “Three sluices”:* I saw the lowest floor. I had forgotten that it was blue.
 - *After “A page in your own hand”:* They still write the names, then? All twelve of us could write. I hope that nobody has written mine. It would be so hard to explain.
-- **Ask her what the rule was.** “Sweep, and do not look at the wall where the marks are.” There were eleven others. They were mostly about onions.
+- **Ask her what the rule was.** “Sweep, and do not look at the wall where the marks are.” There were eleven more rules. They were mostly about onions.
 - **Ask why they stayed so long.** It was only ever one hand. Nobody moves house for one hand.
 - **Ask about the garden.** It lies south of here, under the water, where there are no lights. Something moved in. It was so shy that we did not like to say anything.
 - **Ask whether she minds about the white.** *(once you have brought out what you kept from “The one flower”, if you chose “Strike one spark, and let it be eaten” in “The one flower”)* I owe Sister Bao an onion. We had bet an onion. She is not here to be paid, so I have planted it for her by the step. It has come up, and now I have to sweep round it.
@@ -52,7 +52,7 @@ The sister cannot lift anything any more. She would like a bowl of water set dow
    - *If it goes wrong:* Most of it is on the floor, running north. That is an answer, but she wanted the bowl. Fill it again.
 2. “Well?” she says. “Is it level?”
    - **The water is.** “The water was never in question,” she says. But she is pleased, and goes round the kitchen putting things straight that do not move.
-   - **No.** “No,” she says after a time. “I did think that the soup went to one side.” She seems lighter for it, and she was not heavy.
+   - **No.** “No,” she says after a time. “I did think that the soup went to one side.”
    - **Yes.** She looks at your wet sleeve. “You would have done well here,” she says. “That is what the Abbess always told us, and in just that voice.”
 
 ### The gate pillar
@@ -96,7 +96,7 @@ On the dry top floor of the scripture tower lies a book that has swollen to the 
 *Sit down.*
 
 - The mat is dry. It is the only thing here that has never been told about the water.
-- *Sitting here:* Through the floor you can feel the fen going by, in no particular hurry.
+- *Sitting here:* Through the floor you can feel the fen going by. Now and then it moves the bell, and the bell very nearly rings.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -123,11 +123,15 @@ Five sellers sit in a row. Which of them ought to be at home in bed? (2 tries, a
    - **The one who sells keys:** There is one mosquito in all this fog. It flies past four of them and settles on a hand that is brown with rust.
    - **The one who sells shoes:** Somebody stamps to get warm, and then bends down at once to see whether he has scuffed the goods.
    - **The one who sells combs:** You hear a stomach. Its owner runs his thumb along something with teeth, to cover the noise.
-   - **The one who sells lids:** One of them yawns, and holds up his wares in front of his face. They are not quite big enough.
+   - **The one who sells lids:** One of them yawns, and holds up his wares in front of his face. They are not big enough.
    - **The one who sells candle ends:** Somebody’s breath is showing white. He holds it in whenever he bends over a wick.
-   - *If it goes wrong:* A face with nothing behind it looks up and names you a price, quite kindly. That is not him.
+   - *If it goes wrong:* A face with nothing behind it looks up and names you a price. That is not him.
 
 *At the end:* “I was only looking,” he says. A punt is found for him. All the way back he asks you whether his wife has to know.
+
+*From the second time on, first:* “There is another one of Lampwick’s in the row tonight,” says Shao Banye. “Find him, before somebody at home counts the beds.”
+
+*And at the end, by the day:* “It was for a bet,” he says. A punt is found for him. He would like to know whether he has won. / He goes quietly, and leaves his goods on the plank. They were his own kitchen drawer. / “Do not tell my brother,” he says in the punt. Shao Banye looks along the row, at a man who has just pulled down his hat.
 
 *Gives:* 8 spirit stones.
 
@@ -153,7 +157,7 @@ The pan is empty. What do you put on it?
 
 *It is good for something:* shown to ghostlightFens:studyOnElevenPosts.qiao: She holds it up to the lamp without opening it. “It is not one of mine,” says Madam Qiao Yan. “Mine have all been sent. This one only got as far as the envelope.” She finds a place for it on the desk, and moves her own a little to one side. “Sit down by me,” she tells it. “Nobody answers here either.”
 
-*It is good for something:* used at redDust:honestThieves.court: You undo the rag round its tongue, and before you can stop it the bell has said your five words, quite loudly, to an empty gully. Nobody answers. You leave it on the rock, next to the bell that has no clapper. Between them they have everything that a bell needs.
+*It is good for something:* used at redDust:honestThieves.court: You undo the rag round its tongue, and before you can stop it the bell has said your five words, loudly, to an empty gully. Nobody answers. You leave it on the rock, next to the bell that has no clapper. Between them they have everything that a bell needs.
 
 *It is good for something:* stands on your shelf at home: Somebody’s good tooth, in an egg cup. When a joke is told in this room and nobody laughs, it rattles.
 
@@ -184,9 +188,9 @@ He buys as well. He is only here some nights. *21:00 to 05:00, comes one day in 
 
 **Blow out your own light** (22:00 to 04:00, only once)
 
-They say in the fens that there is a market where there is no road, and that nobody has found it with a lamp. In the mire south of the drowned shrines stands a post with an empty hook on it.
+They say in the fens that there is a market where there is no road, and that nobody has found it with a lamp. In the mire south of the drowned shrines stands a post with an empty hook on it. Hang yours there, and do without.
 
-   - You hang your lamp on the hook and blow it out. The dark is a good deal closer than you had thought.
+   - You hang your lamp on the hook and blow it out. The dark comes up close.
    - Now there are thirty small lights, low on the water, and each has somebody’s hand round it.
    - A plank is put down in front of your foot. Nobody says that it is for you.
    - *If it goes wrong:* You have made a light. The water is empty for as far as you can see, and that is not far. Begin again at the hook.
@@ -253,7 +257,7 @@ The potters’ school has one wheel for nine pupils, and the teacher touches nob
 
 *Kept:* a leaning bowl with a run of green down it; or a pale bowl that drinks; or a bowl that was a lamp for nine days.
 
-*It is good for something:* shown to ghostlightFens:whitepan.jiao: He flicks it with his nail and holds his ear to it. Then he tilts his head, until it leans just as much as the bowl does. “There you are,” says Old Jiao. “It is not wrong at all. One has to stand like it.” He stays like that for some time.
+*It is good for something:* shown to ghostlightFens:whitepan.jiao: He flicks it with his nail and holds his ear to it. Then he tilts his head, until it leans just as much as the bowl does. “There you are,” says Old Jiao. “It is not wrong at all. One has to stand like it.”
 
 *It is good for something:* stands on your shelf at home: A pale bowl. It drinks a little of whatever is poured into it. So far that is mostly tea, and one evening that you would rather not talk about.
 
@@ -264,7 +268,7 @@ The potters’ school has one wheel for nine pupils, and the teacher touches nob
 He tries every bowl for Lampwick, by ear.
 
 - *First:* Speak up. Not you. The bowl.
-- *After 2 days of speaking with Old Jiao:* Forty years, and only one got past me. A man rowed home by it. He did get home. He told me so for two hours.
+- *After 2 days of speaking with Old Jiao:* In all my years only one got past me. A man rowed home by it. He did get home. He told me so for two hours.
 - *After “What is wrong with this one”, after 4 days of speaking with Old Jiao:* With you here I can hear the seventh kind of wrong again. I had thought that they had stopped making it.
 - *Once you have brought out what you kept from “One wheel and nine pupils”, if you chose “At the front, by the fire” in “One wheel and nine pupils”:* I have put my stool on a slant, two fingers under the left leg. You would not believe how many of them were only leaning.
 
@@ -281,6 +285,10 @@ Old Jiao knows that it is bad. He would like to know why. (2 tries, another answ
    - *If it goes wrong:* “Do you think so?” he says politely, and holds it to his better ear.
 
 *At the end:* “That was it,” he says, and breaks it himself, so that nobody can feel sorry for it and take it home.
+
+*From the second time on, first:* “Here is another,” says Old Jiao, and holds it out to you with two fingers. “It is bad. Say why. And speak UP.”
+
+*And at the end, by the day:* He breaks it on the edge of the bench, and drops the pieces in a bucket. “Garden path,” he says. / “HA,” says Old Jiao. He breaks it, and writes a potter’s name on the wall. There is a list. / He breaks it. Across the yard a potter says a word, without looking up.
 
 *Gives:* 6 spirit stones.
 
@@ -365,7 +373,7 @@ The punts are all tied up. There is a cloth on the long table at the moot platfo
 
 **The twelfth on the platform** (only once)
 
-The moot platform bears eleven people. With twelve on it everybody’s feet are in the water, and then they generally agree quite soon. The question has been open since the spring: whether to take up the plank walk to the Causeway. There are eleven of them standing there.
+The moot platform bears eleven people. With twelve on it everybody’s feet are in the water, and then they generally agree soon. The question has been open since the spring: whether to take up the plank walk to the Causeway. There are eleven of them standing there.
 
 1. Hear both sides from the edge, while it is dry.
    - “It leads her to our door,” says the smoker. “I have children.”
@@ -392,13 +400,17 @@ She has the four eel locks.
 
 *At the end:* She takes the smallest one out of the basket and drops it back in. “Tell the others,” she says to it.
 
+*From the second time on, first:* “Set three, and walk past the rag,” says Man Sanjie, from the punt. “And wipe your hands first. That is the good net.”
+
+*And at the end, by the day:* Two eels, and a sock. Man Sanjie holds up the sock. She knows whose it is. / She counts them into the basket, and puts one back. “That one looked at me,” she says. / There is not much in them this morning. She gives you the best of it, and tells you not to argue.
+
 *Gives:* 1 Marsh Mud Eel.
 
 ### Sang Yan
 
 He smokes the eels, and worries.
 
-- *First:* Willow for the colour, alder for the taste. Reed for people who say that they cannot tell.
+- *First:* Did you come over the planks? All of them? Was there one that moved? The fourth one moves. I have told them about the fourth one.
 - *After “The twelfth on the platform”:* You will have heard me at the moot. I have two small ones. I was the last to vote, and I still count the planks at night.
 - *If you chose “Take up the last plank at night” in “The twelfth on the platform”:* My youngest takes up the plank. He wanted a hat for it. He sleeps in the hat.
 
@@ -430,7 +442,7 @@ She is six, and has been told not to go past the last house. *07:00 to 20:00.*
 *Read the marks on the post.*
 
 - There is a line on the post for each number of people, as high as the water comes. Nine. Ten. Eleven. The line for twelve has a small drawing of a foot beside it.
-- *Sitting here:* With only one person on it, the platform rides high and rather proud.
+- *Sitting here:* With only one person on it, the platform rides high. A frog climbs out as far as the line for nine, and looks at you.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -540,12 +552,16 @@ A mourner has come over from Last Light. Nine thousand names are on the wall, an
 
 *At the end:* It goes out flat across the water. The mourner listens until there is nothing left of it, and asks what they owe. They owe nothing. It is written over the gate.
 
+*From the second time on, first:* Somebody from Last Light is standing at the wall, turning a hat round and round. They have forgotten how the name was written. They tell you one thing about the person.
+
+*And at the end, by the day:* The mourner says the name once, under the bell, to try it, and goes home along the shore. / They ask whether they may touch it. The ink has been dry for years. They use one finger. / They stay in front of it until the light goes. Sister Mo sets a lamp down there, and says that she was going to anyway.
+
 ### The bell on the shore
 
 *Look at the bell.*
 
 - It was cast with a flat note in it on purpose. A sweet bell, they found, made people wait for the rest of the tune.
-- *Sitting here:* You sit with your back against the bell post. It is a good place for having nothing to say.
+- *Sitting here:* You sit with your back against the bell post. In the garden somebody is telling a goat to put that down.
 
 **Being known here**
 
@@ -579,6 +595,10 @@ There are seven pools, one above the other. Old Tang says to go up them slowly. 
    - *If it goes wrong:* You got out to cool off. “It never works,” say both of them. Begin again at the bottom.
 
 *At the end:* You lie on the stone bench with a turnip slice on each eye, and nobody has explained the turnip. He says that you are done. She says one more minute.
+
+*From the second time on, first:* “From the bottom,” say both of them. Old Tang adds “slowly”. His wife adds something else.
+
+*And at the end, by the day:* You lie on the stone bench. The turnip is cut thicker today. They have been discussing it. / He says that you are done. She says that you were done a minute ago. Each of them brings you a cup of cold water. / You lie on the bench with a slice of turnip on each eye. When you take them off, a frog has the rest of the turnip.
 
 *Gives:* a body lesson.
 
@@ -622,7 +642,7 @@ In the third pool, up to his chin. *17:00 to 22:00.*
 *Sit down.*
 
 - It is warm right through, and a little hollow in two places, side by side.
-- *Sitting here:* The steam goes up past you and becomes the only cloud in the fens that anybody has met.
+- *Sitting here:* The steam goes up past you. Somewhere in it two people are disagreeing about a towel.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -639,7 +659,7 @@ An island of turf 60 m wide. Core Formation, late.
 
 **An anchor line and no ship** (04:00 to 07:00, only once)
 
-At first light there is a rope in the shallows, as thick as your arm. It runs from a post out into the mist, and something at the other end is pulling on it, not hard.
+At first light there is a rope in the shallows, as thick as your arm. It runs from a post out into the mist, and something at the other end is pulling on it, not hard. Go along it hand over hand, and do not let go.
 
    - The post has been moved. There is a row of old holes behind it, going back up the shore as far as you can see.
    - The rope goes through the reeds, and they have grown round it on both sides, like hair round a string.
@@ -654,11 +674,11 @@ At first light there is a rope in the shallows, as thick as your arm. It runs fr
 *Look at the crew.* *Hidden: seen after “An anchor line and no ship”.*
 
 - They were all made by one person, who was good at hands and had no gift for ears. Each has a cushion. The cushions are real, and have been turned.
-- *After “Within hearing of somebody’s washing”:* Their hands are in their laps. You had not noticed before that one of them is smiling. It may have been the light.
+- *After “Within hearing of somebody’s washing”:* Their hands are in their laps. One of them is smiling. It may be the light.
 
 **Call the stroke** (after “An anchor line and no ship”, only once)
 
-In the middle room twelve clay oarsmen sit with their hands on the oars. They are waiting for the next word, and have been for some time. How it goes is painted on the wall above their heads.
+In the middle room twelve clay oarsmen sit with their hands on the oars. They are waiting for the next word. How it goes is painted on the wall above their heads.
 
 “Reach. In. Pull. Do it twice, and only then rest: they do not trust a man who rests after one. Then once more, and rest, and they will know the others by themselves.”
    - *The answer:* reach, in, pull, reach, in, pull, rest, reach, in, pull, rest.
@@ -675,9 +695,9 @@ It goes where it is steered, and stays where it is left. The convent’s wall sa
 1. Take the rudder.
    - It moves under one finger. Behind the wall twelve pairs of clay hands take hold.
 2. Where do you take him?
-   - **To Last Light, below the washing steps.** You make fast under the steps in the dark. In the morning forty people are beating sheets above him and complaining of their sons. One after another, the oarsmen put down their oars.
+   - **To Last Light, below the washing steps.** You make fast under the steps in the dark. In the morning a dozen people are beating sheets above him and complaining of their sons. One after another, the oarsmen put down their oars.
    - **To Eelward, beside the net pool.** They wash nets here, and coats, and now and then a child. An old woman knocks on the turf with her stick and wishes whoever has moved in a good morning.
-   - **Nowhere. Out on the open water.** There is nothing to hear but frogs. Towards evening you find that the crew have hung out a cloth of their own, and that one of them is wringing it, very slowly, with both hands.
+   - **Nowhere. Out on the open water.** There is nothing to hear but frogs. Towards evening the crew hang out a cloth of their own, and one of them wrings it, very slowly, with both hands.
 
 ### The inner room
 
@@ -685,7 +705,7 @@ It goes where it is steered, and stays where it is left. The convent’s wall sa
 
 - *Before that:* The inner door has a tide behind it. It will not open while the crew are idle.
 - There is a long shape under a boat cloak, and a pair of oars, crossed. On the wall it says: “I took everybody over. It was asked of me to go up to heaven, and I said, who has the boat?”
-- *If you chose “To Last Light, below the washing steps” in “Within hearing of somebody’s washing”:* The cloak has been pulled up a little further over the shoulders. Through the turf, quite clearly, you can hear somebody beating a sheet.
+- *If you chose “To Last Light, below the washing steps” in “Within hearing of somebody’s washing”:* The cloak has been pulled up a little further over the shoulders. Through the turf you can hear somebody beating a sheet.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -698,7 +718,7 @@ Owner: [ ] yes  [ ] changes:
 He has the inn, and the boot stove.
 
 - *First:* Boots there, you here. Boots are fourteen hours, people are usually nine.
-- *After 2 days of speaking with Luo Ganxie:* You have come back with both feet dry. That makes nineteen guests this year. I keep a list.
+- *After 2 days of speaking with Luo Ganxie:* You have come back with both feet dry. That makes eleven guests this year. I keep a list.
 - *If you chose “Put them on” in “The last pair on the stove”:* They asked after you. The boots. Well, a man came in asking after boots.
 - *If you chose “Leave them, and go without” in “The last pair on the stove”:* I would like the straw ones back some time. They were my wedding shoes. There is no hurry, it did not last.
 - *Once you have brought out what you kept from “The last pair on the stove”, if you chose “Leave them, and go without” in “The last pair on the stove”:* I do not mind, by the way. I thought about it for the whole of an evening. I have moved my own pair one place along on the stove, so that there is room beside them.
@@ -707,7 +727,7 @@ He has the inn, and the boot stove.
 
 **The last pair on the stove** (only once)
 
-Last night your boots went on the boot stove with nineteen other pairs. This morning there is one pair left. They are your size. They are a good deal better than yours.
+Last night your boots went on the boot stove with nineteen other pairs. This morning there is one pair left. They are your size. They are much better than yours.
 
 1. Have a look at them.
    - Inside the left one somebody has sewn a name, and then picked it out again, stitch by stitch.
@@ -721,9 +741,9 @@ Last night your boots went on the boot stove with nineteen other pairs. This mor
 
 *It is good for something:* marks The Last Cool Well on your map.
 
-*It is good for something:* shown to ghostlightFens:dryFoot.luo: Luo Ganxie takes them from you and turns them over. He looks at the soles for some time. “You have walked further in them than I did,” he says. He sets them on the stove beside the others, toes in. Then he takes them off again, and gives them back. “I only wanted to see whether I still minded.”
+*It is good for something:* shown to ghostlightFens:dryFoot.luo: Luo Ganxie takes them from you and turns them over. He looks at the soles. “You have walked further in them than I did,” he says. He sets them on the stove beside the others, toes in. Then he takes them off again, and gives them back. “I only wanted to see whether I still minded.”
 
-*It is good for something:* shown to ghostlightFens:grandfatherPeatsFarm.shuan: “Two!” says Shuan. “And they know each other!” He walks all round them. You have to stand them side by side on the peat, left and right, and he calls his grandfather to come and look. The old man says yes, that is how they are meant to be. He had quite forgotten.
+*It is good for something:* shown to ghostlightFens:grandfatherPeatsFarm.shuan: “Two!” says Shuan. “And they know each other!” He walks all round them. You have to stand them side by side on the peat, left and right, and he calls his grandfather to come and look. The old man says yes, that is how they are meant to be. He had forgotten.
 
 ### Zhu the elder
 
@@ -783,6 +803,10 @@ Which of the five has nobody under it? (2 tries, another answer each day)
 
 *At the end:* You draw it on the board by the door and put a cross through it. In the morning somebody has written “thank you” underneath, and the letters have run.
 
+*From the second time on, first:* “Five again,” says Fei Zhen, and gives you the chalk. “One of them is nobody. Drink that first, it is hot.”
+
+*And at the end, by the day:* You put the cross on the board. A guest who was going that way sits down again, and asks what there is for breakfast. / You draw it on the board, and cross it out. When you look up it has gone out, like somebody who has been pointed at. / You put the cross on the board, very small, in the corner. “We shall need another board,” says Fei Zhen.
+
 *Gives:* 6 spirit stones.
 
 ### The boot stove
@@ -817,12 +841,12 @@ Owner: [ ] yes  [ ] changes:
 No light lasts here. You tie the guide rope to the last lamp hook, and put out your lamp before somebody else does it for you, and feel for the top of the garden wall with one foot.
 
 Go along the wall by touch, and by what you hear.
-   - Moss. Then a tile, then moss again, and you had not known that you could be so fond of a tile.
+   - Moss. Then a tile. Then moss again, for much too long. Then, thank goodness, a tile.
    - Here was a gate. You can hear the water going through, about as wide as a gate, and you step over the sound.
    - A vine, with small cold leaves. It moves aside for you.
    - Somebody very large is standing close by and holding their breath. There is a smell of snuffed candles.
    - Nine steps down. The last three are dry.
-   - *If it goes wrong:* You made a light. It was taken out of your hand, quite gently, and you heard it go down. Begin again from the hook.
+   - *If it goes wrong:* You made a light. It was taken out of your hand, gently, and you heard it go down. Begin again from the hook.
    - *If it goes wrong:* That was not the wall. The rope brings you back to the hook, wet to the chest.
 
 *At the end:* You are in a garden. You know that it is one, because somebody has left a rake where people will step on it.
@@ -833,7 +857,7 @@ Go along the wall by touch, and by what you hear.
 
 - Beds, edged with tiles. Somebody has gone on weeding them. By the feel of it, they do not have hands.
 - *Once you have brought out what you kept from “The one flower”, if you chose “Pick it, and look at it by day” in “The one flower”:* Beds, edged with tiles. In one of them a place has been cleared all round, with great care. By the feel of it there is a flower in the middle, open, and beside it another that was not there before.
-- *Sitting here:* It is quite dark whether your eyes are open or shut. After a time you stop checking which.
+- *Sitting here:* It is dark whether your eyes are open or shut. After a time you stop checking which.
 
 **The one flower** (22:00 to 04:00, after “Across by hand”, only once)
 
@@ -845,7 +869,7 @@ The night garden has one flower left. It opens only in the dark, so nobody has e
 2. Behind you somebody large and shy has sat down too. They would also like to know.
    - **Strike one spark, and let it be eaten.** For half a breath there is a whole garden, and the flower is white. Then comes a small swallow, and a long contented sigh, and the dark moves up and leans on your shoulder.
    - **Pick it, and look at it by day.** It closes in your hand. By day it is grey. Something follows you as far as the wall, and stays there, and does not blow anything out for a week.
-   - **Say aloud what you think it looks like.** You begin with the edges. You get rather carried away. When you stop, the dark has come a good deal closer, so as not to miss the end.
+   - **Say aloud what you think it looks like.** You begin with the edges. You get rather carried away. When you stop, the dark has come closer, so as not to miss the end.
 
 *Kept:* one white petal; or a grey flower that stays shut; or a flower you have never seen.
 
@@ -954,7 +978,7 @@ He really would like to know. It makes a difference to what he does with his fac
 
 *It is good for something:* marks The Market of the Snuffed Lamp on your map.
 
-*It is good for something:* stands on your shelf at home: Thirty-nine candles, in a row. They burn beautifully, and you have not lit one since the first. Whenever there is a knock at the door you find that you are standing in front of them.
+*It is good for something:* stands on your shelf at home: Thirty-nine candles, in a row. They burn beautifully, and you have not lit one since the first. Whenever there is a knock at the door you go and stand in front of them.
 
 ### Gan Chang
 
@@ -980,11 +1004,11 @@ He carries, and says little.
 
 **Wax on the road stones** (only once)
 
-There is a drop of tallow on a stone of the south shore road. It is still soft. No cart goes this way with candles, and Tallow End would be interested to hear of one.
+There is a drop of tallow on a stone of the south shore road. It is still soft. No cart goes this way with candles, and Tallow End would be interested to hear of one. See where the next drop is.
 
    - Another, ten paces on. And another. A bad seam in a crate, on the left-hand side.
    - Here there are five in one place. They put it down, and changed hands, and one of them sat on it.
-   - Nothing for forty paces. Then you find it in the ditch. They have begun to be careful, but the crate has not.
+   - Nothing for a long way. Then you find it in the ditch. They have begun to be careful, but the crate has not.
    - A chandler’s shop, burnt out years ago. There is no roof. The floor has been swept.
    - A boy is sitting in the middle of it. “I am not sitting on anything,” he says.
    - *If it goes wrong:* You have lost it. There is a drop on this stone, but it is from a heron. Begin again where you began.
@@ -1007,7 +1031,7 @@ Owner: [ ] yes  [ ] changes:
 
 She was the last courier on the line.
 
-- *First:* You weigh too much. Everybody does. It is mostly worry.
+- *First:* You weigh too much. Take off the coat. And the boots. What have you got in that ring, bricks?
 - *After 2 days of speaking with Ge Feiyan:* I did it once in a gale, with a cheese. It is the cheese that people remember.
 - *After “With nothing broken”:* Nothing broken. In my day I would have had to be jealous of you.
 - **Ask what lies past the last flag.** Nothing at all. People keep wanting to put something there. I tell them that it is the best thing that we have.
@@ -1031,6 +1055,10 @@ The same eight flags, quicker, and this time the reeds are not to notice. In her
 
 *At the end:* Ge Feiyan holds up a fist: none. Qin Man holds up one finger. They are still arguing about it when you have your breath back.
 
+*From the second time on, first:* “Again,” says Ge Feiyan. “Quicker. And leave me some reeds.”
+
+*And at the end, by the day:* “The fifth one creaked,” says Ge Feiyan. “It did not break. It creaked.” / None broken. Qin Man goes out in the punt to make sure. She does not doubt you. She wants to go out in the punt. / “Was that a heron?” says Ge Feiyan. Qin Man says that it was you.
+
 *Gives:* a body lesson.
 
 ### Qin Man
@@ -1038,7 +1066,7 @@ The same eight flags, quicker, and this time the reeds are not to notice. In her
 Her last pupil. She has the rescue punt.
 
 - *First:* Go on, try it! I have the punt right here. I am not hoping for anything.
-- *After “Eight flags”:* She counted eleven broken. It was nine. I never say, she likes it when somebody is worse than me.
+- *After “Eight flags”:* She counted ten broken. It was nine. I never say, she likes it when somebody is worse than me.
 - *After “The last letter in the bag”:* You did what with the letter? I have been asking her for that letter since I was ten.
 
 **The last letter in the bag** (after “Eight flags”, only once)
@@ -1074,10 +1102,10 @@ Owner: [ ] yes  [ ] changes:
 
 He cuts peat. He has another name, and has forgotten where he put it.
 
-- *First:* Dry, is it? Then it is not peat yet. Come back in a week.
+- *First:* Leave the wet ones. Everybody wants to lift the wet ones. I have my back from the wet ones.
 - *After 2 days of speaking with Grandfather Peat:* Whitepan burns more of it than I can cut. All that patience, and they make it into soup bowls.
 - *After “What the peat has kept”:* I have been thinking about who ties a bow and then loses the shoe. I do not sleep as I used to.
-- **Ask about the traveller and the light.** He came through here at dusk and asked the way. I told him: follow the cow. He said that he had a light to follow. He was quite pleased about it.
+- **Ask about the traveller and the light.** He came through here at dusk and asked the way. I told him: follow the cow. He said that he had a light to follow. He was very pleased about it.
 
 **What the peat has kept** (only once)
 
@@ -1100,9 +1128,13 @@ The cow goes out across the bog every morning and home every evening, and she ha
 
    - She has stopped, for no reason that you can see. Then a bubble the size of a cartwheel comes up, just ahead, and breaks.
    - She goes the long way round the willows. There is a hat hanging on one of them. You have no questions.
-   - *If it goes wrong:* You knew a shorter way, and are in it to the waist. She waits, looking politely at something else. Begin again from the far grass.
+   - *If it goes wrong:* You knew a shorter way, and are in it to the waist. She waits, and eats something. Begin again from the far grass.
 
 *At the end:* The grandson counts the two of you in at the gate. He counts the cow first.
+
+*From the second time on, first:* “She is out by the far grass,” says Grandfather Peat. “You know where the rope is. Behind her.”
+
+*And at the end, by the day:* She has come home with a beard of duckweed. Shuan counts her in, and wipes it off, and then he counts you. / She goes straight to her place, and stands on the end of the rope until you let go of it. / The old man looks at your boots, which are dry. “She likes you,” he says. “She took the tax man through the middle.”
 
 *Gives:* 5 spirit stones.
 
@@ -1143,14 +1175,14 @@ She has lived here since before Lampwick had stilts, for a certain meaning of li
 - *After “A question for a net maker”:* He has written again. He wants to know what I look like. I have said: rather like the weather.
 - *If you chose “Put this one in with the others” in “Whether the weather is dry”:* All those years they were quite dry. I find that a comfort. It is not the one that I asked for.
 - *If you chose “Wait for somebody going the other way” in “Whether the weather is dry”:* A man with a cart has them now? Then somebody is reading my address, at least, out loud, on a road.
-- *If you chose “Take them all back to her” in “Whether the weather is dry”:* I have stopped being angry with him for being angry with me. It has left a good deal of room on the desk.
+- *If you chose “Take them all back to her” in “Whether the weather is dry”:* I have stopped being angry with him for being angry with me. It has left a lot of room on the desk.
 - **Ask why there are eleven posts.** There were twelve. I came out one morning, and the twelfth was going away. It had been a heron.
 - **Ask why she writes letters.** One can talk to the living, but they will look at the place where you are not. In a letter nobody is there, on either side, and it is much more equal.
 - **Ask whether she opened the letter.** *(once you have brought out what you kept from “The other price”, if you chose “The way home, when you were small” in “The other price”)* I read it to the chair on the porch, as far as the second page. It is from a man who had burnt the rice. I have answered it. But I do not know where to send the answer, so now there are two of them, and they lie one on top of the other. They look very comfortable.
 
 **A question for a net maker** (18:00 to 00:00, only once)
 
-Madam Qiao Yan writes to the living, and they do not often write back. “It is the return address,” she says. “This is to a net maker in Last Light. I am asking how he ties off with his bad hand. I have watched him do it for nine years from the water.” She hears that. “I left out the part about the water,” she says.
+Madam Qiao Yan writes to the living, and they do not often write back. “It is the return address,” she says. “This is to a net maker in Last Light. I am asking how he ties off with his bad hand. I have watched him do it for years, from the water.” She hears that. “I left out the part about the water,” she says.
 
 1. Take it to the net maker in Last Light.
    - He reads it with his lips. “Nobody has ever asked me that,” he says. “Come by tomorrow.”
@@ -1256,6 +1288,10 @@ Lift it out, let the wind dry it, and mend the knees.
    - A strip of clean paper on each knee. It lets you.
 
 *At the end:* You stand it on the road stones with its face to the east, the way they always go. From the bend you look back. It has lowered the lantern, to see where it puts its feet.
+
+*From the second time on, first:* There is one of them in the ditch again. This one is lying on its back, with the lantern on its chest.
+
+*And at the end, by the day:* You stand it on the road with its face to the east. There is a new crease in one knee, and it goes off with a small stamp. / Before you let go of it, it bows. It does it slowly, because of the knees. / It stands on the road stones until you are at the bend. Then there is nobody there, and some way off something crackles.
 
 *Gives:* 1 Talisman Paper.
 

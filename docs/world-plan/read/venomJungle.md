@@ -84,7 +84,7 @@ Owner: [ ] yes  [ ] changes:
 *Look at it.*
 
 - It has no name on it, no dates, and no warning. Somebody has cut one line near the edge: “Please knock.” The knuckles of a great many people have worn a hollow there.
-- *Sitting here:* It is warm from the day, and level, and nothing under it is in a hurry.
+- *Sitting here:* It is warm from the day. Once, a long way down, somebody turns a page.
 
 ### The stone clerk
 
@@ -94,7 +94,7 @@ Owner: [ ] yes  [ ] changes:
 - *After “What is your business?”:* “You are down as looking round,” says the clerk. “Nobody has crossed it out. Go on through.”
 - *If you chose “Turn it over” in “Nine drafts”:* “You read it, then,” says the clerk. “I have written ‘seen by a visitor’. I did not write that you were wrong. There is no column for it.”
 - *If you chose “Give all nine to the clerk” in “Nine drafts”:* The clerk has a second pile on his desk now. It has nine sheets in it, and he squares up the edges when he thinks that you are not looking.
-- *After something at The Parley Table:* The clerk has put down his brush. In the register, under “Delivered”, stands a single stroke, and the ink is still wet. / “One waits,” he says. “And then it is only a stroke. I do not know what else I expected.” He looks at it for a good while.
+- *After something at The Parley Table:* The clerk has put down his brush. In the register, under “Delivered”, stands a single stroke, and the ink is still wet. / “One waits,” he says. “And then it is only a stroke. I do not know what else I expected.”
 
 **What is your business?** (from Nascent Soul, only once)
 
@@ -136,7 +136,7 @@ He was sent to stop a war. His crane went lame on the way, and he arrived a day 
 
 *Kept:* a sheet with one word on it; or a receipt from a stone clerk; or an envoy’s brush, with nine hairs left.
 
-*It is good for something:* shown to redDust:bittersweetVale.fan: “Stop,” reads Fan Bo. “Stop what? Is there no more of it? What I should have put…” You tell him about the eleven pages, and the nine days. He opens his mouth. One can see that there is a good deal in there. He shuts it again, and looks at the one word as if it stood at the top of a very long stair.
+*It is good for something:* shown to redDust:bittersweetVale.fan: “Stop,” reads Fan Bo. “Stop what? Is there no more of it? What I should have put…” You tell him about the eleven pages, and the nine days. He opens his mouth. He shuts it again, and looks at the one word as if it stood at the top of a very long stair.
 
 *It is good for something:* shown to redDust:ironAbacusHall.xie: Xie Wen reads it on both sides. “‘Received, nine drafts, for filing.’ After a thousand years, and with a flourish.” There is a silence, such as other people keep for a sunset. “No arrears,” says Xie Wen. “Not one. Does he need anybody?”
 
@@ -168,7 +168,7 @@ He dries his nets at the landward end.
 
 It is a hundred and eighty metres long, and slopes like a roof. The maker’s mark is at the top end. “Everybody knows that,” says Hai Dafu, “and nobody has been. You will have to take your shoes off.”
 
-   - *If it goes wrong:* You arrive at the shrine on your back, a good deal faster than you left it. The two fishermen lift their feet to let you by. Begin again at the ladder.
+   - *If it goes wrong:* You arrive at the shrine on your back, much faster than you left it. The two fishermen lift their feet to let you by. Begin again at the ladder.
 
 *At the end:* The mark is as big as a door, a hammer and a cloud. Below it, in very small writing that was meant for nobody, the smith has cut three words: “It will break.”
 
@@ -233,7 +233,7 @@ She counts at the gate.
 
 **The same number home** (06:00 to 17:00, once a day)
 
-“Twenty-two go out,” says the girl on the gate, “and twenty-two come in. If it is twenty-one I have to tell my uncle.” She can count to a hundred. Nobody has ever given her that many goats.
+“Twenty-two go out,” says the girl on the gate, “and twenty-two come in. If it is twenty-one I have to tell my uncle.” She can count to a hundred. Nobody has ever given her that many goats. “Walk,” she says. “If you run, they run.”
 
 1. Take them round by the dune and the salt stone, and home.
    - *If it goes wrong:* One of them ran, so all of them ran, and now you are the only one on the dune. Begin again at the gate.
@@ -247,6 +247,10 @@ She counts at the gate.
 
 *At the end:* It is just where you thought it would be, and it walks back with you as though that had been arranged. “Twenty-two,” says the girl. She shuts the gate, and tries the latch three times.
 
+*From the second time on, first:* “Twenty-two out,” says Miao Shu, and opens the gate. “Walk. You know what happens.”
+
+*And at the end, by the day:* It is behind the shrine, eating the offering. “Twenty-two,” says Miao Shu. She will tell her uncle about the offering herself, she says, in a day or two. / It is asleep under the hedge, and does not think much of being fetched. “Twenty-two,” says Miao Shu. / “Twenty-two,” says Miao Shu. She counts them once more, because she likes it, and then she counts you.
+
 *Gives:* 10 spirit stones.
 
 **The one left over** (only once)
@@ -257,7 +261,7 @@ Three kids were born in one night, and a goat has two sides. The third stands in
 2. It stops shouting. It is astonished at how quiet that is. It will need a name to be shouted at by.
    - **Third.** The girl on the gate writes it down. “Twenty-three,” she says, trying it out. It is the largest number she has ever needed.
    - **Boot.** It answers to it at once. So, from then on, does everybody’s left foot.
-   - **Your own name.** All day long you hear yourself being told to get down off things. By evening you are quite proud of yourself.
+   - **Your own name.** All day long you hear yourself being told to get down off things. By evening you have been told to leave the washing alone eleven times.
 
 *Kept:* a sleeve with a bite out of it, from a goat.
 
@@ -273,7 +277,7 @@ She makes the cheese.
 
 **A cheese that is yours** (only once)
 
-“Milk does not want to be cheese,” says Old Mother Ke. “I have never met anything that wanted to be anything. You have to keep coming back to it.”
+“Make one, then,” says Old Mother Ke, “but you hold the goat. My niece held the goat last time. She lives at Cord’s End now.”
 
 1.
    - She lets you milk her until the pail is nearly full, and then she puts a foot in it. That is how full a pail gets here.
@@ -290,7 +294,7 @@ She makes the cheese.
 
 *It is good for something:* stands on your shelf at home: A cheese. Once a year you knock on it, and each time it sounds a little better. It has been mentioned in two wills, and only one of those is yours.
 
-*It is good for something:* shown to southernWilds:tentsOfLongGrass.muren: Muren cuts off a corner, and chews, and stops chewing. “I shall have to take this to my mother,” he says. He is away for a good while. When he comes back the cheese is half as big. “She wants to know who,” says Muren. “I said, a friend. She said, ‘No. Who TAUGHT them?’ She is putting her boots on.”
+*It is good for something:* shown to southernWilds:tentsOfLongGrass.muren: Muren cuts off a corner, and chews, and stops chewing. “I shall have to take this to my mother,” he says, and goes. When he comes back the cheese is half as big. “She wants to know who,” says Muren. “I said, a friend. She said, ‘No. Who TAUGHT them?’ She is putting her boots on.”
 
 *It is good for something:* shown to venomJungle:lastDryBed.driver: Sadik unwraps it, and smells the leaf for a long time. “So this is how it is, underneath them?” he asks. “Green? And a little as if something had died, but pleasantly?” You say that it is very like that. He eats it slowly, with his eyes shut, standing in the sun.
 
@@ -348,7 +352,7 @@ Owner: [ ] yes  [ ] changes:
 
 **Round with the wind** (06:00 to 18:00, only once)
 
-Twenty-five horses, and not one of them looks at you. They all know where you are. The wind goes round here several times in a day, and whoever wants to be near them has to go round with it.
+Twenty-five horses, and not one of them looks at you. They all know where you are. The wind goes round here several times in a day, and whoever wants to be near them has to go round with it, and keep it in their face.
 
    - *If it goes wrong:* A head goes up. Then there is only grass, and a sound like rain going away. Sit down until they have forgotten you, and begin again from the reeds.
 
@@ -401,9 +405,9 @@ He keeps the gate of jars.
 
 **The shelf where they are let go** (06:00 to 18:00, only once)
 
-The old ones are not thrown away. They are carried up to the last shelf, where there is sun for an hour, and the lid is taken off. There is one today. It was somebody’s partner for thirty years, and she does not trust her hands.
+The old ones are not thrown away. They are carried up to the last shelf, where there is sun for an hour, and the lid is taken off. There is one today. It was somebody’s partner for twenty-six years, and she does not trust her hands. “Carry her up for me,” she says, “and do not put her down on the way.”
 
-   - *If it goes wrong:* “Not on the ground,” somebody says behind you, quite quietly. It is the woman who asked you. Begin again from her door.
+   - *If it goes wrong:* “Not on the ground,” somebody says behind you. It is the woman who asked you. Begin again from her door.
 
 *At the end:* There are sixty jars on the shelf, their lids beside them, and every one is empty. “They go when they like,” says Old Bao. “Nobody has seen it. We used to sit up and watch, and then somebody said that it was rude.”
 
@@ -460,11 +464,15 @@ She runs both kitchens, theirs and ours.
 “A jar is not hungry when you have time,” says Tang Mian. “It is hungry at its hour, and there are four that matter. If you oversleep, do not come and tell me. Go and tell the jar.”
 
    - Dawn is the centipedes. They come up in a line, and the smallest is let through to the front. Nobody taught them that.
-   - Noon is the toad, who likes to be told what it is first. Today it is beetle.
+   - Noon is the toad, who likes to be told what it is first. It is beetle.
    - Dusk is the two grey moths. They must not be fed in the same moment. They both know why.
    - Midnight is the ninth shelf. You put down the dish and turn your back. When you look again it is clean, and has been moved a little to the left.
 
 *At the end:* “Did you sleep?” says Tang Mian. You did not. She gives you a root to chew, and chalks a line behind your name on the feeding board.
+
+*From the second time on, first:* “The same four,” says Tang Mian. “Dawn, noon, dusk, midnight. The toad has been asking after you.”
+
+*And at the end, by the day:* Tang Mian looks at your eyes, does not ask, and gives you a root to chew. / Tang Mian chalks another line behind your name. Somebody’s apprentice stands in front of the board and counts them. / There is soup on the stove with a plate over it, and your name on the plate. “It is out of the right pot,” says Tang Mian. “I think.”
 
 *Gives:* 1 Jade Ginseng.
 
@@ -544,13 +552,17 @@ The river is too fast for oars, so there is a rope between two towers, and six p
 
 *At the end:* They all come in together on the last word, and the last word is “sausage”. On the far side a man gets out with four hens, who have enjoyed it very much.
 
+*From the second time on, first:* “SEVEN!” shouts Lei Dashou, and points at you. The bad shoulder is no better, and the song is still about the pig.
+
+*And at the end, by the day:* They all come in together on “sausage”. On the far side a woman gets out with a cupboard, and asks who is going to carry it. / The boat bumps, and everybody lets go at once. One of the six has thought of a second verse. The others talk him out of it. / Two mushroom pickers get out on the far side. A third is asleep in the bottom of the boat, and comes back with it.
+
 *Gives:* 10 spirit stones.
 
 ### Auntie Sui
 
 She makes the rope.
 
-- *First:* Do not step over it. Go round. It has forty people on it every day, and it has never once been stepped over.
+- *First:* Do not step over it. Go round. It has half the bank on it every day, and it has never once been stepped over.
 - *After 2 days of speaking with Auntie Sui:* The vine comes down from High Loosetop. They grow it, I twist it. They will not cross on it, they say that it is too low.
 - *After “The one that will let go”:* I slept. I got up at midnight to make sure that I was asleep, and I was.
 
@@ -566,7 +578,11 @@ Which strand is it? (2 tries, another answer each day)
    - **The one put in at the end:** It is all one colour but for a single paler line, which has not yet seen a summer.
    - *If it goes wrong:* “That one will see us both buried,” says Auntie Sui.
 
-*At the end:* She draws it out, all forty arms’ length of it, without disturbing the rest, and lays a good one in its place. The bad one goes to tie up her beans. “Beans do not drown anybody,” she says.
+*At the end:* She draws it out, the whole length of it, without disturbing the rest, and lays a good one in its place. The bad one goes to tie up her beans. “Beans do not drown anybody,” she says.
+
+*From the second time on, first:* “I have found another,” says Auntie Sui. She has the coil across her knees, and has not had breakfast. “Tell me which.”
+
+*And at the end, by the day:* She draws it out, and lays in a good one. This one goes to the inn, for the washing. / “That one,” she says, at the same moment as you do. She cuts it out, and goes to have her breakfast. / Out it comes. She walks along the whole rope after that with her eyes shut and one hand on it, and says nothing, and sits down.
 
 *Gives:* 6 spirit stones.
 
@@ -586,7 +602,7 @@ Five parcels came over on the rope, and the wet has washed off the names. Zhai M
 
 “The one that smells is for the first door, because of the wind. The heavy one is for the last. The one that ticks must not go next door to the one that smells. And the soft one goes to the house just after the ticking.”
    - *The answer:* the one that smells, the light one, the one that ticks, the soft one, the heavy one.
-   - *If it goes wrong:* The door is shut again, politely. It was not theirs. You pick them all up, and go back past the dog.
+   - *If it goes wrong:* The door is shut again. It was not theirs. You pick them all up, and go back past the dog.
 
 *At the end:* The ticking was a beetle in a box, for a boy who has been ill. The smell was cheese from Thornfold. The fifth door is opened by a tiny old woman, who takes the heavy one out of your arms with one hand and tells you to mind the step.
 
@@ -656,7 +672,7 @@ He lives over the worst of the swamp, by choice.
 
 **One cup of the hundred** (once a day)
 
-“Shut your eyes,” says the old man. “The tongue is a coward, and eyes believe what they are told. The nose has nothing to gain.” He holds a cup under it. It is one of the hundred, and not the same one as yesterday.
+“Shut your eyes,” says the old man. “The tongue is a coward, and eyes believe what they are told. The nose has nothing to gain.” He holds a cup under it. It is one of the hundred, and he does not say which.
 
 Which is it? (2 tries, another answer each day)
    - **Slow Widow:** It smells of a very clean kitchen in which nobody is cooking.
@@ -667,6 +683,10 @@ Which is it? (2 tries, another answer each day)
    - *If it goes wrong:* “You are dead,” he says. “Do not be upset, it was quick.”
 
 *At the end:* “So,” says the old man, and drinks it. It takes him a moment to get his breath. “From now on you will never quite enjoy a strange cup of anything. You are welcome.”
+
+*From the second time on, first:* “Shut your eyes,” says the old man. “It is another one today. The frog chose it.”
+
+*And at the end, by the day:* “So,” says the old man, and drinks it. He goes rather green, and holds up one finger until it has passed. / He drinks it, and thinks. “It wants salt,” he says. / He puts it back on the shelf without drinking. “I had that one yesterday,” he says. “I still cannot feel this foot.”
 
 *Gives:* a little insight into the Dao of Poison.
 
@@ -697,7 +717,7 @@ A hundred cups stand on the shelf, with a hundred labels in the same small hand.
 *Sit down.*
 
 - Under your feet the swamp turns over in its sleep.
-- *Sitting here:* The air is bad here, and you breathe it carefully, in very small amounts, and find that you have never paid so much attention to breathing.
+- *Sitting here:* The air is bad, and you take it in small sips. Behind you the frog is eating something that crunches.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -728,7 +748,7 @@ A fig tree has eaten this palace from the top down. It has left one wall of the 
 
 - One tree holds up everything that is left. Its roots come down round the throne like fingers round a cup. They have been careful not to break it.
 - *After “The record room”:* You know now whom the tree belongs to. Its trunk goes up just behind where a small boy’s head would have been.
-- *Sitting here:* You sit among the roots and not on the throne, which would be much less comfortable. Something above you goes on growing, at its usual pace.
+- *Sitting here:* You sit among the roots and not on the throne. A monkey has the throne.
 
 **Where the kings sat** (after “Four kings on a wall”, only once)
 
@@ -796,9 +816,13 @@ Who is that? (2 tries, another answer each day)
    - **The Clerk:** A small dry sip at the very edge, where nothing can happen.
    - **The Thief:** You hear nothing whatever, and your bait is gone.
    - **The one with no name yet:** An enormous splash, a long way from anything there was to eat.
-   - *If it goes wrong:* “Nobody of that name has come up today,” says the angler. The water is quite flat with embarrassment, and some of it is yours.
+   - *If it goes wrong:* “Nobody of that name has come up today,” says the angler. He waits, to give you time to be ashamed.
 
 *At the end:* He lifts it out, weighs it in his hand, tells it that it has put on weight, and lets it go again. What you are given is a perch. The perch, he says, is nobody.
+
+*From the second time on, first:* “Somebody is up already,” says Yan Jing. “Shut your eyes. Who is it?”
+
+*And at the end, by the day:* He lifts it out, runs his thumb along its back, and lets it go. “Thinner,” he says, and throws half of his breakfast in after it. You are given a perch. / He says good morning to it, and puts it back. You are given a perch. It is a different nobody. / It is away again before he has a hand under it. The perch that he gives you was slower.
 
 *Gives:* 1 Willow Perch; a lesson in fishing.
 
@@ -858,7 +882,7 @@ Three people at the long table are telling each other about the jungle. The innk
    - “Buy nothing in this jungle by daylight,” says a woman in a veil, eating noodles under it. “Ask at Mistpen about white moths. I did not tell you that.”
    - “On the eastern ridge the dead wood lights up when it rains at night,” says a salt seller. The whole table tells him to sit down.
 2. The innkeeper has come round again with the cloth.
-   - **The camel driver.** “He has brought me thread from there for nine years,” she says, and shows you her hem. It does not look strong, and you cannot break it.
+   - **The camel driver.** “He has brought me thread from there for years,” she says, and shows you her hem. It does not look strong, and you cannot break it.
    - **The woman in the veil.** “She says so herself,” says the innkeeper. “She says it every time she comes, and then she pays with something that hatches.”
    - **The salt seller.** “So I thought,” she says, “until I was caught up there one wet night, and could read my own bills by it. They were still not paid.”
    - **None of them.** “No,” she says, “they never are. It was the quiet one by the stove who told me that one of them was.” The place by the stove is empty. So is his bill.
@@ -873,11 +897,15 @@ He is foreman of the porters.
 
 **Six sacks and a cloud** (when it is rain, once a day)
 
-A camel will not go in under the trees, and a porter will not go out on the sand, so everything that passes here is set down once in the yard. The yard has no roof. Six sacks of desert salt are standing in it, and it has begun.
+A camel will not go in under the trees, and a porter will not go out on the sand, so everything that passes here is set down once in the yard. The yard has no roof. Six sacks of desert salt are standing in it, and it has begun. Get them in out of the wet.
 
 (within 150 seconds)
 
 *At the end:* The salt is dry, and you are not. The camels stand in a row along the fence with their mouths open. They have been told about rain, and had put it down to the drivers.
+
+*From the second time on, first:* “Six sacks in the yard,” says Fu Tiao, “and THAT up there. Quick.”
+
+*And at the end, by the day:* The salt is in. Fu Tiao puts a wet finger to one of the sacks, licks it, and nods. / The salt is dry. The yard is a pond, and one of the camels has found out that one can stamp in it. / The salt is in. The four porters have watched how you lift. “It is all in the back,” one of them tells the others. Fu Tiao shuts his eyes.
 
 *Gives:* 12 spirit stones.
 
@@ -911,7 +939,7 @@ He comes with the caravan, and sells from the saddle. *Comes one day in 3.*
 
 She keeps the weighing house.
 
-- *First:* It weighs what it weighs. If you do not like it, take some of it out, and it will weigh something else.
+- *First:* Put it down. Not there, that is the one for camels. And take your thumb off it.
 - *After 2 days of speaking with He Zhong:* A sack from the sand gains a pound in our air overnight. The merchants know. They always want to sell in the morning.
 
 *Opens:* the market.
@@ -939,11 +967,15 @@ She gathers silk while the spiders sleep.
 
 **From thread to thread** (21:00 to 04:00, once a day)
 
-By day the spiders mend, and nobody goes in. At night they sleep, each with one foot laid on a thread. “That is the thread you do not touch,” says Mo Qiniang. “You will know which it is. It is the one that is listening.”
+By day the spiders mend, and nobody goes in. At night they sleep, each with one foot laid on a thread. “That is the thread you do not touch,” says Mo Qiniang. “You will know which it is. It is the one that is listening. Take from the others.”
 
    - *If it goes wrong:* It parts with one small high note. Over your head something large takes its foot off a thread, and puts it down on yours. Back to the lean-to, slowly, and begin again.
 
 *At the end:* Sixty arms’ length, and not one knot. By noon they will have spun it all again. “We used to feel bad about it,” says Mo Qiniang. “Then we left them alone for a month, and they started on the house.”
+
+*From the second time on, first:* “They are asleep,” says Mo Qiniang, very low. “The big one has moved over to the left. Go round her.”
+
+*And at the end, by the day:* Another sixty arms’ length. Fan Que winds it, and hums, and is looked at, and stops. / Mo Qiniang draws it between two fingers. “This is the old one’s,” she says. “She does not hurry the corners.” / You are out again, and nobody has stirred. There is a single thread across your back all the same, from shoulder to shoulder, as if somebody had taken your measure.
 
 *Gives:* 1 Spirit Thread.
 
@@ -974,7 +1006,7 @@ A white moth has flown into the lowest web, and is still moving. The spider has 
 *Sit down.*
 
 - It stands exactly one pace outside the longest reach anybody has measured. The measuring is marked on the ground, with a date.
-- *Sitting here:* You sit under the edge of all that patience. Nobody up there has ever finished, and nobody up there seems to mind.
+- *Sitting here:* A small one lets itself down as far as your hat, has a look, and goes up again.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -1002,7 +1034,7 @@ Two hunters lie in one room, one from each side of the ridge. They aimed at the 
    - The one from Nineleaf says the same. It has become a matter of which of them will have been the generous one.
 2. The spoon is in your hand.
    - **The one from Redcord Watch.** He swallows it, and is furious. In the morning the other is worse, and he is sitting beside him in his shirt, holding the bowl.
-   - **The one from Nineleaf.** He is well by noon, and quite unbearable about it. He stays two days longer than he needs to, so that they can leave by the same door.
+   - **The one from Nineleaf.** He is well by noon, and unbearable about it. He stays two days longer than he needs to, so that they can leave by the same door.
    - **Half for each.** It does each of them half as much good. They lie awake all night with nothing to do but talk. “We have never tried that,” says Ban Popo, and has it written down as a treatment.
 
 ### Ban Zhong
@@ -1055,6 +1087,10 @@ Five beds on the guest ward, and in one of them is somebody with nothing the mat
 
 *At the end:* “I thought so,” says Ban Lian. “Then there is soup for that one as well, and we shall say nothing until it has been eaten.”
 
+*From the second time on, first:* “One of the five again,” says Ban Lian. She has been up all night, and is holding on to the door. “Take the water round, and look.”
+
+*And at the end, by the day:* “Let that one sleep,” says Ban Lian. She looks at the bed a little longer than she needs to. / There is soup. The patient eats it very fast, remembers, and leaves two spoonfuls. / Ban Lian sits down there, and asks how the night was. It takes an hour to tell.
+
 *Gives:* 1 Jade Ginseng.
 
 ### Great-uncle Ban
@@ -1072,6 +1108,10 @@ He is ninety-four, and sits by the leech pools.
    - *If it goes wrong:* You got up in the middle of its dinner. It is put back in the pool, to recover from you. Sit down again.
 
 *At the end:* It lets go by itself, round and drowsy. You feel light, and clean, and a little flattered.
+
+*From the second time on, first:* “Sleeve up,” says Great-uncle Ban, and moves over on the bench. “They heard you on the path.”
+
+*And at the end, by the day:* It lets go, and he takes it on his palm. “You should be ashamed,” he tells it, and puts it back in the pool. / It lets go. Great-uncle Ban has fallen asleep, with four of his own still on. / It lets go. Somebody brings two biscuits, one for each of you. Great-uncle Ban eats both.
 
 *Gives:* a body lesson.
 
@@ -1145,7 +1185,7 @@ His notes lie on the shelf between the jars. He wrote on palm leaves, and not of
 *Go in.* *Hidden: seen after “Sixty years, on four leaves”.*
 
 - *Before that:* A door, sealed from the other side with a neat strip of wax.
-- He is sitting up quite straight. There is nothing terrible about it. He looks like a man who has been told that it will not be long now.
+- He is sitting up straight. There is nothing terrible about it. He looks like a man who has been told that it will not be long now.
 - *If you chose “Wet the feed, and ask it” in “The last jar”:* His hands are still held as they were, round the shape of a jar. You have put a cup of water between them. It seemed worse to leave them with nothing.
 - *If you chose “Leave the lid on, and let them be” in “The last jar”:* The two of them sit there. The humming has stopped, or else it has become too slow for you.
 
@@ -1178,11 +1218,15 @@ He has worked the cut since he could stand up in it.
 
 **Green with a blue edge** (06:00 to 18:00, once a day)
 
-“Green is nothing,” says Dun Yishi. “Everything is green here. My wife is green. What you want is green with a blue edge to it. That is copper which has not quite made up its mind.”
+“Green is nothing,” says Dun Yishi. “Everything is green here. My wife is green. What you want is green with a blue edge to it. That is copper which has not quite made up its mind. Four baskets of that.”
 
    - *If it goes wrong:* That was only a green stone. Dun Yishi carries it over to a wall that he is building out of other people’s mistakes. It is a good long wall. Begin again.
 
 *At the end:* Four baskets go down to the crusher. Your hands are green to the wrist. Three children come and hold theirs up beside yours, and win.
+
+*From the second time on, first:* “Blue at the edge,” says Dun Yishi. “My wife tells me that I say it in my sleep. Four baskets.”
+
+*And at the end, by the day:* Four baskets go down to the crusher. The ox has heard them coming, and has started already. / The third basket is too heavy. Dun Xiaolü climbs out of it, and you put copper in instead. / Four baskets. Dun Yishi takes out one stone, spits on it, and puts it in his own pocket. “For my wife,” he says.
 
 *Gives:* 10 spirit stones; a lesson in mining.
 
@@ -1208,6 +1252,10 @@ You tell her what you see. What does the fire want? (2 tries, another answer eac
    - *If it goes wrong:* “Then it would sound different,” says Lao Yan. She listens, does the right thing by herself, and bangs the door.
 
 *At the end:* It runs out into the sand like a bright thin snake, and lies still. Lao Yan bends down and listens until it has gone cold. “Copper,” she says, with great satisfaction.
+
+*From the second time on, first:* “Stand there, and say what it looks like,” says Lao Yan. She has given up telling you why.
+
+*And at the end, by the day:* It runs out into the sand, and lies still. Lao Yan knocks the crust off it with a hammer, and hands you the end that is only warm. / It goes into the sand without a splash. From the path her daughter calls down to ask what it looks like. Lao Yan tells her, word for word, what you said. / It runs out clean. Lao Yan listens, and then moves a bucket with her foot, just before you would have stepped in it.
 
 *Gives:* 1 Spirit Copper Ingot; a lesson in forging.
 
@@ -1308,11 +1356,15 @@ The youngest monk. He has a cold.
 
 **The evening bowl** (17:00 to 20:00, once a day)
 
-Every evening a bowl of milk goes up the serpent stair, a hundred and eight steps, each cut like a scale. The young monk who takes it has a cold. The serpent is said not to mind being sneezed on. The cook minds.
+Every evening a bowl of milk goes up the serpent stair, a hundred and eight steps, each cut like a scale. The young monk who takes it has a cold. The serpent is said not to mind being sneezed on. The cook minds. Take it up for him, and do not spill.
 
    - *If it goes wrong:* A drop falls on the stair. The monk behind you kneels, wipes it up, and begs the step’s pardon. Go back and have the bowl filled again.
 
 *At the end:* You set it down at the top, on a stone with a round place worn in it. By morning it will be empty. There is also a cat here, and nobody at the temple has ever mentioned the two things together.
+
+*From the second time on, first:* The bowl stands at the foot of the stair, full to the brim. The cook is watching you from the kitchen door.
+
+*And at the end, by the day:* You set it down on its round place. On the way back there are small wet paw marks on the stair, going up. / You set it down. Far below you two monks are arguing, very gently, about beans. / Last night’s bowl is at the top, licked clean, with a short grey hair on the rim. You take it down with you. Nobody asks about the hair.
 
 *Gives:* 1 Calm Qi Pill.
 
@@ -1341,7 +1393,7 @@ A pilgrim from Saltvine. He came by boat, eleven years ago.
 *Sit down.*
 
 - Brown water on one side of the rocks, blue on the other, and a line between them that is never quite where it was.
-- *Sitting here:* The river arrives and the sea takes it in, and neither of them makes anything of it.
+- *Sitting here:* A row of gulls is sitting on the water, exactly along the line.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -1353,16 +1405,16 @@ Owner: [ ] yes  [ ] changes:
 
 *Read it.*
 
-- There are eight posts round the wood. The first seven say, in seven hands, that you should turn back. This one says 40, and under that, 31. / You listen. There is no fly, no frog and no leaf. You had not known how much of silence is usually insects. / At Tanglehouse, on the eastern ridge, they make a brown bottle for people who will not listen.
+- There are eight posts round the wood. The first seven say, in seven hands, that you should turn back. This one says 40, and under that, 31. / You listen. There is no fly, no frog and no leaf. Most of what you call silence is insects. / At Tanglehouse, on the eastern ridge, they make a brown bottle for people who will not listen.
 - *After “Forty breaths”:* 40. 31. There is room below for another, and a sharp stone lying ready. You weigh it in your hand and put it down again. You counted. That will do.
 - *Once you have brought out what you kept from something at Cord's End:* There are eight posts round the wood. The first seven say, in seven hands, that you should turn back. This one says 40, and under that, 31. At Tanglehouse, on the eastern ridge, they make a brown bottle for people who will not listen. / Under the numbers is a red cord, tied low. That one is not a warning. It is for whoever comes out.
 
 **Forty breaths** (from Core Formation, after “The brown bottle”, only once)
 
-The last warning post has no warning on it, only a number: 40. That is how many breaths it took somebody, with the brown bottle inside them, to reach the tree and come out again. Below it another hand has cut 31. Nobody has cut anything below that.
+The last warning post has no warning on it, only a number: 40. That is how many breaths it took somebody, with the brown bottle inside them, to reach the tree and come out again. Below it another hand has cut 31. Nobody has cut anything below that. Drink yours here, and walk: to the tree, and out on the far side.
 
 (within 150 seconds)
-   - *If it goes wrong:* You ran, and so you breathed. The ground comes up to meet you, quite kindly. You wake beside the post with a mouth that tastes of coins. Begin again, and walk.
+   - *If it goes wrong:* You ran, and so you breathed. The ground comes up to meet you. You wake beside the post with a mouth that tastes of coins. Begin again, and walk.
 
 *At the end:* In the middle stands one tree in full flower. In all this wood it is the only thing that is still busy. You do not pick any. Beyond the far post a fly goes past, and you could kiss it.
 
@@ -1404,6 +1456,10 @@ Every twelfth day the tree drops something: one flower, or one seed, or a twig w
 
 *At the end:* It is still soft. You carry it out inside your shirt. At the far post you say thank you, into a silence in which that is easily the loudest thing for years.
 
+*From the second time on, first:* It is the twelfth day again. Something is lying under the tree, and by tomorrow it will be stone.
+
+*And at the end, by the day:* It is still soft. Next to it lay the last one, that nobody came for. It makes a very good stone, and you left it there. / You are past the far post before you dare to look at what you have. There is a drop of water on it, and that is moving. / You say thank you at the far post again. This time a frog answers, from a long way off.
+
 *Gives:* 1 Jade Ginseng.
 
 Owner: [ ] yes  [ ] changes:
@@ -1422,11 +1478,11 @@ He works the basket.
 
 **Hold on with your feet** (only once)
 
-“You will want to hold on with your hands,” says Luo Sheng, who works the basket. “Do not. Hold on with your feet, and use your hands to wave. They are all watching, and it is only polite.”
+“You will want to hold on with your hands,” says Luo Sheng, who works the basket. “Do not. Hold on with your feet, and use your hands to wave. They are all watching, and it is only polite. And do not look down.”
 
    - *If it goes wrong:* You looked down. That is quite all right, they say, and lead you back to the first bridge, and talk to you about somebody’s wedding until your colour returns.
 
-*At the end:* You have waved to nine people, and been handed a plum. “Now you are a neighbour,” says Luo Sheng. “Before that you were weather.”
+*At the end:* You have waved to everybody, and been handed a plum. “Now you are a neighbour,” says Luo Sheng. “Before that you were weather.”
 
 ### Teacher Wen
 
@@ -1442,7 +1498,7 @@ She climbs for the honey.
 
 - *First:* Do I get stung? Of course I get stung. I take their honey. I should think less of them if they did not.
 - *After 2 days of speaking with Cao Mifeng:* We send the rope down to Ropewater and the honey nowhere. We have never had any left over to send.
-- *After “At the pace of honey”:* The one that rode down with you has told the others. They have been calling you something. It is quite a short word.
+- *After “At the pace of honey”:* The one that rode down with you has told the others. They have been calling you something. It is a short word.
 
 **At the pace of honey** (08:00 to 17:00, once a day)
 
@@ -1451,6 +1507,10 @@ The honey comes in at the top of the tree and is wanted at the bottom, and betwe
    - *If it goes wrong:* You hurried. That is how thieves go, and bees have known a good many thieves. Stand in the smoke until they lose interest, and begin again at the comb.
 
 *At the end:* One bee rides down with you on the lid, all the way, like an auditor. It watches the pot go on its shelf, and flies home.
+
+*From the second time on, first:* “Slowly,” says Cao Mifeng. “They are in a temper today. There was a wasp.”
+
+*And at the end, by the day:* The pot goes on its shelf. Cao Mifeng pulls a sting out of her ear, and does not stop talking. / Three bees ride down with you on the lid. They get off at the second bridge. / You are down, and your sleeve is stuck to the pot. A small boy offers to see to the sleeve.
 
 *Gives:* 8 spirit stones.
 
@@ -1461,7 +1521,7 @@ He has never been down.
 - *First:* I am seventy-eight, and I have never been down. I have been meaning to since the spring that I was thirty. I should not like to rush it.
 - *After 2 days of speaking with Grandfather Ge:* What does one do with one’s feet, on a thing that does not answer?
 - *After “Whoever has the end may speak”:* She threw us a rope, my grandmother said, the woman with the garden. All the way from her tree to this one, in the dark. That was the first bridge. We have mended it so often that there is none of it left, and it is still that one.
-- **Ask about the four leaves.** *(once you have brought out what you kept from “The last jar”, if you chose “Leave the lid on, and let them be” in “The last jar”)* I am still on the third. He goes and stands by the door, and does not open it. So I went and stood by the basket. It was very good. I stood there for some time. I may do it again next year.
+- **Ask about the four leaves.** *(once you have brought out what you kept from “The last jar”, if you chose “Leave the lid on, and let them be” in “The last jar”)* I am still on the third. He goes and stands by the door, and does not open it. So I went and stood by the basket. It was very good. I may do it again next year.
 
 **Whoever has the end may speak** (19:00 to 23:00, after “Hold on with your feet”, only once)
 
@@ -1495,7 +1555,7 @@ He is seven, and has seen the ground.
 *Sit down.*
 
 - Seventy metres of nothing, with parrots in it.
-- *Sitting here:* The whole tree leans a little, and then leans back. After a time you stop sitting on it and are only part of what is swaying.
+- *Sitting here:* The whole tree leans a little, and then leans back. Below you a parrot is crossing on the rope bridge, on foot.
 
 **Being known here**
 
@@ -1542,6 +1602,10 @@ Every evening Widow Xian throws away a bowl of good supper. She does it with gre
 
 *At the end:* Yesterday’s bowl is standing on the plank, washed. There is a small dried flower in it, of a kind that would kill a horse. She puts it in the jug with the others.
 
+*From the second time on, first:* “The knee,” says Widow Xian, and holds out the bowl. It has a cover on it, and a spoon, and a clean napkin. “Scraps.”
+
+*And at the end, by the day:* The last bowl is standing on the plank, washed. The napkin is in it, folded into a frog. / The last bowl is there, washed. “Was it all eaten?” says Widow Xian. “By the ducks, I mean.” / On the last bowl there is a label, in a very small hand: “Safe.” Widow Xian peels it off, and puts it in her sleeve.
+
 *Gives:* 1 Steamed Spirit Rice.
 
 ### Xian Da
@@ -1570,6 +1634,10 @@ Her younger son. He minds the pans.
 
 *At the end:* It comes off in white plates. The younger son lays a piece on his sleeve and waits for it to melt, as he does every time.
 
+*From the second time on, first:* “There is the pan,” says Widow Xian. “You know what I want. Shout.”
+
+*And at the end, by the day:* It comes off in white plates. Xian Er puts one on the window sill, and goes outside to see how it looks from there. / Widow Xian tastes it. “That was the big one,” she says. “He was furious.” / It comes off in plates. A frog has got into the shed. It looks at the heap, and then at you.
+
 *Gives:* 8 spirit stones.
 
 ### Twelve frog ponds
@@ -1594,7 +1662,7 @@ A cliff shelf with 100 stone seats. Core Formation.
 
 He keeps the shelf for Myriad Beast Mountain.
 
-- *First:* It does not make you strong. It asks your skin a question, a hundred times over, and your skin gets tired of saying no.
+- *First:* Shirt off. Boots you may keep. If you are going to faint, faint backwards. In front of you there is a drop.
 - *After 2 days of speaking with Xiang Bu:* I sat in the first seat once. I was twenty. I remember thinking that it was not so bad, and then I remember a different month.
 - *After “One seat closer”:* Your pebble is that one, with the white line. I chose it so that I should find it again. Some of them all look alike.
 - *After “Seat eleven”:* She is well. She sits in seat ninety, and tells the new ones to go slowly. They do not believe her. But they have heard it once.
@@ -1625,6 +1693,10 @@ Your seat, for today, is wherever your pebble is. Wash in the trough before, so 
 
 *At the end:* The keeper looks at your shoulder, and then at the pebble, and does not move it. “Tomorrow,” he says. “It is not a race. I had to say that to the one in seat eleven.”
 
+*From the second time on, first:* Your pebble is where it was. Wash in the trough before, and wash again after.
+
+*And at the end, by the day:* The keeper looks at your shoulder, and hands you the towel. There are holes in it, from other people. / Two seats along somebody has been singing through their teeth the whole time. The song has a hundred verses. / The keeper moves your pebble on by a hair, steps back to look at it, and moves it back again.
+
 *Gives:* a body lesson.
 
 **Seat eleven** (after “One seat closer”, only once)
@@ -1637,7 +1709,7 @@ A disciple of the Mountain has been sitting in the eleventh seat since yesterday
 2.
    - **Tell the keeper.** He has lifted her out before you have finished speaking. He had been counting. “I was waiting for one of the five to come and say it,” he tells you. “Next time it will not be me who is here.”
    - **Carry her over to Tanglehouse.** All the way across the ridge she explains to you how well she is. At the door the leech doctors say good evening to her, by name.
-   - **Sit down in the tenth.** It is dreadful in the tenth. After nine drops you say so, aloud. “Is it?” she says. “Oh, thank goodness.” And she gets up.
+   - **Sit down in the tenth.** It is dreadful in the tenth. After a few drops you say so, aloud. “Is it?” she says. “Oh, thank goodness.” And she gets up.
 
 ### Shi Laohu
 
@@ -1700,7 +1772,7 @@ The Vine-Eaten Gate stands in the wood, and there is nothing behind it. Here is 
 
 - An hour of light a day, and he has laid it out so that nothing shades anything. The beans have been climbing the same three poles for eight hundred years, and dropping their own seed at the foot.
 - *After “The garden in the last room”:* Something has been set out on the lid of the coffin since you were here: one onion, clean, with the top cut off. The stone guards are looking straight ahead.
-- *Sitting here:* It smells of earth that somebody has been good to. Whatever is in the ground here is in no hurry to come out of it, except for the beans.
+- *Sitting here:* It smells of earth that somebody has been good to. A bean drops out of its pod, and rolls as far as your boot.
 
 **The garden in the last room** (after “A door with nothing behind it”, only once)
 
@@ -1762,6 +1834,10 @@ What is in the bag? (2 tries, another answer each day)
 
 *At the end:* “Hm,” says the dark. There is some whispering. It seems that you have been moved to the list of those who are not to be told that it is an egg.
 
+*From the second time on, first:* “Something else tonight,” says a voice that smells of cloves. The mouth of the bag is held open for you.
+
+*And at the end, by the day:* “Hm,” says the dark. A little way off somebody pays somebody. / “Yes,” says the seller, close to your ear. “Do not tell the next one. She has been feeling round in there since midnight.” / The bag is taken away. You hear it being shaken out, and filled again.
+
 ### The one with the cage
 
 She breeds the white moths, and talks to them. *20:00 to 04:00, comes with the voice at the tally tree.*
@@ -1783,7 +1859,7 @@ At Mistpen, on the last post of the pens, there are sometimes white moths. If on
 
    - *If it goes wrong:* You struck a light, to see better. The moth goes to it, naturally, and there you both stand. Put it out, and begin again at the pens.
 
-*At the end:* Under the trees it is darker than the night is. You stand still. Then the dark says politely, quite near your ear, “Mind the jars.”
+*At the end:* Under the trees it is darker than the night is. You stand still. Then the dark says, close to your ear, “Mind the jars.”
 
 Owner: [ ] yes  [ ] changes:
 
@@ -1815,6 +1891,10 @@ Which one would you open? (2 tries, another answer each day)
 
 *At the end:* He puts his whole face into the drawer. When it comes out he is better, and she shuts it quickly behind him. “And another thing,” he says, and the cart moves off.
 
+*From the second time on, first:* The cart stops beside you. There is something the matter with the boy again. His grandmother folds her arms, and looks at you, and then at the drawers.
+
+*And at the end, by the day:* He puts his face into the drawer, and comes out better. He tells you all about it, from the beginning. / She shuts the drawer behind him. He says thank you for himself, and then he says it for her. / It helps. She gives him a push between the shoulders, and the cart moves off. He is talking before the wheels turn.
+
 *Gives:* 1 Spirit Grass.
 
 **One for another** (06:00 to 18:00, after “Two hundred drawers”, only once)
@@ -1833,7 +1913,7 @@ Her grandson. He speaks for both of them. *06:00 to 19:00.*
 
 - *First:* She says good morning. She says that you have come a long way. She says that it is none of her business. She says a great deal, once you know how to look.
 - *After 2 days of speaking with Xiao Shuo:* We do Saltvine, then the temple, then Ropewater, then Saltvine. If you miss us, stand still. We come round.
-- *After “As far as the fork”:* I asked her last night whether I always get it right. She laughed so hard that nine drawers came open.
+- *After “As far as the fork”:* I asked her last night whether I always get it right. She laughed so hard that six drawers came open.
 
 **As far as the fork** (06:00 to 18:00, only once)
 
@@ -1886,7 +1966,7 @@ By day it is a ridge of fallen trees with a crust of small grey caps. They want 
 
 **Where it runs to** (20:00 to 05:00, when it is rain, after “Bring nothing that shines”, only once)
 
-The caps do not light all at once. It only looks so. There is a first one, and then a next, and the light runs along the logs at about the pace of somebody walking home.
+The caps do not light all at once. It only looks so. There is a first one, and then a next, and the light runs along the logs at about the pace of somebody walking home. Go along with it, and mind where you put your feet.
 
 (within 150 seconds)
    - *If it goes wrong:* You have put your foot on it, and that whole log goes dark. Stand still until it has forgiven you, and begin again at the first cap.

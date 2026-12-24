@@ -50,7 +50,7 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
       ], spoilt: { spilt: 'Most of it is on the floor, running north. That is an answer, but she wanted the bowl. Fill it again.' } },
       { is: 'choose', says: '“Well?” she says. “Is it level?”', options: [
         { id: 'water', label: 'The water is', says: '“The water was never in question,” she says. But she is pleased, and goes round the kitchen putting things straight that do not move.' },
-        { id: 'no', label: 'No', says: '“No,” she says after a time. “I did think that the soup went to one side.” She seems lighter for it, and she was not heavy.' },
+        { id: 'no', label: 'No', says: '“No,” she says after a time. “I did think that the soup went to one side.”' },
         { id: 'yes', label: 'Yes', says: 'She looks at your wet sleeve. “You would have done well here,” she says. “That is what the Abbess always told us, and in just that voice.”' },
       ] },
     ],
@@ -59,9 +59,9 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
   // ---- The Market of the Snuffed Lamp
   {
     id: `${L}:marketOfTheSnuffedLamp.dark`, title: 'Blow out your own light', land: L, when: { hours: [22, 4] },
-    asks: ['They say in the fens that there is a market where there is no road, and that nobody has found it with a lamp. In the mire south of the drowned shrines stands a post with an empty hook on it.'],
+    asks: ['They say in the fens that there is a market where there is no road, and that nobody has found it with a lamp. In the mire south of the drowned shrines stands a post with an empty hook on it. Hang yours there, and do without.'],
     parts: [{ is: 'marks', inOrder: true, marks: [
-      at('hook', 'You hang your lamp on the hook and blow it out. The dark is a good deal closer than you had thought.'),
+      at('hook', 'You hang your lamp on the hook and blow it out. The dark comes up close.'),
       { id: 'dark', after: 25, says: 'Now there are thirty small lights, low on the water, and each has somebody’s hand round it.' },
       at('plank', 'A plank is put down in front of your foot. Nobody says that it is for you.'),
     ], spoilt: { lit: 'You have made a light. The water is empty for as far as you can see, and that is not far. Begin again at the hook.' } }],
@@ -71,7 +71,7 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
     id: `${L}:marketOfTheSnuffedLamp.memory`, title: 'The other price', land: L, when: { hours: [22, 4], done: [`${L}:marketOfTheSnuffedLamp.dark`] },
     keep: { home: 'a letter that was never sent', lie: 'a bell with its tongue tied', joke: 'a stranger’s good tooth' }, use: {
       home: { is: 'show', to: `${L}:studyOnElevenPosts.qiao`, says: 'She holds it up to the lamp without opening it. “It is not one of mine,” says Madam Qiao Yan. “Mine have all been sent. This one only got as far as the envelope.” She finds a place for it on the desk, and moves her own a little to one side. “Sit down by me,” she tells it. “Nobody answers here either.”' },
-      lie: { is: 'opens', at: 'redDust:honestThieves.court', says: 'You undo the rag round its tongue, and before you can stop it the bell has said your five words, quite loudly, to an empty gully. Nobody answers. You leave it on the rock, next to the bell that has no clapper. Between them they have everything that a bell needs.' },
+      lie: { is: 'opens', at: 'redDust:honestThieves.court', says: 'You undo the rag round its tongue, and before you can stop it the bell has said your five words, loudly, to an empty gully. Nobody answers. You leave it on the rock, next to the bell that has no clapper. Between them they have everything that a bell needs.' },
       joke: { is: 'shelf', line: 'Somebody’s good tooth, in an egg cup. When a joke is told in this room and nobody laughs, it rattles.' },
     },
     asks: ['Everything here has two prices. One is in stones. The other goes on the scale of Pei Sanliang, who reads it aloud, once, and gives it back. “You lose nothing by it,” he says. “It is only that we shall have heard it.”'],
@@ -84,14 +84,19 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
   {
     id: `${L}:marketOfTheSnuffedLamp.uncle`, title: 'Somebody’s uncle', land: L, pay: { stones: 8 }, again: true, when: { hours: [22, 4], done: [`${L}:marketOfTheSnuffedLamp.dark`] },
     asks: ['Half the sellers here cast no shadow, and it does them no harm. But Lampwick counts its people in the morning. “One of mine tonight is somebody’s uncle,” says the toll keeper. “Find him, and be quiet about it. He believes that he fits in.”'],
-    parts: [{ is: 'guess', says: 'Five sellers sit in a row. Which of them ought to be at home in bed?', tries: 2, wrong: 'A face with nothing behind it looks up and names you a price, quite kindly. That is not him.', among: [
+    parts: [{ is: 'guess', says: 'Five sellers sit in a row. Which of them ought to be at home in bed?', tries: 2, wrong: 'A face with nothing behind it looks up and names you a price. That is not him.', among: [
       { id: 'keys', label: 'The one who sells keys', tell: 'There is one mosquito in all this fog. It flies past four of them and settles on a hand that is brown with rust.' },
       { id: 'shoes', label: 'The one who sells shoes', tell: 'Somebody stamps to get warm, and then bends down at once to see whether he has scuffed the goods.' },
       { id: 'combs', label: 'The one who sells combs', tell: 'You hear a stomach. Its owner runs his thumb along something with teeth, to cover the noise.' },
-      { id: 'lids', label: 'The one who sells lids', tell: 'One of them yawns, and holds up his wares in front of his face. They are not quite big enough.' },
+      { id: 'lids', label: 'The one who sells lids', tell: 'One of them yawns, and holds up his wares in front of his face. They are not big enough.' },
       { id: 'candles', label: 'The one who sells candle ends', tell: 'Somebody’s breath is showing white. He holds it in whenever he bends over a wick.' },
     ] }],
     end: '“I was only looking,” he says. A punt is found for him. All the way back he asks you whether his wife has to know.',
+    later: { asks: ['“There is another one of Lampwick’s in the row tonight,” says Shao Banye. “Find him, before somebody at home counts the beds.”'], ends: [
+      '“It was for a bet,” he says. A punt is found for him. He would like to know whether he has won.',
+      'He goes quietly, and leaves his goods on the plank. They were his own kitchen drawer.',
+      '“Do not tell my brother,” he says in the punt. Shao Banye looks along the row, at a man who has just pulled down his hat.',
+    ] },
   },
 
   // ---- Whitepan
@@ -108,7 +113,7 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
   },
   {
     id: `${L}:whitepan.wheel`, title: 'One wheel and nine pupils', land: L, keep: { front: 'a leaning bowl with a run of green down it', back: 'a pale bowl that drinks', lamps: 'a bowl that was a lamp for nine days' }, use: {
-      front: { is: 'show', to: `${L}:whitepan.jiao`, says: 'He flicks it with his nail and holds his ear to it. Then he tilts his head, until it leans just as much as the bowl does. “There you are,” says Old Jiao. “It is not wrong at all. One has to stand like it.” He stays like that for some time.' },
+      front: { is: 'show', to: `${L}:whitepan.jiao`, says: 'He flicks it with his nail and holds his ear to it. Then he tilts his head, until it leans just as much as the bowl does. “There you are,” says Old Jiao. “It is not wrong at all. One has to stand like it.”' },
       back: { is: 'shelf', line: 'A pale bowl. It drinks a little of whatever is poured into it. So far that is mostly tea, and one evening that you would rather not talk about.' },
       lamps: { is: 'show', to: 'soulValley:wickhouse.suyun', says: '“That is a bowl,” says Deng Suyun. You say that it was a lamp for nine days. She looks at the black inside it, and runs her thumb round, the way the flame went. “Did it go out?” she asks. It did not. She gives it back to you with both hands. “Then I beg its pardon,” she says.' },
     },
@@ -135,6 +140,11 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
       { id: 'glaze', label: 'The glaze has missed a place', tell: 'A little water stands in beads all over the inside, except for one patch the size of a thumb.' },
     ] }],
     end: '“That was it,” he says, and breaks it himself, so that nobody can feel sorry for it and take it home.',
+    later: { asks: ['“Here is another,” says Old Jiao, and holds it out to you with two fingers. “It is bad. Say why. And speak UP.”'], ends: [
+      'He breaks it on the edge of the bench, and drops the pieces in a bucket. “Garden path,” he says.',
+      '“HA,” says Old Jiao. He breaks it, and writes a potter’s name on the wall. There is a list.',
+      'He breaks it. Across the yard a potter says a word, without looking up.',
+    ] },
   },
 
   // ---- Eelward
@@ -146,6 +156,11 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
       { id: 'draw1', hours: [4, 9] }, { id: 'draw2', hours: [4, 9] }, { id: 'draw3', hours: [4, 9], says: 'There is nothing in the third. She sets it for the look of the thing.' },
     ] }],
     end: 'She takes the smallest one out of the basket and drops it back in. “Tell the others,” she says to it.',
+    later: { asks: ['“Set three, and walk past the rag,” says Man Sanjie, from the punt. “And wipe your hands first. That is the good net.”'], ends: [
+      'Two eels, and a sock. Man Sanjie holds up the sock. She knows whose it is.',
+      'She counts them into the basket, and puts one back. “That one looked at me,” she says.',
+      'There is not much in them this morning. She gives you the best of it, and tells you not to argue.',
+    ] },
   },
   {
     id: `${L}:eelward.wedding`, title: 'Why nobody fishes today', land: L, keep: 'a red rag from the fourth lock', use: { is: 'opens', at: `${L}:paperProcession.row`, says: 'You tie it to a reed at the place where the marks leave off. It is only a rag, and it hangs there, very red. All these years it has held one gate open, for somebody who is late. It may as well try what it can do with this one.' }, when: { every: { days: 7, on: 3 }, hours: [12, 23] },
@@ -165,7 +180,7 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
   },
   {
     id: `${L}:eelward.moot`, title: 'The twelfth on the platform', land: L,
-    asks: ['The moot platform bears eleven people. With twelve on it everybody’s feet are in the water, and then they generally agree quite soon. The question has been open since the spring: whether to take up the plank walk to the Causeway. There are eleven of them standing there.'],
+    asks: ['The moot platform bears eleven people. With twelve on it everybody’s feet are in the water, and then they generally agree soon. The question has been open since the spring: whether to take up the plank walk to the Causeway. There are eleven of them standing there.'],
     parts: [
       { is: 'marks', says: 'Hear both sides from the edge, while it is dry.', marks: [
         at('against', '“It leads her to our door,” says the smoker. “I have children.”'),
@@ -202,6 +217,11 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
       { is: 'marks', says: 'Now ring the bell for it, once.', marks: marks('bell') },
     ],
     end: 'It goes out flat across the water. The mourner listens until there is nothing left of it, and asks what they owe. They owe nothing. It is written over the gate.',
+    later: { asks: ['Somebody from Last Light is standing at the wall, turning a hat round and round. They have forgotten how the name was written. They tell you one thing about the person.'], ends: [
+      'The mourner says the name once, under the bell, to try it, and goes home along the shore.',
+      'They ask whether they may touch it. The ink has been dry for years. They use one finger.',
+      'They stay in front of it until the light goes. Sister Mo sets a lamp down there, and says that she was going to anyway.',
+    ] },
   },
   {
     id: `${L}:conventOfWrittenNames.wish`, title: 'The one who did not drown', land: L,
@@ -239,6 +259,11 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
       { id: 'pool5', after: 6, says: 'This is where they become soup. You check. You are still in separate pieces.' }, { id: 'pool6', after: 6 }, { id: 'pool7', after: 6, says: 'You get in as far as the knee, and consider your life, and get in.' },
     ], spoilt: { left: 'You got out to cool off. “It never works,” say both of them. Begin again at the bottom.' } }],
     end: 'You lie on the stone bench with a turnip slice on each eye, and nobody has explained the turnip. He says that you are done. She says one more minute.',
+    later: { asks: ['“From the bottom,” say both of them. Old Tang adds “slowly”. His wife adds something else.'], ends: [
+      'You lie on the stone bench. The turnip is cut thicker today. They have been discussing it.',
+      'He says that you are done. She says that you were done a minute ago. Each of them brings you a cup of cold water.',
+      'You lie on the bench with a slice of turnip on each eye. When you take them off, a frog has the rest of the turnip.',
+    ] },
   },
   {
     id: `${L}:warmPan.egg`, title: 'An egg in the seventh pool', land: L,
@@ -256,7 +281,7 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
   // ---- The Barrow That Floats
   {
     id: `${L}:barrowThatFloats.line`, title: 'An anchor line and no ship', land: L, when: { hours: [4, 7] },
-    asks: ['At first light there is a rope in the shallows, as thick as your arm. It runs from a post out into the mist, and something at the other end is pulling on it, not hard.'],
+    asks: ['At first light there is a rope in the shallows, as thick as your arm. It runs from a post out into the mist, and something at the other end is pulling on it, not hard. Go along it hand over hand, and do not let go.'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       at('post', 'The post has been moved. There is a row of old holes behind it, going back up the shore as far as you can see.'),
       at('reeds', 'The rope goes through the reeds, and they have grown round it on both sides, like hair round a string.'),
@@ -267,7 +292,7 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
   },
   {
     id: `${L}:barrowThatFloats.oars`, title: 'Call the stroke', land: L, gives: { insight: 'mist' }, when: { done: [`${L}:barrowThatFloats.line`] },
-    asks: ['In the middle room twelve clay oarsmen sit with their hands on the oars. They are waiting for the next word, and have been for some time. How it goes is painted on the wall above their heads.'],
+    asks: ['In the middle room twelve clay oarsmen sit with their hands on the oars. They are waiting for the next word. How it goes is painted on the wall above their heads.'],
     parts: [{ is: 'solve', says: '“Reach. In. Pull. Do it twice, and only then rest: they do not trust a man who rests after one. Then once more, and rest, and they will know the others by themselves.”', right: ['reach', 'in', 'pull', 'reach', 'in', 'pull', 'rest', 'reach', 'in', 'pull', 'rest'], wrong: 'Twelve oars go in at twelve different times. The crew put their hands back where they were and wait for you to be ready.', turns: [
       { id: 'rest', label: 'Rest' }, { id: 'pull', label: 'Pull' }, { id: 'reach', label: 'Reach' }, { id: 'in', label: 'In' },
     ] }],
@@ -279,9 +304,9 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
     parts: [
       { is: 'marks', says: 'Take the rudder.', marks: [at('rudder', 'It moves under one finger. Behind the wall twelve pairs of clay hands take hold.')] },
       { is: 'choose', says: 'Where do you take him?', options: [
-        { id: 'lastLight', label: 'To Last Light, below the washing steps', says: 'You make fast under the steps in the dark. In the morning forty people are beating sheets above him and complaining of their sons. One after another, the oarsmen put down their oars.' },
+        { id: 'lastLight', label: 'To Last Light, below the washing steps', says: 'You make fast under the steps in the dark. In the morning a dozen people are beating sheets above him and complaining of their sons. One after another, the oarsmen put down their oars.' },
         { id: 'eelward', label: 'To Eelward, beside the net pool', says: 'They wash nets here, and coats, and now and then a child. An old woman knocks on the turf with her stick and wishes whoever has moved in a good morning.' },
-        { id: 'open', label: 'Nowhere. Out on the open water', says: 'There is nothing to hear but frogs. Towards evening you find that the crew have hung out a cloth of their own, and that one of them is wringing it, very slowly, with both hands.' },
+        { id: 'open', label: 'Nowhere. Out on the open water', says: 'There is nothing to hear but frogs. Towards evening the crew hang out a cloth of their own, and one of them wrings it, very slowly, with both hands.' },
       ] },
     ],
   },
@@ -306,14 +331,19 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
       { id: 'yellow', label: 'The yellow one', tell: 'The moths have come to every lamp with oil in it. One light looks more like oil than any of the others, and no moth will go near it.' },
     ] }],
     end: 'You draw it on the board by the door and put a cross through it. In the morning somebody has written “thank you” underneath, and the letters have run.',
+    later: { asks: ['“Five again,” says Fei Zhen, and gives you the chalk. “One of them is nobody. Drink that first, it is hot.”'], ends: [
+      'You put the cross on the board. A guest who was going that way sits down again, and asks what there is for breakfast.',
+      'You draw it on the board, and cross it out. When you look up it has gone out, like somebody who has been pointed at.',
+      'You put the cross on the board, very small, in the corner. “We shall need another board,” says Fei Zhen.',
+    ] },
   },
   {
     id: `${L}:dryFoot.boots`, title: 'The last pair on the stove', land: L, keep: { wear: 'a pair of boots that have been further than you', straw: 'a pair of straw shoes', wait: 'your own boots, properly dry' }, use: {
       wear: { is: 'map', place: 'redDust:lastCoolWell', name: 'The Last Cool Well' },
-      straw: { is: 'show', to: `${L}:dryFoot.luo`, says: 'Luo Ganxie takes them from you and turns them over. He looks at the soles for some time. “You have walked further in them than I did,” he says. He sets them on the stove beside the others, toes in. Then he takes them off again, and gives them back. “I only wanted to see whether I still minded.”' },
-      wait: { is: 'show', to: `${L}:grandfatherPeatsFarm.shuan`, says: '“Two!” says Shuan. “And they know each other!” He walks all round them. You have to stand them side by side on the peat, left and right, and he calls his grandfather to come and look. The old man says yes, that is how they are meant to be. He had quite forgotten.' },
+      straw: { is: 'show', to: `${L}:dryFoot.luo`, says: 'Luo Ganxie takes them from you and turns them over. He looks at the soles. “You have walked further in them than I did,” he says. He sets them on the stove beside the others, toes in. Then he takes them off again, and gives them back. “I only wanted to see whether I still minded.”' },
+      wait: { is: 'show', to: `${L}:grandfatherPeatsFarm.shuan`, says: '“Two!” says Shuan. “And they know each other!” He walks all round them. You have to stand them side by side on the peat, left and right, and he calls his grandfather to come and look. The old man says yes, that is how they are meant to be. He had forgotten.' },
     },
-    asks: ['Last night your boots went on the boot stove with nineteen other pairs. This morning there is one pair left. They are your size. They are a good deal better than yours.'],
+    asks: ['Last night your boots went on the boot stove with nineteen other pairs. This morning there is one pair left. They are your size. They are much better than yours.'],
     parts: [
       { is: 'marks', says: 'Have a look at them.', marks: [
         at('inside', 'Inside the left one somebody has sewn a name, and then picked it out again, stitch by stitch.'),
@@ -332,12 +362,12 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
     id: `${L}:unlitQuarter.wall`, title: 'Across by hand', land: L, when: { done: [`${L}:dryFoot.punt`] },
     asks: ['No light lasts here. You tie the guide rope to the last lamp hook, and put out your lamp before somebody else does it for you, and feel for the top of the garden wall with one foot.'],
     parts: [{ is: 'marks', says: 'Go along the wall by touch, and by what you hear.', inOrder: true, marks: [
-      at('moss', 'Moss. Then a tile, then moss again, and you had not known that you could be so fond of a tile.'),
+      at('moss', 'Moss. Then a tile. Then moss again, for much too long. Then, thank goodness, a tile.'),
       at('gap', 'Here was a gate. You can hear the water going through, about as wide as a gate, and you step over the sound.'),
       at('vine', 'A vine, with small cold leaves. It moves aside for you.'),
       at('breath', 'Somebody very large is standing close by and holding their breath. There is a smell of snuffed candles.'),
       at('steps', 'Nine steps down. The last three are dry.'),
-    ], spoilt: { lit: 'You made a light. It was taken out of your hand, quite gently, and you heard it go down. Begin again from the hook.', strayed: 'That was not the wall. The rope brings you back to the hook, wet to the chest.' } }],
+    ], spoilt: { lit: 'You made a light. It was taken out of your hand, gently, and you heard it go down. Begin again from the hook.', strayed: 'That was not the wall. The rope brings you back to the hook, wet to the chest.' } }],
     end: 'You are in a garden. You know that it is one, because somebody has left a rake where people will step on it.',
   },
   {
@@ -352,7 +382,7 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
       { is: 'choose', says: 'Behind you somebody large and shy has sat down too. They would also like to know.', options: [
         { id: 'spark', label: 'Strike one spark, and let it be eaten', says: 'For half a breath there is a whole garden, and the flower is white. Then comes a small swallow, and a long contented sigh, and the dark moves up and leans on your shoulder.' },
         { id: 'pick', label: 'Pick it, and look at it by day', says: 'It closes in your hand. By day it is grey. Something follows you as far as the wall, and stays there, and does not blow anything out for a week.' },
-        { id: 'tell', label: 'Say aloud what you think it looks like', says: 'You begin with the edges. You get rather carried away. When you stop, the dark has come a good deal closer, so as not to miss the end.' },
+        { id: 'tell', label: 'Say aloud what you think it looks like', says: 'You begin with the edges. You get rather carried away. When you stop, the dark has come closer, so as not to miss the end.' },
       ] },
     ],
   },
@@ -380,11 +410,11 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
   // ---- The Candle Cellar
   {
     id: `${L}:candleCellar.drip`, title: 'Wax on the road stones', land: L,
-    asks: ['There is a drop of tallow on a stone of the south shore road. It is still soft. No cart goes this way with candles, and Tallow End would be interested to hear of one.'],
+    asks: ['There is a drop of tallow on a stone of the south shore road. It is still soft. No cart goes this way with candles, and Tallow End would be interested to hear of one. See where the next drop is.'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       at('drop1', 'Another, ten paces on. And another. A bad seam in a crate, on the left-hand side.'),
       at('drop2', 'Here there are five in one place. They put it down, and changed hands, and one of them sat on it.'),
-      at('ditch', 'Nothing for forty paces. Then you find it in the ditch. They have begun to be careful, but the crate has not.'),
+      at('ditch', 'Nothing for a long way. Then you find it in the ditch. They have begun to be careful, but the crate has not.'),
       at('shop', 'A chandler’s shop, burnt out years ago. There is no roof. The floor has been swept.'),
       at('trapdoor', 'A boy is sitting in the middle of it. “I am not sitting on anything,” he says.'),
     ], spoilt: { lost: 'You have lost it. There is a drop on this stone, but it is from a heron. Begin again where you began.' } }],
@@ -394,7 +424,7 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
     id: `${L}:candleCellar.deal`, title: 'What are you?', land: L, keep: { report: 'a candle with the tax stamp of Tallow End', run: 'the label off your share of eight crates', buy: 'thirty-nine untaxed candles' }, use: {
       report: { is: 'show', to: `${L}:marketOfTheSnuffedLamp.shao`, says: '“With a stamp on it?” says Shao Banye. She reads it with her thumb. “Tax paid. On a candle!” It goes from hand to hand down the whole row of punts and back again, very carefully. “We sell more of these than anybody,” she says. “I had no idea that there was a way of doing it where one need not whisper.”' },
       run: { is: 'map', place: `${L}:marketOfTheSnuffedLamp`, name: 'The Market of the Snuffed Lamp' },
-      buy: { is: 'shelf', line: 'Thirty-nine candles, in a row. They burn beautifully, and you have not lit one since the first. Whenever there is a knock at the door you find that you are standing in front of them.' },
+      buy: { is: 'shelf', line: 'Thirty-nine candles, in a row. They burn beautifully, and you have not lit one since the first. Whenever there is a knock at the door you go and stand in front of them.' },
     }, when: { done: [`${L}:candleCellar.drip`] },
     asks: ['Five dry rooms, three smugglers, and more tallow than anybody could explain. Tallow End pays a tax on every candle, and on these it has not been paid. “So,” says the one who does the talking, “now you have seen it. What are you?”'],
     parts: [{ is: 'choose', says: 'He really would like to know. It makes a difference to what he does with his face.', options: [
@@ -416,6 +446,11 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
     asks: ['The same eight flags, quicker, and this time the reeds are not to notice. In her day, says Ge Feiyan, a broken reed came off your pay.'],
     parts: [{ is: 'marks', inOrder: true, within: 75, marks: marks('flag1', 'flag2', 'flag3', 'flag4', 'flag5', 'flag6', 'flag7', 'flag8'), spoilt: { sank: 'You are in to the thigh, and here comes the punt. Begin again at the hut.', broke: 'That one went. You heard it, and so did she. Begin again at the hut.' } }],
     end: 'Ge Feiyan holds up a fist: none. Qin Man holds up one finger. They are still arguing about it when you have your breath back.',
+    later: { asks: ['“Again,” says Ge Feiyan. “Quicker. And leave me some reeds.”'], ends: [
+      '“The fifth one creaked,” says Ge Feiyan. “It did not break. It creaked.”',
+      'None broken. Qin Man goes out in the punt to make sure. She does not doubt you. She wants to go out in the punt.',
+      '“Was that a heron?” says Ge Feiyan. Qin Man says that it was you.',
+    ] },
   },
   {
     id: `${L}:reedWalkersLine.letter`, title: 'The last letter in the bag', land: L, when: { done: [`${L}:reedWalkersLine.line`] },
@@ -450,14 +485,19 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
     asks: ['The cow goes out across the bog every morning and home every evening, and she has never been wrong about where it is firm. Take the end of the rope. “Behind her,” says the old man. “We have had people who went in front.”'],
     parts: [{ is: 'marks', inOrder: true, holding: 'cowRope', marks: [
       { id: 'farGrass' }, at('pause', 'She has stopped, for no reason that you can see. Then a bubble the size of a cartwheel comes up, just ahead, and breaks.'), at('willows', 'She goes the long way round the willows. There is a hat hanging on one of them. You have no questions.'), { id: 'byre' },
-    ], spoilt: { strayed: 'You knew a shorter way, and are in it to the waist. She waits, looking politely at something else. Begin again from the far grass.' } }],
+    ], spoilt: { strayed: 'You knew a shorter way, and are in it to the waist. She waits, and eats something. Begin again from the far grass.' } }],
     end: 'The grandson counts the two of you in at the gate. He counts the cow first.',
+    later: { asks: ['“She is out by the far grass,” says Grandfather Peat. “You know where the rope is. Behind her.”'], ends: [
+      'She has come home with a beard of duckweed. Shuan counts her in, and wipes it off, and then he counts you.',
+      'She goes straight to her place, and stands on the end of the rope until you let go of it.',
+      'The old man looks at your boots, which are dry. “She likes you,” he says. “She took the tax man through the middle.”',
+    ] },
   },
 
   // ---- The Study on Eleven Posts
   {
     id: `${L}:studyOnElevenPosts.netMaker`, title: 'A question for a net maker', land: L, when: { hours: [18, 24] },
-    asks: ['Madam Qiao Yan writes to the living, and they do not often write back. “It is the return address,” she says. “This is to a net maker in Last Light. I am asking how he ties off with his bad hand. I have watched him do it for nine years from the water.” She hears that. “I left out the part about the water,” she says.'],
+    asks: ['Madam Qiao Yan writes to the living, and they do not often write back. “It is the return address,” she says. “This is to a net maker in Last Light. I am asking how he ties off with his bad hand. I have watched him do it for years, from the water.” She hears that. “I left out the part about the water,” she says.'],
     parts: [
       { is: 'marks', says: 'Take it to the net maker in Last Light.', inOrder: true, holding: 'letter', marks: [{ id: 'study' }, at('netMaker', 'He reads it with his lips. “Nobody has ever asked me that,” he says. “Come by tomorrow.”')] },
       { is: 'marks', nextDay: true, says: 'Fetch his answer, and take it to her.', inOrder: true, holding: 'letter', marks: [at('answer', 'It is four pages, with drawings of a thumb.'), { id: 'study' }] },
@@ -514,5 +554,10 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
       at('ditch', 'It weighs as much as a letter.'), { id: 'wind', after: 25, says: 'It dries from the hat down, and crackles.' }, at('paste', 'A strip of clean paper on each knee. It lets you.'), { id: 'road' },
     ] }],
     end: 'You stand it on the road stones with its face to the east, the way they always go. From the bend you look back. It has lowered the lantern, to see where it puts its feet.',
+    later: { asks: ['There is one of them in the ditch again. This one is lying on its back, with the lantern on its chest.'], ends: [
+      'You stand it on the road with its face to the east. There is a new crease in one knee, and it goes off with a small stamp.',
+      'Before you let go of it, it bows. It does it slowly, because of the knees.',
+      'It stands on the road stones until you are at the bend. Then there is nobody there, and some way off something crackles.',
+    ] },
   },
 ];

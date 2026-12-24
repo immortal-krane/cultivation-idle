@@ -65,7 +65,7 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
     // The letter itself has gone on: Old Xin has it at the Letter Cart on the battlefield (letterCart.late, parleyTable.message).
     id: `${L}:envoysTomb.message`, title: 'Nine drafts', land: L, gives: { art: 'cat_soul_stillPondMeditation' }, when: { done: [`${L}:envoysTomb.doors`] },
     keep: { read: 'a sheet with one word on it', file: 'a receipt from a stone clerk', leave: 'an envoy’s brush, with nine hairs left' }, use: {
-      read: { is: 'show', to: 'redDust:bittersweetVale.fan', says: '“Stop,” reads Fan Bo. “Stop what? Is there no more of it? What I should have put…” You tell him about the eleven pages, and the nine days. He opens his mouth. One can see that there is a good deal in there. He shuts it again, and looks at the one word as if it stood at the top of a very long stair.' },
+      read: { is: 'show', to: 'redDust:bittersweetVale.fan', says: '“Stop,” reads Fan Bo. “Stop what? Is there no more of it? What I should have put…” You tell him about the eleven pages, and the nine days. He opens his mouth. He shuts it again, and looks at the one word as if it stood at the top of a very long stair.' },
       file: { is: 'show', to: 'redDust:ironAbacusHall.xie', says: 'Xie Wen reads it on both sides. “‘Received, nine drafts, for filing.’ After a thousand years, and with a flourish.” There is a silence, such as other people keep for a sunset. “No arrears,” says Xie Wen. “Not one. Does he need anybody?”' },
       leave: { is: 'shelf', line: 'A brush with nine hairs left. It will do one word, if the word is short. You often wonder what he used it for, and you have not gone back to look.' },
     },
@@ -87,7 +87,7 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
   {
     id: `${L}:haft.climb`, title: 'Along the shaft', land: L,
     asks: ['It is a hundred and eighty metres long, and slopes like a roof. The maker’s mark is at the top end. “Everybody knows that,” says Hai Dafu, “and nobody has been. You will have to take your shoes off.”'],
-    parts: [{ is: 'marks', inOrder: true, marks: marks('ladder', 'netHook', 'firstBand', 'dent', 'secondBand', 'mark'), spoilt: { slid: 'You arrive at the shrine on your back, a good deal faster than you left it. The two fishermen lift their feet to let you by. Begin again at the ladder.' } }],
+    parts: [{ is: 'marks', inOrder: true, marks: marks('ladder', 'netHook', 'firstBand', 'dent', 'secondBand', 'mark'), spoilt: { slid: 'You arrive at the shrine on your back, much faster than you left it. The two fishermen lift their feet to let you by. Begin again at the ladder.' } }],
     end: 'The mark is as big as a door, a hammer and a cloud. Below it, in very small writing that was meant for nobody, the smith has cut three words: “It will break.”',
   },
   {
@@ -114,7 +114,7 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
   // ---- Thornfold
   {
     id: `${L}:thornfold.goats`, title: 'The same number home', land: L, pay: { stones: 10 }, again: true, when: { hours: [6, 17] },
-    asks: ['“Twenty-two go out,” says the girl on the gate, “and twenty-two come in. If it is twenty-one I have to tell my uncle.” She can count to a hundred. Nobody has ever given her that many goats.'],
+    asks: ['“Twenty-two go out,” says the girl on the gate, “and twenty-two come in. If it is twenty-one I have to tell my uncle.” She can count to a hundred. Nobody has ever given her that many goats. “Walk,” she says. “If you run, they run.”'],
     parts: [
       { is: 'marks', says: 'Take them round by the dune and the salt stone, and home.', inOrder: true, holding: 'crook', marks: marks('gate', 'dune', 'scrub', 'saltStone', 'home'), spoilt: { ran: 'One of them ran, so all of them ran, and now you are the only one on the dune. Begin again at the gate.' } },
       { is: 'guess', says: 'Twenty-one. Which of them is not here?', tries: 2, wrong: '“That one is behind you,” says the girl. It is eating your belt.', among: [
@@ -126,6 +126,11 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
       ] },
     ],
     end: 'It is just where you thought it would be, and it walks back with you as though that had been arranged. “Twenty-two,” says the girl. She shuts the gate, and tries the latch three times.',
+    later: { asks: ['“Twenty-two out,” says Miao Shu, and opens the gate. “Walk. You know what happens.”'], ends: [
+      'It is behind the shrine, eating the offering. “Twenty-two,” says Miao Shu. She will tell her uncle about the offering herself, she says, in a day or two.',
+      'It is asleep under the hedge, and does not think much of being fetched. “Twenty-two,” says Miao Shu.',
+      '“Twenty-two,” says Miao Shu. She counts them once more, because she likes it, and then she counts you.',
+    ] },
   },
   {
     id: `${L}:thornfold.hedge`, title: 'Six holes out of seven', land: L, pay: { stones: 12 }, when: { hours: [6, 18] },
@@ -137,10 +142,10 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
     id: `${L}:thornfold.cheese`, title: 'A cheese that is yours', land: L, gives: { skill: 'cuisine' },
     keep: { salt: 'a cheese that will outlive you', ash: 'a grey cheese, white inside', fig: 'a cheese in a leaf' }, use: {
       salt: { is: 'shelf', line: 'A cheese. Once a year you knock on it, and each time it sounds a little better. It has been mentioned in two wills, and only one of those is yours.' },
-      ash: { is: 'show', to: 'southernWilds:tentsOfLongGrass.muren', says: 'Muren cuts off a corner, and chews, and stops chewing. “I shall have to take this to my mother,” he says. He is away for a good while. When he comes back the cheese is half as big. “She wants to know who,” says Muren. “I said, a friend. She said, ‘No. Who TAUGHT them?’ She is putting her boots on.”' },
+      ash: { is: 'show', to: 'southernWilds:tentsOfLongGrass.muren', says: 'Muren cuts off a corner, and chews, and stops chewing. “I shall have to take this to my mother,” he says, and goes. When he comes back the cheese is half as big. “She wants to know who,” says Muren. “I said, a friend. She said, ‘No. Who TAUGHT them?’ She is putting her boots on.”' },
       fig: { is: 'show', to: `${L}:lastDryBed.driver`, says: 'Sadik unwraps it, and smells the leaf for a long time. “So this is how it is, underneath them?” he asks. “Green? And a little as if something had died, but pleasantly?” You say that it is very like that. He eats it slowly, with his eyes shut, standing in the sun.' },
     },
-    asks: ['“Milk does not want to be cheese,” says Old Mother Ke. “I have never met anything that wanted to be anything. You have to keep coming back to it.”'],
+    asks: ['“Make one, then,” says Old Mother Ke, “but you hold the goat. My niece held the goat last time. She lives at Cord’s End now.”'],
     parts: [
       { is: 'marks', inOrder: true, holding: 'pail', marks: [
         at('goat', 'She lets you milk her until the pail is nearly full, and then she puts a foot in it. That is how full a pail gets here.'),
@@ -161,14 +166,14 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
       { is: 'choose', says: 'It stops shouting. It is astonished at how quiet that is. It will need a name to be shouted at by.', options: [
         { id: 'third', label: 'Third', says: 'The girl on the gate writes it down. “Twenty-three,” she says, trying it out. It is the largest number she has ever needed.' },
         { id: 'boot', label: 'Boot', says: 'It answers to it at once. So, from then on, does everybody’s left foot.' },
-        { id: 'you', label: 'Your own name', says: 'All day long you hear yourself being told to get down off things. By evening you are quite proud of yourself.' },
+        { id: 'you', label: 'Your own name', says: 'All day long you hear yourself being told to get down off things. By evening you have been told to leave the washing alone eleven times.' },
       ] },
     ],
   },
   // ---- Windmane Flats
   {
     id: `${L}:windmaneFlats.downwind`, title: 'Round with the wind', land: L, gives: { insight: 'wind' }, when: { hours: [6, 18] },
-    asks: ['Twenty-five horses, and not one of them looks at you. They all know where you are. The wind goes round here several times in a day, and whoever wants to be near them has to go round with it.'],
+    asks: ['Twenty-five horses, and not one of them looks at you. They all know where you are. The wind goes round here several times in a day, and whoever wants to be near them has to go round with it, and keep it in their face.'],
     parts: [{ is: 'marks', inOrder: true, marks: marks('reeds', 'hummock', 'ditch', 'paleGrass', 'hollow'), spoilt: { smelt: 'A head goes up. Then there is only grass, and a sound like rain going away. Sit down until they have forgotten you, and begin again from the reeds.' } }],
     end: 'You are near enough now to see how they sleep: in turns, one always standing. The grey mare stands her own turn, and then she stands everybody’s who has forgotten.',
   },
@@ -192,11 +197,16 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
     asks: ['“A jar is not hungry when you have time,” says Tang Mian. “It is hungry at its hour, and there are four that matter. If you oversleep, do not come and tell me. Go and tell the jar.”'],
     parts: [{ is: 'marks', inOrder: true, holding: 'feedSpoon', marks: [
       { id: 'dawn', hours: [5, 9], says: 'Dawn is the centipedes. They come up in a line, and the smallest is let through to the front. Nobody taught them that.' },
-      { id: 'noon', hours: [11, 15], says: 'Noon is the toad, who likes to be told what it is first. Today it is beetle.' },
+      { id: 'noon', hours: [11, 15], says: 'Noon is the toad, who likes to be told what it is first. It is beetle.' },
       { id: 'dusk', hours: [17, 21], says: 'Dusk is the two grey moths. They must not be fed in the same moment. They both know why.' },
       { id: 'midnight', hours: [23, 3], says: 'Midnight is the ninth shelf. You put down the dish and turn your back. When you look again it is clean, and has been moved a little to the left.' },
     ] }],
     end: '“Did you sleep?” says Tang Mian. You did not. She gives you a root to chew, and chalks a line behind your name on the feeding board.',
+    later: { asks: ['“The same four,” says Tang Mian. “Dawn, noon, dusk, midnight. The toad has been asking after you.”'], ends: [
+      'Tang Mian looks at your eyes, does not ask, and gives you a root to chew.',
+      'Tang Mian chalks another line behind your name. Somebody’s apprentice stands in front of the board and counts them.',
+      'There is soup on the stove with a plate over it, and your name on the plate. “It is out of the right pot,” says Tang Mian. “I think.”',
+    ] },
   },
   {
     id: `${L}:ninthJarHouse.books`, title: 'Three books that disagree', land: L,
@@ -234,8 +244,8 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
   },
   {
     id: `${L}:ninthJarHouse.oldOne`, title: 'The shelf where they are let go', land: L, when: { hours: [6, 18] },
-    asks: ['The old ones are not thrown away. They are carried up to the last shelf, where there is sun for an hour, and the lid is taken off. There is one today. It was somebody’s partner for thirty years, and she does not trust her hands.'],
-    parts: [{ is: 'marks', inOrder: true, holding: 'oldJar', marks: marks('eldersRow', 'steps', 'lastShelf'), spoilt: { down: '“Not on the ground,” somebody says behind you, quite quietly. It is the woman who asked you. Begin again from her door.' } }],
+    asks: ['The old ones are not thrown away. They are carried up to the last shelf, where there is sun for an hour, and the lid is taken off. There is one today. It was somebody’s partner for twenty-six years, and she does not trust her hands. “Carry her up for me,” she says, “and do not put her down on the way.”'],
+    parts: [{ is: 'marks', inOrder: true, holding: 'oldJar', marks: marks('eldersRow', 'steps', 'lastShelf'), spoilt: { down: '“Not on the ground,” somebody says behind you. It is the woman who asked you. Begin again from her door.' } }],
     end: 'There are sixty jars on the shelf, their lids beside them, and every one is empty. “They go when they like,” says Old Bao. “Nobody has seen it. We used to sit up and watch, and then somebody said that it was rude.”',
   },
   // ---- Ropewater
@@ -244,6 +254,11 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
     asks: ['The river is too fast for oars, so there is a rope between two towers, and six people who pull. The seventh has a bad shoulder. You pull on the long word of the song. It has one verse, and it is about a pig.'],
     parts: [{ is: 'marks', inOrder: true, within: 150, holding: 'ferryRope', marks: marks('tower', 'pull1', 'pull2', 'pull3', 'farTower'), spoilt: { slack: 'The rope goes slack, and the river takes hold of the whole boat. They get it back. Nobody sings for a little while. Begin again at the tower.' } }],
     end: 'They all come in together on the last word, and the last word is “sausage”. On the far side a man gets out with four hens, who have enjoyed it very much.',
+    later: { asks: ['“SEVEN!” shouts Lei Dashou, and points at you. The bad shoulder is no better, and the song is still about the pig.'], ends: [
+      'They all come in together on “sausage”. On the far side a woman gets out with a cupboard, and asks who is going to carry it.',
+      'The boat bumps, and everybody lets go at once. One of the six has thought of a second verse. The others talk him out of it.',
+      'Two mushroom pickers get out on the far side. A third is asleep in the bottom of the boat, and comes back with it.',
+    ] },
   },
   {
     id: `${L}:ropewater.strand`, title: 'The one that will let go', land: L, pay: { stones: 6 }, again: true, when: { hours: [6, 18] },
@@ -255,12 +270,17 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
       { id: 'niece', label: 'The one her niece twisted', tell: 'Everything in the rope leans to the right, except for one that leans to the left, very evenly, like somebody thinking about something else.' },
       { id: 'late', label: 'The one put in at the end', tell: 'It is all one colour but for a single paler line, which has not yet seen a summer.' },
     ] }],
-    end: 'She draws it out, all forty arms’ length of it, without disturbing the rest, and lays a good one in its place. The bad one goes to tie up her beans. “Beans do not drown anybody,” she says.',
+    end: 'She draws it out, the whole length of it, without disturbing the rest, and lays a good one in its place. The bad one goes to tie up her beans. “Beans do not drown anybody,” she says.',
+    later: { asks: ['“I have found another,” says Auntie Sui. She has the coil across her knees, and has not had breakfast. “Tell me which.”'], ends: [
+      'She draws it out, and lays in a good one. This one goes to the inn, for the washing.',
+      '“That one,” she says, at the same moment as you do. She cuts it out, and goes to have her breakfast.',
+      'Out it comes. She walks along the whole rope after that with her eyes shut and one hand on it, and says nothing, and sits down.',
+    ] },
   },
   {
     id: `${L}:ropewater.parcels`, title: 'Five parcels and no names', land: L, pay: { stones: 12 }, when: { hours: [7, 19] },
     asks: ['Five parcels came over on the rope, and the wet has washed off the names. Zhai Manfu remembers what was said about each of them. “Go along the bank from the first door to the fifth,” he says. “Then you will not have to go back past the dog.”'],
-    parts: [{ is: 'solve', says: '“The one that smells is for the first door, because of the wind. The heavy one is for the last. The one that ticks must not go next door to the one that smells. And the soft one goes to the house just after the ticking.”', right: ['smells', 'light', 'ticks', 'soft', 'heavy'], wrong: 'The door is shut again, politely. It was not theirs. You pick them all up, and go back past the dog.', turns: [
+    parts: [{ is: 'solve', says: '“The one that smells is for the first door, because of the wind. The heavy one is for the last. The one that ticks must not go next door to the one that smells. And the soft one goes to the house just after the ticking.”', right: ['smells', 'light', 'ticks', 'soft', 'heavy'], wrong: 'The door is shut again. It was not theirs. You pick them all up, and go back past the dog.', turns: [
       { id: 'ticks', label: 'The one that ticks' }, { id: 'heavy', label: 'The heavy one' }, { id: 'light', label: 'The light one' }, { id: 'smells', label: 'The one that smells' }, { id: 'soft', label: 'The soft one' },
     ] }],
     end: 'The ticking was a beetle in a box, for a boy who has been ill. The smell was cheese from Thornfold. The fifth door is opened by a tiny old woman, who takes the heavy one out of your arms with one hand and tells you to mind the step.',
@@ -277,7 +297,7 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
   // ---- Old Hundred Poisons' hut
   {
     id: `${L}:oldHundredPoisonsHut.nose`, title: 'One cup of the hundred', land: L, again: true, gives: { insight: 'poison' },
-    asks: ['“Shut your eyes,” says the old man. “The tongue is a coward, and eyes believe what they are told. The nose has nothing to gain.” He holds a cup under it. It is one of the hundred, and not the same one as yesterday.'],
+    asks: ['“Shut your eyes,” says the old man. “The tongue is a coward, and eyes believe what they are told. The nose has nothing to gain.” He holds a cup under it. It is one of the hundred, and he does not say which.'],
     parts: [{ is: 'guess', says: 'Which is it?', tries: 2, wrong: '“You are dead,” he says. “Do not be upset, it was quick.”', among: [
       { id: 'widow', label: 'Slow Widow', tell: 'It smells of a very clean kitchen in which nobody is cooking.' },
       { id: 'sleep', label: 'Green Sleep', tell: 'It smells of cut grass, and nobody here has cut any grass.' },
@@ -286,6 +306,11 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
       { id: 'tea', label: 'It is tea', tell: 'It smells of tea. You would think nothing of it in any other house.' },
     ] }],
     end: '“So,” says the old man, and drinks it. It takes him a moment to get his breath. “From now on you will never quite enjoy a strange cup of anything. You are welcome.”',
+    later: { asks: ['“Shut your eyes,” says the old man. “It is another one today. The frog chose it.”'], ends: [
+      '“So,” says the old man, and drinks it. He goes rather green, and holds up one finger until it has passed.',
+      'He drinks it, and thinks. “It wants salt,” he says.',
+      'He puts it back on the shelf without drinking. “I had that one yesterday,” he says. “I still cannot feel this foot.”',
+    ] },
   },
   {
     id: `${L}:oldHundredPoisonsHut.cup`, title: 'You may have one', land: L,
@@ -338,7 +363,7 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
   {
     id: `${L}:greenEye.rise`, title: 'Known by how they rise', land: L, pay: { itemId: 'willow_perch' }, gives: { skill: 'fishing' }, again: true, when: { hours: [4, 9] },
     asks: ['“Shut your eyes, or you will only be looking,” says the angler. “There are five fish in here that are worth getting up for. I know them by how they rise. Sit still, and say good morning to the right one.”'],
-    parts: [{ is: 'guess', says: 'Who is that?', tries: 2, wrong: '“Nobody of that name has come up today,” says the angler. The water is quite flat with embarrassment, and some of it is yours.', among: [
+    parts: [{ is: 'guess', says: 'Who is that?', tries: 2, wrong: '“Nobody of that name has come up today,” says the angler. He waits, to give you time to be ashamed.', among: [
       { id: 'judge', label: 'The Judge', tell: 'A long silence, and then one low sound, like a heavy book being shut.' },
       { id: 'aunt', label: 'The Aunt', tell: 'Three rings, one after another, each of them nearer to you than the last.' },
       { id: 'clerk', label: 'The Clerk', tell: 'A small dry sip at the very edge, where nothing can happen.' },
@@ -346,6 +371,11 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
       { id: 'boy', label: 'The one with no name yet', tell: 'An enormous splash, a long way from anything there was to eat.' },
     ] }],
     end: 'He lifts it out, weighs it in his hand, tells it that it has put on weight, and lets it go again. What you are given is a perch. The perch, he says, is nobody.',
+    later: { asks: ['“Somebody is up already,” says Yan Jing. “Shut your eyes. Who is it?”'], ends: [
+      'He lifts it out, runs his thumb along its back, and lets it go. “Thinner,” he says, and throws half of his breakfast in after it. You are given a perch.',
+      'He says good morning to it, and puts it back. You are given a perch. It is a different nobody.',
+      'It is away again before he has a hand under it. The perch that he gives you was slower.',
+    ] },
   },
   {
     id: `${L}:greenEye.noon`, title: 'When the sun comes down', land: L, gives: { insight: 'water' }, when: { hours: [11, 13], done: [`${L}:greenEye.down`] },
@@ -364,7 +394,7 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
         at('seller', '“On the eastern ridge the dead wood lights up when it rains at night,” says a salt seller. The whole table tells him to sit down.'),
       ] },
       { is: 'choose', says: 'The innkeeper has come round again with the cloth.', options: [
-        { id: 'driver', label: 'The camel driver', says: '“He has brought me thread from there for nine years,” she says, and shows you her hem. It does not look strong, and you cannot break it.' },
+        { id: 'driver', label: 'The camel driver', says: '“He has brought me thread from there for years,” she says, and shows you her hem. It does not look strong, and you cannot break it.' },
         { id: 'veiled', label: 'The woman in the veil', says: '“She says so herself,” says the innkeeper. “She says it every time she comes, and then she pays with something that hatches.”' },
         { id: 'seller', label: 'The salt seller', says: '“So I thought,” she says, “until I was caught up there one wet night, and could read my own bills by it. They were still not paid.”' },
         { id: 'none', label: 'None of them', says: '“No,” she says, “they never are. It was the quiet one by the stove who told me that one of them was.” The place by the stove is empty. So is his bill.' },
@@ -373,9 +403,14 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
   },
   {
     id: `${L}:lastDryBed.yard`, title: 'Six sacks and a cloud', land: L, pay: { stones: 12 }, again: true, when: { sky: ['rain'] },
-    asks: ['A camel will not go in under the trees, and a porter will not go out on the sand, so everything that passes here is set down once in the yard. The yard has no roof. Six sacks of desert salt are standing in it, and it has begun.'],
+    asks: ['A camel will not go in under the trees, and a porter will not go out on the sand, so everything that passes here is set down once in the yard. The yard has no roof. Six sacks of desert salt are standing in it, and it has begun. Get them in out of the wet.'],
     parts: [{ is: 'marks', within: 150, holding: 'sack', marks: marks('sack1', 'sack2', 'sack3', 'sack4', 'sack5', 'sack6') }],
     end: 'The salt is dry, and you are not. The camels stand in a row along the fence with their mouths open. They have been told about rain, and had put it down to the drivers.',
+    later: { asks: ['“Six sacks in the yard,” says Fu Tiao, “and THAT up there. Quick.”'], ends: [
+      'The salt is in. Fu Tiao puts a wet finger to one of the sacks, licks it, and nods.',
+      'The salt is dry. The yard is a pond, and one of the camels has found out that one can stamp in it.',
+      'The salt is in. The four porters have watched how you lift. “It is all in the back,” one of them tells the others. Fu Tiao shuts his eyes.',
+    ] },
   },
   {
     id: `${L}:lastDryBed.camel`, title: 'She does not accept it', land: L,
@@ -389,9 +424,14 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
   // ---- The Loom Trees
   {
     id: `${L}:loomTrees.thread`, title: 'From thread to thread', land: L, pay: { itemId: 'spirit_thread' }, again: true, when: { hours: [21, 4] },
-    asks: ['By day the spiders mend, and nobody goes in. At night they sleep, each with one foot laid on a thread. “That is the thread you do not touch,” says Mo Qiniang. “You will know which it is. It is the one that is listening.”'],
+    asks: ['By day the spiders mend, and nobody goes in. At night they sleep, each with one foot laid on a thread. “That is the thread you do not touch,” says Mo Qiniang. “You will know which it is. It is the one that is listening. Take from the others.”'],
     parts: [{ is: 'marks', inOrder: true, holding: 'reel', marks: marks('hem', 'lowLine', 'crossing', 'highLine', 'canopy'), spoilt: { tore: 'It parts with one small high note. Over your head something large takes its foot off a thread, and puts it down on yours. Back to the lean-to, slowly, and begin again.' } }],
     end: 'Sixty arms’ length, and not one knot. By noon they will have spun it all again. “We used to feel bad about it,” says Mo Qiniang. “Then we left them alone for a month, and they started on the house.”',
+    later: { asks: ['“They are asleep,” says Mo Qiniang, very low. “The big one has moved over to the left. Go round her.”'], ends: [
+      'Another sixty arms’ length. Fan Que winds it, and hums, and is looked at, and stops.',
+      'Mo Qiniang draws it between two fingers. “This is the old one’s,” she says. “She does not hurry the corners.”',
+      'You are out again, and nobody has stirred. There is a single thread across your back all the same, from shoulder to shoulder, as if somebody had taken your measure.',
+    ] },
   },
   {
     id: `${L}:loomTrees.moth`, title: 'A moth in the lowest web', land: L, when: { hours: [5, 20], done: [`${L}:loomTrees.thread`] },
@@ -428,6 +468,11 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
       ] },
     ],
     end: '“I thought so,” says Ban Lian. “Then there is soup for that one as well, and we shall say nothing until it has been eaten.”',
+    later: { asks: ['“One of the five again,” says Ban Lian. She has been up all night, and is holding on to the door. “Take the water round, and look.”'], ends: [
+      '“Let that one sleep,” says Ban Lian. She looks at the bed a little longer than she needs to.',
+      'There is soup. The patient eats it very fast, remembers, and leaves two spoonfuls.',
+      'Ban Lian sits down there, and asks how the night was. It takes an hour to tell.',
+    ] },
   },
   {
     id: `${L}:leechDoctorsOfTanglehouse.dose`, title: 'We take no side', land: L, when: { done: [`${L}:leechDoctorsOfTanglehouse.ward`] },
@@ -439,7 +484,7 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
       ] },
       { is: 'choose', says: 'The spoon is in your hand.', options: [
         { id: 'redcord', label: 'The one from Redcord Watch', says: 'He swallows it, and is furious. In the morning the other is worse, and he is sitting beside him in his shirt, holding the bowl.' },
-        { id: 'nineleaf', label: 'The one from Nineleaf', says: 'He is well by noon, and quite unbearable about it. He stays two days longer than he needs to, so that they can leave by the same door.' },
+        { id: 'nineleaf', label: 'The one from Nineleaf', says: 'He is well by noon, and unbearable about it. He stays two days longer than he needs to, so that they can leave by the same door.' },
         { id: 'half', label: 'Half for each', says: 'It does each of them half as much good. They lie awake all night with nothing to do but talk. “We have never tried that,” says Ban Popo, and has it written down as a treatment.' },
       ] },
     ],
@@ -449,6 +494,11 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
     asks: ['“They know where to go,” says Great-uncle Ban. “You have only to sit there and be interesting. I have done it every day since I was sixty.” He is ninety-four, and as pink as a radish.'],
     parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'arm' }, { id: 'full', after: 45 }], spoilt: { up: 'You got up in the middle of its dinner. It is put back in the pool, to recover from you. Sit down again.' } }],
     end: 'It lets go by itself, round and drowsy. You feel light, and clean, and a little flattered.',
+    later: { asks: ['“Sleeve up,” says Great-uncle Ban, and moves over on the bench. “They heard you on the path.”'], ends: [
+      'It lets go, and he takes it on his palm. “You should be ashamed,” he tells it, and puts it back in the pool.',
+      'It lets go. Great-uncle Ban has fallen asleep, with four of his own still on.',
+      'It lets go. Somebody brings two biscuits, one for each of you. Great-uncle Ban eats both.',
+    ] },
   },
   // ---- The Green Ear
   {
@@ -482,9 +532,14 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
   // ---- Verdigris Cut
   {
     id: `${L}:verdigrisCut.seam`, title: 'Green with a blue edge', land: L, pay: { stones: 10 }, gives: { skill: 'mining' }, again: true, when: { hours: [6, 18] },
-    asks: ['“Green is nothing,” says Dun Yishi. “Everything is green here. My wife is green. What you want is green with a blue edge to it. That is copper which has not quite made up its mind.”'],
+    asks: ['“Green is nothing,” says Dun Yishi. “Everything is green here. My wife is green. What you want is green with a blue edge to it. That is copper which has not quite made up its mind. Four baskets of that.”'],
     parts: [{ is: 'marks', holding: 'pick', marks: marks('streak1', 'streak2', 'streak3', 'streak4'), spoilt: { plain: 'That was only a green stone. Dun Yishi carries it over to a wall that he is building out of other people’s mistakes. It is a good long wall. Begin again.' } }],
     end: 'Four baskets go down to the crusher. Your hands are green to the wrist. Three children come and hold theirs up beside yours, and win.',
+    later: { asks: ['“Blue at the edge,” says Dun Yishi. “My wife tells me that I say it in my sleep. Four baskets.”'], ends: [
+      'Four baskets go down to the crusher. The ox has heard them coming, and has started already.',
+      'The third basket is too heavy. Dun Xiaolü climbs out of it, and you put copper in instead.',
+      'Four baskets. Dun Yishi takes out one stone, spits on it, and puts it in his own pocket. “For my wife,” he says.',
+    ] },
   },
   {
     id: `${L}:verdigrisCut.fire`, title: 'Tell me what you see', land: L, pay: { itemId: 'copper_ingot' }, gives: { skill: 'forging' }, again: true,
@@ -497,6 +552,11 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
       { id: 'leave', label: 'To be left alone', tell: 'You say that it is one orange all the way across, like a persimmon, and hardly moves.' },
     ] }],
     end: 'It runs out into the sand like a bright thin snake, and lies still. Lao Yan bends down and listens until it has gone cold. “Copper,” she says, with great satisfaction.',
+    later: { asks: ['“Stand there, and say what it looks like,” says Lao Yan. She has given up telling you why.'], ends: [
+      'It runs out into the sand, and lies still. Lao Yan knocks the crust off it with a hammer, and hands you the end that is only warm.',
+      'It goes into the sand without a splash. From the path her daughter calls down to ask what it looks like. Lao Yan tells her, word for word, what you said.',
+      'It runs out clean. Lao Yan listens, and then moves a bucket with her foot, just before you would have stepped in it.',
+    ] },
   },
   {
     id: `${L}:verdigrisCut.bell`, title: 'A bell for the river', land: L, when: { done: [`${L}:verdigrisCut.fire`] },
@@ -519,9 +579,14 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
   // ---- The Temple of the Kind Serpent
   {
     id: `${L}:templeOfTheKindSerpent.bowl`, title: 'The evening bowl', land: L, pay: { itemId: 'calm_qi_pill' }, again: true, when: { hours: [17, 20] },
-    asks: ['Every evening a bowl of milk goes up the serpent stair, a hundred and eight steps, each cut like a scale. The young monk who takes it has a cold. The serpent is said not to mind being sneezed on. The cook minds.'],
+    asks: ['Every evening a bowl of milk goes up the serpent stair, a hundred and eight steps, each cut like a scale. The young monk who takes it has a cold. The serpent is said not to mind being sneezed on. The cook minds. Take it up for him, and do not spill.'],
     parts: [{ is: 'marks', inOrder: true, holding: 'bowl', marks: marks('kitchen', 'turn1', 'turn2', 'topStone'), spoilt: { spilt: 'A drop falls on the stair. The monk behind you kneels, wipes it up, and begs the step’s pardon. Go back and have the bowl filled again.' } }],
     end: 'You set it down at the top, on a stone with a round place worn in it. By morning it will be empty. There is also a cat here, and nobody at the temple has ever mentioned the two things together.',
+    later: { asks: ['The bowl stands at the foot of the stair, full to the brim. The cook is watching you from the kitchen door.'], ends: [
+      'You set it down on its round place. On the way back there are small wet paw marks on the stair, going up.',
+      'You set it down. Far below you two monks are arguing, very gently, about beans.',
+      'Last night’s bowl is at the top, licked clean, with a short grey hair on the rim. You take it down with you. Nobody asks about the hair.',
+    ] },
   },
   {
     id: `${L}:templeOfTheKindSerpent.sisters`, title: 'The two sisters', land: L,
@@ -570,8 +635,8 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
   },
   {
     id: `${L}:stillWood.breaths`, title: 'Forty breaths', land: L, gives: { insight: 'death' }, when: { realm: 3, done: [`${L}:leechDoctorsOfTanglehouse.bottle`] },
-    asks: ['The last warning post has no warning on it, only a number: 40. That is how many breaths it took somebody, with the brown bottle inside them, to reach the tree and come out again. Below it another hand has cut 31. Nobody has cut anything below that.'],
-    parts: [{ is: 'marks', inOrder: true, within: 150, marks: marks('lastPost', 'greyTrunk', 'dip', 'tree', 'farPost'), spoilt: { ran: 'You ran, and so you breathed. The ground comes up to meet you, quite kindly. You wake beside the post with a mouth that tastes of coins. Begin again, and walk.' } }],
+    asks: ['The last warning post has no warning on it, only a number: 40. That is how many breaths it took somebody, with the brown bottle inside them, to reach the tree and come out again. Below it another hand has cut 31. Nobody has cut anything below that. Drink yours here, and walk: to the tree, and out on the far side.'],
+    parts: [{ is: 'marks', inOrder: true, within: 150, marks: marks('lastPost', 'greyTrunk', 'dip', 'tree', 'farPost'), spoilt: { ran: 'You ran, and so you breathed. The ground comes up to meet you. You wake beside the post with a mouth that tastes of coins. Begin again, and walk.' } }],
     end: 'In the middle stands one tree in full flower. In all this wood it is the only thing that is still busy. You do not pick any. Beyond the far post a fly goes past, and you could kiss it.',
   },
   {
@@ -579,19 +644,29 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
     asks: ['Every twelfth day the tree drops something: one flower, or one seed, or a twig with a root on it. If it is still there the next morning it has turned to stone. You know the way in now, and how long you have.'],
     parts: [{ is: 'marks', inOrder: true, within: 120, marks: marks('greyTrunk', 'dip', 'tree', 'farPost'), spoilt: { ran: 'You breathed too deep and too soon. You are at the post again, looking at your own hands. Begin again, and walk.' } }],
     end: 'It is still soft. You carry it out inside your shirt. At the far post you say thank you, into a silence in which that is easily the loudest thing for years.',
+    later: { asks: ['It is the twelfth day again. Something is lying under the tree, and by tomorrow it will be stone.'], ends: [
+      'It is still soft. Next to it lay the last one, that nobody came for. It makes a very good stone, and you left it there.',
+      'You are past the far post before you dare to look at what you have. There is a drop of water on it, and that is moving.',
+      'You say thank you at the far post again. This time a frog answers, from a long way off.',
+    ] },
   },
   // ---- High Loosetop
   {
     id: `${L}:highLoosetop.bridges`, title: 'Hold on with your feet', land: L,
-    asks: ['“You will want to hold on with your hands,” says Luo Sheng, who works the basket. “Do not. Hold on with your feet, and use your hands to wave. They are all watching, and it is only polite.”'],
+    asks: ['“You will want to hold on with your hands,” says Luo Sheng, who works the basket. “Do not. Hold on with your feet, and use your hands to wave. They are all watching, and it is only polite. And do not look down.”'],
     parts: [{ is: 'marks', inOrder: true, marks: marks('firstBridge', 'swayBridge', 'schoolBridge', 'longBridge', 'honeyBridge', 'meetingDeck'), spoilt: { looked: 'You looked down. That is quite all right, they say, and lead you back to the first bridge, and talk to you about somebody’s wedding until your colour returns.' } }],
-    end: 'You have waved to nine people, and been handed a plum. “Now you are a neighbour,” says Luo Sheng. “Before that you were weather.”',
+    end: 'You have waved to everybody, and been handed a plum. “Now you are a neighbour,” says Luo Sheng. “Before that you were weather.”',
   },
   {
     id: `${L}:highLoosetop.honey`, title: 'At the pace of honey', land: L, pay: { stones: 8 }, again: true, when: { hours: [8, 17] },
     asks: ['The honey comes in at the top of the tree and is wanted at the bottom, and between the two are the bees, who have not been asked. “Go at the pace that honey goes,” says Cao Mifeng. “They know that pace. They will think you are some of it.”'],
     parts: [{ is: 'marks', inOrder: true, holding: 'honeyPot', marks: marks('comb', 'fork', 'ropeWalk', 'store'), spoilt: { ran: 'You hurried. That is how thieves go, and bees have known a good many thieves. Stand in the smoke until they lose interest, and begin again at the comb.' } }],
     end: 'One bee rides down with you on the lid, all the way, like an auditor. It watches the pot go on its shelf, and flies home.',
+    later: { asks: ['“Slowly,” says Cao Mifeng. “They are in a temper today. There was a wasp.”'], ends: [
+      'The pot goes on its shelf. Cao Mifeng pulls a sting out of her ear, and does not stop talking.',
+      'Three bees ride down with you on the lid. They get off at the second bridge.',
+      'You are down, and your sleeve is stuck to the pot. A small boy offers to see to the sleeve.',
+    ] },
   },
   {
     id: `${L}:highLoosetop.rope`, title: 'Whoever has the end may speak', land: L, when: { hours: [19, 23], done: [`${L}:highLoosetop.bridges`] },
@@ -617,6 +692,11 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
       { id: 'pan', says: 'It looks like the sea.' }, { id: 'simmer', after: 20, says: 'It looks like washing water.' }, { id: 'crust', after: 25, says: 'It looks like washing water with ideas.' }, { id: 'raked', after: 10 },
     ], spoilt: { left: 'You went to look at the frogs, and it caught. Now it looks like a road. Fill the pan again.' } }],
     end: 'It comes off in white plates. The younger son lays a piece on his sleeve and waits for it to melt, as he does every time.',
+    later: { asks: ['“There is the pan,” says Widow Xian. “You know what I want. Shout.”'], ends: [
+      'It comes off in white plates. Xian Er puts one on the window sill, and goes outside to see how it looks from there.',
+      'Widow Xian tastes it. “That was the big one,” she says. “He was furious.”',
+      'It comes off in plates. A frog has got into the shed. It looks at the heap, and then at you.',
+    ] },
   },
   {
     id: `${L}:saltFrogFarm.gotOut`, title: 'The frog that got out', land: L, when: { hours: [6, 18] },
@@ -640,6 +720,11 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
     asks: ['Every evening Widow Xian throws away a bowl of good supper. She does it with great care, on the first plank behind the last house, with a cover on it and a spoon. Tonight her knee is bad. “It is only scraps,” she says. “Mind the soup.”'],
     parts: [{ is: 'marks', inOrder: true, holding: 'supperBowl', marks: marks('stove', 'planks'), spoilt: { spilt: '“I have plenty more scraps,” says Widow Xian, and cuts up a whole fresh fish.' } }],
     end: 'Yesterday’s bowl is standing on the plank, washed. There is a small dried flower in it, of a kind that would kill a horse. She puts it in the jug with the others.',
+    later: { asks: ['“The knee,” says Widow Xian, and holds out the bowl. It has a cover on it, and a spoon, and a clean napkin. “Scraps.”'], ends: [
+      'The last bowl is standing on the plank, washed. The napkin is in it, folded into a frog.',
+      'The last bowl is there, washed. “Was it all eaten?” says Widow Xian. “By the ducks, I mean.”',
+      'On the last bowl there is a label, in a very small hand: “Safe.” Widow Xian peels it off, and puts it in her sleeve.',
+    ] },
   },
   // ---- The Hundred Drips
   {
@@ -657,6 +742,11 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
     asks: ['Your seat, for today, is wherever your pebble is. Wash in the trough before, so that it does not sting, and after, so that nobody will mind sitting next to you at supper.'],
     parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'trough' }, { id: 'seat' }, { id: 'stayed', after: 60 }, { id: 'washed' }], spoilt: { up: 'You got up between two drops. Both of them were yours. Sit down again.' } }],
     end: 'The keeper looks at your shoulder, and then at the pebble, and does not move it. “Tomorrow,” he says. “It is not a race. I had to say that to the one in seat eleven.”',
+    later: { asks: ['Your pebble is where it was. Wash in the trough before, and wash again after.'], ends: [
+      'The keeper looks at your shoulder, and hands you the towel. There are holes in it, from other people.',
+      'Two seats along somebody has been singing through their teeth the whole time. The song has a hundred verses.',
+      'The keeper moves your pebble on by a hair, steps back to look at it, and moves it back again.',
+    ] },
   },
   {
     id: `${L}:hundredDrips.eleven`, title: 'Seat eleven', land: L, when: { done: [`${L}:hundredDrips.closer`] },
@@ -669,7 +759,7 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
       { is: 'choose', options: [
         { id: 'keeper', label: 'Tell the keeper', says: 'He has lifted her out before you have finished speaking. He had been counting. “I was waiting for one of the five to come and say it,” he tells you. “Next time it will not be me who is here.”' },
         { id: 'carry', label: 'Carry her over to Tanglehouse', says: 'All the way across the ridge she explains to you how well she is. At the door the leech doctors say good evening to her, by name.' },
-        { id: 'tenth', label: 'Sit down in the tenth', says: 'It is dreadful in the tenth. After nine drops you say so, aloud. “Is it?” she says. “Oh, thank goodness.” And she gets up.' },
+        { id: 'tenth', label: 'Sit down in the tenth', says: 'It is dreadful in the tenth. After a few drops you say so, aloud. “Is it?” she says. “Oh, thank goodness.” And she gets up.' },
       ] },
     ],
   },
@@ -704,7 +794,7 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
     id: `${L}:mothMarket.follow`, title: 'After a white moth', land: L, when: { hours: [20, 24] },
     asks: ['At Mistpen, on the last post of the pens, there are sometimes white moths. If one of them leaves and you have no light with you, it is worth going after it. It looks back, or that is how it seems.'],
     parts: [{ is: 'marks', inOrder: true, marks: marks('lastPen', 'fernBank', 'fallenLog', 'tallyTree'), spoilt: { light: 'You struck a light, to see better. The moth goes to it, naturally, and there you both stand. Put it out, and begin again at the pens.' } }],
-    end: 'Under the trees it is darker than the night is. You stand still. Then the dark says politely, quite near your ear, “Mind the jars.”',
+    end: 'Under the trees it is darker than the night is. You stand still. Then the dark says, close to your ear, “Mind the jars.”',
   },
   {
     id: `${L}:mothMarket.bag`, title: 'A hand in the bag', land: L, again: true,
@@ -717,6 +807,11 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
       { id: 'nothing', label: 'Nothing', tell: 'You feel all round it, into the corners. The seller is breathing very evenly.' },
     ] }],
     end: '“Hm,” says the dark. There is some whispering. It seems that you have been moved to the list of those who are not to be told that it is an egg.',
+    later: { asks: ['“Something else tonight,” says a voice that smells of cloves. The mouth of the bag is held open for you.'], ends: [
+      '“Hm,” says the dark. A little way off somebody pays somebody.',
+      '“Yes,” says the seller, close to your ear. “Do not tell the next one. She has been feeling round in there since midnight.”',
+      'The bag is taken away. You hear it being shaken out, and filled again.',
+    ] },
   },
   {
     id: `${L}:mothMarket.jars`, title: 'Three jars alike', land: L,
@@ -738,6 +833,11 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
       { id: 'empty', label: 'The empty one', tell: 'There is nothing wrong with him, he says. He has been told something, and he has promised not to say it. He is purple.' },
     ] }],
     end: 'He puts his whole face into the drawer. When it comes out he is better, and she shuts it quickly behind him. “And another thing,” he says, and the cart moves off.',
+    later: { asks: ['The cart stops beside you. There is something the matter with the boy again. His grandmother folds her arms, and looks at you, and then at the drawers.'], ends: [
+      'He puts his face into the drawer, and comes out better. He tells you all about it, from the beginning.',
+      'She shuts the drawer behind him. He says thank you for himself, and then he says it for her.',
+      'It helps. She gives him a push between the shoulders, and the cart moves off. He is talking before the wheels turn.',
+    ] },
   },
   {
     id: `${L}:walkingMedicineCart.walk`, title: 'As far as the fork', land: L, when: { hours: [6, 18] },
@@ -765,7 +865,7 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
   },
   {
     id: `${L}:glowingRain.first`, title: 'Where it runs to', land: L, when: { hours: [20, 5], sky: ['rain'], done: [`${L}:glowingRain.sit`] },
-    asks: ['The caps do not light all at once. It only looks so. There is a first one, and then a next, and the light runs along the logs at about the pace of somebody walking home.'],
+    asks: ['The caps do not light all at once. It only looks so. There is a first one, and then a next, and the light runs along the logs at about the pace of somebody walking home. Go along with it, and mind where you put your feet.'],
     parts: [{ is: 'marks', inOrder: true, within: 150, marks: marks('firstCap', 'rootPlate', 'splitTrunk', 'mossBridge', 'ridgeEnd'), spoilt: { trod: 'You have put your foot on it, and that whole log goes dark. Stand still until it has forgiven you, and begin again at the first cap.' } }],
     end: 'It runs out at the end of the ridge. A long way below, in the side of a tree that could hold a village, there is one more light. That one is no mushroom. It goes out while you are looking at it.',
   },

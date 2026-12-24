@@ -97,3 +97,7 @@ All 99 have a use; 58 of them are shown to a person, so these lands lean on peop
 - So many quiet, moving endings in one land, the Battlefield above all: too much in a row?
 - "What he offers" at the kiln costs karma for a lesson, whatever is answered. Is that the bargain you want?
 - Unsworn House says "some of us think he knew" about the fall of Kunlun's sect. Does it sit well with the main story?
+
+## What the fourth reader asks (Soul Valley, Ghostlight Fens, Venom Jungle)
+- **Where to begin reading:** Palewater, "After dark" and "A line for somebody else's letter", then the Field of Stopped Arrows (Soul Valley); Eelward, "Why nobody fishes today" (Fens); the Envoy's Tomb, "Nine drafts", and the Salt-Frog Farm (Jungle).
+- Most of Soul Valley is about the dead and the forgotten. Too much, or right for the place?

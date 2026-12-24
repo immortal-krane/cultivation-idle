@@ -20,7 +20,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
           { says: 'They still write the names, then? All twelve of us could write. I hope that nobody has written mine. It would be so hard to explain.', when: [did('conventOfWrittenNames.page')] },
         ],
         asks: [
-          { id: 'rule', ask: 'Ask her what the rule was', says: '“Sweep, and do not look at the wall where the marks are.” There were eleven others. They were mostly about onions.' },
+          { id: 'rule', ask: 'Ask her what the rule was', says: '“Sweep, and do not look at the wall where the marks are.” There were eleven more rules. They were mostly about onions.' },
           { id: 'why', ask: 'Ask why they stayed so long', says: 'It was only ever one hand. Nobody moves house for one hand.' },
           { id: 'garden', ask: 'Ask about the garden', says: 'It lies south of here, under the water, where there are no lights. Something moved in. It was so shy that we did not like to say anything.' },
           { id: 'white', ask: 'Ask whether she minds about the white', says: 'I owe Sister Bao an onion. We had bet an onion. She is not here to be paid, so I have planted it for her by the step. It has come up, and now I have to sweep round it.', when: [{ used: `${L}:unlitQuarter.flower` }, { chose: `${L}:unlitQuarter.flower`, as: 'spark' }] },
@@ -31,7 +31,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
       { id: 'marks', name: 'The gate pillar', use: 'Read the marks', text: [{ says: ['Somebody has cut a line in the pillar for every year, one hand’s width above the last, with a name beside it: whose turn it was to look.', 'The lines go down into the water. You can feel them with your fingers for as far as your arm will reach.', 'The topmost has no name. It says: “All out. Left the lamp for Heng.”'] }] },
       { id: 'book', name: 'The swollen book', use: 'Look at the book', text: [{ says: ['It lies open on a drying rack, with a bowl of rice husks under it, for the damp.'] }, { says: ['It is almost its own size again. Somebody has put a flat stone on it, to remind it.'], when: [did('hallOfLevelWater.leaves')] }], offers: [`${L}:hallOfLevelWater.leaves`] },
       { id: 'shelf', name: 'The shelf that stayed dry', use: 'Read along the shelf', text: [{ says: ['Most of the ink has gone for a swim and come back somewhere else on the page. What can still be read:', '“The third month. The kitchen has begun to lean. Sister Bao says that it was always so, and that we are the ones who lean.”', '“The ninth month. The frogs have moved into the drill court. They are better at it.”'] }] },
-      { id: 'seat', name: 'A mat under the bell', use: 'Sit down', text: [{ says: ['The mat is dry. It is the only thing here that has never been told about the water.'] }], seat: 'Through the floor you can feel the fen going by, in no particular hurry.' },
+      { id: 'seat', name: 'A mat under the bell', use: 'Sit down', text: [{ says: ['The mat is dry. It is the only thing here that has never been told about the water.'] }], seat: 'Through the floor you can feel the fen going by. Now and then it moves the bell, and the bell very nearly rings.' },
     ],
   },
   {
@@ -106,7 +106,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
         id: 'jiao', name: 'Old Jiao', who: 'He tries every bowl for Lampwick, by ear.', look: 'oldMan', offers: [`${L}:whitepan.fault`],
         lines: [
           { says: 'Speak up. Not you. The bowl.' },
-          { says: 'Forty years, and only one got past me. A man rowed home by it. He did get home. He told me so for two hours.', when: [days('jiao', 2)] },
+          { says: 'In all my years only one got past me. A man rowed home by it. He did get home. He told me so for two hours.', when: [days('jiao', 2)] },
           { says: 'With you here I can hear the seventh kind of wrong again. I had thought that they had stopped making it.', when: [did('whitepan.fault'), days('jiao', 4)] },
           { says: 'I have put my stool on a slant, two fingers under the left leg. You would not believe how many of them were only leaning.', when: [{ used: `${L}:whitepan.wheel` }, { chose: `${L}:whitepan.wheel`, as: 'front' }] },
         ],
@@ -168,7 +168,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
       {
         id: 'sang', name: 'Sang Yan', who: 'He smokes the eels, and worries.', look: 'townsman',
         lines: [
-          { says: 'Willow for the colour, alder for the taste. Reed for people who say that they cannot tell.' },
+          { says: 'Did you come over the planks? All of them? Was there one that moved? The fourth one moves. I have told them about the fourth one.' },
           { says: 'You will have heard me at the moot. I have two small ones. I was the last to vote, and I still count the planks at night.', when: [did('eelward.moot')] },
           { says: 'My youngest takes up the plank. He wanted a hat for it. He sleeps in the hat.', when: [chose('eelward.moot', 'night')] },
         ],
@@ -190,7 +190,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
     ],
     things: [
       { id: 'lock4', name: 'The lock with a red rag', use: 'Look at the lock', text: [{ says: ['The gate has been propped open with a boot tree. The rag is new. It is always new.'] }, { says: ['The gate stands open. Someone has laid a towel on the post, folded, the good one.'], when: [did('eelward.wedding')] }] },
-      { id: 'platform', name: 'The moot platform', use: 'Read the marks on the post', text: [{ says: ['There is a line on the post for each number of people, as high as the water comes. Nine. Ten. Eleven. The line for twelve has a small drawing of a foot beside it.'] }], seat: 'With only one person on it, the platform rides high and rather proud.' },
+      { id: 'platform', name: 'The moot platform', use: 'Read the marks on the post', text: [{ says: ['There is a line on the post for each number of people, as high as the water comes. Nine. Ten. Eleven. The line for twelve has a small drawing of a foot beside it.'] }], seat: 'With only one person on it, the platform rides high. A frog climbs out as far as the line for nine, and looks at you.' },
     ],
     changed: [{ id: 'handrail', when: [chose('eelward.moot', 'stay')] }],
   },
@@ -245,7 +245,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
     things: [
       { id: 'gate', name: 'The words over the gate', use: 'Read them', text: [{ says: ['NOBODY OWES ANYTHING HERE.', 'Under it, much smaller: “Please shut the gate. There are goats.”'] }] },
       { id: 'wall', name: 'The name wall', use: 'Read along the wall', offers: [`${L}:conventOfWrittenNames.asked`], text: [{ says: ['Nine thousand names, in columns. Beside each are a few words, and no two sisters ever agreed what those ought to be.', '“Hu San. Owed me a bucket.” “Lady Wei. Afraid of frogs, and went in after the boy.” “Name not known. Good teeth.”'] }] },
-      { id: 'bell', name: 'The bell on the shore', use: 'Look at the bell', text: [{ says: ['It was cast with a flat note in it on purpose. A sweet bell, they found, made people wait for the rest of the tune.'] }], seat: 'You sit with your back against the bell post. It is a good place for having nothing to say.' },
+      { id: 'bell', name: 'The bell on the shore', use: 'Look at the bell', text: [{ says: ['It was cast with a flat note in it on purpose. A sweet bell, they found, made people wait for the rest of the tune.'] }], seat: 'You sit with your back against the bell post. In the garden somebody is telling a goat to put that down.' },
     ],
   },
   {
@@ -280,7 +280,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
     ],
     things: [
       { id: 'sign', name: 'Two signs on one post', use: 'Read the signs', text: [{ says: ['The upper one says: NOT TOO LONG.', 'The lower one, in another hand: NOT TOO SHORT.', 'A third nail has been put in underneath, for visitors, and nothing has ever hung on it.'] }] },
-      { id: 'bench', name: 'The stone bench', use: 'Sit down', text: [{ says: ['It is warm right through, and a little hollow in two places, side by side.'] }], seat: 'The steam goes up past you and becomes the only cloud in the fens that anybody has met.' },
+      { id: 'bench', name: 'The stone bench', use: 'Sit down', text: [{ says: ['It is warm right through, and a little hollow in two places, side by side.'] }], seat: 'The steam goes up past you. Somewhere in it two people are disagreeing about a towel.' },
     ],
   },
   {
@@ -290,11 +290,11 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
       { id: 'post', name: 'A post with a rope on it', use: 'Look at the rope', text: [{ says: ['The rope is wet, and every so often it goes tight and hums. By day there is nothing at the other end but fen.'] }, { says: ['The rope hangs slack now. Whatever was pulling at it has got where it was going.'], when: [did('barrowThatFloats.steer')] }], offers: [`${L}:barrowThatFloats.line`] },
       { id: 'crew', name: 'Twelve clay oarsmen', use: 'Look at the crew', hidden: { until: [did('barrowThatFloats.line')] }, offers: [`${L}:barrowThatFloats.oars`, `${L}:barrowThatFloats.steer`], text: [
         { says: ['They were all made by one person, who was good at hands and had no gift for ears. Each has a cushion. The cushions are real, and have been turned.'] },
-        { says: ['Their hands are in their laps. You had not noticed before that one of them is smiling. It may have been the light.'], when: [did('barrowThatFloats.steer')] },
+        { says: ['Their hands are in their laps. One of them is smiling. It may be the light.'], when: [did('barrowThatFloats.steer')] },
       ] },
       { id: 'rao', name: 'The inner room', use: 'Look in', hidden: { until: [did('barrowThatFloats.oars')], hint: 'The inner door has a tide behind it. It will not open while the crew are idle.' }, text: [
         { says: ['There is a long shape under a boat cloak, and a pair of oars, crossed. On the wall it says: “I took everybody over. It was asked of me to go up to heaven, and I said, who has the boat?”'] },
-        { says: ['The cloak has been pulled up a little further over the shoulders. Through the turf, quite clearly, you can hear somebody beating a sheet.'], when: [chose('barrowThatFloats.steer', 'lastLight')] },
+        { says: ['The cloak has been pulled up a little further over the shoulders. Through the turf you can hear somebody beating a sheet.'], when: [chose('barrowThatFloats.steer', 'lastLight')] },
       ] },
     ],
     changed: [
@@ -310,7 +310,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
         id: 'luo', name: 'Luo Ganxie', who: 'He has the inn, and the boot stove.', look: 'host', serves: ['bed', 'market'], offers: [`${L}:dryFoot.boots`],
         lines: [
           { says: 'Boots there, you here. Boots are fourteen hours, people are usually nine.' },
-          { says: 'You have come back with both feet dry. That makes nineteen guests this year. I keep a list.', when: [days('luo', 2)] },
+          { says: 'You have come back with both feet dry. That makes eleven guests this year. I keep a list.', when: [days('luo', 2)] },
           { says: 'They asked after you. The boots. Well, a man came in asking after boots.', when: [chose('dryFoot.boots', 'wear')] },
           { says: 'I would like the straw ones back some time. They were my wedding shoes. There is no hurry, it did not last.', when: [chose('dryFoot.boots', 'straw')] },
           { says: 'I do not mind, by the way. I thought about it for the whole of an evening. I have moved my own pair one place along on the stove, so that there is room beside them.', when: [{ used: `${L}:dryFoot.boots` }, { chose: `${L}:dryFoot.boots`, as: 'straw' }] },
@@ -355,7 +355,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
     people: [],
     things: [
       { id: 'hook', name: 'The last lamp hook', use: 'Look at the hook', offers: [`${L}:unlitQuarter.wall`], text: [{ says: ['Beyond this the fen is simply not there. Your lamp leans toward the dark, like a dog that has smelt something.'] }, { says: ['The dark comes up to the hook and stops, with its toes on the line. It seems to know your step.'], when: [did('unlitQuarter.flower')] }, { says: ['The dark comes up to the hook and stops, with its toes on the line. From the hook a rope goes into it, neither slack nor tight.', 'If you lay a hand on it you are given two small tugs. You give two back. That seems to be the whole of the conversation.'], when: [{ used: `${L}:dryFoot.punt` }] }] },
-      { id: 'garden', name: 'The night garden', use: 'Feel your way in', hidden: { until: [did('unlitQuarter.wall')] }, offers: [`${L}:unlitQuarter.flower`], text: [{ says: ['Beds, edged with tiles. Somebody has gone on weeding them. By the feel of it, they do not have hands.'] }, { says: ['Beds, edged with tiles. In one of them a place has been cleared all round, with great care. By the feel of it there is a flower in the middle, open, and beside it another that was not there before.'], when: [{ used: `${L}:unlitQuarter.flower` }, { chose: `${L}:unlitQuarter.flower`, as: 'pick' }] }], seat: 'It is quite dark whether your eyes are open or shut. After a time you stop checking which.' },
+      { id: 'garden', name: 'The night garden', use: 'Feel your way in', hidden: { until: [did('unlitQuarter.wall')] }, offers: [`${L}:unlitQuarter.flower`], text: [{ says: ['Beds, edged with tiles. Somebody has gone on weeding them. By the feel of it, they do not have hands.'] }, { says: ['Beds, edged with tiles. In one of them a place has been cleared all round, with great care. By the feel of it there is a flower in the middle, open, and beside it another that was not there before.'], when: [{ used: `${L}:unlitQuarter.flower` }, { chose: `${L}:unlitQuarter.flower`, as: 'pick' }] }], seat: 'It is dark whether your eyes are open or shut. After a time you stop checking which.' },
       { id: 'sundial', name: 'Something round, on a pillar', use: 'Feel what it is', hidden: { until: [did('unlitQuarter.wall')] }, text: [{ says: ['It is a sundial. There are letters round the edge, and you read them with a finger: “I COUNT ONLY THE BRIGHT HOURS.”', 'It has had a restful few centuries.'] }] },
     ],
   },
@@ -431,7 +431,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
       {
         id: 'ge', name: 'Ge Feiyan', who: 'She was the last courier on the line.', look: 'oldWoman', offers: [`${L}:reedWalkersLine.line`, `${L}:reedWalkersLine.quiet`],
         lines: [
-          { says: 'You weigh too much. Everybody does. It is mostly worry.' },
+          { says: 'You weigh too much. Take off the coat. And the boots. What have you got in that ring, bricks?' },
           { says: 'I did it once in a gale, with a cheese. It is the cheese that people remember.', when: [days('ge', 2)] },
           { says: 'Nothing broken. In my day I would have had to be jealous of you.', when: [did('reedWalkersLine.quiet')] },
         ],
@@ -441,7 +441,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
         id: 'qin', name: 'Qin Man', who: 'Her last pupil. She has the rescue punt.', look: 'youthFemale', offers: [`${L}:reedWalkersLine.letter`],
         lines: [
           { says: 'Go on, try it! I have the punt right here. I am not hoping for anything.' },
-          { says: 'She counted eleven broken. It was nine. I never say, she likes it when somebody is worse than me.', when: [did('reedWalkersLine.line')] },
+          { says: 'She counted ten broken. It was nine. I never say, she likes it when somebody is worse than me.', when: [did('reedWalkersLine.line')] },
           { says: 'You did what with the letter? I have been asking her for that letter since I was ten.', when: [did('reedWalkersLine.letter')] },
         ],
       },
@@ -458,11 +458,11 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
       {
         id: 'peat', name: 'Grandfather Peat', who: 'He cuts peat. He has another name, and has forgotten where he put it.', look: 'oldMan', offers: [`${L}:grandfatherPeatsFarm.kept`, `${L}:grandfatherPeatsFarm.cow`],
         lines: [
-          { says: 'Dry, is it? Then it is not peat yet. Come back in a week.' },
+          { says: 'Leave the wet ones. Everybody wants to lift the wet ones. I have my back from the wet ones.' },
           { says: 'Whitepan burns more of it than I can cut. All that patience, and they make it into soup bowls.', when: [days('peat', 2)] },
           { says: 'I have been thinking about who ties a bow and then loses the shoe. I do not sleep as I used to.', when: [did('grandfatherPeatsFarm.kept')] },
         ],
-        asks: [{ id: 'lights', ask: 'Ask about the traveller and the light', says: 'He came through here at dusk and asked the way. I told him: follow the cow. He said that he had a light to follow. He was quite pleased about it.' }],
+        asks: [{ id: 'lights', ask: 'Ask about the traveller and the light', says: 'He came through here at dusk and asked the way. I told him: follow the cow. He said that he had a light to follow. He was very pleased about it.' }],
       },
       {
         id: 'shuan', name: 'Shuan', who: 'His grandson.', look: 'youthMale',
@@ -491,7 +491,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
           { says: 'He has written again. He wants to know what I look like. I have said: rather like the weather.', when: [did('studyOnElevenPosts.netMaker')] },
           { says: 'All those years they were quite dry. I find that a comfort. It is not the one that I asked for.', when: [chose('studyOnElevenPosts.soldier', 'leave')] },
           { says: 'A man with a cart has them now? Then somebody is reading my address, at least, out loud, on a road.', when: [chose('studyOnElevenPosts.soldier', 'on')] },
-          { says: 'I have stopped being angry with him for being angry with me. It has left a good deal of room on the desk.', when: [chose('studyOnElevenPosts.soldier', 'back')] },
+          { says: 'I have stopped being angry with him for being angry with me. It has left a lot of room on the desk.', when: [chose('studyOnElevenPosts.soldier', 'back')] },
         ],
         asks: [
           { id: 'eleven', ask: 'Ask why there are eleven posts', says: 'There were twelve. I came out one morning, and the twelfth was going away. It had been a heron.' },

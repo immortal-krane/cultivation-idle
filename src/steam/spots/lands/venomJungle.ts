@@ -34,7 +34,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
       {
         id: 'slab', name: 'A plain slab', use: 'Look at it',
         text: [{ says: ['It has no name on it, no dates, and no warning. Somebody has cut one line near the edge: “Please knock.” The knuckles of a great many people have worn a hollow there.'] }],
-        seat: 'It is warm from the day, and level, and nothing under it is in a hurry.',
+        seat: 'It is warm from the day. Once, a long way down, somebody turns a page.',
       },
       {
         id: 'clerk', name: 'The stone clerk', use: 'State your business', offers: [t('envoysTomb.doors')],
@@ -43,7 +43,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
           { says: ['“You are down as looking round,” says the clerk. “Nobody has crossed it out. Go on through.”'], when: [{ did: t('envoysTomb.doors') }] },
           { says: ['“You read it, then,” says the clerk. “I have written ‘seen by a visitor’. I did not write that you were wrong. There is no column for it.”'], when: [{ chose: t('envoysTomb.message'), as: 'read' }] },
           { says: ['The clerk has a second pile on his desk now. It has nine sheets in it, and he squares up the edges when he thinks that you are not looking.'], when: [{ chose: t('envoysTomb.message'), as: 'file' }] },
-          { says: ['The clerk has put down his brush. In the register, under “Delivered”, stands a single stroke, and the ink is still wet.', '“One waits,” he says. “And then it is only a stroke. I do not know what else I expected.” He looks at it for a good while.'], when: [{ did: 'fallenBattlefield:parleyTable.message' }] },
+          { says: ['The clerk has put down his brush. In the register, under “Delivered”, stands a single stroke, and the ink is still wet.', '“One waits,” he says. “And then it is only a stroke. I do not know what else I expected.”'], when: [{ did: 'fallenBattlefield:parleyTable.message' }] },
         ],
       },
       { id: 'shelf', name: 'The shelf in the third room', use: 'Go up to it', offers: [t('envoysTomb.message')], hidden: { until: [{ did: t('envoysTomb.doors') }], hint: 'Three doors, and all of them shut.' }, text: [{ says: ['There is dust everywhere but on one place, as long and as wide as a letter. Below it stand a basket and a book, and a register with a string and a pencil.'] }] },
@@ -224,7 +224,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
       {
         id: 'sui', name: 'Auntie Sui', who: 'She makes the rope.', look: 'townswoman', offers: [t('ropewater.strand')],
         lines: [
-          { says: 'Do not step over it. Go round. It has forty people on it every day, and it has never once been stepped over.' },
+          { says: 'Do not step over it. Go round. It has half the bank on it every day, and it has never once been stepped over.' },
           { says: 'The vine comes down from High Loosetop. They grow it, I twist it. They will not cross on it, they say that it is too low.', when: [{ met: 'sui', days: 2 }] },
           { says: 'I slept. I got up at midnight to make sure that I was asleep, and I was.', when: [{ did: t('ropewater.strand') }] },
         ],
@@ -288,7 +288,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
           { says: ['It knows you, and moves over. There is room on the step for two.'], when: [{ did: t('saltFrogFarm.gotOut') }] },
         ],
       },
-      { id: 'step', name: 'The edge of the boards', use: 'Sit down', text: [{ says: ['Under your feet the swamp turns over in its sleep.'] }], seat: 'The air is bad here, and you breathe it carefully, in very small amounts, and find that you have never paid so much attention to breathing.' },
+      { id: 'step', name: 'The edge of the boards', use: 'Sit down', text: [{ says: ['Under your feet the swamp turns over in its sleep.'] }], seat: 'The air is bad, and you take it in small sips. Behind you the frog is eating something that crunches.' },
     ],
   },
   {
@@ -305,7 +305,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
           { says: ['One tree holds up everything that is left. Its roots come down round the throne like fingers round a cup. They have been careful not to break it.'] },
           { says: ['You know now whom the tree belongs to. Its trunk goes up just behind where a small boy’s head would have been.'], when: [{ did: t('stranglerCourt.records') }] },
         ],
-        seat: 'You sit among the roots and not on the throne, which would be much less comfortable. Something above you goes on growing, at its usual pace.',
+        seat: 'You sit among the roots and not on the throne. A monkey has the throne.',
       },
       { id: 'records', name: 'The record room', use: 'Go in', offers: [t('stranglerCourt.records')], hidden: { until: [{ did: t('stranglerCourt.seats') }] }, text: [{ says: ['Shelves to the ceiling, and on the shelves a fine brown dust that was once the opinions of everybody who mattered.'] }] },
       { id: 'washHouse', name: 'The wash house', use: 'Look in', text: [{ says: ['Four basins in a row, for a king and three guests. Beside the last stands a fifth, very low, with a step in front of it. On the rim somebody has scratched a boat.'] }] },
@@ -371,7 +371,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
       {
         id: 'scales', name: 'He Zhong', who: 'She keeps the weighing house.', look: 'stallholder', serves: ['market'],
         lines: [
-          { says: 'It weighs what it weighs. If you do not like it, take some of it out, and it will weigh something else.' },
+          { says: 'Put it down. Not there, that is the one for camels. And take your thumb off it.' },
           { says: 'A sack from the sand gains a pound in our air overnight. The merchants know. They always want to sell in the morning.', when: [{ met: 'scales', days: 2 }] },
         ],
       },
@@ -403,7 +403,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
     ],
     things: [
       { id: 'webs', name: 'The webbed canopy', use: 'Look up', text: [{ says: ['For three hundred metres the trees are hung with cloth. It lifts and falls all together when the desert breathes in. By day dark shapes go up and down the edges of it, mending, and one can hear them: a sound like somebody drawing a finger along a table.'] }] },
-      { id: 'leanTo', name: 'The bench at the lean-to', use: 'Sit down', text: [{ says: ['It stands exactly one pace outside the longest reach anybody has measured. The measuring is marked on the ground, with a date.'] }], seat: 'You sit under the edge of all that patience. Nobody up there has ever finished, and nobody up there seems to mind.' },
+      { id: 'leanTo', name: 'The bench at the lean-to', use: 'Sit down', text: [{ says: ['It stands exactly one pace outside the longest reach anybody has measured. The measuring is marked on the ground, with a date.'] }], seat: 'A small one lets itself down as far as your hat, has a look, and goes up again.' },
     ],
   },
   {
@@ -470,7 +470,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
       {
         id: 'innerDoor', name: 'The inner room', use: 'Go in', hidden: { until: [{ did: t('greenEar.notes') }], hint: 'A door, sealed from the other side with a neat strip of wax.' }, offers: [t('greenEar.lastJar')],
         text: [
-          { says: ['He is sitting up quite straight. There is nothing terrible about it. He looks like a man who has been told that it will not be long now.'] },
+          { says: ['He is sitting up straight. There is nothing terrible about it. He looks like a man who has been told that it will not be long now.'] },
           { says: ['His hands are still held as they were, round the shape of a jar. You have put a cup of water between them. It seemed worse to leave them with nothing.'], when: [{ chose: t('greenEar.lastJar'), as: 'feed' }] },
           { says: ['The two of them sit there. The humming has stopped, or else it has become too slow for you.'], when: [{ chose: t('greenEar.lastJar'), as: 'rest' }] },
         ],
@@ -550,7 +550,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
     things: [
       { id: 'stair', name: 'The serpent stair', use: 'Look at it', text: [{ says: ['A hundred and eight steps in three loops, each cut like a scale, so that from the sea the whole headland seems to be something asleep. On the lowest a boatman has carved: “Eighty-nine.” He must have stopped there.'] }] },
       { id: 'bell', name: 'The boat bell', use: 'Read the rope', text: [{ says: ['A tag on the rope says: “Once for a boat. Twice for a boat in trouble. If you ring it because you want to, ring it softly, and we shall pretend to look.”'] }] },
-      { id: 'headland', name: 'The end of the headland', use: 'Sit down', text: [{ says: ['Brown water on one side of the rocks, blue on the other, and a line between them that is never quite where it was.'] }], seat: 'The river arrives and the sea takes it in, and neither of them makes anything of it.' },
+      { id: 'headland', name: 'The end of the headland', use: 'Sit down', text: [{ says: ['Brown water on one side of the rocks, blue on the other, and a line between them that is never quite where it was.'] }], seat: 'A row of gulls is sitting on the water, exactly along the line.' },
     ],
   },
   {
@@ -560,7 +560,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
       {
         id: 'post', name: 'The last warning post', use: 'Read it', offers: [t('stillWood.breaths')],
         text: [
-          { says: ['There are eight posts round the wood. The first seven say, in seven hands, that you should turn back. This one says 40, and under that, 31.', 'You listen. There is no fly, no frog and no leaf. You had not known how much of silence is usually insects.', 'At Tanglehouse, on the eastern ridge, they make a brown bottle for people who will not listen.'] },
+          { says: ['There are eight posts round the wood. The first seven say, in seven hands, that you should turn back. This one says 40, and under that, 31.', 'You listen. There is no fly, no frog and no leaf. Most of what you call silence is insects.', 'At Tanglehouse, on the eastern ridge, they make a brown bottle for people who will not listen.'] },
           { says: ['40. 31. There is room below for another, and a sharp stone lying ready. You weigh it in your hand and put it down again. You counted. That will do.'], when: [{ did: t('stillWood.breaths') }] },
           { says: ['There are eight posts round the wood. The first seven say, in seven hands, that you should turn back. This one says 40, and under that, 31. At Tanglehouse, on the eastern ridge, they make a brown bottle for people who will not listen.', 'Under the numbers is a red cord, tied low. That one is not a warning. It is for whoever comes out.'], when: [{ used: 'southernWilds:cordsEnd.cord' }] },
         ],
@@ -606,7 +606,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
         lines: [
           { says: 'Do I get stung? Of course I get stung. I take their honey. I should think less of them if they did not.' },
           { says: 'We send the rope down to Ropewater and the honey nowhere. We have never had any left over to send.', when: [{ met: 'cao', days: 2 }] },
-          { says: 'The one that rode down with you has told the others. They have been calling you something. It is quite a short word.', when: [{ did: t('highLoosetop.honey') }] },
+          { says: 'The one that rode down with you has told the others. They have been calling you something. It is a short word.', when: [{ did: t('highLoosetop.honey') }] },
         ],
       },
       {
@@ -616,7 +616,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
           { says: 'What does one do with one’s feet, on a thing that does not answer?', when: [{ met: 'oldest', days: 2 }] },
           { says: 'She threw us a rope, my grandmother said, the woman with the garden. All the way from her tree to this one, in the dark. That was the first bridge. We have mended it so often that there is none of it left, and it is still that one.', when: [{ did: t('highLoosetop.rope') }] },
         ],
-        asks: [{ id: 'leaves', ask: 'Ask about the four leaves', says: 'I am still on the third. He goes and stands by the door, and does not open it. So I went and stood by the basket. It was very good. I stood there for some time. I may do it again next year.', when: [{ used: `${L}:greenEar.lastJar` }, { chose: `${L}:greenEar.lastJar`, as: 'rest' }] }],
+        asks: [{ id: 'leaves', ask: 'Ask about the four leaves', says: 'I am still on the third. He goes and stands by the door, and does not open it. So I went and stood by the basket. It was very good. I may do it again next year.', when: [{ used: `${L}:greenEar.lastJar` }, { chose: `${L}:greenEar.lastJar`, as: 'rest' }] }],
       },
       {
         id: 'boy', name: 'Ge Doudou', who: 'He is seven, and has seen the ground.', look: 'childBoy',
@@ -629,7 +629,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
     ],
     things: [
       { id: 'basket', name: 'The basket', use: 'Look at it', text: [{ says: ['Room for four, or for two and a pig. A bell hangs beside it, with a sign: “Ring, and wait. If nobody comes it is raining and we are having soup. Ring again.”'] }] },
-      { id: 'deckEdge', name: 'The edge of the deck', use: 'Sit down', text: [{ says: ['Seventy metres of nothing, with parrots in it.'] }], seat: 'The whole tree leans a little, and then leans back. After a time you stop sitting on it and are only part of what is swaying.' },
+      { id: 'deckEdge', name: 'The edge of the deck', use: 'Sit down', text: [{ says: ['Seventy metres of nothing, with parrots in it.'] }], seat: 'The whole tree leans a little, and then leans back. Below you a parrot is crossing on the rope bridge, on foot.' },
     ],
   },
   {
@@ -671,7 +671,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
       {
         id: 'keeper', name: 'Xiang Bu', who: 'He keeps the shelf for Myriad Beast Mountain.', look: 'oldMan', offers: [t('hundredDrips.closer'), t('hundredDrips.sit'), t('hundredDrips.eleven')],
         lines: [
-          { says: 'It does not make you strong. It asks your skin a question, a hundred times over, and your skin gets tired of saying no.' },
+          { says: 'Shirt off. Boots you may keep. If you are going to faint, faint backwards. In front of you there is a drop.' },
           { says: 'I sat in the first seat once. I was twenty. I remember thinking that it was not so bad, and then I remember a different month.', when: [{ met: 'keeper', days: 2 }] },
           { says: 'Your pebble is that one, with the white line. I chose it so that I should find it again. Some of them all look alike.', when: [{ did: t('hundredDrips.closer') }] },
           { says: 'She is well. She sits in seat ninety, and tells the new ones to go slowly. They do not believe her. But they have heard it once.', when: [{ did: t('hundredDrips.eleven') }] },
@@ -709,7 +709,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
           { says: ['An hour of light a day, and he has laid it out so that nothing shades anything. The beans have been climbing the same three poles for eight hundred years, and dropping their own seed at the foot.'] },
           { says: ['Something has been set out on the lid of the coffin since you were here: one onion, clean, with the top cut off. The stone guards are looking straight ahead.'], when: [{ did: t('tombWithItsDoorOutside.garden') }] },
         ],
-        seat: 'It smells of earth that somebody has been good to. Whatever is in the ground here is in no hurry to come out of it, except for the beans.',
+        seat: 'It smells of earth that somebody has been good to. A bean drops out of its pod, and rolls as far as your boot.',
       },
     ],
   },
@@ -763,7 +763,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
         lines: [
           { says: 'She says good morning. She says that you have come a long way. She says that it is none of her business. She says a great deal, once you know how to look.' },
           { says: 'We do Saltvine, then the temple, then Ropewater, then Saltvine. If you miss us, stand still. We come round.', when: [{ met: 'grandson', days: 2 }] },
-          { says: 'I asked her last night whether I always get it right. She laughed so hard that nine drawers came open.', when: [{ did: t('walkingMedicineCart.walk') }] },
+          { says: 'I asked her last night whether I always get it right. She laughed so hard that six drawers came open.', when: [{ did: t('walkingMedicineCart.walk') }] },
         ],
       },
     ],
