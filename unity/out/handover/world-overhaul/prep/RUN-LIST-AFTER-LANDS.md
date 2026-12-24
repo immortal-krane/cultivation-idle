@@ -6,7 +6,7 @@ Written 2026-12-24 by `cleanup-1-4`, on paper, for the time after B3c. No Unity,
 - **Almost every reviewed draft is in the code already.** Of the 146 drafts on this PC, two still go in with the lands (B3b), two wait (home), one must not go in as it is. The rest are in, or a newer draft took their place. How this was checked: at the end.
 - **So the next pack waits for drafts, not for machine time.** Fights releases 2 to 7, life in the world 4 to 8 and all the land mends below are not written yet.
 - **Three packs are enough:** C1 how one moves, C2 beasts and land mends, C3 the home. About 11 to 13 hours of machine time in all, *est.*, without the drafting.
-- **Something can fill C1 at once:** "Doors first" (branch `steam-doors`) is written and approved. It wants one small mend first (C1, "The doors"), the owner's yes to the merge, and a pack.
+- **Something can fill C1 at once:** "Doors first" (branch `steam-doors`) is written and approved. Its game code is cleared as of `5b91dd79`; one line of its check is to be mended before the pack (C1, "The doors"). It wants the owner's yes to the merge, and a pack.
 
 | Pack | What the player gets | Lands built | Ready today | Machine time, *est.* |
 | --- | --- | --- | --- | --- |
@@ -35,7 +35,7 @@ Written 2026-12-24 by `cleanup-1-4`, on paper, for the time after B3c. No Unity,
 | Fights 3, walking and camera | not by name | **drafted and cleared** (`5-walking-and-camera`) | pack | `Walker`, `Rig`, `FollowCamera` | C1 |
 | Fights 4, flying | not by name | **drafted and cleared** (`6-flying`) | pack | `Walker`, `SwordFlight`, `Trail`, `FollowCamera`, `Soundscape` | C1 |
 | Fights 5, the mount comes when called | not by name | **drafted and cleared** (`7-mount-called`, as of `6045795f`) | pack | `Mount`, `Rig`, `Herd`'s road-finding, `BeastMotion` | C1 |
-| Doors first (`steam-doors`, `1407e6e4`) | **yes** (`docs/world-plan/progress.md` on that branch) | written; its page tests passed and it compiled, by its own notes. Its Unity side read by me 24 Dec: **not cleared: the elders' stories, and the check's save** (C1, "The doors"). Never used in a packed game | merge, new `engine.js`, pack | `Cultivation`, `Doorway`, `EngineHost`, `Folk`, `Household`, `MapScreen`, `SaveCheck`, new `DoorTour`; `src/steam`; 13 files in `src/ui` | C1, last |
+| Doors first (`steam-doors`, `5b91dd79`) | **yes** (`docs/world-plan/progress.md` on that branch) | written; its page tests passed and it compiled, by its own notes. Its Unity side read by me 24 Dec: **game code cleared**; one line of `StoryTour.cs` to mend before the pack (C1, "The doors"). Never used in a packed game | merge, new `engine.js`, pack | `Cultivation`, `Doorway`, `EngineHost`, `Folk`, `Household`, `MapScreen`, `SaveCheck`, new `DoorTour`; `src/steam`; 13 files in `src/ui` | C1, last |
 | Life 5, people wait out a storm in the shelters | not by name (question 2 below) | **drafted and cleared** (`living-world/5-shelter-from-the-storm`, as of `d3ea3ecb`). It adds one to three people at each of 161 shelters. Never run in the game | pack, and the road list below | `Crowd`, new `Crowd.Road`, `ShelterTour`, `SaveCheck`; `Resources/ShelterRoads.txt` | C1, after fights 3 (`SaveCheck` needs it first) |
 | Life 4, animals drink, start, creep up, sleep | not by name (question 2 below) | **drafted and cleared** (`living-world/4-animals`, as of `c6410442`). Never run in the game. Check: `-savecheck herdlife -shots`, and `-land willowmere` for water, then `-dullherd`, where every (new) line must say FAIL; then the four hunts runs. Fights 6, if it comes, goes in first, and this is cut again | pack | `Herd`, new `Herd.Life`, `HerdLifeTour`, `Beast`, `SoundBeasts`, `SaveCheck` | C2 |
 | Fights 6, kinds fight by different rules; terrors' habits | **question open** | not drafted | pack; five clips for second blows | `Herd`, `Beast`, `Hunts` | C2, only on a yes |
@@ -106,20 +106,20 @@ From `KNOWN-ISSUES.md`, `AFTER-16-LANDS.md` and the first findings of B2's check
 9. `-calm`, `-lighter`, and the frame times against the last pack, nothing else running.
 10. By hand: slide along a river bank, run and stop, fly along a cliff, call the mount in a town, and call it and then walk into a hunting ground: the call must end.
 
-## The doors (branch `steam-doors`, tip `1407e6e4`)
+## The doors (branch `steam-doors`, tip `5b91dd79`)
 Read and tried on paper, 24 December. The merge is the owner's to allow. **`steam-lore` and `world-save` stay out.**
 
 **What clashes**
 - **Lines of code: nothing.** Git merges it into main (`714fe28c`) without a conflict, no uncommitted file here is touched by it, and it lies cleanly over the three movement drafts.
-- **What it does: side stories that wait for a word. Half mended in `1407e6e4`, not cleared.** Townspeople are right now: a page of theirs counts as an answer (23 beats). **Elders are not** (I missed them the first time): from Qi Refining's sixth stage every elder of a sect opens a page too, and 15 beats wait on `elder|`. They never begin for whoever has got that far. In `Stories.cs`, `Look`, let any page count, `bool page = folk.PageOpen;`: `them` has already made sure whose it is.
-- **The checks cannot see it.** The save of `stories` and `folk` (`handover/folk/newborn.cjs`) is still a mortal, and pages open with Qi Refining, the sects' at its sixth stage. So there everybody still answers with a line, and `stories` would say PASS with either fault in. It needs a second run on a save with `realm: 1, stage: 7`, as the doors' own has, and a FAIL if no page ever opened in it. On that save `FolkTour`'s "has a word to say" for elders must take a page as well.
+- **What it does: side stories that wait for a word. Mended in `5b91dd79`, cleared by reading.** A page of whoever the story waits for counts as their answer: townspeople (`1407e6e4`), and now the sects' elders (15 beats). One's own bag, opened beside them, does not. My own proposal, to let any page count, would have got that wrong.
+- **The checks: a second save is there, one line is still wrong.** `story-check.py <name> qi` and `doors-check.py folk` play a cultivator at Qi Refining 7. But `StoryTour` says FAIL when no page opened in a land's run, and it counts common townspeople, who never have one. A land whose stories only ask for townspeople (Willowmere, Kunlun, the Southern Wilds and others) can so FAIL with nothing wrong. Only elders should be able to FAIL it. `StoryTour.cs` goes into the pack, so **mend it before the pack**. Neither run has been tried.
 - **`StoryTour` closing the page hides nothing:** PASS still asks that the beat itself showed, and a page without its beat says FAIL. One rare false FAIL: a named person nearer than the townsperson answers instead. The page's own "Close" is not pressed there.
 - **Later drafts.** `home-2-unity` must be cut again after it (C3). Fights 2 and life 4 and 5 touch none of its files.
 
 **Which pack: C1, as its last commit.** No land is built for it and the save keeps its shape (170 on both sides). If it is not allowed or not mended in time, C1 goes without it and it takes the next pack.
 
 **How to merge, once allowed** (the session that wrote it, nobody else working in those files, nothing staged)
-1. The elders' mend and the second save on the branch, read again, and their page tests: `npm test -- src/steam/door src/steam/mapWords --maxWorkers=4`.
+1. The one line of `StoryTour.cs` mended and read. Then the page tests (448 passed at `5b91dd79`, by the author's word): `npm test -- src/steam/door src/steam/mapWords --maxWorkers=4`.
 2. `git merge --no-ff steam-doors` on main. It also brings plans, checked data for new places and Blender code for the soul sect; nothing of these reaches the pack.
 3. `node unity/tools/sync-shared.mjs --fresh`, which packs the new `engine.js`. Without it the doors do not open and the map has no filters. Then compile and pack.
 
