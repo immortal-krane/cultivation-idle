@@ -136,6 +136,12 @@ He was sent to stop a war. His crane went lame on the way, and he arrived a day 
 
 *Kept:* a sheet with one word on it; or a receipt from a stone clerk; or an envoy’s brush, with nine hairs left.
 
+*It is good for something:* shown to redDust:bittersweetVale.fan: “Stop,” reads Fan Bo. “Stop what? Is there no more of it? What I should have put…” You tell him about the eleven pages, and the nine days. He opens his mouth. One can see that there is a good deal in there. He shuts it again, and looks at the one word as if it stood at the top of a very long stair.
+
+*It is good for something:* shown to redDust:ironAbacusHall.xie: Xie Wen reads it on both sides. “‘Received, nine drafts, for filing.’ After a thousand years, and with a flourish.” There is a silence, such as other people keep for a sunset. “No arrears,” says Xie Wen. “Not one. Does he need anybody?”
+
+*It is good for something:* stands on your shelf at home: A brush with nine hairs left. It will do one word, if the word is short. You often wonder what he used it for, and you have not gone back to look.
+
 ### A stall with a very high door
 
 *Look in.* *Hidden: seen after “What is your business?”.*
@@ -223,6 +229,7 @@ She counts at the gate.
 - *After 2 days of speaking with Miao Shu:* I counted you yesterday as well. You are one.
 - *After “The same number home”:* I have to tell nobody anything today. It is lovely.
 - *After “The one left over”:* It has been shouting since it heard you on the road. Uncle says that it is worse than a dog. I have written that down, because I think that it is praise.
+- **Ask her how far she has got.** *(once you have brought out what you kept from something at The Drum Holes, if you chose “count” in something at The Drum Holes)* Twenty-eight. I did the goats, and then Uncle, and then the hens. There is a twenty-nine in the way that I do not care for. But I can see it from here.
 
 **The same number home** (06:00 to 17:00, once a day)
 
@@ -252,7 +259,9 @@ Three kids were born in one night, and a goat has two sides. The third stands in
    - **Boot.** It answers to it at once. So, from then on, does everybody’s left foot.
    - **Your own name.** All day long you hear yourself being told to get down off things. By evening you are quite proud of yourself.
 
-*Kept:* a goat at Thornfold that shouts when it sees you.
+*Kept:* a sleeve with a bite out of it, from a goat.
+
+*It is good for something:* used at venomJungle:thornfold.washingLine: You hang it up with the others, as everybody does. When you come back for it there is a patch sewn on, at the height that a goat can reach, in the same brown thread as all the rest. Nobody will say who did it. From the pen somebody is shouting at you.
 
 ### Old Mother Ke
 
@@ -278,6 +287,12 @@ She makes the cheese.
 *Gives:* a lesson in cuisine.
 
 *Kept:* a cheese that will outlive you; or a grey cheese, white inside; or a cheese in a leaf.
+
+*It is good for something:* stands on your shelf at home: A cheese. Once a year you knock on it, and each time it sounds a little better. It has been mentioned in two wills, and only one of those is yours.
+
+*It is good for something:* shown to southernWilds:tentsOfLongGrass.muren: Muren cuts off a corner, and chews, and stops chewing. “I shall have to take this to my mother,” he says. He is away for a good while. When he comes back the cheese is half as big. “She wants to know who,” says Muren. “I said, a friend. She said, ‘No. Who TAUGHT them?’ She is putting her boots on.”
+
+*It is good for something:* shown to venomJungle:lastDryBed.driver: Sadik unwraps it, and smells the leaf for a long time. “So this is how it is, underneath them?” he asks. “Green? And a little as if something had died, but pleasantly?” You say that it is very like that. He eats it slowly, with his eyes shut, standing in the sun.
 
 ### Bai Cisu
 
@@ -308,6 +323,7 @@ The hedge is older than the village, and it has seven holes in it. “Stop six,�
 *Look at it.*
 
 - Fourteen shirts, and two and a half sleeves too few. Every one has been mended at the same height, which is as high as a goat can reach with its feet on the fence.
+- *Once you have brought out what you kept from “The one left over”:* Fifteen shirts. Every one has been mended at the same height, and one of them is yours. / A small goat is standing with its front feet on the fence. It has got as far as the cuff. When it sees you it shouts, with its mouth full.
 
 **Being known here**
 
@@ -365,7 +381,9 @@ A horse here cannot be caught. She can be asked. It takes some days, and on most
 
 *Gives:* a deed for the craft’s next rank.
 
-*Kept:* a grey mare on the flats who knows your step.
+*Kept:* a few long grey hairs, off a flat stone.
+
+*It is good for something:* shown to southernWilds:tentsOfLongGrass.rina: Su Rina winds one of them round her finger. “The grey one,” she says. “She let you?” You say that it was more the other way about. For the first time Su Rina looks at you as she looks at people who have come in out of the rain with a foal. “My uncle laid salt for her for two summers,” she says. “She ate the salt.”
 
 Owner: [ ] yes  [ ] changes:
 
@@ -420,7 +438,13 @@ She is the eldest of the four elders.
 
 *Gives:* a little insight into the Dao of Gu.
 
-*Kept:* a jar on the ninth shelf that taps; or a jar on the ninth shelf that flutters; or a jar on the ninth shelf that is thinking.
+*Kept:* a red thread from a jar that taps; or a red thread from a jar that flutters; or a red thread from a jar that is thinking.
+
+*It is good for something:* used at venomJungle:ninthJarHouse.quietHall: You sit down on the last mat, and lay the thread on the empty place beside it. After a while there is a tapping, from three rooms away and nine shelves up. You tap back, on the floor. Two mats along is somebody who is supposed to have been past noticing anything for an hour. They smile.
+
+*It is good for something:* shown to venomJungle:mothMarket.mothwife: It is taken out of your hand in the dark. “Oh,” says the one with the cage. “Somebody has got a new one.” You feel a very small draught on your cheek, and another, and then nine of them, all about the thread. “They want to know whether it is coming out,” she says. “You must tell them, not before it asks.”
+
+*It is good for something:* shown to southernWilds:rootSagesTree.sage: You lay the thread on his knee. You say that there is a jar at the other end of it, and that the jar is thinking. He considers this. A snail goes up the wall beside him, and after a time comes down again. “What about?” says the Root Sage.
 
 ### Tang Mian
 
@@ -429,6 +453,7 @@ She runs both kitchens, theirs and ours.
 - *First:* That pot is for people. That pot is for jars. Nobody has died of mixing them up, but there was a very quiet week.
 - *After 2 days of speaking with Tang Mian:* You do not smell of anything today. They like that. So do I.
 - *After “Four feeds”:* Your chalk line is still on the board. I went round it when I washed it.
+- *Once you have brought out what you kept from “The last jar”, if you chose “Wet the feed, and ask it” in “The last jar”:* It has a pan of its own now, with a lid. No beetle. I ask it what it would like, and then it likes what there is. I wish that I could say so of the others.
 
 **Four feeds** (once a day)
 
@@ -483,6 +508,7 @@ There are three feeding books in the library, and no two agree. “Each was righ
 *Sit down.*
 
 - Mats in rows, and between every two mats a place for a jar.
+- *Once you have brought out what you kept from “Lids off, and go and have tea”, if you chose “The old centipede’s” in “Lids off, and go and have tea”:* Mats in rows, and between every two mats a place for a jar. Your thread is lying where you put it, by the last one. Somebody has drawn a ring round it in chalk, and nobody else sits there. / From up the stairs comes a tap, and a pause, and a tap.
 - *Sitting here:* You sit, and so does the jar beside you. One of you is breathing.
 
 **Being known here**
@@ -735,6 +761,8 @@ The clerks of the Southern Ling wrote everything down, and most of it has been e
 
 *Kept:* four lines of gossip.
 
+*It is good for something:* marks The Tomb with Its Door Outside on your map.
+
 ### The wash house
 
 *Look in.*
@@ -754,6 +782,7 @@ He fishes from the ledge at dawn. He is blind. *04:00 to 10:00.*
 - *First:* Third step from the bottom, there was a leaf. You have brought it down on your shoe. Thank you.
 - *After 2 days of speaking with Yan Jing:* It is you. You breathe in before you say good morning, and then you do not say it.
 - *After “Known by how they rise”:* The Aunt has been asking for you. She came up twice, very near, and went off again.
+- *Once you have brought out what you kept from something at The Woman Who Fishes Without a Line:* I left the line at home yesterday. I caught as much as I generally do, and nobody got hurt. Do not tell my sister. She has bought a bigger pan.
 - **Where does the water go?** Out at the bottom, and north, inside the hill. I put a red float in once. My sister found it below the nine falls, twelve days after. She said that it looked rested.
 - **Your name means “eye”** Yes. My mother chose it before we knew. She wanted to change it, and I would not let her. It is the best joke I own.
 
@@ -859,6 +888,7 @@ He drives camels, and has never been under a tree.
 - *First:* It is true that they drip? All of them? And people simply walk underneath?
 - *After 2 days of speaking with Sadik:* She eats from nobody else. She has tried it, for politeness, and spat it out.
 - *After “She does not accept it”:* It is settled now. We do the sand together, she and I, and the trees can come to us if they want anything.
+- *Once you have brought out what you kept from “A cheese that is yours”, if you chose “A fig leaf from down the road” in “A cheese that is yours”:* I ate the leaf as well. Was one to eat the leaf? Then I have had some tree. I have told them so at home, and nobody there has ever had any.
 
 **She does not accept it** (only once)
 
@@ -983,6 +1013,7 @@ Her son. He has the dispensary.
 - *After 2 days of speaking with Ban Zhong:* I write on the label what it is, what it is for, and what it is not for. The third is always the longest.
 - *After “The brown bottle”:* When you have used the bottle, bring it back. I do not want it for the glass. I should like to have one that came back.
 - *After “Forty breaths”:* There it is. Empty. I have put it on the shelf over the door, where I can see it from here.
+- **Ask why he writes on the bottom.** *(once you have brought out what you kept from “The brown bottle”)* So you turned it over. Hardly anybody does, in time. ‘Walk. Do not run.’ I put it there because by then they are holding the thing upside down, for the last drop. It is the one label of mine that anybody ever reads to the end.
 
 **The brown bottle** (only once)
 
@@ -999,6 +1030,8 @@ Her son. He has the dispensary.
 
 *Kept:* a brown bottle sealed with wax.
 
+*It is good for something:* used at venomJungle:stillWood.post: You leave the wax alone, and read the label. It says what it is, and what it is for, and, at much greater length, what it is not for. It is not for courage. Then you turn the bottle over. On the bottom Ban Zhong has scratched something, very small: “Walk. Do not run.”
+
 ### Ban Lian
 
 His daughter. She has the guest ward.
@@ -1006,6 +1039,7 @@ His daughter. She has the guest ward.
 - *First:* If you could be ill a little more quietly. That one has only just dropped off.
 - *After 2 days of speaking with Ban Lian:* I wanted to be a hunter. Then I saw them all come in, one after the other, on doors.
 - *After “Somebody here is perfectly well”:* People come in with nothing at all the matter, because here somebody asks how they slept. I did not know that about people. You saw it straight away.
+- *Once you have brought out what you kept from something at Nettle Glen:* It hangs over the third bed now: ‘It is mostly the sitting.’ Father has read it. He did not say anything. But there are two chairs in here this morning, and I only ever had the one.
 
 **Somebody here is perfectly well** (07:00 to 19:00, once a day)
 
@@ -1124,6 +1158,10 @@ Sixty years of one man’s patience, in a jar the size of two fists. It has slep
 
 *Kept:* something green that likes to be asked; or four palm leaves about patience.
 
+*It is good for something:* shown to venomJungle:ninthJarHouse.tang: It walks down your arm and along the edge of the stove, and looks into the one pot, and then into the other. Tang Mian holds her breath. It sits down exactly half way between them. “Oh dear,” she says. “Now I shall have to cook a third.” She is already reaching for the small pan.
+
+*It is good for something:* shown to venomJungle:highLoosetop.oldest: Grandfather Ge reads all four, and then he reads them again from the end. “Sixty years,” he says. “And after that he was done?” He shakes his head a little. He is sorry for the man, one can see that. “He had shut the door in the very first year,” says Grandfather Ge. “I should call that hasty.”
+
 Owner: [ ] yes  [ ] changes:
 
 ## Verdigris Cut
@@ -1186,7 +1224,13 @@ Ropewater wants a bell. When the boat is out in the steam, somebody has to know 
 
 *At the end:* Two porters carry it down to the river on a pole, and it rings at every step. For a whole day the valley knows exactly where they are.
 
-*Kept:* the filings of a sweet bell; or the filings of a loud bell; or a bell on the river that was never filed.
+*Kept:* the filings of a sweet bell; or the filings of a loud bell; or the file that you put down.
+
+*It is good for something:* shown to ghostlightFens:conventOfWrittenNames.one: One rubs a pinch of it between her fingers, and listens to them. “That was sweet,” she says. “Ours is flat, on purpose. A sweet one makes people wait for the rest of the tune.” She looks along the shore, both ways. Then she rubs just a little of it into the rim of the bell, where nobody will see.
+
+*It is good for something:* shown to soulValley:listenerOnTheNorthLip.tan: Old Tan wets a finger, picks up some of it, and holds it to his good ear, if that is the good one. “HERE,” he says, much too loudly. He looks round at his wall. “That is what it says. HERE.” He tips the filings into the twelfth cup from the left, and sets it back with great care.
+
+*It is good for something:* stands on your shelf at home: A coarse file, nearly new. It is the only tool in the house that is there on account of something you did not do with it.
 
 ### Dun Xiaolü
 
@@ -1311,6 +1355,7 @@ Owner: [ ] yes  [ ] changes:
 
 - There are eight posts round the wood. The first seven say, in seven hands, that you should turn back. This one says 40, and under that, 31. / You listen. There is no fly, no frog and no leaf. You had not known how much of silence is usually insects. / At Tanglehouse, on the eastern ridge, they make a brown bottle for people who will not listen.
 - *After “Forty breaths”:* 40. 31. There is room below for another, and a sharp stone lying ready. You weigh it in your hand and put it down again. You counted. That will do.
+- *Once you have brought out what you kept from something at Cord's End:* There are eight posts round the wood. The first seven say, in seven hands, that you should turn back. This one says 40, and under that, 31. At Tanglehouse, on the eastern ridge, they make a brown bottle for people who will not listen. / Under the numbers is a red cord, tied low. That one is not a warning. It is for whoever comes out.
 
 **Forty breaths** (from Core Formation, after “The brown bottle”, only once)
 
@@ -1416,6 +1461,7 @@ He has never been down.
 - *First:* I am seventy-eight, and I have never been down. I have been meaning to since the spring that I was thirty. I should not like to rush it.
 - *After 2 days of speaking with Grandfather Ge:* What does one do with one’s feet, on a thing that does not answer?
 - *After “Whoever has the end may speak”:* She threw us a rope, my grandmother said, the woman with the garden. All the way from her tree to this one, in the dark. That was the first bridge. We have mended it so often that there is none of it left, and it is still that one.
+- **Ask about the four leaves.** *(once you have brought out what you kept from “The last jar”, if you chose “Leave the lid on, and let them be” in “The last jar”)* I am still on the third. He goes and stands by the door, and does not open it. So I went and stood by the basket. It was very good. I stood there for some time. I may do it again next year.
 
 **Whoever has the end may speak** (19:00 to 23:00, after “Hold on with your feet”, only once)
 
@@ -1723,6 +1769,7 @@ She breeds the white moths, and talks to them. *20:00 to 04:00, comes with the v
 - *First:* They are not lamps. They only know where I am. If you follow one, you arrive.
 - *After 2 days of speaking with the one with the cage:* I send out nine and I get back nine. If one is late, it has met somebody who was lost.
 - *If you chose “Take it out” in “A moth in the lowest web”:* One of mine came home with a thread of spider silk round its foot, and told me about you. It dances it. You have a very odd walk, in moth.
+- *Once you have brought out what you kept from “Lids off, and go and have tea”, if you chose “The younger moth’s” in “Lids off, and go and have tea”:* I send out nine and I get back nine, and lately all nine of them are late. They go round by the ninth shelf. It seems that somebody there leaves a window open. I blame you.
 
 ### Dark cloth between the trees
 

@@ -79,7 +79,7 @@ export const RED_DUST_TASKS: Task[] = [
     ],
   },
   {
-    id: `${COMPASS}.noon`, title: 'When the shadows meet', land: L, gives: { insight: 'earth' }, keep: 'a page on the first idea of a formation', when: { hours: [11, 13], sky: ['clear'] },
+    id: `${COMPASS}.noon`, title: 'When the shadows meet', land: L, gives: { insight: 'earth' }, keep: 'a page on the first idea of a formation', use: { is: 'show', to: 'soulValley:ninefoldArrayField.geng', says: 'Geng Wuyou reads it on his knees. “‘The hare wakes everybody,’” he says. “But this is for children.” He reads it again. “I came in at the second year. Nobody ever told me that there was a first.” He looks along the chalk, as far as it goes, and then he rubs out one small stroke at the very beginning.' }, when: { hours: [11, 13], sky: ['clear'] },
     asks: ['Four of the stones have a handle cut in them, and a sign: a hare, a ladder, a well, a gate. They turn, if you lean. What is written on the fallen platform was meant for children: “The hare wakes everybody. Nobody fetches water before the gate is open. The ladder is for afterwards, when we are caught.”'],
     parts: [{ is: 'solve', says: 'Turn the four stones in the order the lesson gives.', right: ['hare', 'gate', 'well', 'ladder'], wrong: 'It is a pleasant walk, and not one you had meant to take. When your feet have finished you are at the fallen platform, facing the other way.', turns: [
       { id: 'well', label: 'Turn the stone with the well' }, { id: 'ladder', label: 'Turn the stone with the ladder' }, { id: 'hare', label: 'Turn the stone with the hare' }, { id: 'gate', label: 'Turn the stone with the gate' },
@@ -112,7 +112,11 @@ export const RED_DUST_TASKS: Task[] = [
     end: 'He puts it on the rack with the others to dry. There are more of them than there are people here, you notice. Bo Ke has noticed that you have.',
   },
   {
-    id: `${REED}.home`, title: 'Four who might go back', land: L, sub: 'Shu Ran, at the porridge', keep: { walk: 'four names in the evening roll', word: 'a letter of thanks from Elder Fang, two lines long', quiet: 'a grey sash, washed' }, when: { hours: [6, 21], done: [`${REED}.smoke`] },
+    id: `${REED}.home`, title: 'Four who might go back', land: L, sub: 'Shu Ran, at the porridge', keep: { walk: 'a leaf of the evening roll, with four names on it', word: 'a letter of thanks from Elder Fang, two lines long', quiet: 'a grey sash, washed' }, use: {
+      walk: { is: 'show', to: `${L}:hollowReedCamp.bo`, says: 'Bo Ke does not look at the names. He looks at the seal. “That is a real one,” he says. He holds it to the light, and tilts it. “It is crooked! They are in a hurry, every evening, and they put it on crooked! And I have been doing them straight!” He has to go out and walk up and down.' },
+      word: { is: 'show', to: `${L}:templeOfUndeliveredLetters.cha`, says: 'Old Cha reads it at arm’s length, and turns it over to see how hard the brush went in. “He leaned forward,” he says. “Look at the tails. There is a heap of spoilt paper under his table as high as that.” He gives it back to you by the corners. “I never carried one that was two lines long and had not taken somebody a week.”' },
+      quiet: { is: 'opens', at: `${L}:hollowReedCamp.rack`, says: 'You peg it up at the end of the line, next to the passes. It is the only thing on the rack that is real. By the evening nobody has said a word about it, and four people have found something to do at that side of the boat.' },
+    }, when: { hours: [6, 21], done: [`${REED}.smoke`] },
     asks: ['“Seven of us would not go back for a peach of immortality,” says Shu Ran. “But I hear four of them talking at night. The gate takes back anybody who comes on their own feet before the month is out. After that it is Elder Fang who comes, on his.”'],
     parts: [
       { is: 'marks', says: 'Find the four, and hear them.', marks: [
@@ -136,7 +140,7 @@ export const RED_DUST_TASKS: Task[] = [
     end: 'The bell goes, and they go, and it is suddenly so quiet that you can hear the well. It ticks a little, like something cooling.',
   },
   {
-    id: `${WELL}.salt`, title: 'Who salts the well', land: L, sub: 'Shi Qing', keep: 'a water skin of the Shi family’s', when: { hours: [22, 4] },
+    id: `${WELL}.salt`, title: 'Who salts the well', land: L, sub: 'Shi Qing', keep: 'a water skin of the Shi family’s', use: { is: 'show', to: `${L}:dustwheelCircle.shao`, says: 'Auntie Shao uncorks it, and smells it, and pours a little into a cup. She tastes. “That is water,” she says. She tastes again. “Then what have I been cooking with?” She asks what they charge for it. You tell her: one coin, and they lend you the coin.' }, when: { hours: [22, 4] },
     asks: ['Three mornings this month the water has been salt. “It is sweet by noon,” says Shi Qing, “but the people who come in the morning do not come in the afternoon. They tell each other. I sat up myself on two nights, and those were the nights that nothing happened.”'],
     parts: [
       { is: 'marks', says: 'Look for what is white, by lamplight.', inOrder: true, holding: 'lamp', marks: [
@@ -185,7 +189,11 @@ export const RED_DUST_TASKS: Task[] = [
     end: 'The other bank is standing in the water up to its belts, all sixty of it, cheering. It turns out that they cheer whoever wins. It is the losing that they argue about.',
   },
   {
-    id: `${ROPES}.bank`, title: 'The right bank and the wrong one', land: L, keep: { east: 'a blue thread, from the east bank', west: 'a brown thread, from the west bank', rock: 'a wet boot, from the middle' }, when: { done: [`${ROPES}.wedding`, `${ROPES}.freight`] },
+    id: `${ROPES}.bank`, title: 'The right bank and the wrong one', land: L, keep: { east: 'a blue thread, from the east bank', west: 'a brown thread, from the west bank', rock: 'a wet boot, from the middle' }, use: {
+      east: { is: 'show', to: `${L}:twinRopes.ye`, says: '“Blue,” says Old Ye. She looks at your wrist, and goes to the back, and comes out with a stool. She sets it down in front of you with a bang. It has four legs. The whole room turns round to look at it. “For guests from over there,” she says. “I would not have it said that you fell off.”' },
+      west: { is: 'show', to: `${L}:twinRopes.jin`, says: '“Brown,” says Madam Jin. “And walks in at my front door!” You are given the best table, so that everybody can see you, and she puts the dish down in front of you with her own hands. “Carp,” says Madam Jin, between her teeth. It has cost her a good deal. The whole room has stopped chewing.' },
+      rock: { is: 'opens', at: `${L}:twinRopes.rock`, says: 'You had taken it back to the boy, and he did not want it. His foot has grown. You wedge it upright in the crack at the top of the rock, with a pebble inside, so that the wind will not have it. You could not say what it is for. But when you look back from the bank there is something out there that is at home.' },
+    }, when: { done: [`${ROPES}.wedding`, `${ROPES}.freight`] },
     asks: ['You have been here long enough to be asked. Everybody in Twin Ropes wears a thread on the wrist, blue or brown. “It means nothing at all,” says the ferryman, and waits to see which you will take.'],
     parts: [{ is: 'choose', says: 'Blue is for the east bank, brown for the west.', options: [
       { id: 'east', label: 'The east bank', says: 'They are richer over here, and very kind about it. Somebody has already told the west. You can tell by the sound.' },
@@ -344,7 +352,7 @@ export const RED_DUST_TASKS: Task[] = [
     end: 'It comes down slowly, in two halves. He holds out his hand, and one of them lands in it.',
   },
   {
-    id: `${ARROW}.volley`, title: 'The night of the volley', land: L, gives: { insight: 'strength' }, keep: 'a handful of old arrowheads', when: { every: { days: 15, on: 7 }, hours: [22, 2], done: [`${ARROW}.bank`] },
+    id: `${ARROW}.volley`, title: 'The night of the volley', land: L, gives: { insight: 'strength' }, keep: 'a handful of old arrowheads', use: { is: 'show', to: 'soulValley:fieldOfStoppedArrows.archer', says: 'He may not turn his head, so you hold them out in front of him on your palm. They are red with rust, and nothing like his. “Those came down,” he says. You say yes, all in one night, and that there are trees there now, grown out of the shafts. He is silent for a long time. “So that is what comes after it,” he says.' }, when: { every: { days: 15, on: 7 }, hours: [22, 2], done: [`${ARROW}.bank`] },
     asks: ['One night in each half month it is heard again: the whole of it, from the first string to the last. Nothing comes down that you could pick up. All the same, Old Ge says, he has seen what it does to a hat. Stand where it did not fall.'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       { id: 'gap', says: 'You stand in the strip that is as wide as a cart. Somebody says one word, a long way behind you, and four hundred strings answer.' },
@@ -397,7 +405,11 @@ export const RED_DUST_TASKS: Task[] = [
     end: 'You come back with one clean pot and three eggs. The cook looks at the eggs for a while. “They can’t spare those,” he says, and puts them in tomorrow’s.',
   },
   {
-    id: `${THIEVES}.raid`, title: 'The rich one', land: L, sub: 'Both sisters', keep: { join: 'your share, in a knotted cloth', warn: 'a bow from a caravan master who did not know why', feed: 'a wooden spoon with three notches' }, when: { hours: [5, 19], done: [`${THIEVES}.pots`] },
+    id: `${THIEVES}.raid`, title: 'The rich one', land: L, sub: 'Both sisters', keep: { join: 'your share, in a knotted cloth', warn: 'a bow from a caravan master who did not know why', feed: 'a wooden spoon with three notches' }, use: {
+      join: { is: 'show', to: `${L}:bittersweetVale.mao`, says: 'She opens the cloth and puts her nose in. “Seed corn,” says Auntie Mao. “That is out of somebody’s spring.” She does not ask how you came by it. She looks at you as if she were deciding on a drawer. Then she ties it up again, with a better knot, and writes on it where it had been going. “There is a cart on Thursday,” she says.' },
+      warn: { is: 'show', to: `${L}:ironAbacusHall.sheng`, says: 'You make her the bow just as he made it, low, with his hat off, to a hill with nobody on it. Captain Sheng knows it at once. “Walks, and puts a boy up in his seat,” she says. “I have escorted him. He never knows why a thing has gone well. So he thanks all of it, to be on the safe side.” She bows back to you, for the hill.' },
+      feed: { is: 'shelf', line: 'A wooden spoon with three notches in the handle, very neat and very deep. She cut one each time somebody asked her whether the soup was ready. Nobody asked a fourth time.' },
+    }, when: { hours: [5, 19], done: [`${THIEVES}.pots`] },
     asks: ['A page out of Red Ledger’s book says that the next caravan is rich. The sisters have it between them on the rock. “He is a liar about everything except money,” says the elder. The younger is sharpening something. “Go and look,” she says. “You have an honest face. It is wasted on you.”'],
     parts: [
       { is: 'marks', says: 'Lie on the ledge and look them over as they pass.', marks: [
@@ -438,7 +450,7 @@ export const RED_DUST_TASKS: Task[] = [
     end: 'You all three stand and look at it. “Well,” says Pu’s wife, “now it wants only water.” Then she looks round, at the settling tank, and the beds, and the washing.',
   },
   {
-    id: `${DRY}.water`, title: 'Open it slowly', land: L, sub: 'Pu’s wife, A-Lan', keep: 'a copper cup with a rivet in it', when: { done: [`${DRY}.breaks`] },
+    id: `${DRY}.water`, title: 'Open it slowly', land: L, sub: 'Pu’s wife, A-Lan', keep: 'a copper cup with a rivet in it', use: { is: 'map', place: 'venomJungle:verdigrisCut', name: 'Verdigris Cut' }, when: { done: [`${DRY}.breaks`] },
     asks: ['“If you open that,” says A-Lan, “it goes through my kitchen.” Nobody had said it aloud until now. She is not angry. She has lived in eleven places, and was just beginning to like this one.'],
     parts: [
       { is: 'marks', says: 'There is a dry room behind the second break, with a door, and a hook for a coat.', holding: 'bundle', marks: marks('beds', 'stove', 'washing', 'kettle') },
@@ -466,7 +478,7 @@ export const RED_DUST_TASKS: Task[] = [
     end: 'It goes into the pigeonhole for tomorrow’s cart. “Forty years I carried them,” says Old Cha. “Do you know what is in them? The weather. They nearly all begin with the weather.”',
   },
   {
-    id: `${LETTERS}.late`, title: 'Thirty-one years late', land: L, sub: 'Brother Shouxin', keep: 'a dried fig, in paper', when: { hours: [6, 18] },
+    id: `${LETTERS}.late`, title: 'Thirty-one years late', land: L, sub: 'Brother Shouxin', keep: 'a dried fig, in paper', use: { is: 'opens', at: `${L}:templeOfUndeliveredLetters.hall`, says: 'You find the pigeonhole where the letter ought to have been all that time. It has a number, and nothing in it. You put the fig there, in its paper. When one thinks of it, that is thirty-one years late as well, and it has kept.' }, when: { hours: [6, 18] },
     asks: ['It fell behind the shelf before Brother Shouxin was born. The name on it is quite clear, and so is the village. Nobody has ever asked the temple for it. “That may be because nobody knew that it was coming,” he says. “Or because they did.”'],
     parts: [
       { is: 'marks', says: 'Take it to Ochre Wells, to the house with the fig tree.', inOrder: true, holding: 'letter', marks: [{ id: 'hall' }, at('fig', 'The woman who opens is about fifty. She reads it on the step. Then she goes inside, and through the door you hear her read it again, aloud, and somebody very old laughing. She comes back and asks you to call tomorrow. There will be an answer.')] },
@@ -503,7 +515,11 @@ export const RED_DUST_TASKS: Task[] = [
     end: '“A hundred and ninety-seven,” says Tu Yiyi, and shuts her eyes, like somebody who has been scratched just where it itched. “With the cairn, or without?”',
   },
   {
-    id: `${ROOF}.roof`, title: 'Put it right', land: L, sub: 'Tu Yiyi', keep: { true: 'your own small line on the map mender’s roof', seat: 'a stone seat on the map mender’s roof', blank: 'a blank tile, signed' }, when: { hours: [7, 18], done: [`${ROOF}.hill`] },
+    id: `${ROOF}.roof`, title: 'Put it right', land: L, sub: 'Tu Yiyi', keep: { true: 'a tracing of your own line on the map', seat: 'a tracing of a stone seat, off the map', blank: 'a blank tile, signed' }, use: {
+      true: { is: 'show', to: `${L}:compassThatWillNotSettle.pang`, says: '“A hundred and ninety-seven,” reads Pang Ziqi, “and then there is a name.” He looks up. “You put your NAME to it? To a number? But what if you are wrong?” You say that then they will know whom to be angry with. He has gone rather pale. “In all my papers,” he says, “I have only ever put ‘it is thought’.”' },
+      seat: { is: 'show', to: `${L}:fordkeepersRest.porter`, says: 'Bao San puts down what he is carrying, all of it, which he does not do for many people. “A seat,” he says. “On the map.” He lays one broad finger on it, and leaves it there. “Everybody’s map tells you how far it is,” he says. “I have never had one in my hand that said a word about that.”' },
+      blank: { is: 'map', place: 'thousandIsles:isleWithNoName', name: 'The Isle with No Name' },
+    }, when: { hours: [7, 18], done: [`${ROOF}.hill`] },
     asks: ['The whole roof is the world, one tile to the day’s walk, and she keeps it by hand. The brush has a long handle, and the ladder has a short one. You measured the hill, so it is your line. There is a little room beside it.'],
     parts: [
       { is: 'marks', says: 'Up the ladder, along the ridge, and mind the sea.', inOrder: true, holding: 'brush', marks: marks('ladder', 'ridge', 'tile'), spoilt: { fell: 'You have come down by way of the southern lands, and taken two of them with you. She hands you up the tiles. Begin again at the ladder.' } },
@@ -563,7 +579,7 @@ export const RED_DUST_TASKS: Task[] = [
     end: 'You are in front of the red shoes by the length of your nose. He is beaming. “Second!” he shouts to the crowd, both arms in the air, and the crowd goes wild.',
   },
   {
-    id: `${WHEEL}.mare`, title: 'The mare who does not mind', land: L, sub: 'Feng Hong, rider', again: true, keep: 'a green ribbon, for coming in', when: { every: { days: 3, on: 1 }, hours: [9, 18], done: [`${WHEEL}.turn`] },
+    id: `${WHEEL}.mare`, title: 'The mare who does not mind', land: L, sub: 'Feng Hong, rider', again: true, keep: 'what is left of a green ribbon, for coming in', use: { is: 'show', to: 'southernWilds:tentsOfLongGrass.eji', says: 'Granny Eji looks at the tooth marks first. “What is her name?” she asks. You say that it is Tomorrow, and that she came in fourth. Granny Eji nods slowly. “We had one like that,” she says. “She was called Never Mind. You cannot make them do anything. They have to think that it is somebody’s birthday.”' }, when: { every: { days: 3, on: 1 }, hours: [9, 18], done: [`${WHEEL}.turn`] },
     asks: ['Feng Hong has a cracked rib and a mare without a rider. “Her name is Tomorrow,” she says. “She has never won, and I would not mention it. She likes the outside, where she can see people. The more you ask of her, the slower she goes. So do not ask.”'],
     parts: [{ is: 'marks', inOrder: true, within: 60, marks: marks('gate', 'outside1', 'outside2', 'outside3', 'finish'), spoilt: { whipped: 'She stops, turns her head all the way round, and looks at you with one eye. The rest of the field goes by. Begin again, and beg her pardon.' } }],
     end: 'She comes in fourth, with her ears up, looking into every face along the rail as if she were hoping to meet somebody. “Fourth!” says Feng Hong. She has to sit down.',
@@ -593,7 +609,7 @@ export const RED_DUST_TASKS: Task[] = [
     end: 'At every corner of the field he turns round to look at the house. There is a light in it. There always is, on account, she says, of the damp.',
   },
   {
-    id: `${GOURD}.tell`, title: 'Who the polite one was', land: L, sub: 'Widow Gourd', keep: 'eleven melon seeds in a twist of paper', when: { hours: [5, 19], done: [`${GOURD}.guard`] },
+    id: `${GOURD}.tell`, title: 'Who the polite one was', land: L, sub: 'Widow Gourd', keep: 'eleven melon seeds in a twist of paper', use: { is: 'show', to: `${L}:fordkeepersRest.yin`, says: 'Mrs Yin counts them out on her palm. “Melons,” she says. “But those take until the autumn.” You say that they do. She looks at the carts, and at a strip of bare ground by the wall, where the sun is. “It would only be so as not to waste them,” says Mrs Yin.' }, when: { hours: [5, 19], done: [`${GOURD}.guard`] },
     asks: ['“Well?” says Widow Gourd. She has her back to you, and is washing one cup. “Did he come? The polite one?” Everyone on this road calls her a widow. Her husband went away eleven years ago over something that was said about a ladder.'],
     parts: [{ is: 'choose', says: 'The cup is quite clean by now.', options: [
       { id: 'tell', label: 'Tell her about the third rung', says: 'She goes on washing. “He paid too much, I suppose,” she says. “He never could buy a melon.” That evening there are two cups on the sill, and somebody has mended the ladder and taken all the nails out again.' },

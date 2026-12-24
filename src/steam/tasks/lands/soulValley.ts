@@ -31,7 +31,7 @@ export const SOUL_VALLEY_TASKS: Task[] = [
     end: 'A house stands in the clearing with its door open. You walked across that clearing on the last two evenings. You are nearly certain that you walked through the kettle.',
   },
   {
-    id: `${L}:lanternVixenWood.guests`, title: 'Which guest is real?', land: L, again: true, gives: { insight: 'illusion' }, keep: 'a fox lantern', when: { hours: [18, 24], done: [`${L}:lanternVixenWood.bowl`] },
+    id: `${L}:lanternVixenWood.guests`, title: 'Which guest is real?', land: L, again: true, gives: { insight: 'illusion' }, keep: 'a fox lantern', use: { is: 'map', place: 'mirageSands:courtOfSmallFoxes', name: 'The Court of Small Foxes' }, when: { hours: [18, 24], done: [`${L}:lanternVixenWood.bowl`] },
     asks: ['“I have three to tea,” says Madam Xun. “Two of them I made up this afternoon, and I am rather pleased with them. You may be wrong once. Twice is rude.”'],
     parts: [{ is: 'guess', tries: 2, says: 'Three guests sit round the table and praise the tea. Which one is real?', wrong: 'The guest you named looks at you sadly, and can be seen through. “He took me an hour,” says Madam Xun.', among: [
       { id: 'merchant', label: 'The salt merchant', tell: 'The merchant praises it last, because he has burnt his tongue.' },
@@ -146,7 +146,7 @@ export const SOUL_VALLEY_TASKS: Task[] = [
     end: 'He ploughs round the hill the next morning, whistling. The furrows look like rings in water.',
   },
   {
-    id: `${L}:homesteadThatStayed.song`, title: 'The planting song', land: L, gives: { insight: 'earth' }, keep: 'Grandfather Qu’s planting song', when: { done: [`${L}:homesteadThatStayed.field`] },
+    id: `${L}:homesteadThatStayed.song`, title: 'The planting song', land: L, gives: { insight: 'earth' }, keep: 'Grandfather Qu’s planting song', use: { is: 'show', to: `${L}:houseOfDou.tenant`, says: 'You sing it to him, as far as the stones. Old Mao goes on hoeing, and after a line or two the hoe goes in time. “That is not ours,” he says at the end. “Ours has the radish second. But the stones are the same.” He thinks about it. “I had supposed that we were the only ones who needed a song for the stones.”' }, when: { done: [`${L}:homesteadThatStayed.field`] },
     asks: ['“You have the hands now,” says Grandfather Qu. “You may as well have the song. It is not a good song. It is a list.”'],
     parts: [{ is: 'solve', says: '“The plum is white, so the rice goes in. The rice can stand, so the beans go under its feet. When everything is up, the radish: it likes to be looked for. And before the plum, before anything, bend your back and clear the stones.”', right: ['stones', 'rice', 'beans', 'radish'], wrong: '“And then we starved,” sings Grandfather Qu, to the same tune, and starts again.', turns: [
       { id: 'radish', label: 'Sow the radish' }, { id: 'rice', label: 'Plant the rice' }, { id: 'rain', label: 'Wait for rain' }, { id: 'beans', label: 'Sow the beans' }, { id: 'stones', label: 'Clear the stones' },
@@ -224,7 +224,11 @@ export const SOUL_VALLEY_TASKS: Task[] = [
     end: '“It grew on the way,” she says. She measures it against her thumb. “They do that when they are carried by somebody who talks.” You had not known that you were talking.',
   },
   {
-    id: `${L}:moonOrchidCourt.bed`, title: 'A bed of your own', land: L, keep: { cut: 'a pinch of incense from your own bed', seed: 'a paper twist of orchid seed', give: 'a letter from an incense master' }, when: { realm: 1, done: [`${L}:moonOrchidCourt.petals`] },
+    id: `${L}:moonOrchidCourt.bed`, title: 'A bed of your own', land: L, keep: { cut: 'a pinch of incense from your own bed', seed: 'a paper twist of orchid seed', give: 'a letter from an incense master' }, use: {
+      cut: { is: 'opens', at: `${L}:hallOfSmallNames.shelves`, says: 'You burn it on the middle shelf, a grain at a time, in front of all those who left early. It smells of a bed in the wrong corner that came up in the end. The keeper stands at the far side of the hall. He does not say anything. He breathes in.' },
+      seed: { is: 'opens', at: `${L}:nettleGlen.seedlings`, says: 'You press them in round the edge of the dip, and leave the dip itself alone. It is cool here at night, and damp, and out of the wind. In three generations nobody at the Court has had a corner like it. The birds stop, to look at what you have done, and go on.' },
+      give: { is: 'show', to: 'redDust:bittersweetVale.geng', says: 'Healer Geng reads it standing, and then she sits down and reads it again. “She cannot smell,” she says, “and she makes incense. So she asks people what it is like, and goes on asking until they have told her.” She looks across at her pupil. “I have only ever let Yan make faces.” She would like the address, if you could spare it.' },
+    }, when: { realm: 1, done: [`${L}:moonOrchidCourt.petals`] },
     asks: ['The sixth bed has done badly for three generations. “So you cannot make it worse,” says Shuyi, the youngest. “That is why I was given it.”'],
     parts: [
       { is: 'marks', says: 'The cold air runs down off the plateau at night and lies in the hollows. Hold up a thread in each corner, and see where it hangs aslant.', holding: 'thread', marks: [at('corner1', 'The thread hangs straight.'), at('corner2', 'It hangs straight here as well.'), at('corner3', 'It leans in, as if somebody had breathed on it. Shuyi puts a stick in the ground.'), at('corner4', 'It hangs straight. “Three generations,” says Shuyi. “They planted it in the wrong corner.”')] },
@@ -246,7 +250,7 @@ export const SOUL_VALLEY_TASKS: Task[] = [
 
   // ---- Wickhouse
   {
-    id: `${L}:wickhouse.lamp`, title: 'A lamp of your own', land: L, keep: 'a lamp on the valley road',
+    id: `${L}:wickhouse.lamp`, title: 'A lamp of your own', land: L, keep: 'a lamp on the valley road', use: { is: 'show', to: `${L}:lastWarmRoom.fei`, says: '“The one that leans?” says Quick Fei. “That is YOURS?” He puts his cup down. Nobody has ever seen him do that. “I run by that lamp! When I can see it I have eleven hundred steps to go, and when I am past it I need not count. I took it for a very old one. It looks as if it had been waiting there for years.”' },
     asks: ['“You may buy one in Lantern Rest,” says Deng Suyun. “It will be ours, and very good. Or you may make one here, and it will be yours, and it will lean.”'],
     parts: [
       { is: 'marks', says: 'Supei has the wick loft. Draw the thread the whole length of it, walking backwards.', inOrder: true, holding: 'thread', marks: [at('hook', 'You hang the end on the hook.'), at('stairs', 'Halfway. Supei says nothing. She has a hand out, where the stairs are.'), at('wall', 'There. It hums when she plucks it.')], spoilt: { slack: 'It went slack, and now there is a knot in it. “A lamp with a knot winks,” says Supei. “Begin again at the hook.”' } },
@@ -304,7 +308,7 @@ export const SOUL_VALLEY_TASKS: Task[] = [
     end: 'A wren sits down on the handle of the trowel before you have quite let go of it.',
   },
   {
-    id: `${L}:nettleGlen.notes`, title: 'Whose notes they are', land: L, keep: 'a copy of a page about fevers', when: { realm: 1, done: [`${L}:nettleGlen.sort`] },
+    id: `${L}:nettleGlen.notes`, title: 'Whose notes they are', land: L, keep: 'a copy of a page about fevers', use: { is: 'show', to: 'venomJungle:leechDoctorsOfTanglehouse.lian', says: 'Ban Lian reads it by the bed of somebody who has only just dropped off. When she comes to “It is mostly the sitting” she stops, and looks at the chair that she is in. “We write down what it is, and what it is for,” she says very quietly. “Nobody ever wrote down that.” She copies it at once, without getting up.' }, when: { realm: 1, done: [`${L}:nettleGlen.sort`] },
     asks: ['There are thirty pages under the roof tile. Two families in this valley would give a good deal for them, and neither has ever seen the inside of the hedge.'],
     parts: [
       { is: 'marks', says: 'Read a few of them first.', marks: [
@@ -520,7 +524,7 @@ export const SOUL_VALLEY_TASKS: Task[] = [
     end: 'Going down is worse. Nobody had told you, and they were all waiting to see your face.',
   },
   {
-    id: `${L}:needleLadder.half`, title: 'Up, with less', land: L, keep: 'your name in the hunters’ book at Lampfold', when: { realm: 1, hours: [6, 19], done: [`${L}:needleLadder.climb`] },
+    id: `${L}:needleLadder.half`, title: 'Up, with less', land: L, keep: 'your name in the hunters’ book at Lampfold', use: { is: 'show', to: `${L}:needleLadder.cao`, says: '“You need not tell me,” says Cao Meng. “I have read it. Everybody has read it.” He holds out the fork. You look at the fork. “Whoever is in the book does a week of the straw,” he says. “It is not a rule. It is only that nobody has ever said no.”' }, when: { realm: 1, hours: [6, 19], done: [`${L}:needleLadder.climb`] },
     asks: ['The old man, Lei, goes up without the rungs. He uses the rock on either side of them. “The rungs are for carrying things,” he says. “What are you carrying?”'],
     parts: [
       { is: 'marks', says: 'To the second ledge, and touch nothing that is bronze.', inOrder: true, marks: [{ id: 'hold1' }, at('hold2', 'There is a hollow in the rock here, worn by four fingers. They were longer than yours, and there are fifty years in it.'), at('ledge1', '“You are thinking,” says Lei from above you. He had been standing below you.'), { id: 'hold3' }, at('ledge2', 'He is eating a pear. He has brought you half of it, and there is no telling how, since he had no hands free.')], spoilt: { rung: 'It rang. Down in Lampfold somebody looks at the sky, and then at the time. Begin again from the bottom.', fell: 'The straw says “oof”, or you do. Begin again.' } },
@@ -557,7 +561,7 @@ export const SOUL_VALLEY_TASKS: Task[] = [
     end: 'He takes the cup down and holds it in both hands until it is warm. Then he turns it to face the edge, where there is nothing for a thousand li, and gives it a small push from behind, as one would a child at a school gate.',
   },
   {
-    id: `${L}:listenerOnTheNorthLip.inward`, title: 'The cup that faces in', land: L, keep: 'a clay cup from Old Tan’s wall', when: { realm: 3, done: [`${L}:listenerOnTheNorthLip.cups`] },
+    id: `${L}:listenerOnTheNorthLip.inward`, title: 'The cup that faces in', land: L, keep: 'a clay cup from Old Tan’s wall', use: { is: 'opens', at: `${L}:lipWhereNamesComeBack.edge`, says: 'You set it down at the very edge, with its mouth to the wind, and say nothing into it. It takes a while. Then it makes one note, low and quite friendly, like somebody humming in the next room so that you shall know that they are in.' }, when: { realm: 3, done: [`${L}:listenerOnTheNorthLip.cups`] },
     asks: ['In the bottom row, behind the woodpile, one cup has been set the wrong way round. Its mouth faces into the room. “I know about that one,” says Old Tan, before you have written anything.'],
     parts: [{ is: 'choose', says: 'He has gone back to looking at the fire.', options: [
       { id: 'turn', label: 'Turn it outward', says: 'He does not stop you. The wind finds it, and it makes one note, and then a better one. “It was the last thing I did before my ears went,” he says, almost quietly. “I did not want it to hear what the others were hearing.”' },
@@ -590,7 +594,7 @@ export const SOUL_VALLEY_TASKS: Task[] = [
 
   // ---- Palewater
   {
-    id: `${L}:palewater.sheet`, title: 'One sheet, from the reed', land: L, gives: { item: 'talisman_paper' }, keep: 'one pale sheet with your thumb in the corner', when: { hours: [6, 18] },
+    id: `${L}:palewater.sheet`, title: 'One sheet, from the reed', land: L, gives: { item: 'talisman_paper' }, keep: 'a second pale sheet, with your thumb in it too', use: { is: 'show', to: 'ghostlightFens:conventOfWrittenNames.mo', says: 'Sister Mo holds it up to the window, and looks for a long time at the corner. “There is somebody in it,” she says. You offer to cut the corner off. She takes the sheet out of your reach. “It is made for mourning,” she says, “and every other piece that I have is perfectly clean.”' }, when: { hours: [6, 18] },
     asks: ['“People see a sheet of paper and think that it is a thing,” says Shan Yulan of the press house. “It is a week, beaten flat. You may have one of ours. Or you may have the week.”'],
     parts: [
       { is: 'marks', says: 'Cut reed with Big Jiang, below the second joint.', holding: 'sickle', marks: marks('reed1', 'reed2', 'reed3', 'reed4'), spoilt: { high: '“That is a very good piece of thatch,” says Big Jiang. Below the second joint. Begin again.' } },

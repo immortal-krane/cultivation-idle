@@ -20,6 +20,7 @@ The chief. She is twenty-four, and has been the chief for five years.
 - *When you are one of them here:* You do not knock. You do not cough outside, either. You just come in, as rude as family.
 - **Ask how she came to be chief.** Three wise old men all wanted it. I was the only one who had asked where the water was.
 - **Ask whether they would teach you to ride.** *(when you are a known face here)* First you walk next to the horse for a year. Then the horse forgets that you are not a horse. Then you get on. That is all that there is to it.
+- **Ask about the grey mare.** *(once you have brought out what you kept from something at Windmane Flats)* If ever she brings a foal to that stone, we shall not ask for it. We should only like to be told. My uncle wants to come and stand there with his hat off. He says that she will not know him. He says it every evening.
 
 **The verse that is yours** (18:00 to 00:00, after “How to come in”, only once)
 
@@ -38,6 +39,7 @@ She remembers which tent stood where, for sixty years back.
 - *After “The oldest thing in the camp”:* It has never burned so evenly. I tell it about you when I put it to bed.
 - *After “A hundred and forty-one”:* You went to see the gap, then. The mare was called Never Mind.
 - **Ask about the wood that walks.** We camp where it has been. The ground is all turned over and black there, and the grass comes up like hair on a baby. It is a clean guest. It leaves a place better than it was.
+- **Ask what the new foal is called.** *(once you have brought out what you kept from something at Dustwheel Circle)* Presently. I was allowed to choose. The children wanted Thunder. I said, wait and see how she gets up in the morning. She is still lying there. It suits her very well.
 
 **The oldest thing in the camp** (after “The verse that is yours”, only once)
 
@@ -56,6 +58,7 @@ He wrestles. He also knits. *08:00 to 22:00.*
 - *First:* Have you a belt? You have! Then we know each other already.
 - *After “Belts”:* My mother asks me what you eat. I said that I thought it was rage. She has made you a cheese.
 - *After “Belts”, after 3 days of speaking with Muren:* I have knitted you a belt. The other one gives. I did not like to say so while I was winning.
+- *Once you have brought out what you kept from something at Thornfold, if you chose “ash” in something at Thornfold:* They have met, my mother and Old Mother Ke. They sat on a wall at Thornfold for a whole day and told each other what was wrong with the other one’s cheese. She came home singing. I had not known that she could.
 
 **Belts** (08:00 to 20:00, after “How to come in”, once a day)
 
@@ -186,8 +189,9 @@ Owner: [ ] yes  [ ] changes:
 He keeps the tavern. He is as thin as a mast. *10:00 to 04:00.*
 
 - *First:* Hands on the bar. Lovely. Now you may have something to put in them.
-- *After “Three locks”:* It was very quiet this morning. Three captains came down one after another, looked at the empty cells, and said “Oh dear.” I have never heard it said with so much joy.
+- *After “Three locks”:* It was very quiet this morning. Three captains came down one after another, looked at the empty cells, and said ‘Oh dear.’ I have never heard it said with so much joy.
 - *If you chose “Tell them all what each has said” in “What they swore”:* There is one table now. I have had to push the three together. Nobody knows where to look, so they are all looking at the pudding.
+- *Once you have brought out what you kept from “What they swore”, if you chose “Say that you were not listening” in “What they swore”:* Both hands! Look! I can carry two plates. I have dropped nine since you were here, because I am not used to it. But what a feeling.
 - **Ask why they call him fat.** There was a Fat Quan when I came. It said so over the door. Paint is dear.
 - **Ask about the third cell.** *(after “Three locks”)* Tan Popo. She has had the key since the first week. She cooks for all three crews, and it is the one door in the cove that nobody dares to knock at.
 
@@ -234,7 +238,7 @@ He has the hulk, a parrot, and a soft heart that he is ashamed of.
 She chews liquorice and keeps accounts of who owes whom an apology.
 
 - *First:* You will have heard about an anchor. It was a very heavy anchor, and there were expenses.
-- *If you chose “Tell Lou that Ban has the anchor yet” in “What they swore”:* It was the best fight for years. I have put it down under “Entertainment”.
+- *If you chose “Tell Lou that Ban has the anchor yet” in “What they swore”:* It was the best fight for years. I have put it down under ‘Entertainment’.
 - *If you chose “Tell them all what each has said” in “What they swore”:* I went out and looked, after all this time. It is a very big rock.
 
 ### Captain Mei
@@ -245,6 +249,7 @@ She steers. In twenty years she has not hit anything.
 - *If you chose “Tell them all what each has said” in “What they swore”:* If there were ever to be one ship again, it would need somebody who can count to three. I only mention it.
 - *If you chose “Say that you were not listening” in “What they swore”:* Discreet people make me nervous. I keep telling you more and more, to see whether there is a bottom to it.
 - **Ask about the pirates of the Isles.** They have a hall. With a carpet. They take minutes. I would sooner be drowned.
+- **Ask her about steering to the left.** *(once you have brought out what you kept from something at The Man Who Owes a Boat)* I tried it, for one whole day, and only to the left. Ban was sick. Lou said that it was like being young. We hit nothing, and we came home to supper from a side that none of us had ever seen. I have put it down as a manoeuvre.
 
 **What they swore** (after “Nobody is lying”, only once)
 
@@ -261,6 +266,12 @@ Once they had one ship between them, and swore an oath on it. Nobody can agree w
 
 *Kept:* one captain’s second-best hat; or three captains’ thumbprints on a napkin; or a trouser button, brass.
 
+*It is good for something:* stands on your shelf at home: A captain’s hat, the second best. Inside the band it says LOU. Under that, in another hand: HANDS OFF, BAN. And in a third: IT SUITS NEITHER OF YOU.
+
+*It is good for something:* used at southernWilds:brokenOathCove.oath: You nail the napkin up under the plank. All three of them happen to be looking at something else. When you turn round again Captain Mei is holding out a knife to you, handle first. “The fourth line,” she says. “Go over it, would you? It has got faint.”
+
+*It is good for something:* shown to southernWilds:brokenOathCove.quan: Fat Quan looks at the button, and then down at himself. With one hand he is wiping the bar. With the other he is holding up his trousers, and now that you think of it he always has been. “Which of them had it?” he asks. You say that you were not listening. “No,” says Fat Quan. “Quite right.”
+
 ### The sign at the head of the path
 
 *Read the sign.*
@@ -272,6 +283,7 @@ Once they had one ship between them, and swore an oath on it. Nobody can agree w
 *Read the oath.*
 
 - It hangs over the bar. “WE THREE SWEAR: Not to weep. To share the anchor. To steer by daylight. To be friends until we are drowned.” / The first three lines have been struck out. Each time it was with a different knife. The fourth line has been left.
+- *Once you have brought out what you kept from “What they swore”, if you chose “Tell them all what each has said” in “What they swore”:* It hangs over the bar. “WE THREE SWEAR: Not to weep. To share the anchor. To steer by daylight. To be friends until we are drowned.” / The first three lines have been struck out, each with a different knife. The fourth has been cut again, deeper. Under it is nailed a napkin with three thumbprints on it, and some gravy.
 
 ### The lookout
 
@@ -324,6 +336,12 @@ It is the best hoard that you have ever found. What do you do?
    - **Count it once more and shut the stone.** Thirty-one. You would have known what to do with gold. You go down on the seventh wave with your hands empty, and for no reason that you can give anybody you are in a very good mood.
 
 *Kept:* a shell with a hole in it; or an empty pocket; or the number thirty-one, and nothing to do with it.
+
+*It is good for something:* used at southernWilds:galleryOfHands.floor: You lay it down where the small one landed who jumped. There is a little red in the hole, now that you look, and it is the red of these walls. So there was a string through it, and the string was round somebody’s neck, and they were running.
+
+*It is good for something:* shown to leviathanCoast:driftrow.pi: You turn it out to show him. Little Pi looks into it for longer than you would have thought possible. “That is a very good one,” he says. “Mine is always full.” He takes out a cork, and breathes on it, and puts it in. “That is number seven,” he says. “He is only lent.”
+
+*It is good for something:* shown to venomJungle:thornfold.miao: “Thirty-one,” says Miao Shu. She has stopped counting. “Is that a real one?” You say that you got to it yourself, twice. “Thirty-one of what?” You say that you are not going to tell her. She writes it down, very small, at the top of the gatepost, where the goats cannot reach it. “I shall work up to it,” she says.
 
 ### A row of small hands
 
@@ -445,6 +463,8 @@ She has the nursery and the healing pens, and hay in her hair. *06:00 to 20:00.*
 
 *Kept:* a scale, dropped on purpose.
 
+*It is good for something:* shown to southernWilds:cordsEnd.pi: “Magnificent,” says Old Pi, out of habit. “And what did you shoot it with?” You say that he dropped it. “In the struggle?” In the straw, you say, next to your foot, and then he looked to see whether you had noticed. Old Pi turns it over several times. He does not ask what you want for it. “On purpose,” he says.
+
 **The healing pens** (07:00 to 18:00, after “Being chosen”, once a day)
 
 “Three to see to,” says Bo Lin. “Speak to them before you touch them. It does not matter what you say. I usually tell them what I had for supper.”
@@ -462,7 +482,7 @@ She has the nursery and the healing pens, and hay in her hair. *06:00 to 20:00.*
 He is the librarian of nine thousand footprints. *08:00 to 19:00.*
 
 - *First:* Kindly walk along the wall. You are leaving things in the clay that I shall have to file.
-- *After 2 days of speaking with Hai Tong:* I have filed you. Third room, between “Tusker” and “Undecided”.
+- *After 2 days of speaking with Hai Tong:* I have filed you. Third room, between ‘Tusker’ and ‘Undecided’.
 - **Ask which tray he would save from a fire.** The one on the top shelf. My wife stepped in it. She was only bringing me my lunch. She was very cross about the shoe.
 
 **The library** (08:00 to 19:00, once a day)
@@ -520,6 +540,7 @@ He sits inside the tree. It grew round him, and he let it.
 - *First:* He is looking at you. You have the feeling that he has not finished with whoever was here before.
 - *After “One lesson”:* You. Already?
 - *After “His share”:* Honey.
+- *Once you have brought out what you kept from something at The Ninth Jar House, if you chose “empty” in something at The Ninth Jar House:* “Is it still thinking?” says the Root Sage. You have not even sat down yet. For him that is a speech.
 - **Ask how long he has been sitting here.** He thinks about it. You go for a walk, and eat something, and come back. “Which time?” says the Root Sage.
 
 *Opens:* the hidden master.
@@ -724,7 +745,7 @@ She has the inn. The beds hang on ropes.
 He has a stall on the market ring, and has only once dropped anything. *08:00 to 19:00.*
 
 - *First:* Everything that I have is tied to something. If you want to see a melon, pull the string.
-- *After 2 days of speaking with Qiao Guozi:* It was a pumpkin. It was in my father’s time. Nobody was hurt. They still say “mind out” to each other when I open the shutter.
+- *After 2 days of speaking with Qiao Guozi:* It was a pumpkin. It was in my father’s time. Nobody was hurt. They still say ‘mind out’ to each other when I open the shutter.
 
 *Opens:* the market; the trade union.
 
@@ -773,7 +794,9 @@ The cord is as long as your arm, and still damp from the dye.
    - **For somebody still in there.** She does not ask who. She takes you round to the far side of the tree, the side toward the wood, where the cords hang close together. “These we do up in a bow,” she says. “So that it is easy for them, if their hands are cold.”
    - **Untie one that has hung too long.** You choose one that is nearly white. It comes undone at a touch. Mrs Jie looks at it for some time. “I know that knot,” she says. “He has the melon stall at Reedmere. He has been back for thirty years. Wait until I see him.”
 
-*Kept:* a red cord, tied by somebody who meant it.
+*Kept:* an end of red cord, tied by somebody who meant it.
+
+*It is good for something:* used at venomJungle:stillWood.post: You tie it round the post, under the numbers, as Mrs Jie ties them: low, where somebody could reach it who came out on their knees. It is the only colour for a long way. The wood has nothing to say about it. It never has.
 
 ### Nan Ju
 
@@ -803,6 +826,7 @@ He has the trophy shop. He has never been into the forest. *08:00 to 20:00.*
 
 - *First:* Magnificent, is it not? It nearly had my arm off. I mean, when it fell off the wall.
 - *After “You were there”:* It is back. I dust it, I turn the price round, I hang it up. It is more like keeping a lodger.
+- *Once you have brought out what you kept from “Being chosen”:* I have put up a new nail, at the front, where the light is. It is for things that were given. There is nothing on it so far. I dust the nail.
 
 *Opens:* the market.
 
@@ -920,6 +944,7 @@ There is some of the red left, in a hollow of the rock.
 *Sit down.* *Hidden: seen after “From the side”.*
 
 - Trodden clay, and in it the prints of bare feet, some large, some small. Two of the small ones are much too far apart. Someone jumped.
+- *Once you have brought out what you kept from “What was worth hiding”, if you chose “Take one shell” in “What was worth hiding”:* Trodden clay, and in it the prints of bare feet, some large, some small. Two of the small ones are much too far apart. / Where they come down again lies a shell with a hole in it. It looks as if it had flown off just at that moment, and nobody had stopped for it.
 - *Sitting here:* It is dry, and it is neither warm nor cold. It would be easy to be of no particular year.
 
 Owner: [ ] yes  [ ] changes:
@@ -1016,6 +1041,12 @@ It is warm, like everything out of that bank.
    - **Give it to the smallest one.** He has never owned anything that was not somebody’s first. He considers. He goes off, and comes back, and puts his half a gnat into your hand and folds your fingers over it. It is an exchange. You are to understand that it was a fair one.
 
 *Kept:* two halves of an amber drop; or an amber drop with a seed in it; or a gnat, half, in amber.
+
+*It is good for something:* marks Upperleaf on your map.
+
+*It is good for something:* shown to soulValley:homesteadThatStayed.qu: He holds it against the lamp. “How long has that been waiting?” asks Grandfather Qu. Since before there were people, you tell him. He breathes on it, and rubs it on his sleeve, and does not say that it ought to be planted. “You keep a bit of ground ready,” he says. “That is all that one can do about it.”
+
+*It is good for something:* stands on your shelf at home: Half a gnat, in amber. It is the front half. You have promised to keep an eye open for the rest.
 
 ### The smallest one
 
@@ -1123,6 +1154,8 @@ You sit down on her bench. Your feet find the pedals by themselves.
 *At the end:* The loom beats once, and does not beat again. In the quiet you hear a creak at the back of the room, where a root as thick as you are is drawing in its knees.
 
 *Kept:* the pattern of a robe, green over gold.
+
+*It is good for something:* marks The Qu Silk Court on your map.
 
 ### A pair of red shoes
 
@@ -1257,6 +1290,12 @@ The eldest. She seeds the pearls. *06:00 to 20:00.*
 *At the end:* “They usually take two years,” says Hao Yi. “What on earth did you put in there?”
 
 *Kept:* a white pearl, round as a full stop; or a pearl with a grey side and a pink side; or a crooked pearl that you will not explain.
+
+*It is good for something:* shown to soulValley:houseOfDou.pang: Teacher Pang sets it down on the first sheet of his book, after the title. It is still the only line there is. “‘It Is Eight O’Clock, Sit Down.’” he reads. He looks at it with his head on one side. “It does look more finished,” he says. Twelve small ones have stood up to see, and for once he does not tell them the time.
+
+*It is good for something:* shown to redDust:twinRopes.heng: He sets it on the altar and goes round it, first to the one side and then to the other. “From there it is grey,” says Brother Heng, “and from here it is pink.” You say that it is one pearl. “I know that it is one pearl,” he says. “I have been telling them so for years.” He asks whether he may borrow it for an evening.
+
+*It is good for something:* stands on your shelf at home: A crooked pearl. People pick it up, and look at you, and put it down again. Nobody has ever asked. It has got a little rounder.
 
 ### Hao Er
 

@@ -179,6 +179,7 @@ She keeps the market shed, and a list of ships that are late.
 - *After 2 days of speaking with Clerk She:* There are nineteen on my list. I do not write ‘lost’. I write ‘late’. It costs no more ink.
 - *Once you have brought out what you kept from something at False Light Shore:* I have been through it, page by page, with the list next to it. Eleven of my nineteen are in there. I have had to write to eleven houses. Nine have written back to thank me. I do not understand people at all.
 - **What would you give for that ledger?** *(once you have brought out what you kept from something at False Light Shore)* I would have given anything. Now that I have got it I should like to give it back. But the light has been out since then, and there have been no new ones on the list. I look every morning.
+- **Ask what the second column is for.** *(once you have brought out what you kept from something at Driftrow)* The first one is ‘late’. The second one is ‘home’. I had never needed two. I write to Driftrow every month now, and a child writes back. She presses very hard with the pencil, and she has not made a mistake yet.
 
 *Opens:* the market.
 
@@ -515,7 +516,9 @@ You lay the three letters side by side on the bed.
 
 *At the end:* “First day,” somebody has written in a new diary. “All in order. Lamp lit.”
 
-*Kept:* a line in the new diary.
+*Kept:* the first page of the new diary, copied out.
+
+*It is good for something:* shown to leviathanCoast:blueFireOnThePines.shan: Old Shan reads it, and moves his lips. “‘All in order,’” he says. “‘Lamp lit.’” He looks out over a sea with nothing on it. “Who writes that?” You tell him who is sitting out there. He takes off his hat, and puts it on again, in the direction of the Isles.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -630,6 +633,7 @@ He is on the first post. He is always on the first post.
 - *If you chose “Go to the second post, and shout at him” in “The second post”:* I go across every morning now, before they are up. As far as the third. There is a gull there. We are not friends yet.
 - *If you chose “Come at night, with a plank” in “The second post”:* Somebody has left a plank lying about. I have had it put away. In my hut. Near the bed.
 - *If you chose “Say that it is an excellent speech” in “The second post”:* I had their names cut on the back of it. The first post. Where one stands and does not see it. You could look, if you wanted.
+- **Ask what he thinks of the iron posts.** *(once you have brought out what you kept from something at Standing Water)* I wrote to the man! I asked him, ‘Which foot?’ He wrote back, ‘Both.’ BOTH! I have tried it up here, when nobody was looking. It is perfectly dreadful. One cannot fall off!
 
 **Post to post** (from Core Formation, 06:00 to 20:00, only once)
 

@@ -52,3 +52,11 @@ All 79 are shown to somebody, open something, mark a place, or stand on the shel
   that way" ("You tell him that they are gone").
 - The fox's true name is told to Madam Xun, who turns out to be an old friend. That friendship is new.
 - The umbrella points to Rain Cup Spring, since the rain stone it speaks of cannot be marked on the map.
+
+## Keepsakes that now do something (Ghostlight Fens, Leviathan Coast, Red Dust, Soul Valley, Southern Wilds, Thousand Isles, Venom Jungle)
+All 99 have a use; 58 of them are shown to a person, so these lands lean on people more than on places. To look at:
+- Leviathan Coast: Bao Tieshan and the "Sorry" slip. He now says a little about the words he took out. The most delicate scene of the lot.
+- Ghostlight Fens: once the red rag is tied there, the paper procession's marks go some forty paces further, toward the Bride's shrine.
+- Soul Valley: the last archer is shown the old arrowheads. Nothing hints at whose arrows they are.
+- Keepsakes that were a place, a promise or an animal became things: a lump of clay from your pit, a rope end, a thumb black from the door,
+  a curl of iron, two tracings off a map roof, a bitten sleeve for the goat, a few hairs for the grey mare, an end of the red cord.

@@ -97,6 +97,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
           { says: 'I have to tell nobody anything today. It is lovely.', when: [{ did: t('thornfold.goats') }] },
           { says: 'It has been shouting since it heard you on the road. Uncle says that it is worse than a dog. I have written that down, because I think that it is praise.', when: [{ did: t('thornfold.third') }] },
         ],
+        asks: [{ id: 'thirtyOne', ask: 'Ask her how far she has got', says: 'Twenty-eight. I did the goats, and then Uncle, and then the hens. There is a twenty-nine in the way that I do not care for. But I can see it from here.', when: [{ used: 'southernWilds:drumHoles.hoard' }, { chose: 'southernWilds:drumHoles.hoard', as: 'count' }] }],
       },
       {
         id: 'ke', name: 'Old Mother Ke', who: 'She makes the cheese.', look: 'oldWoman', offers: [t('thornfold.cheese')],
@@ -117,7 +118,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
     ],
     things: [
       { id: 'well', name: 'The well', use: 'Look down', text: [{ says: ['Four sweeps of rope, and then water, and a face that takes a moment to be yours. On the curb somebody has scratched the shares: goats, then children, then travellers, then everybody who dug it.'] }] },
-      { id: 'washingLine', name: 'The washing line', use: 'Look at it', text: [{ says: ['Fourteen shirts, and two and a half sleeves too few. Every one has been mended at the same height, which is as high as a goat can reach with its feet on the fence.'] }] },
+      { id: 'washingLine', name: 'The washing line', use: 'Look at it', text: [{ says: ['Fourteen shirts, and two and a half sleeves too few. Every one has been mended at the same height, which is as high as a goat can reach with its feet on the fence.'] }, { says: ['Fifteen shirts. Every one has been mended at the same height, and one of them is yours.', 'A small goat is standing with its front feet on the fence. It has got as far as the cuff. When it sees you it shouts, with its mouth full.'], when: [{ used: `${L}:thornfold.third` }] }] },
     ],
   },
   {
@@ -178,6 +179,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
           { says: 'That pot is for people. That pot is for jars. Nobody has died of mixing them up, but there was a very quiet week.' },
           { says: 'You do not smell of anything today. They like that. So do I.', when: [{ met: 'tang', days: 2 }] },
           { says: 'Your chalk line is still on the board. I went round it when I washed it.', when: [{ did: t('ninthJarHouse.hours') }] },
+          { says: 'It has a pan of its own now, with a lid. No beetle. I ask it what it would like, and then it likes what there is. I wish that I could say so of the others.', when: [{ used: `${L}:greenEar.lastJar` }, { chose: `${L}:greenEar.lastJar`, as: 'feed' }] },
         ],
       },
       {
@@ -198,7 +200,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
           { says: ['Someone has been at the wall with a fine brush. After “Gone to be patient” there are now two more words: “He was.” Beside it is a drawing of something small and very green.'], when: [{ did: t('greenEar.lastJar') }] },
         ],
       },
-      { id: 'quietHall', name: 'The quiet hall', use: 'Sit down', text: [{ says: ['Mats in rows, and between every two mats a place for a jar.'] }], seat: 'You sit, and so does the jar beside you. One of you is breathing.' },
+      { id: 'quietHall', name: 'The quiet hall', use: 'Sit down', text: [{ says: ['Mats in rows, and between every two mats a place for a jar.'] }, { says: ['Mats in rows, and between every two mats a place for a jar. Your thread is lying where you put it, by the last one. Somebody has drawn a ring round it in chalk, and nobody else sits there.', 'From up the stairs comes a tap, and a pause, and a tap.'], when: [{ used: `${L}:ninthJarHouse.partner` }, { chose: `${L}:ninthJarHouse.partner`, as: 'centipede' }] }], seat: 'You sit, and so does the jar beside you. One of you is breathing.' },
     ],
   },
   {
@@ -318,6 +320,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
           { says: 'Third step from the bottom, there was a leaf. You have brought it down on your shoe. Thank you.' },
           { says: 'It is you. You breathe in before you say good morning, and then you do not say it.', when: [{ met: 'angler', days: 2 }] },
           { says: 'The Aunt has been asking for you. She came up twice, very near, and went off again.', when: [{ did: t('greenEye.rise') }] },
+          { says: 'I left the line at home yesterday. I caught as much as I generally do, and nobody got hurt. Do not tell my sister. She has bought a bigger pan.', when: [{ used: 'leviathanCoast:womanWhoFishesWithoutALine.sit' }] },
         ],
         asks: [
           { id: 'where', ask: 'Where does the water go?', says: 'Out at the bottom, and north, inside the hill. I put a red float in once. My sister found it below the nine falls, twelve days after. She said that it looked rested.' },
@@ -355,6 +358,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
           { says: 'It is true that they drip? All of them? And people simply walk underneath?' },
           { says: 'She eats from nobody else. She has tried it, for politeness, and spat it out.', when: [{ met: 'driver', days: 2 }] },
           { says: 'It is settled now. We do the sand together, she and I, and the trees can come to us if they want anything.', when: [{ did: t('lastDryBed.camel') }] },
+          { says: 'I ate the leaf as well. Was one to eat the leaf? Then I have had some tree. I have told them so at home, and nobody there has ever had any.', when: [{ used: `${L}:thornfold.cheese` }, { chose: `${L}:thornfold.cheese`, as: 'fig' }] },
         ],
       },
       {
@@ -428,6 +432,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
           { says: 'When you have used the bottle, bring it back. I do not want it for the glass. I should like to have one that came back.', when: [{ did: t('leechDoctorsOfTanglehouse.bottle') }] },
           { says: 'There it is. Empty. I have put it on the shelf over the door, where I can see it from here.', when: [{ did: t('stillWood.breaths') }] },
         ],
+        asks: [{ id: 'bottom', ask: 'Ask why he writes on the bottom', says: 'So you turned it over. Hardly anybody does, in time. ‘Walk. Do not run.’ I put it there because by then they are holding the thing upside down, for the last drop. It is the one label of mine that anybody ever reads to the end.', when: [{ used: `${L}:leechDoctorsOfTanglehouse.bottle` }] }],
       },
       {
         id: 'lian', name: 'Ban Lian', who: 'His daughter. She has the guest ward.', look: 'youthFemale', offers: [t('leechDoctorsOfTanglehouse.ward')],
@@ -435,6 +440,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
           { says: 'If you could be ill a little more quietly. That one has only just dropped off.' },
           { says: 'I wanted to be a hunter. Then I saw them all come in, one after the other, on doors.', when: [{ met: 'lian', days: 2 }] },
           { says: 'People come in with nothing at all the matter, because here somebody asks how they slept. I did not know that about people. You saw it straight away.', when: [{ did: t('leechDoctorsOfTanglehouse.ward') }] },
+          { says: 'It hangs over the third bed now: ‘It is mostly the sitting.’ Father has read it. He did not say anything. But there are two chairs in here this morning, and I only ever had the one.', when: [{ used: 'soulValley:nettleGlen.notes' }] },
         ],
       },
       {
@@ -556,6 +562,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
         text: [
           { says: ['There are eight posts round the wood. The first seven say, in seven hands, that you should turn back. This one says 40, and under that, 31.', 'You listen. There is no fly, no frog and no leaf. You had not known how much of silence is usually insects.', 'At Tanglehouse, on the eastern ridge, they make a brown bottle for people who will not listen.'] },
           { says: ['40. 31. There is room below for another, and a sharp stone lying ready. You weigh it in your hand and put it down again. You counted. That will do.'], when: [{ did: t('stillWood.breaths') }] },
+          { says: ['There are eight posts round the wood. The first seven say, in seven hands, that you should turn back. This one says 40, and under that, 31. At Tanglehouse, on the eastern ridge, they make a brown bottle for people who will not listen.', 'Under the numbers is a red cord, tied low. That one is not a warning. It is for whoever comes out.'], when: [{ used: 'southernWilds:cordsEnd.cord' }] },
         ],
       },
       {
@@ -609,6 +616,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
           { says: 'What does one do with one’s feet, on a thing that does not answer?', when: [{ met: 'oldest', days: 2 }] },
           { says: 'She threw us a rope, my grandmother said, the woman with the garden. All the way from her tree to this one, in the dark. That was the first bridge. We have mended it so often that there is none of it left, and it is still that one.', when: [{ did: t('highLoosetop.rope') }] },
         ],
+        asks: [{ id: 'leaves', ask: 'Ask about the four leaves', says: 'I am still on the third. He goes and stands by the door, and does not open it. So I went and stood by the basket. It was very good. I stood there for some time. I may do it again next year.', when: [{ used: `${L}:greenEar.lastJar` }, { chose: `${L}:greenEar.lastJar`, as: 'rest' }] }],
       },
       {
         id: 'boy', name: 'Ge Doudou', who: 'He is seven, and has seen the ground.', look: 'childBoy',
@@ -731,6 +739,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
           { says: 'They are not lamps. They only know where I am. If you follow one, you arrive.' },
           { says: 'I send out nine and I get back nine. If one is late, it has met somebody who was lost.', when: [{ met: 'mothwife', days: 2 }] },
           { says: 'One of mine came home with a thread of spider silk round its foot, and told me about you. It dances it. You have a very odd walk, in moth.', when: [{ chose: t('loomTrees.moth'), as: 'free' }] },
+          { says: 'I send out nine and I get back nine, and lately all nine of them are late. They go round by the ninth shelf. It seems that somebody there leaves a window open. I blame you.', when: [{ used: `${L}:ninthJarHouse.partner` }, { chose: `${L}:ninthJarHouse.partner`, as: 'moth' }] },
         ],
       },
     ],

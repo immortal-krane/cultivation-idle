@@ -16,6 +16,7 @@ export const SOUL_VALLEY_SPOTS: Spot[] = [
         { says: 'Sit on that side. The other cushion is asleep.', when: [{ did: `${L}:lanternVixenWood.bowl` }] },
         { says: 'You guessed, and you were nice about it. Most people point.', when: [{ did: `${L}:lanternVixenWood.guests` }] },
         { says: 'I had a husband once who was real all day long, for thirty years. It is not as restful as you would think.', when: [{ did: `${L}:lanternVixenWood.guests` }, { met: 'vixen', days: 4 }] },
+        { says: 'I have sent her a lantern, a small one. She will not say thank you. She will be asleep, very hard.', when: [{ used: 'mirageSands:courtOfSmallFoxes.word' }] },
       ],
       asks: [
         { id: 'hunters', ask: 'Do you mind hunters?', says: 'I ask them to leave the sword on the root by the path, that is all. The ones who will not were not coming for tea.' },
@@ -29,6 +30,7 @@ export const SOUL_VALLEY_SPOTS: Spot[] = [
         text: [
           { says: ['Paper lanterns, about a hundred of them, and in the middle something the size of a hen house, with a tiled roof. All the lanterns have been hung by somebody who could not reach very high.'] },
           { says: ['Beside the small bowl on the step stands a big one, with the mark of the House of Dou on its rim. It is empty. It has been stood on its edge to dry.'], when: [{ did: `${L}:houseOfDou.firstBowl` }] },
+          { says: ['Paper lanterns, about a hundred of them, and one more. The new one is plain, and has no fox on it. It is the first to be lit in the evening. In the grass under it there are a great many small prints, close together, where they have sat and looked up.'], when: [{ used: 'ghostlightFens:paperProcession.walk' }, { chose: 'ghostlightFens:paperProcession.walk', as: 'bow' }] },
         ],
       },
       { id: 'burrow', name: 'Five doors under a root', use: 'Look closer', text: [{ says: ['Five round doors, and a smell of fox and jasmine. Outside the smallest stands one good shoe. It has been polished with great care, on the inside.'] }] },
@@ -54,6 +56,7 @@ export const SOUL_VALLEY_SPOTS: Spot[] = [
         text: [
           { says: ['About two hundred narrow boards, each with a name and a line or two. None of them says “failed”. The keeper has seen to that. A few say “left early”.'] },
           { says: ['You know some of them now. It takes you longer to walk past than it did.'], when: [{ did: `${L}:hallOfSmallNames.wash` }] },
+          { says: ['About two hundred narrow boards. In front of those who left early there is a small round mark on the shelf, where something was burnt.', 'Somebody has asked the keeper whether it should not be polished out. “No,” he said. “They were never given anything.” He dusts round it.'], when: [{ used: `${L}:moonOrchidCourt.bed` }, { chose: `${L}:moonOrchidCourt.bed`, as: 'cut' }] },
         ],
       },
       { id: 'bench', name: 'A bench facing the wrong way', use: 'Sit among the names', text: [{ says: ['It faces the boards and not the door. One end of it is worn.'] }], seat: 'Two hundred people who did not manage it either. It is easier to breathe in here than in most halls.' },
@@ -68,7 +71,7 @@ export const SOUL_VALLEY_SPOTS: Spot[] = [
         { says: '“You went and looked,” he says. “I have been wanting to ask somebody to.”', when: [{ did: `${L}:fieldOfStoppedArrows.point` }] },
         { says: '“I keep feeling that I have left something undone,” he says. “It turns out to be my shoulder. It had been up here all that time.”', when: [{ did: `${L}:fieldOfStoppedArrows.bow` }] },
       ],
-      asks: [{ id: 'whose', ask: 'Whose arrows are these?', says: 'He looks down at himself for a badge, or a colour. There is none. “I had hoped that you would know,” he says.' }],
+      asks: [{ id: 'whose', ask: 'Whose arrows are these?', says: 'He looks down at himself for a badge, or a colour. There is none. “I had hoped that you would know,” he says.' }, { id: 'trees', ask: 'Tell him about the trees again', says: 'He listens, and through him you can see the grass moving. “And there is somebody who prunes them?” he says. He asks that every time. You say that it is an old archer, with a ladder. “Good,” he says. “That is good. I should have liked that.”', when: [{ used: 'redDust:arrowOrchard.volley' }] }],
     }],
     things: [
       { id: 'arrows', name: 'Arrows, standing on the air', use: 'Look along them', offers: [`${L}:fieldOfStoppedArrows.point`], text: [{ says: ['Hundreds of them, over two hundred metres of good grass, and not one has reached the ground. A bird has nested on three that are close together.'] }, { says: ['They are where they were. But they used to be on their way somewhere, and now they are just out here.'], when: [{ did: `${L}:fieldOfStoppedArrows.bow` }] }] },
@@ -92,6 +95,7 @@ export const SOUL_VALLEY_SPOTS: Spot[] = [
           { says: 'I went round my hill three times this morning. I have never had a hill before.', when: [{ did: `${L}:homesteadThatStayed.field` }] },
           { says: 'Shulan has told you, then. Well. If you ever meet a thin man, with a coat, you know where we are.', when: [{ did: `${L}:homesteadThatStayed.bowl` }] },
         ],
+        asks: [{ id: 'ready', ask: 'Ask about the ground he keeps ready', says: 'It is the strip by the gate. I dig it over every spring, and I put nothing in. Shulan thinks that I forget. It is for whatever comes back. If that seed of yours should ever want to get out, there is room there for two.', when: [{ used: 'southernWilds:honeyglassBank.seed' }, { chose: 'southernWilds:honeyglassBank.seed', as: 'whole' }] }],
       },
       {
         id: 'shulan', name: 'Qu Shulan', who: 'His daughter. She sells in Plumbank, and tells him what a street is like.', look: 'youthFemale', offers: [`${L}:homesteadThatStayed.goats`, `${L}:homesteadThatStayed.bowl`],
@@ -216,6 +220,7 @@ export const SOUL_VALLEY_SPOTS: Spot[] = [
           { says: 'Yours is leaning a little less. I went by and gave it a push. Do not look so touched.', when: [{ did: `${L}:wickhouse.lamp` }] },
           { says: 'I know about the boy and his taper. I have known since the first week. We have all three agreed not to know until he is twenty.', when: [{ did: `${L}:wickhouse.lit` }, { met: 'suyun', days: 3 }] },
         ],
+        asks: [{ id: 'bowl', ask: 'Ask what burns in the soup bowl', says: 'A wick, and very well. We stood one out in the yard, to see. Supei says that it is a bowl. Sujuan has entered it under lamps. I have the last word, and I am still thinking.', when: [{ used: 'ghostlightFens:whitepan.wheel' }, { chose: 'ghostlightFens:whitepan.wheel', as: 'lamps' }] }],
       },
       {
         id: 'supei', name: 'Deng Supei', who: 'The second sister. She draws the wicks, and says about nine words a day.', look: 'townswoman',
@@ -263,7 +268,7 @@ export const SOUL_VALLEY_SPOTS: Spot[] = [
       { id: 'river', name: 'A bird, by the river', use: 'Listen', offers: [`${L}:nettleGlen.birds`], text: [{ says: ['There are crows in this valley, and they never call. This is not a crow.'] }, { says: ['It sings its four notes, and looks at you to see whether you are coming.'], when: [{ did: `${L}:nettleGlen.birds` }] }] },
       { id: 'hut', name: 'The fallen hut', use: 'Look under the third tile', hidden: { until: [{ did: `${L}:nettleGlen.birds` }] }, offers: [`${L}:nettleGlen.sort`, `${L}:nettleGlen.notes`], text: [{ says: ['The roof has come down over everything like a hat over somebody’s eyes. Under the third tile from the end is a bundle in oiled cloth. The top sheet says: “If you got in, you were quiet. So go on being quiet.”'] }, { says: ['The bundle is thinner than it was. Only the page about soup is left. It is a real recipe, and it is not at all bad.'], when: [{ chose: `${L}:nettleGlen.notes`, as: 'court' }] }, { says: ['The bundle is gone to Lampfold. In the hollow under the tile there is an egg, pale blue.'], when: [{ chose: `${L}:nettleGlen.notes`, as: 'lampfold' }] }] },
       { id: 'basin', name: 'A stone basin', use: 'Look into it', hidden: { until: [{ did: `${L}:nettleGlen.birds` }] }, text: [{ says: ['It is fed by a drip as slow as a clock. Everything in the glen comes here to drink, in turns, and there appears to be a list.'] }] },
-      { id: 'seedlings', name: 'A bare place among the seedlings', use: 'Sit down', hidden: { until: [{ did: `${L}:nettleGlen.birds` }] }, text: [{ says: ['She will have sat here. There is a dip in the ground, and it is not your shape.'] }], seat: 'Everything round you is busy, and none of it needs you.' },
+      { id: 'seedlings', name: 'A bare place among the seedlings', use: 'Sit down', hidden: { until: [{ did: `${L}:nettleGlen.birds` }] }, text: [{ says: ['She will have sat here. There is a dip in the ground, and it is not your shape.'] }, { says: ['There is a dip in the ground, and it is not your shape. All round it stand orchids, eight or nine of them, no higher than a finger. Toward evening they turn a little inward, as if somebody were sitting there and had begun to speak.'], when: [{ used: `${L}:moonOrchidCourt.bed` }, { chose: `${L}:moonOrchidCourt.bed`, as: 'seed' }] }], seat: 'Everything round you is busy, and none of it needs you.' },
     ],
   },
   {
@@ -305,8 +310,9 @@ export const SOUL_VALLEY_SPOTS: Spot[] = [
         { says: 'I have drawn this since I was a student. I have never been inside it. I should only want to put it right.', when: [{ met: 'geng', days: 2 }] },
         { says: 'You have been to the middle. Do not tell me what it is like. Is it warm? No, do not tell me.', when: [{ did: `${L}:ninefoldArrayField.walk` }] },
         { says: '“You stood it up. All my drawings have it lying down.” He looks at half a lifetime of chalk. “Good,” he says. “I had been running out of things to be wrong about.”', when: [{ did: `${L}:ninefoldArrayField.fallen` }] },
+        { says: 'I have been back up, only to leave a note. I did not fall on the grass. I sat down on it, a moment before.', when: [{ used: 'kunlun:westDoor.breath' }] },
       ],
-      asks: [{ id: 'edge', ask: 'Who else has studied this?', says: 'There was a woman of the Nine Star Pavilion. She went to the edge of the valley to watch the qi run the wrong way. Those are her knees, there, by the second stone. I have been careful to kneel somewhere else.' }],
+      asks: [{ id: 'edge', ask: 'Who else has studied this?', says: 'There was a woman of the Nine Star Pavilion. She went to the edge of the valley to watch the qi run the wrong way. Those are her knees, there, by the second stone. I have been careful to kneel somewhere else.' }, { id: 'hare', ask: 'Ask him about the hare', says: 'I have drawn it in, over there in the corner, with its ears up. For years it had bothered me that everything in here was asleep. One has to wake it first! It is quite obvious. It is on page one.', when: [{ used: 'redDust:compassThatWillNotSettle.noon' }] }],
     }],
     things: [
       { id: 'stones', name: 'Eighty-one stones', use: 'Look at the first one', offers: [`${L}:ninefoldArrayField.walk`, `${L}:ninefoldArrayField.fallen`], text: [{ says: ['Nobody has carved anything on them. Nobody has needed to. A crow walks in on the left, and a moment later walks out on the left, looking thoughtful.'] }] },
@@ -372,6 +378,7 @@ export const SOUL_VALLEY_SPOTS: Spot[] = [
           { says: 'Do not let me keep you. I shall be right behind you. I shall very likely overtake you.', when: [{ met: 'fei', days: 2 }] },
           { says: '“She read it on the step, with me standing there. Then she said that I had spelt ‘snow’ wrong. We are to be married when the pass opens.”', when: [{ did: `${L}:lastWarmRoom.courier` }] },
         ],
+        asks: [{ id: 'lean', ask: 'Ask whether he still passes your lamp', says: 'Twice a day! I lean the other way when I go by, to even it up. Somebody saw me, and has told the Deng sisters that the road wants mending there. I cannot stop to explain. I have never been able to stop to explain.', when: [{ used: `${L}:wickhouse.lamp` }] }],
       },
     ],
     things: [
@@ -397,6 +404,7 @@ export const SOUL_VALLEY_SPOTS: Spot[] = [
           { says: 'I change it every week. You want it fresh, but not too fresh. Fresh straw throws you back up.' },
           { says: 'There is a chain bridge at the Returning Lamp that makes grown people cry. Ours always walk straight across it. Then they ask where the bell is.', when: [{ did: `${L}:needleLadder.climb` }] },
           { says: 'I have gone up twice this week, and come down by the ladder both times. The straw is quite lonely.', when: [{ met: 'cao', days: 4 }] },
+          { says: 'It was very good straw, your week. Shi San came down into it from the third ledge, and lay there for a while, and said that it was like being forgiven.', when: [{ used: `${L}:needleLadder.half` }] },
         ],
       },
       {
@@ -426,6 +434,7 @@ export const SOUL_VALLEY_SPOTS: Spot[] = [
         { says: '“They have put out the fires,” he says. “Do not tell me who. I got as far as sixty, and then I came here and learnt to be deaf.” He looks at his hand. “You did not stop to count. That was the way to do it.”', when: [{ did: `${L}:soulKilns.doors` }] },
         { says: '“If you want one more,” he says, “this is the only one I am sure of. When somebody is crying in the next room, do not listen at the wall. Knock.”', when: [{ met: 'tan', days: 9 }, { did: `${L}:soulKilns.doors` }] },
       ],
+      asks: [{ id: 'twelfth', ask: 'Ask about the twelfth cup', says: 'He takes it down, and holds it to your ear before he holds it to his own. “All the others ask,” says Old Tan. “That is the only one in the wall that answers.”', when: [{ used: 'venomJungle:verdigrisCut.bell' }, { chose: 'venomJungle:verdigrisCut.bell', as: 'thick' }] }],
     }],
     things: [
       { id: 'cups', name: 'A wall of clay cups', use: 'Put your ear to one', text: [{ says: ['Three hundred cups are set in the wall with their mouths to the north. In the first there is wind. In the second there is wind, and a little sand. You could do this all day, and he has.'] }] },
@@ -436,7 +445,7 @@ export const SOUL_VALLEY_SPOTS: Spot[] = [
     id: `${L}:lipWhereNamesComeBack`,
     people: [],
     things: [
-      { id: 'edge', name: 'The end of the rock', use: 'Stand there', offers: [`${L}:lipWhereNamesComeBack.call`, `${L}:lipWhereNamesComeBack.own`], text: [{ says: ['Bare rock, and after it none. You say “Hello”. You are already thinking of something else when it comes back, and it does not say “Hello”. It says “Yes?”'] }, { says: ['You do not say anything this time. Something clears its throat, all the same, just in case.'], when: [{ did: `${L}:lipWhereNamesComeBack.call` }] }], seat: 'You sit with your feet over the edge of the valley. Anything that you do not say here stays not said.' },
+      { id: 'edge', name: 'The end of the rock', use: 'Stand there', offers: [`${L}:lipWhereNamesComeBack.call`, `${L}:lipWhereNamesComeBack.own`], text: [{ says: ['Bare rock, and after it none. You say “Hello”. You are already thinking of something else when it comes back, and it does not say “Hello”. It says “Yes?”'] }, { says: ['You do not say anything this time. Something clears its throat, all the same, just in case.'], when: [{ did: `${L}:lipWhereNamesComeBack.call` }] }, { says: ['Bare rock, and at the end of it a clay cup with a chip in it, and after that nothing.', 'You say “Hello”. What comes first is the note from the cup, and only then, not so quickly as it used to, the “Yes?” It sounds like somebody who has been asked to sit down.'], when: [{ used: `${L}:listenerOnTheNorthLip.inward` }] }], seat: 'You sit with your feet over the edge of the valley. Anything that you do not say here stays not said.' },
       { id: 'scratch', name: 'Something scratched in the rock', use: 'Read it', text: [{ says: ['“Night walk, west road. Called all twelve we had. Ten quiet, two not. Went to fetch them.” Under it, in the same hand: “Twelve quiet.”'] }] },
     ],
   },
@@ -493,6 +502,7 @@ export const SOUL_VALLEY_SPOTS: Spot[] = [
         lines: [
           { says: 'Everybody sends them horses. Where are they to put them all?' },
           { says: '“I have made you one as well. It is not for now.” She lets you see it for a moment. It is a very comfortable-looking hat.', when: [{ did: `${L}:palewater.folded` }] },
+          { says: 'I do shoes now. Ah Zhi does the horses. Mother asked who had ordered shoes. I said that nobody had ever been asked.', when: [{ used: 'ghostlightFens:paperProcession.walk' }, { chose: 'ghostlightFens:paperProcession.walk', as: 'sit' }] },
         ],
       },
     ],
@@ -564,6 +574,7 @@ export const SOUL_VALLEY_SPOTS: Spot[] = [
         lines: [
           { says: 'I came for one winter. I was going to write a book. I have the title.' },
           { says: 'What did you say to them about the canal? They have asked me for a map. They have never asked me for anything but the time.', when: [{ did: `${L}:houseOfDou.lesson` }] },
+          { says: 'I have written the last sentence. It came quite easily, once there was somewhere to stop. Now there is only the middle. The small ones tell me that one digs a ditch the same way.', when: [{ used: 'southernWilds:oysterRacks.pearl' }, { chose: 'southernWilds:oysterRacks.pearl', as: 'sand' }] },
         ],
         asks: [{ id: 'title', ask: 'What is the title of the book?', says: '“It Is Eight O’Clock, Sit Down.” I had another one when I was young.' }],
       },
@@ -586,6 +597,7 @@ export const SOUL_VALLEY_SPOTS: Spot[] = [
         lines: [
           { says: 'I pay four sacks in ten. In a bad year she counts badly. She thinks that I have not noticed.' },
           { says: 'Uncle Seven? He came and helped with my roof, every spring, after dark. I was to say that I had done it.', when: [{ did: `${L}:houseOfDou.watch` }] },
+          { says: 'I sang yours along the canal, and somebody on the Dyke End side came in with the verse about rain. It does not rain there either. He had his hat off for it. So had I.', when: [{ used: `${L}:homesteadThatStayed.song` }] },
         ],
       },
     ],

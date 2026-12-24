@@ -202,7 +202,7 @@ export const THOUSAND_ISLES_TASKS: Task[] = [
     ],
   },
   {
-    id: `${LAMP}.keeper`, title: 'A keeper', land: L, keep: 'a line in the new diary', when: { realm: 3, done: [`${LAMP}.oil`] },
+    id: `${LAMP}.keeper`, title: 'A keeper', land: L, keep: 'the first page of the new diary, copied out', use: { is: 'show', to: 'leviathanCoast:blueFireOnThePines.shan', says: 'Old Shan reads it, and moves his lips. “‘All in order,’” he says. “‘Lamp lit.’” He looks out over a sea with nothing on it. “Who writes that?” You tell him who is sitting out there. He takes off his hat, and puts it on again, in the direction of the Isles.' }, when: { realm: 3, done: [`${LAMP}.oil`] },
     asks: ['You have put it about in the harbours. Three people have written that they would do it. None of them asks what it pays. One has to sit in the dark out there and mind about people who will never know one’s name.'],
     parts: [{ is: 'choose', says: 'You lay the three letters side by side on the bed.', options: [
       { id: 'pusher', label: 'The man who used to push a lamp about', says: '“I know all about lamps,” he has written. “I know what they do.” He does not say where he learned it. He comes with one shirt. On the first night he goes down four times to make sure that the tower has no wheels.' },

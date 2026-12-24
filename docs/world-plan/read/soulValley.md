@@ -18,6 +18,7 @@ She keeps a tea table in the wood. Her shadow has a tail, and she knows that you
 - *After “Something in the bowl”:* Sit on that side. The other cushion is asleep.
 - *After “Which guest is real?”:* You guessed, and you were nice about it. Most people point.
 - *After “Which guest is real?”, after 4 days of speaking with Madam Xun:* I had a husband once who was real all day long, for thirty years. It is not as restful as you would think.
+- *Once you have brought out what you kept from something at The Court of Small Foxes:* I have sent her a lantern, a small one. She will not say thank you. She will be asleep, very hard.
 - **Do you mind hunters?** I ask them to leave the sword on the root by the path, that is all. The ones who will not were not coming for tea.
 - **What else is hidden in this valley?** *(after “Which guest is real?”)* Between the river and the hills of Azure there is one low place that is not sad. I shall not tell you where the way in is. I shall tell you to be there in the morning, and to follow a bird.
 
@@ -37,12 +38,15 @@ Three guests sit round the table and praise the tea. Which one is real? (2 tries
 
 *Kept:* a fox lantern.
 
+*It is good for something:* marks The Court of Small Foxes on your map.
+
 ### The shrine of a hundred lanterns
 
 *Look at it.*
 
 - Paper lanterns, about a hundred of them, and in the middle something the size of a hen house, with a tiled roof. All the lanterns have been hung by somebody who could not reach very high.
 - *After “The first bowl”:* Beside the small bowl on the step stands a big one, with the mark of the House of Dou on its rim. It is empty. It has been stood on its edge to dry.
+- *Once you have brought out what you kept from something at The Paper Procession, if you chose “bow” in something at The Paper Procession:* Paper lanterns, about a hundred of them, and one more. The new one is plain, and has no fox on it. It is the first to be lit in the evening. In the grass under it there are a great many small prints, close together, where they have sat and looked up.
 
 **Lanterns that back away** (18:00 to 05:00, only once)
 
@@ -131,6 +135,7 @@ One board, wrapped in a clean cloth, and one letter that is still sealed. Carry 
 
 - About two hundred narrow boards, each with a name and a line or two. None of them says “failed”. The keeper has seen to that. A few say “left early”.
 - *After “Wash four of them”:* You know some of them now. It takes you longer to walk past than it did.
+- *Once you have brought out what you kept from “A bed of your own”, if you chose “Cut it for incense” in “A bed of your own”:* About two hundred narrow boards. In front of those who left early there is a small round mark on the shelf, where something was burnt. / Somebody has asked the keeper whether it should not be polished out. “No,” he said. “They were never given anything.” He dusts round it.
 
 **Three that stand forward** (after “Wash four of them”, only once)
 
@@ -175,6 +180,7 @@ He is still aiming. You can see the grass through him.
 - *After “Where they are all going”:* “You went and looked,” he says. “I have been wanting to ask somebody to.”
 - *After “Ask him to lower it”:* “I keep feeling that I have left something undone,” he says. “It turns out to be my shoulder. It had been up here all that time.”
 - **Whose arrows are these?** He looks down at himself for a badge, or a colour. There is none. “I had hoped that you would know,” he says.
+- **Tell him about the trees again.** *(once you have brought out what you kept from something at Arrow Orchard)* He listens, and through him you can see the grass moving. “And there is somebody who prunes them?” he says. He asks that every time. You say that it is an old archer, with a ladder. “Good,” he says. “That is good. I should have liked that.”
 
 **Ask him to lower it** (from Foundation Establishment, after “Where they are all going”, only once)
 
@@ -231,6 +237,7 @@ He did not leave when the others did.
 - *When you are a known face here:* It is a good, quiet place. You can hear somebody coming for an hour before they do. I listen for it.
 - *After “The fourth field”:* I went round my hill three times this morning. I have never had a hill before.
 - *After “One bowl too many”:* Shulan has told you, then. Well. If you ever meet a thin man, with a coat, you know where we are.
+- **Ask about the ground he keeps ready.** *(once you have brought out what you kept from something at Honeyglass Bank, if you chose “whole” in something at Honeyglass Bank)* It is the strip by the gate. I dig it over every spring, and I put nothing in. Shulan thinks that I forget. It is for whatever comes back. If that seed of yours should ever want to get out, there is room there for two.
 
 **The fourth field** (06:00 to 18:00, only once)
 
@@ -264,6 +271,8 @@ Three fields feed two people and two goats. The fourth has been lying under its 
 *Gives:* a little insight into the Dao of Earth.
 
 *Kept:* Grandfather Qu’s planting song.
+
+*It is good for something:* shown to soulValley:houseOfDou.tenant: You sing it to him, as far as the stones. Old Mao goes on hoeing, and after a line or two the hoe goes in time. “That is not ours,” he says at the end. “Ours has the radish second. But the stones are the same.” He thinks about it. “I had supposed that we were the only ones who needed a song for the stones.”
 
 ### Qu Shulan
 
@@ -495,6 +504,12 @@ The sixth bed has done badly for three generations. “So you cannot make it wor
 
 *Kept:* a pinch of incense from your own bed; or a paper twist of orchid seed; or a letter from an incense master.
 
+*It is good for something:* used at soulValley:hallOfSmallNames.shelves: You burn it on the middle shelf, a grain at a time, in front of all those who left early. It smells of a bed in the wrong corner that came up in the end. The keeper stands at the far side of the hall. He does not say anything. He breathes in.
+
+*It is good for something:* used at soulValley:nettleGlen.seedlings: You press them in round the edge of the dip, and leave the dip itself alone. It is cool here at night, and damp, and out of the wind. In three generations nobody at the Court has had a corner like it. The birds stop, to look at what you have done, and go on.
+
+*It is good for something:* shown to redDust:bittersweetVale.geng: Healer Geng reads it standing, and then she sits down and reads it again. “She cannot smell,” she says, “and she makes incense. So she asks people what it is like, and goes on asking until they have told her.” She looks across at her pupil. “I have only ever let Yan make faces.” She would like the address, if you could spare it.
+
 ### Aunt Tu
 
 A hired hand, here for twenty years. She has never once said that she is staying.
@@ -542,6 +557,7 @@ The eldest sister. The wax is hers, and so is the last word.
 - *First:* Every lamp in Lantern Rest comes out of this yard. They have a festival for them there. We have never been. Who would mind the wax?
 - *After “A lamp of your own”:* Yours is leaning a little less. I went by and gave it a push. Do not look so touched.
 - *After “Who lights it?”, after 3 days of speaking with Deng Suyun:* I know about the boy and his taper. I have known since the first week. We have all three agreed not to know until he is twenty.
+- **Ask what burns in the soup bowl.** *(once you have brought out what you kept from something at Whitepan, if you chose “lamps” in something at Whitepan)* A wick, and very well. We stood one out in the yard, to see. Supei says that it is a bowl. Sujuan has entered it under lamps. I have the last word, and I am still thinking.
 
 **A lamp of your own** (only once)
 
@@ -564,6 +580,8 @@ The eldest sister. The wax is hers, and so is the last word.
    - **At the halt, where people stop to rest.** Somebody has scratched a line of names on that post, one under the other. There is room left at the bottom, and you know what it is for.
 
 *Kept:* a lamp on the valley road.
+
+*It is good for something:* shown to soulValley:lastWarmRoom.fei: “The one that leans?” says Quick Fei. “That is YOURS?” He puts his cup down. Nobody has ever seen him do that. “I run by that lamp! When I can see it I have eleven hundred steps to go, and when I am past it I need not count. I took it for a very old one. It looks as if it had been waiting there for years.”
 
 ### Deng Supei
 
@@ -698,6 +716,8 @@ There are thirty pages under the roof tile. Two families in this valley would gi
 
 *Kept:* a copy of a page about fevers.
 
+*It is good for something:* shown to venomJungle:leechDoctorsOfTanglehouse.lian: Ban Lian reads it by the bed of somebody who has only just dropped off. When she comes to “It is mostly the sitting” she stops, and looks at the chair that she is in. “We write down what it is, and what it is for,” she says very quietly. “Nobody ever wrote down that.” She copies it at once, without getting up.
+
 ### A stone basin
 
 *Look into it.* *Hidden: seen after “Where birds sing”.*
@@ -709,6 +729,7 @@ There are thirty pages under the roof tile. Two families in this valley would gi
 *Sit down.* *Hidden: seen after “Where birds sing”.*
 
 - She will have sat here. There is a dip in the ground, and it is not your shape.
+- *Once you have brought out what you kept from “A bed of your own”, if you chose “Leave it to go to seed” in “A bed of your own”:* There is a dip in the ground, and it is not your shape. All round it stand orchids, eight or nine of them, no higher than a finger. Toward evening they turn a little inward, as if somebody were sitting there and had begun to speak.
 - *Sitting here:* Everything round you is busy, and none of it needs you.
 
 Owner: [ ] yes  [ ] changes:
@@ -848,7 +869,9 @@ The Ninefold Gate. He is on his knees at the edge of the field, with chalk. *06:
 - *After 2 days of speaking with Geng Wuyou:* I have drawn this since I was a student. I have never been inside it. I should only want to put it right.
 - *After “Nine by nine”:* You have been to the middle. Do not tell me what it is like. Is it warm? No, do not tell me.
 - *After “The one that is lying down”:* “You stood it up. All my drawings have it lying down.” He looks at half a lifetime of chalk. “Good,” he says. “I had been running out of things to be wrong about.”
+- *Once you have brought out what you kept from something at The West Door:* I have been back up, only to leave a note. I did not fall on the grass. I sat down on it, a moment before.
 - **Who else has studied this?** There was a woman of the Nine Star Pavilion. She went to the edge of the valley to watch the qi run the wrong way. Those are her knees, there, by the second stone. I have been careful to kneel somewhere else.
+- **Ask him about the hare.** *(once you have brought out what you kept from something at The Compass That Will Not Settle)* I have drawn it in, over there in the corner, with its ears up. For years it had bothered me that everything in here was asleep. One has to wake it first! It is quite obvious. It is on page one.
 
 ### Eighty-one stones
 
@@ -1083,6 +1106,7 @@ A courier. He is just about to leave.
 - *First:* “I cannot stop. I have to be in Frostmarch by dark.” He holds out his cup to be filled.
 - *After 2 days of speaking with Quick Fei:* Do not let me keep you. I shall be right behind you. I shall very likely overtake you.
 - *After “Always about to leave”:* “She read it on the step, with me standing there. Then she said that I had spelt ‘snow’ wrong. We are to be married when the pass opens.”
+- **Ask whether he still passes your lamp.** *(once you have brought out what you kept from “A lamp of your own”)* Twice a day! I lean the other way when I go by, to even it up. Somebody saw me, and has told the Deng sisters that the road wants mending there. I cannot stop to explain. I have never been able to stop to explain.
 
 **Always about to leave** (05:00 to 11:00, only once)
 
@@ -1143,6 +1167,8 @@ The old man, Lei, goes up without the rungs. He uses the rock on either side of 
 
 *Kept:* your name in the hunters’ book at Lampfold.
 
+*It is good for something:* shown to soulValley:needleLadder.cao: “You need not tell me,” says Cao Meng. “I have read it. Everybody has read it.” He holds out the fork. You look at the fork. “Whoever is in the book does a week of the straw,” he says. “It is not a rule. It is only that nobody has ever said no.”
+
 **The next one along** (from Foundation Establishment, after “Up, with less”, only once)
 
 From the top there is another needle, forty metres off and a little higher. Nobody has rung anything on that one. The hunters have carried a second bell up for you, and are being very casual about it.
@@ -1161,6 +1187,7 @@ A hunter from Lampfold. He looks after the straw.
 - *First:* I change it every week. You want it fresh, but not too fresh. Fresh straw throws you back up.
 - *After “Up, with everything”:* There is a chain bridge at the Returning Lamp that makes grown people cry. Ours always walk straight across it. Then they ask where the bell is.
 - *After 4 days of speaking with Cao Meng:* I have gone up twice this week, and come down by the ladder both times. The straw is quite lonely.
+- *Once you have brought out what you kept from “Up, with less”:* It was very good straw, your week. Shi San came down into it from the third ledge, and lay there for a while, and said that it was like being forgiven.
 
 **Up, with everything** (06:00 to 19:00, once a day)
 
@@ -1214,6 +1241,7 @@ He was a soul cultivator once. He is nearly deaf now, and went to some trouble o
 - *After 6 days of speaking with Old Tan:* “I had a teacher who said that a soul is what is left,” he says. “It is not. It is what was there all along. What is left is only the furniture.” He hands you a cup, and takes it back, and fills it.
 - *After “Let it out”:* “They have put out the fires,” he says. “Do not tell me who. I got as far as sixty, and then I came here and learnt to be deaf.” He looks at his hand. “You did not stop to count. That was the way to do it.”
 - *After 9 days of speaking with Old Tan, after “Let it out”:* “If you want one more,” he says, “this is the only one I am sure of. When somebody is crying in the next room, do not listen at the wall. Knock.”
+- **Ask about the twelfth cup.** *(once you have brought out what you kept from something at Verdigris Cut, if you chose “thick” in something at Verdigris Cut)* He takes it down, and holds it to your ear before he holds it to his own. “All the others ask,” says Old Tan. “That is the only one in the wall that answers.”
 
 **Wood for Old Tan** (from Core Formation, only once)
 
@@ -1252,6 +1280,8 @@ He has gone back to looking at the fire.
 
 *Kept:* a clay cup from Old Tan’s wall.
 
+*It is good for something:* used at soulValley:lipWhereNamesComeBack.edge: You set it down at the very edge, with its mouth to the wind, and say nothing into it. It takes a while. Then it makes one note, low and quite friendly, like somebody humming in the next room so that you shall know that they are in.
+
 ### A wall of clay cups
 
 *Put your ear to one.*
@@ -1277,6 +1307,7 @@ A bare point of rock. Core Formation.
 
 - Bare rock, and after it none. You say “Hello”. You are already thinking of something else when it comes back, and it does not say “Hello”. It says “Yes?”
 - *After “Call a name”:* You do not say anything this time. Something clears its throat, all the same, just in case.
+- *Once you have brought out what you kept from “The cup that faces in”:* Bare rock, and at the end of it a clay cup with a chip in it, and after that nothing. / You say “Hello”. What comes first is the note from the cup, and only then, not so quickly as it used to, the “Yes?” It sounds like somebody who has been asked to sit down.
 - *Sitting here:* You sit with your feet over the edge of the valley. Anything that you do not say here stays not said.
 
 **Call a name** (from Core Formation, only once)
@@ -1343,7 +1374,9 @@ She has the press house, and forearms to match.
 
 *Gives:* Talisman Paper, to keep.
 
-*Kept:* one pale sheet with your thumb in the corner.
+*Kept:* a second pale sheet, with your thumb in it too.
+
+*It is good for something:* shown to ghostlightFens:conventOfWrittenNames.mo: Sister Mo holds it up to the window, and looks for a long time at the corner. “There is somebody in it,” she says. You offer to cut the corner off. She takes the sheet out of your reach. “It is made for mourning,” she says, “and every other piece that I have is perfectly clean.”
 
 **In before the dew** (16:00 to 19:00, once a day)
 
@@ -1419,6 +1452,7 @@ His sister. She has her own ideas about what the dead would like.
 
 - *First:* Everybody sends them horses. Where are they to put them all?
 - *After “What has Pearl folded?”:* “I have made you one as well. It is not for now.” She lets you see it for a moment. It is a very comfortable-looking hat.
+- *Once you have brought out what you kept from something at The Paper Procession, if you chose “sit” in something at The Paper Procession:* I do shoes now. Ah Zhi does the horses. Mother asked who had ordered shoes. I said that nobody had ever been asked.
 
 **What has Pearl folded?** (08:00 to 20:00, once a day)
 
@@ -1601,6 +1635,7 @@ He teaches the twelve small ones. He is paid in rice, and corrects the measure.
 
 - *First:* I came for one winter. I was going to write a book. I have the title.
 - *After “Take the small ones”:* What did you say to them about the canal? They have asked me for a map. They have never asked me for anything but the time.
+- *Once you have brought out what you kept from something at The Oyster Racks, if you chose “sand” in something at The Oyster Racks:* I have written the last sentence. It came quite easily, once there was somewhere to stop. Now there is only the middle. The small ones tell me that one digs a ditch the same way.
 - **What is the title of the book?** “It Is Eight O’Clock, Sit Down.” I had another one when I was young.
 
 **Take the small ones** (08:00 to 12:00, only once)
@@ -1656,6 +1691,7 @@ A tenant. He has worked this land for longer than some of the family have owned 
 
 - *First:* I pay four sacks in ten. In a bad year she counts badly. She thinks that I have not noticed.
 - *After “Sit up with Uncle Seven”:* Uncle Seven? He came and helped with my roof, every spring, after dark. I was to say that I had done it.
+- *Once you have brought out what you kept from “The planting song”:* I sang yours along the canal, and somebody on the Dyke End side came in with the verse about rain. It does not rain there either. He had his hat off for it. So had I.
 
 ### The graves on the rise
 

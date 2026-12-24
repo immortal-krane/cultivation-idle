@@ -18,7 +18,9 @@ She keeps the healer’s hall, and the goat.
 - *After 2 days of speaking with Healer Geng:* I tasted something in the spring that I should not have, and everything has been cardboard since. Yan tastes for me. She makes faces. I read the faces.
 - *After “One hen, three beds”:* I walked past the three beds this morning and all of them complained at me. It is the best sound there is.
 - *Once you have brought out what you kept from “The old plum”:* It went again after a day. But I know now where it is. I keep the stone of that plum in my cheek. Ask me how the soup was! Go on! It was too salty!
+- *Once you have brought out what you kept from something at Clearwater Eye:* I have a finger of that water left. I taste it first thing, and then I know that whatever comes after it is the soup’s fault.
 - **Does Hua Lian buy here?** She comes twice a year with a rope burn. She buys bandages, mostly. She says that the flowers on the cliff are better than mine. They are. Mine are at the height of my hands.
+- **Ask about the incense master.** *(once you have brought out what you kept from something at The Moon Orchid Court, if you chose “give” in something at The Moon Orchid Court)* We write every week. I send her a soup, in words, and she sends me a smell. In the last one she asked what the colour blue is like on the tongue, and I was up until midnight with that. Yan says that I have not been so well for years.
 
 *Opens:* the doctor.
 
@@ -50,6 +52,7 @@ The younger pupil. He means well, at length.
 
 - *First:* Have you been sleeping? What sort of sleeping? On your side? I only ask because of the colour of your ears.
 - *After 2 days of speaking with Fan Bo:* She says that I should let people finish their sentence. But I can nearly always see where it is going.
+- *Once you have brought out what you kept from something at The Envoy's Tomb, if you chose “read” in something at The Envoy's Tomb:* I am down to four sentences. It takes me all morning. People have begun to say things in the gaps. One of them told me what was wrong with him.
 
 ### Deng
 
@@ -110,6 +113,7 @@ She keeps the seed store. *06:00 to 20:00.*
 
 - *First:* Everything in the left-hand drawers comes up. In the right-hand drawers I make no promises, and they are half the price, and that is what everybody buys.
 - *After 2 days of speaking with Auntie Mao:* You again! What did you plant? No, do not tell me. Bring me a leaf.
+- *Once you have brought out what you kept from “The rich one”, if you chose “Go down with them” in “The rich one”:* They have written, from the south. It is all in the ground, yours as well. They ask whom they should thank. I wrote back that it was out of a right-hand drawer, and had come up after all.
 
 *Opens:* the market.
 
@@ -160,6 +164,7 @@ A scholar of Cloudrest. He is counting.
 - *If you chose “Sit down beside him” in “The eleventh year of counting”:* Sit down, sit down, there is room for two. I had such a good idea here yesterday. I nearly had it, at least.
 - **What was it for?** For learning that you are not where you think you are. We begin with that. It saves a good deal of time later on.
 - **Did you see the shadows meet?** *(after “When the shadows meet”)* I was adding up! I had my back to it! I felt something cool go over my neck, and I thought: how nice, a cloud. Was it beautiful? No. Do not tell me. Yes, tell me.
+- **Ask whether he has signed his number.** *(once you have brought out what you kept from “Put it right”, if you chose “Your name” in “Put it right”)* I have! At the bottom, quite small. Nobody has been angry yet. One of them has written that he counted as well, years ago, and got the same as I did, and had not liked to mention it. We are going to meet. There may be lunch.
 
 **The eleventh year of counting** (07:00 to 18:00, only once)
 
@@ -194,6 +199,8 @@ Turn the four stones in the order the lesson gives.
 *Gives:* a little insight into the Dao of Earth.
 
 *Kept:* a page on the first idea of a formation.
+
+*It is good for something:* shown to soulValley:ninefoldArrayField.geng: Geng Wuyou reads it on his knees. “‘The hare wakes everybody,’” he says. “But this is for children.” He reads it again. “I came in at the second year. Nobody ever told me that there was a first.” He looks along the chalk, as far as it goes, and then he rubs out one small stroke at the very beginning.
 
 ### The middle of the floor
 
@@ -238,7 +245,13 @@ She was an outer disciple of the Azure Cloud. She has the ladle now.
    - **Send word to Elder Fang, and tell them so.** He comes alone, in plain clothes, and sits in the reeds with them until dark. Four go home with him. The rest have moved camp by the morning, about forty paces.
    - **Say nothing to anybody.** Nobody thanks you, because nobody knows that there was anything to say. But there is a bowl with your name scratched in it now, and it is misspelt.
 
-*Kept:* four names in the evening roll; or a letter of thanks from Elder Fang, two lines long; or a grey sash, washed.
+*Kept:* a leaf of the evening roll, with four names on it; or a letter of thanks from Elder Fang, two lines long; or a grey sash, washed.
+
+*It is good for something:* shown to redDust:hollowReedCamp.bo: Bo Ke does not look at the names. He looks at the seal. “That is a real one,” he says. He holds it to the light, and tilts it. “It is crooked! They are in a hurry, every evening, and they put it on crooked! And I have been doing them straight!” He has to go out and walk up and down.
+
+*It is good for something:* shown to redDust:templeOfUndeliveredLetters.cha: Old Cha reads it at arm’s length, and turns it over to see how hard the brush went in. “He leaned forward,” he says. “Look at the tails. There is a heap of spoilt paper under his table as high as that.” He gives it back to you by the corners. “I never carried one that was two lines long and had not taken somebody a week.”
+
+*It is good for something:* used at redDust:hollowReedCamp.rack: You peg it up at the end of the line, next to the passes. It is the only thing on the rack that is real. By the evening nobody has said a word about it, and four people have found something to do at that side of the boat.
 
 ### Bo Ke
 
@@ -247,6 +260,7 @@ He writes the passes.
 - *First:* It is only practice. I have always liked seals. They are such small pictures, and people are so frightened of them.
 - *After “What is wrong with this pass”:* They sell them under the arch, over by the marsh. I have never been. I imagine that it is very elegant.
 - *After 4 days of speaking with Bo Ke:* I made myself a true one last night. All of it right. I looked at it for a long time, and then I put in a goat.
+- *Once you have brought out what you kept from “Four who might go back”, if you chose “Walk back with them” in “Four who might go back”:* I can do it now. Crooked, with a bit of somebody’s thumb in the corner. It was perfect, and so I have stopped. I only draw goats. They take them under the arch as fast as I can do them, and nobody has ever asked me what they are for.
 
 **What is wrong with this pass** (after “Breakfast in the reeds”, once a day)
 
@@ -308,6 +322,7 @@ South of everything there is a line of smoke, very thin, where the map has only 
 *Look at the passes.* *Hidden: seen after “Breakfast in the reeds”.*
 
 - Nineteen of them, pegged up like washing. Every one would let you in at the front gate of the Azure Cloud, and every one has something wrong with it if you look.
+- *Once you have brought out what you kept from “Four who might go back”, if you chose “Say nothing to anybody” in “Four who might go back”:* Nineteen passes, pegged up like washing, and at the end of the line a grey sash. / Some mornings it is pegged by the other corner. Somebody has had it on in the night, to see, and has brushed it, and hung it up again.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -341,6 +356,8 @@ Three mornings this month the water has been salt. “It is sweet by noon,” sa
    - **Ask her to tell them herself.** It takes her until the bell. You hold the lamp. Her brother goes on drawing water the whole time, and when she has done he holds a full skin out to her, and waits.
 
 *Kept:* a water skin of the Shi family’s.
+
+*It is good for something:* shown to redDust:dustwheelCircle.shao: Auntie Shao uncorks it, and smells it, and pours a little into a cup. She tastes. “That is water,” she says. She tastes again. “Then what have I been cooking with?” She asks what they charge for it. You tell her: one coin, and they lend you the coin.
 
 ### Shi Da
 
@@ -423,6 +440,12 @@ Blue is for the east bank, brown for the west.
 
 *Kept:* a blue thread, from the east bank; or a brown thread, from the west bank; or a wet boot, from the middle.
 
+*It is good for something:* shown to redDust:twinRopes.ye: “Blue,” says Old Ye. She looks at your wrist, and goes to the back, and comes out with a stool. She sets it down in front of you with a bang. It has four legs. The whole room turns round to look at it. “For guests from over there,” she says. “I would not have it said that you fell off.”
+
+*It is good for something:* shown to redDust:twinRopes.jin: “Brown,” says Madam Jin. “And walks in at my front door!” You are given the best table, so that everybody can see you, and she puts the dish down in front of you with her own hands. “Carp,” says Madam Jin, between her teeth. It has cost her a good deal. The whole room has stopped chewing.
+
+*It is good for something:* used at redDust:twinRopes.rock: You had taken it back to the boy, and he did not want it. His foot has grown. You wedge it upright in the crack at the top of the rock, with a pebble inside, so that the wind will not have it. You could not say what it is for. But when you look back from the bank there is something out there that is at home.
+
 ### Tie Zhu
 
 Ferryman of the west rope.
@@ -456,6 +479,7 @@ He keeps the river temple, on the east bank, and is always being asked why.
 - *First:* I pray for both banks. I do it standing sideways.
 - *After 2 days of speaking with Brother Heng:* I came here from Fordkeeper’s Rest, down the river. There they have only the one bank that anyone would want. It was much more restful.
 - *After “Why nobody marries across”:* A weaver from the west has asked me the price of the cups. I said there was no price. He went very red, and went away. I have washed them twice.
+- *Once you have brought out what you kept from something at The Oyster Racks, if you chose “shell” in something at The Oyster Racks:* I had it on the altar for one evening. The east swore that it was pink, and the west swore that it was grey, and then a child walked round it. You never heard such a silence. I have not had to preach since.
 
 *Opens:* the feast.
 
@@ -481,6 +505,7 @@ She has the inn on the east bank.
 
 - *First:* Fish. It is fish. On the west side they will tell you that it is carp. It is the same fish: I saw them take it out.
 - *After 2 days of speaking with Madam Jin:* The notices on that board are for both banks, by order. So we put ours up high, and they put theirs up low, and the man who cannot read either has the middle.
+- *Once you have brought out what you kept from “The right bank and the wrong one”, if you chose “The west bank” in “The right bank and the wrong one”:* It is fish. For you it is carp. I have told the kitchen to say it under their breath. One of them said it out loud this morning, and he was not even serving you.
 
 *Opens:* the kitchen; the market; the request board.
 
@@ -490,6 +515,7 @@ She has the tea house on the west bank.
 
 - *First:* Three-legged stools, yes. You sit up straighter. You listen better. It began as a shortage.
 - *After “The pull”:* You want to know who won last year? Which last year? Over here we have just had one.
+- *Once you have brought out what you kept from “The right bank and the wrong one”, if you chose “The east bank” in “The right bank and the wrong one”:* Yours is in the corner, with all its legs. Children come in to look at it. You may sit on one of ours today, if you like, but only while nobody is watching.
 
 *Opens:* the teahouse.
 
@@ -520,6 +546,7 @@ A sack is weighed on the east bank, goes over on the rope, and is weighed on the
 
 - There is room for one, sitting. Both banks can see you, and by this evening both will have an opinion about it.
 - *After “Why nobody marries across”:* There is a strip of leather over the groove, held down with nails. On half of the nails the heads are blue, and on half of them they are brown.
+- *Once you have brought out what you kept from “The right bank and the wrong one”, if you chose “The rock in the middle” in “The right bank and the wrong one”:* The boot stands in its crack with the opening upward. There are two letters in it, one with a blue thread round it and one with a brown. / Both say “To whoever lives here”. Both would like to know what you have been saying to the other side.
 - *Sitting here:* The river divides round you and says something different on each side.
 
 ### The pulling post
@@ -583,6 +610,7 @@ Clerk of quarrels.
 - *First:* Name, goods, and what he said that you said. Take your time. The other one did.
 - *After 2 days of speaking with Xie Wen:* Most quarrels are about nine coins. It is never eight. We think that eight is what a man will swallow.
 - *After “Whose mule it was”:* You went to the stable. Do you know how many go to the stable? I keep a list. I have had to turn it sideways to make it look longer.
+- **Ask about the stone clerk.** *(once you have brought out what you kept from something at The Envoy's Tomb, if you chose “file” in something at The Envoy's Tomb)* We correspond. I sent him one of our forms, and he sent it back, corrected. It hangs over my desk. They tell me that I have been humming.
 
 *Opens:* the trade union.
 
@@ -608,6 +636,7 @@ She leads the escorts.
 - *First:* Can you walk slowly? I have plenty who can fight.
 - *After 2 days of speaking with Captain Sheng:* I have been doing this for nineteen years, and have drawn on somebody four times. Three of them were the same man. We send each other pears.
 - *After “As far as Mapleford”:* Red Ledger has us down in his book, you know. One line. ‘Not worth the arithmetic.’ I had it framed.
+- *Once you have brought out what you kept from “The rich one”, if you chose “Start a stone rolling” in “The rich one”:* His whole caravan does it now when they come to that bend. They stop, and bow to the hill, and go on by the lower road. The mules have learned it as well. I have to explain it to every new guard, and I cannot.
 
 *Opens:* the request board.
 
@@ -952,6 +981,8 @@ One night in each half month it is heard again: the whole of it, from the first 
 
 *Kept:* a handful of old arrowheads.
 
+*It is good for something:* shown to soulValley:fieldOfStoppedArrows.archer: He may not turn his head, so you hold them out in front of him on your palm. They are red with rust, and nothing like his. “Those came down,” he says. You say yes, all in one night, and that there are trees there now, grown out of the shafts. He is silent for a long time. “So that is what comes after it,” he says.
+
 Owner: [ ] yes  [ ] changes:
 
 ## The Red Organ
@@ -1048,6 +1079,12 @@ A page out of Red Ledger’s book says that the next caravan is rich. The sister
 
 *Kept:* your share, in a knotted cloth; or a bow from a caravan master who did not know why; or a wooden spoon with three notches.
 
+*It is good for something:* shown to redDust:bittersweetVale.mao: She opens the cloth and puts her nose in. “Seed corn,” says Auntie Mao. “That is out of somebody’s spring.” She does not ask how you came by it. She looks at you as if she were deciding on a drawer. Then she ties it up again, with a better knot, and writes on it where it had been going. “There is a cart on Thursday,” she says.
+
+*It is good for something:* shown to redDust:ironAbacusHall.sheng: You make her the bow just as he made it, low, with his hat off, to a hill with nobody on it. Captain Sheng knows it at once. “Walks, and puts a boy up in his seat,” she says. “I have escorted him. He never knows why a thing has gone well. So he thanks all of it, to be on the safe side.” She bows back to you, for the hill.
+
+*It is good for something:* stands on your shelf at home: A wooden spoon with three notches in the handle, very neat and very deep. She cut one each time somebody asked her whether the soup was ready. Nobody asked a fourth time.
+
 ### Hei Mei
 
 The younger sister. She keeps the knives.
@@ -1082,6 +1119,7 @@ Three pots, for three back doors in Saltgate. You set them down, you go away, an
 
 - On the rock are a bell without a clapper, a wig made of sheep’s wool, and a list headed “People we have to apologise to”. It has two pages.
 - *After “You are being robbed”:* You are on the list. Someone has put a tick beside you.
+- *Once you have brought out what you kept from something at The Market of the Snuffed Lamp, if you chose “lie” in something at The Market of the Snuffed Lamp:* There are two bells on the rock now, one without a clapper, and one with a bit of rag still round its neck. When the court sits, the elder sister rings the second. It rings five times, whatever one does. / She has asked the others whether it does not sound to them like somebody owning up.
 
 **You are being robbed** (06:00 to 22:00, only once)
 
@@ -1150,6 +1188,8 @@ She is married to Pu, and has moved house with him eleven times.
 
 *Kept:* a copper cup with a rivet in it.
 
+*It is good for something:* marks Verdigris Cut on your map.
+
 ### Rivet
 
 He is eight, and has never been past the bats.
@@ -1197,6 +1237,7 @@ A courier, retired. He can read any hand.
 - *First:* Forty years, and I was bitten by nineteen dogs and one postmaster.
 - *After 2 days of speaking with Old Cha:* A woman writes a letter leaning forward. A man leans back, unless he wants something. Look at the tails on the ends of the lines.
 - *After “Thirty-one years late”:* He was up a tree when I found him, in Mapleford, swearing at a pear. I gave it to him up there. He sat in that tree until it was dark. I held the ladder.
+- **Ask about letters of two lines.** *(once you have brought out what you kept from “Four who might go back”, if you chose “Send word to Elder Fang, and tell them so” in “Four who might go back”)* I have shown Brother Shouxin how to tell them by the weight. You lay it flat on your hand and shut your eyes. We have given the short ones a shelf of their own now, lower down, where nobody has to stretch.
 
 **The rain has had the address** (06:00 to 20:00, once a day)
 
@@ -1235,6 +1276,8 @@ It fell behind the shelf before Brother Shouxin was born. The name on it is quit
 
 *Kept:* a dried fig, in paper.
 
+*It is good for something:* used at redDust:templeOfUndeliveredLetters.hall: You find the pigeonhole where the letter ought to have been all that time. It has a number, and nothing in it. You put the fig there, in its paper. When one thinks of it, that is thirty-one years late as well, and it has kept.
+
 ### Brother Quting
 
 The elder of the two. He listens for a living.
@@ -1260,6 +1303,7 @@ The brothers may not decide it. A guest may. What becomes of the letter?
 *Sit down among them.*
 
 - The walls are pigeonholes to the roof. When the door opens all the corners of all the letters lift, and settle again.
+- *Once you have brought out what you kept from “Thirty-one years late”:* The walls are pigeonholes to the roof. When the door opens all the corners of all the letters lift, and settle again. / In one of them lies a fig. When somebody has come a long way, and there is nothing for them, Brother Shouxin takes them over to look at it. They go away thoughtful. Some of them have gone home and written the letter themselves.
 - *Sitting here:* Ten thousand people had something to say to somebody. It makes a kind of warmth.
 
 ### The top row
@@ -1326,7 +1370,13 @@ The whole roof is the world, one tile to the day’s walk, and she keeps it by h
    - **The stone seat.** She looks up at it from the garden for some time. “Nobody ever puts in where you can sit down,” she says. “It is the only thing that anybody wants to know.”
    - **Nothing.** She has a tile like that herself, far out in the east, at the end of everything. She has never told a soul whether she has not been there, or has.
 
-*Kept:* your own small line on the map mender’s roof; or a stone seat on the map mender’s roof; or a blank tile, signed.
+*Kept:* a tracing of your own line on the map; or a tracing of a stone seat, off the map; or a blank tile, signed.
+
+*It is good for something:* shown to redDust:compassThatWillNotSettle.pang: “A hundred and ninety-seven,” reads Pang Ziqi, “and then there is a name.” He looks up. “You put your NAME to it? To a number? But what if you are wrong?” You say that then they will know whom to be angry with. He has gone rather pale. “In all my papers,” he says, “I have only ever put ‘it is thought’.”
+
+*It is good for something:* shown to redDust:fordkeepersRest.porter: Bao San puts down what he is carrying, all of it, which he does not do for many people. “A seat,” he says. “On the map.” He lays one broad finger on it, and leaves it there. “Everybody’s map tells you how far it is,” he says. “I have never had one in my hand that said a word about that.”
+
+*It is good for something:* marks The Isle with No Name on your map.
 
 ### Maps on a washing line
 
@@ -1444,7 +1494,9 @@ Feng Hong has a cracked rib and a mare without a rider. “Her name is Tomorrow,
 
 *At the end:* She comes in fourth, with her ears up, looking into every face along the rail as if she were hoping to meet somebody. “Fourth!” says Feng Hong. She has to sit down.
 
-*Kept:* a green ribbon, for coming in.
+*Kept:* what is left of a green ribbon, for coming in.
+
+*It is good for something:* shown to southernWilds:tentsOfLongGrass.eji: Granny Eji looks at the tooth marks first. “What is her name?” she asks. You say that it is Tomorrow, and that she came in fourth. Granny Eji nods slowly. “We had one like that,” she says. “She was called Never Mind. You cannot make them do anything. They have to think that it is somebody’s birthday.”
 
 ### Setter Bai
 
@@ -1459,6 +1511,7 @@ She has the noodle stand on the bend.
 
 - *First:* They come through about once a week. I hear them slip, and I lift the pot. People say that I ought to move. Then I should have to learn a new corner.
 - *After 2 days of speaking with Auntie Shao:* The water comes from Ochre Wells, by the jar, and they charge me double on race days. So I put less in. That is why it is so good on race days.
+- *Once you have brought out what you kept from “Who salts the well”:* I send to the Shi family’s well now, twice a week, with a mule. Nobody likes it. They say that the noodles have lost something. I know what they have lost. They have lost Ochre Wells.
 
 *Opens:* the kitchen.
 
@@ -1535,6 +1588,8 @@ The cup is quite clean by now.
    - **Say nothing, and go and find him.** He is under the bridge, with a spoon. “What does she say of me?” he asks. You tell him: that she is not a widow. She says it to everybody, all day long. He puts his hat on, and takes it off, and puts it on.
 
 *Kept:* eleven melon seeds in a twist of paper.
+
+*It is good for something:* shown to redDust:fordkeepersRest.yin: Mrs Yin counts them out on her palm. “Melons,” she says. “But those take until the autumn.” You say that they do. She looks at the carts, and at a strip of bare ground by the wall, where the sun is. “It would only be so as not to waste them,” says Mrs Yin.
 
 ### A very large scarecrow
 
@@ -1641,6 +1696,7 @@ She has come up from the south with everything she owns.
 - *First:* We are not staying. We are only waiting until we know where to.
 - *After “Everything they own”:* They have let us have the end house. The roof is good. I keep waking up to see what is wrong, and there is nothing wrong.
 - *After “Everything they own”, after 3 days of speaking with Mrs Yin:* My sister has gone to work on the boats. My father opens the door in the morning and shuts it at night. He says it closes better than the old one did.
+- *Once you have brought out what you kept from “Who the polite one was”:* Nine of them have come up. Two are sulking. Somebody will have to be here in the autumn, to turn them. I told my father so. ‘Naturally,’ he said, and asked where the hoe was.
 
 **Everything they own** (06:00 to 19:00, only once)
 
@@ -1686,6 +1742,7 @@ He carries for whoever crosses.
 
 - *First:* Out of the south they come with too much. Going into it they come with too little. I have thought of asking them to meet.
 - *After 2 days of speaking with Bao San:* The watchtower down there was gutted for its wood. So was my uncle’s bed. I have my suspicions about the bed.
+- *Once you have brought out what you kept from “Put it right”, if you chose “The stone seat” in “Put it right”:* I go round by that hill now. It is longer by an hour, and I get there sooner. Last time there were three of us on the seat, all with loads. Nobody said anything. It was the best company I have had for years.
 
 ### The marker pole at midstream
 

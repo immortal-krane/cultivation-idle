@@ -38,7 +38,11 @@ export const LEVIATHAN_COAST_TASKS: Task[] = [
     end: 'What is left standing in all that bare earth is one pale stalk the height of your finger. It has two leaves, and it does not look like anything. The gardener goes to fetch the can.',
   },
   {
-    id: `${GARDEN}.key`, title: 'The key in its back', land: L, keep: { full: 'the knack of a very old key', four: 'the knack of a very old key', rest: 'a small brass key' }, when: { done: [`${GARDEN}.weed`] },
+    id: `${GARDEN}.key`, title: 'The key in its back', land: L, keep: { full: 'the knack of a very old key', four: 'the knack of a very old key', rest: 'a small brass key with three leaves cut in it' }, use: {
+      full: { is: 'opens', at: `${L}:shelteredGarden.gardener`, says: 'It has all but run down when you come, with the can half lifted. You know the key by now: it wants a push before it turns, like a door that has swollen. Ninety. Before it trots off it takes off its hat and puts it on your head, since you have been standing in the sun.' },
+      four: { is: 'show', to: `${L}:weighingHouse.aunt`, says: 'Fourth Aunt turns your hand this way and that. “You have wound something up,” she says. “Something old. And you stopped before the end of it.” She feels the place on your thumb. “Everybody else goes on until it will not turn any more. Who taught you to stop?” You say that somebody had once, and that you counted.' },
+      rest: { is: 'map', place: 'kunlun:unswornHouse', name: 'Unsworn House' },
+    }, when: { done: [`${GARDEN}.weed`] },
     asks: ['There is a key between its shoulders, where it cannot reach. You can hear by the tick that there is not much left. Somebody else must have wound it once, and gone in for supper.'],
     parts: [{ is: 'choose', says: 'The gardener has stopped beside the tank, one foot in the air. It turns its back to you.', options: [
       { id: 'full', label: 'Wind it as far as it goes', says: 'Ninety turns. It goes off at a trot. By evening it has done all six beds and the path, and is looking at the broken wall with its hands on its hips.' },
@@ -61,7 +65,7 @@ export const LEVIATHAN_COAST_TASKS: Task[] = [
     end: 'Zhou walks round the heap and knocks on it. “That is a kitchen,” he says. “And nearly half of a stair.”',
   },
   {
-    id: `${DRIFT}.frame`, title: 'A house by lunch', land: L, sub: 'Zhou the carpenter', keep: 'your thumbprint in the pitch over a door', when: { hours: [6, 14] },
+    id: `${DRIFT}.frame`, title: 'A house by lunch', land: L, sub: 'Zhou the carpenter', keep: 'a thumb still black from a door in Driftrow', use: { is: 'show', to: `${L}:shipOnTheHill.lu`, says: 'Captain Lu takes hold of your thumb and smells it. “Pitch,” he says. “Whose ship?” You say that it is a house now, and used to be several. He does not say anything for a while. “They put the name up over the door?” he asks. “Before there is a door? Yes. Yes, that is the right way round.”' }, when: { hours: [6, 14] },
     asks: ['A frame is built lying down, and then the whole village stands it up at once, on ropes. You are given the rope on the seaward corner. “Pull on the third shout,” says Zhou. “Not the second. The second is me finding out who does not listen.”'],
     parts: [{ is: 'marks', inOrder: true, holding: 'rope', marks: [
       { id: 'rope' },
@@ -72,7 +76,7 @@ export const LEVIATHAN_COAST_TASKS: Task[] = [
     end: 'They nail a ship’s name over the door before there is a door. You are shown where to put your thumb.',
   },
   {
-    id: `${DRIFT}.names`, title: 'Which of them still floats', land: L, sub: 'Haitang, who has them all in a book', keep: 'a ship’s name, delivered', when: { hours: [8, 19] },
+    id: `${DRIFT}.names`, title: 'Which of them still floats', land: L, sub: 'Haitang, who has them all in a book', keep: 'the name of a ship that is not lost', use: { is: 'show', to: 'thousandIsles:keelrest.she', says: '“Say it again,” says Clerk She. You say it again. She does not reach for her list. She knows her list. “That is not one of mine,” she says. “That is from the other shore. They had written ‘lost’, I suppose.” She takes a clean sheet, and rules a line down the middle of it.' }, when: { hours: [8, 19] },
     asks: ['Over each door in Driftrow is the name board of a ship. Haitang is nine, and has them all in her book. “But a board can come off, and the ship not know it,” she says. “One of these is still afloat. In Tidewatch there is a family that sold the table, so as not to see the empty chair.”'],
     parts: [
       { is: 'guess', says: 'Six boards. Whose ship is not lost?', tries: 2, wrong: 'Haitang looks at the back of the board, and then shows it to you. It is burnt, or broken, or a hole goes through it. She pats you on the arm.', among: [
@@ -116,7 +120,7 @@ export const LEVIATHAN_COAST_TASKS: Task[] = [
 
   // ---- The Woman Who Fishes Without a Line
   {
-    id: `${WOMAN}.sit`, title: 'Sit', land: L, keep: 'a morning on a rock', when: { realm: 3, hours: [4, 11] },
+    id: `${WOMAN}.sit`, title: 'Sit', land: L, keep: 'a morning on a rock', use: { is: 'show', to: 'venomJungle:greenEye.angler', says: 'You tell him how it went: the gull, and the tip of the rod. “And how big was it?” asks Yan Jing. You hold up your hands to show him, as she did. He cannot see them. He feels for your wrist, and along to the end of the one hand, and all the way back to the other. “Oh,” he says. “That is a very big one.”' }, when: { realm: 3, hours: [4, 11] },
     asks: ['She has the rod out over the water. There is no line on it. She moves along the rock by about the width of a person, without looking round.'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       { id: 'rock' },
@@ -230,7 +234,11 @@ export const LEVIATHAN_COAST_TASKS: Task[] = [
     end: 'All at once it is out, and is a different colour, wet and quite new. It looks at its own tail as if it had been given it. Then it swims round your ankles once. It does not know yet how one does that.',
   },
   {
-    id: `${SKINS}.ducks`, title: 'Seven ducks from Dewfield', land: L, keep: { tell: 'a serpent-pool duck egg, blown', count: 'a grey feather, still warm', quiet: 'a grey feather, still warm' }, when: { done: [`${SKINS}.guard`] },
+    id: `${SKINS}.ducks`, title: 'Seven ducks from Dewfield', land: L, keep: { tell: 'a serpent-pool duck egg, blown', count: 'a grey feather, still warm', quiet: 'a grey feather, still warm' }, use: {
+      tell: { is: 'shelf', line: 'A duck’s egg, blown, grey and rather large. You had put a card beside it to say on whose head it was laid. You took the card away again, since nobody got as far as the egg.' },
+      count: { is: 'show', to: 'ghostlightFens:craneFlats.qu', says: '“Duck,” says Grandmother Qu. You tell her in whose service it is. She listens with her head on one side, and so does something tall in the reeds behind her. “Regular meals?” she asks at last. “And only the one watch?” She looks round at her cranes. “I should not have said that aloud,” she says.' },
+      quiet: { is: 'opens', at: `${L}:shedSkins.skins`, says: 'You hold it up. Three heads come round. They look at the feather, and then at you, and something small and stout gets down off the middle one and walks all the way across the rocks to see for itself. It goes round you once. It goes back, and says something short, and the three heads turn away again.' },
+    }, when: { done: [`${SKINS}.guard`] },
     asks: ['Dewfield has been missing seven ducks since last year, and has blamed a fox, two families, and the tax man. You are sitting quietly by the warm pools when one of the serpents lifts its head to look at something, and there is a duck on it.'],
     parts: [
       { is: 'marks', says: 'Look about for the rest.', marks: [
@@ -248,7 +256,7 @@ export const LEVIATHAN_COAST_TASKS: Task[] = [
 
   // ---- The Third-Tide Cave
   {
-    id: `${CAVE}.flowers`, title: 'Fresh flowers', land: L, keep: 'a jade slip with a wave on it', when: { realm: 3, every: { days: 3, on: 2 } },
+    id: `${CAVE}.flowers`, title: 'Fresh flowers', land: L, keep: 'a jade slip with a wave on it', use: { is: 'show', to: `${L}:houseUnderThePines.tieshan`, says: 'Bao Tieshan looks at it, and at the door behind him, and closes your hand over it with his own. It is not quite steady. “Not in here,” he says. “I thought that the sea had it. That would have been all right.” And after a time, to the wall: “I was a whole winter over that word. There were more of them, to begin with.”' }, when: { realm: 3, every: { days: 3, on: 2 } },
     asks: ['On every third low water the sea goes out a little further than it needs to. For a few minutes there is a hole in the cliff. It goes a long way in, and the floor climbs. Something white is lying at the back.'],
     parts: [
       { is: 'marks', says: 'In and out again before the water is back.', inOrder: true, within: 200, marks: [
@@ -311,7 +319,7 @@ export const LEVIATHAN_COAST_TASKS: Task[] = [
     end: '“You were fighting it,” says Kang. “Everybody does. It has no idea that you are there. You might try that yourself.”',
   },
   {
-    id: `${WATER}.far`, title: 'Further out', land: L, sub: 'Kang, who has a cough', gives: { body: true }, keep: 'your mark on the ninth post', when: { realm: 1, hours: [5, 20], done: [`${WATER}.first`] },
+    id: `${WATER}.far`, title: 'Further out', land: L, sub: 'Kang, who has a cough', gives: { body: true }, keep: 'a curl of iron from your mark on the ninth post', use: { is: 'show', to: 'thousandIsles:ninePosts.tan', says: '“The NINTH!” says Coach Tan Lu. “Of TWELVE! And which foot did you stand on?” You say that one does not stand on it. One stands next to it, and the sea goes over one’s head. He is quiet for so long that a pupil looks out of the shelter. “In the water,” he says. “On PURPOSE.”' }, when: { realm: 1, hours: [5, 20], done: [`${WATER}.first`] },
     asks: ['“One day, three posts,” says Kang. “The sea is not deeper out there by very much. It is only that you cannot see your feet, and you begin to have ideas.”'],
     parts: [
       { is: 'marks', says: 'To the fourth post, up to the waist. Ten waves.', inOrder: true, marks: [{ id: 'post4' }, { id: 'held4', after: 25, says: 'At the ninth you were sure. At the tenth you left off being sure, and it went by.' }], spoilt: { fell: 'It has carried you as far as the second post. You go by it feet first. Again.' } },
@@ -391,7 +399,11 @@ export const LEVIATHAN_COAST_TASKS: Task[] = [
     ],
   },
   {
-    id: `${BOAT}.name`, title: 'What it is called', land: L, sub: 'Ruan, who borrowed a boat', keep: { sorry: 'a boat called Sorry', knot: 'a boat called Good Knot', whale: 'a boat called The Civil Whale' }, when: { done: [`${BOAT}.owner`] },
+    id: `${BOAT}.name`, title: 'What it is called', land: L, sub: 'Ruan, who borrowed a boat', keep: { sorry: 'a boat called Sorry', knot: 'a rope end off the Good Knot, with the knot in it', whale: 'the first name board of The Civil Whale' }, use: {
+      sorry: { is: 'show', to: `${L}:driftrow.haitang`, says: 'Haitang licks her pencil. “Sorry what?” she asks. You say that it is only Sorry. She writes it down, and looks at it. “All the others are called Good Fortune or something,” she says, “and then they are sorry afterwards.” She draws a box round it. None of the others has a box.' },
+      knot: { is: 'show', to: `${L}:driftrow.sao`, says: 'She comes up to it backwards, as she comes to everything, so it is her hands that find it first. They go over the knot, and stop. “That is my rope,” says Sao Mei. “Who did this?” You say that it was Ruan. “Ruan could not tie his own belt,” she says. She tries to get it undone, and cannot. She is delighted.' },
+      whale: { is: 'shelf', line: 'A board with THE CIVIL WH on it. He had begun too large. He was going to put it on the fire, and could not, and then you came by and he had an idea.' },
+    }, when: { done: [`${BOAT}.owner`] },
     asks: ['It has a front now, and even a back, and one can tell which is which if he points. He has mixed the last of the paint. “Nothing long,” says Ruan. “I have not got much paint, and there are not many words that I can write.”'],
     parts: [{ is: 'choose', says: 'He holds the brush over the bow, and looks at you.', options: [
       { id: 'sorry', label: 'Sorry', says: 'He paints it with his tongue between his teeth. “People will say it to me all along the coast now,” he says. “ ‘Sorry!’ they will call. It makes a change.”' },
@@ -400,7 +412,7 @@ export const LEVIATHAN_COAST_TASKS: Task[] = [
     ] }],
   },
   {
-    id: `${BOAT}.float`, title: 'The day it floats', land: L, sub: 'Ruan, who borrowed a boat', keep: 'the worst voyage on the coast', when: { hours: [6, 18], done: [`${BOAT}.name`] },
+    id: `${BOAT}.float`, title: 'The day it floats', land: L, sub: 'Ruan, who borrowed a boat', keep: 'the worst voyage on the coast', use: { is: 'show', to: 'southernWilds:brokenOathCove.mei', says: 'You tell her all of it: the fish, the bailing, how it would only go to the left. Captain Mei does not laugh. She moves three mugs about on the table. “So you went out by the left, and round by the left, and ran aground at the one door that he wanted,” she says. “That is not bad steering. That is very good steering, in a very bad boat.”' }, when: { hours: [6, 18], done: [`${BOAT}.name`] },
     asks: ['Half of Driftrow has come, and all of Saltgrass, and a man in black who says that he only collects from the living and is here to look at the sea. No one else wishes to get in. “You first,” says Ruan. “I built it. I know what is in it.”'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       at('push', 'Forty hands. It goes down the sand with a noise like a cow, and into the water, and under it. Then it comes up again, looking surprised.'),

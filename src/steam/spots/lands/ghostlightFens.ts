@@ -23,6 +23,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
           { id: 'rule', ask: 'Ask her what the rule was', says: '“Sweep, and do not look at the wall where the marks are.” There were eleven others. They were mostly about onions.' },
           { id: 'why', ask: 'Ask why they stayed so long', says: 'It was only ever one hand. Nobody moves house for one hand.' },
           { id: 'garden', ask: 'Ask about the garden', says: 'It lies south of here, under the water, where there are no lights. Something moved in. It was so shy that we did not like to say anything.' },
+          { id: 'white', ask: 'Ask whether she minds about the white', says: 'I owe Sister Bao an onion. We had bet an onion. She is not here to be paid, so I have planted it for her by the step. It has come up, and now I have to sweep round it.', when: [{ used: `${L}:unlitQuarter.flower` }, { chose: `${L}:unlitQuarter.flower`, as: 'spark' }] },
         ],
       },
     ],
@@ -42,6 +43,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
           { says: 'Lamp off. Thank you. Now we can see each other.' },
           { says: 'You found it twice. Most people find it once and then talk about it.', when: [days('shao', 2)] },
           { says: 'He got home. He has told his wife that he was at Eelward. She has asked at Eelward.', when: [did('marketOfTheSnuffedLamp.uncle')] },
+          { says: 'We keep yours on a cushion, on the first punt. It is not for sale. Some of us had never had anything in our hands that was perfectly all right.', when: [{ used: `${L}:candleCellar.deal` }, { chose: `${L}:candleCellar.deal`, as: 'report' }] },
         ],
         asks: [
           { id: 'lampwick', ask: 'Ask what Lampwick thinks of it', says: 'They shut their windows on our nights, so as not to know which nights those are. It is a good arrangement. They used to send the priest.' },
@@ -106,6 +108,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
           { says: 'Speak up. Not you. The bowl.' },
           { says: 'Forty years, and only one got past me. A man rowed home by it. He did get home. He told me so for two hours.', when: [days('jiao', 2)] },
           { says: 'With you here I can hear the seventh kind of wrong again. I had thought that they had stopped making it.', when: [did('whitepan.fault'), days('jiao', 4)] },
+          { says: 'I have put my stool on a slant, two fingers under the left leg. You would not believe how many of them were only leaning.', when: [{ used: `${L}:whitepan.wheel` }, { chose: `${L}:whitepan.wheel`, as: 'front' }] },
         ],
       },
       {
@@ -208,7 +211,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
           { says: 'Somebody asked me whose hand that was. I said it was one of ours.', when: [{ standing: 3 }] },
           { says: 'I have ruled your paper for tomorrow. I did not ask whether you were coming. I just noticed that I had done it.', when: [{ standing: 4 }] },
         ],
-        asks: [{ id: 'hall', ask: 'Ask where the sisters came from', says: 'From a house in the north that went down one hand a year. We carried the books out last. One of us would not come. We do not write her name. She would be so cross.' }],
+        asks: [{ id: 'hall', ask: 'Ask where the sisters came from', says: 'From a house in the north that went down one hand a year. We carried the books out last. One of us would not come. We do not write her name. She would be so cross.' }, { id: 'thumb', ask: 'Ask what became of the pale sheet', says: 'It hangs beside the wall. I have written nobody on it. When people come who have somebody to remember, and cannot think of one word to put, I show them the thumb. They look at it. ‘Yes,’ they say. ‘Like that.’ And then it comes.', when: [{ used: 'soulValley:palewater.sheet' }] }],
       },
       {
         id: 'abbess', name: 'The Abbess', who: 'She is weeding.', look: 'teaMaster', offers: [`${L}:conventOfWrittenNames.girls`],
@@ -227,6 +230,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
           { says: 'I have a proper name now. You may go on guessing. It is not that one either.', when: [chose('conventOfWrittenNames.girls', 'each')] },
           { says: 'It is mine now, and nobody else’s. There is only one One.', when: [chose('conventOfWrittenNames.girls', 'stay')] },
         ],
+        asks: [{ id: 'sweet', ask: 'Ask how the bell is', says: 'Flat. But there is a tiny bit of something after it now. Sister Mo came out with her brush in her hand. ‘What comes next?’ she said. I said, ‘Nothing. That is all there is.’ She comes out every evening now.', when: [{ used: 'venomJungle:verdigrisCut.bell' }, { chose: 'venomJungle:verdigrisCut.bell', as: 'thin' }] }],
       },
       {
         id: 'two', name: 'Two', who: 'The younger.', look: 'childGirl',
@@ -261,6 +265,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
           { says: 'Has he told you that he found them? I was sitting in the fourth one at the time.' },
           { says: 'I would not have married a man who agreed with me. I had one of those before.', when: [days('guihua', 2)] },
           { says: 'We are down to the last chalk. If you go by Whitepan, they have white stuff there.', when: [chose('warmPan.egg', 'more')] },
+          { says: 'Your lump has seen us through two eggs, a towel and his mother. It writes better than chalk. He says that it squeaks. I have put that down as well.', when: [{ used: `${L}:whitepan.pits` }] },
         ],
         asks: [{ id: 'heat', ask: 'Ask where the heat comes from', says: 'From below. He has a theory with a dragon in it. I let him have that one.' }],
       },
@@ -308,6 +313,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
           { says: 'You have come back with both feet dry. That makes nineteen guests this year. I keep a list.', when: [days('luo', 2)] },
           { says: 'They asked after you. The boots. Well, a man came in asking after boots.', when: [chose('dryFoot.boots', 'wear')] },
           { says: 'I would like the straw ones back some time. They were my wedding shoes. There is no hurry, it did not last.', when: [chose('dryFoot.boots', 'straw')] },
+          { says: 'I do not mind, by the way. I thought about it for the whole of an evening. I have moved my own pair one place along on the stove, so that there is room beside them.', when: [{ used: `${L}:dryFoot.boots` }, { chose: `${L}:dryFoot.boots`, as: 'straw' }] },
         ],
       },
       {
@@ -341,15 +347,15 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
     ],
     things: [
       { id: 'stove', name: 'The boot stove', use: 'Look at the boots', text: [{ says: ['Twenty pairs stand round it in a ring, toes in, steaming. They look as if they had stopped talking when you came.'] }] },
-      { id: 'lampBoard', name: 'The board by the door', use: 'Read the board', text: [{ says: ['FALSE THIS WEEK: the one by the drowned gatepost. The one that keeps up with you. The one that looks like your mother’s window.', 'NOT FALSE, ONLY OLD: Eelward.'] }] },
+      { id: 'lampBoard', name: 'The board by the door', use: 'Read the board', text: [{ says: ['FALSE THIS WEEK: the one by the drowned gatepost. The one that keeps up with you. The one that looks like your mother’s window.', 'NOT FALSE, ONLY OLD: Eelward.'] }, { says: ['FALSE THIS WEEK: the one by the drowned gatepost. The one that keeps up with you.', 'NOT FALSE, ONLY OLD: Eelward.', 'NOT LIGHTS AT ALL: forty, on the south shore, in a row. They are very polite. If you are offered a seat, say that you would rather stand.'], when: [{ used: `${L}:paperProcession.walk` }, { chose: `${L}:paperProcession.walk`, as: 'away' }] }] },
     ],
   },
   {
     id: `${L}:unlitQuarter`,
     people: [],
     things: [
-      { id: 'hook', name: 'The last lamp hook', use: 'Look at the hook', offers: [`${L}:unlitQuarter.wall`], text: [{ says: ['Beyond this the fen is simply not there. Your lamp leans toward the dark, like a dog that has smelt something.'] }, { says: ['The dark comes up to the hook and stops, with its toes on the line. It seems to know your step.'], when: [did('unlitQuarter.flower')] }] },
-      { id: 'garden', name: 'The night garden', use: 'Feel your way in', hidden: { until: [did('unlitQuarter.wall')] }, offers: [`${L}:unlitQuarter.flower`], text: [{ says: ['Beds, edged with tiles. Somebody has gone on weeding them. By the feel of it, they do not have hands.'] }], seat: 'It is quite dark whether your eyes are open or shut. After a time you stop checking which.' },
+      { id: 'hook', name: 'The last lamp hook', use: 'Look at the hook', offers: [`${L}:unlitQuarter.wall`], text: [{ says: ['Beyond this the fen is simply not there. Your lamp leans toward the dark, like a dog that has smelt something.'] }, { says: ['The dark comes up to the hook and stops, with its toes on the line. It seems to know your step.'], when: [did('unlitQuarter.flower')] }, { says: ['The dark comes up to the hook and stops, with its toes on the line. From the hook a rope goes into it, neither slack nor tight.', 'If you lay a hand on it you are given two small tugs. You give two back. That seems to be the whole of the conversation.'], when: [{ used: `${L}:dryFoot.punt` }] }] },
+      { id: 'garden', name: 'The night garden', use: 'Feel your way in', hidden: { until: [did('unlitQuarter.wall')] }, offers: [`${L}:unlitQuarter.flower`], text: [{ says: ['Beds, edged with tiles. Somebody has gone on weeding them. By the feel of it, they do not have hands.'] }, { says: ['Beds, edged with tiles. In one of them a place has been cleared all round, with great care. By the feel of it there is a flower in the middle, open, and beside it another that was not there before.'], when: [{ used: `${L}:unlitQuarter.flower` }, { chose: `${L}:unlitQuarter.flower`, as: 'pick' }] }], seat: 'It is quite dark whether your eyes are open or shut. After a time you stop checking which.' },
       { id: 'sundial', name: 'Something round, on a pillar', use: 'Feel what it is', hidden: { until: [did('unlitQuarter.wall')] }, text: [{ says: ['It is a sundial. There are letters round the edge, and you read them with a finger: “I COUNT ONLY THE BRIGHT HOURS.”', 'It has had a restful few centuries.'] }] },
     ],
   },
@@ -362,6 +368,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
           { says: 'Lower. Lower than that. You are standing like somebody with a bow.' },
           { says: 'They have been in the paddies at Tallow End again, walking up and down the rows. The farmers think that they are after the frogs. They are inspecting.', when: [days('qu', 2)] },
           { says: 'There is one that comes down first now, and looks at the hide. I told her that you had other things to do. She is waiting anyway.', when: [did('craneFlats.steps')] },
+          { says: 'They stood round the post with the agreement the whole of yesterday morning. I think that they would like it looked at again. One of them has her foot on the line about the washing.', when: [{ used: 'leviathanCoast:shedSkins.ducks' }, { chose: 'leviathanCoast:shedSkins.ducks', as: 'count' }] },
         ],
         asks: [
           { id: 'hunt', ask: 'Ask why nobody hunts here', says: 'My grandmother shot one. It was the last thing that she shot. She came out here to sit with its mate, for one winter, and then there was always something that wanted doing.' },
@@ -463,6 +470,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
           { says: 'I have found three shoes this year. Never two that knew each other.' },
           { says: 'Look at the edge on that trench! It goes through roots as if they were not there. I ought to sharpen it, but there does not seem to be any need.', when: [chose('grandfatherPeatsFarm.kept', 'boy')] },
           { says: 'She let you hold the rope? She has never let me hold the rope.', when: [did('grandfatherPeatsFarm.cow')] },
+          { says: 'I have hung my three shoes closer together. They still do not match. But I told them about yours, and I think that they have cheered up.', when: [{ used: `${L}:dryFoot.boots` }, { chose: `${L}:dryFoot.boots`, as: 'wait' }] },
         ],
       },
     ],
@@ -488,6 +496,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
         asks: [
           { id: 'eleven', ask: 'Ask why there are eleven posts', says: 'There were twelve. I came out one morning, and the twelfth was going away. It had been a heron.' },
           { id: 'write', ask: 'Ask why she writes letters', says: 'One can talk to the living, but they will look at the place where you are not. In a letter nobody is there, on either side, and it is much more equal.' },
+          { id: 'unsent', ask: 'Ask whether she opened the letter', says: 'I read it to the chair on the porch, as far as the second page. It is from a man who had burnt the rice. I have answered it. But I do not know where to send the answer, so now there are two of them, and they lie one on top of the other. They look very comfortable.', when: [{ used: `${L}:marketOfTheSnuffedLamp.memory` }, { chose: `${L}:marketOfTheSnuffedLamp.memory`, as: 'home' }] },
         ],
       },
     ],
@@ -502,7 +511,7 @@ export const GHOSTLIGHT_FENS_SPOTS: Spot[] = [
     id: `${L}:paperProcession`,
     people: [],
     things: [
-      { id: 'row', name: 'Lanterns on the shore', use: 'Go nearer', offers: [`${L}:paperProcession.walk`], text: [{ says: ['On most nights there is only the shore. In the sand there are marks, very shallow, as if a great many people had gone by who weighed nothing.', 'They go toward the shrine where the Bride is. They stop well short of it, every time, at the same place.'] }] },
+      { id: 'row', name: 'Lanterns on the shore', use: 'Go nearer', offers: [`${L}:paperProcession.walk`], text: [{ says: ['On most nights there is only the shore. In the sand there are marks, very shallow, as if a great many people had gone by who weighed nothing.', 'They go toward the shrine where the Bride is. They stop well short of it, every time, at the same place.'] }, { says: ['On most nights there is only the shore. In the sand the marks go as far as the red rag on its reed, where they always stopped.', 'They do not stop there now. They go on beyond it by some forty paces, toward the shrine where the Bride is, very shallow, and closer together than before, like the steps of people who have been told that they may.'], when: [{ used: `${L}:eelward.wedding` }] }] },
       { id: 'ditch', name: 'The ditch by the road', use: 'Look into it', hidden: { until: [did('paperProcession.walk')] }, offers: [`${L}:paperProcession.ditch`], text: [{ says: ['A scrap of red paper, a lantern hoop, the sole of a very light shoe.'] }] },
     ],
   },

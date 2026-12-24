@@ -20,8 +20,9 @@ export const RED_DUST_SPOTS: Spot[] = [
           { says: 'I tasted something in the spring that I should not have, and everything has been cardboard since. Yan tastes for me. She makes faces. I read the faces.', when: [{ met: 'geng', days: 2 }] },
           { says: 'I walked past the three beds this morning and all of them complained at me. It is the best sound there is.', when: [{ did: `${VALE}.hen` }] },
           { says: 'It went again after a day. But I know now where it is. I keep the stone of that plum in my cheek. Ask me how the soup was! Go on! It was too salty!', when: [{ used: `${VALE}.plum` }] },
+          { says: 'I have a finger of that water left. I taste it first thing, and then I know that whatever comes after it is the soup’s fault.', when: [{ used: 'blackwindMarsh:clearwaterEye.flask' }] },
         ],
-        asks: [{ id: 'hua', ask: 'Does Hua Lian buy here?', says: 'She comes twice a year with a rope burn. She buys bandages, mostly. She says that the flowers on the cliff are better than mine. They are. Mine are at the height of my hands.' }],
+        asks: [{ id: 'hua', ask: 'Does Hua Lian buy here?', says: 'She comes twice a year with a rope burn. She buys bandages, mostly. She says that the flowers on the cliff are better than mine. They are. Mine are at the height of my hands.' }, { id: 'incense', ask: 'Ask about the incense master', says: 'We write every week. I send her a soup, in words, and she sends me a smell. In the last one she asked what the colour blue is like on the tongue, and I was up until midnight with that. Yan says that I have not been so well for years.', when: [{ used: 'soulValley:moonOrchidCourt.bed' }, { chose: 'soulValley:moonOrchidCourt.bed', as: 'give' }] }],
       },
       {
         id: 'yan', name: 'Qiao Yan', who: 'The healer’s elder pupil. She sees blood, and falls over.', look: 'youthFemale',
@@ -35,6 +36,7 @@ export const RED_DUST_SPOTS: Spot[] = [
         lines: [
           { says: 'Have you been sleeping? What sort of sleeping? On your side? I only ask because of the colour of your ears.' },
           { says: 'She says that I should let people finish their sentence. But I can nearly always see where it is going.', when: [{ met: 'fan', days: 2 }] },
+          { says: 'I am down to four sentences. It takes me all morning. People have begun to say things in the gaps. One of them told me what was wrong with him.', when: [{ used: 'venomJungle:envoysTomb.message' }, { chose: 'venomJungle:envoysTomb.message', as: 'read' }] },
         ],
       },
       {
@@ -58,6 +60,7 @@ export const RED_DUST_SPOTS: Spot[] = [
         lines: [
           { says: 'Everything in the left-hand drawers comes up. In the right-hand drawers I make no promises, and they are half the price, and that is what everybody buys.' },
           { says: 'You again! What did you plant? No, do not tell me. Bring me a leaf.', when: [{ met: 'mao', days: 2 }] },
+          { says: 'They have written, from the south. It is all in the ground, yours as well. They ask whom they should thank. I wrote back that it was out of a right-hand drawer, and had come up after all.', when: [{ used: `${L}:honestThieves.raid` }, { chose: `${L}:honestThieves.raid`, as: 'join' }] },
         ],
       },
     ],
@@ -85,6 +88,7 @@ export const RED_DUST_SPOTS: Spot[] = [
       asks: [
         { id: 'use', ask: 'What was it for?', says: 'For learning that you are not where you think you are. We begin with that. It saves a good deal of time later on.' },
         { id: 'met', ask: 'Did you see the shadows meet?', says: 'I was adding up! I had my back to it! I felt something cool go over my neck, and I thought: how nice, a cloud. Was it beautiful? No. Do not tell me. Yes, tell me.', when: [{ did: `${COMPASS}.noon` }] },
+        { id: 'signed', ask: 'Ask whether he has signed his number', says: 'I have! At the bottom, quite small. Nobody has been angry yet. One of them has written that he counted as well, years ago, and got the same as I did, and had not liked to mention it. We are going to meet. There may be lunch.', when: [{ used: `${L}:mapMendersRoof.roof` }, { chose: `${L}:mapMendersRoof.roof`, as: 'true' }] },
       ],
     }],
     things: [
@@ -115,6 +119,7 @@ export const RED_DUST_SPOTS: Spot[] = [
           { says: 'It is only practice. I have always liked seals. They are such small pictures, and people are so frightened of them.' },
           { says: 'They sell them under the arch, over by the marsh. I have never been. I imagine that it is very elegant.', when: [{ did: `${REED}.pass` }] },
           { says: 'I made myself a true one last night. All of it right. I looked at it for a long time, and then I put in a goat.', when: [{ met: 'bo', days: 4 }] },
+          { says: 'I can do it now. Crooked, with a bit of somebody’s thumb in the corner. It was perfect, and so I have stopped. I only draw goats. They take them under the arch as fast as I can do them, and nobody has ever asked me what they are for.', when: [{ used: `${L}:hollowReedCamp.home` }, { chose: `${L}:hollowReedCamp.home`, as: 'walk' }] },
         ],
       },
       {
@@ -140,7 +145,7 @@ export const RED_DUST_SPOTS: Spot[] = [
         { says: ['They have moved the spoons. They have put them where somebody who knew about the plank would tread.'], when: [{ did: `${REED}.smoke` }] },
       ] },
       { id: 'hall', name: 'The sunken boat', use: 'Go down into it', hidden: { until: [{ did: `${REED}.smoke` }], hint: 'A long low hump among the reeds. It could be a mud bank.' }, text: [{ says: ['It went down with its deck level, so they bailed it out and hung up lamps. The floor still slopes toward wherever it was going.', 'On a beam somebody has cut the days, in fives. After forty they stopped, and there is a very good drawing of a duck.'] }] },
-      { id: 'rack', name: 'Sect passes on a drying rack', use: 'Look at the passes', hidden: { until: [{ did: `${REED}.smoke` }] }, text: [{ says: ['Nineteen of them, pegged up like washing. Every one would let you in at the front gate of the Azure Cloud, and every one has something wrong with it if you look.'] }] },
+      { id: 'rack', name: 'Sect passes on a drying rack', use: 'Look at the passes', hidden: { until: [{ did: `${REED}.smoke` }] }, text: [{ says: ['Nineteen of them, pegged up like washing. Every one would let you in at the front gate of the Azure Cloud, and every one has something wrong with it if you look.'] }, { says: ['Nineteen passes, pegged up like washing, and at the end of the line a grey sash.', 'Some mornings it is pegged by the other corner. Somebody has had it on in the night, to see, and has brushed it, and hung it up again.'], when: [{ used: `${L}:hollowReedCamp.home` }, { chose: `${L}:hollowReedCamp.home`, as: 'quiet' }] }] },
     ],
   },
   {
@@ -235,6 +240,7 @@ export const RED_DUST_SPOTS: Spot[] = [
           { says: 'I pray for both banks. I do it standing sideways.' },
           { says: 'I came here from Fordkeeper’s Rest, down the river. There they have only the one bank that anyone would want. It was much more restful.', when: [{ met: 'heng', days: 2 }] },
           { says: 'A weaver from the west has asked me the price of the cups. I said there was no price. He went very red, and went away. I have washed them twice.', when: [{ did: `${ROPES}.wedding` }] },
+          { says: 'I had it on the altar for one evening. The east swore that it was pink, and the west swore that it was grey, and then a child walked round it. You never heard such a silence. I have not had to preach since.', when: [{ used: 'southernWilds:oysterRacks.pearl' }, { chose: 'southernWilds:oysterRacks.pearl', as: 'shell' }] },
         ],
       },
       {
@@ -242,6 +248,7 @@ export const RED_DUST_SPOTS: Spot[] = [
         lines: [
           { says: 'Fish. It is fish. On the west side they will tell you that it is carp. It is the same fish: I saw them take it out.' },
           { says: 'The notices on that board are for both banks, by order. So we put ours up high, and they put theirs up low, and the man who cannot read either has the middle.', when: [{ met: 'jin', days: 2 }] },
+          { says: 'It is fish. For you it is carp. I have told the kitchen to say it under their breath. One of them said it out loud this morning, and he was not even serving you.', when: [{ used: `${L}:twinRopes.bank` }, { chose: `${L}:twinRopes.bank`, as: 'west' }] },
         ],
       },
       {
@@ -249,6 +256,7 @@ export const RED_DUST_SPOTS: Spot[] = [
         lines: [
           { says: 'Three-legged stools, yes. You sit up straighter. You listen better. It began as a shortage.' },
           { says: 'You want to know who won last year? Which last year? Over here we have just had one.', when: [{ did: `${ROPES}.pull` }] },
+          { says: 'Yours is in the corner, with all its legs. Children come in to look at it. You may sit on one of ours today, if you like, but only while nobody is watching.', when: [{ used: `${L}:twinRopes.bank` }, { chose: `${L}:twinRopes.bank`, as: 'east' }] },
         ],
       },
       {
@@ -263,6 +271,7 @@ export const RED_DUST_SPOTS: Spot[] = [
       { id: 'rock', name: 'The rock in midstream', use: 'Climb onto it', seat: 'The river divides round you and says something different on each side.', text: [
         { says: ['There is room for one, sitting. Both banks can see you, and by this evening both will have an opinion about it.'] },
         { says: ['There is a strip of leather over the groove, held down with nails. On half of the nails the heads are blue, and on half of them they are brown.'], when: [{ did: `${ROPES}.wedding` }] },
+        { says: ['The boot stands in its crack with the opening upward. There are two letters in it, one with a blue thread round it and one with a brown.', 'Both say “To whoever lives here”. Both would like to know what you have been saying to the other side.'], when: [{ used: `${L}:twinRopes.bank` }, { chose: `${L}:twinRopes.bank`, as: 'rock' }] },
       ] },
       { id: 'post', name: 'The pulling post', use: 'Read the scores', offers: [`${ROPES}.pull`], text: [{ says: ['East, 114. West, 114. The post is the third one. The first two were pulled out of the ground.', 'Under it somebody has written: “If it is ever 115, what then?”'] }] },
     ],
@@ -294,6 +303,7 @@ export const RED_DUST_SPOTS: Spot[] = [
           { says: 'Most quarrels are about nine coins. It is never eight. We think that eight is what a man will swallow.', when: [{ met: 'xie', days: 2 }] },
           { says: 'You went to the stable. Do you know how many go to the stable? I keep a list. I have had to turn it sideways to make it look longer.', when: [{ did: `${ABACUS}.mule` }] },
         ],
+        asks: [{ id: 'clerk', ask: 'Ask about the stone clerk', says: 'We correspond. I sent him one of our forms, and he sent it back, corrected. It hangs over my desk. They tell me that I have been humming.', when: [{ used: 'venomJungle:envoysTomb.message' }, { chose: 'venomJungle:envoysTomb.message', as: 'file' }] }],
       },
       {
         id: 'sheng', name: 'Captain Sheng', who: 'She leads the escorts.', look: 'townswoman', serves: ['board'], offers: [`${ABACUS}.escort`, `${ABACUS}.sleeve`],
@@ -301,6 +311,7 @@ export const RED_DUST_SPOTS: Spot[] = [
           { says: 'Can you walk slowly? I have plenty who can fight.' },
           { says: 'I have been doing this for nineteen years, and have drawn on somebody four times. Three of them were the same man. We send each other pears.', when: [{ met: 'sheng', days: 2 }] },
           { says: 'Red Ledger has us down in his book, you know. One line. ‘Not worth the arithmetic.’ I had it framed.', when: [{ did: `${ABACUS}.escort` }] },
+          { says: 'His whole caravan does it now when they come to that bend. They stop, and bow to the hill, and go on by the lower road. The mules have learned it as well. I have to explain it to every new guard, and I cannot.', when: [{ used: `${L}:honestThieves.raid` }, { chose: `${L}:honestThieves.raid`, as: 'warn' }] },
         ],
       },
       {
@@ -477,6 +488,7 @@ export const RED_DUST_SPOTS: Spot[] = [
       { id: 'court', name: 'A flat rock with a stool in front of it', use: 'Sit on the stool', offers: [`${THIEVES}.court`], text: [
         { says: ['On the rock are a bell without a clapper, a wig made of sheep’s wool, and a list headed “People we have to apologise to”. It has two pages.'] },
         { says: ['You are on the list. Someone has put a tick beside you.'], when: [{ did: `${THIEVES}.court` }] },
+        { says: ['There are two bells on the rock now, one without a clapper, and one with a bit of rag still round its neck. When the court sits, the elder sister rings the second. It rings five times, whatever one does.', 'She has asked the others whether it does not sound to them like somebody owning up.'], when: [{ used: 'ghostlightFens:marketOfTheSnuffedLamp.memory' }, { chose: 'ghostlightFens:marketOfTheSnuffedLamp.memory', as: 'lie' }] },
       ] },
       { id: 'page', name: 'One page of a large book', use: 'Read the page', hidden: { until: [{ did: `${THIEVES}.pots` }], hint: 'Somebody has put a pot lid over a sheet of paper, and is standing next to it.' }, text: [{ says: ['It is a fine, small, upright hand, without a single blot. “Salt, six carts. Would not pay. Can.”', '“Widow, two goats. Paid. Could not.” Then a line through that, and in the same hand: “Goat returned. Error.”', '“Escorts of the Iron Abacus. Not worth the arithmetic.”', 'At the foot is a sum. It has been done three times. It comes out right each time, and that does not seem to have been a comfort.'] }] },
     ],
@@ -531,6 +543,7 @@ export const RED_DUST_SPOTS: Spot[] = [
           { says: 'A woman writes a letter leaning forward. A man leans back, unless he wants something. Look at the tails on the ends of the lines.', when: [{ met: 'cha', days: 2 }] },
           { says: 'He was up a tree when I found him, in Mapleford, swearing at a pear. I gave it to him up there. He sat in that tree until it was dark. I held the ladder.', when: [{ did: `${LETTERS}.late` }] },
         ],
+        asks: [{ id: 'short', ask: 'Ask about letters of two lines', says: 'I have shown Brother Shouxin how to tell them by the weight. You lay it flat on your hand and shut your eyes. We have given the short ones a shelf of their own now, lower down, where nobody has to stretch.', when: [{ used: `${L}:hollowReedCamp.home` }, { chose: `${L}:hollowReedCamp.home`, as: 'word' }] }],
       },
       {
         id: 'shou', name: 'Brother Shouxin', who: 'He has the pigeonholes, ten thousand of them.', look: 'monk', offers: [`${LETTERS}.late`],
@@ -549,7 +562,7 @@ export const RED_DUST_SPOTS: Spot[] = [
       },
     ],
     things: [
-      { id: 'hall', name: 'The letter hall', use: 'Sit down among them', seat: 'Ten thousand people had something to say to somebody. It makes a kind of warmth.', text: [{ says: ['The walls are pigeonholes to the roof. When the door opens all the corners of all the letters lift, and settle again.'] }] },
+      { id: 'hall', name: 'The letter hall', use: 'Sit down among them', seat: 'Ten thousand people had something to say to somebody. It makes a kind of warmth.', text: [{ says: ['The walls are pigeonholes to the roof. When the door opens all the corners of all the letters lift, and settle again.'] }, { says: ['The walls are pigeonholes to the roof. When the door opens all the corners of all the letters lift, and settle again.', 'In one of them lies a fig. When somebody has come a long way, and there is nothing for them, Brother Shouxin takes them over to look at it. They go away thoughtful. Some of them have gone home and written the letter themselves.'], when: [{ used: `${L}:templeOfUndeliveredLetters.late` }] }] },
       { id: 'curtain', name: 'The top row', use: 'Look at the curtain', text: [
         { says: ['Ten or twelve pigeonholes up under the beam, with a brown curtain in front of them. The ladder does not reach. It has been sawn off so that it does not.'] },
         { says: ['The curtain is drawn. There is a lamp in front of it this evening, a small one. Two or three people a year ask what it is for, and are told that it is for the lamp.'], when: [{ did: `${LETTERS}.sealed` }] },
@@ -619,6 +632,7 @@ export const RED_DUST_SPOTS: Spot[] = [
         lines: [
           { says: 'They come through about once a week. I hear them slip, and I lift the pot. People say that I ought to move. Then I should have to learn a new corner.' },
           { says: 'The water comes from Ochre Wells, by the jar, and they charge me double on race days. So I put less in. That is why it is so good on race days.', when: [{ met: 'shao', days: 2 }] },
+          { says: 'I send to the Shi family’s well now, twice a week, with a mule. Nobody likes it. They say that the noodles have lost something. I know what they have lost. They have lost Ochre Wells.', when: [{ used: `${L}:lastCoolWell.salt` }] },
         ],
       },
     ],
@@ -685,6 +699,7 @@ export const RED_DUST_SPOTS: Spot[] = [
           { says: 'We are not staying. We are only waiting until we know where to.' },
           { says: 'They have let us have the end house. The roof is good. I keep waking up to see what is wrong, and there is nothing wrong.', when: [{ did: `${FORD}.over` }] },
           { says: 'My sister has gone to work on the boats. My father opens the door in the morning and shuts it at night. He says it closes better than the old one did.', when: [{ did: `${FORD}.over` }, { met: 'yin', days: 3 }] },
+          { says: 'Nine of them have come up. Two are sulking. Somebody will have to be here in the autumn, to turn them. I told my father so. ‘Naturally,’ he said, and asked where the hoe was.', when: [{ used: `${L}:widowGourdsMelonField.tell` }] },
         ],
       },
       {
@@ -699,6 +714,7 @@ export const RED_DUST_SPOTS: Spot[] = [
         lines: [
           { says: 'Out of the south they come with too much. Going into it they come with too little. I have thought of asking them to meet.' },
           { says: 'The watchtower down there was gutted for its wood. So was my uncle’s bed. I have my suspicions about the bed.', when: [{ met: 'porter', days: 2 }] },
+          { says: 'I go round by that hill now. It is longer by an hour, and I get there sooner. Last time there were three of us on the seat, all with loads. Nobody said anything. It was the best company I have had for years.', when: [{ used: `${L}:mapMendersRoof.roof` }, { chose: `${L}:mapMendersRoof.roof`, as: 'seat' }] },
         ],
       },
     ],

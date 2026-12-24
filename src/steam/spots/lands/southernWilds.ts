@@ -29,6 +29,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
         asks: [
           { id: 'chief', ask: 'Ask how she came to be chief', says: 'Three wise old men all wanted it. I was the only one who had asked where the water was.' },
           { id: 'ride', ask: 'Ask whether they would teach you to ride', says: 'First you walk next to the horse for a year. Then the horse forgets that you are not a horse. Then you get on. That is all that there is to it.', when: [{ standing: 1 }] },
+          { id: 'mare', ask: 'Ask about the grey mare', says: 'If ever she brings a foal to that stone, we shall not ask for it. We should only like to be told. My uncle wants to come and stand there with his hat off. He says that she will not know him. He says it every evening.', when: [{ used: 'venomJungle:windmaneFlats.salt' }] },
         ],
       },
       {
@@ -38,7 +39,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
           { says: 'It has never burned so evenly. I tell it about you when I put it to bed.', when: [did('tentsOfLongGrass.move')] },
           { says: 'You went to see the gap, then. The mare was called Never Mind.', when: [did('herdersCount.missing')] },
         ],
-        asks: [{ id: 'grove', ask: 'Ask about the wood that walks', says: 'We camp where it has been. The ground is all turned over and black there, and the grass comes up like hair on a baby. It is a clean guest. It leaves a place better than it was.' }],
+        asks: [{ id: 'grove', ask: 'Ask about the wood that walks', says: 'We camp where it has been. The ground is all turned over and black there, and the grass comes up like hair on a baby. It is a clean guest. It leaves a place better than it was.' }, { id: 'foal', ask: 'Ask what the new foal is called', says: 'Presently. I was allowed to choose. The children wanted Thunder. I said, wait and see how she gets up in the morning. She is still lying there. It suits her very well.', when: [{ used: 'redDust:dustwheelCircle.mare' }] }],
       },
       {
         id: 'muren', name: 'Muren', who: 'He wrestles. He also knits.', look: 'townsman', hours: [8, 22], offers: [`${L}:tentsOfLongGrass.wrestle`],
@@ -46,6 +47,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
           { says: 'Have you a belt? You have! Then we know each other already.' },
           { says: 'My mother asks me what you eat. I said that I thought it was rage. She has made you a cheese.', when: [did('tentsOfLongGrass.wrestle')] },
           { says: 'I have knitted you a belt. The other one gives. I did not like to say so while I was winning.', when: [did('tentsOfLongGrass.wrestle'), days('muren', 3)] },
+          { says: 'They have met, my mother and Old Mother Ke. They sat on a wall at Thornfold for a whole day and told each other what was wrong with the other one’s cheese. She came home singing. I had not known that she could.', when: [{ used: 'venomJungle:thornfold.cheese' }, { chose: 'venomJungle:thornfold.cheese', as: 'ash' }] },
         ],
       },
     ],
@@ -80,6 +82,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
           { says: 'Hands on the bar. Lovely. Now you may have something to put in them.' },
           { says: 'It was very quiet this morning. Three captains came down one after another, looked at the empty cells, and said ‘Oh dear.’ I have never heard it said with so much joy.', when: [did('brokenOathCove.cells')] },
           { says: 'There is one table now. I have had to push the three together. Nobody knows where to look, so they are all looking at the pudding.', when: [chose('brokenOathCove.oath', 'truth')] },
+          { says: 'Both hands! Look! I can carry two plates. I have dropped nine since you were here, because I am not used to it. But what a feeling.', when: [{ used: `${L}:brokenOathCove.oath` }, { chose: `${L}:brokenOathCove.oath`, as: 'leave' }] },
         ],
         asks: [
           { id: 'thin', ask: 'Ask why they call him fat', says: 'There was a Fat Quan when I came. It said so over the door. Paint is dear.' },
@@ -110,12 +113,12 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
           { says: 'If there were ever to be one ship again, it would need somebody who can count to three. I only mention it.', when: [chose('brokenOathCove.oath', 'truth')] },
           { says: 'Discreet people make me nervous. I keep telling you more and more, to see whether there is a bottom to it.', when: [chose('brokenOathCove.oath', 'leave')] },
         ],
-        asks: [{ id: 'isles', ask: 'Ask about the pirates of the Isles', says: 'They have a hall. With a carpet. They take minutes. I would sooner be drowned.' }],
+        asks: [{ id: 'isles', ask: 'Ask about the pirates of the Isles', says: 'They have a hall. With a carpet. They take minutes. I would sooner be drowned.' }, { id: 'left', ask: 'Ask her about steering to the left', says: 'I tried it, for one whole day, and only to the left. Ban was sick. Lou said that it was like being young. We hit nothing, and we came home to supper from a side that none of us had ever seen. I have put it down as a manoeuvre.', when: [{ used: 'leviathanCoast:manWhoOwesABoat.float' }] }],
       },
     ],
     things: [
       { id: 'sign', name: 'The sign at the head of the path', use: 'Read the sign', text: [{ says: ['EMPTY HANDS WELCOME. FULL HANDS WILL BE EMPTIED.', 'It has been spelled correctly throughout, and there is a small picture of an anchor, crossed out, drawn in again, and crossed out.'] }] },
-      { id: 'oath', name: 'A plank from a ship', use: 'Read the oath', text: [{ says: ['It hangs over the bar. “WE THREE SWEAR: Not to weep. To share the anchor. To steer by daylight. To be friends until we are drowned.”', 'The first three lines have been struck out. Each time it was with a different knife. The fourth line has been left.'] }] },
+      { id: 'oath', name: 'A plank from a ship', use: 'Read the oath', text: [{ says: ['It hangs over the bar. “WE THREE SWEAR: Not to weep. To share the anchor. To steer by daylight. To be friends until we are drowned.”', 'The first three lines have been struck out. Each time it was with a different knife. The fourth line has been left.'] }, { says: ['It hangs over the bar. “WE THREE SWEAR: Not to weep. To share the anchor. To steer by daylight. To be friends until we are drowned.”', 'The first three lines have been struck out, each with a different knife. The fourth has been cut again, deeper. Under it is nailed a napkin with three thumbprints on it, and some gravy.'], when: [{ used: `${L}:brokenOathCove.oath` }, { chose: `${L}:brokenOathCove.oath`, as: 'truth' }] }] },
       { id: 'lookout', name: 'The lookout', use: 'Sit down', text: [{ says: ['Three telescopes on three nails. All of them are pointing at the other two ships.'] }], seat: 'The water in the bay is as green as a bottle. From up here it seems a strange thing to fall out over.' },
     ],
   },
@@ -194,6 +197,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
           { says: 'He is looking at you. You have the feeling that he has not finished with whoever was here before.' },
           { says: 'You. Already?', when: [did('rootSagesTree.lesson')] },
           { says: 'Honey.', when: [did('honeyHunters.comb')] },
+          { says: '“Is it still thinking?” says the Root Sage. You have not even sat down yet. For him that is a speech.', when: [{ used: 'venomJungle:ninthJarHouse.partner' }, { chose: 'venomJungle:ninthJarHouse.partner', as: 'empty' }] },
         ],
         asks: [{ id: 'long', ask: 'Ask how long he has been sitting here', says: 'He thinks about it. You go for a walk, and eat something, and come back. “Which time?” says the Root Sage.' }],
       },
@@ -304,6 +308,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
         lines: [
           { says: 'Magnificent, is it not? It nearly had my arm off. I mean, when it fell off the wall.' },
           { says: 'It is back. I dust it, I turn the price round, I hang it up. It is more like keeping a lodger.', when: [did('cordsEnd.trophy')] },
+          { says: 'I have put up a new nail, at the front, where the light is. It is for things that were given. There is nothing on it so far. I dust the nail.', when: [{ used: `${L}:hallOfSharedBreath.chosen` }] },
         ],
       },
       {
@@ -347,7 +352,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
       { id: 'boulder', name: 'A boulder with a hand on it', use: 'Put your hand on it', text: [{ says: ['It fits. You had thought that people must have been smaller. The thumb is pointing at the ferns.'] }], offers: [`${L}:galleryOfHands.light`] },
       { id: 'walls', name: 'The painted walls', use: 'Move the lamp', hidden: { until: [did('galleryOfHands.light')] }, text: [{ says: ['The tusker charges when you want her to and stops when you want her to. After a while you feel that you ought to let her graze.'] }] },
       { id: 'fawn', name: 'A fawn in white clay', use: 'Kneel down', hidden: { until: [did('galleryOfHands.light')] }, text: [{ says: ['It is looking at whoever painted it. It is not afraid. It is only wondering whether there is any more.'] }, { says: ['There is a second hand beside the first now. You could not say that the fawn looks different, and still you do not turn your back on it when you go.'], when: [chose('galleryOfHands.fawn', 'hand')] }, { says: ['It has grass to stand in. You see now that the two long strokes are just where the wind would have been.'], when: [chose('galleryOfHands.fawn', 'grass')] }], offers: [`${L}:galleryOfHands.fawn`] },
-      { id: 'floor', name: 'The floor of the middle room', use: 'Sit down', hidden: { until: [did('galleryOfHands.light')] }, text: [{ says: ['Trodden clay, and in it the prints of bare feet, some large, some small. Two of the small ones are much too far apart. Someone jumped.'] }], seat: 'It is dry, and it is neither warm nor cold. It would be easy to be of no particular year.' },
+      { id: 'floor', name: 'The floor of the middle room', use: 'Sit down', hidden: { until: [did('galleryOfHands.light')] }, text: [{ says: ['Trodden clay, and in it the prints of bare feet, some large, some small. Two of the small ones are much too far apart. Someone jumped.'] }, { says: ['Trodden clay, and in it the prints of bare feet, some large, some small. Two of the small ones are much too far apart.', 'Where they come down again lies a shell with a hole in it. It looks as if it had flown off just at that moment, and nobody had stopped for it.'], when: [{ used: `${L}:drumHoles.hoard` }, { chose: `${L}:drumHoles.hoard`, as: 'shell' }] }], seat: 'It is dry, and it is neither warm nor cold. It would be easy to be of no particular year.' },
     ],
     changed: [
       { id: 'handOnWall', when: [chose('galleryOfHands.fawn', 'hand')] },

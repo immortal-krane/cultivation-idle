@@ -69,7 +69,11 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
   },
   {
     id: `${L}:marketOfTheSnuffedLamp.memory`, title: 'The other price', land: L, when: { hours: [22, 4], done: [`${L}:marketOfTheSnuffedLamp.dark`] },
-    keep: { home: 'a letter that was never sent', lie: 'a bell with its tongue tied', joke: 'a stranger’s good tooth' },
+    keep: { home: 'a letter that was never sent', lie: 'a bell with its tongue tied', joke: 'a stranger’s good tooth' }, use: {
+      home: { is: 'show', to: `${L}:studyOnElevenPosts.qiao`, says: 'She holds it up to the lamp without opening it. “It is not one of mine,” says Madam Qiao Yan. “Mine have all been sent. This one only got as far as the envelope.” She finds a place for it on the desk, and moves her own a little to one side. “Sit down by me,” she tells it. “Nobody answers here either.”' },
+      lie: { is: 'opens', at: 'redDust:honestThieves.court', says: 'You undo the rag round its tongue, and before you can stop it the bell has said your five words, quite loudly, to an empty gully. Nobody answers. You leave it on the rock, next to the bell that has no clapper. Between them they have everything that a bell needs.' },
+      joke: { is: 'shelf', line: 'Somebody’s good tooth, in an egg cup. When a joke is told in this room and nobody laughs, it rattles.' },
+    },
     asks: ['Everything here has two prices. One is in stones. The other goes on the scale of Pei Sanliang, who reads it aloud, once, and gives it back. “You lose nothing by it,” he says. “It is only that we shall have heard it.”'],
     parts: [{ is: 'choose', says: 'The pan is empty. What do you put on it?', options: [
       { id: 'home', label: 'The way home, when you were small', says: 'He reads it in your voice: the wall, the dog, the loose step. Three sellers have stopped what they were doing. “Full weight,” he says, and one of them pushes something across to you without looking up.' },
@@ -92,7 +96,7 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
 
   // ---- Whitepan
   {
-    id: `${L}:whitepan.pits`, title: 'The four pits', land: L, keep: 'a clay pit at Whitepan with your name on it',
+    id: `${L}:whitepan.pits`, title: 'The four pits', land: L, keep: 'a lump of white clay from your own pit', use: { is: 'show', to: `${L}:warmPan.guihua`, says: 'She draws a line with it on the wet bench, and it stays. “From Whitepan?” asks Shi Guihua. You say that it is out of a pit, and that the pit has your name on it. She looks at the line, and then across at her husband. “Then we shall be keeping count in you,” she says. “I hope that you do not mind. There is a good deal of it.”' },
     asks: ['“You will be wanting to see the pits,” says the digger. “Visitors do.” He has a coil of rope over one shoulder, and does not say what it is for. Six children have come along to watch you look.'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       at('pit1', 'The first pit is called Big Wen. He was looking at a heron.'),
@@ -103,7 +107,11 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
     end: 'So that is what the rope is for. There are dry trousers ready, nearly your size. By evening the children have settled how your name is written, and it is on the board.',
   },
   {
-    id: `${L}:whitepan.wheel`, title: 'One wheel and nine pupils', land: L, keep: { front: 'a leaning bowl with a run of green down it', back: 'a pale bowl that drinks', lamps: 'a bowl that was a lamp for nine days' },
+    id: `${L}:whitepan.wheel`, title: 'One wheel and nine pupils', land: L, keep: { front: 'a leaning bowl with a run of green down it', back: 'a pale bowl that drinks', lamps: 'a bowl that was a lamp for nine days' }, use: {
+      front: { is: 'show', to: `${L}:whitepan.jiao`, says: 'He flicks it with his nail and holds his ear to it. Then he tilts his head, until it leans just as much as the bowl does. “There you are,” says Old Jiao. “It is not wrong at all. One has to stand like it.” He stays like that for some time.' },
+      back: { is: 'shelf', line: 'A pale bowl. It drinks a little of whatever is poured into it. So far that is mostly tea, and one evening that you would rather not talk about.' },
+      lamps: { is: 'show', to: 'soulValley:wickhouse.suyun', says: '“That is a bowl,” says Deng Suyun. You say that it was a lamp for nine days. She looks at the black inside it, and runs her thumb round, the way the flame went. “Did it go out?” she asks. It did not. She gives it back to you with both hands. “Then I beg its pardon,” she says.' },
+    },
     asks: ['The potters’ school has one wheel for nine pupils, and the teacher touches nobody’s clay but her own. “It has to be told four things,” she says, “and it can only listen to one at a time.”'],
     parts: [
       { is: 'solve', says: '“Tell it where the middle is. Then let yourself in, with a thumb and not a fist. Then it may grow. And when it would like to go on growing, take your hands away. Nobody ever believes me about that one.”', right: ['centre', 'open', 'draw', 'stop'], wrong: 'It folds up like somebody who has had bad news. The teacher gives you another lump of the same size.', turns: [
@@ -140,7 +148,7 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
     end: 'She takes the smallest one out of the basket and drops it back in. “Tell the others,” she says to it.',
   },
   {
-    id: `${L}:eelward.wedding`, title: 'Why nobody fishes today', land: L, keep: 'a red rag from the fourth lock', when: { every: { days: 7, on: 3 }, hours: [12, 23] },
+    id: `${L}:eelward.wedding`, title: 'Why nobody fishes today', land: L, keep: 'a red rag from the fourth lock', use: { is: 'opens', at: `${L}:paperProcession.row`, says: 'You tie it to a reed at the place where the marks leave off. It is only a rag, and it hangs there, very red. All these years it has held one gate open, for somebody who is late. It may as well try what it can do with this one.' }, when: { every: { days: 7, on: 3 }, hours: [12, 23] },
     asks: ['The punts are all tied up. There is a cloth on the long table at the moot platform. Thirty-six people live in Eelward, and there are thirty-seven bowls.'],
     parts: [
       { is: 'marks', says: 'Ask them whose the last bowl is.', marks: [
@@ -280,7 +288,7 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
 
   // ---- The Dry Foot
   {
-    id: `${L}:dryFoot.punt`, title: 'How to stand in a punt', land: L, keep: 'a coil of guide rope',
+    id: `${L}:dryFoot.punt`, title: 'How to stand in a punt', land: L, keep: 'a coil of guide rope', use: { is: 'opens', at: `${L}:unlitQuarter.hook`, says: 'You make one end fast to the hook and throw the coil in. You do not hear it land. After a while the line is drawn out through your fingers, gently, a hand at a time, and then it stops. Whoever has the other end seems only to have wanted to know how long it was.' },
     asks: ['“If the pole sticks,” says the elder of the Zhu brothers, “let it have the pole.” The younger says that this is the whole of the art, and that in twenty years nobody has done it the first time.'],
     parts: [{ is: 'marks', says: 'Once round the bend and back.', inOrder: true, holding: 'pole', marks: [
       { id: 'platform' }, { id: 'reeds' }, at('lampHook', 'There is a lamp hook at the bend, with a spare pole tied under it, for strangers. The brothers cut a new one every year.'), { id: 'turn' }, { id: 'home' },
@@ -300,7 +308,11 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
     end: 'You draw it on the board by the door and put a cross through it. In the morning somebody has written “thank you” underneath, and the letters have run.',
   },
   {
-    id: `${L}:dryFoot.boots`, title: 'The last pair on the stove', land: L, keep: { wear: 'a pair of boots that have been further than you', straw: 'a pair of straw shoes', wait: 'your own boots, properly dry' },
+    id: `${L}:dryFoot.boots`, title: 'The last pair on the stove', land: L, keep: { wear: 'a pair of boots that have been further than you', straw: 'a pair of straw shoes', wait: 'your own boots, properly dry' }, use: {
+      wear: { is: 'map', place: 'redDust:lastCoolWell', name: 'The Last Cool Well' },
+      straw: { is: 'show', to: `${L}:dryFoot.luo`, says: 'Luo Ganxie takes them from you and turns them over. He looks at the soles for some time. “You have walked further in them than I did,” he says. He sets them on the stove beside the others, toes in. Then he takes them off again, and gives them back. “I only wanted to see whether I still minded.”' },
+      wait: { is: 'show', to: `${L}:grandfatherPeatsFarm.shuan`, says: '“Two!” says Shuan. “And they know each other!” He walks all round them. You have to stand them side by side on the peat, left and right, and he calls his grandfather to come and look. The old man says yes, that is how they are meant to be. He had quite forgotten.' },
+    },
     asks: ['Last night your boots went on the boot stove with nineteen other pairs. This morning there is one pair left. They are your size. They are a good deal better than yours.'],
     parts: [
       { is: 'marks', says: 'Have a look at them.', marks: [
@@ -329,7 +341,11 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
     end: 'You are in a garden. You know that it is one, because somebody has left a rake where people will step on it.',
   },
   {
-    id: `${L}:unlitQuarter.flower`, title: 'The one flower', land: L, keep: { spark: 'one white petal', pick: 'a grey flower that stays shut', tell: 'a flower you have never seen' }, when: { hours: [22, 4], done: [`${L}:unlitQuarter.wall`] },
+    id: `${L}:unlitQuarter.flower`, title: 'The one flower', land: L, keep: { spark: 'one white petal', pick: 'a grey flower that stays shut', tell: 'a flower you have never seen' }, use: {
+      spark: { is: 'show', to: `${L}:hallOfLevelWater.heng`, says: 'It lies on her hand as if the hand were there. “White,” says Sister Heng. “So it was white.” They had planted that bed on a night without a moon, twelve of them, on their knees, and the lamp had gone out. “Sister Bao said white,” she says. “I said yellow. I have gone on saying yellow ever since.”' },
+      pick: { is: 'opens', at: `${L}:unlitQuarter.garden`, says: 'You lay it down on the bed where you found it. For a time nothing happens. Then something cool, and as wide as a soup bowl, comes up against your palm, and beside you somebody large lets out a long breath.' },
+      tell: { is: 'shelf', line: 'An empty vase. You tell visitors what is in it, beginning with the edges. No two of them have seen the same flower, and nobody has said yet that the vase is empty.' },
+    }, when: { hours: [22, 4], done: [`${L}:unlitQuarter.wall`] },
     asks: ['The night garden has one flower left. It opens only in the dark, so nobody has ever been able to say what colour it is.'],
     parts: [
       { is: 'marks', inOrder: true, says: 'Sit down beside it.', marks: [{ id: 'sit' }, { id: 'opens', after: 40, says: 'It has opened, next to your hand. It is cool, and as wide as a soup bowl, and you are no wiser.' }], spoilt: { left: 'You got up, and it shut. Sit down again, and give it time.' } },
@@ -375,7 +391,11 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
     end: 'You look at each other. “You would have to say that you knew somebody,” he says at last. You say that you know him. He thinks this over, and gets up.',
   },
   {
-    id: `${L}:candleCellar.deal`, title: 'What are you?', land: L, keep: { report: 'a candle with the tax stamp of Tallow End', run: 'a share in eight crates', buy: 'thirty-nine untaxed candles' }, when: { done: [`${L}:candleCellar.drip`] },
+    id: `${L}:candleCellar.deal`, title: 'What are you?', land: L, keep: { report: 'a candle with the tax stamp of Tallow End', run: 'the label off your share of eight crates', buy: 'thirty-nine untaxed candles' }, use: {
+      report: { is: 'show', to: `${L}:marketOfTheSnuffedLamp.shao`, says: '“With a stamp on it?” says Shao Banye. She reads it with her thumb. “Tax paid. On a candle!” It goes from hand to hand down the whole row of punts and back again, very carefully. “We sell more of these than anybody,” she says. “I had no idea that there was a way of doing it where one need not whisper.”' },
+      run: { is: 'map', place: `${L}:marketOfTheSnuffedLamp`, name: 'The Market of the Snuffed Lamp' },
+      buy: { is: 'shelf', line: 'Thirty-nine candles, in a row. They burn beautifully, and you have not lit one since the first. Whenever there is a knock at the door you find that you are standing in front of them.' },
+    }, when: { done: [`${L}:candleCellar.drip`] },
     asks: ['Five dry rooms, three smugglers, and more tallow than anybody could explain. Tallow End pays a tax on every candle, and on these it has not been paid. “So,” says the one who does the talking, “now you have seen it. What are you?”'],
     parts: [{ is: 'choose', says: 'He really would like to know. It makes a difference to what he does with his face.', options: [
       { id: 'report', label: 'Somebody who will tell Tallow End', says: 'They come with six carts and a ledger. The three are set to dipping candles until the tax is paid, which will be the spring after next. It turns out that the tall one has a gift for it.' },
@@ -467,7 +487,11 @@ export const GHOSTLIGHT_FENS_TASKS: Task[] = [
 
   // ---- The Paper Procession
   {
-    id: `${L}:paperProcession.walk`, title: 'A space in the row', land: L, pay: { itemId: 'talisman_paper' }, keep: { away: 'a good fright', bow: 'a paper lantern nobody has lit', sit: 'a pair of paper shoes' }, when: { hours: [22, 3], every: { days: 4, on: 2 } },
+    id: `${L}:paperProcession.walk`, title: 'A space in the row', land: L, pay: { itemId: 'talisman_paper' }, keep: { away: 'a good fright', bow: 'a paper lantern nobody has lit', sit: 'a pair of paper shoes' }, use: {
+      away: { is: 'show', to: `${L}:dryFoot.fei`, says: 'You tell it to her from the beginning. At the one eyebrow her teapot stops in the air. At the chair she puts it down. “And it was meant for you?” says Fei Zhen. She gives you the seat nearest to the stove, and goes over to the board with a piece of chalk.' },
+      bow: { is: 'opens', at: 'soulValley:lanternVixenWood.shrine', says: 'You hang it up with the rest. You can reach higher than whoever hung the others, and for a moment you are rather proud of that. Then there is a small cough behind you. You take it down, and hang it lower, and it lights itself.' },
+      sit: { is: 'show', to: 'soulValley:palewater.pearl', says: '“Shoes!” says Little Pearl. She turns them over. The soles are worn. “Somebody has WALKED in these!” You say that it was you. She looks at your feet, and at the shoes, and then at a whole week’s horses, standing on the table with their ears up. “I knew it,” she says. “They do not all want to ride.”' },
+    }, when: { hours: [22, 3], every: { days: 4, on: 2 } },
     asks: ['Lanterns are going along the south shore, with paper people under them. There are forty, and in the middle four of them carry an empty chair. In the row nearest the road there is a space about as wide as you.'],
     parts: [
       { is: 'marks', says: 'Walk with them, and do not speak.', inOrder: true, marks: [

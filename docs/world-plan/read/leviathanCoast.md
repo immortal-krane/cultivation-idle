@@ -19,6 +19,7 @@ A walled dell, 120 m. Foundation Establishment and up.
 - *If you chose “Wind it as far as it goes” in “The key in its back”:* The path is raked. A stone of the wall has been put back, the wrong way round. The gardener is looking at the next one.
 - *If you chose “Wind it as far as it was used to” in “The key in its back”:* It goes to the sixth bed and home, day after day, and ticks no faster and no slower. It is in no hurry to have been wound.
 - *If you chose “Take out the key, and water them yourself” in “The key in its back”:* It is sitting on the tank with the can on its knees. The bees have taken the hat. When you water the second bed its head turns a very little, to see that you wait the proper time.
+- *Once you have brought out what you kept from “The key in its back”, if you chose “Wind it as far as it goes” in “The key in its back”:* The gardener is at the broken wall, with a stone in its arms. When it sees you it puts the stone down and turns its back, so that you can get at the key. / It is wearing the hat again. It was on the edge of the tank one morning when you came, and by noon it was not.
 
 **The gardener’s round** (from Foundation Establishment, only once)
 
@@ -48,7 +49,13 @@ The gardener has stopped beside the tank, one foot in the air. It turns its back
    - **Wind it as far as it was used to.** You count: just the turns that will carry it to the fourth bed and home. That is how somebody left it. Now it goes as far as the sixth, though. It must have been saving.
    - **Take out the key, and water them yourself.** It sits down on the edge of the tank, rather suddenly, with the can on its knees. You do the round. Its head follows you as far as the second bed. When you come back there is a bee on its hat.
 
-*Kept:* the knack of a very old key; or a small brass key.
+*Kept:* the knack of a very old key; or a small brass key with three leaves cut in it.
+
+*It is good for something:* used at leviathanCoast:shelteredGarden.gardener: It has all but run down when you come, with the can half lifted. You know the key by now: it wants a push before it turns, like a door that has swollen. Ninety. Before it trots off it takes off its hat and puts it on your head, since you have been standing in the sun.
+
+*It is good for something:* shown to leviathanCoast:weighingHouse.aunt: Fourth Aunt turns your hand this way and that. “You have wound something up,” she says. “Something old. And you stopped before the end of it.” She feels the place on your thumb. “Everybody else goes on until it will not turn any more. Who taught you to stop?” You say that somebody had once, and that you counted.
+
+*It is good for something:* marks Unsworn House on your map.
 
 ### The stone tank
 
@@ -117,7 +124,9 @@ A frame is built lying down, and then the whole village stands it up at once, on
 
 *At the end:* They nail a ship’s name over the door before there is a door. You are shown where to put your thumb.
 
-*Kept:* your thumbprint in the pitch over a door.
+*Kept:* a thumb still black from a door in Driftrow.
+
+*It is good for something:* shown to leviathanCoast:shipOnTheHill.lu: Captain Lu takes hold of your thumb and smells it. “Pitch,” he says. “Whose ship?” You say that it is a house now, and used to be several. He does not say anything for a while. “They put the name up over the door?” he asks. “Before there is a door? Yes. Yes, that is the right way round.”
 
 ### Haitang
 
@@ -127,6 +136,7 @@ She collects the names of ships. She is on her second book. *07:00 to 20:00.*
 - *After 2 days of speaking with Haitang:* I have two hundred and six. There are four called Good Fortune. All four of them are here.
 - *After “Which of them still floats”:* I have started a page at the back. It says ‘Still going’. There is one on it. I have left room.
 - *After “The day it floats”, if you chose “The Civil Whale” in “What it is called”:* I have put The Civil Whale under ‘Still going’. I put it in pencil.
+- *Once you have brought out what you kept from “What it is called”, if you chose “Sorry” in “What it is called”:* When it is foggy I read them out from the top of the beach, so that they know which way it is. I do yours last. ‘SORRY!’ I shout. Twice now somebody has shouted back that it was quite all right.
 
 **Which of them still floats** (08:00 to 19:00, only once)
 
@@ -143,7 +153,9 @@ Over each door in Driftrow is the name board of a ship. Haitang is nine, and has
 2. Take it to Tidewatch, to the house with no table.
    - A woman opens. You say the name. You say “afloat”. She holds on to the door for a bit. Then she calls over her shoulder, in a very ordinary voice, that somebody had better go round to the neighbours and ask for the table back.
 
-*Kept:* a ship’s name, delivered.
+*Kept:* the name of a ship that is not lost.
+
+*It is good for something:* shown to thousandIsles:keelrest.she: “Say it again,” says Clerk She. You say it again. She does not reach for her list. She knows her list. “That is not one of mine,” she says. “That is from the other shore. They had written ‘lost’, I suppose.” She takes a clean sheet, and rules a line down the middle of it.
 
 ### Sao Mei
 
@@ -151,6 +163,7 @@ She walks backwards all day, making rope.
 
 - *First:* Behind me! Is there anybody behind me? There never is. But once there was a goat.
 - *After 2 days of speaking with Sao Mei:* Four miles a day, all of it backwards. I know this place extremely well from the other side.
+- *Once you have brought out what you kept from “What it is called”, if you chose “Good Knot” in “What it is called”:* He walks the rope with me now, Ruan, on Mondays. I go backwards and he goes forwards, and he tells me what is behind me. Most of it is made up.
 
 ### Granny Seven
 
@@ -166,6 +179,7 @@ He has found something.
 
 - *First:* I found a cork! It is my nineteenth. No. You can look at it.
 - *After 2 days of speaking with Little Pi:* I found a bottle with a letter in it! It said ‘Returned, address unknown’.
+- *Once you have brought out what you kept from something at The Drum Holes, if you chose “give” in something at The Drum Holes:* Is number seven all right? He is not used to a pocket with so much room in it. You need not give him back yet. I have thirty now, and they were beginning to talk.
 
 ### The names over the doors
 
@@ -198,6 +212,7 @@ He has not left his ship. The ship is on a hill.
 - *Once you have brought out what you kept from “Back to the water”:* I have put it in the log, who it was. ‘Met the other party. Civil. No claim.’
 - **Why do you not go down?** A captain leaves last. The cook’s cat is on board somewhere. I have not seen it for nineteen years. But I have not seen it leave.
 - **Did you see what made the wave?** *(after 2 days of speaking with Captain Lu)* It turned over. Out in the Reach. The way you do in bed when the blanket has slipped off. I do not think that it knew we were there. I have tried to be angry about it, and it is like being angry with a hill.
+- **What is that board under your bunk?** *(once you have brought out what you kept from “A house by lunch”)* It is only her name. I have planed it and painted it. If ever I should have to get off, I mean. Zhou has sent word that he would keep a place for it over a door, and that there is no hurry. I look at it of an evening. Then I put it back.
 
 **The watches** (06:00 to 10:00, once a day)
 
@@ -287,6 +302,8 @@ She has the rod out over the water. There is no line on it. She moves along the 
 
 *Kept:* a morning on a rock.
 
+*It is good for something:* shown to venomJungle:greenEye.angler: You tell him how it went: the gull, and the tip of the rod. “And how big was it?” asks Yan Jing. You hold up your hands to show him, as she did. He cannot see them. He feels for your wrist, and along to the end of the one hand, and all the way back to the other. “Oh,” he says. “That is a very big one.”
+
 **The fishers’ tea** (from Core Formation, 05:00 to 10:00, after “Sit”, only once)
 
 The fishers of the coast leave a covered cup for her on the slip every morning. They have done it for longer than anybody can remember. “And does she like it?” you ask. There is a silence. It would seem that no one had thought to find out.
@@ -356,6 +373,7 @@ She cut stones for fifty years. Now she listens to weights.
 - *First:* Give me your hand. No, the other way up. Hm. You have been carrying something heavy, and holding it wrong.
 - *After 2 days of speaking with Fourth Aunt:* They are all in a hurry for the inside of a stone. I used to spend a day on the outside. It is where the stone has been.
 - *After “The one that lies”:* Six weights. One of them is a liar. I have forgotten which! Is it not lovely? Every day!
+- *Once you have brought out what you kept from “The key in its back”, if you chose “Wind it as far as it was used to” in “The key in its back”:* I wound the hall clock last night, and stopped four turns short. This morning it was right. They are all very much surprised. It has been overwound for fifty years, poor thing.
 
 **The one that lies** (08:00 to 19:00, once a day)
 
@@ -446,6 +464,7 @@ The eldest. He sits with his back to the door.
 - *After 3 days of speaking with Bao Tieshan:* I go out some nights. They think it is my bladder.
 - *After “Back to the water”:* So big, was it? Yes. I had thought that I might have made it bigger.
 - *After “In his place”:* You put nothing over the eyes? Good. Good. I do not know why I mind so much about that.
+- **Ask him about the other words.** *(once you have brought out what you kept from “Fresh flowers”)* They were reasons. It was dark. I was young. Everybody said what a good throw it was. I took one out every night, and what was left over was that. You keep it. I should only start putting them back.
 
 **Back to the water** (from Core Formation, 04:00 to 08:00, after “What they saw in its eye”, only once)
 
@@ -503,6 +522,7 @@ Six warm pools, 150 m. Core Formation.
 
 - Three heads stand up out of the steam, turning. They keep a very good watch. When one of them yawns, all of them do, one after the other. It takes about as long as it takes to cross a plank.
 - *After “The small one”:* One of the three has seen you. It looks at you, then at the best of the dry skins, and then for rather a long time at the sky.
+- *Once you have brought out what you kept from “Seven ducks from Dewfield”, if you chose “Say that you have seen no duck of theirs” in “Seven ducks from Dewfield”:* Three heads stand up out of the steam, turning. When they come to you they go on, as they do at a rock that has always been there. / On the middle one sits a duck. The duck looks.
 
 **When the guard turns its head** (from Core Formation, only once)
 
@@ -558,6 +578,12 @@ Dewfield has been missing seven ducks since last year, and has blamed a fox, two
 
 *Kept:* a serpent-pool duck egg, blown; or a grey feather, still warm.
 
+*It is good for something:* stands on your shelf at home: A duck’s egg, blown, grey and rather large. You had put a card beside it to say on whose head it was laid. You took the card away again, since nobody got as far as the egg.
+
+*It is good for something:* shown to ghostlightFens:craneFlats.qu: “Duck,” says Grandmother Qu. You tell her in whose service it is. She listens with her head on one side, and so does something tall in the reeds behind her. “Regular meals?” she asks at last. “And only the one watch?” She looks round at her cranes. “I should not have said that aloud,” she says.
+
+*It is good for something:* used at leviathanCoast:shedSkins.skins: You hold it up. Three heads come round. They look at the feather, and then at you, and something small and stout gets down off the middle one and walks all the way across the rocks to see for itself. It goes round you once. It goes back, and says something short, and the three heads turn away again.
+
 Owner: [ ] yes  [ ] changes:
 
 ## The Third-Tide Cave
@@ -586,6 +612,8 @@ On every third low water the sea goes out a little further than it needs to. For
 *At the end:* In your sleeve is a slip of jade that lay beside the cradle. There is one word on it, in a hand that shook. “Sorry.”
 
 *Kept:* a jade slip with a wave on it.
+
+*It is good for something:* shown to leviathanCoast:houseUnderThePines.tieshan: Bao Tieshan looks at it, and at the door behind him, and closes your hand over it with his own. It is not quite steady. “Not in here,” he says. “I thought that the sea had it. That would have been all right.” And after a time, to the wall: “I was a whole winter over that word. There were more of them, to begin with.”
 
 **In his place** (from Core Formation, every 3 days, after “Fresh flowers”, after “What they saw in its eye”, only once)
 
@@ -712,7 +740,9 @@ Twelve iron posts go down the beach and out into the sea. You stand at the first
 
 *Gives:* a body lesson.
 
-*Kept:* your mark on the ninth post.
+*Kept:* a curl of iron from your mark on the ninth post.
+
+*It is good for something:* shown to thousandIsles:ninePosts.tan: “The NINTH!” says Coach Tan Lu. “Of TWELVE! And which foot did you stand on?” You say that one does not stand on it. One stands next to it, and the sea goes over one’s head. He is quiet for so long that a pupil looks out of the shelter. “In the water,” he says. “On PURPOSE.”
 
 **The twelfth post** (05:00 to 20:00, after “Further out”, after “Something hot”, only once)
 
@@ -783,6 +813,7 @@ Gullwatch’s lookout. He used to have knees.
 - *After “Down to Gullwatch”:* Five boats, that night. One of them was my daughter’s. She said, ‘You were quick, Father.’ I did not say anything. I took the compliment.
 - *After “Until the first thunder”:* You are one of the two people now to whom I can say ‘you know how it goes all quiet’. My wife is the other. She was sick on my shoes.
 - **Does it never burn the trees?** Not the blue. The blue just sits on them, like a bird. It is what the blue is waiting for that burns them.
+- **Ask whom he was talking to.** *(once you have brought out what you kept from something at The Lamp Nobody Lit)* I say it in the evening now, before I go down. ‘Nothing to see. Looked anyway.’ I say it that way, across the water. My wife asks me who is out there. I tell her, a colleague.
 
 **Down to Gullwatch** (from Core Formation, when it is storm, once a day)
 
@@ -872,7 +903,13 @@ He holds the brush over the bow, and looks at you.
    - **Good Knot.** He gets as far as “Good” and has a rest. When it is done he ties the boat up, though it is standing in the middle of a beach. He ties it up very well.
    - **The Civil Whale.** “So you did believe it,” says Ruan. His eyes are wet. He has to paint the last word round the corner.
 
-*Kept:* a boat called Sorry; or a boat called Good Knot; or a boat called The Civil Whale.
+*Kept:* a boat called Sorry; or a rope end off the Good Knot, with the knot in it; or the first name board of The Civil Whale.
+
+*It is good for something:* shown to leviathanCoast:driftrow.haitang: Haitang licks her pencil. “Sorry what?” she asks. You say that it is only Sorry. She writes it down, and looks at it. “All the others are called Good Fortune or something,” she says, “and then they are sorry afterwards.” She draws a box round it. None of the others has a box.
+
+*It is good for something:* shown to leviathanCoast:driftrow.sao: She comes up to it backwards, as she comes to everything, so it is her hands that find it first. They go over the knot, and stop. “That is my rope,” says Sao Mei. “Who did this?” You say that it was Ruan. “Ruan could not tie his own belt,” she says. She tries to get it undone, and cannot. She is delighted.
+
+*It is good for something:* stands on your shelf at home: A board with THE CIVIL WH on it. He had begun too large. He was going to put it on the fire, and could not, and then you came by and he had an idea.
 
 **The day it floats** (06:00 to 18:00, after “What it is called”, only once)
 
@@ -885,6 +922,8 @@ Half of Driftrow has come, and all of Saltgrass, and a man in black who says tha
 *At the end:* She walks round it, in the water, in her good shoes. “It is not the same one,” she says. “No,” says Ruan. She tries the knot. “May I borrow it back, now and then?” he asks.
 
 *Kept:* the worst voyage on the coast.
+
+*It is good for something:* shown to southernWilds:brokenOathCove.mei: You tell her all of it: the fish, the bailing, how it would only go to the left. Captain Mei does not laugh. She moves three mugs about on the table. “So you went out by the left, and round by the left, and ran aground at the one door that he wanted,” she says. “That is not bad steering. That is very good steering, in a very bad boat.”
 
 ### Something like a boat
 

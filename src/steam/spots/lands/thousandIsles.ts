@@ -81,7 +81,7 @@ export const THOUSAND_ISLES_SPOTS: Spot[] = [
           { says: 'There are nineteen on my list. I do not write ‘lost’. I write ‘late’. It costs no more ink.', when: [{ met: 'she', days: 2 }] },
           { says: 'I have been through it, page by page, with the list next to it. Eleven of my nineteen are in there. I have had to write to eleven houses. Nine have written back to thank me. I do not understand people at all.', when: [{ used: LEDGER }] },
         ],
-        asks: [{ id: 'ledger', ask: 'What would you give for that ledger?', says: 'I would have given anything. Now that I have got it I should like to give it back. But the light has been out since then, and there have been no new ones on the list. I look every morning.', when: [{ used: LEDGER }] }],
+        asks: [{ id: 'ledger', ask: 'What would you give for that ledger?', says: 'I would have given anything. Now that I have got it I should like to give it back. But the light has been out since then, and there have been no new ones on the list. I look every morning.', when: [{ used: LEDGER }] }, { id: 'column', ask: 'Ask what the second column is for', says: 'The first one is ‘late’. The second one is ‘home’. I had never needed two. I write to Driftrow every month now, and a child writes back. She presses very hard with the pencil, and she has not made a mistake yet.', when: [{ used: 'leviathanCoast:driftrow.names' }] }],
       },
       {
         id: 'nail', name: 'Nail', who: 'She is six, and hears “tuck” through a wall.', look: 'childGirl',
@@ -294,6 +294,7 @@ export const THOUSAND_ISLES_SPOTS: Spot[] = [
         { says: 'Somebody has left a plank lying about. I have had it put away. In my hut. Near the bed.', when: [{ chose: `${POSTS}.coach`, as: 'plank' }] },
         { says: 'I had their names cut on the back of it. The first post. Where one stands and does not see it. You could look, if you wanted.', when: [{ chose: `${POSTS}.coach`, as: 'leave' }] },
       ],
+      asks: [{ id: 'kang', ask: 'Ask what he thinks of the iron posts', says: 'I wrote to the man! I asked him, ‘Which foot?’ He wrote back, ‘Both.’ BOTH! I have tried it up here, when nobody was looking. It is perfectly dreadful. One cannot fall off!', when: [{ used: 'leviathanCoast:standingWater.far' }] }],
     }],
     things: [
       { id: 'shelter', name: 'The shelter', use: 'Look in', offers: [`${POSTS}.coach`], text: [

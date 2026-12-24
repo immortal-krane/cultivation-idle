@@ -85,7 +85,11 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
     end: 'You win seven buttons and the respect of a parrot. Fat Quan behind the bar will change buttons into money, at a rate that he calls friendly.',
   },
   {
-    id: `${L}:brokenOathCove.oath`, title: 'What they swore', land: L, keep: { quarrel: 'one captain’s second-best hat', truth: 'three captains’ thumbprints on a napkin', leave: 'a trouser button, brass' }, when: { done: [`${L}:brokenOathCove.dice`] },
+    id: `${L}:brokenOathCove.oath`, title: 'What they swore', land: L, keep: { quarrel: 'one captain’s second-best hat', truth: 'three captains’ thumbprints on a napkin', leave: 'a trouser button, brass' }, use: {
+      quarrel: { is: 'shelf', line: 'A captain’s hat, the second best. Inside the band it says LOU. Under that, in another hand: HANDS OFF, BAN. And in a third: IT SUITS NEITHER OF YOU.' },
+      truth: { is: 'opens', at: `${L}:brokenOathCove.oath`, says: 'You nail the napkin up under the plank. All three of them happen to be looking at something else. When you turn round again Captain Mei is holding out a knife to you, handle first. “The fourth line,” she says. “Go over it, would you? It has got faint.”' },
+      leave: { is: 'show', to: `${L}:brokenOathCove.quan`, says: 'Fat Quan looks at the button, and then down at himself. With one hand he is wiping the bar. With the other he is holding up his trousers, and now that you think of it he always has been. “Which of them had it?” he asks. You say that you were not listening. “No,” says Fat Quan. “Quite right.”' },
+    }, when: { done: [`${L}:brokenOathCove.dice`] },
     asks: ['Once they had one ship between them, and swore an oath on it. Nobody can agree which of them broke it. Since then there have been three ships, three tables and three lists of what is wrong with the other two. Each captain has now taken you aside.'],
     parts: [
       { is: 'marks', says: 'Let yourself be taken aside.', marks: [
@@ -122,7 +126,11 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
     end: 'You are out on the dry ledge, and every bone that you have is humming one note. It is quite a low one. It goes on until the evening.',
   },
   {
-    id: `${L}:drumHoles.hoard`, title: 'What was worth hiding', land: L, keep: { shell: 'a shell with a hole in it', give: 'an empty pocket', count: 'the number thirty-one, and nothing to do with it' }, when: { done: [`${L}:drumHoles.beat`] },
+    id: `${L}:drumHoles.hoard`, title: 'What was worth hiding', land: L, keep: { shell: 'a shell with a hole in it', give: 'an empty pocket', count: 'the number thirty-one, and nothing to do with it' }, use: {
+      shell: { is: 'opens', at: `${L}:galleryOfHands.floor`, says: 'You lay it down where the small one landed who jumped. There is a little red in the hole, now that you look, and it is the red of these walls. So there was a string through it, and the string was round somebody’s neck, and they were running.' },
+      give: { is: 'show', to: 'leviathanCoast:driftrow.pi', says: 'You turn it out to show him. Little Pi looks into it for longer than you would have thought possible. “That is a very good one,” he says. “Mine is always full.” He takes out a cork, and breathes on it, and puts it in. “That is number seven,” he says. “He is only lent.”' },
+      count: { is: 'show', to: 'venomJungle:thornfold.miao', says: '“Thirty-one,” says Miao Shu. She has stopped counting. “Is that a real one?” You say that you got to it yourself, twice. “Thirty-one of what?” You say that you are not going to tell her. She writes it down, very small, at the top of the gatepost, where the goats cannot reach it. “I shall work up to it,” she says.' },
+    }, when: { done: [`${L}:drumHoles.beat`] },
     asks: ['High up in the dry gallery is a hole with a flat stone set in front of it. The stone has been put there with care. You think of all the pirates on this coast, and move it aside.', 'There are thirty-one shells, a crab’s claw, a blue feather and a piece of glass that the sea has made round. On the wall above are painted hands, a row of them. They come up to about your hip.'],
     parts: [{ is: 'choose', says: 'It is the best hoard that you have ever found. What do you do?', options: [
       { id: 'shell', label: 'Take one shell', says: 'It has a hole in it, as if for a string. You are half way down the ledge when you go back, and move the others up a little, so that it does not leave a gap.' },
@@ -151,7 +159,7 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
 
   // ---- The Hall of Shared Breath
   {
-    id: `${L}:hallOfSharedBreath.chosen`, title: 'Being chosen', land: L, keep: 'a scale, dropped on purpose',
+    id: `${L}:hallOfSharedBreath.chosen`, title: 'Being chosen', land: L, keep: 'a scale, dropped on purpose', use: { is: 'show', to: `${L}:cordsEnd.pi`, says: '“Magnificent,” says Old Pi, out of habit. “And what did you shoot it with?” You say that he dropped it. “In the struggle?” In the straw, you say, next to your foot, and then he looked to see whether you had noticed. Old Pi turns it over several times. He does not ask what you want for it. “On purpose,” he says.' },
     asks: ['“You do not choose,” says Bo Lin at the nursery gate. “I shall say it now, because everybody goes straight to the tiger.” Beyond her there are straw, and warm dusty light, and thirty or so small animals pretending that nobody has come in. “Sit down somewhere. Come back tomorrow, and sit down there again.”'],
     parts: [
       { is: 'choose', says: 'Where do you sit?', options: [
@@ -287,7 +295,7 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
 
   // ---- Cord's End
   {
-    id: `${L}:cordsEnd.cord`, title: 'The first red cord', land: L, keep: 'a red cord, tied by somebody who meant it',
+    id: `${L}:cordsEnd.cord`, title: 'The first red cord', land: L, keep: 'an end of red cord, tied by somebody who meant it', use: { is: 'opens', at: 'venomJungle:stillWood.post', says: 'You tie it round the post, under the numbers, as Mrs Jie ties them: low, where somebody could reach it who came out on their knees. It is the only colour for a long way. The wood has nothing to say about it. It never has.' },
     asks: ['Nobody goes into the trees without one. You tie it to a branch here, where the road is still a road, and on your way back you untie it. Beside the yard is a tree that is almost entirely red. “Those are not all dead,” says Mrs Jie, the cord maker. “A lot of them are only forgetful. Now, whom is yours for?”'],
     parts: [{ is: 'choose', says: 'The cord is as long as your arm, and still damp from the dye.', options: [
       { id: 'self', label: 'For yourself', says: '“Good,” she says. “The ones who say that they do not need it are the ones that I have to go and take down.” She ties it low, where you will be able to reach it if you come back on your knees.' },
@@ -370,7 +378,11 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
     end: 'It goes into the good tin, wrapped in a bean leaf. The tin rattles as the smallest one carries it off. He has to be stopped from telling the road about it.',
   },
   {
-    id: `${L}:honeyglassBank.seed`, title: 'It might still grow', land: L, keep: { plant: 'two halves of an amber drop', whole: 'an amber drop with a seed in it', youngest: 'a gnat, half, in amber' }, when: { done: [`${L}:honeyglassBank.pan`] },
+    id: `${L}:honeyglassBank.seed`, title: 'It might still grow', land: L, keep: { plant: 'two halves of an amber drop', whole: 'an amber drop with a seed in it', youngest: 'a gnat, half, in amber' }, use: {
+      plant: { is: 'map', place: `${L}:upperleaf`, name: 'Upperleaf' },
+      whole: { is: 'show', to: 'soulValley:homesteadThatStayed.qu', says: 'He holds it against the lamp. “How long has that been waiting?” asks Grandfather Qu. Since before there were people, you tell him. He breathes on it, and rubs it on his sleeve, and does not say that it ought to be planted. “You keep a bit of ground ready,” he says. “That is all that one can do about it.”' },
+      youngest: { is: 'shelf', line: 'Half a gnat, in amber. It is the front half. You have promised to keep an eye open for the rest.' },
+    }, when: { done: [`${L}:honeyglassBank.pan`] },
     asks: ['It is as big as a hen’s egg and as clear as tea, and in the middle is a seed. Grandmother Po has sent the children to wash, which they did yesterday. “In the hanging gardens at Upperleaf they can make such a one grow,” she says. “Sometimes. But first you would have to break it.” She lays it in your hand, and her own hand stays there a moment too long.'],
     parts: [{ is: 'choose', says: 'It is warm, like everything out of that bank.', options: [
       { id: 'plant', label: 'Break it, and send the seed up', says: 'It goes with a small click. The seed lies on your palm and weighs nothing. For the first time in all those years there is air on it. The gardener at Upperleaf has it under a glass by nightfall, and has stopped going to bed.' },
@@ -415,7 +427,7 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
     ],
   },
   {
-    id: `${L}:barrowOfTheWoodsBride.weave`, title: 'The missing row', land: L, keep: 'the pattern of a robe, green over gold', when: { done: [`${L}:barrowOfTheWoodsBride.threads`] },
+    id: `${L}:barrowOfTheWoodsBride.weave`, title: 'The missing row', land: L, keep: 'the pattern of a robe, green over gold', use: { is: 'map', place: 'cloudpiercer:quSilkCourt', name: 'The Qu Silk Court' }, when: { done: [`${L}:barrowOfTheWoodsBride.threads`] },
     asks: ['She wove it all in, row on row. The gold is him, and he comes first, because he was there first. Then the white: that is winter. Red is herself, coming up through the snow in her red shoes. Green is everything afterwards. And every row that she made ends as it began.'],
     parts: [{ is: 'solve', says: 'You sit down on her bench. Your feet find the pedals by themselves.', right: ['gold', 'white', 'red', 'green', 'gold'], wrong: 'The shuttle comes back, politely, and the thread with it, wound up again.', turns: [{ id: 'white', label: 'White' }, { id: 'green', label: 'Green' }, { id: 'gold', label: 'Gold' }, { id: 'red', label: 'Red' }] }],
     end: 'The loom beats once, and does not beat again. In the quiet you hear a creak at the back of the room, where a root as thick as you are is drawing in its knees.',
@@ -459,7 +471,11 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
     end: 'You lay down the knife, and so does she, and the eldest sister leans over and counts the shells aloud. “Eight,” she says, “and eight.” It is quiet in the shed. A gull stops. Hao San takes the ribbon out of her hair, ties her sleeves back with it, and turns over a second bucket.',
   },
   {
-    id: `${L}:oysterRacks.pearl`, title: 'Something to be getting on with', land: L, keep: { sand: 'a white pearl, round as a full stop', shell: 'a pearl with a grey side and a pink side', word: 'a crooked pearl that you will not explain' }, when: { done: [`${L}:oysterRacks.shuck`] },
+    id: `${L}:oysterRacks.pearl`, title: 'Something to be getting on with', land: L, keep: { sand: 'a white pearl, round as a full stop', shell: 'a pearl with a grey side and a pink side', word: 'a crooked pearl that you will not explain' }, use: {
+      sand: { is: 'show', to: 'soulValley:houseOfDou.pang', says: 'Teacher Pang sets it down on the first sheet of his book, after the title. It is still the only line there is. “‘It Is Eight O’Clock, Sit Down.’” he reads. He looks at it with his head on one side. “It does look more finished,” he says. Twelve small ones have stood up to see, and for once he does not tell them the time.' },
+      shell: { is: 'show', to: 'redDust:twinRopes.heng', says: 'He sets it on the altar and goes round it, first to the one side and then to the other. “From there it is grey,” says Brother Heng, “and from here it is pink.” You say that it is one pearl. “I know that it is one pearl,” he says. “I have been telling them so for years.” He asks whether he may borrow it for an evening.' },
+      word: { is: 'shelf', line: 'A crooked pearl. People pick it up, and look at you, and put it down again. Nobody has ever asked. It has got a little rounder.' },
+    }, when: { done: [`${L}:oysterRacks.shuck`] },
     asks: ['“An oyster is a peaceful animal,” says Hao Yi, the eldest. “You give it one small thing that it cannot get rid of, and it goes round and round it, and in the end it is prettier than anything the rest of us have to show for it.” She has wedged one open for you with a sliver of bamboo.'],
     parts: [
       { is: 'choose', says: 'What do you put in?', options: [

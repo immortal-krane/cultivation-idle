@@ -64,7 +64,11 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
   {
     // The letter itself has gone on: Old Xin has it at the Letter Cart on the battlefield (letterCart.late, parleyTable.message).
     id: `${L}:envoysTomb.message`, title: 'Nine drafts', land: L, gives: { art: 'cat_soul_stillPondMeditation' }, when: { done: [`${L}:envoysTomb.doors`] },
-    keep: { read: 'a sheet with one word on it', file: 'a receipt from a stone clerk', leave: 'an envoy’s brush, with nine hairs left' },
+    keep: { read: 'a sheet with one word on it', file: 'a receipt from a stone clerk', leave: 'an envoy’s brush, with nine hairs left' }, use: {
+      read: { is: 'show', to: 'redDust:bittersweetVale.fan', says: '“Stop,” reads Fan Bo. “Stop what? Is there no more of it? What I should have put…” You tell him about the eleven pages, and the nine days. He opens his mouth. One can see that there is a good deal in there. He shuts it again, and looks at the one word as if it stood at the top of a very long stair.' },
+      file: { is: 'show', to: 'redDust:ironAbacusHall.xie', says: 'Xie Wen reads it on both sides. “‘Received, nine drafts, for filing.’ After a thousand years, and with a flourish.” There is a silence, such as other people keep for a sunset. “No arrears,” says Xie Wen. “Not one. Does he need anybody?”' },
+      leave: { is: 'shelf', line: 'A brush with nine hairs left. It will do one word, if the word is short. You often wonder what he used it for, and you have not gone back to look.' },
+    },
     asks: ['He was sent to stop a war. His crane went lame on the way, and he arrived a day after it. He put his letter on a shelf and lay down in the next room. The shelf is empty now. A postman came for it, says the clerk, and had to sign.'],
     parts: [
       { is: 'marks', marks: [
@@ -131,7 +135,11 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
   },
   {
     id: `${L}:thornfold.cheese`, title: 'A cheese that is yours', land: L, gives: { skill: 'cuisine' },
-    keep: { salt: 'a cheese that will outlive you', ash: 'a grey cheese, white inside', fig: 'a cheese in a leaf' },
+    keep: { salt: 'a cheese that will outlive you', ash: 'a grey cheese, white inside', fig: 'a cheese in a leaf' }, use: {
+      salt: { is: 'shelf', line: 'A cheese. Once a year you knock on it, and each time it sounds a little better. It has been mentioned in two wills, and only one of those is yours.' },
+      ash: { is: 'show', to: 'southernWilds:tentsOfLongGrass.muren', says: 'Muren cuts off a corner, and chews, and stops chewing. “I shall have to take this to my mother,” he says. He is away for a good while. When he comes back the cheese is half as big. “She wants to know who,” says Muren. “I said, a friend. She said, ‘No. Who TAUGHT them?’ She is putting her boots on.”' },
+      fig: { is: 'show', to: `${L}:lastDryBed.driver`, says: 'Sadik unwraps it, and smells the leaf for a long time. “So this is how it is, underneath them?” he asks. “Green? And a little as if something had died, but pleasantly?” You say that it is very like that. He eats it slowly, with his eyes shut, standing in the sun.' },
+    },
     asks: ['“Milk does not want to be cheese,” says Old Mother Ke. “I have never met anything that wanted to be anything. You have to keep coming back to it.”'],
     parts: [
       { is: 'marks', inOrder: true, holding: 'pail', marks: [
@@ -146,7 +154,7 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
     ],
   },
   {
-    id: `${L}:thornfold.third`, title: 'The one left over', land: L, keep: 'a goat at Thornfold that shouts when it sees you',
+    id: `${L}:thornfold.third`, title: 'The one left over', land: L, keep: 'a sleeve with a bite out of it, from a goat', use: { is: 'opens', at: `${L}:thornfold.washingLine`, says: 'You hang it up with the others, as everybody does. When you come back for it there is a patch sewn on, at the height that a goat can reach, in the same brown thread as all the rest. Nobody will say who did it. From the pen somebody is shouting at you.' },
     asks: ['Three kids were born in one night, and a goat has two sides. The third stands in the middle of the pen, no bigger than a boot, and shouts. It would eat rice water, or soft feed, if anybody had some about them.'],
     parts: [
       { is: 'give', says: 'Something soft for it to eat.', gives: [[{ itemId: 'spirit_rice', qty: 3 }], [{ itemId: 'beast_feed', qty: 2 }]] },
@@ -165,7 +173,7 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
     end: 'You are near enough now to see how they sleep: in turns, one always standing. The grey mare stands her own turn, and then she stands everybody’s who has forgotten.',
   },
   {
-    id: `${L}:windmaneFlats.salt`, title: 'Salt on a flat stone', land: L, gives: { piece: 'beasts.calm' }, keep: 'a grey mare on the flats who knows your step', when: { hours: [5, 9], done: [`${L}:windmaneFlats.downwind`] },
+    id: `${L}:windmaneFlats.salt`, title: 'Salt on a flat stone', land: L, gives: { piece: 'beasts.calm' }, keep: 'a few long grey hairs, off a flat stone', use: { is: 'show', to: 'southernWilds:tentsOfLongGrass.rina', says: 'Su Rina winds one of them round her finger. “The grey one,” she says. “She let you?” You say that it was more the other way about. For the first time Su Rina looks at you as she looks at people who have come in out of the rain with a foal. “My uncle laid salt for her for two summers,” she says. “She ate the salt.”' }, when: { hours: [5, 9], done: [`${L}:windmaneFlats.downwind`] },
     asks: ['A horse here cannot be caught. She can be asked. It takes some days, and on most of them nothing happens.'],
     parts: [
       { is: 'marks', says: 'Lay the salt on the flat stone.', holding: 'salt', marks: [at('stone', 'You put it down, and you go away. That is all of today. It is harder than it sounds.')] },
@@ -207,7 +215,11 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
   },
   {
     id: `${L}:ninthJarHouse.partner`, title: 'Lids off, and go and have tea', land: L, gives: { insight: 'gu' }, when: { done: [`${L}:ninthJarHouse.hours`, `${L}:ninthJarHouse.books`] },
-    keep: { centipede: 'a jar on the ninth shelf that taps', moth: 'a jar on the ninth shelf that flutters', empty: 'a jar on the ninth shelf that is thinking' },
+    keep: { centipede: 'a red thread from a jar that taps', moth: 'a red thread from a jar that flutters', empty: 'a red thread from a jar that is thinking' }, use: {
+      centipede: { is: 'opens', at: `${L}:ninthJarHouse.quietHall`, says: 'You sit down on the last mat, and lay the thread on the empty place beside it. After a while there is a tapping, from three rooms away and nine shelves up. You tap back, on the floor. Two mats along is somebody who is supposed to have been past noticing anything for an hour. They smile.' },
+      moth: { is: 'show', to: `${L}:mothMarket.mothwife`, says: 'It is taken out of your hand in the dark. “Oh,” says the one with the cage. “Somebody has got a new one.” You feel a very small draught on your cheek, and another, and then nine of them, all about the thread. “They want to know whether it is coming out,” she says. “You must tell them, not before it asks.”' },
+      empty: { is: 'show', to: 'southernWilds:rootSagesTree.sage', says: 'You lay the thread on his knee. You say that there is a jar at the other end of it, and that the jar is thinking. He considers this. A snail goes up the wall beside him, and after a time comes down again. “What about?” says the Root Sage.' },
+    },
     asks: ['“On the Mountain they decide for the gu,” says Elder Qu. “We put two jars side by side, take off the lids, and go and have tea. A guest may do it once, with me watching. I warn you that it will not be what you wanted.”'],
     parts: [
       { is: 'choose', says: 'Which jar will you stand beside the green one?', options: [
@@ -306,7 +318,7 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
     end: 'Somewhere in the wall the tree lets go of something it has been holding for a very long time. A low door stands open by a hand’s breadth, and the air that comes out of it smells of paper.',
   },
   {
-    id: `${L}:stranglerCourt.records`, title: 'The record room', land: L, gives: { insight: 'wood' }, keep: 'four lines of gossip', when: { done: [`${L}:stranglerCourt.seats`] },
+    id: `${L}:stranglerCourt.records`, title: 'The record room', land: L, gives: { insight: 'wood' }, keep: 'four lines of gossip', use: { is: 'map', place: `${L}:tombWithItsDoorOutside`, name: 'The Tomb with Its Door Outside' }, when: { done: [`${L}:stranglerCourt.seats`] },
     asks: ['The clerks of the Southern Ling wrote everything down, and most of it has been eaten by beetles, who have had an excellent education. Four pages can still be read.'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       at('page1', '“Summer, the eleventh day. The King received the envoy of the marsh, who had brought eels. The eels were received separately.”'),
@@ -392,7 +404,7 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
   },
   // ---- The Leech Doctors of Tanglehouse
   {
-    id: `${L}:leechDoctorsOfTanglehouse.bottle`, title: 'The brown bottle', land: L, gives: { skill: 'alchemy' }, keep: 'a brown bottle sealed with wax',
+    id: `${L}:leechDoctorsOfTanglehouse.bottle`, title: 'The brown bottle', land: L, gives: { skill: 'alchemy' }, keep: 'a brown bottle sealed with wax', use: { is: 'opens', at: `${L}:stillWood.post`, says: 'You leave the wax alone, and read the label. It says what it is, and what it is for, and, at much greater length, what it is not for. It is not for courage. Then you turn the bottle over. On the bottom Ban Zhong has scratched something, very small: “Walk. Do not run.”' },
     asks: ['“If you mean to go into the Still Wood, you will need the brown bottle,” says Ban Zhong. “If you do not mean to, I should be happier. Bring me what goes into it. I do not give credit to people who are going in there.”'],
     parts: [
       { is: 'give', says: 'Two roots of ginseng and three lotuses with the dew still in them.', gives: [[{ itemId: 'jade_ginseng', qty: 2 }, { itemId: 'dew_lotus', qty: 3 }]] },
@@ -457,7 +469,10 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
     end: 'He is in the inner room, sitting up straight, with a jar between his hands. When you lay your palm on the lid it is warm.',
   },
   {
-    id: `${L}:greenEar.lastJar`, title: 'The last jar', land: L, keep: { feed: 'something green that likes to be asked', rest: 'four palm leaves about patience' }, when: { done: [`${L}:greenEar.notes`] },
+    id: `${L}:greenEar.lastJar`, title: 'The last jar', land: L, keep: { feed: 'something green that likes to be asked', rest: 'four palm leaves about patience' }, use: {
+      feed: { is: 'show', to: `${L}:ninthJarHouse.tang`, says: 'It walks down your arm and along the edge of the stove, and looks into the one pot, and then into the other. Tang Mian holds her breath. It sits down exactly half way between them. “Oh dear,” she says. “Now I shall have to cook a third.” She is already reaching for the small pan.' },
+      rest: { is: 'show', to: `${L}:highLoosetop.oldest`, says: 'Grandfather Ge reads all four, and then he reads them again from the end. “Sixty years,” he says. “And after that he was done?” He shakes his head a little. He is sorry for the man, one can see that. “He had shut the door in the very first year,” says Grandfather Ge. “I should call that hasty.”' },
+    }, when: { done: [`${L}:greenEar.notes`] },
     asks: ['Sixty years of one man’s patience, in a jar the size of two fists. It has slept for as long as he has. Beside it is a dish of feed, dried to dust. The fall is near enough to wet it.'],
     parts: [{ is: 'choose', options: [
       { id: 'feed', label: 'Wet the feed, and ask it', says: 'Something small and very green looks over the rim, at you and then at him. It walks up his sleeve as far as the shoulder, and stays there a moment, and comes down. Then it steps on to your hand, and lets itself be carried out into the noise.' },
@@ -485,7 +500,11 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
   },
   {
     id: `${L}:verdigrisCut.bell`, title: 'A bell for the river', land: L, when: { done: [`${L}:verdigrisCut.fire`] },
-    keep: { thin: 'the filings of a sweet bell', thick: 'the filings of a loud bell', rough: 'a bell on the river that was never filed' },
+    keep: { thin: 'the filings of a sweet bell', thick: 'the filings of a loud bell', rough: 'the file that you put down' }, use: {
+      thin: { is: 'show', to: 'ghostlightFens:conventOfWrittenNames.one', says: 'One rubs a pinch of it between her fingers, and listens to them. “That was sweet,” she says. “Ours is flat, on purpose. A sweet one makes people wait for the rest of the tune.” She looks along the shore, both ways. Then she rubs just a little of it into the rim of the bell, where nobody will see.' },
+      thick: { is: 'show', to: 'soulValley:listenerOnTheNorthLip.tan', says: 'Old Tan wets a finger, picks up some of it, and holds it to his good ear, if that is the good one. “HERE,” he says, much too loudly. He looks round at his wall. “That is what it says. HERE.” He tips the filings into the twelfth cup from the left, and sets it back with great care.' },
+      rough: { is: 'shelf', line: 'A coarse file, nearly new. It is the only tool in the house that is there on account of something you did not do with it.' },
+    },
     asks: ['Ropewater wants a bell. When the boat is out in the steam, somebody has to know where the bank is. “I can make them a sweet one, or I can make them a loud one,” says Lao Yan. “They have asked for both. People do.”'],
     parts: [
       { is: 'marks', says: 'Pour it in one go. Nobody ever mended a bell.', inOrder: true, holding: 'ladle', marks: marks('furnace', 'mould'), spoilt: { stopped: 'You stopped halfway, to look. It has a waist now. Lao Yan breaks it up without a word, and lights the fire again.' } },
