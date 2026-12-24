@@ -49,7 +49,8 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 | `jungle-gate.patch` | The jungle's border has red town gates | `--set wildwood` build |
 | `jungle-gate-plan.patch` | The same: puts the new gate on the four border roads | after `jungle-gate`, never without it; Venom rebuild, pack |
 | `mine-ore.patch` | Every mine has the same ore; red ore on red rock | pack only |
-| `ore-in-the-rock.patch` | The ore lumps look stuck on the wall | second draft, waits for its review; pack only |
+| `ore-in-the-rock.patch` | The ore lumps look stuck on the wall | third draft, waits for its review; pack only |
+| `cavern-time.patch` | The caves check does not see a hold-up as a cavern comes in | alone, or before `ore-in-the-rock`; pack only |
 | `blade-line.patch` | The ink beside a thin drawn sword is in dashes | after `thin-blade` (it is in), pack only |
 | `cave-lines.patch` | Fine lines over the cave walls | pack (shader) |
 | `story-spots.patch` | Mo Gang in a wall; "the water is down" said in the water; the beast at "no beast" | pack |
@@ -977,21 +978,28 @@ If Mirage, Ember or Red Dust is dropped from B3a, and `materials` in `sets/redla
 
 **The first draft came out for its cost** (`b1cd430f`): 210 to 290 ms in the editor for the shared mine, as one walks up to the mouth. For every lump it asked thousands of the rock's faces, some 230 times over. It was in the pack of 08:54 on 24 December.
 
-**Second draft, 24 December.** The rock before each seam is felt out once, onto a net of 5 cm squares, and kept with the mine's shape. Each lump then only reads the net. Nothing is spread over frames, so nothing can pop in. Nothing is worked out in the build either: **a pack only**, no land and no kit.
+**Now, third draft, 24 December.** The rock before each seam is felt out once, onto a net of 5 cm squares, and kept with the mine's shape. Each lump then only reads the net. Nothing is spread over frames, so nothing can pop in. Nothing is worked out in the build either: **a pack only**, no land and no kit.
 
 Timed outside Unity: the real C# on the real mine models, in Unity's own Mono, with small stand-ins for Unity's types. Milliseconds for the whole of `MineOre.Dress`, once warm:
 
-| Mine | Code in the game now | First draft | Second draft | More than now |
+| Mine | Code in the game now | First draft | Now | More than in the game |
 | --- | --- | --- | --- | --- |
-| Shared mine | 13 to 18 | 353 to 371 | 28 to 31 | about 14 |
-| Soul Valley, Gorgehead | 8 to 10 | 170 to 179 | 15 to 18 | about 7 |
-| Battlefield, trenches | 9 to 10 | 161 to 168 | 14 to 19 | about 7 |
+| Shared mine | 13 to 18 | 353 to 371 | 25 to 32 | about 13 |
+| Soul Valley, Gorgehead | 7 to 11 | 170 to 179 | 13 to 18 | about 7 |
+| Battlefield, trenches | 8 to 10 | 161 to 168 | 15 to 17 | about 6 |
 
-The very first mine after a start takes longer in all three, as the code itself is made ready: 45, 387 and 56 ms at the shared mine. So the goal of under 50 ms more is met here, about 11 ms more even then. It all falls in one frame, as the ore does today. **Not timed in Unity or in the game.**
+The very first mine after a start takes longer, as the code itself is made ready: 41 to 45 ms with the code in the game now, 55 with this. So the goal of under 50 ms more is met here. It all falls in one frame, as the ore does today. **Not timed in Unity or in the game.**
 
-**The shape is the first draft's:** as many faces, half of all corners in the same place and 99 of 100 within 8 mm. Some 20 to 30 corners a mine lie more than 5 cm off, one of them 30 cm, where the rock has a step. `ore-in-the-rock.png` shows what the C# makes, without the game's shaders: top, Cloudpiercer now, first draft, second draft; middle, Gorgehead now and two seams with the second draft; bottom, the trenches the same way. Compiled with Unity's compiler in a private copy: 0 errors. (`ore-in-the-rock-draw.py` belongs to the first draft.) Kilnrow's clay is not touched.
+**Beds and lines, found by cleanup-1-4 in the first draft; the second had it too.** Each lump's bed and line lay a little further out than the last one's, up to 5 cm by the end, so later beds covered earlier lines. Measuring it showed more: about 4 in 10 points of the visible line lay under a bed, mostly the lump's own. Now all beds lie 8 to 17 mm off the rock and every line 20 mm, and a lump's bed begins at the edge of its line. Measured straight on in the three mines, 9 of 3,006, 7 of 923 and 24 of 1,069 points of the line are still covered, and no line sinks into the rock. The line is thinner than in the first draft.
 
-**To measure:** the time of `MineOre.Dress` in the editor, as for the first draft, and the longest frames of `-savecheck under`.
+`ore-in-the-rock.png` shows what the C# makes, without the game's shaders. Top: Cloudpiercer now, first draft, this draft. Then this draft alone: two more seams of Cloudpiercer, two of Gorgehead, two of the trenches. Compiled with Unity's compiler in a private copy: 0 errors. (`ore-in-the-rock-draw.py` belongs to the first draft.) Kilnrow's clay is not touched.
+
+**To measure:** the time of `MineOre.Dress` in the editor, as for the first draft; and in the pack "set up in" from `cavern-time.patch`.
 **Proof after the pack:** the four pictures above, and `under-fallenBattlefield-mine-1-ore` and `under-soulValley-mine-1-ore`. Look for a bed that flickers or dips into the rock.
 
 **Both:** `blade-line` is in since `a59d8416`. `ore-in-the-rock` goes on the files as they are since `b1cd430f`.
+
+## The caves check times a cavern coming in: `cavern-time.patch` (drafted 2026-12-24)
+`-savecheck under` times frames only once one is down there, so it could not see the ore's hold-up. Asked for by cleanup-1-4. The game now notes how long a cavern took to set up (`Underground.Took`), and the check adds "set up in N ms" to each line. It times the work itself and not the longest frame, as the land is still loading round it at that moment. It only reports: it fails nothing. To compare, put it in a pack without `ore-in-the-rock` first, or read the shared mine's lines against the caves that are no mines.
+
+**Needs a pack only.** `Underground.cs` and `CavernTour.cs`. Applies alone and with `ore-in-the-rock`. Compiled in a private copy: 0 errors. Not run.
