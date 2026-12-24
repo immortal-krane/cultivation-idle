@@ -164,9 +164,9 @@ Three patches, cut on the live files of 24 December. **Not applied, not run, not
 
 | Patch | What it does |
 | --- | --- |
-| `5-walking-and-camera.patch` | A run gathers in about 0.13 s and runs out in 0.08; a gallop in 0.45 and 0.18. Along a bank they turn with it. A roof counts only with cover on three sides, held 0.15 s. Before a beast well over a person's size the view stands up to 3 m further back, not in the calm setting. Makes the check, `MoveTour.cs` |
+| `5-walking-and-camera.patch` | A run gathers in about 0.13 s and runs out in 0.08; a gallop in 0.45 and 0.18. Along a bank they turn with it. A roof counts only with cover on three sides, held 0.15 s. Before a beast well over a person's size the view stands up to 3 m further back, going by the greatest that fights within 12 m, not in the calm setting. Makes the check, `MoveTour.cs` |
 | `6-flying.patch` | The sword comes from the hip in its own light, 0.32 s, before it lifts them. A dive gathers speed up to 30 m/s, a climb spends it. A cliff takes only the speed into it. Dust, snow or ripples where they land. Up to 4 parts in 10 slower, low over a busy town |
-| `7-mount-called.patch` | The use key calls a mount that is over 4 m off. It walks; if that is too far or shut, it is set down behind them once nobody sees it. After 25 s it gives up and says so. Not in a fight. The screen says why one cannot ride. Left 20 s, it lets itself down |
+| `7-mount-called.patch` | The use key calls a mount that is over 4 m off. It walks; if that is too far or shut, it is set down behind them once nobody sees it. It goes a little faster than they do, so it catches up with somebody walking or running on. It goes round people and doors. After 25 s it gives up and says so. A fight, a house or a mine ends the call. The screen says why one cannot ride. Left 20 s, it lets itself down |
 
 **Never eased:** whatever leads them (a step in a fight, the step aside, a craft, the checks), so the step aside keeps its full 4.5 m.
 
@@ -176,7 +176,7 @@ Three patches, cut on the live files of 24 December. **Not applied, not run, not
 
 **To prove it, once Unity is free**
 1. Apply the three in order, compile, pack.
-2. `bash unity/out/handover/game.sh <out>/moves -savecheck moves -shots`, a guess of 4 to 6 minutes. Every line PASS, or LOOK for what could not be tried there.
+2. `bash unity/out/handover/game.sh <out>/moves -savecheck moves -shots`, a guess of 6 to 8 minutes. Every line PASS, or LOOK for what could not be tried there. If the bank is a LOOK, start it by a lake: otherwise sliding along one is not proven.
 3. The same with `-plainmoves` into another folder: everything as it was before. **Each line marked (new) must say FAIL**, or the check sees nothing.
-4. Again, unchanged: `gaits`, `fly`, `rooms` for one house, `hunts-check.py` (its step aside).
+4. Again, unchanged: `gaits`, `fly`, `rooms` over the shops and teahouses too (what counts as a roof has changed: watch for "does not know it is indoors"), `hunts-check.py` (its step aside).
 5. By eye, as no check covers it: whether the start of a run feels like weight or like lag; the sword's sweep from the hip; the dust; slowing over a full street; the mount's walk round things.

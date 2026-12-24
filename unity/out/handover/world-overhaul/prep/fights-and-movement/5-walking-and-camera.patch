@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
-index 3d23f54..854e790 100644
+index 3d23f54..999124d 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
 @@ -113,7 +113,7 @@ namespace AscendantDao.Game
@@ -11,7 +11,7 @@ index 3d23f54..854e790 100644
              if (nudge != Vector3.zero) { focus += nudge; nudge *= Mathf.Exp(-16f * Time.deltaTime); if (calm || nudge.sqrMagnitude < 0.000001f) nudge = Vector3.zero; }
              var rot = Quaternion.Euler(tilt, yaw, 0);
              var back = rot * Vector3.back;
-@@ -138,17 +138,43 @@ namespace AscendantDao.Game
+@@ -138,17 +138,46 @@ namespace AscendantDao.Game
          /// <summary>Leaves have no shape to stop the camera, and a crown is too wide to step out of: they are cut open instead, towards the cultivator and the nearest beast that is on them.</summary>
          void Window()
          {
@@ -27,9 +27,9 @@ index 3d23f54..854e790 100644
              var eye = transform.position; Shader.SetGlobalVectorArray(ThroughTo, windows); Shader.SetGlobalVector(ThroughLow, lows); Shader.SetGlobalVector(ThroughEye, new Vector4(eye.x, eye.y, eye.z, 1f));
          }
  
-+        float off; Quarry foe;
-+        /// <summary>For the checks: a beast to be seen as if it were on them.</summary>
-+        [System.NonSerialized] public Quarry pretend;
++        float off; Quarry foe, greatest;
++        /// <summary>For the checks: beasts to be seen as if they were on them, the nearest first.</summary>
++        [System.NonSerialized] public Quarry[] pretend;
 +        /// <summary>How much further back the view stands now for a great beast, metres.</summary>
 +        public float StoodOff { get { return off; } }
 +
@@ -37,20 +37,23 @@ index 3d23f54..854e790 100644
 +        void StandOff(ref float dist)
 +        {
 +            float want = 0f;
-+            if (foe != null && foe.beast != null && !calm && !indoors && !Walker.Plain)
++            if (greatest != null && greatest.beast != null && !calm && !indoors && !Walker.Plain)
 +            {
-+                var b = foe.beast; float great = Mathf.InverseLerp(1.6f, 2.4f, Mathf.Max(b.tall, b.deep * 0.5f));
++                var b = greatest.beast; float great = Mathf.InverseLerp(1.6f, 2.4f, Size(b));
 +                want = great * Mathf.Clamp(3.2f + 1.6f * b.tall + b.half - dist, 0f, 3f);
 +            }
 +            off = Mathf.Lerp(off, want, 1f - Mathf.Exp(-1.8f * Time.deltaTime)); if (off < 0.005f && want <= 0f) off = 0f; dist += off;
 +        }
 +
-+        /// <summary>The nearest beast that is on them, within 12 m.</summary>
++        static float Size(Beast b) { return Mathf.Max(b.tall, b.deep * 0.5f); }
++
++        /// <summary>The nearest beast that is on them, within 12 m; and the greatest of those (`greatest`), so that the view does not go in and out as a pack and its king take turns at being nearest.</summary>
 +        Quarry Nearest(Vector3 feet)
 +        {
-+            if (pretend != null) return pretend;
++            greatest = null;
++            if (pretend != null) { foreach (var q in pretend) if (greatest == null || Size(q.beast) > Size(greatest.beast)) greatest = q; return pretend[0]; }
 +            Quarry one = null; float near = 12f; var herd = Hunts.Here != null ? Hunts.Here.Herd : null;
-+            if (herd != null) foreach (var q in herd.all) if (q.Fights) { float d = q.Edge(feet); if (d < near) { near = d; one = q; } }
++            if (herd != null) foreach (var q in herd.all) if (q.Fights) { float d = q.Edge(feet); if (d < 12f && (greatest == null || Size(q.beast) > Size(greatest.beast))) greatest = q; if (d < near) { near = d; one = q; } }
 +            return one;
 +        }
 +
@@ -72,10 +75,10 @@ index 7692307..e6fd37b 100644
                  for (int a = 0; a < (r == 0f ? 1 : 12); a++)
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
 new file mode 100644
-index 0000000..85f60b7
+index 0000000..d4f6dfb
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
-@@ -0,0 +1,139 @@
+@@ -0,0 +1,145 @@
 +// How the cultivator starts, stops and is followed, in the packaged game, by a keyboard of its own:
 +//
 +//   AscendantDao.exe -savecheck moves -testcultivator -account <dir> -out <dir> [-shots]
@@ -163,9 +166,15 @@ index 0000000..85f60b7
 +            {
 +                var asked = Resources.LoadAsync<GameObject>("Monsters/" + id); yield return asked; if (asked.asset == null) { Look(id + " is not in this pack: the view before it not tried"); continue; }
 +                var body = Instantiate((GameObject)asked.asset, from + Quaternion.Euler(0, yaw, 0) * Vector3.forward * 6f, Quaternion.Euler(0, yaw + 180f, 0)); var q = new Quarry { beast = body.GetComponent<Beast>() };
-+                bool great = id != "greyWolf"; eye.pretend = q; yield return new WaitForSeconds(3f); float off = eye.StoodOff, far = Vector3.Distance(eye.transform.position, w.transform.position + Vector3.up * eye.height); yield return Shot("before-" + id);
++                bool great = id != "greyWolf"; eye.pretend = new[] { q }; yield return new WaitForSeconds(3f); float off = eye.StoodOff, far = Vector3.Distance(eye.transform.position, w.transform.position + Vector3.up * eye.height); yield return Shot("before-" + id);
 +                Say(great ? off > 0.8f && off <= 3.01f : off < 0.05f, (great ? "(new) " : "") + "before " + id + ", " + N(q.beast.tall, "0.0") + " m high, the view stands " + N(off, "0.0") + " m further back, " + N(far, "0.0") + " in all");
-+                if (great) { eye.calm = true; yield return new WaitForSeconds(3f); Say(eye.StoodOff < 0.05f, "in the calm setting it does not: " + N(eye.StoodOff, "0.0")); eye.calm = false; }
++                if (great)
++                {
++                    var small = Resources.Load<GameObject>("Monsters/greyWolf");
++                    if (small == null) Look("no grey wolf in this pack: a king with its pack before it not tried");
++                    else { var wolf = Instantiate(small, from + Quaternion.Euler(0, yaw, 0) * Vector3.forward * 3f, Quaternion.Euler(0, yaw + 180f, 0)); eye.pretend = new[] { new Quarry { beast = wolf.GetComponent<Beast>() }, q }; yield return new WaitForSeconds(3f); Say(Mathf.Abs(eye.StoodOff - off) < 0.15f && off > 0.8f, "(new) with a wolf nearer than it, the view stays where it was: " + N(eye.StoodOff, "0.0") + " m"); eye.pretend = new[] { q }; Destroy(wolf); }
++                    eye.calm = true; yield return new WaitForSeconds(3f); Say(eye.StoodOff < 0.05f, "in the calm setting it does not: " + N(eye.StoodOff, "0.0")); eye.calm = false;
++                }
 +                eye.pretend = null; Destroy(body); yield return new WaitForSeconds(2.5f); Say(eye.StoodOff < 0.05f, "and comes back when it is gone: " + N(eye.StoodOff));
 +            }
 +        }
@@ -215,6 +224,14 @@ index 0000000..85f60b7
 +        }
 +    }
 +}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs.meta
+new file mode 100644
+index 0000000..1789aca
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: baef0f7050a14abb895aa2eedc3140ef
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
 index edec640..ec76ff9 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
@@ -385,11 +402,3 @@ index feae5db..515c822 100644
          bool Dry(Vector3 step)
          {
              if (step.sqrMagnitude < 1e-10f) return true;
-diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs.meta
-new file mode 100644
-index 0000000..1789aca
---- /dev/null
-+++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs.meta
-@@ -0,0 +1,2 @@
-+fileFormatVersion: 2
-+guid: baef0f7050a14abb895aa2eedc3140ef

@@ -1,5 +1,5 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
-index 85f60b7..14cba51 100644
+index d4f6dfb..01bbb58 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
 @@ -37,7 +37,7 @@ namespace AscendantDao.Game
@@ -11,7 +11,7 @@ index 85f60b7..14cba51 100644
              End(file);
          }
  
-@@ -92,6 +92,45 @@ namespace AscendantDao.Game
+@@ -98,6 +98,45 @@ namespace AscendantDao.Game
              }
          }
  
