@@ -1,10 +1,12 @@
 # Play all 16 lands: a guide for the owner
 
-**Play the newest checked build,** in `unity\Builds\World-b2`. It has all 16 lands and all the updates so far. New in it: towers, halls, mills, pagodas and stilt houses you can walk into in five early lands, and land to see beyond the border. It is a kept copy, so you can play it at any time: no new build replaces it.
+**Play the newest checked build,** in `unity\Builds\World-b3b`. It has all 16 lands and all the updates so far. New in it: the great halls of the later lands, such as the Furnace Palace, the Mother Tree, the Pearl Palace and the Buried Court, and rooms in their villages. It is a kept copy, so you can play it at any time: no new build replaces it.
 
-The start commands in section 2 open it for you. If it is ever missing, they start `unity\Builds\World-b1` instead, the build before it, without these new insides. Start no other folder in `unity\Builds`: `World` is where new builds are made, and `World-b1a` and `World-b1b` are trials. `World-owner-2026-12-22` is your older copy. It has none of this, and nothing here touches it.
+The start commands in section 2 open it for you. If it is ever missing, they start `unity\Builds\World-b2` instead, an older checked build without these halls. Start no other folder in `unity\Builds`: `World` is where new builds are made, and the others are older or trials. `World-owner-2026-12-22` is your older copy. It has none of this, and nothing here touches it.
 
-**What the checks say:** the checks of this build logged no errors and found nothing that stops you playing. They walked at least one of each new kind of building. **Nobody has played this build by hand, and nobody has listened to a single new sound.** Three faults you will meet: an open door can hide you in small houses, in Cloudrest's three ward bell towers you cannot get past the clerk's stool, and the rice steps on the hillsides show hardly any water from below.
+**What the checks say:** the checks of this build logged no errors and found nothing that stops you playing. They walked in and out of at least one of each kind of new building. **All of that was done by the machine. Nobody has played this build by hand.**
+
+**Nobody has listened to the sounds yet, either.** So please listen as you play: that is the one thing no check can do.
 
 ## Play this first (about 30 minutes)
 
@@ -31,11 +33,11 @@ Play-Steam fighter -More '-hour','11'
 Play-Steam traveller -More '-hour','11'
 ```
 
-5. **The Tower of Six Roads.** Open the map (M) and go to Red Dust Crossroads. The tower stands 180 m north of the start. Go in, climb as high as the stairs lead, and come down again. Does it feel like a great building, or like empty rooms?
-   ☐ good ☐ I got stuck ☐ odd: ____________________
-6. **The Blood Moon's hall.** Map to Blackwind Marsh, then fly 1.1 km west of the start and land. Walk through the hall, up its stairs and out again. A tall tower stands on each side of it: climb one. Does it feel like the seat of a dangerous sect?
+5. **The Furnace Palace.** Open the map (M) and go to Ember Wastes. The palace stands 130 m north of the start. Go in, climb as high as the stairs lead, and come down again. Does it feel like a great building, or like empty rooms?
    ☐ good ☐ too empty ☐ I got stuck ☐ odd: ____________________
-7. **A cloud, and the land beyond the border.** Map to Frostpeak. Press F, go up with Space, and fly to the clouds round the peaks in the east and south-east. Go right through one: the air should whiten and the sounds grow softer. Then stay high and look north. The world should go on past the edge of the map, though you cannot go there.
+6. **The Mother Tree.** Map to Venom Jungle, then fly 470 m south-west of the start and land by her. Go into her hall and climb inside. Is she as great within as without?
+   ☐ good ☐ too empty ☐ I got stuck ☐ odd: ____________________
+7. **A cloud, and the land beyond the border.** Map to Frostpeak. Press F, go up with Space, and fly to the clouds round the peaks in the east and south-east. Go right through one: the air should whiten and the sounds grow softer. Then stay high and look north. The mountains should go on past the edge of the map, though you cannot go there.
    Cloud: ☐ good ☐ too thick ☐ too thin. Beyond: ☐ good ☐ odd: ____________________
 8. **Rain.** Map to Leviathan Coast, where it always rains. Stand among people at once. The rain should begin within about half a minute, and those out for pleasure should run home.
    ☐ good ☐ odd ☐ nobody ran: ____________________
@@ -53,28 +55,29 @@ Play-Steam traveller -More '-hour','11'
 
 **Already known. No need to report these.**
 
-In the new buildings:
-- In small houses an open door can hide you, by day and at dusk.
-- In Cloudrest's three ward bell towers you stop at the clerk's stool, half a metre short.
+In the buildings:
+- At some doors your own figure vanishes for a moment, as the camera is so near: in tents, tall houses, reed huts and granaries.
+- At 23:00 two cottages let you in that should be shut, one in the Thousand Isles and one in Soul Valley. There may be more.
+- In some houses one bed upstairs cannot be reached.
 - Willowmere's lake pagoda shows its rooms through gaps under its roofs.
 - Upstairs in the tall shops of Frostpeak and Kunlun it is bare, and in Coldforge dark too.
 - Four of Cloudrest's wall and corner towers and one of its houses stay shut, on purpose.
 
 In the land and the sky:
+- From high up in the Ghostlight Fens, a hard straight line runs between near and far water. Willowmere's western lake and the sea at Leviathan Coast have fainter ones.
+- From high up, the far sea in the north-east ends in a straight line, and the open sea in the south shows long upright smears.
+- In Blackwind Marsh, one Blood Moon tower stands 2 to 3 m away from its boardwalks.
 - The rice steps on the hillsides of Azure, Blackwind, Frostpeak and Kunlun: narrow strips of water from the air, mostly grass from below.
-- Past Frostpeak's north edge, west of the start, one mountain is drawn out into long straight folds. You will see it in step 7.
-- From high up, the sea off Cloudpiercer ends in a straight line, Willowmere's western lake has a straight edge, and the open sea in the south shows long upright smears.
-- Steep banks beside some sights wear blurred, stretched rock.
+- Steep banks beside some sights wear blurred, stretched rock, most of all in Frostpeak.
 - In heavy rain, seen from the air, the land is nearly all flat grey.
 
 Older:
-- The drawn sword, seen from its thin side, has a dashed dark line beside it.
-- At every town gate the pale stones of the arch stop in mid-wall, the board is blank, and thin white slivers show beside the towers.
-- Three tall houses in Red Dust, one in Ochre Wells and two in Saltgate, have a stair that stops you about 1.5 m up.
-- Some mines are dark away from the lamps, worst in Soul Valley's. Ore looks stuck onto the wall.
+- The drawn sword, seen from its thin side, has a dashed dark outline.
+- Your tiger's tail sinks into the ground here and there.
+- Some mines are dark away from the lamps. In a few, dark ore has a pale rim like a sticker, and the game may halt for a blink as you come to a mine.
 - Butterflies are easy to miss from the usual camera.
 
-**Mended in this build. Do report these if you still see them:** fair-day clouds dark like smoke; the old weather travelling along when you jump on the map; your tiger standing in people, doors or you; black lines on grassy crests; you hiding the person you talk to; pale blue water shining in dark caves; Kilnrow's mine too dark to see its bricks.
+**Mended since the last build. Do report these if you still see them:** an open door that hides you; the clerk's stool that stopped you in Cloudrest's ward bell towers; the stairs of the tall houses in Red Dust; the mountain drawn out in long folds past Frostpeak; town gates with a broken arch, a blank board and white slivers.
 
 ## 1. What only you can judge
 
@@ -108,12 +111,12 @@ Paste this once into a PowerShell window, and keep that window open. It starts n
 function Play-Steam([ValidateSet('traveller','beginner','fighter','general','stairbreaker')][string]$Who = 'traveller', [string[]]$More = @(), [switch]$Easy) {
     $repo = "$env:USERPROFILE\Project\cultivation-idle"; $name = $Who; if ($Easy) { $name = "$Who-easy" }; $save = "$repo\unity\out\playtest\$name"
     $tools = "$repo\unity\out\handover"; $game = $null
-    foreach ($b in @(@('World-b2', 4399378248), @('World-b1', 4364272357))) {
+    foreach ($b in @(@('World-b3b', 4415977683), @('World-b2', 4399378248))) {
         $pack = Get-Item "$repo\unity\Builds\$($b[0])\AscendantDao_Data\data.unity3d" -ErrorAction SilentlyContinue
         if ($pack -and $pack.Length -eq $b[1]) { $game = "$repo\unity\Builds\$($b[0])"; break }
     }
     if (-not $game) { Write-Warning 'Neither checked build is there. Not started. Tell the coordinator.'; return }
-    if ($game -like '*World-b1') { Write-Warning 'World-b2 is missing or changed. Starting World-b1, the build before it.' }
+    if ($game -like '*World-b2') { Write-Warning 'World-b3b is missing or changed. Starting World-b2, an older checked build.' }
     if (Get-Process AscendantDao -ErrorAction SilentlyContinue) { Write-Warning 'The game is already running. The automatic checks may be using it. Not started. Try again later, or ask the coordinator.'; return }
     if ($Who -ne 'traveller' -and -not (Test-Path "$save\acc\slot0.json")) {
         New-Item -ItemType Directory -Force "$save\acc" | Out-Null
@@ -211,7 +214,7 @@ Known: one Blood Moon tower, 1 km west of the start, stands 2 to 3 m away from i
 3. Fly to Mapleford and walk it: a dry river village with red maples. Wrong: green lawn or pink blossom.
 4. Go to the Toll Fort, 690 m east of the start, and fight people instead of beasts.
 
-Then see what is new here: 8.9 in section 8.
+More to walk into here: 8.9 in section 8.
 
 Known: what is listed under 8.9. One end of the longest bridge hangs over its bank, seen from the river only.
 
@@ -255,7 +258,9 @@ Known: Ramstone and Hornfold look much alike. Nobody works in the quarry. The ro
 4. Fly 1.3 km north-north-east of the start to the Dead King's Sundial, or 1.2 km north-east to the Queen's Watcher, a giant statue in the sand.
 5. Look at the open sand from the air. Does it feel like a desert?
 
-Known: Saltferry's street lies about a metre below the houses on one side. The urn at the Queen's Watcher can be searched, but perhaps not seen.
+More to walk into here: 8.11 in section 8.
+
+Known: broken columns stand against the two stone lions at the Buried Court. The urn at the Queen's Watcher can be searched, but perhaps not seen.
 
 ☐ good ☐ something wrong: ______________________________
 
@@ -277,7 +282,7 @@ Known: lotus lies on dry sand; a tree and a fern stand on the quay.
 4. Fight at the Weeping Hollow, 750 m north of the start.
 5. Fly 1.2 km south of the start to Plumbank and walk among the plum trees, far off and close by.
 
-Known: two purple smears of paint on the rock at the Green Gate. One side of the armoury ruin is a plain grey wall. The pool is a flat black disc.
+Known: the pool is a flat black disc.
 
 ☐ good ☐ something wrong: ______________________________
 
@@ -288,7 +293,7 @@ Known: two purple smears of paint on the rock at the Green Gate. One side of the
 4. Fly to Fernwater, by the river, 430 m north-north-east of the start.
 5. Fly 2 km east of the start to the Hanging Garden, under the tallest trees. Can you see it before you are in it?
 
-Known: the Mother Tree is whole now, but some lantern strings under her end in the air and two or three lanterns are half sunk in roofs. The camp was dark at night; its fires now light the ground, so say if it is still too dark. Four people near Fernwater have no home near enough.
+Known: the Mother Tree is whole now, but some lantern strings under her end in the air and two or three lanterns are half sunk in roofs. The camp was dark at night; its villages have more lamps now, so say if it is still too dark. Four people near Fernwater have no home near enough.
 
 ☐ good ☐ something wrong: ______________________________
 
@@ -299,7 +304,7 @@ Known: the Mother Tree is whole now, but some lantern strings under her end in t
 4. Fly 630 m south-west of the start to the pearl divers' houses and walk their boards over the water, up to each door.
 5. Fly 1.3 km south-south-east of the start to the seat across from the Island That Breathes. Does it look like a turtle? Does it rise and fall?
 
-Known: the lost diver lies on a hill, not by the sea. The halt at Netmend is cramped. Goldsteps offers its boat in the middle of a field. The Wreck Pool can only be reached by flying, as you chose.
+Known: Goldsteps offers its boat in the middle of a field. The Wreck Pool can only be reached by flying, as you chose.
 
 ☐ good ☐ something wrong: ______________________________
 
@@ -443,7 +448,7 @@ The checks played them, but nobody has read them while playing. Do they come at 
 
 ## 8. The updates
 
-**8.1 to 8.10 are in the game now.** The rest is marked "not in the game yet" and is opened when its build has passed its checks. "The start" means where the map sets you down.
+**All of these are in the game now.** "The start" means where the map sets you down.
 
 **8.1 People, birds, butterflies and fireflies.** Birds and people are in "Play this first".
 - Butterflies: in the grass by the Pine on the Knoll, by day. Stand still and look down near your feet. You said to keep them, from a picture. How do they move?
@@ -521,7 +526,8 @@ A hammer may sound where no forge stands: known.
 
 ☐ good ☐ too loud ☐ too many ☐ odd: ____________________
 
-**8.9 Red Dust, three new mines, and the clouds.** The Tower of Six Roads and the clouds are in "Play this first". All distances are from Red Dust's start, but where another land is named.
+**8.9 Red Dust, three new mines, and the clouds.** The clouds are in "Play this first". All distances are from Red Dust's start, but where another land is named.
+- **The Tower of Six Roads,** 180 m north. Go in, climb as high as the stairs lead, and come down again.
 - **More great buildings to walk through:** the red south gate, 70 m south, with stairs up inside; a caravanserai, 90 m east-north-east; the Old Customs House, 920 m east-north-east. The corner towers stand on the city wall, so fly up: the nearest is 90 m south-east. Is there enough in them to look at? Do you get stuck on a stair, or does the camera go wrong?
 - **Kilnrow's mine,** 700 m south. The mouth is just south-west of the village. Walk in to the end and out again. Can you tell the ores apart?
 - **Caravan Rest,** 1.1 km east-south-east. Its street now lies level with its houses.
@@ -533,10 +539,10 @@ Known, besides what is listed under "Play this first":
 
 ☐ good ☐ too empty ☐ I got stuck ☐ odd: ____________________
 
-**8.10 Five early lands: buildings to walk into, and new grass.** The Drum Tower, the Blood Moon's hall and the land beyond the border are in "Play this first". Distances are from each land's start.
-- **Azure:** the north gate of Cloudrest, 230 m north, has stairs up inside; so have the other three.
+**8.10 Five early lands: buildings to walk into, and new grass.** The Drum Tower and the land beyond the border are in "Play this first". Distances are from each land's start.
+- **Azure:** the north gate of Cloudrest, 230 m north, has stairs up inside; so have the other three. The three ward bell towers can be climbed too; the nearest is 110 m south-east.
 - **Willowmere:** the old mill, 290 m north-east, and a working mill, 220 m west-north-west. The stilt houses stand 700 m west, and the lake pagoda 1 km west: climb it.
-- **Blackwind Marsh:** the pavilion of Reedmoor, 160 m west-south-west, has the most stairs of all. Then try a reed hut and a stilt house.
+- **Blackwind Marsh:** the Blood Moon's hall, 1.1 km west: go through it and up its stairs. A tall tower stands on each side of it: climb one. The pavilion of Reedmoor, 160 m west-south-west, has a great many stairs. Then try a reed hut and a stilt house.
 - **Frostpeak:** the temple by the bell, 220 m north-north-east, and the pagoda over the falls, 570 m east.
 - **Granaries:** the raised ones are open now, in Frostpeak at Coldforge, for example, 1.3 km west. They are small: does the camera behave inside?
 - **The grass round Cloudrest** is a trial: a photo's light and shade lies over it, in Azure only. In the pictures one hardly sees a difference. To compare, start once without it: `Play-Steam fighter -More '-hour','11','-turf','0'`.
@@ -550,7 +556,36 @@ Known, besides what is listed under "Play this first":
 
 ☐ good ☐ too empty ☐ I got stuck ☐ odd: ____________________
 
-**8.11 The later lands: great halls to walk into, such as the Buried Court, the Pearl Palace and the Furnace Palace.** *Not in the game yet.*
+**8.11 The later lands: great halls to walk into.** The Furnace Palace and the Mother Tree's hall are in "Play this first". Distances are from each land's start. All villages of these lands have houses you can go into as well.
+
+| Land | Go in here |
+| --- | --- |
+| Ember Wastes | A Cinder Gate, 380 m west, with many stairs. A caravanserai, 190 m north-east |
+| Mirage Sands | The Sun Pagoda, 180 m north, over the lake. The Buried Court, 920 m north-north-west: its throne hall lies under the sand |
+| Venom Jungle | The houses on stilts between the start and the Mother Tree. Four small rooms in the tree herself |
+| Thousand Isles | The Pearl Palace, 270 m north. The pirate hulk, 1 km south-west. The pearl divers' house, 630 m south-west |
+| Leviathan Coast | Two tide towers, 310 m south-east. The pagoda on the ridge, 790 m north-east |
+| Soul Valley | The houses of Lantern Rest, round the start |
+| Ghostlight Fens | The Lamp Hall, 160 m west-south-west: walk there over the boards, and to the houses round it. The seaward gate, 1.7 km south-east |
+| Fallen Battlefield | The camp's tents and pavilion, 600 m west |
+| Cloudpiercer | The cliff hermitage, 920 m west-south-west. A pagoda on a pillar of rock, 420 m north-north-west: fly there |
+| Southern Wilds | The houses of Cordhaven, 1.6 km east |
+
+Which is the best, and which feels empty? ____________________
+
+Also look at these. They were mended, but I found no picture that settles it:
+- Soul Valley: are the purple smears gone from the rock at the Green Gate, and does the armoury ruin have proper walls?
+- Mirage Sands: is Saltferry's street level with its houses?
+- Thousand Isles: does the lost diver lie by the sea now?
+
+Known, besides what is listed under "Play this first":
+- The pearl divers' drying house stands in the water with no way to it on foot: swim or fly.
+- The name board of the Pearl Palace is blank.
+- Saw-toothed banks by the east pagoda in the Isles and below the houses at Ember's bridge.
+- One lava fall in Ember is smeared into zigzags.
+- In the Southern Wilds a tablet stands in front of the antlered idol.
+
+☐ good ☐ too empty ☐ I got stuck ☐ odd: ____________________
 
 ## 9. Questions still open for you
 
