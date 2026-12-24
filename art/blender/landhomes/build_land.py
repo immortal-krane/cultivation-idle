@@ -22,7 +22,7 @@ import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BL = os.path.dirname(HERE)
-sys.path[:0] = [BL, os.path.join(BL, 'steamkit'), HERE]
+sys.path[:0] = [os.path.join(BL, 'steamkit'), BL, HERE]  # the kit's own first, as in its build.py: both folders have a granary.py and a fens.py
 import kit  # noqa: E402
 import atlas  # noqa: E402
 import kits  # noqa: E402

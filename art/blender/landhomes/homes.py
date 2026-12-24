@@ -831,11 +831,18 @@ def maker(**base):
     return s
 
 
+# Whose door comes out on the right (the draw is by name): their stair goes to the left, away from it. kits.apart stops a build where this is wrong.
+DOOR_RIGHT = {p + 'TallHouse' for p in ('hmCloud', 'hmFens', 'hmFrost', 'hmIsles', 'hmJungle', 'hmKunlun', 'hmSoul')} | {
+    p + 'ShopTall' for p in ('hmFens', 'hmField', 'hmJungle', 'hmKunlun', 'hmMirage', 'hmWilds')}
+
+
 def rows(prefix, make, table, folk='farmer'):
     """A land's houses as steamkit/watertown.py lists its own: name, kit, w, d, storeys, wealth, roof, its own, its rooms."""
     out = []
     for suffix, roof, kw in table:
         kind, w, d, st, wl, stair, inside_ = SIZES[suffix]
+        if prefix + suffix in DOOR_RIGHT:
+            stair = (-stair[0], stair[1])
         key = 'trade' if kind == 'shop' else 'household'
         out.append((prefix + suffix, kind, w, d, st, wl, roof, make(stair=stair, **kw), [{key: folk if h == 'folk' else h} for h in inside_]))
     return out

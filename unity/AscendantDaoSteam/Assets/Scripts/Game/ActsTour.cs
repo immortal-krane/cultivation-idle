@@ -246,7 +246,7 @@ namespace AscendantDao.Game
 
         void Done(string file, string fault)
         {
-            if (fault != null) said.Add(fault);
+            if (fault != null) said.Add(fault); else said.Add(Mount.Told());
             File.WriteAllText(file, said.Count(x => x.StartsWith("FAIL")) + " wrong of " + said.Count + "\n" + string.Join("\n", said) + "\n"); Application.Quit();
         }
     }

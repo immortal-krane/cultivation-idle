@@ -29,6 +29,8 @@ namespace AscendantDao.Game
         public static void Remove(WaterSound w) { waters.Remove(w); }
         public static Soundscape Here { get; private set; }
 
+        int settled; float quick; // the weather's last standing at once, and until when its loops keep up with it
+
         void Awake()
         {
             Here = this; if (Application.isBatchMode) { enabled = false; return; }
@@ -86,15 +88,17 @@ namespace AscendantDao.Game
             float rain = sky != null && sky.Soaking > 0f && sky.Now.falls == Weather.Falls.Rain ? sky.Falling : 0f, wind = sky != null ? sky.Wind : 0f;
             float over = w.world != null && w.Flying ? Mathf.Max(0f, at.y - w.world.CoarseHeight(at.x, at.z)) : 0f, low = 1f - Over(30f, 130f, over);
             var crowd = Land.Now != null ? Land.Now.crowd : null; float street = crowd != null && crowd.isActiveAndEnabled ? Over(3f, 34f, crowd.LiveCount) * low : 0f;
+            if (sky != null && sky.Settled != settled) { settled = sky.Settled; quick = Time.unscaledTime + 1.5f; } // another land's weather: the old rain is not heard out
+            bool soon = Time.unscaledTime < quick;
             float wild = (1f - 0.75f * street) * low * open * (1f - 0.8f * rain) * (1f - 0.6f * wind);
             string land = TileStreamer.HereId; var air = LandSound.Of(land); // what this land has of it, beside the others
             Want("amb-birds", 0.34f * wild * Mathf.Max(dawn, day * 0.45f) * wall * air.birds, cut);
             Want("amb-country", 0.3f * wild * day * wall * air.country, cut);
             Want("amb-night", 0.28f * wild * (1f - day) * wall * air.night, cut);
             Want("amb-town", 0.3f * street * open * wall * (1f - 0.5f * rain), roofed ? 900f : 9000f);
-            Want("amb-rain", 0.6f * rain * open * (roofed ? 0.6f : 1f), roofed ? 1500f : 22000f, 1f, 0.3f);
+            Want("amb-rain", 0.6f * rain * open * (roofed ? 0.6f : 1f), roofed ? 1500f : 22000f, 1f, soon ? 3f : 0.3f);
             float rush = w.Flying ? Mathf.Clamp01(w.Flight.magnitude / Mathf.Max(1f, w.flyFast)) : 0f, high = Over(60f, 260f, w.world != null ? over : 0f);
-            Want("amb-wind", below ? 0.05f : Mathf.Max(Mathf.Max(wind * 0.5f * wall, air.wind * wall), Mathf.Max(rush * 0.55f, high * 0.22f)), below ? 400f : roofed ? 900f : Mathf.Max(air.dull, 6000f * wind) + 14000f * rush, 0.85f + 0.5f * rush, 0.8f);
+            Want("amb-wind", below ? 0.05f : Mathf.Max(Mathf.Max(wind * 0.5f * wall, air.wind * wall), Mathf.Max(rush * 0.55f, high * 0.22f)), below ? 400f : roofed ? 900f : Mathf.Max(air.dull, 6000f * wind) + 14000f * rush, 0.85f + 0.5f * rush, soon ? 3f : 0.8f);
             Made("insects-loop", air.insects * wild * (0.55f + 0.45f * day) * wall, cut);
             Made("surf-loop", air.sea && !below ? 0.5f * lands.Sea(at) * low * wall * (1f + 0.5f * wind) : 0f, cut);
             bool cave = below && LandSound.Drips(land, Underground.Now.room);

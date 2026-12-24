@@ -100,7 +100,7 @@ namespace AscendantDao.Game
         Walker walker; bool aloft, drawn; float alarm, alarmReach; // until when there is danger by you, and how far it is felt
         readonly List<int> wanted = new List<int>(128);
         Comparison<int> byDistance;
-        float nextLook, began, lastLook;
+        float nextLook, began, lastLook; int settled = -1;
         Camera eye;
         Vector3 me;
 
@@ -192,6 +192,13 @@ namespace AscendantDao.Game
             return idle && Weather.Here.Soaking > 0.25f + 0.3f * Chance(i, 811);
         }
 
+        /// <summary>Who comes by an array or a ferry into rain finds those it drives in already gone, not just setting off for home.</summary>
+        void Indoors()
+        {
+            var sky = Weather.Here; if (sky == null || sky.Settled == settled) return; settled = sky.Settled;
+            for (int i = 0; i < people.Length; i++) { if (way[i].stage == Stage.Home || !RainedOff(i)) continue; if (liveOf[i] != null) Away(liveOf[i]); way[i] = new Way { stage = Stage.Home }; }
+        }
+
         /// <summary>How many are out and about anywhere now, for the checks.</summary>
         public int Abroad { get { int n = 0; foreach (var w in way) if (w.stage != Stage.Home) n++; return n; } }
 
@@ -202,7 +209,7 @@ namespace AscendantDao.Game
             if (focus == null) return;
             if (eye == null) eye = Camera.main;
             me = focus.position;
-            if (Time.time >= nextLook) { nextLook = Time.time + 0.25f; Notice(); LookRound(); }
+            if (Time.time >= nextLook) { nextLook = Time.time + 0.25f; Indoors(); Notice(); LookRound(); }
             Bring(Time.time - began < 4f ? 6 : 1);
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             for (int i = live.Count - 1; i >= 0; i--) Move(live[i], dt);

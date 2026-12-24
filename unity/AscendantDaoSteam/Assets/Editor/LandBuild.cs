@@ -103,7 +103,7 @@ namespace AscendantDao.EditorTools
             GrassKinds();
             sharedSheets = true; try { Rooms(); } finally { sharedSheets = false; } // shared by every region: before the region's own colours
             RegionalColours(); DropSheets(); // a house set's sheet made for the rooms had neither this land's colours nor its snow
-            var mat = new Material(Shader.Find("AscendantDao/GroundTerrain")) { name = land.title + " ground" }; mat.EnableKeyword("_TERRAIN_INSTANCED_PERPIXEL_NORMAL");
+            var mat = new Material(Shader.Find("AscendantDao/GroundTerrain")) { name = land.title + " ground" }; mat.EnableKeyword("_TERRAIN_INSTANCED_PERPIXEL_NORMAL"); TurfTrial.Put(mat, id, report);
             AssetDatabase.CreateAsset(mat, Out + "Ground.mat");
 
             FindsAtTheEdge(); // before the tiles take what stands in them (FoothillsSites.cs)

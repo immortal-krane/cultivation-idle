@@ -32,7 +32,7 @@ namespace AscendantDao.Game
         [System.NonSerialized] public bool handsOff;
         /// <summary>In a room: the camera comes in close and looks down a little, so it stays inside the walls.</summary>
         [HideInInspector] public bool indoors;
-        /// <summary>For those whom a moving view makes ill: in flight the picture keeps its width and does not lead.</summary>
+        /// <summary>For those whom a moving view makes ill: in flight the picture keeps its width and does not lead, and it does not go round to whoever speaks.</summary>
         [HideInInspector] public bool calm;
         float inside, held = -1f, aloft, raised, wide;
         Vector3 ahead;
@@ -103,12 +103,13 @@ namespace AscendantDao.Game
             if (target == null) return;
             if (controls != null && controls.World.enabled && !handsOff)
             {
-                var look = controls.Look.ReadValue<Vector2>() * sensitivity;
+                var hand = controls.Look.ReadValue<Vector2>(); var look = hand * sensitivity; if (aside > 0f && hold.Moves(hand)) aside = judge = 0f;
                 yaw += look.x;
                 pitch = Mathf.Clamp(pitch + (invertY ? look.y : -look.y), -10f, 70f);
                 distance = Mathf.Clamp(distance - controls.Zoom.ReadValue<float>() * 2f - controls.ZoomHold.ReadValue<float>() * 6f * Time.unscaledDeltaTime, minDistance, maxDistance);
             }
             yaw += autoTurn * Time.deltaTime;
+            StepAside();
             inside = Mathf.MoveTowards(inside, indoors ? 1f : 0f, Time.deltaTime * 3f);
             float dist = Mathf.Lerp(distance, Mathf.Min(distance, 3.4f), inside);
             var focus = target.position + Vector3.up * height; float tilt = Mathf.Lerp(pitch, Mathf.Max(pitch, 24f), inside);
@@ -169,6 +170,57 @@ namespace AscendantDao.Game
             if (lens != null) lens.fieldOfView = Mathf.Lerp(lens.fieldOfView, wide + (calm || !up ? 0f : 9f * fast), 1f - Mathf.Exp(-2f * dt));
             if (aloft <= 0f) { ahead = Vector3.zero; raised = 0f; if (lens != null) lens.fieldOfView = wide; }
         }
+
+        // ------------------------------------------------------------ whoever they speak with
+
+        const float Beside = 36f;
+        Transform speaker; Vector3 stood; float asideTo, aside, turn, judge; readonly Hold hold = new Hold();
+        /// <summary>The view is going round to somebody just now.</summary>
+        public bool Turning { get { return aside > 0f; } }
+
+        /// <summary>
+        /// Whether the hand wants the view: how far it has come from where it was when the turn began, before the sensitivity
+        /// and however many frames that took. 0.6 is 12 counts of the mouse, half a millimetre or less: a slow hand is there in a
+        /// moment, and a knock that shakes it by a few counts is not. The stick is there with its first push.
+        /// </summary>
+        public sealed class Hold
+        {
+            Vector2 moved;
+            public void Begin() { moved = Vector2.zero; }
+            public bool Moves(Vector2 by) { moved += by; return moved.sqrMagnitude >= 0.36f; }
+        }
+
+        /// <summary>For the checks: words had with somebody, and how many of them with the cultivator's back before their face although there was room to see past it.</summary>
+        [System.NonSerialized] public int talks, hid, noRoom;
+
+        /// <summary>
+        /// Walked straight up to, somebody stands right behind the cultivator's back. When they speak the view goes round, once,
+        /// to the side with more room, until both can be seen. A hand on the mouse or the stick stops it, however slow, and so do a step and a beast that attacks, and it stays where it is afterwards.
+        /// </summary>
+        void StepAside()
+        {
+            var who = Folk.Here != null ? Folk.Here.Speaker : null; bool fight = (who != speaker || aside > 0f || judge > 0f) && Hunts.Here != null && Hunts.Here.Threatened;
+            if (fight) aside = judge = 0f; // the view is theirs while a beast is on them
+            if (who != speaker)
+            {
+                speaker = who; aside = 0f; judge = 0f; if (who == null || calm || fight) return;
+                talks++; judge = Time.unscaledTime + 1.1f; float off = Off(); if (Mathf.Abs(off) >= Beside - 4f) return;
+                var focus = target.position + Vector3.up * height; float line = yaw - off, want = indoors ? Mathf.Min(distance, 3.4f) : distance;
+                float right = Clear(focus, Quaternion.Euler(pitch, line + Beside, 0) * Vector3.back, want, target) + (off > 0f ? 0.8f : 0f), left = Clear(focus, Quaternion.Euler(pitch, line - Beside, 0) * Vector3.back, want, target) + (off < 0f ? 0.8f : 0f);
+                if (Mathf.Max(right, left) < 1.8f) { noRoom++; judge = 0f; return; } // against a wall on both sides: better behind them than in their hair
+                asideTo = line + (right >= left ? Beside : -Beside); aside = 1f; turn = 0f; hold.Begin(); stood = target.position;
+            }
+            if (aside > 0f && speaker != null)
+            {
+                if ((target.position - stood).sqrMagnitude > 0.16f) { aside = judge = 0f; return; } // they walk on: their way is not bent
+                yaw = Mathf.SmoothDampAngle(yaw, asideTo, ref turn, 0.28f, 200f, Time.unscaledDeltaTime); // a page may hold the clock
+                if (Mathf.Abs(Mathf.DeltaAngle(yaw, asideTo)) < 0.2f) aside = 0f;
+            }
+            if (judge > 0f && Time.unscaledTime > judge) { judge = 0f; if (speaker != null && (speaker.position - target.position).sqrMagnitude < 16f && Mathf.Abs(Off()) < 25f) hid++; }
+        }
+
+        /// <summary>How far the view is off the line from them to whoever speaks, degrees.</summary>
+        float Off() { var d = speaker.position - target.position; return Mathf.DeltaAngle(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, yaw); }
 
         void Hide(bool on)
         {

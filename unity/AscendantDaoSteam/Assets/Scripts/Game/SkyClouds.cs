@@ -28,7 +28,7 @@ namespace AscendantDao.Game
         readonly Vector4[,] made = new Vector4[Kinds, Full]; // a puff's place in its cloud (each way -1 to 1) and its width
         readonly Puff[] puffs = new Puff[Room]; readonly float[] far = new float[Room]; readonly Plane[] planes = new Plane[6];
         GraphicsBuffer buffer; Material paint; Vector2 blown; float cover = -1f, stormy, deep, dry; int seen;
-        AudioLowPassFilter dull; Rig rig; float look;
+        AudioLowPassFilter dull; Rig rig; float look; int settled;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -67,6 +67,7 @@ namespace AscendantDao.Game
 
             // The sky as it is: more of them as it closes, few over sand and ash.
             var sky = Weather.Here; string land = TileStreamer.HereId; bool arid = land == "mirageSands" || land == "redDust" || land == "emberWastes";
+            if (sky != null && sky.Settled != settled) { settled = sky.Settled; cover = -1f; } // another land's sky, all at once
             float closed = sky != null ? sky.Cloud : 0.2f, want = Mathf.Lerp(0.3f, 0.85f, closed); bool first = cover < 0f; float slow = first ? 1f : dt / 20f;
             cover = Mathf.MoveTowards(first ? want : cover, want, slow); dry = Mathf.MoveTowards(dry, arid ? 1f : 0f, slow); stormy = Mathf.MoveTowards(stormy, Ease(0.55f, 1f, closed), slow);
             var wind = Shader.GetGlobalVector(WindId); var along = new Vector2(wind.x, wind.y); if (along.sqrMagnitude < 0.01f) along = new Vector2(0.8f, 0.6f);

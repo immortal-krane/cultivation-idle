@@ -70,7 +70,7 @@ namespace AscendantDao.Game
                     while (Time.realtimeSinceStartup < next) yield return null;
                 }
                 yield return new WaitForSeconds(0.4f); w.steerTo = null; ms.Sort(); var eye = follow.transform.position;
-                said.Add(t[0] + ": " + string.Format(CultureInfo.InvariantCulture, "median {0:0.0} ms, 99% under {1:0.0}, worst {2:0.0}; eye {3:0.0} E {4:0.0} N {5:0.0} m up", ms[ms.Count / 2], ms[(int)(ms.Count * 0.99f)], ms[ms.Count - 1], -eye.x, -eye.z, eye.y));
+                said.Add(t[0] + ": " + string.Format(CultureInfo.InvariantCulture, "median {0:0.0} ms, 99% under {1:0.0}, worst {2:0.0}; eye {3:0.0} E {4:0.0} N {5:0.0} m up", ms[ms.Count / 2], ms[(int)(ms.Count * 0.99f)], ms[ms.Count - 1], -eye.x, -eye.z, eye.y) + Turf.Said());
             }
             File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit();
         }

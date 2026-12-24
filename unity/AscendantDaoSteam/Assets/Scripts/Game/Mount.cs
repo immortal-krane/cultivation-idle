@@ -63,9 +63,10 @@ namespace AscendantDao.Game
             var body = w.GetComponent<CharacterController>();
             body.radius = oldRadius; body.height = oldHeight; body.center = oldCentre;
             transform.SetParent(w.transform.parent, true);
-            var at = parkAt ?? (w.transform.position + w.transform.right * 1.8f);
+            Vector3 clear; bool room = Find(w.transform.position, w.transform.eulerAngles.y, false, out clear, out _);
+            bool found = room && parkAt == null; var at = parkAt ?? (room ? clear : w.transform.position + w.transform.right * 1.8f);
             RaycastHit hit;
-            if (Physics.Raycast(at + Vector3.up * 3f, Vector3.down, out hit, 10f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) at.y = hit.point.y;
+            if (!found && Physics.Raycast(at + Vector3.up * 3f, Vector3.down, out hit, 10f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) at.y = hit.point.y;
             landing = at;
             approach = transform.position;
         }
@@ -76,6 +77,148 @@ namespace AscendantDao.Game
             posing = null;
             amount = 0;
             transform.SetPositionAndRotation(at, rotation);
+        }
+
+        // ------------------------------------------------------------ where it stands when nobody rides it
+
+        /// <summary>Whose beast it is (Rig): it keeps out of them, and near enough to be mounted (4 m, Rig.ToggleMount).</summary>
+        [System.NonSerialized] public Walker master;
+        // Its model at 1.7 m tall is 2.6 m long, and 2 m broad over the wings, which are carried a metre up.
+        const float Body = 0.55f, HalfLong = 1.3f, Wing = 1f, Pace = 1.8f, Look = 0.25f;
+        const int Fixed = FollowCamera.Solid & ~(1 << 2);
+        /// <summary>From the cultivator, metres to the right and ahead, best first. None further than the mount key reaches.</summary>
+        static readonly Vector2[] Spots = { new Vector2(2.4f, 0.5f), new Vector2(-2.4f, 0.5f), new Vector2(1.8f, 0f), new Vector2(-1.8f, 0f), new Vector2(2.6f, -1.2f), new Vector2(-2.6f, -1.2f), new Vector2(3f, 1.4f), new Vector2(-3f, 1.4f), new Vector2(1.2f, -3f), new Vector2(-1.2f, -3f), new Vector2(0f, -3.3f), new Vector2(3.4f, 0f), new Vector2(-3.4f, 0f) };
+        static readonly Collider[] touched = new Collider[24];
+        static readonly RaycastHit[] met = new RaycastHit[8];
+        Vector3 goal; bool going, nowhere, stepped; float look, gaveUp, rested, began, lastBusy = -99f; readonly Standing standing = new Standing();
+        /// <summary>For the checks: how often it stood in somebody or something for three seconds in all, and how often there was nowhere else by them.</summary>
+        public static int Stuck, NoRoom;
+
+        /// <summary>
+        /// How long it has stood in somebody or something. A walk does not set it back, only five seconds clear of everybody:
+        /// walking from one person into the next, for ever, counts too. Someone who only brushes by (one look) does not, nor
+        /// the time in which there is nowhere else for it (NoRoom).
+        /// </summary>
+        public sealed class Standing
+        {
+            float stood, clear; bool said; int row;
+            public void Forget() { stood = clear = 0f; said = false; row = 0; }
+            /// <summary>One look: how many in a row it has been in somebody, and whether this is the one to report.</summary>
+            public int Look(bool inside, bool nowhere, float dt, out bool stuck)
+            {
+                stuck = false;
+                if (!inside) { row = 0; clear += dt; if (clear >= 5f) { stood = 0f; said = false; } return 0; }
+                clear = 0f; row++;
+                if (row > 1 && !nowhere) stood += dt;
+                if (stood >= 3f && !said) { said = true; stuck = true; }
+                return row;
+            }
+        }
+
+        /// <summary>One line for a check's list.</summary>
+        public static string Told() { return (Stuck == 0 ? "PASS " : "FAIL ") + "the beast does not stay standing in people, walls or them: " + Stuck + " times, and " + NoRoom + " times there was nowhere else for it"; }
+
+        /// <summary>Stands it by them, where there is room for all of it. False, and it is not moved, where there is none.</summary>
+        public bool Beside(Vector3 you, float yaw)
+        {
+            Vector3 at; float turned; if (!Find(you, yaw, true, out at, out turned)) return false;
+            transform.SetPositionAndRotation(at, Quaternion.Euler(0, turned, 0)); going = false; standing.Forget(); return true;
+        }
+
+        bool Find(Vector3 you, float yaw, bool anyWay, out Vector3 at, out float turned)
+        {
+            for (int t = 0; t < (anyWay ? 2 : 1); t++)
+                foreach (var s in Spots)
+                {
+                    turned = yaw + t * 90f; var p = you + Quaternion.Euler(0, yaw, 0) * new Vector3(s.x, 0, s.y);
+                    if (Fits(p, turned, you, out at) && Open(you, at)) return true;
+                }
+            at = you; turned = yaw; return false;
+        }
+
+        /// <summary>No wall between them and it.</summary>
+        static bool Open(Vector3 you, Vector3 at) { return !Physics.Linecast(you + Vector3.up * 1.2f, at + Vector3.up * 1.2f, Fixed, QueryTriggerInteraction.Ignore); }
+
+        /// <summary>Room for the whole beast: a floor under both ends, no deep water, nobody and nothing in its body or its wings, and the cultivator clear of it.</summary>
+        bool Fits(Vector3 p, float yaw, Vector3 you, out Vector3 floor)
+        {
+            floor = p; float y, a, b; var along = Quaternion.Euler(0, yaw, 0) * Vector3.forward; var across = new Vector3(along.z, 0, -along.x);
+            if (!Floor(p, out y) || !Floor(p + along * 1.1f, out a) || !Floor(p - along * 1.1f, out b) || Mathf.Abs(a - y) > 0.6f || Mathf.Abs(b - y) > 0.6f) return false;
+            floor.y = y; bool hot; float deep = Waters.Over(floor, out hot) - y; if (deep > (hot ? -0.05f : 0.8f)) return false;
+            return !Inside(floor, along, across, you, 1f);
+        }
+
+        /// <summary>Whether anybody or anything is in it there; `part` 1 for the whole of it, less for its middle only. The ground and low steps do not count.</summary>
+        bool Inside(Vector3 floor, Vector3 along, Vector3 across, Vector3 you, float part)
+        {
+            var d = you - floor; if (Mathf.Abs(d.y) < 2f) { float ahead = Vector3.Dot(d, along), aside = Vector3.Dot(d, across); ahead -= Mathf.Clamp(ahead, -(HalfLong - Body) * part, (HalfLong - Body) * part); if (ahead * ahead + aside * aside < (Body + 0.35f) * (Body + 0.35f) * part * part) return true; }
+            var mid = floor + Vector3.up * 0.95f; var ends = along * (HalfLong - Body) * part; if (Touches(mid - ends, mid + ends, Body * part)) return true;
+            mid = floor + Vector3.up * 1.35f; ends = across * (Wing - 0.3f); return part >= 1f && Touches(mid - ends, mid + ends, 0.3f);
+        }
+
+        bool Touches(Vector3 a, Vector3 b, float r)
+        {
+            int n = Physics.OverlapCapsuleNonAlloc(a, b, r, touched, FollowCamera.Solid, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) { var t = touched[i].transform; if (!(touched[i] is TerrainCollider) && !t.IsChildOf(transform) && (master == null || !t.IsChildOf(master.transform))) return true; }
+            return false;
+        }
+
+        static bool Floor(Vector3 p, out float y)
+        {
+            RaycastHit hit; y = p.y; if (!Physics.Raycast(p + Vector3.up * 1.2f, Vector3.down, out hit, 2.6f, Fixed, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.75f) return false;
+            y = hit.point.y; return true;
+        }
+
+        /// <summary>They work with their hands, or somebody speaks with them.</summary>
+        bool Busy { get { var f = Folk.Here; return master.handsFull || Stories.Speaking || f != null && (f.PageOpen || f.Spoke.Length > 0); } }
+
+        /// <summary>
+        /// Left standing, it stays where it is, as long as it is in nobody's way. When somebody has walked into it, or they
+        /// begin a craft or a talk with it in the middle of the picture, it walks a few steps to a clear place by them.
+        /// </summary>
+        void Update()
+        {
+            if (master == null || rider != null || posing != null || !master.enabled && !master.handsFull || master.Flying) { going = false; standing.Forget(); return; }
+            var you = master.transform.position;
+            if (going) Go(you);
+            if (Time.time < look) return; look = Time.time + Look;
+            var at = transform.position; var off = at - you; off.y = 0f; if (off.magnitude > 6f) { standing.Forget(); return; }
+            var along = transform.forward; along.y = 0f; along.Normalize(); bool inside = Inside(at, along, new Vector3(along.z, 0, -along.x), you, 0.6f);
+            bool stuck; int crowded = standing.Look(inside, nowhere, Look, out stuck); if (stuck) Stuck++;
+            var eye = Camera.main; bool busy = eye != null && Busy; var right = busy ? eye.transform.right : master.transform.right; right.y = 0f; right.Normalize(); var ahead = Vector3.Cross(right, Vector3.up);
+            // Asked only as a craft or a talk begins, and one walk for each: looking round afterwards does not send it to and fro.
+            if (busy) { if (Time.time - lastBusy > 2f) { began = Time.time; stepped = false; } lastBusy = Time.time; }
+            if (going) return;
+            bool inTheWay = busy && !stepped && Time.time - began < 3f && Mathf.Abs(Vector3.Dot(off, right)) < 1.7f && Vector3.Dot(off, ahead) < 3f;
+            if (!inside && !inTheWay) nowhere = false; if (crowded < 2 && !inTheWay || Time.time < rested) return;
+            if (inTheWay) stepped = true;
+            // The nearest clear place with nothing on the way there; when busy, only those to the side of the picture.
+            float best = float.MaxValue; bool found = false;
+            foreach (var s in Spots)
+            {
+                if (busy && Mathf.Abs(s.x) < 2.3f) continue; var p = you + right * s.x + ahead * s.y; var d = p - at; d.y = 0f; float far = d.magnitude;
+                if (far < 0.4f || far >= best) continue; Vector3 floor; if (!Fits(p, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, you, out floor) || !Open(you, floor) || !Way(at, floor, you)) continue;
+                best = far; goal = floor; found = true;
+            }
+            if (found) { going = true; nowhere = false; gaveUp = Time.time + 6f; } else { if (!nowhere) NoRoom++; nowhere = true; rested = Time.time + 3f; }
+        }
+
+        /// <summary>Whether it can walk straight there: no wall, and not over the cultivator, unless it is in them already.</summary>
+        bool Way(Vector3 from, Vector3 to, Vector3 you)
+        {
+            var d = to - from; float far = d.magnitude; d /= Mathf.Max(far, 0.01f); var up = Vector3.up * 1f;
+            int n = Physics.SphereCastNonAlloc(from + up, Body * 0.8f, d, met, far, Fixed, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) if (met[i].distance > 0f && !(met[i].collider is TerrainCollider)) return false; // what it stands in already is not in the way out
+            var o = you - from; o.y = 0f; if (o.magnitude < 0.9f) return true;
+            float along = Mathf.Clamp(Vector3.Dot(o, d), 0f, far); var near = o - d * along; near.y = 0f; return near.magnitude > 0.85f;
+        }
+
+        void Go(Vector3 you)
+        {
+            var at = transform.position; var d = goal - at; d.y = 0f; float far = d.magnitude;
+            if (far < 0.08f || Time.time > gaveUp || (you - goal).sqrMagnitude > 36f) { going = false; rested = Time.time + 1f; return; }
+            var way = d / far; at += way * Mathf.Min(far, Pace * Time.deltaTime); float y; if (Floor(at, out y)) at.y = y;
+            transform.SetPositionAndRotation(at, Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(way), 1f - Mathf.Exp(-6f * Time.deltaTime)));
         }
 
         // After the animator and beast have moved. Follow the back instead of

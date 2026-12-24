@@ -51,9 +51,33 @@ namespace AscendantDao.Game
             float end = Time.realtimeSinceStartup + seconds;
             while (Flat(to() - w.transform.position).magnitude > gap && Time.realtimeSinceStartup < end) { w.steerTo = to(); k.rig.follow.yaw = Yaw(Flat(to() - w.transform.position)); yield return null; }
             w.steerTo = null; yield return new WaitForSeconds(1.2f);
+            // Somebody who says nothing here is looked at from one side, as a player would: straight behind, the picture shows only the
+            // cultivator's back. For those who speak the game itself does it (FollowCamera.StepAside), and is judged at the end.
+            if (f.Near_.StartsWith("cast|"))
+            {
+                float line = Yaw(Flat(to() - w.transform.position)), best = 0f, room = 0f; var cam = k.rig.follow;
+                foreach (float side in new[] { 36f, -36f }) { float free = FollowCamera.Clear(w.transform.position + Vector3.up * cam.height, Quaternion.Euler(cam.pitch, line + side, 0) * Vector3.back, cam.distance, cam.target); if (free > room + 0.3f) { room = free; best = side; } }
+                cam.yaw = line + best; yield return new WaitForSeconds(0.4f);
+            }
         }
 
         Button Find(string name) { return FindObjectsByType<Button>(FindObjectsSortMode.None).FirstOrDefault(b => b.name == name); }
+        bool handTried;
+        /// <summary>Spoken to once more, with a slow hand on the mouse, 100 counts a second: the view must be left to it at once, not only when it is quick.</summary>
+        IEnumerator SlowHand(Func<Vector3> to)
+        {
+            var view = k.rig.follow; yield return Until(() => f.Speaker == null, 25f); float line = Yaw(Flat(to() - w.transform.position)); view.yaw = line; yield return new WaitForSeconds(0.7f);
+            StartCoroutine(Tap(Key.E, 0f)); yield return Until(() => view.Turning, 3f); if (!view.Turning) yield break; // no room to go round here: the next elder
+            handTried = true; bool was = view.handsOff; view.handsOff = false; float began = Time.realtimeSinceStartup, from = view.yaw, counts = 0.99f;
+            while (view.Turning && Time.realtimeSinceStartup - began < 3f)
+            {
+                counts += 100f * Time.unscaledDeltaTime; int now = Mathf.Min((int)counts, 3); counts -= (int)counts; // never quick: under the 4 a frame that the first draft let pass
+                InputSystem.QueueStateEvent(Mouse.current, new UnityEngine.InputSystem.LowLevel.MouseState { position = Mouse.current.position.ReadValue(), delta = new Vector2(now, 0f) }); yield return null;
+            }
+            float took = Time.realtimeSinceStartup - began, gone = Mathf.Abs(Mathf.DeltaAngle(from, view.yaw)); InputSystem.QueueStateEvent(Mouse.current, new UnityEngine.InputSystem.LowLevel.MouseState { position = Mouse.current.position.ReadValue() }); view.handsOff = was;
+            Say(took < 0.5f && Mathf.Abs(Mathf.DeltaAngle(line, view.yaw)) < 30f, "a slow hand on the mouse stops the view going round: after " + took.ToString("0.00") + " s and " + gone.ToString("0") + " degrees");
+        }
+
         IEnumerator Press(string name) { var b = Find(name); if (b != null && b.interactable) b.onClick.Invoke(); else Say(false, "there is a button " + name); yield return new WaitForSeconds(1.2f); }
 
         public IEnumerator Run(SaveKeeper keeper, string file)
@@ -149,7 +173,9 @@ namespace AscendantDao.Game
                     if (gap > 2.5f) said.Add("LOOK could not walk up to " + p.Key + " in " + l + ": " + gap.ToString("0.0") + " m off");
                     else if (who.kind == "elder" && line.Length > 0) { yield return Tap(Key.E, 1.2f); word = f.Spoke; Say(word.Length > 4, p.Key + " has a word to say: " + word); }
                     Say(on && off < 6f && (gap > 2.5f || line.Length > 0), p.Key + " in " + l + ", " + off.ToString("0.0") + " m from the place worked out" + (on ? "" : ", not on the ground") + "; told: " + line); yield return Shows(p.Key);
+                    if (!handTried && word.Length > 0) yield return SlowHand(() => who.at);
                 }
+            Say(handTried, "a slow hand on the mouse was tried while the view went round");
             // The Bell of Frostpeak, rung by hand: offered under it, one stroke a press, and no second while the first still sounds.
             if (k.Spot("frostpeak", SaveKeeper.Arrival) != null)
             {
@@ -158,6 +184,7 @@ namespace AscendantDao.Game
                 Say(offered && one == 1 && two == 1 && w.riding == null, "the Bell of Frostpeak: " + (offered ? "offered" : "not offered, " + (w.transform.position - under).magnitude.ToString("0.0") + " m off") + ", " + one + " stroke for a press, " + (two - one) + " more for a second one at once");
                 yield return Shot("frostpeak-bell"); yield return Until(() => Wonders.Here.Offered.Length > 0, 9f); Say(Wonders.Here.Offered.Length > 0, "the bell is offered again when its note has gone");
             }
+            var view = k.rig.follow; Say(view.talks > 0 && view.hid == 0, "whoever speaks is not hidden behind the player: " + view.talks + " words had, " + view.hid + " behind their back, " + view.noRoom + " with no room to step aside");
             yield return Put(gate.at, gate.facing); yield return Frames("in the town afterwards");
             k.Save(); yield return new WaitForSeconds(1f); k.Session.Flush(); Done(file, null);
         }
@@ -165,6 +192,7 @@ namespace AscendantDao.Game
         IEnumerator Frames(string where)
         {
             var t = new List<float>(); float end = Time.realtimeSinceStartup + 6f; while (Time.realtimeSinceStartup < end) { t.Add(Time.unscaledDeltaTime * 1000f); yield return null; }
+            said.Add(Mount.Told());
             t.Sort(); said.Add("TIME " + where + ": middle " + t[t.Count / 2].ToString("0.0") + " ms, 99th " + t[(int)(t.Count * 0.99f)].ToString("0.0") + " ms, longest " + t[t.Count - 1].ToString("0.0") + " ms");
         }
 

@@ -29,7 +29,9 @@ namespace AscendantDao.Game
         volatile string failure;
         volatile bool stop, wantsSave;
         volatile string wanted = "";
-        volatile JsonValue panel, outcome, sky, place;
+        volatile JsonValue panel, outcome, place;
+        sealed class Weathered { public string land; public JsonValue told; }
+        volatile Weathered sky; // which land it is said of goes with it: after a jump the last answer is still the old land's
         volatile string[] by; volatile string word; volatile bool places; int begun, done;
         volatile string land = ""; volatile float hour = 12f;
         float caughtUp;
@@ -52,10 +54,10 @@ namespace AscendantDao.Game
         /// <summary>What came of a breakthrough just tried, once.</summary>
         public JsonValue TakeOutcome() { var o = outcome; if (o != null) outcome = null; return o; }
         public string Failure { get { return failure; } }
-        /// <summary>The weather over the land asked about (engine.ts, sky); null until it has been asked.</summary>
-        public JsonValue Sky { get { return sky; } }
-        /// <summary>Which land to tell the weather of, and the walk's hour there.</summary>
-        public void Under(string region, float at) { land = region; hour = at; }
+        /// <summary>The weather over a land (engine.ts, sky); null until it has been told of that one.</summary>
+        public JsonValue SkyOver(string region) { var s = sky; return s != null && s.land == region ? s.told : null; }
+        /// <summary>Which land to tell the weather of, and the walk's hour there. Another land is told of at once.</summary>
+        public void Under(string region, float at) { bool other = land != region; hour = at; land = region; if (other) Ask(() => { }); }
 
         // ---- What is done at a place of the world (places.ts, Acts.cs).
 
@@ -197,7 +199,7 @@ namespace AscendantDao.Game
                     {
                         if (!still) api.InvokeMethod("tick");
                         if ((bool)api.InvokeMethod("takeWantsSave")) wantsSave = true;
-                        if (acted || clock.ElapsedMilliseconds - lastView >= ViewMs) { view = JsonValue.Parse(Text("view")); Beside(); if (wanted.Length > 0) panel = Panelled(); if (land.Length > 0) sky = JsonValue.Parse(Text("sky", land, (double)hour)); lastView = clock.ElapsedMilliseconds; }
+                        if (acted || clock.ElapsedMilliseconds - lastView >= ViewMs) { view = JsonValue.Parse(Text("view")); Beside(); if (wanted.Length > 0) panel = Panelled(); string over = land; if (over.Length > 0) sky = new Weathered { land = over, told = JsonValue.Parse(Text("sky", over, (double)hour)) }; lastView = clock.ElapsedMilliseconds; }
                     }
                     Complain();
                     wake.WaitOne(TickMs);

@@ -104,7 +104,7 @@ namespace AscendantDao.EditorTools
             for (int z = 0; z < Res; z++)
                 for (int x = 0; x < Res; x++)
                 {
-                    float y = F(gx0 + x, gz0 + z);
+                    float y = TileGround(gx0 + x, gz0 + z); // LandWater.cs
                     tlo = Mathf.Min(tlo, y); thi = Mathf.Max(thi, y);
                     hts[z, x] = Mathf.Clamp01((y - groundBase) / groundRange);
                 }

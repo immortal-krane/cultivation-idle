@@ -9,6 +9,9 @@
 // ground is, a metre a cell, kept up by a few rays a frame: nothing is drawn under it, so a porch, a bridge, a cave mouth
 // and a pavilion all keep the rain off without being told to.
 //
+// Over a border on foot, astride or in the air the one weather turns softly into the other. After a jump (an array, a
+// ferry, a save come back to) the new land's own stands at once, and `Settled` tells the clouds, the crowd and the sound.
+//
 // -weather rain, or violent:rain, holds one kind. Without a cultivator (a -bench run) the sky is clear.
 using System;
 using AscendantDao.Crossplay;
@@ -52,6 +55,9 @@ namespace AscendantDao.Game
         /// <summary>What the engine last said it is, by the website's name; null before it has.</summary>
         public string Told { get { return told != null ? told["kind"].AsString() : null; } }
 
+        /// <summary>How often the weather has stood there at once, in full, as after a jump to another land. Whatever follows it slowly looks whether this has changed.</summary>
+        public int Settled { get; private set; }
+
         const float Turn = 40f; // seconds from one weather to another
         const int Overhead = ~(1 << 2 | 1 << 7); // the camera's own shapes too: they are the roofs, awnings and stalls' cloths
         const int Cells = 64, Rays = 96;
@@ -60,7 +66,7 @@ namespace AscendantDao.Game
         static readonly int FallId = Shader.PropertyToID("_Fall"), WetId = Shader.PropertyToID("_Wet"), WindId = Shader.PropertyToID("_Wind"), BlownId = Shader.PropertyToID("_Blown"), CeilId = Shader.PropertyToID("_Ceil"),
             LookId = Shader.PropertyToID("_Look"), TintId = Shader.PropertyToID("_Tint"), RainId = Shader.PropertyToID("_RainOnWater"), SmoothId = Shader.PropertyToID("_Smoothness"), BaseId = Shader.PropertyToID("_BaseColor");
 
-        Texture2D ceiling; float[] high; int next; Vector3 blown; Mesh mesh; Falls falling; float shownWet = -1f; string held; SaveKeeper keeper; JsonValue told;
+        Texture2D ceiling; float[] high; int next; Vector3 blown; Mesh mesh; Falls falling; float shownWet = -1f; string held; SaveKeeper keeper; JsonValue told; bool arrived = true; // come by no road, and the weather here not told yet
 
         void Awake() { Here = this; Hold(Route.Arg("-weather") ?? "clear"); held = Route.Arg("-weather"); }
 
@@ -70,6 +76,9 @@ namespace AscendantDao.Game
             held = kind; Now = kind.StartsWith("violent:") ? Looks(kind.Substring(8), 1f, true, 0) : Looks(kind, 0.6f, false, 0);
             Falling = 0f; Take(1f); Take(1f); Wet = Now.falls == Falls.Rain ? 1f : 0f;
         }
+
+        /// <summary>For the checks: held no longer. What the engine says comes on softly, as over a border.</summary>
+        public void Let() { held = null; told = null; arrived = false; }
 
         void OnDestroy()
         {
@@ -100,16 +109,18 @@ namespace AscendantDao.Game
         /// <summary>Asks the engine what it is now, for the hour here.</summary>
         void Ask()
         {
-            if (held != null) return; if (TileStreamer.HereId != null) region = TileStreamer.HereId;
+            if (held != null) return; string here = TileStreamer.HereId;
+            // The streamer sees the new land in the frame after the jump, or the one after that.
+            if (here != null && here != region) { region = here; if (rig != null && rig.walker != null && Time.frameCount - rig.walker.Jumped <= 3) arrived = true; }
             if (keeper == null) { keeper = FindAnyObjectByType<SaveKeeper>(); if (keeper == null) return; }
             var engine = keeper.Engine; if (engine == null) return;
             engine.Under(region, DayClock.Now != null ? DayClock.Now.hour : 12f);
-            var sky = engine.Sky; if (sky == null || sky == told) return;
-            bool first = told == null; told = sky; var violent = sky["violent"];
+            var sky = engine.SkyOver(region); if (sky == null || sky == told) return;
+            told = sky; var violent = sky["violent"];
             var look = Looks(sky["kind"].AsString(), (float)sky["strength"].Number, violent != null && violent.Bool, (int)sky["day"].Number);
             if (look.kind == "mist" && DayClock.Now != null) look.mist *= Mathf.Lerp(1f, 0.4f, Mathf.InverseLerp(8f, 12f, DayClock.Now.hour) * Mathf.InverseLerp(18f, 14f, DayClock.Now.hour)); // the sun thins it
             Now = look;
-            if (first) { Take(1f); Take(1f); } // as it already was when you came
+            if (arrived) { arrived = false; Take(1f); Take(1f); Wet = Now.falls == Falls.Rain && Falling > 0.05f ? 1f : 0f; Settled++; } // as it already was when you came
         }
 
         /// <summary>A part of the way from what it is doing to what it will be doing.</summary>

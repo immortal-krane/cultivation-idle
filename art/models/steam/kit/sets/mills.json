@@ -1,0 +1,264 @@
+{
+ "atlas": "steamKit_mills.png",
+ "atlasSlots": 14,
+ "materialMakerOverrides": [],
+ "materials": {
+  "flate6dfcd": [
+   0,
+   0,
+   256
+  ],
+  "stone97938a_0.9_0.34_0": [
+   256,
+   0,
+   256
+  ],
+  "tile48525e": [
+   512,
+   0,
+   256
+  ],
+  "roofUnder6f4827": [
+   768,
+   0,
+   256
+  ],
+  "timber6f4827Z": [
+   0,
+   256,
+   256
+  ],
+  "timber6f4827X": [
+   256,
+   256,
+   256
+  ],
+  "timber6f4827Y": [
+   512,
+   256,
+   256
+  ],
+  "stonea6a196_1.6_0.6_0": [
+   768,
+   256,
+   256
+  ],
+  "roofFascia6f4827": [
+   0,
+   512,
+   256
+  ],
+  "kitDoor": [
+   256,
+   512,
+   256
+  ],
+  "kitLattice": [
+   512,
+   512,
+   256
+  ],
+  "flat7b786f": [
+   768,
+   512,
+   256
+  ],
+  "millSack": [
+   0,
+   768,
+   256
+  ],
+  "dotb39a6a": [
+   256,
+   768,
+   64
+  ]
+ },
+ "dimensions": {
+  "bay": 3.3,
+  "storey": 3.2,
+  "plinth": [
+   0.3,
+   0.45,
+   0.7
+  ],
+  "doorSingle": [
+   1.1,
+   2.3
+  ],
+  "doorDouble": [
+   1.8,
+   2.5
+  ]
+ },
+ "variants": [
+  {
+   "name": "canalMill",
+   "kit": "land",
+   "w": 8.6,
+   "d": 9.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 3534,
+    "LOD1": 2654,
+    "LOD2": 1904
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 7.5
+   },
+   "materials": {
+    "mm_darkTimber": 566,
+    "mm_doorsShutters": 10,
+    "mm_plaster": 40,
+    "mm_roofTiles": 696,
+    "mm_stoneFoundation_97938a": 10,
+    "mm_stoneFoundation_a6a196": 15
+   },
+   "bytes": 470320
+  },
+  {
+   "name": "canalMillOpen",
+   "kit": "land",
+   "w": 8.6,
+   "d": 9.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 3590,
+    "LOD1": 2704,
+    "LOD2": 1904
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -3.9,
+      "z": 0.75,
+      "w": 1.4,
+      "h": 2.08
+     }
+    ],
+    "storeys": [
+     0.75,
+     3.17
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 7.5,
+    "insides": [
+     {
+      "room": 0,
+      "use": "house",
+      "within": [
+       {
+        "x0": -3.8,
+        "y0": -3.9,
+        "z0": 0.75,
+        "x1": 3.8,
+        "y1": 1.7,
+        "z1": 2.87
+       },
+       {
+        "x0": -3.8,
+        "y0": -3.7,
+        "z0": 3.17,
+        "x1": 3.8,
+        "y1": 1.7,
+        "z1": 5.3
+       },
+       {
+        "x0": 2.68,
+        "y0": -3.7,
+        "z0": 2.52,
+        "x1": 3.8,
+        "y1": 0.55,
+        "z1": 3.52
+       }
+      ],
+      "doors": [
+       {
+        "x": 0.0,
+        "y": -3.9,
+        "z": 0.75,
+        "w": 1.4,
+        "h": 2.08,
+        "face": 0,
+        "step": 0.5,
+        "leaf": ""
+       }
+      ]
+     }
+    ],
+    "windows": [
+     [
+      -2.65,
+      -3.85,
+      2.0,
+      1.2,
+      1.1,
+      0
+     ],
+     [
+      -2.65,
+      -3.85,
+      4.3,
+      1.2,
+      1.0,
+      0
+     ],
+     [
+      2.65,
+      -3.85,
+      2.0,
+      1.2,
+      1.1,
+      0
+     ],
+     [
+      2.65,
+      -3.85,
+      4.3,
+      1.2,
+      1.0,
+      0
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber": 584,
+    "mm_doorsShutters": 13,
+    "mm_plaster": 44,
+    "mm_roofTiles": 696,
+    "mm_stoneFoundation_97938a": 13,
+    "mm_stoneFoundation_a6a196": 15
+   },
+   "bytes": 510924
+  }
+ ],
+ "mmMaterials": [
+  "mm_darkTimber",
+  "mm_doorsShutters",
+  "mm_plaster",
+  "mm_roofTiles",
+  "mm_stoneFoundation_97938a",
+  "mm_stoneFoundation_a6a196"
+ ],
+ "seconds": {
+  "build": 0.5,
+  "atlasBake": 0.5,
+  "export": 0.4
+ },
+ "sheet": "steamKit_mills",
+ "size": 1024
+}

@@ -111,6 +111,9 @@ namespace AscendantDao.Game
         public string Near_ { get { return near != null ? near.Key : ""; } }
         public string Spoke { get { return Time.unscaledTime < spokeUntil ? spoke : ""; } }
         public bool PageOpen { get { return page != null; } }
+        Transform speaker;
+        /// <summary>Whoever is speaking with them just now, or null: the camera steps aside for these (FollowCamera).</summary>
+        public Transform Speaker { get { return page != null || Time.unscaledTime < spokeUntil ? speaker : null; } }
         public string Found { get; private set; } = "";
 
         void Awake() { Here = this; }
@@ -365,6 +368,7 @@ namespace AscendantDao.Game
             if (t == null) return; // found by walking up to it: whatever is open stays open
             if (page != null) { keeper.Hud.Close(); page = null; }
             if (says.Length > 0) { spoke = says; spokeOf = t.Key; spokeUntil = Time.unscaledTime + Reading(says); }
+            if (says.Length > 0 || more) speaker = t.who != null ? t.who.go != null ? t.who.go.transform : null : t.one >= 0 && Land.Now != null && Land.Now.crowd != null ? Land.Now.crowd.Shown(t.one) : null;
             if (t.who != null && (says.Length > 0 || more)) t.who.talks = Time.unscaledTime + (more ? 5f : Mathf.Min(6f, Reading(says)));
             if (more) Open(p, t, toast); else ask = 0f;
         }

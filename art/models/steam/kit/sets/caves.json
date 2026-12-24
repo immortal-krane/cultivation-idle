@@ -138,12 +138,12 @@
    1536,
    256
   ],
-  "hoopIron": [
+  "lanternPapere8d9b4": [
    768,
    1536,
    256
   ],
-  "lanternPapere8d9b4": [
+  "hoopIron": [
    1024,
    1536,
    256
@@ -340,7 +340,7 @@
    "storeys": 1,
    "wealth": 0,
    "triangles": {
-    "LOD0": 26948
+    "LOD0": 27464
    },
    "sockets": {
     "boxes": [
@@ -688,7 +688,14 @@
      },
      {
       "x": 4.6,
-      "y": 28.4,
+      "y": 26.6,
+      "z": 2.0,
+      "reach": 9,
+      "day": false
+     },
+     {
+      "x": 0.8,
+      "y": 31.9,
       "z": 2.0,
       "reach": 9,
       "day": false
@@ -715,6 +722,13 @@
       "day": false
      },
      {
+      "x": -11.3,
+      "y": 35.7,
+      "z": 1.7,
+      "reach": 9,
+      "day": false
+     },
+     {
       "x": -11.6,
       "y": 40.6,
       "z": 1.7,
@@ -727,20 +741,27 @@
       "z": 0.55,
       "reach": 9,
       "day": false
+     },
+     {
+      "x": 1.45,
+      "y": 20.3,
+      "z": 0.37,
+      "reach": 6.0,
+      "day": false
      }
     ],
     "use": "kilnrow"
    },
    "materials": {
-    "glow_e8d9b4": 400,
-    "mm_darkTimber": 48,
+    "glow_e8d9b4": 520,
+    "mm_darkTimber": 60,
     "mm_darkTimber_96673a": 30,
     "own_caveFloor_6b3a28": 3569,
     "own_caveRock_8a4430": 10771,
     "own_caveRock_96503a": 700,
     "own_caveSky": 2
    },
-   "bytes": 3198412
+   "bytes": 3230500
   },
   {
    "name": "cavern_kunlun",
@@ -2970,9 +2991,9 @@
   "own_pondWater"
  ],
  "seconds": {
-  "build": 12.1,
-  "atlasBake": 2.9,
-  "export": 1.0
+  "build": 15.5,
+  "atlasBake": 2.5,
+  "export": 0.7
  },
  "sheet": "steamKit_caves",
  "size": 2048

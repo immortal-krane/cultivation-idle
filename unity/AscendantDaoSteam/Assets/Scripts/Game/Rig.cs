@@ -168,7 +168,7 @@ namespace AscendantDao.Game
             if (good && beast != null)
             {
                 Vector3 side;
-                foreach (var s in new[] { 2.4f, -2.4f }) if (Stand(floor + Quaternion.Euler(0, f.facing, 0) * new Vector3(s, 0, 0.5f), out side)) { mount.transform.SetPositionAndRotation(side, Quaternion.Euler(0, f.facing, 0)); break; }
+                if (!mount.Beside(floor, f.facing)) foreach (var s in new[] { 2.4f, -2.4f }) if (Stand(floor + Quaternion.Euler(0, f.facing, 0) * new Vector3(s, 0, 0.5f), out side)) { mount.transform.SetPositionAndRotation(side, Quaternion.Euler(0, f.facing, 0)); break; }
             }
             if (beast != null) beast.SetActive(true);
             capsule.enabled = true;
@@ -197,7 +197,7 @@ namespace AscendantDao.Game
                 if (follow != null) { follow.controls = controls; follow.sensitivity = Settings.LookSensitivity; follow.invertY = Settings.InvertY; follow.calm = Settings.CalmCamera; }
                 if (!Bench.Active) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
             }
-            if (mount != null) Breeze.Walks(mount.transform, 1.5f);
+            if (mount != null) { mount.master = walker; Breeze.Walks(mount.transform, 1.5f); }
             body = walker.GetComponent<CharacterController>();
             KeepSpawn();
             if (streamer != null)
@@ -258,7 +258,7 @@ namespace AscendantDao.Game
             if (flew && !walker.Flying && mount != null && !mount.Ridden)
             {
                 Vector3 side;
-                foreach (var s in new[] { 2.4f, -2.4f })
+                if (!mount.Beside(walker.transform.position, walker.transform.eulerAngles.y)) foreach (var s in new[] { 2.4f, -2.4f })
                     if (Stand(walker.transform.position + walker.transform.rotation * new Vector3(s, 0, 0.5f), out side)) { mount.transform.SetPositionAndRotation(side, walker.transform.rotation); break; }
             }
             flew = walker.Flying;

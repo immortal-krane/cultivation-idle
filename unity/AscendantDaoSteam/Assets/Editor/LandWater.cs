@@ -38,34 +38,100 @@ namespace AscendantDao.EditorTools
             return false;
         }
 
-        static void QuayTile(int a, int b)
+        // One side of a canal, every 2 m: where it is, which way is out, how wide the water, how high it stands, how high the stone lies, and whether there is stone.
+        sealed class Stone { public Dug c; public int way; public List<Vector2> at = new List<Vector2>(), out_ = new List<Vector2>(); public List<float> half = new List<float>(), wl = new List<float>(); public float[] y; public bool[] dry; }
+        static readonly List<Stone> stones = new List<Stone>();
+        // By field sample: how high the ground may stand under and beside the stone.
+        static readonly Dictionary<int, float> underStone = new Dictionary<int, float>();
+        static float[] stonesOn;
+
+        /// <summary>Works out the stone along the canals, once for each land, when everything stands. The kept ground (field) stays as it is, so whatever was
+        /// put down by it stays put; only the tiles' own ground is pressed down (Tile), or it came up through the paving in green wedges.</summary>
+        static void LayStones()
         {
-            if (canals.Count == 0) return; GameObject root = null; var face = KitMaterial("mm_stoneFoundation_97938a"); Material top; mmMats.TryGetValue("mm_alleyPaving", out top);
+            if (stonesOn == field) return;
+            stonesOn = field; stones.Clear(); underStone.Clear();
             foreach (var c in canals)
                 foreach (int way in new[] { 1, -1 })
                 {
-                    // Every 2 m: where the side is, which way is out, and how high the stone lies there.
-                    var at = new List<Vector2>(); var out_ = new List<Vector2>(); var half = new List<float>(); var wl = new List<float>(); var y = new List<float>();
+                    var s = new Stone { c = c, way = way }; stones.Add(s);
                     for (int i = 0; i < c.pts.Count - 1; i++)
                         for (int k = 0; k < 4; k++)
                         {
                             float t = k / 4f; int i0 = Mathf.Max(0, i - 1), i1 = Mathf.Min(c.pts.Count - 1, i + 2); var d = (c.pts[i1] - c.pts[i0]).normalized;
-                            var o = new Vector2(-d.y, d.x) * way; var p = Vector2.Lerp(c.pts[i], c.pts[i + 1], t);
-                            at.Add(p); out_.Add(o); half.Add(Mathf.Lerp(c.half[i], c.half[i + 1], t)); wl.Add(Mathf.Lerp(c.level[i], c.level[i + 1], t)); var q = p + o * (half[half.Count - 1] + Quay + 0.3f); y.Add(Hat(q.x, q.y));
+                            s.at.Add(Vector2.Lerp(c.pts[i], c.pts[i + 1], t)); s.out_.Add(new Vector2(-d.y, d.x) * way); s.half.Add(Mathf.Lerp(c.half[i], c.half[i + 1], t)); s.wl.Add(Mathf.Lerp(c.level[i], c.level[i + 1], t));
                         }
-                    for (int pass = 0; pass < 12; pass++) for (int i = 1; i < y.Count - 1; i++) y[i] = (y[i - 1] + y[i] + y[i + 1]) / 3f;
+                    int n = s.at.Count; s.y = new float[n]; s.dry = new bool[n];
+                    for (int i = 0; i < n; i++)
+                    {
+                        System.Func<float, Vector2> p = r => s.at[i] + s.out_[i] * (s.half[i] + r);
+                        // Open where another water comes in; from 2.2 m out, as nearer than that the canal's own edge can be met.
+                        s.dry[i] = true; for (float r = 2.2f; r <= Quay + 0.35f; r += 0.5f) { var q = p(r); if (WaterHere(q.x, q.y)) s.dry[i] = false; }
+                        // Between the ground at its back and the highest under it.
+                        float back = Hat(p(Quay + 0.3f).x, p(Quay + 0.3f).y), high = back; for (int k = 0; k < 7; k++) { var q = p(0.9f + 0.3f * k); high = Mathf.Max(high, Hat(q.x, q.y)); }
+                        s.y[i] = (back + high) * 0.5f;
+                    }
+                    // Evened out along each run of stone by itself: a canal's bed or a river at an opening does not pull it down.
+                    for (int pass = 0; pass < 12; pass++)
+                    {
+                        var was = (float[])s.y.Clone();
+                        for (int i = 0; i < n; i++) if (s.dry[i]) s.y[i] = ((i > 0 && s.dry[i - 1] ? was[i - 1] : was[i]) + was[i] + (i < n - 1 && s.dry[i + 1] ? was[i + 1] : was[i])) / 3f;
+                    }
+                    for (int i = 0; i < n; i++) s.y[i] += 0.08f;
+                    for (int i = 0; i < n - 1; i++) if (s.dry[i] && s.dry[i + 1]) PressUnder(s, i);
+                }
+            int pressed = 0; var ks = new List<int>(underStone.Keys);
+            foreach (int k in ks)
+            {
+                if (field[k] <= underStone[k]) { underStone.Remove(k); continue; }
+                // A road comes over the stone on its own ground, and a house's foot ends at the ground it was set on.
+                if (roadAt[k] > 0.3f || Blocked(new Vector2(X0 + k % FW, Z0 + k / FW), 1f)) underStone.Remove(k); else pressed++;
+            }
+            if (stones.Count > 0) report.Add("  quays: the ground pressed down under and beside the stone at " + pressed + " m2");
+        }
+
+        /// <summary>From 40 cm under the stone, 10 cm under it at its back edge, rising 1 in 2 behind it until it meets the bank.</summary>
+        static void PressUnder(Stone s, int i)
+        {
+            Vector2 a = s.at[i], ab = s.at[i + 1] - a; float far = Mathf.Max(s.half[i], s.half[i + 1]) + Quay + 2f, l2 = Mathf.Max(1e-6f, ab.sqrMagnitude);
+            int x0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.x, a.x + ab.x) - far - X0)), x1 = Mathf.Min(FW - 1, Mathf.CeilToInt(Mathf.Max(a.x, a.x + ab.x) + far - X0));
+            int z0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.y, a.y + ab.y) - far - Z0)), z1 = Mathf.Min(FH - 1, Mathf.CeilToInt(Mathf.Max(a.y, a.y + ab.y) + far - Z0));
+            for (int gz = z0; gz <= z1; gz++)
+                for (int gx = x0; gx <= x1; gx++)
+                {
+                    var q = new Vector2(X0 + gx, Z0 + gz) - a; float t = Vector2.Dot(q, ab) / l2; if (t < -0.5f || t > 1.5f) continue; t = Mathf.Clamp01(t);
+                    float r = Vector2.Dot(q - ab * t, Vector2.Lerp(s.out_[i], s.out_[i + 1], t)) - Mathf.Lerp(s.half[i], s.half[i + 1], t); if (r < -0.5f || r > Quay + 1.5f) continue;
+                    float cap = Mathf.Lerp(s.y[i], s.y[i + 1], t) + Mathf.Max(-0.4f, 0.5f * (r - Quay) - 0.1f), had; int k = gz * FW + gx;
+                    if (!underStone.TryGetValue(k, out had) || cap < had) underStone[k] = cap;
+                }
+        }
+
+        /// <summary>The ground a tile is made with: the kept ground, but under the stone of a quay.</summary>
+        static float TileGround(int gx, int gz)
+        {
+            float y = F(gx, gz), cap; if (canals.Count == 0) return y;
+            LayStones(); return gx >= 0 && gz >= 0 && gx < FW && gz < FH && underStone.TryGetValue(gz * FW + gx, out cap) ? Mathf.Min(y, cap) : y;
+        }
+
+        static void QuayTile(int a, int b)
+        {
+            if (canals.Count == 0) return; GameObject root = null; var face = KitMaterial("mm_stoneFoundation_97938a"); Material top; mmMats.TryGetValue("mm_alleyPaving", out top);
+            LayStones();
+            foreach (var q_ in stones)
+                {
+                    var c = q_.c; int way = q_.way; var at = q_.at; var out_ = q_.out_; var half = q_.half; var wl = q_.wl; var y = q_.y;
                     var s = new Soup();
-                    System.Func<int, bool> dry = i => { for (float r = 1.9f; r <= Quay + 0.3f; r += 0.5f) { var q = at[i] + out_[i] * (half[i] + r); if (WaterHere(q.x, q.y)) return false; } return true; }; // open where another water comes in
+                    System.Func<int, bool> dry = i => q_.dry[i];
                     System.Func<int, float, float, Vector3> v = (i, r, h) => { var q = at[i] + out_[i] * (half[i] + r); return new Vector3(q.x, h, q.y); };
                     for (int i = 0; i < at.Count - 1; i++)
                     {
-                        if (!InTile(at[i], a, b) || !dry(i) || !dry(i + 1)) continue; int j = i + 1; float ti = y[i] + 0.08f, tj = y[j] + 0.08f; var toWater = -new Vector3(out_[i].x, 0, out_[i].y);
+                        if (!InTile(at[i], a, b) || !dry(i) || !dry(i + 1)) continue; int j = i + 1; float ti = y[i], tj = y[j]; var toWater = -new Vector3(out_[i].x, 0, out_[i].y);
                         s.Face(face, toWater, 2f, v(i, 0.3f, wl[i] - 1.8f), v(j, 0.3f, wl[j] - 1.8f), v(j, 0.3f, tj - 0.2f), v(i, 0.3f, ti - 0.2f));
                         s.Face(face, Vector3.down, 2f, v(i, 0.3f, ti - 0.2f), v(j, 0.3f, tj - 0.2f), v(j, 0.1f, tj - 0.2f), v(i, 0.1f, ti - 0.2f));
                         s.Face(face, toWater, 2f, v(i, 0.1f, ti - 0.2f), v(j, 0.1f, tj - 0.2f), v(j, 0.1f, tj), v(i, 0.1f, ti));
                         s.Face(face, Vector3.up, 2f, v(i, 0.1f, ti), v(j, 0.1f, tj), v(j, 0.6f, tj), v(i, 0.6f, ti));
                         s.Face(top ?? face, Vector3.up, 2f, v(i, 0.6f, ti), v(j, 0.6f, tj), v(j, Quay, tj), v(i, Quay, ti));
-                        s.Face(face, -toWater, 2f, v(i, Quay, ti), v(j, Quay, tj), v(j, Quay, tj - 0.6f), v(i, Quay, ti - 0.6f));
+                        s.Face(face, -toWater, 2f, v(i, Quay, ti), v(j, Quay, tj), v(j, Quay, tj - 1f), v(i, Quay, ti - 1f));
                         foreach (int e in new[] { i, j }) // its ends, where it stops at an opening
                         {
                             int n = e == i ? i - 1 : j + 1; if (n >= 0 && n < at.Count && dry(n)) continue; float t = e == i ? ti : tj; var along = (at[e] - at[e == i ? j : i]).normalized; var to = new Vector3(along.x, 0, along.y);

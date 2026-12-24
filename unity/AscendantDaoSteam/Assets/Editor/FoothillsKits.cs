@@ -94,6 +94,7 @@ namespace AscendantDao.EditorTools
                 kitPicks.Add(pick); kitted.Add(f);
                 string uk = pick.v != null ? pick.v.name : pick.model.name; int u; used.TryGetValue(uk, out u); used[uk] = u + 1;
             }
+            Reopen();
             WallPicks();
             BridgePicks();
             SectSpanPicks();
@@ -111,6 +112,7 @@ namespace AscendantDao.EditorTools
             }
             Tally("kit district: buildings from the kits", kitPicks.Count);
             Doorsteps();
+            TowersWalledIn(); RailsClear();
             MarketDress();
             StreetDress();
             Gardens();
@@ -350,7 +352,7 @@ namespace AscendantDao.EditorTools
                 int walled = -1; total = 0; cut.Clear();
                 foreach (var k in kitPicks)
                 {
-                    k.closed = false; foreach (var t in TooTight) if ((k.f.c + t).sqrMagnitude < 2f) k.closed = true;
+                    k.closed = (k.f.c + new Vector2(238, -149)).sqrMagnitude < 2f; // the way out of its door is up a bank too steep to walk ("Check the insides", 2026-12-23)
                     if (OpenOf(k) == null || !InCity(k.f.c) || Deep(OpenOf(k))) continue; // a great building's doors are gone to by "Check the insides"
                     float hw, hd, walk; PickSize(k, out hw, out hd, out walk); var n = FwdOf(k.yaw); int best = -1; total++;
                     float stand = k.v == null ? walk + 1.6f : k.v.kit == "shop" ? walk + 0.5f : k.v.wealth == 2 ? 1.8f : 1.35f; foreach (float o in new[] { stand, stand + 0.25f }) { var q = k.f.c + n * (hd + o) + new Vector2(n.y, -n.x) * DoorX(k); int ix = Mathf.RoundToInt((-q.x - cityBox.xMin) / C), iz = Mathf.RoundToInt((-q.y - cityBox.yMin) / C); if (ix < 0 || iz < 0 || ix >= w || iz >= h) continue; int i = iz * w + ix; if (cost[i] < int.MaxValue && (best < 0 || cost[i] < cost[best])) best = i; }
@@ -369,8 +371,39 @@ namespace AscendantDao.EditorTools
             report.Add("    on foot from the streets: " + (total - cut.Count) + " of " + total + " doors, " + made + " gateways made for it" + (cut.Count > 0 ? "; houses on every side of " + string.Join(", ", cut) : ""));
         }
         static readonly Foot YardWall = new Foot();
-        /// <summary>Houses (metres E, N) whose doors a body cannot get to for a neighbour's wall or a cliff, as "Check the insides" found: they stay scenery.</summary>
-        static readonly Vector2[] TooTight = { new Vector2(238, -149), new Vector2(73, 179), new Vector2(-238, -30), new Vector2(215, 138) };
+
+        /// <summary>A house of Cloudrest whose door a body could not get to, and what gives it room: `other` puts its door at the other end of
+        /// its front, `about` turns it round and moves it that many metres toward where its front was, `cut` opens a yard wall there.</summary>
+        sealed class Tight { public string house; public Vector2 at, cut; public bool other; public float about; }
+        static readonly Tight[] Tights = {
+            new Tight { house = "resPoorC", at = new Vector2(151, 49), other = true },
+            new Tight { house = "shopPoorB", at = new Vector2(215, 138), about = 1.6f }, // to face south
+            new Tight { house = "resRichC", at = new Vector2(73, 179), about = 1.4f }, // to face west
+            new Tight { house = "shopCommonA", at = new Vector2(-238, -30), cut = new Vector2(-244.25f, -26.7f) }, // the yard's north wall ended right before its door
+        };
+
+        /// <summary>Once every house is chosen, so that the same ones stand here and beside them; before doorsteps, gateways, grass and people.</summary>
+        static void Reopen()
+        {
+            if (land.id != "azureFoothills") return;
+            foreach (var t in Tights)
+            {
+                string who = t.house + " " + t.at.x + " E " + t.at.y + " N";
+                var k = kitPicks.Find(o => o.v != null && o.v.name == t.house && (o.f.c + t.at).sqrMagnitude < 2f);
+                if (k == null) { report.Add("    NOT FOUND, so its door is not eased: " + who); continue; }
+                if (t.other) k.mirror = !k.mirror;
+                if (t.about > 0f)
+                {
+                    k.f.c += FwdOf(k.yaw) * t.about; k.at = new Vector3(k.f.c.x, k.at.y, k.f.c.y); k.yaw += 180f;
+                }
+                if (t.cut != Vector2.zero)
+                {
+                    int i = fences.FindIndex(w => InFoot(w, U(t.cut), 0.4f)); if (i < 0) { report.Add("    NO YARD WALL to open by " + who); continue; }
+                    Gateway(i, Vector2.Dot(U(t.cut) - fences[i].c, Az(fences[i].yaw)));
+                }
+                report.Add("    its door given room: " + who + (t.other ? ", mirrored" : t.about > 0f ? ", turned about, now " + (-k.f.c.x).ToString("0.0") + " E " + (-k.f.c.y).ToString("0.0") + " N" : ", the yard wall opened"));
+            }
+        }
 
         /// <summary>A whole model (the web game's buildings) on a footprint: facing the street, scaled evenly to fill it.</summary>
         static KitPick ModelFit(Foot f, string name)

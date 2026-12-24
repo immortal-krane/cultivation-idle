@@ -205,7 +205,7 @@ def home(spec, sockets, r, plaster):
     # The hall: the table on the side away from the door.
     inner = -s * X + s * (1.3 if well else 0.0)
     tx = -s * 2.1 if middle else (inner + dx - s * 0.75) / 2
-    ty = y0 + (yp - y0) * 0.45
+    ty = y0 + (yp - y0) * (0.5 if well else 0.45)  # with a stair, room to pass between the table and the altar, on a plot squeezed to 0.88 of the depth too
     T = r.at(tx, ty, z)
     lamp(r, tx, ty, top - 0.2, drop=0.55, reach=6.5)
     rug(r, shift(T, z=0.016), 2.4, 2.4)

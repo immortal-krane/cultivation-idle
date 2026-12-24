@@ -34,15 +34,16 @@ Shader "AscendantDao/Ink"
         float3 At(float2 uv) { return ComputeWorldSpacePosition(uv, SampleSceneDepth(uv), UNITY_MATRIX_I_VP); }
 
         // How much of a cliff a fold in the ground is: 1 when its near side is itself steep (a face seen from below), or
-        // when one looks down over it and what is seen past it lies many metres lower (a cliff's lip). `away` is the
-        // step on the picture from the far side to the near one.
+        // when one looks down over it and what is seen past it lies many metres lower (a cliff's lip). A lip breaks off: the
+        // ground before it is still seen from above. A knoll's crest rolls away until the eye only grazes it, and has no line.
+        // `away` is the step on the picture from the far side to the near one.
         float Cliff(float2 uv, float2 away, float drop)
         {
             float2 shape = _ScreenParams.xy / _ScreenParams.yx, side = float2(-away.y, away.x) * shape.yx, a = uv + away * 2;
             float3 p = At(a), along = At(uv + away * 4) - p;
-            float flat_ = max(abs(normalize(cross(along, At(a + side * 2) - p)).y), abs(normalize(cross(along, At(a - side * 2) - p)).y));
-            float down = -normalize(p - _WorldSpaceCameraPos).y;
-            return max(1 - smoothstep(0.6, 0.76, flat_), smoothstep(0.17, 0.3, down) * smoothstep(5.0, 10.0, drop)); // steeper than 40 to 53 degrees; or looking 10 to 17 degrees down over a drop of 5 to 10 m
+            float3 n1 = normalize(cross(along, At(a + side * 2) - p)), n2 = normalize(cross(along, At(a - side * 2) - p)), n = abs(n1.y) > abs(n2.y) ? n1 : n2, look = normalize(p - _WorldSpaceCameraPos);
+            float down = -look.y, breaks = smoothstep(0.5, 0.8, abs(dot(n, look)) / max(down, 0.001)); // 1: as flat as level ground looks from here
+            return max(1 - smoothstep(0.6, 0.76, abs(n.y)), smoothstep(0.17, 0.3, down) * smoothstep(5.0, 10.0, drop) * breaks); // steeper than 40 to 53 degrees; or looking 10 to 17 degrees down over a drop of 5 to 10 m
         }
 
         ENDHLSL

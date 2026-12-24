@@ -52,7 +52,14 @@ namespace AscendantDao.EditorTools
                 float sill = d.DoorAt.y; var start = front.DoorAt + fwd * (d.Great ? front.ways[0].step : d.kind == Doorway.Kind.Shop ? 2.4f : d.kind == Doorway.Kind.Teahouse ? 3f : d.kind == Doorway.Kind.Inn ? 5.6f * d.transform.localScale.z : 1.8f); if (d.Great) for (float s = front.ways[0].step; s > 0.35f && Physics.CheckCapsule(start + Vector3.up * 0.69f, start + Vector3.up * 1.45f, 0.4f, FollowCamera.Solid, QueryTriggerInteraction.Ignore); s -= 0.1f) start = front.DoorAt + fwd * (s - 0.1f); // a door on a gallery: begin on its boards, not in its rail
                 RaycastHit hit; if (Physics.Raycast(start + Vector3.up * 1.6f, Vector3.down, out hit, 5f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) start.y = hit.point.y;
                 var from = new Dictionary<Vector3Int, Vector3Int>(); var at = new Dictionary<Vector3Int, Vector3>(); Flood(d, false, start, from, at);
+                // Not one step indoors: the spot before the door is on a neighbour's stone foot. Begin nearer the door or half a step aside, as one would come in; that one gets away from the door into the open is still asked for below.
+                for (int k = 0; !d.Great && k < 12 && !at.Values.Any(p => d.Under(p)); k++)
+                {
+                    var s = front.DoorAt + fwd * (1.6f - 0.2f * (k / 3)) + d.transform.right * new[] { 0f, 0.4f, -0.4f }[k % 3]; if (Physics.Raycast(s + Vector3.up * 1.6f, Vector3.down, out hit, 5f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) s.y = hit.point.y;
+                    from.Clear(); at.Clear(); Flood(d, false, s, from, at); if (at.Values.Any(p => d.Under(p))) start = s;
+                }
                 var from2 = new Dictionary<Vector3Int, Vector3Int>(); var at2 = new Dictionary<Vector3Int, Vector3>(); Flood(d, true, start, from2, at2);
+                var fine = new Dictionary<Vector3Int, Vector3>[2]; var fineFrom = new Dictionary<Vector3Int, Vector3Int>[2];
                 float reach = Reach(d); int inside = at.Values.Count(p => d.Inside(p)), up = at.Values.Count(p => d.Inside(p) && p.y > sill + 2f); int got = 0; var faults = new List<string>();
                 for (int k = 0; k < d.ways.Length; k++) if (!at.Values.Any(p => Flat(p - d.ways[k].at.position) < 0.5f && Mathf.Abs(p.y - d.ways[k].at.position.y) < 0.4f)) { bad++; faults.Add("door " + k + " at " + d.transform.InverseTransformPoint(d.ways[k].at.position).ToString("0.0") + " cannot be walked through"); }
                 if (d.Great && plan.places.Length == 0) { bad++; faults.Add("no places in its room, so nothing shows that one can walk in it"); }
@@ -61,9 +68,11 @@ namespace AscendantDao.EditorTools
                     seats++; var want = d.transform.TransformPoint(plan.places[i].at); if (plan.places[i].act == "sleep") want.y -= 0.5f;
                     string name = plan.places[i].act + " " + i + " at " + plan.places[i].at.ToString("0.0"), fault = null;
                     // Two ways to look for the way there (keeping clear of a stair's side, or not); the body has to walk it there and back.
-                    foreach (bool clear in new[] { true, false })
+                    // What that misses is looked for once more on a grid twice as fine: a gap a body just fits through can fall between the coarse one's steps.
+                    for (int look2 = 0; look2 < 4; look2++)
                     {
-                        var A = clear ? at2 : at; var F = clear ? from2 : from; float near = float.MaxValue; var end = default(Vector3Int);
+                        if (look2 >= 2 && fine[look2 - 2] == null) { fineFrom[look2 - 2] = new Dictionary<Vector3Int, Vector3Int>(); fine[look2 - 2] = new Dictionary<Vector3Int, Vector3>(); Flood(d, look2 == 2, start, fineFrom[look2 - 2], fine[look2 - 2], 0.4f, Cell * 0.5f); }
+                        var A = look2 == 0 ? at2 : look2 == 1 ? at : fine[look2 - 2]; var F = look2 == 0 ? from2 : look2 == 1 ? from : fineFrom[look2 - 2]; float near = float.MaxValue; var end = default(Vector3Int);
                         foreach (var kv in A) if (Mathf.Abs(kv.Value.y - want.y) < 0.6f) { float m = Away(kv.Value, want, plan.places[i].act == "sleep" ? d.transform.TransformVector(plan.places[i].facing) * 1.7f : Vector3.zero); if (m < near) { near = m; end = kv.Key; } } // a bed: anywhere along it
                         if (near > (plan.places[i].act == "sleep" ? 1.6f : 1.25f)) { fault = near > 99f ? "its floor is never reached" : "nearest " + near.ToString("0.0") + " m"; continue; }
                         var way = new List<Vector3>(); for (var c = end; ; c = F[c]) { way.Add(A[c]); if (F[c] == c) break; }
@@ -106,7 +115,7 @@ namespace AscendantDao.EditorTools
         static float Reach(Doorway d) { return Mathf.Max(12f, (d.Great ? d.about : Flat(d.within.extents)) + 3f); }
 
         /// <summary>Every spot a body can get to from `start`, a step of 0.3 m up or down at a time, in and just before the building.</summary>
-        static void Flood(Doorway d, bool clear, Vector3 start, Dictionary<Vector3Int, Vector3Int> from, Dictionary<Vector3Int, Vector3> at, float wide = 0.4f)
+        static void Flood(Doorway d, bool clear, Vector3 start, Dictionary<Vector3Int, Vector3Int> from, Dictionary<Vector3Int, Vector3> at, float wide = 0.4f, float cell = Cell)
         {
             float reach = Reach(d); var axis = d.transform.rotation; var queue = new Queue<Vector3Int>(); var first = new Vector3Int(0, 0, 0);
             from[first] = first; at[first] = start; queue.Enqueue(first);
@@ -115,7 +124,7 @@ namespace AscendantDao.EditorTools
                 var c = queue.Dequeue(); var p = at[c];
                 foreach (var s in new[] { new Vector2Int(1, 0), new Vector2Int(-1, 0), new Vector2Int(0, 1), new Vector2Int(0, -1) })
                 {
-                    var q = start + axis * new Vector3((c.x + s.x) * Cell, 0, (c.z + s.y) * Cell); q.y = p.y; RaycastHit h;
+                    var q = start + axis * new Vector3((c.x + s.x) * cell, 0, (c.z + s.y) * cell); q.y = p.y; RaycastHit h;
                     if (Flat(q - d.transform.position) > reach) continue;
                     if (!Physics.SphereCast(q + Vector3.up * 0.75f, 0.12f, Vector3.down, out h, 1.2f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) || Mathf.Abs(h.point.y - p.y) > (h.collider.name.Contains("_RAMP") ? 0.2f : 0.31f)) continue; // up a stair from its foot, not over its side
                     q.y = h.point.y;

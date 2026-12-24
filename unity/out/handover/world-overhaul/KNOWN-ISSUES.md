@@ -2,6 +2,13 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
+## Part B2 (2026-12-23): packed, NOT checked in the game
+Faults known from the editor alone; the list of what is unchecked is at the top of `SESSION-HANDOVER.md`.
+- Blackwind, the blood tower at 2404 W, 3466 S: 2 to 3 m of nothing between its deck and both boardwalks.
+- Cloudrest's east gate: the door of its guardroom stair opens on a strip of river bank, reached only by wading or flying.
+- Cloudrest, the house at 109 E, 69 S: two of its four places cannot be reached.
+- Four of Cloudrest's wall and corner towers and the house at 238 E, 149 S stay shut, on purpose.
+
 ## Part B1 (2026-12-23, run b1, pack of 14:27)
 **Closed by this pack:** one can enter the Tower of Six Roads, the Red Gate, the caravanserai, the customs house, the corner tower and Kilnrow's mine; the feet stand on the flying sword; the leaves of a tree let one see the fight; ores can be told apart, red ones on red rock too; chimney smoke can be seen.
 **Open:**

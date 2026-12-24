@@ -158,8 +158,12 @@ namespace AscendantDao.Game
             visual.position += Vector3.up * (GroundOffset - soleOffset);
         }
 
+        /// <summary>The frame they were last set down somewhere else and not walked there: an array, a ferry, a save come back to (Weather.cs).</summary>
+        public int Jumped { get; private set; } = -100;
+
         public void Teleport(Vector3 at, float facingDeg)
         {
+            if ((at - transform.position).sqrMagnitude > 30f * 30f) Jumped = Time.frameCount;
             if (body == null) body = GetComponent<CharacterController>();
             body.enabled = false;
             transform.SetPositionAndRotation(at, Quaternion.Euler(0, facingDeg, 0));

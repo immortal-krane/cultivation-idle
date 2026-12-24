@@ -40,6 +40,10 @@ Shader "AscendantDao/GroundTerrain"
 
         [HideInInspector] _TerrainHolesTexture("Holes Map (RGB)", 2D) = "white" {}
 
+        // The grass trial round Cloudrest (Turf.cs, Editor/TurfTrial.cs): both change nothing where they are not set.
+        [HideInInspector] _Turf("Turf", 2D) = "linearGrey" {}
+        [HideInInspector] _TurfNormal("Turf Normal", 2D) = "bump" {}
+
         [ToggleUI] _EnableInstancedPerPixelNormal("Enable Instanced per-pixel normal", Float) = 1.0
     }
 
@@ -108,6 +112,28 @@ Shader "AscendantDao/GroundTerrain"
             #include "LandTint.hlsl"
             #include "Shade.hlsl"
             float _Wet; // Weather.cs
+            float4 _TurfHow; // Turf.cs: the grain's strength, the normal's, how far round the world's middle, and over how many metres it ends there; all 0: off
+            TEXTURE2D(_Turf); TEXTURE2D(_TurfNormal);
+
+            // Light and dark in the grass near the eye, round Cloudrest, which stands at the world's middle. x: what the colour is multiplied by; yz: how the ground leans.
+            half3 Turf(float3 p, half green)
+            {
+                half much = _TurfHow.x + _TurfHow.y > 0 ? green * (1 - smoothstep(_TurfHow.z, _TurfHow.z + _TurfHow.w, length(p.xz))) * (1 - smoothstep(12, 40, distance(p, _WorldSpaceCameraPos))) : 0;
+                float2 a = p.xz / 2.5, dx = ddx(a), dy = ddy(a); half3 turf = half3(1, 0, 0); // 2.5 m: the photo's own size
+                [branch] if (much > 0.01)
+                {
+                    // Read twice, turned and larger, in patches of a few metres, so that no square shows.
+                    const float2x2 turn = float2x2(0.8, -0.6, 0.6, 0.8); float2 b = mul(turn, a) * 0.73 + 0.37, bx = mul(turn, dx) * 0.73, by = mul(turn, dy) * 0.73;
+                    half pick = smoothstep(0.35, 0.65, SnowNoise(p.xz * 0.35));
+                    turf.x = lerp(1, lerp(SAMPLE_TEXTURE2D_GRAD(_Turf, sampler_Splat0, a, dx, dy).r, SAMPLE_TEXTURE2D_GRAD(_Turf, sampler_Splat0, b, bx, by).r, pick) * 2, much * _TurfHow.x);
+                    [branch] if (_TurfHow.y > 0)
+                    {
+                        half2 na = UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_TurfNormal, sampler_Splat0, a, dx, dy)).xy, nb = mul(UnpackNormal(SAMPLE_TEXTURE2D_GRAD(_TurfNormal, sampler_Splat0, b, bx, by)).xy, (half2x2)turn); // turned back again
+                        turf.yz = lerp(na, nb, pick) * much * _TurfHow.y;
+                    }
+                }
+                return turf;
+            }
 
             half4 GroundFragment(Varyings IN) : SV_Target
             {
@@ -133,6 +159,7 @@ Shader "AscendantDao/GroundTerrain"
                     diffuse.rgb += splat.a * _DiffuseRemapScale3.rgb * (lerp(fine, lerp(fine * (whole / max(blot, 0.02)), average, far) * broad, even) - fine);
                 }
                 half3 albedo = LandGround(diffuse.rgb, splat, IN.positionWS);
+                half3 turf = Turf(IN.positionWS, splat.r + splat.g); albedo *= turf.x; normalTS = normalize(normalTS + half3(turf.yz, 0));
                 half smoothness = dot(splat, lerp(shine, half4(masks[0].a, masks[1].a, masks[2].a, masks[3].a), hasMask));
                 half4 open4 = half4(_MaskMapRemapScale0.g + _MaskMapRemapOffset0.g, _MaskMapRemapScale1.g + _MaskMapRemapOffset1.g, _MaskMapRemapScale2.g + _MaskMapRemapOffset2.g, _MaskMapRemapScale3.g + _MaskMapRemapOffset3.g);
                 half occlusion = dot(splat, lerp(open4, half4(masks[0].g, masks[1].g, masks[2].g, masks[3].g), hasMask));
