@@ -1,0 +1,48 @@
+# venomJungle: for the land pass; street and road points are from venomJungle-road-ways.txt (2026-12-18), places from venomJungle-report.txt
+# name how east north up yaw pitch far [hour]
+# streets
+camp-st1                   stand 4834.6 -5399.3 0 106 8 6 hour=10
+camp-st2                   stand 4806.4 -5359.1 0 358 8 6 hour=10
+camp-st3                   stand 4765.7 -5388.3 0 109 8 6 hour=10
+camp-night                 stand 4834.6 -5399.3 0 106 8 6 hour=21
+fern-st1                   stand 4952.5 -4979.1 0 352 8 6 hour=10
+fern-quay                  stand 5019.4 -5001.3 0 346 8 6 hour=10
+mist-st1                   stand 6195.3 -5204.2 0 105 8 6 hour=10
+mist-st2                   stand 6149.1 -5192.3 0 111 8 6 hour=10
+salt-st1                   stand 4553.7 -6614 0 292 8 6 hour=10
+salt-st2                   stand 4538.6 -6534.1 0 105 8 6 hour=10
+# borders: each arch from inside and from the border side
+b-battle                   stand 3050.3 -4522.1 0 330 8 6 hour=10
+b-battle-back              stand 2955.1 -4364.6 0 136 8 6 hour=10
+b-mirage                   stand 5520 -4144.9 0 69 8 6 hour=10
+b-mirage-back              stand 5641.6 -4101.8 0 251 8 6 hour=10
+b-war-west                 stand 4719.2 -4009.1 0 261 8 6 hour=10
+b-war-east                 stand 5004.9 -4000.3 0 94 8 6 hour=10
+war-halt                   stand 4799.1 -3981.6 0 81 8 6 hour=10
+country1                   stand 4109.4 -5091.2 0 137 8 6 hour=10
+country2                   stand 5058.6 -4707.6 0 30 8 6 hour=10
+country3                   stand 3599.9 -6588.4 0 261 8 6 hour=10
+# lone places
+mother                     stand 4439.8 -5591.9 0 212 8 6 hour=10
+idol                       stand 3969.9 -5298.2 0 237 6 6 hour=10
+vineGate                   stand 3571.6 -4934.7 0 161 6 6 hour=10
+penA                       stand 4630.3 -5224.5 0 349 6 6 hour=10
+garden                     stand 6749.5 -5554.7 0 156 8 6 hour=10
+hollow                     stand 7070.2 -5068.2 0 83 8 6 hour=10
+pools                      stand 3749.5 -5585.9 0 196 6 6 hour=10
+nest                       stand 4677.8 -6216.3 0 101 8 6 hour=10
+sectHall                   stand 4637 -5178.6 0 347 6 6 hour=10
+gorgeLookout               stand 5467.3 -5166.5 0 212 6 6 hour=10
+# added 2026-12-22 (second look): where one arrives, the two cuttings that were eased, and each hidden find from 3 m off. The finds are at the places of the 2026-12-18 dry run: put them right from the next one
+arrive                     stand 4788.4 -5395 0 98 8 6 hour=10
+cut-mirage                 stand 4925 -5361 0 48 8 6 hour=10
+cut-mirage-back            stand 4985 -5297 0 196 8 6 hour=10
+cut-pens                   stand 6051 -5187 0 95 8 6 hour=10
+jungleUrn                  stand 3940 -5318.2 0 33 14 3 hour=10
+jungleHollow               stand 4425.4 -5645.8 0 250 10 6 hour=10
+jungleBones                stand 6906.6 -4258.5 0 289 14 3 hour=10
+# moved 2026-12-23 to where the last build stands (judging the n16a pictures); not yet tried in the game: cut-mirage-back, jungleBones, jungleHollow
+mother-air               eye 4440 -5590 26 212 8 0 hour=10
+mother-night             eye 4440 -5590 20 212 4 0 hour=21
+perch-near               stand 4806 -5320 0 0 -8 7 hour=10
+fern-night               stand 4952.5 -4979.1 0 352 8 6 hour=21

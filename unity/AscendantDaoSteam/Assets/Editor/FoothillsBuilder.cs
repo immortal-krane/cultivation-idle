@@ -141,17 +141,52 @@ namespace AscendantDao.EditorTools
         static readonly string[] LayerNames = { "grass", "meadow", "rock", "earth" };
         static readonly string[] LayerColours = { "#66843f", "#97a95c", "#7c867b", "#a38a5c" }; // azureFoothills.json: low, mid, high (a little darker, as the painting and the far range), earth
 
+        static bool[] specks; // where a steep spot is too small to be painted as rock
+
+        /// <summary>How far the ground is rock for being steep (0 to 1); where the rough world marks rocky ground, on the steeper slopes only, so terraces and shoulders stay green.</summary>
+        static float SteepRock(int gx, int gz)
+        {
+            float dx = (F(gx + 1, gz) - F(gx - 1, gz)) / 2f, dz = (F(gx, gz + 1) - F(gx, gz - 1)) / 2f, slope = Mathf.Sqrt(dx * dx + dz * dz);
+            if (slope <= 0.4f) return 0f;
+            return Mathf.Max(Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.62f, 0.95f, slope)), 0.35f * RockCover(X0 + gx, Z0 + gz) * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.4f, 0.75f, slope)));
+        }
+
+        /// <summary>
+        /// A land that asks for it ("look": "specks", in square metres) has no rock painted on steep spots smaller than that:
+        /// a few metres of bank beside a road are a dark smear on the sand, not a rock. A spot that runs on into another land is left.
+        /// </summary>
+        static void Specks()
+        {
+            specks = null; var look = land.plan["look"]; float least = look == null ? 0f : Num(look, "specks", 0f); if (least <= 0f) return;
+            var seen = new bool[FW * FH]; var small = new bool[FW * FH]; var part = new List<int>(); int parts = 0, cells = 0;
+            for (int k = 0; k < seen.Length; k++) seen[k] = SteepRock(k % FW, k / FW) <= 0.05f; // what is no rock need not be looked at
+            for (int from = 0; from < seen.Length; from++)
+            {
+                if (seen[from]) continue;
+                part.Clear(); part.Add(from); seen[from] = true;
+                for (int i = 0; i < part.Count; i++)
+                    for (int dz = -1; dz <= 1; dz++)
+                        for (int dx = -1; dx <= 1; dx++)
+                        {
+                            int x = part[i] % FW + dx, z = part[i] / FW + dz; if (x < 0 || z < 0 || x >= FW || z >= FH) continue;
+                            int q = z * FW + x; if (!seen[q]) { seen[q] = true; part.Add(q); }
+                        }
+                if (part.Count >= least || part.Exists(k => !land.own.Contains(new Vector2Int(A0 + k % FW / Size, B0 + k / FW / Size)))) continue;
+                foreach (int k in part) small[k] = true; parts++; cells += part.Count;
+            }
+            specks = small; report.Add("  look: " + parts + " steep spots smaller than " + least + " m2 are not painted as rock (" + (cells / 10000f).ToString("0.0") + " ha)");
+        }
+
         /// <summary>The ground's cover at a field sample: grass, a drier meadow in broad patches and up high, rock where steep, earth by water.</summary>
         static float[] Paint(int gx, int gz)
         {
             float x = X0 + gx, z = Z0 + gz, y = F(gx, gz);
             float dx = (F(gx + 1, gz) - F(gx - 1, gz)) / 2f, dz = (F(gx, gz + 1) - F(gx, gz - 1)) / 2f;
             float slope = Mathf.Sqrt(dx * dx + dz * dz);
-            // Rock where steep; where the rough world marks rocky ground, on the steeper slopes only, so terraces and shoulders stay green.
             float gravel = gravelAt != null ? gravelAt[gz * FW + gx] : 0f;
             float road = roadAt != null ? roadAt[gz * FW + gx] : 0f;
             // Gravel (beaches and islands) reads as rock grains through earth.
-            float rock = Mathf.Max(Mathf.Max(Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.62f, 0.95f, slope)), 0.35f * RockCover(x, z) * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.4f, 0.75f, slope))), 0.42f * gravel);
+            float rock = Mathf.Max(specks != null && specks[gz * FW + gx] ? 0f : SteepRock(gx, gz), 0.42f * gravel);
             const float snow = 0;
             float soil = soilAt != null ? soilAt[gz * FW + gx] : 0f;
             if (hasCity && InCity(new Vector2(x, z))) soil = Mathf.Max(soil, 0.3f + 0.4f * Mathf.PerlinNoise(x / 11f + 3.7f, z / 11f + 8.1f)); // look lane: a city's ground is trodden

@@ -1,0 +1,122 @@
+== under 09:36:50
+exit 0
+pass 30
+== gaits 09:45:17
+exit 0
+pass 16
+== folk 09:47:58
+exit 0
+exceptions in the log: 0
+pass 136
+== hunts 09:53:46
+exit 0
+FAIL the picture "fight" shows it: the player 99%, the other 15% in view
+exceptions in the log: 0
+pass 27
+== last 09:56:12
+exit 0
+pass 0
+== views-soulValley 10:00:26
+exit 0
+pass 0
+== views-ghostlightFens 10:04:38
+exit 0
+pass 0
+== views-fallenBattlefield 10:09:44
+exit 0
+pass 0
+== views-cloudpiercer 10:14:37
+exit 0
+pass 0
+== views-leviathanCoast 10:19:02
+exit 0
+pass 0
+== views-southernWilds 10:24:41
+exit 0
+pass 0
+== views-frostpeak 10:28:46
+exit 0
+pass 0
+== versions 10:33:18
+exit 0
+exceptions in the log: 0
+exceptions in the log: 0
+exceptions in the log: 0
+exceptions in the log: 0
+exceptions in the log: 0
+exceptions in the log: 0
+pass 9
+== acts 10:34:31
+exit 0
+1 wrong of 26
+FAIL bench stove_: Making Steamed Spirit Rice, 3 Steamed Spirit Rice, 1 Fine Steamed Spirit Rice, 40 experience, 3 strokes by hand, 3 by itself goes on after they walk away; is not laid down ();
+exceptions in the log: 0
+pass 27
+== story-soulValley 10:43:36
+exit 0
+== soulValley 0 wrong of 19
+exceptions in the log: 0
+pass 19
+== after soulValley 10:46:23
+soulValley: 36 of 36 pictures in unity/out/batch-soulValley-views-soulValley
+soulValley: 0 contact sheets
+10:57:35 DONE batch soulValley: soulValley; nothing failed. Read batch/log/batch-soulValley-summary.txt
+== story-ghostlightFens 10:57:36
+exit 0
+== ghostlightFens 0 wrong of 18
+exceptions in the log: 0
+pass 18
+== after ghostlightFens 11:00:30
+ghostlightFens: 45 of 45 pictures in unity/out/batch-ghostlightFens-views-ghostlightFens
+ghostlightFens: 0 contact sheets
+11:14:43 DONE batch ghostlightFens: ghostlightFens; nothing failed. Read batch/log/batch-ghostlightFens-summary.txt
+== story-fallenBattlefield 11:14:44
+exit 0
+== fallenBattlefield 1 wrong of 22
+LOOK could not bring about lair|terror_fallenBattlefield (lair|terror_fallenBattlefield)
+FAIL generalStands/laid: spoke with weiZhaoyan:  at 10.0
+exceptions in the log: 0
+pass 20
+== after fallenBattlefield 11:18:43
+fallenBattlefield: 42 of 42 pictures in unity/out/batch-fallenBattlefield-views-fallenBattlefield
+fallenBattlefield: 0 contact sheets
+11:38:34 DONE batch fallenBattlefield: fallenBattlefield; nothing failed. Read batch/log/batch-fallenBattlefield-summary.txt
+== story-cloudpiercer 11:38:35
+exit 0
+== cloudpiercer 1 wrong of 16
+LOOK could not bring about lair|terror_cloudpiercer (lair|terror_cloudpiercer)
+FAIL stairBreaker/after: stood at stairFoot at 10.0
+exceptions in the log: 0
+pass 14
+== after cloudpiercer 11:41:24
+cloudpiercer: 38 of 38 pictures in unity/out/batch-cloudpiercer-views-cloudpiercer
+cloudpiercer: 0 contact sheets
+11:53:16 DONE batch cloudpiercer: cloudpiercer; nothing failed. Read batch/log/batch-cloudpiercer-summary.txt
+== story-leviathanCoast 11:53:17
+exit 0
+== leviathanCoast 0 wrong of 27
+exceptions in the log: 0
+pass 27
+== after leviathanCoast 11:56:37
+leviathanCoast: 49 of 49 pictures in unity/out/batch-leviathanCoast-views-leviathanCoast
+leviathanCoast: 0 contact sheets
+12:09:48 DONE batch leviathanCoast: leviathanCoast; nothing failed. Read batch/log/batch-leviathanCoast-summary.txt
+== story-southernWilds 12:09:49
+exit 0
+== southernWilds 0 wrong of 20
+exceptions in the log: 0
+pass 20
+== after southernWilds 12:12:37
+southernWilds: 35 of 35 pictures in unity/out/batch-southernWilds-views-southernWilds
+southernWilds: 0 contact sheets
+12:20:26 DONE batch southernWilds: southernWilds; nothing failed. Read batch/log/batch-southernWilds-summary.txt
+== story-frostpeak 12:20:26
+exit 0
+== frostpeak 0 wrong of 19
+exceptions in the log: 0
+pass 19
+== after frostpeak 12:23:15
+frostpeak: 39 of 39 pictures in unity/out/batch-frostpeak-views-frostpeak
+frostpeak: 0 contact sheets
+12:38:12 DONE batch frostpeak: frostpeak; nothing failed. Read batch/log/batch-frostpeak-summary.txt
+== ALL DONE 12:38:12

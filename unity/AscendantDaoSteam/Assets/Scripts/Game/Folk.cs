@@ -113,6 +113,9 @@ namespace AscendantDao.Game
         public string Near_ { get { return near != null ? near.Key : ""; } }
         public string Spoke { get { return Time.unscaledTime < spokeUntil ? spoke : ""; } }
         public bool PageOpen { get { return page != null; } }
+        /// <summary>Whose page is open ("kind|id"; "self|..." is the cultivator's own, from the menu), or "".</summary>
+        public string PageOf { get { return page != null ? pageOf : ""; } }
+        string pageOf = "";
         Transform speaker;
         /// <summary>Whoever is speaking with them just now, or null: the camera steps aside for these (FollowCamera).</summary>
         public Transform Speaker { get { return page != null || Time.unscaledTime < spokeUntil ? speaker : null; } }
@@ -400,7 +403,7 @@ namespace AscendantDao.Game
 
         void Open(JsonValue p, Thing t, string came)
         {
-            var hud = keeper.Hud; string sub = S(p, "sub"); var sheet = hud.OpenMenu(S(p, "title"), sub.Length > 0 ? sub : null, 900); page = sheet;
+            var hud = keeper.Hud; string sub = S(p, "sub"); var sheet = hud.OpenMenu(S(p, "title"), sub.Length > 0 ? sub : null, 900); page = sheet; pageOf = t.Key;
             if (came.Length > 0) hud.Line(sheet, came, Paper.Cinnabar);
             foreach (var l in p["text"].Items) if (l.AsString().Length > 0) hud.Line(sheet, l.AsString());
             foreach (var l in p["notes"].Items) hud.Aside(sheet, l.AsString());

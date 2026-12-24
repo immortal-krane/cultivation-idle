@@ -31,13 +31,30 @@ namespace AscendantDao.EditorTools
         {
             float west, north, past = PastRim(x, z, out west, out north); if (past <= 0f) return y;
             float wet = Step01(0.05f, 0.5f, Wet(x, z)) * Step01(30f, 200f, past); if (wet > 0f) y = Mathf.Lerp(y, (Mathf.PerlinNoise(x / 140f + 17.9f, z / 140f + 3.3f) - 0.42f) * 5f, wet);
-            if (past <= 860f) return y;
+            y = Unfolded(x, z, y, west, north, past); if (past <= 860f) return y;
             float up = Step01(860f, 2600f, past) * Step01(-20f, -9f, y); if (up <= 0f) return y; // never out of the open sea
             // What the land inside is like, along the edge: the map's columns, west to east, and its rows, north to south.
             float mi = ox - x / step, mj = oy + z / step, frost = Step01(215f, 275f, mi) * Step01(700f, 640f, mi), cloud = Step01(640f, 700f, mi), low = Step01(215f, 275f, mj);
             float lift = Mathf.Lerp(Mathf.Lerp(Mathf.Lerp(45f, 130f, frost), 70f, cloud), 5f, low), tall = Mathf.Lerp(Mathf.Lerp(Mathf.Lerp(270f, 620f, frost), 340f, cloud), 60f, low);
             float ridge = Mathf.Max(0f, Ridged(x / 1150f + 3.1f, z / 1150f + 8.7f, 4) - 0.38f) / 0.62f, broad = 0.45f + 0.9f * Mathf.PerlinNoise(x / 2700f + 41.3f, z / 2700f + 6.1f);
             return y + up * (lift + tall * ridge * broad);
+        }
+
+        /// <summary>
+        /// Where the map stops in the middle of a mountain, its edge drawn straight outward made one long ridge beside another, like pleated cloth.
+        /// What stands higher than the low country runs out into spurs instead: they wander and widen the further out they are, with crags of their
+        /// own, and end after some 700 m. Low ground stays as it was, for trees already stand on it.
+        /// </summary>
+        static float Unfolded(float x, float z, float y, float west, float north, float past)
+        {
+            const float Low = 6f; bool alongX = north >= west;
+            float near = 0f; for (int i = -10; i <= 10; i++) near = Mathf.Max(near, ((alongX ? RoughAt(x + i * 40f, z) : RoughAt(x, z + i * 40f)) - 40f) * Step01(440f, 200f, Mathf.Abs(i) * 40f)); near = Step01(0f, 30f, near); if (near <= 0f) return y; // only at such a mountain
+            float r = Mathf.Min(past * 0.6f, 260f), sum = 0f, all = 0f;
+            float off = (Mathf.PerlinNoise(x / 210f + 31.7f, z / 210f + 12.9f) - 0.5f) * Mathf.Min(past, 420f) * 1.5f + (Mathf.PerlinNoise(x / 70f + 3.3f, z / 70f + 55.1f) - 0.5f) * Mathf.Min(past, 160f) * 0.7f;
+            for (int i = -12; i <= 12; i++) { float w = 13f - Mathf.Abs(i), d = off + r * i / 12f; sum += w * Mathf.Max(0f, (alongX ? RoughAt(x + d, z) : RoughAt(x, z + d)) - Low); all += w; }
+            float over = Mathf.Max(0f, y - Low), mean = sum / all;
+            float ends = 1f - Step01(60f, 700f, past), crags = 1f + (Ridged(x / 240f + 11.3f, z / 240f + 4.9f, 4) - 0.6f) * 1.1f * Step01(20f, 220f, past);
+            return Mathf.Lerp(y, Mathf.Lerp(y - over, 1f, Step01(0f, 60f, past)) + mean * ends * Mathf.Max(0.2f, crags), near); // its foot lies as flat as the country beside it
         }
 
         const float WoodsPast = 896f; // the regions' own trees go no further

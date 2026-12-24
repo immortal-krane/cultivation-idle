@@ -29,7 +29,7 @@ namespace AscendantDao.Game
                 yield return Until(() => !k.rig.Holding, 60f); yield return new WaitForSeconds(1f); w.enabled = true;
                 Underground u = null; foreach (var o in Underground.All) if (u == null || Vector3.Distance(o.transform.position, p.centre) < Vector3.Distance(u.transform.position, p.centre)) u = o;
                 if (u == null || Vector3.Distance(u.transform.position, p.centre) > 40f) { bad++; said.Add("FAIL " + p.title + ": no way in"); continue; }
-                yield return Until(() => u.Loaded, 20f); var inside = u.Came;
+                yield return Until(() => u.Loaded, 20f); var inside = u.Came; float took = u.Took;
                 string rock = p.region == "azureFoothills" ? "" : p.region;
                 if (u.Mine && u.RockOf != rock) { bad++; said.Add("FAIL " + p.title + " (" + inside + "): in the rock of " + (u.RockOf == "" ? "the Foothills" : u.RockOf) + ", and it lies in " + p.region); }
                 if (u.OreAmiss) { bad++; said.Add("FAIL " + p.title + " (" + inside + "): its seams are not its land's own ore"); }
@@ -44,7 +44,7 @@ namespace AscendantDao.Game
                 {
                     if (place.act == "leave") continue;
                     var at = u.Plan.transform.TransformPoint(place.at); var face = Quaternion.LookRotation(u.Plan.transform.TransformDirection(place.facing)).eulerAngles.y;
-                    if (place.look == "miner" || u.room.EndsWith("cavernCourt") && !string.IsNullOrEmpty(place.look)) at += u.Plan.transform.TransformDirection(place.facing) * -2.4f; // not on top of somebody
+                    if (place.look == "miner" || u.room.EndsWith("cavernCourt") && !string.IsNullOrEmpty(place.look)) at = Beside(at, u.Plan.transform.TransformDirection(place.facing)); // not on top of somebody
                     w.Teleport(at + Vector3.up * 0.2f, face); k.rig.follow.yaw = face; yield return new WaitForSeconds(1.2f);
                     if (Mathf.Abs(w.transform.position.y - at.y) > 0.7f) fault += " no floor at " + place.act + " " + place.look + " (" + N(w.transform.position.y - at.y) + " m);";
                     if (place.act == "meditate" && k.Living && string.IsNullOrEmpty(place.look) && (Acts.Here == null || Acts.Here.Beside == null || Acts.Here.Beside.kind != "seat")) fault += " one is not asked to sit there;";
@@ -59,10 +59,22 @@ namespace AscendantDao.Game
                 if (Underground.Now != null) fault += " could not walk out;"; else if (Vector3.Distance(w.transform.position, u.Mouth) > 2.5f) fault += " came out " + N(Vector3.Distance(w.transform.position, u.Mouth)) + " m from the mouth;";
                 yield return new WaitForSeconds(0.6f); if (Underground.Now != null) fault += " was taken in again;";
                 ms.Sort(); if (fault != "") bad++;
-                said.Add((fault == "" ? "PASS " : "FAIL ") + p.title + " (" + inside + "):" + (fault == "" ? " in, past " + n + " places, and out" : fault) + "; a frame below " + N(ms[ms.Count / 2]) + " ms, longest " + N(ms[ms.Count - 1]));
+                said.Add((fault == "" ? "PASS " : "FAIL ") + p.title + " (" + inside + "):" + (fault == "" ? " in, past " + n + " places, and out" : fault) + "; a frame below " + N(ms[ms.Count / 2]) + " ms, longest " + N(ms[ms.Count - 1]) + "; set up in " + N(took) + " ms");
                 File.WriteAllLines(Path.Combine(dir, "savecheck-under-sofar.txt"), said);
             }
             File.WriteAllText(file, bad + " wrong\n" + string.Join("\n", said) + "\n"); Application.Quit();
+        }
+
+        /// <summary>A few steps from somebody, on whichever side has floor and no wall between: a clerk sits with his back to one.</summary>
+        static Vector3 Beside(Vector3 at, Vector3 facing)
+        {
+            foreach (float turn in new[] { 180f, 0f, 90f, 270f })
+            {
+                var way = Quaternion.Euler(0f, turn, 0f) * facing; RaycastHit h;
+                if (Physics.Raycast(at + Vector3.up * 1.4f, way, 2.8f, FollowCamera.Solid, QueryTriggerInteraction.Ignore)) continue;
+                if (Physics.Raycast(at + way * 2.4f + Vector3.up * 1.4f, Vector3.down, out h, 2f, FollowCamera.Solid, QueryTriggerInteraction.Ignore) && Mathf.Abs(h.point.y - at.y) < 0.3f) return at + way * 2.4f;
+            }
+            return at;
         }
     }
 }

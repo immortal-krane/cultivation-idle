@@ -1,24 +1,15 @@
 # Session handover
 
-## Part B2, NOT FINISHED (2026-12-23, session lands-13-16, Claude Opus 5.6): five early lands built, packed, not checked in the game. PAUSED for the owner
-Azure Foothills, Willowmere, Blackwind Marsh, Frostpeak and Kunlun are built with their insides, all lands joined. Pack of 21:56 (`unity/Builds/World`, 4,399 MB, 0 errors, whole, joined meshes: torn none). B1's pack is kept as `World-b1`. **Nobody has opened this pack.** Save version 170, no change of shape. Not deployed.
+## Parts B3b and B3c (2026-12-24, session lands-13-16, Claude Opus 5.6): the last lands and their insides, packed and checked. All 16 lands are done
+Soul Valley, Ghostlight Fens, the Battlefield, Cloudpiercer, the Leviathan Coast, the Southern Wilds, and Frostpeak again for its far mountain. Pack of 08:54, kept as `unity/Builds/World-b3b`. Checks: `TEST-RESULTS.md`; open: `KNOWN-ISSUES.md`. Save version 170, no change of shape. **Not deployed.**
+**The pack is not quite the code:** it still holds two drafts taken out again after it (`b1cd430f` the ore set into the rock, `3ca0fd80` the ink beside the sword's edge). So run caves (`-savecheck under -shots`) once on the next pack.
+**Next**: pack C1 by `prep/RUN-LIST-AFTER-LANDS.md`, when the coordinator says so.
 
-**Exact next step** (when the owner says go on; no bake running, or at least 10 GB free):
-1. By hand first, the tour of the new insides: `bash unity/out/handover/game.sh overhaul/b2/rooms-<name> -savecheck rooms -from <east,north> -only <title> -each -shots` for the drum tower, ward bell tower, bell temple (4150,2960), blood hall, blood tower, Reedmoor pavilion, lake pagoda, both mills, stilt houses, a wall and a corner tower, the grand gate, one granary. A Blood Moon tower's lookout to the horn and back, and the pagoda's lake room.
-2. Then `bash unity/out/overhaul/b2/run.sh` in the background (this PC only; one game at a time, waits while under 9 GB). It holds clouds, `asked` (12 pictures for `prep/second-look-1-5`: the gates' new steps, Caravan Rest's street; spots worked out on paper, so check each shows them), `gaits` and `under` with pictures (the models session wants them from this last pack), the land beyond, the grass trial at 0 and 0.5, ink, weather, fights, people, older saves, the stories of the five lands, `-lighter`, `-calm` and frame times against `World-b1b`.
-3. Look at the pictures, mend what stops one playing, pack again only if needed (then `gaits` and `under` again), record, push. Then B3a.
+## Part B3a (2026-12-24, session lands-13-16, Claude Opus 5.6): five more lands and their insides, packed and checked
+Venom, Mirage, Thousand Isles, Ember, Red Dust again. Pack of 04:33, kept as `unity/Builds/World-b3a`. Checks: `TEST-RESULTS.md`; open: `KNOWN-ISSUES.md`. Save version 170, no change of shape. Not deployed.
 
-**Do not apply again** (all in the code): `tall-houses`, `mine-lamps`, `room-check-start`, `cloudrest-five`, `quay-stone`, `grass-trial`, `3-land-beyond`, `ink-off-knolls`, `tiger-keeps-clear`, `weather-at-once`, `seen-when-speaking`, `dark-cave-water`.
-**New in the build** (`Assets/Editor/RoomsKeptClear.cs`): fences are cut out of buildings one can enter and from before their doors; a tower of a city wall stays shut where the wall climbs into its room or door. It acts in every later build too, so read its lines in each land's report ("fences cut away", "stays shut").
-
-**Checked in the editor only:** borders 386, 0 over 2 cm (worst 1.0). In all five lands nobody walks into a thing and no way is cut short. Doors on foot 646 of 646 in Azure. One person in Azure has no way home and leaves out of sight, as before.
-**"Check the insides" still calls these WRONG** (`unity/out/overhaul/b2/room-check2-azureFoothills.txt`, `room-check2-frostpeak.txt`, `room-check-<land>.txt` for the other three):
-- Real, open: the blood tower at 2404 W, 3466 S stands 2 to 3 m from both its boardwalks; the stair door of Cloudrest's east gate opens on a strip of river bank; the house at 109 E, 69 S lets one reach 2 of 4 places.
-- By design now: four towers of Cloudrest stay shut (138 E 236 S, 230 E 230 S, 270 E 190 N, 276 W 95 S), and so does the house at 238 E 149 S (a steep bank at its door), one of Cloudrest's five.
-- One place of a room just out of reach (wide common houses, a farmhouse, an inn), or a check that is too strict (six blood towers' stairs, Kunlun's hall, the cloud pagoda, a marsh house). Judged from the reports and editor pictures, **not walked in the game**.
-- Stilt houses and reed huts alone in open water, as always.
-
-**Packs to leave alone:** `World-b1` and `World-b1b`. The owner plays them. `World-b1b` is B1's pack with later code put in by hand.
+## Part B2 (2026-12-24, session lands-13-16, Claude Opus 5.6): five early lands and their insides, packed and checked
+Azure Foothills, Willowmere, Blackwind Marsh, Frostpeak and Kunlun with their insides, and land on to the horizon past the north and west edges. Pack of 21:56 on the 23rd (4,399 MB, 0 errors, whole), kept as `unity/Builds/World-b2`. Nothing found stops one playing, so it was not packed again. Checks: `TEST-RESULTS.md`; what is open: `KNOWN-ISSUES.md`. Save version 170, no change of shape. Not deployed. Frame times: with B3b's, in `TEST-RESULTS.md`.
 
 ## Part B1 (2026-12-23, session lands-13-16, Claude Opus 5.6): Red Dust, its insides and the clouds, packed and checked
 Pack of 14:27, pushed, **not deployed**. **Do not apply again**: `insides-parts`, `mill-in-canal`, `pier-lantern`, `caverns-kit`, `stand-in-front`, `swept-towns`, `caravan-rest-level`, `stairs-gates`, `stairs`, `1-sky-clouds`, `steam-hints`, `checks-hold-camera`, `smoke-seen`, `mine-ore`, `feet-on-sword`, `thin-blade`, `window-through-leaves`. **In the code but after the pack** (they come with B2's): lighter fair-day clouds, the mended picture check, `-lighter` and `-calm` for any `-savecheck`. **Red Dust is built once more in B3a**, together with Ember, for the tall houses. **Next**: B2.

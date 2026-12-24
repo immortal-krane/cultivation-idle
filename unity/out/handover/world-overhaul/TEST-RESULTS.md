@@ -2,6 +2,39 @@
 
 Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
 
+## 2026-12-24, parts B3b and B3c, the last lands, run b3b, pack of 08:54 (Claude Opus 5.6)
+Soul Valley, Ghostlight Fens, the Battlefield, Cloudpiercer, the Leviathan Coast, the Southern Wilds, and Frostpeak again, with their insides, all lands joined. 4,359 MB, 0 errors, whole. Not deployed. Results in `unity/out/overhaul/b3b/`, notes in its `to-record.md`.
+**This pack still holds two drafts that are out of the code again:** the ore set into the rock and the ink beside the sword's edge. Its caves and sword pictures are not those of the code in main.
+- **The new insides, walked in the game:** 21 walks, all pass but one line. At a cottage in the Wilds (10522 E, 4794 S) the test could not mount: its horse stood by a neighbour's door, where the game lets nobody ride. By design.
+- **Mines and caves** 15 of 15, the Buried Court too. **Gaits** 16 of 16. **People** 135 of 135. **Older saves** 9 of 9. **Crafts** 25 of 26, the same stove as in B2.
+- **Fights** 27 pass, one FAIL: "15% of the serpent in view". The serpent stands straight behind the player, whose body hides it, in a wood with no door near. The same picture had 22% in B3a, before the doors' code. The spot, not the code.
+- **Kept places** in the game: 477 in the seven lands, 0 wrong. **Walks** in the editor: 1,034 lone ways and 738 roads, 0 cut short.
+- **Stories:** Soul Valley 19, Fens 18, Coast 27, Wilds 20, Frostpeak 19, none wrong. The Battlefield 20 and Cloudpiercer 14 pass, one FAIL each (`generalStands/laid`, `stairBreaker/after`): these lines wait for the land's terror to be slain, and this check cannot fight. Played again with the terror slain first by the engine's own blows (`story-check.py b3b-slain slain ...`), both lines come; the lines that belong to a living terror then stay away, as they should, which that run calls a FAIL. 0 exceptions in every run.
+- **Seen by me, on sheets:** the rooms of all great buildings and about half the houses, 37 views, all 284 land pictures, 48 of stories, every sixth of the 203 craft pictures. **Seen by a sub-agent:** 74 land pictures at full size, 21 findings, none that stops play.
+- **Frame times** (`b3b/ft.txt`; 29 places, a window of 1600 by 900 on the main PC, nothing else running, the packs by turns, three runs each compared, one cold run thrown away): 4.50 ms on average against 4.41 in B3a's pack and 4.43 in `World-b1b` (one run). No place's middle time is over 6.5 ms. Steadily slower by some 0.3 to 0.5 ms: flying over the first town, the market by night and from the west, the sect gate. Without the thick grass 4.46. The worst single frame is about 30 ms, in the old pack too. This settles the times left open since B2. No slower PC was tried.
+- **Counter-check:** with the see-through door leaves off (`-leaves`) three house types of Soul Valley fail, the player hidden for 0.6 to 1.3 s, as they must. In that run one could also walk into a cottage at 23:00 (1211 W, 2242 N); see `KNOWN-ISSUES.md`.
+- **Not checked:** sounds. Nothing played by hand.
+
+## 2026-12-24, part B3a, five more lands, run b3a, pack of 04:33 (Claude Opus 5.6)
+Venom Jungle, Mirage Sands, Thousand Isles, Ember Wastes and Red Dust built again with their insides, all lands joined. 4,359 MB, 0 errors, whole. Not deployed. Results in `unity/out/overhaul/b3a/`, notes in its `findings.md`.
+- **The new insides, walked in the game:** the Mother Tree's hall and three flights, the Sun Pagoda, the Pearl Palace, the pirate hulk, the lake and peak pagodas, the Furnace Palace, all six Cinder Gates, the inns, the houses of Mirage, the Isles and Red Dust: all pass. The three ward bell towers pass now. The Mother Tree's four small rooms were not walked (the test refused them by a rule of its own); the editor walked all six places there. The divers' house was not reached: that run began in the water.
+- One cottage in the Isles failed "shut at 23:00": somebody stood by its door, which waits for people by design.
+- **Mines and caves:** 15 places, 1 called wrong: at the Buried Court the test set the player into the wall behind the clerk. The court is sound; the test is mended.
+- **Fights** 27 pass, one picture called "22% in view": the serpent is plainly to be seen beside a bush. **People** 136 of 136. **Older saves** 9 of 9. **Crafts** 25 of 26, the same stove as in B2.
+- **Stories:** Venom 19, Mirage 21, Isles 18, Ember 21, Red Dust 12, none wrong. 0 exceptions.
+- **Seen by me:** 130 pictures of rooms, 158 views, 53 of people, 70 of mines, on sheets. **Seen by a sub-agent:** nine sheets and 76 pictures at full size, 12 findings. One can stop play for a moment: an open door leaf hides the player in small houses. Mended for the next pack.
+- **Not checked:** frame times (they come with the last pack's, all four packs by turns). Sounds. Nothing played by hand.
+
+## 2026-12-24, part B2, five early lands, run b2, pack of 21:56 on the 23rd (Claude Opus 5.6)
+Azure, Willowmere, Blackwind, Frostpeak and Kunlun built again with their insides, all lands joined. Pushed, not deployed. Results in `unity/out/overhaul/b2/`, notes in its `findings.md`.
+- **The new insides, walked in the game:** all pass but two. The three ward bell towers stop the walker 0.5 m short, at the clerk's stool. Riding up to the cloud pagoda's door stops 5.1 m short.
+- **Mines and caves:** 28 of 28. With the old water 10 of them fail, as they must.
+- **Weather** 17 of 17, none falls indoors. **Fights** 28 of 28; without the see-through leaves the one in the wood fails, as it must. **People** 136 of 136, the tiger never stands in anybody. **Older saves** 9 of 9.
+- **Stories:** Azure 10, Willowmere 12, Blackwind 11, Frostpeak 19, Kunlun 18, all pass. Walks over all borders clear. Azure's 75 kept places 0 wrong. 0 exceptions.
+- **Crafts:** 25 of 26. At the teahouse stove the test's walker backed into the stool behind it and so never left the stove. That is the test's way out, not the player's. A first run with the wrong save ("16 wrong") counts for nothing.
+- **Seen by me:** some 400 pictures on sheets, the doubtful ones at full size. **Seen by a sub-agent:** all 24 sheets and 46 pictures at full size, 20 findings, none that stops one playing.
+- **Not checked:** frame times against the pack before (with B3a's). The story pictures of four lands were overwritten and not seen. Sounds. Nothing played by hand.
+
 ## 2026-12-23, part B1, Red Dust and its insides, run b1, packs of 12:36 and 14:27 (Claude Opus 5.6)
 Red Dust built three times (the last at 13:23), all lands joined, three new caverns. Save version 170. Pushed, not deployed. Results in `unity/out/overhaul/b1/`. The good pack is the second: 4,310 MB, 0 errors.
 - **Unity:** borders 386 edges, 0 over 2 cm. 728 people, 0 stuck, 0 without a way home, worst 0.17 m off the ground. Ways 278, 0 cut short. The view is blocked in 21 of 21,152 looks.
@@ -16,6 +49,13 @@ Red Dust built three times (the last at 13:23), all lands joined, three new cave
 - **The drawn sword (`thin-blade`): not proven where it was wrong, seen edge-on.** With its side to the viewer the blade is whole in the second pack, one unbroken light blade (`hunts-nowindow2/hunts-art.png`, `hunts-burst.png`). No second-pack picture shows it edge-on. The first pack's does (`gaits/gaits-female-way-back-0.png`): the row of squares is gone, but the ink beside the thin line is broken into dashes.
 - **The feet on the flying sword (`feet-on-sword`): not proven in the second pack**, which has no picture of flight. In the first pack both boots of both players stand on the blade (`gaits/gaits-male-flight-3.png`, `gaits-female-flight-3.png`; 0.0 cm off).
 - **The ores in the mines (`mine-ore`): not proven in the second pack**, which has no picture inside a mine. In the first pack the colours are right: starsilver pale (`under/under-cloudpiercer-mine-1-ore.png`), sun gold yellow (`under-mirageSands-mine-1-ore.png`), black iron dark on a pale bed (`under-fallenBattlefield-mine-1-ore.png`). The lumps still have no ink round them and look stuck on the wall.
+- **The three above, seen again in B2's pack (23 December, 21:56; `unity/out/overhaul/b2/`), looked at 24 December:**
+  - **The drawn sword, edge-on: still wrong.** The blade is one light line, but the ink beside it is still in dashes, on both players (`gaits/gaits-female-way-back-0.png`, `gaits-male-way-back-0.png`). From its flat side it is right (`-way-back-7`). Mend drafted: `prep/faults/blade-line.patch`, a pack only.
+  - **The feet on the flying sword: proven.** Both boots of both players stand on the blade in all 16 pictures (`gaits/gaits-male-flight-0` to `-7`, `gaits-female-flight-0` to `-7`).
+  - **The ores: the colours are proven, the lumps still look stuck on.** Each mine shows its own ore, but the beds stand off the wall like slabs and no line runs round anything (`under/under-cloudpiercer-mine-1-ore.png`, `-2-ore`, `under-frostpeak-mine-1-ore.png`, `under-mirageSands-mine-2-ore.png`). Mend drafted: `prep/faults/ore-in-the-rock.patch`, a pack only.
+- **The two mends for these, seen in the pack of 24 December, 08:54 (`unity/out/overhaul/b3b/`):**
+  - **`blade-line`: not good, and out again (`3ca0fd80`).** Edge-on the dark line is still in dashes, much as in B2 (`gaits/gaits-female-way-back-0.png`, `gaits-male-way-back-0.png`). The flying sword is not harmed. The fault stays open.
+  - **`ore-in-the-rock`, first draft: the look is good.** The ore lies in the rock in all nine mines that have it (41 pictures; the other four of the 45 are Ramstone and Kilnrow, which it does not touch). Two small flaws: a few flat lumps lie bare, with no bed (`under/under-mine-3-ore.png`, above the middle), and on a few small lumps the dark line lies over the ore (`under-soulValley-mine-1-ore.png`; `under-mine-4-ore.png`, right). Flicker cannot be told from single pictures. This draft is out again for its cost; the third draft is not yet seen in the game.
 - Not played by hand, not heard. The pictures of 53 named people were looked at on a sheet: often the player stands before the person spoken to (`seen-when-speaking`, B2). Not tried: going up and down a granary by hand.
 
 ## 2026-12-23, part A5 of the next round, run a5, pack of 08:25 (Claude Opus 5.6)

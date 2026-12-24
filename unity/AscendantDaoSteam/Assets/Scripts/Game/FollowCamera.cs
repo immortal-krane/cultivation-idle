@@ -113,7 +113,7 @@ namespace AscendantDao.Game
             inside = Mathf.MoveTowards(inside, indoors ? 1f : 0f, Time.deltaTime * 3f);
             float dist = Mathf.Lerp(distance, Mathf.Min(distance, 3.4f), inside);
             var focus = target.position + Vector3.up * height; float tilt = Mathf.Lerp(pitch, Mathf.Max(pitch, 24f), inside);
-            InFlight(ref focus, ref dist, ref tilt);
+            StandOff(ref dist); InFlight(ref focus, ref dist, ref tilt);
             if (nudge != Vector3.zero) { focus += nudge; nudge *= Mathf.Exp(-16f * Time.deltaTime); if (calm || nudge.sqrMagnitude < 0.000001f) nudge = Vector3.zero; }
             var rot = Quaternion.Euler(tilt, yaw, 0);
             var back = rot * Vector3.back;
@@ -122,7 +122,7 @@ namespace AscendantDao.Game
             held = held < 0f || free < held ? free : Mathf.Lerp(held, free, 1f - Mathf.Exp(-3.5f * Time.deltaTime));
             transform.SetPositionAndRotation(focus + back * held, rot);
             Hide(held < (hidden ? 1.05f : 0.9f));
-            Window();
+            Window(); DoorLeaves.Tick(transform.position, target.position);
         }
 
         // ------------------------------------------------------------ the window through leaves (Shaders/Through.hlsl)
@@ -138,15 +138,44 @@ namespace AscendantDao.Game
         /// <summary>Leaves have no shape to stop the camera, and a crown is too wide to step out of: they are cut open instead, towards the cultivator and the nearest beast that is on them.</summary>
         void Window()
         {
+            foe = Nearest(target.position); // before the way out: the view stands back by it too (StandOff)
             if (!askedWalled) { askedWalled = true; walled = Route.Flag("-nowindow"); }
             if (walled) return;
             var feet = target.position; windows[0] = new Vector4(feet.x, feet.y + 1.2f, feet.z, 2.2f); lows.x = feet.y + 0.9f;
-            Quarry foe = null; float near = 12f; var herd = Hunts.Here != null ? Hunts.Here.Herd : null;
-            if (herd != null) foreach (var q in herd.all) if (q.Fights) { float d = q.Edge(feet); if (d < near) { near = d; foe = q; } }
             opened = Mathf.MoveTowards(opened, foe != null ? 1f : 0f, Time.deltaTime * 2.5f);
             if (foe != null) { var at = foe.At; float tall = foe.beast.tall; windows[1] = new Vector4(at.x, at.y + tall * 0.5f, at.z, 0f); lows.y = at.y + Mathf.Min(0.6f, tall * 0.4f); wideAt = Mathf.Clamp(foe.beast.half + tall * 0.5f + 0.4f, 1.2f, 3f); }
             windows[1].w = opened * wideAt;
             var eye = transform.position; Shader.SetGlobalVectorArray(ThroughTo, windows); Shader.SetGlobalVector(ThroughLow, lows); Shader.SetGlobalVector(ThroughEye, new Vector4(eye.x, eye.y, eye.z, 1f));
+        }
+
+        float off; Quarry foe, greatest;
+        /// <summary>For the checks: beasts to be seen as if they were on them, the nearest first.</summary>
+        [System.NonSerialized] public Quarry[] pretend;
+        /// <summary>How much further back the view stands now for a great beast, metres.</summary>
+        public float StoodOff { get { return off; } }
+
+        /// <summary>Before a beast much greater than they are the view stands back until it can be seen whole, 3 m at the most. Never for a common one, in a room, or in the calm setting.</summary>
+        void StandOff(ref float dist)
+        {
+            float want = 0f;
+            if (greatest != null && greatest.beast != null && !calm && !indoors && !Walker.Plain)
+            {
+                var b = greatest.beast; float great = Mathf.InverseLerp(1.6f, 2.4f, Size(b));
+                want = great * Mathf.Clamp(3.2f + 1.6f * b.tall + b.half - dist, 0f, 3f);
+            }
+            off = Mathf.Lerp(off, want, 1f - Mathf.Exp(-1.8f * Time.deltaTime)); if (off < 0.005f && want <= 0f) off = 0f; dist += off;
+        }
+
+        static float Size(Beast b) { return Mathf.Max(b.tall, b.deep * 0.5f); }
+
+        /// <summary>The nearest beast that is on them, within 12 m; and the greatest of those (`greatest`), so that the view does not go in and out as a pack and its king take turns at being nearest.</summary>
+        Quarry Nearest(Vector3 feet)
+        {
+            greatest = null;
+            if (pretend != null) { foreach (var q in pretend) if (greatest == null || Size(q.beast) > Size(greatest.beast)) greatest = q; return pretend[0]; }
+            Quarry one = null; float near = 12f; var herd = Hunts.Here != null ? Hunts.Here.Herd : null;
+            if (herd != null) foreach (var q in herd.all) if (q.Fights) { float d = q.Edge(feet); if (d < 12f && (greatest == null || Size(q.beast) > Size(greatest.beast))) greatest = q; if (d < near) { near = d; one = q; } }
+            return one;
         }
 
         /// <summary>

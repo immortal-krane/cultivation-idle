@@ -2,8 +2,45 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
-## Part B2 (2026-12-23): packed, NOT checked in the game
-Faults known from the editor alone; the list of what is unchecked is at the top of `SESSION-HANDOVER.md`.
+## Parts B3b and B3c (2026-12-24, run b3b, pack of 08:54)
+**Closed by this pack:** one can enter the houses, halls, tents and huts of the last lands; an open door leaf no longer hides the player; Frostpeak's far mountain is a range and not parallel folds; the Fens' water village has boards to every house, the hall and the two far walks; the divers' drying house in the Isles was walked.
+**Open:**
+- The Ghostlight Fens from some 100 m up: near water turquoise, far water grey-blue, with a hard straight corner between them. The worst one left to see; the far-water mend (land mend 6) is for it. The Coast's open sea has fainter straight-edged patches.
+- In tents, tall houses, reed huts and stores the camera is so near at the threshold that one's own figure is not drawn for a moment.
+- One upstairs bed in the house type `resCommonG` cannot be reached (Soul Valley 3 houses, Cloudpiercer 5, the Coast 2, Frostpeak 5); one place in a Coast house (9886 E, 320 N) neither.
+- The far sea ends in a straight slanting line in the north-east, seen from high up on the north coast.
+- Frostpeak: stretched rock paint on steep banks (beside the pavilion of the falls, the town's left cliff, by the terraces).
+- From high up Soul Valley and Cloudpiercer's north are nearly lost in haze.
+- The thin sword seen from its edge still shows its line in dashes. `faults/blade-bare` is ready for the next pack.
+- At 23:00 one can walk into some cottages that should be shut (Isles 8822 E, 1967 S; Soul Valley 1211 W, 2242 N); seven other homes keep one out. Likely, not proven: a door opens for whoever stands by it, and one slips in behind them.
+- The winged tiger's tail sinks into the ground here and there; roadside tablets are blank on one side; in the Wilds a tablet stands before the antlered idol (`idol-dawn`).
+- Seen by a sub-agent only, not proven: a slit of sky through the Battlefield's arches; blunt antlers at the Wilds' stump; roots, a slab and a lamp post clear of the ground in the Wilds (`country4`, `cord-st1`); a woman against a woodpile (Cloudpiercer, `country1`).
+
+## Part B3a (2026-12-24, run b3a, pack of 04:33)
+**Closed by this pack:** one can enter the Mother Tree, the Sun Pagoda, the Pearl Palace, the pirate hulk, the Furnace Palace, the Cinder Gates and the Buried Court; the tall dust houses' stairs can be climbed; the clerk in the ward bell towers can be reached.
+**Open:**
+- An open door leaf hides the player in long houses, cottages and other small houses, in every land. **Closed** by B3b (`DoorLeaves.cs`).
+- In tall houses, granaries and perch houses the camera is so near by the stove that the player is not drawn for a moment.
+- The divers' drying house in the Isles (8705 E, 2580 S) stands in water with no way to it on foot; one swims or flies. Its inside is sound (walked in B3b's pack).
+- One bed upstairs in the house type `resCommonG` cannot be reached, in every land that has it.
+- Saw-toothed banks where levelled ground drops away: the east pagoda in the Isles, the jungle road over the beach, below the houses by Ember's bridge.
+- Ember, a lava fall on the west slope (`needles5`): its picture is smeared into zigzags.
+- The Buried Court: broken columns stand against the two stone lions.
+- Small: blank name boards on the Pearl Palace and the jungle sect hall; pier posts look like glass under water; brick edges glow at dusk; a found place's title lies across the player's head.
+
+## Part B2 (2026-12-24, run b2, pack of 21:56 on the 23rd)
+**Closed by this pack:** one can enter Cloudrest's towers, the Blood Moon halls, both mills, the pagodas, stilt houses and granaries; the mill's wheel stands in the water; the world goes on past its north and west edges; weather no longer travels along on a jump; fair-day clouds are not dark any more.
+**Open:**
+- Past Frostpeak's north edge, about 3400 E, a mountain at the map's edge is drawn straight out into long parallel folds (`LandBeyond.PastEdge`). Scenery only. **Closed** by B3b.
+- Eight more seen by a second look (`prep/SECOND-LOOK-B2.md`): an open door leaf hides the player in small houses, and the lake pagoda shows its rooms through gaps under its roofs, are the worst.
+- The three ward bell towers: one stops half a metre short of the clerk, at the stool. Mended with B3a.
+- The cloud pagoda: one can ride to within 5.1 m of its door, no nearer.
+- The rice terraces of Azure, Blackwind, Frostpeak and Kunlun: water in narrow strips with green banks. From the air they are wet, from standing height below them one sees grass and hardly any water. Least in Azure and Blackwind.
+- Willowmere's western lake: a straight edge between near and far water, seen from 300 m up. Where the sea meets the new land in the far north-east the coast is a straight line too.
+- Frostpeak, a steep dip beside the way at 3903 E, 2953 N: stretched ground paint.
+- The rice reads as paddies from the air but as grass slopes on foot; Blackwind is weakest from both (second look, 25).
+- The open sea in the south wears long upright smears from 250 m up, perhaps clouds mirrored and drawn out long (second look, 26).
+- Heavy rain and storm from the air are nearly all flat grey.
 - Blackwind, the blood tower at 2404 W, 3466 S: 2 to 3 m of nothing between its deck and both boardwalks.
 - Cloudrest's east gate: the door of its guardroom stair opens on a strip of river bank, reached only by wading or flying.
 - Cloudrest, the house at 109 E, 69 S: two of its four places cannot be reached.

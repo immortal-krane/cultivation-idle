@@ -15,7 +15,7 @@ namespace AscendantDao.Game
 {
     public sealed class RoomTour : MonoBehaviour
     {
-        SaveKeeper k; Walker w; readonly List<string> said = new List<string>(); string dir; bool shots, there; float nearest, blocked, looked, hid; int bad; readonly List<string> against = new List<string>();
+        SaveKeeper k; Walker w; readonly List<string> said = new List<string>(); string dir; bool shots, there; float nearest, blocked, looked, hid, leafed; int bad; readonly List<string> against = new List<string>();
 
         void Say(bool ok, string what) { if (!ok) bad++; said.Add((ok ? "PASS " : "FAIL ") + what); File.WriteAllText(Path.Combine(dir, "savecheck-rooms-sofar.txt"), string.Join("\n", said)); }
         static string N(float v) { return v.ToString("0.0", CultureInfo.InvariantCulture); }
@@ -32,6 +32,7 @@ namespace AscendantDao.Game
                 foreach (var c in Physics.OverlapSphere(eye, 0.45f, ~(1 << 2), QueryTriggerInteraction.Ignore)) if (!c.transform.IsChildOf(w.transform)) { string by = (c.transform.parent ? c.transform.parent.name + "/" : "") + c.name; if (!against.Contains(by)) against.Add(by); }
             } looked += Time.deltaTime;
             RaycastHit h; if (Physics.Linecast(head, eye, out h, FollowCamera.Solid, QueryTriggerInteraction.Ignore) && h.collider.gameObject != w.gameObject) blocked += Time.deltaTime;
+            if (DoorLeaves.Hides(eye, w.transform.position)) leafed += Time.deltaTime; // the camera's own look is this frame's or the last one's
         }
 
         IEnumerator Go(Vector3 to, float wait = 12f)
@@ -154,8 +155,8 @@ namespace AscendantDao.Game
         {
             k = keeper; dir = Path.GetDirectoryName(file); shots = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shots") >= 0;
             k.Hud.CloseAll(); QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; k.clock.running = false; k.clock.hour = 10f;
-            var first = new Vector2(60f, 30f); if (Route.Arg("-from") != null) { var n = Route.Arg("-from").Split(','); first = -new Vector2(float.Parse(n[0], CultureInfo.InvariantCulture), float.Parse(n[1], CultureInfo.InvariantCulture)); }
-            k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = new Vector3(first.x, k.rig.streamer.CoarseHeight(first.x, first.y) + 1f, first.y), facing = 180f } });
+            float deck = float.NaN; /* a third number: how high, for a deck over water */ var first = new Vector2(60f, 30f); if (Route.Arg("-from") != null) { var n = Route.Arg("-from").Split(','); if (n.Length > 2) deck = float.Parse(n[2], CultureInfo.InvariantCulture); first = -new Vector2(float.Parse(n[0], CultureInfo.InvariantCulture), float.Parse(n[1], CultureInfo.InvariantCulture)); }
+            k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = new Vector3(first.x, float.IsNaN(deck) ? k.rig.streamer.CoarseHeight(first.x, first.y) + 1f : deck, first.y), facing = 180f } });
             yield return null; float give = Time.realtimeSinceStartup + 60f; while (k.rig.Holding && Time.realtimeSinceStartup < give) yield return null;
             yield return new WaitForSeconds(3f);
             w = k.rig.walker; w.enabled = true;
@@ -179,14 +180,14 @@ namespace AscendantDao.Game
                 foreach (var o in Doorway.All) if (!o.joined && met.Add(o.title) && wanted(o) && (rooms.Add(o.room) || !each)) round.Add(StopOf(o)); // of tiles that were not in at the start
                 if (!d.Ready) { Say(false, d.title + ": its room never came"); continue; }
                 string people = d.People.ToString(); k.clock.hour = 18f; yield return new WaitForSeconds(1.2f); people += ", " + d.People; k.clock.hour = 22.5f; yield return new WaitForSeconds(1.2f); people += ", " + d.People; k.clock.hour = 10f; yield return new WaitForSeconds(1.5f);
-                var to = default(RoomPlan.Place); foreach (var p in d.Plan.places) if (p.at.y < d.door.y + 1f && p.way.Length > 1 && p.act != "sleep" && (to.way == null || p.way.Length > to.way.Length)) to = p;
+                var to = default(RoomPlan.Place); foreach (var p in d.Plan.places) if (p.at.y < d.door.y + 1f && p.way.Length > (d.Great ? 0 : 1) && p.act != "sleep" && (to.way == null || p.way.Length > to.way.Length)) to = p;
                 if (to.way == null) { Say(false, d.title + ": nobody has a place there with a way to it from the door"); continue; }
-                nearest = 99f; blocked = looked = hid = 0f; against.Clear(); string fault = null;
+                nearest = 99f; blocked = looked = hid = leafed = 0f; against.Clear(); string fault = null;
                 foreach (var q in to.way) if (fault == null) { yield return Go(d.transform.TransformPoint(q)); if (!there) fault = "stopped on the way in, " + N(Flat(w.transform.position - d.transform.TransformPoint(q))) + " m short"; }
                 yield return new WaitForSeconds(0.6f);
                 if (fault == null && !d.Occupied) fault = "not counted as inside";
                 if (fault == null && !k.rig.follow.indoors) fault = "the camera does not know it is indoors";
-                string eye = "camera nearest " + N(nearest) + " m (too near to show the cultivator for " + N(hid) + " s" + (against.Count > 0 ? ", against " + string.Join(", ", against) : "") + "), something between for " + N(blocked) + " of " + N(looked) + " s";
+                string eye = "camera nearest " + N(nearest) + " m (too near to show the cultivator for " + N(hid) + " s" + (against.Count > 0 ? ", against " + string.Join(", ", against) : "") + "), something between for " + N(blocked) + " of " + N(looked) + " s, a door leaf for " + N(leafed) + " s"; if (fault == null && leafed > 0.5f) fault = "an open door leaf hides the cultivator for " + N(leafed) + " s";
                 yield return Shot(d.title.Split(' ')[0] + "-" + at + "-in");
                 if (shots) { k.clock.hour = 20f; yield return new WaitForSeconds(1.5f); yield return Shot(d.title.Split(' ')[0] + "-" + at + "-in-dusk"); k.clock.hour = 10f; yield return new WaitForSeconds(0.5f); }
                 Collider ramp = null; foreach (var c in d.GetComponentsInChildren<MeshCollider>()) if (c.name.Contains("_RAMP") && d.Inside(c.bounds.center) && (ramp == null || c.bounds.min.y < ramp.bounds.min.y)) ramp = c; // the first stair up

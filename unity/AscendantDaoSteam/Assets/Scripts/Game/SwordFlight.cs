@@ -26,6 +26,11 @@ namespace AscendantDao.Game
         const float Knees = 0.075f; // how far they sink into them, metres
         float under, bank, lean, turned, lastYaw;
         Vector3 size, top;
+        Vector3 hung; // where the sword was worn as it left, and where it goes back to
+        HandBits puffs; int downs = -1;
+        /// <summary>For the checks: how many bursts of dust or water a landing has thrown, and whether the light is being drawn.</summary>
+        public int Puffs { get; private set; }
+        public bool Lit { get { return tail != null && tail.emitting; } }
         Quaternion board; // how the blade lies, without the spin it rises with
 
         void Start() { walker = GetComponent<Walker>(); lastYaw = transform.eulerAngles.y; }
@@ -62,13 +67,14 @@ namespace AscendantDao.Game
 
         void LateUpdate()
         {
-            bool up = walker.Flying; float dt = Time.deltaTime;
+            bool up = walker.Flying; float dt = Time.deltaTime; Ground();
             float yaw = transform.eulerAngles.y, rate = dt > 0 ? Mathf.DeltaAngle(lastYaw, yaw) / dt : 0; lastYaw = yaw;
             if (!up && under <= 0f) return;
             if (up && blade == null) Make();
             if (pose != walker.Visual) { if (pose != null) pose.localRotation = poseRest; Take(walker.Visual); }
             if (under <= 0f) { Wear(false); if (blade != null) { blade.gameObject.SetActive(true); tail.Clear(); } bank = lean = turned = 0; }
-            under = Mathf.MoveTowards(under, up ? 1f : 0f, dt * (up ? 2.6f : 4f));
+            // There before it lifts them (Walker.Drawing).
+            under = Mathf.MoveTowards(under, up ? 1f : 0f, dt * (up ? Walker.Plain ? 2.6f : 1.05f / Walker.Drawing : 4f));
             if (under <= 0f) { Wear(true); if (blade != null) { tail.emitting = false; blade.gameObject.SetActive(false); } if (pose != null) pose.localRotation = poseRest; return; }
 
             var v = walker.Flight; var along = transform.InverseTransformDirection(v); float speed = v.magnitude, fast = Mathf.Clamp01(speed / Mathf.Max(1f, walker.flyFast));
@@ -81,10 +87,20 @@ namespace AscendantDao.Game
             if (blade != null)
             {
                 // The light trails forward flight only: rising or sinking in place leaves no column under the feet.
-                blade.localPosition = new Vector3(0, Mathf.Lerp(0.5f, 0.015f, ease), 0); blade.localRotation = Quaternion.Euler(lean * 0.8f, (1f - ease) * 200f, bank) * sway;
+                var rest = new Vector3(0, 0.015f, 0); bool sweeps = !Walker.Plain && under < 1f;
+                if (sweeps)
+                {
+                    // From where it is worn, out to that side and down in a curve; and back the same way as they land.
+                    if (walker.sword != null) hung = transform.InverseTransformPoint(walker.sword.position);
+                    blade.localPosition = Vector3.Lerp(hung, rest, ease) + new Vector3(hung.x < 0f ? -0.55f : 0.55f, 0.1f, 0.25f) * Mathf.Sin(ease * Mathf.PI);
+                }
+                else blade.localPosition = Walker.Plain ? new Vector3(0, Mathf.Lerp(0.5f, 0.015f, ease), 0) : rest;
+                blade.localRotation = Quaternion.Euler(lean * 0.8f, (1f - ease) * 200f, bank) * sway;
                 blade.localScale = Vector3.one * Mathf.Lerp(0.3f, 1f, ease);
                 tail.emitting = up && new Vector2(v.x, v.z).magnitude > 5f && light != null; float grown = Mathf.Clamp01(realm / 9f);
-                tail.time = Mathf.Lerp(0.25f, 0.75f + 0.75f * grown, fast); tail.widthMultiplier = Mathf.Lerp(0.1f, 0.34f + 0.3f * grown, fast);
+                tail.time = Mathf.Lerp(0.25f, 0.75f + 0.75f * grown, fast); tail.widthMultiplier = Mathf.Lerp(0.1f, 0.34f + 0.3f * grown, fast); tail.minVertexDistance = sweeps ? 0.06f : 0.35f;
+                // The sweep has its own light, gone before they are off the ground.
+                if (sweeps && up && light != null) { tail.emitting = true; tail.time = 0.3f; tail.widthMultiplier = 0.22f + 0.2f * grown; }
             }
             if (pose == null) return;
             board = transform.rotation * Quaternion.Euler(lean * 0.8f, 0, bank) * sway; top = transform.TransformPoint(0, 0.015f, 0); // where the blade comes to rest, so that no foot goes up to meet it on its way
@@ -93,6 +109,32 @@ namespace AscendantDao.Game
             Bend(ease, fast, still, t);
             float back = -turned * ease; Turn(spine, back * 0.35f); Turn(neck, back * 0.25f); Turn(head, back * 0.3f);
         }
+
+        /// <summary>What they come down on answers: dust from the ground, snow from snow, rings and drops where water stands. The harder they land, the more.</summary>
+        void Ground()
+        {
+            if (downs < 0) downs = walker.Touchdowns;
+            if (downs != walker.Touchdowns)
+            {
+                downs = walker.Touchdowns; if (Walker.Plain) return;
+                if (puffs == null) puffs = new HandBits();
+                var at = transform.position; bool hot; float water = Waters.Over(at, out hot), hard = Mathf.InverseLerp(2f, 9f, walker.TouchedAt); Puffs++;
+                if (water > at.y + 0.03f && !hot)
+                {
+                    var foam = HandMesh.Ink("#dfeef0"); var top = new Vector3(at.x, water, at.z);
+                    puffs.Throw(HandBits.Sort.Rings, top, Vector3.up, 0f, 1f, 1.6f + hard, 1.3f, foam, foam, water); puffs.Throw(HandBits.Sort.Drops, top, Vector3.up * (1.4f + hard), 0.7f, 0.3f + 0.4f * hard, 0.014f, 0.7f, foam, foam, water);
+                }
+                else
+                {
+                    bool snow = LandColours.Snowy(at); Color a = HandMesh.Ink(snow ? "#f2f5f7" : "#9a8a70"), b = HandMesh.Ink(snow ? "#dfe8ee" : "#7d705c");
+                    // Low and outwards, all round: a slow burst for each quarter, so that it opens as a ring and not as a cloud.
+                    for (int i = 0; i < 4; i++) puffs.Throw(HandBits.Sort.Steam, at + Vector3.up * 0.12f, Quaternion.Euler(0, i * 90f + 45f, 0) * Vector3.forward * (1.5f + 1.3f * hard) + Vector3.up * 0.15f, 0.55f, 0.35f + 0.3f * hard, 0.26f, 1.1f, a, b, at.y);
+                }
+            }
+            if (puffs != null) puffs.Draw(gameObject.layer);
+        }
+
+        void OnDestroy() { if (puffs != null) puffs.Forget(); }
 
         void Turn(Transform bone, float by) { if (bone != null) bone.rotation = Quaternion.AngleAxis(by, pose.up) * bone.rotation; }
 

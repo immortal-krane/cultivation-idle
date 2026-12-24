@@ -134,8 +134,8 @@ def _bole(m, cols, spine, radii, bark, lod):
 
 def _boughs(m, rnd, spine, radii, count, start, reach, rise, size, bark, leaf, lod, vines=2, drapes=0, lesser=False):
     """Boughs out of the upper bole, each carrying a heap of leaves; the last heap sits on the head. `lesser`:
-    a tree beside a greater one, its leaves drawn with fewer sprays."""
-    near = max(lod, 1) if lesser else lod
+    a tree beside a greater one, its leaves drawn with fewer sprays. Returns the line of each bough, for what is hung from it."""
+    near, lines = max(lod, 1) if lesser else lod, []
     top = len(spine) - 1
     for k in range(count):
         a, t = k * 2.399 + 0.4, start + (0.97 - start) * k / max(1, count - 1)
@@ -144,6 +144,7 @@ def _boughs(m, rnd, spine, radii, count, start, reach, rise, size, bark, leaf, l
         far = reach * (1 - 0.38 * k / count) * rnd.uniform(0.86, 1.1)
         end = p + Vector((math.cos(a), math.sin(a), 0)) * far + UP * rise * rnd.uniform(0.75, 1.2)
         thick = radii[i] * 0.42
+        lines.append((p, p.lerp(end, 0.5) + UP * rise * 0.18, end))
         m.tube([(tuple(p), thick), (tuple(p.lerp(end, 0.5) + UP * rise * 0.18), thick * 0.62), (tuple(end), thick * 0.25)], bark, n=(7, 5, 3)[lod], smooth=True, side_ref=(0, 0, 1))
         r, c = size * (1 - 0.18 * k / count) * rnd.uniform(0.9, 1.1), end + UP * size * 0.15
         _crown(m, rnd, c, r, leaf, near)
@@ -153,6 +154,17 @@ def _boughs(m, rnd, spine, radii, count, start, reach, rise, size, bark, leaf, l
         if drapes:
             _drapes(m, rnd, c, r, drapes, lod)
     _crown(m, rnd, Vector(spine[-1]) + UP * size * 0.5, size * 1.08, leaf, near)
+    return lines
+
+
+def _along(line, out):
+    """The point of a bough that lies `out` metres from its root, as seen from above."""
+    for a, b in zip(line, line[1:]):
+        go = (b - a).xy.length
+        if out <= go:
+            return a.lerp(b, out / go)
+        out -= go
+    raise ValueError('a lamp hung past the end of its bough')
 
 
 # -- what is built in them ------------------------------------------------------------------------------------------------
@@ -247,6 +259,29 @@ def _lamp(m, at, r, lod):
         m.lathe([(0, z + 0.04), (r * 0.48, z + 0.03), (r * 0.48, z - 0.03), (0, z - 0.04)], dark, n=6, smooth=False, M=M)
 
 
+def _under(m, x, y, z, mat=None):
+    """The height of the lowest thing over a point (or the lowest of one material): the underside of an eave or a bough, to hang
+    a lamp from."""
+    best, slot = None, m.mats.index(mat) if mat else None
+    for f in m.bm.faces:
+        if mat and f.material_index != slot:
+            continue
+        v = [p.co for p in f.verts]
+        if max(p[2] for p in v) < z or min(p[0] for p in v) > x or max(p[0] for p in v) < x or min(p[1] for p in v) > y or max(p[1] for p in v) < y:
+            continue
+        for b, c in zip(v[1:], v[2:]):
+            a = v[0]
+            d = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+            if abs(d) < 1e-9:
+                continue
+            s = ((x - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (y - a[1])) / d
+            t = ((b[0] - a[0]) * (y - a[1]) - (x - a[0]) * (b[1] - a[1])) / d
+            h = a[2] + s * (b[2] - a[2]) + t * (c[2] - a[2])
+            if s >= 0 and t >= 0 and s + t <= 1 and h > z and (best is None or h < best):
+                best = h
+    return best
+
+
 def _hall(m, look, cols, at, half, z, tall, lod, nx=3, ny=2, rise=2.2, storeys=1, lamps=True, lesser=False):
     """A green-roofed hall on a deck. `lesser`: one of several about a greater one, with simpler brackets, and far off only its shape."""
     if lesser and lod == 2:
@@ -269,7 +304,8 @@ def _hall(m, look, cols, at, half, z, tall, lod, nx=3, ny=2, rise=2.2, storeys=1
         end = L._hip(m, look, at, a, end + h, 1.3, rise if last else 1.1, 2 if lesser and lod else lod, top=None if last else (a[0] - 1.0, a[1] - 0.7), lift=0.6, horn=0.9, ball=False)
     if lamps and lod < 2:
         for s in (-1, 1):
-            P.lantern(m, (at[0] + s * (half[0] + 0.8), at[1] - half[1] - 0.8, z + tall - 0.55), r=0.28, paper=kits.LANTERN_CREAM)
+            x, y = at[0] + s * (half[0] + 0.8), at[1] - half[1] - 0.8
+            P.lantern(m, (x, y, _under(m, x, y, z + tall - 0.9) + 0.04), r=0.28, paper=kits.LANTERN_CREAM)  # its hook goes into the eave
     return end
 
 
@@ -304,13 +340,14 @@ def mother_tree(spec, lod=0):
         a, b = sorted((s * 12.0, s * 22.2))
         _rope_bridge(m, cols, a, b, 0, Z if s > 0 else z, z if s > 0 else Z, lod)
         _boughs(m, rnd, [(x, 0, 2), (x + s * 0.5, 0.3, 8), (x + s * 0.2, 0.4, 14), (x - s * 0.3, 0.2, 18.5)], [1.8, 1.5, 1.2, 0.8], 5, 0.68, 6.5, 2.2, 3.4, bark, leaf, lod, vines=1, drapes=12, lesser=True)
-    _boughs(m, rnd, spine[1:], radii[1:], 10, 0.45, 15.0, 4.2, 6.2, bark, leaf, lod, vines=3, drapes=26)
+    boughs = _boughs(m, rnd, spine[1:], radii[1:], 10, 0.45, 15.0, 4.2, 6.2, bark, leaf, lod, vines=3, drapes=26)
     if lod < 2:
-        for k in range(10):  # lamps hung from the boughs over the deck
-            a = 2 * math.pi * k / 10
-            x, y = 10.8 * math.cos(a), -1 + 10.8 * math.sin(a)
-            _lamp(m, (x, y, Z + 2.9 + 0.5 * (k % 3)), 0.3, lod)
-            m.strut((x, y, Z + 3.2 + 0.5 * (k % 3)), (x, y, Z + 8), 0.03, 0.03, G.dot('#5f452d'))
+        # lamps let down from the boughs over the deck, each where its bough passes clear of the roofs: (bough, how far out)
+        for k, (bough, out) in enumerate(((2, 5.2), (3, 5.2), (4, 5.5), (4, 8.5), (5, 10.0), (6, 5.5), (6, 9.0), (8, 5.0), (8, 8.4))):
+            x, y, _ = _along(boughs[bough], out)
+            low = Z + 2.9 + 0.5 * (k % 3)
+            _lamp(m, (x, y, low), 0.3, lod)
+            m.strut((x, y, low - 0.2), (x, y, _under(m, x, y, low, bark) + 0.08), 0.03, 0.03, G.dot('#5f452d'))
     return L._out(m, cols, 38)
 
 

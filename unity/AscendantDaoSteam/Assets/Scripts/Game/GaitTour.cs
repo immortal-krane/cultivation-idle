@@ -36,7 +36,7 @@ namespace AscendantDao.Game
         }
 
         /// <summary>A level way of so many metres with nothing in it, as near as there is one.</summary>
-        static bool Level(Vector3 near, float far, out Vector3 from, out Vector3 to)
+        internal static bool Level(Vector3 near, float far, out Vector3 from, out Vector3 to)
         {
             for (float r = 0f; r <= 90f; r += 6f)
                 for (int a = 0; a < (r == 0f ? 1 : 12); a++)

@@ -23,8 +23,11 @@ namespace AscendantDao.Game
         readonly Vector3[] paw = new Vector3[4];
         float travel;
         int[] loose; Vector3[] give; // the points of tail, wings and head, and how far each goes with its part (x tail, y wings, z head)
+        float sunk; // how far down its paws were last reckoned for
         Renderer skin; float facing, turn, glance, look, unit;
         internal bool HasStride => gait != null;
+        /// <summary>How far it has let itself down to wait, 0 to 1 (Mount.cs): the body sinks between its legs and the head goes low. Its paws stay where they are. Only for one whose legs can bend.</summary>
+        [System.NonSerialized] public float settled;
         internal float Rise(float seat)
         {
             if (!ready) return 0;
@@ -104,6 +107,9 @@ namespace AscendantDao.Game
             loose = l.ToArray(); give = w.ToArray(); facing = transform.eulerAngles.y;
         }
 
+        /// <summary>How much of a point of the tail stays where it was when the body sinks: by its height, as the legs do (PrepareStride), and from the hind legs on.</summary>
+        float Tail(Vector3 p) { var box = gait.bounds; return Ease(0.36f, 0.46f, (box.center.z - p.z) / unit) * Mathf.SmoothStep(1f, 0f, ((p.y - box.min.y) / unit * height - 0.09f) / 0.54f); }
+
         static float Ease(float from, float to, float x) { return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, x)); }
 
         /// <summary>What hangs or looks for itself: the tail swings wide of a turn, the wings lift and fold with speed, the head leads, and at rest looks about.</summary>
@@ -115,11 +121,12 @@ namespace AscendantDao.Game
             look = Mathf.Lerp(look, Mathf.Clamp(glance * 0.55f + turn * 0.5f, -0.6f, 0.6f), 1 - Mathf.Exp(-6f * dt));
             for (int j = 0; j < loose.Length; j++)
             {
-                int i = loose[j]; var g = give[j]; var p = bend[i] > 0 ? moved[i] : bind[i];
+                int i = loose[j]; var g = give[j]; var p = bend[i] > 0 ? bind[i] + paw[limb[i]] * bend[i] : bind[i]; // never from where it was put a frame ago: with the legs at rest it would creep
                 if (g.x > 0)
                 {
                     float k = g.x * g.x; p.x += k * unit * (Mathf.Sin(t * (1.1f + 3f * run) - 2.4f * g.x) * (0.10f - 0.03f * run) + turn * 0.34f); p.y += k * unit * (0.04f * Mathf.Sin(t * 0.7f - 1.5f * g.x) + 0.20f * run);
                 }
+                if (g.x > 0 && settled > 0) p.y += settled * 0.13f * unit * Tail(bind[i]); // the body sinks to wait; what hangs low behind it does not go into the ground with it
                 if (g.y > 0)
                 {
                     p.y += g.y * unit * (0.022f * Mathf.Sin(t * 1.5f) + run * (0.05f * Mathf.Sin(phase * 2f) - 0.03f)); p.z -= g.y * unit * 0.12f * run; p.x *= 1f - 0.16f * run * g.y;
@@ -127,7 +134,7 @@ namespace AscendantDao.Game
                 if (g.z > 0)
                 {
                     float a = look * g.z, c = Mathf.Cos(a), s = Mathf.Sin(a), neck = gait.bounds.center.z + 0.38f * unit, x = p.x, z = p.z - neck;
-                    p.x = x * c + z * s; p.z = neck - x * s + z * c; p.y += g.z * unit * 0.012f * Mathf.Sin(t * 2.2f);
+                    p.x = x * c + z * s; p.z = neck - x * s + z * c; p.y += g.z * unit * (0.012f * Mathf.Sin(t * 2.2f) - 0.07f * settled);
                 }
                 moved[i] = p;
             }
@@ -182,15 +189,15 @@ namespace AscendantDao.Game
                 bob = Mathf.Abs(s) * 0.05f * h;
                 roll = s * 0.05f;
             }
-            if (gait) bob += basePos.y * (squash - 1);
+            if (gait) bob += basePos.y * (squash - 1) - settled * 0.13f * h;
             transform.localPosition = basePos + Vector3.up * (bob / Mathf.Max(0.0001f, transform.parent != null ? transform.parent.lossyScale.y : 1));
             transform.localRotation = Quaternion.Euler(pitch * Mathf.Rad2Deg, 0, roll * Mathf.Rad2Deg) * baseRot;
             float side = 1 / Mathf.Sqrt(squash);
             transform.localScale = new Vector3(baseScale.x * side, baseScale.y * squash, baseScale.z * side);
-            if (gait && (speed > .001f || travel != 0))
+            if (gait && (speed > .001f || travel != 0 || settled != sunk))
             {
                 Stride(bob - basePos.y * (squash - 1));
-                if (speed <= .001f) travel = 0;
+                if (speed <= .001f) travel = 0; sunk = settled; // at rest, up or down, they stay as they are
             }
             if (gait && loose.Length > 0 && skin.isVisible) Follow();
         }

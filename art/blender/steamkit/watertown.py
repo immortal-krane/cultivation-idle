@@ -49,7 +49,7 @@ HOUSES = [
     # and its streets': a long low house, a deep one under tile, a narrow one with a room on its roof, a carriers' hall
     ('wtDustLongHouse', 'res', 12.0, 6.5, 1, 1, 'flat', _s(wall='clay', dado=0.84), [{'household': 'weaver'}, {'household': 'family'}]),
     ('wtDustDeepHouse', 'res', 8.4, 9.0, 1, 1, 'hip', _s(wall='earth', dado=0.84, tile=OCHRE), [{'household': 'scholar'}, {'household': 'weaver'}]),
-    ('wtDustTallHouse', 'res', 6.5, 8.2, 2, 1, 'flat', _s(stair=(1, 0.9), wall='clay', upper='pale', dado=0.84), [{'household': 'family'}, {'household': 'weaver'}]),
+    ('wtDustTallHouse', 'res', 6.5, 8.2, 2, 1, 'flat', _s(stair=(-1, 0.9), wall='clay', upper='pale', dado=0.84), [{'household': 'family'}, {'household': 'weaver'}]),
     ('wtDustHall', 'res', 16.0, 8.0, 1, 2, 'hip', _s(wall='pale', dado=0.8, tile=OCHRE), [{'household': 'scholar'}, {'household': 'hall'}]),
     ('wtDustShopLow', 'shop', 6.0, 11.0, 1, 1, None, _s(wall='clay', dado=0.84, tile=OCHRE), [{'trade': 'mixed'}, {'trade': 'pottery'}, {'trade': 'herbs'}]),
     ('wtDustShopTall', 'shop', 6.5, 12.0, 2, 1, None, _s(stair=(1, 6.1), wall='earth', upper='pale', dado=0.84, tile=BROWN), [{'trade': 'cloth'}, {'trade': 'herbs'}, {'trade': 'mixed'}]),

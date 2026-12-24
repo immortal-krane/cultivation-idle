@@ -5,7 +5,7 @@
   "edgeKeep": 96,
   "wayside": "dry",
   "border": {"thick": 0.9, "reach": 170, "along": 60, "trees": 0.5, "stones": 0.3, "boulder": "rock3", "floor": ["plant"], "fade": 160, "mix": [{"kind": "deadTree", "share": 3, "height": [5, 8]}, {"kind": "plumBlossom", "share": 1.8, "height": [4.5, 7]}, {"kind": "huangshanPine", "share": 0.4, "height": [6, 9]}]},
-  "look": { "grass": "5d5568", "earth": "a8967a", "rock": "464252", "water": "9a63f0", "blades": 0.55, "haze": "b9a8d8", "hazeBy": 0.55, "near": 0.35, "far": 0.5,
+  "look": { "grass": "5d5568", "earth": "a8967a", "rock": "464252", "specks": 80, "water": "9a63f0", "blades": 0.55, "haze": "b9a8d8", "hazeBy": 0.55, "near": 0.35, "far": 0.5,
     "patches": [
       { "at": [-2304, 1792], "half": [2100, 1850], "thin": 0, "clumps": 0.42, "why": "the whole valley: its dead trees stand in groups with open violet ground between, not one every few metres" },
       { "at": [-2390, 640], "half": [1120, 600], "grass": "666a5c", "earth": "9d8a6c", "rock": "52505a", "blades": 0.65, "thin": 0, "why": "where the violet ground turns green: a wide, soft change under the green patch" },
