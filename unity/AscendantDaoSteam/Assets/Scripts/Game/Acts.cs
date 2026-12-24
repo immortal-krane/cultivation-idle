@@ -179,7 +179,7 @@ namespace AscendantDao.Game
             string craft = null, name = ""; var at = Vector3.zero; var facing = Vector3.forward;
             foreach (var q in d.Plan.places)
             {
-                if (d.kind == Doorway.Kind.Teahouse || d.kind == Doorway.Kind.Inn)
+                if (d.kind == Doorway.Kind.Teahouse || d.kind == Doorway.Kind.Inn || d.use == "schoolKitchen")
                 { if (q.act == "stand" && string.IsNullOrEmpty(q.look)) { craft = "cuisine"; name = "the stove"; at = q.at; facing = q.facing; } } // only a range is stood at by nobody in particular (furniture.py)
                 else if (d.use == "refectory") // of the two ranges at the end, the one its cook leaves free, 2.5 m nearer the door
                 { if (q.act == "stand" && q.look == "disciple") { craft = "cuisine"; name = "the dining hall's stove"; at = q.at + Vector3.forward * 2.5f; facing = q.facing; } }

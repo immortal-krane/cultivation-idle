@@ -74,6 +74,9 @@ namespace AscendantDao.Game
         /// <summary>How many of its people are in.</summary>
         public int People { get { return family != null ? family.Count : 0; } }
 
+        /// <summary>The body of one of a school's people while it is in here, or null (School.cs).</summary>
+        public Transform Lodger(string who) { return family != null ? family.Lodger(who) : null; }
+
         /// <summary>Whoever keeps the counter before you, in any house near by (Folk.cs): what they look like, or null. `number` is always the same for one house.</summary>
         public static string Keeper(Vector3 you, float within, out Transform who, out int number)
         {

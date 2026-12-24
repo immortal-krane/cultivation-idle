@@ -248,8 +248,8 @@ namespace AscendantDao.Game
                     firm.Add(new Footing { at = under.point + Vector3.up * 0.05f, facing = walker.transform.eulerAngles.y }); if (firm.Count > 4) firm.RemoveAt(0);
                 }
             }
-            if (controls != null && controls.World.enabled && controls.Interact.WasPressedThisFrame()) { if (Ferry.Near != null && !Acts.Working && !Stories.Speaking) Ferry.Board(); else if (!Ferry.Sailing && !Hunts.Press() && !Acts.Press() && !Stories.Before() && !Wonders.Press() && !Folk.Press()) ToggleMount(); }
-            if (controls != null && controls.World.enabled && controls.Strike.WasPressedThisFrame() && !Hunts.Strike()
+            if (controls != null && controls.World.enabled && controls.Interact.WasPressedThisFrame()) { if (Ferry.Near != null && !Acts.Working && !Stories.Speaking) Ferry.Board(); else if (!Ferry.Sailing && !Hunts.Press() && !Errand.Press() && !Acts.Press() && !Stories.Before() && !Wonders.Press() && !Folk.Press()) ToggleMount(); }
+            if (controls != null && controls.World.enabled && controls.Strike.WasPressedThisFrame() && !Hunts.Strike() && !Errand.Strike()
                 && walker.enabled && !walker.frozen && walker.Drawn && walker.figure && !walker.figure.Busy)
             {
                 if (!walker.figure.Once("SwordCut1")) walker.figure.Once("Attack");

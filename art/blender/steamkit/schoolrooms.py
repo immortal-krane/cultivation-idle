@@ -296,6 +296,8 @@ def pupils(spec, sockets, r, plaster):
         table(r, T, w=0.9, d=0.8, only=(2, 3), sitters=[(side, way + [(dx + s * 1.5, y0 + 1.75)])])
         tea_things(r, T, cups=3)
         lamp(r, s * X * 0.52, 0.2, top - 0.2, reach=7.0)
+    for x in (-1.2, 1.4, 3.4):  # on their feet of an evening: the young have no way of sitting down yet
+        r.spot('stand', r.at(0, 0, z), dx + x, y1 - 2.95, 0, way=way + [(dx + x, y0 + 1.75)])
     shoes(r, r.at(dx + 0.95, y0 + 0.2, z), 3)
     vat(r, r.at(-X + 0.42, y0 + 0.45, z), 0.8)
     books(r, r.at(X - 0.7, y0 + 0.2, z, 180), w=0.8, h=1.2)

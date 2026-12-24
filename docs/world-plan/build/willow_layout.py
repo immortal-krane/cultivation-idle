@@ -39,14 +39,14 @@ SEAT=(-12.2,9.6)
 def room(id,mx,my): return loc(B[id],mx,my)
 IN='in'  # in a room: a spot of the room's own, by its name in section 5 of the sheet
 PEOPLE=[
- ('qiu','Master Qiu','teaMaster',[(5,12,(8.3,19.7),180,'sits','the end of the pupils’ bench'),(12,17,(-22.6,17.6),300,'works','cutting staves by the shed'),(17,21,IN,'hall','sits','the head of the hall'),(21,22.5,'hedge',0,'walks','once round the outside of the hedge'),(22.5,5,IN,'hall','sleeps','the side room of the hall')]),
+ ('qiu','Master Qiu','teaMaster',[(5,12,(8.3,19.7),180,'sits','the end of the pupils’ bench'),(12,17,(-22.6,17.6),300,'works','cutting staves by the shed'),(17,21,IN,'hall','sits','the head of the hall'),(21,23.25,'hedge',0,'walks','once round the outside of the hedge, 1.6 metres a second'),(23.25,5,IN,'hall','sleeps','the side room of the hall')]),
  ('dou','Dou Bo','porter',[(5,9,(-18.9,-1),270,'stands','the front of the terrace, facing the drill'),(9,18,(9.8,3.4),225,'stands','by the ring of posts'),(18,21,IN,'kitchen','sits','the kitchen'),(21,5,IN,'dormW','sleeps','the west sleeping house')]),
- ('sang','Sang Mei','washerwoman',[(6,11,(15.8,26.4),270,'works','the onion beds'),(11,16,IN,'books','stands','by the shelf'),(16,21,(18.6,-1.0),270,'stands','the bath house door'),(21,6,IN,'bath','sleeps','over the bath house')]),
- ('niu','Niu Dazhu','townsman',[(5,9,'drill',0,'drills','the drill'),(9,13,(-0.2,2.2),100,'stands','beside post four, which he put back'),(13,18,(25.3,3.4),90,'works','the wood shed'),(18,5,IN,'dormW','sleeps','the west sleeping house')]),
- ('ji','Ji Xiaolan','youthFemale',[(5,9,'drill',0,'stands','the drill'),(9,14,(-13.6,14.2),150,'stands','before the book room'),(14,18,IN,'books','stands','the book room'),(18,5,IN,'dormE','sleeps','the east sleeping house')]),
- ('cui','Cui An','youthMale',[(5,9,'drill',0,'stands','the drill, at the back'),(9,18,(31.6,-4.5),180,'stands','behind the bath house'),(18,5,IN,'dormW','sleeps','the west sleeping house')]),
- ('meng','Old Meng','oldMan',[(6,9,'drill',0,'stands','the drill'),(9,18,(-3.9,-31.9),0,'sits','the bench by the gate'),(18,6,IN,'dormW','sleeps','the west sleeping house')]),
- ('mo','Mo Er','youthFemale',[(5,9,'drill',0,'stands','the drill, at the front'),(9,18,(7.4,-29.6),330,'stands','by the hedge inside the gate'),(18,5,IN,'dormE','sleeps','the east sleeping house')]),
+ ('sang','Sang Mei','washerwoman',[(6,11,(15.8,26.4),270,'kneels','the onion beds'),(11,16,IN,'books','stands','by the shelf'),(16,21,(18.6,-1.0),270,'stands','the bath house door'),(21,6,IN,'bath','sleeps','over the bath house')]),
+ ('niu','Niu Dazhu','townsman',[(5,9,'drill',0,'drills','the drill'),(9,13,(-0.2,2.2),100,'stands','beside post four, which he put back'),(13,18,(25.3,3.4),90,'lifts','the wood shed'),(18,21,IN,'dormW','rests','the west sleeping house, awake'),(21,5,IN,'dormW','sleeps','the west sleeping house')]),
+ ('ji','Ji Xiaolan','youthFemale',[(5,9,'drill',0,'stands','the drill'),(9,14,(-13.6,14.2),150,'stands','before the book room'),(14,18,IN,'books','stands','the book room'),(18,21,IN,'dormE','rests','the east sleeping house, awake'),(21,5,IN,'dormE','sleeps','the east sleeping house')]),
+ ('cui','Cui An','youthMale',[(5,9,'drill',0,'stands','the drill, at the back'),(9,18,(31.6,-4.5),180,'stands','behind the bath house'),(18,21,IN,'dormW','rests','the west sleeping house, awake'),(21,5,IN,'dormW','sleeps','the west sleeping house')]),
+ ('meng','Old Meng','oldMan',[(6,9,'drill',0,'stands','the drill'),(9,18,(-3.9,-31.9),0,'sits','the bench by the gate'),(18,21,IN,'dormW','rests','the west sleeping house, awake'),(21,6,IN,'dormW','sleeps','the west sleeping house')]),
+ ('mo','Mo Er','youthFemale',[(5,9,'drill',0,'stands','the drill, at the front'),(9,18,(7.4,-29.6),330,'stands','by the hedge inside the gate'),(18,21,IN,'dormE','rests','the east sleeping house, awake'),(21,5,IN,'dormE','sleeps','the east sleeping house')]),
 ]
 # The drill on the terrace: five rows across, facing Dou Bo in the east. The five with a name have a place in it.
 DRILL=[(-21.9-2.0*c,-1+2.4*(k-2)) for c in range(4) for k in range(5)]
@@ -205,11 +205,11 @@ if __name__=='__main__':
     marks['stream']=dict(at=[-717,-1165],reach=4,find='the water’s edge')
     marks['paddyford']=dict(at=[-1060,-1780],reach=8); marks['millrace']=dict(at=[-1440,-950],reach=8)
     for k,p in P.items(): marks['post%d'%k]=dict(at=list(world(p)),reach=1.4,up=f1(1+.1*(k-1))); marks['top%d'%k]=dict(at=list(world(p)),up=f1(1+.1*(k-1)))
-    run=dict(school='willowStaffHall',land='willowmere',people=folk,things=dict(board=dict(at=list(world((-4.6,20.5))),reach=2.2),posts=dict(at=list(world(RING)),reach=5),shelf=dict(room='books',spot='shelf',reach=2),rack=dict(room='hall',spot='rack',reach=2)),marks=marks,
+    run=dict(school='willowStaffHall',land='willowmere',rooms={k:list(world((B[k]['x'],B[k]['y']))) for k in('hall','books','kitchen','bath','dormW','dormE')},stair=dict(top=list(world((-18.2,-1))),foot=list(world((-14.6,-1))),up=1.2),people=folk,things=dict(board=dict(at=list(world((-4.6,20.5))),reach=2.2),posts=dict(at=list(world(RING)),reach=5),shelf=dict(room='books',spot='shelf',reach=2),rack=dict(room='hall',spot='rack',reach=2)),marks=marks,
         pupils=[dict(at=list(world(p)),up=1.2,facing=90,hours=[5,9]) for i,p in enumerate(DRILL) if i not in OWN.values()])
     def write(name,text): open(os.path.join(here,name),'w',encoding='utf8',newline='\n').write(text)
     rows=lambda v:'[\n'+',\n'.join('    '+json.dumps(x,ensure_ascii=False) for x in v)+'\n  ]'
-    write('willow-staff-hall.plan.json','{\n  "draft": "Not applied. sites, roads and places go at the end of the same lists in willowmere.json; run is read by the game while it plays.",\n'+',\n'.join('  "%s": %s'%(k,rows(v)) for k,v in plan.items())+',\n  "run": {\n    "school": "willowStaffHall", "land": "willowmere",\n    "people": '+rows(folk)+',\n    "things": '+json.dumps(run['things'])+',\n    "marks": {\n'+',\n'.join('      "%s": %s'%(k,json.dumps(v,ensure_ascii=False)) for k,v in marks.items())+'\n    },\n    "pupils": '+rows(run['pupils'])+'\n  }\n}\n')
+    write('willow-staff-hall.plan.json','{\n  "draft": "Not applied. sites, roads and places go at the end of the same lists in willowmere.json; run is read by the game while it plays.",\n'+',\n'.join('  "%s": %s'%(k,rows(v)) for k,v in plan.items())+',\n  "run": {\n    "school": "willowStaffHall", "land": "willowmere",\n    "rooms": '+json.dumps(run['rooms'])+',\n    "stair": '+json.dumps(run['stair'])+',\n    "people": '+rows(folk)+',\n    "things": '+json.dumps(run['things'])+',\n    "marks": {\n'+',\n'.join('      "%s": %s'%(k,json.dumps(v,ensure_ascii=False)) for k,v in marks.items())+'\n    },\n    "pupils": '+rows(run['pupils'])+'\n  }\n}\n')
     json.loads(open(os.path.join(here,'willow-staff-hall.plan.json'),encoding='utf8').read())
 
     # -- the drawing: 10 to a metre, north up

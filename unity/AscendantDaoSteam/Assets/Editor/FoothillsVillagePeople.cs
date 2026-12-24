@@ -61,6 +61,31 @@ namespace AscendantDao.EditorTools
             report.Add("The villages' people: " + (folk.Count - before) + " (" + string.Join(", ", parts.ToArray()) + ")");
         }
 
+        /// <summary>
+        /// The pupils of a school who have no name (the plan's "run"): each in their place for the morning drill, all in one time, and home to the
+        /// pupils' houses after it. Those with a name are School.cs's.
+        /// </summary>
+        static void SchoolPeople()
+        {
+            var run = land.plan["run"]; if (run == null) return;
+            var rnd = new System.Random(8117); int first = folk.Count, homes = 0; var beds = new Dictionary<Door, int>();
+            foreach (var j in run["pupils"].Items)
+            {
+                var p = U(EN(j["at"])); AddPerson(rnd.NextDouble() < 0.55 ? "staffMale" : "staffFemale", Crowd.Act.Drill, rnd, Num(j, "facing", 0f) + 180f, (float)j["hours"].Items[0].Number, (float)j["hours"].Items[1].Number, false, OnGround(p, Num(j, "up", 0f)));
+                var one = folk[folk.Count - 1]; one.with = first; folk[folk.Count - 1] = one; // all by the first one's count
+            }
+            foreach (var d in doors) { beds[d] = d.room; d.room = d.foot != null && d.foot.use == "pupils" ? d.living + 8 : 0; } // half in each house: those with a name have some of the nine beds
+            var stair = run["stair"]; Vector3 top = OnGround(U(EN(stair["top"])), Num(stair, "up", 0f)), foot = OnGround(U(EN(stair["foot"])));
+            for (int i = first; i < folk.Count; i++)
+            {
+                Door door; var way = WayHome(new Vector2(foot.x, foot.z), 0f, out door); if (way == null) continue;
+                var pts = new List<Vector3> { folk[i].path[0], top, foot }; foreach (var q in way) pts.Add(Along(q)); pts.Add(door.step); pts.AddRange(door.inside);
+                StepRound(pts, pts.Count - door.inside.Length); var one = folk[i]; one.home = Often(pts); folk[i] = one; homes++;
+            }
+            foreach (var kv in beds) kv.Key.room = kv.Value;
+            report.Add("The school's pupils: " + (folk.Count - first) + " at the drill, " + homes + " with a bed of their own" + (homes < folk.Count - first ? "; the rest have NO WAY HOME" : ""));
+        }
+
         static void FieldHands(System.Random rnd)
         {
             foreach (var f in fields)

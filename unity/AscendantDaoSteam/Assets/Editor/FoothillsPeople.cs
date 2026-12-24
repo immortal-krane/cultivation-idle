@@ -20,7 +20,8 @@ namespace AscendantDao.EditorTools
             { "monk", 1.74f }, { "farmer", 1.74f }, { "washerwoman", 1.63f }, { "stallholder", 1.72f }, { "teaMaster", 1.72f }, { "host", 1.66f }, { "auctioneer", 1.76f },
             { "guard", 1.82f }, { "discipleMale", 1.77f }, { "discipleFemale", 1.68f }, { "sectElder", 1.76f }, { "fisherman", 1.73f },
             { "childBoy", 1.22f }, { "childGirl", 1.16f }, { "youthMale", 1.56f }, { "youthFemale", 1.52f },
-            { "drillMale", 1.77f }, { "drillFemale", 1.68f }, { "swordMale", 1.77f }, { "swordFemale", 1.68f } // the sect's, with their swords (FoothillsSectPeople.cs)
+            { "drillMale", 1.77f }, { "drillFemale", 1.68f }, { "swordMale", 1.77f }, { "swordFemale", 1.68f }, // the sect's, with their swords (FoothillsSectPeople.cs)
+            { "staffMale", 1.77f }, { "staffFemale", 1.68f } // the pupils of a staff hall, only where there is one (People)
         };
         static readonly string[] Passers =
         {
@@ -72,6 +73,7 @@ namespace AscendantDao.EditorTools
         static Crowd People(Transform root)
         {
             folk.Clear(); wallAt.Clear(); propFeet.Clear(); ForgetSquares(); standing.Clear(); leaving.Clear(); livesIn.Clear(); lookNames = new List<string>(PersonHeight.Keys);
+            if (land.plan["run"] == null) lookNames.RemoveAll(n => n.StartsWith("staff"));
             var looks = PersonLooks();
             if (looks == null) { report.Add("People: no models (run node unity/tools/sync-models.mjs)"); return null; }
             var rnd = new System.Random(4243);
@@ -91,6 +93,7 @@ namespace AscendantDao.EditorTools
             Travellers(rnd); count("on the road to the sect");
             int town = folk.Count; SectPeople(); VillagePeople();
             WaysHome(rnd);
+            SchoolPeople(); // last, with dice and ways of their own: nobody else in the land stands or lives anywhere new for them
 
             var crowd = new GameObject("People").AddComponent<Crowd>();
             crowd.transform.SetParent(root, false);
@@ -152,7 +155,7 @@ namespace AscendantDao.EditorTools
                 }
                 foreach (var c in clips) if (c.name == "Stand") c.SampleAnimation(inst, 0f);
 
-                if (sword) { var gear = Arm(inst, armed.Value); nears.AddRange(gear); if (fars.Count > 0) fars.AddRange(gear); }
+                if (sword) { var gear = name.StartsWith("staff") ? Staff(inst) : Arm(inst, armed.Value); nears.AddRange(gear); if (fars.Count > 0) fars.AddRange(gear); }
 
                 var fig = inst.AddComponent<Figure>(); fig.clips = clips.ToArray();
                 var anim = inst.GetComponent<Animator>(); if (anim == null) anim = inst.AddComponent<Animator>();

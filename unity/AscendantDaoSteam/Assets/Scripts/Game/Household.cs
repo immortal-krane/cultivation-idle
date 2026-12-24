@@ -12,6 +12,7 @@ namespace AscendantDao.Game
         sealed class Person
         {
             public int look, coat, id = -1; // id: their number in the crowd, or -1 for somebody who stays in
+            public string who; // of a school: their name there (School.cs)
             public float scale = 1f, from, until; public bool keeps;
             public GameObject go; public Figure figure; public CapsuleCollider solid; public Renderer[] all;
             public int own = -1; // the one place in here that is theirs
@@ -85,6 +86,7 @@ namespace AscendantDao.Game
                 for (int i = 0; i < beds.Count; i++) Add(rnd, Lodgers[rnd.Next(Lodgers.Length)], 16f + (float)rnd.NextDouble() * 3f, 8f + (float)rnd.NextDouble() * 4f);
                 return;
             }
+            if (School.Keeps(door.use)) { Lodge(rnd); return; }
             if (System.Array.Exists(plan.places, p => !string.IsNullOrEmpty(p.look))) { Appoint(rnd); return; }
             if (door.use == "hall" || door.use == "office")
             {
@@ -100,6 +102,12 @@ namespace AscendantDao.Game
             bool dorm = door.use == "dorm"; int staying = door.use == "guard" ? 0 : dorm ? 1 : Mathf.Min(beds.Count, 1 + rnd.Next(2));
             for (int i = 0; i < staying; i++) Add(rnd, dorm ? OfTheSect[rnd.Next(2)] : Stay[rnd.Next(Stay.Length)], 0f, 0f);
             if (door.kind == Doorway.Kind.Shop) people[0].keeps = true;
+            Neighbours();
+        }
+
+        /// <summary>Everybody of the crowd whose own door this is, while there are beds.</summary>
+        void Neighbours()
+        {
             for (int i = 0; i < crowd.people.Length && people.Count < beds.Count; i++)
             {
                 var p = crowd.people[i];
@@ -107,6 +115,47 @@ namespace AscendantDao.Game
                 people.Add(new Person { look = p.look, coat = p.coat, scale = p.scale, id = i, phase = p.phase });
             }
         }
+
+        // ------------------------------------------------------------ a school's house (School.cs)
+
+        string room; int named;
+
+        /// <summary>The school's own people, who are here at their hours; its cook, who has no name; and in the pupils' houses the pupils whose door it is.</summary>
+        void Lodge(System.Random rnd)
+        {
+            room = School.RoomAt(door.frame.position); if (room == null) return; // the school does not know its people yet: Tick asks again
+            foreach (var p in School.Of(room)) Add(rnd, p.Value, 0f, 0f).who = p.Key;
+            if (System.Array.Exists(plan.places, p => p.look == Cook)) Add(rnd, "townswoman", 0f, 0f).who = Cook;
+            named = people.Count; if (door.use == "pupils") Neighbours();
+        }
+        const string Cook = "cook";
+
+        /// <summary>Their place at this hour; -1: they are not in.</summary>
+        int Lodged(int k, float h)
+        {
+            var p = people[k]; if (p.who == null) return DayClock.Within(h, 21f, 6f) ? k < beds.Count ? beds[k] : -1 : Spare(k);
+            string does = p.who == Cook ? DayClock.Within(h, 5f, 20.5f) ? "stands" : "sleeps" : School.Does(p.who, room); if (does == null) return -1;
+            string act = does == "sleeps" ? "sleep" : does == "sits" ? "sit" : "stand";
+            for (int i = 0; i < plan.places.Length; i++) if (plan.places[i].look == p.who && plan.places[i].act == act) return i;
+            return act == "sleep" ? k < beds.Count ? beds[k] : -1 : Spare(k);
+        }
+
+        /// <summary>A seat for whoever can sit down, or a place to stand: each takes what those before them left.</summary>
+        int Spare(int k)
+        {
+            int seat = 0, stand = 0;
+            for (int i = 0; i <= k; i++)
+            {
+                bool sits = !crowd.looks[people[i].look].name.StartsWith("youth"); // the young have no way of sitting down yet
+                int at = sits && seat < seats.Count ? seats[seat++] : -1;
+                if (at < 0) while (stand < stoves.Count && at < 0) { int s = stoves[stand++]; if (plan.places[s].act == "stand" && string.IsNullOrEmpty(plan.places[s].look)) at = s; }
+                if (i == k) return at;
+            }
+            return -1;
+        }
+
+        /// <summary>The body of one of them while it is to be seen in here, or null.</summary>
+        public Transform Lodger(string who) { foreach (var p in people) if (p.who == who && p.go != null && p.go.activeSelf) return p.go.transform; return null; }
 
         /// <summary>One person to each place that asks for somebody (Looks), each with hours of their own.</summary>
         void Appoint(System.Random rnd)
@@ -148,6 +197,7 @@ namespace AscendantDao.Game
         bool Home(Person p)
         {
             if (p.id >= 0) return crowd.Doing(p.id) == "Home" && !crowd.Called(p.id);
+            if (p.who != null) return true; // their hours are the school's
             if (DayClock.Now == null) return true;
             float h = DayClock.Now.hour, late = p.phase * 0.5f; // in ones and twos to a meal, not all at the stroke of the bell
             if (p.own >= 0 && door.use == "refectory" && plan.places[p.own].act == "sit") return DayClock.Within(h, 6f + late, 8f + late) || DayClock.Within(h, 11.5f + late, 13.3f + late) || DayClock.Within(h, 17.5f + late, 19.3f + late);
@@ -158,6 +208,7 @@ namespace AscendantDao.Game
         int Wanted(int k)
         {
             var p = people[k]; float h = DayClock.Now != null ? DayClock.Now.hour : 10f;
+            if (School.Keeps(door.use)) return Lodged(k, h);
             if (p.own >= 0) return door.use == "quarters" && beds.Count > 0 && DayClock.Within(h, 21.75f, 5.5f) ? beds[0] : p.own;
             if (door.kind == Doorway.Kind.Teahouse) return p.keeps ? counter : k - 1 < seats.Count ? seats[k - 1] : -1;
             if (door.kind == Doorway.Kind.Inn) { if (p.keeps) return counter; return DayClock.Within(h, 21.75f, 6.5f) ? beds[k - 1] : k - 1 < seats.Count ? seats[k - 1] : -1; }
@@ -173,6 +224,7 @@ namespace AscendantDao.Game
         {
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             bool look = Time.time >= next; if (look) next = Time.time + 0.4f;
+            if (look && room == null && School.Keeps(door.use)) Lodge(new System.Random(door.seed));
             for (int k = 0; k < people.Count; k++)
             {
                 var p = people[k];

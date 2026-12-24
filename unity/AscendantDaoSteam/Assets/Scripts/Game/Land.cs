@@ -15,6 +15,8 @@ namespace AscendantDao.Game
         public Crowd crowd;
         public Wilds wilds;
         public Sites sites;
+        /// <summary>Who is where by the hour in its school, and the marks of what is asked there (the plan's "run", as text; School.cs), or "".</summary>
+        public string school = "";
         /// <summary>What shines by its own colour here and nowhere else (its water), for DayLight.</summary>
         public DayLight.Swatch[] swatches = new DayLight.Swatch[0];
         /// <summary>How the air looks here.</summary>

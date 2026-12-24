@@ -16,7 +16,8 @@ namespace AscendantDao.EditorTools
         static readonly Dictionary<string, KeyValuePair<string, bool>> Armed = new Dictionary<string, KeyValuePair<string, bool>>
         {
             { "drillMale", new KeyValuePair<string, bool>("discipleMale", true) }, { "drillFemale", new KeyValuePair<string, bool>("discipleFemale", true) },
-            { "swordMale", new KeyValuePair<string, bool>("discipleMale", false) }, { "swordFemale", new KeyValuePair<string, bool>("discipleFemale", false) }
+            { "swordMale", new KeyValuePair<string, bool>("discipleMale", false) }, { "swordFemale", new KeyValuePair<string, bool>("discipleFemale", false) },
+            { "staffMale", new KeyValuePair<string, bool>("discipleMale", true) }, { "staffFemale", new KeyValuePair<string, bool>("discipleFemale", true) } // a staff, not a jian: Staff
         };
 
         /// <summary>The sword (and its scabbard) on a figure's own sockets, life size whatever scale its bones are kept in.</summary>
@@ -35,6 +36,15 @@ namespace AscendantDao.EditorTools
                 got.AddRange(g.GetComponentsInChildren<Renderer>());
             }
             return got;
+        }
+
+        /// <summary>A willow staff in the right hand, the one the cultivator is given there (Errand.cs), life size.</summary>
+        static List<Renderer> Staff(GameObject figure)
+        {
+            var got = new List<Renderer>(); var socket = Figure.Find(figure.transform, "SwordHand"); if (socket == null) { report.Add("    people: no hand for a staff on " + figure.name); return got; }
+            string at = SharedDir + "People/Staff.asset"; var mesh = UnityEditor.AssetDatabase.LoadAssetAtPath<Mesh>(at); if (mesh == null) { mesh = HandMesh.Asset("Staff", Errand.Staff); UnityEditor.AssetDatabase.CreateAsset(mesh, at); }
+            var g = new GameObject("Staff"); g.transform.SetParent(socket, false); g.transform.localScale = Vector3.one / Mathf.Max(1e-4f, socket.lossyScale.x); // along the socket's +Y, as the tools are
+            g.AddComponent<MeshFilter>().sharedMesh = mesh; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = Keep(new Material(Shader.Find("AscendantDao/Hand")) { name = "Staff" }, SharedDir + "People/Staff.mat"); got.Add(r); return got;
         }
 
         // ------------------------------------------------------------------ where they can be

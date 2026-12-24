@@ -153,7 +153,9 @@ export function press(g: Game, t: Task, verb: string, a: string, b: string): Tol
     const o = p.options.find((x) => x.id === a);
     if (!o) return told('');
     g.rememberChoice(choiceName(t, part), o.id);
-    return after(o.says, finish(g, t));
+    const done = finish(g, t);
+    // What came of it is said over the next part's page, which says by itself what is asked there.
+    return done.ended ? after(o.says, done) : told(o.says);
   }
   if (verb === 'turn' && p.is === 'solve') {
     if (!p.turns.some((x) => x.id === a)) return told('');

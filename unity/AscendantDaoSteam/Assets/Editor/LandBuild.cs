@@ -136,6 +136,7 @@ namespace AscendantDao.EditorTools
 
             var root = new GameObject(land.title).transform; root.gameObject.SetActive(false); // nothing wakes until it is all there
             var me = root.gameObject.AddComponent<Land>(); me.id = id; me.title = land.title; me.swatches = WaterSwatches(); me.air = AirOf();
+            me.school = land.plan["run"] != null ? land.plan["run"].Stringify() : ""; // School.cs reads it while the game runs
             me.crowd = People(root);
             file.arrival = Arrival(); file.arrivalFacing = land.facing;
             file.places = NamedPlaces(file.arrival).ToArray();

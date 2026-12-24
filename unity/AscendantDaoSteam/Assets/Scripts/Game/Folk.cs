@@ -88,6 +88,8 @@ namespace AscendantDao.Game
         {
             public string kind, id, look; public Vector3 at; public float yaw, from, until;
             public GameObject go; internal Figure figure; internal ResourceRequest coming; internal float turned, talks, tryAgain; internal bool leaving; internal Renderer[] skins; internal bool unseen;
+            // Of a school (School.cs): how high over the ground their floor is, for one whose place the plan has exactly; the clip they rest in; and whether they stay as they are when you come up.
+            internal float level = float.NaN; internal string rest; internal bool still; internal object turn;
         }
 
         sealed class Thing { public string kind, id; public Person who; public int one = -1; public Transform body; string key; public string Key { get { return key ?? (key = kind + "|" + id); } } }
@@ -162,7 +164,7 @@ namespace AscendantDao.Game
 
         void Empty() { foreach (var p in people) Away(p); people.Clear(); if (traveller != null) Away(traveller); traveller = null; near = null; told = null; toldOf = ""; due = ""; }
 
-        static void Away(Person p) { if (p.go != null) { Breeze.Leaves(p.go.transform); Destroy(p.go); } p.go = null; p.figure = null; p.skins = null; p.unseen = false; }
+        internal static void Away(Person p) { if (p.go != null) { Breeze.Leaves(p.go.transform); Destroy(p.go); } p.go = null; p.figure = null; p.skins = null; p.unseen = false; }
 
         bool OutOfSight(Vector3 at, Vector3 you)
         {
@@ -171,7 +173,7 @@ namespace AscendantDao.Game
             var v = cam.WorldToViewportPoint(at + Vector3.up); return v.z < -1f || v.x < -0.15f || v.x > 1.15f || v.y < -0.2f || v.y > 1.2f;
         }
 
-        void Draw(Person p, Vector3 you)
+        internal void Draw(Person p, Vector3 you)
         {
             float far = Flat(p.at, you); bool here = !p.leaving && DayClock.Within(keeper.clock.hour, p.from, p.until);
             if (p.go == null)
@@ -180,25 +182,25 @@ namespace AscendantDao.Game
                 if (p.coming == null) p.coming = Resources.LoadAsync<GameObject>("Cast/" + p.look);
                 if (far > Shows || !p.coming.isDone || p.coming.asset == null || Time.unscaledTime < p.tryAgain) return;
                 p.tryAgain = Time.unscaledTime + 0.7f; Vector3 at;
-                if (!Footing(p.at, out at)) return; // the ground there is not in yet
+                if (float.IsNaN(p.level) ? !Footing(p.at, out at) : !School.Level(p.at, p.level, out at)) return; // the ground there is not in yet
                 if (far < 25f && !OutOfSight(at, you) && Time.unscaledTime > arrived + 6f) return;
                 p.at = at; p.turned = p.yaw; p.go = Instantiate((GameObject)p.coming.asset, at, Quaternion.Euler(0, p.yaw, 0)); p.figure = p.go.GetComponentInChildren<Figure>(); p.skins = p.go.GetComponentsInChildren<Renderer>();
-                if (p.figure != null) p.figure.BeginLoop(Rest(p.figure), Mathf.Repeat(p.at.x * 0.37f, 1f));
+                if (p.figure != null) p.figure.BeginLoop(Rest(p), Mathf.Repeat(p.at.x * 0.37f, 1f));
                 return;
             }
             if (far > Hides || !here && OutOfSight(p.at, you)) { Away(p); return; }
             if (far > 40f) return;
             // They look round at whoever comes up to them, and back to what they were at when left.
-            var d = you - p.go.transform.position; d.y = 0f; bool faces = far < 4f && Mathf.Abs(you.y - p.at.y) < 2.5f; float want = faces && d.sqrMagnitude > 0.04f ? Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg : p.yaw;
+            var d = you - p.go.transform.position; d.y = 0f; bool faces = !p.still && far < 4f && Mathf.Abs(you.y - p.at.y) < 2.5f; float want = faces && d.sqrMagnitude > 0.04f ? Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg : p.yaw;
             p.turned = Mathf.LerpAngle(p.turned, want, 1f - Mathf.Exp(-3.5f * Time.deltaTime)); p.go.transform.rotation = Quaternion.Euler(0, p.turned, 0);
-            if (p.figure != null && !p.figure.Busy) { string clip = Time.unscaledTime < p.talks && p.figure.Has("Talk") ? "Talk" : Rest(p.figure); if (p.figure.TargetClip != clip) p.figure.Loop(clip, 0.35f); }
+            if (p.figure != null && !p.figure.Busy) { string clip = Time.unscaledTime < p.talks && p.figure.Has("Talk") && !p.still ? "Talk" : Rest(p); if (p.figure.TargetClip != clip) p.figure.Loop(clip, 0.35f); }
             if (cam != null) { bool hide = (cam.transform.position - p.go.transform.position - Vector3.up * 1.2f).sqrMagnitude < 0.9f; if (hide != p.unseen) { p.unseen = hide; foreach (var r in p.skins) if (r != null) r.forceRenderingOff = hide; } } // never the inside of a head
         }
 
         float arrived; string arrivedIn = "";
         void LateUpdate() { if (arrivedIn != land || rig != null && rig.Holding) { arrivedIn = land; arrived = Time.unscaledTime; } }
 
-        static string Rest(Figure f) { return f.Has("Wait") ? "Wait" : "Stand"; }
+        static string Rest(Person p) { var f = p.figure; return p.rest != null && f.Has(p.rest) ? p.rest : f.Has("Wait") ? "Wait" : "Stand"; }
 
         // ------------------------------------------------------------ the ground under them
 
@@ -266,6 +268,8 @@ namespace AscendantDao.Game
             foreach (var p in people) Nearer(p, you, ref who, ref best);
             if (traveller != null && !traveller.leaving) Nearer(traveller, you, ref who, ref best);
             if (who != null) { var t = new Thing { kind = who.kind, id = who.kind == "traveller" ? land : who.id, who = who }; if (!Quiet(t)) return t; }
+            string of; Transform theirs; if (Errand.PageHere(you, out of)) { var t = new Thing { kind = "task", id = of }; if (!Quiet(t)) return t; }
+            if (School.Beside(you, out of, out who, out theirs)) { var t = new Thing { kind = "school", id = of, who = who, body = theirs }; if (!Quiet(t)) return t; }
             var sites = Sites.Here;
             if (sites != null)
             {
@@ -304,7 +308,7 @@ namespace AscendantDao.Game
         {
             if (Stories.Speaking) return;
             var acts = Acts.Here; var hunts = Hunts.Here;
-            if (near == null || acts != null && acts.Says || hunts != null && (hunts.Says || hunts.Threatened) || walker.Drawn && Hunts.Here != null && Hunts.Here.Herd != null || Ferry.Near != null || keeper.Hud.MenuOpen || !Abroad) { Hush(); return; }
+            if (near == null || Errand.Says || acts != null && acts.Says || hunts != null && (hunts.Says || hunts.Threatened) || walker.Drawn && Hunts.Here != null && Hunts.Here.Herd != null || Ferry.Near != null || keeper.Hud.MenuOpen || !Abroad) { Hush(); return; }
             string key = near.Key;
             if (Time.unscaledTime >= ask || toldOf != key && askedOf != key)
             {
@@ -332,7 +336,7 @@ namespace AscendantDao.Game
         void Hush()
         {
             if (!said) return; said = false;
-            if (Acts.Here != null && Acts.Here.Says || Hunts.Here != null && Hunts.Here.Says) return; // the line is theirs now
+            if (Errand.Says || Acts.Here != null && Acts.Here.Says || Hunts.Here != null && Hunts.Here.Says) return; // the line is theirs now
             keeper.Hud.Say(null, null, false);
         }
 
@@ -406,7 +410,7 @@ namespace AscendantDao.Game
         void Answer(Thing t, string button)
         {
             if (busy) return; busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks();
-            Engine.Reply(t.kind, t.id, button, v => { busy = false; if (v != null) Show(v, t); });
+            Engine.Reply(t.kind, t.id, button, v => { busy = false; if (v != null) Show(v, t); Errand.Soon(); });
         }
     }
 }

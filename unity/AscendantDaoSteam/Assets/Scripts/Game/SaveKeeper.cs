@@ -173,7 +173,7 @@ namespace AscendantDao.Game
         {
             Hud = gameObject.AddComponent<Hud>();
             Hud.Build();
-            if (Engine != null) { Cultivation = new Cultivation(Hud, Engine, roll => Session.Account.KeepBirth(Session.Slot, roll), Born); acts = gameObject.AddComponent<Acts>(); acts.keeper = this; hunts = gameObject.AddComponent<Hunts>(); hunts.keeper = this; folk = gameObject.AddComponent<Folk>(); folk.keeper = this; }
+            if (Engine != null) { Cultivation = new Cultivation(Hud, Engine, roll => Session.Account.KeepBirth(Session.Slot, roll), Born); acts = gameObject.AddComponent<Acts>(); acts.keeper = this; hunts = gameObject.AddComponent<Hunts>(); hunts.keeper = this; folk = gameObject.AddComponent<Folk>(); folk.keeper = this; gameObject.AddComponent<School>().keeper = this; gameObject.AddComponent<Errand>().keeper = this; }
             gameObject.AddComponent<MapScreen>().keeper = this;
             if (Told != null) Hud.Toast(Told, 12f);
             Card();

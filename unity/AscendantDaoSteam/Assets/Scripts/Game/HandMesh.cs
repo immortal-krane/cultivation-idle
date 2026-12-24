@@ -24,16 +24,19 @@ namespace AscendantDao.Game
             var h = new HandMesh(); how(h); return kept[name] = h.Done(name);
         }
 
+        /// <summary>The same shape as a mesh of its own that can still be read, for the builder to keep as an asset.</summary>
+        public static Mesh Asset(string name, System.Action<HandMesh> how) { var h = new HandMesh(); how(h); return h.Done(name, true); }
+
         public static void Forget() { foreach (var m in kept.Values) if (m != null) Object.Destroy(m); kept.Clear(); if (paint != null) Object.Destroy(paint); paint = null; }
 
         /// <summary>A colour as the table writes it; `light`: how much of its own light the corner gives off.</summary>
         public static Color Ink(string hex, float light = 0f) { Color c; if (!inks.TryGetValue(hex, out c)) { if (!ColorUtility.TryParseHtmlString(hex, out c)) c = Color.grey; inks[hex] = c = c.linear; } c.a = light; return c; }
         static readonly Dictionary<string, Color> inks = new Dictionary<string, Color>(); // some are asked for every frame
 
-        Mesh Done(string name)
+        Mesh Done(string name, bool read = false)
         {
             var m = new Mesh { name = name }; if (at.Count > 65000) m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
-            m.SetVertices(at); m.SetColors(colour); m.SetTriangles(tri, 0); m.RecalculateNormals(); m.RecalculateBounds(); m.UploadMeshData(true); return m;
+            m.SetVertices(at); m.SetColors(colour); m.SetTriangles(tri, 0); m.RecalculateNormals(); m.RecalculateBounds(); if (!read) m.UploadMeshData(true); return m;
         }
 
         /// <summary>How much is in it so far; and all that came after `since`, made smaller, turned and moved.</summary>

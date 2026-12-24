@@ -199,6 +199,7 @@ describe('what is done on the page', () => {
     answer(id, 'begin');
     expect(answer(id, 'choose:theirs').page!.buttons.map((b) => b.id)).toEqual(['choose:his', 'choose:hers', 'down']);
     const c = answer(id, 'choose:hers');
+    expect(c.toast, 'what came of it is said, not only what is next').toBe('She nods.');
     expect([c.page!.notes, state().known.chose, state().known.steps[id]]).toEqual([['That is enough for today. Come back tomorrow.'], { 'trial.side.0': 'hers' }, 1]);
     answer(id, 'choose:his'); answer(id, 'begin');
     expect([hand(), state().known.chose]).toEqual([null, { 'trial.side.0': 'hers' }]);

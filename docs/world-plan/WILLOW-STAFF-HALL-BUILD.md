@@ -93,7 +93,7 @@ Figures are ones the game has. Hours are the world's clock.
 
 | Who | Figure | By day |
 | --- | --- | --- |
-| Master Qiu | `teaMaster` | 5–12 on the end of the pupils' bench; 12–17 cutting staves by the shed; 17–21 at the head of the hall; 21 to half past 22 once round the **outside** of the hedge; then asleep |
+| Master Qiu | `teaMaster` | 5–12 on the end of the pupils' bench; 12–17 cutting staves by the shed; 17–21 at the head of the hall; 21 to 23:15 once round the **outside** of the hedge, at an easy walk; then asleep |
 | Dou Bo | `porter` | 5–9 at the front of the terrace, counting; 9–18 by the ring; 18–21 in the kitchen; then asleep |
 | Sang Mei | `washerwoman` | 6–11 at the onion beds; 11–16 by the shelf in the book room; 16–21 at the bath house door; then asleep above it |
 | Niu Dazhu | `townsman` | 5–9 drill; 9–13 beside post four; 13–18 the wood shed |
@@ -106,6 +106,9 @@ Figures are ones the game has. Hours are the world's clock.
 - **The drill** has 20 places on the terrace, five of them for the pupils with names. The other 15 are ordinary pupils. The words say twenty-five; the last five are in the kitchen, because somebody has to make the soup.
 - For the drill the pupils use the disciples' figures, which have the strokes, with a staff in place of the sword. A stroke made for a sword may look odd with a staff. Look at it early.
 - The cook is an ordinary townswoman and has no name.
+- From 18 to 21 the pupils with names are in their sleeping house, and from 21 in bed. The young ones stand there: their figures have no way of sitting down.
+- Of the 15 ordinary pupils 12 are seen in a bed at night. The two houses have 18 beds, and six of those are for people with names.
+- Somebody goes from the yard into a house only while you are not looking. Until then they stay where they are.
 
 **Things to press:** the board of names (at its front), the posts (anywhere in the ring), the shelf (in the book room), the staff rack (in the hall).
 
@@ -136,11 +139,13 @@ A mark is a place a task sends you to. All positions and how near you must be ar
 | Pattern 4 | 14 s | 23 s | 48 s | 22 s |
 | Pattern 5 | 14 s | 23 s | 44 s | 20 s |
 
-**Walking the tops.** The tops are 2.76 m apart, which is a leap, not a step, and nobody on foot can jump by hand in this game. So: press at post 1 to spring up. Then face the next post and press within three seconds, and you leap to it (0.55 s, with the game's own jump). Facing the wrong way, or waiting too long, puts you on the ground, and the engine says so (`fell`). There is no clock.
+**Walking the tops.** The tops are 2.76 m apart, which is a leap, not a step, and nobody on foot can jump by hand in this game. So: press at post 1 to spring up. Then face the next post and press within three seconds, and you leap to it (0.55 s, with the game's own jump). It is the way you **look** that counts. Facing the wrong way, or waiting too long, puts you on the ground, and the engine says so (`fell`). There is no clock.
 
 ## 8. The code Unity needs
 
-The Steam engine already answers for all of it. `inHand()` gives what is carried and which marks to light. `answer('task', '<task>@<hour>', 'did:<mark>')` tells it a mark. **Unity asks for neither today.**
+**Written on 2026-12-24 and compiled outside Unity, with no errors. Nobody has run it.** The table is what was planned; `Doorway.cs`, `Land.cs`, `LandBuild.cs`, `Rig.cs`, `SaveKeeper.cs`, `HandMesh.cs` and `FoothillsPeople.cs` got a few lines each as well. Until the plan entries are in, and the engine is packed anew, all of it lies still.
+
+The Steam engine already answers for all of it. `inHand()` gives what is carried and which marks to light. `answer('task', '<task>@<hour>', 'did:<mark>')` tells it a mark. **The packed game asks for neither today.**
 
 | File | What | Size |
 | --- | --- | --- |
@@ -155,7 +160,7 @@ The Steam engine already answers for all of it. `inHand()` gives what is carried
 | `FoothillsVillagePeople.cs` | `SchoolPeople()`: the 15 in the drill, with dice of its own so nobody else in the land moves | about 30 |
 | `FoothillsSectPeople.cs` | Two armed looks with a staff | 2, and the staff |
 
-The sizes are guesses. `Errand.cs` is not only for the hall: every drafted activity in the two lands uses the same marks.
+Not drawn: the leaves coming down in the ring while you stand there. `Errand.cs` is not only for the hall: every drafted activity in the two lands uses the same marks.
 
 `run` is typed once, in the layout script. The land's build copies it to where the game can read it. Heights are not written down: the game finds the floor under each spot.
 
@@ -163,8 +168,8 @@ The sizes are guesses. `Errand.cs` is not only for the hall: every drafted activ
 
 | | Step | Needs Unity | Waits for |
 | --- | --- | --- | --- |
-| 1 | The eight models of section 5, with pictures to look at | no | the owner's word to build |
-| 2 | The code of section 8, written | no, but it cannot be tried | the same |
+| 1 | The eight models of section 5, with pictures to look at | no | **done** (`0b846573`). After the merge the kit is built once in the main folder with `--set willowhall`, for the three models and the five rooms |
+| 2 | The code of section 8, written | no, but it cannot be tried | **done**, untried |
 | 3 | Save 171 live on the website | no | the owner, `/ship-game` |
 | 4 | Join `steam-lore` and `steam-doors` to the Steam game, pack a new `engine.js` | no | 3, and the overhaul session's word |
 | 5 | Put the plan entries in, and a **dry run** of the land: `python unity/out/handover/batch/spans.py work willowmere --force`, 1 to 2 minutes | no | 1 |

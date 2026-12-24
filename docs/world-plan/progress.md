@@ -110,6 +110,15 @@ The owner took all six recommendations of [TWO-LANDS-PLAN.md](TWO-LANDS-PLAN.md)
 - **Found:** the middle has to move 10 m south, out of the border strip (`places.json` is corrected when it is built); the clocks at the posts are two to six times longer than a run needs; the young figures can only stand, walk and run; Unity does not ask the engine what is in hand yet.
 - **Waits for:** the owner's word to build, then save 171 live on the website.
 
+## Willow Staff Hall: the models and the code (2026-12-24)
+
+- **Models:** the posts, the hedge, the gate bell and the five rooms are built in Blender and were looked at in pictures (`0b846573`).
+- **Code:** `School.cs`, `Errand.cs` and `HallPosts.cs` are new, with small hooks in fourteen files. All three assemblies compile outside Unity, against the main folder's own libraries.
+- **Read cold by a second reader** before it was saved: nine faults found and mended, among them one in the engine (what comes of a choice, as on the night at the gate, was never said).
+- **Not done:** Unity was not opened. Nothing has been seen moving, no task has been played, and no test covers the C#. `willowmere.json` is as it was.
+- **Look at first in Unity:** a sword stroke made with a staff; the leap from top to top; the bank of the stream, which the game finds for itself; whether the yoke sits on the shoulders.
+- **Waits for:** save 171 live on the website, then the merge with the overhaul session's work and the editor being free.
+
 ## Faults of the engine, found on the way and not changed
 
 They are in the website as well. The Steam pages refuse the press where it matters.
