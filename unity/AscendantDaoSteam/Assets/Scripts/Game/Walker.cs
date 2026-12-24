@@ -52,6 +52,13 @@ namespace AscendantDao.Game
         // Gear meshes extend along -Z. The player's sockets use +Y.
         static readonly Quaternion GearRotation = Quaternion.Euler(90f, 0f, 0f);
         float fallSpeed, saying;
+        /// <summary>How fast their own legs carry them now, and which way they went last: a run gathers and runs out (Gathered).</summary>
+        float pace; Vector3 heading = Vector3.forward; bool led; int bank = 1;
+        /// <summary>Metres a second gained and lost in a second: a full run after 0.12 s and at rest in 0.08; a beast is heavier.</summary>
+        const float Gather = 52f, RunOut = 78f, GatherRiding = 25f, RunOutRiding = 62f;
+        /// <summary>For the checks, to see that they can fail: everything as it was before the run gathered (`-plainmoves`).</summary>
+        static bool plain, askedPlain;
+        internal static bool Plain { get { if (!askedPlain) { askedPlain = true; plain = Route.Flag("-plainmoves"); } return plain; } }
         /// <summary>A real fall: this fast, and nothing under the feet. Running down a steep hill they leave the ground at every other step, as fast, but never far from it.</summary>
         const float Falling = -8f, Clear = 0.9f;
         bool falling;
@@ -118,6 +125,8 @@ namespace AscendantDao.Game
             else Sheath(Drawn);
         }
 
+        void OnDisable() { pace = 0f; }
+
         // Evaluate after animation. Contact occurs at different phases for
         // each rig. A skipped frame must still complete the handoff.
         internal void LateUpdate()
@@ -168,7 +177,7 @@ namespace AscendantDao.Game
             body.enabled = false;
             transform.SetPositionAndRotation(at, Quaternion.Euler(0, facingDeg, 0));
             body.enabled = true;
-            fallSpeed = 0; falling = false;
+            fallSpeed = 0; falling = false; pace = 0f;
             Flying = Landing = false;
         }
 
@@ -180,7 +189,7 @@ namespace AscendantDao.Game
         {
             if (Flying) { Landing = !Landing; return true; }
             if (world == null || riding != null || Underground.Now != null) return false;
-            Flying = true; Landing = false;
+            Flying = true; Landing = false; pace = 0f;
             flight = Vector3.up * 8f; // clear of the ground at once
             return true;
         }
@@ -260,15 +269,16 @@ namespace AscendantDao.Game
             var move = Quaternion.Euler(0, yaw, 0) * new Vector3(input.x, 0, input.y);
             bool landed = body.isGrounded && falling, sinks = body.velocity.y < Falling * 0.5f; // one caught between two rocks is not grounded, and does not fall either
             falling = !body.isGrounded && sinks && (falling || fallSpeed < Falling && !Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, 0.3f + Clear, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore));
-            float speed = move.magnitude * (riding != null ? (run ? rideSpeed : trotSpeed) : (run ? runSpeed : walkSpeed));
+            float want = move.magnitude * (riding != null ? (run ? rideSpeed : trotSpeed) : (run ? runSpeed : walkSpeed)), speed = Gathered(want);
+            if (want > 0.01f) heading = move.normalized;
             if (move.sqrMagnitude > 0.0004f)
             {
                 var face = Quaternion.LookRotation(move.normalized, Vector3.up);
                 transform.rotation = Quaternion.Slerp(transform.rotation, face, 1 - Mathf.Exp(-12 * Time.deltaTime));
             }
             fallSpeed = body.isGrounded ? -2f : fallSpeed - 20f * Time.deltaTime;
-            var step = move.normalized * speed * Time.deltaTime;
-            step = Within(step, 2.5f, 6f); speed *= 1f - Turned; if (speed > 0f) step = Ashore(step);
+            var step = heading * speed * Time.deltaTime;
+            step = Within(step, 2.5f, 6f); speed *= 1f - Turned; want *= 1f - Turned; if (speed > 0f) step = Ashore(step);
             body.Move(step + Vector3.up * (fallSpeed * Time.deltaTime));
             if (figure != null && riding != null)
             {
@@ -277,16 +287,30 @@ namespace AscendantDao.Game
             }
             else if (figure != null)
             {
-                if (speed > 0.1f) figure.Yield();
+                // Which clip by what they want: a run that is only gathering is a run already, and one that runs out is at rest.
+                if (want > 0.1f) figure.Yield();
                 else if (landed && !figure.Busy) figure.Settle("JumpLand", 0.08f, 0.35f, 1.5f);
                 // At the pace that keeps a planted foot where it was put: the clips are made for these speeds (unity/tools/player-gaits.mjs) at the model's own size.
                 float pace = speed / Mathf.Max(0.1f, figure.transform.lossyScale.y);
                 if (falling && figure.Has("JumpAir")) figure.Loop("JumpAir", 0.2f);
-                else if (speed > 3.5f) figure.Loop("Run", 0.18f, Mathf.Clamp(pace / RunMade, 0.5f, 1.6f), figure.TargetClip == "Walk");
-                else if (speed > 0.1f) figure.Loop("Walk", 0.18f, Mathf.Clamp(pace / WalkMade, 0.3f, 1.8f), figure.TargetClip == "Run");
+                else if (want > 3.5f) figure.Loop("Run", 0.18f, Mathf.Clamp(pace / RunMade, 0.5f, 1.6f), figure.TargetClip == "Walk");
+                else if (want > 0.1f) figure.Loop("Walk", 0.18f, Mathf.Clamp(pace / WalkMade, 0.3f, 1.8f), figure.TargetClip == "Run");
                 else if (pose == null && !Drawn && Time.time < saying && figure.Has("Talk")) figure.Loop("Talk", 0.3f);
                 else figure.Loop(pose != null && !Drawn && figure.Has(pose) ? pose : "Idle", 0.25f);
             }
+        }
+
+        /// <summary>
+        /// The speed of this frame on the way to the one they want. Only what the player's own hands steer is eased: a step in a
+        /// fight, a step aside, a craft and every check that leads them go as fast and as far as ever, and a page or a blow
+        /// stops them where they stand.
+        /// </summary>
+        float Gathered(float want)
+        {
+            if (Plain || steerTo.HasValue || frozen) { led = steerTo.HasValue; return pace = frozen && !led ? 0f : want; }
+            if (led) { led = false; if (want <= 0f) pace = 0f; }
+            if (riding == null) pace = Mathf.Min(pace, runSpeed);
+            bool more = want > pace; return pace = Mathf.MoveTowards(pace, want, (riding != null ? more ? GatherRiding : RunOutRiding : more ? Gather : RunOut) * Time.deltaTime);
         }
 
         /// <summary>How much of the way they want to go the border of the world is keeping them from: 0 none, 1 all of it (Outskirts.cs says so).</summary>
@@ -304,9 +328,22 @@ namespace AscendantDao.Game
         Vector3 Ashore(Vector3 step)
         {
             if (Dry(step)) return step;
+            if (!Plain)
+            {
+                // Along the bank, whichever way it runs: the least turn that keeps them out, to the side they were going round by first.
+                foreach (float turn in Turns)
+                    for (int k = 0; k < 2; k++)
+                    {
+                        int side = k == 0 ? bank : -bank; var by = Quaternion.Euler(0, side * turn, 0) * step * Mathf.Cos(turn * Mathf.Deg2Rad);
+                        if (Dry(by)) { bank = side; return by; }
+                    }
+                return Vector3.zero;
+            }
             var along = new Vector3(step.x, 0, 0); if (Dry(along)) return along;
             along = new Vector3(0, 0, step.z); return Dry(along) ? along : Vector3.zero;
         }
+
+        static readonly float[] Turns = { 15f, 30f, 45f, 60f, 72f };
 
         bool Dry(Vector3 step)
         {

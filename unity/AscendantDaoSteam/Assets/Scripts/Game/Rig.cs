@@ -271,8 +271,25 @@ namespace AscendantDao.Game
             if (follow != null)
             {
                 // Under a roof: the camera comes in close and keeps inside the walls.
-                follow.indoors = Underground.Now != null || Doorway.Hall != null || Physics.Raycast(walker.transform.position + Vector3.up * 1.2f, Vector3.up, 6f, FollowCamera.Solid, QueryTriggerInteraction.Ignore);
+                follow.indoors = Underground.Now != null || Doorway.Hall != null || Roofed();
             }
+        }
+
+        readonly bool[] bare = new bool[4]; int looks, changed; float changing; bool roofed;
+
+        /// <summary>
+        /// A roof, and not only a beam or a branch: over them, and at most to one side open to the sky a step away. A side with
+        /// a wall before it counts as covered. One side is looked at each frame, and it must hold for a moment before the camera follows.
+        /// </summary>
+        bool Roofed()
+        {
+            var head = walker.transform.position + Vector3.up * 1.2f; bool over = Physics.Raycast(head, Vector3.up, 6f, FollowCamera.Solid, QueryTriggerInteraction.Ignore); if (Walker.Plain) return over;
+            looks = (looks + 1) & 3; var side = Quaternion.Euler(0, looks * 90f, 0) * Vector3.forward;
+            bare[looks] = over && !Physics.Raycast(head, side, 1.1f, Ground, QueryTriggerInteraction.Ignore) && !Physics.Raycast(head + side, Vector3.up, 6f, FollowCamera.Solid, QueryTriggerInteraction.Ignore);
+            int open = 0; foreach (var b in bare) if (b) open++;
+            if ((over && open < 2) == roofed) { changing = 0f; changed = 0; return roofed; }
+            changing += Time.deltaTime; if (++changed >= 5 && changing >= 0.15f) { roofed = !roofed; changing = 0f; changed = 0; }
+            return roofed;
         }
 
         /// <summary>On or off the mount. Refused where no one rides, or when the beast is not close.</summary>
