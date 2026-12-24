@@ -16,7 +16,7 @@ A piece is **done** only when it was used in the packed game and its save opened
 | Storage ring, gear, scrolls | Cultivation menu, "What is yours" | Yes | Yes | No |
 | Manual and arts | The same | Yes | Yes | No |
 | Home, Beast Pen | The same | Yes | Yes | No |
-| Ten books | The same | Yes | Yes | No |
+| 35 books on five shelves, six of them the owner's approved new ones | The same | Yes | Yes | No |
 | Craft unions | A scholar in a town | Yes | Yes | No |
 | Travelling merchants | A merchant in a town | Yes | Yes | No |
 | Festivals | A monk in a town | Yes | Yes | No |
@@ -58,6 +58,17 @@ The check for the packed game is `unity/out/handover/doors/doors-check.py` (`-sa
 - **Sieges:** for somebody born on Steam they start once a guard has been asked what threatens the town.
 
 Still open: when building may start in Unity, new figures and their cost, exclusive progress in paid lands, a travel journal, the Soul Valley's realm.
+
+## The soul sect and the orders (branch `steam-lore`, on top of `world-save`)
+
+`src/steam/doorLore.ts`, kind `lore`, ids as in LORE-TO-READ.md. The Lamp's eleven people, its Stele, lamps, texts and welcome, and all 18 orders have their pages. Nobody stands in the world yet.
+
+- **Errands that work:** seven of the Lamp's eight, and a thing to bring for eleven orders. They pay nothing.
+- **Orders that only talk:** Straw Raft, Two Scales, Plain Cloud, Broken Oar, Red Ladle, Nightwater, Paper Knife.
+- **What Unity has to tell later**, as `answer('lore', id, ...)`; none of these does anything yet: `lamp.lampwright` `shelf:first|second|third`; `lamp.bell` `rang`; `lamp.incense` `night`, then `smell:0-3`; `lamp.boy` `walked`; `order.<id>` `did:<deed>` for the ox, rope, kite, reed, winter, barley, cloud and oar.
+- **Words still to be written and approved:** the four answers to He Anran's question about the smell, and what Luan Shuigen says of how the bed is doing.
+
+- **Buildings:** eight buildings, two bridges, twelve lamps and small things and seven rooms are written in Blender code and drawn once ([lampsect-kit.md](lampsect-kit.md)). They wait for the owner's eye, then the kit build, then Unity.
 
 ## New places
 
