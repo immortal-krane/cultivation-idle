@@ -15,3 +15,9 @@ Collected through the night of 2026-12-24 from the writers' own doubts. The word
 - The envoy's letter is never read out. The stone clerk in Venom Jungle hands it over.
 - The Battlefield has no town: its two shops are plain counters.
 - Bouts are drills, not fights. Beans, amber, honey, oysters and pearls are only words and keepsakes there.
+
+## Cloudpiercer and Kunlun
+- New lore to judge: nineteen doorstep cutters built the Long Stair (a tablet at the Stair That Goes Down). At Unsworn House, six disciples were sent for forty jars of vinegar, "no need to hurry back", when there were sixty in the cellar: did Kunlun's Patriarch know that his sect would fall? It is left open. The West Door as the place Kunlun's wind comes from.
+- Host Hui, Teacher Fei and some other names are new.
+- Two activities cross the border from Cloudpiercer's undercliff into Kunlun.
+- Left out: a choice at the Night Winch that touches karma, a forging bench at Unsworn House, storms (these lands have only snow and clear skies).
