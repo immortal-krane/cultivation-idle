@@ -158,7 +158,7 @@ describe('their own body in the Steam world', () => {
 
   it('keeps back what they choose, of the road’s own materials only', () => {
     open(plenty);
-    const item = nextRoadRealm(state())!.materials[0]!.itemId;
+    const item = nextRoadRealm(state())!.materials![0]!.itemId;
     const page = answer(press(answer('supplies').page, `reserve:${item}`).id).page!;
     answer(press(page, 'keep:2500:').id);
     expect(state().bodyRoad.keep).toEqual({ [item]: 2500 });
