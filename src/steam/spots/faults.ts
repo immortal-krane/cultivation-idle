@@ -37,6 +37,23 @@ export interface World {
 /** `idle`: keepsakes that do nothing yet but be looked at (tasks/types.ts, `use`). */
 export interface Told { faults: string[]; notes: string[]; missing: string[]; idle: string[] }
 
+/** Whoever has `a` has `b` too. */
+function brings(a: Ask, b: Ask): boolean {
+  if (JSON.stringify(a) === JSON.stringify(b)) return true;
+  if ('met' in a && 'met' in b) return a.met === b.met && a.days >= b.days;
+  if ('chose' in a && 'did' in b) return a.chose === b.did;
+  if ('used' in a && 'did' in b) return a.used === b.did;
+  if ('set' in a && 'set' in b) return a.set === b.set && a.of >= b.of;
+  if ('craft' in a && 'craft' in b) return a.craft === b.craft && a.rank >= b.rank;
+  for (const k of ['realm', 'sense', 'standing', 'sectRank'] as const) if (k in a && k in b) return (a as Record<string, number>)[k] >= (b as Record<string, number>)[k];
+  return false;
+}
+/** `over` fits whenever `under` does. */
+const covers = (over: Line, under: Line): boolean =>
+  (over.when ?? []).every((b) => (under.when ?? []).some((a) => brings(a, b)))
+  && (!over.hours || JSON.stringify(over.hours) === JSON.stringify(under.hours))
+  && (!over.sky || (!!under.sky && under.sky.every((x) => over.sky!.includes(x))));
+
 const ROWS = 8, PARAGRAPHS = 4, PAGE = 900, TASK_PAGE = 699, SAID = 420, TOAST = 329, LABEL = 42, NAME_MOST = 40;
 const SERVICES: Record<Service, 'town' | 'opens' | 'plain'> = {
   market: 'town', restaurant: 'town', teahouse: 'town', board: 'town', doctor: 'town', union: 'town', merchant: 'town', feast: 'town', auction: 'town',
@@ -213,6 +230,9 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
         if (badHours(l.hours)) bad(`${at} lines[${i}]`, 'hours that are none');
         sky(`${at} lines[${i}]`, l.sky, l.hours);
         if (i > 0 && !l.when && !l.hours && !l.sky) bad(`${at} lines[${i}]`, 'waits for nothing, so no line before it is ever said');
+        // The last line that fits is said: one below this that asks for no more than this does always stands in front of it.
+        const over = i > 0 ? all.findIndex((x, n) => n > i && (x.when || x.hours || x.sky) && covers(x, l)) : -1;
+        if (over > 0) bad(`${at} lines[${i}]`, `is never said: lines[${over}] fits whenever this one does`);
       });
       if (all.length < 2) note(at, 'has one line only');
       else if (!all.some((l) => l.when)) note(at, 'has no line for somebody who came back or did something here');
