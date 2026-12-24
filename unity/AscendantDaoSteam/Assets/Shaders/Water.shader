@@ -52,7 +52,7 @@ Shader "AscendantDao/Water"
                 float4 positionCS : SV_POSITION;
                 float3 positionWS : TEXCOORD0;
                 float4 screen : TEXCOORD1;
-                float3 streamFog : TEXCOORD2; // the stream, metres a second, and the fog
+                float2 stream : TEXCOORD2; // metres a second
                 float3 normalWS : TEXCOORD3;
             };
 
@@ -63,7 +63,7 @@ Shader "AscendantDao/Water"
                 v.positionCS = p.positionCS;
                 v.positionWS = p.positionWS;
                 v.screen = ComputeScreenPos(p.positionCS);
-                v.streamFog = float3(a.stream, ComputeFogFactor(p.positionCS.z));
+                v.stream = a.stream;
                 v.normalWS = TransformObjectToWorldNormal(a.normalOS);
                 return v;
             }
@@ -129,15 +129,15 @@ Shader "AscendantDao/Water"
             half4 Frag(Varyings v) : SV_Target
             {
                 float3 view = GetWorldSpaceNormalizeViewDir(v.positionWS); float far = v.screen.w, t = _Time.y * _Flow; float2 p = v.positionWS.xz;
-                float sea = step(v.positionWS.y, 0.12) * step(0.0002, abs(length(v.streamFog.xy) - 0.0005)); // a marsh at the sea's height is marked, and lies still
-                float2 stream = v.streamFog.xy * (1 - sea); float speed = length(stream), steep = 1 - saturate(normalize(v.normalWS).y); float2 along = stream / max(0.001, speed);
+                float sea = step(v.positionWS.y, 0.12) * step(0.0002, abs(length(v.stream) - 0.0005)); // a marsh at the sea's height is marked, and lies still
+                float2 stream = v.stream * (1 - sea); float speed = length(stream), steep = 1 - saturate(normalize(v.normalWS).y); float2 along = stream / max(0.001, speed);
                 float calm = saturate(1 - far / 420), fine = saturate(1 - far / 70);
 
                 // Two drawings of the ripples, each carried down the stream and let go before it is pulled out of shape: where neighbouring
                 // water goes another way or at another time the drawing stretches, so it is never carried far.
                 float turn = _Time.y * 0.8 + BreezeNoise(p * 0.03) * 0.8, f0 = frac(turn), f1 = frac(turn + 0.5), w1 = abs(1 - 2 * f0); float2 carried = min(speed, 2.4) * along / 0.8;
                 float3 wave = speed > 0.05 ? lerp(Waves(p - carried * f0, t, fine), Waves(p - carried * f1 + 37.3, t, fine), w1) : Waves(p, t + _Breeze.w * 0.02, fine);
-                float rough = _Ripple * (0.75 + 0.5 * _Breeze.z + 0.25 * saturate(speed * 0.4)) * (0.25 + 0.75 * calm);
+                float rough = _Ripple * (0.75 + 0.5 * _Breeze.z + 0.25 * saturate(speed * 0.4)) * (0.25 * saturate(1.6 - far / 600) + 0.75 * calm); // level to the eye well before the painted water of the far land takes over (FarLand.shader)
                 float2 slope = wave.yz * rough; float swell = 0;
                 if (sea > 0.5)
                 {
@@ -204,7 +204,8 @@ Shader "AscendantDao/Water"
                 }
                 colour = lerp(colour, pale, foam);
                 float alpha = max(max(saturate(0.3 + depth / (_Clear * 0.6)), fresnel * 0.92), foam);
-                return half4(MixFog(colour, v.streamFog.z), saturate(alpha * 0.95 + 0.05) * smoothstep(0, 0.035, depth + steep));
+                float haze = ComputeFogFactor(TransformWorldToHClip(v.positionWS).z); // here, not at the corners: the open sea is laid in pieces kilometres long, and one with all its corners past the haze was drawn as pale as the sky
+                return half4(MixFog(colour, haze), saturate(alpha * 0.95 + 0.05) * smoothstep(0, 0.035, depth + steep));
             }
             ENDHLSL
         }

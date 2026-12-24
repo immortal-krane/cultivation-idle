@@ -45,6 +45,8 @@ Shader "AscendantDao/FarLand"
             #include "Rock.hlsl"
             #include "LandTint.hlsl"
             float N(float3 p) { return RockNoise(p); }
+            float4 _AirFar; // the sky higher up, at this hour (DayLight.cs)
+            static const float3 Painted = float3(0.0452, 0.1878, 0.3015); // FarWater (FoothillsFar.cs), as the mesh holds it
             half4 Frag(V i) : SV_Target
             {
                 float3 p = i.ws, n = normalize(i.n);
@@ -70,6 +72,17 @@ Shader "AscendantDao/FarLand"
                 Light sun = GetMainLight(TransformWorldToShadowCoord(p));
                 float shade = away < 110 ? sun.shadowAttenuation : 1;
                 float3 lit = c * (sun.color * saturate(dot(n, sun.direction)) * shade + SampleSH(n));
+                // Rivers and lakes are painted on the ground here. They are lit as the real water is far off (Water.shader), or a lake
+                // changed its colour along a straight line where the tiles close by end.
+                float lake = smoothstep(0.07, 0.03, distance(i.c.rgb, Painted)) * (1 - smoothstep(0.2, 0.5, slope));
+                if (lake > 0)
+                {
+                    float4 w = LandColour(TEXTURE2D_ARGS(_LandWater, sampler_LinearClamp), p); w.rgb *= LandLight(float3(0.1551, 0.4339, 0.4479)) / 0.376;
+                    float hour = lerp(0.3, 1, saturate(LandLight(sun.color) * 1.2)), up = saturate((_WorldSpaceCameraPos.y - p.y) / max(away, 1));
+                    float3 deep = lerp(float3(0.0152, 0.1006, 0.1626), w.rgb * 0.35, w.a) * hour * (0.55 + 0.45 * saturate(sun.direction.y));
+                    float3 sky = lerp(unity_FogColor.rgb, _AirFar.a > 0 ? _AirFar.rgb : float3(0.448, 0.604, 0.747), saturate(up * 1.7));
+                    lit = lerp(lit, lerp(deep, sky, (0.03 + 0.97 * pow(1 - up, 4.5)) * 0.9), lake);
+                }
                 // Under the waterline: the sea's and the marsh's own water is only drawn near by, so here the ground itself is it.
                 float wet = smoothstep(0.02, -0.18, p.y);
                 if (wet > 0)
