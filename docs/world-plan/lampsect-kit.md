@@ -2,7 +2,7 @@
 
 Written 2026-12-24. For the sect in [sects.md](sects.md), stage 1, with the limits of [technical.md](technical.md).
 
-**Drawn once, plainly:** [the outsides](lampsect-outside.jpg) and [the rooms](lampsect-rooms.jpg), in flat colour with stand-ins for the shared materials. Not in Unity, and not yet passed by the owner. Sizes, weights and ways in are checked.
+**Drawn once, plainly:** [the outsides](lampsect-outside.jpg) and [the rooms](lampsect-rooms.jpg), in flat colour with stand-ins for the shared materials. The owner said on 2026-12-24 to keep this look. Not in the kit or in Unity yet. Sizes, weights and ways in are checked.
 
 The code is `art/blender/steamkit/lampsect.py` (buildings, lamps) and `art/blender/steamkit/lamprooms.py` (rooms).
 
