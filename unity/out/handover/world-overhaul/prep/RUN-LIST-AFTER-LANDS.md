@@ -35,8 +35,8 @@ Written 2026-12-24 by `cleanup-1-4`, on paper, for the time after B3c. No Unity,
 | Fights 4, flying | not by name | **drafted and cleared** (`6-flying`) | pack | `Walker`, `SwordFlight`, `Trail`, `FollowCamera`, `Soundscape` | C1 |
 | Fights 5, the mount comes when called | not by name | **drafted and cleared** (`7-mount-called`, as of `6045795f`) | pack | `Mount`, `Rig`, `Herd`'s road-finding, `BeastMotion` | C1 |
 | Doors first (`steam-doors`, `1407e6e4`) | **yes** (`docs/world-plan/progress.md` on that branch) | written; its page tests passed and it compiled, by its own notes. Its Unity side read by me 24 Dec: **not cleared: the elders' stories, and the check's save** (C1, "The doors"). Never used in a packed game | merge, new `engine.js`, pack | `Cultivation`, `Doorway`, `EngineHost`, `Folk`, `Household`, `MapScreen`, `SaveCheck`, new `DoorTour`; `src/steam`; 13 files in `src/ui` | C1, last |
-| Life 5, people wait out a storm in the shelters | not by name | not drafted | pack | `Crowd` | C1 if ready, else C2 |
-| Life 4, animals drink, start, creep up, sleep | not by name | not drafted | pack | `Herd`, `Beast`, `BeastMotion`, one call in `Hunts` | C2 |
+| Life 5, people wait out a storm in the shelters | not by name (question 2 below) | **drafted and cleared** (`living-world/5-shelter-from-the-storm`, as of `d3ea3ecb`). It adds one to three people at each of 161 shelters. Never run in the game | pack, and the road list below | `Crowd`, new `Crowd.Road`, `ShelterTour`, `SaveCheck`; `Resources/ShelterRoads.txt` | C1, after fights 3 (`SaveCheck` needs it first) |
+| Life 4, animals drink, start, creep up, sleep | not by name (question 2 below) | drafted (`living-world/4-animals`, as of `b25515f0`), **not cleared: two small mends.** The start repeats at every blow and every miss, so shy animals run for as long as a fight lasts and not 2 to 3 s; and the look for a way to water may try 16 banks in one frame. No wound, no change of the four, nobody stuck, by reading | pack | `Herd`, new `Herd.Life`, `HerdLifeTour`, `Beast`, `SoundBeasts`, `SaveCheck` | C2 |
 | Fights 6, kinds fight by different rules; terrors' habits | **question open** | not drafted | pack; five clips for second blows | `Herd`, `Beast`, `Hunts` | C2, only on a yes |
 | Fights 2, a land remembers its terror | **reads the words first** | not drafted | pack | `Stories.Book`, `Hunts` | C2 |
 | Life 6 to 8, meetings, caravans, small secrets | words and models first | not drafted | pack, models | new files, `Wonders` | after C3 |
@@ -75,6 +75,7 @@ From `KNOWN-ISSUES.md`, `AFTER-16-LANDS.md` and the first findings of B2's check
 | **Try the movement without a pack** (`SESSION-HANDOVER.md`, "Trying changed game code without a pack"), in a copy of the last good one. Every check walks, so a fault here would spoil them all | 30 min |
 | `-savecheck moves -shots`, then with `-plainmoves`: every (new) line must say FAIL there | 15 min |
 | On the owner's yes, merge the doors, `node unity/tools/sync-shared.mjs --fresh`, their own tests | 30 min |
+| With life 5: `node unity/tools/shelter-roads.mjs`, then the same with `--check` (PASS). **After the last land build and before every pack, C2 and C3 too:** the list of roads by the shelters is made from the builds' own reports | 1 min |
 | Copy the last good pack, pack, `joined.cjs` says "torn: none" | 30 to 55 min |
 | The checks below | 1 h 45 |
 | Look, mend, record | 45 min |
@@ -87,8 +88,9 @@ From `KNOWN-ISSUES.md`, `AFTER-16-LANDS.md` and the first findings of B2's check
 5. Landing on a pier, a roof, a slope, by a wall. A dive no faster than 30 m a second.
 6. Folk, crafts, stories. The mount's own line stays at 0; "a slow hand on the mouse" passes. **Nobody touches the mouse.**
 7. The doors: the list in "The doors" below.
-8. `-calm`, `-lighter`, and the frame times against the last pack, nothing else running.
-9. By hand: slide along a river bank, run and stop, fly along a cliff, call the mount in a town, and call it and then walk into a hunting ground: the call must end.
+8. With life 5: `-savecheck shelter -shots`, also with `-land redDust`, then with `-stayout`, where every (new) line must say FAIL; then `life` and `weather`.
+9. `-calm`, `-lighter`, and the frame times against the last pack, nothing else running.
+10. By hand: slide along a river bank, run and stop, fly along a cliff, call the mount in a town, and call it and then walk into a hunting ground: the call must end.
 
 ## The doors (branch `steam-doors`, tip `1407e6e4`)
 Read and tried on paper, 24 December. The merge is the owner's to allow. **`steam-lore` and `world-save` stay out.**
@@ -133,6 +135,7 @@ The land mends touch no script of these, so a fault can be told apart, and one p
 | Kit for the lanterns: "SHEET kept as it was", compared with a copy | 15 min |
 | Dry runs, kept places compared | 10 min |
 | Build Azure 10, Blackwind 7, Coast 7; join 6; checks 20; "Check the insides" 15 (**set `LandCheck.Id` for each land**) | 65 min |
+| `node unity/tools/shelter-roads.mjs`, then `--check`: Azure, Blackwind and the Coast have new roads | 1 min |
 | Copy, pack, "torn: none" | 30 to 55 min |
 | Game checks | 1 h 30 |
 | Look, mend, record | 45 min |
@@ -155,7 +158,7 @@ In plain words, the most useful answers first. Nothing here holds up the lands.
 | | Question | My advice |
 | --- | --- | --- |
 | 1 | May walking, flying and your mount be made better next? Runs start and stop softly, the sword dives and climbs, the mount comes when you call. No fight gets harder. | **Yes.** It fills the first pack after the lands |
-| 2 | May animals drink, sleep and take fright, and may people wait out a storm in the roadside shelters? | **Yes.** It is the next part of "Life in the world" |
+| 2 | May animals drink, sleep and take fright, and may people wait out a storm in the roadside shelters? Two things you would notice: a few new walkers on the roads by the shelters, and in a hunt the shy animals near one you strike run off too (today only from 7 m). | **Yes.** It is the next part of "Life in the world" |
 | 3 | May different beasts fight in different ways? A boar charges, wolves circle, a snake strikes fast. | **Yes**, with the same damage over a minute, measured before and after |
 | 4 | A terror's page names a habit ("every 12s it hardens") that the fight by hand does not have. Add it, or take the words off? | **Add it**, after 3. Those fights get harder |
 | 5 | May I write one line for each of the 14 lands whose people say nothing when their terror is dead? You read them before they go in. | **Yes** |
