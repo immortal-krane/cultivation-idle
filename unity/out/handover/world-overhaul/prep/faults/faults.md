@@ -49,7 +49,7 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 | `jungle-gate.patch` | The jungle's border has red town gates | `--set wildwood` build |
 | `jungle-gate-plan.patch` | The same: puts the new gate on the four border roads | after `jungle-gate`, never without it; Venom rebuild, pack |
 | `mine-ore.patch` | Every mine has the same ore; red ore on red rock | pack only |
-| `ore-in-the-rock.patch` | The ore lumps look stuck on the wall | after `mine-ore` (it is in), pack only |
+| `ore-in-the-rock.patch` | The ore lumps look stuck on the wall | second draft, waits for its review; pack only |
 | `blade-line.patch` | The ink beside a thin drawn sword is in dashes | after `thin-blade` (it is in), pack only |
 | `cave-lines.patch` | Fine lines over the cave walls | pack (shader) |
 | `story-spots.patch` | Mo Gang in a wall; "the water is down" said in the water; the beast at "no beast" | pack |
@@ -975,9 +975,23 @@ If Mirage, Ember or Red Dust is dropped from B3a, and `materials` in `sets/redla
 
 **Change.** The bed becomes a patch that lies on the rock and follows it, its edge turned in. A lump stands out by at most 8 cm and a third of its width. A thin dark line runs where it comes out of the rock. Colours, crystals, carts and heaps stay as they are. One file, `MineOre.cs`.
 
-**Needs a pack only**, no kit build. Drawn from the real mine model (`ore-in-the-rock.png`: columns 1 and 3 as now, 2 and 4 with the patch; `ore-in-the-rock-draw.py`). It is a sketch without the game's shaders. Compiled in a private copy: 0 errors. **Not seen in the game.** Gorgehead and the trenches have mines of their own shape and were not drawn. Kilnrow's clay is not touched: its lumps have no line, and that would need its own mend.
+**The first draft came out for its cost** (`b1cd430f`): 210 to 290 ms in the editor for the shared mine, as one walks up to the mouth. For every lump it asked thousands of the rock's faces, some 230 times over. It was in the pack of 08:54 on 24 December.
 
-**To measure:** the rock is felt out once, the first time a mine is entered: about 4 million small sums in the shared mine, while the screen is faded. Compare the longest frames of `-savecheck under` with B2's.
+**Second draft, 24 December.** The rock before each seam is felt out once, onto a net of 5 cm squares, and kept with the mine's shape. Each lump then only reads the net. Nothing is spread over frames, so nothing can pop in. Nothing is worked out in the build either: **a pack only**, no land and no kit.
+
+Timed outside Unity: the real C# on the real mine models, in Unity's own Mono, with small stand-ins for Unity's types. Milliseconds for the whole of `MineOre.Dress`, once warm:
+
+| Mine | Code in the game now | First draft | Second draft | More than now |
+| --- | --- | --- | --- | --- |
+| Shared mine | 13 to 18 | 353 to 371 | 28 to 31 | about 14 |
+| Soul Valley, Gorgehead | 8 to 10 | 170 to 179 | 15 to 18 | about 7 |
+| Battlefield, trenches | 9 to 10 | 161 to 168 | 14 to 19 | about 7 |
+
+The very first mine after a start takes longer in all three, as the code itself is made ready: 45, 387 and 56 ms at the shared mine. So the goal of under 50 ms more is met here, about 11 ms more even then. It all falls in one frame, as the ore does today. **Not timed in Unity or in the game.**
+
+**The shape is the first draft's:** as many faces, half of all corners in the same place and 99 of 100 within 8 mm. Some 20 to 30 corners a mine lie more than 5 cm off, one of them 30 cm, where the rock has a step. `ore-in-the-rock.png` shows what the C# makes, without the game's shaders: top, Cloudpiercer now, first draft, second draft; middle, Gorgehead now and two seams with the second draft; bottom, the trenches the same way. Compiled with Unity's compiler in a private copy: 0 errors. (`ore-in-the-rock-draw.py` belongs to the first draft.) Kilnrow's clay is not touched.
+
+**To measure:** the time of `MineOre.Dress` in the editor, as for the first draft, and the longest frames of `-savecheck under`.
 **Proof after the pack:** the four pictures above, and `under-fallenBattlefield-mine-1-ore` and `under-soulValley-mine-1-ore`. Look for a bed that flickers or dips into the rock.
 
-**Both:** each goes on today's files alone, and both together. They touch no file in common.
+**Both:** `blade-line` is in since `a59d8416`. `ore-in-the-rock` goes on the files as they are since `b1cd430f`.
