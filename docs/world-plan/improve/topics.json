@@ -1,1 +1,441 @@
-[]
+[
+ {
+  "id": "willowmere:sluiceUnderTheDyke.locks",
+  "place": "willowmere:sluiceUnderTheDyke",
+  "name": "How a sluice holds",
+  "says": "A sluice gate lifts only when the water stands level on both sides.",
+  "usefulIn": [
+   "thousandIsles tideLockTomb",
+   "venomJungle",
+   "redDust fordkeepersRest"
+  ]
+ },
+ {
+  "id": "willowmere:roofsBelow.seven",
+  "place": "willowmere:roofsBelow",
+  "name": "The seven pages of the drowned house",
+  "says": "What the seven pages say of breathing, once they lie in their order.",
+  "usefulIn": [
+   "cloudpiercer sunkenStream",
+   "southernWilds hallOfSharedBreath"
+  ]
+ },
+ {
+  "id": "willowmere:hoofmarshStud.gaits",
+  "place": "willowmere:hoofmarshStud",
+  "name": "How a horse says it is tired",
+  "says": "The ears go before the legs do.",
+  "usefulIn": [
+   "redDust",
+   "southernWilds herdersCount"
+  ]
+ },
+ {
+  "id": "azureFoothills:blueBowlKiln.fire",
+  "place": "azureFoothills:blueBowlKiln",
+  "name": "The colour of a kiln",
+  "says": "Straw, then cherry, then the white that ruins everything.",
+  "usefulIn": [
+   "mirageSands nineChainKiln",
+   "soulValley soulKilns",
+   "redDust"
+  ]
+ },
+ {
+  "id": "azureFoothills:coldPineHollow.jade",
+  "place": "azureFoothills:coldPineHollow",
+  "name": "What good jade sounds like",
+  "says": "It rings once, and does not rattle.",
+  "usefulIn": [
+   "leviathanCoast streetBehindTheGate",
+   "kunlun"
+  ]
+ },
+ {
+  "id": "azureFoothills:witheredBoneGate.stances",
+  "place": "azureFoothills:witheredBoneGate",
+  "name": "The stances on the bone gate",
+  "says": "Old figures carved low on a gate, for people who trained kneeling.",
+  "usefulIn": [
+   "kunlun backPracticeCourt",
+   "frostpeak"
+  ]
+ },
+ {
+  "id": "redDust:mapMendersRoof.grid",
+  "place": "redDust:mapMendersRoof",
+  "name": "How a mended map is read",
+  "says": "Where the mender has guessed, the line is a shade browner.",
+  "usefulIn": [
+   "mirageSands sandReadersTower",
+   "ghostlightFens reedWalkersLine",
+   "leviathanCoast"
+  ]
+ },
+ {
+  "id": "redDust:compassThatWillNotSettle.pull",
+  "place": "redDust:compassThatWillNotSettle",
+  "name": "What pulls a compass aside",
+  "says": "A needle that will not settle is telling the truth about something under it.",
+  "usefulIn": [
+   "soulValley ninefoldArrayField",
+   "thousandIsles",
+   "fallenBattlefield"
+  ]
+ },
+ {
+  "id": "redDust:ironAbacusHall.count",
+  "place": "redDust:ironAbacusHall",
+  "name": "The old merchants' counting",
+  "says": "A tally in knots and notches that went out of use with the toll.",
+  "usefulIn": [
+   "southernWilds herdersCount",
+   "mirageSands redAwningPeople"
+  ]
+ },
+ {
+  "id": "soulValley:hallOfSmallNames.names",
+  "place": "soulValley:hallOfSmallNames",
+  "name": "How a small name is given",
+  "says": "A name for somebody who had none is asked for, and never chosen for them.",
+  "usefulIn": [
+   "ghostlightFens conventOfWrittenNames",
+   "willowmere shrineOfTheJoiningWaters",
+   "thousandIsles isleWithNoName"
+  ]
+ },
+ {
+  "id": "soulValley:ninefoldArrayField.ninefold",
+  "place": "soulValley:ninefoldArrayField",
+  "name": "The ninth step of an array",
+  "says": "Eight stones hold, and the ninth lets go.",
+  "usefulIn": [
+   "kunlun sealedAbode",
+   "frostpeak",
+   "fallenBattlefield"
+  ]
+ },
+ {
+  "id": "soulValley:palewater.lampOil",
+  "place": "soulValley:palewater",
+  "name": "Oil for a lamp that the dead can see",
+  "says": "It burns low and pale, and does not smoke.",
+  "usefulIn": [
+   "blackwindMarsh otherLampwick",
+   "ghostlightFens candleCellar"
+  ]
+ },
+ {
+  "id": "soulValley:lanternVixenWood.vixen",
+  "place": "soulValley:lanternVixenWood",
+  "name": "How the vixen counts lanterns",
+  "says": "She counts those that are out.",
+  "usefulIn": [
+   "mirageSands courtOfSmallFoxes"
+  ]
+ },
+ {
+  "id": "frostpeak:listeningBladeRetreat.listening",
+  "place": "frostpeak:listeningBladeRetreat",
+  "name": "Listening with a blade",
+  "says": "The hand is quiet first, then the edge, then the snow.",
+  "usefulIn": [
+   "kunlun struckTable",
+   "cloudpiercer needleRoost"
+  ]
+ },
+ {
+  "id": "frostpeak:lowthaw.ice",
+  "place": "frostpeak:lowthaw",
+  "name": "How ice is read",
+  "says": "Black holds, white cracks, and grey is a rumour.",
+  "usefulIn": [
+   "ghostlightFens",
+   "blackwindMarsh coldRow"
+  ]
+ },
+ {
+  "id": "frostpeak:templeOfTheFallingWater.falling",
+  "place": "frostpeak:templeOfTheFallingWater",
+  "name": "Standing under falling water",
+  "says": "The weight is not the difficulty. The noise is.",
+  "usefulIn": [
+   "cloudpiercer cloudfall",
+   "venomJungle greenEar"
+  ]
+ },
+ {
+  "id": "cloudpiercer:starNeedle.stars",
+  "place": "cloudpiercer:starNeedle",
+  "name": "The names of the turning stars",
+  "says": "Seven that a pilot steers by, and one that only looks like them.",
+  "usefulIn": [
+   "mirageSands",
+   "thousandIsles schoolOfNineSails",
+   "southernWilds"
+  ]
+ },
+ {
+  "id": "cloudpiercer:quSilkCourt.silk",
+  "place": "cloudpiercer:quSilkCourt",
+  "name": "How spirit silk is reeled",
+  "says": "From the outside in, and never on a windy day.",
+  "usefulIn": [
+   "southernWilds barrowOfTheWoodsBride",
+   "blackwindMarsh quietLoomHouse",
+   "venomJungle loomTrees"
+  ]
+ },
+ {
+  "id": "cloudpiercer:nineGaps.wind",
+  "place": "cloudpiercer:nineGaps",
+  "name": "How a mountain wind turns",
+  "says": "It comes back round the second corner, never the first.",
+  "usefulIn": [
+   "kunlun",
+   "emberWastes ashCraneRookery"
+  ]
+ },
+ {
+  "id": "venomJungle:oldHundredPoisonsHut.antidotes",
+  "place": "venomJungle:oldHundredPoisonsHut",
+  "name": "How old Hundred sorts a poison",
+  "says": "By what it is afraid of, and not by what it does.",
+  "usefulIn": [
+   "blackwindMarsh poisonEatersRaft",
+   "southernWilds rootSagesTree",
+   "soulValley nettleGlen"
+  ]
+ },
+ {
+  "id": "venomJungle:templeOfTheKindSerpent.serpents",
+  "place": "venomJungle:templeOfTheKindSerpent",
+  "name": "What a serpent does before it strikes",
+  "says": "It becomes polite.",
+  "usefulIn": [
+   "blackwindMarsh tombOfTheNinthSerpent",
+   "leviathanCoast shedSkins"
+  ]
+ },
+ {
+  "id": "venomJungle:mothMarket.moths",
+  "place": "venomJungle:mothMarket",
+  "name": "What moths are sold for",
+  "says": "Mostly for the dust, and some for the company.",
+  "usefulIn": [
+   "soulValley mothfall"
+  ]
+ },
+ {
+  "id": "blackwindMarsh:eelLanternMarket.channels",
+  "place": "blackwindMarsh:eelLanternMarket",
+  "name": "The channels of the marsh by night",
+  "says": "Green lamps are water, and yellow lamps are somebody who wants you to think so.",
+  "usefulIn": [
+   "ghostlightFens marketOfTheSnuffedLamp"
+  ]
+ },
+ {
+  "id": "blackwindMarsh:bogIronDiggings.bogIron",
+  "place": "blackwindMarsh:bogIronDiggings",
+  "name": "Iron out of a bog",
+  "says": "It grows back in thirty years, if the bog is left some.",
+  "usefulIn": [
+   "emberWastes",
+   "fallenBattlefield pickersRow"
+  ]
+ },
+ {
+  "id": "blackwindMarsh:whereTheWindIsBlack.blackWind",
+  "place": "blackwindMarsh:whereTheWindIsBlack",
+  "name": "When the black wind comes",
+  "says": "The reeds lean before there is any wind.",
+  "usefulIn": [
+   "fallenBattlefield",
+   "soulValley fieldOfStoppedArrows"
+  ]
+ },
+ {
+  "id": "ghostlightFens:conventOfWrittenNames.script",
+  "place": "ghostlightFens:conventOfWrittenNames",
+  "name": "The convent's round hand",
+  "says": "A script with no corners, so that no name is ever crossed.",
+  "usefulIn": [
+   "soulValley hallOfSmallNames",
+   "mirageSands yongsha",
+   "frostpeak"
+  ]
+ },
+ {
+  "id": "ghostlightFens:craneFlats.cranes",
+  "place": "ghostlightFens:craneFlats",
+  "name": "What the cranes walk round",
+  "says": "They will not cross ground that is hollow.",
+  "usefulIn": [
+   "emberWastes ashCraneRookery",
+   "redDust"
+  ]
+ },
+ {
+  "id": "kunlun:ropeBasketLibrary.notes",
+  "place": "kunlun:ropeBasketLibrary",
+  "name": "Three hands in one margin",
+  "says": "Two of them disagreed for forty years. The third was the author.",
+  "usefulIn": [
+   "frostpeak",
+   "soulValley",
+   "cloudpiercer stillrainMonastery"
+  ]
+ },
+ {
+  "id": "kunlun:wellDiggersHouse.wells",
+  "place": "kunlun:wellDiggersHouse",
+  "name": "Where a well will be",
+  "says": "Where the frost goes first and the goats lie down last.",
+  "usefulIn": [
+   "mirageSands waterUnderTheSand",
+   "redDust lastCoolWell"
+  ]
+ },
+ {
+  "id": "kunlun:boneShelf.bones",
+  "place": "kunlun:boneShelf",
+  "name": "Whose bone it was",
+  "says": "Old marrow, old teeth, and which beasts leave neither.",
+  "usefulIn": [
+   "fallenBattlefield",
+   "southernWilds galleryOfHands"
+  ]
+ },
+ {
+  "id": "fallenBattlefield:orderOfTheLevelGrave.badges",
+  "place": "fallenBattlefield:orderOfTheLevelGrave",
+  "name": "The badges of two armies",
+  "says": "One side sewed them on. The other side was in a hurry.",
+  "usefulIn": [
+   "leviathanCoast shipOnTheHill",
+   "emberWastes",
+   "willowmere"
+  ]
+ },
+ {
+  "id": "fallenBattlefield:sappersTown.props",
+  "place": "fallenBattlefield:sappersTown",
+  "name": "How a tunnel is held up",
+  "says": "The timber groans first. When it stops, leave.",
+  "usefulIn": [
+   "mirageSands waterUnderTheSand",
+   "blackwindMarsh bogIronDiggings"
+  ]
+ },
+ {
+  "id": "southernWilds:rootSagesTree.roots",
+  "place": "southernWilds:rootSagesTree",
+  "name": "What the roots have been told",
+  "says": "Trees are slow to pass on anything but thirst.",
+  "usefulIn": [
+   "willowmere camphorThatRemembers",
+   "venomJungle stranglerCourt"
+  ]
+ },
+ {
+  "id": "southernWilds:drumHoles.drums",
+  "place": "southernWilds:drumHoles",
+  "name": "The four calls of the drum holes",
+  "says": "Water, weather, stranger, supper.",
+  "usefulIn": [
+   "fallenBattlefield rollCall",
+   "emberWastes ashenWanderersFire"
+  ]
+ },
+ {
+  "id": "southernWilds:walkingGrove.grove",
+  "place": "southernWilds:walkingGrove",
+  "name": "Which way the grove goes",
+  "says": "Uphill in the dry years, by about a cart's length.",
+  "usefulIn": [
+   "kunlun woodThatLiesDown",
+   "frostpeak"
+  ]
+ },
+ {
+  "id": "emberWastes:pillTerraces.terraceFire",
+  "place": "emberWastes:pillTerraces",
+  "name": "A fire kept for a pill",
+  "says": "Nine terraces, nine heats, and nobody uses the fourth.",
+  "usefulIn": [
+   "venomJungle ninthJarHouse",
+   "azureFoothills"
+  ]
+ },
+ {
+  "id": "emberWastes:salamandersEmberTomb.embers",
+  "place": "emberWastes:salamandersEmberTomb",
+  "name": "How an ember is carried",
+  "says": "In ash, in clay, and never in a hurry.",
+  "usefulIn": [
+   "mirageSands nineChainKiln",
+   "soulValley lastWarmRoom"
+  ]
+ },
+ {
+  "id": "leviathanCoast:standingWater.tides",
+  "place": "leviathanCoast:standingWater",
+  "name": "How a tide is told beforehand",
+  "says": "By the moon, less what the wind has to say about it.",
+  "usefulIn": [
+   "thousandIsles lung",
+   "southernWilds oysterRacks"
+  ]
+ },
+ {
+  "id": "leviathanCoast:shipOnTheHill.keels",
+  "place": "leviathanCoast:shipOnTheHill",
+  "name": "How an old keel was laid",
+  "says": "Mortised, not nailed, by people who meant to take it apart again.",
+  "usefulIn": [
+   "thousandIsles keelrest",
+   "mirageSands"
+  ]
+ },
+ {
+  "id": "mirageSands:yongsha.underStreets",
+  "place": "mirageSands:yongsha",
+  "name": "The street signs of the city under",
+  "says": "A foot points down, a hand points out.",
+  "usefulIn": [
+   "fallenBattlefield sappersTown",
+   "venomJungle tombWithItsDoorOutside"
+  ]
+ },
+ {
+  "id": "mirageSands:sandReadersTower.dunes",
+  "place": "mirageSands:sandReadersTower",
+  "name": "How a dune is read",
+  "says": "The steep side is tomorrow.",
+  "usefulIn": [
+   "emberWastes barefootMile",
+   "redDust dustwheelCircle"
+  ]
+ },
+ {
+  "id": "thousandIsles:schoolOfNineSails.pilot",
+  "place": "thousandIsles:schoolOfNineSails",
+  "name": "A pilot's nine questions",
+  "says": "The ninth is whether to go at all.",
+  "usefulIn": [
+   "leviathanCoast",
+   "willowmere heronwatch"
+  ]
+ },
+ {
+  "id": "thousandIsles:ninePosts.moon",
+  "place": "thousandIsles:ninePosts",
+  "name": "What the moon has to do with it",
+  "says": "More than anybody ashore will admit.",
+  "usefulIn": [
+   "leviathanCoast thirdTideCave",
+   "venomJungle"
+  ]
+ }
+]

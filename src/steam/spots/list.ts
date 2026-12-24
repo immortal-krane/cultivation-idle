@@ -71,7 +71,10 @@ export interface LandDraft { land: string; spots: Spot[]; tasks: Task[]; broken:
 export interface MoreDraft { file: string; more: More[]; broken: string[] }
 const MORE: Record<string, () => Promise<unknown>> = import.meta.glob(['./more/*.ts', '!./more/*.test.ts']);
 /** The second layer as its writers leave it: `export const MORE: More[]` in each file. */
-export async function loadMore(): Promise<MoreDraft[]> {
+let read: Promise<MoreDraft[]> | null = null;
+/** Read once: a script asks again after the server that reads them has closed. */
+export const loadMore = (): Promise<MoreDraft[]> => (read ??= readMore());
+async function readMore(): Promise<MoreDraft[]> {
   const out: MoreDraft[] = [];
   for (const [path, load] of Object.entries(MORE).sort(([a], [b]) => a.localeCompare(b))) {
     const file = path.slice(path.lastIndexOf('/') + 1, -'.ts'.length);

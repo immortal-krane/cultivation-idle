@@ -11,6 +11,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { defsPage, moreAsk, moreWork } from './more-to-read.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = 'docs/world-plan/read';
@@ -37,7 +38,9 @@ export function landPage({ title, spots, tasks, places, words, names }) {
   const called = (id) => (byId.has(id) ? `“${byId.get(id).title}”` : id.includes(':') ? `something at ${words[id.slice(0, id.lastIndexOf('.'))]?.name ?? id}` : `“${id}”`);
   const things = (list) => list.map((x) => `${x.qty} ${item(x.itemId)}`).join(', ');
 
-  const ask = (a, spot) => {
+  const find = names.find ?? (() => undefined);
+  const ask = (a, at) => {
+    const spot = at.whole ?? at;
     const person = (id) => small(spot.people.find((p) => p.id === id)?.name ?? id);
     if ('met' in a) return a.days === 1 ? `once ${person(a.met)} knows you` : `after ${a.days} days of speaking with ${person(a.met)}`;
     if ('did' in a) return `after ${called(a.did)}`;
@@ -49,10 +52,12 @@ export function landPage({ title, spots, tasks, places, words, names }) {
     if ('sect' in a) return `if you are of the ${names.sects?.[a.sect] ?? a.sect}`;
     if ('sectRank' in a) return `from ${names.ranks?.[a.sectRank] ?? `rank ${a.sectRank}`} in your sect`;
     if ('craft' in a) return `once you are ${RANKS[a.rank]} in ${a.craft}`;
-    if ('made' in a) return `once you have made or done ${a.made}`;
+    if ('made' in a) return `once you have made or done “${names.pieces?.[a.made] ?? a.made}”`;
     if ('owns' in a) return `once a ${a.owns} here is yours`;
     if ('used' in a) return `once you have brought out what you kept from ${called(a.used)}`;
-    if ('set' in a) return `with ${a.of} of a set of keepsakes (${a.set})`;
+    if ('set' in a) return `with ${a.of} keepsakes of one set`;
+    const more = moreAsk(a, find, { ...names, tasks: (id) => byId.get(id) }, person);
+    if (more) return more;
     return `when you are ${STANDING[a.standing]} here`;
   };
   const when = (l, spot) => [...(l.when ?? []).map((a) => ask(a, spot)), l.hours ? hours(l.hours) : '', l.sky ? `when it is ${l.sky.join(' or ')}` : ''].filter(Boolean).join(', ');
@@ -60,10 +65,16 @@ export function landPage({ title, spots, tasks, places, words, names }) {
 
   const RAW = { blueClay: 'dig blue clay', thinCane: 'cut thin cane', lakeReed: 'cut reeds', mountainPlum: 'pick plums', pineResin: 'gather resin', spiritClay: 'dig humming clay' };
   const LEAVE = { hive: 'keep a hive', kiln: 'fire a kiln', jar: 'leave a jar of wine to age', pot: 'let down a crab pot' };
-  const work = (w) => (w.is === 'craft' ? `${w.teaches ? 'learn and work at' : 'work at'} ${w.craft}` : w.is === 'leave' ? LEAVE[w.kind] : w.is === 'raw' ? RAW[w.raw] : { water: 'fill the stone cup', blessing: 'be blessed for an hour’s fishing', house: 'your own small house', boat: 'your own boat' }[w.is]) ?? w.is;
+  const work = (w) => (w.is === 'craft' ? `${w.teaches ? 'learn and work at' : 'work at'} ${w.craft}` : w.is === 'leave' ? LEAVE[w.kind] : w.is === 'raw' ? RAW[w.raw] : { water: 'fill the stone cup', blessing: 'be blessed for an hour’s fishing', house: 'your own small house', boat: 'your own boat' }[w.is] ?? moreWork(w, find, names)) || w.is;
   /** What can be worked, left or kept there, with the words of a teacher. */
   const works = (x, spot) => (x.works ?? []).flatMap((w) => { const c = when(w, spot); return [`*You can:* ${w.label ? `${w.label} (${work(w)})` : work(w)}${c ? ` *(${c})*` : ''}.${w.says ? ` ${w.says}` : ''}`, '']; });
-  const use = (u) => (u.is === 'thing' ? 'it is the thing itself, and you are given it' : u.is === 'show' ? `shown to ${u.to}: ${u.says}` : u.is === 'opens' ? `used at ${u.at}: ${u.says}` : u.is === 'shelf' ? `stands on your shelf at home: ${u.line}` : u.is === 'map' ? `marks ${u.name} on your map` : `one of a set (${u.set})`);
+  const use = (u) => (u.is === 'thing' ? 'it is the thing itself, and you are given it' : u.is === 'show' ? `shown to ${u.to}: ${u.says}` : u.is === 'opens' ? `used at ${u.at}: ${u.says}` : u.is === 'shelf' ? `stands on your shelf at home: ${u.line}` : u.is === 'map' ? `marks ${u.name} on your map` : 'one of a set');
+
+  const gains = (g) => [
+    g.insight ? `a little insight into the ${names.daos[g.insight] ?? g.insight}` : '', g.body ? 'a body lesson' : '', g.art ? `the art ${names.arts[g.art] ?? g.art}` : '',
+    g.item ? `${item(g.item)}, to keep` : '', g.karma ? `karma, ${g.karma > 0 ? '+' : '−'}${Math.abs(g.karma)}` : '', g.skill ? `a lesson in ${(names.skills?.[g.skill] ?? g.skill).toLowerCase()}` : '', g.recipe ? 'a recipe' : '', g.craft ? `a teacher in the craft of ${g.craft}` : '',
+    g.topic ? `you know “${find('topics', g.topic)?.name ?? g.topic}” from then on` : '', g.piece ? 'a deed for the craft’s next rank' : '', g.blessing ? `a blessing for ${g.blessing}` : '',
+  ].filter(Boolean);
 
   function task(t) {
     const w = t.when ?? {};
@@ -85,14 +96,10 @@ export function landPage({ title, spots, tasks, places, words, names }) {
       return [`${head} (it takes ${p.gives.map(things).join(', or ')})`.trim()];
     }).filter(Boolean);
     if (lines.length) out.push(...lines, '');
+    if (t.course) out.push(t.course.by === 'time' ? '*Run again and again; your best time is written down.*' : '*Again and again; how far you came is written down, and coming down is no failure.*', '', ...t.course.tiers.map((x) => `- **${x.name}:** ${t.course.by === 'time' ? `within ${x.within} seconds` : `${x.marks} of ${t.parts[0].marks.length}`}${x.gives ? `, once: ${gains(x.gives).join('; ')}` : ''}.`), '');
     if (t.end) out.push(`*At the end:* ${t.end}`, '');
     if (t.later?.asks) out.push(`*From the second time on, first:* ${t.later.asks.join(' ')}`, '');
     if (t.later?.ends) out.push(`*And at the end, by the day:* ${t.later.ends.map((x) => x || '(only the pay)').join(' / ')}`, '');
-    const gains = (g) => [
-      g.insight ? `a little insight into the ${names.daos[g.insight] ?? g.insight}` : '', g.body ? 'a body lesson' : '', g.art ? `the art ${names.arts[g.art] ?? g.art}` : '',
-      g.item ? `${item(g.item)}, to keep` : '', g.karma ? `karma, ${g.karma > 0 ? '+' : '−'}${Math.abs(g.karma)}` : '', g.skill ? `a lesson in ${g.skill}` : '', g.recipe ? 'a recipe' : '', g.craft ? `a teacher in the craft of ${g.craft}` : '',
-      g.piece ? 'a deed for the craft’s next rank' : '', g.blessing ? `a blessing for ${g.blessing}` : '',
-    ].filter(Boolean);
     const get = [
       t.order ? `the pay of a delivery${t.order.wants ? `, for ${things(t.order.wants)} of your own` : ''}` : '', t.owns ? `a ${t.owns} of your own` : '',
       t.pay ? ('stones' in t.pay ? `${t.pay.stones} spirit stones` : `1 ${item(t.pay.itemId)}`) : '', ...gains(t.gives ?? {}),
@@ -133,6 +140,7 @@ export function landPage({ title, spots, tasks, places, words, names }) {
       if (serves(x)) out.push(`*Opens:* ${serves(x)}.`, '');
       out.push(...works(x, spot), ...offered(x));
     }
+    if (spot.defs) out.push(defsPage(spot.defs, { find, names, ask: (a) => ask(a, spot), gain: gains }), '');
     const rest = tasks.filter((t) => t.id.startsWith(`${spot.id}.`) && !told.has(t.id));
     if (rest.length) out.push('### Also here', '', ...rest.flatMap(task));
     if (spot.standing) out.push('**Being known here**', '', ...spot.standing.map((asks, i) => `- ${capital(STANDING[i + 1])}: ${asks.map((a) => ask(a, spot)).join(', ')}.`), '');
@@ -149,12 +157,13 @@ const ACTS = {
   feast: 'the feast', bed: 'a bed for the night, for the price of an inn', sect: 'the sect’s missions', wall: 'facing the wall, for whoever has karma to clear', water: 'the stone cup is filled',
 };
 /** The page of what the things in ordinary buildings answer, one kind of building after another. */
-export function roomsPage(kinds) {
+export function roomsPage(kinds, names = null, defsOf = () => ({})) {
   const when = (l) => [l.known ? `once this town has known you for ${l.known} days` : '', l.hours ? hours(l.hours) : '', l.seasons ? `in ${l.seasons.join(' and ')}` : ''].filter(Boolean).join(', ');
   const act = (a) => {
     const named = (x) => (a.label ? `**${a.label}:** ${x}` : capital(x));
+    if (a.is === 'use') return [`- ${a.label ? `**${a.label}:** ` : ''}${names ? moreWork(a.work, names.find, names) : a.work.is}`];
     if (a.is === 'sit') return [`- ${named(`you sit down and cultivate. ${a.says}`)}`];
-    if (a.is === 'bench') return [`- ${named(`the page of ${a.craft}`)}`];
+    if (a.is === 'bench') return [`- ${named(`the page of ${(names?.skills[a.craft] ?? a.craft).toLowerCase()}`)}`];
     if (a.is === 'books') return [`- ${named(a.book ? 'opens one of the game’s own books' : 'opens a shelf of the game’s own books')}`];
     if (a.is === 'work') return [`- ${named(a.says)}`, ...a.among.map((x) => `   - **${x.label}:** ${x.tell}`), `   - *If it is wrong:* ${a.wrong}`, `   - *If it is right:* ${a.end}`];
     return [`- ${named(ACTS[a.is])}`];
@@ -174,6 +183,7 @@ export function roomsPage(kinds) {
       out.push('');
       if (x.does?.length) out.push('*You can:*', '', ...x.does.flatMap(act), '');
     }
+    if (names) out.push(defsPage(defsOf(k), { find: names.find, names, ask: names.ask, gain: names.gain }), '');
     if (k.stories?.length) out.push('### Small stories', '', 'One house in twelve has one, told at its door to somebody the town knows.', '', ...k.stories.map((x) => `- ${x}`), '');
     out.push('Owner: [ ] yes  [ ] changes:', '');
   }

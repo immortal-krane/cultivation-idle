@@ -64,3 +64,16 @@ Voice, page limits and machine rules: `../HOW-TO-WRITE-A-PLACE.md`, all of it. S
 - A press may come from an old page: check every id, every limit again in the engine. Two presses of the same button never give twice.
 - `keyOf(c, def)` names the state, so a house's definition is kept town by town.
 - One test file each, `src/engine/systems/world/<system>.test.ts` and, for the pages, `src/steam/works/<kind>.test.ts`, using `addDefs`. Test the limits, the old page, the double press, the clock and the rebirth, not only the good way.
+
+## Topics that lands share
+
+`topics.json`: each is defined (`topics` of the place's `More`, with these words or better ones) and taught in the land its id begins with, and is of use in the places under `usefulIn`: an extra line, a second answer, a quicker way, a door. The land that owns it must teach it. The lands under `usefulIn` use at least one of theirs, more where it fits. Until the other land is written the check says "there is no topic": say so in your report, that fault is not yours. A land may have further topics of its own.
+
+## For every helper
+
+- Work only in `C:/Users/keife/Project/cultivation-idle/.claude/worktrees/world-save`; begin each command with one `cd` to it. Read `C:/Users/keife/Project/cultivation-idle/Reference/Mistakes.md` (the last 60 lines) first.
+- Several helpers write in this folder at once. Touch only the files named in your task. If a shared file stands in your way, say so in your report. If something breaks in a file that is not yours, wait a minute and look again: somebody is writing it.
+- Tests: only your own, one at a time, with `--maxWorkers=1`. Never `python -`. Never git but `git diff`, `git log`, `git show`, `git status`. No Unity, no packing, no deploy, no credits, no pictures made or fetched. The folder `../story/` stays shut.
+- Types of the Steam files alone, once near your end: `node node_modules/typescript/bin/tsc -p C:/Users/keife/AppData/Local/Temp/claude/s/665367372662/scratchpad/tsconfig.steam.json` (about 20 seconds; look only at your own files in what it says).
+- Days (`on Race day...`) and rumours in `src/steam/living/drafts/` belong to another helper. What happens at a place on a day you do build, as a `contest`, a `task` or lines with `when: [{ event }]`; for a rumours entry write a record row with `decision: "later"` and `left: ["the rumours helper"]`.
+- Do all of what you were given, the hard entries as well as the easy ones. Report in under 200 words: what is built, what is not, what you doubt.

@@ -31,7 +31,7 @@ function reach(entry: string): Map<string, string> {
   }
   return seen;
 }
-const DRAFT = /^src\/steam\/(rooms\/more|spots\/(lands\/|more\/|list|faults|invented)|works\/(faults|merge)|tasks\/(lands\/|drafts|playing)|rooms\/uses|living\/(drafts\/|list)|tunes\.ts$)/;
+const DRAFT = /^src\/steam\/(rooms\/(more|drafts)|spots\/(lands\/|more\/|list|faults|invented)|works\/(faults|merge)|tasks\/(lands\/|drafts|playing)|rooms\/uses|living\/(drafts\/|list)|tunes\.ts$)/;
 
 describe('what the owner has not read is not in the game', () => {
   it('a draft would be found, however far down it is imported', () => {

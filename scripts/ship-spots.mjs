@@ -24,6 +24,7 @@ export async function readDrafts(files = ['src/steam/spots/list.ts']) {
   try {
     const all = await Promise.all(files.map((f) => vite.ssrLoadModule(`/${f}`)));
     const drafts = await all[0].loadDrafts();
+    await all[0].loadMore?.(); // while the server still reads
     return [drafts, ...all];
   } finally { await vite.close(); }
 }
