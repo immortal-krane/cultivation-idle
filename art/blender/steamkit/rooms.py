@@ -25,6 +25,7 @@ import kit
 import kits
 import lodging
 import parts as P
+import schoolrooms
 import sectrooms
 import watertown
 from furniture import (Room, altar, bed, books, cabinet, chest, desk, display, lamp, lamp_stand, loom, mat, pot, rack,
@@ -352,7 +353,7 @@ def room(spec):
     _, sockets = {'res': kits.residence, 'shop': kits.shop}[spec['kind']](full, 0)  # the near model: only it has every window
     r = Room(spec['name'], spec['seed'])
     windows(r, sockets, kits.Look(spec['wealth']))
-    plan = shop if spec['kind'] == 'shop' else home if spec['d'] >= spec['w'] else halls.home  # halls.py: wider than deep
+    plan = schoolrooms.PLANS.get(spec.get('household')) or (shop if spec['kind'] == 'shop' else home if spec['d'] >= spec['w'] else halls.home)  # halls.py: wider than deep
     plan(full, sockets, r, mat('flate6dfcd' if spec['wealth'] else 'flatb39268b'))
     return r
 
@@ -506,7 +507,7 @@ def leaf(spec, lod=0):
 def inside(spec, lod=0):
     r = {'tea': tea_room, 'inn': lodging.inn_room, 'granary': granary.room, 'restaurant': eatery.room, 'house': lambda s: insides.of(s).room(s), 'sect': sectrooms.room, 'city': lambda s: sectrooms.room(s, cityrooms.PLANS)}.get(spec['room'], room)(spec)
     boxes = [dict(zip(('x0', 'y0', 'z0', 'x1', 'y1', 'z1'), c)) for c in r.cols]
-    use = spec.get('plan') or (spec.get('household') if spec.get('household') in ('guard', 'hall', 'office') else '')  # what the building is for, where that is not a home or a shop
+    use = spec.get('plan') or (spec.get('household') if spec.get('household') in ('guard', 'hall', 'office', *schoolrooms.PLANS) else '')  # what the building is for, where that is not a home or a shop
     return r.m, {'boxes': boxes, 'spots': r.spots, 'lights': r.lights, 'use': use}
 
 

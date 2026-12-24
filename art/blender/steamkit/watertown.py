@@ -21,15 +21,15 @@ def _s(stair=None, porch=False, **style):
 
 HOUSES = [
     # long and low, all boards on a stone footing: boatmen, netmakers
-    ('wtBoardHouse', 'res', 12.0, 6.5, 1, 1, 'gable', _s(wall='board', dado=0.84, tile=BROWN), [{'household': 'weaver'}, {'household': 'family'}]),
+    ('wtBoardHouse', 'res', 12.0, 6.5, 1, 1, 'gable', _s(wall='board', dado=0.84, tile=BROWN), [{'household': 'weaver'}, {'household': 'family'}, {'household': 'pupils'}]),
     # deep, plaster over stone under a charcoal hip, its timbers dark with damp
-    ('wtStoneHouse', 'res', 8.4, 9.0, 1, 1, 'hip', _s(dado=0.84, tile=CHARCOAL, frame=WET), [{'household': 'scholar'}, {'household': 'weaver'}]),
+    ('wtStoneHouse', 'res', 8.4, 9.0, 1, 1, 'hip', _s(dado=0.84, tile=CHARCOAL, frame=WET), [{'household': 'scholar'}, {'household': 'weaver'}, {'household': 'bookroom'}]),
     # narrow and tall: a boarded loft and balcony over a plastered room
-    ('wtLoftHouse', 'res', 6.5, 8.2, 2, 1, 'gable', _s(stair=(1, 0.9), upper='board', dado=0.84, tile=BROWN, balcony=True), [{'household': 'family'}, {'household': 'weaver'}]),
+    ('wtLoftHouse', 'res', 6.5, 8.2, 2, 1, 'gable', _s(stair=(1, 0.9), upper='board', dado=0.84, tile=BROWN, balcony=True), [{'household': 'family'}, {'household': 'weaver'}, {'household': 'schoolKitchen'}, {'household': 'bathhouse'}]),
     # boards below, plaster above, for a family that has done well off the river
     ('wtTallHouse', 'res', 8.2, 9.0, 2, 1, 'gable', _s(stair=(-1, 0.95), wall='board', upper='plaster', dado=0.84, tile=CHARCOAL, frame=WET, balcony=True), [{'household': 'scholar'}, {'household': 'family'}]),
     # a merchant's hall: lacquer and green glaze over a stone footing
-    ('wtMerchantHall', 'res', 16.0, 8.0, 1, 2, 'hip', _s(dado=0.8, tile=GREEN), [{'household': 'scholar'}, {'household': 'hall'}]),
+    ('wtMerchantHall', 'res', 16.0, 8.0, 1, 2, 'hip', _s(dado=0.8, tile=GREEN), [{'household': 'scholar'}, {'household': 'hall'}, {'household': 'school'}]),
     # the edge of town: rammed earth or boards, a deep porch (the farmhouses' size, FoothillsVillages.cs RuralSize)
     ('wtEarthCottage', 'res', 9.4, 5.8, 1, 0, 'gable', _s(porch=True, wall='earth', dado=0.84, tile=DARK), [{'household': 'farmer'}, {'household': 'weaver'}]),
     ('wtReedCottage', 'res', 9.4, 5.8, 1, 0, 'hip', _s(porch=True, wall='board', thatch=True), [{'household': 'farmer'}, {'household': 'family'}]),

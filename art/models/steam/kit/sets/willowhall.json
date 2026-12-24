@@ -1,0 +1,214 @@
+{
+ "atlas": "steamKit_willowhall.png",
+ "atlasSlots": 20,
+ "materialMakerOverrides": [],
+ "materials": {
+  "hedge2": [
+   0,
+   0,
+   512
+  ],
+  "hedge1": [
+   512,
+   0,
+   512
+  ],
+  "hedge0": [
+   1024,
+   0,
+   512
+  ],
+  "hallBell": [
+   1536,
+   0,
+   512
+  ],
+  "timber5f4a36Z": [
+   0,
+   512,
+   256
+  ],
+  "timber8a6c4aZ": [
+   256,
+   512,
+   256
+  ],
+  "hedgeDeep": [
+   512,
+   512,
+   256
+  ],
+  "timber8a7850X": [
+   768,
+   512,
+   256
+  ],
+  "timber8a7850Z": [
+   1024,
+   512,
+   256
+  ],
+  "postTop": [
+   1280,
+   512,
+   256
+  ],
+  "timber4a4136X": [
+   1536,
+   512,
+   256
+  ],
+  "timber6e5236Z": [
+   1792,
+   512,
+   256
+  ],
+  "timber6e5236X": [
+   0,
+   768,
+   256
+  ],
+  "timber4a4136Y": [
+   256,
+   768,
+   256
+  ],
+  "timber4a4136Z": [
+   512,
+   768,
+   256
+  ],
+  "timber6e5236Y": [
+   768,
+   768,
+   256
+  ],
+  "dotb39a6a": [
+   1024,
+   768,
+   64
+  ],
+  "dot4a3a2a": [
+   1088,
+   768,
+   64
+  ],
+  "dot5d5030": [
+   1152,
+   768,
+   64
+  ],
+  "dot3d3a36": [
+   1216,
+   768,
+   64
+  ]
+ },
+ "dimensions": {
+  "bay": 3.3,
+  "storey": 3.2,
+  "plinth": [
+   0.3,
+   0.45,
+   0.7
+  ],
+  "doorSingle": [
+   1.1,
+   2.3
+  ],
+  "doorDouble": [
+   1.8,
+   2.5
+  ]
+ },
+ "variants": [
+  {
+   "name": "willowPosts",
+   "kit": "land",
+   "w": 8.0,
+   "d": 8.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1936,
+    "LOD1": 1068,
+    "LOD2": 624
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 1.7
+   },
+   "materials": {
+    "mm_darkTimber_5f4a36": 224,
+    "mm_darkTimber_8a6c4a": 460
+   },
+   "bytes": 194624
+  },
+  {
+   "name": "willowHedge",
+   "kit": "land",
+   "w": 4.1,
+   "d": 0.9,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 9018,
+    "LOD1": 1326,
+    "LOD2": 10
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 2.3
+   },
+   "materials": {
+    "mm_darkTimber_8a7850": 863
+   },
+   "bytes": 744616
+  },
+  {
+   "name": "gateBell",
+   "kit": "prop",
+   "w": 0.8,
+   "d": 0.8,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 648
+   },
+   "sockets": null,
+   "materials": {
+    "mm_darkTimber_4a4136": 50,
+    "mm_darkTimber_6e5236": 36
+   },
+   "bytes": 30696
+  }
+ ],
+ "mmMaterials": [
+  "mm_darkTimber_4a4136",
+  "mm_darkTimber_5f4a36",
+  "mm_darkTimber_6e5236",
+  "mm_darkTimber_8a6c4a",
+  "mm_darkTimber_8a7850"
+ ],
+ "seconds": {
+  "build": 0.1,
+  "atlasBake": 3.7,
+  "export": 1.0
+ },
+ "sheet": "steamKit_willowhall",
+ "size": 2048
+}
