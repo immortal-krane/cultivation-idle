@@ -170,7 +170,7 @@ export const FROSTPEAK_SPOTS: Spot[] = [
         ],
       },
       {
-        id: 'bo', name: 'Auntie Bo', who: 'She has the inn. It is one room, one stove, and one opinion.', look: 'host', serves: ['bed', 'restaurant'], offers: [`${L}:lowthaw.thaw`],
+        id: 'bo', name: 'Auntie Bo', who: 'She has the inn. It is one room, one stove, and one opinion.', look: 'oldWoman', serves: ['bed', 'restaurant'], offers: [`${L}:lowthaw.thaw`],
         lines: [
           { says: 'Shut the door! No, stay. But shut it.' },
           { says: 'They come in here with their hands blue, and ask for something cold to drink. I have stopped wondering about it.', when: [{ met: 'bo', days: 2 }] },
@@ -208,7 +208,7 @@ export const FROSTPEAK_SPOTS: Spot[] = [
     id: `${L}:threeBlanketHouse`,
     people: [
       {
-        id: 'nie', name: 'Landlady Nie', who: 'She hands out blankets, and looks at the back of your neck to see whether you are telling the truth.', look: 'host', serves: ['bed', 'restaurant'], offers: [`${L}:threeBlanketHouse.blanket`],
+        id: 'nie', name: 'Landlady Nie', who: 'She hands out blankets, and looks at the back of your neck to see whether you are telling the truth.', look: 'stallholder', serves: ['bed', 'restaurant'], offers: [`${L}:threeBlanketHouse.blanket`],
         lines: [
           { says: 'How far do you mean to go? Not where. How far.' },
           { says: 'You brought it back. You have no idea how much I like that sound. It is just a blanket coming down on a pile.', when: [{ did: `${L}:threeBlanketHouse.blanket` }] },

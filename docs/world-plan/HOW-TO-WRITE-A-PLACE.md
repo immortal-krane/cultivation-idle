@@ -44,3 +44,7 @@ Different places in one land must not all be the same shape: vary choosing, noti
 - Use absolute paths, or begin each command with one `cd` to the worktree.
 - No pictures made by an AI and none fetched. Nothing that costs the owner's Meshy credits.
 - End with a report under 200 words: what is done, what is not, what you were unsure of. Honest, no selling.
+
+## Figures
+
+`host`, `scholar`, `guard`, `sectElder`, `porter`, `merchant` and `monk` are men. `stallholder` is a woman, as are `oldWoman`, `youthFemale` and `discipleFemale`. Give each person a figure that fits what the words call them.

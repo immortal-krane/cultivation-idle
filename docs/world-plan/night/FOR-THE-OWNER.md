@@ -9,3 +9,9 @@ Collected through the night of 2026-12-24 from the writers' own doubts. The word
 - The Red Snow and the Xiong smoke need clear weather, which Frostpeak does not have in winter: they come in the other seasons only.
 - Soul Valley has no town, so Old Sheng (Last Warm Room) and Shan Yulan (Palewater) keep small counters.
 - Shades (the archer, the sword keeper, the sergeant) need a see-through look in Unity.
+
+## Ghostlight Fens, Fallen Battlefield, Southern Wilds
+- New lore to judge: a river army and a hill army that both lost through one cup of cold tea; the drowned groom's story, and the bride as a river weaver; Rao Duzi; the herders' white winter; that Antler-Crown was once fed by hand (a painted fawn).
+- The envoy's letter is never read out. The stone clerk in Venom Jungle hands it over.
+- The Battlefield has no town: its two shops are plain counters.
+- Bouts are drills, not fights. Beans, amber, honey, oysters and pearls are only words and keepsakes there.
