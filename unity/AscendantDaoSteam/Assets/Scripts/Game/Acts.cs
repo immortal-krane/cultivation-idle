@@ -226,6 +226,9 @@ namespace AscendantDao.Game
         /// <summary>The recipe or the cast chosen on the place's page.</summary>
         public static void Choose(string recipe) { if (Here != null && Here.Able && (Here.at ?? Here.near) != null) Here.Begin(recipe); }
 
+        /// <summary>Sit down at a seat that is not one of the land's own: a bench or a mat of a new place, whose page has the button for it (Folk.Answer).</summary>
+        internal static void Sit(Sites.Site seat) { var h = Here; if (h == null || seat == null || h.at != null || h.settle >= 0f || !h.Able || h.walker.frozen) return; h.near = seat; h.Begin(""); }
+
         void Begin(string choice)
         {
             bool fresh = at == null; if (fresh) wasBare = bare.Contains(near.id);

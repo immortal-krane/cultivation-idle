@@ -16,7 +16,7 @@ namespace AscendantDao.Game
         float hit = -1f; bool landed; int strokes; string struck = "";       // a stroke under way
         bool up; float air = -1f, stood; Vector3 from, to; string onto = ""; // up on the posts: -1 when standing on one
 
-        static bool Is(Errand e, string kind) { return e.Open.Count > 0 && e.Open[0].StartsWith(kind, StringComparison.Ordinal); }
+        static bool Is(Errand e, string kind) { return !e.AtSpot && e.Open.Count > 0 && e.Open[0].StartsWith(kind, StringComparison.Ordinal); }
         /// <summary>The posts are what the thing in hand is about.</summary>
         internal static bool Asked(Errand e) { return Is(e, "post") || Is(e, "top") || e.Up; }
         internal bool Up { get { return up; } }

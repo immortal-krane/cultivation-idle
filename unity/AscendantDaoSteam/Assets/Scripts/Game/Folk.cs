@@ -182,7 +182,7 @@ namespace AscendantDao.Game
                 if (p.coming == null) p.coming = Resources.LoadAsync<GameObject>("Cast/" + p.look);
                 if (far > Shows || !p.coming.isDone || p.coming.asset == null || Time.unscaledTime < p.tryAgain) return;
                 p.tryAgain = Time.unscaledTime + 0.7f; Vector3 at;
-                if (float.IsNaN(p.level) ? !Footing(p.at, out at) : !School.Level(p.at, p.level, out at)) return; // the ground there is not in yet
+                if (float.IsNaN(p.level) ? !Footing(p.at, out at) : !(p.kind == "spot" ? School.About(p.at, p.level, out at) : School.Level(p.at, p.level, out at))) return; // the ground there is not in yet
                 if (far < 25f && !OutOfSight(at, you) && Time.unscaledTime > arrived + 6f) return;
                 p.at = at; p.turned = p.yaw; p.go = Instantiate((GameObject)p.coming.asset, at, Quaternion.Euler(0, p.yaw, 0)); p.figure = p.go.GetComponentInChildren<Figure>(); p.skins = p.go.GetComponentsInChildren<Renderer>();
                 if (p.figure != null) p.figure.BeginLoop(Rest(p), Mathf.Repeat(p.at.x * 0.37f, 1f));
@@ -268,8 +268,8 @@ namespace AscendantDao.Game
             foreach (var p in people) Nearer(p, you, ref who, ref best);
             if (traveller != null && !traveller.leaving) Nearer(traveller, you, ref who, ref best);
             if (who != null) { var t = new Thing { kind = who.kind, id = who.kind == "traveller" ? land : who.id, who = who }; if (!Quiet(t)) return t; }
-            string of; Transform theirs; if (Errand.PageHere(you, out of)) { var t = new Thing { kind = "task", id = of }; if (!Quiet(t)) return t; }
-            if (School.Beside(you, out of, out who, out theirs)) { var t = new Thing { kind = "school", id = of, who = who, body = theirs }; if (!Quiet(t)) return t; }
+            string of, sort; Transform theirs; if (Errand.PageHere(you, out of)) { var t = new Thing { kind = "task", id = of }; if (!Quiet(t)) return t; }
+            if (School.Beside(you, out sort, out of, out who, out theirs)) { var t = new Thing { kind = sort, id = of, who = who, body = theirs }; if (!Quiet(t)) return t; }
             var sites = Sites.Here;
             if (sites != null)
             {
@@ -410,7 +410,12 @@ namespace AscendantDao.Game
         void Answer(Thing t, string button)
         {
             if (busy) return; busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks();
-            Engine.Reply(t.kind, t.id, button, v => { busy = false; if (v != null) Show(v, t); Errand.Soon(); });
+            Engine.Reply(t.kind, t.id, button, v =>
+            {
+                busy = false; if (v != null) Show(v, t); Errand.Soon(); if (v == null || page != null) return;
+                // At a new place: a seat is sat down on, and a bed is slept in till the hour the engine wakes them.
+                if (t.kind == "spot" && button == "sit") Acts.Sit(School.SeatAt(t.id, walker.transform.position)); else if (v.Has("wakes")) Bed.Until(keeper, F(v, "wakes"));
+            });
         }
     }
 }

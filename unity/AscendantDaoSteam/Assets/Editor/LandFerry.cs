@@ -23,7 +23,7 @@ namespace AscendantDao.EditorTools
                 float to = Num(j, "facing", 0) * Mathf.Deg2Rad; var over = U(EN(j["over"]));
                 var f = new GameObject("Landing " + j["id"].AsString()).AddComponent<AscendantDao.Game.Ferry>();
                 f.transform.SetPositionAndRotation(new Vector3(c.x, y + 0.05f, c.y), Quaternion.LookRotation(new Vector3(-Mathf.Sin(to), 0, -Mathf.Cos(to))));
-                f.id = j["id"].AsString(); f.to = j["to"].AsString(); f.where = j["where"].AsString(); f.over = new Vector3(over.x, 0, over.y);
+                landed[j["id"].AsString()] = f.transform.position; f.id = j["id"].AsString(); f.to = j["to"].AsString(); f.where = j["where"].AsString(); f.over = new Vector3(over.x, 0, over.y);
             }
         }
     }

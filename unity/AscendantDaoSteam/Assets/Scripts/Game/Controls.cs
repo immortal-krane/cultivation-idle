@@ -19,6 +19,8 @@ namespace AscendantDao.Game
         /// <summary>For a fight (Hunts.cs): the heavy blow, a step aside, and the four arts on the belt.</summary>
         public readonly InputAction Burst, Dodge;
         public readonly InputAction[] Arts = new InputAction[4];
+        /// <summary>One's own flute (Flute.cs): out and away, and its five notes. On the keyboard four of them are the arts' keys, which are only for a drawn sword.</summary>
+        public readonly InputAction Flute; public readonly InputAction[] Notes = new InputAction[5];
 
         public Controls()
         {
@@ -59,6 +61,17 @@ namespace AscendantDao.Game
                 Arts[i] = World.AddAction("Art" + (i + 1), InputActionType.Button);
                 Arts[i].AddBinding("<Keyboard>/" + (i + 1));
                 Arts[i].AddBinding("<Gamepad>/" + pad[i]);
+            }
+
+            Flute = World.AddAction("Flute", InputActionType.Button);
+            Flute.AddBinding("<Keyboard>/v");
+            Flute.AddBinding("<Gamepad>/rightStickPress");
+            var holes = new[] { "dpad/left", "dpad/down", "dpad/right", "leftShoulder", "rightShoulder" };
+            for (int i = 0; i < Notes.Length; i++)
+            {
+                Notes[i] = World.AddAction("Note" + (i + 1), InputActionType.Button);
+                Notes[i].AddBinding("<Keyboard>/" + (i + 1));
+                Notes[i].AddBinding("<Gamepad>/" + holes[i]);
             }
 
             Zoom = World.AddAction("Zoom", InputActionType.Value);
@@ -120,6 +133,7 @@ namespace AscendantDao.Game
             yield return new KeyValuePair<string, InputAction>("Heavy blow", Burst);
             yield return new KeyValuePair<string, InputAction>("Step aside in a fight", Dodge);
             yield return new KeyValuePair<string, InputAction>("Run", Run);
+            yield return new KeyValuePair<string, InputAction>("Play your flute, once you have one", Flute);
             yield return new KeyValuePair<string, InputAction>("Cultivation card", IdleMenu);
             yield return new KeyValuePair<string, InputAction>("Map", Map);
             yield return new KeyValuePair<string, InputAction>("Settings", Settings);

@@ -17,6 +17,13 @@ namespace AscendantDao.Game
         public Sites sites;
         /// <summary>Who is where by the hour in its school, and the marks of what is asked there (the plan's "run", as text; School.cs), or "".</summary>
         public string school = "";
+        /// <summary>One of the new places that is switched on in this land: its id in places.json, its middle, how near one must come for its people to be about, and who is where in it, as text, in the same shape (shared/world/spots, Editor/LandSpots.cs).</summary>
+        [System.Serializable] public sealed class Spot { public string id = ""; public Vector3 at; public float nears, wide; [TextArea] public string run = ""; }
+        public Spot[] spots = new Spot[0];
+        public bool HasPlaces { get { return !string.IsNullOrEmpty(school) || spots.Length > 0; } }
+        /// <summary>The land's own landings, for whoever has a boat of their own (OwnBoat.cs).</summary>
+        [System.Serializable] public sealed class Landing { public string id = "", name = ""; public Vector3 at; public float facing; }
+        public Landing[] landings = new Landing[0];
         /// <summary>What shines by its own colour here and nowhere else (its water), for DayLight.</summary>
         public DayLight.Swatch[] swatches = new DayLight.Swatch[0];
         /// <summary>How the air looks here.</summary>

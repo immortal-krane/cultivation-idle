@@ -1017,6 +1017,7 @@ namespace AscendantDao.EditorTools
             GateTile(a, b);
             BoardTile(a, b); // LandMarsh.cs
             FerryTile(a, b); // LandFerry.cs
+            SpotTile(a, b); // LandSpots.cs
             ClosingTile(a, b);
             if (mmMats.Count > 0) PavingTile(a, b);
             DressTile(a, b);

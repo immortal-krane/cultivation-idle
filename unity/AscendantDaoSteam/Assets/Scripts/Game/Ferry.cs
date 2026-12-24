@@ -19,7 +19,9 @@ namespace AscendantDao.Game
         public static readonly List<Ferry> All = new List<Ferry>();
         /// <summary>The landing the cultivator could sail from now, or null.</summary>
         public static Ferry Near { get; private set; }
-        public static bool Sailing { get; private set; }
+        /// <summary>On the way over; and in everything else that is like it: carried along a line, in one's own boat, or asleep. Nobody saves, works, talks or opens the map then.</summary>
+        public static bool Sailing { get { return sailing || Rides.Aboard || OwnBoat.Out || Bed.Asleep; } }
+        static bool sailing;
 
         public string id, to;
         /// <summary>Where it goes, as a player would say it: "Pearlhaven".</summary>
@@ -128,7 +130,7 @@ namespace AscendantDao.Game
 
         IEnumerator Sail() // runs on the rig: this landing goes out of the world on the way
         {
-            Sailing = true; Near = null;
+            sailing = true; Near = null;
             var w = rig.walker; var world = TileStreamer.World; string there = to; var far = over;
             var back = new Rig.Footing { at = transform.position, facing = transform.eulerAngles.y + 180f };
             if (w.riding != null) w.riding.Leave();
@@ -150,7 +152,7 @@ namespace AscendantDao.Game
             w.frozen = false;
             yield return null; yield return null; // the camera has come round behind them
             yield return Curtain.Draw(0f, Fade);
-            Sailing = false;
+            sailing = false;
         }
     }
 }

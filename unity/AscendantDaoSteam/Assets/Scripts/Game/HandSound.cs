@@ -9,7 +9,7 @@ namespace AscendantDao.Game
 {
     public static class HandSound
     {
-        public enum Of { Rock, Crack, Wood, Split, Snip, Rustle, Ring, Hiss, Plop, Splash, Blow, Reel, Tap, Chime }
+        public enum Of { Rock, Crack, Wood, Split, Snip, Rustle, Ring, Hiss, Plop, Splash, Blow, Reel, Tap, Chime, Flute }
 
         const int Rate = 32000;
         static readonly Dictionary<Of, AudioClip> kept = new Dictionary<Of, AudioClip>();
@@ -22,6 +22,14 @@ namespace AscendantDao.Game
             if (source == null) { source = new GameObject("Hand sounds").AddComponent<AudioSource>(); source.playOnAwake = false; source.spatialBlend = 0f; UnityEngine.Object.DontDestroyOnLoad(source.gameObject); }
             source.pitch = pitch * UnityEngine.Random.Range(0.95f, 1.05f); source.PlayOneShot(Clip(what), loud * UnityEngine.Random.Range(0.85f, 1f));
         }
+
+        /// <summary>A note of the flute, just at its pitch: a tune is not out of tune by chance.</summary>
+        public static void Note(float pitch)
+        {
+            if (Application.isBatchMode) return; if (piper == null) { piper = new GameObject("Flute sound").AddComponent<AudioSource>(); piper.playOnAwake = false; piper.spatialBlend = 0f; UnityEngine.Object.DontDestroyOnLoad(piper.gameObject); }
+            piper.Stop(); piper.pitch = pitch; piper.clip = Clip(Of.Flute); piper.volume = 0.55f; piper.Play();
+        }
+        static AudioSource piper;
 
         /// <summary>Made before it is wanted, as the work is begun, so that no stroke waits for it.</summary>
         public static void Ready(params Of[] all) { if (!Application.isBatchMode) foreach (var o in all) { SoundBook.ReadyHand(o.ToString()); Clip(o); } }
@@ -51,6 +59,7 @@ namespace AscendantDao.Game
                 case Of.Blow: d = Mix(0.9f, Hush(0.85f, 700f, 0.3f, 1f), Scatter(0.8f, 16, 2300f, 0.25f)); break;
                 case Of.Reel: d = Mix(0.4f, Hush(0.36f, 1700f, 0.12f, 0.5f), Scatter(0.34f, 7, 2500f, 0.4f)); break;
                 case Of.Tap: d = Mix(0.16f, Knock(0.03f, 2600f, 0.8f), Bell(0.1f, 0.5f, 620f, 1130f)); break;
+                case Of.Flute: d = Mix(1.5f, Hush(1.3f, 2400f, 0.06f, 0.1f), Pipe(1.45f, 587f)); break;
                 default: d = Mix(1.5f, Bell(1.4f, 1f, 880f, 1320f, 1760f, 2640f)); break;
             }
             float most = 0.0001f; foreach (var x in d) most = Math.Max(most, Math.Abs(x)); for (int i = 0; i < d.Length; i++) d[i] *= 0.9f / most;
@@ -75,6 +84,14 @@ namespace AscendantDao.Game
         {
             var d = new float[(int)(seconds * Rate)];
             for (int k = 0; k < pitches.Length; k++) { double w = 2 * Math.PI * pitches[k] / Rate; float l = loud / (1f + 0.7f * k), fall = 4.5f + 1.8f * k; for (int i = 0; i < d.Length; i++) d[i] += (float)Math.Sin(w * i) * l * (float)Math.Exp(-fall * i / d.Length) * Math.Min(1f, i / 40f); } return d;
+        }
+
+        /// <summary>A pipe that is blown: it comes up at once, holds, trembles a little, and is let go.</summary>
+        static float[] Pipe(float seconds, float pitch)
+        {
+            var d = new float[(int)(seconds * Rate)]; double at = 0;
+            for (int i = 0; i < d.Length; i++) { float s = i / (float)Rate, left = seconds - s; at += 2 * Math.PI * pitch * (1 + 0.004 * Math.Sin(2 * Math.PI * 5.2 * s) * Math.Min(1f, s * 2f)) / Rate; d[i] = (float)(Math.Sin(at) + 0.28 * Math.Sin(2 * at) + 0.09 * Math.Sin(3 * at)) * Math.Min(1f, s / 0.05f) * Math.Min(1f, left / 0.5f); }
+            return d;
         }
 
         /// <summary>A pitch that slides, as a bubble's does.</summary>

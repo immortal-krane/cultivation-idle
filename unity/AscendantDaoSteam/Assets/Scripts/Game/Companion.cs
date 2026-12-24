@@ -7,6 +7,8 @@ namespace AscendantDao.Game
     {
         public Transform owner;
         public Figure figure;
+        /// <summary>Instead of a figure: one's own animal, which has the body the wild ones have (Pet.cs).</summary>
+        public Beast beast;
         public Vector3 offset = new Vector3(1.6f, 0, -1.4f);
         public float groundProbe = 30f;
 
@@ -43,6 +45,7 @@ namespace AscendantDao.Game
             if (dist > 25) pos = want;
             transform.position = pos;
             if (step.sqrMagnitude > 0.00001f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(step.normalized), 1 - Mathf.Exp(-8 * Time.deltaTime));
+            if (beast != null) beast.Travel(speed, false);
             if (figure != null) figure.Loop(speed > 5 ? "Running" : speed > 0 ? "Walking" : "Idle");
         }
     }

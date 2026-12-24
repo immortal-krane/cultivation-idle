@@ -136,6 +136,9 @@ namespace AscendantDao.Game
         public bool Hands { get { return hands; } }
         /// <summary>What they have in hand now: what is asked, which marks are open, what is carried and the seconds left; null for nothing.</summary>
         public void InHand(Action<JsonValue> then) { if (hands) FolkThen(() => Text("inHand"), then); }
+        volatile bool spots;
+        /// <summary>The new places of a land as they are at this hour of today: who is there, what shows, what has changed (doorSpot.ts). An engine packed before knows of none.</summary>
+        public void Spots(string land, float at, Action<JsonValue> then) { if (spots) FolkThen(() => Text("changed", land, (double)at), then); }
 
         /// <summary>Where V8's own library lies: beside the plugins in the editor, in the data folder once built. Main thread.</summary>
         public static void FindV8()
@@ -176,7 +179,7 @@ namespace AscendantDao.Game
             try
             {
                 v8 = Load(script, out api);
-                hands = !(api.GetProperty("inHand") is Undefined);
+                hands = !(api.GetProperty("inHand") is Undefined); spots = !(api.GetProperty("changed") is Undefined);
                 folk = !(api.GetProperty("beside") is Undefined); if (!folk) Debug.LogWarning("[Engine] this engine does not know the folk: run H/folk/engine/applyfolkengine.py, then node unity/tools/sync-shared.mjs");
                 hunts = !(api.GetProperty("struck") is Undefined); if (!hunts) Debug.LogWarning("[Engine] this engine does not know the hunts: run H/hunts/applyhuntsengine.py, then node unity/tools/sync-shared.mjs");
                 maps = !(api.GetProperty("region") is Undefined); if (!maps) Debug.LogWarning("[Engine] this engine does not know the map: run H/map/applymapengine.py, then node unity/tools/sync-shared.mjs");

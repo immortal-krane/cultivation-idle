@@ -163,7 +163,7 @@ namespace AscendantDao.EditorTools
             Ferry(rnd);
             CityLanding();
             if (hermitCave != null) { float was = pathGrade; pathGrade = 0.25f; PathTo("hermitCave", hermitCave.name, hermitCave.c + hermitCave.front * 9f, 400f, 1.1f); pathGrade = was; } // a thin footpath in, laid last so that no other place is moved by it: the bamboo opens only where it comes through
-            Banks(); ClearDecks();
+            SpotsAfterPlaces(); Banks(); ClearDecks(); // LandSpots.cs
             // And up the drum tower: in at the door off its passage, round the four flights, and out by the drum.
             var drum = feet.Find(o => o.model == "kit:drumTowerBase");
             if (drum != null) Walked("the drum tower's stair", System.Array.ConvertAll(new[] { V2(0, 0), V2(-2, -8.6f), V2(-4.65f, -8.65f), V2(-4.65f, -4.65f), V2(-8.75f, -4.65f), V2(-8.75f, -8.75f), V2(-4.65f, -8.75f), V2(-4.6f, -7), V2(0, -7.6f), V2(0, -4) }, p => drum.c + p));

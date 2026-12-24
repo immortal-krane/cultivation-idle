@@ -54,7 +54,7 @@ namespace AscendantDao.EditorTools
         internal static Dictionary<string, JsonValue> PlansByLand()
         {
             var all = new Dictionary<string, JsonValue>();
-            foreach (var f in Directory.GetFiles(Plans, "*.json")) { var d = JsonValue.Parse(File.ReadAllText(f)); if (d["land"] != null) all[d["land"].AsString()] = d; }
+            foreach (var f in Directory.GetFiles(Plans, "*.json")) { var d = JsonValue.Parse(File.ReadAllText(f)); if (d["land"] != null) { JoinSpots(d["land"].AsString(), d); all[d["land"].AsString()] = d; } } // LandSpots.cs
             return all;
         }
 
@@ -106,7 +106,7 @@ namespace AscendantDao.EditorTools
             var mat = new Material(Shader.Find("AscendantDao/GroundTerrain")) { name = land.title + " ground" }; mat.EnableKeyword("_TERRAIN_INSTANCED_PERPIXEL_NORMAL"); TurfTrial.Put(mat, id, report);
             AssetDatabase.CreateAsset(mat, Out + "Ground.mat");
 
-            FindsAtTheEdge(); // before the tiles take what stands in them (FoothillsSites.cs)
+            landed.Clear(); FindsAtTheEdge(); // before the tiles take what stands in them (FoothillsSites.cs)
 
             // The heart opens first, so each tile can be made beside it and moved into its own scene.
             var heart = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -137,7 +137,7 @@ namespace AscendantDao.EditorTools
             var root = new GameObject(land.title).transform; root.gameObject.SetActive(false); // nothing wakes until it is all there
             var me = root.gameObject.AddComponent<Land>(); me.id = id; me.title = land.title; me.swatches = WaterSwatches(); me.air = AirOf();
             me.school = land.plan["run"] != null ? land.plan["run"].Stringify() : ""; // School.cs reads it while the game runs
-            me.crowd = People(root);
+            SpotsOn(me); me.crowd = People(root);
             file.arrival = Arrival(); file.arrivalFacing = land.facing;
             file.places = NamedPlaces(file.arrival).ToArray();
             me.wilds = PlaceWilds(root);

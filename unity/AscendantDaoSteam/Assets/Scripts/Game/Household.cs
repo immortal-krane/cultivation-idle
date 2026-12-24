@@ -16,6 +16,7 @@ namespace AscendantDao.Game
             public float scale = 1f, from, until; public bool keeps;
             public GameObject go; public Figure figure; public CapsuleCollider solid; public Renderer[] all;
             public int own = -1; // the one place in here that is theirs
+            public int claim = -1; // of a new place's people, in an ordinary house: where they are now (Claim)
             public int at = -1, going = -1, leg; public bool leaving; public float phase;
         }
 
@@ -118,12 +119,12 @@ namespace AscendantDao.Game
 
         // ------------------------------------------------------------ a school's house (School.cs)
 
-        string room; int named;
+        School.Room room; int named;
 
         /// <summary>The school's own people, who are here at their hours; its cook, who has no name; and in the pupils' houses the pupils whose door it is.</summary>
         void Lodge(System.Random rnd)
         {
-            room = School.RoomAt(door.frame.position); if (room == null) return; // the school does not know its people yet: Tick asks again
+            room = School.RoomAt(door.frame.position, door.use); if (room == null) return; // the school does not know its people yet: Tick asks again
             foreach (var p in School.Of(room)) Add(rnd, p.Value, 0f, 0f).who = p.Key;
             if (System.Array.Exists(plan.places, p => p.look == Cook)) Add(rnd, "townswoman", 0f, 0f).who = Cook;
             named = people.Count; if (door.use == "pupils") Neighbours();
@@ -152,6 +153,38 @@ namespace AscendantDao.Game
                 if (i == k) return at;
             }
             return -1;
+        }
+
+        // ------------------------------------------------------------ an ordinary house with somebody of a new place in it (School.cs)
+
+        School.Room visit; float asked;
+
+        /// <summary>
+        /// An inn, a teahouse or a home where the plan of a new place has some of its people: they come to its household as guests with names. They
+        /// have first choice of the places in it, and whoever is there every day finds another, or is out.
+        /// </summary>
+        void Visits()
+        {
+            if (visit == null)
+            {
+                if (Time.time < asked) return; asked = Time.time + 3f; visit = School.RoomAt(door.frame.position, door.use); if (visit == null) return;
+                var rnd = new System.Random(door.seed ^ 0x5ea7); foreach (var p in School.Of(visit)) Add(rnd, p.Value, 0f, 0f).who = p.Key;
+            }
+            foreach (var p in people) if (p.who != null) p.claim = Claim(p);
+        }
+
+        int Claim(Person p)
+        {
+            string does = School.Does(p.who, visit); if (does == null) return -1;
+            string act = does == "sleeps" ? "sleep" : does == "sits" ? "sit" : does == "keeps" ? "keep" : "stand";
+            if (p.claim >= 0 && plan.places[p.claim].act == act) return p.claim; // where they were
+            int any = -1;
+            for (int i = 0; i < plan.places.Length; i++)
+            {
+                string own = plan.places[i].act; if (own == "use" || own == "sleep" && act != "sleep" || own == "keep" && act != "keep" || people.Exists(q => q != p && q.who != null && q.claim == i)) continue;
+                if (own == act) return i; if (any < 0) any = i;
+            }
+            return any;
         }
 
         /// <summary>The body of one of them while it is to be seen in here, or null.</summary>
@@ -184,7 +217,7 @@ namespace AscendantDao.Game
             who = null; bool trades = door.kind == Doorway.Kind.Shop || door.kind == Doorway.Kind.Teahouse; if (!trades && door.use != "auction") return null;
             foreach (var p in people)
             {
-                if (p.go == null || !p.go.activeSelf || p.at < 0 || p.going >= 0 || p.leaving || (trades ? plan.places[p.at].act != "keep" : crowd.looks[p.look].name != "auctioneer")) continue;
+                if (p.who != null || p.go == null || !p.go.activeSelf || p.at < 0 || p.going >= 0 || p.leaving || (trades ? plan.places[p.at].act != "keep" : crowd.looks[p.look].name != "auctioneer")) continue;
                 var d = p.go.transform.position - you; if (Mathf.Abs(d.y) > 1.5f) continue; d.y = 0f;
                 if (d.sqrMagnitude < within * within) { who = p.go.transform; string look = crowd.looks[p.look].name; return door.kind != Doorway.Kind.Teahouse || look == "teaMaster" ? look : "host"; }
             }
@@ -207,6 +240,12 @@ namespace AscendantDao.Game
         /// <summary>Where each should be at this hour; -1: nowhere (there is no more room).</summary>
         int Wanted(int k)
         {
+            if (visit == null) return Usual(k); if (people[k].who != null) return people[k].claim;
+            int at = Usual(k); if (at >= 0) foreach (var q in people) if (q.who != null && q.claim == at) return -1; return at;
+        }
+
+        int Usual(int k)
+        {
             var p = people[k]; float h = DayClock.Now != null ? DayClock.Now.hour : 10f;
             if (School.Keeps(door.use)) return Lodged(k, h);
             if (p.own >= 0) return door.use == "quarters" && beds.Count > 0 && DayClock.Within(h, 21.75f, 5.5f) ? beds[0] : p.own;
@@ -225,6 +264,7 @@ namespace AscendantDao.Game
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             bool look = Time.time >= next; if (look) next = Time.time + 0.4f;
             if (look && room == null && School.Keeps(door.use)) Lodge(new System.Random(door.seed));
+            if (look && !School.Keeps(door.use)) Visits();
             for (int k = 0; k < people.Count; k++)
             {
                 var p = people[k];

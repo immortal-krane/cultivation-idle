@@ -94,6 +94,7 @@ namespace AscendantDao.EditorTools
             int town = folk.Count; SectPeople(); VillagePeople();
             WaysHome(rnd);
             SchoolPeople(); // last, with dice and ways of their own: nobody else in the land stands or lives anywhere new for them
+            SpotPeople(); // and after them those of the new places that are switched on (LandSpots.cs)
 
             var crowd = new GameObject("People").AddComponent<Crowd>();
             crowd.transform.SetParent(root, false);

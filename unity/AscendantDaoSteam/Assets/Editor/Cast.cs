@@ -22,7 +22,8 @@ namespace AscendantDao.EditorTools
             foreach (var n in "yunQingxuan huaLian heiYao baiLuoxue shangYinniang lanRuoxi weiZhaoyan qiaoWanqing meiQingshan qinMuyao yanHongluan".Split(' ')) All[n] = new KeyValuePair<string, float>("cast/" + n, 1.67f);
             // As tall as the same figures are in the towns (FoothillsPeople.cs).
             foreach (var n in new Dictionary<string, float> { { "sectElder", 1.76f }, { "oldWoman", 1.55f }, { "discipleMale", 1.77f }, { "discipleFemale", 1.68f }, { "childBoy", 1.22f }, { "scholar", 1.75f }, { "porter", 1.76f }, { "townswoman", 1.64f }, { "farmer", 1.74f },
-                { "teaMaster", 1.72f }, { "washerwoman", 1.63f }, { "townsman", 1.74f }, { "oldMan", 1.66f }, { "youthMale", 1.56f }, { "youthFemale", 1.52f } }) // these six for the people of a school (School.cs)
+                { "teaMaster", 1.72f }, { "washerwoman", 1.63f }, { "townsman", 1.74f }, { "oldMan", 1.66f }, { "youthMale", 1.56f }, { "youthFemale", 1.52f }, // these six for the people of a school (School.cs)
+                { "monk", 1.74f }, { "merchant", 1.75f }, { "stallholder", 1.72f }, { "host", 1.66f }, { "auctioneer", 1.76f }, { "guard", 1.82f }, { "fisherman", 1.73f }, { "childGirl", 1.16f } }) // and these for the new places
                 All[n.Key] = new KeyValuePair<string, float>("people/" + n.Key, n.Value);
         }
 
