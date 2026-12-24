@@ -236,7 +236,7 @@ import { refineGu, releaseGu, tickGu, refineUpward } from './systems/gu';
 import { isTravelling, teleportTo, tickTravel, travelTo } from './systems/map';
 import { claimSecret, gatherSpot, reachLandmark } from './systems/explore';
 import { noteChoice, noteMet, noteRead, setDoing, takeStep, type KnownDoing } from './systems/known';
-import { giveForStep, type Given } from './systems/knownGive';
+import { giveForStep, payForWork, type Given, type WorkPay } from './systems/knownGive';
 import { castByHand, huntTarget, kill as huntKill, strike as huntStrike, struck as huntStruck, type HandArt, type HandBlow } from './systems/hunt';
 import { cutDown, leaveRaid, meetRaid, raidStrike, raidStruck, raidTarget } from './systems/raid';
 import { answerRequest, sendOnErrand, setErrandRepeat } from './systems/sectLife';
@@ -3627,6 +3627,10 @@ export class Game implements GameContext {
   /** Hand these over for the next step at a place: all of them and the step, or nothing. */
   giveForStep(place: string, step: number, items: Given[], onceADay = false): boolean {
     return this.remembered(giveForStep(this, place, step, items, onceADay));
+  }
+  /** The small pay for a day's work at a place of the Steam world. */
+  payForWork(place: string, pay: WorkPay): boolean {
+    return this.remembered(payForWork(this, place, pay));
   }
   private remembered(ok: boolean): boolean {
     if (ok) this.save();

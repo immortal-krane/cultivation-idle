@@ -1,9 +1,9 @@
-// Something handed over for somebody of the Steam world, and the step it earns at a place (systems/known.ts). It pays
-// nothing: the step is all that comes of it. Apart from known.ts because the state is made with that file, and the ring
+// Something handed over for somebody of the Steam world, and the step it earns at a place (systems/known.ts): that pays
+// nothing, the step is all that comes of it. And the small pay for a day's work there (payForWork). Apart from known.ts because the state is made with that file, and the ring
 // (inventory.ts) needs the state.
 import { ITEMS } from '../../data/items';
-import type { GameContext, GameState } from '../state';
-import { haveAnyGrade, payAnyGrade } from './inventory';
+import { earnStones, type GameContext, type GameState } from '../state';
+import { addItem, haveAnyGrade, payAnyGrade } from './inventory';
 import { metToday, noteMet, stepOf, takeStep } from './known';
 import { isLocked } from './settlement';
 
@@ -36,3 +36,23 @@ export function giveForStep(g: GameContext, place: string, step: number, items: 
   g.invalidate();
   return true;
 }
+
+/** What a day's work at a place of the Steam world pays: a few spirit stones, or one ingredient. */
+export type WorkPay = { stones: number } | { itemId: string };
+/** The most it may be worth, in spirit stones: about three kills in the first lands, so that nobody works for the pay (owner, 2026-12-24). */
+export const WORK_PAY_MOST = 20;
+export function fairPay(pay: WorkPay): boolean {
+  if ('stones' in pay) return !('itemId' in pay) && Number.isInteger(pay.stones) && pay.stones > 0 && pay.stones <= WORK_PAY_MOST;
+  return Object.hasOwn(ITEMS, pay.itemId) && !ITEMS[pay.itemId].baseId && ITEMS[pay.itemId].sellPrice > 0 && ITEMS[pay.itemId].sellPrice <= WORK_PAY_MOST;
+}
+/** Pay for work at a place: once on any day there, whoever asks. */
+export function payForWork(g: GameContext, place: string, pay: WorkPay): boolean {
+  const s = g.state;
+  if (!fairPay(pay) || !noteMet(s, `${place}.paid`)) return false;
+  if ('stones' in pay) earnStones(s, pay.stones, 'Odd jobs');
+  else addItem(s, pay.itemId, 1);
+  g.log(`You are given ${payWords(pay)} for your work.`, 'loot');
+  g.invalidate();
+  return true;
+}
+export const payWords = (pay: WorkPay): string => ('stones' in pay ? `${pay.stones} spirit stone${pay.stones === 1 ? '' : 's'}` : `1 ${ITEMS[pay.itemId].name}`);

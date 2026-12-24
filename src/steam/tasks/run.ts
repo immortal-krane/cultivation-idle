@@ -1,13 +1,14 @@
 // Doing a task (tasks/types.ts): what is next, whether what the client reports counts, and what is told of it.
 //
 // One thing is in hand at a time (known.ts, `doing`), and it is kept by the save, so that somebody who closes the game with a
-// load on their back still has it. Each part finished is a step at the task's own name, for good. Nothing here pays.
+// load on their back still has it. Each part finished is a step at the task's own name, for good. When all of it is done it may
+// pay a little, once a day (knownGive.ts, payForWork), and leave a keepsake, which is only its name.
 import { realmTitle } from '../../data/realms';
 import { WALK_DAY_SEC } from '../../data/time';
 import type { Game } from '../../engine/game';
 import type { GameState } from '../../engine/state';
-import { metToday, stepOf, walkDay } from '../../engine/systems/known';
-import { giveBlocker } from '../../engine/systems/knownGive';
+import { choiceAt, metToday, stepOf, walkDay } from '../../engine/systems/known';
+import { fairPay, giveBlocker, payWords } from '../../engine/systems/knownGive';
 import { calendar } from '../../engine/systems/time';
 import { weatherAt } from '../../world3d/sky';
 import { LAND } from '../../world3d/regions';
@@ -73,15 +74,28 @@ const again = (g: Game, words: string): Told => {
   return told(words);
 };
 
+const choiceName = (t: Task, part: number): string => (t.parts.length > 1 ? `${t.id}.${part}` : t.id);
+/** What they have kept of a task that is done, or nothing. */
+export function keepOf(s: GameState, t: Task): string {
+  if (!t.keep || !isDone(s, t)) return '';
+  if (typeof t.keep === 'string') return t.keep;
+  const last = t.parts.findLastIndex((p) => p.is === 'choose');
+  const chose = choiceAt(s, choiceName(t, last));
+  return Object.hasOwn(t.keep, chose) ? t.keep[chose] : '';
+}
+
 /** The part in hand is done: the step is taken, and the next one is in hand unless it waits for another day. */
 function finish(g: Game, t: Task, stepTaken = false): Told {
   const s = g.state;
   const part = partNow(s, t);
-  if (!stepTaken && stepOf(s, t.id) === part) g.rememberStep(t.id, part + 1);
+  const first = stepTaken || (stepOf(s, t.id) === part && g.rememberStep(t.id, part + 1));
   g.rememberPerson(t.id);
   if (part + 1 >= t.parts.length) {
     g.setDoing(null);
-    return { words: t.end ?? DONE, ended: true };
+    // Only from a step taken now, or as work that can be done again: a finished thing pays nobody twice.
+    const paid = t.pay && (first || t.again) && g.payForWork(t.id, t.pay) ? `You are given ${payWords(t.pay)}.` : '';
+    const kept = first ? keepOf(s, t) : '';
+    return { words: [t.end ?? (paid || kept ? '' : DONE), paid, kept && `You keep it: ${kept}.`].filter(Boolean).join('\n'), ended: true };
   }
   const next = t.parts[part + 1];
   g.setDoing(next.nextDay ? null : { id: t.id, part: part + 1, marks: [], since: Date.now() });
@@ -136,7 +150,7 @@ export function press(g: Game, t: Task, verb: string, a: string, b: string): Tol
   if (verb === 'choose' && p.is === 'choose') {
     const o = p.options.find((x) => x.id === a);
     if (!o) return told('');
-    g.rememberChoice(t.parts.length > 1 ? `${t.id}.${part}` : t.id, o.id);
+    g.rememberChoice(choiceName(t, part), o.id);
     return after(o.says, finish(g, t));
   }
   if (verb === 'turn' && p.is === 'solve') {
@@ -189,6 +203,11 @@ export function faults(t: Task, all: Task[]): string[] {
   say(t.when?.hours?.some((h) => h < 0 || h > 24), 'hours that are none');
   say(t.when?.every && !(t.when.every.days > 1 && t.when.every.on >= 0 && t.when.every.on < t.when.every.days), 'a day that never comes');
   say(t.when?.done?.some((id) => id === t.id), 'waits for itself');
+  say(t.pay && !fairPay(t.pay), 'pays what no day of work pays');
+  if (t.keep && typeof t.keep !== 'string') {
+    const last = t.parts.findLast((p) => p.is === 'choose');
+    say(last?.is !== 'choose' || Object.keys(t.keep).sort().join() !== last.options.map((o) => o.id).sort().join(), 'a keepsake that belongs to no answer');
+  }
   t.parts.forEach((p, i) => {
     say(i === 0 && p.nextDay, 'its first part waits for another day');
     // Done again it would take the gift, the day or the choice a second time.

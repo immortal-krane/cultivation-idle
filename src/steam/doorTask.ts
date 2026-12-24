@@ -1,5 +1,5 @@
 // Something to do at a place of the Steam world, as pages: what is asked, why not now, what is in hand and how far it is.
-// The rules are tasks/run.ts, the tasks themselves tasks/list.ts. Nothing here pays.
+// The rules are tasks/run.ts, the tasks themselves tasks/list.ts.
 //
 // An id is the task's, and "@<hour>" after it when the client says what the walk's clock shows: "order.reed.night@21.5".
 // Somebody who offers a task shows its page under their own (doorLore.ts).
@@ -10,7 +10,7 @@ import { stepOf } from '../engine/systems/known';
 import { giveBlocker } from '../engine/systems/knownGive';
 import { button, came, type Button, type Came, type Near, type Page } from './page';
 import { TASK_BY_ID } from './tasks/list';
-import { begin, hand, inHand, isDone, partNow, press, putDown, report, rightToday, whyNot, type Hand, type Told } from './tasks/run';
+import { begin, hand, inHand, isDone, keepOf, partNow, press, putDown, report, rightToday, whyNot, type Hand, type Told } from './tasks/run';
 import type { Part, Task } from './tasks/types';
 
 /** The task and the hour. An hour the client does not give is none: nothing that asks for one can be begun. */
@@ -102,6 +102,10 @@ export function taskInHand(g: Game): Hand | null {
   if (d && !t) g.setDoing(null);
   return t ? hand(g.state, t) : null;
 }
+/** Everything they have kept of what they did, in the order of the lands' list. */
+export const keepsakes = (g: Game): { id: string; name: string; from: string }[] =>
+  [...TASK_BY_ID.values()].map((t) => ({ id: t.id, name: keepOf(g.state, t), from: t.title })).filter((x) => x.name);
+
 /** The tasks somebody offers, as buttons of their page. */
 export const taskButtons = (g: Game, ids: string[]): Button[] =>
   ids.map((id) => TASK_BY_ID.get(id)!).map((t) => button(`task:${t.id}`, t.title, isDone(g.state, t) && !t.again ? 'Done.' : stepOf(g.state, t.id) && !isDone(g.state, t) ? 'Begun.' : ''));

@@ -14,6 +14,8 @@ const { words } = JSON.parse(readFileSync('shared/world/places-words.json', 'utf
 const LANDS = { azureFoothills: 'Azure Cloud Foothills', willowmere: 'Willowmere' };
 const REALM = ['', 'Qi Refining', 'Foundation Establishment'];
 const clock = (h) => `${String(h % 24).padStart(2, '0')}:00`;
+/** The ingredients they give, by name (drafts.test.ts holds them to the game's own). */
+const ITEM = { spirit_jade: 'Spirit Jade', steamed_spirit_rice: 'Steamed Spirit Rice', willow_perch: 'Willow Perch', spirit_rice: 'Spirit Rice', bait_worms: 'Spirit Worms', beast_feed: 'Beast Feed' };
 const capital = (x) => x[0].toUpperCase() + x.slice(1);
 const titleOf = (id) => DRAFTS.find((t) => t.id === id)?.title ?? id;
 
@@ -47,25 +49,24 @@ const out = [
   `Draft of 2026-12-24. ${places.filter((p) => LANDS[p.land]).length} places and ${DRAFTS.length} things to do at them. None of it is in the game, and nothing here goes in until you say yes.`, '',
   '**How to read it:** under each place write an x in `yes`, or what to change after `change:`. A place left blank stays out. If you like a whole land, tick only the line under its name.', '',
   'What stands in quotation marks is said by somebody. *If it goes wrong* is told when the player drops the load, falls or walks off; they begin that part again and lose nothing else.', '',
-  '## One question first', '',
-  'The places promise small things: coins for a day’s work, honey, a chest, a feather. **These activities give nothing yet.** Should they?', '',
-  '- **Small things, once a day (my pick):** a few coins or one ingredient for work, never enough to be worth doing for the pay. Keepsakes once.',
-  '- **Keepsakes only:** the bowl, the jar, the flute and the chest, each once. No coins and no ingredients.',
-  '- **Nothing:** the story is the pay, as with the soul sect’s errands.', '',
-  'Rewards: [ ] small things [ ] keepsakes only [ ] nothing', '',
+  '## What they give', '',
+  'As you chose on 2026-12-24: work gives a few spirit stones or one ingredient, once a day at most, and a keepsake is given once. No day’s work is worth more than three kills in that land. Keepsakes are names on a page of their own, “What you have kept”. They are not items and do nothing.', '',
+  '**Promised by the places and not built:** insight (the Eighth Peak), fewer bee stings, a blessing for fishing, the key and what lies behind the lower door, beast care and body refining experience, the staff form, karma at Low Water, and living at Whistling Canes. Say so under a place if you want one of them.', '',
 ];
 for (const [land, name] of Object.entries(LANDS)) {
   out.push(`## ${name}`, '', 'Whole land: [ ] yes  [ ] change:', '');
   for (const p of places.filter((x) => x.land === land)) {
     const w = words[p.id];
     const tasks = DRAFTS.filter((t) => t.id.startsWith(`${p.id}.`));
-    out.push(`### ${w.name}`, '', `*${capital(w.size)}. ${w.realm}.* ${w.people}.`.replace(/\.\./g, '.'), '', `**You get:** ${w.reward ?? w.get}.`.replace(/\.\.$/, '.'), '');
+    out.push(`### ${w.name}`, '', `*${capital(w.size)}. ${w.realm}.* ${w.people}.`.replace(/\.\./g, '.'), '', `**The place promises:** ${w.reward ?? w.get}.`.replace(/\.\.$/, '.'), '');
     if (!tasks.length) out.push('Nothing new to do here: it uses what the game has already.', '');
     for (const t of tasks) {
       out.push(`**${t.title}** (${when(t)})`, '', ...t.asks, '');
       const parts = t.parts.flatMap((x, i) => part(x, i, t.parts.length));
       if (parts.length) out.push(...parts, '');
       if (t.end) out.push(`*At the end:* ${t.end}`, '');
+      if (t.pay) out.push(`*Gives:* ${'stones' in t.pay ? `${t.pay.stones} spirit stones` : `1 ${ITEM[t.pay.itemId]}`}${t.again ? ', once a day' : ', once'}.`, '');
+      if (t.keep) out.push(`*Kept:* ${typeof t.keep === 'string' ? t.keep : Object.values(t.keep).join('; or ')}.`, '');
     }
     out.push('Owner: [ ] yes  [ ] change:', '');
   }

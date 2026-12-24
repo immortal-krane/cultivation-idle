@@ -35,13 +35,13 @@ export const DRAFTS: Task[] = [
     end: 'The last print is beside a doorstep, and there is no door. You stand a while where a mountain was. On the way down there are two sets of prints.',
   },
   {
-    id: `${A}:coldPineHollow.needles`, title: 'Clear the cold pool', land: A, again: true, when: { hours: [6, 18] },
+    id: `${A}:coldPineHollow.needles`, title: 'Clear the cold pool', land: A, pay: { itemId: 'spirit_jade' }, again: true, when: { hours: [6, 18] },
     asks: ['The pines drop their needles in the cold pool. Rake them in from the edge. The water is too cold for hands.'],
     parts: [{ is: 'marks', holding: 'rake', marks: marks('north', 'east', 'south', 'west', 'middle') }],
     end: 'The water goes black and still, and the vein shows on the bottom, a thin green line. The jade sorter looks in. “It will be full again by tomorrow,” she says, quite happily.',
   },
   {
-    id: `${A}:halfwayKettle.parcel`, title: 'A parcel for the road', land: A, again: true,
+    id: `${A}:halfwayKettle.parcel`, title: 'A parcel for the road', land: A, pay: { stones: 8 }, again: true,
     asks: ['The innkeeper has a parcel for the first arch of Red Dust, and no son to spare. Do not set it down: the road is wet and she will hear about it.'],
     parts: [{ is: 'marks', inOrder: true, holding: 'parcel', marks: marks('parcel', 'arch'), spoilt: { down: 'You set it down in the wet. She ties up another one and says nothing, slowly.' } }],
     end: 'A carter signs for it with a thumb, and asks whether she is still angry about the kettle.',
@@ -53,7 +53,7 @@ export const DRAFTS: Task[] = [
     end: 'You wake to the porters arguing about whose snoring it was. They have agreed on you.',
   },
   {
-    id: `${A}:blueBowlKiln.bowl`, title: 'A bowl of your own', land: A,
+    id: `${A}:blueBowlKiln.bowl`, title: 'A bowl of your own', land: A, keep: { now: 'a blue bowl with a crack in it', noon: 'a blue bowl with somebody’s thumbprint', hand: 'a blue bowl' },
     asks: ['“You can buy one,” says the potter, “or you can find out why they cost what they cost.”'],
     parts: [
       { is: 'marks', says: 'Dig a basket of clay and tread it until it stops squeaking.', inOrder: true, marks: [{ id: 'clay' }, { id: 'trodden', after: 40 }] },
@@ -75,7 +75,7 @@ export const DRAFTS: Task[] = [
     end: 'It is quiet enough to hear his grandson breathing in the shed, where he has been hiding since you began.',
   },
   {
-    id: `${A}:yusBeeCliff.swarm`, title: 'Follow the scout', land: A, when: { hours: [8, 18], done: [`${A}:yusBeeCliff.smoke`] },
+    id: `${A}:yusBeeCliff.swarm`, title: 'Follow the scout', land: A, keep: 'a pot of Old Yu’s honey', when: { hours: [8, 18], done: [`${A}:yusBeeCliff.smoke`] },
     asks: ['One bee is not working. Old Yu says she is looking for a house. Follow her, and see whose.'],
     parts: [
       { is: 'marks', says: 'Follow the scout from flower to flower.', inOrder: true, marks: marks('flower1', 'flower2', 'flower3', 'flower4', 'swarm'), spoilt: { lost: 'You have lost her against the sky. She starts again from the first flower. So do you.' } },
@@ -86,7 +86,7 @@ export const DRAFTS: Task[] = [
 
   // ---- Willowmere
   {
-    id: `${W}:shrineOfTheJoiningWaters.pool`, title: 'Lost things in the pool', land: W, again: true, when: { hours: [6, 18] },
+    id: `${W}:shrineOfTheJoiningWaters.pool`, title: 'Lost things in the pool', land: W, pay: { stones: 5 }, again: true, when: { hours: [6, 18] },
     asks: ['Where the two waters meet, the river lets go of what it carries. The monks fish it out and keep it for whoever comes.'],
     parts: [{ is: 'marks', marks: [
       at('shoe', 'A child’s shoe. The monks have eleven of them, all for the left foot.'),
@@ -97,31 +97,31 @@ export const DRAFTS: Task[] = [
     end: 'It all goes on the shelf by the gate, in the order it was found.',
   },
   {
-    id: `${W}:shrineOfTheJoiningWaters.bell`, title: 'Ring for somebody on the road', land: W, again: true,
+    id: `${W}:shrineOfTheJoiningWaters.bell`, title: 'Ring for somebody on the road', land: W, keep: 'a blessing cord', again: true,
     asks: ['“Think of somebody who is travelling,” says the monk. “Then once, and not hard. They are not deaf, only far away.”'],
     parts: [{ is: 'marks', marks: marks('rang') }],
     end: 'It goes out over the clear water and the brown water. You cannot tell which carries it further.',
   },
   {
-    id: `${W}:twoLanternCrossing.lanterns`, title: 'Light both lanterns', land: W, again: true, when: { hours: [17, 20] },
+    id: `${W}:twoLanternCrossing.lanterns`, title: 'Light both lanterns', land: W, pay: { itemId: 'steamed_spirit_rice' }, again: true, when: { hours: [17, 20] },
     asks: ['One lantern on each bank, both lit before it is dark. A boat that sees only one does not know which side it is on.'],
     parts: [{ is: 'marks', inOrder: true, holding: 'taper', within: 240, marks: marks('nearBank', 'farBank') }],
     end: 'The ferryman gives his sister the pole and goes in to sleep. He has the day and she has the night. The porters say this is the only time they meet, and that they have used it so far to argue about the rope.',
   },
   {
-    id: `${W}:heronwatch.boat`, title: 'Out before dawn', land: W, again: true, when: { hours: [3, 6] },
+    id: `${W}:heronwatch.boat`, title: 'Out before dawn', land: W, pay: { itemId: 'willow_perch' }, again: true, when: { hours: [3, 6] },
     asks: ['The boats go out while the lake is still black. There is a place in the last one, if you can keep quiet.'],
     parts: [{ is: 'marks', inOrder: true, holding: 'net', marks: marks('aboard', 'net1', 'net2', 'net3', 'jetty'), spoilt: { left: 'The boat cannot wait for one who is not in it. Begin again from the jetty.' } }],
     end: 'The herons stand along the jetty in a row, as they do every morning, to see what you have brought them.',
   },
   {
-    id: `${W}:heronwatch.nets`, title: 'Mend the nets', land: W, again: true, when: { hours: [6, 18] },
+    id: `${W}:heronwatch.nets`, title: 'Mend the nets', land: W, pay: { stones: 4 }, again: true, when: { hours: [6, 18] },
     asks: ['“Mend the holes the fish made,” says the net mender. “The round ones are the otter’s. Leave those, or she makes new ones, and she has no sense of where.”'],
     parts: [{ is: 'marks', holding: 'needle', marks: marks('tear1', 'tear2', 'tear3', 'tear4', 'tear5'), spoilt: { round: 'That was the otter’s. The net mender cuts it open again and hands you the needle. Begin again.' } }],
     end: 'She pulls the net through her hands without looking at it, and does not stop anywhere. From her that is praise.',
   },
   {
-    id: `${W}:heronwatch.hull`, title: 'Help to build a boat', land: W,
+    id: `${W}:heronwatch.hull`, title: 'Help to build a boat', land: W, keep: 'a boat at Heronwatch with your name on it',
     asks: ['The boat builder works alone, because he talks to the wood and people answer. He will have you if you do not.'],
     parts: [
       { is: 'marks', says: 'Set the ribs along the keel.', holding: 'rib', marks: marks('rib1', 'rib2', 'rib3', 'rib4') },
@@ -132,7 +132,7 @@ export const DRAFTS: Task[] = [
     end: 'He paints an eye on each side of the bow, so that she can see where she is taken. Then he says one word to her, and this time you hear it. It is your name.',
   },
   {
-    id: `${W}:shrineOfTheWhisker.beacon`, title: 'Light the beacon', land: W, again: true, when: { hours: [17, 20] },
+    id: `${W}:shrineOfTheWhisker.beacon`, title: 'Light the beacon', land: W, pay: { itemId: 'bait_worms' }, again: true, when: { hours: [17, 20] },
     asks: ['The priest is certain the whisker in the case is a carp’s. He lights the beacon every evening all the same, in case the carp is out.'],
     parts: [{ is: 'marks', inOrder: true, holding: 'oilJar', marks: marks('oil', 'beacon') }],
     end: 'Far out, three boats turn their heads for home, all at the same moment.',
@@ -150,7 +150,7 @@ export const DRAFTS: Task[] = [
     end: 'A dry room, a bed that has been made, a kettle. The lamp is lit. There is no dust on anything but the door.',
   },
   {
-    id: `${W}:roofsBelow.notes`, title: 'The writing on the second floor', land: W, when: { hours: [3, 8], every: { days: 6, on: 5 }, done: [`${W}:roofsBelow.roofs`] },
+    id: `${W}:roofsBelow.notes`, title: 'The writing on the second floor', land: W, keep: 'one page about water', when: { hours: [3, 8], every: { days: 6, on: 5 }, done: [`${W}:roofsBelow.roofs`] },
     asks: ['Before light on every sixth day the lake drops, and the second floor stands clear. One wall of it is covered in writing, from the ceiling down.'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       at('line1', '“First morning. I can see six roofs. One is mine and I am on it.”'),
@@ -167,13 +167,13 @@ export const DRAFTS: Task[] = [
     end: 'The door opens inward, and the water does not follow you in. Inside there is a table set for one, and a second chair, pulled out.',
   },
   {
-    id: `${W}:ninePaddleLanding.cargo`, title: 'Load before the bell', land: W, again: true, when: { hours: [6, 18] },
+    id: `${W}:ninePaddleLanding.cargo`, title: 'Load before the bell', land: W, pay: { stones: 6 }, again: true, when: { hours: [6, 18] },
     asks: ['Six crates, one boat, and a toll clerk who rings the bell when he likes. He likes it soon.'],
     parts: [{ is: 'marks', within: 150, holding: 'crate', marks: marks('crate1', 'crate2', 'crate3', 'crate4', 'crate5', 'crate6') }],
     end: 'The bell goes with the last crate still in your arms. The boatmen argue that it counts, and win.',
   },
   {
-    id: `${W}:ninePaddleLanding.papers`, title: 'One paper is lying', land: W, again: true, when: { hours: [6, 18] },
+    id: `${W}:ninePaddleLanding.papers`, title: 'One paper is lying', land: W, pay: { stones: 5 }, again: true, when: { hours: [6, 18] },
     asks: ['Five crates for the marsh and five papers. The clerk is sure that one of them is not what it says. He is not sure enough to open any.'],
     parts: [{ is: 'guess', says: 'Which crate is not what its paper says?', tries: 2, wrong: 'He has it opened. It is what it says. The marsh traders laugh behind their scarves.', among: [
       { id: 'tea', label: 'The crate marked tea', tell: 'You walk along the row. One of them has no smell at all, and it should.' },
@@ -197,7 +197,7 @@ export const DRAFTS: Task[] = [
     end: 'An old man is holding a gate open. “We heard you at the second bend,” he says. “We had time to make tea.”',
   },
   {
-    id: `${W}:whistlingCanes.flute`, title: 'Make a flute', land: W, when: { done: [`${W}:whistlingCanes.sound`] },
+    id: `${W}:whistlingCanes.flute`, title: 'Make a flute', land: W, keep: 'a bamboo flute you made yourself', when: { done: [`${W}:whistlingCanes.sound`] },
     asks: ['“Any cane is a flute,” says the flute maker. “It only has too much bamboo in it.”'],
     parts: [
       { is: 'marks', says: 'Cut a cane, dry it over the fire, and burn the holes.', inOrder: true, holding: 'cane', marks: [{ id: 'cut' }, { id: 'dried', after: 20 }, { id: 'holes' }] },
@@ -206,7 +206,7 @@ export const DRAFTS: Task[] = [
     end: 'The whole wood plays it back to you. “Now you can come and go,” she says. “Mostly people come.”',
   },
   {
-    id: `${W}:whistlingCanes.road`, title: 'Whether to build a road', land: W, when: { done: [`${W}:whistlingCanes.sound`] },
+    id: `${W}:whistlingCanes.road`, title: 'Whether to build a road', land: W, keep: 'a basket that came over the wall', when: { done: [`${W}:whistlingCanes.sound`] },
     asks: ['Forty people have one question between them, and have had it for thirty years. A guest gets a bean like everybody else, but has to listen first.'],
     parts: [
       { is: 'marks', says: 'Hear what they have to say.', marks: [
@@ -237,13 +237,13 @@ export const DRAFTS: Task[] = [
     end: says,
   })),
   {
-    id: `${W}:camphorThatRemembers.seventh`, title: 'The seventh scene', land: W, when: { done: ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'].map((n) => `${W}:camphorThatRemembers.${n}`) },
+    id: `${W}:camphorThatRemembers.seventh`, title: 'The seventh scene', land: W, keep: 'a camphor chest', when: { done: ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'].map((n) => `${W}:camphorThatRemembers.${n}`) },
     asks: ['It has shown you six. Lay your hand on it once more, at any hour you like.'],
     parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'hand' }, { id: 'seen', after: 8 }], spoilt: { left: 'You took your hand away too soon.' } }],
     end: 'The plain as it is, with the lake on it. Somebody is standing under the tree with a hand on the bark. You lift your hand to wave. So do they.',
   },
   {
-    id: `${W}:hoofmarshStud.morning`, title: 'The morning’s work', land: W, again: true, when: { hours: [5, 11] },
+    id: `${W}:hoofmarshStud.morning`, title: 'The morning’s work', land: W, pay: { itemId: 'beast_feed' }, again: true, when: { hours: [5, 11] },
     asks: ['Feed them, wash them, and stand with the grey one until she stops shaking. She does it every morning. Nobody knows what she dreams.'],
     parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'fed' }, { id: 'washed' }, { id: 'calm', after: 15 }], spoilt: { startled: 'You moved too fast. All of them are at the far fence now. Begin again.' } }],
     end: 'The geese, who were not asked, have been following you the whole time.',
@@ -293,7 +293,7 @@ export const DRAFTS: Task[] = [
     end: 'They walk out one behind the other, as if they had been waiting for somebody to ask. The last one stops to eat a hat.',
   },
   {
-    id: `${W}:thornappleHideout.herbalist`, title: 'The man in the kiln', land: W, when: { hours: [22, 4], done: [`${W}:thornappleHideout.pens`] },
+    id: `${W}:thornappleHideout.herbalist`, title: 'The man in the kiln', land: W, keep: 'the herbalist’s note on antidotes', when: { hours: [22, 4], done: [`${W}:thornappleHideout.pens`] },
     asks: ['There is one more lock, on the kiln. Behind it an old man is grinding something by candlelight. “Shut the door,” he says, “there is a draught.”'],
     parts: [{ is: 'choose', says: 'They took him because he is good with fevers. What do you do?', options: [
       { id: 'out', label: 'Take him out with you', says: 'He walks out beside you carrying a pot. He has not finished with it. He gives you the ladle.' },
@@ -302,7 +302,7 @@ export const DRAFTS: Task[] = [
     ] }],
   },
   {
-    id: `${W}:tipsyHeron.wine`, title: 'Your name on a jar', land: W,
+    id: `${W}:tipsyHeron.wine`, title: 'Your name on a jar', land: W, keep: 'a jar in the Heron’s cellar with your name on it',
     asks: ['“Wash your feet,” says the brewer. “No. Properly.”'],
     parts: [
       { is: 'marks', says: 'Wash, and tread the rice until it stops fighting you.', inOrder: true, marks: [{ id: 'washed' }, { id: 'trodden', after: 40 }] },
@@ -350,7 +350,7 @@ export const DRAFTS: Task[] = [
     end: 'There is a place for you now at three tables. They have each told the others that theirs is the best cook.',
   },
   {
-    id: `${W}:willowStaffHall.week`, title: 'Ask to join for a season', land: W,
+    id: `${W}:willowStaffHall.week`, title: 'Ask to join for a season', land: W, keep: 'a plain willow staff',
     asks: ['No sect, no vows. “You may keep whatever sect you have,” says the master. “We only want the mornings.” First there are the chores.'],
     parts: [
       { is: 'marks', says: 'Sweep the drill yard, all four corners.', holding: 'broom', marks: marks('corner1', 'corner2', 'corner3', 'corner4') },
@@ -360,7 +360,7 @@ export const DRAFTS: Task[] = [
     end: '“You may hit the posts now,” says the master. “I have told them you are coming.”',
   },
   {
-    id: `${W}:willowStaffHall.drill`, title: 'Morning drill', land: W, again: true, when: { hours: [5, 9], done: [`${W}:willowStaffHall.week`] },
+    id: `${W}:willowStaffHall.drill`, title: 'Morning drill', land: W, pay: { itemId: 'spirit_rice' }, again: true, when: { hours: [5, 9], done: [`${W}:willowStaffHall.week`] },
     asks: ['Eight posts, each struck once, from the lowest to the highest, while the pupils count aloud. They count fast. They are hungry.'],
     parts: [{ is: 'marks', inOrder: true, within: 45, holding: 'staff', marks: marks('post1', 'post2', 'post3', 'post4', 'post5', 'post6', 'post7', 'post8') }],
     end: 'Twenty-five farmers bow to you and run for the kitchen.',
@@ -372,13 +372,13 @@ export const DRAFTS: Task[] = [
     end: 'You had hoped for something better. Still, it is cold and clean, and it knows you.',
   },
   {
-    id: `${W}:rainCupSpring.outlet`, title: 'Clear the outlet', land: W,
+    id: `${W}:rainCupSpring.outlet`, title: 'Clear the outlet', land: W, keep: 'a stone cup with no chain',
     asks: ['The pool is quiet because its throat is full. Reeds first, then the silt, and then whatever it was that began it.'],
     parts: [{ is: 'marks', inOrder: true, marks: marks('reeds', 'silt', 'stone') }],
     end: 'It was a stone cup, the same as the one on the chain. The water goes out past it, and the pool begins to sing, rather low.',
   },
   {
-    id: `${W}:sluiceUnderTheDyke.gates`, title: 'Three gates', land: W,
+    id: `${W}:sluiceUnderTheDyke.gates`, title: 'Three gates', land: W, pay: { stones: 12 },
     asks: ['“Shut out the lake before you do anything,” says the dyke warden. “Give the water somewhere to go before you let it out of the middle. My grandfather did it the other way round. Once.”'],
     parts: [
       { is: 'solve', says: 'Shut out the lake first. Give the water somewhere to go. Then the middle.', right: ['shutLake', 'openMarsh', 'openMiddle'], wrong: 'There is a roar somewhere below, and your feet are wet. The warden winds everything back and says nothing about his grandfather.', turns: [
@@ -397,7 +397,7 @@ export const DRAFTS: Task[] = [
     ],
   },
   {
-    id: `${W}:gooseDroverAtNight.walk`, title: 'One goose short', land: W, when: { hours: [20, 24], sky: ['clear'] },
+    id: `${W}:gooseDroverAtNight.walk`, title: 'One goose short', land: W, keep: 'a goose feather', when: { hours: [20, 24], sky: ['clear'] },
     asks: ['“Sixty I left with,” says the drover, “and fifty-nine I have. It is the same every night. Walk with me as far as Goosewater, and keep them off the road.”'],
     parts: [
       { is: 'marks', says: 'Keep the geese on the grass as far as Goosewater.', inOrder: true, marks: marks('meadow', 'willows', 'bridge', 'stone', 'goosewater'), spoilt: { road: 'They are on the road, all of them, and very pleased about it. Begin again from the meadow.' } },
@@ -410,7 +410,7 @@ export const DRAFTS: Task[] = [
     end: 'He gives you a feather. In Goosewater they say that he died the winter before last. He has heard that too, and does not agree.',
   },
   {
-    id: `${W}:gooseBlueClayPits.dig`, title: 'Dig and wash clay', land: W, again: true, when: { hours: [6, 18] },
+    id: `${W}:gooseBlueClayPits.dig`, title: 'Dig and wash clay', land: W, pay: { stones: 5 }, again: true, when: { hours: [6, 18] },
     asks: ['Four baskets from the blue seam, not the brown, and wash them until the water stops changing its mind.'],
     parts: [{ is: 'marks', holding: 'basket', marks: marks('basket1', 'basket2', 'basket3', 'basket4'), spoilt: { brown: 'That was the brown. It goes into the path with all the other brown. Begin again.' } }, { is: 'marks', says: 'Wash it in the trough.', inOrder: true, marks: [{ id: 'trough' }, { id: 'clean', after: 20 }] }],
     end: 'It dries on your hands, the colour of a goose’s wing in the shade. You will find it behind your ears for days.',

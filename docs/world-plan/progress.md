@@ -86,7 +86,7 @@ Still open: when building may start in Unity, new figures and their cost, exclus
 
 258 of the planned places are data that a checker holds to the game's own lists: `shared/world/places.json`, `node scripts/check-world.mjs`, and what each waits for in [places-to-build.md](places-to-build.md). Their words are drafts the owner has not read, so none may ship yet.
 
-**Azure Cloud Foothills and Willowmere first.** What is done at their 23 places is drafted: 51 activities in `src/steam/tasks/drafts.ts` (branch `steam-lore`), each played from start to end by `drafts.test.ts`, which also holds them out of the game. The owner reads them with their places in [TWO-LANDS-TO-READ.md](TWO-LANDS-TO-READ.md), written by `node scripts/tasks-to-read.mjs`. A place with a yes: move its tasks to `tasks/list.ts`. Whether they give anything is the first question there; the code gives nothing today.
+**Azure Cloud Foothills and Willowmere first.** What is done at their 23 places is drafted: 51 activities in `src/steam/tasks/drafts.ts` (branch `steam-lore`), each played from start to end by `drafts.test.ts`, which also holds them out of the game. The owner reads them with their places in [TWO-LANDS-TO-READ.md](TWO-LANDS-TO-READ.md), written by `node scripts/tasks-to-read.mjs`. A place with a yes: move its tasks to `tasks/list.ts`. The owner chose small rewards on 2026-12-24: work gives a few spirit stones or one ingredient, once a day at most, and each keepsake once. `payForWork` (`knownGive.ts`) holds the day and the most it may be worth; keepsakes are only names, shown under "What you have begun". What the places promise beyond that is not built, and the page lists it.
 
 ## Faults of the engine, found on the way and not changed
 

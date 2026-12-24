@@ -6,15 +6,11 @@ Draft of 2026-12-24. 23 places and 51 things to do at them. None of it is in the
 
 What stands in quotation marks is said by somebody. *If it goes wrong* is told when the player drops the load, falls or walks off; they begin that part again and lose nothing else.
 
-## One question first
+## What they give
 
-The places promise small things: coins for a day’s work, honey, a chest, a feather. **These activities give nothing yet.** Should they?
+As you chose on 2026-12-24: work gives a few spirit stones or one ingredient, once a day at most, and a keepsake is given once. No day’s work is worth more than three kills in that land. Keepsakes are names on a page of their own, “What you have kept”. They are not items and do nothing.
 
-- **Small things, once a day (my pick):** a few coins or one ingredient for work, never enough to be worth doing for the pay. Keepsakes once.
-- **Keepsakes only:** the bowl, the jar, the flute and the chest, each once. No coins and no ingredients.
-- **Nothing:** the story is the pay, as with the soul sect’s errands.
-
-Rewards: [ ] small things [ ] keepsakes only [ ] nothing
+**Promised by the places and not built:** insight (the Eighth Peak), fewer bee stings, a blessing for fishing, the key and what lies behind the lower door, beast care and body refining experience, the staff form, karma at Low Water, and living at Whistling Canes. Say so under a place if you want one of them.
 
 ## Azure Cloud Foothills
 
@@ -24,7 +20,7 @@ Whole land: [ ] yes  [ ] change:
 
 *A round mound about 180 m across, ringed by 12 seal posts. Qi Refining to pass the posts.* Two guards by day, one by night, who will not say what they guard.
 
-**You get:** The hidden place is written in your record; a little insight. No treasure: the find is what happened.
+**The place promises:** The hidden place is written in your record; a little insight. No treasure: the find is what happened.
 
 **Three stories of the eighth peak** (From Qi Refining, only once)
 
@@ -54,7 +50,7 @@ Owner: [ ] yes  [ ] change:
 
 *A wooded hollow about 200 m across, 3 huts. Body Tempering.* Three disciples on duty, a jade sorter, a cook.
 
-**You get:** A small gift of Spirit Jade for a day's help.
+**The place promises:** A small gift of Spirit Jade for a day's help.
 
 **Clear the cold pool** (06:00 to 18:00, once a day)
 
@@ -62,13 +58,15 @@ The pines drop their needles in the cold pool. Rake them in from the edge. The w
 
 *At the end:* The water goes black and still, and the vein shows on the bottom, a thin green line. The jade sorter looks in. “It will be full again by tomorrow,” she says, quite happily.
 
+*Gives:* 1 Spirit Jade, once a day.
+
 Owner: [ ] yes  [ ] change:
 
 ### The Halfway Kettle
 
 *An inn of 14 rooms, a yard, 9 tents. Anyone.* Innkeeper and her sons, porters, 10 to 20 guests who really come and go.
 
-**You get:** Pay for deliveries; a rumour a day.
+**The place promises:** Pay for deliveries; a rumour a day.
 
 **A parcel for the road** (Once a day)
 
@@ -77,6 +75,8 @@ The innkeeper has a parcel for the first arch of Red Dust, and no son to spare. 
    - *If it goes wrong:* You set it down in the wet. She ties up another one and says nothing, slowly.
 
 *At the end:* A carter signs for it with a thumb, and asks whether she is still angry about the kettle.
+
+*Gives:* 8 spirit stones, once a day.
 
 **A bed at the Kettle** (20:00 to 00:00, once a day)
 
@@ -92,7 +92,7 @@ Owner: [ ] yes  [ ] change:
 
 *4 buildings and a climbing kiln of 30 m. Anyone.* A potter, her husband who cannot see and glazes by touch, one lazy apprentice.
 
-**You get:** A bowl of your own making for your home; a few coins for the rest.
+**The place promises:** A bowl of your own making for your home; a few coins for the rest.
 
 **A bowl of your own** (Only once)
 
@@ -108,13 +108,15 @@ Owner: [ ] yes  [ ] change:
    - **At noon.** It is blue all the way round except for one thumbprint. Her husband finds it before you do. “Leave it,” he says. “That is how you will know it.”
    - **When he can hold his hand to the door.** He holds his hand there until the evening, talking about something else. It comes out whole, and a blue she has not had before. She turns it over twice and asks what you did.
 
+*Kept:* a blue bowl with a crack in it; or a blue bowl with somebody’s thumbprint; or a blue bowl.
+
 Owner: [ ] yes  [ ] change:
 
 ### The Withered Bone Gate
 
 *A dry gully with one rib of 12 m standing out of it. Body Tempering and Qi Refining; the seal turns stronger ones away, as in the game.* Two disciples who keep the list; hopeful beginners in the hour before it opens.
 
-**You get:** Only what the secret realm itself gives today.
+**The place promises:** Only what the secret realm itself gives today.
 
 Nothing new to do here: it uses what the game has already.
 
@@ -124,7 +126,7 @@ Owner: [ ] yes  [ ] change:
 
 *2 houses, 60 hives on a bank. Anyone.* Old Yu, his grandson, a great many bees.
 
-**You get:** Honey for the kitchen; being stung less next time.
+**The place promises:** Honey for the kitchen; being stung less next time.
 
 **Smoke the hives** (08:00 to 18:00, only once)
 
@@ -147,6 +149,8 @@ One bee is not working. Old Yu says she is looking for a house. Follow her, and 
 
 *At the end:* Old Yu puts his ear to the box. “Forty years I have carried queens,” he says, “and not one has ever said thank you.” He listens a little longer, in case.
 
+*Kept:* a pot of Old Yu’s honey.
+
 Owner: [ ] yes  [ ] change:
 
 ## Willowmere
@@ -157,7 +161,7 @@ Whole land: [ ] yes  [ ] change:
 
 *A riverside temple of 5 buildings, a ferry and 6 houses. Anyone.* Three monks, a ferrywoman, fishers, pilgrims on market days.
 
-**You get:** A blessing cord for one journey; small coins.
+**The place promises:** A blessing cord for one journey; small coins.
 
 **Lost things in the pool** (06:00 to 18:00, once a day)
 
@@ -170,11 +174,15 @@ Where the two waters meet, the river lets go of what it carries. The monks fish 
 
 *At the end:* It all goes on the shelf by the gate, in the order it was found.
 
+*Gives:* 5 spirit stones, once a day.
+
 **Ring for somebody on the road** (Once a day)
 
 “Think of somebody who is travelling,” says the monk. “Then once, and not hard. They are not deaf, only far away.”
 
 *At the end:* It goes out over the clear water and the brown water. You cannot tell which carries it further.
+
+*Kept:* a blessing cord.
 
 Owner: [ ] yes  [ ] change:
 
@@ -182,7 +190,7 @@ Owner: [ ] yes  [ ] change:
 
 *8 buildings and a rope ferry. Everyone.* A ferryman who poles by day, his sister who poles by night, carters, one stranded singer.
 
-**You get:** Meals, rumours and a wandering encounter now and then.
+**The place promises:** Meals, rumours and a wandering encounter now and then.
 
 **Light both lanterns** (17:00 to 20:00, once a day)
 
@@ -192,13 +200,15 @@ One lantern on each bank, both lit before it is dark. A boat that sees only one 
 
 *At the end:* The ferryman gives his sister the pole and goes in to sleep. He has the day and she has the night. The porters say this is the only time they meet, and that they have used it so far to argue about the rope.
 
+*Gives:* 1 Steamed Spirit Rice, once a day.
+
 Owner: [ ] yes  [ ] change:
 
 ### Heronwatch
 
 *26 houses on stilts, a net yard, 3 jetties. Body Tempering.* About 70: boat families, a net mender, a boat builder, children who dive.
 
-**You get:** Fish for the kitchen, later the right to borrow a boat.
+**The place promises:** Fish for the kitchen, later the right to borrow a boat.
 
 **Out before dawn** (03:00 to 06:00, once a day)
 
@@ -208,6 +218,8 @@ The boats go out while the lake is still black. There is a place in the last one
 
 *At the end:* The herons stand along the jetty in a row, as they do every morning, to see what you have brought them.
 
+*Gives:* 1 Willow Perch, once a day.
+
 **Mend the nets** (06:00 to 18:00, once a day)
 
 “Mend the holes the fish made,” says the net mender. “The round ones are the otter’s. Leave those, or she makes new ones, and she has no sense of where.”
@@ -215,6 +227,8 @@ The boats go out while the lake is still black. There is a place in the last one
    - *If it goes wrong:* That was the otter’s. The net mender cuts it open again and hands you the needle. Begin again.
 
 *At the end:* She pulls the net through her hands without looking at it, and does not stop anywhere. From her that is praise.
+
+*Gives:* 4 spirit stones, once a day.
 
 **Help to build a boat** (Only once)
 
@@ -227,19 +241,23 @@ The boat builder works alone, because he talks to the wood and people answer. He
 
 *At the end:* He paints an eye on each side of the bow, so that she can see where she is taken. Then he says one word to her, and this time you hear it. It is your name.
 
+*Kept:* a boat at Heronwatch with your name on it.
+
 Owner: [ ] yes  [ ] change:
 
 ### Shrine of the Whisker
 
 *A shrine on a bare point, 3 buildings. Anyone.* One priest who thinks the whisker is a carp's, and tends it all the same.
 
-**You get:** A blessing for fishing that day; the sight itself.
+**The place promises:** A blessing for fishing that day; the sight itself.
 
 **Light the beacon** (17:00 to 20:00, once a day)
 
 The priest is certain the whisker in the case is a carp’s. He lights the beacon every evening all the same, in case the carp is out.
 
 *At the end:* Far out, three boats turn their heads for home, all at the same moment.
+
+*Gives:* 1 Spirit Worms, once a day.
 
 **A still night on the point** (20:00 to 00:00, when the sky is clear, only once)
 
@@ -255,7 +273,7 @@ Owner: [ ] yes  [ ] change:
 
 *6 roof ridges and one upper floor above the water, about 120 m across. Body Tempering for the roofs; the lower door from Foundation Establishment, a reason to return.* Nobody. A lamp that somebody lit.
 
-**You get:** One page of a water manual fit for beginners, once; a key for the lower door that only a stronger player can use.
+**The place promises:** One page of a water manual fit for beginners, once; a key for the lower door that only a stronger player can use.
 
 **From roof to roof** (Only once)
 
@@ -276,6 +294,8 @@ Before light on every sixth day the lake drops, and the second floor stands clea
 
 *At the end:* The last line is at the height of your knee. The ink is not old.
 
+*Kept:* one page about water.
+
 **The stair into green water** (From Foundation Establishment, after “The writing on the second floor”, only once)
 
 From the second floor a stair goes down into green water. Somebody with a Foundation could hold a breath as far as the door.
@@ -291,7 +311,7 @@ Owner: [ ] yes  [ ] change:
 
 *20 buildings, 2 long quays. Body Tempering.* About 60: boatmen, porters, a toll clerk, marsh traders who keep their faces covered.
 
-**You get:** Porter's pay; a place on a boat to Heronwatch or the marsh.
+**The place promises:** Porter's pay; a place on a boat to Heronwatch or the marsh.
 
 **Load before the bell** (06:00 to 18:00, once a day)
 
@@ -300,6 +320,8 @@ Six crates, one boat, and a toll clerk who rings the bell when he likes. He like
 (150 seconds)
 
 *At the end:* The bell goes with the last crate still in your arms. The boatmen argue that it counts, and win.
+
+*Gives:* 6 spirit stones, once a day.
 
 **One paper is lying** (06:00 to 18:00, once a day)
 
@@ -315,6 +337,8 @@ Which crate is not what its paper says? (2 tries, another answer each day)
 
 *At the end:* “Ah,” says the clerk, and writes for some time. The crate goes into a back room. So does the man who brought it.
 
+*Gives:* 5 spirit stones, once a day.
+
 **The nine-paddle race** (09:00 to 18:00, every 7 days, once a day)
 
 On market day the long boats race to the far buoy and back. One boat is a paddle short. It is always the same boat.
@@ -329,7 +353,7 @@ Owner: [ ] yes  [ ] change:
 
 *14 bamboo houses inside a bamboo wood. Body Tempering.* About 40 who left the world three generations ago and are kind about it.
 
-**You get:** A bamboo flute, weaving for your home; leave to live there if you ask well.
+**The place promises:** A bamboo flute, weaving for your home; leave to live there if you ask well.
 
 **The way in by sound** (Only once)
 
@@ -350,6 +374,8 @@ The wind makes every cane here whistle, and nearly all of them are flat. Walk on
 
 *At the end:* The whole wood plays it back to you. “Now you can come and go,” she says. “Mostly people come.”
 
+*Kept:* a bamboo flute you made yourself.
+
 **Whether to build a road** (After “The way in by sound”, only once)
 
 Forty people have one question between them, and have had it for thirty years. A guest gets a bean like everybody else, but has to listen first.
@@ -366,13 +392,15 @@ Forty people have one question between them, and have had it for thirty years. A
 
 *At the end:* The jar goes back on its shelf until next autumn. The handle is worn quite thin.
 
+*Kept:* a basket that came over the wall.
+
 Owner: [ ] yes  [ ] change:
 
 ### The Camphor That Remembers
 
 *One tree with a crown 60 m across. Anyone.* Nobody. Now and then a painter.
 
-**You get:** The seven scenes in your record; a camphor chest for your home when all are seen.
+**The place promises:** The seven scenes in your record; a camphor chest for your home when all are seen.
 
 **The first scene** (05:00 to 07:00, only once)
 
@@ -430,13 +458,15 @@ It has shown you six. Lay your hand on it once more, at any hour you like.
 
 *At the end:* The plain as it is, with the lake on it. Somebody is standing under the tree with a hand on the bark. You lift your hand to wave. So do they.
 
+*Kept:* a camphor chest.
+
 Owner: [ ] yes  [ ] change:
 
 ### Hoofmarsh Stud
 
 *6 buildings, 4 wet pastures of 100 m. Body Tempering.* A breeder and her five hands; Spirit Water Buffalo, geese, two young horses.
 
-**You get:** Beast care experience; a calf that knows you when you come back.
+**The place promises:** Beast care experience; a calf that knows you when you come back.
 
 **The morning’s work** (05:00 to 11:00, once a day)
 
@@ -445,6 +475,8 @@ Feed them, wash them, and stand with the grey one until she stops shaking. She d
    - *If it goes wrong:* You moved too fast. All of them are at the far fence now. Begin again.
 
 *At the end:* The geese, who were not asked, have been following you the whole time.
+
+*Gives:* 1 Beast Feed, once a day.
 
 **Sit up with the mother** (20:00 to 00:00, only once)
 
@@ -486,7 +518,7 @@ Owner: [ ] yes  [ ] change:
 
 *An old lime kiln, 5 huts, a palisade of thorn. Qi Refining; Body Tempering if done quietly.* Eight poachers who take beasts from the stud, and one herbalist held for his skill.
 
-**You get:** The calves back; the herbalist's thanks (a low antidote recipe).
+**The place promises:** The calves back; the herbalist's thanks (a low antidote recipe).
 
 **Where the calves went** (Only once)
 
@@ -513,13 +545,15 @@ They took him because he is good with fevers. What do you do?
    - **Leave him the key.** “Better,” he says. In the morning he is gone and all eight are asleep, and their soup tastes of something.
    - **Ask him whether he wants to go.** “Not until the tall one’s fever breaks,” he says. A week later he comes to the stud on foot, alone, and asks whether there is any breakfast.
 
+*Kept:* the herbalist’s note on antidotes.
+
 Owner: [ ] yes  [ ] change:
 
 ### The Tipsy Heron
 
 *An inn over its own cellars, 5 buildings. Anyone.* The brewer, her three daughters, travellers, a storyteller at night.
 
-**You get:** A jar with your name on it that is better each season you leave it.
+**The place promises:** A jar with your name on it that is better each season you leave it.
 
 **Your name on a jar** (Only once)
 
@@ -532,6 +566,8 @@ Owner: [ ] yes  [ ] change:
    - **A day after that.** It is vinegar. “My mother did this once by mistake,” says the brewer. “We have sold it for fish ever since.”
 
 *At the end:* She writes your name on the jar and puts it at the back of the cellar, forty metres in. “Forget about it,” she says. “That is the last thing that goes in.”
+
+*Kept:* a jar in the Heron’s cellar with your name on it.
 
 **Guess the year** (Once a day)
 
@@ -561,7 +597,7 @@ Owner: [ ] yes  [ ] change:
 
 *11 roofless houses in ankle-deep water. Anyone.* A widow from Goosewater who comes on the ninth day.
 
-**You get:** A place at three family tables; a little karma.
+**The place promises:** A place at three family tables; a little karma.
 
 **The marks on the doors** (Every 9 days, only once)
 
@@ -584,7 +620,7 @@ Owner: [ ] yes  [ ] change:
 
 *9 buildings round a drill yard. Body Tempering.* Master (a disciple the Azure Cloud sect let go), 2 helpers, 25 farm pupils.
 
-**You get:** Body refining experience, a plain staff form, standing in five villages.
+**The place promises:** Body refining experience, a plain staff form, standing in five villages.
 
 **Ask to join for a season** (Only once)
 
@@ -597,6 +633,8 @@ No sect, no vows. “You may keep whatever sect you have,” says the master. �
 
 *At the end:* “You may hit the posts now,” says the master. “I have told them you are coming.”
 
+*Kept:* a plain willow staff.
+
 **Morning drill** (05:00 to 09:00, after “Ask to join for a season”, once a day)
 
 Eight posts, each struck once, from the lowest to the highest, while the pupils count aloud. They count fast. They are hungry.
@@ -605,13 +643,15 @@ Eight posts, each struck once, from the lowest to the highest, while the pupils 
 
 *At the end:* Twenty-five farmers bow to you and run for the kitchen.
 
+*Gives:* 1 Spirit Rice, once a day.
+
 Owner: [ ] yes  [ ] change:
 
 ### Rain Cup Spring
 
 *A pool of 6 m among reeds. Anyone.* Usually nobody; one woman who fills jars for the pagoda.
 
-**You get:** A little rest and calm; no more than a seat gives.
+**The place promises:** A little rest and calm; no more than a seat gives.
 
 **One cup a day** (Once a day)
 
@@ -625,13 +665,15 @@ The pool is quiet because its throat is full. Reeds first, then the silt, and th
 
 *At the end:* It was a stone cup, the same as the one on the chain. The water goes out past it, and the pool begins to sing, rather low.
 
+*Kept:* a stone cup with no chain.
+
 Owner: [ ] yes  [ ] change:
 
 ### The Sluice Under the Dyke
 
 *About 180 m of brick tunnels. Body Tempering.* Paddy Crabs grown large; the dyke warden above.
 
-**You get:** The log to give or to keep: two villages will feel differently about you. Some stones.
+**The place promises:** The log to give or to keep: two villages will feel differently about you. Some stones.
 
 **Three gates** (Only once)
 
@@ -649,13 +691,15 @@ Owner: [ ] yes  [ ] change:
    - **Give it to the widow of Low Water.** “I know,” she says. “I was on the bank. He counted me twice, to be sure.” She keeps it all the same.
    - **Put it back in the drawer.** The warden looks at the drawer and then at you. “It broke,” he says. “That is what I was told as well.”
 
+*Gives:* 12 spirit stones, once.
+
 Owner: [ ] yes  [ ] change:
 
 ### The Goose Drover at Night
 
 *One man, 60 geese. Anyone.* A drover who is always one goose short.
 
-**You get:** A goose feather, a laugh, a ride on his cart next time.
+**The place promises:** A goose feather, a laugh, a ride on his cart next time.
 
 **One goose short** (20:00 to 00:00, when the sky is clear, only once)
 
@@ -670,13 +714,15 @@ Owner: [ ] yes  [ ] change:
 
 *At the end:* He gives you a feather. In Goosewater they say that he died the winter before last. He has heard that too, and does not agree.
 
+*Kept:* a goose feather.
+
 Owner: [ ] yes  [ ] change:
 
 ### The Goose-Blue Clay Pits
 
 *3 open pits, 4 sheds. Anyone.* Five diggers, a cart man.
 
-**You get:** Digging pay; clay.
+**The place promises:** Digging pay; clay.
 
 **Dig and wash clay** (06:00 to 18:00, once a day)
 
@@ -687,6 +733,8 @@ Four baskets from the blue seam, not the brown, and wash them until the water st
 2. Wash it in the trough.
 
 *At the end:* It dries on your hands, the colour of a goose’s wing in the shade. You will find it behind your ears for days.
+
+*Gives:* 5 spirit stones, once a day.
 
 **Something small in the clay** (After “Dig and wash clay”, only once)
 
