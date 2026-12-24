@@ -55,18 +55,21 @@ export const EMBER_WASTES_TASKS: Task[] = [
   // ---- The Ember Vents
   {
     id: `${VENTS}.spit`, title: 'Which one is going to spit', land: L, sub: 'Hou, who collects the rent', pay: { stones: 10 }, again: true, when: { hours: [5, 20] },
-    asks: ['There are six booths over six vents, and once a day one of them spits. Hou has to have whoever is in there out of it before then, together with the furnace. “I am not a clever man,” he says. “I just do not have any eyebrows, and I should like to know why.”'],
-    parts: [{ is: 'guess', says: 'Which booth is it today?', tries: 2, wrong: 'He clears it. The alchemist stands outside with his hot pot in his arms, and nothing happens. “I shall say that it was you,” says Hou.', among: [
-      { id: 'first', label: 'The first booth', tell: 'A lizard lives on the step of every booth here. This morning there are five lizards, and the first step is bare.' },
-      { id: 'second', label: 'The second booth', tell: 'You lay your palm on the walls, one after the other. They are all hot. On the second one you could leave it.' },
-      { id: 'third', label: 'The third booth', tell: 'Six lines of steam go up. One of them has begun to go up in puffs, like a man who is running.' },
-      { id: 'fourth', label: 'The fourth booth', tell: 'Ash lies on the roofs. On one of them it has crept into a ring, very neat, like sand on a drum.' },
-      { id: 'fifth', label: 'The fifth booth', tell: 'The hum of the place is one low note. When you walk past the fifth door you hear that it is two.' },
-      { id: 'sixth', label: 'The sixth booth', tell: 'There is a smell of eggs all along the row. At the sixth there is none. Something is holding it in.' },
-    ] }],
+    asks: ['There are six booths over six vents, and once a day one of them spits. Nobody can tell which, so everybody has to come out, and bring the furnace. “I am not a clever man,” says Hou. “I just do not have any eyebrows, and I should like to know why. You take the doors. I shall shout.”'],
+    parts: [
+      { is: 'marks', says: 'Have all six of them out before it goes. Take the doors in any order you like.', within: 110, marks: [
+        at('booth1', 'You knock. The lizard on the step has left before the alchemist has found his other shoe.'),
+        at('booth2', 'Booth two comes out backwards, shouting at the pot.'),
+        at('booth3', 'He would like to finish his sentence first. You take the other handle of the furnace, and he finishes it on the way.'),
+        at('booth4', 'You knock at booth four, count to three, look in, and pull the door shut.'),
+        at('booth5', 'She says that it is not hers. It is next door’s. It is always next door’s. She comes, all the same.'),
+        at('booth6', 'Old Bu is asleep against the furnace. You take him by the feet, and he thanks you.'),
+      ] },
+      { is: 'marks', says: 'Now get down behind the wall with the others, and stay down.', marks: [{ id: 'wall', after: 10, says: 'Somebody’s teeth are chattering, or it is a lid.' }], spoilt: { looked: 'You put your head up to see. Hou pulls it down again by the collar. That, he says, is how it was with him.' } },
+    ],
     end: 'It goes up as high as a pine, white, with a roar, and there is the roof of the booth sitting on top of it. It comes down two booths along. Hou touches the place where his eyebrows were, tenderly, and writes a six in his book, for luck.',
     later: {
-      asks: ['“It is one of the six again,” says Hou. “I have been along the row twice, and now I have only frightened myself. You look.”'],
+      asks: ['“It is one of the six again,” says Hou. “I have been along the row twice, and now I have only frightened myself. You take the doors.”'],
       ends: [
         'It goes up with a roar, and takes somebody’s shirt with it. The shirt comes down on booth two, and you can hear from here what Mistress Yan thinks of that.',
         'It goes up white, and comes down as warm rain into everybody’s tea. Hou counts heads. “All of them,” he says, and writes that in the book as well.',
@@ -267,21 +270,21 @@ export const EMBER_WASTES_TASKS: Task[] = [
   },
   {
     id: `${CRANES}.count`, title: 'Forty nests from a hide', land: L, sub: 'Lin Que, who counts', pay: { stones: 6 }, again: true, when: { hours: [5, 10] },
-    asks: ['Five holes are cut in the hide, and from each of them you can see some of the nests. What she needs is not how many there are. She knows that. “I want to know who is different,” says Lin Que. “One of them is, every day.”'],
-    parts: [{ is: 'guess', says: 'Where is something different this morning?', tries: 2, wrong: 'She looks. “No, he always stands like that,” she says. “It is his bad knee.”', among: [
-      { id: 'left', label: 'At the left-hand hole', tell: 'All of them are asleep on one leg. You look along the legs. In the left-hand row, every one is on the right leg, and there is a single left.' },
-      { id: 'edge', label: 'At the hole by the edge', tell: 'Somewhere a bird is making a noise like a hinge. It is not a big noise. It has a shell round it.' },
-      { id: 'middle', label: 'At the middle hole', tell: 'There are always feathers going down on the wind, one here and one there. In the middle there is one that is going up.' },
-      { id: 'low', label: 'At the low hole', tell: 'The ash has been drifting in all night and lies on every back. On one of the low nests it has been shaken off.' },
-      { id: 'east', label: 'At the east hole', tell: 'Thirty-nine heads turn to look when you sneeze. You count along the necks, and at the east end there is one who is looking at something else.' },
-    ] }],
-    end: 'She writes it down: nest, hour, what. She has four summers’ worth of these. When you ask her what it is for, she thinks. “So that somebody noticed,” she says.',
+    asks: ['Five holes are cut in the hide, and from each of them you can see some of the nests. What she needs is not how many there are. She knows that. “I can only look out of one hole,” says Lin Que, “and that is when somebody does something at another. You take the book. Stay at each until somebody has done something. They always do.”'],
+    parts: [{ is: 'marks', says: 'Look out of all five holes, and write down who does what. Stay low.', holding: 'notebook', marks: [
+      { id: 'holeLeft', after: 6, says: 'All of them are asleep on one leg. One wakes, changes legs, and goes to sleep again.' },
+      { id: 'holeEdge', after: 6, says: 'Somebody has brought a stick. Somebody else does not want it. It is put down between them, where both can see it.' },
+      { id: 'holeMiddle', after: 6, says: 'Two of them are quarrelling over a feather. It belongs to a third, who has not noticed yet.' },
+      { id: 'holeLow', after: 6, says: 'The ash has drifted in all night, and lies on every back. One shakes herself, and then all the neighbours have to.' },
+      { id: 'holeEast', after: 6, says: 'You write, and when you look up again somebody is watching you write, sideways, out of one round orange eye. You put that down as well.' },
+    ], spoilt: { stood: 'You stood up. Forty heads come round. Nobody is asleep now, and nobody is quarrelling. Get down, wait until they have forgotten you, and begin a new page.' } }],
+    end: 'She reads it through: nest, hour, what. She has four summers’ worth of these. When you ask her what it is for, she thinks. “So that somebody noticed,” she says.',
     later: {
-      asks: ['“Five holes,” says Lin Que, without turning round. “Somebody is different. I have not found out who.”'],
+      asks: ['“Five holes, one of me,” says Lin Que, without turning round. She holds out the book behind her.'],
       ends: [
-        'She writes it down: nest, hour, what. Then she gives you half her lunch. It is fish.',
+        'She copies it into the big book: nest, hour, what. Then she gives you half her lunch. It is fish.',
         '“I had that one down as asleep,” says Lin Que, and is cross with herself until the next quarrel starts.',
-        'She writes it down, and draws the bird next to it. It looks like an umbrella. She sees you looking, and shuts the book.',
+        'She copies it out, and draws the bird next to it. It looks like an umbrella. She sees you looking, and shuts the book.',
       ],
     },
   },
@@ -436,6 +439,8 @@ export const EMBER_WASTES_TASKS: Task[] = [
       { id: 'east', label: 'On the east side', tell: 'It is brisk, and thin, and gone to the front of your teeth. It has been up since five.' },
       { id: 'wall', label: 'Under the old wall', tell: 'It is warm, and there is something dusty at the back of it, like a cat that has been lying in the sun.' },
       { id: 'old', label: 'Off the oldest bushes', tell: 'For a while there is nothing. You put it down and say so. You are half way through the sentence when it arrives.' },
+      { id: 'steep', label: 'From the steep end', tell: 'It pulls your cheeks in. Then it lets go of them, one after the other.' },
+      { id: 'shrine', label: 'Behind the shrine', tell: 'It smells of more than it tastes of. You go back to the smell, to make sure, and get some up your nose.' },
     ] }],
     end: '“Yes,” says one of the growers. All down the lane, one after another, you can hear people telling each other.',
     later: {

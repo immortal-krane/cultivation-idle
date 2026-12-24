@@ -85,7 +85,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
         lines: [
           { says: 'A week in a booth is a week in a booth. If it goes up on the second day you do not get the other five back. I do not get anything back either.' },
           { says: 'They did grow again, once. I showed my wife. Then I went to work.', when: [{ met: 'hou', days: 2 }] },
-          { says: 'I have got a lizard now. In a box. I set it down on a step in the morning and see whether it wants to stay. It is the first thing I ever learned from anybody up here who had not passed an examination.', when: [{ did: `${VENTS}.spit` }] },
+          { says: 'I have got a lizard now, since you said that about the step. In a box. I set it down in front of a booth in the morning and see whether it wants to stay. It is the first thing I ever learned from anybody up here who had not passed an examination.', when: [{ did: `${VENTS}.spit` }] },
         ],
         asks: [{ id: 'vein', ask: 'Whose vents are they?', says: 'The Hundred Pills’, today. When somebody else holds them I collect for somebody else. I have had four masters, and the same book. I just turn it round and start again from the other end.' }],
       },

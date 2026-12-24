@@ -146,25 +146,27 @@ He collects the rent. He has no eyebrows.
 
 - *First:* A week in a booth is a week in a booth. If it goes up on the second day you do not get the other five back. I do not get anything back either.
 - *After 2 days of speaking with Hou:* They did grow again, once. I showed my wife. Then I went to work.
-- *After “Which one is going to spit”:* I have got a lizard now. In a box. I set it down on a step in the morning and see whether it wants to stay. It is the first thing I ever learned from anybody up here who had not passed an examination.
+- *After “Which one is going to spit”:* I have got a lizard now, since you said that about the step. In a box. I set it down in front of a booth in the morning and see whether it wants to stay. It is the first thing I ever learned from anybody up here who had not passed an examination.
 - **Whose vents are they?** The Hundred Pills’, today. When somebody else holds them I collect for somebody else. I have had four masters, and the same book. I just turn it round and start again from the other end.
 
 **Which one is going to spit** (05:00 to 20:00, once a day)
 
-There are six booths over six vents, and once a day one of them spits. Hou has to have whoever is in there out of it before then, together with the furnace. “I am not a clever man,” he says. “I just do not have any eyebrows, and I should like to know why.”
+There are six booths over six vents, and once a day one of them spits. Nobody can tell which, so everybody has to come out, and bring the furnace. “I am not a clever man,” says Hou. “I just do not have any eyebrows, and I should like to know why. You take the doors. I shall shout.”
 
-Which booth is it today? (2 tries, another answer each day)
-   - **The first booth:** A lizard lives on the step of every booth here. This morning there are five lizards, and the first step is bare.
-   - **The second booth:** You lay your palm on the walls, one after the other. They are all hot. On the second one you could leave it.
-   - **The third booth:** Six lines of steam go up. One of them has begun to go up in puffs, like a man who is running.
-   - **The fourth booth:** Ash lies on the roofs. On one of them it has crept into a ring, very neat, like sand on a drum.
-   - **The fifth booth:** The hum of the place is one low note. When you walk past the fifth door you hear that it is two.
-   - **The sixth booth:** There is a smell of eggs all along the row. At the sixth there is none. Something is holding it in.
-   - *If it goes wrong:* He clears it. The alchemist stands outside with his hot pot in his arms, and nothing happens. “I shall say that it was you,” says Hou.
+1. Have all six of them out before it goes. Take the doors in any order you like. (within 110 seconds)
+   - You knock. The lizard on the step has left before the alchemist has found his other shoe.
+   - Booth two comes out backwards, shouting at the pot.
+   - He would like to finish his sentence first. You take the other handle of the furnace, and he finishes it on the way.
+   - You knock at booth four, count to three, look in, and pull the door shut.
+   - She says that it is not hers. It is next door’s. It is always next door’s. She comes, all the same.
+   - Old Bu is asleep against the furnace. You take him by the feet, and he thanks you.
+2. Now get down behind the wall with the others, and stay down.
+   - Somebody’s teeth are chattering, or it is a lid.
+   - *If it goes wrong:* You put your head up to see. Hou pulls it down again by the collar. That, he says, is how it was with him.
 
 *At the end:* It goes up as high as a pine, white, with a roar, and there is the roof of the booth sitting on top of it. It comes down two booths along. Hou touches the place where his eyebrows were, tenderly, and writes a six in his book, for luck.
 
-*From the second time on, first:* “It is one of the six again,” says Hou. “I have been along the row twice, and now I have only frightened myself. You look.”
+*From the second time on, first:* “It is one of the six again,” says Hou. “I have been along the row twice, and now I have only frightened myself. You take the doors.”
 
 *And at the end, by the day:* It goes up with a roar, and takes somebody’s shirt with it. The shirt comes down on booth two, and you can hear from here what Mistress Yan thinks of that. / It goes up white, and comes down as warm rain into everybody’s tea. Hou counts heads. “All of them,” he says, and writes that in the book as well. / It is a small one today, a cough and then a hiccup. Hou looks almost let down. “It counts,” he says.
 
@@ -678,21 +680,21 @@ The ground hatches the eggs, so the birds need only turn them. But the ground ha
 
 **Forty nests from a hide** (05:00 to 10:00, once a day)
 
-Five holes are cut in the hide, and from each of them you can see some of the nests. What she needs is not how many there are. She knows that. “I want to know who is different,” says Lin Que. “One of them is, every day.”
+Five holes are cut in the hide, and from each of them you can see some of the nests. What she needs is not how many there are. She knows that. “I can only look out of one hole,” says Lin Que, “and that is when somebody does something at another. You take the book. Stay at each until somebody has done something. They always do.”
 
-Where is something different this morning? (2 tries, another answer each day)
-   - **At the left-hand hole:** All of them are asleep on one leg. You look along the legs. In the left-hand row, every one is on the right leg, and there is a single left.
-   - **At the hole by the edge:** Somewhere a bird is making a noise like a hinge. It is not a big noise. It has a shell round it.
-   - **At the middle hole:** There are always feathers going down on the wind, one here and one there. In the middle there is one that is going up.
-   - **At the low hole:** The ash has been drifting in all night and lies on every back. On one of the low nests it has been shaken off.
-   - **At the east hole:** Thirty-nine heads turn to look when you sneeze. You count along the necks, and at the east end there is one who is looking at something else.
-   - *If it goes wrong:* She looks. “No, he always stands like that,” she says. “It is his bad knee.”
+Look out of all five holes, and write down who does what. Stay low.
+   - All of them are asleep on one leg. One wakes, changes legs, and goes to sleep again.
+   - Somebody has brought a stick. Somebody else does not want it. It is put down between them, where both can see it.
+   - Two of them are quarrelling over a feather. It belongs to a third, who has not noticed yet.
+   - The ash has drifted in all night, and lies on every back. One shakes herself, and then all the neighbours have to.
+   - You write, and when you look up again somebody is watching you write, sideways, out of one round orange eye. You put that down as well.
+   - *If it goes wrong:* You stood up. Forty heads come round. Nobody is asleep now, and nobody is quarrelling. Get down, wait until they have forgotten you, and begin a new page.
 
-*At the end:* She writes it down: nest, hour, what. She has four summers’ worth of these. When you ask her what it is for, she thinks. “So that somebody noticed,” she says.
+*At the end:* She reads it through: nest, hour, what. She has four summers’ worth of these. When you ask her what it is for, she thinks. “So that somebody noticed,” she says.
 
-*From the second time on, first:* “Five holes,” says Lin Que, without turning round. “Somebody is different. I have not found out who.”
+*From the second time on, first:* “Five holes, one of me,” says Lin Que, without turning round. She holds out the book behind her.
 
-*And at the end, by the day:* She writes it down: nest, hour, what. Then she gives you half her lunch. It is fish. / “I had that one down as asleep,” says Lin Que, and is cross with herself until the next quarrel starts. / She writes it down, and draws the bird next to it. It looks like an umbrella. She sees you looking, and shuts the book.
+*And at the end, by the day:* She copies it into the big book: nest, hour, what. Then she gives you half her lunch. It is fish. / “I had that one down as asleep,” says Lin Que, and is cross with herself until the next quarrel starts. / She copies it out, and draws the bird next to it. It looks like an umbrella. She sees you looking, and shuts the book.
 
 *Gives:* 6 spirit stones.
 
@@ -1103,6 +1105,8 @@ Where did this one grow? (2 tries, another answer each day)
    - **On the east side:** It is brisk, and thin, and gone to the front of your teeth. It has been up since five.
    - **Under the old wall:** It is warm, and there is something dusty at the back of it, like a cat that has been lying in the sun.
    - **Off the oldest bushes:** For a while there is nothing. You put it down and say so. You are half way through the sentence when it arrives.
+   - **From the steep end:** It pulls your cheeks in. Then it lets go of them, one after the other.
+   - **Behind the shrine:** It smells of more than it tastes of. You go back to the smell, to make sure, and get some up your nose.
    - *If it goes wrong:* At the next table somebody lets out his breath. It is the most noise that anybody has made in here all day.
 
 *At the end:* “Yes,” says one of the growers. All down the lane, one after another, you can hear people telling each other.

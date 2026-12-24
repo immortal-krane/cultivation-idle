@@ -449,6 +449,8 @@ It is the size of a loaf, and it is mostly mud. What is in it? (2 tries, another
    - **A ladle:** One end is as round as a fist. The other has a bend in it, just where one would hang it on the edge of a pot.
    - **A mirror:** A flake of mud comes away under your thumb. Behind it is a very small piece of sky.
    - **A lock:** It is far too heavy for the size of it. There is one small hole, and a root has grown in, and turned.
+   - **A buckle:** You close your hand on it, and one end of it pricks you. The rest is only cold.
+   - **A whistle:** You blow the mud off, close to. Something in there clears its throat.
    - *If it goes wrong:* Old Ren laughs so much that she has to hold on to the table. “Try again, nephew.”
 
 *At the end:* It goes into the bucket, and comes out with a shape. She sets it on the shelf with the others, all facing the street, and pays you out of the scrap box.

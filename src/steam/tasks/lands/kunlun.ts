@@ -13,18 +13,23 @@ export const KUNLUN_TASKS: Task[] = [
   // ---- The Dou Iron-Wool Clan
   {
     id: id('douIronWoolClan', 'shear'), title: 'Whose turn it is', land: LAND, pay: { stones: 10 }, again: true, when: { realm: 1, hours: [6, 18] },
-    asks: ['Five rams in the pen. “One of them will stand for it today,” says Dou Tie. “The other four have not forgotten last time. Look before you go in. They all look the same from the ground, and you do not want to be on the ground.”'],
+    asks: ['Five rams in the pen. “One of them will stand for it today,” says Dou Tie. “Do not go and pick him. He picks you. Shut the gate, lean on the trough, and look at something else. The other four have not forgotten last time, and they all look the same from the ground.”'],
     parts: [
-      { is: 'guess', says: 'Which one will stand for you?', tries: 2, wrong: 'You are outside the pen again. You did not use the gate. Dou Tie dusts you down and says that the wall was built for exactly that.', among: [
-        { id: 'grey', label: 'The old grey one', tell: 'The old grey one is scratching himself on the gatepost, and has left a rag of wool on it. He would be glad to have it off.' },
-        { id: 'horn', label: 'The one with the broken horn', tell: 'The one with the broken horn has lain down on his side by himself. He is looking at the shears as if they were late.' },
-        { id: 'black', label: 'The black-faced one', tell: 'The black-faced one has his nose in your sleeve. All the others have theirs in the trough, and are breathing hard.' },
-        { id: 'young', label: 'The youngest', tell: 'The youngest leans on the wall. He has so much wool over his eyes that he has not noticed you.' },
-        { id: 'big', label: 'The big one', tell: 'The big one has turned his back. Dou Tie says that this is good manners in a ram: it is the end that does not hit you.' },
-      ] },
+      { is: 'marks', says: 'Shut the gate behind you, and lean on the trough until one of them comes. Walk.', inOrder: true, marks: [
+        at('gate', 'Five heads come up. They look at the shears, and then at Dou Tie, who is looking at the sky.'),
+        { id: 'trough', after: 12, says: 'Something breathes on your ear. Then there is a nose in your sleeve, and a great deal of wool against your knee. This is the one for today.' },
+      ], spoilt: { ran: 'You went at them. You are outside the pen again, and did not use the gate. Dou Tie dusts you down and says that the wall was built for exactly that.' } },
       { is: 'marks', says: 'Shear along the grain, and keep uphill of him.', inOrder: true, marks: marks('left', 'back', 'right'), spoilt: { startled: 'You came at him from below. Now he is facing you, and so are the other four. Wait until they have all gone back to chewing.' } },
     ],
     end: 'The fleece comes off in one piece, and stands up by itself. It has rust in it where the rain got in. You carry it between two of you, like a door.',
+    later: {
+      asks: ['“Gate, trough, and look at something else,” says Dou Tie. “It will not be the one it was last time. He is still not speaking to me.”'],
+      ends: [
+        'Without it he is half the size. He goes and stands behind somebody bigger.',
+        'Dou Mian pulls a lock out of it, holds it to her ear and bends it. “Rain,” she says. “Two weeks of it.”',
+        'There is a nail in the fleece, and most of a spoon. They lick what they like, says Dou Tie, and some of it stays.',
+      ],
+    },
   },
   {
     id: id('douIronWoolClan', 'spin'), title: 'A thread that does not snap', land: LAND, gives: { insight: 'metal' }, keep: 'a padded lining of iron wool', use: { is: 'show', to: 'frostpeak:fourthWall.sergeant', says: 'The drill sergeant knocks on your chest with a knuckle that is not quite there, and listens to it. “Dou wool,” he says. “They wrote that it was on its way.” He walks round you, once. “Four hundred years,” he says. “It is good work. I take back what I said about them.”' }, when: { realm: 1, done: [id('douIronWoolClan', 'shear')] },
@@ -317,7 +322,7 @@ export const KUNLUN_TASKS: Task[] = [
   },
   {
     id: id('westDoor', 'breath'), title: 'Shut it for one breath', land: LAND, gives: { insight: 'formation' }, keep: 'one minute in which no bell on Kunlun moved', use: { is: 'show', to: 'soulValley:ninefoldArrayField.geng', says: 'Geng Wuyou sits back on his heels. “How long?” he says. You tell him. “I had it for two breaths, and then I was on the grass.” He asks about the bells. “All of them?” he says. “As far as the sea?” He rubs out something that he had just drawn, and looks delighted.' }, when: { realm: 3, done: [id('westDoor', 'posts')] },
-    asks: ['On the back of the chalk note is a second one. “It is shut as a farmer shuts a house. First the side that everything is flying out of. Then the cold side, before the warm one. Last the side you mean to sit on yourself. It will hold for as long as you do not breathe out. Do not ask me how I know. G.”'],
+    asks: ['On the back of the chalk note is a second one. “It is shut as a farmer shuts a house. First the side that everything is flying out of. Then the cold side, before the warm one. Last the side you mean to sit on yourself. It will hold for as long as you do not breathe out. Do not ask me how I know.” For a name there is a small man under it, drawn upside down.'],
     parts: [
       { is: 'solve', says: 'Lay a hand on the posts, one after another.', turns: [{ id: 'rat', label: 'The rat, in the north' }, { id: 'horse', label: 'The horse, in the south' }, { id: 'cock', label: 'The cock, in the west' }, { id: 'hare', label: 'The hare, in the east' }], right: ['hare', 'rat', 'horse', 'cock'], wrong: 'It slams. You are sitting on the grass a good way off with your sleeves inside out. The grass has a dent in it already, of about the size of Geng Wuyou.' },
       { is: 'marks', says: 'Breathe in, and hold it.', inOrder: true, marks: [
@@ -403,6 +408,7 @@ export const KUNLUN_TASKS: Task[] = [
       { id: 'broom', label: 'The broom', tell: 'The broom hangs on its nail. It is swinging, by about the width of a straw.' },
       { id: 'mat', label: 'The mat', tell: 'The reeds of the mat are standing up again one at a time.' },
       { id: 'cloth', label: 'The tea cloth', tell: 'A drop is hanging from the corner of the tea cloth. It falls. There is no second one, and no wet place under it.' },
+      { id: 'hats', label: 'The shelf for hats', tell: 'The shelf for hats has been wiped. The damp is going off it from the left, and has a hand’s breadth still to go.' },
     ] }],
     end: 'You say so, aloud. Behind the door in the cliff somebody puts something down, very carefully, and then does not move.',
     later: {
@@ -455,17 +461,19 @@ export const KUNLUN_TASKS: Task[] = [
   },
   {
     id: id('nightWinch', 'lookout'), title: 'Eyes for Nearsighted Hao', land: LAND, again: true, pay: { stones: 12 }, when: { realm: 2, hours: [20, 4], done: [id('nightWinch', 'choose')] },
-    asks: ['Hao is the lookout, since he sleeps badly. He sees as far as his own hand. “There is a light on the road,” he says. “I can see that it is a light. What sort of a light is it? I have to know whether to whistle.”'],
-    parts: [{ is: 'guess', says: 'What is coming?', tries: 2, wrong: 'Hao whistles. All the lamps go out, somebody falls over a crate, and nothing whatever comes along the road. “Better safe,” says Hao, into the dark.', among: [
-      { id: 'cart', label: 'A cart from the halt', tell: 'It is low down, and swings, and stops at each hole in the road. Then it says something to a mule.' },
-      { id: 'clerk', label: 'The tally clerk, walking', tell: 'It goes twenty steps one way, and twenty back. Whoever has it is counting something over again.' },
-      { id: 'moon', label: 'The moon', tell: 'It is very large and very yellow, and sits on the edge of the tableland. It has not got a road under it.' },
-      { id: 'ram', label: 'The ram with the bag', tell: 'It is not one light. It is two small green ones, side by side, at the height of your belt. They blink.' },
-      { id: 'herder', label: 'A herder looking for somebody', tell: 'It goes up a rise, and is held high, and stays there. Then it goes on to the next.' },
-    ] }],
-    end: '“I should have said so,” says Hao. He whistles for it, softly, two notes. It is not a warning, and it is not for the winch. It is for whoever is out there, so that they should know they have been seen. He began it in his first week, and has not told the others.',
+    asks: ['Hao is the lookout, since he sleeps badly. He sees as far as his own hand. “There are three posts along the rim, and I go round them every night,” he says. “On my hands and knees. With a sleeve to hold on to I could do it standing up. Not fast. And do not say ‘mind’. Say what.”'],
+    parts: [{ is: 'marks', says: 'Lead him along the rim, from post to post. Walk, and keep to the path.', inOrder: true, marks: [
+      at('post1', '“That is the first,” says Hao, and pats it. “It has a splinter on the north side.” It has.'),
+      at('post2', 'The path is two feet wide here. You tell him so. “Two feet is plenty,” says Hao, and takes hold of your sleeve with both hands.'),
+      at('post3', 'A stone goes over the edge. You both wait to hear it land. Then you go on.'),
+      at('look', 'There is a light on the road. You tell him how it moves, and he tells you who it is.'),
+    ], spoilt: {
+      ran: 'Your sleeve came out of his hand. He is standing where you left him, with one foot out, feeling for the path. Fetch him, and begin again at the first post.',
+      strayed: 'You took the short way, over the loose stones. “This is not the path,” says Hao, very politely. Back to the first post.',
+    } }],
+    end: 'Hao whistles down to it, softly, two notes. It is not the warning. It is for whoever is out there, so that they should know they have been seen. He began it in his first week, and has not told the others.',
     later: {
-      asks: ['“There is a light on the road,” says Hao. “Or else there is something in my eye. Which is it?”'],
+      asks: ['“There is a light on the road,” says Hao. “Or else there is something in my eye. Come round with me, and we shall see. You will.”'],
       ends: [
         'Hao whistles his two notes. Out in the dark somebody stops, and then goes on, a little faster.',
         'Hao whistles his two notes. “Was I facing the right way?” he says. You turn him round by the shoulders.',
@@ -551,14 +559,13 @@ export const KUNLUN_TASKS: Task[] = [
   // ---- The Brine Spring
   {
     id: id('brineSpring', 'bench'), title: 'Where it is today', land: LAND, pay: { itemId: 'dew_lotus' }, again: true, when: { realm: 1, hours: [6, 18] },
-    asks: ['Fresh water and salt come up side by side in the red meadow, and what is worth picking grows only where they mix. The place wanders. The herbalist’s bench has to wander after it. Taste, and spit, and say where it goes.'],
+    asks: ['Fresh water and salt come up side by side in the red meadow, and what is worth picking grows only where they mix. The place wanders, and the herbalist’s bench has to wander after it. A cup hangs from the bench on a string. Taste, and spit, and do not hurry, or you stir it up.'],
     parts: [
-      { is: 'guess', says: 'You go along the bank with a cup. Where do the two waters meet?', tries: 2, wrong: 'You set down the bench, and it is up to its knees in one of them. A heron moves over to make room.', among: [
-        { id: 'stone', label: 'By the flat stone', tell: 'By the flat stone it is salt. The next mouthful is not. The one after that cannot decide.' },
-        { id: 'bridge', label: 'Under the plank bridge', tell: 'Under the bridge a sea snail is climbing up one side of a post, and a pond snail is climbing down the other.' },
-        { id: 'reeds', label: 'At the reeds', tell: 'At the reeds one half of the clump is grey with salt, and the other half has a frog in it.' },
-        { id: 'hoof', label: 'In the ram’s hoofprints', tell: 'Four hoofprints: two of them have dried white and two are full of clear water. He had stopped here to drink, and stood across it.' },
-      ] },
+      { is: 'marks', says: 'Taste it at the salt end, then at the fresh end, and then find where the one turns into the other.', inOrder: true, holding: 'cup', marks: [
+        at('saltEnd', 'It is salt here. A sea snail looks at you over the rim of the cup.'),
+        at('freshEnd', 'Here it is fresh, and there is a small frog in it. You put back the frog.'),
+        { id: 'where', after: 5, says: 'Salt. Fresh. Salt. Then a mouthful that cannot decide. You put your hat down on the place, and go for the bench.' },
+      ], spoilt: { ran: 'You ran, and now all of it tastes of boots. Let it clear, and begin again at the salt end.' } },
       { is: 'marks', says: 'Now the bench. One end is heavier: that is the end with the knives.', holding: 'crate', inOrder: true, marks: marks('lift', 'plank', 'set'), spoilt: { down: 'It is sinking. It does that. Pull it out by the leg, and go back.' } },
     ],
     end: 'You wipe it down. The knives are in a roll underneath, from the left, in the order in which the herbalist will want them. By the time you have tied it up again there is a new spring, as wide as a cup, under one leg.',

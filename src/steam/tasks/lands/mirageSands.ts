@@ -117,15 +117,13 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
   {
     id: `${KILN}.watch`, title: 'Nine notes', land: L, sub: 'Warden Hao, the elder', pay: { stones: 12 }, again: true, when: { realm: 2, hours: [18, 23] },
     asks: ['Something is shut up in the kiln. It has been in there for longer than the wardens’ village has been a village, and the nine chains hold it because it once agreed that they should. “You walk round once in the night and you strike each of them with this,” says the elder Hao. “You will hear which one is out of tune. And if he speaks to you, you are deaf.”'],
-    parts: [{ is: 'guess', says: 'You go round with the little hammer. Which chain must they see to in the morning?', tries: 2, wrong: 'The elder Hao puts his palm on it and shakes his head. From inside the kiln somebody says, kindly, “Warmer.”', among: [
-      { id: 'first', label: 'The first chain', tell: 'They go up like a ladder, each a little higher than the one before. The first is higher than the second.' },
-      { id: 'third', label: 'The third chain', tell: 'Eight of them ring on after you have gone by. The third says “clack”, and there is an end of it.' },
-      { id: 'fourth', label: 'The fourth chain', tell: 'The frost is on eight of the chains, now that it is late. The fourth is dry.' },
-      { id: 'sixth', label: 'The sixth chain', tell: 'All the posts are straight. The sixth is straight too, but there is a fresh crack in the clay round its foot, on the kiln’s side.' },
-      { id: 'eighth', label: 'The eighth chain', tell: 'When you strike the eighth, somebody inside hums the note it ought to have been.' },
-      { id: 'ninth', label: 'The ninth chain', tell: 'Moths sit on the ninth. On none of the others. They like a thing that is warm.' },
-    ] }],
-    end: 'You wake him. He puts on his boots and goes and sits against that post with his back, until it is light. He has done so on more nights than he has slept.',
+    parts: [{ is: 'marks', says: 'Strike all nine of them, one after another, and say nothing to anybody.', holding: 'hammer', inOrder: true, marks: [
+      { id: 'chain1' }, at('chain2', '“Good evening,” says the kiln. You are deaf.'), { id: 'chain3' },
+      at('chain4', '“You have a light hand,” says the kiln. “The brothers only hit them.” You are still deaf.'), { id: 'chain5' },
+      at('chain6', '“I believe that you have a stone in your shoe,” it says. You had not noticed it until now.'), { id: 'chain7' },
+      at('chain8', '“That one was flat,” says the kiln, kindly.'), at('chain9', 'That is nine. One of them was flat, and it was not the one that he said.'),
+    ], spoilt: { spoke: '“Ah,” says the kiln, very warmly. “There you are.” The younger Hao takes you by the collar and walks you back to the first chain.' } }],
+    end: 'You wake him, and hum him the one that was flat. He puts on his boots and goes and sits against that post with his back, until it is light. He has done so on more nights than he has slept.',
     later: {
       asks: ['“Once round,” says the elder Hao, and gives you the little hammer. “Strike, and listen. And if he pays you a compliment, you are deaf.”'],
       ends: [
@@ -150,12 +148,13 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
     ],
   },
   {
-    id: `${KILN}.lesson`, title: 'What he offers', land: L, sub: 'The voice in the kiln', gives: { insight: 'fire', karma: -1 }, when: { realm: 3, hours: [20, 4], done: [`${KILN}.talk`] },
-    asks: ['“You do not have to like me,” says the voice. “I was fire before there was anybody to be warm. I could tell you what it is. It would take me about as long as it takes you to be sorry.” Heaven will mark it against you. The wardens will not say anything. They will only move their bedding a bit further off.', 'You need not take this up at all. That would be the clever thing.'],
+    id: `${KILN}.lesson`, title: 'What he offers', land: L, sub: 'The voice in the kiln', givesBy: { rain: { insight: 'fire', karma: -1 }, name: { insight: 'fire', karma: -1 }, goat: { insight: 'fire', karma: -1 } }, when: { realm: 3, hours: [20, 4], done: [`${KILN}.talk`] },
+    asks: ['“You do not have to like me,” says the voice. “I was fire before there was anybody to be warm. I could tell you what it is. It would take me about as long as it takes you to be sorry.” Heaven will mark it against you. The wardens will not say anything. They will only move their bedding a bit further off.', 'You may also say no to him. It costs nothing, says the elder Hao. People forget that it is allowed.'],
     parts: [{ is: 'choose', says: '“And in return?” you ask. “Oh,” he says, “something small. You choose.”', options: [
-      { id: 'rain', label: 'Promise to tell him when it rains', says: '“That is all?” he says, and for a moment he forgets to be charming. Then he tells you. When it does rain, you come. You stand in front of the kiln with a wet hat. Neither of you says anything. He breathes in.' },
-      { id: 'name', label: 'Promise him a name nobody uses', says: 'You give him your milk name. He tries it over. He tells you what he said that he would, all of it, honestly. Since then, when a stove is lit somewhere in the night, you now and then hear yourself called in to supper.' },
-      { id: 'goat', label: 'Promise to tell him about the goat', says: 'There is a very long silence. “I did wonder,” says the voice. So you make up a goat. It is a good one. You get your lesson, and he gets the goat, and you have never been able to work out which of the two of you was cheated.' },
+      { id: 'rain', label: 'Promise to tell him when it rains', says: '“That is all?” he says, and for a moment he forgets to be charming. Then he tells you what fire is, as somebody tells it who is afraid of the rain. When it does rain, you come, and stand in front of the kiln with a wet hat. He breathes in.' },
+      { id: 'name', label: 'Promise him a name nobody uses', says: 'You give him your milk name. He tries it over, and then he calls you by it, and for one breath you see the whole of fire, as one sees a room when the stove door is opened. Since then, when a stove is lit somewhere in the night, you now and then hear yourself called in to supper.' },
+      { id: 'goat', label: 'Promise to tell him about the goat', says: 'There is a very long silence. “I did wonder,” says the voice. So you make up a goat, and he pays for it as you go: a piece of fire for a piece of goat. He stops twice at the best part, to make you go on. You do the same to him. It is light before you are both done.' },
+      { id: 'no', label: 'Say no, and good night', says: '“No?” says the voice. “To all of it?” You go and sit with the wardens. After a while the younger Hao moves his bedding back to where it was. In the kiln somebody has begun to hum, to show that he is not offended.' },
     ] }],
   },
 
@@ -278,17 +277,16 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
   },
   {
     id: `${READER}.chart`, title: 'Which one is out', land: L, sub: 'Ma Suyin', gives: { skill: 'divination' }, again: true, when: { realm: 2, hours: [19, 5], done: [`${READER}.dial`] },
-    asks: ['She has one wall for tonight’s sky and one for the same night twenty years ago. Everything creeps on by the breadth of a hair, and all by the same hair. “Except for one of them,” she says. “It is a different one each night. I think that they take it in turns. Which is it?”'],
-    parts: [{ is: 'guess', says: 'Hold your thumb up between the two walls.', tries: 2, wrong: '“That is a fly,” says Ma Suyin. “I grant you, it was very well placed.”', among: [
-      { id: 'ox', label: 'The Ox’s eye', tell: 'The Ox was looking at the Ladle, twenty years ago. Tonight it is looking at you.' },
-      { id: 'weaver', label: 'The Weaver’s shuttle', tell: 'There were three in a row in the Weaver’s hand, and one could have laid a ruler on them. One cannot now.' },
-      { id: 'boat', label: 'The lamp of the Boat', tell: 'You measure from the edge of the chart, one after the other. They all come to the same, until you get to the Boat. Its lamp has gone on ahead.' },
-      { id: 'well', label: 'The rim of the Well', tell: 'She has written the names in ink, next to each. Only the Well’s rim has got away from its own name.' },
-      { id: 'dog', label: 'The Heavenly Dog’s tail', tell: 'You step back and squint. It is all as it was. Only the Dog, it seems to you, is pleased about something.' },
-    ] }],
+    asks: ['She has one wall for tonight’s sky and one for the same night twenty years ago. Everything creeps on by the breadth of a hair, and all by the same hair. “Except for one of them,” she says. “It is a different one each night. I think that they take it in turns. But the sky is upstairs and the wall is down here, and I have only the one thumb.”'],
+    parts: [{ is: 'marks', says: 'Go up to the deck, measure a star against your thumb, and bring the thumb down to the wall. Walk, and do not bend it.', inOrder: true, marks: [
+      at('star1', 'You shut one eye. From the star that she has told you to the next one it is a thumb and a half.'),
+      at('wall1', 'A thumb and a half. It was that twenty years ago as well. “Then it is not his turn,” says Ma Suyin. “Try the one under him.”'),
+      at('star2', 'One thumb, and the black under the nail.'),
+      at('wall2', 'Twenty years ago it was one thumb. You both look at your nail.'),
+    ], spoilt: { ran: 'You ran, and bent it. “That is a hand,” says Ma Suyin, looking at it. “I wanted a measure.” Go up again.' } }],
     end: 'She draws a tiny arrow next to it, with the date. There are thousands of arrows on that wall. From the door you see for the first time that they are all beginning to bend the same way.',
     later: {
-      asks: ['“Tonight’s, and twenty years ago’s,” says Ma Suyin, with a pencil between her teeth. “One of them has moved. I know which I think. I shall not say, or you will see it too.”'],
+      asks: ['“Tonight’s, and twenty years ago’s,” says Ma Suyin, with a pencil between her teeth. “One of them has moved. I know which I think. I shall not say, or you will see it too. Take your thumb upstairs.”'],
       ends: [
         'She draws the arrow, writes the date, steps back to look at the whole wall, and treads in her tea.',
         '“I had the one next to it,” says Ma Suyin. She goes up to the deck to have a word with it.',
@@ -373,11 +371,13 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
   },
   {
     id: `${FOXES}.hat`, title: 'Which one is a fox in a hat', land: L, again: true, pay: { itemId: 'rabbit_fur' }, when: { realm: 2, hours: [18, 6], done: [`${FOXES}.gift`] },
-    asks: ['Three courtiers are brought before you, in robes, with fans. They bow. Two are nothing at all: moonlight, folded so as to look like somebody. One is a fox in a hat. The court is enormously proud of this game and has been practising all day.'],
-    parts: [{ is: 'guess', says: 'All three of them smile at you.', tries: 1, wrong: 'You take hold of a sleeve, and it is moonlight. Forty foxes fall over on their sides. One of them has to be led out. You may try again tomorrow. They very much hope that you will.', among: [
-      { id: 'left', label: 'The one on the left', tell: 'You ask them their names. All three of them tell you, beautifully. While they do so the hat on the left moves its ears.' },
-      { id: 'middle', label: 'The one in the middle', tell: 'You drop a crumb of cake. The three look graciously over your head. The middle one goes on doing so a little too long, and swallows.' },
-      { id: 'right', label: 'The one on the right', tell: 'You walk round them. There is nothing behind them on the sand but three neat shadows. The right-hand one has a tail in it. It is wagging.' },
+    asks: ['Five courtiers are brought before you, in robes, with fans. They bow. Four are nothing at all: moonlight, folded so as to look like somebody. One is a fox in a hat. The court is enormously proud of this game and has been practising all day.'],
+    parts: [{ is: 'guess', says: 'All five of them smile at you.', tries: 1, wrong: 'You take hold of a sleeve, and it is moonlight. Forty foxes fall over on their sides. One of them has to be led out. You may try again tomorrow. They very much hope that you will.', among: [
+      { id: 'left', label: 'The one on the left', tell: 'You ask them their names. All five of them tell you, beautifully. While they do so the hat on the left moves its ears.' },
+      { id: 'middle', label: 'The one in the middle', tell: 'You drop a crumb of cake. They look graciously over your head. The middle one goes on doing so a little too long, and swallows.' },
+      { id: 'right', label: 'The one on the right', tell: 'You walk round them. There is nothing behind them on the sand but five neat shadows. The right-hand one has a tail in it. It is wagging.' },
+      { id: 'fan', label: 'The one with the big fan', tell: 'The night is still, and five fans are going. Only the big one makes a wind.' },
+      { id: 'bow', label: 'The one who bows lowest', tell: 'You ask them to bow again. Four come up together. The lowest is still down there, and has found something to eat.' },
     ] }],
     end: 'The hat comes off. The fox under it looks at you with real hatred for about a second. Then it cannot keep it up, and turns three somersaults, and the whole court barks.',
   },
@@ -437,6 +437,7 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
       { id: 'spout', label: 'The spout', tell: 'You blow through each of them. Sand comes out. Out of the spout comes sand, and then a seed.' },
       { id: 'foot', label: 'The foot of a cup', tell: 'There is a potter’s mark on every one of them, very fine and clear. On the foot of the cup there is none, but there is a thumbprint, much too small to be anybody’s here.' },
       { id: 'lid', label: 'The lid', tell: 'You hold them against your cheek. They are as hot as the table. The lid is cold. It has been a long way down, and has not got used to it yet.' },
+      { id: 'stopper', label: 'The stopper', tell: 'You tap them one after another with a nail. They say “tick”. The stopper says “tock”.' },
     ] }],
     end: '“There, I thought as much!” says Boss Lai. He wraps it up in his own scarf. It will not be sold. You have noticed by now that under his bed there is an entire box of things which he has not sold by mistake.',
     later: {

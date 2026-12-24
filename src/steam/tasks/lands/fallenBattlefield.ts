@@ -195,6 +195,8 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
       { id: 'ladle', label: 'A ladle', tell: 'One end is as round as a fist. The other has a bend in it, just where one would hang it on the edge of a pot.' },
       { id: 'mirror', label: 'A mirror', tell: 'A flake of mud comes away under your thumb. Behind it is a very small piece of sky.' },
       { id: 'lock', label: 'A lock', tell: 'It is far too heavy for the size of it. There is one small hole, and a root has grown in, and turned.' },
+      { id: 'buckle', label: 'A buckle', tell: 'You close your hand on it, and one end of it pricks you. The rest is only cold.' },
+      { id: 'whistle', label: 'A whistle', tell: 'You blow the mud off, close to. Something in there clears its throat.' },
     ] }],
     end: 'It goes into the bucket, and comes out with a shape. She sets it on the shelf with the others, all facing the street, and pays you out of the scrap box.',
   },

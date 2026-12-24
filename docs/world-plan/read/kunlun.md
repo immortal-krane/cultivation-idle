@@ -54,19 +54,20 @@ He shears. He has a flat nose, and it was not born that way.
 
 **Whose turn it is** (from Qi Refining, 06:00 to 18:00, once a day)
 
-Five rams in the pen. “One of them will stand for it today,” says Dou Tie. “The other four have not forgotten last time. Look before you go in. They all look the same from the ground, and you do not want to be on the ground.”
+Five rams in the pen. “One of them will stand for it today,” says Dou Tie. “Do not go and pick him. He picks you. Shut the gate, lean on the trough, and look at something else. The other four have not forgotten last time, and they all look the same from the ground.”
 
-1. Which one will stand for you? (2 tries, another answer each day)
-   - **The old grey one:** The old grey one is scratching himself on the gatepost, and has left a rag of wool on it. He would be glad to have it off.
-   - **The one with the broken horn:** The one with the broken horn has lain down on his side by himself. He is looking at the shears as if they were late.
-   - **The black-faced one:** The black-faced one has his nose in your sleeve. All the others have theirs in the trough, and are breathing hard.
-   - **The youngest:** The youngest leans on the wall. He has so much wool over his eyes that he has not noticed you.
-   - **The big one:** The big one has turned his back. Dou Tie says that this is good manners in a ram: it is the end that does not hit you.
-   - *If it goes wrong:* You are outside the pen again. You did not use the gate. Dou Tie dusts you down and says that the wall was built for exactly that.
+1. Shut the gate behind you, and lean on the trough until one of them comes. Walk.
+   - Five heads come up. They look at the shears, and then at Dou Tie, who is looking at the sky.
+   - Something breathes on your ear. Then there is a nose in your sleeve, and a great deal of wool against your knee. This is the one for today.
+   - *If it goes wrong:* You went at them. You are outside the pen again, and did not use the gate. Dou Tie dusts you down and says that the wall was built for exactly that.
 2. Shear along the grain, and keep uphill of him.
    - *If it goes wrong:* You came at him from below. Now he is facing you, and so are the other four. Wait until they have all gone back to chewing.
 
 *At the end:* The fleece comes off in one piece, and stands up by itself. It has rust in it where the rain got in. You carry it between two of you, like a door.
+
+*From the second time on, first:* “Gate, trough, and look at something else,” says Dou Tie. “It will not be the one it was last time. He is still not speaking to me.”
+
+*And at the end, by the day:* Without it he is half the size. He goes and stands behind somebody bigger. / Dou Mian pulls a lock out of it, holds it to her ear and bends it. “Rain,” she says. “Two weeks of it.” / There is a nail in the fleece, and most of a spoon. They lick what they like, says Dou Tie, and some of it stays.
 
 *Gives:* 10 spirit stones.
 
@@ -725,7 +726,7 @@ Twelve door-posts stand in a ring round nothing at all, and the wind comes out o
 
 **Shut it for one breath** (from Core Formation, after “What the posts hold”, only once)
 
-On the back of the chalk note is a second one. “It is shut as a farmer shuts a house. First the side that everything is flying out of. Then the cold side, before the warm one. Last the side you mean to sit on yourself. It will hold for as long as you do not breathe out. Do not ask me how I know. G.”
+On the back of the chalk note is a second one. “It is shut as a farmer shuts a house. First the side that everything is flying out of. Then the cold side, before the warm one. Last the side you mean to sit on yourself. It will hold for as long as you do not breathe out. Do not ask me how I know.” For a name there is a small man under it, drawn upside down.
 
 1. Lay a hand on the posts, one after another.
    - *The answer:* the hare, in the east, the rat, in the north, the horse, in the south, the cock, in the west.
@@ -760,8 +761,8 @@ One more hand on each post, in the same order, and it would stay shut. You know 
 
 *Read the note.*
 
-- “To whoever comes next. Everything here is as I found it, except for the chalk, which is mine, and the dent, which is me.” / “I came to find out who left it open. I have made a drawing of everybody it could have been. It is a good drawing. If you look across to the west from here there is one more table, with a cliff all round it, and a light on some evenings. I have decided to be short-sighted. G. W.”
-- *Once you have brought out what you kept from “Shut it for one breath”:* There is a second one lying on top of the first, in the same chalk. / “To whoever it was. I have corrected my drawing. It is now a drawing of a door with somebody sitting in it. I did not know your hat, so I have given you mine. G. W.”
+- “To whoever comes next. Everything here is as I found it, except for the chalk, which is mine, and the dent, which is me.” / “I came to find out who left it open. I have made a drawing of everybody it could have been. It is a good drawing. If you look across to the west from here there is one more table, with a cliff all round it, and a light on some evenings. I have decided to be short-sighted.” Under it, for a name, is a small man drawn upside down.
+- *Once you have brought out what you kept from “Shut it for one breath”:* There is a second one lying on top of the first, in the same chalk. / “To whoever it was. I have corrected my drawing. It is now a drawing of a door with somebody sitting in it. I did not know your hat, so I have given you mine.” The small man underneath is the right way up this time.
 
 ### Between the posts
 
@@ -903,6 +904,7 @@ What did he see to last? (2 tries, another answer each day)
    - **The broom:** The broom hangs on its nail. It is swinging, by about the width of a straw.
    - **The mat:** The reeds of the mat are standing up again one at a time.
    - **The tea cloth:** A drop is hanging from the corner of the tea cloth. It falls. There is no second one, and no wet place under it.
+   - **The shelf for hats:** The shelf for hats has been wiped. The damp is going off it from the left, and has a hand’s breadth still to go.
    - *If it goes wrong:* You go and look closely at it. It has been done for hours. Behind you there is a very small click, as of something being put straight.
 
 *At the end:* You say so, aloud. Behind the door in the cliff somebody puts something down, very carefully, and then does not move.
@@ -976,19 +978,19 @@ The lookout.
 
 **Eyes for Nearsighted Hao** (from Foundation Establishment, 20:00 to 04:00, after “Whose account it is”, once a day)
 
-Hao is the lookout, since he sleeps badly. He sees as far as his own hand. “There is a light on the road,” he says. “I can see that it is a light. What sort of a light is it? I have to know whether to whistle.”
+Hao is the lookout, since he sleeps badly. He sees as far as his own hand. “There are three posts along the rim, and I go round them every night,” he says. “On my hands and knees. With a sleeve to hold on to I could do it standing up. Not fast. And do not say ‘mind’. Say what.”
 
-What is coming? (2 tries, another answer each day)
-   - **A cart from the halt:** It is low down, and swings, and stops at each hole in the road. Then it says something to a mule.
-   - **The tally clerk, walking:** It goes twenty steps one way, and twenty back. Whoever has it is counting something over again.
-   - **The moon:** It is very large and very yellow, and sits on the edge of the tableland. It has not got a road under it.
-   - **The ram with the bag:** It is not one light. It is two small green ones, side by side, at the height of your belt. They blink.
-   - **A herder looking for somebody:** It goes up a rise, and is held high, and stays there. Then it goes on to the next.
-   - *If it goes wrong:* Hao whistles. All the lamps go out, somebody falls over a crate, and nothing whatever comes along the road. “Better safe,” says Hao, into the dark.
+Lead him along the rim, from post to post. Walk, and keep to the path.
+   - “That is the first,” says Hao, and pats it. “It has a splinter on the north side.” It has.
+   - The path is two feet wide here. You tell him so. “Two feet is plenty,” says Hao, and takes hold of your sleeve with both hands.
+   - A stone goes over the edge. You both wait to hear it land. Then you go on.
+   - There is a light on the road. You tell him how it moves, and he tells you who it is.
+   - *If it goes wrong:* Your sleeve came out of his hand. He is standing where you left him, with one foot out, feeling for the path. Fetch him, and begin again at the first post.
+   - *If it goes wrong:* You took the short way, over the loose stones. “This is not the path,” says Hao, very politely. Back to the first post.
 
-*At the end:* “I should have said so,” says Hao. He whistles for it, softly, two notes. It is not a warning, and it is not for the winch. It is for whoever is out there, so that they should know they have been seen. He began it in his first week, and has not told the others.
+*At the end:* Hao whistles down to it, softly, two notes. It is not the warning. It is for whoever is out there, so that they should know they have been seen. He began it in his first week, and has not told the others.
 
-*From the second time on, first:* “There is a light on the road,” says Hao. “Or else there is something in my eye. Which is it?”
+*From the second time on, first:* “There is a light on the road,” says Hao. “Or else there is something in my eye. Come round with me, and we shall see. You will.”
 
 *And at the end, by the day:* Hao whistles his two notes. Out in the dark somebody stops, and then goes on, a little faster. / Hao whistles his two notes. “Was I facing the right way?” he says. You turn him round by the shoulders. / Two notes. From behind the winch Little Fang whistles them back, out of tune. “He thinks that it is a song,” says Hao.
 
@@ -1177,14 +1179,13 @@ She walks over from Dewfield on one day of two. *Comes one day in 2.*
 
 **Where it is today** (from Qi Refining, 06:00 to 18:00, once a day)
 
-Fresh water and salt come up side by side in the red meadow, and what is worth picking grows only where they mix. The place wanders. The herbalist’s bench has to wander after it. Taste, and spit, and say where it goes.
+Fresh water and salt come up side by side in the red meadow, and what is worth picking grows only where they mix. The place wanders, and the herbalist’s bench has to wander after it. A cup hangs from the bench on a string. Taste, and spit, and do not hurry, or you stir it up.
 
-1. You go along the bank with a cup. Where do the two waters meet? (2 tries, another answer each day)
-   - **By the flat stone:** By the flat stone it is salt. The next mouthful is not. The one after that cannot decide.
-   - **Under the plank bridge:** Under the bridge a sea snail is climbing up one side of a post, and a pond snail is climbing down the other.
-   - **At the reeds:** At the reeds one half of the clump is grey with salt, and the other half has a frog in it.
-   - **In the ram’s hoofprints:** Four hoofprints: two of them have dried white and two are full of clear water. He had stopped here to drink, and stood across it.
-   - *If it goes wrong:* You set down the bench, and it is up to its knees in one of them. A heron moves over to make room.
+1. Taste it at the salt end, then at the fresh end, and then find where the one turns into the other.
+   - It is salt here. A sea snail looks at you over the rim of the cup.
+   - Here it is fresh, and there is a small frog in it. You put back the frog.
+   - Salt. Fresh. Salt. Then a mouthful that cannot decide. You put your hat down on the place, and go for the bench.
+   - *If it goes wrong:* You ran, and now all of it tastes of boots. Let it clear, and begin again at the salt end.
 2. Now the bench. One end is heavier: that is the end with the knives.
    - *If it goes wrong:* It is sinking. It does that. Pull it out by the leg, and go back.
 
