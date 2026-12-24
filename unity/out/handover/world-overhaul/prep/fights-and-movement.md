@@ -1,6 +1,8 @@
 # Fights, flying and movement: the plan
 
-Written on paper 2026-12-22 by prep-code, from today's code. The audits of 18 December are partly out of date, so where they disagree with this sheet, this sheet was read later. **Nothing here has been compiled, run or seen in the game.** Frame costs are estimates until measured.
+Written on paper 2026-12-22 by prep-code, from today's code. The audits of 18 December are partly out of date, so where they disagree with this sheet, this sheet was read later. Frame costs are estimates until measured.
+
+**Where it stands, 24 December 2026.** Release 1 is in the game and its check passed. Releases 3, 4 and 5 are drafted as patches and compile, but **nobody has run them or seen them in the game**: see "Releases 3 to 5 as drafted" at the end. Release 2 is words only, for the owner to read (`fights-and-movement/words-terrors.md`). Release 6 waits for the owner's answers (`fights-and-movement/for-the-owner.md`). "What is missing" below is as it was on 22 December.
 
 Order: the owner put life in the world first, so this comes after it. Nothing here changes damage, rewards, pacing or the save. Anything that would is a question for the owner, near the end.
 
@@ -63,7 +65,7 @@ Order: the owner put life in the world first, so this comes after it. Nothing he
 ## The releases, in order
 All are pack only unless it says otherwise. Each ends with a check and something the owner can look at.
 
-### Release 1: blows one can feel, and people one can see at night (drafted, see below)
+### Release 1: blows one can feel, and people one can see at night (in the game)
 - **Player sees:** the blade stops for a blink as it bites; the beast is pushed the way it was struck, and light flies off the wound; a burst or a telling blow does it harder. A wound shows which side it came from, and says "from behind" when it did. Snakes rear, boars lower their heads, cats crouch, birds rise, spirits swell, scorpions lift. At night, robes and fur can be made out.
 - **Script:** `Hunts`, `HuntHud`, `Beast`, `Figure`, `FollowCamera`, `DayLight`, one new file, two shaders and their shared part.
 - **Cost:** one more draw while light flies off a blow; a few sums a pixel on people and beasts. Guess: under 0.1 ms.
@@ -120,8 +122,8 @@ Agreed with the living-world session on 22 December:
 - It will ask for one call in `Wounded`, so the herd starts when one is struck. Nothing is added for it now.
 - Its townspeople read `Hunts.Threatened`, `Figure.Busy` and `TargetClip`, and count `SwordCut*`, `SwordThrust`, `Heavy` and `Attack` as a cut. **Tell it before renaming one, changing what `Threatened` means or adding an attack clip.** Release 1 does none of these.
 
-## Release 1 as drafted
-Four patches in `fights-and-movement/`, put on in order, each after the last. **Not applied, not compiled, not seen.** Read by cleanup-1-4 (`REVIEW-FIGHTS.md`), and mended after it: see "Mended after the review" below.
+## Release 1 as it was drafted
+Four patches in `fights-and-movement/`, put on in order, each after the last. **In the game since commit `e860453a`: do not apply again.** `-feel` passed there (`unity/out/overhaul/a5/feel.txt.log`), but one case was not tried: a wound taken in the middle of a step aside. Read by cleanup-1-4 (`REVIEW-FIGHTS.md`), and mended after it: see "Mended after the review" below.
 
 | Patch | What it does |
 | --- | --- |
@@ -156,3 +158,25 @@ Four patches in `fights-and-movement/`, put on in order, each after the last. **
 5. By eye, as no check covers it: whether the stop feels like weight or like a stutter. If it stutters, the two numbers in `Hunts.Bite` are the only ones to change.
 
 **White at night:** white robes and pale beasts get the same light, so their shaded side is brighter than snow in shade (0.073 against 0.025) and well under lit snow (0.190). If they glow in the pictures, lower `NightEye` in `DayLight.cs`.
+
+## Releases 3 to 5 as drafted
+Three patches, cut on the live files of 24 December. **Not applied, not run, not seen.** They go on in this order, together or stopping after any one: 5, then 6, then 7. Each needs the ones before it. Pack only: no land is rebuilt, and nothing in the save, damage or rewards changes.
+
+| Patch | What it does |
+| --- | --- |
+| `5-walking-and-camera.patch` | A run gathers in about 0.13 s and runs out in 0.08; a gallop in 0.45 and 0.18. Along a bank they turn with it. A roof counts only with cover on three sides, held 0.15 s. Before a beast well over a person's size the view stands up to 3 m further back, not in the calm setting. Makes the check, `MoveTour.cs` |
+| `6-flying.patch` | The sword comes from the hip in its own light, 0.32 s, before it lifts them. A dive gathers speed up to 30 m/s, a climb spends it. A cliff takes only the speed into it. Dust, snow or ripples where they land. Up to 4 parts in 10 slower, low over a busy town |
+| `7-mount-called.patch` | The use key calls a mount that is over 4 m off. It walks; if that is too far or shut, it is set down behind them once nobody sees it. After 25 s it gives up and says so. Not in a fight. The screen says why one cannot ride. Left 20 s, it lets itself down |
+
+**Never eased:** whatever leads them (a step in a fight, the step aside, a craft, the checks), so the step aside keeps its full 4.5 m.
+
+**Fits with the others:** player-motions and living-world's drafts are already in the live files, and these are cut on top of them. Patch 7 changes a few lines of `BeastMotion.cs`, which is living-world's: ask it first. `home-and-sound/home-2-unity.patch` also changes `Rig.cs`. It already no longer fits the live files, without these, so whoever remakes it does so after these are in.
+
+**Not in it:** grazing while it waits, a real lying down (needs bones), a riding pose of its own.
+
+**To prove it, once Unity is free**
+1. Apply the three in order, compile, pack.
+2. `bash unity/out/handover/game.sh <out>/moves -savecheck moves -shots`, a guess of 4 to 6 minutes. Every line PASS, or LOOK for what could not be tried there.
+3. The same with `-plainmoves` into another folder: everything as it was before. **Each line marked (new) must say FAIL**, or the check sees nothing.
+4. Again, unchanged: `gaits`, `fly`, `rooms` for one house, `hunts-check.py` (its step aside).
+5. By eye, as no check covers it: whether the start of a run feels like weight or like lag; the sword's sweep from the hip; the dust; slowing over a full street; the mount's walk round things.

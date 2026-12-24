@@ -1,0 +1,395 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
+index 3d23f54..854e790 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/FollowCamera.cs
+@@ -113,7 +113,7 @@ namespace AscendantDao.Game
+             inside = Mathf.MoveTowards(inside, indoors ? 1f : 0f, Time.deltaTime * 3f);
+             float dist = Mathf.Lerp(distance, Mathf.Min(distance, 3.4f), inside);
+             var focus = target.position + Vector3.up * height; float tilt = Mathf.Lerp(pitch, Mathf.Max(pitch, 24f), inside);
+-            InFlight(ref focus, ref dist, ref tilt);
++            StandOff(ref dist); InFlight(ref focus, ref dist, ref tilt);
+             if (nudge != Vector3.zero) { focus += nudge; nudge *= Mathf.Exp(-16f * Time.deltaTime); if (calm || nudge.sqrMagnitude < 0.000001f) nudge = Vector3.zero; }
+             var rot = Quaternion.Euler(tilt, yaw, 0);
+             var back = rot * Vector3.back;
+@@ -138,17 +138,43 @@ namespace AscendantDao.Game
+         /// <summary>Leaves have no shape to stop the camera, and a crown is too wide to step out of: they are cut open instead, towards the cultivator and the nearest beast that is on them.</summary>
+         void Window()
+         {
++            foe = Nearest(target.position); // before the way out: the view stands back by it too (StandOff)
+             if (!askedWalled) { askedWalled = true; walled = Route.Flag("-nowindow"); }
+             if (walled) return;
+             var feet = target.position; windows[0] = new Vector4(feet.x, feet.y + 1.2f, feet.z, 2.2f); lows.x = feet.y + 0.9f;
+-            Quarry foe = null; float near = 12f; var herd = Hunts.Here != null ? Hunts.Here.Herd : null;
+-            if (herd != null) foreach (var q in herd.all) if (q.Fights) { float d = q.Edge(feet); if (d < near) { near = d; foe = q; } }
+             opened = Mathf.MoveTowards(opened, foe != null ? 1f : 0f, Time.deltaTime * 2.5f);
+             if (foe != null) { var at = foe.At; float tall = foe.beast.tall; windows[1] = new Vector4(at.x, at.y + tall * 0.5f, at.z, 0f); lows.y = at.y + Mathf.Min(0.6f, tall * 0.4f); wideAt = Mathf.Clamp(foe.beast.half + tall * 0.5f + 0.4f, 1.2f, 3f); }
+             windows[1].w = opened * wideAt;
+             var eye = transform.position; Shader.SetGlobalVectorArray(ThroughTo, windows); Shader.SetGlobalVector(ThroughLow, lows); Shader.SetGlobalVector(ThroughEye, new Vector4(eye.x, eye.y, eye.z, 1f));
+         }
+ 
++        float off; Quarry foe;
++        /// <summary>For the checks: a beast to be seen as if it were on them.</summary>
++        [System.NonSerialized] public Quarry pretend;
++        /// <summary>How much further back the view stands now for a great beast, metres.</summary>
++        public float StoodOff { get { return off; } }
++
++        /// <summary>Before a beast much greater than they are the view stands back until it can be seen whole, 3 m at the most. Never for a common one, in a room, or in the calm setting.</summary>
++        void StandOff(ref float dist)
++        {
++            float want = 0f;
++            if (foe != null && foe.beast != null && !calm && !indoors && !Walker.Plain)
++            {
++                var b = foe.beast; float great = Mathf.InverseLerp(1.6f, 2.4f, Mathf.Max(b.tall, b.deep * 0.5f));
++                want = great * Mathf.Clamp(3.2f + 1.6f * b.tall + b.half - dist, 0f, 3f);
++            }
++            off = Mathf.Lerp(off, want, 1f - Mathf.Exp(-1.8f * Time.deltaTime)); if (off < 0.005f && want <= 0f) off = 0f; dist += off;
++        }
++
++        /// <summary>The nearest beast that is on them, within 12 m.</summary>
++        Quarry Nearest(Vector3 feet)
++        {
++            if (pretend != null) return pretend;
++            Quarry one = null; float near = 12f; var herd = Hunts.Here != null ? Hunts.Here.Herd : null;
++            if (herd != null) foreach (var q in herd.all) if (q.Fights) { float d = q.Edge(feet); if (d < near) { near = d; one = q; } }
++            return one;
++        }
++
+         /// <summary>
+         /// In the air: further back and wider as they go faster, a little ahead of them, and lifted over ground that rises
+         /// behind. The horizon stays level, and every change takes its time.
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/GaitTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/GaitTour.cs
+index 7692307..e6fd37b 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/GaitTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/GaitTour.cs
+@@ -36,7 +36,7 @@ namespace AscendantDao.Game
+         }
+ 
+         /// <summary>A level way of so many metres with nothing in it, as near as there is one.</summary>
+-        static bool Level(Vector3 near, float far, out Vector3 from, out Vector3 to)
++        internal static bool Level(Vector3 near, float far, out Vector3 from, out Vector3 to)
+         {
+             for (float r = 0f; r <= 90f; r += 6f)
+                 for (int a = 0; a < (r == 0f ? 1 : 12); a++)
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
+new file mode 100644
+index 0000000..85f60b7
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
+@@ -0,0 +1,139 @@
++// How the cultivator starts, stops and is followed, in the packaged game, by a keyboard of its own:
++//
++//   AscendantDao.exe -savecheck moves -testcultivator -account <dir> -out <dir> [-shots]
++//   the same with -plainmoves: everything as it was before. Then the lines marked (new) must say FAIL, or this check sees nothing.
++//
++// savecheck-moves.txt: PASS, FAIL, or LOOK for what could not be tried here.
++using System;
++using System.Collections;
++using System.Collections.Generic;
++using System.Globalization;
++using System.IO;
++using UnityEngine;
++using UnityEngine.InputSystem;
++using UnityEngine.InputSystem.LowLevel;
++
++namespace AscendantDao.Game
++{
++    public sealed partial class MoveTour : MonoBehaviour
++    {
++        SaveKeeper k; Walker w; FollowCamera eye; string dir; bool shots; readonly List<string> said = new List<string>(); Vector3 from, to; float yaw;
++
++        void Say(bool good, string what) { said.Add((good ? "PASS " : "FAIL ") + what); }
++        void Look(string what) { said.Add("LOOK " + what); }
++        static string N(float f, string how = "0.00") { return f.ToString(how, CultureInfo.InvariantCulture); }
++        static float Flat(Vector3 d) { d.y = 0f; return d.magnitude; }
++        static void Press(params Key[] keys) { InputSystem.QueueStateEvent(Keyboard.current, new KeyboardState(keys)); }
++        IEnumerator Until(Func<bool> so, float seconds) { float end = Time.realtimeSinceStartup + seconds; while (!so() && Time.realtimeSinceStartup < end) yield return null; }
++        IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "moves-" + what + ".png")); yield return new WaitForSeconds(0.4f); }
++        IEnumerator Stand() { Press(); w.steerTo = null; w.steerRun = false; w.Teleport(from + Vector3.up * 0.05f, yaw); eye.yaw = yaw; eye.pitch = 16f; yield return new WaitForSeconds(0.6f); }
++
++        static GameObject Slab(Vector3 at, Vector3 size, Quaternion turned) { var go = new GameObject("Check slab"); go.transform.SetPositionAndRotation(at, turned); go.AddComponent<BoxCollider>().size = size; Physics.SyncTransforms(); return go; }
++
++        public IEnumerator Run(SaveKeeper keeper, string file)
++        {
++            k = keeper; w = k.rig.walker; eye = k.rig.follow; dir = Path.GetDirectoryName(file); shots = Route.Flag("-shots");
++            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; if (Keyboard.current == null) InputSystem.AddDevice<Keyboard>();
++            yield return Until(() => k.Living && !k.rig.Holding, 120f); yield return new WaitForSeconds(1.5f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false; k.clock.hour = 10f; w.enabled = true;
++            if (!GaitTour.Level(w.transform.position, 24f, out from, out to)) { Say(false, "no level way of 24 m near " + w.transform.position.ToString("0")); End(file); yield break; }
++            yaw = Quaternion.LookRotation(to - from).eulerAngles.y; eye.calm = false; eye.handsOff = true;
++            yield return Steps(); yield return Roofs(); yield return Great(); yield return Bank();
++            End(file);
++        }
++
++        void End(string file) { Press(); File.WriteAllText(file, string.Join("\n", said) + "\n"); Application.Quit(said.Exists(s => s.StartsWith("FAIL")) ? 1 : 0); }
++
++        // ------------------------------------------------------------ on foot
++
++        IEnumerator Steps()
++        {
++            yield return Stand(); var at = w.transform.position; float began = Time.time, full = -1f, most = 0f; var last = at; Press(Key.W, Key.LeftShift);
++            // The key is heard a frame or so after it is pressed: the time runs from the first movement.
++            yield return Until(() => Flat(w.transform.position - at) > 0.002f, 2f); began = Time.time - Time.deltaTime; last = at; bool first = true; float leap = 0f;
++            for (float end = Time.time + 1f; Time.time < end;)
++            {
++                float speed = Flat(w.transform.position - last) / Mathf.Max(0.0001f, Time.deltaTime); last = w.transform.position; if (first) { first = false; leap = speed; }
++                most = Mathf.Max(most, speed); if (full < 0f && speed > w.runSpeed * 0.95f) full = Time.time - began; yield return null;
++            }
++            Say(full > 0.05f && full < 0.25f && leap < w.runSpeed * 0.8f, "(new) a run gathers: " + N(leap, "0.0") + " m/s in its first frame, a full run after " + N(full) + " s");
++            Say(Mathf.Abs(most - w.runSpeed) < 0.6f, "and is as fast as ever: " + N(most, "0.0") + " m/s");
++            Press(); yield return null; yield return null; at = w.transform.position; began = Time.time; last = at; float still = -1f;
++            for (float end = Time.time + 0.8f; Time.time < end;) { yield return null; if (still < 0f && Flat(w.transform.position - last) < 0.001f) still = Time.time - began; last = w.transform.position; }
++            Say(still >= 0f && still < 0.25f && Flat(last - at) < 0.6f, "let go, they are at rest after " + N(still) + " s and " + N(Flat(last - at)) + " m");
++
++            // What leads them is not eased: a step in a fight must go as far in its time as before.
++            yield return Stand(); at = w.transform.position; w.steerRun = true; w.steerTo = to; yield return null; at = w.transform.position; began = Time.time; yield return new WaitForSeconds(0.2f);
++            float led = Flat(w.transform.position - at) / Mathf.Max(0.01f, Time.time - began); w.steerTo = null; Say(led > w.runSpeed * 0.93f, "led, as in a fight, they are at " + N(led, "0.0") + " m/s from the first moment");
++            Press(Key.W, Key.LeftShift); yield return new WaitForSeconds(0.6f); w.frozen = true; yield return null; at = w.transform.position; yield return new WaitForSeconds(0.2f); float slid = Flat(w.transform.position - at); w.frozen = false;
++            Say(slid < 0.02f, "held still by a blow or a page they do not slide on: " + N(slid) + " m"); yield return Stand();
++        }
++
++        IEnumerator Roofs()
++        {
++            yield return Stand(); if (eye.indoors) { Look("there is a roof over the level way: beam and roof not tried"); yield break; }
++            var up = w.transform.position + Vector3.up * 3.2f; var flat = Quaternion.Euler(0, yaw, 0); bool taken = false;
++            var beam = Slab(up, new Vector3(8f, 0.3f, 0.35f), flat); for (float end = Time.time + 1.2f; Time.time < end;) { yield return null; taken |= eye.indoors; }
++            Say(!taken, "(new) a beam overhead does not pull the camera in"); yield return Shot("beam"); Destroy(beam); yield return new WaitForSeconds(0.6f);
++            var roof = Slab(up, new Vector3(6f, 0.3f, 6f), flat); yield return Until(() => eye.indoors, 1.5f); bool into = eye.indoors; yield return new WaitForSeconds(0.5f); into &= eye.indoors; Destroy(roof);
++            yield return null; yield return Until(() => !eye.indoors, 1.5f); Say(into && !eye.indoors, "a real roof does, and it goes out again when the roof is gone: " + into + ", " + !eye.indoors); yield return new WaitForSeconds(0.6f);
++        }
++
++        IEnumerator Great()
++        {
++            yield return Stand(); yield return new WaitForSeconds(1f);
++            foreach (var id in new[] { "greyWolf", "terror_frostpeak" })
++            {
++                var asked = Resources.LoadAsync<GameObject>("Monsters/" + id); yield return asked; if (asked.asset == null) { Look(id + " is not in this pack: the view before it not tried"); continue; }
++                var body = Instantiate((GameObject)asked.asset, from + Quaternion.Euler(0, yaw, 0) * Vector3.forward * 6f, Quaternion.Euler(0, yaw + 180f, 0)); var q = new Quarry { beast = body.GetComponent<Beast>() };
++                bool great = id != "greyWolf"; eye.pretend = q; yield return new WaitForSeconds(3f); float off = eye.StoodOff, far = Vector3.Distance(eye.transform.position, w.transform.position + Vector3.up * eye.height); yield return Shot("before-" + id);
++                Say(great ? off > 0.8f && off <= 3.01f : off < 0.05f, (great ? "(new) " : "") + "before " + id + ", " + N(q.beast.tall, "0.0") + " m high, the view stands " + N(off, "0.0") + " m further back, " + N(far, "0.0") + " in all");
++                if (great) { eye.calm = true; yield return new WaitForSeconds(3f); Say(eye.StoodOff < 0.05f, "in the calm setting it does not: " + N(eye.StoodOff, "0.0")); eye.calm = false; }
++                eye.pretend = null; Destroy(body); yield return new WaitForSeconds(2.5f); Say(eye.StoodOff < 0.05f, "and comes back when it is gone: " + N(eye.StoodOff));
++            }
++        }
++
++        // ------------------------------------------------------------ along a bank
++
++        static bool Floor(Vector3 p, out Vector3 on)
++        {
++            RaycastHit hit; bool got = Physics.Raycast(p + Vector3.up * 3f, Vector3.down, out hit, 9f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore); on = hit.point; return got && hit.collider is TerrainCollider && hit.normal.y > 0.75f;
++        }
++
++        /// <summary>Whether a step this way from there goes in too deep, as Walker asks it.</summary>
++        static bool Deep(Vector3 at, float way) { Vector3 on; var p = at + Quaternion.Euler(0, way, 0) * Vector3.forward * 0.45f; return Floor(p, out on) && Waters.TooDeep(at, on, Waters.Wade); }
++
++        /// <summary>Whether it would have stopped them before: along the map's own two lines, all that was tried then, it is too deep as well.</summary>
++        static bool Stops(Vector3 at, float way) { var d = Quaternion.Euler(0, way, 0) * Vector3.forward; return Deep(at, way) && Deep(at, d.x > 0f ? 90f : -90f) && Deep(at, d.z > 0f ? 0f : 180f); }
++
++        /// <summary>A place in the shallows with the deep on one side, and the way straight in. Looked for round where they are.</summary>
++        IEnumerator Shore(Vector3 near, Action<Vector3, float> found)
++        {
++            for (float r = 6f; r < 230f; r += 5f)
++            {
++                yield return null; int many = Mathf.CeilToInt(r * 0.9f);
++                for (int a = 0; a < many; a++)
++                {
++                    Vector3 on; bool hot; if (!Floor(near + Quaternion.Euler(0, a * 360f / many, 0) * Vector3.forward * r, out on)) continue; float deep = Waters.Over(on, out hot) - on.y; if (hot || deep < 0.5f || deep > Waters.Wade) continue;
++                    // The middle of the ways that are too deep; a third of the round at least, so that it is a bank and not a hole.
++                    var sum = Vector3.zero; int wet = 0; for (int h = 0; h < 24; h++) if (Deep(on, h * 15f)) { wet++; sum += Quaternion.Euler(0, h * 15f, 0) * Vector3.forward; }
++                    if (wet < 6 || wet > 13 || sum.magnitude < 3f) continue; float inward = Mathf.Atan2(sum.x, sum.z) * Mathf.Rad2Deg; if (!Stops(on, inward + 35f) || !Stops(on, inward - 35f)) continue;
++                    found(on, inward); yield break;
++                }
++            }
++        }
++
++        IEnumerator Bank()
++        {
++            yield return Stand(); Vector3 at = Vector3.zero; float inward = 0f; bool got = false; yield return Shore(from, (p, way) => { at = p; inward = way; got = true; });
++            if (!got) { Look("no slanting bank within 230 m of " + from.ToString("0") + ": sliding along one was not tried"); yield break; }
++            float worst = 99f; string each = ""; bool drowned = false;
++            foreach (float turn in new[] { 35f, -35f })
++            {
++                w.Teleport(at + Vector3.up * 0.1f, inward + turn); eye.yaw = inward + turn; yield return new WaitForSeconds(0.5f); var start = w.transform.position; Press(Key.W);
++                for (float end = Time.time + 2f; Time.time < end;) { yield return null; bool hot; drowned |= Waters.Over(w.transform.position, out hot) - w.transform.position.y > Waters.Wade + 0.35f; }
++                Press(); float went = Flat(w.transform.position - start); worst = Mathf.Min(worst, went); each += (each == "" ? "" : " and ") + N(went, "0.0"); yield return Shot("bank" + (turn > 0f ? "-right" : "-left")); yield return new WaitForSeconds(0.3f);
++            }
++            Say(worst > 0.9f, "(new) walked slantwise at a bank at " + at.ToString("0") + " they go along it: " + each + " m in 2 s"); Say(!drowned, "and never in over the chest"); yield return Stand();
++        }
++    }
++}
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
+index edec640..ec76ff9 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
+@@ -271,10 +271,27 @@ namespace AscendantDao.Game
+             if (follow != null)
+             {
+                 // Under a roof: the camera comes in close and keeps inside the walls.
+-                follow.indoors = Underground.Now != null || Doorway.Hall != null || Physics.Raycast(walker.transform.position + Vector3.up * 1.2f, Vector3.up, 6f, FollowCamera.Solid, QueryTriggerInteraction.Ignore);
++                follow.indoors = Underground.Now != null || Doorway.Hall != null || Roofed();
+             }
+         }
+ 
++        readonly bool[] bare = new bool[4]; int looks, changed; float changing; bool roofed;
++
++        /// <summary>
++        /// A roof, and not only a beam or a branch: over them, and at most to one side open to the sky a step away. A side with
++        /// a wall before it counts as covered. One side is looked at each frame, and it must hold for a moment before the camera follows.
++        /// </summary>
++        bool Roofed()
++        {
++            var head = walker.transform.position + Vector3.up * 1.2f; bool over = Physics.Raycast(head, Vector3.up, 6f, FollowCamera.Solid, QueryTriggerInteraction.Ignore); if (Walker.Plain) return over;
++            looks = (looks + 1) & 3; var side = Quaternion.Euler(0, looks * 90f, 0) * Vector3.forward;
++            bare[looks] = over && !Physics.Raycast(head, side, 1.1f, Ground, QueryTriggerInteraction.Ignore) && !Physics.Raycast(head + side, Vector3.up, 6f, FollowCamera.Solid, QueryTriggerInteraction.Ignore);
++            int open = 0; foreach (var b in bare) if (b) open++;
++            if ((over && open < 2) == roofed) { changing = 0f; changed = 0; return roofed; }
++            changing += Time.deltaTime; if (++changed >= 5 && changing >= 0.15f) { roofed = !roofed; changing = 0f; changed = 0; }
++            return roofed;
++        }
++
+         /// <summary>On or off the mount. Refused where no one rides, or when the beast is not close.</summary>
+         public bool ToggleMount()
+         {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
+index a9a9a4f..a1fe7e8 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveCheck.cs
+@@ -257,6 +257,7 @@ namespace AscendantDao.Game
+             if (mode == "dao") { yield return Dao(k, file); yield break; }
+             if (mode == "through") { yield return Through(k, file); yield break; }
+             if (mode == "frames") { yield return Frames(k, file); yield break; }
++            if (mode == "moves") { yield return gameObject.AddComponent<MoveTour>().Run(k, file); yield break; }
+             if (mode == "gaits") { yield return gameObject.AddComponent<GaitTour>().Run(k, file); yield break; }
+             var text = "engine " + (k.Engine == null ? "none" : k.Engine.State.ToString()) + "\nshowing " + (k.Cultivation == null ? "nothing" : k.Cultivation.Showing) + "\n" + Life(k);
+             if (k.Hud.MenuOpen) { yield return Shot("away"); k.Engine.DismissAway(); k.Hud.CloseAll(); }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
+index feae5db..515c822 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
+@@ -52,6 +52,13 @@ namespace AscendantDao.Game
+         // Gear meshes extend along -Z. The player's sockets use +Y.
+         static readonly Quaternion GearRotation = Quaternion.Euler(90f, 0f, 0f);
+         float fallSpeed, saying;
++        /// <summary>How fast their own legs carry them now, and which way they went last: a run gathers and runs out (Gathered).</summary>
++        float pace; Vector3 heading = Vector3.forward; bool led; int bank = 1;
++        /// <summary>Metres a second gained and lost in a second: a full run after 0.12 s and at rest in 0.08; a beast is heavier.</summary>
++        const float Gather = 52f, RunOut = 78f, GatherRiding = 25f, RunOutRiding = 62f;
++        /// <summary>For the checks, to see that they can fail: everything as it was before the run gathered (`-plainmoves`).</summary>
++        static bool plain, askedPlain;
++        internal static bool Plain { get { if (!askedPlain) { askedPlain = true; plain = Route.Flag("-plainmoves"); } return plain; } }
+         /// <summary>A real fall: this fast, and nothing under the feet. Running down a steep hill they leave the ground at every other step, as fast, but never far from it.</summary>
+         const float Falling = -8f, Clear = 0.9f;
+         bool falling;
+@@ -118,6 +125,8 @@ namespace AscendantDao.Game
+             else Sheath(Drawn);
+         }
+ 
++        void OnDisable() { pace = 0f; }
++
+         // Evaluate after animation. Contact occurs at different phases for
+         // each rig. A skipped frame must still complete the handoff.
+         internal void LateUpdate()
+@@ -168,7 +177,7 @@ namespace AscendantDao.Game
+             body.enabled = false;
+             transform.SetPositionAndRotation(at, Quaternion.Euler(0, facingDeg, 0));
+             body.enabled = true;
+-            fallSpeed = 0; falling = false;
++            fallSpeed = 0; falling = false; pace = 0f;
+             Flying = Landing = false;
+         }
+ 
+@@ -180,7 +189,7 @@ namespace AscendantDao.Game
+         {
+             if (Flying) { Landing = !Landing; return true; }
+             if (world == null || riding != null || Underground.Now != null) return false;
+-            Flying = true; Landing = false;
++            Flying = true; Landing = false; pace = 0f;
+             flight = Vector3.up * 8f; // clear of the ground at once
+             return true;
+         }
+@@ -260,15 +269,16 @@ namespace AscendantDao.Game
+             var move = Quaternion.Euler(0, yaw, 0) * new Vector3(input.x, 0, input.y);
+             bool landed = body.isGrounded && falling, sinks = body.velocity.y < Falling * 0.5f; // one caught between two rocks is not grounded, and does not fall either
+             falling = !body.isGrounded && sinks && (falling || fallSpeed < Falling && !Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, 0.3f + Clear, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore));
+-            float speed = move.magnitude * (riding != null ? (run ? rideSpeed : trotSpeed) : (run ? runSpeed : walkSpeed));
++            float want = move.magnitude * (riding != null ? (run ? rideSpeed : trotSpeed) : (run ? runSpeed : walkSpeed)), speed = Gathered(want);
++            if (want > 0.01f) heading = move.normalized;
+             if (move.sqrMagnitude > 0.0004f)
+             {
+                 var face = Quaternion.LookRotation(move.normalized, Vector3.up);
+                 transform.rotation = Quaternion.Slerp(transform.rotation, face, 1 - Mathf.Exp(-12 * Time.deltaTime));
+             }
+             fallSpeed = body.isGrounded ? -2f : fallSpeed - 20f * Time.deltaTime;
+-            var step = move.normalized * speed * Time.deltaTime;
+-            step = Within(step, 2.5f, 6f); speed *= 1f - Turned; if (speed > 0f) step = Ashore(step);
++            var step = heading * speed * Time.deltaTime;
++            step = Within(step, 2.5f, 6f); speed *= 1f - Turned; want *= 1f - Turned; if (speed > 0f) step = Ashore(step);
+             body.Move(step + Vector3.up * (fallSpeed * Time.deltaTime));
+             if (figure != null && riding != null)
+             {
+@@ -277,18 +287,32 @@ namespace AscendantDao.Game
+             }
+             else if (figure != null)
+             {
+-                if (speed > 0.1f) figure.Yield();
++                // Which clip by what they want: a run that is only gathering is a run already, and one that runs out is at rest.
++                if (want > 0.1f) figure.Yield();
+                 else if (landed && !figure.Busy) figure.Settle("JumpLand", 0.08f, 0.35f, 1.5f);
+                 // At the pace that keeps a planted foot where it was put: the clips are made for these speeds (unity/tools/player-gaits.mjs) at the model's own size.
+                 float pace = speed / Mathf.Max(0.1f, figure.transform.lossyScale.y);
+                 if (falling && figure.Has("JumpAir")) figure.Loop("JumpAir", 0.2f);
+-                else if (speed > 3.5f) figure.Loop("Run", 0.18f, Mathf.Clamp(pace / RunMade, 0.5f, 1.6f), figure.TargetClip == "Walk");
+-                else if (speed > 0.1f) figure.Loop("Walk", 0.18f, Mathf.Clamp(pace / WalkMade, 0.3f, 1.8f), figure.TargetClip == "Run");
++                else if (want > 3.5f) figure.Loop("Run", 0.18f, Mathf.Clamp(pace / RunMade, 0.5f, 1.6f), figure.TargetClip == "Walk");
++                else if (want > 0.1f) figure.Loop("Walk", 0.18f, Mathf.Clamp(pace / WalkMade, 0.3f, 1.8f), figure.TargetClip == "Run");
+                 else if (pose == null && !Drawn && Time.time < saying && figure.Has("Talk")) figure.Loop("Talk", 0.3f);
+                 else figure.Loop(pose != null && !Drawn && figure.Has(pose) ? pose : "Idle", 0.25f);
+             }
+         }
+ 
++        /// <summary>
++        /// The speed of this frame on the way to the one they want. Only what the player's own hands steer is eased: a step in a
++        /// fight, a step aside, a craft and every check that leads them go as fast and as far as ever, and a page or a blow
++        /// stops them where they stand.
++        /// </summary>
++        float Gathered(float want)
++        {
++            if (Plain || steerTo.HasValue || frozen) { led = steerTo.HasValue; return pace = frozen && !led ? 0f : want; }
++            if (led) { led = false; if (want <= 0f) pace = 0f; }
++            if (riding == null) pace = Mathf.Min(pace, runSpeed);
++            bool more = want > pace; return pace = Mathf.MoveTowards(pace, want, (riding != null ? more ? GatherRiding : RunOutRiding : more ? Gather : RunOut) * Time.deltaTime);
++        }
++
+         /// <summary>How much of the way they want to go the border of the world is keeping them from: 0 none, 1 all of it (Outskirts.cs says so).</summary>
+         public float Turned { get; private set; }
+ 
+@@ -304,10 +328,23 @@ namespace AscendantDao.Game
+         Vector3 Ashore(Vector3 step)
+         {
+             if (Dry(step)) return step;
++            if (!Plain)
++            {
++                // Along the bank, whichever way it runs: the least turn that keeps them out, to the side they were going round by first.
++                foreach (float turn in Turns)
++                    for (int k = 0; k < 2; k++)
++                    {
++                        int side = k == 0 ? bank : -bank; var by = Quaternion.Euler(0, side * turn, 0) * step * Mathf.Cos(turn * Mathf.Deg2Rad);
++                        if (Dry(by)) { bank = side; return by; }
++                    }
++                return Vector3.zero;
++            }
+             var along = new Vector3(step.x, 0, 0); if (Dry(along)) return along;
+             along = new Vector3(0, 0, step.z); return Dry(along) ? along : Vector3.zero;
+         }
+ 
++        static readonly float[] Turns = { 15f, 30f, 45f, 60f, 72f };
++
+         bool Dry(Vector3 step)
+         {
+             if (step.sqrMagnitude < 1e-10f) return true;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs.meta b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs.meta
+new file mode 100644
+index 0000000..1789aca
+--- /dev/null
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs.meta
+@@ -0,0 +1,2 @@
++fileFormatVersion: 2
++guid: baef0f7050a14abb895aa2eedc3140ef

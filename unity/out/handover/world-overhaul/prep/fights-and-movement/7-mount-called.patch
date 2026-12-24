@@ -1,0 +1,289 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/BeastMotion.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/BeastMotion.cs
+index 3b97404..57d1131 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/BeastMotion.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/BeastMotion.cs
+@@ -23,8 +23,11 @@ namespace AscendantDao.Game
+         readonly Vector3[] paw = new Vector3[4];
+         float travel;
+         int[] loose; Vector3[] give; // the points of tail, wings and head, and how far each goes with its part (x tail, y wings, z head)
++        bool sunk;
+         Renderer skin; float facing, turn, glance, look, unit;
+         internal bool HasStride => gait != null;
++        /// <summary>How far it has let itself down to wait, 0 to 1 (Mount.cs): the body sinks between its legs and the head goes low. Its paws stay where they are. Only for one whose legs can bend.</summary>
++        [System.NonSerialized] public float settled;
+         internal float Rise(float seat)
+         {
+             if (!ready) return 0;
+@@ -127,7 +130,7 @@ namespace AscendantDao.Game
+                 if (g.z > 0)
+                 {
+                     float a = look * g.z, c = Mathf.Cos(a), s = Mathf.Sin(a), neck = gait.bounds.center.z + 0.38f * unit, x = p.x, z = p.z - neck;
+-                    p.x = x * c + z * s; p.z = neck - x * s + z * c; p.y += g.z * unit * 0.012f * Mathf.Sin(t * 2.2f);
++                    p.x = x * c + z * s; p.z = neck - x * s + z * c; p.y += g.z * unit * (0.012f * Mathf.Sin(t * 2.2f) - 0.07f * settled);
+                 }
+                 moved[i] = p;
+             }
+@@ -182,15 +185,15 @@ namespace AscendantDao.Game
+                 bob = Mathf.Abs(s) * 0.05f * h;
+                 roll = s * 0.05f;
+             }
+-            if (gait) bob += basePos.y * (squash - 1);
++            if (gait) bob += basePos.y * (squash - 1) - settled * 0.13f * h;
+             transform.localPosition = basePos + Vector3.up * (bob / Mathf.Max(0.0001f, transform.parent != null ? transform.parent.lossyScale.y : 1));
+             transform.localRotation = Quaternion.Euler(pitch * Mathf.Rad2Deg, 0, roll * Mathf.Rad2Deg) * baseRot;
+             float side = 1 / Mathf.Sqrt(squash);
+             transform.localScale = new Vector3(baseScale.x * side, baseScale.y * squash, baseScale.z * side);
+-            if (gait && (speed > .001f || travel != 0))
++            if (gait && (speed > .001f || travel != 0 || settled > 0f || sunk))
+             {
+                 Stride(bob - basePos.y * (squash - 1));
+-                if (speed <= .001f) travel = 0;
++                if (speed <= .001f) travel = 0; sunk = settled > 0f; // once more when it is up again, or the paws would stay stretched
+             }
+             if (gait && loose.Length > 0 && skin.isVisible) Follow();
+         }
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs
+index 0e2990e..91de0ab 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Mount.cs
+@@ -29,7 +29,7 @@ namespace AscendantDao.Game
+         public void Ride(Walker w)
+         {
+             if (rider != null || w == null || w.riding != null) return;
+-            rider = w;
++            rider = w; coming = false;
+             w.riding = this;
+             posing = w;
+             transform.SetParent(w.transform, true);
+@@ -178,8 +178,11 @@ namespace AscendantDao.Game
+         /// </summary>
+         void Update()
+         {
+-            if (master == null || rider != null || posing != null || !master.enabled && !master.handsFull || master.Flying) { going = false; standing.Forget(); return; }
++            if (back == null) back = GetComponentInChildren<BeastMotion>();
++            if (master == null || rider != null || posing != null || !master.enabled && !master.handsFull || master.Flying) { going = coming = false; standing.Forget(); Rest(false); return; }
+             var you = master.transform.position;
++            if (coming) { Rest(false); Come(you); return; }
++            Rest(!going);
+             if (going) Go(you);
+             if (Time.time < look) return; look = Time.time + Look;
+             var at = transform.position; var off = at - you; off.y = 0f; if (off.magnitude > 6f) { standing.Forget(); return; }
+@@ -203,6 +206,97 @@ namespace AscendantDao.Game
+             if (found) { going = true; nowhere = false; gaveUp = Time.time + 6f; } else { if (!nowhere) NoRoom++; nowhere = true; rested = Time.time + 3f; }
+         }
+ 
++        // ------------------------------------------------------------ called
++
++        const float Near = 3.7f, Far = 24f, Patience = 25f; // Rig mounts within 4 m
++        bool coming, fetched; float calledAt, better, closest, tried; int round = 1; float waited; Vector3 waitedAt;
++        /// <summary>On its way to them.</summary>
++        public bool Coming { get { return coming; } }
++        /// <summary>For the checks: how often it was set down behind them.</summary>
++        public int Fetched { get; private set; }
++        /// <summary>What to tell them when it cannot come (Rig).</summary>
++        [System.NonSerialized] public System.Action<string> tell;
++
++        /// <summary>Come here. It walks if it can; if the way is long or shut it is behind them as soon as nobody sees it go.</summary>
++        public void Call()
++        {
++            if (rider != null || master == null) return; if (coming) return;
++            coming = true; going = fetched = false; calledAt = better = Time.time; closest = float.MaxValue; tried = 0f;
++        }
++
++        /// <summary>Whether the camera has it in the picture, with nothing solid before it. Leaves have no shape: behind them it counts as seen.</summary>
++        static bool Seen(Vector3 at)
++        {
++            var eye = Camera.main; if (eye == null) return false; bool any = false;
++            foreach (float up in new[] { 0.3f, 1.5f })
++            {
++                var p = at + Vector3.up * up; var v = eye.WorldToViewportPoint(p); if (v.z < 0f || v.z > 160f || v.x < -0.12f || v.x > 1.12f || v.y < -0.12f || v.y > 1.12f) continue;
++                RaycastHit hit; any |= !Physics.Linecast(eye.transform.position, p, out hit, Fixed, QueryTriggerInteraction.Ignore) || (hit.point - p).sqrMagnitude < 2.2f;
++            }
++            return any;
++        }
++
++        void Come(Vector3 you)
++        {
++            var at = transform.position; var d = you - at; float up = Mathf.Abs(d.y); d.y = 0f; float far = d.magnitude;
++            if (Vector3.Distance(you, at) < Near && up < 1.8f && Open(you, at)) { coming = false; look = 0f; standing.Forget(); return; } // the last steps to a clear place are its own (Update)
++            if (Time.time - calledAt > Patience) { coming = false; if (tell != null) tell("Your mount can find no way to you here."); return; }
++            if (far < closest - 0.5f) { closest = far; better = Time.time; }
++            bool stuck = Time.time - better > 1.6f;
++            // Too far, or no way on: set down behind them. Again only if it is stuck there too.
++            if ((stuck || far > Far) && (!fetched || stuck) && Time.time >= tried && !Seen(at))
++            {
++                tried = Time.time + 0.4f; Vector3 to; float yaw;
++                if (Behind(you, out to, out yaw)) { transform.SetPositionAndRotation(to, Quaternion.Euler(0, yaw, 0)); fetched = true; Fetched++; closest = float.MaxValue; better = Time.time; return; }
++            }
++            if (up > 6f || far < 0.01f) return;
++            Trot(d / far, far > 10f ? 7f : far > 6f ? 4.5f : 2.4f);
++        }
++
++        static readonly float[] Bends = { 0f, 30f, 60f, 90f, 115f };
++        /// <summary>A step that way, or round what stands before it, by one side as long as that goes on.</summary>
++        void Trot(Vector3 way, float pace)
++        {
++            var at = transform.position; float step = pace * Mathf.Min(Time.deltaTime, 0.05f);
++            foreach (float bend in Bends)
++                for (int k = 0; k < (bend == 0f ? 1 : 2); k++)
++                {
++                    int side = k == 0 ? round : -round; var go = Quaternion.Euler(0, side * bend, 0) * way; float y;
++                    var ahead = at + go * 1.2f; bool hot; if (!Floor(ahead, out y) || Mathf.Abs(y - at.y) > 1f || Waters.Over(new Vector3(ahead.x, y, ahead.z), out hot) - y > (hot ? -0.05f : 0.8f) || Shut(at, go)) continue;
++                    var to = at + go * step; if (!Floor(to, out y)) continue; to.y = y; if (bend > 0f) round = side;
++                    transform.SetPositionAndRotation(to, Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(go), 1f - Mathf.Exp(-6f * Time.deltaTime))); return;
++                }
++        }
++
++        /// <summary>Something built or grown right before it. The ground is Floor's to judge.</summary>
++        static bool Shut(Vector3 at, Vector3 go)
++        {
++            int n = Physics.SphereCastNonAlloc(at + Vector3.up * 1f, Body * 0.8f, go, met, HalfLong + 0.3f, Fixed, QueryTriggerInteraction.Ignore);
++            for (int i = 0; i < n; i++) if (met[i].distance > 0f && !(met[i].collider is TerrainCollider)) return true;
++            return false;
++        }
++
++        /// <summary>A place behind them, out of the picture, with room for it and no wall between.</summary>
++        bool Behind(Vector3 you, out Vector3 to, out float yaw)
++        {
++            var eye = Camera.main; float back = (eye != null ? eye.transform.eulerAngles.y : master.transform.eulerAngles.y) + 180f;
++            foreach (float r in new[] { 15f, 11f, 8f })
++                foreach (float a in new[] { 40f, -40f, 60f, -60f, 25f, -25f, 80f, -80f }) // never straight behind: it would walk through the lens
++                {
++                    var p = you + Quaternion.Euler(0, back + a, 0) * Vector3.forward * r; yaw = back + a + 180f;
++                    RaycastHit hit; if (!Physics.Raycast(p + Vector3.up * 4f, Vector3.down, out hit, 9f, Fixed, QueryTriggerInteraction.Ignore)) continue; p.y = hit.point.y;
++                    if (Fits(p, yaw, you, out to) && Mathf.Abs(to.y - you.y) < 4f && Open(you, to) && !Seen(to)) return true;
++                }
++            to = you; yaw = 0f; return false;
++        }
++
++        /// <summary>Left standing a good while, it lets itself down to wait; it is up again before it takes a step or a rider.</summary>
++        void Rest(bool still)
++        {
++            if (back == null) return; if ((transform.position - waitedAt).sqrMagnitude > 0.0004f) { waitedAt = transform.position; still = false; }
++            waited = still ? waited + Time.deltaTime : 0f; back.settled = Mathf.MoveTowards(back.settled, waited > 20f && !Walker.Plain ? 1f : 0f, Time.deltaTime * (waited > 20f ? 0.4f : 3f));
++        }
++
+         /// <summary>Whether it can walk straight there: no wall, and not over the cultivator, unless it is in them already.</summary>
+         bool Way(Vector3 from, Vector3 to, Vector3 you)
+         {
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
+index 14cba51..0403880 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
+@@ -37,7 +37,7 @@ namespace AscendantDao.Game
+             yield return Until(() => k.Living && !k.rig.Holding, 120f); yield return new WaitForSeconds(1.5f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false; k.clock.hour = 10f; w.enabled = true;
+             if (!GaitTour.Level(w.transform.position, 24f, out from, out to)) { Say(false, "no level way of 24 m near " + w.transform.position.ToString("0")); End(file); yield break; }
+             yaw = Quaternion.LookRotation(to - from).eulerAngles.y; eye.calm = false; eye.handsOff = true;
+-            yield return Steps(); yield return Roofs(); yield return Great(); yield return Bank(); yield return Aloft();
++            yield return Steps(); yield return Roofs(); yield return Great(); yield return Bank(); yield return Aloft(); yield return Called();
+             End(file);
+         }
+ 
+@@ -131,6 +131,52 @@ namespace AscendantDao.Game
+             Press(); w.Teleport(from + Vector3.up * 0.05f, yaw); yield return new WaitForSeconds(0.5f);
+         }
+ 
++        // ------------------------------------------------------------ the mount
++
++        IEnumerator Use() { Press(Key.E); yield return new WaitForSeconds(0.1f); Press(); yield return null; }
++
++        bool shown;
++        /// <summary>Asked of the picture itself and not of Mount: whether any of the animal is within it, walls or no walls.</summary>
++        static bool InPicture(Mount m) { var planes = GeometryUtility.CalculateFrustumPlanes(Camera.main); foreach (var r in m.GetComponentsInChildren<MeshRenderer>()) if (GeometryUtility.TestPlanesAABB(planes, r.bounds)) return true; return false; }
++
++        /// <summary>Calls it and follows it until it is there: the furthest it went in one frame while in the picture, and how long it took.</summary>
++        IEnumerator Comes(Mount m, float seconds, Action<bool, float, float> done)
++        {
++            yield return Use(); bool called = m.Coming; var last = m.transform.position; float began = Time.time, leap = 0f; int fetched = m.Fetched; bool was = InPicture(m); shown = false; var late = new WaitForEndOfFrame();
++            while (Time.time - began < seconds && (m.Coming || Time.time - began < 0.3f)) { yield return late; bool now = InPicture(m); if (m.Fetched != fetched) shown |= was || now; was = now; float went = Flat(m.transform.position - last); last = m.transform.position; if (m.Fetched == fetched) leap = Mathf.Max(leap, went); fetched = m.Fetched; }
++            done(called && Vector3.Distance(m.transform.position, w.transform.position) < 4f, leap, Time.time - began);
++        }
++
++        IEnumerator Called()
++        {
++            var m = k.rig.mount; if (m == null) { Look("there is no mount here"); yield break; }
++            var way = Quaternion.Euler(0, yaw, 0) * Vector3.forward; bool there = false; float leap = 0f, took = 0f; string told = ""; var before = k.rig.tell; k.rig.tell = s => { told = s; before?.Invoke(s); };
++            // In plain sight, 18 m ahead on the level way: it walks.
++            yield return Stand(); m.transform.SetPositionAndRotation(from + way * 18f, Quaternion.Euler(0, yaw + 180f, 0)); yield return new WaitForSeconds(0.3f); int fetched = m.Fetched;
++            yield return Comes(m, 12f, (a, b, c) => { there = a; leap = b; took = c; }); Say(there && m.Fetched == fetched && leap < 0.6f, "(new) called in plain sight it walks up: there " + there + " after " + N(took, "0.0") + " s, at most " + N(leap) + " m in a frame, set down behind " + (m.Fetched - fetched) + " times; they are told: " + told); yield return Shot("called");
++            yield return new WaitForSeconds(2f); yield return Use(); yield return new WaitForSeconds(0.8f); Say(w.riding == m, "(new) and can be mounted: " + k.rig.note); yield return Shot("rides"); if (w.riding != null) { w.riding.Leave(); yield return new WaitForSeconds(1f); }
++            // A long way off behind them, and then behind a wall: out of sight it is fetched, never in the picture.
++            yield return Stand(); m.transform.position = from - way * 90f + Vector3.up * 0.1f; fetched = m.Fetched; yield return Comes(m, 25f, (a, b, c) => { there = a; leap = b; took = c; });
++            Say(there && m.Fetched > fetched && !shown, "(new) from 90 m behind it is there after " + N(took, "0.0") + " s, set down " + (m.Fetched - fetched) + " times, " + (shown ? "IN SIGHT" : "never in sight"));
++            // Where one does not ride, and under a roof, they are told why.
++            yield return Stand(); m.transform.position = from + way * 12f; var no = new GameObject("Check door"); no.transform.position = w.transform.position + Vector3.up; var ball = no.AddComponent<SphereCollider>(); ball.radius = 1f; ball.isTrigger = true; no.AddComponent<NoRide>().why = "a door"; Physics.SyncTransforms(); told = ""; yield return Use();
++            Say(told.Contains("a door") && !m.Coming, "(new) by a door the screen says why: " + told); Destroy(no);
++            var roof = Slab(w.transform.position + Vector3.up * 3.2f, new Vector3(6f, 0.3f, 6f), Quaternion.Euler(0, yaw, 0)); yield return new WaitForSeconds(0.8f); told = ""; yield return Use(); Say(told.Length > 0 && !m.Coming, "(new) and under a roof: " + told); Destroy(roof); yield return new WaitForSeconds(0.6f);
++            // Shut in all round, it gives up and says so.
++            var walls = new List<GameObject>(); for (int i = 0; i < 8; i++) { var turned = Quaternion.Euler(0, yaw + i * 45f, 0); walls.Add(Slab(w.transform.position + turned * Vector3.forward * 5f + Vector3.up, new Vector3(4.6f, 8f, 0.4f), turned)); }
++            m.transform.position = from + way * 14f; told = ""; yield return Comes(m, 30f, (a, b, c) => { there = a; took = c; }); Say(!there && !m.Coming && told.Contains("no way"), "(new) shut in all round, it gives up after " + N(took, "0") + " s and says so: " + told); foreach (var g in walls) Destroy(g);
++            // Left alone it lets itself down, and its paws stay on the ground.
++            var body = m.GetComponentInChildren<BeastMotion>(); m.transform.SetPositionAndRotation(from + way * 5f + Quaternion.Euler(0, yaw, 0) * Vector3.right * 2f, Quaternion.Euler(0, yaw + 90f, 0)); yield return new WaitForSeconds(1f);
++            if (body == null || !body.HasStride) Look("this mount's legs do not bend: its rest was not tried");
++            else
++            {
++                var skin = body.GetComponentInChildren<MeshFilter>(); Func<float> low = () => { float least = 999f; foreach (var p in skin.mesh.vertices) least = Mathf.Min(least, skin.transform.TransformPoint(p).y); return least - m.transform.position.y; };
++                yield return new WaitForEndOfFrame(); float up = low(), high = body.transform.localPosition.y; yield return new WaitForSeconds(25f); yield return new WaitForEndOfFrame(); float down = low(), sank = high - body.transform.localPosition.y; yield return Shot("waits");
++                Say(body.settled > 0.9f && sank > 0.08f && Mathf.Abs(down - up) < 0.05f, "(new) left waiting it lets itself down by " + N(sank) + " m, its paws " + N(down - up) + " m from where they were");
++            }
++            k.rig.tell = before; yield return Stand();
++        }
++
+         // ------------------------------------------------------------ along a bank
+ 
+         static bool Floor(Vector3 p, out Vector3 on)
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
+index ec76ff9..087c65b 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Rig.cs
+@@ -17,6 +17,9 @@ namespace AscendantDao.Game
+         public Controls controls;
+         /// <summary>The last thing the rig did that a player would notice ("dismounted: a door").</summary>
+         public string note = "";
++        /// <summary>Tells the player something on the screen (SaveKeeper).</summary>
++        [System.NonSerialized] public System.Action<string> tell;
++        void Tell(string words) { if (tell != null && !Walker.Plain) tell(words); }
+         public bool Holding { get; private set; }
+         bool flew;
+         readonly Collider[] near = new Collider[16];
+@@ -197,7 +200,7 @@ namespace AscendantDao.Game
+                 if (follow != null) { follow.controls = controls; follow.sensitivity = Settings.LookSensitivity; follow.invertY = Settings.InvertY; follow.calm = Settings.CalmCamera; }
+                 if (!Bench.Active) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
+             }
+-            if (mount != null) { mount.master = walker; Breeze.Walks(mount.transform, 1.5f); }
++            if (mount != null) { mount.master = walker; mount.tell = Tell; Breeze.Walks(mount.transform, 1.5f); }
+             body = walker.GetComponent<CharacterController>();
+             KeepSpawn();
+             if (streamer != null)
+@@ -299,8 +302,16 @@ namespace AscendantDao.Game
+             if (walker.riding != null) { walker.riding.Leave(); note = "dismounted"; return true; }
+             string why;
+             // Refused where the rider would be set down again at once: here, or just ahead.
+-            if (NoRideNear(walker.transform.position, 1.5f, out why) || NoRideNear(walker.transform.position + walker.transform.forward * 1.2f, 1.3f, out why)) { note = "cannot ride here: " + why; return false; }
+-            if (Vector3.Distance(mount.transform.position, walker.transform.position) > 4f) { note = "the mount is too far away"; return false; }
++            if (NoRideNear(walker.transform.position, 1.5f, out why) || NoRideNear(walker.transform.position + walker.transform.forward * 1.2f, 1.3f, out why)) { note = "cannot ride here: " + why; Tell("You cannot ride so close to " + why + "."); return false; }
++            if (Vector3.Distance(mount.transform.position, walker.transform.position) > 4f)
++            {
++                note = "the mount is too far away"; if (Walker.Plain) return false;
++                if (follow != null && follow.indoors) { Tell("There is no room for your mount in here."); return false; }
++                // Not in the middle of a fight, as with the flying sword: it would be a way out of one that was not there before.
++                if (Hunts.Pinned()) return false;
++                if (!mount.Coming) { mount.Call(); note = "called the mount"; Tell("You call your mount."); }
++                return false;
++            }
+             mount.Ride(walker);
+             note = "mounted";
+             return true;
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
+index d445840..827f10d 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SaveKeeper.cs
+@@ -63,7 +63,7 @@ namespace AscendantDao.Game
+         void Awake()
+         {
+             if (Bench.Active || FindAnyObjectByType<CharacterCheck>() != null) { enabled = false; return; }
+-            body = rig.walker.GetComponent<CharacterController>();
++            body = rig.walker.GetComponent<CharacterController>(); rig.tell = words => Hud.Toast(words, 3f);
+             Open();
+         }
+ 

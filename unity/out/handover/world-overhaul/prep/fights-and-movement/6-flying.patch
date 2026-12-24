@@ -1,0 +1,256 @@
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
+index 85f60b7..14cba51 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
+@@ -37,7 +37,7 @@ namespace AscendantDao.Game
+             yield return Until(() => k.Living && !k.rig.Holding, 120f); yield return new WaitForSeconds(1.5f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false; k.clock.hour = 10f; w.enabled = true;
+             if (!GaitTour.Level(w.transform.position, 24f, out from, out to)) { Say(false, "no level way of 24 m near " + w.transform.position.ToString("0")); End(file); yield break; }
+             yaw = Quaternion.LookRotation(to - from).eulerAngles.y; eye.calm = false; eye.handsOff = true;
+-            yield return Steps(); yield return Roofs(); yield return Great(); yield return Bank();
++            yield return Steps(); yield return Roofs(); yield return Great(); yield return Bank(); yield return Aloft();
+             End(file);
+         }
+ 
+@@ -92,6 +92,45 @@ namespace AscendantDao.Game
+             }
+         }
+ 
++        // ------------------------------------------------------------ in the air
++
++        IEnumerator Level(float seconds, Action<float> speed, params Key[] keys)
++        {
++            Press(keys); yield return new WaitForSeconds(seconds); var v = w.Flight; speed(new Vector2(v.x, v.z).magnitude);
++        }
++
++        IEnumerator Aloft()
++        {
++            var sword = w.GetComponent<SwordFlight>(); if (sword == null || w.world == null) { Look("nobody flies here"); yield break; }
++            // Off the ground: the sword first, with its light, then they.
++            yield return Stand(); float low = w.transform.position.y, began = Time.time, left = -1f; bool lit = false; w.Fly();
++            for (float end = Time.time + 1.2f; Time.time < end;) { yield return new WaitForEndOfFrame(); if (left < 0f && w.transform.position.y > low + 0.02f) left = Time.time - began; if (left < 0f) lit |= sword.Lit; yield return null; }
++            Say(left > 0.2f && left < 0.55f && lit, "(new) the sword leaves the hip in its own light before it lifts them: off the ground after " + N(left) + " s, light " + lit);
++            yield return Stand(); w.Fly(); yield return new WaitForSeconds(0.16f); yield return Shot("draws"); w.Fly(); w.Teleport(from + Vector3.up * 0.05f, yaw);
++
++            // Down onto the ground: dust, once.
++            yield return Stand(); int puffs = sword.Puffs, downs = w.Touchdowns; w.Teleport(from + Vector3.up * 9f, yaw); w.Fly(); w.Fly(); yield return Until(() => !w.Flying, 12f); yield return new WaitForSeconds(0.12f); yield return Shot("lands");
++            Say(!w.Flying && w.Touchdowns == downs + 1 && sword.Puffs == puffs + 1, "(new) the ground answers where they come down: " + (sword.Puffs - puffs) + " burst for " + (w.Touchdowns - downs) + " landing at " + N(w.TouchedAt, "0.0") + " m/s");
++
++            // Speed won and spent, high enough that nothing is below but the land.
++            yield return Stand(); w.Fly(); Press(Key.Space, Key.LeftShift); yield return Until(() => w.transform.position.y - w.world.CoarseHeight(w.transform.position.x, w.transform.position.z) > 180f, 25f);
++            float level = 0f, dive = 0f, climb = 0f, after = 0f, fast = 0f, plunge = 0f; yield return Level(3f, v => level = v, Key.W); yield return Level(3.5f, v => dive = v, Key.W, Key.C); yield return Level(9f, v => after = v, Key.W); yield return Level(3.5f, v => climb = v, Key.W, Key.Space);
++            Say(dive > level * 1.3f && climb < level * 0.85f, "(new) a dive gathers speed and a climb spends it: level " + N(level, "0.0") + ", diving " + N(dive, "0.0") + ", climbing " + N(climb, "0.0") + " m/s");
++            Say(Mathf.Abs(after - level) < 1.5f, "going level again it is gone: " + N(after, "0.0") + " m/s"); yield return Level(4f, v => fast = v, Key.W, Key.LeftShift); yield return Level(3f, v => plunge = v, Key.W, Key.C, Key.LeftShift);
++            Say(Mathf.Max(fast, plunge) < w.flyFast + 0.3f, "never faster over the land than the fastest there is: " + N(fast, "0.0") + " and " + N(plunge, "0.0") + " of " + N(w.flyFast, "0"));
++
++            // A cliff, made for it, slantwise and head on.
++            foreach (float turn in new[] { 40f, 0f })
++            {
++                Press(); w.Teleport(from + Vector3.up * 160f, yaw); w.Fly(); eye.yaw = yaw; yield return new WaitForSeconds(0.6f); var ahead = Quaternion.Euler(0, yaw, 0) * Vector3.forward; var wall = Quaternion.Euler(0, yaw + turn, 0);
++                var cliff = Slab(w.transform.position + ahead * 26f + Vector3.up * 5f, new Vector3(240f, 120f, 2f), wall); var face = wall * Vector3.back; Press(Key.W); yield return new WaitForSeconds(5f);
++                float into = -Vector3.Dot(w.Flight, face), along = Mathf.Abs(Vector3.Dot(w.Flight, wall * Vector3.right)), off = Mathf.Min(Mathf.Abs(Mathf.DeltaAngle(w.transform.eulerAngles.y, wall.eulerAngles.y + 90f)), Mathf.Abs(Mathf.DeltaAngle(w.transform.eulerAngles.y, wall.eulerAngles.y - 90f))); yield return Shot(turn > 0f ? "cliff" : "cliff-head-on"); Press(); Destroy(cliff);
++                if (turn > 0f) Say(into < 1.5f && along > 5f && off < 20f, "(new) along a cliff the sword turns with it: " + N(into, "0.0") + " m/s still into it, " + N(along, "0.0") + " along, " + N(off, "0") + " degrees off its line"); else Say(into < 1.5f, "(new) head on they hang before it without pushing: " + N(into, "0.0") + " m/s into it");
++            }
++            var crowd = Land.Now != null ? Land.Now.crowd : null; Look("over a town, " + (crowd != null ? crowd.LiveCount : 0) + " people about here: slowing low over a full street is to be tried by hand");
++            Press(); w.Teleport(from + Vector3.up * 0.05f, yaw); yield return new WaitForSeconds(0.5f);
++        }
++
+         // ------------------------------------------------------------ along a bank
+ 
+         static bool Floor(Vector3 p, out Vector3 on)
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/SwordFlight.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/SwordFlight.cs
+index daeaf1d..65dcc2b 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/SwordFlight.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/SwordFlight.cs
+@@ -26,6 +26,11 @@ namespace AscendantDao.Game
+         const float Knees = 0.075f; // how far they sink into them, metres
+         float under, bank, lean, turned, lastYaw;
+         Vector3 size, top;
++        Vector3 hung; // where the sword was worn as it left, and where it goes back to
++        HandBits puffs; int downs = -1;
++        /// <summary>For the checks: how many bursts of dust or water a landing has thrown, and whether the light is being drawn.</summary>
++        public int Puffs { get; private set; }
++        public bool Lit { get { return tail != null && tail.emitting; } }
+         Quaternion board; // how the blade lies, without the spin it rises with
+ 
+         void Start() { walker = GetComponent<Walker>(); lastYaw = transform.eulerAngles.y; }
+@@ -62,13 +67,14 @@ namespace AscendantDao.Game
+ 
+         void LateUpdate()
+         {
+-            bool up = walker.Flying; float dt = Time.deltaTime;
++            bool up = walker.Flying; float dt = Time.deltaTime; Ground();
+             float yaw = transform.eulerAngles.y, rate = dt > 0 ? Mathf.DeltaAngle(lastYaw, yaw) / dt : 0; lastYaw = yaw;
+             if (!up && under <= 0f) return;
+             if (up && blade == null) Make();
+             if (pose != walker.Visual) { if (pose != null) pose.localRotation = poseRest; Take(walker.Visual); }
+             if (under <= 0f) { Wear(false); if (blade != null) { blade.gameObject.SetActive(true); tail.Clear(); } bank = lean = turned = 0; }
+-            under = Mathf.MoveTowards(under, up ? 1f : 0f, dt * (up ? 2.6f : 4f));
++            // There before it lifts them (Walker.Drawing).
++            under = Mathf.MoveTowards(under, up ? 1f : 0f, dt * (up ? Walker.Plain ? 2.6f : 1.05f / Walker.Drawing : 4f));
+             if (under <= 0f) { Wear(true); if (blade != null) { tail.emitting = false; blade.gameObject.SetActive(false); } if (pose != null) pose.localRotation = poseRest; return; }
+ 
+             var v = walker.Flight; var along = transform.InverseTransformDirection(v); float speed = v.magnitude, fast = Mathf.Clamp01(speed / Mathf.Max(1f, walker.flyFast));
+@@ -81,10 +87,20 @@ namespace AscendantDao.Game
+             if (blade != null)
+             {
+                 // The light trails forward flight only: rising or sinking in place leaves no column under the feet.
+-                blade.localPosition = new Vector3(0, Mathf.Lerp(0.5f, 0.015f, ease), 0); blade.localRotation = Quaternion.Euler(lean * 0.8f, (1f - ease) * 200f, bank) * sway;
++                var rest = new Vector3(0, 0.015f, 0); bool sweeps = !Walker.Plain && under < 1f;
++                if (sweeps)
++                {
++                    // From where it is worn, out to that side and down in a curve; and back the same way as they land.
++                    if (walker.sword != null) hung = transform.InverseTransformPoint(walker.sword.position);
++                    blade.localPosition = Vector3.Lerp(hung, rest, ease) + new Vector3(hung.x < 0f ? -0.55f : 0.55f, 0.1f, 0.25f) * Mathf.Sin(ease * Mathf.PI);
++                }
++                else blade.localPosition = Walker.Plain ? new Vector3(0, Mathf.Lerp(0.5f, 0.015f, ease), 0) : rest;
++                blade.localRotation = Quaternion.Euler(lean * 0.8f, (1f - ease) * 200f, bank) * sway;
+                 blade.localScale = Vector3.one * Mathf.Lerp(0.3f, 1f, ease);
+                 tail.emitting = up && new Vector2(v.x, v.z).magnitude > 5f && light != null; float grown = Mathf.Clamp01(realm / 9f);
+-                tail.time = Mathf.Lerp(0.25f, 0.75f + 0.75f * grown, fast); tail.widthMultiplier = Mathf.Lerp(0.1f, 0.34f + 0.3f * grown, fast);
++                tail.time = Mathf.Lerp(0.25f, 0.75f + 0.75f * grown, fast); tail.widthMultiplier = Mathf.Lerp(0.1f, 0.34f + 0.3f * grown, fast); tail.minVertexDistance = sweeps ? 0.06f : 0.35f;
++                // The sweep has its own light, gone before they are off the ground.
++                if (sweeps && up && light != null) { tail.emitting = true; tail.time = 0.3f; tail.widthMultiplier = 0.22f + 0.2f * grown; }
+             }
+             if (pose == null) return;
+             board = transform.rotation * Quaternion.Euler(lean * 0.8f, 0, bank) * sway; top = transform.TransformPoint(0, 0.015f, 0); // where the blade comes to rest, so that no foot goes up to meet it on its way
+@@ -94,6 +110,32 @@ namespace AscendantDao.Game
+             float back = -turned * ease; Turn(spine, back * 0.35f); Turn(neck, back * 0.25f); Turn(head, back * 0.3f);
+         }
+ 
++        /// <summary>What they come down on answers: dust from the ground, snow from snow, rings and drops where water stands. The harder they land, the more.</summary>
++        void Ground()
++        {
++            if (downs < 0) downs = walker.Touchdowns;
++            if (downs != walker.Touchdowns)
++            {
++                downs = walker.Touchdowns; if (Walker.Plain) return;
++                if (puffs == null) puffs = new HandBits();
++                var at = transform.position; bool hot; float water = Waters.Over(at, out hot), hard = Mathf.InverseLerp(2f, 9f, walker.TouchedAt); Puffs++;
++                if (water > at.y + 0.03f && !hot)
++                {
++                    var foam = HandMesh.Ink("#dfeef0"); var top = new Vector3(at.x, water, at.z);
++                    puffs.Throw(HandBits.Sort.Rings, top, Vector3.up, 0f, 1f, 1.6f + hard, 1.3f, foam, foam, water); puffs.Throw(HandBits.Sort.Drops, top, Vector3.up * (1.4f + hard), 0.7f, 0.3f + 0.4f * hard, 0.014f, 0.7f, foam, foam, water);
++                }
++                else
++                {
++                    bool snow = LandColours.Snowy(at); Color a = HandMesh.Ink(snow ? "#f2f5f7" : "#9a8a70"), b = HandMesh.Ink(snow ? "#dfe8ee" : "#7d705c");
++                    // Low and outwards, all round: a slow burst for each quarter, so that it opens as a ring and not as a cloud.
++                    for (int i = 0; i < 4; i++) puffs.Throw(HandBits.Sort.Steam, at + Vector3.up * 0.12f, Quaternion.Euler(0, i * 90f + 45f, 0) * Vector3.forward * (1.5f + 1.3f * hard) + Vector3.up * 0.15f, 0.55f, 0.35f + 0.3f * hard, 0.26f, 1.1f, a, b, at.y);
++                }
++            }
++            if (puffs != null) puffs.Draw(gameObject.layer);
++        }
++
++        void OnDestroy() { if (puffs != null) puffs.Forget(); }
++
+         void Turn(Transform bone, float by) { if (bone != null) bone.rotation = Quaternion.AngleAxis(by, pose.up) * bone.rotation; }
+ 
+         /// <summary>Soft knees and the arms a little out, as one stands on something that moves: the feet stay on the blade and the body rides over them.</summary>
+diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
+index 515c822..7039180 100644
+--- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
++++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Walker.cs
+@@ -27,6 +27,16 @@ namespace AscendantDao.Game
+         /// <summary>On the way down to stand: flight ends when the feet touch.</summary>
+         public bool Landing { get; private set; }
+         Vector3 flight;
++        /// <summary>The sword comes from the hip to under their feet before it lifts them: this long, seconds (SwordFlight.cs draws it).</summary>
++        public const float Drawing = 0.32f;
++        float gather;
++        /// <summary>What a dive has won over the ordinary speed, or a climb has cost, metres a second; and how far a town below holds them back, 0 to 1.</summary>
++        float won, hush;
++        /// <summary>A cliff they touch: which way its face looks, and when they last touched it.</summary>
++        Vector3 cliff; float touched = -9f;
++        /// <summary>How often they have come down to stand, and how fast the last time, metres a second.</summary>
++        public int Touchdowns { get; private set; }
++        public float TouchedAt { get; private set; }
+         /// <summary>How they are moving through the air, metres a second; nothing on the ground.</summary>
+         public Vector3 Flight { get { return Flying ? flight : Vector3.zero; } }
+         /// <summary>The figure's own frame, which leans and turns without moving the body.</summary>
+@@ -190,7 +200,8 @@ namespace AscendantDao.Game
+             if (Flying) { Landing = !Landing; return true; }
+             if (world == null || riding != null || Underground.Now != null) return false;
+             Flying = true; Landing = false; pace = 0f;
+-            flight = Vector3.up * 8f; // clear of the ground at once
++            won = hush = 0f; gather = Plain ? 0f : Drawing;
++            flight = gather > 0f ? Vector3.zero : Vector3.up * Lift; // clear of the ground at once
+             return true;
+         }
+ 
+@@ -204,13 +215,51 @@ namespace AscendantDao.Game
+             return hot || !Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out var under, 3f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) || under.point.y < water + 0.1f;
+         }
+ 
++        const float Lift = 8f;
++
++        /// <summary>A cliff takes only the speed that went into it: the sword goes on along its face, and does not lean there.</summary>
++        void OnControllerColliderHit(ControllerColliderHit hit)
++        {
++            if (!Flying || Plain || Mathf.Abs(hit.normal.y) > 0.7f) return;
++            var n = hit.normal; n.y = 0f; n.Normalize(); cliff = n; touched = Time.time;
++            float into = Vector3.Dot(flight, n); if (into < 0f) flight -= n * into;
++        }
++
++        /// <summary>How much of a town lies close below: 0 none, 1 a full street a few storeys down.</summary>
++        static float TownBelow(float over)
++        {
++            var crowd = Land.Now != null ? Land.Now.crowd : null; if (crowd == null || !crowd.isActiveAndEnabled) return 0f;
++            return Mathf.InverseLerp(6f, 34f, crowd.LiveCount) * Mathf.InverseLerp(60f, 25f, over);
++        }
++
++        /// <summary>
++        /// A dive gathers speed and a climb spends it, as far as they go forward. Never over the fastest there is: the ground
++        /// has to be in before they reach it. Going level it is gone again in a few seconds.
++        /// </summary>
++        void Weigh(float most, bool forward)
++        {
++            float dt = Time.deltaTime; if (!forward) { won = Mathf.MoveTowards(won, 0f, dt * 12f); return; }
++            won = Mathf.Clamp((won - flight.y * 0.55f * dt) * Mathf.Exp(-0.45f * dt), -0.35f * most, Mathf.Max(0f, flyFast - most));
++        }
++
+         void Fly(Vector2 input, bool fast, float rise)
+         {
++            if (gather > 0f)
++            {
++                // The sword is on its way under their feet: they wait for it where they are.
++                gather -= Time.deltaTime; if (figure != null) figure.Loop("Idle", 0.25f);
++                if (gather <= 0f && !Landing) flight = Vector3.up * Lift; return;
++            }
+             float yaw = cam != null ? cam.eulerAngles.y : 0, most = fast ? flyFast : flySpeed;
+-            var want = Quaternion.Euler(0, yaw, 0) * new Vector3(input.x, 0, input.y) * most + Vector3.up * (rise * most * 0.6f);
+-            if (rise != 0) Landing = false;
+             var p = transform.position;
+-            float over = p.y - world.CoarseHeight(p.x, p.z);
++            float over = p.y - world.CoarseHeight(p.x, p.z), ahead = most;
++            if (!Plain)
++            {
++                hush = Mathf.MoveTowards(hush, TownBelow(over), Time.deltaTime * 0.6f); most *= 1f - 0.4f * hush;
++                Weigh(most, input.sqrMagnitude > 0.01f && !Landing); ahead = most + won;
++            }
++            var want = Quaternion.Euler(0, yaw, 0) * new Vector3(input.x, 0, input.y) * ahead + Vector3.up * (rise * most * 0.6f);
++            if (rise != 0) Landing = false;
+             if (Landing)
+             {
+                 // Fast while high, gentle at the last.
+@@ -218,6 +267,7 @@ namespace AscendantDao.Game
+                 float left = Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out hit, 700f, FollowCamera.Solid & ~(1 << 2), QueryTriggerInteraction.Ignore) ? hit.distance : over;
+                 want = new Vector3(want.x * 0.3f, -Mathf.Clamp(left * 1.2f, 3f, 40f), want.z * 0.3f);
+             }
++            if (Time.time - touched < 0.15f) { float into = Vector3.Dot(want, cliff); if (into < 0f) want -= cliff * into; }
+             want = Within(want, 5f, 110f);
+             flight = Vector3.Lerp(flight, want, 1 - Mathf.Exp(-4 * Time.deltaTime));
+             var step = flight * Time.deltaTime;
+@@ -231,11 +281,11 @@ namespace AscendantDao.Game
+             }
+             if (step.y < 0 && NoFooting(p, p.y + step.y)) { step.y = 0; Landing = false; } // nobody comes down on water
+             if (over > flyCeiling && step.y > 0 || !world.Ready && over < 30f && step.y < 0) step.y = 0;
+-            if (input.sqrMagnitude > 0.01f)
++            if (input.sqrMagnitude > 0.01f && new Vector2(want.x, want.z).sqrMagnitude > 0.25f)
+                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, Mathf.Atan2(want.x, want.z) * Mathf.Rad2Deg, 0), 1 - Mathf.Exp(-6 * Time.deltaTime));
+             body.Move(step);
+             // Coming down onto something, on purpose or by holding the down key: standing again.
+-            if (step.y < 0 && body.isGrounded) { Flying = Landing = false; fallSpeed = 0; falling = false; }
++            if (step.y < 0 && body.isGrounded) { Flying = Landing = false; fallSpeed = 0; falling = false; TouchedAt = -flight.y; Touchdowns++; }
+             if (figure != null) figure.Loop("Idle", 0.25f);
+         }
+ 
