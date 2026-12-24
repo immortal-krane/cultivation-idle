@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as steam from './engine';
+import { TASKS } from './tasks/list';
 import { LAMP_PEOPLE, LAMP_THINGS, WELCOME, WHO_DID_IT } from './lore/lamp';
 import { ORDERS } from './lore/orders';
 import type { LorePerson } from './lore/types';
@@ -290,15 +291,20 @@ describe('the words are the document’s', () => {
     has('lamp.lines', `“${WHO_DID_IT}”`);
   });
 
-  it('and nothing said, cut or written in an entry is missing', () => {
-    const used = plainly(JSON.stringify([PEOPLE, LAMP_THINGS, WELCOME]).replace(/","/g, '\n'));
-    const quoted = [...sections].flatMap(([id, s]) => [...s.text.matchAll(/^\s*> ?(\S.*)$/gm)].map((m) => ({ id, line: plainly(m[1]).replace(/^“|”$/g, '').trim() })));
+  it('and nothing said, cut or written in an entry is missing, and nothing of one the owner has not read is there', () => {
+    const used = plainly(JSON.stringify([PEOPLE, LAMP_THINGS, WELCOME, TASKS]).replace(/","/g, '\n'));
+    const read = [...sections].filter(([, s]) => /^\[x\] yes/.test(s.owner));
+    expect([read.length, sections.size - read.length]).toEqual([46, 2]);
+    const unread = [...sections].filter(([, s]) => !/^\[x\] yes/.test(s.owner)).flatMap(([id, s]) => [...s.text.matchAll(/“([^”]+)”/g)].map((m) => ({ id, line: plainly(m[1]) })));
+    expect(unread.length).toBeGreaterThan(4);
+    for (const { id, line } of unread) expect(used, `${id} is unread`).not.toContain(line);
+    const quoted = read.flatMap(([id, s]) => [...s.text.matchAll(/^\s*> ?(\S.*)$/gm)].map((m) => ({ id, line: plainly(m[1]).replace(/^“|”$/g, '').trim() })));
     expect(quoted.length).toBeGreaterThan(90);
     for (const { id, line } of quoted) expect(used, id).toContain(line);
     expect(ORDERS).toHaveLength(18);
-    // The one errand that is all walking has no page yet.
-    const told = new Set([...PEOPLE.flatMap((p) => [p.id, p.wish?.id]), ...LAMP_THINGS.map((t) => t.id), 'lamp.welcome', 'lamp.lines']);
-    expect([...sections.keys()].filter((id) => !told.has(id))).toEqual(['lamp.errand.lastlamp']);
+    // The one errand that is all walking is a task (doorTask.ts).
+    const told = new Set([...TASKS.map((t) => t.id), ...PEOPLE.flatMap((p) => [p.id, p.wish?.id]), ...LAMP_THINGS.map((t) => t.id), 'lamp.welcome', 'lamp.lines']);
+    expect(read.map(([id]) => id).filter((id) => !told.has(id))).toEqual([]);
   });
 
   it('names nobody for the old sect’s death: no other sect but Nine Star, who came later, is in the Lamp’s words', () => {
