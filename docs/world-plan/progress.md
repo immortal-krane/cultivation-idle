@@ -102,6 +102,14 @@ The owner took all six recommendations of [TWO-LANDS-PLAN.md](TWO-LANDS-PLAN.md)
 - **What Unity has to ask:** kind `school`, `willowStaffHall.<who or what>@<hour>`: the people `qiu dou sang niu ji cui meng mo`, and the things `board shelf posts rack`. A task taken up there is told its marks as every task is: `answer('task', '<task>@<hour>', 'did:<mark>')`.
 - **Planned and not written:** a pupil who asks to join your own sect or household. Bouts are told, not fought by hand. The time limits at the posts (60 to 44 seconds) are guesses until somebody has run them in the world.
 
+## Willow Staff Hall: the build sheet (2026-12-24, on paper)
+
+- **[WILLOW-STAFF-HALL-BUILD.md](WILLOW-STAFF-HALL-BUILD.md)** says where every building, person, post and mark stands, what Blender and the code still have to make, the order of work and what proves it. The drawing, the plan entries and the script that makes and checks both are in `build/`.
+- **Nothing is applied.** Unity was not opened, and `willowmere.json` is as it was.
+- Checked by the script: 0 faults, and every mark the rules name has a place. Not checked: anything in Unity.
+- **Found:** the middle has to move 10 m south, out of the border strip (`places.json` is corrected when it is built); the clocks at the posts are two to six times longer than a run needs; the young figures can only stand, walk and run; Unity does not ask the engine what is in hand yet.
+- **Waits for:** the owner's word to build, then save 171 live on the website.
+
 ## Faults of the engine, found on the way and not changed
 
 They are in the website as well. The Steam pages refuse the press where it matters.
