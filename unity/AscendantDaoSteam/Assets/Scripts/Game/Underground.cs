@@ -79,8 +79,12 @@ namespace AscendantDao.Game
 
         static Vector3 InFrame(Transform t, Vector3 at) { return t.InverseTransformPoint(at + Vector3.up * 0.5f); }
 
+        /// <summary>How long the cavern took to be set up, in milliseconds: all in one frame, as one walks up to its mouth.</summary>
+        public float Took { get; private set; }
+
         void Arrive()
         {
+            float began = Time.realtimeSinceStartup;
             var prefab = coming.asset as GameObject; coming = null;
             if (prefab == null && !common) { common = true; coming = Resources.LoadAsync<GameObject>(room); return; }
             if (prefab == null) { Debug.LogError("[Underground] no cavern " + room); enabled = false; return; }
@@ -89,6 +93,7 @@ namespace AscendantDao.Game
             foreach (var p in plan.places) { if (p.act == "arrive") arrive = p; else if (p.act == "leave") leave = p; }
             bool court = room.EndsWith("cavernCourt"); // the buried court has a guardian and a copyist, not miners
             if (crowd != null && System.Array.Exists(plan.places, p => court ? !string.IsNullOrEmpty(p.look) : p.look == "miner")) people = new Household(new Household.House { frame = go.transform, use = court ? "court" : "cavern", seed = seed, from = 6f, until = 20f }, plan, crowd);
+            Took = (Time.realtimeSinceStartup - began) * 1000f;
         }
 
         // ------------------------------------------------------------ a mine of each land's own
