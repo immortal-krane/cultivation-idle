@@ -104,7 +104,7 @@ describe('the town watch in the Steam world', () => {
     });
     answer('watch>');
     expect(state().tutorial.announced).not.toContain('combat');
-  });
+  }, 30_000); // more than 200 hours are played through
 
   it('says there is no siege when there is none, and offers no gate', () => {
     open();
