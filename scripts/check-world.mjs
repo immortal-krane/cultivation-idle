@@ -91,7 +91,8 @@ export function loadKnown(root = ROOT) {
   return {
     more: new Set(morePlaces(root).map((p) => p.id)), lands, today, spots, coded, people, looks: new Set(looks),
     tiles: json('shared/world/land-tiles.json'),
-    kit: new Set(json('art/models/steam/kit/kit.json').variants.map((v) => v.name)),
+    // What a set has built is a file here first; kit.json lists it after the next build of the whole kit.
+    kit: new Set([...json('art/models/steam/kit/kit.json').variants.map((v) => v.name), ...readdirSync(join(ROOT, 'art/models/steam/kit')).filter((n) => n.endsWith('.glb')).map((n) => n.slice(0, -4))]),
     items: new Set(ids.items.map((i) => i.id)), realms: ids.realms, actions: new Set(ids.skillActions.map((a) => a.id)),
     beasts: idsIn('src/data/combat.ts'), sects: idsIn('src/data/sects.ts'), dungeons: idsIn('src/data/dungeons.ts'), secretRealms: idsIn('src/data/secretRealms.ts'), veins: idsIn('src/data/veins.ts'),
     held: new Set([...text('src/data/map.ts').matchAll(/id: '([A-Za-z]+)'[\s\S]*?(?=\n {2}\{|\n\];)/g)].filter((m) => /heldBy: '/.test(m[0])).map((m) => m[1])),

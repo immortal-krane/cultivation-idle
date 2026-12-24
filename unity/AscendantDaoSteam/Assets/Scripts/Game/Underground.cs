@@ -27,7 +27,7 @@ namespace AscendantDao.Game
         /// <summary>The cavern's place, in the mouth's own frame: straight below.</summary>
         public Vector3 below;
         public int seed;
-        /// <summary>The new place this is the inside of ("willowmere:tipsyHeron"), or "": a mine or a cave like any other.</summary>
+        /// <summary>The new place this is the inside of ("<land>:<place>"), or "": a mine or a cave like any other.</summary>
         public string place = "";
         /// <summary>There is no hole to be seen at this way in: two sloping doors are made over it, as over a cellar.</summary>
         public bool hatch;
