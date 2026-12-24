@@ -1,12 +1,12 @@
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/BeastMotion.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/BeastMotion.cs
-index 3b97404..57d1131 100644
+index 3b97404..5c446b7 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/BeastMotion.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/BeastMotion.cs
 @@ -23,8 +23,11 @@ namespace AscendantDao.Game
          readonly Vector3[] paw = new Vector3[4];
          float travel;
          int[] loose; Vector3[] give; // the points of tail, wings and head, and how far each goes with its part (x tail, y wings, z head)
-+        bool sunk;
++        float sunk; // how far down its paws were last reckoned for
          Renderer skin; float facing, turn, glance, look, unit;
          internal bool HasStride => gait != null;
 +        /// <summary>How far it has let itself down to wait, 0 to 1 (Mount.cs): the body sinks between its legs and the head goes low. Its paws stay where they are. Only for one whose legs can bend.</summary>
@@ -14,6 +14,15 @@ index 3b97404..57d1131 100644
          internal float Rise(float seat)
          {
              if (!ready) return 0;
+@@ -115,7 +118,7 @@ namespace AscendantDao.Game
+             look = Mathf.Lerp(look, Mathf.Clamp(glance * 0.55f + turn * 0.5f, -0.6f, 0.6f), 1 - Mathf.Exp(-6f * dt));
+             for (int j = 0; j < loose.Length; j++)
+             {
+-                int i = loose[j]; var g = give[j]; var p = bend[i] > 0 ? moved[i] : bind[i];
++                int i = loose[j]; var g = give[j]; var p = bend[i] > 0 ? bind[i] + paw[limb[i]] * bend[i] : bind[i]; // never from where it was put a frame ago: with the legs at rest it would creep
+                 if (g.x > 0)
+                 {
+                     float k = g.x * g.x; p.x += k * unit * (Mathf.Sin(t * (1.1f + 3f * run) - 2.4f * g.x) * (0.10f - 0.03f * run) + turn * 0.34f); p.y += k * unit * (0.04f * Mathf.Sin(t * 0.7f - 1.5f * g.x) + 0.20f * run);
 @@ -127,7 +130,7 @@ namespace AscendantDao.Game
                  if (g.z > 0)
                  {
@@ -34,11 +43,11 @@ index 3b97404..57d1131 100644
              float side = 1 / Mathf.Sqrt(squash);
              transform.localScale = new Vector3(baseScale.x * side, baseScale.y * squash, baseScale.z * side);
 -            if (gait && (speed > .001f || travel != 0))
-+            if (gait && (speed > .001f || travel != 0 || settled > 0f || sunk))
++            if (gait && (speed > .001f || travel != 0 || settled != sunk))
              {
                  Stride(bob - basePos.y * (squash - 1));
 -                if (speed <= .001f) travel = 0;
-+                if (speed <= .001f) travel = 0; sunk = settled > 0f; // once more when it is up again, or the paws would stay stretched
++                if (speed <= .001f) travel = 0; sunk = settled; // at rest, up or down, they stay as they are
              }
              if (gait && loose.Length > 0 && skin.isVisible) Follow();
          }
@@ -167,7 +176,7 @@ index 0e2990e..91de0ab 100644
          bool Way(Vector3 from, Vector3 to, Vector3 you)
          {
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
-index 14cba51..0403880 100644
+index 14cba51..2f6d753 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/MoveTour.cs
 @@ -37,7 +37,7 @@ namespace AscendantDao.Game
@@ -223,8 +232,8 @@ index 14cba51..0403880 100644
 +            else
 +            {
 +                var skin = body.GetComponentInChildren<MeshFilter>(); Func<float> low = () => { float least = 999f; foreach (var p in skin.mesh.vertices) least = Mathf.Min(least, skin.transform.TransformPoint(p).y); return least - m.transform.position.y; };
-+                yield return new WaitForEndOfFrame(); float up = low(), high = body.transform.localPosition.y; yield return new WaitForSeconds(25f); yield return new WaitForEndOfFrame(); float down = low(), sank = high - body.transform.localPosition.y; yield return Shot("waits");
-+                Say(body.settled > 0.9f && sank > 0.08f && Mathf.Abs(down - up) < 0.05f, "(new) left waiting it lets itself down by " + N(sank) + " m, its paws " + N(down - up) + " m from where they were");
++                yield return new WaitForEndOfFrame(); float up = low(), high = body.transform.localPosition.y; yield return new WaitForSeconds(25f); yield return new WaitForEndOfFrame(); float down = low(), sank = high - body.transform.localPosition.y; yield return Shot("waits"); yield return new WaitForSeconds(5f); yield return new WaitForEndOfFrame(); float later = low();
++                Say(body.settled > 0.9f && sank > 0.08f && Mathf.Abs(down - up) < 0.05f && Mathf.Abs(later - up) < 0.05f, "(new) left waiting it lets itself down by " + N(sank) + " m, its paws " + N(down - up) + " m from where they were, and " + N(later - up) + " five seconds on");
 +            }
 +            k.rig.tell = before; yield return Stand();
 +        }
