@@ -56,7 +56,7 @@ Written 2026-12-24 by `cleanup-1-4`, on paper, for the time after B3c. No Unity,
 | 5 bare banks on the rice steps | Azure, Blackwind | cleared; only pictures can say whether it looks right |
 | 6 far water | pack only | cleared; it touches all water, so look at noon and dusk, high and low |
 | 7 the room check says all four tries | nothing | cleared. The house at 109 E, 69 S is left as it is until this has run |
-| 8 far water edges | pack only, after 6 | **not cleared** as of `318295bb`: right by day, but at dusk and night the open sea keeps its day colours, 8 to 11 times as bright as the far water beside it, so a new straight edge would show. The swell must also start deeper (3.2 m), or the Blackwind River gets waves far off. With its author (prep-code). C1 or C2 is the coordinator's choice |
+| 8 far water edges | pack only, after 6 | **cleared** as of `d194e40c`, by reading. Look first at `coast-sea-high` and `north-coast-high` at dusk (no straight edge, and the open sea as dark as the rest), then at `fens-wide-noon` for a line where the tiles end, and at far shores 2 to 3 km off. C1 or C2 is the coordinator's choice |
 
 What the table below still asks for beyond these is not drafted.
 From `KNOWN-ISSUES.md`, `AFTER-16-LANDS.md` and the first findings of B2's checks. No owner question in any. **A land is built again only for the first group.**
