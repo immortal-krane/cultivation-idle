@@ -84,7 +84,11 @@ namespace AscendantDao.Game
                 Weather.Here?.Hold("clear"); k.clock.hour = 10f;
             }
             yield return InTurn(st);
-            if (Route.Flag("-pages") && talks > 0) said.Add((pages > 0 ? "PASS " : "FAIL ") + "with a cultivator in Qi Refining, a page was the answer " + pages + " times of " + talks);
+            if (Route.Flag("-pages"))
+            {
+                if (elders > 0) said.Add((elderPages > 0 ? "PASS " : "FAIL ") + "with a cultivator in Qi Refining, an elder opened a page " + elderPages + " times of " + elders);
+                if (towns > 0) said.Add("LOOK somebody of the town opened a page " + townPages + " times of " + towns + " (a farmer and the like never have one)");
+            }
             k.Save(); yield return new WaitForSeconds(1f); k.Session.Flush(); Done(file, null);
         }
 
@@ -225,7 +229,7 @@ namespace AscendantDao.Game
             known[id] = true; k.Hud.CloseAll(); yield return new WaitForSeconds(5.5f); // the stories ask the engine every five seconds
         }
 
-        int talks, pages; // with the townspeople and the elders: how often they were spoken to, and how often a page was the answer
+        int elders, elderPages, towns, townPages; // how often each was spoken to, and how often a page was the answer
         IEnumerator Talk(string who, Land land, string[] how, Vector3? about = null)
         {
             if (who == "towns")
@@ -248,7 +252,7 @@ namespace AscendantDao.Game
                     // The walker goes in a straight line, so a fence or a canal can stop it short (firstBowl: 11.4 m off): set it down beside them and step up again.
                     if (Flat(crowd.Where(by) - w.transform.position).magnitude > 2.2f) { yield return Near(crowd.Where(by) + Vector3.right * 1.4f, 0f); yield return Up(() => crowd.Where(by), 1.6f, 15f); }
                     yield return Until(() => f.Says && f.Near_.StartsWith("towns|"), 3f); bool near = f.Near_.StartsWith("towns|"); float asked = Time.unscaledTime; yield return Tap(Key.E, 1f);
-                    yield return Until(() => f.Spoke.Length > 0 || f.PageOpen, 4f); if (near) talks++; if (near && f.PageOpen) { pages++; yield return new WaitForSeconds(1f); how[0] = "spoke with somebody of the town, who opened a page"; k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f); yield break; } // the land's first talk can wait on the engine: give the words time, and say how long they took
+                    yield return Until(() => f.Spoke.Length > 0 || f.PageOpen, 4f); if (near) towns++; if (near && f.PageOpen) { townPages++; yield return new WaitForSeconds(1f); how[0] = "spoke with somebody of the town, who opened a page"; k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f); yield break; } // the land's first talk can wait on the engine: give the words time, and say how long they took
                     how[0] = "spoke with somebody of the town" + (f.Spoke.Length > 0 ? " (words after " + (Time.unscaledTime - asked).ToString("0.0") + " s)" : " (no words: near " + f.Near_ + ", says " + f.Says + ", an act speaking " + (Acts.Here != null && Acts.Here.Says) + ", a hunt speaking " + (Hunts.Here != null && Hunts.Here.Says) + ", menu " + k.Hud.MenuOpen + Why(crowd, by) + ")") + ": " + f.Spoke; if (near && f.Spoke.Length > 0) yield break; k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f);
                 }
                 yield break;
@@ -262,7 +266,7 @@ namespace AscendantDao.Game
             yield return Up(() => p.at, 1.7f, 8f);
             for (int side = 1; side < 8 && Flat(p.at - w.transform.position).magnitude > 2.5f; side++) // a rail or a tree between: come from another side
             { var from = Quaternion.Euler(0, side * 45f, 0) * new Vector3(2.2f, 0.3f, 2.2f); yield return Put(p.at + from, Yaw(-from)); if (Flat(w.transform.position - p.at).magnitude > 12f) continue; yield return Up(() => p.at, 1.7f, 8f); }
-            yield return Tap(Key.E, 1.5f); bool elder = who.StartsWith("elder|"), paged = elder && f.PageOf == who; if (elder) talks++; if (paged) pages++;
+            yield return Tap(Key.E, 1.5f); bool elder = who.StartsWith("elder|"), paged = elder && f.PageOf == who; if (elder) elders++; if (paged) elderPages++;
             var intro = FindObjectsByType<Button>(FindObjectsSortMode.None).FirstOrDefault(x => x.name == "introduce"); if (intro != null && intro.interactable) { intro.onClick.Invoke(); yield return new WaitForSeconds(1.2f); }
             k.Hud.CloseAll(); yield return new WaitForSeconds(1f);
             if (f.Spoke.Length == 0 && !paged) { yield return Tap(Key.E, 1.2f); k.Hud.CloseAll(); }
