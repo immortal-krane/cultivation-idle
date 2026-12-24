@@ -42,12 +42,14 @@ export const SECTS_TASKS: Task[] = [
       right: ['wood', 'rice', 'lid', 'off', 'door'], wrong: 'Something hisses. “That was the shout,” says Auntie Zong. “Or it was the pot. Start the next one.”',
     }],
     end: 'The door flies open, and two thousand people come in who have no idea that they have just made breakfast.',
+    later: { asks: ['“You again. Good. Pots,” says Auntie Zong, up to the elbows in dough. Behind the wall they are falling in.'], ends: ['The door flies open. Somebody at the back has a black eye, and is telling everybody that it was the floor.', 'The door flies open. A boy stops in front of the pot with his bowl, and says that it smells just like yesterday, and sounds pleased.', 'The door flies open, and you are eating your own bowl standing up, behind a sack, because it is the only place left.'] },
   },
   {
     id: `${AZURE}Shelves.row`, title: 'The empty place in row nine', land: 'azureFoothills', again: true, when: { hours: [5, 7] }, gives: { body: true }, sub: 'Instructor Tie',
     asks: ['Somebody in row nine has a cold. A gap in a row makes the whole row lean, says Instructor Tie, and then they all want to talk about it. “Stand in it,” he says. “I do not want to see you.”'],
     parts: [{ is: 'marks', inOrder: true, within: 40, holding: 'sword', says: 'Go with the row: forward, across, round, back, and still.', marks: marks('forward', 'across', 'round', 'back', 'still'), spoilt: { ahead: 'You were first. He sees you. The whole row sighs, and everybody goes back to the line.' } }],
     end: 'It stops, all of it, two thousand at once, and you with it. On your left somebody says, without moving their lips, “Who are you?”',
+    later: { asks: ['“Row nine,” says Instructor Tie. “Somebody has overslept. Stand in it, and go as they go.”'], ends: ['It stops. The one on your left has got you a bun. He holds it out behind his back, without turning his head.', 'It stops. Somebody has fallen down, but in his row. Instructor Tie nods.', 'It stops, all of it at once, except for one foot, a long way back. Two thousand people know whose it was.'] },
   },
   {
     id: `${AZURE}Shelves.blankets`, title: 'Twenty-two years in the outer sect', land: 'azureFoothills', sub: 'Old Junior', keep: 'a grey blanket, much washed', use: { is: 'shelf', line: 'A grey blanket, folded small. Whoever sleeps here has it over them by morning, and nobody remembers fetching it.' },
@@ -129,6 +131,7 @@ export const SECTS_TASKS: Task[] = [
       ] },
     ],
     end: 'The smiths go out to it with an iron cramp and a lantern, and let you hold the cramp while it is still soft.',
+    later: { asks: ['“One of them is flat again,” says Xu Changqiao. “I have had an onion on my ear all day, and it has not helped. Walk them, and tell me.”'], ends: ['The smiths have the cramp hot by the time that you have said which. One of them has brought his supper out with him, and lets you have the crust.', '“That one I would have missed,” says Xu Changqiao. He walks home over it, on purpose, stamping.', 'The smiths come with the lantern. While the iron cools they lean on the rail and spit, and listen for it to land. Nobody has ever heard it land.'] },
   },
   {
     id: `${AZURE}Trial.sand`, title: 'Read the sand', land: 'azureFoothills', again: true, when: { hours: [6, 18] }, pay: { itemId: 'spirit_rice' }, sub: 'Warden Kuang',
@@ -140,12 +143,13 @@ export const SECTS_TASKS: Task[] = [
       { id: 'both', label: 'They both fell down at once', tell: 'There are two people in the sand, on their backs, feet to feet, like a playing card.' },
     ] }],
     end: 'He nods, and rakes. Three pulls, and it never happened.',
+    later: { asks: ['It has just finished. They are both at the bone-setter’s, and they are both explaining. “Go on,” says Warden Kuang, with the rake in his hand. “What happened?”'], ends: ['He nods, and rakes. There is a button in it. He puts it on the post, where people come to look for theirs.', 'He nods. “You will hear it otherwise at supper,” he says, and rakes.', 'He nods, and gives you the rake. When you have done he does it again, the same way, only better.'] },
   },
   {
     id: `${AZURE}Trial.second`, title: 'The other half of a corner', land: 'azureFoothills', when: { hours: [8, 13] }, sub: 'Yin Ling, before her first bout',
     asks: ['Everybody in the ring has a second, who holds the towel and says something useful. Yin Ling’s has a stomach ache. It may not be a real one. The gong goes in a moment. She is looking at you.'],
     parts: [{ is: 'choose', options: [
-      { id: 'lose', label: '“You are going to lose. Do it slowly.”', says: 'She stares at you. Then her shoulders come down from her ears. She loses so slowly that it takes until one o’clock, and the wardens miss their lunch, and Iron Hou has to be helped off.' },
+      { id: 'lose', label: '“You are going to lose. Do it slowly.”', says: 'She stares at you. Then her shoulders come down from her ears. She loses so slowly that the wardens miss their lunch, and Iron Hou has to be helped off.' },
       { id: 'left', label: '“He leads with his left.”', says: 'You have no idea whether he does. Nor has he. She watches his left as if it owed her money, and he grows so worried about it that he forgets the right. She still loses. It is close.' },
       { id: 'after', label: '“What are you having for supper?”', says: '“Noodles,” she says. “With egg.” She goes in, she loses, she is out again in ten breaths, and she has not once been frightened. “I was thinking about whether two eggs would be greedy,” she says.' },
     ] }],
@@ -194,14 +198,17 @@ export const SECTS_TASKS: Task[] = [
   // ==== Hundred Pills Valley
   {
     id: `${PILL}Gate.smoke`, title: 'What to tell the queue', land: 'emberWastes', again: true, when: { hours: [8, 17] }, pay: { stones: 8 }, sub: 'Mistress Ruan Cheng, at the scales',
-    asks: ['Thirty people are waiting for one batch of fever pills. “They do not mind waiting,” says Mistress Ruan Cheng. “They mind not knowing. I cannot leave the scales. Go out and read me the chimney.”'],
-    parts: [{ is: 'guess', tries: 2, wrong: 'She calls it out, and thirty people turn round and look at the chimney themselves. “No,” says the queue.', among: [
-      { id: 'hour', label: '“Another hour. Go and eat.”', tell: 'Yellow, thick, and in no hurry. It goes up as if somebody were stirring it.' },
-      { id: 'now', label: '“Get your money out.”', tell: 'It was yellow this morning. Now it is white, and so thin that one can see the hill through it. The cat has gone to sit against the wall.' },
-      { id: 'lost', label: '“Come back tomorrow.”', tell: 'One black ring goes up, perfectly round. After it, faintly, comes a word.' },
-      { id: 'asleep', label: '“Somebody go and wake him up.”', tell: 'It was yellow. Then there was less of it, and then there was none, and no door has opened, and it is very quiet over there.' },
-    ] }],
-    end: 'The queue thanks you as one person, and does as it is told, in order.',
+    asks: ['Thirty people are waiting for one batch of fever pills, and when it is ready they all go at once. Yesterday they took the counter with them. “I cannot leave the scales,” says Mistress Ruan Cheng. “Sit by the board and watch the chimney. When it goes white, tell them, and start at the back. The back never hears anything.”'],
+    parts: [
+      { is: 'marks', says: 'Sit by the board, and watch the chimney until it goes white.', marks: [{ id: 'board', after: 30, says: 'They move up for you on the bench. Yellow, and thick, and in no hurry. Yellow. The cat gets up, and goes to sit against the warm wall. White.' }] },
+      { is: 'marks', inOrder: true, within: 45, says: 'Tell the queue, from the back to the front, before the front has seen it.', marks: [
+        at('back', '“White,” you say. “Now?” says a man with a basket. “I have only just sat down.”'),
+        at('middle', 'The middle has heard that there will be soup. You put that right, and they are a little sorry.'),
+        at('front', 'At the front nobody has looked up. A woman is telling them about a goose.'),
+      ] },
+    ],
+    end: 'They go in one at a time, with their money in their hands. “So that is what it looks like,” says Mistress Ruan Cheng.',
+    later: { asks: ['“Go and sit by the board,” says Mistress Ruan Cheng, with her eyes on the scales. “When the chimney goes white, tell them. From the back.”'], ends: ['They go in one at a time. The woman with the goose has got as far as the wedding, and nobody wants to be first.', 'They go in one at a time. A man near the front says that he had smelt it coming.', 'They go in one at a time, lifting their feet. By the time that it had got to the front, it was “Mind the step.” There is no step.'] },
   },
   {
     id: `${PILL}Sick.jar`, title: 'Whole ones', land: 'emberWastes', gives: { karma: 1 }, sub: 'The jar at the sick house',
@@ -271,9 +278,10 @@ export const SECTS_TASKS: Task[] = [
       { id: 'cook', label: 'The cookery book', tell: 'The soil is pale, and there are cracks in it. Something under there makes a very small noise, like a stomach.' },
     ] }],
     end: 'You read until the sun is over the wall. Halfway down page two there is a sort of rustle, and the entire bed has settled itself.',
+    later: { asks: ['The four books are on the stool. “It is a different bed today,” says Su Heban. “Have a look at them, and then read.”'], ends: ['You read until the sun is over the wall. Somebody has stopped on the path with a barrow, and only goes on when you turn the page.', 'They settle by the third line. Su Heban reads on over your shoulder, moving his lips.', 'There is a pressed leaf between two of the pages. The bed goes very quiet, and you turn over quickly.'] },
   },
   {
-    id: `${PILL}Terrace.racks`, title: 'Before the ash comes down', land: 'emberWastes', when: { sky: ['ash'] }, sub: 'Ye Caiwei, at the drying racks', keep: 'a rubbing from under a drying rack', use: { is: 'show', to: `${PILL}Elders.kong`, says: 'She knows it before it is unrolled. “I was seventeen,” she says. “I had a nail and an hour. W.S. was only a girl from the third furnace, then. I thought: who does she think she is?” She smooths the corner flat. “It worked, you know. It worked very well.”' },
+    id: `${PILL}Terrace.racks`, title: 'Before the ash comes down', land: 'emberWastes', when: { sky: ['ash'] }, sub: 'Ye Caiwei, at the drying racks', keep: 'a rubbing from under a drying rack', use: { is: 'show', to: `${PILL}Elders.kong`, says: 'She knows it before it is unrolled. “I was seventeen,” she says. “I had a nail and an hour. The next day there was that leaf under it. She was only a girl from the third furnace, then. I thought: who does she think she is?” She smooths the corner flat. “It worked, you know. It worked very well.”' },
     asks: ['“ASH!” shouts Ye Caiwei. There are eight racks of leaves, three days dry, and a grey edge is coming over the hill like a blind being pulled down. She has the cloths. She has two hands.'],
     parts: [
       { is: 'marks', within: 60, holding: 'cloth', marks: marks('rack1', 'rack2', 'rack3', 'rack4', 'rack5', 'rack6', 'rack7', 'rack8') },
@@ -289,15 +297,15 @@ export const SECTS_TASKS: Task[] = [
       turns: [{ id: 'burn', label: 'Burn a crumb of it' }, { id: 'tongue', label: 'Touch it with your tongue' }, { id: 'look', label: 'Look at it' }, { id: 'water', label: 'Put a crumb in water' }, { id: 'needle', label: 'Prick it with silver' }],
       right: ['look', 'needle', 'water', 'burn', 'tongue'], wrong: 'She catches your wrist. “There is a gap on that wall,” she says, “just about your size. Again.”',
     }],
-    end: 'You wait. She has a hand on the bell and her eyes on your face. Nothing happens. It goes on not happening. Then you notice what it is that has stopped.',
+    end: 'You wait. She has a hand on the bell and her eyes on your face. Nothing happens. It goes on not happening. You had the hiccups when you came in. You have not got them now.',
   },
   {
-    id: `${PILL}Testing.hour`, title: 'Until about four o’clock', land: 'emberWastes', when: { hours: [10, 16] }, sub: 'Tester Mu Lian',
+    id: `${PILL}Testing.hour`, title: 'Until it wears off', land: 'emberWastes', when: { hours: [10, 16] }, sub: 'Tester Mu Lian',
     asks: ['The slate says: TRUTH, STRONG. DO NOT ASK HIM ABOUT YOUR HAT. He sits at the far end of the bench with his hands between his knees. “You could keep me company,” he says. “I should like that very much. That was true. You see how it is.”'],
     parts: [{ is: 'choose', options: [
       { id: 'me', label: '“What do you think of me?”', says: 'He bites his lip, and it gets out all the same. “You stopped,” he says. “Everybody else read the slate and walked faster. I think that you are nosy, and that it is the best kind of nosy.” He shuts his eyes. “And your left boot squeaks.”' },
-      { id: 'work', label: '“Why do you do this work?”', says: '“Because I am afraid of nearly everything,” he says, “and here it comes one at a time, with a number on it.” He looks at that for a while. “I did not know that,” he says. “I shall have to tell my wife, before four.”' },
-      { id: 'none', label: 'Ask him nothing', says: 'You talk about the weather, and you do all of the talking. At four he lets out his breath. “Good afternoon,” he says. “What a very nice hat.” And then: “I am so sorry. That one just came by itself. Oh, how lovely.”' },
+      { id: 'work', label: '“Why do you do this work?”', says: '“Because I am afraid of nearly everything,” he says, “and here it comes one at a time, with a number on it.” He looks at that for a while. “I did not know that,” he says. “I shall have to tell my wife, while it lasts.”' },
+      { id: 'none', label: 'Ask him nothing', says: 'You talk about the weather, and you do all of the talking. Late in the afternoon he sits up. “Good evening,” he says. “What a very nice hat.” And then: “I am so sorry. That one just came by itself. Oh, how lovely.”' },
     ] }],
   },
   {
@@ -311,13 +319,13 @@ export const SECTS_TASKS: Task[] = [
     end: 'You put the third one back yourself. At the end of the shelf stands the empty one. Mother Kong washes that as well. “It is the one I do most carefully,” she says.',
   },
   {
-    id: `${PILL}Vault.report`, title: 'Nothing to report', land: 'emberWastes', when: { sect: 'hundredPills', sectRank: 4 }, gives: { insight: 'fire' }, sub: 'Keeper Fu, at the flame vault',
-    asks: ['It burns in the bottom of the hill, by itself, as tall as a person. It has no wood and no wind. “Sit where I sit,” says Keeper Fu. “Last night it did something. She was asleep. I want somebody else to have seen it.”'],
+    id: `${PILL}Vault.report`, title: 'It has never gone out', land: 'emberWastes', when: { sect: 'hundredPills', sectRank: 4 }, gives: { insight: 'fire' }, sub: 'Keeper Fu, at the flame vault',
+    asks: ['“It has burnt by itself since before there were people,” says Keeper Fu. “No wood, no wind. The whole valley knows that. Pull the gate to behind you, would you? You are an elder now. You had better know the other thing as well. Sit where I sit.”'],
     parts: [
-      { is: 'marks', inOrder: true, marks: [{ id: 'sit', says: 'It stands there. So do your thoughts, after a time.' }, { id: 'lean', after: 90, says: 'It leans. There is no draught. It leans over, very slightly, as one does when somebody across the room has begun to say something. Then it stands up again.' }] },
-      { is: 'choose', says: '“You saw,” he says. The book lies open, with the brush beside it. “In ninety years I have never written anything but the one line.”', options: [
-        { id: 'write', label: '“Write down what it did.”', says: 'It takes him most of the night. He reads it to you. “At about two it leaned over, as if it were listening. We were not speaking at the time.”' },
-        { id: 'leave', label: '“It is not a thing for the book.”', says: '“Nothing to report,” he writes. He blots it, and looks at the flame, and very slowly leans a little to one side himself.' },
+      { is: 'marks', inOrder: true, marks: [{ id: 'sit', says: 'It is as tall as a person, and it hums. You are roasted on one side and cold on the other. Keeper Fu is not looking at the flame. He is looking at you, to see how you will take it.' }, { id: 'lean', after: 90, says: 'It leans. It is as high as a candle. Then it is dark. The hill breathes out. “It does that,” says his voice. “There is a flint under the seat.”' }] },
+      { is: 'choose', says: 'There are two, one in a grey rag and one in a red. You strike the grey one, and it is back. “Ninety years,” says Keeper Fu. “She must never know. It would break her heart.”', options: [
+        { id: 'write', label: '“There are two flints.”', says: 'He gets down on his knees and looks. He unwraps the red one. It is worn down to a stump. “She always says that it has burnt so nicely,” he says. He wraps it up again, and puts it back exactly as it lay.' },
+        { id: 'leave', label: 'Say nothing about the red one', says: '“She sleeps so well,” he says. “That is because she does not know.” He puts the grey one back. Behind the wall somebody, who had been sitting up, lies down again.' },
       ] },
     ],
   },
@@ -352,6 +360,7 @@ export const SECTS_TASKS: Task[] = [
       right: ['boar', 'badger', 'lizard', 'otters', 'five'], wrong: 'There is a scream, a splash, and a sort of drumming. A disciple comes down through the floor. “Take the buckets back,” says the cook.',
     }],
     end: 'You set down the last one and say good night. After a time something says it back, nearly right.',
+    later: { asks: ['The buckets are standing ready. “Same five, same order,” says Cook Meng Tu. “They have been sitting there with their mouths open since noon.”'], ends: ['You say good night at hut five. “Good,” it says. It is still working on the rest.', 'The otters have taken your left glove as well. You see it go by, twice.', 'There is no row. The floor over the badger is scratched three times, from below. Cook Meng Tu says that it means thank you, or more.'] },
   },
   {
     id: `${BEAST}Camp.sorry`, title: 'How to say sorry to a boar', land: 'venomJungle', sub: 'Lei Xiaohu, in hut one',
@@ -381,20 +390,22 @@ export const SECTS_TASKS: Task[] = [
   },
   {
     id: `${BEAST}Kennels.supper`, title: 'She will not eat it', land: 'venomJungle', again: true, when: { hours: [6, 20] }, gives: { skill: 'beastTaming' }, sub: 'Fang Lai, keeper of the hounds',
-    asks: ['A young hound sits behind a full bowl with her back to it. “It is a good supper,” says Fang Lai. “I had some. So it is something else. She is telling us, I am sure. I am only too fond of her to listen properly.”'],
-    parts: [{ is: 'guess', tries: 2, wrong: 'She sighs through her nose. It is a very long sigh, for a dog.', among: [
-      { id: 'bowl', label: 'It is the wrong bowl', tell: 'She leans over, takes one piece from the very edge without touching the rim, and goes to eat it in a corner.' },
-      { id: 'warm', label: 'It is too hot', tell: 'She looks at the bowl. She looks at the water. She looks at you, and then at the water again.' },
-      { id: 'alone', label: 'She will not eat alone', tell: 'Every time you step back from the gate, she stops, and looks at the place where you were.' },
-      { id: 'tooth', label: 'There is something wrong with a tooth', tell: 'She picks up a piece, turns her head to one side like somebody listening at a wall, and lets it drop.' },
-    ] }],
-    end: 'You put that right, and the bowl is empty before you have straightened up. “I would have got there,” says Fang Lai. “In a day or two.”',
+    asks: ['A young hound sits behind a full bowl with her back to it. “It is a good supper,” says Fang Lai. “I had some. She wants to tell me something, and I am only too fond of her to listen properly.” Now she has the bowl between her teeth. “Go with her,” he says. “But behind her. If anybody goes ahead, she sits down.”'],
+    parts: [{ is: 'marks', inOrder: true, says: 'Go where she goes, and stay behind her.', marks: [
+      at('gate', 'She waits until you have the gate open. She has not spilt any.'),
+      at('lofts', 'Past the pigeons. All of them stop talking. She does not look up.'),
+      at('pen', 'She goes round by the end pen, and wags her tail at it, twice. There is nobody in it.'),
+      at('straw', 'Behind the last kennel lies an old hound who cannot get up so well. She puts the bowl down in front of him.'),
+    ], spoilt: { ahead: 'You went first. She puts the bowl down, and sits on your foot, until you have remembered whose walk it is. Back to the gate.' } }],
+    end: 'He eats half, and pushes the rest over to her. “But he has had his own,” says Fang Lai. “Two bowls!” The old hound looks at the wall.',
+    later: { asks: ['She is sitting behind her full bowl again, and it is you that she is looking at. “She will not go with me,” says Fang Lai. “I talk. Stay behind her.”'], ends: ['He leaves her the half with the liver in it. She pushes it back. It takes them longer to settle it than to eat it.', 'There is a bowl beside him already, licked clean, and it is not hers. Somebody else has had the same idea.', 'They eat out of it from both ends. When they meet in the middle, neither of them looks up.'] },
   },
   {
     id: `${BEAST}Track.twice`, title: 'Something that wants its lunch', land: 'venomJungle', again: true, when: { hours: [7, 18] }, pay: { stones: 6 }, sub: 'Hu Yanzi, at the track',
     asks: ['The beasts need to run, and the riders are all at the doctor’s. “Twice round,” says Hu Yanzi, and gives you a leg up onto something with opinions. “Do not steer. She knows the way. Just stay on top of the idea.”'],
     parts: [{ is: 'marks', inOrder: true, within: 60, holding: 'reins', marks: [at('gate', 'She is off. You are nearly.'), at('bend', 'She takes the bend on two legs, and there are four of them.'), at('ditch', 'There was a ditch.'), at('straight', 'She has seen the feed cart.'), at('gate2', 'That was once.'), at('bend2', 'You lean before she does. An ear turns round to look at you.'), at('ditch2', 'There was a ditch, and you were ready.'), at('post', 'Past the post, past the stand, and as far as the cart.')], spoilt: { thrown: 'You are sitting in the sand. She comes back to see what is keeping you.' } }],
     end: 'She eats. Hu Yanzi shows you two fingers held a little apart. “That much,” she says. “That is how much daylight there was under you. Most people, one could drive a cart through.”',
+    later: { asks: ['“Twice round, before she eats the post,” says Hu Yanzi, and holds out her hands for your boot.'], ends: ['She eats. You had your eyes open all the way round, says Hu Yanzi, and that is new.', 'She has eaten her lunch, and somebody else’s, before you are down. Hu Yanzi holds out a cloth. There is ditch on you.', 'She came in ahead of a rider who was really trying. He asks you what you did. You held on.'] },
   },
   {
     id: `${BEAST}Track.walk`, title: 'She must not lie down', land: 'venomJungle', when: { hours: [20, 24] }, gives: { karma: 1 }, sub: 'Doctor Kang Lian, at the beast infirmary', keep: 'a halter with teeth marks in it', use: { is: 'show', to: `${BEAST}Track.yanzi`, says: '“She bit that?” says Hu Yanzi. She holds it against her own arm, where there is a mark of the same shape. “She only does it to people she means to see again,” she says.' },
@@ -419,15 +430,15 @@ export const SECTS_TASKS: Task[] = [
         { id: 'sleep', label: 'The sleep worm: warm milk', tell: 'You hear nothing whatever. You hear it so well that Yan Mo has to take you by the elbow and stand you up again.' },
       ] },
     ],
-    end: 'He sets the dish down, one finger from the jar. You go out backwards, both of you, holding your sleeves. Nobody has told you why. You just knew to.',
+    end: 'He sets the dish down, one finger from the jar. You go out backwards, both of you, holding your sleeves so that they do not rustle.',
   },
   {
     id: `${BEAST}Jars.ten`, title: 'Bitten at ten', land: 'venomJungle', when: { hours: [9, 12] }, pay: { itemId: 'plain_antidote' }, sub: 'Teacher Qiu Suhua',
-    asks: ['It is ten o’clock. The small green snake bites Teacher Qiu Suhua in the ankle, and goes back into its basket by itself. The class has not turned up. “Oh dear,” she says. “It will have to be you. I shall just sit here and be ignorant.”'],
+    asks: ['The bell has gone for the lesson. The small green snake bites Teacher Qiu Suhua in the ankle, and goes back into its basket by itself. The class has not turned up. “Oh dear,” she says. “It will have to be you. I shall just sit here and be ignorant.”'],
     parts: [{
       is: 'solve', says: '“I am very frightened and I want to run home. My ankle is swelling, and I have a ring on that toe. Everything I drink is going to come straight up until I am calm. Now, what is first? And there is one thing there that you must not do at all.”',
       turns: [{ id: 'drink', label: 'Give her the antidote' }, { id: 'cut', label: 'Cut the bite and suck it' }, { id: 'sit', label: 'Make her sit still, foot low' }, { id: 'ring', label: 'Take off the ring' }, { id: 'stay', label: 'Sit with her, and count her breath' }],
-      right: ['sit', 'ring', 'stay', 'drink'], wrong: '“I am dead,” says Teacher Qiu Suhua, in a perfectly ordinary voice. “What a pity. Shall we go back a little?”',
+      right: ['sit', 'ring', 'stay', 'drink'], wrong: '“I am dead,” says Teacher Qiu Suhua, and moves her cushion. “What a pity. Shall we go back a little?”',
     }],
     end: '“And now I am a bit green,” she says, “and I should like a biscuit. That was very nice. The last one wanted to take my leg off.”',
   },
@@ -442,8 +453,8 @@ export const SECTS_TASKS: Task[] = [
     ] }],
   },
   {
-    id: `${BEAST}Head.long`, title: 'How long it was', land: 'venomJungle', when: { hours: [9, 20] }, sub: 'Steward Bo Er',
-    asks: ['Ba Tieshan once rode a dragon. Each year at the feast he paces out how long it was, and has the place painted. “It is growing,” says Steward Bo Er. “If you go backwards, towards the door, you can watch it get younger.”'],
+    id: `${BEAST}Head.long`, title: 'How long it was', land: 'venomJungle', when: { hours: [9, 20] }, sub: 'Steward Bo Shan',
+    asks: ['Ba Tieshan once rode a dragon. Each year at the feast he paces out how long it was, and has the place painted. “It is growing,” says Steward Bo Shan. “If you go backwards, towards the door, you can watch it get younger.”'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       at('wall', 'This year’s line is on the far wall, above the gutter. A ladder was brought.'),
       at('well', 'Twenty years ago it ended at the well. Beside the line is painted: “AT LEAST.”'),
@@ -458,7 +469,7 @@ export const SECTS_TASKS: Task[] = [
     parts: [
       { is: 'marks', inOrder: true, holding: 'broom', marks: [at('nest', 'The first platform. It has been swept. You sweep it.'), at('top', 'The perch itself is one beam, as thick as a horse. Under it is all of the jungle, breathing.'), { id: 'watch', after: 90, says: 'The mist goes pink. Far off, very high, something long turns over in the light, once, the way a sleeper does. It could be a cloud. It goes behind another cloud.' }] },
       { is: 'choose', says: 'He holds out the brush, and does not look at you.', options: [
-        { id: 'cloud', label: '“A long cloud. It turned over.”', says: '“Yes,” says Watcher Gong Bai. “There are not many of those.” He blots it, and goes and sweeps the whole of the perch again, from one end to the other.' },
+        { id: 'cloud', label: '“A long cloud. It turned over.”', says: '“Yes,” says Watcher Gong Bai. “There are not many of those.” He waits until it is dry, and goes and sweeps the whole of the perch again, from one end to the other.' },
         { id: 'warm', label: '“Mist, warm the light was good.”', says: 'He reads it twice, and asks what it means. You say that you do not know. “No,” he says. “It is just like that, though.”' },
         { id: 'none', label: '“Nothing landed.”', says: '“Quite right,” he says. “It did not land.” He looks at the place for a long time. “I do like it when people are exact,” he says.' },
       ] },
@@ -468,8 +479,9 @@ export const SECTS_TASKS: Task[] = [
   {
     id: `${THUNDER}Foot.run`, title: 'Nine hundred, before they have eaten', land: 'frostpeak', again: true, when: { hours: [6, 18] }, sub: 'Porter Ma Liang, with a sand glass',
     asks: ['The monks run it before breakfast, one after another, and nobody writes the times down, for that would be pride. Porter Ma Liang writes them down. “I am not a monk,” he says. He turns the glass over.'],
-    parts: [{ is: 'marks', inOrder: true, within: 240, marks: [at('gate', 'He has turned it. Go.'), at('first', 'Two hundred. A monk of seventy comes past you, saying his prayers.'), at('bench', 'Four hundred. There is a bench here. It is the cruellest thing on the mountain.'), at('turn', 'Six hundred. You hear a bell, and then find that it is you.'), at('last', 'Eight hundred, and one can smell the soup.'), at('top', 'Nine hundred. You put your hand on the wall, and the wall is kind enough to stay there.')] }],
+    parts: [{ is: 'marks', inOrder: true, within: 240, marks: [at('gate', 'He has turned it. Go.'), at('first', 'Two hundred. A monk of seventy comes past you, saying his prayers.'), at('bench', 'Four hundred. There is a bench here. It is the cruellest thing on the mountain.'), at('turn', 'Six hundred. There is a bell ringing. It is not one of theirs. It is in your ears.'), at('last', 'Eight hundred, and one can smell the soup.'), at('top', 'Nine hundred. You put both hands on the wall, and look at your boots.')] }],
     end: 'There is no prize. A bowl of water stands on the last step, and it is always full, and nobody has ever seen who fills it.',
+    later: { asks: ['Porter Ma Liang has the glass in his hand already. “They have just rung for the second time,” he says. “If you go now, there will be some soup left.” He turns it over.'], ends: ['The bowl of water is on the last step. There is a leaf in it today, and you drink round it.', 'You sit down next to a novice who is being sick. He asks whether you are being sick too. It makes both of you feel better.', 'Far below, a very small Ma Liang is holding up his fingers. You cannot see how many.'] },
   },
   {
     id: `${THUNDER}Foot.brick`, title: 'One each', land: 'frostpeak', sub: 'The heap at the foot of the stair',
@@ -514,13 +526,13 @@ export const SECTS_TASKS: Task[] = [
       { is: 'choose', options: [
         { id: 'tell', label: 'Tell him something that happened to you', says: 'You tell him the one that you do not usually tell. When you have done, it is quiet for a long time. Then there comes a knock on the inside of the door, low down, where you are. It is a very good knock. You feel that you have been answered in full.' },
         { id: 'soup', label: '“It is good soup today.”', says: 'You hear him draw breath. All along the row the other hatches stop closing. Then he lets it out again, and one finger taps the side of the bowl: once, on the near side. By supper there are three schools of thought about it.' },
-        { id: 'sit', label: 'Say nothing either', says: 'So there are two of you. It is a different thing from one of you, though nobody could say how. When the bell goes, the bowl comes out. In the bottom he has left you one dumpling.' },
+        { id: 'sit', label: 'Say nothing either', says: 'So there are two of you. On the other side of the door he shifts his feet, and so do you. When the bell goes, the bowl comes out. In the bottom he has left you one dumpling.' },
       ] },
     ],
   },
   {
     id: `${THUNDER}Iron.stones`, title: 'Good Morning, and the others', land: 'frostpeak', again: true, when: { hours: [6, 18] }, gives: { body: true }, sub: 'Brother Cangshi',
-    asks: ['Five stones with handles stand along the wall, from one that a child could lift to one that nobody has. Elder Mo Gang gave them their names. One goes down the row until one meets the one that says no, and one thanks it.'],
+    asks: ['Five stones with handles stand along the wall, from one that a child could lift to one that only Elder Mo Gang ever has. He gave them their names. One goes down the row until one meets the one that says no, and one thanks it.'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       at('morning', 'Good Morning. It comes up with hardly a word.'),
       { id: 'breakfast', after: 8, says: 'Breakfast. You feel it, but in a friendly way.' },
@@ -529,6 +541,7 @@ export const SECTS_TASKS: Task[] = [
       { id: 'thanks', after: 5, says: 'The last has no name. You bow to it, and it stays where it is, which is what it is for.' },
     ], spoilt: { dropped: 'It is on the floor, and it was nearly on your foot. “Put it down,” says Brother Cangshi. “Never let it put itself down. It gets into the habit.”' } }],
     end: 'You go to pick up your coat, and it flies over your shoulder and hits the wall.',
+    later: { asks: ['“They are waiting,” says Brother Cangshi. “Down the row, until one of them says no. And thank it.”'], ends: ['On your way out you shut the gate behind you, and have to go back and hang it up again.', 'Brother Cangshi gives you a cup of tea, and most of it goes over your shoulder.', 'Your arms go up by themselves for a time afterwards. Brother Cangshi says to let them, and holds his up as well.'] },
   },
   {
     id: `${THUNDER}Iron.hit`, title: 'Would you be so kind?', land: 'frostpeak', when: { sect: 'heavenlyThunder', sectRank: 1 }, gives: { art: 'bronzeSkin' }, sub: 'Brother Tieniu',
@@ -546,14 +559,14 @@ export const SECTS_TASKS: Task[] = [
     id: `${THUNDER}Bells.spoon`, title: 'What goes into a bell', land: 'frostpeak', sub: 'Mistress Jin Zhongmei, bell founder',
     asks: ['She pours tonight. “The big bell in the temple has a cooking pot in it, and a sword, and a set of false teeth,” says Mistress Jin Zhongmei. “If it is only bronze, it only sounds like bronze. Have you got something you can spare? It has to have been a thing.”'],
     parts: [{ is: 'give', gives: [[{ itemId: 'iron_knuckles', qty: 1 }], [{ itemId: 'copper_ore', qty: 6 }], [{ itemId: 'iron_parts', qty: 2 }], [{ itemId: 'iron_ore', qty: 6 }]] }],
-    end: 'It goes in without a splash. For a breath there is a small green flame, in the shape of nothing in particular, and then it is all one colour. “Twelve days,” she says. “Then come and listen for yourself.”',
+    end: 'It goes in without a splash. For a breath there is a small green flame, and then it is all one colour. “It has to cool,” she says. “When it is out of the clay, come and listen for yourself.”',
   },
   {
     id: `${THUNDER}Bells.flat`, title: 'Fifty-nine, and Brother Ping', land: 'frostpeak', when: { hours: [6, 19] }, sub: 'Brother Yinhe, who leads the chant',
     asks: ['Brother Ping sings flat. He does it with his whole heart, and until last month he did not know. Then somebody told him. He has asked for lessons. “He has practised,” says Brother Yinhe. “This morning he was perfect. It was like a very good door. Nobody wept. What am I to say to him?”'],
     parts: [{ is: 'choose', options: [
-      { id: 'truth', label: '“Tell him that he is why they come.”', says: 'Brother Ping turns quite white. “On purpose?” he says. “You want me to do it on purpose?” For a week he cannot sing at all. Then he forgets himself in the middle of the fourth line, and a mule driver at the back sits down and covers his face.' },
-      { id: 'teach', label: '“Let him sing it right.”', says: 'He sings it right, and is so happy that it goes sharp. It is a different sort of wrong. Brother Yinhe stands there with his hand in the air. All sixty have moved over to make room for it.' },
+      { id: 'truth', label: '“Tell him that he is why they come.”', says: 'Brother Ping turns white. “On purpose?” he says. “You want me to do it on purpose?” For a week he cannot sing at all. Then he forgets himself in the middle of the fourth line, and a mule driver at the back sits down and covers his face.' },
+      { id: 'teach', label: '“Let him sing it right.”', says: 'He sings it right, and is so happy that it goes sharp. It is a different sort of wrong. Brother Yinhe stands there with his hand in the air. Along the row people move over, to make room for it.' },
       { id: 'cold', label: '“Put him by the draughty door.”', says: 'By evening he has a cold, and it is all the way down again. Brother Yinhe is ashamed of himself, and brings him honey, and then takes most of it back.' },
     ] }],
   },
@@ -613,11 +626,11 @@ export const SECTS_TASKS: Task[] = [
       { is: 'marks', marks: [
         at('stair', '“Somebody will fall on the white stair.” You wait. A cook comes down it with a tower of bowls, on one leg, singing. Nobody falls.'),
         at('pool', '“A crab will be found in the pool.” There is a crab in the pool. It is an ordinary crab. The nearest water that has any lies nine days away.'),
-        at('door', '“A letter comes for me.” The letters have come. There are forty, and none of them is for him.'),
+        at('door', '“A letter comes for me.” The letters have come. There is a whole basket of them, and none is for him.'),
       ] },
       { is: 'choose', says: 'He is standing on the terrace with his hands behind him, looking at a cloud of motes. “Well?” says Elder Lin Shou.', options: [
         { id: 'crab', label: '“The crab.”', says: '“Ah,” he says. “The crab.” He nods several times. “You see,” he says after a while, “I only made up the crab. I was rather hoping for the letter.”' },
-        { id: 'letter', label: '“The letter will be late.”', says: 'He turns round and looks at you, and he knows, and he is so grateful that he has to look at the motes again. “One time in three,” he says. “It might be only slow, mightn’t it?”' },
+        { id: 'letter', label: '“The letter will be late.”', says: 'He turns round and looks at you, and he knows, and he is so grateful that he has to look at the motes again. “One time in three,” he says. “It might only be slow.”' },
         { id: 'you', label: '“Which one did you want?”', says: 'He opens his mouth to foretell something, and shuts it again. Then he tells you about her. She was a very bad correspondent. He sends the crab home, with two disciples and a bucket, and it takes them until autumn.' },
       ] },
     ],
@@ -641,6 +654,7 @@ export const SECTS_TASKS: Task[] = [
       right: ['n7', 'n40', 'n3', 'n12', 'n1'], wrong: 'It is the bath house. It is full. You leave a bundle there anyway, out of politeness, and go back for another.',
     }],
     end: 'You look down from the last step, and there it is, in white bundles on five doorsteps: a ladle, as large as life.',
+    later: { asks: ['There are five bundles by the door, and the houses have moved again. “It is still the Ladle,” says Laundress Chi Mei. “I will say it once more, and then I am late.”'], ends: ['Somebody in number three calls out that these are not his trousers. They are number twelve’s. Number twelve has them on already.', 'On the step of number seven there is a plate, with a cloth over it, for whoever brings the washing. You leave half of it for Chi Mei.', 'From the last step you can see the whole ladle. A cat has gone to sleep in the bowl of it.'] },
   },
   {
     id: `${STAR}Court.odd`, title: 'The eighty-second', land: 'soulValley', when: { hours: [11, 21] }, sub: 'Bei Er, in the doorway',
@@ -672,6 +686,7 @@ export const SECTS_TASKS: Task[] = [
       ] },
     ],
     end: 'There is the can. You pick it up, turn round, and the gate that you came in by is three steps off. It never is on the way in.',
+    later: { asks: ['“I have left my can in there again,” says Gardener Lü Ruoshui, and looks at the hedge, and not at you. “In the middle. It has moved since. You know how to ask it.”'], ends: ['There is the can. It is full, and nobody has filled it. The way out is three steps long, and you spill some on each.', 'The can is standing on a bench. There was no bench in the middle yesterday. You try it, and it is comfortable.', 'There is the can, with a wren in it. You wait until the wren has done.'] },
   },
   {
     id: `${STAR}Garden.lunch`, title: 'He went in to deliver a note', land: 'soulValley', when: { done: [`${STAR}Garden.today`], hours: [10, 16] }, sub: 'Gardener Lü Ruoshui', keep: 'a packet of peas that move about', use: { is: 'show', to: `${STAR}Library.cao`, says: 'She reads the packet. “Grown by Qin Zhengxing,” she says. “He is down as lost. I shall have to file him under gardening.” She keeps one pea back, for the archive. In the morning it is on another shelf.' },
@@ -680,7 +695,7 @@ export const SECTS_TASKS: Task[] = [
       { is: 'marks', inOrder: true, holding: 'basket', marks: [at('corner', 'You put down the basket, as she told you, and look away. When you look back, both the corner and you are somewhere else.'), at('smoke', 'There is a thread of smoke above the hedge, and a smell of onions.'), at('hut', 'A hut, a bed of peas, a line of washing. A young man with a beard is putting a second stool by the table.')] },
       { is: 'choose', says: 'He has been thinking, he says. He has had time. He has also learnt how the hedge moves, he thinks, and could be out by supper.', options: [
         { id: 'way', label: '“Then come. They miss you.”', says: 'He packs. He looks at the peas. At the last gate he stops, and says that he has left the kettle on. You wait for an hour, and then you go. He has left the note in your basket: “Every tenth day? I shall find you.”' },
-        { id: 'stay', label: '“It looks to me as if you live here.”', says: 'He sits down. “I do, don’t I?” he says. He looks round at it, at all four walls, which have changed since you came. “I must tell my mother to write to the hedge,” he says.' },
+        { id: 'stay', label: '“It looks to me as if you live here.”', says: 'He sits down. “I do,” he says. “I live here.” He looks round at it, at all four walls, which have changed since you came. “I must tell my mother to write to the hedge,” he says.' },
       ] },
     ],
   },
@@ -692,7 +707,7 @@ export const SECTS_TASKS: Task[] = [
       { is: 'choose', says: 'It makes people polite. That is all it does. It could stop a tiger, she thinks, if the tiger were introduced. What should become of it?', options: [
         { id: 'refectory', label: 'Under the mat at the refectory door', says: 'At noon there is a queue of eighty people, inside and outside, each of whom insists. Lunch is eaten at half past three. Everybody says that it was delightful.' },
         { id: 'council', label: 'Under the elders’ table', says: 'On the first of the month the elders meet to disagree. This time it is over before the tea is cold. “I had not seen it from your side,” is said seven times. The next day nobody will admit to it.' },
-        { id: 'shelf', label: 'Back on the shelf, with the others', says: '“Good,” says Founder Pan Yi, and lets go of her breath. She breaks a little off the bubble for you, and sets the disc between one that makes you left-handed and one that smells of rain.' },
+        { id: 'shelf', label: 'Back on the shelf, with the others', says: '“Good,” says Founder Pan Yi, and has it out of your hands. She breaks a little off the bubble for you, and sets the disc between one that makes you left-handed and one that smells of rain.' },
       ] },
     ],
   },
@@ -700,17 +715,17 @@ export const SECTS_TASKS: Task[] = [
     id: `${STAR}Works.tea`, title: 'One cup of tea', land: 'soulValley', when: { sect: 'nineStar', sectRank: 1 }, gives: { art: 'cat_kuilei_hempThreadCommand' }, sub: 'Apprentice Mu Tou, and a puppet',
     asks: ['It is as tall as you are, and can split a post with one hand. Each finger has its own thread. “It does exactly what I do,” says Apprentice Mu Tou. “That is what is so awful about it.”'],
     parts: [
-      { is: 'solve', says: '“Do not start with the hand,” he reads from Luo Jiyuan’s notes. “A person who pours tea looks first at who it is for. Then they hold the lid down. Then they tip. And they stop before it is full, and that is the only hard part.”', turns: [{ id: 'tip', label: 'The wrist: tip' }, { id: 'lid', label: 'The thumb: hold the lid' }, { id: 'look', label: 'The neck: look up' }, { id: 'stop', label: 'All of them: stop' }], right: ['look', 'lid', 'tip', 'stop'], wrong: 'The teapot goes through the wall. It goes through quite neatly, one must say.' },
-      { is: 'marks', nextDay: true, inOrder: true, holding: 'threads', says: 'Today you hold the threads as you would hold somebody’s hand in a crowd.', marks: [at('look', 'It looks at you. It is only wood, and it waits until you look back.'), { id: 'pour', after: 10, says: 'A brown thread of tea, no louder than a thought.' }, { id: 'cup', after: 6, says: 'It has stopped. The cup is not quite full. It turns the handle towards you. You did not do that.' }] },
+      { is: 'solve', says: '“Do not start with the hand,” he reads from Luo Jiyuan’s notes. “A person who pours tea looks first at who it is for. Then they hold the lid down. Then they tip. And they stop before it is full, and that is the only hard part.”', turns: [{ id: 'tip', label: 'The wrist: tip' }, { id: 'lid', label: 'The thumb: hold the lid' }, { id: 'look', label: 'The neck: look up' }, { id: 'stop', label: 'All of them: stop' }], right: ['look', 'lid', 'tip', 'stop'], wrong: 'The teapot goes through the wall. It leaves a neat hole, with a spout.' },
+      { is: 'marks', nextDay: true, inOrder: true, holding: 'threads', says: 'Today you hold the threads as you would hold somebody’s hand in a crowd.', marks: [at('look', 'It looks at you. It is only wood, and it waits until you look back.'), { id: 'pour', after: 10, says: 'A brown thread of tea, and not a drop beside it.' }, { id: 'cup', after: 6, says: 'It has stopped. The cup is not quite full. It turns the handle towards you. You did not do that.' }] },
     ],
     end: 'Apprentice Mu Tou drinks it with both hands. “It is stewed,” he says, and has to go outside for a while.',
   },
   {
-    id: `${STAR}Library.overdue`, title: 'A hundred years overdue', land: 'soulValley', when: { hours: [8, 20] }, sub: 'Librarian Cao Zhihui', keep: 'an overdue slip, receipted', use: { is: 'show', to: `${STAR}Master.yushi`, says: 'Attendant Yu Shi holds it to the light. “She crosses her J,” he says. “You see? Twice. She was in a good mood.” He asks whether he may keep it until supper. When you get it back there is a fig wrapped in it.' },
-    asks: ['“On Being Wrong About the Sky”, volume one. Lent for ten days, a hundred years ago, to X.J. “I have sent her a reminder every spring,” says Librarian Cao Zhihui. “I put them in my drawer. I thought perhaps that somebody who does not work for her...”'],
+    id: `${STAR}Library.overdue`, title: 'A hundred years overdue', land: 'soulValley', when: { hours: [8, 20] }, sub: 'Librarian Cao Zhihui', keep: 'an overdue slip, receipted', use: { is: 'show', to: `${STAR}Master.yushi`, says: 'Attendant Yu Shi holds it to the light. “She has closed the circle,” he says. “You see? Mostly she loses interest before she is round. She was in a good mood.” He asks whether he may keep it until supper. When you get it back there is a fig wrapped in it.' },
+    asks: ['“On Being Wrong About the Sky”, volume one. Lent for ten days, a hundred years ago. Where the name ought to be is a circle, drawn with one stroke, and not quite closed. “I have sent her a reminder every spring,” says Librarian Cao Zhihui. “I put them in my drawer. I thought perhaps that somebody who does not work for her...”'],
     parts: [
       { is: 'marks', inOrder: true, holding: 'letter', marks: [at('door', 'It is a plain white tower with a brass slot. You knock. Nobody comes, but someone up there stops walking about.'), at('slot', 'You push it through. It does not fall. Someone has taken hold of the other end.')] },
-      { is: 'marks', nextDay: true, says: 'In the morning something is lying on the step.', marks: [at('step', 'It is a book, wrapped in a cloth, with a fig on it. On the slip is written: “Kept in order to disagree with it. I have finished. X.J.”')] },
+      { is: 'marks', nextDay: true, says: 'In the morning something is lying on the step.', marks: [at('step', 'A book, wrapped in a cloth, with a fig on it. “Kept to disagree with it,” says the slip. “I have finished.” The circle is closed.')] },
     ],
     end: 'Librarian Cao Zhihui puts it into the gap. It fits. She stands there with one finger on its back, as one does with somebody who has only just got home.',
   },
@@ -742,7 +757,7 @@ export const SECTS_TASKS: Task[] = [
         { id: 'hand', label: '“Until tomorrow night I strike nobody.”', says: '“Until tomorrow night,” she says, and ties it round your wrist. Two men at the back look at each other, and at you, and grin.' },
         { id: 'ask', label: '“Until tomorrow night I say no to nobody.”', says: 'She looks up. “Are you sure?” she says. “Here?” She ties it with a double knot.' },
       ] },
-      { is: 'choose', nextDay: true, says: 'It was a long day. It was longer than you had thought that a day could be. Now she has the book open, and the brush in the air. She only asks: “Well?”', options: [
+      { is: 'choose', nextDay: true, says: 'It was a long day, and people would keep asking you things. Now she has the book open, and the brush in the air. She only asks: “Well?”', options: [
         { id: 'kept', label: '“I kept it.”', says: 'She looks at you for as long as it takes to say a line of verse. Then she makes one small dot. “How was it?” she says. She has never sworn one herself, she tells you.' },
         { id: 'broke', label: '“I broke it.”', says: 'The brush stays where it is. “They always say that they kept it,” she says. She unties the thread, and does not cut it, though it takes her some time with that knot, and she gives it to you.' },
       ] },
@@ -754,7 +769,7 @@ export const SECTS_TASKS: Task[] = [
     parts: [
       { is: 'marks', inOrder: true, holding: 'taper', marks: [at('steps', 'By the steps, twenty-seven above, and twenty-seven below.'), at('stage', 'Past the stage. Twenty-seven, and twenty-seven. They tremble when you walk, and the ones above do not.'), at('bend', 'At the bend of the planks there is an empty post, and its hook is bare. In the water under it, a red lamp is burning, quite steadily.')] },
       { is: 'choose', says: 'You put out your hand between the post and the water. It is dark on the hand, and it is not dark on the water. Nothing about it feels unkind.', options: [
-        { id: 'light', label: 'Hang a lamp on the empty hook', says: 'You light it. Now there is one above and one below, and they match. Deng Hongzhi lets out a breath that he has been holding for a year. A hundred and nine. The lower one, you would swear, was a moment late.' },
+        { id: 'light', label: 'Hang a lamp on the empty hook', says: 'You light it. Now there is one above and one below, and they match. “A hundred and nine,” says Deng Hongzhi, and sits down on his ladder. The lower one, you would swear, was a moment late.' },
         { id: 'greet', label: 'Say good evening to it', says: 'It does not go out. It does not do anything. But there is no wind, and it dips once, as a lamp does that somebody is carrying, when they nod. Then a ring spreads over the water, and there is only the post.' },
       ] },
     ],
@@ -771,14 +786,15 @@ export const SECTS_TASKS: Task[] = [
   },
   {
     id: `${MOON}Piles.pocket`, title: 'Your own pocket', land: 'blackwindMarsh', again: true, when: { hours: [14, 24] }, pay: { stones: 5 }, sub: 'Madam Tou Shi’s teahouse',
-    asks: ['You have been sitting here for as long as it takes to drink half a cup, and your purse is gone. Nobody has moved. Four people are looking at the ceiling. “One of the new ones,” says Madam Tou Shi, wiping the table. “If you can say which, there is something in it for you.”'],
-    parts: [{ is: 'guess', tries: 2, wrong: 'They turn out both pockets, with great dignity. There is a button in one of them. You apologise. They keep the apology.', among: [
-      { id: 'reader', label: 'The girl with the book', tell: 'You look round the room again. There is a cup, a hat and a sleeve. And there is a book, and it is upside down.' },
-      { id: 'hat', label: 'The man in the large hat', tell: 'It is a warm evening, and everybody has their hat off but one. He is sitting very straight, as people do with something on their head.' },
-      { id: 'tea', label: 'The boy with the teacup', tell: 'He has been drinking for some time out of a cup that you saw him finish. It clinks when he puts it down.' },
-      { id: 'old', label: 'The old man by the stove', tell: 'Somebody by the stove is snoring. It is a very fine snore, and as even as a saw. Nobody snores like that who is asleep.' },
-    ] }],
-    end: 'Everybody claps, the thief too. You get your purse back, and five stones for the lesson, and when you count it there is also a pressed flower.',
+    asks: ['You have been sitting here for as long as it takes to drink half a cup, and your purse is gone. Nobody has moved. Four people are looking at the ceiling. “It is the new ones,” says Madam Tou Shi, wiping the table. “They hand it on, that is how they practise. If you can get it back without a noise, there is something in it for you.”'],
+    parts: [{ is: 'marks', inOrder: true, says: 'Go after your purse, from one to the next, and do not hurry. The girl with the book had it first.', marks: [
+      at('book', 'Her book is upside down. Behind it is a smaller book, and a warm place where a purse was. She looks at the man in the hat.'),
+      at('hat', 'Nobody else has a hat on in here. You lift it. He thanks you. There is a bun under it, and he looks at the boy.'),
+      at('cup', 'The boy has been drinking for some time out of an empty cup. It clinks. That is one of your stones. He gives it back, and looks at the stove.'),
+      at('stove', 'Nobody snores as evenly as that who is asleep. You hold out your hand, and the old man, with his eyes shut, puts your purse in it.'),
+    ], spoilt: { knocked: 'You hurried, and a stool went over. Everybody looks at the stool. When they have finished looking at it, the purse has gone round again. Begin with the book.' } }],
+    end: 'Everybody claps, and the four of them bow. There are five stones in it for the lesson, and when you count it there is also a pressed flower.',
+    later: { asks: ['You have had your purse in your hand the whole time. It is a stone, with a string round it. “They are getting better,” says Madam Tou Shi. “It is going round. You know how.”'], ends: ['There are five stones in it for the lesson. When you go out, your boots are laced to each other.', 'There is applause. The four of them bow, and your spoon falls out of a sleeve.', 'There are five stones in it for the lesson. Somebody has darned the hole in the corner, very neatly.'] },
   },
   {
     id: `${MOON}Pool.drop`, title: 'One drop, and no more', land: 'blackwindMarsh', when: { sect: 'bloodMoon', sectRank: 2 }, gives: { insight: 'blood' }, sub: 'Sister Yu Zhusha',
@@ -797,16 +813,16 @@ export const SECTS_TASKS: Task[] = [
       { is: 'marks', holding: 'lantern', marks: [at('hold', 'It weighs nothing. It is as warm as a cup. When you hold it near your face, the light leans, not to you, but to the window on the Eelgrass side.')] },
       { is: 'choose', options: [
         { id: 'open', label: 'Open it', says: 'It does not fly up. It comes out onto your palm and stands there, and goes along your arm to the window, and is gone, low over the water, in a straight line. The next day someone pays what fell due. The warder has sold his boat.' },
-        { id: 'wait', label: 'Put it back', says: 'You set it down on its ring. It burns quite evenly. You had thought that it would be sad, or angry. It looks like somebody who has got most of the washing done.' },
+        { id: 'wait', label: 'Put it back', says: 'You set it down on its ring. It burns evenly, like somebody who has got most of the washing done.' },
         { id: 'news', label: 'Ask it what it would like', says: 'You read it the label, and then you say other things, one after another. At “rent” it sinks. At “open” it goes small. At “the girls” it stands up straight. “She wants to know how they are,” says the warder, behind you. “Seven years. I never asked.”' },
       ] },
     ],
   },
   {
     id: `${MOON}Duel.pair`, title: 'One blunt, one sharp', land: 'blackwindMarsh', when: { hours: [9, 20] }, sub: 'Old Mo Dao, armourer',
-    asks: ['Two swords lie on a cloth, exactly alike. At sunset two cousins are going to use them, over a boat that sank. You run your thumb along the one, and then along the other. Old Mo Dao is looking hard at the wall. “I do sharpen them,” he says. “I must have been called away.”'],
+    asks: ['Two swords lie on a cloth, exactly alike. At sunset two cousins are going to use them, over a garden wall that fell down. You run your thumb along the one, and then along the other. Old Mo Dao is looking hard at the wall. “I do sharpen them,” he says. “I must have been called away.”'],
     parts: [{ is: 'choose', options: [
-      { id: 'blunt', label: 'Take the edge off the other one too', says: 'At sunset they hit each other for an hour, with all their hearts, and there is no blood to be had. They are black and blue. At last one of them begins to laugh. “It leaked anyway,” he says.' },
+      { id: 'blunt', label: 'Take the edge off the other one too', says: 'At sunset they hit each other for an hour, with all their hearts, and there is no blood to be had. They are black and blue. At last one of them begins to laugh. “I never liked that wall,” he says.' },
       { id: 'sharp', label: 'Put an edge on the blunt one', says: 'It is over in a moment. There is one scratch, on one wrist, and both of them stare at it. “That could have gone in,” says the one who did it. He is as white as the cloth. He holds the wrist until Nurse Bai Bu comes.' },
       { id: 'tell', label: 'Lay them down the other way round', says: 'It changes nothing, as neither of them knows. But Old Mo Dao does. He stands it until the gong. Then he walks onto the stage in his apron, picks up both, and says: “I have made a mistake.” They have to talk, while they wait. It takes him until midnight.' },
     ] }],
@@ -900,7 +916,7 @@ export const SECTS_TASKS: Task[] = [
         right: ['tong', 'sanniang'], wrong: 'She writes it down, looks at it, and looks at the thimble. “No,” she says. “I do not think that she would turn round for that.”',
       },
     ],
-    end: '“Tong Sanniang,” says He Miao. Then she says it again, louder, and turned to the door, as one calls somebody in to supper. Out in the galleries one of the lamps burns up a little. It may have been the wind. There is no wind.',
+    end: '“Tong Sanniang,” says He Miao. Then she says it again, louder, and turned to the door, as one calls somebody in to supper. Out in the galleries one of the lamps burns up a little.',
   },
   {
     id: `${LAMP}Names.light`, title: 'One more on the shelf', land: 'soulValley', when: { hours: [16, 20] }, sub: 'A shelf in the galleries, at the mourners’ hour',

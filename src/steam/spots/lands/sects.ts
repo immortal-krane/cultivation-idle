@@ -30,7 +30,7 @@ export const SECTS_SPOTS: Spot[] = [
           { says: 'Number seven is gone. I was awake. I was looking at the hook. I looked at my tea, and I looked at the hook.', when: [{ used: `${AZURE}Seclusion.four` }] },
         ],
         asks: [
-          { id: 'rack', ask: 'Why do people leave their swords here?', says: 'Guests go up without one. They get half a tag, the hook keeps the other half. It is not that we do not trust them. It is that four thousand people up there would all want to see it.' },
+          { id: 'rack', ask: 'Why do people leave their swords here?', says: 'Guests go up without one. They get half a tag, the hook keeps the other half. We trust them. But there are four thousand people up there, and all of them would want to have a go with it.' },
           { id: 'ours', ask: 'And I?', says: 'You are ours. You go up with yours. Do not run on the third landing, it has been polished by people who did.', when: [{ sect: 'azureCloud' }] },
         ],
       },
@@ -64,7 +64,7 @@ export const SECTS_SPOTS: Spot[] = [
       {
         id: 'zong', name: 'Auntie Zong', who: 'She cooks for the three shelves, and has never seen the drill, though it is on the other side of her wall.', look: 'washerwoman', hours: [3, 19], offers: [`${AZURE}Shelves.porridge`],
         lines: [
-          { says: 'Two thousand bowls before the sun is up. People ask how I do it. There is a wall, and behind it there are two thousand people who tell me what time it is.' },
+          { says: 'Mind, hot! Two thousand bowls before the sun is up, and no clock, and what would I do with one? There are two thousand people behind that wall, and they tell me what time it is. Is that my ladle that you are standing on?' },
           { says: 'If they ever learn to do it quietly, everybody will eat raw rice.', when: [{ did: `${AZURE}Shelves.porridge` }] },
         ],
       },
@@ -102,7 +102,7 @@ export const SECTS_SPOTS: Spot[] = [
         ],
       },
       {
-        id: 'mian', name: 'Shu Mian', who: 'Inner disciple. She copies scriptures, and has got as far as the letter that everybody gets wrong.', look: 'discipleFemale', hours: [9, 21],
+        id: 'mian', name: 'Shu Mian', who: 'Inner disciple. She copies scriptures, and has got as far as the character that everybody gets wrong.', look: 'discipleFemale', hours: [9, 21],
         lines: [
           { says: 'You can sit, if you do not lean. The desks go by rank, and the good light goes by who was here first, which is me, every day.' },
           { says: 'The floors of the pavilion open as you rise. Ask an elder. On the first there are forty books about beginning. I have read them all, and it did not help me to stop.', when: [{ sect: 'azureCloud' }] },
@@ -115,7 +115,7 @@ export const SECTS_SPOTS: Spot[] = [
         { says: ['There are three hundred, in small neat columns. The first few are about honour.', '“88. The bell is not to be filled.” “112. Nobody is to be lowered.” “140. Swords are not ladles.” “141. Nor the other way about.” “207. Tall disciples are to be told.”', 'Every one of them was written on the day after something.'] },
         { says: ['There are three hundred and one. “301. Visitors are not to be encouraged.”', 'Somebody has drawn a very small smile next to it. Elder Fang Yuqing has written the date under the smile, for his ledger.'], when: [{ did: `${AZURE}Inner.rules` }] },
       ] },
-      { id: 'desk', name: 'The desk by the pillar', use: 'Sit down', text: [{ says: ['Nobody uses this one. The pillar takes all the light. Under the lid somebody has cut: “I passed from here.” Under that, in other hands: “So did I,” seven times.'] }], seat: 'You cannot see the lecturer from here, nor he you. It is remarkable how much one hears.' },
+      { id: 'desk', name: 'The desk by the pillar', use: 'Sit down', text: [{ says: ['Nobody uses this one. The pillar takes all the light. Under the lid somebody has cut: “I passed from here.” Under that, in other hands: “So did I,” seven times.'] }], seat: 'You cannot see the lecturer from here, nor he you. Somebody has left half a biscuit in the ink hole.' },
     ],
   },
   {
@@ -133,8 +133,8 @@ export const SECTS_SPOTS: Spot[] = [
       {
         id: 'heng', name: 'Sweeper Lai', who: 'He sweeps round the Sword Stone, and has worn a path in the rock.', look: 'oldMan', hours: [6, 18],
         lines: [
-          { says: 'Behind the rope, please. Go round it as slowly as you like. Most people look at the big cut, say ‘hm’, and go to lunch.' },
-          { says: 'You went round the back. There is a nice warm bit there, isn’t there? I keep the moss off it for him. He has never asked who does.', when: [{ did: `${AZURE}Sword.round` }] },
+          { says: 'Behind the rope. Slowly. Most people look at the big cut, say ‘hm’, and go to lunch.' },
+          { says: 'You went round the back. There is a warm bit there. I keep the moss off it for him. He has never asked who does.', when: [{ did: `${AZURE}Sword.round` }] },
         ],
       },
     ],
@@ -156,7 +156,7 @@ export const SECTS_SPOTS: Spot[] = [
       {
         id: 'qiao', name: 'Xu Changqiao', who: 'He walks the five sky bridges each night, and listens to them with a stick.', look: 'porter', hours: [15, 24], offers: [`${AZURE}Crafts.bridges`],
         lines: [
-          { says: 'A bridge is a very long bell that people walk on. You hit it, and it tells you how it feels. Mostly it feels walked on.' },
+          { says: 'Stand still a moment. No, it is nothing, you can walk. I hit it, and if it rings, it is sound, and if it does not, I fetch the smiths. My mother had wanted me to take up the flute.' },
           { says: 'If I hear a sword, I know that it is somebody practising. If I hear giggling, I know that it is the seventh pillar of the Supreme bridge, and I go round by the stairs.', hours: [21, 24] },
           { says: 'You have the ear. It is no use to you at all in company. I hear that my sister’s table is going to go, and what am I to say?', when: [{ did: `${AZURE}Crafts.bridges` }] },
         ],
@@ -248,7 +248,7 @@ export const SECTS_SPOTS: Spot[] = [
     }],
     things: [
       { id: 'fifth', name: 'The door of the fifth house', use: 'Look closely', text: [{ says: ['It is not shut. It is bricks, from the sill to the lintel, and the mortar is smoothed on the other side. On this side it bulges out between the bricks, as it does when nobody can reach round to wipe it.'] }] },
-      { id: 'bench', name: 'A bench outside the houses', use: 'Sit down', text: [{ says: ['It is for whoever comes to visit. There is not much to do. One sits, and somebody on the other side of a wall sits too.'] }], seat: 'Five shut houses and one lark. You find that you are breathing in time with a wall.' },
+      { id: 'bench', name: 'A bench outside the houses', use: 'Sit down', text: [{ says: ['It is for whoever comes to visit. There is not much to do. One sits, and somebody on the other side of a wall sits too.'] }], seat: 'Five shut houses and one lark. Behind the nearest wall somebody coughs, and waits, and coughs again.' },
     ],
   },
   // ==== Hundred Pills Valley
@@ -259,29 +259,29 @@ export const SECTS_SPOTS: Spot[] = [
         id: 'ruan', name: 'Mistress Ruan Cheng', who: 'She has the scales. Buyers watch her thumb.', look: 'townswoman', hours: [7, 19], serves: ['market'], offers: [`${PILL}Gate.smoke`],
         lines: [
           { says: 'My thumb weighs nothing. I have had it tested. It is in the book, next to the salt, with the date.' },
-          { says: 'You sent the whole queue to the inn, and they came back fed and bought twice as much. The host thinks that you are a relation of mine.', when: [{ did: `${PILL}Gate.smoke` }] },
+          { says: 'They came in like lambs. One of them wiped his boots. Nobody has wiped his boots in here since my mother had the scales.', when: [{ did: `${PILL}Gate.smoke` }] },
         ],
         asks: [{ id: 'join', ask: 'Whom do I ask about joining?', says: 'An elder. Elder Gao Bai is by the furnaces, follow the coughing. They will want to know what you can do. ‘Wash up’ is a good answer. Everybody says ‘alchemy’.' }],
       },
       {
-        id: 'wei', name: 'Uncle Wei Zhong', who: 'Every tenth day he buys one calming pill, and he has never been seen to take one.', look: 'oldMan', hours: [8, 17],
+        id: 'wei', name: 'Uncle Wei Zhong', who: 'He is in the queue every day. Every tenth day he buys one calming pill, and he has never been seen to take one.', look: 'oldMan', hours: [8, 17],
         lines: [
           { says: 'Go in front of me. No, please. I am not in a hurry. It is a good queue today, there is a woman up there with a story about a goose.' },
           { says: 'It was for my wife. She needed one every tenth day. She does not now. But they were all so kind in the queue, you see, and I did not know how to stop.', when: [{ met: 'wei', days: 2 }] },
-          { says: 'I have a hundred and six of them, in a drawer. I am the calmest drawer in the Wastes.', when: [{ met: 'wei', days: 4 }] },
+          { says: 'I have a hundred and six of them. It must be the calmest drawer in the Wastes.', when: [{ met: 'wei', days: 4 }] },
         ],
       },
       {
         id: 'su', name: 'Host Su', who: 'His inn has the only kitchen in the valley where one may ask for salt.', look: 'host', serves: ['bed'],
         lines: [
           { says: 'You will smell something in the night. If it is roses, turn over. If it is almonds, open the window. If it is nothing at all, come and get me.' },
-          { says: 'It was roses, wasn’t it? It is mostly roses.', when: [{ met: 'su', days: 2 }] },
+          { says: 'Roses, then. It is mostly roses. My wife says that I ought to wait with the almonds until people have paid.', when: [{ met: 'su', days: 2 }] },
         ],
       },
     ],
     things: [
       { id: 'board', name: 'A board about the smoke', use: 'Read it', text: [{ says: ['“YELLOW while it cooks. WHITE while it cools. BLACK when they have lost it. Buyers are asked not to cheer.”', 'Under it is a bench with a view of all the chimneys. The bench is full.'] }] },
-      { id: 'names', name: 'The small names on the gate', use: 'Read them', text: [{ says: ['Rich people who were cured here have paid for the sick house, and each may have their name on the gate. It is cut very small. One has to kneel to read it, and that was Mistress Wen Shuyi’s idea.'] }] },
+      { id: 'names', name: 'The small names on the gate', use: 'Read them', text: [{ says: ['Rich people who were cured here have paid for the sick house, and each may have their name on the gate. It is cut very small. One has to kneel to read it. That was Mistress Wen Shuyi’s idea, and her sign is under it, a leaf in three strokes.'] }] },
     ],
   },
   {
@@ -386,7 +386,7 @@ export const SECTS_SPOTS: Spot[] = [
     ],
     things: [
       { id: 'beds', name: 'The terraces', use: 'Look along them', text: [{ says: ['Seven steps of red earth, each with a wall, and a green line along the top. In front of every bed is a small stool. The stools are for the people. Elder Pei Ruolan says that it is rude to stand over them.'] }] },
-      { id: 'under', name: 'The underside of the fifth rack', use: 'Lie down and read', hidden: { until: [{ did: `${PILL}Terrace.racks` }], hint: 'It is a drying rack, like the seven others. There is nothing on it but leaves.' }, text: [{ says: ['Somebody has lain here on their back with a nail. “For a cough that comes at night. Bloodvine, the small leaves. Rice honey. Ginger, a thumb of it. It works! I have not asked anybody.”', 'And below, in a hand like a row of needles: “I am anybody. Too much ginger. W.S.”'] }] },
+      { id: 'under', name: 'The underside of the fifth rack', use: 'Lie down and read', hidden: { until: [{ did: `${PILL}Terrace.racks` }], hint: 'It is a drying rack, like the seven others. There is nothing on it but leaves.' }, text: [{ says: ['Somebody has lain here on their back with a nail. “For a cough that comes at night. Bloodvine, the small leaves. Rice honey. Ginger, a thumb of it. It works! I have not asked anybody.”', 'And below, in a hand like a row of needles: “I am anybody. Too much ginger.” It is signed with a leaf, in three strokes.'] }] },
     ],
   },
   {
@@ -402,7 +402,7 @@ export const SECTS_SPOTS: Spot[] = [
       {
         id: 'bolian', name: 'Tester Mu Lian', who: 'He sits outside until it wears off. A slate round his neck says what it is.', look: 'scholar', hours: [9, 17], offers: [`${PILL}Testing.hour`],
         lines: [
-          { says: 'Do not come nearer, please. I can only say what is true until about four o’clock. I have already lost two friends, and it is not noon.' },
+          { says: 'Do not come nearer, please. I can only say what is true until it wears off. I have lost two friends since breakfast.' },
           { says: 'Yesterday it was one that makes you smell of the sea. I was happy all day. My wife moved out until supper.', when: [{ met: 'bolian', days: 2 }] },
           { says: 'It is only water today. Tell me something, then, and I shall say that I believe you. You have no idea how much I have missed that.', when: [{ did: `${PILL}Testing.hour` }] },
         ],
@@ -420,7 +420,7 @@ export const SECTS_SPOTS: Spot[] = [
       lines: [
         { says: 'Everybody knows whom the valley has cured. It is on the gate. These are the others.' },
         { says: 'Mistress Wen Shuyi comes at the end, when everybody has gone. She washes one herself. It is always the same one, and I have never read her the label.', when: [{ did: `${PILL}Elders.bottles` }] },
-        { says: 'She was right about the ginger. I never told her so. Do you think that she is still waiting?', when: [{ used: `${PILL}Terrace.racks` }] },
+        { says: 'She was right about the ginger. All these years, and I never told her so. Do you think that she is still waiting?', when: [{ used: `${PILL}Terrace.racks` }] },
       ],
     }],
     things: [
@@ -433,18 +433,19 @@ export const SECTS_SPOTS: Spot[] = [
     people: [{
       id: 'fu', name: 'Keeper Fu', who: 'One of two keepers. The other is asleep. In ninety years they have been awake together twice.', look: 'sectElder', offers: [`${PILL}Vault.report`],
       lines: [
-        { says: 'You may warm your hands at the gate. Everybody does. It is a flame that burns under the earth and wants nothing. You would be surprised how restful that is.' },
-        { says: 'I had a letter back about the report. From the elders’ court, after ninety years! It said: ‘Noted.’', when: [{ did: `${PILL}Vault.report` }] },
+        { says: 'You may warm your hands at the gate. Everybody does. It burns, and it does not want anything. My brother has a shop, and he does not believe me.' },
         { says: 'You are of the valley, and you are an elder, and it is a cold night. Well. It has never minded company.', when: [{ sect: 'hundredPills' }, { sectRank: 4 }] },
+        { says: 'It has burnt nicely since you were here. That is what we say to each other, at the change of the watch. ‘It has burnt nicely.’ You can say it too, if anybody asks.', when: [{ did: `${PILL}Vault.report` }] },
+        { says: 'I have put a new flint in the red rag. Hers was nearly done. She has not said anything. But there is a cushion on the seat now.', when: [{ chose: `${PILL}Vault.report`, as: 'write' }] },
       ],
-      asks: [{ id: 'twice', ask: 'When were you both awake?', says: 'Once when it went blue. And once on her birthday. We did not know what to say. We said that it was burning well.' }],
+      asks: [{ id: 'twice', ask: 'When were you both awake?', says: 'Once when it went blue. And once on her birthday. We did not know what to say. We said that it was burning nicely.' }],
     }],
     things: [
       { id: 'book', name: 'The book on the chain', use: 'Read a page', text: [
         { says: ['“Nothing to report.” “Nothing to report.” “Nothing to report.” It goes on like that for ninety years, in two hands, and the ink gets browner as you turn back.'] },
-        { says: ['“Nothing to report.” “Nothing to report.” And then one evening there are four lines, and the hand that wrote them is shaking a little. The next morning, in the other hand: “How lovely.”'], when: [{ chose: `${PILL}Vault.report`, as: 'write' }] },
+        { says: ['“Nothing to report.” “Nothing to report.” Here and there the line is crooked, and there is soot on it, as if somebody had just been on their knees in the dark. It is so in both hands.'], when: [{ did: `${PILL}Vault.report` }] },
       ] },
-      { id: 'grate', name: 'The warm stone by the gate', use: 'Sit down', text: [{ says: ['The snow would not lie here, if this land had any. The keepers leave their boots on it.'] }], seat: 'Heat comes up through the rock, evenly, as it has since before there were people to be cold.' },
+      { id: 'grate', name: 'The warm stone by the gate', use: 'Sit down', text: [{ says: ['The snow would not lie here, if this land had any. The keepers leave their boots on it.'] }], seat: 'Heat comes up through the rock. At the other end of it somebody’s socks are drying.' },
     ],
   },
   // ==== Myriad Beast Mountain
@@ -480,7 +481,7 @@ export const SECTS_SPOTS: Spot[] = [
         id: 'mengtu', name: 'Cook Meng Tu', who: 'She feeds twelve huts of disciples, and whatever is under the huts.', look: 'washerwoman', hours: [5, 21], offers: [`${BEAST}Camp.under`],
         lines: [
           { says: 'We put the huts on stilts to be away from the animals. So the animals moved in under them. It is dry, there are scraps, and somebody sings in the evening. I would.' },
-          { says: 'It took the bowl as well, the one from under hut five. It washed it and brought it back. I do not know what to think, and I am not going to look.', when: [{ did: `${BEAST}Camp.under` }] },
+          { says: 'Last night hut five said good night before I did. In my voice. I do not know what to think, and I am not going to look.', when: [{ did: `${BEAST}Camp.under` }] },
         ],
       },
       {
@@ -512,7 +513,7 @@ export const SECTS_SPOTS: Spot[] = [
         id: 'lai', name: 'Fang Lai', who: 'Keeper of the hounds. He tastes their food before they do.', look: 'discipleMale', hours: [6, 20], offers: [`${BEAST}Kennels.supper`], works: [{ is: 'craft', craft: 'beasts' }],
         lines: [
           { says: 'Elder Shan Hu says that a beast does not lie. That is true. It does sulk, though, and people mistake that for illness, and send for the doctor.' },
-          { says: 'She ate it all, and then she ate the note I had made about it.', when: [{ did: `${BEAST}Kennels.supper` }] },
+          { says: 'He is as round as a barrel, that old one. Elder Shan Hu asked me what I give him. I said, nothing. It is true. I do not give him anything.', when: [{ did: `${BEAST}Kennels.supper` }] },
         ],
       },
     ],
@@ -553,8 +554,8 @@ export const SECTS_SPOTS: Spot[] = [
         id: 'yanmo', name: 'Yan Mo', who: 'He keeps the first jar hall, wears felt shoes, and has not sneezed since he took the post.', look: 'discipleMale', hours: [8, 20], offers: [`${BEAST}Jars.listen`],
         lines: [
           { says: 'Gently. There are four hundred in there, and each of them thinks that it is the only one. We should like them to go on thinking so.' },
-          { says: 'She came out at dusk, as you said, and sat on my shoe. She is about so big, and blue. I have waited two years to be sat on.', when: [{ did: `${BEAST}Jars.listen` }] },
           { says: 'The gu itself is Elder Ning Xiu’s business, and an elder’s. I can only teach you how to stand near it.', when: [{ sect: 'myriadBeast' }] },
+          { says: 'She came out at dusk, as you said, and sat on my shoe. She is about so big, and blue. I have waited two years to be sat on.', when: [{ did: `${BEAST}Jars.listen` }] },
         ],
       },
       {
@@ -589,7 +590,7 @@ export const SECTS_SPOTS: Spot[] = [
       },
     ],
     things: [
-      { id: 'knot', name: 'A door grown shut', use: 'Look at it', text: [{ says: ['Someone here went away on a journey, and the tree has closed the door behind them, in about forty years, all but a gap for the cat. The cat’s grandchildren use it.'] }] },
+      { id: 'knot', name: 'A door grown shut', use: 'Look at it', text: [{ says: ['Someone here went away on a journey, and the tree has closed the door behind them, a little every spring, all but a gap for the cat. The cat’s grandchildren use it.'] }] },
     ],
   },
   {
@@ -698,8 +699,8 @@ export const SECTS_SPOTS: Spot[] = [
       {
         id: 'cangshi', name: 'Brother Cangshi', who: 'He looks after the stones, and knows them by name.', look: 'monk', hours: [6, 19], offers: [`${THUNDER}Iron.stones`],
         lines: [
-          { says: 'Elder Mo Gang named them himself. He carried the last one across the yard when he was thirty, to put it out of the way. It is still there. That is where out of the way is, now.' },
-          { says: 'Good Morning says that you were here. It rocks a little for a while, when somebody has been polite to it.', when: [{ did: `${THUNDER}Iron.stones` }] },
+          { says: 'Elder Mo Gang named them himself, all but the last. That one he only carried, once, when he was thirty, to put it out of the way. It is still there. That is where out of the way is, now.' },
+          { says: 'You put them down properly. Brother Tieniu does not. I have two cracked flagstones, and he has said that he is sorry. To the flagstones.', when: [{ did: `${THUNDER}Iron.stones` }] },
         ],
       },
     ],
@@ -729,10 +730,10 @@ export const SECTS_SPOTS: Spot[] = [
     ],
     things: [
       { id: 'mould', name: 'A pit with something hanging over it', use: 'Look in', text: [
-        { says: ['A bell in clay, mouth down, still too hot to be spoken to. All round the rim of the pit people have left things on the stones: a buckle, three nails, half a pair of scissors.'] },
+        { says: ['A bell in clay, mouth down, still too hot to go near. All round the rim of the pit people have left things on the stones: a buckle, three nails, half a pair of scissors.'] },
         { says: ['The pit is empty. The new bell hangs in the frame behind it. On the inside of the lip, where only somebody lying underneath can see, is a list of what went into it. Yours is after the scissors.'], when: [{ did: `${THUNDER}Bells.spoon` }] },
       ] },
-      { id: 'mat', name: 'A mat in the chant hall', use: 'Sit down', text: [{ says: ['The floor hums a little before anybody has begun.'] }], seat: 'Sixty people breathe in. For a moment there is nothing to breathe left over.' },
+      { id: 'mat', name: 'A mat in the chant hall', use: 'Sit down', text: [{ says: ['The floor hums a little before anybody has begun.'] }], seat: 'Sixty people breathe in, and hold it, and one of them has had garlic.' },
     ],
   },
   {
@@ -768,7 +769,7 @@ export const SECTS_SPOTS: Spot[] = [
     people: [{
       id: 'chen', name: 'Brother Chen Mo', who: 'He has been struck four times, and is very fond of company between storms.', look: 'monk', offers: [`${THUNDER}Rods.chains`],
       lines: [
-        { says: 'You can stay in the shelter. If your hair starts to stand up, lie down. If mine does, it is nothing, it just does that now.' },
+        { says: 'Oh, good, somebody. You can stay in the shelter. There is tea, if it has not been struck. If your hair starts to stand up, lie down. If mine does, it is nothing, it just does that now.' },
         { says: 'It came down number four, and into the ground, and said nothing to anybody. That was you. I had a cup of tea during it. I have never done that before.', when: [{ did: `${THUNDER}Rods.chains` }] },
       ],
       asks: [{ id: 'what', ask: 'What is it like?', says: 'The first time, like being shouted at by a mountain. The fourth time, more as if it had something to tell me, and were only bad at talking.' }],
@@ -838,7 +839,7 @@ export const SECTS_SPOTS: Spot[] = [
       {
         id: 'chimei', name: 'Laundress Chi Mei', who: 'She takes round the washing, and has never found the same dormitory twice in the same place.', look: 'washerwoman', hours: [6, 20], offers: [`${STAR}Court.washing`],
         lines: [
-          { says: 'They numbered the houses after the stars. Seven is next to forty, and three is on the roof of two. Clever people. They have never carried anything.' },
+          { says: 'They numbered the houses after the stars. Seven is next to forty, and three is on the roof of two. I said, why not one, two, three? They said that it would not be true. True! I had all their socks on my back. Clever people. They have never carried anything.' },
           { says: 'I sing it now when I go round. ‘Ladle, handle, up the pole.’ The children from the kitchen have made a second verse. It is about you.', when: [{ did: `${STAR}Court.washing` }] },
         ],
       },
@@ -916,7 +917,7 @@ export const SECTS_SPOTS: Spot[] = [
     things: [
       { id: 'gap', name: 'A gap on the shelf, as wide as a thumb', use: 'Look at it', text: [
         { says: ['It has been dusted every day. There is a small card in it: “OUT. Expected back.”'] },
-        { says: ['“On Being Wrong About the Sky”, volume one. It smells of a room that has been shut. In the margin, on nearly every page, is one word, in a hand like a needle: “No.” On the last page it says: “Oh.”'], when: [{ did: `${STAR}Library.overdue` }] },
+        { says: ['“On Being Wrong About the Sky”, volume one. It smells of a room that has been shut. In the margin, on nearly every page, is one word, small and upright: “No.” On the last page it says: “Oh.”'], when: [{ did: `${STAR}Library.overdue` }] },
       ] },
     ],
   },
@@ -926,8 +927,8 @@ export const SECTS_SPOTS: Spot[] = [
       id: 'yushi', name: 'Attendant Yu Shi', who: 'He takes the Master her meals. Xuan Ji has not been out in a century, and he has never seen her.', look: 'discipleMale', hours: [6, 21],
       lines: [
         { says: 'Two knocks, and I turn round. When I turn back, the tray is empty. I have been told that I turn round very well. She sent it down in a note.' },
-        { says: 'She asked me something! Through the slot. She asked what the weather was like. I said that there was none. She said: ‘Still?’', when: [{ did: `${STAR}Library.overdue` }] },
         { says: 'If it is about rank, an elder will take you up. If it is about anything else, I am afraid that she already knows.', when: [{ sect: 'nineStar' }] },
+        { says: 'She asked me something! Through the slot. She asked what the weather was like. I said that there was none. She said: ‘Still?’', when: [{ did: `${STAR}Library.overdue` }] },
       ],
     }],
     things: [
@@ -943,8 +944,8 @@ export const SECTS_SPOTS: Spot[] = [
         id: 'mei', name: 'Clerk Mei Men', who: 'He refuses people. He has refused two generals and his own brother, and he does it beautifully.', look: 'scholar', hours: [7, 21], offers: [`${MOON}Gate.no`],
         lines: [
           { says: 'Whatever it is, no. I say that first, so that we can both relax. Now, what was it?' },
-          { says: 'You kept it? People tear them up. They go off the end of the planks like snow. I have never seen one again, and I put a good deal of work into them.', when: [{ did: `${MOON}Gate.no` }] },
           { says: 'You belong here. I cannot refuse you, it is not allowed. Say something unreasonable, now and then, would you? For practice.', when: [{ sect: 'bloodMoon' }] },
+          { says: 'You kept it? People tear them up. They go off the end of the planks like snow, and I do work at them.', when: [{ did: `${MOON}Gate.no` }] },
         ],
         asks: [{ id: 'join', ask: 'Does anybody get in?', says: 'An elder decides. They will want to know what you have taken, and from whom, and whether you would do it again. If you have been good all your life, I should start with something small.' }],
       },
@@ -1061,7 +1062,7 @@ export const SECTS_SPOTS: Spot[] = [
     }],
     things: [
       { id: 'lanterns', name: 'A shelf of small lanterns', use: 'Read the labels', text: [{ says: ['“Signed for a ship.” “Signed for his eyes.” “Signed for a bet.” “Signed for ten years, for the rent.” In each is a light no larger than a grain of rice. When you read a label, that one leans towards you.'] }] },
-      { id: 'chair', name: 'The reader’s chair', use: 'Sit down', text: [{ says: ['It is a plain chair with its back to the window. All the lanterns on this floor have been turned to face it. On the seat lies a novel, open on its front, at the part where the letter comes.'] }], seat: 'Three hundred small lights wait to see whether you will read. You do not. They do not seem to mind that either.' },
+      { id: 'chair', name: 'The reader’s chair', use: 'Sit down', text: [{ says: ['It is a plain chair with its back to the window. All the lanterns on this floor have been turned to face it. On the seat lies a novel, open on its front, at the part where the letter comes.'] }], seat: 'You read out half a page, not very well. All along the shelves the small lights lean forward.' },
     ],
   },
   {
@@ -1183,7 +1184,7 @@ export const SECTS_SPOTS: Spot[] = [
       ] },
       { id: 'steps', name: 'The steps of the Hall of Names', use: 'Sit down', text: [
         { says: ['At six in the morning, after the small bell, the names are read out from here. It is a different page each day. It takes some years to get to the end, and by then it has got longer.'] },
-      ], seat: 'Nobody wails in here. It stops at the gate. You had not noticed how you were holding your shoulders.' },
+      ], seat: 'Nobody wails in here. It stops at the gate. The man next to you is eating an apple, as quietly as that can be done.' },
     ],
   },
   {
@@ -1251,7 +1252,7 @@ export const SECTS_SPOTS: Spot[] = [
   {
     id: `${LAMP}Needles`,
     people: [{
-      id: 'tiesuo', name: 'Chain-guard Lang Suo', who: 'He stands where the chain bridge begins, a hundred and thirty metres up, and is afraid of heights.', look: 'staffMale', offers: [`${LAMP}Needles.word`],
+      id: 'tiesuo', name: 'Chain-guard Lang Suo', who: 'He stands where the chain bridge begins, with the roofs of the sect far down between his boots, and is afraid of heights.', look: 'staffMale', offers: [`${LAMP}Needles.word`],
       lines: [
         { says: 'I asked for the night watch, so that I could not see it. Nobody had told me about the lamps. Now I know exactly how far down it is, and all along the way.' },
         { says: 'It is all there now. I look at it when I start, and when I finish. In between I look at my feet.', when: [{ did: `${LAMP}Needles.word` }] },
