@@ -7,7 +7,7 @@ Everything that needs no Unity is made and saved on the branch `steam-lore`. **N
 | | Made | State |
 | --- | --- | --- |
 | New places | 392: 257 in the wild and in the sixteen lands, 58 sect districts, 77 towns that already stand | words and rules written, tested by playing each one in code |
-| Things to do | 1,064, most of them once, several hundred again on other days with other endings | the same |
+| Things to do | 1,064; about 255 of them can be done again on other days, with other words | the same |
 | Keepsakes | every one opens something, is shown to somebody, marks a place or stands on a shelf | the same |
 | Ordinary houses | counters, stoves, benches, beds and shelves answer in 17 kinds of building | the same |
 | The living world | 47 market days and festivals, a true rumour about 218 places, a map that knows what is only heard of | the same |
@@ -16,7 +16,7 @@ Everything that needs no Unity is made and saved on the branch `steam-lore`. **N
 | Layouts | all 392 places: 308 clean, 84 marked for something only Unity can settle | on paper, checked by the tool |
 | Unity code | tasks, held things, lifts, ropes, bells, sleeping, the flute, sect grounds, houses, insides, the map | it compiles; it has never run |
 
-A second person who did not write it went over the code and the words. Everything is behind a gate: only what you have read and said yes to can reach a player.
+A second helper, who had not written it, went over the code and the words. Everything is behind a gate: only what you have read and said yes to can reach a player.
 
 ## What only you can do
 
