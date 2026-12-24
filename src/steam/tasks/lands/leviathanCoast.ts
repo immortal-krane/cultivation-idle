@@ -257,9 +257,9 @@ export const LEVIATHAN_COAST_TASKS: Task[] = [
         at('young', 'Nine ducklings go by in a line. The last one is the small serpent.'),
       ] },
       { is: 'choose', says: 'In Dewfield they will ask you whether you have seen a duck.', options: [
-        { id: 'tell', label: 'Tell them just what you saw', says: 'There is a pause. “On its head,” says somebody. They talk it over. On the whole they feel that it is an honour. The tax man gets a letter of apology, and there is an egg in it.' },
-        { id: 'count', label: 'Tell them that all seven are well', says: '“With whom?” they ask. “In service,” you say. It goes round the village by nightfall, and it has improved. By the end the ducks are at court.' },
-        { id: 'quiet', label: 'Say that you have seen no duck of theirs', says: 'It is true. You thought about it the entire way, and they are not theirs. They have a post now, and people who rely on them.' },
+        { id: 'tell', label: 'Tell them just what you saw', says: 'There is a pause. “On its head,” says somebody. They talk it over. On the whole they feel that it is an honour. The tax man gets a letter of apology, and there is an egg in it. On feast days they all walk out now as far as the dunes, in their good clothes, and somebody holds up the smallest child so that it can see the duck.' },
+        { id: 'count', label: 'Tell them that all seven are well', says: '“With whom?” they ask. “In service,” you say. It goes round the village by nightfall, and it has improved. By the end the ducks are at court. In the spring Dewfield hatches forty more, and has them taught to walk in step.' },
+        { id: 'quiet', label: 'Say that you have seen no duck of theirs', says: 'It is true. You thought about it the entire way, and they are not theirs. They have a post now, and people who rely on them. But Dewfield goes on setting traps for the fox, and the two families still sit at opposite ends of the bench, and you know why, and cannot say so.' },
       ] },
     ],
   },
@@ -390,8 +390,13 @@ export const LEVIATHAN_COAST_TASKS: Task[] = [
   {
     id: `${BOAT}.plank`, title: 'A plank', land: L, sub: 'Ruan, who borrowed a boat',
     asks: ['“You see before you,” says Ruan, “a man who borrowed a boat for an afternoon.” He has a keel, or a beam that he calls one. There was a whale, he says. It took the boat. It was very civil about it.', 'He is building the owner another one. All he lacks is wood.'],
-    parts: [{ is: 'give', says: 'Anything that floats.', gives: [[{ itemId: 'spirit_wood', qty: 3 }], [{ itemId: 'ironwood', qty: 1 }]] }],
-    end: 'He holds it against the keel this way, and that way, and steps back with one eye shut. “It is a different sort of boat now,” he says with deep respect.',
+    parts: [{ is: 'give', says: 'Anything that floats.', gives: [[{ itemId: 'spirit_wood', qty: 3 }], [{ itemId: 'ironwood', qty: 1 }]] },
+      { is: 'choose', says: 'He holds it against the keel this way, and that way. “Is that the front?” he asks you.', options: [
+        { id: 'front', label: '“That is the front”', says: '“Then she will know where she is going,” says Ruan, and knocks it on at that end. He makes her a small bow. He is on the wrong side of her for it.' },
+        { id: 'back', label: '“That is the back”', says: '“The back! Of course,” says Ruan. “That is the part that the whale saw last.” He knocks it on very firmly, and pulls at it, and puts in another nail.' },
+        { id: 'you', label: '“You are the one who is building it”', says: '“That is what they all say,” says Ruan. He goes round to the other end and looks from there. Then he knocks it on in the middle, to keep the peace.' },
+      ] }],
+    end: 'He steps back with one eye shut. “It is a different sort of boat now,” he says with deep respect.',
   },
   {
     id: `${BOAT}.ribs`, title: 'Wood from Driftrow', land: L, sub: 'Ruan, who borrowed a boat', when: { hours: [7, 19], done: [`${BOAT}.plank`] },

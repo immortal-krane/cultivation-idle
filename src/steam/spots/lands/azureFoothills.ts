@@ -61,7 +61,7 @@ export const AZURE_FOOTHILLS_SPOTS: Spot[] = [
     things: [
       { id: 'posts', name: 'The twelve posts', use: 'Walk round them', text: [
         { says: ['Twelve posts, as tall as you are, in a ring that takes four minutes to walk. Something was cut into each of them. It has been worn off again at the height of a hand.', 'Within the ring the grass is a little shorter. Nobody cuts it.'] },
-        { says: ['Three of them are awake and nine are only posts. You know which by now, and nod to them as you go past. You find that you nod to the nine as well, so as not to hurt anybody.'], when: [did(`${PEAK}.awake`)] },
+        { says: ['Three of them are awake and nine are only posts. You know which by now, and nod to them as you go past. You nod to the nine as well, so as not to hurt anybody.'], when: [did(`${PEAK}.awake`)] },
       ] },
       { id: 'hum', name: 'A post with a note in it', use: 'Listen', hidden: { until: [{ sense: 90 }], hint: 'Your teeth itch.' }, text: [{ says: ['It is one note, very low, and it does not breathe. Two others answer it, somewhere round the ring.'] }], offers: [`${PEAK}.awake`] },
       { id: 'stair', name: 'The broken stairs', use: 'Look up', offers: [`${PEAK}.stairs`], text: [
@@ -134,7 +134,7 @@ export const AZURE_FOOTHILLS_SPOTS: Spot[] = [
         { says: ['Three steps go down into it. They have been worn hollow by people who stood still.', 'Your hands remember it before you do, and go into your sleeves.'], when: [did(`${PINE}.cold`)] },
       ], seat: 'It is no better than another seat, and much colder. But nobody will talk to you here. They are all watching to see whether you go in.' },
       { id: 'line', name: 'Where the green line ends', use: 'Lay a hand on the stone', hidden: { until: [{ sense: 90 }], hint: 'The green line runs into the wall, and that is the end of it.' }, offers: [`${PINE}.green`], text: [{ says: ['It is not the end of it.'] }] },
-      { id: 'resin', name: 'A pine that weeps', use: 'Look at the bark', works: [{ is: 'raw', raw: 'pineResin' }], text: [{ says: ['Somebody cut a heart into it, years ago, and it has been crying resin ever since. The names have quite grown over. It may only have been the knife that it minded.'] }] },
+      { id: 'resin', name: 'A pine that weeps', use: 'Look at the bark', works: [{ is: 'raw', raw: 'pineResin' }], text: [{ says: ['Somebody cut a heart into it, years ago, and it has been crying resin ever since. The names have grown over.'] }] },
       { id: 'bell', name: 'The bell on the platform', use: 'Read the card', text: [{ says: ['“One stroke: somebody is coming. Two strokes: they do not look friendly. Three strokes: they are inside the fence.”', 'Below that, in another hand: “Four strokes: dinner.” It is the only one that has worn the rope.'] }] },
       { id: 'path', name: 'A path of green stones', use: 'Look at the path', text: [
         { says: ['From the sorting shed to the pump the path is laid with jade. There is a crack in this one, and a stain in that, and the next has a hole on the wrong side. In the rain you would think that a dragon had been shelled there.'] },
@@ -156,7 +156,7 @@ export const AZURE_FOOTHILLS_SPOTS: Spot[] = [
         lines: [
           { says: 'Boots off, sit there, it is noodles. If you wanted something else, you should have been here yesterday, when it was also noodles.' },
           { says: 'Your bowl is on the second shelf. I have not washed it specially. I have only not given it to anybody.', when: [{ standing: 1 }] },
-          { says: 'The bride of that hat came by, the brothers I mean, and asked whether you were on tonight. I said that it was not a theatre.', when: [chose(`${KETTLE}.ill`, 'brothers')] },
+          { says: 'Those brothers came by, the ones with the hat, and asked whether you were on tonight. I said that it was not a theatre.', when: [chose(`${KETTLE}.ill`, 'brothers')] },
           { says: 'The tax clerk has been. He has put us down as a stable. It is half the tax. I do not know what you did to that man.', when: [chose(`${KETTLE}.ill`, 'clerk')] },
           { says: 'That goat was here again. It went up to the room under the stairs and lay down across the door. They tell me that it is your room.', when: [chose(`${KETTLE}.ill`, 'you')] },
           { says: 'I have bought a new kettle. It does not leak. I cannot get used to it. I stand there waiting for the hiss.', when: [did(`${KETTLE}.kettle`)] },
@@ -221,8 +221,8 @@ export const AZURE_FOOTHILLS_SPOTS: Spot[] = [
         id: 'guest', name: 'The guest by the window', who: 'He has not ordered anything.', look: 'scholar', hours: [18, 6], seen: [{ realm: 3 }], offers: [`${KETTLE}.table`],
         lines: [
           { says: 'I do not eat, and I do not drink, and I sleep, I believe, once in ten years or so. I pay for a room. It is very pleasant to have somewhere to be going up to.' },
-          { says: 'You listen to them well. I have stopped. I noticed that I was only checking.', when: [did(`${KETTLE}.table`)] },
           { says: 'You do not need to sleep either now. I have been watching you go upstairs. Tell me, if you do not mind: why do you still take a room?', when: [{ realm: 4 }] },
+          { says: 'You listen to them well. I have stopped. I noticed that I was only checking.', when: [did(`${KETTLE}.table`)] },
         ],
         asks: [
           { id: 'coin', ask: 'Ask about the coin he pays with', says: 'It is always the same one. She finds it on the windowsill again in the morning, and says nothing, and takes it. I think that we both like the sound it makes.' },
@@ -258,7 +258,7 @@ export const AZURE_FOOTHILLS_SPOTS: Spot[] = [
           { says: 'Mind that one. And that one. You had better stand on the path.' },
           { says: 'It has a crack from top to bottom, and I see that you brought it back to show it the kiln. People do. I pretend to be raking.', when: [chose(`${KILN}.bowl`, 'now')] },
           { says: 'He asks me whether you still have the one with the thumb. I say that I expect so. It is his thumb, you know.', when: [chose(`${KILN}.bowl`, 'noon')] },
-          { says: 'I have tried for that blue again, eleven times. What did you do? No, you told me. You waited. I hate it.', when: [chose(`${KILN}.bowl`, 'hand')] },
+          { says: 'I have tried for that blue again in every firing since. What did you do? No, you told me. You waited. I hate it.', when: [chose(`${KILN}.bowl`, 'hand')] },
           { says: 'He tells everybody that he has seen the blue now. He says it in front of customers. I have stopped correcting him.', when: [did(`${KILN}.shelf`)] },
           { says: 'One lump, one jar, and it hums in tune with nothing I own. I am a plain potter. Would you kindly keep it in your own house?', when: [did(`${KILN}.hum`)] },
         ],
@@ -288,13 +288,13 @@ export const AZURE_FOOTHILLS_SPOTS: Spot[] = [
     ],
     things: [
       { id: 'kiln', name: 'The climbing kiln', use: 'Look along it', works: [{ is: 'leave', kind: 'kiln', as: 'chamber', when: [{ craft: 'clay', rank: 1 }], label: 'Go to your own chamber' }], text: [
-        { says: ['It goes up the hill for thirty metres like something asleep, with a door for every bowl of rice it is going to cost. The top is always the hottest. The pots at the top are always the odd ones.'] },
+        { says: ['It goes up the hill like something asleep, with a door for every bowl of rice it is going to cost. The top is always the hottest. The pots at the top are always the odd ones.'] },
         { says: ['The fifth chamber from the bottom is yours. She has chalked a foot on the door.'], when: [{ craft: 'clay', rank: 1 }] },
-      ], seat: 'The wall is warm all night, and the whole hill ticks as it cools. You have the feeling of leaning on a large and patient animal.' },
+      ], seat: 'The wall is warm all night, and the whole hill ticks as it cools.' },
       { id: 'jars', name: 'The glaze jars', use: 'Lift a lid', text: [{ says: ['Grey, grey, grey and grey. “They are all different,” says Sun Guang from the far side of the yard. “You have opened the salt.”'] }] },
       { id: 'spoiled', name: 'The shelf at the back', use: 'Look, and keep your hands behind you', hidden: { until: [did(`${KILN}.bowl`)], hint: 'There is a curtain at the back of the shop, and the potter is standing in front of it.' }, offers: [`${KILN}.hum`], text: [
         { says: ['A lid that fits nothing. A vase which leans over as though it were listening. A blue shard that stops singing as you come up to it.'] },
-        { says: ['Between the two spouts and the handle on the inside there is something new: a small lump, burnt black, with a label in the potter’s hand. “First stick. L. X.”'], when: [did(`${KILN}.apprentice`)] },
+        { says: ['Between the two spouts and the handle on the inside there is something new: a small lump, burnt black, with a label. “First stick,” it says. The potter has pressed so hard that the brush has split.'], when: [did(`${KILN}.apprentice`)] },
       ] },
       { id: 'cart', name: 'A cart of pots in straw', use: 'Look under the straw', text: [{ says: ['Twelve bowls for the teahouse in Cloudrest. Somebody has put a dead beetle into one of them, for company, or else it came by itself.'] }] },
     ],
@@ -318,7 +318,7 @@ export const AZURE_FOOTHILLS_SPOTS: Spot[] = [
       {
         id: 'fang', name: 'Fang Ren', who: 'He keeps the same list, in another order.', look: 'discipleMale', offers: [`${BONE}.rib`],
         lines: [
-          { says: 'His is by the hour. Mine is by the alphabet of regret. No, I am joking. It is by height.' },
+          { says: 'His is by the hour. Mine is by how sorry they look. No, I am joking. It is by height.' },
           { says: 'You have been lying on your back under there. There is chalk on you. We need not discuss it.', when: [did(`${BONE}.rib`)] },
           { says: 'Somebody asked me yesterday whether it is all right to be frightened. I said, look on the rib, right down at the bottom. She was gone for quite a while.', when: [chose(`${BONE}.rib`, 'beside')] },
         ],
@@ -327,7 +327,7 @@ export const AZURE_FOOTHILLS_SPOTS: Spot[] = [
         id: 'que', name: 'Mrs Que', who: 'She sells what you have forgotten.', look: 'stallholder', serves: ['trade'], goods: ['minor_healing_pill', 'calm_qi_pill', 'escape_talisman', 'hemp_robe', 'iron_rod'],
         lines: [
           { says: 'Pills. You have forgotten pills. Everybody has. They remember a poem, and they forget pills.' },
-          { says: 'I have sold a rope! One, in nineteen years. I am going to order two.', when: [did(`${BONE}.counts`)] },
+          { says: 'I have sold a rope! The first one ever. I am going to order two.', when: [did(`${BONE}.counts`)] },
           { says: 'What have you forgotten this time? You have the face. It is the left hand, dear. You are holding your list in it.', when: [days('que', 3)] },
         ],
         asks: [{ id: 'rope', ask: 'Ask what the rope is for', says: 'To feel better. It is a very good rope. You tie one end to something out here.' }],
@@ -354,7 +354,7 @@ export const AZURE_FOOTHILLS_SPOTS: Spot[] = [
         { says: ['You read it easily now, and it reads you. The lines part a little, as people do in a doorway for somebody much too large.'], when: [{ realm: 2 }] },
       ] },
       { id: 'greatRib', name: 'The great rib', use: 'Look at the names', offers: [`${BONE}.advice`], text: [
-        { says: ['Twelve metres of bone, and names on it as high as somebody can reach from a ladder. There is not one that says that it was easy. Three say that it was “all right”.'] },
+        { says: ['Bone, as tall as a house, and names on it as high as somebody can reach from a ladder. There is not one that says that it was easy. Three say that it was “all right”.'] },
         { says: ['Yours is near the ground. The cut has been traced so often by small fingers that it is already smoother than those above.'], when: [chose(`${BONE}.rib`, 'low')] },
         { says: ['Yours is beside the smallest. There is a third under them now, smaller than either: “me too”.'], when: [chose(`${BONE}.rib`, 'beside')] },
         { says: ['Yours is at the top. Somebody has leant a longer ladder against the rib. It was only a matter of time.'], when: [chose(`${BONE}.rib`, 'high')] },
@@ -394,7 +394,7 @@ export const AZURE_FOOTHILLS_SPOTS: Spot[] = [
       {
         id: 'honeyPorter', name: 'A porter with empty jars', who: 'He is from the Kettle, and does not come any nearer than this.', look: 'porter', hours: [9, 16], comes: { oneIn: 3 },
         lines: [
-          { says: 'I put them down here, by the big stone, and he puts them down here full. In eleven years we have never shaken hands. I think of him as a friend.' },
+          { says: 'I put them down here, by the big stone, and he puts them down here full. In all these years we have never shaken hands. I think of him as a friend.' },
           { says: 'You go right up to them? With your face?', when: [did(`${BEES}.smoke`)] },
         ],
       },

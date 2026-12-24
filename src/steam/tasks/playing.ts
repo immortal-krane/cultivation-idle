@@ -14,7 +14,7 @@ import { weatherAt } from '../../world3d/sky';
 import * as steam from '../engine';
 import type { Came, Near, Page } from '../page';
 import { TASK_BY_ID } from './list';
-import { gainOf, inHours, isDone, keepOf, orderOf, rightToday, type Hand } from './run';
+import { endOf, gainOf, inHours, isDone, keepOf, orderOf, rightToday, type Hand } from './run';
 import type { Mark, Part, Task } from './types';
 
 export interface Seen { pages: Page[]; words: string[] }
@@ -128,7 +128,8 @@ export function play(t: Task, option: number, seen: Seen): void {
   }
   expect(isDone(state(), t), t.id).toBe(true);
   expect(hand(), t.id).toBeNull();
-  if (t.end) expect(JSON.stringify([seen.words, seen.pages]), t.id).toContain(JSON.stringify(t.end).slice(1, -1));
+  const end = endOf(state(), t, had < t.parts.length);
+  if (end) expect(JSON.stringify([seen.words, seen.pages]), t.id).toContain(JSON.stringify(end).slice(1, -1));
 }
 
 /** What it asks to be given, going this way. */

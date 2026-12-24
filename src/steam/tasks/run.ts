@@ -43,7 +43,7 @@ export const orderOf = (t: Task): Order => ({ id: t.id, land: t.land, ...(t.orde
 export const asksOf = (s: GameState, t: Task): string[] => (isDone(s, t) && t.later?.asks) || t.asks;
 export function endOf(s: GameState, t: Task, first: boolean): string | undefined {
   const ends = first ? undefined : t.later?.ends;
-  return ends?.length ? ends[walkDay(s) % ends.length] || undefined : t.end;
+  return ends?.length ? ends[Math.floor(walkDay(s) / (t.when?.every?.days ?? 1)) % ends.length] || undefined : t.end;
 }
 const triesOf = (t: Task): string => `${t.id}.tries`;
 
@@ -60,6 +60,8 @@ export function whyNot(s: GameState, t: Task, hour: number, find: (id: string) =
   // An errand (doorLore.ts) is no task: of that only its step is known.
   const before = w?.done?.find((id) => { const b = find(id); return b ? !isDone(s, b) : !stepOf(s, id); });
   if (before) return `First: ${find(before)?.title ?? 'do what they asked you for'}.`;
+  const no = w?.unless && find(w.unless.chose);
+  if (no && choiceAt(s, choiceName(no, no.parts.findLastIndex((x) => x.is === 'choose'))) === w!.unless!.as) return w!.unless!.says;
   const p = t.parts[partNow(s, t)];
   if ((isDone(s, t) || p.nextDay) && metToday(s, t.id)) return 'That is enough for today. Come back tomorrow.';
   if (p.is === 'guess' && metToday(s, triesOf(t))) return 'You have had your tries today. Come back tomorrow.';

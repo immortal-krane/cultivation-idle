@@ -95,7 +95,7 @@ export const VENOM_JUNGLE_SPOTS: Spot[] = [
           { says: 'Are you coming in or going out? I have to know. You are not a goat, but I have to know.' },
           { says: 'I counted you yesterday as well. You are one.', when: [{ met: 'miao', days: 2 }] },
           { says: 'I have to tell nobody anything today. It is lovely.', when: [{ did: t('thornfold.goats') }] },
-          { says: 'It has been shouting since it heard you on the road. Uncle says that it is worse than a dog. I have written that down, because I think that it is praise.', when: [{ did: t('thornfold.third') }] },
+          { says: 'Twenty-three, with that one. It has been shouting since it heard you on the road. Uncle says that it is worse than a dog. I have written that down, because I think that it is praise.', when: [{ did: t('thornfold.third') }] },
         ],
         asks: [{ id: 'thirtyOne', ask: 'Ask her how far she has got', says: 'Twenty-eight. I did the goats, and then Uncle, and then the hens. There is a twenty-nine in the way that I do not care for. But I can see it from here.', when: [{ used: 'southernWilds:drumHoles.hoard' }, { chose: 'southernWilds:drumHoles.hoard', as: 'count' }] }],
       },

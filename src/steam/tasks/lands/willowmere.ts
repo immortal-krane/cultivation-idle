@@ -21,9 +21,15 @@ export const WILLOWMERE_TASKS: Task[] = [
   },
   {
     id: `${JOIN}.washing`, title: 'The ninth day’s washing', land: W, again: true, gives: { body: true }, when: { every: { days: 9, on: 4 }, hours: [6, 12] },
-    asks: ['Every ninth morning they fill two jugs, one from the brown river and one from the clear, and wait on the steps to see who comes. It is for the hands. It is surprising how much of a person is in the hands.'],
+    asks: ['Every ninth morning they fill two jugs, one from the brown river and one from the clear, and wait on the steps to see who comes. It is for the hands. You hold them out over the basin, and one of the monks pours.'],
     parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'steps' }, { id: 'poured', after: 15, says: 'Brown over the left, clear over the right. They are not the same cold. You could tell them apart with your eyes shut, and then you notice that you have.' }, { id: 'dry', after: 20 }], spoilt: { shook: 'You shook them dry. The youngest monk has it all down his front. He fills the jugs again, without a word, for the third time this morning. Begin again.' } }],
     end: 'They let the wind dry them. For an hour or so you are careful what you touch. Then somebody hands you a fish.',
+    later: { asks: ['It is the ninth morning again. Brown from the one jug, clear from the other, and hold still.'], ends: [
+      'They let the wind dry them. For an hour or so you are careful what you touch.',
+      'A carter comes up the steps after you and holds out two black hands. The monks look at the jugs, and go and fetch more water.',
+      'Little Fan would like to know whether it washes off if you eat a bun straight after. Nobody has ever asked. They are discussing it.',
+      'Your left hand is still cold at noon. The right one has forgotten.',
+    ] },
   },
   {
     id: `${JOIN}.letter`, title: 'A letter for one of three', land: W, gives: { karma: 1 }, when: { hours: [6, 18], done: [`${JOIN}.pool`] },
@@ -92,7 +98,7 @@ export const WILLOWMERE_TASKS: Task[] = [
   {
     // Whoever has done this knows the second tune for the flute (../../tunes.ts, "crossing"): the same five notes.
     id: `${W}:twoLanternCrossing.song`, title: 'The line that is missing', land: W, when: { done: [`${W}:whistlingCanes.sound`] },
-    asks: ['“I shall cross when it is finished,” says the singer. She has been at the crossing for eleven days. The ferryman has begun to hum it, and is not pleased about that.'],
+    asks: ['“I shall cross when it is finished,” says the singer. She has been at the crossing since the last market but one. The ferryman has begun to hum it, and is not pleased about that.'],
     parts: [
       { is: 'marks', says: 'Stand by her and hear it through.', marks: [{ id: 'heard', after: 20, says: 'It goes out over the water, up, and up, and stops like a foot over a missing stair. “There,” she says. “I had that line from a woman with baskets.”' }], spoilt: { left: 'She breaks off. “It is short,” she says, “but it is not that short.” Begin again.' } },
       { is: 'marks', nextDay: true, says: 'Find the line in the bamboo wood, where the baskets come over the wall.', inOrder: true, marks: [
@@ -191,7 +197,7 @@ export const WILLOWMERE_TASKS: Task[] = [
     keep: 'a fishing line that came up dry', use: { is: 'show', to: `${WHISKER}.liang`, says: 'He runs it through his fingers from one end to the other. “Carp,” he says, but he says it very quietly, and he winds it up again far more neatly than you had it.' },
     asks: ['There is one place on the lake where nobody lets down a net. “It is only deep,” says the head of the boats. You ask how deep. He begins to talk about the weather.'],
     parts: [{ is: 'marks', says: 'Row out, and let a line down in the middle of it.', inOrder: true, holding: 'line', marks: [
-      { id: 'stillCircle' }, { id: 'forty', after: 15, says: 'Forty fathoms. The lake is not forty fathoms deep.' }, { id: 'ninety', after: 20, says: 'Ninety. That was all the line there was in Heronwatch. It is hanging quite straight. Then it is not.' }, { id: 'up', after: 15, says: 'Something has taken the end of it and is considering. It lets go, gently. You wind it in.' },
+      { id: 'stillCircle' }, { id: 'forty', after: 15, says: 'Forty fathoms. The lake is not forty fathoms deep.' }, { id: 'ninety', after: 20, says: 'Ninety. That was all the line there was in Heronwatch. It is hanging straight. Then it is not.' }, { id: 'up', after: 15, says: 'Something has taken the end of it and is considering. It lets go, gently. You wind it in.' },
     ], spoilt: { drifted: 'You drifted out over the edge, and there is a wind again, and gulls. The line has touched the bottom, in mud, at six. Begin again.' } }],
     end: 'The last fathom comes up quite dry, and warm, and there is a knot in the end of it that you did not tie.',
   },
@@ -212,7 +218,7 @@ export const WILLOWMERE_TASKS: Task[] = [
     id: `${WHISKER}.offering`, title: 'Will it come back?', land: W, again: true, gives: { blessing: 'fishing' }, when: { hours: [5, 20] },
     asks: ['You set a paper boat on the lake with a spoon of rice in it. If it goes out, the lake has said yes, and the next hour’s fishing is blessed. If it comes back you may eat the rice. It depends on where you let it go, and that is never where it was yesterday.'],
     parts: [{ is: 'guess', says: 'From which step?', tries: 2, wrong: 'It goes out as far as a stone’s throw, turns round, and comes back to you with great dignity. You eat the rice.', among: [
-      { id: 'top', label: 'The top step', tell: 'The water is high today, and quite flat. The weed on the lower steps is all lying down.' },
+      { id: 'top', label: 'The top step', tell: 'The water is high today, and flat. The weed on the lower steps is all lying down.' },
       { id: 'second', label: 'The second step', tell: 'There is a thread of foam a little below the top. It is going somewhere, and not fast.' },
       { id: 'low', label: 'The lowest step', tell: 'All the little fish are at the foot of the stairs, with their noses pointing out.' },
       { id: 'side', label: 'Beside the steps, off the rock', tell: 'On the steps the water goes in and out like somebody breathing in their sleep. Beside them a feather is floating past, and does not turn round.' },
@@ -280,10 +286,15 @@ export const WILLOWMERE_TASKS: Task[] = [
     end: '“It sits quite still until it cannot,” says the leaf, “and then it is all over the ceiling. I should not like to have been blamed for that when I was young. I was.”',
   },
   {
-    id: `${ROOFS}.rhythm`, title: 'A hand up, a hand down', land: W, again: true, gives: { insight: 'water' }, when: { done: [`${ROOFS}.roofs`] },
+    id: `${ROOFS}.rhythm`, title: 'A hand up, a hand down', land: W, again: true, gives: { insight: 'water' }, when: { done: [`${ROOFS}.roofs`], unless: { chose: `${SLUICE}.mend`, as: 'mend', says: 'The water stands in the window and does not move any more. You drew that line yourself.' } },
     asks: ['One window of the dry room looks out under the lake, and there is no glass in it. The water stands in the frame and does not come in. It moves a hand up and a hand down. You sit down in front of it with your legs crossed.'],
-    parts: [{ is: 'marks', says: 'Breathe with it. Do not count.', inOrder: true, marks: [{ id: 'window' }, { id: 'level', after: 30, says: 'You have it. In as it rises, out as it falls. A perch has stopped to watch the two of you.' }, { id: 'changed', after: 35, says: 'It has changed. It waited, at the top, for about as long as a thought. You waited too, and you had not been told to.' }], spoilt: { counted: 'You counted. You were at eleven, and the lake was not. Shake out your legs, and begin again.' } }],
+    parts: [{ is: 'marks', says: 'Breathe with it. Do not count.', inOrder: true, marks: [{ id: 'window' }, { id: 'level', after: 30, says: 'You have it. In as it rises, out as it falls. A perch has stopped to watch the two of you.' }, { id: 'changed', after: 35, says: 'It has changed. It waited, at the top, for about as long as a thought. You waited too, and you had not been told to.' }], spoilt: { counted: 'You counted. You were at seven, and the lake was not. Shake out your legs, and begin again.' } }],
     end: 'When you get up, the perch does not. It had only wanted to see whether you would get the hang of it.',
+    later: { asks: ['You sit down in front of the window again, with your legs crossed. The water moves a hand up and a hand down.'], ends: [
+      'A small eel looks in, breathes with you twice, and has to go.',
+      'When you get up your knees crack, and everything outside the window leaves at once.',
+      'It is darker out there than when you sat down. You could not say when that happened.',
+    ] },
   },
   {
     id: `${ROOFS}.lamp`, title: 'Who lights the lamp', land: W, when: { done: [`${ROOFS}.roofs`] },
@@ -307,6 +318,11 @@ export const WILLOWMERE_TASKS: Task[] = [
       { id: 'chair', label: 'Your chair', tell: 'You sat down without having to pull anything out. It takes you some time to see what is odd about that.' },
     ] }],
     end: 'You put it back where it was. When you come again the other chair has been pushed in a little, so that you can get by.',
+    later: { asks: ['The table is laid for one, and the other chair is pulled out for you. Something has been moved again.'], ends: [
+      'You put it back. The next time you look at the chair opposite, there is a cushion on it.',
+      'You put it back. There is a fish at the crack of the door, and it seems to have been watching the game.',
+      'You put it back a little crooked, to see what happens. From behind you comes the smallest possible scrape.',
+    ] },
   },
   {
     id: `${ROOFS}.door`, title: 'Four rooms under the lake', land: W, pay: { stones: 20 }, when: { realm: 2, done: [`${ROOFS}.stair`, `${HERON}.breath`] },
@@ -334,7 +350,7 @@ export const WILLOWMERE_TASKS: Task[] = [
   {
     id: `${ROOFS}.sutra`, title: 'All seven leaves', land: W, gives: { item: 'manual_flowing_river' },
     asks: ['You lay them out on the dry floor, all seven. They do not go in any order. Then the lamp moves in a draught, and you see that they are not seven pages. They are one page, and the river goes through it from side to side.'],
-    parts: [{ is: 'marks', says: 'Turn them until the river runs.', inOrder: true, marks: [{ id: 'first' }, at('bend', 'The ring of the kettle goes over the hole that worms have made. It was never a hole. It is a pool.'), { id: 'mouth', after: 10, says: 'The last leaf goes down, and all the lines join up. It says something quite different now. It says how to do it.' }] }],
+    parts: [{ is: 'marks', says: 'Turn them until the river runs.', inOrder: true, marks: [{ id: 'first' }, at('bend', 'The ring of the kettle goes over the hole that worms have made. It was never a hole. It is a pool.'), { id: 'mouth', after: 10, says: 'The last leaf goes down, and all the lines join up. It says something else now. It says how to do it.' }] }],
     end: 'It is the Flowing River Sutra, from the beginning to the end. In the corner, very small: “I had it from the lake. Kindly do not thank me. I was only the one with the pen.”',
   },
 
@@ -344,6 +360,11 @@ export const WILLOWMERE_TASKS: Task[] = [
     asks: ['“To Heronwatch,” says the slip, “and get it signed.” It is the second half that takes the time. Nobody at Heronwatch will own to being able to write until they know what it is about.'],
     parts: [{ is: 'marks', inOrder: true, holding: 'crate', marks: [{ id: 'quay' }, { id: 'heronwatch' }, at('signed', 'They hold a short meeting. In the end it is signed by a child of six, very large, with a drawing.')], spoilt: { wet: 'You put it down in the wet. It was salt. There is rather less of it. Tong Dali gives you another, and a look. Begin again.' } }],
     end: 'Clerk Ning files the drawing. He has a great many of them, and takes them out on slow days.',
+    later: { asks: ['Another crate for Heronwatch, and another slip to be signed. They can see you coming from the jetty, and are all suddenly busy.'], ends: [
+      '“That is a horse,” says Clerk Ning, holding the slip at arm’s length. He files it under horses.',
+      'This one has the whole family in it, and you, at the edge, with very long arms.',
+      'The clerk stamps it. Then he takes out a pencil and puts in a sun.',
+    ] },
   },
   {
     id: `${PADDLE}.passengers`, title: 'Across, for a friend of a friend', land: W, again: true, when: { hours: [6, 20], done: [`${HERON}.hull`] },
@@ -356,6 +377,11 @@ export const WILLOWMERE_TASKS: Task[] = [
       { id: 'home', label: 'Nowhere. Only out, and back.', tell: 'There is nothing in the bundle. They have done their hair.' },
     ] }],
     end: 'They tell you why, about half way over, as people do in boats, looking at the water. You will not repeat it. It was mostly about soup.',
+    later: { asks: ['Somebody is standing on the quay beside your boat, admiring the weather. They have a bundle. They would not dream of asking.'], ends: [
+      'They tell you why, about half way over. It is about a brother-in-law. You had wondered when it would be.',
+      'They say nothing until the bow touches. Then they press something into your hand, and it is half a pancake.',
+      '“I shall find my own way back,” they say. They always say that. You wait behind the reeds, and row up as if by chance.',
+    ] },
   },
   {
     id: `${PADDLE}.seat`, title: 'The ninth paddle', land: W, when: { every: { days: 7, on: 6 }, hours: [9, 18], done: [`${PADDLE}.race`] },
@@ -421,13 +447,13 @@ export const WILLOWMERE_TASKS: Task[] = [
       ] },
       { is: 'marks', says: 'She asks you for one thing: would you call out for her, once? She thinks that she may have lost her voice.', marks: marks('called') },
     ],
-    end: '“Buns!” you shout. Forty people turn round and look at you, and at the empty place beside you. For a moment some of them sniff the air. She curtsies.',
+    end: '“Buns!” you shout. The whole quay turns round and looks at you, and at the empty place beside you. For a moment some of them sniff the air. She curtsies.',
   },
 
   // ---- Whistling Canes
   {
     id: `${CANES}.pattern`, title: 'Over, under, over', land: W, gives: { craft: 'bamboo', piece: 'bamboo.splints' }, when: { done: [`${CANES}.flute`] },
-    keep: 'a strip woven in a pattern of your own', use: { is: 'shelf', line: 'You could pick it out from a hundred others. So could anybody at Whistling Canes, and they will tell you what you were thinking at the time.' },
+    keep: 'a strip woven in a pattern of your own', use: { is: 'shelf', line: 'Anybody at Whistling Canes could pick it out from a hundred others, and they will tell you what you were thinking at the time.' },
     asks: ['“Everybody here has a pattern,” says Zhu Lan. “My aunt’s is four over and one under, because she had four sons and then stopped.” She pushes a cane across to you, and a knife. “You had better split it first.”'],
     parts: [
       { is: 'marks', says: 'Split it from the top. The knife only begins it. The cane does the rest, if you do not interfere.', inOrder: true, holding: 'cane', marks: [{ id: 'block' }, { id: 'split', after: 15, says: 'Eight strips, all of a width, with a noise like somebody running down stairs.' }], spoilt: { forced: 'You leaned on the knife, and the cane went where the knife was going. Zhu Lan puts it on the fire, and it whistles. Begin again.' } },
@@ -535,7 +561,7 @@ export const WILLOWMERE_TASKS: Task[] = [
   },
   {
     id: `${CAMPHOR}.painter`, title: 'Stand over there', land: W, when: { hours: [6, 18] },
-    keep: 'a picture of a tree, with you in it', use: { is: 'shelf', line: 'You are the height of a grain of rice. It took her eleven months to get your left arm.' },
+    keep: 'a picture of a tree, with you in it', use: { is: 'shelf', line: 'You are the height of a grain of rice. It took her all summer to get your left arm.' },
     asks: ['“You,” says the painter. “Are you busy? Stand over there. No. Where you were going to stand before I spoke.”'],
     parts: [
       { is: 'marks', says: 'Stand.', inOrder: true, marks: [{ id: 'grass' }, { id: 'stood', after: 25, says: '“Thank you,” she says. She has not drawn anything. She was looking at the grass next to you.' }] },
@@ -582,6 +608,11 @@ export const WILLOWMERE_TASKS: Task[] = [
       { id: 'knee', label: 'Inside the left knee', tell: 'She lifts the one foot, and looks at you, and puts it down again.' },
     ] }],
     end: 'She leans on you. You are leaned on, by degrees, until you are sitting in the trough. Both of you stay there for some time.',
+    later: { asks: ['One of the buffalo has a place that itches, the size of a hand. It is not where it was yesterday.'], ends: [
+      'She shuts her eyes. A string of spit comes down, very slowly, on to your boot.',
+      'The next one has come up behind you, and the one after that. They have made a line.',
+      'She leans on you until you are standing in the next stall. Ma Tong says that you are doing it right.',
+    ] },
   },
   {
     id: `${STUD}.fence`, title: 'Eleven posts and a goose', land: W, gives: { piece: 'beasts.fence' }, when: { hours: [6, 18], done: [`${STUD}.morning`] },
@@ -603,7 +634,7 @@ export const WILLOWMERE_TASKS: Task[] = [
     keep: 'a buffalo at Hoofmarsh Stud who comes when you whistle', use: { is: 'shelf', line: 'It is a tuft of hair on a string. The rest of the buffalo is at the stud, and did not fit on the shelf.' },
     asks: ['The calf that knows you is as high as your chest. It still tries to hide behind its mother, and it still forgets why. Niu Hua has the stud book open, with a brush across the page. “There is a line here for the owner,” she says.'],
     parts: [
-      { is: 'marks', says: 'It has to learn three things from somebody, and she thinks that it had better be you. The first is to stop.', inOrder: true, marks: [{ id: 'walked' }, { id: 'stopped', after: 12, says: 'You stop. It walks into you. You stop again. On the ninth time it stops first, and looks round to see whether you noticed.' }] },
+      { is: 'marks', says: 'It has to learn three things from somebody, and she thinks that it had better be you. The first is to stop.', inOrder: true, marks: [{ id: 'walked' }, { id: 'stopped', after: 12, says: 'You stop. It walks into you. You stop again. In the end it stops first, and looks round to see whether you noticed.' }] },
       { is: 'marks', nextDay: true, says: 'The second is to stand in water up to the eyes, and think nothing of it.', inOrder: true, marks: [{ id: 'wallow' }, { id: 'eyes', after: 15, says: 'It is quite happy. It was you who had to be taught that one.' }] },
       { is: 'choose', nextDay: true, says: 'The third is its name. She has the brush ready.', options: [
         { id: 'door', label: 'Door', says: '“Because it stands in them,” you say. She writes it down. In the evening you hear her calling across the pasture for Door, and people coming out to see.' },
@@ -623,21 +654,27 @@ export const WILLOWMERE_TASKS: Task[] = [
     asks: ['The wild buffalo in the flooded paddies are only this stud’s own, three generations late for supper. People go out and fight them. Niu Hua would sooner have them back. “You need not say anything,” she says. “Just be going home yourself.”'],
     parts: [{ is: 'marks', inOrder: true, marks: [at('paddies', 'It has seen you. You look at a cloud.'), { id: 'turned', after: 15, says: 'You walk off. You do not look round. Behind you there is a splash, and then nothing, and then a splash.' }, { id: 'dykePath', after: 10 }, { id: 'yard', after: 10 }], spoilt: { looked: 'You looked round, and it remembered that it was wild. It is a long way off, and pretending to be a bush. Begin again.' } }],
     end: 'It stops at the gate and smells the post. It smells it for a long time, all the way down. Then it walks in and goes straight to the third stall, where its grandmother used to stand.',
+    later: { asks: ['There is another of the lost ones standing out in the paddies. You need not say anything. Just be going home yourself.'], ends: [
+      'It stops at the gate and smells the post, all the way down. Then it walks in, and one of the old ones moves over.',
+      'It comes as far as the gate and will not come in. In the evening it is still there. In the morning it is in, and the gate is shut, and nobody did it.',
+      'This one runs the last bit, and then stands in the yard and pretends that it did not.',
+      'There is a calf behind it that you had not seen. Niu Hua counts two, and goes to find another bucket.',
+    ] },
   },
   {
     id: `${STUD}.pair`, title: 'Which two', land: W, gives: { piece: 'beasts.pair' }, when: { hours: [6, 18], done: [`${STUD}.grown`] },
-    asks: ['Niu Hua has two pages of the stud book open at once. “I know what I would do,” she says, “and I know what came of it. So you do it.” There are always four to choose from. It is always four years before you know.'],
+    asks: ['Niu Hua has an old page of the stud book open, with her hand flat on the lower half of it. “I know what I did,” she says, “and what came of it. Now you do it, on paper, and I shall tell you what you would have got.” In a field you wait four years to hear.'],
     parts: [
       { is: 'choose', says: 'The old cow is steady, and afraid of nothing. Who for her?', options: [
         { id: 'strong', label: 'The strong one, who breaks things', says: 'Four years on, a daughter: strong, and she only breaks what she means to.' },
         { id: 'gentle', label: 'The gentle one, who is always last', says: 'Four years on, a daughter: so calm that swallows have tried to nest on her.' },
       ] },
-      { is: 'choose', nextDay: true, says: 'And who for the daughter? You have seen her. You know now what she has from whom.', options: [
+      { is: 'choose', nextDay: true, says: 'And who for the daughter? On paper she is grown already, and you know what she has from whom.', options: [
         { id: 'quick', label: 'The quick one from Paddyford', says: 'A son. He is at the gate before you have thought of opening it.' },
         { id: 'swimmer', label: 'The one who sleeps in the river', says: 'A son. They found him on the other side of the lake, twice, looking pleased.' },
       ] },
       { is: 'choose', nextDay: true, says: 'The son is the best that they have had here in thirty years, on paper. He has one fault: he cannot bear to be alone. Does he go into the book?', options: [
-        { id: 'in', label: 'Put him in', says: 'His children cannot bear it, either. In the end they put all eleven into one pasture, and that was the famous herd.' },
+        { id: 'in', label: 'Put him in', says: 'His children cannot bear it, either. In the end they put the whole lot into one pasture, and that was the famous herd.' },
         { id: 'out', label: 'Leave him out', says: 'He has a donkey. He has never looked so well. The line goes on through his sister, who bites.' },
       ] },
     ],
@@ -645,7 +682,7 @@ export const WILLOWMERE_TASKS: Task[] = [
   },
   {
     id: `${STUD}.grey`, title: 'Why the grey one shakes', land: W, gives: { piece: 'beasts.calm', insight: 'beastTaming' }, when: { done: [`${STUD}.morning`, `${SLUICE}.gates`] },
-    asks: ['Every morning at the same hour the grey one shakes. “Nobody knows what she dreams,” says Niu Hua. You have been down in the tunnels under the dyke. At that hour the lake gate lets a little through, a long way off, and it makes a sound. You had thought it was in your own head.'],
+    asks: ['Every morning at the same hour the grey one shakes. “Nobody knows what she dreams,” says Niu Hua. You have been down in the tunnels under the dyke. At that hour the lake gate lets a little through, a long way off, and it makes a sound.'],
     parts: [
       { is: 'marks', says: 'Take her there. It is a long walk, and she will know where you are going before you are half way.', inOrder: true, marks: [{ id: 'yard' }, { id: 'dyke', after: 10, says: 'She stops. All four feet. You stand beside her and breathe, slowly and rather loudly, until she is doing it too.' }, at('sluiceMouth', 'There it is, coming up out of the ground: one long low note. Her ears go flat.')], spoilt: { pulled: 'You pulled on the rope. It was a poor idea, and both of you know it. Go home, and begin again.' } },
       { is: 'marks', nextDay: true, says: 'Again. This time she walks beside you, and not behind.', inOrder: true, marks: [{ id: 'yard' }, { id: 'dyke' }, { id: 'sluiceMouth', after: 15, says: 'She puts her head right into the hole. Then she lets out one note, long and low, exactly the same.' }] },
@@ -654,7 +691,7 @@ export const WILLOWMERE_TASKS: Task[] = [
   },
   {
     id: `${STUD}.buyer`, title: 'The buyer from the south', land: W, when: { hours: [8, 18], every: { days: 15, on: 7 }, done: [`${STUD}.morning`, `${STUD}.rider`] },
-    asks: ['He comes once a year for the Myriad Beast sect, with a list, and white gloves. He is polite and pays at once, and he is never wrong about an animal. Niu Hua has not slept. “One,” she says. “He may have one. You tell him.”'],
+    asks: ['He comes for the Myriad Beast sect, whenever their list has got long enough, in white gloves. He is polite and pays at once, and he is never wrong about an animal. Niu Hua has not slept. “One,” she says. “He may have one. You tell him.”'],
     parts: [
       { is: 'marks', says: 'Walk down the row with him.', marks: [
         at('shy', 'The shy one. “Excellent,” says the buyer, and writes. On the shy one’s back a small girl is holding on with both hands and looking at him.'),
@@ -663,7 +700,7 @@ export const WILLOWMERE_TASKS: Task[] = [
       ] },
       { is: 'choose', says: 'He has shut his notebook over one finger. “Well?” he says.', options: [
         { id: 'biter', label: 'The one that bites', says: 'It bites him again as it goes up the ramp. A letter comes in the winter. It has been made head of something.' },
-        { id: 'gate', label: 'Stand in the gate', says: 'He looks at you, and at the row of heads behind you, all looking over the rail. “I see,” he says. “Next year, then.” He leaves the money, for oats.' },
+        { id: 'gate', label: 'Stand in the gate', says: 'He looks at you, and at the row of heads behind you, all looking over the rail. “I see,” he says. “Another time, then.” He leaves the money, for oats.' },
         { id: 'ask', label: 'Ask them who wants to go', says: 'You open the gate. For a while nothing moves. Then a young one whom nobody had noticed walks out, past all of you, and up the ramp, and turns round to see what is keeping him.' },
       ] },
     ],
@@ -672,9 +709,9 @@ export const WILLOWMERE_TASKS: Task[] = [
     id: `${STUD}.rider2`, title: 'Somebody waiting for his horse', land: W, when: { hours: [19, 6], done: [`${W}:gooseDroverAtNight.walk`] },
     asks: ['He is by the far fence with a bridle over his arm. He is dressed for a wet day, and it has not rained. The feather turns towards him, and so do the two young horses. “They said they would bring her round at once,” he tells you. “I do not like to complain.”'],
     parts: [
-      { is: 'marks', says: 'Look for the horse.', marks: [at('oldStall', 'Under eleven coats of paint, on the door of the last stall, there is a name: “Plum”. In the stud book she comes on the second page. “Sent for in the rain. Rider not found.”')] },
+      { is: 'marks', says: 'Look for the horse.', marks: [at('oldStall', 'Under a great many coats of paint, on the door of the last stall, there is a name: “Plum”. In the stud book she comes on the second page. “Sent for in the rain. Rider not found.”')] },
       { is: 'choose', says: 'He looks up when he hears you. “Is she ready?” he says.', options: [
-        { id: 'saddled', label: 'She is ready', says: 'You hold the gate. He puts his foot into nothing, and swings up, and sits there a good deal higher than he was. “There, girl,” he says.' },
+        { id: 'saddled', label: 'She is ready', says: 'You hold the gate. He puts his foot into nothing, and swings up, and sits there, as high up as a man on a horse. “There, girl,” he says.' },
         { id: 'gone', label: 'She went on without you', says: '“Did she?” he says. He begins to laugh. “She always knew the way. Then I had better walk.” He gives you the bridle to hang up, and there is no bridle.' },
       ] },
     ],
@@ -709,7 +746,7 @@ export const WILLOWMERE_TASKS: Task[] = [
     id: `${THORN}.floor`, title: 'Under the second hut', land: W, when: { hours: [6, 20], done: [`${THORN}.herbalist`] },
     keep: 'a ledger with one buyer in it', use: { is: 'map', place: 'blackwindMarsh:eelLanternMarket', name: 'The Eel Lantern Market' },
     asks: ['One board in the floor has been walked round so often that it is the only clean one. Below it are four jars and a ledger. On the lid of the first is written, in the herbalist’s hand: “Not with the others. I mean this kindly.”'],
-    parts: [{ is: 'solve', says: 'The labels: “Red: may be moved when nothing is wet.” “Brown: wet. Take away from Green before anything.” “Green: quite harmless, once Brown has gone. Then put it between the other two.” “White: do not lift until Green is where it ought to be, and never look into it.”', right: ['brown', 'green', 'white', 'red'], wrong: 'There is a small hiss, and a smell of pears. You are outside on the grass before you know it. You find that you have brought the board with you. Begin again.', turns: [
+    parts: [{ is: 'solve', says: 'The labels: “Red: may be moved when nothing is wet.” “Brown: wet. Take away from Green before anything.” “Green: quite harmless, once Brown has gone. Then put it between the other two.” “White: do not lift until Green is where it ought to be, and never look into it.”', right: ['brown', 'green', 'white', 'red'], wrong: 'There is a small hiss, and a smell of pears. You are outside on the grass before you know it. You have brought the board with you. Begin again.', turns: [
       { id: 'red', label: 'Lift out the red jar' }, { id: 'white', label: 'Lift out the white jar' }, { id: 'brown', label: 'Lift out the brown jar' }, { id: 'green', label: 'Move the green jar across' },
     ] }],
     end: 'The ledger is short. Calves, calves, a goose, “sorry”, calves. All of it was sold to one buyer, who has no name, only a drawing of an eel with a lamp in its mouth.',
@@ -735,6 +772,11 @@ export const WILLOWMERE_TASKS: Task[] = [
       { id: 'dock', label: 'The one with holes in it', tell: '“The caterpillars got here first. They are always right, and they have never written a book.”' },
     ] }],
     end: '“And how did you know?” he says. You tell him. He nods at each thing. Then he lifts the cloth, and there was a sixth one under it, and you have had your elbow on it all this time.',
+    later: { asks: ['Five leaves on the cloth, pale side up. “Different ones,” says Doctor Kuo. “I would not insult you.”'], ends: [
+      '“And how did you know?” he says. You tell him, and he writes one of the things down. He does not say which.',
+      'He makes tea out of it. You look at the cup. “Not out of that one,” he says.',
+      '“My last pupil got that right as well,” he says. “Then he scratched his nose.”',
+    ] },
   },
 
   // ---- The Tipsy Heron
@@ -748,7 +790,13 @@ export const WILLOWMERE_TASKS: Task[] = [
       { id: 'monk', label: 'The monk, who does not drink', tell: 'Somebody has asked for it warm in both hands, because it is a cold night and warm hands are allowed.' },
       { id: 'mother', label: 'The brewer, in the kitchen', tell: 'Nobody ordered it. All three daughters have asked you, each by herself, whether it has gone out yet.' },
     ] }],
-    end: 'You sit down on the stairs. It is only now that you go through what you heard, on the way past eleven tables. A cousin is not a cousin. The ferryman can swim. Somebody is thinking of selling a boat, and has not told the boat.',
+    end: 'You sit down on the stairs. It is only now that you go through what you heard on your way round. A cousin is not a cousin. The ferryman can swim. Somebody is thinking of selling a boat, and has not told the boat.',
+    later: { asks: ['Ying Xia puts the jugs on your arms, one after another, until she cannot see your face. There will be one left over. There always is.'], ends: [
+      'You sit down on the stairs and go through what you heard. The two in the corner are not quarrelling. They are choosing a name.',
+      'You sit down on the stairs. Tonight it was mostly knees, and the price of rope.',
+      'Somebody has put a coin in your sleeve, and somebody else a riddle. You get the coin.',
+      'You sit down on the stairs. The man who said that he was never coming back is back. Nobody has mentioned it.',
+    ] },
   },
   {
     id: `${INN}.barrel`, title: 'Eight words on eight jars', land: W, gives: { item: 'wine_plum_ten' }, when: { done: [`${INN}.wine`] },
@@ -760,7 +808,7 @@ export const WILLOWMERE_TASKS: Task[] = [
   },
   {
     id: `${INN}.wall`, title: 'Cool on the wrong side', land: W, when: { realm: 3, done: [`${INN}.wine`] },
-    asks: ['At the very back of the cellar, behind your jar, the wall is cool. All walls are cool down here. But this one is cool as a hand is that has just been taken out of water, and there is a room behind it, and there is nobody in the room. You are quite sure of that. You notice how sure you are.'],
+    asks: ['At the very back of the cellar, behind your jar, the wall is cool. All walls are cool down here. But this one is cool as a hand is that has just been taken out of water, and there is a room behind it, and there is nobody in the room. You are sure of that. You notice how sure you are.'],
     parts: [
       { is: 'marks', says: 'Four stones come out as if they had been waiting to.', inOrder: true, marks: [{ id: 'stones' }, at('room', 'A cellar, much older than this one, with a vaulted roof. There is a mud line all the way round, at the height of your eyes.'), at('jars', 'Three jars on a shelf above the line. They have been sealed with wax, and in each seal somebody has pressed a thumb.')] },
       { is: 'choose', says: 'You put your ear against them. It is faint. In each of them an evening is going on.', options: [
@@ -773,7 +821,7 @@ export const WILLOWMERE_TASKS: Task[] = [
   },
   {
     id: `${INN}.jar`, title: 'Has it been long enough?', land: W, givesBy: { open: { item: 'wine_plum_three' } , half: { item: 'wine_plum_year' }, leave: { skill: 'cuisine' } }, when: { done: [`${INN}.wine`] },
-    asks: ['Your jar is at the back, forty metres in. The wax has gone yellow. You had been told to forget about it, and you did, for nearly the whole of yesterday.'],
+    asks: ['Your jar is at the back, forty paces in. The wax has gone yellow. You had been told to forget about it, and you did, for nearly the whole of yesterday.'],
     parts: [{ is: 'choose', says: 'The brewer has come down with you. She holds the lamp, and looks at the ceiling.', options: [
       { id: 'open', label: 'Open it', says: 'It is dark, and quiet, and it knows its own mind. “Well,” says the brewer. She has another. “Well,” she says.' },
       { id: 'half', label: 'One cup, and shut it again', says: '“That is not how it works,” she says. You have the cup, and she melts the wax for you. You have both agreed that it did not happen.' },
@@ -827,6 +875,12 @@ export const WILLOWMERE_TASKS: Task[] = [
     asks: ['Every third day Ning Sao fills six jars for the pagoda on the lake. She has two hands, and a boat, and has never asked anybody. “You may take two,” she says. “Not those two. Those two do not like strangers.”'],
     parts: [{ is: 'marks', inOrder: true, holding: 'jars', marks: [{ id: 'spring' }, at('path', '“The brown one sweats,” she says behind you. “That is how you know that it is honest. I had a jar once that never sweated. It came to nothing.”'), { id: 'lakePagoda' }], spoilt: { spilt: 'You have wet feet and a light jar. “She did that on purpose,” says Ning Sao. She means the jar. Begin again.' } }],
     end: 'She sets them down in a row, tells each of them that it did well, and gets back into the boat. You are not certain whether you were one of those she meant.',
+    later: { asks: ['Six jars by the spring, and Ning Sao has already decided which two will put up with you.'], ends: [
+      'She sets them down in a row, and moves one of them to the end, where it can see.',
+      '“Heavier than on the last trip,” she says. You say that it is the same jar. “It has been thinking,” she says.',
+      'She gets into the boat, and sings something to them on the way over. You can hear it for a long time.',
+      'One of them is a cup short. Ning Sao looks at your sleeve, and at the jar, and says that it was probably both of you.',
+    ] },
   },
   {
     id: `${SPRING}.springs`, title: 'Four springs worth the walk', land: W, gives: { skill: 'cuisine' }, when: { done: [`${SPRING}.cup`] },
@@ -859,7 +913,7 @@ export const WILLOWMERE_TASKS: Task[] = [
     parts: [
       { is: 'marks', says: 'Follow it, by feel.', inOrder: true, marks: [{ id: 'poolEdge' }, at('reeds', 'It runs under the reeds here. They are no greener than the others. They are only a little better at being reeds.'), at('stone', 'And here it goes under a flat stone, and stays. Under the stone it is as if somebody had tied a knot, so as not to forget something.')] },
       { is: 'choose', nextDay: true, says: 'You are the only one alive who knows. Who should?', options: [
-        { id: 'nobody', label: 'Nobody', says: 'You put the stone back, and your bottom on the stone. It is a very good stone. You find that you are smiling at the reeds.' },
+        { id: 'nobody', label: 'Nobody', says: 'You put the stone back, and your bottom on the stone. It is a very good stone. A frog moves over for you.' },
         { id: 'sect', label: 'The Azure Cloud Sect', says: 'They send two disciples and a small table. They stand one on each side of the pool, and say good morning to the frogs. They have been told to be polite, and they are, dreadfully.' },
         { id: 'pagoda', label: 'The pagoda on the lake', says: 'An old man rows across, by himself, and tastes the water. “We had wondered,” he says, “why ours was never quite as good when she had a cold.”' },
         { id: 'ning', label: 'Ning Sao', says: '“A what?” she says. You explain it. She looks at the pool. “Is it in the way?” she says. It is not. “Then I should leave it,” she says, and takes up her jars.' },
@@ -881,12 +935,22 @@ export const WILLOWMERE_TASKS: Task[] = [
       { is: 'marks', says: 'Go through, before it changes its mind.', inOrder: true, within: 90, holding: 'lamp', marks: marks('fork', 'crabs', 'ladder') },
     ],
     end: 'You come up through a lid in the middle of somebody’s radishes. They have stopped being surprised, and have left a towel.',
+    later: { asks: ['The gates have moved in the night, and one of the four ways is dry. Warden Duo says that it is not the one he said yesterday.'], ends: [
+      'You come up among the radishes. There is a towel, and today there is a plate as well.',
+      'You come up through the lid, and somebody is sitting on it. You both apologise.',
+      'They have planted beans round the lid, to mark it. You come up through the beans.',
+    ] },
   },
   {
     id: `${SLUICE}.bronze`, title: 'What the crabs keep', land: W, again: true, pay: { itemId: 'copper_ore' }, when: { done: [`${SLUICE}.gates`] },
     asks: ['A Paddy Crab that has got as large as a table begins to want nice things. They carry off whatever shines, and arrange it. If you take a piece they fetch their aunts, and those are larger.'],
-    parts: [{ is: 'marks', says: 'Leave something bright, and take the copper while they are looking at it.', inOrder: true, marks: [at('nest', 'A hinge, nine nails, a spoon, half of a bell. It has all been laid out by size, and it is spotless.'), { id: 'button', says: 'You put down a button. There is a stillness. Then forty eyes, on stalks, lean forward.' }, { id: 'copper', after: 5 }], spoilt: { greedy: 'You took the spoon. One does not take the spoon. You are up the ladder without having touched the steps. Begin again, and bring a better button.' } }],
+    parts: [{ is: 'marks', says: 'Leave something bright, and take the copper while they are looking at it.', inOrder: true, marks: [at('nest', 'A hinge, some nails, a spoon, half of a bell. It has all been laid out by size, and it is spotless.'), { id: 'button', says: 'You put down a button. There is a stillness. Then forty eyes, on stalks, lean forward.' }, { id: 'copper', after: 5 }], spoilt: { greedy: 'You took the spoon. One does not take the spoon. You are up the ladder without having touched the steps. Begin again, and bring a better button.' } }],
     end: 'They have put your button in the middle. From the ladder you can see them moving everything else round it, a little to the left, and back.',
+    later: { asks: ['The crabs have been collecting again. Leave something bright, and take the copper while they look at it. Do not take the spoon.'], ends: [
+      'They have put your button next to the last one, to compare.',
+      'One of the small ones has followed you to the foot of the ladder. It has brought your button back. It would like the other kind.',
+      'From the ladder you count your buttons. They are all there, in a ring, with the spoon in the middle.',
+    ] },
   },
   {
     id: `${SLUICE}.highwater`, title: 'The night of the high water', land: W, again: true, gives: { karma: 1 }, when: { hours: [19, 24], every: { days: 30, on: 12 }, done: [`${SLUICE}.gates`] },
@@ -903,7 +967,7 @@ export const WILLOWMERE_TASKS: Task[] = [
       { is: 'choose', nextDay: true, says: 'They have come out to the dyke together. They would like to know what one does with such a thing.', options: [
         { id: 'wheel', label: 'Cut the names into the wheel', says: 'They do it themselves, with a bread knife. Warden Duo stands by with his hat in his hand and a pot of paint, and does not paint over it.' },
         { id: 'school', label: 'Read it to the class', says: 'He does. One child puts a hand up. “Were they frightened?” The schoolmaster looks at the page. “It does not say,” he says. “They have all pressed very hard with the pen.”' },
-        { id: 'fold', label: 'Fold it up again', says: '“He went a long way round,” says the baker. “For forty years. I think that he had made up his mind.” She has brought buns. You eat them on the dyke, all of you.' },
+        { id: 'fold', label: 'Fold it up again', says: '“He went a long way round,” says the baker. “Every day, until he died. I think that he had made up his mind.” She has brought buns. You eat them on the dyke, all of you.' },
       ] },
     ],
   },
@@ -932,7 +996,7 @@ export const WILLOWMERE_TASKS: Task[] = [
       { id: 'count', label: 'Count them with him', says: 'You count, aloud, everybody whom you have met with a line on a door, and the ones they told you about. He ticks them off. It comes to forty-two. Then you count him.' },
       { id: 'book', label: 'Tell him that you have read the book', says: '“Oh,” he says. “Then it was found?” He pats all his pockets. “And did they mind very much?”' },
     ] }],
-    end: '“Well, then,” he says. He shuts the lantern. He has not been in to get dry for sixty years, and now he goes down the steps on the side of the town, quite quickly, like a man who smells supper.',
+    end: '“Well, then,” he says. He shuts the lantern. He has not been in to get dry for sixty years, and now he goes down the steps on the side of the town, two at a time, like a man who smells supper.',
   },
 
   // ---- The Goose Drover at Night
@@ -986,6 +1050,11 @@ export const WILLOWMERE_TASKS: Task[] = [
       { id: 'brewer', label: 'The brewer at the Heron', tell: 'A spoon with a very long handle. There is one word on it, in capitals, and the word is MINE.' },
     ] }],
     end: '“I never lost that,” they say. They have already put it in their pocket. “I always knew where it was. It was in a clay pit.”',
+    later: { asks: ['The spade has said “clink” again, and there are twelve things on the shelf. Digger Shi holds up the newest.'], ends: [
+      '“Oh, that,” they say. They have gone red. They ask you not to tell anybody where it was found.',
+      'They say thank you, and then come after you down the road, to say it was not worth anything. Then they come after you again, to say thank you.',
+      '“I bought a new one last week,” they say, and look at the two of them, side by side. “Well. One for guests.”',
+    ] },
   },
   {
     id: `${PITS}.five`, title: 'The potter’s five', land: W, when: { done: [`${PITS}.toy`, `${PITS}.wall`] },
@@ -1006,11 +1075,16 @@ export const WILLOWMERE_TASKS: Task[] = [
     asks: ['Carter Nie takes the clay up to the Blue Bowl Kiln, two hours there and two back. His daughter has a cold, and he would like to be asked to stay at home. “It is mostly the hill,” he says. “And the other thing is the hill.”'],
     parts: [{ is: 'marks', inOrder: true, holding: 'cart', marks: [{ id: 'pits' }, at('hill', 'Half way up you see why there is a stone beside the road, worn round at one end. You put it behind the wheel and sit down on the other.'), { id: 'blueBowlKiln' }], spoilt: { rolled: 'You let go to scratch your nose. It is a very long hill, and you meet everybody on it again. Begin at the pits.' } }],
     end: 'Sun Guang puts his hand into the load before you have stopped. “From the left side of the pit,” he says. “After rain. And somebody has been sitting on it.”',
+    later: { asks: ['The cart is loaded. Carter Nie is standing beside it with his coat off, looking at the hill, and hoping that you will say something.'], ends: [
+      'Sun Guang puts his hand into the load. “You stopped twice,” he says.',
+      'The potter pinches off a bit and tastes it. She gives you the rest of the lump to taste. You both nod. You have no idea.',
+      'Lai Xi has the cart empty before you have found the brake. He is glad of anything that is not near the door.',
+    ] },
   },
   {
     id: `${PITS}.hum`, title: 'Bad clay', land: W, gives: { item: 'spirit_clay' }, when: { realm: 3, done: [`${PITS}.wall`] },
-    asks: ['“There is bad clay at the bottom,” says Digger Mo. “It is cold in summer. It will not dry, and it makes your back teeth itch. We throw it back.” You have been standing on it for some time. It is humming, very quietly. It must have thought that you were a digger.'],
+    asks: ['“There is bad clay at the bottom,” says Digger Mo. “It is cold in summer. It will not dry, and it makes your back teeth itch. We throw it back.” You are standing on it. It is humming, very quietly. It must have thought that you were a digger.'],
     parts: [{ is: 'marks', says: 'Go down past the last ladder.', inOrder: true, marks: [{ id: 'bottom' }, { id: 'quiet', after: 15, says: 'It has stopped. It knows that somebody is there. You stand still, and think of nothing much.' }, { id: 'lifted', after: 15, says: 'It begins again. You put both hands under it, and lift, and it goes on, a little higher, like somebody being carried to bed.' }], spoilt: { spade: 'You put the spade in. All of it, right across the pit, holds its breath. You take the spade out again, and say that you are sorry. Begin again.' } }],
-    end: 'It is blue all through. You have seen that blue on a shelf in the hills, between a teapot with two spouts and a cup with its handle on the inside.',
+    end: 'It is blue all through. Digger Mo has seen that blue once, at the kiln in the hills, on a shelf at the back, next to a teapot with two spouts.',
   },
 ];

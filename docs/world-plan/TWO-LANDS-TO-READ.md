@@ -60,6 +60,10 @@ The pines drop their needles in the cold pool. Rake them in from the edge. The w
 
 *At the end:* The water goes black and still, and the vein shows on the bottom, a thin green line. The jade sorter looks in. “It will be full again by tomorrow,” she says, quite happily.
 
+*From the second time on, first:* The pool is full of needles again. The rake is where you left it.
+
+*And at the end, by the day:* The water goes black and still, with the thin green line along the bottom. One needle comes down and lies in the middle. / “You have missed one,” says Fei Yao. She has gone to some trouble to throw it in. / Tang Suhe holds a piece of jade against the water, and then the next piece, and sends you off with the third.
+
 *Gives:* 1 Spirit Jade, once a day.
 
 Owner: [ ] yes  [ ] change:
@@ -78,6 +82,10 @@ The innkeeper has a parcel for the first arch of Red Dust, and no son to spare. 
 
 *At the end:* A carter signs for it with a thumb, and asks whether she is still angry about the kettle.
 
+*From the second time on, first:* There is a parcel for the first arch of Red Dust on the counter, with a double knot in the string. It is not to be set down.
+
+*And at the end, by the day:* A carter signs for it with a thumb. It is not the same thumb as yesterday. / It is still warm underneath. The carter smells it, and looks along the arches, and hurries. / “She has put a note in,” says the carter. “She has put on the outside that it is not a note.”
+
 *Gives:* 8 spirit stones, once a day.
 
 **A bed at the Kettle** (20:00 to 00:00, once a day)
@@ -87,6 +95,10 @@ There is one bed left, under the stairs. It is warm, because the kitchen is behi
    - *If it goes wrong:* You left before the morning. Begin again another night.
 
 *At the end:* You wake to the porters arguing about whose snoring it was. They have agreed on you.
+
+*From the second time on, first:* The bed under the stairs is free. The innkeeper has put in another blanket, and says that it was in the way.
+
+*And at the end, by the day:* You wake to the smell of rice, and somebody going up the stairs over your head with one boot on. / You wake because it is quiet. All the porters have gone, and somebody has put your shoes by the stove. / A mule put its head in at the window at about four. You have both agreed to leave it at that.
 
 Owner: [ ] yes  [ ] change:
 
@@ -176,6 +188,10 @@ Where the two waters meet, the river lets go of what it carries. The monks fish 
 
 *At the end:* It all goes on the shelf by the gate, in the order it was found.
 
+*From the second time on, first:* The river has been at it again: shoes, rings, something in oiled cloth. The monks will tell you that no two are the same. They tell you about each.
+
+*And at the end, by the day:* Little Fan writes the labels. He asks you how one spells “other”. / Somebody has come for a hat. It is not here. They stay for tea, and go through the hats. / You put them on the shelf by the gate. It has got so full that the combs are lying two deep.
+
 *Gives:* 5 spirit stones, once a day.
 
 **Ring for somebody on the road** (Once a day)
@@ -183,6 +199,10 @@ Where the two waters meet, the river lets go of what it carries. The monks fish 
 “Think of somebody who is travelling,” says the monk. “Then once, and not hard. They are not deaf, only far away.”
 
 *At the end:* It goes out over the clear water and the brown water. You cannot tell which carries it further.
+
+*From the second time on, first:* Think of somebody who is travelling. Then once, and not hard.
+
+*And at the end, by the day:* A boatman going by takes his hat off, in case it was for him. / It goes on for eleven breaths. Little Fan has counted. He says that the best it has ever done is fourteen. / “Far?” says the monk. You say that you do not know. “Then once more would not hurt,” he says, and does it himself.
 
 *Gives:* 1 Blessing Cord, once a day.
 
@@ -204,6 +224,10 @@ One lantern on each bank, both lit before it is dark. A boat that sees only one 
 
 *At the end:* The ferryman gives his sister the pole and goes in to sleep. He has the day and she has the night. The porters say this is the only time they meet, and that they have used it so far to argue about the rope.
 
+*From the second time on, first:* It is getting dark, and neither lantern is lit. The ferryman says that it is her turn. She points at him.
+
+*And at the end, by the day:* The ferryman gives his sister the pole. He has left the rope wet. She holds it up for you to see. / Both of them are lit before the first star. A boat out in the middle straightens itself. / She takes the pole and he goes in. There is a light in the kitchen for a while, and then the sound of one bowl being washed.
+
 *Gives:* 1 Steamed Spirit Rice, once a day.
 
 Owner: [ ] yes  [ ] change:
@@ -222,6 +246,10 @@ The boats go out while the lake is still black. There is a place in the last one
 
 *At the end:* The herons stand along the jetty in a row, as they do every morning, to see what you have brought them.
 
+*From the second time on, first:* The last boat has left your place free. Nobody says good morning. It is not morning.
+
+*And at the end, by the day:* The herons are standing along the jetty. The third one from the left always gets the first fish, and nobody can tell you who decided it. / It comes up red behind the reeds while you are hauling. Somebody says “Wind,” and they all row a little faster. / You come in with wet sleeves and one good perch. Chai Rong looks into the basket and says a number. It seems to be a good number.
+
 *Gives:* 1 Willow Perch, once a day.
 
 **Mend the nets** (06:00 to 18:00, once a day)
@@ -231,6 +259,10 @@ The boats go out while the lake is still black. There is a place in the last one
    - *If it goes wrong:* That was the otter’s. The net mender cuts it open again and hands you the needle. Begin again.
 
 *At the end:* She pulls the net through her hands without looking at it, and does not stop anywhere. From her that is praise.
+
+*From the second time on, first:* A fresh pile of nets, and a needle already threaded. The round holes are the otter’s.
+
+*And at the end, by the day:* Yan Popo pulls the net through her hands, stops once, looks at you, and goes on. / “My sister ties them like that,” she says. You cannot tell whether she likes her sister. / The otter has been sitting under the jetty the whole time. When you hang the net up she goes over to have a look at her hole.
 
 *Gives:* 4 spirit stones, once a day.
 
@@ -260,6 +292,10 @@ Owner: [ ] yes  [ ] change:
 The priest is certain the whisker in the case is a carp’s. He lights the beacon every evening all the same, in case the carp is out.
 
 *At the end:* Far out, three boats turn their heads for home, all at the same moment.
+
+*From the second time on, first:* It is getting dark on the point, and Priest Liang has the tinder ready. “In case the carp is out,” he says.
+
+*And at the end, by the day:* Two boats turn for home, and a third, a long way behind them, that you had not seen at all. / It takes at the second try. Priest Liang says good night to it, and to you, and to the case. / Moths come. By the time you leave there is a fish jumping at the light on the water.
 
 *Gives:* 1 Spirit Worms, once a day.
 
@@ -325,6 +361,10 @@ Six crates, one boat, and a toll clerk who rings the bell when he likes. He like
 
 *At the end:* The bell goes with the last crate still in your arms. The boatmen argue that it counts, and win.
 
+*From the second time on, first:* Six crates, one boat, and the clerk is already looking at the bell.
+
+*And at the end, by the day:* The last crate is on, and the bell has not gone. The clerk is asleep. Nobody wakes him until the boat is round the point. / “Knees!” shouts Tong Dali, all the way through. You were using your knees. He was talking to the man behind you. / The bell goes, and the boat goes, and a porter goes with it. He waves. They will bring him back this evening.
+
 *Gives:* 6 spirit stones, once a day.
 
 **One paper is lying** (06:00 to 18:00, once a day)
@@ -341,6 +381,10 @@ Which crate is not what its paper says? (2 tries, another answer each day)
 
 *At the end:* “Ah,” says the clerk, and writes for some time. The crate goes into a back room. So does the man who brought it.
 
+*From the second time on, first:* Five more crates for the marsh, and five more papers. The clerk has slept badly over one of them, and cannot say which.
+
+*And at the end, by the day:* “I knew it,” says the clerk. He goes round the other four again, all the same. / The man who brought it is very much surprised. He is surprised for so long that somebody has to bring him a chair. / The clerk writes it down, and blots it, and reads it to you. He has put “alleged” in front of the crate.
+
 *Gives:* 5 spirit stones, once a day.
 
 **The nine-paddle race** (09:00 to 18:00, every 7 days, once a day)
@@ -350,6 +394,10 @@ On market day the long boats race to the far buoy and back. One boat is a paddle
 (100 seconds)
 
 *At the end:* Nobody saw who won. They will have settled it by next market day, and then it will be time to do it again.
+
+*From the second time on, first:* It is market day. The long boats are lined up, and one of them is a paddle short.
+
+*And at the end, by the day:* There are three winners. Each has a witness, and it is the same witness. / A duck got in front, and nobody liked to go past her. / Somebody has lost a shoe, somebody has lost his voice, and there is dumpling soup for everybody who is wet.
 
 Owner: [ ] yes  [ ] change:
 
@@ -480,6 +528,10 @@ Feed them, wash them, and stand with the grey one until she stops shaking. She d
 
 *At the end:* The geese, who were not asked, have been following you the whole time.
 
+*From the second time on, first:* Feed them, wash them, and stand with the grey one for as long as she likes to be stood with.
+
+*And at the end, by the day:* The geese have eaten your breakfast. They have left you the cloth. / Ma Jin goes down the row after you with his hand in every trough. He says nothing, and hands you the next bucket. / The black one has sneezed on you. Niu Hua says that it is a compliment. She is standing quite far away when she says it.
+
 *Gives:* 1 Beast Feed, once a day.
 
 **Sit up with the mother** (20:00 to 00:00, only once)
@@ -569,9 +621,9 @@ Owner: [ ] yes  [ ] change:
    - **When it goes quiet.** “Who told you that?” says the brewer. Nobody did. She looks at her daughters, one after the other.
    - **A day after that.** It is vinegar. “My mother did this once by mistake,” says the brewer. “We have sold it for fish ever since.”
 
-*At the end:* She writes your name on the jar and puts it at the back of the cellar, forty metres in. “Forget about it,” she says. “That is the last thing that goes in.”
+*At the end:* She writes your name on the jar and puts it at the back of the cellar, forty paces in. “Forget about it,” she says. “That is the last thing that goes in.”
 
-*Kept:* a jar in the Heron’s cellar with your name on it. When you go down to see it: It stands at the very back, forty metres in, with your name on it and the wax still white. It is not ready. There is room beside it for six more, and the brewer has chalked your name on the wall there as well.
+*Kept:* a jar in the Heron’s cellar with your name on it. When you go down to see it: It stands at the very back, forty paces in, with your name on it and the wax still white. It is not ready. There is room beside it for six more, and the brewer has chalked your name on the wall there as well.
 
 **Guess the year** (Once a day)
 
@@ -587,6 +639,10 @@ Which year is it? (2 tries, another answer each day)
 
 *At the end:* She turns the label round. The whole room is a little disappointed in you: now they have to pour you one.
 
+*From the second time on, first:* Ying Xia has a jar behind her back, and half the room has stopped talking.
+
+*And at the end, by the day:* You drink it with your eyes shut, because Ying Xia says that everybody does. When you open them they are all looking at you. / A carter has lost four coins on you. He pays up, and would like to know how you did it. / She turns the label round and reads it aloud, and then reads it again, with more of a voice, for the back.
+
 **A bed at the Heron** (20:00 to 00:00, once a day)
 
 A room over the cellars. The storyteller is still going downstairs. He says that he is nearly at the end.
@@ -594,6 +650,10 @@ A room over the cellars. The storyteller is still going downstairs. He says that
    - *If it goes wrong:* You left before the morning. Begin again another night.
 
 *At the end:* Under the floor a vat was singing all night. In the morning the storyteller is asleep at his table, and nobody can tell you how it ended.
+
+*From the second time on, first:* The room over the cellars is free. Downstairs the storyteller has asked for one more cup, so it will be a while.
+
+*And at the end, by the day:* You hear a great shout of laughter through the floor, very late. In the morning they all tell you that you had to be there. / The vat hums, and somebody else hums, a little lower. By the time you have made out that there are two of them, it is light. / You went down for a glass of water, and stayed on the stairs for an hour. He had got as far as the river.
 
 Owner: [ ] yes  [ ] change:
 
@@ -631,6 +691,10 @@ Owner: [ ] yes  [ ] change:
 A stone cup on a chain. One cup a day, says the woman who fills the pagoda’s jars. It tastes of what you did most yesterday.
 
 *At the end:* You had hoped for something better. Still, it is cold and clean, and it knows you.
+
+*From the second time on, first:* The stone cup, on its chain. One a day.
+
+*And at the end, by the day:* It tastes of the road. There is a bit of grit in it that you could name the village of. / Yesterday you sat about, and it tastes of very little. It is the best yet. / It tastes of somebody you spoke to, and did not say all of it to. / Onions. It is quite fair. There were a great many onions.
 
 **Clear the outlet** (Only once)
 
@@ -706,6 +770,10 @@ Four baskets from the blue seam, not the brown, and wash them until the water st
 2. Wash it in the trough.
 
 *At the end:* It dries on your hands, the colour of a goose’s wing in the shade. You will find it behind your ears for days.
+
+*From the second time on, first:* Four more baskets of the blue. Digger Mo has cut you a step to stand on.
+
+*And at the end, by the day:* There is a thumbprint in the last lump. It is yours, from the first. / The water in the trough settles. A sparrow drinks from it, and flies off with a blue beak. / It has got into your left ear. Digger Mo says that his has been in there since he was a boy.
 
 *Gives:* 5 spirit stones, once a day.
 

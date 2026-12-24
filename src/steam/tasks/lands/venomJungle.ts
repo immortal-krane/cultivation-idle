@@ -114,22 +114,23 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
   // ---- Thornfold
   {
     id: `${L}:thornfold.goats`, title: 'The same number home', land: L, pay: { stones: 10 }, again: true, when: { hours: [6, 17] },
-    asks: ['“Twenty-two go out,” says the girl on the gate, “and twenty-two come in. If it is twenty-one I have to tell my uncle.” She can count to a hundred. Nobody has ever given her that many goats. “Walk,” she says. “If you run, they run.”'],
+    asks: ['“As many come in as go out,” says the girl on the gate. “If it is one less I have to tell my uncle.” She can count to a hundred. Nobody has ever given her that many goats. “Walk,” she says. “If you run, they run.”'],
     parts: [
       { is: 'marks', says: 'Take them round by the dune and the salt stone, and home.', inOrder: true, holding: 'crook', marks: marks('gate', 'dune', 'scrub', 'saltStone', 'home'), spoilt: { ran: 'One of them ran, so all of them ran, and now you are the only one on the dune. Begin again at the gate.' } },
-      { is: 'guess', says: 'Twenty-one. Which of them is not here?', tries: 2, wrong: '“That one is behind you,” says the girl. It is eating your belt.', among: [
+      { is: 'guess', says: 'She counts them in. There is one too few. Which of them is not here?', tries: 2, wrong: '“That one is behind you,” says the girl. It is eating your belt.', among: [
         { id: 'button', label: 'Button, who eats cloth', tell: 'You passed the washing line on the way home. There was half a sleeve on it.' },
         { id: 'general', label: 'The General, who goes first', tell: 'They came in at the gate all in a heap, each of them waiting for another to begin.' },
         { id: 'moon', label: 'Moon, who is deaf', tell: 'The girl claps her hands. Every head goes up. Usually there is one that does not.' },
         { id: 'left', label: 'Left, the sister of Right', tell: 'One of them is standing beside a space exactly the size of a goat.' },
         { id: 'granny', label: 'Granny, who is slow', tell: 'You are home before the smoke is up from the kitchens. You are never home so early.' },
       ] },
+      { is: 'marks', says: 'Go and fetch it, and bring it in on the rope. Do not stop on the way.', inOrder: true, holding: 'rope', marks: [at('straggler', 'It is just where you thought it would be. It looks at the rope, and puts its own head through the loop.'), { id: 'home' }], spoilt: { lay: 'You stood still, and it lay down. A goat that has lain down has finished for the day. You have to go back to where you found it, and be interesting. Begin again there.' } },
     ],
-    end: 'It is just where you thought it would be, and it walks back with you as though that had been arranged. “Twenty-two,” says the girl. She shuts the gate, and tries the latch three times.',
-    later: { asks: ['“Twenty-two out,” says Miao Shu, and opens the gate. “Walk. You know what happens.”'], ends: [
-      'It is behind the shrine, eating the offering. “Twenty-two,” says Miao Shu. She will tell her uncle about the offering herself, she says, in a day or two.',
-      'It is asleep under the hedge, and does not think much of being fetched. “Twenty-two,” says Miao Shu.',
-      '“Twenty-two,” says Miao Shu. She counts them once more, because she likes it, and then she counts you.',
+    end: 'It walks in at the gate as though all of that had been arranged. “That is all of them,” says the girl. She shuts the gate, and tries the latch three times.',
+    later: { asks: ['“All of them out,” says Miao Shu, and opens the gate. “Walk. You know what happens.”'], ends: [
+      'It has been behind the shrine, eating the offering. “All here,” says Miao Shu. She will tell her uncle about the offering herself, she says, in a day or two.',
+      'It does not think much of having been fetched, and tells the others so. Miao Shu writes down the number, and draws a goat beside it.',
+      '“All here,” says Miao Shu. She counts them once more, because she likes it, and then she counts you.',
     ] },
   },
   {
@@ -262,16 +263,17 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
   },
   {
     id: `${L}:ropewater.strand`, title: 'The one that will let go', land: L, pay: { stones: 6 }, again: true, when: { hours: [6, 18] },
-    asks: ['“One strand in this coil is going to let go,” says Auntie Sui. “Not today. But I know about it now, so I cannot sleep. Put your hands on it and tell me which, and I shall tell you whether we agree.”'],
-    parts: [{ is: 'guess', says: 'Which strand is it?', tries: 2, wrong: '“That one will see us both buried,” says Auntie Sui.', among: [
-      { id: 'wet', label: 'The one that was laid wet', tell: 'You let it run through your fingers. One of the strands is colder than its neighbours.' },
-      { id: 'stove', label: 'The one that lay by the stove', tell: 'You bend it beside your ear, and something in there creaks like a stair.' },
-      { id: 'mouse', label: 'The one the mouse had', tell: 'There are short hairs standing up along it, all of them cut to one length.' },
-      { id: 'niece', label: 'The one her niece twisted', tell: 'Everything in the rope leans to the right, except for one that leans to the left, very evenly, like somebody thinking about something else.' },
-      { id: 'late', label: 'The one put in at the end', tell: 'It is all one colour but for a single paler line, which has not yet seen a summer.' },
-    ] }],
-    end: 'She draws it out, the whole length of it, without disturbing the rest, and lays a good one in its place. The bad one goes to tie up her beans. “Beans do not drown anybody,” she says.',
-    later: { asks: ['“I have found another,” says Auntie Sui. She has the coil across her knees, and has not had breakfast. “Tell me which.”'], ends: [
+    asks: ['“One strand in this coil is going to let go,” says Auntie Sui. “Not today. But I know about it now, so I cannot sleep. Lay it out for me, and walk back with your hand on it and tell me which, and I shall tell you whether we agree.”'],
+    parts: [
+      { is: 'marks', says: 'Carry the end from the head of the walk past the three stakes. Keep it straight.', inOrder: true, holding: 'rope', marks: marks('walkHead', 'stake1', 'stake2', 'stake3'), spoilt: { turned: 'You went round by the wrong side, and now there is a turn in it. “It thinks that it is a snake,” says Auntie Sui. Begin again at the head of the walk.' } },
+      { is: 'marks', says: 'Now go back along it with your hand on it, slowly.', inOrder: true, marks: [
+        at('stake2', 'Your thumb stops before you do. One strand here gives way under it, where the others push back.'),
+        at('stake1', 'It runs along beside the rest as if nothing were the matter. You tie a red thread round it.'),
+        { id: 'walkHead' },
+      ], spoilt: { hurried: 'You hurried, and it went by under your hand like any other rope. Auntie Sui says nothing. Begin again at the second stake.' } },
+    ],
+    end: '“We agree,” says Auntie Sui. She draws it out, the whole length of it, without disturbing the rest, and lays a good one in its place. The bad one goes to tie up her beans. “Beans do not drown anybody,” she says.',
+    later: { asks: ['“I have found another,” says Auntie Sui. She has the coil across her knees, and has not had breakfast. “Lay it out, and tell me which.”'], ends: [
       'She draws it out, and lays in a good one. This one goes to the inn, for the washing.',
       '“That one,” she says, at the same moment as you do. She cuts it out, and goes to have her breakfast.',
       'Out it comes. She walks along the whole rope after that with her eyes shut and one hand on it, and says nothing, and sits down.',
@@ -458,7 +460,7 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
     id: `${L}:leechDoctorsOfTanglehouse.ward`, title: 'Somebody here is perfectly well', land: L, pay: { itemId: 'jade_ginseng' }, again: true, when: { hours: [7, 19] },
     asks: ['Five beds on the guest ward, and in one of them is somebody with nothing the matter. “We let them stay,” says Ban Lian. “We only like to know which it is. Go round with the water, and tell me what you think.”'],
     parts: [
-      { is: 'marks', holding: 'waterJug', marks: marks('bed1', 'bed2', 'bed3', 'bed4', 'bed5') },
+      { is: 'marks', says: 'Take the water round to all five beds. Walk. Some of them have only just dropped off.', holding: 'waterJug', marks: marks('bed1', 'bed2', 'bed3', 'bed4', 'bed5'), spoilt: { woke: 'You hurried, and the jug knocked against a bed. All five sit up, and all five feel much worse. Begin again when they have been tucked in.' } },
       { is: 'guess', says: 'Who is it today?', tries: 2, wrong: '“No, that one really is ill,” says Ban Lian. You both go back, and are especially kind about the pillow.', among: [
         { id: 'eye', label: 'The hunter with the bandaged eye', tell: 'When you came in with the water, the bandage was on the other eye.' },
         { id: 'cough', label: 'The woman with the cough', tell: 'She coughs when somebody comes in at the door. When somebody goes out, she does not.' },
@@ -544,14 +546,17 @@ export const VENOM_JUNGLE_TASKS: Task[] = [
   {
     id: `${L}:verdigrisCut.fire`, title: 'Tell me what you see', land: L, pay: { itemId: 'copper_ingot' }, gives: { skill: 'forging' }, again: true,
     asks: ['Lao Yan has looked into this furnace for twenty years, and there are colours now that she cannot see. She has told nobody but you, since you are leaving. “Say what it looks like,” she says, “and never mind what you think it means.”'],
-    parts: [{ is: 'guess', says: 'You tell her what you see. What does the fire want?', tries: 2, wrong: '“Then it would sound different,” says Lao Yan. She listens, does the right thing by herself, and bangs the door.', among: [
-      { id: 'air', label: 'More air', tell: 'You say that it is yellow, and slow, and leans on the wall.' },
-      { id: 'ore', label: 'More ore', tell: 'You say that it is white, and roaring, and has nothing in its mouth.' },
-      { id: 'coal', label: 'More charcoal', tell: 'You say that there are black places in the red, and that they are beginning to join hands.' },
-      { id: 'slag', label: 'The slag let out', tell: 'You say that something is riding on the top that has a skin, like milk.' },
-      { id: 'leave', label: 'To be left alone', tell: 'You say that it is one orange all the way across, like a persimmon, and hardly moves.' },
-    ] }],
-    end: 'It runs out into the sand like a bright thin snake, and lies still. Lao Yan bends down and listens until it has gone cold. “Copper,” she says, with great satisfaction.',
+    parts: [
+      { is: 'guess', says: 'You tell her what you see. What does the fire want?', tries: 2, wrong: '“Then it would sound different,” says Lao Yan. She listens, does the right thing by herself, and bangs the door.', among: [
+        { id: 'air', label: 'More air', tell: 'You say that it is yellow, and slow, and leans on the wall.' },
+        { id: 'ore', label: 'More ore', tell: 'You say that it is white, and roaring, and has nothing in its mouth.' },
+        { id: 'coal', label: 'More charcoal', tell: 'You say that there are black places in the red, and that they are beginning to join hands.' },
+        { id: 'slag', label: 'The slag let out', tell: 'You say that something is riding on the top that has a skin, like milk.' },
+        { id: 'leave', label: 'To be left alone', tell: 'You say that it is one orange all the way across, like a persimmon, and hardly moves.' },
+      ] },
+      { is: 'marks', says: 'It has what it wants. Fill the ladle at the furnace, and take it to the sand. Do not stop on the way: it will not wait for you.', inOrder: true, holding: 'ladle', marks: marks('furnace', 'mould'), spoilt: { cold: 'You stood still, and it went dark, and then it went hard. Lao Yan knocks it out of the ladle with one blow, without asking what it looked like. Begin again at the furnace.' } },
+    ],
+    end: 'It runs off the lip of the ladle into the sand like a bright thin snake, and lies still. Lao Yan bends down and listens until it has gone cold. “Copper,” she says, with great satisfaction.',
     later: { asks: ['“Stand there, and say what it looks like,” says Lao Yan. She has given up telling you why.'], ends: [
       'It runs out into the sand, and lies still. Lao Yan knocks the crust off it with a hammer, and hands you the end that is only warm.',
       'It goes into the sand without a splash. From the path her daughter calls down to ask what it looks like. Lao Yan tells her, word for word, what you said.',

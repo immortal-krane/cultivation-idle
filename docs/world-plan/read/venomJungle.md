@@ -228,28 +228,31 @@ She counts at the gate.
 - *First:* Are you coming in or going out? I have to know. You are not a goat, but I have to know.
 - *After 2 days of speaking with Miao Shu:* I counted you yesterday as well. You are one.
 - *After “The same number home”:* I have to tell nobody anything today. It is lovely.
-- *After “The one left over”:* It has been shouting since it heard you on the road. Uncle says that it is worse than a dog. I have written that down, because I think that it is praise.
+- *After “The one left over”:* Twenty-three, with that one. It has been shouting since it heard you on the road. Uncle says that it is worse than a dog. I have written that down, because I think that it is praise.
 - **Ask her how far she has got.** *(once you have brought out what you kept from something at The Drum Holes, if you chose “count” in something at The Drum Holes)* Twenty-eight. I did the goats, and then Uncle, and then the hens. There is a twenty-nine in the way that I do not care for. But I can see it from here.
 
 **The same number home** (06:00 to 17:00, once a day)
 
-“Twenty-two go out,” says the girl on the gate, “and twenty-two come in. If it is twenty-one I have to tell my uncle.” She can count to a hundred. Nobody has ever given her that many goats. “Walk,” she says. “If you run, they run.”
+“As many come in as go out,” says the girl on the gate. “If it is one less I have to tell my uncle.” She can count to a hundred. Nobody has ever given her that many goats. “Walk,” she says. “If you run, they run.”
 
 1. Take them round by the dune and the salt stone, and home.
    - *If it goes wrong:* One of them ran, so all of them ran, and now you are the only one on the dune. Begin again at the gate.
-2. Twenty-one. Which of them is not here? (2 tries, another answer each day)
+2. She counts them in. There is one too few. Which of them is not here? (2 tries, another answer each day)
    - **Button, who eats cloth:** You passed the washing line on the way home. There was half a sleeve on it.
    - **The General, who goes first:** They came in at the gate all in a heap, each of them waiting for another to begin.
    - **Moon, who is deaf:** The girl claps her hands. Every head goes up. Usually there is one that does not.
    - **Left, the sister of Right:** One of them is standing beside a space exactly the size of a goat.
    - **Granny, who is slow:** You are home before the smoke is up from the kitchens. You are never home so early.
    - *If it goes wrong:* “That one is behind you,” says the girl. It is eating your belt.
+3. Go and fetch it, and bring it in on the rope. Do not stop on the way.
+   - It is just where you thought it would be. It looks at the rope, and puts its own head through the loop.
+   - *If it goes wrong:* You stood still, and it lay down. A goat that has lain down has finished for the day. You have to go back to where you found it, and be interesting. Begin again there.
 
-*At the end:* It is just where you thought it would be, and it walks back with you as though that had been arranged. “Twenty-two,” says the girl. She shuts the gate, and tries the latch three times.
+*At the end:* It walks in at the gate as though all of that had been arranged. “That is all of them,” says the girl. She shuts the gate, and tries the latch three times.
 
-*From the second time on, first:* “Twenty-two out,” says Miao Shu, and opens the gate. “Walk. You know what happens.”
+*From the second time on, first:* “All of them out,” says Miao Shu, and opens the gate. “Walk. You know what happens.”
 
-*And at the end, by the day:* It is behind the shrine, eating the offering. “Twenty-two,” says Miao Shu. She will tell her uncle about the offering herself, she says, in a day or two. / It is asleep under the hedge, and does not think much of being fetched. “Twenty-two,” says Miao Shu. / “Twenty-two,” says Miao Shu. She counts them once more, because she likes it, and then she counts you.
+*And at the end, by the day:* It has been behind the shrine, eating the offering. “All here,” says Miao Shu. She will tell her uncle about the offering herself, she says, in a day or two. / It does not think much of having been fetched, and tells the others so. Miao Shu writes down the number, and draws a goat beside it. / “All here,” says Miao Shu. She counts them once more, because she likes it, and then she counts you.
 
 *Gives:* 10 spirit stones.
 
@@ -568,19 +571,18 @@ She makes the rope.
 
 **The one that will let go** (06:00 to 18:00, once a day)
 
-“One strand in this coil is going to let go,” says Auntie Sui. “Not today. But I know about it now, so I cannot sleep. Put your hands on it and tell me which, and I shall tell you whether we agree.”
+“One strand in this coil is going to let go,” says Auntie Sui. “Not today. But I know about it now, so I cannot sleep. Lay it out for me, and walk back with your hand on it and tell me which, and I shall tell you whether we agree.”
 
-Which strand is it? (2 tries, another answer each day)
-   - **The one that was laid wet:** You let it run through your fingers. One of the strands is colder than its neighbours.
-   - **The one that lay by the stove:** You bend it beside your ear, and something in there creaks like a stair.
-   - **The one the mouse had:** There are short hairs standing up along it, all of them cut to one length.
-   - **The one her niece twisted:** Everything in the rope leans to the right, except for one that leans to the left, very evenly, like somebody thinking about something else.
-   - **The one put in at the end:** It is all one colour but for a single paler line, which has not yet seen a summer.
-   - *If it goes wrong:* “That one will see us both buried,” says Auntie Sui.
+1. Carry the end from the head of the walk past the three stakes. Keep it straight.
+   - *If it goes wrong:* You went round by the wrong side, and now there is a turn in it. “It thinks that it is a snake,” says Auntie Sui. Begin again at the head of the walk.
+2. Now go back along it with your hand on it, slowly.
+   - Your thumb stops before you do. One strand here gives way under it, where the others push back.
+   - It runs along beside the rest as if nothing were the matter. You tie a red thread round it.
+   - *If it goes wrong:* You hurried, and it went by under your hand like any other rope. Auntie Sui says nothing. Begin again at the second stake.
 
-*At the end:* She draws it out, the whole length of it, without disturbing the rest, and lays a good one in its place. The bad one goes to tie up her beans. “Beans do not drown anybody,” she says.
+*At the end:* “We agree,” says Auntie Sui. She draws it out, the whole length of it, without disturbing the rest, and lays a good one in its place. The bad one goes to tie up her beans. “Beans do not drown anybody,” she says.
 
-*From the second time on, first:* “I have found another,” says Auntie Sui. She has the coil across her knees, and has not had breakfast. “Tell me which.”
+*From the second time on, first:* “I have found another,” says Auntie Sui. She has the coil across her knees, and has not had breakfast. “Lay it out, and tell me which.”
 
 *And at the end, by the day:* She draws it out, and lays in a good one. This one goes to the inn, for the washing. / “That one,” she says, at the same moment as you do. She cuts it out, and goes to have her breakfast. / Out it comes. She walks along the whole rope after that with her eyes shut and one hand on it, and says nothing, and sits down.
 
@@ -1077,6 +1079,8 @@ His daughter. She has the guest ward.
 
 Five beds on the guest ward, and in one of them is somebody with nothing the matter. “We let them stay,” says Ban Lian. “We only like to know which it is. Go round with the water, and tell me what you think.”
 
+1. Take the water round to all five beds. Walk. Some of them have only just dropped off.
+   - *If it goes wrong:* You hurried, and the jug knocked against a bed. All five sit up, and all five feel much worse. Begin again when they have been tucked in.
 2. Who is it today? (2 tries, another answer each day)
    - **The hunter with the bandaged eye:** When you came in with the water, the bandage was on the other eye.
    - **The woman with the cough:** She coughs when somebody comes in at the door. When somebody goes out, she does not.
@@ -1243,15 +1247,17 @@ She has the furnace.
 
 Lao Yan has looked into this furnace for twenty years, and there are colours now that she cannot see. She has told nobody but you, since you are leaving. “Say what it looks like,” she says, “and never mind what you think it means.”
 
-You tell her what you see. What does the fire want? (2 tries, another answer each day)
+1. You tell her what you see. What does the fire want? (2 tries, another answer each day)
    - **More air:** You say that it is yellow, and slow, and leans on the wall.
    - **More ore:** You say that it is white, and roaring, and has nothing in its mouth.
    - **More charcoal:** You say that there are black places in the red, and that they are beginning to join hands.
    - **The slag let out:** You say that something is riding on the top that has a skin, like milk.
    - **To be left alone:** You say that it is one orange all the way across, like a persimmon, and hardly moves.
    - *If it goes wrong:* “Then it would sound different,” says Lao Yan. She listens, does the right thing by herself, and bangs the door.
+2. It has what it wants. Fill the ladle at the furnace, and take it to the sand. Do not stop on the way: it will not wait for you.
+   - *If it goes wrong:* You stood still, and it went dark, and then it went hard. Lao Yan knocks it out of the ladle with one blow, without asking what it looked like. Begin again at the furnace.
 
-*At the end:* It runs out into the sand like a bright thin snake, and lies still. Lao Yan bends down and listens until it has gone cold. “Copper,” she says, with great satisfaction.
+*At the end:* It runs off the lip of the ladle into the sand like a bright thin snake, and lies still. Lao Yan bends down and listens until it has gone cold. “Copper,” she says, with great satisfaction.
 
 *From the second time on, first:* “Stand there, and say what it looks like,” says Lao Yan. She has given up telling you why.
 

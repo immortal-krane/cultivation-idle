@@ -205,39 +205,39 @@ export const RED_DUST_SPOTS: Spot[] = [
       {
         id: 'shun', name: 'Luo Shun', who: 'Ferryman of the east rope.', look: 'fisherman', serves: ['ferry'], offers: [`${ROPES}.bank`],
         lines: [
-          { says: 'Hold on to the rail, not to the rope. The rope is busy.' },
-          { says: 'I do not talk to Tie Zhu. We pass each other forty times a day. I should think that I know him better than his wife does.', when: [{ met: 'shun', days: 2 }] },
-          { says: 'Leather? On the rock? I did not see any leather. It looks very well there.', when: [{ did: `${ROPES}.wedding` }] },
+          { says: 'Hold on to the rail, not to the rope! Is that your only bag? Where did you get those boots? No, sit, sit, it is a long way over, and I have nobody to talk to. I do not count him.' },
+          { says: 'I do not talk to Tie Zhu. Not a word! We pass each other forty times a day, and I could tell you what he had for breakfast, and which knee it is, and that she has been at his hair again. But not a word!', when: [{ met: 'shun', days: 2 }] },
+          { says: 'Leather? What leather? On the rock? I did not see any leather. It is a very good piece of hide, too, off a saddle, and somebody must have held the nails for somebody. I could not tell you who.', when: [{ did: `${ROPES}.wedding` }] },
         ],
       },
       {
         id: 'zhu', name: 'Tie Zhu', who: 'Ferryman of the west rope.', look: 'fisherman', serves: ['ferry'],
         lines: [
           { says: 'You came over on the other one. I saw you. Sit in the middle, keep your feet off the rope, and do not tell me that his is smoother.' },
-          { says: 'His left sleeve was torn yesterday. I expect somebody has told him. I could not very well shout it.', when: [{ met: 'zhu', days: 2 }] },
-          { says: 'So it was a stone all that time. I have hit that stone with my pole every day for twenty years, and I never knew that I had a reason.', when: [{ did: `${ROPES}.wedding` }] },
+          { says: 'His sleeve is torn. The left one. Somebody ought to tell him. Not me.', when: [{ met: 'zhu', days: 2 }] },
+          { says: 'A stone. All that time. Twenty years I have been hitting that stone with my pole. Good.', when: [{ did: `${ROPES}.wedding` }] },
         ],
       },
       {
         id: 'zou', name: 'Granny Zou', who: 'Of the east bank. It was her brother who was to have been married.', look: 'oldWoman',
         lines: [
-          { says: 'This is the good side. You can tell by the stones in the street. We have them.' },
-          { says: 'My brother married a very nice girl from Mapleford afterwards. She made excellent soup. He never went down to the river again. He said that he had gone off fish.', when: [{ met: 'zou', days: 2 }] },
-          { says: 'She still puts too much ginger in it. I told her so before the wedding, and I told her again this morning. She said, ‘Come back tomorrow and tell me again.’', when: [{ did: `${ROPES}.wedding` }, { met: 'zou', days: 3 }] },
+          { says: 'This is the good side. We have stones in the street. Over there they have mud, and they call it a garden. Wipe your feet.' },
+          { says: 'My brother? He married a girl from Mapleford. A very good family. Excellent soup. He never went down to the river again. He had gone off fish, if anybody asks. Does anybody ask?', when: [{ met: 'zou', days: 2 }] },
+          { says: 'Too much ginger! I told her so before the wedding, and I told her so this morning. ‘Come back tomorrow and tell me again,’ she says. To me! I shall want my good shoes.', when: [{ did: `${ROPES}.wedding` }, { met: 'zou', days: 3 }] },
         ],
       },
       {
         id: 'fei', name: 'Granny Fei', who: 'Of the west bank. She was on the raft.', look: 'oldWoman',
         lines: [
           { says: 'Sit anywhere you like. Not there. That is where it leaks.' },
-          { says: 'All the quilts went down the river, eight of them. I had made those. In the autumn a man came up from the ford and tried to sell me one.', when: [{ met: 'fei', days: 2 }] },
+          { says: 'Eight quilts. I had made them all. They went off down the river one behind the other, with their corners up. In the autumn a man came from the ford and tried to sell me one. … I bought it.', when: [{ met: 'fei', days: 2 }] },
           { says: 'She came over yesterday. Thirty-eight years, and the first thing she says is ‘ginger’. I had to go and stand in the kitchen.', when: [{ did: `${ROPES}.wedding` }, { met: 'fei', days: 3 }] },
         ],
       },
       {
         id: 'heng', name: 'Brother Heng', who: 'He keeps the river temple, on the east bank, and is always being asked why.', look: 'monk', serves: ['feast'], offers: [`${ROPES}.wedding`],
         lines: [
-          { says: 'I pray for both banks. I do it standing sideways.' },
+          { says: 'Do come in! From which side? No, no, it does not matter. It does not matter at all! I pray for both. I stand sideways. Did anybody see you come in?' },
           { says: 'I came here from Fordkeeper’s Rest, down the river. There they have only the one bank that anyone would want. It was much more restful.', when: [{ met: 'heng', days: 2 }] },
           { says: 'A weaver from the west has asked me the price of the cups. I said there was no price. He went very red, and went away. I have washed them twice.', when: [{ did: `${ROPES}.wedding` }] },
           { says: 'I had it on the altar for one evening. The east swore that it was pink, and the west swore that it was grey, and then a child walked round it. You never heard such a silence. I have not had to preach since.', when: [{ used: 'southernWilds:oysterRacks.pearl' }, { chose: 'southernWilds:oysterRacks.pearl', as: 'shell' }] },
@@ -246,24 +246,24 @@ export const RED_DUST_SPOTS: Spot[] = [
       {
         id: 'jin', name: 'Madam Jin', who: 'She has the inn on the east bank.', look: 'oldWoman', serves: ['restaurant', 'market', 'board'],
         lines: [
-          { says: 'Fish. It is fish. On the west side they will tell you that it is carp. It is the same fish: I saw them take it out.' },
-          { says: 'The notices on that board are for both banks, by order. So we put ours up high, and they put theirs up low, and the man who cannot read either has the middle.', when: [{ met: 'jin', days: 2 }] },
+          { says: 'FISH. It is fish. Over there they will tell you that it is carp. Carp! It is the same fish! It came out of the same NET! Sit down and eat it.' },
+          { says: 'That board is for both banks, by order. So ours go up high and theirs go down low. And in the middle there is a man who cannot read, asleep, and nobody can get at any of it!', when: [{ met: 'jin', days: 2 }] },
           { says: 'It is fish. For you it is carp. I have told the kitchen to say it under their breath. One of them said it out loud this morning, and he was not even serving you.', when: [{ used: `${L}:twinRopes.bank` }, { chose: `${L}:twinRopes.bank`, as: 'west' }] },
         ],
       },
       {
         id: 'ye', name: 'Old Ye', who: 'She has the tea house on the west bank.', look: 'teaMaster', serves: ['teahouse'],
         lines: [
-          { says: 'Three-legged stools, yes. You sit up straighter. You listen better. It began as a shortage.' },
-          { says: 'You want to know who won last year? Which last year? Over here we have just had one.', when: [{ did: `${ROPES}.pull` }] },
-          { says: 'Yours is in the corner, with all its legs. Children come in to look at it. You may sit on one of ours today, if you like, but only while nobody is watching.', when: [{ used: `${L}:twinRopes.bank` }, { chose: `${L}:twinRopes.bank`, as: 'east' }] },
+          { says: 'Three legs. Yes. … Lean a little to the left. … There.' },
+          { says: 'Last year? Which? … We had one on Tuesday.', when: [{ did: `${ROPES}.pull` }] },
+          { says: 'Yours is in the corner. Four legs. Children come in to look at it. … Take one of ours today. Nobody is watching.', when: [{ used: `${L}:twinRopes.bank` }, { chose: `${L}:twinRopes.bank`, as: 'east' }] },
         ],
       },
       {
         id: 'qian', name: 'Qian', who: 'He weighs for the east bank.', look: 'merchant', serves: ['merchant'], offers: [`${ROPES}.freight`],
         lines: [
-          { says: 'My stones were cut in the capital. Theirs were found on a beach.' },
-          { says: 'I went over and weighed theirs, one night. I had to know. They are quite right, you see. It is ours that are light. I have not told anyone but you.', when: [{ met: 'qian', days: 4 }, { did: `${ROPES}.freight` }] },
+          { says: 'Gently, gently, you are disturbing the pan! My stones were cut in the capital. There is a stamp, here, and here. Theirs were found on a beach.' },
+          { says: 'Come closer. I went over one night and weighed theirs. They are right. It is ours that are light. Now laugh, please, as if I had said something about the weather. They are looking.', when: [{ met: 'qian', days: 4 }, { did: `${ROPES}.freight` }] },
         ],
       },
     ],
@@ -340,7 +340,7 @@ export const RED_DUST_SPOTS: Spot[] = [
         id: 'bing', name: 'Zhuo Bing', who: 'The elder brother. He knows the grain.', look: 'oldMan',
         lines: [
           { says: 'Shut the door. No, from the other side. I am at the grain.' },
-          { says: 'He was always the quick one. I had to carry him home from the river once. He was not hurt, he was only enjoying the ride.', when: [{ met: 'bing', days: 2 }] },
+          { says: 'Quick, he was. Fell in the river once. I carried him home. Nothing wrong with him at all. Liked the ride.', when: [{ met: 'bing', days: 2 }] },
           { says: 'It wants another day, he says. He is wrong. We are going to give it another day.', when: [{ did: `${ZHUO}.brothers` }] },
         ],
       },
@@ -355,15 +355,15 @@ export const RED_DUST_SPOTS: Spot[] = [
       {
         id: 'yao', name: 'Aunt Yao', who: 'She married the elder, buried their mother and brought up the younger one’s children. She runs the court.', look: 'townswoman', offers: [`${ZHUO}.brothers`, `${ZHUO}.blind`],
         lines: [
-          { says: 'You will want to wash that coat before you see your friends. It is in the cloth already.' },
-          { says: 'Fourteen years ago they quarrelled about who should carry the big jar. Neither of them did. It is still in the lane. We have planted a rose in it.', when: [{ met: 'yao', days: 2 }] },
+          { says: 'That coat will smell by supper. They all do. Is it one of those two you want, or a chair? There is only the one chair, and I have just sat down in it.' },
+          { says: 'Fourteen years ago, over who should carry the big jar. So nobody did. It is still in the lane, and I go round it with the washing. I put a rose in it, so as to have something to look at while I swear.', when: [{ met: 'yao', days: 2 }] },
           { says: 'They sat out there together until midnight, not saying anything. I had to go to the window and make sure.', when: [{ did: `${ZHUO}.brothers` }] },
         ],
       },
       {
         id: 'mai', name: 'Zhuo Xiaomai', who: 'The younger brother’s daughter. She has the yard.', look: 'townswoman', offers: [`${ZHUO}.turn`],
         lines: [
-          { says: 'Four hundred. I know them all. That one is sulking.' },
+          { says: 'Four hundred! That one is sulking, and that one leaks, and that one is my favourite, but do not say so, they can hear. Uncle says that they are jars. Well, he would!' },
           { says: 'A cook came all the way from Cinderforge for a jar, and cried when he opened it. We never found out whether it was the vinegar or the smell of it.', when: [{ met: 'mai', days: 2 }] },
         ],
       },
@@ -540,7 +540,7 @@ export const RED_DUST_SPOTS: Spot[] = [
         id: 'cha', name: 'Old Cha', who: 'A courier, retired. He can read any hand.', look: 'oldMan', offers: [`${LETTERS}.address`],
         lines: [
           { says: 'Forty years. I was bitten by every dog between here and the river, and by one postmaster.' },
-          { says: 'A woman writes a letter leaning forward. A man leans back, unless he wants something. Look at the tails on the ends of the lines.', when: [{ met: 'cha', days: 2 }] },
+          { says: 'A woman writes a letter leaning forward. A man leans back, unless he wants something. Look at the tails. No, the TAILS, there, where the brush comes off. Give it here! Nobody under fifty can read anything but the words.', when: [{ met: 'cha', days: 2 }] },
           { says: 'He was up a tree when I found him, in Mapleford, swearing at a pear. I gave it to him up there. He sat in that tree until it was dark. I held the ladder.', when: [{ did: `${LETTERS}.late` }] },
         ],
         asks: [{ id: 'short', ask: 'Ask about letters of two lines', says: 'I have shown Brother Shouxin how to tell them by the weight. You lay it flat on your hand and shut your eyes. We have given the short ones a shelf of their own now, lower down, where nobody has to stretch.', when: [{ used: `${L}:hollowReedCamp.home` }, { chose: `${L}:hollowReedCamp.home`, as: 'word' }] }],
@@ -556,8 +556,8 @@ export const RED_DUST_SPOTS: Spot[] = [
       {
         id: 'quting', name: 'Brother Quting', who: 'The elder of the two. He listens for a living.', look: 'monk', serves: ['feast'], offers: [`${LETTERS}.sealed`],
         lines: [
-          { says: 'There is soup, and there is a bed for whoever brings a letter. Whoever comes to fetch one gets the bed with the pillow.' },
-          { says: 'We read none of them. We are sometimes thought to be very holy on that account. The truth is that there are so many.', when: [{ met: 'quting', days: 2 }] },
+          { says: 'Soup. … A bed, if you have brought a letter. … If you have come to fetch one, the bed with the pillow.' },
+          { says: 'Read them? No. … People think that it is holiness. … There are ten thousand of them.', when: [{ met: 'quting', days: 2 }] },
         ],
       },
     ],

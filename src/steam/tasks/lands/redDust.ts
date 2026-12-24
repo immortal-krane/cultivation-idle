@@ -35,12 +35,11 @@ export const RED_DUST_TASKS: Task[] = [
         at('grandfather', 'An old man with a cough. “Give it to the little one,” he says, before you have sat down. He has his own spoon ready in his hand.'),
       ] },
       { is: 'choose', says: 'Healer Geng has the lid in her hand. Who gets the broth?', options: [
-        { id: 'porter', label: 'The porter', says: 'He sleeps for a day and a half and wakes up in a great deal of pain, very clear in his head. Healer Geng is delighted with him.' },
-        { id: 'girl', label: 'The girl', says: 'She looks into the bowl. “Is this the brown one?” she says. The brown one sat on her knee the whole way home from the fair. She has rice.' },
-        { id: 'grandfather', label: 'The old man', says: 'He argues until it is cold, and then he drinks all of it, and turns his face to the wall so that nobody need see him enjoy it.' },
+        { id: 'porter', label: 'The porter', says: 'He sleeps for a day and a half and wakes up in a great deal of pain, very clear in his head. He knows what day it is. He also knows whose cart it was. By the evening the carter is standing at the end of the bed, with a hen under each arm, and there is broth for the other two.' },
+        { id: 'girl', label: 'The girl', says: 'She looks into the bowl. “Is this the brown one?” she says. The brown one sat on her knee the whole way home from the fair. She pushes the bowl across to the old man, and watches him, to see that he is polite to it. Then she tells you what she ate there. It was a candle. It was red, and shaped like a plum.' },
+        { id: 'grandfather', label: 'The old man', says: 'He argues until it is cold, and then he drinks all of it, and turns his face to the wall so that nobody need see him enjoy it. In the morning his bed is empty. He is sitting on the girl’s, telling her about a fair with a bear in it, and she has eaten a whole bowl of rice without noticing.' },
       ] },
     ],
-    end: 'The other two get the bones, boiled again. By the end of the week there is nothing to choose between the three of them.',
   },
   {
     id: `${VALE}.plum`, title: 'The old plum', land: L, sub: 'Grandmother Hu', gives: { insight: 'wood' }, keep: 'one very sour plum', use: { is: 'show', to: `${VALE}.geng`, says: 'Healer Geng bites into it, to be polite. She has not tasted a thing since the spring. For a moment nothing happens. Then one of her eyes shuts by itself. “Sour,” says Healer Geng. “Oh! That is SOUR! Yan! Yan, come here! It is disgusting!”' }, when: { hours: [6, 19] },
@@ -201,6 +200,7 @@ export const RED_DUST_TASKS: Task[] = [
       'The other bank lets go all at once, for a joke, and your whole side sits down. They count it as a win for both.',
       'A new line is cut in the post, and then somebody goes over and cuts one for the other side, so that nobody need lie awake.',
       '“Again!” shout the ones in the water. The caller shuts her fan, which means that they are to breathe.',
+      'You lose, by a hand. It is a great deal wetter. Somebody on the other bank throws you a towel, and it falls short, and they are sorry about that.',
     ] },
   },
   {
@@ -630,6 +630,7 @@ export const RED_DUST_TASKS: Task[] = [
       'You are in front of the red shoes by a hand. “Second!” he tells you, and shakes yours as if you had done it for him.',
       'The two sisters go by you on the straight, holding hands. The baker says that they always do, and that there is no rule.',
       'The baker falls over the line, and lies there, and asks what the time is. He has loaves in.',
+      'A dog has joined in at the second bend, and wins. The red shoes are third. He sits down on the rail and looks at them. “New laces,” he says.',
     ] },
   },
   {
@@ -641,6 +642,7 @@ export const RED_DUST_TASKS: Task[] = [
       'Sixth, out of seven. There was a child with a kite at the bend, and she went back to see it again.',
       'Third! Feng Hong shouts it at people who were there and saw it. Tomorrow has somebody’s hat in her teeth.',
       'Fifth, with her ears up. On the way back she stops at the noodle stand, where they know her.',
+      'Fourth again. She will not be led away until everybody along the rail has had a turn at her nose.',
     ] },
   },
 
@@ -700,6 +702,10 @@ export const RED_DUST_TASKS: Task[] = [
     parts: [{ is: 'marks', holding: 'hat', inOrder: true, marks: [
       at('rest', 'At Caravan Rest they pass it round. “That is Bald Zhu’s,” says a carrier. “He lost it here three summers ago. He was not bald then.”'),
       at('zhu', 'There is a flower pressed in the band that grows no nearer than the sea. “It has had a better time than I have,” says Zhu, and sets it on your head. “I would only stay at home in it.”'),
+    ] }, { is: 'choose', says: 'He leaves his hand on the brim. “Where was it lying?” he asks. All along the table they have stopped eating.', options: [
+      { id: 'middle', label: '“In the middle, at noon”', says: 'Nobody laughs. Somebody puts a bowl in front of you without being asked. “Was it quiet in there?” says Zhu. You say that it was. “I only ever got as far as the edge,” he says.' },
+      { id: 'road', label: '“Beside the road”', says: '“Ah,” says Zhu, and everybody begins to talk again at once, about axles. When you get up he sees you to the door. “You have white clay on your knees,” he says, so that only you can hear.' },
+      { id: 'flower', label: 'Say nothing, and give him the flower', says: 'He holds it by the stalk, and does not ask again. He puts it in his cup, since there is no other water on the table. The next carrier who comes by tells you that it has opened.' },
     ] }],
     end: 'No carrier here goes out at noon. It is the heat, they say, and look at the pan.',
   },

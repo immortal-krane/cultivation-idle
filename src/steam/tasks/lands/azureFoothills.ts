@@ -12,14 +12,14 @@ export const AZURE_FOOTHILLS_TASKS: Task[] = [
   // ---- The Eighth Peak's Footing
   {
     id: `${PEAK}.line`, title: 'The line that was cut out', land: L, when: { done: [`${PEAK}.stories`] },
-    keep: 'a rubbing of half a sentence', use: { is: 'show', to: `${PEAK}.tao`, says: 'He holds it to the light of the stove for some time. “That is a whole sentence,” he says. “It only stops badly.” He folds it along your folds and gives it back.' },
+    keep: 'a rubbing of half a sentence', use: { is: 'show', to: `${PEAK}.tao`, says: 'He holds it to the light of the stove, and turns it over, and turns it back. “That is a whole sentence,” he says. “It only stops badly.” He folds it along your folds and gives it back.' },
     asks: ['“Look at it as long as you like,” says the librarian, and rolls out the sect’s roll of names. There is a slot in the paper where one line was. “Everybody looks at the hole,” he says. “Nobody has ever asked me what it was lying on.”'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       at('roll', 'The cut is as straight as a ruler, and it does not go one hair too far at either end. Whoever did this was not angry.'),
       at('page', 'The sheet underneath has never been written on. All the same, your thumb does not find it quite smooth.'),
       { id: 'charcoal', after: 12, says: 'You go over it with charcoal, lightly, as children do with coins. White strokes come up out of the black: “…given to the keeping of”.' },
     ] }],
-    end: 'That is where the paper ends. The librarian reads it over your shoulder. “Forty years I have been sitting on that,” he says, and looks at his chair.',
+    end: 'That is where the paper ends. The librarian reads it over your shoulder. “And I have been sitting on that,” he says, and looks at his chair.',
   },
   {
     id: `${PEAK}.awake`, title: 'Nine of them are only posts', land: L, when: { realm: 2 },
@@ -28,13 +28,13 @@ export const AZURE_FOOTHILLS_TASKS: Task[] = [
       at('post2', 'This one. It feels like a cat that has not decided about you.'),
       at('post7', 'This one as well. The grass has not grown up it, and a ring of small stones has walked in towards its foot.'),
       at('post11', 'And this. It stops while you are touching it, and goes on when you take your hand away.'),
-    ], spoilt: { asleep: 'That one is a post. It has been a post for a very long time and is content with it. Somebody going by has seen you with your ear to it. Begin again when they have gone.' } }],
+    ], spoilt: { asleep: 'That one is a post. Somebody going by has seen you with your ear to it. Begin again when they have gone.' } }],
     end: 'You sit down in the middle, where the three of them meet. For the space of a breath you have the feeling of being indoors.',
   },
   {
     id: `${PEAK}.ring`, title: 'Turn the ring', land: L, when: { realm: 3, done: [`${PEAK}.awake`, `${PEAK}.stories`] }, gives: { skill: 'formations' },
     asks: ['A post that hums can be turned, with both arms and some bad language. There are three stories and three posts, and the night guard has thought about it. “It will go by who gets up first,” he says. “Everything in a sect goes by who gets up first.”'],
-    parts: [{ is: 'solve', says: '“The sweeper wants the steps to himself, before anybody’s feet. But he will not lift a broom until he has had his rice. As for the librarian, he has never seen the sun come up, and does not believe in it.”', right: ['cook', 'sweeper', 'librarian'], wrong: 'The post turns back by itself, quite gently, as you would take a cup away from a child. Begin again.', turns: [
+    parts: [{ is: 'solve', says: '“The sweeper wants the steps to himself, before anybody’s feet. But he will not lift a broom until he has had his rice. As for the librarian, he has never seen the sun come up, and does not believe in it.”', right: ['cook', 'sweeper', 'librarian'], wrong: 'The post turns back by itself, gently, as you would take a cup away from a child. Begin again.', turns: [
       { id: 'librarian', label: 'The librarian’s: it was given away' }, { id: 'sweeper', label: 'The sweeper’s: it sank' }, { id: 'cook', label: 'The cook’s: we are what moved' },
     ] }],
     end: 'Where there was only sky there is an edge. Then a long slope, and one pine on it, leaning. It stands there as a window does on your eyes when you have looked away from it. Then your arms give out.',
@@ -80,6 +80,11 @@ export const AZURE_FOOTHILLS_TASKS: Task[] = [
       { id: 'bead', label: 'The bead', tell: 'She taps the tray. One of them rolls a little, and always stops with the same side down.' },
     ] }],
     end: 'She drops it on the path outside. “It is the prettiest path in these hills,” she says, “and there is something wrong with every stone in it.”',
+    later: { asks: ['Five pieces of jade on the tray, and she has been over them already. “Four,” says Tang Suhe, and holds up the lamp.'], ends: [
+      'She drops it on the path outside, and treads it in with her heel.',
+      '“I bought that one myself,” she says. “In the rain. From somebody with a nice face.” She puts the nice face down in her book.',
+      'She turns it over once more and puts it in her own pocket. “That one I like,” she says. “Do not tell anybody that I like one.”',
+    ] },
   },
   {
     id: `${PINE}.cuts`, title: 'A bead, a plate, a pendant', land: L, gives: { skill: 'forging' }, when: { hours: [7, 18], done: [`${PINE}.needles`] },
@@ -99,9 +104,14 @@ export const AZURE_FOOTHILLS_TASKS: Task[] = [
     id: `${PINE}.cold`, title: 'Stand in the cold', land: L, again: true, gives: { insight: 'stone', body: true },
     asks: ['There are three steps down into the pool. Fei Yao has been in up to the neck, once, for a bet. She recommends the first step.'],
     parts: [{ is: 'marks', says: 'Go down one step at a time, and count your breath on each.', inOrder: true, marks: [
-      { id: 'ankles', says: 'The ankles. This is only unpleasant.' }, { id: 'waist', after: 20, says: 'The waist. You have stopped counting in numbers.' }, { id: 'neck', after: 30, says: 'The neck. It is very quiet. The cold has stopped being something that is happening to you, and you are simply one of the stones.' }, { id: 'out', after: 10 },
+      { id: 'ankles', says: 'The ankles. This is only unpleasant.' }, { id: 'waist', after: 20, says: 'The waist. You have stopped counting in numbers.' }, { id: 'neck', after: 30, says: 'The neck. It is very quiet. The cold has stopped. You know that it has not.' }, { id: 'out', after: 10 },
     ], spoilt: { hands: 'Your hands have shut and will not open. Two disciples pull you out by the collar, with the air of people who have done it before. Get warm, and begin again.' } }],
     end: 'Somebody hands you a blanket and turns away until you have finished saying things about the water.',
+    later: { asks: ['The pool is where it was, and so are the three steps. Fei Yao has come to watch. She says that she is only passing.'], ends: [
+      'Somebody hands you a blanket. It has been by the stove.',
+      'Ai Jun has written down how long you were in. He shows you yesterday’s as well.',
+      '“Knees,” says Fei Yao, counting out coins to Zhong Li. “I said knees.”',
+    ] },
   },
   {
     id: `${PINE}.green`, title: 'Where the green line goes', land: L, when: { realm: 2, done: [`${PINE}.needles`] },
@@ -109,7 +119,7 @@ export const AZURE_FOOTHILLS_TASKS: Task[] = [
     asks: ['The vein goes into the wall of the pool, and the keepers say that is the end of it. You put your hand on the stone. It goes on. It goes downhill, like anybody with a long way to walk.'],
     parts: [
       { is: 'marks', says: 'Follow it out of the hollow.', inOrder: true, marks: [at('wall', 'Here it is as wide as your arm.'), at('oldestPine', 'It has come up among the roots of the oldest pine, for a look round. The tree is a little greener on this side, and has never mentioned it.')] },
-      { is: 'marks', nextDay: true, says: 'It went on towards Willowmere. Find it again.', inOrder: true, marks: [at('road', 'Nothing, for a mile. Then your left foot is cold.'), at('well', 'A well beside the road, frozen over in every month of the year. Carters break the ice and curse it. Far down there is a line, as thin as a stalk.')] },
+      { is: 'marks', nextDay: true, says: 'It went on towards Willowmere. Find it again.', inOrder: true, marks: [at('road', 'Nothing, for the length of a village and its fields. Then your left foot is cold.'), at('well', 'A well beside the road, frozen over in every month of the year. Carters break the ice and curse it. Far down there is a line, as thin as a stalk.')] },
     ],
     end: 'After that it is too thin for you. But it is following water now, and there is only one spring that way.',
   },
@@ -124,6 +134,11 @@ export const AZURE_FOOTHILLS_TASKS: Task[] = [
       { id: 'cook', label: 'The cook', tell: 'Nobody has a guilty face. Somebody has salt on her chin.' },
     ] }],
     end: '“I accuse nobody,” says the cook again, and fills your bowl to the brim, so that you will have something in your mouth.',
+    later: { asks: ['There was a full bag on the sill this morning. “I accuse nobody,” says the cook. She has put out a bowl for you already.'], ends: [
+      '“I accuse nobody,” says the cook, and gives them the smaller ladle.',
+      '“I shall hang it from the ceiling,” she says. The bag has been on the ceiling before. You can see the hook.',
+      'She fills the bag again. She makes the knot very loud, so that they all hear it.',
+    ] },
   },
 
   // ---- The Halfway Kettle
@@ -132,6 +147,11 @@ export const AZURE_FOOTHILLS_TASKS: Task[] = [
     asks: ['“Empty, up to the bee cliff,” says the slip on the board. “They come back full.” Somebody has added underneath: “Carry it upside down. You will see why.”'],
     parts: [{ is: 'marks', inOrder: true, holding: 'jar', marks: [{ id: 'yard' }, at('bend', 'Bees. They look the jar over, inside and out, and go on ahead of you.'), { id: 'yusBeeCliff' }], spoilt: { upright: 'You turned it the right way up, and at once there were nine of them in it, and then one of them was in your sleeve. Go back to the yard.' } }],
     end: 'Old Yu knocks on the bottom of the jar and listens. “She sent the good one,” he says. “She wants something.”',
+    later: { asks: ['Another empty jar for the bee cliff. You know by now which way up.'], ends: [
+      'Old Yu knocks on the bottom of the jar and puts it with the others.',
+      '“Tell her that the last one was mostly foam,” he says. “No. Do not tell her that.”',
+      'There is a note tied to the neck, from the kitchen. He holds it at arm’s length. “Is that a five?” he says. You say that it is an eight. “It is a five,” he says.',
+    ] },
   },
   {
     id: `${KETTLE}.letter`, title: 'To be read aloud', land: L, order: {}, when: { hours: [7, 20] },
@@ -152,7 +172,7 @@ export const AZURE_FOOTHILLS_TASKS: Task[] = [
     asks: ['A sack of nails for the arches of Red Dust: three hundred, counted by the third son. “Three hundred,” he says again as you go. He seems anxious to have said it.'],
     parts: [
       { is: 'marks', inOrder: true, holding: 'sack', marks: [{ id: 'yard' }, at('arch', 'The foreman tips out the sack and counts. Two hundred and ninety-six. There is a small hole in the corner. There is a long straight road behind you.')] },
-      { is: 'marks', says: 'There are four of them, somewhere on the road.', holding: 'nail', marks: [at('nail1', 'One, in a rut.'), at('nail2', 'One, in a carter’s wheel. He has been wondering about the noise.'), at('nail3', 'One, in the beak of a magpie. You give it a button.'), at('nail4', 'One, in your shoe. It explains a good deal.')] },
+      { is: 'marks', says: 'There are four of them, somewhere on the road.', holding: 'nail', marks: [at('nail1', 'One, in a rut.'), at('nail2', 'One, in a carter’s wheel. He has been wondering about the noise.'), at('nail3', 'One, in the beak of a magpie. You give it a button.'), at('nail4', 'One, in your shoe. It explains the limp.')] },
       { is: 'marks', says: 'Take them back to the foreman.', marks: marks('arch') },
     ],
     end: '“Three hundred,” says the foreman. He looks at you for a while. “You know,” he says, “I would have signed for two hundred and ninety-six.”',
@@ -162,11 +182,16 @@ export const AZURE_FOOTHILLS_TASKS: Task[] = [
     asks: ['It has come over the hill all at once. There are nine tents in the yard, and eight traders holding on to them. The ninth is holding on to his hat.'],
     parts: [{ is: 'marks', says: 'Rope them down, all nine, before one of them goes to Willowmere.', within: 120, holding: 'rope', marks: marks('tent1', 'tent2', 'tent3', 'tent4', 'tent5', 'tent6', 'tent7', 'tent8', 'tent9') }],
     end: 'They stand under the inn’s eaves with you and watch the canvas pull. “I sell umbrellas,” says the ninth. “I should like somebody to know that.”',
+    later: { asks: ['It is raining on the nine tents, and all the traders are shouting for the same rope.'], ends: [
+      'One of them gives you a dry pair of socks from his stock, and then the price of them.',
+      'The dentist has gone on working all through it. His customer would like you to know that he noticed.',
+      'They have bet on which one would go first. It was the salt. It is always the salt.',
+    ] },
   },
   {
     id: `${KETTLE}.table`, title: 'Who has really been there', land: L, again: true, when: { hours: [18, 24] },
     asks: ['The long table is full, and everybody at it has been somewhere terrible. “One of those is true,” says the innkeeper as she puts down the bowls. “It is generally one.”'],
-    parts: [{ is: 'guess', says: 'Listen less, and look at them. Who has been where they say?', tries: 2, wrong: 'You ask one more question, a small one, about the food there. He says that the food was indescribable. The table sighs.', among: [
+    parts: [{ is: 'guess', says: 'Listen less, and look at them. Who has been where they say?', tries: 2, wrong: 'You ask one more question, a small one, about the food there. “Indescribable,” you are told. The table sighs.', among: [
       { id: 'desert', label: 'The one who crossed the desert', tell: 'Somebody has picked up both shoes from under the bench and shaken them out before putting them on, without stopping talking.' },
       { id: 'marsh', label: 'The one who lived in the marsh', tell: 'Before sitting down, somebody tied both trouser legs shut at the ankle.' },
       { id: 'north', label: 'The one who wintered in the north', tell: 'The seat beside the stove is the best one in the house. Somebody has been offered it twice, and looks at it as if it were a drunk uncle.' },
@@ -174,10 +199,15 @@ export const AZURE_FOOTHILLS_TASKS: Task[] = [
       { id: 'mountain', label: 'The one who climbed Kunlun', tell: 'On the way up to bed somebody stops at every third stair and breathes, though there is plenty of air.' },
     ] }],
     end: 'You move your bowl along the bench. They tell it to you again, quietly, and this time it is shorter, and there is nothing brave in it at all.',
+    later: { asks: ['The long table is full again. “One,” says the innkeeper as she goes by with the bowls. “I am not saying which end.”'], ends: [
+      'You move your bowl along the bench, and they show you the scar. It is quite a small one.',
+      '“I would go again,” they say, very low. “Do not tell my wife.”',
+      'They ask where you have been. It takes you both until the lamps are out.',
+    ] },
   },
   {
     id: `${KETTLE}.ill`, title: 'The night she was ill', land: L, pay: { stones: 15 }, when: { hours: [17, 24], done: [`${KETTLE}.bed`] },
-    asks: ['The innkeeper is upstairs with a cloth on her forehead, giving orders through the floor. Six guests have come in out of the dark. There are four beds. “I hear hooves,” says the ceiling. “Why do I hear hooves?”'],
+    asks: ['The innkeeper is upstairs with a cloth on her forehead, giving orders through the floor. Six guests have come in out of the dark. There are four beds left. “I hear hooves,” says the ceiling. “Why do I hear hooves?”'],
     parts: [
       { is: 'marks', says: 'Go round and see who they are.', marks: [
         at('widow', 'An old widow, who says that she can sleep anywhere. She says it holding on to the door.'),
@@ -216,7 +246,7 @@ export const AZURE_FOOTHILLS_TASKS: Task[] = [
   },
   {
     id: `${KETTLE}.cook`, title: 'Cook for the house', land: L, gives: { skill: 'cuisine' }, when: { hours: [15, 20], done: [`${KETTLE}.ill`] },
-    asks: ['“You can put people to bed,” says the innkeeper. “Can you feed them?” She unties her apron and holds it out. Nobody at the Kettle has ever seen her without it. She is a good deal smaller.'],
+    asks: ['“You can put people to bed,” says the innkeeper. “Can you feed them?” She unties her apron and holds it out. Nobody at the Kettle has ever seen her without it. She is much smaller.'],
     parts: [
       { is: 'give', says: 'Road rice for twenty. Bring the rice, and something with a taste to it.', gives: [[{ itemId: 'spirit_rice', qty: 6 }, { itemId: 'beast_meat', qty: 2 }], [{ itemId: 'spirit_rice', qty: 6 }, { itemId: 'stream_minnow', qty: 2 }]] },
       { is: 'solve', says: '“Fry it dry first, or it will not keep. Never salt a thing before it is hot: it sulks. The water goes in when it smells like a dusty road in the sun. And the lid last, and then your hand on the lid, because somebody will want to look.”', right: ['fry', 'salt', 'water', 'lid'], wrong: '“That is porridge,” says the innkeeper, from outside the window. Begin again.', turns: [
@@ -237,6 +267,11 @@ export const AZURE_FOOTHILLS_TASKS: Task[] = [
       { id: 'iron', label: 'The iron', tell: 'Afterwards your hands smell of coins.' },
     ] }],
     end: 'He takes it back. “Hers,” he says. “In the ninth month. She had a cold.” He puts it on the shelf in the dark, between two others, without a sound.',
+    later: { asks: ['Sun Guang has put out the lamp, and has a bowl ready for you. “Not the same one,” he says. “I would not do that to you.”'], ends: [
+      '“That was the day the roof leaked,” he says, with his thumb inside the foot. He puts it back on the shelf in the dark.',
+      'He gives it to you to put back yourself. Between two others, without a sound. There is a small sound. “The left one,” he says.',
+      '“The boy stirred that one,” he says. “He stirs as if somebody were chasing him.”',
+    ] },
   },
   {
     id: `${KILN}.cups`, title: 'What they mean by cups', land: L, again: true, order: {}, when: { hours: [6, 18] },
@@ -252,6 +287,11 @@ export const AZURE_FOOTHILLS_TASKS: Task[] = [
       { is: 'marks', says: 'Everything from the kiln goes out from the yard of the Kettle.', inOrder: true, holding: 'crate', marks: marks('cart', 'halfwayKettle'), spoilt: { down: 'You set the crate down. It said something. Go back to the cart and pack it again.' } },
     ],
     end: 'The carter shakes the crate beside his ear, which nobody ought to do. “Alive,” he says, and signs.',
+    later: { asks: ['Another order, and the potter has got clay up to her elbows. “Read it to me,” she says. “Then tell me what it says.”'], ends: [
+      'The carter shakes the crate beside his ear and signs.',
+      'The carter has brought back a lid from the last lot. It is not one of hers. She keeps it all the same.',
+      '“Did they pay for the last ones?” says the potter when you come back. They did. In eggs. She counts the eggs.',
+    ] },
   },
   {
     id: `${KILN}.teahouse`, title: 'A foot under every cup', land: L, order: { wants: [{ itemId: 'furn_clayCups', qty: 1 }] }, when: { hours: [7, 20], craft: { is: 'clay', rank: 1 } },
@@ -292,11 +332,11 @@ export const AZURE_FOOTHILLS_TASKS: Task[] = [
   },
   {
     id: `${KILN}.hum`, title: 'Clay that is awake', land: L, gives: { item: 'spirit_clay_jar' }, when: { realm: 3, done: [`${KILN}.shelf`] },
-    asks: ['The blue shard sings on its shelf when nobody is near it. You have met that note before, in the bottom of a pit in Willowmere. “It will not fire,” says the potter. “I tried. It lay there and looked at me.” You think that it was waiting for something warmer than wood.'],
+    asks: ['The blue shard sings on its shelf when nobody is near it. The diggers in Willowmere say that there is clay like that at the bottom of their pit, and that they throw it back. “It will not fire,” says the potter. “I tried. It lay there and looked at me.” You think that it was waiting for something warmer than wood.'],
     parts: [
       { is: 'give', says: 'Bring two lumps of the clay that hums.', gives: [[{ itemId: 'spirit_clay', qty: 2 }]] },
       { is: 'marks', nextDay: true, says: 'Hold the fire steady with your own qi, from dark until it is light.', inOrder: true, marks: [
-        { id: 'dusk', hours: [18, 24], says: 'It takes your qi as a cat takes milk. You have the odd idea that it is being polite.' },
+        { id: 'dusk', hours: [18, 24], says: 'It takes your qi as a cat takes milk. It leaves you the last drop, and waits.' },
         { id: 'small', hours: [1, 4], says: 'It is the worst hour. Your hands are steady and the rest of you is not. Sun Guang has come out and is standing next to you. “It has gone up a tone,” he says.' },
         { id: 'light', hours: [5, 9] },
       ], spoilt: { left: 'You let it go, only for a moment. The clay has gone quiet, like somebody who has been interrupted. It can wait. Begin again in the evening.' } },
@@ -309,13 +349,18 @@ export const AZURE_FOOTHILLS_TASKS: Task[] = [
     id: `${BONE}.advice`, title: 'One of them should stay out', land: L, again: true, gives: { karma: 1 },
     asks: ['Five of them on the bench, waiting for it to open, all being very brave. One of them should not go in today. Nobody will thank you for saying so.'],
     parts: [{ is: 'guess', says: 'Which one do you take aside?', tries: 1, wrong: '“I was perfectly all right,” that one tells you an hour later, rather hurt, and shows you a bone.', among: [
-      { id: 'sword', label: 'The boy with the new sword', tell: 'There are fine bright filings all over the ground. Somebody has been sharpening since breakfast, and there is a good deal less of it now.' },
+      { id: 'sword', label: 'The boy with the new sword', tell: 'There are fine bright filings all over the ground. Somebody has been sharpening since breakfast, and the sword is narrower than its sheath.' },
       { id: 'laughs', label: 'The one who laughs', tell: 'It has gone quiet on the bench, and it is some time before you notice what has stopped.' },
       { id: 'tall', label: 'The tall one', tell: 'One shadow reaches as far as the seal stone. It is the only one that is shaking.' },
       { id: 'eating', label: 'The one who is always eating', tell: 'There is a dumpling on the bench with one bite out of it. It has been there for an hour.' },
       { id: 'list', label: 'The girl who has read about it', tell: 'A page has been folded and unfolded until it has come apart, and somebody is holding both halves together.' },
     ] }],
     end: 'The other four go in. The two of you sit there and watch the seal. “I was going to go tomorrow anyway,” says the one beside you after a while. Then: “What time do you suppose they will be out?”',
+    later: { asks: ['There are five on the bench again, all new, and all being brave. One of them should not go in today.'], ends: [
+      'You wait with them until the others come out, and lend them your cloak.',
+      '“Do I look as if I minded?” they ask you. You say no. They ask you again a little later.',
+      'They go home. They have left you their lunch. It has a note in it, from somebody’s mother, about chewing.',
+    ] },
   },
   {
     id: `${BONE}.counts`, title: 'Eleven in, ten out', land: L,
@@ -371,6 +416,11 @@ export const AZURE_FOOTHILLS_TASKS: Task[] = [
       { id: 'comb' }, { id: 'heavy', after: 10, says: 'It has gone heavy. Take your hand off it.' }, { id: 'strain', after: 20, says: 'It comes through the cloth as slowly as an apology. There is a leg in it. The leg stays in the cloth.' }, { id: 'seal' },
     ], spoilt: { forced: 'You leaned on it. There is wax in the honey, and honey on the ceiling, and a certain amount of interest from outside. Begin again.' } }],
     end: 'The jar is filled to the line and shut. You lick your thumb. Old Yu has been licking his since you started.',
+    later: { asks: ['The combs are stacked by the press, and Old Yu is sitting where he can see your hands.'], ends: [
+      'The jar is filled to the line and shut. Old Yu holds it against the light, and finds a wing, and does not mention it.',
+      '“Darker than yesterday’s,” says Old Yu. “They have been at the pines.”',
+      'You shut the jar, and it will not open again. You hand it to Old Yu. He hands it back.',
+    ] },
   },
   {
     id: `${BEES}.drawings`, title: 'The boy in the shed', land: L, when: { done: [`${BEES}.smoke`] },
@@ -396,8 +446,8 @@ export const AZURE_FOOTHILLS_TASKS: Task[] = [
     parts: [
       { is: 'marks', says: 'Two lands, and four swarms. Look for something that hums and should not.', marks: [
         at('mill', 'In a mill, inside the wheel’s own housing. The miller has not ground on that side for three years. “It would be rude,” he says.'),
-        at('bell', 'In a bell that nobody has rung for some time. They have closed the mouth of it with wax. If you knock, it says one word.'),
-        at('skull', 'In a skull beside the marsh road, as big as a cart. They go in at the left eye and out at the right. It looks a good deal more cheerful than it can have done before.'),
+        at('bell', 'In a bell that nobody has rung since the spring. They have closed the mouth of it with wax. If you knock, it says one word.'),
+        at('skull', 'In a skull beside the marsh road, as big as a cart. They go in at the left eye and out at the right. It looks more cheerful than it can have done before.'),
         at('eaves', 'Under the eaves of the toll clerk at Nine Paddle Landing. His office has been humming since the spring. He believes that it is him.'),
       ] },
       { is: 'marks', nextDay: true, says: 'The clerk’s are too many for his roof. Bring half of them home, and do not run.', inOrder: true, holding: 'queenBox', marks: marks('eaves', 'yusBeeCliff'), spoilt: { ran: 'You ran, and they noticed. You are standing in the lake up to your chin. Begin again at the clerk’s window.' } },

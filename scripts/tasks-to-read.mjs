@@ -15,7 +15,7 @@ const LANDS = { azureFoothills: 'Azure Cloud Foothills', willowmere: 'Willowmere
 const REALM = ['', 'Qi Refining', 'Foundation Establishment'];
 const clock = (h) => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 /** The ingredients they give, by name (drafts.test.ts holds them to the game's own). */
-const ITEM = { spirit_jade: 'Spirit Jade', steamed_spirit_rice: 'Steamed Spirit Rice', willow_perch: 'Willow Perch', spirit_rice: 'Spirit Rice', bait_worms: 'Spirit Worms', beast_feed: 'Beast Feed' };
+const ITEM = { spirit_jade: 'Spirit Jade', steamed_spirit_rice: 'Steamed Spirit Rice', willow_perch: 'Willow Perch', spirit_rice: 'Spirit Rice', bait_worms: 'Spirit Worms', beast_feed: 'Beast Feed', blessing_cord: 'Blessing Cord' };
 const capital = (x) => x[0].toUpperCase() + x.slice(1);
 const titleOf = (id) => DRAFTS.find((t) => t.id === id)?.title ?? id;
 
@@ -66,8 +66,10 @@ for (const [land, name] of Object.entries(LANDS)) {
       const parts = t.parts.flatMap((x, i) => part(x, i, t.parts.length));
       if (parts.length) out.push(...parts, '');
       if (t.end) out.push(`*At the end:* ${t.end}`, '');
+      if (t.later?.asks) out.push(`*From the second time on, first:* ${t.later.asks.join(' ')}`, '');
+      if (t.later?.ends) out.push(`*And at the end, by the day:* ${t.later.ends.map((x) => x || '(only the pay)').join(' / ')}`, '');
       if (t.pay) out.push(`*Gives:* ${'stones' in t.pay ? `${t.pay.stones} spirit stones` : `1 ${ITEM[t.pay.itemId]}`}${t.again ? ', once a day' : ', once'}.`, '');
-      if (t.keep) out.push(`*Kept:* ${typeof t.keep === 'string' ? t.keep : Object.values(t.keep).join('; or ')}.`, '');
+      if (t.keep) out.push(`*Kept:* ${typeof t.keep === 'string' ? t.keep : Object.values(t.keep).join('; or ')}.${t.use?.is === 'opens' ? ` When you go down to see it: ${t.use.says}` : ''}`, '');
     }
     out.push('Owner: [ ] yes  [ ] change:', '');
   }

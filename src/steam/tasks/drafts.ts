@@ -40,18 +40,33 @@ export const DRAFTS: Task[] = [
     asks: ['The pines drop their needles in the cold pool. Rake them in from the edge. The water is too cold for hands.'],
     parts: [{ is: 'marks', holding: 'rake', marks: marks('north', 'east', 'south', 'west', 'middle') }],
     end: 'The water goes black and still, and the vein shows on the bottom, a thin green line. The jade sorter looks in. “It will be full again by tomorrow,” she says, quite happily.',
+    later: { asks: ['The pool is full of needles again. The rake is where you left it.'], ends: [
+      'The water goes black and still, with the thin green line along the bottom. One needle comes down and lies in the middle.',
+      '“You have missed one,” says Fei Yao. She has gone to some trouble to throw it in.',
+      'Tang Suhe holds a piece of jade against the water, and then the next piece, and sends you off with the third.',
+    ] },
   },
   {
     id: `${A}:halfwayKettle.parcel`, title: 'A parcel for the road', land: A, pay: { stones: 8 }, again: true,
     asks: ['The innkeeper has a parcel for the first arch of Red Dust, and no son to spare. Do not set it down: the road is wet and she will hear about it.'],
     parts: [{ is: 'marks', inOrder: true, holding: 'parcel', marks: marks('parcel', 'arch'), spoilt: { down: 'You set it down in the wet. She ties up another one and says nothing, slowly.' } }],
     end: 'A carter signs for it with a thumb, and asks whether she is still angry about the kettle.',
+    later: { asks: ['There is a parcel for the first arch of Red Dust on the counter, with a double knot in the string. It is not to be set down.'], ends: [
+      'A carter signs for it with a thumb. It is not the same thumb as yesterday.',
+      'It is still warm underneath. The carter smells it, and looks along the arches, and hurries.',
+      '“She has put a note in,” says the carter. “She has put on the outside that it is not a note.”',
+    ] },
   },
   {
     id: `${A}:halfwayKettle.bed`, title: 'A bed at the Kettle', land: A, again: true, when: { hours: [20, 24] },
     asks: ['There is one bed left, under the stairs. It is warm, because the kitchen is behind it.'],
     parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'bed' }, { id: 'morning', hours: [5, 10] }], spoilt: SLEPT }],
     end: 'You wake to the porters arguing about whose snoring it was. They have agreed on you.',
+    later: { asks: ['The bed under the stairs is free. The innkeeper has put in another blanket, and says that it was in the way.'], ends: [
+      'You wake to the smell of rice, and somebody going up the stairs over your head with one boot on.',
+      'You wake because it is quiet. All the porters have gone, and somebody has put your shoes by the stove.',
+      'A mule put its head in at the window at about four. You have both agreed to leave it at that.',
+    ] },
   },
   {
     id: `${A}:blueBowlKiln.bowl`, title: 'A bowl of your own', land: A, keep: { now: 'a blue bowl with a crack in it', noon: 'a blue bowl with somebody’s thumbprint', hand: 'a blue bowl' }, use: { is: 'thing' },
@@ -97,30 +112,55 @@ export const DRAFTS: Task[] = [
       at('ladle', 'A ladle from their own kitchen. The eldest monk looks at the youngest.'),
     ] }],
     end: 'It all goes on the shelf by the gate, in the order it was found.',
+    later: { asks: ['The river has been at it again: shoes, rings, something in oiled cloth. The monks will tell you that no two are the same. They tell you about each.'], ends: [
+      'Little Fan writes the labels. He asks you how one spells “other”.',
+      'Somebody has come for a hat. It is not here. They stay for tea, and go through the hats.',
+      'You put them on the shelf by the gate. It has got so full that the combs are lying two deep.',
+    ] },
   },
   {
     id: `${W}:shrineOfTheJoiningWaters.bell`, title: 'Ring for somebody on the road', land: W, keep: 'a blessing cord', use: { is: 'thing' }, pay: { itemId: 'blessing_cord' }, again: true,
     asks: ['“Think of somebody who is travelling,” says the monk. “Then once, and not hard. They are not deaf, only far away.”'],
     parts: [{ is: 'marks', marks: marks('rang') }],
     end: 'It goes out over the clear water and the brown water. You cannot tell which carries it further.',
+    later: { asks: ['Think of somebody who is travelling. Then once, and not hard.'], ends: [
+      'A boatman going by takes his hat off, in case it was for him.',
+      'It goes on for eleven breaths. Little Fan has counted. He says that the best it has ever done is fourteen.',
+      '“Far?” says the monk. You say that you do not know. “Then once more would not hurt,” he says, and does it himself.',
+    ] },
   },
   {
     id: `${W}:twoLanternCrossing.lanterns`, title: 'Light both lanterns', land: W, pay: { itemId: 'steamed_spirit_rice' }, again: true, when: { hours: [17, 20] },
     asks: ['One lantern on each bank, both lit before it is dark. A boat that sees only one does not know which side it is on.'],
     parts: [{ is: 'marks', inOrder: true, holding: 'taper', within: 240, marks: marks('nearBank', 'farBank') }],
     end: 'The ferryman gives his sister the pole and goes in to sleep. He has the day and she has the night. The porters say this is the only time they meet, and that they have used it so far to argue about the rope.',
+    later: { asks: ['It is getting dark, and neither lantern is lit. The ferryman says that it is her turn. She points at him.'], ends: [
+      'The ferryman gives his sister the pole. He has left the rope wet. She holds it up for you to see.',
+      'Both of them are lit before the first star. A boat out in the middle straightens itself.',
+      'She takes the pole and he goes in. There is a light in the kitchen for a while, and then the sound of one bowl being washed.',
+    ] },
   },
   {
     id: `${W}:heronwatch.boat`, title: 'Out before dawn', land: W, pay: { itemId: 'willow_perch' }, again: true, when: { hours: [3, 6] },
     asks: ['The boats go out while the lake is still black. There is a place in the last one, if you can keep quiet.'],
     parts: [{ is: 'marks', inOrder: true, holding: 'net', marks: marks('aboard', 'net1', 'net2', 'net3', 'jetty'), spoilt: { left: 'The boat cannot wait for one who is not in it. Begin again from the jetty.' } }],
     end: 'The herons stand along the jetty in a row, as they do every morning, to see what you have brought them.',
+    later: { asks: ['The last boat has left your place free. Nobody says good morning. It is not morning.'], ends: [
+      'The herons are standing along the jetty. The third one from the left always gets the first fish, and nobody can tell you who decided it.',
+      'It comes up red behind the reeds while you are hauling. Somebody says “Wind,” and they all row a little faster.',
+      'You come in with wet sleeves and one good perch. Chai Rong looks into the basket and says a number. It seems to be a good number.',
+    ] },
   },
   {
     id: `${W}:heronwatch.nets`, title: 'Mend the nets', land: W, pay: { stones: 4 }, gives: { craft: 'boats', piece: 'boats.mend' }, again: true, when: { hours: [6, 18] },
     asks: ['“Mend the holes the fish made,” says the net mender. “The round ones are the otter’s. Leave those, or she makes new ones, and she has no sense of where.”'],
     parts: [{ is: 'marks', holding: 'needle', marks: marks('tear1', 'tear2', 'tear3', 'tear4', 'tear5'), spoilt: { round: 'That was the otter’s. The net mender cuts it open again and hands you the needle. Begin again.' } }],
     end: 'She pulls the net through her hands without looking at it, and does not stop anywhere. From her that is praise.',
+    later: { asks: ['A fresh pile of nets, and a needle already threaded. The round holes are the otter’s.'], ends: [
+      'Yan Popo pulls the net through her hands, stops once, looks at you, and goes on.',
+      '“My sister ties them like that,” she says. You cannot tell whether she likes her sister.',
+      'The otter has been sitting under the jetty the whole time. When you hang the net up she goes over to have a look at her hole.',
+    ] },
   },
   {
     id: `${W}:heronwatch.hull`, title: 'Help to build a boat', land: W, keep: 'a boat at Heronwatch with your name on it', use: { is: 'thing' }, owns: 'boat', gives: { craft: 'boats' },
@@ -138,6 +178,11 @@ export const DRAFTS: Task[] = [
     asks: ['The priest is certain the whisker in the case is a carp’s. He lights the beacon every evening all the same, in case the carp is out.'],
     parts: [{ is: 'marks', inOrder: true, holding: 'oilJar', marks: marks('oil', 'beacon') }],
     end: 'Far out, three boats turn their heads for home, all at the same moment.',
+    later: { asks: ['It is getting dark on the point, and Priest Liang has the tinder ready. “In case the carp is out,” he says.'], ends: [
+      'Two boats turn for home, and a third, a long way behind them, that you had not seen at all.',
+      'It takes at the second try. Priest Liang says good night to it, and to you, and to the case.',
+      'Moths come. By the time you leave there is a fish jumping at the light on the water.',
+    ] },
   },
   {
     id: `${W}:shrineOfTheWhisker.still`, title: 'A still night on the point', land: W, when: { hours: [20, 24], sky: ['clear'] },
@@ -173,6 +218,11 @@ export const DRAFTS: Task[] = [
     asks: ['Six crates, one boat, and a toll clerk who rings the bell when he likes. He likes it soon.'],
     parts: [{ is: 'marks', within: 150, holding: 'crate', marks: marks('crate1', 'crate2', 'crate3', 'crate4', 'crate5', 'crate6') }],
     end: 'The bell goes with the last crate still in your arms. The boatmen argue that it counts, and win.',
+    later: { asks: ['Six crates, one boat, and the clerk is already looking at the bell.'], ends: [
+      'The last crate is on, and the bell has not gone. The clerk is asleep. Nobody wakes him until the boat is round the point.',
+      '“Knees!” shouts Tong Dali, all the way through. You were using your knees. He was talking to the man behind you.',
+      'The bell goes, and the boat goes, and a porter goes with it. He waves. They will bring him back this evening.',
+    ] },
   },
   {
     id: `${W}:ninePaddleLanding.papers`, title: 'One paper is lying', land: W, pay: { stones: 5 }, again: true, when: { hours: [6, 18] },
@@ -185,12 +235,22 @@ export const DRAFTS: Task[] = [
       { id: 'bowls', label: 'The crate marked bowls', tell: 'A porter drops one from his shoulder. He does not even look round.' },
     ] }],
     end: '“Ah,” says the clerk, and writes for some time. The crate goes into a back room. So does the man who brought it.',
+    later: { asks: ['Five more crates for the marsh, and five more papers. The clerk has slept badly over one of them, and cannot say which.'], ends: [
+      '“I knew it,” says the clerk. He goes round the other four again, all the same.',
+      'The man who brought it is very much surprised. He is surprised for so long that somebody has to bring him a chair.',
+      'The clerk writes it down, and blots it, and reads it to you. He has put “alleged” in front of the crate.',
+    ] },
   },
   {
     id: `${W}:ninePaddleLanding.race`, title: 'The nine-paddle race', land: W, again: true, when: { every: { days: 7, on: 6 }, hours: [9, 18] },
     asks: ['On market day the long boats race to the far buoy and back. One boat is a paddle short. It is always the same boat.'],
     parts: [{ is: 'marks', inOrder: true, within: 100, holding: 'paddle', marks: marks('start', 'buoy1', 'buoy2', 'farBuoy', 'buoy3', 'finish') }],
     end: 'Nobody saw who won. They will have settled it by next market day, and then it will be time to do it again.',
+    later: { asks: ['It is market day. The long boats are lined up, and one of them is a paddle short.'], ends: [
+      'There are three winners. Each has a witness, and it is the same witness.',
+      'A duck got in front, and nobody liked to go past her.',
+      'Somebody has lost a shoe, somebody has lost his voice, and there is dumpling soup for everybody who is wet.',
+    ] },
   },
   {
     id: `${W}:whistlingCanes.sound`, title: 'The way in by sound', land: W,
@@ -249,6 +309,11 @@ export const DRAFTS: Task[] = [
     asks: ['Feed them, wash them, and stand with the grey one until she stops shaking. She does it every morning. Nobody knows what she dreams.'],
     parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'fed' }, { id: 'washed' }, { id: 'calm', after: 15 }], spoilt: { startled: 'You moved too fast. All of them are at the far fence now. Begin again.' } }],
     end: 'The geese, who were not asked, have been following you the whole time.',
+    later: { asks: ['Feed them, wash them, and stand with the grey one for as long as she likes to be stood with.'], ends: [
+      'The geese have eaten your breakfast. They have left you the cloth.',
+      'Ma Jin goes down the row after you with his hand in every trough. He says nothing, and hands you the next bucket.',
+      'The black one has sneezed on you. Niu Hua says that it is a compliment. She is standing quite far away when she says it.',
+    ] },
   },
   {
     id: `${W}:hoofmarshStud.birth`, title: 'Sit up with the mother', land: W, gives: { skill: 'beastTaming' }, when: { hours: [20, 24] },
@@ -304,7 +369,7 @@ export const DRAFTS: Task[] = [
     ] }],
   },
   {
-    id: `${W}:tipsyHeron.wine`, title: 'Your name on a jar', land: W, keep: 'a jar in the Heron’s cellar with your name on it', use: { is: 'opens', at: `${W}:tipsyHeron.cellar`, says: 'It stands at the very back, forty metres in, with your name on it and the wax still white. It is not ready. There is room beside it for six more, and the brewer has chalked your name on the wall there as well.' }, gives: { craft: 'brewing', piece: 'brewing.mash' },
+    id: `${W}:tipsyHeron.wine`, title: 'Your name on a jar', land: W, keep: 'a jar in the Heron’s cellar with your name on it', use: { is: 'opens', at: `${W}:tipsyHeron.cellar`, says: 'It stands at the very back, forty paces in, with your name on it and the wax still white. It is not ready. There is room beside it for six more, and the brewer has chalked your name on the wall there as well.' }, gives: { craft: 'brewing', piece: 'brewing.mash' },
     asks: ['“Wash your feet,” says the brewer. “No. Properly.”'],
     parts: [
       { is: 'marks', says: 'Wash, and tread the rice until it stops fighting you.', inOrder: true, marks: [{ id: 'washed' }, { id: 'trodden', after: 40 }] },
@@ -314,7 +379,7 @@ export const DRAFTS: Task[] = [
         { id: 'late', label: 'A day after that', says: 'It is vinegar. “My mother did this once by mistake,” says the brewer. “We have sold it for fish ever since.”' },
       ] },
     ],
-    end: 'She writes your name on the jar and puts it at the back of the cellar, forty metres in. “Forget about it,” she says. “That is the last thing that goes in.”',
+    end: 'She writes your name on the jar and puts it at the back of the cellar, forty paces in. “Forget about it,” she says. “That is the last thing that goes in.”',
   },
   {
     id: `${W}:tipsyHeron.year`, title: 'Guess the year', land: W, again: true,
@@ -327,12 +392,22 @@ export const DRAFTS: Task[] = [
       { id: 'wedding', label: 'The year the brewer married', tell: 'There is a heart scratched on the bottom. Somebody has tried to scratch it off again.' },
     ] }],
     end: 'She turns the label round. The whole room is a little disappointed in you: now they have to pour you one.',
+    later: { asks: ['Ying Xia has a jar behind her back, and half the room has stopped talking.'], ends: [
+      'You drink it with your eyes shut, because Ying Xia says that everybody does. When you open them they are all looking at you.',
+      'A carter has lost four coins on you. He pays up, and would like to know how you did it.',
+      'She turns the label round and reads it aloud, and then reads it again, with more of a voice, for the back.',
+    ] },
   },
   {
     id: `${W}:tipsyHeron.bed`, title: 'A bed at the Heron', land: W, again: true, when: { hours: [20, 24] },
     asks: ['A room over the cellars. The storyteller is still going downstairs. He says that he is nearly at the end.'],
     parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'bed' }, { id: 'morning', hours: [5, 10] }], spoilt: SLEPT }],
     end: 'Under the floor a vat was singing all night. In the morning the storyteller is asleep at his table, and nobody can tell you how it ended.',
+    later: { asks: ['The room over the cellars is free. Downstairs the storyteller has asked for one more cup, so it will be a while.'], ends: [
+      'You hear a great shout of laughter through the floor, very late. In the morning they all tell you that you had to be there.',
+      'The vat hums, and somebody else hums, a little lower. By the time you have made out that there are two of them, it is light.',
+      'You went down for a glass of water, and stayed on the stairs for an hour. He had got as far as the river.',
+    ] },
   },
   {
     id: `${W}:lowWater.marks`, title: 'The marks on the doors', land: W, gives: { karma: 2 }, when: { every: { days: 9, on: 8 } },
@@ -356,6 +431,12 @@ export const DRAFTS: Task[] = [
     asks: ['A stone cup on a chain. One cup a day, says the woman who fills the pagoda’s jars. It tastes of what you did most yesterday.'],
     parts: [{ is: 'marks', marks: marks('drunk') }],
     end: 'You had hoped for something better. Still, it is cold and clean, and it knows you.',
+    later: { asks: ['The stone cup, on its chain. One a day.'], ends: [
+      'It tastes of the road. There is a bit of grit in it that you could name the village of.',
+      'Yesterday you sat about, and it tastes of very little. It is the best yet.',
+      'It tastes of somebody you spoke to, and did not say all of it to.',
+      'Onions. It is quite fair. There were a great many onions.',
+    ] },
   },
   {
     id: `${W}:rainCupSpring.outlet`, title: 'Clear the outlet', land: W, keep: 'a stone cup with no chain', use: { is: 'thing' }, gives: { item: 'stone_cup' },
@@ -400,6 +481,11 @@ export const DRAFTS: Task[] = [
     asks: ['Four baskets from the blue seam, not the brown, and wash them until the water stops changing its mind.'],
     parts: [{ is: 'marks', holding: 'basket', marks: marks('basket1', 'basket2', 'basket3', 'basket4'), spoilt: { brown: 'That was the brown. It goes into the path with all the other brown. Begin again.' } }, { is: 'marks', says: 'Wash it in the trough.', inOrder: true, marks: [{ id: 'trough' }, { id: 'clean', after: 20 }] }],
     end: 'It dries on your hands, the colour of a goose’s wing in the shade. You will find it behind your ears for days.',
+    later: { asks: ['Four more baskets of the blue. Digger Mo has cut you a step to stand on.'], ends: [
+      'There is a thumbprint in the last lump. It is yours, from the first.',
+      'The water in the trough settles. A sparrow drinks from it, and flies off with a blue beak.',
+      'It has got into your left ear. Digger Mo says that his has been in there since he was a boy.',
+    ] },
   },
   {
     id: `${W}:gooseBlueClayPits.toy`, title: 'Something small in the clay', land: W, when: { done: [`${W}:gooseBlueClayPits.dig`] },

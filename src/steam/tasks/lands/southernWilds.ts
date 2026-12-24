@@ -162,7 +162,7 @@ export const SOUTHERN_WILDS_TASKS: Task[] = [
     id: `${L}:shellbackStrand.hatch`, title: 'Before the gulls', land: L, again: true, when: { hours: [4, 7], done: [`${L}:shellbackStrand.watch`] },
     asks: ['The sand is boiling, and it is turtles. Each is the size of a walnut and has been alive for one minute. The gulls are still asleep on the cliff, with their heads turned round backwards. The first of them will wake in about a minute.'],
     parts: [{ is: 'marks', within: 60, marks: [
-      { id: 'nest1' }, at('nest2', 'This one is going inland, at full speed, with great courage. You turn it round.'), { id: 'nest3' }, { id: 'nest4' }, at('nest5', 'It has stopped to rest in the shade of your shoe.'), { id: 'water' },
+      { id: 'nest1' }, at('nest2', 'This one is going inland, at full speed, with great courage. You turn it round.'), at('nest3', 'This one is on its back, rowing. You set it right way up, and it goes on rowing, now with some result.'), at('nest4', 'A crab has got one by the flipper. You look at each other, all three. The crab lets go, as if it had only been helping.'), at('nest5', 'It has stopped to rest in the shade of your shoe.'), { id: 'water' },
     ] }],
     end: 'The last wave takes the last walnut. High up on the cliff the first gull unfolds its head and looks down. There is an empty beach, and you, whistling.',
     later: { asks: ['Another patch of sand has begun to boil. The gulls are asleep, with their heads on backwards. You have about a minute.'], ends: [

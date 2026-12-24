@@ -33,11 +33,9 @@ She keeps the healer’s hall, and the goat.
    - A girl of six who has eaten nothing since the fair. She will tell you about the fair. She will not tell you what she ate there.
    - An old man with a cough. “Give it to the little one,” he says, before you have sat down. He has his own spoon ready in his hand.
 2. Healer Geng has the lid in her hand. Who gets the broth?
-   - **The porter.** He sleeps for a day and a half and wakes up in a great deal of pain, very clear in his head. Healer Geng is delighted with him.
-   - **The girl.** She looks into the bowl. “Is this the brown one?” she says. The brown one sat on her knee the whole way home from the fair. She has rice.
-   - **The old man.** He argues until it is cold, and then he drinks all of it, and turns his face to the wall so that nobody need see him enjoy it.
-
-*At the end:* The other two get the bones, boiled again. By the end of the week there is nothing to choose between the three of them.
+   - **The porter.** He sleeps for a day and a half and wakes up in a great deal of pain, very clear in his head. He knows what day it is. He also knows whose cart it was. By the evening the carter is standing at the end of the bed, with a hen under each arm, and there is broth for the other two.
+   - **The girl.** She looks into the bowl. “Is this the brown one?” she says. The brown one sat on her knee the whole way home from the fair. She pushes the bowl across to the old man, and watches him, to see that he is polite to it. Then she tells you what she ate there. It was a candle. It was red, and shaped like a plum.
+   - **The old man.** He argues until it is cold, and then he drinks all of it, and turns his face to the wall so that nobody need see him enjoy it. In the morning his bed is empty. He is sitting on the girl’s, telling her about a fair with a bear in it, and she has eaten a whole bowl of rice without noticing.
 
 ### Qiao Yan
 
@@ -427,9 +425,9 @@ About 45 buildings on both banks. Qi Refining.
 
 Ferryman of the east rope.
 
-- *First:* Hold on to the rail, not to the rope. The rope is busy.
-- *After 2 days of speaking with Luo Shun:* I do not talk to Tie Zhu. We pass each other forty times a day. I should think that I know him better than his wife does.
-- *After “Why nobody marries across”:* Leather? On the rock? I did not see any leather. It looks very well there.
+- *First:* Hold on to the rail, not to the rope! Is that your only bag? Where did you get those boots? No, sit, sit, it is a long way over, and I have nobody to talk to. I do not count him.
+- *After 2 days of speaking with Luo Shun:* I do not talk to Tie Zhu. Not a word! We pass each other forty times a day, and I could tell you what he had for breakfast, and which knee it is, and that she has been at his hair again. But not a word!
+- *After “Why nobody marries across”:* Leather? What leather? On the rock? I did not see any leather. It is a very good piece of hide, too, off a saddle, and somebody must have held the nails for somebody. I could not tell you who.
 
 *Opens:* the boats.
 
@@ -455,8 +453,8 @@ Blue is for the east bank, brown for the west.
 Ferryman of the west rope.
 
 - *First:* You came over on the other one. I saw you. Sit in the middle, keep your feet off the rope, and do not tell me that his is smoother.
-- *After 2 days of speaking with Tie Zhu:* His left sleeve was torn yesterday. I expect somebody has told him. I could not very well shout it.
-- *After “Why nobody marries across”:* So it was a stone all that time. I have hit that stone with my pole every day for twenty years, and I never knew that I had a reason.
+- *After 2 days of speaking with Tie Zhu:* His sleeve is torn. The left one. Somebody ought to tell him. Not me.
+- *After “Why nobody marries across”:* A stone. All that time. Twenty years I have been hitting that stone with my pole. Good.
 
 *Opens:* the boats.
 
@@ -464,23 +462,23 @@ Ferryman of the west rope.
 
 Of the east bank. It was her brother who was to have been married.
 
-- *First:* This is the good side. You can tell by the stones in the street. We have them.
-- *After 2 days of speaking with Granny Zou:* My brother married a very nice girl from Mapleford afterwards. She made excellent soup. He never went down to the river again. He said that he had gone off fish.
-- *After “Why nobody marries across”, after 3 days of speaking with Granny Zou:* She still puts too much ginger in it. I told her so before the wedding, and I told her again this morning. She said, ‘Come back tomorrow and tell me again.’
+- *First:* This is the good side. We have stones in the street. Over there they have mud, and they call it a garden. Wipe your feet.
+- *After 2 days of speaking with Granny Zou:* My brother? He married a girl from Mapleford. A very good family. Excellent soup. He never went down to the river again. He had gone off fish, if anybody asks. Does anybody ask?
+- *After “Why nobody marries across”, after 3 days of speaking with Granny Zou:* Too much ginger! I told her so before the wedding, and I told her so this morning. ‘Come back tomorrow and tell me again,’ she says. To me! I shall want my good shoes.
 
 ### Granny Fei
 
 Of the west bank. She was on the raft.
 
 - *First:* Sit anywhere you like. Not there. That is where it leaks.
-- *After 2 days of speaking with Granny Fei:* All the quilts went down the river, eight of them. I had made those. In the autumn a man came up from the ford and tried to sell me one.
+- *After 2 days of speaking with Granny Fei:* Eight quilts. I had made them all. They went off down the river one behind the other, with their corners up. In the autumn a man came from the ford and tried to sell me one. … I bought it.
 - *After “Why nobody marries across”, after 3 days of speaking with Granny Fei:* She came over yesterday. Thirty-eight years, and the first thing she says is ‘ginger’. I had to go and stand in the kitchen.
 
 ### Brother Heng
 
 He keeps the river temple, on the east bank, and is always being asked why.
 
-- *First:* I pray for both banks. I do it standing sideways.
+- *First:* Do come in! From which side? No, no, it does not matter. It does not matter at all! I pray for both. I stand sideways. Did anybody see you come in?
 - *After 2 days of speaking with Brother Heng:* I came here from Fordkeeper’s Rest, down the river. There they have only the one bank that anyone would want. It was much more restful.
 - *After “Why nobody marries across”:* A weaver from the west has asked me the price of the cups. I said there was no price. He went very red, and went away. I have washed them twice.
 - *Once you have brought out what you kept from something at The Oyster Racks, if you chose “shell” in something at The Oyster Racks:* I had it on the altar for one evening. The east swore that it was pink, and the west swore that it was grey, and then a child walked round it. You never heard such a silence. I have not had to preach since.
@@ -507,8 +505,8 @@ He keeps the river temple, on the east bank, and is always being asked why.
 
 She has the inn on the east bank.
 
-- *First:* Fish. It is fish. On the west side they will tell you that it is carp. It is the same fish: I saw them take it out.
-- *After 2 days of speaking with Madam Jin:* The notices on that board are for both banks, by order. So we put ours up high, and they put theirs up low, and the man who cannot read either has the middle.
+- *First:* FISH. It is fish. Over there they will tell you that it is carp. Carp! It is the same fish! It came out of the same NET! Sit down and eat it.
+- *After 2 days of speaking with Madam Jin:* That board is for both banks, by order. So ours go up high and theirs go down low. And in the middle there is a man who cannot read, asleep, and nobody can get at any of it!
 - *Once you have brought out what you kept from “The right bank and the wrong one”, if you chose “The west bank” in “The right bank and the wrong one”:* It is fish. For you it is carp. I have told the kitchen to say it under their breath. One of them said it out loud this morning, and he was not even serving you.
 
 *Opens:* the kitchen; the market; the request board.
@@ -517,9 +515,9 @@ She has the inn on the east bank.
 
 She has the tea house on the west bank.
 
-- *First:* Three-legged stools, yes. You sit up straighter. You listen better. It began as a shortage.
-- *After “The pull”:* You want to know who won last year? Which last year? Over here we have just had one.
-- *Once you have brought out what you kept from “The right bank and the wrong one”, if you chose “The east bank” in “The right bank and the wrong one”:* Yours is in the corner, with all its legs. Children come in to look at it. You may sit on one of ours today, if you like, but only while nobody is watching.
+- *First:* Three legs. Yes. … Lean a little to the left. … There.
+- *After “The pull”:* Last year? Which? … We had one on Tuesday.
+- *Once you have brought out what you kept from “The right bank and the wrong one”, if you chose “The east bank” in “The right bank and the wrong one”:* Yours is in the corner. Four legs. Children come in to look at it. … Take one of ours today. Nobody is watching.
 
 *Opens:* the teahouse.
 
@@ -527,8 +525,8 @@ She has the tea house on the west bank.
 
 He weighs for the east bank.
 
-- *First:* My stones were cut in the capital. Theirs were found on a beach.
-- *After 4 days of speaking with Qian, after “Six hundred on this side”:* I went over and weighed theirs, one night. I had to know. They are quite right, you see. It is ours that are light. I have not told anyone but you.
+- *First:* Gently, gently, you are disturbing the pan! My stones were cut in the capital. There is a stamp, here, and here. Theirs were found on a beach.
+- *After 4 days of speaking with Qian, after “Six hundred on this side”:* Come closer. I went over one night and weighed theirs. They are right. It is ours that are light. Now laugh, please, as if I had said something about the weather. They are looking.
 
 *Opens:* the travelling merchant.
 
@@ -577,7 +575,7 @@ Down, shut, up. Then down, down, shut, up.
 
 *From the second time on, first:* The rope is out again. They have agreed that it is a new year. The caller’s voice is no better, and she has her fan.
 
-*And at the end, by the day:* The other bank lets go all at once, for a joke, and your whole side sits down. They count it as a win for both. / A new line is cut in the post, and then somebody goes over and cuts one for the other side, so that nobody need lie awake. / “Again!” shout the ones in the water. The caller shuts her fan, which means that they are to breathe.
+*And at the end, by the day:* The other bank lets go all at once, for a joke, and your whole side sits down. They count it as a win for both. / A new line is cut in the post, and then somebody goes over and cuts one for the other side, so that nobody need lie awake. / “Again!” shout the ones in the water. The caller shuts her fan, which means that they are to breathe. / You lose, by a hand. It is a great deal wetter. Somebody on the other bank throws you a towel, and it falls short, and they are sorry about that.
 
 **Being known here**
 
@@ -740,7 +738,7 @@ Owner: [ ] yes  [ ] changes:
 The elder brother. He knows the grain.
 
 - *First:* Shut the door. No, from the other side. I am at the grain.
-- *After 2 days of speaking with Zhuo Bing:* He was always the quick one. I had to carry him home from the river once. He was not hurt, he was only enjoying the ride.
+- *After 2 days of speaking with Zhuo Bing:* Quick, he was. Fell in the river once. I carried him home. Nothing wrong with him at all. Liked the ride.
 - *After “Half and half”:* It wants another day, he says. He is wrong. We are going to give it another day.
 
 ### Zhuo Ding
@@ -755,8 +753,8 @@ The younger brother. He knows the maple.
 
 She married the elder, buried their mother and brought up the younger one’s children. She runs the court.
 
-- *First:* You will want to wash that coat before you see your friends. It is in the cloth already.
-- *After 2 days of speaking with Aunt Yao:* Fourteen years ago they quarrelled about who should carry the big jar. Neither of them did. It is still in the lane. We have planted a rose in it.
+- *First:* That coat will smell by supper. They all do. Is it one of those two you want, or a chair? There is only the one chair, and I have just sat down in it.
+- *After 2 days of speaking with Aunt Yao:* Fourteen years ago, over who should carry the big jar. So nobody did. It is still in the lane, and I go round it with the washing. I put a rose in it, so as to have something to look at while I swear.
 - *After “Half and half”:* They sat out there together until midnight, not saying anything. I had to go to the window and make sure.
 
 **Half and half** (08:00 to 20:00, only once)
@@ -801,7 +799,7 @@ Where did this jar stand? (2 tries, another answer each day)
 
 The younger brother’s daughter. She has the yard.
 
-- *First:* Four hundred. I know them all. That one is sulking.
+- *First:* Four hundred! That one is sulking, and that one leaks, and that one is my favourite, but do not say so, they can hear. Uncle says that they are jars. Well, he would!
 - *After 2 days of speaking with Zhuo Xiaomai:* A cook came all the way from Cinderforge for a jar, and cried when he opened it. We never found out whether it was the vinegar or the smell of it.
 
 **A quarter turn** (07:00 to 17:00, once a day)
@@ -1265,7 +1263,7 @@ Owner: [ ] yes  [ ] changes:
 A courier, retired. He can read any hand.
 
 - *First:* Forty years. I was bitten by every dog between here and the river, and by one postmaster.
-- *After 2 days of speaking with Old Cha:* A woman writes a letter leaning forward. A man leans back, unless he wants something. Look at the tails on the ends of the lines.
+- *After 2 days of speaking with Old Cha:* A woman writes a letter leaning forward. A man leans back, unless he wants something. Look at the tails. No, the TAILS, there, where the brush comes off. Give it here! Nobody under fifty can read anything but the words.
 - *After “Thirty-one years late”:* He was up a tree when I found him, in Mapleford, swearing at a pear. I gave it to him up there. He sat in that tree until it was dark. I held the ladder.
 - **Ask about letters of two lines.** *(once you have brought out what you kept from “Four who might go back”, if you chose “Send word to Elder Fang, and tell them so” in “Four who might go back”)* I have shown Brother Shouxin how to tell them by the weight. You lay it flat on your hand and shut your eyes. We have given the short ones a shelf of their own now, lower down, where nobody has to stretch.
 
@@ -1316,8 +1314,8 @@ It fell behind the shelf before Brother Shouxin was born. The name on it is quit
 
 The elder of the two. He listens for a living.
 
-- *First:* There is soup, and there is a bed for whoever brings a letter. Whoever comes to fetch one gets the bed with the pillow.
-- *After 2 days of speaking with Brother Quting:* We read none of them. We are sometimes thought to be very holy on that account. The truth is that there are so many.
+- *First:* Soup. … A bed, if you have brought a letter. … If you have come to fetch one, the bed with the pillow.
+- *After 2 days of speaking with Brother Quting:* Read them? No. … People think that it is holiness. … There are ten thousand of them.
 
 *Opens:* the feast.
 
@@ -1530,7 +1528,7 @@ Feng Hong has a cracked rib and a mare without a rider. “Her name is Tomorrow,
 
 *From the second time on, first:* Feng Hong’s rib is still not right, she says, and holds it when she remembers. Tomorrow has seen you, and is leaning on the gate. “The outside,” says Feng Hong. “And do not ask her for anything.”
 
-*And at the end, by the day:* Sixth, out of seven. There was a child with a kite at the bend, and she went back to see it again. / Third! Feng Hong shouts it at people who were there and saw it. Tomorrow has somebody’s hat in her teeth. / Fifth, with her ears up. On the way back she stops at the noodle stand, where they know her.
+*And at the end, by the day:* Sixth, out of seven. There was a child with a kite at the bend, and she went back to see it again. / Third! Feng Hong shouts it at people who were there and saw it. Tomorrow has somebody’s hat in her teeth. / Fifth, with her ears up. On the way back she stops at the noodle stand, where they know her. / Fourth again. She will not be led away until everybody along the rail has had a turn at her nose.
 
 *Kept:* what is left of a green ribbon, for coming in.
 
@@ -1570,7 +1568,7 @@ Between the horses there is a race for people. It is open to all, and is taken v
 
 *From the second time on, first:* They are lining up again, the baker, the two sisters and the red shoes. He shows you the soles. He has had them mended for today.
 
-*And at the end, by the day:* You are in front of the red shoes by a hand. “Second!” he tells you, and shakes yours as if you had done it for him. / The two sisters go by you on the straight, holding hands. The baker says that they always do, and that there is no rule. / The baker falls over the line, and lies there, and asks what the time is. He has loaves in.
+*And at the end, by the day:* You are in front of the red shoes by a hand. “Second!” he tells you, and shakes yours as if you had done it for him. / The two sisters go by you on the straight, holding hands. The baker says that they always do, and that there is no rule. / The baker falls over the line, and lies there, and asks what the time is. He has loaves in. / A dog has joined in at the second bend, and wins. The red shoes are third. He sits down on the rail and looks at them. “New laces,” he says.
 
 ### A jar with a slot in it
 
@@ -1698,8 +1696,13 @@ At noon the twelve of them come over the clay from all sides, lean together, and
 
 When they had gone there was a hat on the clay, exactly where you had been standing. It is not yours. Inside it says “Caravan Rest”, and a price.
 
+1.
    - At Caravan Rest they pass it round. “That is Bald Zhu’s,” says a carrier. “He lost it here three summers ago. He was not bald then.”
    - There is a flower pressed in the band that grows no nearer than the sea. “It has had a better time than I have,” says Zhu, and sets it on your head. “I would only stay at home in it.”
+2. He leaves his hand on the brim. “Where was it lying?” he asks. All along the table they have stopped eating.
+   - **“In the middle, at noon”** Nobody laughs. Somebody puts a bowl in front of you without being asked. “Was it quiet in there?” says Zhu. You say that it was. “I only ever got as far as the edge,” he says.
+   - **“Beside the road”** “Ah,” says Zhu, and everybody begins to talk again at once, about axles. When you get up he sees you to the door. “You have white clay on your knees,” he says, so that only you can hear.
+   - **Say nothing, and give him the flower.** He holds it by the stalk, and does not ask again. He puts it in his cup, since there is no other water on the table. The next carrier who comes by tells you that it has opened.
 
 *At the end:* No carrier here goes out at noon. It is the heat, they say, and look at the pan.
 

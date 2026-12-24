@@ -399,6 +399,8 @@ The sand is boiling, and it is turtles. Each is the size of a walnut and has bee
 
 (within 60 seconds)
    - This one is going inland, at full speed, with great courage. You turn it round.
+   - This one is on its back, rowing. You set it right way up, and it goes on rowing, now with some result.
+   - A crab has got one by the flipper. You look at each other, all three. The crab lets go, as if it had only been helping.
    - It has stopped to rest in the shade of your shoe.
 
 *At the end:* The last wave takes the last walnut. High up on the cliff the first gull unfolds its head and looks down. There is an empty beach, and you, whistling.

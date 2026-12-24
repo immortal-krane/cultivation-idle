@@ -69,7 +69,7 @@ export function landPage({ title, spots, tasks, places, words, names }) {
     const w = t.when ?? {};
     const open = [
       w.realm ? `from ${realm(w.realm)}` : '', w.hours ? hours(w.hours) : '', w.sky ? `when it is ${w.sky.join(' or ')}` : '', w.every ? `every ${w.every.days} days` : '', w.sect ? `for the ${names.sects?.[w.sect] ?? w.sect}` : '', w.sectRank ? `from ${names.ranks?.[w.sectRank] ?? `rank ${w.sectRank}`} in your sect` : '', w.craft ? `for ${RANKS[w.craft.rank]} in ${w.craft.is}` : '',
-      ...(w.done ?? []).map((id) => `after ${called(id)}`), t.again ? 'once a day' : 'only once',
+      ...(w.done ?? []).map((id) => `after ${called(id)}`), w.unless ? `not after the answer “${w.unless.as}” in ${called(w.unless.chose)}` : '', t.again ? 'once a day' : 'only once',
     ].filter(Boolean).join(', ');
     const out = [`**${t.title}** (${open})`, '', ...t.asks.flatMap((x) => [x, ''])];
     const lines = t.parts.flatMap((p, i) => {

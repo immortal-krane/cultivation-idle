@@ -64,6 +64,8 @@ export interface When {
   realm?: number;
   /** Tasks that must have been finished before. */
   done?: string[];
+  /** Not any more once they answered so at that task's last choice; `says` is why. */
+  unless?: { chose: string; as: string; says: string };
   /** Only for those of this sect (data/sects.ts), or who stand this high in theirs: 1 Outer Disciple to 8 Sect Ancestor. */
   sect?: string;
   sectRank?: number;

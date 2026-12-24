@@ -24,19 +24,21 @@ She keeps a tea table in the wood. Her shadow has a tail, and she knows that you
 
 **Which guest is real?** (18:00 to 00:00, after “Something in the bowl”, once a day)
 
-“I have three to tea,” says Madam Xun. “Two of them I made up this afternoon, and I am rather pleased with them. You may be wrong once. Twice is rude.”
+“I have five to tea,” says Madam Xun. “Four of them I made up this afternoon, and I am rather pleased with them. You may be wrong once. Twice is rude.”
 
-Three guests sit round the table and praise the tea. Which one is real? (2 tries, another answer each day)
+Five guests sit round the table and praise the tea. Which one is real? (2 tries, another answer each day)
    - **The salt merchant:** The merchant praises it last, because he has burnt his tongue.
    - **The travelling nun:** In the pause after a joke, the nun’s stomach rumbles. She looks down at it sternly.
    - **The student:** The student has put his sleeve in the plum jam. He spends the evening hiding it, and misses the best of the talk.
+   - **The widow from Plumbank:** Everybody admires the tea set. The widow asks what it cost.
+   - **The carter:** There is mud on the clean floor, and a carter is sitting so that nobody will see it.
    - *If it goes wrong:* The guest you named looks at you sadly, and can be seen through. “He took me an hour,” says Madam Xun.
 
-*At the end:* The other two bow, and go out like candles. “I gave one of them a cough,” says Madam Xun. “Was that too much?”
+*At the end:* The other four bow, and go out like candles. “I gave one of them a cough,” says Madam Xun. “Was that too much?”
 
-*From the second time on, first:* “Three to tea again,” says Madam Xun, “and one of them is a person. You know the rule. Wrong once, not twice.”
+*From the second time on, first:* “Five to tea again,” says Madam Xun, “and one of them is a person. You know the rule. Wrong once, not twice.”
 
-*And at the end, by the day:* The other two go out like candles, in the middle of a compliment. “They always want to finish the sentence,” says Madam Xun, and pours you another cup. / Two of them bow, and are gone. One has left his hat behind. Madam Xun looks at it crossly until it goes too. / The other two go out. The real one has noticed nothing, and asks for the jam.
+*And at the end, by the day:* The other four go out like candles, in the middle of a compliment. “They always want to finish the sentence,” says Madam Xun, and pours you another cup. / Four of them bow, and are gone. One has left his hat behind. Madam Xun looks at it crossly until it goes too. / The other four go out. The real one has noticed nothing, and asks for the jam.
 
 *Gives:* a little insight into the Dao of Illusion.
 
@@ -294,20 +296,20 @@ His daughter. She sells in Plumbank, and tells him what a street is like.
 
 **How did they get out?** (06:00 to 18:00, once a day)
 
-Both goats are on the wrong side of the wall, eating washing. “Find the hole and stop it up,” says Shulan. “They have a new one every day. I think they take turns.”
+Both goats are on the wrong side of the wall, eating washing. “Bring them in, and then find the hole,” says Shulan. “They have a new one every day. I think they take turns.” She gives you what is left of a shirt.
 
-Which way did they go this time? (2 tries, another answer each day)
-   - **Through the gate:** The bolt is shut, as it should be. It is also wet, and has been chewed.
-   - **Over the wall:** There is a stone lying in the beans that was not there yesterday, and white hair on the ones round it.
-   - **By way of the shed roof:** There are muddy hoof marks on the shed door, at about the height of your chest.
-   - **Along the ditch:** They are wet up to the knee, and dry everywhere else.
-   - *If it goes wrong:* You stop up a place that was perfectly sound. The goats have finished one sleeve and begin on the other.
+1. Walk in front of them with the shirt, from the beans to the pen. Do not stand still: they are right behind you.
+   - *If it goes wrong:* You stood still for a moment, and they caught up with the shirt. There is less of it now. Begin again at the beans.
+2. There are three places where a goat might think of something. Take the mallet, and see to all three.
+   - There is a stone lying in the beans, and white hair on the ones round the gap. You put it back, and knock a wedge in behind it.
+   - There are muddy hoof marks on the shed door, at about the height of your chest. You knock the loose board tight.
+   - The stakes in the ditch have been chewed, by somebody who had all night. You drive them in again.
 
-*At the end:* You stop it up. The goats stand and watch you do it with the close attention of builders.
+*At the end:* It is all shut. The goats stand and watch you do it with the close attention of builders.
 
-*From the second time on, first:* “They are out again,” says Shulan. She has a wet shirt in one hand, and most of another in the other. “Find the hole, would you?”
+*From the second time on, first:* “They are out again,” says Shulan. She has a wet shirt in one hand, and most of another in the other. “You take the shirt. They will follow a shirt.”
 
-*And at the end, by the day:* You stop it up with a plank. One of the goats comes and leans on the plank. / It is stopped. A goat coughs up a button. Shulan washes it, and puts it in her pocket. / You stop it up. By the time you have washed your hands, both of them are standing at another corner, looking at nothing.
+*And at the end, by the day:* One of the goats comes and leans on the new stake, to see. / It is all shut. A goat coughs up a button. Shulan washes it, and puts it in her pocket. / By the time you have washed your hands, both of them are standing at another corner, looking at nothing.
 
 *Gives:* 1 Spirit Rice.
 
@@ -441,6 +443,7 @@ What has got in among the petals? (2 tries, another answer each day)
    - **Plum petals:** It is sweeter than it was yesterday. It is trying to please somebody.
    - **Moth wings:** You breathe in, and nothing smells wrong. Then you sneeze, and your sneeze is silver.
    - **Last year’s orchid:** It is the right smell, but it is telling you about something that happened to it once.
+   - **Lamp ash:** It is orchid, and behind the orchid, very small, somebody has been up late.
    - *If it goes wrong:* “You smelled what you were expecting,” she says, and holds the tray under your nose again.
 
 *At the end:* She runs her hand over the tray, and it stops of its own accord. “There,” she says. “Boheng picked this one. He was thinking about his supper.”
@@ -635,12 +638,12 @@ The apprentice. He has burnt down the kiln shed twice.
 
 Glass for lamps wants a steady fire, and Bao Xing’s is never steady. “Do not touch it,” Suyun tells him. “Tell our guest what it is doing. Then our guest will touch it.”
 
-He stands well back and describes it. What does it want? (2 tries, another answer each day)
-   - **More air:** “It is red and sulky,” he says, “and there is smoke coming out of the front. It is as if somebody had sat on it.”
-   - **Less air:** “It is roaring,” he says. “It has gone nearly white, and it has eaten the whole basket since breakfast. I only gave it the one.”
-   - **Drier wood:** “It hisses at me,” he says. “I thought it was personal.”
-   - **The ash raked out:** “It burns well at the back,” he says, “and not at all at the front. It has done that ever since I was told not to touch it.”
-   - *If it goes wrong:* There is a thump, and everybody in the yard is looking at the roof. It holds. Bao Xing has gone behind the water butt.
+He stands well back and describes it, and you see to it. Stay by the fire door until it burns evenly. It does not like to be left.
+   - “It is red and sulky,” says Bao Xing, “as if somebody had sat on it.” You open the vent, and give it two splits, and no more.
+   - “Now it is roaring,” he says. “I did not do anything.” You shut the vent again by the width of a finger.
+   - “It hisses at me. I thought it was personal.” One of the splits is wet. You rake it out, and put in a dry one.
+   - “It has stopped,” he says. “Why has it stopped? Is that good?”
+   - *If it goes wrong:* There is a thump, and everybody in the yard is looking at the roof. It holds. Bao Xing has gone behind the water butt. Begin again at the fire door.
 
 *At the end:* It settles down to a clear, even orange. Bao Xing watches it the way other people watch a horse they have been thrown by.
 
@@ -707,19 +710,20 @@ You have been in this valley for days before you notice what is wrong with the m
 
 **The real one** (from Qi Refining, after “Where birds sing”, once a day)
 
-She planted each herb in a row with three weeds that look just like it, to keep out people like you. Her notes are under the third roof tile. They were written for herself, and she knew what she meant.
+She planted each herb in a row with four weeds that look just like it, to keep out people like you. Her notes are under the third roof tile. They were written for herself, and she knew what she meant.
 
-1. Four plants in a row, all alike, and only one of them is worth anything. There is a note of hers for this row. (2 tries, another answer each day)
+1. Five plants in a row, all alike, and only one of them is worth anything. There is a note of hers for this row. (2 tries, another answer each day)
    - **The one with down on its leaves:** “Dresses warmly, even in summer,” says the note.
    - **The one with a freckled stalk:** “Has been standing under somebody who shook out a brush,” says the note.
    - **The one that droops:** “The others are proud,” says the note.
    - **The one that smells of pepper:** “You will have to kneel down for this,” says the note, “and then you will be sorry, and then you will be sure.”
+   - **The one with its leaves folded:** “Not at home to anybody before noon,” says the note.
    - *If it goes wrong:* It comes up without a struggle. A real one would have struggled. You plant it again.
 2. For each one that is taken, she put one back. Set a seedling in the hole.
 
 *At the end:* A wren sits down on the handle of the trowel before you have let go of it.
 
-*From the second time on, first:* There is another row ready: four alike, and one of them real. Her notes for the rows are in your own book by now, in your own hand.
+*From the second time on, first:* There is another row ready: five alike, and one of them real. Her notes for the rows are in your own book by now, in your own hand.
 
 *And at the end, by the day:* You press the earth down with your thumb. In the next row two blackbirds are pulling at one worm. / Something small and brown takes a bath in the stone basin, and leaves half of it on the ground. / The seedling stands a little crooked. A robin sits down beside it, and looks at your bootlace.
 
@@ -1104,20 +1108,19 @@ Six rooms, and eleven people came in off the Frostpeak road before you. “You c
 
 **Count the shoes** (19:00 to 00:00, once a day)
 
-Bao counts his guests when they go up, and an hour later he counts the shoes by the door. “Twelve heads, thirteen pairs,” he says. “It is the thirteenth that I charge for the other way round. Which is it?”
+Bao counts his guests when they go up, and an hour later he counts the shoes by the door. “Twelve heads, thirteen pairs,” he says. “It is the thirteenth that I charge for the other way round. Would you see it out? It knows me by now.”
 
-Which pair came in without anybody in it? (2 tries, another answer each day)
-   - **The nailed boots:** It has been freezing on the pass since noon. One pair has no puddle under it.
-   - **The black cloth shoes:** One pair stands with its toes to the stairs. All the others were kicked off by people who wanted their supper.
-   - **The straw sandals:** One pair is still tied. There is moss on the knot.
-   - **The green slippers:** The inn’s cat lies on shoes, for the warmth. She has tried every pair on the shelf but one.
-   - *If it goes wrong:* Somebody upstairs shouts to ask who has moved his shoes. “Not those,” says Bao, and writes something off the bill.
+Take the thirteenth pair off the shelf, and carry it out past the last lamp to the road. Go straight there. Nobody likes to be shown out the long way round.
+   - Twelve of the pairs have a puddle under them. The thirteenth is dry, and is still tied. The inn’s cat gets out of your way before you have picked it up.
+   - The dog under the lamp lifts its head and looks at you, and then beside you, and wags its tail.
+   - You set them down side by side, pointing up the road, with Bao’s coin in the left one.
+   - *If it goes wrong:* You turned off to one side. When you look down your hands are empty. The pair is back on the shelf, with its toes to the stairs. Begin again there.
 
-*At the end:* Bao puts them outside, side by side, pointing up the road, with a coin in the left one. In the morning they are gone. “It has never cost me more than the coin,” he says.
+*At the end:* In the morning they are gone, and so is the coin. “It has never cost me more than that,” says Bao.
 
-*From the second time on, first:* “One too many again,” says Bao, and holds the lamp over the shelf of shoes. “Which?”
+*From the second time on, first:* “One too many again,” says Bao. He has the coin ready.
 
-*And at the end, by the day:* Bao puts them outside, with a coin in the left one. Up the road a dog barks, and leaves off in the middle. / Bao puts them out on the step. He stands there a moment, and then goes in and fetches a pair of socks as well. / Out they go, with the coin. “I think that one only comes for the stove,” says Bao.
+*And at the end, by the day:* Up the road a dog barks, and leaves off in the middle. Bao shuts the door. “Twelve,” he says. / When you come in Bao has found a pair of socks. He stands there a moment, and then takes them out to the road himself. / “I think that one only comes for the stove,” says Bao.
 
 *Gives:* 1 Lotus Root Congee.
 
@@ -1292,16 +1295,17 @@ It is a long way from any tree. He has burned the bench, and is looking at the t
 
 Three hundred clay cups are set in the wall with their mouths outward. “They hear for me,” says Old Tan. “All but one have wind in them. I cannot tell any more. I have you.”
 
-You put your ear to four of them. In which is there a voice? (2 tries, another answer each day)
-   - **The low one:** All four of them rise and fall. One of them stops, now and then, as though for an answer.
-   - **The one with a crack:** When you lean closer three of them go on as they were. One is suddenly more careful.
-   - **The high one:** You hum. In three of the cups nothing changes. In one of them there is, very faintly, the next note.
-   - **The one with a dead fly in it:** Three of them are different each time that you listen. One says the same thing over again, and gets it a little more right.
+You put your ear to five of them. In which is there a voice? (2 tries, another answer each day)
+   - **The low one:** All five of them rise and fall. One of them stops, now and then, as though for an answer.
+   - **The one with a crack:** When you lean closer four of them go on as they were. One is suddenly more careful.
+   - **The high one:** You hum. In four of the cups nothing changes. In one of them there is, very faintly, the next note.
+   - **The one with a dead fly in it:** Four of them are different each time that you listen. One says the same thing over again, and gets it a little more right.
+   - **The one with a chipped lip:** You take your ear away from each of them, and put it back. Four have gone on without you. One has waited.
    - *If it goes wrong:* “That is a wind,” he shouts, when you have written it on the slate. “A sad one. They are often sad. It does not make it a person.”
 
 *At the end:* He takes the cup down and holds it in both hands until it is warm. Then he turns it to face the edge, where there is nothing for a thousand li, and gives it a small push from behind, as one would a child at a school gate.
 
-*From the second time on, first:* He has four cups waiting for you in a row. “WELL?” says Old Tan.
+*From the second time on, first:* He has five cups waiting for you in a row. “WELL?” says Old Tan.
 
 *And at the end, by the day:* He turns the cup to face the edge, and waits. “Has it gone?” he says. You nod. “Good,” says Old Tan, and fills it with tea. / He holds the cup until it is warm, and turns it to the edge. This one is slow to leave. He has finished his soup before you can tell him that it has. / He turns it to the edge, and gives it a small push. “Mind the step,” he says.
 
@@ -1569,11 +1573,15 @@ She writes down who has what. She has never written down her own name, and it ha
 
 Everything on the twelve mats was handed on by somebody, and has a name to it. Now and then the Spade Camp slips something in among the rest, and it has none. “Walk round,” says the old woman. “You have young eyes, and no manners yet.”
 
-Which of these was dug up? (2 tries, another answer each day)
+1. Go round by the mats, at a stroll, and look at each of them as long as it takes to be told whose it was.
+   - There is nobody behind this one. You go round it, as everybody does.
+   - *If it goes wrong:* You hurried, and everybody looked up. Somewhere a thing has gone under a coat. Go back to the rope, and come in again like somebody with a whole evening.
+2. You have seen them all. Which of these was dug up? (2 tries, another answer each day)
    - **The bronze mirror:** Everybody on the mats can tell you a story. One man is telling his for the second time, and it was a grandmother before.
    - **The bone flute:** All of it has been wiped. One thing has been washed, and it is still damp in the holes.
    - **The bride’s shoe:** People here put a thing down with both hands. One has been put down with one.
    - **The green jar:** A small spider walks out of something, looks at the evening, and walks back in.
+   - **The silver hairpin:** You ask about each of them, and are told a name. Once you are told a price.
    - *If it goes wrong:* The man behind the mat tells you whose it was, and her mother’s name, and what she died of. He is not angry. You wish that he were.
 
 *At the end:* Nobody raises a voice. The mats on either side are simply moved a little further off, until there is one alone in the middle of the gully with a great deal of room. By the next time you look, he has gone, and left it. The old woman begins a new page. “Somebody’s,” she writes.

@@ -50,6 +50,7 @@ const TRIAL: Task[] = [
   { id: 'trial.side', title: 'A side', land: 'willowmere', asks: ['Whose is the water?'], parts: [{ is: 'choose', options: [{ id: 'his', label: 'His', says: 'He nods.' }, { id: 'hers', label: 'Hers', says: 'She nods.' }] }, { is: 'marks', nextDay: true, says: 'See how it went.', marks: [{ id: 'field' }] }], end: 'It rains on both.' },
   { id: 'trial.run', title: 'The stakes', land: 'willowmere', again: true, asks: ['Cross them.'], parts: [{ is: 'marks', marks: [{ id: 'one' }, { id: 'two' }, { id: 'three' }], inOrder: true, within: 30 }] },
   { id: 'trial.gated', title: 'Later', land: 'willowmere', asks: ['Not yet.'], when: { realm: 5, done: ['trial.side'] }, parts: [{ is: 'marks', marks: [{ id: 'x' }] }] },
+  { id: 'trial.still', title: 'The window', land: 'willowmere', again: true, asks: ['It moves.'], when: { unless: { chose: 'trial.side', as: 'hers', says: 'It is still now.' } }, parts: [{ is: 'marks', marks: [{ id: 'x' }] }] },
   { id: 'trial.daily', title: 'The mule', land: 'willowmere', again: true, asks: ['A mule is lost.'], end: 'Two men come out of the snow.', later: { asks: ['The mule again.'], ends: ['It was behind the inn.', 'It was in the inn.'] }, parts: [{ is: 'marks', marks: [{ id: 'mule' }] }] },
   { id: 'trial.third', title: 'The third evening', land: 'willowmere', asks: ['Every third day.'], when: { every: { days: 3, on: 1 } }, parts: [{ is: 'marks', marks: [{ id: 'x' }] }] },
 ];
@@ -235,6 +236,11 @@ describe('what is done on the page', () => {
     expect(days.size).toBeGreaterThan(1);
     answer(t.id, 'begin');
     expect(answer(t.id, `guess:${right()}`).page!.text).toEqual(['It is done.']);
+  });
+
+  it('an answer elsewhere can end what was done every day', () => {
+    const at = (as: string) => { open('willowmere', {}, (s) => { s.known.steps['trial.side'] = 2; s.known.chose['trial.side.0'] = as; }); return speak('trial.still').page!; };
+    expect([at('his').buttons.length, at('hers').buttons, at('hers').notes]).toEqual([1, [], ['It is still now.']]);
   });
 
   it('what is done again is asked and ended in other words, by the day', () => {

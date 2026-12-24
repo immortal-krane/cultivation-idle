@@ -119,19 +119,22 @@ She has the toll post, and a list from Lampwick. *21:00 to 05:00.*
 
 Half the sellers here cast no shadow, and it does them no harm. But Lampwick counts its people in the morning. “One of mine tonight is somebody’s uncle,” says the toll keeper. “Find him, and be quiet about it. He believes that he fits in.”
 
-Five sellers sit in a row. Which of them ought to be at home in bed? (2 tries, another answer each day)
+1. Five sellers sit in a row. Which of them ought to be at home in bed? (2 tries, another answer each day)
    - **The one who sells keys:** There is one mosquito in all this fog. It flies past four of them and settles on a hand that is brown with rust.
    - **The one who sells shoes:** Somebody stamps to get warm, and then bends down at once to see whether he has scuffed the goods.
    - **The one who sells combs:** You hear a stomach. Its owner runs his thumb along something with teeth, to cover the noise.
    - **The one who sells lids:** One of them yawns, and holds up his wares in front of his face. They are not big enough.
    - **The one who sells candle ends:** Somebody’s breath is showing white. He holds it in whenever he bends over a wick.
    - *If it goes wrong:* A face with nothing behind it looks up and names you a price. That is not him.
+2. Go and stand in front of him, and then bring him along the plank to the punt. Walk as if you were both only looking.
+   - “Are you buying?” he asks. You shake your head, and hold out your hand. It takes him a moment.
+   - *If it goes wrong:* You hurried him. “Is something the matter?” he says, out loud, and the whole row looks round. He sits down again behind his goods. Begin again in front of him.
 
-*At the end:* “I was only looking,” he says. A punt is found for him. All the way back he asks you whether his wife has to know.
+*At the end:* “I was only looking,” he says, and sits down in the punt. Until it is out of hearing he is asking the man with the pole whether his wife has to know.
 
 *From the second time on, first:* “There is another one of Lampwick’s in the row tonight,” says Shao Banye. “Find him, before somebody at home counts the beds.”
 
-*And at the end, by the day:* “It was for a bet,” he says. A punt is found for him. He would like to know whether he has won. / He goes quietly, and leaves his goods on the plank. They were his own kitchen drawer. / “Do not tell my brother,” he says in the punt. Shao Banye looks along the row, at a man who has just pulled down his hat.
+*And at the end, by the day:* “It was for a bet,” he says, and gets in. He would like to know whether he has won. / He gets in without a word, and has left his goods on the plank. They were his own kitchen drawer. / “Do not tell my brother,” he says, and gets in. Shao Banye looks along the row, at a man who has just pulled down his hat.
 
 *Gives:* 8 spirit stones.
 
@@ -793,19 +796,18 @@ She pours tea, and keeps the board of lights.
 
 From under the watch lamp you can see five lights on the fen. Four of them are somebody’s. The guests leave at dawn and will want to know which way not to go, and the host has put the chalk into your hand.
 
-Which of the five has nobody under it? (2 tries, another answer each day)
-   - **The one behind the willow:** There is no wind at all tonight. In front of one of them the leaves are moving.
-   - **The one low on the water:** One of them is so near the water that it ought to have a twin in it. There is only black.
-   - **The two close together:** You walk from one end of the platform to the other. Everything out there shifts a little against everything else, except in one place.
-   - **The one that swings:** You count how long a person takes for ten steps, and watch how a lantern goes on a pole. One of them is walking on far too many feet.
-   - **The yellow one:** The moths have come to every lamp with oil in it. One light looks more like oil than any of the others, and no moth will go near it.
-   - *If it goes wrong:* Your light goes in at a door, and the door shuts behind it. That was somebody going to bed.
+Look at them from three sides of the platform, and see which of them keeps step with you. Then mark it on the board by the door. Mind the edge.
+   - There are five. You shut one eye, and put your thumb over the first of them.
+   - From here they stand closer together. About one of them you are no longer sure.
+   - Four of them are where they were. One has come along with you.
+   - You draw it on the board, and put a cross through it.
+   - *If it goes wrong:* You were looking at the light, and not at your feet. The Zhu brothers pull you out, one by each arm, and disagree about how. Begin again on the platform.
 
-*At the end:* You draw it on the board by the door and put a cross through it. In the morning somebody has written “thank you” underneath, and the letters have run.
+*At the end:* In the morning somebody has written “thank you” underneath, and the letters have run.
 
 *From the second time on, first:* “Five again,” says Fei Zhen, and gives you the chalk. “One of them is nobody. Drink that first, it is hot.”
 
-*And at the end, by the day:* You put the cross on the board. A guest who was going that way sits down again, and asks what there is for breakfast. / You draw it on the board, and cross it out. When you look up it has gone out, like somebody who has been pointed at. / You put the cross on the board, very small, in the corner. “We shall need another board,” says Fei Zhen.
+*And at the end, by the day:* A guest who was going that way sits down again, and asks what there is for breakfast. / When you look up from the board it has gone out, like somebody who has been pointed at. / You have had to put the cross very small, in the corner. “We shall need another board,” says Fei Zhen.
 
 *Gives:* 6 spirit stones.
 

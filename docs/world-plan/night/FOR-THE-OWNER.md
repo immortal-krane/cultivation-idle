@@ -101,3 +101,12 @@ All 99 have a use; 58 of them are shown to a person, so these lands lean on peop
 ## What the fourth reader asks (Soul Valley, Ghostlight Fens, Venom Jungle)
 - **Where to begin reading:** Palewater, "After dark" and "A line for somebody else's letter", then the Field of Stopped Arrows (Soul Valley); Eelward, "Why nobody fishes today" (Fens); the Envoy's Tomb, "Nine drafts", and the Salt-Frog Farm (Jungle).
 - Most of Soul Valley is about the dead and the forgotten. Too much, or right for the place?
+
+## What a reader asks of the two first lands
+- **Where to begin reading:** the goose drover, from "One goose short" to "At the last gate"; Low Water, "Raise one roof", then "He counted them on the bank"; the kettle and the guest book (Halfway Kettle); "The lazy apprentice" (Blue Bowl Kiln); the storyteller at the Tipsy Heron.
+- May the grey buffalo stop shaking for good? Are the poachers forgiven too easily?
+- Willowmere has 136 things to do and 42,000 words. Should it open in pieces?
+- **The activities you approved are as they were**, but for two lines (metres became paces) and words for the second day on. The reader would also change these, and did not:
+  "Lost things in the pool" tells the same finds every day, also after they were given away; "The calf that knows you" says one sentence three times; the seven camphor scenes ask
+  in the same words; "One goose short" is hard to count along; "The nine-paddle race" is every seven days but its board counts in years; "The man in the kiln" tells next week at once.
+- Willow Staff Hall's seven daily tasks tell the same ending every day. You have read those words, so nothing was touched; "Morning drill" and "Help to mix the bath" would gain most.

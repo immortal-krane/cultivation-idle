@@ -74,7 +74,7 @@ export const WILLOWMERE_SPOTS: Spot[] = [
       { id: 'shelf', name: 'The shelf by the gate', use: 'See what has been found', offers: [`${JOIN}.leaf`], text: [
         { says: ['“Comb.” “Ring, large.” “Tooth. Not ours.” “Letter, see Brother Yun.” Eleven left shoes stand in a row at the end.', 'The labels are in three hands. The newest has drawn a small bun in the corner of each.'] },
         { says: ['There is a clean space at the end, as long as eleven shoes. They have not put anything there. The smallest monk dusts it.'], when: [did(`${JOIN}.shoes`)] },
-        { says: ['Between the clean space and the ring stands a clay goose, no longer than a thumb. “Goose,” says the label. “Has been waiting for some time. Bitten.”'], when: [chose(`${PITS}.toy`, 'shrine')] },
+        { says: ['Next to the ring stands a clay goose, no longer than a thumb. “Goose,” says the label. “Has been waiting for some time. Bitten.”'], when: [chose(`${PITS}.toy`, 'shrine')] },
       ] },
       { id: 'point', name: 'Where the waters meet', use: 'Sit down between them', text: [{ says: ['A tongue of stone runs out into the river. On your left it is brown and on your right it is clear, and the line between them would do for ruling a page.'] }], seat: 'The one river smells of fields and the other of snow. After a time you breathe in the one and breathe out the other.' },
       { id: 'desk', name: 'The writing desk', use: 'Look at the page', text: [
@@ -105,7 +105,7 @@ export const WILLOWMERE_SPOTS: Spot[] = [
           { says: 'You do not pay. No. My sister and I have discussed it. We did not agree on anything else in the conversation.', when: [{ standing: 4 }] },
         ],
         asks: [
-          { id: 'sister', ask: 'Ask about his sister', says: 'She has not spoken to me since I said that the new lantern was too bright. That is eleven years. She leaves me soup. I leave her the bowl, washed. It is going very well.' },
+          { id: 'sister', ask: 'Ask about his sister', says: 'She has not said good evening to me since I told her that the new lantern was too bright. It is quite an old lantern now. She leaves me soup. I leave her the bowl, washed. It is going very well.' },
           { id: 'wedding', ask: 'Ask whether the singer got across', says: 'She stood in the middle for a while. Then she said, “Oh, well.” You could hear them cheering from here. She was only the sister of the bride.', when: [did(`${CROSS}.song`)] },
         ],
       },
@@ -155,7 +155,7 @@ export const WILLOWMERE_SPOTS: Spot[] = [
         lines: [
           { says: '“Good evening,” she says to the water. She has her back to you. When you look at her directly there is only the lantern, and the bow, and a very good evening.' },
           { says: 'Good evening. You are the one who looked round. Mostly they cough.', when: [days('girl', 2)] },
-          { says: 'There is a road on the other side! It goes up a hill! I have walked it eleven times. I only came down to tell you.', when: [did(`${CROSS}.seventh`)] },
+          { says: 'There is a road on the other side! It goes up a hill! I have walked up it and down it and up it. I only came down to tell you.', when: [did(`${CROSS}.seventh`)] },
         ],
       },
     ],
@@ -199,7 +199,7 @@ export const WILLOWMERE_SPOTS: Spot[] = [
       {
         id: 'chai', name: 'Chai Rong', who: 'The head of the boats.', look: 'townsman', offers: [`${HERON}.boat`, `${HERON}.water`, `${HERON}.circle`],
         lines: [
-          { says: 'Seventy people, thirty boats and one jetty bell. When I ring it they come. Mostly to ask why I am ringing.' },
+          { says: 'Seventy people, thirty boats, one bell. Four boats leak. If you can hold a needle, see Yan Popo. If you cannot, mind the ropes.' },
           { says: 'You can keep quiet in a boat. There are people born here who cannot. Take the old skiff, if you want to be over by the reeds. Bring her back dry.', when: [{ standing: 1 }] },
           { says: 'You have been round all six, then. The old man with the cabbages is my uncle. We have told him about the war. He says that he will believe it when somebody comes for him.', when: [did(`${HERON}.water`)] },
           { says: 'It came up dry. Yes. My father’s did as well. He hung it up over the stove, and never talked about it, and he never let down a net in an east wind again. Was it blowing from the east?', when: [did(`${HERON}.circle`)] },
@@ -231,7 +231,7 @@ export const WILLOWMERE_SPOTS: Spot[] = [
       {
         id: 'cao', name: 'Fishwife Cao', who: 'She sells on the jetty until it is gone.', look: 'stallholder', hours: [5, 13], serves: ['trade'], goods: ['stream_minnow'],
         lines: [
-          { says: 'Yesterday’s I give to the herons. So look at the herons before you buy anywhere else.' },
+          { says: 'MINNOW! Minnow, all alive! Not that one. That one was yesterday, that one is for the heron. MINNOW! Well? Are you buying, dear, or are you a heron?' },
           { says: 'You bring me a fish like that, at that hour, and you want to know if it is large? Everybody comes and asks me whether it is large. It is a fish, dear. It is just right for a fish.', when: [did(`${HERON}.boat`)] },
         ],
       },
@@ -245,8 +245,8 @@ export const WILLOWMERE_SPOTS: Spot[] = [
         { is: 'leave', kind: 'pot', as: 'potNorth', label: 'See to the pot by the reeds' }, { is: 'leave', kind: 'pot', as: 'potMiddle', label: 'See to the pot off the jetty' }, { is: 'leave', kind: 'pot', as: 'potDeep', label: 'See to the pot in the deep water' },
       ], text: [{ says: ['Three floats. They are painted your colour, by five children, and so is a good deal of the jetty.'] }] },
       { id: 'reeds', name: 'The reed beds', use: 'Look into the reeds', works: [{ is: 'raw', raw: 'lakeReed' }], text: [{ says: ['They are higher than you are, and everything in them has stopped talking.'] }] },
-      { id: 'jetty', name: 'The end of the long jetty', use: 'Sit down', text: [{ says: ['A row of herons, and then a place, and then more herons.'] }], seat: 'It is not light yet. The lake has no edge, and neither have you, particularly. On your left somebody with long legs shifts from one to the other.' },
-      { id: 'nets', name: 'The net yard', use: 'Walk between the nets', text: [{ says: ['Forty nets, hung up like the washing of a family of ghosts. Every one has a round hole in it, neatly hemmed.'] }] },
+      { id: 'jetty', name: 'The end of the long jetty', use: 'Sit down', text: [{ says: ['A row of herons, and then a place, and then more herons.'] }], seat: 'It is not light yet. Water slaps under the boards. On your left somebody with long legs shifts from one to the other.' },
+      { id: 'nets', name: 'The net yard', use: 'Walk between the nets', text: [{ says: ['Nets, row behind row, hung up like the washing of a family of ghosts. Every one has a round hole in it, neatly hemmed.'] }] },
     ],
     changed: [{ id: 'ownBoat', when: [{ owns: 'boat' }] }],
   },
@@ -259,7 +259,7 @@ export const WILLOWMERE_SPOTS: Spot[] = [
         lines: [
           { says: 'You have come about the whisker. It is a carp’s. I say so at once, because people will stand there and look at me.' },
           { says: 'The whole lake went up by a hand last night, and I spilt my tea. Carp are very sociable at this time of year.', when: [did(`${WHISKER}.still`)] },
-          { says: 'No proofs at all now. I have never slept better. I only wish that it would not turn round.', when: [did(`${WHISKER}.proofs`)] },
+          { says: 'I lose a proof or two every evening now. I have never slept better. I only wish that it would not turn round.', when: [did(`${WHISKER}.proofs`)] },
           { says: 'You must not tell me what it was like. You may tell me whether it was polite.', when: [did(`${WHISKER}.landed`)] },
           { says: 'I know that you have been down there. I felt it. It was like somebody taking off a boot. I have had to buy a new carp book, a larger one.', when: [did(`${WHISKER}.groove`)] },
         ],
@@ -275,7 +275,7 @@ export const WILLOWMERE_SPOTS: Spot[] = [
         { says: ['It is pointing out at the lake. The cloth has been smoothed all round it, as one straightens the bed of somebody who tosses.'], when: [did(`${WHISKER}.still`)] },
       ] },
       { id: 'steps', name: 'The steps into the lake', use: 'Look at the marks', offers: [`${WHISKER}.offering`], text: [{ says: ['Paper boats are folded ready on the top step, under a stone. On the wall are the heights of the water, year by year. In one year somebody has only drawn an eye, and gone in.'] }] },
-      { id: 'point', name: 'The end of the point', use: 'Sit down at the end', offers: [`${WHISKER}.landed`], text: [{ says: ['Bare rock, and then lake, on three sides. There is nothing else to look at, and you look at it.'] }], seat: 'In any bad weather it is the best seat on the lake. The rain comes to you first here, before it has been told what to do.' },
+      { id: 'point', name: 'The end of the point', use: 'Sit down at the end', offers: [`${WHISKER}.landed`], text: [{ says: ['Bare rock, and then lake, on three sides. There is nothing else to look at, and you look at it.'] }], seat: 'The rock is wet. In bad weather the rain gets here first, and you can hear it come, all the way across.' },
       { id: 'groove', name: 'Something under the point', use: 'Feel for it', hidden: { until: [{ sense: 135 }, did(`${WHISKER}.still`)], hint: 'Now and then, below the point, stone knocks on stone, twice, and all the paper boats turn round.' }, offers: [`${WHISKER}.groove`], text: [{ says: ['There is a ring of stones down there. One of them is smooth.'] }] },
     ],
   },
@@ -309,7 +309,7 @@ export const WILLOWMERE_SPOTS: Spot[] = [
         { says: ['It begins under the ceiling, in large letters, and it gets smaller as he sees how much there will be.'] },
         { says: ['One line, half way down, you had not seen before. “If you are reading this standing on the floor, it is the sixth day, and you ought to go up.”'], when: [did(`${ROOFS}.notes`)] },
       ] },
-      { id: 'waterStair', name: 'The stair into green water', use: 'Look down', hidden: { until: [did(`${ROOFS}.notes`)] }, offers: [`${ROOFS}.stair`, `${ROOFS}.chair`, `${ROOFS}.door`, `${ROOFS}.wall`], text: [{ says: ['The treads go on under the water, one after the other, quite dry-looking. A fish comes up them as far as the landing, sees you, and goes back down for something it has forgotten.'] }] },
+      { id: 'waterStair', name: 'The stair into green water', use: 'Look down', hidden: { until: [did(`${ROOFS}.notes`)] }, offers: [`${ROOFS}.stair`, `${ROOFS}.chair`, `${ROOFS}.door`, `${ROOFS}.wall`], text: [{ says: ['The treads go on under the water, one after the other, dry-looking. A fish comes up them as far as the landing, sees you, and goes back down for something it has forgotten.'] }] },
       { id: 'sevenLeaves', name: 'The dry floor, by the lamp', use: 'Lay the leaves down', hidden: { until: [{ set: 'waterLeaves', of: 7 }] }, offers: [`${ROOFS}.sutra`], text: [
         { says: ['There is just room on the floor for seven sheets, if you move the chair.'] },
         { says: ['They lie as you left them, and the river runs across from side to side. The clay dog on the roof has come in. No. It is only the shadow of the kettle.'], when: [did(`${ROOFS}.sutra`)] },
@@ -551,7 +551,7 @@ export const WILLOWMERE_SPOTS: Spot[] = [
         lines: [
           { says: '“We are only looking,” says the one with the list. “We are going to RIDE HIM,” says the one who shouts. The third has sat down.' },
           { says: '“HE COMES WHEN I CALL,” says the loud one. The other two have their hands over their ears. So, as far as he is able to, has the buffalo.', when: [chose(`${STUD}.rider`, 'loud')] },
-          { says: '“She is out THERE,” says the loud one. In the far pasture there is a buffalo, and on the buffalo there is a child with a book. “She has been on him for eleven days,” says the careful one. “We take her buns.”', when: [chose(`${STUD}.rider`, 'quiet')] },
+          { says: '“She is out THERE,” says the loud one. In the far pasture there is a buffalo, and on the buffalo there is a child with a book. “She has been on him since the day before yesterday,” says the careful one. “We take her buns.”', when: [chose(`${STUD}.rider`, 'quiet')] },
           { says: '“He has eaten nine lists,” says the careful one. “I put different things on them, to see. He likes the ones with ‘turnip’.”', when: [chose(`${STUD}.rider`, 'careful')] },
         ],
       },
@@ -571,7 +571,7 @@ export const WILLOWMERE_SPOTS: Spot[] = [
       },
     ],
     things: [
-      { id: 'wallow', name: 'The wallow', use: 'Look in', text: [{ says: ['Eleven pairs of nostrils. One pair of them belongs to Ma Tong.'] }] },
+      { id: 'wallow', name: 'The wallow', use: 'Look in', text: [{ says: ['Nostrils, in pairs, all along the water. One pair of them belongs to Ma Tong.'] }] },
       { id: 'book', name: 'The stud book', use: 'Find your calf', text: [
         { says: ['Forty years of names, one under the other, with lines between them like roots. “Patience, out of Hurry, by Accident.”'] },
         { says: ['There is your calf, with its new name beside it and your own in the last column. In the corner is a hoof print. It had stepped on the ink pad, and then had wished to see the page.'], when: [did(`${STUD}.grown`)] },
@@ -579,7 +579,7 @@ export const WILLOWMERE_SPOTS: Spot[] = [
       { id: 'ownBuffalo', name: 'Your buffalo', use: 'Say good morning', hidden: { until: [did(`${STUD}.grown`)] }, offers: [`${STUD}.ride`], text: [
         { says: ['It has seen you from the far side of the pasture, and has not hurried, as far as anybody could prove. It puts its forehead against your chest, and you both take a step back.'] },
       ] },
-      { id: 'hay', name: 'The hay loft', use: 'Lie down', text: [{ says: ['Below you eleven large animals breathe out. The hay lifts a little. Then they breathe in.'] }], seat: 'It is warm, and it smells of last summer. From time to time a goose looks over the edge to see whether you have finished.' },
+      { id: 'hay', name: 'The hay loft', use: 'Lie down', text: [{ says: ['Below you a whole shed of large animals breathe out. The hay lifts a little. Then they breathe in.'] }], seat: 'It is warm, and it smells of last summer. From time to time a goose looks over the edge to see whether you have finished.' },
     ],
     changed: [{ id: 'eleventhPost', when: [did(`${STUD}.fence`)] }],
   },
@@ -699,8 +699,8 @@ export const WILLOWMERE_SPOTS: Spot[] = [
     ],
     things: [
       { id: 'cellar', name: 'The cellar', use: 'Walk to the back', text: [
-        { says: ['Forty metres of jars, with names and years, and a smell that is a kind of drink by itself. Somebody’s wedding is down here, and somebody’s other wedding.'] },
-        { says: ['Forty metres of jars, and at the very back, one with your name. You had meant only to look in. You find that you have wiped the dust off with your sleeve, and that you are telling it about the weather.'], when: [did(`${INN}.wine`)] },
+        { says: ['Forty paces of jars, with names and years, and a smell that is a kind of drink by itself. Somebody’s wedding is down here, and somebody’s other wedding.'] },
+        { says: ['Forty paces of jars, and at the very back, one with your name. You had meant only to look in. You have wiped the dust off with your sleeve, and are telling it about the weather.'], when: [did(`${INN}.wine`)] },
       ], seat: 'It is cool and dark, and four hundred jars are busy doing nothing, all round you, extremely well.' },
       { id: 'ownShelf', name: 'Your own place in the cellar', use: 'See to your jars', hidden: { until: [{ used: `${INN}.wine` }], hint: 'There is a length of bare shelf at the back. The brewer says that it is not bare, it is being kept.' }, works: (['jarOne', 'jarTwo', 'jarThree', 'jarFour', 'jarFive', 'jarSix'] as const).map((as, i) => ({ is: 'leave' as const, kind: 'jar' as const, as, label: `See to the ${['first', 'second', 'third', 'fourth', 'fifth', 'sixth'][i]} place` })), text: [
         { says: ['There is room for six. It has been scrubbed, and somebody has pushed a wedge under the one end, so that nothing of yours should roll.'] },
@@ -751,7 +751,7 @@ export const WILLOWMERE_SPOTS: Spot[] = [
       { id: 'dyke', name: 'The old dyke', use: 'Sit down on it', text: [
         { says: ['Eleven houses without roofs, standing in water that would not wet your knees. The swallows go in by the windows and out at the top.'] },
         { says: ['Ten houses without roofs, and one with. There is a line of washing beside it, and smoke.'], when: [did(`${LOW}.roof`)] },
-      ], seat: 'Nothing is hidden here. You breathe in and out, and the water moves a little against eleven doorsteps.' },
+      ], seat: 'You breathe in and out, and the water moves a little against eleven doorsteps.' },
     ],
     changed: [{ id: 'raisedHouse', when: [did(`${LOW}.roof`)] }],
   },
@@ -798,8 +798,8 @@ export const WILLOWMERE_SPOTS: Spot[] = [
           { says: 'They read it standing up. Nobody has said a word to me since, and there is a new pair of boots on my step every ninth day. I have six pairs. They do not all fit.', when: [chose(`${SLUICE}.gates`, 'town')] },
           { says: 'She waves to me now, from down there. She did not use to. I do not know what is in that book, and I wave back, and I feel as if I had been let off something.', when: [chose(`${SLUICE}.gates`, 'widow')] },
           { says: 'I have oiled the drawer. So that it does not stick, if anybody should want it. I have not looked. I have only oiled it.', when: [chose(`${SLUICE}.gates`, 'keep')] },
-          { says: 'Four names, and I have painted over them every spring for thirty years. I always wondered why the wheel felt rough just there.', when: [chose(`${SLUICE}.second`, 'wheel')] },
-          { says: 'It is so quiet. I lie there and listen for it. Forty years I have been swearing at that lake, and now it stands there like a dish.', when: [chose(`${SLUICE}.mend`, 'mend')] },
+          { says: 'Four names. And under them the marks of all those hands, and I have painted over those every spring for thirty years. I always wondered why the wheel felt rough just there.', when: [chose(`${SLUICE}.second`, 'wheel')] },
+          { says: 'It is so quiet. I lie there and listen for it. All my life I have been swearing at that lake, and now it stands there like a dish.', when: [chose(`${SLUICE}.mend`, 'mend')] },
           { says: 'Every spring, two people. I have cut it into the door post. The one is me. I have left room.', when: [chose(`${SLUICE}.mend`, 'leave')] },
         ],
         asks: [
@@ -881,7 +881,7 @@ export const WILLOWMERE_SPOTS: Spot[] = [
         lines: [
           { says: 'I have got a hinge, a spoon, half a flute, a very good boot and somebody’s teeth. Are any of those you?' },
           { says: 'The teeth have been claimed. He walked past the shelf, and they smiled at him.', when: [did(`${PITS}.lost`)] },
-          { says: 'You say that it hums? Then it is not only me. Well. I have been singing the second part to it for eleven years. I thought that I had better not mention it.', when: [did(`${PITS}.hum`)] },
+          { says: 'You say that it hums? Then it is not only me. Well. I have been singing the second part to it since I was married. I thought that I had better not mention it.', when: [did(`${PITS}.hum`)] },
         ],
       },
       {

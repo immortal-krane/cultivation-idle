@@ -405,6 +405,8 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
       written4(t.id, t);
       if (d.spots.length && !offered.has(t.id)) bad(t.id, 'nobody and nothing offers it');
       for (const id of t.when?.done ?? []) task(`${t.id} when.done`, id, true);
+      const un = t.when?.unless;
+      if (un) { const last = task(`${t.id} when.unless`, un.chose)?.parts.findLast((x) => x.is === 'choose'); if (last?.is === 'choose' && !last.options.some((o) => o.id === un.as)) bad(`${t.id} when.unless`, `nobody can answer "${un.as}" there`); }
       if (!badHours(t.when?.hours)) sky(`${t.id} when`, t.when?.sky, t.when?.hours); else bad(`${t.id} when`, 'hours that are none');
       if (t.title.length > LABEL) bad(`${t.id} title`, `is ${t.title.length} letters long, and ${LABEL} fit on a button`);
       if (t.asks.length > PARAGRAPHS) bad(`${t.id} asks`, `has ${t.asks.length} paragraphs, and ${PARAGRAPHS} fit`);
