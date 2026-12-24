@@ -85,3 +85,5 @@ Voice, page limits and machine rules: `../HOW-TO-WRITE-A-PLACE.md`, all of it. S
 - Gifts: the first item in `likes` counts 3 points, the others 2, 12 in all. What a person says to a gift needs its own quotation marks in `says`.
 - `hours` (studying, orders) are real hours, as for a hive or a kiln: 1 to 8 for a book, 1 to 24 for most orders. A day of the walk is 24 real minutes.
 - `LibraryDef.keeper` is the id of a person of the place, when there is one. Leaving `COPY_USES` empty, a copy costs one Talisman Paper a page and one Spirit Ink for four. A damaged book is mended before it can be studied.
+- Orders are dear for graded gear (about 2.9 times its shop price, less the materials) and fair for plain things. A maker does not take currencies as material.
+- A bed (`grow`) yields goods, so Willowmere has none. A house takes one delivery a week.

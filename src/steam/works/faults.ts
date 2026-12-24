@@ -34,7 +34,7 @@ export function workFault(w: MoreWork, spot: Spot, x: With): string {
     case 'spar': return has(defs.ladders, w.ladder, 'ladder');
     case 'order': return has(defs.makers, w.maker, 'maker');
     case 'library': return has(defs.libraries, w.library, 'library');
-    case 'grow': return !WORD.test(w.as) ? '"as" is one short word that starts small' : (w.crops ?? []).some((c) => !Object.hasOwn(CROP_BY_ID, c)) ? `a crop that is none, only ${Object.keys(CROP_BY_ID).join(', ')}` : [...spot.people, ...spot.things].flatMap((y) => y.works ?? []).filter((y) => y.is === 'grow' && y.as === w.as).length > 1 ? `two beds are called "${w.as}"` : '';
+    case 'grow': return spot.id.startsWith('willowmere:') ? 'a bed yields goods, and Willowmere gives no more of them' : !WORD.test(w.as) ? '"as" is one short word that starts small' : (w.crops ?? []).some((c) => !Object.hasOwn(CROP_BY_ID, c)) ? `a crop that is none, only ${Object.keys(CROP_BY_ID).join(', ')}` : [...spot.people, ...spot.things].flatMap((y) => y.works ?? []).filter((y) => y.is === 'grow' && y.as === w.as).length > 1 ? `two beds are called "${w.as}"` : '';
     case 'care': return has(defs.beasts, w.beast, 'kept animal');
     case 'dwell': return has(defs.grounds, w.ground, 'ground');
     case 'judge': return has(defs.eyes, w.eye, 'eye');
