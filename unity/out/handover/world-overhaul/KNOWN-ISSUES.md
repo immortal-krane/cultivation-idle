@@ -2,8 +2,17 @@
 
 One line each; the audit named holds the detail. "Seen today" means on the 2026-12-18 build with my own eyes.
 
-## Part B2 (2026-12-23): packed, NOT checked in the game
-Faults known from the editor alone; the list of what is unchecked is at the top of `SESSION-HANDOVER.md`.
+## Part B2 (2026-12-24, run b2, pack of 21:56 on the 23rd)
+**Closed by this pack:** one can enter Cloudrest's towers, the Blood Moon halls, both mills, the pagodas, stilt houses and granaries; the mill's wheel stands in the water; the world goes on past its north and west edges; weather no longer travels along on a jump; fair-day clouds are not dark any more.
+**Open:**
+- Past Frostpeak's north edge, about 3400 E, a mountain at the map's edge is drawn straight out into long parallel folds (`LandBeyond.PastEdge`). Scenery only. To be mended with B3b and B3c.
+- Eight more seen by a second look (`prep/SECOND-LOOK-B2.md`): an open door leaf hides the player in small houses, and the lake pagoda shows its rooms through gaps under its roofs, are the worst.
+- The three ward bell towers: one stops half a metre short of the clerk, at the stool. Mended with B3a.
+- The cloud pagoda: one can ride to within 5.1 m of its door, no nearer.
+- The rice terraces of Azure, Blackwind, Frostpeak and Kunlun: water in narrow strips with green banks. From the air they are wet, from standing height below them one sees grass and hardly any water. Least in Azure and Blackwind.
+- Willowmere's western lake: a straight edge between near and far water, seen from 300 m up. Where the sea meets the new land in the far north-east the coast is a straight line too.
+- Frostpeak, a steep dip beside the way at 3903 E, 2953 N: stretched ground paint.
+- Heavy rain and storm from the air are nearly all flat grey.
 - Blackwind, the blood tower at 2404 W, 3466 S: 2 to 3 m of nothing between its deck and both boardwalks.
 - Cloudrest's east gate: the door of its guardroom stair opens on a strip of river bank, reached only by wading or flying.
 - Cloudrest, the house at 109 E, 69 S: two of its four places cannot be reached.

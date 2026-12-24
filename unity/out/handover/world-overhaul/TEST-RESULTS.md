@@ -2,6 +2,16 @@
 
 Newest first. "Seen" means I looked at the picture from the packaged game. Sound is never proven by a picture.
 
+## 2026-12-24, part B2, five early lands, run b2, pack of 21:56 on the 23rd (Claude Opus 5.6)
+Azure, Willowmere, Blackwind, Frostpeak and Kunlun built again with their insides, all lands joined. Pushed, not deployed. Results in `unity/out/overhaul/b2/`, notes in its `findings.md`.
+- **The new insides, walked in the game:** all pass but two. The three ward bell towers stop the walker 0.5 m short, at the clerk's stool. Riding up to the cloud pagoda's door stops 5.1 m short.
+- **Mines and caves:** 28 of 28. With the old water 10 of them fail, as they must.
+- **Weather** 17 of 17, none falls indoors. **Fights** 28 of 28; without the see-through leaves the one in the wood fails, as it must. **People** 136 of 136, the tiger never stands in anybody. **Older saves** 9 of 9.
+- **Stories:** Azure 10, Willowmere 12, Blackwind 11, Frostpeak 19, Kunlun 18, all pass. Walks over all borders clear. Azure's 75 kept places 0 wrong. 0 exceptions.
+- **Crafts:** 25 of 26. At the teahouse stove the test's walker backed into the stool behind it and so never left the stove. That is the test's way out, not the player's. A first run with the wrong save ("16 wrong") counts for nothing.
+- **Seen by me:** some 400 pictures on sheets, the doubtful ones at full size. **Seen by a sub-agent:** all 24 sheets and 46 pictures at full size, 20 findings, none that stops one playing.
+- **Not checked:** frame times against the pack before (with B3a's). The story pictures of four lands were overwritten and not seen. Sounds. Nothing played by hand.
+
 ## 2026-12-23, part B1, Red Dust and its insides, run b1, packs of 12:36 and 14:27 (Claude Opus 5.6)
 Red Dust built three times (the last at 13:23), all lands joined, three new caverns. Save version 170. Pushed, not deployed. Results in `unity/out/overhaul/b1/`. The good pack is the second: 4,310 MB, 0 errors.
 - **Unity:** borders 386 edges, 0 over 2 cm. 728 people, 0 stuck, 0 without a way home, worst 0.17 m off the ground. Ways 278, 0 cut short. The view is blocked in 21 of 21,152 looks.
