@@ -143,17 +143,8 @@ namespace AscendantDao.Game
             Refresh(engine.View);
         }
 
-        /// <summary>The cultivator's own pages, which the engine writes and Folk.cs draws. A page that is not open to them yet says what opens it.</summary>
-        void Things()
-        {
-            hud.CloseAll(); menu = null;
-            var m = hud.OpenMenu("What is yours", null, 900);
-            foreach (var x in new[] { new[] { "bag", "Your storage ring" }, new[] { "arts", "Your manual and your arts" }, new[] { "home", "Your home" }, new[] { "read", "Something to read" } })
-            {
-                string name = x[0]; var b = hud.Button(m, x[1], () => { hud.CloseAll(); if (Folk.Here != null) Folk.Here.Own(name); }); b.name = name;
-            }
-            hud.Button(m, "Back", () => Open(null)).name = "back";
-        }
+        /// <summary>The cultivator's own pages. The engine writes the list of them too (src/steam/doors.ts, OWN), so a page added there needs nothing here.</summary>
+        void Things() { hud.CloseAll(); menu = null; if (Folk.Here != null) Folk.Here.Own("all"); }
 
         static void Say(Text t, string s)
         {

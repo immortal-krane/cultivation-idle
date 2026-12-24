@@ -1,13 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as steam from './engine';
 import type { Came, Page } from './page';
+import { FORM_TIER, FORM_USES, formable, formId, formUseKey } from '../data/artForms';
+import { CREATED_ART_COST, CREATED_ART_MAX, CREATED_ART_REALM } from '../data/createdArts';
 import { MASTERY_TIERS, PATHS, TECHNIQUE_LIST, TECHNIQUES } from '../data/combat';
+import { DAOS, MAX_DAO_LEVEL, type DaoId } from '../data/daos';
 import { MANUAL_LIST, MANUALS } from '../data/manuals';
 import { realmTitle } from '../data/realms';
 import type { PathId } from '../data/types';
+import { howToAwaken } from '../data/techniqueSources';
 import { UNLOCK_BY_KEY } from '../data/unlocks';
 import { upgradeRaw } from '../engine/save';
 import type { GameState } from '../engine/state';
+import { createdArts } from '../engine/systems/createdArts';
 import { manualCompatibility } from '../engine/systems/cultivation';
 
 // Their manual and the arts on their belt, pressed as the client presses them.
@@ -57,7 +62,7 @@ function walk(first: Page): Page[] {
   const queue = [...first.buttons];
   while (queue.length) {
     const b = queue.shift()!;
-    if (seen.has(b.id) || !b.can || /^(put|out|up|down|follow)\b/.test(b.id)) continue;
+    if (seen.has(b.id) || !b.can || /^(put|out|up|down|follow|take|learn|make|setNew|setWear|setPart|setWrite|setForget)(:|$)/.test(b.id)) continue;
     seen.add(b.id);
     const page = answer(b.id).page!;
     pages.push(page);
@@ -208,6 +213,136 @@ describe('the manual and the arts in the Steam world', () => {
     expect(kinds.buttons.find((b) => b.id.startsWith('list:any:jian:strike'))!.label).toContain(`(${rows.length})`);
   });
 
+  it('walks another awakened path, with the belt kept on each, and never one that sleeps', () => {
+    open((s) => (s.player.loadouts.dao = [SABRE, null, null, null]));
+    const first = answer(press(speak(), 'more').id).page!;
+    const ways = answer(press(first, 'ways:').id).page!;
+    expect(ways.title).toBe(PATHS.jian.name);
+    expect(ids(ways)).toContain('way:dao');
+    expect(ids(ways)).not.toContain('way:jian');
+    const asleep = answer(press(ways, 'asleep:').id).page!;
+    const sleeping = press(asleep, 'way:').id.split(':')[1] as PathId;
+    const shut = answer(`way:${sleeping}`).page!;
+    expect(shut.notes).toContain(howToAwaken(sleeping));
+    expect(ids(shut)).toEqual(['asleep:0']);
+    const before = state().player;
+    for (const p of [sleeping, 'jian', 'toString', '', '__proto__']) answer(`take:${p}`);
+    expect(state().player).toEqual(before);
+    const id = press(answer('way:dao').page, 'take:').id;
+    expect(state().player.activePath).toBe('jian');
+    const done = answer(id);
+    expect(done.page!.buttons[1].id).toBe('slot:0');
+    expect(done.toast).not.toBe('');
+    const after = state().player;
+    expect(after.activePath).toBe('dao');
+    expect(after.loadout[0]).toBe(SABRE);
+    expect(after.loadouts.jian).toEqual(before.loadout);
+    answer(id);
+    expect(state().player).toEqual(after);
+    expect(upgradeRaw(JSON.parse(steam.row('')), 'cloud').player.activePath).toBe('dao');
+  });
+
+  it('learns a changed form an art offers, keeps the original, and only once', () => {
+    const base = NEAR.find((id) => formable(TECHNIQUES[id]))!;
+    const ready = (uses: number) => open((s) => {
+      s.techniqueMastery[base] = 1e9;
+      s.stats[formUseKey(base)] = uses;
+      s.player.loadout = [base, null, null, null];
+      s.player.loadouts.jian = [...s.player.loadout];
+    });
+    ready(FORM_USES - 1);
+    const early = answer('slot:0').page!;
+    expect(early.notes.join(' ')).toContain(`${FORM_USES - 1} of ${FORM_USES} blows`);
+    expect(early.notes.join(' ')).not.toContain(MASTERY_TIERS[FORM_TIER].name + '.');
+    expect(ids(early).some((id) => id.startsWith('forms'))).toBe(false);
+    let before = state().player.learnedTechniques;
+    answer(`learn:0:0:swift:${base}`);
+    expect(state().player.learnedTechniques).toEqual(before);
+    ready(FORM_USES);
+    before = state().player.learnedTechniques;
+    const forms = answer(press(answer('slot:0').page, 'forms:').id).page!;
+    check([forms]);
+    const learn = press(forms, 'learn:').id;
+    const kind = learn.split(':')[3];
+    for (const odd of [`learn:0:0:toString:${base}`, `learn:0:0:${kind}:${FAR}`, 'learn:0:0', `learn:0:0:${kind}:constructor`]) answer(odd);
+    expect(state().player.learnedTechniques).toEqual(before);
+    const made = answer(learn);
+    const form = formId(kind as never, base);
+    expect(made.page!.title).toBe(TECHNIQUES[form].name);
+    expect(state().player.learnedTechniques).toEqual([...before, form]);
+    expect(state().player.loadout[0]).toBe(base);
+    answer(learn);
+    expect(state().player.learnedTechniques).toEqual([...before, form]);
+    expect(upgradeRaw(JSON.parse(steam.row('')), 'cloud').player.learnedTechniques).toContain(form);
+  });
+
+  it('makes an art of their own from two mastered Daos, after asking, for what it costs, and no more than the life allows', () => {
+    const daos = ['fire', 'wood', 'water'] as DaoId[];
+    const maker = (realm: number, fragments: number, know = daos) => open((s) => {
+      s.player.realm = realm;
+      for (const d of know) s.daos[d] = { ...s.daos[d], level: MAX_DAO_LEVEL };
+      s.bank[CREATED_ART_COST.itemId] = fragments;
+    });
+    // Two realms before it opens the page is there and makes nothing; before that it is not spoken of.
+    maker(CREATED_ART_REALM - 3, 99);
+    expect(ids(answer('more').page!)).not.toContain('own');
+    answer(`make:${daos[0]}:${daos[1]}:-:-`);
+    maker(CREATED_ART_REALM - 1, 99);
+    expect(ids(answer('more').page!)).toContain('own');
+    const early = answer(`craft:${daos[0]}:${daos[1]}`).page!;
+    expect(early.notes.join(' ')).toContain(`Opens at ${realmTitle(CREATED_ART_REALM)}`);
+    expect(ids(early).some((id) => id.startsWith('sure'))).toBe(false);
+    answer(`make:${daos[0]}:${daos[1]}:-:-`);
+    expect(createdArts(state())).toEqual([]);
+    maker(CREATED_ART_REALM, CREATED_ART_COST.qty - 1);
+    answer(`make:${daos[0]}:${daos[1]}:-:-`);
+    expect(createdArts(state())).toEqual([]);
+
+    maker(CREATED_ART_REALM, 99);
+    const held = () => state().bank[CREATED_ART_COST.itemId];
+    const own = answer('own').page!;
+    const second = answer(press(answer(press(own, 'first').id).page, `second:${daos[0]}`).id).page!;
+    expect(ids(second)).not.toContain(`craft:${daos[0]}:${daos[0]}`);
+    const craft = answer(press(second, `craft:${daos[0]}:${daos[1]}`).id).page!;
+    const gain = answer(press(answer(press(craft, 'price').id).page, 'gain:').id).page!;
+    const traded = answer(press(gain, 'craft:').id).page!;
+    const sure = answer(press(traded, 'sure:').id).page!;
+    check([own, second, craft, gain, traded, sure]);
+    expect(sure.text.join(' ')).toContain(`It takes ${CREATED_ART_COST.qty}`);
+    for (const odd of [`make:${daos[0]}:${daos[0]}:-:-`, 'make:toString:fire:-:-', `make:${daos[0]}:sword:-:-`, 'make', 'gain:x:y:z']) answer(odd);
+    expect(createdArts(state())).toEqual([]);
+    expect(held()).toBe(99);
+    const id = press(sure, 'make:').id;
+    const made = answer(id);
+    const [art] = createdArts(state());
+    expect(made.page!.title).toBe(TECHNIQUES[art].name);
+    expect(held()).toBe(99 - CREATED_ART_COST.qty);
+    answer(id);
+    expect(createdArts(state())).toEqual([art]);
+    expect(held()).toBe(99 - CREATED_ART_COST.qty);
+    for (const [a, b] of [[0, 1], [1, 0], [2, 0], [0, 2]]) answer(`make:${daos[a]}:${daos[b]}:-:-`);
+    expect(createdArts(state())).toHaveLength(CREATED_ART_MAX);
+    expect(held()).toBe(99 - CREATED_ART_COST.qty * CREATED_ART_MAX);
+    const full = answer('own').page!;
+    expect(ids(full)).not.toContain('first:0');
+    expect(ids(full).filter((x) => x.startsWith('art:'))).toHaveLength(CREATED_ART_MAX);
+    expect(createdArts(upgradeRaw(JSON.parse(steam.row('')), 'cloud'))).toEqual(createdArts(state()));
+  });
+
+  it('comes to the sets they keep, and back to this page', () => {
+    open();
+    const sets = answer(press(answer('more').page, 'sets').id).page!;
+    expect(ids(sets)).toEqual(['setNew:0', 'more']);
+    const set = answer('setNew:0').page!;
+    expect(state().gearSets).toHaveLength(1);
+    const before = state();
+    answer(press(speak(), 'slot:0').id);
+    answer(`out:0:${before.player.loadout[0]}`);
+    expect(state().player.loadout[0]).toBeNull();
+    answer(press(answer(`set:${press(set, 'setWear').id.slice(8)}`).page, 'setWear').id);
+    expect(state().player.loadout).toEqual(before.player.loadout);
+  });
+
   it('has pages that fit the screen and say everything in letters, with a few arts or with every one', () => {
     open();
     check(walk(speak()));
@@ -216,6 +351,10 @@ describe('the manual and the arts in the Steam world', () => {
         s.player.realm = 8;
         s.player.activePath = path;
         s.player.learnedTechniques = TECHNIQUE_LIST.map((t) => t.id);
+        for (const id of [TECHNIQUE_LIST.find((t) => t.path === path)!.id, NEAR[0]]) {
+          s.techniqueMastery[id] = 1e9;
+          s.stats[formUseKey(id)] = FORM_USES;
+        }
         s.player.learnedManuals = MANUAL_LIST.map((m) => m.id);
         s.player.loadout = [TECHNIQUE_LIST.find((t) => t.path === path)!.id, null, null, null];
       });
@@ -224,6 +363,30 @@ describe('the manual and the arts in the Steam world', () => {
       check(pages);
       // Every art they know and every manual but their own has been read on the way.
       expect(pages.length, path).toBeGreaterThan(TECHNIQUE_LIST.length + MANUAL_LIST.length);
+      expect(pages.some((p) => p.sub === 'A changed form')).toBe(true);
+    }
+    // The end of the road, with every Dao mastered: the making of arts, all the way through.
+    open((s) => {
+      s.player.realm = CREATED_ART_REALM + 2;
+      for (const d of ['fire', 'wood', 'water', 'sword'] as DaoId[]) s.daos[d] = { ...s.daos[d], level: MAX_DAO_LEVEL };
+      s.bank[CREATED_ART_COST.itemId] = 50;
+    });
+    const pages = walk(answer('own').page!);
+    check(pages);
+    expect(pages.filter((p) => p.title === 'A drawback').length).toBeGreaterThan(5);
+    // And every Dao there is, on the pages that list them.
+    open((s) => {
+      s.player.realm = CREATED_ART_REALM;
+      for (const d of Object.keys(DAOS) as DaoId[]) s.daos[d] = { ...s.daos[d], level: MAX_DAO_LEVEL };
+    });
+    for (const list of ['first', 'second:fire']) {
+      let page = answer(`${list}:0`).page!;
+      for (let i = 0; i < 40; i++) {
+        check([page]);
+        const more = page.buttons.find((b) => b.label.startsWith('More'));
+        if (!more || more.id.endsWith(':0')) break;
+        page = answer(more.id).page!;
+      }
     }
   }, 300_000);
 });

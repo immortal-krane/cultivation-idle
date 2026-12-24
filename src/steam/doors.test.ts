@@ -7,6 +7,7 @@ import { ELDERS } from '../data/sectElders';
 import { REGION_MAP_BY_ID } from '../data/map';
 import { marketStock, SETTLEMENT_BY_ID, SETTLEMENTS } from '../data/settlements';
 import { doctorFee } from '../data/aroundFights';
+import { UNLOCKS } from '../data/unlocks';
 import { upgradeRaw } from '../engine/save';
 import type { GameState } from '../engine/state';
 import { boardFor } from '../engine/systems/wilds';
@@ -49,7 +50,7 @@ function walk(kind: string, id: string, first: Page): Page[] {
   const queue = [...first.buttons];
   while (queue.length) {
     const b = queue.shift()!;
-    if (seen.has(b.id) || !b.can || /^(take|part|junkAll|doctor|order|listen|forget|hand|accept|drop|join|gone|claim|abandon|newBoard|reroll|promote|stand)\b/.test(b.id)) continue;
+    if (seen.has(b.id) || !b.can || /^(take|part|junkAll|doctor|order|listen|forget|hand|accept|drop|join|gone|claim|abandon|newBoard|reroll|promote|stand)\b|^hidden>(wait|duel|sweep|cut|risk|fight|buy|step|dare)/.test(b.id)) continue;
     seen.add(b.id);
     const page = answer(kind, id, b.id).page!;
     pages.push(page);
@@ -126,9 +127,13 @@ describe('the doors of the Steam world', () => {
   it('knows a keeper by their counter, whatever they look like, and leaves everybody else to talk', () => {
     open();
     expect(near('towns', 'azureFoothills|farmer|5|keep').line).toBe('Trade with them');
-    for (const look of ['farmer', 'merchant', 'auctioneer', 'discipleMale']) expect(near('towns', `azureFoothills|${look}|5`).line).toBe('Speak');
+    for (const look of ['farmer', 'porter', 'oldMan', 'discipleMale']) expect(near('towns', `azureFoothills|${look}|5`).line).toBe('Speak');
     expect(near('towns', 'azureFoothills|teaMaster|5').line).toBe('Sit down for tea');
     expect(near('towns', 'azureFoothills|host|5').line).toBe('Ask what the kitchen has');
+    expect(near('towns', 'azureFoothills|scholar|5').line).toBe('Ask about the craft unions');
+    expect(near('towns', 'azureFoothills|merchant|5').line).toBe('Ask what the caravans brought');
+    expect(near('towns', 'azureFoothills|monk|5').line).toBe('Ask about the festivals');
+    expect(near('towns', 'redDust|auctioneer|5').line).toBe('Ask what goes under the hammer');
     // No market in the engine's Valley: whoever keeps a stall there only talks.
     expect(near('towns', 'soulValley|stallholder|5').line).toBe('Speak');
   });
@@ -141,6 +146,19 @@ describe('the doors of the Steam world', () => {
     expect(state().buffs.some((b) => b.id === 'poisoned')).toBe(false);
     expect(before - state().spiritStones).toBe(doctorFee(1));
     expect(after.page!.buttons.some((b) => b.id === 'doctor')).toBe(false);
+  });
+
+  it('is asked at the counter where a thing is found, and comes back to the counter', () => {
+    open();
+    const ask = answer('towns', KEEPER, press(speak('towns', KEEPER).page, 'ask').id).page!;
+    expect(ask.title).toBe('Ask where something is found');
+    const ores = answer('towns', KEEPER, press(ask, 'ask:of:azureFoothills:ore').id).page!;
+    const told = answer('towns', KEEPER, press(ores, 'ask:it:').id).page!;
+    expect(told.title).toBe(ITEMS.copper_ore.name);
+    expect(told.text[0]).toMatch(/^“.+”$/);
+    expect(answer('towns', KEEPER, press(ask, 'home').id).page!.title).toBe('The market');
+    // Nobody but the market's keeper is asked.
+    expect(answer('towns', GUARD, 'ask').page!.title).toBe('The request board');
   });
 
   it('serves tea and one rumour a day', () => {
@@ -157,6 +175,20 @@ describe('the doors of the Steam world', () => {
     answer('towns', tea, 'listen');
     expect(state().wilds!.rumours).toHaveLength(1);
     expect(answer('towns', tea, press(heard.page, 'forget:').id).page!.buttons.some((b) => b.id.startsWith('forget'))).toBe(false);
+  });
+
+  it('hears from the tea master what the land hides, does there what their own page does, and comes back to the tea', () => {
+    open((s) => { s.player.realm = 8; });
+    const tea = 'azureFoothills|teaMaster|2';
+    const told = answer('towns', tea, press(speak('towns', tea).page!, 'hidden>').id).page!;
+    const own = speak('self', 'hidden').page!;
+    expect([told.title, told.text]).toEqual([own.title, own.text]);
+    expect(told.buttons.map((b) => b.id)).toEqual([...own.buttons.map((b) => `hidden>${b.id}`), 'home']);
+    const stones = answer('towns', tea, 'hidden>stones').page!;
+    expect(stones.title).toBe(answer('self', 'hidden', 'stones').page!.title);
+    expect(answer('towns', tea, 'hidden>home').page!.title).toBe(told.title);
+    expect(press(answer('towns', tea, 'home').page!, 'hidden>').label).toBe('Ask what this land hides');
+    expect(speak('towns', KEEPER).page!.buttons.some((b) => b.id.startsWith('hidden'))).toBe(false);
   });
 
   it('takes a request from the board, pays it once when the goods are handed over, and keeps it through a save', () => {
@@ -179,6 +211,22 @@ describe('the doors of the Steam world', () => {
     answer('towns', GUARD, `accept:${wants.id}`);
     expect(state().spiritStones).toBe(before + wants.pay);
     expect(state().wilds!.requests).toHaveLength(0);
+  });
+
+  it('asks the board’s guard what threatens the town, after a press on the board too, and comes back to it', () => {
+    open();
+    const board = speak('towns', GUARD).page!;
+    const taken = answer('towns', GUARD, press(board, 'accept:').id).page!;
+    for (const page of [board, taken]) {
+      const watch = answer('towns', GUARD, press(page, 'watch>').id).page!;
+      expect(watch.sub).toBe('What the watch knows');
+      const deeper = answer('towns', GUARD, press(watch, 'watch>prowl').id).page!;
+      const again = answer('towns', GUARD, press(deeper, 'watch>home').id).page!;
+      expect(again).toEqual(watch);
+      const back = answer('towns', GUARD, press(again, 'home').id).page!;
+      expect(back.title).toBe('The request board');
+      expect(back.buttons.some((b) => b.id === 'watch>')).toBe(true);
+    }
   });
 
   it('takes a disciple in by the exam, asked twice, and only by the sect’s own rules', () => {
@@ -250,6 +298,33 @@ describe('the doors of the Steam world', () => {
     expect(state().sect.id).toBeNull();
     expect(gone.page!.notes.join(' ')).toContain('do not open to you again');
     expect(press(answer('elder', HEAD, 'ask').page, 'exam').can).toBe(false);
+  });
+
+  it('lists their own pages in three parts, those that are open and the next to open, and each leads to its page and back', () => {
+    const own = (b: string) => answer('self', 'all', b).page!;
+    open((s) => { s.player.realm = 0; s.player.stage = 1; });
+    const few = speak('self', 'all').page!;
+    expect(few.buttons.length).toBeLessThanOrEqual(3);
+    for (const b of few.buttons) expect(own(b.id).notes.length, b.id).toBeLessThanOrEqual(1);
+    open((s) => { s.player.realm = 8; s.tutorial.announced = UNLOCKS.map((u) => u.key); });
+    const parts = speak('self', 'all').page!.buttons;
+    expect(parts.map((b) => b.id)).toEqual(['part:self', 'part:house', 'part:road']);
+    const titles = new Map<string, string>();
+    for (const part of parts) {
+      const page = own(part.id);
+      expect(page.buttons.length).toBeLessThanOrEqual(12);
+      expect(page.buttons.at(-1)!.id).toBe('all');
+      for (const b of page.buttons.slice(0, -1)) {
+        const opened = own(b.id);
+        expect(titles.has(b.id), b.id).toBe(false);
+        titles.set(b.id, opened.title);
+        for (const x of opened.buttons) expect(x.id.startsWith(`${b.id}>`), x.id).toBe(true);
+        expect(opened.title).toBe(speak('self', b.id).page!.title);
+      }
+    }
+    expect([...titles.keys()]).toEqual(['deeds', 'bag', 'arts', 'body', 'soul', 'sit', 'treasure', 'read', 'home', 'people', 'line', 'beast', 'gu', 'clan', 'ownSect', 'delve', 'fight', 'boss', 'hidden']);
+    expect(own('all').title).toBe('What is yours');
+    for (const bad of ['part:', 'part:constructor', 'part:toString', 'constructor', 'gone>x', '']) expect(() => answer('self', 'all', bad), bad).not.toThrow();
   });
 
   it('has a page for every town and every old sect that fits the screen and says everything in letters', () => {

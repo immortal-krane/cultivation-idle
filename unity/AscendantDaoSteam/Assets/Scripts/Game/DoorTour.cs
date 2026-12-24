@@ -153,11 +153,14 @@ namespace AscendantDao.Game
             }
 
             // Their own pages, from the Cultivation menu.
-            foreach (string name in new[] { "bag", "arts", "home", "read" })
+            foreach (string both in new[] { "self:bag", "self:arts", "self:treasure", "self:read", "house:home", "house:gu", "house:clan", "house:ownSect", "road:delve", "road:boss", "road:hidden" })
             {
+                string part = "part:" + both.Split(':')[0], name = both.Split(':')[1];
                 yield return Tap(Key.Tab, 1f); var things = Buttons.FirstOrDefault(b => { var t = b.GetComponentInChildren<Text>(); return t != null && t.text == "What is yours"; });
                 if (things == null) { Say(false, "the Cultivation menu has \"What is yours\""); k.Hud.CloseAll(); continue; }
-                things.onClick.Invoke(); yield return new WaitForSeconds(0.6f); yield return Press(name); Fits("your own page \"" + name + "\""); yield return Shot("own-" + name);
+                things.onClick.Invoke(); yield return new WaitForSeconds(0.6f); if (!Buttons.Any(b => b.name == part)) { said.Add("own page \"" + name + "\": its part is not open to this cultivator yet"); k.Hud.CloseAll(); continue; }
+                yield return Press(part); Fits("the list \"" + part + "\""); if (!Buttons.Any(b => b.name == name)) { said.Add("own page \"" + name + "\": not open to this cultivator yet"); k.Hud.CloseAll(); continue; }
+                yield return Press(name); Fits("your own page \"" + name + "\""); yield return Shot("own-" + name);
                 var on = Buttons.FirstOrDefault(b => b.interactable && b.name != "leave"); if (on != null) { on.onClick.Invoke(); yield return new WaitForSeconds(1f); Fits("and one press deeper (" + on.name + ")"); yield return Shot("own-" + name + "-deeper"); }
                 k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f);
             }

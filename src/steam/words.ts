@@ -30,7 +30,10 @@ export const STEAM_LINES: { was: string; now: string }[] = [
   { was: 'and climbed the cliffs beside it instead', now: 'and went up the cliffs their own way instead' },
 ];
 
-const CHANGES = [...Object.entries(STEAM_HINTS).map(([id, now]) => ({ was: HIDDEN_PLACE_BY_ID[id].hint, now })), ...STEAM_LINES];
+/** Where the website names a page of its own, and what does the same here. */
+const STEAM_PAGES = [{ was: 'Meet them from the Combat page within', now: 'Ask a guard who keeps a board to let you hold the gate, within' }];
+
+const CHANGES = [...Object.entries(STEAM_HINTS).map(([id, now]) => ({ was: HIDDEN_PLACE_BY_ID[id].hint, now })), ...STEAM_LINES, ...STEAM_PAGES];
 
 /** A line of the website's as Steam tells it: the same, but for the few above. */
 export const steamWords = (text: string): string => CHANGES.reduce((t, c) => (t.includes(c.was) ? t.replace(c.was, c.now) : t), text);

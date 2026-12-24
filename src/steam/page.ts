@@ -20,7 +20,7 @@ export const came = (c: Partial<Came>): Came => ({ toast: '', says: '', page: nu
 export const button = (id: string, label: string, under = '', can = true): Button => ({ id, label, under, can });
 
 /** The client's letters have no pictures in them. */
-export const plain = (t: string): string => t.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').replace(/ {2,}/g, ' ').trim();
+export const plain = (t: string): string => t.replace(/[\p{Extended_Pictographic}\u{2600}-\u{27BF}]|\u{FE0F}|\u{200D}/gu, '').replace(/ {2,}/g, ' ').trim();
 
 /** Press something of the website's, and what came of it in the Chronicle's own words. */
 export function chronicled(g: Game, press: () => void): string {

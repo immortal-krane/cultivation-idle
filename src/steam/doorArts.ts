@@ -5,13 +5,18 @@
 // A button's id is its page and what it is about, parted by colons, an art's id last (a changed form's has colons of its
 // own): "art:<slot or any>:<page>:<art>". The slot is the one they are filling, or "any" when they only look.
 import { AMMO } from '../data/ammo';
+import { FORM_TIER, FORM_USES, formable, formId, FORMS, type FormKind } from '../data/artForms';
 import { NATURES } from '../data/blowNatures';
 import { MASTERY_TIERS, PATHS, TECHNIQUE_LIST } from '../data/combat';
+import { CREATED_ART_COST, CREATED_ART_MAX, CREATED_ART_REALM, DAO_FACETS, DRAWBACKS, EXTRAS, type ArtTrade, type Drawback, type Extra } from '../data/createdArts';
+import { ALL_DAO_ORDER, DAO_LEVEL_NAMES, DAOS, MAX_DAO_LEVEL, type DaoId } from '../data/daos';
 import { GRADE_INFO } from '../data/grades';
+import { itemName } from '../data/itemNames';
 import { MANUAL_LIST, MANUALS } from '../data/manuals';
 import { REALMS, realmTitle } from '../data/realms';
 import { ELEMENT_INFO } from '../data/roots';
 import { ROLE_ORDER, ROLES, roleOf, type TechniqueRole } from '../data/techniqueFamilies';
+import { howToAwaken } from '../data/techniqueSources';
 import type { CultivationManualDef, PathId, TechniqueDef } from '../data/types';
 import { UNLOCK_BY_KEY } from '../data/unlocks';
 import { MISMATCH_POTENCY } from '../data/weapons';
@@ -19,11 +24,13 @@ import type { Game } from '../engine/game';
 import { pathLevel } from '../engine/modifiers';
 import { amount } from '../engine/numText';
 import type { GameState } from '../engine/state';
-import { ownArts } from '../engine/systems/artForms';
+import { formProgress, formsOffered, ownArts } from '../engine/systems/artForms';
 import { beltSize } from '../engine/systems/beyondPath';
-import { masteryEffectMult, masteryTier, masteryUses, techniqueQiCost, techniqueReached } from '../engine/systems/combat';
+import { isPathAwakened, masteryEffectMult, masteryTier, masteryUses, pathDaos, techniqueQiCost, techniqueReached } from '../engine/systems/combat';
+import { createdArts, previewArt } from '../engine/systems/createdArts';
 import { manualCompatibility } from '../engine/systems/cultivation';
 import { artCooldown, beltArt } from '../engine/systems/hunt';
+import { itemCount } from '../engine/systems/inventory';
 import { beltSlotShortfall } from '../engine/systems/loadout';
 import { compatRoot, originElement, twinFreeSwitch } from '../engine/systems/namedRoots';
 import { artBeltsLine } from '../engine/systems/secondPath';
@@ -35,6 +42,7 @@ import { manualsShown } from '../ui/manualOrder';
 import { modifierChange } from '../ui/MethodSource';
 import { byGradeThenName } from '../ui/pages/techniqueOrder';
 import { techniqueEffects } from '../ui/techniqueEffects';
+import { setsButton, setsPress } from './doorBag';
 import { button, came, chronicled, LONG, plain, type Button, type Came, type Page } from './page';
 
 const open = (s: GameState): boolean => isUnlocked(s, 'techniques');
@@ -59,6 +67,7 @@ export function artsHome(g: Game): Page {
       return button(`slot:${i}`, `${i + 1}. ${t ? plain(t.name) : 'Empty'}`, t ? inShort(s, t) : 'Choose an art for it');
     }),
     button('known:any', `All the arts you know (${known(s).length})`),
+    button('more', 'Your path, your sets, and arts of your own'),
   );
   return page;
 }
@@ -68,6 +77,9 @@ export function artsPress(g: Game, id: string): Came {
   const [verb, a = '', b = '', ...rest] = id.split(':');
   const show = (page: Page, toast = ''): Came => came({ toast, page });
   if (!open(s)) return show(artsHome(g));
+  const sets = setsPress(g, id, 'more') ?? pathPress(g, id) ?? ownPress(g, id);
+  if (sets) return sets;
+  if (verb === 'more') return show(morePage(g));
   if (verb === 'manual') return show(manualPage(g));
   if (verb === 'manuals') return show(manualsPage(g, whole(a)));
   if (verb === 'method') return show(methodPage(g, whole(a), b));
@@ -82,6 +94,14 @@ export function artsPress(g: Game, id: string): Came {
   if (verb === 'others') return show(pathsPage(g, whole(a)));
   if (verb === 'list' && isPath(b)) return show(listPage(g, at, b, rest[0] ?? '', whole(rest[1])));
   if (verb === 'art') return show(artPage(g, at, whole(b), rest.join(':')));
+  if (verb === 'forms') return show(formsPage(g, at, whole(b), rest.join(':')));
+  if (verb === 'learn') {
+    const base = rest.slice(1).join(':');
+    const kind = rest[0];
+    if (!isForm(kind) || !offersOf(s, base).includes(kind)) return show(artPage(g, at, whole(b), base));
+    const toast = chronicled(g, () => g.learnForm(base, kind));
+    return show(artPage(g, at, whole(b), formId(kind, base)), toast);
+  }
   if (at !== null) {
     const art = [b, ...rest].join(':');
     const t = known(s).find((x) => x.id === art);
@@ -237,9 +257,10 @@ function slotPage(g: Game, at: number): Page {
   const it = says(s, t);
   const short = beltSlotShortfall(s, t);
   return {
-    title: plain(t.name), sub: `Slot ${at + 1}. ${it.sub}`, text: it.text, notes: [...it.notes, ...(short ? [short] : [])],
+    title: plain(t.name), sub: `Slot ${at + 1}. ${it.sub}`, text: it.text, notes: [...it.notes, ...(short ? [short] : []), ...formNotes(s, t)],
     buttons: [
       button(`known:${at}`, 'Put another art here'),
+      ...formButton(s, t, at, 0),
       ...(at > 0 ? [button(`up:${at}:${t.id}`, `Move it to slot ${at}`)] : []),
       ...(at < beltSize(s) - 1 ? [button(`down:${at}:${t.id}`, `Move it to slot ${at + 2}`)] : []),
       button(`out:${at}:${t.id}`, 'Take it off your belt'),
@@ -317,7 +338,191 @@ function artPage(g: Game, at: number | null, n: number, id: string): Page {
     return button(`put:${i}:${id}`, `Put it in slot ${i + 1}`, words, i !== on);
   };
   return {
-    title: plain(t.name), sub: it.sub, text: it.text, notes: [...it.notes, ...(why ? [why.endsWith('.') ? why : `${why}.`] : [])],
-    buttons: [...(why ? [] : slots.map(seatFor)), button(`list:${seat(at)}:${path}:${ofPath(s, path).length > LONG ? roleOf(t) : ''}:${n}`, 'Back')],
+    title: plain(t.name), sub: it.sub, text: it.text, notes: [...it.notes, ...(why ? [why.endsWith('.') ? why : `${why}.`] : []), ...formNotes(s, t)],
+    buttons: [...(why ? [] : slots.map(seatFor)), ...formButton(s, t, at, n), button(`list:${seat(at)}:${path}:${ofPath(s, path).length > LONG ? roleOf(t) : ''}:${n}`, 'Back')],
   };
 }
+
+// ---- A changed form of an art: learned beside the original, which is kept
+
+const isForm = (t: string | undefined): t is FormKind => !!t && Object.hasOwn(FORMS, t);
+/** The changed forms an art they know offers now. */
+function offersOf(s: GameState, id: string): FormKind[] {
+  const t = known(s).find((x) => x.id === id);
+  return t ? formsOffered(s, t) : [];
+}
+const formButton = (s: GameState, t: TechniqueDef, at: number | null, n: number): Button[] => (formsOffered(s, t).length ? [button(`forms:${seat(at)}:${n}:${t.id}`, 'It offers a changed form', 'The original is kept')] : []);
+/** How far an art is toward a changed form, once it is on the way to one. */
+function formNotes(s: GameState, t: TechniqueDef): string[] {
+  if (!formable(t) || formsOffered(s, t).length) return [];
+  const { uses, perfected } = formProgress(s, t);
+  if ((!uses && !perfected) || (Object.keys(FORMS) as FormKind[]).every((k) => s.player.learnedTechniques.includes(formId(k, t.id)))) return [];
+  return [`Toward a changed form: ${Math.min(uses, FORM_USES)} of ${FORM_USES} blows landed on bosses or foes above you${perfected ? '' : `, and ${MASTERY_TIERS[FORM_TIER].name}`}.`];
+}
+
+function formsPage(g: Game, at: number | null, n: number, id: string): Page {
+  const s = g.state;
+  const t = known(s).find((x) => x.id === id);
+  const offered = offersOf(s, id);
+  if (!t || !offered.length) return artPage(g, at, n, id);
+  return {
+    title: plain(t.name), sub: 'A changed form', text: ['Used in earnest, it offers a changed form of itself. The original is kept, and either can go on your belt.'], notes: [],
+    buttons: [...offered.map((k) => button(`learn:${seat(at)}:${n}:${k}:${id}`, `Learn the ${FORMS[k].name}`, FORMS[k].says.replace(/^./, (c) => c.toUpperCase()))), button(`art:${seat(at)}:${n}:${id}`, 'Back')],
+  };
+}
+
+// ---- Their martial path, the sets they keep (doorBag.ts) and the arts they make themselves
+
+/** The website shows the making of arts two realms before it opens. */
+const ownShown = (s: GameState): boolean => s.player.realm >= CREATED_ART_REALM - 2 && isUnlocked(s, 'dao');
+
+function morePage(g: Game): Page {
+  const s = g.state;
+  return {
+    title: 'Your path, your sets, and arts of your own', sub: '', text: [], notes: [],
+    buttons: [
+      button('ways:0', 'Your martial path', PATHS[s.player.activePath].name),
+      setsButton(s),
+      ...(ownShown(s) ? [button('own', 'Arts of your own', `${createdArts(s).length} of ${CREATED_ART_MAX} made this life`)] : []),
+      button('home', 'Back'),
+    ],
+  };
+}
+
+/** A press about their path, or null when the button is not one of these. */
+function pathPress(g: Game, id: string): Came | null {
+  const s = g.state;
+  const [verb, a = ''] = id.split(':');
+  const show = (page: Page, toast = ''): Came => came({ toast, page });
+  if (verb === 'ways') return show(waysPage(g, whole(a)));
+  if (verb === 'asleep') return show(asleepPage(g, whole(a)));
+  if (verb === 'way') return show(isPath(a) ? wayPage(g, a) : waysPage(g, 0));
+  if (verb !== 'take') return null;
+  if (!isPath(a) || a === s.player.activePath || !isPathAwakened(s, a)) return show(waysPage(g, 0));
+  return show(artsHome(g), chronicled(g, () => g.setActivePath(a)) || `You walk ${PATHS[a].name} now.`);
+}
+
+const paths = (): PathId[] => Object.keys(PATHS) as PathId[];
+const perLevel = (p: PathId): string => PATHS[p].perLevel.map((m) => describeModifier(m.key, m.value)).join(', ');
+const feeds = (p: PathId): string => `Kills on it feed the ${pathDaos(p).map((d) => DAOS[d].name).join(' and the ')}.`;
+
+function waysPage(g: Game, n: number): Page {
+  const s = g.state;
+  const mine = PATHS[s.player.activePath];
+  const others = paths().filter((p) => p !== mine.id);
+  const awake = others.filter((p) => isPathAwakened(s, p));
+  const { rows, more } = turn(awake, n, (p) => `ways:${p}`);
+  const asleep = others.length - awake.length;
+  return {
+    title: mine.name, sub: `The path you walk, level ${pathLevel(s, mine.id)} of ${REALMS[s.player.realm].skillCap}`, text: [plain(mine.description)], notes: [`Each level gives ${perLevel(mine.id)}.`, feeds(mine.id)],
+    buttons: [
+      ...rows.map((p) => button(`way:${p}`, PATHS[p].name, `Level ${pathLevel(s, p)}`)), ...more,
+      ...(asleep ? [button('asleep:0', `Paths you have not awakened (${asleep})`)] : []),
+      button('more', 'Back'),
+    ],
+  };
+}
+
+function asleepPage(g: Game, n: number): Page {
+  const { rows, more } = turn(paths().filter((p) => p !== g.state.player.activePath && !isPathAwakened(g.state, p)), n, (p) => `asleep:${p}`);
+  return { title: 'Paths you have not awakened', sub: '', text: rows.length ? [] : ['You have awakened every one.'], notes: [], buttons: [...rows.map((p) => button(`way:${p}`, PATHS[p].name)), ...more, button('ways:0', 'Back')] };
+}
+
+function wayPage(g: Game, p: PathId): Page {
+  const s = g.state;
+  if (p === s.player.activePath) return waysPage(g, 0);
+  const awake = isPathAwakened(s, p);
+  return {
+    title: PATHS[p].name, sub: awake ? `Level ${pathLevel(s, p)} of ${REALMS[s.player.realm].skillCap}` : 'Not awakened', text: [plain(PATHS[p].description)],
+    notes: [`Each level gives ${perLevel(p)}.`, feeds(p), awake ? 'The belt you left on it comes back, and the gear you last fought in on it if you still hold it. The path you leave keeps its own.' : howToAwaken(p)],
+    buttons: [...(awake ? [button(`take:${p}`, 'Walk this path instead')] : []), button(awake ? 'ways:0' : 'asleep:0', 'Back')],
+  };
+}
+
+/** The Daos they have mastered, which an art of their own is made from. */
+const mastered = (s: GameState): DaoId[] => ALL_DAO_ORDER.filter((d) => (s.daos[d]?.level ?? 0) >= MAX_DAO_LEVEL);
+const isDrawback = (t: string): t is Drawback => Object.hasOwn(DRAWBACKS, t);
+const isExtra = (t: string): t is Extra => Object.hasOwn(EXTRAS, t);
+/** What an art of theirs is to be made of. */
+interface Making { a: DaoId; b: DaoId; trade: ArtTrade | null }
+const makingId = (m: Making): string => `${m.a}:${m.b}:${m.trade ? `${m.trade.drawback}:${m.trade.extra}` : '-:-'}`;
+
+/** A press about the arts they make, or null when the button is not one of these. */
+function ownPress(g: Game, id: string): Came | null {
+  const s = g.state;
+  const [verb, a = '', b = '', c = '', d = ''] = id.split(':');
+  if (!['own', 'first', 'second', 'craft', 'price', 'gain', 'sure', 'make'].includes(verb)) return null;
+  const show = (page: Page, toast = ''): Came => came({ toast, page });
+  if (!ownShown(s)) return show(morePage(g));
+  if (verb === 'own') return show(ownPage(g));
+  const all = mastered(s);
+  if (verb === 'first') return show(daoPage(g, null, whole(a)));
+  const first = all.find((x) => x === a);
+  if (!first) return show(ownPage(g));
+  if (verb === 'second') return show(daoPage(g, first, whole(b)));
+  const second = all.find((x) => x === b && x !== first);
+  if (!second) return show(daoPage(g, first, 0));
+  const m: Making = { a: first, b: second, trade: isDrawback(c) && isExtra(d) ? { drawback: c, extra: d } : null };
+  if (verb === 'price') return show(pricePage(m));
+  if (verb === 'gain') return show(isDrawback(c) ? gainPage(m, c) : pricePage(m));
+  const p = previewArt(s, m.a, m.b, m.trade);
+  if (verb === 'craft' || p.blocked || !p.def) return show(craftPage(g, m));
+  const { name } = p.def;
+  if (verb === 'sure') {
+    return show({
+      title: plain(name), sub: 'An art of your own', text: [`Make this art? It takes ${CREATED_ART_COST.qty} ${itemName(CREATED_ART_COST.itemId)}, and it is one of the ${CREATED_ART_MAX} you can make in this life. It cannot be unmade.`],
+      notes: [`You have made ${createdArts(s).length}.`], buttons: [button(`craft:${makingId(m)}`, 'Think again'), button(`make:${makingId(m)}`, 'Make it')],
+    });
+  }
+  const box: { art?: string | null } = {};
+  const toast = chronicled(g, () => { box.art = g.createArt(m.a, m.b, m.trade); });
+  return show(box.art ? artPage(g, null, 0, box.art) : craftPage(g, m), toast);
+}
+
+function ownPage(g: Game): Page {
+  const s = g.state;
+  const made = ownArts(s).filter((t) => createdArts(s).includes(t.id));
+  const n = mastered(s).length;
+  const full = made.length >= CREATED_ART_MAX;
+  return {
+    title: 'Arts of your own', sub: `${made.length} of ${CREATED_ART_MAX} made this life`,
+    text: [`At ${realmTitle(CREATED_ART_REALM)}, two Daos at ${DAO_LEVEL_NAMES[MAX_DAO_LEVEL]} make an art for the path you walk: the first decides how it lands, the second what it does besides.`],
+    notes: [`Each takes ${CREATED_ART_COST.qty} ${itemName(CREATED_ART_COST.itemId)}. You hold ${amount(Math.floor(itemCount(s, CREATED_ART_COST.itemId)))}.`, ...(n < 2 ? [`You have ${n} of the two Daos you need at their highest level.`] : [])],
+    buttons: [...made.map((t) => button(`art:any:0:${t.id}`, plain(t.name), inShort(s, t))), ...(n >= 2 && !full ? [button('first:0', 'Make a new art')] : []), button('more', 'Back')],
+  };
+}
+
+/** The Daos to choose from, for how the art lands, or, once `first` is chosen, for what it does besides. */
+function daoPage(g: Game, first: DaoId | null, n: number): Page {
+  const all = mastered(g.state).filter((d) => d !== first);
+  const { rows, more } = turn(all, n, (p) => (first ? `second:${first}:${p}` : `first:${p}`));
+  const says = (d: DaoId): string => (first ? (DAO_FACETS[d]?.rider?.says ?? 'lends its nature') : (DAO_FACETS[d]?.delivery?.says ?? 'a single strike')).replace(/^./, (c) => c.toUpperCase());
+  return {
+    title: first ? 'What does it do besides?' : 'How does it land?', sub: first ? `${DAOS[first].name}, and a second Dao` : 'The first Dao', text: all.length ? [] : ['You have mastered no other Dao.'], notes: [],
+    buttons: [...rows.map((d) => button(first ? `craft:${first}:${d}` : `second:${d}:0`, DAOS[d].name, says(d))), ...more, button(first ? 'first:0' : 'own', 'Back')],
+  };
+}
+
+function craftPage(g: Game, m: Making): Page {
+  const s = g.state;
+  const p = previewArt(s, m.a, m.b, m.trade);
+  const it = p.def ? says(s, p.def) : { sub: '', text: [], notes: [] };
+  return {
+    title: p.def ? plain(p.def.name) : 'An art of your own', sub: it.sub, text: it.text, notes: [...it.notes.slice(0, 1), ...(p.blocked ? [p.blocked] : [])].map(plain),
+    buttons: [
+      ...(p.blocked ? [] : [button(`sure:${makingId(m)}`, 'Make this art')]),
+      button(`price:${m.a}:${m.b}`, m.trade ? 'Another drawback' : 'Take a drawback for one more effect'),
+      ...(m.trade ? [button(`craft:${m.a}:${m.b}`, 'No drawback')] : []),
+      button(`second:${m.a}:0`, 'Another second Dao'), button('own', 'Back'),
+    ],
+  };
+}
+
+const pricePage = (m: Making): Page => ({
+  title: 'A drawback', sub: 'What it costs', text: ['A drawback buys the art one more effect.'], notes: [],
+  buttons: [...(Object.keys(DRAWBACKS) as Drawback[]).map((k) => button(`gain:${m.a}:${m.b}:${k}`, DRAWBACKS[k].name, `It ${DRAWBACKS[k].says}`)), button(`craft:${m.a}:${m.b}`, 'Back')],
+});
+const gainPage = (m: Making, k: Drawback): Page => ({
+  title: DRAWBACKS[k].name, sub: 'What it buys', text: [`It ${DRAWBACKS[k].says}. For it, one of these.`], notes: [],
+  buttons: [...(Object.keys(EXTRAS) as Extra[]).map((x) => button(`craft:${m.a}:${m.b}:${k}:${x}`, EXTRAS[x].name, `It ${EXTRAS[x].says}`)), button(`price:${m.a}:${m.b}`, 'Back')],
+});
