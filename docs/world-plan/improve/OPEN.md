@@ -15,3 +15,6 @@ Found by the helpers, to be settled before the handover. A line goes when it is 
 - After every approval: `node scripts/ship-spots.mjs`, then `node scripts/ship-map.mjs`, then the engine is packed again.
 - Words that do not belong in this world: weekday names ("on a Tuesday", ghostlightFens.ts), and the like. Search all new files at the end.
 - Houses: a shop has no stock of its own (only which of the market's tables opens first), nothing wears out and so nothing is repaired.
+- Azure: the way to the Terrace is cut off and wants a stair near [1240,1165]; seven judging games in one land may be one or two too many.
+- Azure, to point out to the owner when they read it (new lore): why Lu Changfeng does not draw; the empty nail among the portraits; a false story about the Spur that the elders let stand.
+- Sound: 40 named people share 7 voices; no recordings of a loom, saw, potter's wheel or brush; the Music slider moves nothing; a wolf warns and attacks in one breath.
