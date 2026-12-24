@@ -9,6 +9,7 @@ import type { Task } from '../tasks/types';
 import { check, namesIn, type World } from './faults';
 import { YARD, YARD_ID, YARD_TASKS } from './invented';
 import { loadDrafts, type LandDraft } from './list';
+import { SHIPPED_TASKS } from './shipped';
 import type { Spot } from './types';
 
 const ANOTHER = 'redDust:inventedWell';
@@ -132,7 +133,7 @@ describe('the checker of the places', () => {
 
   it('finds nothing wrong with the activities of the two first lands but that nobody offers them yet', () => {
     const { places } = JSON.parse(readFileSync('shared/world/places.json', 'utf8')) as Pick<World, 'places'>;
-    const all = check(['azureFoothills', 'willowmere'].map((land) => ({ land, spots: [], tasks: DRAFTS.filter((t) => t.land === land), broken: [] })), { ...world(), places, tasks: new Map(TASKS.map((t) => [t.id, t])) });
+    const all = check(['azureFoothills', 'willowmere'].map((land) => ({ land, spots: [], tasks: DRAFTS.filter((t) => t.land === land), broken: [] })), { ...world(), places, tasks: new Map(TASKS.filter((t) => !SHIPPED_TASKS.includes(t)).map((t) => [t.id, t])) }); // what ships is a copy of a draft, not a second one
     const faults = [...all.values()].flatMap((x) => x.faults);
     // Only the drafts are looked at here, with no people: who offers them, and the other leaves about water with whoever asks for all
     // seven, are in the lands' own files, and lands.test.ts looks at everything together.

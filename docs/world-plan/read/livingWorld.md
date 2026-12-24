@@ -854,7 +854,7 @@ Owner: [ ] yes  [ ] changes:
 - **The Camphor That Remembers**: Put your hand on the old camphor at the right hour, and you will see the plain as it was, and then you will want to sit down.
 - **Hoofmarsh Stud**: Niu Hua at Hoofmarsh Stud always has a buffalo that wants washing, and has never yet turned away a pair of hands.
 - **Thornapple Hideout** *(on the map only as “Where the hoof prints stop”)*: Calves go missing from the stud, and whoever follows the hoof prints finds that they stop at a hedge that nobody would walk through.
-- **The Tipsy Heron**: The storyteller at the Tipsy Heron knows thirty stories, and you have to come back thirty times, which the brewer does not mind at all.
+- **The Tipsy Heron**: The storyteller at the Tipsy Heron knows one story, and you have to come back for thirty days to hear the end of it, which the brewer does not mind at all.
 - **Low Water**: There is a street at Low Water with eleven houses standing in the lake, and on every ninth day somebody goes there to sweep.
 - **Rain Cup Spring** *(on the map only as “A spring in the reeds”)*: A woman fetches water for the pagoda from somewhere in the reeds, and says that it tastes of whatever you did yesterday.
 - **The Goose-Blue Clay Pits**: They dig blue clay by the pits, and now and then something comes up that somebody lost, and then they all stop to look at it.

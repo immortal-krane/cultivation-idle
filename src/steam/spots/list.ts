@@ -17,6 +17,7 @@ import type { Spot } from './types';
 
 /** The places whose words the owner has read and said yes to. */
 export const APPROVED: string[] = [
+  'willowmere:tipsyHeron', // 24 December 2026, docs/world-plan/TIPSY-HERON-TO-READ.md
 ];
 
 /**

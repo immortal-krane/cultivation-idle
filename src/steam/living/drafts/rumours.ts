@@ -30,7 +30,7 @@ export const RUMOURS: Rumour[] = [
     ['camphorThatRemembers', 'The Camphor That Remembers', 0, 'Put your hand on the old camphor at the right hour, and you will see the plain as it was, and then you will want to sit down.'],
     ['hoofmarshStud', 'Hoofmarsh Stud', 0, 'Niu Hua at Hoofmarsh Stud always has a buffalo that wants washing, and has never yet turned away a pair of hands.'],
     ['thornappleHideout', 'Thornapple Hideout', 1, 'Calves go missing from the stud, and whoever follows the hoof prints finds that they stop at a hedge that nobody would walk through.', 'Where the hoof prints stop'],
-    ['tipsyHeron', 'The Tipsy Heron', 0, 'The storyteller at the Tipsy Heron knows thirty stories, and you have to come back thirty times, which the brewer does not mind at all.'],
+    ['tipsyHeron', 'The Tipsy Heron', 0, 'The storyteller at the Tipsy Heron knows one story, and you have to come back for thirty days to hear the end of it, which the brewer does not mind at all.'],
     ['lowWater', 'Low Water', 0, 'There is a street at Low Water with eleven houses standing in the lake, and on every ninth day somebody goes there to sweep.'],
     ['rainCupSpring', 'Rain Cup Spring', 0, 'A woman fetches water for the pagoda from somewhere in the reeds, and says that it tastes of whatever you did yesterday.', 'A spring in the reeds'],
     ['gooseBlueClayPits', 'The Goose-Blue Clay Pits', 0, 'They dig blue clay by the pits, and now and then something comes up that somebody lost, and then they all stop to look at it.'],

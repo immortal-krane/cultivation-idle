@@ -4,7 +4,7 @@ An inn over its own wine cellars, on the empty north side of Willowmere. Anybody
 
 These are all the words of its own that the player can meet there. *Slanted* words say when a line is said; **bold** ones are what the player can ask, choose or do.
 
-**Your answer** (here or in chat): [ ] yes  [ ] changes:
+**Your answer:** [x] yes, in chat on 24 December 2026, with the corrected line below.
 
 - **A yes covers this one place.** I put it on the list of approved places. It is still not in the game until it has been built and tried in Unity, and any word changed later needs a new yes.
 - **One of the eight stays shut for now:** “What the smallest jar was shut with” begins at the Roofs Below, out on the lake, which you have not read yet. The other seven work without it.

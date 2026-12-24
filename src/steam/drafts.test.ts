@@ -1,5 +1,5 @@
 // The drafts of what is done at the new places (tasks/drafts.ts): every one can be begun, spoilt, chosen every way and finished
-// through the engine's real way in; and none of it is in the game before the owner has read it.
+// through the engine's real way in; and none of it is in the game before the owner has read it and said yes.
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ITEMS } from '../data/items';
@@ -9,6 +9,7 @@ import { endLife, rebirthState } from '../engine/systems/legacy';
 import { landKillWorth } from '../engine/systems/wilds';
 import * as steam from './engine';
 import type { Came } from './page';
+import { APPROVED } from './spots/list';
 import { DRAFTS } from './tasks/drafts';
 import { TASK_BY_ID, TASKS } from './tasks/list';
 import { answer, at, before, later, nextDay, open, play, playEveryWay, reopen, setClock, state, under } from './tasks/playing';
@@ -121,7 +122,8 @@ describe('the drafts for two lands', () => {
     }
   });
 
-  it('are not in the game (spots/gate.test.ts holds the whole engine to that)', () => {
-    expect(TASKS.filter((t) => DRAFTS.some((d) => d.id === t.id))).toEqual([]);
+  it('are in the game only at a place the owner has said yes to (spots/gate.test.ts holds the whole engine to that)', () => {
+    const inGame = TASKS.filter((t) => DRAFTS.some((d) => d.id === t.id)).map((t) => t.id);
+    expect(inGame.sort()).toEqual(DRAFTS.filter((d) => APPROVED.includes(placeOf(d)?.id ?? '')).map((d) => d.id).sort());
   });
 });

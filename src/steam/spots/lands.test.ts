@@ -17,13 +17,16 @@ import type { Task } from '../tasks/types';
 import { FLUTE, TUNES } from '../tunes';
 import { check, checkTunes, type World } from './faults';
 import { loadDrafts, placeOf } from './list';
+import { SHIPPED_TASKS } from './shipped';
 
 const json = (f: string) => JSON.parse(readFileSync(`shared/world/${f}`, 'utf8'));
 const errands = new Set([...JSON.stringify([lamp, orders]).matchAll(/"id":"((?:lamp|order)\.[\w.]+)"/g)].map((m) => m[1]));
 const drafts = await loadDrafts();
+/** What ships is a copy of an approved draft (gate.test.ts holds the two alike), and is not that draft written a second time. */
+const copies = new Set<Task>(SHIPPED_TASKS);
 const world = (): World => ({
   places: [...json('places.json').places, ...(morePlaces() as World['places'])], words: json('places-words.json').words, looks: (loadKnown() as { looks: Set<string> }).looks,
-  tasks: new Map<string, Task>([...TASKS, ...DRAFTS.filter((t) => !drafts.some((d) => d.land === t.land))].map((t) => [t.id, t])), errands,
+  tasks: new Map<string, Task>([...TASKS.filter((t) => !copies.has(t)), ...DRAFTS.filter((t) => !drafts.some((d) => d.land === t.land))].map((t) => [t.id, t])), errands,
 });
 let w: World;
 beforeAll(() => { w = world(); });

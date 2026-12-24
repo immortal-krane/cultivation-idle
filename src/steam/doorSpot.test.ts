@@ -172,7 +172,7 @@ describe('who comes by, and what has changed', () => {
     expect(now()[0]).toMatchObject({ there: ['ropeUp'], gone: ['goatPen'] });
     speak('stone');
     expect(now()[0]).toMatchObject({ things: ['stone', 'jars', 'hatch'], hints: [] });
-    expect(now(12, 'willowmere')).toEqual([]);
+    expect(now(12, 'willowmere').filter((p) => !p.id.startsWith('willowmere:'))).toEqual([]); // another land hears only of its own
   });
 
   it.each([[0, 'The goat likes you.', ['goatPen', 'ropeUp']], [1, 'You again.', ['ropeUp']]] as const)('remembers which way they chose (%i)', (way, says, there) => {
