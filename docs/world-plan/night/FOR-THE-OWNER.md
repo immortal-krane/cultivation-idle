@@ -30,3 +30,9 @@ Collected through the night of 2026-12-24 from the writers' own doubts. The word
 ## Small decisions
 - `node scripts/check-world.mjs` shows one fault on purpose: Willow Staff Hall's short description (`shared/world/places-words.json`) is still marked as not read by you, and the hall is in the code. Only you can say that you have read it.
 - The Flowing River Sutra (50 stones) is given for all seven leaves about water, as the plan of the two lands says, though it is worth more than the limit for other gifts.
+
+## Red Dust, Ember Wastes, Leviathan Coast, Mirage Sands, Thousand Isles
+- New lore to judge: Red Dust's healer who tastes again for one day; the wreckers' ledger that settles eleven lost ships at Keelrest; the leviathan that was shielding her young; Yongsha's people, who asked to be buried; the lost caravan that had arrived after all; the bird counter who lies to protect the birds; the Late Boat that comes home, after which its bell no longer sounds.
+- The kiln prisoner's lesson in Mirage Sands costs karma.
+- The shipwright of Keelrest gives a small boat for nothing (Thousand Isles, third realm). One can also be built at Heronwatch in Willowmere; there is only ever one.
+- Du Zhanhun and the Pearlfolk are only spoken of, not met.
