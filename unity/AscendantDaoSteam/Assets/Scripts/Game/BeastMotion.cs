@@ -107,6 +107,9 @@ namespace AscendantDao.Game
             loose = l.ToArray(); give = w.ToArray(); facing = transform.eulerAngles.y;
         }
 
+        /// <summary>How much of a point of the tail stays where it was when the body sinks: by its height, as the legs do (PrepareStride), and from the hind legs on.</summary>
+        float Tail(Vector3 p) { var box = gait.bounds; return Ease(0.36f, 0.46f, (box.center.z - p.z) / unit) * Mathf.SmoothStep(1f, 0f, ((p.y - box.min.y) / unit * height - 0.09f) / 0.54f); }
+
         static float Ease(float from, float to, float x) { return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, x)); }
 
         /// <summary>What hangs or looks for itself: the tail swings wide of a turn, the wings lift and fold with speed, the head leads, and at rest looks about.</summary>
@@ -123,6 +126,7 @@ namespace AscendantDao.Game
                 {
                     float k = g.x * g.x; p.x += k * unit * (Mathf.Sin(t * (1.1f + 3f * run) - 2.4f * g.x) * (0.10f - 0.03f * run) + turn * 0.34f); p.y += k * unit * (0.04f * Mathf.Sin(t * 0.7f - 1.5f * g.x) + 0.20f * run);
                 }
+                if (g.x > 0 && settled > 0) p.y += settled * 0.13f * unit * Tail(bind[i]); // the body sinks to wait; what hangs low behind it does not go into the ground with it
                 if (g.y > 0)
                 {
                     p.y += g.y * unit * (0.022f * Mathf.Sin(t * 1.5f) + run * (0.05f * Mathf.Sin(phase * 2f) - 0.03f)); p.z -= g.y * unit * 0.12f * run; p.x *= 1f - 0.16f * run * g.y;
