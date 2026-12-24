@@ -8,9 +8,9 @@ What stands in quotation marks is said by somebody. *If it goes wrong* is told w
 
 ## What they give
 
-As you chose on 2026-12-24: work gives a few spirit stones or one ingredient, once a day at most, and a keepsake is given once. No day’s work is worth more than three kills in that land. Keepsakes are names on a page of their own, “What you have kept”. They are not items and do nothing.
+As you chose on 2026-12-24: work gives a few spirit stones or one ingredient, once a day at most, and a keepsake is given once. No day’s work is worth more than three kills in that land. Every keepsake is written on a page of its own, “What you have kept”, and each of the thirteen is now good for something, as section 7 of `TWO-LANDS-PLAN.md` says: a bowl to eat from, honey to cook with, a cord to tie on, a boat, the first of seven leaves, a flute, a basket, a chest, a recipe, a jar to come back to, a staff, a cup and a feather. None of them makes anybody stronger in a fight.
 
-**Promised by the places and not built:** insight (the Eighth Peak), fewer bee stings, a blessing for fishing, the key and what lies behind the lower door, beast care experience, karma at Low Water, and living at Whistling Canes. Say so under a place if you want one of them.
+**Promised by the places and not built:** fewer bee stings, and a ride on the cart. The rest is done now: insight at the Eighth Peak, a blessing for fishing, what lies behind the lower door, beast care, karma at Low Water, and living at Whistling Canes.
 
 **Willow Staff Hall has your yes** and is not asked about here any more: see `WILLOW-STAFF-HALL-TO-READ.md`.
 
@@ -183,6 +183,8 @@ Where the two waters meet, the river lets go of what it carries. The monks fish 
 “Think of somebody who is travelling,” says the monk. “Then once, and not hard. They are not deaf, only far away.”
 
 *At the end:* It goes out over the clear water and the brown water. You cannot tell which carries it further.
+
+*Gives:* 1 Blessing Cord, once a day.
 
 *Kept:* a blessing cord.
 
@@ -569,7 +571,7 @@ Owner: [ ] yes  [ ] change:
 
 *At the end:* She writes your name on the jar and puts it at the back of the cellar, forty metres in. “Forget about it,” she says. “That is the last thing that goes in.”
 
-*Kept:* a jar in the Heron’s cellar with your name on it.
+*Kept:* a jar in the Heron’s cellar with your name on it. When you go down to see it: It stands at the very back, forty metres in, with your name on it and the wax still white. It is not ready. There is room beside it for six more, and the brewer has chalked your name on the wall there as well.
 
 **Guess the year** (Once a day)
 

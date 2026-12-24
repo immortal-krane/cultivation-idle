@@ -36,3 +36,9 @@ Collected through the night of 2026-12-24 from the writers' own doubts. The word
 - The kiln prisoner's lesson in Mirage Sands costs karma.
 - The shipwright of Keelrest gives a small boat for nothing (Thousand Isles, third realm). One can also be built at Heronwatch in Willowmere; there is only ever one.
 - Du Zhanhun and the Pearlfolk are only spoken of, not met.
+
+## Azure Foothills and Willowmere
+- Eleven of the thirteen first keepsakes are things you now get and use. The page about water counts towards its set of seven, and the wine lies in the Heron's cellar, so those two are not items.
+- Willowmere's work already pays about as much a day as three kills there, which is the limit: no room for more paid work.
+- The scarf trader sells bloodvine and toad venom, which Willowmere's own market does not.
+- Left out: fewer bee stings, a ride on the drover's cart, fighting your way into Thornapple, a beast of your own in a pen, storms. Buffalo and crabs are only in the words.

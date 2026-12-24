@@ -50,8 +50,8 @@ const out = [
   '**How to read it:** under each place write an x in `yes`, or what to change after `change:`. A place left blank stays out. If you like a whole land, tick only the line under its name.', '',
   'What stands in quotation marks is said by somebody. *If it goes wrong* is told when the player drops the load, falls or walks off; they begin that part again and lose nothing else.', '',
   '## What they give', '',
-  'As you chose on 2026-12-24: work gives a few spirit stones or one ingredient, once a day at most, and a keepsake is given once. No day’s work is worth more than three kills in that land. Keepsakes are names on a page of their own, “What you have kept”. They are not items and do nothing.', '',
-  '**Promised by the places and not built:** insight (the Eighth Peak), fewer bee stings, a blessing for fishing, the key and what lies behind the lower door, beast care experience, karma at Low Water, and living at Whistling Canes. Say so under a place if you want one of them.', '',
+  'As you chose on 2026-12-24: work gives a few spirit stones or one ingredient, once a day at most, and a keepsake is given once. No day’s work is worth more than three kills in that land. Every keepsake is written on a page of its own, “What you have kept”, and each of the thirteen is now good for something, as section 7 of `TWO-LANDS-PLAN.md` says: a bowl to eat from, honey to cook with, a cord to tie on, a boat, the first of seven leaves, a flute, a basket, a chest, a recipe, a jar to come back to, a staff, a cup and a feather. None of them makes anybody stronger in a fight.', '',
+  '**Promised by the places and not built:** fewer bee stings, and a ride on the cart. The rest is done now: insight at the Eighth Peak, a blessing for fishing, what lies behind the lower door, beast care, karma at Low Water, and living at Whistling Canes.', '',
   '**Willow Staff Hall has your yes** and is not asked about here any more: see `WILLOW-STAFF-HALL-TO-READ.md`.', '',
 ];
 for (const [land, name] of Object.entries(LANDS)) {

@@ -25,12 +25,8 @@ const NOT_DONE: Record<string, string> = {
   'a basket that came over the wall': 'It is furniture, and does not show the last herbs or fish brought in: that is for the eye only, and the client has nothing to show it with yet.',
 };
 
-/** Works once they have it, but its activity does not give it: the owner’s page still says that keepsakes are no items (TWO-LANDS-TO-READ.md). */
-const NOT_HANDED_OVER = [
-  'azureFoothills:blueBowlKiln.bowl', 'azureFoothills:yusBeeCliff.swarm', 'willowmere:shrineOfTheJoiningWaters.bell', 'willowmere:heronwatch.hull',
-  'willowmere:roofsBelow.notes', 'willowmere:whistlingCanes.flute', 'willowmere:whistlingCanes.road', 'willowmere:camphorThatRemembers.seventh',
-  'willowmere:thornappleHideout.herbalist', 'willowmere:tipsyHeron.wine', 'willowmere:rainCupSpring.outlet', 'willowmere:gooseDroverAtNight.walk',
-];
+/** Its activity gives no thing to carry: the leaf is one of a set, and the jar opens a place of their own in the cellar. */
+const NOT_HANDED_OVER = ['willowmere:roofsBelow.notes', 'willowmere:tipsyHeron.wine'];
 
 const hold = (bank: Record<string, number>, change: (s: GameState) => void = () => {}) => { const s = state(); Object.assign(s.bank, bank); change(s); reopen(s); };
 const answer = (kind: string, id: string, b: string) => JSON.parse(steam.answer(kind, id, b)) as Came;
@@ -179,12 +175,13 @@ describe('each keepsake does what the table says', () => {
     expect(now().places[0].people.filter((p) => p.faint).map((p) => p.id)).toEqual(['singer']);
   });
 
-  it('only the staff is handed over by its activity yet: the other twelve wait for whoever writes the two lands', () => {
+  it('eleven are handed over by their activity, and two are no thing to carry: a leaf of seven and a jar left in a cellar', () => {
     const handed = (t: Task) => [t.owns, t.pay && 'itemId' in t.pay ? t.pay.itemId : '', ...[t.gives, ...Object.values(t.givesBy ?? {})].flatMap((x) => [x?.item, x?.recipe])].filter(Boolean);
     const all = [...DRAFTS, ...HALL_TASKS].filter((t) => t.keep);
     expect(all).toHaveLength(13);
-    expect(all.filter((t) => handed(t).length).map((t) => t.id)).toEqual([HALL_TASKS.find((t) => t.keep === 'a plain willow staff')!.id]);
+    expect(all.filter((t) => handed(t).length)).toHaveLength(11);
     expect(all.filter((t) => !handed(t).length).map((t) => t.id).sort()).toEqual([...NOT_HANDED_OVER].sort());
+    expect(all.filter((t) => NOT_HANDED_OVER.includes(t.id)).map((t) => t.use && 'is' in t.use ? t.use.is : '').sort()).toEqual(['opens', 'set']);
   });
 
   it('what is not done is said, and is one of the thirteen', () => {
