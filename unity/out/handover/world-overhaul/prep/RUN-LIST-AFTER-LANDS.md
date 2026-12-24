@@ -10,7 +10,7 @@ Written 2026-12-24 by `cleanup-1-4`, on paper, for the time after B3c. No Unity,
 
 | Pack | What the player gets | Lands built | Ready today | Machine time, *est.* |
 | --- | --- | --- | --- | --- |
-| **C1** | easier walking, flying that feels like flying, a mount that comes when called; the towns' shops, sects and books open | none | walking, flying and the doors; the mount needs a mend | 4 h 30 |
+| **C1** | easier walking, flying that feels like flying, a mount that comes when called; the towns' shops, sects and books open | none | walking, flying, the mount and the doors | 4 h 30 |
 | **C2** | animals that drink and take fright, beasts that fight each in their own way, the faults the lands still have | Azure, Blackwind, Leviathan Coast | nothing | 5 h |
 | **C3** | "Go home" to a hall one can furnish | none, but Blender for the hall | drafts to be cut again | 2 h 30, and the hall |
 
@@ -32,7 +32,7 @@ Written 2026-12-24 by `cleanup-1-4`, on paper, for the time after B3c. No Unity,
 | --- | --- | --- | --- | --- | --- |
 | Fights 3, walking and camera | not by name | **drafted and cleared** (`5-walking-and-camera`) | pack | `Walker`, `Rig`, `FollowCamera` | C1 |
 | Fights 4, flying | not by name | **drafted and cleared** (`6-flying`) | pack | `Walker`, `SwordFlight`, `Trail`, `FollowCamera`, `Soundscape` | C1 |
-| Fights 5, the mount comes when called | not by name | drafted (`7-mount-called`), **to be mended first** (`REVIEW-FIGHTS.md`) | pack | `Mount`, `Rig`, `Herd`'s road-finding, `BeastMotion` | C1 |
+| Fights 5, the mount comes when called | not by name | **drafted and cleared** (`7-mount-called`, `a7b1b0cb`); three lines of its check to mend | pack | `Mount`, `Rig`, `Herd`'s road-finding, `BeastMotion` | C1 |
 | Doors first (`steam-doors`, `7a4d11d2`) | **yes** (`docs/world-plan/progress.md` on that branch) | written, its tests passed by its own notes; **not reviewed by me** | merge, new `engine.js`, pack | `Cultivation`, `Doorway`, `EngineHost`, `Folk`, `Household`, `MapScreen`, `SaveCheck` | C1 |
 | Life 5, people wait out a storm in the shelters | not by name | not drafted | pack | `Crowd` | C1 if ready, else C2 |
 | Life 4, animals drink, start, creep up, sleep | not by name | not drafted | pack | `Herd`, `Beast`, `BeastMotion`, one call in `Hunts` | C2 |
@@ -71,6 +71,7 @@ From `KNOWN-ISSUES.md`, `AFTER-16-LANDS.md` and the first findings of B2's check
 | Step | *Est.* |
 | --- | --- |
 | The drafts, one at a time, 0 errors after each | 30 min |
+| `-savecheck moves -shots`, then with `-plainmoves`: every (new) line must say FAIL there | 15 min |
 | **Try the movement without a pack** (`SESSION-HANDOVER.md`, "Trying changed game code without a pack"), in a copy of the last good one. Every check walks, so a fault here would spoil them all | 30 min |
 | Merge the doors, `node unity/tools/sync-shared.mjs --fresh`, their own tests | 30 min |
 | Copy the last good pack, pack, `joined.cjs` says "torn: none" | 30 to 55 min |
@@ -86,7 +87,7 @@ From `KNOWN-ISSUES.md`, `AFTER-16-LANDS.md` and the first findings of B2's check
 6. Folk, crafts, stories. The mount's own line stays at 0; "a slow hand on the mouse" passes. **Nobody touches the mouse.**
 7. `doors-check.py -shots`. Then open that save on the website's code (`npm run crossplay`).
 8. `-calm`, `-lighter`, and the frame times against the last pack, nothing else running.
-9. By hand: slide along a river bank, run and stop, fly along a cliff, call the mount in a town.
+9. By hand: slide along a river bank, run and stop, fly along a cliff, call the mount in a town, and call it and then walk into a hunting ground: the call must end.
 
 # C2. Beasts, and the last land mends
 **Order:** fights 6 (on a yes), then life 4, both in `Herd` and `Beast`; then fights 2; then the land mends. By the agreement in `fights-and-movement.md` the fights go first.

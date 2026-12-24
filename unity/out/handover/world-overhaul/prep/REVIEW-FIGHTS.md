@@ -112,3 +112,21 @@ Compared with the draft I had read: only `BeastMotion.cs` and the check changed.
 - **7 is mended, rightly.** `settled` comes to rest at exactly 0 or 1, so the legs are worked out while it sinks or rises and then no more. A point of a leg that also belongs to the head or wings is placed from the model as made, plus its paw, so it cannot creep.
 - **The check's second look at the paws,** five seconds on, is right. Under `-plainmoves` the line still fails, as it should.
 - **1 to 5 are still open.** `Mount.cs` is the same, line for line; this draft and my review crossed. **Verdict: still not cleared.**
+
+### The five mends (`a7b1b0cb`), 2026-12-24
+By reading, line against line with the draft before, and the catching up worked out again by me. Not compiled or run by me.
+**Verdict: all three patches are cleared for C1.** The game's code needs nothing more. Three lines of the check want a mend before the pack, or they mislead (below).
+
+- **Catching up: right.** Called from 18 m it is with a walker after 5.2 s and with a runner after 9.9, the same at 30, 60 and 144 frames a second. "Stuck" goes by its own steps, so being walked away from no longer counts.
+- **Seen: right.** Ten points. Where it errs it errs towards "seen", which only makes it walk.
+- **Fight, roof, mine, great hall: right.** It stops at once under a roof, and a gate one walks through does not end the call.
+- **People and doors: right.** Its own shape and the player's are left out, and it can walk out of a door's place it was left in. Where doors face each other over a narrow lane it may not get through; there one cannot ride either.
+- **`StandOff`: right.** The greatest within 12 m, the window still on the nearest.
+- **`for-the-owner.md`:** all put right.
+
+**The check, to mend before the pack**
+1. **"(new) it asks the hunt whether a beast is on them" says PASS under `-plainmoves` too:** `Rig` sets `pressed` either way. By the rule of the plain run that reads as a blind check. Take "(new)" off that line.
+2. **The running case leaves the way that was tested.** It starts at 7 m of 24 and is caught after some 23 m more, at about 31. A wall or a bank there gives a false FAIL. Started at 5 m it is caught at about 21.
+3. **The post stands 30 m off, also past the 24.** If a house or a rise hides the animal there, moving it is right, yet the check says "GONE while in the picture", for it asks only about the picture's frame. Before the post goes up, look whether the line from the eye to both ends is free, and say LOOK if not.
+
+**Not proven by the check:** a real beast coming after a real call. Try it once by hand: call, walk into a hunting ground, and see the call end.
