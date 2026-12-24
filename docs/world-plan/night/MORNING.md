@@ -27,6 +27,8 @@ A second helper, who had not written it, went over the code and the words. Every
 3. [The towns](../read/towns.md): Hunter village, "Walk on my left"; Reed Landing, "A lamp for whom?"
 4. [The houses](../read/rooms.md): the private home and the inn
 
+**To go through all 392:** `node scripts/places-reader.mjs` writes `unity/out/world-plan/reader.html`, one page with every place by land, a yes and a box for changes at each, and a button that copies the answers.
+
 Answer in the page (yes, or what to change) or just tell me. The tone of these four holds for the rest, so what you say here I can carry through all of it.
 
 **2. Say yes to `/ship-game` for the website when it suits you.** The saves with the new rules (171 and 172) must be live there before the Steam game has them.

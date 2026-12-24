@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The new places, to read</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f4ec,#17191b);--side:light-dark(#efeadd,#1e2124);--ink:light-dark(#26231d,#e6e2d8);--soft:light-dark(#625b4d,#aca697);--line:light-dark(#d9d1bf,#363a3e);--jade:light-dark(#1f6650,#7cc7aa);--amber:light-dark(#83520a,#e0b063);--paper:light-dark(#fffdf7,#1c1f22)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Georgia,"Noto Serif",serif}
+button,input,textarea,select{font:15px/1.4 system-ui,"Segoe UI",sans-serif;color:inherit}
+.app{display:grid;grid-template-columns:330px minmax(0,1fr);height:100vh}
+nav{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;font-family:system-ui,"Segoe UI",sans-serif}
+.top{padding:16px;border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0 0 4px}
+.top p{margin:0 0 10px;font-size:14px;color:var(--soft)}
+.top input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper)}
+#list{overflow:auto;flex:1;padding:6px 0 30px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:10px 16px;font-size:15px;font-weight:600}
+summary span{float:right;font-weight:400;color:var(--soft);font-size:13px}
+.kind{padding:8px 16px 2px;font-size:13px;color:var(--soft)}
+.go{display:flex;gap:8px;width:100%;border:0;background:none;text-align:left;padding:6px 16px;cursor:pointer;align-items:baseline}
+.go:hover{background:var(--line)}
+.go[aria-current=true]{background:var(--paper);box-shadow:inset 3px 0 var(--jade)}
+.go b{font-weight:400;flex:1}
+.go i{font-style:normal;font-size:13px;color:var(--soft);white-space:nowrap}
+.yes{color:var(--jade)!important}.chg{color:var(--amber)!important}
+main{overflow:auto;min-width:0}
+article{max-width:46rem;margin:0 auto;padding:34px 28px 40px}
+article h2{font-size:30px;line-height:1.2;margin:0 0 6px}
+.where{color:var(--soft);font:15px/1.5 system-ui,"Segoe UI",sans-serif;margin:0 0 4px}
+article h3{font-size:21px;margin:34px 0 4px;padding-top:16px;border-top:1px solid var(--line)}
+article i{color:var(--soft)}
+ul,ol{padding-left:24px}li{margin:7px 0}
+.bar{position:sticky;bottom:0;background:var(--side);border-top:1px solid var(--line);padding:12px 28px}
+.bar>div{max-width:46rem;margin:0 auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.bar textarea{flex:1 1 220px;height:42px;min-height:42px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);resize:vertical}
+.b{border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:9px 14px;cursor:pointer;min-height:42px}
+.b:hover{border-color:var(--jade)}
+.b.on{background:var(--jade);color:var(--bg);border-color:var(--jade)}
+.b:disabled{cursor:default;color:var(--soft)}
+:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+.send{padding:12px 16px;border-top:1px solid var(--line)}
+.send .b{width:100%}
+.send p{margin:8px 0 0;font-size:13px;color:var(--soft)}
+.send textarea{width:100%;height:110px;margin-top:8px}
+@media(max-width:820px){.app{grid-template-columns:1fr;height:auto}nav{border-right:0}#list{max-height:45vh}main{overflow:visible}article{padding:24px 18px}.bar{padding:10px 18px}}
+</style>
+<div class="app">
+<nav aria-label="Places">
+  <div class="top"><h1>The new places</h1><p id="sum" aria-live="polite"></p><input id="find" type="search" placeholder="Find a place or a word" aria-label="Find a place or a word"></div>
+  <div id="list"></div>
+  <div class="send"><button class="b" id="copy">Copy my answers</button><p id="note">Then paste them to Claude. Answers are kept in this browser.</p><textarea id="out" hidden readonly aria-label="Your answers"></textarea></div>
+</nav>
+<main id="main" tabindex="-1"><article id="art"></article>
+  <div class="bar"><div><button class="b" id="yes">Yes</button><textarea id="chg" placeholder="Or write what to change" aria-label="What to change"></textarea><button class="b" id="back">Back</button><button class="b" id="next">Next</button></div></div>
+</main>
+</div>
+<script>
+const D=/*DATA*/;
+const KEY='ascendant-dao-places',KIND=['In the wild','Sect grounds','Towns and villages'],$=(x)=>document.getElementById(x);
+let A={},kept=true;try{A=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{kept=false}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch{kept=false}if(!kept)$('note').textContent='This browser keeps nothing: copy your answers before you close the page.'};
+const mins=(n)=>Math.max(1,Math.round(n/230));
+const landName=Object.fromEntries(D.lands.map((l)=>[l.id,l.name]));
+for(const p of D.places){const d=document.createElement('div');d.innerHTML=p.html;p.text=(p.name+' '+landName[p.land]+' '+d.textContent).toLowerCase()}
+/** An answer to words that have changed since is not an answer to these. */
+const ans=(p)=>p.yes?{yes:true}:A[p.id]&&A[p.id].mark===p.mark?A[p.id]:{};
+const state=(p)=>{const a=ans(p);return p.yes?['approved','yes']:a.change?['changes','chg']:a.yes?['yes','yes']:[mins(p.n)+' min','']};
+let cur=D.places.find((p)=>p.id===A.at)||D.places.find((p)=>!p.yes),shut={};
+function list(){
+  const q=$('find').value.trim().toLowerCase(),box=$('list');box.textContent='';let any=0;
+  for(const l of D.lands){
+    const mine=D.places.filter((p)=>p.land===l.id),shown=q?mine.filter((p)=>p.text.includes(q)):mine;if(!shown.length)continue;any++;
+    const d=document.createElement('details');d.open=q?true:(shut[l.id]??l.id===cur.land);d.ontoggle=()=>{if(!q)shut[l.id]=d.open};
+    const s=document.createElement('summary');s.textContent=l.name;const n=document.createElement('span');n.textContent=mine.filter((p)=>state(p)[1]).length+' of '+mine.length;s.append(n);d.append(s);
+    KIND.forEach((k,i)=>{const some=shown.filter((p)=>p.kind===i);if(!some.length)return;const h=document.createElement('div');h.className='kind';h.textContent=k;d.append(h);
+      for(const p of some){const b=document.createElement('button');b.className='go';b.setAttribute('aria-current',p===cur);const t=document.createElement('b');t.textContent=p.name;const e=document.createElement('i');[e.textContent,e.className]=state(p);b.append(t,e);b.onclick=()=>show(p);d.append(b)}});
+    box.append(d);
+  }
+  if(!any){const p=document.createElement('p');p.style.padding='0 16px';p.textContent='No place has that word.';box.append(p)}
+  const done=D.places.filter((p)=>state(p)[1]).length,to=D.places.filter((p)=>!state(p)[1]).reduce((n,p)=>n+p.n,0);
+  $('sum').textContent=done+' of '+D.places.length+' answered, about '+Math.round(to/230/60)+' hours left to read';
+}
+function bar(){const a=ans(cur);$('yes').textContent=cur.yes?'Approved':'Yes';$('yes').disabled=!!cur.yes;$('yes').classList.toggle('on',!!a.yes&&!cur.yes);$('yes').setAttribute('aria-pressed',!!a.yes);$('chg').value=a.change||'';$('chg').disabled=!!cur.yes;const i=D.places.indexOf(cur);$('back').disabled=i===0;$('next').disabled=i===D.places.length-1}
+function show(p){cur=p;shut[p.land]=true;A.at=p.id;save();const art=$('art');art.textContent='';
+  const h=document.createElement('h2');h.textContent=p.name;const w=document.createElement('p');w.className='where';w.textContent=landName[p.land]+' · '+p.does+(p.does===1?' thing':' things')+' to do · '+mins(p.n)+' min to read';art.append(h,w);
+  if(p.why){const y=document.createElement('p');y.className='where';y.textContent='Why it is there: '+p.why;art.append(y)}
+  const b=document.createElement('div');b.innerHTML=p.html;art.append(b);bar();list();$('main').scrollTop=0;if(innerWidth<=820)$('main').scrollIntoView();document.querySelector('.go[aria-current=true]')?.scrollIntoView({block:'nearest'})}
+const step=(n)=>{const p=D.places[D.places.indexOf(cur)+n];if(p)show(p)};
+$('yes').onclick=()=>{const a=ans(cur);A[cur.id]={mark:cur.mark,yes:!a.yes};save();bar();list()};
+$('chg').oninput=()=>{const t=$('chg').value;A[cur.id]={mark:cur.mark,change:t.trim()?t:'',yes:false};save();$('yes').classList.remove('on');$('yes').setAttribute('aria-pressed',false);list()};
+$('back').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('find').oninput=list;
+$('copy').onclick=async()=>{const y=[],c=[];for(const p of D.places){if(p.yes)continue;const a=ans(p);if(a.change)c.push('- '+p.name+' ('+p.id+' '+p.mark+'): '+a.change.trim());else if(a.yes)y.push('- '+p.name+' ('+p.id+' '+p.mark+')')}
+  const t='My answers on the new places\n\nYes ('+y.length+'):\n'+(y.join('\n')||'- none')+'\n\nChanges ('+c.length+'):\n'+(c.join('\n')||'- none')+'\n';
+  const o=$('out');o.value=t;o.hidden=false;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{o.select();try{ok=document.execCommand('copy')}catch{}}
+  $('note').textContent=ok?'Copied: '+y.length+' yes, '+c.length+' with changes. Paste them to Claude.':'Could not copy by itself. Select the text below and copy it.'};
+show(cur);save();
+</script>
+</html>
