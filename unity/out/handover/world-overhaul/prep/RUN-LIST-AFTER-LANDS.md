@@ -21,6 +21,7 @@ Written 2026-12-24 by `cleanup-1-4`, on paper, for the time after B3c. No Unity,
 | Draft | Owner | Reviewed | Needs | Where |
 | --- | --- | --- | --- | --- |
 | `faults/rock-specks`, `faults/armoury-walls` | a fault, no question | cleared | Soul Valley built; the second also Blender (`emptyArmoury`) | **B3b, not here.** Both still fit |
+| `faults/ore-in-the-rock` (third draft), `faults/cavern-time` | a fault, no question | cleared as of `298bdf14` | pack only | **The next pack.** Then `-savecheck under -shots`: "set up in" for the shared mine, and the six ore pictures named in `faults.md`. Any other change to `MineOre.cs` first makes the ore draft fail to apply |
 | `home-and-sound/home-1-engine` | **not asked by name** | cleared | pack only | C3. Fits today's files and the doors branch |
 | `home-and-sound/home-2-unity` | **not asked by name** | cleared as it was | the hall in Blender, then a pack | C3. **No longer fits:** `Rig.cs` today, and `Cultivation.cs` and `EngineHost.cs` too once the doors are in. To be cut again after them, and read again |
 | `faults/exact-paths` | no question | **not cleared** | a word of its own, then a land | Leave out. As it is, it would move paths in four other lands |
