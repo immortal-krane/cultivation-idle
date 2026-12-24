@@ -23,3 +23,4 @@ Found by the helpers, to be settled before the handover. A line goes when it is 
 - Frostpeak, for the layout: ways in at 130, 146, 147, 151, 159; the Blue Throat's cave. `places.json` promises no tribulation at the Thunder Terrace, where the new mat opens it. The course test cannot play a course for a sect only. For the owner: the umbrella man asks for seven snowy days, which may be long.
 - Blackwind: karma from choices is frequent in the palace (count it over all lands); the boat with no oars carries one way only; walking patrols, crocodiles, crowds and stakes that break are the client's.
 - Kunlun, to point out to the owner (new lore): the man on the cliff left the West Door open; the first layer only hints at it.
+- Southern Wilds: reeds can be cut in spring, though the words forbid it; the oyster water is missing in the world; harbour day has no market of its own.
