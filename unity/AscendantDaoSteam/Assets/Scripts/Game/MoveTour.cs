@@ -37,7 +37,7 @@ namespace AscendantDao.Game
             yield return Until(() => k.Living && !k.rig.Holding, 120f); yield return new WaitForSeconds(1.5f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false; k.clock.hour = 10f; w.enabled = true;
             if (!GaitTour.Level(w.transform.position, 24f, out from, out to)) { Say(false, "no level way of 24 m near " + w.transform.position.ToString("0")); End(file); yield break; }
             yaw = Quaternion.LookRotation(to - from).eulerAngles.y; eye.calm = false; eye.handsOff = true;
-            yield return Steps(); yield return Roofs(); yield return Great(); yield return Bank();
+            yield return Steps(); yield return Roofs(); yield return Great(); yield return Bank(); yield return Aloft();
             End(file);
         }
 
@@ -96,6 +96,45 @@ namespace AscendantDao.Game
                 }
                 eye.pretend = null; Destroy(body); yield return new WaitForSeconds(2.5f); Say(eye.StoodOff < 0.05f, "and comes back when it is gone: " + N(eye.StoodOff));
             }
+        }
+
+        // ------------------------------------------------------------ in the air
+
+        IEnumerator Level(float seconds, Action<float> speed, params Key[] keys)
+        {
+            Press(keys); yield return new WaitForSeconds(seconds); var v = w.Flight; speed(new Vector2(v.x, v.z).magnitude);
+        }
+
+        IEnumerator Aloft()
+        {
+            var sword = w.GetComponent<SwordFlight>(); if (sword == null || w.world == null) { Look("nobody flies here"); yield break; }
+            // Off the ground: the sword first, with its light, then they.
+            yield return Stand(); float low = w.transform.position.y, began = Time.time, left = -1f; bool lit = false; w.Fly();
+            for (float end = Time.time + 1.2f; Time.time < end;) { yield return new WaitForEndOfFrame(); if (left < 0f && w.transform.position.y > low + 0.02f) left = Time.time - began; if (left < 0f) lit |= sword.Lit; yield return null; }
+            Say(left > 0.2f && left < 0.55f && lit, "(new) the sword leaves the hip in its own light before it lifts them: off the ground after " + N(left) + " s, light " + lit);
+            yield return Stand(); w.Fly(); yield return new WaitForSeconds(0.16f); yield return Shot("draws"); w.Fly(); w.Teleport(from + Vector3.up * 0.05f, yaw);
+
+            // Down onto the ground: dust, once.
+            yield return Stand(); int puffs = sword.Puffs, downs = w.Touchdowns; w.Teleport(from + Vector3.up * 9f, yaw); w.Fly(); w.Fly(); yield return Until(() => !w.Flying, 12f); yield return new WaitForSeconds(0.12f); yield return Shot("lands");
+            Say(!w.Flying && w.Touchdowns == downs + 1 && sword.Puffs == puffs + 1, "(new) the ground answers where they come down: " + (sword.Puffs - puffs) + " burst for " + (w.Touchdowns - downs) + " landing at " + N(w.TouchedAt, "0.0") + " m/s");
+
+            // Speed won and spent, high enough that nothing is below but the land.
+            yield return Stand(); w.Fly(); Press(Key.Space, Key.LeftShift); yield return Until(() => w.transform.position.y - w.world.CoarseHeight(w.transform.position.x, w.transform.position.z) > 180f, 25f);
+            float level = 0f, dive = 0f, climb = 0f, after = 0f, fast = 0f, plunge = 0f; yield return Level(3f, v => level = v, Key.W); yield return Level(3.5f, v => dive = v, Key.W, Key.C); yield return Level(9f, v => after = v, Key.W); yield return Level(3.5f, v => climb = v, Key.W, Key.Space);
+            Say(dive > level * 1.3f && climb < level * 0.85f, "(new) a dive gathers speed and a climb spends it: level " + N(level, "0.0") + ", diving " + N(dive, "0.0") + ", climbing " + N(climb, "0.0") + " m/s");
+            Say(Mathf.Abs(after - level) < 1.5f, "going level again it is gone: " + N(after, "0.0") + " m/s"); yield return Level(4f, v => fast = v, Key.W, Key.LeftShift); yield return Level(3f, v => plunge = v, Key.W, Key.C, Key.LeftShift);
+            Say(Mathf.Max(fast, plunge) < w.flyFast + 0.3f, "never faster over the land than the fastest there is: " + N(fast, "0.0") + " and " + N(plunge, "0.0") + " of " + N(w.flyFast, "0"));
+
+            // A cliff, made for it, slantwise and head on.
+            foreach (float turn in new[] { 40f, 0f })
+            {
+                Press(); w.Teleport(from + Vector3.up * 160f, yaw); w.Fly(); eye.yaw = yaw; yield return new WaitForSeconds(0.6f); var ahead = Quaternion.Euler(0, yaw, 0) * Vector3.forward; var wall = Quaternion.Euler(0, yaw + turn, 0);
+                var cliff = Slab(w.transform.position + ahead * 26f + Vector3.up * 5f, new Vector3(240f, 120f, 2f), wall); var face = wall * Vector3.back; Press(Key.W); yield return new WaitForSeconds(5f);
+                float into = -Vector3.Dot(w.Flight, face), along = Mathf.Abs(Vector3.Dot(w.Flight, wall * Vector3.right)), off = Mathf.Min(Mathf.Abs(Mathf.DeltaAngle(w.transform.eulerAngles.y, wall.eulerAngles.y + 90f)), Mathf.Abs(Mathf.DeltaAngle(w.transform.eulerAngles.y, wall.eulerAngles.y - 90f))); yield return Shot(turn > 0f ? "cliff" : "cliff-head-on"); Press(); Destroy(cliff);
+                if (turn > 0f) Say(into < 1.5f && along > 5f && off < 20f, "(new) along a cliff the sword turns with it: " + N(into, "0.0") + " m/s still into it, " + N(along, "0.0") + " along, " + N(off, "0") + " degrees off its line"); else Say(into < 1.5f, "(new) head on they hang before it without pushing: " + N(into, "0.0") + " m/s into it");
+            }
+            var crowd = Land.Now != null ? Land.Now.crowd : null; Look("over a town, " + (crowd != null ? crowd.LiveCount : 0) + " people about here: slowing low over a full street is to be tried by hand");
+            Press(); w.Teleport(from + Vector3.up * 0.05f, yaw); yield return new WaitForSeconds(0.5f);
         }
 
         // ------------------------------------------------------------ along a bank
