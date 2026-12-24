@@ -77,3 +77,11 @@ Voice, page limits and machine rules: `../HOW-TO-WRITE-A-PLACE.md`, all of it. S
 - Types of the Steam files alone, once near your end: `node node_modules/typescript/bin/tsc -p C:/Users/keife/AppData/Local/Temp/claude/s/665367372662/scratchpad/tsconfig.steam.json` (about 20 seconds; look only at your own files in what it says).
 - Days (`on Race day...`) and rumours in `src/steam/living/drafts/` belong to another helper. What happens at a place on a day you do build, as a `contest`, a `task` or lines with `when: [{ event }]`; for a rumours entry write a record row with `decision: "later"` and `left: ["the rumours helper"]`.
 - Do all of what you were given, the hard entries as well as the easy ones. Report in under 200 words: what is built, what is not, what you doubt.
+
+## Numbers from the finished systems
+
+- An id has at most 50 letters in all.
+- Ladder: against the right way an opponent of edge 1.0 is beaten 79 times in 100, 1.2 half the time, 1.4 one time in five; the wrong way loses nearly always. Keep the top rung at 1.3 or below, the first at 0.7 to 0.8.
+- Gifts: the first item in `likes` counts 3 points, the others 2, 12 in all. What a person says to a gift needs its own quotation marks in `says`.
+- `hours` (studying, orders) are real hours, as for a hive or a kiln: 1 to 8 for a book, 1 to 24 for most orders. A day of the walk is 24 real minutes.
+- `LibraryDef.keeper` is the id of a person of the place, when there is one. Leaving `COPY_USES` empty, a copy costs one Talisman Paper a page and one Spirit Ink for four. A damaged book is mended before it can be studied.

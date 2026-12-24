@@ -22,7 +22,7 @@ export interface With {
   events: Set<string>;
   defs: Defs;
 }
-const ID = /^[A-Za-z][\w:.-]{0,69}$/, WORD = /^[a-z][A-Za-z0-9]{0,23}$/;
+const ID = /^[A-Za-z][\w:.-]{0,49}$/, WORD = /^[a-z][A-Za-z0-9]{0,23}$/;
 const LABEL = 42, PAGE = 900, SAID = 420, NAME = 40;
 const plainItem = (id: string): boolean => Object.hasOwn(ITEMS, id) && !ITEMS[id].baseId;
 
@@ -58,7 +58,7 @@ export function moreFaults(m: More, spot: Spot, x: With): void {
   const define = <T extends { id: string; place: string }>(kind: string, all: T[] | undefined, one: (d: T, w: string) => void) => {
     for (const d of all ?? []) {
       const w = `${at} ${kind} ${d.id}`;
-      if (!ID.test(d.id)) x.bad(w, 'an id is a letter and then letters, figures, points: up to 70');
+      if (!ID.test(d.id)) x.bad(w, 'an id is a letter and then letters, figures, points: up to 50 in all, or what it gives cannot be written down');
       if (d.place !== m.id) x.bad(w, `belongs to "${d.place}", and stands in ${m.id}`);
       one(d, w);
     }
