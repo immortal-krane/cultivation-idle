@@ -65,7 +65,7 @@ export function taskPage(g: Game, t: Task, hour: number): Page {
   const h = hand(s, t);
   if (h) {
     const p = t.parts[partNow(s, t)];
-    return { ...base, text: [...(p.says ? [p.says] : asksOf(s, t)), ...tellOf(s, t, p)], notes: progress(s, p, h), buttons: [...partButtons(s, t, p), button('down', 'Leave it for now', partNow(s, t) ? 'What you have finished stays finished.' : '')] };
+    return { ...base, text: [...(p.says ? [p.says] : asksOf(s, t)), ...tellOf(s, t, p)], notes: progress(s, p, h), buttons: [...partButtons(s, t, p), button('down', 'Leave it for now', partNow(s, t) && !isDone(s, t) ? 'What you have finished stays finished.' : '')] };
   }
   const no = why(s, t, hour);
   const other = s.known.doing && TASK_BY_ID.get(s.known.doing.id);

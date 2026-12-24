@@ -10,7 +10,7 @@ import { createInitialState } from '../state';
 import { roadStageTarget } from './bodyRoad';
 import { CODEX_ITEMS } from './codex';
 import { itemCount } from './inventory';
-import { lastStamp, noteStamp } from './known';
+import { lastStamp, noteStamp, PEOPLE_MOST } from './known';
 import { fairGain, hadLesson, type Gain } from './knownGain';
 import { progressPerSession } from './physique';
 
@@ -49,6 +49,21 @@ describe('what a place of the Steam world gives', () => {
     g.gainAt('hall.posts', { body: true });
     expect([g.state.bodyRoad.stage, g.state.bodyRoad.progress]).not.toEqual([0, then]);
     expect(JSON.stringify(g.state.bank)).toBe(bank);
+  });
+
+  it('gives no second one for a clock set back and forth, nor when there is no room to write the day down', () => {
+    g.gainAt('hall.posts', { body: true });
+    const then = [g.state.bodyRoad.stage, g.state.bodyRoad.progress];
+    now -= DAY;
+    expect(g.gainAt('hall.posts', { body: true }).join()).toContain('had its lesson');
+    now += DAY;
+    g.gainAt('hall.posts', { body: true });
+    expect([g.state.bodyRoad.stage, g.state.bodyRoad.progress]).toEqual(then);
+    open();
+    g.state.known.people = Object.fromEntries(Array.from({ length: PEOPLE_MOST }, (_, i) => [`p${i}`, { met: 1, day: 0 }]));
+    const was = g.state.bodyRoad.progress;
+    g.gainAt('hall.posts', { body: true });
+    expect([g.state.bodyRoad.stage, g.state.bodyRoad.progress]).toEqual([0, was]);
   });
 
   it('does not use the day up when the body can take nothing in, and never passes a trial or a bath', () => {

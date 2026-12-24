@@ -67,8 +67,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const ship = list.approvedOf(all);
   const missing = list.APPROVED.filter((id) => !ship.spots.some((x) => x.id === id));
   // A land its writer has not finished keeps no other land back, unless something of it is approved.
-  if (!missing.length && broken.length) console.log(broken.map((x) => `note: ${x.split('\n')[0]}`).join('\n'));
-  if (missing.length) {
+  const half = drafts.filter((d) => d.broken.length && d.spots.some((x) => list.APPROVED.includes(x.id))).length > 0;
+  if (!missing.length && !half && broken.length) console.log(broken.map((x) => `note: ${x.split('\n')[0]}`).join('\n'));
+  if (missing.length || half) {
     console.error([...broken, ...missing.map((id) => `${id} is approved, and no writer has written it`)].join('\n'), `\n${OUT} was not written.`);
     process.exit(1);
   }

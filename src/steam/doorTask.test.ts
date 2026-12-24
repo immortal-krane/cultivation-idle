@@ -52,6 +52,7 @@ const TRIAL: Task[] = [
   { id: 'trial.gated', title: 'Later', land: 'willowmere', asks: ['Not yet.'], when: { realm: 5, done: ['trial.side'] }, parts: [{ is: 'marks', marks: [{ id: 'x' }] }] },
   { id: 'trial.still', title: 'The window', land: 'willowmere', again: true, asks: ['It moves.'], when: { unless: { chose: 'trial.side', as: 'hers', says: 'It is still now.' } }, parts: [{ is: 'marks', marks: [{ id: 'x' }] }] },
   { id: 'trial.daily', title: 'The mule', land: 'willowmere', again: true, asks: ['A mule is lost.'], end: 'Two men come out of the snow.', later: { asks: ['The mule again.'], ends: ['It was behind the inn.', 'It was in the inn.'] }, parts: [{ is: 'marks', marks: [{ id: 'mule' }] }] },
+  { id: 'trial.twice', title: 'Two rounds', land: 'willowmere', again: true, asks: ['Go round twice.'], pay: { stones: 2 }, parts: [{ is: 'marks', marks: [{ id: 'one' }] }, { is: 'marks', says: 'Once more.', marks: [{ id: 'two' }] }] },
   { id: 'trial.third', title: 'The third evening', land: 'willowmere', asks: ['Every third day.'], when: { every: { days: 3, on: 1 } }, parts: [{ is: 'marks', marks: [{ id: 'x' }] }] },
 ];
 
@@ -236,6 +237,45 @@ describe('what is done on the page', () => {
     expect(days.size).toBeGreaterThan(1);
     answer(t.id, 'begin');
     expect(answer(t.id, `guess:${right()}`).page!.text).toEqual(['It is done.']);
+  });
+
+  it('a guess put down and taken up again has no more tries than before', () => {
+    open('willowmere');
+    const t = TASK_BY_ID.get('trial.guess')!;
+    const right = rightToday(state(), t, t.parts[0] as Guess);
+    const [first, second] = ['a', 'b', 'c', 'd'].filter((x) => x !== right);
+    answer(t.id, 'begin');
+    answer(t.id, `guess:${first}`);
+    answer(t.id, 'down');
+    const page = answer(t.id, 'begin').page!;
+    expect([page.notes, page.buttons.find((b) => b.id === `guess:${first}`)!.can]).toEqual([['One try left today.'], false]);
+    // Nor when something else was taken up in between, or the game closed.
+    answer('trial.run', 'begin');
+    reopen(state());
+    answer(t.id, 'begin');
+    answer(t.id, `guess:${second}`);
+    expect([hand(), answer(t.id, 'begin').toast]).toEqual([null, 'You have had your tries today. Come back tomorrow.']);
+    nextDay();
+    expect(answer(t.id, 'begin').page!.notes).toEqual(['2 tries left today.']);
+  });
+
+  it('daily work of two parts, put down half way, can be taken up again that day, and pays once', () => {
+    open('willowmere');
+    const id = 'trial.twice', stones = state().spiritStones;
+    answer(id, 'begin');
+    did(id, 'one', 'two');
+    expect(state().spiritStones).toBe(stones + 2);
+    expect(answer(id, 'begin').toast).toContain('tomorrow');
+    nextDay();
+    answer(id, 'begin');
+    did(id, 'one');
+    // What was done of it a second time is not written down anywhere, and the button does not say that it is.
+    expect(speak(id).page!.buttons.find((b) => b.id === 'down')!.under).toBe('');
+    answer(id, 'down');
+    answer(id, 'begin');
+    did(id, 'one', 'two');
+    expect(state().spiritStones).toBe(stones + 4);
+    expect(answer(id, 'begin').toast).toContain('tomorrow');
   });
 
   it('an answer elsewhere can end what was done every day', () => {

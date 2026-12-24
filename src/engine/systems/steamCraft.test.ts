@@ -73,7 +73,11 @@ describe('the crafts of the Steam world', () => {
     expect(after).toBeGreaterThan(was);
     g.makePiece('bamboo.flute');
     expect(s().skills.woodcutting.xp).toBe(after);
-    now += DAY;
+    // A clock set back is no other day.
+    now -= DAY;
+    g.makePiece('bamboo.flute');
+    expect(s().skills.woodcutting.xp).toBe(after);
+    now += 2 * DAY;
     g.makePiece('bamboo.basket');
     expect(s().skills.woodcutting.xp).toBeGreaterThan(after);
     // Beast Taming is shut to them still, and the day's lesson is not used up by finding that out.

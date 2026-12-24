@@ -122,3 +122,12 @@ All 99 have a use; 58 of them are shown to a person, so these lands lean on peop
 - The woman who shut a door is told eight times, in eight towns. Does the story carry that?
 - The comedy in Soul Valley's towns and on the Battlefield (the ghost who loves eggs, the helmet that wants its hat): the right tone?
 - Families open their door after three days, a whole town at once. Too soon?
+
+## From the code review (nothing unread can reach a player; no old save loses anything)
+Five faults were found and mended before anybody met them: endless guesses at a daily riddle, lessons repeated by moving the PC's clock, daily work shut when put down half way, and two smaller ones. Left as they are, with what I recommend:
+- **Raise the save number whenever something new that ripens is added** (wine, pickles). An older build throws away a jar it does not know. My recommendation: yes, always.
+- Moving the PC's clock can skip a wait inside an activity (a kettle that boils). Pay still comes once a day. Leave it.
+- Dying and being reborn on the same day gives that day's small pay again. Leave it: a rebirth costs far more.
+- The fishing blessing lasts a real hour and can be had every walking day (24 minutes), so it can be kept up all the time. It is small. Leave it, or make it half an hour.
+- Seven activities give a craft deed above the rank they ask for (Yu's bee cliff, the salt at Windmane Flats, five at the Hoofmarsh stud). It counts later, when the rank is reached. Leave it.
+- **The website must be updated before or with the Steam build**: its saves are at 170, and it refuses a save of 172.

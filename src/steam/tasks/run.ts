@@ -46,6 +46,8 @@ export function endOf(s: GameState, t: Task, first: boolean): string | undefined
   return ends?.length ? ends[Math.floor(walkDay(s) / (t.when?.every?.days ?? 1)) % ends.length] || undefined : t.end;
 }
 const triesOf = (t: Task): string => `${t.id}.tries`;
+/** One wrong guess of today's, written down so that putting it down gives no new tries. */
+const tryOf = (t: Task, part: number, i: number): string => `${triesOf(t)}${part}.${i}`;
 
 /** Why it cannot be begun, or gone on with, at this hour of the walk's day. Empty when it can. */
 export function whyNot(s: GameState, t: Task, hour: number, find: (id: string) => Task | undefined): string {
@@ -80,7 +82,9 @@ export function whyNot(s: GameState, t: Task, hour: number, find: (id: string) =
 export function begin(g: Game, t: Task, hour: number, find: (id: string) => Task | undefined): string {
   const why = whyNot(g.state, t, hour, find);
   if (why) return why;
-  g.setDoing({ id: t.id, part: partNow(g.state, t), marks: [], since: Date.now() });
+  const part = partNow(g.state, t), p = t.parts[part];
+  const marks = p.is === 'guess' ? p.among.filter((_, i) => metToday(g.state, tryOf(t, part, i))).map((x) => x.id) : [];
+  g.setDoing({ id: t.id, part, marks, since: Date.now() });
   return '';
 }
 
@@ -116,7 +120,8 @@ function finish(g: Game, t: Task, stepTaken = false): Told {
   const s = g.state;
   const part = partNow(s, t);
   const first = stepTaken || (stepOf(s, t.id) === part && g.rememberStep(t.id, part + 1));
-  g.rememberPerson(t.id);
+  // Done again, only the end of it is written down: what is put down half way can be begun afresh the same day.
+  if (first || part + 1 >= t.parts.length) g.rememberPerson(t.id);
   if (part + 1 >= t.parts.length) {
     g.setDoing(null);
     // Only from a step taken now, or as work that can be done again: a finished thing pays nobody twice.
@@ -200,6 +205,7 @@ export function press(g: Game, t: Task, verb: string, a: string, b: string): Tol
   if (verb === 'guess' && p.is === 'guess') {
     if (!p.among.some((x) => x.id === a) || d.marks.includes(a)) return told('');
     if (a === rightToday(s, t, p)) return finish(g, t);
+    g.rememberPerson(tryOf(t, part, p.among.findIndex((x) => x.id === a)));
     if (d.marks.length + 1 < p.tries) g.setDoing({ ...d, marks: [...d.marks, a] });
     else { g.rememberPerson(triesOf(t)); g.setDoing(null); }
     return told(p.wrong);

@@ -23,7 +23,7 @@ import { refusedBy } from './disciplines';
 import { localDay } from './festivals';
 import { addItem } from './inventory';
 import { addKarma } from './karma';
-import { lastStamp, noteStamp, stepOf, takeStep } from './known';
+import { hadBy, noteStamp, stepOf, takeStep } from './known';
 import { WORK_PAY_MOST } from './knownGive';
 import { effectiveLuck } from './luck';
 import { progressPerSession } from './physique';
@@ -78,7 +78,7 @@ export function fairGain(gain: Gain): boolean {
   return !!(insight || gain.body || art || item || karma || skill || recipe || craft || piece || blessing);
 }
 
-export const hadLesson = (s: GameState): boolean => lastStamp(s, LESSON) === localDay(wallClock());
+export const hadLesson = (s: GameState): boolean => hadBy(s, LESSON, localDay(wallClock()));
 
 /** Today's body lesson, and what is told of it. A day on which the body can take nothing in is not used up. */
 function lesson(g: GameContext): string {
@@ -86,7 +86,7 @@ function lesson(g: GameContext): string {
   if (hadLesson(s)) return 'Your body has had its lesson today.';
   const shut = roadBlocker(s);
   if (shut) return `Your body learns nothing from it now. ${shut}.`;
-  noteStamp(s, LESSON, localDay(wallClock()));
+  if (!noteStamp(s, LESSON, localDay(wallClock()))) return '';
   gainRoad(g, ((LESSON_MIN * 60) / TEMPER_SESSION_SEC) * progressPerSession(g));
   completeRoadStage(g);
   return 'It was the day’s body lesson. Your body road moves on a little.';

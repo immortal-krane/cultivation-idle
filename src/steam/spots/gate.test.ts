@@ -5,6 +5,8 @@ import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FLUTE, TUNES } from '../tunes';
 import { YARD, YARD_ID, YARD_TASKS } from './invented';
+import { approvedLiving } from '../living/list';
+import { SHIPPED_EVENTS, SHIPPED_RUMOURS, SHIPPED_TELLERS } from '../living/shipped';
 import { SHIPPED_ROOMS } from '../rooms/shipped';
 import { ROOM_KINDS } from '../rooms/uses';
 import { APPROVED, APPROVED_ROOMS, approvedOf, approvedRooms, loadDrafts, waitsFor } from './list';
@@ -51,6 +53,7 @@ describe('what the owner has not read is not in the game', () => {
     expect(SHIPPED_SPOTS.map((x) => x.id).sort()).toEqual([...new Set(APPROVED)].sort());
     expect(SHIPPED_ROOMS).toEqual(approvedRooms());
     expect(SHIPPED_ROOMS.map((x) => x.id).sort()).toEqual([...new Set(APPROVED_ROOMS)].sort());
+    expect({ events: SHIPPED_EVENTS, rumours: SHIPPED_RUMOURS, tellers: SHIPPED_TELLERS }).toEqual(JSON.parse(JSON.stringify(approvedLiving())));
     expect(approvedRooms(ROOM_KINDS, ['inn']).map((x) => x.id)).toEqual(['inn']);
   });
 

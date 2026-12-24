@@ -150,6 +150,18 @@ describe('a hand lent', () => {
     rich('willowmere');
     expect(labels(speak('willowmere/paddyford/farm/field@9#1'))).toEqual(['Ask what does well here']);
   });
+  it('what is not offered here does nothing when it is pressed all the same, and breaks nothing', () => {
+    for (const land of ['willowmere', 'azureFoothills', 'redDust']) {
+      rich(land);
+      const was = state().spiritStones;
+      for (const k of ROOM_KINDS) for (const x of k.things) (x.does ?? []).forEach((act, i) => {
+        const id = `${land}/town/${k.id}/${x.id}@12#1`;
+        if (labels(speak(id)).includes(act.label ?? '') || speak(id).page!.buttons.some((b) => b.id === `do:${i}`)) return;
+        for (const inner of act.is === 'work' ? act.among.map((y) => `>${y.id}`) : ['', '>home', '>sleep']) expect(answer(id, `do:${i}${inner}`), `${id} ${i}${inner}`).toMatchObject({ page: { title: x.name } });
+      });
+      expect(state().spiritStones).toBe(was);
+    }
+  });
 });
 
 describe('the words of the seventeen kinds', () => {

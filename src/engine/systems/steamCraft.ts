@@ -15,7 +15,7 @@ import { xpForLevel } from '../xp';
 import { RANKED } from './blessing';
 import { localDay } from './festivals';
 import { addItem, payAnyGrade } from './inventory';
-import { lastStamp, metToday, noteMet, noteStamp, stepOf, takeStep } from './known';
+import { hadBy, metToday, noteMet, noteStamp, stepOf, takeStep } from './known';
 import { cannotPart, type Given } from './knownGive';
 import { senses } from './sense';
 import { gainSkillXp, skillLevel } from './skills';
@@ -54,7 +54,7 @@ const LESSON = (skill: SkillId): string => `lesson.${skill}`;
 export function skillLesson(g: GameContext, skill: SkillId): string {
   const s = g.state;
   const today = localDay(wallClock());
-  if (s.legacy.seasonal || lastStamp(s, LESSON(skill)) === today) return '';
+  if (s.legacy.seasonal || hadBy(s, LESSON(skill), today)) return '';
   const { name } = SKILLS[skill];
   if (!isUnlocked(s, `skill:${skill}`)) return `There was something in it about ${name}. You will make more of that later on.`;
   const level = skillLevel(s, skill);

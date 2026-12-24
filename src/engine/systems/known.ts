@@ -71,6 +71,8 @@ export function noteMet(s: GameState, person: string): boolean {
  * person has, with the caller's own number for the day. -1 is never. A next life starts afresh.
  */
 export const lastStamp = (s: GameState, name: string): number => (timesMet(s, name) > 0 ? s.known.people[name].day : -1);
+/** For what is had once on a real day: had on this one, or on a later one that the clock has been set back from. */
+export const hadBy = (s: GameState, name: string, day: number): boolean => lastStamp(s, name) >= day;
 /** It happened in this one. False when that is written down already. */
 export function noteStamp(s: GameState, name: string, stamp: number): boolean {
   if (!isName(name) || !Number.isInteger(stamp) || stamp < 0 || lastStamp(s, name) === stamp) return false;
@@ -111,8 +113,8 @@ export function setDoing(s: GameState, doing: KnownDoing | null): boolean {
 /** What the next life keeps. What was in hand is let go. */
 export const knownAfterRebirth = (old: GameState): KnownState => ({ ...newKnown(), read: [...old.known.read], steps: { ...old.known.steps }, chose: { ...old.known.chose } });
 
-/** Names that only say something was had today: pay, a blessing, a day's digging. Yesterday's are let go, so that they do not pile up. */
-const DAY_ONLY = /^raw\.|\.(paid|blessed)$/;
+/** Names that only say something was had today: pay, a blessing, a day's digging, a wrong guess. Yesterday's are let go, so that they do not pile up. */
+const DAY_ONLY = /^raw\.|\.(paid|blessed)$|\.tries\d+\.\d+$/;
 
 /** A store from outside, made safe to read (save.ts, repair). */
 export function repairKnown(s: GameState): void {

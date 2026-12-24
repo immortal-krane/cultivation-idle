@@ -59,7 +59,7 @@ export function roomPress(g: Game, id: string, pressed: string): RoomCame {
   }
   const [head, ...rest] = pressed.split('>');
   const act = head.startsWith('do:') && mayUse(s, r) ? (r.thing.does ?? [])[Number(head.slice(3))] : undefined;
-  if (!act) return came({ page: home(g, r) });
+  if (!act || !offered(g, r, act)) return came({ page: home(g, r) });
   const why = shutNow(g, r, act);
   if (why) return came({ toast: why, page: home(g, r) });
   const c = done(g, r, act, rest.length ? rest.join('>') : null);
