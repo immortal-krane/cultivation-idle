@@ -524,7 +524,7 @@ export const MORE: More[] = [
       lots: [
         { id: 'even', says: 'It goes through your fingers like a sentence. It pushes back everywhere the same.', right: 'ferry', why: 'That is all a rope can do: be the same all the way along.' },
         { id: 'one', says: 'Good, good, good. Then one place, no longer than a thumb, where it is thin and hairy. Then good again.', right: 'splice', why: 'It lay over the post there. Nothing else is wrong with it. One does not throw away a friend for one opinion.' },
-        { id: 'heavy', says: 'It is heavy and dark, and cold as a fish. You can feel nothing in it at all.', right: 'dry', why: 'Wet rope tells everybody that it is strong. Ask it again on Thursday.' },
+        { id: 'heavy', says: 'It is heavy and dark, and cold as a fish. You can feel nothing in it at all.', right: 'dry', why: 'Wet rope tells everybody that it is strong. Ask it again on washing day.' },
         { id: 'dust', says: 'You bend it. Something fine and brown comes out, like snuff, and it stays bent.', right: 'beans', why: 'It has gone at the heart. It looks better than any of the others. It would.' },
         { id: 'smell', says: 'It smells like the back of a cellar, all the way along, and it is soft as bread.', right: 'beans', why: 'It was put away wet. Somebody was in a hurry to get to supper. That is who drowns people.' },
         { id: 'creak', says: 'It creaks when you bend it, and stands off from your hand. The outside is white and stiff.', right: 'dry', why: 'Salt. Wash it, dry it, and it will be soft again. It has only been to the sea.' },
@@ -917,7 +917,14 @@ export const MORE: More[] = [
         { says: ['Inside the lid it says: “Thank you for waiting.” It has been read often. There is a worn place under the words, about as wide as something small and green, going back and forth.'], when: [{ chose: `${EAR}.lastJar`, as: 'feed' }] },
         { says: ['You did not lift it off. You only lay your ear against it. The word is on the inside, he says so in his book, and it is for the one who lives there. If you want to know what it says, you will have to be told by somebody who has more time than you.'], when: [{ chose: `${EAR}.lastJar`, as: 'rest' }] },
       ],
-    }],
+    },
+      {
+      id: 'emptyJar', by: 'innerDoor', name: 'The sixtieth jar, washed', use: 'Look into it', hidden: { until: [{ chose: 'venomJungle:greenEar.lastJar', as: 'feed' }] },
+      text: [
+        { says: ['You washed it, as he would have done, and set it down in front of him with the mouth towards the door. There is a leaf in it already. It must have blown in, although there is no wind in here.'] },
+      ],
+    },
+    ],
     topics: [{ id: `${EAR}.patience`, place: EAR, name: 'Shan Yue on patience', says: 'It is not waiting for something. It is staying with it, whether it comes or not.' }],
     libraries: [{ id: `${EAR}.lid`, place: EAR, name: 'Behind the fifty-nine jars', says: 'One book, wrapped in wax cloth, with a pebble on it, so that it should not feel neglected.', floors: [{ name: 'The back of the shelf', books: [`${EAR}.book`] }] }],
     writings: [{
@@ -937,6 +944,7 @@ export const MORE: More[] = [
       parts: [{ is: 'marks', inOrder: true, marks: marks('fall1', 'fall2', 'fall3', 'fall4', 'fall5', 'fall6', 'fall7', 'fall8', 'fall9'), spoilt: { washed: 'It has you by the shoulder, and out you go, through the white and into the pool, and come up in front of an otter. It is a perfectly good way back to the beginning.' } }],
       course: { by: 'marks', tiers: [{ name: 'As far as the third', marks: 3 }, { name: 'Past the cold one', marks: 6 }, { name: 'In at the ear', marks: 9, gives: { insight: 'water' } }] },
     }],
+    changed: [{ id: 'jarOnFloor', when: [{ chose: 'venomJungle:greenEar.lastJar', as: 'feed' }], model: 'potBlue', by: 'innerDoor' }],
   },
   // ==== 210. Verdigris Cut
   {
@@ -1325,7 +1333,7 @@ export const MORE: More[] = [
       },
       {
         id: 'autumnStall', by: 'bag', name: 'A stall that rustles', who: 'Somebody very thin, who is here when the leaves come down.', look: 'townswoman', comes: { oneIn: 3, with: 'tally' }, hours: [20, 4], seen: [{ season: 'autumn' }], serves: ['trade'], goods: ['gu_venom', 'serpent_gall', 'cinnabar', 'ghost_willow', 'jade_ginseng'],
-        lines: [{ says: 'Dry goods. Do not breathe on them, please. Some of them would take it as an invitation.' }, { says: 'You have warm hands. Hold this for me. No, longer. Thank you. Now it will not hatch before Thursday.', when: [{ met: 'autumnStall', days: 2 }] }],
+        lines: [{ says: 'Dry goods. Do not breathe on them, please. Some of them would take it as an invitation.' }, { says: 'You have warm hands. Hold this for me. No, longer. Thank you. Now it will not hatch before the tenth.', when: [{ met: 'autumnStall', days: 2 }] }],
       },
     ],
     newThings: [
@@ -1341,7 +1349,7 @@ export const MORE: More[] = [
         { id: 'root', says: '“Ginseng, a hundred years.” It is heavy and cool, and it has rings, close together, all the way down. Your thumbnail gets to sixty, and tires.', right: 'real', why: 'One can feel age. It is a sort of stubbornness.' },
         { id: 'radish', says: '“Ginseng, a hundred years.” It is heavy and cool, and has rings, all at the same distance.', right: 'dyed', why: 'It is a radish, and the rings were put in with a string. A winter is never as long as the one before.' },
         { id: 'stone', says: '“A river stone, for a collector.” It is smooth and cold. You hold it a while. It is not getting any warmer, and it seems to have settled itself.', right: 'live', why: 'It is a stone toad. The seller had not known. He is very much obliged to you, and sounds it.' },
-        { id: 'egg', says: '“An egg, laid on Tuesday.” It is light, and when you turn it, something inside turns a little later.', right: 'off', why: 'A fresh one turns all at once. He does not say which Tuesday.' },
+        { id: 'egg', says: '“An egg, laid on market day.” It is light, and when you turn it, something inside turns a little later.', right: 'off', why: 'A fresh one turns all at once. He does not say which market day.' },
         { id: 'silk', says: '“Spider silk.” It is very smooth. It does not take hold of your finger anywhere.', right: 'dyed', why: 'Real silk holds on to you. This is good cotton that has been told a story.' },
         { id: 'venom', says: '“Gu venom, one flask.” The cork is dry. At the neck of the flask it is so cold that it burns.', right: 'real', why: 'It is cold because it is awake. He would not dare to lie about that one. They have a list.' },
         { id: 'cap', says: '“A mushroom, for soup.” It is dry, and has a soft skirt, and the skirt has just gone in.', right: 'live', why: 'You put it back on its leaf. “Oh dear,” says the seller. “And I have been selling them by the dozen.”' },
@@ -1428,7 +1436,7 @@ export const MORE: More[] = [
         { id: 'widower', says: 'He wants something for his appetite. He has been cooking for two, he says. He cannot get used to the size of the pot.', right: 'high', why: 'She does lift him. He is eighty. What is in the drawer is a dried rose, and he may hold it for as long as he likes.' },
         { id: 'ferry', says: 'She has no voice, red eyes, and wet feet, and has been standing in the river since four.', right: 'warm', why: 'Ginger, and dry socks. There are socks in there.' },
         { id: 'bees', says: 'She has honey in her hair. One of her ears is three times the size of the other.', right: 'side', why: 'Cao Mifeng. It is always the left ear. She says that they aim.' },
-        { id: 'bride', says: 'A young woman with a tight stomach, who has not slept. It is on Saturday, she says. No, no, she is very happy.', right: 'high', why: 'It is not the stomach. There is a small bell in the drawer, and she is to ring it, if. “If what?” says the boy. The two women look at him.' },
+        { id: 'bride', says: 'A young woman with a tight stomach, who has not slept. It is on the ninth, she says. No, no, she is very happy.', right: 'high', why: 'It is not the stomach. There is a small bell in the drawer, and she is to ring it, if. “If what?” says the boy. The two women look at him.' },
         { id: 'feast', says: 'A monk. There was a feast. He would rather not talk about the beans.', right: 'low', why: 'Fennel. For all nine, she shows with her fingers, and shuts her eyes for a moment.' },
         { id: 'mist', says: 'A pen keeper, whose nose drips, and whose moustache has mist in it. He has been standing at a fence all night, listening to something breathe.', right: 'warm', why: 'He will do it again tonight. So she gives him two.' },
       ],

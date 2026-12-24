@@ -260,7 +260,7 @@ export const MORE: More[] = [
         offers: [`${KILN}.firing`],
         works: [{ is: 'supply', house: `${KILN}.contracts`, label: 'Look at the contracts' }],
         lines: [{ says: 'Four hundred, and eleven for the heap. Eleven! I have been doing it for forty years, and I have had fifty on that heap after a good night. You have got an ear for it. It is a pity about the rest of you, you could have been a brickmaker.', when: [{ did: `${KILN}.firing` }] }],
-        asks: [{ id: 'straw', ask: 'Talk to him about the colour of a fire', says: '“Straw, cherry, and the white that ruins everything,” says Brickmaker Huo slowly. “Who told you that? A potter! They say ‘cherry’.” He looks through the spy hole. “We say ‘Tuesday’,” he says, “I do not know why. My grandfather burnt one on a Tuesday.” But he lets you stand at the hole until it is dark.', when: [{ knows: FIRE }] }],
+        asks: [{ id: 'straw', ask: 'Talk to him about the colour of a fire', says: '“Straw, cherry, and the white that ruins everything,” says Brickmaker Huo slowly. “Who told you that? A potter! They say ‘cherry’.” He looks through the spy hole. “We say ‘washing day’,” he says, “I do not know why. My grandfather burnt one on a washing day.” But he lets you stand at the hole until it is dark.', when: [{ knows: FIRE }] }],
       },
     },
     newPeople: [{
@@ -342,7 +342,7 @@ export const MORE: More[] = [
         id: 'grinder', by: 'nuan', name: 'Grinder Bai', who: 'She turns the red into ink. She holds her head to one side, away from it.', look: 'scholar', hours: [8, 18], works: [{ is: 'order', maker: `${CUT}.mill`, label: 'Have something ground' }],
         lines: [
           { says: 'Under water. Always under water. It must never find out that it could be dust.' },
-          { says: 'A man from a talisman house was here and wanted forty sticks by Thursday. I showed him the water. It is a slow sort of water, I said. He has taken lodgings.', when: [{ met: 'grinder', days: 3 }] },
+          { says: 'A man from a talisman house was here and wanted forty sticks by the tenth. I showed him the water. It is a slow sort of water, I said. He has taken lodgings.', when: [{ met: 'grinder', days: 3 }] },
         ],
       },
     ],

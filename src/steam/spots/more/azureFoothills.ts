@@ -406,7 +406,7 @@ export const MORE: More[] = [
       luKe: {
         works: [{ is: 'borrow', lender: `${BONE}.box`, label: 'Ask what he has in the box' }],
         lines: [
-          { says: 'I have copied it out, all of it. It goes in front of mine. So the list is a hundred and forty years longer than it was on Monday, and I shall need a bigger tent.', when: [{ chose: `${BONE}.before`, as: 'tell' }] },
+          { says: 'I have copied it out, all of it. It goes in front of mine. So the list is a hundred and forty years longer than it was last market, and I shall need a bigger tent.', when: [{ chose: `${BONE}.before`, as: 'tell' }] },
           { says: 'Fang Ren says that there is a warm draught out of the rib some evenings, and that it smells of ink. I told him that it was me. It was not me. I should like you to know that I have not asked.', when: [{ chose: `${BONE}.before`, as: 'add' }] },
         ],
         asks: [{ id: 'open', ask: 'Ask when it opens', says: 'Every six hours by the clock, for an hour and a half. The seal says it better than I can. When the lines on the stone stand apart, one goes in. When they close up, one ought to have come out.' }],

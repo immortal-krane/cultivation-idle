@@ -300,7 +300,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
         lines: [
           { says: '…Left boot. Heel’s loose.' },
           { says: 'Fixed it. Good.', when: [days('nan', 2)] },
-          { says: 'Had her calf. Thursday. Both well.', when: [did('cordsEnd.tracker'), days('nan', 3)] },
+          { says: 'Had her calf. The ninth. Both well.', when: [did('cordsEnd.tracker'), days('nan', 3)] },
         ],
       },
       {
@@ -363,7 +363,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
     id: `${L}:swallowingGreen`,
     people: [],
     things: [
-      { id: 'pole', name: 'The first pole', use: 'Take the bag of seed', text: [{ says: ['A bag hangs on a peg, and a wooden scoop beside it. The Hall fills the bag on Mondays. The sparrows know when it is Monday.'] }], offers: [`${L}:swallowingGreen.seed`] },
+      { id: 'pole', name: 'The first pole', use: 'Take the bag of seed', text: [{ says: ['A bag hangs on a peg, and a wooden scoop beside it. The Hall fills the bag on market days. The sparrows know when it is market day.'] }], offers: [`${L}:swallowingGreen.seed`] },
       { id: 'space', name: 'A space between two poles', use: 'Look across it', hidden: { until: [did('swallowingGreen.seed')] }, text: [{ says: ['It is only a lawn. That is the whole trouble with it.'] }, { says: ['Eight poles, evenly spaced, like a sentence that somebody has at last finished.'], when: [did('swallowingGreen.poles')] }], offers: [`${L}:swallowingGreen.poles`] },
       { id: 'lost', name: 'What the Green gave back', use: 'Look at the bank', hidden: { until: [did('swallowingGreen.seed')] }, text: [{ says: ['Every few years it brings something up, on this side, and always very clean. There is a cartwheel, a prayer drum, a wooden leg and a left-hand glove.', 'The Hall keeps them in a row in the dry, in case anybody should come and ask. For the leg, somebody did.'] }] },
       { id: 'clover', name: 'A firm place in the clover', use: 'Sit down', hidden: { until: [did('swallowingGreen.seed')] }, text: [{ says: ['There are nine leaves on some of them. You count one three times and get a different answer each time, and it waves at you.'] }], seat: 'The whole meadow is afloat, and you with it. A frog goes by underneath. You feel it pass.' },

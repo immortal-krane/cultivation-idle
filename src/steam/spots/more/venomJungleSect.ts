@@ -41,7 +41,7 @@ export const MORE: More[] = [
       lots: [
         { id: 'shoulder', says: 'He came for a guard hound. She has sat down against his leg, and he has not noticed that he is scratching her ear while he asks what she costs.', right: 'yes', why: 'She has bought him. One need only write it down.' },
         { id: 'whip', says: 'He has brought his own whip. The ox has seen it, and stands there with its eyes half shut, and does not move an ear.', right: 'no', why: 'He is to be told. Loudly, if possible, so that the next in the queue can hear.' },
-        { id: 'grandson', says: 'An old man wants a fast one, a young one. His hands shake. He says that it is for his grandson, and blushes.', right: 'kind', why: 'It would kill him by Thursday, and he knows it. So it has a cough, today, and there is a nice slow one with a sense of humour.' },
+        { id: 'grandson', says: 'An old man wants a fast one, a young one. His hands shake. He says that it is for his grandson, and blushes.', right: 'kind', why: 'It would kill him by the tenth day, and he knows it. So it has a cough, today, and there is a nice slow one with a sense of humour.' },
         { id: 'foal', says: 'It goes up to her, and takes her sleeve, and lets go of it at once and runs to its mother, and then looks round from there.', right: 'notyet', why: 'It wants to. It is only that it still has a mother. They will both be taller in the spring.' },
         { id: 'silence', says: 'Neither of them has done anything. The girl sits on the bench. The boar lies in the corner. After an hour both of them sigh.', right: 'yes', why: 'Nobody sighs like that next to a stranger.' },
         { id: 'list', says: 'He has a list. He ticks off the coat, the hoofs, the height at the shoulder. The mare tries to see what he is writing. He moves the list away.', right: 'no', why: 'She asked him something, and he did not notice. He will find a good cupboard at the joiner’s.' },
@@ -240,7 +240,7 @@ export const MORE: More[] = [
           { id: 'heat', ask: 'What heat do you keep the hall at?', says: 'As warm as a hand that has been in a sleeve. The stove people have a name for it, and a number. I should like to know the number. But the hand is there already.', when: [{ did: `${JARS}.listen` }] },
         ],
       },
-      suhua: { asks: [{ id: 'fear', ask: 'Do you teach what a poison is afraid of?', says: 'I was not allowed to. It is not in the syllabus. The third one, the thin one, that runs from the light? I have had it in this ankle every Wednesday for nine years, and have been sitting in the shade. Come and help me move the chair.', when: [{ knows: `${L}:oldHundredPoisonsHut.antidotes` }] }] },
+      suhua: { asks: [{ id: 'fear', ask: 'Do you teach what a poison is afraid of?', says: 'I was not allowed to. It is not in the syllabus. The third one, the thin one, that runs from the light? I have had it in this ankle every washing day for nine years, and have been sitting in the shade. Come and help me move the chair.', when: [{ knows: `${L}:oldHundredPoisonsHut.antidotes` }] }] },
     },
     newThings: [
       { id: 'coldJar', by: 'hatch', name: 'The jar at the end of the shelf', use: 'Lay your hand on it', works: [{ is: 'care', beast: `${JARS}.late`, label: 'See to the late one', when: [{ did: `${JARS}.listen` }] }], text: [

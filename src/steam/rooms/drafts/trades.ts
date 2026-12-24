@@ -81,7 +81,7 @@ const makers: MakerDef[] = [
     made('furn_clayCups', 1, 6, ['blue_clay', 1]), made('furn_clayBowlWhole', 1, 8, ['blue_clay', 2]), made('furn_clayVase', 1, 10, ['blue_clay', 2]), made('medicine_jar', 1, 6, ['blue_clay', 2]), made('wine_jar', 1, 8, ['blue_clay', 3]), made('roof_tile', 2, 6, ['blue_clay', 1]),
     made('furn_clayLamp', 1, 6, ['blue_clay', 1], ['beeswax', 1]),
   ]),
-  maker('sheets', 'Paper by the sheet', 'Wet paper hangs over every rope, and one walks through it bent double. “It was a tree on Tuesday,” says the paper maker, who still seems surprised by it.', 'You hold a sheet up to the window. In the middle, very faint, is the mark of the house, and it is a carp.', [
+  maker('sheets', 'Paper by the sheet', 'Wet paper hangs over every rope, and one walks through it bent double. “It was a tree last market,” says the paper maker, who still seems surprised by it.', 'You hold a sheet up to the window. In the middle, very faint, is the mark of the house, and it is a carp.', [
     made('talisman_paper', 3, 1, ['spirit_wood', 2]), made('xuan_sheet', 10, 2, ['talisman_paper', 1]), made('pressed_paper', 1, 2, ['spirit_grass', 3], ['spirit_wood', 1]), made('cloud_paper', 3, 6, ['cloud_pine', 2]),
   ]),
   maker('charms', 'Written for you', '“What is it for?” says the writer. “No, not what does it do. What is it for?” She does not dip the brush before you have thought of something.', 'She has blown on it until it was dry. The sand is still in the folds.', [

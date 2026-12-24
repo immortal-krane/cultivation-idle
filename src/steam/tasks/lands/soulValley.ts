@@ -316,7 +316,7 @@ export const SOUL_VALLEY_TASKS: Task[] = [
     id: `${L}:nettleGlen.birds`, title: 'Where birds sing', land: L, when: { realm: 1, hours: [5, 12] },
     asks: ['You have been in this valley for days before you notice what is wrong with the morning. There is a bird in it.'],
     parts: [{ is: 'marks', inOrder: true, marks: [
-      at('alder', 'It is in the alder by the river. It sees you, sings four notes, and is in the next tree.'),
+      at('alder', 'It is in the old alder. It sees you, sings four notes, and is in the next tree.'),
       at('bank', 'There are two of them now, and they are discussing you.'),
       at('nettles', 'A bank of nettles as high as your shoulder. They went straight through it, and they were not stung.'),
       at('hedge', 'Behind the nettles is a hedge, clipped once, a long time ago, by somebody who knew how.'),

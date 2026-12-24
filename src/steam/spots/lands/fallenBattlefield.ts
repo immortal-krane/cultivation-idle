@@ -281,7 +281,7 @@ export const FALLEN_BATTLEFIELD_SPOTS: Spot[] = [
           { says: 'Show me. Yes. That is only ink.', when: [chose('washingStone.wash', 'hands')] },
         ],
         asks: [
-          { id: 'whose', ask: 'Ask whose shirts these are', says: '“This one is Thursday’s,” she says, and wrings it out, and will not be drawn any further.' },
+          { id: 'whose', ask: 'Ask whose shirts these are', says: '“This one is the ninth day’s,” she says, and wrings it out, and will not be drawn any further.' },
           { id: 'come', ask: 'Ask how she got here', says: 'By the time that people ask me that, I have usually been here for hours.', when: [did('washingStone.arrive')] },
           { id: 'sash', ask: 'Ask about the sash', says: 'Bring it again when you have carried another. I do not mind how often it is. It is a very small place, and there is plenty of water.', when: [{ used: `${L}:orderOfTheLevelGrave.bearer` }] },
         ],

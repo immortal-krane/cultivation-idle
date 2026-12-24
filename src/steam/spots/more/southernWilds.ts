@@ -1085,6 +1085,12 @@ export const MORE: More[] = [
         ],
       },
       { id: 'low', by: 'fawn', name: 'Something painted very low down', use: 'Lie on your back', hidden: { until: [{ eye: `${HAND}.lamp`, of: 1 }], hint: 'There are a few strokes there, under the overhang, and they make no sense at all.' }, text: [{ says: ['From above it is a few strokes. You have to lie down with your head on the clay, and hold the light on your chest. Then it is a sky. There are birds in it, seen from below, and the edge of a tree, and somebody’s chin.', 'It is what one sees when one is being carried.'] }] },
+      {
+      id: 'secondHand', by: 'fawn', name: 'Two hands, side by side', use: 'Hold yours up to it', hidden: { until: [{ chose: 'southernWilds:galleryOfHands.fawn', as: 'hand' }] },
+      text: [
+        { says: ['Four thousand years lie between the one and the other, and about as much room as one would leave on a bench. Yours is dry by now. It fits. You had not expected to be so relieved.'] },
+      ],
+    },
     ],
     eyes: [{
       id: `${HAND}.lamp`, place: HAND, name: 'Hold the light lower', skill: 'beastTaming',
@@ -1128,6 +1134,7 @@ export const MORE: More[] = [
       ],
       end: 'So the whole gallery is what one says when one comes home: you would never believe what we have seen. You hang up the bark by the door. In the evening light the hands on it look quite new.',
     }],
+    changed: [{ id: 'handsOnWall', when: [{ chose: 'southernWilds:galleryOfHands.fawn', as: 'hand' }], model: 'clayHands', by: 'fawn' }],
   },
 
   // ---- 349. The Swallowing Green
@@ -1457,7 +1464,7 @@ export const MORE: More[] = [
     people: {
       haoyi: {
         works: [{ is: 'judge', eye: `${OYSTER}.pearls`, when: [did(`${OYSTER}.shuck`)] }, { is: 'supply', house: `${OYSTER}.netmend` }],
-        asks: [{ id: 'tide', ask: 'Tell her how one foretells a tide', says: '“By the moon, less what the wind says,” repeats Hao Yi. She has a slate on the wall with nineteen years of tides on it, all of them written down afterwards. She does a sum, and then another. “So the low one is on Thursday,” she says. “Before breakfast.” Both her sisters have stopped talking.', when: [{ knows: 'leviathanCoast:standingWater.tides' }] }],
+        asks: [{ id: 'tide', ask: 'Tell her how one foretells a tide', says: '“By the moon, less what the wind says,” repeats Hao Yi. She has a slate on the wall with nineteen years of tides on it, all of them written down afterwards. She does a sum, and then another. “So the low one is on the tenth,” she says. “Before breakfast.” Both her sisters have stopped talking.', when: [{ knows: 'leviathanCoast:standingWater.tides' }] }],
       },
       haoer: { offers: [`${OYSTER}.smoke`], works: [{ is: 'bench', craft: 'cuisine', label: 'Use her stove' }, { is: 'gift', likes: ['spirit_wood', 'dark_honey', 'mountain_plum', 'pine_resin'], says: '“For the smoke?” says Hao Er. Nobody has ever brought anything for the smoke. She lays it on the fire by itself, and pulls you up a stool, and the two of you sit there and smell what you have brought.' }] },
       haosan: { offers: [`${OYSTER}.racks`], works: [{ is: 'records', courses: [`${OYSTER}.racks`] }, { is: 'ride', line: `${OYSTER}.raft` }] },
@@ -1483,7 +1490,7 @@ export const MORE: More[] = [
         { id: 'flat', says: 'It is a lovely half moon. The back of it is flat and brown, and there is a bit of blue mother of pearl on it still.', right: 'shell', why: 'It was stuck fast. She could only ever get at the one side.' },
         { id: 'tooth', says: 'You rub it on your front tooth. It is as smooth as a plate.', right: 'none', why: 'A real one grates, like very fine sand. That is glass with fish scale on it. He paid a lot for it, poor man.' },
         { id: 'big', says: 'It is as big as a pea, and round, and pink. You hold it against the lamp, and there is a dark ball in it, and only round the edge is it light.', right: 'seeded', why: 'She was given a bead and two years’ time. It is nothing to be ashamed of. It is how we eat.' },
-        { id: 'pairs', says: 'There are eleven, all as big as each other, and all with the same small dent on the same side.', right: 'seeded', why: 'The same hand, and the same tool, and the same Tuesday. That is San. She always goes in a bit too deep.' },
+        { id: 'pairs', says: 'There are eleven, all as big as each other, and all with the same small dent on the same side.', right: 'seeded', why: 'The same hand, and the same tool, and the same washing day. That is San. She always goes in a bit too deep.' },
         { id: 'crooked', says: 'It is grey, and has a hump, and at the thin end there is something in it like a comma.', right: 'sand', why: 'It was not sand. It was the leg of a very small crab. But it came by itself, and that is what I meant.' },
         { id: 'warm', says: 'You take it in your hand. It is light, and warm at once, and when you press it with a nail it gives.', right: 'none', why: 'Wax. It is quite nicely done. Do not put it in the sun, he will see soon enough.' },
         { id: 'wing', says: 'It has two wings, like a moth, and it lies on the cloth and rocks. It could never be threaded.', right: 'shell', why: 'She had a crack at the hinge, and mended it, from the inside, every day. That one is not for sale.' },
@@ -1728,7 +1735,7 @@ export const MORE: More[] = [
         { goods: [['boat_plank', 6]], says: 'Planks. He says it quite carelessly. He has practised that.' },
         { goods: [['boat_pitch', 8], ['twisted_rope', 4]], says: 'Pitch and rope. There is nothing that has to be kept dry. But it smells right.' },
         { goods: [['spirit_rice', 25]], says: 'Rice, for the ship’s bakery. The crews are eating him out of house and home. They live next door.' },
-        { goods: [['boat_lantern', 4]], says: 'Lanterns, red for the left and green for the right. There was a collision on Tuesday, between a barrow and a goose. Neither of them had been showing a light.' },
+        { goods: [['boat_lantern', 4]], says: 'Lanterns, red for the left and green for the right. There was a collision last market, between a barrow and a goose. Neither of them had been showing a light.' },
         { goods: [['willow_perch', 5]], says: 'Fish. A harbour ought to smell of fish. They have been making do with a drawing.' },
       ],
       ranks: ['Entered in the book', 'Regular line', 'Has a berth of their own'],

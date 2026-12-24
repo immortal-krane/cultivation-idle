@@ -255,7 +255,7 @@ export const RED_DUST_SPOTS: Spot[] = [
         id: 'ye', name: 'Old Ye', who: 'She has the tea house on the west bank.', look: 'teaMaster', serves: ['teahouse'],
         lines: [
           { says: 'Three legs. Yes. … Lean a little to the left. … There.' },
-          { says: 'Last year? Which? … We had one on Tuesday.', when: [{ did: `${ROPES}.pull` }] },
+          { says: 'Last year? Which? … We had one last market.', when: [{ did: `${ROPES}.pull` }] },
           { says: 'Yours is in the corner. Four legs. Children come in to look at it. … Take one of ours today. Nobody is watching.', when: [{ used: `${L}:twinRopes.bank` }, { chose: `${L}:twinRopes.bank`, as: 'east' }] },
         ],
       },

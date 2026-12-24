@@ -255,6 +255,13 @@ export const MORE: More[] = [
         { says: ['“Shut it,” says the door, when you go in. You shut it. One evening you find that you have said it aloud to the dog.'], when: [{ chose: `${HOLLOW}.house`, as: 'school' }] },
         { says: ['The Headman lies across the threshold when you come, and looks at you as if it were you who were visiting. Then he gets up and lets you by. It is, after all, where he was born.'], when: [{ chose: `${HOLLOW}.house`, as: 'dog' }] },
       ], seat: 'The door is open, and the village goes by outside, all eleven of it. Nobody looks in. They are taking care not to.' },
+      {
+      id: 'dripPot', by: 'bing', name: 'The pot that stood under the drip', use: 'Look into it', hidden: { until: [{ did: 'blackwindMarsh:stubbornHollow.roof' }] },
+      text: [
+        { says: ['For nine years it caught what came through the roof, and now it is out here by the door with a leek in it. Up in the thatch, where it is still yellow, there is a small round hole, neatly edged. Somebody looks out of it, and goes in again.'] },
+        { says: ['There are three leeks in it. Uncle Bing waters them when it rains. “IT IS USED TO IT,” he says.'], when: [{ did: 'blackwindMarsh:stubbornHollow.roof' }, { met: 'bing', days: 4 }] },
+      ],
+    },
     ],
     inns: [{
       id: `${HOLLOW}.bed`, place: HOLLOW, name: 'The bed in the mended house', rooms: [{ id: 'bed', name: 'The bed by the stove', price: 1, quiet: true, says: 'One stone, for the dyke box. Granny Qiu says that the bed is yours and the dyke is everybody’s, and that this is the only way in which she can put it.' }],
@@ -271,6 +278,7 @@ export const MORE: More[] = [
       { id: 'roofNew', by: 'row', when: [{ did: `${HOLLOW}.house` }] },
       { id: 'smokeNew', by: 'mended', when: [{ did: `${HOLLOW}.house` }] },
       { id: 'bedBehind', by: 'mended', model: 'vegBed', when: [{ did: `${HOLLOW}.house` }] },
+      { id: 'leekPot', when: [{ did: 'blackwindMarsh:stubbornHollow.roof' }], model: 'potClay', by: 'bing' },
     ],
     tasks: [{
       id: `${HOLLOW}.house`, title: 'One house fewer', land: L, sub: 'Headman Geng', when: { hours: [6, 21], done: [`${HOLLOW}.dyke`, `${HOLLOW}.roof`] },

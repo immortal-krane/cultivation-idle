@@ -748,7 +748,7 @@ export const MORE: More[] = [
       {
         id: id('nineGaps', 'line'), title: 'As far as you get', land: LAND, again: true, when: { realm: 2, hours: [6, 18], done: [id('nineGaps', 'straw')] },
         asks: ['“There is no hurry in this one,” says Shuo. “Nobody looks at a glass. You go from flag to flag until you are lying in straw, and then we both know how far you get. Tomorrow you may get further. I have been at the seventh for thirty years, and I look forward to it every morning.”'],
-        parts: [{ is: 'marks', inOrder: true, marks: ['flag1', 'flag2', 'flag3', 'flag4', 'flag5', 'flag6'].map((x): Mark => ({ id: x })).concat([at('flag7', 'It pushes you, and lets go, and goes off round the corner. You wait. It comes back.'), { id: 'flag8' }, { id: 'flag9' }]), spoilt: { fell: 'Straw. “That one I know!” calls Shuo. “I was in there on Tuesday!”' } }],
+        parts: [{ is: 'marks', inOrder: true, marks: ['flag1', 'flag2', 'flag3', 'flag4', 'flag5', 'flag6'].map((x): Mark => ({ id: x })).concat([at('flag7', 'It pushes you, and lets go, and goes off round the corner. You wait. It comes back.'), { id: 'flag8' }, { id: 'flag9' }]), spoilt: { fell: 'Straw. “That one I know!” calls Shuo. “I was in there on washing day!”' } }],
         end: 'You are on the ninth. You look round for something to be proud on, and there is an outline of a chair, crossed out.',
         course: { by: 'marks', tiers: [{ name: 'Three, and still upright', marks: 3 }, { name: 'The first six', marks: 6, gives: { topic: WIND } }, { name: 'Past the seventh', marks: 7 }, { name: 'All nine', marks: 9 }] },
       },

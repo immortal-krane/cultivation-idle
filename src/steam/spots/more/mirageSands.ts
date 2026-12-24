@@ -323,7 +323,7 @@ export const MORE: More[] = [
       },
       {
         id: `${KILN}.nothing`, title: 'Three presents, and no thank you', land: L, sub: 'Warden Hao, the younger', gives: { topic: `${KILN}.no` }, when: { realm: 2, hours: [20, 4], done: [`${KILN}.lesson`] },
-        asks: ['“Tonight he is giving things away,” says the younger Hao. “For nothing, he says. He gets like that when it is cold. If you say thank you, you have taken it. If you say why, he will tell you why, until Thursday. And if you are rude he has got you angry, and that is a present too, and it is from you.” He is quite pale. “You did it so well the other time. Or you did not, and so you know.”'],
+        asks: ['“Tonight he is giving things away,” says the younger Hao. “For nothing, he says. He gets like that when it is cold. If you say thank you, you have taken it. If you say why, he will tell you why, until washing day. And if you are rude he has got you angry, and that is a present too, and it is from you.” He is quite pale. “You did it so well the other time. Or you did not, and so you know.”'],
         parts: [{ is: 'solve', says: '“I have a little warmth over,” says the kiln. “It would only go to waste. Do take it. I ask for nothing.”', right: ['kind', 'no', 'night'], wrong: '“There,” says the kiln, very softly, “that did not hurt.” The younger Hao bangs two pot lids together until you have forgotten what it was that you were going to accept.', turns: [{ id: 'why', label: '“Why should you?”' }, { id: 'kind', label: '“It is kind of you”' }, { id: 'thanks', label: '“Thank you”' }, { id: 'no', label: '“And no”' }, { id: 'rude', label: '“Keep your warmth!”' }, { id: 'night', label: 'Sit down again with the wardens' }] }],
         end: 'It is quiet in there for some time. “How do you do that?” says the kiln at last, in an ordinary voice. It is a rather tired one. Nobody answers. The younger Hao pours you some tea, and it is the warmest thing for miles.',
       },
@@ -1060,7 +1060,7 @@ export const MORE: More[] = [
       lots: [
         { id: 'tea', right: 'tiny', says: 'It is brown and venerable, and it is brown all over: on the outside, on the inside, and along the broken edge.', why: 'Age gets in from the outside. A break that is as brown as the rest has been in the teapot along with it.' },
         { id: 'root', right: 'old', says: 'There are fine white lines all over it, like hair. You scratch at one. It goes a little way into the clay.', why: 'Those were roots. They lay against it for some hundreds of summers, and there is no kiln that does that.' },
-        { id: 'handle', right: 'both', says: 'The jar is worn, thin and cold. The handle is a really beautiful handle. It is as warm as your hand.', why: 'The body is three thousand years old. The handle is from Tuesday. He cannot bear to see one without.' },
+        { id: 'handle', right: 'both', says: 'The jar is worn, thin and cold. The handle is a really beautiful handle. It is as warm as your hand.', why: 'The body is three thousand years old. The handle is from last market. He cannot bear to see one without.' },
         { id: 'signed', right: 'tiny', says: 'It is a lion. There is a date on the bottom, and it says in what year of the dynasty it was made, and that it is very old.', why: 'Nobody has ever written “very old” on a thing that was new. It ought to have made him think.' },
         { id: 'mend', right: 'old', says: 'It has been broken in two and put together again, with small bronze staples. The staples have gone green, and have run a little into the clay.', why: 'It was mended by somebody who still wanted to drink out of it. The green says how long ago.' },
         { id: 'paint', right: 'both', says: 'It is a plain grey dish, very worn. In the middle there is a phoenix, bright red. When you wet your finger, the phoenix comes along.', why: 'The dish was honest for a thousand years. Then somebody thought that it wanted cheering up.' },
@@ -1363,7 +1363,7 @@ export const MORE: More[] = [
       sifter: {
         offers: [`${WIND}.dusk`, `${WIND}.cart`],
         works: [{ is: 'raw', raw: 'glassSand' }, { is: 'judge', eye: `${WIND}.sand`, label: 'Grade sand with him', when: [did(`${WIND}.listen`)] }],
-        asks: [{ id: 'pane', when: [{ made: 'glass.pane' }], ask: 'Show him what became of his sand', says: 'You hold up the pane. Sand Sifter Sai does not look at it. He puts his ear against it. He goes quite red. “It is Tuesday’s,” he says. “From the hollow. I was not even sure that I would keep it.” He taps it with one fingernail, and it answers, and he has to go and stand by the window with no house for a while.' }],
+        asks: [{ id: 'pane', when: [{ made: 'glass.pane' }], ask: 'Show him what became of his sand', says: 'You hold up the pane. Sand Sifter Sai does not look at it. He puts his ear against it. He goes quite red. “It is the ninth day’s,” he says. “From the hollow. I was not even sure that I would keep it.” He taps it with one fingernail, and it answers, and he has to go and stand by the window with no house for a while.' }],
         lines: [{ when: [did(`${WIND}.cart`)], says: 'They looked THROUGH it? All of them? And said nothing? My master says that this is the highest thing they say. He had to sit down. He has been sending there for thirty years.' }],
       },
     },

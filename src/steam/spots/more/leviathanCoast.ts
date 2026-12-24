@@ -182,7 +182,7 @@ export const MORE: More[] = [
         '“The Reach: here the chart stops. It does not stop because nobody has been there. When it goes flat, take in everything, tie down the cook, and be civil. It has the right of way.”',
       ], study: { hours: 3, gives: { skill: 'fishing' }, says: 'You could find your way in from the pagoda now, in the dark. You could also find your way out, and that is on the last page, and has been read more often.' } },
       { id: `${SHIP}.messBook`, place: SHIP, title: 'Mess Book of the Cook', by: 'The cook', kind: 'craft', pages: [
-        '“Monday, the thing with the onions. Tuesday, the thing without. The boy has asked what the difference is, and has been told.”',
+        '“The ninth, the thing with the onions. The tenth, the thing without. The boy has asked what the difference is, and has been told.”',
         '“When she rolls, a pot must be filled to a third. When she pitches, to a half. When she does both, bread.” There is a drawing of a pot, with a face, holding on.',
         'On the last page there is a circle, brown, as large as a bowl, and the page is crinkled. “Soup,” it says beside it, and the date of the wave.',
       ], study: { hours: 2, gives: { skill: 'cuisine' }, says: 'It has not made you a better cook on dry land. But you have begun to put your hand on the lid without being asked.' }, damaged: { pages: [2], mend: [['pressed_paper', 1]], says: 'The page with the soup on it has stuck to the cover. It wants a strip of paper behind it, and somebody patient.' } },
@@ -356,7 +356,12 @@ export const MORE: More[] = [
     things: { plank: { works: [{ is: 'dwell', ground: `${SKINS}.asleep`, label: 'Sit, and breathe with it' }] }, skins: { offers: [`${SKINS}.read`], text: [
       { says: ['One of the three has put its head a little on one side, and moved over, and made room for you on the warm rock. It is most attentive. You remember what the monks in the jungle say of that. You thank it very much, and stay where you are, and after a while it is rude again.'], when: [{ knows: 'venomJungle:templeOfTheKindSerpent.serpents' }] },
     ] } },
-    newThings: [{ id: 'little', by: 'outer', name: 'The small one, visiting', use: 'Crouch down by the edge', hidden: { until: [{ did: `${SKINS}.guard` }], hint: 'Something quite small has pushed the weed aside, here, and gone in and out.' }, works: [{ is: 'care', beast: `${SKINS}.lanyard`, label: 'Hold out your hand' }], text: [{ says: ['It lives out on the Flats now. But it comes back in the mornings, to see whether the pool is still there, and whether you are.'] }] }],
+    newThings: [{ id: 'little', by: 'outer', name: 'The small one, visiting', use: 'Crouch down by the edge', hidden: { until: [{ did: `${SKINS}.guard` }], hint: 'Something quite small has pushed the weed aside, here, and gone in and out.' }, works: [{ is: 'care', beast: `${SKINS}.lanyard`, label: 'Hold out your hand' }], text: [{ says: ['It lives out on the Flats now. But it comes back in the mornings, to see whether the pool is still there, and whether you are.'] }] }, {
+      id: 'smallSkin', by: 'outer', name: 'A very small skin', use: 'Hold it up to the light', hidden: { until: [{ did: 'leviathanCoast:shedSkins.guard' }] },
+      text: [
+        { says: ['It is as long as a rowing boat, and weighs as much as a letter. It has come off in one piece, all but the tip of the tail, where one can see that somebody lost patience. The crabs have not touched it. They go round it in a wide curve.'] },
+      ],
+    }],
     beasts: [{
       id: `${SKINS}.lanyard`, place: SKINS, name: 'The small one', kind: 'Tide serpent', eats: ['lake_crab', 'mud_eel', 'silver_mackerel'], likes: 'lake_crab',
       says: [
@@ -385,6 +390,7 @@ export const MORE: More[] = [
       end: 'You hang it back over its rock, as you found it. On the middle head the duck has watched the whole time. It seems to think that you will do.',
       later: { asks: ['There is a new one on the rocks, and still a little damp. The sky is grey behind it, and that is the best light for reading.'], ends: ['This one is a size larger than the last, and has the same nick by the tail. You have now known somebody for a year.', 'You had it wrong at first, and said so aloud, and one of the heads nodded. It may have been a yawn.'] },
     }],
+    changed: [{ id: 'smallestSkin', when: [{ did: 'leviathanCoast:shedSkins.guard' }], model: 'serpentSkinSmall', by: 'outer' }],
   },
   // ---- 399. The Third-Tide Cave
   {
@@ -559,7 +565,7 @@ export const MORE: More[] = [
         lot('knees', 'flag', 'It is quite clear. Old Shan is rubbing his left knee, and has not noticed that he is.', 'That knee has an opinion. When it is both, I lie down.'),
         lot('hush', 'now', 'The rain has stopped. It has not grown less, it has stopped, like somebody who has heard a step on the stairs. The hair on your arms is getting up.', 'Down. Heels. Small. I shall explain it to you afterwards.'),
         lot('anvil', 'flag', 'Far out there is one cloud, white, with a flat top, like a smith’s block. The wind at your back is blowing toward it.', 'It is breathing in. It will take it until the afternoon, and then it breathes out.'),
-        lot('haze', 'none', 'It is grey all over, and low, and drizzles. There is no edge to it anywhere. It has been like that since Tuesday.', 'That is not weather. That is the coast.'),
+        lot('haze', 'none', 'It is grey all over, and low, and drizzles. There is no edge to it anywhere. It has been like that since last market.', 'That is not weather. That is the coast.'),
         lot('ring', 'flag', 'There is a ring round the moon, wide, with one star in it.', 'Tomorrow, then. My wife says that it is only pretty. She takes in the washing all the same.'),
         lot('smell', 'none', 'It smells of storm, sharp and burnt. The needles are dry. Down on the slope somebody is tarring a boat.', 'That is Uncle Fu, and his pot. That was number eleven of my nineteen.'),
       ],
@@ -794,7 +800,7 @@ export const MORE: More[] = [
         lot('mussel', 'pot', 'A blue shell, shut. You put it down, and knock on it. It shuts a little more.', 'It is at home, and does not wish to be disturbed. That is just how one wants it.'),
         lot('gaping', 'sea', 'A blue shell, open by a finger’s breadth. You knock. Nothing. You knock again.', 'Nobody is at home. Put it back, and wash your hands, and do not tell the pot.'),
         lot('moss', 'sick', 'It is brown, in curls, and as slippery as an eel. In warm water it swells up, and the water gets thick.', 'For a cough, with honey. I take some over to a man who says that he has not got one.'),
-        lot('jelly', 'sea', 'It is clear as glass with a violet edge, and beautiful, and quivers. It is lying on the net as if it had been poured there.', 'NOT with your hand. There. That will be better by Thursday. Now you know that one.'),
+        lot('jelly', 'sea', 'It is clear as glass with a violet edge, and beautiful, and quivers. It is lying on the net as if it had been poured there.', 'NOT with your hand. There. That will be better by the tenth. Now you know that one.'),
         lot('beet', 'pot', 'It has a thick dark leaf that shines, with a red rib. A snail has been at it.', 'Sea beet. If the snail is still well, then so shall we be.'),
         lot('worm', 'sick', 'It is a grey plant, silvery, like a leaf that has been dusted. It smells so bitter that your mouth waters at the wrong end.', 'Wormwood. A pinch, for a stomach. Two pinches, for an enemy. I have never had to use the second.'),
         lot('crab', 'hens', 'It is a small green crab with one claw. It is holding on to everything else in the basket.', 'It is all shell, and bad temper. The hens will give him a game, and he generally wins.'),
@@ -877,7 +883,7 @@ export const MORE: More[] = [
           { id: 'leave', label: 'Nothing: leave it whole', tell: 'The line goes in at the top, and wanders about, and does not come out again. You turn it round and round. Wherever one began, one would lose the best of it.' },
         ] }],
         end: '“Yes,” says Mrs Yan. “That is what it was.” She says “was”, as though it had only been waiting for somebody to stop talking.',
-        later: { asks: ['There is another one in the block. She has washed it, and it is still wet. “Wait,” says Mrs Yan. “Then look.”'], ends: ['It has come out with a small day in it, right in the middle. She holds it up, and says which: a Tuesday, she thinks, with rain.', 'You had drawn it too large. She cuts it a hair inside your line, all the way round, and says nothing. It is just right.'] },
+        later: { asks: ['There is another one in the block. She has washed it, and it is still wet. “Wait,” says Mrs Yan. “Then look.”'], ends: ['It has come out with a small day in it, right in the middle. She holds it up, and says which: a washing day, she thinks, with rain.', 'You had drawn it too large. She cuts it a hair inside your line, all the way round, and says nothing. It is just right.'] },
       },
       {
         id: `${SHELF}.under`, title: 'Who has been underneath', land: L, sub: 'The stone shelf', keep: 'a rubbing of the underside of a village', use: { is: 'show', to: `${WEIGH}.aunt`, says: 'Fourth Aunt lays her palm on the paper and moves it, very slowly, from one edge to the other. “It is holding,” she says. “But it is tired just here.” She finds the place that you had marked, without being told. “Write to Yan,” she says. “Tell her to put the smithy somewhere else. And tell her that these are breaths.”' }, when: { realm: 1, hours: [7, 18] },

@@ -551,7 +551,7 @@ export const MORE: More[] = [
       ] },
     ],
     newPeople: [{ id: 'small', by: 'well', name: 'Four who are playing at being elders', who: 'They have a ledger. There is a snail in it.', look: 'childGirl', hours: [8, 18], seen: [chose(`${SUPREME}.audience`, 'open')], lines: [
-      { says: '“There is a new rule,” says the biggest. “Rule one. Nobody is an orphan on Thursdays.” They vote. The snail abstains.' },
+      { says: '“There is a new rule,” says the biggest. “Rule one. Nobody is an orphan on soup days.” They vote. The snail abstains.' },
       { says: '“You are the one with the chair,” they say. “Old Junior told us. He sleeps in bed six. He has to have his feet out at the end.”', when: [{ met: 'small', days: 2 }] },
     ] }],
     changed: [
@@ -830,7 +830,7 @@ export const MORE: More[] = [
     people: {
       qiao: {
         offers: [`${TRADE}.register`], works: [{ is: 'judge', eye: `${TRADE}.worth`, label: 'Sit down at the table for appraisals' }, { is: 'supply', house: `${TRADE}.loads`, label: 'Ask what loads are still short' }],
-        lines: [{ says: 'They have asked me who you are. The salt people, and the paper people. I said that you were four sacks of rice on a Tuesday, when you had said Tuesday. They nodded. There is nothing better that one can be.', when: [{ supplied: `${TRADE}.loads`, of: 2 }] }],
+        lines: [{ says: 'They have asked me who you are. The salt people, and the paper people. I said that you were four sacks of rice on the ninth, when you had said the ninth. They nodded. There is nothing better that one can be.', when: [{ supplied: `${TRADE}.loads`, of: 2 }] }],
         asks: [{ id: 'agree', ask: 'Ask how one makes a bargain here', says: 'You say what you have, and I say what it weighs. Then you both look at the scale, and not at each other. Then you say a day. The day is the bargain. The rest is only goods.' }],
       },
     },

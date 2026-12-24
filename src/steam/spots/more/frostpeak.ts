@@ -707,6 +707,14 @@ export const MORE: More[] = [
       end: 'It lies in the cloth and weighs nothing. Brother An carries it to the loft himself, in both hands, talking to it about the weather there.',
       later: { asks: ['“There is another that would like to go,” says Brother An. “It is the one with the bent leaf. We have had words, over the years.”'], ends: ['It comes away with a sound like a kiss. Brother An goes pink.', 'A beetle comes with it. Brother An walks back with the beetle, all the way to the second bed.', 'You have done it just as he does, and he cannot find anything to say, and says it.'] },
     }],
+    newThings: [{
+      id: 'gong', by: 'an', name: 'The gong, outside Brother An’s door', use: 'Read the slip on it', hidden: { until: [{ chose: 'frostpeak:lotusSteps.novice', as: 'answer' }] },
+      text: [
+        { says: ['It is no larger than a tray, and at four in the morning it is as large as the mountain. A slip of paper is stuck to it: “This gong has been moved by nobody. Signed: the third bed from the left.” The writing is a novice’s. The drawing of a flower beside it is really rather good.'] },
+        { says: ['Under the slip there is a second one now, in an old man’s hand. “To the third bed. Thank you. I had been sleeping through it for thirty years. An.”'], when: [{ chose: 'frostpeak:lotusSteps.novice', as: 'answer' }, { met: 'an', days: 4 }] },
+      ],
+    }],
+    changed: [{ id: 'gongAtDoor', when: [{ chose: 'frostpeak:lotusSteps.novice', as: 'answer' }], model: 'gongStand', by: 'an' }],
   },
 
   // ---- 142 The Temple of the Falling Water
@@ -842,7 +850,7 @@ export const MORE: More[] = [
         { says: 'It wants shutters. It wants a shelf there. Do not look at me like that, I am only saying what it wants. I am not going to live up here. I have a perfectly good house. It has no view at all.', when: [{ did: `${L}:lastchimney.roof` }] },
       ] },
       { id: 'settler', by: 'thresholds', name: 'A man with half an ox', who: 'He shares it with his brother in Snowmelt, week about.', look: 'farmer', hours: [6, 21], seen: [{ did: `${L}:lastchimney.second` }], lines: [
-        { says: 'I read the doorsteps on the way in. “No ox,” it says there. Well. I have got one from Monday to Thursday.' },
+        { says: 'I read the doorsteps on the way in. “No ox,” it says there. Well. I have got one from washing day to soup day.' },
         { says: 'I went to cut something into my own threshold. One is supposed to put why one leaves. I stood there with the chisel. I put “Not yet”.', when: [{ met: 'settler', days: 2 }] },
       ] },
     ],
@@ -1321,7 +1329,7 @@ export const MORE: More[] = [
       does: { feed: 'The left one takes it, and bites it in half, and lets the other half fall to the right.', groom: 'You knock the ice out of their feet with the handle of a knife. They each hold up the wrong one first.', sit: 'You sit on the runner between them. It is like sitting between two stoves that chew.' },
     }],
     eyes: [{
-      id: `${L}:sledOfLittleBells.odd`, place: `${L}:sledOfLittleBells`, name: 'Whose glove?', says: '“You can see from a glove who is cold,” says Granny Mo. She puts one on your knee, and lets the deer walk on. “Take your time. He has done without it since Tuesday.”',
+      id: `${L}:sledOfLittleBells.odd`, place: `${L}:sledOfLittleBells`, name: 'Whose glove?', says: '“You can see from a glove who is cold,” says Granny Mo. She puts one on your knee, and lets the deer walk on. “Take your time. He has done without it since the ninth.”',
       answers: [{ id: 'wood', label: 'A woodcutter' }, { id: 'ice', label: 'Somebody from the ice houses' }, { id: 'smith', label: 'A smith' }, { id: 'monk', label: 'Somebody from the monastery' }, { id: 'child', label: 'A child' }],
       lots: [
         { id: 'gum', right: 'wood', says: 'It is black and shiny in the palm, and sticks to your knee. It smells of pine and of dog.', why: 'Resin. And the dog has been carrying it.' },

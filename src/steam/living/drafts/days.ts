@@ -216,7 +216,7 @@ export const DAYS: Record<string, MoreDay> = {
       { says: ['It lies in four boxes. On other days it is something else. It is never what they went out for, says everybody, and they say it with some pride.'] },
       { says: ['Next to the four boxes there is a fifth now, a small one, with a cushion in it and a saucer. In it sits the crab. There is a card: NOT FOR SALE. ASK HIM.'], when: [{ did: `${TIDEWATCH}.fresh` }] },
     ] }],
-    tasks: [task(`${TIDEWATCH}.fresh`, 'Three from tonight, one from Tuesday', [4, 11], {
+    tasks: [task(`${TIDEWATCH}.fresh`, 'Three from tonight, one from washing day', [4, 11], {
       asks: ['“They all say ‘fresh’,” says Cook Barnacle. “I have forty people for breakfast. Three of these boxes were swimming when I went to bed. The fourth had been round the harbour a good deal before that. Do not ask the seller. He has got an honest face. It is that which makes me anxious.”'],
       parts: [{ is: 'guess', tries: 2, says: 'Which is the old box?', wrong: 'It gives you a slap with its tail. That is an answer.', among: [
         { id: 'silver', label: 'The silver ones', tell: 'The eyes of the silver ones have gone flat, like buttons. The others are still surprised.' },

@@ -228,7 +228,7 @@ export const LEVIATHAN_COAST_TASKS: Task[] = [
   {
     id: `${SKINS}.skin`, title: 'When the guard turns its head', land: L, keep: 'a sea serpent’s skin, as thin as a page', use: { is: 'shelf', line: 'A sea serpent’s skin, rolled up like a letter. When it is going to rain it unrolls by itself, and the room is full of small grey windows.' }, when: { realm: 3 },
     asks: ['They come here to change. One lies in the warm pool and struggles out of its old skin like somebody getting out of a wet boot, and the others keep watch, with their heads up, turning slowly. It is rude to look. The old skins are hung over the rocks to dry, or it seems so. Take a dry one. Move while the head is turned away.'],
-    parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'plank' }, { id: 'rock1', after: 6 }, { id: 'rock2', after: 9 }, { id: 'skin', after: 6 }, { id: 'back', after: 9 }], spoilt: { seen: 'A head as big as a cart is looking at you from quite near. It does not bite. It breathes out, and you are sitting on the bank, soaked, some way away. Try the first plank again.' } }],
+    parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'plank' }, { id: 'rock1', after: 6 }, { id: 'rock2', after: 9 }, { id: 'skin', after: 6 }, { id: 'back', after: 9 }], spoilt: { ran: 'A head as big as a cart is looking at you from quite near. It does not bite. It breathes out, and you are sitting on the bank, soaked, some way away. Try the first plank again.' } }],
     end: 'It weighs nothing. You hold it up to the sky, and can see the grey through it, and all the small windows where the scales were. When you look round, the guard is watching you, all three heads of it.',
   },
   {

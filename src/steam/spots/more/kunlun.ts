@@ -232,7 +232,7 @@ export const MORE: More[] = [
         '“It is warm on the side where I sit. I thought at first that this was the sun.”\nI have been asked to explain that sentence. I went and sat down again, and tried. It was warm.',
       ], study: { hours: 8, says: 'You had read it once already, with a string in it. This time you do not look for the end. You are quite surprised when it comes, and it is not very different from the middle.' } },
       { id: `${BOOKS}.quietYear`, place: BOOKS, title: 'A Year in Which I Was Mistaken', kind: 'stories', pages: [
-        'In the first month I thought that the noise was the roof. In the second I had the roof mended.\nIn the third I thought that it was the neighbours. I went over to complain, and we have had supper together every Friday since.',
+        'In the first month I thought that the noise was the roof. In the second I had the roof mended.\nIn the third I thought that it was the neighbours. I went over to complain, and we have had supper together every tenth day since.',
         'In the sixth month I was sure that it was a ghost. I spoke to it. I told it a good deal that I had told nobody. It listened very well.\nIn the ninth I found out that it was the shutter.',
         'I have not fastened it. One gets used to being listened to.\nI set down the whole year here for people who are waiting until they are certain. I never once knew what it was, and I got a dry roof out of it, and friends, and am easier in my mind.',
       ] },
@@ -425,7 +425,7 @@ export const MORE: More[] = [
     },
     newThings: [{ id: 'hats', by: 'ring', name: 'Hats, a good way off', use: 'Look through the heap', hidden: { until: [did(`${DOOR}.breath`)], hint: 'Something is lying in the grass a long way down the wind.' }, text: [
       { says: ['When the wind stopped, everything that was in it came down. There are forty hats, a sheet, a love letter, half a kite, and a very surprised hen. They have been laid out in rows. Whoever has lost anything in the last three hundred years can come and look.'] },
-      { says: ['They fell again, all of them that nobody had fetched, a little nearer to the sea. Somebody has put up a board: “FOUND. PLEASE DO NOT DO THAT AGAIN.” Below it, in another hand: “Or only on Sundays.”'], when: [tier(`${DOOR}.hold`, 3)] },
+      { says: ['They fell again, all of them that nobody had fetched, a little nearer to the sea. Somebody has put up a board: “FOUND. PLEASE DO NOT DO THAT AGAIN.” Below it, in another hand: “Or only on market days.”'], when: [tier(`${DOOR}.hold`, 3)] },
     ] }],
     changed: [{ id: 'hatsInRows', when: [did(`${DOOR}.breath`)], model: 'goodsMat', by: 'hats' }],
     tasks: [{
@@ -460,7 +460,7 @@ export const MORE: More[] = [
       robes: { text: [{ says: ['Thirteen, on the rock, each folded with a stone on top. Between the fifth and the seventh there is a gap, and the rock under it is paler. Nobody has pushed the others together.'], when: [did(`${TABLE}.robe`)] }] },
     },
     newPeople: [{ id: 'grandchild', by: 'robes', name: 'Ru Ping', who: 'She has come three weeks on foot, with a drawing of a sleeve.', look: 'youthFemale', hours: [7, 18], seen: [did(`${TABLE}.fourteen`)], offers: [`${TABLE}.robe`], lines: [
-      { says: 'It is one of these. I am not going to touch them. I thought that I should know it at once, and I have been standing here since Tuesday.' },
+      { says: 'It is one of these. I am not going to touch them. I thought that I should know it at once, and I have been standing here since the ninth.' },
       { says: 'It is too big for me. I have had it on every evening. You would not believe what is in the pockets. String! He had string.', when: [did(`${TABLE}.robe`)] },
     ] }],
     changed: [{ id: 'gapInTheRow', when: [did(`${TABLE}.robe`)], model: 'handBoulder', by: 'robes' }],

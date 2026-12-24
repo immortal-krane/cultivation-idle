@@ -401,7 +401,7 @@ export const MORE: More[] = [
         asks: ['“You can dig,” says Old Kuang, “or you can find things. They are two trades, and the second is done with a brush.” There is a bank beside the road that has slipped, and all of somebody’s kitchen is coming out of it. If it is lifted now, it can go back. See how far down you get without breaking anything.'],
         parts: [{ is: 'marks', inOrder: true, holding: 'brush', marks: [
           at('turf', 'Turf, in one piece, rolled up like a rug.'),
-          at('ash', 'Ash. Somebody cleaned out a stove, and it was a Tuesday, says Kuang. You do not ask.'),
+          at('ash', 'Ash. Somebody cleaned out a stove, and it was washing day, says Kuang. You do not ask.'),
           at('spoon', 'A spoon. You go round it with the brush until it is only lying there.'),
           at('bowlRim', 'The rim of a bowl, and the rim of the one inside it. They were put away clean.'),
           at('lid', 'A lid, with the pot under it. There is nothing in the pot but a smell of ginger.'),
@@ -1608,7 +1608,7 @@ export const MORE: More[] = [
         { id: 'seven', name: 'Uncle Seven’s room', says: 'It is very plain. Everything in it has been mended, and nothing in it is broken. “He would have liked to have been asked,” says Old Madam Dou. “So I asked him.”', price: 3, when: [{ did: `${L}:houseOfDou.watch` }], quiet: true },
       ],
       book: [
-        '“I came to deliver a cupboard. That was on Tuesday. I am told that I am still too thin.”',
+        '“I came to deliver a cupboard. That was last market. I am told that I am still too thin.”',
         '“Supper at six. I was here at five past. I have learned something.”',
         '“The child in the corridor asked me whether I had any brothers, how many, why, and what I had done to them.”',
         '“I slept with my hat under the pillow, as advised.”',

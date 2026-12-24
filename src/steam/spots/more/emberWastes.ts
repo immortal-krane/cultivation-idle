@@ -56,7 +56,7 @@ export const MORE: More[] = [
       {
         id: 'shi', by: 'furnaces', name: 'Old Hand Shi', who: 'He brews what other people order. He has never wanted to be an elder.', look: 'townsman', hours: [6, 20], works: [{ is: 'order', maker: `${PILLS}.shiOrders` }],
         lines: [
-          { says: 'I make six pills. I make them on Monday, and I make them on Tuesday, and they are the same six. The clever ones up there make a new one every month, and then they come down to me for something against it.' },
+          { says: 'I make six pills. I make them on the ninth, and I make them on the tenth, and they are the same six. The clever ones up there make a new one every month, and then they come down to me for something against it.' },
           { says: 'Yours are the ones in the blue paper. I do not wrap everybody’s.', when: [{ met: 'shi', days: 3 }] },
         ],
       },
@@ -184,8 +184,14 @@ export const MORE: More[] = [
       wen: { lines: [{ says: 'You sat out there until your boots smoked, and I watched, and I thought: that is how one waits for something. I had been doing the other thing.', when: [{ depth: `${VENTS}.between`, of: 2 }] }] },
     },
     things: { stone: { works: [{ is: 'dwell', ground: `${VENTS}.between`, label: 'Sit, and listen to the fire' }] } },
-    newThings: [{ id: 'fifth', by: 'rules', name: 'Booth five', use: 'Push the shutter up', works: [{ is: 'bench', craft: 'alchemy', label: 'Brew on the earth fire' }], text: [{ says: ['It is empty. On the wall somebody has kept a list of everything that next door has done to her, with the dates. The fire comes up through a hole in the floor, and nobody has to feed it.', 'It is a furnace like other furnaces. It is only that this one can leave.'] }] }],
-    changed: [{ id: 'spitFlag', when: [{ eye: `${VENTS}.which`, of: 2 }], model: 'bannerRed', by: 'rules' }],
+    newThings: [{ id: 'fifth', by: 'rules', name: 'Booth five', use: 'Push the shutter up', works: [{ is: 'bench', craft: 'alchemy', label: 'Brew on the earth fire' }], text: [{ says: ['It is empty. On the wall somebody has kept a list of everything that next door has done to her, with the dates. The fire comes up through a hole in the floor, and nobody has to feed it.', 'It is a furnace like other furnaces. It is only that this one can leave.'] }] }, {
+      id: 'boothFour', by: 'wen', name: 'Booth four, to let', use: 'Look over the half door', hidden: { until: [{ chose: 'emberWastes:emberVents.booth4', as: 'go' }] },
+      text: [
+        { says: ['“TO LET,” it says on the board, in Hou’s hand. “Clean. One owner. Has never been used.”', 'On the bench lie eight little heaps, in order, quite grey. Everybody who has looked at the booth has asked whether those go with it.'] },
+        { says: ['The board has been turned round. On the back of it Hou has written: “Not this week.” It has said so for some time. He goes in there in the evening and sits down, and he does not tiptoe.'], when: [{ chose: 'emberWastes:emberVents.booth4', as: 'go' }, { met: 'hou', days: 5 }] },
+      ],
+    }],
+    changed: [{ id: 'spitFlag', when: [{ eye: `${VENTS}.which`, of: 2 }], model: 'bannerRed', by: 'rules' }, { id: 'boothFourBoard', when: [{ chose: 'emberWastes:emberVents.booth4', as: 'go' }], model: 'noticeBoard', by: 'wen' }],
     topics: [{ id: `${VENTS}.breath`, place: VENTS, name: 'When a vent will spit', says: 'It draws in first. Whatever is light goes toward the hole, and whatever has legs goes away from it.' }],
     eyes: [{
       id: `${VENTS}.which`, place: VENTS, name: 'What the vent is about to do', ranks: ['Keeps their hat on', 'Is asked before breakfast', 'Has kept both eyebrows'],
@@ -668,6 +674,13 @@ export const MORE: More[] = [
         later: { asks: ['“Something was down there,” says Old Pan. “You have the good eyes today. Mine are resting.”'], ends: ['“Good,” she says. “Then I shall go round by the other side, and we need not trouble each other.”', 'She has you say it twice, the second time with your mouth shut. She means that you are to point.'] },
       },
     ],
+    newThings: [{
+      id: 'burntMask', by: 'fire', name: 'Something black, at the edge of the fire', use: 'Look, and let it lie', hidden: { until: [{ chose: 'emberWastes:ashenWanderersFire.hunter', as: 'gone' }] },
+      text: [
+        { says: ['It lies with its face to the ground. The crack goes the whole way through now. Somebody has put a bowl upside down over it, so that the wind should not turn it round.'] },
+      ],
+    }],
+    changed: [{ id: 'maskBowl', when: [{ chose: 'emberWastes:ashenWanderersFire.hunter', as: 'gone' }], model: 'potClay', by: 'fire' }],
   },
   // ---- 372. Twin Basin Baths
   {
@@ -769,7 +782,7 @@ export const MORE: More[] = [
       bo: { lines: [{ says: 'It is my turn. There is a list, and I can read it now, the boy taught me my name before he left. It is on every other line.', when: [{ did: `${LIGHT}.channel` }] }], works: [{ is: 'judge', eye: `${LIGHT}.lights`, label: 'Stand the watch with him' }], offers: [`${LIGHT}.swimmer`] },
     },
     things: { beacon: { text: [{ says: ['It has no wheels. They took them off, and it stands on a square of stone where the channel is, with its back to the rocks. A string runs down from the shutter, and at the end of the string sits whoever’s turn it is.'], when: [{ did: `${LIGHT}.channel` }] }] } },
-    changed: [{ id: 'trueLight', when: [{ did: `${LIGHT}.channel` }], model: 'reefLight', by: 'beacon' }, { id: 'dryShirts', when: [{ did: `${LIGHT}.swimmer` }], model: 'dyeRack', by: 'heads' }],
+    changed: [{ id: 'trueLight', when: [{ did: `${LIGHT}.channel` }], model: 'reefLight', by: 'beacon' }, { id: 'dryShirts', when: [{ did: `${LIGHT}.swimmer` }], model: 'dyeRack', by: 'heads' }, { id: 'storeShelves', when: [{ did: 'emberWastes:falseLightShore.two' }], model: 'woodPile', by: 'heads' }],
     eyes: [{
       id: `${LIGHT}.lights`, place: LIGHT, name: 'Lights at sea', ranks: ['Somebody awake', 'Somebody to wake for', 'Would have brought her in'],
       says: 'The man on watch has a blanket for two. He used to steer by lights himself, and once he steered by the wrong one. He points with his chin. “What is that, then?” he says. “I say it to myself every night. I should like to hear somebody else get it right.”',
@@ -804,6 +817,14 @@ export const MORE: More[] = [
         later: { asks: ['“There,” says the man on watch. The rope is lying ready, coiled, as a sailor coils it.'], ends: ['It is a dog. It shakes itself over all of them, one after another, and stays.', 'It is a barrel, and not a man at all. You have got it by the ear, and swim in with it, and nobody laughs until you do.', 'She has swum further than any of them could. She drinks the tea, thanks everybody, and asks how far it is to the next beach.'] },
       },
     ],
+    newThings: [{
+      id: 'openStore', by: 'heads', name: 'The wreckers’ store', use: 'Look in at the door', hidden: { until: [{ did: 'emberWastes:falseLightShore.two' }] },
+      text: [
+        { says: ['The door stands open. There are sixty clean places on the floor, in rows, each as large as a bale, and sand has begun to blow into the first of them.'] },
+        { says: ['The door stands open, with a stone against it. There are sixty clean places on the floor. On the wall hangs a letter, from a bride. Nobody on this beach has said who put it up, and nobody has taken it down.'], when: [{ chose: 'emberWastes:falseLightShore.two', as: 'return' }] },
+        { says: ['There are fifty-nine clean places on the floor, and one that somebody has slept in. The boots beside it have been turned towards the road.'], when: [{ chose: 'emberWastes:falseLightShore.two', as: 'leave' }] },
+      ],
+    }],
   },
   // ---- 375. The Buyers' Yard
   {
@@ -848,7 +869,7 @@ export const MORE: More[] = [
         lines: [{ says: 'You looked along the bench this morning and got up, and it was the right one, and nobody had said a word. You had better have an apron.', when: [{ eye: `${PILL}Sick.bench`, of: 2 }] }],
         works: [{ is: 'judge', eye: `${PILL}Sick.bench`, label: 'Look along the bench with her' }, { is: 'order', maker: `${PILL}Sick.shelf`, label: 'Have medicine made up' }], offers: [`${PILL}Sick.walk`],
       },
-      two: { asks: [{ id: 'back', ask: 'How is the back?', says: 'It bends. It bends one way. I am to try the other on Thursday. There is a young fellow in bed five who blew himself up over an examination, and he reads to me. It is all about furnaces. I have not understood a word of it, and I sleep like a stone.' }] },
+      two: { asks: [{ id: 'back', ask: 'How is the back?', says: 'It bends. It bends one way. I am to try the other on market day. There is a young fellow in bed five who blew himself up over an examination, and he reads to me. It is all about furnaces. I have not understood a word of it, and I sleep like a stone.' }] },
     },
     newPeople: [{ id: 'five', by: 'two', name: 'The disciple in bed five', who: 'Outer disciple. He is wrapped up to the nose, and wishes to talk.', look: 'discipleMale', lines: [
       { says: 'It was going so well. That is what I should like people to know. Up to then it was going very well.' },
@@ -937,7 +958,7 @@ export const MORE: More[] = [
         parts: [{ is: 'guess', says: 'Who has the first basket?', tries: 1, wrong: 'They take it, thank you, and share it with those who should have had it. It is all done behind the wash house, with great dignity. Come back with the next cart.', among: [
           { id: 'one', label: 'Dormitory One', tell: 'Dormitory One has sent nobody. There is a note. “We manage.” It is written on the back of a herb wrapper, and the wrapper has been licked clean.' },
           { id: 'two', label: 'Dormitory Two', tell: 'Dormitory Two has sent the smallest, with an empty basket. He is holding it so that one can see that it is empty, and it is he who is ashamed.' },
-          { id: 'three', label: 'Dormitory Three', tell: 'Dormitory Three says that it needs nothing, it is only looking. Seven of them are only looking. They have been boiling the same root since Tuesday.' },
+          { id: 'three', label: 'Dormitory Three', tell: 'Dormitory Three says that it needs nothing, it is only looking. Seven of them are only looking. They have been boiling the same root since washing day.' },
           { id: 'four', label: 'Dormitory Four', tell: 'Dormitory Four does not complain at all. They only ask, in passing, how long one can keep a fire going on chair legs.' },
         ] }],
         end: 'It is all shared out, and nobody is quite content, and nobody is behind the wash house. “That is as good as it gets,” says Zhou Dabao, with respect.',
@@ -971,7 +992,7 @@ export const MORE: More[] = [
     lenders: [{ id: `${PILL}Furnaces.keys`, place: `${PILL}Furnaces`, who: 'tao', name: 'Keys on a board', says: 'Every furnace of the second floor has a key, and every key has a lump of slag tied to it, so that nobody shall walk off with it in a pocket. People have. They walk with a list.', things: [
       { id: `${PILL}Furnaces.keyTwo`, name: 'The key of the ninth furnace', says: 'She is called Aunt. She burns evenly, and hates to be hurried. For a week she is yours, and nobody else may put a pot on her. She makes no better a pill than another would. It is only that she will know you.', days: 7, back: 'Big Tao weighs the slag in his hand, and hangs it up. “How is she?” he says. You tell him. He asks after each of them like that.' },
       { id: `${PILL}Furnaces.apron`, name: 'A stoker’s apron', says: 'It is leather, and older than you are. It has been burnt in the shape of everybody who ever wore it.', days: 5, back: 'He looks it over for a new burn, and finds it, and is satisfied. “So you did work,” he says.' },
-    ], late: '“There is a line at the ninth,” says Big Tao. “They are all looking at the hook. I said that you had only gone to dinner. That was on Monday.”' }],
+    ], late: '“There is a line at the ninth,” says Big Tao. “They are all looking at the hook. I said that you had only gone to dinner. That was last market.”' }],
     makers: [{ id: `${PILL}Furnaces.orders`, place: `${PILL}Furnaces`, who: 'dou', name: 'Second floor, to order', says: '“I can do these,” says Alchemist Dou, and pushes a list along the bench with her elbow. “I can do others too, but not for people. For people I do these.” The difficult ones are at the bottom, and she wants to have seen you a few times first.', done: 'It lies in a twist of silk on the corner of the bench. She has forgotten that it is yours. You have to tell her. “Is it?” she says. “It is very good.”', makes: [
       made('burning_blood_pill', 1, 8, [['flame_lily', 2], ['blood_essence', 1]]), made('iron_marrow_pill', 1, 12, [['bloodvine', 3], ['boar_tusk', 2]]), made('clear_mind_pill', 1, 8, [['frost_orchid', 2], ['spirit_jade', 2]]), made('purity_refining_pill', 1, 18, [['frost_orchid', 2], ['thunderwood_bark', 1]], 1),
     ] }],
@@ -1327,7 +1348,7 @@ export const MORE: More[] = [
     id: HOOK,
     people: { xie: {
       lines: [{ says: 'You found the little yellow one by lamplight, and said good evening, and went away backwards. I watched you from the window. I have not been so moved since my wedding.', when: [{ eye: `${HOOK}.wall`, of: 2 }] }],
-      asks: [{ id: 'worth', ask: 'What are scorpions good for?', says: 'For keeping people out of here. And for the venom. One drop is no good to anybody, and a tenth of a drop is good for the joints. The valley buys it. I milk them on Thursdays. They do not like it, but they come. I think it is the company.' }],
+      asks: [{ id: 'worth', ask: 'What are scorpions good for?', says: 'For keeping people out of here. And for the venom. One drop is no good to anybody, and a tenth of a drop is good for the joints. The valley buys it. I milk them on soup days. They do not like it, but they come. I think it is the company.' }],
       works: [{ is: 'borrow', lender: `${HOOK}.shelf`, label: 'Ask her for the lamp' }, { is: 'order', maker: `${HOOK}.venoms`, label: 'Have something made against stings' }],
       offers: [`${HOOK}.milk`],
     } },
@@ -1335,7 +1356,7 @@ export const MORE: More[] = [
     lenders: [{ id: `${HOOK}.shelf`, place: HOOK, who: 'xie', name: 'Granny Hook’s shelf', says: 'What one needs here hangs by her door. She lends it to anybody, because, she says, it is less trouble than the other thing.', things: [
       { id: `${HOOK}.greenLamp`, name: 'A lamp with green glass', says: 'In this light a scorpion shines like a coin at the bottom of a well. So do some kinds of moss, and Granny Hook’s teeth.', days: 4, back: 'She wipes the glass with her sleeve and holds it up to your boots, first the left, and then the right. “Good,” she says.' },
       { id: `${HOOK}.gaiters`, name: 'Gaiters of boar hide', says: 'They come up to the knee, and are stuffed with ash. A sting goes in and does not know where to go from there.', days: 6, back: 'She finds three stings in the left one, and draws them out with her fingers. “You see?” she says. You had not noticed any of them.' },
-    ], late: '“The lamp,” says Granny Hook. “I have been sitting on the table since Tuesday.”' }],
+    ], late: '“The lamp,” says Granny Hook. “I have been sitting on the table since the ninth.”' }],
     makers: [{ id: `${HOOK}.venoms`, place: HOOK, who: 'xie', name: 'For it, and against it', says: 'It is all the same jar, says Granny Hook. It only depends on how much, and on which side of the skin. She grinds with her eyes shut, and counts aloud.', done: 'There is a hook drawn on the lid. If the hook points down it is medicine. If it points up you are to put it back.', makes: [made('plain_antidote', 1, 2, [['spirit_grass', 2], ['rice_vinegar', 1], ['medicine_jar', 1]]), made('venom_extract', 1, 4, [['toad_venom', 2]]), made('serpent_coating', 3, 6, [['venom_extract', 1], ['bloodvine', 1]]), made('numbing_coating', 3, 6, [['venom_extract', 1], ['dew_lotus', 2]])] }],
     eyes: [{
       id: `${HOOK}.wall`, place: HOOK, name: 'What shines on the wall', skill: 'beastTaming', ranks: ['Has knocked out their shoes', 'Walks backwards well', 'Is greeted by them'],
@@ -1355,7 +1376,7 @@ export const MORE: More[] = [
     }],
     topics: [{ id: `${HOOK}.claws`, place: HOOK, name: 'Which sting to fear', says: 'Large claws, small sting. Whoever has no need of claws is the one to walk away from, backwards.' }],
     tasks: [{
-      id: `${HOOK}.milk`, title: 'It is Thursday for somebody', land: L, sub: 'Granny Hook', again: true, pay: { itemId: 'toad_venom' }, when: { hours: [17, 23], done: [`${HOOK}.shoes`] },
+      id: `${HOOK}.milk`, title: 'It is soup day for somebody', land: L, sub: 'Granny Hook', again: true, pay: { itemId: 'toad_venom' }, when: { hours: [17, 23], done: [`${HOOK}.shoes`] },
       asks: ['The valley wants venom, and Granny Hook has the hands for it, but her hands have begun to shake. So today she has the voice, and you have the hands. There is a basket, a pair of padded tongs, and a small cup with a skin tied over it. “By the tail,” she says, “just under the sting. Not hard. You are not angry with it.”'],
       parts: [{ is: 'marks', inOrder: true, holding: 'paddedTongs', marks: [at('basket', 'There are nine in it. They all look up.'), at('first', 'Tick, it goes, against the skin of the cup. One drop, as clear as water, and it is not water.', 6), at('second', 'This one has done it before. It holds out its tail.', 6), at('third', 'This one is offended. You wait, with the tongs open. It thinks better of it.', 8), { id: 'letGo', says: 'You tip up the basket by the wall. They go home, in no hurry, in single file.' }], spoilt: { stung: 'You have been stung. It is like a bee, she says. It is like a bee as large as a dog. She ties up your arm, and tells you about number seventeen.' } }],
       end: 'She holds the cup up to the lamp. Three drops, or four. She lets you have one of her old jars, and it is not empty. “It is toad,” says Granny Hook. “They give more, and have no conversation.”',

@@ -450,7 +450,7 @@ export const RED_DUST_TASKS: Task[] = [
   },
   {
     id: `${THIEVES}.raid`, title: 'The rich one', land: L, sub: 'Both sisters', keep: { join: 'your share, in a knotted cloth', warn: 'a bow from a caravan master who did not know why', feed: 'a wooden spoon with three notches' }, use: {
-      join: { is: 'show', to: `${L}:bittersweetVale.mao`, says: 'She opens the cloth and puts her nose in. “Seed corn,” says Auntie Mao. “That is out of somebody’s spring.” She does not ask how you came by it. She looks at you as if she were deciding on a drawer. Then she ties it up again, with a better knot, and writes on it where it had been going. “There is a cart on Thursday,” she says.' },
+      join: { is: 'show', to: `${L}:bittersweetVale.mao`, says: 'She opens the cloth and puts her nose in. “Seed corn,” says Auntie Mao. “That is out of somebody’s spring.” She does not ask how you came by it. She looks at you as if she were deciding on a drawer. Then she ties it up again, with a better knot, and writes on it where it had been going. “There is a cart on market day,” she says.' },
       warn: { is: 'show', to: `${L}:ironAbacusHall.sheng`, says: 'You make her the bow just as he made it, low, with his hat off, to a hill with nobody on it. Captain Sheng knows it at once. “Walks, and puts a boy up in his seat,” she says. “I have escorted him. He never knows why a thing has gone well. So he thanks all of it, to be on the safe side.” She bows back to you, for the hill.' },
       feed: { is: 'shelf', line: 'A wooden spoon with three notches in the handle, very neat and very deep. She cut one each time somebody asked her whether the soup was ready. Nobody asked a fourth time.' },
     }, when: { hours: [5, 19], done: [`${THIEVES}.pots`] },
@@ -724,7 +724,7 @@ export const RED_DUST_TASKS: Task[] = [
     end: 'You hold it, and he drives it in two paces further down. “That will do until tonight,” he says. He goes into the hut to make a stroke for it on the wall.',
     later: { asks: ['The river has been at the bottom again. The first cart is waiting on the bank. “One of them,” says Zhai Wu, and gives you the mallet to hold.'], ends: [
       'He drives it in two paces further down, and jumps on the spot to be sure. The cart goes over.',
-      '“She will have that one out again by Thursday,” says Zhai Wu. He sounds as if they were married.',
+      '“She will have that one out again by washing day,” says Zhai Wu. He sounds as if they were married.',
       'Brother Jing has watched it all from the step, a good way up. He says that he prayed for the pole.',
     ] },
   },

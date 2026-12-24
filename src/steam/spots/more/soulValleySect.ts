@@ -67,7 +67,7 @@ export const MORE: More[] = [
       },
       {
         id: `${S}Gate.tea`, title: 'An envoy without a letter', land: L, when: { hours: [18, 24], done: [`${S}Gate.back`] },
-        asks: ['“I should like to have him in to supper,” says Gatekeeper Bu Zai. “I have looked at him from this side for four years. But the moment that he comes through here with that letter in his coat, it is delivered, and there is a war, and it would be on a Thursday.” He looks at his cup. “Could you say something to him?”'],
+        asks: ['“I should like to have him in to supper,” says Gatekeeper Bu Zai. “I have looked at him from this side for four years. But the moment that he comes through here with that letter in his coat, it is delivered, and there is a war, and it would be on soup day.” He looks at his cup. “Could you say something to him?”'],
         parts: [
           { is: 'marks', inOrder: true, marks: [at('beanPatch', 'Envoy He Rulin is tying up his beans. He listens to the whole of it with the string in his mouth. “Without the letter,” he says. “But then who should I be?”')] },
           { is: 'choose', says: 'He has washed his hands. He has the letter in one of them.', options: [
@@ -304,7 +304,7 @@ export const MORE: More[] = [
       },
       {
         id: 'wrongShelf', by: 'panyi', name: 'The shelf of those that came out wrong', use: 'Read the labels', hidden: { until: [{ did: `${S}Works.disc` }], hint: 'A cloth hangs over that shelf. Founder Pan Yi stands in front of it whenever you look that way.' },
-        text: [{ says: ['“Makes one left-handed.” “Smells of rain. (Nobody here knows what that is. We asked a carter.)” “Keeps soup in the bowl even when the bowl is taken away.” “Only works for Tuesdays.” “Nothing. But very firmly.”', 'At the end stands one with no label. If you put your ear to it, you can hear a disc a long way off that is wondering whether anybody is there.'] }],
+        text: [{ says: ['“Makes one left-handed.” “Smells of rain. (Nobody here knows what that is. We asked a carter.)” “Keeps soup in the bowl even when the bowl is taken away.” “Only works on market days.” “Nothing. But very firmly.”', 'At the end stands one with no label. If you put your ear to it, you can hear a disc a long way off that is wondering whether anybody is there.'] }],
       },
     ],
     makers: [{
@@ -330,7 +330,7 @@ export const MORE: More[] = [
         { goods: [['spirit_wood', 15], ['spirit_thread', 3]], says: 'Sticks and thread, for flags. Apprentice Mu Tou has sat down on the last lot.' },
         { goods: [['forge_ash', 20]], says: 'Ash, to bed them in while they cool. “They like to be tucked up,” says Pan Yi, and then looks at you as if you had said it.' },
       ],
-      ranks: ['Knows the way in', 'Expected on Thursdays', 'Has a key to the coal'],
+      ranks: ['Knows the way in', 'Expected on soup days', 'Has a key to the coal'],
       thanks: [
         '“You found us,” says Founder Pan Yi. “With a sack.” She shows it to everybody in the foundry, one after another.',
         'There is a nail for your coat, close by the furnace. Somebody has bent it a little, so that the coat does not scorch.',
@@ -426,7 +426,7 @@ export const MORE: More[] = [
       ], study: { hours: 6, gives: { skill: 'enchanting' }, says: 'You read with one finger on the line, and find that it is the finger. You had burnt it on somebody’s stove, years ago, and had forgotten. You try to think which sort of lamp you have been making.' } },
       { id: `${S}Library.hedges`, place: `${S}Library`, title: 'The Habits of Hedges', by: 'Lü Ruoshui, gardener', kind: 'herbs', pages: [
         'In the spring they are silly. They put out more than they can hold, and lean on one another, and one of them always grows straight up to see what is there. I leave that one until June. By then it has seen.',
-        'In the summer they sleep at midday. If you have to go through, go then, but take off your boots. In the autumn they are at their cleverest, and nobody should go in who is in love, or has had bad news, because they will want to know all about it and you will be there until Thursday.',
+        'In the summer they sleep at midday. If you have to go through, go then, but take off your boots. In the autumn they are at their cleverest, and nobody should go in who is in love, or has had bad news, because they will want to know all about it and you will be there until the tenth.',
         'In the winter they stand quite still. People think that it is the cold. I think that they are remembering where they have been. I go in with a flask and sit with them. Nobody has ever asked me what I do in there in winter, and I am putting it down here so that it is known: nothing. It is very nice.',
       ] },
       { id: `${S}Library.eight`, place: `${S}Library`, title: 'Eight Stones and a Ninth', by: 'Geng Wuyou, called the Ninefold Gate', kind: 'formation', pages: [
@@ -536,7 +536,7 @@ export const MORE: More[] = [
         parts: [
           { is: 'guess', tries: 2, says: 'There are four figs in the bowl.', wrong: 'You reach for the tray, and Yu Shi coughs. “She had one like that in the spring,” he says. “It came down again with a drawing.”', among: [
             { id: 'soft', label: 'The one that has split', tell: 'Half of the bowl is for today, and half for the birds. A wasp has already asked about this one.' },
-            { id: 'green', label: 'The hard green one', tell: 'It might be very good on Thursday.' },
+            { id: 'green', label: 'The hard green one', tell: 'It might be very good on the tenth.' },
             { id: 'bent', label: 'The one that hangs its head', tell: 'The neck gives a little. There is one clear drop at the bottom, like something that it had been about to say.' },
             { id: 'big', label: 'The big shining one', tell: 'It is quite beautiful, and weighs nothing. It has been putting all of it into the skin.' },
           ] },
@@ -803,7 +803,7 @@ export const MORE: More[] = [
       id: 'hushan', by: 'shuian', name: 'Hu Shan', who: 'He was in his grandmother’s kitchen for eleven days. Now he peels carrots.', look: 'townsman', hours: [8, 19], seen: [{ did: `${P}Inner.dream` }],
       lines: [
         { says: 'It was you with the chair. I thought so. You have the hands for it. I have had carrots for a week now, and I must say that they are extremely real.' },
-        { says: 'I went home on Sunday. Somebody else lives in the house. They let me look into the kitchen. The chair was by the stove. I said, who put that there? They said that it had always stood there.', when: [{ met: 'hushan', days: 2 }] },
+        { says: 'I went home on the ninth. Somebody else lives in the house. They let me look into the kitchen. The chair was by the stove. I said, who put that there? They said that it had always stood there.', when: [{ met: 'hushan', days: 2 }] },
       ],
       asks: [{ id: 'miss', ask: 'Would you go back in?', says: 'Every night, for about a minute. Then I think of her coming back with the flour, and finding a grown man under the table.', when: [{ met: 'hushan', days: 1 }] }],
     }],
@@ -1063,7 +1063,7 @@ export const MORE: More[] = [
         { id: 'guard', says: 'A night walker. He answers everything you ask, and each time he answers he first looks over his left shoulder. There is nobody there. He says that he knows that.', right: 'needle', why: 'A corner of him is still on the road, looking out for somebody. One stitch, on the left.' },
         { id: 'girl', says: 'A girl from the kitchens. She has been laughing since this morning, and cannot stop, and there are black rings under her eyes. “I had only four hours,” she says. “All week.”', right: 'sleep', why: 'There is nothing loose about her. She is worn thin, that is all, and one can see the light through it.' },
         { id: 'man', says: 'A man sits down, and tells you about his journey. After some time you notice that he is telling you about yours.', right: 'ward', why: 'He has come right out. He is walking about in whoever is nearest. It is not for a needle, and it is not his fault.' },
-        { id: 'boy', says: 'A boy, new. Nothing hurts. He only stands at the window all the time, the one towards the ford, and has stopped eating pickles.', right: 'home', why: 'Nobody has come loose there. He is tied on very well, and the other end is a long way off. Yan Suzhen writes him a pass until Tuesday.' },
+        { id: 'boy', says: 'A boy, new. Nothing hurts. He only stands at the window all the time, the one towards the ford, and has stopped eating pickles.', right: 'home', why: 'Nobody has come loose there. He is tied on very well, and the other end is a long way off. Yan Suzhen writes him a pass until the ninth.' },
         { id: 'smith', says: 'A lampwright. Ever since the big one broke, she has not been able to hear out of one ear. The ear is quite healthy. “It went out with the bang,” she says, “and it has not come back.”', right: 'needle', why: 'It is waiting outside the door for the next bang. It wants one stitch, and somebody to say that it is over.' },
         { id: 'old', says: 'An old copyist. He has the name of a stranger on his tongue, and has had it for three days. He says it instead of “please”, and instead of “good night”.', right: 'ward', why: 'It is not his own that is loose. Somebody has moved in. They will ask them, down there, very politely, what they need.' },
         { id: 'cook', says: 'The cook’s boy has shouted at everybody today. Then he cried into the flour. He has carried water since four, he says, because two are ill.', right: 'sleep', why: 'And soup. Then sleep, and then soup again. One could do a great deal of harm there with a needle.' },
@@ -1684,7 +1684,7 @@ export const MORE: More[] = [
       asks: ['The lamps are standing in the straw, and Taotao has counted them. “One is missing,” she says. Nobody shouts. Hunter Wei Gan takes his own out again, and turns it up. His wife puts a lid on the pot. “You take the dog,” he says to you. “I take the bell.”'],
       parts: [
         { is: 'guess', tries: 2, says: 'Where did he go up? You ask at three doors, and look at the ground.', wrong: 'You ring, and stand still. Nothing rings back. The dog has sat down. He is looking the other way.', among: [
-          { id: 'ridge', label: 'Up to the ridge', tell: 'His wife says that he has been complaining about his knee since Tuesday. He would not have gone to where it is steep.' },
+          { id: 'ridge', label: 'Up to the ridge', tell: 'His wife says that he has been complaining about his knee since washing day. He would not have gone to where it is steep.' },
           { id: 'stream', label: 'Along the stream', tell: 'His fishing rod is leaning by the door. The good boots are gone, though, and those are the ones that he does not like to get wet.' },
           { id: 'orchard', label: 'By the old orchard', tell: 'There is a basket missing in the shed. And his daughter has been wishing for something all week, and it begins with P.' },
           { id: 'road', label: 'Out by the road', tell: 'The carter came that way. He says that he met nobody but a goat, and that it had looked at him.' },

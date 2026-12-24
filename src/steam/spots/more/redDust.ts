@@ -406,7 +406,7 @@ export const MORE: More[] = [
     }],
     rides: [{
       id: `${ROPES}.down`, place: ROPES, name: 'The freight raft', by: 'raft', fare: 2, hours: [6, 18],
-      says: '“It goes by itself,” says Luo Shun. “One only has to hold a pole, and look as if one meant it. The other one goes on Tuesdays. I do not say that his is slower.”',
+      says: '“It goes by itself,” says Luo Shun. “One only has to hold a pole, and look as if one meant it. The other one goes on market days. I do not say that his is slower.”',
       stops: [{ place: FORD, name: 'Fordkeeper’s Rest' }],
       talk: [
         'A quilt goes by, far out. It is not one of the eight. You both take your hats off to it all the same.',
@@ -1396,7 +1396,7 @@ export const MORE: More[] = [
             { id: 'child', label: 'Cut it up, for the children', says: 'It is as red and as sweet as any other. The pieces have corners. They are talked about for weeks. The man in the coat eats one as well, and pays for the whole, and asks whether it might be done with pears.' },
           ] },
         ],
-        end: '“And the hen?” says Widow Gourd. You have the hen. She looks it in the eye for a while. “Tuesday,” she says. That is its name.',
+        end: '“And the hen?” says Widow Gourd. You have the hen. She looks it in the eye for a while. “Soup Day,” she says. That is its name.',
       },
     ],
   },
@@ -1481,13 +1481,13 @@ export const MORE: More[] = [
         offers: [`${FORD}.across`, `${FORD}.waiting`],
         works: [{ is: 'ride', line: `${FORD}.up`, label: 'Go up the river with him' }],
         lines: [{ says: 'I looked at the string this morning, went up, and moved the hens. At noon she came, as high as my knee. Nobody got wet but a man who had said that it was nonsense.', when: [{ did: `${FORD}.flood` }] }],
-        asks: [{ id: 'level', ask: 'Tell him how a sluice holds', says: '“Level on both sides,” says Zhai Wu, “and then it lifts.” He thinks about it for the length of a pipe. “That is the back channel. The gate that nobody can shift. We have always pulled at it when it was high on this side.” He gets up and looks at the river, first here and then there. “Thursday,” he says. On Thursday it goes up with two fingers.', when: [{ knows: 'willowmere:sluiceUnderTheDyke.locks' }] }],
+        asks: [{ id: 'level', ask: 'Tell him how a sluice holds', says: '“Level on both sides,” says Zhai Wu, “and then it lifts.” He thinks about it for the length of a pipe. “That is the back channel. The gate that nobody can shift. We have always pulled at it when it was high on this side.” He gets up and looks at the river, first here and then there. “The tenth,” he says. On the tenth it goes up with two fingers.', when: [{ knows: 'willowmere:sluiceUnderTheDyke.locks' }] }],
       },
       jing: { offers: [`${FORD}.flood`] },
     },
     newPeople: [
       { id: 'surveyor', by: 'jing', name: 'Surveyor Wen', who: 'He has come to measure the river. It will not be measured.', look: 'scholar', comes: { oneIn: 3 }, hours: [8, 18], lines: [
-        { says: 'It was forty-one paces wide on Monday. I have it here. Now I should have to write forty-four, and I do not see how I can explain that to the office.' },
+        { says: 'It was forty-one paces wide on the ninth. I have it here. Now I should have to write forty-four, and I do not see how I can explain that to the office.' },
         { says: 'I have written “about”. It took me all night. “About forty.” I feel quite light.', when: [{ met: 'surveyor', days: 2 }] },
       ] },
       { id: 'pilgrims', by: 'wall', name: 'A widow with nine geese', who: 'She crosses once a week, and once back.', look: 'oldWoman', comes: { oneIn: 4 }, hours: [7, 17], lines: [

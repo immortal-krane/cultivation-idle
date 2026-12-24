@@ -13,7 +13,6 @@ Found by the helpers, to be settled before the handover. A line goes when it is 
 - `ghostlightFens:craneFlats.cranes` is taught and used nowhere.
 - Map: moving places need their stops' positions in the layout (`stops`, CLIENT.md) before the map can show today's; no data for hidden cliff routes; the compass ignores height.
 - After every approval: `node scripts/ship-spots.mjs`, then `node scripts/ship-map.mjs`, then the engine is packed again.
-- Words that do not belong in this world: weekday names (Monday, Tuesday, Sunday) stand in about forty new lines and in seven unread older ones; one pass at the end puts days of this world in their place. Search all new files for the like.
 - Houses: a shop has no stock of its own (only which of the market's tables opens first), nothing wears out and so nothing is repaired.
 - Azure: the way to the Terrace is cut off and wants a stair near [1240,1165]; seven judging games in one land may be one or two too many.
 - Azure, to point out to the owner when they read it (new lore): why Lu Changfeng does not draw; the empty nail among the portraits; a false story about the Spur that the elders let stand.
@@ -24,7 +23,7 @@ Found by the helpers, to be settled before the handover. A line goes when it is 
 - Blackwind: karma from choices is frequent in the palace (count it over all lands); the boat with no oars carries one way only; walking patrols, crocodiles, crowds and stakes that break are the client's.
 - Kunlun, to point out to the owner (new lore): the man on the cliff left the West Door open; the first layer only hints at it.
 - Southern Wilds: reeds can be cut in spring, though the words forbid it; the oyster water is missing in the world; harbour day has no market of its own.
-- LASTING.md: ten pieces to lay into the lands' files (the twelve lasting changes); models `gongStand`, `serpentSkinSmall`, `clayHands`.
+- Lasting changes: laid into the lands; what each must still hide or move is in LASTING.md, for the client. Models `gongStand`, `serpentSkinSmall`, `clayHands`.
 - Too much of one kind: eyes to judge by (Venom Jungle 15, Ember Wastes 9, Soul Valley 8, Azure 7, Coast 7). Compare them and thin out those that ask the same thing.
 - Compare the days with the lands' own: `classRace` and `pearlMorning` against the School of Nine Sails and the towns of the Isles.
 - Isles and Sands, for the layout: 425's blocked approach, 443's water, 449's boat by the waterside, the tower's floors, 429's street level. Ember: steps to the Throat from the Cinderforge side, Dewfield's lotus in the pond. Soul Valley: many places have no way on foot.

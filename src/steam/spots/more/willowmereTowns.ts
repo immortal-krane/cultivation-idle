@@ -5,7 +5,7 @@ import type { More } from '../../works/types';
 
 const L = 'willowmere';
 const TOWN = `${L}:townWillowmere`, REED = `${L}:townReedLanding`, PADDY = `${L}:townPaddyford`, DYKE = `${L}:townDykeEnd`, MILL = `${L}:townMillrace`, GOOSE = `${L}:townGoosewater`;
-const HERON = `${L}:heronwatch`, ROOFS = `${L}:roofsBelow`, STUD = `${L}:hoofmarshStud`, LOW = `${L}:lowWater`, SPRING = `${L}:rainCupSpring`, SLUICE = `${L}:sluiceUnderTheDyke`;
+const HERON = `${L}:heronwatch`, ROOFS = `${L}:roofsBelow`, LOW = `${L}:lowWater`, SPRING = `${L}:rainCupSpring`, SLUICE = `${L}:sluiceUnderTheDyke`;
 const DROVER = `${L}:gooseDroverAtNight`, PITS = `${L}:gooseBlueClayPits`, CAMPHOR = `${L}:camphorThatRemembers`, THORN = `${L}:thornappleHideout`, STAFF = `${L}:willowStaffHall`;
 const did = (task: string): Ask => ({ did: task });
 const chose = (task: string, as: string): Ask => ({ chose: task, as });

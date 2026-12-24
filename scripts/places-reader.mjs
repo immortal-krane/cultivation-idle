@@ -62,7 +62,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (broken.length) { console.error(broken.join('\n')); process.exit(1); }
   const tasks = drafts.flatMap((d) => d.tasks), spots = drafts.flatMap((d) => d.spots.map((s) => ({ s, kind: d.land === 'towns' ? 2 : d.land === 'sects' ? 1 : 0 })));
   const byId = new Map(spots.map(({ s }) => [s.id, s]));
-  const nameAt = (place, what) => { const s = byId.get(place); return [...(s?.people ?? []), ...(s?.things ?? [])].find((x) => x.id === what)?.name; };
+  const nameAt = (place, what) => { const s = byId.get(place); const added = second.filter((m) => m.id === place).flatMap((m) => [...(m.newPeople ?? []), ...(m.newThings ?? [])]); return [...(s?.people ?? []), ...(s?.things ?? []), ...added].find((x) => x.id === what)?.name; };
   const plain = (md) => md.replace(/\b([a-z][A-Za-z]+:\w+)\.(\w+)/g, (all, place, what) => { const n = nameAt(place, what), at = words[place]?.name; return n && at ? `${n} (${at})` : all; });
 
   const places = spots.map(({ s, kind }) => {

@@ -940,7 +940,7 @@ export const MORE: More[] = [
         { when: [knows(`${SPRING}.waters`)], says: ['You know by now what each of them is there for. The mint stands where the water is quick, and is good for the head. The cress stands where it is slow, and is good for the blood. The blue one stands wherever it likes. It is good for people who have to look at something.'] },
       ],
     }],
-    changed: [{ id: 'runningWater', when: [did(`${SPRING}.outlet`)], model: 'springRunnel', by: 'outlet' }],
+    changed: [{ id: 'runningWater', when: [did(`${SPRING}.outlet`)], model: 'springRunnel', by: 'outlet' }, { id: 'politeTable', when: [{ chose: 'willowmere:rainCupSpring.thread', as: 'sect' }], model: 'teaTable', by: 'roof' }],
     grounds: [{
       id: `${SPRING}.pool`, place: SPRING, name: 'The pool in the reeds', dao: 'rain', kind: 'element',
       says: 'It is six paces across, and has no opinion of itself. You sit down on the stone, and lean to the east, because of the roof.',
@@ -951,6 +951,16 @@ export const MORE: More[] = [
       ],
     }],
     topics: [{ id: `${SPRING}.waters`, place: SPRING, name: 'Which water is good for what', says: 'The quick one for the head, the slow one for the blood, the warm one for everything that cannot be explained to a doctor. None of them boiled.' }],
+    newPeople: [
+      { id: 'politeLeft', by: 'outlet', name: 'The disciple on the left', who: 'He has been told to be polite.', look: 'youthMale', seen: [{ chose: 'willowmere:rainCupSpring.thread', as: 'sect' }], lines: [
+        { says: 'Good morning. Please do not mind us. If we are standing in the way, we should be very glad to stand somewhere else.' },
+        { says: 'Good morning. We have been here for some time now, and have not been in anybody’s way. We have written that in the report. It was a short report.', when: [{ met: 'politeLeft', days: 3 }] },
+      ] },
+      { id: 'politeRight', by: 'roof', name: 'The disciple on the right', who: 'She has been told to be polite as well.', look: 'discipleFemale', seen: [{ chose: 'willowmere:rainCupSpring.thread', as: 'sect' }], lines: [
+        { says: 'Good morning. He has said it already? Then I shall say it to the frog.' },
+        { says: 'Ning Sao gave me a jar to hold, and went off, and came back, and did not say anything. I believe that we have been accepted. I still have the jar.', when: [{ met: 'politeRight', days: 3 }] },
+      ] },
+    ],
   },
 
   // ---- 15. The Sluice Under the Dyke

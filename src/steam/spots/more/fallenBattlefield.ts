@@ -146,7 +146,7 @@ export const MORE: More[] = [
         { id: 'measure', says: 'A wooden rod with notches at even distances, and a bag with a handful of millet in it. Nothing with an edge.', right: 'neither', why: 'He sold grain to both of them, and gave good measure. They have found him with nineteen creditors.' },
         { id: 'kettle', says: 'A little pan with a lid, and in the pan the shells of nine pine nuts, counted out into threes.', right: 'hill', why: 'Three a day. They had food for four days, and he was making it last for seven.' },
         { id: 'rope', says: 'A palm, or the glove that was on it. There is one groove across it, as straight as a ruler.', right: 'river', why: 'A rope did that, and there is no rope on a hill.' },
-        { id: 'girl', says: 'A comb, a needle case, and a list: “4 shirts, 2 with cuffs, pay on Friday.”', right: 'neither', why: 'She did the washing. The shirts were for four different people, and two of those were enemies.' },
+        { id: 'girl', says: 'A comb, a needle case, and a list: “4 shirts, 2 with cuffs, pay on the tenth.”', right: 'neither', why: 'She did the washing. The shirts were for four different people, and two of those were enemies.' },
         { id: 'both', says: 'He has a belt that was knotted on the left. In the seam of his coat is a pin, with no badge on it.', right: 'hill', why: 'The belt was his. The pin was given to him, by somebody who had no other use for it that evening. There were four weeks at that well.' },
         { id: 'calves', says: 'Strips of cloth, wound for the calves, and very neat. The mud in the folds has got shells in it, as small as a pinhead.', right: 'river', why: 'River mud. There is not a shell on the whole of the hill.' },
         { id: 'goat', says: 'A bell, too small for a horse, and a stick with a crook. He was found at the edge, facing the wrong way.', right: 'neither', why: 'He was looking for a goat. It is not known whether he found it. Lu Shuzhen has written “yes”.' },
@@ -542,7 +542,7 @@ export const MORE: More[] = [
       lots: [
         { id: 'bend', says: 'A spearhead, bent like a finger. The rust comes off under a thumbnail, and it is bright beneath.', right: 'mend', why: 'The rust has only been on the outside. It wants a fire and somebody with patience.' },
         { id: 'flake', says: 'A helmet, whole and handsome. When it is put down on the table, a ring of brown powder is left round it.', right: 'gone', why: 'There is no iron left in it. It is only standing there out of habit.' },
-        { id: 'even', says: 'A dagger. It is rusty all over, to exactly the same depth, and so are the rivets.', right: 'false', why: 'Rust has favourites. That one was laid in vinegar on a Tuesday.' },
+        { id: 'even', says: 'A dagger. It is rusty all over, to exactly the same depth, and so are the rivets.', right: 'false', why: 'Rust has favourites. That one was laid in vinegar on washing day.' },
         { id: 'warm', says: 'A gauntlet. It is a cold morning, and all the other iron has dew on it.', right: 'awake', why: 'It is warm. Somebody has not let go yet.' },
         { id: 'lean', says: 'A short sword. You lay it with the point to the wall, and turn round to get the lamp. The point is towards the door.', right: 'awake', why: 'It has heard somebody in the street. It goes to the Order tonight, under a cloth.' },
         { id: 'strap', says: 'A shield with the strap torn out. The wood sounds the same wherever you knock on it.', right: 'mend', why: 'The same everywhere means that there is no hollow in it. It is an evening’s work and a piece of leather.' },
@@ -822,7 +822,7 @@ export const MORE: More[] = [
         },
       },
       {
-        id: `${W}.owners`, title: 'Thursday’s', land: L, when: { hours: [17, 20], done: [`${W}.arrive`, `${W}.find`] }, keep: 'a wooden peg, worn quite smooth', use: { is: 'shelf', line: 'A wooden peg. On some mornings it is damp.' },
+        id: `${W}.owners`, title: 'The ninth day’s', land: L, when: { hours: [17, 20], done: [`${W}.arrive`, `${W}.find`] }, keep: 'a wooden peg, worn quite smooth', use: { is: 'shelf', line: 'A wooden peg. On some mornings it is damp.' },
         asks: ['All twelve hooks are full tonight. “You may stay, if you like,” says the washerwoman, “but you must not count them aloud. They are shy about it.” She has lit no lamp. She sits down on the stone and folds her hands, and it comes to you that you have never before seen her with nothing in them.'],
         parts: [{ is: 'marks', inOrder: true, marks: [
           { id: 'sit' }, { id: 'first', after: 15, says: 'The first shirt lifts its arms, as one does to get into something. Then the hook is empty, and there are wet steps on the stone, going south.' },
@@ -1015,7 +1015,7 @@ export const MORE: More[] = [
         lines: [
           { says: 'At the Pangs’ corner. They present arms. Thirty-four people! I have got a letter for one of them, and I hardly dare to take it out.', when: [{ stop: `${X}.round`, at: 'pang' }, { met: 'xin', days: 2 }] },
           { says: 'I always do the wheels here. Look at that. You can read the hub again. It says “Return to the Post Office.”', when: [{ stop: `${X}.round`, at: 'well' }, { met: 'xin', days: 2 }] },
-          { says: 'She has got a drawer full for me. Eleven. One is only a pressed flower, and “Tuesday”.', when: [{ stop: `${X}.round`, at: 'rest' }, { met: 'xin', days: 2 }] },
+          { says: 'She has got a drawer full for me. Eleven. One is only a pressed flower, and “Soup day”.', when: [{ stop: `${X}.round`, at: 'rest' }, { met: 'xin', days: 2 }] },
           { says: 'Hush. She has just found one. “Ba’s friend.” I have had a parcel for Ba’s friend since the year of the flood.', when: [{ stop: `${X}.round`, at: 'order' }, { met: 'xin', days: 2 }] },
         ],
         asks: [
@@ -1061,7 +1061,7 @@ export const MORE: More[] = [
         asks: ['“East bank or west bank, I do not know,” says Old Xin. “It says ‘To the one who is always right, at the ford.’ I took one there before, and it was opened by eleven people. This time you had better watch who puts out a hand.”'],
         parts: [{ is: 'marks', inOrder: true, holding: 'letter', marks: [at('inn', 'You read out the address in the inn. Fourteen people get up. Gou Dazhen stays sitting, and turns red.'), at('gou', '“It will be about the hooks,” she says, and holds out her hand under the counter.')] }],
         end: 'On the far bank a lamp has been lit in the shop, a good hour earlier than usual. Somebody is standing beside it, and pretending to look for something on the floor.',
-        later: { asks: ['“For the ford again,” says Old Xin. “The writing slopes the other way now. I believe that this one is the answer to the answer.”'], ends: ['She reads it with her back to the room. “The nerve of the man,” she says, and hangs up her coat on a hook.', 'She reads it, and goes out on the landing, and shouts across: “NO!” After a while she shouts: “THURSDAY!”', 'You are asked to wait. She licks her pencil, writes one word, crosses it out, and writes it again larger.'] },
+        later: { asks: ['“For the ford again,” says Old Xin. “The writing slopes the other way now. I believe that this one is the answer to the answer.”'], ends: ['She reads it with her back to the room. “The nerve of the man,” she says, and hangs up her coat on a hook.', 'She reads it, and goes out on the landing, and shouts across: “NO!” After a while she shouts: “MARKET DAY!”', 'You are asked to wait. She licks her pencil, writes one word, crosses it out, and writes it again larger.'] },
       },
     ],
   },
@@ -1091,7 +1091,7 @@ export const MORE: More[] = [
       id: 'heap', by: 'well', name: 'A heap by the barn', use: 'Put your hand in it', works: [{ is: 'bench', craft: 'farming', label: 'See to your fields from here' }],
       text: [
         { says: ['Leaves, bean straw, and what the neighbours’ goat has left. It is the most valuable thing on the farm, and the children have been told so, and have put a crown on it.'] },
-        { says: ['It is warm right through, and has worms in it. The girl counts them on Sundays. “A hundred and six,” she says. “Last year there was one, and we did not know whether he was only passing.”'], when: [{ met: 'tian', days: 5 }] },
+        { says: ['It is warm right through, and has worms in it. The girl counts them on washing days. “A hundred and six,” she says. “Last year there was one, and we did not know whether he was only passing.”'], when: [{ met: 'tian', days: 5 }] },
       ],
     }],
     changed: [
@@ -1158,6 +1158,15 @@ export const MORE: More[] = [
           { says: ['Forty small heaps. Old marrow, old teeth: you can tell now whose they are. Ox, sheep, boar. There is nothing among them that ever had a name.', 'They lived beside a field with an army in it for a thousand years, and were hungry, and that is what is not here.'], when: [{ knows: 'kunlun:boneShelf.bones' }] },
         ],
       },
+      {
+      id: 'pack', by: 'kennel', name: 'The pack, off the line', use: 'Stand still and look', hidden: { until: [{ did: 'fallenBattlefield:dogsOfTheLeftWing.order' }] },
+      text: [
+        { says: ['You count nineteen. When you count again it is twenty, and one of them is behind you.'] },
+        { says: ['They lie about in the sun, anyhow, on a mat that they have fetched from somewhere. One has a stick. Two are pulling at the ends of it, and stop when they see you, and look as recruits look. The grey one shuts her eyes again.'], when: [{ chose: 'fallenBattlefield:dogsOfTheLeftWing.order', as: 'down' }] },
+        { says: ['There are ten at the wall and ten out on the line, and when the ten come in the other ten get up. Nobody barks. Over the stone with the paw somebody has set up a pole with a blue rag on it. It has tooth marks all the way down.'], when: [{ chose: 'fallenBattlefield:dogsOfTheLeftWing.order', as: 'on' }] },
+        { says: ['They let you come in as far as the wall. In the fourth row there is a twenty-first hollow, not a deep one, with a mat in it. It is about as long as you are.'], when: [{ chose: 'fallenBattlefield:dogsOfTheLeftWing.order', as: 'sit' }] },
+      ],
+    },
     ],
     beasts: [{
       id: `${D}.grey`, place: D, name: 'The grey one', kind: 'war hound', eats: ['beast_meat', 'roast_beast_meat', 'bloodvine_jerky'], likes: 'roast_beast_meat',
@@ -1198,6 +1207,11 @@ export const MORE: More[] = [
         ],
         end: '“Dog has had puppies,” says Pang Daoshan, and a good many of them have to look at the ground. That evening a bowl stands at the mouth of the gorge. It was filled by ranks, from the left.',
       },
+    ],
+    changed: [
+      { id: 'matInSun', when: [{ chose: 'fallenBattlefield:dogsOfTheLeftWing.order', as: 'down' }], model: 'goodsMat', by: 'mouth' },
+      { id: 'watchPole', when: [{ chose: 'fallenBattlefield:dogsOfTheLeftWing.order', as: 'on' }], model: 'bannerBlue', by: 'paw' },
+      { id: 'matForYou', when: [{ chose: 'fallenBattlefield:dogsOfTheLeftWing.order', as: 'sit' }], model: 'goodsMat', by: 'kennel' },
     ],
   },
 

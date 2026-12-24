@@ -56,7 +56,7 @@ export const LEVIATHAN_COAST_SPOTS: Spot[] = [
         lines: [
           { says: 'Behind me! Is there anybody behind me? There never is. But once there was a goat.' },
           { says: 'All day, and all of it backwards! I know this place extremely well from the other side. I know the backs of everybody. You have a thread hanging down, there. No, there. Do not stop, I cannot stop.', when: [{ met: 'sao', days: 2 }] },
-          { says: 'He walks the rope with me now, Ruan, on Mondays. I go backwards and he goes forwards, and he tells me what is behind me. Most of it is made up.', when: [{ used: `${L}:manWhoOwesABoat.name` }, { chose: `${L}:manWhoOwesABoat.name`, as: 'knot' }] },
+          { says: 'He walks the rope with me now, Ruan, on market days. I go backwards and he goes forwards, and he tells me what is behind me. Most of it is made up.', when: [{ used: `${L}:manWhoOwesABoat.name` }, { chose: `${L}:manWhoOwesABoat.name`, as: 'knot' }] },
         ],
       },
       {
