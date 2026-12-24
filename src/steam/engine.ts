@@ -12,10 +12,12 @@ import { attempt, breakthroughPanel, breakthroughShort, pickPill } from './break
 import { attemptDao, contemplate as sitWith, daoList, daoOne, daoShort, pickCatalyst } from './dao';
 import { actionWhenClosed, craftPage, forgetPlaces, heat as setHeat, leavePlace, placeShort, placeView, useMade, workAt } from './places';
 import { byArray, byRoad, landPage, mapShort } from './travel';
+import { mapGuide } from './mapMarks';
 import { mapWords as wordsOfMap } from './mapWords';
 import { calmFoe, castAt, foeStrikes, forgetHunt, huntGround, huntShort, leaveGround, strikeFoe } from './hunts';
 import { folkIn, folkNear, folkPress, folkReach, folkUse, forgetFolk } from './folk';
 import { spotsNow } from './doorSpot';
+import { handMore, landMore } from './clientMore';
 import { taskInHand } from './doorTask';
 import { steamWords } from './words';
 import type { DaoId } from '../data/daos';
@@ -339,8 +341,8 @@ export function region(id: string): string {
   return told ? JSON.stringify(told) : '';
 }
 
-/** What each place on the map offers them, who and what is there, and which filters show it (mapWords.ts). */
-export const mapWords = (): string => JSON.stringify(wordsOfMap(need()));
+/** What each place on the map offers them, who and what is there (mapWords.ts), and what may be set on the sheet besides (mapMarks.ts). */
+export const mapWords = (): string => { const words = wordsOfMap(need()); return JSON.stringify({ ...words, guide: mapGuide(need(), words) }); };
 
 /** Through the teleportation array. Why not, or empty when they stand there. */
 export function array(id: string): string {
@@ -401,16 +403,17 @@ export const beside = (kind: string, id: string): string => JSON.stringify(folkN
 
 /** What they have in hand (tasks/run.ts): which marks to light, what is carried, the seconds left. Empty when nothing. */
 export function inHand(): string {
-  const h = taskInHand(need());
+  const h = handMore(need().state, taskInHand(need()));
   return h ? JSON.stringify(h) : '';
 }
 
 /**
  * The new places of a land as they are now, in one call (doorSpot.ts, spotsNow): who is there at this hour of today, which hidden
  * things show, and which objects are there or gone by what the player did. Ask once on coming into the land, at each hour of the
- * walk's day, and after a page has been answered.
+ * walk's day, and after a page has been answered. With it goes what is drawn of the second layer (clientMore.ts): beds, animals, finished
+ * orders, moving places and the room they have.
  */
-export const changed = (land: string, hour: number): string => JSON.stringify(spotsNow(need(), land, hour));
+export const changed = (land: string, hour: number): string => JSON.stringify({ ...spotsNow(need(), land, hour), ...landMore(need(), land, hour) });
 
 /** Right up to a landmark: the first time finds it. Empty when nothing came of it. */
 export function reach(kind: string, id: string): string {

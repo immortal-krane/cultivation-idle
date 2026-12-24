@@ -815,7 +815,7 @@ export const MORE: More[] = [
         id: `${ARROW}.run`, title: 'Until you miss', land: L, sub: 'Old Ge’s ten marks', again: true, when: { done: [`${ARROW}.shoot`], hours: [7, 19] },
         asks: ['“Three marks is a lesson,” says Old Ge. “Ten is a conversation. You go on until you miss, and then you stop, and you do not say that it was the wind. We all know the wind. It was here before you came.”'],
         parts: [{ is: 'marks', inOrder: true, holding: 'bow', marks: marks('straw', 'pot', 'ribbon', 'shoe', 'gourd', 'fork', 'coin', 'reed', 'leaf', 'bell'), spoilt: { missed: 'It goes by. You hear it go on for a while, on its own account. “Well,” says Old Ge, “that is one more tree.”' } }],
-        course: { by: 'marks', tiers: [{ name: 'A quiver’s worth', marks: 4 }, { name: 'A steady hand', marks: 7 }, { name: 'The bell', marks: 10, gives: { item: 'ironwood_arrow' } }] },
+        course: { by: 'marks', hand: 'aim', tiers: [{ name: 'A quiver’s worth', marks: 4 }, { name: 'A steady hand', marks: 7 }, { name: 'The bell', marks: 10, gives: { item: 'ironwood_arrow' } }] },
       },
       {
         id: `${ARROW}.first`, title: 'The arrow that was not shot', land: L, sub: 'Old Ge', when: { done: [`${ARROW}.volley`] },
@@ -1451,7 +1451,7 @@ export const MORE: More[] = [
         id: `${DEVILS}.pace`, title: 'As long as you can keep step', land: L, sub: 'The outer ring', again: true, when: { hours: [10, 16], done: [`${DEVILS}.middle`] },
         asks: ['Every ring is walked faster than the one outside it. You begin at the rim, where a child could do it. How far in one gets is no question of strength. It goes wrong when one thinks about one’s feet.'],
         parts: [{ is: 'marks', inOrder: true, marks: marks('ring1', 'ring2', 'ring3', 'ring4', 'ring5', 'ring6', 'ring7', 'ring8', 'ring9', 'ring10', 'ring11', 'ring12'), spoilt: { stumbled: 'Something takes you by the collar, quite gently, turns you twice, and sets you down outside the rim, facing home. So that is how far.' } }],
-        course: { by: 'marks', tiers: [{ name: 'Four rings: a visitor', marks: 4 }, { name: 'Eight rings: known by sight', marks: 8 }, { name: 'All twelve: seconded', marks: 12 }] },
+        course: { by: 'marks', hand: 'tap', tiers: [{ name: 'Four rings: a visitor', marks: 4 }, { name: 'Eight rings: known by sight', marks: 8 }, { name: 'All twelve: seconded', marks: 12 }] },
       },
       {
         id: `${DEVILS}.rings`, title: 'A chain across the rings', land: L, when: { done: [`${DEVILS}.middle`], hours: [6, 11] },

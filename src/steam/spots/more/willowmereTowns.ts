@@ -151,7 +151,7 @@ export const MORE: More[] = [
         id: `${REED}.oldOne`, title: 'The one under the landing', land: L, again: true, when: { hours: [4, 10], done: [`${REED}.eels`] },
         asks: ['“There is one under the landing,” says Eel Woman Bian, “that my mother knew. We do not take him. We only go and say good morning, and see how far he lets one.” She rolls up your sleeve for you, and then the shoulder of your shirt, and looks at your collar.'],
         parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'fingers' }, { id: 'wrist' }, { id: 'elbow', says: 'Here the wall stops being stone.' }, { id: 'shoulder' }, { id: 'ear', says: 'You have one ear in the lake. It sounds like a large house in which somebody is moving the furniture.' }, { id: 'chin', says: 'Something lays itself over your hand. It is as broad as your hand, and it is not in the least afraid.' }], spoilt: { flinched: 'You flinched. He has shut the door. You can positively feel him sigh.' } }],
-        course: { by: 'marks', tiers: [{ name: 'Knocked', marks: 2 }, { name: 'Was let in', marks: 4 }, { name: 'Has shaken hands', marks: 6, gives: { skill: 'fishing' } }] },
+        course: { by: 'marks', hand: 'steady', tiers: [{ name: 'Knocked', marks: 2 }, { name: 'Was let in', marks: 4 }, { name: 'Has shaken hands', marks: 6, gives: { skill: 'fishing' } }] },
         end: '“And?” says Eel Woman Bian. You hold your hands apart to show her. She moves them further apart. Then she moves them further apart again.',
       },
       {
@@ -355,7 +355,7 @@ export const MORE: More[] = [
         id: `${MILL}.hair`, title: 'By a hair, and by another hair', land: L, again: true, when: { hours: [5, 19], done: [`${MILL}.start`] },
         asks: ['He has had the top stone off, and has gone over all the grooves with a small hammer. Now she runs again, and the stone has to come down. He holds up a hair. It is one of his own, and he has not got many. “As near as that,” says Mrs Hao, “and if they touch, get your head out of the way.”'],
         parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'hair1' }, { id: 'hair2', says: 'Out of the chute comes something that a horse would eat.' }, { id: 'hair3' }, { id: 'hair4', says: 'Now it is flour. It is honest, and rather brown.' }, { id: 'hair5' }, { id: 'hair6', says: 'It has gone quiet. It runs over your hand like water, and is warm.' }, { id: 'hair7', says: 'You blow on it, and there is none. It is in the air. It is on his eyebrows.' }], spoilt: { spark: 'A spark, and a smell like a struck match. He has pulled up the stone before you knew that he was standing there. He is not angry. He holds up the hair, and then two.' } }],
-        course: { by: 'marks', tiers: [{ name: 'Feed for a horse', marks: 2 }, { name: 'Bread', marks: 4 }, { name: 'Noodles', marks: 6 }, { name: 'One and a half fingers', marks: 7, gives: { skill: 'cuisine' } }] },
+        course: { by: 'marks', hand: 'steady', tiers: [{ name: 'Feed for a horse', marks: 2 }, { name: 'Bread', marks: 4 }, { name: 'Noodles', marks: 6 }, { name: 'One and a half fingers', marks: 7, gives: { skill: 'cuisine' } }] },
         end: 'He takes some between finger and thumb, and shuts his eyes. Then he goes and fetches his wife, and holds out his hand to her, and she shuts hers. Nobody in that house has been so quiet since the wedding.',
       },
       {

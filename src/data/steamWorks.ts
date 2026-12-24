@@ -29,7 +29,16 @@ export interface CourseTier {
   gives?: Gain;
 }
 /** Worst first. By time: from the first mark to the last. By marks: how many before they came down, and coming down is no failure. */
-export interface CourseDef { by: 'time' | 'marks'; tiers: CourseTier[] }
+export interface CourseDef {
+  by: 'time' | 'marks';
+  tiers: CourseTier[];
+  /**
+   * By marks only: it is done where one stands, with the hands or by holding out, and each mark is one round of a small game (Unity,
+   * Errand.Hand.cs). aim: arrows and throws. breath: a held breath, cold water, heat. steady: standing still, a fine cut, a taut line. tap: a rhythm.
+   */
+  hand?: CourseHand;
+}
+export type CourseHand = 'aim' | 'breath' | 'steady' | 'tap';
 
 // ---- 3. A ladder of opponents (world/ladder.ts). Bouts among friends: nobody is hurt.
 export type SparWay = 'force' | 'speed' | 'patience' | 'guard';

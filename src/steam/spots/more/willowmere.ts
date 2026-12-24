@@ -384,7 +384,7 @@ export const MORE: More[] = [
         id: `${HERON}.down`, title: 'How far down?', land: L, again: true, when: { hours: [8, 19], done: [`${HERON}.breath`] },
         asks: ['“There are eight marks on the post,” says Little Eel. “I painted them. The last one is a face, because by then you want somebody to talk to.” She has got a stone for you to hold. It is her second best.'],
         parts: [{ is: 'marks', inOrder: true, holding: 'stone', marks: [{ id: 'mark1' }, { id: 'mark2' }, { id: 'mark3', says: 'Your ears say something. Swallow, and they take it back.' }, { id: 'mark4' }, { id: 'mark5', says: 'It is green here, and nobody is shouting any more.' }, { id: 'mark6' }, { id: 'mark7', says: 'You are not cold. You notice that you have stopped wanting anything.' }, { id: 'face', says: 'It is a face. It has got its tongue out.' }], spoilt: { breath: 'Up. Air. Five children are holding up fingers, and no two of them the same number.' } }],
-        course: { by: 'marks', tiers: [{ name: 'Got your hair wet', marks: 2 }, { name: 'Has been under', marks: 4 }, { name: 'Lives there a little', marks: 6 }, { name: 'Met the face', marks: 8 }] },
+        course: { by: 'marks', hand: 'breath', tiers: [{ name: 'Got your hair wet', marks: 2 }, { name: 'Has been under', marks: 4 }, { name: 'Lives there a little', marks: 6 }, { name: 'Met the face', marks: 8 }] },
         end: '“You saw him!” says Little Eel. “What did he do?” You put your tongue out. All five of them scream with joy.',
       },
       {
@@ -529,7 +529,7 @@ export const MORE: More[] = [
       id: `${ROOFS}.depths`, title: 'From air to air', land: L, again: true, when: { realm: 2, done: [`${ROOFS}.stair`] },
       asks: ['You know the way to the lower door. After that it is a matter of how long one breath is, and yours was not long enough yesterday. In each house the air has stayed in one corner, up under the beams. It is old air. It tastes of somebody’s supper.'],
       parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'landing' }, { id: 'street', says: 'The street. The clay dogs look straight ahead, all of them, as if you had come in late.' }, { id: 'lowerDoor' }, { id: 'shop', says: 'Air. You take one breath of it, and leave the rest.' }, { id: 'school' }, { id: 'kitchen', says: 'Air, and onions.' }, { id: 'square', says: 'You are in the open, with the whole lake over you. It is lighter than you thought. It is only a great deal of it.' }, { id: 'farHouse', says: 'The seventh house. An old man on a bench once told you about it, or he will. There is a cup on the windowsill, standing the right way up.' }], spoilt: { breath: 'That was all of it. You come up between two roofs, and a duck says what it thinks.' } }],
-      course: { by: 'marks', tiers: [{ name: 'As far as the door', marks: 3 }, { name: 'One breath further', marks: 5 }, { name: 'Has crossed the square', marks: 7 }, { name: 'Has seen the cup', marks: 8 }] },
+      course: { by: 'marks', hand: 'breath', tiers: [{ name: 'As far as the door', marks: 3 }, { name: 'One breath further', marks: 5 }, { name: 'Has crossed the square', marks: 7 }, { name: 'Has seen the cup', marks: 8 }] },
       end: 'You do not touch the cup. You look at it for as long as you can, and then you go all the way back, from air to air, and come up on the stair as somebody comes home.',
     }],
     topics: [{ id: `${ROOFS}.seven`, place: ROOFS, name: 'The seven pages of the drowned house', says: 'What the seven pages say of breathing, once they lie in their order: let all of it go, and do not run after it.' }],

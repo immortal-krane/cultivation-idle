@@ -15,6 +15,7 @@ import { ROOM_DEFS } from '../rooms/more';
 import { DRAFTS } from '../tasks/drafts';
 import { TASK_BY_ID, TASKS } from '../tasks/list';
 import { answer, before, hand, later, open, playEveryWay, ready, setClock, state } from '../tasks/playing';
+import { HAND_LEAST } from '../tasks/run';
 import type { Task } from '../tasks/types';
 import { addDefs, defsOf, emptyDefs } from '../works/defs';
 import { DEF_LISTS } from '../works/types';
@@ -61,9 +62,10 @@ function playCourse(t: Task): void {
     const id = ready(t);
     if (hand()?.id !== t.id) answer(id, 'begin');
     expect(hand()?.id, t.id).toBe(t.id);
-    p.marks.slice(0, upTo).forEach((m, i) => { if (i || m.after) later(Math.max(pause, (m.after ?? 0) + 1)); answer(m.hours ? `${t.id}@${m.hours[0]}` : id, `did:${m.id}`); });
+    p.marks.slice(0, upTo).forEach((m, i) => { if (i || m.after || least) later(Math.max(pause, least, (m.after ?? 0) + 1)); answer(m.hours ? `${t.id}@${m.hours[0]}` : id, `did:${m.id}`); });
     if (last) answer(id, `did:${last}`);
   };
+  const least = c.hand ? HAND_LEAST[c.hand] + 0.1 : 0; // a round by hand takes as long as a hand takes, the first one too
   const spoil = Object.keys(p.spoilt ?? {})[0] ?? '', n = p.marks.length, had = () => state().kept.world.courses[t.id];
   if (c.by === 'marks') {
     run(1, 1, spoil);

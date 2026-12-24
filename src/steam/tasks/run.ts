@@ -14,6 +14,7 @@ import { fairGain, type Gain } from '../../engine/systems/knownGain';
 import { fairPay, giveBlocker, payWords } from '../../engine/systems/knownGive';
 import { fairOrder, orderWhy, type Order } from '../../engine/systems/orders';
 import { craftRank } from '../../engine/systems/steamCraft';
+import type { CourseHand } from '../../data/steamWorks';
 import { courseOf, ranCourse } from '../../engine/systems/world/course';
 import { calendar } from '../../engine/systems/time';
 import { weatherAt } from '../../world3d/sky';
@@ -172,6 +173,9 @@ function open(p: Marks, did: string[]): Mark[] {
 const running = (p: Marks, did: string[]): boolean => p.within !== undefined && (did.length > 0 || p.marks.length === 1);
 const lateBy = (p: Marks, did: string[], since: number): boolean => running(p, did) && Date.now() - since > p.within! * 1000;
 
+/** Seconds that a round of a course by hand takes at the least. Its marks lie on one spot, so nothing else would stand between the first and the last. */
+export const HAND_LEAST: Record<CourseHand, number> = { aim: 0.8, breath: 1.5, steady: 2.5, tap: 1.5 };
+
 /** The client says a mark was reached, or gives the word for what ended it. */
 export function report(g: Game, t: Task, word: string, hour: number): Told {
   const s = g.state;
@@ -184,6 +188,8 @@ export function report(g: Game, t: Task, word: string, hour: number): Told {
   if (!mark) return told('');
   if (mark.hours && !inHours(hour, mark.hours)) return told(only(mark.hours));
   if (mark.after && Date.now() - d.since < mark.after * 1000) return told('Not yet.');
+  // Sooner than a hand could have done it: it does not count, and the round is still to be done.
+  if (t.course?.hand && Date.now() - d.since < HAND_LEAST[t.course.hand] * 1000) return told('');
   const marks = [...d.marks, word];
   if (marks.length >= wanted(p)) {
     // A delivery that cannot be handed over now is not over: they still have it in hand, and can come back with what is missing.
@@ -290,7 +296,9 @@ export function faults(t: Task, all: Task[]): string[] {
   say(t.when?.craft && !(Object.hasOwn(CRAFTS, t.when.craft.is) && t.when.craft.rank >= 1 && t.when.craft.rank <= 4), 'waits for a craft or a rank that is none');
   say(t.owns && t.again, 'gives a house or a boat more than once');
   if (t.course) {
-    const [p] = t.parts, { by, tiers } = t.course;
+    const [p] = t.parts, { by, tiers, hand } = t.course;
+    say(hand !== undefined && by !== 'marks', 'is a course by hand, and only one by marks can be that');
+    say(hand !== undefined && !Object.hasOwn(HAND_LEAST, hand), 'is a course by a hand that is none');
     say(!t.again || t.parts.length !== 1 || p.is !== 'marks' || !p.inOrder || p.need !== undefined || p.within !== undefined, 'is a course, and wants `again` and one part, all its marks in order and with no other clock');
     say(p.is === 'marks' && p.marks.length < 3, 'is a course of fewer than three marks');
     say(t.order || t.gives || t.givesBy, 'is a course, and gives by its tiers and nothing else');
