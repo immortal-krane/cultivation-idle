@@ -1,0 +1,5765 @@
+{
+ "_": "Written by scripts/spots-layout.py. Do not edit: docs/world-plan/night/LAYOUT.md says how to change it. Not applied: `entries` waits to be put into the land's plan, `run` is read by the game while it plays.",
+ "land": "cloudpiercer",
+ "ground": "unity/out/handover/batch\\x-b3b\\unity\\out\\cloudpiercer.ground, 2026-12-24 04:25",
+ "places": {
+  "lowcloudLanding": {
+   "name": "Lowcloud Landing",
+   "status": "flagged",
+   "shape": "street",
+   "at": [10990, 2700],
+   "reach": 54,
+   "needsReach": 54,
+   "slope": 0.06,
+   "falls": 3.9,
+   "wayIn": 188,
+   "near": "stairThatGoesDown 460 m",
+   "flags": [
+    "no water near enough for landingStage, pier, so it lies ashore: the nearest is 112 m off, bearing 98"
+   ],
+   "unity": [
+    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
+    "things with nothing at their spot to be seen: lift (The rope lift), book (The customs book), quay (The end of the quay)",
+    "marks with no thing to be at, set by the script: cook, mate, office",
+    "not built yet, sizes guessed: ropeLift"
+   ],
+   "wrong": [],
+   "entries": {
+    "sites": [
+     {
+      "id": "lowcloudLanding",
+      "name": "Lowcloud Landing",
+      "kind": "spot",
+      "at": [10975.93, 2711.22],
+      "radius": 44.8,
+      "height": 4.3,
+      "ease": 16.6,
+      "why": "level enough for its houses"
+     }
+    ],
+    "places": [
+     {
+      "id": "lowcloudLanding",
+      "name": "Lowcloud Landing",
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [10972.17, 2730.94],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 97.8,
+      "room": "main",
+      "about": [
+       {
+        "what": "landingStage",
+        "at": [3.79, -13.3],
+        "turn": 270.0
+       }
+      ]
+     },
+     {
+      "id": "lowcloudLanding1",
+      "name": "a house",
+      "of": "lowcloudLanding",
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [10970.5, 2718.77],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 97.8,
+      "room": "house2",
+      "about": [
+       {
+        "what": "netRack",
+        "at": [6.12, -5.1],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "lowcloudLanding2",
+      "name": "a cottage",
+      "of": "lowcloudLanding",
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [10968.62, 2705.77],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 97.8,
+      "room": "house3",
+      "about": [
+       {
+        "what": "netRack",
+        "at": [-7.74, 0.59],
+        "turn": 180.0
+       }
+      ]
+     },
+     {
+      "id": "lowcloudLanding3",
+      "name": "a house",
+      "of": "lowcloudLanding",
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [10984.85, 2729.2],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 277.8,
+      "room": "house4",
+      "about": [
+       {
+        "what": "goodsStove",
+        "at": [3.05, -5.72],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "lowcloudLanding4",
+      "name": "a shop",
+      "of": "lowcloudLanding",
+      "model": "hmCloudShopLow",
+      "size": [6.0, 11.0, 8.1],
+      "near": [10986.0, 2717.68],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 277.8,
+      "room": "house5"
+     },
+     {
+      "id": "lowcloudLanding5",
+      "name": "a cottage",
+      "of": "lowcloudLanding",
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [10982.06, 2708.07],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 277.8,
+      "room": "house6"
+     },
+     {
+      "id": "lowcloudLanding6",
+      "name": "a cottage",
+      "of": "lowcloudLanding",
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [10980.28, 2695.09],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 277.8,
+      "room": "house7",
+      "about": [
+       {
+        "what": "netRack",
+        "at": [4.72, -8.08],
+        "turn": 49.0
+       }
+      ]
+     },
+     {
+      "id": "lowcloudLanding7",
+      "name": "a house",
+      "of": "lowcloudLanding",
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [11014.05, 2712.46],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 187.8,
+      "room": "house8"
+     },
+     {
+      "id": "lowcloudLanding8",
+      "name": "the long house",
+      "of": "lowcloudLanding",
+      "model": "hmCloudLongHouse",
+      "size": [12.0, 6.5, 7.0],
+      "near": [11000.7, 2714.74],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 187.8,
+      "room": "house9"
+     },
+     {
+      "id": "lowcloudLanding9",
+      "name": "a shop",
+      "of": "lowcloudLanding",
+      "model": "hmCloudShopLow",
+      "size": [6.0, 11.0, 8.1],
+      "near": [10954.17, 2723.39],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 187.8,
+      "room": "house10"
+     },
+     {
+      "id": "lowcloudLanding10",
+      "name": "a cottage",
+      "of": "lowcloudLanding",
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [10945.48, 2708.99],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 187.8,
+      "room": "house11",
+      "about": [
+       {
+        "what": "netRack",
+        "at": [-3.96, -10.04],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "lowcloudLanding11",
+      "name": "a cottage",
+      "of": "lowcloudLanding",
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [11011.8, 2699.74],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 7.8,
+      "room": "house12"
+     },
+     {
+      "id": "lowcloudLanding12",
+      "name": "a cottage",
+      "of": "lowcloudLanding",
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [11000.41, 2701.31],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 7.8,
+      "room": "house13"
+     },
+     {
+      "id": "lowcloudLanding13",
+      "name": "a house",
+      "of": "lowcloudLanding",
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [10956.46, 2706.62],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 7.8,
+      "room": "house14"
+     },
+     {
+      "id": "lowcloudLanding14",
+      "name": "the hall",
+      "of": "lowcloudLanding",
+      "model": "hmCloudHall",
+      "size": [16.0, 8.0, 7.7],
+      "near": [10980.3, 2743.14],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 187.8,
+      "room": "house15"
+     },
+     {
+      "id": "lowcloudLanding15",
+      "name": "the pier",
+      "of": "lowcloudLanding",
+      "model": "pier",
+      "size": [7.0, 18.0, 2.2],
+      "near": [10946.09, 2698.17],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 277.8,
+      "about": [
+       {
+        "what": "landingStage",
+        "at": [7.68, 1.01],
+        "turn": 90.0
+       }
+      ]
+     },
+     {
+      "id": "lowcloudLanding16",
+      "name": "the pier",
+      "of": "lowcloudLanding",
+      "model": "pier",
+      "size": [7.0, 18.0, 2.2],
+      "near": [10949.56, 2682.82],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 277.8
+     }
+    ],
+    "waiting": [
+     {
+      "model": "ropeLift",
+      "what": "the rope lift",
+      "size": [5, 4, 60],
+      "near": [10991.81, 2686.96],
+      "facing": 326.8,
+      "on": "ground"
+     }
+    ]
+   },
+   "run": {
+    "spot": "cloudpiercer:lowcloudLanding",
+    "land": "cloudpiercer",
+    "rooms": {
+     "main": [10972.17, 2730.94],
+     "house2": [10970.5, 2718.77],
+     "house3": [10968.62, 2705.77],
+     "house4": [10984.85, 2729.2],
+     "house5": [10986.0, 2717.68],
+     "house6": [10982.06, 2708.07],
+     "house7": [10980.28, 2695.09],
+     "house8": [11014.05, 2712.46],
+     "house9": [11000.7, 2714.74],
+     "house10": [10954.17, 2723.39],
+     "house11": [10945.48, 2708.99],
+     "house12": [11011.8, 2699.74],
+     "house13": [11000.41, 2701.31],
+     "house14": [10956.46, 2706.62],
+     "house15": [10980.3, 2743.14]
+    },
+    "people": [
+     {
+      "id": "gao",
+      "name": "Lift Captain Gao",
+      "look": "porter",
+      "day": [
+       {
+        "hours": [5.5, 21.5],
+        "walk": [
+         [10974.93, 2718.22],
+         [10970.93, 2676.22]
+        ],
+        "does": "walks"
+       },
+       {
+        "hours": [21.5, 5.5],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "xi",
+      "name": "Officer Xi",
+      "look": "guard",
+      "day": [
+       {
+        "hours": [6.0, 17.2],
+        "at": [10973.65, 2676.94],
+        "facing": 188,
+        "does": "stands"
+       },
+       {
+        "hours": [17.2, 21.5],
+        "at": [10976.27, 2714.91],
+        "facing": 185,
+        "does": "stands"
+       },
+       {
+        "hours": [21.5, 6.0],
+        "room": "house2",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "fu",
+      "name": "Fu Niang",
+      "look": "townswoman",
+      "day": [
+       {
+        "hours": [6.5, 17.3],
+        "at": [10978.59, 2707.21],
+        "facing": 326,
+        "does": "stands"
+       },
+       {
+        "hours": [17.3, 21.5],
+        "at": [10988.71, 2725.59],
+        "facing": 98,
+        "does": "works"
+       },
+       {
+        "hours": [21.5, 6.5],
+        "room": "house3",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "pang",
+      "name": "Pang",
+      "look": "fisherman",
+      "day": [
+       {
+        "hours": [5.5, 17.0],
+        "at": [10986.82, 2690.57],
+        "facing": 147,
+        "does": "works"
+       },
+       {
+        "hours": [17.0, 21.5],
+        "at": [10988.64, 2724.56],
+        "facing": 60,
+        "does": "sits"
+       },
+       {
+        "hours": [21.5, 5.5],
+        "room": "house4",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "lian",
+      "name": "Old Lian",
+      "look": "fisherman",
+      "day": [
+       {
+        "hours": [6.0, 17.2],
+        "at": [10936.58, 2699.88],
+        "facing": 280,
+        "does": "stands"
+       },
+       {
+        "hours": [17.2, 21.5],
+        "at": [10967.77, 2725.32],
+        "facing": 278,
+        "does": "works"
+       },
+       {
+        "hours": [21.5, 6.0],
+        "room": "house5",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "tu",
+      "name": "Host Tu",
+      "look": "host",
+      "day": [
+       {
+        "hours": [6.5, 17.3],
+        "at": [11000.13, 2710.58],
+        "facing": 188,
+        "does": "stands"
+       },
+       {
+        "hours": [17.3, 21.5],
+        "at": [10970.06, 2712.11],
+        "facing": 99,
+        "does": "stands"
+       },
+       {
+        "hours": [21.5, 6.5],
+        "room": "house6",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "shan",
+      "name": "Shan Liu",
+      "look": "stallholder",
+      "day": [
+       {
+        "hours": [5.5, 17.0],
+        "at": [10979.61, 2718.56],
+        "facing": 278,
+        "does": "stands"
+       },
+       {
+        "hours": [17.0, 21.5],
+        "at": [10981.0, 2714.1],
+        "facing": 240,
+        "does": "stands"
+       },
+       {
+        "hours": [21.5, 5.5],
+        "room": "house7",
+        "does": "sleeps"
+       }
+      ]
+     }
+    ],
+    "things": {
+     "lift": {
+      "at": [10971.45, 2711.84],
+      "reach": 2.2
+     },
+     "book": {
+      "at": [10979.62, 2713.83],
+      "reach": 2.2
+     },
+     "quay": {
+      "at": [10975.0, 2706.8],
+      "reach": 2.2,
+      "facing": 12
+     }
+    },
+    "marks": {
+     "mate": {
+      "at": [10969.56, 2735.91],
+      "reach": 1.8
+     },
+     "cook": {
+      "at": [11000.49, 2704.9],
+      "reach": 1.8
+     },
+     "gao": {
+      "at": [10974.93, 2718.22],
+      "reach": 2.4,
+      "who": "gao"
+     },
+     "nets": {
+      "at": [10967.81, 2725.32],
+      "reach": 1.8
+     },
+     "crates": {
+      "at": [10988.66, 2725.59],
+      "reach": 1.8
+     },
+     "office": {
+      "at": [10985.99, 2687.8],
+      "reach": 1.8
+     }
+    },
+    "crowd": [
+     {
+      "look": "fisherman",
+      "hours": [5.5, 17.5],
+      "at": [10967.88, 2726.68],
+      "facing": 234,
+      "does": "works"
+     },
+     {
+      "look": "fisherman",
+      "hours": [6.0, 18.3],
+      "at": [10966.67, 2698.22],
+      "facing": 98,
+      "does": "works"
+     },
+     {
+      "look": "fisherman",
+      "hours": [6.5, 19.1],
+      "at": [10944.38, 2693.12],
+      "facing": 188,
+      "does": "works"
+     },
+     {
+      "look": "porter",
+      "hours": [7.0, 19.9],
+      "walk": [
+       [10944.93, 2704.72],
+       [10926.93, 2704.72],
+       [10924.93, 2704.72],
+       [10924.43, 2704.72],
+       [11027.43, 2704.22],
+       [11012.43, 2704.22],
+       [11027.43, 2704.22],
+       [10924.43, 2704.72],
+       [10924.93, 2704.72],
+       [10926.93, 2704.72]
+      ],
+      "does": "walks"
+     },
+     {
+      "look": "porter",
+      "hours": [7.5, 17.5],
+      "walk": [
+       [10956.93, 2711.22],
+       [10958.93, 2711.22],
+       [10961.93, 2708.72],
+       [10970.93, 2676.22],
+       [10961.93, 2708.72],
+       [10958.93, 2711.22]
+      ],
+      "does": "walks"
+     },
+     {
+      "look": "porter",
+      "hours": [5.5, 18.3],
+      "walk": [
+       [10976.43, 2730.22],
+       [10974.93, 2718.22]
+      ],
+      "does": "walks"
+     },
+     {
+      "look": "stallholder",
+      "hours": [6.0, 19.1],
+      "at": [10979.61, 2719.56],
+      "facing": 286,
+      "does": "stands"
+     },
+     {
+      "look": "townswoman",
+      "hours": [6.5, 19.9],
+      "at": [10974.75, 2705.27],
+      "facing": 11,
+      "does": "stands"
+     },
+     {
+      "look": "townswoman",
+      "hours": [7.0, 17.5],
+      "at": [11000.83, 2709.87],
+      "facing": 178,
+      "does": "stands"
+     }
+    ],
+    "rides": [
+     {
+      "id": "lift",
+      "kind": "lift",
+      "name": "Step into the rope lift",
+      "line": [
+       [10989.43, 2666.22],
+       [10989.61, 2665.53],
+       [10995.64, 2643.04]
+      ],
+      "up": [0, 9.6, 0],
+      "seconds": 18.0,
+      "back": true
+     }
+    ]
+   }
+  },
+  "stillrainMonastery": {
+   "name": "Stillrain Monastery",
+   "status": "clean",
+   "shape": "row",
+   "at": [9696, 3080],
+   "reach": 50,
+   "needsReach": 50,
+   "slope": 0.02,
+   "falls": 1.3,
+   "wayIn": 310,
+   "near": "starNeedle 407 m",
+   "flags": [],
+   "unity": [
+    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
+    "things with nothing at their spot to be seen: sutra (The Sutra of the Bucket), ledger (Those It Has Fallen On), rail (The rail in the rain hall)",
+    "marks with no thing to be at, set by the script: bucket, drain, sit, stair"
+   ],
+   "wrong": [],
+   "entries": {
+    "mounds": [
+     {
+      "at": [9689.4, 3060.04],
+      "radius": 6.8,
+      "level": 110.1,
+      "ease": 7.9,
+      "why": "a level floor at Stillrain Monastery"
+     },
+     {
+      "at": [9668.16, 3061.88],
+      "radius": 7.0,
+      "level": 109.6,
+      "ease": 9.6,
+      "why": "a level floor at Stillrain Monastery"
+     },
+     {
+      "at": [9683.77, 3118.54],
+      "radius": 10.2,
+      "level": 109.9,
+      "ease": 3.0,
+      "why": "a level floor at Stillrain Monastery"
+     },
+     {
+      "at": [9709.58, 3051.4],
+      "radius": 9.8,
+      "level": 110.2,
+      "ease": 3.0,
+      "why": "a level floor at Stillrain Monastery"
+     }
+    ],
+    "places": [
+     {
+      "id": "stillrainMonastery",
+      "name": "Stillrain Monastery",
+      "model": "hmCloudHall",
+      "size": [16.0, 8.0, 7.7],
+      "near": [9683.77, 3118.54],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 310.1,
+      "room": "main"
+     },
+     {
+      "id": "stillrainMonastery1",
+      "name": "the hall",
+      "of": "stillrainMonastery",
+      "model": "summitHall",
+      "size": [17.0, 12.0, 7.8],
+      "near": [9671.46, 3103.93],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 310.1,
+      "room": "house2"
+     },
+     {
+      "id": "stillrainMonastery2",
+      "name": "the long house",
+      "of": "stillrainMonastery",
+      "model": "hmCloudLongHouse",
+      "size": [12.0, 6.5, 7.0],
+      "near": [9660.44, 3090.86],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 310.1,
+      "room": "house3"
+     },
+     {
+      "id": "stillrainMonastery3",
+      "name": "the long house",
+      "of": "stillrainMonastery",
+      "model": "hmCloudLongHouse",
+      "size": [12.0, 6.5, 7.0],
+      "near": [9704.47, 3110.51],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 310.1,
+      "room": "house4"
+     },
+     {
+      "id": "stillrainMonastery4",
+      "name": "a house",
+      "of": "stillrainMonastery",
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [9696.22, 3100.72],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 310.1,
+      "room": "house5"
+     },
+     {
+      "id": "stillrainMonastery5",
+      "name": "the long house",
+      "of": "stillrainMonastery",
+      "model": "hmCloudLongHouse",
+      "size": [12.0, 6.5, 7.0],
+      "near": [9687.97, 3090.93],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 310.1,
+      "room": "house6"
+     },
+     {
+      "id": "stillrainMonastery6",
+      "name": "a house",
+      "of": "stillrainMonastery",
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [9679.72, 3081.15],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 310.1,
+      "room": "house7"
+     },
+     {
+      "id": "stillrainMonastery7",
+      "name": "a cottage",
+      "of": "stillrainMonastery",
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [9672.31, 3072.35],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 310.1,
+      "room": "house8"
+     },
+     {
+      "id": "stillrainMonastery8",
+      "name": "a cottage",
+      "of": "stillrainMonastery",
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [9720.33, 3096.74],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 310.1,
+      "room": "house9"
+     },
+     {
+      "id": "stillrainMonastery9",
+      "name": "a cottage",
+      "of": "stillrainMonastery",
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [9712.6, 3087.57],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 310.1,
+      "room": "house10"
+     },
+     {
+      "id": "stillrainMonastery10",
+      "name": "a cottage",
+      "of": "stillrainMonastery",
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [9704.87, 3078.39],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 310.1,
+      "room": "house11"
+     },
+     {
+      "id": "stillrainMonastery11",
+      "name": "a cottage",
+      "of": "stillrainMonastery",
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [9697.13, 3069.22],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 310.1,
+      "room": "house12"
+     },
+     {
+      "id": "stillrainMonastery12",
+      "name": "a cottage",
+      "of": "stillrainMonastery",
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [9689.4, 3060.04],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 310.1,
+      "room": "house13"
+     },
+     {
+      "id": "stillrainMonastery13",
+      "name": "the cloud pagoda",
+      "of": "stillrainMonastery",
+      "model": "cloudPagoda",
+      "size": [14.0, 14.0, 20.7],
+      "near": [9731.3, 3077.17],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 310.1,
+      "room": "house14"
+     },
+     {
+      "id": "stillrainMonastery14",
+      "name": "the book tower",
+      "of": "stillrainMonastery",
+      "model": "scriptureTower",
+      "size": [16.0, 14.0, 15.1],
+      "near": [9719.96, 3063.71],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 310.1,
+      "room": "house15"
+     },
+     {
+      "id": "stillrainMonastery15",
+      "name": "the cloud pavilion",
+      "of": "stillrainMonastery",
+      "model": "cloudPavilion",
+      "size": [11.0, 13.0, 9.2],
+      "near": [9709.58, 3051.4],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 310.1
+     },
+     {
+      "id": "stillrainMonastery16",
+      "name": "the bell",
+      "of": "stillrainMonastery",
+      "model": "frozenBell",
+      "size": [8.0, 8.0, 1.9],
+      "near": [9668.16, 3061.88],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 310.1
+     },
+     {
+      "id": "stillrainMonastery17",
+      "name": "the cloud gate",
+      "of": "stillrainMonastery",
+      "model": "cloudGate",
+      "size": [15.0, 3.0, 8.4],
+      "near": [9662.91, 3112.59],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 310.1
+     }
+    ]
+   },
+   "run": {
+    "spot": "cloudpiercer:stillrainMonastery",
+    "land": "cloudpiercer",
+    "rooms": {
+     "main": [9683.77, 3118.54],
+     "house2": [9671.46, 3103.93],
+     "house3": [9660.44, 3090.86],
+     "house4": [9704.47, 3110.51],
+     "house5": [9696.22, 3100.72],
+     "house6": [9687.97, 3090.93],
+     "house7": [9679.72, 3081.15],
+     "house8": [9672.31, 3072.35],
+     "house9": [9720.33, 3096.74],
+     "house10": [9712.6, 3087.57],
+     "house11": [9704.87, 3078.39],
+     "house12": [9697.13, 3069.22],
+     "house13": [9689.4, 3060.04],
+     "house14": [9731.3, 3077.17],
+     "house15": [9719.96, 3063.71]
+    },
+    "people": [
+     {
+      "id": "wen",
+      "name": "Abbot Shi Wen",
+      "look": "monk",
+      "day": [
+       {
+        "hours": [5.5, 17.0],
+        "at": [9679.99, 3122.73],
+        "facing": 318,
+        "does": "stands"
+       },
+       {
+        "hours": [17.0, 21.5],
+        "at": [9683.1, 3095.25],
+        "facing": 308,
+        "does": "stands"
+       },
+       {
+        "hours": [21.5, 5.5],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "jue",
+      "name": "Brother Jue",
+      "look": "monk",
+      "day": [
+       {
+        "hours": [6.0, 17.2],
+        "at": [9678.99, 3121.73],
+        "facing": 304,
+        "does": "stands"
+       },
+       {
+        "hours": [17.2, 21.5],
+        "at": [9675.78, 3097.13],
+        "facing": 85,
+        "does": "stands"
+       },
+       {
+        "hours": [21.5, 6.0],
+        "room": "house2",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "mu",
+      "name": "Novice Mu",
+      "look": "monk",
+      "day": [
+       {
+        "hours": [6.5, 17.3],
+        "at": [9684.23, 3101.85],
+        "facing": 223,
+        "does": "sits"
+       },
+       {
+        "hours": [17.3, 21.5],
+        "at": [9680.16, 3091.61],
+        "facing": 0,
+        "does": "stands"
+       },
+       {
+        "hours": [21.5, 6.5],
+        "room": "house3",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "sheng",
+      "name": "Brother Ansheng",
+      "look": "monk",
+      "day": [
+       {
+        "hours": [5.5, 17.0],
+        "at": [9664.38, 3066.07],
+        "facing": 138,
+        "does": "kneels"
+       },
+       {
+        "hours": [17.0, 21.5],
+        "at": [9677.76, 3101.79],
+        "facing": 151,
+        "does": "stands"
+       },
+       {
+        "hours": [21.5, 5.5],
+        "room": "house4",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "shao",
+      "name": "Old Shao",
+      "look": "oldMan",
+      "day": [
+       {
+        "hours": [6.0, 17.2],
+        "at": [9686.31, 3096.96],
+        "facing": 275,
+        "does": "stands"
+       },
+       {
+        "hours": [17.2, 21.5],
+        "walk": [
+         [9664.0, 3065.67],
+         [9667.5, 3093.67],
+         [9661.0, 3100.67],
+         [9660.5, 3101.17],
+         [9663.5, 3106.17],
+         [9679.5, 3122.17],
+         [9663.5, 3106.17],
+         [9660.5, 3101.17],
+         [9661.0, 3100.67],
+         [9667.5, 3093.67]
+        ],
+        "does": "walks"
+       },
+       {
+        "hours": [21.5, 6.0],
+        "room": "house5",
+        "does": "sleeps"
+       }
+      ]
+     }
+    ],
+    "things": {
+     "sutra": {
+      "at": [9683.0, 3100.86],
+      "reach": 2.2
+     },
+     "ledger": {
+      "at": [9680.39, 3093.13],
+      "reach": 2.2
+     },
+     "bell": {
+      "at": [9664.41, 3065.04],
+      "reach": 2.2,
+      "on": "frozenBell#1"
+     },
+     "rail": {
+      "at": [9684.55, 3097.42],
+      "reach": 2.2,
+      "facing": 271
+     }
+    },
+    "marks": {
+     "north": {
+      "at": [9696.0, 3123.1],
+      "reach": 1.8
+     },
+     "east": {
+      "at": [9734.93, 3084.17],
+      "reach": 1.8
+     },
+     "south": {
+      "at": [9696.0, 3046.73],
+      "reach": 1.8
+     },
+     "west": {
+      "at": [9657.07, 3084.17],
+      "reach": 1.8
+     },
+     "drain": {
+      "at": [9664.29, 3065.13],
+      "reach": 1.8
+     },
+     "sit": {
+      "at": [9680.28, 3107.93],
+      "reach": 1.8,
+      "leave": 12,
+      "facing": 181
+     },
+     "light": {
+      "at": [9680.28, 3107.93],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 181
+     },
+     "strike": {
+      "at": [9680.28, 3107.93],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 181
+     },
+     "rain": {
+      "at": [9680.28, 3107.93],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 181
+     },
+     "gone": {
+      "at": [9680.28, 3107.93],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 181
+     },
+     "stair": {
+      "at": [9700.1, 3057.22],
+      "reach": 1.8,
+      "leave": 12,
+      "facing": 334
+     },
+     "bucket": {
+      "at": [9691.9, 3111.11],
+      "reach": 1.8
+     },
+     "sat": {
+      "at": [9691.9, 3111.11],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 221
+     }
+    },
+    "crowd": [
+     {
+      "look": "monk",
+      "hours": [5.5, 17.5],
+      "at": [9663.34, 3063.85],
+      "facing": 112,
+      "does": "kneels"
+     },
+     {
+      "look": "monk",
+      "hours": [6.0, 18.3],
+      "at": [9675.01, 3093.56],
+      "facing": 53,
+      "does": "sits"
+     },
+     {
+      "look": "monk",
+      "hours": [6.5, 19.1],
+      "at": [9681.37, 3104.21],
+      "facing": 190,
+      "does": "sits"
+     },
+     {
+      "look": "monk",
+      "hours": [7.0, 19.9],
+      "at": [9682.97, 3091.51],
+      "facing": 335,
+      "does": "sits"
+     }
+    ]
+   }
+  },
+  "quSilkCourt": {
+   "name": "The Qu Silk Court",
+   "status": "clean",
+   "shape": "row",
+   "at": [10250, 2980],
+   "reach": 55,
+   "needsReach": 55,
+   "slope": 0.16,
+   "falls": 9.9,
+   "wayIn": 126,
+   "near": "stairThatGoesDown 390 m",
+   "flags": [],
+   "unity": [
+    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
+    "things with nothing at their spot to be seen: tablets (The clan’s tablets), platform (The watch platform), hall (The loom hall)",
+    "marks with no thing to be at, set by the script: bench, noodles, rack1, street, tailor"
+   ],
+   "wrong": [],
+   "entries": {
+    "mounds": [
+     {
+      "at": [10274.44, 2987.23],
+      "radius": 4.4,
+      "level": 102.6,
+      "ease": 3.0,
+      "why": "a level floor at The Qu Silk Court"
+     },
+     {
+      "at": [10277.6, 2955.48],
+      "radius": 6.3,
+      "level": 100.2,
+      "ease": 4.3,
+      "why": "a level floor at The Qu Silk Court"
+     },
+     {
+      "at": [10261.6, 2981.45],
+      "radius": 6.3,
+      "level": 101.6,
+      "ease": 3.0,
+      "why": "a level floor at The Qu Silk Court"
+     },
+     {
+      "at": [10257.21, 2998.29],
+      "radius": 6.3,
+      "level": 102.1,
+      "ease": 4.0,
+      "why": "a level floor at The Qu Silk Court"
+     },
+     {
+      "at": [10266.98, 2992.66],
+      "radius": 6.3,
+      "level": 103.4,
+      "ease": 6.2,
+      "why": "a level floor at The Qu Silk Court"
+     },
+     {
+      "at": [10271.36, 2973.67],
+      "radius": 7.3,
+      "level": 101.1,
+      "ease": 3.0,
+      "why": "a level floor at The Qu Silk Court"
+     },
+     {
+      "at": [10284.67, 2982.61],
+      "radius": 7.3,
+      "level": 101.5,
+      "ease": 3.0,
+      "why": "a level floor at The Qu Silk Court"
+     },
+     {
+      "at": [10277.44, 3012.59],
+      "radius": 7.3,
+      "level": 110.0,
+      "ease": 3.0,
+      "why": "a level floor at The Qu Silk Court"
+     },
+     {
+      "at": [10247.93, 2992.48],
+      "radius": 7.5,
+      "level": 100.4,
+      "ease": 3.5,
+      "why": "a level floor at The Qu Silk Court"
+     },
+     {
+      "at": [10266.26, 2962.66],
+      "radius": 8.1,
+      "level": 101.0,
+      "ease": 3.0,
+      "why": "a level floor at The Qu Silk Court"
+     },
+     {
+      "at": [10253.52, 2975.26],
+      "radius": 10.2,
+      "level": 101.1,
+      "ease": 3.4,
+      "why": "a level floor at The Qu Silk Court"
+     }
+    ],
+    "places": [
+     {
+      "id": "quSilkCourt",
+      "name": "The Qu Silk Court",
+      "model": "hmCloudHall",
+      "size": [16.0, 8.0, 7.7],
+      "near": [10253.52, 2975.26],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 233.4,
+      "room": "main"
+     },
+     {
+      "id": "quSilkCourt1",
+      "name": "the long house",
+      "of": "quSilkCourt",
+      "model": "hmCloudLongHouse",
+      "size": [12.0, 6.5, 7.0],
+      "near": [10266.26, 2962.66],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 214.6,
+      "room": "house2"
+     },
+     {
+      "id": "quSilkCourt2",
+      "name": "a house",
+      "of": "quSilkCourt",
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [10277.6, 2955.48],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 196.2,
+      "room": "house3"
+     },
+     {
+      "id": "quSilkCourt3",
+      "name": "the deep house",
+      "of": "quSilkCourt",
+      "model": "hmCloudDeepHouse",
+      "size": [8.4, 9.0, 7.1],
+      "near": [10247.93, 2992.48],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 239.4,
+      "room": "house4"
+     },
+     {
+      "id": "quSilkCourt4",
+      "name": "a house",
+      "of": "quSilkCourt",
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [10261.6, 2981.45],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 212.6,
+      "room": "house5"
+     },
+     {
+      "id": "quSilkCourt5",
+      "name": "a house",
+      "of": "quSilkCourt",
+      "model": "hmCloudHouseB",
+      "size": [10.4, 6.0, 6.0],
+      "near": [10271.36, 2973.67],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 197.8,
+      "room": "house6"
+     },
+     {
+      "id": "quSilkCourt6",
+      "name": "a house",
+      "of": "quSilkCourt",
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [10257.21, 2998.29],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 227.6,
+      "room": "house7"
+     },
+     {
+      "id": "quSilkCourt7",
+      "name": "a house",
+      "of": "quSilkCourt",
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [10266.98, 2992.66],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 214.0,
+      "room": "house8"
+     },
+     {
+      "id": "quSilkCourt8",
+      "name": "the watchtower",
+      "of": "quSilkCourt",
+      "model": "watchTower",
+      "size": [4.4, 4.4, 7.7],
+      "near": [10274.44, 2987.23],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 207.8
+     },
+     {
+      "id": "quSilkCourt9",
+      "name": "a house",
+      "of": "quSilkCourt",
+      "model": "hmCloudHouseB",
+      "size": [10.4, 6.0, 6.0],
+      "near": [10284.67, 2982.61],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 191.3,
+      "room": "house9"
+     },
+     {
+      "id": "quSilkCourt10",
+      "name": "a house",
+      "of": "quSilkCourt",
+      "model": "hmCloudHouseB",
+      "size": [10.4, 6.0, 6.0],
+      "near": [10277.44, 3012.59],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 206.5,
+      "room": "house10"
+     }
+    ]
+   },
+   "run": {
+    "spot": "cloudpiercer:quSilkCourt",
+    "land": "cloudpiercer",
+    "rooms": {
+     "main": [10253.52, 2975.26],
+     "house2": [10266.26, 2962.66],
+     "house3": [10277.6, 2955.48],
+     "house4": [10247.93, 2992.48],
+     "house5": [10261.6, 2981.45],
+     "house6": [10271.36, 2973.67],
+     "house7": [10257.21, 2998.29],
+     "house8": [10266.98, 2992.66],
+     "house9": [10284.67, 2982.61],
+     "house10": [10277.44, 3012.59]
+    },
+    "people": [
+     {
+      "id": "old",
+      "name": "Old Madam Qu",
+      "look": "oldWoman",
+      "day": [
+       {
+        "hours": [5.5, 17.0],
+        "at": [10260.97, 2973.66],
+        "facing": 193,
+        "does": "stands"
+       },
+       {
+        "hours": [17.0, 21.5],
+        "at": [10264.59, 2971.02],
+        "facing": 261,
+        "does": "stands"
+       },
+       {
+        "hours": [21.5, 5.5],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "suyin",
+      "name": "Qu Suyin",
+      "look": "townswoman",
+      "day": [
+       {
+        "hours": [6.0, 21.5],
+        "walk": [
+         [10259.37, 2977.58],
+         [10264.37, 2972.58],
+         [10265.37, 2971.58],
+         [10269.87, 2969.08],
+         [10265.37, 2971.58],
+         [10264.37, 2972.58]
+        ],
+        "does": "walks"
+       },
+       {
+        "hours": [21.5, 6.0],
+        "room": "house2",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "lan",
+      "name": "Qu Lan",
+      "look": "youthFemale",
+      "day": [
+       {
+        "hours": [6.5, 17.3],
+        "at": [10257.14, 2965.51],
+        "facing": 33,
+        "does": "stands"
+       },
+       {
+        "hours": [17.3, 21.5],
+        "walk": [
+         [10275.37, 3008.58],
+         [10265.87, 3000.08],
+         [10258.87, 2993.08],
+         [10248.37, 2983.08],
+         [10245.87, 2980.58],
+         [10245.37, 2980.08],
+         [10244.87, 2979.58],
+         [10244.87, 2976.08],
+         [10248.87, 2972.08],
+         [10244.87, 2976.08],
+         [10244.87, 2979.58],
+         [10245.37, 2980.08],
+         [10245.87, 2980.58],
+         [10248.37, 2983.08],
+         [10258.87, 2993.08],
+         [10265.87, 3000.08]
+        ],
+        "does": "walks"
+       },
+       {
+        "hours": [21.5, 6.5],
+        "room": "house3",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "ting",
+      "name": "Qu Ting",
+      "look": "townsman",
+      "day": [
+       {
+        "hours": [5.5, 17.0],
+        "at": [10243.24, 2988.71],
+        "facing": 231,
+        "does": "stands"
+       },
+       {
+        "hours": [17.0, 21.5],
+        "at": [10259.9, 2976.25],
+        "facing": 177,
+        "does": "stands"
+       },
+       {
+        "hours": [21.5, 5.5],
+        "room": "house4",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "min",
+      "name": "Qu Min",
+      "look": "townswoman",
+      "day": [
+       {
+        "hours": [6.0, 17.2],
+        "at": [10260.29, 2977.58],
+        "facing": 199,
+        "does": "stands"
+       },
+       {
+        "hours": [17.2, 21.5],
+        "walk": [
+         [10269.87, 2969.08],
+         [10266.37, 2970.58],
+         [10264.87, 2972.08],
+         [10264.87, 2977.58],
+         [10265.37, 2978.08],
+         [10267.37, 2981.08],
+         [10267.37, 2981.58],
+         [10253.87, 2995.08],
+         [10267.37, 2981.58],
+         [10267.37, 2981.08],
+         [10265.37, 2978.08],
+         [10264.87, 2977.58],
+         [10264.87, 2972.08],
+         [10266.37, 2970.58]
+        ],
+        "does": "walks"
+       },
+       {
+        "hours": [21.5, 6.0],
+        "room": "house5",
+        "does": "sleeps"
+       }
+      ]
+     }
+    ],
+    "things": {
+     "tablets": {
+      "at": [10257.64, 2966.83],
+      "reach": 2.2
+     },
+     "platform": {
+      "at": [10259.73, 2974.71],
+      "reach": 2.2
+     },
+     "hall": {
+      "at": [10264.64, 2968.58],
+      "reach": 2.2,
+      "facing": 209
+     }
+    },
+    "marks": {
+     "rack1": {
+      "at": [10276.52, 2965.16],
+      "reach": 1.8,
+      "leave": 12,
+      "facing": 209
+     },
+     "rack2": {
+      "at": [10276.52, 2965.16],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 209
+     },
+     "rack3": {
+      "at": [10276.52, 2965.16],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 209
+     },
+     "rack4": {
+      "at": [10276.52, 2965.16],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 209
+     },
+     "bench": {
+      "at": [10256.52, 2966.65],
+      "reach": 1.8,
+      "leave": 12,
+      "facing": 209
+     },
+     "still": {
+      "at": [10256.52, 2966.65],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 209
+     },
+     "gate": {
+      "at": [10293.21, 2965.42],
+      "reach": 4,
+      "leave": 12,
+      "facing": 209
+     },
+     "road": {
+      "at": [10293.21, 2968.42],
+      "reach": 4
+     },
+     "cloudsaddle": {
+      "at": [8464.4, 2942.52],
+      "reach": 8
+     },
+     "street": {
+      "at": [10252.27, 2995.25],
+      "reach": 1.8
+     },
+     "tailor": {
+      "at": [10284.93, 2995.98],
+      "reach": 1.8
+     },
+     "noodles": {
+      "at": [10269.65, 2964.85],
+      "reach": 1.8
+     },
+     "court": {
+      "at": [10260.95, 2969.65],
+      "reach": 1.8
+     }
+    },
+    "crowd": [
+     {
+      "look": "townswoman",
+      "hours": [5.5, 17.5],
+      "walk": [
+       [10263.37, 2958.58],
+       [10266.87, 2957.58],
+       [10267.37, 2957.08],
+       [10267.87, 2956.58],
+       [10269.87, 2956.08],
+       [10272.37, 2958.08],
+       [10274.37, 2960.08],
+       [10291.37, 2967.08],
+       [10274.37, 2960.08],
+       [10272.37, 2958.08],
+       [10269.87, 2956.08],
+       [10267.87, 2956.58],
+       [10267.37, 2957.08],
+       [10266.87, 2957.58]
+      ],
+      "does": "walks"
+     },
+     {
+      "look": "townswoman",
+      "hours": [6.0, 18.3],
+      "walk": [
+       [10259.37, 2977.58],
+       [10264.37, 2972.58],
+       [10265.37, 2971.58],
+       [10269.87, 2969.08],
+       [10265.37, 2971.58],
+       [10264.37, 2972.58]
+      ],
+      "does": "walks"
+     },
+     {
+      "look": "townswoman",
+      "hours": [6.5, 19.1],
+      "at": [10266.59, 2967.59],
+      "facing": 294,
+      "does": "stands"
+     },
+     {
+      "look": "townsman",
+      "hours": [7.0, 19.9],
+      "at": [10244.41, 2988.68],
+      "facing": 223,
+      "does": "stands"
+     }
+    ]
+   }
+  },
+  "manOnTheLastStep": {
+   "name": "The Man on the Last Step",
+   "status": "flagged",
+   "shape": "yard",
+   "at": [8500, 3250],
+   "reach": 12,
+   "needsReach": 12,
+   "slope": 0.69,
+   "falls": 13.2,
+   "wayIn": 252,
+   "near": "townCloudsaddle 335 m, summitHall 39 m",
+   "flags": [
+    "its way in is cut off by steep ground or water: it wants steps, or another side to come from"
+   ],
+   "unity": [
+    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
+    "things with nothing at their spot to be seen: step (The last step), cushion (The step below his)",
+    "its chief thing is a prop (seatStone) standing as a place of its own: no plan does that yet"
+   ],
+   "wrong": [],
+   "entries": {
+    "places": [
+     {
+      "id": "manOnTheLastStep",
+      "name": "The Man on the Last Step",
+      "model": "seatStone",
+      "size": [2.1, 2.1, 2.0],
+      "near": [8506.15, 3242.74],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 251.5
+     }
+    ]
+   },
+   "run": {
+    "spot": "cloudpiercer:manOnTheLastStep",
+    "land": "cloudpiercer",
+    "rooms": {},
+    "people": [
+     {
+      "id": "man",
+      "name": "The Man on the Last Step",
+      "look": "oldMan",
+      "day": [
+       {
+        "hours": [5.5, 17.0],
+        "at": [8505.47, 3244.85],
+        "facing": 342,
+        "does": "sits"
+       },
+       {
+        "hours": [17.0, 21.5],
+        "at": [8505.71, 3246.29],
+        "facing": 353,
+        "does": "sits"
+       }
+      ]
+     }
+    ],
+    "things": {
+     "step": {
+      "at": [8505.12, 3248.6],
+      "reach": 2.2
+     },
+     "cushion": {
+      "at": [8509.4, 3246.43],
+      "reach": 2.2,
+      "facing": 252
+     }
+    },
+    "marks": {
+     "sit": {
+      "at": [8505.42, 3244.83],
+      "reach": 1.8,
+      "leave": 12,
+      "facing": 252
+     },
+     "cup": {
+      "at": [8505.42, 3244.83],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 252
+     },
+     "wind": {
+      "at": [8505.42, 3244.83],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 252
+     },
+     "pear": {
+      "at": [8505.42, 3244.83],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 252
+     }
+    },
+    "crowd": []
+   }
+  },
+  "secondCup": {
+   "name": "The Second Cup",
+   "status": "clean",
+   "shape": "court",
+   "at": [6304, 2864],
+   "reach": 35,
+   "needsReach": 35,
+   "slope": 0.05,
+   "falls": 2.0,
+   "wayIn": 180,
+   "near": "townPinegate 446 m",
+   "flags": [],
+   "unity": [
+    "things with nothing at their spot to be seen: board (The board over the counter), platform (The view platform)",
+    "marks with no thing to be at, set by the script: first, pour"
+   ],
+   "wrong": [],
+   "entries": {
+    "sites": [
+     {
+      "id": "secondCup",
+      "name": "The Second Cup",
+      "kind": "spot",
+      "at": [6304.0, 2864.0],
+      "radius": 25.7,
+      "height": 110.6,
+      "ease": 9.0,
+      "why": "level enough for its houses"
+     }
+    ],
+    "roads": [
+     {
+      "id": "secondCupLane",
+      "name": "the lane to The Second Cup",
+      "kind": "lane",
+      "points": [
+       [6300, 2744],
+       [6304, 2836]
+      ],
+      "why": "on foot from the nearest road, 125 m"
+     }
+    ],
+    "places": [
+     {
+      "id": "secondCup",
+      "name": "The Second Cup",
+      "model": "hmCloudLongHouse",
+      "size": [12.0, 6.5, 7.0],
+      "near": [6304.0, 2877.68],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 180.0,
+      "room": "main",
+      "about": [
+       {
+        "what": "goodsStove",
+        "at": [-5.7, 5.4],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "secondCup1",
+      "name": "a house",
+      "of": "secondCup",
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [6316.0, 2866.73],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 270.0,
+      "room": "house2"
+     },
+     {
+      "id": "secondCup2",
+      "name": "the cloud pavilion",
+      "of": "secondCup",
+      "model": "cloudPavilion",
+      "size": [11.0, 13.0, 9.2],
+      "near": [6288.3, 2865.43],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 90.0
+     },
+     {
+      "id": "secondCup3",
+      "name": "the barn",
+      "of": "secondCup",
+      "model": "hmCloudBarn",
+      "size": [9.0, 6.2, 5.8],
+      "near": [6316.3, 2855.43],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 270.0
+     },
+     {
+      "id": "secondCup4",
+      "name": "a house",
+      "of": "secondCup",
+      "model": "hmCloudHouseD",
+      "size": [6.4, 5.0, 5.6],
+      "near": [6292.3, 2854.13],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 90.0,
+      "room": "house3"
+     },
+     {
+      "id": "secondCup5",
+      "name": "a shed",
+      "of": "secondCup",
+      "model": "hmCloudShed",
+      "size": [4.6, 3.0, 3.0],
+      "near": [6314.7, 2846.03],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 270.0
+     }
+    ]
+   },
+   "run": {
+    "spot": "cloudpiercer:secondCup",
+    "land": "cloudpiercer",
+    "rooms": {
+     "main": [6304.0, 2877.68],
+     "house2": [6316.0, 2866.73],
+     "house3": [6292.3, 2854.13]
+    },
+    "people": [
+     {
+      "id": "hui",
+      "name": "Host Hui",
+      "look": "host",
+      "day": [
+       {
+        "hours": [5.5, 17.0],
+        "at": [6304.0, 2873.48],
+        "facing": 180,
+        "does": "stands"
+       },
+       {
+        "hours": [17.0, 21.5],
+        "at": [6298.3, 2870.88],
+        "facing": 0,
+        "does": "sits"
+       },
+       {
+        "hours": [21.5, 5.5],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "bao",
+      "name": "Cook Bao",
+      "look": "townsman",
+      "day": [
+       {
+        "hours": [6.0, 21.5],
+        "walk": [
+         [6296.5, 2854.0],
+         [6311.5, 2846.0]
+        ],
+        "does": "walks"
+       },
+       {
+        "hours": [21.5, 6.0],
+        "room": "house2",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "ge",
+      "name": "Old Ge",
+      "look": "teaMaster",
+      "day": [
+       {
+        "hours": [6.5, 17.3],
+        "at": [6304.71, 2872.77],
+        "facing": 172,
+        "does": "stands"
+       },
+       {
+        "hours": [17.3, 21.5],
+        "at": [6299.33, 2870.88],
+        "facing": 324,
+        "does": "works"
+       },
+       {
+        "hours": [21.5, 6.5],
+        "room": "house3",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "guest",
+      "name": "The man by the window",
+      "look": "townsman",
+      "day": [
+       {
+        "hours": [5.5, 17.0],
+        "at": [6312.25, 2855.43],
+        "facing": 270,
+        "does": "stands"
+       },
+       {
+        "hours": [17.0, 21.5],
+        "at": [6303.84, 2867.7],
+        "facing": 178,
+        "does": "stands"
+       },
+       {
+        "hours": [21.5, 5.5],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "luo",
+      "name": "Luo Shan",
+      "look": "townsman",
+      "day": [
+       {
+        "hours": [6.0, 17.2],
+        "at": [6295.75, 2854.13],
+        "facing": 90,
+        "does": "stands"
+       },
+       {
+        "hours": [17.2, 21.5],
+        "walk": [
+         [6296.5, 2854.0],
+         [6311.5, 2846.0]
+        ],
+        "does": "walks"
+       },
+       {
+        "hours": [21.5, 6.0],
+        "room": "house2",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "pu",
+      "name": "Brother Pu",
+      "look": "monk",
+      "day": [
+       {
+        "hours": [6.5, 17.3],
+        "at": [6307.11, 2860.89],
+        "facing": 315,
+        "does": "sits"
+       },
+       {
+        "hours": [17.3, 21.5],
+        "at": [6299.06, 2864.22],
+        "facing": 93,
+        "does": "stands"
+       },
+       {
+        "hours": [21.5, 6.5],
+        "room": "house3",
+        "does": "sleeps"
+       }
+      ]
+     }
+    ],
+    "things": {
+     "board": {
+      "at": [6296.26, 2864.0],
+      "reach": 2.2
+     },
+     "platform": {
+      "at": [6309.66, 2869.28],
+      "reach": 2.2,
+      "facing": 227
+     }
+    },
+    "marks": {
+     "pour": {
+      "at": [6307.55, 2850.38],
+      "reach": 1.8,
+      "leave": 12,
+      "facing": 345
+     },
+     "second": {
+      "at": [6290.58, 2871.25],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 118
+     },
+     "third": {
+      "at": [6290.58, 2871.25],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 118
+     },
+     "hui": {
+      "at": [6304.0, 2873.48],
+      "reach": 2.4,
+      "who": "hui"
+     },
+     "luo": {
+      "at": [6295.75, 2854.13],
+      "reach": 2.4,
+      "who": "luo"
+     },
+     "pu": {
+      "at": [6307.11, 2860.89],
+      "reach": 2.4,
+      "who": "pu"
+     },
+     "first": {
+      "at": [6290.58, 2871.25],
+      "reach": 1.8,
+      "leave": 12,
+      "facing": 118
+     },
+     "edge": {
+      "at": [6290.58, 2871.25],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 118
+     }
+    },
+    "crowd": []
+   }
+  },
+  "dewGarden": {
+   "name": "The Dew Garden",
+   "status": "clean",
+   "shape": "yard",
+   "at": [8032, 2768],
+   "reach": 29,
+   "needsReach": 29,
+   "slope": 0.03,
+   "falls": 1.0,
+   "wayIn": 32,
+   "near": "townStarsilver 292 m, hmCloudCottage 78 m",
+   "flags": [],
+   "unity": [
+    "things with nothing at their spot to be seen: jars (The jars in the shed)",
+    "marks with no thing to be at, set by the script: bend, cistern, jar, kitchen, pavilion, row1, row2, row3, row4"
+   ],
+   "wrong": [],
+   "entries": {
+    "sites": [
+     {
+      "id": "dewGarden",
+      "name": "The Dew Garden",
+      "kind": "spot",
+      "at": [8030.29, 2769.71],
+      "radius": 18.6,
+      "height": 109.8,
+      "ease": 9.0,
+      "why": "level enough for its houses"
+     }
+    ],
+    "roads": [
+     {
+      "id": "dewGardenLane",
+      "name": "the lane to The Dew Garden",
+      "kind": "lane",
+      "points": [
+       [8084, 2832],
+       [8040, 2788]
+      ],
+      "why": "on foot from the nearest road, 85 m"
+     }
+    ],
+    "places": [
+     {
+      "id": "dewGarden",
+      "name": "The Dew Garden",
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [8025.94, 2762.64],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 31.6,
+      "room": "main",
+      "about": [
+       {
+        "what": "netRack",
+        "at": [-7.44, -2.12],
+        "turn": 0.0
+       },
+       {
+        "what": "netRack",
+        "at": [8.05, 0.18],
+        "turn": 0.0
+       },
+       {
+        "what": "netRack",
+        "at": [-6.11, -5.11],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "dewGarden1",
+      "name": "a shed",
+      "of": "dewGarden",
+      "model": "hmCloudShed",
+      "size": [4.6, 3.0, 3.0],
+      "near": [8038.6, 2766.05],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 293.4,
+      "about": [
+       {
+        "what": "netRack",
+        "at": [4.92, 1.04],
+        "turn": 98.19999999999999
+       },
+       {
+        "what": "netRack",
+        "at": [-2.0, 3.75],
+        "turn": 0.0
+       },
+       {
+        "what": "netRack",
+        "at": [-6.71, 4.69],
+        "turn": 0.0
+       },
+       {
+        "what": "netRack",
+        "at": [2.5, 4.37],
+        "turn": 0.0
+       },
+       {
+        "what": "netRack",
+        "at": [8.8, 0.59],
+        "turn": 98.19999999999999
+       },
+       {
+        "what": "netRack",
+        "at": [-6.4, 1.84],
+        "turn": 0.0
+       },
+       {
+        "what": "netRack",
+        "at": [-5.18, -2.71],
+        "turn": 0.0
+       },
+       {
+        "what": "netRack",
+        "at": [1.93, -4.25],
+        "turn": 0.0
+       },
+       {
+        "what": "netRack",
+        "at": [7.96, -3.81],
+        "turn": 98.19999999999999
+       }
+      ]
+     },
+     {
+      "id": "dewGarden2",
+      "name": "a shed",
+      "of": "dewGarden",
+      "model": "hmCloudShed",
+      "size": [4.6, 3.0, 3.0],
+      "near": [8023.31, 2775.54],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 109.2,
+      "about": [
+       {
+        "what": "netRack",
+        "at": [2.0, 3.75],
+        "turn": 0.0
+       },
+       {
+        "what": "netRack",
+        "at": [-5.62, 0.8],
+        "turn": 282.4
+       },
+       {
+        "what": "netRack",
+        "at": [3.25, 7.4],
+        "turn": 0.0
+       },
+       {
+        "what": "netRack",
+        "at": [-3.11, -4.17],
+        "turn": 0.0
+       },
+       {
+        "what": "netRack",
+        "at": [6.52, 2.13],
+        "turn": 0.0
+       },
+       {
+        "what": "netRack",
+        "at": [1.66, -4.25],
+        "turn": 0.0
+       },
+       {
+        "what": "netRack",
+        "at": [6.89, -1.64],
+        "turn": 0.0
+       },
+       {
+        "what": "netRack",
+        "at": [8.3, 4.87],
+        "turn": 0.0
+       }
+      ]
+     }
+    ]
+   },
+   "run": {
+    "spot": "cloudpiercer:dewGarden",
+    "land": "cloudpiercer",
+    "rooms": {
+     "main": [8025.94, 2762.64]
+    },
+    "people": [
+     {
+      "id": "da",
+      "name": "Ou Da",
+      "look": "townsman",
+      "day": [
+       {
+        "hours": [5.5, 17.0],
+        "at": [8037.48, 2763.22],
+        "facing": 234,
+        "does": "works"
+       },
+       {
+        "hours": [17.0, 21.5],
+        "at": [8028.49, 2766.48],
+        "facing": 29,
+        "does": "stands"
+       },
+       {
+        "hours": [21.5, 5.5],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "er",
+      "name": "Ou Er",
+      "look": "townsman",
+      "day": [
+       {
+        "hours": [6.0, 21.5],
+        "walk": [
+         [8035.79, 2767.21],
+         [8031.29, 2769.71],
+         [8026.29, 2774.71],
+         [8031.29, 2769.71]
+        ],
+        "does": "walks"
+       },
+       {
+        "hours": [21.5, 6.0],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "yun",
+      "name": "Yunniang",
+      "look": "townswoman",
+      "day": [
+       {
+        "hours": [6.5, 17.3],
+        "at": [8029.27, 2773.99],
+        "facing": 167,
+        "does": "stands"
+       },
+       {
+        "hours": [17.3, 21.5],
+        "at": [8034.39, 2768.44],
+        "facing": 287,
+        "does": "stands"
+       },
+       {
+        "hours": [21.5, 6.5],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ]
+     }
+    ],
+    "things": {
+     "jars": {
+      "at": [8034.68, 2767.01],
+      "reach": 2.2
+     },
+     "nets": {
+      "at": [8036.46, 2763.18],
+      "reach": 2.2,
+      "on": "netRack#1",
+      "facing": 317
+     }
+    },
+    "marks": {
+     "row1": {
+      "at": [8031.23, 2783.57],
+      "reach": 1.8
+     },
+     "row2": {
+      "at": [8044.16, 2768.77],
+      "reach": 1.8
+     },
+     "row3": {
+      "at": [8029.35, 2756.34],
+      "reach": 1.8
+     },
+     "row4": {
+      "at": [8016.93, 2770.65],
+      "reach": 1.8,
+      "wait": 16,
+      "facing": 94
+     },
+     "jar": {
+      "at": [8022.46, 2780.58],
+      "reach": 1.8,
+      "wait": 4,
+      "facing": 144
+     },
+     "cistern": {
+      "at": [8019.47, 2776.74],
+      "reach": 1.8
+     },
+     "bend": {
+      "at": [8037.68, 2780.89],
+      "reach": 1.8
+     },
+     "pavilion": {
+      "at": [8040.47, 2762.32],
+      "reach": 1.8
+     },
+     "kitchen": {
+      "at": [8022.9, 2758.53],
+      "reach": 1.8
+     }
+    },
+    "crowd": []
+   }
+  },
+  "oldCloudsaddle": {
+   "name": "Old Cloudsaddle",
+   "status": "clean",
+   "shape": "ruin",
+   "at": [7648, 2032],
+   "reach": 56,
+   "needsReach": 56,
+   "slope": 0.02,
+   "falls": 1.4,
+   "wayIn": 231,
+   "near": "needleRoost 425 m, farPagoda0 116 m",
+   "flags": [],
+   "unity": [
+    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
+    "things with nothing at their spot to be seen: cistern (The dry cistern), board (The school board), doors (Sixteen doors)",
+    "marks with no thing to be at, set by the script: bottom, first, fourth, ninth, seventh, table, window"
+   ],
+   "wrong": [],
+   "entries": {
+    "sites": [
+     {
+      "id": "oldCloudsaddle",
+      "name": "Old Cloudsaddle",
+      "kind": "spot",
+      "at": [7648.0, 2022.67],
+      "radius": 36.4,
+      "height": 110.2,
+      "ease": 9.0,
+      "why": "level enough for its houses"
+     }
+    ],
+    "places": [
+     {
+      "id": "oldCloudsaddle",
+      "name": "Old Cloudsaddle",
+      "model": "hmCloudHouseB",
+      "size": [10.4, 6.0, 6.0],
+      "near": [7653.7, 2024.59],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 210,
+      "room": "main"
+     },
+     {
+      "id": "oldCloudsaddle1",
+      "name": "a house",
+      "of": "oldCloudsaddle",
+      "model": "hmCloudHouseB",
+      "size": [10.4, 6.0, 6.0],
+      "near": [7640.0, 2027.53],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 195,
+      "room": "house2"
+     },
+     {
+      "id": "oldCloudsaddle2",
+      "name": "a house",
+      "of": "oldCloudsaddle",
+      "model": "hmCloudHouseB",
+      "size": [10.4, 6.0, 6.0],
+      "near": [7648.87, 2012.8],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 135,
+      "room": "house3"
+     },
+     {
+      "id": "oldCloudsaddle3",
+      "name": "a house",
+      "of": "oldCloudsaddle",
+      "model": "hmCloudHouseB",
+      "size": [10.4, 6.0, 6.0],
+      "near": [7657.13, 2034.95],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 285,
+      "room": "house4"
+     },
+     {
+      "id": "oldCloudsaddle4",
+      "name": "a house",
+      "of": "oldCloudsaddle",
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [7633.86, 2019.17],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 225,
+      "room": "house5"
+     },
+     {
+      "id": "oldCloudsaddle5",
+      "name": "a house",
+      "of": "oldCloudsaddle",
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [7662.63, 2014.9],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 225,
+      "room": "house6"
+     },
+     {
+      "id": "oldCloudsaddle6",
+      "name": "a house",
+      "of": "oldCloudsaddle",
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [7643.7, 2038.84],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 15,
+      "room": "house7"
+     },
+     {
+      "id": "oldCloudsaddle7",
+      "name": "a house",
+      "of": "oldCloudsaddle",
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [7640.16, 2004.32],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 255,
+      "room": "house8"
+     },
+     {
+      "id": "oldCloudsaddle8",
+      "name": "a house",
+      "of": "oldCloudsaddle",
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [7668.16, 2028.35],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 105,
+      "room": "house9"
+     },
+     {
+      "id": "oldCloudsaddle9",
+      "name": "a house",
+      "of": "oldCloudsaddle",
+      "model": "hmCloudHouseA",
+      "size": [8.4, 5.6, 5.8],
+      "near": [7629.4, 2032.32],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 195,
+      "room": "house10"
+     },
+     {
+      "id": "oldCloudsaddle10",
+      "name": "a cottage",
+      "of": "oldCloudsaddle",
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [7658.02, 2000.93],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 195,
+      "room": "house11"
+     },
+     {
+      "id": "oldCloudsaddle11",
+      "name": "a cottage",
+      "of": "oldCloudsaddle",
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [7655.77, 2047.98],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 240,
+      "room": "house12"
+     },
+     {
+      "id": "oldCloudsaddle12",
+      "name": "a cottage",
+      "of": "oldCloudsaddle",
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [7624.14, 2011.73],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 345,
+      "room": "house13"
+     },
+     {
+      "id": "oldCloudsaddle13",
+      "name": "a cottage",
+      "of": "oldCloudsaddle",
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [7672.99, 2018.62],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 0,
+      "room": "house14"
+     },
+     {
+      "id": "oldCloudsaddle14",
+      "name": "a cottage",
+      "of": "oldCloudsaddle",
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [7633.82, 2042.58],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 315,
+      "room": "house15"
+     },
+     {
+      "id": "oldCloudsaddle15",
+      "name": "a cottage",
+      "of": "oldCloudsaddle",
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [7646.54, 1995.38],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 120,
+      "room": "house16"
+     },
+     {
+      "id": "oldCloudsaddle16",
+      "name": "the sky well",
+      "of": "oldCloudsaddle",
+      "model": "skyWell",
+      "size": [9.0, 9.0, 2.2],
+      "near": [7620.09, 2024.95],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 231.1
+     }
+    ]
+   },
+   "run": {
+    "spot": "cloudpiercer:oldCloudsaddle",
+    "land": "cloudpiercer",
+    "rooms": {
+     "main": [7653.7, 2024.59],
+     "house2": [7640.0, 2027.53],
+     "house3": [7648.87, 2012.8],
+     "house4": [7657.13, 2034.95],
+     "house5": [7633.86, 2019.17],
+     "house6": [7662.63, 2014.9],
+     "house7": [7643.7, 2038.84],
+     "house8": [7640.16, 2004.32],
+     "house9": [7668.16, 2028.35],
+     "house10": [7629.4, 2032.32],
+     "house11": [7658.02, 2000.93],
+     "house12": [7655.77, 2047.98],
+     "house13": [7624.14, 2011.73],
+     "house14": [7672.99, 2018.62],
+     "house15": [7633.82, 2042.58],
+     "house16": [7646.54, 1995.38]
+    },
+    "people": [],
+    "things": {
+     "cistern": {
+      "at": [7640.61, 2031.84],
+      "reach": 2.2
+     },
+     "board": {
+      "at": [7659.67, 2021.0],
+      "reach": 2.2
+     },
+     "doors": {
+      "at": [7638.33, 2015.93],
+      "reach": 2.2
+     },
+     "square": {
+      "at": [7615.89, 2021.56],
+      "reach": 2.2,
+      "on": "skyWell#1",
+      "facing": 88
+     }
+    },
+    "marks": {
+     "first": {
+      "at": [7632.9, 1999.38],
+      "reach": 1.8
+     },
+     "fourth": {
+      "at": [7621.9, 2030.54],
+      "reach": 1.8
+     },
+     "seventh": {
+      "at": [7646.53, 2050.38],
+      "reach": 1.8
+     },
+     "ninth": {
+      "at": [7673.9, 2032.63],
+      "reach": 1.8
+     },
+     "bottom": {
+      "at": [7665.48, 2001.12],
+      "reach": 1.8
+     },
+     "house3": {
+      "at": [7651.6, 2020.96],
+      "reach": 3
+     },
+     "house8": {
+      "at": [7654.19, 2019.46],
+      "reach": 3
+     },
+     "house12": {
+      "at": [7649.0, 2019.46],
+      "reach": 3
+     },
+     "house16": {
+      "at": [7648.46, 2022.52],
+      "reach": 3
+     },
+     "window": {
+      "at": [7628.0, 2026.93],
+      "reach": 1.8
+     },
+     "table": {
+      "at": [7667.64, 2018.05],
+      "reach": 1.8
+     }
+    },
+    "crowd": []
+   }
+  },
+  "needleRoost": {
+   "name": "The Needle Roost",
+   "status": "clean",
+   "shape": "lone",
+   "at": [7248, 2176],
+   "reach": 12,
+   "needsReach": 12,
+   "slope": 0.01,
+   "falls": 0.3,
+   "wayIn": 315,
+   "near": "oldCloudsaddle 425 m",
+   "flags": [],
+   "unity": [
+    "things with nothing at their spot to be seen: lookout (The lookout), edge (The nursery ledge), foot (The foot of the tallest needle)",
+    "marks with no thing to be at, set by the script: grass, rock",
+    "its chief thing is a prop (seatStone) standing as a place of its own: no plan does that yet"
+   ],
+   "wrong": [],
+   "entries": {
+    "roads": [
+     {
+      "id": "needleRoostLane",
+      "name": "the lane to The Needle Roost",
+      "kind": "lane",
+      "points": [
+       [7628, 2584],
+       [7300, 2568],
+       [7176, 2512],
+       [7132, 2460],
+       [7152, 2392],
+       [7132, 2396],
+       [7240, 2184]
+      ],
+      "why": "on foot from the nearest road, 1869 m"
+     }
+    ],
+    "places": [
+     {
+      "id": "needleRoost",
+      "name": "The Needle Roost",
+      "model": "seatStone",
+      "size": [2.1, 2.1, 2.0],
+      "near": [7249.74, 2171.26],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 335.0
+     }
+    ]
+   },
+   "run": {
+    "spot": "cloudpiercer:needleRoost",
+    "land": "cloudpiercer",
+    "rooms": {},
+    "people": [],
+    "things": {
+     "lookout": {
+      "at": [7250.51, 2180.28],
+      "reach": 2.2
+     },
+     "edge": {
+      "at": [7246.95, 2172.09],
+      "reach": 2.2
+     },
+     "foot": {
+      "at": [7243.97, 2180.51],
+      "reach": 2.2,
+      "facing": 139
+     }
+    },
+    "marks": {
+     "edge": {
+      "at": [7246.95, 2172.09],
+      "reach": 2.2
+     },
+     "rock": {
+      "at": [7253.03, 2176.62],
+      "reach": 1.8
+     },
+     "grass": {
+      "at": [7246.85, 2168.97],
+      "reach": 1.8
+     },
+     "foot": {
+      "at": [7243.97, 2180.51],
+      "reach": 2.2
+     },
+     "lookout": {
+      "at": [7250.51, 2180.28],
+      "reach": 2.2
+     },
+     "sit": {
+      "at": [7249.58, 2173.83],
+      "reach": 1.8,
+      "leave": 12,
+      "facing": 321
+     },
+     "off": {
+      "at": [7249.58, 2173.83],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 321
+     }
+    },
+    "crowd": []
+   }
+  },
+  "apesWinery": {
+   "name": "The Apes' Winery",
+   "status": "clean",
+   "shape": "ruin",
+   "at": [8448, 2352],
+   "reach": 12,
+   "needsReach": 12,
+   "slope": 0.01,
+   "falls": 0.3,
+   "wayIn": 256,
+   "near": "townSaddlefields 296 m",
+   "flags": [],
+   "unity": [
+    "things with nothing at their spot to be seen: swing (The rope swing)",
+    "marks with no thing to be at, set by the script: beam, farmer, ladder, pear1, pear2, pear3, pear4, pear5, pear6, vat1, vat2, vat3, vat4, vat5, vat6, vat7, vat8",
+    "its chief thing is a prop (seatStone) standing as a place of its own: no plan does that yet"
+   ],
+   "wrong": [],
+   "entries": {
+    "roads": [
+     {
+      "id": "apesWineryLane",
+      "name": "the lane to The Apes' Winery",
+      "kind": "lane",
+      "points": [
+       [8404, 2348],
+       [8432, 2348]
+      ],
+      "why": "on foot from the nearest road, 44 m"
+     }
+    ],
+    "places": [
+     {
+      "id": "apesWinery",
+      "name": "The Apes' Winery",
+      "model": "seatStone",
+      "size": [2.1, 2.1, 2.0],
+      "near": [8452.21, 2353.23],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 276.2,
+      "about": [
+       {
+        "what": "waterVat",
+        "at": [-1.26, 10.58],
+        "turn": 230.0
+       },
+       {
+        "what": "waterVat",
+        "at": [2.6, 3.47],
+        "turn": 7.0
+       },
+       {
+        "what": "waterVat",
+        "at": [5.6, 10.03],
+        "turn": 144.0
+       },
+       {
+        "what": "waterVat",
+        "at": [-2.19, 6.95],
+        "turn": 281.0
+       },
+       {
+        "what": "waterVat",
+        "at": [5.76, 5.48],
+        "turn": 58.0
+       },
+       {
+        "what": "waterVat",
+        "at": [1.23, 12.73],
+        "turn": 195.0
+       },
+       {
+        "what": "waterVat",
+        "at": [-0.76, 3.81],
+        "turn": 332.0
+       },
+       {
+        "what": "waterVat",
+        "at": [8.3, 8.06],
+        "turn": 109.0
+       },
+       {
+        "what": "waterVat",
+        "at": [-5.1, 9.6],
+        "turn": 246.0
+       }
+      ]
+     }
+    ]
+   },
+   "run": {
+    "spot": "cloudpiercer:apesWinery",
+    "land": "cloudpiercer",
+    "rooms": {},
+    "people": [],
+    "things": {
+     "keeper": {
+      "at": [8449.46, 2348.74],
+      "reach": 2.2,
+      "on": "changed jarOnLadder"
+     },
+     "vats": {
+      "at": [8442.66, 2354.37],
+      "reach": 2.2,
+      "on": "waterVat#1"
+     },
+     "ninth": {
+      "at": [8447.02, 2351.35],
+      "reach": 2.2,
+      "on": "waterVat#2",
+      "facing": 283
+     },
+     "swing": {
+      "at": [8446.7, 2355.23],
+      "reach": 2.2
+     }
+    },
+    "marks": {
+     "pear1": {
+      "at": [8439.68, 2345.97],
+      "reach": 1.8
+     },
+     "pear2": {
+      "at": [8436.74, 2352.94],
+      "reach": 1.8
+     },
+     "pear3": {
+      "at": [8441.31, 2358.97],
+      "reach": 1.8
+     },
+     "pear4": {
+      "at": [8448.82, 2358.03],
+      "reach": 1.8
+     },
+     "pear5": {
+      "at": [8451.76, 2351.06],
+      "reach": 1.8
+     },
+     "pear6": {
+      "at": [8447.19, 2345.03],
+      "reach": 1.8
+     },
+     "picked1": {
+      "at": [8441.97, 2349.98],
+      "reach": 1.8,
+      "wrong": "picked"
+     },
+     "picked2": {
+      "at": [8448.0, 2352.53],
+      "reach": 1.8,
+      "wrong": "picked"
+     },
+     "picked3": {
+      "at": [8445.37, 2348.87],
+      "reach": 1.8,
+      "wrong": "picked"
+     },
+     "vat1": {
+      "at": [8438.53, 2356.95],
+      "reach": 1.8
+     },
+     "vat2": {
+      "at": [8444.41, 2360.25],
+      "reach": 1.8
+     },
+     "vat3": {
+      "at": [8451.43, 2359.73],
+      "reach": 1.8
+     },
+     "vat4": {
+      "at": [8450.62, 2354.16],
+      "reach": 1.8
+     },
+     "vat5": {
+      "at": [8449.97, 2347.05],
+      "reach": 1.8
+     },
+     "vat6": {
+      "at": [8444.09, 2343.75],
+      "reach": 1.8
+     },
+     "vat7": {
+      "at": [8437.07, 2348.28],
+      "reach": 1.8
+     },
+     "vat8": {
+      "at": [8440.51, 2352.69],
+      "reach": 1.8
+     },
+     "farmer": {
+      "at": [8445.32, 2340.71],
+      "reach": 1.8
+     },
+     "ladder": {
+      "at": [8443.05, 2355.21],
+      "reach": 1.8
+     },
+     "vats": {
+      "at": [8442.66, 2354.37],
+      "reach": 2.2
+     },
+     "beam": {
+      "at": [8453.44, 2348.47],
+      "reach": 1.8
+     }
+    },
+    "crowd": [],
+    "changed": [
+     {
+      "id": "jarOnLadder",
+      "model": "goodsJars",
+      "at": [8450.68, 2348.06],
+      "facing": 299
+     },
+     {
+      "id": "pickedPears",
+      "model": "goodsBaskets",
+      "at": [8438.3, 2348.27],
+      "facing": 76
+     }
+    ],
+    "out": {
+     "fell": [8438.53, 2356.95]
+    }
+   }
+  },
+  "leopardsThreeDoors": {
+   "name": "The Leopard's Three Doors",
+   "status": "flagged",
+   "shape": "ruin",
+   "at": [8752, 1952],
+   "reach": 12,
+   "needsReach": 22,
+   "slope": 0.05,
+   "falls": 1.6,
+   "wayIn": 63,
+   "near": "apesWinery 502 m",
+   "flags": [
+    "reach must be 22 (it is 12)"
+   ],
+   "unity": [
+    "things with nothing at their spot to be seen: tally (A row of pebbles), den (The den in the hollow)",
+    "marks with no thing to be at, set by the script: cliff, hollow, in, thorn"
+   ],
+   "wrong": [],
+   "entries": {
+    "roads": [
+     {
+      "id": "leopardsThreeDoorsLane",
+      "name": "the lane to The Leopard's Three Doors",
+      "kind": "lane",
+      "points": [
+       [9084, 2304],
+       [9084, 2288],
+       [9020, 2224],
+       [9020, 2204],
+       [8888, 2048],
+       [8776, 1964]
+      ],
+      "why": "on foot from the nearest road, 532 m"
+     }
+    ],
+    "places": [
+     {
+      "id": "leopardsThreeDoors",
+      "name": "The Leopard's Three Doors",
+      "model": "caveDen",
+      "size": [13.0, 8.0, 7.2],
+      "near": [8747.39, 1954.81],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 120.6,
+      "about": [
+       {
+        "what": "seatStone",
+        "at": [-9.34, -2.1],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "leopardsThreeDoors1",
+      "name": "a cave",
+      "of": "leopardsThreeDoors",
+      "model": "caveDen",
+      "size": [13.0, 8.0, 7.2],
+      "near": [8750.45, 1938.17],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 80.6
+     },
+     {
+      "id": "leopardsThreeDoors2",
+      "name": "a cave",
+      "of": "leopardsThreeDoors",
+      "model": "caveDen",
+      "size": [13.0, 8.0, 7.2],
+      "near": [8764.47, 1950.88],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 160.6
+     }
+    ]
+   },
+   "run": {
+    "spot": "cloudpiercer:leopardsThreeDoors",
+    "land": "cloudpiercer",
+    "rooms": {},
+    "people": [],
+    "things": {
+     "field": {
+      "at": [8742.51, 1946.84],
+      "reach": 2.2,
+      "on": "seatStone#1"
+     },
+     "tally": {
+      "at": [8742.54, 1955.39],
+      "reach": 2.2
+     },
+     "den": {
+      "at": [8758.51, 1954.71],
+      "reach": 2.2,
+      "facing": 247
+     }
+    },
+    "marks": {
+     "cliff": {
+      "at": [8756.18, 1957.62],
+      "reach": 1.8
+     },
+     "thorn": {
+      "at": [8754.78, 1945.57],
+      "reach": 1.8
+     },
+     "hollow": {
+      "at": [8741.91, 1954.37],
+      "reach": 1.8
+     },
+     "in": {
+      "at": [8751.1, 1945.56],
+      "reach": 1.8,
+      "leave": 12,
+      "facing": 8
+     },
+     "dark": {
+      "at": [8751.1, 1945.56],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 8
+     },
+     "two": {
+      "at": [8751.1, 1945.56],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 8
+     },
+     "grey": {
+      "at": [8751.1, 1945.56],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 8
+     }
+    },
+    "crowd": []
+   }
+  },
+  "nineGaps": {
+   "name": "The Nine Gaps",
+   "status": "clean",
+   "shape": "court",
+   "at": [6736, 2240],
+   "reach": 500,
+   "needsReach": 500,
+   "slope": 0.05,
+   "falls": 1.6,
+   "wayIn": 344,
+   "near": "townPinegate 402 m, spot_cloudpiercer_12 116 m",
+   "flags": [],
+   "unity": [
+    "things with nothing at their spot to be seen: board (The board of ribbons)",
+    "marks with no thing to be at, set by the script: net1, net2, net3, net4, net5, net6, net7, net8, net9"
+   ],
+   "wrong": [],
+   "entries": {
+    "mounds": [
+     {
+      "at": [6687.82, 2257.96],
+      "radius": 6.2,
+      "level": 109.7,
+      "ease": 3.9,
+      "why": "a level floor at The Nine Gaps"
+     },
+     {
+      "at": [6679.88, 2245.29],
+      "radius": 6.8,
+      "level": 110.0,
+      "ease": 3.0,
+      "why": "a level floor at The Nine Gaps"
+     }
+    ],
+    "roads": [
+     {
+      "id": "nineGapsLane",
+      "name": "the lane to The Nine Gaps",
+      "kind": "lane",
+      "points": [
+       [6628, 2628],
+       [6656, 2472],
+       [6656, 2304],
+       [6672, 2272]
+      ],
+      "why": "on foot from the nearest road, 400 m"
+     }
+    ],
+    "places": [
+     {
+      "id": "nineGaps",
+      "name": "The Nine Gaps",
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [6679.88, 2245.29],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 343.6,
+      "room": "main",
+      "about": [
+       {
+        "what": "bannerBlue",
+        "at": [-4.4, 5.05],
+        "turn": 0.0
+       },
+       {
+        "what": "bannerBlue",
+        "at": [-7.44, 2.45],
+        "turn": 0.0
+       },
+       {
+        "what": "bannerBlue",
+        "at": [-6.64, -0.95],
+        "turn": 0.0
+       },
+       {
+        "what": "bannerBlue",
+        "at": [-8.7, -1.69],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "nineGaps1",
+      "name": "the summit pavilion",
+      "of": "nineGaps",
+      "model": "summitPavilion",
+      "size": [7.0, 7.0, 6.5],
+      "near": [6687.82, 2257.96],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 253.6,
+      "about": [
+       {
+        "what": "bannerBlue",
+        "at": [2.63, 6.21],
+        "turn": 0.0
+       },
+       {
+        "what": "bannerBlue",
+        "at": [5.23, 3.18],
+        "turn": 0.0
+       },
+       {
+        "what": "bannerBlue",
+        "at": [0.25, 5.42],
+        "turn": 90.0
+       },
+       {
+        "what": "bannerBlue",
+        "at": [7.46, 0.87],
+        "turn": 0.0
+       },
+       {
+        "what": "bannerBlue",
+        "at": [5.34, -0.38],
+        "turn": 0.0
+       }
+      ]
+     }
+    ]
+   },
+   "run": {
+    "spot": "cloudpiercer:nineGaps",
+    "land": "cloudpiercer",
+    "rooms": {
+     "main": [6679.88, 2245.29]
+    },
+    "people": [
+     {
+      "id": "shuo",
+      "name": "Instructor Shuo",
+      "look": "discipleMale",
+      "day": [
+       {
+        "hours": [5.5, 17.0],
+        "at": [6678.71, 2249.85],
+        "facing": 344,
+        "does": "drills"
+       },
+       {
+        "hours": [17.0, 21.5],
+        "at": [6673.64, 2255.46],
+        "facing": 119,
+        "does": "stands"
+       },
+       {
+        "hours": [21.5, 5.5],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ]
+     }
+    ],
+    "things": {
+     "board": {
+      "at": [6682.44, 2254.81],
+      "reach": 2.2
+     },
+     "ninth": {
+      "at": [6682.29, 2252.68],
+      "reach": 2.2,
+      "on": "bannerBlue#1",
+      "facing": 278
+     }
+    },
+    "marks": {
+     "net1": {
+      "at": [6635.2, 2295.9],
+      "reach": 2.2
+     },
+     "net2": {
+      "at": [6672.5, 2313.1],
+      "reach": 2.2
+     },
+     "net3": {
+      "at": [6712.1, 2302.4],
+      "reach": 2.2
+     },
+     "net4": {
+      "at": [6735.5, 2268.7],
+      "reach": 2.2
+     },
+     "net5": {
+      "at": [6731.8, 2227.8],
+      "reach": 2.2
+     },
+     "net6": {
+      "at": [6702.7, 2198.9],
+      "reach": 2.2
+     },
+     "net7": {
+      "at": [6661.8, 2195.4],
+      "reach": 2.2
+     },
+     "net8": {
+      "at": [6628.3, 2219.1],
+      "reach": 2.2
+     },
+     "net9": {
+      "at": [6617.7, 2258.8],
+      "reach": 2.2
+     },
+     "flag1": {
+      "at": [6679.87, 2277.96],
+      "reach": 2.4,
+      "ring": true
+     },
+     "flag2": {
+      "at": [6693.8, 2262.29],
+      "reach": 2.4,
+      "ring": true
+     },
+     "flag3": {
+      "at": [6700.8, 2242.3],
+      "reach": 2.4,
+      "ring": true
+     },
+     "flag4": {
+      "at": [6681.85, 2234.9],
+      "reach": 2.4,
+      "ring": true
+     },
+     "flag5": {
+      "at": [6660.17, 2233.74],
+      "reach": 2.4,
+      "ring": true
+     },
+     "flag6": {
+      "at": [6660.23, 2255.47],
+      "reach": 2.4,
+      "ring": true
+     },
+     "flag7": {
+      "at": [6681.2, 2299.5],
+      "reach": 2.4,
+      "ring": true
+     },
+     "flag8": {
+      "at": [6700.71, 2245.74],
+      "reach": 2.4,
+      "ring": true
+     },
+     "flag9": {
+      "at": [6646.0, 2218.8],
+      "reach": 2.4,
+      "ring": true
+     }
+    },
+    "crowd": [],
+    "out": {
+     "fell": [6680.3, 2298.3]
+    }
+   }
+  },
+  "starNeedle": {
+   "name": "The Star Needle",
+   "status": "flagged",
+   "shape": "yard",
+   "at": [9312, 2944],
+   "reach": 12,
+   "needsReach": 12,
+   "slope": 0.38,
+   "falls": 6.5,
+   "wayIn": 333,
+   "near": "stillrainMonastery 407 m, farPagoda4 54 m",
+   "flags": [
+    "steep: the ground falls 8 m under the round house, so it is cut deep into the hill",
+    "its way in is cut off by steep ground or water: it wants steps, or another side to come from"
+   ],
+   "unity": [
+    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
+    "things with nothing at their spot to be seen: chart (This autumn’s chart), note (A note on the door), roof (The edge of the roof)",
+    "marks with no thing to be at, set by the script: count",
+    "not in the kit list yet, sizes from the model or its script: needleHouse"
+   ],
+   "wrong": [],
+   "entries": {
+    "mounds": [
+     {
+      "at": [9316.02, 2944.83],
+      "radius": 7.0,
+      "level": 261.9,
+      "ease": 16.0,
+      "why": "a level floor at The Star Needle"
+     }
+    ],
+    "waiting": [
+     {
+      "model": "needleHouse",
+      "what": "the round house",
+      "size": [8, 8, 5],
+      "near": [9316.02, 2944.83],
+      "facing": 333.4,
+      "on": "ground"
+     }
+    ]
+   },
+   "run": {
+    "spot": "cloudpiercer:starNeedle",
+    "land": "cloudpiercer",
+    "rooms": {},
+    "people": [
+     {
+      "id": "yin",
+      "name": "Watcher Yin",
+      "look": "oldWoman",
+      "day": [
+       {
+        "hours": [18, 2.6],
+        "at": [9311.42, 2941.54],
+        "facing": 331,
+        "does": "stands"
+       },
+       {
+        "hours": [2.6, 6],
+        "at": [9305.44, 2946.16],
+        "facing": 108,
+        "does": "stands"
+       }
+      ]
+     }
+    ],
+    "things": {
+     "chart": {
+      "at": [9314.23, 2949.08],
+      "reach": 2.2
+     },
+     "note": {
+      "at": [9307.83, 2939.95],
+      "reach": 2.2
+     },
+     "roof": {
+      "at": [9307.64, 2949.53],
+      "reach": 2.2,
+      "facing": 105
+     }
+    },
+    "marks": {
+     "ring": {
+      "at": [9309.62, 2944.77],
+      "reach": 1.8,
+      "leave": 12,
+      "facing": 105
+     },
+     "heart": {
+      "at": [9309.62, 2944.77],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 105
+     },
+     "ghost": {
+      "at": [9309.62, 2944.77],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 105
+     },
+     "girl": {
+      "at": [9309.62, 2944.77],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 105
+     },
+     "count": {
+      "at": [9311.11, 2951.61],
+      "reach": 1.8,
+      "leave": 12,
+      "facing": 105
+     },
+     "edge": {
+      "at": [9311.11, 2951.61],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 105
+     },
+     "low": {
+      "at": [9311.11, 2951.61],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 105
+     }
+    },
+    "crowd": []
+   }
+  },
+  "cloudfall": {
+   "name": "The Cloudfall",
+   "status": "clean",
+   "shape": "lone",
+   "at": [10192, 2048],
+   "reach": 150,
+   "needsReach": 150,
+   "slope": 0.03,
+   "falls": 0.7,
+   "wayIn": 259,
+   "near": "fieldOfEmptyRobes 416 m",
+   "flags": [],
+   "unity": [
+    "things with nothing at their spot to be seen: stone (The flat stone), edge (The edge)",
+    "marks with no thing to be at, set by the script: bed, dry, float, in, voice",
+    "its chief thing is a prop (slabRest) standing as a place of its own: no plan does that yet"
+   ],
+   "wrong": [],
+   "entries": {
+    "roads": [
+     {
+      "id": "cloudfallLane",
+      "name": "the lane to The Cloudfall",
+      "kind": "lane",
+      "points": [
+       [9752, 1592],
+       [9832, 1668],
+       [9960, 1708],
+       [10024, 1772],
+       [10028, 1912],
+       [10092, 2024],
+       [10180, 2064]
+      ],
+      "why": "on foot from the nearest road, 977 m"
+     }
+    ],
+    "places": [
+     {
+      "id": "cloudfall",
+      "name": "The Cloudfall",
+      "model": "slabRest",
+      "size": [2.7, 2.7, 2.0],
+      "near": [10198.12, 2061.99],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 279.4
+     }
+    ]
+   },
+   "run": {
+    "spot": "cloudpiercer:cloudfall",
+    "land": "cloudpiercer",
+    "rooms": {},
+    "people": [
+     {
+      "id": "zhen",
+      "name": "Granny Zhen",
+      "look": "oldWoman",
+      "day": [
+       {
+        "hours": [14, 21],
+        "at": [10195.85, 2062.36],
+        "facing": 279,
+        "does": "sits"
+       }
+      ]
+     },
+     {
+      "id": "bo",
+      "name": "Uncle Bo",
+      "look": "oldMan",
+      "day": [
+       {
+        "hours": [14, 21],
+        "at": [10195.35, 2061.12],
+        "facing": 253,
+        "does": "sits"
+       }
+      ]
+     },
+     {
+      "id": "cai",
+      "name": "Uncle Cai",
+      "look": "oldMan",
+      "day": [
+       {
+        "hours": [14, 21],
+        "at": [10195.6, 2063.84],
+        "facing": 257,
+        "does": "stands"
+       }
+      ]
+     }
+    ],
+    "things": {
+     "stone": {
+      "at": [10191.12, 2067.72],
+      "reach": 2.2,
+      "facing": 169
+     },
+     "edge": {
+      "at": [10195.86, 2060.15],
+      "reach": 2.2
+     }
+    },
+    "marks": {
+     "edge": {
+      "at": [10195.86, 2060.15],
+      "reach": 2.2,
+      "leave": 12,
+      "facing": 306
+     },
+     "in": {
+      "at": [10204.4, 2031.4],
+      "reach": 2.2
+     },
+     "white": {
+      "at": [10204.4, 2031.4],
+      "reach": 2.2,
+      "leave": 6,
+      "facing": 339
+     },
+     "under": {
+      "at": [10204.4, 2031.4],
+      "reach": 2.2,
+      "leave": 6,
+      "facing": 339
+     },
+     "float": {
+      "at": [10142.1, 2096.4],
+      "reach": 2.2
+     },
+     "voice": {
+      "at": [10225.4, 2112.9],
+      "reach": 2.2
+     },
+     "dry": {
+      "at": [10241.9, 2029.6],
+      "reach": 2.2
+     },
+     "bed": {
+      "at": [10158.6, 2013.1],
+      "reach": 2.2
+     }
+    },
+    "crowd": []
+   }
+  },
+  "fieldOfEmptyRobes": {
+   "name": "The Field of Empty Robes",
+   "status": "clean",
+   "shape": "lone",
+   "at": [10032, 2432],
+   "reach": 75,
+   "needsReach": 75,
+   "slope": 0.02,
+   "falls": 1.0,
+   "wayIn": 216,
+   "near": "cloudfall 416 m, spot_cloudpiercer_19 102 m",
+   "flags": [],
+   "unity": [
+    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
+    "things with nothing at their spot to be seen: rows (Ninety poles), bench (The mender’s bench)",
+    "marks with no thing to be at, set by the script: hem1, hem2, hem3, hem4, hem5, him, ledge1, ledge2, pole, robe1, robe2, robe3, robe4",
+    "not built yet, sizes guessed: robePoles"
+   ],
+   "wrong": [],
+   "entries": {
+    "mounds": [
+     {
+      "at": [10042.0, 2434.87],
+      "radius": 16.3,
+      "level": 110.1,
+      "ease": 3.0,
+      "why": "a level floor at The Field of Empty Robes"
+     }
+    ],
+    "places": [
+     {
+      "id": "fieldOfEmptyRobes",
+      "name": "The Field of Empty Robes",
+      "model": "hmCloudCottage",
+      "size": [9.4, 5.8, 6.5],
+      "near": [10025.69, 2446.22],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 215.5,
+      "room": "main"
+     }
+    ],
+    "waiting": [
+     {
+      "model": "robePoles",
+      "what": "rows of robes on poles",
+      "size": [24, 18, 2],
+      "near": [10042.0, 2434.87],
+      "facing": 215.5,
+      "on": "ground"
+     }
+    ]
+   },
+   "run": {
+    "spot": "cloudpiercer:fieldOfEmptyRobes",
+    "land": "cloudpiercer",
+    "rooms": {
+     "main": [10025.69, 2446.22]
+    },
+    "people": [
+     {
+      "id": "ying",
+      "name": "Ying Suyi",
+      "look": "townswoman",
+      "day": [
+       {
+        "hours": [5.5, 21.5],
+        "walk": [
+         [10036.0, 2426.0],
+         [10019.5, 2415.0]
+        ],
+        "does": "walks"
+       },
+       {
+        "hours": [21.5, 5.5],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ]
+     }
+    ],
+    "things": {
+     "rows": {
+      "at": [10027.03, 2433.73],
+      "reach": 2.2
+     },
+     "bench": {
+      "at": [10036.13, 2427.66],
+      "reach": 2.2,
+      "facing": 316
+     }
+    },
+    "marks": {
+     "robe1": {
+      "at": [10004.8, 2457.8],
+      "reach": 2.2
+     },
+     "robe2": {
+      "at": [10057.8, 2459.2],
+      "reach": 2.2
+     },
+     "robe3": {
+      "at": [10059.2, 2406.2],
+      "reach": 2.2
+     },
+     "robe4": {
+      "at": [10006.2, 2404.8],
+      "reach": 2.2
+     },
+     "hem1": {
+      "at": [10068.6, 2423.8],
+      "reach": 2.2
+     },
+     "hem2": {
+      "at": [10043.2, 2396.2],
+      "reach": 2.2
+     },
+     "hem3": {
+      "at": [10006.6, 2410.4],
+      "reach": 2.2
+     },
+     "hem4": {
+      "at": [9995.4, 2440.2],
+      "reach": 2.2
+     },
+     "hem5": {
+      "at": [10020.8, 2467.8],
+      "reach": 2.2
+     },
+     "pole": {
+      "at": [10057.4, 2465.6],
+      "reach": 2.2
+     },
+     "ledge1": {
+      "at": [10034.5, 2469.4],
+      "reach": 2.2
+     },
+     "ledge2": {
+      "at": [10063.2, 2411.1],
+      "reach": 2.2
+     },
+     "him": {
+      "at": [9998.4, 2415.4],
+      "reach": 2.2
+     }
+    },
+    "crowd": [],
+    "changed": [
+     {
+      "id": "blueRobe",
+      "model": "bannerBlue",
+      "at": [10019.17, 2444.67],
+      "facing": 216
+     }
+    ]
+   }
+  },
+  "stairThatGoesDown": {
+   "name": "The Stair That Goes Down",
+   "status": "flagged",
+   "shape": "lone",
+   "at": [10640, 3000],
+   "reach": 20,
+   "needsReach": 24,
+   "slope": 0.22,
+   "falls": 8.2,
+   "wayIn": 36,
+   "near": "quSilkCourt 390 m",
+   "flags": [
+    "reach must be 24 (it is 20)"
+   ],
+   "unity": [
+    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
+    "things with nothing at their spot to be seen: brooms (Three brooms), first (The first step down), tablet (The tablet on the landing), landing (The landing)",
+    "marks with no thing to be at, set by the script: look, names, part1, part2, part3, part4, pole, string, twigs"
+   ],
+   "wrong": [],
+   "entries": {
+    "mounds": [
+     {
+      "at": [10638.52, 2998.01],
+      "radius": 7.5,
+      "level": 97.1,
+      "ease": 4.8,
+      "why": "a level floor at The Stair That Goes Down"
+     }
+    ],
+    "places": [
+     {
+      "id": "stairThatGoesDown",
+      "name": "The Stair That Goes Down",
+      "model": "sealedDoor",
+      "size": [13.0, 7.0, 8.6],
+      "near": [10635.19, 3001.04],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 132.2
+     },
+     {
+      "id": "stairThatGoesDown1",
+      "name": "the place stair_cliff_0",
+      "of": "stairThatGoesDown",
+      "model": "placeStair_cliff_0",
+      "size": [37.9, 3.0, 10.2],
+      "near": [10632.52, 3008.04],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 132.2
+     },
+     {
+      "id": "stairThatGoesDown2",
+      "name": "the place stair_cliff_0",
+      "of": "stairThatGoesDown",
+      "model": "placeStair_cliff_0",
+      "size": [37.9, 3.0, 10.2],
+      "near": [10645.16, 2998.01],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 132.2
+     }
+    ]
+   },
+   "run": {
+    "spot": "cloudpiercer:stairThatGoesDown",
+    "land": "cloudpiercer",
+    "rooms": {},
+    "people": [],
+    "things": {
+     "brooms": {
+      "at": [10643.87, 2993.83],
+      "reach": 2.2
+     },
+     "first": {
+      "at": [10635.94, 2995.39],
+      "reach": 2.2
+     },
+     "tablet": {
+      "at": [10643.1, 3000.33],
+      "reach": 2.2
+     },
+     "landing": {
+      "at": [10641.3, 2990.81],
+      "reach": 2.2,
+      "facing": 132
+     },
+     "door": {
+      "at": [10638.45, 2998.08],
+      "reach": 2.2,
+      "on": "sealedDoor#1"
+     }
+    },
+    "marks": {
+     "twigs": {
+      "at": [10638.47, 3009.17],
+      "reach": 1.8
+     },
+     "pole": {
+      "at": [10651.6, 2991.74],
+      "reach": 1.8
+     },
+     "string": {
+      "at": [10629.93, 2989.09],
+      "reach": 1.8
+     },
+     "look": {
+      "at": [10647.65, 3006.68],
+      "reach": 1.8
+     },
+     "part1": {
+      "at": [10656.81, 2999.8],
+      "reach": 1.8
+     },
+     "part2": {
+      "at": [10648.18, 2981.65],
+      "reach": 1.8
+     },
+     "part3": {
+      "at": [10628.25, 2984.25],
+      "reach": 1.8
+     },
+     "part4": {
+      "at": [10624.56, 3004.01],
+      "reach": 1.8
+     },
+     "names": {
+      "at": [10642.21, 3013.62],
+      "reach": 1.8
+     }
+    },
+    "crowd": []
+   }
+  },
+  "porterWithTheStove": {
+   "name": "The Porter With the Stove",
+   "status": "clean",
+   "shape": "lone",
+   "at": [7360, 3168],
+   "reach": 12,
+   "needsReach": 12,
+   "slope": 0.0,
+   "falls": 0.2,
+   "wayIn": 87,
+   "near": "townStarsilver 535 m",
+   "flags": [],
+   "unity": [
+    "marks with no thing to be at, set by the script: open, pavilion, stir1, stir2, straps",
+    "its chief thing is a prop (goodsStove) standing as a place of its own: no plan does that yet"
+   ],
+   "wrong": [],
+   "entries": {
+    "roads": [
+     {
+      "id": "porterWithTheStoveLane",
+      "name": "the lane to The Porter With the Stove",
+      "kind": "lane",
+      "points": [
+       [7720, 3036],
+       [7696, 3012],
+       [7568, 3032],
+       [7544, 3076],
+       [7556, 3108],
+       [7492, 3200],
+       [7372, 3172]
+      ],
+      "why": "on foot from the nearest road, 839 m"
+     }
+    ],
+    "places": [
+     {
+      "id": "porterWithTheStove",
+      "name": "The Porter With the Stove",
+      "model": "goodsStove",
+      "size": [1.6, 0.9, 2.0],
+      "near": [7363.91, 3166.46],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 337.0
+     }
+    ]
+   },
+   "run": {
+    "spot": "cloudpiercer:porterWithTheStove",
+    "land": "cloudpiercer",
+    "rooms": {},
+    "people": [
+     {
+      "id": "kuan",
+      "name": "Porter Kuan",
+      "look": "porter",
+      "day": [
+       {
+        "hours": [5.5, 21.5],
+        "walk": [
+         [7361.88, 3171.25],
+         [7367.38, 3171.75]
+        ],
+        "does": "walks"
+       }
+      ]
+     }
+    ],
+    "things": {},
+    "marks": {
+     "straps": {
+      "at": [7359.81, 3168.55],
+      "reach": 1.8
+     },
+     "open": {
+      "at": [7363.94, 3173.94],
+      "reach": 1.8
+     },
+     "feed": {
+      "at": [7363.94, 3173.94],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 217
+     },
+     "rock": {
+      "at": [7363.94, 3173.94],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 217
+     },
+     "stir1": {
+      "at": [7360.91, 3174.27],
+      "reach": 1.8
+     },
+     "stir2": {
+      "at": [7363.73, 3168.4],
+      "reach": 1.8
+     },
+     "pavilion": {
+      "at": [7358.48, 3171.57],
+      "reach": 1.8
+     }
+    },
+    "crowd": []
+   }
+  },
+  "undercliff": {
+   "name": "Undercliff",
+   "status": "clean",
+   "shape": "street",
+   "at": [7728, 1568],
+   "reach": 80,
+   "needsReach": 80,
+   "slope": 0.03,
+   "falls": 4.8,
+   "wayIn": 90,
+   "near": "oldCloudsaddle 470 m",
+   "flags": [],
+   "unity": [
+    "marks with no thing to be at, set by the script: back, bag, basket, book, front, kang, ramstone, top, winch",
+    "not built yet, sizes guessed: goodsRope"
+   ],
+   "wrong": [],
+   "entries": {
+    "sites": [
+     {
+      "id": "undercliff",
+      "name": "Undercliff",
+      "kind": "spot",
+      "at": [7728.0, 1568.0],
+      "radius": 58.3,
+      "height": 4.1,
+      "ease": 16.5,
+      "why": "level enough for its houses"
+     }
+    ],
+    "roads": [
+     {
+      "id": "undercliffLane",
+      "name": "the lane to Undercliff",
+      "kind": "lane",
+      "points": [
+       [8176, 1536],
+       [8144, 1572],
+       [8116, 1576],
+       [8056, 1576],
+       [8032, 1568],
+       [7788, 1568]
+      ],
+      "why": "on foot from the nearest road, 516 m"
+     }
+    ],
+    "places": [
+     {
+      "id": "undercliff",
+      "name": "Undercliff",
+      "model": "hmKunlunCottage",
+      "size": [9.4, 5.8, 4.4],
+      "near": [7693.94, 1561.5],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 0.0,
+      "room": "main"
+     },
+     {
+      "id": "undercliff1",
+      "name": "a house",
+      "of": "undercliff",
+      "model": "hmKunlunHouseA",
+      "size": [8.4, 5.6, 6.8],
+      "near": [7705.07, 1561.6],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 0.0,
+      "room": "house2",
+      "about": [
+       {
+        "what": "goodsStove",
+        "at": [0.02, -5.0],
+        "turn": 0.0
+       }
+      ]
+     },
+     {
+      "id": "undercliff2",
+      "name": "a house",
+      "of": "undercliff",
+      "model": "hmKunlunHouseA",
+      "size": [8.4, 5.6, 6.8],
+      "near": [7716.87, 1561.6],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 0.0,
+      "room": "house3"
+     },
+     {
+      "id": "undercliff3",
+      "name": "a house",
+      "of": "undercliff",
+      "model": "hmKunlunHouseA",
+      "size": [8.4, 5.6, 6.8],
+      "near": [7729.37, 1561.6],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 0.0,
+      "room": "house4"
+     },
+     {
+      "id": "undercliff4",
+      "name": "a shed",
+      "of": "undercliff",
+      "model": "hmKunlunShed",
+      "size": [4.6, 3.0, 2.9],
+      "near": [7740.23, 1562.9],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 0.0
+     },
+     {
+      "id": "undercliff5",
+      "name": "a shed",
+      "of": "undercliff",
+      "model": "hmKunlunShed",
+      "size": [4.6, 3.0, 2.9],
+      "near": [7747.79, 1562.9],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 0.0
+     },
+     {
+      "id": "undercliff6",
+      "name": "a house",
+      "of": "undercliff",
+      "model": "hmKunlunHouseA",
+      "size": [8.4, 5.6, 6.8],
+      "near": [7758.48, 1561.6],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 0.0,
+      "room": "house5"
+     },
+     {
+      "id": "undercliff7",
+      "name": "a cottage",
+      "of": "undercliff",
+      "model": "hmKunlunCottage",
+      "size": [9.4, 5.8, 4.4],
+      "near": [7693.94, 1574.5],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 180.0,
+      "room": "house6"
+     },
+     {
+      "id": "undercliff8",
+      "name": "a house",
+      "of": "undercliff",
+      "model": "hmKunlunHouseA",
+      "size": [8.4, 5.6, 6.8],
+      "near": [7705.78, 1574.4],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 180.0,
+      "room": "house7"
+     },
+     {
+      "id": "undercliff9",
+      "name": "a cottage",
+      "of": "undercliff",
+      "model": "hmKunlunCottage",
+      "size": [9.4, 5.8, 4.4],
+      "near": [7716.93, 1574.5],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 180.0,
+      "room": "house8"
+     },
+     {
+      "id": "undercliff10",
+      "name": "a shop",
+      "of": "undercliff",
+      "model": "hmKunlunShopLow",
+      "size": [6.0, 11.0, 4.5],
+      "near": [7728.87, 1577.1],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 180.0,
+      "room": "house9"
+     },
+     {
+      "id": "undercliff11",
+      "name": "a cottage",
+      "of": "undercliff",
+      "model": "hmKunlunCottage",
+      "size": [9.4, 5.8, 4.4],
+      "near": [7740.9, 1574.5],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 180.0,
+      "room": "house10"
+     },
+     {
+      "id": "undercliff12",
+      "name": "a cottage",
+      "of": "undercliff",
+      "model": "hmKunlunCottage",
+      "size": [9.4, 5.8, 4.4],
+      "near": [7753.93, 1574.5],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 180.0,
+      "room": "house11"
+     },
+     {
+      "id": "undercliff13",
+      "name": "a shop",
+      "of": "undercliff",
+      "model": "hmKunlunShopLow",
+      "size": [6.0, 11.0, 4.5],
+      "near": [7718.9, 1619.11],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 90.0,
+      "room": "house12"
+     },
+     {
+      "id": "undercliff14",
+      "name": "the barn",
+      "of": "undercliff",
+      "model": "hmKunlunBarn",
+      "size": [9.0, 6.2, 4.2],
+      "near": [7721.3, 1608.57],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 90.0
+     },
+     {
+      "id": "undercliff15",
+      "name": "a cottage",
+      "of": "undercliff",
+      "model": "hmKunlunCottage",
+      "size": [9.4, 5.8, 4.4],
+      "near": [7721.5, 1596.4],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 90.0,
+      "room": "house13"
+     },
+     {
+      "id": "undercliff16",
+      "name": "a shed",
+      "of": "undercliff",
+      "model": "hmKunlunShed",
+      "size": [4.6, 3.0, 2.9],
+      "near": [7722.9, 1586.68],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 90.0
+     },
+     {
+      "id": "undercliff17",
+      "name": "a cottage",
+      "of": "undercliff",
+      "model": "hmKunlunCottage",
+      "size": [9.4, 5.8, 4.4],
+      "near": [7721.5, 1538.63],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 90.0,
+      "room": "house14"
+     },
+     {
+      "id": "undercliff18",
+      "name": "the barn",
+      "of": "undercliff",
+      "model": "hmKunlunBarn",
+      "size": [9.0, 6.2, 4.2],
+      "near": [7721.3, 1526.21],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 90.0
+     },
+     {
+      "id": "undercliff19",
+      "name": "the tall shop",
+      "of": "undercliff",
+      "model": "hmKunlunShopTall",
+      "size": [6.5, 12.0, 7.7],
+      "near": [7737.6, 1618.86],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 270.0,
+      "room": "house15"
+     },
+     {
+      "id": "undercliff20",
+      "name": "a cottage",
+      "of": "undercliff",
+      "model": "hmKunlunCottage",
+      "size": [9.4, 5.8, 4.4],
+      "near": [7734.5, 1607.22],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 270.0,
+      "room": "house16"
+     },
+     {
+      "id": "undercliff21",
+      "name": "the tall house",
+      "of": "undercliff",
+      "model": "hmKunlunTallHouse",
+      "size": [6.5, 8.2, 10.2],
+      "near": [7735.7, 1596.63],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 270.0,
+      "room": "house17"
+     },
+     {
+      "id": "undercliff22",
+      "name": "a cottage",
+      "of": "undercliff",
+      "model": "hmKunlunCottage",
+      "size": [9.4, 5.8, 4.4],
+      "near": [7734.5, 1548.53],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 270.0,
+      "room": "house18"
+     },
+     {
+      "id": "undercliff23",
+      "name": "the quarry crane",
+      "of": "undercliff",
+      "model": "quarryCrane",
+      "size": [8.0, 12.0, 10.8],
+      "near": [7737.6, 1537.52],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 270.0
+     },
+     {
+      "id": "undercliff24",
+      "name": "the long house",
+      "of": "undercliff",
+      "model": "hmKunlunLongHouse",
+      "size": [12.0, 6.5, 7.0],
+      "near": [7734.85, 1523.76],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 270.0,
+      "room": "house19"
+     },
+     {
+      "id": "undercliff25",
+      "name": "the hall",
+      "of": "undercliff",
+      "model": "hmKunlunHall",
+      "size": [16.0, 8.0, 7.3],
+      "near": [7680.24, 1568.0],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 90.0,
+      "room": "house20"
+     },
+     {
+      "id": "undercliff26",
+      "name": "a roadside shrine",
+      "of": "undercliff",
+      "model": "roadShrine",
+      "size": [2.2, 2.2, 2.8],
+      "near": [7715.18, 1534.43],
+      "to": 0,
+      "rise": 0,
+      "on": "level",
+      "exact": true,
+      "facing": 10.0
+     }
+    ],
+    "waiting": [
+     {
+      "model": "goodsRope",
+      "what": "the goods rope",
+      "size": [5, 5, 12],
+      "near": [7694.31, 1554.42],
+      "facing": 90.0,
+      "on": "ground"
+     }
+    ]
+   },
+   "run": {
+    "spot": "cloudpiercer:undercliff",
+    "land": "cloudpiercer",
+    "rooms": {
+     "main": [7693.94, 1561.5],
+     "house2": [7705.07, 1561.6],
+     "house3": [7716.87, 1561.6],
+     "house4": [7729.37, 1561.6],
+     "house5": [7758.48, 1561.6],
+     "house6": [7693.94, 1574.5],
+     "house7": [7705.78, 1574.4],
+     "house8": [7716.93, 1574.5],
+     "house9": [7728.87, 1577.1],
+     "house10": [7740.9, 1574.5],
+     "house11": [7753.93, 1574.5],
+     "house12": [7718.9, 1619.11],
+     "house13": [7721.5, 1596.4],
+     "house14": [7721.5, 1538.63],
+     "house15": [7737.6, 1618.86],
+     "house16": [7734.5, 1607.22],
+     "house17": [7735.7, 1596.63],
+     "house18": [7734.5, 1548.53],
+     "house19": [7734.85, 1523.76],
+     "house20": [7680.24, 1568.0]
+    },
+    "people": [
+     {
+      "id": "cao",
+      "name": "Rope Master Cao",
+      "look": "porter",
+      "day": [
+       {
+        "hours": [5.5, 21.5],
+        "walk": [
+         [7705.0, 1566.0],
+         [7774.0, 1568.0]
+        ],
+        "does": "walks"
+       },
+       {
+        "hours": [21.5, 5.5],
+        "room": "main",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "ruan",
+      "name": "Deaf Ruan",
+      "look": "townsman",
+      "day": [
+       {
+        "hours": [6.0, 21.5],
+        "walk": [
+         [7740.0, 1566.0],
+         [7748.0, 1566.0]
+        ],
+        "does": "walks"
+       },
+       {
+        "hours": [21.5, 6.0],
+        "room": "house2",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "hua",
+      "name": "Granny Hua",
+      "look": "townswoman",
+      "day": [
+       {
+        "hours": [6.5, 17.3],
+        "at": [7724.3, 1567.84],
+        "facing": 87,
+        "does": "stands"
+       },
+       {
+        "hours": [17.3, 21.5],
+        "at": [7705.04, 1558.0],
+        "facing": 180,
+        "does": "works"
+       },
+       {
+        "hours": [21.5, 6.5],
+        "room": "house3",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "fei",
+      "name": "Teacher Fei",
+      "look": "scholar",
+      "day": [
+       {
+        "hours": [5.5, 17.0],
+        "at": [7728.87, 1570.65],
+        "facing": 180,
+        "does": "stands"
+       },
+       {
+        "hours": [17.0, 21.5],
+        "at": [7704.01, 1558.0],
+        "facing": 144,
+        "does": "sits"
+       },
+       {
+        "hours": [21.5, 5.5],
+        "room": "house4",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "lu",
+      "name": "Host Lu",
+      "look": "host",
+      "day": [
+       {
+        "hours": [6.0, 17.2],
+        "at": [7730.65, 1523.76],
+        "facing": 270,
+        "does": "stands"
+       },
+       {
+        "hours": [17.2, 21.5],
+        "walk": [
+         [7726.0, 1586.5],
+         [7726.0, 1583.5],
+         [7725.5, 1583.0],
+         [7725.0, 1582.5],
+         [7724.5, 1560.5],
+         [7726.0, 1538.5],
+         [7724.5, 1560.5],
+         [7725.0, 1582.5],
+         [7725.5, 1583.0],
+         [7726.0, 1583.5]
+        ],
+        "does": "walks"
+       },
+       {
+        "hours": [21.5, 6.0],
+        "room": "house5",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "xie",
+      "name": "Old Xie",
+      "look": "teaMaster",
+      "day": [
+       {
+        "hours": [6.5, 17.3],
+        "at": [7730.65, 1524.76],
+        "facing": 283,
+        "does": "stands"
+       },
+       {
+        "hours": [17.3, 21.5],
+        "at": [7732.61, 1571.11],
+        "facing": 236,
+        "does": "stands"
+       },
+       {
+        "hours": [21.5, 6.5],
+        "room": "house6",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "nan",
+      "name": "Nan Ying",
+      "look": "stallholder",
+      "day": [
+       {
+        "hours": [5.5, 17.0],
+        "at": [7729.87, 1570.65],
+        "facing": 171,
+        "does": "stands"
+       },
+       {
+        "hours": [17.0, 21.5],
+        "at": [7727.78, 1565.06],
+        "facing": 4,
+        "does": "stands"
+       },
+       {
+        "hours": [21.5, 5.5],
+        "room": "house7",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "lei",
+      "name": "Guard Lei",
+      "look": "guard",
+      "day": [
+       {
+        "hours": [6.0, 17.2],
+        "at": [7773.05, 1570.4],
+        "facing": 90,
+        "does": "stands"
+       },
+       {
+        "hours": [17.2, 21.5],
+        "at": [7706.49, 1569.94],
+        "facing": 171,
+        "does": "stands"
+       },
+       {
+        "hours": [21.5, 6.0],
+        "room": "house8",
+        "does": "sleeps"
+       }
+      ]
+     },
+     {
+      "id": "shitou",
+      "name": "Shitou",
+      "look": "childBoy",
+      "day": [
+       {
+        "hours": [6.5, 17.3],
+        "at": [7724.53, 1572.14],
+        "facing": 140,
+        "does": "stands"
+       },
+       {
+        "hours": [17.3, 21.5],
+        "walk": [
+         [7705.0, 1566.0],
+         [7717.0, 1566.0]
+        ],
+        "does": "walks"
+       },
+       {
+        "hours": [21.5, 6.5],
+        "room": "house9",
+        "does": "sleeps"
+       }
+      ]
+     }
+    ],
+    "things": {
+     "rope": {
+      "at": [7697.71, 1554.42],
+      "reach": 2.2,
+      "on": "goodsRope#1"
+     },
+     "shrine": {
+      "at": [7715.53, 1536.4],
+      "reach": 2.2,
+      "on": "roadShrine#1"
+     }
+    },
+    "marks": {
+     "bag": {
+      "at": [7711.8, 1531.4],
+      "reach": 2.2
+     },
+     "basket": {
+      "at": [7691.4, 1584.2],
+      "reach": 2.2
+     },
+     "top": {
+      "at": [7744.2, 1604.6],
+      "reach": 2.2
+     },
+     "ramstone": {
+      "at": [7764.6, 1551.8],
+      "reach": 2.2
+     },
+     "front": {
+      "at": [7769.1, 1547.3],
+      "reach": 2.2
+     },
+     "middle": {
+      "at": [7728.0, 1568.0],
+      "reach": 1.8
+     },
+     "back": {
+      "at": [7728.0, 1606.4],
+      "reach": 2.2
+     },
+     "book": {
+      "at": [7691.7, 1590.7],
+      "reach": 2.2
+     },
+     "winch": {
+      "at": [7760.7, 1591.1],
+      "reach": 2.2
+     },
+     "kang": {
+      "at": [7731.7, 1531.2],
+      "reach": 2.2
+     }
+    },
+    "crowd": [
+     {
+      "look": "porter",
+      "hours": [5.5, 17.5],
+      "walk": [
+       [7705.0, 1566.0],
+       [7774.0, 1568.0]
+      ],
+      "does": "walks"
+     },
+     {
+      "look": "porter",
+      "hours": [6.0, 18.3],
+      "walk": [
+       [7740.0, 1566.0],
+       [7748.0, 1566.0]
+      ],
+      "does": "walks"
+     },
+     {
+      "look": "porter",
+      "hours": [6.5, 19.1],
+      "at": [7697.76, 1555.42],
+      "facing": 254,
+      "does": "works"
+     },
+     {
+      "look": "porter",
+      "hours": [7.0, 19.9],
+      "walk": [
+       [7729.0, 1570.0],
+       [7741.0, 1570.0]
+      ],
+      "does": "walks"
+     },
+     {
+      "look": "porter",
+      "hours": [7.5, 17.5],
+      "walk": [
+       [7726.0, 1619.0],
+       [7729.5, 1617.0],
+       [7731.5, 1615.0],
+       [7737.5, 1612.5],
+       [7774.0, 1568.0],
+       [7737.5, 1612.5],
+       [7731.5, 1615.0],
+       [7729.5, 1617.0]
+      ],
+      "does": "walks"
+     },
+     {
+      "look": "townswoman",
+      "hours": [5.5, 18.3],
+      "walk": [
+       [7726.0, 1586.5],
+       [7726.0, 1583.5],
+       [7725.5, 1583.0],
+       [7725.0, 1582.5],
+       [7724.5, 1560.5],
+       [7726.0, 1538.5],
+       [7724.5, 1560.5],
+       [7725.0, 1582.5],
+       [7725.5, 1583.0],
+       [7726.0, 1583.5]
+      ],
+      "does": "walks"
+     },
+     {
+      "look": "townswoman",
+      "hours": [6.0, 19.1],
+      "walk": [
+       [7730.0, 1619.0],
+       [7730.5, 1616.0],
+       [7731.5, 1615.0],
+       [7737.5, 1612.5],
+       [7774.0, 1568.0],
+       [7737.5, 1612.5],
+       [7731.5, 1615.0],
+       [7730.5, 1616.0]
+      ],
+      "does": "walks"
+     },
+     {
+      "look": "townswoman",
+      "hours": [6.5, 19.9],
+      "at": [7733.75, 1567.24],
+      "facing": 278,
+      "does": "stands"
+     },
+     {
+      "look": "townswoman",
+      "hours": [7.0, 17.5],
+      "at": [7707.38, 1570.65],
+      "facing": 157,
+      "does": "stands"
+     },
+     {
+      "look": "townsman",
+      "hours": [7.5, 18.3],
+      "at": [7717.63, 1569.94],
+      "facing": 171,
+      "does": "stands"
+     },
+     {
+      "look": "townsman",
+      "hours": [5.5, 19.1],
+      "at": [7697.76, 1556.52],
+      "facing": 239,
+      "does": "works"
+     },
+     {
+      "look": "townsman",
+      "hours": [6.0, 19.9],
+      "walk": [
+       [7694.0, 1570.0],
+       [7706.0, 1570.0]
+      ],
+      "does": "walks"
+     },
+     {
+      "look": "stallholder",
+      "hours": [6.5, 17.5],
+      "at": [7730.65, 1618.86],
+      "facing": 270,
+      "does": "stands"
+     },
+     {
+      "look": "childGirl",
+      "hours": [7.0, 18.3],
+      "at": [7722.95, 1564.46],
+      "facing": 55,
+      "does": "stands"
+     }
+    ],
+    "rides": [
+     {
+      "id": "lift",
+      "kind": "lift",
+      "name": "Stand on the goods rope’s board",
+      "line": [
+       [7666.0, 1533.5],
+       [7665.01, 1533.76],
+       [7633.16, 1542.3]
+      ],
+      "up": [0, 9.8, 0],
+      "seconds": 23.6,
+      "back": true
+     }
+    ]
+   }
+  },
+  "sunkenStream": {
+   "name": "The Sunken Stream",
+   "status": "clean",
+   "shape": "lone",
+   "at": [6432, 1856],
+   "reach": 60,
+   "needsReach": 60,
+   "slope": 0.01,
+   "falls": 0.4,
+   "wayIn": 98,
+   "near": "nineGaps 489 m",
+   "flags": [],
+   "unity": [
+    "no way on foot from any road within 460 m was found: by boat, by flight, or Unity knows better",
+    "things with nothing at their spot to be seen: bank (The hole under the bank), shelf (The dry shelf)",
+    "marks with no thing to be at, set by the script: bend1, bend2, bend3, fourth",
+    "not built yet, sizes guessed: caveMouth"
+   ],
+   "wrong": [],
+   "entries": {
+    "waiting": [
+     {
+      "model": "caveMouth",
+      "what": "the way down",
+      "size": [8, 6, 5],
+      "near": [6421.06, 1856.82],
+      "facing": 97.9,
+      "on": "ground"
+     }
+    ]
+   },
+   "run": {
+    "spot": "cloudpiercer:sunkenStream",
+    "land": "cloudpiercer",
+    "rooms": {},
+    "people": [
+     {
+      "id": "dai",
+      "name": "Dai Ming",
+      "look": "fisherman",
+      "day": [
+       {
+        "hours": [5.5, 17.0],
+        "at": [6424.32, 1856.35],
+        "facing": 97,
+        "does": "stands"
+       },
+       {
+        "hours": [17.0, 21.5],
+        "at": [6430.51, 1858.66],
+        "facing": 233,
+        "does": "stands"
+       }
+      ]
+     }
+    ],
+    "things": {
+     "bank": {
+      "at": [6426.34, 1851.25],
+      "reach": 2.2
+     },
+     "shelf": {
+      "at": [6424.24, 1860.92],
+      "reach": 2.2,
+      "facing": 151
+     }
+    },
+    "marks": {
+     "bank": {
+      "at": [6426.34, 1851.25],
+      "reach": 2.2,
+      "leave": 12,
+      "facing": 8
+     },
+     "bend1": {
+      "at": [6423.93, 1863.34],
+      "reach": 1.8
+     },
+     "bend2": {
+      "at": [6434.34, 1859.07],
+      "reach": 1.8
+     },
+     "bend3": {
+      "at": [6430.07, 1848.66],
+      "reach": 1.8
+     },
+     "fourth": {
+      "at": [6426.83, 1861.82],
+      "reach": 1.8,
+      "leave": 12,
+      "facing": 178
+     },
+     "loud": {
+      "at": [6426.83, 1861.82],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 178
+     },
+     "grey": {
+      "at": [6426.83, 1861.82],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 178
+     },
+     "shelf": {
+      "at": [6424.24, 1860.92],
+      "reach": 2.2
+     }
+    },
+    "crowd": []
+   }
+  },
+  "townCloudsaddle": {
+   "name": "Cloudsaddle",
+   "status": "clean",
+   "shape": "yard",
+   "at": [8480, 2915],
+   "reach": 104,
+   "needsReach": 104,
+   "slope": 0.05,
+   "falls": 0.6,
+   "wayIn": 240,
+   "near": "townSaddlefields 277 m, shop 14 m",
+   "flags": [],
+   "unity": [
+    "things with nothing at their spot to be seen: sticks (A barrel full of walking sticks)",
+    "marks with no thing to be at, set by the script: climb, down, forty, found, last, read"
+   ],
+   "wrong": [],
+   "entries": {},
+   "run": {
+    "spot": "cloudpiercer:townCloudsaddle",
+    "land": "cloudpiercer",
+    "rooms": {},
+    "people": [
+     {
+      "id": "wuyin",
+      "name": "Brother Wuyin",
+      "look": "monk",
+      "day": [
+       {
+        "hours": [4, 16.2],
+        "at": [8487.84, 2893.98],
+        "facing": 274,
+        "does": "kneels"
+       },
+       {
+        "hours": [16.2, 21],
+        "at": [8496.73, 2920.9],
+        "facing": 200,
+        "does": "stands"
+       }
+      ]
+     },
+     {
+      "id": "pots",
+      "name": "Kitchen Sister Lao",
+      "look": "washerwoman",
+      "day": [
+       {
+        "hours": [3, 16.7],
+        "at": [8467.54, 2943.98],
+        "facing": 238,
+        "does": "stands"
+       },
+       {
+        "hours": [16.7, 22],
+        "at": [8463.72, 2915.29],
+        "facing": 83,
+        "does": "stands"
+       }
+      ]
+     }
+    ],
+    "things": {
+     "sticks": {
+      "at": [8481.48, 2901.35],
+      "reach": 2.2
+     }
+    },
+    "marks": {
+     "forty": {
+      "at": [8404.29, 2956.7],
+      "reach": 1.8
+     },
+     "found": {
+      "at": [8522.35, 2926.09],
+      "reach": 1.8
+     },
+     "climb": {
+      "at": [8534.96, 2987.55],
+      "reach": 1.8
+     },
+     "last": {
+      "at": [8509.93, 2871.46],
+      "reach": 1.8
+     },
+     "read": {
+      "at": [8396.0, 2895.24],
+      "reach": 1.8
+     },
+     "down": {
+      "at": [8425.42, 3003.13],
+      "reach": 1.8
+     }
+    },
+    "crowd": []
+   }
+  },
+  "townPinegate": {
+   "name": "Pinegate",
+   "status": "clean",
+   "shape": "yard",
+   "at": [6690, 2640],
+   "reach": 50,
+   "needsReach": 50,
+   "slope": 0.01,
+   "falls": 0.2,
+   "wayIn": 265,
+   "near": "nineGaps 402 m, hmCloudShed 14 m",
+   "flags": [],
+   "unity": [
+    "things with nothing at their spot to be seen: gate (The gate of living pines)",
+    "marks with no thing to be at, set by the script: bark"
+   ],
+   "wrong": [],
+   "entries": {},
+   "run": {
+    "spot": "cloudpiercer:townPinegate",
+    "land": "cloudpiercer",
+    "rooms": {},
+    "people": [
+     {
+      "id": "saw",
+      "name": "Sawyer Twins, Left and Right",
+      "look": "porter",
+      "day": [
+       {
+        "hours": [6, 14.6],
+        "at": [6665.11, 2647.23],
+        "facing": 251,
+        "does": "stands"
+       },
+       {
+        "hours": [14.6, 18],
+        "at": [6705.04, 2663.7],
+        "facing": 90,
+        "does": "stands"
+       }
+      ]
+     }
+    ],
+    "things": {
+     "gate": {
+      "at": [6686.22, 2647.42],
+      "reach": 2.2
+     }
+    },
+    "marks": {
+     "bark": {
+      "at": [6713.29, 2623.03],
+      "reach": 1.8
+     },
+     "rhythm": {
+      "at": [6713.29, 2623.03],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 298
+     },
+     "heart": {
+      "at": [6713.29, 2623.03],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 298
+     },
+     "through": {
+      "at": [6713.29, 2623.03],
+      "reach": 1.8,
+      "leave": 6,
+      "facing": 298
+     }
+    },
+    "crowd": []
+   }
+  },
+  "townSaddlefields": {
+   "name": "Saddlefields",
+   "status": "clean",
+   "shape": "yard",
+   "at": [8520, 2640],
+   "reach": 62,
+   "needsReach": 62,
+   "slope": 0.01,
+   "falls": 0.3,
+   "wayIn": 198,
+   "near": "townCloudsaddle 277 m, countryStore 11 m",
+   "flags": [],
+   "unity": [
+    "things with nothing at their spot to be seen: cloths (Cloths on the terraces)",
+    "marks with no thing to be at, set by the script: cloth1, cloth2, cloth3, cloth4, jar1, jar2, jar3, jar4"
+   ],
+   "wrong": [],
+   "entries": {},
+   "run": {
+    "spot": "cloudpiercer:townSaddlefields",
+    "land": "cloudpiercer",
+    "rooms": {},
+    "people": [
+     {
+      "id": "dew",
+      "name": "Dew Aunt Meng Xia",
+      "look": "farmer",
+      "day": [
+       {
+        "hours": [3, 10.9],
+        "at": [8528.3, 2594.84],
+        "facing": 193,
+        "does": "stands"
+       },
+       {
+        "hours": [10.9, 14],
+        "at": [8508.47, 2623.69],
+        "facing": 202,
+        "does": "stands"
+       }
+      ]
+     }
+    ],
+    "things": {
+     "cloths": {
+      "at": [8531.7, 2639.04],
+      "reach": 2.2
+     }
+    },
+    "marks": {
+     "cloth1": {
+      "at": [8570.01, 2637.56],
+      "reach": 1.8
+     },
+     "jar1": {
+      "at": [8553.63, 2602.91],
+      "reach": 1.8
+     },
+     "cloth2": {
+      "at": [8517.56, 2588.49],
+      "reach": 1.8
+     },
+     "jar2": {
+      "at": [8482.91, 2606.37],
+      "reach": 1.8
+     },
+     "cloth3": {
+      "at": [8469.99, 2642.44],
+      "reach": 1.8
+     },
+     "jar3": {
+      "at": [8486.37, 2677.09],
+      "reach": 1.8
+     },
+     "cloth4": {
+      "at": [8522.44, 2690.01],
+      "reach": 1.8
+     },
+     "jar4": {
+      "at": [8557.09, 2673.63],
+      "reach": 1.8
+     }
+    },
+    "crowd": []
+   }
+  },
+  "townStarsilver": {
+   "name": "Starsilver Rest",
+   "status": "clean",
+   "shape": "yard",
+   "at": [7740, 2790],
+   "reach": 46,
+   "needsReach": 46,
+   "slope": 0.05,
+   "falls": 0.7,
+   "wayIn": 220,
+   "near": "dewGarden 292 m, hmCloudHouseA 7 m",
+   "flags": [],
+   "unity": [
+    "things with nothing at their spot to be seen: curtain (The black curtain)",
+    "marks with no thing to be at, set by the script: out"
+   ],
+   "wrong": [],
+   "entries": {},
+   "run": {
+    "spot": "cloudpiercer:townStarsilver",
+    "land": "cloudpiercer",
+    "rooms": {},
+    "people": [
+     {
+      "id": "miner",
+      "name": "Night Foreman Xing",
+      "look": "porter",
+      "day": [
+       {
+        "hours": [18, 2.6],
+        "at": [7734.24, 2775.3],
+        "facing": 205,
+        "does": "stands"
+       },
+       {
+        "hours": [2.6, 6],
+        "at": [7755.89, 2786.76],
+        "facing": 125,
+        "does": "stands"
+       }
+      ]
+     }
+    ],
+    "things": {
+     "curtain": {
+      "at": [7733.91, 2798.89],
+      "reach": 2.2
+     }
+    },
+    "marks": {
+     "curtain": {
+      "at": [7733.91, 2798.89],
+      "reach": 2.2
+     },
+     "yours": {
+      "at": [7733.91, 2798.89],
+      "reach": 2.2,
+      "leave": 6,
+      "facing": 88
+     },
+     "black": {
+      "at": [7733.91, 2798.89],
+      "reach": 2.2,
+      "leave": 6,
+      "facing": 88
+     },
+     "vein": {
+      "at": [7733.91, 2798.89],
+      "reach": 2.2,
+      "leave": 6,
+      "facing": 88
+     },
+     "out": {
+      "at": [7741.61, 2772.23],
+      "reach": 1.8
+     }
+    },
+    "crowd": []
+   }
+  },
+  "townSeaward": {
+   "name": "Seaward",
+   "status": "clean",
+   "shape": "yard",
+   "at": [9470, 2130],
+   "reach": 44,
+   "needsReach": 44,
+   "slope": 0.01,
+   "falls": 0.3,
+   "wayIn": 260,
+   "near": "fieldOfEmptyRobes 638 m, hmCloudShed 12 m",
+   "flags": [],
+   "unity": [
+    "things with nothing at their spot to be seen: bench (A bench with its back to the mountain)"
+   ],
+   "wrong": [],
+   "entries": {},
+   "run": {
+    "spot": "cloudpiercer:townSeaward",
+    "land": "cloudpiercer",
+    "rooms": {},
+    "people": [
+     {
+      "id": "view",
+      "name": "Old Yonder",
+      "look": "oldMan",
+      "day": [
+       {
+        "hours": [5, 16.5],
+        "at": [9475.62, 2111.51],
+        "facing": 134,
+        "does": "stands"
+       },
+       {
+        "hours": [16.5, 21],
+        "at": [9450.54, 2112.24],
+        "facing": 149,
+        "does": "stands"
+       }
+      ]
+     }
+    ],
+    "things": {
+     "bench": {
+      "at": [9461.69, 2125.61],
+      "reach": 2.2,
+      "facing": 57
+     }
+    },
+    "marks": {
+     "bench": {
+      "at": [9461.69, 2125.61],
+      "reach": 2.2
+     },
+     "clouds": {
+      "at": [9461.69, 2125.61],
+      "reach": 2.2,
+      "leave": 6,
+      "facing": 57
+     },
+     "line": {
+      "at": [9461.69, 2125.61],
+      "reach": 2.2,
+      "leave": 6,
+      "facing": 57
+     }
+    },
+    "crowd": []
+   }
+  }
+ }
+}
