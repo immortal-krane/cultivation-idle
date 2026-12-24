@@ -243,7 +243,7 @@ Name: no clash found in `src/data`. (Spare: Wailing Valley Soul Sect, plainer an
 - A few disciples were away on the road. They came back to a valley where the qi ran backwards and the dead walked. They lit one lamp for the first name they could remember.
 - They have carved names ever since. The Weeping Stele is theirs. It is not done.
 - Nine Star came later to study the backward qi. The two made a bargain: Nine Star's mist hides the Lamp's valley, and the Lamp keeps the dead off Nine Star's doors.
-- Against Blood Moon they hold an old anger: Blood Moon keeps souls in lanterns as goods. The Lamp lights lanterns so that souls can leave.
+- The Lamp lights lanterns so that souls can leave. Who killed the old sect is told nowhere, not even as a guess (owner, 2026-12-24).
 - Alignment: neutral, leaning kind, not soft. Some of its own think the dead should be used, not freed.
 
 **Where.** Two separate looks at the ground chose the same basin. Heights are the rough ones. The basin west of the ruined yamen, **3980 to 3180 W, 1700 to 2880 N**. The floor is level at 55 m; the core, 3850 to 3250 W by 2400 to 2760 N, is 89% gentle and has **no map mark**. Stone needles stand to the north, west and south. **The east side is open floor** between 2400 and 2700 N: a wall, the gate line or the mist has to close it. The highest near point is a needle at 3325 W 2825 N, 185 m, 130 m over the floor. A knoll 15 m high stands in the middle, at 3550 W 2560 N. The Soul-Calming Orchid's kept place (3458 W 2445 N) lies inside and stays. The rough heights are 16 m apart: the fine ground must be measured before building.
