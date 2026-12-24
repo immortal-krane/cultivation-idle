@@ -150,3 +150,10 @@ They are in the website as well. The Steam pages refuse the press where it matte
 - **Also in `changed`:** `marked` (places a keepsake put on the map), `feather` (they carry the goose feather and somebody faint is there), `faint` on a person, and `places`. **In hand:** `spoils` (the words that spoil the open part) and `opens` (a mark's hours, `[from, until]`).
 - **Kind `own`:** ids `boat` and `beast`, answered like a person. No key and no line when they have none.
 - **Keepsakes** have a page each, under deeds and on the shelf at home. `node scripts/keeps-to-use.mjs [land]` lists those without a `use`. Fields for crafts, sects and keepsakes: `night/CRAFTS-FIELDS.md`.
+
+## The night of 24 December: everything that needs no Unity
+
+- **Begin with [night/MORNING.md](night/MORNING.md)**: what there is, what the owner reads first, what comes after. Decisions: [night/FOR-THE-OWNER.md](night/FOR-THE-OWNER.md).
+- **Checked:** 56 test files of the Steam code and its systems, 2,004 cases, all pass; the whole typecheck is clean; the C# compiles outside Unity. `check-world` shows one fault on purpose (Willow Staff Hall's short description is not marked as read).
+- **Not checked:** anything in Unity. No new place is done by this page's own rule.
+- **Before a merge:** saves 171 and 172 live on the website, the overhaul's pack agreed, then the whole kit built once, `engine.js` built again, and the ten steps in [night/UNITY.md](night/UNITY.md).
