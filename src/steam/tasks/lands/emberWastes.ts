@@ -75,7 +75,7 @@ export const EMBER_WASTES_TASKS: Task[] = [
 
   // ---- Salamander's Ember Tomb
   {
-    id: `${TOMB}.name`, title: 'The other half of the name', land: L, sub: 'Tang Shou, whose people came from here', keep: 'the whole name of a sect', when: { realm: 2 },
+    id: `${TOMB}.name`, title: 'The other half of the name', land: L, sub: 'Tang Shou, whose people came from here', keep: 'the whole name of a sect', use: { is: 'show', to: `${L}:twinBasinBaths.tian`, says: 'You say the whole of it to Lao Tian, who is in the cold pool up to his chin. “The Hall of the Ever Cool Spring,” he says after you, with his eyes shut. “And that was a school?” You say that it was. “I should have learned something there,” says Lao Tian.' }, when: { realm: 2 },
     asks: ['The top of a gate stands out of the black rock, and on it are two characters, as tall as you are: “Ever Cool”. The other two are down in the stone. “My grandfather knew them,” says Tang Shou. “He would not tell us. He said that we should laugh.” There may be something lying about that is small enough to have floated.'],
     parts: [
       { is: 'marks', says: 'Search the edge of the old flow.', marks: [
@@ -114,7 +114,7 @@ export const EMBER_WASTES_TASKS: Task[] = [
 
   // ---- The Ash Painter's House
   {
-    id: `${PAINTER}.greys`, title: 'Four greys', land: L, sub: 'Old Hui', keep: 'a stick of Old Hui’s grey', pay: { itemId: 'pine_soot_inkstick' },
+    id: `${PAINTER}.greys`, title: 'Four greys', land: L, sub: 'Old Hui', keep: 'a stick of Old Hui’s grey', use: { is: 'thing' }, pay: { itemId: 'pine_soot_inkstick' },
     asks: ['He paints with what comes down out of the sky, and nothing else. “There are four greys in a day,” says Old Hui, “and I have legs for one.” A bowl, a clean cloth, and the flat stone in front of the house: hold it out, and do not breathe on it.'],
     parts: [{ is: 'marks', holding: 'bowl', marks: [
       { id: 'dawn', hours: [4, 7], says: 'It comes down blue. You would not have called it blue before this.' },
@@ -138,7 +138,7 @@ export const EMBER_WASTES_TASKS: Task[] = [
     end: 'It is a face made of about nine strokes, with a great deal of paper in between. You look at it for a while. You would know it anywhere, and you are not sure that you had ever seen it before.',
   },
   {
-    id: `${PAINTER}.wall`, title: 'Wash the wall', land: L, sub: 'Old Hui', keep: 'one painted stone out of forty metres of wall', when: { every: { days: 20, on: 11 }, hours: [6, 18], done: [`${PAINTER}.greys`] },
+    id: `${PAINTER}.wall`, title: 'Wash the wall', land: L, sub: 'Old Hui', keep: 'one painted stone out of forty metres of wall', use: { is: 'show', to: 'frostpeak:painterOfOneMountain.hao', says: 'Master Hao holds the stone out at the end of his arm, and then close to. “That is his hand,” he says. “He has forgotten everything that we were taught. Good.” You tell him about the bucket. “All forty metres?” he says. “All of it?” He has to put down his brush, he is laughing so much.' }, when: { every: { days: 20, on: 11 }, hours: [6, 18], done: [`${PAINTER}.greys`] },
     asks: ['Forty metres of white wall, and a year of his life on it: the shore, the ships, every single gull. On one day it is all washed off. “If I kept it, I should have to be careful,” says Old Hui. He holds out the bucket. You may choose one stone and leave it dry.'],
     parts: [{ is: 'marks', holding: 'bucket', inOrder: true, marks: [
       at('gulls', 'The gulls go first. For a moment they look as if they were flying in rain.'),
@@ -174,7 +174,7 @@ export const EMBER_WASTES_TASKS: Task[] = [
     ],
   },
   {
-    id: `${THROAT}.nine`, title: 'The ninth post', land: L, sub: 'Warden Ni, at the chain', gives: { insight: 'fire' }, keep: 'a warden’s nod', when: { realm: 4, done: [`${THROAT}.book`] },
+    id: `${THROAT}.nine`, title: 'The ninth post', land: L, sub: 'Warden Ni, at the chain', gives: { insight: 'fire' }, keep: 'a warden’s nod', use: { is: 'show', to: 'mirageSands:nineChainKiln.hao', says: 'You give him the nod, the short one. Warden Hao the elder has given it back before he is awake. Then he is awake. “Where did you get that?” he says. You tell him about a chain, and a seat at the end of a path. “Nine posts?” he says. “We have nine as well. Does hers talk?”' }, when: { realm: 4, done: [`${THROAT}.book`] },
     asks: ['This time she holds up nine fingers. Then she takes the key of the chain off her neck and hangs it round yours. In case, one supposes, you should want to let yourself out.'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       at('post5', 'The writing on this one has melted.'),
@@ -194,7 +194,7 @@ export const EMBER_WASTES_TASKS: Task[] = [
     end: 'From the gate you look round. The upper end is covered again already, white and grey, quite evenly. She leans her chin on the broom and looks at it with every sign of pleasure.',
   },
   {
-    id: `${SNOW}.quiet`, title: 'A day without a word', land: L, sub: 'Mother Jiran', keep: 'a day nobody can tell you about', when: { hours: [5, 9] },
+    id: `${SNOW}.quiet`, title: 'A day without a word', land: L, sub: 'Mother Jiran', keep: 'a wooden tag on a string, and a day nobody can tell you about', use: { is: 'show', to: 'frostpeak:templeOfTheFallingWater.cook', says: 'Auntie Fen turns the tag over, to see what is written on it. “WHAT DOES IT DO?” she shouts. You hang it round her neck. She opens her mouth, looks down at the tag, and shuts it again. She goes about like that until the soup boils over. The four monks have never seen anything like it.' }, when: { hours: [5, 9] },
     asks: ['You hang a wooden tag round your neck, and after that nobody expects anything of you until the evening bell. It is not a punishment. People come up from Cinderforge for it, and book weeks ahead. The nuns will not try to catch you out. The world will do that by itself.'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       { id: 'tag' },
@@ -203,7 +203,7 @@ export const EMBER_WASTES_TASKS: Task[] = [
       { id: 'joke', after: 15, says: 'Sister Wuchen tells the others a story, and you know a better end to it. It goes round and round in you until the middle of the afternoon. Then it is gone, and it has left a great deal of room.' },
       { id: 'bell', hours: [17, 21] },
     ], spoilt: { spoke: '“Bless you,” said somebody. “Thank you,” said you. The tag comes off, and goes on its nail. Try it another time.' } }],
-    end: 'The bell has ash in it, and goes “tock”. You take off the tag. They all look at you, politely, in case there is something. You look back at them. After a while Mother Jiran passes you the bread.',
+    end: 'The bell has ash in it, and goes “tock”. You take off the tag. They all look at you, politely, in case there is something. You look back at them. After a while Mother Jiran passes you the bread, and the tag with it, to take home.',
   },
   {
     id: `${SNOW}.stove`, title: 'The man who is afraid of the stove', land: L, sub: 'Sister Shaoyan, in the kitchen', when: { hours: [15, 20] },
@@ -246,7 +246,7 @@ export const EMBER_WASTES_TASKS: Task[] = [
     end: 'She writes it down: nest, hour, what. She has four winters’ worth of these. When you ask her what it is for, she thinks. “So that somebody noticed,” she says.',
   },
   {
-    id: `${CRANES}.leaving`, title: 'All of them, in one minute', land: L, sub: 'Lin Que, who counts', gives: { insight: 'wind' }, keep: 'a count book with your name in it', when: { every: { days: 24, on: 16 }, hours: [4, 7], done: [`${CRANES}.egg`] },
+    id: `${CRANES}.leaving`, title: 'All of them, in one minute', land: L, sub: 'Lin Que, who counts', gives: { insight: 'wind' }, keep: 'a count book with your name in it', use: { is: 'opens', at: 'blackwindMarsh:threeChimneys.chimneys', says: 'On the middle chimney, in the old stork’s nest, stands somebody long and grey, explaining something to the neighbours. You look him up in the book. “Nest 4: he brought a stick.” He has it with him. It is the same stick.' }, when: { every: { days: 24, on: 16 }, hours: [4, 7], done: [`${CRANES}.egg`] },
     asks: ['“It is today,” says Lin Que. She could not tell you how she knows. She has on her good coat. For half the year they stand here and quarrel over fish heads, and then one morning they go to the marsh at Blackwind, and she never manages to count them, since it is over so fast. You take the left half of the sky.'],
     parts: [{ is: 'marks', inOrder: true, marks: [{ id: 'hide' }, { id: 'hush', after: 20, says: 'They stop, all of them, in the middle of whatever they were saying. Forty nests, and you can hear the ash come down.' }, { id: 'gone', after: 12 }], spoilt: { left: 'You had gone for your scarf. When you come back there is a ledge, and some straw. She lets you begin again: she says that they do it again for her, sometimes, behind her eyes.' } }],
     end: 'A wall of wind goes by, with voices in it. You counted seven. “I had nine,” says Lin Que. Her hat has gone too. The last of them makes a turn over the hide that it had no need to make. She writes: “All.”',
@@ -265,7 +265,7 @@ export const EMBER_WASTES_TASKS: Task[] = [
     end: 'He has you turn up your soles, and studies them like a letter. “They will write to you tonight,” he says.',
   },
   {
-    id: `${MILE}.six`, title: 'A flag further each day', land: L, sub: 'Old Jiao, who has terrible feet', gives: { body: true }, keep: 'your name on the sixth flag', when: { realm: 2, hours: [6, 19], done: [`${MILE}.two`] },
+    id: `${MILE}.six`, title: 'A flag further each day', land: L, sub: 'Old Jiao, who has terrible feet', gives: { body: true }, keep: 'your name on the sixth flag', use: { is: 'show', to: `${L}:barefootMile.hong`, says: 'You point it out to Hong, from the first flag. He shades his eyes. He cannot read it from here, but he can see that something is written there. “What do the letters do when it blows?” he says. You say that they hold on. He looks down at his feet, and seems to be telling them.' }, when: { realm: 2, hours: [6, 19], done: [`${MILE}.two`] },
     asks: ['There are four more flags, and you get one a day. “Tomorrow you will be able to do two,” says Old Jiao, “and you will do one.” The best pupil he ever had did all six on her first morning. She could not stand up again until the new year.'],
     parts: [
       { is: 'marks', says: 'To the third flag. Breathe out as the foot comes down.', inOrder: true, marks: marks('bath', 'flag3', 'back'), spoilt: { ran: 'You held your breath, and then you ran. The bucket is ready.' } },
@@ -308,14 +308,14 @@ export const EMBER_WASTES_TASKS: Task[] = [
     end: 'Fourteen people are snoring, and two children, and not in time. Gan comes back up from the river with his sleeves rolled down. “I overslept,” he says. He says it to everybody, all through breakfast.',
   },
   {
-    id: `${FIRE}.hunter`, title: 'The hunter', land: L, sub: 'Mei, who was a bride', keep: { here: 'a mask with a crack in it', gone: 'a mask with a crack in it', sit: 'two masks, tied together' }, when: { hours: [17, 23], done: [`${FIRE}.masks`, `${FIRE}.watch`] },
+    id: `${FIRE}.hunter`, title: 'The hunter', land: L, sub: 'Mei, who was a bride', keep: { here: 'a mask with a crack in it', gone: 'a drawing of a mask, coming apart at the folds', sit: 'two small paper masks, tied back to back' }, use: { here: { is: 'shelf', line: 'A mask with a crack in it, with its face to the wall. In the spring you turn it round for a day, to see whether the crack has got any longer. It has not.' }, gone: { is: 'opens', at: 'fallenBattlefield:orderOfTheLevelGrave.field', says: 'It wants only a very small hole, for one sheet of paper. “Whose is it?” says the bearer who has lent you a spade. You say that you were not told what she was called when she wore it. The bearer thinks about that, and lays a stone. It is exactly as large as all the others.' }, sit: { is: 'opens', at: 'fallenBattlefield:shrineOfBothArmies.altars', says: 'There is a nail at the corner, where the two altars meet, and you hang them on that. One of them looks at the hill, and the other at the river. Then the wind turns them round. You wait until they have settled, but it does not look as if they meant to.' } }, when: { hours: [17, 23], done: [`${FIRE}.masks`, `${FIRE}.watch`] },
     asks: ['A man has been asking along the river for nine days. He has a sword, and a drawing. It is a good drawing. It is of the mask at the end, and there is a crack in it. He will be at the ford by dark. “He had a brother,” says Mei. She has her hands in her lap, and is not going to run.'],
     parts: [
       { is: 'marks', says: 'Meet him at the ford.', marks: [at('ford', 'He is younger than you had expected, and has a cold. He shows you the drawing. He has carried it so long that it is coming apart at the folds. “I never saw a face,” he says. “If I saw a face, I think that I should know what to do.”')] },
       { is: 'choose', says: 'Up on the bank the lanterns have gone out. The fire has not.', options: [
         { id: 'here', label: '“She is up there. Her name is Mei.”', says: 'He goes up. You hear nothing for a long while. When you come to the fire they are sitting with it between them, and she is telling him, all of it, in a flat clear voice. He asks questions. The sword is lying in the grass, and the little girl has put a flower on it. In the morning he goes. He does not forgive her. He says so. He says that he will come again in the spring.' },
         { id: 'gone', label: '“The one in that mask is dead”', says: 'You believe that it is true, and you see that he half believes it. He gives you the drawing. You hear him blow his nose for some way down the road. Mei burns the mask that night. It takes a long time to catch. In the ashes it is still looking at people, so she turns it over.' },
-        { id: 'sit', label: '“Come and eat something”', says: 'He is given a bowl, and a place on the log. No one tells him, and no one hides it. He looks at the string of masks, and he counts the people. It gets late. “It is one of you,” he says. “Yes,” says Mei. He finishes his soup. He is there the next night too. There is one more mask on the string now. It is only paper, and folded, with a drawing on it.' },
+        { id: 'sit', label: '“Come and eat something”', says: 'He is given a bowl, and a place on the log. No one tells him, and no one hides it. He looks at the string of masks, and he counts the people. It gets late. “It is one of you,” he says. “Yes,” says Mei. He finishes his soup. He is there the next night too. There is one more mask on the string now. It is only paper, and folded, with a drawing on it. Out of what was left over the little girl has made you two small ones.' },
       ] },
     ],
   },
@@ -328,7 +328,7 @@ export const EMBER_WASTES_TASKS: Task[] = [
     end: 'You lie on the warm stones in a towel. Thoughts come by, look at you, and go on to somebody else.',
   },
   {
-    id: `${BATHS}.pipe`, title: 'The wall between the pools', land: L, sub: 'Auntie Nuan', keep: 'your own nail in the bath house', when: { hours: [6, 12] },
+    id: `${BATHS}.pipe`, title: 'The wall between the pools', land: L, sub: 'Auntie Nuan', keep: 'your own nail in the bath house', use: { is: 'show', to: `${L}:twinBasinBaths.qiang`, says: 'Qiang looks at the nail, and then at your towel. “It has got no mark on it,” he says. The whole bath turns round to look. There must be a mark, or it might be anybody’s. They talk it over for an hour, up to their chins in the water, and nobody asks you.' }, when: { hours: [6, 12] },
     asks: ['The hot has got into the cold, and the cold into the hot, and what is left is two pools of soup. The pipe in the wall has split. She has a new length of it, some pitch, and firm views. “Stop them both before you touch it. The hot one first, for the cold will wait and the hot will not. Then the old pipe comes out, and then the new one goes in. And when you let them back, let the cold in first, or you will crack it, as he did.” She means her husband.'],
     parts: [{ is: 'solve', says: 'She has rolled up her sleeves, and is standing well back. “Well?” she says.', right: ['shutHot', 'shutCold', 'pull', 'fit', 'openCold', 'openHot'], wrong: 'There is a sound like a very large man saying “well”. You are sitting in the cook house, with a bucket. Begin again.', turns: [
       { id: 'fit', label: 'Fit the new pipe' }, { id: 'openHot', label: 'Let the hot in' }, { id: 'shutCold', label: 'Stop the cold' }, { id: 'pull', label: 'Pull out the old pipe' }, { id: 'openCold', label: 'Let the cold in' }, { id: 'shutHot', label: 'Stop the hot' },

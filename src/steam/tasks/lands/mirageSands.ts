@@ -273,7 +273,7 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
     end: 'You hit it with both hands, because you can no longer aim. Far below somebody has stood up from a bench and put a cup on the end of it, full.',
   },
   {
-    id: `${DUNE}.dust`, title: 'Against the wind', land: L, sub: 'Old Kuai, who sells water', keep: 'your name, burnt into the bell post', when: { realm: 2, sky: ['dust'], done: [`${DUNE}.bell`] },
+    id: `${DUNE}.dust`, title: 'Against the wind', land: L, sub: 'Old Kuai, who sells water', keep: 'your name, burnt into the bell post', use: { is: 'show', to: 'fallenBattlefield:letterCart.xin', says: 'You tell Old Xin whose name is the fourth on that post, above yours. He stops the cart. “Kuai?” he says. “With the letters in his teeth? We had one of his come through here in the year of the flood. It had been bitten right through, and it was on time.”' }, when: { realm: 2, sky: ['dust'], done: [`${DUNE}.bell`] },
     asks: ['When it blows, the dune is half as quick again, and you cannot see your knees. In forty years as a courier Old Kuai crossed it nineteen times in a wind, with letters in his teeth. “There is a trick,” he says. “I shall tell you, since you will not believe me. Shut your eyes. The eyes are what want to stop.”'],
     parts: [{ is: 'marks', inOrder: true, within: 55, marks: marks('foot', 'knee', 'shoulder', 'bell'), spoilt: { stopped: 'You opened your eyes, and saw where you were. It is never a good idea. The dune sets you down by the bench and goes on by without you.' } }],
     end: 'You run into the bell with your head. It rings all over the country. There are nine names on the post, and Old Kuai’s is the fourth. He comes up with a hot nail for yours. He has to come up on his hands and knees, and does it as if it were the usual way.',
@@ -342,7 +342,7 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
     end: 'The hat comes off. The fox under it looks at you with real hatred for about a second. Then it cannot keep it up, and turns three somersaults, and the whole court barks.',
   },
   {
-    id: `${FOXES}.word`, title: 'One true word', land: L, sub: 'The old one, on the saddle', keep: 'the name of the fox who said it', when: { realm: 2, hours: [18, 6], done: [`${FOXES}.hat`] },
+    id: `${FOXES}.word`, title: 'One true word', land: L, sub: 'The old one, on the saddle', keep: 'the name of the fox who said it', use: { is: 'show', to: 'soulValley:lanternVixenWood.vixen', says: 'You say the name, low, as it was given to you. All the lanterns in the wood lean over a little to one side. “With the white ear?” says Madam Xun. “That was my doing. I told her that it was only flour.” She pours out one cup more than there are people, and lets it stand.' }, when: { realm: 2, hours: [18, 6], done: [`${FOXES}.hat`] },
     asks: ['She does not speak, not as one speaks. She looks at you, and it is as if you had just remembered something. They lie about everything for a living, and are entitled to one true word in a lifetime. Hers is about the caravan over the hill: twelve camels, buried up to the neck, all facing the same way. She sat on this very saddle. She was in the packs, a cub.'],
     parts: [
       { is: 'marks', says: 'Go over the hill and look at them, now that you know.', inOrder: true, marks: [
@@ -401,7 +401,7 @@ export const MIRAGE_SANDS_TASKS: Task[] = [
     end: '“There, I thought as much!” says Boss Lai. He wraps it up in his own scarf. It will not be sold. You have noticed by now that under his bed there is an entire box of things which he has not sold by mistake.',
   },
   {
-    id: `${CAMP}.night`, title: 'Everybody robs everybody', land: L, sub: 'Boss Lai, at the sorting table', keep: 'a list of who stole what from whom', when: { realm: 2, hours: [21, 3], done: [`${CAMP}.real`] },
+    id: `${CAMP}.night`, title: 'Everybody robs everybody', land: L, sub: 'Boss Lai, at the sorting table', keep: 'a list of who stole what from whom', use: { is: 'show', to: 'fallenBattlefield:pickersRow.ren', says: 'Old Ren goes round the list with one finger, from the first man to the thirteenth, and there she is at the first again. “So nobody is short of anything,” she says. “I never heard of such an honest camp.” She asks whether she may copy it out, for the young ones.' }, when: { realm: 2, hours: [21, 3], done: [`${CAMP}.real`] },
     asks: ['By day they are partners. At night each of the thirteen creeps out to steal from the pit of the next man. Nobody ever has a thing to show for it, and nobody can think why. “Find out who has got my good trowel,” says Boss Lai. “Do not let them see you. They would be so embarrassed.”'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       at('pit1', 'A man climbs out of a pit with a trowel, and tiptoes off to the left.'),

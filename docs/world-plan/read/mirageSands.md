@@ -200,6 +200,7 @@ He is asleep on his feet, by a post.
 - *First:* Keep to the outside of the posts. If you hear something clever, it was not one of us.
 - *After 2 days of speaking with Warden Hao, the elder:* It is a post of honour. Potters’ Shade draws lots for it. I have won four times.
 - *After “Nine notes”:* I slept. Five hours. I dreamt that I was a chain.
+- **Ask about the other warden.** *(once you have brought out what you kept from something at The Throat)* I wrote to her. It was four pages. I asked her how she bears it. She has written back: ‘Sitting down.’ So I have asked for a stool. In all the time that there have been three of us, nobody had thought of it.
 
 **Nine notes** (from Foundation Establishment, 18:00 to 23:00, once a day)
 
@@ -585,6 +586,8 @@ He was a courier. He sells water, dear.
 - *After “Reach the bell”:* I once carried a letter over that in a storm, to a man who read it and said, ‘Oh, that.’ Forty years, and it is the one that I remember.
 - *After “Against the wind”:* Ten names! It looks well. I touch yours as I go by, for luck. It is still warm. That is the sun, I suppose.
 - **Why do you not move to the well?** *(after “Why it is so dear”)* It has been thought of. But then I should be a man sitting beside a well.
+- **Ask what the water costs now.** *(once you have brought out what you kept from something at The Hollow of the Xiong, if you chose “cup” in something at The Hollow of the Xiong)* Three stones. But now I tell them about a cup of ice that I once drank out of, and while I am telling it I pour. They say that it is the coldest water in the Sands. It is the same water. It is the cup that they are drinking.
+- **Tell him about the postman’s cart.** *(once you have brought out what you kept from “Against the wind”)* With a clock on it? Retired? So am I. I know exactly how that is done. I have sent him a line, by hand. It says, ‘Did they ever mend the flap on the third box?’ It has had me by the sleeve for thirty years, that flap.
 
 **Reach the bell** (from Foundation Establishment, 05:00 to 20:00, once a day)
 
@@ -607,6 +610,8 @@ When it blows, the dune is half as quick again, and you cannot see your knees. I
 *At the end:* You run into the bell with your head. It rings all over the country. There are nine names on the post, and Old Kuai’s is the fourth. He comes up with a hot nail for yours. He has to come up on his hands and knees, and does it as if it were the usual way.
 
 *Kept:* your name, burnt into the bell post.
+
+*It is good for something:* shown to fallenBattlefield:letterCart.xin: You tell Old Xin whose name is the fourth on that post, above yours. He stops the cart. “Kuai?” he says. “With the letters in his teeth? We had one of his come through here in the year of the flood. It had been bitten right through, and it was on time.”
 
 **Why it is so dear** (from Foundation Establishment, 04:00 to 09:00, after “Reach the bell”, only once)
 
@@ -748,6 +753,7 @@ A hollow with 30 dens. Foundation Establishment.
 - A very old fox is lying on it with her paws crossed. One of her ears is white. She does not bow back. But a small one behind her does, and falls off the stone.
 - *After “Unarmed, and with a present”:* She moves her tail to one side. That is where one sits.
 - *After “One true word”:* She opens one eye, and sees who it is. She goes on sleeping, rather more deeply than before.
+- *Once you have brought out what you kept from “One true word”:* She is asleep, with her paws crossed. On the horn of the saddle hangs a paper lantern as big as a plum. It has come a long way, and nobody here will say who brought it. / The small one behind her has been told not to look at it, and is looking at it.
 
 **Unarmed, and with a present** (from Foundation Establishment, 18:00 to 06:00, only once)
 
@@ -771,6 +777,8 @@ She does not speak, not as one speaks. She looks at you, and it is as if you had
    - **“Why did you not stay?”** She looks at the smallest one, and at the rest of them, rolling about in other people’s hats. Somebody had to go out and look for something to eat. When she came back it was sand.
 
 *Kept:* the name of the fox who said it.
+
+*It is good for something:* shown to soulValley:lanternVixenWood.vixen: You say the name, low, as it was given to you. All the lanterns in the wood lean over a little to one side. “With the white ear?” says Madam Xun. “That was my doing. I told her that it was only flour.” She pours out one cup more than there are people, and lets it stand.
 
 ### The court
 
@@ -915,6 +923,8 @@ By day they are partners. At night each of the thirteen creeps out to steal from
 *At the end:* You draw it for him in the sand, in a ring. “So if we all stayed in bed,” says Boss Lai slowly. He rubs it out. “No. They would only lie there.”
 
 *Kept:* a list of who stole what from whom.
+
+*It is good for something:* shown to fallenBattlefield:pickersRow.ren: Old Ren goes round the list with one finger, from the first man to the thirteenth, and there she is at the first again. “So nobody is short of anything,” she says. “I never heard of such an honest camp.” She asks whether she may copy it out, for the young ones.
 
 ### Yan Shouyi
 

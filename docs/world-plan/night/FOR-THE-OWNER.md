@@ -42,3 +42,13 @@ Collected through the night of 2026-12-24 from the writers' own doubts. The word
 - Willowmere's work already pays about as much a day as three kills there, which is the limit: no room for more paid work.
 - The scarf trader sells bloodvine and toad venom, which Willowmere's own market does not.
 - Left out: fewer bee stings, a ride on the drover's cart, fighting your way into Thornapple, a beast of your own in a pen, storms. Buffalo and crabs are only in the words.
+
+## Keepsakes that now do something (Blackwind Marsh, Cloudpiercer, Ember Wastes, Battlefield, Frostpeak, Kunlun, Mirage Sands)
+All 79 are shown to somebody, open something, mark a place, or stand on the shelf. To look at:
+- Seven that were only a feeling became things: three places at the Stubborn Hollow table are now a burnt spoon, a key on a string and dog
+  hairs; the place below the Man on the Last Step comes with a pear pip; the ninth flag's ribbon is half of it; the silent day has a wooden
+  tag; the masked hunter's "gone" leaves the drawing and "sit" leaves two small paper masks.
+- Two last lines were cut to fit: in "What it left" (the man telling people about the one that got away) and in "Only if you were going
+  that way" ("You tell him that they are gone").
+- The fox's true name is told to Madam Xun, who turns out to be an old friend. That friendship is new.
+- The umbrella points to Rain Cup Spring, since the rain stone it speaks of cannot be marked on the map.

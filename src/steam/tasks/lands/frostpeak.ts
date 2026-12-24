@@ -45,7 +45,7 @@ export const FROSTPEAK_TASKS: Task[] = [
 
   // ---- The Field of Unreturned Swords
   {
-    id: `${L}:fieldOfUnreturnedSwords.tags`, title: 'Three tags', land: L, keep: 'a charm for a flying sword', when: { hours: [6, 18] },
+    id: `${L}:fieldOfUnreturnedSwords.tags`, title: 'Three tags', land: L, keep: 'a charm for a flying sword', use: { is: 'show', to: `${L}:kiteJump.sparrow`, says: 'Little Sparrow puts her hand through the loop, and pulls, and then pulls harder. “Does it hold on to you, or do you hold on to it?” she says. You say that it is both. She looks at the end of the ramp, and takes it off again. “I was only asking,” she says.' }, when: { hours: [6, 18] },
     asks: ['When somebody falls off a flying sword, the sword comes down here, and the sect sends a tag to tie to it. The wind had three of them off last night. “Do it in the order I read them,” says Keeper Hong. “I lose my place.”'],
     parts: [{ is: 'solve', says: '“Lu Ning. Would not stop biting things when he was nervous.” Then: “He Yao. Left-handed, and threw it at people.” Then: “Small Song. Her brother made her promise to hold on.”', right: ['teeth', 'left', 'strap'], wrong: '“No, no,” says Keeper Hong. “He would be mortified.” You take all three tags off and begin again.', turns: [
       { id: 'gold', label: 'A hilt bound in gold wire' }, { id: 'left', label: 'A hilt worn on the wrong side, and dented' }, { id: 'strap', label: 'A hilt with a loop for the wrist' }, { id: 'plain', label: 'A hilt with nothing special about it' }, { id: 'teeth', label: 'A hilt with small marks in the leather' },
@@ -136,7 +136,7 @@ export const FROSTPEAK_TASKS: Task[] = [
     end: 'The third arrow is in the straw before you have thought about it. “That one,” says Master Rao. “Whoever shot that one, bring them back tomorrow.”',
   },
   {
-    id: `${L}:courtOfTheKangFamily.cousins`, title: 'Two cousins and a chair', land: L, keep: { yi: 'a horseshoe from Kang Yi', shuo: 'a horseshoe from Kang Shuo', both: 'half a horseshoe, with the other half promised' }, when: { done: [`${L}:courtOfTheKangFamily.table`] },
+    id: `${L}:courtOfTheKangFamily.cousins`, title: 'Two cousins and a chair', land: L, keep: { yi: 'a horseshoe from Kang Yi', shuo: 'a horseshoe from Kang Shuo', both: 'half a horseshoe, with the other half promised' }, use: { yi: { is: 'map', place: 'southernWilds:tentsOfLongGrass', name: 'The Tents of Long Grass' }, shuo: { is: 'show', to: `${L}:courtOfTheKangFamily.hai`, says: 'Groom Hai turns it over. “That is off the one that he gave to the man who was sad,” he says. “It came back last week, with the man on it. He was better, and he wished to return the horse.” He hands you the shoe. “In all my time nobody has ever returned a horse,” he says.' }, both: { is: 'show', to: `${L}:courtOfTheKangFamily.grandmother`, says: 'Grandmother Kang puts down her bowl, feels about in her sleeve, and lays the other half next to yours. They fit. “I have had that by me for more than fifty years,” she says, “in case anybody should ask.” She puts hers away again. “Eat something,” she says.' } }, when: { done: [`${L}:courtOfTheKangFamily.table`] },
     asks: ['Old Master Kang means to give up the big chair in the spring. He has two grandchildren who could have it, born in the same week. They have stopped speaking, and have both begun to be very polite to the grooms.'],
     parts: [
       { is: 'marks', says: 'Go round, and listen.', marks: [
@@ -145,7 +145,7 @@ export const FROSTPEAK_TASKS: Task[] = [
         at('groom', '“She buys them, and he gets them to eat,” says Groom Hai. “I have said so for years, to the horses.”'),
       ] },
       { is: 'choose', says: 'Old Master Kang has had your chair put next to his. “You are not family,” he says, “so you cannot be cut off. Who?”', options: [
-        { id: 'yi', label: 'Kang Yi', says: 'She goes red, and then she sends for the accounts. The first thing that she puts her name to is a line for “horses, given away, one a year”. She has written her cousin’s name beside it.' },
+        { id: 'yi', label: 'Kang Yi', says: 'She goes red, and then she sends for the accounts. The first thing that she puts her name to is a line for “horses, given away, one a year”. She has written her cousin’s name beside it. The horseshoe that she gives you has a tent stamped on the inside, for wherever it is that she buys.' },
         { id: 'shuo', label: 'Kang Shuo', says: 'He sits down in the chair and gets up again at once. “There is something under the cushion,” he says. It is thirty years of unpaid bills. By the evening he has gone to find Yi. He took her a horse.' },
         { id: 'both', label: 'Buy a longer chair', says: 'There is a dreadful silence, and then Old Master Kang’s wife, who has not said anything since the soup, says that she has been sitting on half of his for fifty-one years, and that nobody noticed.' },
       ] },
@@ -154,7 +154,7 @@ export const FROSTPEAK_TASKS: Task[] = [
 
   // ---- The Man With the Paper Umbrella
   {
-    id: `${L}:manWithThePaperUmbrella.rains`, title: 'Seven rains', land: L, keep: 'a paper umbrella', gives: { insight: 'rain' }, when: { sky: ['snow'] },
+    id: `${L}:manWithThePaperUmbrella.rains`, title: 'Seven rains', land: L, keep: 'a paper umbrella', use: { is: 'map', place: 'willowmere:rainCupSpring', name: 'Rain Cup Spring' }, gives: { insight: 'rain' }, when: { sky: ['snow'] },
     asks: ['On the range it is snow, and in Willowmere it is rain, and over this field it has not made up its mind. In the middle of the field is a man with a paper umbrella, and round him a dry circle. He moves over. There is just room for two.'],
     parts: [
       { is: 'choose', says: '“Is it far,” he says, “where you are going?”', options: [
@@ -189,7 +189,7 @@ export const FROSTPEAK_TASKS: Task[] = [
         { id: 'ask', label: 'Would you?', says: 'He opens his mouth, and shuts it. In six rains, nobody has ever asked him anything. He thinks about it with his whole face.' },
       ] },
     ],
-    end: 'He puts the handle in your hand and walks away over the field, bareheaded, not fast. He is getting wet, and he holds his face up to it.',
+    end: 'He puts the handle in your hand and walks away over the field, bareheaded, not fast. He is getting wet, and he holds his face up to it. On the inside of the paper, small and in good ink, somebody has drawn a spring under a leaning roof, and a cup on a chain.',
   },
 
   // ---- Lowthaw
@@ -286,7 +286,7 @@ export const FROSTPEAK_TASKS: Task[] = [
     end: '“You are the first since the peddler,” she says. “I was not born for the peddler. Would you mind if I shouted? I have been practising.” She shouts. Thirty people come out to look at you, and somebody drops a plate.',
   },
   {
-    id: `${L}:hollowOfTheXiong.carve`, title: 'Ice that does not melt', land: L, keep: { hare: 'a hare of ice that does not melt', cup: 'a cup of ice that does not melt', door: 'a very small door of ice that does not melt' }, when: { realm: 2, done: [`${L}:hollowOfTheXiong.smoke`] },
+    id: `${L}:hollowOfTheXiong.carve`, title: 'Ice that does not melt', land: L, keep: { hare: 'a hare of ice that does not melt', cup: 'a cup of ice that does not melt', door: 'a very small door of ice that does not melt' }, use: { hare: { is: 'shelf', line: 'A hare of ice, sitting up, with one ear bent. You have put a cloth under it, and the cloth has never been wet. On hot days people come in to stand near it, and talk about something else.' }, cup: { is: 'show', to: 'mirageSands:duneThatRuns.kuai', says: 'Old Kuai pours three stones’ worth of water into it, and waits, and drinks it. He holds it in his mouth for a long time before he lets it go down. “All these years I have been robbing people,” he says, “and that is what they thought they were paying for.”' }, door: { is: 'opens', at: `${L}:lastchimney.thresholds`, says: 'You set it on the last threshold, the one by the chimney. It is as high as your thumb, and it opens and shuts. The wind comes up through the orchard as far as the little door, stops there, and goes round.' } }, when: { realm: 2, done: [`${L}:hollowOfTheXiong.smoke`] },
     asks: ['“It is only ice,” says Xiong Heng. “It does not melt because nobody has frightened it. You carve it as though you had all day. If you have not got all day, come back when you have.”'],
     parts: [
       { is: 'marks', says: 'Choose your block by laying your bare hand on it. Do not press.', inOrder: true, marks: [at('hand1', 'It sticks to you. That one is still angry about something.'), at('hand2', 'It is wet at once. That one gives in too soon.'), { id: 'hand3', after: 15, says: 'Nothing happens. You and the ice are both waiting to see what the other will do. Xiong Heng nods.' }] },
@@ -409,7 +409,7 @@ export const FROSTPEAK_TASKS: Task[] = [
 
   // ---- The Lotus Steps
   {
-    id: `${L}:lotusSteps.bed`, title: 'Bed nine', land: L, keep: 'a snow lotus of your own growing, dried', when: { realm: 2, hours: [6, 19] },
+    id: `${L}:lotusSteps.bed`, title: 'Bed nine', land: L, keep: 'a snow lotus of your own growing, dried', use: { is: 'show', to: 'cloudpiercer:stillrainMonastery.sheng', says: 'Brother Ansheng does not reach for it at once. “You grew this,” he says. “One can tell. The picked ones look surprised.” He lays it in the drawer with the jade for as long as it takes to drink a cup of tea, so that it may hear how quiet it is in there, and gives it back to you.' }, when: { realm: 2, hours: [6, 19] },
     asks: ['“Everybody who comes would like to pick one,” says Brother An. “Would you like to grow one? It is the same flower, but you will not enjoy it so much. You will be worrying.”'],
     parts: [
       { is: 'marks', says: 'Take the snow off the leaves with the feather. Do not blow. They think that it is spring.', holding: 'feather', marks: [{ id: 'leaf1' }, { id: 'leaf2' }, at('leaf3', 'There is a beetle asleep on this one, with snow on it. You do the leaf, and then you do the beetle.'), { id: 'leaf4' }, { id: 'leaf5' }, at('leaf6', '“You were talking to it,” says Brother An. You had thought that you were breathing.')], spoilt: { pressed: 'You leaned on it. A leaf that thick should not snap like a biscuit, and it does. Brother An takes it indoors to put a splint on it. Begin again.' } },
@@ -452,7 +452,7 @@ export const FROSTPEAK_TASKS: Task[] = [
     end: 'You have it. He puts his palms together, and then with one finger he adds something small on the end. You ask the pilgrims’ cook about it afterwards. It is a comment on your accent.',
   },
   {
-    id: `${L}:templeOfTheFallingWater.boat`, title: 'A boat over the falls', land: L, keep: 'a paper boat with most of the words gone',
+    id: `${L}:templeOfTheFallingWater.boat`, title: 'A boat over the falls', land: L, keep: 'a paper boat with most of the words gone', use: { is: 'shelf', line: 'A paper boat with three words left on it. On a wet day they say something different. You have never held it up to the light to look for the others.' },
     asks: ['On the altar, which is a boat, is a pile of paper to make boats with. A board says, in four languages and one drawing: “Write it. Fold it. Let go of it. At Snowmelt they keep the ones that arrive.”'],
     parts: [
       { is: 'choose', says: 'You have the brush. What do you write?', options: [
@@ -522,7 +522,7 @@ export const FROSTPEAK_TASKS: Task[] = [
     end: '“Oh, you are only a person,” she says. She is called Pan Ruolan. She points down the valley, to one yellow window. “My great-grandmother sits there. She was the last to leave. Every night she looks up here and says, ‘Good, there is somebody in.’ So there has to be.”',
   },
   {
-    id: `${L}:lastchimney.tell`, title: 'What the family thinks', land: L, keep: { mother: 'the key of a house without a door', quiet: 'the key of a house without a door', carry: 'the key of a house without a door' }, when: { done: [`${L}:lastchimney.night`] },
+    id: `${L}:lastchimney.tell`, title: 'What the family thinks', land: L, keep: { mother: 'the key of a house without a door', quiet: 'the key of a house without a door', carry: 'the key of a house without a door' }, use: { mother: { is: 'opens', at: `${L}:lastchimney.hearth`, says: 'You hang the key on a nail in the chimney, where the door would be if there were a wall for it to be in. By evening there is a cloth over it, against the soot. That is not Ruolan’s work. She would not have thought of the soot.' }, quiet: { is: 'show', to: `${L}:lastchimney.ruolan`, says: 'Ruolan knows that key. It has hung by the window for as long as she can remember, and she was always told that it was for the clock. “We have never had a clock,” she says slowly. She turns it over, and puts one more piece of wood on the fire.' }, carry: { is: 'shelf', line: 'The key of a house without a door. You have it from an old, old woman that it sticks a little, and that one has to lift. Now and then you take it down and lift it, to keep in practice.' } }, when: { done: [`${L}:lastchimney.night`] },
     asks: ['In Snowmelt they know only that Ruolan goes out at dusk and comes home at midnight smelling of smoke. Her mother has worked out that it is a charcoal burner. She has got as far as wondering what to wear to the wedding. She asks you, straight out, whether you have seen him.'],
     parts: [{ is: 'choose', says: 'Ruolan has gone white over her soup. The old, old woman by the window has not turned round.', options: [
       { id: 'mother', label: 'Tell her what the fire is for', says: 'Her mother sits down with her apron over her face. Then she gets up and begins to be angry about the wood: the girl has been burning pine, it spits, the good ash is behind the shed. The next evening two lights go up through the orchard.' },
@@ -587,7 +587,7 @@ export const FROSTPEAK_TASKS: Task[] = [
     end: 'You lie on the ledge with your heart going. A foot from your nose there is a scratch in the ice, where somebody else’s fingers went by.',
   },
   {
-    id: `${L}:blueThroat.glove`, title: 'The other glove', land: L, keep: 'a jade slip that was inside a glove', when: { realm: 2, done: [`${L}:blueThroat.slide`] },
+    id: `${L}:blueThroat.glove`, title: 'The other glove', land: L, keep: 'a jade slip that was inside a glove', use: { is: 'show', to: `${L}:threeBlanketHouse.guo`, says: 'Smith Guo reads it standing up, with the hammer still in his hand. “I had forgotten that I was so polite,” he says. He counts something over on eight fingers, and has to go round a good many times. “A hundred and twelve,” he says. “I did the last ten with a belt buckle.”' }, when: { realm: 2, done: [`${L}:blueThroat.slide`] },
     asks: ['If the one is up there, the other ought to be further in. It cannot have been a good day. The ice is very quiet, and quite blue, and the light in it seems to be coming from you.'],
     parts: [
       { is: 'marks', says: 'Go in along the wall, below the ledge.', inOrder: true, marks: [
@@ -602,7 +602,7 @@ export const FROSTPEAK_TASKS: Task[] = [
 
   // ---- The Roc's Sill
   {
-    id: `${L}:rocsSill.feather`, title: 'Before it goes over the edge', land: L, keep: 'a pin feather of a thunder roc', when: { realm: 3 },
+    id: `${L}:rocsSill.feather`, title: 'Before it goes over the edge', land: L, keep: 'a pin feather of a thunder roc', use: { is: 'show', to: `${L}:thunderTerrace.ji`, says: 'Brother Ji holds the back of his hand to it, and every hair stands up. He counts under his breath. The feather gives a very small crack, like a knuckle. “One,” says Brother Ji, and writes it down. He looks a good deal happier than the weather allows.' }, when: { realm: 3 },
     asks: ['The nest is made of whole pine trees, and the two that made it are asleep in it. When one of them breathes, your hat moves. A feather as long as a boat has come loose, and is sliding down the wind towards you, and past you.'],
     parts: [{ is: 'marks', inOrder: true, within: 45, marks: [{ id: 'drift1', says: 'It lifts just as you get there, as if somebody had pulled a string.' }, { id: 'drift2' }, { id: 'drift3', says: 'Your hair is standing on end. The feather crackles.' }, { id: 'edge' }], spoilt: { upwind: 'You crossed in front of the nest, and the wind took the smell of you along. One eye has opened. It is about the size of a door. You lie down flat and are a stone until it shuts.' } }],
     end: 'You have it by the last hand’s breadth. It pulls. For a moment there is some doubt about which of you is holding the other. Then a small one shakes loose from the quill, no longer than your arm, and you let the big one go.',
@@ -656,7 +656,7 @@ export const FROSTPEAK_TASKS: Task[] = [
     end: 'You come down inside the last ring, on your feet, run six steps, and sit down. It is a long walk back up to the ramp. Halfway there you notice that you are not walking.',
   },
   {
-    id: `${L}:kiteJump.line`, title: 'Luo Qingtian’s line', land: L, keep: 'a ribbon off Luo Qingtian’s kite', when: { realm: 1, sky: ['clear'], hours: [7, 18], done: [`${L}:kiteJump.three`] },
+    id: `${L}:kiteJump.line`, title: 'Luo Qingtian’s line', land: L, keep: 'a ribbon off Luo Qingtian’s kite', use: { is: 'show', to: 'cloudpiercer:nineGaps.shuo', says: 'Instructor Shuo winds the ribbon round his finger. “He leans too early,” he says. “It is all in the creases.” You say that he did it for nine years, and tells everybody so. Shuo looks across at the seventh gap. “Does he teach?” he says, as if it did not matter to him.' }, when: { realm: 1, sky: ['clear'], hours: [7, 18], done: [`${L}:kiteJump.three`] },
     asks: ['On clear days there is one more mark: a long scratch, far out, where the slope falls away for good. “That is mine,” says Luo Qingtian. “I did it three winters ago, showing off. I have not got that far since. I should like somebody else to have the trouble of it.”'],
     parts: [{ is: 'marks', inOrder: true, within: 50, holding: 'kite', marks: [{ id: 'ramp' }, { id: 'lift', says: '“Wait for it!” he is shouting. “Wait for it! NOW!”' }, { id: 'turn' }, { id: 'line' }], spoilt: { landed: 'You are short of it by a house. He has come down beside you before you have your head out of the snow. “Everybody leans too early,” he says. “I did it for nine years.”' } }],
     end: 'You are over it by the length of a boot. He lies down on his face to measure. Then he gets up, and takes the ribbon off his kite, and scratches out his own line with his heel, and you have never seen anybody so pleased.',
@@ -748,7 +748,7 @@ export const FROSTPEAK_TASKS: Task[] = [
     end: 'At the Three Blanket House they climb down, stiffly, and remark on the mildness of the evening. Not one of them says thank you. But each of them, on his way in, puts out a hand and stops one of the bells, very gently, as one takes leave of a person.',
   },
   {
-    id: `${L}:sledOfLittleBells.hand`, title: 'Whose hand is this?', land: L, keep: 'a pair of gloves that fits', when: { done: [`${L}:sledOfLittleBells.gloves`] },
+    id: `${L}:sledOfLittleBells.hand`, title: 'Whose hand is this?', land: L, keep: 'a pair of gloves that fits', use: { is: 'show', to: `${L}:hollowOfTheXiong.watch`, says: 'Xiong Que has only read about this part. You take off the green one, and hold out your hand. She thinks, and takes hold of it, and shakes it once, hard, like a mat. “And then?” she says. You say that that is all. “It is very good,” says Xiong Que. “One would not think of it by oneself.”' }, when: { done: [`${L}:sledOfLittleBells.gloves`] },
     asks: ['Under the seat of the sled is a sack with two hundred gloves in it, all of them odd. “Now you,” says Granny Mo. “Do not tell me anything. Give me a hand, and look at the deer.”'],
     parts: [{ is: 'choose', says: 'Her own hands are bare. She has given everything away that was her size. Which do you hold out?', options: [
       { id: 'sword', label: 'The one that does the work', says: 'She presses the hard places with her thumb, one after another, like somebody reading. “This one has not been told that it is good,” she says. Her arm goes into the sack to the shoulder, and stays there for some time.' },

@@ -26,6 +26,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
         ],
         asks: [
           { id: 'why', ask: 'What is up there?', says: 'Grass, mostly. Monks who buy water. Some robes on sticks. It is the longest way round to anywhere, and it is a good deal shorter if you start from here.' },
+          { id: 'weigh', ask: 'Ask what you weigh today', says: 'A barrel and a half, on the flat. A quarter less when you have just been up at Shuo’s. I put the other basket down to it, and it came out right. I have not told anybody. They would all want to be it.', when: [{ used: `${LAND}:nineGaps.nine` }] },
         ],
       },
       {
@@ -36,6 +37,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
           { says: 'Snow is free of duty. I looked it up. I looked up hail as well, while I was there.', sky: ['snow'] },
           { says: 'You are in the book. I showed the page to Host Tu. I hope that you do not mind. I held my thumb over the amount.', when: [{ did: id('lowcloudLanding', 'declare') }] },
         ],
+        asks: [{ id: 'nine', ask: 'Ask about the nine smugglers', says: 'I have copied it into the book, under ‘Elsewhere’. It is the best page in there. Host Tu has asked to hear it twice. At the place where they count the blankets, I lower my voice.', when: [{ used: 'kunlun:nightWinch.choose' }, { chose: 'kunlun:nightWinch.choose', as: 'report' }] }],
       },
       {
         id: 'fu', name: 'Fu Niang', who: 'She carries water up to Stillrain.', look: 'townswoman',
@@ -83,6 +85,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
         id: 'book', name: 'The customs book', use: 'Read the last nineteen years', text: [
           { says: ['“First year. Rope, rice, salt. One forged permit. It was my own. I had filled it in wrongly.”', '“Eighth year. A man declared a grievance. Told him there is no duty on those, if they are for his own use.”', '“Twelfth year. Nothing. Fine weather.”', '“Nineteenth year. Cheese.”'] },
           { says: ['There is a new page. At the top is your name, very straight, and under it what you declared. He has ruled a double line beneath, as one does at the end of a good year.', 'Then he has begun the next page, and written only the date, and left the rest of it free.'], when: [{ did: id('lowcloudLanding', 'declare') }] },
+          { says: ['Behind your page a second sheet has been pinned in, rather wet. It is your own form, “In transit”. It came up from Saltgrass in a crab pot.', 'He has not written “Arrived” on it. He has written “No longer with the sender”, and stamped it, once, and quite straight.'], when: [{ used: `${LAND}:lowcloudLanding.declare` }, { chose: `${LAND}:lowcloudLanding.declare`, as: 'heavy' }] },
         ],
       },
       { id: 'quay', name: 'The end of the quay', use: 'Sit down here', text: [{ says: ['The whole tableland hangs over you with cloud along its edge. A thin rain comes down from it which is mostly gone before it arrives.'] }], seat: 'The rope hums when a basket passes, on two notes, and the lower one is the one with people in it.' },
@@ -122,6 +125,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
         lines: [
           { says: 'I have never been rained on. I came up here when I was very small, and it was a dry day. Do not tell the others.' },
           { says: 'I put my own foot next to one of them. Only next to it. Brother Jue says six more years, if I eat.', when: [{ did: id('stillrainMonastery', 'cistern') }] },
+          { says: 'I have been rained on. It was one drop, and it was from above the roof, so I did not know whether it counts. I have asked. Brother Jue says that it counts.', when: [{ used: `${LAND}:stillrainMonastery.upper` }] },
           { says: 'Did you know that it starts as snow? All of it? Brother Jue says so. It changes its mind on the way down.', sky: ['snow'] },
         ],
       },
@@ -134,6 +138,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
         asks: [
           { id: 'pill', ask: 'How do you make your Heart-Calming Pill?', says: 'Two Soul-Calming Orchids, one Snow Lotus, one piece of Frost Jade. The jade goes in first, by itself, so that the others come into a room that is quiet already. Most people keep it for last, because it was dear. Then they wonder why the pill is anxious.' },
           { id: 'calm', ask: 'And if there is no pill?', says: 'Then somebody sits with them. It takes longer, and you cannot sell it. It is the older recipe, though. We only wrote the other one down because nobody had the time.', when: [{ met: 'sheng', days: 2 }] },
+          { id: 'lotus', ask: 'Ask what he learned from the lotus', says: 'I have changed the recipe. Where it said ‘one Snow Lotus’, it now says ‘one Snow Lotus, and ask who sat with it’. Half the pills come out better for it. The other half I no longer make.', when: [{ used: 'frostpeak:lotusSteps.bed' }] },
         ],
       },
       {
@@ -202,6 +207,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
           { says: 'It does not hurt. It is as if you went to say a word you have always known, and there was only a place where it used to be.', when: [{ met: 'min', days: 2 }] },
           { says: 'I sat with my hands in my lap this evening, the way she had you do it. The cloth moved. Only a little. I have not told her.', when: [{ did: id('quSilkCourt', 'loom') }, { met: 'min', days: 3 }] },
         ],
+        asks: [{ id: 'silk', ask: 'Ask about the thread in the grey silk', says: 'I think about it when I ought to be adding up. It went wrong there, and they wove on, and now it is only the place where it went wrong. I had not known that one was allowed to weave on.', when: [{ used: 'blackwindMarsh:quietLoomHouse.weave' }] }],
       },
     ],
     things: [
@@ -224,6 +230,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
         ],
         asks: [
           { id: 'tea', ask: 'Where do you get your tea?', says: 'At the foot of the stair they give every climber a cup of it. Some are too frightened to drink. The apes bring those up to me. They spill less than you would think.' },
+          { id: 'nineteen', ask: 'Ask about the nineteen', says: 'I heard them the whole way up. It took them sixty-one years, and they talked about doorsteps. Hardly anybody has come by since who talked about something that he could do. When I hear a chisel, I still lift my feet a little.', when: [{ used: `${LAND}:stairThatGoesDown.tablet` }] },
         ],
       },
     ],
@@ -272,6 +279,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
           { says: 'You bounce more than you would expect. The apes seemed quite surprised.' },
           { says: 'She sent me a letter, the lady I let pass. From the top. It says ‘Thank you’. There was room for more.', when: [{ met: 'luo', days: 3 }] },
         ],
+        asks: [{ id: 'apes', ask: 'Ask what he thinks of the apes now', says: 'I am going up that way again as soon as the arm is out of this. I shall take them pears. Bruised ones, was it? I have bruises enough for all of us. I may just take myself.', when: [{ used: `${LAND}:apesWinery.fruit` }] }],
       },
       {
         id: 'pu', name: 'Brother Pu', who: 'He is going up tomorrow.', look: 'monk',
@@ -381,6 +389,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
         ],
         asks: [
           { id: 'first', ask: 'How did you learn it?', says: 'From a man who had never fallen. He was wonderful to watch. In three years he could not tell me one useful thing. So I thought: when I have a school, I shall begin with the falling.' },
+          { id: 'kite', ask: 'Ask about the Kite Rider', says: 'He has written! It is mostly about a cloud. At the end he asks what I do about the seventh. I wrote back, ‘I fall off it.’ He has sent me a drawing of how he would fall off it, and it is much better than my way.', when: [{ used: 'frostpeak:kiteJump.line' }] },
         ],
       },
     ],
@@ -404,6 +413,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
           { id: 'ladder', ask: 'Why does the ladder stop halfway?', says: 'I sawed off the lower half. A man had come up it to ask me whether he should marry. I told him to go down and ask her.' },
           { id: 'star', ask: 'What do the stars say about me?', says: 'That you are standing on an old woman’s roof in the middle of the night. They are very accurate. People come for the rest of it, and that is only their own voices with a good echo.', when: [{ met: 'yin', days: 2 }] },
           { id: 'nine', ask: 'Does the Nine Star Pavilion want these?', says: 'They write every spring. They call me ‘honoured colleague’ and ask for copies. They have a hundred people down there, and a machine. I have two eyes and no cloud. I send them last year’s.', when: [{ did: id('starNeedle', 'ring') }] },
+          { id: 'pair', ask: 'Ask about the man on the stair', says: 'From here he is one dot. Since you brought me that pip I draw him as two, very close together, and the second one is not always there. We have a sign for stars that do that. I had never had to use it for a person.', when: [{ used: `${LAND}:manOnTheLastStep.nothing` }] },
         ],
       },
     ],
@@ -441,7 +451,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
     ],
     things: [
       { id: 'stone', name: 'The flat stone', use: 'Sit down on it', offers: [id('cloudfall', 'stand')], text: [{ says: ['One flat stone, three hundred metres of edge, and the sea somewhere under it. Someone has scratched marks on the stone, a few for every year: the days on which it came, and beside those, much closer together, the days on which they did.'] }], seat: 'When the cloud is full you sit on the bank of it. When it is not, you sit where the bank would be.' },
-      { id: 'edge', name: 'The edge', use: 'Look over', offers: [id('cloudfall', 'ledge')], text: [{ says: ['Wet rock, going down for longer than you care to look at it. A long way below somebody has washing out, and is looking up at you with a hand over her eyes. Neither of you waves. You have not been introduced.'] }] },
+      { id: 'edge', name: 'The edge', use: 'Look over', offers: [id('cloudfall', 'ledge')], text: [{ says: ['Wet rock, going down for longer than you care to look at it. A long way below somebody has washing out, and is looking up at you with a hand over her eyes. Neither of you waves. You have not been introduced.'] }, { says: ['Wet rock, going down for longer than you care to look at it. A long way below, somebody has washing out, and among the shirts there is a sheet of paper on the line, with a peg at each corner. She has seen you looking. This time she waves.'], when: [{ used: `${LAND}:lowcloudLanding.declare` }, { chose: `${LAND}:lowcloudLanding.declare`, as: 'heavy' }] }] },
     ],
   },
   {
@@ -530,6 +540,7 @@ export const CLOUDPIERCER_SPOTS: Spot[] = [
           { says: 'There is an examination question this year about a queen in a chest. I did not set it. They did, and I am looking forward to the answers.', when: [{ chose: id('undercliff', 'lesson'), as: 'back' }] },
           { says: 'I have forty pages left. I have had forty pages left for eleven years. It is a very good book, and once I have read them it will be over.', when: [{ did: id('undercliff', 'overdue') }] },
         ],
+        asks: [{ id: 'pages', ask: 'Ask about his last forty pages', says: 'I have read one of them. Nothing fell down. So there are thirty-nine. I thought that I would take one every spring, on a fine day, with the door open.', when: [{ used: 'kunlun:ropeBasketLibrary.second' }] }],
       },
       {
         id: 'lu', name: 'Host Lu', who: 'He keeps the inn by the ropeyard.', look: 'host', serves: ['restaurant', 'bed'],

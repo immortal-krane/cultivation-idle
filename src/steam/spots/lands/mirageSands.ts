@@ -84,6 +84,7 @@ export const MIRAGE_SANDS_SPOTS: Spot[] = [
           { says: 'It is a post of honour. Potters’ Shade draws lots for it. I have won four times.', when: [{ met: 'hao', days: 2 }] },
           { says: 'I slept. Five hours. I dreamt that I was a chain.', when: [{ did: `${KILN}.watch` }] },
         ],
+        asks: [{ id: 'stool', ask: 'Ask about the other warden', says: 'I wrote to her. It was four pages. I asked her how she bears it. She has written back: ‘Sitting down.’ So I have asked for a stool. In all the time that there have been three of us, nobody had thought of it.', when: [{ used: 'emberWastes:throat.nine' }] }],
       },
       {
         id: 'xi', name: 'Mrs Xi', who: 'She has the forge, and her uncle’s hammer.', look: 'townswoman', offers: [`${KILN}.chain`],
@@ -237,7 +238,7 @@ export const MIRAGE_SANDS_SPOTS: Spot[] = [
         { says: 'I once carried a letter over that in a storm, to a man who read it and said, ‘Oh, that.’ Forty years, and it is the one that I remember.', when: [{ did: `${DUNE}.bell` }] },
         { says: 'Ten names! It looks well. I touch yours as I go by, for luck. It is still warm. That is the sun, I suppose.', when: [{ did: `${DUNE}.dust` }] },
       ],
-      asks: [{ id: 'why', ask: 'Why do you not move to the well?', says: 'It has been thought of. But then I should be a man sitting beside a well.', when: [{ did: `${DUNE}.price` }] }],
+      asks: [{ id: 'why', ask: 'Why do you not move to the well?', says: 'It has been thought of. But then I should be a man sitting beside a well.', when: [{ did: `${DUNE}.price` }] }, { id: 'price', ask: 'Ask what the water costs now', says: 'Three stones. But now I tell them about a cup of ice that I once drank out of, and while I am telling it I pour. They say that it is the coldest water in the Sands. It is the same water. It is the cup that they are drinking.', when: [{ used: 'frostpeak:hollowOfTheXiong.carve' }, { chose: 'frostpeak:hollowOfTheXiong.carve', as: 'cup' }] }, { id: 'postman', ask: 'Tell him about the postman’s cart', says: 'With a clock on it? Retired? So am I. I know exactly how that is done. I have sent him a line, by hand. It says, ‘Did they ever mend the flap on the third box?’ It has had me by the sleeve for thirty years, that flap.', when: [{ used: `${L}:duneThatRuns.dust` }] }],
     }],
     things: [
       { id: 'dune', name: 'The dune', use: 'Watch it for a while', text: [{ says: ['It is running without going anywhere, with a noise like someone pouring rice. A lizard is going up it. The lizard has the look of having been there for some time.'] }] },
@@ -300,6 +301,7 @@ export const MIRAGE_SANDS_SPOTS: Spot[] = [
         { says: ['A very old fox is lying on it with her paws crossed. One of her ears is white. She does not bow back. But a small one behind her does, and falls off the stone.'] },
         { says: ['She moves her tail to one side. That is where one sits.'], when: [{ did: `${FOXES}.gift` }] },
         { says: ['She opens one eye, and sees who it is. She goes on sleeping, rather more deeply than before.'], when: [{ did: `${FOXES}.word` }] },
+        { says: ['She is asleep, with her paws crossed. On the horn of the saddle hangs a paper lantern as big as a plum. It has come a long way, and nobody here will say who brought it.', 'The small one behind her has been told not to look at it, and is looking at it.'], when: [{ used: `${L}:courtOfSmallFoxes.word` }] },
       ] },
       { id: 'court', name: 'The court', use: 'Take your place', hidden: { until: [{ did: `${FOXES}.gift` }] }, offers: [`${FOXES}.hat`], seat: 'Nothing that you see here is so, and they all know it, and you know it, and are among friends. It is very restful.', text: [{ says: ['Forty foxes sit in rows by rank. Rank goes by hats. There is a general’s, two bonnets, a lampshade, and something that was a tea cosy.', 'They hunt nobody. They would like it to be said on the Glass Dunes, where people come with bows, that they had noticed.'] }] },
     ],

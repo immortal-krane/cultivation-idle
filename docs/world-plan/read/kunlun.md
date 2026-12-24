@@ -97,6 +97,8 @@ Dou Mian spins in the warm, by the dye house wall. Cold wool cracks. “Two turn
 
 *Kept:* a padded lining of iron wool.
 
+*It is good for something:* shown to frostpeak:fourthWall.sergeant: The drill sergeant knocks on your chest with a knuckle that is not quite there, and listens to it. “Dou wool,” he says. “They wrote that it was on its way.” He walks round you, once. “Four hundred years,” he says. “It is good work. I take back what I said about them.”
+
 ### Dou Hong
 
 She has the dye house. Her hands are red to the elbow.
@@ -345,6 +347,8 @@ It has eleven pages. Kang says that it takes three days, and that he once knew a
 
 *Kept:* a library slip with your name on it, and no date to be back.
 
+*It is good for something:* shown to cloudpiercer:undercliff.fei: Teacher Fei reads the slip, and then the place where the date ought to be. “There is no date on it,” he says. You say that there is not. He sits down on one of the small benches, with his knees up to his ears. “One can simply go on having it?” he says. “They do that?”
+
 **A nick on the spine** (after “By Somebody Less Sure”, only once)
 
 The Fallen Sect marked its books, and the list of the marks is lost. Some of its books have ended up here, sold by miners by the weight. Kang does not know which. You have seen things in the Broken Halls. He would be glad of your eyes.
@@ -397,6 +401,7 @@ One shrine, one bench. Everyone.
 
 - A box, a lid, and no god anywhere. Where the god would be there is a small mirror of polished tin, hung rather low, so that it does for children.
 - *After “Take one and leave one”:* A pair of mittens on a string, and a note: “I have hands like shovels. They will fit somebody.” You try them. They will fit somebody.
+- *Once you have brought out what you kept from “Fill the bag”:* The lid, the tin mirror, and under it what people have left. Your coin is not there. In its place lies a good horn button, with a note. / “I had the coin for the ferry. They would not take it from me either. I have left it at the other end, in case.”
 
 **Take one and leave one** (only once)
 
@@ -453,6 +458,7 @@ He knows that there is water. He has nine dry holes.
 - *First:* Mind that one. And that one. If you come to a plank, do not trust it, that is the fourth.
 - *After 2 days of speaking with Well digger Ma:* People laugh. Let them. I have found nine places where there is no water, and nobody in this land can say as much.
 - *After “Where the tenth goes”:* Listen to it! No, listen. That is me, letting down the bucket. That is it hitting something. I get up at night to do that.
+- **Ask about the old town’s cistern.** *(once you have brought out what you kept from something at Old Cloudsaddle)* I have written to their elders. I wrote: you had the right place, it was only the wrong year. I used to say that to myself, down in the ninth. Now they ask whether I would come and look at the new one. A town! I have had to buy a hat.
 
 **A turn on the windlass** (06:00 to 18:00, once a day)
 
@@ -504,6 +510,8 @@ Ma has a hazel stick, a father, a grandfather and a system. In all these years t
 
 *Kept:* your name on the rim of a well that works.
 
+*It is good for something:* used at kunlun:wellDiggersHouse.holes: Ma steps back from the rope of the tenth. Anybody with a name on the rim lets down the bucket for himself. Nobody had told you so, since nobody had thought that it wanted saying. You let it down, and it hits something.
+
 ### Hou Xiulan
 
 His wife. She fetches the water from the pavilion, two hours there and back.
@@ -518,6 +526,9 @@ His wife. She fetches the water from the pavilion, two hours there and back.
 
 - Dry, and beautifully made. The first is a hole. By the fifth the stones fit together so well that you could not get a leaf in between, and the ninth is the finest well on Kunlun but for one thing.
 - *After “Where the tenth goes”:* They have found a use for them. The third is for turnips. In the sixth somebody has put a ladder, a mat and a small lamp, and Ma says that it is for the mule, and the mule says nothing.
+- *Once you have brought out what you kept from “Where the tenth goes”:* Nine dry ones, beautifully made, with turnips in the third. And a tenth. The rope has been wound so that the end of it comes to your hand. / Your name is on the rim, next to the mule’s. The bucket goes down, and does not knock.
+
+*You can:* Fill your stone cup at the tenth (fill the stone cup) *(once you have brought out what you kept from “Where the tenth goes”)*.
 
 ### The mule
 
@@ -722,6 +733,8 @@ On the back of the chalk note is a second one. “It is shut as a farmer shuts a
 
 *Kept:* one minute in which no bell on Kunlun moved.
 
+*It is good for something:* shown to soulValley:ninefoldArrayField.geng: Geng Wuyou sits back on his heels. “How long?” he says. You tell him. “I had it for two breaths, and then I was on the grass.” He asks about the bells. “All of them?” he says. “As far as the sea?” He rubs out something that he had just drawn, and looks delighted.
+
 **Shut it for good** (from Core Formation, after “Shut it for one breath”, after “End to end”, only once)
 
 One more hand on each post, in the same order, and it would stay shut. You know how. Kunlun would have still air for the first time in three hundred years. You could do it before supper.
@@ -740,6 +753,7 @@ One more hand on each post, in the same order, and it would stay shut. You know 
 *Read the note.*
 
 - “To whoever comes next. Everything here is as I found it, except for the chalk, which is mine, and the dent, which is me.” / “I came to find out who left it open. I have made a drawing of everybody it could have been. It is a good drawing. If you look across to the west from here there is one more table, with a cliff all round it, and a light on some evenings. I have decided to be short-sighted. G. W.”
+- *Once you have brought out what you kept from “Shut it for one breath”:* There is a second one lying on top of the first, in the same chalk. / “To whoever it was. I have corrected my drawing. It is now a drawing of a door with somebody sitting in it. I did not know your hat, so I have given you mine. G. W.”
 
 ### Between the posts
 
@@ -858,11 +872,14 @@ There is one table, one mat and one cup. It is all very well thought out, and it
 
 *Kept:* your own cup, kept on his table.
 
+*It is good for something:* used at kunlun:sealedAbode.court: This time you rinse your cup yourself, and look for the place where it goes. There is a nail for it, by the lamp, and the nail is new. On the shelf for hats a space has been marked off in charcoal, very lightly: so wide, and so high.
+
 ### The court
 
 *Look about you.*
 
 - Raked gravel, a lamp, a broom on a nail. Along the wall is a shelf for hats. / It is all so carefully put away that you begin to feel like something that has been left out.
+- *Once you have brought out what you kept from “A second cup”:* Raked gravel, a lamp, a broom on a nail. On the shelf along the wall lies one hat. / You take it for his. Then you turn it round. It is the one that the wind had off you on the way up here, a good while ago, and it has been brushed.
 
 **What was tidied last** (from Core Formation, after “One cup”, once a day)
 
@@ -929,6 +946,12 @@ He keeps their ledger. His brother keeps the town’s.
 
 *Kept:* a letter of thanks from Ramstone, with the seal on straight; or a tally stick with ten names, one of them yours; or a hand’s length of winch rope.
 
+*It is good for something:* shown to cloudpiercer:lowcloudLanding.xi: Officer Xi reads it to the end, and then he reads the seal. “A real one,” he says. “Nine of them. At night, with a winch.” He puts it down, and has to pick it up again. “And let off with working,” he says. “Oh, that is good. I should never have known what to do with nine.”
+
+*It is good for something:* shown to kunlun:nightWinch.gou: Gou San holds the stick up against the doorpost, where there are nine cuts for nine bowls. He takes out his knife and makes one more. “Ten,” he says. “I cannot have somebody eating out of the ladle every night until it is paid off. I shall have to buy a bowl.”
+
+*It is good for something:* used at blackwindMarsh:ferrymensRopeShrine.ropes: You tie it to the end of the last rope, as the ferrymen do with theirs. It has never crossed over anything. It only went down, and came up heavy. When you let go of it, it hangs as straight as the others do.
+
 ### Nearsighted Hao
 
 The lookout.
@@ -966,6 +989,7 @@ He cooks for the bunk hut.
 
 - *First:* Nine bowls. If you want one there will be ten, and somebody will have the ladle.
 - *After “In with the ore”:* Nobody down there ever asked where it came from. They asked whether there was any more of the red blankets. We have to dye them ourselves. The Dou are not to know.
+- *Once you have brought out what you kept from “Whose account it is”, if you chose “Take a share of the blame” in “Whose account it is”:* The blue bowl is yours. Nobody else may have it. Little Fang has to be told so every evening.
 
 ### A crate with its lid half on
 
@@ -1105,6 +1129,8 @@ The herders keep the bag filled, a little each, and nobody has ever drawn up a l
 *At the end:* He goes off over the grass at the pace of somebody who has other people to see. He walks more evenly.
 
 *Kept:* a coin the ram would not take.
+
+*It is good for something:* used at kunlun:shrineToWhoeverIsNext.box: You put the coin in the box. It has been refused once already, by somebody who knew what he was doing. It may only have been meant for whoever is next. In the little tin mirror you look like a person who has got rid of something.
 
 Owner: [ ] yes  [ ] changes:
 

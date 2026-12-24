@@ -21,6 +21,7 @@ She picks the lotus, in a mask and two pairs of gloves. *06:00 to 21:00.*
 - **Ask about the mask.** It is for my nose. It wants to help. It says, what a lovely smell, let us go nearer. The mask is so that we do not have to discuss it.
 - **Ask who buys them.** Reedmoor. They ask for the one that acts slowly. I say that all of them act slowly if you are patient with them. Then they give me money, and I go home and wash.
 - **Ask about the raft.** South-west, where nobody would live. She is there because nobody would live there. Take her toad’s venom, or serpent’s gall. She does not care for cake.
+- **Ask whether she drinks it herself.** *(once you have brought out what you kept from “A guest in the wrong chair”)* I did, once. After that I could not smell them, and I could not taste them, and I thought: but then this is only gardening. I went back to the mask.
 
 **Three looks at one lotus** (only once)
 
@@ -33,6 +34,8 @@ There are nine shades of lotus on this water, and eight of them are poison. The 
 *At the end:* “So which is safe?” says the picker. You say that it depends. She takes off a glove to shake your hand, looks at the hand, and puts the glove on again.
 
 *Kept:* the picker’s chart of nine shades.
+
+*It is good for something:* shown to blackwindMarsh:poisonEatersRaft.mei: Mei Kushen reads it three times, once for each hour of the day, and is quiet. “So it was the water that knew,” she says. “Forty years I have been asking my tongue.” She copies out the part about the reflection, very small, and gives you back your chart.
 
 **The safe one, today** (10:00 to 15:00, after “Three looks at one lotus”, once a day)
 
@@ -164,12 +167,17 @@ He is not living here. He is only looking for something. *20:00 to 07:00.*
 
 *Kept:* a duck, copied out of a school book; or the duck’s voice, which you can still do.
 
+*It is good for something:* stands on your shelf at home: A duck, in pencil. It is looking at the next page, which you have not got. Everybody who sees it asks what became of the farmer.
+
+*It is good for something:* shown to blackwindMarsh:stakeField.sprat: You do the duck’s voice. Sprat falls off the post. He climbs back up, wet to the neck, and sits down with great care, and holds on with both hands. “Again,” he says.
+
 ### Three chimneys
 
 *Look up at them.*
 
 - There were nine houses. The water took wood and reed and clay, and could do nothing with the brick. On each chimney there is a stork’s nest, and the storks have moved away as well.
 - *After “Smoke from the middle one”:* By day all three of them are cold. You find that you look at the middle one first.
+- *Once you have brought out what you kept from something at Ash Crane Rookery:* Three chimneys, and in the old storks’ nests stand ash cranes, two to a chimney, all of them talking. There is some feeling about the middle one, because it used to be the warm one. / He is still holding the stick. She still does not want it.
 
 **Smoke from the middle one** (20:00 to 04:00, only once)
 
@@ -253,11 +261,17 @@ She cooks for all of them on one stove.
 When you first came there were five at supper, and a dog. This evening they have had to bring in the bench from the road. Granny Qiu has put out one bowl more than there are people, and now all of them have stopped talking. In this village nobody is asked to sit just anywhere.
 
 There are three gaps on the benches.
-   - **By the stove.** That was Grandfather Nian’s place. He got up from it while you were still in the doorway. Now he looks at the wall until you have sat down, and then he tells you that you are sitting on his hat.
-   - **By the door.** “That is for people who will have to get up in the night, when something leaks,” says Old Geng. He is on the other side of it. He pushes over the salt.
-   - **Next to the dog.** The dog looks at you, and looks at your bowl, and moves over. Granny Xi, who cannot see it, says, “He has moved over,” and everybody starts to eat.
+   - **By the stove.** That was Grandfather Nian’s place. He got up from it while you were still in the doorway. Now he looks at the wall until you have sat down, and then he tells you that you are sitting on his hat. The spoon at that place has a burn on the handle.
+   - **By the door.** “That is for people who will have to get up in the night, when something leaks,” says Old Geng. He is on the other side of it. He pushes over the salt, and after it a key on a string.
+   - **Next to the dog.** The dog looks at you, and looks at your bowl, and moves over. Granny Xi, who cannot see it, says, “He has moved over,” and everybody starts to eat. When you get up you are brown to the knee.
 
-*Kept:* the warm place at the table in Stubborn Hollow; or the place by the door at the table in Stubborn Hollow; or the place next to the dog, in Stubborn Hollow.
+*Kept:* a spoon with a burnt handle, from the warm place in Stubborn Hollow; or a key on a string, from the place by the door in Stubborn Hollow; or brown dog hairs, from the place next to the dog in Stubborn Hollow.
+
+*It is good for something:* shown to blackwindMarsh:stubbornHollow.nian: You hold up the spoon. “I burnt that when I was seven,” says Grandfather Nian, “to see. My mother said that I was to look at it every day until I had learned something.” He looks at it. “No,” he says. “Nothing yet. You try.”
+
+*It is good for something:* used at blackwindMarsh:stubbornHollow.empty: The key fits. Inside it is dry, and swept, and there is one chair, by the window. “It is not for anybody,” says Granny Qiu, behind you. She has brought a second one.
+
+*It is good for something:* used at fallenBattlefield:dogsOfTheLeftWing.mouth: A grey head comes up out of the rocks, and smells at your knee for a long time. On it is a brown dog, who is a headman, and has never been given an order in his life. She smells it all over again. Then she goes to tell the others.
 
 ### Uncle Bing
 
@@ -284,6 +298,7 @@ He knows what is in the well. *06:00 to 21:00.*
 
 - *First:* Three sons, and every one of them cleverer than I am. That is how I lost them. Have you got any?
 - *After “What is in the well”:* The left one is comfortable. The right one has been down there too long, it has got ideas. I wear it when nobody is coming.
+- *Once you have brought out what you kept from “Where you sit”, if you chose “By the stove” in “Where you sit”:* Have you learned anything from that spoon? There is no hurry. I gave it sixty-eight years.
 
 **What is in the well** (06:00 to 19:00, after “Three leaks and one hat”, only once)
 
@@ -325,6 +340,7 @@ She writes letters, and used to be able to read them. *07:00 to 21:00.*
 *Look in.*
 
 - It has been swept. All the empty ones are. Granny Qiu does two a week. “It is not for anybody,” she says, if you ask. “It is so that they do not look at me like that.”
+- *Once you have brought out what you kept from “Where you sit”, if you chose “By the door” in “Where you sit”:* There are two chairs in it now, and a lamp, and on the table stands a bowl with a cloth over it. “It is not for anybody,” says Granny Qiu, if you ask. The bowl is still warm.
 
 **Being known here**
 
@@ -778,6 +794,8 @@ She smelts it, and listens to it. *06:00 to 21:00.*
 
 *Kept:* a crooked nail of your own iron.
 
+*It is good for something:* used at blackwindMarsh:dryBoot.chapel: There is a bare wall over the altar, and you put your nail in it. It bends once more on the way, and then it stays. You have nothing to hang on it. You leave it as it is, and it looks a good deal better there than you had expected.
+
 ### Little Zhu
 
 The youngest digger. He finds things. *06:00 to 20:00.*
@@ -844,6 +862,8 @@ He has one leg, and an inn on twenty.
 
 *Kept:* warm boots, and somebody expecting them back.
 
+*It is good for something:* shown to blackwindMarsh:dryBoot.guard: Corporal Lu looks at your boots first, as he does with everybody, and sees the grease. “Ke did those,” he says. “Then he is expecting them back.” He opens the other book, the one for the way home, and writes your name in it already.
+
 ### Widow Ding
 
 She has the kitchen, and one pair of boots in the loft. *05:00 to 23:00.*
@@ -904,6 +924,7 @@ He guards the last board before the border. *06:00 to 22:00.*
 
 - *First:* That is all the work there is, going south. Read it from the bottom. The top ones have been there the longest, and there is a reason.
 - *After 2 days of speaking with Corporal Lu:* I keep the board, and I count who goes by. I count them on the way back too. I use two books, so as not to see it on one page.
+- *Once you have brought out what you kept from “Thirty-one over the stove”:* You are in the second book. I have left the day open. I do not care for an open day in that book, so I look at it rather often.
 
 *Opens:* the request board.
 
@@ -912,6 +933,7 @@ He guards the last board before the border. *06:00 to 22:00.*
 *Go in.*
 
 - There is no name over the altar. Landlord Ke could not decide, and then he noticed that people used it all the same. Somebody has left an orange. Somebody else has left half of it.
+- *Once you have brought out what you kept from “One nail”:* There is still no name over the altar. There is a nail. Somebody has hung a hat on it, and somebody else a horseshoe, and under it is a card in Landlord Ke’s hand: “Mind the nail.” The orange is a new one.
 - *Sitting here:* It is dry, and nobody asks you for anything. You had not known how tired that part of you was.
 
 ### Three long parcels
@@ -995,11 +1017,14 @@ There is a healer in Bittersweet Vale who asks every traveller for one flask of 
 
 *Kept:* a flask of clear water, for the healer of Bittersweet Vale.
 
+*It is good for something:* shown to redDust:bittersweetVale.geng: She holds it up, and looks through it at the goat, and then at you. She drinks one mouthful, and stands quite still. “Nothing,” says Healer Geng. “It is the only thing since the spring that has tasted as it ought to.” She puts the rest away, to measure other things by.
+
 ### Nine flat stones
 
 *Choose one.* *Hidden: seen after “Where nobody is singing”.*
 
 - Eight of them are worn in the middle. The ninth is not. You feel that it would be pushing yourself forward, and take the eighth.
+- *Once you have brought out what you kept from “One flask, before it is light”:* On the ninth stone stands an empty flask. It has a label, in the hand of somebody who writes a great many labels: “The same again, please, if anybody is going. It need not be soon. Geng, Bittersweet Vale.” / Nobody has ever sat on the ninth, so it was a good place to put it.
 - *Sitting here:* You sit where eight sorts of people have sat, and none of them has left anything behind, not so much as a name. It is very quiet of them.
 
 Owner: [ ] yes  [ ] changes:
@@ -1018,6 +1043,7 @@ She has swallowed one new poison a year for forty years.
 - *If you chose “None. Take a year off” in “This year’s”:* I am still enjoying my year off. I had an egg yesterday. It was only an egg.
 - **Ask why she does it.** My sister ate a mushroom. The healer had a book, and the book said, ‘the effect is not known’. So I began. Now there is a better book. It is very nearly no use to her at all.
 - **Ask about her pupil.** She sings bass, and has a shop. She had a friend who used to sit on that corner, with her feet in the water, asking what one could mix with what. They call her the Night Lotus now. I thought at the time that she was being polite.
+- **Ask what she did with the nine shades.** *(once you have brought out what you kept from “Three looks at one lotus”)* I have pinned it over my bed. Year 12 was the fourth of those, at noon. I had it down as a bad plum. I owe that plum an apology, and I have told it so.
 
 **The taster’s taster** (06:00 to 20:00, once a day)
 
@@ -1050,6 +1076,8 @@ What does she need? (2 tries, another answer each day)
 *Gives:* a recipe.
 
 *Kept:* a small gourd that tastes of pond.
+
+*It is good for something:* shown to blackwindMarsh:nineShadeLotusWater.picker: Shuang Er smells at the gourd through her mask, and then without it. “Pond,” she says. “She puts that in on purpose. Otherwise people would take it for pleasure.” She nods over at the stakes. “It is good for getting in. It is no good at all for staying there.”
 
 **The beans are in the shade** (05:00 to 11:00, every 4 days, once a day)
 
@@ -1171,6 +1199,8 @@ The jar is full. It has to be full on the other side as well. Big Tooth holds th
 
 *Kept:* a name that children gave you: Not Too Bad.
 
+*It is good for something:* used at blackwindMarsh:stakeField.hut: There is chalk on the sill. You look at the wall for some time. You have not won anything. “You can put it on the side,” says somebody, behind you, with a mouth full of ribbon. “That is for names that were not for winning.” There has never been anybody on the side before.
+
 ### Chives
 
 She looks after the kitten, and the barrel. *07:00 to 20:00.*
@@ -1185,6 +1215,7 @@ He laughs first, and falls off things. *07:00 to 20:00.*
 
 - *First:* Are you going to do it? Wait. Wait until I am sitting down.
 - *After “Slow is harder”:* Do the one with the arms again. Please. When you went like that.
+- *Once you have brought out what you kept from “Due on the ninth”, if you chose “Bring him the book” in “Due on the ninth”:* I can do it as well now. Listen. No, that was a goose. Wait. I have to be sitting down for it.
 
 ### A drying line
 
@@ -1197,6 +1228,7 @@ He laughs first, and falls off things. *07:00 to 20:00.*
 *Read the wall.*
 
 - The winners of the ninth, in chalk, for thirty years. The names get smaller and smaller, and it is some time before you see that it is only one family.
+- *Once you have brought out what you kept from “With a jar on your head”:* The winners of the ninth, in chalk, for thirty years, and all of them one family. / On the side wall it says NOT TOO BAD, and under that there are three more names by now. One of them is ADMIRAL, and has been signed with a paw.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -1293,6 +1325,7 @@ At night the ferry goes over once in each hour, whether anybody has called or no
 
 - One for each of them. This one smells of tobacco. This one has a child’s sock tied into it. This one has been cut through, and spliced, and there is a story about that which they tell you all three at once, in three different ways. / One hook is empty, and it has been polished.
 - *After “A knot for somebody”:* One of the knots is yours. Beside it there is another one, which was not there yesterday, and you do not know the hand.
+- *Once you have brought out what you kept from something at The Night Winch, if you chose “cut” in something at The Night Winch:* One for each of them, and one that is only a hand long, tied to the last. It has a label: “From a winch. Never crossed anything, and stopped in time.” The ferrymen tell you the story of it now, all three at once, in three different ways. / One hook is empty, and it has been polished.
 
 ### The step of the shrine
 
@@ -1368,6 +1401,7 @@ The eldest. She talks only outside the gate, and not much there.
 - *If you chose “That it was Yin Ruo” in “The three-legged heron”:* A heron stands on one leg, and has a second, for emergencies. That girl drew a third. I have been laughing at it in the evenings.
 - *When you are one of them here:* In this house you are a quiet person. I do not think that you know what we call the others.
 - **Ask who makes the looms.** The frames come from Whistling Canes. They hum a little. The first week we have to teach them not to.
+- **Ask about the scarf.** *(once you have brought out what you kept from something at The Qu Silk Court)* We have tried it for three nights, all four of us. It cannot be done with silk. It seems that they use weather. I have written to them. It is a letter of four words, and I am thinking of taking one out.
 
 **Not a word** (07:00 to 20:00, only once)
 
@@ -1399,6 +1433,8 @@ The eldest points to the empty loom, and then to you, and then she shows you wit
 *At the end:* The eldest turns it over and looks at the back, where people cheat. She lays her finger on one thread. She has known about it since yesterday, it seems, and has left it in for you. Then she cuts it from the loom herself.
 
 *Kept:* a hand’s breadth of grey silk, with one mistake in it.
+
+*It is good for something:* shown to cloudpiercer:quSilkCourt.min: Qu Min turns it over and looks at the back, as they all do. Her finger stops at the one thread. “They saw that,” she says. “They saw it, and they left it in, and it has held.” It is some time before she gives it back to you.
 
 **The three-legged heron** (after “One hand’s breadth”, after “One pluck is good news”, only once)
 

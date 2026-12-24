@@ -12,7 +12,7 @@ const marks = (...ids: string[]): Mark[] => ids.map((id) => ({ id }));
 export const BLACKWIND_MARSH_TASKS: Task[] = [
   // ---- Nine Shade Lotus Water
   {
-    id: `${L}:nineShadeLotusWater.chart`, title: 'Three looks at one lotus', land: L, keep: 'the picker’s chart of nine shades',
+    id: `${L}:nineShadeLotusWater.chart`, title: 'Three looks at one lotus', land: L, keep: 'the picker’s chart of nine shades', use: { is: 'show', to: `${L}:poisonEatersRaft.mei`, says: 'Mei Kushen reads it three times, once for each hour of the day, and is quiet. “So it was the water that knew,” she says. “Forty years I have been asking my tongue.” She copies out the part about the reflection, very small, and gives you back your chart.' },
     asks: ['There are nine shades of lotus on this water, and eight of them are poison. The picker has a chart, and will not lend it. “It was right when I drew it,” she says. “That was at noon. Go and look for yourself: early, at noon, and late.”'],
     parts: [{ is: 'marks', marks: [
       at('early', 'At first light every one of them is white. You write down nine whites. Then you cross it out.', [4, 8]),
@@ -79,7 +79,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
   },
   {
     id: `${L}:threeChimneys.book`, title: 'Due on the ninth', land: L, when: { done: [`${L}:threeChimneys.smoke`] },
-    keep: { home: 'a duck, copied out of a school book', stay: 'the duck’s voice, which you can still do' },
+    keep: { home: 'a duck, copied out of a school book', stay: 'the duck’s voice, which you can still do' }, use: { home: { is: 'shelf', line: 'A duck, in pencil. It is looking at the next page, which you have not got. Everybody who sees it asks what became of the farmer.' }, stay: { is: 'show', to: `${L}:stakeField.sprat`, says: 'You do the duck’s voice. Sprat falls off the post. He climbs back up, wet to the neck, and sits down with great care, and holds on with both hands. “Again,” he says.' } },
     asks: ['“It is a book,” says Tan Diandian. “It is not mine, it is the school’s. I took it out, and then the water came, and I ran back and put it on the shelf, because it was due.” The school is the house with the benches floating in it.'],
     parts: [
       { is: 'marks', marks: [
@@ -157,12 +157,12 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
   },
   {
     id: `${L}:stubbornHollow.table`, title: 'Where you sit', land: L, when: { hours: [17, 21], done: [`${L}:stubbornHollow.letter`] },
-    keep: { stove: 'the warm place at the table in Stubborn Hollow', door: 'the place by the door at the table in Stubborn Hollow', dog: 'the place next to the dog, in Stubborn Hollow' },
+    keep: { stove: 'a spoon with a burnt handle, from the warm place in Stubborn Hollow', door: 'a key on a string, from the place by the door in Stubborn Hollow', dog: 'brown dog hairs, from the place next to the dog in Stubborn Hollow' }, use: { stove: { is: 'show', to: `${L}:stubbornHollow.nian`, says: 'You hold up the spoon. “I burnt that when I was seven,” says Grandfather Nian, “to see. My mother said that I was to look at it every day until I had learned something.” He looks at it. “No,” he says. “Nothing yet. You try.”' }, door: { is: 'opens', at: `${L}:stubbornHollow.empty`, says: 'The key fits. Inside it is dry, and swept, and there is one chair, by the window. “It is not for anybody,” says Granny Qiu, behind you. She has brought a second one.' }, dog: { is: 'opens', at: 'fallenBattlefield:dogsOfTheLeftWing.mouth', says: 'A grey head comes up out of the rocks, and smells at your knee for a long time. On it is a brown dog, who is a headman, and has never been given an order in his life. She smells it all over again. Then she goes to tell the others.' } },
     asks: ['When you first came there were five at supper, and a dog. This evening they have had to bring in the bench from the road. Granny Qiu has put out one bowl more than there are people, and now all of them have stopped talking. In this village nobody is asked to sit just anywhere.'],
     parts: [{ is: 'choose', says: 'There are three gaps on the benches.', options: [
-      { id: 'stove', label: 'By the stove', says: 'That was Grandfather Nian’s place. He got up from it while you were still in the doorway. Now he looks at the wall until you have sat down, and then he tells you that you are sitting on his hat.' },
-      { id: 'door', label: 'By the door', says: '“That is for people who will have to get up in the night, when something leaks,” says Old Geng. He is on the other side of it. He pushes over the salt.' },
-      { id: 'dog', label: 'Next to the dog', says: 'The dog looks at you, and looks at your bowl, and moves over. Granny Xi, who cannot see it, says, “He has moved over,” and everybody starts to eat.' },
+      { id: 'stove', label: 'By the stove', says: 'That was Grandfather Nian’s place. He got up from it while you were still in the doorway. Now he looks at the wall until you have sat down, and then he tells you that you are sitting on his hat. The spoon at that place has a burn on the handle.' },
+      { id: 'door', label: 'By the door', says: '“That is for people who will have to get up in the night, when something leaks,” says Old Geng. He is on the other side of it. He pushes over the salt, and after it a key on a string.' },
+      { id: 'dog', label: 'Next to the dog', says: 'The dog looks at you, and looks at your bowl, and moves over. Granny Xi, who cannot see it, says, “He has moved over,” and everybody starts to eat. When you get up you are brown to the knee.' },
     ] }],
   },
   // ---- The Novices' Stilts
@@ -320,7 +320,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
     end: 'It comes up as big as a loaf, and it takes both of your arms and one knee. Under it lie three the size of plums. You cover them up. “See you in thirty years,” says Hong Laoda. He says it to the plums.',
   },
   {
-    id: `${L}:bogIronDiggings.nail`, title: 'One nail', land: L, gives: { skill: 'forging' }, keep: 'a crooked nail of your own iron', when: { hours: [6, 19] },
+    id: `${L}:bogIronDiggings.nail`, title: 'One nail', land: L, gives: { skill: 'forging' }, keep: 'a crooked nail of your own iron', use: { is: 'opens', at: `${L}:dryBoot.chapel`, says: 'There is a bare wall over the altar, and you put your nail in it. It bends once more on the way, and then it stays. You have nothing to hang on it. You leave it as it is, and it looks a good deal better there than you had expected.' }, when: { hours: [6, 19] },
     asks: ['“Everybody wants to make a sword,” says Tie Sanniang. “I have never seen a roof fall in for want of a sword. You may make a nail. It takes two days, and most of the work is not hitting it.”'],
     parts: [
       { is: 'marks', inOrder: true, holding: 'ore', marks: [
@@ -354,7 +354,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
   },
   // ---- The Dry Boot
   {
-    id: `${L}:dryBoot.loft`, title: 'Thirty-one over the stove', land: L, keep: 'warm boots, and somebody expecting them back', when: { hours: [18, 23] },
+    id: `${L}:dryBoot.loft`, title: 'Thirty-one over the stove', land: L, keep: 'warm boots, and somebody expecting them back', use: { is: 'show', to: `${L}:dryBoot.guard`, says: 'Corporal Lu looks at your boots first, as he does with everybody, and sees the grease. “Ke did those,” he says. “Then he is expecting them back.” He opens the other book, the one for the way home, and writes your name in it already.' }, when: { hours: [18, 23] },
     asks: ['“They want turning before midnight,” says Landlord Ke. “Heel to the heat. You will see things in them. You will not have seen them.” There are thirty-one in the loft. That is fifteen pairs, and Landlord Ke’s.'],
     parts: [{ is: 'marks', marks: [
       at('row1', 'Straw, straw, half a sausage, straw, and a love letter that has been used as a sock. You put it back the way it was, except that now it is dry.'),
@@ -415,7 +415,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
     end: 'Whose day that was, you do not find out, or when. But it was a good one. It has not been used up.',
   },
   {
-    id: `${L}:clearwaterEye.flask`, title: 'One flask, before it is light', land: L, keep: 'a flask of clear water, for the healer of Bittersweet Vale', when: { hours: [2, 5], done: [`${L}:clearwaterEye.sky`] },
+    id: `${L}:clearwaterEye.flask`, title: 'One flask, before it is light', land: L, keep: 'a flask of clear water, for the healer of Bittersweet Vale', use: { is: 'show', to: 'redDust:bittersweetVale.geng', says: 'She holds it up, and looks through it at the goat, and then at you. She drinks one mouthful, and stands quite still. “Nothing,” says Healer Geng. “It is the only thing since the spring that has tasted as it ought to.” She puts the rest away, to measure other things by.' }, when: { hours: [2, 5], done: [`${L}:clearwaterEye.sky`] },
     asks: ['There is a healer in Bittersweet Vale who asks every traveller for one flask of water with nothing in it. It has to be filled while the pool is dark. Afterwards there is already a sky in it.'],
     parts: [{ is: 'marks', inOrder: true, holding: 'flask', marks: [
       { id: 'ninth' },
@@ -438,7 +438,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
     end: '“Good,” she says, when she has her face back. She writes it down: the day, the dose, what it was like, and under “Present” your name. There are forty years of it, and the handwriting never gets any worse.',
   },
   {
-    id: `${L}:poisonEatersRaft.antidote`, title: 'A guest in the wrong chair', land: L, gives: { recipe: 'remedy.antidote' }, keep: 'a small gourd that tastes of pond',
+    id: `${L}:poisonEatersRaft.antidote`, title: 'A guest in the wrong chair', land: L, gives: { recipe: 'remedy.antidote' }, keep: 'a small gourd that tastes of pond', use: { is: 'show', to: `${L}:nineShadeLotusWater.picker`, says: 'Shuang Er smells at the gourd through her mask, and then without it. “Pond,” she says. “She puts that in on purpose. Otherwise people would take it for pleasure.” She nods over at the stakes. “It is good for getting in. It is no good at all for staying there.”' },
     asks: ['“You do not fight a poison,” says Mei Kushen. “It is a guest who has sat down in the wrong chair. You offer it a better one.” The better one is made of toad’s venom, or serpent’s gall, and enough common grass to hide it in.'],
     parts: [
       { is: 'give', says: 'She holds out a pan.', gives: [[{ itemId: 'toad_venom', qty: 1 }, { itemId: 'spirit_grass', qty: 2 }], [{ itemId: 'serpent_gall', qty: 1 }, { itemId: 'spirit_grass', qty: 2 }]] },
@@ -489,7 +489,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
     end: 'He is sitting on the far bank, dry, and you never heard him pass. “That was how I went to work, for forty years,” says Old Huang. “An eel sleeps lightly. The man who owns it sleeps even lighter.”',
   },
   {
-    id: `${L}:stakeField.jar`, title: 'With a jar on your head', land: L, keep: 'a name that children gave you: Not Too Bad', when: { hours: [7, 19], done: [`${L}:stakeField.night`] },
+    id: `${L}:stakeField.jar`, title: 'With a jar on your head', land: L, keep: 'a name that children gave you: Not Too Bad', use: { is: 'opens', at: `${L}:stakeField.hut`, says: 'There is chalk on the sill. You look at the wall for some time. You have not won anything. “You can put it on the side,” says somebody, behind you, with a mouth full of ribbon. “That is for names that were not for winning.” There has never been anybody on the side before.' }, when: { hours: [7, 19], done: [`${L}:stakeField.night`] },
     asks: ['The jar is full. It has to be full on the other side as well. Big Tooth holds the record, with half a cup lost, and he has a ribbon for it, and he is standing where you will be able to see it the whole way.'],
     parts: [{ is: 'marks', inOrder: true, holding: 'jar', marks: marks('stake1', 'stake40', 'stake90', 'stake150', 'far'), spoilt: { wet: 'You, and the water, and then the jar, which floats. All four of them know a song about it. Begin again.', spilt: 'It has gone down the back of your neck. You would not think that one jar held so much. Fill it, and begin again.' } }],
     end: 'Nobody laughs. Tadpole takes the jar down, looks into it, and shows it to the others. They walk a little way off and talk about it. Then Big Tooth comes back with a face like a judge and tells you what they have decided to call you.',
@@ -588,7 +588,7 @@ export const BLACKWIND_MARSH_TASKS: Task[] = [
     end: 'The last of them is called the Old Lady, and weighs as much as a cat. She takes the moth from you, wraps it, thinks about it, and hands it back. “That is for your supper,” says Yin Lan, and has to sit down. “She only does that with family.”',
   },
   {
-    id: `${L}:quietLoomHouse.weave`, title: 'One hand’s breadth', land: L, keep: 'a hand’s breadth of grey silk, with one mistake in it', when: { hours: [7, 20], done: [`${L}:quietLoomHouse.signs`] },
+    id: `${L}:quietLoomHouse.weave`, title: 'One hand’s breadth', land: L, keep: 'a hand’s breadth of grey silk, with one mistake in it', use: { is: 'show', to: 'cloudpiercer:quSilkCourt.min', says: 'Qu Min turns it over and looks at the back, as they all do. Her finger stops at the one thread. “They saw that,” she says. “They saw it, and they left it in, and it has held.” It is some time before she gives it back to you.' }, when: { hours: [7, 20], done: [`${L}:quietLoomHouse.signs`] },
     asks: ['The eldest points to the empty loom, and then to you, and then she shows you with her hand how much: as far as from her thumb to her little finger. She seems to think that it will take three days. You had thought an afternoon.'],
     parts: [
       { is: 'marks', inOrder: true, marks: [{ id: 'bench' }, { id: 'shuttle', after: 40, says: 'You have done two fingers’ breadth. You look round, to see whether anybody has noticed. All of them have.' }] },

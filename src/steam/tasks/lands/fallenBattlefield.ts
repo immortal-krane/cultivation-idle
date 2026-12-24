@@ -12,7 +12,7 @@ const L = 'fallenBattlefield';
 export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
   // ---- The Order of the Level Grave
   {
-    id: `${L}:orderOfTheLevelGrave.bearer`, title: 'Bring him in', land: L, keep: 'a bearer’s sash',
+    id: `${L}:orderOfTheLevelGrave.bearer`, title: 'Bring him in', land: L, keep: 'a bearer’s sash', use: { is: 'show', to: `${L}:washingStone.she`, says: 'She takes the sash from you, and finds the one place on it, and washes that, and nothing else. “He held on to it,” she says. “They do. It is only a hand.” When it has dried you cannot see where it was. She folds it along the old folds.' },
     asks: ['There is no door in the Order’s gate, so there is nothing to knock on. Elder Duan Ping looks at your back and not at your face. “One is lying out by the gorge path,” she says. “He has been very patient. Would you bring him in?”'],
     parts: [
       { is: 'marks', inOrder: true, holding: 'bier', marks: [at('gorgePath', 'He weighs very little. The knot of his belt is on the left, so he held the hill. Nobody has asked you to look.'), { id: 'bend' }, { id: 'hall' }], spoilt: { down: 'You set him down in the road. That is not done. Go back to where he was lying, and begin again.' } },
@@ -78,7 +78,7 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
 
   // ---- Quarrel's End Ford
   {
-    id: `${L}:quarrelsEndFord.quarrel`, title: 'This year’s quarrel', land: L, keep: 'a blown egg with a verdict on it',
+    id: `${L}:quarrelsEndFord.quarrel`, title: 'This year’s quarrel', land: L, keep: 'a blown egg with a verdict on it', use: { is: 'shelf', line: 'A blown egg. The verdict goes round it, so that one has to turn it to read it, and by the time one has got to the end one has come over to the other side.' },
     asks: ['Two villages fought here over the toll, until somebody thought of a wedding. Since then they have had one small quarrel every autumn, so as not to lose the knack. This year’s is about a hen. She lives on the east bank, and she lays on the west.'],
     parts: [
       { is: 'marks', says: 'Hear everybody who has a claim.', marks: [
@@ -103,7 +103,7 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
     end: 'He comes back very slowly, with a hand on his stomach. He has had to finish everything, twice.',
   },
   {
-    id: `${L}:quarrelsEndFord.hoe`, title: 'What else it can do', land: L, keep: 'a hoe that used to be a spear',
+    id: `${L}:quarrelsEndFord.hoe`, title: 'What else it can do', land: L, keep: 'a hoe that used to be a spear', use: { is: 'show', to: `${L}:secondPlanting.tian`, says: 'Tian Youliang tries it along the string. It goes off to the left, round something that is not there. He tries again, and it does it again. Then he gets up and moves the string. “That is quicker,” he says. “And the beans will not mind. They go round things as well.”' },
     asks: ['Half of what is ploughed up here has an edge on it. “This was a spearhead,” says the smith, “and there is good iron in it yet, but the rust has been at the middle. Bring me something to put where the rust was.”'],
     parts: [
       { is: 'give', says: 'He wants plain iron.', gives: [[{ itemId: 'iron_ore', qty: 2 }], [{ itemId: 'iron_parts', qty: 2 }]] },
@@ -128,7 +128,7 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
     end: 'Six children charge you with brooms. All six finish up in the cabbages, and not one of them can say at what point it was decided.',
   },
   {
-    id: `${L}:pangDrillYard.whistle`, title: 'Three people’s worth of a whistle', land: L, keep: 'a bone whistle', when: { done: [`${L}:pangDrillYard.dawn`] },
+    id: `${L}:pangDrillYard.whistle`, title: 'Three people’s worth of a whistle', land: L, keep: 'a bone whistle', use: { is: 'opens', at: `${L}:dogsOfTheLeftWing.paw`, says: 'You stand by the stone with the paw mark, and blow it, very softly. Nobody comes out. But from behind the rocks, all round you, there is one short sound. It is made by about twenty tails, on gravel.' }, when: { done: [`${L}:pangDrillYard.dawn`] },
     asks: ['In the armoury hangs the whistle that called in the hounds of the left wing. Nobody living has heard it blown properly. But three of the family have each been left a piece of it, and it turns out that none of them has ever mentioned it to the others.'],
     parts: [
       { is: 'marks', says: 'Ask them for their pieces.', marks: [
@@ -183,7 +183,7 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
     end: 'It goes into the bucket, and comes out with a shape. She sets it on the shelf with the others, all facing the street, and pays you out of the scrap box.',
   },
   {
-    id: `${L}:pickersRow.ring`, title: 'It was not lost', land: L, keep: { back: 'mud to the elbows, and an easy mind', sell: 'a receipt for one ring, plain', keep: 'a ring that says “Back by harvest”' }, when: { done: [`${L}:pickersRow.mud`] },
+    id: `${L}:pickersRow.ring`, title: 'It was not lost', land: L, keep: { back: 'mud to the elbows, and an easy mind', sell: 'a receipt for one ring, plain', keep: 'a ring that says “Back by harvest”' }, use: { back: { is: 'show', to: `${L}:orderOfTheLevelGrave.chu`, says: 'Chu Dali looks at your sleeves, and asks nothing. He holds a spade up against you, and marks a place on the handle with his thumb. “One of ours had the lantern,” he says. “I was told that you went in up to the shoulder. Somebody ought to have given you a spade.”' }, sell: { is: 'show', to: `${L}:pickersRow.yan`, says: 'Mr Yan knows the paper before you have unfolded it. He takes out a pencil and crosses through “plain”. Then he stands there with the point on the page. “What would you call it?” he says. In the end he writes “as promised”, and gives it back to you to keep.' }, keep: { is: 'show', to: `${L}:letterCart.xin`, says: 'Old Xin reads the three words, and takes off his hat. “No name,” he says. “Then one has to find out whom they were fond of.” He copies it on to a slip, puts the slip in the cart, and gives you back the ring. “You mind that,” he says. “I shall ask on the way. If I should be going that way.”' } }, when: { done: [`${L}:pickersRow.mud`] },
     asks: ['In today’s mud there is a glove, and in the glove a ring. The glove had been sewn shut. “Ah,” says Old Ren, and puts down her lens. “That one was not dropped. Somebody buried that on purpose. I am going to look at the weather for a while. Do what you like.”'],
     parts: [{ is: 'choose', says: 'Inside the band there are three words: “Back by harvest.”', options: [
       { id: 'back', label: 'Put it back where it came from', says: 'Somebody shows you the hole. You are in it to the shoulder when a lantern is held over you. It is a bearer of the Order. They have hunted this street for years, and they hold the lantern steady, and do not ask.' },
@@ -236,7 +236,7 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
     end: '“I could not let him see how few fires we had,” says the shade. “So the tea was cold. I said that we could hold out all winter. We had food for four days. Then he said that they had boats, and I thought: they are going home. I was too glad to speak.”',
   },
   {
-    id: `${L}:parleyTable.message`, title: 'By hand, urgent', land: L, keep: { river: 'a river general’s seal, worn smooth', hill: 'a cup that stays warm', table: 'an envoy’s letter, unopened' }, when: { hours: [18, 23], done: [`${L}:parleyTable.river`, `${L}:parleyTable.hill`, `${L}:letterCart.late`] },
+    id: `${L}:parleyTable.message`, title: 'By hand, urgent', land: L, keep: { river: 'a river general’s seal, worn smooth', hill: 'a cup that stays warm', table: 'an envoy’s letter, unopened' }, use: { river: { is: 'show', to: `${L}:shrineOfBothArmies.tu`, says: 'Mr Tu holds the seal in his palm. There is nothing left on it to read. “My ancestor rowed for whoever had this,” he says, “and was sick the whole way. I had always thought that it would be a hard sort of thing.” He closes his hand over it. “Somebody has held on to it a good deal,” he says.' }, hill: { is: 'show', to: 'emberWastes:warmSnowHermitage.shaoyan', says: 'Sister Shaoyan takes the cup in both hands, and says nothing. After a while she holds it to one cheek, and then to the other. Behind her the lid of the pot has begun to rattle. “The soup is ready,” she says, and does not move.' }, table: { is: 'opens', at: 'venomJungle:envoysTomb.shelf', says: 'You lay it back in the one place with no dust on it, which it fits. It has been delivered. It was only never opened. In the next room somebody made of stone has stopped writing, to listen to you do it.' } }, when: { hours: [18, 23], done: [`${L}:parleyTable.river`, `${L}:parleyTable.hill`, `${L}:letterCart.late`] },
     asks: ['An envoy was sent to stop it all. He came a day late, and is buried in the jungle to the south, and his letter has been waiting there ever since for somebody to carry it the rest of the way. You take it out. They have stopped talking. They have never stopped before.'],
     parts: [{ is: 'choose', says: 'It is for both of them, and you have only the one.', options: [
       { id: 'river', label: 'Give it to the river general', says: 'He reads it. He reads it again, and then he holds it out over the table, and the other bends forward, and they read the end of it together with their heads almost touching.' },
@@ -254,7 +254,7 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
     end: 'The tenth had a bird’s nest in his hat. You had not known. You put it back on him, eggs and all, and stand him up again, and call it nine.',
   },
   {
-    id: `${L}:strawArmy.hundred`, title: 'A hundred before the gong', land: L, again: true, gives: { body: true }, keep: 'a painted straw captain', when: { done: [`${L}:strawArmy.ten`] },
+    id: `${L}:strawArmy.hundred`, title: 'A hundred before the gong', land: L, again: true, gives: { body: true }, keep: 'a painted straw captain', use: { is: 'shelf', line: 'A straw captain, as high as your hand, with two dabs of tar and a line for a face. Whichever way you turn him in the evening, by morning he is watching the door.' }, when: { done: [`${L}:strawArmy.ten`] },
     asks: ['Ten ranks, one behind the other. Gao Liang sits on the barn step with a gong between his knees and a pipe going, and when the pipe is out he will hit the gong. The Pangs once did it in half a pipe. They will tell you so themselves.'],
     parts: [{ is: 'marks', inOrder: true, within: 120, holding: 'woodenSword', marks: marks('rank1', 'rank2', 'rank3', 'rank4', 'rank5', 'rank6', 'rank7', 'rank8', 'rank9', 'rank10') }],
     end: 'You are full of straw. It is in places where nobody hit you. Gao Liang looks into his pipe and says that there was a good deal left in it.',
@@ -334,14 +334,14 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
 
   // ---- The Letter Cart
   {
-    id: `${L}:letterCart.three`, title: 'Only if you were going that way', land: L, keep: 'a postman’s spare button',
+    id: `${L}:letterCart.three`, title: 'Only if you were going that way', land: L, keep: 'a postman’s spare button', use: { is: 'map', place: 'redDust:templeOfUndeliveredLetters', name: 'Temple of Undelivered Letters' },
     asks: ['Old Xin has been retired for nine years. “But they keep turning up,” he says. “In helmets. In boots.” He has three for towns beyond this land, and where each road leaves it there is a letter box. “Only if you were going that way,” he says. “I would not ask it.”'],
     parts: [{ is: 'marks', holding: 'letters', marks: [
       at('fensBox', 'The Fens road. “To the lamp shop at Lampwick. Please keep mine lit.”'),
       at('jungleBox', 'The jungle road. “To my aunt at Nineleaf. You were right about the food.”'),
       at('sandBox', 'The Mirage road. “To whoever has the third well at Ninewells. I did not mean it.”'),
     ] }],
-    end: 'You tell him that they are gone. He says that it is none of his business any more, and asks whether the flap on the third box still sticks.',
+    end: 'He says that it is none of his business any more, and does the flap on the third box still stick? He gives you a button off his old coat. A door is stamped on the back, and a road in Red Dust.',
   },
   {
     id: `${L}:letterCart.late`, title: 'Addressed to a table', land: L, when: { hours: [7, 18] },
@@ -406,7 +406,7 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
     end: 'At the kennel wall the grey one sits down in front of you, with her back very straight, and does not go. It takes you a moment to see what she is waiting for. You salute.',
   },
   {
-    id: `${L}:dogsOfTheLeftWing.order`, title: 'Nobody ever told them', land: L, keep: 'a grey hair on your sleeve that will not brush off', when: { done: [`${L}:dogsOfTheLeftWing.patrol`] },
+    id: `${L}:dogsOfTheLeftWing.order`, title: 'Nobody ever told them', land: L, keep: 'a grey hair on your sleeve that will not brush off', use: { is: 'opens', at: `${L}:pangDrillYard.names`, says: 'At the very end of the roll stands “Hounds, twenty”, with the small dash after it. You hold your sleeve up against that. Pang Jinhua has come to stand behind you. She looks at the hair for some time. Then she goes and fetches the brush, and writes something after the dash.' }, when: { done: [`${L}:dogsOfTheLeftWing.patrol`] },
     asks: ['Somebody put their great-grandmothers here and said: until I come back. You have the whistle now, and you have walked the line. If anybody can tell them otherwise, it is you.'],
     parts: [{ is: 'choose', says: 'Twenty pairs of ears have come forward.', options: [
       { id: 'down', label: 'Blow them “stand down”', says: 'They look at each other. The grey one goes first: she folds up all at once, like a tent. A young one lies on his back in the river to see whether that is allowed. Next morning they are out on patrol again. But they are late, and one of them has brought a stick.' },
@@ -437,7 +437,7 @@ export const FALLEN_BATTLEFIELD_TASKS: Task[] = [
     end: 'It goes from hand to hand all round the room. Grandmother Deng takes it into the wick room and shuts the door. “In four generations,” you hear her tell the lamp, “they might have asked.”',
   },
   {
-    id: `${L}:houseOfTheNinthWick.light`, title: 'The ninth wick', land: L, keep: 'a small lamp with nine wicks, for your own house', when: { hours: [18, 24], done: [`${L}:houseOfTheNinthWick.wicks`, `${L}:houseOfTheNinthWick.offers`] },
+    id: `${L}:houseOfTheNinthWick.light`, title: 'The ninth wick', land: L, keep: 'a small lamp with nine wicks, for your own house', use: { is: 'shelf', line: 'It has nine wicks. Eight of them you light to see by. The ninth you light when somebody is late.' }, when: { hours: [18, 24], done: [`${L}:houseOfTheNinthWick.wicks`, `${L}:houseOfTheNinthWick.offers`] },
     asks: ['Tonight it is to be lit. All fourteen of them agree on that, and it has frightened them badly. Happily they do not agree on where.'],
     parts: [{ is: 'choose', says: 'You have the taper.', options: [
       { id: 'home', label: 'Here, in their own court', says: 'It lights the court, and the road, and the fields as far as the stone. In the morning there is a board on the halfway stone, from the lamp makers: EIGHT IS PLENTY. The Dengs walk out in a body to read it. They have not been so happy for years. It is a proper feud again.' },

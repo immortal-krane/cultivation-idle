@@ -20,6 +20,7 @@ He runs the rope lift, and knows what everybody weighs.
 - *20:00 to 05:00:* It does not go in the dark. The top cannot see the bottom, and each of them thinks that is the other one’s doing.
 - *When you are one of them here:* I could let you ride for nothing, now. But then I should have to stop telling you what you weigh, and I have got interested.
 - **What is up there?** Grass, mostly. Monks who buy water. Some robes on sticks. It is the longest way round to anywhere, and it is a good deal shorter if you start from here.
+- **Ask what you weigh today.** *(once you have brought out what you kept from “All nine”)* A barrel and a half, on the flat. A quarter less when you have just been up at Shuo’s. I put the other basket down to it, and it came out right. I have not told anybody. They would all want to be it.
 
 **How many barrels** (06:00 to 18:00, once a day)
 
@@ -45,6 +46,7 @@ The customs man. He also minds the notice board.
 - *After 2 days of speaking with Officer Xi:* There was a man with a cheese, two new moons ago. He only wanted to show it to me. It was a very fine cheese.
 - *When it is snow:* Snow is free of duty. I looked it up. I looked up hail as well, while I was there.
 - *After “Anything to declare”:* You are in the book. I showed the page to Host Tu. I hope that you do not mind. I held my thumb over the amount.
+- **Ask about the nine smugglers.** *(once you have brought out what you kept from something at The Night Winch, if you chose “report” in something at The Night Winch)* I have copied it into the book, under ‘Elsewhere’. It is the best page in there. Host Tu has asked to hear it twice. At the place where they count the blankets, I lower my voice.
 
 *Opens:* the request board.
 
@@ -62,6 +64,12 @@ Officer Xi was sent here nineteen years ago to catch smugglers. He asks whether 
    - **Something heavy. It is not with me.** He puts down the brush and looks for another form. It asks where the goods are coming from, who is sending them, and when you expect to be rid of them. By the last line you know rather better than you did.
 
 *Kept:* a customs paper for nothing at all, properly stamped; or a pebble with its duty paid; or a customs paper for something heavy, stamped “In transit”.
+
+*It is good for something:* shown to frostpeak:politeToll.gu: Gu Baoshan reads it from top to bottom. It has a number, a weight and two stamps. “Nothing,” he says, “and all of it in order.” He calls the other two over to see. “You see, that is how it is done,” he tells them, and he lifts the pole for you himself.
+
+*It is good for something:* stands on your shelf at home: A pebble, and under it the receipt that says it may be here. The receipt is the larger of the two. Nothing else in the house can prove as much.
+
+*It is good for something:* used at cloudpiercer:cloudfall.edge: You read it through once more. Goods: heavy. Sender: yourself. When the next bit of cloud goes over the edge, you let go of the paper, and it goes too. It does not fall. It is more as if somebody had taken it out of your hand.
 
 ### Fu Niang
 
@@ -133,6 +141,7 @@ She sells whatever the last boat brought.
 
 - “First year. Rope, rice, salt. One forged permit. It was my own. I had filled it in wrongly.” / “Eighth year. A man declared a grievance. Told him there is no duty on those, if they are for his own use.” / “Twelfth year. Nothing. Fine weather.” / “Nineteenth year. Cheese.”
 - *After “Anything to declare”:* There is a new page. At the top is your name, very straight, and under it what you declared. He has ruled a double line beneath, as one does at the end of a good year. / Then he has begun the next page, and written only the date, and left the rest of it free.
+- *Once you have brought out what you kept from “Anything to declare”, if you chose “Something heavy. It is not with me” in “Anything to declare”:* Behind your page a second sheet has been pinned in, rather wet. It is your own form, “In transit”. It came up from Saltgrass in a crab pot. / He has not written “Arrived” on it. He has written “No longer with the sender”, and stamped it, once, and quite straight.
 
 ### The end of the quay
 
@@ -197,6 +206,8 @@ The upper cell has no lock. People have climbed up to it before now without aski
 
 *Kept:* a small jar of rain from above the rain.
 
+*It is good for something:* shown to cloudpiercer:stillrainMonastery.mu: Novice Mu takes the jar in both hands. “Is it in there?” he says. You tip it over his palm, and one drop comes out. He looks at it until it has dried. “It was cold,” he says. “Nobody ever told me that it was cold!”
+
 ### Brother Jue
 
 He keeps the gate, the board and the guest house.
@@ -231,6 +242,7 @@ He is twelve, and has the cistern.
 
 - *First:* I have never been rained on. I came up here when I was very small, and it was a dry day. Do not tell the others.
 - *After “Sweep the cistern”:* I put my own foot next to one of them. Only next to it. Brother Jue says six more years, if I eat.
+- *Once you have brought out what you kept from “The upper cell”:* I have been rained on. It was one drop, and it was from above the roof, so I did not know whether it counts. I have asked. Brother Jue says that it counts.
 - *When it is snow:* Did you know that it starts as snow? All of it? Brother Jue says so. It changes its mind on the way down.
 
 **Sweep the cistern** (from Qi Refining, 06:00 to 18:00, once a day)
@@ -251,6 +263,7 @@ He keeps the infirmary.
 - *After 2 days of speaking with Brother Ansheng:* Nobody here is ever ill in a storm. The next day they all are. I have learned to put the kettle on in between.
 - **How do you make your Heart-Calming Pill?** Two Soul-Calming Orchids, one Snow Lotus, one piece of Frost Jade. The jade goes in first, by itself, so that the others come into a room that is quiet already. Most people keep it for last, because it was dear. Then they wonder why the pill is anxious.
 - **And if there is no pill?** *(after 2 days of speaking with Brother Ansheng)* Then somebody sits with them. It takes longer, and you cannot sell it. It is the older recipe, though. We only wrote the other one down because nobody had the time.
+- **Ask what he learned from the lotus.** *(once you have brought out what you kept from something at The Lotus Steps)* I have changed the recipe. Where it said ‘one Snow Lotus’, it now says ‘one Snow Lotus, and ask who sat with it’. Half the pills come out better for it. The other half I no longer make.
 
 *Opens:* the doctor.
 
@@ -356,6 +369,8 @@ The looms are worked at night, when the air has stopped and the moon is on the t
 
 *Kept:* a scarf of cloud cloth.
 
+*It is good for something:* shown to blackwindMarsh:quietLoomHouse.baosi: Yin Baosi draws it once through her hand, slowly, and lifts a finger for you to wait. She fetches the other three out to the gate. It goes from one to the next and back again. “It makes no noise at all,” she says at last, aloud, and for her that is a speech.
+
 ### Qu Lan
 
 The eldest daughter. She would like to see a city.
@@ -390,6 +405,7 @@ She used to weave. She keeps the accounts.
 - *First:* It was for a wedding, and they wanted it by the full moon. So I was quick. That was eight years ago. I am very quick at sums.
 - *After 2 days of speaking with Qu Min:* It does not hurt. It is as if you went to say a word you have always known, and there was only a place where it used to be.
 - *After “A length of cloud”, after 3 days of speaking with Qu Min:* I sat with my hands in my lap this evening, the way she had you do it. The cloth moved. Only a little. I have not told her.
+- **Ask about the thread in the grey silk.** *(once you have brought out what you kept from something at The Quiet Loom House)* I think about it when I ought to be adding up. It went wrong there, and they wove on, and now it is only the place where it went wrong. I had not known that one was allowed to weave on.
 
 ### The clan’s tablets
 
@@ -434,6 +450,7 @@ He sits one step below the top.
 - *After “Ask nothing”:* Sit. It is turned to the side that you like.
 - *After “One star short”:* An old woman on a needle has sent me word that I am in front of a star. So I lean a little to the left. You would not believe how tiring that is.
 - **Where do you get your tea?** At the foot of the stair they give every climber a cup of it. Some are too frightened to drink. The apes bring those up to me. They spill less than you would think.
+- **Ask about the nineteen.** *(once you have brought out what you kept from “Who built the Long Stair”)* I heard them the whole way up. It took them sixty-one years, and they talked about doorsteps. Hardly anybody has come by since who talked about something that he could do. When I hear a chisel, I still lift my feet a little.
 
 *Opens:* the hidden master.
 
@@ -455,7 +472,9 @@ He sits one step from the top, on a cushion that is mostly hole. The step below 
 
 *Gives:* a little insight into the Dao of Heaven.
 
-*Kept:* a place one step below him.
+*Kept:* a pip from his pear, and a place one step below him.
+
+*It is good for something:* shown to cloudpiercer:starNeedle.yin: Watcher Yin puts the pip down on the edge of her chart, and looks from it to the stair, and back. “He gave you half?” she says. “Which half?” You tell her. “Then he had somebody sitting next to him,” she says. “Well, well. I had him down as a fixed point.”
 
 ### The last step
 
@@ -554,6 +573,7 @@ He has one arm in a sling.
 
 - *First:* You bounce more than you would expect. The apes seemed quite surprised.
 - *After 3 days of speaking with Luo Shan:* She sent me a letter, the lady I let pass. From the top. It says ‘Thank you’. There was room for more.
+- **Ask what he thinks of the apes now.** *(once you have brought out what you kept from “Fruit for a cup”)* I am going up that way again as soon as the arm is out of this. I shall take them pears. Bruised ones, was it? I have bruises enough for all of us. I may just take myself.
 
 ### Brother Pu
 
@@ -727,6 +747,8 @@ Sixteen houses, and every door is nailed shut from the outside, so that nobody s
 
 *Kept:* the founders’ plan of the first town.
 
+*It is good for something:* shown to kunlun:wellDiggersHouse.ma: Ma turns the plan round until the cistern is on top. “Sixteen houses, and the hole first,” he says. “That is how one ought to begin.” You tell him how it came out. “Dry?” he says. “The whole of it?” He calls his wife. You have not often seen a man so pleased to have company.
+
 ### The well stone
 
 *Sit down on it.*
@@ -792,6 +814,8 @@ The young ones have been standing on the edge since before it was light, all in 
 
 *Kept:* a crane’s feather, dropped and not plucked.
 
+*It is good for something:* shown to emberWastes:ashCraneRookery.que: Lin Que lays it next to one of hers. “It is a hand longer,” she says. “And nobody pulled it.” She looks at the end of the quill for some time, to be sure. Then she wants to know what they were shouting. You tell her as well as you can, and she writes that down as well.
+
 ### The foot of the tallest needle
 
 *Sit down here.*
@@ -823,6 +847,8 @@ Bring him pears. The ones on the ground are nobody’s. The ones on the tree are
 *At the end:* He goes through the basket and gives you back the one with nothing wrong with it. Bruised is what he wants. Then he fills the cup, and then, having looked at your face, a gourd.
 
 *Kept:* a gourd of the apes’ wine.
+
+*It is good for something:* shown to cloudpiercer:secondCup.luo: Luo Shan smells at the gourd, and sits up. “They made this?” he says. “With those hands?” He holds out his cup, with the good arm. For a while after that he says nothing. Then he says that there are one or two remarks he would like to take back.
 
 **Nine baskets short** (from Foundation Establishment, after “Fruit for a cup”, only once)
 
@@ -934,6 +960,8 @@ At night she hunts, and the den in the hollow stands empty. It goes back a good 
 
 *Kept:* a tuft of leopard’s fur, left on purpose.
 
+*It is good for something:* stands on your shelf at home: A tuft of grey fur. There has not been a mouse in the house since you put it there. The neighbour’s cat came in once, looked up at it, and went out again backwards.
+
 Owner: [ ] yes  [ ] changes:
 
 ## The Nine Gaps
@@ -949,6 +977,7 @@ He has fallen off all nine.
 - *After “Nine ways to fall”:* I fell off the seventh again this morning. I went up to look at it, so that I could tell you why. I still do not know. It was beautiful.
 - *After “All nine”:* I moved your ribbon a hand to the left. That is where you were. You had tied it to where you thought you were. Everybody does that as well.
 - **How did you learn it?** From a man who had never fallen. He was wonderful to watch. In three years he could not tell me one useful thing. So I thought: when I have a school, I shall begin with the falling.
+- **Ask about the Kite Rider.** *(once you have brought out what you kept from something at The Kite Jump)* He has written! It is mostly about a cloud. At the end he asks what I do about the seventh. I wrote back, ‘I fall off it.’ He has sent me a drawing of how he would fall off it, and it is much better than my way.
 
 **Nine ways to fall** (from Foundation Establishment, 06:00 to 18:00, only once)
 
@@ -988,7 +1017,9 @@ After the sixth the gaps are wider than anybody can hop, and the seventh has a w
 
 *Gives:* a little insight into the Dao of Wind.
 
-*Kept:* a blue ribbon on the ninth flag, tied where you came in.
+*Kept:* one half of a blue ribbon; the other half is on the ninth flag.
+
+*It is good for something:* shown to cloudpiercer:lowcloudLanding.gao: Lift Captain Gao lays the ribbon over his palm and moves the hand up and down a little. Then he looks at you, from the boots to the hat. “You were a barrel and a half,” he says. “You are a barrel and a quarter. I do not know what you have put down, but I would leave it there.”
 
 ### The board of ribbons
 
@@ -1021,6 +1052,7 @@ She draws the stars, and sleeps by day. *18:00 to 06:00.*
 - **Why does the ladder stop halfway?** I sawed off the lower half. A man had come up it to ask me whether he should marry. I told him to go down and ask her.
 - **What do the stars say about me?** *(after 2 days of speaking with Watcher Yin)* That you are standing on an old woman’s roof in the middle of the night. They are very accurate. People come for the rest of it, and that is only their own voices with a good echo.
 - **Does the Nine Star Pavilion want these?** *(after “Hold the ring”)* They write every spring. They call me ‘honoured colleague’ and ask for copies. They have a hundred people down there, and a machine. I have two eyes and no cloud. I send them last year’s.
+- **Ask about the man on the stair.** *(once you have brought out what you kept from “Ask nothing”)* From here he is one dot. Since you brought me that pip I draw him as two, very close together, and the second one is not always there. We have a sign for stars that do that. I had never had to use it for a person.
 
 **Hold the ring** (from Core Formation, 20:00 to 04:00, when it is clear, once a day)
 
@@ -1126,6 +1158,7 @@ Today the cloud is full. It comes over the edge as wide as a river, and falls, a
 *Look over.*
 
 - Wet rock, going down for longer than you care to look at it. A long way below somebody has washing out, and is looking up at you with a hand over her eyes. Neither of you waves. You have not been introduced.
+- *Once you have brought out what you kept from “Anything to declare”, if you chose “Something heavy. It is not with me” in “Anything to declare”:* Wet rock, going down for longer than you care to look at it. A long way below, somebody has washing out, and among the shirts there is a sheet of paper on the line, with a peg at each corner. She has seen you looking. This time she waves.
 
 **What it left** (from Core Formation, 05:00 to 12:00, every 3 days, after “Stand in it”, only once)
 
@@ -1136,9 +1169,11 @@ The cloud has gone down in the night, and there is a ledge under the edge that n
    - A patch of rock that is dry, with two feet to it. It is where you stood.
    - Where the wet ran longest, small grey shelves have come up overnight, each with a drop on its lip.
 
-*At the end:* There is a mark scratched in the float. Somewhere below a man is telling people about the one that got away with everything.
+*At the end:* Its owner’s mark is scratched in the float. Under that is an older one: a rock, and somebody on it with a rod and no line.
 
 *Kept:* a red float that fell upwards.
+
+*It is good for something:* marks The Woman Who Fishes Without a Line on your map.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -1273,6 +1308,8 @@ A tablet stands on the landing. The letters are deep and square and all of one s
 
 *Kept:* a rubbing of nineteen names.
 
+*It is good for something:* shown to cloudpiercer:manOnTheLastStep.man: He goes down the nineteen names with one finger, not fast. At Shi Gen he stops. “He burnt the rice,” he says. “One could smell it up here. They asked me to lift my feet, and I did, and when I put them down again they had all gone home to eat.” He gives it back. “It is a good step,” he says.
+
 ### The landing
 
 *Sit down here.*
@@ -1397,6 +1434,7 @@ He has the school, and the book of the crafts union.
 - *First:* GOOD MORNING. I beg your pardon. Good morning. One forgets to stop.
 - *If you chose “Let the back row teach it” in “The lesson at the back”:* There is an examination question this year about a queen in a chest. I did not set it. They did, and I am looking forward to the answers.
 - *After “Eleven years late”:* I have forty pages left. I have had forty pages left for eleven years. It is a very good book, and once I have read them it will be over.
+- **Ask about his last forty pages.** *(once you have brought out what you kept from something at The Rope-Basket Library)* I have read one of them. Nothing fell down. So there are thirty-nine. I thought that I would take one every spring, on a fine day, with the door open.
 
 *Opens:* the trade union.
 

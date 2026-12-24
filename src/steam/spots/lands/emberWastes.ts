@@ -252,6 +252,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
           { says: 'There is a cell free, with a door that shuts, if you lift it. Soup is when it is hot. So far this has mostly been in summer.' },
           { says: 'He does the stove every morning now. I lie there and listen to him not being afraid. It takes him quite some time.', when: [{ did: `${SNOW}.stove` }] },
         ],
+        asks: [{ id: 'hands', ask: 'Ask about her hands', says: 'Warm! Feel. I held that cup of yours once, for as long as it takes to boil an egg, and they have not gone back since. I have begun to make bread. It would never rise for me. It took one touch, and shivered.', when: [{ used: 'fallenBattlefield:parleyTable.message' }, { chose: 'fallenBattlefield:parleyTable.message', as: 'hill' }] }],
       },
       {
         id: 'zeng', name: 'Zeng Lu', who: 'He burnt down a street once. He chops wood very small.', look: 'townsman',
@@ -302,6 +303,8 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
       asks: [
         { id: 'where', ask: 'Where do they go in the winter?', says: 'To the marsh in Blackwind. I have never seen it. I asked a carter what it was like, and he said, ‘Wet, and full of birds.’ I have got that written down.' },
         { id: 'eat', ask: 'Do people not hunt them?', says: 'A man came with a bow once. They all stood up. He said afterwards that it was like walking in late to a temple.' },
+        { id: 'white', ask: 'Ask about the white crane’s feather', says: 'Yours have got a page of their own now. ‘Sixty, and one who was late.’ My father wanted to know why a coppersmith should have to go to Cloudpiercer. I told him that it was for the copper.', when: [{ used: 'cloudpiercer:needleRoost.flight' }] },
+        { id: 'stick', ask: 'Tell her who is on the middle chimney', says: '“On a chimney?” says Lin Que. “And he had the stick? The SAME stick?” She writes it down. Then she puts her hat over her face, and her shoulders shake for a little while.', when: [{ used: `${L}:ashCraneRookery.leaving` }] },
       ],
     }],
     things: [
@@ -339,6 +342,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
         lines: [
           { says: 'I am at the first flag. I have been at the first flag since the spring. I know everything there is to know about the first flag.' },
           { says: 'Second flag! The day before yesterday! I am back at the first today. I came to tell it.', when: [{ met: 'hong', days: 3 }] },
+          { says: 'I look at yours every morning. When it flaps, it is a day for standing still. When it hangs down, I go. I know everything there is to know about the second flag now.', when: [{ used: `${L}:barefootMile.six` }] },
         ],
       },
       {
@@ -382,6 +386,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
           { says: 'The one in the mask is dead, you told him. I lay awake over that. I would have liked it to be true, and you said it as if you knew her.', when: [{ chose: `${FIRE}.hunter`, as: 'gone' }] },
           { says: 'He takes his soup without salt. We do not talk. He asked me on the fourth night what the stitch was called. I showed him.', when: [{ chose: `${FIRE}.hunter`, as: 'sit' }] },
         ],
+        asks: [{ id: 'stone', ask: 'Tell her where the drawing is', says: '“Under a stone?” says Mei. “One like all the others?” She threads a needle. It takes her two tries. “Then I need not go on being careful of her,” she says.', when: [{ used: `${L}:ashenWanderersFire.hunter` }, { chose: `${L}:ashenWanderersFire.hunter`, as: 'gone' }] }],
       },
       {
         id: 'gan', name: 'Gan', who: 'He was a baker.', look: 'townsman',
@@ -448,6 +453,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
         lines: [
           { says: 'I come for the cold one. All of them think that you come for the hot. When you have been in the mountain for forty years, it is cold that you dream about.' },
           { says: 'You sit on the wall in the middle, one leg in each. Nobody tells you to do it. One day you are just sitting there.', when: [{ met: 'tian', days: 2 }] },
+          { says: 'When it is bad down there, I say it to myself. ‘The Hall of the Ever Cool Spring.’ Then the man next to me says it. It has gone down three galleries by now, and not one of them knows what it is. It works all the same.', when: [{ used: `${L}:salamandersEmberTomb.name` }] },
         ],
       },
       {
@@ -465,6 +471,7 @@ export const EMBER_WASTES_SPOTS: Spot[] = [
       { id: 'nails', name: 'The row of nails', use: 'Look at the towels', text: [
         { says: ['Every miner has a nail, and a towel on it with his mark. A shovel. A fish. Two fish. One of the nails has a clean towel on it that nobody uses, and they all go round it.'] },
         { says: ['A shovel. A fish. Two fish. And between them your own, with a towel on it, folded over exactly as the others are.'], when: [{ did: `${BATHS}.pipe` }] },
+        { says: ['A shovel. A fish. Two fish. And between them your own, and there is a mark on the towel now. They have sewn it on: a short pipe, with a drip. The drip was put to the vote.'], when: [{ used: `${L}:twinBasinBaths.pipe` }] },
       ] },
     ],
     changed: [{ id: 'ninthNail', when: [{ did: `${BATHS}.pipe` }] }],

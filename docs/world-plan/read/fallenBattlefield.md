@@ -37,6 +37,8 @@ There is no door in the Order’s gate, so there is nothing to knock on. Elder D
 
 *Kept:* a bearer’s sash.
 
+*It is good for something:* shown to fallenBattlefield:washingStone.she: She takes the sash from you, and finds the one place on it, and washes that, and nothing else. “He held on to it,” she says. “They do. It is only a hand.” When it has dried you cannot see where it was. She folds it along the old folds.
+
 **Ask him how it went** (20:00 to 04:00, after “Bring him in”, only once)
 
 Some of them get up at night and go on with it. The Order sends one person, with no weapon. “You need not tell him that it is over,” says Elder Duan Ping. “Everybody has told him that. Ask him how it went.”
@@ -79,6 +81,7 @@ He makes the spades. *06:00 to 18:00.*
 - *First:* All one length, to the hair. It is the only rule that I have any say in.
 - *After “As long as he digs”:* You were digging in the north. I can see it from the handle. He wears them down at the left hand, and so do you now.
 - **Ask why they are all one length.** You dig until the handle is level with the ground, and then you stop. A general gets one handle. The boy who held his horse gets one handle. That is the whole of the teaching, and I turn it out at nine a day.
+- **Ask about the spade on the end hook.** *(once you have brought out what you kept from “It was not lost”, if you chose “Put it back where it came from” in “It was not lost”)* That is yours, for the next time that you have something to put back. It is as long as all the others. I have only cut a ring round the handle, up where your hand goes. It does not say anything. It is a ring.
 
 ### The field of plain stones
 
@@ -86,6 +89,7 @@ He makes the spades. *06:00 to 18:00.*
 
 - They are all flat and all the same size, and nothing is written on any of them. / If you kneel and lay your cheek on one, you can see across the whole field, and not one of them stands a finger higher than the rest.
 - *After “Bring him in”:* One of these is yours, in a way. You carried him. / You look for it, as you always do, and as always you cannot find it. It has stopped feeling like a failure.
+- *Once you have brought out what you kept from something at Ashen Wanderers' Fire, if you chose “gone” in something at Ashen Wanderers' Fire:* They are all flat and all the same size, and nothing is written on any of them. Under one there is only a sheet of paper, with a face on it that nobody has now. / You look for it, and cannot find it. That was what it was for.
 
 ### The gate without a door
 
@@ -219,6 +223,8 @@ Two villages fought here over the toll, until somebody thought of a wedding. Sin
 
 *Kept:* a blown egg with a verdict on it.
 
+*It is good for something:* stands on your shelf at home: A blown egg. The verdict goes round it, so that one has to turn it to read it, and by the time one has got to the end one has come over to the other side.
+
 ### Ke Fugui
 
 West bank. He has the shop. *07:00 to 20:00.*
@@ -269,6 +275,8 @@ Half of what is ploughed up here has an edge on it. “This was a spearhead,” 
 *At the end:* He tries it on the bit of earth behind the smithy, and gets as far as digging over the whole bed. He hands it to you, with a radish. “It pulls to the left,” he says. “It will always want to go round a shield.”
 
 *Kept:* a hoe that used to be a spear.
+
+*It is good for something:* shown to fallenBattlefield:secondPlanting.tian: Tian Youliang tries it along the string. It goes off to the left, round something that is not there. He tries again, and it does it again. Then he gets up and moves the string. “That is quicker,” he says. “And the beans will not mind. They go round things as well.”
 
 ### The joint shrine
 
@@ -374,6 +382,8 @@ In the armoury hangs the whistle that called in the hounds of the left wing. Nob
 
 *Kept:* a bone whistle.
 
+*It is good for something:* used at fallenBattlefield:dogsOfTheLeftWing.paw: You stand by the stone with the paw mark, and blow it, very softly. Nobody comes out. But from behind the rocks, all round you, there is one short sound. It is made by about twenty tails, on gravel.
+
 ### Pang Xiaoyi
 
 He will be seven tomorrow. It has been tomorrow for some days. *07:00 to 20:00.*
@@ -387,6 +397,7 @@ He will be seven tomorrow. It has been tomorrow for some days. *07:00 to 20:00.*
 *Read the names.*
 
 - It is the roll of the left wing, man by man, and after each name there is a small dash. / It takes you a while to see that the dash is not a decoration. It is the place where one writes when they came back.
+- *Once you have brought out what you kept from “Nobody ever told them”:* It is the roll of the left wing, man by man, and after each name there is a small dash, the place where one writes when they came back. / After one of them there is something now. It is the last line of all: “Hounds, twenty. Seen, and well.” Somebody has put a grey hair under a drop of wax beside it, for a seal.
 
 ### The armoury
 
@@ -418,6 +429,7 @@ She keeps the assay table, and the bucket.
 - *If you chose “Keep it” in “It was not lost”:* You are turning it again. No, I did not say anything.
 - **Ask about the Order of the Level Grave.** They take what we dig up and put it back, and we take it out again. Between the two of us that hillside has never been in better condition.
 - **Ask what they will not sell.** Nothing with a name on it, nothing that was in somebody’s hand, and nothing small enough to have been a child’s. We are thieves, not magistrates.
+- **Ask about the thirteen diggers.** *(once you have brought out what you kept from something at The Diggers' Camp)* We tried it here, the five of us. By the third night everybody had his own things back, and we were all very tired. It wants thirteen. If there are only five of you, you keep on meeting.
 
 **Sold as found** (after “A picker with clean hands”, once a day)
 
@@ -446,6 +458,12 @@ Inside the band there are three words: “Back by harvest.”
 
 *Kept:* mud to the elbows, and an easy mind; or a receipt for one ring, plain; or a ring that says “Back by harvest”.
 
+*It is good for something:* shown to fallenBattlefield:orderOfTheLevelGrave.chu: Chu Dali looks at your sleeves, and asks nothing. He holds a spade up against you, and marks a place on the handle with his thumb. “One of ours had the lantern,” he says. “I was told that you went in up to the shoulder. Somebody ought to have given you a spade.”
+
+*It is good for something:* shown to fallenBattlefield:pickersRow.yan: Mr Yan knows the paper before you have unfolded it. He takes out a pencil and crosses through “plain”. Then he stands there with the point on the page. “What would you call it?” he says. In the end he writes “as promised”, and gives it back to you to keep.
+
+*It is good for something:* shown to fallenBattlefield:letterCart.xin: Old Xin reads the three words, and takes off his hat. “No name,” he says. “Then one has to find out whom they were fond of.” He copies it on to a slip, puts the slip in the cart, and gives you back the ring. “You mind that,” he says. “I shall ask on the way. If I should be going that way.”
+
 ### Sixth Nephew
 
 He sells what has been washed. *08:00 to 22:00.*
@@ -462,6 +480,7 @@ He buys for a house in Red Dust City. He has very clean boots. *09:00 to 18:00, 
 - *First:* I am here for my health. That is what I tell my wife, and since the air is terrible it does me credit.
 - *If you chose “Sell it to the buyer from the city” in “It was not lost”:* “Back by harvest.” I did look. I have moved the harvest dinner forward this year. They asked me why at the office, and I said that it was the price of coal.
 - *After 2 days of speaking with Mr Yan:* You again! We were never here, either of us. How are you?
+- **Ask where the ring is now.** *(once you have brought out what you kept from “It was not lost”, if you chose “Sell it to the buyer from the city” in “It was not lost”)* On my desk, on top of the price of coal. I was home by harvest. My wife asked me whether I had lost my post. I said no, it was rather the other way about.
 
 ### Five pickers by their tents
 
@@ -641,6 +660,12 @@ It is for both of them, and you have only the one.
 
 *Kept:* a river general’s seal, worn smooth; or a cup that stays warm; or an envoy’s letter, unopened.
 
+*It is good for something:* shown to fallenBattlefield:shrineOfBothArmies.tu: Mr Tu holds the seal in his palm. There is nothing left on it to read. “My ancestor rowed for whoever had this,” he says, “and was sick the whole way. I had always thought that it would be a hard sort of thing.” He closes his hand over it. “Somebody has held on to it a good deal,” he says.
+
+*It is good for something:* shown to emberWastes:warmSnowHermitage.shaoyan: Sister Shaoyan takes the cup in both hands, and says nothing. After a while she holds it to one cheek, and then to the other. Behind her the lid of the pot has begun to rattle. “The soup is ready,” she says, and does not move.
+
+*It is good for something:* used at venomJungle:envoysTomb.shelf: You lay it back in the one place with no dust on it, which it fits. It has been delivered. It was only never opened. In the next room somebody made of stone has stopped writing, to listen to you do it.
+
 ### Two rings of hearths
 
 *Count the hearths.*
@@ -682,6 +707,8 @@ Ten ranks, one behind the other. Gao Liang sits on the barn step with a gong bet
 *Gives:* a body lesson.
 
 *Kept:* a painted straw captain.
+
+*It is good for something:* stands on your shelf at home: A straw captain, as high as your hand, with two dabs of tar and a line for a face. Whichever way you turn him in the evening, by morning he is watching the door.
 
 **Put them up again** (07:00 to 18:00, after “A rank of ten”, once a day)
 
@@ -727,6 +754,7 @@ Nobody has ever seen her arrive. *05:00 to 20:00.*
 - *If you chose “Your hands” in “One thing”:* Show me. Yes. That is only ink.
 - **Ask whose shirts these are.** “This one is Thursday’s,” she says, and wrings it out, and will not be drawn any further.
 - **Ask how she got here.** *(after “When she comes”)* By the time that people ask me that, I have usually been here for hours.
+- **Ask about the sash.** *(once you have brought out what you kept from “Bring him in”)* Bring it again when you have carried another. I do not mind how often it is. It is a very small place, and I have a good deal of water.
 
 **One thing** (only once)
 
@@ -822,12 +850,14 @@ A pilgrim. His people came by river.
 
 - *First:* I have carried this ginger for three hundred li. It is for my ancestor. He was sick on boats.
 - *After “The bell with two ropes”:* My ancestor has had half. She said that it did her knee good. I had not told anybody that I have a sister with a knee, but I shall now, so as to have something to go on with.
+- **Ask about the river general.** *(once you have brought out what you kept from “By hand, urgent”, if you chose “Give it to the river general” in “By hand, urgent”)* I went and sat with him one evening. I had the ginger with me. He cannot eat it, but he asked me what it was for. When I told him, he said that he had been sick as well, the whole way, and had not let anybody see.
 
 ### Two altars, back to back
 
 *Walk round them.*
 
 - The hill altar looks north and the river altar looks south, and they share a back wall. There is a crack in the wall, at the height of a mouth. / It has been stopped up with incense ash from one side. From the other side somebody has poked it out again.
+- *Once you have brought out what you kept from something at Ashen Wanderers' Fire, if you chose “sit” in something at Ashen Wanderers' Fire:* The hill altar looks north and the river altar looks south. At the corner two small paper masks hang from one nail, and turn, so that by evening each of them has seen both. / There is no ash in the crack in the wall any more. It would seem that it was poked out from both sides on the same day.
 
 ### The one pot
 
@@ -918,6 +948,7 @@ A postman. He is retired. *07:00 to 18:00, comes one day in 2.*
 - *After “By hand, urgent”:* At dusk! Of course. I always go off at five. I may have missed any number of people.
 - **Ask what he did when he retired.** They gave me a dinner, and a clock. The next morning I got up at four and put the clock on the cart. It is that one. It is four minutes fast, so that I am never late.
 - **Ask whether he ever reads them.** He takes off his hat to answer. “Only if there is no name on it,” he says. “Then you have to find out whom they were fond of.”
+- **Tell him where the envoy’s letter is.** *(once you have brought out what you kept from “By hand, urgent”, if you chose “Lay it on the table between them” in “By hand, urgent”)* Delivered, not opened, and gone back to whoever sent it. He takes off his hat. “Then that is the whole of the post,” says Old Xin. “People always think that it is only the middle part.”
 
 **Only if you were going that way** (only once)
 
@@ -927,9 +958,11 @@ Old Xin has been retired for nine years. “But they keep turning up,” he says
    - The jungle road. “To my aunt at Nineleaf. You were right about the food.”
    - The Mirage road. “To whoever has the third well at Ninewells. I did not mean it.”
 
-*At the end:* You tell him that they are gone. He says that it is none of his business any more, and asks whether the flap on the third box still sticks.
+*At the end:* He says that it is none of his business any more, and does the flap on the third box still stick? He gives you a button off his old coat. A door is stamped on the back, and a road in Red Dust.
 
 *Kept:* a postman’s spare button.
+
+*It is good for something:* marks Temple of Undelivered Letters on your map.
 
 **Addressed to a table** (07:00 to 18:00, only once)
 
@@ -956,6 +989,7 @@ He walks the same eight milestones every day. “You push on the hills,” he sa
 *Read the labels.*
 
 - The labels do not give places. They say SOON, WHEN PASSING, and TOO LATE BUT STILL. Then there is a large one at the bottom: MOTHERS. / The bottom one is full.
+- *Once you have brought out what you kept from “It was not lost”, if you chose “Keep it” in “It was not lost”:* The labels do not give places. They say SOON, WHEN PASSING, and TOO LATE BUT STILL, and the large one at the bottom says MOTHERS. / In TOO LATE BUT STILL there is a slip with three words on it, and under them a list. “Pinewatch: no. Rushlight: no. Mapleford: a woman cried, but it was not hers. Ask again after harvest.”
 
 Owner: [ ] yes  [ ] changes:
 
@@ -972,6 +1006,7 @@ He is trying beans, for the second time.
 - *After “Clean water”:* Nine of them are up. No, ten. I had to go and stand somewhere else for a bit.
 - *After “Clean water”, after 5 days of speaking with Tian Youliang:* Eleven beans to the pod, and they are a little red inside. We ate the first one between the five of us. I had the string.
 - **Ask why they came here, of all places.** It was free. And nobody else’s cow has ever been on it. You would be surprised how seldom those two go together.
+- **Ask about the crooked row.** *(once you have brought out what you kept from “What else it can do”)* That one is yours. It goes round something, and I have dug there, and there is nothing. It comes up a day before the others. My wife would like to know why. I have told her to look more to the left.
 
 **What comes up** (only once)
 
@@ -1056,6 +1091,7 @@ Owner: [ ] yes  [ ] changes:
 
 - There is a growl. It is not a loud one. It comes from about twenty places, and it stops exactly when you do.
 - *After “One patrol”:* Nothing growls. A grey head comes up from behind a rock, looks at you, and goes down again. You have been entered in the book.
+- *Once you have brought out what you kept from something at Stubborn Hollow, if you chose “dog” in something at Stubborn Hollow:* There is the beginning of a growl, and it stops. The grey one comes down by herself and smells at your knee, for the news from the village. When she has heard all of it she goes back up, and you can hear her passing it on.
 
 **One patrol** (05:00 to 11:00, after “Three people’s worth of a whistle”, only once)
 
@@ -1073,6 +1109,7 @@ You blow the whistle at the mouth of the gorge. For a time there is only the riv
 *Look at the mark.*
 
 - Your hand goes in as far as the wrist. One dog could not have done that, nor could a hundred. / Beside it is cut: LEFT WING. FOUR WATCHES. WAIT HERE.
+- *Once you have brought out what you kept from “Three people’s worth of a whistle”:* LEFT WING. FOUR WATCHES. WAIT HERE. / Low down beside the old letters is something new, a row of short scratches, one next to another. It takes you a while. Somebody has begun to count the days on which the whistle was blown.
 
 ### The kennel wall
 
@@ -1091,6 +1128,8 @@ Twenty pairs of ears have come forward.
    - **Put the whistle away, and sit down.** It takes them some time to work out what sort of order this is. Then a chin is laid on your knee. It is heavy, and it smells of fish, and it stays until dark.
 
 *Kept:* a grey hair on your sleeve that will not brush off.
+
+*It is good for something:* used at fallenBattlefield:pangDrillYard.names: At the very end of the roll stands “Hounds, twenty”, with the small dash after it. You hold your sleeve up against that. Pang Jinhua has come to stand behind you. She looks at the hair for some time. Then she goes and fetches the brush, and writes something after the dash.
 
 Owner: [ ] yes  [ ] changes:
 
@@ -1129,6 +1168,8 @@ You have the taper.
 *At the end:* “Eight are to see by,” says Grandmother Deng, “and the ninth is so that they can see you coming.”
 
 *Kept:* a small lamp with nine wicks, for your own house.
+
+*It is good for something:* stands on your shelf at home: It has nine wicks. Eight of them you light to see by. The ninth you light when somebody is late.
 
 ### Deng Baihe
 

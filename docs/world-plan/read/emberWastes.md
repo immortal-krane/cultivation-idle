@@ -260,6 +260,8 @@ The top of a gate stands out of the black rock, and on it are two characters, as
 
 *Kept:* the whole name of a sect.
 
+*It is good for something:* shown to emberWastes:twinBasinBaths.tian: You say the whole of it to Lao Tian, who is in the cold pool up to his chin. “The Hall of the Ever Cool Spring,” he says after you, with his eyes shut. “And that was a school?” You say that it was. “I should have learned something there,” says Lao Tian.
+
 **A cup of cold water** (04:00 to 10:00, after “The other half of the name”, only once)
 
 Now that he knows, there is something that he would like to do. It is his knees again. The coldest water in the land is at Cooling Ford, where it comes down off Kunlun. It ought to get here while it is still worth calling cold.
@@ -398,6 +400,8 @@ He paints with what comes down out of the sky, and nothing else. “There are fo
 
 *Kept:* a stick of Old Hui’s grey.
 
+*It is good for something:* it is the thing itself, and you are given it.
+
 **Sit still** (08:00 to 17:00, after “Four greys”, only once)
 
 “It will not be handsome,” says Old Hui. “If you want handsome, my brother does that, for mountains. Sit down over there. Sit as you do when no one is looking. No. That is how you sit when no one is looking and you hope that they are.”
@@ -427,6 +431,8 @@ Forty metres of white wall, and a year of his life on it: the shore, the ships, 
 *At the end:* It dries white from end to end. He knocks out your stone and puts a blank one in the hole. Then he sits down in front of it all, and rubs his knees, like a boy who has been told that he may.
 
 *Kept:* one painted stone out of forty metres of wall.
+
+*It is good for something:* shown to frostpeak:painterOfOneMountain.hao: Master Hao holds the stone out at the end of his arm, and then close to. “That is his hand,” he says. “He has forgotten everything that we were taught. Good.” You tell him about the bucket. “All forty metres?” he says. “All of it?” He has to put down his brush, he is laughing so much.
 
 ### The long wall
 
@@ -488,6 +494,8 @@ This time she holds up nine fingers. Then she takes the key of the chain off her
 
 *Kept:* a warden’s nod.
 
+*It is good for something:* shown to mirageSands:nineChainKiln.hao: You give him the nod, the short one. Warden Hao the elder has given it back before he is awake. Then he is awake. “Where did you get that?” he says. You tell him about a chain, and a seat at the end of a path. “Nine posts?” he says. “We have nine as well. Does hers talk?”
+
 ### The first of nine posts
 
 *Read the post.*
@@ -548,9 +556,11 @@ You hang a wooden tag round your neck, and after that nobody expects anything of
    - Sister Wuchen tells the others a story, and you know a better end to it. It goes round and round in you until the middle of the afternoon. Then it is gone, and it has left a great deal of room.
    - *If it goes wrong:* “Bless you,” said somebody. “Thank you,” said you. The tag comes off, and goes on its nail. Try it another time.
 
-*At the end:* The bell has ash in it, and goes “tock”. You take off the tag. They all look at you, politely, in case there is something. You look back at them. After a while Mother Jiran passes you the bread.
+*At the end:* The bell has ash in it, and goes “tock”. You take off the tag. They all look at you, politely, in case there is something. You look back at them. After a while Mother Jiran passes you the bread, and the tag with it, to take home.
 
-*Kept:* a day nobody can tell you about.
+*Kept:* a wooden tag on a string, and a day nobody can tell you about.
+
+*It is good for something:* shown to frostpeak:templeOfTheFallingWater.cook: Auntie Fen turns the tag over, to see what is written on it. “WHAT DOES IT DO?” she shouts. You hang it round her neck. She opens her mouth, looks down at the tag, and shuts it again. She goes about like that until the soup boils over. The four monks have never seen anything like it.
 
 ### Sister Shaoyan
 
@@ -558,6 +568,7 @@ She has the kitchen, and cold fingers.
 
 - *First:* There is a cell free, with a door that shuts, if you lift it. Soup is when it is hot. So far this has mostly been in summer.
 - *After “The man who is afraid of the stove”:* He does the stove every morning now. I lie there and listen to him not being afraid. It takes him quite some time.
+- **Ask about her hands.** *(once you have brought out what you kept from something at The Parley Table, if you chose “hill” in something at The Parley Table)* Warm! Feel. I held that cup of yours once, for as long as it takes to boil an egg, and they have not gone back since. I have begun to make bread. It would never rise for me. It took one touch, and shivered.
 
 *Opens:* a bed for the night.
 
@@ -634,6 +645,8 @@ She counts them. She is thirteen, and has a hide. *04:00 to 20:00.*
 - *After “All of them, in one minute”:* Some of them come back early, to quarrel over the good nests. Then for half the year I tell everybody that I hate the noise.
 - **Where do they go in the winter?** To the marsh in Blackwind. I have never seen it. I asked a carter what it was like, and he said, ‘Wet, and full of birds.’ I have got that written down.
 - **Do people not hunt them?** A man came with a bow once. They all stood up. He said afterwards that it was like walking in late to a temple.
+- **Ask about the white crane’s feather.** *(once you have brought out what you kept from something at The Needle Roost)* Yours have got a page of their own now. ‘Sixty, and one who was late.’ My father wanted to know why a coppersmith should have to go to Cloudpiercer. I told him that it was for the copper.
+- **Tell her who is on the middle chimney.** *(once you have brought out what you kept from “All of them, in one minute”)* “On a chimney?” says Lin Que. “And he had the stick? The SAME stick?” She writes it down. Then she puts her hat over her face, and her shoulders shake for a little while.
 
 **The ninth nest** (06:00 to 18:00, only once)
 
@@ -675,6 +688,8 @@ Where is something different this morning? (2 tries, another answer each day)
 *Gives:* a little insight into the Dao of Wind.
 
 *Kept:* a count book with your name in it.
+
+*It is good for something:* used at blackwindMarsh:threeChimneys.chimneys: On the middle chimney, in the old stork’s nest, stands somebody long and grey, explaining something to the neighbours. You look him up in the book. “Nest 4: he brought a stick.” He has it with him. It is the same stick.
 
 ### A hide of woven ember wood
 
@@ -737,6 +752,8 @@ There are four more flags, and you get one a day. “Tomorrow you will be able t
 
 *Kept:* your name on the sixth flag.
 
+*It is good for something:* shown to emberWastes:barefootMile.hong: You point it out to Hong, from the first flag. He shades his eyes. He cannot read it from here, but he can see that something is written there. “What do the letters do when it blows?” he says. You say that they hold on. He looks down at his feet, and seems to be telling them.
+
 ### Duan Xiaoshi
 
 His best pupil. She walks to the fifth flag, and back.
@@ -763,6 +780,7 @@ The youngest pupil. He is at the first flag.
 
 - *First:* I am at the first flag. I have been at the first flag since the spring. I know everything there is to know about the first flag.
 - *After 3 days of speaking with Hong:* Second flag! The day before yesterday! I am back at the first today. I came to tell it.
+- *Once you have brought out what you kept from “A flag further each day”:* I look at yours every morning. When it flaps, it is a day for standing still. When it hangs down, I go. I know everything there is to know about the second flag now.
 
 ### Mo Xing
 
@@ -826,6 +844,7 @@ She sews. She has a chair with its back to the masks.
 - *If you chose ““She is up there. Her name is Mei.”” in “The hunter”:* He said, in the spring. The river goes down in the spring. I have been counting on a bit of thread.
 - *If you chose ““The one in that mask is dead”” in “The hunter”:* The one in the mask is dead, you told him. I lay awake over that. I would have liked it to be true, and you said it as if you knew her.
 - *If you chose ““Come and eat something”” in “The hunter”:* He takes his soup without salt. We do not talk. He asked me on the fourth night what the stitch was called. I showed him.
+- **Tell her where the drawing is.** *(once you have brought out what you kept from “The hunter”, if you chose ““The one in that mask is dead”” in “The hunter”)* “Under a stone?” says Mei. “One like all the others?” She threads a needle. It takes her two tries. “Then I need not go on being careful of her,” she says.
 
 **The hunter** (17:00 to 23:00, after “Who they were”, after “A watch for a meal”, only once)
 
@@ -836,9 +855,15 @@ A man has been asking along the river for nine days. He has a sword, and a drawi
 2. Up on the bank the lanterns have gone out. The fire has not.
    - **“She is up there. Her name is Mei.”** He goes up. You hear nothing for a long while. When you come to the fire they are sitting with it between them, and she is telling him, all of it, in a flat clear voice. He asks questions. The sword is lying in the grass, and the little girl has put a flower on it. In the morning he goes. He does not forgive her. He says so. He says that he will come again in the spring.
    - **“The one in that mask is dead”** You believe that it is true, and you see that he half believes it. He gives you the drawing. You hear him blow his nose for some way down the road. Mei burns the mask that night. It takes a long time to catch. In the ashes it is still looking at people, so she turns it over.
-   - **“Come and eat something”** He is given a bowl, and a place on the log. No one tells him, and no one hides it. He looks at the string of masks, and he counts the people. It gets late. “It is one of you,” he says. “Yes,” says Mei. He finishes his soup. He is there the next night too. There is one more mask on the string now. It is only paper, and folded, with a drawing on it.
+   - **“Come and eat something”** He is given a bowl, and a place on the log. No one tells him, and no one hides it. He looks at the string of masks, and he counts the people. It gets late. “It is one of you,” he says. “Yes,” says Mei. He finishes his soup. He is there the next night too. There is one more mask on the string now. It is only paper, and folded, with a drawing on it. Out of what was left over the little girl has made you two small ones.
 
-*Kept:* a mask with a crack in it; or two masks, tied together.
+*Kept:* a mask with a crack in it; or a drawing of a mask, coming apart at the folds; or two small paper masks, tied back to back.
+
+*It is good for something:* stands on your shelf at home: A mask with a crack in it, with its face to the wall. In the spring you turn it round for a day, to see whether the crack has got any longer. It has not.
+
+*It is good for something:* used at fallenBattlefield:orderOfTheLevelGrave.field: It wants only a very small hole, for one sheet of paper. “Whose is it?” says the bearer who has lent you a spade. You say that you were not told what she was called when she wore it. The bearer thinks about that, and lays a stone. It is exactly as large as all the others.
+
+*It is good for something:* used at fallenBattlefield:shrineOfBothArmies.altars: There is a nail at the corner, where the two altars meet, and you hang them on that. One of them looks at the hill, and the other at the river. Then the wind turns them round. You wait until they have settled, but it does not look as if they meant to.
 
 ### Gan
 
@@ -929,6 +954,8 @@ She has rolled up her sleeves, and is standing well back. “Well?” she says.
 
 *Kept:* your own nail in the bath house.
 
+*It is good for something:* shown to emberWastes:twinBasinBaths.qiang: Qiang looks at the nail, and then at your towel. “It has got no mark on it,” he says. The whole bath turns round to look. There must be a mark, or it might be anybody’s. They talk it over for an hour, up to their chins in the water, and nobody asks you.
+
 ### The gentleman with the good towel
 
 He says that he deals in turnips. *15:00 to 23:00.*
@@ -964,6 +991,7 @@ A miner. He is here for his hands.
 
 - *First:* I come for the cold one. All of them think that you come for the hot. When you have been in the mountain for forty years, it is cold that you dream about.
 - *After 2 days of speaking with Lao Tian:* You sit on the wall in the middle, one leg in each. Nobody tells you to do it. One day you are just sitting there.
+- *Once you have brought out what you kept from “The other half of the name”:* When it is bad down there, I say it to myself. ‘The Hall of the Ever Cool Spring.’ Then the man next to me says it. It has gone down three galleries by now, and not one of them knows what it is. It works all the same.
 
 ### Shuisheng
 
@@ -985,6 +1013,7 @@ A miner. He is new, and has kept his socks on.
 
 - Every miner has a nail, and a towel on it with his mark. A shovel. A fish. Two fish. One of the nails has a clean towel on it that nobody uses, and they all go round it.
 - *After “The wall between the pools”:* A shovel. A fish. Two fish. And between them your own, with a towel on it, folded over exactly as the others are.
+- *Once you have brought out what you kept from “The wall between the pools”:* A shovel. A fish. Two fish. And between them your own, and there is a mark on the towel now. They have sewn it on: a short pipe, with a drip. The drip was put to the vote.
 
 Owner: [ ] yes  [ ] changes:
 

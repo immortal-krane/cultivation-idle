@@ -27,7 +27,7 @@ export const KUNLUN_TASKS: Task[] = [
     end: 'The fleece comes off in one piece, and stands up by itself. It has rust in it where the rain got in. You carry it between two of you, like a door.',
   },
   {
-    id: id('douIronWoolClan', 'spin'), title: 'A thread that does not snap', land: LAND, gives: { insight: 'metal' }, keep: 'a padded lining of iron wool', when: { realm: 1, done: [id('douIronWoolClan', 'shear')] },
+    id: id('douIronWoolClan', 'spin'), title: 'A thread that does not snap', land: LAND, gives: { insight: 'metal' }, keep: 'a padded lining of iron wool', use: { is: 'show', to: 'frostpeak:fourthWall.sergeant', says: 'The drill sergeant knocks on your chest with a knuckle that is not quite there, and listens to it. “Dou wool,” he says. “They wrote that it was on its way.” He walks round you, once. “Four hundred years,” he says. “It is good work. I take back what I said about them.”' }, when: { realm: 1, done: [id('douIronWoolClan', 'shear')] },
     asks: [
       'Dou Mian spins in the warm, by the dye house wall. Cold wool cracks. “Two turns forward, so that it knows it is a thread,” she says. “One turn back, so that it does not mind. Hang the weight on it. Draw last of all.”',
       '“Everybody draws first,” she says.',
@@ -139,7 +139,7 @@ export const KUNLUN_TASKS: Task[] = [
     end: 'You are given a second book. It is much thinner, and on the cover it says: Stones, by Somebody Less Sure.',
   },
   {
-    id: id('ropeBasketLibrary', 'second'), title: 'By Somebody Less Sure', land: LAND, gives: { insight: 'stone' }, keep: 'a library slip with your name on it, and no date to be back', when: { done: [id('ropeBasketLibrary', 'first')] },
+    id: id('ropeBasketLibrary', 'second'), title: 'By Somebody Less Sure', land: LAND, gives: { insight: 'stone' }, keep: 'a library slip with your name on it, and no date to be back', use: { is: 'show', to: 'cloudpiercer:undercliff.fei', says: 'Teacher Fei reads the slip, and then the place where the date ought to be. “There is no date on it,” he says. You say that there is not. He sits down on one of the small benches, with his knees up to his ears. “One can simply go on having it?” he says. “They do that?”' }, when: { done: [id('ropeBasketLibrary', 'first')] },
     asks: ['It has eleven pages. Kang says that it takes three days, and that he once knew a man who did it in an afternoon, and had to be given it again.'],
     parts: [
       { is: 'marks', says: 'Read as far as the string.', inOrder: true, marks: [{ id: 'seat' }, at('string', '“I have sat beside this one for a year,” it says, “and today I moved over, to give it room. I do not know why I tell you.”', 30)], spoilt: { left: 'You got up, and lost the place, and the goat has the string.' } },
@@ -215,7 +215,7 @@ export const KUNLUN_TASKS: Task[] = [
     end: 'You climb out. Ma asks you which way, and you point across the yard, and he looks where you are pointing. It is his own back door. “No,” he says. “That is where we live.”',
   },
   {
-    id: id('wellDiggersHouse', 'tenth'), title: 'Where the tenth goes', land: LAND, keep: 'your name on the rim of a well that works', when: { done: [id('wellDiggersHouse', 'ninth')] },
+    id: id('wellDiggersHouse', 'tenth'), title: 'Where the tenth goes', land: LAND, keep: 'your name on the rim of a well that works', use: { is: 'opens', at: `${LAND}:wellDiggersHouse.holes`, says: 'Ma steps back from the rope of the tenth. Anybody with a name on the rim lets down the bucket for himself. Nobody had told you so, since nobody had thought that it wanted saying. You let it down, and it hits something.' }, when: { done: [id('wellDiggersHouse', 'ninth')] },
     asks: ['Ma has a hazel stick, a father, a grandfather and a system. In all these years the only person he has not asked is his wife, because she has never said that she minded.'],
     parts: [
       { is: 'marks', says: 'So go round and ask everybody.', marks: [
@@ -300,7 +300,7 @@ export const KUNLUN_TASKS: Task[] = [
     end: 'So it is a door, and it was made to be opened. Nobody built it badly, and nobody broke it. It has only been left.',
   },
   {
-    id: id('westDoor', 'breath'), title: 'Shut it for one breath', land: LAND, gives: { insight: 'formation' }, keep: 'one minute in which no bell on Kunlun moved', when: { realm: 3, done: [id('westDoor', 'posts')] },
+    id: id('westDoor', 'breath'), title: 'Shut it for one breath', land: LAND, gives: { insight: 'formation' }, keep: 'one minute in which no bell on Kunlun moved', use: { is: 'show', to: 'soulValley:ninefoldArrayField.geng', says: 'Geng Wuyou sits back on his heels. “How long?” he says. You tell him. “I had it for two breaths, and then I was on the grass.” He asks about the bells. “All of them?” he says. “As far as the sea?” He rubs out something that he had just drawn, and looks delighted.' }, when: { realm: 3, done: [id('westDoor', 'posts')] },
     asks: ['On the back of the chalk note is a second one. “It is shut as a farmer shuts a house. First the side that everything is flying out of. Then the cold side, before the warm one. Last the side you mean to sit on yourself. It will hold for as long as you do not breathe out. Do not ask me how I know. G.”'],
     parts: [
       { is: 'solve', says: 'Lay a hand on the posts, one after another.', turns: [{ id: 'rat', label: 'The rat, in the north' }, { id: 'horse', label: 'The horse, in the south' }, { id: 'cock', label: 'The cock, in the west' }, { id: 'hare', label: 'The hare, in the east' }], right: ['hare', 'rat', 'horse', 'cock'], wrong: 'It slams. You are sitting on the grass a good way off with your sleeves inside out. The grass has a dent in it already, of about the size of Geng Wuyou.' },
@@ -383,7 +383,7 @@ export const KUNLUN_TASKS: Task[] = [
     end: 'You say so, aloud. For a moment nothing whatever happens, in the way that somebody does nothing when they have been found behind a curtain.',
   },
   {
-    id: id('sealedAbode', 'second'), title: 'A second cup', land: LAND, keep: 'your own cup, kept on his table', when: { realm: 3, done: [id('sealedAbode', 'tidied')] },
+    id: id('sealedAbode', 'second'), title: 'A second cup', land: LAND, keep: 'your own cup, kept on his table', use: { is: 'opens', at: `${LAND}:sealedAbode.court`, says: 'This time you rinse your cup yourself, and look for the place where it goes. There is a nail for it, by the lamp, and the nail is new. On the shelf for hats a space has been marked off in charcoal, very lightly: so wide, and so high.' }, when: { realm: 3, done: [id('sealedAbode', 'tidied')] },
     asks: ['There is one table, one mat and one cup. It is all very well thought out, and it leaves nothing for a guest to do but stand. You might bring something that a cup can be made of.'],
     parts: [
       { is: 'give', says: 'What do you leave on the table?', gives: [[{ itemId: 'spirit_jade', qty: 1 }], [{ itemId: 'purple_bamboo', qty: 1 }], [{ itemId: 'copper_ingot', qty: 1 }], [{ itemId: 'peach_wood', qty: 2 }]] },
@@ -408,7 +408,7 @@ export const KUNLUN_TASKS: Task[] = [
   },
   {
     id: id('nightWinch', 'choose'), title: 'Whose account it is', land: LAND, when: { realm: 2, hours: [21, 4], done: [id('nightWinch', 'load')] },
-    keep: { report: 'a letter of thanks from Ramstone, with the seal on straight', blame: 'a tally stick with ten names, one of them yours', cut: 'a hand’s length of winch rope' },
+    keep: { report: 'a letter of thanks from Ramstone, with the seal on straight', blame: 'a tally stick with ten names, one of them yours', cut: 'a hand’s length of winch rope' }, use: { report: { is: 'show', to: 'cloudpiercer:lowcloudLanding.xi', says: 'Officer Xi reads it to the end, and then he reads the seal. “A real one,” he says. “Nine of them. At night, with a winch.” He puts it down, and has to pick it up again. “And let off with working,” he says. “Oh, that is good. I should never have known what to do with nine.”' }, blame: { is: 'show', to: `${LAND}:nightWinch.gou`, says: 'Gou San holds the stick up against the doorpost, where there are nine cuts for nine bowls. He takes out his knife and makes one more. “Ten,” he says. “I cannot have somebody eating out of the ladle every night until it is paid off. I shall have to buy a bowl.”' }, cut: { is: 'opens', at: 'blackwindMarsh:ferrymensRopeShrine.ropes', says: 'You tie it to the end of the last rope, as the ferrymen do with theirs. It has never crossed over anything. It only went down, and came up heavy. When you let go of it, it hangs as straight as the others do.' } },
     asks: ['“It is not stealing,” says Boss Nie. “It is only paying in a different order.” He has the lamp behind him, so that you cannot see his face, but his ears are red. The man with the ledger is Zhuo Xiaowu. His brother keeps the tally at Ramstone, and lies awake over it.'],
     parts: [
       { is: 'marks', says: 'Hear the other two before you say anything.', marks: [
@@ -491,7 +491,7 @@ export const KUNLUN_TASKS: Task[] = [
     end: 'At the last bend he puts his head down and moves the bag round to your side. There is one packet left in it. You had not said anything about your knee.',
   },
   {
-    id: id('ramWithTheMedicineBag', 'bag'), title: 'Fill the bag', land: LAND, keep: 'a coin the ram would not take', when: { hours: [8, 13], done: [id('ramWithTheMedicineBag', 'round')] },
+    id: id('ramWithTheMedicineBag', 'bag'), title: 'Fill the bag', land: LAND, keep: 'a coin the ram would not take', use: { is: 'opens', at: `${LAND}:shrineToWhoeverIsNext.box`, says: 'You put the coin in the box. It has been refused once already, by somebody who knew what he was doing. It may only have been meant for whoever is next. In the little tin mirror you look like a person who has got rid of something.' }, when: { hours: [8, 13], done: [id('ramWithTheMedicineBag', 'round')] },
     asks: ['The herders keep the bag filled, a little each, and nobody has ever drawn up a list. Today it hangs rather flat. You take hold of the strap, and he lets you. He turns his head to see what you will do.'],
     parts: [
       { is: 'give', says: 'What goes in?', gives: [[{ itemId: 'minor_healing_pill', qty: 2 }], [{ itemId: 'jade_ginseng', qty: 1 }], [{ itemId: 'bloodvine', qty: 2 }], [{ itemId: 'spirit_grass', qty: 10 }]] },

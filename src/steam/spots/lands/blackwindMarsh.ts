@@ -24,6 +24,7 @@ export const BLACKWIND_MARSH_SPOTS: Spot[] = [
           { id: 'mask', ask: 'Ask about the mask', says: 'It is for my nose. It wants to help. It says, what a lovely smell, let us go nearer. The mask is so that we do not have to discuss it.' },
           { id: 'buyers', ask: 'Ask who buys them', says: 'Reedmoor. They ask for the one that acts slowly. I say that all of them act slowly if you are patient with them. Then they give me money, and I go home and wash.' },
           { id: 'raft', ask: 'Ask about the raft', says: 'South-west, where nobody would live. She is there because nobody would live there. Take her toad’s venom, or serpent’s gall. She does not care for cake.' },
+          { id: 'gourd', ask: 'Ask whether she drinks it herself', says: 'I did, once. After that I could not smell them, and I could not taste them, and I thought: but then this is only gardening. I went back to the mask.', when: [{ used: `${L}:poisonEatersRaft.antidote` }] },
         ],
       },
     ],
@@ -77,6 +78,7 @@ export const BLACKWIND_MARSH_SPOTS: Spot[] = [
         text: [
           { says: ['There were nine houses. The water took wood and reed and clay, and could do nothing with the brick. On each chimney there is a stork’s nest, and the storks have moved away as well.'] },
           { says: ['By day all three of them are cold. You find that you look at the middle one first.'], when: [{ did: t('threeChimneys.smoke') }] },
+          { says: ['Three chimneys, and in the old storks’ nests stand ash cranes, two to a chimney, all of them talking. There is some feeling about the middle one, because it used to be the warm one.', 'He is still holding the stick. She still does not want it.'], when: [{ used: 'emberWastes:ashCraneRookery.leaving' }] },
         ],
       },
       { id: 'school', name: 'The school with floating benches', use: 'Look in at the window', text: [{ says: ['Thirteen benches go slowly round the room. The small ones are in front. Every so often one touches the wall where the board used to be, waits, and goes to the back.'] }] },
@@ -121,6 +123,7 @@ export const BLACKWIND_MARSH_SPOTS: Spot[] = [
         lines: [
           { says: 'Three sons, and every one of them cleverer than I am. That is how I lost them. Have you got any?' },
           { says: 'The left one is comfortable. The right one has been down there too long, it has got ideas. I wear it when nobody is coming.', when: [{ did: t('stubbornHollow.well') }] },
+          { says: 'Have you learned anything from that spoon? There is no hurry. I gave it sixty-eight years.', when: [{ used: `${L}:stubbornHollow.table` }, { chose: `${L}:stubbornHollow.table`, as: 'stove' }] },
         ],
       },
       {
@@ -139,7 +142,7 @@ export const BLACKWIND_MARSH_SPOTS: Spot[] = [
           { says: ['He gets up, shakes himself, and goes the whole way round the village with you. He stops at each house with a light in it and looks at you, to see whether you have understood.'], when: [{ standing: 3 }] },
         ],
       },
-      { id: 'empty', name: 'An empty house', use: 'Look in', text: [{ says: ['It has been swept. All the empty ones are. Granny Qiu does two a week. “It is not for anybody,” she says, if you ask. “It is so that they do not look at me like that.”'] }] },
+      { id: 'empty', name: 'An empty house', use: 'Look in', text: [{ says: ['It has been swept. All the empty ones are. Granny Qiu does two a week. “It is not for anybody,” she says, if you ask. “It is so that they do not look at me like that.”'] }, { says: ['There are two chairs in it now, and a lamp, and on the table stands a bowl with a cloth over it. “It is not for anybody,” says Granny Qiu, if you ask. The bowl is still warm.'], when: [{ used: `${L}:stubbornHollow.table` }, { chose: `${L}:stubbornHollow.table`, as: 'door' }] }] },
     ],
     changed: [
       { id: 'dykeMended', when: [{ did: t('stubbornHollow.dyke') }] },
@@ -398,11 +401,12 @@ export const BLACKWIND_MARSH_SPOTS: Spot[] = [
         lines: [
           { says: 'That is all the work there is, going south. Read it from the bottom. The top ones have been there the longest, and there is a reason.' },
           { says: 'I keep the board, and I count who goes by. I count them on the way back too. I use two books, so as not to see it on one page.', when: [{ met: 'guard', days: 2 }] },
+          { says: 'You are in the second book. I have left the day open. I do not care for an open day in that book, so I look at it rather often.', when: [{ used: `${L}:dryBoot.loft` }] },
         ],
       },
     ],
     things: [
-      { id: 'chapel', name: 'A chapel to nobody in particular', use: 'Go in', text: [{ says: ['There is no name over the altar. Landlord Ke could not decide, and then he noticed that people used it all the same. Somebody has left an orange. Somebody else has left half of it.'] }], seat: 'It is dry, and nobody asks you for anything. You had not known how tired that part of you was.' },
+      { id: 'chapel', name: 'A chapel to nobody in particular', use: 'Go in', text: [{ says: ['There is no name over the altar. Landlord Ke could not decide, and then he noticed that people used it all the same. Somebody has left an orange. Somebody else has left half of it.'] }, { says: ['There is still no name over the altar. There is a nail. Somebody has hung a hat on it, and somebody else a horseshoe, and under it is a card in Landlord Ke’s hand: “Mind the nail.” The orange is a new one.'], when: [{ used: `${L}:bogIronDiggings.nail` }] }], seat: 'It is dry, and nobody asks you for anything. You had not known how tired that part of you was.' },
       { id: 'parcels', name: 'Three long parcels', use: 'Look at them', offers: [t('dryBoot.notebook')], hidden: { until: [{ did: t('dryBoot.loft') }, { did: t('dryBoot.bones') }], hint: 'Somebody’s luggage. It is not yours.' }, text: [{ says: ['Oilcloth, and a great deal of string. On each of them hangs a label: “Scrolls. Fragile.” One has fallen over, and it went through the floor.'] }] },
       { id: 'salt', name: 'Salt, by the sack', use: 'Read the board above it', text: [{ says: ['“For the Fens: carry some. For the Battlefield: carry some. For soup: ask Widow Ding.” And below that: “It does not work on anything with a face. K.”'] }] },
     ],
@@ -419,7 +423,7 @@ export const BLACKWIND_MARSH_SPOTS: Spot[] = [
           { says: ['It is evening in there today, and there are swifts. In the marsh it is not evening, and there has never been a swift.'], when: [{ did: t('clearwaterEye.sky') }] },
         ],
       },
-      { id: 'stones', name: 'Nine flat stones', use: 'Choose one', hidden: { until: [{ did: t('clearwaterEye.frogs') }] }, text: [{ says: ['Eight of them are worn in the middle. The ninth is not. You feel that it would be pushing yourself forward, and take the eighth.'] }], seat: 'You sit where eight sorts of people have sat, and none of them has left anything behind, not so much as a name. It is very quiet of them.' },
+      { id: 'stones', name: 'Nine flat stones', use: 'Choose one', hidden: { until: [{ did: t('clearwaterEye.frogs') }] }, text: [{ says: ['Eight of them are worn in the middle. The ninth is not. You feel that it would be pushing yourself forward, and take the eighth.'] }, { says: ['On the ninth stone stands an empty flask. It has a label, in the hand of somebody who writes a great many labels: “The same again, please, if anybody is going. It need not be soon. Geng, Bittersweet Vale.”', 'Nobody has ever sat on the ninth, so it was a good place to put it.'], when: [{ used: `${L}:clearwaterEye.flask` }] }], seat: 'You sit where eight sorts of people have sat, and none of them has left anything behind, not so much as a name. It is very quiet of them.' },
     ],
   },
   {
@@ -437,6 +441,7 @@ export const BLACKWIND_MARSH_SPOTS: Spot[] = [
         asks: [
           { id: 'why', ask: 'Ask why she does it', says: 'My sister ate a mushroom. The healer had a book, and the book said, ‘the effect is not known’. So I began. Now there is a better book. It is very nearly no use to her at all.' },
           { id: 'pupil', ask: 'Ask about her pupil', says: 'She sings bass, and has a shop. She had a friend who used to sit on that corner, with her feet in the water, asking what one could mix with what. They call her the Night Lotus now. I thought at the time that she was being polite.' },
+          { id: 'chart', ask: 'Ask what she did with the nine shades', says: 'I have pinned it over my bed. Year 12 was the fourth of those, at noon. I had it down as a bad plum. I owe that plum an apology, and I have told it so.', when: [{ used: `${L}:nineShadeLotusWater.chart` }] },
         ],
       },
     ],
@@ -484,12 +489,13 @@ export const BLACKWIND_MARSH_SPOTS: Spot[] = [
         lines: [
           { says: 'Are you going to do it? Wait. Wait until I am sitting down.' },
           { says: 'Do the one with the arms again. Please. When you went like that.', when: [{ did: t('stakeField.slow') }] },
+          { says: 'I can do it as well now. Listen. No, that was a goose. Wait. I have to be sitting down for it.', when: [{ used: `${L}:threeChimneys.book` }, { chose: `${L}:threeChimneys.book`, as: 'stay' }] },
         ],
       },
     ],
     things: [
       { id: 'line', name: 'A drying line', use: 'See whose they are', text: [{ says: ['Four small shirts, all dry. One large pair of trousers, wet. They belong to somebody from Reedmoor, who is sitting behind the hut in a blanket and would rather not be greeted.'] }] },
-      { id: 'hut', name: 'The judge’s hut', use: 'Read the wall', text: [{ says: ['The winners of the ninth, in chalk, for thirty years. The names get smaller and smaller, and it is some time before you see that it is only one family.'] }] },
+      { id: 'hut', name: 'The judge’s hut', use: 'Read the wall', text: [{ says: ['The winners of the ninth, in chalk, for thirty years. The names get smaller and smaller, and it is some time before you see that it is only one family.'] }, { says: ['The winners of the ninth, in chalk, for thirty years, and all of them one family.', 'On the side wall it says NOT TOO BAD, and under that there are three more names by now. One of them is ADMIRAL, and has been signed with a paw.'], when: [{ used: `${L}:stakeField.jar` }] }] },
     ],
   },
   {
@@ -529,7 +535,7 @@ export const BLACKWIND_MARSH_SPOTS: Spot[] = [
       },
     ],
     things: [
-      { id: 'ropes', name: 'Forty old ropes', use: 'Look at the knots', text: [{ says: ['One for each of them. This one smells of tobacco. This one has a child’s sock tied into it. This one has been cut through, and spliced, and there is a story about that which they tell you all three at once, in three different ways.', 'One hook is empty, and it has been polished.'] }, { says: ['One of the knots is yours. Beside it there is another one, which was not there yesterday, and you do not know the hand.'], when: [{ did: t('ferrymensRopeShrine.knot') }] }] },
+      { id: 'ropes', name: 'Forty old ropes', use: 'Look at the knots', text: [{ says: ['One for each of them. This one smells of tobacco. This one has a child’s sock tied into it. This one has been cut through, and spliced, and there is a story about that which they tell you all three at once, in three different ways.', 'One hook is empty, and it has been polished.'] }, { says: ['One of the knots is yours. Beside it there is another one, which was not there yesterday, and you do not know the hand.'], when: [{ did: t('ferrymensRopeShrine.knot') }] }, { says: ['One for each of them, and one that is only a hand long, tied to the last. It has a label: “From a winch. Never crossed anything, and stopped in time.” The ferrymen tell you the story of it now, all three at once, in three different ways.', 'One hook is empty, and it has been polished.'], when: [{ used: 'kunlun:nightWinch.choose' }, { chose: 'kunlun:nightWinch.choose', as: 'cut' }] }] },
       { id: 'step', name: 'The step of the shrine', use: 'Sit down', text: [{ says: ['A saucer of milk stands on it. Something has been at it, and it was not a cat, for the saucer is still in one piece, and a cat would have moved it.'] }], seat: 'The rope creaks as the boat goes over, and creaks as it comes back. You breathe with it, and the river goes by underneath.' },
     ],
   },
@@ -567,7 +573,7 @@ export const BLACKWIND_MARSH_SPOTS: Spot[] = [
           { says: 'A heron stands on one leg, and has a second, for emergencies. That girl drew a third. I have been laughing at it in the evenings.', when: [{ chose: t('quietLoomHouse.cousin'), as: 'ruo' }] },
           { says: 'In this house you are a quiet person. I do not think that you know what we call the others.', when: [{ standing: 4 }] },
         ],
-        asks: [{ id: 'frames', ask: 'Ask who makes the looms', says: 'The frames come from Whistling Canes. They hum a little. The first week we have to teach them not to.' }],
+        asks: [{ id: 'frames', ask: 'Ask who makes the looms', says: 'The frames come from Whistling Canes. They hum a little. The first week we have to teach them not to.' }, { id: 'scarf', ask: 'Ask about the scarf', says: 'We have tried it for three nights, all four of us. It cannot be done with silk. It seems that they use weather. I have written to them. It is a letter of four words, and I am thinking of taking one out.', when: [{ used: 'cloudpiercer:quSilkCourt.loom' }] }],
       },
       {
         id: 'lan', name: 'Yin Lan', who: 'She has the spiders, and may talk up there.', look: 'youthFemale', offers: [t('quietLoomHouse.spiders')],

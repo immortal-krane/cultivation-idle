@@ -39,7 +39,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
   },
   {
     id: id('lowcloudLanding', 'declare'), title: 'Anything to declare', land: LAND, when: { hours: [8, 18] },
-    keep: { nothing: 'a customs paper for nothing at all, properly stamped', stone: 'a pebble with its duty paid', heavy: 'a customs paper for something heavy, stamped “In transit”' },
+    keep: { nothing: 'a customs paper for nothing at all, properly stamped', stone: 'a pebble with its duty paid', heavy: 'a customs paper for something heavy, stamped “In transit”' }, use: { nothing: { is: 'show', to: 'frostpeak:politeToll.gu', says: 'Gu Baoshan reads it from top to bottom. It has a number, a weight and two stamps. “Nothing,” he says, “and all of it in order.” He calls the other two over to see. “You see, that is how it is done,” he tells them, and he lifts the pole for you himself.' }, stone: { is: 'shelf', line: 'A pebble, and under it the receipt that says it may be here. The receipt is the larger of the two. Nothing else in the house can prove as much.' }, heavy: { is: 'opens', at: `${LAND}:cloudfall.edge`, says: 'You read it through once more. Goods: heavy. Sender: yourself. When the next bit of cloud goes over the edge, you let go of the paper, and it goes too. It does not fall. It is more as if somebody had taken it out of your hand.' } },
     asks: ['Officer Xi was sent here nineteen years ago to catch smugglers. He asks whether you would walk the quay with him, as a second pair of eyes. He says it as if there were a first case waiting.'],
     parts: [
       { is: 'marks', inOrder: true, marks: [
@@ -90,7 +90,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
     end: 'You can tell the tiles from the leaves. You had not known that you could. It moves off eastward, still raining on somebody. “It is hard to be fair to a thing,” says Abbot Shi Wen, “while it is falling on your head.”',
   },
   {
-    id: id('stillrainMonastery', 'upper'), title: 'The upper cell', land: LAND, keep: 'a small jar of rain from above the rain',
+    id: id('stillrainMonastery', 'upper'), title: 'The upper cell', land: LAND, keep: 'a small jar of rain from above the rain', use: { is: 'show', to: `${LAND}:stillrainMonastery.mu`, says: 'Novice Mu takes the jar in both hands. “Is it in there?” he says. You tip it over his palm, and one drop comes out. He looks at it until it has dried. “It was cold,” he says. “Nobody ever told me that it was cold!”' },
     when: { realm: 4, done: [id('stillrainMonastery', 'cistern'), id('stillrainMonastery', 'rain'), id('stillrainMonastery', 'storm')] },
     asks: ['The upper cell has no lock. People have climbed up to it before now without asking, and come down saying that there was nothing there. The abbot looks at you for a time, and today he nods.'],
     parts: [
@@ -116,7 +116,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
     end: 'Four skeins that weigh as much as breathing out. Qu Ting writes down the number, the hour, and whether anybody talked.',
   },
   {
-    id: id('quSilkCourt', 'loom'), title: 'A length of cloud', land: LAND, keep: 'a scarf of cloud cloth', when: { realm: 3, hours: [20, 4], done: [id('quSilkCourt', 'thread')] },
+    id: id('quSilkCourt', 'loom'), title: 'A length of cloud', land: LAND, keep: 'a scarf of cloud cloth', use: { is: 'show', to: 'blackwindMarsh:quietLoomHouse.baosi', says: 'Yin Baosi draws it once through her hand, slowly, and lifts a finger for you to wait. She fetches the other three out to the gate. It goes from one to the next and back again. “It makes no noise at all,” she says at last, aloud, and for her that is a speech.' }, when: { realm: 3, hours: [20, 4], done: [id('quSilkCourt', 'thread')] },
     asks: ['The looms are worked at night, when the air has stopped and the moon is on the thread. Qu Suyin puts the shuttle into your hand and then holds the hand, to see how much of a hurry there is in it.'],
     parts: [
       { is: 'solve', says: '“Throw. Wait until it has landed: that is longer than you think. Beat it once. Then wait again, so that it can forget you did.”', turns: [{ id: 'beat', label: 'Beat' }, { id: 'throw', label: 'Throw' }, { id: 'wait', label: 'Wait' }], right: ['throw', 'wait', 'beat', 'wait'], wrong: 'There is nothing on the loom but a little weather. “That was good cloth,” she says, “nearly.”' },
@@ -147,7 +147,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
 
   // ---- The Man on the Last Step
   {
-    id: id('manOnTheLastStep', 'nothing'), title: 'Ask nothing', land: LAND, keep: 'a place one step below him', gives: { insight: 'heaven' }, when: { realm: 4 },
+    id: id('manOnTheLastStep', 'nothing'), title: 'Ask nothing', land: LAND, keep: 'a pip from his pear, and a place one step below him', use: { is: 'show', to: `${LAND}:starNeedle.yin`, says: 'Watcher Yin puts the pip down on the edge of her chart, and looks from it to the stair, and back. “He gave you half?” she says. “Which half?” You tell her. “Then he had somebody sitting next to him,” she says. “Well, well. I had him down as a fixed point.”' }, gives: { insight: 'heaven' }, when: { realm: 4 },
     asks: ['He sits one step from the top, on a cushion that is mostly hole. The step below his is worn as well, by people who sat down there to ask him something.'],
     parts: [
       { is: 'marks', inOrder: true, says: 'Sit down one step below him, and ask nothing.', marks: [{ id: 'sit' }, at('cup', 'After some time he moves his cup from his left side to his right. The sun has come round.', 90)], spoilt: { left: 'You got up. He goes on looking at the place where you were, quite kindly, as if you might have left something there.' } },
@@ -245,7 +245,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
     end: 'Twenty-four. As the dust comes off your sleeve you see that there is more, lower down, in smaller writing: “Teacher, is it this winter?” And under that, in the good round hand: “Well done. Now check it.”',
   },
   {
-    id: id('oldCloudsaddle', 'door'), title: 'The door nailed from inside', land: LAND, keep: 'the founders’ plan of the first town', when: { realm: 2, done: [id('oldCloudsaddle', 'sum')] },
+    id: id('oldCloudsaddle', 'door'), title: 'The door nailed from inside', land: LAND, keep: 'the founders’ plan of the first town', use: { is: 'show', to: 'kunlun:wellDiggersHouse.ma', says: 'Ma turns the plan round until the cistern is on top. “Sixteen houses, and the hole first,” he says. “That is how one ought to begin.” You tell him how it came out. “Dry?” he says. “The whole of it?” He calls his wife. You have not often seen a man so pleased to have company.' }, when: { realm: 2, done: [id('oldCloudsaddle', 'sum')] },
     asks: ['Sixteen houses, and every door is nailed shut from the outside, so that nobody should come back for one more thing. Every door but one.'],
     parts: [
       { is: 'marks', says: 'Find the one.', marks: [
@@ -285,7 +285,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
     end: 'He looks at your hands. He looks at your face. Then he tucks up one leg and puts his head under his wing, with you standing there, and goes to sleep.',
   },
   {
-    id: id('needleRoost', 'flight'), title: 'The first flight', land: LAND, keep: 'a crane’s feather, dropped and not plucked', when: { realm: 3, hours: [5, 9], every: { days: 9, on: 4 }, done: [id('needleRoost', 'bow')] },
+    id: id('needleRoost', 'flight'), title: 'The first flight', land: LAND, keep: 'a crane’s feather, dropped and not plucked', use: { is: 'show', to: 'emberWastes:ashCraneRookery.que', says: 'Lin Que lays it next to one of hers. “It is a hand longer,” she says. “And nobody pulled it.” She looks at the end of the quill for some time, to be sure. Then she wants to know what they were shouting. You tell her as well as you can, and she writes that down as well.' }, when: { realm: 3, hours: [5, 9], every: { days: 9, on: 4 }, done: [id('needleRoost', 'bow')] },
     asks: ['The young ones have been standing on the edge since before it was light, all in a row, each a little behind the next.'],
     parts: [
       { is: 'marks', inOrder: true, says: 'Sit down where you will be in nobody’s way.', marks: [{ id: 'sit' }, at('off', 'They go off one after the other, like washing in a wind, and every one of them is astonished.', 40)], spoilt: { left: 'You moved, and they all took three steps back. It will be a while before they have shuffled up to it again.' } },
@@ -299,7 +299,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
 
   // ---- The Apes' Winery
   {
-    id: id('apesWinery', 'fruit'), title: 'Fruit for a cup', land: LAND, keep: 'a gourd of the apes’ wine', when: { realm: 2, hours: [6, 18] },
+    id: id('apesWinery', 'fruit'), title: 'Fruit for a cup', land: LAND, keep: 'a gourd of the apes’ wine', use: { is: 'show', to: `${LAND}:secondCup.luo`, says: 'Luo Shan smells at the gourd, and sits up. “They made this?” he says. “With those hands?” He holds out his cup, with the good arm. For a while after that he says nothing. Then he says that there are one or two remarks he would like to take back.' }, when: { realm: 2, hours: [6, 18] },
     asks: ['A grey ape sits against the ninth vat with his hands on his knees. He looks at your belt, to see what hangs from it. Then he looks at a stone cup, and then at the pear trees behind Saddlefields, and then at you, as one does with somebody slow.'],
     parts: [{ is: 'marks', holding: 'basket', says: 'Bring him pears. The ones on the ground are nobody’s. The ones on the tree are somebody’s.', marks: marks('pear1', 'pear2', 'pear3', 'pear4', 'pear5', 'pear6'), spoilt: { picked: 'That one was still on the branch. In the next tree a young ape lets out a long, delighted breath, and runs to tell him.' } }],
     end: 'He goes through the basket and gives you back the one with nothing wrong with it. Bruised is what he wants. Then he fills the cup, and then, having looked at your face, a gourd.',
@@ -350,7 +350,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
     end: 'She is lying with her chin on her feet, watching the way you ought to have come. Then one ear turns round, and the rest of her goes perfectly still. One to you.',
   },
   {
-    id: id('leopardsThreeDoors', 'third'), title: 'In the third den', land: LAND, keep: 'a tuft of leopard’s fur, left on purpose', gives: { insight: 'darkness' }, when: { realm: 3, hours: [21, 4], done: [id('leopardsThreeDoors', 'door')] },
+    id: id('leopardsThreeDoors', 'third'), title: 'In the third den', land: LAND, keep: 'a tuft of leopard’s fur, left on purpose', use: { is: 'shelf', line: 'A tuft of grey fur. There has not been a mouse in the house since you put it there. The neighbour’s cat came in once, looked up at it, and went out again backwards.' }, gives: { insight: 'darkness' }, when: { realm: 3, hours: [21, 4], done: [id('leopardsThreeDoors', 'door')] },
     asks: ['At night she hunts, and the den in the hollow stands empty. It goes back a good deal further than a leopard needs.'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       { id: 'in' },
@@ -385,7 +385,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
     end: 'On the sixth flag you remember not to bow.',
   },
   {
-    id: id('nineGaps', 'nine'), title: 'All nine', land: LAND, keep: 'a blue ribbon on the ninth flag, tied where you came in', gives: { insight: 'wind' }, when: { realm: 3, hours: [6, 18], done: [id('nineGaps', 'six')] },
+    id: id('nineGaps', 'nine'), title: 'All nine', land: LAND, keep: 'one half of a blue ribbon; the other half is on the ninth flag', use: { is: 'show', to: `${LAND}:lowcloudLanding.gao`, says: 'Lift Captain Gao lays the ribbon over his palm and moves the hand up and down a little. Then he looks at you, from the boots to the hat. “You were a barrel and a half,” he says. “You are a barrel and a quarter. I do not know what you have put down, but I would leave it there.”' }, gives: { insight: 'wind' }, when: { realm: 3, hours: [6, 18], done: [id('nineGaps', 'six')] },
     asks: ['After the sixth the gaps are wider than anybody can hop, and the seventh has a wind of its own, which it keeps for people it does not know. “Fly the line,” says Shuo. “Not the flags. The flags are only where the line has been.”'],
     parts: [{ is: 'marks', inOrder: true, within: 100, marks: marks('flag1', 'flag2', 'flag3', 'flag4', 'flag5', 'flag6', 'flag7', 'flag8', 'flag9'), spoilt: { fell: 'Straw again, and a flag going by above you. “That was nearly a line!” shouts Shuo.' } }],
     end: 'Nobody cheers. You stand on the ninth and feel which way it is all going. Back at the start Instructor Shuo sits down, slowly, feeling for the bench behind him with one hand first.',
@@ -434,7 +434,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
     end: 'You walk out on the side you went in by. Your hair is white with drops, and so are your eyebrows. The flat stone has kept you a dry place to sit.',
   },
   {
-    id: id('cloudfall', 'ledge'), title: 'What it left', land: LAND, keep: 'a red float that fell upwards', when: { realm: 3, hours: [5, 12], every: { days: 3, on: 2 }, done: [id('cloudfall', 'stand')] },
+    id: id('cloudfall', 'ledge'), title: 'What it left', land: LAND, keep: 'a red float that fell upwards', use: { is: 'map', place: 'leviathanCoast:womanWhoFishesWithoutALine', name: 'The Woman Who Fishes Without a Line' }, when: { realm: 3, hours: [5, 12], every: { days: 3, on: 2 }, done: [id('cloudfall', 'stand')] },
     asks: ['The cloud has gone down in the night, and there is a ledge under the edge that nobody sees while it falls. It has left things there. Not all of them came from above.'],
     parts: [{ is: 'marks', marks: [
       at('float', 'A fishing float, painted red. They paint them red at Saltgrass, eighty metres down, and they do not throw them that well.'),
@@ -442,7 +442,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
       at('dry', 'A patch of rock that is dry, with two feet to it. It is where you stood.'),
       at('bed', 'Where the wet ran longest, small grey shelves have come up overnight, each with a drop on its lip.'),
     ] }],
-    end: 'There is a mark scratched in the float. Somewhere below a man is telling people about the one that got away with everything.',
+    end: 'Its owner’s mark is scratched in the float. Under that is an older one: a rock, and somebody on it with a rod and no line.',
   },
 
   // ---- The Field of Empty Robes
@@ -500,7 +500,7 @@ export const CLOUDPIERCER_TASKS: Task[] = [
     end: 'There was no step here when you came down. It is quite dry, and nobody has ever worn it. You stand on it, between the twentieth and the twentieth, and for a little while you are not on the way anywhere. When you go on, there is something on the landing.',
   },
   {
-    id: id('stairThatGoesDown', 'tablet'), title: 'Who built the Long Stair', land: LAND, keep: 'a rubbing of nineteen names', when: { realm: 4, done: [id('stairThatGoesDown', 'count')] },
+    id: id('stairThatGoesDown', 'tablet'), title: 'Who built the Long Stair', land: LAND, keep: 'a rubbing of nineteen names', use: { is: 'show', to: `${LAND}:manOnTheLastStep.man`, says: 'He goes down the nineteen names with one finger, not fast. At Shi Gen he stops. “He burnt the rice,” he says. “One could smell it up here. They asked me to lift my feet, and I did, and when I put them down again they had all gone home to eat.” He gives it back. “It is a good step,” he says.' }, when: { realm: 4, done: [id('stairThatGoesDown', 'count')] },
     asks: ['A tablet stands on the landing. The letters are deep and square and all of one size, as they are when somebody is used to cutting them for shops.'],
     parts: [{ is: 'marks', inOrder: true, marks: [
       at('part1', '“We were nineteen, from the huts below, where the boats come in. We cut doorsteps. A monk came and asked for a stair. We asked how high, and he pointed.”'),

@@ -117,6 +117,8 @@ When somebody falls off a flying sword, the sword comes down here, and the sect 
 
 *Kept:* a charm for a flying sword.
 
+*It is good for something:* shown to frostpeak:kiteJump.sparrow: Little Sparrow puts her hand through the loop, and pulls, and then pulls harder. “Does it hold on to you, or do you hold on to it?” she says. You say that it is both. She looks at the end of the ramp, and takes it off again. “I was only asking,” she says.
+
 **The one that hums** (17:00 to 20:00, after “Three tags”, once a day)
 
 At dusk one of the three hundred begins to hum. It is never the same one two evenings running. “I should like to go and sit with it,” says Keeper Hong, “and by the time I have found it, it has stopped.”
@@ -273,11 +275,17 @@ Old Master Kang means to give up the big chair in the spring. He has two grandch
    - “Yi would run it like a sum,” says Kang Shuo. “She would be right every time. Have you ever lived with that?”
    - “She buys them, and he gets them to eat,” says Groom Hai. “I have said so for years, to the horses.”
 2. Old Master Kang has had your chair put next to his. “You are not family,” he says, “so you cannot be cut off. Who?”
-   - **Kang Yi.** She goes red, and then she sends for the accounts. The first thing that she puts her name to is a line for “horses, given away, one a year”. She has written her cousin’s name beside it.
+   - **Kang Yi.** She goes red, and then she sends for the accounts. The first thing that she puts her name to is a line for “horses, given away, one a year”. She has written her cousin’s name beside it. The horseshoe that she gives you has a tent stamped on the inside, for wherever it is that she buys.
    - **Kang Shuo.** He sits down in the chair and gets up again at once. “There is something under the cushion,” he says. It is thirty years of unpaid bills. By the evening he has gone to find Yi. He took her a horse.
    - **Buy a longer chair.** There is a dreadful silence, and then Old Master Kang’s wife, who has not said anything since the soup, says that she has been sitting on half of his for fifty-one years, and that nobody noticed.
 
 *Kept:* a horseshoe from Kang Yi; or a horseshoe from Kang Shuo; or half a horseshoe, with the other half promised.
+
+*It is good for something:* marks The Tents of Long Grass on your map.
+
+*It is good for something:* shown to frostpeak:courtOfTheKangFamily.hai: Groom Hai turns it over. “That is off the one that he gave to the man who was sad,” he says. “It came back last week, with the man on it. He was better, and he wished to return the horse.” He hands you the shoe. “In all my time nobody has ever returned a horse,” he says.
+
+*It is good for something:* shown to frostpeak:courtOfTheKangFamily.grandmother: Grandmother Kang puts down her bowl, feels about in her sleeve, and lays the other half next to yours. They fit. “I have had that by me for more than fifty years,” she says, “in case anybody should ask.” She puts hers away again. “Eat something,” she says.
 
 ### Grandmother Kang
 
@@ -286,6 +294,7 @@ She does the talking when it matters. It has mattered twice.
 - *First:* Eat something.
 - *When you are welcome here:* My husband thinks that he chose me. I walked my horse past this gate for nine days. On the last one I took off my hat.
 - *When you are trusted here:* “One of our girls is at Azure Cloud. She writes that they fly there. I have written back, ‘In what saddle?’”
+- **Ask about the other half.** *(once you have brought out what you kept from “Two cousins and a chair”, if you chose “Buy a longer chair” in “Two cousins and a chair”)* My horse cast it on the ninth day, in front of this gate, and it broke. My husband picked up one half, and I the other. He gave you his. He has never let anybody so much as dust it, so sit up straight.
 
 ### Kang Yi
 
@@ -331,6 +340,7 @@ He has been here since before the stables.
 
 - *First:* If you have something to say, say it to the grey. She is the only one here who does not pass it on.
 - *After “Two cousins and a chair”:* They came down together, the two of them, to see the new foal. They stood there with their elbows on the same rail. I went and looked at a wall.
+- **Ask about the man who was sad.** *(once you have brought out what you kept from “Two cousins and a chair”, if you chose “Kang Shuo” in “Two cousins and a chair”)* He works here now. He does the hay. He asked whether he might talk to the grey sometimes, and I have had to draw up a list, for her and for the two of us.
 
 ### The ancestral hall
 
@@ -396,11 +406,13 @@ On the range it is snow, and in Willowmere it is rain, and over this field it ha
    - **No, I should have to get on.** “So should I,” he says. He sounds surprised. “Do you know, I believe that I have been waiting for somebody to say so.”
    - **Would you?** He opens his mouth, and shuts it. In six rains, nobody has ever asked him anything. He thinks about it with his whole face.
 
-*At the end:* He puts the handle in your hand and walks away over the field, bareheaded, not fast. He is getting wet, and he holds his face up to it.
+*At the end:* He puts the handle in your hand and walks away over the field, bareheaded, not fast. He is getting wet, and he holds his face up to it. On the inside of the paper, small and in good ink, somebody has drawn a spring under a leaning roof, and a cup on a chain.
 
 *Gives:* a little insight into the Dao of Rain.
 
 *Kept:* a paper umbrella.
+
+*It is good for something:* marks Rain Cup Spring on your map.
 
 ### A dry place, as wide as two people
 
@@ -568,6 +580,7 @@ He shoes whatever is brought in. He has eight fingers, and will tell you that it
 - *First:* “It was a mule,” he says, before you have asked. “It was a different mule. This one is a lady.”
 - *After “Four shoes for Duchess”:* She let me into the stable by myself this morning. She was thinking about something else. I believe that it was you.
 - *After “The other glove”:* All right. There was no mule. I have told it so often that I had begun to limp. It was red, that blanket. I still think about it.
+- **Ask whether he has been back there.** *(once you have brought out what you kept from “The other glove”)* As far as the mouth of it. I have left a rope there, and a red blanket, folded, for whoever stops at the ledge. It is one of hers. She has written out a tag for it, and it is a white one.
 
 **Four shoes for Duchess** (07:00 to 18:00, once a day)
 
@@ -630,6 +643,7 @@ She has the watch. Her family has had it for sixty years, and hers is the first 
 - *First:* I had you at the rim. I want that written down.
 - *When you are a known face here:* What do people do when they meet? Do they bow first, or say something first? We have only ever read about it.
 - *When you are one of them here:* I went as far as the kite jump. I touched it, and came back. It took me four minutes. I have been thinking about it for three days.
+- **Ask how the greeting is getting on.** *(once you have brought out what you kept from “Whose hand is this?”)* Everybody does it now. My uncle has done it to the heron. We have hung a pair of gloves by the way in, so that whoever comes to us without any has something to take off.
 
 ### Xiong Lan
 
@@ -693,6 +707,12 @@ He is master of the carving hall. He has no view about leaving. He is in the mid
 
 *Kept:* a hare of ice that does not melt; or a cup of ice that does not melt; or a very small door of ice that does not melt.
 
+*It is good for something:* stands on your shelf at home: A hare of ice, sitting up, with one ear bent. You have put a cloth under it, and the cloth has never been wet. On hot days people come in to stand near it, and talk about something else.
+
+*It is good for something:* shown to mirageSands:duneThatRuns.kuai: Old Kuai pours three stones’ worth of water into it, and waits, and drinks it. He holds it in his mouth for a long time before he lets it go down. “All these years I have been robbing people,” he says, “and that is what they thought they were paying for.”
+
+*It is good for something:* used at frostpeak:lastchimney.thresholds: You set it on the last threshold, the one by the chimney. It is as high as your thumb, and it opens and shuts. The wind comes up through the orchard as far as the little door, stops there, and goes round.
+
 ### Smoke, standing up out of the rocks
 
 *Follow it.*
@@ -745,6 +765,7 @@ He has painted the same mountain for ninety years. He does not say that he has p
 - *After 2 days of speaking with Master Hao:* My brother went to paint the Ember Wastes, with ash. He writes that the hills there move. I have written to him that he should hold still.
 - *After “Down the throat”:* You have been in at the blue place? Then do not tell me what is behind it. I have only ever done the front.
 - *After “Until the light goes”:* I have begun again. The last one was a likeness.
+- **Ask about his brother.** *(once you have brought out what you kept from something at The Ash Painter's House)* We had one brush between us until we were twelve, and he had it in the mornings. I have left a corner of the mountain white for him. If he can ever be got away from that wall, he will come and put something rude in it.
 
 **Grind the ink and hold the paper** (from Qi Refining, 06:00 to 17:00, only once)
 
@@ -964,6 +985,8 @@ He has tended nine beds for forty years. He still apologises to them when he is 
 
 *Kept:* a snow lotus of your own growing, dried.
 
+*It is good for something:* shown to cloudpiercer:stillrainMonastery.sheng: Brother Ansheng does not reach for it at once. “You grew this,” he says. “One can tell. The picked ones look surprised.” He lays it in the drawer with the jade for as long as it takes to drink a cup of tea, so that it may hear how quiet it is in there, and gives it back to you.
+
 ### Brother Mu
 
 He cooks for the monastery. He has a feud with it, over honey.
@@ -1058,6 +1081,7 @@ She cooks for the pilgrims. She has shouted for so long that she cannot do anyth
 
 - *First:* THEY ARE VERY NICE! THEY NEVER INTERRUPT!
 - *After 2 days of speaking with Auntie Fen:* I WENT HOME FOR THE NEW YEAR! MY SISTER ASKED ME TO LEAVE!
+- **Ask about the tag.** *(once you have brought out what you kept from something at Warm Snow Hermitage)* I HAVE MADE ONE LIKE IT! I PUT IT ON AND WENT TO MY SISTER! I STAYED FOR NINE DAYS! SHE ASKED ME WHETHER I WAS ILL!
 
 ### Tao, from Snowmelt
 
@@ -1087,6 +1111,8 @@ On the altar, which is a boat, is a pile of paper to make boats with. A board sa
 *At the end:* You open it out. Three words are left. They are not the three that you would have kept, and by themselves they say something quite different. You stand there in the shallows and read it again.
 
 *Kept:* a paper boat with most of the words gone.
+
+*It is good for something:* stands on your shelf at home: A paper boat with three words left on it. On a wet day they say something different. You have never held it up to the light to look for the others.
 
 ### The lip of the falls
 
@@ -1166,6 +1192,7 @@ She comes up from Snowmelt every night to light a fire in a house without a roof
 - *If you chose “Tell her what the fire is for” in “What the family thinks”:* There are two of us who do it now. My mother brings a broom. She has begun to talk about a roof.
 - *If you chose “Say that he seems a warm sort of person” in “What the family thinks”:* I light it at nine now. She sleeps right through. The charcoal burner has turned out to have a cousin, and a small debt. I cannot stop her.
 - *If you chose “Offer to carry the old woman up to it” in “What the family thinks”:* “She will not look out of the window now. She says, ‘Is it lit?’ and I say, ‘It is,’ and she goes to sleep. She used to have to see it.”
+- **Ask about the key.** *(once you have brought out what you kept from “What the family thinks”, if you chose “Say that he seems a warm sort of person” in “What the family thinks”)* I asked her at supper what that key had been for. ‘The clock,’ she said. And then she winked. I had not known that she could. I think that she had been saving it up.
 
 **What the family thinks** (after “Who lights the fire?”, only once)
 
@@ -1178,11 +1205,18 @@ Ruolan has gone white over her soup. The old, old woman by the window has not tu
 
 *Kept:* the key of a house without a door.
 
+*It is good for something:* used at frostpeak:lastchimney.hearth: You hang the key on a nail in the chimney, where the door would be if there were a wall for it to be in. By evening there is a cloth over it, against the soot. That is not Ruolan’s work. She would not have thought of the soot.
+
+*It is good for something:* shown to frostpeak:lastchimney.ruolan: Ruolan knows that key. It has hung by the window for as long as she can remember, and she was always told that it was for the clock. “We have never had a clock,” she says slowly. She turns it over, and puts one more piece of wood on the fire.
+
+*It is good for something:* stands on your shelf at home: The key of a house without a door. You have it from an old, old woman that it sticks a little, and that one has to lift. Now and then you take it down and lift it, to keep in practice.
+
 ### A row of thresholds
 
 *Read them.*
 
 - The walls come up to your knee, and are full of snow, like boxes. But every threshold has been swept, and all the way up to the last one.
+- *Once you have brought out what you kept from “Ice that does not melt”, if you chose “A door, as big as your thumb” in “Ice that does not melt”:* The walls come up to your knee, and are full of snow, like boxes. On the last threshold stands a door of ice, as high as your thumb. / You left it open. It is shut now, and in front of it are the tracks of a mouse, who seems to have wiped his feet.
 
 **Six thresholds** (only once)
 
@@ -1202,6 +1236,7 @@ Eleven houses, and not a roof among them. There was no fire, and no flood. They 
 *Put your hand on it.*
 
 - It stands in the middle of nothing, very straight, like somebody who has not been told. The bricks are warm on the south side. There has been no sun.
+- *Once you have brought out what you kept from “What the family thinks”, if you chose “Tell her what the fire is for” in “What the family thinks”:* It stands in the middle of nothing, very straight. On a nail in it hangs a key, with a cloth over it. / Somebody has stacked nine beams against the warm side, and written on the top one in chalk: ROOF. NOT FOR BURNING.
 
 **Who lights the fire?** (18:00 to 00:00, after “Six thresholds”, only once)
 
@@ -1227,6 +1262,7 @@ He has been dead for four hundred years. He does not regard it as an excuse.
 - *After “The stones of another colour”:* It was a good company. I never told them. One is not supposed to tell them. If you ever have a company, tell them.
 - *After “Late for the watch”:* They were late, those two, and I had it down against them. It is a terrible thing to have been cross with somebody for four hundred years for being cold.
 - **What became of the other three walls?** The first was too low. The second was too long. The third was commanded by a man who had read a book. This one was built out of what was left of them, by people who were tired of walking backwards.
+- **Ask about the linings from the Dou.** *(once you have brought out what you kept from something at The Dou Iron-Wool Clan)* Four hundred, by the first snow! I wrote to them every month, and I was not polite. If you should be going that way, tell them that it came, and that it fits. You need not tell them how many of us there are to wear it.
 
 **Boot inspection** (from Foundation Establishment, once a day)
 
@@ -1333,6 +1369,8 @@ If the one is up there, the other ought to be further in. It cannot have been a 
 
 *Kept:* a jade slip that was inside a glove.
 
+*It is good for something:* shown to frostpeak:threeBlanketHouse.guo: Smith Guo reads it standing up, with the hammer still in his hand. “I had forgotten that I was so polite,” he says. He counts something over on eight fingers, and has to go round a good many times. “A hundred and twelve,” he says. “I did the last ten with a belt buckle.”
+
 ### The clear wall
 
 *Sit in front of it.* *Hidden: seen after “Down the throat”.*
@@ -1365,6 +1403,8 @@ The nest is made of whole pine trees, and the two that made it are asleep in it.
 *At the end:* You have it by the last hand’s breadth. It pulls. For a moment there is some doubt about which of you is holding the other. Then a small one shakes loose from the quill, no longer than your arm, and you let the big one go.
 
 *Kept:* a pin feather of a thunder roc.
+
+*It is good for something:* shown to frostpeak:thunderTerrace.ji: Brother Ji holds the back of his hand to it, and every hair stands up. He counts under his breath. The feather gives a very small crack, like a knuckle. “One,” says Brother Ji, and writes it down. He looks a good deal happier than the weather allows.
 
 **It has fallen out again** (from Core Formation, only once)
 
@@ -1406,6 +1446,7 @@ He captained a caravan escort for six years. He has kept the pencil.
 - *If you chose “The caravans will have them back” in “Seven men, honest, with own pole”:* We march with the caravans on the first and the fifteenth. In between we come back here. One cannot just leave a pole.
 - *If you chose “The road needs seven people” in “Seven men, honest, with own pole”:* “Mind the edge, it has just been done. No, no charge. The shrine pays us. I still give people a card. It says, ‘Thank you for using the road.’”
 - *If you chose “Leave the pole up, and sell the soup” in “Seven men, honest, with own pole”:* Good day. Leek, or dumpling? And may I say that the leek is very good. I am allowed to say so. I peel them.
+- **Ask about the new stamp.** *(once you have brought out what you kept from something at Lowcloud Landing, if you chose “nothing” in something at Lowcloud Landing)* I cut it out of a turnip. It says PAID, and it leaves room for what. Little Seven stamps everything twice. The first one on yours was crooked, you see, and he thinks that it is the rule.
 
 **The price list** (from Foundation Establishment, only once)
 
@@ -1484,6 +1525,8 @@ On clear days there is one more mark: a long scratch, far out, where the slope f
 
 *Kept:* a ribbon off Luo Qingtian’s kite.
 
+*It is good for something:* shown to cloudpiercer:nineGaps.shuo: Instructor Shuo winds the ribbon round his finger. “He leans too early,” he says. “It is all in the creases.” You say that he did it for nine years, and tells everybody so. Shuo looks across at the seventh gap. “Does he teach?” he says, as if it did not matter to him.
+
 ### Dong
 
 He is nine. He is not allowed to jump. He has a plan.
@@ -1497,6 +1540,7 @@ She is seven. The plan is hers.
 
 - *First:* He is telling the truth. We are not doing anything. We are doing it when he has had his tea.
 - *After “Dong and Little Sparrow have a plan”:* Now we have a new one. It has two pumpkins.
+- **Ask whether she has jumped.** *(once you have brought out what you kept from “Three tags”)* No. We are not doing anything. But if somebody WERE doing something, she would have a strap on, with a knot in it, and she would have pulled at it first. You can tell Luo Qingtian that. No. Do not tell him.
 
 **Dong and Little Sparrow have a plan** (from Qi Refining, after “Three marks in the snow”, only once)
 
@@ -1549,6 +1593,7 @@ He counts strikes. He will tell you how many, but not what for.
 - *When it is snow:* Sit where the grass is. The grass has thought about it for longer than you have.
 - *After “One seat nearer”:* Your hair has gone down again. Give it a week.
 - *If you chose “To nothing. You like it” in “What is he counting to?”:* He has begun again, from one. “There was no need to know,” he says. “I had been carrying it about like a bucket.”
+- **Ask about the smallest one.** *(once you have brought out what you kept from “Before it goes over the edge”)* He has a second book for it. It has one line in it: “One. Small. In the hand.” He reads it on clear days. “It is short,” says Brother Ji, “but it is all true.”
 
 **One seat nearer** (from Foundation Establishment, when it is snow, only once)
 
@@ -1700,6 +1745,8 @@ Her own hands are bare. She has given everything away that was her size. Which d
 *At the end:* One is green, and one is grey. They were not made by the same person, or in the same century. They fit. “I have had those two since before the bridge went,” says Granny Mo, “waiting for you to be cold.”
 
 *Kept:* a pair of gloves that fits.
+
+*It is good for something:* shown to frostpeak:hollowOfTheXiong.watch: Xiong Que has only read about this part. You take off the green one, and hold out your hand. She thinks, and takes hold of it, and shakes it once, hard, like a mat. “And then?” she says. You say that that is all. “It is very good,” says Xiong Que. “One would not think of it by oneself.”
 
 ### Two lines in the snow
 
