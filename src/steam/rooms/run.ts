@@ -10,36 +10,76 @@ import type { WorkPay } from '../../engine/systems/knownGive';
 import { calendar } from '../../engine/systems/time';
 import { inHours } from '../tasks/run';
 import { SHIPPED_ROOMS } from './shipped';
-import type { RoomAct, RoomKind, RoomKindId, RoomLine, RoomThing } from './types';
+import type { Only, RoomAct, RoomKind, RoomKindId, RoomLine, RoomThing } from './types';
 
 /** Every kind of building that is in the game. The drafts are not (spots/list.ts). */
 export const ROOM_BY_ID = new Map<string, RoomKind>(SHIPPED_ROOMS.map((k) => [k.id, k]));
 
 /** What the Steam world calls a room (Unity: Doorway.Kind, Doorway.use, the kit's trades), and the kind of building it is. */
-const CALLED: Record<RoomKindId, string[]> = {
-  herbs: ['pharmacy', 'herbHall', 'pillShop'],
+export const CALLED: Record<RoomKindId, string[]> = {
+  herbs: ['pharmacy', 'herbHall'],
   shop: ['cloth', 'pottery', 'mixed'],
-  stall: ['market'],
-  smithy: ['workshop', 'forge', 'dyer', 'joiner', 'lanternMaker', 'paperMaker'],
-  inn: ['restaurant', 'caravanserai'],
+  // A stall by its wares (art/blender/steamkit/market.py, WARES).
+  stall: ['market', 'stallProduce', 'stallFabric', 'stallSteamers', 'stallFish', 'stallTalismans', 'stallLanterns', 'stallWeapons', 'stallTea', 'stallJade', 'stallHerbs', 'stallSpices', 'stallPottery'],
+  smithy: ['workshop', 'forge', 'dyer', 'lanternMaker'],
+  inn: ['caravanserai', 'guestCourt'],
   teahouse: ['tea'],
   auction: ['auctionHouse'],
   office: ['guard', 'archive', 'registry', 'audience', 'government'],
   hall: ['cultivation', 'union'],
-  arena: [],
+  arena: ['ring', 'duelHall'],
   shrine: ['temple', 'pagoda', 'bellHall'],
   library: ['scriptures', 'study', 'books'],
   sect: ['mission', 'infirmary', 'refectory', 'talismans', 'armoury', 'meditation', 'lecture', 'treasury', 'pills', 'pillHall', 'beastHall', 'starHall', 'quarters', 'council', 'throne', 'dorm', 'schoolKitchen', 'pupils'],
   home: ['house', 'family', 'weaver', 'scholar', 'res', 'residence'],
   farm: ['farmer', 'yard', 'field'],
   barn: ['shed', 'mill', 'granary', 'loft'],
-  cavern: ['cave', 'mine', 'spring', 'hermit', 'den'],
+  cavern: ['cave', 'mine', 'spring', 'hermit', 'den', 'tomb', 'ruin'],
+  academy: ['martialAcademy', 'drillHall'],
+  chamber: ['cultivationChamber', 'seclusion', 'retreat', 'cell'],
+  pavilion: ['daoPavilion', 'debate'],
+  exam: ['examHall', 'trial'],
+  discipline: ['punishment', 'silentCells'],
+  clanhall: ['clan', 'ancestralHall'],
+  garden: ['herbGarden', 'glasshouse', 'terraceGarden'],
+  stable: ['stables', 'mews', 'camelYard'],
+  nursery: ['beastNursery', 'beastClinic', 'hatchery'],
+  bathhouse: ['bath', 'washhouse', 'hotSpring'],
+  alchemist: ['pillShop', 'alchemyShop'],
+  refinery: ['artifacts', 'artifactWorkshop'],
+  talismanShop: ['talismanSeller'],
+  formationShop: ['arrayShop'],
+  beastShop: ['beastSeller'],
+  armourer: ['armourShop'],
+  weaponShop: ['weapons', 'swordShop'],
+  appraiser: ['appraisal'],
+  clinic: ['doctor'],
+  bank: ['moneychanger'],
+  strongroom: ['warehouse', 'storage'],
+  antiques: ['antiqueShop', 'pawnshop'],
+  eatery: ['restaurant', 'spiritKitchen'],
+  brewery: ['wineShop'],
+  tailor: ['tailorShop'],
+  jeweller: ['jewellery'],
+  joinery: ['joiner', 'carpenter', 'furnitureShop'],
+  potter: ['potteryWorkshop'],
+  paperShop: ['paperMaker', 'paperMill'],
+  guild: ['merchantGuild'],
+  bounty: ['bountyOffice'],
+  courier: ['messenger'],
+  ferryOffice: ['ferry'],
+  shipyard: ['boatyard'],
+  fishShop: ['fishmonger', 'netShop'],
+  property: ['propertyOffice', 'landOffice'],
 };
 const KIND_OF = new Map(Object.entries(CALLED).flatMap(([kind, all]) => [kind, ...all].map((x) => [x.toLowerCase(), kind as RoomKindId])));
 /** The kind of building a room is by the client's word for it. A dwelling has no word of its own there. */
 export const kindOf = (use: string): RoomKindId | null => (use === '' ? 'home' : (KIND_OF.get(use.toLowerCase()) ?? null));
 
-export interface Room { land: string; town: string; kind: RoomKind; thing: RoomThing; hour: number; seed: number }
+/** `use`: the client's own word for the room, by which one house of a kind differs from another. */
+export interface Room { land: string; town: string; kind: RoomKind; thing: RoomThing; hour: number; seed: number; use?: string }
+/** Whether a line, a thing or an act belongs to this house. */
+export const isIn = (r: { land: string; use?: string }, o: Only): boolean => (!o.lands || o.lands.includes(r.land)) && (!o.uses || o.uses.some((x) => x.toLowerCase() === r.use?.toLowerCase()));
 const TOWN = /^[A-Za-z][A-Za-z0-9_-]{0,23}$/;
 
 export function roomAt(id: string): Room | null {
@@ -47,9 +87,9 @@ export function roomAt(id: string): Room | null {
   if (!m || !Object.hasOwn(REGION_MAP_BY_ID, m[1]) || !TOWN.test(m[2])) return null;
   const kind = ROOM_BY_ID.get(kindOf(m[3]) ?? '');
   const thing = kind?.things.find((x) => x.id === m[4]);
-  if (!kind || !thing) return null;
+  if (!kind || !thing || !isIn({ land: m[1], use: m[3] }, thing)) return null;
   const h = m[5] ? Number(m[5]) : NaN;
-  return { land: m[1], town: m[2], kind, thing, hour: h >= 0 && h <= 24 ? h % 24 : NaN, seed: Math.abs(Number(m[6] ?? 0)) };
+  return { land: m[1], town: m[2], kind, thing, hour: h >= 0 && h <= 24 ? h % 24 : NaN, seed: Math.abs(Number(m[6] ?? 0)), use: m[3] };
 }
 
 /** The same number for the same words, always. */
@@ -79,7 +119,7 @@ export const STORY_DAYS = 3;
 /** The line of this house this week, of those that fit now. What is said only to somebody known comes before what anybody is told. */
 export function sayOf(s: GameState, r: Room): string {
   const season = calendar(s).season, known = daysKnown(s, r);
-  const fits = (l: RoomLine) => (!l.hours || (!Number.isNaN(r.hour) && inHours(r.hour, l.hours))) && (!l.seasons || l.seasons.includes(season)) && known >= (l.known ?? 0);
+  const fits = (l: RoomLine) => isIn(r, l) && (!l.hours || (!Number.isNaN(r.hour) && inHours(r.hour, l.hours))) && (!l.seasons || l.seasons.includes(season)) && known >= (l.known ?? 0);
   const all = r.thing.says.filter(fits);
   const best = Math.max(0, ...all.map((l) => l.known ?? 0));
   const from = all.filter((l) => (l.known ?? 0) === best);

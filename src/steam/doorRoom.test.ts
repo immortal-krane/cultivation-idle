@@ -6,7 +6,7 @@ import type { RoomCame } from './doorRoom';
 import { RUMOUR_OF } from './living/run';
 import * as steam from './engine';
 import type { Near } from './page';
-import { homesId, kindOf, pick, rightOf, ROOM_BY_ID, roomAt, sayOf } from './rooms/run';
+import { CALLED, homesId, kindOf, pick, rightOf, ROOM_BY_ID, roomAt, sayOf } from './rooms/run';
 import type { RoomAct, RoomKind } from './rooms/types';
 import { ROOM_KINDS } from './rooms/uses';
 import { nextDay, open, setClock, state } from './tasks/playing';
@@ -70,12 +70,42 @@ describe('a thing in an ordinary building', () => {
 
   it('opens the town’s own market, one for every shop of the town, and none where the land has none', () => {
     const shop = (land: string, use: string) => `${land}/town/${use}/counter@12#1`;
-    const one = answer(shop('azureFoothills', 'cloth'), 'do:0').page!, two = answer(shop('azureFoothills', 'herbs'), 'do:0').page!;
+    const one = answer(shop('azureFoothills', 'cloth'), 'do:0').page!, two = answer(shop('azureFoothills', 'stall'), 'do:0').page!;
     expect(one.buttons).toEqual(two.buttons);
     expect(one.buttons.every((b) => b.id.startsWith('do:0>') || b.id === 'home')).toBe(true);
+    // The herbalist's counter goes straight to a table of that same market: the same goods at the same price.
+    const goods = (c: RoomCame) => c.page!.buttons.map((b) => b.label);
+    expect(goods(answer(shop('azureFoothills', 'herbs'), 'do:0'))).toEqual(goods(answer(shop('azureFoothills', 'cloth'), 'do:0>buy:Herbs and food:0')));
     rich('soulValley');
     expect(labels(speak(shop('soulValley', 'cloth')))).toEqual([]);
     expect(labels(speak('soulValley/lanternRest/inn/counter@12#1'))).toEqual(['Ask for a bed']);
+  });
+
+  it('sells herbs and pills at the herb shop each by a button of its own, and sees to a wound for the doctor’s fee', () => {
+    const counter = 'azureFoothills/town/herbs/counter@12#1';
+    expect(labels(speak(counter)).slice(0, 4)).toEqual(['Buy herbs', 'Buy pills', 'Sell herbs', 'Have a wound or a poison seen to']);
+    const heal = speak(counter).page!.buttons[3].id;
+    expect(answer(counter, heal).page!.buttons.map((b) => b.label)).toEqual(['Back']);
+    open('azureFoothills', [], 4, (s) => { s.spiritStones = 5000; s.tutorial.announced.push('world'); s.buffs.push({ id: 'poisoned', name: 'Poisoned', kind: 'injury', modifiers: [], remainingSec: 86_400 }); });
+    const page = answer(counter, heal).page!, stones = state().spiritStones;
+    expect(page.text[0]).toContain('Poisoned');
+    expect(state().spiritStones).toBe(stones);
+    const c = answer(counter, page.buttons[0].id);
+    expect(c.toast).not.toBe('');
+    expect([state().buffs.some((b) => b.id === 'poisoned'), state().spiritStones < stones, labels(c)]).toEqual([false, true, ['Back']]);
+    open('azureFoothills', [], 4, (s) => { s.spiritStones = 0; s.tutorial.announced.push('world'); s.buffs.push({ id: 'poisoned', name: 'Poisoned', kind: 'injury', modifiers: [], remainingSec: 86_400 }); });
+    expect(answer(counter, heal).page!.buttons[0].can).toBe(false);
+  });
+
+  it('offers a thing, a line or a button that is narrowed to a trade or a land only there', () => {
+    const labelsOf = (land: string, use: string, thing: string) => labels(speak(`${land}/town/${use}/${thing}@12#1`));
+    expect(labelsOf('azureFoothills', 'forge', 'counter')).toContain('See what hangs on the wall');
+    expect(labelsOf('azureFoothills', 'dyer', 'counter')).not.toContain('See what hangs on the wall');
+    expect(labelsOf('azureFoothills', 'herbs', 'drawers')).not.toContain('Look up what grows in the snow');
+    const k = ROOM_BY_ID.get('smithy')!, i = k.things[0].does!.findIndex((a) => a.label === 'See what hangs on the wall');
+    expect(answer('azureFoothills/town/dyer/counter@12#1', `do:${i}`).page!.title).toBe('What is for sale'); // pressed all the same
+    rich('frostpeak');
+    expect(labelsOf('frostpeak', 'herbs', 'drawers')).toContain('Look up what grows in the snow');
   });
 
   it('gives a book and a way back to the thing, never to all their books', () => {
@@ -164,16 +194,14 @@ describe('a hand lent', () => {
   });
 });
 
-describe('the words of the seventeen kinds', () => {
+describe('the words of the kinds', () => {
   const PAGE = 900, LABEL = 42;
-  it('there are seventeen, and each thing has a word for every hour, season and stranger', () => {
-    expect(ROOM_KINDS).toHaveLength(17);
-    const s = state();
+  it('there is one for every word the world has, and each thing has a word for every hour, season and stranger', () => {
+    expect(ROOM_KINDS.map((k) => k.id).sort()).toEqual(Object.keys(CALLED).sort());
+    const seasons = [0, 1, 2, 3].map((n) => { const now = structuredClone(state()); now.time.worldSec += n * 1440 * 30; return now; });
     for (const k of ROOM_KINDS) for (const x of k.things) for (let hour = 0; hour < 24; hour += 3) for (let season = 0; season < 4; season++) {
       const at = { land: 'azureFoothills', town: 'farming', kind: k, thing: x, hour, seed: hour + season };
-      const now = structuredClone(s);
-      now.time.worldSec += season * 1440 * 30;
-      expect(sayOf(now, at), `${k.id}/${x.id} at ${hour}`).not.toBe('');
+      expect(sayOf(seasons[season], at), `${k.id}/${x.id} at ${hour}`).not.toBe('');
     }
   });
   it.each(ROOM_KINDS.map((k) => [k.id, k] as [string, RoomKind]))('%s fits its pages', (_, k) => {

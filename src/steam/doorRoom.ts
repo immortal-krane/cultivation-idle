@@ -1,25 +1,32 @@
 // The page of a thing in an ordinary building (rooms/types.ts): what one sees, and the pages the game has already behind it: the
 // town's market, its board, a bed, a shelf of books. It adds no price and no reward but a small pay for a hand lent, once a day
 // in the whole land. A button's id is "do:<which of the thing's acts>", with the inner page's own buttons after a ">".
+import { doctorFee, WOUNDS, type WoundId } from '../data/aroundFights';
 import { REGION_MAP_BY_ID } from '../data/map';
 import { eldersOf } from '../data/sectElders';
 import { SECT_BY_ID } from '../data/sects';
 import { SETTLEMENT_BY_REGION, type VenueKind } from '../data/settlements';
+import { ITEMS } from '../data/items';
 import { BED_PRICE } from '../data/steamCrafts';
+import type { PageKey } from '../data/unlocks';
 import type { Game } from '../engine/game';
-import { metToday } from '../engine/systems/known';
-import { payWords } from '../engine/systems/knownGive';
+import type { GameState } from '../engine/state';
+import { wounds } from '../engine/systems/aroundFights';
+import { RANKED } from '../engine/systems/blessing';
+import { payAnyGrade } from '../engine/systems/inventory';
+import { metToday, noteMet, walkDay } from '../engine/systems/known';
+import { cannotPart, payWords } from '../engine/systems/knownGive';
 import { bedWhy, cupWhy } from '../engine/systems/steamHome';
 import { isUnlocked } from '../engine/systems/tutorial';
 import { purse, stones } from './doorAuction';
 import { slept } from './doorCraft';
 import { readPress } from './doorRead';
 import { sitPress } from './doorSit';
-import { doorAt, doorClosed, doorPage, doorPress, LINES, under, type Door, type Keeps } from './doors';
+import { doorAt, doorClosed, doorPage, doorPress, LINES, ownPage, ownPress, under, type Door, type Keeps } from './doors';
 import { hear, hearButton } from './living/run';
 import { button, came, plain, refused, type Button, type Came, type Near, type Page } from './page';
-import { homesId, mayUse, rightOf, roomAt, sayOf, STORY_DAYS, daysKnown, storyOf, workId, workPay, type Room } from './rooms/run';
-import type { RoomAct } from './rooms/types';
+import { homesId, isIn, mayUse, pick, rightOf, roomAt, sayOf, STORY_DAYS, daysKnown, storyOf, workId, workPay, type Room } from './rooms/run';
+import type { RoomAct, Wants } from './rooms/types';
 import { moreButton, morePress, type Ctx } from './works/registry';
 
 /** `bench`: the client opens this craft's own page, as it does at a bench. */
@@ -90,18 +97,24 @@ function home(g: Game, r: Room): Page {
 }
 
 const WORDS: Partial<Record<RoomAct['is'], string>> = {
-  ...LINES, bed: 'Ask for a bed', sect: 'Speak with whoever keeps the hall', sit: 'Sit down and cultivate', wall: 'Face the wall', water: 'Fill the stone cup', work: 'Lend a hand', books: 'Take one down',
+  ...LINES, bed: 'Ask for a bed', sect: 'Speak with whoever keeps the hall', sit: 'Sit down and cultivate', wall: 'Face the wall', water: 'Fill the stone cup', work: 'Lend a hand', books: 'Take one down', heal: 'Have a wound seen to', slip: 'Draw a slip', offer: 'Leave something',
 };
-const told = (act: RoomAct): string => (act.is === 'bed' ? stones(BED_PRICE) : '');
+const goods = (all: [string, number][]): string => all.map(([id, n]) => `${n} ${ITEMS[id].name}`).join(' and ');
+const told = (act: RoomAct): string => (act.is === 'bed' ? stones(BED_PRICE) : act.is === 'offer' ? goods(act.goods) : '');
 
 /** What this land has none of is not offered at all: a bed stands in a land with no market as well. */
 function offered(g: Game, r: Room, act: RoomAct): boolean {
+  if (!isIn(r, act) || (act.wants?.member !== undefined && !holder(r))) return false;
+  if (act.is === 'heal') return !!doorOf(r, 'market');
+  if (act.is === 'own') return isUnlocked(g.state, OWNS[act.page]);
   if (act.is === 'wall') return !!Math.round(g.state.player.karma) && isUnlocked(g.state, 'meridians') && isUnlocked(g.state, 'seclusion');
   if (act.is === 'water') return !cupWhy(g.state, 'fill');
   if (act.is === 'work') return !!workPay(r);
   if (act.is === 'use') return !moreButton(g, ctx(r), act.work).hide;
   return !isDoor(act.is) || !!doorOf(r, act.is);
 }
+/** When their own pages open: as the list of them has it (doors.ts, OWN). */
+const OWNS: Record<'bag' | 'home' | 'beast', PageKey> = { bag: 'bank', home: 'abode', beast: 'abode' };
 const isDoor = (is: string): is is Keeps | 'sect' => is === 'sect' || Object.hasOwn(LINES, is);
 /** The town's own door of this name, or the first elder's of the sect that holds the land. */
 function doorOf(r: Room, is: Keeps | 'sect'): Door | null {
@@ -113,9 +126,29 @@ function doorOf(r: Room, is: Keeps | 'sect'): Door | null {
   return town && (!VENUES.includes(is) || town.venues.includes(is as VenueKind)) ? { is, land: r.land, town, line: '' } : null;
 }
 
+/** What the town's doctor would see to, and for how much. The healing and the price are the engine's (aroundFights.ts). */
+function doctorPage(s: GameState): Page {
+  const hurt = wounds(s), fee = doctorFee(s.player.realm), can = s.spiritStones >= fee;
+  return {
+    title: 'The doctor', sub: '', notes: purse(s),
+    text: hurt.length ? hurt.map((b) => `${b.name}: ${WOUNDS[b.id as WoundId].slows}.`) : ['You put out your tongue, and it is looked at for some time. There is nothing the matter with you. You may put it back.'],
+    buttons: hurt.length ? [button('doctor', `Be seen to, ${stones(fee)}`, can ? 'All of it at once' : 'You have not got so much.', can)] : [],
+  };
+}
+
+const holder = (r: Room): string => REGION_MAP_BY_ID[r.land].heldBy ?? '';
+function lacks(s: GameState, r: Room, w: Wants): boolean {
+  return (w.member !== undefined && !(s.sect.id === holder(r) && s.sect.rank >= w.member)) || s.player.realm < (w.realm ?? 0) || daysKnown(s, r) < (w.known ?? 0);
+}
+/** Under this name the day is kept on which something was laid down in this town. */
+const offerId = (r: Room): string => `${r.land}:room.${r.town}.offer`;
+
 /** Why it cannot be done now, or empty. */
 function shutNow(g: Game, r: Room, act: RoomAct): string {
+  if (act.wants && lacks(g.state, r, act.wants)) return act.wants.not;
+  if (act.is === 'offer') return g.state.legacy.seasonal ? RANKED : metToday(g.state, offerId(r)) ? 'You have left something here today.' : (cannotPart(g.state, act.goods.map(([itemId, qty]) => ({ itemId, qty }))) ?? '');
   if (isDoor(act.is)) return doorClosed(g, doorOf(r, act.is));
+  if (act.is === 'heal') return doorClosed(g, doorOf(r, 'market'));
   if (act.is === 'bench' && !isUnlocked(g.state, `skill:${act.craft}`)) return 'You have not learned this craft yet.';
   if (act.is === 'use') return moreButton(g, ctx(r), act.work).why ?? '';
   if (act.is === 'work' && metToday(g.state, `${workId(r)}.paid`)) return 'You have lent a hand in this land today.';
@@ -125,7 +158,10 @@ function shutNow(g: Game, r: Room, act: RoomAct): string {
 /** What comes of it, or null when that leads back to the thing itself. */
 function done(g: Game, r: Room, act: RoomAct, inner: string | null): RoomCame | null {
   const s = g.state;
-  if (isDoor(act.is)) { const door = doorOf(r, act.is)!; return inner === null ? came({ page: doorPage(g, door, '') }) : doorPress(g, door, inner); }
+  if (isDoor(act.is)) {
+    const door = doorOf(r, act.is)!, go = inner ?? ('opens' in act ? act.opens?.replace('{land}', r.land) : undefined);
+    return go === undefined ? came({ page: doorPage(g, door, '') }) : doorPress(g, door, go);
+  }
   switch (act.is) {
     case 'bed': {
       const c = inner === 'sleep' ? slept(g, 'inn') : null;
@@ -133,6 +169,11 @@ function done(g: Game, r: Room, act: RoomAct, inner: string | null): RoomCame | 
       const why = bedWhy(s, 'inn');
       return came({ page: { title: 'A bed for the night', sub: '', text: ['You wake in the morning with your strength back.'], notes: purse(s), buttons: [button('sleep', `Sleep here, ${stones(BED_PRICE)}`, why ?? '', !why)] } });
     }
+    case 'heal': {
+      const c = inner === 'doctor' ? doorPress(g, doorOf(r, 'market'), 'doctor') : null;
+      return came({ toast: c?.toast ?? '', page: doctorPage(g.state) });
+    }
+    case 'own': return inner === null ? ownPage(g, act.page) : ownPress(g, act.page, inner);
     case 'bench': return { ...came({}), bench: act.craft };
     // "home" is the first page of all their books, which is not on this shelf.
     case 'books': {
@@ -143,6 +184,17 @@ function done(g: Game, r: Room, act: RoomAct, inner: string | null): RoomCame | 
       // The client seats them; the page goes, as on the quiet seats.
       if (s.action?.type !== 'meditate') g.meditate();
       return came({ toast: act.says });
+    case 'slip': return came({ page: { title: act.label ?? WORDS.slip!, sub: '', text: [act.slips[pick(`${r.land}/${r.town}/slip/${walkDay(s)}`, act.slips.length)]], notes: ['There is one for each day. Tomorrow it is another.'], buttons: [] } });
+    case 'offer': {
+      if (inner !== 'give') return came({ page: { title: act.label ?? WORDS.offer!, sub: '', text: [act.says], notes: [], buttons: [button('give', `Leave ${goods(act.goods)}`)] } });
+      const left = g.world((x) => {
+        if (!noteMet(x.state, offerId(r))) return false;
+        for (const [id, n] of act.goods) payAnyGrade(x.state, id, n);
+        x.invalidate();
+        return true;
+      });
+      return left ? came({ toast: plain([act.end, ...(act.gives ? g.gainAt(offerId(r), act.gives) : [])].join('\n')) }) : null;
+    }
     case 'use': return morePress(g, ctx(r), act.work, inner);
     case 'wall': return inner === 'home' ? null : sitPress(g, inner ?? 'wall');
     case 'water': return g.fillCup() ? came({ toast: 'The stone cup is full.' }) : null;

@@ -43,7 +43,9 @@ describe('the page of a land for the owner to read', () => {
     for (const x of wordsOf(ROOM_KINDS)) expect(page, x).toContain(x);
     for (const k of ROOM_KINDS) for (const x of [...(k.stories ?? []), ...k.things.flatMap((t) => t.leave?.not ?? [])]) expect(page).toContain(x);
     expect(page).not.toMatch(/undefined|\[object|NaN/);
-    expect(page.match(/^Owner: \[ \] yes {2}\[ \] changes:$/gm)).toHaveLength(17);
+    // Every kind of house can be said yes or no to by itself, each on its own page.
+    expect(new Set(ROOM_KINDS.map((k) => k.id)).size).toBe(ROOM_KINDS.length);
+    expect(page.match(/^Owner: \[ \] yes {2}\[ \] changes:$/gm)).toHaveLength(ROOM_KINDS.length);
     expect(answered(page)).toBe(false);
     expect(answered(page.replace('All of them: [ ] yes  [ ] changes:', 'All of them: [ ] yes  [ ] changes: shorter'))).toBe(true);
   });

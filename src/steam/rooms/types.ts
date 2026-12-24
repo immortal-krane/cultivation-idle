@@ -4,18 +4,42 @@
 // read them: the game knows only shipped.ts.
 //
 // Whoever stands in a room by name belongs to the town (spots/lands/towns.ts), and is not here.
+import type { Goods } from '../../data/steamWorks';
 import type { SkillId } from '../../data/types';
+import type { Gain } from '../../engine/systems/knownGain';
 import type { Kind as Shelf } from '../books';
 import type { Hours } from '../tasks/types';
 import type { MoreWork } from '../works/types';
 
-/** The seventeen kinds of building. What the Steam world calls each room is run.ts, KIND_OF. */
+/** The kinds of building. What the Steam world calls each room is run.ts, CALLED. */
 export type RoomKindId =
   | 'herbs' | 'shop' | 'stall' | 'smithy' | 'inn' | 'teahouse' | 'auction' | 'office' | 'hall' | 'arena' | 'shrine' | 'library' | 'sect'
-  | 'home' | 'farm' | 'barn' | 'cavern';
+  | 'home' | 'farm' | 'barn' | 'cavern'
+  // Learning, faith, farming, living (drafts/learning.ts)
+  | 'academy' | 'chamber' | 'pavilion' | 'exam' | 'discipline' | 'clanhall' | 'garden' | 'stable' | 'nursery' | 'bathhouse'
+  // Crafts and commerce (drafts/tradeKinds.ts)
+  | 'alchemist' | 'refinery' | 'talismanShop' | 'formationShop' | 'beastShop' | 'armourer' | 'weaponShop' | 'appraiser' | 'clinic' | 'bank' | 'strongroom' | 'antiques'
+  | 'eatery' | 'brewery' | 'tailor' | 'jeweller' | 'joinery' | 'potter' | 'paperShop' | 'guild' | 'bounty' | 'courier' | 'ferryOffice' | 'shipyard' | 'fishShop' | 'property';
+
+/** What narrows a line, a thing or an act of a kind of house. Without them it is in every house of the kind. */
+export interface Only {
+  /** Only in rooms the client calls by one of these words (run.ts, CALLED): a mine has what a hermit's cave has not. */
+  uses?: string[];
+  /** Only in these lands. */
+  lands?: string[];
+}
+/** What is asked before a button can be pressed. It shows all the same, with `not` under it: why not, and what would help. */
+export interface Wants {
+  /** Of the sect that holds the land, and at least so high in it: 0 Servant, 1 Outer Disciple. Hidden where no sect holds the land. */
+  member?: number;
+  realm?: number;
+  /** This town's families have opened to them on so many days. */
+  known?: number;
+  not: string;
+}
 
 /** What is seen or said. One of those that fit is picked by the house and the week, so two houses of a street differ. */
-export interface RoomLine {
+export interface RoomLine extends Only {
   says: string;
   hours?: Hours;
   seasons?: ('spring' | 'summer' | 'autumn' | 'winter')[];
@@ -24,8 +48,13 @@ export interface RoomLine {
 }
 
 /** What a thing lets one do. Every page but the look of it is one the game has already. */
-export type RoomAct = { label?: string } & (
-  | { is: 'market' | 'restaurant' | 'teahouse' | 'auction' | 'board' | 'union' | 'merchant' | 'feast' }
+export type RoomAct = { label?: string; wants?: Wants } & Only & (
+  /** `opens`: which of that page's own pages comes first, by its button there ("buy:Pills:0"), never one that pays. "{land}" in it is the land. */
+  | { is: 'market' | 'restaurant' | 'teahouse' | 'auction' | 'board' | 'union' | 'merchant' | 'feast'; opens?: string }
+  /** The town's doctor: what ails them, what it costs, and then being seen to. */
+  | { is: 'heal' }
+  /** One of their own pages: the ring, their home, their beasts (doors.ts, OWN). */
+  | { is: 'own'; page: 'bag' | 'home' | 'beast' }
   | { is: 'bed' }
   /** The mission board and the treasury of the sect that holds the land. */
   | { is: 'sect' }
@@ -39,6 +68,10 @@ export type RoomAct = { label?: string } & (
   | { is: 'wall' }
   /** What the second layer has: a library, a maker, a bath, rooms to let (works/types.ts). Its definition is in rooms/more.ts, with no place. */
   | { is: 'use'; work: MoreWork }
+  /** A slip of paper: one a day, the same all day long. It costs nothing and gives nothing but what it says. */
+  | { is: 'slip'; slips: string[] }
+  /** Something of theirs is laid down, once on a day in a town. `gives` is given through knownGain.ts, so once ever here. */
+  | { is: 'offer'; goods: Goods; says: string; end: string; gives?: Gain }
   /** The stone cup is filled. */
   | { is: 'water' }
   /**
@@ -47,7 +80,7 @@ export type RoomAct = { label?: string } & (
   | { is: 'work'; says: string; among: { id: string; label: string; tell: string }[]; wrong: string; end: string }
 );
 
-export interface RoomThing {
+export interface RoomThing extends Only {
   /** One short word, for ever: the client names the thing by it. */
   id: string;
   name: string;
