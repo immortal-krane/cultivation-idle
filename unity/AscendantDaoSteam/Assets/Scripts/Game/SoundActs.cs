@@ -1,4 +1,4 @@
-// What the cultivator does, heard: blades drawn back for a cut, a technique by its element, doors, pages, a find. It only looks at
+// What the cultivator does, heard: blades drawn back for a cut, a technique by its element, doors, pages, a find, qi that gathers. It only looks at
 // what others already show, and changes none of it: no blow, timing, reward or save hangs on a sound.
 using System.Collections.Generic;
 using AscendantDao.Crossplay;
@@ -11,7 +11,7 @@ namespace AscendantDao.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot() { if (Application.isBatchMode || !SoundBook.Has("act.swing")) return; var go = new GameObject("Sounds of deeds"); DontDestroyOnLoad(go); go.AddComponent<SoundActs>(); }
 
-        Rig rig; SaveKeeper keeper; float look, doors; string clip = "", found, casting; int slot = -1; bool page, map, begun; float aloft, doorNext; MapScreen chart; CharacterController body;
+        Rig rig; SaveKeeper keeper; float look, doors; string clip = "", found, casting; int slot = -1; bool page, map, begun; float aloft, doorNext; MapScreen chart; CharacterController body; QiSigns signs; float qi;
         readonly Dictionary<Doorway, float> ajar = new Dictionary<Doorway, float>(); readonly List<Doorway> gone = new List<Doorway>();
 
         void Update()
@@ -19,9 +19,9 @@ namespace AscendantDao.Game
             if (rig == null || keeper == null)
             {
                 if (Time.unscaledTime < look) return; look = Time.unscaledTime + 1f; rig = FindAnyObjectByType<Rig>(); keeper = FindAnyObjectByType<SaveKeeper>(); if (rig == null || rig.walker == null || keeper == null) { rig = null; return; }
-                SoundBook.Ready("act.draw", "act.sheathe", "act.swing", "act.page", "act.wade", "act.takeoff", "act.touchdown", "act.land", "act.map.open", "act.map.shut", "act.coins", "door.open", "door.shut", "act.breakthrough", "act.breakthrough.hold", "act.breakthrough.fail");
+                SoundBook.Ready("act.draw", "act.sheathe", "act.swing", "act.page", "act.wade", "act.takeoff", "act.touchdown", "act.land", "act.map.open", "act.map.shut", "act.coins", "door.open", "door.shut", "act.breakthrough", "act.breakthrough.hold", "act.breakthrough.fail", "qi.gather");
             }
-            Blade(rig.walker); Pages(); Found(); Fall(rig.walker);
+            Blade(rig.walker); Pages(); Found(); Fall(rig.walker); Gather();
             if (Time.time >= doors) { doors = Time.time + 0.1f; Doors(rig.walker.transform.position); }
         }
 
@@ -58,6 +58,13 @@ namespace AscendantDao.Game
             if (!body.isGrounded) { aloft += Time.deltaTime; return; } if (aloft > 0.3f) SoundBook.Play("act.land", Mathf.Clamp(aloft, 0.4f, 1f)); aloft = 0f;
         }
 
+        /// <summary>While qi comes in to them (the motes of QiSigns.cs): now and then, softly, and the fuller it comes the sooner again. The breakthrough has its own.</summary>
+        void Gather()
+        {
+            if (Time.time < qi) return; qi = Time.time + 1f; if (signs == null) signs = rig.walker.GetComponentInChildren<QiSigns>(); if (signs == null || signs.Showing < 0.15f) return;
+            float much = Mathf.Clamp01(signs.Showing); if (SoundBook.Play("qi.gather", 0.5f + 0.5f * much)) qi = Time.time + Random.Range(7f, 13f) - 3f * much;
+        }
+
         /// <summary>A secret opened: a lid, a latch. The website's find itself has its own sound already (Wonders.cs).</summary>
         void Found()
         {
@@ -65,12 +72,12 @@ namespace AscendantDao.Game
             var s = Sites.Here != null && found.Length > 0 ? Sites.Here.Find(found) : null; if (s != null && s.kind == "secret") SoundBook.Play("act.chest");
         }
 
-        /// <summary>A leaf that begins to open, and one that comes to. A shop's front has boards and no leaves: nothing swings there.</summary>
+        /// <summary>A leaf that begins to open, and one that comes to. A shop's front has boards and no leaves: nothing swings there. A great building's leaves hang at its several ways in, and the nearest of those is heard.</summary>
         void Doors(Vector3 you)
         {
             foreach (var d in Doorway.All)
             {
-                if (d.leaves.Length == 0) continue; var at = d.DoorAt; float was; bool known = ajar.TryGetValue(d, out was);
+                var at = d.DoorAt; if (d.leaves.Length == 0 && !Way(d, you, out at)) continue; float was; bool known = ajar.TryGetValue(d, out was);
                 if ((at - you).sqrMagnitude > 400f) { if (known) ajar.Remove(d); continue; }
                 float now = d.Ajar; ajar[d] = now; if (!known || Time.time < doorNext) continue; // a street of doors does not creak all the way down
                 float voice = 0.9f + 0.2f * Mathf.Repeat(d.seed * 0.37f, 1f); // each door its own
@@ -78,6 +85,11 @@ namespace AscendantDao.Game
                 if (what != null && SoundBook.At(what, at + Vector3.up, SoundBook.Rank.Place, 1f, voice, null, true)) doorNext = Time.time + 1.5f;
             }
             if (ajar.Count == 0) return; gone.Clear(); foreach (var d in ajar.Keys) if (d == null) gone.Add(d); foreach (var d in gone) ajar.Remove(d);
+        }
+
+        static bool Way(Doorway d, Vector3 you, out Vector3 at)
+        {
+            at = you; float best = float.MaxValue; foreach (var w in d.ways) { if (w.leaves == null || w.leaves.Length == 0 || w.at == null) continue; float far = (w.at.position - you).sqrMagnitude; if (far < best) { best = far; at = w.at.position; } } return best < float.MaxValue;
         }
     }
 }

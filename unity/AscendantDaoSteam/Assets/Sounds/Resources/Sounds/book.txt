@@ -2,7 +2,8 @@
 #   name | recordings | how loud | how high | heard from how many metres | more
 # Recordings are the files beside this list, without .wav; with several, one is picked each time.
 # How loud: 0 to 1. How high: 1 is as recorded, 0.8 lower, 1.2 higher. Metres: 0 for the cultivator's own sounds.
-# "more" is for places only: wild, town, any or loop; from hour-to hour; seconds between two.
+# "more" is for places only: wild, town, any or loop; from hour-to hour; seconds between two; and last, where it is heard from, if it
+#   needs something to come from: water, sea or people. With none near by it is not heard. (A loop with "water" is fullest at a river.)
 # Put # before a line to silence it: hand work and swords then go back to what they had before.
 
 # ACTIONS: work done by hand. "hand.<the work>.<the sound>" is used first, then "hand.<the sound>".
@@ -20,8 +21,12 @@ hand.Blow | flame s2-air_03 | 0.6 | 1 | 0
 hand.Reel | reel-0 reel-1 reel-2 | 0.8 | 1 | 0
 hand.Tap | rp-item_wood_01 rp-item_wood_02 rp-item_wood_03 mw-wood_hit_04 mw-wood_hit_05 | 0.8 | 1 | 0
 hand.Chime | rp-item_gem_04 bd-2 bd-3 | 0.5 | 1 | 0
-hand.Pot.Tap | s1-pot_01 s1-pot_02 s1-dishes_02 cu-fork_on_dish_01 | 0.6 | 1 | 0
+hand.Pot.Tap | s1-pot_01 s1-pot_02 | 0.6 | 1 | 0
 hand.Pot.Plop | wt-bubble_01 wt-bubble_02 bub-single1 | 0.8 | 1 | 0
+# A kitchen is worked like a furnace and does not sound like one: "Cook" is the pan, "Pot" the pills.
+hand.Cook.Tap | s1-pot_01 s1-dishes_02 cu-fork_on_dish_01 | 0.6 | 1 | 0
+hand.Cook.Plop | wt-bubble_01 wt-bubble_02 bub-single1 | 0.8 | 1 | 0
+hand.Cook.Hiss | s2-air_01 s2-air_02 coldsnap | 0.5 | 1 | 0
 hand.Paper.Tap | s1-paper_01 s1-paper_02 s1-paper_04 | 1 | 1 | 0
 hand.Paper.Rustle | bk-3 bk-6 rp-book_01 | 0.7 | 1 | 0
 hand.Glyph.Rock | rp-item_stone_02 rp-item_stone_03 rp-item_stone_04 | 0.8 | 1 | 0
@@ -53,6 +58,8 @@ act.eat | cr-1 cr-2 cr-4 cr-5 cr-7 c1-eat_01 | 0.35 | 1 | 0
 act.drink | li-swallow-01 li-swallow-04 li-swallow-05 li-bottle-open-03 | 0.4 | 1 | 0
 act.puton | ri-cloth ri-cloth-heavy | 0.35 | 1 | 0
 act.chest | chest mw-lock_open_01 rp-lock_01 | 0.55 | 1 | 0
+# While qi comes in to them: softly, every ten seconds or so.
+qi.gather | cure-1 cure-4 cure-7 | 0.09 | 0.6 | 0
 
 # ACTIONS: doors. Heard from the door itself.
 door.open | s1-door_01 s1-door_02 mw-door_open_01 creak-0 | 0.45 | 1 | 24
@@ -271,7 +278,7 @@ monster.ghostKing.die | gms-2 | 0.85 | 0.75 | 56.25
 monster.venomFrog.idle | bc-frog | 0.22 | 1.3 | 40
 monster.venomFrog.warn | c1-burble_02 | 0.4 | 1.3 | 52
 monster.venomFrog.attack | c1-spit_03 | 0.4 | 1.3 | 40
-monster.venomFrog.hurt | sl-4 | 0.32 | 1.3 | 40
+monster.venomFrog.hurt | sl-4 | 0.9 | 1.3 | 40
 monster.venomFrog.die | sl-7 | 0.4 | 1.3 | 45
 monster.guCentipede.idle | hopp-0 | 0.25 | 1 | 41.25
 monster.guCentipede.warn | ins-1 | 0.45 | 1 | 53.25
@@ -588,19 +595,19 @@ monster.terror_southernWilds.hurt | c2-grunt_08 | 0.8 | 0.75 | 55
 monster.terror_southernWilds.die | mb-Dieing_Beast | 1 | 0.75 | 60
 
 # TOWNSFOLK. folk.<who>.<greet|laugh|cough|oh>. Short and wordless.
-folk.man.greet | c1-ooh c1-misc_09 | 0.22 | 0.9 | 24
-folk.man.laugh | lau-5 lau-0 | 0.2 | 0.9 | 27
-folk.man.cough | c1-cough_01 c1-cough_03 | 0.18 | 0.9 | 24
+folk.man.greet | c1-ooh c1-misc_09 c2-misc_15 | 0.22 | 0.9 | 24
+folk.man.laugh | lau-5 lau-0 lau-7 lau-10 | 0.2 | 0.9 | 27
+folk.man.cough | c1-cough_01 c1-cough_02 c1-cough_03 | 0.18 | 0.9 | 24
 folk.man.oh | c1-ooh | 0.24 | 0.9 | 26
-folk.woman.greet | fv-1__healed2 fv-2__healed2 fv-3__healed1 | 0.22 | 1 | 24
+folk.woman.greet | fv-1__healed2 fv-2__healed2 fv-3__healed1 fv-2__healed1 fv-3__healed3 | 0.22 | 1 | 24
 folk.woman.laugh | lau-8 lau-9 | 0.2 | 1 | 27
 folk.woman.oh | fv-1__healed1 fv-2__healed1 | 0.24 | 1 | 26
-folk.oldman.greet | c1-ooh c1-misc_09 | 0.22 | 0.75 | 24
+folk.oldman.greet | c1-ooh c1-misc_09 c2-misc_15 | 0.22 | 0.75 | 24
 folk.oldman.laugh | lau-6 | 0.2 | 0.75 | 27
 folk.oldman.cough | cough-0 cough-1 | 0.18 | 0.75 | 24
 folk.oldman.oh | c1-grunt_02 | 0.24 | 0.75 | 26
 folk.oldwoman.greet | fv-3__healed3 fv-3__healed1 | 0.22 | 0.85 | 24
-folk.oldwoman.laugh | lau-8 | 0.2 | 0.85 | 27
+folk.oldwoman.laugh | lau-8 lau-9 | 0.2 | 0.85 | 27
 folk.oldwoman.oh | fv-3__healed3 | 0.24 | 0.85 | 26
 folk.child.greet | fv-1__healed3 c1-cute_09 c1-cute_08 | 0.22 | 1.3 | 24
 folk.child.laugh | tiny-laugh lau-2 | 0.2 | 1.3 | 27
@@ -688,11 +695,13 @@ cast.meiQingshan.laugh | lau-5 | 0.24 | 1.1 | 27
 cast.xueWuhen.greet | c2-misc_15 c1-ooh | 0.3 | 0.97 | 24
 cast.xueWuhen.laugh | lau-10 | 0.24 | 0.97 | 27
 
+# WORK. work.forge: a hammer, from the anvil itself, only while somebody stands at work there.
+work.forge | forger smith mw-hammer_04 | 0.5 | 1 | 55
+
 # NATURE AND PLACES. land.<voice> takes the place of a sound that was made by code. place.<land>.<n> is heard there: hours, seconds between, where.
 town.murmur | loop-crowd | 0.16 | 1 | 0 | loop
 land.surf-loop | loop-surf | 0.8 | 1 | 0 | loop
 land.drip | drip-0 drip-1 drip-2 drip-3 | 0.8 | 1 | 0
-land.hammer | forger smith | 0.7 | 1 | 0
 land.creak | mw-wood_squeak_01 s1-door_02 | 0.7 | 1 | 0
 land.clank | rp-chain_01 mw-metal_hit_01 | 0.6 | 1 | 0
 land.stone | rp-stones_02 s2-stones_01 | 0.7 | 1 | 0
@@ -702,33 +711,33 @@ land.frog | nps-bullfrog bc-frog | 0.6 | 1 | 0
 place.azureFoothills.1 | nps-dawn | 0.2 | 1 | 0 | loop 5-9
 place.azureFoothills.2 | nps-thrush | 0.3 | 1 | 60 | wild 5-19 40-110
 place.azureFoothills.3 | bird-0 bird-1 | 0.2 | 1 | 60 | wild 6-18 50-120
-place.willowmere.1 | nps-pond nps-landing | 0.25 | 1 | 60 | wild 6-19 60-150
+place.willowmere.1 | nps-pond nps-landing | 0.25 | 1 | 60 | wild 6-19 60-150 water
 place.willowmere.2 | nps-geese | 0.25 | 1 | 60 | wild 6-19 120-260
-place.willowmere.3 | nps-hens | 0.18 | 1 | 60 | town 6-18 50-130
-place.willowmere.4 | loop-river-night | 0.14 | 1 | 0 | loop 19-5
+place.willowmere.3 | nps-hens | 0.18 | 1 | 60 | town 6-18 50-130 people
+place.willowmere.4 | loop-river-night | 0.14 | 1 | 0 | loop 19-5 water
 place.blackwindMarsh.1 | nps-frogs | 0.2 | 1 | 0 | loop 18-5
 place.blackwindMarsh.2 | crows-0 crow | 0.2 | 1 | 60 | wild 6-20 40-120
-place.redDust.1 | nps-wagon | 0.22 | 1 | 60 | town 7-19 90-220
-place.redDust.2 | camel2-1 camel2-0 | 0.2 | 1 | 60 | town 6-20 60-160
-place.redDust.3 | horse-0 | 0.22 | 1 | 60 | town 7-19 70-180
+place.redDust.1 | nps-wagon | 0.22 | 1 | 60 | town 7-19 90-220 people
+place.redDust.2 | camel2-1 camel2-0 | 0.2 | 1 | 60 | town 6-20 60-160 people
+place.redDust.3 | horse-0 | 0.22 | 1 | 60 | town 7-19 70-180 people
 place.emberWastes.1 | nps-steam | 0.1 | 1 | 0 | loop 0-24
 place.emberWastes.2 | nps-mud | 0.08 | 1 | 0 | loop 0-24
 place.emberWastes.3 | thunder-0 | 0.12 | 0.7 | 60 | wild 0-24 120-300
 place.frostpeak.1 | nps-wolves | 0.28 | 1 | 60 | wild 19-5 120-300
 place.kunlun.1 | nps-eagle | 0.25 | 1 | 60 | wild 6-19 70-190
 place.kunlun.2 | nps-clash | 0.2 | 1 | 60 | wild 7-18 120-300
-place.kunlun.3 | sheep ba-Baa | 0.15 | 1 | 60 | town 6-19 60-150
-place.mirageSands.1 | camel2-0 camel2-1 | 0.2 | 0.92 | 60 | town 6-20 60-160
-place.leviathanCoast.1 | nps-gulls | 0.25 | 1 | 60 | any 5-19 25-80
-place.leviathanCoast.2 | nps-whale | 0.22 | 1 | 60 | wild 0-24 150-400
-place.soulValley.1 | nps-loon | 0.22 | 1 | 60 | wild 19-5 70-190
+place.kunlun.3 | sheep ba-Baa | 0.15 | 1 | 60 | town 6-19 60-150 people
+place.mirageSands.1 | camel2-0 camel2-1 | 0.2 | 0.92 | 60 | town 6-20 60-160 people
+place.leviathanCoast.1 | nps-gulls | 0.25 | 1 | 60 | any 5-19 25-80 sea
+place.leviathanCoast.2 | nps-whale | 0.22 | 1 | 60 | wild 0-24 150-400 sea
+place.soulValley.1 | nps-loon | 0.22 | 1 | 60 | wild 19-5 70-190 water
 place.soulValley.2 | loop-dread | 0.07 | 1 | 0 | loop 20-4
 place.venomJungle.1 | loop-jungle-night | 0.22 | 1 | 0 | loop 17-6
 place.venomJungle.2 | nps-growl | 0.22 | 1 | 60 | wild 18-6 120-300
 place.venomJungle.3 | bc-bird2 bird-2 | 0.2 | 1 | 60 | wild 6-18 30-90
 place.fallenBattlefield.1 | nps-raven | 0.25 | 1 | 60 | wild 6-20 40-120
 place.fallenBattlefield.2 | crows-1 crows-2 | 0.18 | 1 | 60 | wild 6-20 60-160
-place.thousandIsles.1 | nps-gulls | 0.22 | 1.08 | 60 | any 5-19 30-90
+place.thousandIsles.1 | nps-gulls | 0.22 | 1.08 | 60 | any 5-19 30-90 sea
 place.ghostlightFens.1 | nps-ghost | 0.22 | 1 | 60 | wild 19-5 60-160
 place.ghostlightFens.2 | loop-dread | 0.06 | 0.8 | 0 | loop 19-5
 place.cloudpiercer.1 | nps-cranes | 0.25 | 1 | 60 | wild 6-19 70-190
@@ -738,5 +747,30 @@ place.southernWilds.2 | nps-bellow | 0.22 | 1 | 60 | wild 6-20 120-300
 place.southernWilds.3 | loop-jungle-night | 0.15 | 0.94 | 0 | loop 18-5
 cave.sea | loop-seacave | 0.25 | 1 | 0 | loop
 cave.drip | loop-drip | 0.2 | 1 | 0 | loop
+
+# INSIDE HOUSES. room.<kind of house>.<n>: at which place of the room, hours, seconds between. "stand": before its stove or anvil; "keep": its counter; "sit", "meditate"; "any": the house itself, with nobody in.
+room.murmur | loop-crowd | 0.1 | 0.95 | 14 | loop
+room.home.1 | mw-wood_squeak_01 creak-0 mw-wood_cracking_02 | 0.12 | 0.85 | 14 | any 0-24 50-140
+room.home.2 | s1-pot_01 s1-pot_02 s1-dishes_02 | 0.22 | 1 | 14 | stand 5-20 25-70
+room.barn.1 | mw-wood_squeak_02 creak-0 mw-wood_cracking_03 | 0.14 | 0.75 | 16 | any 0-24 35-100
+room.barn.2 | ru-03 ru-07 ru-13 | 0.16 | 1 | 14 | stand 6-19 30-80
+room.inn.1 | s1-dishes_02 cu-fork_on_dish_01 s1-glass_01 s1-glass_03 | 0.2 | 1 | 14 | sit 6-23 12-35
+room.inn.2 | s1-pot_01 s1-pot_02 wt-bubble_01 | 0.24 | 1 | 14 | stand 6-22 15-45
+room.teahouse.1 | s1-glass_01 s1-glass_03 rp-item_wood_01 | 0.14 | 1.1 | 14 | sit 6-23 15-45
+room.teahouse.2 | s1-pot_01 wt-bubble_02 | 0.2 | 1.05 | 14 | keep 6-22 25-70
+room.workshop.1 | smith mw-hammer_04 rp-metal_02 | 0.35 | 1 | 26 | stand 7-19 8-26
+room.workshop.2 | mw-tools_07 mw-hammer_03 rp-item_wood_02 | 0.22 | 1 | 18 | sit 7-19 20-60
+room.shop.1 | rp-item_coins_01 rp-item_coins_03 rp-item_wood_01 | 0.16 | 1 | 14 | keep 7-20 40-120
+room.shop.2 | ri-cloth ru-05 rp-item_wood_03 | 0.14 | 1 | 14 | stand 7-20 40-110
+room.auction.1 | rp-item_wood_02 mw-wood_hit_04 | 0.3 | 0.9 | 20 | stand 8-22 25-70
+room.auction.2 | s1-paper_01 s1-paper_02 | 0.18 | 1 | 14 | sit 8-22 25-60
+room.herbs.1 | s1-glass_03 s1-glass_04 rp-item_wood_03 | 0.16 | 1 | 14 | stand 6-20 25-70
+room.herbs.2 | wt-bubble_01 wt-bubble_02 bub-single1 | 0.16 | 0.9 | 12 | stand 6-20 12-40
+room.library.1 | bk-1 bk-2 bk-5 bk-7 bk-9 | 0.18 | 1 | 14 | sit 6-23 20-60
+room.library.2 | mw-wood_squeak_01 creak-0 | 0.1 | 0.8 | 14 | any 0-24 80-200
+room.office.1 | s1-paper_01 s1-paper_04 bk-3 | 0.18 | 1 | 14 | sit 7-19 20-60
+room.shrine.1 | rp-item_gem_04 bd-2 | 0.12 | 0.7 | 18 | meditate 5-21 80-200
+room.shrine.2 | mw-wood_cracking_01 creak-0 | 0.1 | 0.75 | 16 | any 0-24 90-220
+room.bathhouse.1 | wt-splash_09 wt-splash_10 wt-splash_14 | 0.2 | 0.9 | 14 | any 6-22 15-45
 birds.up | flapL-0 flapL-1 flapL-2 | 0.25 | 1.5 | 36
 wings.beat | flap flapL-0 | 0.4 | 0.9 | 30

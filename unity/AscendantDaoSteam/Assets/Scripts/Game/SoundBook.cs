@@ -2,11 +2,13 @@
 // how far off. To change a sound, change its line. To drop it, put a # before it. No code and no scene has to be built again.
 //
 // A recording is fetched the first time it is wanted and never waited for: until it is in, whoever asked is told no and may
-// play what it had before. At most Voices are heard at once out in the world; the least of them gives way to a greater one.
+// play what it had before. At most Voices are heard at once out in the world; the least of them gives way to a greater one, and no
+// recording is heard again soon while there is another, whoever it was heard from (SoundRules.cs).
 // The Effects slider covers all of it (AudioListener.volume, Settings.cs).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using AscendantDao.Crossplay;
 using UnityEngine;
 
 namespace AscendantDao.Game
@@ -14,27 +16,29 @@ namespace AscendantDao.Game
     public sealed class SoundBook : MonoBehaviour
     {
         /// <summary>One line of the list.</summary>
-        public sealed class Entry { public string name; public string[] takes; public float loud = 1f, pitch = 1f, reach; public string extra = ""; internal int last = -1; }
+        public sealed class Entry { public string name; public string[] takes; public float loud = 1f, pitch = 1f, reach; public string extra = ""; internal bool[] inHand; }
 
         /// <summary>Who gives way to whom when too many would be heard at once.</summary>
         public enum Rank { Folk, Place, Beast, Fight }
 
         sealed class Mouth { public AudioSource source; public AudioLowPassFilter dull; public Transform follow; public Rank rank; public bool follows; }
 
-        const int Voices = 12, MostFolk = 2, MostBeasts = 5;
+        const int Voices = 12;
+        /// <summary>By rank: how many at once, and for how many seconds a take of theirs is rested. A person is never cut off by another; a call or a beast by one twice as loud.</summary>
+        static readonly int[] Most = { 2, 5, 5, 8 }; static readonly float[] Rests = { 40f, 25f, 4f, 3f };
         static readonly Dictionary<string, Entry> lines = new Dictionary<string, Entry>();
         static readonly Dictionary<string, string> arts = new Dictionary<string, string>();
         static readonly Dictionary<string, AudioClip> kept = new Dictionary<string, AudioClip>();
         static readonly Dictionary<string, ResourceRequest> coming = new Dictionary<string, ResourceRequest>();
         static readonly HashSet<string> missing = new HashSet<string>();
-        static readonly List<string> arrived = new List<string>();
+        static readonly List<string> arrived = new List<string>(); static readonly SoundRules.Memory lately = new SoundRules.Memory(); static readonly Func<int, int> dice = n => UnityEngine.Random.Range(0, n);
         static SoundBook here;
-        readonly List<Mouth> mouths = new List<Mouth>(); AudioSource[] own; int turn; Transform ear;
+        readonly List<Mouth> mouths = new List<Mouth>(); readonly List<SoundRules.Voice> voices = new List<SoundRules.Voice>(); AudioSource[] own; int turn; Transform ear;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Boot()
         {
-            lines.Clear(); arts.Clear(); kept.Clear(); coming.Clear(); missing.Clear(); here = null;
+            lines.Clear(); arts.Clear(); kept.Clear(); coming.Clear(); missing.Clear(); lately.Clear(); here = null;
             if (Application.isBatchMode) return;
             var text = Resources.Load<TextAsset>("Sounds/book"); if (text == null) return;
             Read(text.text); var art = Resources.Load<TextAsset>("Sounds/arts"); if (art != null) ReadArts(art.text);
@@ -92,17 +96,11 @@ namespace AscendantDao.Game
             foreach (var m in mouths) if (m.follows && m.source.isPlaying) { if (m.follow != null) m.source.transform.position = m.follow.position; else m.follows = false; }
         }
 
-        /// <summary>One of its takes that is in, never the same twice running where there is another; the others are sent for.</summary>
-        static AudioClip Pick(Entry e)
+        /// <summary>One of its takes that is in, by the rule of SoundRules.Choose; the others are sent for. `orNone`: none where every one of them was heard just now.</summary>
+        static AudioClip Pick(Entry e, float rest, bool orNone, out string take)
         {
-            int n = e.takes.Length, from = UnityEngine.Random.Range(0, n), only = -1;
-            for (int i = 0; i < n; i++)
-            {
-                int k = (from + i) % n; var c = Clip(e.takes[k]); if (c == null) continue;
-                if (k == e.last) { only = k; continue; }
-                e.last = k; return c;
-            }
-            return only >= 0 ? Clip(e.takes[only]) : null;
+            int n = e.takes.Length; if (e.inHand == null) e.inHand = new bool[n]; for (int i = 0; i < n; i++) e.inHand[i] = Clip(e.takes[i]) != null;
+            int k = SoundRules.Choose(e.takes, e.inHand, lately, Time.unscaledTimeAsDouble, rest, dice, orNone); take = k >= 0 ? e.takes[k] : null; return k >= 0 ? Clip(take) : null;
         }
 
         // ------------------------------------------------------------ playing
@@ -110,8 +108,8 @@ namespace AscendantDao.Game
         /// <summary>The cultivator's own sounds, heard from nowhere but themselves. False when there is none to play yet: then play what there was.</summary>
         public static bool Play(string name, float loud = 1f, float pitch = 1f)
         {
-            var e = Line(name); if (e == null || here == null) return false; var c = Pick(e); if (c == null) return false;
-            if (here.own == null) { here.own = new AudioSource[4]; for (int i = 0; i < 4; i++) { var s = here.own[i] = here.gameObject.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 0f; } }
+            var e = Line(name); if (e == null || here == null) return false; string take; var c = Pick(e, 4f, false, out take); if (c == null) return false; lately.Heard(take, Time.unscaledTimeAsDouble);
+            if (here.own == null) { here.own = new AudioSource[4]; for (int i = 0; i < 4; i++) { var s = here.own[i] = here.gameObject.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 0f; s.priority = 30; } }
             // Each source has one pitch for all it plays: four of them in turn, so a new sound does not bend the last.
             var o = here.own[here.turn++ % here.own.Length]; o.pitch = e.pitch * pitch * UnityEngine.Random.Range(0.95f, 1.05f); o.PlayOneShot(c, e.loud * loud * UnityEngine.Random.Range(0.85f, 1f)); return true;
         }
@@ -124,17 +122,23 @@ namespace AscendantDao.Game
         }
         public static void ReadyHand(string what) { if (here == null) return; string end = "." + what; foreach (var e in lines) if (e.Key.StartsWith("hand.", StringComparison.Ordinal) && e.Key.EndsWith(end, StringComparison.Ordinal)) foreach (var t in e.Value.takes) Clip(t); }
 
-        static string Craft() { var a = Acts.Here; var s = a != null && a.Hands != null ? a.Hands.Scene : null; if (s == null) return null; var n = s.GetType().Name; return n.EndsWith("Scene", StringComparison.Ordinal) ? n.Substring(0, n.Length - 5) : n; }
+        static string Craft()
+        {
+            var a = Acts.Here; var s = a != null && a.Hands != null ? a.Hands.Scene : null; if (s == null) return null; var n = s.GetType().Name; string craft = n.EndsWith("Scene", StringComparison.Ordinal) ? n.Substring(0, n.Length - 5) : n;
+            if (craft == "Pot" && s.site != null && s.site.look == "cuisine") craft = "Cook"; // a kind of Pot
+            return craft;
+        }
 
-        /// <summary>Something out in the world, heard from where it is. `own` is that one's own height of voice, over the line's. `open`: no wall is ever between (a door is in the wall itself). False when it was not played.</summary>
-        public static bool At(string name, Vector3 at, Rank rank, float loud = 1f, float own = 1f, Transform follow = null, bool open = false)
+        /// <summary>Something out in the world, heard from where it is. `own` is that one's own height of voice, over the line's. `open`: no wall is ever between (a door is in the wall itself). `again`: better one heard just now than none. False when it was not played.</summary>
+        public static bool At(string name, Vector3 at, Rank rank, float loud = 1f, float own = 1f, Transform follow = null, bool open = false, bool again = true)
         {
             var e = Line(name); if (e == null || here == null || e.reach <= 0f) return false;
             var ear = here.Ear(); if (ear == null || (ear.position - at).sqrMagnitude > e.reach * e.reach) return false;
-            var c = Pick(e); if (c == null) return false; var m = here.Free(rank); if (m == null) return false;
-            var s = m.source; s.Stop(); m.rank = rank; m.follow = follow; m.follows = follow != null; s.transform.position = at;
-            s.minDistance = Mathf.Max(1.5f, e.reach * 0.12f); s.maxDistance = e.reach; s.pitch = e.pitch * own * UnityEngine.Random.Range(0.96f, 1.04f);
-            bool wall = !open && Behind(at); m.dull.cutoffFrequency = wall ? 1400f : 22000f; s.volume = Mathf.Clamp01(e.loud * loud * UnityEngine.Random.Range(0.85f, 1f)) * (wall ? 0.35f : 1f);
+            string take; var c = Pick(e, Rests[(int)rank], !again, out take); if (c == null) return false; bool wall = !open && Behind(at); float near = Mathf.Max(1.5f, e.reach * 0.12f), full = Mathf.Clamp01(e.loud * loud * UnityEngine.Random.Range(0.85f, 1f)) * (wall ? 0.35f : 1f);
+            var m = here.Free(rank, full * (float)SoundRules.Carries((ear.position - at).magnitude, near, e.reach)); if (m == null) return false; lately.Heard(take, Time.unscaledTimeAsDouble);
+            var s = m.source; s.Stop(); s.priority = 128 - 25 * (int)rank; m.rank = rank; m.follow = follow; m.follows = follow != null; s.transform.position = at;
+            s.minDistance = near; s.maxDistance = e.reach; s.pitch = e.pitch * own * UnityEngine.Random.Range(0.96f, 1.04f);
+            m.dull.cutoffFrequency = wall ? 1400f : 22000f; s.volume = full;
             s.clip = c; s.Play(); return true;
         }
 
@@ -149,19 +153,17 @@ namespace AscendantDao.Game
 
         Transform Ear() { if (ear == null) { var l = FindAnyObjectByType<AudioListener>(); ear = l != null ? l.transform : null; } return ear; }
 
-        /// <summary>A mouth nobody is using, or the least of those that matter less. Null: this one is not heard.</summary>
-        Mouth Free(Rank rank)
+        /// <summary>A mouth nobody is using, or the softest of those that matter less (SoundRules.Give). Null: this one is not heard.</summary>
+        Mouth Free(Rank rank, float loud)
         {
-            Mouth free = null, least = null; int same = 0;
-            foreach (var m in mouths) { if (!m.source.isPlaying) { free = m; continue; } if (m.rank == rank) same++; if (m.rank < rank && (least == null || m.rank < least.rank)) least = m; }
-            if (rank == Rank.Folk && same >= MostFolk || rank == Rank.Beast && same >= MostBeasts) return null;
-            if (free != null) return free; if (mouths.Count >= Voices) return least;
+            voices.Clear(); foreach (var m in mouths) { var o = m.source; bool busy = o.isPlaying; voices.Add(new SoundRules.Voice { busy = busy, rank = (int)m.rank, loud = busy ? o.volume * SoundRules.Carries((ear.position - o.transform.position).magnitude, o.minDistance, o.maxDistance) : 0.0 }); }
+            int k = SoundRules.Give(voices, (int)rank, loud, Voices, Most[(int)rank], rank != Rank.Folk); if (k < 0) return null; if (k < mouths.Count) return mouths[k];
             var go = new GameObject("Mouth " + mouths.Count); go.transform.SetParent(transform, false); var s = go.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 1f; s.dopplerLevel = 0f; s.spread = 30f; s.rolloffMode = AudioRolloffMode.Linear;
-            free = new Mouth { source = s, dull = go.AddComponent<AudioLowPassFilter>() }; mouths.Add(free); return free;
+            var free = new Mouth { source = s, dull = go.AddComponent<AudioLowPassFilter>() }; mouths.Add(free); return free;
         }
 
         /// <summary>A recording by the name of its line, for one who plays it themselves (a loop, a land's call). `waits`: there is one, and it is on its way.</summary>
-        public static AudioClip Take(string name, out bool waits) { waits = false; var e = Line(name); if (e == null || here == null) return null; var c = Pick(e); if (c == null) foreach (var t in e.takes) if (!missing.Contains(t)) waits = true; return c; }
+        public static AudioClip Take(string name, out bool waits) { waits = false; var e = Line(name); if (e == null || here == null) return null; string take; var c = Pick(e, 25f, false, out take); if (c != null) lately.Heard(take, Time.unscaledTimeAsDouble); else foreach (var t in e.takes) if (!missing.Contains(t)) waits = true; return c; }
 
         /// <summary>Every line whose name begins so, in the order of the list.</summary>
         public static List<Entry> Under(string begins) { var found = new List<Entry>(); foreach (var e in lines) if (e.Key.StartsWith(begins, StringComparison.Ordinal)) found.Add(e.Value); return found; }

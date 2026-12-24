@@ -15,11 +15,10 @@ namespace AscendantDao.Game
         public AudioClip[] clips = new AudioClip[0];
         public Rig rig;
 
-        sealed class Loop { public AudioSource source; public AudioLowPassFilter dull; public float want, pitch = 1f, cut = 22000f, pace = 0.45f; }
         readonly Dictionary<string, AudioClip> named = new Dictionary<string, AudioClip>();
         readonly Dictionary<string, AudioClip[]> takes = new Dictionary<string, AudioClip[]>();
-        readonly Dictionary<string, Loop> loops = new Dictionary<string, Loop>();
-        readonly Loop[] rivers = new Loop[2]; readonly Vector4[] riverAt = new Vector4[2];
+        readonly Dictionary<string, SoundLoop> loops = new Dictionary<string, SoundLoop>();
+        readonly SoundLoop[] rivers = new SoundLoop[2]; readonly Vector4[] riverAt = new Vector4[2];
         LandSound lands; AudioSource once; float nextLook, near; int lastTake = -1;
         bool wasDrawn, wasFlying; float strideLeft, strideRight, quiet; Transform leftFoot, rightFoot; Figure shod; bool leftUp, rightUp;
 
@@ -30,6 +29,7 @@ namespace AscendantDao.Game
         public static Soundscape Here { get; private set; }
 
         int settled; float quick; // the weather's last standing at once, and until when its loops keep up with it
+        bool wasRoofed, wasBelow; float door, aired; string wasLand = ""; float crossing; // through a door the air changes at once; over a land's border in its own time
 
         void Awake()
         {
@@ -39,32 +39,28 @@ namespace AscendantDao.Game
             lands = new LandSound(transform, n => { AudioClip c; return named.TryGetValue(n, out c) ? c : null; });
             for (int i = 0; i < rivers.Length; i++)
             {
-                rivers[i] = Make("amb-river", "River " + i, 1f); if (rivers[i] == null) continue; var s = rivers[i].source;
-                s.rolloffMode = AudioRolloffMode.Linear; s.minDistance = 5f; s.maxDistance = 70f; s.dopplerLevel = 0f; s.spread = 120f; if (i == 1) s.time = s.clip.length * 0.43f;
+                rivers[i] = Make("amb-river", "River " + i, 1f); if (rivers[i] != null) rivers[i].Reach(5f, 70f, 120f);
             }
         }
 
         void OnDestroy() { if (Here == this) Here = null; }
 
-        Loop Make(string clip, string name, float space)
-        {
-            AudioClip c; if (!named.TryGetValue(clip, out c)) return null;
-            var go = new GameObject(name); go.transform.SetParent(transform, false); var s = go.AddComponent<AudioSource>();
-            s.clip = c; s.loop = true; s.volume = 0f; s.spatialBlend = space; s.playOnAwake = false; return new Loop { source = s, dull = go.AddComponent<AudioLowPassFilter>() };
-        }
+        SoundLoop Make(string clip, string name, float space) { var c = Clip(clip); return c != null ? new SoundLoop(c, name, transform, space) : null; }
+
+        /// <summary>One of the website's recordings by its name, for whoever plays it from a place of their own (SoundWorks.cs, SoundRooms.cs), or null.</summary>
+        public AudioClip Clip(string name) { AudioClip c; return named.TryGetValue(name, out c) ? c : null; }
+
+        /// <summary>How near the next river or fall is, 0 to 1: what belongs to a night by the water is fullest there (SoundPlaces.cs).</summary>
+        public float ByWater { get; private set; }
+
+        /// <summary>How fast the air about one changes, in parts of the whole a second: through a door or a cave's mouth at once, over a land's border in some ten seconds.</summary>
+        public static float Turn { get { var h = Here; return h == null ? 0.45f : Time.unscaledTime < h.door ? 0.45f : Time.unscaledTime < h.crossing ? 0.03f : 0.1f; } }
 
         /// <summary>How loud one of the loops round the listener should be; it gets there in its own time.</summary>
         void Want(string clip, float loud, float cut = 22000f, float pitch = 1f, float pace = 0.45f)
         {
-            Loop l; if (!loops.TryGetValue(clip, out l)) { if (loud < 0.01f) return; l = loops[clip] = Make(clip, clip, 0f); if (l != null) l.source.time = UnityEngine.Random.value * l.source.clip.length * 0.9f; }
+            SoundLoop l; if (!loops.TryGetValue(clip, out l)) { if (loud < 0.01f) return; l = loops[clip] = Make(clip, clip, 0f); }
             if (l == null) return; l.want = loud; l.cut = cut; l.pitch = pitch; l.pace = pace;
-        }
-
-        static void Run(Loop l, float dt)
-        {
-            if (l == null) return; var s = l.source;
-            s.volume = Mathf.MoveTowards(s.volume, l.want, dt * l.pace); s.pitch = Mathf.Lerp(s.pitch, l.pitch, 1f - Mathf.Exp(-3f * dt)); l.dull.cutoffFrequency = Mathf.Lerp(l.dull.cutoffFrequency, l.cut, 1f - Mathf.Exp(-3f * dt));
-            if (s.volume <= 0.001f && l.want <= 0f) { if (s.isPlaying) s.Pause(); } else if (!s.isPlaying) s.Play();
         }
 
         static float Over(float from, float to, float x) { return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, x)); }
@@ -73,8 +69,8 @@ namespace AscendantDao.Game
         {
             if (rig == null || rig.walker == null) return; float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f); var w = rig.walker; var at = w.transform.position;
             if (Time.unscaledTime >= nextLook) { nextLook = Time.unscaledTime + 0.25f; Look(w, at); }
-            foreach (var l in loops.Values) Run(l, dt);
-            foreach (var l in rivers) Run(l, dt);
+            foreach (var l in loops.Values) if (l != null) l.Run(dt);
+            foreach (var l in rivers) if (l != null) l.Run(dt);
             Feet(w, dt);
             if (w.Drawn != wasDrawn) { wasDrawn = w.Drawn; if (!SoundBook.Play(w.Drawn ? "act.draw" : "act.sheathe")) Play("slice", 0.35f, 1.15f); Play("cloth", 0.3f); }
             if (w.Flying != wasFlying) { wasFlying = w.Flying; Play("cloth", 0.5f, 0.9f); if (SoundBook.Play(w.Flying ? "act.takeoff" : "act.touchdown")) { } else if (w.Flying) Play("slice", 0.4f, 0.8f); else Play("body", 0.25f, 0.8f); }
@@ -90,19 +86,21 @@ namespace AscendantDao.Game
             var crowd = Land.Now != null ? Land.Now.crowd : null; float street = crowd != null && crowd.isActiveAndEnabled ? Over(3f, 34f, crowd.LiveCount) * low : 0f;
             if (sky != null && sky.Settled != settled) { settled = sky.Settled; quick = Time.unscaledTime + 1.5f; } // another land's weather: the old rain is not heard out
             bool soon = Time.unscaledTime < quick;
+            if (roofed != wasRoofed || below != wasBelow) { wasRoofed = roofed; wasBelow = below; door = Time.unscaledTime + 2f; }
             float wild = (1f - 0.75f * street) * low * open * (1f - 0.8f * rain) * (1f - 0.6f * wind);
-            string land = TileStreamer.HereId; var air = LandSound.Of(land); // what this land has of it, beside the others
-            Want("amb-birds", 0.34f * wild * Mathf.Max(dawn, day * 0.45f) * wall * air.birds, cut);
-            Want("amb-country", 0.3f * wild * day * wall * air.country, cut);
-            Want("amb-night", 0.28f * wild * (1f - day) * wall * air.night, cut);
-            Want("amb-town", 0.3f * street * open * wall * (1f - 0.5f * rain), roofed ? 900f : 9000f);
-            Want("amb-rain", 0.6f * rain * open * (roofed ? 0.6f : 1f), roofed ? 1500f : 22000f, 1f, soon ? 3f : 0.3f);
-            float rush = w.Flying ? Mathf.Clamp01(w.Flight.magnitude / Mathf.Max(1f, w.flyFast)) : 0f, high = Over(60f, 260f, w.world != null ? over : 0f);
-            Want("amb-wind", below ? 0.05f : Mathf.Max(Mathf.Max(wind * 0.5f * wall, air.wind * wall), Mathf.Max(rush * 0.55f, high * 0.22f)), below ? 400f : roofed ? 900f : Mathf.Max(air.dull, 6000f * wind) + 14000f * rush, 0.85f + 0.5f * rush, soon ? 3f : 0.8f);
+            string land = TileStreamer.HereId ?? ""; var air = LandSound.Of(land); // what this land has of it, beside the others
+            if (land != wasLand) { if (wasLand.Length > 0 && !soon) crossing = Time.unscaledTime + 12f; wasLand = land; } float turn = soon ? 3f : Turn;
+            Want("amb-birds", 0.34f * wild * Mathf.Max(dawn, day * 0.45f) * wall * air.birds, cut, 1f, turn);
+            Want("amb-country", 0.3f * wild * day * wall * air.country, cut, 1f, turn);
+            Want("amb-night", 0.28f * wild * (1f - day) * wall * air.night, cut, 1f, turn);
+            Want("amb-town", 0.3f * street * open * wall * (1f - 0.5f * rain), roofed ? 900f : 9000f, 1f, turn);
+            Want("amb-rain", 0.6f * rain * open * (roofed ? 0.6f : 1f), roofed ? 1500f : 22000f, 1f, soon ? 3f : Mathf.Max(0.12f, turn));
+            if (w.Flying) aired = Time.unscaledTime + 2f; float rush = w.Flying ? Mathf.Clamp01(w.Flight.magnitude / Mathf.Max(1f, w.flyFast)) : 0f, high = Over(60f, 260f, w.world != null ? over : 0f);
+            Want("amb-wind", below ? 0.05f : Mathf.Max(Mathf.Max(wind * 0.5f * wall, air.wind * wall), Mathf.Max(rush * 0.55f, high * 0.22f)), below ? 400f : roofed ? 900f : Mathf.Max(air.dull, 6000f * wind) + 14000f * rush, 0.85f + 0.5f * rush, soon ? 3f : Time.unscaledTime < aired ? 0.8f : turn);
             Made("insects-loop", air.insects * wild * (0.55f + 0.45f * day) * wall, cut);
             Made("surf-loop", air.sea && !below ? 0.5f * lands.Sea(at) * low * wall * (1f + 0.5f * wind) : 0f, cut);
             bool cave = below && LandSound.Drips(land, Underground.Now.room);
-            lands.Look(land, at, hour, street, rain, cave, below && !cave || roofed || over > 25f || Hunts.Pinned());
+            lands.Look(land, at, w.world, hour, street, rain, cave, below && !cave || roofed || over > 25f || Hunts.Pinned());
 
             // The two nearest waters, each from its own side. A source keeps its water until a much nearer one comes.
             Vector4 a = Vector4.zero, b = Vector4.zero; float da = float.MaxValue, db = float.MaxValue;
@@ -115,14 +113,14 @@ namespace AscendantDao.Game
                     if (d < da) { if (((Vector3)a - (Vector3)s).sqrMagnitude > 400f || da == float.MaxValue) { b = a; db = da; } a = s; da = d; } else if (((Vector3)a - (Vector3)s).sqrMagnitude > 400f) { b = s; db = d; }
                 }
             }
-            River(0, a, da, below, wall, cut); River(1, b, db, below, wall, cut);
+            ByWater = below ? 0f : 1f - Over(20f, 110f, da == float.MaxValue ? 999f : ((Vector3)a - at).magnitude); River(0, a, da, below, wall, cut); River(1, b, db, below, wall, cut);
         }
 
         /// <summary>As Want, for a loop made by code: not asked for before it is wanted, nor before it is made.</summary>
         void Made(string voice, float loud, float cut)
         {
             string name = "land-" + voice; if (!named.ContainsKey(name)) { if (loud < 0.01f) return; var c = lands.Voice(voice); if (c == null) return; named[name] = c; }
-            Want(name, loud, cut, 1f, 0.2f);
+            var line = lands.Line(voice); Want(name, loud * (line != null ? line.loud : 1f), cut, line != null ? line.pitch : 1f, Mathf.Min(0.2f, Turn));
         }
 
         void River(int i, Vector4 s, float d, bool below, float wall, float cut)
@@ -131,11 +129,11 @@ namespace AscendantDao.Game
             if (hear && ((Vector3)riverAt[i] - (Vector3)s).sqrMagnitude > 1f)
             {
                 // Slides along the bank beside you; a water somewhere else is faded to first.
-                if (l.source.volume > 0.02f && ((Vector3)riverAt[i] - (Vector3)s).sqrMagnitude > 60f * 60f) { l.want = 0f; return; }
-                riverAt[i] = Vector3.Lerp(riverAt[i], s, l.source.volume > 0.02f ? 0.35f : 1f); riverAt[i].w = s.w;
+                if (l.Loud > 0.02f && ((Vector3)riverAt[i] - (Vector3)s).sqrMagnitude > 60f * 60f) { l.want = 0f; return; }
+                riverAt[i] = Vector3.Lerp(riverAt[i], s, l.Loud > 0.02f ? 0.35f : 1f); riverAt[i].w = s.w;
             }
-            if (hear) { l.source.transform.position = riverAt[i]; l.source.maxDistance = 45f + 130f * s.w; l.pitch = Mathf.Lerp(1.05f, 0.72f, s.w); }
-            l.want = hear ? (0.3f + 0.6f * s.w) * wall : 0f; l.cut = cut;
+            if (hear) { l.At = riverAt[i]; l.Reach(5f, 45f + 130f * s.w, 120f); l.pitch = Mathf.Lerp(1.05f, 0.72f, s.w); }
+            l.want = hear ? (0.3f + 0.6f * s.w) * wall : 0f; l.cut = cut; l.pace = 0.45f;
         }
 
         // ------------------------------------------------------------------ the cultivator's own sounds

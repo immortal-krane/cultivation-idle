@@ -1,6 +1,7 @@
 // The voices of townsfolk and of the people with names: a sound of greeting, a laugh, an old one's cough, an "oh" at a drawn sword. No words are
 // spoken. They are few and quiet, with long rests: one voice at a time, some seconds between any two, and the better part of a minute
-// before the same person is heard again. Somebody with a name always has the same voice, and it is nobody else's.
+// before the same person is heard again. Somebody with a name always has the same voice, and it is nobody else's. Many of the town share a
+// recording, so nobody says of their own accord what somebody was just heard to say; one who is spoken to always answers.
 // It only looks at the crowd and at Folk.cs, and changes nothing of either.
 using System.Collections.Generic;
 using UnityEngine;
@@ -33,13 +34,13 @@ namespace AscendantDao.Game
         }
 
         /// <summary>Each one's own height of voice, the same every time.</summary>
-        static float Own(int i) { return 0.93f + 0.14f * Mathf.Repeat(i * 0.618f, 1f); }
+        static float Own(int i) { return 0.91f + 0.18f * Mathf.Repeat(i * 0.618f, 1f); }
 
-        bool Say(int i, string what, float loud = 1f)
+        bool Say(int i, string what, float loud = 1f, bool again = true)
         {
             var t = crowd.Shown(i); if (t == null) return false; float until; if (rested.TryGetValue(i, out until) && Time.time < until) return false;
             string name = crowd.looks[crowd.people[i].look].name, who = Voice(name); if (name.StartsWith("youth")) loud *= 0.9f;
-            if (!SoundBook.At("folk." + who + "." + what, t.position + Vector3.up * 1.5f, SoundBook.Rank.Folk, loud, Own(i) * (name.StartsWith("youth") ? 1.08f : 1f), t)) return false;
+            if (!SoundBook.At("folk." + who + "." + what, t.position + Vector3.up * 1.5f, SoundBook.Rank.Folk, loud, Own(i) * (name.StartsWith("youth") ? 1.08f : 1f), t, false, again)) return false;
             rested[i] = Time.time + Rest * Random.Range(0.8f, 1.6f); return true;
         }
 
@@ -57,7 +58,7 @@ namespace AscendantDao.Game
             }
             if (one < 0) return; var o = crowd.people[one]; string kind = Voice(crowd.looks[o.look].name); float r = Random.value;
             string what = kind == "child" ? (r < 0.6f ? "laugh" : "greet") : kind == "oldman" && !Talks(crowd.Shown(one)) ? "cough" : r < 0.72f ? "greet" : r < 0.94f ? "laugh" : kind == "man" ? "cough" : "greet";
-            next = Time.time + (Say(one, what) ? Random.Range(5f, 13f) : 1f);
+            next = Time.time + (Say(one, what, 1f, false) ? Random.Range(5f, 13f) : 1f);
         }
 
         bool Talks(Transform t) { Figure f; if (!figures.TryGetValue(t, out f) || f == null) { if (figures.Count > 300) figures.Clear(); figures[t] = f = t.GetComponentInChildren<Figure>(); } return f != null && (f.TargetClip == "Talk" || f.TargetClip == "SitTalk"); }
@@ -90,8 +91,18 @@ namespace AscendantDao.Game
             var f = Folk.Here; string now = f != null ? f.Spoke : ""; if (now == spoke) return; bool begins = now.Length > 0; spoke = now; if (!begins) return;
             var key = f.Near_.Split('|'); if (key.Length < 2) return;
             if (key[0] == "towns") { int i; if (crowd != null && key.Length > 3 && int.TryParse(key[3], out i) && i >= 0 && i < crowd.people.Length) { rested.Remove(i); if (Say(i, "greet", 1.3f)) next = Time.time + 6f; } return; }
+            if (key[0] == "school" || key[0] == "spot") { Place(); return; }
             foreach (var p in f.People) if (p.id == key[1]) { Cast(p, "greet", 1.2f); return; }
             var t = f.Traveller; if (key[0] == "traveller" && t != null && t.go != null) SoundBook.At("folk." + Voice(t.look) + ".greet", t.go.transform.position + Vector3.up * 1.5f, SoundBook.Rank.Folk, 1.2f, 1f, t.go.transform);
+        }
+
+        /// <summary>One of a school's or a new place's people: a voice by their look, and always the same height of it. Their things have none.</summary>
+        void Place()
+        {
+            var s = School.Here; if (s == null) return; string kind, id; Folk.Person who; Transform body; if (!School.Beside(rig.walker.transform.position, out kind, out id, out who, out body) || body == null) return;
+            string look = who != null ? who.look : null; int dot = id.LastIndexOf('.'), end = id.IndexOf('@'); string name = end > dot ? id.Substring(dot + 1, end - dot - 1) : id;
+            if (look == null) foreach (var p in s.All) foreach (var one in p.people) if (one.id == name) look = one.look; if (string.IsNullOrEmpty(look)) return;
+            int own = 17; foreach (char c in name) own = (own * 31 + c) & 0xffff; if (SoundBook.At("folk." + Voice(look) + ".greet", body.position + Vector3.up * 1.5f, SoundBook.Rank.Folk, 1.25f, Own(own), body)) next = Time.time + 6f;
         }
 
         void Cast(Folk.Person p, string what, float loud)
