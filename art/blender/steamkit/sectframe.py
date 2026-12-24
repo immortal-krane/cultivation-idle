@@ -198,7 +198,7 @@ def raised(spec, lod, sh, look, S, door='F'):
             cols += [((x - 0.17, y - 0.17, g), (x + 0.17, y + 0.17, zt - 0.6)) for x, y in [(x, y) for x in px for y in (py[0], py[-1])] + [(x, y) for x in (px[0], px[-1]) for y in py[1:-1]]]
             L._eaves(m, look, px, py, zt - 0.6, lod, n=2, reach=0.55)
         elif not rock:
-            L._eaves(m, look, xs, ys, zt - (0.42 if k < last and lv[k + 1].half == v.half else 0), lod, n=2, reach=0.6)
+            L._eaves(m, look, xs, ys, zt - (0.42 if k < last and lv[k + 1].half == v.half else 0), lod, n=2, reach=0.46)  # short, or their tips come up through a flat skirt roof
         if k < last:
             LS._hip(m, look, sh.at, v.half, zt, reach, rise, lod, top=lv[k + 1].half, lift=0.4, horn=1.0)
             continue

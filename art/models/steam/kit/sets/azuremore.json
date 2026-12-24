@@ -1,0 +1,1577 @@
+{
+ "atlas": "steamKit_azuremore.png",
+ "atlasSlots": 51,
+ "materialMakerOverrides": [],
+ "materials": {
+  "flatc9c6bc": [
+   0,
+   0,
+   512
+  ],
+  "planked7d6145_0.34": [
+   512,
+   0,
+   512
+  ],
+  "stonededbd1_1.6_0.6_0": [
+   1024,
+   0,
+   256
+  ],
+  "timber9c3027X": [
+   1280,
+   0,
+   256
+  ],
+  "flate6dfcd": [
+   1536,
+   0,
+   256
+  ],
+  "stonea6a196_1.2_0.45_0": [
+   1792,
+   0,
+   256
+  ],
+  "roofUnder80271f": [
+   1024,
+   256,
+   256
+  ],
+  "tilea08748": [
+   1280,
+   256,
+   256
+  ],
+  "tile48525e": [
+   1536,
+   256,
+   256
+  ],
+  "stonecbc8be_0.9_0.34_0": [
+   1792,
+   256,
+   256
+  ],
+  "stonecfcbc0_1.2_0.45_0": [
+   0,
+   512,
+   256
+  ],
+  "tile3d6352": [
+   256,
+   512,
+   256
+  ],
+  "kitLatticeRich": [
+   512,
+   512,
+   256
+  ],
+  "timber9c3027Z": [
+   768,
+   512,
+   256
+  ],
+  "timber9c3027Y": [
+   1024,
+   512,
+   256
+  ],
+  "roofFascia9c3027": [
+   1280,
+   512,
+   256
+  ],
+  "flata9a69c": [
+   1536,
+   512,
+   256
+  ],
+  "kitDoorRich": [
+   1792,
+   512,
+   256
+  ],
+  "kitSteel": [
+   0,
+   768,
+   256
+  ],
+  "kitGilt": [
+   256,
+   768,
+   256
+  ],
+  "kitBronze": [
+   512,
+   768,
+   256
+  ],
+  "stone9a8878_0.5_0.2_0": [
+   768,
+   768,
+   256
+  ],
+  "timber96673aZ": [
+   1024,
+   768,
+   256
+  ],
+  "timber96673aX": [
+   1280,
+   768,
+   256
+  ],
+  "slitDark": [
+   1536,
+   768,
+   256
+  ],
+  "kitSign": [
+   1792,
+   768,
+   256
+  ],
+  "jar6d7f8c": [
+   0,
+   1024,
+   256
+  ],
+  "flat3a2a22": [
+   256,
+   1024,
+   256
+  ],
+  "flatPaperPane": [
+   512,
+   1024,
+   256
+  ],
+  "lanternPaperb8402e": [
+   768,
+   1024,
+   256
+  ],
+  "flat8a8d8a": [
+   1024,
+   1024,
+   256
+  ],
+  "jarLidc2b28a": [
+   1280,
+   1024,
+   256
+  ],
+  "stillWater": [
+   1536,
+   1024,
+   256
+  ],
+  "lanternCap6f4827": [
+   1792,
+   1024,
+   256
+  ],
+  "kitShutter": [
+   0,
+   1280,
+   256
+  ],
+  "flat8f8265": [
+   256,
+   1280,
+   256
+  ],
+  "flatc4b899": [
+   512,
+   1280,
+   256
+  ],
+  "flat4a4d4c": [
+   768,
+   1280,
+   256
+  ],
+  "dot4c6248": [
+   1024,
+   1280,
+   64
+  ],
+  "dot5a4a3c": [
+   1088,
+   1280,
+   64
+  ],
+  "dotc4b899": [
+   1152,
+   1280,
+   64
+  ],
+  "dotd8cdb2": [
+   1216,
+   1280,
+   64
+  ],
+  "dote6dcc6": [
+   1280,
+   1280,
+   64
+  ],
+  "dot5c5e5c": [
+   1344,
+   1280,
+   64
+  ],
+  "dot6d7f8c": [
+   1408,
+   1280,
+   64
+  ],
+  "dot3a2a22": [
+   1472,
+   1280,
+   64
+  ],
+  "dot7c8a55": [
+   1536,
+   1280,
+   64
+  ],
+  "dot8f8578": [
+   1600,
+   1280,
+   64
+  ],
+  "dot98935e": [
+   1664,
+   1280,
+   64
+  ],
+  "dot7a3b34": [
+   1728,
+   1280,
+   64
+  ],
+  "dot241f22": [
+   1792,
+   1280,
+   64
+  ]
+ },
+ "dimensions": {
+  "bay": 3.3,
+  "storey": 3.2,
+  "plinth": [
+   0.3,
+   0.45,
+   0.7
+  ],
+  "doorSingle": [
+   1.1,
+   2.3
+  ],
+  "doorDouble": [
+   1.8,
+   2.5
+  ]
+ },
+ "variants": [
+  {
+   "name": "pastHeadsHall",
+   "kit": "land",
+   "w": 20.0,
+   "d": 21.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 10724,
+    "LOD1": 7034,
+    "LOD2": 556
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 18.472,
+    "things": [
+     {
+      "id": "headsSwords",
+      "verb": "read",
+      "at": [
+       -8.8,
+       -5.3,
+       2.9
+      ],
+      "stand": [
+       -7.5,
+       -5.3,
+       1.5
+      ],
+      "face": 90
+     },
+     {
+      "id": "emptyStone",
+      "verb": "look",
+      "at": [
+       8.8,
+       -8.0,
+       2.45
+      ],
+      "stand": [
+       7.5,
+       -8.0,
+       1.5
+      ],
+      "face": -90
+     },
+     {
+      "id": "hallCenser",
+      "verb": "offer",
+      "at": [
+       0,
+       -6.3,
+       2.8
+      ],
+      "stand": [
+       0,
+       -7.6,
+       1.5
+      ],
+      "face": 180
+     }
+    ]
+   },
+   "materials": {
+    "glow_b8402e": 80,
+    "mm_plaster": 10,
+    "mm_redLacquer": 2322,
+    "mm_redLacquer_80271f": 756,
+    "mm_roofTiles_a08748": 1800,
+    "mm_stoneFoundation_a6a196": 5,
+    "mm_stoneFoundation_cbc8be": 34,
+    "mm_stoneFoundation_dedbd1": 85
+   },
+   "bytes": 1134644
+  },
+  {
+   "name": "azureGuestHouse",
+   "kit": "land",
+   "w": 18.0,
+   "d": 15.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 10611,
+    "LOD1": 6496,
+    "LOD2": 190
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 10.665,
+    "things": [
+     {
+      "id": "guestBench0",
+      "verb": "sit",
+      "at": [
+       -4.2,
+       -4.5,
+       1.07
+      ],
+      "stand": [
+       -4.2,
+       -5.1,
+       0.6
+      ],
+      "face": 0
+     },
+     {
+      "id": "guestBench1",
+      "verb": "sit",
+      "at": [
+       4.2,
+       -4.5,
+       1.07
+      ],
+      "stand": [
+       4.2,
+       -5.1,
+       0.6
+      ],
+      "face": 0
+     }
+    ]
+   },
+   "materials": {
+    "glow_b8402e": 80,
+    "mm_darkTimber_96673a": 56,
+    "mm_plaster": 10,
+    "mm_redLacquer": 2456,
+    "mm_redLacquer_80271f": 768,
+    "mm_roofTiles": 1568,
+    "mm_stoneFoundation_a6a196": 5,
+    "mm_stoneFoundation_cbc8be": 9,
+    "mm_stoneFoundation_dedbd1": 26
+   },
+   "bytes": 1073204
+  },
+  {
+   "name": "errandBoard",
+   "kit": "land",
+   "w": 5.6,
+   "d": 2.2,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 2326,
+    "LOD1": 1582,
+    "LOD2": 122
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 3.47,
+    "things": [
+     {
+      "id": "errandBoard",
+      "verb": "read",
+      "at": [
+       -0.8,
+       0.17,
+       1.7
+      ],
+      "stand": [
+       -0.8,
+       -0.75,
+       0.2
+      ],
+      "face": 180
+     },
+     {
+      "id": "errandBox",
+      "verb": "give",
+      "at": [
+       2.45,
+       -0.5,
+       1.13
+      ],
+      "stand": [
+       2.45,
+       -1.35,
+       0
+      ],
+      "face": 180
+     }
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_96673a": 5,
+    "mm_redLacquer": 105,
+    "mm_redLacquer_80271f": 180,
+    "mm_roofTiles": 352,
+    "mm_stoneFoundation_a6a196": 15,
+    "mm_stoneFoundation_dedbd1": 5
+   },
+   "bytes": 268888
+  },
+  {
+   "name": "rankStone",
+   "kit": "land",
+   "w": 5.6,
+   "d": 3.6,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 1606,
+    "LOD1": 1138,
+    "LOD2": 186
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 4.933,
+    "things": [
+     {
+      "id": "rankStone",
+      "verb": "read",
+      "at": [
+       0,
+       -0.3,
+       2.2
+      ],
+      "stand": [
+       0,
+       -1.25,
+       0.54
+      ],
+      "face": 180
+     }
+    ]
+   },
+   "materials": {
+    "mm_redLacquer": 30,
+    "mm_redLacquer_80271f": 144,
+    "mm_roofTiles": 280,
+    "mm_stoneFoundation_a6a196": 10,
+    "mm_stoneFoundation_cbc8be": 15,
+    "mm_stoneFoundation_dedbd1": 11
+   },
+   "bytes": 195860
+  },
+  {
+   "name": "seclusionHouse",
+   "kit": "land",
+   "w": 8.8,
+   "d": 10.8,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 3489,
+    "LOD1": 2970,
+    "LOD2": 282
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 5.577,
+    "things": [
+     {
+      "id": "seclusionTablet",
+      "verb": "read",
+      "at": [
+       -1.05,
+       -1.02,
+       2.05
+      ],
+      "stand": [
+       -1.05,
+       -1.8,
+       0.4
+      ],
+      "face": 180
+     },
+     {
+      "id": "foodHatch",
+      "verb": "give",
+      "at": [
+       -2.0,
+       -1.1,
+       1.3
+      ],
+      "stand": [
+       -2.0,
+       -1.9,
+       0.4
+      ],
+      "face": 180
+     }
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_96673a": 6,
+    "mm_doorsShutters": 5,
+    "mm_plaster": 20,
+    "mm_redLacquer": 96,
+    "mm_redLacquer_80271f": 300,
+    "mm_roofTiles_3d6352": 726,
+    "mm_stoneFoundation_a6a196": 30,
+    "mm_stoneFoundation_cfcbc0": 9,
+    "mm_stoneFoundation_dedbd1": 210
+   },
+   "bytes": 431316
+  },
+  {
+   "name": "seclusionHouseSealed",
+   "kit": "land",
+   "w": 8.8,
+   "d": 10.8,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 5659,
+    "LOD1": 2930,
+    "LOD2": 282
+   },
+   "sockets": {
+    "doors": [],
+    "storeys": [
+     0
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 5.577,
+    "things": [
+     {
+      "id": "brickedDoor",
+      "verb": "look",
+      "at": [
+       0.0,
+       0.96,
+       1.7
+      ],
+      "stand": [
+       0.0,
+       1.91,
+       0.4
+      ],
+      "face": 0
+     },
+     {
+      "id": "coldBowls",
+      "verb": "look",
+      "at": [
+       2.0,
+       1.16,
+       1.3
+      ],
+      "stand": [
+       2.0,
+       1.96,
+       0.4
+      ],
+      "face": 0
+     }
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_96673a": 6,
+    "mm_doorsShutters": 5,
+    "mm_plaster": 20,
+    "mm_redLacquer": 96,
+    "mm_redLacquer_80271f": 300,
+    "mm_roofTiles_3d6352": 726,
+    "mm_stoneFoundation_9a8878": 35,
+    "mm_stoneFoundation_a6a196": 30,
+    "mm_stoneFoundation_cfcbc0": 106,
+    "mm_stoneFoundation_dedbd1": 205
+   },
+   "bytes": 584988
+  },
+  {
+   "name": "pastHeadsHallOpen",
+   "kit": "land",
+   "w": 20.0,
+   "d": 21.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 10924,
+    "LOD1": 7234,
+    "LOD2": 556
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -3.5,
+      "z": 1.5,
+      "w": 1.9,
+      "h": 2.5
+     }
+    ],
+    "storeys": [
+     1.5
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 18.472,
+    "things": [
+     {
+      "id": "headsSwords",
+      "verb": "read",
+      "at": [
+       -8.8,
+       -5.3,
+       2.9
+      ],
+      "stand": [
+       -7.5,
+       -5.3,
+       1.5
+      ],
+      "face": 90
+     },
+     {
+      "id": "emptyStone",
+      "verb": "look",
+      "at": [
+       8.8,
+       -8.0,
+       2.45
+      ],
+      "stand": [
+       7.5,
+       -8.0,
+       1.5
+      ],
+      "face": -90
+     },
+     {
+      "id": "hallCenser",
+      "verb": "offer",
+      "at": [
+       0,
+       -6.3,
+       2.8
+      ],
+      "stand": [
+       0,
+       -7.6,
+       1.5
+      ],
+      "face": 180
+     }
+    ],
+    "insides": [
+     {
+      "room": 0,
+      "use": "hall",
+      "within": [
+       {
+        "x0": -6.74,
+        "y0": -3.5,
+        "z0": 1.5,
+        "x1": 6.74,
+        "y1": 7.04,
+        "z1": 5.9
+       }
+      ],
+      "doors": [
+       {
+        "x": 0.0,
+        "y": -3.5,
+        "z": 1.5,
+        "w": 1.9,
+        "h": 2.5,
+        "face": 0,
+        "step": 1.0,
+        "leaf": ""
+       }
+      ],
+      "from": 6,
+      "until": 21
+     }
+    ],
+    "windows": [
+     [
+      -5.6,
+      -3.45,
+      3.804,
+      1.736,
+      2.4,
+      0
+     ],
+     [
+      -5.6,
+      7.25,
+      3.804,
+      1.736,
+      2.4,
+      180
+     ],
+     [
+      -2.8,
+      -3.45,
+      3.804,
+      1.736,
+      2.4,
+      0
+     ],
+     [
+      -2.8,
+      7.25,
+      3.804,
+      1.736,
+      2.4,
+      180
+     ],
+     [
+      0.0,
+      7.25,
+      3.804,
+      1.736,
+      2.4,
+      180
+     ],
+     [
+      2.8,
+      -3.45,
+      3.804,
+      1.736,
+      2.4,
+      0
+     ],
+     [
+      2.8,
+      7.25,
+      3.804,
+      1.736,
+      2.4,
+      180
+     ],
+     [
+      5.6,
+      -3.45,
+      3.804,
+      1.736,
+      2.4,
+      0
+     ],
+     [
+      5.6,
+      7.25,
+      3.804,
+      1.736,
+      2.4,
+      180
+     ],
+     [
+      6.95,
+      -1.7,
+      3.804,
+      2.232,
+      2.4,
+      90
+     ],
+     [
+      -6.95,
+      -1.7,
+      3.804,
+      2.232,
+      2.4,
+      -90
+     ],
+     [
+      6.95,
+      1.9,
+      3.804,
+      2.232,
+      2.4,
+      90
+     ],
+     [
+      -6.95,
+      1.9,
+      3.804,
+      2.232,
+      2.4,
+      -90
+     ],
+     [
+      6.95,
+      5.5,
+      3.804,
+      2.232,
+      2.4,
+      90
+     ],
+     [
+      -6.95,
+      5.5,
+      3.804,
+      2.232,
+      2.4,
+      -90
+     ]
+    ]
+   },
+   "materials": {
+    "glow_b8402e": 80,
+    "mm_plaster": 12,
+    "mm_redLacquer": 2338,
+    "mm_redLacquer_80271f": 756,
+    "mm_roofTiles_a08748": 1880,
+    "mm_stoneFoundation_a6a196": 5,
+    "mm_stoneFoundation_cbc8be": 34,
+    "mm_stoneFoundation_dedbd1": 88
+   },
+   "bytes": 1174204
+  },
+  {
+   "name": "azureGuestHouseOpen",
+   "kit": "land",
+   "w": 18.0,
+   "d": 15.0,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 10853,
+    "LOD1": 6738,
+    "LOD2": 190
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -3.9,
+      "z": 0.6,
+      "w": 1.9,
+      "h": 2.5
+     }
+    ],
+    "storeys": [
+     0.6,
+     4.838
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 10.665,
+    "things": [
+     {
+      "id": "guestBench0",
+      "verb": "sit",
+      "at": [
+       -4.2,
+       -4.5,
+       1.07
+      ],
+      "stand": [
+       -4.2,
+       -5.1,
+       0.6
+      ],
+      "face": 0
+     },
+     {
+      "id": "guestBench1",
+      "verb": "sit",
+      "at": [
+       4.2,
+       -4.5,
+       1.07
+      ],
+      "stand": [
+       4.2,
+       -5.1,
+       0.6
+      ],
+      "face": 0
+     }
+    ],
+    "insides": [
+     {
+      "room": 0,
+      "use": "quarters",
+      "within": [
+       {
+        "x0": -6.54,
+        "y0": -3.9,
+        "z0": 0.6,
+        "x1": 6.54,
+        "y1": 5.44,
+        "z1": 3.9
+       },
+       {
+        "x0": -3.99,
+        "y0": 2.89,
+        "z0": 3.55,
+        "x1": 0.422,
+        "y1": 4.12,
+        "z1": 5.188
+       }
+      ],
+      "doors": [
+       {
+        "x": 0.0,
+        "y": -3.9,
+        "z": 0.6,
+        "w": 1.9,
+        "h": 2.5,
+        "face": 0,
+        "step": 1.0,
+        "leaf": ""
+       }
+      ]
+     },
+     {
+      "room": 1,
+      "use": "quarters",
+      "within": [
+       {
+        "x0": -5.04,
+        "y0": -2.34,
+        "z0": 4.838,
+        "x1": 5.04,
+        "y1": 4.14,
+        "z1": 8.038
+       }
+      ],
+      "doors": [],
+      "joined": true,
+      "entry": {
+       "x": -4.54,
+       "y": 3.505,
+       "z": 4.838
+      }
+     }
+    ],
+    "windows": [
+     [
+      -5.44,
+      -3.85,
+      2.376,
+      1.686,
+      1.702,
+      0
+     ],
+     [
+      -5.44,
+      5.65,
+      2.376,
+      1.686,
+      1.702,
+      180
+     ],
+     [
+      -2.72,
+      -3.85,
+      2.376,
+      1.686,
+      1.702,
+      0
+     ],
+     [
+      -2.72,
+      5.65,
+      2.376,
+      1.686,
+      1.702,
+      180
+     ],
+     [
+      -0.0,
+      5.65,
+      2.376,
+      1.686,
+      1.702,
+      180
+     ],
+     [
+      2.72,
+      -3.85,
+      2.376,
+      1.686,
+      1.702,
+      0
+     ],
+     [
+      2.72,
+      5.65,
+      2.376,
+      1.686,
+      1.702,
+      180
+     ],
+     [
+      5.44,
+      -3.85,
+      2.376,
+      1.686,
+      1.702,
+      0
+     ],
+     [
+      5.44,
+      5.65,
+      2.376,
+      1.686,
+      1.702,
+      180
+     ],
+     [
+      6.75,
+      -2.3,
+      2.376,
+      1.984,
+      1.702,
+      90
+     ],
+     [
+      -6.75,
+      -2.3,
+      2.376,
+      1.984,
+      1.702,
+      -90
+     ],
+     [
+      6.75,
+      0.9,
+      2.376,
+      1.984,
+      1.702,
+      90
+     ],
+     [
+      -6.75,
+      0.9,
+      2.376,
+      1.984,
+      1.702,
+      -90
+     ],
+     [
+      6.75,
+      4.1,
+      2.376,
+      1.984,
+      1.702,
+      90
+     ],
+     [
+      -6.75,
+      4.1,
+      2.376,
+      1.984,
+      1.702,
+      -90
+     ],
+     [
+      -4.24,
+      -2.55,
+      6.774,
+      1.399,
+      1.6,
+      0
+     ],
+     [
+      -4.24,
+      4.35,
+      6.774,
+      1.399,
+      1.6,
+      180
+     ],
+     [
+      -2.12,
+      -2.55,
+      6.774,
+      1.399,
+      1.6,
+      0
+     ],
+     [
+      -2.12,
+      4.35,
+      6.774,
+      1.399,
+      1.6,
+      180
+     ],
+     [
+      0.0,
+      -2.55,
+      6.774,
+      1.399,
+      1.6,
+      0
+     ],
+     [
+      0.0,
+      4.35,
+      6.774,
+      1.399,
+      1.6,
+      180
+     ],
+     [
+      2.12,
+      -2.55,
+      6.774,
+      1.399,
+      1.6,
+      0
+     ],
+     [
+      2.12,
+      4.35,
+      6.774,
+      1.399,
+      1.6,
+      180
+     ],
+     [
+      4.24,
+      -2.55,
+      6.774,
+      1.399,
+      1.6,
+      0
+     ],
+     [
+      4.24,
+      4.35,
+      6.774,
+      1.399,
+      1.6,
+      180
+     ],
+     [
+      5.25,
+      -1.433,
+      6.774,
+      1.54,
+      1.6,
+      90
+     ],
+     [
+      -5.25,
+      -1.433,
+      6.774,
+      1.54,
+      1.6,
+      -90
+     ],
+     [
+      5.25,
+      0.9,
+      6.774,
+      1.54,
+      1.6,
+      90
+     ],
+     [
+      -5.25,
+      0.9,
+      6.774,
+      1.54,
+      1.6,
+      -90
+     ],
+     [
+      5.25,
+      3.233,
+      6.774,
+      1.54,
+      1.6,
+      90
+     ],
+     [
+      -5.25,
+      3.233,
+      6.774,
+      1.54,
+      1.6,
+      -90
+     ]
+    ]
+   },
+   "materials": {
+    "glow_b8402e": 80,
+    "mm_darkTimber_96673a": 56,
+    "mm_plaster": 15,
+    "mm_redLacquer": 2478,
+    "mm_redLacquer_80271f": 768,
+    "mm_roofTiles": 1660,
+    "mm_stoneFoundation_a6a196": 5,
+    "mm_stoneFoundation_cbc8be": 9,
+    "mm_stoneFoundation_dedbd1": 29
+   },
+   "bytes": 1154836
+  },
+  {
+   "name": "seclusionHouseOpen",
+   "kit": "land",
+   "w": 8.8,
+   "d": 10.8,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 3535,
+    "LOD1": 3016,
+    "LOD2": 282
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -0.9,
+      "z": 0.4,
+      "w": 1.1,
+      "h": 2.1
+     }
+    ],
+    "storeys": [
+     0.4
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 5.577,
+    "things": [
+     {
+      "id": "seclusionTablet",
+      "verb": "read",
+      "at": [
+       -1.05,
+       -1.02,
+       2.05
+      ],
+      "stand": [
+       -1.05,
+       -1.8,
+       0.4
+      ],
+      "face": 180
+     },
+     {
+      "id": "foodHatch",
+      "verb": "give",
+      "at": [
+       -2.0,
+       -1.1,
+       1.3
+      ],
+      "stand": [
+       -2.0,
+       -1.9,
+       0.4
+      ],
+      "face": 180
+     }
+    ],
+    "insides": [
+     {
+      "room": 0,
+      "use": "quarters",
+      "within": [
+       {
+        "x0": -2.74,
+        "y0": -0.9,
+        "z0": 0.4,
+        "x1": 2.74,
+        "y1": 4.44,
+        "z1": 3.2
+       }
+      ],
+      "doors": [
+       {
+        "x": 0.0,
+        "y": -0.9,
+        "z": 0.4,
+        "w": 1.1,
+        "h": 2.1,
+        "face": 0,
+        "step": 1.0,
+        "leaf": "single"
+       }
+      ]
+     }
+    ],
+    "windows": [
+     [
+      2.95,
+      1.9,
+      2.512,
+      0.36,
+      0.36,
+      90
+     ],
+     [
+      -2.95,
+      1.9,
+      2.512,
+      0.36,
+      0.36,
+      -90
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_96673a": 6,
+    "mm_doorsShutters": 5,
+    "mm_plaster": 20,
+    "mm_redLacquer": 112,
+    "mm_redLacquer_80271f": 300,
+    "mm_roofTiles_3d6352": 726,
+    "mm_stoneFoundation_a6a196": 30,
+    "mm_stoneFoundation_cfcbc0": 11,
+    "mm_stoneFoundation_dedbd1": 216
+   },
+   "bytes": 449468
+  },
+  {
+   "name": "seclusionHouseSealedOpen",
+   "kit": "land",
+   "w": 8.8,
+   "d": 10.8,
+   "storeys": 1,
+   "wealth": 0,
+   "triangles": {
+    "LOD0": 5711,
+    "LOD1": 2982,
+    "LOD2": 282
+   },
+   "sockets": {
+    "doors": [
+     {
+      "x": 0.0,
+      "y": -4.7,
+      "z": 0.4,
+      "w": 1.1,
+      "h": 1.9
+     }
+    ],
+    "storeys": [
+     0.4
+    ],
+    "bays": [
+     1,
+     1
+    ],
+    "roofTop": 5.577,
+    "things": [
+     {
+      "id": "brickedDoor",
+      "verb": "look",
+      "at": [
+       0.0,
+       0.96,
+       1.7
+      ],
+      "stand": [
+       0.0,
+       1.91,
+       0.4
+      ],
+      "face": 0
+     },
+     {
+      "id": "coldBowls",
+      "verb": "look",
+      "at": [
+       2.0,
+       1.16,
+       1.3
+      ],
+      "stand": [
+       2.0,
+       1.96,
+       0.4
+      ],
+      "face": 0
+     }
+    ],
+    "insides": [
+     {
+      "room": 0,
+      "use": "quarters",
+      "within": [
+       {
+        "x0": -2.74,
+        "y0": -4.7,
+        "z0": 0.4,
+        "x1": 2.74,
+        "y1": 0.64,
+        "z1": 3.2
+       }
+      ],
+      "doors": [
+       {
+        "x": 0.0,
+        "y": -4.7,
+        "z": 0.4,
+        "w": 1.1,
+        "h": 1.9,
+        "face": 0,
+        "step": 1.0,
+        "leaf": "none"
+       }
+      ]
+     }
+    ],
+    "windows": [
+     [
+      2.95,
+      -1.9,
+      2.512,
+      0.36,
+      0.36,
+      90
+     ],
+     [
+      -2.95,
+      -1.9,
+      2.512,
+      0.36,
+      0.36,
+      -90
+     ]
+    ]
+   },
+   "materials": {
+    "mm_darkTimber_96673a": 6,
+    "mm_doorsShutters": 5,
+    "mm_plaster": 20,
+    "mm_redLacquer": 112,
+    "mm_redLacquer_80271f": 300,
+    "mm_roofTiles_3d6352": 726,
+    "mm_stoneFoundation_9a8878": 35,
+    "mm_stoneFoundation_a6a196": 30,
+    "mm_stoneFoundation_cfcbc0": 111,
+    "mm_stoneFoundation_dedbd1": 211
+   },
+   "bytes": 604136
+  }
+ ],
+ "mmMaterials": [
+  "glow_b8402e",
+  "mm_darkTimber_96673a",
+  "mm_doorsShutters",
+  "mm_plaster",
+  "mm_redLacquer",
+  "mm_redLacquer_80271f",
+  "mm_roofTiles",
+  "mm_roofTiles_3d6352",
+  "mm_roofTiles_a08748",
+  "mm_stoneFoundation_9a8878",
+  "mm_stoneFoundation_a6a196",
+  "mm_stoneFoundation_cbc8be",
+  "mm_stoneFoundation_cfcbc0",
+  "mm_stoneFoundation_dedbd1"
+ ],
+ "seconds": {
+  "build": 4.7,
+  "atlasBake": 1.9,
+  "export": 1.0
+ },
+ "sheet": "steamKit_azuremore",
+ "size": 2048
+}
