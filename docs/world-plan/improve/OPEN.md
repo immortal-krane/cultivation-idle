@@ -1,0 +1,13 @@
+# Open points while the 472 entries are built
+
+Found by the helpers, to be settled before the handover. A line goes when it is done.
+
+- `src/data/hiddenPlaces.ts`: the Silent Wheel "turns without water"; the second layer explains it. Compare the two.
+- `shared/world/places-words.json`: the thieves of Red Dust feed three villages there, three doors in Saltgate in the writing.
+- Dustwheel's rail is 10 m too deep (record 83's neighbours, two ways out).
+- `shared/world/places.json` promises no auction in Red Dust City, the second layer has a counter there.
+- Red Dust: some marks of a course stand at other places (Bittersweet Vale, melon, letters). Does the layout allow it?
+- `RoomThings.cs` needs rows for the arena, the new kinds of house and the new things in them; the client does not use the new words of a house yet (slip, offer, wants, uses, lands, own, heal).
+- Books in houses that teach a land's topic must ship with that land.
+- `doorRoom.test.ts`, "opens the town's own market": after the shops are done.
+- `ghostlightFens:craneFlats.cranes` is taught and used nowhere.
