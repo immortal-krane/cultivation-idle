@@ -14,6 +14,7 @@ import { fairGain, type Gain } from '../../engine/systems/knownGain';
 import { fairPay, giveBlocker, payWords } from '../../engine/systems/knownGive';
 import { fairOrder, orderWhy, type Order } from '../../engine/systems/orders';
 import { craftRank } from '../../engine/systems/steamCraft';
+import { courseOf, ranCourse } from '../../engine/systems/world/course';
 import { calendar } from '../../engine/systems/time';
 import { weatherAt } from '../../world3d/sky';
 import { LAND } from '../../world3d/regions';
@@ -65,7 +66,8 @@ export function whyNot(s: GameState, t: Task, hour: number, find: (id: string) =
   const no = w?.unless && find(w.unless.chose);
   if (no && choiceAt(s, choiceName(no, no.parts.findLastIndex((x) => x.is === 'choose'))) === w!.unless!.as) return w!.unless!.says;
   const p = t.parts[partNow(s, t)];
-  if ((isDone(s, t) || p.nextDay) && metToday(s, t.id)) return 'That is enough for today. Come back tomorrow.';
+  // A course is run as often as they like: only the pay for it is once a day.
+  if ((isDone(s, t) || p.nextDay) && metToday(s, t.id) && !t.course) return 'That is enough for today. Come back tomorrow.';
   if (p.is === 'guess' && metToday(s, triesOf(t))) return 'You have had your tries today. Come back tomorrow.';
   if (w?.every && walkDay(s) % w.every.days !== w.every.on) {
     const days = (w.every.on - (walkDay(s) % w.every.days) + w.every.days) % w.every.days;
@@ -115,6 +117,25 @@ export function gainOf(s: GameState, t: Task): Gain | undefined {
   return Object.hasOwn(t.givesBy, chose) ? t.givesBy[chose] : undefined;
 }
 
+const secs = (n: number): string => (n < 100 ? `${n.toFixed(1)} seconds` : `${Math.floor(n / 60)} minutes ${Math.round(n % 60)} seconds`);
+/** Their own best, as the board has it, or empty before the first run. */
+export function bestOf(s: GameState, t: Task): string {
+  const had = courseOf(s, t.id);
+  if (!t.course || !had.runs) return '';
+  const last = t.parts[0].is === 'marks' ? t.parts[0].marks.length : 0;
+  return `${t.course.by === 'time' ? secs(had.best) : `${had.best} of ${last}`}${had.tier ? `, ${t.course.tiers[had.tier - 1].name}` : ''}`;
+}
+/** A course has been run, to its end or, by marks, to where they came down. */
+function ran(g: Game, t: Task, score: number, says?: string): Told {
+  const was = courseOf(g.state, t.id), course = t.course!;
+  const r = g.world((x) => ranCourse(x, t.id, course, score));
+  const of = t.parts[0].is === 'marks' ? t.parts[0].marks.length : 0;
+  const here = course.by === 'time' ? `${secs(score)}.` : `${score} of ${of}.`;
+  const best = !was.runs ? '' : r.best ? 'It is your best so far.' : `Your best is ${course.by === 'time' ? secs(was.best) : `${was.best} of ${of}`}.`;
+  const f = finish(g, t);
+  return { words: [says, f.words === DONE ? '' : f.words, [here, best].filter(Boolean).join(' '), r.tier > r.was ? `${course.tiers[r.tier - 1].name}: that is what this counts as here.` : '', ...r.said].filter(Boolean).join('\n'), ended: true };
+}
+
 /** The part in hand is done: the step is taken, and the next one is in hand unless it waits for another day. */
 function finish(g: Game, t: Task, stepTaken = false): Told {
   const s = g.state;
@@ -157,7 +178,7 @@ export function report(g: Game, t: Task, word: string, hour: number): Told {
   const d = s.known.doing;
   const p = t.parts[partNow(s, t)];
   if (!d || !inHand(s, t) || p.is !== 'marks') return told('');
-  if (p.spoilt && Object.hasOwn(p.spoilt, word)) return again(g, p.spoilt[word]);
+  if (p.spoilt && Object.hasOwn(p.spoilt, word)) return t.course?.by === 'marks' && d.marks.length ? ran(g, t, d.marks.length, p.spoilt[word]) : again(g, p.spoilt[word]);
   if (lateBy(p, d.marks, d.since)) return again(g, 'Too slow. Begin again.');
   const mark = open(p, d.marks).find((m) => m.id === word);
   if (!mark) return told('');
@@ -167,9 +188,10 @@ export function report(g: Game, t: Task, word: string, hour: number): Told {
   if (marks.length >= wanted(p)) {
     // A delivery that cannot be handed over now is not over: they still have it in hand, and can come back with what is missing.
     const no = t.order && partNow(s, t) + 1 >= t.parts.length ? orderWhy(s, orderOf(t)) : null;
+    if (t.course) return ran(g, t, t.course.by === 'time' ? Math.max(0.1, Math.round((Date.now() - d.since) / 100) / 10) : marks.length, mark.says);
     return no ? told(no) : after(mark.says, finish(g, t));
   }
-  g.setDoing({ ...d, marks, since: p.within !== undefined && d.marks.length ? d.since : Date.now() });
+  g.setDoing({ ...d, marks, since: (p.within !== undefined || t.course?.by === 'time') && d.marks.length ? d.since : Date.now() });
   return told(mark.says ?? `${marks.length} of ${wanted(p)}`);
 }
 
@@ -224,6 +246,8 @@ export function press(g: Game, t: Task, verb: string, a: string, b: string): Tol
 export interface Hand { id: string; title: string; says: string; left: string[]; did: number; of: number; holding: string; seconds: number;
   /** The words that can spoil this part, for the client to watch for, and the hours of those of its marks that have any. */
   spoils: string[]; opens: Record<string, [number, number]>;
+  /** For a course by time: seconds gone since the first mark, -1 before it. The client counts on from there. */
+  gone?: number;
 }
 export function hand(s: GameState, t: Task): Hand | null {
   const d = s.known.doing;
@@ -234,7 +258,7 @@ export function hand(s: GameState, t: Task): Hand | null {
   const late = lateBy(p, d.marks, d.since);
   const did = late ? [] : d.marks;
   const seconds = running(p, did) ? Math.max(0, Math.ceil(p.within! - (Date.now() - d.since) / 1000)) : -1;
-  return { ...base, left: open(p, did).map((m) => m.id), did: did.length, of: wanted(p), holding: p.holding ?? '', seconds, spoils: Object.keys(p.spoilt ?? {}), opens: Object.fromEntries(p.marks.filter((m) => m.hours).map((m) => [m.id, m.hours!])) };
+  return { ...base, left: open(p, did).map((m) => m.id), did: did.length, of: wanted(p), holding: p.holding ?? '', seconds, spoils: Object.keys(p.spoilt ?? {}), opens: Object.fromEntries(p.marks.filter((m) => m.hours).map((m) => [m.id, m.hours!])), ...(t.course?.by === 'time' && { gone: did.length ? (Date.now() - d.since) / 1000 : -1 }) };
 }
 
 const NAME = /^[A-Za-z][\w.-]{0,29}$/;
@@ -265,6 +289,18 @@ export function faults(t: Task, all: Task[]): string[] {
   say(t.when?.sectRank !== undefined && !SECT_RANKS[t.when.sectRank], 'waits for a rank that no sect has');
   say(t.when?.craft && !(Object.hasOwn(CRAFTS, t.when.craft.is) && t.when.craft.rank >= 1 && t.when.craft.rank <= 4), 'waits for a craft or a rank that is none');
   say(t.owns && t.again, 'gives a house or a boat more than once');
+  if (t.course) {
+    const [p] = t.parts, { by, tiers } = t.course;
+    say(!t.again || t.parts.length !== 1 || p.is !== 'marks' || !p.inOrder || p.need !== undefined || p.within !== undefined, 'is a course, and wants `again` and one part, all its marks in order and with no other clock');
+    say(p.is === 'marks' && p.marks.length < 3, 'is a course of fewer than three marks');
+    say(t.order || t.gives || t.givesBy, 'is a course, and gives by its tiers and nothing else');
+    say(!tiers.length || tiers.length > 7 || tiers.some((x) => !x.name), 'is a course with no tiers, or too many');
+    const n = tiers.map((x) => (by === 'time' ? x.within : x.marks) ?? NaN);
+    say(n.some((x, i) => !(x > 0) || (i > 0 && (by === 'time' ? x >= n[i - 1] : x <= n[i - 1]))), 'is a course whose tiers do not get harder');
+    say(by === 'marks' && p.is === 'marks' && Math.max(...n) > p.marks.length, 'is a course with more to reach than it has marks');
+    say(by === 'marks' && p.is === 'marks' && !Object.keys(p.spoilt ?? {}).length, 'is a course by marks that nothing ever ends');
+    say(tiers.some((x) => x.gives && !fairGain(x.gives)), 'gives at a tier what no place may give');
+  }
   if (t.keep && typeof t.keep !== 'string') {
     const last = t.parts.findLast((p) => p.is === 'choose');
     say(last?.is !== 'choose' || Object.keys(t.keep).sort().join() !== last.options.map((o) => o.id).sort().join(), 'a keepsake that belongs to no answer');

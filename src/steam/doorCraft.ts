@@ -25,6 +25,7 @@ import { tells } from './doorAuction';
 import { button, came, chronicled, type Button, type Came, type Page } from './page';
 import { all, at, SPOT_BY_ID } from './spots/run';
 import type { Spot, SpotPerson, SpotThing, Work } from './spots/types';
+import { isMore, moreButton, morePress, type Ctx } from './works/registry';
 
 /** Rows of a list on one page: the ways on and back stand under them, and eight fit in all. */
 const ROWS = 5;
@@ -53,12 +54,13 @@ export const rawKnown = (raw: string): boolean => Object.hasOwn(RAWS, raw) && Ob
 const spotOf = (spot: Spot, w: Extract<Work, { is: 'leave' }>): string => at(spot, w.as);
 
 /** What shows of it now, with its number in the whole list: that is its name in a button, and does not move. */
-export const worksShown = (s: GameState, spot: Spot, w: SpotPerson | SpotThing): { work: Work; i: number }[] =>
-  (w.works ?? []).map((work, i) => ({ work, i })).filter(({ work }) => all(s, spot, work.when)
+export const worksShown = (g: Game, spot: Spot, w: SpotPerson | SpotThing, c: Ctx, s = g.state): { work: Work; i: number }[] =>
+  (w.works ?? []).map((work, i) => ({ work, i })).filter(({ work }) => all(s, spot, work.when) && !(isMore(work) && moreButton(g, c, work).hide)
     && (work.is !== 'water' || held(s, CUP.empty) + held(s, CUP.full) > 0) && (work.is !== 'house' || s.kept.house));
 
-export function workButton(g: Game, spot: Spot, w: Work, i: number): Button {
+export function workButton(g: Game, spot: Spot, w: Work, i: number, c: Ctx): Button {
   const s = g.state;
+  if (isMore(w)) { const b = moreButton(g, c, w); return button(`work:${i}`, w.label ?? b.label, b.why ?? b.under ?? '', !b.why); }
   const row = (label: string, under = '', why: string | null = null): Button => button(`work:${i}`, w.label ?? label, why ?? under, !why);
   if (w.is === 'craft') { const r = craftRank(s, w.craft); return row(r ? `Work at ${lower(CRAFTS[w.craft].name)}` : `Learn ${lower(CRAFTS[w.craft].name)}`, r ? `You are ${CRAFT_RANKS[r]}` : ''); }
   if (w.is === 'leave') { const v = leftAt(s, spotOf(spot, w)); return row(LEAVE[w.kind], v ? waits(v) : 'Nothing of yours is here'); }
@@ -70,8 +72,9 @@ export function workButton(g: Game, spot: Spot, w: Work, i: number): Button {
 }
 
 /** A press on it. No page in the answer: the one who keeps it shows theirs again. */
-export function workPress(g: Game, spot: Spot, w: Work, inner: string | null): Came {
+export function workPress(g: Game, spot: Spot, w: Work, inner: string | null, c: Ctx): Came {
   const s = g.state;
+  if (isMore(w)) { const { why } = moreButton(g, c, w); return why ? came({ toast: why }) : morePress(g, c, w, inner); }
   if (w.is === 'craft') return craftPress(g, w, inner);
   if (w.is === 'leave') return leavePress(g, spotOf(spot, w), w, inner);
   if (w.is === 'raw') return came({ toast: rawWhy(s, w.raw) ?? chronicled(g, () => g.gatherRaw(w.raw)) });

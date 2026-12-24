@@ -3709,6 +3709,12 @@ export class Game implements GameContext {
     this.remembered(paid > 0);
     return paid;
   }
+  /** The second layer of the Steam world (systems/world/): what one of its files does, written down after it. */
+  world<T>(does: (g: GameContext) => T): T {
+    const out = does(this);
+    this.remembered(true);
+    return out;
+  }
   private told(words: string[]): string[] {
     this.remembered(words.length > 0);
     return words;

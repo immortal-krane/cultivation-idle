@@ -34,6 +34,7 @@ import { BOATS } from './mapWords';
 import { button, came, chronicled, LONG, plain, refused, type Button, type Came, type Near, type Page } from './page';
 import { all, at, isHere, landOf, lineOf, metId, nextStep, personOf, shown, SPOT_BY_ID, standing, STANDING, textOf, thingOf } from './spots/run';
 import type { Service, Spot, SpotPerson, SpotThing } from './spots/types';
+import type { Ctx } from './works/registry';
 import { forHere, isUsed, noteUsed, theirs } from './tasks/keeps';
 import { TASK_BY_ID } from './tasks/list';
 import { isDone } from './tasks/run';
@@ -52,6 +53,7 @@ function find(s: GameState, id: string): At | null {
   if (p ? !isHere(s, spot, p, hour) : !shown(s, spot, x!)) return p ? null : { spot, land: landOf(spot), hour, said, x };
   return { spot, land: landOf(spot), hour, said, p, x };
 }
+const ctx = (a: At): Ctx => ({ id: at(a.spot, (a.p ?? a.x)!.id), place: a.spot.id, land: a.land, hour: a.hour });
 const hiddenNow = (s: GameState, a: At): boolean => !!a.x && !shown(s, a.spot, a.x);
 
 /** What finds those who are not quite there (spots/types.ts, `faint`). */
@@ -118,10 +120,10 @@ export function spotPress(g: Game, id: string, pressed: string): Came {
   }
   if (verb === 'work') {
     const [n, ...inner] = rest.split('>');
-    const it = worksShown(s, a.spot, (a.p ?? a.x)!).find((x) => String(x.i) === n);
-    const c = it && workPress(g, a.spot, it.work, inner.length ? inner.join('>') : null);
+    const it = worksShown(g, a.spot, (a.p ?? a.x)!, ctx(a)).find((x) => String(x.i) === n);
+    const c = it && workPress(g, a.spot, it.work, inner.length ? inner.join('>') : null, ctx(a));
     const page = under(`work:${n}`, c?.page ?? null);
-    if (c?.wakes !== undefined) return c;
+    if (c?.wakes !== undefined || c?.goes || c?.sits || c?.bench) return { ...c, page };
     return came({ toast: c?.toast ?? '', page: page ? { ...page, buttons: [...page.buttons, back(a)] } : homePage(g, a) });
   }
   if (verb === 'keep') {
@@ -129,6 +131,7 @@ export function spotPress(g: Game, id: string, pressed: string): Came {
     if (!k || !noteUsed(g, k.t.id)) return came({ page: homePage(g, a) });
     return came({ page: { ...homePage(g, a), text: [a.p ? quoted(k.says) : k.says] } });
   }
+  if (verb === 'rows') return came({ page: homePage(g, a, Number(rest) || 0) });
   return came({ page: homePage(g, a) });
 }
 
@@ -144,8 +147,13 @@ function offers(s: GameState, a: At): string[] {
   });
 }
 
-function homePage(g: Game, a: At): Page {
-  const page = ownPage(g, a);
+/** A page holds eight rows. Whoever has more to offer has them on a second one, and what leads there stands last. */
+function homePage(g: Game, a: At, n = 0): Page {
+  const whole = ownPage(g, a);
+  const page = whole.buttons.length <= LONG ? whole : (() => {
+    const each = LONG - 1, last = Math.ceil(whole.buttons.length / each) - 1, now = Math.min(Math.max(0, n), last);
+    return { ...whole, buttons: [...whole.buttons.slice(now * each, (now + 1) * each), button(`rows:${now === last ? 0 : now + 1}`, now === last ? 'Back to the first' : 'What else is there?')] };
+  })();
   // Hearsay comes last, and only where the page has a row left for it.
   return a.p && hears(a.spot, a.p) && page.buttons.length < LONG ? { ...page, buttons: [...page.buttons, ...hearButton(g.state, at(a.spot, a.p.id), a.land, a.spot.id)] } : page;
 }
@@ -161,7 +169,7 @@ function ownPage(g: Game, a: At): Page {
       ...asked(s, a).map((q) => button(`ask:${q.id}`, q.ask)),
       ...taskButtons(g, offers(s, a)),
       ...(w.serves ?? []).map((k) => { const why = closed(g, a, k); return button(`serve:${k}`, WORDS[k], why || told(g, a, k), !why); }),
-      ...worksShown(s, a.spot, w).map(({ work, i }) => workButton(g, a.spot, work, i)),
+      ...worksShown(g, a.spot, w, ctx(a)).map(({ work, i }) => workButton(g, a.spot, work, i, ctx(a))),
       ...forHere(s, at(a.spot, w.id)).map((k) => button(`keep:${k.t.id}`, a.p ? 'Show what you kept' : 'Use what you kept', plain(k.name))),
       ...(a.x?.seat ? [button('sit', 'Sit down and cultivate')] : []),
     ],

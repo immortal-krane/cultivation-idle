@@ -28,6 +28,8 @@ import { WORK_PAY_MOST } from './knownGive';
 import { effectiveLuck } from './luck';
 import { progressPerSession } from './physique';
 import { beginCraft, knowsRecipe, learnRecipe, notePiece, skillLesson } from './steamCraft';
+import { isKey } from './world/state';
+import { learnTopic } from './world/topic';
 import { playerDuelStats, simulateDuel, type DuelResult, type DuelStats } from './rivals';
 
 /** What is given when something is done at a place. */
@@ -52,6 +54,8 @@ export interface Gain {
   piece?: string;
   /** A place's blessing, once on any day there. */
   blessing?: 'fishing';
+  /** Something known from now on, by its id (data/steamWorks.ts, TopicDef). It opens words and doors elsewhere, and nothing else. */
+  topic?: string;
 }
 
 /** A lesson is worth this much ordinary tempering, at their own pace and for no materials. */
@@ -65,7 +69,7 @@ const SCROLLS = ['manual_flowing_river'];
 
 /** Whether a gain may be given anywhere at all, for the tests of whoever writes one. */
 export function fairGain(gain: Gain): boolean {
-  const { insight, art, item, karma, skill, recipe, craft, piece, blessing } = gain;
+  const { insight, art, item, karma, skill, recipe, craft, piece, blessing, topic } = gain;
   if (insight && !Object.hasOwn(DAOS, insight)) return false;
   if (art && !(Object.hasOwn(TECHNIQUES, art) && (TECHNIQUES[art].realm ?? 0) <= SHOWN_REALM_MOST && scrollFor(art))) return false;
   if (item && !(Object.hasOwn(ITEMS, item) && !ITEMS[item].baseId && (ITEMS[item].sellPrice <= WORK_PAY_MOST || SCROLLS.includes(item)))) return false;
@@ -75,7 +79,8 @@ export function fairGain(gain: Gain): boolean {
   if (craft && !Object.hasOwn(CRAFTS, craft)) return false;
   if (piece && !(Object.hasOwn(PIECE_BY_ID, piece) && isDeed(PIECE_BY_ID[piece]))) return false;
   if (blessing && blessing !== 'fishing') return false;
-  return !!(insight || gain.body || art || item || karma || skill || recipe || craft || piece || blessing);
+  if (topic !== undefined && !isKey(topic)) return false;
+  return !!(insight || gain.body || art || item || karma || skill || recipe || craft || piece || blessing || topic);
 }
 
 export const hadLesson = (s: GameState): boolean => hadBy(s, LESSON, localDay(wallClock()));
@@ -134,6 +139,7 @@ export function gainAt(g: GameContext, place: string, gain: Gain): string[] {
   if (gain.piece) out.push(...notePiece(g, gain.piece));
   if (gain.skill) out.push(skillLesson(g, gain.skill));
   if (gain.blessing && blessAt(g, place, gain.blessing)) out.push(BLESSINGS[gain.blessing].line);
+  if (gain.topic && learnTopic(s, gain.topic)) out.push('You know something now that you did not know before.');
   if (gain.art) out.push(shown(g, gain.art));
   if (gain.body) out.push(lesson(g));
   g.invalidate();

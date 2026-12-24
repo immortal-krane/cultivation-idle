@@ -1,0 +1,2834 @@
+[
+ {
+  "n": 1,
+  "land": "WILLOWMERE PLAINS",
+  "name": "The Tipsy Heron",
+  "asked": "Preserve the approved eight activities. Implement proper wine ageing, individual stored jars, ingredient selection, brewing quality, collection and consumption. Allow players to return to inspect their wine. Connect the cellar, inn rooms, kitchen and storyteller to their respective gameplay systems. Resolve dependencies involving The Roofs Below."
+ },
+ {
+  "n": 2,
+  "land": "WILLOWMERE PLAINS",
+  "name": "The Goose Drover at Night",
+  "asked": "Preserve the mystery. Make the goose feather useful in detecting appropriate supernatural encounters. Implement the proposed return cart journey. Allow subsequent meetings to reflect previous encounters. Avoid fully explaining the drover's supernatural nature."
+ },
+ {
+  "n": 3,
+  "land": "WILLOWMERE PLAINS",
+  "name": "Shrine of the Joining Waters",
+  "asked": "Make the blessing cord functional for an appropriate journey. Allow meditation, offerings, purification, conversations with monks and access to religious texts. Let recovered objects occasionally be reclaimed by their owners during later visits."
+ },
+ {
+  "n": 4,
+  "land": "WILLOWMERE PLAINS",
+  "name": "The Two Lantern Crossing",
+  "asked": "Implement actual ferry travel between banks, daytime and nighttime operators, passenger conversations and appropriate crossing conditions. Lighting the lanterns should visibly improve the crossing and influence subsequent ferry activity."
+ },
+ {
+  "n": 5,
+  "land": "WILLOWMERE PLAINS",
+  "name": "Heronwatch",
+  "asked": "Make the boat award fully usable. Add boat maintenance, fishing equipment, net crafting, specialist fishing knowledge, lake exploration and aquatic beast discoveries. Give the 26 houses appropriate residents and interactions. Make the three jetties serve distinct purposes."
+ },
+ {
+  "n": 6,
+  "land": "WILLOWMERE PLAINS",
+  "name": "Shrine of the Whisker",
+  "asked": "Implement a real fishing blessing, legendary fish investigation, fishing mastery opportunities and water-based cultivation. Allow the unusual whisker to react to appropriate player discoveries. Preserve uncertainty around its true origin."
+ },
+ {
+  "n": 7,
+  "land": "WILLOWMERE PLAINS",
+  "name": "The Roofs Below",
+  "asked": "Develop the four underwater rooms into a meaningful exploration sequence. Implement water-level changes, safe traversal, progressive breathing requirements, the lower door and seven-page scripture collection. Make the recovered cultivation scripture readable and learnable through proper study."
+ },
+ {
+  "n": 8,
+  "land": "WILLOWMERE PLAINS",
+  "name": "Nine Paddle Landing",
+  "asked": "Develop an actual shipping centre. Add passenger routes, shipping contracts, cargo handling, warehouse access, regional traders and functional racing. Cargo inspection should use observable evidence. Allow players to use their own boat where appropriate."
+ },
+ {
+  "n": 9,
+  "land": "WILLOWMERE PLAINS",
+  "name": "Whistling Canes",
+  "asked": "Implement the player's residence, weaving, usable bamboo products, flute interactions and sound-based discoveries. Make the road discussion affect subsequent village conversations and appropriate environmental changes. Provide visual alternatives for sound-dependent puzzles."
+ },
+ {
+  "n": 10,
+  "land": "WILLOWMERE PLAINS",
+  "name": "The Camphor That Remembers",
+  "asked": "Preserve the seven memories and their connections to Willowmere. Provide an illustrated or written memory record, appropriate Dao comprehension and historical investigation. Make the camphor chest functional. Reveal additional details at higher spiritual perception."
+ },
+ {
+  "n": 11,
+  "land": "WILLOWMERE PLAINS",
+  "name": "Hoofmarsh Stud",
+  "asked": "Implement physically represented buffalo, calves, horses and geese. Add beast care, feeding, grooming, training, riding and appropriate ownership progression. Make successful care permanently improve the grey buffalo's condition. The calf should recognise the player on subsequent visits."
+ },
+ {
+  "n": 12,
+  "land": "WILLOWMERE PLAINS",
+  "name": "Thornapple Hideout",
+  "asked": "Support stealth, confrontation and appropriate combat resolutions. Make rescued calves return to the stud. Ensure the herbalist's antidote recipe can actually be learned. Give the poachers believable consequences and persistent reactions."
+ },
+ {
+  "n": 13,
+  "land": "WILLOWMERE PLAINS",
+  "name": "Low Water",
+  "asked": "Make the repaired roof and restored structures visibly persistent. Connect the widow, families and dyke investigation. Allow invitations to family meals. Provide appropriate karma or reputation consequences without turning the emotional story into a farming activity."
+ },
+ {
+  "n": 14,
+  "land": "WILLOWMERE PLAINS",
+  "name": "Rain Cup Spring",
+  "asked": "Implement water collection using the stone cup, modest recovery, medicinal uses and spiritual investigation. Make clearing the outlet visibly affect the spring. Let the player's activities influence the unusual taste description."
+ },
+ {
+  "n": 15,
+  "land": "WILLOWMERE PLAINS",
+  "name": "The Sluice Under the Dyke",
+  "asked": "Implement physical gate controls, changing water levels, navigable tunnels and actual crabs. The historical ledger decision should affect village reactions, repaired structures and subsequent dialogue. Support returning to inspect the consequences."
+ },
+ {
+  "n": 16,
+  "land": "WILLOWMERE PLAINS",
+  "name": "The Goose-Blue Clay Pits",
+  "asked": "Make clay a useful professional material. Connect gathering, washing, grading and transport to the Blue Bowl Kiln. Add appropriate rare clay discoveries, pottery commissions and excavation opportunities."
+ },
+ {
+  "n": 17,
+  "land": "WILLOWMERE PLAINS",
+  "name": "Willowmere",
+  "asked": "Develop the main settlement into a functioning administrative and commercial centre. Expand council decisions, market activity, bridge investigation, local requests and household interactions. Make previously resolved flooding issues affect buildings and residents."
+ },
+ {
+  "n": 18,
+  "land": "WILLOWMERE PLAINS",
+  "name": "Reed Landing",
+  "asked": "Build an eel-fishing and riverside trading identity. Add specialist fishing equipment, eel preparation, waterside gathering and appropriate boat services. Make the seventh-window discovery physically investigateable."
+ },
+ {
+  "n": 19,
+  "land": "WILLOWMERE PLAINS",
+  "name": "Paddyford",
+  "asked": "Add rice farming, buffalo-assisted fieldwork, irrigation, cooking, agricultural instruction and seasonal harvesting. Connect residents to the Staff Hall and Hoofmarsh Stud."
+ },
+ {
+  "n": 20,
+  "land": "WILLOWMERE PLAINS",
+  "name": "Dyke End",
+  "asked": "Introduce practical flood defence work, structural inspection, local water records and repair commissions. Allow the player's knowledge of the sluice and ledger to influence conversations."
+ },
+ {
+  "n": 21,
+  "land": "WILLOWMERE PLAINS",
+  "name": "Millrace",
+  "asked": "Make the mill operational. Allow grain milling, flour collection, production commissions and machinery maintenance. Correct descriptions referring to a waterless wheel. Give the unusual third mill a meaningful investigation."
+ },
+ {
+  "n": 22,
+  "land": "WILLOWMERE PLAINS",
+  "name": "Goosewater",
+  "asked": "Develop the drover's family, goose keeping, feather gathering, local meals and riverside activities. Show appropriate changes after the supernatural drover encounters."
+ },
+ {
+  "n": 23,
+  "land": "WILLOWMERE PLAINS",
+  "name": "Race day at Nine Paddle Landing",
+  "asked": "Make this a playable scheduled competition with registration, different crews, visible spectators, race results and improving performance. Allow practice outside the competition. Avoid unlimited rewards."
+ },
+ {
+  "n": 24,
+  "land": "WILLOWMERE PLAINS",
+  "name": "Rice for the river at Heronwatch",
+  "asked": "Make the festival visibly transform the settlement. Include preparing offerings, spiritual rice, decorated boats, communal participation and unusual aquatic discoveries."
+ },
+ {
+  "n": 25,
+  "land": "WILLOWMERE PLAINS",
+  "name": "Lamps on the water at Shrine of the Joining Waters",
+  "asked": "Allow players to prepare, dedicate and release lanterns. Physically display them travelling on the water. Connect family relationships, remembrance and appropriate spiritual perception discoveries."
+ },
+ {
+  "n": 26,
+  "land": "WILLOWMERE PLAINS",
+  "name": "Willowmere rumours",
+  "asked": "Ensure rumours update after discoveries, include useful directions and provide hints for time-dependent mysteries. Link the flooded village, camphor memories, dyke, underwater settlement and local families without prematurely revealing their resolutions."
+ },
+ {
+  "n": 27,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "The Eighth Peak's Footing",
+  "asked": "Make the twelve seal posts individually investigateable. Allow spiritual perception, formation study and a genuine higher-realm return. Provide modest insight for understanding the missing peak. Preserve conflicting accounts and hidden mystery."
+ },
+ {
+  "n": 28,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "Cold Pine Hollow",
+  "asked": "Add jade extraction, sorting, processing, cold-water body tempering and spiritual vein investigation. Make the green line beneath the pool physically visible. Connect jade products to crafting."
+ },
+ {
+  "n": 29,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "The Halfway Kettle",
+  "asked": "Operate all appropriate inn services. Allow room rental, sleeping, meals, cooking, parcel delivery, rumours and travelling merchant encounters. Guests and tents should change over time."
+ },
+ {
+  "n": 30,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "The Blue Bowl Kiln",
+  "asked": "Expand pottery into a practical craft. Allow clay selection, shaping, glazing, firing and product quality. Connect results to furniture, medicine, containers and household commissions. Preserve the distinctive apprentice and potter interactions."
+ },
+ {
+  "n": 31,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "The Withered Bone Gate",
+  "asked": "Preserve existing realm access restrictions. Add expedition preparation, equipment checks, temporary merchants, traveller conversations and historical records of previous entrants. The gate should visibly respond to opening times."
+ },
+ {
+  "n": 32,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "Yu's Bee Cliff",
+  "asked": "Develop beekeeping, honey collection, honey processing, cooking and medicine. Experienced players should suffer fewer interruptions from bees. Include rare nocturnal bee behaviour and appropriate spiritual bee discoveries."
+ },
+ {
+  "n": 33,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "The Foot of the Stair",
+  "asked": "Add functional sect recruitment, visitor processing, eligibility checks, directions, sect rules and admission guidance. Allow returning disciples to identify themselves and access suitable services."
+ },
+ {
+  "n": 34,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "The Three Shelves",
+  "asked": "Develop actual outer disciple life. Include meals, dormitory access, shared cultivation, chores, basic instruction, contribution opportunities and equipment distribution."
+ },
+ {
+  "n": 35,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "The Inner Court",
+  "asked": "Implement scheduled lectures, questioning instructors, technique demonstrations, advanced study, mentor access and appropriate inner disciple restrictions."
+ },
+ {
+  "n": 36,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "Sword Peak",
+  "asked": "Make this a major sword cultivation destination. Add sword practice, sword intent comprehension, instructor training, sparring, flying sword practice and advanced inheritance opportunities."
+ },
+ {
+  "n": 37,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "Artifact Peak and Its Bridges",
+  "asked": "Implement artifact crafting, damaged equipment inspection, material processing, repair commissions and formation-equipped bridges. The player should be able to investigate and repair the affected bridge."
+ },
+ {
+  "n": 38,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "Trial Peak",
+  "asked": "Implement actual martial trials, configurable practice challenges, combat assessments, rankings and examinations. Use the existing sand-reading activity to teach observation and combat preparation."
+ },
+ {
+  "n": 39,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "Supreme Peak",
+  "asked": "Add appropriately restricted audiences, senior instruction, ancestral knowledge, advanced cultivation opportunities and significant sect decisions. Preserve its prestige and access requirements."
+ },
+ {
+  "n": 40,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "The Abandoned Spur",
+  "asked": "Develop physical investigation of the abandoned structures, old possessions and hidden entrances. Preserve the proposed historical background subject to lore approval. Allow restoration or remembrance where appropriate."
+ },
+ {
+  "n": 41,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "The Seclusion Terrace",
+  "asked": "Resolve its obstructed approach. Implement rentable or earned seclusion chambers, uninterrupted cultivation, breakthrough preparation and handling of occupied chambers."
+ },
+ {
+  "n": 42,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "Cloudrest City",
+  "asked": "Make this the benchmark early-game city. Develop fully functioning pharmacies, smithies, inns, bookstores, libraries, markets, restaurants, workshops, administrative facilities and household interactions. Connect existing nine activities to the physical city."
+ },
+ {
+  "n": 43,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "Riverside town",
+  "asked": "Develop a functioning fish market, docks, fish preparation, boat services, riverside housing and local transportation. Give the player's private rail appropriate practical use."
+ },
+ {
+  "n": 44,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "Merchant town",
+  "asked": "Add trade agreements, caravan registration, bulk purchasing, specialist merchants, item appraisal and commercial reputation. Develop the weights and historic delivery encounters into a believable merchant network."
+ },
+ {
+  "n": 45,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "Farming village",
+  "asked": "Add farming instruction, seed trading, irrigation, planting, harvesting, crop processing and animal care. Include introductory spiritual farming opportunities."
+ },
+ {
+  "n": 46,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "Hunter village",
+  "asked": "Make tracking, hunting instruction, beast identification, processing, traps and specialist equipment available. Allow experienced hunters to teach techniques. Make tracks physically readable."
+ },
+ {
+  "n": 47,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "Mountain village",
+  "asked": "Expand the inn, goat keeping, mountain gathering, pilgrimage support and climbing opportunities. Reward knowledge of safer routes with practical shortcuts."
+ },
+ {
+  "n": 48,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "Mining hamlet",
+  "asked": "Add working miners, ore trading, prospecting, mining tools, independent mining and material processing. Make unusual acoustic discoveries lead to investigateable underground areas."
+ },
+ {
+  "n": 49,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "The street of riddles at Cloudrest City",
+  "asked": "Add interactive lantern riddles, different difficulty levels, visible festival crowds and unique local knowledge. Include accessible written clues."
+ },
+ {
+  "n": 50,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "The kiln is opened at the Blue Bowl Kiln",
+  "asked": "Let players submit their pottery, inspect finished batches, receive feedback and purchase unusual ceramics. Showcase products from local apprentices."
+ },
+ {
+  "n": 51,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "The day of honest weights at Merchant town",
+  "asked": "Implement merchant inspections, weighing challenges, disputed purchases and temporary trade opportunities. Ensure no unlimited arbitrage."
+ },
+ {
+  "n": 52,
+  "land": "AZURE CLOUD FOOTHILLS",
+  "name": "Azure Cloud rumours",
+  "asked": "Teach players how rumours, hidden discoveries, sect opportunities and spiritual perception work. Provide increasingly useful information as cultivation develops."
+ },
+ {
+  "n": 53,
+  "land": "RED DUST CROSSROADS",
+  "name": "Bittersweet Vale",
+  "asked": "Add medicinal plant identification, specialist cultivation beds, ingredient drying, pharmacy orders and advanced herb gathering. Give the healer's unusual condition appropriate development."
+ },
+ {
+  "n": 54,
+  "land": "RED DUST CROSSROADS",
+  "name": "The Compass That Will Not Settle",
+  "asked": "Make the 24 stones a functioning celestial or geomantic investigation. Allow players to record observations, discover correlations and use formation knowledge."
+ },
+ {
+  "n": 55,
+  "land": "RED DUST CROSSROADS",
+  "name": "Hollow Reed Camp",
+  "asked": "Develop the sunken boat hall, camp politics, forged travel documents within the fictional setting, disguise detection and multiple resolutions for returning camp members."
+ },
+ {
+  "n": 56,
+  "land": "RED DUST CROSSROADS",
+  "name": "The Last Cool Well",
+  "asked": "Implement water collection, caravan resupply, investigation of the changing water quality and a functional inn. Make the well's condition affect local services."
+ },
+ {
+  "n": 57,
+  "land": "RED DUST CROSSROADS",
+  "name": "Twin Ropes",
+  "asked": "The 45-building settlement requires substantial expansion. Develop both banks with distinct families, shops, crossing services, rivalries, trade and visible consequences for cooperation."
+ },
+ {
+  "n": 58,
+  "land": "RED DUST CROSSROADS",
+  "name": "Iron Abacus Hall",
+  "asked": "Make this an operational commercial institution. Include trade contracts, cargo disputes, escort arrangements, commercial records, secure deposits and reputation-based services."
+ },
+ {
+  "n": 59,
+  "land": "RED DUST CROSSROADS",
+  "name": "Zhuo Family Vinegar Court",
+  "asked": "Implement ingredient selection, fermentation, ageing, product quality and specialist trading. Connect vinegar to cooking and suitable craft recipes."
+ },
+ {
+  "n": 60,
+  "land": "RED DUST CROSSROADS",
+  "name": "The Winter Furs Camp",
+  "asked": "Add hunting commissions, animal tracking, hide preparation, warm clothing, specialist equipment and cold-region trading."
+ },
+ {
+  "n": 61,
+  "land": "RED DUST CROSSROADS",
+  "name": "Arrow Orchard",
+  "asked": "Develop archery practice, unusual spiritual trees, historical combat traces and an investigation into the original volley. Add valuable but appropriately limited crafting materials."
+ },
+ {
+  "n": 62,
+  "land": "RED DUST CROSSROADS",
+  "name": "The Red Organ",
+  "asked": "Implement the cliff pipes as interactive environmental objects with matching visual feedback. Provide sound cultivation, air-flow investigation and a discoverable environmental response."
+ },
+ {
+  "n": 63,
+  "land": "RED DUST CROSSROADS",
+  "name": "The Honest Thieves",
+  "asked": "Provide meaningful choices involving stolen goods, food distribution, reputation and conflict resolution. Correct the three villages versus three doors discrepancy."
+ },
+ {
+  "n": 64,
+  "land": "RED DUST CROSSROADS",
+  "name": "The Dry Aqueduct",
+  "asked": "Make repairs affect water flow and surrounding farms. Develop the underground tunnel into a genuine exploration opportunity with additional chambers and historical evidence."
+ },
+ {
+  "n": 65,
+  "land": "RED DUST CROSSROADS",
+  "name": "Temple of Undelivered Letters",
+  "asked": "Add letter requests, identifying recipients, returning property, investigating old records and appropriate privacy choices. Let resolved letters affect residents elsewhere."
+ },
+ {
+  "n": 66,
+  "land": "RED DUST CROSSROADS",
+  "name": "The Map Mender's Roof",
+  "asked": "Implement map restoration, purchasing regional maps, correcting inaccurate discoveries and identifying concealed routes. Make the enormous map physically readable."
+ },
+ {
+  "n": 67,
+  "land": "RED DUST CROSSROADS",
+  "name": "Tomb of the Toll Saint",
+  "asked": "Develop all six chambers, escalating toll puzzles, optional exploration and an appropriate ancient commercial or cultivation inheritance."
+ },
+ {
+  "n": 68,
+  "land": "RED DUST CROSSROADS",
+  "name": "Dustwheel Circle",
+  "asked": "Develop actual mounted racing, professional instruction, mount handling, training records and stable services. Resolve the flagged layout."
+ },
+ {
+  "n": 69,
+  "land": "RED DUST CROSSROADS",
+  "name": "Widow Gourd's Melon Field",
+  "asked": "Introduce crop inspection, protecting harvests, trading unusual produce and investigating nocturnal visitors. Preserve the quiet humour."
+ },
+ {
+  "n": 70,
+  "land": "RED DUST CROSSROADS",
+  "name": "The Dust Devils' Parliament",
+  "asked": "Develop wind observation, movement training and formation investigation. Make the environmental phenomenon physically occur. Allow experienced cultivators to investigate further."
+ },
+ {
+  "n": 71,
+  "land": "RED DUST CROSSROADS",
+  "name": "Fordkeeper's Rest",
+  "asked": "Add actual ferry operation, water-level information, passenger delivery, travellers and flood-related investigations connected to the temple."
+ },
+ {
+  "n": 72,
+  "land": "RED DUST CROSSROADS",
+  "name": "The Under-Arch Market",
+  "asked": "Create a genuine specialist market with appropriate rare and unidentified goods, counterfeit detection, appraisal and merchant relationships."
+ },
+ {
+  "n": 73,
+  "land": "RED DUST CROSSROADS",
+  "name": "Red Dust City",
+  "asked": "One bespoke activity is insufficient for a major city. Add caravan management, auction services, specialist commerce, merchant guilds, inns, customs offices, rare maps and multiple districts."
+ },
+ {
+  "n": 74,
+  "land": "RED DUST CROSSROADS",
+  "name": "Ochre Wells",
+  "asked": "Give the seven wells distinct properties, water management activities, collection opportunities and investigation of unusual mineral content."
+ },
+ {
+  "n": 75,
+  "land": "RED DUST CROSSROADS",
+  "name": "Mapleford",
+  "asked": "Develop dye making, textile trading, cloth production, regional clothing, leaf gathering and orders from other settlements."
+ },
+ {
+  "n": 76,
+  "land": "RED DUST CROSSROADS",
+  "name": "Kilnrow",
+  "asked": "Make brick making functional. Add kiln operation, material preparation, construction contracts and specialist ceramic products."
+ },
+ {
+  "n": 77,
+  "land": "RED DUST CROSSROADS",
+  "name": "Cinnabar Cut",
+  "asked": "Add accessible mines, mineral identification, professional care for miners, refining and trade with alchemists and talisman makers."
+ },
+ {
+  "n": 78,
+  "land": "RED DUST CROSSROADS",
+  "name": "Saltgate",
+  "asked": "Develop customs processing, caravan inspection, merchant interactions, travel permits, salt trading and local disputes."
+ },
+ {
+  "n": 79,
+  "land": "RED DUST CROSSROADS",
+  "name": "Caravan Rest",
+  "asked": "Implement mount boarding, feeding, treatment, trading, cargo preparation, available travel routes and caravan recruitment."
+ },
+ {
+  "n": 80,
+  "land": "RED DUST CROSSROADS",
+  "name": "The races at Dustwheel Circle",
+  "asked": "Create scheduled race heats, registration, results, spectators, returning competitors and personal records."
+ },
+ {
+  "n": 81,
+  "land": "RED DUST CROSSROADS",
+  "name": "The day of the pull at Twin Ropes",
+  "asked": "Provide physical team participation, bank selection and evolving rivalry. Allow repeat participation without excessive reward farming."
+ },
+ {
+  "n": 82,
+  "land": "RED DUST CROSSROADS",
+  "name": "The moon in the well",
+  "asked": "Make the festival reflection physically visible. Add communal water ceremony, unusual spiritual perception opportunities and a modest memorable reward."
+ },
+ {
+  "n": 83,
+  "land": "RED DUST CROSSROADS",
+  "name": "Red Dust rumours",
+  "asked": "Connect rumours to caravan movements, changing markets, rare goods, unusual routes and hidden trading opportunities. Include actionable information from travellers."
+ },
+ {
+  "n": 84,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "Lantern Vixen Wood",
+  "asked": "Implement genuine fox spirit behaviour, misleading lights, offerings and gradually earned trust. Higher spiritual perception should help distinguish illusions."
+ },
+ {
+  "n": 85,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Hall of Small Names",
+  "asked": "Make ancestral tablets individually searchable where appropriate. Connect names to discoverable histories, spiritual investigation and respectful offerings."
+ },
+ {
+  "n": 86,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Field of Stopped Arrows",
+  "asked": "Physically suspend the arrows in the landscape. Add investigation of residual martial intent and the direction of the volley. Preserve uncertainty surrounding the water carrier."
+ },
+ {
+  "n": 87,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Homestead That Stayed",
+  "asked": "Develop the four buildings into an interactive household. Include farming, meals, family conversations and investigation of why this place survived."
+ },
+ {
+  "n": 88,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Spade Camp",
+  "asked": "Add excavation work, historical artifact identification, returning stolen objects and consequences for disturbing significant graves."
+ },
+ {
+  "n": 89,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Moon Orchid Court",
+  "asked": "Implement an advanced medicinal cultivation garden. Allow planting, night blooming, seed collection, alchemical use and earning a personal cultivation bed."
+ },
+ {
+  "n": 90,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "Wickhouse",
+  "asked": "Make lantern and wick production functional. Add specialist crafting, fuel selection, lamp maintenance and trading with Returning Lamp."
+ },
+ {
+  "n": 91,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "Nettle Glen",
+  "asked": "Develop spirit bird identification, unusual bird calls, healing herbs and hidden recordings or readable notes. Provide visual alternatives for acoustic clues."
+ },
+ {
+  "n": 92,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "Mothfall",
+  "asked": "Introduce spiritual silk gathering, moth observation, appropriate cultivation materials and trading relationships with Wickhouse and specialist weavers."
+ },
+ {
+  "n": 93,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Door of the Ghost King",
+  "asked": "Make the sealed doorway an actual investigation with changing inscriptions, spirit guardians, access requirements and an eventual higher-realm discovery."
+ },
+ {
+  "n": 94,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Ninefold Array Field",
+  "asked": "Develop the 81-stone formation into an advanced formation training ground. Include layered puzzles, repair opportunities, formation study and professional mastery."
+ },
+ {
+  "n": 95,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Soul Kilns",
+  "asked": "Create physically distinct kiln chambers, soul-energy investigation, spiritual cleansing and consequences for which spirits or entities are released."
+ },
+ {
+  "n": 96,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Tomb of Eleven Swords",
+  "asked": "Give each sword an identity. Include sword resonance, residual intent, technique fragments, challenges and an earned inheritance opportunity."
+ },
+ {
+  "n": 97,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Last Warm Room",
+  "asked": "Implement genuine accommodation, food, conversation and unusual guests. Include a limited specialist supply counter appropriate to Soul Valley."
+ },
+ {
+  "n": 98,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Needle Ladder",
+  "asked": "Resolve access. Implement usable climbing holds, physical endurance, recoverable failure and more challenging ascents. Provide suitable checkpoints."
+ },
+ {
+  "n": 99,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Listener on the North Lip",
+  "asked": "Resolve access to the hut. Make the cups individually investigateable. Add sound interpretation, spiritual perception and residual voices without requiring perfect hearing."
+ },
+ {
+  "n": 100,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Lip Where Names Come Back",
+  "asked": "Let discovered names influence the possible echoes. Provide an appropriate soul comprehension opportunity and rare consequences for calling particular names."
+ },
+ {
+  "n": 101,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "Palewater",
+  "asked": "Implement paper making, pressing, ink preparation, letter writing, talisman materials and a functioning specialist counter. Connect the 13 buildings to the profession."
+ },
+ {
+  "n": 102,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Borrowers' Market",
+  "asked": "Make borrowing meaningful. Track loans, returns, outstanding obligations and reputation. Allow unusual goods and investigation of the permanently empty stall."
+ },
+ {
+  "n": 103,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "House of Dou",
+  "asked": "Develop the family compound into a functioning cultivation household with farming, medicinal knowledge, guest accommodation, family history and specialist trading."
+ },
+ {
+  "n": 104,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Four Gates",
+  "asked": "Implement Nine Star admission, examination, visitor processing and an introductory formation challenge. Each gate should clearly communicate its purpose."
+ },
+ {
+  "n": 105,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Pavilion Terraces",
+  "asked": "Make celestial observation and divination functional. Allow players to interpret results, study formations and return under appropriate conditions."
+ },
+ {
+  "n": 106,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Disciples’ Court",
+  "asked": "Add actual disciple residences, meals, assigned duties, junior relationships, formation practice and specialist equipment storage."
+ },
+ {
+  "n": 107,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Garden of Seventy Gates",
+  "asked": "Create a traversable formation labyrinth with progressive difficulty, changing paths, recoverable mistakes and opportunities to improve formation comprehension."
+ },
+ {
+  "n": 108,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Array Works",
+  "asked": "Implement formation disc construction, specialist materials, examining damaged formations, independent crafting and commissions."
+ },
+ {
+  "n": 109,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Library Court",
+  "asked": "Develop a specialist library for formation diagrams, celestial records, divination manuals and restricted advanced texts. The overdue book should connect to broader investigation."
+ },
+ {
+  "n": 110,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Master's Tower",
+  "asked": "This has no listed activity. Resolve access and introduce appropriately restricted audiences, advanced instruction, personal assignments, celestial observation and formation inheritance."
+ },
+ {
+  "n": 111,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Lamp Road",
+  "asked": "Make the approach to Returning Lamp a memorable procession of spiritual lanterns with pilgrims, mourners, escorts, offerings and night-specific encounters."
+ },
+ {
+  "n": 112,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Outer Court of the Lamp",
+  "asked": "Implement accommodation, disciple registration where supported, cooking, basic spiritual training, sect duties and introductory lamp tending."
+ },
+ {
+  "n": 113,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Court of Names",
+  "asked": "Develop an archive where names, possessions and spiritual records can be researched. Connect discoveries to people and places elsewhere."
+ },
+ {
+  "n": 114,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Inner Court of the Lamp",
+  "asked": "Implement dream meditation, mental resistance training, spiritual consciousness cultivation and carefully controlled dream trials."
+ },
+ {
+  "n": 115,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Lampwrights’ Quarter",
+  "asked": "Make lamp crafting and wooden walker construction genuine specialist activities. Include materials, repair, commissions and appropriate spiritual improvements."
+ },
+ {
+  "n": 116,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Orchid Terraces",
+  "asked": "Develop yin medicinal herb cultivation and harvesting. Connect orchids to specialist treatment, lamp crafting and spiritual recovery. Preserve established character continuity."
+ },
+ {
+  "n": 117,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Trial Ground",
+  "asked": "Implement an actual mirror-based cultivation trial where players confront aspects of their technique choices or combat ability. Allow repeated practice."
+ },
+ {
+  "n": 118,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Needle Court",
+  "asked": "Develop spiritual needle training, soul treatment, inspection of spiritual disturbances and appropriate specialist instruction."
+ },
+ {
+  "n": 119,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Court of the Great Lamp",
+  "asked": "This currently lacks listed activities. Introduce advanced lamp maintenance, ancestral ceremonies, restricted teachings, high-rank audiences and meaningful investigation of the fourteen coats."
+ },
+ {
+  "n": 120,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Quiet Ward",
+  "asked": "Allow appropriate soul healing, rest, spiritual stabilisation, medical assistance and relationships with ward staff. Make changes in patient condition visible."
+ },
+ {
+  "n": 121,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The Old Ground",
+  "asked": "Provide investigation of the original sect foundations, recovered records, ancestral traces, concealed structures and meaningful discoveries about its history."
+ },
+ {
+  "n": 122,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "Lantern Rest",
+  "asked": "Develop a proper service settlement providing food, lodging, specialist spiritual goods, lamp repairs and assistance for travellers entering the valley."
+ },
+ {
+  "n": 123,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "Gorgehead",
+  "asked": "Implement actual rope descents, guides, climbing supplies, rescue opportunities and access to lower valley discoveries."
+ },
+ {
+  "n": 124,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "Plumbank",
+  "asked": "Add nocturnal fruit harvesting, unusual plum products, spiritual cooking, medicinal ingredients and night cultivation opportunities."
+ },
+ {
+  "n": 125,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "Lampfold",
+  "asked": "Develop hunting, tracking, spirit beast identification, lantern-assisted exploration and specialist equipment preparation."
+ },
+ {
+  "n": 126,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The night of all the lamps",
+  "asked": "Physically illuminate the settlement. Allow participation in lamp preparation and release. Include unusual spirits, visitors and relationship-based encounters."
+ },
+ {
+  "n": 127,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "The washing of the names",
+  "asked": "Allow players to select, clean and investigate memorial tablets. Recall previously researched names and family connections."
+ },
+ {
+  "n": 128,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "All the sheets at once",
+  "asked": "Turn the paper-making festival into a visible production event. Allow players to make specialist paper, purchase limited materials and participate in communal work."
+ },
+ {
+  "n": 129,
+  "land": "VALLEY OF WAILING SOULS",
+  "name": "Valley of Wailing Souls rumours",
+  "asked": "Provide investigation chains for hidden spirits, forgotten people, ancient formations and unusual sect practices. Protect sensitive mysteries from premature answers."
+ },
+ {
+  "n": 130,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Nine Hundredth Step",
+  "asked": "Repair the blocked approach. Implement staged ascent, physical endurance training, rest platforms, visible progress and discoveries along the broken stair."
+ },
+ {
+  "n": 131,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Field of Unreturned Swords",
+  "asked": "Make selected swords individually investigateable. Include recovered ownership information, sword intent meditation and rare resonance opportunities among the hundreds of blades."
+ },
+ {
+  "n": 132,
+  "land": "FROSTPEAK RANGE",
+  "name": "Listening Blade Retreat",
+  "asked": "Add genuine sword instruction, stance practice, sparring, silent meditation and advanced sword perception. Preserve the retreat's admission restrictions."
+ },
+ {
+  "n": 133,
+  "land": "FROSTPEAK RANGE",
+  "name": "Court of the Kang Family",
+  "asked": "Develop mounted archery, family reputation, political relationships, specialist equipment and formal training opportunities."
+ },
+ {
+  "n": 134,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Man With the Paper Umbrella",
+  "asked": "The seven-day encounter needs meaningful development. Each return should reveal different knowledge or change the player's understanding. Provide a satisfying conclusion without unnecessary repeated waiting."
+ },
+ {
+  "n": 135,
+  "land": "FROSTPEAK RANGE",
+  "name": "Lowthaw",
+  "asked": "Implement ice cutting, storage, insulated transport, thaw prediction and commercial delivery to warmer regions. Reflect changing seasonal conditions."
+ },
+ {
+  "n": 136,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Three Blanket House",
+  "asked": "Provide functioning accommodation, mountain route information, warm equipment, guest encounters and recovery facilities."
+ },
+ {
+  "n": 137,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Hollow of the Xiong",
+  "asked": "Develop the isolated settlement, unusual permanent ice, external communications and seasonal smoke investigation. Explain when weather prevents an encounter."
+ },
+ {
+  "n": 138,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Painter of One Mountain",
+  "asked": "Allow players to observe changes in paintings, uncover geography and hidden paths, collect appropriate artwork and gain insight through contemplation."
+ },
+ {
+  "n": 139,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Monkeys' Bath",
+  "asked": "Physically represent the monkeys, hierarchy and pools. Allow appropriate bathing, recovery, beast observation and gradual acceptance."
+ },
+ {
+  "n": 140,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Elder's Larder",
+  "asked": "Correct the impossible observation condition. Develop environmental tracking, food exchanges, unusual beast behaviour and appropriate gathering."
+ },
+ {
+  "n": 141,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Lotus Steps",
+  "asked": "Implement actual snow lotus cultivation, specialist harvesting, frost-resistant medicine and drying loft investigation."
+ },
+ {
+  "n": 142,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Temple of the Falling Water",
+  "asked": "Make the bell, waterfall and temple rooms interactive. Include sound-based contemplation, water meditation, pilgrimage and accessible bell investigation."
+ },
+ {
+  "n": 143,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Red Snow",
+  "asked": "Develop sample collection, preservation and medicinal research. Make seasonal availability understandable. Avoid impossible winter weather requirements."
+ },
+ {
+  "n": 144,
+  "land": "FROSTPEAK RANGE",
+  "name": "Lastchimney",
+  "asked": "Physically reflect the abandoned settlement's history. Allow house investigation, reconstruction of selected structures and discovery of the remaining source of warmth."
+ },
+ {
+  "n": 145,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Fourth Wall",
+  "asked": "Create traversable fortifications, watch duties, defensive formation investigation and historical military training alongside the surviving sergeant."
+ },
+ {
+  "n": 146,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Blue Throat",
+  "asked": "Repair access. Develop the ice tunnel into an exploration challenge with the gloves, temperature conditions, rare minerals and safe retreat."
+ },
+ {
+  "n": 147,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Roc's Sill",
+  "asked": "Repair the approach. Add visible wind effects, high-altitude flight challenges, roc observation and appropriate nest protection."
+ },
+ {
+  "n": 148,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Polite Toll",
+  "asked": "Create different approaches to the toll including negotiation, challenge, reputation and investigation. Returning players should be remembered."
+ },
+ {
+  "n": 149,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Kite Jump",
+  "asked": "Implement actual kite-assisted traversal or a suitable dedicated movement challenge. Add wind conditions, practice attempts and landing accuracy."
+ },
+ {
+  "n": 150,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Thunder Terrace",
+  "asked": "Make progressively closer seats represent increasing spiritual pressure. Add lightning comprehension, appropriate resistance training and breakthrough preparation."
+ },
+ {
+  "n": 151,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Door of the Frozen Sky",
+  "asked": "Repair its approach. Integrate the frozen guards, entrance, existing realm rules and ancient seal investigation. Provide appropriate preparation before entry."
+ },
+ {
+  "n": 152,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Sled of Little Bells",
+  "asked": "Implement the moving sled, reindeer, transport requests, lost property and seasonal travelling encounters."
+ },
+ {
+  "n": 153,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Foot of the Nine Hundred",
+  "asked": "Provide pilgrim assistance, endurance trials, introductory sect training, porter services and directions to Heavenly Thunder facilities."
+ },
+ {
+  "n": 154,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Novices’ Court",
+  "asked": "Implement novice routines, scripture study, meals, meditation, examinations and introductory physical training."
+ },
+ {
+  "n": 155,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Iron Hall",
+  "asked": "Provide actual body tempering equipment, endurance challenges, sparring instruction and measurable mastery progression."
+ },
+ {
+  "n": 156,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Bell Quarter",
+  "asked": "Develop bell casting, metal selection, resonance testing, bell maintenance and specialist crafting."
+ },
+ {
+  "n": 157,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Monks’ Garden",
+  "asked": "Add meditation, snow-pattern contemplation, medicinal plants, quiet cultivation and appropriate mental discipline training."
+ },
+ {
+  "n": 158,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Abbot’s Court",
+  "asked": "Allow appropriate audiences, philosophical discussions, advanced teachings, sect assignments and access to higher training."
+ },
+ {
+  "n": 159,
+  "land": "FROSTPEAK RANGE",
+  "name": "The Rod Terrace",
+  "asked": "Resolve access. Implement lightning-related training, protective formations, controlled specialist trials and progression requirements."
+ },
+ {
+  "n": 160,
+  "land": "FROSTPEAK RANGE",
+  "name": "Frostmarch Hold",
+  "asked": "Develop a functioning mountain town with warm clothing, inns, medical services, equipment, trade and expedition preparation."
+ },
+ {
+  "n": 161,
+  "land": "FROSTPEAK RANGE",
+  "name": "Pinewatch",
+  "asked": "Add forestry, wood identification, mountain path guidance, beast tracking and investigation of the unusual trees."
+ },
+ {
+  "n": 162,
+  "land": "FROSTPEAK RANGE",
+  "name": "Coldforge",
+  "asked": "Improve lighting and furnish the upper floors. Add jade cutting, cold forging, specialist tools, commissions and independent crafting."
+ },
+ {
+  "n": 163,
+  "land": "FROSTPEAK RANGE",
+  "name": "Warmwater",
+  "asked": "Develop different bath temperatures, medicinal baths, recovery, reservations and specialist body tempering."
+ },
+ {
+  "n": 164,
+  "land": "FROSTPEAK RANGE",
+  "name": "Snowmelt",
+  "asked": "Implement the short growing season, terrace irrigation, frost-resistant crops and agricultural planning."
+ },
+ {
+  "n": 165,
+  "land": "FROSTPEAK RANGE",
+  "name": "The longest night",
+  "asked": "Provide communal lodging, winter meals, traveller encounters and distinct visible winter preparations."
+ },
+ {
+  "n": 166,
+  "land": "FROSTPEAK RANGE",
+  "name": "The bet on the thaw",
+  "asked": "Allow players to make informed predictions using environmental clues. Keep rewards modest and avoid unnecessary gambling dependence."
+ },
+ {
+  "n": 167,
+  "land": "FROSTPEAK RANGE",
+  "name": "The pool is scrubbed",
+  "asked": "Show the pool draining, cleaning and reopening. Participation could temporarily improve access or introduce specialist bath preparations."
+ },
+ {
+  "n": 168,
+  "land": "FROSTPEAK RANGE",
+  "name": "Frostpeak rumours",
+  "asked": "Include seasonal knowledge, avalanche or ice warnings where appropriate, hidden retreats, frost ingredients and restricted training locations."
+ },
+ {
+  "n": 169,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "Lowcloud Landing",
+  "asked": "Make the lift operational, with clear destinations, passengers, cargo inspection and accessible controls. Verify the flagged terrain."
+ },
+ {
+  "n": 170,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "Stillrain Monastery",
+  "asked": "Implement rainfall records, cistern maintenance, cloud observation, meditation and cultivation facilities. Ensure activities work with the actual weather system."
+ },
+ {
+  "n": 171,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "The Qu Silk Court",
+  "asked": "Develop spiritual silk production, harvesting, weaving, specialist clothing, appearance options and regional commissions."
+ },
+ {
+  "n": 172,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "The Man on the Last Step",
+  "asked": "Resolve access. Preserve the understated encounter. Allow silent contemplation or a meaningful late-game response through advanced spiritual perception."
+ },
+ {
+  "n": 173,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "The Second Cup",
+  "asked": "Develop mountain lodging, specialist teas, traveller encounters, climbing information and personal records left by previous visitors."
+ },
+ {
+  "n": 174,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "The Dew Garden",
+  "asked": "Make dew gathering time-dependent and physically represented. Connect dew to tea, medicine and appropriate spiritual crafting."
+ },
+ {
+  "n": 175,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "Old Cloudsaddle",
+  "asked": "Give the abandoned houses meaningful interiors. Investigate the cistern, sealed door and surviving records through environmental clues."
+ },
+ {
+  "n": 176,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "The Needle Roost",
+  "asked": "Develop flying beast observation, gradual trust, nest care and an appropriate aerial movement opportunity."
+ },
+ {
+  "n": 177,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "The Apes' Winery",
+  "asked": "Implement fruit gathering, fermentation and unusual spirit wine production. Give the apes actual behaviours and reactions to the player's actions."
+ },
+ {
+  "n": 178,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "The Leopard's Three Doors",
+  "asked": "Make tracking and identifying the occupied den a gameplay system. Support observation and avoidance alongside appropriate combat."
+ },
+ {
+  "n": 179,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "The Nine Gaps",
+  "asked": "Implement a genuine progressive traversal course. Record completed sections and personal bests. Give the first six a practice or mastery purpose."
+ },
+ {
+  "n": 180,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "The Star Needle",
+  "asked": "Implement an accessible observation building with celestial alignment, star records and advanced investigation of the missing star."
+ },
+ {
+  "n": 181,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "The Cloudfall",
+  "asked": "Develop cloud exposure, wind comprehension, rare condensed materials and appropriate investigation of what the cloud leaves behind."
+ },
+ {
+  "n": 182,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "The Field of Empty Robes",
+  "asked": "Make selected robes physically examineable. Use hems, alterations and individual identification to reveal historical knowledge."
+ },
+ {
+  "n": 183,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "The Stair That Goes Down",
+  "asked": "Create a traversable investigation of the unusual stair. Preserve uncertainty around its construction where revealing the answer would undermine the mystery."
+ },
+ {
+  "n": 184,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "The Porter With the Stove",
+  "asked": "Make this a genuine travelling food service with moving encounters, shared cooking and assistance during difficult journeys."
+ },
+ {
+  "n": 185,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "Undercliff",
+  "asked": "Develop the 26 buildings into a functioning rope-access settlement. Implement cargo lifting, specialist lessons, transport and cross-border deliveries."
+ },
+ {
+  "n": 186,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "The Sunken Stream",
+  "asked": "Allow physical river-cave exploration, fishing, climbing chains, hidden chambers and water-related discoveries."
+ },
+ {
+  "n": 187,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "Cloudsaddle",
+  "asked": "Add pilgrim services, historical books, specialist accommodation and investigation of unusual local water or geological features."
+ },
+ {
+  "n": 188,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "Pinegate",
+  "asked": "Implement timber preparation, cooperative sawing, specialist timber production and material trade."
+ },
+ {
+  "n": 189,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "Saddlefields",
+  "asked": "Develop dew collection, high-altitude agriculture and practical water supply management."
+ },
+ {
+  "n": 190,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "Starsilver Rest",
+  "asked": "Add night mining, specialist equipment, starsilver processing and experienced miner instruction."
+ },
+ {
+  "n": 191,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "Seaward",
+  "asked": "Develop scenic contemplation, telescope or observation opportunities, travelling guides and clues to the Climber Without the Stair."
+ },
+ {
+  "n": 192,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "The day for climbing",
+  "asked": "Create an organised climbing event with different routes, checkpoints, refreshments and personal records."
+ },
+ {
+  "n": 193,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "Guests for the storm",
+  "asked": "Ensure the event has viable weather conditions. Provide visible guests, shelter, storm observation and appropriate cultivation opportunities."
+ },
+ {
+  "n": 194,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "The great rope is looked over",
+  "asked": "Allow inspection of multiple rope sections, repairs and practical consequences for the operation of the settlement's transport."
+ },
+ {
+  "n": 195,
+  "land": "CLOUDPIERCER PEAKS",
+  "name": "Cloudpiercer rumours",
+  "asked": "Provide useful vertical navigation guidance including whether destinations are above or below the player, appropriate lift access and hidden cliff routes."
+ },
+ {
+  "n": 196,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "Rustwater",
+  "asked": "Implement physical pole traversal and alternative safer investigation. Clearly explain any karma cost before the player commits."
+ },
+ {
+  "n": 197,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Envoy's Tomb",
+  "asked": "Develop all seven rooms with distinct records, environmental investigation and meaningful examination of the nine drafts. Preserve the intended uncertainty surrounding the letter."
+ },
+ {
+  "n": 198,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Haft",
+  "asked": "Make the enormous broken weapon physically impressive. Allow weapon-material investigation, residual martial intent and discovery of its history."
+ },
+ {
+  "n": 199,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "Thornfold",
+  "asked": "Develop goat care, cheese production, livestock trading, fence repair and relationships with the settlement's families."
+ },
+ {
+  "n": 200,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "Windmane Flats",
+  "asked": "Add herd movement, tracking, gradual trust and appropriate mount training and taming opportunities."
+ },
+ {
+  "n": 201,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Ninth Jar House",
+  "asked": "Make the 22-building facility function as a genuine specialist research institution. Include controlled spirit beast observation, records, feeding and conflicting research books."
+ },
+ {
+  "n": 202,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "Ropewater",
+  "asked": "Implement the rope transport system, cargo deliveries, physical rope inspection, repair and access to the opposite bank."
+ },
+ {
+  "n": 203,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "Old Hundred Poisons' hut",
+  "asked": "Add appropriate fictional poison cultivation knowledge, resistance progression, ingredient identification and advanced medicinal instruction."
+ },
+ {
+  "n": 204,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Strangler Court",
+  "asked": "Give the nine ruined halls distinct purposes, hidden records and investigation of the former rulers. Allow the record room to contain readable documents."
+ },
+ {
+  "n": 205,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Green Eye",
+  "asked": "Create the missing sinkhole pond. Implement physical descent, root traversal, environmental observations and relevant underwater discoveries."
+ },
+ {
+  "n": 206,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Last Dry Bed",
+  "asked": "Develop functioning lodging, unusual guests, waterproof storage, specialist supplies and shelter from local conditions."
+ },
+ {
+  "n": 207,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Loom Trees",
+  "asked": "Implement spiritual silk gathering, canopy traversal, specialist weaving and actual moth behaviour."
+ },
+ {
+  "n": 208,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Leech Doctors of Tanglehouse",
+  "asked": "Develop a functioning specialist medical facility with fictional cultivation treatments, recovery, patient interactions and appropriate professional learning."
+ },
+ {
+  "n": 209,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Green Ear",
+  "asked": "Repair access. Develop waterfall traversal, the hidden cave, preserved records and knowledge contained in the final jar."
+ },
+ {
+  "n": 210,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "Verdigris Cut",
+  "asked": "Resolve access. Implement the mine, mineral processing, specialist appraisal, material commissions and the river bell."
+ },
+ {
+  "n": 211,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Temple of the Kind Serpent",
+  "asked": "Add serpent observation, temple teachings, meditation, offerings and peaceful spirit beast interactions."
+ },
+ {
+  "n": 212,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Still Wood",
+  "asked": "Implement a genuine quiet movement and spiritual perception challenge. Make the warnings useful and provide accessible visual indicators."
+ },
+ {
+  "n": 213,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "High Loosetop",
+  "asked": "Ensure all eleven bridges and eighteen tree houses are navigable. Develop canopy movement, honey products, rope work and communal decision-making."
+ },
+ {
+  "n": 214,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Salt-Frog Farm",
+  "asked": "Physically represent the frog ponds and escaping frogs. Add feeding, care, harvesting appropriate fictional resources and local trading."
+ },
+ {
+  "n": 215,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Hundred Drips",
+  "asked": "Develop progressively demanding meditation seats, concentration training and environmental observation. Provide alternatives to precise hearing."
+ },
+ {
+  "n": 216,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Tomb with Its Door Outside",
+  "asked": "Build the four rooms and make the misplaced entrance a genuine spatial puzzle. Provide a satisfying investigation of the final garden."
+ },
+ {
+  "n": 217,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Moth Market",
+  "asked": "Create specialist night merchants, unusual ingredients, item identification and concealed market discoveries. Vary available goods."
+ },
+ {
+  "n": 218,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Walking Medicine Cart",
+  "asked": "Make the cart travel between believable stops. Implement a searchable specialist inventory, barter, requests and appropriate medicine services."
+ },
+ {
+  "n": 219,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Glowing Rain",
+  "asked": "Physically represent the glowing environmental phenomenon. Include spiritual observation, gathering, following its flow and nighttime cultivation."
+ },
+ {
+  "n": 220,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Trade Yard",
+  "asked": "Implement actual beast trading, inspections, feed purchasing, specialist equipment and consultation with beast experts."
+ },
+ {
+  "n": 221,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Camp on Stilts",
+  "asked": "Resolve the obstructed approach. Add disciple housing, kitchen activities, feeding assignments and beast handling practice."
+ },
+ {
+  "n": 222,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Kennels",
+  "asked": "Implement actual beasts, feed preparation, kneading equipment, individual dietary preferences, treatment, training and bonding."
+ },
+ {
+  "n": 223,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Rings and the Track",
+  "asked": "Develop functional beast agility courses, riding practice, competitions, performance records and progression."
+ },
+ {
+  "n": 224,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Jar Halls",
+  "asked": "Implement incubation, monitoring, awakening conditions, specialist care and safe handling of fantasy creatures."
+ },
+ {
+  "n": 225,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Houses in the Trees",
+  "asked": "Develop cultivation residences, growing architecture, furnishing, canopy access and relationships with residents."
+ },
+ {
+  "n": 226,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Head’s Court",
+  "asked": "Provide advanced beast cultivation guidance, specialist missions, leadership interactions and access to restricted expertise."
+ },
+ {
+  "n": 227,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The Dragon Perch",
+  "asked": "Create an appropriately imposing facility. Include investigation of absent dragons, ancient records, bloodline knowledge and exceptional late-game opportunities."
+ },
+ {
+  "n": 228,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "Nineleaf Camp",
+  "asked": "Develop specialist cuisine, identifying edible fantasy ingredients, local medical supplies and appropriate gathering instruction."
+ },
+ {
+  "n": 229,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "Fernwater",
+  "asked": "Implement boat transport, specialist fishing, aquatic beast observation and water routes."
+ },
+ {
+  "n": 230,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "Mistpen",
+  "asked": "Add beast identification, unusual creatures, research records, beast care and discovering species absent from ordinary books."
+ },
+ {
+  "n": 231,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "Saltvine",
+  "asked": "Develop unusual irrigation, specialist crops, salt-resistant ingredients and regional recipes."
+ },
+ {
+  "n": 232,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The counting of the goats",
+  "asked": "Represent the herd physically. Allow counting, finding missing animals and discovering unusual additions to the herd."
+ },
+ {
+  "n": 233,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The night of the bridges",
+  "asked": "Make the canopy visibly transform. Include decorated bridges, visits between houses, household invitations and a safe nighttime route."
+ },
+ {
+  "n": 234,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "The rope is turned",
+  "asked": "Allow actual rope maintenance, communal work and a visible improvement in the transport system."
+ },
+ {
+  "n": 235,
+  "land": "MYRIAD VENOM JUNGLE",
+  "name": "Myriad Venom Jungle rumours",
+  "asked": "Provide useful information about specialist healers, unusual beasts, safe routes, medicinal resources and weather-dependent discoveries."
+ },
+ {
+  "n": 236,
+  "land": "BLACKWIND MARSH",
+  "name": "Nine Shade Lotus Water",
+  "asked": "Implement distinct varieties of spiritual lotus, identification, appropriate gathering requirements and access to inner beds at higher cultivation."
+ },
+ {
+  "n": 237,
+  "land": "BLACKWIND MARSH",
+  "name": "The Basking Banks",
+  "asked": "Physically represent crocodiles, territory, movement, sleeping behaviour, tracking and dangerous approaches."
+ },
+ {
+  "n": 238,
+  "land": "BLACKWIND MARSH",
+  "name": "Three Chimneys",
+  "asked": "Develop the drowned houses, accessible interiors, changing smoke, hidden chambers and investigation of the village's remaining inhabitants."
+ },
+ {
+  "n": 239,
+  "land": "BLACKWIND MARSH",
+  "name": "Stubborn Hollow",
+  "asked": "Make the four inhabited and eight abandoned houses distinct. Restore the proposed opportunity to occupy or repair an empty house where appropriate."
+ },
+ {
+  "n": 240,
+  "land": "BLACKWIND MARSH",
+  "name": "The Novices' Stilts",
+  "asked": "Develop the 24 buildings into believable novice quarters with beds, lessons, chores, food and investigation beneath the cells."
+ },
+ {
+  "n": 241,
+  "land": "BLACKWIND MARSH",
+  "name": "The Blood Pool",
+  "asked": "Implement progressive access and explicit karma warnings. Consider preserving ambiguity surrounding its unusual appearance instead of immediately explaining everything."
+ },
+ {
+  "n": 242,
+  "land": "BLACKWIND MARSH",
+  "name": "Blood Moon Outpost",
+  "asked": "Develop patrols, guards, restricted access, faction interactions, supplies and appropriate confrontation."
+ },
+ {
+  "n": 243,
+  "land": "BLACKWIND MARSH",
+  "name": "The Eel Lantern Market",
+  "asked": "Make the floating market move between defined locations. Update rumours and navigation accordingly. Provide actual trading across the boats."
+ },
+ {
+  "n": 244,
+  "land": "BLACKWIND MARSH",
+  "name": "Tomb of the Ninth Serpent",
+  "asked": "Develop the five rooms into a specialist inheritance and investigation sequence with serpent-related challenges."
+ },
+ {
+  "n": 245,
+  "land": "BLACKWIND MARSH",
+  "name": "The Bog-iron Diggings",
+  "asked": "Implement mining, ore grading, smelting, the bloomery, blacksmith connections and the short underground drift."
+ },
+ {
+  "n": 246,
+  "land": "BLACKWIND MARSH",
+  "name": "The Dry Boot",
+  "asked": "Add functioning accommodation, equipment drying, traveller encounters, local rumours and meaningful investigation of abandoned belongings."
+ },
+ {
+  "n": 247,
+  "land": "BLACKWIND MARSH",
+  "name": "Clearwater Eye",
+  "asked": "Develop rare water collection, reflection investigation, spiritual recovery and higher-perception mysteries."
+ },
+ {
+  "n": 248,
+  "land": "BLACKWIND MARSH",
+  "name": "The Poison Eater's Raft",
+  "asked": "Provide the functional antidote recipe, specialist medicinal goods, instruction, a working garden and returning visits."
+ },
+ {
+  "n": 249,
+  "land": "BLACKWIND MARSH",
+  "name": "The Stake Field",
+  "asked": "Make the 200 stakes a real movement course. Add practice, difficulty options, balance training, personal records and competitions."
+ },
+ {
+  "n": 250,
+  "land": "BLACKWIND MARSH",
+  "name": "The Ferrymen's Rope Shrine",
+  "asked": "Develop actual crossing, offerings, knot tying, midnight events and supernatural passengers."
+ },
+ {
+  "n": 251,
+  "land": "BLACKWIND MARSH",
+  "name": "Where the Wind Is Black",
+  "asked": "Implement wind observation, kite flying, environmental signals and identification of dangerous weather."
+ },
+ {
+  "n": 252,
+  "land": "BLACKWIND MARSH",
+  "name": "The Quiet Loom House",
+  "asked": "Develop specialist silk weaving, cloth production, purchasing at the house's own prices and communicating through the loom."
+ },
+ {
+  "n": 253,
+  "land": "BLACKWIND MARSH",
+  "name": "The Boat With No Oars",
+  "asked": "Make the boat physically carry the player where appropriate. Add mysterious destinations, reliable return arrangements and changing outcomes."
+ },
+ {
+  "n": 254,
+  "land": "BLACKWIND MARSH",
+  "name": "The Cold Row",
+  "asked": "Develop the nine caves, caretaker interactions, appropriate spiritual recovery, historical investigation and persistent consequences."
+ },
+ {
+  "n": 255,
+  "land": "BLACKWIND MARSH",
+  "name": "The Other Lampwick",
+  "asked": "Create the distant reflected settlement as a real visual mystery. Allow comparison with the actual village and advanced spiritual observation."
+ },
+ {
+  "n": 256,
+  "land": "BLACKWIND MARSH",
+  "name": "The Gate over the Water",
+  "asked": "Implement Blood Moon entry procedures, meaningful refusal conditions, faction checks and alternative authorised visitor routes."
+ },
+ {
+  "n": 257,
+  "land": "BLACKWIND MARSH",
+  "name": "The Palace Island",
+  "asked": "Develop the palace's above-water and underwater architecture, secret entrances, restricted rooms and leadership presence."
+ },
+ {
+  "n": 258,
+  "land": "BLACKWIND MARSH",
+  "name": "The Outer Quarter",
+  "asked": "Add actual disciple accommodation, debts, contribution tasks, resource allocation and rivalries."
+ },
+ {
+  "n": 259,
+  "land": "BLACKWIND MARSH",
+  "name": "The Crimson Pool",
+  "asked": "Implement appropriate fantasy blood-path training, controlled access, clear costs and meaningful cultivation consequences."
+ },
+ {
+  "n": 260,
+  "land": "BLACKWIND MARSH",
+  "name": "The Soul Tower",
+  "asked": "Make the hundreds of lanterns convincing. Add spiritual records, maintenance, restricted investigations and dangerous higher-level knowledge."
+ },
+ {
+  "n": 261,
+  "land": "BLACKWIND MARSH",
+  "name": "The Duel Ground",
+  "asked": "Implement genuine combat, martial challenges, ranked duels, spectators and clear consequences for different types of matches."
+ },
+ {
+  "n": 262,
+  "land": "BLACKWIND MARSH",
+  "name": "The Inner Court",
+  "asked": "Develop its locked rooms, access permissions, private residences, restricted scriptures and consequential decisions."
+ },
+ {
+  "n": 263,
+  "land": "BLACKWIND MARSH",
+  "name": "The Court of the Head",
+  "asked": "Provide leadership audiences, advanced missions, powerful cultivation opportunities and a memorable sense of authority."
+ },
+ {
+  "n": 264,
+  "land": "BLACKWIND MARSH",
+  "name": "Reedmoor Landing",
+  "asked": "Develop a functioning marsh settlement with teahouses, boat services, guides, night rescue opportunities and specialist merchants."
+ },
+ {
+  "n": 265,
+  "land": "BLACKWIND MARSH",
+  "name": "Rushlight",
+  "asked": "Implement rush gathering, weaving, mats, baskets and local production commissions."
+ },
+ {
+  "n": 266,
+  "land": "BLACKWIND MARSH",
+  "name": "Cinnabar Ford",
+  "asked": "Develop mineral trading, crossing fees, merchant contracts and specialist material deliveries."
+ },
+ {
+  "n": 267,
+  "land": "BLACKWIND MARSH",
+  "name": "Eelgrass",
+  "asked": "Implement fishing families, net preparation, boat services, eel products and local commercial relationships."
+ },
+ {
+  "n": 268,
+  "land": "BLACKWIND MARSH",
+  "name": "The race on the ninth",
+  "asked": "Create a genuine scheduled movement competition using the Stake Field. Record winners and recognise returning competitors."
+ },
+ {
+  "n": 269,
+  "land": "BLACKWIND MARSH",
+  "name": "The ferry that goes over empty",
+  "asked": "Physically operate the ghost festival crossing. Provide optional observations through spiritual perception and preserve its supernatural ambiguity."
+ },
+ {
+  "n": 270,
+  "land": "BLACKWIND MARSH",
+  "name": "Market morning at Reedmoor Landing",
+  "asked": "Change visible stalls, visitors and available goods. Include unusual marsh ingredients and specialist merchants."
+ },
+ {
+  "n": 271,
+  "land": "BLACKWIND MARSH",
+  "name": "Blackwind Marsh rumours",
+  "asked": "Provide changing information about the eel market's location, safe paths, rare lotus colours, hidden waterways and Blood Moon territory."
+ },
+ {
+  "n": 272,
+  "land": "GHOSTLIGHT FENS",
+  "name": "The Hall of Level Water",
+  "asked": "Develop the 40-roof complex into a substantial partially submerged exploration area. Implement sluices, water puzzles, accessible chambers, historical records and spiritual investigation."
+ },
+ {
+  "n": 273,
+  "land": "GHOSTLIGHT FENS",
+  "name": "The Market of the Snuffed Lamp",
+  "asked": "Create an operational supernatural market with unusual currencies, meaningful trade terms, specialist spirit goods and consequences for extinguishing the player's lamp."
+ },
+ {
+  "n": 274,
+  "land": "GHOSTLIGHT FENS",
+  "name": "Whitepan",
+  "asked": "Develop the four pits, processing wheels, specialist production and investigation of unusual materials. Include local workers and independent activities."
+ },
+ {
+  "n": 275,
+  "land": "GHOSTLIGHT FENS",
+  "name": "Eelward",
+  "asked": "Add scheduled fishing, net placement, dawn collection, fish trading and visible changes on the day nobody fishes."
+ },
+ {
+  "n": 276,
+  "land": "GHOSTLIGHT FENS",
+  "name": "The Convent of Written Names",
+  "asked": "Create a working archive, personal writing, investigation of names, spiritual remembrance, copying and appropriate religious knowledge."
+ },
+ {
+  "n": 277,
+  "land": "GHOSTLIGHT FENS",
+  "name": "The Warm Pan",
+  "asked": "Implement the seven pools with different conditions, bathing, cooking, recovery and unusual discoveries."
+ },
+ {
+  "n": 278,
+  "land": "GHOSTLIGHT FENS",
+  "name": "The Barrow That Floats",
+  "asked": "Make the barrow physically drift along a safe defined route. Handle boarding, anchoring, disembarking, saving and loading correctly."
+ },
+ {
+  "n": 279,
+  "land": "GHOSTLIGHT FENS",
+  "name": "The Dry Foot",
+  "asked": "Develop lodging, footwear drying, punt handling, traveller information and identification of misleading marsh lights."
+ },
+ {
+  "n": 280,
+  "land": "GHOSTLIGHT FENS",
+  "name": "The Unlit Quarter",
+  "asked": "Implement darkness-sensitive navigation, physical pools, safe routes, hidden flowers and accessible spiritual perception assistance."
+ },
+ {
+  "n": 281,
+  "land": "GHOSTLIGHT FENS",
+  "name": "Crane Flats",
+  "asked": "Physically represent cranes, nesting, feeding and reactions to the player's movement. Develop patient observation opportunities."
+ },
+ {
+  "n": 282,
+  "land": "GHOSTLIGHT FENS",
+  "name": "The Candle Cellar",
+  "asked": "Build the five rooms, wax traces, spiritual candle crafting and investigation of the unusual inhabitant."
+ },
+ {
+  "n": 283,
+  "land": "GHOSTLIGHT FENS",
+  "name": "The Reed Walkers' Line",
+  "asked": "Create an 800-metre traversable route with markers, delivery activities, changing visibility and appropriate checkpoints."
+ },
+ {
+  "n": 284,
+  "land": "GHOSTLIGHT FENS",
+  "name": "Grandfather Peat's Farm",
+  "asked": "Develop peat gathering, preserved artifacts, livestock care, local fuel supplies and historical discoveries."
+ },
+ {
+  "n": 285,
+  "land": "GHOSTLIGHT FENS",
+  "name": "The Study on Eleven Posts",
+  "asked": "Make the study a real location of knowledge. Include readable correspondence, weather records, specialist manuscripts and practical net research."
+ },
+ {
+  "n": 286,
+  "land": "GHOSTLIGHT FENS",
+  "name": "The Paper Procession",
+  "asked": "Physically animate the procession and reflect the extended route after the red rag is tied. Link it to the Bride's shrine."
+ },
+ {
+  "n": 287,
+  "land": "GHOSTLIGHT FENS",
+  "name": "Lampwick",
+  "asked": "Add lantern preparation, lighting rounds, a functioning teahouse and connections to the Other Lampwick mystery."
+ },
+ {
+  "n": 288,
+  "land": "GHOSTLIGHT FENS",
+  "name": "Paleford",
+  "asked": "Develop guided river crossings, safe route identification, local navigation and assistance for travellers."
+ },
+ {
+  "n": 289,
+  "land": "GHOSTLIGHT FENS",
+  "name": "Tallow End",
+  "asked": "Implement candle making, wax preparation, specialist lighting products and trading with other settlements."
+ },
+ {
+  "n": 290,
+  "land": "GHOSTLIGHT FENS",
+  "name": "Last Light",
+  "asked": "Develop the final pier, boat tracking, rescue opportunities, waiting for missing travellers and night-specific encounters."
+ },
+ {
+  "n": 291,
+  "land": "GHOSTLIGHT FENS",
+  "name": "The day nobody fishes",
+  "asked": "Physically close normal fishing activities where appropriate. Add communal participation, explanations and alternative discoveries."
+ },
+ {
+  "n": 292,
+  "land": "GHOSTLIGHT FENS",
+  "name": "Dumplings in the last pool",
+  "asked": "Implement food preparation, shared meals, steam effects, seasonal ingredients and different participant conversations."
+ },
+ {
+  "n": 293,
+  "land": "GHOSTLIGHT FENS",
+  "name": "Ghostlight Fens rumours",
+  "asked": "Add night-specific directions, missing travellers, supernatural markets, floating locations and clues for distinguishing real paths from false lights."
+ },
+ {
+  "n": 294,
+  "land": "KUNLUN HIGHLANDS",
+  "name": "The Dou Iron-Wool Clan",
+  "asked": "Implement livestock handling, iron-wool gathering, specialist textile production, clan relationships and practical cold-resistant equipment."
+ },
+ {
+  "n": 295,
+  "land": "KUNLUN HIGHLANDS",
+  "name": "Unsworn House",
+  "asked": "Add the omitted forging bench, martial instruction, investigation of the fallen sect and meaningful relationships with its remaining disciples. Preserve historical ambiguity."
+ },
+ {
+  "n": 296,
+  "land": "KUNLUN HIGHLANDS",
+  "name": "The Rope-Basket Library",
+  "asked": "Make this a benchmark specialist library. Implement actual book lending, basket transport, reading desks, annotation comparison, damaged books and rare mountain knowledge."
+ },
+ {
+  "n": 297,
+  "land": "KUNLUN HIGHLANDS",
+  "name": "The Shrine to Whoever Is Next",
+  "asked": "Implement a persistent take-one-leave-one system with appropriate restrictions. Allow investigation of the anonymous caretaker."
+ },
+ {
+  "n": 298,
+  "land": "KUNLUN HIGHLANDS",
+  "name": "The Well Digger's House",
+  "asked": "Develop the nine dry wells, winch, subterranean investigation, mapping and the potential tenth well."
+ },
+ {
+  "n": 299,
+  "land": "KUNLUN HIGHLANDS",
+  "name": "The Back Practice Court",
+  "asked": "Create genuine training sessions, graded challenges, a functional scoreboard and progression against the sentinel."
+ },
+ {
+  "n": 300,
+  "land": "KUNLUN HIGHLANDS",
+  "name": "The Wood That Lies Down",
+  "asked": "Develop movement challenges through unusually low trees, rare wood investigation and clues about the standing tree."
+ },
+ {
+  "n": 301,
+  "land": "KUNLUN HIGHLANDS",
+  "name": "The West Door",
+  "asked": "Implement formation study, wind pressure, interacting with the posts and consequences for temporarily closing the formation."
+ },
+ {
+  "n": 302,
+  "land": "KUNLUN HIGHLANDS",
+  "name": "The Struck Table",
+  "asked": "Develop lightning residue, the glassy landscape, traces of the fourteen cultivators and appropriate lightning comprehension."
+ },
+ {
+  "n": 303,
+  "land": "KUNLUN HIGHLANDS",
+  "name": "The Sealed Abode",
+  "asked": "Create an actual restricted cultivation residence with progressive clues, interior investigation and an earned opportunity to study its previous occupant's knowledge."
+ },
+ {
+  "n": 304,
+  "land": "KUNLUN HIGHLANDS",
+  "name": "The Night Winch",
+  "asked": "Implement operating hours, descending with ore, worker relationships, payroll investigation and the omitted meaningful karma decision where appropriate."
+ },
+ {
+  "n": 305,
+  "land": "KUNLUN HIGHLANDS",
+  "name": "The Bone Shelf",
+  "asked": "Develop cliff exploration, recovering remains, identifying unusual bones, respectful handling and historical clues."
+ },
+ {
+  "n": 306,
+  "land": "KUNLUN HIGHLANDS",
+  "name": "The Ram With the Medicine Bag",
+  "asked": "Physically represent the ram's delivery route. Allow players to assist, replenish appropriate supplies and establish relationships with recipients."
+ },
+ {
+  "n": 307,
+  "land": "KUNLUN HIGHLANDS",
+  "name": "The Brine Spring",
+  "asked": "Provide changing spring locations, medicinal properties, mineral collection and unusual temperature interactions."
+ },
+ {
+  "n": 308,
+  "land": "KUNLUN HIGHLANDS",
+  "name": "Ramstone Camp",
+  "asked": "Populate the quarry with workers, stone extraction, specialist tools, stone commissions and visible transport."
+ },
+ {
+  "n": 309,
+  "land": "KUNLUN HIGHLANDS",
+  "name": "Hornfold",
+  "asked": "Differentiate it visually from Ramstone. Develop ram care, specialist textiles, herding and improved agricultural terraces."
+ },
+ {
+  "n": 310,
+  "land": "KUNLUN HIGHLANDS",
+  "name": "Underfall",
+  "asked": "Develop waterfall-side cooking, specialist meals, water collection and communication in the noisy environment."
+ },
+ {
+  "n": 311,
+  "land": "KUNLUN HIGHLANDS",
+  "name": "Seafoot",
+  "asked": "Repair the trench-like road. Add stone transport, carts, commercial connections and travel opportunities."
+ },
+ {
+  "n": 312,
+  "land": "KUNLUN HIGHLANDS",
+  "name": "The great shearing",
+  "asked": "Create a genuine seasonal clan event with livestock handling, sorting wool, specialist goods and family relationships."
+ },
+ {
+  "n": 313,
+  "land": "KUNLUN HIGHLANDS",
+  "name": "The run of the whole wood",
+  "asked": "Implement an actual timed route, personal records, observer reactions and opportunities to discover alternative paths."
+ },
+ {
+  "n": 314,
+  "land": "KUNLUN HIGHLANDS",
+  "name": "Red paper on the great block",
+  "asked": "Visibly decorate the quarry during the Spring Festival. Add worker traditions, offerings and specialist stone-related crafting."
+ },
+ {
+  "n": 315,
+  "land": "KUNLUN HIGHLANDS",
+  "name": "Kunlun rumours",
+  "asked": "Provide clues concerning old sect structures, rare books, unusual weather, forgotten martial knowledge and difficult mountain routes."
+ },
+ {
+  "n": 316,
+  "land": "BATTLEFIELD OF FALLEN GODS",
+  "name": "The Order of the Level Grave",
+  "asked": "Develop the 24 buildings into a functioning organisation with mortuary records, identification work, specialist spiritual cleansing and respectful assignments."
+ },
+ {
+  "n": 317,
+  "land": "BATTLEFIELD OF FALLEN GODS",
+  "name": "The Gravedigger General's Rows",
+  "asked": "Represent the enormous graveyard convincingly. Allow investigation of individual rows and martial history without requiring interaction with 1,000 identical objects."
+ },
+ {
+  "n": 318,
+  "land": "BATTLEFIELD OF FALLEN GODS",
+  "name": "Quarrel's End Ford",
+  "asked": "Develop the two communities, actual ferry, dispute resolution, changing relationships and local trade."
+ },
+ {
+  "n": 319,
+  "land": "BATTLEFIELD OF FALLEN GODS",
+  "name": "The Pang Drill Yard",
+  "asked": "Implement real formation drills, group combat, military instruction, martial movement and practical battle techniques."
+ },
+ {
+  "n": 320,
+  "land": "BATTLEFIELD OF FALLEN GODS",
+  "name": "Pickers' Row",
+  "asked": "Develop battlefield salvage, damaged artifact appraisal, ownership investigation, repair commissions and meaningful ethical decisions."
+ },
+ {
+  "n": 321,
+  "land": "BATTLEFIELD OF FALLEN GODS",
+  "name": "The Sappers' Town",
+  "asked": "Create a genuine underground exploration area with twelve distinct rooms, interconnected passages, navigation clues and historical discoveries."
+ },
+ {
+  "n": 322,
+  "land": "BATTLEFIELD OF FALLEN GODS",
+  "name": "The Parley Table",
+  "asked": "Allow investigation from both sides of the table. Develop contrasting memories and choices that uncover different interpretations of events."
+ },
+ {
+  "n": 323,
+  "land": "BATTLEFIELD OF FALLEN GODS",
+  "name": "The Straw Army",
+  "asked": "Implement real formation practice and multi-target technique training. Manage the 300 straw soldiers efficiently."
+ },
+ {
+  "n": 324,
+  "land": "BATTLEFIELD OF FALLEN GODS",
+  "name": "The Washing Stone",
+  "asked": "Allow appropriate cleansing of recovered items, investigation of their previous owners and supernatural appearances."
+ },
+ {
+  "n": 325,
+  "land": "BATTLEFIELD OF FALLEN GODS",
+  "name": "The Shrine of Both Armies",
+  "asked": "Create functioning dual altars, different offerings, historical records and a bell with two meaningful interactions."
+ },
+ {
+  "n": 326,
+  "land": "BATTLEFIELD OF FALLEN GODS",
+  "name": "The Roll Call",
+  "asked": "Develop the wind-carried names, returning spirits and identification of the missing soldier. Provide visual access to spoken information."
+ },
+ {
+  "n": 327,
+  "land": "BATTLEFIELD OF FALLEN GODS",
+  "name": "The Letter Cart",
+  "asked": "Make the cart travel and support actual delivery requests. Remember previously delivered letters and update recipients."
+ },
+ {
+  "n": 328,
+  "land": "BATTLEFIELD OF FALLEN GODS",
+  "name": "Second Planting",
+  "asked": "Implement physical fields, soil recovery, unusual crops, night dangers and investigation of the unexpected growth."
+ },
+ {
+  "n": 329,
+  "land": "BATTLEFIELD OF FALLEN GODS",
+  "name": "The Dogs of the Left Wing",
+  "asked": "Physically represent patrols through the gorge. Add tracking, following the dogs, animal relationships and discovering forgotten military positions."
+ },
+ {
+  "n": 330,
+  "land": "BATTLEFIELD OF FALLEN GODS",
+  "name": "The House of the Ninth Wick",
+  "asked": "Develop specialist lamps, flame investigation, spiritual rituals and the history of the ninth wick."
+ },
+ {
+  "n": 331,
+  "land": "BATTLEFIELD OF FALLEN GODS",
+  "name": "Banner’s Rest",
+  "asked": "Create a proper expedition settlement with quartermaster supplies, memorial items, equipment repairs, battlefield maps and guidance towards major enemies."
+ },
+ {
+  "n": 332,
+  "land": "BATTLEFIELD OF FALLEN GODS",
+  "name": "The Iron Line",
+  "asked": "Develop salvaging black iron, identifying valuable metal, processing materials and commissions from distant smithies."
+ },
+ {
+  "n": 333,
+  "land": "BATTLEFIELD OF FALLEN GODS",
+  "name": "Last Well",
+  "asked": "Make the water supply important to the settlement. Add collection, protection, purification and investigation of its source."
+ },
+ {
+  "n": 334,
+  "land": "BATTLEFIELD OF FALLEN GODS",
+  "name": "The sweeping",
+  "asked": "Provide communal grave maintenance, recognition of previously identified individuals and an appropriate quiet remembrance opportunity."
+ },
+ {
+  "n": 335,
+  "land": "BATTLEFIELD OF FALLEN GODS",
+  "name": "The day for quarrels",
+  "asked": "Allow residents to present disputes that the player can investigate and mediate. Provide different resolutions and consequences."
+ },
+ {
+  "n": 336,
+  "land": "BATTLEFIELD OF FALLEN GODS",
+  "name": "One cake, cut in two",
+  "asked": "Implement shared festival offerings connected to both armies. Include returning conversations and appropriate remembrance."
+ },
+ {
+  "n": 337,
+  "land": "BATTLEFIELD OF FALLEN GODS",
+  "name": "Battlefield rumours",
+  "asked": "Include clues about dangerous residual formations, powerful enemies, forgotten tunnels, lost artifacts and martial inheritance opportunities."
+ },
+ {
+  "n": 338,
+  "land": "THE SOUTHERN WILDS",
+  "name": "The Tents of Long Grass",
+  "asked": "Make the seasonal camp genuinely move between planned locations. Include herding, tribal traditions, wrestling, trading, guest rights and temporary accommodation."
+ },
+ {
+  "n": 339,
+  "land": "THE SOUTHERN WILDS",
+  "name": "The Herder's Count",
+  "asked": "Create a physical investigation of the 140 stones and seven rings. Connect them to herd history and changing seasonal movement."
+ },
+ {
+  "n": 340,
+  "land": "THE SOUTHERN WILDS",
+  "name": "Broken Oath Cove",
+  "asked": "Develop the three ships and tavern into an operational hidden harbour. Support smuggling investigations, oath disputes, nautical trading and unusual missions."
+ },
+ {
+  "n": 341,
+  "land": "THE SOUTHERN WILDS",
+  "name": "The Drum Holes",
+  "asked": "Build all five linked caves. Make vibration and resonance meaningful. Include visible environmental responses and investigateable hidden spaces."
+ },
+ {
+  "n": 342,
+  "land": "THE SOUTHERN WILDS",
+  "name": "Shellback Strand",
+  "asked": "Physically represent nesting creatures, hatchling protection, wildlife observation and appropriately timed coastal encounters."
+ },
+ {
+  "n": 343,
+  "land": "THE SOUTHERN WILDS",
+  "name": "The Hall of Shared Breath",
+  "asked": "Develop this into a major beast cultivation institution. Include healing pens, actual books, beast communication, bonding, instruction and advanced specialist techniques."
+ },
+ {
+  "n": 344,
+  "land": "THE SOUTHERN WILDS",
+  "name": "The Root Sage's Tree",
+  "asked": "Create a memorable master encounter, individual teaching, meditation and an advanced nature cultivation opportunity."
+ },
+ {
+  "n": 345,
+  "land": "THE SOUTHERN WILDS",
+  "name": "The Silent Sawyard",
+  "asked": "Develop the nine abandoned buildings, old production records, environmental changes and appropriate restoration opportunities."
+ },
+ {
+  "n": 346,
+  "land": "THE SOUTHERN WILDS",
+  "name": "Upperleaf",
+  "asked": "Sixty buildings on nine trees warrant a substantial settlement. Include vertical navigation, elevators, homes, specialist markets, professional facilities and meaningful use of all eight bridges."
+ },
+ {
+  "n": 347,
+  "land": "THE SOUTHERN WILDS",
+  "name": "Cord's End",
+  "asked": "Implement cord making, dyeing, specialist materials and relationships connected to ceremonial cords and prior events."
+ },
+ {
+  "n": 348,
+  "land": "THE SOUTHERN WILDS",
+  "name": "The Gallery of Hands",
+  "asked": "Create actual visible handprints, observation puzzles, shifting perspective and historical or spiritual investigation."
+ },
+ {
+  "n": 349,
+  "land": "THE SOUTHERN WILDS",
+  "name": "The Swallowing Green",
+  "asked": "Make the moss-covered water physically navigable through clues, poles and bird behaviour. Provide safe failure recovery."
+ },
+ {
+  "n": 350,
+  "land": "THE SOUTHERN WILDS",
+  "name": "Honeyglass Bank",
+  "asked": "Develop amber identification, preserving unusual inclusions, appraisal, crafting and investigation of potentially living material."
+ },
+ {
+  "n": 351,
+  "land": "THE SOUTHERN WILDS",
+  "name": "The Walking Grove",
+  "asked": "Implement a moving or changing grove with consistent location persistence. Allow players to follow, investigate and learn its movement pattern."
+ },
+ {
+  "n": 352,
+  "land": "THE SOUTHERN WILDS",
+  "name": "The Barrow of the Wood's Bride",
+  "asked": "Build four distinct living rooms, a functional loom, investigation of textile patterns and connections to the Paper Procession."
+ },
+ {
+  "n": 353,
+  "land": "THE SOUTHERN WILDS",
+  "name": "The Honey Hunters",
+  "asked": "Implement rope-assisted gathering, smoke preparation, honey harvesting, sharing the proceeds and trading with specialist kitchens."
+ },
+ {
+  "n": 354,
+  "land": "THE SOUTHERN WILDS",
+  "name": "The Oyster Racks",
+  "asked": "Resolve the missing water. Develop oyster farming, harvesting, pearl appraisal and specialist coastal commerce."
+ },
+ {
+  "n": 355,
+  "land": "THE SOUTHERN WILDS",
+  "name": "Redcord Watch",
+  "asked": "Develop a functioning forest boundary post, specialist supplies, forest guides, warnings and hunting requests."
+ },
+ {
+  "n": 356,
+  "land": "THE SOUTHERN WILDS",
+  "name": "Cordhaven",
+  "asked": "Make the harbour operational with berths, passenger transport, cargo, ships, markets and local opportunities."
+ },
+ {
+  "n": 357,
+  "land": "THE SOUTHERN WILDS",
+  "name": "Reedmere",
+  "asked": "Add reed gathering, seasonal resource management, weaving products and local wildlife observations."
+ },
+ {
+  "n": 358,
+  "land": "THE SOUTHERN WILDS",
+  "name": "The night of the moon",
+  "asked": "Visibly illuminate the canopy settlement. Allow visits between households, moon observation and appropriate cultivation opportunities."
+ },
+ {
+  "n": 359,
+  "land": "THE SOUTHERN WILDS",
+  "name": "Wrestling day",
+  "asked": "Implement actual wrestling or a meaningful martial contest with different opponents, training and reputation."
+ },
+ {
+  "n": 360,
+  "land": "THE SOUTHERN WILDS",
+  "name": "Harbour day",
+  "asked": "Create a scheduled regional market with visiting vessels, unusual resources, maritime competitions and passenger opportunities."
+ },
+ {
+  "n": 361,
+  "land": "THE SOUTHERN WILDS",
+  "name": "Southern Wilds rumours",
+  "asked": "Include moving camp positions, hidden forest routes, ancient trees, spirit beast behaviour and specialist tribal knowledge."
+ },
+ {
+  "n": 362,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "The Pill Terraces",
+  "asked": "Develop all five terraces into a substantial alchemy destination. Add independent pill refining, specialist instructors, ingredients, commissions, identification and practice facilities."
+ },
+ {
+  "n": 363,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "The Ember Vents",
+  "asked": "Implement physically visible vent cycles, appropriate heat-resistant gathering, environmental prediction and fire cultivation."
+ },
+ {
+  "n": 364,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "Salamander's Ember Tomb",
+  "asked": "Develop the sealed entrance, ancient fire records, salamander-related investigation, appropriate challenges and an earned inheritance opportunity."
+ },
+ {
+  "n": 365,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "The Grotto Door",
+  "asked": "Make the changing light, entrance and ledge physically meaningful. Include formation observation and investigateable traces of previous visitors."
+ },
+ {
+  "n": 366,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "The Ash Painter's House",
+  "asked": "Implement pigment gathering, ash identification, portrait commissions and investigation of what the cleaned wall reveals."
+ },
+ {
+  "n": 367,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "The Throat",
+  "asked": "Repair access. Develop the nine posts into progressive heat and spiritual pressure challenges with safe withdrawal and recorded progress."
+ },
+ {
+  "n": 368,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "Warm Snow Hermitage",
+  "asked": "Develop contrasting snow and ash cultivation, silent retreat, specialist meditation and meaningful interaction with the residents."
+ },
+ {
+  "n": 369,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "Ash Crane Rookery",
+  "asked": "Physically represent the cranes and nests. Include patient observation, identifying unusual behaviour and appropriate seasonal changes."
+ },
+ {
+  "n": 370,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "The Barefoot Mile",
+  "asked": "Develop staged body tempering progression. Allow players to train independently, recognise their limits and build toward completing the route without repetitive forced failure."
+ },
+ {
+  "n": 371,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "Ashen Wanderers' Fire",
+  "asked": "Create a living travelling camp with cooking, guard duty, hunting information, specialist encounters and connections to the group's history."
+ },
+ {
+  "n": 372,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "Twin Basin Baths",
+  "asked": "Make temperature cycles, medicinal bathing, physical recovery and appropriate body tempering functional. Include actual room and bathing services."
+ },
+ {
+  "n": 373,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "Leeward",
+  "asked": "Develop specialist tea production, ash protection, harvesting, brewing quality and commerce with other regions."
+ },
+ {
+  "n": 374,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "False Light Shore",
+  "asked": "Create functional beacon controls, investigation of misleading lights, rescue opportunities and lasting effects when the beacon is extinguished."
+ },
+ {
+  "n": 375,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "The Buyers’ Yard",
+  "asked": "Implement ingredient evaluation, weighing, buying and selling to Hundred Pills, supply requests and priority access through reputation."
+ },
+ {
+  "n": 376,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "The Sick House",
+  "asked": "Develop actual healing services, illness and injury recovery, medicinal assistance, training and interactions with recovering disciples."
+ },
+ {
+  "n": 377,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "The Outer Court",
+  "asked": "Provide appropriate apprentice work, dormitories, meals, introductory alchemy training, resource allocation and examination preparation."
+ },
+ {
+  "n": 378,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "The Thousand Furnaces",
+  "asked": "Make this a major alchemy facility. Provide different furnace qualities, rental arrangements, specialist flames, independent refining, commissions and advanced instruction."
+ },
+ {
+  "n": 379,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "The Herb Terraces",
+  "asked": "Implement planting, growing, irrigation, ash protection, harvesting, specialist cultivation and a personal herb plot where earned."
+ },
+ {
+  "n": 380,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "The Testing Court",
+  "asked": "Implement pill identification, quality examination, controlled fantasy testing and professional assessment. Explain risks before an action."
+ },
+ {
+  "n": 381,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "The Elders’ Court",
+  "asked": "Add advanced alchemy mentorship, specialist commissions, research, appropriate restricted recipes and investigation of the memorial bottles."
+ },
+ {
+  "n": 382,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "The Flame Vault",
+  "asked": "Develop restricted spiritual flames, appropriate access requirements, specialist cultivation, controlled challenges and meaningful refining opportunities."
+ },
+ {
+  "n": 383,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "Cinderforge City",
+  "asked": "Expand the city's two bespoke activities substantially. Develop a major industrial and alchemical city with smithies, foundries, auction houses, specialist merchants and working residential districts."
+ },
+ {
+  "n": 384,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "Slagfoot",
+  "asked": "Implement ore smelting, slag examination, refining quality, specialist production and training from the smelter."
+ },
+ {
+  "n": 385,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "Cooling Ford",
+  "asked": "Develop recovery after heat exposure, travellers' facilities, water collection and specialist cooling materials."
+ },
+ {
+  "n": 386,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "Emberhook",
+  "asked": "Develop specialist hunting, collection, beast behaviour, appropriate protection and local medicinal trade."
+ },
+ {
+  "n": 387,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "Saltash",
+  "asked": "Implement ash and salt harvesting, grading, processing, specialist trade and investigation of unusual tracks."
+ },
+ {
+  "n": 388,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "The brewing contest",
+  "asked": "Create a real alchemy competition that evaluates appropriate existing profession statistics, ingredient choices, quality and technique."
+ },
+ {
+  "n": 389,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "The leaving at Ash Crane Rookery",
+  "asked": "Represent a visible crane migration. Include visitors, observation positions, environmental changes and memorable returning encounters."
+ },
+ {
+  "n": 390,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "The first leaf at Leeward",
+  "asked": "Make the first spring harvest visible and interactive. Include rare tea production, brewing, trade and appropriate relationships."
+ },
+ {
+  "n": 391,
+  "land": "SCORCHED EMBER WASTES",
+  "name": "Ember Wastes rumours",
+  "asked": "Provide actionable information about specialist furnaces, unusual flames, rare ingredients, dangerous vents, tournaments and ancient volcanic discoveries."
+ },
+ {
+  "n": 392,
+  "land": "LEVIATHAN COAST",
+  "name": "The Sheltered Garden",
+  "asked": "Develop the garden's protective mechanism, pollination, specialist plants and the investigation of the unusual gardener."
+ },
+ {
+  "n": 393,
+  "land": "LEVIATHAN COAST",
+  "name": "Driftrow",
+  "asked": "Implement driftwood collection, practical carpentry, building repairs, boat materials and visible settlement improvements."
+ },
+ {
+  "n": 394,
+  "land": "LEVIATHAN COAST",
+  "name": "The Ship on the Hill",
+  "asked": "Build an accessible hull with distinct compartments, wheel, crew quarters, hold and investigation into how it arrived there."
+ },
+ {
+  "n": 395,
+  "land": "LEVIATHAN COAST",
+  "name": "The Woman Who Fishes Without a Line",
+  "asked": "Make patient observation unlock a genuine advanced fishing or water comprehension opportunity. Preserve the unusual technique and understated encounter."
+ },
+ {
+  "n": 396,
+  "land": "LEVIATHAN COAST",
+  "name": "The Weighing House",
+  "asked": "Implement working scales, fish appraisals, disputed weights, specialist trading and assessment of salvaged maritime goods."
+ },
+ {
+  "n": 397,
+  "land": "LEVIATHAN COAST",
+  "name": "The House Under the Pines",
+  "asked": "Develop the six buildings, maritime records, family relationships, investigation of the leviathan encounter and the return to the sea."
+ },
+ {
+  "n": 398,
+  "land": "LEVIATHAN COAST",
+  "name": "The Shed Skins",
+  "asked": "Correct the impossible observer condition. Physically represent the warm pools, appropriate creatures and investigation of the shed skins."
+ },
+ {
+  "n": 399,
+  "land": "LEVIATHAN COAST",
+  "name": "The Third-Tide Cave",
+  "asked": "Implement a real tidal entrance with clear timing information, safe escape and meaningful exploration of the cavern."
+ },
+ {
+  "n": 400,
+  "land": "LEVIATHAN COAST",
+  "name": "The Street Behind the Gate",
+  "asked": "Create the submerged street, maintained lamps, underwater movement, accessible interiors and historical investigation."
+ },
+ {
+  "n": 401,
+  "land": "LEVIATHAN COAST",
+  "name": "Standing Water",
+  "asked": "Make the twelve surf posts into a progressive water-based body training and balance course. Add independent practice and personal progress."
+ },
+ {
+  "n": 402,
+  "land": "LEVIATHAN COAST",
+  "name": "Blue Fire on the Pines",
+  "asked": "Represent the unusual lights visibly. Develop weather observation, warning Gullwatch, spiritual investigation and appropriate environmental danger."
+ },
+ {
+  "n": 403,
+  "land": "LEVIATHAN COAST",
+  "name": "The Man Who Owes a Boat",
+  "asked": "Ensure the multi-stage boat construction visibly progresses. Connect Driftrow materials, ownership, naming, apology and the completed launch."
+ },
+ {
+  "n": 404,
+  "land": "LEVIATHAN COAST",
+  "name": "Tidewatch Harbour",
+  "asked": "Develop a major maritime hub with deep-sea fishing, ship transport, specialist meals, passenger travel, nautical supplies and regional trade."
+ },
+ {
+  "n": 405,
+  "land": "LEVIATHAN COAST",
+  "name": "Ribstead",
+  "asked": "Implement bone carving, specialist accessories, household decoration, investigation of enormous remains and appropriate crafting commissions."
+ },
+ {
+  "n": 406,
+  "land": "LEVIATHAN COAST",
+  "name": "Dewfield",
+  "asked": "Correct lotus placement. Develop coastal agriculture, water management, medicinal lotus production and links to nearby settlements."
+ },
+ {
+  "n": 407,
+  "land": "LEVIATHAN COAST",
+  "name": "Saltgrass",
+  "asked": "Implement tidal harvesting, specialist coastal ingredients, timing information and regional cooking opportunities."
+ },
+ {
+  "n": 408,
+  "land": "LEVIATHAN COAST",
+  "name": "Stoneshelf",
+  "asked": "Develop identification of wet stones, jade appraisal, cutting practice, mineral knowledge and specialist trading."
+ },
+ {
+  "n": 409,
+  "land": "LEVIATHAN COAST",
+  "name": "Gullwatch",
+  "asked": "Make the lookout purposeful. Allow identifying approaching ships, coastal threats, rescue opportunities and following unusual lights."
+ },
+ {
+  "n": 410,
+  "land": "LEVIATHAN COAST",
+  "name": "A house goes up at Driftrow",
+  "asked": "Show an actual construction event with delivered materials, physical building stages and meaningful recognition for assistance."
+ },
+ {
+  "n": 411,
+  "land": "LEVIATHAN COAST",
+  "name": "The crew comes aboard",
+  "asked": "Make the hill ship visibly occupied during the festival. Allow participation in historical crew routines and investigation through returning visitors."
+ },
+ {
+  "n": 412,
+  "land": "LEVIATHAN COAST",
+  "name": "Market on the pier",
+  "asked": "Create a temporary fish and maritime market with changing catches, appraisals, unusual goods and visiting merchants."
+ },
+ {
+  "n": 413,
+  "land": "LEVIATHAN COAST",
+  "name": "Leviathan Coast rumours",
+  "asked": "Include tides, sea beasts, hidden caves, unusual fishing opportunities, ship movements and mystery discoveries. Avoid spoiling the emotional leviathan resolution."
+ },
+ {
+  "n": 414,
+  "land": "MIRAGE SANDS",
+  "name": "Yongsha, the City Under",
+  "asked": "Forty accessible rooms deserve a major archaeological exploration experience. Create distinct districts, records, workshops, hidden chambers, ancient formations and progressive discoveries. Make navigation understandable underground."
+ },
+ {
+  "n": 415,
+  "land": "MIRAGE SANDS",
+  "name": "The Second Oasis",
+  "asked": "Implement its appearance and disappearance through actual conditions. Provide observable clues, investigation, spiritual perception and an appropriate reason to return."
+ },
+ {
+  "n": 416,
+  "land": "MIRAGE SANDS",
+  "name": "The Nine-Chain Kiln",
+  "asked": "Physically represent the chains, resonance and prisoner interaction. Ensure players understand karma costs before accepting a lesson. Provide a genuine refusal option."
+ },
+ {
+  "n": 417,
+  "land": "MIRAGE SANDS",
+  "name": "The Red Awning People",
+  "asked": "Implement a substantial caravan camp with camels, tents, loading, travel arrangements, guest rights, trading and relationships."
+ },
+ {
+  "n": 418,
+  "land": "MIRAGE SANDS",
+  "name": "The House of Unpoured Glass",
+  "asked": "Develop glass production, specialist materials, furnace operation, valuable products and investigation of unusual transparent or incomplete structures."
+ },
+ {
+  "n": 419,
+  "land": "MIRAGE SANDS",
+  "name": "The Sand Reader's Tower",
+  "asked": "Build the actual four-floor tower, internal stairs and observation deck. Implement celestial observation, shadow investigation and the supplied glass equipment."
+ },
+ {
+  "n": 420,
+  "land": "MIRAGE SANDS",
+  "name": "The Dune That Runs",
+  "asked": "Represent shifting sand, wind conditions and the bell challenge. Provide a meaningful movement and endurance opportunity."
+ },
+ {
+  "n": 421,
+  "land": "MIRAGE SANDS",
+  "name": "The Cool Cellar",
+  "asked": "Build the nine underground rooms. Implement afternoon rest, storage, actual playable or strategic chess encounters and social activities."
+ },
+ {
+  "n": 422,
+  "land": "MIRAGE SANDS",
+  "name": "The Court of Small Foxes",
+  "asked": "Implement fox behaviour, peaceful entry requirements, appropriate gifts, illusion detection, trust progression and hidden discoveries."
+ },
+ {
+  "n": 423,
+  "land": "MIRAGE SANDS",
+  "name": "The Water Under the Sand",
+  "asked": "Two kilometres of tunnels and seven shafts need proper navigation, functional lifts, water flow, maintenance tasks, hidden passages and multiple safe exits."
+ },
+ {
+  "n": 424,
+  "land": "MIRAGE SANDS",
+  "name": "The Diggers' Camp",
+  "asked": "Provide the required physical pits and working winch. Implement excavation, historical appraisal, genuine and counterfeit artifacts, specialist translation and meaningful ownership decisions."
+ },
+ {
+  "n": 425,
+  "land": "MIRAGE SANDS",
+  "name": "Ninewells Oasis",
+  "asked": "Resolve the obstructed approach. Develop day and night services, actual wells, water distribution, lodging, market activity and desert expedition preparation."
+ },
+ {
+  "n": 426,
+  "land": "MIRAGE SANDS",
+  "name": "Palm Gate",
+  "asked": "Implement caravan entry, camel registration, missing passengers, transport opportunities and investigations of unusual arrivals."
+ },
+ {
+  "n": 427,
+  "land": "MIRAGE SANDS",
+  "name": "Potters’ Shade",
+  "asked": "Develop specialist cooling ceramics, functional water containers, pottery training and trading connections to the Blue Bowl Kiln."
+ },
+ {
+  "n": 428,
+  "land": "MIRAGE SANDS",
+  "name": "Glasswind",
+  "asked": "Implement specialist sand collection, grading, glassmaking supplies and trade with the House of Unpoured Glass."
+ },
+ {
+  "n": 429,
+  "land": "MIRAGE SANDS",
+  "name": "Saltferry",
+  "asked": "Develop actual raft operation and safe passage across the salt. Verify the street is physically level with its buildings."
+ },
+ {
+  "n": 430,
+  "land": "MIRAGE SANDS",
+  "name": "Green Edge",
+  "asked": "Implement irrigation scheduling, agricultural disputes, regional water rights and visible consequences for fields."
+ },
+ {
+  "n": 431,
+  "land": "MIRAGE SANDS",
+  "name": "New year under the red awning",
+  "asked": "Physically decorate the caravan camp. Include family traditions, camel preparation, shared meals and regional exchanges."
+ },
+ {
+  "n": 432,
+  "land": "MIRAGE SANDS",
+  "name": "The long shadow play",
+  "asked": "Create a visible performance with audience participation, meaningful shadow arrangements and references to regional discoveries."
+ },
+ {
+  "n": 433,
+  "land": "MIRAGE SANDS",
+  "name": "Chess at noon",
+  "asked": "Allow actual strategic participation with varied opponents, progressive difficulty and social recognition. Ensure it is more substantial than guessing an answer."
+ },
+ {
+  "n": 434,
+  "land": "MIRAGE SANDS",
+  "name": "Mirage Sands rumours",
+  "asked": "Include changing oasis information, caravan routes, buried structures, excavation rumours, astronomical conditions and merchant warnings."
+ },
+ {
+  "n": 435,
+  "land": "THE THOUSAND ISLES",
+  "name": "The Unlit Steps",
+  "asked": "Develop actual concealed boat crossings, hidden landing access, nighttime navigation and specialist relationships."
+ },
+ {
+  "n": 436,
+  "land": "THE THOUSAND ISLES",
+  "name": "Keelrest",
+  "asked": "Develop the 26-building shipyard with operational slipways, boat construction, repairs, upgrades, material trading and professional instruction. Respect existing boat ownership from Heronwatch."
+ },
+ {
+  "n": 437,
+  "land": "THE THOUSAND ISLES",
+  "name": "The House of the Quiet Oar",
+  "asked": "Develop quiet rowing, oar crafting, hidden maritime routes, relationships with Netmend and specialist travelling services."
+ },
+ {
+  "n": 438,
+  "land": "THE THOUSAND ISLES",
+  "name": "The Tide-Lock Tomb",
+  "asked": "Implement the five-room tomb with functioning tide locks, ropes, water-level changes, physical mechanisms and appropriate treasure or inheritance discoveries."
+ },
+ {
+  "n": 439,
+  "land": "THE THOUSAND ISLES",
+  "name": "The Isle with No Name",
+  "asked": "Preserve its intimate mystery. Develop tea, hospitality, repeated visits and subtle discoveries that deepen the relationship with its sole resident."
+ },
+ {
+  "n": 440,
+  "land": "THE THOUSAND ISLES",
+  "name": "The Lamp Nobody Lit",
+  "asked": "Build an operational lighthouse with readable keeper's diary, access to both rooms, lighting decisions and visible effects on maritime navigation."
+ },
+ {
+  "n": 441,
+  "land": "THE THOUSAND ISLES",
+  "name": "The Lashed Market",
+  "asked": "Make the 25 connected boats navigable. Implement specialist trade, rotating stock, unusual auctions and a safe departure before vessels separate."
+ },
+ {
+  "n": 442,
+  "land": "THE THOUSAND ISLES",
+  "name": "The Nine Posts",
+  "asked": "Create a genuine maritime movement course with wind, distance, landing precision, instructor feedback and recorded mastery."
+ },
+ {
+  "n": 443,
+  "land": "THE THOUSAND ISLES",
+  "name": "Ten Thousand Wings",
+  "asked": "Correct water placement. Physically represent bird populations efficiently, provide non-disruptive observation and preserve the moral ambiguity of the count."
+ },
+ {
+  "n": 444,
+  "land": "THE THOUSAND ISLES",
+  "name": "The Lung",
+  "asked": "Represent the tidal cave's breathing cycle, changing access, air movement and investigation of the final inscriptions."
+ },
+ {
+  "n": 445,
+  "land": "THE THOUSAND ISLES",
+  "name": "The Pearl Stair",
+  "asked": "Develop the fourteen-room submerged court into a substantial exploration area. Include progressive underwater access, spatial puzzles, ancient records and accessible alternatives for sound-related challenges."
+ },
+ {
+  "n": 446,
+  "land": "THE THOUSAND ISLES",
+  "name": "The School of Nine Sails",
+  "asked": "Make this a genuine maritime academy with sailing instruction, knot practice, navigation examinations, supervised voyages and progression to pilot."
+ },
+ {
+  "n": 447,
+  "land": "THE THOUSAND ISLES",
+  "name": "The Late Boat",
+  "asked": "Make the ferry physically appear in the correct conditions. Implement the final journey and persistently silence its bell after resolution where intended."
+ },
+ {
+  "n": 448,
+  "land": "THE THOUSAND ISLES",
+  "name": "Pearlhaven",
+  "asked": "Develop pearl farming, appraisal, jewellery production, oyster harvesting, specialist markets and access to the Pearl Palace."
+ },
+ {
+  "n": 449,
+  "land": "THE THOUSAND ISLES",
+  "name": "Goldsteps",
+  "asked": "Move the existing boat interaction to a suitable waterside location. Develop the relationship between the steps, rice supply and harbour transport."
+ },
+ {
+  "n": 450,
+  "land": "THE THOUSAND ISLES",
+  "name": "Netmend",
+  "asked": "Implement functional net repair, material purchase, net crafting, specialist fishing instruction and identification of unusual catches through damaged nets."
+ },
+ {
+  "n": 451,
+  "land": "THE THOUSAND ISLES",
+  "name": "Lotus Ring",
+  "asked": "Make the circular boat journey physically travel around the village. Develop Moon Dao contemplation, lotus gathering and investigation of the untouched centre."
+ },
+ {
+  "n": 452,
+  "land": "THE THOUSAND ISLES",
+  "name": "A launch at Keelrest",
+  "asked": "Visibly launch a vessel. Allow players and workers to participate, recognise previously constructed boats and record successful launches."
+ },
+ {
+  "n": 453,
+  "land": "THE THOUSAND ISLES",
+  "name": "Pupils against masters",
+  "asked": "Develop a genuine sailing competition with navigation, crew coordination, race results and returning rivals."
+ },
+ {
+  "n": 454,
+  "land": "THE THOUSAND ISLES",
+  "name": "The morning of the split shells",
+  "asked": "Implement oyster opening, pearl grading, specialist trading, unusual discoveries and appropriate skill-based outcomes."
+ },
+ {
+  "n": 455,
+  "land": "THE THOUSAND ISLES",
+  "name": "Thousand Isles rumours",
+  "asked": "Include weather, tides, disappearing islands, hidden landings, sailing conditions, pearl discoveries, unusual vessels and maritime threats."
+ },
+ {
+  "n": 456,
+  "land": "SHARED BUILDING TYPES",
+  "name": "Herb shop and pharmacy",
+  "asked": "Implement separate and intuitive options for:\n- Buying herbs.\n- Selling herbs.\n- Buying pills.\n- Requesting treatment.\n- Removing poison.\n- Identifying ingredients.\n- Ordering medicine.\n- Commissioning pills.\n- Asking about herb locations.\n- Researching medicinal ingredients.\n- Using the scales.\n- Preparing remedies.\n- Renting furnaces.\n- Independent alchemy.\nThe herbalist's counter, drawers, scales and furnace should each provide appropriate functionality."
+ },
+ {
+  "n": 457,
+  "land": "SHARED BUILDING TYPES",
+  "name": "Shop — cloth, pots and mixed goods",
+  "asked": "Develop specialist inventories determined by shop type, settlement, region, merchant relationships and profession. Include inspecting merchandise, commissions, specialist supplies and appropriate access to stock rooms."
+ },
+ {
+  "n": 458,
+  "land": "SHARED BUILDING TYPES",
+  "name": "Market stall",
+  "asked": "Give each stall a specific inventory and identity. Add travelling sellers, seasonal goods, regional prices, information about suppliers and appropriate customer activity. Avoid every stall opening an identical generic market."
+ },
+ {
+  "n": 459,
+  "land": "SHARED BUILDING TYPES",
+  "name": "Smithy and workshop",
+  "asked": "Implement independent forging, equipment repair, smelting, enchanting, material processing, professional instruction and NPC commissions. Connect displayed equipment, anvil, bench, vats and glue pot to meaningful actions."
+ },
+ {
+  "n": 460,
+  "land": "SHARED BUILDING TYPES",
+  "name": "Inn",
+  "asked": "Implement room rental, available rooms, different room qualities, private cultivation, sleep, meals, cooking, guest conversations, guest books and travelling encounters. Ensure rented rooms are physically usable and respected by NPCs."
+ },
+ {
+  "n": 461,
+  "land": "SHARED BUILDING TYPES",
+  "name": "Teahouse",
+  "asked": "Implement tea selection, spiritual tea benefits, independent brewing, table conversations, rumours, storytellers, performances, Dao discussions and encounters with travelling cultivators."
+ },
+ {
+  "n": 462,
+  "land": "SHARED BUILDING TYPES",
+  "name": "Auction house",
+  "asked": "Implement the catalogue, rostrum, viewing room and gallery as parts of the same functional auction system. Include inspection, appraisal, registration, bidding, consignment, specialist auctions and results."
+ },
+ {
+  "n": 463,
+  "land": "SHARED BUILDING TYPES",
+  "name": "Government hall and barracks",
+  "asked": "Implement functional notice boards, local records, permits, bounties, regional threats, maps, guards, equipment access and public requests. Weapon racks should obey ownership restrictions."
+ },
+ {
+  "n": 464,
+  "land": "SHARED BUILDING TYPES",
+  "name": "Cultivators’ halls",
+  "asked": "Develop professional registration, examination, advancement, crafting stations, research shelves, commissions, specialist teachers and appropriate trade union functions."
+ },
+ {
+  "n": 465,
+  "land": "SHARED BUILDING TYPES",
+  "name": "Halls called arenas",
+  "asked": "This requires substantial improvement.\nThe player must be able to:\n- Enter the ring.\n- Challenge opponents.\n- Practise against training equipment.\n- Train techniques.\n- Participate in safe sparring.\n- Enter competitions.\n- Observe matches.\n- Obtain instruction.\n- Improve rankings.\n- Review personal performance.\nLooking at a ring and reading a scoreboard is insufficient."
+ },
+ {
+  "n": 466,
+  "land": "SHARED BUILDING TYPES",
+  "name": "Shrine and temple",
+  "asked": "Implement incense, offerings, meditation, blessings, spiritual purification, religious teachings, fortune slips, temple ceremonies, pilgrimage and appropriate karma-related interactions.\nEach shrine should reflect its own identity and purpose."
+ },
+ {
+  "n": 467,
+  "land": "SHARED BUILDING TYPES",
+  "name": "Library and scripture tower",
+  "asked": "This is one of my highest priorities.\nImplement:\n- Browsing individual books.\n- Searching book categories.\n- Reading actual written content.\n- Reading progress.\n- Bookmarks.\n- Studying.\n- Copying.\n- Borrowing.\n- Returning books.\n- Personal collections.\n- Librarian assistance.\n- Restricted floors.\n- Sect rank restrictions.\n- Cultivation requirements.\n- Learning techniques.\n- Researching recipes.\n- Investigating locations.\n- Learning beast knowledge.\n- Ancient manuscripts.\n- Damaged books.\n- Restoration opportunities.\nA reading desk should allow reading, studying and research as well as appropriate meditation.\nThe rope at the restricted staircase should explain who may enter and provide actual access when requirements are met."
+ },
+ {
+  "n": 468,
+  "land": "SHARED BUILDING TYPES",
+  "name": "Sect halls",
+  "asked": "Make each facility appropriate to the organisation.\nImplement:\n- Sect registration.\n- Mission boards.\n- Contribution exchange.\n- Treasury.\n- Rank advancement.\n- Disciple allowances.\n- Accommodation.\n- Cultivation rooms.\n- Professional workstations.\n- Kitchens.\n- Weapon borrowing.\n- Scripture access.\n- Mentorship.\n- Training.\n- Tournaments.\n- Specialist sect opportunities.\n- Restricted facilities.\nPhysical objects and NPCs should both provide appropriate routes into these activities."
+ },
+ {
+  "n": 469,
+  "land": "SHARED BUILDING TYPES",
+  "name": "Private home",
+  "asked": "Implement knocking, permission, invitations, household conversations, relationships, meals, cooking, looms, appropriate household work, private storage and personal histories.\nWhere relationships permit, allow guest accommodation.\nDo not allow unrestricted access to beds, chests or belongings.\nDevelop furniture acquisition and the ability to display meaningful possessions in player-owned residences."
+ },
+ {
+  "n": 470,
+  "land": "SHARED BUILDING TYPES",
+  "name": "Farmhouse, yard and field",
+  "asked": "Implement functional wells, troughs, gates, planting, watering, harvesting, livestock care, agricultural instruction, household meals, production commissions and appropriate spiritual farming.\nDifferent crops and livestock should reflect the local biome."
+ },
+ {
+  "n": 471,
+  "land": "SHARED BUILDING TYPES",
+  "name": "Barn, shed, mill and granary",
+  "asked": "Implement storage, grain processing, milling, flour production, equipment repair, livestock supplies, delivery work, accessible lofts and specialist production.\nKeep private stock protected.\nA millstone should process suitable materials, with the kitchen able to use its products afterwards."
+ },
+ {
+  "n": 472,
+  "land": "SHARED BUILDING TYPES",
+  "name": "Caverns",
+  "asked": "Develop meaningful differences between ordinary caverns, mines, cultivation retreats, ancient residences and beast dens.\nSupport:\n- Meditation.\n- Seclusion.\n- Mining.\n- Spiritual perception.\n- Water collection.\n- Rare resources.\n- Hidden chambers.\n- Ancient inscriptions.\n- Formation investigation.\n- Appropriate beast encounters.\n- Establishing a personal cultivation retreat where permitted.\nThe stone mat, spring and rock face should provide genuinely appropriate interactions."
+ }
+]

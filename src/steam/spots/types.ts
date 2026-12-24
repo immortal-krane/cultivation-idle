@@ -6,6 +6,7 @@
 // A place that teaches, with ranks and bouts, is a School (schools/types.ts), as Willow Staff Hall is.
 import type { CraftId, CraftRank, LeftKind } from '../../data/steamCrafts';
 import type { Hours } from '../tasks/types';
+import type { MoreWork } from '../works/types';
 
 /** Something they must have done. A step of standing asks for several, and never for the same twice. */
 export type Ask =
@@ -24,6 +25,19 @@ export type Ask =
   | { owns: 'house' | 'boat' }
   | { used: string }              // the keepsake of this task was shown, used or put up (tasks/types.ts, KeepUse)
   | { set: string; of: number }   // has so many keepsakes of this set
+  // What the second layer keeps (works/types.ts, data/steamWorks.ts)
+  | { bond: string; of: number }    // how close this person of the place (by their id here) or this kept animal (by its own) is: 1 Acquaintance to 5 Family
+  | { knows: string }               // a topic, learned from a book, a person or a place anywhere
+  | { course: string; tier: number } // a course's tier reached: the task's whole id, 1 is the first
+  | { rung: string; of: number }    // so many opponents of this ladder beaten
+  | { depth: string; of: number }   // a ground understood so deep
+  | { eye: string; of: number }     // an eye of this rank: 1 to 3
+  | { lent: string }                // has this lent thing now
+  | { studied: string }             // a book studied to its end
+  | { won: string }                 // has won this contest at least once
+  | { supplied: string; of: number } // how well a house knows them for their goods: 1 to 3
+  | { season: 'spring' | 'summer' | 'autumn' | 'winter' }
+  | { stop: string; at: string }    // this moving place (by its roam's id) stands at this stop today
   | { event: string };            // it is that day (living/types.ts); living/run.ts writes it, no draft of a place does
 
 /** What somebody keeps. The first nine are pages the website has, opened by whoever serves them in a town. */
@@ -53,6 +67,8 @@ export type Work = { label?: string; when?: Ask[] } & (
   | { is: 'house' }
   /** Where their own boat lies, and is worked on: its three changes. At any landing the client itself offers the crossing. */
   | { is: 'boat' }
+  /** What the second layer adds: courses, ladders, orders, libraries and the rest. */
+  | MoreWork
 );
 
 export interface Line { says: string; when?: Ask[]; hours?: Hours; sky?: string[] }

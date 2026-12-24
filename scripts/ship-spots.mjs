@@ -16,6 +16,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = 'src/steam/spots/shipped.ts';
 const ROOMS_OUT = 'src/steam/rooms/shipped.ts';
 const LIVING_OUT = 'src/steam/living/shipped.ts';
+const DEFS_OUT = 'src/steam/works/shipped.ts';
 
 /** Everything the writers have left, read as the game's own build reads it. */
 export async function readDrafts(files = ['src/steam/spots/list.ts']) {
@@ -43,6 +44,13 @@ export const SHIPPED_FLUTE = '${flute}';
 `;
 };
 
+export const defsText = (defs) => `// The definitions of the second layer whose words the owner has read: this is all the game's engine knows of them.
+// Written by \`node scripts/ship-spots.mjs\` from the drafts and the lists in spots/list.ts. Do not edit it.
+import type { Defs } from './types';
+
+export const SHIPPED_DEFS: Defs = ${JSON.stringify(defs, null, 2)};
+`;
+
 export const roomText = (rooms) => `// The kinds of building whose words the owner has read: this is all the game's engine knows of them.
 // Written by \`node scripts/ship-spots.mjs\` from uses.ts and the list APPROVED_ROOMS in spots/list.ts. Do not edit it.
 import type { RoomKind } from './types';
@@ -63,7 +71,10 @@ export const SHIPPED_TELLERS: string[] = ${JSON.stringify(tellers, null, 2)};
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [drafts, list, living] = await readDrafts(['src/steam/spots/list.ts', 'src/steam/living/list.ts']);
   const broken = drafts.flatMap((d) => d.broken);
-  const all = { spots: drafts.flatMap((d) => d.spots), tasks: drafts.flatMap((d) => d.tasks) };
+  const layer = await list.loadMore();
+  const all = { spots: drafts.flatMap((d) => d.spots), tasks: drafts.flatMap((d) => d.tasks), more: layer.flatMap((m) => m.more) };
+  const unread = layer.filter((m) => m.broken.length).flatMap((m) => m.broken);
+  if (unread.length && list.APPROVED_MORE.length) { console.error(unread.join('\n'), '\nnothing was written.'); process.exit(1); }
   const ship = list.approvedOf(all);
   const missing = list.APPROVED.filter((id) => !ship.spots.some((x) => x.id === id));
   // A land its writer has not finished keeps no other land back, unless something of it is approved.
@@ -76,7 +87,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   for (const x of list.waitsFor(all)) console.log(`note: ${x}`);
   const rooms = list.approvedRooms(), days = living.approvedLiving();
   for (const x of living.livingWaits()) console.log(`note: ${x}`);
-  if (!process.argv.includes('--check')) { writeFileSync(join(ROOT, OUT), text(ship)); writeFileSync(join(ROOT, ROOMS_OUT), roomText(rooms)); writeFileSync(join(ROOT, LIVING_OUT), livingText(days)); }
+  if (!process.argv.includes('--check')) { writeFileSync(join(ROOT, OUT), text(ship)); writeFileSync(join(ROOT, ROOMS_OUT), roomText(rooms)); writeFileSync(join(ROOT, LIVING_OUT), livingText(days)); writeFileSync(join(ROOT, DEFS_OUT), defsText(list.shippedDefs(all.more, rooms))); }
   console.log(`${process.argv.includes('--check') ? 'would ship' : `${OUT}:`} ${ship.spots.length} of ${all.spots.length} places, ${ship.tasks.length} activities, ${ship.tunes.length} tunes, ${rooms.length} kinds of building, ${days.events.length} days, hearsay of ${days.rumours.length} places`);
   process.exit(0);
 }

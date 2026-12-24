@@ -65,6 +65,7 @@ import { SECT_BY_ID } from '../../data/sects';
 import { addStat, createInitialState, type GameContext, type GameState, type LifeStory, type LifetimeRecord, type ModifierTotals, type PastLife } from '../state';
 import { amount } from '../numText';
 import { wallClock } from '../clock';
+import { worldAfterRebirth } from './world/state';
 
 // Lifespan, death and reincarnation. See docs/SPEC.md (M7) §1–2.
 
@@ -495,7 +496,7 @@ export function rebirthState(old: GameState): GameState | null {
     // Books read and places looked into are not new to them again. The people of this life knew somebody else.
     known: knownAfterRebirth(old),
     // What was left to ripen goes on ripening, and a house and a boat stand where they stood.
-    kept: structuredClone(old.kept),
+    kept: { ...structuredClone(old.kept), world: worldAfterRebirth(old.kept.world) },
     stats: old.stats,
     // A second life must not re-earn the map. See the note in src/data/unlocks.ts.
     // Nor read every page's introduction again: beginTutorial keeps the list for a later life.

@@ -14,11 +14,23 @@ import type { Task } from '../tasks/types';
 import { FLUTE, TUNES } from '../tunes';
 import type { Tune } from '../tunes.types';
 import type { Spot } from './types';
+import { ROOM_DEFS } from '../rooms/more';
+import { defsOf, emptyDefs } from '../works/defs';
+import { DEF_LISTS } from '../works/types';
+import { withMore } from '../works/merge';
+import type { Defs, More } from '../works/types';
 
 /** The places whose words the owner has read and said yes to. */
 export const APPROVED: string[] = [
   'willowmere:tipsyHeron', // 24 December 2026, docs/world-plan/TIPSY-HERON-TO-READ.md
   'willowmere:gooseDroverAtNight', // 24 December 2026, docs/world-plan/GOOSE-DROVER-TO-READ.md
+];
+
+/**
+ * The places whose SECOND layer they have said yes to as well (more/<land>.ts, docs/world-plan/improve/HOW.md). What a place got first
+ * can be in the game without it, word for word as it was read; the second never without the first.
+ */
+export const APPROVED_MORE: string[] = [
 ];
 
 /**
@@ -36,8 +48,47 @@ export const APPROVED_ROOMS: string[] = [
 ];
 export const approvedRooms = (all: RoomKind[] = ROOM_KINDS, approved: string[] = APPROVED_ROOMS): RoomKind[] => all.filter((k) => approved.includes(k.id));
 
+/** Of the definitions of the houses, those that these kinds lead to, and those that these lead to in their turn. */
+export function defsFor(kinds: RoomKind[], all: Defs = ROOM_DEFS): Defs {
+  const out = emptyDefs();
+  for (let text = JSON.stringify(kinds), grew = true; grew;) {
+    grew = false;
+    for (const k of DEF_LISTS) for (const d of all[k] as { id: string }[]) if (!(out[k] as { id: string }[]).includes(d) && text.includes(JSON.stringify(d.id))) { (out[k] as unknown[]).push(d); text += JSON.stringify(d); grew = true; }
+  }
+  return out;
+}
+/** Everything defined that may ship: of places with both their yeses, and of the kinds of house. */
+export function shippedDefs(more: More[], rooms: RoomKind[] = approvedRooms()): Defs {
+  const out = approvedDefs(more), house = defsFor(rooms);
+  for (const k of DEF_LISTS) (out[k] as unknown[]).push(...house[k]);
+  return out;
+}
+
 /** One land as its writer left it. `broken`: why a file of it could not be read at all. */
 export interface LandDraft { land: string; spots: Spot[]; tasks: Task[]; broken: string[] }
+
+/** One file of the second layer. `broken`: why it could not be read at all. */
+export interface MoreDraft { file: string; more: More[]; broken: string[] }
+const MORE: Record<string, () => Promise<unknown>> = import.meta.glob(['./more/*.ts', '!./more/*.test.ts']);
+/** The second layer as its writers leave it: `export const MORE: More[]` in each file. */
+export async function loadMore(): Promise<MoreDraft[]> {
+  const out: MoreDraft[] = [];
+  for (const [path, load] of Object.entries(MORE).sort(([a], [b]) => a.localeCompare(b))) {
+    const file = path.slice(path.lastIndexOf('/') + 1, -'.ts'.length);
+    try {
+      const { MORE: more } = (await load()) as { MORE?: More[] };
+      out.push(Array.isArray(more) ? { file, more, broken: [] } : { file, more: [], broken: [`more/${file}.ts has no list called MORE`] });
+    } catch (e) { out.push({ file, more: [], broken: [`more/${file}.ts cannot be read: ${e instanceof Error ? e.message : String(e)}`] }); }
+  }
+  return out;
+}
+/** Every land with its second layer laid over it. A place's new activities go to the file that has the place. */
+export function mergeDrafts(drafts: LandDraft[], more: MoreDraft[]): LandDraft[] {
+  const by = new Map(more.flatMap((m) => m.more).map((m) => [m.id, m]));
+  return drafts.map((d) => ({ ...d, spots: d.spots.map((x) => withMore(x, by.get(x.id))), tasks: [...d.tasks, ...d.spots.flatMap((x) => by.get(x.id)?.tasks ?? [])] }));
+}
+/** The definitions that may ship: those of places with both their yeses. */
+export const approvedDefs = (more: More[], approved: string[] = APPROVED, second: string[] = APPROVED_MORE): Defs => defsOf(more.filter((m) => approved.includes(m.id) && second.includes(m.id)));
 
 type Files = Record<string, () => Promise<unknown>>;
 const SPOTS: Files = import.meta.glob(['./lands/*.ts', '!./lands/*.test.ts']);
@@ -83,9 +134,9 @@ export const placeOf = (task: string): string => task.slice(0, task.lastIndexOf(
 
 export interface Shipped { spots: Spot[]; tasks: Task[]; tunes: Tune[]; flute: string }
 /** What may ship of these: approved places, what is done there, and the tunes they answer. */
-export const approvedOf = (all: { spots: Spot[]; tasks: Task[]; tunes?: Tune[] }, approved: string[] = APPROVED): Shipped => ({
-  spots: all.spots.filter((x) => approved.includes(x.id)),
-  tasks: all.tasks.filter((t) => approved.includes(placeOf(t.id))),
+export const approvedOf = (all: { spots: Spot[]; tasks: Task[]; tunes?: Tune[]; more?: More[] }, approved: string[] = APPROVED, second: string[] = APPROVED_MORE): Shipped => ({
+  spots: all.spots.filter((x) => approved.includes(x.id)).map((x) => withMore(x, second.includes(x.id) ? all.more?.find((m) => m.id === x.id) : undefined)),
+  tasks: [...all.tasks.filter((t) => approved.includes(placeOf(t.id))), ...(all.more ?? []).filter((m) => approved.includes(m.id) && second.includes(m.id)).flatMap((m) => m.tasks ?? [])],
   tunes: (all.tunes ?? TUNES).filter((t) => approved.includes(t.place)),
   flute: approved.includes(placeOf(FLUTE)) ? FLUTE : '',
 });

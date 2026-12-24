@@ -9,7 +9,8 @@ import { approvedLiving } from '../living/list';
 import { SHIPPED_EVENTS, SHIPPED_RUMOURS, SHIPPED_TELLERS } from '../living/shipped';
 import { SHIPPED_ROOMS } from '../rooms/shipped';
 import { ROOM_KINDS } from '../rooms/uses';
-import { APPROVED, APPROVED_ROOMS, approvedOf, approvedRooms, loadDrafts, waitsFor } from './list';
+import { SHIPPED_DEFS } from '../works/shipped';
+import { APPROVED, APPROVED_MORE, APPROVED_ROOMS, approvedOf, approvedRooms, loadDrafts, loadMore, shippedDefs, waitsFor } from './list';
 import { SHIPPED_FLUTE, SHIPPED_SPOTS, SHIPPED_TASKS, SHIPPED_TUNES } from './shipped';
 
 /** Every file a build from here takes in, by its imports. One that brings only types is left out, as the build leaves it out. */
@@ -30,7 +31,7 @@ function reach(entry: string): Map<string, string> {
   }
   return seen;
 }
-const DRAFT = /^src\/steam\/(spots\/(lands\/|list|faults|invented)|tasks\/(lands\/|drafts|playing)|rooms\/uses|living\/(drafts\/|list)|tunes\.ts$)/;
+const DRAFT = /^src\/steam\/(rooms\/more|spots\/(lands\/|more\/|list|faults|invented)|works\/(faults|merge)|tasks\/(lands\/|drafts|playing)|rooms\/uses|living\/(drafts\/|list)|tunes\.ts$)/;
 
 describe('what the owner has not read is not in the game', () => {
   it('a draft would be found, however far down it is imported', () => {
@@ -48,7 +49,10 @@ describe('what the owner has not read is not in the game', () => {
 
   it('what ships is what they said yes to. A word changed since then wants a new yes, and then `node scripts/ship-spots.mjs`', async () => {
     const drafts = await loadDrafts();
-    const all = { spots: drafts.flatMap((d) => d.spots), tasks: drafts.flatMap((d) => d.tasks) };
+    const more = (await loadMore()).flatMap((m) => m.more);
+    const all = { spots: drafts.flatMap((d) => d.spots), tasks: drafts.flatMap((d) => d.tasks), more };
+    expect(SHIPPED_DEFS).toEqual(JSON.parse(JSON.stringify(shippedDefs(more))));
+    expect(APPROVED_MORE.filter((id) => !APPROVED.includes(id) || !more.some((m) => m.id === id))).toEqual([]);
     expect({ spots: SHIPPED_SPOTS, tasks: SHIPPED_TASKS, tunes: SHIPPED_TUNES, flute: SHIPPED_FLUTE }).toEqual(JSON.parse(JSON.stringify(approvedOf(all))));
     expect(SHIPPED_SPOTS.map((x) => x.id).sort()).toEqual([...new Set(APPROVED)].sort());
     expect(SHIPPED_ROOMS).toEqual(approvedRooms());

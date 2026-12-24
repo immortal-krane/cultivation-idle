@@ -1,0 +1,92 @@
+// What the save keeps of the second layer of the Steam world (data/steamWorks.ts): one store inside `kept`, so that the save did
+// not change shape a second time (it is all part of 172, which has not shipped). Each part belongs to one file beside this one.
+// The shapes and the repair stand here because the state is made with this file, and those files need the state.
+import { BOOKS_LENT_MOST, LOANS_MOST, ORDERS_MOST, PLOTS_MOST } from '../../../data/steamWorks';
+
+/** A name this store takes, longer than those of known.ts: a town's, a house's and a thing's in a row. */
+const NAME = /^[A-Za-z][\w:.-]{0,89}$/;
+export const isKey = (x: unknown): x is string => typeof x === 'string' && NAME.test(x) && !(x in Object.prototype);
+/** So many names at the most in each list: more than the world has. */
+export const WORLD_MOST = 1500;
+
+export interface MadeOrder {
+  maker: string;
+  /** What is being made, by its item: so a changed list of the maker's is noticed. */
+  what: string;
+  n: number;
+  since: number;
+  hours: number;
+  /** It came out better than was asked for. */
+  fine: boolean;
+}
+/** `cared`: on how many days it was looked after; `day`: the last of them. */
+export interface Plot { at: string; crop: string; since: number; cared: number; day: number }
+export interface WorldKept {
+  /** Gifts and care, in points. What was done for somebody and how often they spoke is counted from known.ts. */
+  bonds: Record<string, { p: number; day: number; today: number }>;
+  courses: Record<string, { best: number; runs: number; tier: number }>;
+  rungs: Record<string, { rung: number; won: number; lost: number; day: number; today: number }>;
+  orders: MadeOrder[];
+  shelf: {
+    /** The page they are at, by the book. */
+    marks: Record<string, number>;
+    studied: string[]; copied: string[]; mended: string[];
+    lent: { book: string; from: string; day: number }[];
+    /** The book open on a desk, and since when by the world's clock. */
+    at: { book: string; since: number } | null;
+  };
+  topics: string[];
+  plots: Plot[];
+  /** `since`: they sit there now, by the world's clock. 0 is not. */
+  grounds: Record<string, { depth: number; since: number }>;
+  eyes: Record<string, { right: number; seen: number; day: number; today: number }>;
+  loans: { lender: string; thing: string; day: number }[];
+  contests: Record<string, { day: number; times: number; won: number; best: number }>;
+  stay: { inn: string; room: string; until: number } | null;
+  supply: Record<string, { times: number; week: number }>;
+}
+export const newWorld = (): WorldKept => ({
+  bonds: {}, courses: {}, rungs: {}, orders: [], shelf: { marks: {}, studied: [], copied: [], mended: [], lent: [], at: null }, topics: [], plots: [], grounds: {}, eyes: {}, loans: [], contests: {}, stay: null, supply: {},
+});
+
+const num = (x: unknown, most = 1e12): number => (typeof x === 'number' && Number.isFinite(x) ? Math.min(most, Math.max(0, x)) : 0);
+const int = (x: unknown, most = 1e9): number => Math.floor(num(x, most));
+const obj = (x: unknown): Record<string, unknown> => (typeof x === 'object' && x && !Array.isArray(x) ? (x as Record<string, unknown>) : {});
+const table = <T>(x: unknown, one: (v: Record<string, unknown>) => T): Record<string, T> =>
+  Object.fromEntries(Object.entries(obj(x)).filter(([k, v]) => isKey(k) && typeof v === 'object' && v).slice(0, WORLD_MOST).map(([k, v]) => [k, one(v as Record<string, unknown>)]));
+const names = (x: unknown): string[] => [...new Set((Array.isArray(x) ? x : []).filter(isKey))].slice(0, WORLD_MOST);
+const rows = <T>(x: unknown, one: (v: Record<string, unknown>) => T | null, most: number): T[] => (Array.isArray(x) ? x : []).map((v) => one(obj(v))).filter((v): v is NonNullable<typeof v> => v !== null).slice(0, most);
+
+/** A store from outside, made safe to read. `now` is the world's clock. */
+export function repairWorld(raw: unknown, now: number): WorldKept {
+  const r = obj(raw), shelf = obj(r.shelf), at = obj(shelf.at), stay = obj(r.stay);
+  // A time that cannot be read starts it again: what it holds is not lost, and not older than it is.
+  const since = (x: unknown): number => (typeof x === 'number' && Number.isFinite(x) ? Math.min(now, Math.max(0, x)) : now);
+  const plots = rows(r.plots, (v) => (isKey(v.at) && isKey(v.crop) ? { at: v.at, crop: v.crop, since: since(v.since), cared: int(v.cared, 99), day: int(v.day) } : null), PLOTS_MOST);
+  return {
+    bonds: table(r.bonds, (v) => ({ p: int(v.p, 999), day: int(v.day), today: int(v.today, 99) })),
+    courses: table(r.courses, (v) => ({ best: num(v.best), runs: int(v.runs), tier: int(v.tier, 20) })),
+    rungs: table(r.rungs, (v) => ({ rung: int(v.rung, 60), won: int(v.won), lost: int(v.lost), day: int(v.day), today: int(v.today, 99) })),
+    orders: rows(r.orders, (v) => (isKey(v.maker) && isKey(v.what) ? { maker: v.maker, what: v.what, n: Math.max(1, int(v.n, 99)), since: since(v.since), hours: Math.max(1, num(v.hours, 72)), fine: v.fine === true } : null), ORDERS_MOST),
+    shelf: {
+      marks: Object.fromEntries(Object.entries(obj(shelf.marks)).filter(([k]) => isKey(k)).slice(0, WORLD_MOST).map(([k, v]) => [k, int(v, 99)])),
+      studied: names(shelf.studied), copied: names(shelf.copied), mended: names(shelf.mended),
+      lent: rows(shelf.lent, (v) => (isKey(v.book) && isKey(v.from) ? { book: v.book, from: v.from, day: int(v.day) } : null), BOOKS_LENT_MOST),
+      at: isKey(at.book) ? { book: at.book, since: since(at.since) } : null,
+    },
+    topics: names(r.topics),
+    plots: plots.filter((p, i) => plots.findIndex((q) => q.at === p.at) === i),
+    grounds: table(r.grounds, (v) => ({ depth: int(v.depth, 7), since: typeof v.since === 'number' && v.since > 0 ? since(v.since) : 0 })),
+    eyes: table(r.eyes, (v) => ({ right: int(v.right), seen: int(v.seen), day: int(v.day), today: int(v.today, 99) })),
+    loans: rows(r.loans, (v) => (isKey(v.lender) && isKey(v.thing) ? { lender: v.lender, thing: v.thing, day: int(v.day) } : null), LOANS_MOST),
+    contests: table(r.contests, (v) => ({ day: int(v.day), times: int(v.times), won: int(v.won), best: int(v.best, 99) })),
+    stay: isKey(stay.inn) && isKey(stay.room) ? { inn: stay.inn, room: stay.room, until: num(stay.until) } : null,
+    supply: table(r.supply, (v) => ({ times: int(v.times), week: int(v.week) })),
+  };
+}
+
+/** What the next life keeps: records, what was understood, copies and beds of earth. People, lent things and rooms belonged to the old one. */
+export function worldAfterRebirth(old: WorldKept): WorldKept {
+  const w = structuredClone(old);
+  return { ...w, bonds: {}, loans: [], stay: null, shelf: { ...w.shelf, lent: [], at: null } };
+}

@@ -7,6 +7,7 @@
 import type { Gain } from '../../engine/systems/knownGain';
 import type { WorkPay } from '../../engine/systems/knownGive';
 import type { CraftId, CraftRank } from '../../data/steamCrafts';
+import type { CourseDef } from '../../data/steamWorks';
 import type { Gift } from '../lore/types';
 
 /** From this hour to that one, over midnight when the second is the smaller. */
@@ -100,6 +101,12 @@ export interface Task {
    * the engine says what it pays, so it has no `pay`. `wants` are goods of their own that are handed over at the end.
    */
   order?: { wants?: Gift[] };
+  /**
+   * It is a course: run again and again, and the best is written down (engine/systems/world/course.ts). It has `again` and one part,
+   * marks in their order. By time the clock runs from the first mark to the last. By marks, whatever ends it is no failure: the
+   * marks reached until then are what counts.
+   */
+  course?: CourseDef;
   /** The end of it makes this theirs, for good. */
   owns?: 'house' | 'boat';
   /** What it teaches or leaves in their hands, each time it is finished. The engine holds how often each may be had. */

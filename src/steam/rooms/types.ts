@@ -7,6 +7,7 @@
 import type { SkillId } from '../../data/types';
 import type { Kind as Shelf } from '../books';
 import type { Hours } from '../tasks/types';
+import type { MoreWork } from '../works/types';
 
 /** The seventeen kinds of building. What the Steam world calls each room is run.ts, KIND_OF. */
 export type RoomKindId =
@@ -36,6 +37,8 @@ export type RoomAct = { label?: string } & (
   | { is: 'sit'; says: string }
   /** Face the wall, for whoever has karma to clear. */
   | { is: 'wall' }
+  /** What the second layer has: a library, a maker, a bath, rooms to let (works/types.ts). Its definition is in rooms/more.ts, with no place. */
+  | { is: 'use'; work: MoreWork }
   /** The stone cup is filled. */
   | { is: 'water' }
   /**

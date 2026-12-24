@@ -6,6 +6,7 @@
 import { FIRING_MOST, HONEYS, LEFT, PIECE_BY_ID, type LeftKind } from '../../data/steamCrafts';
 import { WINES } from '../../data/steamGoods';
 import type { GameState } from '../state';
+import { newWorld, repairWorld, type WorldKept } from './world/state';
 
 export interface LeftThing {
   /** The exact spot, in the words of whoever asks. One thing stands at each. */
@@ -26,8 +27,10 @@ export interface KeptState {
   /** The small bamboo house at Whistling Canes. */
   house: boolean;
   boat: { own: boolean } & Record<BoatChange, boolean>;
+  /** The second layer of the places: records, books, bonds, orders and the rest (world/state.ts). */
+  world: WorldKept;
 }
-export const newKept = (): KeptState => ({ left: [], house: false, boat: { own: false, sail: false, tank: false, lantern: false } });
+export const newKept = (): KeptState => ({ left: [], house: false, boat: { own: false, sail: false, tank: false, lantern: false }, world: newWorld() });
 
 const SPOT = /^[A-Za-z][\w:.-]{0,59}$/;
 export const isSpot = (at: unknown): at is string => typeof at === 'string' && SPOT.test(at) && !(at in Object.prototype);
@@ -60,5 +63,5 @@ export function repairKept(s: GameState): void {
   }
   const boat = (typeof raw.boat === 'object' && raw.boat ? raw.boat : {}) as Partial<KeptState['boat']>;
   const own = boat.own === true;
-  s.kept = { left, house: raw.house === true, boat: { own, sail: own && boat.sail === true, tank: own && boat.tank === true, lantern: own && boat.lantern === true } };
+  s.kept = { left, house: raw.house === true, boat: { own, sail: own && boat.sail === true, tank: own && boat.tank === true, lantern: own && boat.lantern === true }, world: repairWorld(raw.world, now) };
 }

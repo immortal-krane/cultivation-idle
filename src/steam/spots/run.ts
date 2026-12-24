@@ -5,6 +5,7 @@ import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import { SECT_BY_ID, SECT_RANKS } from '../../data/sects';
 import { CRAFT_RANKS, CRAFTS, PIECE_BY_ID } from '../../data/steamCrafts';
+import { BOND_NAMES, EYE_AT, SUPPLY_AT } from '../../data/steamWorks';
 import type { GameState } from '../../engine/state';
 import { haveAnyGrade } from '../../engine/systems/inventory';
 import { choiceAt, hasRead, timesMet, walkDay } from '../../engine/systems/known';
@@ -21,6 +22,9 @@ import { inHours, isDone } from '../tasks/run';
 import type { Task } from '../tasks/types';
 import { SHIPPED_SPOTS } from './shipped';
 import type { Ask, Line, Spot, SpotPerson, SpotThing } from './types';
+import { DEF } from '../works/defs';
+import { bondStage } from '../works/bonds';
+import { stopNow } from '../living/roam';
 
 /** Every place that is in the game, with its days in it. The drafts are not (list.ts). */
 export const SPOT_BY_ID = new Map(withEvents(SHIPPED_SPOTS, SHIPPED_EVENTS).map((x) => [x.id, x]));
@@ -58,6 +62,19 @@ function holds(s: GameState, spot: Spot, a: Ask, known: number): boolean {
   if ('set' in a) return ofSet(s, a.set) >= a.of;
   if ('event' in a) return eventOn(s, a.event);
   if ('owns' in a) return a.owns === 'house' ? s.kept.house : s.kept.boat.own;
+  const w = s.kept.world, own = <T>(all: Record<string, T>, id: string): T | undefined => (Object.hasOwn(all, id) ? all[id] : undefined);
+  if ('bond' in a) return bondStage(s, spot, a.bond) >= a.of;
+  if ('knows' in a) return w.topics.includes(a.knows);
+  if ('course' in a) return (own(w.courses, a.course)?.tier ?? 0) >= a.tier;
+  if ('rung' in a) return (own(w.rungs, a.rung)?.rung ?? 0) >= a.of;
+  if ('depth' in a) return (own(w.grounds, a.depth)?.depth ?? 0) >= a.of;
+  if ('eye' in a) return EYE_AT.filter((n) => (own(w.eyes, a.eye)?.right ?? 0) >= n).length >= a.of;
+  if ('lent' in a) return w.loans.some((x) => x.thing === a.lent);
+  if ('studied' in a) return w.shelf.studied.includes(a.studied);
+  if ('won' in a) return (own(w.contests, a.won)?.won ?? 0) > 0;
+  if ('supplied' in a) return SUPPLY_AT.filter((n) => (own(w.supply, a.supplied)?.times ?? 0) >= n).length >= a.of;
+  if ('season' in a) return calendar(s).season === a.season;
+  if ('stop' in a) return stopNow(s, a.stop) === a.at;
   return known >= a.standing;
 }
 /** The steps are climbed in order: each asks for its own things, and all before it. */
@@ -124,6 +141,13 @@ export function askWords(s: GameState, spot: Spot, a: Ask): string {
   if ('sectRank' in a) return `stand as high as ${SECT_RANKS[a.sectRank]?.name ?? ''} in your sect`;
   if ('craft' in a) return `be ${CRAFT_RANKS[a.rank]} in ${CRAFTS[a.craft].name.toLowerCase()}`;
   if ('made' in a) return PIECE_BY_ID[a.made] ? `make or do this: ${inside(PIECE_BY_ID[a.made].name)}` : '';
+  if ('bond' in a) { const who = inside(personOf(spot, a.bond)?.name ?? DEF.beasts.get(a.bond)?.name ?? ''); return who && `be ${/^[AF]/.test(BOND_NAMES[a.of]) ? (a.of === 5 ? 'family' : `${a.of === 1 ? 'an' : 'a'} ${BOND_NAMES[a.of].toLowerCase()}`) : `a ${BOND_NAMES[a.of].toLowerCase()}`} to ${who}`; }
+  if ('course' in a) { const t = TASK_BY_ID.get(a.course); return t?.course ? `reach ${t.course.tiers[a.tier - 1]?.name ?? ''} in ${inside(t.title)}` : ''; }
+  if ('rung' in a) return DEF.ladders.get(a.rung) ? `beat ${a.of} of ${inside(DEF.ladders.get(a.rung)!.name)}` : '';
+  if ('eye' in a) return DEF.eyes.get(a.eye) ? `have the eye for ${inside(DEF.eyes.get(a.eye)!.name)}` : '';
+  if ('studied' in a) return DEF.writings.get(a.studied) ? `study ${DEF.writings.get(a.studied)!.title}` : '';
+  if ('won' in a) return DEF.contests.get(a.won) ? `win ${inside(DEF.contests.get(a.won)!.name)}` : '';
+  if ('season' in a) return `come in ${a.season}`;
   return '';
 }
 /** What the next step of being known here still asks, or nothing at the last of them. */

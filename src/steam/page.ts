@@ -2,6 +2,7 @@
 // letters have no pictures in them, and a menu does not scroll, so a page holds about eight things (LONG).
 import { REGION_MAP_BY_ID } from '../data/map';
 import { realmTitle } from '../data/realms';
+import type { SkillId } from '../data/types';
 import type { Game } from '../engine/game';
 import type { GameState } from '../engine/state';
 import { currentRegionId, isTravelling, regionName } from '../engine/systems/map';
@@ -15,6 +16,12 @@ export interface Came {
   toast: string; says: string; page: Page | null;
   /** They slept: the hour the client sets its own clock to, for the world's does not move (engine/systems/steamHome.ts). */
   wakes?: number;
+  /** The client opens this craft's own page, as it does at a bench. */
+  bench?: SkillId;
+  /** The client takes them there: the place's id, and what carries them. The world's day goes on by itself. */
+  goes?: { to: string; by: string };
+  /** The client seats them where they stand, as on a quiet seat. */
+  sits?: true;
 }
 
 /** The most rows of one kind on a page. */
