@@ -12,6 +12,7 @@ One line each; the audit named holds the detail. "Seen today" means on the 2026-
 - Frostpeak: stretched rock paint on steep banks (beside the pavilion of the falls, the town's left cliff, by the terraces).
 - From high up Soul Valley and Cloudpiercer's north are nearly lost in haze.
 - The thin sword seen from its edge still shows its line in dashes. `faults/blade-bare` is ready for the next pack.
+- At 23:00 one can walk into some cottages that should be shut (Isles 8822 E, 1967 S; Soul Valley 1211 W, 2242 N); seven other homes keep one out. Likely, not proven: a door opens for whoever stands by it, and one slips in behind them.
 - The winged tiger's tail sinks into the ground here and there; roadside tablets are blank on one side; in the Wilds a tablet stands before the antlered idol (`idol-dawn`).
 - Seen by a sub-agent only, not proven: a slit of sky through the Battlefield's arches; blunt antlers at the Wilds' stump; roots, a slab and a lamp post clear of the ground in the Wilds (`country4`, `cord-st1`); a woman against a woodpile (Cloudpiercer, `country1`).
 
