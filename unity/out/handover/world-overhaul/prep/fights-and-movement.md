@@ -160,7 +160,7 @@ Four patches in `fights-and-movement/`, put on in order, each after the last. **
 **White at night:** white robes and pale beasts get the same light, so their shaded side is brighter than snow in shade (0.073 against 0.025) and well under lit snow (0.190). If they glow in the pictures, lower `NightEye` in `DayLight.cs`.
 
 ## Releases 3 to 5 as drafted
-Three patches, cut on the live files of 24 December. **Not applied, not run, not seen.** They go on in this order, together or stopping after any one: 5, then 6, then 7. Each needs the ones before it. Pack only: no land is rebuilt, and nothing in the save, damage or rewards changes.
+Three patches, cut on the live files of 24 December. **Not applied, not run, not seen.** All three cleared by cleanup-1-4, by reading (`REVIEW-FIGHTS.md`, the end). They go on in this order, together or stopping after any one: 5, then 6, then 7. Each needs the ones before it. Pack only: no land is rebuilt, and nothing in the save, damage or rewards changes.
 
 | Patch | What it does |
 | --- | --- |
