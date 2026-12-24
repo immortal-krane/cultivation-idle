@@ -155,8 +155,8 @@ namespace AscendantDao.Game
         {
             k = keeper; dir = Path.GetDirectoryName(file); shots = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shots") >= 0;
             k.Hud.CloseAll(); QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; k.clock.running = false; k.clock.hour = 10f;
-            var first = new Vector2(60f, 30f); if (Route.Arg("-from") != null) { var n = Route.Arg("-from").Split(','); first = -new Vector2(float.Parse(n[0], CultureInfo.InvariantCulture), float.Parse(n[1], CultureInfo.InvariantCulture)); }
-            k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = new Vector3(first.x, k.rig.streamer.CoarseHeight(first.x, first.y) + 1f, first.y), facing = 180f } });
+            float deck = float.NaN; /* a third number: how high, for a deck over water */ var first = new Vector2(60f, 30f); if (Route.Arg("-from") != null) { var n = Route.Arg("-from").Split(','); if (n.Length > 2) deck = float.Parse(n[2], CultureInfo.InvariantCulture); first = -new Vector2(float.Parse(n[0], CultureInfo.InvariantCulture), float.Parse(n[1], CultureInfo.InvariantCulture)); }
+            k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = new Vector3(first.x, float.IsNaN(deck) ? k.rig.streamer.CoarseHeight(first.x, first.y) + 1f : deck, first.y), facing = 180f } });
             yield return null; float give = Time.realtimeSinceStartup + 60f; while (k.rig.Holding && Time.realtimeSinceStartup < give) yield return null;
             yield return new WaitForSeconds(3f);
             w = k.rig.walker; w.enabled = true;

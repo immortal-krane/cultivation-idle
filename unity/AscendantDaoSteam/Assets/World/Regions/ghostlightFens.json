@@ -245,7 +245,21 @@
     {"id": "bridgeWalk", "name": "the causeway that stops", "points": [[-3432, -5332], [-3490, -5336], [-3542, -5352]], "deck": 1.0, "of": "causeway"},
     {"id": "drownedWalk", "name": "the walk to the drowned shrines", "points": [[-3010, -5490], [-2960, -5560], [-2890, -5620], [-2800, -5690]], "deck": 1.2},
     {"id": "brideWalk", "name": "the bride's walk", "points": [[-905, -6334], [-905, -6360], [-905, -6396], [-905, -6425]], "deck": 1.8, "wide": 3.4, "of": "causeway"},
-    {"id": "shrineSteps", "name": "the causeway down to the shrine's steps", "points": [[-3130, -5352], [-3130, -5337.2]], "deck": 1.0, "ends": [1.0, 0.16], "of": "causeway"}
+    {"id": "shrineSteps", "name": "the causeway down to the shrine's steps", "points": [[-3130, -5352], [-3130, -5337.2]], "deck": 1.0, "ends": [1.0, 0.16], "of": "causeway"},
+    {"id": "hallLanding", "name": "the landing of the hall", "points": [[-2254, -5116], [-2260.9, -5116]], "deck": 1.58, "ends": [1.6, 1.6], "wide": 3.4},
+    {"id": "westLanding", "name": "the west landing of Lampwick", "points": [[-2319, -5104], [-2319, -5116]], "deck": 1.58},
+    {"id": "shrineLink", "name": "the way round the last house", "points": [[-2319, -5116], [-2330, -5119], [-2340, -5112]], "deck": 1.58},
+    {"id": "treeLink", "name": "the turning to the lantern tree", "points": [[-2296.6, -5080.2], [-2300, -5074]], "deck": 1.58},
+    {"id": "landing1", "name": "a landing in Lampwick", "points": [[-2303.2, -5072.1], [-2308.3, -5072.0]], "deck": 1.58, "ends": [1.58, 1.17], "wide": 1.8},
+    {"id": "landing2", "name": "a landing in Lampwick", "points": [[-2313.5, -5147.3], [-2321.8, -5152.1]], "deck": 1.58, "ends": [1.58, 1.17], "wide": 1.8},
+    {"id": "landing3", "name": "a landing in Lampwick", "points": [[-2320.1, -5107.9], [-2326.8, -5107.9]], "deck": 1.58, "ends": [1.58, 1.17], "wide": 1.8},
+    {"id": "landing4", "name": "a landing in Lampwick", "points": [[-2288.9, -5170.8], [-2292.9, -5181.7]], "deck": 1.58, "ends": [1.58, 1.17], "wide": 1.8},
+    {"id": "landing5", "name": "a landing in Lampwick", "points": [[-2273.9, -5072.8], [-2273.9, -5059.2]], "deck": 1.58, "ends": [1.58, 1.17], "wide": 1.8},
+    {"id": "landing6", "name": "a landing in Lampwick", "points": [[-2242.1, -5070.5], [-2242.1, -5063.6]], "deck": 1.58, "ends": [1.58, 1.17], "wide": 1.8},
+    {"id": "landing7", "name": "a landing in Lampwick", "points": [[-2254.1, -5174.9], [-2254.1, -5184.4]], "deck": 1.58, "ends": [1.58, 1.17], "wide": 1.8},
+    {"id": "landing8", "name": "a landing in Lampwick", "points": [[-2224.4, -5165.5], [-2225.8, -5168.1]], "deck": 1.58, "ends": [1.58, 1.17], "wide": 1.8},
+    {"id": "hutNorth", "name": "the walk to the north hut", "points": [[-2346.7, -5112.9], [-2351, -5096], [-2354.5, -5082.2], [-2357.0, -5080.5]], "deck": 1.58, "ends": [1.58, 1.72], "wide": 1.8},
+    {"id": "hutSouth", "name": "the walk to the south hut", "points": [[-2309.5, -5154.3], [-2330, -5170], [-2346, -5176], [-2350.8, -5182.9]], "deck": 1.58, "ends": [1.58, 1.72], "wide": 1.8}
   ],
   "afloat": [
     {"model": "junkReefed", "at": [-975, -6475], "facing": 60},
