@@ -75,6 +75,7 @@ SETS['wildmire'] = ()  # what the new places of marsh, fens and jungle have (wil
 SETS['azuremore'] = ()  # what Azure Cloud Sword still missed: the hall of past heads, the guest court, the seclusion terrace (azuremore.py)
 SETS['twolands'] = ()  # what the new places of Azure Foothills and Willowmere have (twolands.py)
 SETS['wildsouth'] = ()  # what the new places of the battlefield, the mountains, the wilds, the wastes, the coast, the sands and the isles have (wildsouth.py)
+SETS['undergrounds'] = ()  # the insides of the new places that lie under the ground or under water (undergrounds.py)
 SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
 LATER = {r: s for s, regions in SETS.items() for r in regions}
 
@@ -239,6 +240,7 @@ CAVE = {'crag868b82': 'Rock_868b82', 'caveDark1': 'Rock_66675f', 'caveRed': 'Roc
         'caveFloor': 'Floor_57503f', 'mineFloor': 'Floor_4a4036', 'caveRedFloor': 'Floor_6b3a28',
         'caveTan': 'Rock_958d7a', 'caveTanLoose': 'Rock_a0967f', 'caveTanFloor': 'Floor_74695a', 'caveAsh': 'Rock_57504e', 'caveAshLoose': 'Rock_625a56',
         'caveAshFloor': 'Floor_4a4139', 'caveGreen': 'Rock_5c7567', 'caveGreenLoose': 'Rock_6a8375', 'caveGreenFloor': 'Floor_4a5246'}
+CAVE.update(getattr(sys.modules.get(SET), 'ROCK', {}))  # a set's own rocks, by the same rule (undergrounds.py)
 
 
 def material_target(name):

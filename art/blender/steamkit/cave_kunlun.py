@@ -12,7 +12,7 @@ from mathutils import Matrix, Vector
 
 import caverns
 import parts as P
-from cave_parts import I, box, courses, flight, hew, loose, oil_lamp, sheerlegs, way_out
+from cave_parts import I, bowl, box, courses, flight, hew, loose, oil_lamp, sheerlegs, way_out
 from caves import mat, rockwall
 from furniture import table
 
@@ -164,3 +164,64 @@ def quarry(c):
 
 
 PLANS = {'kunlun': (loose(('caveTanLoose', '#a0967f'), ('ramSeam', '#b9ae96'))(quarry), 'cavern_kunlun', 0.2)}
+
+
+# -- the ninth well (undergrounds.py) ---------------------------------------------------------------------------------------
+# `cavern_wellDiggersHouse`: the bottom of the finest dry well on Kunlun, and the way its digger went after a sound he could hear.
+
+def ninth(c):
+    from underparts import bench, coil, disc, ground, jars, ladder_in, lining, mark, oil_lamp as lamp, panel, pole, rope, rubbly, sacks, view
+    c.tunnel([(0, 0.95, 0), (0, 3.2, 0)], 1.15, 2.8, 3)
+    c.tunnel([(0, 6.4, 0)], 3.2, 3.2, 2.6)
+    c.tunnel([(0, 6.4, 0), (-3.4, 11.5, 0), (-2.4, 16.0, 0)], 1.2, 2.45, 2.6)
+    c.tunnel([(-2.2, 17.2, 0)], 2.1, 2.8, 2.4)
+    c.tunnel([(0, 6.4, 0), (4.6, 8.6, 0)], 1.2, 2.4, 2.6)
+    c.tunnel([(5.2, 8.9, 0)], 1.7, 2.5, 2.4)
+    c.shaft(0, 1.5, 2.0, 17.0, 1.2)
+    c.carve(*ground('Clay', '958d7a', '74695a', 0.18)())
+    st = P.stone(0.42, 0.24, hexcol='#a59c86')
+    lining(c, 0, 1.5, 2.75, 16.6, 1.06, st)
+    ladder_in(c, 17.0, reach=12.0)
+    for a in range(0, 181, 12):  # the stones fit so well that no leaf goes in between: the first courses of the wall
+        if 66 < a < 114:
+            continue
+        b = math.radians(a)
+        p = c.reach((0, 6.4, 0.7), Vector((math.cos(b), math.sin(b), 0)))
+        M = c.at(p.x, p.y, 0, math.degrees(math.atan2(-math.cos(b), math.sin(b))))
+        if (Vector((p.x, p.y, 0)) - Vector((0, 6.4, 0))).length < 3.6:
+            for k in range(4):
+                c.m.box((-0.33, -0.1, 0.32 * k), (0.33, 0.4, 0.32 * k + 0.315), st, M=M)
+    # .. the basket on its rope, half way up; what comes up in it
+    rope(c, [(0.62, 1.95, 16.4), (0.62, 1.95, 3.4)], 0.02)
+    c.m.lathe([(0, 0), (0.2, 0), (0.28, 0.28), (0.25, 0.28), (0.18, 0.05), (0, 0.04)], mat('flatb59a6a'), n=12, M=Matrix.Translation((0.62, 1.95, 3.0)))
+    c.rubble([(2.2, 5.0, 0), (-2.4, 14.4, 0)], 0.36)
+    wood = P.timber(P.WOOD)
+    for x, y, f in ((1.9, 7.9, 20), (2.25, 7.7, -12)):  # a pick and a spade against the wall
+        pole(c, (x, y, 0.03), (x + 0.12, y + 0.42, 1.25), 0.022, wood['Z'])
+    c.m.box((1.72, 7.86, 0.0), (2.08, 7.92, 0.07), mat('hoopIron'))
+    c.m.box((2.16, 7.66, 0.0), (2.34, 7.7, 0.28), mat('hoopIron'))
+    bench(c, -2.2, 5.2, 0, 90, 1.2)
+    bowl(c, -2.2, 5.35, 0.45)
+    lamp(c, -2.2, 4.9, 0.45)
+    c.light(-1.6, 5.2, 1.1, 7.0)
+    # .. to the right he tried first, and stopped; it is good for keeping things in
+    sacks(c, 5.9, 8.2, 0, 90, ((-0.3, 0), (0.28, 0), (0, 0.4)))
+    jars(c, [(5.5, 10.0), (6.1, 9.7)], 0, 0.7)
+    coil(c, 4.6, 9.8, 0)
+    lamp(c, 5.0, 10.1, 0)
+    c.light(5.0, 9.3, 1.3, 5.5)
+    # .. and to the left he went after the sound, and the clay at the end of it is dark
+    q, f = panel(c, -2.2, 17.2, 0, 90, 1.9, 1.7, 0.25, P.flat('#4f5048', name='underDamp', scale=1.4, depth=0.2), 0.1)
+    disc(c, q.x, q.y - 0.5, 0.03, 0.55, mat('pondWater'), 12)
+    lamp(c, -0.9, 16.4, 0)
+    c.light(-1.6, 16.4, 1.3, 6.0)
+    lamp(c, -4.3, 11.2, 0)
+    c.light(-3.6, 11.4, 1.4, 5.5)
+    mark(c, 'floor', 0, 3.3, 0, 0)
+    mark(c, 'still', 1.2, 6.4, 0, 180)
+    mark(c, 'steps', -1.2, 7.6, 0, 150)
+    mark(c, 'under', -2.2, 17.0, 0, 180)
+    view(c, 0, 7.6, 0, 0)
+
+
+MORE = {'wellDiggersHouse': (loose(('underClayLoose', '#a29a86'), ('underClaySeam', '#7b7668'))(ninth), 'cavern_wellDiggersHouse', 0.16)}
