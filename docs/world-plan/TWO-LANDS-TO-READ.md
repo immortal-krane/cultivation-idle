@@ -10,7 +10,9 @@ What stands in quotation marks is said by somebody. *If it goes wrong* is told w
 
 As you chose on 2026-12-24: work gives a few spirit stones or one ingredient, once a day at most, and a keepsake is given once. No day’s work is worth more than three kills in that land. Keepsakes are names on a page of their own, “What you have kept”. They are not items and do nothing.
 
-**Promised by the places and not built:** insight (the Eighth Peak), fewer bee stings, a blessing for fishing, the key and what lies behind the lower door, beast care and body refining experience, the staff form, karma at Low Water, and living at Whistling Canes. Say so under a place if you want one of them.
+**Promised by the places and not built:** insight (the Eighth Peak), fewer bee stings, a blessing for fishing, the key and what lies behind the lower door, beast care experience, karma at Low Water, and living at Whistling Canes. Say so under a place if you want one of them.
+
+**Willow Staff Hall is written in full** since you chose it as the first place to finish: its ranks, bouts, books, people and staff forms are in `WILLOW-STAFF-HALL-TO-READ.md`. Answer for it there.
 
 ## Azure Cloud Foothills
 
@@ -632,6 +634,8 @@ No sect, no vows. “You may keep whatever sect you have,” says the master. �
 3. (another day) Walk the night watch round Paddyford and Millrace.
 
 *At the end:* “You may hit the posts now,” says the master. “I have told them you are coming.”
+
+*Also gives:* the staff itself, once.
 
 *Kept:* a plain willow staff.
 

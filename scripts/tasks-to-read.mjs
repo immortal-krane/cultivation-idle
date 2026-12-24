@@ -51,7 +51,8 @@ const out = [
   'What stands in quotation marks is said by somebody. *If it goes wrong* is told when the player drops the load, falls or walks off; they begin that part again and lose nothing else.', '',
   '## What they give', '',
   'As you chose on 2026-12-24: work gives a few spirit stones or one ingredient, once a day at most, and a keepsake is given once. No day’s work is worth more than three kills in that land. Keepsakes are names on a page of their own, “What you have kept”. They are not items and do nothing.', '',
-  '**Promised by the places and not built:** insight (the Eighth Peak), fewer bee stings, a blessing for fishing, the key and what lies behind the lower door, beast care and body refining experience, the staff form, karma at Low Water, and living at Whistling Canes. Say so under a place if you want one of them.', '',
+  '**Promised by the places and not built:** insight (the Eighth Peak), fewer bee stings, a blessing for fishing, the key and what lies behind the lower door, beast care experience, karma at Low Water, and living at Whistling Canes. Say so under a place if you want one of them.', '',
+  '**Willow Staff Hall is written in full** since you chose it as the first place to finish: its ranks, bouts, books, people and staff forms are in `WILLOW-STAFF-HALL-TO-READ.md`. Answer for it there.', '',
 ];
 for (const [land, name] of Object.entries(LANDS)) {
   out.push(`## ${name}`, '', 'Whole land: [ ] yes  [ ] change:', '');
@@ -66,6 +67,7 @@ for (const [land, name] of Object.entries(LANDS)) {
       if (parts.length) out.push(...parts, '');
       if (t.end) out.push(`*At the end:* ${t.end}`, '');
       if (t.pay) out.push(`*Gives:* ${'stones' in t.pay ? `${t.pay.stones} spirit stones` : `1 ${ITEM[t.pay.itemId]}`}${t.again ? ', once a day' : ', once'}.`, '');
+      if (t.gives?.item) out.push('*Also gives:* the staff itself, once.', '');
       if (t.keep) out.push(`*Kept:* ${typeof t.keep === 'string' ? t.keep : Object.values(t.keep).join('; or ')}.`, '');
     }
     out.push('Owner: [ ] yes  [ ] change:', '');

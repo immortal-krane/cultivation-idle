@@ -8,6 +8,7 @@ import { WALK_DAY_SEC } from '../../data/time';
 import type { Game } from '../../engine/game';
 import type { GameState } from '../../engine/state';
 import { choiceAt, metToday, stepOf, walkDay } from '../../engine/systems/known';
+import { fairGain } from '../../engine/systems/knownGain';
 import { fairPay, giveBlocker, payWords } from '../../engine/systems/knownGive';
 import { calendar } from '../../engine/systems/time';
 import { weatherAt } from '../../world3d/sky';
@@ -94,8 +95,9 @@ function finish(g: Game, t: Task, stepTaken = false): Told {
     g.setDoing(null);
     // Only from a step taken now, or as work that can be done again: a finished thing pays nobody twice.
     const paid = t.pay && (first || t.again) && g.payForWork(t.id, t.pay) ? `You are given ${payWords(t.pay)}.` : '';
+    const gained = t.gives ? g.gainAt(t.id, t.gives) : [];
     const kept = first ? keepOf(s, t) : '';
-    return { words: [t.end ?? (paid || kept ? '' : DONE), paid, kept && `You keep it: ${kept}.`].filter(Boolean).join('\n'), ended: true };
+    return { words: [t.end ?? (paid || kept || gained.length ? '' : DONE), paid, ...gained, kept && `You keep it: ${kept}.`].filter(Boolean).join('\n'), ended: true };
   }
   const next = t.parts[part + 1];
   g.setDoing(next.nextDay ? null : { id: t.id, part: part + 1, marks: [], since: Date.now() });
@@ -204,6 +206,7 @@ export function faults(t: Task, all: Task[]): string[] {
   say(t.when?.every && !(t.when.every.days > 1 && t.when.every.on >= 0 && t.when.every.on < t.when.every.days), 'a day that never comes');
   say(t.when?.done?.some((id) => id === t.id), 'waits for itself');
   say(t.pay && !fairPay(t.pay), 'pays what no day of work pays');
+  say(t.gives && !fairGain(t.gives), 'gives what no place may give');
   if (t.keep && typeof t.keep !== 'string') {
     const last = t.parts.findLast((p) => p.is === 'choose');
     say(last?.is !== 'choose' || Object.keys(t.keep).sort().join() !== last.options.map((o) => o.id).sort().join(), 'a keepsake that belongs to no answer');

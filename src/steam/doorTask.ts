@@ -42,7 +42,7 @@ function partButtons(s: GameState, t: Task, p: Part): Button[] {
 /** What gives today's answer away, for a guess that has such a thing. */
 const tellOf = (s: GameState, t: Task, p: Part): string[] => (p.is === 'guess' ? [p.among.find((x) => x.id === rightToday(s, t, p))?.tell ?? ''].filter(Boolean) : []);
 
-function progress(s: GameState, t: Task, p: Part, h: Hand): string[] {
+function progress(s: GameState, p: Part, h: Hand): string[] {
   if (p.is === 'marks') return [`${h.did} of ${h.of} done.`, ...(h.seconds >= 0 ? [`${h.seconds} seconds left.`] : [])];
   if (p.is === 'solve') return [`${s.known.doing!.marks.length} of ${p.right.length} right so far.`];
   if (p.is === 'guess') { const left = p.tries - s.known.doing!.marks.length; return [left === 1 ? 'One try left today.' : `${left} tries left today.`]; }
@@ -55,7 +55,7 @@ export function taskPage(g: Game, t: Task, hour: number): Page {
   const h = hand(s, t);
   if (h) {
     const p = t.parts[partNow(s, t)];
-    return { ...base, text: [...(p.says ? [p.says] : t.asks), ...tellOf(s, t, p)], notes: progress(s, t, p, h), buttons: [...partButtons(s, t, p), button('down', 'Leave it for now', partNow(s, t) ? 'What you have finished stays finished.' : '')] };
+    return { ...base, text: [...(p.says ? [p.says] : t.asks), ...tellOf(s, t, p)], notes: progress(s, p, h), buttons: [...partButtons(s, t, p), button('down', 'Leave it for now', partNow(s, t) ? 'What you have finished stays finished.' : '')] };
   }
   const no = why(s, t, hour);
   const other = s.known.doing && TASK_BY_ID.get(s.known.doing.id);
@@ -105,6 +105,16 @@ export function taskInHand(g: Game): Hand | null {
 /** Everything they have kept of what they did, in the order of the lands' list. */
 export const keepsakes = (g: Game): { id: string; name: string; from: string }[] =>
   [...TASK_BY_ID.values()].map((t) => ({ id: t.id, name: keepOf(g.state, t), from: t.title })).filter((x) => x.name);
+
+/** A task's page under the page of whoever offers it: its buttons carry its name ("task:<task>><button>"), and one leads back. */
+export function taskUnder(g: Game, hour: string, pressed: string, back: Button): Came {
+  const [task, ...inner] = pressed.slice('task:'.length).split('>');
+  const id = hour ? `${task}@${hour}` : task;
+  const c = inner.length ? taskPress(g, id, inner.join('>')) : taskHome(g, id);
+  return { ...c, page: c.page && { ...c.page, buttons: [...c.page.buttons.map((b) => ({ ...b, id: `task:${task}>${b.id}` })), back] } };
+}
+/** Which task such a button is about. */
+export const taskIn = (pressed: string): string => pressed.slice('task:'.length).split('>')[0];
 
 /** The tasks somebody offers, as buttons of their page. */
 export const taskButtons = (g: Game, ids: string[]): Button[] =>

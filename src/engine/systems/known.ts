@@ -60,6 +60,21 @@ export function noteMet(s: GameState, person: string): boolean {
   return true;
 }
 
+/**
+ * The day, year or other count something last happened in, for what is had once in each: kept as a person is, under a name no
+ * person has, with the caller's own number for the day. -1 is never. A next life starts afresh.
+ */
+export const lastStamp = (s: GameState, name: string): number => (timesMet(s, name) > 0 ? s.known.people[name].day : -1);
+/** It happened in this one. False when that is written down already. */
+export function noteStamp(s: GameState, name: string, stamp: number): boolean {
+  if (!isName(name) || !Number.isInteger(stamp) || stamp < 0 || lastStamp(s, name) === stamp) return false;
+  const { people } = s.known;
+  const was = timesMet(s, name);
+  if (!was && Object.keys(people).length >= KNOWN_MOST) return false;
+  people[name] = { met: was + 1, day: stamp };
+  return true;
+}
+
 export const stepOf = (s: GameState, place: string): number => (Object.hasOwn(s.known.steps, place) ? s.known.steps[place] : 0);
 /** The next step at a place, taken in order: a step already taken, or one that skips another, changes nothing. */
 export function takeStep(s: GameState, place: string, step: number): boolean {

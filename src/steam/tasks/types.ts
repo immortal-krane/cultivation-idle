@@ -4,6 +4,7 @@
 //
 // The client knows where a mark is and when somebody reaches it, drops what they carry or walks off. It says so by the mark's
 // id, and everything else (what is next, whether it was in time, whether it counts) is decided here.
+import type { Gain } from '../../engine/systems/knownGain';
 import type { WorkPay } from '../../engine/systems/knownGive';
 import type { Gift } from '../lore/types';
 
@@ -81,6 +82,8 @@ export interface Task {
   again?: true;
   /** For the work, when all of it is done: once a day at most, and once ever for what cannot be done again. The engine holds how much. */
   pay?: WorkPay;
+  /** What it teaches or leaves in their hands, each time it is finished. The engine holds how often each may be had. */
+  gives?: Gain;
   /** What they have of it for good, from the first time: a name to look back on, and no item. Or one for each answer of its last choice. */
   keep?: string | Record<string, string>;
 }

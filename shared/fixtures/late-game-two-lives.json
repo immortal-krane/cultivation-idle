@@ -1699,7 +1699,9 @@
   "known": {
    "read": [],
    "people": {},
-   "steps": {}
+   "steps": {},
+   "chose": {},
+   "doing": null
   },
   "storm": null,
   "daoPowers": {
@@ -2275,6 +2277,6 @@
    "seeded": true,
    "off": false
   },
-  "csum": "1uaveicif32"
+  "csum": "1ak6tx7na6z"
  }
 }

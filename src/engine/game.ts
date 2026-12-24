@@ -235,7 +235,8 @@ import { runOpenTournament, type OpenTournamentReport } from './systems/openTour
 import { refineGu, releaseGu, tickGu, refineUpward } from './systems/gu';
 import { isTravelling, teleportTo, tickTravel, travelTo } from './systems/map';
 import { claimSecret, gatherSpot, reachLandmark } from './systems/explore';
-import { noteChoice, noteMet, noteRead, setDoing, takeStep, type KnownDoing } from './systems/known';
+import { noteChoice, noteMet, noteRead, noteStamp, setDoing, takeStep, type KnownDoing } from './systems/known';
+import { friendlyBout, gainAt, type Gain, type Sparring } from './systems/knownGain';
 import { giveForStep, payForWork, type Given, type WorkPay } from './systems/knownGive';
 import { castByHand, huntTarget, kill as huntKill, strike as huntStrike, struck as huntStruck, type HandArt, type HandBlow } from './systems/hunt';
 import { cutDown, leaveRaid, meetRaid, raidStrike, raidStruck, raidTarget } from './systems/raid';
@@ -3631,6 +3632,22 @@ export class Game implements GameContext {
   /** The small pay for a day's work at a place of the Steam world. */
   payForWork(place: string, pay: WorkPay): boolean {
     return this.remembered(payForWork(this, place, pay));
+  }
+  /** What a place of the Steam world gives that makes somebody stronger, and what came of it (systems/knownGain.ts). */
+  gainAt(place: string, gain: Gain): string[] {
+    const words = gainAt(this, place, gain);
+    this.remembered(words.length > 0);
+    return words;
+  }
+  /** Something had once in a day, a year or another count of the caller's. */
+  rememberStamp(name: string, stamp: number): boolean {
+    return this.remembered(noteStamp(this.state, name, stamp));
+  }
+  /** A bout among friends, blow by blow: nobody is hurt and nothing is paid. */
+  friendlyBout(who: Sparring, footing = 1): DuelResult {
+    const r = friendlyBout(this, who, footing);
+    this.remembered(true);
+    return r;
   }
   private remembered(ok: boolean): boolean {
     if (ok) this.save();

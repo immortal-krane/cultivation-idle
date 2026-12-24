@@ -1,6 +1,6 @@
 # Azure Cloud Foothills and Willowmere: the revised design
 
-*For your review, 2026-12-24. Nothing in this plan is built, and the 51 drafted activities have not been moved into the Steam game. No other land has been started.*
+*Reviewed by the owner on 2026-12-24, who took all six recommendations of section 2. The rules of Willow Staff Hall are written in code since then (WILLOW-STAFF-HALL-TO-READ.md). When this was reviewed nothing in it was built, and the 51 drafted activities have not been moved into the Steam game. No other land has been started.*
 
 Sections 1 to 5 take about five minutes and hold everything you need to decide. The rest is there to look things up in.
 
@@ -20,6 +20,8 @@ Three threads tie the places together, and none of them is your main story:
 - **The five tunes:** Whistling Canes, the Crossing, Rain Cup Spring, the drover, the Heron.
 
 ## 2. What I need you to decide
+
+**Answered 2026-12-24: all six as recommended.**
 
 1. **Small lasting gains.** You decided earlier that the website and Steam give the same progress. Here, somebody on Steam could earn 14 one-time insights (a tenth of a Dao level each) and a short body lesson each day, and the website could not. *I recommend allowing it, because it is small, and leaving it out of anything ranked.*
 2. **Crafts.** Ranks earned from a teacher, or full new professions with levels like Forging? *I recommend ranks. Players have told you there is already too much to keep track of.*

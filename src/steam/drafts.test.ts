@@ -127,10 +127,12 @@ describe('the drafts for two lands', () => {
       const seen = { pages: [] as Page[], words: [] as string[] };
       play(t, w, seen);
       const is = state();
-      // What it pays and nothing else, and what is kept is told.
+      // What it pays and gives and nothing else, and what is kept is told.
       const { stones = 0, itemId = '' } = { ...t.pay } as { stones?: number; itemId?: string };
-      expect([is.spiritStones, is.bank], t.id).toEqual([was.spiritStones + stones, itemId ? { ...was.bank, [itemId]: (was.bank[itemId] ?? 0) + 1 } : was.bank]);
-      expect([is.karma, is.player.realm, is.player.stage]).toEqual([was.karma, was.player.realm, was.player.stage]);
+      const bank = { ...was.bank };
+      for (const got of [itemId, t.gives?.item ?? '']) if (got) bank[got] = (bank[got] ?? 0) + 1;
+      expect([is.spiritStones, is.bank], t.id).toEqual([was.spiritStones + stones, bank]);
+      expect([is.player.karma, is.player.realm, is.player.stage]).toEqual([was.player.karma, was.player.realm, was.player.stage]);
       const last = t.parts.findLast((p) => p.is === 'choose');
       const keep = typeof t.keep === 'object' && last?.is === 'choose' ? t.keep[last.options[w % last.options.length].id] : ((t.keep as string | undefined) ?? '');
       expect(keepOf(is, t)).toBe(keep);
@@ -233,10 +235,10 @@ describe('the drafts for two lands', () => {
     }
   });
 
-  it('are not in the game: nothing but this test and the list to read knows of them', () => {
+  it('are not in the game: nothing but the tests and the lists to read knows of them', () => {
     expect(TASKS.filter((t) => DRAFTS.some((d) => d.id === t.id))).toEqual([]);
     const files = (readdirSync('src', { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f)).map((f) => join('src', f));
     const knows = files.filter((f) => /from '[^']*\/drafts'/.test(readFileSync(f, 'utf8')));
-    expect(knows.map((f) => f.replace(/\\/g, '/'))).toEqual(['src/steam/drafts.test.ts']);
+    expect(knows.map((f) => f.replace(/\\/g, '/'))).toEqual(['src/steam/doorSchool.test.ts', 'src/steam/drafts.test.ts']);
   });
 });

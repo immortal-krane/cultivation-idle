@@ -48,8 +48,8 @@ import { belowBlocker } from './worldBelow';
 
 // Cultivation Codex. See docs/SPEC.md (M7) §4.
 
-/** Base items only, grade variants count toward their base. */
-export const CODEX_ITEMS = ITEM_LIST.filter((i) => !i.baseId);
+/** Base items only, grade variants count toward their base. What only the Steam world gives is not counted as missing. */
+export const CODEX_ITEMS = ITEM_LIST.filter((i) => !i.baseId && !i.steam);
 
 export function knownTechniques(state: GameState): Set<string> {
   return new Set([...Object.keys(state.codex.techniques), ...state.player.learnedTechniques]);

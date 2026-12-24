@@ -350,7 +350,7 @@ export const DRAFTS: Task[] = [
     end: 'There is a place for you now at three tables. They have each told the others that theirs is the best cook.',
   },
   {
-    id: `${W}:willowStaffHall.week`, title: 'Ask to join for a season', land: W, keep: 'a plain willow staff',
+    id: `${W}:willowStaffHall.week`, title: 'Ask to join for a season', land: W, keep: 'a plain willow staff', gives: { item: 'willow_staff' },
     asks: ['No sect, no vows. “You may keep whatever sect you have,” says the master. “We only want the mornings.” First there are the chores.'],
     parts: [
       { is: 'marks', says: 'Sweep the drill yard, all four corners.', holding: 'broom', marks: marks('corner1', 'corner2', 'corner3', 'corner4') },

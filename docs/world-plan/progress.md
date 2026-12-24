@@ -88,6 +88,18 @@ Still open: when building may start in Unity, new figures and their cost, exclus
 
 **Azure Cloud Foothills and Willowmere first.** What is done at their 23 places is drafted: 51 activities in `src/steam/tasks/drafts.ts` (branch `steam-lore`), each played from start to end by `drafts.test.ts`, which also holds them out of the game. The owner reads them with their places in [TWO-LANDS-TO-READ.md](TWO-LANDS-TO-READ.md), written by `node scripts/tasks-to-read.mjs`. A place with a yes: move its tasks to `tasks/list.ts`. The owner chose small rewards on 2026-12-24: work gives a few spirit stones or one ingredient, once a day at most, and each keepsake once. `payForWork` (`knownGive.ts`) holds the day and the most it may be worth; keepsakes are only names, shown under "What you have begun". What the places promise beyond that is not built, and the page lists it.
 
+## Willow Staff Hall, the first place to be finished (branch `steam-lore`)
+
+The owner took all six recommendations of [TWO-LANDS-PLAN.md](TWO-LANDS-PLAN.md) on 2026-12-24 and asked for the hall's rules in code, without Unity. **Written and tested in code; its words are not read yet, it is not in the game, and nothing of it stands in the world.** The owner reads it in [WILLOW-STAFF-HALL-TO-READ.md](WILLOW-STAFF-HALL-TO-READ.md) (`node scripts/school-to-read.mjs`).
+
+- **Engine** (`src/engine/systems/knownGain.ts`): one body lesson on a real day wherever it is taken, insight and a plain thing once ever at a place, arts of the two lowest realms, and a bout that hurts nobody and pays nothing. The limits are held there. A Ranked Ascent cultivator gets none of it. The save does not change shape.
+- **An activity can give these** (`gives` in `tasks/types.ts`), beside its small pay.
+- **A school** (`src/steam/schools/`, pages in `doorSchool.ts`): ranks, standing in five words, bouts met one of three ways, a shelf, the head's story, the yearly day and pupils. All of it is data, so another teacher needs only words.
+- **New item:** the Plain Willow Staff. It is given only in the Steam world, no market sells it, and the website's codex does not count it as missing. **The website must have it first:** it goes live with save 171.
+- **With a yes:** `WILLOW_STAFF_HALL` into `schools/list.ts`, its tasks and the two from `drafts.ts` into `tasks/list.ts`, then build the engine for Steam.
+- **What Unity has to ask:** kind `school`, `willowStaffHall.<who or what>@<hour>`: the people `qiu dou sang niu ji cui meng mo`, and the things `board shelf posts rack`. A task taken up there is told its marks as every task is: `answer('task', '<task>@<hour>', 'did:<mark>')`.
+- **Planned and not written:** a pupil who asks to join your own sect or household. Bouts are told, not fought by hand. The time limits at the posts (60 to 44 seconds) are guesses until somebody has run them in the world.
+
 ## Faults of the engine, found on the way and not changed
 
 They are in the website as well. The Steam pages refuse the press where it matters.

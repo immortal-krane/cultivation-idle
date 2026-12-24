@@ -349,6 +349,8 @@ export function marketStock(settlement: SettlementDef): StallEntry[] {
     // A manual disguised as a pill is still a manual, and a Dao Seed is not a thing with a price
     // on it: comprehension is not something a market can hand you across a counter.
     if (item.teaches || item.daoCatalyst) continue;
+    // Nor what is given only at a place of the Steam world.
+    if (item.steam) continue;
     // A pill made of years of somebody's life is on no shelf: nobody sells theirs for a few stones.
     // They stood in every big market by the hundred, so drawing your own essence was never worth it
     // (Blackshard, 2026-12-05).

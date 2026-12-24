@@ -232,6 +232,8 @@ export interface ItemDef {
   formation?: string;
   /** A rare find that opens a new road (data/roads.ts), read or used from the Storage Ring. */
   road?: 'map' | 'recipe' | 'key' | 'token' | 'echo' | 'glint';
+  /** Given only at a place of the Steam world: the website knows it, because it opens the same save, and does not count it as missing. */
+  steam?: true;
 }
 
 export type ToolKind = 'furnace' | 'hammer' | 'flame' | 'brush' | 'compass' | 'wok' | 'knife' | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus' | 'rod';

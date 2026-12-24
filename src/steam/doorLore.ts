@@ -15,7 +15,7 @@ import { hasRead, stepOf, timesMet } from '../engine/systems/known';
 import { giveBlocker } from '../engine/systems/knownGive';
 import { LAMP_PEOPLE, LAMP_THINGS, WELCOME, WHO_DID_IT } from './lore/lamp';
 import { ORDERS } from './lore/orders';
-import { taskButtons, taskHome, taskPress } from './doorTask';
+import { taskButtons, taskIn, taskUnder } from './doorTask';
 import type { Gift, LorePerson, LoreThing, Wish } from './lore/types';
 import { button, came, chronicled, refused, type Button, type Came, type Near, type Page } from './page';
 
@@ -68,14 +68,8 @@ export function loreHome(g: Game, asked: string): Came {
   return came({ page: id === GATE && !stepOf(s, WELCOMED) ? welcomePage(0) : personPage(g, p) });
 }
 
-/** A task's page under the page of whoever offers it: its buttons carry its name, and one leads back to them. */
-function offered(g: Game, p: LorePerson, hour: string, pressed: string): Came {
-  const [task, ...inner] = pressed.slice('task:'.length).split('>');
-  if (!p.offers?.includes(task)) return came({ page: personPage(g, p) });
-  const id = hour ? `${task}@${hour}` : task;
-  const c = inner.length ? taskPress(g, id, inner.join('>')) : taskHome(g, id);
-  return { ...c, page: c.page && { ...c.page, buttons: [...c.page.buttons.map((b) => ({ ...b, id: `task:${task}>${b.id}` })), back(`Back to ${p.name}`)] } };
-}
+const offered = (g: Game, p: LorePerson, hour: string, pressed: string): Came =>
+  (p.offers?.includes(taskIn(pressed)) ? taskUnder(g, hour, pressed, back(`Back to ${p.name}`)) : came({ page: personPage(g, p) }));
 
 export function lorePress(g: Game, asked: string, pressed: string): Came {
   const [id, hour = ''] = asked.split('@');

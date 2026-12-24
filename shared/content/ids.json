@@ -7544,6 +7544,11 @@
    "category": "weapon"
   },
   {
+   "id": "willow_staff",
+   "name": "Plain Willow Staff",
+   "category": "weapon"
+  },
+  {
    "id": "iron_banded_staff",
    "name": "Iron-Banded Staff",
    "category": "weapon"

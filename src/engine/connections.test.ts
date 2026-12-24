@@ -124,7 +124,8 @@ describe('secondary uses the general index missed', () => {
       expect(itemUses(item.id).some((u) => u.verb === 'Give' && u.page === 'clan'), item.id).toBe(isNurturing(item.id));
       checked++;
     }
-    expect(checked).toBe(CODEX_ITEMS.length);
+    // Every item of the codex, and what only the Steam world gives, which the codex does not count.
+    expect(checked).toBe(CODEX_ITEMS.length + ITEM_LIST.filter((i) => i.steam && !i.baseId).length);
     // Negative: a sword is not a gift for a child.
     expect(isNurturing('iron_sword')).toBe(false);
   });
