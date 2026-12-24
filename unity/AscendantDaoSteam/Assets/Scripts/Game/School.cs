@@ -218,7 +218,10 @@ namespace AscendantDao.Game
         void Ask()
         {
             float now = Time.unscaledTime; if (!soon && now < ask && askedAt == Hour && askedIn == land) return;
-            bool any = false; foreach (var p in places) any |= p.Spot; soon = false; ask = now + Again; askedAt = Hour; askedIn = land; if (!any) return; string of = land;
+            bool any = false; foreach (var p in places) any |= p.Spot; soon = false; ask = now + Again; askedAt = Hour; askedIn = land; if (any) Ask(land);
+        }
+        void Ask(string of) // by itself: what it keeps for the answer would else be made anew in every picture
+        {
             keeper.Engine.Spots(of, (float)hourOf * 0.5f, v =>
             {
                 if (v == null || of != land || !v.Has("places")) return;

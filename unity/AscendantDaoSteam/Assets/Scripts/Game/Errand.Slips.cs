@@ -17,12 +17,14 @@ namespace AscendantDao.Game
         static readonly Dictionary<string, Way_> Slips = new Dictionary<string, Way_>
         {
             { "left", Way_.Stays }, { "moved", Way_.Stays }, { "snapped", Way_.Stays }, { "early", Way_.Stays }, { "up", Way_.Stays }, { "stood", Way_.Stays },
-            { "strayed", Way_.Keeps }, { "lost", Way_.Keeps }, { "road", Way_.Keeps }, { "off", Way_.Keeps },
+            { "on", Way_.Stays }, { "out", Way_.Stays }, { "back", Way_.Stays }, { "stirred", Way_.Stays }, { "looked", Way_.Stays }, { "opened", Way_.Stays }, { "flew", Way_.Stays }, { "stole", Way_.Stays }, { "slept", Way_.Stays }, { "awake", Way_.Stays }, { "cough", Way_.Stays }, { "sneezed", Way_.Stays }, { "shook", Way_.Stays }, { "drifted", Way_.Stays }, { "counted", Way_.Stays },
+            { "strayed", Way_.Keeps }, { "lost", Way_.Keeps }, { "road", Way_.Keeps }, { "off", Way_.Keeps }, { "loud", Way_.Keeps }, { "upwind", Way_.Keeps }, { "turned", Way_.Keeps },
             { "ran", Way_.Runs }, { "spilt", Way_.Runs }, { "startled", Way_.Runs }, { "touched", Way_.Runs }, { "hurried", Way_.Runs }, { "fast", Way_.Runs }, { "slipped", Way_.Runs }, { "slack", Way_.Runs }, { "rung", Way_.Runs }, { "knocked", Way_.Runs }, { "trod", Way_.Runs }, { "whipped", Way_.Runs }, { "broke", Way_.Runs }, { "woke", Way_.Runs }, { "slid", Way_.Runs }, { "rang", Way_.Runs }, { "clang", Way_.Runs }, { "over", Way_.Runs },
-            { "sank", Way_.Stops }, { "slow", Way_.Stops }, { "stuck", Way_.Stops }, { "stopped", Way_.Stops },
-            { "fell", Way_.Falls }, { "wet", Way_.Falls }, { "breath", Way_.Falls }, { "drowned", Way_.Falls }, { "landed", Way_.Falls },
-            { "down", Way_.Drops }, { "dropped", Way_.Drops },
-            { "spoke", Way_.Speaks }, { "quiet", Way_.Speaks },
+            { "pulled", Way_.Runs }, { "rushed", Way_.Runs }, { "spoons", Way_.Runs }, { "ahead", Way_.Runs }, { "dark", Way_.Runs }, { "splash", Way_.Runs }, { "tore", Way_.Runs }, { "bitten", Way_.Runs },
+            { "sank", Way_.Stops }, { "slow", Way_.Stops }, { "stuck", Way_.Stops }, { "stopped", Way_.Stops }, { "knelt", Way_.Stops }, { "red", Way_.Stops }, { "washed", Way_.Stops }, { "rolled", Way_.Stops }, { "cold", Way_.Stops },
+            { "fell", Way_.Falls }, { "wet", Way_.Falls }, { "drowned", Way_.Falls }, { "landed", Way_.Falls }, // not "breath" or "air": those are done in the water, and nobody can dive yet
+            { "down", Way_.Drops }, { "dropped", Way_.Drops }, { "drew", Way_.Drops },
+            { "spoke", Way_.Speaks }, { "quiet", Way_.Speaks }, { "aah", Way_.Speaks },
             { "seen", Way_.Seen }, { "seen2", Way_.Seen }, { "caught", Way_.Seen }, { "chased", Way_.Seen }, { "heard", Way_.Seen },
         };
         /// <summary>Told when the engine does not say which words a task has: the likeliest one of each way, and never again in the same task once it had no answer.</summary>
@@ -37,6 +39,8 @@ namespace AscendantDao.Game
 
         /// <summary>Another thing in hand: nothing of the last is remembered.</summary>
         void Fresh() { var p = School.PlaceOf(id); spot = p != null && p.Spot ? p : null; deaf.Clear(); notYet = spoke = false; bait = null; runs = stops = waded = aside = unseen = 0f; }
+        /// <summary>A place is known once its land is there, which may be long after the thing was taken in hand.</summary>
+        void AtLast() { var p = School.PlaceOf(id); if (p == null || !p.Spot) return; spot = p; poll = 0f; } // asked again at once: the hours of its marks go with the place
 
         /// <summary>The words this part of it can be spoilt by, if this engine tells them; else null, and it is guessed.</summary>
         void Spoils(JsonValue v)
@@ -56,9 +60,11 @@ namespace AscendantDao.Game
         /// <summary>The task's own word for going wrong in this way, or null when that does not matter to it.</summary>
         string Word(Way_ way)
         {
-            if (spoils != null) { foreach (var w in spoils) { Way_ of; if (Slips.TryGetValue(w, out of) && of == way) return w; } return null; }
+            if (spoils != null) { foreach (var w in spoils) { Way_ of; if (Slips.TryGetValue(w, out of) && of == way && !Laid(w)) return w; } return null; }
             string one; return Likeliest.TryGetValue(way, out one) && !deaf.Contains(one) ? one : null;
         }
+        /// <summary>The plan has something lying about that this word is for: then it is that, and not how they walk.</summary>
+        bool Laid(string word) { if (spot != null) foreach (var m in spot.marks.Values) if (m.wrong == word) return true; return false; }
         bool Slipped(Way_ way) { var w = Word(way); return w != null && Tell(w, true); }
 
         /// <summary>What came of a word that was told. A slip that counted begins the part again, and may set them down elsewhere.</summary>
@@ -75,23 +81,29 @@ namespace AscendantDao.Game
         void Slipping(Vector3 you)
         {
             if (job != null || open.Count == 0 || Telling || rig.Holding || Ferry.Sailing || Underground.Now != null || !walker.enabled && walker.riding == null) return;
-            float dt = Time.deltaTime; bool begun = last != null || did > 0;
+            float dt = Time.deltaTime; bool begun = Begun;
             if (begun && spoke) { spoke = false; if (Slipped(Way_.Speaks)) return; }
             if (!begun) { runs = stops = waded = aside = 0f; return; }
             bool hurries = walker.Speed >= 3.4f || walker.Flying; bool carries = holding.Length > 0 || spoils != null;
             runs = hurries && carries ? runs + dt : 0f; if (runs > 0.5f && Slipped(Way_.Runs)) { runs = 0f; if (Held.Shape(holding) == "jar" || Held.Shape(holding) == "bowl" || holding == "yoke") HandSound.Play(HandSound.Of.Splash, 0.6f, 0.85f); return; }
-            // On the way from one mark to the next they may stand for a breath, and no longer. At a mark they are waiting for something.
-            stops = near == null && goal != null && walker.Speed < 0.3f ? stops + dt : 0f; if (stops > 4f && Slipped(Way_.Stops)) { stops = 0f; return; }
-            if (holding.Length > 0 && !NotYetTaken && (walker.Drawn || walker.riding != null || walker.Flying) && Slipped(Way_.Drops)) return;
+            // On the way from one mark to the next they may stand for a breath, and no longer. At a mark they are waiting for something, or reading what was said at the last.
+            stops = near == null && goal != null && !Early(goal) && !(last != null && Flat(last.at, you) <= last.reach + 1f) && walker.Speed < 0.3f ? stops + dt : 0f; if (stops > 4f && Slipped(Way_.Stops)) { stops = 0f; return; }
+            if ((holding.Length > 0 || spoils != null) && !NotYetTaken && (walker.Drawn || walker.riding != null || walker.Flying) && Slipped(Way_.Drops)) return;
             bool hot; waded = Waters.Over(you, out hot) - you.y > 0.75f ? waded + dt : 0f; bool below = last != null && goal != null && last.up > 1f && goal.up > 1f && last.at.y != 0f && you.y < Mathf.Min(last.at.y, goal.at.y) - 0.7f && near == null;
             if ((waded > 0.4f || below && walker.Speed < 6f) && Slipped(Way_.Falls)) { waded = 0f; return; }
             if (last == null) return;
             // Where they are to stay: as far as the plan says, or a few steps when what comes next is at the same place.
-            float from = Flat(last.at, you); bool here = goal != null && Flat(goal.at, last.at) < 8f; float most = last.leave > 0f ? last.leave : here ? Mathf.Max(6f, last.reach + 3f, goal.reach + 3f) : 0f;
+            // Where the next is farther off than that, going there is the task: then it is the way there they are to stay by.
+            float from = goal != null ? Beside(last.at, goal.at, you) : Flat(last.at, you); bool here = goal != null && Flat(goal.at, last.at) < 8f; float most = last.leave > 0f ? last.leave : here ? Mathf.Max(6f, last.reach + 3f, goal.reach + 3f) : 0f;
             if ((most > 0f && from > most && !(goal != null && Flat(goal.at, you) <= goal.reach) || goal == null && marks.Count == 0 && from > 200f) && Slipped(Way_.Stays)) return;
             // And the way they are to keep to: straight from the last mark to the next, and some room beside it.
             aside = goal != null && Beside(last.at, goal.at, you) > Mathf.Max(9f, 0.18f * Flat(last.at, goal.at)) ? aside + dt : 0f; if (aside > 1.5f && Slipped(Way_.Keeps)) aside = 0f;
         }
+
+        /// <summary>This part of it is under way: a mark of it is done, or they are waiting at the first. The last mark of the part before does not count.</summary>
+        bool Begun { get { return did > 0 || last != null && open.Contains(last.id); } }
+        /// <summary>It is not yet the hour for this mark.</summary>
+        static bool Early(School.Mark m) { return m.wait >= 0f && DayClock.Now != null && !DayClock.Within(DayClock.Now.hour, m.wait, m.waits >= 0f ? m.waits : Mathf.Repeat(m.wait + 3f, 24f)); }
 
         /// <summary>How far they are from the line between two places.</summary>
         static float Beside(Vector3 a, Vector3 b, Vector3 p) { a.y = b.y = p.y = 0f; var d = b - a; float t = d.sqrMagnitude < 0.01f ? 0f : Mathf.Clamp01(Vector3.Dot(p - a, d) / d.sqrMagnitude); return Vector3.Distance(p, a + d * t); }
@@ -125,18 +137,20 @@ namespace AscendantDao.Game
         static readonly Dictionary<string, Craft> Crafts = new Dictionary<string, Craft>
         {
             { "broom", new Craft { word = "Sweep here", lasts = 2.8f, sound = HandSound.Of.Rustle } }, { "rake", new Craft { word = "Work the ground here", lasts = 2.8f, sound = HandSound.Of.Rustle } },
-            { "basket", new Craft { word = "Fill the basket here", lasts = 2.4f, pose = "Kneel", sound = HandSound.Of.Rustle } }, { "bowls", new Craft { word = "Set one down here", lasts = 1.8f, pose = "Kneel", sound = HandSound.Of.Tap } },
+            { "basket", new Craft { word = "Set the basket down here", lasts = 2.4f, pose = "Kneel", sound = HandSound.Of.Rustle } }, { "bowls", new Craft { word = "Set one down here", lasts = 1.8f, pose = "Kneel", sound = HandSound.Of.Tap } },
             { "net", new Craft { word = "Let the net down here", lasts = 2.4f, sound = HandSound.Of.Reel } }, { "tool", new Craft { word = "Work here", lasts = 2.8f, sound = HandSound.Of.Tap } },
-            { "needle", new Craft { word = "Mend it here", lasts = 3f, pose = "Kneel" } }, { "brush", new Craft { word = "Paint here", lasts = 2.6f } }, { "taper", new Craft { word = "Light it", lasts = 1.4f, sound = HandSound.Of.Hiss } },
-            { "sprig", new Craft { word = "Plant it here", lasts = 2.6f, pose = "Kneel", sound = HandSound.Of.Rustle } }, { "mallet", new Craft { word = "Knock it in here", lasts = 2.2f, sound = HandSound.Of.Wood } }, { "hammer", new Craft { word = "Hammer it here", lasts = 2.2f, sound = HandSound.Of.Rock } },
+            { "needle", new Craft { word = "Mend it here", lasts = 3f, pose = "Kneel" } }, { "brush", new Craft { word = "Use the brush here", lasts = 2.6f } }, { "taper", new Craft { word = "Light it", lasts = 1.4f, sound = HandSound.Of.Hiss } },
+            { "sprig", new Craft { word = "Set it down here", lasts = 2.6f, pose = "Kneel", sound = HandSound.Of.Rustle } }, { "mallet", new Craft { word = "Knock it in here", lasts = 2.2f, sound = HandSound.Of.Wood } }, { "hammer", new Craft { word = "Hammer it here", lasts = 2.2f, sound = HandSound.Of.Rock } },
             { "ladle", new Craft { word = "Fill one here", lasts = 1.8f, sound = HandSound.Of.Plop } }, { "bell", new Craft { word = "Hang it here", lasts = 1.6f, sound = HandSound.Of.Ring } }, { "sickle", new Craft { word = "Cut here", lasts = 2.2f, pose = "Kneel", sound = HandSound.Of.Snip } }, { "saw", new Craft { word = "Saw here", lasts = 3f, sound = HandSound.Of.Wood } },
+            { "feather", new Craft { word = "Brush it clean here", lasts = 2.4f, pose = "Kneel", sound = HandSound.Of.Rustle } }, { "branch", new Craft { word = "Pick it up", lasts = 1.6f, pose = "Kneel", sound = HandSound.Of.Rustle } }, { "thornBough", new Craft { word = "Stop the hole here", lasts = 2.6f, pose = "Kneel", sound = HandSound.Of.Rustle } },
+            { "flowers", null }, // looks like a sprig, and is only carried
         };
 
         /// <summary>The work at a mark of a new place: waiting for an hour, what the thing in hand is for, or a choice among some that look alike.</summary>
         Job WorkAt(string mark)
         {
-            School.Mark m; if (spot.marks.TryGetValue(mark, out m) && m.wait >= 0f && DayClock.Now != null && !DayClock.Within(DayClock.Now.hour, m.wait, m.waits >= 0f ? m.waits : Mathf.Repeat(m.wait + 3f, 24f))) return new Job { mark = mark, till = m.wait, word = m.wait > 3f && m.wait < 12f ? "Rest here until the morning" : "Wait here until the evening" };
-            Craft c; if (holding.Length > 0 && Crafts.TryGetValue(holding, out c) || holding.Length > 0 && Crafts.TryGetValue(Held.Shape(holding), out c)) return new Job { mark = mark, word = c.word, lasts = c.lasts, pose = c.pose, sound = c.sound };
+            School.Mark m; if (spot.marks.TryGetValue(mark, out m) && Early(m)) return new Job { mark = mark, till = m.wait, word = m.wait > 3f && m.wait < 12f ? "Rest here until the morning" : "Wait here until the evening" };
+            Craft c; if (holding.Length > 0 && Crafts.TryGetValue(holding, out c) || holding.Length > 0 && Crafts.TryGetValue(Held.Shape(holding), out c)) { if (c != null) return new Job { mark = mark, word = c.word, lasts = c.lasts, pose = c.pose, sound = c.sound }; }
             return Among() ? new Job { mark = mark, word = "This one", lasts = 0.7f } : null;
         }
         Job Wrong(School.Mark m) { var j = WorkAt(m.id) ?? new Job { word = "This one", lasts = 0.7f }; j.mark = m.wrong; j.wrong = true; j.till = -1f; return j; }
@@ -152,7 +166,7 @@ namespace AscendantDao.Game
             foreach (var m in spot.marks.Values)
             {
                 if (!Counts(m)) continue; float d = Flat(m.at, you); if (d < 60f) { Vector3 on; if (School.About(m.at, m.up, out on)) m.at = on; }
-                if (d > m.reach || Mathf.Abs(m.at.y - you.y) > 3f) continue; if (m.zone) { if ((last != null || did > 0) && Afoot) Tell(m.wrong, true); } else if (d < than) { than = d; bait = m; }
+                if (d > m.reach || Mathf.Abs(m.at.y - you.y) > 3f) continue; if (m.zone) { if (Begun && Afoot) Tell(m.wrong, true); } else if (d < than) { than = d; bait = m; }
             }
         }
 

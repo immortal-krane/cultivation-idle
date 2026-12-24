@@ -58,7 +58,7 @@ namespace AscendantDao.Game
             if (Time.unscaledTime >= look) { look = Time.unscaledTime + 0.2f; Look(you); }
             Rings();
             if (posts.Busy && (rig.Holding || !walker.enabled || Hunts.Here != null && Hunts.Here.Threatened)) posts.Break(this);
-            if (hud.MenuOpen || Stories.Speaking || Hunts.Here != null && Hunts.Here.Threatened) { if (hud.MenuOpen && Folk.Here != null && Folk.Here.PageOpen) spoke = did > 0; if (job != null && !hud.MenuOpen) Let(); posts.Rest(this); Quiet(); Written(); return; }
+            if (hud.MenuOpen || Stories.Speaking || Hunts.Here != null && Hunts.Here.Threatened) { if (hud.MenuOpen && Folk.Here != null && Folk.Here.PageOpen && Folk.Here.Speaker != null) spoke = did > 0; /* their own bag is nobody spoken to */ if (job != null && !hud.MenuOpen) Let(); posts.Rest(this); Quiet(); Written(); return; }
             if (!posts.Tick(this)) { Reach(you); if (spot != null) Slipping(you); else Carry(); }
             Prompt(); Written();
         }
@@ -107,7 +107,7 @@ namespace AscendantDao.Game
 
         void Look(Vector3 you)
         {
-            marks.Clear(); near = goal = null; float best = float.MaxValue;
+            marks.Clear(); near = goal = null; float best = float.MaxValue; if (spot == null) AtLast(); // taken up in another land, or in a save: the place is known only now
             foreach (var o in open)
             {
                 var m = School.MarkOf(id, o); if (m == null) continue; marks.Add(m); float d = Flat(m.at, you); if (d < best) { best = d; goal = m; }
@@ -122,9 +122,10 @@ namespace AscendantDao.Game
         Job job;
         Job Work(string mark)
         {
+            if (spot != null) return WorkAt(mark); // the words below are the hall's own
             if (holding == "broom" && mark != "middle") return new Job { mark = mark, word = "Sweep here", lasts = 2.8f, sound = HandSound.Of.Rustle };
             if (holding == "yoke") return did == 0 ? new Job { mark = mark, word = "Fill the buckets", lasts = 2.4f, pose = "Kneel" } : new Job { mark = mark, word = "Pour them into the jars", lasts = 1.8f, pose = "Lift" };
-            return spot != null ? WorkAt(mark) : null;
+            return null;
         }
 
         void Reach(Vector3 you)

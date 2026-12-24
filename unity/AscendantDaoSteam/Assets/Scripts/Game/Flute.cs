@@ -28,13 +28,19 @@ namespace AscendantDao.Game
             var rig = keeper.rig; if (rig == null || rig.controls == null) return; var w = rig.walker; var c = rig.controls;
             if (!on)
             {
-                if (asking || !c.World.enabled || !c.Flute.WasPressedThisFrame() || !Able(rig, w) || w.frozen || w.handsFull) return; asking = true; since = Time.unscaledTime;
-                keeper.Engine.Beside("flute", At(w), v => { asking = false; if (this != null && v != null && Hunts.B(v, "key") && Time.unscaledTime < since + 2f && Able(rig, w) && !w.frozen && !w.handsFull) Take(rig, w); });
-                return;
+                if (asking || !c.World.enabled || !c.Flute.WasPressedThisFrame() || !Able(rig, w) || w.frozen || w.handsFull) return;
+                if (w.Drawn && Controls.UsingGamepad) return; // with a sword out, the stick's button is their fourth art
+                Ask(rig, w); return;
             }
             if (!Able(rig, w) || c.Flute.WasPressedThisFrame() || c.Draw.WasPressedThisFrame() || c.Move.ReadValue<Vector2>().sqrMagnitude > 0.1f) { Away(); return; }
             for (int i = 0; i < c.Notes.Length && count < 5; i++) if (c.Notes[i].WasPressedThisFrame()) { Note(w, i); break; }
             keeper.Hud.Say(line, keys, false);
+        }
+
+        void Ask(Rig rig, Walker w) // by itself: what it keeps for the answer would else be made anew in every picture
+        {
+            asking = true; since = Time.unscaledTime;
+            keeper.Engine.Beside("flute", At(w), v => { asking = false; if (this != null && v != null && Hunts.B(v, "key") && Time.unscaledTime < since + 2f && Able(rig, w) && !w.frozen && !w.handsFull) Take(rig, w); });
         }
 
         void Take(Rig rig, Walker w)

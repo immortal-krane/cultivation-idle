@@ -20,11 +20,11 @@ namespace AscendantDao.Game
 
         static IEnumerator Night(SaveKeeper keeper, float hour) // on the rig, which goes on whatever becomes of the bed
         {
-            var w = keeper.rig.walker; bool was = w.frozen; w.frozen = true;
+            var w = keeper.rig.walker; w.frozen = true;
             yield return Curtain.Draw(1f, 0.9f);
             keeper.clock.hour = hour; if (Land.Now != null && Land.Now.crowd != null) Land.Now.crowd.SettleAll(); School.Soon();
             float dark = Time.unscaledTime + 1.1f; while (Time.unscaledTime < dark) yield return null; // the light and the people have come round
-            w.frozen = was; shut = false; // before it is light, so that nothing that goes wrong with the picture keeps them there
+            w.frozen = false; shut = false; // before it is light, so that nothing that goes wrong with the picture keeps them there
             yield return Curtain.Draw(0f, 1.2f);
         }
     }
