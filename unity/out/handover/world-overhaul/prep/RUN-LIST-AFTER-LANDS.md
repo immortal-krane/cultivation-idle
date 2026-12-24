@@ -10,7 +10,7 @@ Written 2026-12-24 by `cleanup-1-4`, on paper, for the time after B3c. No Unity,
 
 | Pack | What the player gets | Lands built | Ready today | Machine time, *est.* |
 | --- | --- | --- | --- | --- |
-| **C1** | easier walking, flying that feels like flying, a mount that comes when called; the towns' shops, sects and books open | none | the doors part only | 4 h 30 |
+| **C1** | easier walking, flying that feels like flying, a mount that comes when called; the towns' shops, sects and books open | none | walking, flying and the doors; the mount needs a mend | 4 h 30 |
 | **C2** | animals that drink and take fright, beasts that fight each in their own way, the faults the lands still have | Azure, Blackwind, Leviathan Coast | nothing | 5 h |
 | **C3** | "Go home" to a hall one can furnish | none, but Blender for the hall | drafts to be cut again | 2 h 30, and the hall |
 
@@ -30,9 +30,9 @@ Written 2026-12-24 by `cleanup-1-4`, on paper, for the time after B3c. No Unity,
 
 | What | Owner | State | Needs | Files it will change | Pack |
 | --- | --- | --- | --- | --- | --- |
-| Fights 3, walking and camera | not by name | prep-code drafts it | pack | `Walker`, `Rig`, `FollowCamera` | C1 |
-| Fights 4, flying | not by name | prep-code drafts it | pack | `Walker`, `SwordFlight`, `Trail`, `FollowCamera`, `Soundscape` | C1 |
-| Fights 5, the mount comes when called | not by name | prep-code drafts it | pack | `Mount`, `Rig`, `Herd`'s road-finding, `BeastMotion` | C1 |
+| Fights 3, walking and camera | not by name | **drafted and cleared** (`5-walking-and-camera`) | pack | `Walker`, `Rig`, `FollowCamera` | C1 |
+| Fights 4, flying | not by name | **drafted and cleared** (`6-flying`) | pack | `Walker`, `SwordFlight`, `Trail`, `FollowCamera`, `Soundscape` | C1 |
+| Fights 5, the mount comes when called | not by name | drafted (`7-mount-called`), **to be mended first** (`REVIEW-FIGHTS.md`) | pack | `Mount`, `Rig`, `Herd`'s road-finding, `BeastMotion` | C1 |
 | Doors first (`steam-doors`, `7a4d11d2`) | **yes** (`docs/world-plan/progress.md` on that branch) | written, its tests passed by its own notes; **not reviewed by me** | merge, new `engine.js`, pack | `Cultivation`, `Doorway`, `EngineHost`, `Folk`, `Household`, `MapScreen`, `SaveCheck` | C1 |
 | Life 5, people wait out a storm in the shelters | not by name | not drafted | pack | `Crowd` | C1 if ready, else C2 |
 | Life 4, animals drink, start, creep up, sleep | not by name | not drafted | pack | `Herd`, `Beast`, `BeastMotion`, one call in `Hunts` | C2 |

@@ -52,3 +52,57 @@ By `cleanup-1-4`, by reading only: the patches, the code they touch, and the siz
 **The two spots asked about afterwards:**
 - `Figure.Update` against the graph: right. A blow meets in `Hunts.LateUpdate`, after the clips have moved, so the stop begins with the next `Update` and every frame of it is counted. It would lose one frame only if `Halt` were ever called from an `Update` that runs after the figure's own. Say so beside `Halt`.
 - `Free` and `Aside`: both measure what they say. `Aside` can end without having tried anything; its LOOK line says so, and must be read.
+
+## Releases 3 to 5: walking, flying, the mount (`43c42f71`), 2026-12-24
+
+By `cleanup-1-4`, by reading: the three patches put on a copy of today's files, in order, and everything in the game's code that times a walk or a flight, calls the mount or asks for a roof. The mount's way to a moving player was worked out in numbers. **Nothing was compiled or run by me.**
+
+| Patch | Verdict |
+| --- | --- |
+| `5-walking-and-camera` | **Cleared.** One small mend is worth making (6) |
+| `6-flying` | **Cleared** |
+| `7-mount-called` | **Not yet: mend 1 to 5 first.** 5 and 6 do not need it |
+
+### Mend first, all in 7
+1. **It never reaches a player who walks on.** Under 10 m it goes 4.5 m/s, under 6 m 2.4. A walk is 2.4, a run 6.2. Worked out on open level ground:
+
+   | They | Called from | What comes of it |
+   | --- | --- | --- |
+   | stand | 18 m | there in 3.0 s |
+   | walk on | 18 m | never nearer than 6.0 m, set down anew 6 times, gives up after 25 s |
+   | run on | 18 m | never nearer than 10.0 m, set down anew 4 times, gives up |
+   | walk on | 8 m | the same as from 18 |
+
+   Then the screen says "can find no way to you here" with the animal right behind them. Give it their own speed and some 1.5 m/s more, and do not call it stuck while they are what moves away. The check only calls it standing still: let it walk, and run, once each.
+2. **It can vanish in plain sight behind a trunk or a post.** `Seen` looks at two points, one above the other, in the middle of the animal. One upright thing before that line hides both, while head and tail are in view on either side. Beyond 24 m one such look is enough to move it. In a wood that will happen. Ask at both ends too, 1.2 m before and behind, and count it as seen if any of them is. The check has no post: put one up between the eye and the animal.
+3. **It can still be a way out of a fight.** `Pinned` is asked only when it is called. Call first and let the beast come after: it walks up, or is set down behind them, in the middle of the fight, and they ride off at 11 m/s. While `Threatened` it should not come. End the call then, and say why.
+4. **It follows into houses and caves.** `ToggleMount` asks for a roof, `Come` never does.
+   - Called before a door and then gone in: its feeler is 0.44 m thick, so it passes a door of 1.1 m.
+   - Called and then gone into a mine: they are set down far off, so it is over 24 m away and out of sight, and `Behind` looks for a place in the gallery. Within 4 m `ToggleMount` does not ask for a roof, so they could then ride in there.
+   - End the call when `follow.indoors` or `Underground.Now`, and do not let it walk into a `NoRide`.
+5. **It runs through people.** `Shut` leaves out layer 2, and that is where the townspeople are. Their own few steps aside had the same gap, but this is up to 7 m/s down a street. Let them count in `Shut` (not its own shape, nor the player's). `Told()` would not notice: it counts only standing in somebody.
+
+### Small
+6. **(Patch 5) The view can pump before a king and its pack.** `StandOff` goes by the nearest beast. As a common one and the king take turns at being nearest, the view goes out and in. Take the greatest that fights within the 12 m, and leave the window through the leaves on the nearest.
+7. **(Patch 7) Lying down costs more than standing.** While `settled` is over 0, `Stride` moves every point and works out all normals in each frame, in view or not, for as long as it waits. At rest nothing of it changes: run it only while `settled` moves.
+8. **(Patch 7) The use key now always does something.** Pressed a step too early before a person or a chest, it calls the mount. I would keep it, but it belongs in the list for the owner.
+
+### Your three questions
+1. **Timed walks and flights: I found none that should fail.**
+   - Step aside and the steps in a fight are led by `steerTo`, and so are `gaits`, `rooms`, the borders and the test tile. `Gathered` lets all of those through at once. After a step aside with the key still held, the speed is cut to a run's. Good.
+   - `SaveCheck`'s fly: 0.7 s after F they are up. Its climb begins over the town, so "high" comes out lower than before. It is only written down; do not compare it with older runs.
+   - `FaultTour`: 0.08 s of lift instead of 0.4, then down. From 8 m up both of its cases still hold.
+   - `RoomTour` and the ride to a door: led, and the mount stands 1.5 m off.
+   - **One to look at:** `rooms` fails when the camera "does not know it is indoors". With `Roofed`, somebody at the corner of a room open on two sides is outdoors. The great halls go by `Doorway.Hall` and are safe. Run `rooms` over the shops and teahouses, not one house only.
+2. **Out of a fight: yes, by 3. In sight: yes, by 2. In a wall: no.** `Fits` looks at body, wings, both ends, water and people, and `Open` keeps it on their side of a wall.
+3. **The check: it can fail.** I went through every (new) line with `-plainmoves`: each says FAIL, for the reason it should. Two notes. The bank is a LOOK in both runs if there is no slanting bank within 230 m, and then nothing is proven. And its comment promises a call from behind a wall, which is not there. Not tried at all: 1 to 5 above.
+
+### Flying, by numbers
+After 3.5 s: a dive 19 m/s from 12, a climb 7.8, a fast climb 19.5 from 30. Never over 30 along the ground. A cliff keeps the speed along its face. "By about a third at most" is right.
+
+### The texts for the owner
+- **`words-terrors.md`: nothing wrong found.** Held against the tales and lairs in `src/data/terrors.ts`. None of it is the main story. The three older lines that need `unless` are the right three. One to look at when it goes in: "New moon tonight" is said at any hour and under any moon the sky shows.
+- **`for-the-owner.md`, three things to put right:**
+  - **Question 3 is answered in part.** The owner decided on 23 December that flight is to be earned (`Decisions.md`). What is left is at which realm, and from when.
+  - **Question 2 says "before question 1",** the plan says "not before question 1 is settled". My run list has the plan's order too. Choose one; the owner should not read both.
+  - "It will not come in the middle of a fight" is true only after 3.
