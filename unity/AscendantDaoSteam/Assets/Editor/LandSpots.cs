@@ -4,7 +4,8 @@
 // people join the crowd last, by dice of their own. Its people, things and marks are kept on the Land for School.cs, and what
 // is there or gone by what the player did is put down with a Changed. A plan that names none builds as it always did.
 //
-//   "spots"     ["heronwatch", ...]
+//   "spots"     ["heronwatch", ...]; a sect's id ("nineStar") is all its districts in this land, "sects" those of every sect, "towns" what is
+//               new in the towns, "all" everything that is laid out
 //   "landings"  [{ id, name, at, facing }]: more places where a boat of one's own can lie, besides the plan's "ferries"
 //
 // More of this is in docs/world-plan/night/UNITY.md.
@@ -20,7 +21,7 @@ namespace AscendantDao.EditorTools
 {
     public static partial class FoothillsBuilder
     {
-        const string SpotFiles = "../../shared/world/spots/", Joined = "spotsJoined", Notes = "spotsSaid";
+        const string SpotFiles = "../../shared/world/spots/", Joined = "spotsJoined", Notes = "spotsSaid", Owed = "spotsHouses", Lacks = "spotsLack";
 
         /// <summary>The land being built has new places switched on.</summary>
         static bool HasSpots { get { return land.plan[Joined] != null; } }
@@ -28,26 +29,103 @@ namespace AscendantDao.EditorTools
         /// <summary>Joins the places a plan has switched on into it. The plan is only changed in memory.</summary>
         static void JoinSpots(string id, JsonValue plan)
         {
-            var asked = plan["spots"]; if (asked == null || !asked.IsArray || asked.Items.Count == 0) return;
+            var asked = plan["spots"]; if (asked == null || !asked.IsArray || asked.Items.Count == 0) return; ReadySizes(); var before = new Dictionary<string, int>(unmade); unmade.Clear();
             var said = JsonValue.NewArray(); var joined = JsonValue.NewArray(); plan[Notes] = said; string path = SpotFiles + id + ".json";
             if (!File.Exists(path)) { said.Items.Add(JsonValue.Of("no " + path + " (scripts/spots-layout.py " + id + ")")); return; }
-            var all = JsonValue.Parse(File.ReadAllText(path))["places"]; var seen = new HashSet<string>(); if (plan["places"] != null) foreach (var j in plan["places"].Items) if (j["id"] != null) seen.Add(j["id"].AsString());
-            foreach (var a in asked.Items)
+            var all = JsonValue.Parse(File.ReadAllText(path))["places"]; var owed = JsonValue.NewArray(); var districts = Listed("sect-districts", id); var towns = Listed("town-spots", id); string text = plan.Stringify(); var seen = new HashSet<string>(); if (plan["places"] != null) foreach (var j in plan["places"].Items) if (j["id"] != null) seen.Add(j["id"].AsString());
+            foreach (string key in Wanted(asked, all, districts, towns))
             {
-                string key = a.AsString(); if (key == null) continue; key = key.Substring(key.IndexOf(':') + 1); var p = all[key];
+                var p = all[key]; JsonValue town, district; if (towns.TryGetValue(key, out town) && town["site"] != null && !text.Contains("\"" + town["site"].AsString() + "\"")) said.Items.Add(JsonValue.Of(key + ": this land has no town called " + town["site"].AsString()));
+                if (districts.TryGetValue(key, out district)) Owe(owed, district, p);
                 if (p == null) { said.Items.Add(JsonValue.Of(key + ": NOT LAID OUT")); continue; }
                 if (p["status"] != null && p["status"].AsString() == "impossible") { said.Items.Add(JsonValue.Of(key + ": left out, its layout does not work")); continue; }
                 var e = p["entries"]; if (e != null)
                 {
                     var twice = e["places"] == null ? null : e["places"].Items.Find(j => seen.Contains(j["id"].AsString())); if (twice != null) { said.Items.Add(JsonValue.Of(key + ": left out, the land has a place called " + twice["id"].AsString())); continue; }
                     if (e["places"] != null) foreach (var j in e["places"].Items) seen.Add(j["id"].AsString());
-                    foreach (var what in new[] { "sites", "mounds", "places", "posts", "afloat", "walks" }) if (e[what] != null) { if (plan[what] == null) plan[what] = JsonValue.NewArray(); plan[what].Items.AddRange(e[what].Items); }
+                    Waiting(key, p, e); foreach (var what in new[] { "sites", "mounds", "places", "posts", "afloat", "walks", "landings" }) if (e[what] != null) { if (plan[what] == null) plan[what] = JsonValue.NewArray(); plan[what].Items.AddRange(e[what].Items); }
                     if (e["roads"] != null) foreach (var r in e["roads"].Items) { var kinds = plan["roads"]["kinds"]; if (kinds[r["kind"].AsString()] == null) said.Items.Add(JsonValue.Of(key + ": no road of kind " + r["kind"].AsString() + " here")); else plan["roads"]["list"].Items.Add(r); }
-                    if (e["waiting"] != null) foreach (var j in e["waiting"].Items) said.Items.Add(JsonValue.Of(key + ": NO MODEL YET for " + j["model"].AsString()));
                 }
                 joined.Items.Add(p);
             }
-            if (joined.Items.Count > 0) plan[Joined] = joined;
+            if (joined.Items.Count > 0) plan[Joined] = joined; if (owed.Items.Count > 0) plan[Owed] = owed;
+            var none = JsonValue.NewObject(); foreach (var u in unmade) none[u.Key] = JsonValue.Of(u.Value); plan[Lacks] = none; unmade.Clear(); foreach (var u in before) unmade[u.Key] = u.Value; // every land's plan is joined at once, and each is told of when it is built
+        }
+
+        /// <summary>Every kit piece there is by now, with how wide, deep and high it is: read where Blender leaves them, since the kit is copied in later than this.</summary>
+        static readonly Dictionary<string, Vector3> ready = new Dictionary<string, Vector3>(); static readonly HashSet<string> unplaced = new HashSet<string>();
+        static void ReadySizes()
+        {
+            ready.Clear(); string path = "../../art/models/steam/kit/kit.json"; if (!File.Exists(path)) return;
+            foreach (var v in JsonValue.Parse(File.ReadAllText(path))["variants"].Items) ready[v["name"].AsString()] = new Vector3(Num(v, "w", 6f), Num(v, "d", 6f), Mathf.Max(1f, Num(v, "storeys", 1f)) * 3.6f);
+        }
+        static bool Made(string model) { return ready.Count == 0 || ready.ContainsKey(model); }
+
+        /// <summary>One of the two lists of what the seven sects and the towns are to have in this land, by id.</summary>
+        static Dictionary<string, JsonValue> Listed(string file, string id)
+        {
+            var by = new Dictionary<string, JsonValue>(); string path = "../../shared/world/" + file + ".json"; if (!File.Exists(path)) return by;
+            foreach (var j in JsonValue.Parse(File.ReadAllText(path))["places"].Items) if (j["land"].AsString() == id) { string key = j["id"].AsString(); by[key.Substring(key.IndexOf(':') + 1)] = j; }
+            return by;
+        }
+
+        /// <summary>The places a plan asks for, each once: by their own ids, or many by one word.</summary>
+        static List<string> Wanted(JsonValue asked, JsonValue all, Dictionary<string, JsonValue> districts, Dictionary<string, JsonValue> towns)
+        {
+            var list = new List<string>(); System.Action<string> add = k => { if (!list.Contains(k)) list.Add(k); };
+            foreach (var a in asked.Items)
+            {
+                string key = a.AsString(); if (key == null) continue; key = key.Substring(key.IndexOf(':') + 1);
+                if (key == "all") { foreach (string k in all.Keys) add(k); foreach (string k in districts.Keys) add(k); }
+                else if (key == "towns") foreach (string k in towns.Keys) add(k);
+                else if (key == "sects" || all[key] == null && !districts.ContainsKey(key) && districts.Values.Any(d => d["sect"].AsString() == key)) { foreach (var d in districts) if (key == "sects" || d.Value["sect"].AsString() == key) add(d.Key); }
+                else add(key);
+            }
+            return list;
+        }
+
+        /// <summary>What the layout left waiting for its model: put down just where it says, now that there is one. What there is still none for is counted, and told in one line.</summary>
+        static void Waiting(string key, JsonValue p, JsonValue e)
+        {
+            foreach (var what in new[] { "places", "posts", "afloat" }) if (e[what] != null) e[what].Items.RemoveAll(j => { if (j["model"] == null || Made(j["model"].AsString())) return false; Unmade(j["model"].AsString()); return true; });
+            if (e["waiting"] == null) return; int n = 0; string name = p["name"] != null ? p["name"].AsString() : key;
+            foreach (var j in e["waiting"].Items)
+            {
+                string model = j["model"].AsString(); if (!ready.ContainsKey(model)) { Unmade(model); continue; }
+                var o = JsonValue.NewObject(); bool wet = j["on"] != null && j["on"].AsString() == "water"; string into = wet ? "afloat" : "places"; o["model"] = j["model"]; o["facing"] = JsonValue.Of(Num(j, "facing", 180f)); o[wet ? "at" : "near"] = j["near"];
+                if (!wet) { o["id"] = JsonValue.Of(key + "Late" + ++n); o["name"] = JsonValue.Of(name); o["size"] = j["size"]; o["exact"] = JsonValue.Of(true); }
+                if (e[into] == null) e[into] = JsonValue.NewArray(); e[into].Items.Add(o);
+            }
+        }
+
+        /// <summary>What a sect's district is to have and its layout does not: to be found room for by dice of its own (DistrictHouses).</summary>
+        static void Owe(JsonValue owed, JsonValue d, JsonValue p)
+        {
+            var need = d["buildings"]; if (need == null || !need.IsObject) return; var e = p != null ? p["entries"] : null; JsonValue left = null;
+            foreach (string model in need.Keys)
+            {
+                int n = (int)need[model].Number; if (e != null) foreach (var what in new[] { "places", "posts", "afloat", "waiting" }) if (e[what] != null) n -= e[what].Items.Count(j => j["model"] != null && j["model"].AsString() == model);
+                if (n <= 0) continue; if (left == null) left = JsonValue.NewObject(); left[model] = JsonValue.Of(n);
+            }
+            if (left == null) return; var o = JsonValue.NewObject(); o["id"] = d["id"]; o["name"] = d["name"]; o["at"] = d["at"]; o["reach"] = JsonValue.Of(Num(d, "reach", 60f)); o["buildings"] = left; owed.Items.Add(o);
+        }
+
+        /// <summary>The houses of the sects' districts that no layout has a place for: on open, level ground within the district, each district by its own dice, after everything else in the land. A piece of which one stands within the district already is not put up again.</summary>
+        static void DistrictHouses()
+        {
+            var owed = land.plan[Owed]; if (owed == null) return; int put = 0, stood = 0; var full = new List<string>();
+            foreach (var d in owed.Items)
+            {
+                int seed = 4111; foreach (char ch in d["id"].AsString()) seed = unchecked(seed * 31 + ch); var rnd = new System.Random(seed & 0x7fffffff); var c = U(EN(d["at"])); float reach = Num(d, "reach", 60f);
+                foreach (string model in d["buildings"].Keys)
+                {
+                    int n = (int)d["buildings"][model].Number, there = feet.Count(f => f.model == Drawn + model && (f.c - c).sqrMagnitude < reach * reach * 1.7f); stood += Mathf.Min(n, there); n -= there; if (n <= 0) continue;
+                    if (!ready.ContainsKey(model)) { for (int i = 0; i < n; i++) Unmade(model); continue; } var s = ready[model]; int missed = 0;
+                    for (int i = 0; i < n; i++) if (Raise(model, "shrine", s.x, s.y, s.z, c, 6f, reach, 2.2f, rnd, null, null, false) != null) put++; else missed++;
+                    if (missed > 0) full.Add(d["name"].AsString() + ": " + model + (missed > 1 ? " x" + missed : ""));
+                }
+            }
+            report.Add("The sects' districts, beyond their layouts: " + put + " buildings put up, " + stood + " stood already" + (full.Count > 0 ? "; NO ROOM for " + string.Join(", ", full.ToArray()) : ""));
         }
 
         static IEnumerable<JsonValue> SpotRuns() { if (HasSpots) foreach (var p in land.plan[Joined].Items) if (p["run"] != null) yield return p["run"]; }
@@ -62,14 +140,17 @@ namespace AscendantDao.EditorTools
         /// <summary>What the game reads of them while it runs.</summary>
         static void SpotsOn(Land me)
         {
+            FindParts(); if (land.plan[Lacks] != null) foreach (string k in land.plan[Lacks].Keys) { int n; unmade.TryGetValue(k, out n); unmade[k] = n + (int)land.plan[Lacks][k].Number; }
             var list = new List<Land.Spot>();
             foreach (var run in SpotRuns())
             {
-                float wide; var kept = run.DeepCopy(); kept.Remove("crowd"); var at = School.Middle(kept, out wide); if (at == Vector3.zero) { report.Add("  " + run["spot"].AsString() + ": NOBODY AND NOTHING in it"); continue; }
+                float wide; var kept = run.DeepCopy(); kept.Remove("crowd"); kept.Remove("moves"); kept.Remove("ropes"); var at = School.Middle(kept, out wide); if (at == Vector3.zero) { report.Add("  " + run["spot"].AsString() + ": NOBODY AND NOTHING in it"); continue; }
                 list.Add(new Land.Spot { id = run["spot"].AsString(), at = at, wide = wide, nears = Mathf.Max(200f, wide + 130f), run = kept.Stringify() });
             }
             me.spots = list.ToArray(); me.landings = Landings(); if (land.plan[Notes] != null) foreach (var n in land.plan[Notes].Items) report.Add("  new places: " + n.AsString());
-            if (list.Count > 0) report.Add("New places switched on: " + string.Join(", ", list.Select(s => s.id.Substring(s.id.IndexOf(':') + 1)).ToArray()));
+            if (unmade.Count > 0) report.Add("  new places: NO MODEL YET, left out: " + string.Join(", ", unmade.Select(u => u.Value > 1 ? u.Key + " x" + u.Value : u.Key).ToArray()));
+            if (unplaced.Count > 0) report.Add("  new places: things that come and go, NOT PUT DOWN because the layout names no model or the kit has none: " + string.Join(", ", unplaced.OrderBy(u => u, System.StringComparer.Ordinal).ToArray()));
+            unmade.Clear(); unplaced.Clear(); if (list.Count > 0) report.Add("New places switched on: " + string.Join(", ", list.Select(s => s.id.Substring(s.id.IndexOf(':') + 1)).ToArray()));
         }
 
         /// <summary>Where each landing of the plan's ferries came to stand (FerryTile).</summary>
@@ -93,7 +174,7 @@ namespace AscendantDao.EditorTools
         /// <summary>The nameless people of the new places, after everybody else and with their own dice, so that nobody who already stands in the land moves for them.</summary>
         static void SpotPeople()
         {
-            if (!HasSpots) return; int first = folk.Count, asked = 0; var strange = new HashSet<string>();
+            if (!HasSpots) return; FindParts(); int first = folk.Count, asked = 0; var strange = new HashSet<string>();
             foreach (var run in SpotRuns())
             {
                 if (run["crowd"] == null) continue; string id = run["spot"].AsString(); int seed = 9007; foreach (char ch in id) seed = unchecked(seed * 31 + ch); var rnd = new System.Random(seed & 0x7fffffff); int drill = -1; // each place its own: one switched on later moves nobody of another
@@ -118,16 +199,18 @@ namespace AscendantDao.EditorTools
         /// <summary>In each tile, the objects that are there or not by what the player did. One needs a `model` in the plan to be put down.</summary>
         static void SpotTile(int a, int b)
         {
+            FindParts();
             foreach (var run in SpotRuns())
             {
                 if (run["changed"] == null) continue;
                 foreach (var j in run["changed"].Items)
                 {
                     if (j["at"] == null) continue; var c = U(EN(j["at"])); if (!InTile(c, a, b)) continue; string id = run["spot"].AsString() + " " + j["id"].AsString();
-                    var v = j["model"] != null ? PropVariant(j["model"].AsString()) : null; if (v == null) { report.Add("    NOT PUT DOWN, no model: " + id); continue; }
+                    var v = j["model"] != null ? PropVariant(j["model"].AsString()) : null; if (v == null) { unplaced.Add(id); continue; }
                     float y = Hat(c.x, c.y) + Num(j, "up", 0f); if (j["on"] != null && j["on"].AsString() == "water") { float level = waterAt[Cell(c.x, c.y)]; y = (float.IsNaN(level) ? SeaLevel : level) + Num(j, "up", 0f); }
                     var root = new GameObject("Changed " + id); root.transform.position = new Vector3(c.x, y, c.y);
                     var go = KitStreet.Place(root.transform, v, kitMat, root.transform.position, Num(j, "facing", 0f) + 180f, false); foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false; // it comes and goes
+                    if (v.name == "ferryBell" || v.name == "saucepan" || v.name == "ladderBellSwing") Bell(go.AddComponent<Moving>()); // hung up, it swings
                     var it = root.AddComponent<Changed>(); it.place = run["spot"].AsString(); it.id = j["id"].AsString();
                 }
             }

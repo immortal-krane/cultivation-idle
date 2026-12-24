@@ -12,6 +12,7 @@ using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using AscendantDao.Crossplay;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -143,7 +144,24 @@ namespace AscendantDao.EditorTools
         /// <summary>The version of a building with a real doorway: FoothillsRooms.cs puts it in its closed one's place.</summary>
         internal static bool Opens(Variant v) { return v.name.EndsWith("Open"); }
 
-        [System.Serializable] internal sealed class KitSockets { public KitDoor[] doors; public string form; public float eave, roofTop; public KitBox[] boxes; public KitSpot[] spots; public KitLight[] lights; /* a room: what its building is for, where that is no home or shop */ public string use; /* an open building whose inside is not centred */ public KitBox[] within; /* a great building's ways in, rooms and hallways (GreatInsides.cs) */ public KitInside[] insides; }
+        [System.Serializable] internal sealed class KitSockets { public KitDoor[] doors; public string form; public float eave, roofTop; public KitBox[] boxes; public KitSpot[] spots; public KitLight[] lights; /* a room: what its building is for, where that is no home or shop */ public string use; /* an open building whose inside is not centred */ public KitBox[] within; /* a great building's ways in, rooms and hallways (GreatInsides.cs) */ public KitInside[] insides; /* named places on it, for people, seats, lamps, ropes and moving parts (LandParts.cs) */ public KitPoint[] points; /* what can be used on it or in the room */ public KitThing[] things; }
+        /// <summary>`face`: as a KitWay's. A seat's point is where one sits, a rope's where it is made fast, a wheel's its axle.</summary>
+        [System.Serializable] internal sealed class KitPoint { public string name; public float x, y, z, face; }
+        /// <summary>`at`: the thing itself; `stand`: where the feet go; `face`: the way one looks then, as a spot's.</summary>
+        [System.Serializable] internal sealed class KitThing { public string id, verb; public float[] at, stand; public float face; }
+        static Dictionary<string, JsonValue> nested; static System.DateTime nestedOf;
+        /// <summary>A model's `rods` (the tips of its iron rods: x, y, z) or `perches` (x, y, z and how large a beast it is for): rows in a list, which Unity's own reader passes over. Empty where it has none.</summary>
+        internal static List<float[]> Rows(string model, string what)
+        {
+            var list = new List<float[]>(); string path = Models + "kit.json"; if (!File.Exists(path)) return list;
+            if (nested == null || nestedOf != File.GetLastWriteTimeUtc(path))
+            {
+                nested = new Dictionary<string, JsonValue>(); nestedOf = File.GetLastWriteTimeUtc(path);
+                foreach (var v in JsonValue.Parse(File.ReadAllText(path))["variants"].Items) { var s = v["sockets"]; if (s != null && s.IsObject && (s.Has("rods") || s.Has("perches"))) nested[v["name"].AsString()] = s; }
+            }
+            JsonValue of; if (nested.TryGetValue(model, out of) && of.Has(what)) foreach (var row in of[what].Items) list.Add(row.Items.ConvertAll(n => (float)n.Number).ToArray());
+            return list;
+        }
         /// <summary>One inside of a great building: its room model's number, its hours (none: always open), its boxes from wall to wall (they overlap where one walks from one to the next), its ways in; or, `joined`, where a neighbour's hallway comes in.</summary>
         [System.Serializable] internal sealed class KitInside { public int room; public string kind, use; public float from, until; public bool joined; public KitBox[] within; public KitWay[] doors; public KitWay entry; }
         /// <summary>`face`: which way it opens, 0 the front, 90 the drawing's +x side, 180 the back, 270 its -x side. `step`: how far out one stands before it.</summary>

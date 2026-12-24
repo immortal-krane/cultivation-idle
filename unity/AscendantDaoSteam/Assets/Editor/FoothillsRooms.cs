@@ -74,6 +74,12 @@ namespace AscendantDao.EditorTools
                     for (int i = 0; i < way.Length; i++) way[i] = ToUnity(s.way[i * 2], s.way[i * 2 + 1], v.floor > 0f ? v.floor : cavern ? 0f : FloorOf(v));
                     places.Add(new RoomPlan.Place { act = s.act, look = s.look, at = ToUnity(s.x, s.y, s.z), facing = new Vector3(-Mathf.Sin(f), 0, Mathf.Cos(f)), way = way });
                 }
+                // What can be used in it, by its name: where one stands for it (School.Stands).
+                if (v.sockets.things != null) foreach (var t in v.sockets.things)
+                    {
+                        var to = t.stand != null && t.stand.Length > 2 ? t.stand : t.at; if (to == null || to.Length < 3 || places.Exists(q => q.act == "use" && q.look == t.id)) continue;
+                        float f = t.face * Mathf.Deg2Rad; places.Add(new RoomPlan.Place { act = "use", look = t.id, at = ToUnity(to[0], to[1], to[2]), facing = new Vector3(-Mathf.Sin(f), 0, Mathf.Cos(f)), way = new Vector3[0] });
+                    }
                 foreach (var l in v.sockets.lights)
                 {
                     var lamp = new GameObject("Lamp").AddComponent<Light>(); lamp.transform.SetParent(go.transform, false);

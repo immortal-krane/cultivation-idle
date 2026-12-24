@@ -133,7 +133,7 @@ namespace AscendantDao.Game
             if (job != null)
             {
                 job.t += Time.deltaTime; walker.pose = job.pose;
-                if (job.sound.HasValue && job.t > beat) { beat += 0.7f; HandSound.Play(job.sound.Value, 0.3f, 0.8f); }
+                if (job.sound.HasValue && job.t > beat) { beat += 0.7f; HandSound.Play(job.sound.Value, 0.3f, 0.8f); if (job.sound.Value == HandSound.Of.Ring) Moving.Rung(you); }
                 if (job.t < job.lasts) return;
                 if (holding == "yoke") HandSound.Play(HandSound.Of.Splash, 0.5f); string mark = job.mark; bool wrong = job.wrong; Let(); if (!wrong) last = near ?? last; Tell(mark, wrong); return;
             }
@@ -288,6 +288,7 @@ namespace AscendantDao.Game
                 bool down = job != null; var at = (arms.right.Shoulder + arms.left.Shoulder) * 0.5f + Vector3.up * (0.07f + dip) - fwd * 0.05f; if (down) at.y = Mathf.Min(at.y, body.position.y + 0.82f); if (down) at += fwd * 0.45f;
                 arms.right.goal = at + side * 0.42f + Vector3.up * 0.02f; arms.left.goal = at - side * 0.42f + Vector3.up * 0.02f; arms.right.weight = arms.left.weight = 1f; arms.Place(); held.SetPositionAndRotation(at, Quaternion.LookRotation(fwd, Vector3.up)); return;
             }
+            if (shape == "stove") { held.SetPositionAndRotation(Held.OnBack(arms, body, walker.Speed), Quaternion.LookRotation(fwd, Vector3.up)); return; }
             if (Held.BothHands(shape)) { Held.Before(shape, arms, held, body, job != null, walker.Speed); return; }
             arms.right.tool = held;
             if (Held.Sweeps(shape) && job != null)

@@ -21,6 +21,7 @@ namespace AscendantDao.Game
             new[] { "lantern", "lantern", "lamp" },
             new[] { "taper", "taper", "torch", "candle", "incense" },
             new[] { "basket", "basket" },
+            new[] { "stove", "stove" },
             new[] { "tray", "tray", "hat", "cage", "sieve", "kite" },
             new[] { "blade", "sword", "blade" },
             new[] { "jar", "jar", "jars", "flask", "can", "drum", "pot", "jug", "skin", "bottle", "bucket", "pail", "tin", "kettle" },
@@ -50,6 +51,13 @@ namespace AscendantDao.Game
         /// <summary>Worked over the ground before them, to and fro.</summary>
         public static bool Sweeps(string shape) { return shape == "broom" || shape == "rake"; }
 
+        /// <summary>Too heavy for the hands: it rides on the back by two straps, and gives a little with the step.</summary>
+        public static Vector3 OnBack(HandArms arms, Transform body, float speed)
+        {
+            var high = arms.right.Ready && arms.left.Ready ? (arms.right.Shoulder + arms.left.Shoulder) * 0.5f : body.position + Vector3.up * 1.4f;
+            return high - body.forward * 0.3f + Vector3.up * (-0.28f + Mathf.Sin(Time.time * 7f) * 0.012f * Mathf.Clamp01(speed / 2.4f));
+        }
+
         /// <summary>In both hands before them, and down to the ground as it is set there; a plank lies on the shoulder, with one hand up to it.</summary>
         public static void Before(string shape, HandArms arms, Transform held, Transform body, bool down, float speed)
         {
@@ -74,6 +82,11 @@ namespace AscendantDao.Game
                 {
                     h.Rod(new Vector3(0, -0.6f, 0), new Vector3(0, 0.92f, 0), 0.015f, 0.017f, Wood).Rod(new Vector3(-0.19f, 0.92f, 0), new Vector3(0.19f, 0.92f, 0), 0.014f, 0.014f, Dark);
                     for (int i = 0; i < 8; i++) { float x = -0.175f + i * 0.05f; h.Rod(new Vector3(x, 0.92f, 0), new Vector3(x, 0.96f, 0.09f), 0.006f, 0.004f, Dark, Dark, 4); }
+                };
+                case "stove": return h =>
+                {
+                    h.Box(Vector3.zero, new Vector3(0.36f, 0.4f, 0.28f), Iron).Box(new Vector3(0, 0.215f, 0), new Vector3(0.4f, 0.03f, 0.32f), Dark).Box(new Vector3(0, -0.02f, -0.145f), new Vector3(0.17f, 0.15f, 0.015f), Dark).Rod(new Vector3(0.1f, 0.22f, 0), new Vector3(0.1f, 0.52f, 0), 0.045f, 0.045f, Iron);
+                    foreach (int x in new[] { -1, 1 }) { foreach (int z in new[] { -1, 1 }) h.Rod(new Vector3(x * 0.15f, -0.2f, z * 0.1f), new Vector3(x * 0.16f, -0.28f, z * 0.11f), 0.018f, 0.014f, Dark); h.Rod(new Vector3(x * 0.14f, 0.18f, 0.14f), new Vector3(x * 0.14f, 0.3f, 0.3f), 0.018f, 0.018f, Cord).Rod(new Vector3(x * 0.14f, 0.3f, 0.3f), new Vector3(x * 0.15f, 0.1f, 0.42f), 0.018f, 0.018f, Cord).Rod(new Vector3(x * 0.15f, 0.1f, 0.42f), new Vector3(x * 0.14f, -0.16f, 0.14f), 0.018f, 0.018f, Cord); }
                 };
                 case "oar": return h => h.Rod(new Vector3(0, -0.75f, 0), new Vector3(0, 0.7f, 0), 0.02f, 0.018f, Wood).Rod(new Vector3(-0.07f, -0.75f, 0), new Vector3(0.07f, -0.75f, 0), 0.016f, 0.016f, Wood).Box(new Vector3(0, 0.98f, 0), new Vector3(0.15f, 0.56f, 0.02f), Straw, Quaternion.identity, 0.7f, 1f);
                 case "taper": return h => { h.Rod(new Vector3(0, -0.08f, 0), new Vector3(0, 0.3f, 0), 0.012f, 0.009f, Straw); var flame = Paper.Gold.linear; flame.a = 1f; h.Turned(new Vector3(0, 0.3f, 0), flame, 7, new Vector2(0.006f, 0f), new Vector2(0.016f, 0.02f), new Vector2(0.01f, 0.045f), new Vector2(0f, 0.08f)); };

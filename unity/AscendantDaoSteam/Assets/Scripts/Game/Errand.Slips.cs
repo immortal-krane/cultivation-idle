@@ -12,8 +12,8 @@ namespace AscendantDao.Game
 {
     public sealed partial class Errand
     {
-        /// <summary>Stays: gone from where one was to stay. Keeps: off the way between one mark and the next. Runs: in a hurry. Stops: standing about. Falls: down from where one was, or into the water. Drops: hands wanted for something else. Speaks. Seen: by somebody on watch.</summary>
-        enum Way_ { Stays, Keeps, Runs, Stops, Falls, Drops, Speaks, Seen }
+        /// <summary>Stays: gone from where one was to stay. Keeps: off the way between one mark and the next. Runs: in a hurry. Stops: standing about. Falls: down from where one was, or into the water. Drops: hands wanted for something else. Speaks. Seen: by somebody on watch. Breathes: hurried, or come up out of the water before it was done.</summary>
+        enum Way_ { Stays, Keeps, Runs, Stops, Falls, Drops, Speaks, Seen, Breathes }
         static readonly Dictionary<string, Way_> Slips = new Dictionary<string, Way_>
         {
             { "left", Way_.Stays }, { "moved", Way_.Stays }, { "snapped", Way_.Stays }, { "early", Way_.Stays }, { "up", Way_.Stays }, { "stood", Way_.Stays },
@@ -22,23 +22,26 @@ namespace AscendantDao.Game
             { "ran", Way_.Runs }, { "spilt", Way_.Runs }, { "startled", Way_.Runs }, { "touched", Way_.Runs }, { "hurried", Way_.Runs }, { "fast", Way_.Runs }, { "slipped", Way_.Runs }, { "slack", Way_.Runs }, { "rung", Way_.Runs }, { "knocked", Way_.Runs }, { "trod", Way_.Runs }, { "whipped", Way_.Runs }, { "broke", Way_.Runs }, { "woke", Way_.Runs }, { "slid", Way_.Runs }, { "rang", Way_.Runs }, { "clang", Way_.Runs }, { "over", Way_.Runs },
             { "pulled", Way_.Runs }, { "rushed", Way_.Runs }, { "spoons", Way_.Runs }, { "ahead", Way_.Runs }, { "dark", Way_.Runs }, { "splash", Way_.Runs }, { "tore", Way_.Runs }, { "bitten", Way_.Runs },
             { "sank", Way_.Stops }, { "slow", Way_.Stops }, { "stuck", Way_.Stops }, { "stopped", Way_.Stops }, { "knelt", Way_.Stops }, { "red", Way_.Stops }, { "washed", Way_.Stops }, { "rolled", Way_.Stops }, { "cold", Way_.Stops },
-            { "fell", Way_.Falls }, { "wet", Way_.Falls }, { "drowned", Way_.Falls }, { "landed", Way_.Falls }, // not "breath" or "air": those are done in the water, and nobody can dive yet
+            { "fell", Way_.Falls }, { "wet", Way_.Falls }, { "drowned", Way_.Falls }, { "landed", Way_.Falls },
+            { "breath", Way_.Breathes }, { "air", Way_.Breathes }, // nobody can dive: in the water it is wading, and one comes up by walking out
+            { "soon", Way_.Stays }, { "stepped", Way_.Keeps }, { "wall", Way_.Keeps }, { "aground", Way_.Keeps }, { "lay", Way_.Stops },
+            { "rippled", Way_.Runs }, { "jolted", Way_.Runs }, { "splashed", Way_.Runs }, { "stamped", Way_.Runs }, { "dragged", Way_.Runs }, { "thrown", Way_.Runs }, { "kicked", Way_.Runs }, { "cart", Way_.Runs },
             { "down", Way_.Drops }, { "dropped", Way_.Drops }, { "drew", Way_.Drops },
-            { "spoke", Way_.Speaks }, { "quiet", Way_.Speaks }, { "aah", Way_.Speaks },
+            { "spoke", Way_.Speaks }, { "quiet", Way_.Speaks }, { "aah", Way_.Speaks }, { "talked", Way_.Speaks }, { "laughed", Way_.Speaks },
             { "seen", Way_.Seen }, { "seen2", Way_.Seen }, { "caught", Way_.Seen }, { "chased", Way_.Seen }, { "heard", Way_.Seen },
         };
         /// <summary>Told when the engine does not say which words a task has: the likeliest one of each way, and never again in the same task once it had no answer.</summary>
         static readonly Dictionary<Way_, string> Likeliest = new Dictionary<Way_, string> { { Way_.Stays, "left" }, { Way_.Runs, "spilt" }, { Way_.Falls, "fell" }, { Way_.Drops, "down" }, { Way_.Seen, "seen" } };
 
         School.Place spot; string[] spoils; readonly HashSet<string> deaf = new HashSet<string>();
-        bool slip, notYet, spoke; School.Mark bait; float runs, stops, waded, aside;
+        bool slip, notYet, spoke; School.Mark bait; float runs, stops, waded, aside, dry; bool soaked;
         /// <summary>What is in hand is done at one of the new places.</summary>
         internal bool AtSpot { get { return spot != null; } }
         bool Mounted { get { return !rig.Holding && !Ferry.Sailing && walker.enabled && !walker.Flying && walker.riding != null; } }
         bool taking;
 
         /// <summary>Another thing in hand: nothing of the last is remembered.</summary>
-        void Fresh() { var p = School.PlaceOf(id); spot = p != null && p.Spot ? p : null; deaf.Clear(); notYet = spoke = false; bait = null; runs = stops = waded = aside = unseen = 0f; }
+        void Fresh() { var p = School.PlaceOf(id); spot = p != null && p.Spot ? p : null; deaf.Clear(); notYet = spoke = soaked = false; dry = 0f; bait = null; runs = stops = waded = aside = unseen = 0f; }
         /// <summary>A place is known once its land is there, which may be long after the thing was taken in hand.</summary>
         void AtLast() { var p = School.PlaceOf(id); if (p == null || !p.Spot) return; spot = p; poll = 0f; } // asked again at once: the hours of its marks go with the place
 
@@ -86,6 +89,12 @@ namespace AscendantDao.Game
             if (!begun) { runs = stops = waded = aside = 0f; return; }
             bool hurries = walker.Speed >= 3.4f || walker.Flying; bool carries = holding.Length > 0 || spoils != null;
             runs = hurries && carries ? runs + dt : 0f; if (runs > 0.5f && Slipped(Way_.Runs)) { runs = 0f; if (Held.Shape(holding) == "jar" || Held.Shape(holding) == "bowl" || holding == "yoke") HandSound.Play(HandSound.Of.Splash, 0.6f, 0.85f); return; }
+            // The breath held: on dry ground hurrying loses it. In the water it is lost by walking out of it while there is more to do there.
+            if (Word(Way_.Breathes) != null)
+            {
+                bool hold = Under(goal) || Under(last); if (!hold) { if (hurries && runs > 0.5f && Slipped(Way_.Breathes)) { runs = 0f; return; } }
+                else if (Waters.Over(you, out bool _) - you.y > 0.35f) { soaked = true; dry = 0f; } else if (soaked && Under(goal) && (dry += dt) > 1.5f) { soaked = false; dry = 0f; if (Slipped(Way_.Breathes)) return; }
+            }
             // On the way from one mark to the next they may stand for a breath, and no longer. At a mark they are waiting for something, or reading what was said at the last.
             stops = near == null && goal != null && !Early(goal) && !(last != null && Flat(last.at, you) <= last.reach + 1f) && walker.Speed < 0.3f ? stops + dt : 0f; if (stops > 4f && Slipped(Way_.Stops)) { stops = 0f; return; }
             if ((holding.Length > 0 || spoils != null) && !NotYetTaken && (walker.Drawn || walker.riding != null || walker.Flying) && Slipped(Way_.Drops)) return;
@@ -102,6 +111,8 @@ namespace AscendantDao.Game
 
         /// <summary>This part of it is under way: a mark of it is done, or they are waiting at the first. The last mark of the part before does not count.</summary>
         bool Begun { get { return did > 0 || last != null && open.Contains(last.id); } }
+        /// <summary>A mark that lies in water one stands in.</summary>
+        static bool Under(School.Mark m) { return m != null && m.at.y != 0f && Waters.Over(m.at, out bool _) - m.at.y > 0.3f; }
         /// <summary>It is not yet the hour for this mark.</summary>
         static bool Early(School.Mark m) { return m.wait >= 0f && DayClock.Now != null && !DayClock.Within(DayClock.Now.hour, m.wait, m.waits >= 0f ? m.waits : Mathf.Repeat(m.wait + 3f, 24f)); }
 
@@ -150,6 +161,9 @@ namespace AscendantDao.Game
         Job WorkAt(string mark)
         {
             School.Mark m; if (spot.marks.TryGetValue(mark, out m) && Early(m)) return new Job { mark = mark, till = m.wait, word = m.wait > 3f && m.wait < 12f ? "Rest here until the morning" : "Wait here until the evening" };
+            if (NotYetTaken && mark == open[0]) return new Job { mark = mark, word = "Pick it up", lasts = 1.2f, pose = "Kneel", sound = HandSound.Of.Rustle };
+            // A bell is hung where there is a hook for it, or at the end of its way; everywhere else it is only rung.
+            if (Held.Shape(holding) == "tool" && holding.EndsWith("bell", StringComparison.OrdinalIgnoreCase) && !(mark == "hook" || mark == "hang" || mark == "second")) return new Job { mark = mark, word = "Ring it here", lasts = 1.6f, sound = HandSound.Of.Ring };
             Craft c; if (holding.Length > 0 && Crafts.TryGetValue(holding, out c) || holding.Length > 0 && Crafts.TryGetValue(Held.Shape(holding), out c)) { if (c != null) return new Job { mark = mark, word = c.word, lasts = c.lasts, pose = c.pose, sound = c.sound }; }
             return Among() ? new Job { mark = mark, word = "This one", lasts = 0.7f } : null;
         }

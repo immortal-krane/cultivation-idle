@@ -70,9 +70,8 @@ All three are given now, and the C# reads them as they are sent: `spoils` and `o
 ## Not done
 
 - S8's second step, a small boat to row oneself.
-- Of 393 uses of a word for going wrong, 44 can never happen yet: they need more than the feet and have no `wrong` mark either (`lamp`,
-  `light`, `lit`, `breath`, `air`, `missed`, `cut`, `forced`, `late` and others). Those tasks can be done, and only cannot be spoilt so.
-- Nobody can dive. Wading stops at 1.15 m, so `breath` and `air` are left out on purpose: before, wading in was already failing.
+- 46 uses of a word for going wrong can still never happen. They are listed with the reason under "Second piece".
+- Nobody can dive, and there is no swimming in the game: the Walker refuses any step deeper than 1.15 m. See "Under water" below.
 - A mark with `who` stays where the plan has it. It does not follow the person.
 - Four layouts are marked impossible by the layout tool (tombOfTheNinthSerpent, womanWhoFishesWithoutALine, streetBehindTheGate, pearlStair). The join leaves them out and says so.
 
@@ -104,10 +103,81 @@ back; a save made on any of them keeps the last firm ground; an older engine is 
 For somebody to choose:
 
 - Willow Staff Hall is not in `Regions/willowmere.json` (it has no `run`). Its plan is only in `docs/world-plan/build/`.
-- LB and RB are the flute's notes 4 and 5, and still move the camera nearer and farther while it is played.
-- A bell always says "Hang it here", also on the sled, where it is only shaken. A stove is a parcel in the hands, not on the back.
-- Five tasks under water (`firstBell`, `groove`, `door` and `stair` of Roofs Below, `swim`) need diving, or marks one can wade to.
+- Five tasks under water (`firstBell`, `groove`, `door` and `stair` of Roofs Below, `swim`): see "Under water" below.
 - As soon as this engine is packed, and with no place switched on, a beast companion that has a body walks along behind.
 
 Only playing can tell: how things sit in the hands, whether 4 seconds, half a second and 9 m are fair, whether people stand on their
 floors, whether the prompts read well, and what it costs in a land with thirty places on.
+
+## Second piece (24 December, morning)
+
+Also written without Unity. Core, Game and Editor compile outside it. **Nothing here has been built, seen or played.** All of it is only
+there in a land that has something in `"spots"`; a plan with none builds as before.
+
+| File | What |
+| --- | --- |
+| `Moving.cs` | One part that turns, swings, rows, bobs, goes to and fro between two places, opens, or is the car of a ride. Still when nobody is within 170 m, and nothing to run into |
+| `Rides.cs` | A ride takes the kit's own car if one is there, else the one made by hand as before. The second car and the wheels go with it |
+| `Rope.cs` | Ropes between two places, with a sag |
+| `Rods.cs` | In a storm, a thin bolt to an iron rod within 260 m, never two within 9 seconds, no flash of the picture, thunder as late as it is far |
+| `Perched.cs` | Great birds on the perches by day, not in a storm. They use the bodies of the wild ones and nobody can fight them |
+| `Editor/LandParts.cs` | Puts all of that down, from a piece's `points`, `rods` and `perches` |
+| `Editor/LandSpots.cs` | Also joins `landings`, what was `waiting` for a model that now exists, and the sect districts' houses |
+
+**`"spots"` may also say** a sect's id (`"nineStar"`: its districts in that land), `"sects"`, `"towns"` or `"all"`.
+
+**What a layout may also say:**
+
+- instead of any `at`, or a point of a `walk` or `line`: `{ "on": "<model or place id>", "point": "seat", "nth": 0 }`. Height and facing come with it
+- `run.moves: [{ model, at, facing, up, how: "turns"|"swings"|"rows"|"bobs"|"carries"|"opens", axis: "x"|"y"|"z", much, seconds, rest, to, upTo, ride, against, when }]`
+- `run.ropes: [{ from, to, sag }]`, and in a ride `car: "<model>"`
+
+**Put down without being asked:** wheels and drums of the lifts and rope ferries, the lift cars, basket, goods car and ferry deck where a
+ride ends within 24 m, the sighting ring, the ladder bell, the raft's sweep, the barrow's rudder and oars, the sluice gate (it rises when
+something `changed` there with "gate" or "sluice" in its id is shown), lamps from points called `lamp` or `light`, and the ropes between
+ferry posts and between goods station and pylons.
+
+**The sects' districts:** what stands in `sect-districts.json` and is not in the layout is given open ground within the district by dice of
+its own. What finds no room is named in the report. A town of `town-spots.json` that the land does not have is named too.
+
+**Look for in the report:** `NO MODEL YET, left out` (one line with all of them), `NO ROOM for`, `NOT PUT DOWN`, `has no point`.
+
+**Things in a room:** a room's `things` are found by their own id, or by the plan's `spot`.
+
+**Small things:** LB and RB no longer move the camera while the flute is out. A bell is rung, and hung only at a mark called `hook`,
+`hang` or `second`. What has first to be fetched says "Pick it up". The stove rides on the back.
+
+**Words that now happen:** `breath` and `air` (hurrying on dry ground; in water, walking out of it too soon), `talked`, `laughed`, `soon`,
+`stepped`, `wall`, `aground`, `lay`, `rippled`, `jolted`, `splashed`, `stamped`, `dragged`, `thrown`, `kicked`, `cart`.
+
+**Words that still never happen** (the task can be done, and only not be spoilt so):
+
+- a light struck: `lamp`, `light`, `lit`, `flames`. The game has no light that the player lights
+- something chosen or said: `price`, `took`, `right`, `away`. A `wrong` mark or a choice would do it
+- the touch of a hand: `forced`, `leaned`, `plucked`, `cracked`, `pressed`, `tight`, `bare`, `thin`, `hit`, `foot`, `thumb`, `pushed`, `high`,
+  `missed`, `stung`, `spade`, `thought`. Each needs a small game of its own, or to be cut from the text
+- the hour or the tide: `late`, `cut`, `burst`. The engine would have to say when it is too late
+- something that happens to one: `goat`, `roof`, `hands`, `shadow`
+
+### Under water
+
+There is no swimming in the game, so no dive was written. Marks one can wade to, in [east, north], from the last dry run of the ground:
+
+- The Joining Waters (`firstBell`): [-372, -1044] 0.64 m deep, [-356, -1028] 0.85 m, [-384, -1056] 0.92 m. They are about 160 m from the
+  place, and its `within` is 75: that has to grow, or the place has to move
+- The Whisker (`groove`): [-4060, -30] 0.61 m, [-4044, -30] 0.69 m, [-4084, -42] 0.9 m. All within 45 m, so it can be done now
+- Roofs Below (`door`, `stair`): the nearest shallows are 570 m off, and the place lies under 6 m of water
+- The Street behind the Gate (`swim`): the nearest are 413 m off, and it lies under 40 m
+
+### For somebody to choose
+
+- Roofs Below and the Street behind the Gate: a real dive (a piece of work of its own), or another way to tell them
+- Which birds sit on the perches: thunder eagles on the gate and the dragon's nest, cranes and vultures elsewhere, was a guess
+
+### Unproven
+
+- Whether each moving part sits on its axle, and turns the right way about. It follows the models' notes, not a picture
+- Whether the cars meet their landings, and whether the ropes run through the wheels
+- Whether 24 m and "within the district" find the right piece and good ground
+- How the birds look at rest: their bodies were made to fly or walk
+- The kinds `room`, events, rumours and map marks are not touched here: they are for a third piece

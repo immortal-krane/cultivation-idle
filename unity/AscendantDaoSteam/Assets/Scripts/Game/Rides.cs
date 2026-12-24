@@ -12,7 +12,7 @@ namespace AscendantDao.Game
     internal sealed class Ride
     {
         public string id = "", kind = "lift", name = "", key = ""; public Vector3[] line = new Vector3[0]; public float[] up; public float seconds = 10f; public bool back = true;
-        internal bool laid; internal float tried, at, length; internal Transform car, rope;
+        internal bool laid; internal float tried, at, length; internal Transform car, rope; /* its car is one the world builder put down (Moving.cs), not one made here */ internal Moving own;
 
         internal static Ride Of(JsonValue j, School.Place p)
         {
@@ -56,6 +56,9 @@ namespace AscendantDao.Game
         public static bool Aboard { get { return Here != null && Here.aboard; } }
         public static bool Says { get { return Here != null && Here.said; } }
 
+        /// <summary>A ride that is out to be seen, by its key ("place.id"), or null.</summary>
+        internal static Ride Of(string key) { if (Here != null) foreach (var r in Here.shown) if (r.key == key) return r; return null; }
+
         void Awake() { Here = this; }
         void OnDestroy() { if (Here == this) Here = null; Free(); foreach (var r in shown) Gone(r); shown.Clear(); }
 
@@ -70,6 +73,7 @@ namespace AscendantDao.Game
                 foreach (var r in p.rides)
                 {
                     if (Far(r, you) > Seen || !r.Lay(rig.streamer)) continue; if (r.car == null) { Gone(r); if (!shown.Contains(r)) { shown.Add(r); r.at = !r.back || Ends(r, you) ? 0f : r.length; } Made(r); } // made anew, too, if the scene it stood in has gone
+                    else if (r.own == null && Moving.CarOf(r.key) != null) { Gone(r); Made(r); } // its own has come in with the ground
                     // It comes to whichever end they are at.
                     float want = !r.back || Ends(r, you) ? 0f : r.length; r.at = Mathf.MoveTowards(r.at, want, r.length / r.seconds * Time.deltaTime * 1.5f); Put(r);
                     var end = r.line[want > 0f ? r.line.Length - 1 : 0]; if (Mathf.Abs(r.at - want) < 0.02f && Flat(end, you) < By && Mathf.Abs(end.y - you.y) < 1.6f && Able(rig, w)) { near = r; from = want <= 0f; }
@@ -96,7 +100,7 @@ namespace AscendantDao.Game
             while (t < 1f && r.car != null)
             {
                 t += Time.deltaTime / r.seconds; float s = r.kind == "sled" ? t * t * (1.6f - 0.6f * t) : Mathf.SmoothStep(0f, 1f, t); r.at = (forth ? s : 1f - s) * r.length; Put(r);
-                var at = r.Point(r.at, out way); w.transform.SetPositionAndRotation(at + Vector3.up * Deck, Quaternion.LookRotation(forth ? way : -way)); creak -= Time.deltaTime; if (creak < 0f) { creak = 3.2f; HandSound.Play(HandSound.Of.Reel, 0.25f, 0.6f); }
+                var at = r.Point(r.at, out way); w.transform.SetPositionAndRotation(at + Vector3.up * (r.own != null ? 0.02f : Deck), Quaternion.LookRotation(forth ? way : -way)); creak -= Time.deltaTime; if (creak < 0f) { creak = 3.2f; HandSound.Play(HandSound.Of.Reel, 0.25f, 0.6f); }
                 yield return null;
             }
             var end = r.line[forth ? r.line.Length - 1 : 0]; r.at = forth ? r.length : 0f; r.Point(r.at, out way); w.Teleport(end + Vector3.up * 0.08f, Quaternion.LookRotation(forth ? way : -way).eulerAngles.y);
@@ -106,16 +110,16 @@ namespace AscendantDao.Game
         /// <summary>Their body is their own again, whatever ended it.</summary>
         void Free() { aboard = false; if (carried == null) return; var body = carried.GetComponent<CharacterController>(); if (body != null) body.enabled = true; carried.enabled = true; carried = null; }
 
-        static void Put(Ride r) { if (r.car == null) return; Vector3 way; var at = r.Point(r.at, out way); r.car.SetPositionAndRotation(at, Quaternion.LookRotation(way)); }
-        static void Gone(Ride r) { if (r.car != null) Destroy(r.car.gameObject); if (r.rope != null) Destroy(r.rope.gameObject); r.car = r.rope = null; }
+        static void Put(Ride r) { if (r.car == null) return; Vector3 way; var at = r.Point(r.at, out way); if (r.own == null) { r.car.SetPositionAndRotation(at, Quaternion.LookRotation(way)); return; } if (r.kind == "sled") r.car.rotation = Quaternion.LookRotation(way); r.car.position = at - r.car.TransformVector(r.own.stand); }
+        static void Gone(Ride r) { if (r.car != null && r.own == null) Destroy(r.car.gameObject); if (r.rope != null) Destroy(r.rope.gameObject); r.car = r.rope = null; r.own = null; }
 
         static readonly Color Wood = HandMesh.Ink("#8a6a45"), Dark = HandMesh.Ink("#4a3626"), Cord = HandMesh.Ink("#6e4b32");
         static void Made(Ride r)
         {
-            r.car = Body("Ride " + r.key, HandMesh.Get("ride " + r.kind, r.kind == "sled" ? (System.Action<HandMesh>)Sled : r.kind == "cable" ? h => Car(h, 2.3f) : (System.Action<HandMesh>)(h => Car(h, 2.6f)))); if (r.kind == "sled") return;
+            r.own = Moving.CarOf(r.key); if (r.own != null) r.car = r.own.transform; else r.car = Body("Ride " + r.key, HandMesh.Get("ride " + r.kind, r.kind == "sled" ? (System.Action<HandMesh>)Sled : r.kind == "cable" ? h => Car(h, 2.3f) : (System.Action<HandMesh>)(h => Car(h, 2.6f)))); if (r.kind == "sled") return;
             // The rope it hangs on: along the line for a car, and straight up from the top for a lift.
-            var o = r.line[0]; float over = r.kind == "cable" ? 2.3f : 2.6f; var line = r.line;
-            r.rope = Body("Rope " + r.key, HandMesh.Get("rope " + r.key, h => { for (int i = 1; i < line.Length; i++) h.Rod(line[i - 1] - o + Vector3.up * over, line[i] - o + Vector3.up * over, 0.025f, 0.025f, Cord, Cord, 5); })); r.rope.position = o;
+            var o = r.line[0]; float over = r.own != null ? r.own.hang.y - r.own.stand.y : r.kind == "cable" ? 2.3f : 2.6f; var line = r.line;
+            r.rope = Body("Rope " + r.key, HandMesh.Get("rope " + r.key + (r.own != null ? " own" : ""), h => { for (int i = 1; i < line.Length; i++) h.Rod(line[i - 1] - o + Vector3.up * over, line[i] - o + Vector3.up * over, 0.025f, 0.025f, Cord, Cord, 5); })); r.rope.position = o;
         }
         static Transform Body(string name, Mesh mesh) { var go = new GameObject(name); go.AddComponent<MeshFilter>().sharedMesh = mesh; go.AddComponent<MeshRenderer>().sharedMaterial = HandMesh.Paint; return go.transform; } // nothing to run into: it moves
 

@@ -392,7 +392,7 @@ namespace AscendantDao.Game
             foreach (var r in place.rooms)
             {
                 if (r.id != t.room) continue; var d = DoorOf(r); if (d == null || d.Plan == null || !d.Occupied) return false;
-                foreach (var q in d.Plan.places) if (q.act == "use" && q.look == t.spot) { at = d.transform.TransformPoint(q.at); return true; }
+                foreach (var q in d.Plan.places) if (q.act == "use" && q.look == (t.spot.Length > 0 ? t.spot : t.id)) { at = d.transform.TransformPoint(q.at); return true; }
                 if (!place.Spot) return false; at = r.at; at.y = high; if (t.at != Vector3.zero) { at = t.at; at.y = high; } return true; // an ordinary house has no spots with names: anywhere in the room will do, or where the plan has it
             }
             return false;

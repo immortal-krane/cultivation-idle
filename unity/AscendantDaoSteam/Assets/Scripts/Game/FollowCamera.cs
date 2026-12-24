@@ -106,7 +106,7 @@ namespace AscendantDao.Game
                 var hand = controls.Look.ReadValue<Vector2>(); var look = hand * sensitivity; if (aside > 0f && hold.Moves(hand)) aside = judge = 0f;
                 yaw += look.x;
                 pitch = Mathf.Clamp(pitch + (invertY ? look.y : -look.y), -10f, 70f);
-                distance = Mathf.Clamp(distance - controls.Zoom.ReadValue<float>() * 2f - controls.ZoomHold.ReadValue<float>() * 6f * Time.unscaledDeltaTime, minDistance, maxDistance);
+                distance = Mathf.Clamp(distance - controls.Zoom.ReadValue<float>() * 2f - (Flute.Out ? 0f : controls.ZoomHold.ReadValue<float>()) * 6f * Time.unscaledDeltaTime, minDistance, maxDistance);
             }
             yaw += autoTurn * Time.deltaTime;
             StepAside();
