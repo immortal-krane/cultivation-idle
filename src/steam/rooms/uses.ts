@@ -793,7 +793,7 @@ export const ROOM_KINDS: RoomKind[] = [
         { says: 'You drop in a leaf. It goes round twice and then under the wall, to the left.' },
         { says: 'It is louder than a spring of this size ought to be. When you put your ear to the rock, you hear a second one.' },
       ] },
-      { id: 'ore', name: 'The rock face', use: 'Hold the lamp to it', does: [{ is: 'books', shelf: 'crafts', book: 'ores', label: 'Look up what it is' }, { is: 'use', label: 'Say what the stones are', work: { is: 'judge', eye: 'house.oreEye' } }], says: [
+      { id: 'ore', name: 'The rock face', use: 'Hold the lamp to it', does: [{ is: 'books', shelf: 'crafts', book: 'ores', label: 'Look up what it is' }, { is: 'use', label: 'Say what the stones are', work: { is: 'judge', eye: 'house.rockEye' } }], says: [
         { says: 'Something in it answers the lamp. You move the lamp, and it answers from somewhere else.' },
         { says: 'There are pick marks up to the height of a man, and then a handprint in soot, much lower, and very small.' },
         { says: 'Somebody has dug in for a yard, straight as a drawer, and then given up. The pick is still in there.' },

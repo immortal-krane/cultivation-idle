@@ -24,3 +24,9 @@ Found by the helpers, to be settled before the handover. A line goes when it is 
 - Blackwind: karma from choices is frequent in the palace (count it over all lands); the boat with no oars carries one way only; walking patrols, crocodiles, crowds and stakes that break are the client's.
 - Kunlun, to point out to the owner (new lore): the man on the cliff left the West Door open; the first layer only hints at it.
 - Southern Wilds: reeds can be cut in spring, though the words forbid it; the oyster water is missing in the world; harbour day has no market of its own.
+- LASTING.md: ten pieces to lay into the lands' files (the twelve lasting changes); models `gongStand`, `serpentSkinSmall`, `clayHands`.
+- Too much of one kind: eyes to judge by (Venom Jungle 15, Ember Wastes 9, Soul Valley 8, Azure 7, Coast 7). Compare them and thin out those that ask the same thing.
+- Compare the days with the lands' own: `classRace` and `pearlMorning` against the School of Nine Sails and the towns of the Isles.
+- Isles and Sands, for the layout: 425's blocked approach, 443's water, 449's boat by the waterside, the tower's floors, 429's street level. Ember: steps to the Throat from the Cinderforge side, Dewfield's lotus in the pond. Soul Valley: many places have no way on foot.
+- For the owner: 433 has no board with pieces to move (positions to judge, and opponents); 453's race is decided by skill and choices, not steered; no pearl exists as an item; Shen Gui at the Great Lamp says "We have not finished asking".
+- Not goods in the game yet: driftwood, salt, shore weeds, amber, eels, goose eggs, flour.

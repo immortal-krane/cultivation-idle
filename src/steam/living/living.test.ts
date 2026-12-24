@@ -17,19 +17,22 @@ import * as orders from '../lore/orders';
 import type { Came, Near } from '../page';
 import { check, type World } from '../spots/faults';
 import { YARD, YARD_ID, YARD_TASKS } from '../spots/invented';
-import { loadDrafts, placeOf } from '../spots/list';
+import { loadDrafts, loadMore, mergeDrafts, placeOf } from '../spots/list';
 import { SPOT_BY_ID } from '../spots/run';
 import { DRAFTS } from '../tasks/drafts';
 import { TASK_BY_ID, TASKS } from '../tasks/list';
 import { nextDay, open, playEveryWay, reopen, setClock, state } from '../tasks/playing';
 import type { Task } from '../tasks/types';
+import { addDefs, defsOf } from '../works/defs';
 import { approvedLiving, LIVING, livingWaits } from './list';
-import { EVENT_BY_ID, isOn, onWords, RUMOUR_OF, TELLERS, tells, withEvents } from './run';
+import { eventOn, EVENT_BY_ID, HEARSAY, isOn, onWords, RUMOUR_OF, rumourFor, saidId, saysNow, TELLERS, tells, withEvents } from './run';
 import type { LivingEvent, Rumour } from './types';
 
 const json = (f: string) => JSON.parse(readFileSync(f, 'utf8'));
-type Place = World['places'][number] & { realm: number; access?: { is: string }; map?: { known: string } };
-const { events: EVENTS, rumours: RUMOURS, tellers } = LIVING;
+type Place = World['places'][number] & { realm: number; name?: string; access?: { is: string }; map?: { known: string } };
+const { events: EVENTS, tellers } = LIVING;
+/** One sentence for each place, and beside them what is true only now and then. */
+const RUMOURS = LIVING.rumours.filter((r) => !r.id), HEARD = LIVING.rumours.filter((r) => r.id);
 const eventTasks = EVENTS.flatMap((e) => e.tasks ?? []);
 const drafts = await loadDrafts();
 const spots = new Map(drafts.flatMap((d) => d.spots).map((x) => [x.id, x]));
@@ -47,11 +50,11 @@ describe('the days as they are written', () => {
     for (const e of EVENTS) {
       const spot = spots.get(e.place);
       if (!spot) { faults.push(`${e.id}: nobody has written ${e.place}`); continue; }
-      const own = [...(e.people ?? []), ...(e.things ?? []), ...(e.put ?? [])].map((x) => x.id);
+      const own = [...(e.people ?? []), ...(e.things ?? []), ...(e.put ?? []), ...(e.leaves ?? [])].map((x) => x.id);
       const there = [...spot.people, ...spot.things].map((x) => x.id);
       // An object that the place gains by a choice is a place to stand beside as well.
       const beside = new Set([...there, ...(spot.changed ?? []).map((x) => x.id)]);
-      for (const x of [...(e.people ?? []), ...(e.things ?? []), ...(e.put ?? [])]) if (!beside.has(x.by)) faults.push(`${e.id}.${x.id}: beside "${x.by}", which is not there (${[...beside].join(' ')})`);
+      for (const x of [...(e.people ?? []), ...(e.things ?? []), ...(e.put ?? []), ...(e.leaves ?? [])]) if (!beside.has(x.by)) faults.push(`${e.id}.${x.id}: beside "${x.by}", which is not there (${[...beside].join(' ')})`);
       for (const x of own) if (beside.has(x)) faults.push(`${e.id}: "${x}" is there already`);
       if (new Set(own).size !== own.length) faults.push(`${e.id}: one id twice`);
       for (const l of e.says ?? []) {
@@ -59,14 +62,34 @@ describe('the days as they are written', () => {
         // A festival is some days long on the wall and much longer in walking days, so nobody has only one thing to say for all of it.
         if ('festival' in e.on && !l.hours) faults.push(`${e.id}: ${l.who} says it at all hours, through the whole festival`);
       }
-      for (const o of e.put ?? []) if (!kit.has(o.model)) faults.push(`${e.id}.${o.id}: the kit has no "${o.model}"`);
+      for (const a of e.asks ?? []) {
+        const p = spot.people.find((x) => x.id === a.who);
+        if (!p) faults.push(`${e.id}: nobody there is "${a.who}"`);
+        else if (p.asks?.some((x) => x.id === a.id)) faults.push(`${e.id}: "${a.id}" can be asked of ${a.who} already`);
+      }
+      for (const o of e.leaves ?? []) if (!o.when.length) faults.push(`${e.id}.${o.id}: is there without anybody having done anything`);
+      for (const o of [...(e.put ?? []), ...(e.leaves ?? [])]) if (!kit.has(o.model)) faults.push(`${e.id}.${o.id}: the kit has no "${o.model}"`);
       if ('every' in e.on && (e.on.every < 2 || e.on.day < 0 || e.on.day >= e.on.every)) faults.push(`${e.id}: never on, or always`);
       if (!e.people?.length && !e.says?.length && !e.things?.length && !e.put?.length) faults.push(`${e.id}: nothing happens`);
       for (const t of e.tasks ?? []) {
         if (placeOf(t.id) !== e.place) faults.push(`${t.id}: not at ${e.place}`);
+        if (drafts.some((d) => d.tasks.some((x) => x.id === t.id))) faults.push(`${t.id}: the place has it already`);
         if (!t.again) faults.push(`${t.id}: whoever misses it misses it for ever`);
         if (![...(e.people ?? []), ...(e.things ?? [])].some((x) => x.offers?.includes(t.id))) faults.push(`${t.id}: nobody of that day offers it`);
       }
+    }
+    expect(faults).toEqual([]);
+  });
+
+  it('none of it is there already in what the lands’ own writers laid over their places', async () => {
+    const merged = mergeDrafts(drafts, await loadMore()), faults: string[] = [];
+    const tasks = new Set(merged.flatMap((d) => d.tasks).map((t) => t.id)), by = new Map(merged.flatMap((d) => d.spots).map((x) => [x.id, x]));
+    for (const e of EVENTS) {
+      const spot = by.get(e.place)!;
+      const there = new Set([...spot.people, ...spot.things, ...(spot.changed ?? [])].map((x) => x.id));
+      for (const x of [...(e.people ?? []), ...(e.things ?? []), ...(e.put ?? []), ...(e.leaves ?? [])]) if (there.has(x.id)) faults.push(`${e.id}: "${x.id}" is there already`);
+      for (const t of e.tasks ?? []) if (tasks.has(t.id)) faults.push(`${t.id}: the place has it already`);
+      for (const a of e.asks ?? []) if (spot.people.find((p) => p.id === a.who)?.asks?.some((x) => x.id === a.id)) faults.push(`${e.id}: "${a.id}" can be asked already`);
     }
     expect(faults).toEqual([]);
   });
@@ -92,10 +115,10 @@ describe('the days as they are written', () => {
   it('no place gains a fault by them', async () => {
     const errands = new Set([...JSON.stringify([lamp, orders]).matchAll(/"id":"((?:lamp|order)\.[\w.]+)"/g)].map((m) => m[1]));
     const world = (): World => ({
-      places: [...places.values()], words, looks: (loadKnown() as { looks: Set<string> }).looks, events: new Set(EVENTS.map((e) => e.id)),
+      places: [...places.values()], words, looks: (loadKnown() as { looks: Set<string> }).looks, events: new Set([...EVENTS.map((e) => e.id), ...HEARD.map(saidId)]),
       tasks: new Map<string, Task>([...TASKS, ...DRAFTS.filter((t) => !drafts.some((d) => d.land === t.land))].map((t) => [t.id, t])), errands,
     });
-    const merged = drafts.map((d) => ({ ...d, spots: withEvents(d.spots, EVENTS), tasks: [...d.tasks, ...eventTasks.filter((t) => d.spots.some((x) => x.id === placeOf(t.id)))] }));
+    const merged = drafts.map((d) => ({ ...d, spots: withEvents(d.spots, EVENTS, HEARD), tasks: [...d.tasks, ...eventTasks.filter((t) => d.spots.some((x) => x.id === placeOf(t.id)))] }));
     const was = check(drafts, world()), is = check(merged, world());
     // What a land has wrong without them is lands.test.ts's to say, and its writer's to mend.
     const more = [...is].flatMap(([land, told]) => told.faults.filter((f) => !was.get(land)?.faults.includes(f)).map((f) => `${land}: ${f}`));
@@ -131,6 +154,51 @@ describe('the hearsay as it is written', () => {
       if ((r.as ?? r.name).length > 40) faults.push(`${r.of}: the name is too long for the map`);
     }
     expect(faults).toEqual([]);
+  });
+
+  it('beside it there is what is true only now and then: of a place, a day, an activity and a topic that there are, and it is of use', () => {
+    const tasks = new Map([...TASKS, ...DRAFTS, ...eventTasks].map((t) => [t.id, t]));
+    for (const d of drafts) for (const t of d.tasks) tasks.set(t.id, t);
+    const topics = new Set(json('docs/world-plan/improve/topics.json').map((t: { id: string }) => t.id));
+    const faults: string[] = [], use = { map: 0, asks: 0, helps: 0 };
+    if (new Set(HEARD.map(saidId)).size !== HEARD.length || HEARD.some((r) => RUMOURS.some((x) => saidId(x) === saidId(r)))) faults.push('two are kept under one name');
+    for (const r of HEARD) {
+      const me = saidId(r), p = places.get(r.of), town = r.of.includes(':town');
+      const bad = (what: string) => faults.push(`${me}: ${what}`);
+      if (!/^said\.[A-Za-z]+\.[a-z][A-Za-z0-9]{0,23}$/.test(me)) bad('no name for the save');
+      if (!spots.has(r.of)) bad(`nobody has written ${r.of}`);
+      if (p && r.realm < p.realm) bad(`wants realm ${p.realm}, not ${r.realm}`);
+      const called = words[r.of]?.name.replaceAll("'", '’') ?? p?.name;
+      if (called && called !== r.name) bad(`is called "${called}"`);
+      if (!p && !town && !spots.get(r.of)?.id) bad('is nowhere');
+      const secret = r.as || p?.map?.known === 'never' || p?.map?.known === 'rumoured' || p?.access?.is === 'hidden';
+      if (secret && r.says.toLowerCase().includes(r.name.replace(/^The /, '').toLowerCase())) bad('gives the name away');
+      const longest = r.says.replace(/\[(in [^\]]*|today|tomorrow)\]/g, 'in three days').replace(/\[[^\]]*\]/g, 'x'.repeat(45));
+      if (longest.length > 260 || !/[.?!”]$/.test(r.says)) bad(`${longest.length} letters, or no end`);
+      if (/[—"']| – /.test(JSON.stringify([r.says, r.opens?.ask ?? '', r.opens?.says ?? '']).slice(1, -1).replaceAll('","', ' ').slice(1, -1))) bad('a dash or a straight quote');
+      const has = (id: string) => { if (!tasks.has(id)) bad(`there is no activity ${id}`); };
+      for (const w of r.when ?? []) {
+        if ('day' in w && !EVENTS.some((e) => e.id === w.day)) bad(`there is no day ${w.day}`);
+        if ('opens' in w) { has(w.opens); if (!tasks.get(w.opens)?.when?.every) bad(`${w.opens} has no day of its own`); }
+        if ('did' in w) has(w.did);
+        if ('undone' in w) has(w.undone);
+        if ('chose' in w) { has(w.chose); if (!tasks.get(w.chose)?.parts.some((x) => x.is === 'choose' && x.options.some((o) => o.id === w.as))) bad(`nobody can answer ${w.as}`); }
+        if ('unknown' in w && !topics.has(w.unknown)) bad(`there is no topic ${w.unknown}`);
+        if ('in' in w && (w.in[0] < 0 || w.in[1] < w.in[0] || w.in[1] > 5)) bad('too far off to be told today');
+      }
+      if (/\[(in [^\]]*|today|tomorrow)\]/.test(r.says) && !(r.when ?? []).some((w) => 'in' in w)) bad('says a day and waits for none');
+      if (r.helps) { has(r.helps); use.helps++; }
+      if (r.says.includes('[not ') && !tasks.get(r.helps ?? '')?.parts.some((x) => x.is === 'guess')) bad('there is no wrong answer to tell');
+      if (r.opens) { use.asks++; if (!spots.get(r.of)?.people.some((x) => x.id === r.opens!.who)) bad(`nobody there is "${r.opens.who}"`); if (r.opens.ask.length > 42) bad('the question is too long'); }
+      if (RUMOURS.some((x) => x.of === r.of)) use.map++;
+      if (!r.helps && !r.opens && !r.when?.length) bad('is of no use');
+    }
+    expect(faults).toEqual([]);
+    const lands = new Map<string, number>();
+    for (const r of HEARD) lands.set(r.of.split(':')[0], (lands.get(r.of.split(':')[0]) ?? 0) + 1);
+    expect(lands.size).toBe(16);
+    expect(Math.min(...lands.values())).toBeGreaterThanOrEqual(8);
+    expect(Math.min(use.map, use.asks, use.helps)).toBeGreaterThan(20);
   });
 
   it('is told by people who are there, in every land', () => {
@@ -221,6 +289,93 @@ describe('a day at a place', () => {
     nextDay();
     expect(reach(YARD_ID)).toBeNull();
     expect(on(YARD_ID)!.days).toEqual(['Goat day: every third day. The next is in 2 days.']);
+  });
+});
+
+describe('hearsay that is true only now and then', () => {
+  const LEFT: LivingEvent = { ...goatDay({ every: 4, day: 0 }), asks: [{ who: 'keeper', id: 'goatWhy', ask: 'Why a goat?', says: 'It was here first.' }], leaves: [{ id: 'goatPost', model: 'stoneLantern', by: 'keeper', when: [{ did: `${YARD_ID}.rope` }] }] };
+  const tale = (id: string, says: string, more?: Partial<Rumour>): Rumour => ({ ...said(YARD_ID), id, says, ...more });
+  let undo: (() => void) | undefined;
+  const tellNow = (all: Rumour[]) => { HEARSAY.clear(); for (const r of all) HEARSAY.set(saidId(r), r); };
+  beforeEach(() => { for (const t of [...YARD_TASKS, ...TASKS, ...DRAFTS, ...drafts.flatMap((d) => d.tasks)]) if (!TASK_BY_ID.has(t.id)) TASK_BY_ID.set(t.id, t); open('redDust'); });
+  afterEach(() => { undo?.(); undo = undefined; TASK_BY_ID.clear(); for (const t of TASKS) TASK_BY_ID.set(t.id, t); SPOT_BY_ID.delete(YARD_ID); EVENT_BY_ID.clear(); RUMOUR_OF.clear(); HEARSAY.clear(); });
+
+  it('every sentence that waits for a day or for the weather is told on some days and not on others, whole and with nothing left in brackets', async () => {
+    const layer = (await loadMore()).flatMap((m) => m.more), written = new Set(layer.map((m) => m.id));
+    undo = addDefs(defsOf(layer));
+    for (const e of EVENTS) EVENT_BY_ID.set(e.id, e);
+    const s = state(), faults: string[] = [];
+    // Two years: every season, and every stop of what moves.
+    const days = Array.from({ length: 120 }, (_, d) => ({ ...s, time: { ...s.time, worldSec: d * WALK_DAY_SEC } }) as GameState);
+    for (const r of HEARD) {
+      const w = (r.when ?? []).filter((x) => 'sky' in x || 'turns' in x || 'season' in x || 'day' in x || 'opens' in x || 'stands' in x || 'unknown' in x || 'undone' in x);
+      const own = w.length === (r.when ?? []).length;
+      const told = days.map((x) => saysNow(x, { ...r, when: w }));
+      const festival = w.some((x) => 'day' in x && 'festival' in EVENT_BY_ID.get(x.day)!.on);
+      // What can be learned at a place is written with its second layer. Until that place has one, nobody tells of it.
+      const waits = w.some((x) => ('unknown' in x && !written.has(placeOf(x.unknown))) || ('stands' in x && !written.has(x.stands)));
+      if (own && !festival && !waits && !told.some((x) => x !== null)) faults.push(`${saidId(r)}: is never true`);
+      if (w.some((x) => 'day' in x || 'opens' in x || 'turns' in x) && told.every((x) => x !== null)) faults.push(`${saidId(r)}: is always true`);
+      for (const x of new Set(told)) if (x !== null && (/[[\]]|undefined| {2}|\.\./.test(x) || x.length > 260)) faults.push(`${saidId(r)}: "${x}"`);
+    }
+    expect(faults).toEqual([]);
+  });
+
+  it('says on which day, and holds its tongue when it is over', () => {
+    lay([goatDay({ every: 5, day: (today() + 2) % 5 })]);
+    const r = tale('goat', 'It is goat day [in two days].', { when: [{ day: 'goatDay', in: [0, 2] }] });
+    const heard = [0, 1, 2, 3].map((i) => { if (i) nextDay(); return saysNow(state(), r); });
+    expect(heard).toEqual(['It is goat day in two days.', 'It is goat day tomorrow.', 'It is goat day today.', null]);
+  });
+
+  it('tells nothing twice before everything has been told once', () => {
+    lay([], [said('redDust:inventedA')]);
+    tellNow([tale('one', 'One.', { of: 'redDust:inventedA' }), tale('two', 'Two.', { of: 'redDust:inventedB' }), tale('hard', 'Hard.', { of: 'redDust:inventedB', realm: 6 }), tale('never', 'Never.', { of: 'redDust:inventedB', when: [{ did: `${YARD_ID}.rope` }] })]);
+    const inn = SPOT_BY_ID.get(YARD_ID)!; inn.people[0].serves = ['bed'];
+    const told: string[] = [];
+    for (let i = 0; i < 6; i++) { if (i) nextDay(); told.push(answer('keeper', 'hear').page!.text.find((x) => /^“(One|Two|Hard|Never|Somebody)/.test(x))!); }
+    expect(new Set(told.slice(0, 3)).size).toBe(3);
+    expect(new Set(told.slice(3)).size).toBe(3);
+    expect(told.join()).not.toMatch(/Hard|Never/);
+    expect(rumourFor(state(), 'nobody', 'redDust')).not.toBeNull();
+    expect(state().known.steps['said.redDust.one']).toBe(2);
+  });
+
+  it('opens a question at the place for whoever has heard it, and for nobody else', () => {
+    const r = tale('rope', 'He knows about ropes.', { opens: { who: 'keeper', ask: 'What about ropes?', says: 'They are long.' } });
+    tellNow([r]);
+    SPOT_BY_ID.set(YARD_ID, withEvents([structuredClone(YARD)], [], [r])[0]);
+    expect(labels(speak('keeper'))).not.toContain('What about ropes?');
+    const s = state();
+    s.known.steps[saidId(r)] = 1;
+    reopen(s);
+    expect(eventOn(state(), saidId(r))).toBe(true);
+    expect(labels(speak('keeper'))).toContain('What about ropes?');
+  });
+
+  it('something of a day may wait for the work of that day as well', () => {
+    const more = { ...goatDay({ every: 4, day: today() % 4 }).things![0], id: 'secondGoat', after: [{ did: `${YARD_ID}.rope` }] };
+    lay([{ ...goatDay({ every: 4, day: today() % 4 }), things: [more] }]);
+    expect(JSON.stringify(now().things)).not.toContain('secondGoat');
+    const s = state();
+    s.known.steps[`${YARD_ID}.rope`] = 1;
+    reopen(s);
+    expect(JSON.stringify(now().things)).toContain('secondGoat');
+    nextDay();
+    expect(JSON.stringify(now().things)).not.toContain('secondGoat');
+  });
+
+  it('a day leaves something behind for whoever did its work, and its questions go with it', () => {
+    lay([{ ...LEFT, on: { every: 4, day: today() % 4 } }]);
+    expect(labels(speak('keeper'))).toContain('Why a goat?');
+    expect(JSON.stringify(now().there)).not.toContain('goatPost');
+    const s = state();
+    s.known.steps[`${YARD_ID}.rope`] = 1;
+    s.known.steps[`${YARD_ID}.rope.done`] = 1;
+    reopen(s);
+    nextDay();
+    expect(labels(speak('keeper'))).not.toContain('Why a goat?');
+    expect(JSON.stringify(now().there)).toContain('goatPost');
   });
 });
 

@@ -80,7 +80,7 @@ const EYES: EyeDef[] = [
     gives: [{ topic: 'house.tells' }, { body: true }, { insight: 'fist' }],
   },
   {
-    id: 'house.oreEye', place, name: 'What the rock has in it', skill: 'mining', ranks: ['A pair of clean hands', 'Somebody with a lamp', 'A nose for the vein'],
+    id: 'house.rockEye', place, name: 'What the rock has in it', skill: 'mining', ranks: ['A pair of clean hands', 'Somebody with a lamp', 'A nose for the vein'],
     says: 'A miner’s bench, a lamp and a row of broken stones. Somebody has chalked over it: “Say what it is BEFORE you lick it.”',
     answers: [{ id: 'copper', label: 'Spirit copper' }, { id: 'iron', label: 'Cold iron' }, { id: 'jade', label: 'Spirit jade' }, { id: 'cinnabar', label: 'Cinnabar' }, { id: 'nothing', label: 'Nothing at all' }],
     lots: [

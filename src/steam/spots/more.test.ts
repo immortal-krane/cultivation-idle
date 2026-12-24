@@ -93,6 +93,7 @@ it('no place has two second layers, and none is for a place that nobody has writ
 describe.each(files.map((f) => [f.file, f] as const))('%s', (file, f) => {
   const ids = f.more.map((m) => m.id), tasks = f.more.flatMap((m) => m.tasks ?? []);
   it(`${file}: nothing is wrong as it is written`, () => {
+    expect(f.broken).toEqual([]);
     const notes = faultsOf(ids, 'notes'), faults = faultsOf(ids, 'faults');
     console.log(`${file}: ${ids.length} places, ${tasks.length} new activities, ${DEF_LISTS.map((k) => [k, f.more.reduce((n, m) => n + (m[k]?.length ?? 0), 0)] as const).filter(([, n]) => n).map(([k, n]) => `${n} ${k}`).join(', ')}.${notes.length ? `\nTo look at:\n${notes.map((x) => `  ${x}`).join('\n')}` : ''}`);
     if (faults.length) expect.fail(`${faults.length} faults in ${file}:\n${faults.join('\n')}\n`);

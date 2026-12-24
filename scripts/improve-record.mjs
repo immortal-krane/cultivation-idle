@@ -28,10 +28,13 @@ const laid = {};
 for (const f of readdirSync(join(ROOT, 'shared/world/spots')).filter((x) => x.endsWith('.json'))) for (const [key, x] of Object.entries(json(`shared/world/spots/${f}`).places ?? {})) laid[`${f.slice(0, -5)}:${key}`] = x;
 
 const faults = [], out = [];
+const both = (row, more) => ({ ...row, ...Object.fromEntries(['did', 'how', 'needsModel', 'layout', 'left'].map((k) => [k, [...new Set([row, ...more].flatMap((x) => x[k] ?? []))]])) });
 const LISTS = ['tasks', 'ladders', 'makers', 'libraries', 'writings', 'topics', 'beasts', 'grounds', 'eyes', 'lenders', 'contests', 'rides', 'inns', 'pools', 'supplies', 'roams', 'newPeople', 'newThings', 'changed'];
 const NAMED = { tasks: 'activities', ladders: 'ladders of opponents', makers: 'makers to order', libraries: 'libraries', writings: 'books', topics: 'things to know', beasts: 'kept animals', grounds: 'grounds to sit at', eyes: 'eyes to train', lenders: 'lenders', contests: 'contests', rides: 'rides', inns: 'inns', pools: 'baths', supplies: 'houses to supply', roams: 'moving places', newPeople: 'new people', newThings: 'new things', changed: 'lasting changes' };
 for (const e of asked) {
-  const mine = rows.filter((r) => r.n === e.n), r = mine[0];
+  const all = rows.filter((r) => r.n === e.n), living = all.find((r) => r.file === 'living.json');
+  // A day or a page of hearsay is written from two sides: the calendar has the row, and what its land built for it is added to it.
+  const mine = living ? [living] : all, r = living ? both(living, all.filter((x) => x !== living && x.decision === 'build')) : all[0];
   if (mine.length > 1) faults.push(`${e.n} ${e.name}: ${mine.length} rows (${mine.map((x) => x.file).join(', ')})`);
   if (!r) faults.push(`${e.n} ${e.name}: no row yet`);
   const id = r?.id ?? '', spot = spots.get(id), add = more.get(id), house = houses.get(id.replace(/^house:/, '')), day = LIVING.events.find((x) => `day:${x.id}` === id), lay = laid[id], said = id.startsWith('said:');

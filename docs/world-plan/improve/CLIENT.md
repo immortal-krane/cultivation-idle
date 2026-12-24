@@ -64,13 +64,7 @@ All four are one bar with a band between two posts and a point that moves:
 **Set already**: `heronwatch.down` and `roofsBelow.depths` breath, `townReedLanding.oldOne` and `townMillrace.hair` steady, `arrowOrchard.run` aim, `dustDevilsParliament.pace` tap.
 `dustwheelCircle.hoop` stays on foot: its marks go round the track. `redDustTowns.ts` has no course.
 
-**Still to be set** (`hand: '...'` after `by: 'marks'`), in the files whose writers are still at work:
-
-| file | course | hand |
-| --- | --- | --- |
-| soulValley | `spadeCamp.trench` | steady |
-| soulValley | `needleLadder.rock` | steady |
-| soulValley | `needleLadder.night` | tap |
+**Every course of the 16 lands that is done by hand has its hand now** (`grep -n "hand: " src/steam/spots/more/*.ts`).
 
 On foot, with their marks laid apart: azureFoothillsSect `TRIAL.posts`; blackwindMarsh `BANKS.nearer`, `STAKES.count`, `STAKES.cup`; cloudpiercer `secondCup.goats`, `leopardsThreeDoors.across`,
 `nineGaps.line`, `stairThatGoesDown.bad`; cloudpiercerTowns `SADDLE.stair`, `SILVER.seam`; fallenBattlefield `S.dark`, `D.follow`; frostpeak `nineHundredthStep.climb`, `blueThroat.deep`;
