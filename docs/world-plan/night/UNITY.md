@@ -235,6 +235,10 @@ Also by writing alone. Core, Game and Editor compile outside Unity. **Nothing he
 
 By writing alone, like the rest. Core, Game and Editor compile outside Unity. **Nothing here has been built, seen or played.**
 
+Read a second time on 24 December, by the session that ordered it: nothing to mend. No land already built uses the new field names (`y`, `up`,
+`prop`, `trunks`), so nothing in them moves; their small props do change height by up to 8% once the land has new places (`HeightOf`). Every model a `changed` names has its file. The two ways into Roofs Below are 550 m apart, so
+both caverns are never in at once. `raked` in the Sheltered Garden is the path before the bed, on the ground, not the bed itself.
+
 - **In the trees** (`Editor/LandTrees.cs`): a place's `y` is its floor. 2.5 m or more over the ground it is `aloft`, and the ground, steps and
   foundations under it are let be. Each of the `trunks` gets a giant jungle tree 22 to 32 m high. Nameless people with an `up` stand on the
   nearest floor; named people, things and marks find it by a ray as before, now from high enough for the watch at 25.5 m. The ways up are the
