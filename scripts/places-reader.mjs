@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Writes unity/out/world-plan/reader.html: every new place on one page the owner can go through, land by land, with a yes, a box for
+// Writes unity/out/world-plan/reader.html: every new place, day, rumour and kind of house on one page the owner can go through, land by land, with a yes, a box for
 // changes, and one button that copies the answers to send back. The words come from the drafts, by the same writer as docs/world-plan/read.
 //
 //   node scripts/places-reader.mjs
@@ -11,7 +11,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { morePlaces } from './check-world.mjs';
 import { readDrafts } from './ship-spots.mjs';
-import { landPage } from './spots-to-read.mjs';
+import { livingPage } from './living-to-read.mjs';
+import { landPage, roomsPage } from './spots-to-read.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = 'unity/out/world-plan/reader.html';
@@ -29,7 +30,7 @@ export function html(md) {
   for (const line of md.split('\n')) {
     let m;
     if (!line.trim()) { if (list === 'ul') shut(); continue; }
-    if ((m = line.match(/^### (.*)/))) { shut(); out.push(`<h3>${inline(m[1])}</h3>`); }
+    if ((m = line.match(/^#{3,4} (.*)/))) { shut(); out.push(`<h3>${inline(m[1])}</h3>`); }
     else if ((m = line.match(/^(\d+)\. (.*)/))) { if (m[1] === '1') shut(); open('ol'); if (deep) { out.push('</ul>'); deep = false; } if (step) out.push('</li>'); out.push(`<li>${inline(m[2])}`); step = true; }
     else if ((m = line.match(/^\s+- (.*)/))) { if (!list) open('ul'); if (list === 'ol' && !deep) { out.push('<ul>'); deep = true; } out.push(`<li>${inline(m[1])}</li>`); }
     else if ((m = line.match(/^- (.*)/))) { open('ul'); out.push(`<li>${inline(m[1])}</li>`); }
@@ -40,7 +41,7 @@ export function html(md) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [drafts, list, { ITEMS }, { REALMS }, { DAOS }, { TECHNIQUES, REGIONS }, { SECTS, SECT_RANKS }, { TUNES }] = await readDrafts(['src/steam/spots/list.ts', 'src/data/items.ts', 'src/data/realms.ts', 'src/data/daos.ts', 'src/data/combat.ts', 'src/data/sects.ts', 'src/steam/tunes.ts']);
+  const [drafts, list, { ITEMS }, { REALMS }, { DAOS }, { TECHNIQUES, REGIONS }, { SECTS, SECT_RANKS }, { TUNES }, { LIVING }, { onWords }, { ROOM_KINDS }] = await readDrafts(['src/steam/spots/list.ts', 'src/data/items.ts', 'src/data/realms.ts', 'src/data/daos.ts', 'src/data/combat.ts', 'src/data/sects.ts', 'src/steam/tunes.ts', 'src/steam/living/list.ts', 'src/steam/living/run.ts', 'src/steam/rooms/uses.ts']);
   const json = (f) => JSON.parse(readFileSync(join(ROOT, 'shared/world', f), 'utf8'));
   const more = morePlaces(), plan = json('places-words.json').words;
   const words = { ...Object.fromEntries(more.filter((p) => p.name).map((p) => [p.id, { name: p.name }])), ...plan };
@@ -62,15 +63,31 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const does = tasks.filter((t) => t.id.startsWith(`${s.id}.`)).length;
     return { id: s.id, land, kind, name: w.name ?? s.id, why: plan[s.id]?.why ?? '', does, n: md.split(/\s+/).length, mark: createHash('sha1').update(md).digest('hex').slice(0, 6), yes: list.APPROVED.includes(s.id), html: html(md) };
   });
+  // The days, the hearsay of each land and the kinds of house, cut out of their own reading pages at each line for a yes.
+  const cut = (page, from) => page.slice(page.indexOf(from)).split(/^Owner: \[ \] yes.*$/m);
+  const add = (id, land, kind, name, md, yes) => { const text = plain(md.trim()); places.push({ id, land, kind, name, why: '', does: 0, n: text.split(/\s+/).length, mark: createHash('sha1').update(text).digest('hex').slice(0, 6), yes, html: html(text) }); };
+  for (const region of ORDER) {
+    const one = (all, of) => all.filter((x) => x[of].startsWith(`${region}:`));
+    const events = one(LIVING.events, 'place'), rumours = one(LIVING.rumours, 'of');
+    const parts = cut(livingPage({ events, rumours, tellers: [], regions: REGIONS.filter((r) => r.id === region), spots: drafts.flatMap((d) => d.spots), words, names, onWords }), '\n### ');
+    if (parts.length !== events.length + (rumours.length ? 1 : 0) + 1) { console.error(`${region}: ${parts.length - 1} parts for ${events.length} days`); process.exit(1); }
+    parts.slice(0, -1).forEach((part, i) => {
+      const [head, ...rest] = part.trim().split('\n'), e = events[i];
+      add(e ? `day:${e.id}` : `said:${region}`, region, 3, head.replace(/^### /, ''), rest.join('\n'), e ? list.APPROVED_EVENTS.includes(e.id) : list.APPROVED_RUMOURS.includes(region));
+    });
+  }
+  const rooms = cut(roomsPage(ROOM_KINDS), '\n## ');
+  ROOM_KINDS.forEach((k, i) => add(`house:${k.id}`, 'houses', 4, k.name, rooms[i].trim().split('\n').slice(1).join('\n'), list.APPROVED_ROOMS.includes(k.id)));
+  ORDER.push('houses');
   const left = places.filter((p) => !ORDER.includes(p.land)).map((p) => p.id);
   if (left.length) { console.error(`no land for ${left.join(', ')}`); process.exit(1); }
   const raw = places.filter((p) => /\b[a-z][A-Za-z]+:[a-z]\w*\.\w+/.test(p.html)).map((p) => p.id);
-  const lands = ORDER.map((id) => ({ id, name: REGIONS.find((r) => r.id === id)?.name ?? id }));
+  const lands = ORDER.map((id) => ({ id, name: REGIONS.find((r) => r.id === id)?.name ?? (id === 'houses' ? 'Ordinary houses, in every land' : id) }));
   places.sort((a, b) => ORDER.indexOf(a.land) - ORDER.indexOf(b.land) || a.kind - b.kind || Number(b.yes) - Number(a.yes));
   const data = JSON.stringify({ lands, places }).replace(/</g, '\\u003c');
   const file = readFileSync(join(ROOT, 'scripts/places-reader.html'), 'utf8').replace('/*DATA*/', () => data);
   mkdirSync(dirname(join(ROOT, OUT)), { recursive: true });
   writeFileSync(join(ROOT, OUT), file);
-  console.log(`${OUT}: ${places.length} places, ${places.reduce((n, p) => n + p.does, 0)} things to do, ${places.reduce((n, p) => n + p.n, 0)} words, ${places.filter((p) => p.yes).length} approved${raw.length ? `; ids left in the words of ${raw.join(', ')}` : ''}`);
+  console.log(`${OUT}: ${places.filter((p) => p.kind < 3).length} places with ${places.reduce((n, p) => n + p.does, 0)} things to do, ${LIVING.events.length} days, ${places.filter((p) => p.id.startsWith('said:')).length} pages of hearsay, ${ROOM_KINDS.length} kinds of house, ${places.reduce((n, p) => n + p.n, 0)} words, ${places.filter((p) => p.yes).length} approved${raw.length ? `; ids left in the words of ${raw.join(', ')}` : ''}`);
   process.exit(0);
 }

@@ -48,7 +48,7 @@ ul,ol{padding-left:24px}li{margin:7px 0}
 </style>
 <div class="app">
 <nav aria-label="Places">
-  <div class="top"><h1>The new places</h1><p id="sum" aria-live="polite"></p><input id="find" type="search" placeholder="Find a place or a word" aria-label="Find a place or a word"></div>
+  <div class="top"><h1>The new places, days and houses</h1><p id="sum" aria-live="polite"></p><input id="find" type="search" placeholder="Find a place or a word" aria-label="Find a place or a word"></div>
   <div id="list"></div>
   <div class="send"><button class="b" id="copy">Copy my answers</button><p id="note">Then paste them to Claude. Answers are kept in this browser.</p><textarea id="out" hidden readonly aria-label="Your answers"></textarea></div>
 </nav>
@@ -58,7 +58,7 @@ ul,ol{padding-left:24px}li{margin:7px 0}
 </div>
 <script>
 const D=/*DATA*/;
-const KEY='ascendant-dao-places',KIND=['In the wild','Sect grounds','Towns and villages'],$=(x)=>document.getElementById(x);
+const KEY='ascendant-dao-places',KIND=['In the wild','Sect grounds','Towns and villages','Market days, festivals and rumours','Kinds of house'],$=(x)=>document.getElementById(x);
 let A={},kept=true;try{A=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{kept=false}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch{kept=false}if(!kept)$('note').textContent='This browser keeps nothing: copy your answers before you close the page.'};
 const mins=(n)=>Math.max(1,Math.round(n/230));
@@ -84,7 +84,7 @@ function list(){
 }
 function bar(){const a=ans(cur);$('yes').textContent=cur.yes?'Approved':'Yes';$('yes').disabled=!!cur.yes;$('yes').classList.toggle('on',!!a.yes&&!cur.yes);$('yes').setAttribute('aria-pressed',!!a.yes);$('chg').value=a.change||'';$('chg').disabled=!!cur.yes;const i=D.places.indexOf(cur);$('back').disabled=i===0;$('next').disabled=i===D.places.length-1}
 function show(p){cur=p;shut[p.land]=true;A.at=p.id;save();const art=$('art');art.textContent='';
-  const h=document.createElement('h2');h.textContent=p.name;const w=document.createElement('p');w.className='where';w.textContent=landName[p.land]+' · '+p.does+(p.does===1?' thing':' things')+' to do · '+mins(p.n)+' min to read';art.append(h,w);
+  const h=document.createElement('h2');h.textContent=p.name;const w=document.createElement('p');w.className='where';w.textContent=landName[p.land]+(p.does?' · '+p.does+(p.does===1?' thing':' things')+' to do':'')+' · '+mins(p.n)+' min to read';art.append(h,w);
   if(p.why){const y=document.createElement('p');y.className='where';y.textContent='Why it is there: '+p.why;art.append(y)}
   const b=document.createElement('div');b.innerHTML=p.html;art.append(b);bar();list();$('main').scrollTop=0;if(innerWidth<=820)$('main').scrollIntoView();document.querySelector('.go[aria-current=true]')?.scrollIntoView({block:'nearest'})}
 const step=(n)=>{const p=D.places[D.places.indexOf(cur)+n];if(p)show(p)};
@@ -92,7 +92,7 @@ $('yes').onclick=()=>{const a=ans(cur);A[cur.id]={mark:cur.mark,yes:!a.yes};save
 $('chg').oninput=()=>{const t=$('chg').value;A[cur.id]={mark:cur.mark,change:t.trim()?t:'',yes:false};save();$('yes').classList.remove('on');$('yes').setAttribute('aria-pressed',false);list()};
 $('back').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('find').oninput=list;
 $('copy').onclick=async()=>{const y=[],c=[];for(const p of D.places){if(p.yes)continue;const a=ans(p);if(a.change)c.push('- '+p.name+' ('+p.id+' '+p.mark+'): '+a.change.trim());else if(a.yes)y.push('- '+p.name+' ('+p.id+' '+p.mark+')')}
-  const t='My answers on the new places\n\nYes ('+y.length+'):\n'+(y.join('\n')||'- none')+'\n\nChanges ('+c.length+'):\n'+(c.join('\n')||'- none')+'\n';
+  const t='My answers on the new places, days and houses\n\nYes ('+y.length+'):\n'+(y.join('\n')||'- none')+'\n\nChanges ('+c.length+'):\n'+(c.join('\n')||'- none')+'\n';
   const o=$('out');o.value=t;o.hidden=false;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{o.select();try{ok=document.execCommand('copy')}catch{}}
   $('note').textContent=ok?'Copied: '+y.length+' yes, '+c.length+' with changes. Paste them to Claude.':'Could not copy by itself. Select the text below and copy it.'};
 show(cur);save();
