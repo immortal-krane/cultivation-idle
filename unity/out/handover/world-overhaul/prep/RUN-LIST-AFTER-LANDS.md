@@ -43,7 +43,20 @@ Written 2026-12-24 by `cleanup-1-4`, on paper, for the time after B3c. No Unity,
 | Fights 7, companions | question open | not drafted | after the mount has proved itself | not known | after C3 |
 | Caverns for the six other mines | **yes, if the first three are liked** | not drawn | Blender, "Make the rooms again", pack | `caves.py` | with any pack, two or three at a time |
 
-### Land mends, none drafted
+### Land mends
+**Seven are drafted** (`land-mends.md`, as of `8ed065cc`), read by me 24 December. Nothing of them was seen in Unity.
+
+| Draft | Needs | State |
+| --- | --- | --- |
+| 1 street heights | Azure | **not cleared.** The doors come right, but moved houses now stand over new sheer drops, up to 4.9 m in one metre: beside water, a road or a neighbour, where the bank cannot be eased out. Worst: the farmhouse at 565 W, 304 S, on the river bank and the shrine near 559 W, 239 S |
+| 4 Tidewatch's streets | the Coast, and 1 | **waits for 1.** Worst: the barn at 9950 E, 321 N, raised 3.7 m right beside a house |
+| 2 the gate's quay | Azure | cleared. Look at the gap between the gate's pier and the bridge's rail: 1.3 m |
+| 3 the blood tower's walks | Blackwind | cleared |
+| 5 bare banks on the rice steps | Azure, Blackwind | cleared; only pictures can say whether it looks right |
+| 6 far water | pack only | cleared; it touches all water, so look at noon and dusk, high and low |
+| 7 the room check says all four tries | nothing | cleared. The house at 109 E, 69 S is left as it is until this has run |
+
+What the table below still asks for beyond these is not drafted.
 From `KNOWN-ISSUES.md`, `AFTER-16-LANDS.md` and the first findings of B2's checks. No owner question in any. **A land is built again only for the first group.**
 
 | Group | What | Needs |
