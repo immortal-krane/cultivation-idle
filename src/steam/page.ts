@@ -11,7 +11,11 @@ export interface Page { title: string; sub: string; text: string[]; notes: strin
 /** What stands before them. `key`: the use key does something. `line` empty: nothing to say here. */
 export interface Near { line: string; under: string; key: boolean; done: boolean }
 /** What came of a press: words across the screen, words under the prompt (what somebody said), a page to read or answer. */
-export interface Came { toast: string; says: string; page: Page | null }
+export interface Came {
+  toast: string; says: string; page: Page | null;
+  /** They slept: the hour the client sets its own clock to, for the world's does not move (engine/systems/steamHome.ts). */
+  wakes?: number;
+}
 
 /** The most rows of one kind on a page. */
 export const LONG = 8;

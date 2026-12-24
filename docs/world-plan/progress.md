@@ -147,3 +147,6 @@ They are in the website as well. The Steam pages refuse the press where it matte
 - **The client asks** `near/speak/answer` with kind `spot` and id `<place>.<person or thing>@<hour>`; kind `flute` and id `<place>@<hour>`, or empty away from any place.
 - **`changed(land, hour)`** gives, for each place that has shipped: `people` here now (`id`, `name`, `look`), `things`, `hints`, and the objects `there` and `gone`. Ask on coming in, at each hour, and after an answered page.
 - **Sit** answers with no page and the seat's words as the toast; the engine already meditates. **A bed** answers with `wakes`: the hour to set the client's clock to.
+- **Also in `changed`:** `marked` (places a keepsake put on the map), `feather` (they carry the goose feather and somebody faint is there), `faint` on a person, and `places`. **In hand:** `spoils` (the words that spoil the open part) and `opens` (a mark's hours, `[from, until]`).
+- **Kind `own`:** ids `boat` and `beast`, answered like a person. No key and no line when they have none.
+- **Keepsakes** have a page each, under deeds and on the shelf at home. `node scripts/keeps-to-use.mjs [land]` lists those without a `use`. Fields for crafts, sects and keepsakes: `night/CRAFTS-FIELDS.md`.

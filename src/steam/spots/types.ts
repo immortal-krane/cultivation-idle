@@ -4,6 +4,7 @@
 // spots/run.ts, its pages are doorSpot.ts, and where everything stands is the layout's (shared/world/spots/<land>.json).
 //
 // A place that teaches, with ranks and bouts, is a School (schools/types.ts), as Willow Staff Hall is.
+import type { CraftId, CraftRank, LeftKind } from '../../data/steamCrafts';
 import type { Hours } from '../tasks/types';
 
 /** Something they must have done. A step of standing asks for several, and never for the same twice. */
@@ -15,7 +16,14 @@ export type Ask =
   | { realm: number }
   | { sense: number }             // spiritual sense, as the You page counts it
   | { has: string }               // an item in the ring
-  | { standing: number };         // how well the place knows them: 1 Known face, 2 Welcome, 3 Trusted, 4 One of us
+  | { standing: number }          // how well the place knows them: 1 Known face, 2 Welcome, 3 Trusted, 4 One of us
+  | { sect: string }              // is of this sect (data/sects.ts), whatever their rank
+  | { sectRank: number }          // stands this high in the sect they are of: 1 Outer Disciple to 8 Sect Ancestor
+  | { craft: CraftId; rank: CraftRank } // 1 Helper, 2 Apprentice, 3 Hand, 4 Trusted Hand
+  | { made: string }              // a piece of a craft made or done, by its id ("clay.cups")
+  | { owns: 'house' | 'boat' }
+  | { used: string }              // the keepsake of this task was shown, used or put up (tasks/types.ts, KeepUse)
+  | { set: string; of: number };  // has so many keepsakes of this set
 
 /** What somebody keeps. The first nine are pages the website has, opened by whoever serves them in a town. */
 export type Service =
@@ -24,6 +32,27 @@ export type Service =
   | 'ferry'     // the boats of the land
   | 'trade'     // a counter with its own few goods (`goods`)
   | 'master' | 'realm' | 'dungeon' | 'vein' | 'tribulation' | 'gu'; // the page of the hidden thing that is here (`opens`)
+
+/**
+ * What is worked, left or kept here (doorCraft.ts). Each is one button of whoever or whatever has it. `label` is the button's own
+ * words, when the usual ones do not fit; `when` is what it waits for, and until then it does not show.
+ */
+export type Work = { label?: string; when?: Ask[] } & (
+  /** The bench or the teacher of a craft: its pieces are made here. `teaches`: whoever asks is taken on. `says`: said over the page. `pieces`: only these. */
+  | { is: 'craft'; craft: CraftId; teaches?: true; says?: string; pieces?: string[] }
+  /** One exact spot where one thing of theirs ripens. `as`: a short word of its own. `what`: only these (flowers, wines, pieces). */
+  | { is: 'leave'; kind: LeftKind; as: string; what?: string[] }
+  /** A day's digging or cutting: blueClay, thinCane, lakeReed, mountainPlum, pineResin, spiritClay. */
+  | { is: 'raw'; raw: string }
+  /** A spring or a well: the stone cup is filled here. Shows only to whoever has one. */
+  | { is: 'water' }
+  /** A blessing for the next hour's fishing, once on any day. */
+  | { is: 'blessing' }
+  /** The small house: a bed that costs nothing, a table and the chest. Shows only once it is theirs. */
+  | { is: 'house' }
+  /** Where their own boat lies, and is worked on: its three changes. At any landing the client itself offers the crossing. */
+  | { is: 'boat' }
+);
 
 export interface Line { says: string; when?: Ask[]; hours?: Hours; sky?: string[] }
 
@@ -45,6 +74,11 @@ export interface SpotPerson {
   goods?: string[];
   /** For the page of a hidden thing: its id in the game. */
   opens?: string;
+  works?: Work[];
+  /** Not quite there: a goose feather turns when one of them is near, and says so. */
+  faint?: true;
+  /** Nobody sees them before this holds. */
+  seen?: Ask[];
   /** Only on some days: one day in so many, worked out from the day itself. `with`: those who come together. */
   comes?: { oneIn: number; with?: string };
   /** The hours they are to be found. Always, without it. */
@@ -62,6 +96,7 @@ export interface SpotThing {
   offers?: string[];
   serves?: Service[];
   opens?: string;
+  works?: Work[];
   /** Nothing is shown of it before this holds; `hint` is what is told instead, or nothing at all. */
   hidden?: { until: Ask[]; hint?: string };
   /** A seat: they can sit down and cultivate here, and this is what is said of the place. */

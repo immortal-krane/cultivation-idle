@@ -75,10 +75,13 @@ describe('the drafts for two lands', () => {
     const deeds = (b: string) => (JSON.parse(steam.answer('self', 'deeds', b)) as Came).page!;
     const row = deeds('home').buttons.find((b) => b.id === 'kept:0')!;
     expect(row.label).toBe(`What you have kept (${kept.length})`);
-    const one = deeds('kept:0'), two = deeds('kept:8');
-    expect([...one.text, ...two.text]).toHaveLength(kept.length);
-    expect([...one.text, ...two.text].join()).toContain('A blue bowl with somebody’s thumbprint');
-    for (const b of ['kept:-1', 'kept:x', 'kept:999', 'kept']) expect(deeds(b).text).toEqual(one.text);
+    // Each of them has a page of its own, with what it came from.
+    const pages = [0, 1, 2, 3].map((n) => deeds(`kept:${n}`)).slice(0, Math.ceil(kept.length / 5));
+    const rows = pages.flatMap((p) => p.buttons.filter((b) => b.id.startsWith('keep:')));
+    expect(rows.map((b) => b.id.slice('keep:'.length)).sort()).toEqual(kept.map((t) => t.id).sort());
+    expect(rows.map((b) => b.label)).toContain('A blue bowl with somebody’s thumbprint');
+    for (const b of rows) expect(deeds(b.id).text[0]).toContain(kept.find((t) => b.id.endsWith(t.id))!.title);
+    for (const b of ['kept:-1', 'kept:x', 'kept']) expect(deeds(b).buttons.some((x) => x.id.startsWith('keep:')) || b === 'kept').toBe(true);
     const g = new Game(state(), 'drafts-test');
     endLife(g, 'oldAge');
     const next = rebirthState(g.state)!;

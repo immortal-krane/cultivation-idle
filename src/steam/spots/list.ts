@@ -7,6 +7,7 @@
 //   3. run `npm test -- src/steam/spots/gate.test.ts`.
 // A word changed after the yes makes gate.test.ts fail, and needs a new yes before step 2 is done again.
 import { DRAFTS } from '../tasks/drafts';
+import { usesOf } from '../tasks/keeps';
 import type { Task } from '../tasks/types';
 import { FLUTE, TUNES } from '../tunes';
 import type { Tune } from '../tunes.types';
@@ -77,6 +78,12 @@ export function waitsFor(all: { spots: Spot[]; tasks: Task[] }, approved: string
   const out: string[] = [];
   for (const x of [...ship.spots, ...ship.tasks, ...ship.tunes]) {
     for (const id of new Set([...JSON.stringify(x).matchAll(/"([A-Za-z]+:[\w.]+)"/g)].map((m) => m[1]))) if (later.has(id)) out.push(`${x.id} asks for ${id}, whose place has no yes yet`);
+  }
+  const homes = new Set(ship.spots.map((x) => x.id));
+  // A keepsake is shown, used or points somewhere (tasks/keeps.ts).
+  for (const t of ship.tasks) for (const [, u] of usesOf(t)) {
+    const where = u.is === 'show' ? placeOf(u.to) : u.is === 'opens' ? placeOf(u.at) : u.is === 'map' ? u.place : '';
+    if (where && !homes.has(where)) out.push(`${t.id} leaves something for ${where}, whose place has no yes yet`);
   }
   return out;
 }

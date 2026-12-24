@@ -1,9 +1,11 @@
 // The planned new places (shared/world/places.json) are data the Unity builder will trust, so a wrong id has to be caught
 // here and not in the editor. Each case breaks one good place in one way and asks whether the check says so.
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error a plain script, run by hand as `node scripts/check-world.mjs`
-import { faults, leaks, list, loadKnown, readWorld, shipped, stateOf } from './check-world.mjs';
+import { faults, leaks, list, loadKnown, morePlaces, readWorld, shipped, stateOf } from './check-world.mjs';
 // @ts-expect-error a plain script, which writes shared/world/land-tiles.json
 import { landAt } from './world-tiles.mjs';
 
@@ -48,6 +50,22 @@ describe('the planned places', () => {
     const kilns = 'soulValley:soulKilns', field = 'soulValley:fieldOfStoppedArrows';
     expect(after((p) => { p.links.push('sect:bloodMoon'); }, kilns).join()).toContain('nothing in the valley may lead to the Blood Moon Palace');
     expect(after((_, w) => { w.words[field].links += '; Empty Armour’s soldiers'; }, field).join()).toContain('point at somebody');
+  });
+});
+
+describe('the places named beside the plan', () => {
+  it('are read out of the sects’ districts and the towns, whatever shape the file has, once one is there', () => {
+    const root = mkdtempSync(join(tmpdir(), 'more-places-'));
+    try {
+      mkdirSync(join(root, 'shared/world'), { recursive: true });
+      expect(morePlaces(root)).toEqual([]);
+      writeFileSync(join(root, 'shared/world/sect-districts.json'), JSON.stringify({ sects: { hundredPills: { places: [{ id: 'venomJungle:pillCourt', name: 'The Pill Court', realm: 2, at: [1, 2] }, { id: 'gate' }] } } }));
+      writeFileSync(join(root, 'shared/world/town-spots.json'), JSON.stringify([{ id: 'willowmere:townOven', do: [{ service: 'restaurant' }] }]));
+      expect(morePlaces(root)).toEqual([
+        { id: 'venomJungle:pillCourt', land: 'venomJungle', realm: 2, do: [], name: 'The Pill Court', from: 'sect-districts.json' },
+        { id: 'willowmere:townOven', land: 'willowmere', realm: 0, do: [{ service: 'restaurant' }], from: 'town-spots.json' },
+      ]);
+    } finally { rmSync(root, { recursive: true, force: true }); }
   });
 });
 

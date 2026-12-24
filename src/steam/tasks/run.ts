@@ -4,12 +4,16 @@
 // load on their back still has it. Each part finished is a step at the task's own name, for good. When all of it is done it may
 // pay a little, once a day (knownGive.ts, payForWork), and leave a keepsake, which is only its name.
 import { realmTitle } from '../../data/realms';
+import { SECT_BY_ID, SECT_RANKS } from '../../data/sects';
+import { CRAFT_RANKS, CRAFTS } from '../../data/steamCrafts';
 import { WALK_DAY_SEC } from '../../data/time';
 import type { Game } from '../../engine/game';
 import type { GameState } from '../../engine/state';
 import { choiceAt, metToday, stepOf, walkDay } from '../../engine/systems/known';
-import { fairGain } from '../../engine/systems/knownGain';
+import { fairGain, type Gain } from '../../engine/systems/knownGain';
 import { fairPay, giveBlocker, payWords } from '../../engine/systems/knownGive';
+import { fairOrder, orderWhy, type Order } from '../../engine/systems/orders';
+import { craftRank } from '../../engine/systems/steamCraft';
 import { calendar } from '../../engine/systems/time';
 import { weatherAt } from '../../world3d/sky';
 import { LAND } from '../../world3d/regions';
@@ -33,6 +37,8 @@ export function partNow(s: GameState, t: Task): number {
   if (doing?.id === t.id) return Math.min(doing.part, t.parts.length - 1);
   return isDone(s, t) ? 0 : stepOf(s, t.id);
 }
+/** A delivery as the engine takes it (engine/systems/orders.ts). */
+export const orderOf = (t: Task): Order => ({ id: t.id, land: t.land, ...(t.order?.wants && { wants: t.order.wants }) });
 const triesOf = (t: Task): string => `${t.id}.tries`;
 
 /** Why it cannot be begun, or gone on with, at this hour of the walk's day. Empty when it can. */
@@ -41,6 +47,9 @@ export function whyNot(s: GameState, t: Task, hour: number, find: (id: string) =
   const away = refused(s, t.land);
   if (away) return away;
   const w = t.when;
+  if (w?.sect && s.sect.id !== w.sect) return `This is for the ${SECT_BY_ID[w.sect]?.name ?? 'sect'}’s own.`;
+  if (w?.sectRank && (s.sect.id === null || s.sect.rank < w.sectRank)) return `This is for ${SECT_RANKS[w.sectRank]?.name ?? 'those of a higher rank'} and above.`;
+  if (w?.craft && craftRank(s, w.craft.is) < w.craft.rank) return `This is for ${CRAFT_RANKS[w.craft.rank]} in ${CRAFTS[w.craft.is].name.toLowerCase()}.`;
   if (w?.realm && s.player.realm < w.realm) return `This wants ${realmTitle(w.realm)}.`;
   // An errand (doorLore.ts) is no task: of that only its step is known.
   const before = w?.done?.find((id) => { const b = find(id); return b ? !isDone(s, b) : !stepOf(s, id); });
@@ -53,6 +62,8 @@ export function whyNot(s: GameState, t: Task, hour: number, find: (id: string) =
     return days === 1 ? 'Not today. Come tomorrow.' : `Not today. Come in ${days} days.`;
   }
   if (w?.hours && !inHours(hour, w.hours)) return only(w.hours);
+  // Asked before they set out: what they carry, and whether the board still has work this week.
+  if (t.order) { const no = orderWhy(s, orderOf(t)); if (no) return no; }
   if (w?.sky && !w.sky.includes(weatherAt(t.land, walkDay(s), hour, calendar(s).season, LAND[t.land]?.seed ?? 1).kind)) return 'The weather is not right for it.';
   return '';
 }
@@ -75,7 +86,7 @@ const again = (g: Game, words: string): Told => {
   return told(words);
 };
 
-const choiceName = (t: Task, part: number): string => (t.parts.length > 1 ? `${t.id}.${part}` : t.id);
+export const choiceName = (t: Task, part: number): string => (t.parts.length > 1 ? `${t.id}.${part}` : t.id);
 /** What they have kept of a task that is done, or nothing. */
 export function keepOf(s: GameState, t: Task): string {
   if (!t.keep || !isDone(s, t)) return '';
@@ -83,6 +94,13 @@ export function keepOf(s: GameState, t: Task): string {
   const last = t.parts.findLastIndex((p) => p.is === 'choose');
   const chose = choiceAt(s, choiceName(t, last));
   return Object.hasOwn(t.keep, chose) ? t.keep[chose] : '';
+}
+
+/** What it gives at its end, by their answer where that matters. */
+export function gainOf(s: GameState, t: Task): Gain | undefined {
+  if (!t.givesBy) return t.gives;
+  const chose = choiceAt(s, choiceName(t, t.parts.findLastIndex((p) => p.is === 'choose')));
+  return Object.hasOwn(t.givesBy, chose) ? t.givesBy[chose] : undefined;
 }
 
 /** The part in hand is done: the step is taken, and the next one is in hand unless it waits for another day. */
@@ -95,9 +113,12 @@ function finish(g: Game, t: Task, stepTaken = false): Told {
     g.setDoing(null);
     // Only from a step taken now, or as work that can be done again: a finished thing pays nobody twice.
     const paid = t.pay && (first || t.again) && g.payForWork(t.id, t.pay) ? `You are given ${payWords(t.pay)}.` : '';
-    const gained = t.gives ? g.gainAt(t.id, t.gives) : [];
+    const carried = t.order ? g.deliver(orderOf(t)) : 0;
+    if (t.owns) { if (t.owns === 'house') g.takeHouse(); else g.takeBoat(); }
+    const gain = gainOf(s, t);
+    const gained = gain ? g.gainAt(t.id, gain) : [];
     const kept = first ? keepOf(s, t) : '';
-    return { words: [t.end ?? (paid || kept || gained.length ? '' : DONE), paid, ...gained, kept && `You keep it: ${kept}.`].filter(Boolean).join('\n'), ended: true };
+    return { words: [t.end ?? (paid || carried || kept || gained.length ? '' : DONE), paid, carried ? `You are paid ${payWords({ stones: carried })}.` : '', ...gained, kept && `You keep it: ${kept}.`].filter(Boolean).join('\n'), ended: true };
   }
   const next = t.parts[part + 1];
   g.setDoing(next.nextDay ? null : { id: t.id, part: part + 1, marks: [], since: Date.now() });
@@ -130,7 +151,11 @@ export function report(g: Game, t: Task, word: string, hour: number): Told {
   if (mark.hours && !inHours(hour, mark.hours)) return told(only(mark.hours));
   if (mark.after && Date.now() - d.since < mark.after * 1000) return told('Not yet.');
   const marks = [...d.marks, word];
-  if (marks.length >= wanted(p)) return after(mark.says, finish(g, t));
+  if (marks.length >= wanted(p)) {
+    // A delivery that cannot be handed over now is not over: they still have it in hand, and can come back with what is missing.
+    const no = t.order && partNow(s, t) + 1 >= t.parts.length ? orderWhy(s, orderOf(t)) : null;
+    return no ? told(no) : after(mark.says, finish(g, t));
+  }
   g.setDoing({ ...d, marks, since: p.within !== undefined && d.marks.length ? d.since : Date.now() });
   return told(mark.says ?? `${marks.length} of ${wanted(p)}`);
 }
@@ -182,17 +207,20 @@ export function press(g: Game, t: Task, verb: string, a: string, b: string): Tol
 }
 
 /** What the client needs to show for the thing in hand, and which marks to light. */
-export interface Hand { id: string; title: string; says: string; left: string[]; did: number; of: number; holding: string; seconds: number }
+export interface Hand { id: string; title: string; says: string; left: string[]; did: number; of: number; holding: string; seconds: number;
+  /** The words that can spoil this part, for the client to watch for, and the hours of those of its marks that have any. */
+  spoils: string[]; opens: Record<string, [number, number]>;
+}
 export function hand(s: GameState, t: Task): Hand | null {
   const d = s.known.doing;
   if (!d || !inHand(s, t)) return null;
   const p = t.parts[partNow(s, t)];
   const base = { id: t.id, title: t.title, says: p.says ?? t.asks[0] ?? '' };
-  if (p.is !== 'marks') return { ...base, left: [], did: 0, of: 0, holding: '', seconds: -1 };
+  if (p.is !== 'marks') return { ...base, left: [], did: 0, of: 0, holding: '', seconds: -1, spoils: [], opens: {} };
   const late = lateBy(p, d.marks, d.since);
   const did = late ? [] : d.marks;
   const seconds = running(p, did) ? Math.max(0, Math.ceil(p.within! - (Date.now() - d.since) / 1000)) : -1;
-  return { ...base, left: open(p, did).map((m) => m.id), did: did.length, of: wanted(p), holding: p.holding ?? '', seconds };
+  return { ...base, left: open(p, did).map((m) => m.id), did: did.length, of: wanted(p), holding: p.holding ?? '', seconds, spoils: Object.keys(p.spoilt ?? {}), opens: Object.fromEntries(p.marks.filter((m) => m.hours).map((m) => [m.id, m.hours!])) };
 }
 
 const NAME = /^[A-Za-z][\w.-]{0,29}$/;
@@ -208,7 +236,19 @@ export function faults(t: Task, all: Task[]): string[] {
   say(t.when?.every && !(t.when.every.days > 1 && t.when.every.on >= 0 && t.when.every.on < t.when.every.days), 'a day that never comes');
   say(t.when?.done?.some((id) => id === t.id), 'waits for itself');
   say(t.pay && !fairPay(t.pay), 'pays what no day of work pays');
-  say(t.gives && !fairGain(t.gives), 'gives what no place may give');
+  say([t.gives, ...Object.values(t.givesBy ?? {})].some((x) => x && !fairGain(x)), 'gives what no place may give');
+  if (t.givesBy) {
+    const last = t.parts.findLast((p) => p.is === 'choose');
+    say(t.gives, 'gives twice, for any answer and by the answer');
+    say(last?.is !== 'choose' || Object.keys(t.givesBy).some((k) => !last.options.some((o) => o.id === k)), 'gives something for an answer that is none');
+  }
+  say(t.order && !fairOrder(orderOf(t)), 'is an order that no board would take');
+  say(t.order && t.pay, 'is paid twice, as work and as a delivery');
+  say(t.order && t.parts.at(-1)?.is !== 'marks', 'is a delivery that arrives nowhere: its last part is a mark at the other place');
+  say(t.when?.sect && !Object.hasOwn(SECT_BY_ID, t.when.sect), 'waits for a sect that is none');
+  say(t.when?.sectRank !== undefined && !SECT_RANKS[t.when.sectRank], 'waits for a rank that no sect has');
+  say(t.when?.craft && !(Object.hasOwn(CRAFTS, t.when.craft.is) && t.when.craft.rank >= 1 && t.when.craft.rank <= 4), 'waits for a craft or a rank that is none');
+  say(t.owns && t.again, 'gives a house or a boat more than once');
   if (t.keep && typeof t.keep !== 'string') {
     const last = t.parts.findLast((p) => p.is === 'choose');
     say(last?.is !== 'choose' || Object.keys(t.keep).sort().join() !== last.options.map((o) => o.id).sort().join(), 'a keepsake that belongs to no answer');

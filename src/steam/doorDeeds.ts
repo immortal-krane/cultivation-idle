@@ -48,7 +48,7 @@ import { activityLabel, attention } from '../ui/attention';
 import { about, duration, fmt, fmtInt } from '../ui/format';
 import { missionLabel } from '../ui/missionWords';
 import { chancePct } from '../ui/oddsText';
-import { keepsakes } from './doorTask';
+import { keptMany, keptPress } from './doorKeeps';
 import { button, came, chronicled, LONG, plain, type Button, type Came, type Page } from './page';
 
 /** Jobs to a page of the queue: the presses that stop, rest and carry on stand under them. */
@@ -89,19 +89,9 @@ export function deedsHome(g: Game): Page {
     button('queue:0', 'What you do, and what comes after', s.activityQueue.length ? queueShort(s) : 'Nothing is queued'),
     button('next', 'Where to go next', s.goals.length ? many(s.goals.length, 'goal set', 'goals set') : ''),
     ...(isUnlocked(s, 'achievements') ? [button('marks', 'Deeds the heavens remember')] : []),
-    ...(keepsakes(g).length ? [button('kept:0', `What you have kept (${keepsakes(g).length})`)] : []),
+    ...(keptMany(g) ? [button('kept:0', `What you have kept (${keptMany(g)})`)] : []),
   );
   return page;
-}
-
-/** Keepsakes of what they did out in the world (tasks/types.ts, `keep`), a page at a time. */
-function keptPage(g: Game, from: number): Page {
-  const all = keepsakes(g);
-  const start = from < all.length ? from - (from % LONG) : 0;
-  return {
-    title: 'What you have kept', sub: '', text: all.slice(start, start + LONG).map((k) => `${capital(k.name)}. ${k.from}.`), notes: [],
-    buttons: [...(start + LONG < all.length ? [button(`kept:${start + LONG}`, 'More')] : []), ...(start ? [button(`kept:${start - LONG}`, 'Those before')] : []), back],
-  };
 }
 
 export function deedsPress(g: Game, id: string): Came {
@@ -129,7 +119,7 @@ export function deedsPress(g: Game, id: string): Came {
     }
     case 'next': return show(nextPage(g));
     case 'marks': return show(marksPage(g));
-    case 'kept': return show(keptPage(g, whole(rest[0])));
+    case 'kept': case 'keep': case 'use': return keptPress(g, id) ?? show(deedsHome(g));
     case 'kind': return show(kindPage(g, rest[0] ?? '', whole(rest[1])));
     case 'queue': return show(queuePage(g, whole(what)));
     case 'stop': return s.action ? pressed(() => g.stopAction(), () => queuePage(g, 0)) : show(queuePage(g, 0));

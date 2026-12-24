@@ -23,6 +23,7 @@ const capital = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 const small = (x) => x.replace(/^(The|An|A) /, (t) => t.toLowerCase());
 const dot = (x) => (/[.!?”]$/.test(x) ? x : `${x}.`);
 const STANDING = ['a stranger', 'a known face', 'welcome', 'trusted', 'one of them'];
+const RANKS = ['nobody', 'Helper', 'Apprentice', 'Hand', 'Trusted Hand'];
 const SERVES = {
   market: 'the market', restaurant: 'the kitchen', teahouse: 'the teahouse', board: 'the request board', doctor: 'the doctor', union: 'the trade union', merchant: 'the travelling merchant',
   feast: 'the feast', auction: 'the auction', bed: 'a bed for the night', ferry: 'the boats', master: 'the hidden master', realm: 'a secret realm', dungeon: 'a dungeon', vein: 'a spirit vein', tribulation: 'the breakthrough', gu: 'Gu',
@@ -44,15 +45,29 @@ export function landPage({ title, spots, tasks, places, words, names }) {
     if ('realm' in a) return `from ${realm(a.realm)}`;
     if ('sense' in a) return 'with a keen enough spiritual sense';
     if ('has' in a) return `with ${item(a.has)} in your ring`;
+    if ('sect' in a) return `if you are of the ${names.sects?.[a.sect] ?? a.sect}`;
+    if ('sectRank' in a) return `from ${names.ranks?.[a.sectRank] ?? `rank ${a.sectRank}`} in your sect`;
+    if ('craft' in a) return `once you are ${RANKS[a.rank]} in ${a.craft}`;
+    if ('made' in a) return `once you have made or done ${a.made}`;
+    if ('owns' in a) return `once a ${a.owns} here is yours`;
+    if ('used' in a) return `once you have brought out what you kept from ${called(a.used)}`;
+    if ('set' in a) return `with ${a.of} of a set of keepsakes (${a.set})`;
     return `when you are ${STANDING[a.standing]} here`;
   };
   const when = (l, spot) => [...(l.when ?? []).map((a) => ask(a, spot)), l.hours ? hours(l.hours) : '', l.sky ? `when it is ${l.sky.join(' or ')}` : ''].filter(Boolean).join(', ');
   const serves = (x) => (x.serves ?? []).map((k) => (k === 'trade' ? `a counter with ${(x.goods ?? []).map(item).join(', ')}` : SERVES[k] ?? k)).join('; ');
 
+  const RAW = { blueClay: 'dig blue clay', thinCane: 'cut thin cane', lakeReed: 'cut reeds', mountainPlum: 'pick plums', pineResin: 'gather resin', spiritClay: 'dig humming clay' };
+  const LEAVE = { hive: 'keep a hive', kiln: 'fire a kiln', jar: 'leave a jar of wine to age', pot: 'let down a crab pot' };
+  const work = (w) => (w.is === 'craft' ? `${w.teaches ? 'learn and work at' : 'work at'} ${w.craft}` : w.is === 'leave' ? LEAVE[w.kind] : w.is === 'raw' ? RAW[w.raw] : { water: 'fill the stone cup', blessing: 'be blessed for an hour’s fishing', house: 'your own small house', boat: 'your own boat' }[w.is]) ?? w.is;
+  /** What can be worked, left or kept there, with the words of a teacher. */
+  const works = (x, spot) => (x.works ?? []).flatMap((w) => { const c = when(w, spot); return [`*You can:* ${w.label ? `${w.label} (${work(w)})` : work(w)}${c ? ` *(${c})*` : ''}.${w.says ? ` ${w.says}` : ''}`, '']; });
+  const use = (u) => (u.is === 'thing' ? 'it is the thing itself, and you are given it' : u.is === 'show' ? `shown to ${u.to}: ${u.says}` : u.is === 'opens' ? `used at ${u.at}: ${u.says}` : u.is === 'shelf' ? `stands on your shelf at home: ${u.line}` : u.is === 'map' ? `marks ${u.name} on your map` : `one of a set (${u.set})`);
+
   function task(t) {
     const w = t.when ?? {};
     const open = [
-      w.realm ? `from ${realm(w.realm)}` : '', w.hours ? hours(w.hours) : '', w.sky ? `when it is ${w.sky.join(' or ')}` : '', w.every ? `every ${w.every.days} days` : '',
+      w.realm ? `from ${realm(w.realm)}` : '', w.hours ? hours(w.hours) : '', w.sky ? `when it is ${w.sky.join(' or ')}` : '', w.every ? `every ${w.every.days} days` : '', w.sect ? `for the ${names.sects?.[w.sect] ?? w.sect}` : '', w.sectRank ? `from ${names.ranks?.[w.sectRank] ?? `rank ${w.sectRank}`} in your sect` : '', w.craft ? `for ${RANKS[w.craft.rank]} in ${w.craft.is}` : '',
       ...(w.done ?? []).map((id) => `after ${called(id)}`), t.again ? 'once a day' : 'only once',
     ].filter(Boolean).join(', ');
     const out = [`**${t.title}** (${open})`, '', ...t.asks.flatMap((x) => [x, ''])];
@@ -70,14 +85,19 @@ export function landPage({ title, spots, tasks, places, words, names }) {
     }).filter(Boolean);
     if (lines.length) out.push(...lines, '');
     if (t.end) out.push(`*At the end:* ${t.end}`, '');
-    const g = t.gives ?? {};
-    const get = [
-      t.pay ? ('stones' in t.pay ? `${t.pay.stones} spirit stones` : `1 ${item(t.pay.itemId)}`) : '', g.insight ? `a little insight into the ${names.daos[g.insight] ?? g.insight}` : '', g.body ? 'a body lesson' : '', g.art ? `the art ${names.arts[g.art] ?? g.art}` : '',
+    const gains = (g) => [
+      g.insight ? `a little insight into the ${names.daos[g.insight] ?? g.insight}` : '', g.body ? 'a body lesson' : '', g.art ? `the art ${names.arts[g.art] ?? g.art}` : '',
       g.item ? `${item(g.item)}, to keep` : '', g.karma ? `karma, ${g.karma > 0 ? '+' : '−'}${Math.abs(g.karma)}` : '', g.skill ? `a lesson in ${g.skill}` : '', g.recipe ? 'a recipe' : '', g.craft ? `a teacher in the craft of ${g.craft}` : '',
       g.piece ? 'a deed for the craft’s next rank' : '', g.blessing ? `a blessing for ${g.blessing}` : '',
     ].filter(Boolean);
+    const get = [
+      t.order ? `the pay of a delivery${t.order.wants ? `, for ${things(t.order.wants)} of your own` : ''}` : '', t.owns ? `a ${t.owns} of your own` : '',
+      t.pay ? ('stones' in t.pay ? `${t.pay.stones} spirit stones` : `1 ${item(t.pay.itemId)}`) : '', ...gains(t.gives ?? {}),
+      ...Object.entries(t.givesBy ?? {}).map(([k, g]) => `for “${t.parts.findLast((p) => p.is === 'choose')?.options.find((o) => o.id === k)?.label ?? k}”, ${gains(g).join(' and ')}`),
+    ].filter(Boolean);
     if (get.length) out.push(`*Gives:* ${get.join('; ')}.`, '');
     if (t.keep) out.push(`*Kept:* ${typeof t.keep === 'string' ? t.keep : [...new Set(Object.values(t.keep))].join('; or ')}.`, '');
+    if (t.use) out.push(...(typeof t.use.is === 'string' ? [t.use] : Object.values(t.use)).flatMap((u) => [`*It is good for something:* ${dot(use(u))}`, '']));
     return out;
   }
 
@@ -99,7 +119,7 @@ export function landPage({ title, spots, tasks, places, words, names }) {
       out.push(...p.lines.map((l, i) => { const c = when(l, spot); return `- ${c ? `*${capital(c)}:*` : i ? '*Otherwise:*' : '*First:*'} ${l.says}`; }));
       out.push(...(p.asks ?? []).map((q) => { const c = when(q, spot); return `- **${dot(q.ask)}**${c ? ` *(${c})*` : ''} ${q.says}`; }), '');
       if (serves(p)) out.push(`*Opens:* ${serves(p)}.`, '');
-      out.push(...offered(p));
+      out.push(...works(p, spot), ...offered(p));
     }
     for (const x of spot.things) {
       out.push(`### ${x.name}`, '', `*${dot(x.use)}*${x.hidden ? ` *Hidden: seen ${x.hidden.until.map((a) => ask(a, spot)).join(', ')}.*` : ''}`, '');
@@ -108,7 +128,7 @@ export function landPage({ title, spots, tasks, places, words, names }) {
       if (x.seat) out.push(`- *Sitting here:* ${x.seat}`);
       out.push('');
       if (serves(x)) out.push(`*Opens:* ${serves(x)}.`, '');
-      out.push(...offered(x));
+      out.push(...works(x, spot), ...offered(x));
     }
     const rest = tasks.filter((t) => t.id.startsWith(`${spot.id}.`) && !told.has(t.id));
     if (rest.length) out.push('### Also here', '', ...rest.flatMap(task));
@@ -123,12 +143,14 @@ export function landPage({ title, spots, tasks, places, words, names }) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { readDrafts } = await import('./ship-spots.mjs');
+  const { morePlaces } = await import('./check-world.mjs');
   const only = process.argv.slice(2);
-  const [drafts, , { ITEMS }, { REALMS }, { DAOS }, { TECHNIQUES }, { REGIONS }] = await readDrafts(['src/steam/spots/list.ts', 'src/data/items.ts', 'src/data/realms.ts', 'src/data/daos.ts', 'src/data/combat.ts', 'src/data/combat.ts']);
+  const [drafts, , { ITEMS }, { REALMS }, { DAOS }, { TECHNIQUES }, { REGIONS }, { SECTS, SECT_RANKS }] = await readDrafts(['src/steam/spots/list.ts', 'src/data/items.ts', 'src/data/realms.ts', 'src/data/daos.ts', 'src/data/combat.ts', 'src/data/combat.ts', 'src/data/sects.ts']);
   const json = (f) => JSON.parse(readFileSync(join(ROOT, 'shared/world', f), 'utf8'));
-  const { places } = json('places.json'), { words } = json('places-words.json');
+  const more = morePlaces();
+  const places = [...json('places.json').places, ...more], words = { ...Object.fromEntries(more.filter((p) => p.name).map((p) => [p.id, { name: p.name }])), ...json('places-words.json').words };
   const nameOf = (all) => Object.fromEntries(Object.entries(all).map(([k, x]) => [k, x.name]));
-  const names = { items: nameOf(ITEMS), realms: REALMS.map((r) => r.name), daos: nameOf(DAOS), arts: nameOf(TECHNIQUES) };
+  const names = { items: nameOf(ITEMS), realms: REALMS.map((r) => r.name), daos: nameOf(DAOS), arts: nameOf(TECHNIQUES), sects: Object.fromEntries(SECTS.map((x) => [x.id, x.name])), ranks: SECT_RANKS.map((r) => r.name) };
   mkdirSync(join(ROOT, OUT), { recursive: true });
   let left = 0;
   for (const d of drafts.filter((x) => !only.length || only.includes(x.land))) {

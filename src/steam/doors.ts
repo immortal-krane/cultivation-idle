@@ -22,6 +22,7 @@ import { bodyHome, bodyPress } from './doorBody';
 import { bossHome, bossPress } from './doorBoss';
 import { clanHome, clanPress } from './doorClan';
 import { deedsHome, deedsPress } from './doorDeeds';
+import { handsHold, handsHome, handsPress } from './doorCraft';
 import { delveHome, delvePress } from './doorDelve';
 import { feastHome, feastPress } from './doorFeast';
 import { fightHome, fightPress } from './doorFight';
@@ -163,7 +164,8 @@ export function doorPress(g: Game, door: Door | null, button: string): Came {
  */
 type Part = 'self' | 'house' | 'road';
 const PARTS: Record<Part, string> = { self: 'You', house: 'Your people and your home', road: 'Out in the world' };
-type OwnPage = { part: Part; name: string; opens: PageKey; home: (g: Game) => Page; press: (g: Game, button: string) => Came };
+/** `has`: it is listed only once there is something on it. */
+type OwnPage = { part: Part; name: string; opens: PageKey; has?: (g: Game) => boolean; home: (g: Game) => Page; press: (g: Game, button: string) => Came };
 const OWN: Record<string, OwnPage> = {
   deeds: { part: 'self', name: 'What you have begun', opens: 'overview', home: deedsHome, press: deedsPress },
   bag: { part: 'self', name: 'Your storage ring', opens: 'bank', home: bagHome, press: bagPress },
@@ -173,6 +175,7 @@ const OWN: Record<string, OwnPage> = {
   sit: { part: 'self', name: 'Seclusion and meridians', opens: 'meridians', home: sitHome, press: sitPress },
   treasure: { part: 'self', name: 'Your treasures', opens: 'treasures', home: treasureHome, press: treasurePress },
   read: { part: 'self', name: 'Something to read', opens: 'cultivation', home: readHome, press: readPress },
+  hands: { part: 'self', name: 'What your hands know', opens: 'cultivation', has: (g) => handsHold(g.state), home: handsHome, press: handsPress },
   home: { part: 'house', name: 'Your home', opens: 'abode', home: homeHome, press: homePress },
   people: { part: 'house', name: 'Those who walk with you', opens: 'companions', home: peopleHome, press: peoplePress },
   line: { part: 'house', name: 'Masters and disciples', opens: 'lineage', home: lineHome, press: linePress },
@@ -188,7 +191,7 @@ const OWN: Record<string, OwnPage> = {
 /** The parts that hold an open page, and in a part its open pages and the next one to open, so that nobody is shown nine shut doors. */
 const LIST = 'part:';
 const isPart = (p: string): p is Part => Object.hasOwn(PARTS, p);
-const openIn = (g: Game, part: Part) => Object.entries(OWN).filter(([, o]) => o.part === part && isUnlocked(g.state, o.opens));
+const openIn = (g: Game, part: Part) => Object.entries(OWN).filter(([, o]) => o.part === part && isUnlocked(g.state, o.opens) && (o.has?.(g) ?? true));
 function allHome(g: Game): Page {
   const parts = (Object.keys(PARTS) as Part[]).map((p) => ({ p, open: openIn(g, p) })).filter((x) => x.open.length);
   return { title: 'What is yours', sub: '', text: [], notes: [], buttons: parts.map(({ p, open }) => row(LIST + p, PARTS[p], `${open.length} ${open.length === 1 ? 'page' : 'pages'}`)) };

@@ -89,7 +89,7 @@ export function loadKnown(root = ROOT) {
   const looks = [...text(`${editor}/FoothillsPeople.cs`).split('PersonHeight =')[1].split('};')[0].matchAll(/\{ "([A-Za-z]+)"/g)].map((m) => m[1]);
   const people = new Set(['companions', 'rivals', 'sectElders', 'terrors', 'encounters', 'lore', 'tales', 'wanderers', 'cast', 'npcs'].filter((n) => existsSync(join(root, `src/data/${n}.ts`))).flatMap((n) => [...idsIn(`src/data/${n}.ts`)]));
   return {
-    lands, today, spots, coded, people, looks: new Set(looks),
+    more: new Set(morePlaces(root).map((p) => p.id)), lands, today, spots, coded, people, looks: new Set(looks),
     tiles: json('shared/world/land-tiles.json'),
     kit: new Set(json('art/models/steam/kit/kit.json').variants.map((v) => v.name)),
     items: new Set(ids.items.map((i) => i.id)), realms: ids.realms, actions: new Set(ids.skillActions.map((a) => a.id)),
@@ -115,7 +115,7 @@ export function faults({ places, words, leftOut }, known) {
   const ids = new Set(places.map((p) => p.id)), gone = new Set(leftOut.map((p) => p.name));
   const bad = (p, why) => out.push(`${p.id ?? '(no id)'}: ${why}`);
   const link = (l) => {
-    if (l === 'lamp' || ids.has(l) || known.today.has(l)) return true;
+    if (l === 'lamp' || ids.has(l) || known.today.has(l) || known.more?.has(l)) return true;
     const [kind, id] = l.split(':');
     const set = { land: Object.keys(known.lands), sect: known.sects, person: known.people, dungeon: known.dungeons, realm: known.secretRealms, vein: known.veins }[kind];
     return kind === 'order' ? known.lore.has(`order.${id}`) : !!set && [...set].includes(id);
@@ -124,6 +124,7 @@ export function faults({ places, words, leftOut }, known) {
     const [half, name, more] = String(p.id).split(':');
     if (!known.lands[p.land]) { bad(p, `there is no land "${p.land}"`); continue; }
     if (half !== p.land || more !== undefined || !/^[a-z][A-Za-z0-9]+$/.test(name ?? '')) bad(p, `an id is "${p.land}:" and one word that starts small, since a save keeps it under the land that builds it`);
+    if (known.more?.has(p.id)) bad(p, `the id is used for a place in ${MORE.join(' or ')}`);
     if (seen.has(p.id)) bad(p, 'the id is used twice'); seen.set(p.id, p);
     if (!p.built && (known.today.has(p.id) || known.coded.has(name))) bad(p, 'the id is used in the world today, so a save may hold it already');
     if (p.planned !== undefined && !known.lands[p.planned]) bad(p, `there is no land "${p.planned}"`);
@@ -294,6 +295,29 @@ export function list(places, words, known) {
     for (const p of of.sort((a, b) => lands.indexOf(a.land) - lands.indexOf(b.land) || order[stateOf(a)] - order[stateOf(b)] || a.id.localeCompare(b.id))) out.push(`| ${cell(words[p.id].name)} | ${cell(known.lands[p.land].name)} | ${p.at.join(', ')} | ${S[stateOf(p)]} | ${cell(later(p))} |`);
   });
   return `${out.join('\n')}\n`;
+}
+
+/** Files beside places.json that name more places: the sects' districts and the places inside the towns. Each may not be there yet. */
+const MORE = ['sect-districts.json', 'town-spots.json'];
+/**
+ * The places those files name, for whoever checks what is written at them. Whatever shape a file has, a place in it is a thing
+ * with an id of its land and one word ("azureFoothills:cloudrestLoft"). `do` and `realm` as places.json has them, when it says.
+ */
+export function morePlaces(root = ROOT) {
+  const out = new Map();
+  for (const f of MORE) {
+    const path = join(root, 'shared/world', f);
+    if (!existsSync(path)) continue;
+    (function walk(v) {
+      if (Array.isArray(v)) v.forEach(walk);
+      else if (isObject(v)) {
+        const m = typeof v.id === 'string' && /^([a-z][A-Za-z]*):([a-z][A-Za-z0-9]+)$/.exec(v.id);
+        if (m && !out.has(v.id)) out.set(v.id, { id: v.id, land: m[1], realm: Number.isInteger(v.realm) ? v.realm : 0, do: Array.isArray(v.do) ? v.do : [], ...(typeof v.name === 'string' && { name: v.name }), from: f });
+        Object.values(v).forEach(walk);
+      }
+    })(JSON.parse(readFileSync(path, 'utf8')));
+  }
+  return [...out.values()];
 }
 
 export const readWorld = (root = ROOT) => {

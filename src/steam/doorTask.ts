@@ -3,14 +3,17 @@
 //
 // An id is the task's, and "@<hour>" after it when the client says what the walk's clock shows: "order.reed.night@21.5".
 // Somebody who offers a task shows its page under their own (doorLore.ts).
+import { itemName } from '../data/itemNames';
 import { ITEMS } from '../data/items';
 import type { Game } from '../engine/game';
 import type { GameState } from '../engine/state';
 import { stepOf } from '../engine/systems/known';
 import { giveBlocker } from '../engine/systems/knownGive';
 import { button, came, type Button, type Came, type Near, type Page } from './page';
+import { orderPay } from '../engine/systems/orders';
+import { stones } from './doorAuction';
 import { TASK_BY_ID } from './tasks/list';
-import { begin, hand, inHand, isDone, keepOf, partNow, press, putDown, report, rightToday, whyNot, type Hand, type Told } from './tasks/run';
+import { begin, hand, inHand, isDone, orderOf, partNow, press, putDown, report, rightToday, whyNot, type Hand, type Told } from './tasks/run';
 import type { Part, Task } from './tasks/types';
 
 /** The task and the hour. An hour the client does not give is none: nothing that asks for one can be begun. */
@@ -49,6 +52,13 @@ function progress(s: GameState, p: Part, h: Hand): string[] {
   return [];
 }
 
+/** What a delivery asks for and pays, before anybody sets out with it. */
+function orderNotes(t: Task): string[] {
+  if (!t.order) return [];
+  const wants = t.order.wants?.map((x) => `${x.qty} ${itemName(x.itemId)}`).join(' and ');
+  return [`${wants ? `You bring ${wants} of your own. ` : ''}It pays ${stones(orderPay(orderOf(t)))} when it arrives.`];
+}
+
 export function taskPage(g: Game, t: Task, hour: number): Page {
   const s = g.state;
   const base = { title: t.title, sub: t.sub ?? '' };
@@ -63,7 +73,7 @@ export function taskPage(g: Game, t: Task, hour: number): Page {
   const part = partNow(s, t);
   return {
     ...base, text: done && !t.again && t.end ? [t.end] : part && t.parts[part].says ? [...t.asks, t.parts[part].says!] : t.asks,
-    notes: [...(no ? [no] : done ? ['You have done this before.'] : []), ...(!no && other ? [`You have something in hand: ${other.title}. Taking this up puts it down.`] : [])],
+    notes: [...orderNotes(t), ...(no ? [no] : done ? ['You have done this before.'] : []), ...(!no && other ? [`You have something in hand: ${other.title}. Taking this up puts it down.`] : [])],
     buttons: no ? [] : [button('begin', part ? 'Go on with it' : 'Take it up')],
   };
 }
@@ -102,9 +112,6 @@ export function taskInHand(g: Game): Hand | null {
   if (d && !t) g.setDoing(null);
   return t ? hand(g.state, t) : null;
 }
-/** Everything they have kept of what they did, in the order of the lands' list. */
-export const keepsakes = (g: Game): { id: string; name: string; from: string }[] =>
-  [...TASK_BY_ID.values()].map((t) => ({ id: t.id, name: keepOf(g.state, t), from: t.title })).filter((x) => x.name);
 
 /** A task's page under the page of whoever offers it: its buttons carry its name ("task:<task>><button>"), and one leads back. */
 export function taskUnder(g: Game, hour: string, pressed: string, back: Button): Came {

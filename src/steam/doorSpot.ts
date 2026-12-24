@@ -5,7 +5,7 @@
 // its words are data; which places there are is spots/run.ts, SPOT_BY_ID.
 //
 // A button's id is what it does and what it is about: "ask:<id>", "task:<task>" (doorTask.ts), "sit", or "serve:<what>", whose
-// own buttons follow a ">".
+// own buttons follow a ">", "work:<number>" in the same way (doorCraft.ts), and "keep:<task>", a keepsake shown or used here.
 import { ITEMS } from '../data/items';
 import { BED_PRICE } from '../data/steamCrafts';
 import { itemName } from '../data/itemNames';
@@ -21,6 +21,7 @@ import { stallsHere } from '../engine/systems/settlement';
 import { fmtInt } from '../ui/format';
 import { breakthroughShort } from './breakthrough';
 import { purse, stones, tells } from './doorAuction';
+import { slept, workButton, workPress, worksShown } from './doorCraft';
 import { delvePress } from './doorDelve';
 import { guHome, guPress } from './doorGu';
 import { hiddenPress } from './doorHidden';
@@ -31,6 +32,7 @@ import { BOATS } from './mapWords';
 import { button, came, chronicled, plain, refused, type Button, type Came, type Near, type Page } from './page';
 import { all, at, isHere, landOf, lineOf, metId, nextStep, personOf, shown, SPOT_BY_ID, standing, STANDING, textOf, thingOf } from './spots/run';
 import type { Service, Spot, SpotPerson, SpotThing } from './spots/types';
+import { forHere, isUsed, noteUsed, theirs } from './tasks/keeps';
 import { TASK_BY_ID } from './tasks/list';
 import { isDone } from './tasks/run';
 
@@ -50,6 +52,9 @@ function find(s: GameState, id: string): At | null {
 }
 const hiddenNow = (s: GameState, a: At): boolean => !!a.x && !shown(s, a.spot, a.x);
 
+/** What finds those who are not quite there (spots/types.ts, `faint`). */
+const turns = (s: GameState): boolean => itemCount(s, 'goose_feather') > 0;
+
 const NOTHING: Near = { line: '', under: '', key: false, done: false };
 /** What is said stands in quotation marks, unless its words already say who speaks. */
 const quoted = (t: string): string => (t.includes('“') ? t : `“${t}”`);
@@ -63,7 +68,7 @@ export function spotNear(g: Game, id: string): Near {
   if (!a) return NOTHING;
   if (hiddenNow(s, a)) return { ...NOTHING, line: a.x!.hidden!.hint ?? '' };
   const away = refused(s, a.land);
-  if (a.p) return { line: `Speak with ${small(a.p.name)}`, under: away || plain(a.p.who), key: true, done: false };
+  if (a.p) return { line: `Speak with ${small(a.p.name)}`, under: away || (a.p.faint && turns(s) ? 'Your goose feather turns towards them.' : plain(a.p.who)), key: true, done: false };
   return { line: a.x!.name, under: away || a.x!.use, key: true, done: false };
 }
 
@@ -104,6 +109,19 @@ export function spotPress(g: Game, id: string, pressed: string): Came {
     const [what, ...inner] = rest.split('>');
     if ((a.p ?? a.x)!.serves?.includes(what as Service)) return serve(g, a, what as Service, inner.length ? inner.join('>') : null);
   }
+  if (verb === 'work') {
+    const [n, ...inner] = rest.split('>');
+    const it = worksShown(s, a.spot, (a.p ?? a.x)!).find((x) => String(x.i) === n);
+    const c = it && workPress(g, a.spot, it.work, inner.length ? inner.join('>') : null);
+    const page = under(`work:${n}`, c?.page ?? null);
+    if (c?.wakes !== undefined) return c;
+    return came({ toast: c?.toast ?? '', page: page ? { ...page, buttons: [...page.buttons, back(a)] } : homePage(g, a) });
+  }
+  if (verb === 'keep') {
+    const k = forHere(s, at(a.spot, (a.p ?? a.x)!.id)).find((x) => x.t.id === rest);
+    if (!k || !noteUsed(g, k.t.id)) return came({ page: homePage(g, a) });
+    return came({ page: { ...homePage(g, a), text: [a.p ? quoted(k.says) : k.says] } });
+  }
   return came({ page: homePage(g, a) });
 }
 
@@ -131,6 +149,8 @@ function homePage(g: Game, a: At): Page {
       ...asked(s, a).map((q) => button(`ask:${q.id}`, q.ask)),
       ...taskButtons(g, offers(s, a)),
       ...(w.serves ?? []).map((k) => { const why = closed(g, a, k); return button(`serve:${k}`, WORDS[k], why || told(g, a, k), !why); }),
+      ...worksShown(s, a.spot, w).map(({ work, i }) => workButton(g, a.spot, work, i)),
+      ...forHere(s, at(a.spot, w.id)).map((k) => button(`keep:${k.t.id}`, a.p ? 'Show what you kept' : 'Use what you kept', plain(k.name))),
       ...(a.x?.seat ? [button('sit', 'Sit down and cultivate')] : []),
     ],
   };
@@ -209,15 +229,9 @@ function doctor(g: Game, inner: string | null): Came {
   });
 }
 
-/** `wakes`: the hour the client sets its own clock to, for the world's does not move (engine/systems/steamHome.ts). */
-export interface Slept extends Came { wakes?: number }
-function bed(g: Game, inner: string | null): Slept {
+function bed(g: Game, inner: string | null): Came {
   const s = g.state;
-  if (inner === 'sleep' && !bedWhy(s, 'inn')) {
-    const up: { hour: number | null } = { hour: null };
-    const toast = chronicled(g, () => { up.hour = g.sleepAt('inn')?.hour ?? null; });
-    if (up.hour !== null) return { ...came({ toast: toast || 'You slept well, and it is morning.' }), wakes: up.hour };
-  }
+  if (inner === 'sleep') { const c = slept(g, 'inn'); if (c) return c; }
   const why = bedWhy(s, 'inn');
   return came({
     page: {
@@ -279,8 +293,8 @@ function heaven(g: Game): Page {
 
 export interface PlaceNow {
   id: string;
-  /** Who is there at this hour of today, and the figure each has. */
-  people: { id: string; name: string; look: string }[];
+  /** Who is there at this hour of today, and the figure each has. `faint`: not quite there, so the client draws them so. */
+  people: { id: string; name: string; look: string; faint?: true }[];
   /** What can be pressed. A hidden thing that only hints is not here but in `hints`. */
   things: string[];
   hints: string[];
@@ -289,7 +303,7 @@ export interface PlaceNow {
   gone: string[];
 }
 /** Every new place of a land: who is there, what shows and what has changed. Nothing is kept or changed by asking. */
-export function spotsNow(g: Game, land: string, hour: number): { land: string; places: PlaceNow[] } {
+export function spotsNow(g: Game, land: string, hour: number): { land: string; feather: boolean; marked: string[]; places: PlaceNow[] } {
   const s = g.state;
   const h = hour >= 0 && hour <= 24 ? hour % 24 : NaN;
   const places = [...SPOT_BY_ID.values()].filter((x) => landOf(x) === land).map((spot): PlaceNow => {
@@ -297,10 +311,12 @@ export function spotsNow(g: Game, land: string, hour: number): { land: string; p
     const there = (spot.changed ?? []).filter((c) => all(s, spot, c.when));
     return {
       id: spot.id,
-      people: spot.people.filter((p) => isHere(s, spot, p, h)).map((p) => ({ id: p.id, name: p.name, look: p.look })),
+      people: spot.people.filter((p) => isHere(s, spot, p, h)).map((p) => ({ id: p.id, name: p.name, look: p.look, ...(p.faint && { faint: true as const }) })),
       things: seen.map((x) => x.id), hints: spot.things.filter((x) => !seen.includes(x) && x.hidden?.hint).map((x) => x.id),
       there: there.map((c) => c.id), gone: (spot.changed ?? []).filter((c) => !there.includes(c)).map((c) => c.id),
     };
   });
-  return { land, places };
+  // `feather`: with one in the ring the client lets it turn when somebody faint is near. `marked`: places of this land that a keepsake showed the way to, found or not.
+  const marked = theirs(s, 'map').filter((x) => isUsed(s, x.t.id) && x.use.place.startsWith(`${land}:`)).map((x) => x.use.place);
+  return { land, feather: turns(s), marked: [...new Set(marked)], places };
 }

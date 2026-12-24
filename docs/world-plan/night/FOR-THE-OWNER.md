@@ -26,3 +26,7 @@ Collected through the night of 2026-12-24 from the writers' own doubts. The word
 - Two activities cost a little karma, and say so first: wading the Rustwater, and the steps of the Blood Pool.
 - The raft of the poison eaters teaches the antidote's recipe.
 - Left out: the empty house at Stubborn Hollow (one gets a place at the table), the eel market moving about, the boat without oars carrying the player away, silk at the house's price.
+
+## Small decisions
+- `node scripts/check-world.mjs` shows one fault on purpose: Willow Staff Hall's short description (`shared/world/places-words.json`) is still marked as not read by you, and the hall is in the code. Only you can say that you have read it.
+- The Flowing River Sutra (50 stones) is given for all seven leaves about water, as the plan of the two lands says, though it is worth more than the limit for other gifts.

@@ -72,7 +72,7 @@ describe('the checker of the places', () => {
     ['a long dash', (_, t) => { t[0].end = 'The rope — round.'; }, `${YARD_ID}.rope end: has a long dash`],
     ['somebody who comes with nobody', (x) => { x.people[3].comes!.with = 'piper'; }, 'comes with "piper"'],
     ['two together on other days', (x) => { x.people[3].comes!.oneIn = 4; }, 'who comes one day in 3'],
-    ['a name that is another in the plan', (x) => { x.people[0].name = 'Old Invented Wan'; }, 'is called Old Invented Wen in places-words.json'],
+    ['a name that is another in the plan', (x) => { x.people[0].name = 'Old Invented Wan'; }, 'is called Old Invented Wen in the plan'],
     ['a task nobody offers', (x) => { x.things[1].offers = undefined; }, `${YARD_ID}.jar: nobody and nothing offers it`],
     ['a task offered that is not there', (x) => { x.things[1].offers!.push(`${YARD_ID}.gone`); }, `${YARD_ID}.jars offers: there is no task`],
     ['a task its giver is never there for', (_, t) => { t[1].when!.hours = [20, 24]; }, 'can be taken up from 20 to 24'],
@@ -82,10 +82,46 @@ describe('the checker of the places', () => {
     ['a gift that is no item', (_, t) => { put(t[1].parts[0], 'gives', [[{ itemId: 'no_such_thing', qty: 1 }]]); }, 'no item "no_such_thing"'],
     ['two tasks that wait for each other', (_, t) => { t[0].when!.done = [`${YARD_ID}.vote`]; }, 'waits for something that waits for it'],
     ['a task in another land', (_, t) => { t[0].land = 'kunlun'; }, 'says it is in kunlun'],
+    ['a sect that is none', (x) => { x.people[0].lines[1].when = [{ sect: 'lampSect' }]; }, 'there is no sect "lampSect"'],
+    ['a rank no sect has', (x) => { x.people[0].lines[1].when = [{ sectRank: 9 }]; }, 'a sect’s ranks are 1 to 8'],
+    ['a craft that is none', (x) => { put(x.people[0], 'works', [{ is: 'craft', craft: 'weaving' }]); }, 'there is no craft "weaving"'],
+    ['a piece that is no bench’s', (x) => { x.people[0].works = [{ is: 'craft', craft: 'clay', pieces: ['clay.vase'] }]; }, '"clay.vase" is nothing that is made at a bench of clay'],
+    ['two things left at one spot', (x) => { x.people[2].works = [{ is: 'leave', kind: 'pot', as: 'pot' }, { is: 'leave', kind: 'pot', as: 'pot' }]; }, 'two things are left at "pot"'],
+    ['a flower no hive knows', (x) => { x.people[2].works = [{ is: 'leave', kind: 'hive', as: 'hive', what: ['rose'] }]; }, '"rose" is nothing for a hive'],
+    ['a raw thing that is none', (x) => { x.people[2].works = [{ is: 'raw', raw: 'gold' }]; }, 'there is no raw thing "gold"'],
+    ['too many works', (x) => { x.people[2].works = Array.from({ length: 9 }, () => ({ is: 'water' as const })); }, 'has 9 buttons, and 8 fit'],
+    ['the thing itself, and nothing handed over', (_, t) => { t[1].use = { is: 'thing' }; }, 'nothing is handed over'],
+    ['a gift for an answer that is none', (_, t) => { t[1].givesBy = { ours: { item: 'stone_cup' } }; }, 'gives something for an answer that is none'],
+    ['a use with nothing kept', (_, t) => { t[0].use = { is: 'shelf', line: 'A rope.' }; }, `${YARD_ID}.rope use: a use, and nothing is kept`],
+    ['a use for an answer that is none', (_, t) => { t[1].use = { ours: { is: 'shelf', line: 'A bell.' } }; }, '"ours" keeps nothing'],
+    ['a keepsake shown to nobody', (_, t) => { t[1].use = { is: 'show', to: `${YARD_ID}.piper`, says: 'Ah.' }; }, 'there is nobody called "piper"'],
+    ['a keepsake that opens nothing', (_, t) => { t[1].use = { is: 'opens', at: `${YARD_ID}.door`, says: 'Click.' }; }, 'opens nothing'],
+    ['a way to nowhere', (_, t) => { t[1].use = { is: 'map', place: 'redDust:nowhere', name: 'Nowhere' }; }, 'there is no place "redDust:nowhere"'],
+    ['a set of one that nobody asks for', (_, t) => { t[1].use = { is: 'set', set: 'bells' }; }, 'is the only one of the set "bells"'],
+    ['a set nobody has', (x) => { x.people[0].lines[1].when = [{ set: 'bells', of: 2 }]; }, 'no keepsake is of the set "bells"'],
+    ['a delivery that is paid as work too', (_, t) => { t[0].order = {}; }, 'is paid twice'],
+    ['an order for what is no item', (_, t) => { t[0].pay = undefined; t[0].order = { wants: [{ itemId: 'no_such_thing', qty: 1 }] }; }, 'no board would take'],
     ['the same title twice', (_, t) => { t[0].title = t[1].title; }, 'two activities are called'],
     ['a task written twice', (_, t) => { t.push(structuredClone(t[0])); }, `${YARD_ID}.rope: is written twice`],
   ])('says %s', (_, change, says) => {
     expect(after(change).faults.join('\n')).toContain(says);
+  });
+
+  it('finds nothing wrong with works, and with a keepsake that opens something', () => {
+    const told = after((x, t) => {
+      x.people[2].works = [{ is: 'craft', craft: 'clay', teaches: true, pieces: undefined }, { is: 'leave', kind: 'kiln', as: 'kiln', what: ['clay.vase'] }, { is: 'raw', raw: 'blueClay', when: [{ craft: 'clay', rank: 1 }] }];
+      x.people[3].faint = true;
+      x.people[3].seen = [{ has: 'goose_feather' }];
+      t[1].use = { is: 'opens', at: `${YARD_ID}.jars`, says: 'The bell fits the hook.' };
+      x.things[3].hidden = { until: [{ used: t[1].id }] };
+    });
+    expect(told.faults).toEqual([]);
+    expect(told.idle).toEqual([]);
+  });
+
+  it('lists every keepsake that does nothing yet, and calls none of them a fault', () => {
+    expect(after().idle).toEqual([`${YARD_ID}.vote: a goat’s bell`, `${YARD_ID}.vote: a goat’s rope`]);
+    expect(after((_, t) => { t[1].use = { his: { is: 'shelf', line: 'It still smells of goat.' } }; }).idle).toEqual([`${YARD_ID}.vote: a goat’s rope`]);
   });
 
   it('only notes what another writer has still to write, and what may be right as it is', () => {

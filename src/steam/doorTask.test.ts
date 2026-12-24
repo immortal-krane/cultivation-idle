@@ -86,6 +86,49 @@ describe('marks out in the world', () => {
     expect(state().known.steps[id]).toBe(1);
   });
 
+  it('says which words can spoil the part in hand, and at which hours its marks count', () => {
+    open('willowmere');
+    const t: Task = { id: 'trial.watch', title: 'A watch', land: 'willowmere', asks: ['Watch.'], parts: [{ is: 'marks', marks: [{ id: 'dusk', hours: [18, 20] }, { id: 'late', hours: [22, 2] }, { id: 'any' }], spoilt: { slept: 'You slept.', left: 'You went.' } }, { is: 'choose', options: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }] }] };
+    TASK_BY_ID.set(t.id, t);
+    answer(`${t.id}@12`, 'begin');
+    expect(hand()).toMatchObject({ spoils: ['slept', 'left'], opens: { dusk: [18, 20], late: [22, 2] } });
+    did(`${t.id}@19`, 'dusk', 'any'); did(`${t.id}@23`, 'late');
+    expect(hand()).toMatchObject({ left: [], spoils: [], opens: {} });
+    TASK_BY_ID.delete(t.id);
+  });
+
+  it('a delivery takes what it asks for when it arrives, and waits at the door when that is missing', () => {
+    open('willowmere', { spirit_rice: 1 });
+    const t: Task = { id: 'willowmere:trial.sack', title: 'A sack of rice', land: 'willowmere', again: true, order: { wants: [{ itemId: 'spirit_rice', qty: 2 }] }, asks: ['Take it to the mill.'], parts: [{ is: 'marks', holding: 'sack', marks: [{ id: 'mill' }] }], end: 'The miller weighs it twice.' };
+    TASK_BY_ID.set(t.id, t);
+    const id = `${t.id}@12`;
+    expect(near(id).under).not.toBe('');
+    const s = state(); s.bank.spirit_rice = 5; reopen(s);
+    expect(speak(id).page!.notes[0]).toMatch(/^You bring 2 Spirit Rice of your own\. It pays \d+ spirit stones? when it arrives\.$/);
+    answer(id, 'begin');
+    const less = state(); less.bank.spirit_rice = 1; reopen(less);
+    expect(did(id, 'mill')[0]).not.toBe('');
+    expect(hand()?.id).toBe(t.id);
+    const more = state(); more.bank.spirit_rice = 3; reopen(more);
+    const had = state().spiritStones;
+    did(id, 'mill');
+    expect(hand()).toBeNull();
+    expect(state().bank.spirit_rice).toBe(1);
+    expect(state().spiritStones).toBeGreaterThan(had);
+    TASK_BY_ID.delete(t.id);
+  });
+
+  it('what makes a boat theirs does so at its end', () => {
+    open('willowmere');
+    const t: Task = { id: 'trial.hull', title: 'A hull', land: 'willowmere', owns: 'boat', asks: ['Push.'], parts: [{ is: 'marks', marks: [{ id: 'launch' }] }] };
+    TASK_BY_ID.set(t.id, t);
+    answer(`${t.id}@12`, 'begin');
+    expect(state().kept.boat.own).toBe(false);
+    did(`${t.id}@12`, 'launch');
+    expect(state().kept.boat.own).toBe(true);
+    TASK_BY_ID.delete(t.id);
+  });
+
   it('what is in hand is kept by the save, and one thing is in hand at a time', () => {
     open('kunlun');
     answer('order.ox.load', 'begin');

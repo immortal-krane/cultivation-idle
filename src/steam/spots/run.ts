@@ -3,13 +3,17 @@
 // out from that and from the day.
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
+import { SECT_BY_ID, SECT_RANKS } from '../../data/sects';
+import { CRAFT_RANKS, CRAFTS, PIECE_BY_ID } from '../../data/steamCrafts';
 import type { GameState } from '../../engine/state';
 import { haveAnyGrade } from '../../engine/systems/inventory';
 import { choiceAt, hasRead, timesMet, walkDay } from '../../engine/systems/known';
 import { spiritualSense } from '../../engine/systems/sense';
+import { craftRank, hasMade } from '../../engine/systems/steamCraft';
 import { calendar } from '../../engine/systems/time';
 import { LAND } from '../../world3d/regions';
 import { weatherAt } from '../../world3d/sky';
+import { isUsed, ofSet } from '../tasks/keeps';
 import { TASK_BY_ID } from '../tasks/list';
 import { inHours, isDone } from '../tasks/run';
 import type { Task } from '../tasks/types';
@@ -44,6 +48,13 @@ function holds(s: GameState, spot: Spot, a: Ask, known: number): boolean {
   if ('realm' in a) return s.player.realm >= a.realm;
   if ('sense' in a) return spiritualSense(s) >= a.sense;
   if ('has' in a) return haveAnyGrade(s, a.has) >= 1;
+  if ('sect' in a) return s.sect.id === a.sect;
+  if ('sectRank' in a) return s.sect.id !== null && s.sect.rank >= a.sectRank;
+  if ('craft' in a) return craftRank(s, a.craft) >= a.rank;
+  if ('made' in a) return hasMade(s, a.made);
+  if ('used' in a) return isUsed(s, a.used);
+  if ('set' in a) return ofSet(s, a.set) >= a.of;
+  if ('owns' in a) return a.owns === 'house' ? s.kept.house : s.kept.boat.own;
   return known >= a.standing;
 }
 /** The steps are climbed in order: each asks for its own things, and all before it. */
@@ -93,7 +104,7 @@ export function comesOn(spot: Spot, p: SpotPerson, day: number): boolean {
   return day % every === (h >>> 0) % every;
 }
 /** Whether somebody is to be found there now. When the client gives no hour, only the day is asked. */
-export const isHere = (s: GameState, spot: Spot, p: SpotPerson, hour: number): boolean => comesOn(spot, p, walkDay(s)) && (Number.isNaN(hour) || hourIn(hour, p.hours));
+export const isHere = (s: GameState, spot: Spot, p: SpotPerson, hour: number): boolean => all(s, spot, p.seen) && comesOn(spot, p, walkDay(s)) && (Number.isNaN(hour) || hourIn(hour, p.hours));
 
 // ---- What is still asked of them, as somebody would say it
 
@@ -106,6 +117,10 @@ export function askWords(s: GameState, spot: Spot, a: Ask): string {
   if ('realm' in a) return `reach ${realmTitle(a.realm)}`;
   if ('sense' in a) return 'come back with a keener spiritual sense';
   if ('has' in a) return `have ${ITEMS[a.has]?.name ?? ''} with you`;
+  if ('sect' in a) return SECT_BY_ID[a.sect] ? `be of the ${SECT_BY_ID[a.sect].name}` : '';
+  if ('sectRank' in a) return `stand as high as ${SECT_RANKS[a.sectRank]?.name ?? ''} in your sect`;
+  if ('craft' in a) return `be ${CRAFT_RANKS[a.rank]} in ${CRAFTS[a.craft].name.toLowerCase()}`;
+  if ('made' in a) return PIECE_BY_ID[a.made] ? `make or do this: ${inside(PIECE_BY_ID[a.made].name)}` : '';
   return '';
 }
 /** What the next step of being known here still asks, or nothing at the last of them. */

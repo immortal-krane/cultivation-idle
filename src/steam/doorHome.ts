@@ -29,6 +29,8 @@ import { roomNext } from '../engine/systems/roomNext';
 import { isUnlocked } from '../engine/systems/tutorial';
 import { describeModifier, duration, pct } from '../ui/format';
 import { chancePct } from '../ui/oddsText';
+import { chestOwned, keepPress, tableWanted } from './doorCraft';
+import { onShelf, shelfPage } from './doorKeeps';
 import { button, came, chronicled, LONG, plain, type Button, type Came, type Page } from './page';
 
 const VEIN = ROOMS.find((r) => r.id === 'spiritVein')!;
@@ -81,6 +83,10 @@ export function homeHome(g: Game): Page {
       ...(further(s).length || (s.abode.expansions ?? 0) < MAX_EXPANSIONS ? [button('grounds', 'Move, or widen the grounds', `Rooms can reach level ${roomCap(s, ORDINARY)} here`)] : []),
       ...(raidsBegun(s) && !(raid && raid.leavesAt !== null) ? [button('defence', 'Who keeps raiders out', `The door holds about ${pct(holdChance(s))} of raids`)] : []),
       button('left', 'Leave something to change', left.length ? `${left.length} left here, ${changed} changed already` : 'Ore, herbs, wine or a blade'),
+      // What the Steam world's own goods add: a bowl to eat from, a chest that keeps (doorCraft.ts), and what was put on the shelf.
+      ...(tableWanted(s) ? [button('table:0', 'Eat at your own table')] : []),
+      ...(chestOwned(s) ? [button('chest:0', 'Open the camphor chest')] : []),
+      ...(onShelf(s).length ? [button('keeps:0', `Your shelf (${onShelf(s).length})`)] : []),
       ...(pondOpen(s) ? [button('pond', 'The pond', pond ? `${pond.count} of ${pondMax(s)} fish` : 'Empty')] : []),
     ],
   };
@@ -97,6 +103,9 @@ export function homePress(g: Game, id: string): Came {
     const toast = chronicled(g, press);
     return show(page(), toast);
   };
+  if (verb === 'keeps') return show(shelfPage(g, Number(rest[0]), button('home', 'Back')));
+  const kept = keepPress(g, id);
+  if (kept) return kept;
   if (verb === 'rooms') return show(roomsPage(g, Number(rest[0])));
   if (verb === 'room' || verb === 'build') {
     const room = ROOMS.find((r) => r.id === rest[0]);

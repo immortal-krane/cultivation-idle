@@ -7,7 +7,7 @@
 // land the save counts them in stays as it was. Secrets, which pay, and everything else still ask for the journey.
 //
 // What is near is told by a kind and an id: "landmark", "hidden", "secret" and "lair" by the website's ids, "cast" and
-// "elder" by the person's, "traveller" by the land's, and "towns" for somebody of the crowd: "<land>|<what they are>|<number>", with "|keep" after it for whoever stands behind a counter. "self" is no person: their own pages (doors.ts, OWN). "lore" is somebody or something of the new sects and orders (doorLore.ts), "spot" somebody or something of a new place (doorSpot.ts), "flute" their own flute, and the place they play it at (doorTune.ts).
+// "elder" by the person's, "traveller" by the land's, and "towns" for somebody of the crowd: "<land>|<what they are>|<number>", with "|keep" after it for whoever stands behind a counter. "self" is no person: their own pages (doors.ts, OWN). "lore" is somebody or something of the new sects and orders (doorLore.ts), "spot" somebody or something of a new place (doorSpot.ts), "flute" their own flute, and the place they play it at (doorTune.ts). "own" is what goes with them: "boat" at any landing, and "beast" at their heels.
 import { AFFINITY_STAGES, affinityStage, COMPANION_BY_ID, TASTES_REVEALED_AT } from '../data/companions';
 import { DAOS } from '../data/daos';
 import { LANDMARK_BY_ID, SECRET_BY_ID, SECRETS } from '../data/explore';
@@ -25,6 +25,7 @@ import type { Game } from '../engine/game';
 import { amount } from '../engine/numText';
 import type { GameState, OpportunityInstance } from '../engine/state';
 import { affinity, courtCheck, giftableQty, giftCheck, giftTaste, isKnown, timeCheck } from '../engine/systems/companions';
+import { activeCompanions, beastName } from '../engine/systems/beasts';
 import { hasFoundLandmark, hasFoundSecret, reachLandmark } from '../engine/systems/explore';
 import { currentRegionId, isTravelling } from '../engine/systems/map';
 import { natalSpares } from '../engine/systems/natal';
@@ -37,6 +38,8 @@ import { SEARCH_VERB } from '../world3d/finds';
 import { CAST_LINES, DISCIPLE_LINES, GUARD_LINES, KEEPER_LINES, lineFor, titleLineFor, TOWN_LINES } from '../world3d/talk';
 import { loreHome, loreNear, lorePress } from './doorLore';
 import { taskHome, taskNear, taskPress } from './doorTask';
+import { boatPress } from './doorCraft';
+import { beastHome, beastPress } from './doorBeast';
 import { schoolHome, schoolNear, schoolPress } from './doorSchool';
 import { spotHome, spotNear, spotPress } from './doorSpot';
 import { tuneHome, tuneNear, tunePress } from './doorTune';
@@ -124,6 +127,30 @@ export function folkIn(g: Game, land: string): object {
   };
 }
 
+// ---- What is their own and goes with them (Unity: Own.cs, Pet.cs, OwnBoat.cs)
+
+/**
+ * The body each kind of beast wears at their heels, of those the client has (Resources/Monsters). Only where the likeness is
+ * fair: a kind that is not here walks beside nobody, and stays what it is in the fights and on its own page.
+ */
+export const BEAST_BODY: Record<string, string> = {
+  jadeRabbit: 'spiritRabbit', cloudFox: 'mirageFox', ironTortoise: 'isleTurtle', frostSerpent: 'greenSerpent', guWorm: 'guCentipede', thunderRoc: 'thunderEagle', emberSalamander: 'salamanderKing',
+  qilin: 'whiteStag', moonToad: 'marshToad', azureDragon: 'frostWyrm', chaosQiongqi: 'shadowTiger', chaosTaowu: 'stonehornRam', netherHound: 'frostWolf', lanternMoth: 'soulMoth', boneWyvern: 'highlandVulture',
+  bloodJiao: 'blackwindPython', baize: 'snowLeopard',
+};
+function ownNear(g: Game, id: string): Near {
+  const s = g.state;
+  if (id === 'boat' && s.kept.boat.own) return { line: 'your boat', under: '', key: true, done: false };
+  // The first of those at their side that has a body here.
+  const b = id === 'beast' ? activeCompanions(s).find((x) => Object.hasOwn(BEAST_BODY, x.species)) : undefined;
+  return b ? { line: plain(beastName(b)), under: BEAST_BODY[b.species], key: true, done: false } : nothing;
+}
+function ownPressed(g: Game, id: string, pressed: string | null): Came {
+  if (id !== 'boat' && id !== 'beast' || !ownNear(g, id).key) return came({});
+  if (id === 'boat') return boatPress(g, pressed);
+  return pressed === null ? came({ page: beastHome(g) }) : beastPress(g, pressed);
+}
+
 // ---- Beside one of them
 
 const landmarkOf = (id: string) => LANDMARK_BY_ID[id];
@@ -151,6 +178,7 @@ function townLine(s: GameState, id: string): string {
 
 /** What is told at the foot of the screen beside it. */
 export function folkNear(g: Game, kind: string, id: string): Near {
+  if (kind === 'own') return ownNear(g, id);
   if (kind === 'lore') return loreNear(g, id);
   if (kind === 'task') return taskNear(g, id);
   if (kind === 'school') return schoolNear(g, id);
@@ -224,6 +252,7 @@ const placeWords = (head: string, d: { name: string; lore: string; dao: string }
 
 /** The use key beside it. */
 export function folkUse(g: Game, kind: string, id: string): Came {
+  if (kind === 'own') return ownPressed(g, id, null);
   if (kind === 'self') return ownPage(g, id);
   if (kind === 'lore') return loreHome(g, id);
   if (kind === 'task') return taskHome(g, id);
@@ -259,6 +288,7 @@ export function folkUse(g: Game, kind: string, id: string): Came {
 /** A button of an open page. */
 export function folkPress(g: Game, kind: string, id: string, button: string): Came {
   const s = g.state;
+  if (kind === 'own') return ownPressed(g, id, button);
   if (kind === 'self') return ownPress(g, id, button);
   if (kind === 'lore') return lorePress(g, id, button);
   if (kind === 'task') return taskPress(g, id, button);

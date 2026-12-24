@@ -78,7 +78,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
         id: 'quan', name: 'Fat Quan', who: 'He keeps the tavern. He is as thin as a mast.', look: 'host', hours: [10, 4], serves: ['restaurant'], offers: [`${L}:brokenOathCove.dice`, `${L}:brokenOathCove.cells`],
         lines: [
           { says: 'Hands on the bar. Lovely. Now you may have something to put in them.' },
-          { says: 'It was very quiet this morning. Three captains came down one after another, looked at the empty cells, and said “Oh dear.” I have never heard it said with so much joy.', when: [did('brokenOathCove.cells')] },
+          { says: 'It was very quiet this morning. Three captains came down one after another, looked at the empty cells, and said ‘Oh dear.’ I have never heard it said with so much joy.', when: [did('brokenOathCove.cells')] },
           { says: 'There is one table now. I have had to push the three together. Nobody knows where to look, so they are all looking at the pudding.', when: [chose('brokenOathCove.oath', 'truth')] },
         ],
         asks: [
@@ -99,7 +99,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
         id: 'ban', name: 'Captain Ban', who: 'She chews liquorice and keeps accounts of who owes whom an apology.', look: 'townswoman',
         lines: [
           { says: 'You will have heard about an anchor. It was a very heavy anchor, and there were expenses.' },
-          { says: 'It was the best fight for years. I have put it down under “Entertainment”.', when: [chose('brokenOathCove.oath', 'quarrel')] },
+          { says: 'It was the best fight for years. I have put it down under ‘Entertainment’.', when: [chose('brokenOathCove.oath', 'quarrel')] },
           { says: 'I went out and looked, after all this time. It is a very big rock.', when: [chose('brokenOathCove.oath', 'truth')] },
         ],
       },
@@ -174,7 +174,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
         id: 'hai', name: 'Hai Tong', who: 'He is the librarian of nine thousand footprints.', look: 'scholar', hours: [8, 19], offers: [`${L}:hallOfSharedBreath.tracks`],
         lines: [
           { says: 'Kindly walk along the wall. You are leaving things in the clay that I shall have to file.' },
-          { says: 'I have filed you. Third room, between “Tusker” and “Undecided”.', when: [days('hai', 2)] },
+          { says: 'I have filed you. Third room, between ‘Tusker’ and ‘Undecided’.', when: [days('hai', 2)] },
         ],
         asks: [{ id: 'last', ask: 'Ask which tray he would save from a fire', says: 'The one on the top shelf. My wife stepped in it. She was only bringing me my lunch. She was very cross about the shoe.' }],
       },
@@ -267,7 +267,7 @@ export const SOUTHERN_WILDS_SPOTS: Spot[] = [
         id: 'guozi', name: 'Qiao Guozi', who: 'He has a stall on the market ring, and has only once dropped anything.', look: 'townsman', hours: [8, 19], serves: ['market', 'union'],
         lines: [
           { says: 'Everything that I have is tied to something. If you want to see a melon, pull the string.' },
-          { says: 'It was a pumpkin. It was in my father’s time. Nobody was hurt. They still say “mind out” to each other when I open the shutter.', when: [days('guozi', 2)] },
+          { says: 'It was a pumpkin. It was in my father’s time. Nobody was hurt. They still say ‘mind out’ to each other when I open the shutter.', when: [days('guozi', 2)] },
         ],
       },
     ],

@@ -5,12 +5,17 @@
 import { ITEMS } from '../../data/items';
 import { DUNGEON_BY_ID } from '../../data/dungeons';
 import { HIDDEN_MASTERS } from '../../data/finds';
+import { SECT_BY_ID, SECT_RANKS } from '../../data/sects';
+import { CRAFTS, HONEYS, isDeed, LEFT, PIECE_BY_ID, PIECES } from '../../data/steamCrafts';
+import { WINES } from '../../data/steamGoods';
 import { SECRET_REALM_BY_ID } from '../../data/secretRealms';
 import { marketStock, SETTLEMENT_BY_REGION, SETTLEMENTS, type VenueKind } from '../../data/settlements';
 import { VEIN_BY_ID } from '../../data/veins';
 import type { SeasonId } from '../../data/types';
 import { LAND } from '../../world3d/regions';
 import { weatherAt } from '../../world3d/sky';
+import { rawKnown } from '../doorCraft';
+import { idle, usesOf } from '../tasks/keeps';
 import { faults as taskFaults, inHours } from '../tasks/run';
 import type { Hours, Task } from '../tasks/types';
 import type { Tune } from '../tunes.types';
@@ -26,7 +31,8 @@ export interface World {
   tasks: Map<string, Task>;
   errands: Set<string>;
 }
-export interface Told { faults: string[]; notes: string[]; missing: string[] }
+/** `idle`: keepsakes that do nothing yet but be looked at (tasks/types.ts, `use`). */
+export interface Told { faults: string[]; notes: string[]; missing: string[]; idle: string[] }
 
 const ROWS = 8, PARAGRAPHS = 4, PAGE = 900, TASK_PAGE = 699, SAID = 420, TOAST = 329, LABEL = 42, NAME_MOST = 40;
 const SERVICES: Record<Service, 'town' | 'opens' | 'plain'> = {
@@ -61,7 +67,7 @@ const badHours = (h: Hours | undefined): boolean => !!h && (h.length !== 2 || h.
 function texts(x: unknown, path = ''): [string, string][] {
   if (typeof x === 'string') return [[path, x]];
   if (Array.isArray(x)) return x.flatMap((v, i) => texts(v, `${path}[${i}]`));
-  if (x && typeof x === 'object') return Object.entries(x).filter(([k]) => !['id', 'look', 'offers', 'serves', 'goods', 'opens', 'land', 'right'].includes(k)).flatMap(([k, v]) => texts(v, path ? `${path}.${k}` : k));
+  if (x && typeof x === 'object') return Object.entries(x).filter(([k]) => !['id', 'look', 'offers', 'serves', 'goods', 'opens', 'land', 'right', 'is', 'to', 'at', 'place', 'set', 'kind', 'what', 'raw', 'pieces', 'craft'].includes(k)).flatMap(([k, v]) => texts(v, path ? `${path}.${k}` : k));
   return [];
 }
 
@@ -73,7 +79,7 @@ export function namesIn(text: string, others: Set<string>): string[] {
 
 /** What is wrong with the tunes. One that waits for something not written yet cannot be learned, which is a note. */
 export function checkTunes(tunes: Tune[], flute: string, drafts: LandDraft[], world: World): Told {
-  const told: Told = { faults: [], notes: [], missing: [] };
+  const told: Told = { faults: [], notes: [], missing: [], idle: [] };
   const tasks = new Set([...world.tasks.keys(), ...drafts.flatMap((d) => d.tasks.map((t) => t.id))]);
   const spots = new Map(drafts.flatMap((d) => d.spots).map((x) => [x.id, x]));
   if (!tasks.has(flute)) told.faults.push(`flute: there is no task "${flute}"`);
@@ -110,13 +116,18 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
   const everyTask = [...tasks.values()];
   const offered = new Set([...spots.values()].flatMap((x) => [...x.people, ...x.things].flatMap((w) => w.offers ?? [])));
   const written = new Set(drafts.filter((d) => d.tasks.length).map((d) => d.land));
+  // What keepsakes are for, over all lands: how many are of each set, and what somewhere waits for.
+  const setsOf = new Map<string, number>();
+  for (const t of everyTask) for (const x of new Set(usesOf(t).flatMap(([, u]) => (u.is === 'set' ? [u.set] : [])))) setsOf.set(x, (setsOf.get(x) ?? 0) + 1);
+  const written1 = JSON.stringify([...spots.values()]);
+  const waitsForUse = new Set([...written1.matchAll(/"used":"([^"]+)"/g)].map((m) => m[1])), askedSets = new Set([...written1.matchAll(/"set":"([^"]+)"/g)].map((m) => m[1]));
   const placeById = new Map(world.places.map((p) => [p.id, p]));
   const placeNames = new Set([...Object.values(world.words).map((w) => w.name.replace(/^The /, '')), ...SETTLEMENTS.map((x) => x.name)]);
   const soldAnywhere = new Set(SETTLEMENTS.flatMap((x) => marketStock(x).map((e) => e.itemId)));
 
   for (const d of drafts) {
     if (only && d.land !== only) continue;
-    const told: Told = { faults: [...d.broken], notes: [], missing: world.places.filter((p) => p.land === d.land && !spots.has(p.id)).map((p) => p.id) };
+    const told: Told = { faults: [...d.broken], notes: [], missing: world.places.filter((p) => p.land === d.land && !spots.has(p.id)).map((p) => p.id), idle: d.tasks.flatMap((t) => idle(t).map((k) => `${t.id}: ${k}`)) };
     out.set(d.land, told);
     const bad = (at: string, why: string) => { told.faults.push(`${at}: ${why}`); };
     const note = (at: string, why: string) => { told.notes.push(`${at}: ${why}`); };
@@ -148,7 +159,7 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
         const key = JSON.stringify(a);
         if (seen.has(key)) bad(at, `asks the same twice: ${key}`);
         seen.add(key);
-        if (Object.keys(a).filter((k) => !['days', 'as'].includes(k)).length !== 1) { bad(at, `asks for one thing at a time, not ${key}`); continue; }
+        if (Object.keys(a).filter((k) => !['days', 'as', 'rank', 'of'].includes(k)).length !== 1) { bad(at, `asks for one thing at a time, not ${key}`); continue; }
         if ('met' in a) {
           if (!spot.people.some((p) => p.id === a.met)) bad(at, `nobody here is called "${a.met}"`);
           if (!(Number.isInteger(a.days) && a.days > 0 && a.days <= 60)) bad(at, 'asks for a number of days that is none');
@@ -161,6 +172,13 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
         else if ('realm' in a) { if (!(Number.isInteger(a.realm) && a.realm > 0 && a.realm <= 18)) bad(at, `there is no realm ${a.realm}`); }
         else if ('sense' in a) { if (!(a.sense > 0)) bad(at, 'asks for a sense that everybody has'); }
         else if ('has' in a) { if (!Object.hasOwn(ITEMS, a.has)) bad(at, `there is no item "${a.has}"`); }
+        else if ('sect' in a) { if (!Object.hasOwn(SECT_BY_ID, a.sect)) bad(at, `there is no sect "${a.sect}"`); }
+        else if ('sectRank' in a) { if (!(Number.isInteger(a.sectRank) && a.sectRank >= 1 && a.sectRank < SECT_RANKS.length)) bad(at, `a sect’s ranks are 1 to ${SECT_RANKS.length - 1}`); }
+        else if ('craft' in a) { if (!Object.hasOwn(CRAFTS, a.craft) || ![1, 2, 3, 4].includes(a.rank)) bad(at, `there is no craft "${a.craft}" with a rank ${a.rank}: 1 to 4`); }
+        else if ('made' in a) { if (!Object.hasOwn(PIECE_BY_ID, a.made)) bad(at, `no craft has a piece "${a.made}"`); }
+        else if ('owns' in a) { if (!['house', 'boat'].includes(a.owns)) bad(at, `nobody can own a "${a.owns as string}" here`); }
+        else if ('used' in a) { const t = task(at, a.used); if (t && !usesOf(t).some(([, u]) => u.is !== 'set')) bad(at, `the keepsake of "${a.used}" cannot be used`); }
+        else if ('set' in a) { const n = setsOf.get(a.set) ?? 0; if (!n) bad(at, `no keepsake is of the set "${a.set}"`); else if (!(Number.isInteger(a.of) && a.of > 0 && a.of <= n)) bad(at, `the set "${a.set}" has ${n}, not ${a.of}`); }
         else if ('standing' in a) {
           if (!spot.standing) bad(at, 'asks how well the place knows them, and the place has no standing');
           else if (step >= 0) bad(at, 'a step of standing cannot ask for standing: every step has those before it already');
@@ -216,6 +234,29 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
         else if (!shelf.has(g)) note(`${at} goods`, `the market of ${d.land} does not sell ${ITEMS[g].name}`);
       }
     };
+    /** The works of somebody or something (doorCraft.ts): every id of the engine's, and one spot for each thing left. */
+    const works = (at: string, spot: Spot, w: SpotPerson | SpotThing) => {
+      (w.works ?? []).forEach((k, i) => {
+        const here = `${at} works[${i}]`;
+        asks(`${here}.when`, spot, k.when);
+        if ((k.label?.length ?? 0) > LABEL) bad(here, `"${k.label}" is ${k.label!.length} letters long, and ${LABEL} fit on a button`);
+        if (k.is === 'craft') {
+          if (!Object.hasOwn(CRAFTS, k.craft)) bad(here, `there is no craft "${k.craft}"`);
+          for (const p of k.pieces ?? []) { const d = PIECE_BY_ID[p]; if (!d || d.craft !== k.craft || d.from || isDeed(d)) bad(here, `"${p}" is nothing that is made at a bench of ${k.craft}`); }
+          if ((k.says?.length ?? 0) > PAGE) bad(here, `is ${k.says!.length} letters long, and ${PAGE} fit`);
+        } else if (k.is === 'leave') {
+          if (!Object.hasOwn(LEFT, k.kind)) { bad(here, `nothing is left in a "${k.kind as string}"`); return; }
+          if (!WORD.test(k.as) || !KEPT.test(`${spot.id}.${k.as}`)) bad(here, '"as" is one short word that starts small');
+          if ([...spot.people, ...spot.things].flatMap((x) => x.works ?? []).filter((x) => x.is === 'leave' && x.as === k.as).length > 1) bad(here, `two things are left at "${k.as}"`);
+          const may = k.kind === 'kiln' ? PIECES.filter((p) => p.from === 'kiln').map((p) => p.id) : k.kind === 'hive' ? Object.keys(HONEYS) : k.kind === 'jar' ? Object.keys(WINES) : ['lake'];
+          for (const x of k.what ?? []) if (!may.includes(x)) bad(here, `"${x}" is nothing for a ${k.kind}, only ${may.join(', ')}`);
+          if (k.what && !k.what.length) bad(here, 'takes nothing at all');
+        } else if (k.is === 'raw') { if (!rawKnown(k.raw)) bad(here, `there is no raw thing "${k.raw}"`); }
+        else if (!['water', 'blessing', 'house', 'boat'].includes(k.is)) bad(here, `there is no work "${(k as { is: string }).is}"`);
+      });
+    };
+    /** The keepsakes brought out here take a button too, for as long as they are not used. */
+    const brought = (spot: Spot, w: SpotPerson | SpotThing): number => everyTask.filter((t) => usesOf(t).some(([, u]) => (u.is === 'show' ? u.to : u.is === 'opens' ? u.at : '') === `${spot.id}.${w.id}`)).length;
     const offers = (at: string, w: SpotPerson | SpotThing) => {
       const all = w.offers ?? [];
       if (new Set(all).size !== all.length) bad(`${at} offers`, 'offers the same twice');
@@ -254,7 +295,7 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
         if (!world.looks.has(p.look)) bad(`${who} look`, `nobody looks like "${p.look}"`);
         if (!p.who) bad(`${who} who`, 'is empty');
         lines(who, spot, p.lines);
-        const rows = (p.asks?.length ?? 0) + (p.offers?.length ?? 0) + (p.serves?.length ?? 0);
+        const rows = (p.asks?.length ?? 0) + (p.offers?.length ?? 0) + (p.serves?.length ?? 0) + (p.works?.length ?? 0) + brought(spot, p);
         if (rows > ROWS) bad(who, `has ${rows} buttons, and ${ROWS} fit`);
         const names = (p.asks ?? []).map((a) => a.id);
         if (new Set(names).size !== names.length || names.some((x) => !WORD.test(x))) bad(`${who} asks`, 'each wants a short id of its own');
@@ -272,7 +313,9 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
           else if (other && !other.comes) bad(`${who} comes`, `comes with ${other.name}, who is always here`);
           else if (other && other.comes!.oneIn !== p.comes.oneIn) bad(`${who} comes`, `comes with ${other.name}, who comes one day in ${other.comes!.oneIn}`);
         }
+        asks(`${who} seen`, spot, p.seen);
         offers(who, p);
+        works(who, spot, p);
         keeps(who, p, place);
       }
       for (const x of spot.things) {
@@ -288,10 +331,11 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
           const long = t.says.join('').length;
           if (long > PAGE) bad(`${what} text[${i}]`, `is ${long} letters long, and ${PAGE} fit on a page`);
         });
-        const rows = (x.offers?.length ?? 0) + (x.serves?.length ?? 0) + (x.seat ? 1 : 0);
+        const rows = (x.offers?.length ?? 0) + (x.serves?.length ?? 0) + (x.works?.length ?? 0) + brought(spot, x) + (x.seat ? 1 : 0);
         if (rows > ROWS) bad(what, `has ${rows} buttons, and ${ROWS} fit`);
         if (x.hidden) { asks(`${what} hidden`, spot, x.hidden.until); if (!x.hidden.until.length) bad(`${what} hidden`, 'waits for nothing'); if (x.hidden.until.some((a) => 'read' in a && a.read === x.id)) bad(`${what} hidden`, 'waits to be read before it can be seen'); }
         offers(what, x);
+        works(what, spot, x);
         keeps(what, x, place);
       }
       const objects = (spot.changed ?? []).map((c) => c.id);
@@ -305,8 +349,8 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
         if (here.some((h) => h.includes(n) || n.includes(h)) || text.includes(n)) continue;
         const parts = n.split(' ').filter((w) => !['Old', 'Young', 'Uncle', 'Aunt', 'Mother', 'Father', 'Brother', 'Sister', 'Master', 'Abbot', 'Elder', 'Captain', 'Granny'].includes(w));
         const like = here.find((h) => h.split(' ').some((w) => parts.includes(w)));
-        if (like) bad(`${at}`, `"${like}" is called ${n} in places-words.json`);
-        else note(at, `places-words.json names ${n}, who is not here`);
+        if (like) bad(`${at}`, `"${like}" is called ${n} in the plan`);
+        else note(at, `the plan names ${n}, who is not here`);
       }
     }
 
@@ -327,7 +371,31 @@ export function check(drafts: LandDraft[], world: World, only = ''): Map<string,
       if (t.title.length > LABEL) bad(`${t.id} title`, `is ${t.title.length} letters long, and ${LABEL} fit on a button`);
       if (t.asks.length > PARAGRAPHS) bad(`${t.id} asks`, `has ${t.asks.length} paragraphs, and ${PARAGRAPHS} fit`);
       // What is told at its end depends on all it gives, so the play of it says when that is too long (tasks/playing.ts).
-      if (t.gives?.insight || t.gives?.body || t.gives?.art) gain++;
+      if ([t.gives, ...Object.values(t.givesBy ?? {})].some((x) => x?.insight || x?.body || x?.art)) gain++;
+      for (const [as, u] of usesOf(t)) {
+        const w = `${t.id} use${as ? `.${as}` : ''}`;
+        if (!t.keep) { bad(w, 'a use, and nothing is kept'); break; }
+        if (as && (typeof t.keep === 'string' || !Object.hasOwn(t.keep, as))) bad(w, `"${as}" keeps nothing`);
+        const about = u.is === 'show' ? u.to : u.is === 'opens' ? u.at : u.is === 'map' ? u.place : '';
+        const spot = spots.get(u.is === 'map' ? about : placeOf(about));
+        if (u.is === 'show' || u.is === 'opens') {
+          const word = about.slice(about.lastIndexOf('.') + 1);
+          if (u.says.length > SAID) bad(w, `is ${u.says.length} letters long, and ${SAID} fit`);
+          if (!spot) { if (placeById.has(placeOf(about))) note(w, `${placeOf(about)} is not written yet`); else bad(w, `there is no place "${placeOf(about)}"`); }
+          else if (!(u.is === 'show' ? spot.people : spot.things).some((x) => x.id === word)) bad(w, `there is ${u.is === 'show' ? 'nobody' : 'nothing'} called "${word}" at ${spot.id}`);
+          else if (u.is === 'opens' && !waitsForUse.has(t.id)) bad(w, `opens nothing: nothing in the world waits for { used: '${t.id}' }`);
+        } else if (u.is === 'map') {
+          if (!placeById.has(about)) bad(w, `there is no place "${about}"`);
+          else if (world.words[about] && world.words[about].name !== u.name) bad(w, `${about} is called ${world.words[about].name}`);
+        } else if (u.is === 'set') {
+          if (!WORD.test(u.set)) bad(w, 'a set is one short word that starts small');
+          if ((setsOf.get(u.set) ?? 0) < 2) bad(w, `is the only one of the set "${u.set}"`);
+          if (!askedSets.has(u.set)) bad(w, `nobody asks for the set "${u.set}": somebody has to wait for { set: '${u.set}', of: … }`);
+        } else if (u.is === 'shelf') { if (u.line.length > SAID / 2) bad(w, `is ${u.line.length} letters long, and ${SAID / 2} fit on the shelf`); }
+        else if (u.is === 'thing') { if (!(t.owns || t.pay && 'itemId' in t.pay || [t.gives, ...Object.values(t.givesBy ?? {})].some((x) => x?.item || x?.recipe))) bad(w, 'is said to be the thing itself, and nothing is handed over'); }
+        else bad(w, `a keepsake cannot "${(u as { is: string }).is}"`);
+      }
+      for (const x of t.order?.wants ?? []) if (!Object.hasOwn(ITEMS, x.itemId)) bad(`${t.id} order`, `there is no item "${x.itemId}"`);
       t.parts.forEach((p, i) => {
         const w = `${t.id} parts[${i}]`;
         // Going on with it shows what was asked at first and this part's own words.

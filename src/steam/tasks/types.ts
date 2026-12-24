@@ -6,6 +6,7 @@
 // id, and everything else (what is next, whether it was in time, whether it counts) is decided here.
 import type { Gain } from '../../engine/systems/knownGain';
 import type { WorkPay } from '../../engine/systems/knownGive';
+import type { CraftId, CraftRank } from '../../data/steamCrafts';
 import type { Gift } from '../lore/types';
 
 /** From this hour to that one, over midnight when the second is the smaller. */
@@ -63,6 +64,11 @@ export interface When {
   realm?: number;
   /** Tasks that must have been finished before. */
   done?: string[];
+  /** Only for those of this sect (data/sects.ts), or who stand this high in theirs: 1 Outer Disciple to 8 Sect Ancestor. */
+  sect?: string;
+  sectRank?: number;
+  /** 1 Helper, 2 Apprentice, 3 Hand, 4 Trusted Hand. */
+  craft?: { is: CraftId; rank: CraftRank };
 }
 
 export interface Task {
@@ -82,8 +88,37 @@ export interface Task {
   again?: true;
   /** For the work, when all of it is done: once a day at most, and once ever for what cannot be done again. The engine holds how much. */
   pay?: WorkPay;
+  /**
+   * It is a delivery: something carried to somebody else. It takes one of the three requests that land's board has in a week, and
+   * the engine says what it pays, so it has no `pay`. `wants` are goods of their own that are handed over at the end.
+   */
+  order?: { wants?: Gift[] };
+  /** The end of it makes this theirs, for good. */
+  owns?: 'house' | 'boat';
   /** What it teaches or leaves in their hands, each time it is finished. The engine holds how often each may be had. */
   gives?: Gain;
+  /** The same, but by the answer to its last choice: { now: {…}, noon: {…} }. Not together with `gives`. */
+  givesBy?: Record<string, Gain>;
   /** What they have of it for good, from the first time: a name to look back on, and no item. Or one for each answer of its last choice. */
   keep?: string | Record<string, string>;
+  /** What that keepsake is good for. One, or one for each answer as `keep` has them. */
+  use?: KeepUse | Record<string, KeepUse>;
 }
+
+/**
+ * What a keepsake does (keeps.ts). A short list on purpose, and none of it is a bonus. Places react to a use through what they
+ * ask (spots/types.ts, Ask): `{ used: '<task>' }` for show, opens, shelf and map, `{ set, of }` for a set.
+ */
+export type KeepUse =
+  /** It is the thing itself: the task also hands it over (`gives`, `givesBy`, an item as `pay`) or makes it theirs (`owns`). */
+  | { is: 'thing' }
+  /** Shown once to this person ("<place>.<person>"), who says something for it. A new line, a question or a hidden thing may wait for `used`. */
+  | { is: 'show'; to: string; says: string }
+  /** Used once at this thing ("<place>.<thing>"): a gate, a lock, a shrine. `says` is what comes of it, and something there must wait for `used`. */
+  | { is: 'opens'; at: string; says: string }
+  /** It can stand on the shelf in their own home. `line` is what they see when they look at it. */
+  | { is: 'shelf'; line: string }
+  /** Looked at closely, it shows the way: the place, by its id, is marked on their map. `name` as the place is called. */
+  | { is: 'map'; place: string; name: string }
+  /** One of several that belong together. `set` is their shared short word: whoever collects them waits for `{ set, of }`. */
+  | { is: 'set'; set: string };

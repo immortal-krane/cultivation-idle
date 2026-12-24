@@ -4,14 +4,17 @@ import { expect, vi } from 'vitest';
 import { ITEMS } from '../../data/items';
 import { REGION_MAP_BY_ID } from '../../data/map';
 import { WALK_DAY_SEC } from '../../data/time';
+import { SECTS } from '../../data/sects';
+import { PIECES, PIECES_A_RANK } from '../../data/steamCrafts';
 import type { GameState } from '../../engine/state';
+import { orderPay } from '../../engine/systems/orders';
 import { calendar } from '../../engine/systems/time';
 import { LAND } from '../../world3d/regions';
 import { weatherAt } from '../../world3d/sky';
 import * as steam from '../engine';
 import type { Came, Near, Page } from '../page';
 import { TASK_BY_ID } from './list';
-import { inHours, isDone, keepOf, rightToday, type Hand } from './run';
+import { gainOf, inHours, isDone, keepOf, orderOf, rightToday, type Hand } from './run';
 import type { Mark, Part, Task } from './types';
 
 export interface Seen { pages: Page[]; words: string[] }
@@ -137,26 +140,39 @@ function fits(text: string, most: number, what: string): void {
   if (text.length > most) expect.fail(`${what} is ${text.length} letters long, and ${most} fit: ${text}`);
 }
 
+/** Of the sect it is for, and good enough at the craft. */
+function qualify(s: GameState, t: Task): void {
+  const { sect, sectRank, craft } = t.when ?? {};
+  if (sect || sectRank) { s.sect.id = (sect ?? SECTS[0].id) as typeof s.sect.id; s.sect.rank = sectRank ?? 0; }
+  if (!craft) return;
+  s.known.steps[`craft.${craft.is}`] = 1;
+  for (const p of PIECES.filter((x) => x.craft === craft.is).slice(0, (craft.rank - 1) * PIECES_A_RANK)) s.known.steps[`made.${p.id}`] = 1;
+}
+
 /** Every way through a task, from somebody who may begin it to its end: what it gives is what it says, and every page fits. */
 export function playEveryWay(t: Task): void {
   for (let w = 0; w < waysOf(t); w++) {
     const given = gifts(t, w);
-    open(t.land, before(t), t.when?.realm, (s) => { for (const x of given) s.bank[x.itemId] = (s.bank[x.itemId] ?? 0) + x.qty; });
+    open(t.land, before(t), t.when?.realm, (s) => { qualify(s, t); for (const x of [...given, ...(t.order?.wants ?? [])]) s.bank[x.itemId] = (s.bank[x.itemId] ?? 0) + x.qty; });
     const was = state();
     const seen: Seen = { pages: [], words: [] };
     play(t, w, seen);
     const is = state();
+    const gain = gainOf(is, t);
     // What it pays and gives and nothing else, and what is kept is told.
     const { stones = 0, itemId = '' } = { ...t.pay } as { stones?: number; itemId?: string };
     const bank = { ...was.bank };
     for (const x of given) { bank[x.itemId] -= x.qty; if (!bank[x.itemId]) delete bank[x.itemId]; }
-    for (const got of [itemId, t.gives?.item ?? '']) if (got) bank[got] = (bank[got] ?? 0) + 1;
-    expect([is.spiritStones, is.bank], t.id).toEqual([was.spiritStones + stones, bank]);
+    for (const got of [itemId, gain?.item ?? '']) if (got) bank[got] = (bank[got] ?? 0) + 1;
+    for (const x of t.order?.wants ?? []) { bank[x.itemId] -= x.qty; if (!bank[x.itemId]) delete bank[x.itemId]; }
+    const carried = t.order ? orderPay(orderOf(t)) : 0;
+    expect([is.spiritStones, is.bank], t.id).toEqual([was.spiritStones + stones + carried, bank]);
+    if (t.owns) expect(t.owns === 'house' ? is.kept.house : is.kept.boat.own, `${t.id} makes it theirs`).toBe(true);
     // Karma moves only for what says that it does, and that way; nobody gets a realm or a stage of it.
-    expect(Math.sign(is.player.karma - was.player.karma), `${t.id}: karma`).toBe(Math.sign(t.gives?.karma ?? 0));
+    expect(Math.sign(is.player.karma - was.player.karma), `${t.id}: karma`).toBe(Math.sign(gain?.karma ?? 0));
     expect([is.player.realm, is.player.stage]).toEqual([was.player.realm, was.player.stage]);
-    if (t.gives?.art) expect(is.player.learnedTechniques, `${t.id} teaches it`).toContain(t.gives.art);
-    if (t.gives?.item) expect(JSON.stringify(seen), t.id).toContain(ITEMS[t.gives.item].name);
+    if (gain?.art) expect(is.player.learnedTechniques, `${t.id} teaches it`).toContain(gain.art);
+    if (gain?.item) expect(JSON.stringify(seen), t.id).toContain(ITEMS[gain.item].name);
     const last = t.parts.findLast((p) => p.is === 'choose');
     const keep = typeof t.keep === 'object' && last?.is === 'choose' ? t.keep[last.options[w % last.options.length].id] : ((t.keep as string | undefined) ?? '');
     expect(keepOf(is, t)).toBe(keep);

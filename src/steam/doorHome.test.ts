@@ -54,7 +54,7 @@ const pass = (sec: number) => {
   }
 };
 const said = (p: Page): string => [p.title, p.sub, ...p.text, ...p.notes, ...p.buttons.flatMap((b) => [b.label, b.under])].join('\n');
-/** Every page that can be shown without building, moving or leaving anything, walked to the end and looked over. */
+/** Every page that can be shown without building, moving, leaving or eating anything, walked to the end and looked over. */
 function walk(): Page[] {
   const first = home();
   const pages: Page[] = [first];
@@ -62,7 +62,7 @@ function walk(): Page[] {
   const queue = [...first.buttons];
   while (queue.length) {
     const b = queue.shift()!;
-    if (seen.has(b.id) || !b.can || /^(build|widened|move|drive|guard|answer|put|out|pair|young|fish)\b/.test(b.id)) continue;
+    if (seen.has(b.id) || !b.can || /^(build|widened|move|drive|guard|answer|put|out|pair|young|fish|eat|lay|lift)\b/.test(b.id)) continue;
     seen.add(b.id);
     const page = answer(b.id).page!;
     pages.push(page);

@@ -60,12 +60,15 @@ export const LESSON_MIN = 10;
 export const SHOWN_REALM_MOST = 1;
 const LESSON = 'body.lesson';
 
+/** Beginners' scrolls worth more than a day's work that a place may leave all the same, once: the seven leaves about water, put together (docs/world-plan/TWO-LANDS-PLAN.md, 7). */
+const SCROLLS = ['manual_flowing_river'];
+
 /** Whether a gain may be given anywhere at all, for the tests of whoever writes one. */
 export function fairGain(gain: Gain): boolean {
   const { insight, art, item, karma, skill, recipe, craft, piece, blessing } = gain;
   if (insight && !Object.hasOwn(DAOS, insight)) return false;
   if (art && !(Object.hasOwn(TECHNIQUES, art) && (TECHNIQUES[art].realm ?? 0) <= SHOWN_REALM_MOST && scrollFor(art))) return false;
-  if (item && !(Object.hasOwn(ITEMS, item) && !ITEMS[item].baseId && ITEMS[item].sellPrice <= WORK_PAY_MOST)) return false;
+  if (item && !(Object.hasOwn(ITEMS, item) && !ITEMS[item].baseId && (ITEMS[item].sellPrice <= WORK_PAY_MOST || SCROLLS.includes(item)))) return false;
   if (karma !== undefined && !(Number.isInteger(karma) && karma !== 0 && Math.abs(karma) <= KARMA_GAIN_MOST)) return false;
   if (skill && !Object.hasOwn(SKILLS, skill)) return false;
   if (recipe && !(Object.hasOwn(PIECE_BY_ID, recipe) && PIECE_BY_ID[recipe].taught)) return false;
