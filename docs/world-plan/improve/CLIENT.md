@@ -69,8 +69,6 @@ All four are one bar with a band between two posts and a point that moves:
 | file | course | hand |
 | --- | --- | --- |
 | fallenBattlefield | `P.hold` | steady |
-| ghostlightFens | `HALL.breath` | breath |
-| ghostlightFens | `BARROW.channel` | steady |
 | soulValley | `spadeCamp.trench` | steady |
 | soulValley | `needleLadder.rock` | steady |
 | soulValley | `needleLadder.night` | tap |

@@ -13,7 +13,7 @@ Found by the helpers, to be settled before the handover. A line goes when it is 
 - `ghostlightFens:craneFlats.cranes` is taught and used nowhere.
 - Map: moving places need their stops' positions in the layout (`stops`, CLIENT.md) before the map can show today's; no data for hidden cliff routes; the compass ignores height.
 - After every approval: `node scripts/ship-spots.mjs`, then `node scripts/ship-map.mjs`, then the engine is packed again.
-- Words that do not belong in this world: weekday names ("on a Tuesday", ghostlightFens.ts), and the like. Search all new files at the end.
+- Words that do not belong in this world: weekday names (Monday, Tuesday, Sunday) stand in about forty new lines and in seven unread older ones; one pass at the end puts days of this world in their place. Search all new files for the like.
 - Houses: a shop has no stock of its own (only which of the market's tables opens first), nothing wears out and so nothing is repaired.
 - Azure: the way to the Terrace is cut off and wants a stair near [1240,1165]; seven judging games in one land may be one or two too many.
 - Azure, to point out to the owner when they read it (new lore): why Lu Changfeng does not draw; the empty nail among the portraits; a false story about the Spur that the elders let stand.
@@ -22,3 +22,4 @@ Found by the helpers, to be settled before the handover. A line goes when it is 
 - Venom Jungle: 15 eyes and 10 kept animals are many for one land; Green Ear, Verdigris Cut and the Camp on Stilts need a way in, the Green Eye its pond; two stalls of the Moth Market sell herbs that the land's day market does not.
 - Frostpeak, for the layout: ways in at 130, 146, 147, 151, 159; the Blue Throat's cave. `places.json` promises no tribulation at the Thunder Terrace, where the new mat opens it. The course test cannot play a course for a sect only. For the owner: the umbrella man asks for seven snowy days, which may be long.
 - Blackwind: karma from choices is frequent in the palace (count it over all lands); the boat with no oars carries one way only; walking patrols, crocodiles, crowds and stakes that break are the client's.
+- Kunlun, to point out to the owner (new lore): the man on the cliff left the West Door open; the first layer only hints at it.
