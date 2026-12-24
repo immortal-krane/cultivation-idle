@@ -27,7 +27,7 @@ describe('the planned places', () => {
 
   it.each<[string, (p: Any, w: Any) => void, string]>([
     ['an unknown land', (p) => { p.land = 'nowhere'; }, 'no land "nowhere"'],
-    ['an unknown item', (p) => { p.resources.push('beeswax'); }, 'no item "beeswax"'],
+    ['an unknown item', (p) => { p.resources.push('no_such_thing'); }, 'no item "no_such_thing"'],
     ['an unknown look', (p) => { p.people.lampwright = 1; }, 'nobody looks like "lampwright"'],
     ['an unknown building', (p) => { p.buildings.lampHouse = 1; }, 'the kit has no "lampHouse"'],
     ['an unknown service', (p) => { p.do.push({ service: 'candleMaking' }); }, 'no service "candleMaking"'],
@@ -63,6 +63,14 @@ describe('unread words', () => {
     const paths = shipped().map((x: { path: string }) => x.path);
     for (const x of ['src/steam/schools/willowStaffHall.ts', 'src/steam/doorSchool.ts', 'src/steam/tasks/list.ts', 'src/steam/tasks/drafts.ts']) expect(paths).toContain(x);
     expect(paths.filter((x: string) => x.includes('.test.'))).toEqual([]);
+    // Nor in the drafts the owner is still to read, which the engine cannot reach (src/steam/spots/gate.test.ts).
+    expect(paths.filter((x: string) => x.includes('/lands/'))).toEqual([]);
+    expect(paths).toContain('src/steam/spots/shipped.ts');
+  });
+  it('may ship from the place whose id stands among the approved', () => {
+    const ship = [{ path: 'src/x.ts', text: `${WICK} ${world.words[WICK].do}` }];
+    expect(leaks(world.places, world.words, ship, [WICK])).toEqual([]);
+    expect(leaks(world.places, world.words, ship, ['soulValley:another']).length).toBeGreaterThan(0);
   });
   it('may ship once the owner has read them', () => {
     const words = { ...world.words, [WICK]: { ...world.words[WICK], read: true } };

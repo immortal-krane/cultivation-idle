@@ -1,0 +1,62 @@
+// What the owner has not read is not in the game: not one file of the drafts can be reached from the engine the Steam client runs
+// or from the website, and what does ship is word for word what they said yes to.
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { FLUTE, TUNES } from '../tunes';
+import { YARD, YARD_ID, YARD_TASKS } from './invented';
+import { APPROVED, approvedOf, loadDrafts, waitsFor } from './list';
+import { SHIPPED_FLUTE, SHIPPED_SPOTS, SHIPPED_TASKS, SHIPPED_TUNES } from './shipped';
+
+/** Every file a build from here takes in, by its imports. One that brings only types is left out, as the build leaves it out. */
+function reach(entry: string): Map<string, string> {
+  const seen = new Map<string, string>();
+  const todo = [entry];
+  while (todo.length) {
+    const file = todo.pop()!;
+    if (seen.has(file)) continue;
+    const text = readFileSync(file, 'utf8');
+    seen.set(file, text);
+    if (!/\.tsx?$/.test(file)) continue;
+    for (const m of text.matchAll(/(?:^|\n)\s*(?:import|export)\s+(?!type\s)(?:[^;'"]*?\sfrom\s*)?['"](\.[^'"]+)['"]|import\(\s*['"](\.[^'"]+)['"]/g)) {
+      const at = join(dirname(file), (m[1] ?? m[2]).split('?')[0]).replaceAll('\\', '/');
+      const found = [at, `${at}.ts`, `${at}.tsx`, `${at}/index.ts`, `${at}/index.tsx`].find((x) => existsSync(x) && /\.\w+$/.test(x));
+      if (found && /\.(tsx?|json)$/.test(found)) todo.push(found);
+    }
+  }
+  return seen;
+}
+const DRAFT = /^src\/steam\/(spots\/(lands\/|list|faults|invented)|tasks\/(lands\/|drafts|playing)|tunes\.ts$)/;
+
+describe('what the owner has not read is not in the game', () => {
+  it('a draft would be found, however far down it is imported', () => {
+    expect([...reach('src/steam/spots/gate.test.ts').keys()].filter((x) => DRAFT.test(x))).toEqual(expect.arrayContaining(['src/steam/spots/list.ts', 'src/steam/tasks/drafts.ts', 'src/steam/tunes.ts']));
+  });
+
+  it.each(['src/steam/engine.ts', 'src/main.tsx'])('%s reaches no draft', (entry) => {
+    const files = reach(entry);
+    expect(files.size).toBeGreaterThan(100);
+    if (entry.includes('steam')) for (const x of ['src/steam/spots/shipped.ts', 'src/steam/doorSpot.ts', 'src/steam/doorTune.ts', 'src/steam/tasks/list.ts']) expect([...files.keys()]).toContain(x);
+    expect([...files.keys()].filter((x) => DRAFT.test(x))).toEqual([]);
+    // A list of files by pattern would bring them in with no import to see.
+    for (const [file, text] of files) for (const m of text.matchAll(/import\.meta\.glob\([^)]*\)/g)) expect(m[0], file).not.toMatch(/lands|steam/);
+  });
+
+  it('what ships is what they said yes to. A word changed since then wants a new yes, and then `node scripts/ship-spots.mjs`', async () => {
+    const drafts = await loadDrafts();
+    const all = { spots: drafts.flatMap((d) => d.spots), tasks: drafts.flatMap((d) => d.tasks) };
+    expect({ spots: SHIPPED_SPOTS, tasks: SHIPPED_TASKS, tunes: SHIPPED_TUNES, flute: SHIPPED_FLUTE }).toEqual(JSON.parse(JSON.stringify(approvedOf(all))));
+    expect(SHIPPED_SPOTS.map((x) => x.id).sort()).toEqual([...new Set(APPROVED)].sort());
+  });
+
+  it('one line lets in a place, all that is done there and the tune it answers, and nothing else', () => {
+    const other = { ...YARD, id: 'redDust:inventedWell' };
+    const all = { spots: [YARD, other], tasks: [...YARD_TASKS, { ...YARD_TASKS[0], id: `${other.id}.rope`, when: { done: [YARD_TASKS[1].id] } }] };
+    expect(approvedOf(all, [])).toEqual({ spots: [], tasks: [], tunes: [], flute: '' });
+    expect(approvedOf(all, [YARD_ID])).toEqual({ spots: [YARD], tasks: YARD_TASKS, tunes: [], flute: '' });
+    expect(waitsFor(all, [YARD_ID])).toEqual([]);
+    expect(waitsFor(all, [other.id])).toContain(`${other.id}.rope asks for ${YARD_TASKS[1].id}, whose place has no yes yet`);
+    const canes = approvedOf(all, [TUNES[0].place]);
+    expect([canes.tunes, canes.flute]).toEqual([[TUNES[0]], FLUTE]);
+  });
+});

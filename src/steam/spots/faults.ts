@@ -1,0 +1,367 @@
+// What is wrong with a land's places as they are written: every id that leads nowhere, everything too long for a page, every
+// promise that nobody could reach. For lands.test.ts and scripts/ship-spots.mjs only; no part of the game reads this file.
+//
+// A fault must be mended before the land can ship. A note is for the writer to look at, and may be right as it is.
+import { ITEMS } from '../../data/items';
+import { DUNGEON_BY_ID } from '../../data/dungeons';
+import { HIDDEN_MASTERS } from '../../data/finds';
+import { SECRET_REALM_BY_ID } from '../../data/secretRealms';
+import { marketStock, SETTLEMENT_BY_REGION, SETTLEMENTS, type VenueKind } from '../../data/settlements';
+import { VEIN_BY_ID } from '../../data/veins';
+import type { SeasonId } from '../../data/types';
+import { LAND } from '../../world3d/regions';
+import { weatherAt } from '../../world3d/sky';
+import { faults as taskFaults, inHours } from '../tasks/run';
+import type { Hours, Task } from '../tasks/types';
+import type { Tune } from '../tunes.types';
+import { placeOf, type LandDraft } from './list';
+import type { Ask, Line, Service, Spot, SpotPerson, SpotThing } from './types';
+
+/** What only files outside src know: shared/world, and the figures the builder has (scripts/check-world.mjs, loadKnown). */
+export interface World {
+  places: { id: string; land: string; realm: number; do: { service: string; of?: string }[] }[];
+  words: Record<string, { name: string; people?: string }>;
+  looks: Set<string>;
+  /** Tasks and errands that ship already, by id: an errand has no parts here. */
+  tasks: Map<string, Task>;
+  errands: Set<string>;
+}
+export interface Told { faults: string[]; notes: string[]; missing: string[] }
+
+const ROWS = 8, PARAGRAPHS = 4, PAGE = 900, TASK_PAGE = 699, SAID = 420, TOAST = 329, LABEL = 42, NAME_MOST = 40;
+const SERVICES: Record<Service, 'town' | 'opens' | 'plain'> = {
+  market: 'town', restaurant: 'town', teahouse: 'town', board: 'town', doctor: 'town', union: 'town', merchant: 'town', feast: 'town', auction: 'town',
+  bed: 'plain', ferry: 'plain', trade: 'plain', tribulation: 'plain', gu: 'plain', master: 'opens', realm: 'opens', dungeon: 'opens', vein: 'opens',
+};
+const VENUES: string[] = ['market', 'restaurant', 'teahouse', 'auction'];
+const SKIES = ['clear', 'mist', 'rain', 'storm', 'snow', 'ash', 'dust', 'motes'];
+const SEASONS: SeasonId[] = ['spring', 'summer', 'autumn', 'winter'];
+/** An id by itself: one short word, for ever. */
+const WORD = /^[a-z][A-Za-z0-9]{0,23}$/;
+/** What the save takes for a name (engine/systems/known.ts). */
+const KEPT = /^[A-Za-z][\w:.-]{0,59}$/;
+const PICTURES = /\p{Extended_Pictographic}|\u{FE0F}/u;
+
+const memo = new Map<string, Set<string>>();
+/** "<hour>" for every hour of a year on which a land has this weather. */
+function hoursOf(land: string, sky: string[]): Set<string> {
+  const key = `${land}:${sky.join()}`;
+  let out = memo.get(key);
+  if (!out) {
+    out = new Set();
+    for (const season of SEASONS) for (let day = 0; day < 60; day++) for (let h = 0; h < 24; h++) if (sky.includes(weatherAt(land, day, h, season, LAND[land]?.seed ?? 1).kind)) out.add(String(h));
+    memo.set(key, out);
+  }
+  return out;
+}
+const HOURS = Array.from({ length: 24 }, (_, h) => h);
+const badHours = (h: Hours | undefined): boolean => !!h && (h.length !== 2 || h.some((x) => !Number.isFinite(x) || x < 0 || x > 24) || h[0] === h[1]);
+
+/** Every text in a thing written by hand, with the way to it, but for ids. */
+function texts(x: unknown, path = ''): [string, string][] {
+  if (typeof x === 'string') return [[path, x]];
+  if (Array.isArray(x)) return x.flatMap((v, i) => texts(v, `${path}[${i}]`));
+  if (x && typeof x === 'object') return Object.entries(x).filter(([k]) => !['id', 'look', 'offers', 'serves', 'goods', 'opens', 'land', 'right'].includes(k)).flatMap(([k, v]) => texts(v, path ? `${path}.${k}` : k));
+  return [];
+}
+
+/** The names of people that a place's words give: two capitals in a row or more ("Abbot Shi Wen"), but for places and lands. */
+export function namesIn(text: string, others: Set<string>): string[] {
+  const found = [...text.matchAll(/\b[A-Z][a-z’'-]+(?: [A-Z][a-z’'-]+)+/g)].map((m) => m[0].replace(/^(?:The|A|An|About|Two|Three|Four|Five|Six|One|And|But|Only|Her|His|Their|Old people) /, ''));
+  return [...new Set(found)].filter((n) => n.includes(' ') && ![...others].some((o) => o.includes(n) || n.includes(o)));
+}
+
+/** What is wrong with the tunes. One that waits for something not written yet cannot be learned, which is a note. */
+export function checkTunes(tunes: Tune[], flute: string, drafts: LandDraft[], world: World): Told {
+  const told: Told = { faults: [], notes: [], missing: [] };
+  const tasks = new Set([...world.tasks.keys(), ...drafts.flatMap((d) => d.tasks.map((t) => t.id))]);
+  const spots = new Map(drafts.flatMap((d) => d.spots).map((x) => [x.id, x]));
+  if (!tasks.has(flute)) told.faults.push(`flute: there is no task "${flute}"`);
+  tunes.forEach((t, i) => {
+    const bad = (why: string) => { told.faults.push(`tune.${t.id}: ${why}`); };
+    if (!WORD.test(t.id) || tunes.findIndex((x) => x.id === t.id) !== i) bad('wants a short id of its own');
+    if (tunes.findIndex((x) => x.notes.join() === t.notes.join()) !== i) bad('has the notes of another');
+    if (t.notes.length !== 5) bad('has five notes');
+    if (!world.places.some((p) => p.id === t.place)) bad(`there is no place "${t.place}"`);
+    if (!t.learned.length) bad('is known to everybody');
+    if (!spots.has(t.place)) told.notes.push(`tune.${t.id}: ${t.place} is not written yet, so nobody can learn it`);
+    for (const a of t.learned) {
+      if ('did' in a && !tasks.has(a.did)) told.notes.push(`tune.${t.id}: waits for "${a.did}", which is not written yet`);
+      const spot = spots.get(t.place);
+      if ('met' in a && spot && !spot.people.some((p) => p.id === a.met)) bad(`nobody at ${t.place} is called "${a.met}"`);
+      if ('read' in a && spot && !spot.things.some((x) => x.id === a.read)) bad(`there is no thing "${a.read}" at ${t.place}`);
+    }
+    for (const [k, x] of texts(t)) {
+      if (PICTURES.test(x) || x.includes('—') || / – /.test(x)) bad(`${k} has a picture or a long dash`);
+      if (x.length > SAID) bad(`${k} is ${x.length} letters long, and ${SAID} fit`);
+    }
+  });
+  return told;
+}
+
+export function check(drafts: LandDraft[], world: World, only = ''): Map<string, Told> {
+  const out = new Map<string, Told>();
+  const spots = new Map<string, Spot>(), tasks = new Map(world.tasks);
+  const twice = new Set<string>();
+  for (const d of drafts) {
+    for (const x of d.spots) if (spots.has(x.id)) twice.add(x.id); else spots.set(x.id, x);
+    for (const t of d.tasks) if (tasks.has(t.id)) twice.add(t.id); else tasks.set(t.id, t);
+  }
+  const everyTask = [...tasks.values()];
+  const offered = new Set([...spots.values()].flatMap((x) => [...x.people, ...x.things].flatMap((w) => w.offers ?? [])));
+  const written = new Set(drafts.filter((d) => d.tasks.length).map((d) => d.land));
+  const placeById = new Map(world.places.map((p) => [p.id, p]));
+  const placeNames = new Set([...Object.values(world.words).map((w) => w.name.replace(/^The /, '')), ...SETTLEMENTS.map((x) => x.name)]);
+  const soldAnywhere = new Set(SETTLEMENTS.flatMap((x) => marketStock(x).map((e) => e.itemId)));
+
+  for (const d of drafts) {
+    if (only && d.land !== only) continue;
+    const told: Told = { faults: [...d.broken], notes: [], missing: world.places.filter((p) => p.land === d.land && !spots.has(p.id)).map((p) => p.id) };
+    out.set(d.land, told);
+    const bad = (at: string, why: string) => { told.faults.push(`${at}: ${why}`); };
+    const note = (at: string, why: string) => { told.notes.push(`${at}: ${why}`); };
+    const town = SETTLEMENT_BY_REGION[d.land];
+    const shelf = new Set(town ? marketStock(town).map((e) => e.itemId) : []);
+
+    const written4 = (at: string, x: unknown) => {
+      for (const [k, t] of texts(x)) {
+        if (PICTURES.test(t)) bad(`${at} ${k}`, 'has a picture in it');
+        if (t.includes('—') || / – /.test(t)) bad(`${at} ${k}`, 'has a long dash');
+        if (/undefined|NaN|TODO|XXX/.test(t)) bad(`${at} ${k}`, 'is not finished');
+        if (!t.trim()) bad(`${at} ${k}`, 'is empty');
+        if (/(^|[\s(])"|"($|[\s.,)])/.test(t)) note(`${at} ${k}`, 'has straight quotation marks; the others use “ and ”');
+      }
+    };
+    /** A task or an errand by its whole id. One in a land that nobody has written yet is only noted. */
+    const task = (at: string, id: string, errands = false): Task | null => {
+      const t = tasks.get(id);
+      if (t || (errands && world.errands.has(id))) return t ?? null;
+      const land = id.slice(0, Math.max(0, id.indexOf(':')));
+      if (land && land !== d.land && !written.has(land) && placeById.has(placeOf(id))) note(at, `waits for "${id}", and the tasks of ${land} are not written yet`);
+      else bad(at, `there is no task "${id}"`);
+      return null;
+    };
+    const asks = (at: string, spot: Spot, all: Ask[] | undefined, step = -1) => {
+      if (!all) return;
+      const seen = new Set<string>();
+      for (const a of all) {
+        const key = JSON.stringify(a);
+        if (seen.has(key)) bad(at, `asks the same twice: ${key}`);
+        seen.add(key);
+        if (Object.keys(a).filter((k) => !['days', 'as'].includes(k)).length !== 1) { bad(at, `asks for one thing at a time, not ${key}`); continue; }
+        if ('met' in a) {
+          if (!spot.people.some((p) => p.id === a.met)) bad(at, `nobody here is called "${a.met}"`);
+          if (!(Number.isInteger(a.days) && a.days > 0 && a.days <= 60)) bad(at, 'asks for a number of days that is none');
+        } else if ('did' in a) task(at, a.did);
+        else if ('chose' in a) {
+          const t = task(at, a.chose), last = t?.parts.findLast((p) => p.is === 'choose');
+          if (t && last?.is !== 'choose') bad(at, `"${a.chose}" has no choice in it`);
+          else if (last?.is === 'choose' && !last.options.some((o) => o.id === a.as)) bad(at, `"${a.chose}" has no answer "${a.as}", only ${last.options.map((o) => o.id).join(', ')}`);
+        } else if ('read' in a) { if (!spot.things.some((x) => x.id === a.read)) bad(at, `there is no thing "${a.read}" here to read`); }
+        else if ('realm' in a) { if (!(Number.isInteger(a.realm) && a.realm > 0 && a.realm <= 18)) bad(at, `there is no realm ${a.realm}`); }
+        else if ('sense' in a) { if (!(a.sense > 0)) bad(at, 'asks for a sense that everybody has'); }
+        else if ('has' in a) { if (!Object.hasOwn(ITEMS, a.has)) bad(at, `there is no item "${a.has}"`); }
+        else if ('standing' in a) {
+          if (!spot.standing) bad(at, 'asks how well the place knows them, and the place has no standing');
+          else if (step >= 0) bad(at, 'a step of standing cannot ask for standing: every step has those before it already');
+          else if (![1, 2, 3, 4].includes(a.standing)) bad(at, 'standing is 1 to 4');
+        } else bad(at, `asks for something nobody knows of: ${key}`);
+      }
+    };
+    const lines = (at: string, spot: Spot, all: Line[]) => {
+      if (!all.length) return bad(at, 'says nothing at all');
+      if (all[0].when || all[0].hours || all[0].sky) bad(`${at} lines[0]`, 'the first line is the stranger’s, and waits for nothing');
+      all.forEach((l, i) => {
+        asks(`${at} lines[${i}].when`, spot, l.when);
+        if (l.says.length > SAID) bad(`${at} lines[${i}]`, `is ${l.says.length} letters long, and ${SAID} fit`);
+        if (badHours(l.hours)) bad(`${at} lines[${i}]`, 'hours that are none');
+        sky(`${at} lines[${i}]`, l.sky, l.hours);
+        if (i > 0 && !l.when && !l.hours && !l.sky) bad(`${at} lines[${i}]`, 'waits for nothing, so no line before it is ever said');
+      });
+      if (all.length < 2) note(at, 'has one line only');
+      else if (!all.some((l) => l.when)) note(at, 'has no line for somebody who came back or did something here');
+    };
+    const sky = (at: string, kinds: string[] | undefined, hours?: Hours) => {
+      if (!kinds) return;
+      for (const k of kinds) if (!SKIES.includes(k)) bad(at, `there is no weather "${k}", only ${SKIES.join(', ')}`);
+      const at4 = hoursOf(d.land, kinds);
+      if (!HOURS.some((h) => at4.has(String(h)) && (!hours || inHours(h, hours)))) bad(at, `the sky of ${d.land} is never ${kinds.join(' or ')}${hours && at4.size ? ' at those hours' : ''}`);
+    };
+    const keeps = (at: string, w: SpotPerson | SpotThing, place: World['places'][number] | undefined) => {
+      const { serves = [], opens } = w, goods = 'goods' in w ? w.goods : undefined;
+      if (new Set(serves).size !== serves.length) bad(`${at} serves`, 'keeps the same twice');
+      for (const k of serves) {
+        const how = (SERVICES as Record<string, string>)[k];
+        if (!how) { bad(`${at} serves`, `there is no service "${k}"`); continue; }
+        if (how === 'town' && (VENUES.includes(k) ? !town?.venues.includes(k as VenueKind) : !town)) bad(`${at} serves`, `${d.land} has no ${k} to open`);
+        if (k === 'trade' && !goods?.length) bad(`${at} serves`, 'a counter with nothing on it: "trade" wants goods');
+        if (how === 'opens' && k !== 'master') {
+          const real = { realm: SECRET_REALM_BY_ID, dungeon: DUNGEON_BY_ID, vein: VEIN_BY_ID }[k as 'realm' | 'dungeon' | 'vein'];
+          if (!opens) bad(`${at} serves`, `"${k}" wants "opens", the id of it`);
+          else if (!Object.hasOwn(real, opens)) bad(`${at} opens`, `there is no ${k} "${opens}"`);
+          else if (!place?.do.some((x) => x.service === k && x.of === opens)) bad(`${at} opens`, `places.json has no ${k} "${opens}" at this place`);
+        }
+        if (k === 'master' && !HIDDEN_MASTERS.some((m) => m.regionId === d.land)) bad(`${at} serves`, `no hidden master lives in ${d.land}`);
+        if (k === 'master' && opens && opens !== d.land) bad(`${at} opens`, `a hidden master has no id but the land’s: "${d.land}", or leave it out`);
+        const plain = ['bed', 'trade', 'doctor'];
+        if (place && !plain.includes(k) && !place.do.some((x) => x.service === k)) note(`${at} serves`, `places.json does not promise "${k}" here`);
+      }
+      if (opens && !serves.some((k) => SERVICES[k] === 'opens' || k === 'gu' || k === 'tribulation')) bad(`${at} opens`, 'opens something, and serves nothing that would');
+      if (goods && !serves.includes('trade')) bad(`${at} goods`, 'has goods and does not serve "trade"');
+      if (goods && goods.length > ROWS - 1) bad(`${at} goods`, `lays out ${goods.length} things, and ${ROWS - 1} fit`);
+      if (goods && new Set(goods).size !== goods.length) bad(`${at} goods`, 'lays out the same twice');
+      for (const g of goods ?? []) {
+        if (!Object.hasOwn(ITEMS, g)) bad(`${at} goods`, `there is no item "${g}"`);
+        else if (!soldAnywhere.has(g)) bad(`${at} goods`, `no market in the world sells ${ITEMS[g].name}, so no counter may`);
+        else if (!shelf.has(g)) note(`${at} goods`, `the market of ${d.land} does not sell ${ITEMS[g].name}`);
+      }
+    };
+    const offers = (at: string, w: SpotPerson | SpotThing) => {
+      const all = w.offers ?? [];
+      if (new Set(all).size !== all.length) bad(`${at} offers`, 'offers the same twice');
+      for (const id of all) {
+        const t = task(`${at} offers`, id);
+        if (!t) continue;
+        if (t.land !== d.land) bad(`${at} offers`, `"${id}" is done in ${t.land}, and cannot be taken up from here`);
+        const own = 'hours' in w ? w.hours : undefined;
+        if (own && t.when?.hours && !HOURS.some((h) => inHours(h, own) && inHours(h, t.when!.hours!))) bad(`${at} offers`, `"${id}" can be taken up from ${t.when.hours.join(' to ')}, and they are here from ${own.join(' to ')}`);
+      }
+    };
+    const name = (at: string, n: string) => { if (!n || n.length > NAME_MOST) bad(at, `a name has 1 to ${NAME_MOST} letters`); };
+
+    for (const spot of d.spots) {
+      const at = spot.id, place = placeById.get(spot.id);
+      if (twice.has(spot.id)) bad(at, 'is written twice');
+      if (!place) bad(at, 'there is no such place in shared/world/places.json');
+      else if (place.land !== d.land) bad(at, `belongs to ${place.land}`);
+      written4(at, spot);
+      const ids = [...spot.people, ...spot.things].map((x) => x.id);
+      for (const id of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) bad(at, `two of its people and things are called "${id}"`);
+      for (const id of ids) {
+        if (!WORD.test(id)) bad(`${at}.${id}`, 'an id is one short word that starts small');
+        if (!KEPT.test(`${at}.${id}.met`)) bad(`${at}.${id}`, 'the id is too long for the save');
+      }
+      if (!ids.length) bad(at, 'has nobody and nothing');
+      if (spot.standing) {
+        if (spot.standing.length !== 4) bad(`${at} standing`, 'has four steps');
+        spot.standing.forEach((all, i) => { asks(`${at} standing[${i}]`, spot, all, i); if (!all.length) bad(`${at} standing[${i}]`, 'asks nothing, so nobody ever stands before it'); });
+        const flat = spot.standing.flat().map((a) => JSON.stringify(a));
+        if (new Set(flat).size !== flat.length) bad(`${at} standing`, 'asks for the same twice');
+      }
+      for (const p of spot.people) {
+        const who = `${at}.${p.id}`;
+        name(`${who} name`, p.name);
+        if (!world.looks.has(p.look)) bad(`${who} look`, `nobody looks like "${p.look}"`);
+        if (!p.who) bad(`${who} who`, 'is empty');
+        lines(who, spot, p.lines);
+        const rows = (p.asks?.length ?? 0) + (p.offers?.length ?? 0) + (p.serves?.length ?? 0);
+        if (rows > ROWS) bad(who, `has ${rows} buttons, and ${ROWS} fit`);
+        const names = (p.asks ?? []).map((a) => a.id);
+        if (new Set(names).size !== names.length || names.some((x) => !WORD.test(x))) bad(`${who} asks`, 'each wants a short id of its own');
+        for (const a of p.asks ?? []) {
+          asks(`${who} asks.${a.id}`, spot, a.when);
+          if (a.ask.length > LABEL) bad(`${who} asks.${a.id}`, `"${a.ask}" is ${a.ask.length} letters long, and ${LABEL} fit on a button`);
+          if (a.says.length > PAGE) bad(`${who} asks.${a.id}`, `the answer is ${a.says.length} letters long, and ${PAGE} fit`);
+        }
+        if (badHours(p.hours)) bad(`${who} hours`, 'hours that are none');
+        else if (p.hours) p.lines.forEach((l, i) => { if (l.hours && !badHours(l.hours) && !HOURS.some((h) => inHours(h, l.hours!) && inHours(h, p.hours!))) bad(`${who} lines[${i}]`, 'is said at hours when they are not here'); });
+        if (p.comes) {
+          if (!(Number.isInteger(p.comes.oneIn) && p.comes.oneIn >= 2 && p.comes.oneIn <= 30)) bad(`${who} comes`, 'comes one day in 2 to 30');
+          const other = p.comes.with && spot.people.find((x) => x.id === p.comes!.with);
+          if (p.comes.with && (!other || other === p)) bad(`${who} comes`, `comes with "${p.comes.with}", who is nobody else of this place`);
+          else if (other && !other.comes) bad(`${who} comes`, `comes with ${other.name}, who is always here`);
+          else if (other && other.comes!.oneIn !== p.comes.oneIn) bad(`${who} comes`, `comes with ${other.name}, who comes one day in ${other.comes!.oneIn}`);
+        }
+        offers(who, p);
+        keeps(who, p, place);
+      }
+      for (const x of spot.things) {
+        const what = `${at}.${x.id}`;
+        name(`${what} name`, x.name);
+        if (!x.use || x.use.length > LABEL) bad(`${what} use`, `says what the key does in 1 to ${LABEL} letters`);
+        if (!x.text.length) bad(`${what} text`, 'there is nothing to see');
+        x.text.forEach((t, i) => {
+          asks(`${what} text[${i}].when`, spot, t.when);
+          if (i === 0 && t.when) bad(`${what} text[0]`, 'the first is for everybody, and waits for nothing');
+          if (i > 0 && !t.when) bad(`${what} text[${i}]`, 'waits for nothing, so nothing before it is ever read');
+          if (!t.says.length || t.says.length > PARAGRAPHS) bad(`${what} text[${i}]`, `has ${t.says.length} paragraphs, and 1 to ${PARAGRAPHS} fit`);
+          const long = t.says.join('').length;
+          if (long > PAGE) bad(`${what} text[${i}]`, `is ${long} letters long, and ${PAGE} fit on a page`);
+        });
+        const rows = (x.offers?.length ?? 0) + (x.serves?.length ?? 0) + (x.seat ? 1 : 0);
+        if (rows > ROWS) bad(what, `has ${rows} buttons, and ${ROWS} fit`);
+        if (x.hidden) { asks(`${what} hidden`, spot, x.hidden.until); if (!x.hidden.until.length) bad(`${what} hidden`, 'waits for nothing'); if (x.hidden.until.some((a) => 'read' in a && a.read === x.id)) bad(`${what} hidden`, 'waits to be read before it can be seen'); }
+        offers(what, x);
+        keeps(what, x, place);
+      }
+      const objects = (spot.changed ?? []).map((c) => c.id);
+      if (new Set(objects).size !== objects.length || objects.some((x) => !WORD.test(x))) bad(`${at} changed`, 'each object wants a short id of its own');
+      for (const c of spot.changed ?? []) { asks(`${at} changed.${c.id}`, spot, c.when); if (!c.when.length) bad(`${at} changed.${c.id}`, 'waits for nothing, so it never changes'); }
+      // The names the owner reads in PLACES-TO-READ.md are the names here.
+      const people = namesIn(world.words[spot.id]?.people ?? '', placeNames);
+      const here = spot.people.map((p) => p.name);
+      const text = JSON.stringify(spot);
+      for (const n of people) {
+        if (here.some((h) => h.includes(n) || n.includes(h)) || text.includes(n)) continue;
+        const parts = n.split(' ').filter((w) => !['Old', 'Young', 'Uncle', 'Aunt', 'Mother', 'Father', 'Brother', 'Sister', 'Master', 'Abbot', 'Elder', 'Captain', 'Granny'].includes(w));
+        const like = here.find((h) => h.split(' ').some((w) => parts.includes(w)));
+        if (like) bad(`${at}`, `"${like}" is called ${n} in places-words.json`);
+        else note(at, `places-words.json names ${n}, who is not here`);
+      }
+    }
+
+    // ---- What is done there
+    let gain = 0;
+    for (const t of d.tasks) {
+      const place = placeById.get(placeOf(t.id));
+      if (twice.has(t.id)) bad(t.id, 'is written twice');
+      for (const f of taskFaults(t, everyTask)) if (!(twice.has(t.id) && f.endsWith('a name used twice'))) told.faults.push(f);
+      if (!place) bad(t.id, 'its name is not that of a place in places.json and a word after a point');
+      if (t.land !== d.land) bad(t.id, `says it is in ${t.land}`);
+      if (t.when?.realm !== undefined && !(t.when.realm > 0 && t.when.realm <= 18)) bad(`${t.id} when`, `there is no realm ${t.when.realm}`);
+      if (!KEPT.test(`${t.id}.tries`) || !KEPT.test(`${t.id}.given`)) bad(t.id, 'the id is too long for the save');
+      written4(t.id, t);
+      if (d.spots.length && !offered.has(t.id)) bad(t.id, 'nobody and nothing offers it');
+      for (const id of t.when?.done ?? []) task(`${t.id} when.done`, id, true);
+      if (!badHours(t.when?.hours)) sky(`${t.id} when`, t.when?.sky, t.when?.hours); else bad(`${t.id} when`, 'hours that are none');
+      if (t.title.length > LABEL) bad(`${t.id} title`, `is ${t.title.length} letters long, and ${LABEL} fit on a button`);
+      if (t.asks.length > PARAGRAPHS) bad(`${t.id} asks`, `has ${t.asks.length} paragraphs, and ${PARAGRAPHS} fit`);
+      // What is told at its end depends on all it gives, so the play of it says when that is too long (tasks/playing.ts).
+      if (t.gives?.insight || t.gives?.body || t.gives?.art) gain++;
+      t.parts.forEach((p, i) => {
+        const w = `${t.id} parts[${i}]`;
+        // Going on with it shows what was asked at first and this part's own words.
+        const page = [...t.asks, p.says ?? ''].join('').length;
+        if (page > TASK_PAGE) bad(w, `its page is ${page} letters long, and ${TASK_PAGE} fit`);
+        if (i > 0 && p.says && t.asks.length >= PARAGRAPHS) bad(w, `its page has ${t.asks.length + 1} paragraphs, and ${PARAGRAPHS} fit`);
+        const rows = p.is === 'choose' ? p.options : p.is === 'solve' ? p.turns : p.is === 'guess' ? p.among : [];
+        if (rows.length > ROWS) bad(w, `has ${rows.length} buttons, and ${ROWS} fit`);
+        for (const r of rows) if (r.label.length > LABEL) bad(`${w}.${r.id}`, `"${r.label}" is ${r.label.length} letters long, and ${LABEL} fit on a button`);
+        if (new Set(rows.map((r) => r.label)).size !== rows.length) bad(w, 'two of its buttons say the same');
+        if (p.is === 'marks') {
+          for (const m of p.marks) { if ((m.says?.length ?? 0) > TOAST) bad(`${w}.${m.id}`, `is ${m.says!.length} letters long, and ${TOAST} fit across the screen`); if (badHours(m.hours)) bad(`${w}.${m.id}`, 'hours that are none'); }
+          for (const [k, x] of Object.entries(p.spoilt ?? {})) if (x.length > TOAST) bad(`${w}.spoilt.${k}`, `is ${x.length} letters long, and ${TOAST} fit across the screen`);
+          if ((p.says?.length ?? 0) > TOAST) bad(w, `is ${p.says!.length} letters long, and ${TOAST} fit across the screen`);
+        }
+        if (p.is === 'give') {
+          for (const gift of p.gives) {
+            if (!gift.length) bad(w, 'gives nothing');
+            for (const g of gift) {
+              if (!Object.hasOwn(ITEMS, g.itemId)) bad(w, `there is no item "${g.itemId}"`);
+              else if (ITEMS[g.itemId].baseId) bad(w, `ask for the plain ${ITEMS[ITEMS[g.itemId].baseId!]?.name ?? g.itemId}: any grade of it will do`);
+              if (!(Number.isInteger(g.qty) && g.qty > 0)) bad(w, 'a number of things that is none');
+            }
+          }
+        }
+      });
+    }
+    if (d.tasks.length && !d.spots.length) bad(d.land, `its ${d.tasks.length} activities are written, and no place yet (spots/lands/${d.land}.ts): nobody offers them`);
+    const titles = d.tasks.map((t) => t.title);
+    for (const x of new Set(titles.filter((y, i) => titles.indexOf(y) !== i))) bad(d.land, `two activities are called "${x}"`);
+    if (d.tasks.length && gain > Math.ceil(d.tasks.length / 4)) bad(d.land, `${gain} of ${d.tasks.length} activities give insight, body or an art: at most one in four may`);
+    // What waits for something that waits for it.
+    const round = (id: string, seen: string[]): boolean => seen.includes(id) || (tasks.get(id)?.when?.done ?? []).some((x) => round(x, [...seen, id]));
+    for (const t of d.tasks) if (round(t.id, [])) bad(`${t.id} when.done`, 'waits for something that waits for it');
+  }
+  return out;
+}

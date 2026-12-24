@@ -139,3 +139,11 @@ They are in the website as well. The Steam pages refuse the press where it matte
 - `treasures.ts` a founder's treasure that eats is told it is near climbing; it has no rank.
 - `clan.ts` `childGiftBlocker` and `ownSect.ts` `giveToDisciple` take locked items; `dutyBlocker` and `setHerdCore` accept anything they are given.
 - `veins.ts` a failed assault can kill a guard who is away, and a bond can go on pointing at a disciple who is gone.
+
+## The places layer: how words get in, and what the client asks (2026-12-24)
+
+- **Drafts never ship by themselves.** The game reads only `src/steam/spots/shipped.ts`. When the owner says yes to a place: add its id to `APPROVED` in `src/steam/spots/list.ts`, run `node scripts/ship-spots.mjs`, then `npm test -- src/steam/spots/gate.test.ts`. Its activities and its tune go with it. A word changed after the yes fails that test and wants a new yes.
+- **Checking a land:** `npm test -- src/steam/spots/lands.test.ts -t redDust`. **The pages to read:** `node scripts/spots-to-read.mjs [land]` writes `read/<land>.md` and leaves a page with answers alone.
+- **The client asks** `near/speak/answer` with kind `spot` and id `<place>.<person or thing>@<hour>`; kind `flute` and id `<place>@<hour>`, or empty away from any place.
+- **`changed(land, hour)`** gives, for each place that has shipped: `people` here now (`id`, `name`, `look`), `things`, `hints`, and the objects `there` and `gone`. Ask on coming in, at each hour, and after an answered page.
+- **Sit** answers with no page and the seat's words as the toast; the engine already meditates. **A bed** answers with `wakes`: the hour to set the client's clock to.

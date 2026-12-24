@@ -7,7 +7,7 @@
 // land the save counts them in stays as it was. Secrets, which pay, and everything else still ask for the journey.
 //
 // What is near is told by a kind and an id: "landmark", "hidden", "secret" and "lair" by the website's ids, "cast" and
-// "elder" by the person's, "traveller" by the land's, and "towns" for somebody of the crowd: "<land>|<what they are>|<number>", with "|keep" after it for whoever stands behind a counter. "self" is no person: their own pages (doors.ts, OWN). "lore" is somebody or something of the new sects and orders (doorLore.ts).
+// "elder" by the person's, "traveller" by the land's, and "towns" for somebody of the crowd: "<land>|<what they are>|<number>", with "|keep" after it for whoever stands behind a counter. "self" is no person: their own pages (doors.ts, OWN). "lore" is somebody or something of the new sects and orders (doorLore.ts), "spot" somebody or something of a new place (doorSpot.ts), "flute" their own flute, and the place they play it at (doorTune.ts).
 import { AFFINITY_STAGES, affinityStage, COMPANION_BY_ID, TASTES_REVEALED_AT } from '../data/companions';
 import { DAOS } from '../data/daos';
 import { LANDMARK_BY_ID, SECRET_BY_ID, SECRETS } from '../data/explore';
@@ -38,6 +38,8 @@ import { CAST_LINES, DISCIPLE_LINES, GUARD_LINES, KEEPER_LINES, lineFor, titleLi
 import { loreHome, loreNear, lorePress } from './doorLore';
 import { taskHome, taskNear, taskPress } from './doorTask';
 import { schoolHome, schoolNear, schoolPress } from './doorSchool';
+import { spotHome, spotNear, spotPress } from './doorSpot';
+import { tuneHome, tuneNear, tunePress } from './doorTune';
 import { doorAt, doorClosed, doorPage, doorPress, ownPage, ownPress } from './doors';
 import { came, chronicled, plain, refused, shut, type Button, type Came, type Near, type Page } from './page';
 import { steamWords } from './words';
@@ -152,6 +154,8 @@ export function folkNear(g: Game, kind: string, id: string): Near {
   if (kind === 'lore') return loreNear(g, id);
   if (kind === 'task') return taskNear(g, id);
   if (kind === 'school') return schoolNear(g, id);
+  if (kind === 'spot') return spotNear(g, id);
+  if (kind === 'flute') return tuneNear(g);
   const s = g.state;
   if (kind === 'landmark') {
     const def = landmarkOf(id);
@@ -224,6 +228,8 @@ export function folkUse(g: Game, kind: string, id: string): Came {
   if (kind === 'lore') return loreHome(g, id);
   if (kind === 'task') return taskHome(g, id);
   if (kind === 'school') return schoolHome(g, id);
+  if (kind === 'spot') return spotHome(g, id);
+  if (kind === 'flute') return tuneHome(g);
   const s = g.state;
   const near = folkNear(g, kind, id);
   if (!near.key) return came({ says: near.under });
@@ -257,6 +263,8 @@ export function folkPress(g: Game, kind: string, id: string, button: string): Ca
   if (kind === 'lore') return lorePress(g, id, button);
   if (kind === 'task') return taskPress(g, id, button);
   if (kind === 'school') return schoolPress(g, id, button);
+  if (kind === 'spot') return spotPress(g, id, button);
+  if (kind === 'flute') return tunePress(g, id, button);
   if (kind === 'elder' || kind === 'towns') return doorPress(g, doorAt(kind, id), button);
   if (kind === 'traveller') {
     const inst = met(s, id);

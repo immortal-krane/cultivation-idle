@@ -1,0 +1,31 @@
+#!/usr/bin/env node
+// Prints what the writers have given each land's places, as JSON, for scripts/spots-layout.py: { "<land>": { spots, tasks, from } }.
+// A land with no file yet has empty lists; its tasks then come from src/steam/tasks/drafts.ts where that has some.
+//
+//   node scripts/spots-read.mjs [land ...]
+//
+// Vite reads the TypeScript (as the game's own build does), so an import without its ending works. Nothing is written.
+import { existsSync, readdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { runnerImport } from 'vite';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const load = async (file) => (await runnerImport(join(ROOT, file), { root: ROOT, configFile: false, logLevel: 'silent' })).module;
+const lists = (m) => Object.values(m).filter(Array.isArray).flat().filter((x) => x && typeof x === 'object' && typeof x.id === 'string');
+const names = (dir) => (existsSync(join(ROOT, dir)) ? readdirSync(join(ROOT, dir)).filter((n) => n.endsWith('.ts') && !n.endsWith('.test.ts')).map((n) => n.slice(0, -3)) : []);
+
+const SPOTS = 'src/steam/spots/lands', TASKS = 'src/steam/tasks/lands';
+const wanted = process.argv.slice(2), lands = wanted.length ? wanted : [...new Set([...names(SPOTS), ...names(TASKS), 'azureFoothills', 'willowmere'])];
+const out = {}, broken = [];
+const read = async (file) => { try { return lists(await load(file)); } catch (e) { broken.push(`${file}: ${String(e.message ?? e).split('\n')[0]}`); return null; } };
+const drafts = (await read('src/steam/tasks/drafts.ts')) ?? [];
+for (const land of lands) {
+  const spots = existsSync(join(ROOT, SPOTS, `${land}.ts`)) ? await read(`${SPOTS}/${land}.ts`) : null;
+  const own = existsSync(join(ROOT, TASKS, `${land}.ts`)) ? await read(`${TASKS}/${land}.ts`) : null;
+  const seen = new Set((own ?? []).map((t) => t.id));
+  const tasks = [...(own ?? []), ...drafts.filter((t) => t.id.startsWith(`${land}:`) && !seen.has(t.id))];
+  out[land] = { spots: spots ?? [], tasks, from: [spots && 'spots', own && 'tasks', tasks.length > (own?.length ?? 0) && 'drafts'].filter(Boolean) };
+}
+if (broken.length) out.broken = broken;
+process.stdout.write(JSON.stringify(out));

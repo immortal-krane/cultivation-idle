@@ -203,6 +203,15 @@ const WINDOW = 48;
 /** What is for the builder and no player reads. The reasons also quote what the game already says. */
 const NOTES = ['name', 'care', 'why', 'realm', 'access', 'links', 'resources', 'size'];
 
+/** What the writers have left for the owner to read. No build holds it: src/steam/spots/gate.test.ts proves that. */
+const DRAFTS = /^src\/steam\/(spots|tasks)\/lands\//;
+/** The places of these drafts the owner has said yes to since: one line each in src/steam/spots/list.ts. */
+export function approved(root = ROOT) {
+  const list = /APPROVED: string\[\] = \[([\s\S]*?)\];/.exec(readFileSync(join(root, 'src/steam/spots/list.ts'), 'utf8'));
+  if (!list) throw new Error('src/steam/spots/list.ts has no list called APPROVED');
+  return [...list[1].replace(/\/\/.*/g, '').matchAll(/['"]([\w:]+)['"]/g)].map((m) => m[1]);
+}
+
 /** The game's own text, file by file. Built ground and imported models hold none, and a test is in no build. */
 export function shipped(root = ROOT) {
   const files = [];
@@ -214,20 +223,20 @@ export function shipped(root = ROOT) {
     }
   }
   for (const dir of SHIPS) walk(join(root, dir));
-  return files;
+  return files.filter((f) => !DRAFTS.test(f.path));
 }
 
 /** Which shipped file holds the start of an unread text, an unread place's id, or reads the words' file at all. */
-export function leaks(places, words, files) {
+export function leaks(places, words, files, yes = approved()) {
   const out = [], starts = new Map(), B = 131, M = 2 ** 31 - 1, plain = (s) => s.replace(/[’‘]/g, "'");
   const hash = (s, i) => { let h = 0; for (let k = 0; k < WINDOW; k++) h = (h * B + s.charCodeAt(i + k)) % M; return h; };
   let top = 1; for (let k = 1; k < WINDOW; k++) top = (top * B) % M;
   for (const p of places) {
     const w = words[p.id];
-    if (!w || w.read === true) continue;
+    if (!w || w.read === true || yes.includes(p.id)) continue;
     for (const [k, v] of Object.entries(w)) if (typeof v === 'string' && !NOTES.includes(k) && v.length >= WINDOW) starts.set(hash(plain(v), 0), [p.id, k, plain(v).slice(0, WINDOW)]);
   }
-  const unread = places.filter((p) => words[p.id]?.read !== true).map((p) => p.id);
+  const unread = places.filter((p) => words[p.id]?.read !== true && !yes.includes(p.id)).map((p) => p.id);
   for (const { path, text } of files) {
     if (text.includes('places-words')) out.push(`${path} reads places-words.json: only read words may ship, so copy them where they belong`);
     for (const id of unread) if (text.includes(id)) out.push(`${path} uses ${id}, whose words the owner has not read`);

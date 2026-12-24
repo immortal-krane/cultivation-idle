@@ -1,9 +1,11 @@
-// Every task of the Steam world: the ones below, and those of a place whose words have the owner's yes (Willow Staff Hall).
+// Every task of the Steam world: the ones below, and those of a place whose words have the owner's yes (Willow Staff Hall, and
+// the new places in spots/shipped.ts, which is written from the drafts: spots/list.ts says how a place gets there).
 //
 // Below are the tasks the owner's lore already asks for (docs/world-plan/LORE-TO-READ.md, every entry approved on 2026-12-24): what
 // the orders and the Returning Lamp want done rather than brought. `asks` and `end` are the document's words, held to it by
-// doorTask.test.ts; the few others only say how it is done. The other new places come here when the owner has read them.
+// doorTask.test.ts; the few others only say how it is done. The other new places' own are never copied here by hand.
 import { HALL_TASKS } from '../schools/willowStaffHall';
+import { SHIPPED_TASKS } from '../spots/shipped';
 import type { Task } from './types';
 
 const DOWN = { down: 'You set it down. Go back and take it up again.' };
@@ -101,5 +103,5 @@ export const LORE_TASKS: Task[] = [
     parts: [{ is: 'marks', marks: [{ id: 'rang' }] }],
   },
 ];
-export const TASKS: Task[] = [...LORE_TASKS, ...HALL_TASKS];
+export const TASKS: Task[] = [...LORE_TASKS, ...HALL_TASKS, ...SHIPPED_TASKS];
 export const TASK_BY_ID = new Map(TASKS.map((t) => [t.id, t]));

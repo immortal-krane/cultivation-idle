@@ -15,6 +15,7 @@ import { byArray, byRoad, landPage, mapShort } from './travel';
 import { mapWords as wordsOfMap } from './mapWords';
 import { calmFoe, castAt, foeStrikes, forgetHunt, huntGround, huntShort, leaveGround, strikeFoe } from './hunts';
 import { folkIn, folkNear, folkPress, folkReach, folkUse, forgetFolk } from './folk';
+import { spotsNow } from './doorSpot';
 import { taskInHand } from './doorTask';
 import { steamWords } from './words';
 import type { DaoId } from '../data/daos';
@@ -403,6 +404,13 @@ export function inHand(): string {
   const h = taskInHand(need());
   return h ? JSON.stringify(h) : '';
 }
+
+/**
+ * The new places of a land as they are now, in one call (doorSpot.ts, spotsNow): who is there at this hour of today, which hidden
+ * things show, and which objects are there or gone by what the player did. Ask once on coming into the land, at each hour of the
+ * walk's day, and after a page has been answered.
+ */
+export const changed = (land: string, hour: number): string => JSON.stringify(spotsNow(need(), land, hour));
 
 /** Right up to a landmark: the first time finds it. Empty when nothing came of it. */
 export function reach(kind: string, id: string): string {

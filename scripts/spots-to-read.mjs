@@ -1,0 +1,143 @@
+#!/usr/bin/env node
+// Writes docs/world-plan/read/<land>.md for the owner to read: every new place of a land, with what its people say, what can be
+// looked at and what is done there, in the order somebody would meet it, and a line for a yes or changes at each place.
+//
+//   node scripts/spots-to-read.mjs            every land that has a file
+//   node scripts/spots-to-read.mjs redDust    only that one
+//
+// It never writes over an answer: a page with a tick or a written change in it is left as it is. The page of the two first
+// lands' activities (TWO-LANDS-TO-READ.md) is tasks-to-read.mjs's, and is not touched here.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = 'docs/world-plan/read';
+
+/** An answer is a tick anywhere, or anything written after "changes:". */
+export const answered = (page) => /\[\s*[^\s\]]+\s*\](?!\()|^(?:Owner|Whole land):.*changes:[^\S\n]*\S/m.test(page.replace(/\r/g, ''));
+
+const clock = (h) => `${String(h % 24).padStart(2, '0')}:00`;
+const hours = (h) => `${clock(h[0])} to ${clock(h[1])}`;
+const capital = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+const small = (x) => x.replace(/^(The|An|A) /, (t) => t.toLowerCase());
+const dot = (x) => (/[.!?”]$/.test(x) ? x : `${x}.`);
+const STANDING = ['a stranger', 'a known face', 'welcome', 'trusted', 'one of them'];
+const SERVES = {
+  market: 'the market', restaurant: 'the kitchen', teahouse: 'the teahouse', board: 'the request board', doctor: 'the doctor', union: 'the trade union', merchant: 'the travelling merchant',
+  feast: 'the feast', auction: 'the auction', bed: 'a bed for the night', ferry: 'the boats', master: 'the hidden master', realm: 'a secret realm', dungeon: 'a dungeon', vein: 'a spirit vein', tribulation: 'the breakthrough', gu: 'Gu',
+};
+
+/** One land's page. `names`: what the game calls its items, arts, realms and Daos. */
+export function landPage({ title, spots, tasks, places, words, names }) {
+  const byId = new Map(tasks.map((t) => [t.id, t]));
+  const item = (id) => names.items[id] ?? id, realm = (n) => names.realms[n] ?? `realm ${n}`;
+  const called = (id) => (byId.has(id) ? `“${byId.get(id).title}”` : id.includes(':') ? `something at ${words[id.slice(0, id.lastIndexOf('.'))]?.name ?? id}` : `“${id}”`);
+  const things = (list) => list.map((x) => `${x.qty} ${item(x.itemId)}`).join(', ');
+
+  const ask = (a, spot) => {
+    const person = (id) => small(spot.people.find((p) => p.id === id)?.name ?? id);
+    if ('met' in a) return a.days === 1 ? `once ${person(a.met)} knows you` : `after ${a.days} days of speaking with ${person(a.met)}`;
+    if ('did' in a) return `after ${called(a.did)}`;
+    if ('chose' in a) { const o = byId.get(a.chose)?.parts.findLast((p) => p.is === 'choose')?.options.find((x) => x.id === a.as); return `if you chose “${o?.label ?? a.as}” in ${called(a.chose)}`; }
+    if ('read' in a) return `once you have looked at ${small(spot.things.find((x) => x.id === a.read)?.name ?? a.read)}`;
+    if ('realm' in a) return `from ${realm(a.realm)}`;
+    if ('sense' in a) return 'with a keen enough spiritual sense';
+    if ('has' in a) return `with ${item(a.has)} in your ring`;
+    return `when you are ${STANDING[a.standing]} here`;
+  };
+  const when = (l, spot) => [...(l.when ?? []).map((a) => ask(a, spot)), l.hours ? hours(l.hours) : '', l.sky ? `when it is ${l.sky.join(' or ')}` : ''].filter(Boolean).join(', ');
+  const serves = (x) => (x.serves ?? []).map((k) => (k === 'trade' ? `a counter with ${(x.goods ?? []).map(item).join(', ')}` : SERVES[k] ?? k)).join('; ');
+
+  function task(t) {
+    const w = t.when ?? {};
+    const open = [
+      w.realm ? `from ${realm(w.realm)}` : '', w.hours ? hours(w.hours) : '', w.sky ? `when it is ${w.sky.join(' or ')}` : '', w.every ? `every ${w.every.days} days` : '',
+      ...(w.done ?? []).map((id) => `after ${called(id)}`), t.again ? 'once a day' : 'only once',
+    ].filter(Boolean).join(', ');
+    const out = [`**${t.title}** (${open})`, '', ...t.asks.flatMap((x) => [x, ''])];
+    const lines = t.parts.flatMap((p, i) => {
+      const head = `${t.parts.length > 1 ? `${i + 1}. ` : ''}${p.nextDay ? '(another day) ' : ''}${p.says ?? ''}`.trim();
+      const wrong = (x) => `   - *If it goes wrong:* ${x}`;
+      if (p.is === 'marks') {
+        const told = [...p.marks.filter((m) => m.says).map((m) => `   - ${m.says}`), ...[...new Set(Object.values(p.spoilt ?? {}))].map(wrong)];
+        return p.says || p.within || told.length ? [`${head}${p.within ? ` (within ${p.within} seconds)` : ''}`.trim(), ...told] : [];
+      }
+      if (p.is === 'choose') return [head, ...p.options.map((o) => `   - **${dot(o.label)}** ${o.says ?? ''}`.trimEnd())];
+      if (p.is === 'solve') return [head, `   - *The answer:* ${p.right.map((r) => p.turns.find((x) => x.id === r)?.label.toLowerCase()).join(', ')}.`, wrong(p.wrong)];
+      if (p.is === 'guess') return [`${head} (${p.tries} ${p.tries === 1 ? 'try' : 'tries'}, another answer each day)`.trim(), ...p.among.map((x) => `   - **${x.label}${x.tell ? ':**' : '**'} ${x.tell ?? ''}`.trimEnd()), wrong(p.wrong)];
+      return [`${head} (it takes ${p.gives.map(things).join(', or ')})`.trim()];
+    }).filter(Boolean);
+    if (lines.length) out.push(...lines, '');
+    if (t.end) out.push(`*At the end:* ${t.end}`, '');
+    const g = t.gives ?? {};
+    const get = [
+      t.pay ? ('stones' in t.pay ? `${t.pay.stones} spirit stones` : `1 ${item(t.pay.itemId)}`) : '', g.insight ? `a little insight into the ${names.daos[g.insight] ?? g.insight}` : '', g.body ? 'a body lesson' : '', g.art ? `the art ${names.arts[g.art] ?? g.art}` : '',
+      g.item ? `${item(g.item)}, to keep` : '', g.karma ? `karma, ${g.karma > 0 ? '+' : '−'}${Math.abs(g.karma)}` : '', g.skill ? `a lesson in ${g.skill}` : '', g.recipe ? 'a recipe' : '', g.craft ? `a teacher in the craft of ${g.craft}` : '',
+      g.piece ? 'a deed for the craft’s next rank' : '', g.blessing ? `a blessing for ${g.blessing}` : '',
+    ].filter(Boolean);
+    if (get.length) out.push(`*Gives:* ${get.join('; ')}.`, '');
+    if (t.keep) out.push(`*Kept:* ${typeof t.keep === 'string' ? t.keep : [...new Set(Object.values(t.keep))].join('; or ')}.`, '');
+    return out;
+  }
+
+  const out = [
+    `# ${title}: to read`, '',
+    `${spots.length} ${spots.length === 1 ? 'place' : 'places'} and ${tasks.length} things to do. These are drafts: none of it is in the game, and nothing goes in until you say yes.`, '',
+    'At each place write an x in `yes`, or what you want different after `changes:`. A place left blank stays out. If you like the whole land, tick only the line below.', '',
+    'Whole land: [ ] yes  [ ] changes:', '',
+  ];
+  const order = new Map(places.map((p, i) => [p.id, i]));
+  for (const spot of [...spots].sort((a, b) => (order.get(a.id) ?? 1e4) - (order.get(b.id) ?? 1e4))) {
+    const w = words[spot.id] ?? {};
+    const told = new Set();
+    const offered = (x) => (x.offers ?? []).filter((id) => byId.has(id) && !told.has(id)).flatMap((id) => { told.add(id); return task(byId.get(id)); });
+    out.push(`## ${w.name ?? spot.id}`, '', [w.size, w.realm].filter(Boolean).map((x) => dot(capital(x))).join(' '), '');
+    for (const p of spot.people) {
+      const there = [p.hours ? hours(p.hours) : '', p.comes ? (p.comes.with ? `comes with ${small(spot.people.find((x) => x.id === p.comes.with)?.name ?? p.comes.with)}` : `comes one day in ${p.comes.oneIn}`) : ''].filter(Boolean).join(', ');
+      out.push(`### ${p.name}`, '', `${dot(p.who)}${there ? ` *${capital(there)}.*` : ''}`, '');
+      out.push(...p.lines.map((l, i) => { const c = when(l, spot); return `- ${c ? `*${capital(c)}:*` : i ? '*Otherwise:*' : '*First:*'} ${l.says}`; }));
+      out.push(...(p.asks ?? []).map((q) => { const c = when(q, spot); return `- **${dot(q.ask)}**${c ? ` *(${c})*` : ''} ${q.says}`; }), '');
+      if (serves(p)) out.push(`*Opens:* ${serves(p)}.`, '');
+      out.push(...offered(p));
+    }
+    for (const x of spot.things) {
+      out.push(`### ${x.name}`, '', `*${dot(x.use)}*${x.hidden ? ` *Hidden: seen ${x.hidden.until.map((a) => ask(a, spot)).join(', ')}.*` : ''}`, '');
+      if (x.hidden?.hint) out.push(`- *Before that:* ${x.hidden.hint}`);
+      for (const t of x.text) { const c = when(t, spot); out.push(`- ${c ? `*${capital(c)}:* ` : ''}${t.says.join(' / ')}`); }
+      if (x.seat) out.push(`- *Sitting here:* ${x.seat}`);
+      out.push('');
+      if (serves(x)) out.push(`*Opens:* ${serves(x)}.`, '');
+      out.push(...offered(x));
+    }
+    const rest = tasks.filter((t) => t.id.startsWith(`${spot.id}.`) && !told.has(t.id));
+    if (rest.length) out.push('### Also here', '', ...rest.flatMap(task));
+    if (spot.standing) out.push('**Being known here**', '', ...spot.standing.map((asks, i) => `- ${capital(STANDING[i + 1])}: ${asks.map((a) => ask(a, spot)).join(', ')}.`), '');
+    out.push('Owner: [ ] yes  [ ] changes:', '');
+  }
+  const homes = new Set(spots.map((x) => x.id));
+  const waiting = [...new Set(tasks.map((t) => t.id.slice(0, t.id.lastIndexOf('.'))))].filter((id) => !homes.has(id));
+  if (waiting.length) out.push('## Not finished yet', '', `Things to do are written at ${waiting.map((id) => words[id]?.name ?? id).join(', ')}, and not yet who stands there.`, '');
+  return `${out.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd()}\n`;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const { readDrafts } = await import('./ship-spots.mjs');
+  const only = process.argv.slice(2);
+  const [drafts, , { ITEMS }, { REALMS }, { DAOS }, { TECHNIQUES }, { REGIONS }] = await readDrafts(['src/steam/spots/list.ts', 'src/data/items.ts', 'src/data/realms.ts', 'src/data/daos.ts', 'src/data/combat.ts', 'src/data/combat.ts']);
+  const json = (f) => JSON.parse(readFileSync(join(ROOT, 'shared/world', f), 'utf8'));
+  const { places } = json('places.json'), { words } = json('places-words.json');
+  const nameOf = (all) => Object.fromEntries(Object.entries(all).map(([k, x]) => [k, x.name]));
+  const names = { items: nameOf(ITEMS), realms: REALMS.map((r) => r.name), daos: nameOf(DAOS), arts: nameOf(TECHNIQUES) };
+  mkdirSync(join(ROOT, OUT), { recursive: true });
+  let left = 0;
+  for (const d of drafts.filter((x) => !only.length || only.includes(x.land))) {
+    const file = `${OUT}/${d.land}.md`;
+    if (d.broken.length) { left++; console.error(`${d.land} was not written: ${d.broken.map((x) => x.split('\n')[0]).join('; ')}`); continue; }
+    if (existsSync(join(ROOT, file)) && answered(readFileSync(join(ROOT, file), 'utf8'))) { left++; console.error(`${file} has answers in it, and was left as it is.`); continue; }
+    const page = landPage({ title: REGIONS.find((r) => r.id === d.land)?.name ?? d.land, spots: d.spots, tasks: d.tasks, places, words, names });
+    writeFileSync(join(ROOT, file), page);
+    console.log(`${file}: ${d.spots.length} places, ${d.tasks.length} things to do, ${page.split(/\s+/).length} words`);
+  }
+  process.exit(left ? 1 : 0);
+}

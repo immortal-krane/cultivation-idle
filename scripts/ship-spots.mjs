@@ -1,0 +1,58 @@
+#!/usr/bin/env node
+// Writes src/steam/spots/shipped.ts: the new places the owner has said yes to (APPROVED in src/steam/spots/list.ts), with what is
+// done there and the tunes they answer. It is all the game's engine knows of them. Then run
+// `npm test -- src/steam/spots/gate.test.ts`.
+//
+//   node scripts/ship-spots.mjs            write it, and say what is missing
+//   node scripts/ship-spots.mjs --check    say only what would be written
+import { writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createServer } from 'vite';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = 'src/steam/spots/shipped.ts';
+
+/** Everything the writers have left, read as the game's own build reads it. */
+export async function readDrafts(files = ['src/steam/spots/list.ts']) {
+  const vite = await createServer({ root: ROOT, configFile: false, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
+  try {
+    const all = await Promise.all(files.map((f) => vite.ssrLoadModule(`/${f}`)));
+    const drafts = await all[0].loadDrafts();
+    return [drafts, ...all];
+  } finally { await vite.close(); }
+}
+
+export const text = ({ spots, tasks, tunes, flute }) => {
+  const list = (x) => JSON.stringify(x, null, 2);
+  return `// The places whose words the owner has read, and what is done at them: this is all the game's engine knows of the new places.
+// Written by \`node scripts/ship-spots.mjs\` from the drafts (lands/, tasks/lands/) and the list APPROVED in list.ts. Do not edit it.
+import type { Task } from '../tasks/types';
+import type { Tune } from '../tunes.types';
+import type { Spot } from './types';
+
+export const SHIPPED_SPOTS: Spot[] = ${list(spots)};
+export const SHIPPED_TASKS: Task[] = ${list(tasks)};
+export const SHIPPED_TUNES: Tune[] = ${list(tunes)};
+/** The activity that leaves a flute of one's own, or empty while its place has not shipped. */
+export const SHIPPED_FLUTE = '${flute}';
+`;
+};
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const [drafts, list] = await readDrafts();
+  const broken = drafts.flatMap((d) => d.broken);
+  const all = { spots: drafts.flatMap((d) => d.spots), tasks: drafts.flatMap((d) => d.tasks) };
+  const ship = list.approvedOf(all);
+  const missing = list.APPROVED.filter((id) => !ship.spots.some((x) => x.id === id));
+  // A land its writer has not finished keeps no other land back, unless something of it is approved.
+  if (!missing.length && broken.length) console.log(broken.map((x) => `note: ${x.split('\n')[0]}`).join('\n'));
+  if (missing.length) {
+    console.error([...broken, ...missing.map((id) => `${id} is approved, and no writer has written it`)].join('\n'), `\n${OUT} was not written.`);
+    process.exit(1);
+  }
+  for (const x of list.waitsFor(all)) console.log(`note: ${x}`);
+  if (!process.argv.includes('--check')) writeFileSync(join(ROOT, OUT), text(ship));
+  console.log(`${process.argv.includes('--check') ? 'would ship' : `${OUT}:`} ${ship.spots.length} of ${all.spots.length} places, ${ship.tasks.length} activities, ${ship.tunes.length} tunes`);
+  process.exit(0);
+}

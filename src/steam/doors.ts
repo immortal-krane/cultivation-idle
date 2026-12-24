@@ -48,7 +48,7 @@ export type TownDoor = { is: Keeps; land: string; town: SettlementDef; line: str
 export type SectDoor = { is: 'sect'; land: string; sect: SectDef; elder: string; line: string };
 export type Door = TownDoor | SectDoor;
 
-const LINES: Record<TownDoor['is'], string> = {
+export const LINES: Record<Keeps, string> = {
   market: 'Trade with them', teahouse: 'Sit down for tea', restaurant: 'Ask what the kitchen has', board: 'Ask what the town wants done', auction: 'Ask what goes under the hammer',
   union: 'Ask about the craft unions', merchant: 'Ask what the caravans brought', feast: 'Ask about the festivals',
 };
@@ -103,7 +103,7 @@ const OTHER: Partial<Record<Keeps, TownPages>> = {
 };
 
 /** A page that is reached through another: its buttons carry its name, so the press finds its way back ("watch>..."). */
-const under = (name: string, page: Page | null): Page | null => page && { ...page, buttons: page.buttons.map((b) => ({ ...b, id: `${name}>${b.id}` })) };
+export const under = (name: string, page: Page | null): Page | null => page && { ...page, buttons: page.buttons.map((b) => ({ ...b, id: `${name}>${b.id}` })) };
 const through = (name: string, c: Came): Came => ({ ...c, page: under(name, c.page) });
 
 /** The guard who keeps the board also knows what threatens the town: one more button on the board's page. */
