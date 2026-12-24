@@ -51,7 +51,7 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 | `mine-ore.patch` | Every mine has the same ore; red ore on red rock | pack only |
 | `ore-in-the-rock.patch` | The ore lumps look stuck on the wall | third draft, cleared by cleanup-1-4; pack only |
 | `cavern-time.patch` | The caves check does not see a hold-up as a cavern comes in | cleared by cleanup-1-4; alone or with `ore-in-the-rock`; pack only |
-| `blade-line.patch` | The ink beside a thin drawn sword is in dashes | after `thin-blade` (it is in), pack only |
+| `blade-line.patch` | The ink beside a thin drawn sword is in dashes | **tried and not good, do not use** |
 | `cave-lines.patch` | Fine lines over the cave walls | pack (shader) |
 | `story-spots.patch` | Mo Gang in a wall; "the water is down" said in the water; the beast at "no beast" | pack |
 | `story-spots-check.patch` | The story check wades to the Drowned Gate | after `stories-check-reach`, pack |
@@ -960,6 +960,8 @@ If Mirage, Ember or Red Dust is dropped from B3a, and `materials` in `sets/redla
 **Proof:** the same views as `b1/gates`: `gate-south-out` (arch down to the foot, the gilt board, no white beside the towers), `gate-south-side` and `gate-north-in`. And one of Cloudrest's gates from the road, to see that a land not built again has them with the right colours. By hand: along the top of a gate's wall, past the four new corners.
 
 ## The thin sword's line without dashes: `blade-line.patch` (drafted 2026-12-24)
+**Tried in the pack of 24 December, 08:54, and not good:** edge-on the line is still in dashes, on both players. The paper trial below promised a whole line and was wrong again; why is not known. A new draft needs a trial that first gives this pack's own picture.
+
 **Seen** in B2's pack: `gaits-female-way-back-0` and `gaits-male-way-back-0`. The blade is one light line, the ink beside it is broken.
 
 **Cause.** The picture has four samples a point, and the ink is given the farthest of the four (Unity's `CopyDepthPass.hlsl`). A line a point and a half thick covers a whole point only here and there, and only there does the ink see it. The paper trial of `thin-blade` took the nearest of the four, so it promised a whole line. With the farthest it shows the same dashes as the game.
@@ -995,6 +997,8 @@ The very first mine after a start takes longer, as the code itself is made ready
 `ore-in-the-rock.png` shows what the C# makes, without the game's shaders. Top: Cloudpiercer now, first draft, this draft. Then this draft alone: two more seams of Cloudpiercer, two of Gorgehead, two of the trenches. Compiled with Unity's compiler in a private copy: 0 errors. (`ore-in-the-rock-draw.py` belongs to the first draft.) Kilnrow's clay is not touched.
 
 **Cleared by cleanup-1-4, 24 December** (by reading and its own sums on the three models), with `cavern-time.patch`. Its own run of the trial: shared mine 25 to 28 ms against 13 to 15. One thing to look for: a slanted sliver of bed or line where the rock steps, at a few spots in the shared mine. After the review only the patch's line ends changed, so that it touches its own lines and not the whole file; the code it leaves is the same.
+
+**The first draft's look, seen in the pack of 08:54:** good, the ore lies in the rock. Left to better: a few flat lumps lie bare, with no bed, and one lump in Gorgehead has its line over the ore. The sketches show the bare lumps in the third draft too.
 
 **To measure:** the time of `MineOre.Dress` in the editor, as for the first draft; and in the pack "set up in" from `cavern-time.patch`.
 **Proof after the pack:** the four pictures above, and `under-fallenBattlefield-mine-1-ore` and `under-soulValley-mine-1-ore`. Look for a bed that flickers or dips into the rock.
