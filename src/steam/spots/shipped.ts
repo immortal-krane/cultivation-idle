@@ -427,6 +427,159 @@ export const SHIPPED_SPOTS: Spot[] = [
         ]
       }
     ]
+  },
+  {
+    "id": "willowmere:gooseDroverAtNight",
+    "people": [
+      {
+        "id": "drover",
+        "name": "The goose drover",
+        "who": "He is one short.",
+        "look": "oldMan",
+        "hours": [
+          20,
+          24
+        ],
+        "faint": true,
+        "offers": [
+          "willowmere:gooseDroverAtNight.walk",
+          "willowmere:gooseDroverAtNight.nights",
+          "willowmere:gooseDroverAtNight.gate"
+        ],
+        "lines": [
+          {
+            "says": "…fifty-seven, fifty-eight, fifty-nine. Good evening! You are not a goose, by any chance?"
+          },
+          {
+            "says": "There you are. I said to them, that one will be along. They do not believe a word I say. Look at their necks.",
+            "when": [
+              {
+                "did": "willowmere:gooseDroverAtNight.walk"
+              }
+            ]
+          },
+          {
+            "says": "My knee is so well, these days. I ought to have come out here years ago.",
+            "when": [
+              {
+                "did": "willowmere:gooseDroverAtNight.nights"
+              }
+            ]
+          },
+          {
+            "says": "Paddyford? Millrace? I do not mind. You choose. I have been thinking, you know, about what you did not say. It was very well put.",
+            "when": [
+              {
+                "chose": "willowmere:gooseDroverAtNight.gate",
+                "as": "walk"
+              }
+            ]
+          },
+          {
+            "says": "I only came as far as the gate, to say that there are sixty. She bites them all into line. My daughter puts out a bowl. I thought that you would like to have it from me.",
+            "when": [
+              {
+                "chose": "willowmere:gooseDroverAtNight.gate",
+                "as": "tell"
+              }
+            ]
+          }
+        ],
+        "asks": [
+          {
+            "id": "road",
+            "ask": "Ask who the rest of them are",
+            "says": "You see them too, now, don’t you? All of them, on the road. Nod. They like it if one nods. That one in front was a king of something, and he is ever so shy.",
+            "when": [
+              {
+                "realm": 4
+              }
+            ]
+          },
+          {
+            "id": "whistle",
+            "ask": "Ask him what he whistles",
+            "says": "That? That is only so that they know which of the noises is me. High, high, low, high, and then up, as if you had seen somebody. If you play it on a clear night, they will come. I cannot promise that I will.",
+            "when": [
+              {
+                "did": "willowmere:gooseDroverAtNight.walk"
+              }
+            ]
+          },
+          {
+            "id": "daughter",
+            "ask": "Ask about his daughter",
+            "says": "In Goosewater, by the inn. She leaves a light over the door. I have told her that it is a waste of oil. She never answers. She only turns it up.",
+            "when": [
+              {
+                "did": "willowmere:gooseDroverAtNight.nights"
+              }
+            ]
+          },
+          {
+            "id": "others",
+            "ask": "Ask whether there are others like him",
+            "says": "Like me? With geese? No. There is a girl who is for ever on that ferry, and a man on the dyke who does sums. There is one at the stud who wants his horse, and a woman with buns, in the middle of the day, poor thing. Your feather knows them. They are not difficult.",
+            "when": [
+              {
+                "did": "willowmere:gooseDroverAtNight.walk"
+              },
+              {
+                "met": "drover",
+                "days": 2
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "things": [
+      {
+        "id": "road",
+        "name": "The meadow road",
+        "use": "Look at the grass",
+        "text": [
+          {
+            "says": [
+              "By day it is a road with a meadow on each side. The grass has been trodden down in a stripe as wide as sixty geese. There are no droppings."
+            ]
+          },
+          {
+            "says": [
+              "The stripe goes as far as Goosewater now, and through the gate, and does not come back out."
+            ],
+            "when": [
+              {
+                "chose": "willowmere:gooseDroverAtNight.gate",
+                "as": "tell"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "white",
+        "name": "A white feather on the gate",
+        "use": "Look at it",
+        "offers": [
+          "willowmere:gooseDroverAtNight.sixtieth"
+        ],
+        "hidden": {
+          "until": [
+            {
+              "did": "willowmere:gooseDroverAtNight.walk"
+            }
+          ]
+        },
+        "text": [
+          {
+            "says": [
+              "It has been stuck into a crack by the wind, or not by the wind. It is real enough, and it is much whiter than yours. The innkeeper at Goosewater keeps a white goose. He will tell you so himself, with his sleeve pulled down over the bandage."
+            ]
+          }
+        ]
+      }
+    ]
   }
 ];
 export const SHIPPED_TASKS: Task[] = [
@@ -708,6 +861,195 @@ export const SHIPPED_TASKS: Task[] = [
     "end": "“All of it was something else yesterday,” says the leaf. “Snow, soup, somebody crying. It is why one feels better for washing one’s face.”"
   },
   {
+    "id": "willowmere:gooseDroverAtNight.nights",
+    "title": "Four more nights",
+    "land": "willowmere",
+    "when": {
+      "hours": [
+        20,
+        24
+      ],
+      "sky": [
+        "clear"
+      ],
+      "done": [
+        "willowmere:gooseDroverAtNight.walk"
+      ]
+    },
+    "asks": [
+      "“You again,” says the drover, very glad. “Not Goosewater tonight. They have had enough of me there.” The geese divide round you, as if you had been a post on this road for years."
+    ],
+    "parts": [
+      {
+        "is": "marks",
+        "says": "To Paddyford.",
+        "inOrder": true,
+        "marks": [
+          {
+            "id": "meadow"
+          },
+          {
+            "id": "paddyford",
+            "says": "“My daughter married here,” he says, looking at a window. “There was a great deal of cake. I must have been standing at the back.”"
+          }
+        ],
+        "spoilt": {
+          "road": "They are on the road, and singing. Begin again from the meadow."
+        }
+      },
+      {
+        "is": "marks",
+        "nextDay": true,
+        "says": "To Millrace.",
+        "inOrder": true,
+        "marks": [
+          {
+            "id": "meadow"
+          },
+          {
+            "id": "millrace",
+            "says": "“It is an odd thing,” he says. “I had a bad knee.” He bends it. He stands on that leg for a while, among the geese, who are doing it too."
+          }
+        ],
+        "spoilt": {
+          "road": "They are on the road, and somebody has been bitten. Begin again from the meadow."
+        }
+      },
+      {
+        "is": "marks",
+        "nextDay": true,
+        "says": "To Dyke End.",
+        "inOrder": true,
+        "marks": [
+          {
+            "id": "meadow"
+          },
+          {
+            "id": "dykeEnd",
+            "says": "He says nothing the whole way. A dog comes out to bark, and sits down instead. “They used to bark,” he says."
+          }
+        ],
+        "spoilt": {
+          "road": "They are on the road. He has not noticed. Begin again from the meadow."
+        }
+      },
+      {
+        "is": "marks",
+        "nextDay": true,
+        "says": "He does not say where to.",
+        "inOrder": true,
+        "marks": [
+          {
+            "id": "meadow"
+          },
+          {
+            "id": "hill",
+            "after": 15,
+            "says": "He has stopped on top of the rise. “You can see all of it from here,” he says. “I never used to stop. There was always the count.”"
+          }
+        ],
+        "spoilt": {
+          "road": "They are on the road, and going the right way, for once, and you have lost him. Begin again from the meadow."
+        }
+      }
+    ],
+    "end": "You sit there until the stars have moved. He has not counted them once tonight. You do not mention it."
+  },
+  {
+    "id": "willowmere:gooseDroverAtNight.sixtieth",
+    "title": "The sixtieth goose",
+    "land": "willowmere",
+    "when": {
+      "hours": [
+        7,
+        18
+      ],
+      "done": [
+        "willowmere:gooseDroverAtNight.walk"
+      ]
+    },
+    "asks": [
+      "There really was a sixtieth. In Goosewater they say that she stayed behind on the night when he did not come in, and that she has bitten everybody since. She lives behind the inn. There is a sign. It only says NO."
+    ],
+    "parts": [
+      {
+        "is": "marks",
+        "says": "Go and see her.",
+        "inOrder": true,
+        "marks": [
+          {
+            "id": "goosewater",
+            "says": "She is very old and very white, and she comes at you with her neck out like a poker."
+          },
+          {
+            "id": "feather",
+            "says": "You hold out the feather. She stops so short that she sits down."
+          },
+          {
+            "id": "smelled",
+            "after": 10,
+            "says": "She goes over it from one end to the other. Then she tucks it under her own wing, looks at you, and bites you, but only as one signs for a parcel."
+          }
+        ]
+      },
+      {
+        "is": "marks",
+        "nextDay": true,
+        "says": "In the evening she is standing at the gate, facing the meadow road. She would like it opened.",
+        "inOrder": true,
+        "marks": [
+          {
+            "id": "gate",
+            "hours": [
+              18,
+              24
+            ]
+          }
+        ]
+      }
+    ],
+    "end": "She walks out without looking at you. In the morning she is back behind the inn, asleep in the sun. She has mud on both feet. She has not bitten anybody today, and they are all rather worried."
+  },
+  {
+    "id": "willowmere:gooseDroverAtNight.gate",
+    "title": "At the last gate",
+    "land": "willowmere",
+    "when": {
+      "hours": [
+        20,
+        24
+      ],
+      "sky": [
+        "clear"
+      ],
+      "done": [
+        "willowmere:gooseDroverAtNight.nights",
+        "willowmere:gooseDroverAtNight.sixtieth"
+      ]
+    },
+    "asks": [
+      "Goosewater, and the gate, and the light over the inn door. The geese are going in past him, white, one by one. “Sixty,” he says. He does not look surprised. There is an old one at the end, and she has stopped next to his boot. “I have been thinking,” he says."
+    ],
+    "parts": [
+      {
+        "is": "choose",
+        "says": "He is looking at the light. He has his hand on the gate. You could say it now. You could also not.",
+        "options": [
+          {
+            "id": "tell",
+            "label": "Tell him",
+            "says": "“Yes,” he says. “I thought that it would be something of the kind.” He takes off his hat to you. “It was kind of you all to go on answering.” Then he goes in, with his hand on her neck, and you hear somebody inside push back a chair."
+          },
+          {
+            "id": "walk",
+            "label": "Say that it is a fine night for a walk",
+            "says": "“It is, isn’t it?” he says. He looks at you sideways, for quite some time. He shuts the gate again, from the outside. “Paddyford?” he says."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "willowmere:tipsyHeron.wine",
     "title": "Your name on a jar",
     "land": "willowmere",
@@ -865,9 +1207,102 @@ export const SHIPPED_TASKS: Task[] = [
         "You went down for a glass of water, and stayed on the stairs for an hour. He had got as far as the river."
       ]
     }
+  },
+  {
+    "id": "willowmere:gooseDroverAtNight.walk",
+    "title": "One goose short",
+    "land": "willowmere",
+    "keep": "a goose feather",
+    "use": {
+      "is": "thing"
+    },
+    "gives": {
+      "item": "goose_feather"
+    },
+    "when": {
+      "hours": [
+        20,
+        24
+      ],
+      "sky": [
+        "clear"
+      ]
+    },
+    "asks": [
+      "“Sixty I left with,” says the drover, “and fifty-nine I have. It is the same every night. Walk with me as far as Goosewater, and keep them off the road.”"
+    ],
+    "parts": [
+      {
+        "is": "marks",
+        "says": "Keep the geese on the grass as far as Goosewater.",
+        "inOrder": true,
+        "marks": [
+          {
+            "id": "meadow"
+          },
+          {
+            "id": "willows"
+          },
+          {
+            "id": "bridge"
+          },
+          {
+            "id": "stone"
+          },
+          {
+            "id": "goosewater"
+          }
+        ],
+        "spoilt": {
+          "road": "They are on the road, all of them, and very pleased about it. Begin again from the meadow."
+        }
+      },
+      {
+        "is": "choose",
+        "says": "He counts them in at the gate, and himself with them, and is still one short. What do you count?",
+        "options": [
+          {
+            "id": "sixty",
+            "label": "Sixty",
+            "says": "“Sixty,” you say. He counts again with his finger, slowly, and stops at himself. He laughs so hard that the geese join in."
+          },
+          {
+            "id": "fiftyNine",
+            "label": "Fifty-nine",
+            "says": "“You see it too,” he says, and is much comforted. You both look back along the road for a while."
+          },
+          {
+            "id": "sixtyOne",
+            "label": "Sixty-one",
+            "says": "He goes quite still. “Then who did you count?” he says."
+          }
+        ]
+      }
+    ],
+    "end": "He gives you a feather. In Goosewater they say that he died the winter before last. He has heard that too, and does not agree."
   }
 ];
 export const SHIPPED_TUNES: Tune[] = [
+  {
+    "id": "geese",
+    "name": "Sixty Geese",
+    "notes": [
+      "halfHigh",
+      "halfHigh",
+      "low",
+      "halfHigh",
+      "high"
+    ],
+    "place": "willowmere:gooseDroverAtNight",
+    "learned": [
+      {
+        "did": "willowmere:gooseDroverAtNight.walk"
+      }
+    ],
+    "hint": "One is whistled on a meadow road, on clear nights, to geese.",
+    "answers": "There is nobody on the road. Something goes past your knees all the same, in a hurry and a good temper, for about as long as sixty geese would take.",
+    "again": "The grass lies down in a line towards Goosewater, and gets up again."
+  },
   {
     "id": "heron",
     "name": "Nearly the End",

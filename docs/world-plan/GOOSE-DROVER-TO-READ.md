@@ -4,7 +4,7 @@ A man on the meadow road in Willowmere, on clear nights between eight and midnig
 
 These are all the words of its own that the player can meet there. *Slanted* words say when a line is said; **bold** ones are what the player can ask or choose.
 
-**Your answer** (here or in chat): [ ] yes  [ ] changes:
+**Your answer:** [x] yes, in chat on 24 December 2026.
 
 - **A yes covers this one place,** as with the Heron: approved, and still not in the game until it has been built and tried in Unity.
 - **Nothing in it waits for another place.** The others he speaks of (the girl on the ferry, the man on the dyke, the one at the stud, the woman with buns) come with places of their own, which you will read later.
