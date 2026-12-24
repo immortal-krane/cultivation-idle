@@ -73,6 +73,8 @@ SETS['bloodsect'] = ()  # Blood Moon Palace: what stands on the water besides th
 SETS['wildnorth'] = ()  # what the new places of the north have (wildnorth.py)
 SETS['wildmire'] = ()  # what the new places of marsh, fens and jungle have (wildmire.py)
 SETS['azuremore'] = ()  # what Azure Cloud Sword still missed: the hall of past heads, the guest court, the seclusion terrace (azuremore.py)
+SETS['twolands'] = ()  # what the new places of Azure Foothills and Willowmere have (twolands.py)
+SETS['wildsouth'] = ()  # what the new places of the battlefield, the mountains, the wilds, the wastes, the coast, the sands and the isles have (wildsouth.py)
 SET = sys.argv[sys.argv.index('--set') + 1] if '--set' in sys.argv else None
 LATER = {r: s for s, regions in SETS.items() for r in regions}
 
