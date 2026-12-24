@@ -11,3 +11,5 @@ Found by the helpers, to be settled before the handover. A line goes when it is 
 - Books in houses that teach a land's topic must ship with that land.
 - `doorRoom.test.ts`, "opens the town's own market": after the shops are done.
 - `ghostlightFens:craneFlats.cranes` is taught and used nowhere.
+- Map: moving places need their stops' positions in the layout (`stops`, CLIENT.md) before the map can show today's; no data for hidden cliff routes; the compass ignores height.
+- After every approval: `node scripts/ship-spots.mjs`, then `node scripts/ship-map.mjs`, then the engine is packed again.
