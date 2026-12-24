@@ -14,6 +14,7 @@ import { holds } from '../engine/systems/disciplines';
 import { itemCount } from '../engine/systems/inventory';
 import { choiceAt, hasRead, stepOf } from '../engine/systems/known';
 import { hadLesson } from '../engine/systems/knownGain';
+import { playerProgress } from '../engine/systems/rivals';
 import { taskButtons, taskIn, taskUnder } from './doorTask';
 import { button, came, chronicled, LONG, refused, type Button, type Came, type Near, type Page } from './page';
 import { SCHOOL_BY_ID } from './schools/list';
@@ -249,13 +250,13 @@ const wholeOpen = (s: GameState, h: School): boolean => rankOf(s, h) === h.ranks
 function wholePage(g: Game, h: School): Page {
   const s = g.state;
   if (!wholeOpen(s, h)) return personPage(g, h, personOf(h, h.head)!);
-  const page = stand(s, h, 'Nothing held back', h.whole, 'whole', 'wholeFight', foughtToday(s, h, 'whole'), 'This is his whole strength, and yours. It still ends before anybody is hurt.');
+  const page = stand(s, h, 'Nothing held back', h.whole, 'whole', 'wholeFight', foughtToday(s, h, 'whole'), 'He holds nothing back. The further you have come, the more evenly you stand. It still ends before anybody is hurt.');
   return { ...page, text: [h.whole.asks, ...page.text] };
 }
 function wholeFight(g: Game, h: School, way: Way): Came {
   const s = g.state;
   if (!wholeOpen(s, h) || foughtToday(s, h, 'whole')) return came({ page: wholePage(g, h) });
-  const b = meet(g, { progress: h.whole.progress, talent: h.whole.talent }, openOf(s, h, h.whole, 'whole'), way);
+  const b = meet(g, { edge: h.whole.edge - h.whole.falls * (playerProgress(s) - h.whole.realm) }, openOf(s, h, h.whole, 'whole'), way);
   noteBout(g, h, 'whole', b.r.won);
   return came({ page: over('Nothing held back', h.whole, b) });
 }

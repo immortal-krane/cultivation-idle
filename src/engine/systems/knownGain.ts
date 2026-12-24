@@ -9,7 +9,6 @@ import { TECHNIQUES } from '../../data/combat';
 import { ITEMS } from '../../data/items';
 import { TEMPER_SESSION_SEC } from '../../data/physiques';
 import { realmTitle } from '../../data/realms';
-import { npcEdge } from '../../data/rivals';
 import { scrollFor } from '../../data/techniqueSources';
 import { wallClock } from '../clock';
 import type { GameContext, GameState } from '../state';
@@ -22,7 +21,7 @@ import { lastStamp, noteStamp, stepOf, takeStep } from './known';
 import { WORK_PAY_MOST } from './knownGive';
 import { effectiveLuck } from './luck';
 import { progressPerSession } from './physique';
-import { playerDuelStats, simulateDuel, statsAtProgress, type DuelResult, type DuelStats } from './rivals';
+import { playerDuelStats, simulateDuel, type DuelResult, type DuelStats } from './rivals';
 
 /** What is given when something is done at a place. */
 export interface Gain {
@@ -97,19 +96,13 @@ export function gainAt(g: GameContext, place: string, gain: Gain): string[] {
 }
 
 /**
- * Who they stand against. `edge`: somebody who holds back to their measure, or to whose measure they hold back, and how good that
- * one is at it (1 is their equal). Or somebody at their own strength, who holds nothing back.
+ * Who they stand against: whoever is the stronger holds back to the other's measure, and `edge` is how good that one is at it (1
+ * is their equal).
  */
-export type Sparring = { edge: number } | { progress: number; talent: number };
+export type Sparring = { edge: number };
 export const EDGE: [number, number] = [0.5, 1.5];
 
 const by = (d: DuelStats, k: number): DuelStats => ({ ...d, maxHp: d.maxHp * k, attack: d.attack * k, defense: { physical: d.defense.physical * k, qi: d.defense.qi * k, soul: d.defense.soul * k } });
-
-/** Somebody trained as a sect trains its own, at their full strength. */
-function whole({ progress, talent }: { progress: number; talent: number }): DuelStats {
-  const d = statsAtProgress(progress, talent, null, 'physical', 'earth');
-  return by(d, npcEdge(d.realm));
-}
 
 /**
  * A bout among friends, blow by blow. Nobody is hurt, nothing is paid, and no record of duels counts it. `footing` is how well
@@ -119,6 +112,5 @@ export function friendlyBout(g: GameContext, who: Sparring, footing = 1): DuelRe
   const s = g.state;
   const me = playerDuelStats(g);
   const held = (n: number): number => Math.min(EDGE[1], Math.max(EDGE[0], n));
-  const them = 'edge' in who ? by(me, held(who.edge)) : whole(who);
-  return simulateDuel(s.rng, by(me, held(footing)), them, effectiveLuck(s, g.mods()), true);
+  return simulateDuel(s.rng, by(me, held(footing)), by(me, held(who.edge)), effectiveLuck(s, g.mods()), true);
 }

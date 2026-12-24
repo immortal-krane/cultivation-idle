@@ -342,7 +342,7 @@ export const WILLOW_STAFF_HALL: School = {
     ],
   },
   whole: {
-    progress: 2.9, talent: 1.3, realm: 2, edge: 1,
+    realm: 2, edge: 1.3, falls: 0.3,
     asks: '“Nobody has asked me that since I came here,” says Master Qiu. He takes off his shoes and puts them side by side under the bench. Everybody who is in the yard finds a reason to stand by the wall.',
     won: 'It is very quiet. He looks at his staff, which is in two pieces, and at you. “Eleven years on the inner path,” he says, “and nineteen on this one. Thank you. I had begun to think I was only old.”',
     lost: 'You are lying on your back, and there is a good deal of sky. “That was right,” says his voice. “All of it was right. Come again when there is more of it.”',

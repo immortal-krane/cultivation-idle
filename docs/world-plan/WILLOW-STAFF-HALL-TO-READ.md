@@ -666,6 +666,8 @@ Owner: [ ] yes  [ ] change:
 
 “Nobody has asked me that since I came here,” says Master Qiu. He takes off his shoes and puts them side by side under the bench. Everybody who is in the yard finds a reason to stand by the wall.
 
+Met the right way, you win about 16 times in 100 when Foundation Establishment begins, 42 halfway through it, and 81 when Core Formation begins. After that you have passed him.
+
 - *You win:* It is very quiet. He looks at his staff, which is in two pieces, and at you. “Eleven years on the inner path,” he says, “and nineteen on this one. Thank you. I had begun to think I was only old.”
 - *You lose, met the right way:* You are lying on your back, and there is a good deal of sky. “That was right,” says his voice. “All of it was right. Come again when there is more of it.”
 - *You lose, met the wrong way:* You do not see it. Mo Er tells you about it afterwards, twice, with a broom. “You looked at his hands,” she says.

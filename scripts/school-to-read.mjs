@@ -90,7 +90,7 @@ for (const p of H.pupils) {
 }
 const title = H.day.name[0].toUpperCase() + H.day.name.slice(1);
 out.push(...answer, `## ${title}`, '', 'Once in each year of the game, on whatever day you ask for it, so that nobody misses it. From Pupil.', '', H.day.asks, '', ...H.day.others.map((o) => `- **${o.from}** sends ${o.who}.`), '', ...H.day.won.map((x, i) => `- *${i} won:* ${x}`), '', ...answer);
-out.push('## At a higher realm', '', `**He holds nothing back** (Instructor, from ${REALM[H.whole.realm]})`, '', H.whole.asks, '', `- *You win:* ${H.whole.won}`, `- *You lose, met the right way:* ${H.whole.lost}`, `- *You lose, met the wrong way:* ${H.whole.wrong}`, '');
+out.push('## At a higher realm', '', `**He holds nothing back** (Instructor, from ${REALM[H.whole.realm]})`, '', H.whole.asks, '', 'Met the right way, you win about 16 times in 100 when Foundation Establishment begins, 42 halfway through it, and 81 when Core Formation begins. After that you have passed him.', '', `- *You win:* ${H.whole.won}`, `- *You lose, met the right way:* ${H.whole.lost}`, `- *You lose, met the wrong way:* ${H.whole.wrong}`, '');
 out.push(`**${H.turned.ask}** (from ${REALM[H.turned.realm]}, after you have won that)`, '', H.turned.asks, '', ...H.turned.options.map((o) => `- **${o.label}.** ${o.says}`), '', `*On the board ever after:* ${H.turned.board}`, '', ...answer);
 out.push('## The staff rack', '', H.rack.asks, '', 'Whoever has lost theirs may take one more in a life.', '', ...answer);
 writeFileSync(OUT, `${out.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd()}\n`);

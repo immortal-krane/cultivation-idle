@@ -314,6 +314,27 @@ describe('Willow Staff Hall', () => {
     fair(seen);
   });
 
+  it('the master with nothing held back is a mountain first, then a contest, and at last somebody they have passed', () => {
+    arrive(1);
+    climb(6);
+    const odds = (realm: number, stage: number, right: boolean): number => {
+      change((s) => { Object.assign(s.player, { realm, stage, cultivation: 0 }); });
+      let won = 0;
+      for (let i = 0; i < 40; i++) {
+        nextDay();
+        const s = state();
+        const open = wayOn(H, 'whole', Math.floor(s.time.worldSec / WALK_DAY_SEC));
+        if (press(H.head, `wholeFight:${right ? open : WAYS.find((w) => w !== open)!}`).page!.sub === 'You won') won++;
+      }
+      return won / 40;
+    };
+    const first = odds(2, 0, true), last = odds(2, 8, true), core = odds(3, 0, true);
+    expect(first).toBeLessThan(0.4);
+    expect(last).toBeGreaterThan(first + 0.2);
+    expect(core).toBeGreaterThan(0.6);
+    expect(odds(3, 0, false), 'how he is met still matters').toBeLessThan(core - 0.3);
+  });
+
   it('a medicinal bath can be taken with whoever keeps the bath house, by the game’s own rule', () => {
     arrive(2);
     expect(button(speak('sang'), 'soak')).toBeUndefined();

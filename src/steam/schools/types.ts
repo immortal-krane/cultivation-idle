@@ -90,8 +90,9 @@ export interface School {
   /** The three ways of standing, in words: what is seen when it changes from day to day. */
   stands: Record<Way, string>;
   ways: Record<Way, string>;
-  /** The head at his whole strength, and what comes after somebody has beaten that. */
-  whole: Fighter & { progress: number; talent: number; realm: number; asks: string };
+  /** The head with nothing held back, and what comes after somebody has beaten that. `edge` is his at the start of `realm`; it
+   *  falls by `falls` over each realm of theirs, so it is a mountain first, then a contest, and at last they have passed him. */
+  whole: Fighter & { falls: number; realm: number; asks: string };
   turned: { realm: number; asks: string; ask: string; options: { id: string; label: string; says: string }[]; board: string };
   /** Once a year. `won`: by how many of the bouts were won. */
   day: { name: string; asks: string; others: { from: string; who: string }[]; won: string[]; rank: number };
