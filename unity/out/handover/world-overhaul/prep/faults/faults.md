@@ -49,8 +49,8 @@ Sections 1 to 6 are the first six drafts. Sections 7 to 9 are the three the owne
 | `jungle-gate.patch` | The jungle's border has red town gates | `--set wildwood` build |
 | `jungle-gate-plan.patch` | The same: puts the new gate on the four border roads | after `jungle-gate`, never without it; Venom rebuild, pack |
 | `mine-ore.patch` | Every mine has the same ore; red ore on red rock | pack only |
-| `ore-in-the-rock.patch` | The ore lumps look stuck on the wall | third draft, waits for its review; pack only |
-| `cavern-time.patch` | The caves check does not see a hold-up as a cavern comes in | alone, or before `ore-in-the-rock`; pack only |
+| `ore-in-the-rock.patch` | The ore lumps look stuck on the wall | third draft, cleared by cleanup-1-4; pack only |
+| `cavern-time.patch` | The caves check does not see a hold-up as a cavern comes in | cleared by cleanup-1-4; alone or with `ore-in-the-rock`; pack only |
 | `blade-line.patch` | The ink beside a thin drawn sword is in dashes | after `thin-blade` (it is in), pack only |
 | `cave-lines.patch` | Fine lines over the cave walls | pack (shader) |
 | `story-spots.patch` | Mo Gang in a wall; "the water is down" said in the water; the beast at "no beast" | pack |
@@ -993,6 +993,8 @@ The very first mine after a start takes longer, as the code itself is made ready
 **Beds and lines, found by cleanup-1-4 in the first draft; the second had it too.** Each lump's bed and line lay a little further out than the last one's, up to 5 cm by the end, so later beds covered earlier lines. Measuring it showed more: about 4 in 10 points of the visible line lay under a bed, mostly the lump's own. Now all beds lie 8 to 17 mm off the rock and every line 20 mm, and a lump's bed begins at the edge of its line. Measured straight on in the three mines, 9 of 3,006, 7 of 923 and 24 of 1,069 points of the line are still covered, and no line sinks into the rock. The line is thinner than in the first draft.
 
 `ore-in-the-rock.png` shows what the C# makes, without the game's shaders. Top: Cloudpiercer now, first draft, this draft. Then this draft alone: two more seams of Cloudpiercer, two of Gorgehead, two of the trenches. Compiled with Unity's compiler in a private copy: 0 errors. (`ore-in-the-rock-draw.py` belongs to the first draft.) Kilnrow's clay is not touched.
+
+**Cleared by cleanup-1-4, 24 December** (by reading and its own sums on the three models), with `cavern-time.patch`. Its own run of the trial: shared mine 25 to 28 ms against 13 to 15. One thing to look for: a slanted sliver of bed or line where the rock steps, at a few spots in the shared mine. After the review only the patch's line ends changed, so that it touches its own lines and not the whole file; the code it leaves is the same.
 
 **To measure:** the time of `MineOre.Dress` in the editor, as for the first draft; and in the pack "set up in" from `cavern-time.patch`.
 **Proof after the pack:** the four pictures above, and `under-fallenBattlefield-mine-1-ore` and `under-soulValley-mine-1-ore`. Look for a bed that flickers or dips into the rock.
