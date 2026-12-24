@@ -41,7 +41,7 @@ index a53dbd1..ed7abe0 100644
              else if (left > 0f) { float a = Mathf.SmoothStep(0f, 1f, left); tip += back.pitch * a; fore += back.fore * a; up += back.up * a; high *= Mathf.Lerp(1f, back.high, a); }
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Life.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Life.cs
 new file mode 100644
-index 0000000..262b02f
+index 0000000..26bbd69
 --- /dev/null
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.Life.cs
 @@ -0,0 +1,138 @@
@@ -132,7 +132,7 @@ index 0000000..262b02f
 +            {
 +                case Doing.ToWater:
 +                    while (q.along < q.road.Count && Flat(q.At, q.road[q.along]) < 0.05f) q.along++;
-+                    if (q.along >= q.road.Count) { Take(q, Doing.Drinks, 5f + 6f * Random.value); return true; }
++                    if (q.along >= q.road.Count) { q.road = null; Take(q, Doing.Drinks, 5f + 6f * Random.value); return true; }
 +                    if (Step(q, q.road[q.along], Roam * Amble(q.beast), dt) <= 0f && Flat(q.At, q.road[q.along]) > 0.06f || q.timer < -GiveUp * 1.6f) Idle(q, 1f);
 +                    return true;
 +                case Doing.Drinks:
@@ -192,7 +192,7 @@ index 0000000..ecf8879
 +fileFormatVersion: 2
 +guid: 8a588134b4984fbafb9663ecab10e71c
 diff --git a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
-index aca2190..e8fe06b 100644
+index aca2190..3356697 100644
 --- a/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
 +++ b/unity/AscendantDaoSteam/Assets/Scripts/Game/Herd.cs
 @@ -1,7 +1,7 @@
@@ -228,7 +228,7 @@ index aca2190..e8fe06b 100644
          public void Fell(Quarry q)
          {
 -            q.mode = Quarry.Mode.Dead; q.part = 0f; q.beast.Die(); Breeze.Leaves(q.beast.transform);
-+            Startle(q); q.mode = Quarry.Mode.Dead; q.part = 0f; q.beast.Die(); Breeze.Leaves(q.beast.transform);
++            Startle(q); Rouse(q); q.mode = Quarry.Mode.Dead; q.part = 0f; q.beast.Die(); Breeze.Leaves(q.beast.transform);
              if (q.breed.king) kingAt = Time.time + rules.kingBack; else due.Add(Time.time + rules.herdBack);
          }
  
