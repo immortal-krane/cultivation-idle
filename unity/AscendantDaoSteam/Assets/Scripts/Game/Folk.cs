@@ -154,7 +154,7 @@ namespace AscendantDao.Game
 
         void Learn(JsonValue v)
         {
-            due = S(v, "traveller");
+            due = S(v, "traveller"); TownNews.Told(land, v, keeper);
             var here = new HashSet<string>();
             foreach (var j in v["people"].Items)
             {
@@ -294,7 +294,7 @@ namespace AscendantDao.Game
             }
             var crowd = Land.Now != null ? Land.Now.crowd : null; int i = crowd != null ? crowd.Beside(you, 2.2f) : -1;
             // Whoever stands behind a counter says so ("|keep"): the engine opens the trade with them, whatever they look like (src/steam/doors.ts).
-            if (i >= 0) { var one = new Thing { kind = "towns", id = land + "|" + crowd.looks[crowd.people[i].look].name + "|" + i + (crowd.people[i].act == Crowd.Act.Keep ? "|keep" : ""), one = i }; return Quiet(one) ? null : one; }
+            if (i >= 0) { var one = new Thing { kind = "towns", id = land + "|" + crowd.looks[crowd.people[i].look].name + "|" + i + (crowd.Acting(i) == Crowd.Act.Keep ? "|keep" : ""), one = i }; return Quiet(one) ? null : one; }
             Transform body; int number; string look = Doorway.Keeper(you, Counter, out body, out number);
             if (look == null) return Room(you);
             var keep = new Thing { kind = "towns", id = land + "|" + look + "|" + number + "|keep", body = body }; return Quiet(keep) ? null : keep;
@@ -387,7 +387,9 @@ namespace AscendantDao.Game
         void Show(JsonValue v, Thing t)
         {
             string toast = S(v, "toast"), says = S(v, "says"); var p = v["page"]; bool more = p != null && p.IsObject;
-            if (toast.Length > 0 && !more) keeper.Hud.Toast(toast, Reading(toast));
+            // Somebody takes them along: the page goes, and what is said on the way is said there.
+            var goes = v["goes"]; bool taken = t != null && goes != null && goes.IsObject; if (taken) more = false;
+            if (toast.Length > 0 && !more && !taken) keeper.Hud.Toast(toast, Reading(toast));
             if (toast.IndexOf("spirit stone", StringComparison.Ordinal) >= 0) SoundBook.Play("act.coins");
             if (t == null) return; // found by walking up to it: whatever is open stays open
             if (page != null) { keeper.Hud.Close(); page = null; }
@@ -395,15 +397,36 @@ namespace AscendantDao.Game
             if (says.Length > 0 || more) speaker = t.body != null ? t.body : t.who != null ? t.who.go != null ? t.who.go.transform : null : t.one >= 0 && Land.Now != null && Land.Now.crowd != null ? Land.Now.crowd.Shown(t.one) : null;
             if (t.who != null && (says.Length > 0 || more)) t.who.talks = Time.unscaledTime + (more ? 5f : Mathf.Min(6f, Reading(says)));
             if (more) Open(p, t, toast); else ask = 0f;
-            string bench = S(v, "bench"); if (bench.Length > 0 && !more) Acts.Bench(new Sites.Site { id = "room_" + bench + "_" + Mathf.RoundToInt(t.at.x) + "_" + Mathf.RoundToInt(t.at.z), kind = "bench", look = bench, name = "", at = t.at, stand = t.at, yaw = t.yaw, room = 1f, way = new Vector3[0] });
+            if (taken) { Crossing.Go(keeper, S(goes, "to"), S(goes, "by"), toast); return; }
+            string bench = S(v, "bench"); if (bench.Length == 0 || more) return; Vector3 at = t.at, stand = t.at; float yaw = t.yaw;
+            // At a new place one works where one stands, turned to whoever or whatever has the bench.
+            if (t.kind != "room") { stand = walker.transform.position; at = Before(t); var d = at - stand; if (d.x * d.x + d.z * d.z < 0.04f) at = stand + walker.transform.forward * 0.9f; d = at - stand; yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
+            Acts.Bench(new Sites.Site { id = "room_" + bench + "_" + Mathf.RoundToInt(stand.x) + "_" + Mathf.RoundToInt(stand.z), kind = "bench", look = bench, name = "", at = at, stand = stand, yaw = yaw, room = 1f, way = new Vector3[0] });
         }
+
+        /// <summary>Where whoever or whatever they are at stands: somebody's body, or a thing of a new place.</summary>
+        Vector3 Before(Thing t)
+        {
+            if (t.body != null) return t.body.position; if (t.who != null && t.who.go != null) return t.who.go.transform.position;
+            var s = t.kind == "spot" ? School.SeatAt(t.id, walker.transform.position) : null; return s != null ? s.at : walker.transform.position;
+        }
+
+        /// <summary>Seated where they stand, or on the stool or mat of a room that they asked at, as on a quiet seat (page.ts, "sits").</summary>
+        Sites.Site Seated(Thing t)
+        {
+            if (t.kind == "room" && RoomThings.Seat(t.id)) return new Sites.Site { id = "seat_room_" + Mathf.RoundToInt(t.at.x) + "_" + Mathf.RoundToInt(t.at.z), kind = "seat", look = "", name = "", at = t.at, stand = t.at, yaw = t.yaw, room = 1f, way = new Vector3[0] };
+            var p = walker.transform.position; return new Sites.Site { id = "seat_here_" + Mathf.RoundToInt(p.x) + "_" + Mathf.RoundToInt(p.z), kind = "seat", look = "", name = "", at = p, stand = p, yaw = walker.transform.eulerAngles.y, room = 1f, way = new Vector3[0] };
+        }
+
+        /// <summary>A page does not scroll: one with much to read is made wider, so that it is not drawn small to fit (Hud.Fit). Letters are counted, a line of them being a tenth of its width.</summary>
+        float Wide(JsonValue p) { int n = 0; foreach (var l in p["text"].Items) n += (l.AsString() ?? "").Length; float wide = n < 900 ? 900f : n < 1800 ? 1200f : 1500f, room = keeper.Hud.Root != null ? ((RectTransform)keeper.Hud.Root).rect.width - 60f : wide; return room > 600f ? Mathf.Min(wide, room) : wide; } // with large letters the screen holds less
 
         /// <summary>Long enough to be read twice over.</summary>
         static float Reading(string s) { return Mathf.Clamp(2.5f + s.Length * 0.055f, 4f, 18f); }
 
         void Open(JsonValue p, Thing t, string came)
         {
-            var hud = keeper.Hud; string sub = S(p, "sub"); var sheet = hud.OpenMenu(S(p, "title"), sub.Length > 0 ? sub : null, 900); page = sheet; pageOf = t.Key;
+            var hud = keeper.Hud; string sub = S(p, "sub"); var sheet = hud.OpenMenu(S(p, "title"), sub.Length > 0 ? sub : null, Wide(p)); page = sheet; pageOf = t.Key;
             if (came.Length > 0) hud.Line(sheet, came, Paper.Cinnabar);
             foreach (var l in p["text"].Items) if (l.AsString().Length > 0) hud.Line(sheet, l.AsString());
             foreach (var l in p["notes"].Items) hud.Aside(sheet, l.AsString());
@@ -419,14 +442,17 @@ namespace AscendantDao.Game
 
         void Answer(Thing t, string button)
         {
-            if (busy) return; busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks();
+            if (busy) return;
+            // Nobody is taken anywhere or sits down in a fight, and a fare must not be paid for it: so it is not asked at all.
+            if ((t.kind == "spot" || t.kind == "room") && (button.StartsWith("work:", StringComparison.Ordinal) || button.StartsWith("do:", StringComparison.Ordinal)) && Hunts.Here != null && Hunts.Here.Threatened) { keeper.Hud.Toast("Not while something is after you."); return; }
+            busy = true; busySince = Time.unscaledTime; if (t.who != null) walker.Speaks();
             Engine.Reply(t.kind, t.id, button, v =>
             {
-                busy = false; if (v != null) Show(v, t); Errand.Soon(); if (v == null || page != null) return;
+                busy = false; if (v != null) Show(v, t); Errand.Soon(); if (v == null || page != null || v.Has("goes")) return;
                 // At a new place: a seat is sat down on, and a bed is slept in till the hour the engine wakes them.
-                if (t.kind == "spot" && button == "sit") Acts.Sit(School.SeatAt(t.id, walker.transform.position)); else if (v.Has("wakes")) Bed.Until(keeper, F(v, "wakes"));
+                if (t.kind == "spot" && button == "sit") Acts.Sit(School.SeatAt(t.id, walker.transform.position)); else if (v.Has("wakes")) Bed.Until(keeper, F(v, "wakes")); else if (B(v, "sits")) Acts.Sit(Seated(t));
                 // On a stool or a mat of an ordinary room the engine has them cultivating already, and says so.
-                else if (t.kind == "room" && button.StartsWith("do:", StringComparison.Ordinal) && S(v, "toast").Length > 0 && S(v, "bench").Length == 0 && RoomThings.Seat(t.id)) Acts.Sit(new Sites.Site { id = "seat_room_" + Mathf.RoundToInt(t.at.x) + "_" + Mathf.RoundToInt(t.at.z), kind = "seat", look = "", name = "", at = t.at, stand = t.at, yaw = t.yaw, room = 1f, way = new Vector3[0] });
+                else if (t.kind == "room" && button.StartsWith("do:", StringComparison.Ordinal) && S(v, "toast").Length > 0 && S(v, "bench").Length == 0 && RoomThings.Seat(t.id)) Acts.Sit(Seated(t));
             });
         }
     }

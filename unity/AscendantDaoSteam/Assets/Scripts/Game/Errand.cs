@@ -55,23 +55,23 @@ namespace AscendantDao.Game
             if (Time.unscaledTime >= poll) { poll = Time.unscaledTime + (id.Length > 0 ? 0.7f : 2f); Engine.InHand(Take); }
             if (id.Length == 0) { Quiet(); Written(); Rings(); return; }
             var you = walker.transform.position;
-            if (Time.unscaledTime >= look) { look = Time.unscaledTime + 0.2f; Look(you); }
+            if (Time.unscaledTime >= look) { look = Time.unscaledTime + (Course ? 0.06f : 0.2f); Look(you); } // one may be past a mark of a course in less than that
             Rings();
             if (posts.Busy && (rig.Holding || !walker.enabled || Hunts.Here != null && Hunts.Here.Threatened)) posts.Break(this);
-            if (hud.MenuOpen || Stories.Speaking || Hunts.Here != null && Hunts.Here.Threatened) { if (hud.MenuOpen && Folk.Here != null && Folk.Here.PageOpen && Folk.Here.Speaker != null) spoke = did > 0; /* their own bag is nobody spoken to */ if (job != null && !hud.MenuOpen) Let(); posts.Rest(this); Quiet(); Written(); return; }
-            if (!posts.Tick(this)) { Reach(you); if (spot != null) Slipping(you); else Carry(); }
+            if (hud.MenuOpen || Stories.Speaking || Hunts.Here != null && Hunts.Here.Threatened) { HoldHand(!hud.MenuOpen && !Stories.Speaking); if (hud.MenuOpen && Folk.Here != null && Folk.Here.PageOpen && Folk.Here.Speaker != null) spoke = did > 0; /* their own bag is nobody spoken to */ if (job != null && !hud.MenuOpen) Let(); posts.Rest(this); Quiet(); Written(); return; }
+            if (ByHand) Hands(you); else if (!posts.Tick(this)) { Reach(you); if (spot != null) Slipping(you); else Carry(); }
             Prompt(); Written();
         }
 
         void Take(JsonValue v)
         {
             string was = id, now = v == null ? "" : Hunts.S(v, "id"), did_ = id + did + string.Join(",", open);
-            id = now; title = Hunts.S(v, "title"); asks = Hunts.S(v, "says"); holding = Hunts.S(v, "holding"); Spoils(v); did = (int)Hunts.F(v, "did"); of = (int)Hunts.F(v, "of");
+            id = now; title = Hunts.S(v, "title"); asks = Hunts.S(v, "says"); holding = Hunts.S(v, "holding"); Spoils(v); Clocks(v); did = (int)Hunts.F(v, "did"); of = (int)Hunts.F(v, "of");
             open.Clear(); if (v != null) foreach (var m in v["left"].Items) open.Add(m.AsString());
             float left = v == null ? -1f : Hunts.F(v, "seconds"); ends = left < 0f ? -1f : Time.unscaledTime + left;
             bool same = did_ == id + did + string.Join(",", open);
             if (!same) { look = 0f; stood = false; near = goal = null; marks.Clear(); }
-            if (id != was) { taken = Time.unscaledTime; last = null; Fresh(); refused.Clear(); Let(); posts.Down(this); if (id.Length > 0 && walker != null && walker.Drawn) walker.ToggleSword(); }
+            if (id != was) { taken = Time.unscaledTime; last = null; Fresh(); refused.Clear(); StopHand(); began = null; Let(); posts.Down(this); if (id.Length > 0 && walker != null && walker.Drawn) walker.ToggleSword(); }
             Opens(v); if (heldBack.Length == 0) return;
             // What the engine said to a mark is told now that it is known whether it counted. A thing not yet to be done is said once, not for as long as they stand there.
             if (!same || slip || refused.Add(toldOf)) hud.Toast(heldBack, Reading(heldBack)); heldBack = "";
@@ -87,7 +87,7 @@ namespace AscendantDao.Game
             Engine.Reply("task", id + "@" + School.Hour, "did:" + word, v =>
             {
                 heldBack = Hunts.S(v, "toast"); string said = heldBack; if (heldBack.IndexOf("spirit stone", StringComparison.Ordinal) >= 0) SoundBook.Play("act.coins");
-                Engine.InHand(now => { telling = -9f; slip = slips; Take(now); slip = false; After(word, said, slips); }); // until it is known what is open next, nothing more is told
+                Engine.InHand(now => { telling = -9f; slip = slips; Take(now); slip = false; After(word, said, slips); if (!slips && id.Length == 0 && walker != null) Crowd.Thank(walker.transform.position); }); // until it is known what is open next, nothing more is told
             });
             return true;
         }
@@ -111,10 +111,10 @@ namespace AscendantDao.Game
             foreach (var o in open)
             {
                 var m = School.MarkOf(id, o); if (m == null) continue; marks.Add(m); float d = Flat(m.at, you); if (d < best) { best = d; goal = m; }
-                Vector3 on; if (d < 60f && m.inside.Length == 0 && Underground.Now == null && (m.floor ? School.About(m.at, m.up, out on) : School.Level(m.at, 0f, out on))) m.at = on;
+                Vector3 on; if (d < 60f && m.inside.Length == 0 && Underground.Now == null && (m.floor ? Hung(m, out on) : School.Level(m.at, 0f, out on))) m.at = on;
             }
-            if (goal != null && best <= goal.reach && !School.Away(goal) && Mathf.Abs(goal.at.y - you.y) < (goal.floor && goal.up > 1f ? 1.7f : 3f)) near = goal; else { refused.Clear(); tried = ""; notYet = false; }
-            if (spot != null) Baits(you, near != null ? best : float.MaxValue);
+            if (goal != null && best <= goal.reach && !School.Away(goal) && AtHeight(goal, you)) near = goal; else { refused.Clear(); tried = ""; notYet = false; }
+            if (spot != null && !ByHand) Baits(you, near != null ? best : float.MaxValue);
         }
 
         /// <summary>What is done at a mark that asks for more than coming to it, or null: the words for it, how long, and how they hold themselves.</summary>
@@ -137,7 +137,7 @@ namespace AscendantDao.Game
                 if (job.t < job.lasts) return;
                 if (holding == "yoke") HandSound.Play(HandSound.Of.Splash, 0.5f); string mark = job.mark; bool wrong = job.wrong; Let(); if (!wrong) last = near ?? last; Tell(mark, wrong); return;
             }
-            if (goal == null || !Afoot && !(goal.ring && Mounted)) { Away(you); return; }
+            if (goal == null || !Afoot && !Through(goal)) { Away(you); return; }
             if (near != null && Work(near.id) == null && !Telling)
             {
                 // Once on coming there. If it was not yet time, again when the half hour has turned, or for the ring in the middle, which counts seconds, a little later: each telling writes a save.
@@ -172,11 +172,12 @@ namespace AscendantDao.Game
         /// <summary>The use key, pressed in the world. True when what is in hand took it.</summary>
         public static bool Press() { return Here != null && Here.Use(); }
         /// <summary>The strike key: only at the posts.</summary>
-        public static bool Strike() { return Here != null && Here.id.Length > 0 && !Here.hud.MenuOpen && Here.holding == "staff" && !Here.walker.Drawn && Here.posts.Press(Here); }
+        public static bool Strike() { if (Here != null && Here.Playing) return true; return Here != null && Here.id.Length > 0 && !Here.hud.MenuOpen && Here.holding == "staff" && !Here.walker.Drawn && Here.posts.Press(Here); }
 
         bool Use()
         {
-            if (id.Length == 0 || hud == null || hud.MenuOpen) return false; if (HallPosts.Asked(this) && (posts.Busy || Telling)) { posts.Press(this); return true; } if (job != null) return true; if (!said) return false;
+            if (id.Length == 0 || hud == null || hud.MenuOpen) return false; if (Playing) return true; if (ByHand) { if (!AtHand(walker.transform.position)) return false; BeginHand(); return true; }
+            if (HallPosts.Asked(this) && (posts.Busy || Telling)) { posts.Press(this); return true; } if (job != null) return true; if (!said) return false;
             if (HallPosts.Asked(this)) return posts.Press(this);
             if (!Afoot || walker.frozen || Telling) return false; var w = bait != null ? Wrong(bait) : near != null ? Work(near.id) : null; if (w == null) return false;
             if (w.till >= 0f) { Bed.Until(keeper, w.till); return true; }
@@ -187,6 +188,7 @@ namespace AscendantDao.Game
         {
             string line = null, under = null; bool key = true;
             if (HallPosts.Asked(this)) posts.Say(out line, out under);
+            else if (ByHand) { if (!Playing && AtHand(walker.transform.position)) { line = did > 0 ? "Go on" : BeginWord; under = best.Length > 0 ? "Your best: " + best : "How far can you get?"; } }
             else if (job != null) { line = job.word; key = false; }
             else if ((near != null || bait != null) && Afoot && !Telling) { var w = bait != null ? Wrong(bait) : Work(near.id); if (w != null) line = w.word; }
             if (line == null) { Quiet(); return; }
@@ -202,7 +204,7 @@ namespace AscendantDao.Game
         /// <summary>What is in hand, how far it is, the seconds, and which way the next mark lies. Under the compass, and gone with it all when nothing is in hand.</summary>
         void Written()
         {
-            bool on = id.Length > 0 && hud != null && !hud.MenuOpen;
+            Clock(); bool on = id.Length > 0 && hud != null && !hud.MenuOpen;
             if (words == null)
             {
                 if (!on || hud.Root == null) return; words = hud.Written(hud.Root, 19, Paper.Pale, FontStyle.Normal, TextAnchor.UpperRight); words.name = "In hand"; words.transform.SetAsFirstSibling();
@@ -212,7 +214,7 @@ namespace AscendantDao.Game
             if (words.gameObject.activeSelf != on) words.gameObject.SetActive(on);
             if (!on || Time.unscaledTime < write) return; write = Time.unscaledTime + 0.2f;
             var all = "<b>" + title + "</b>"; if (of > 0 && Time.unscaledTime < taken + 14f && asks.Length > 0 && asks.Length < 160) all += "\n" + asks;
-            if (of > 1) all += "\n" + did + " of " + of; if (ends >= 0f) all += "\n" + Mathf.Max(0, Mathf.CeilToInt(ends - Time.unscaledTime)) + " seconds";
+            if (of > 1 && !Course) all += "\n" + did + " of " + of; if (ends >= 0f) all += "\n" + Mathf.Max(0, Mathf.CeilToInt(ends - Time.unscaledTime)) + " seconds";
             if (goal != null) { float d = Flat(goal.at, walker.transform.position); bool off = School.Away(goal); if (off && goal.inside.Length == 0) all += "\nUp and outside"; else if (off || d > Mathf.Max(14f, goal.reach)) all += "\n" + (off ? "The way in: " : "") + Way(goal.at - walker.transform.position, d); }
             if (spot != null) all += Telltale(); if (all != shown) words.text = shown = all;
         }
@@ -231,7 +233,7 @@ namespace AscendantDao.Game
         /// <summary>A pale ring lies where each open mark is, on every setting: without it nobody would know where to go.</summary>
         void Rings()
         {
-            int n = 0; bool on = id.Length > 0 && walker != null;
+            int n = 0; bool on = id.Length > 0 && walker != null && !(ByHand && (Playing || did > 0)); // by hand its marks are rounds, and only the first is a place to go to
             if (on) foreach (var m in marks)
                 {
                     if (Flat(m.at, walker.transform.position) > 120f || m.at.y == 0f) continue; Transform t;
@@ -242,6 +244,7 @@ namespace AscendantDao.Game
                         if (glow == null) glow = new MaterialPropertyBlock(); glow.SetColor(HandMesh.Glow, Paper.Pale * 0.9f); r.SetPropertyBlock(glow); t = go.transform; if (n < rings.Count) rings[n] = t; else rings.Add(t);
                     }
                     var shape = m.ring ? HandMesh.Get("errand hoop", Hoop) : HandMesh.Get("errand ring", Ring); if (shapes[n].sharedMesh != shape) shapes[n].sharedMesh = shape;
+                    if (Course && !m.ring && m.up <= 0.3f && m.inside.Length == 0) { var pole = HandMesh.Get("course post", Post); if (shapes[n].sharedMesh != pole) shapes[n].sharedMesh = pole; t.SetPositionAndRotation(m.at, Quaternion.identity); t.localScale = Vector3.one; if (!t.gameObject.activeSelf) t.gameObject.SetActive(true); n++; continue; }
                     if (m.ring) { t.SetPositionAndRotation(m.at, Quaternion.Euler(0, float.IsNaN(m.yaw) ? 0f : m.yaw, 0)); t.localScale = Vector3.one * Mathf.Clamp(m.reach, 1.4f, 4f); if (!t.gameObject.activeSelf) t.gameObject.SetActive(true); n++; continue; }
                     bool top = !m.floor && m.id.StartsWith("top", StringComparison.Ordinal), post = !m.floor && m.id.StartsWith("post", StringComparison.Ordinal);
                     float wide = top ? 0.26f : post ? 0.55f : Mathf.Clamp(m.reach * 0.6f, 0.8f, 2.4f); wide *= 1f + 0.05f * Mathf.Sin(Time.time * 2.6f);

@@ -43,6 +43,9 @@ static class Program
             ("NVIDIA GeForce GTX 1060 6GB", 6052, false), ("NVIDIA GeForce RTX 4060 Laptop GPU", 7957, false), ("Intel(R) Arc(TM) B580 Graphics", 12216, false),
         }) Check("first drawing on " + card, FirstDrawing.Lighter(card, mb) ? "Lighter" : "High", lighter ? "Lighter" : "High");
 
+        HandTests.Run(Check); // the small games of a course done by hand
+        PeopleTests.Run(Check, args.Length > 1 ? args[1] : null); // the townspeople's days, posts and ways; with the kit's kit.json every room in it too
+
         foreach (var v in Read(vectors, "numbers.json").Items)
         {
             var hex = v["bits"].AsString();

@@ -52,8 +52,8 @@ namespace AscendantDao.Game
         const float By = 1.9f, Seen = 140f, Deck = 0.12f;
         readonly List<Ride> shown = new List<Ride>(); Ride near; bool from; bool aboard, said; Walker carried;
 
-        /// <summary>On the way: like being on the ferry.</summary>
-        public static bool Aboard { get { return Here != null && Here.aboard; } }
+        /// <summary>On the way: like being on the ferry. Being taken to another place counts as well (Crossing.cs).</summary>
+        public static bool Aboard { get { return Here != null && Here.aboard || Crossing.Out; } }
         public static bool Says { get { return Here != null && Here.said; } }
 
         /// <summary>A ride that is out to be seen, by its key ("place.id"), or null.</summary>

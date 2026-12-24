@@ -1,0 +1,111 @@
+// The new places in the packaged game, one after another: each work's button is pressed once, and what came of it is written down.
+//
+//   AscendantDao.exe -places -account <dir> -out <dir> [-only azureFoothills:crookedPine,azureFoothills:quietCourt] [-land azureFoothills] [-pages] [-shots]
+//
+// It runs on a save of its own, never on a player's: without -account it does nothing. It starts itself (Boots), so that nothing else has to know of it;
+// with a line in SaveCheck.cs like the others' it runs as "-savecheck places" as well.
+//
+// places-tour.txt: PASS or FAIL for what the program can judge; LOOK for what somebody has to read or see. Every place is walked into the way a ferry sets
+// people down (School.WaysInto), so that this is tried with it. A page is opened by the engine's own answer, not by walking up to everybody: whether
+// one can walk up to them is the folk check's matter.
+//
+// Never run yet: written without Unity, compiled only.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using AscendantDao.Crossplay;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace AscendantDao.Game
+{
+    public sealed class PlacesTour : MonoBehaviour
+    {
+        SaveKeeper k; Walker w; string dir; bool shots, pages; readonly List<string> said = new List<string>(); string file_;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boots()
+        {
+            var args = Environment.GetCommandLineArgs(); if (Array.IndexOf(args, "-places") < 0 || Array.IndexOf(args, "-savecheck") >= 0) return;
+            string to = Route.Arg("-out"); if (Route.Arg("-account") == null || to == null) { Debug.LogError("[PlacesTour] it wants -account and -out: it plays, and never on a player's own save"); return; }
+            var go = new GameObject("Places tour"); DontDestroyOnLoad(go); go.AddComponent<PlacesTour>().StartCoroutine(Begin(go.GetComponent<PlacesTour>(), Path.Combine(to, "places-tour.txt")));
+        }
+        static IEnumerator Begin(PlacesTour t, string file)
+        {
+            float end = Time.realtimeSinceStartup + 60f; SaveKeeper keeper = null; while (keeper == null && Time.realtimeSinceStartup < end) { keeper = FindAnyObjectByType<SaveKeeper>(); yield return null; }
+            if (keeper == null) { File.WriteAllText(file, "FAIL no save keeper in this scene\n"); Application.Quit(1); yield break; } yield return t.Run(keeper, file);
+        }
+
+        IEnumerator Until(Func<bool> so, float seconds) { float end = Time.realtimeSinceStartup + seconds; while (!so() && Time.realtimeSinceStartup < end) yield return null; }
+        IEnumerator Shot(string what) { if (!shots) yield break; ScreenCapture.CaptureScreenshot(Path.Combine(dir, "places-" + what.Replace(':', '-') + ".png")); yield return new WaitForSeconds(0.5f); }
+        void Say(bool good, string what) { said.Add((good ? "PASS " : "FAIL ") + what); File.WriteAllLines(file_, said); } // written as it goes: what was found is kept if the game stops
+        void Look(string what) { said.Add("LOOK " + what); File.WriteAllLines(file_, said); }
+        static string Short(string s) { s = (s ?? "").Replace("\n", " / "); return s.Length > 220 ? s.Substring(0, 217) + "..." : s; }
+
+        public IEnumerator Run(SaveKeeper keeper, string file)
+        {
+            k = keeper; w = k.rig.walker; file_ = file; dir = Path.GetDirectoryName(file); var args = Environment.GetCommandLineArgs(); shots = Array.IndexOf(args, "-shots") >= 0; pages = Array.IndexOf(args, "-pages") >= 0; if (k.rig.follow != null) k.rig.follow.handsOff = true;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus; yield return Until(() => k.Living && !k.rig.Holding, 180f);
+            if (!k.Living) { Say(false, "the engine is not running: " + (k.Engine != null ? k.Engine.Failure : "none")); Done(); yield break; }
+            yield return new WaitForSeconds(1.5f); k.Hud.CloseAll(); k.Engine.DismissAway(); k.clock.running = false; k.clock.hour = 10f;
+            var only = Route.Arg("-only"); var asked = only != null ? only.Split(',').Select(s => s.Trim()).Where(s => s.Length > 0).ToList() : null; var lands = asked != null ? asked.Select(s => s.Split(':')[0]).Distinct().ToList() : new List<string> { Route.Arg("-land") ?? TileStreamer.HereId };
+            foreach (string id in lands)
+            {
+                var gate = Array.Find(k.places, q => q.region == id && q.id == SaveKeeper.Arrival); if (gate == null) { Say(false, id + " has no way in: is it in this build?"); continue; }
+                if (TileStreamer.HereId != id || Land.Of(id) == null) { k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = gate.at, facing = gate.facing } }); yield return Until(() => !k.rig.Holding && TileStreamer.HereId == id && Land.Of(id) != null, 180f); w.enabled = true; }
+                yield return Until(() => School.Here != null && School.Here.Land_ == id, 30f); var land = Land.Of(id); if (land == null || School.Here == null || School.Here.Land_ != id) { Say(false, id + " did not come in"); continue; }
+                foreach (var s in land.spots) if (asked == null || asked.Contains(s.id)) yield return Visit(s.id);
+                if (asked != null) foreach (string a in asked) if (a.StartsWith(id + ":", StringComparison.Ordinal) && !land.spots.Any(s => s.id == a)) Say(false, a + " is not in this build of " + id);
+            }
+            Done();
+        }
+
+        IEnumerator Visit(string id)
+        {
+            var ways = School.WaysInto(id); if (ways == null) { Say(false, id + ": there is no way into it"); yield break; }
+            k.rig.Return(ways); yield return null; yield return Until(() => !k.rig.Holding, 120f); w.enabled = true; w.frozen = false; yield return new WaitForSeconds(1f); bool hot;
+            Say(!School.Off(id, w.transform.position), id + ": set down there: " + k.rig.Landed); Say(Waters.Over(w.transform.position, out hot) - w.transform.position.y < 0.3f, id + ": on dry ground"); yield return Shot(id);
+            JsonValue now = null; bool got = false; k.Engine.Spots(TileStreamer.HereId, 10f, v => { now = v; got = true; }); yield return Until(() => got, 15f); if (now == null) { Say(false, id + ": the engine told nothing of this land"); yield break; }
+            JsonValue here = null; foreach (var p in now["places"].Items) if (Hunts.S(p, "id") == id) here = p; if (here == null) { Look(id + ": the land knows it, the engine does not"); yield break; }
+            var all = new List<string>(); foreach (var p in here["people"].Items) all.Add(Hunts.S(p, "id")); foreach (var t in here["things"].Items) all.Add(t.AsString()); var place = School.Named(id);
+            foreach (string who in all.Where(q => !string.IsNullOrEmpty(q)))
+            {
+                Vector3 at; float yaw; bool thing, within; if (!School.Stood(place, who, w.transform.position.y, out at, out yaw, out thing, out within) && !within) Look(id + "." + who + ": the engine has it, and it has no spot to stand at that is in sight");
+                JsonValue page = null; got = false; k.Engine.Speak("spot", id + "." + who + "@" + School.Hour, v => { page = v != null ? v["page"] : null; if (v != null && page == null) said.Add("LOOK " + id + "." + who + " only says: " + Short(Hunts.S(v, "says") + Hunts.S(v, "toast"))); got = true; }); yield return Until(() => got, 15f);
+                if (!got) { Say(false, id + "." + who + ": no answer"); continue; } if (page == null || !page.IsObject) continue;
+                yield return Press(id, id + "." + who, page, 0);
+            }
+            k.Hud.CloseAll(); yield return null;
+        }
+
+        /// <summary>Each work on a page once, and the works behind "What else is there?" too.</summary>
+        IEnumerator Press(string place, string who, JsonValue page, int deep)
+        {
+            int letters = 0; foreach (var l in page["text"].Items) letters += (l.AsString() ?? "").Length; if (page["buttons"].Items.Count > 9 || letters > 3600) Look(who + ": a full page, " + page["buttons"].Items.Count + " rows and " + letters + " letters: is it still easy to read?");
+            foreach (var b in page["buttons"].Items)
+            {
+                string id = Hunts.S(b, "id"), label = Hunts.S(b, "label"); bool more = id.StartsWith("rows:", StringComparison.Ordinal) && id != "rows:0"; /* that one leads back */ if (!id.StartsWith("work:", StringComparison.Ordinal) && !more) continue;
+                if (!Hunts.B(b, "can")) { string under = Hunts.S(b, "under"); if (under.Length > 0) Look(who + " > " + label + ": not now: " + Short(under)); else Say(false, who + " > " + label + ": refused without a word"); continue; }
+                JsonValue came = null; bool got = false; var stood = w.transform.position; k.Engine.Reply("spot", who + "@" + School.Hour, id, v => { came = v; got = true; }); yield return Until(() => got, 15f); if (came == null) { Say(false, who + " > " + label + ": nothing came of it"); continue; }
+                var next = came["page"]; var goes = came["goes"]; string words = Short(Hunts.S(came, "toast") + Hunts.S(came, "says"));
+                if (more) { if (deep < 4 && next != null && next.IsObject) yield return Press(place, who, next, deep + 1); continue; }
+                if (goes != null && goes.IsObject)
+                {
+                    // Taken along, really: it is the one thing here that can put somebody in a river.
+                    string to = Hunts.S(goes, "to"); bool left = Crossing.Go(k, to, Hunts.S(goes, "by"), words); yield return Until(() => !Crossing.Out, 120f); yield return new WaitForSeconds(1f); bool hot;
+                    Say(left && !School.Off(to, w.transform.position) && Waters.Over(w.transform.position, out hot) - w.transform.position.y < 0.3f, who + " > " + label + ": taken to " + to + ": " + k.rig.Landed); yield return Shot("to-" + to);
+                    k.rig.Return(new List<Rig.Footing> { new Rig.Footing { at = stood, facing = 0f } }); yield return null; yield return Until(() => !k.rig.Holding, 60f); w.enabled = true; continue;
+                }
+                bool any = next != null && next.IsObject || words.Length > 0 || came.Has("wakes") || came.Has("bench") || Hunts.B(came, "sits"); Say(any, who + " > " + label + (any ? ": " + (next != null && next.IsObject ? "opens \"" + Hunts.S(next, "title") + "\" with " + next["buttons"].Items.Count + " rows" : came.Has("bench") ? "a bench, " + Hunts.S(came, "bench") : came.Has("wakes") ? "a night, until " + Hunts.F(came, "wakes") : Hunts.B(came, "sits") ? "sits down" : "") + (words.Length > 0 ? ": " + words : "") : ": an empty answer"));
+                if (pages && next != null && next.IsObject) foreach (var n in next["text"].Items) said.Add("       " + Short(n.AsString()));
+            }
+        }
+
+        void Done()
+        {
+            int bad = said.Count(s => s.StartsWith("FAIL", StringComparison.Ordinal)); said.Add((bad == 0 ? "ALL PASS" : bad + " FAILED") + ", " + said.Count(s => s.StartsWith("PASS", StringComparison.Ordinal)) + " passed, " + said.Count(s => s.StartsWith("LOOK", StringComparison.Ordinal)) + " to look at"); File.WriteAllLines(file_, said); Application.Quit(bad == 0 ? 0 : 1);
+        }
+    }
+}

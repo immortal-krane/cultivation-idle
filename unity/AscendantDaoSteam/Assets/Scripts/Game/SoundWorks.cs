@@ -58,6 +58,15 @@ namespace AscendantDao.Game
 
         // ------------------------------------------------------------ the hammer
 
+        void OnEnable() { WorkPost.Struck += Stroke; }
+        void OnDisable() { WorkPost.Struck -= Stroke; }
+        /// <summary>A stroke is seen at a forge out of doors (Crowd.cs): the hammer that was to ring in the next seconds rings with it, and no oftener.</summary>
+        void Stroke(Transform who, PostKind at)
+        {
+            if (at != PostKind.Forge || rig == null || (rig.walker.transform.position - who.position).sqrMagnitude > Hears * Hears || Underground.Now != null) return;
+            foreach (var w in forges) if (w.of != null && w.due < Time.time + 9f && (w.of.position - who.position).sqrMagnitude < w.size * w.size) { if (SoundBook.At("work.forge", who.position + who.forward * 0.6f + Vector3.up * 0.9f, SoundBook.Rank.Place)) w.due = Time.time + UnityEngine.Random.Range(5f, 16f); return; }
+        }
+
         void Hammer(Vector3 you, bool below)
         {
             if (below || Acts.Working && Acts.Here != null && Acts.Here.At != null && Acts.Here.At.look == "forging") return; // their own hammer is heard then
@@ -76,7 +85,7 @@ namespace AscendantDao.Game
             if (c != null && c.isActiveAndEnabled && c.people != null)
             {
                 int i = c.Beside(forge + Vector3.up * 0.4f, within); // whoever stands or sits there, never one who walks by
-                if (i >= 0 && (c.people[i].act == Crowd.Act.Keep || c.people[i].act == Crowd.Act.Crouch || c.people[i].act == Crowd.Act.Lift)) { var t = c.Shown(i); if (t != null) { at = t.position + t.forward * 0.6f; return true; } }
+                if (i >= 0 && (c.Acting(i) == Crowd.Act.Keep || c.Acting(i) == Crowd.Act.Crouch || c.Acting(i) == Crowd.Act.Lift)) { var t = c.Shown(i); if (t != null) { at = t.position + t.forward * 0.6f; return true; } }
             }
             var s = School.Here; if (s == null) return false;
             foreach (var p in s.All) foreach (var one in p.people)

@@ -30,3 +30,6 @@ Found by the helpers, to be settled before the handover. A line goes when it is 
 - Isles and Sands, for the layout: 425's blocked approach, 443's water, 449's boat by the waterside, the tower's floors, 429's street level. Ember: steps to the Throat from the Cinderforge side, Dewfield's lotus in the pond. Soul Valley: many places have no way on foot.
 - For the owner: 433 has no board with pieces to move (positions to judge, and opponents); 453's race is decided by skill and choices, not steered; no pearl exists as an item; Shen Gui at the Great Lamp says "We have not finished asking".
 - Not goods in the game yet: driftwood, salt, shore weeds, amber, eels, goose eggs, flour.
+- Beds: 38 have no way from the door only because `bed(...)` in the room scripts lacks `way=`; PEOPLE.md has file, line and steps for 31, the 7 upstairs want their stair. Then the rooms are exported again.
+- People: each sect's shares of the day (`SectDay.cs`) are a reading of `sects.ts`, for the owner to look at; no loom out of doors and no movement for work on a boat.
+- `HouseKinds.cs`, `HouseTrades.cs` and the houses' check are still being written.

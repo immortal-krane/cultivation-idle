@@ -171,7 +171,10 @@ namespace AscendantDao.Game
             if (family != null && (away < 12f || family.Count > 0)) family.Tick(In, plan.Shown);
         }
 
-        public bool Trading { get { var c = DayClock.Now; return c == null || DayClock.Within(c.hour, from, until); } }
+        public bool Trading { get { var c = DayClock.Now; return (c == null || DayClock.Within(c.hour, from, until)) && !Fallen; } }
+        /// <summary>A shop, a teahouse or an auction of a town that has fallen: shut until it is won back. Homes and inns still take people in.</summary>
+        public bool Fallen { get { return (kind == Kind.Shop || kind == Kind.Teahouse || use == "auction" || use == "auctionHouse") && TownNews.Down(transform.position, ref town); } }
+        string town;
 
         void Update()
         {

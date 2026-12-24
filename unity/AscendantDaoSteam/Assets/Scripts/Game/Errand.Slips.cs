@@ -26,6 +26,9 @@ namespace AscendantDao.Game
             { "breath", Way_.Breathes }, { "air", Way_.Breathes }, // nobody can dive: in the water it is wading, and one comes up by walking out
             { "soon", Way_.Stays }, { "stepped", Way_.Keeps }, { "wall", Way_.Keeps }, { "aground", Way_.Keeps }, { "lay", Way_.Stops },
             { "rippled", Way_.Runs }, { "jolted", Way_.Runs }, { "splashed", Way_.Runs }, { "stamped", Way_.Runs }, { "dragged", Way_.Runs }, { "thrown", Way_.Runs }, { "kicked", Way_.Runs }, { "cart", Way_.Runs },
+            // The second layer's words. What has no way of the body in it ("enough", "yellow", "nice") is not here, and is only told where the plan has something lying about for it.
+            { "flinched", Way_.Stays }, { "let", Way_.Stays }, { "hands", Way_.Stays }, { "late", Way_.Stops }, { "sat", Way_.Stops }, { "grounded", Way_.Keeps }, { "capsized", Way_.Falls },
+            { "tipped", Way_.Runs }, { "cracked", Way_.Runs }, { "clicked", Way_.Runs }, { "swung", Way_.Runs }, { "creaked", Way_.Runs }, { "shaken", Way_.Runs }, { "rattled", Way_.Runs }, { "struck", Way_.Runs }, { "torn", Way_.Runs }, { "bent", Way_.Runs }, { "trodden", Way_.Runs }, { "pricked", Way_.Runs },
             { "down", Way_.Drops }, { "dropped", Way_.Drops }, { "drew", Way_.Drops },
             { "spoke", Way_.Speaks }, { "quiet", Way_.Speaks }, { "aah", Way_.Speaks }, { "talked", Way_.Speaks }, { "laughed", Way_.Speaks },
             { "seen", Way_.Seen }, { "seen2", Way_.Seen }, { "caught", Way_.Seen }, { "chased", Way_.Seen }, { "heard", Way_.Seen },
@@ -73,7 +76,7 @@ namespace AscendantDao.Game
         /// <summary>What came of a word that was told. A slip that counted begins the part again, and may set them down elsewhere.</summary>
         void After(string word, string said, bool slips)
         {
-            notYet = !slips && said.StartsWith("Not yet", StringComparison.Ordinal); if (!slips) return;
+            notYet = !slips && said.StartsWith("Not yet", StringComparison.Ordinal); if (!slips || id.Length == 0) return; // a course by marks is over by it, and that is its result: they stay where they are
             if (said.Length == 0) { deaf.Add(word); return; }
             last = null; tried = ""; stood = false; runs = stops = waded = aside = 0f; Way_ way; Vector3 to;
             if (spot == null || !Slips.TryGetValue(word, out way) || way != Way_.Seen && way != Way_.Keeps && way != Way_.Falls) return;
@@ -87,8 +90,10 @@ namespace AscendantDao.Game
             float dt = Time.deltaTime; bool begun = Begun, under = Underground.Now != null; // under the ground no water of the land is over them, and no way is straight
             if (begun && spoke) { spoke = false; if (Slipped(Way_.Speaks)) return; }
             if (!begun) { runs = stops = waded = aside = 0f; return; }
+            if (Down(you, dt, under)) return; bool raised = Course ? last != null && last.up > 0.3f && goal != null && goal.up > 0.3f : last != null && last.up > 1f && goal != null && goal.up > 1f; // the posts of a course may be low
             bool hurries = walker.Speed >= 3.4f || walker.Flying; bool carries = holding.Length > 0 || spoils != null;
-            runs = hurries && carries ? runs + dt : 0f; if (runs > 0.5f && Slipped(Way_.Runs)) { runs = 0f; if (Held.Shape(holding) == "jar" || Held.Shape(holding) == "bowl" || holding == "yoke") HandSound.Play(HandSound.Of.Splash, 0.6f, 0.85f); return; }
+            if (Course && !ByMarks && !Full(Held.Shape(holding))) hurries = false; // against the clock one runs: only what can spill is spilt by it
+            runs = hurries && carries ? runs + dt : 0f; if (runs > 0.5f && Slipped(Way_.Runs)) { runs = 0f; if (Full(Held.Shape(holding))) HandSound.Play(HandSound.Of.Splash, 0.6f, 0.85f); return; }
             // The breath held: on dry ground hurrying loses it. In the water it is lost by walking out of it while there is more to do there.
             if (Word(Way_.Breathes) != null)
             {
@@ -97,8 +102,8 @@ namespace AscendantDao.Game
             }
             // On the way from one mark to the next they may stand for a breath, and no longer. At a mark they are waiting for something, or reading what was said at the last.
             stops = near == null && goal != null && !Early(goal) && !(last != null && Flat(last.at, you) <= last.reach + 1f) && walker.Speed < 0.3f ? stops + dt : 0f; if (stops > 4f && Slipped(Way_.Stops)) { stops = 0f; return; }
-            if ((holding.Length > 0 || spoils != null) && !NotYetTaken && (walker.Drawn || walker.riding != null || walker.Flying) && Slipped(Way_.Drops)) return;
-            bool hot; waded = !under && Waters.Over(you, out hot) - you.y > 0.75f ? waded + dt : 0f; bool below = last != null && goal != null && last.up > 1f && goal.up > 1f && last.at.y != 0f && you.y < Mathf.Min(last.at.y, goal.at.y) - 0.7f && near == null;
+            if ((holding.Length > 0 || spoils != null) && !NotYetTaken && (walker.Drawn || walker.riding != null || walker.Flying) && Slipped(Way_.Drops)) return; if (ByMarks) return; // what else ends such a course was looked at above
+            bool hot; waded = !under && !(Course && (Under(last) || Under(goal))) && Waters.Over(you, out hot) - you.y > 0.75f ? waded + dt : 0f; bool below = raised && last.at.y != 0f && you.y < Mathf.Min(last.at.y, goal.at.y) - (Course ? 0.3f : 0.7f) && near == null;
             if ((waded > 0.4f || below && walker.Speed < 6f) && Slipped(Way_.Falls)) { waded = 0f; return; }
             if (last == null || School.Away(last) || School.Away(goal) || under && !(goal != null && Flat(goal.at, last.at) < 8f)) { aside = 0f; return; }
             // Where they are to stay: as far as the plan says, or a few steps when what comes next is at the same place.
@@ -108,6 +113,8 @@ namespace AscendantDao.Game
             // And the way they are to keep to: straight from the last mark to the next, and some room beside it.
             aside = goal != null && Beside(last.at, goal.at, you) > Mathf.Max(9f, 0.18f * Flat(last.at, goal.at)) ? aside + dt : 0f; if (aside > 1.5f && Slipped(Way_.Keeps)) aside = 0f;
         }
+
+        static bool Full(string shape) { return shape == "jar" || shape == "bowl" || shape == "yoke"; }
 
         /// <summary>This part of it is under way: a mark of it is done, or they are waiting at the first. The last mark of the part before does not count.</summary>
         bool Begun { get { return did > 0 || last != null && open.Contains(last.id); } }
@@ -160,6 +167,7 @@ namespace AscendantDao.Game
         /// <summary>The work at a mark of a new place: waiting for an hour, what the thing in hand is for, or a choice among some that look alike.</summary>
         Job WorkAt(string mark)
         {
+            if (Course) return null; // one runs through its marks, whatever is in the hand
             School.Mark m; if (spot.marks.TryGetValue(mark, out m) && Early(m)) return new Job { mark = mark, till = m.wait, word = m.wait > 3f && m.wait < 12f ? "Rest here until the morning" : "Wait here until the evening" };
             if (NotYetTaken && mark == open[0]) return new Job { mark = mark, word = "Pick it up", lasts = 1.2f, pose = "Kneel", sound = HandSound.Of.Rustle };
             // A bell is hung where there is a hook for it, or at the end of its way; everywhere else it is only rung.
@@ -180,7 +188,7 @@ namespace AscendantDao.Game
             foreach (var m in spot.marks.Values)
             {
                 if (!Counts(m)) continue; School.Put(m); if (School.Away(m)) continue; float d = Flat(m.at, you); if (d < 60f && m.inside.Length == 0) { Vector3 on; if (School.About(m.at, m.up, out on)) m.at = on; }
-                if (d > m.reach || Mathf.Abs(m.at.y - you.y) > 3f) continue; if (m.zone) { if (Begun && Afoot) Tell(m.wrong, true); } else if (d < than) { than = d; bait = m; }
+                if (d > m.reach || Mathf.Abs(m.at.y - you.y) > 3f) continue; if (m.zone || Course) { if (Begun && Afoot) Tell(m.wrong, true); } else if (d < than) { than = d; bait = m; }
             }
         }
 

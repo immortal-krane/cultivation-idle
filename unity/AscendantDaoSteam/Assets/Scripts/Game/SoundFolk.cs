@@ -17,6 +17,11 @@ namespace AscendantDao.Game
         Rig rig; float look, next, seek; string spoke = ""; bool drawn; Crowd crowd;
         readonly Dictionary<int, float> rested = new Dictionary<int, float>(); readonly Dictionary<string, float> met = new Dictionary<string, float>(); readonly HashSet<string> beside = new HashSet<string>(); readonly Dictionary<Transform, Figure> figures = new Dictionary<Transform, Figure>();
 
+        void OnEnable() { Crowd.Speaks += Greets; }
+        void OnDisable() { Crowd.Speaks -= Greets; }
+        /// <summary>Somebody of the town looks up and greets them, or thanks them (Crowd.Regard.cs). There is one recording for both.</summary>
+        void Greets(Crowd of, int i, string what) { if (of != crowd || crowd == null) return; rested.Remove(i); if (Say(i, "greet", what == "thank" ? 1.2f : 1.05f)) next = Time.time + 6f; }
+
         void Update()
         {
             if (Time.time < look) return; look = Time.time + 0.2f;

@@ -35,6 +35,15 @@ namespace AscendantDao.Game
         readonly List<Call> calls = new List<Call>(); readonly List<int> places = new List<int>();
         Rig rig; Doorway house; string kind = ""; SoundLoop fire, murmur; float look, nextOf;
 
+        void OnEnable() { WorkPost.Struck += Stroke; }
+        void OnDisable() { WorkPost.Struck -= Stroke; }
+        /// <summary>A stroke of work is seen in the house one is in (Household.cs): the sound that was to come in the next seconds comes with it, from their hands. No more of them than without.</summary>
+        void Stroke(Transform who, PostKind at)
+        {
+            if (house == null || !house.Occupied || at != PostKind.Forge && at != PostKind.Stove || Acts.Working || Time.time < nextOf || !house.Inside(who.position)) return;
+            foreach (var c in calls) if (c.act == "stand" && c.due < Time.time + 9f && SoundBook.At(c.name, who.position + who.forward * 0.6f + Vector3.up * 0.9f, SoundBook.Rank.Place)) { c.due = Time.time + UnityEngine.Random.Range(c.least, c.most); nextOf = Time.time + 1.5f; return; }
+        }
+
         /// <summary>For the checks: what kind of house is heard now, or "".</summary>
         public static string Heard { get; private set; }
 

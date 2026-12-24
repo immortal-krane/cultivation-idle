@@ -7,7 +7,8 @@
 // They mind what happens round them: caught in the rain they run for home, a fight sends whoever has a door of their own
 // behind it for a minute while guards and keepers stand and watch, and heads turn for somebody who lands or draws a sword.
 //
-// Those who walk the open road by a roadside shelter wait out a storm in it (Crowd.Road.cs).
+// Those who walk the open road by a roadside shelter wait out a storm in it (Crowd.Road.cs). Meals at home, days off and evenings
+// out are Crowd.Day.cs; whom they greet is Crowd.Regard.cs.
 //
 // They are ordinary townsfolk with no names and nothing to say yet: those are for the shared engine later.
 using System;
@@ -19,7 +20,7 @@ namespace AscendantDao.Game
     public sealed partial class Crowd : MonoBehaviour
     {
         public enum Act { Walk, Stroll, Play, Chat, Keep, Wait, Sit, SitTalk, Guard, Crouch, Lift, Drill, Spar, Meditate }
-        enum Stage : byte { Home, Out, Work, Back }
+        enum Stage : byte { Home, Out, Work, Back, Trip, Visit, Return } // the last three: out at a place that is not their own
 
         [Serializable]
         public struct Person
@@ -32,6 +33,8 @@ namespace AscendantDao.Game
             public float from, until;
             /// <summary>Who they are talking to, serving or fighting (their number in `people`), or the first of their class; or -1.</summary>
             public int with;
+            /// <summary>What they work at, out of doors (Editor/OutdoorPosts.cs); None in a land built before it was told.</summary>
+            public PostKind post;
             /// <summary>Where they stand, or the closed round they walk (a point about every 2 m).</summary>
             public Vector3[] path;
             /// <summary>From path[0] to inside their door. Empty: nowhere to go, they leave when nobody sees.</summary>
@@ -52,7 +55,7 @@ namespace AscendantDao.Game
         public int MostLive { get; private set; }
         /// <summary>The figure drawn for a person, or null while they are too far off to be drawn (the autotest asks).</summary>
         public Transform Shown(int i) { return liveOf == null || liveOf[i] == null ? null : liveOf[i].body.go.transform; }
-        /// <summary>Home, Out, Work or Back (the autotest asks).</summary>
+        /// <summary>Home, Out, Work or Back, or Trip, Visit or Return (the autotest asks).</summary>
         public string Doing(int i) { return way[i].stage.ToString(); }
         public Vector3 Where(int i) { return Place(i); }
         /// <summary>At their place this hour with time for a word, drawn or not (the autotest asks): what `Beside` would find once they are drawn.</summary>
@@ -69,7 +72,7 @@ namespace AscendantDao.Game
             int best = -1; float most = within * within;
             foreach (var l in live)
             {
-                var p = people[l.id]; if (Moving(l.id) || p.act >= Act.Drill || looks[p.look].name.StartsWith("child")) continue;
+                var p = people[l.id]; if (Moving(l.id) || Acting(l.id) >= Act.Drill || looks[p.look].name.StartsWith("child")) continue;
                 var d = l.body.go.transform.position - at; if (Mathf.Abs(d.y) > 1.5f) continue; d.y = 0f; if (d.sqrMagnitude < most) { most = d.sqrMagnitude; best = l.id; }
             }
             return best;
@@ -78,16 +81,17 @@ namespace AscendantDao.Game
         /// <summary>Those to be seen inside their own house just now (Household.cs): they go out to work only when they have walked to its door.</summary>
         [NonSerialized] public readonly HashSet<int> kept = new HashSet<int>();
         /// <summary>It is time for somebody at home to set out.</summary>
-        public bool Called(int i) { return way[i].stage == Stage.Home && Due(i) && !Unsafe(i); }
+        public bool Called(int i) { return way[i].stage == Stage.Home && !Unsafe(i) && (Due(i) || outing[i] != null && outing[i].laid && Goes(i)); }
         /// <summary>Whether anybody drawn is walking by within `r` of a place: their door opens for them.</summary>
         public bool AnyoneAt(Vector3 at, float r)
         {
-            foreach (var l in live) if (way[l.id].stage == Stage.Out || way[l.id].stage == Stage.Back) if ((l.body.go.transform.position - at).sqrMagnitude < r * r) return true;
+            foreach (var l in live) if (Moving(l.id) && way[l.id].stage != Stage.Work) if ((l.body.go.transform.position - at).sqrMagnitude < r * r) return true;
+            foreach (var t in callers) if (t != null && (t.position - at).sqrMagnitude < r * r) return true;
             return false;
         }
 
         sealed class Body { public GameObject go; public Figure figure; public Renderer[] skins, all; public CapsuleCollider solid; }
-        sealed class Live { public int id, turn = -1; public Body body; public float yaw, side, until; public bool paused, talking, unseen; public string clip; public float rate = 1f, heedFrom, heed; }
+        sealed class Live { public int id, turn = -1; public Body body; public float yaw, side, until; public bool paused, talking, unseen; public string clip; public float rate = 1f, heedFrom, heed, speaks, owed; public bool glides; public Vector3 from, to; public Quaternion fromTurn, toTurn; }
         struct Way { public int leg; public float along; public Stage stage; }
 
         readonly List<Live> live = new List<Live>();
@@ -119,24 +123,22 @@ namespace AscendantDao.Game
             for (int i = 0; i < pool.Length; i++) pool[i] = new Stack<Body>();
             for (int i = 0; i < n; i++)
             {
-                var p = people[i];
-                float m = 0; for (int k = 1; k < p.home.Length; k++) m += Vector3.Distance(p.home[k - 1], p.home[k]);
-                lead[i] = m / Pace(p, Stage.Out) / (clock != null ? clock.HourSeconds : 60f);
-                Settle(i);
+                Led(i);
             }
-            began = lastLook = Time.time;
+            Days(); for (int i = 0; i < n; i++) Settle(i);
+            meWas = focus != null ? focus.position : Vector3.zero; began = lastLook = Time.time;
         }
 
         /// <summary>Everybody where the hour has them, with nobody on the road (the start, or a jump of the clock).</summary>
-        public void SettleAll() { if (way == null) return; for (int k = live.Count - 1; k >= 0; k--) Away(live[k]); for (int i = 0; i < people.Length; i++) { Settle(i); shed[i] = default(Shed); } AllUnder(); Array.Clear(fright, 0, fright.Length); alarm = 0f; nextLook = 0; began = Time.time; }
+        public void SettleAll() { if (way == null) return; for (int k = live.Count - 1; k >= 0; k--) Away(live[k]); if (focus != null) me = meWas = focus.position; walked = 0f; for (int i = 0; i < people.Length; i++) { Drop(i); made[i] = 0; Settle(i); shed[i] = default(Shed); near[i] = false; near[i] = Close(i); } AllUnder(); Array.Clear(fright, 0, fright.Length); alarm = 0f; nextLook = 0; began = Time.time; }
 
         void Settle(int i)
         {
-            var p = people[i];
-            way[i] = new Way { stage = DayClock.Within(Hour, p.from, p.until) ? Stage.Work : Stage.Home };
+            var p = people[i]; Planned(i);
+            way[i] = new Way { stage = Works(i, Hour) ? Stage.Work : Stage.Home };
             if (way[i].stage != Stage.Work || !Rounds(p)) return;
             float at = p.phase;
-            if (p.from != p.until && p.path.Length > 150)
+            if (Journey(p))
             {
                 // A journey that fills their day: as far along it as the hour says, so they are home again by the end.
                 float m = 0; for (int k = 0; k < p.path.Length; k++) m += Vector3.Distance(p.path[k], p.path[(k + 1) % p.path.Length]);
@@ -147,10 +149,10 @@ namespace AscendantDao.Game
         }
 
         static bool Rounds(Person p) { return p.act <= Act.Play && p.path.Length > 1; }
-        bool Moving(int i) { var s = way[i].stage; if (shed[i].part == Part.There) return false; return s == Stage.Out || s == Stage.Back || s == Stage.Work && Rounds(people[i]); }
+        bool Moving(int i) { var s = way[i].stage; if (shed[i].part == Part.There) return false; return s == Stage.Work ? Rounds(people[i]) : s != Stage.Home && s != Stage.Visit; }
         static float Pace(Person p, Stage s) { return s == Stage.Work && p.act == Act.Play ? 2.7f : p.slow ? 0.75f : 1.25f; }
         /// <summary>Time to be at it, counting the walk there.</summary>
-        bool Due(int i) { return !Frightened(i) && !RainedOff(i) && OnHours(i); }
+        bool Due(int i) { return !Frightened(i) && !RainedOff(i) && !Besieged(i) && OnHours(i); }
 
         // Measured on the clips' own feet (toes on the ground): the men's run is long, the robed and the old take shorter steps.
         static float Stride(string look)
@@ -177,7 +179,7 @@ namespace AscendantDao.Game
         bool Hurried(int i)
         {
             if (Rushing(i)) return true;
-            var s = way[i].stage; var p = people[i]; if (s != Stage.Back && (s != Stage.Work || !Rounds(p)) || !Frightened(i) && !RainedOff(i)) return false;
+            var s = way[i].stage; var p = people[i]; if (s != Stage.Back && s != Stage.Return && (s != Stage.Work || !Rounds(p)) || !Frightened(i) && !RainedOff(i)) return false;
             return s == Stage.Work || (Place(i) - p.home[p.home.Length - 1]).sqrMagnitude > 25f;
         }
 
@@ -192,7 +194,7 @@ namespace AscendantDao.Game
         {
             if (Weather.Here == null || Weather.Here.Soaking < 0.25f) return false;
             var p = people[i]; if (p.home.Length < 2 || p.path.Length > 150) return false;
-            bool idle = p.act == Act.Stroll || p.act == Act.Play || p.act == Act.Chat || p.act == Act.SitTalk || p.act == Act.Sit;
+            bool idle = Out(way[i].stage) || p.act == Act.Stroll || p.act == Act.Play || p.act == Act.Chat || p.act == Act.SitTalk || p.act == Act.Sit;
             return idle && Weather.Here.Soaking > 0.25f + 0.3f * Chance(i, 811);
         }
 
@@ -200,14 +202,14 @@ namespace AscendantDao.Game
         void Indoors()
         {
             var sky = Weather.Here; if (sky == null || sky.Settled == settled) return; settled = sky.Settled;
-            for (int i = 0; i < people.Length; i++) { if (way[i].stage == Stage.Home || !RainedOff(i)) continue; if (liveOf[i] != null) Away(liveOf[i]); way[i] = new Way { stage = Stage.Home }; }
+            for (int i = 0; i < people.Length; i++) { if (way[i].stage == Stage.Home || !RainedOff(i)) continue; if (liveOf[i] != null) Away(liveOf[i]); Stay(i); }
             AllUnder();
         }
 
         /// <summary>How many are out and about anywhere now, for the checks.</summary>
         public int Abroad { get { int n = 0; foreach (var w in way) if (w.stage != Stage.Home) n++; return n; } }
 
-        bool OnHours(int i) { var p = people[i]; return DayClock.Within(Hour, p.from, p.until) || DayClock.Within(Mathf.Repeat(Hour + lead[i], 24f), p.from, p.until); }
+        bool OnHours(int i) { Planned(i); return Works(i, Hour) || Works(i, Hour + lead[i]); }
 
         void Update()
         {
@@ -217,13 +219,22 @@ namespace AscendantDao.Game
             if (Time.time >= nextLook) { nextLook = Time.time + 0.25f; Indoors(); Notice(); LayRoads(); LookRound(); }
             Bring(Time.time - began < 4f ? 6 : 1);
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
-            for (int i = live.Count - 1; i >= 0; i--) Move(live[i], dt);
+            for (int i = live.Count - 1; i >= 0; i--) Step(live[i], dt);
+        }
+
+        /// <summary>The near ones in every frame. Those farther off are moved eight times a second (Care), and glide between where they were and where they are to be.</summary>
+        void Step(Live l, float dt)
+        {
+            float step; var act = Acting(l.id); if (far[l.id] <= Care.Full * Care.Full || act == Act.Drill || act == Act.Spar || l.clip == "Run") { l.glides = false; l.owed = 0f; Move(l, dt); return; }
+            var t = l.body.go.transform; if (!Care.Now(ref l.owed, dt, far[l.id], false, out step)) { if (l.glides) { float k = l.owed / Care.Beat; t.SetPositionAndRotation(Vector3.Lerp(l.from, l.to, k), Quaternion.Slerp(l.fromTurn, l.toTurn, k)); } return; }
+            if (l.glides) t.SetPositionAndRotation(l.to, l.toTurn); l.from = t.position; l.fromTurn = t.rotation; Move(l, step); l.to = t.position; l.toTurn = t.rotation;
+            l.glides = (l.to - l.from).sqrMagnitude > 1e-6f || Quaternion.Dot(l.fromTurn, l.toTurn) < 0.99999f; if (l.glides) t.SetPositionAndRotation(l.from, l.fromTurn);
         }
 
         // ------------------------------------------------------------------ what they notice
 
         static bool Heeding(Live l) { return Time.time >= l.heedFrom && Time.time < l.heed; }
-        static bool Turns(Person p) { return p.path.Length <= 150 && p.act != Act.Sit && p.act != Act.SitTalk && p.act < Act.Drill; } // travellers keep step with each other
+        bool Turns(int i) { var a = Acting(i); return people[i].path.Length <= 150 && a != Act.Sit && a != Act.SitTalk && a < Act.Drill; } // travellers keep step with each other
 
         /// <summary>Four times a second: a fight by you, a cut in the street, a sword drawn, a flyer setting off or coming down.</summary>
         void Notice()
@@ -248,7 +259,7 @@ namespace AscendantDao.Game
         {
             foreach (var l in live)
             {
-                if (way[l.id].stage != Stage.Work || Time.time < l.heed || !Turns(people[l.id]) || !Within(l, reach) || Chance(l.id, Mathf.FloorToInt(Time.time)) > 0.8f) continue;
+                if (!AtPlace(l.id) || Time.time < l.heed || !Turns(l.id) || !Within(l, reach) || Chance(l.id, Mathf.FloorToInt(Time.time)) > 0.8f) continue;
                 l.heedFrom = Time.time + 0.1f + 0.7f * Chance(l.id, 401); l.heed = l.heedFrom + 2.5f + 2.5f * Chance(l.id, 577);
             }
         }
@@ -260,23 +271,23 @@ namespace AscendantDao.Game
             foreach (var l in live)
             {
                 int i = l.id; if (!Within(l, reach)) continue;
-                bool goes = Shelters(i); if (way[i].stage == Stage.Out && goes) Back(l);
-                var s = way[i].stage; if (s != Stage.Work && s != Stage.Back) continue;
+                bool goes = Shelters(i); if ((way[i].stage == Stage.Out || way[i].stage == Stage.Trip) && goes) Back(i);
+                var s = way[i].stage; if (!AtPlace(i) && s != Stage.Back && s != Stage.Return) continue;
                 if (goes)
                 {
-                    if (s == Stage.Work && !Frightened(i)) { l.heedFrom = Time.time + 0.4f * Chance(i, 401); l.heed = l.heedFrom + 0.3f + 0.9f * Chance(i, 577); }
+                    if (AtPlace(i) && !Frightened(i)) { l.heedFrom = Time.time + 0.4f * Chance(i, 401); l.heed = l.heedFrom + 0.3f + 0.9f * Chance(i, 577); }
                     fright[i] = Time.time + 45f + 45f * Chance(i, 977);
                 }
-                else if (s == Stage.Work && Turns(people[i])) { if (Time.time >= l.heed) l.heedFrom = Time.time + 0.6f * Chance(i, 401); l.heed = Mathf.Max(l.heed, Time.time + 3f + 2f * Chance(i, 577)); }
+                else if (AtPlace(i) && Turns(i)) { if (Time.time >= l.heed) l.heedFrom = Time.time + 0.6f * Chance(i, 401); l.heed = Mathf.Max(l.heed, Time.time + 3f + 2f * Chance(i, 577)); }
             }
         }
 
         /// <summary>On the way to work: round on their heel and home again, from the very spot.</summary>
-        void Back(Live l)
+        void Back(int i)
         {
-            int i = l.id, n = people[i].home.Length, leg = n - 2 - way[i].leg; if (leg < 0) return;
+            int n = Legs(i), leg = n - 2 - way[i].leg; if (leg < 0) return;
             float len = Vector3.Distance(Point(i, way[i].leg), Point(i, way[i].leg + 1));
-            way[i] = new Way { stage = Stage.Back, leg = leg, along = Mathf.Max(0f, len - way[i].along) }; l.side = -l.side; l.paused = false;
+            way[i] = new Way { stage = way[i].stage == Stage.Trip ? Stage.Return : Stage.Back, leg = leg, along = Mathf.Max(0f, len - way[i].along) }; var l = liveOf[i]; if (l == null) return; l.side = -l.side; l.paused = false;
         }
 
         static float Flat(Vector3 d) { d.y = 0f; return d.magnitude; }
@@ -291,9 +302,9 @@ namespace AscendantDao.Game
         /// <summary>In a fright, with the danger still there and their way leading close by it (the check asks): they stand and wait.</summary>
         public bool Held(int i)
         {
-            if (Time.time >= alarm || !Frightened(i) || !Moving(i) || way[i].stage == Stage.Out) return false;
+            if (Time.time >= alarm || !Frightened(i) || !Moving(i) || way[i].stage == Stage.Out || way[i].stage == Stage.Trip) return false;
             var from = Place(i); float now = Flat(from - me), gone = 0f; if (now > alarmReach + 4f) return false;
-            int last = way[i].stage == Stage.Back ? people[i].home.Length - 1 : int.MaxValue;
+            int last = way[i].stage != Stage.Work ? Legs(i) - 1 : int.MaxValue;
             for (int k = way[i].leg + 1; k <= last && k < way[i].leg + 13 && gone < 16f; k++)
             {
                 var to = Point(i, k); var d = to - from; d.y = 0f; var o = me - from; o.y = 0f;
@@ -314,42 +325,57 @@ namespace AscendantDao.Game
             switch (way[i].stage)
             {
                 case Stage.Home:
-                    if (Due(i) && !Unsafe(i) && !kept.Contains(i) && (p.home.Length > 1 || loose)) way[i] = new Way { stage = p.home.Length > 1 ? Stage.Out : Stage.Work };
+                    if (Due(i) && !Unsafe(i) && !kept.Contains(i) && (p.home.Length > 1 || loose)) { Drop(i); way[i] = new Way { stage = p.home.Length > 1 ? Stage.Out : Stage.Work }; }
+                    else if (!Due(i)) { Plan(i); if (outing[i] != null && outing[i].laid && !Unsafe(i) && !kept.Contains(i)) way[i] = new Way { stage = Stage.Trip }; }
                     break;
                 case Stage.Work:
                     if (Due(i)) break;
                     if (p.home.Length < 2) { if (loose) way[i] = new Way { stage = Stage.Home }; }
                     else if (loose || !Rounds(p) || way[i].leg == 0 && way[i].along < 0.4f) way[i] = new Way { stage = Stage.Back }; // a walker turns off where the way home begins
                     break;
+                case Stage.Trip: if (Goes(i)) break; if (loose && way[i].leg < 2) Stay(i); else Back(i); break;
+                case Stage.Visit:
+                    // Until their evening is over, it rains, or the one whose place it is comes back.
+                    if (Goes(i) && !Comes(outing[i].post)) break;
+                    if (outing[i].laid || Time.time >= rested[i] && LayWay(i)) way[i] = new Way { stage = Stage.Return }; else if (loose) Stay(i);
+                    break;
             }
         }
 
-        void Arrive(int i) { way[i] = new Way { stage = way[i].stage == Stage.Out ? Stage.Work : Stage.Home }; }
+        bool Comes(int k) { var s = way[k].stage; return s == Stage.Work || s == Stage.Out; }
+
+        void Arrive(int i)
+        {
+            var s = way[i].stage; if (s == Stage.Return) Drop(i);
+            way[i] = new Way { stage = s == Stage.Out ? Stage.Work : s == Stage.Trip ? Stage.Visit : Stage.Home };
+        }
 
         // ------------------------------------------------------------------ who is drawn
 
         void LookRound()
         {
-            float since = (Time.time - lastLook) * (clock != null ? clock.Rate : 1f); lastLook = Time.time;
+            float real = Time.time - lastLook, since = real * (clock != null ? clock.Rate : 1f); lastLook = Time.time; Dawn(since); Regards(real); meWas = me;
             int cap = Settings.Preset == 0 ? most : mostLighter;
             wanted.Clear();
             for (int i = 0; i < people.Length; i++)
             {
-                var l = liveOf[i];
-                if (l == null)
+                var l = liveOf[i]; bool alone = l == null && refuge[i] < 0 && !near[i] && !kept.Contains(i);
+                if (alone) { if (!afresh && i % Care.Shares != share) continue; ByClock(i); }
+                else if (l == null)
                 {
                     Weigh(i); Turn(i, true);
                     if (Off(i)) Pass(i, Speed(i) * since);
                     else if (Moving(i)) { bool ended; Advance(i, Speed(i) * since * (way[i].stage == Stage.Work ? 0.85f : 1f), out ended); if (ended) Arrive(i); } // a round has its rests too
                 }
-                far[i] = (Place(i) - me).sqrMagnitude;
+                far[i] = (Place(i) - me).sqrMagnitude; near[i] = l != null || Close(i); if (near[i]) House(i);
                 if (l != null)
                 {
-                    if (people[i].home.Length < 2) Turn(i, OutOfSight(i));
+                    if (people[i].home.Length < 2 || way[i].stage == Stage.Visit) Turn(i, OutOfSight(i));
                     if (far[i] > hide * hide || way[i].stage == Stage.Home) Away(l);
                 }
                 else if (way[i].stage != Stage.Home && far[i] < show * show && Laid(i)) wanted.Add(i);
             }
+            afresh = false;
             // The nearest first, as many as there is room for.
             wanted.Sort(byDistance);
             int room = Mathf.Max(0, cap - live.Count);
@@ -376,12 +402,12 @@ namespace AscendantDao.Game
             for (int k = 0; k < wanted.Count && atOnce > 0; k++)
             {
                 int i = wanted[k];
-                bool atDoor = way[i].stage == Stage.Out && way[i].leg == 0 && way[i].along < 1f;
+                bool atDoor = (way[i].stage == Stage.Out || way[i].stage == Stage.Trip) && way[i].leg == 0 && way[i].along < 1f;
                 if (liveOf[i] != null || Time.time - began > 4f && !atDoor && !OutOfSight(i)) continue;
                 wanted.RemoveAt(k--); atOnce--;
                 var p = people[i];
                 var b = pool[p.look].Count > 0 ? pool[p.look].Pop() : Make(p.look);
-                var l = new Live { id = i, body = b, yaw = p.yaw };
+                var l = new Live { id = i, body = b, yaw = Faces(i), owed = Care.Beat * Chance(i, 71) };
                 var coats = looks[p.look].coats;
                 if (coats.Length > 0) foreach (var r in b.skins) r.sharedMaterial = coats[p.coat % coats.Length];
                 b.go.transform.localScale = Vector3.one * p.scale;
@@ -422,11 +448,15 @@ namespace AscendantDao.Game
 
         // ------------------------------------------------------------------ where they are
 
-        /// <summary>A point of the way they are on: their round at work (closed), or the way home, there or back.</summary>
+        /// <summary>How many points the way home or to a place has.</summary>
+        int Legs(int i) { return Out(way[i].stage) ? outing[i].way.Count : people[i].home.Length; }
+
+        /// <summary>A point of the way they are on: their round at work (closed), or the way home or to a place, there or back.</summary>
         Vector3 Point(int i, int k)
         {
             var p = people[i];
             if (way[i].stage == Stage.Work) return p.path[k % p.path.Length];
+            if (Out(way[i].stage)) { var o = outing[i].way; int m = o.Count; return o[way[i].stage == Stage.Return ? Mathf.Max(0, m - 1 - k) : Mathf.Min(m - 1, k)]; }
             int n = p.home.Length;
             return p.home[way[i].stage == Stage.Out ? Mathf.Max(0, n - 1 - k) : Mathf.Min(n - 1, k)];
         }
@@ -434,7 +464,7 @@ namespace AscendantDao.Game
         Vector3 Place(int i)
         {
             Vector3 along; if (Off(i)) return OffRoad(i, out along);
-            if (!Moving(i)) return people[i].path[0];
+            if (!Moving(i)) return Spot(i);
             return Vector3.MoveTowards(Point(i, way[i].leg), Point(i, way[i].leg + 1), way[i].along);
         }
 
@@ -442,7 +472,7 @@ namespace AscendantDao.Game
         bool Advance(int i, float by, out bool ended)
         {
             bool closed = way[i].stage == Stage.Work, passed = false; ended = false;
-            int n = closed ? people[i].path.Length : people[i].home.Length;
+            int n = closed ? people[i].path.Length : Legs(i);
             way[i].along += by;
             for (int guard = 0; guard < n; guard++)
             {
@@ -469,8 +499,8 @@ namespace AscendantDao.Game
         {
             var p = people[i]; if (Off(i)) return RestingOff(i);
             if (Hurried(i)) return p.slow ? "Walk" : "Run";
-            if (way[i].stage != Stage.Work) return p.slow ? "Stroll" : "Walk";
-            switch (p.act)
+            if (!AtPlace(i)) return p.slow ? "Stroll" : "Walk";
+            switch (Acting(i))
             {
                 case Act.Walk: return "Walk";
                 case Act.Stroll: return "Stroll";
@@ -512,24 +542,24 @@ namespace AscendantDao.Game
             if (Off(i)) { toMe.y = me.y - at.y; MoveOff(l, p, t, toMe, near, dt); return; }
             if (moving) { Walk(l, p, t, toMe, near, dt); return; }
 
-            l.side = 0f;
-            t.position = Vector3.MoveTowards(at, p.path[0], dt);
-            float want = p.yaw;
-            if (Heeding(l)) { want = YawTo(at, me, l.yaw); Do(l, "Stand"); }
+            l.side = 0f; var act = Acting(i); int partner = Partner(i);
+            t.position = Vector3.MoveTowards(at, Spot(i), dt);
+            float want = Faces(i);
+            if (Heeding(l)) { want = YawTo(at, me, l.yaw); Do(l, Time.time < l.speaks ? "Talk" : "Stand"); }
             // Whoever minds a stall or a door turns to you when you come up.
-            else if ((p.act == Act.Keep || p.act == Act.Wait) && near < 2.6f && Mathf.Abs(me.y - at.y) < 1.5f) { l.talking = true; want = Mathf.Atan2(toMe.x, toMe.z) * Mathf.Rad2Deg; Do(l, "Talk"); }
+            else if ((act == Act.Keep || act == Act.Wait) && near < 2.6f && Mathf.Abs(me.y - at.y) < 1.5f) { l.talking = true; want = Mathf.Atan2(toMe.x, toMe.z) * Mathf.Rad2Deg; Do(l, "Talk"); }
             else
             {
                 if (l.talking) { l.talking = false; l.until = Time.time + 3f; }
-                if (p.act == Act.Drill || p.act == Act.Spar) Practise(l, p);
-                else if (p.with >= 0 && way[p.with].stage == Stage.Work && !Rounds(people[p.with])) Together(l, p);
+                if (act == Act.Drill || act == Act.Spar) Practise(l, p);
+                else if (partner >= 0) Together(l, act, partner);
                 else
                 {
-                    Do(l, p.act == Act.SitTalk ? "Sit" : Resting(i));
-                    if ((p.act == Act.Keep || p.act == Act.Lift) && Time.time > l.until)
+                    Do(l, act == Act.SitTalk ? "Sit" : Resting(i));
+                    if ((act == Act.Keep || act == Act.Lift) && Time.time > l.until)
                     {
-                        if (l.until > 0f) l.body.figure.Once(p.act == Act.Lift ? "Lift" : "Use", 0.25f);
-                        l.until = Time.time + 8f + 9f * Chance(i, Mathf.FloorToInt(Time.time));
+                        var at_ = Posted(i); if (l.until > 0f && l.body.figure.Once(act == Act.Lift ? "Lift" : "Use", 0.25f) && at_ != PostKind.None) WorkPost.Strike(t, at_);
+                        float beat = Posts.Beat(at_); l.until = Time.time + beat + (beat + 1f) * Chance(i, Mathf.FloorToInt(Time.time));
                     }
                 }
             }
@@ -538,14 +568,14 @@ namespace AscendantDao.Game
         }
 
         /// <summary>Two people talk by turns: one speaks while the other listens, and a keeper now and then sees to the goods.</summary>
-        void Together(Live l, Person p)
+        void Together(Live l, Act act, int with)
         {
-            int low = Mathf.Min(l.id, p.with);
+            int low = Mathf.Min(l.id, with);
             int turn = Mathf.FloorToInt(Time.time / (4.5f + 3f * Chance(low, 3)) + low * 0.37f);
-            bool speaks = turn % 2 == 0 == (l.id == low), sits = p.act == Act.SitTalk || p.act == Act.Sit;
+            bool speaks = turn % 2 == 0 == (l.id == low), sits = act == Act.SitTalk || act == Act.Sit;
             Do(l, sits ? (speaks ? "SitTalk" : "Sit") : speaks ? "Talk" : "Wait", 0.5f);
             if (turn == l.turn) return;
-            if (l.turn >= 0 && p.act == Act.Keep && !speaks && Chance(low, turn) < 0.45f) l.body.figure.Once("Use", 0.25f);
+            if (l.turn >= 0 && act == Act.Keep && !speaks && Chance(low, turn) < 0.45f) l.body.figure.Once("Use", 0.25f);
             l.turn = turn;
         }
 
@@ -556,7 +586,7 @@ namespace AscendantDao.Game
         void Practise(Live l, Person p)
         {
             Do(l, "SwordReady", 0.2f);
-            bool bout = p.act == Act.Spar; int first = p.with < 0 ? l.id : bout ? Mathf.Min(l.id, p.with) : p.with;
+            bool bout = Acting(l.id) == Act.Spar; int first = p.with < 0 ? l.id : bout ? Mathf.Min(l.id, p.with) : p.with;
             float beat = bout ? 1.7f : 2.1f, time = (Time.time + 9f * Chance(first, 5)) / beat - (bout ? 0f : p.phase * 0.05f); int n = Mathf.FloorToInt(time); float into = (time - n) * beat;
             bool strikes = !bout || n / 2 % 2 == 0 == (l.id == first), alone = bout && way[p.with].stage != Stage.Work; int k = bout ? (n % 7 == 6 ? 7 : (n * 3 + n / 4) % 4) : n % Form.Length;
             if (Form[k] == null || alone) return;
@@ -589,7 +619,7 @@ namespace AscendantDao.Game
             // Looking at what is going on; and nobody runs close by it, though their round or their way home would take them there.
             if (working && Heeding(l) || Held(i))
             {
-                Do(l, "Stand", 0.25f); l.yaw = Mathf.LerpAngle(l.yaw, YawTo(t.position, me, l.yaw), 1f - Mathf.Exp(-5f * dt));
+                Do(l, Time.time < l.speaks ? "Talk" : "Stand", 0.25f); l.yaw = Mathf.LerpAngle(l.yaw, YawTo(t.position, me, l.yaw), 1f - Mathf.Exp(-5f * dt));
                 t.SetPositionAndRotation(Vector3.MoveTowards(t.position, Place(i) + right * l.side, 3f * dt), Quaternion.Euler(0, l.yaw, 0)); return;
             }
             if (p.act == Act.Play && working && !quick)
@@ -620,11 +650,11 @@ namespace AscendantDao.Game
             }
             l.paused = false;
             // Step aside for you; wait for somebody slower right in front.
-            float aside = 0f; bool held = false;
-            if (near < 3f && Vector3.Dot(toMe, fwd) > -0.4f)
+            float aside = 0f, room = rushing ? 1.35f : 0.95f; bool held = false; // sooner and wider for one who runs
+            if (near < (rushing ? 7f : 3f) && Vector3.Dot(toMe, fwd) > -0.4f)
             {
                 float lane = Vector3.Dot(toMe, right) + l.side;
-                if (Mathf.Abs(lane) < 0.95f) aside = lane > 0 ? lane - 0.95f : lane + 0.95f;
+                if (Mathf.Abs(lane) < room) aside = lane > 0 ? lane - room : lane + room;
             }
             for (int k = 0; k < live.Count && !held; k++)
             {
@@ -638,7 +668,7 @@ namespace AscendantDao.Game
                     else if (!Hurried(o.id)) { aside = 0.7f; break; }
                 }
             }
-            l.side = Mathf.MoveTowards(l.side, aside, dt * (quick ? 2.2f : 1.1f));
+            l.side = Mathf.MoveTowards(l.side, aside, dt * (quick || rushing && aside != 0f ? 2.2f : 1.1f));
             bool ended = false;
             bool passed = !held && Advance(i, Speed(i) * dt, out ended);
             if (ended) { Arrive(i); return; }

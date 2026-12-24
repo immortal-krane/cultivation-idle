@@ -12,6 +12,8 @@ import { RIVALS } from '../data/rivals';
 import { ELDERS } from '../data/sectElders';
 import { TERROR_BY_REGION } from '../data/terrors';
 import { WANDERERS } from '../data/wanderers';
+import { SETTLEMENT_BY_REGION } from '../data/settlements';
+import { walkDay } from '../engine/systems/known';
 import { wandererToday } from '../engine/systems/roads';
 import { upgradeRaw } from '../engine/save';
 import { SAVE_VERSION, type GameState } from '../engine/state';
@@ -66,6 +68,34 @@ describe('the people, landmarks and secrets of the Steam world', () => {
     expect(all.filter((p) => p.kind === 'elder').map((p) => p.id).sort()).toEqual(old.sort());
     for (const p of all) if (p.kind === 'cast') expect(homeOf(p.id)).toBe(p.land);
     for (const id of old) expect(speak('elder', id).says).toMatch(/^“.+”$/);
+  });
+
+  it('tells how the towns of a land are today: a festival, an enemy at the gate, a fallen town, who knows them, and the day', () => {
+    const towns = (land: string) => { const { feast, siege, fallen, known, day: d } = JSON.parse(steam.folk(land)); return { feast, siege, fallen, known, day: d }; };
+    const now = Date.now(), azure = SETTLEMENT_BY_REGION.azureFoothills.id, marsh = SETTLEMENT_BY_REGION.blackwindMarsh.id;
+    vi.setSystemTime(Date.parse('2026-11-15T12:00:00Z'));
+    open();
+    const quiet = { feast: '', siege: false, fallen: false, known: [], day: walkDay(state()) };
+    for (const land of LANDS) expect(towns(land)).toEqual(quiet);
+    vi.setSystemTime(Date.parse('2026-12-19T12:00:00Z'));
+    expect(towns('azureFoothills')).toEqual({ ...quiet, feast: 'solstice' });
+    vi.setSystemTime(now);
+    open((s) => {
+      s.invasion.active = { kind: 'beasts', townId: azure, regionId: 'azureFoothills', force: ['jadeRabbit'], startedAt: now, endsAt: now + 3_600_000 };
+      s.invasion.fallen[marsh] = now + 3_600_000;
+      s.known.people = { 'azureFoothills:room.farming.homes': { met: 3, day: 1 }, 'azureFoothills:room.fishing.homes': { met: 2, day: 1 }, 'blackwindMarsh:room.town.homes': { met: 9, day: 1 }, yunQingxuan: { met: 9, day: 1 } };
+    });
+    expect(towns('azureFoothills')).toMatchObject({ siege: true, fallen: false, known: ['farming'] });
+    expect(towns('blackwindMarsh')).toMatchObject({ siege: false, fallen: true, known: ['town'] });
+    vi.setSystemTime(now + 3_600_001);
+    expect(towns('blackwindMarsh').fallen).toBe(false);
+  });
+
+  it('has the same sect in each land as the Unity client, whose disciples live by it', () => {
+    const cs = readFileSync('unity/AscendantDaoSteam/Assets/Scripts/Core/SectDay.cs', 'utf8');
+    const held = Object.values(REGION_MAP_BY_ID).filter((r) => r.heldBy).map((r) => `${r.id} ${r.heldBy}`);
+    expect([...cs.matchAll(/case "(\w+)": return "(\w+)";/g)].map((m) => `${m[1]} ${m[2]}`).sort()).toEqual(held.sort());
+    for (const h of held) expect(cs).toContain(`case "${h.split(' ')[1]}": return new SectRule(`);
   });
 
   it('finds a landmark by walking onto it, once, only in the land the save counts them in, and lets it be read again', () => {

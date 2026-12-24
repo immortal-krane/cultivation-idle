@@ -50,6 +50,10 @@ namespace AscendantDao.Game
             internal string run; internal bool awake; internal JsonValue told; internal readonly HashSet<string> there = new HashSet<string>(), gone = new HashSet<string>();
             internal readonly List<One> people = new List<One>(); internal readonly List<Thing> things = new List<Thing>(); internal readonly List<Room> rooms = new List<Room>();
             internal readonly Dictionary<string, Mark> marks = new Dictionary<string, Mark>(); internal readonly List<Ride> rides = new List<Ride>();
+            /// <summary>Of a place that moves (School.Roams.cs): which stop it is set up at, which it should be at, and what its plan has of them.</summary>
+            internal string stop = "", want = "", text; internal Vector3 pivot, laidMiddle, laidAt; internal readonly Dictionary<string, Stop> stops = new Dictionary<string, Stop>(); internal readonly List<Rig.Footing> ways = new List<Rig.Footing>();
+            /// <summary>What the layout has to say of beds, animals and finished orders (Kept.cs), and the engine's last word on who is here.</summary>
+            internal readonly Dictionary<string, JsonValue> kept = new Dictionary<string, JsonValue>(); internal JsonValue last;
             public IEnumerable<Mark> Marks { get { return marks.Values; } }
         }
 
@@ -72,7 +76,7 @@ namespace AscendantDao.Game
         internal List<Place> All { get { return places; } }
         public IEnumerable<Mark> AllMarks { get { foreach (var p in places) { Open(p); foreach (var m in p.marks.Values) yield return m; } } }
 
-        void Awake() { Here = this; }
+        void Awake() { Here = this; gameObject.AddComponent<Kept>(); }
         void OnDestroy() { if (Here == this) Here = null; Rest(); }
 
         /// <summary>Out of the land: whoever was drawn goes, and what is known of the places stays.</summary>
@@ -101,7 +105,7 @@ namespace AscendantDao.Game
         static void Open(Place p)
         {
             if (p.run == null) return; var run = p.run; p.run = null;
-            try { Read(p, JsonValue.Parse(run)); }
+            try { var v = JsonValue.Parse(run); Read(p, v); Roaming(p, v, run); }
             catch (System.Exception e) { Debug.LogError("[School] the plan of " + (p.name.Length > 0 ? p.name : "a school") + " cannot be read: " + e.Message); p.people.Clear(); p.things.Clear(); p.rooms.Clear(); p.marks.Clear(); p.rides.Clear(); }
             Tell(p);
         }
@@ -180,7 +184,7 @@ namespace AscendantDao.Game
             Ask(); var you = walker.transform.position; float h = keeper.clock.hour;
             for (int i = 0; i < places.Count; i++)
             {
-                var place = places[i]; bool near = Close(place, you); if (!near && !place.awake) continue;
+                var place = places[i]; bool near = !Going(place) && Close(place, you); if (!near && !place.awake) continue;
                 if (near) Open(place);
                 bool any = false; foreach (var p in place.people) { Live(place, p, you, h, !near); any |= p.body != null; }
                 place.awake = near || any;
@@ -195,11 +199,12 @@ namespace AscendantDao.Game
             if (p.body == null)
             {
                 if (far || p.absent || p.now == null || p.now.room.Length > 0 || Indoors(place, p) != null) return;
-                p.slip = 0f; p.next = Time.time + 2f + (p.id[0] & 7);
+                p.slip = 0f; p.next = Time.time + 2f + (p.id.Length > 0 ? p.id[0] & 7 : 3);
                 var t = p.now; p.body = new Folk.Person { kind = place.kind, id = p.id, look = p.look, at = t.at, yaw = t.yaw, level = t.up, rest = Clip(t.does), still = t.walk != null || Clip(t.does) != null || t.does == Watching, turn = t };
             }
             p.body.leaving = far || p.absent || p.body.turn != p.now;
             if (p.body.leaving && p.body.rest == "Walk") p.body.rest = null; // the way is done, and they stand there until nobody looks
+            if (Home(p, p.body.leaving && !far && !p.absent)) { p.body = null; return; } // or home, whoever has nowhere to be now (School.Home.cs)
             if (!p.body.leaving && p.now.walk != null) Along(p, h, you);
             Folk.Here.Draw(p.body, you);
             if (p.body.go == null) { if (p.body.leaving) p.body = null; return; }
@@ -226,7 +231,7 @@ namespace AscendantDao.Game
         {
             keeper.Engine.Spots(of, (float)hourOf * 0.5f, v =>
             {
-                if (v == null || of != land || !v.Has("places")) return;
+                if (v == null || of != land || !v.Has("places")) return; Roams(v); Kept.Told(of, v);
                 foreach (var j in v["places"].Items) foreach (var p in places) if (p.Spot && p.name == Hunts.S(j, "id")) { p.told = j; if (p.run == null) Tell(p); }
             });
         }
@@ -234,7 +239,7 @@ namespace AscendantDao.Game
         /// <summary>What the engine said last of a place, laid over its people and things. Whoever it does not name is not here.</summary>
         static void Tell(Place p)
         {
-            var j = p.told; if (j == null) return; p.told = null;
+            var j = p.told ?? p.last; if (j == null) return; p.told = null; p.last = j;
             foreach (var one in p.people) { if (one.id.Length == 0) continue; one.absent = true; foreach (var q in j["people"].Items) if (Hunts.S(q, "id") == one.id) { one.absent = false; if (one.look.Length == 0) one.look = Hunts.S(q, "look"); } }
             foreach (var t in p.things) t.shut = !Names(j, "things", t.id) && !Names(j, "hints", t.id);
             p.there.Clear(); p.gone.Clear(); if (j.Has("there")) foreach (var q in j["there"].Items) p.there.Add(q.AsString()); if (j.Has("gone")) foreach (var q in j["gone"].Items) p.gone.Add(q.AsString());
@@ -244,7 +249,7 @@ namespace AscendantDao.Game
         /// <summary>Whether an object that is there or not by what they did is there now: 1 there, 0 not, -1 nobody has said yet (Changed.cs).</summary>
         public static int Shows(string place, string id)
         {
-            if (Here != null) foreach (var p in Here.places) if (p.name == place) { if (p.run != null && p.told != null) { Open(p); } return p.there.Contains(id) ? 1 : p.gone.Contains(id) ? 0 : -1; }
+            if (Here != null) foreach (var p in Here.places) if (p.name == place) { if (p.run != null && p.told != null) { Open(p); } if (id.StartsWith("stop:", System.StringComparison.Ordinal)) return AtStop(p, id); if (id.StartsWith("kept.", System.StringComparison.Ordinal)) return Kept.Shows(place, id); return p.there.Contains(id) ? 1 : p.gone.Contains(id) ? 0 : -1; }
             return -1;
         }
 

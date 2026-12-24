@@ -21,12 +21,17 @@ import { ELDER_BY_ID, eldersOf } from '../data/sectElders';
 import { SECT_BY_ID } from '../data/sects';
 import { wornTitle } from '../data/titles';
 import { UNLOCK_BY_KEY } from '../data/unlocks';
+import { SETTLEMENT_BY_REGION } from '../data/settlements';
+import { wallClock } from '../engine/clock';
 import type { Game } from '../engine/game';
 import { amount } from '../engine/numText';
 import type { GameState, OpportunityInstance } from '../engine/state';
 import { affinity, courtCheck, giftableQty, giftCheck, giftTaste, isKnown, timeCheck } from '../engine/systems/companions';
 import { activeCompanions, beastName } from '../engine/systems/beasts';
 import { hasFoundLandmark, hasFoundSecret, reachLandmark } from '../engine/systems/explore';
+import { festivalNow } from '../engine/systems/festivals';
+import { townFallen } from '../engine/systems/invasion';
+import { walkDay } from '../engine/systems/known';
 import { currentRegionId, isTravelling } from '../engine/systems/map';
 import { natalSpares } from '../engine/systems/natal';
 import { canAfford, choiceCost, describeCheck, fillText } from '../engine/systems/opportunities';
@@ -46,6 +51,7 @@ import { roomHome, roomNear, roomPress } from './doorRoom';
 import { spotHome, spotNear, spotPress } from './doorSpot';
 import { tuneHome, tuneNear, tunePress } from './doorTune';
 import { doorAt, doorClosed, doorPage, doorPress, ownPage, ownPress } from './doors';
+import { STORY_DAYS } from './rooms/run';
 import { came, chronicled, plain, refused, shut, type Button, type Came, type Near, type Page } from './page';
 import { steamWords } from './words';
 
@@ -113,6 +119,21 @@ function met(s: GameState, land: string): OpportunityInstance | undefined {
   return s.opportunities.inbox.find((o) => spoken?.land === land && o.uid === spoken.uid) ?? (def ? s.opportunities.inbox.find((o) => o.id === def.id) : undefined);
 }
 
+/**
+ * How the towns of a land are today, for the days of those who live there (Unity: TownNews.cs, Crowd.Day.cs): the festival, an enemy before
+ * its settlement or that one fallen, the towns whose families have opened a door to them on enough days, and which day it is.
+ */
+function townsToday(s: GameState, land: string): object {
+  const now = wallClock(), home = SETTLEMENT_BY_REGION[land]?.id, known = new RegExp(`^${land}:room\\.(.+)\\.homes$`);
+  return {
+    feast: festivalNow(now)?.def.id ?? '',
+    siege: !!home && s.invasion.active?.townId === home,
+    fallen: !!home && townFallen(s, home, now),
+    known: Object.keys(s.known.people).filter((k) => s.known.people[k].met >= STORY_DAYS).flatMap((k) => known.exec(k)?.[1] ?? []),
+    day: walkDay(s),
+  };
+}
+
 /** Everybody with a name who is in this land today, the traveller's kind, and the finds already made: what the client draws, and no more. */
 export function folkIn(g: Game, land: string): object {
   const s = g.state;
@@ -126,6 +147,7 @@ export function folkIn(g: Game, land: string): object {
       ...(sect ? eldersOf(sect) : []).map((e) => ({ kind: 'elder', id: e.id, role: e.role, woman: e.gender === 'female', from: ELDER_HOURS[0], until: ELDER_HOURS[1] })),
     ],
     traveller: met(s, land)?.id ?? (def && wandererWaiting(s, land) ? def.id : ''),
+    ...townsToday(s, land),
   };
 }
 

@@ -1,6 +1,7 @@
 // The people inside one building while its room is in (Doorway.cs): those of the crowd whose own door this is, once they
 // have come home, and a few who keep the house. They eat and sit by day, cook before meals, and at night lie in the beds:
-// never more of them than there are beds. In a shop somebody keeps the counter; in the teahouse guests come and go. The
+// never more of them than there are beds. Each has a day of their own (Core/DayPlan.cs), and does what they do at the thing it is
+// done at: the cook at the stove, the smith at the forge (WorkPost.cs). In a shop somebody keeps the counter; in the teahouse guests come and go. The
 // sect's halls have a place for each of those who work or study there (a place's `look`), and its refectory has mealtimes.
 using System.Collections.Generic;
 using UnityEngine;
@@ -18,6 +19,7 @@ namespace AscendantDao.Game
             public int own = -1; // the one place in here that is theirs
             public int claim = -1; // of a new place's people, in an ordinary house: where they are now (Claim)
             public int at = -1, going = -1, leg; public bool leaving; public float phase;
+            public Trade trade; public bool idle = true, cooks, plans, young, duties; public DayTurn[] day; public int turns, made; public readonly List<Vector3> route = new List<Vector3>(); public float stroke; // their day (Plan)
         }
 
         /// <summary>What the household goes by: the building's frame, what it is for, its hours and its door.</summary>
@@ -39,7 +41,7 @@ namespace AscendantDao.Game
         readonly House door; readonly RoomPlan plan; readonly Crowd crowd;
         readonly List<Person> people = new List<Person>();
         readonly List<int> beds = new List<int>(), seats = new List<int>(), stoves = new List<int>();
-        int counter = -1;
+        readonly Posts posts; readonly string does; readonly Doorway front; int counter = -1; bool triedBeds;
         float next;
         static readonly string[] Stay = { "oldWoman", "townswoman", "oldMan", "townsman", "washerwoman" };
         static readonly string[] Guests = { "scholar", "townsman", "merchant", "oldMan", "townswoman", "monk", "discipleMale", "discipleFemale" };
@@ -68,6 +70,7 @@ namespace AscendantDao.Game
                 (act == "sleep" ? beds : act == "sit" ? seats : stoves).Add(i);
                 if (act == "keep") { counter = i; stoves.Remove(i); }
             }
+            front = door.frame.GetComponent<Doorway>(); does = WorkPost.UseOf(front, door); posts = WorkPost.Of(plan, does);
             var rnd = new System.Random(door.seed);
             if (door.kind == Doorway.Kind.Teahouse)
             {
@@ -102,8 +105,12 @@ namespace AscendantDao.Game
             // Those who stay in, then everybody in the crowd with this door of their own, while there are beds.
             bool dorm = door.use == "dorm"; int staying = door.use == "guard" ? 0 : dorm ? 1 : Mathf.Min(beds.Count, 1 + rnd.Next(2));
             for (int i = 0; i < staying; i++) Add(rnd, dorm ? OfTheSect[rnd.Next(2)] : Stay[rnd.Next(Stay.Length)], 0f, 0f);
-            if (door.kind == Doorway.Kind.Shop) people[0].keeps = true;
-            Neighbours();
+            if (door.kind == Doorway.Kind.Shop) { if (people.Count == 0) Add(rnd, "townswoman", door.from, door.until); var k = people[0]; k.keeps = true; k.idle = false; k.from = door.from; k.until = door.until; k.trade = does == "workshop" ? Trade.Smith : does == "herbs" ? Trade.Pharmacist : Trade.Shopkeeper; }
+            Neighbours(); int cook = door.kind == Doorway.Kind.Shop && people.Count > 1 ? 1 : 0; if (people.Count > cook) people[cook].cooks = true; // the keeper is busy
+            foreach (var p in people) p.plans = true;
+            // A workshop's own hand: at the forge by day, and at home elsewhere at night.
+            bool forge = false; for (int i = 0; i < posts.Count; i++) forge |= posts.Kind(i) == PostKind.Forge || posts.Kind(i) == PostKind.Bench;
+            if (does == "workshop" && forge && door.from != door.until) { var hand = Add(rnd, "porter", door.from + 0.2f + 0.6f * (float)rnd.NextDouble(), door.until - 0.3f - 0.8f * (float)rnd.NextDouble()); hand.trade = Trade.Smith; hand.idle = false; hand.plans = true; }
         }
 
         /// <summary>Everybody of the crowd whose own door this is, while there are beds.</summary>
@@ -113,7 +120,7 @@ namespace AscendantDao.Game
             {
                 var p = crowd.people[i];
                 if (door.inside == null || p.home.Length < 2 || !door.inside(p.home[p.home.Length - 1])) continue;
-                people.Add(new Person { look = p.look, coat = p.coat, scale = p.scale, id = i, phase = p.phase });
+                people.Add(new Person { look = p.look, coat = p.coat, scale = p.scale, id = i, phase = p.phase, trade = crowd.TradeOf(i), young = crowd.looks[p.look].name.StartsWith("youth") });
             }
         }
 
@@ -177,11 +184,11 @@ namespace AscendantDao.Game
         {
             string does = School.Does(p.who, visit); if (does == null) return -1;
             string act = does == "sleeps" ? "sleep" : does == "sits" ? "sit" : does == "keeps" ? "keep" : "stand";
-            if (p.claim >= 0 && plan.places[p.claim].act == act) return p.claim; // where they were
+            int kept = Taken(); if (p.claim >= 0 && p.claim != kept && plan.places[p.claim].act == act) return p.claim; // where they were
             int any = -1;
             for (int i = 0; i < plan.places.Length; i++)
             {
-                string own = plan.places[i].act; if (own == "use" || own == "sleep" && act != "sleep" || own == "keep" && act != "keep" || people.Exists(q => q != p && q.who != null && q.claim == i)) continue;
+                string own = plan.places[i].act; if (i == kept || own == "use" || own == "sleep" && act != "sleep" || own == "keep" && act != "keep" || people.Exists(q => q != p && q.who != null && q.claim == i)) continue;
                 if (own == act) return i; if (any < 0) any = i;
             }
             return any;
@@ -200,14 +207,24 @@ namespace AscendantDao.Game
                 var place = plan.places[i]; string[] may; if (!Looks.TryGetValue(place.look, out may)) may = OfTheSect; string look = may[rnd.Next(may.Length)];
                 bool always = place.act == "sleep" || door.use == "quarters"; // a patient; an elder at home
                 var p = Add(rnd, look, always ? 0f : place.act == "keep" ? door.from : 6f + (float)rnd.NextDouble() * 2.5f, always ? 0f : place.act == "keep" ? door.until : 18f + (float)rnd.NextDouble() * 3f);
-                p.own = i;
+                p.own = i; if (place.act == "keep" && (does == "library" || does == "scriptures" || does == "study" || does == "archive")) { p.trade = Trade.Librarian; p.idle = false; p.plans = true; }
+                // The sect's own in its halls are at one duty after another there, and out at meals. Whoever is ill, at table, in a cavern or in their rooms stays as they are.
+                else if ((place.look == "disciple" || place.look == "sword") && !always && place.act != "keep" && System.Array.IndexOf(Apart, door.use) < 0) { p.duties = p.plans = true; p.idle = false; }
             }
+        }
+
+        static readonly string[] Apart = { "refectory", "cavern", "infirmary", "dorm", "quarters" };
+        /// <summary>Where a disciple is in one of the sect's halls: at a free place for the duty of the hour, else at their own. Nobody takes a place that is kept for another sort of person.</summary>
+        int OnDuty(Person p, int k)
+        {
+            int at = posts.Seek(k, Posts.Wants(Trade.Disciple, Does_(p)), p.own); if (at < 0) return Take(k, p.own); string look = plan.places[at].look;
+            return at == p.own || string.IsNullOrEmpty(look) || look == "disciple" || look == "sword" ? at : Take(k, p.own);
         }
 
         Person Add(System.Random rnd, string look, float from, float until)
         {
             var p = new Person { look = System.Array.FindIndex(crowd.looks, l => l.name == look), coat = rnd.Next(3), scale = 0.97f + 0.06f * (float)rnd.NextDouble(), phase = (float)rnd.NextDouble(), from = from, until = until };
-            if (p.look < 0) p.look = 0;
+            if (p.look < 0) p.look = 0; p.young = look.StartsWith("youth"); p.trade = DayPlan.TradeOf(look, false);
             people.Add(p); return p;
         }
 
@@ -230,7 +247,10 @@ namespace AscendantDao.Game
         bool Home(Person p)
         {
             if (p.id >= 0) return crowd.Doing(p.id) == "Home" && !crowd.Called(p.id);
+            if (p.plans && p.keeps) return true; // they live over the shop
+            if (p.plans && p.idle && Does_(p) == Game.Does.Feast) return false; // out with everybody else
             if (p.who != null) return true; // their hours are the school's
+            if (p.duties && !SectDay.Duty(Does_(p))) return false; // at a meal, in bed, or at the feast
             if (DayClock.Now == null) return true;
             float h = DayClock.Now.hour, late = p.phase * 0.5f; // in ones and twos to a meal, not all at the stroke of the bell
             if (p.own >= 0 && door.use == "refectory" && plan.places[p.own].act == "sit") return DayClock.Within(h, 6f + late, 8f + late) || DayClock.Within(h, 11.5f + late, 13.3f + late) || DayClock.Within(h, 17.5f + late, 19.3f + late);
@@ -240,23 +260,61 @@ namespace AscendantDao.Game
         /// <summary>Where each should be at this hour; -1: nowhere (there is no more room).</summary>
         int Wanted(int k)
         {
-            if (visit == null) return Usual(k); if (people[k].who != null) return people[k].claim;
-            int at = Usual(k); if (at >= 0) foreach (var q in people) if (q.who != null && q.claim == at) return -1; return at;
+            int kept = Taken(); if (visit == null) { int usual = Usual(k); return usual >= 0 && usual == kept ? -1 : usual; } if (people[k].who != null) return people[k].claim;
+            int at = Usual(k); if (at >= 0 && at == kept) return -1; if (at >= 0) foreach (var q in people) if (q.who != null && q.claim == at) return -1; return at;
         }
+
+        /// <summary>The bed the cultivator has paid for here, or -1 (Kept.cs): nobody else lies in it, and whoever had it has another roof tonight.</summary>
+        int Taken()
+        {
+            if (Time.time >= takenAsked) { takenAsked = Time.time + 1.5f; int b = beds.Count == 0 ? -1 : Kept.BedIn(door.frame.position, door.kind, beds.Count); taken = b < 0 ? -1 : beds[b]; }
+            return taken;
+        }
+        int taken = -1; float takenAsked;
 
         int Usual(int k)
         {
-            var p = people[k]; float h = DayClock.Now != null ? DayClock.Now.hour : 10f;
-            if (School.Keeps(door.use)) return Lodged(k, h);
+            var p = people[k]; float h = DayClock.Now != null ? DayClock.Now.hour : 10f; bool fallen = front != null && front.Fallen; // no trade in a fallen town
+            if (School.Keeps(door.use)) return Lodged(k, h); if (fallen && door.kind != Doorway.Kind.Shop) return -1;
+            if (p.own >= 0 && p.trade == Trade.Librarian && p.plans) { int at = posts.Seek(k, Posts.Wants(p.trade, Does_(p)), k); return at >= 0 ? at : Take(k, p.own); } // between the desk and the shelves
+            if (p.duties) return OnDuty(p, k);
             if (p.own >= 0) return door.use == "quarters" && beds.Count > 0 && DayClock.Within(h, 21.75f, 5.5f) ? beds[0] : p.own;
             if (door.kind == Doorway.Kind.Teahouse) return p.keeps ? counter : k - 1 < seats.Count ? seats[k - 1] : -1;
             if (door.kind == Doorway.Kind.Inn) { if (p.keeps) return counter; return DayClock.Within(h, 21.75f, 6.5f) ? beds[k - 1] : k - 1 < seats.Count ? seats[k - 1] : -1; }
-            if (p.keeps && counter >= 0 && DayClock.Within(h, door.from, door.until)) return counter;
-            if (DayClock.Within(h, 21.75f, 6f)) return k < beds.Count ? beds[k] : -1;
-            bool cooking = DayClock.Within(h, 6f, 7.5f) || DayClock.Within(h, 11f, 12.5f) || DayClock.Within(h, 17f, 18.5f);
-            int first = door.kind == Doorway.Kind.Shop && people.Count > 1 ? 1 : 0; // the keeper is busy
-            if (k == first && cooking && stoves.Count > 0) return stoves[0];
-            return k < seats.Count ? seats[k] : k - seats.Count < stoves.Count ? stoves[k - seats.Count] : -1;
+            if (p.keeps && counter >= 0 && !fallen && DayClock.Within(h, door.from, door.until)) { posts.Claim(counter, k); return counter; }
+            // By their own day, at the thing it is done at; what is taken, or cannot be reached, is left for the next best.
+            var now = DayPlan.Answer(Does_(p), true, false, false); // whoever would be out among people and is here has stayed in
+            if (fallen && now == Game.Does.Work) now = Game.Does.Home;
+            if (now == Game.Does.Sleep) { int bed = k < beds.Count ? beds[k] : -1; return bed >= 0 && !posts.Barred(bed) && (posts.Holder(bed) < 0 || posts.Holder(bed) == k) ? Take(k, bed) : posts.Seek(k, Posts.Wants(p.trade, now)); }
+            if (p.young && now != Game.Does.Work && now != Game.Does.Cook) { int stands = posts.Seek(k, Upright, k); if (stands >= 0) return stands; } // the young have no way of sitting down yet
+            return posts.Seek(k, Posts.Wants(p.trade, now), k + (int)(p.phase * 7f));
+        }
+        static readonly PostKind[] Upright = { PostKind.Stand, PostKind.Altar, PostKind.Shelf, PostKind.Goods, PostKind.Stove };
+        int Take(int k, int i) { posts.Claim(i, k); return i; }
+
+        /// <summary>What they do at this hour. Those of the crowd have their day from it; the others get one here, a new one when the day is new.</summary>
+        Does Does_(Person p)
+        {
+            if (p.id >= 0) return crowd.Does(p.id); float h = DayClock.Now != null ? DayClock.Now.hour : 10f;
+            if (p.day == null || p.made != crowd.Today) { if (p.day == null) p.day = new DayTurn[DayPlan.Most]; p.made = crowd.Today; p.turns = DayPlan.Make(new DayOf { trade = p.trade, seed = unchecked((uint)door.seed * 31u + (uint)(p.phase * 65536f)), idle = p.idle, from = p.from, until = p.until, keeps = !p.duties, lunches = p.duties, plain = p.trade != Trade.Librarian && !p.duties, rule = p.duties ? crowd.Rule : default(SectRule), cooks = p.cooks }, crowd.Feasts ? DayKind.Festival : DayKind.Ordinary, p.day, 0); }
+            return DayPlan.At(p.day, 0, p.turns, h);
+        }
+
+        /// <summary>Before each look round: what nobody may use now, and what those with names have.</summary>
+        void Sort()
+        {
+            if (!triedBeds) { if (beds.Count == 0) triedBeds = true; else { var why = WorkPost.BedsOf(plan, front != null ? front.room : plan.name); if (why != null) { triedBeds = true; foreach (int b in beds) if (why[b] != null) { unreached.Add(b); posts.Bar(b, true); Debug.Log("[Household] nobody sleeps in bed " + b + " of " + door.frame.name + ": " + why[b]); } } } }
+            int mine = Taken(); if (mine != barred) { if (barred >= 0 && !unreached.Contains(barred)) posts.Bar(barred, false); barred = mine; if (mine >= 0) posts.Bar(mine, true); }
+            for (int k = 0; k < people.Count; k++) { var p = people[k]; if (p.who != null && p.claim >= 0) posts.Claim(p.claim, k); else if (p.own >= 0 && !p.plans) posts.Claim(p.own, k); else if (p.who != null || !Home(p)) posts.Leave(k); }
+        }
+        int barred = -1; readonly List<int> unreached = new List<int>();
+
+        /// <summary>A stroke of work now and then, at the forge, the stove, the counter or the shelves, while you are there to see it.</summary>
+        void Labour(Person p)
+        {
+            if (Time.time < p.stroke || p.at < 0 || p.going >= 0 || p.leaving) return; bool first = p.stroke == 0f; p.stroke = Time.time + 3.5f + 5f * Mathf.Repeat(p.phase * 7.3f + Time.time * 0.37f, 1f); if (first || !p.plans) return;
+            var kind = posts.Kind(p.at); if (plan.places[p.at].act == "sit" || kind != PostKind.Forge && kind != PostKind.Stove && kind != PostKind.Counter && kind != PostKind.Shelf && kind != PostKind.Goods) return;
+            var now = Does_(p); if (now != Game.Does.Work && now != Game.Does.Cook && now != Game.Does.Chores) return; if (p.figure.Once("Use", 0.25f)) WorkPost.Strike(p.go.transform, kind);
         }
 
         public void Tick(bool youAreIn, bool shown)
@@ -265,6 +323,7 @@ namespace AscendantDao.Game
             bool look = Time.time >= next; if (look) next = Time.time + 0.4f;
             if (look && room == null && School.Keeps(door.use)) Lodge(new System.Random(door.seed));
             if (look && !School.Keeps(door.use)) Visits();
+            if (look && !School.Keeps(door.use)) Sort();
             for (int k = 0; k < people.Count; k++)
             {
                 var p = people[k];
@@ -272,11 +331,14 @@ namespace AscendantDao.Game
                 {
                     int want = Home(p) ? Wanted(k) : -1;
                     if (p.id >= 0) { if (want >= 0) crowd.kept.Add(p.id); else if (p.at < 0 && p.going < 0) crowd.kept.Remove(p.id); }
-                    if (want != (p.going >= 0 ? p.going : p.at) && !(p.leaving && want < 0)) Change(p, want, youAreIn);
+                    if (want != (p.going >= 0 ? p.going : p.at) && !(p.leaving && want < 0) && !(youAreIn && p.route.Count > 0)) // once on the way across the room, they get there
+                    {
+                        Change(p, want, youAreIn); if (!School.Keeps(door.use) && p.at >= 0 && p.going < 0 && !p.leaving && p.at != want) posts.Claim(p.at, k); // not in front of you: so nobody else has their place yet
+                    }
                 }
                 if (p.go == null) continue;
                 foreach (var r in p.all) r.enabled = shown;
-                if (p.going >= 0 || p.leaving) Walk(p, dt);
+                if (p.going >= 0 || p.leaving) Walk(p, dt); else if (youAreIn && shown && p.go.activeSelf) Labour(p);
             }
         }
 
@@ -286,7 +348,7 @@ namespace AscendantDao.Game
         void Change(Person p, int want, bool youAreIn)
         {
             if (want >= 0 && p.go == null) { if (made == Time.frameCount) { next = 0f; return; } made = Time.frameCount; } // one body a frame, in the whole street
-            p.leaving = false; p.going = -1;
+            p.leaving = false; if (p.going >= 0) { p.going = -1; p.route.Clear(); }
             if (want < 0)
             {
                 if (youAreIn && p.at >= 0 && Ground(p.at) && p.go != null) { p.leaving = true; p.leg = plan.places[p.at].way.Length; Stand(p); return; }
@@ -294,6 +356,8 @@ namespace AscendantDao.Game
                 Away(p); return;
             }
             if (youAreIn && p.at < 0 && Ground(want)) { Body(p); p.going = want; p.leg = 0; p.go.transform.position = World(plan.places[want].way[0]); Stand(p); return; }
+            // Across the room before your eyes: back the way they would leave by, as far as the two ways are one, and on. Not out of a bed or into one.
+            if (youAreIn && p.at >= 0 && p.go != null && Ground(p.at) && Ground(want) && plan.places[p.at].act != "sleep" && plan.places[want].act != "sleep" && WorkPost.Between(plan.places[p.at], plan.places[want], p.route)) { p.going = want; p.leg = -1; Stand(p); return; }
             if (youAreIn && p.at >= 0 && (InView(p.at) || InView(want))) return; // not in front of you
             if (youAreIn && door.great && InView(want)) return;
             Settle(p, want);
@@ -325,14 +389,14 @@ namespace AscendantDao.Game
 
         void Away(Person p)
         {
-            p.at = p.going = -1; p.leaving = false;
+            p.at = p.going = -1; p.leaving = false; p.route.Clear();
             if (p.go != null) p.go.SetActive(false);
             if (p.id >= 0) crowd.kept.Remove(p.id);
         }
 
         void Settle(Person p, int i)
         {
-            Body(p); p.at = i; p.going = -1; p.leaving = false;
+            Body(p); p.at = i; p.going = -1; p.leaving = false; p.route.Clear();
             var place = plan.places[i]; var at = World(place.at); var fwd = Facing(i); var t = p.go.transform;
             if (place.act == "sleep")
             {
@@ -349,16 +413,22 @@ namespace AscendantDao.Game
         /// <summary>In from the door to their place, or from it out to the door.</summary>
         void Walk(Person p, float dt)
         {
+            if (p.going >= 0 && p.route.Count > 0) { if (!Go(p, World(p.route[p.leg + 1]), dt)) return; if (++p.leg + 1 < p.route.Count) return; p.route.Clear(); Settle(p, p.going); return; }
             var place = plan.places[p.going >= 0 ? p.going : p.at]; int n = place.way.Length;
             int target = p.going >= 0 ? p.leg + 1 : p.leg - 1;
             if (target < 0) { Away(p); return; }
-            var to = World(target >= n ? place.at : place.way[target]); var t = p.go.transform;
-            var d = to - t.position; var flat = new Vector3(d.x, 0, d.z);
-            if (flat.sqrMagnitude > 1e-4f) t.rotation = Quaternion.Slerp(t.rotation, Quaternion.LookRotation(flat), 1f - Mathf.Exp(-7f * dt));
-            t.position = Vector3.MoveTowards(t.position, to, 1.15f * dt);
-            if ((t.position - to).sqrMagnitude > 1e-3f) return;
+            if (!Go(p, World(target >= n ? place.at : place.way[target]), dt)) return;
             p.leg = target;
             if (p.going >= 0 && target >= n) Settle(p, p.going);
+        }
+
+        /// <summary>A step on; true when they are there.</summary>
+        static bool Go(Person p, Vector3 to, float dt)
+        {
+            var t = p.go.transform; var d = to - t.position; var flat = new Vector3(d.x, 0, d.z);
+            if (flat.sqrMagnitude > 1e-4f) t.rotation = Quaternion.Slerp(t.rotation, Quaternion.LookRotation(flat), 1f - Mathf.Exp(-7f * dt));
+            t.position = Vector3.MoveTowards(t.position, to, 1.15f * dt);
+            return (t.position - to).sqrMagnitude <= 1e-3f;
         }
     }
 }

@@ -146,6 +146,7 @@ namespace AscendantDao.EditorTools
             {
                 float wide; var kept = run.DeepCopy(); kept.Remove("crowd"); kept.Remove("moves"); kept.Remove("ropes"); var at = School.Middle(kept, out wide); string id = run["spot"].AsString(); var p = land.plan[Joined].Items.Find(o => o["run"] == run); float reach = Mathf.Max(Num(p, "reach", 40f), Num(p, "needsReach", 0f)); var stands = OnGround(U(EN(p["at"])));
                 var down = downs.Find(d => d.place == id); if (down != null && Level2(down.at, stands) > reach) { stands = down.at; at = Vector3.zero; } // all of it is under water: one comes to it by its way down
+                kept["pivot"] = Two(U(EN(p["at"]))); Moving_(run, kept, id); var way = down != null && stands == down.at ? null : WayIn(p, run); if (way != null) kept["wayIn"] = way; else report.Add("  " + id + ": no dry, level, open ground found to come in by: whoever is brought there is set down where the game finds room");
                 if (at == Vector3.zero) { if (!HasCavern(id)) { report.Add("  " + id + ": NOBODY AND NOTHING in it"); continue; } at = stands; wide = reach; }
                 list.Add(new Land.Spot { id = id, at = at, wide = wide, stands = stands, reach = reach, nears = Mathf.Max(200f, wide + 130f), run = kept.Stringify() });
             }
@@ -153,6 +154,42 @@ namespace AscendantDao.EditorTools
             if (unmade.Count > 0) report.Add("  new places: NO MODEL YET, left out: " + string.Join(", ", unmade.Select(u => u.Value > 1 ? u.Key + " x" + u.Value : u.Key).ToArray()));
             if (unplaced.Count > 0) report.Add("  new places: things that come and go, NOT PUT DOWN because the layout names no model or the kit has none: " + string.Join(", ", unplaced.OrderBy(u => u, System.StringComparer.Ordinal).ToArray()));
             unmade.Clear(); unplaced.Clear(); if (list.Count > 0) report.Add("New places switched on: " + string.Join(", ", list.Select(s => s.id.Substring(s.id.IndexOf(':') + 1)).ToArray()));
+        }
+
+        static JsonValue Two(Vector2 at) { var a = JsonValue.NewArray(); a.Items.Add(JsonValue.Of(-at.x)); a.Items.Add(JsonValue.Of(-at.y)); return a; }
+
+        /// <summary>
+        /// Where one is set down who is brought to a place by somebody (Crossing.cs): `[[east, north, height, yaw], ...]`, the best first. The layout's own ("arrive": { at, facing, up }) comes before all;
+        /// then along the way in and a little to each side of it, from the edge of the place towards its middle: dry, nearly level, off the road, and out of every house. They look at the place.
+        /// </summary>
+        static JsonValue WayIn(JsonValue p, JsonValue run)
+        {
+            var ways = JsonValue.NewArray(); System.Action<Vector2, float, float> add = (q, up, yaw) => { var on = OnFloor(q, up); var a = Two(q); a.Items.Add(JsonValue.Of(on.y)); a.Items.Add(JsonValue.Of(Mathf.Repeat(yaw, 360f))); ways.Items.Add(a); };
+            var own = run["arrive"] ?? p["arrive"]; if (own != null && own["at"] != null) add(U(EN(own["at"])), Num(own, "up", 0f), Num(own, "facing", 0f) + 180f);
+            var c = U(EN(p["at"])); float reach = Mathf.Clamp(Num(p, "reach", 40f), 12f, 90f), from = Num(p, "wayIn", 180f) + 180f;
+            foreach (float aside in new[] { 0f, 20f, -20f, 45f, -45f, 90f, -90f, 135f, -135f, 180f })
+                for (float r = reach; r > 3f && ways.Items.Count < 4; r -= 2.5f)
+                {
+                    var out_ = FwdOf(from + aside); var q = c + out_ * r; if (q.x < X0 + 12 || q.y < Z0 + 12 || q.x > X0 + FW - 12 || q.y > Z0 + FH - 12 || !Clear(q, 1.4f, null)) continue;
+                    add(q, 0f, Mathf.Atan2(-out_.x, -out_.y) * Mathf.Rad2Deg); break; // one from each side is enough
+                }
+            return ways.Items.Count > 0 ? ways : null;
+        }
+
+        /// <summary>A place that moves (School.Roams.cs) takes its nameless people with it, so they are not of the land's crowd but of the place. A stop the plan says too little of is told.</summary>
+        static void Moving_(JsonValue run, JsonValue kept, string id)
+        {
+            var stops = run["stops"]; if (stops == null || !stops.IsObject) return;
+            foreach (string k in stops.Keys) { var at = stops[k]["at"]; if (at == null) { report.Add("  " + id + ": the stop " + k + " has no `at`: it will stand where it was laid out"); continue; } var c = U(EN(at)); if (!Clear(c, 1f, null)) report.Add("  " + id + ": the middle of the stop " + k + " is wet, steep, on a road or in a house: look at it"); }
+            if (run["crowd"] == null) return; if (kept["people"] == null) kept["people"] = JsonValue.NewArray();
+            foreach (var j in run["crowd"].Items) { var o = j.DeepCopy(); o.Remove("id"); kept["people"].Items.Add(o); }
+        }
+
+        /// <summary>All of a place that is there or not by what the engine says: what the player did ("changed"), what stands only at one of its stops, and the kit's pieces for what is kept there ("kept", Kept.cs).</summary>
+        static IEnumerable<JsonValue> ComesAndGoes(JsonValue run)
+        {
+            if (run["changed"] != null) foreach (var j in run["changed"].Items) { if (j["stop"] == null) { yield return j; continue; } var o = j.DeepCopy(); o["id"] = JsonValue.Of("stop:" + j["stop"].AsString()); yield return o; }
+            if (run["kept"] != null) foreach (string k in run["kept"].Keys) { var j = run["kept"][k]; if (!j.IsObject || j["model"] == null) continue; var o = j.DeepCopy(); o["id"] = JsonValue.Of("kept." + k); yield return o; }
         }
 
         /// <summary>Where each landing of the plan's ferries came to stand (FerryTile).</summary>
@@ -179,7 +216,7 @@ namespace AscendantDao.EditorTools
             if (!HasSpots) return; FindParts(); int first = folk.Count, asked = 0; var strange = new HashSet<string>();
             foreach (var run in SpotRuns())
             {
-                if (run["crowd"] == null) continue; string id = run["spot"].AsString(); int seed = 9007; foreach (char ch in id) seed = unchecked(seed * 31 + ch); var rnd = new System.Random(seed & 0x7fffffff); int drill = -1; // each place its own: one switched on later moves nobody of another
+                if (run["crowd"] == null || run["stops"] != null) continue; string id = run["spot"].AsString(); int seed = 9007; foreach (char ch in id) seed = unchecked(seed * 31 + ch); var rnd = new System.Random(seed & 0x7fffffff); int drill = -1; // each place its own: one switched on later moves nobody of another
                 foreach (var j in run["crowd"].Items)
                 {
                     asked++; string look = j["look"].AsString(), does = j["does"] != null ? j["does"].AsString() : "stands"; if (does == "sleeps") continue; if (lookNames.IndexOf(look) < 0) { strange.Add(look); continue; }
@@ -204,8 +241,7 @@ namespace AscendantDao.EditorTools
             FindParts();
             foreach (var run in SpotRuns())
             {
-                if (run["changed"] == null) continue;
-                foreach (var j in run["changed"].Items)
+                foreach (var j in ComesAndGoes(run))
                 {
                     if (j["inside"] != null) continue; /* Below */ string id = run["spot"].AsString() + " " + j["id"].AsString(), kind = j["kind"] != null ? j["kind"].AsString() : ""; if (j["at"] == null) { unplaced.Add(id); continue; } var c = U(EN(j["at"])); if (!InTile(c, a, b)) continue;
                     var v = AnyPiece(j); bool made = v == null && j["model"] == null && System.Array.IndexOf(Changed.Kinds, kind) >= 0; if (v == null && !made) { unplaced.Add(id + (kind.Length > 0 ? " (" + kind + ")" : "")); continue; }
