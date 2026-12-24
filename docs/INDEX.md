@@ -37,6 +37,7 @@ Worked on from the main PC. Start with `unity/README.md` and the handover folder
 | --- | --- |
 | [STEAM-UNITY-PLAN.md](STEAM-UNITY-PLAN.md) | The plan. |
 | [STEAM-WORLD-MASTERPLAN.md](STEAM-WORLD-MASTERPLAN.md), [STEAM-BUILDING-KITS.md](STEAM-BUILDING-KITS.md), [MORTAL-WORLD-LARGER-PLAN.md](MORTAL-WORLD-LARGER-PLAN.md), [WATABOU-REFERENCES.md](WATABOU-REFERENCES.md) | The larger world and how its buildings are made. |
+| [STEAM-WORLD-EXPANSION-PLAN.html](STEAM-WORLD-EXPANSION-PLAN.html), [world-plan/progress.md](world-plan/progress.md) | The world expansion plan (2026-12-24) and where each piece stands. Only Phase 1, "Doors first", is approved. |
 | [CROSSPLAY-DESIGN.md](CROSSPLAY-DESIGN.md) | How one cultivator crosses between the website and Steam. |
 | [UNITY-PROTOTYPE-REPORT.md](UNITY-PROTOTYPE-REPORT.md), `unity-prototype/` | The first route, measured. |
 | [CULTIVATORS-AND-ARTWORK-PLAN.md](CULTIVATORS-AND-ARTWORK-PLAN.md), [MODULAR-CHARACTERS.md](MODULAR-CHARACTERS.md), [MODULAR-RIG-AUDIT.md](MODULAR-RIG-AUDIT.md) | Characters with changing heads, hair and clothes. |

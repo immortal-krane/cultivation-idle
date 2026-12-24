@@ -129,6 +129,19 @@ namespace AscendantDao.Game
             people.Add(p); return p;
         }
 
+        /// <summary>Whoever is at this house's counter, once they stand there and you are before it: what they are ("teaMaster", "host" of a kitchen, or as they look, in a shop), or null: an inn's keeper and an elder at a desk only talk.</summary>
+        public string Keeper(Vector3 you, float within, out Transform who)
+        {
+            who = null; if (door.kind != Doorway.Kind.Shop && door.kind != Doorway.Kind.Teahouse) return null;
+            foreach (var p in people)
+            {
+                if (p.go == null || !p.go.activeSelf || p.at < 0 || p.going >= 0 || p.leaving || plan.places[p.at].act != "keep") continue;
+                var d = p.go.transform.position - you; if (Mathf.Abs(d.y) > 1.5f) continue; d.y = 0f;
+                if (d.sqrMagnitude < within * within) { who = p.go.transform; string look = crowd.looks[p.look].name; return door.kind == Doorway.Kind.Shop || look == "teaMaster" ? look : "host"; }
+            }
+            return null;
+        }
+
         /// <summary>The room is going: whoever was held in it may go out to work again.</summary>
         public void Gone() { foreach (var p in people) { if (p.id >= 0) crowd.kept.Remove(p.id); if (p.go != null) Object.Destroy(p.go); } people.Clear(); }
 

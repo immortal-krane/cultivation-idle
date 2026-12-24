@@ -82,7 +82,7 @@ namespace AscendantDao.Game
             { "wanderTeaSeller", "oldWoman" }, { "wanderLostChild", "childBoy" }, { "wanderPainter", "scholar" }, { "wanderDuellist", "porter" }, { "wanderPilgrim", "townswoman" }, { "wanderHerbalist", "farmer" },
         };
 
-        const float Shows = 110f, Hides = 130f, Calls = 170f, InSight = 60f, Talks = 2.7f, Searches = 2.8f;
+        const float Shows = 110f, Hides = 130f, Calls = 170f, InSight = 60f, Talks = 2.7f, Searches = 2.8f, Counter = 2.6f;
 
         public sealed class Person
         {
@@ -90,7 +90,7 @@ namespace AscendantDao.Game
             public GameObject go; internal Figure figure; internal ResourceRequest coming; internal float turned, talks, tryAgain; internal bool leaving; internal Renderer[] skins; internal bool unseen;
         }
 
-        sealed class Thing { public string kind, id; public Person who; public int one = -1; string key; public string Key { get { return key ?? (key = kind + "|" + id); } } }
+        sealed class Thing { public string kind, id; public Person who; public int one = -1; public Transform body; string key; public string Key { get { return key ?? (key = kind + "|" + id); } } }
 
         public SaveKeeper keeper;
         Rig rig; Walker walker; string land = ""; readonly List<Person> people = new List<Person>(); Person traveller; string due = "";
@@ -283,8 +283,11 @@ namespace AscendantDao.Game
                 if (s != null) return new Thing { kind = s.kind, id = s.id };
             }
             var crowd = Land.Now != null ? Land.Now.crowd : null; int i = crowd != null ? crowd.Beside(you, 2.2f) : -1;
-            if (i < 0) return null;
-            var one = new Thing { kind = "towns", id = land + "|" + crowd.looks[crowd.people[i].look].name + "|" + i, one = i }; return Quiet(one) ? null : one;
+            // Whoever stands behind a counter says so ("|keep"): the engine opens the trade with them, whatever they look like (src/steam/doors.ts).
+            if (i >= 0) { var one = new Thing { kind = "towns", id = land + "|" + crowd.looks[crowd.people[i].look].name + "|" + i + (crowd.people[i].act == Crowd.Act.Keep ? "|keep" : ""), one = i }; return Quiet(one) ? null : one; }
+            Transform body; int number; string look = Doorway.Keeper(you, Counter, out body, out number);
+            if (look == null) return null;
+            var keep = new Thing { kind = "towns", id = land + "|" + look + "|" + number + "|keep", body = body }; return Quiet(keep) ? null : keep;
         }
 
         static void Nearer(Person p, Vector3 you, ref Person who, ref float best)
@@ -348,6 +351,14 @@ namespace AscendantDao.Game
             return true;
         }
 
+        /// <summary>A page of the cultivator's own, and nobody's: "bag", "arts", "home" or "read" (src/steam/doors.ts, OWN). Opened from the Cultivation menu.</summary>
+        public void Own(string name)
+        {
+            if (busy || !keeper.Living || !Engine.Folk) return;
+            var t = new Thing { kind = "self", id = name }; busy = true; busySince = Time.unscaledTime;
+            Engine.Speak(t.kind, t.id, v => { busy = false; if (v != null) Show(v, t); });
+        }
+
         /// <summary>
         /// The first time, and only then (the engine answers a find once in a life): the place's name across the screen,
         /// a note, and a ring of light going out from the place itself. Nothing is paid and nothing kept by this.
@@ -368,7 +379,7 @@ namespace AscendantDao.Game
             if (t == null) return; // found by walking up to it: whatever is open stays open
             if (page != null) { keeper.Hud.Close(); page = null; }
             if (says.Length > 0) { spoke = says; spokeOf = t.Key; spokeUntil = Time.unscaledTime + Reading(says); }
-            if (says.Length > 0 || more) speaker = t.who != null ? t.who.go != null ? t.who.go.transform : null : t.one >= 0 && Land.Now != null && Land.Now.crowd != null ? Land.Now.crowd.Shown(t.one) : null;
+            if (says.Length > 0 || more) speaker = t.body != null ? t.body : t.who != null ? t.who.go != null ? t.who.go.transform : null : t.one >= 0 && Land.Now != null && Land.Now.crowd != null ? Land.Now.crowd.Shown(t.one) : null;
             if (t.who != null && (says.Length > 0 || more)) t.who.talks = Time.unscaledTime + (more ? 5f : Mathf.Min(6f, Reading(says)));
             if (more) Open(p, t, toast); else ask = 0f;
         }
