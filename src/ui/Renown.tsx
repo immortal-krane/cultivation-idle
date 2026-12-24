@@ -19,15 +19,12 @@ import {
 } from '../engine/systems/renown';
 import { DuelReplay, type DuelShow } from './DuelReplay';
 import { duration, fmtInt } from './format';
+import { MASK_TERMS } from './maskWords';
 import { chancePct } from './oddsText';
 import { useGame } from './useGame';
 import { maskShut } from '../engine/systems/maskFace';
 import type { ReactNode } from 'react';
 import { WhoKnowsYouNote } from './WhoKnowsYou'; // the Foundations audit, 8 Dec 2026
-
-/** What a mask is, said where it is put on (docs/MASK-IDENTITY-PLAN.md). */
-const MASK_TERMS =
-  'The cast knows each face apart: the mask makes its own friends and enemies, starting from nobody, and only your Dao companion sees through it. Masked, you leave behind your abode (its rooms and its qi), your sect, the sect you founded, those travelling with you and the Martial Stage, your partner does not fight beside you, and a mask cannot swear a Dao vow. Seen through, everyone holds you to the worse of your two faces.';
 
 /** A page a mask cannot use: why, and the way back. */
 export function MaskShut({ what, children }: { what: Parameters<typeof maskShut>[1]; children: ReactNode }) {

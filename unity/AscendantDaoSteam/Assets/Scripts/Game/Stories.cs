@@ -173,9 +173,9 @@ namespace AscendantDao.Game
                 Vector3 at; if (!anywhere && (!Where(b, sites, out at) || Flat(at, you) > b.within)) continue;
                 if (b.spoke.Length > 0)
                 {
-                    string near = folk.Near_.Length > 0 ? folk.Near_ : lastNear; bool them = b.spoke == "towns" ? near.StartsWith("towns|" + land + "|", StringComparison.Ordinal) : near == b.spoke;
-                    bool page = b.spoke.StartsWith("cast|", StringComparison.Ordinal) && folk.PageOpen; // a named person answers with a page, not a line
-                    if (!them || folk.Spoke.Length == 0 && !page) continue;
+                    // Many answer with a page, not a line: a named person, an elder who will hear them, whoever keeps a stall, a gate or an inn. It is theirs, not one's own bag opened beside them.
+                    bool page = Theirs(b.spoke, folk.PageOf);
+                    if (!page && (folk.Spoke.Length == 0 || !Theirs(b.spoke, folk.Near_.Length > 0 ? folk.Near_ : lastNear))) continue;
                     Later(b, page ? 1f : Reading(folk.Spoke)); continue; // theirs first, then this (Pour waits while the page is open)
                 }
                 if (b.verb.Length > 0) { if (ask == null) ask = b; continue; }
@@ -183,6 +183,8 @@ namespace AscendantDao.Game
             }
             if (ask != asking) { if (asking != null && ask == null) keeper.Hud.Say(null, null, false); asking = ask; }
         }
+
+        bool Theirs(string spoke, string who) { return spoke == "towns" ? who.StartsWith("towns|" + land + "|", StringComparison.Ordinal) : who == spoke; }
 
         bool Waiting(Beat b) { foreach (var d in due) if (d.Value == b) return true; return false; }
 

@@ -12,6 +12,7 @@ import { attempt, breakthroughPanel, breakthroughShort, pickPill } from './break
 import { attemptDao, contemplate as sitWith, daoList, daoOne, daoShort, pickCatalyst } from './dao';
 import { actionWhenClosed, craftPage, forgetPlaces, heat as setHeat, leavePlace, placeShort, placeView, useMade, workAt } from './places';
 import { byArray, byRoad, landPage, mapShort } from './travel';
+import { mapWords as wordsOfMap } from './mapWords';
 import { calmFoe, castAt, foeStrikes, forgetHunt, huntGround, huntShort, leaveGround, strikeFoe } from './hunts';
 import { folkIn, folkNear, folkPress, folkReach, folkUse, forgetFolk } from './folk';
 import { steamWords } from './words';
@@ -337,6 +338,9 @@ export function region(id: string): string {
   const told = landPage(need(), id);
   return told ? JSON.stringify(told) : '';
 }
+
+/** What each place on the map offers them, who and what is there, and which filters show it (mapWords.ts). */
+export const mapWords = (): string => JSON.stringify(wordsOfMap(need()));
 
 /** Through the teleportation array. Why not, or empty when they stand there. */
 export function array(id: string): string {

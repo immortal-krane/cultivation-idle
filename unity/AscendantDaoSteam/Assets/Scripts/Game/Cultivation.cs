@@ -32,7 +32,7 @@ namespace AscendantDao.Game
         Button cultivate, gather;
         Transform menu;
         // The breakthrough's button on the menu, and its own page.
-        Button through;
+        Button through, things;
         Transform page;
         string pageKind = "", pageKey, wanted = "", daoReady;
         readonly System.Collections.Generic.Dictionary<string, Text> live = new System.Collections.Generic.Dictionary<string, Text>();
@@ -138,9 +138,13 @@ namespace AscendantDao.Game
             herbBar = hud.Bar(menu, 0);
             herbNext = hud.Aside(menu, "");
             ring = hud.Line(menu, "");
+            things = hud.Button(menu, "What is yours", Things);
             hud.Button(menu, "Back to the world", () => hud.Close());
             Refresh(engine.View);
         }
+
+        /// <summary>The cultivator's own pages. The engine writes the list of them too (src/steam/doors.ts, OWN), so a page added there needs nothing here.</summary>
+        void Things() { hud.CloseAll(); menu = null; if (Folk.Here != null) Folk.Here.Own("all"); }
 
         static void Say(Text t, string s)
         {
@@ -153,6 +157,7 @@ namespace AscendantDao.Game
             var q = v["qi"]; var h = v["herbs"];
             bool open = B(h, "open");
             Say(now, S(v, "stage") + "\nNow: " + Doing(v));
+            if (things.gameObject.activeSelf != open) things.gameObject.SetActive(open); // after the first three cycles, as the herbs are
             var steady = q["steady"]?.AsNumber();
             Say(qi, S(q, "text") + (steady != null ? ", base " + steady.Value.ToString("0") + "% steady" : ""));
             Hud.Fill(qiBar, N(q, "part"));

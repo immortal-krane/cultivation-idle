@@ -62,7 +62,7 @@ namespace AscendantDao.Game
         }
 
         Button Find(string name) { return FindObjectsByType<Button>(FindObjectsSortMode.None).FirstOrDefault(b => b.name == name); }
-        bool handTried;
+        bool handTried; int elderPages;
         /// <summary>Spoken to once more, with a slow hand on the mouse, 100 counts a second: the view must be left to it at once, not only when it is quick.</summary>
         IEnumerator SlowHand(Func<Vector3> to)
         {
@@ -132,7 +132,7 @@ namespace AscendantDao.Game
             yield return Put(gate.at, gate.facing); yield return new WaitForSeconds(3f); var crowd = land.crowd; int by = -1; float most = 400f;
             for (int i = 0; i < crowd.people.Length; i++) { if (crowd.Shown(i) == null || crowd.Beside(crowd.Where(i), 0.5f) != i) continue; float d = Flat(crowd.Where(i) - w.transform.position).magnitude; if (d < most) { most = d; by = i; } }
             if (by < 0) said.Add("LOOK nobody of the crowd stood still by the gate");
-            else { yield return Up(() => crowd.Where(by), 1.6f, 60f); bool near = f.Near_.StartsWith("towns|"); yield return Tap(Key.E, 1f); if (near) { Say(f.Spoke.Length > 4, "a word from somebody of the town: " + f.Spoke); yield return Shot("town"); } else said.Add("LOOK could not walk up to somebody of the crowd (" + f.Near_ + ")"); }
+            else { yield return Up(() => crowd.Where(by), 1.6f, 60f); bool near = f.Near_.StartsWith("towns|"); yield return Tap(Key.E, 1f); if (near) { Say(f.Spoke.Length > 4 || f.PageOpen, "a word or a page from somebody of the town: " + (f.PageOpen ? "a page" : f.Spoke)); yield return Shot("town"); if (f.PageOpen) { k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f); } } else said.Add("LOOK could not walk up to somebody of the crowd (" + f.Near_ + ")"); }
 
             // A wanderer: met, then a line of their own.
             var hua = f.People.FirstOrDefault(p => p.id == "huaLian");
@@ -171,11 +171,12 @@ namespace AscendantDao.Game
                     for (int side = 1; side < 8 && gap > 2.5f; side++)
                     { var from = Quaternion.Euler(0, side * 45f, 0) * new Vector3(2.2f, 0.3f, 2.2f); yield return Put(who.at + from, Yaw(-from)); if (Flat(w.transform.position - who.at).magnitude > 12f) continue; yield return Up(() => who.at, 1.7f, 8f); gap = Flat(who.at - w.transform.position).magnitude; line = f.Line; }
                     if (gap > 2.5f) said.Add("LOOK could not walk up to " + p.Key + " in " + l + ": " + gap.ToString("0.0") + " m off");
-                    else if (who.kind == "elder" && line.Length > 0) { yield return Tap(Key.E, 1.2f); word = f.Spoke; Say(word.Length > 4, p.Key + " has a word to say: " + word); }
+                    else if (who.kind == "elder" && line.Length > 0) { yield return Tap(Key.E, 1.2f); word = f.Spoke; bool page = f.PageOf == "elder|" + p.Key; Say(word.Length > 4 || page, p.Key + " has a word to say: " + (page ? "a page" : word)); if (page) { elderPages++; word = ""; k.Hud.CloseAll(); yield return new WaitForSeconds(0.5f); } }
                     Say(on && off < 6f && (gap > 2.5f || line.Length > 0), p.Key + " in " + l + ", " + off.ToString("0.0") + " m from the place worked out" + (on ? "" : ", not on the ground") + "; told: " + line); yield return Shows(p.Key);
                     if (!handTried && word.Length > 0) yield return SlowHand(() => who.at);
                 }
-            Say(handTried, "a slow hand on the mouse was tried while the view went round");
+            if (Route.Flag("-pages")) Say(elderPages > 0, "with a cultivator the sects will hear, elders open a page: " + elderPages); // else this run proves no more than the mortal's
+            if (handTried || elderPages == 0) Say(handTried, "a slow hand on the mouse was tried while the view went round"); else said.Add("LOOK every elder in reach opened a page, so the slow hand on the mouse was not tried: the mortal's run does it");
             // The Bell of Frostpeak, rung by hand: offered under it, one stroke a press, and no second while the first still sounds.
             if (k.Spot("frostpeak", SaveKeeper.Arrival) != null)
             {

@@ -74,6 +74,18 @@ namespace AscendantDao.Game
         /// <summary>How many of its people are in.</summary>
         public int People { get { return family != null ? family.Count : 0; } }
 
+        /// <summary>Whoever keeps the counter before you, in any house near by (Folk.cs): what they look like, or null. `number` is always the same for one house.</summary>
+        public static string Keeper(Vector3 you, float within, out Transform who, out int number)
+        {
+            who = null; number = 0;
+            foreach (var d in All)
+            {
+                if (d.family == null || d.plan == null || !d.plan.Shown || (d.transform.position - you).sqrMagnitude > 3600f) continue;
+                string look = d.family.Keeper(you, within, out who); if (look != null) { number = 100000 + (d.seed & 0xffff); return look; }
+            }
+            return null;
+        }
+
         ResourceRequest coming;
         RoomPlan plan;
         Household family;
