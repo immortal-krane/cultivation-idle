@@ -3,7 +3,7 @@
  "stamp": "2026-12-04T09:00:00.000123+00:00",
  "slot": 0,
  "data": {
-  "version": 170,
+  "version": 171,
   "created": true,
   "rng": {
    "seed": 567894504
@@ -1696,6 +1696,11 @@
    "landmarks": [],
    "secrets": []
   },
+  "known": {
+   "read": [],
+   "people": {},
+   "steps": {}
+  },
   "storm": null,
   "daoPowers": {
    "cooldowns": {},
@@ -2270,6 +2275,6 @@
    "seeded": true,
    "off": false
   },
-  "csum": "z3god3hq3j"
+  "csum": "1uaveicif32"
  }
 }

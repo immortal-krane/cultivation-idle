@@ -18,6 +18,7 @@ import { abilityFromBirth, atUnity } from './daoAbilities';
 import { MAX_DAO_LEVEL } from '../../data/daos';
 import { ageless } from './beyondPath';
 import { clanTierIndex } from './clan';
+import { knownAfterRebirth } from './known';
 import { BURN_FLOOR_YEARS, ESSENCE_DRAW, ESSENCE_ITEM, ESSENCE_PER_DRAW, HOURGLASS_DURATION_SEC, HOURGLASS_ITEM, HOURGLASS_MAX_LEVEL, HOURGLASS_SAFE_SHARE, LIFE_BURN_BY_ID, burnYears, hourglassPct, hourglassYears } from '../../data/lifespan';
 import { addItem, itemCount } from './inventory';
 import { PURITY_KEPT } from '../../data/bodyRoad';
@@ -491,6 +492,8 @@ export function rebirthState(old: GameState): GameState | null {
     // dug or a shelf item bought today is not there again for the next life (fair-play audit F7).
     caches: old.caches,
     exchange: old.exchange,
+    // Books read and places looked into are not new to them again. The people of this life knew somebody else.
+    known: knownAfterRebirth(old),
     stats: old.stats,
     // A second life must not re-earn the map. See the note in src/data/unlocks.ts.
     // Nor read every page's introduction again: beginTutorial keeps the list for a later life.

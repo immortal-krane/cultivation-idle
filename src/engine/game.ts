@@ -235,6 +235,7 @@ import { runOpenTournament, type OpenTournamentReport } from './systems/openTour
 import { refineGu, releaseGu, tickGu, refineUpward } from './systems/gu';
 import { isTravelling, teleportTo, tickTravel, travelTo } from './systems/map';
 import { claimSecret, gatherSpot, reachLandmark } from './systems/explore';
+import { noteMet, noteRead, takeStep } from './systems/known';
 import { castByHand, huntTarget, kill as huntKill, strike as huntStrike, struck as huntStruck, type HandArt, type HandBlow } from './systems/hunt';
 import { cutDown, leaveRaid, meetRaid, raidStrike, raidStruck, raidTarget } from './systems/raid';
 import { answerRequest, sendOnErrand, setErrandRepeat } from './systems/sectLife';
@@ -3600,6 +3601,22 @@ export class Game implements GameContext {
 
   claimSecret(id: string): boolean {
     const ok = claimSecret(this, id);
+    if (ok) this.save();
+    this.commit();
+    return ok;
+  }
+
+  /** What the Steam world is remembered by (systems/known.ts): a book read, somebody spoken with, a step taken at a place. */
+  rememberBook(id: string): boolean {
+    return this.remembered(noteRead(this.state, id));
+  }
+  rememberPerson(id: string): boolean {
+    return this.remembered(noteMet(this.state, id));
+  }
+  rememberStep(place: string, step: number): boolean {
+    return this.remembered(takeStep(this.state, place, step));
+  }
+  private remembered(ok: boolean): boolean {
     if (ok) this.save();
     this.commit();
     return ok;
